@@ -45,7 +45,7 @@ contains
 
   subroutine shoot_sequence(iteration_cap)
     use para_mod, only: h_center, r_ratio, Omega_e, KAPPA, C, pi, &
-                        shooting, SHOOT_FIX1_HC, SHOOT_FIX1_RP
+                        shooting, SHOOT_FIX1_HC, SHOOT_FIX2_RP
     integer, intent(in) :: iteration_cap
     integer :: i_idx
 
@@ -60,7 +60,7 @@ contains
         if (shooting == SHOOT_FIX1_HC) then
           r_ratio = min(r_ratio, 0.95_wp)
         end if
-        shooting = SHOOT_FIX1_RP
+        shooting = SHOOT_FIX2_RP
       end block back_bending_project
     end do
   end subroutine shoot_sequence
@@ -69,7 +69,7 @@ contains
     use analysis_mod, only: solution_properties
     use eos_mod, only: n0_at_h, e_at_h
     use para_mod, only: h_center, r_ratio, output, shooting, &
-                        SHOOT_FIX1_HC, SHOOT_FIX1_RP, SHOOT_2D, &
+                        SHOOT_FIX1_HC, SHOOT_FIX2_RP, SHOOT_2D, &
                         accuracy, n_of_relaxation_steps, start, finish
     use rotation_solver_mod, only: rotation_solver
     use miscellaneous_mod, only: print_converged_block
@@ -82,7 +82,7 @@ contains
     select case (shooting)
     case (SHOOT_FIX1_HC)
       call reset_newton_state_1d(solver_state_1d); prev_er1d = huge(1._wp)
-    case (SHOOT_FIX1_RP)
+    case (SHOOT_FIX2_RP)
       call reset_newton_state_1d(solver_state_rp); prev_er_rp = huge(1._wp)
     case (SHOOT_2D)
       call reset_newton_state(solver_state); prev_er2d = huge(1._wp)
@@ -185,7 +185,7 @@ contains
 
   subroutine apply_newton_step
     use para_mod, only: h_center, r_ratio, shooting, &
-                        SHOOT_FIX1_HC, SHOOT_FIX1_RP, SHOOT_2D, accuracy
+                        SHOOT_FIX1_HC, SHOOT_FIX2_RP, SHOOT_2D, accuracy
     use shoot_solver_2d_helpers_mod, only: evaluate_solution
     use shoot_solver_1d_hc_helpers_mod, only: evaluate_solution_1d
     use shoot_solver_1d_r_ratio_helpers_mod, only: evaluate_solution_rp
@@ -214,7 +214,7 @@ contains
       call from_solver_coord_1d(x1d, h_new)
       h_center = h_new
 
-    case (SHOOT_FIX1_RP)
+    case (SHOOT_FIX2_RP)
       rhs_rp = -F_rp
       step_ok = solve_linear_1d(solver_state_rp%J, rhs_rp, delta_x_rp)
       if (.not. step_ok) then
@@ -263,7 +263,7 @@ contains
 
   subroutine evaluate_and_update
     use para_mod, only: h_center, r_ratio, shooting, &
-                        SHOOT_FIX1_HC, SHOOT_FIX1_RP, SHOOT_2D
+                        SHOOT_FIX1_HC, SHOOT_FIX2_RP, SHOOT_2D
     use shoot_solver_2d_helpers_mod, only: evaluate_solution, build_jacobian
     use shoot_solver_1d_hc_helpers_mod, only: evaluate_solution_1d, build_jacobian_1d
     use shoot_solver_1d_r_ratio_helpers_mod, only: evaluate_solution_rp, build_jacobian_rp
@@ -284,7 +284,7 @@ contains
       end if
       call commit_state_1d(solver_state_1d, x1d, F1d)
 
-    case (SHOOT_FIX1_RP)
+    case (SHOOT_FIX2_RP)
       call evaluate_solution_rp(r_ratio, h_center, F_rp, rho0, ee)
       call to_solver_coord_rp(r_ratio, x_rp)
       er = abs(F_rp)

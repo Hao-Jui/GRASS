@@ -47,7 +47,7 @@ module para_mod
   ! -- Solver state ----------------------------------------------------------
   logical :: output = .false.
   logical :: timing = .false.
-  integer, parameter :: SHOOT_FIX1_HC = 1, SHOOT_FIX1_RP = 2, SHOOT_2D = 3
+  integer, parameter :: SHOOT_FIX1_HC = 1, SHOOT_FIX2_RP = 2, SHOOT_2D = 3
   integer :: shooting = SHOOT_2D
   character(len=20) :: FIX1 = "M_goal"
   character(len=20) :: FIX2 = "chi_goal"

@@ -479,3 +479,39 @@ test_ad: 22 passed, 0 failed
 test_bh_toroid_solver: 74 passed, 0 failed
 regression_gate: 4 passed, 0 failed
 ```
+
+## 2026-08-11 — `r_ratio` 1-D shooting now targets `FIX2`
+
+The 1-D `r_ratio` shooting mode was renamed from `SHOOT_FIX1_RP` to
+`SHOOT_FIX2_RP`. Its residual now selects `FIX2`: `chi/chi_goal - 1` for
+`chi_goal`, or `J_goal/ang_mom - 1` for `J_goal`. The fixed-`h_center`
+Newton, finite-difference Jacobian, Broyden update, clamp, and line search are
+unchanged. All first-party enum definitions and dispatch sites were updated;
+`rg -n 'SHOOT_FIX1_RP' src tests` returned no matches.
+
+A focused unit test covers both residuals, the exact-target boundary, and the
+physical update direction (high spin increases `r_ratio`; low spin decreases
+it). The production and CI libraries compiled, and the relevant CMake suite
+passed:
+
+```text
+$ cmake --build build --target grass grass_ci_lib -j2
+[100%] Built target grass
+[100%] Built target grass_ci_lib
+
+$ ctest --test-dir build --output-on-failure -R '^test_(ad|spline|spectral|brent|eos|shoot_fix2_rp|restart_format|bh_toroid_.*)$'
+100% tests passed, 0 tests failed out of 12
+Total Test time (real) = 1.03 sec
+```
+
+Two isolated end-to-end GR/MPA1 probes exercised `SHOOT_FIX2_RP` from
+`r_ratio=0.7`. For `chi_goal=0.5`, the initial `chi=0.6025` caused the ratio
+to increase and converged with `chi_error=1.5665e-8` at
+`r_ratio=0.7880183909`. For `J_goal=1.6`, the initial angular momentum
+`2.143339799` likewise caused the ratio to increase and converged with
+`J_error=5.8901e-6` at `r_ratio=0.7851272540`.
+
+The standalone `tests/Makefile` path was not verified. Its default invocation
+selected missing `f77`; retrying with `FC=gfortran` then failed because the
+rule does not add the CI module directory (`precision_mod.mod` not found).
+No third attempt or unrelated harness change was made.
