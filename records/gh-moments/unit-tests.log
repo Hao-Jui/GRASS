@@ -1,0 +1,33 @@
+Test project /private/tmp/grass-gh.ddUK8w/build
+      Start  1: test_gh_moments
+ 1/14 Test  #1: test_gh_moments ..................   Passed    0.08 sec
+      Start  2: test_gh_binding
+ 2/14 Test  #2: test_gh_binding ..................   Passed    0.08 sec
+      Start  3: test_ad
+ 3/14 Test  #3: test_ad ..........................   Passed    0.08 sec
+      Start  4: test_spline
+ 4/14 Test  #4: test_spline ......................   Passed    0.14 sec
+      Start  5: test_spectral
+ 5/14 Test  #5: test_spectral ....................   Passed    0.09 sec
+      Start  6: test_brent
+ 6/14 Test  #6: test_brent .......................   Passed    0.08 sec
+      Start  7: test_eos
+ 7/14 Test  #7: test_eos .........................   Passed    0.08 sec
+      Start  8: test_shoot_fix2_rp
+ 8/14 Test  #8: test_shoot_fix2_rp ...............   Passed    0.10 sec
+      Start  9: test_bh_toroid_params
+ 9/14 Test  #9: test_bh_toroid_params ............   Passed    0.08 sec
+      Start 10: test_bh_toroid_radial_map
+10/14 Test #10: test_bh_toroid_radial_map ........   Passed    0.14 sec
+      Start 11: test_bh_toroid_green
+11/14 Test #11: test_bh_toroid_green .............   Passed    0.08 sec
+      Start 12: test_bh_toroid_updates
+12/14 Test #12: test_bh_toroid_updates ...........   Passed    0.09 sec
+      Start 13: test_bh_toroid_solver
+13/14 Test #13: test_bh_toroid_solver ............   Passed    0.08 sec
+      Start 14: test_regression_gate
+14/14 Test #14: test_regression_gate .............   Passed    0.08 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =   1.30 sec

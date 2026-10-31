@@ -1,0 +1,4 @@
+c++ -O2 -std=c++17 -Wall -Wextra unit/test_gh_moments.cpp ../src/theory/gh_moments.cpp -o bin/test_gh_moments
+PASS: Kerr/Schwarzschild, signs, B2, units, fit sensitivity, invalid inputs and rank failure
+gfortran -I../build/make_ci_mod -J../build/make_ci_mod -ffree-line-length-none -o bin/test_gh_binding unit/test_gh_binding.f90 ../bin/libgrass_ci.a -framework Accelerate -L/opt/homebrew/lib -lfftw3 -lc++
+ PASS: GH binding clears stale values and refuses nonvacuum scalar data

@@ -1,3 +1,5 @@
+# GH vacuum-GR moments; native coefficients fitted on r/r_e from 10 to 80,
+# degree 3, with fitted asymptotic M,J in the nonlinear identities.
      Central rho =   7.325401651E+14  g/cm^3   5.439781356E-04
   Central energy =   8.000000000E+14    g/cm^3
      Axial ratio =   7.000000000E-01
@@ -8,9 +10,9 @@
    Baryonic Mass =       2.268923821 M_o ( binding =  -2.750551585E-01 )
    Ang. Momentum =       1.715306115   ( chi = 0.4315 )
      Slow rot. I =       8.811807833
-          M2/M^3 =       0.545718119
-          S3/M^4 =       0.037354459
-          M4/M^5 =      -0.347492706  tol=2e-4
+       GH M2/M^3 = -5.703114516E-01
+       GH S3/M^4 = -5.356846498E-02
+       GH M4/M^5 = -3.169841543E-01
              T/W =       0.063058824
          Coord R =       9.946067070  km
          Areal R =      13.189696019  km

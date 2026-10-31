@@ -101,6 +101,8 @@ contains
                       mass, mass_0, ang_mom, chi, B_coup, &
                       mphi_r, l_uni, sphi_c, sphi_m, &
                       I_inertia, M2, S3, M4, S5, M6, T_kin, mass_p, &
+                      gh_status, gh_nodes, gh_spread, gh_coefficients, &
+                      gh_fit_rmin, gh_fit_rmax, gh_fit_degree, &
                       r_e, r_circ, Fmax_h, h_center, donut
   implicit none
   real(wp), intent(in) :: rho0, ee
@@ -147,9 +149,24 @@ contains
         write(out_unit,"(A18,ES18.9)")         "  donutization =", donut
       endif
       write(out_unit,"(A18,F18.9)")             "   Slow rot. I =", I_inertia
-      write(out_unit,"(A18,2F18.9)")            "        M2/M^3 =", M2
-      write(out_unit,"(A18,F18.9)")             "        S3/M^4 =", S3
-      write(out_unit,"(A18,F18.9)")             "        M4/M^5 =", M4
+      write(out_unit,"(A)") ' Geroch-Hansen moments (G=c=1; M is the printed ADM mass):'
+      write(out_unit,"(A18,ES18.9)")            "     GH M2/M^3 =", M2
+      write(out_unit,"(A18,ES18.9)")            "     GH S3/M^4 =", S3
+      write(out_unit,"(A18,ES18.9)")            "     GH M4/M^5 =", M4
+      write(out_unit,"(A,I0,A,I0)") ' GH fit status = ', gh_status, ', nodes = ', gh_nodes
+      write(out_unit,"(A,2F9.2,A,I0)") ' GH fit r/r_e = ', gh_fit_rmin, gh_fit_rmax, ', degree = ', gh_fit_degree
+      if (gh_status == 0) then
+        write(out_unit,"(A,3ES18.9)") ' GH fit spread (M2 S3 M4) = ', gh_spread
+        write(out_unit,"(A,2ES18.9)") ' GH asym M/M, J/M^2 = ', gh_coefficients(1:2)
+        write(out_unit,"(A,2ES18.9)") ' GH B0/M^2, B2/M^4 = ', gh_coefficients(5:6)
+        write(out_unit,"(A,3ES18.9)") ' GH nu20/M^3, nu40/M^5, omega30/M^4 = ', &
+          gh_coefficients(3:4), gh_coefficients(7)
+        write(out_unit,"(A)") ' GH spread: max change for degree+1 or doubled inner radius; not a total error bound.'
+      else if (gh_status == 6) then
+        write(out_unit,"(A)") ' GH moments unavailable: nonzero scalar field; vacuum-GR identities do not apply.'
+      else
+        write(out_unit,"(A)") ' GH moments unavailable: 1=input, 2=nodes, 3=rank, 4=nonfinite, 5=internal, -1=not extracted.'
+      end if
 !      write(out_unit,"(A18,F18.9)")             "        S5/M^6 =", S5
 !      write(out_unit,"(A18,F18.9)")             "        M6/M^7 =", M6
       write(out_unit,"(A18,F18.9)")             "           T/W =", T_kin/abs(mass_p - mass + T_kin)

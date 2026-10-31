@@ -1,6 +1,8 @@
 PROG    := a.out
 .DEFAULT_GOAL := all
 FC      = gfortran
+CXX     = c++
+CXXFLAGS ?= -O2 -std=c++17 -Wall -Wextra
 
 MODE    ?= Release
 BASE_FFLAGS := -I. -ffree-line-length-none
@@ -22,12 +24,14 @@ UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S),Darwin)
   LDFLAGS ?= -Wl,-stack_size,0x4000000
   LAPACK_BLAS_LIBS ?= -framework Accelerate
+  CXX_LIBS := -lc++
 else
   LDFLAGS ?=
   LAPACK_BLAS_LIBS ?= -llapack -lblas
+  CXX_LIBS := -lstdc++
 endif
 FFTW_LIBS ?= $(shell pkg-config --libs fftw3 2>/dev/null || echo -lfftw3)
-LIBS    ?= $(LAPACK_BLAS_LIBS) $(FFTW_LIBS)
+LIBS    ?= $(LAPACK_BLAS_LIBS) $(FFTW_LIBS) $(CXX_LIBS)
 BUILDDIR := build
 OBJDIR   := $(BUILDDIR)/obj
 MODDIR   := $(BUILDDIR)/mod
@@ -68,6 +72,7 @@ SOURCES := \
   $(SRC_CORE)/set_disk.f90 \
   $(SRC_TOOL)/exporter_mod.f90 \
   $(SRC_CORE)/grid_mod.f90 \
+  $(SRC_THEORY)/gh_moments_mod.f90 \
   $(SRC_THEORY)/relaxation_mod.f90 \
   $(SRC_THEORY)/rotational_law_mod.f90 \
   $(SRC_THEORY)/spin_derivatives_mod.f90 \
@@ -89,12 +94,13 @@ SOURCES := \
   $(SRC_UTIL)/MRcurve_mod.f90 \
   src/main.f90
 
-OBJECTS := $(patsubst %.f90,$(OBJDIR)/%.o,$(SOURCES))
+CXX_SOURCES := $(SRC_THEORY)/gh_moments.cpp
+OBJECTS := $(patsubst %.f90,$(OBJDIR)/%.o,$(SOURCES)) $(patsubst %.cpp,$(OBJDIR)/%.o,$(CXX_SOURCES))
 CI_PARA_FILE := tests/CI/para_panel.f90
 CI_OBJDIR := $(BUILDDIR)/make_ci_obj
 CI_MODDIR := $(BUILDDIR)/make_ci_mod
 CI_SOURCES := $(patsubst src/para_panel.f90,$(CI_PARA_FILE),$(filter-out src/main.f90,$(SOURCES)))
-CI_OBJECTS := $(patsubst %.f90,$(CI_OBJDIR)/%.o,$(CI_SOURCES))
+CI_OBJECTS := $(patsubst %.f90,$(CI_OBJDIR)/%.o,$(CI_SOURCES)) $(patsubst %.cpp,$(CI_OBJDIR)/%.o,$(CXX_SOURCES))
 CI_FFLAGS := $(filter-out -I$(MODDIR) -J$(MODDIR),$(FFLAGS)) -I$(CI_MODDIR) -J$(CI_MODDIR)
 
 
@@ -115,6 +121,14 @@ $(TARGET): $(OBJECTS)
 $(OBJDIR)/%.o: %.f90
 	@mkdir -p $(dir $@) $(MODDIR)
 	$(FC) $(FFLAGS) -c -o $@ $<
+
+$(OBJDIR)/%.o: %.cpp $(SRC_THEORY)/gh_moments.hpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c -o $@ $<
+
+$(CI_OBJDIR)/%.o: %.cpp $(SRC_THEORY)/gh_moments.hpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c -o $@ $<
 
 $(CI_OBJDIR)/%.o: %.f90
 	@mkdir -p $(dir $@) $(CI_MODDIR)

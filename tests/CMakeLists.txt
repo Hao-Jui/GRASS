@@ -2,6 +2,13 @@
 add_library(test_utils OBJECT unit/test_utils.f90)
 target_link_libraries(test_utils grass_ci_lib)
 
+# Geroch--Hansen extraction and Fortran binding
+add_executable(test_gh_moments unit/test_gh_moments.cpp ../src/theory/gh_moments.cpp)
+add_test(NAME test_gh_moments COMMAND test_gh_moments)
+add_executable(test_gh_binding unit/test_gh_binding.f90)
+target_link_libraries(test_gh_binding grass_ci_lib)
+add_test(NAME test_gh_binding COMMAND test_gh_binding)
+
 # Unit tests
 set(UNIT_TESTS test_ad test_spline test_spectral test_brent test_eos
   test_shoot_fix2_rp

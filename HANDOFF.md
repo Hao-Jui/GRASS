@@ -1,5 +1,77 @@
 # Development handoff
 
+## 2026-10-31 — Vacuum-GR Geroch–Hansen moments through M4
+
+Implemented native Green-coefficient fits and the full GH conversion in
+`src/theory/gh_moments.cpp`; Fortran binding in `gh_moments_mod.f90`.
+`M2`, `S3`, `M4` now store GH moments divided by the printed ADM/volume mass
+powers (3,4,5); the nonlinear identities internally use fitted asymptotic M,J.
+Stdout/properties explicitly label all three GH values and print fit settings,
+coefficients, status, and absolute degree/window sensitivity.
+Both sequence consumers use `Q_bar=-M2/chi^2`, with a zero-spin guard.
+Nonzero scalar fields return unavailable/NaN; scalar-tensor conversion is outside scope.
+
+Two candidate causes were coordinate-to-GH corrections and coefficient/omega
+normalisation. Both contribute: pre-change `dd30d34:src/theory/spin_integration_mod.f90:622-625`
+sampled one outer node, used the opposite M2 sign, omitted nonlinear corrections,
+and used -1/2 for the omega column instead of +1/(8*r_e) for its raw current moment.
+`rotation_solver_mod.f90:203,107` and `spin_integration_mod.f90:412-419` establish
+that D2omega reconstructs r_e*omega_code, not omega_code.
+B2 multiplies U2(mu)=4*mu^2-1, not P2.
+References: https://arxiv.org/html/1403.6243v2 Eqs.60–65;
+https://arxiv.org/pdf/1201.6067 Eqs.11–12; independent GR-limit check
+https://arxiv.org/pdf/1812.01117v1 Eqs.24,26,27 and Appendix A.
+Do not use the omega source-integral normalisation printed in Yagi Eq.86
+without reconciling it with the reconstruction; the native-array map was checked directly.
+
+Validation commands (working directory was the staged GRASS copy):
+`cmake -S . -B build -DCMAKE_BUILD_TYPE=Release` and `cmake --build build -j2` passed.
+`ctest --test-dir build --output-on-failure -E 'test_gr_|test_st_|test_restart|create_output_dirs'`
+passed 14/14; `ctest --test-dir build --output-on-failure -R 'test_gr_|test_restart|create_output_dirs'`
+passed 6/6, including the output-directory fixture.
+`make bin/libgrass_ci.a` and the two new Make-driven GH tests passed.
+`c++ -std=c++17 -O1 -g -fsanitize=address,undefined tests/unit/test_gh_moments.cpp src/theory/gh_moments.cpp -o /private/tmp/test-gh-sanitized`
+then `/private/tmp/test-gh-sanitized` passed.
+`/Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 2 wolfram/GerochHansenKerr.wls`
+returned `Kerr/Schwarzschild identities: True` (exact symbolic a of either sign).
+An independent agent reviewed equations, units, QR, and failure paths; no blocking issue.
+Falsifiers checked: Kerr signs/powers, nonzero B2, stored omega scaling, rank failure,
+invalid/empty/nonfinite inputs, stale-value refusal, and changed non-moment model output.
+All 13 non-moment properties of each of three GR models were identical to a clean
+`dd30d34` build at printed precision (`records/gh-moments/baseline-comparison.log`).
+Full scalarised-star regressions were not run; the nonvacuum refusal binding was tested.
+
+Paper snapshot check used the existing 1601x65 Gamma=2,K=100 restart, same physical
+parameters, field tolerance 1e-12 (2 refinement rounds; final change 4.18e-13).
+`records/gh-moments/paper-native1601.log`: GH M2/M^3=-1.8977039827835762,
+GH S3/M^4=-2.5469701069458726, GH M4/M^5=11.248067628039509.
+Absolute fit spreads: 1.3984e-6, 5.4596e-6, 1.5248e-5.
+Volume M=2.3273827705482564 km versus paper asymptotic M=2.327378149670023 km:
+renormalised GH M2=-1.8977152861591438 versus paper -1.8977155116325133;
+difference 2.255e-7, below measured extraction sensitivity.
+These S3/M4 values have not received a resolution study and are not paper-certified results.
+Degree/window spread is sensitivity, not total error: shared background bias can survive it.
+No additional sweep is needed for this implementation check; reopen numerical accuracy
+only when a required scientific error budget or cross-resolution discrepancy sets a decision.
+
+Saved small evidence under `records/gh-moments/`; no generated binaries or equilibrium
+snapshots are tracked. Removed the task-owned temporary staged/baseline builds and
+native equilibrium outputs after saving evidence (84,928 KiB / 82.94 MiB), plus the
+two standalone test binaries. Owner snapshots and existing paper builds were retained.
+Standalone GH tests measured 2,654,208 bytes RSS, zero swaps.
+Build/1601x65 estimates were below 1 GiB (native field storage O(70*1601*65*8) bytes);
+sandbox `/usr/bin/time -l` could not read kern.clockrate for build/model RSS.
+The initial Wolfram script mishandled the exterior square-root branch; exact positive-branch
+identity fixed the check. No task-owned Wolfram process remained; the owner's pre-existing
+kernel PID4508 was left alone.
+
+The paper's ignored native integration sources also needed the C++ source glob,
+Fortran-only compiler flag, and GH output labels; those local edits were applied and built.
+Their reproducible diff is `records/gh-moments/paper-native-integration.patch`;
+no TeX source or paper number was edited.
+Owner's parameter defaults, rotation-solver debug print, and feedback deletions were preserved
+and excluded from this change's commit.
+
 ## 2026-08-09 — DD2/Uryu feedback audit
 
 Scope was investigation only. No production source or test was changed.

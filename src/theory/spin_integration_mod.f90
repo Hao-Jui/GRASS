@@ -612,24 +612,11 @@ contains
   end function factorial_int
 
   subroutine write_moment_tail(D2_rho, D2_omega, D2_gama)
-    use para_mod, only:  M2, S3, M4, S5, M6
+    use gh_moments_mod, only: extract_gh_moments
     real(wp), intent(in) :: D2_rho(SDIV,LMAX+1), D2_omega(SDIV,LMAX+1), D2_gama(SDIV,LMAX+1)
     character(64) :: tail_fmt
     integer :: s, unit, ios, sig_digits, field_width
-    real(wp) :: r_inf, nu_monopole(SDIV)
-    nu_monopole = -0.5_wp * D2_rho(:,1) - (1.0_wp / pi) * D2_gama(:,2)
-
-    r_inf = r_e * sqrt(KAPPA) * (s_gp(SDIV - 1) / ( 1._wp - s_gp(SDIV - 1) ))**s_pwr
-    M2 = - D2_metric_rho  (SDIV-1,1+1 ) / 2._wp * r_inf**3 * ( C**2 / G / Mass )**3
-    S3 = - D2_metric_omega(SDIV-1,2+1 ) / 2._wp * r_inf**5 * ( C**2 / G / Mass )**4 / sqrt(KAPPA)
-    M4 =   D2_metric_rho  (SDIV-1,2+1 ) / 2._wp * r_inf**5 * ( C**2 / G / Mass )**5
-    
-    ! alternative method 
-    !M2 = - cheb_r_coeff(D2_rho  (:,1+1), 3) / 2.0_wp * ( C**2 / G / Mass )**3
-    !S3 = - cheb_r_coeff(D2_omega(:,2+1), 5) / 2.0_wp * ( C**2 / G / Mass )**4 / sqrt(KAPPA)
-    !M4 =   cheb_r_coeff(D2_rho  (:,2+1), 5) / 2.0_wp * ( C**2 / G / Mass )**5
-    !S5 = - cheb_r_coeff(D2_omega(:,3+1), 7) / 2.0_wp * ( C**2 / G / Mass )**6 / sqrt(KAPPA)
-    !M6 = - cheb_r_coeff(D2_rho  (:,3+1), 7) / 2.0_wp * ( C**2 / G / Mass )**7
+    call extract_gh_moments(s_gp, D2_rho, D2_omega, D2_gama)
 
     open(newunit=unit, file="Cont/moment_tail.dat", status='replace', action='write', iostat=ios)
     if (ios /= 0) then

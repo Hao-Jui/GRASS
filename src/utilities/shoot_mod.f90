@@ -144,7 +144,11 @@ contains
     integer  :: unit, ios
     pp   = p_at_e(ee)
     traceT  = 3.0_wp*pp*1.80171810e-39_wp/KSCALE - ee*rho_uni/(C * C * KSCALE)
-    Q_bar = merge(-1._wp, M2/chi**2, chi < 1.e-30_wp)
+    if (abs(chi) < epsilon(chi)) then
+      Q_bar = -1._wp
+    else
+      Q_bar = -M2/chi**2
+    end if
     T_over_W=merge(-1._wp, T_kin/abs(Mass_p - Mass + T_kin), chi < 1.e-30_wp)
 
     write(filename, '(A, A, A, F0.2, A)') &

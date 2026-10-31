@@ -140,6 +140,10 @@ module para_mod
   real(wp) :: Love2   = 0.0_wp
   real(wp) :: Fmax_h  = 0.0_wp
   real(wp) :: F_equator_h = 0.0_wp
+  real(wp), parameter :: gh_fit_rmin = 10._wp, gh_fit_rmax = 80._wp
+  integer, parameter :: gh_fit_degree = 3
+  integer :: gh_status = -1, gh_nodes = 0
+  real(wp) :: gh_spread(3) = 0._wp, gh_coefficients(7) = 0._wp
   ! Multipole information
   real(wp) :: M2 = 0.0_wp
   real(wp) :: M4 = 0.0_wp

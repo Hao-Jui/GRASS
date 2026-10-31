@@ -1,0 +1,4 @@
+Baseline: GRASS HEAD before GH extraction change. Same GNU Fortran 15.2 / Apple Accelerate build.
+gr_uniform: all 13 non-moment properties identical, including printed precision.
+gr_constj: all 13 non-moment properties identical, including printed precision.
+gr_uryu: all 13 non-moment properties identical, including printed precision.

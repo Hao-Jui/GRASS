@@ -1,0 +1,15 @@
+native nr=1601 nt=65 LMAX=10 s_power=1 EOS=Gam2_K100 central_energy_cgs=800000000000000 target_axis_ratio=0.69999999999999996 output=equilibrium.dat restart_seed=/Users/horay/ptmp/Manuscript/ExtPertNS/artefacts/equilibria/native1601/equilibrium-refined.dat.rst field_tolerance=9.9999999999999998e-13 max_rounds=10
+equilibrium axis_ratio=0.69999999999999996
+native_field_refinement round=1 max_change=1.2730372311864357e-12
+native_field_refinement round=2 max_change=4.1799896877137144e-13
+native_result re_km=15.155175440862372 req_circ_km=17.644772649031211 mass_km=2.3273827705482564 J_km2=3.1275278025641087 chi=0.57738506932365341 omega_rad_s=4732.8741193829765 omegaK_rad_s=6241.0990354434807 GH_M2_M3=-1.8977039827835762 GH_S3_M4=-2.5469701069458726 GH_M4_M5=11.248067628039509 GH_fit_status=0 GH_fit_spread_M2=1.3984303099956463e-06 GH_fit_spread_S3=5.459559961007443e-06 GH_fit_spread_M4=1.5248335763828891e-05 hamL2=0.02246554439887467 iterations=6
+
+ # EOS: Gam2_K100
+ EOS data is in with log(h_min) =   3.2386093806211084E-011
+
+Regrid-read ---    0.002418 [s]
+  0.20875517284105335       0.69999999999999996
+  0.20875517284105335       0.69999999999999996
+  0.20875517284105335       0.69999999999999996
+        2.81 real         2.66 user         0.14 sys
+time: sysctl kern.clockrate: Operation not permitted

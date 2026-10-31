@@ -11,11 +11,24 @@ UNIT_TESTS := test_ad test_spline test_spectral test_brent test_eos \
 INTEG_TESTS := test_gr_uniform test_gr_constj test_gr_uryu test_st_uniform test_st_uniform_r07
 RESTART_TEST := test_restart
 SHELL_TESTS := test_regression_gate
+CXX ?= c++
+CXXFLAGS ?= -O2 -std=c++17 -Wall -Wextra
 
 .PHONY: unit integration sanitizer $(SHELL_TESTS)
 .NOTPARALLEL: integration
 
-unit: $(UNIT_TESTS) $(SHELL_TESTS)
+unit: $(UNIT_TESTS) $(SHELL_TESTS) test_gh_moments test_gh_binding
+
+.PHONY: test_gh_moments test_gh_binding
+test_gh_moments:
+	@mkdir -p $(BINDIR)
+	$(CXX) $(CXXFLAGS) unit/test_gh_moments.cpp ../src/theory/gh_moments.cpp -o $(BINDIR)/$@
+	@$(BINDIR)/$@
+
+test_gh_binding: unit/test_gh_binding.f90 $(LIBGRASS)
+	@mkdir -p $(BINDIR)
+	$(FC) $(FFLAGS) -o $(BINDIR)/$@ $< $(LIBGRASS) $(LIBS)
+	@$(BINDIR)/$@
 
 integration: $(INTEG_TESTS) $(RESTART_TEST)
 

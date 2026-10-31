@@ -1,0 +1,38 @@
+--- a/artefacts/native-grass/CMakeLists.txt
++++ b/artefacts/native-grass/CMakeLists.txt
+@@ -11,11 +11,11 @@
+ set(GRASS_LMAX "${CMAKE_MATCH_1}")
+ file(GLOB GRASS_CORE "${GRASS_SOURCE}/src/core/*.f90")
+ file(GLOB GRASS_TOOL "${GRASS_SOURCE}/src/tool/*.f90")
+-file(GLOB GRASS_THEORY "${GRASS_SOURCE}/src/theory/*.f90")
++file(GLOB GRASS_THEORY "${GRASS_SOURCE}/src/theory/*.f90" "${GRASS_SOURCE}/src/theory/*.cpp")
+ file(GLOB GRASS_BH "${GRASS_SOURCE}/src/bh_toroid/*.f90")
+ file(GLOB GRASS_UTILITIES "${GRASS_SOURCE}/src/utilities/*.f90")
+ add_library(ns_grass STATIC ${GRASS_CORE} ${GRASS_TOOL} ${GRASS_THEORY} ${GRASS_BH} ${GRASS_UTILITIES} "${GRASS_PARAMETER_PANEL}")
+-target_compile_options(ns_grass PRIVATE -O3 -ffree-line-length-none)
++target_compile_options(ns_grass PRIVATE -O3 "$<$<COMPILE_LANGUAGE:Fortran>:-ffree-line-length-none>")
+ target_include_directories(ns_grass PRIVATE /opt/homebrew/include)
+ add_executable(NSNativeEquilibrium ../NSNativeEquilibrium.cpp)
+ target_compile_definitions(NSNativeEquilibrium PRIVATE GRASS_LMAX=${GRASS_LMAX})
+--- a/artefacts/NSNativeEquilibrium.cpp
++++ b/artefacts/NSNativeEquilibrium.cpp
+@@ -26,6 +26,8 @@
+ extern double mass GRASS_SYMBOL(mass),momentum GRASS_SYMBOL(ang_mom),chi GRASS_SYMBOL(chi);
+ extern double circumRadius GRASS_SYMBOL(r_circ),omega GRASS_SYMBOL(omega_e),omegaK GRASS_SYMBOL(omega_k);
+ extern double moment2 GRASS_SYMBOL(m2),moment4 GRASS_SYMBOL(m4),current3 GRASS_SYMBOL(s3);
++extern int ghStatus GRASS_SYMBOL(gh_status);
++extern double ghSpread[3] GRASS_SYMBOL(gh_spread);
+ extern int iterationCount GRASS_SYMBOL(n_of_relaxation_steps);
+ void initialize() __asm__("___para_mod_MOD_initialize_theory");
+ void loadEos() __asm__("___eos_mod_MOD_loadeos");
+@@ -108,7 +110,9 @@
+  std::cout<<"native_result re_km="<<radius*std::sqrt(kappa)/1e5<<" req_circ_km="<<circumRadius/1e5
+   <<" mass_km="<<mass*g/(c*c)/1e5<<" J_km2="<<chi*std::pow(mass*g/(c*c)/1e5,2)<<" chi="<<chi
+   <<" omega_rad_s="<<omega*c/std::sqrt(kappa)<<" omegaK_rad_s="<<omegaK
+-  <<" coordinate_m2="<<moment2<<" coordinate_m4="<<moment4<<" coordinate_s3="<<current3
++  <<" GH_M2_M3="<<moment2<<" GH_S3_M4="<<current3<<" GH_M4_M5="<<moment4
++  <<" GH_fit_status="<<ghStatus<<" GH_fit_spread_M2="<<ghSpread[0]
++  <<" GH_fit_spread_S3="<<ghSpread[1]<<" GH_fit_spread_M4="<<ghSpread[2]
+   <<" hamL2="<<ham<<" iterations="<<iterationCount<<std::endl;
+  return 0;
+ }catch(const std::exception& e){std::cerr<<"REFUSE: "<<e.what()<<'\n';return 2;}}

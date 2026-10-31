@@ -128,6 +128,27 @@ Diagnostics:
 | `Cont/moment_tail.dat` | far-field multipoles |
 | `Res/res.rst` | restart binary |
 
+`M2`, `S3`, and `M4` are vacuum-GR Geroch--Hansen moments, normalised by
+the printed ADM mass to powers 3, 4, and 5. The stdout/properties labels
+explicitly include `GH`. Oblate mass quadrupoles have negative `M2`;
+the sequence quantity is `Q_bar = -M2/chi^2`.
+The native angular Green coefficients are rescaled by their leading radial
+powers and fitted in inverse radius using QR, on `gh_fit_rmin` to
+`gh_fit_rmax` in units of the coordinate equatorial radius, with polynomial
+degree `gh_fit_degree` (defaults 10, 80, and 3).
+The nonlinear conversion uses the asymptotic mass and angular momentum from
+the same fit, including the quasi-isotropic `B0` and `B2` corrections;
+see [Yagi et al., Eqs. (60)--(65)](https://arxiv.org/html/1403.6243v2#S3).
+The printed coefficients use the same ADM-mass normalisation as the moments.
+`B2` multiplies `U2(mu) = 4*mu^2 - 1`, and `omega30` multiplies `P3'(mu)`.
+The log reports the maximum absolute change on increasing the degree by one
+or doubling the inner fitting radius, in the order M2, S3, M4.
+This is extraction sensitivity, not a total error estimate; resolution and
+background accuracy must be assessed separately for scientific results.
+An invalid fit or nonzero scalar field produces NaNs and an explicit status;
+the vacuum-GR conversion is not applied to scalarised solutions.
+`Cont/moment_tail.dat` retains its existing raw-coefficient format.
+
 ---
 
 ## Configuration

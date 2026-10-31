@@ -66,7 +66,11 @@ contains
     character(len=32)   :: suffix
     integer :: ios
     traceT  = 3.0_wp*pp*1.80171810e-39_wp/KSCALE - ee*rho_uni/(C * C * KSCALE)
-    Q_bar   = merge(-1.0_wp, M2/chi**2, abs(chi) < epsilon(chi))
+    if (abs(chi) < epsilon(chi)) then
+      Q_bar = -1._wp
+    else
+      Q_bar = -M2/chi**2
+    end if
     T_over_W= merge(-1.0_wp, T_kin/abs(Mass_p - Mass + T_kin), abs(chi) < epsilon(chi))
 
     write(fil1,"(es10.2e2)") mphi_goal
