@@ -1,5 +1,40 @@
 # Development handoff
 
+## 2026-11-08 — Existing fixed-ADM-mass Kepler shooting route
+
+Read-only solver inspection for BSk21_analytic_4000 and SLy_analytic_4000 at
+ADM masses 1, 1.5, and 2 solar masses; no equilibrium run or production edit.
+Both requested EOS files exist locally under `eos/` (untracked/ignored).
+
+`src/core/analysis_mod.f90:122,128-157` computes the current model's equatorial
+orbital angular frequency `Omega_K` inside `mass_radius`; this internal
+`Kepler()` function alone does not search for a mass-shedding model.
+The existing public driver `shoot_mod::shoot_v2`
+(`src/utilities/shoot_mod.f90:28-44,306-318`) dispatches the 2D solve.
+`src/core/shoot_solver_2d_mod.f90:210-228` supplies residuals
+`Mass/MSUN/M_goal-1` for `FIX1="M_goal"` and
+`Omega_K/(C/sqrt(kappa))/Omega_e-1` for the default `FIX2` branch.
+Thus `shooting=SHOOT_2D`, `FIX1="M_goal"`, `FIX2="Kepler"`, GR, uniform rotation
+selects the requested two conditions, varying central enthalpy and axis ratio.
+There is no explicit `case ('Kepler')`: any unrecognised 2D `FIX2` selects it.
+The 1D axis-ratio solver instead rejects that name and supports only J/chi.
+`src/core/miscellaneous_mod.f90:134-143` prints frequencies in Hz and chi;
+`src/core/analysis_mod.f90:125` defines chi as cJ/(G M^2).
+The current production panel selects Mb/J and must be configured for these cases;
+`MODE_DEFAULT` avoids inheriting an unrelated restart.
+
+Evidence commands: `rg -n -w 'FIX2|shoot_v2|log_kepler_sequence|Omega_K' src tests
+--glob '*.{f90,cpp}'` and numbered reads of the cited sources. Key lines:
+`case ('M_goal')`, `deviA = Mass/MSUN/M_goal - 1._wp`, and
+`deviB = (Omega_K / (C/sqrt(kappa))) / Omega_e - 1._wp`.
+Falsifier checked: the public 2D route lacks either the ADM-mass or Kepler
+residual, or overrides FIX2 before evaluation; neither was found.
+`log_kepler_sequence` has no call site and is not the active search driver.
+Scope limit: source capability only; convergence, branch selection, numerical
+accuracy, and f_K/chi_K for all six requested cases remain unverified.
+No sweep launched: it would not change the answer about existing capability;
+reopen execution when numerical results are requested.
+
 ## 2026-10-31 — Vacuum-GR Geroch–Hansen moments through M4
 
 Implemented native Green-coefficient fits and the full GH conversion in
