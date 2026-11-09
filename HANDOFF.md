@@ -1,5 +1,43 @@
 # Development handoff
 
+## 2026-11-08 — Owner-specified GH table layout
+
+Owner's explicit table supersedes the arrangement in `bc757ed` and the previous
+GH output-style entry below. `src/core/miscellaneous_mod.f90:163-205` now prints
+all bulk properties before a blank line and the GH section. Status, node count,
+fit bounds and degree appear in the GH heading; scalar rows retain A18/ES18.9
+alignment. The bracketed spread note follows the final stdout separator and is
+also the last properties-file line on successful fits. Failure messages and
+success/refusal conditions are unchanged. Compact bounds retain fractional
+values rather than truncating them to integers (`miscellaneous_mod.f90:124-131`).
+Shared callers remain starting_model_mod:72, shoot_mod:132, test_gr_uryu:58;
+only their common printer was edited. Owner configuration/source edits preserved.
+
+`/usr/bin/time -l /bin/sh /private/tmp/grass-gh-layout.JGQEH1/RenderOutput.sh baseline`
+and `/bin/sh /private/tmp/grass-gh-layout.JGQEH1/RenderOutput.sh updated` compiled
+the exact extracted printer with `-O0 -fcheck=all -ffree-line-length-none
+-mmacosx-version-min=26.4`. The baseline used 44,810,240 B RSS, 0.48 s wall,
+0.32 s total CPU, zero swaps; estimate below 256 MiB.
+`/bin/sh /private/tmp/grass-gh-layout.JGQEH1/CompareOutput.sh` passed five fixtures:
+normal, zero values, scalar refusal (6), invalid fit (1), and unextracted (-1).
+Numeric GH/bulk rows are byte-identical to the prior output; section order,
+exact heading, column-18 equals signs, stdout/properties common content, final
+note placement and unchanged refusal messages all passed. An exact-source
+formatter probe printed `PASS compact fit bounds: 0, 80.125`.
+Falsifiers checked: changed numbers, misplaced/duplicate metadata, missing
+notes, incorrect equals alignment, or coefficients after refusal; none occurred.
+Fixtures are synthetic printer states, not new equilibrium measurements.
+Evidence: `records/gh-output-layout/{validation.log,before.log,after.log,scalar-refusal.log,invalid-fit.log}`.
+Saved display logs strip trailing spaces only; comparisons used the raw output.
+
+`/usr/bin/time -l cmake --build build --target grass -j2` exited 0:
+`[100%] Built target grass`; 0.73 s wall, 0.73 s total CPU, peak RSS 71,286,784 B,
+zero swaps (estimate below 1 GiB). Existing deployment-target warnings remain.
+`git diff --check -- src/core/miscellaneous_mod.f90 HANDOFF.md` passed.
+No solver or extraction change; no new equilibrium solve was needed for this
+layout request. Removed the 468 KiB temporary fixture build/output directory
+after preserving the small output records. No temporary executable is tracked.
+
 ## 2026-11-08 — GH diagnostics match the surrounding output style
 
 Reformatted only `print_converged_block` GH diagnostics in

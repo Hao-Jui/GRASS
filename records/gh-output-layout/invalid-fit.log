@@ -1,0 +1,25 @@
+  ====================================
+               Converged
+     Central rho =   1.042223615E+15  g/cm^3   7.739464483E-04
+  Central energy =   1.168685478E+15    g/cm^3
+     Axial ratio =   5.560009328E-01
+   Central Omega =    1299.452431750  Hz
+   Equator Omega =    1299.452431750  Hz
+    Kepler Omega =    1299.452176231  Hz
+        ADM Mass =       1.999999815 M_o
+   Baryonic Mass =       2.277163090 M_o ( binding =  -2.771632750E-01 )
+   Ang. Momentum =       2.701886810   ( chi = 0.6755 )
+     Slow rot. I =      10.749071839
+             T/W =       0.002508187
+         Coord R =      12.538460071  km
+         Areal R =      15.802959759  km
+
+ Geroch-Hansen moments (status: 1 | 0 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =               NaN
+       GH S3/M^4 =               NaN
+       GH M4/M^5 =               NaN
+  GH unavailable = 1=input, 2=nodes, 3=rank, 4=nonfinite, 5=internal, -1=not extracted.
+
+ In code unit:
+   h_c   3.038813015E-01   r_e   3.416797199E-01   Fmax   0.000000000E+00   Omega_e   3.414788050E-01
+  ====================================

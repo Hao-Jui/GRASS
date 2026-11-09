@@ -106,7 +106,10 @@ contains
                       r_e, r_circ, Fmax_h, h_center, donut
   implicit none
   real(wp), intent(in) :: rho0, ee
-  integer :: i, prop_unit, out_unit, ios
+  integer :: i, j, last, prop_unit, out_unit, ios
+  character(len=32) :: gh_fit_bounds(2)
+  character(len=*), parameter :: gh_spread_note = &
+    '[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]'
 
   if (has_scalar) then
     open(newunit=prop_unit, file="./Cont/properties_st.dat", status="replace", action="write", iostat=ios)
@@ -117,6 +120,15 @@ contains
     write(*,*) "print_converged_block: failed to open properties file"
     return
   end if
+
+  write(gh_fit_bounds(1),"(F32.9)") gh_fit_rmin
+  write(gh_fit_bounds(2),"(F32.9)") gh_fit_rmax
+  do j = 1, 2
+    gh_fit_bounds(j) = adjustl(gh_fit_bounds(j))
+    last = verify(trim(gh_fit_bounds(j)), '0', back=.true.)
+    if (gh_fit_bounds(j)(last:last) == '.') last = last - 1
+    gh_fit_bounds(j) = gh_fit_bounds(j)(:last)
+  end do
 
   write(*,*) " ===================================="
   write(*,*) "              Converged              "
@@ -149,15 +161,17 @@ contains
         write(out_unit,"(A18,ES18.9)")         "  donutization =", donut
       endif
       write(out_unit,"(A18,F18.9)")             "   Slow rot. I =", I_inertia
-      write(out_unit,"(A)") ' Geroch-Hansen moments (G=c=1; M is the printed ADM mass):'
+      write(out_unit,"(A18,F18.9)")             "           T/W =", T_kin/abs(mass_p - mass + T_kin)
+      write(out_unit,"(A18,F18.9,A4)")          "       Coord R =", r_e*sqrt(KAPPA)/1.e5_wp,"km"
+      write(out_unit,"(A18,F18.9,A4)")          "       Areal R =", r_circ/1.e5_wp,"km"
+      write(out_unit,"(A)") ""
+      write(out_unit,"(A,I0,A,I0,A,A,A,A,A,I0,A)") &
+        ' Geroch-Hansen moments (status: ', gh_status, ' | ', gh_nodes, &
+        ' nodes, fit r/r_e=[', trim(gh_fit_bounds(1)), ', ', trim(gh_fit_bounds(2)), &
+        '], degree=', gh_fit_degree, ')'
       write(out_unit,"(A18,ES18.9)")            "     GH M2/M^3 =", M2
       write(out_unit,"(A18,ES18.9)")            "     GH S3/M^4 =", S3
       write(out_unit,"(A18,ES18.9)")            "     GH M4/M^5 =", M4
-      write(out_unit,"(A18,I18)")              " GH fit status =", gh_status
-      write(out_unit,"(A18,I18)")              "  GH fit nodes =", gh_nodes
-      write(out_unit,"(A18,F18.9)")            "GH fit rmin/r_e =", gh_fit_rmin
-      write(out_unit,"(A18,F18.9)")            "GH fit rmax/r_e =", gh_fit_rmax
-      write(out_unit,"(A18,I18)")              " GH fit degree =", gh_fit_degree
       if (gh_status == 0) then
         write(out_unit,"(A18,ES18.9)")          "  GH M2 spread =", gh_spread(1)
         write(out_unit,"(A18,ES18.9)")          "  GH S3 spread =", gh_spread(2)
@@ -169,8 +183,6 @@ contains
         write(out_unit,"(A18,ES18.9)")          "   GH nu20/M^3 =", gh_coefficients(3)
         write(out_unit,"(A18,ES18.9)")          "   GH nu40/M^5 =", gh_coefficients(4)
         write(out_unit,"(A18,ES18.9)")          "GH omega30/M^4 =", gh_coefficients(7)
-        write(out_unit,"(A18,1X,A)")            "GH spread note =", &
-          'max change for degree+1 or doubled inner radius; not a total error bound.'
       else if (gh_status == 6) then
         write(out_unit,"(A18,1X,A)")            "GH unavailable =", &
           'nonzero scalar field; vacuum-GR identities do not apply.'
@@ -180,9 +192,6 @@ contains
       end if
 !      write(out_unit,"(A18,F18.9)")             "        S5/M^6 =", S5
 !      write(out_unit,"(A18,F18.9)")             "        M6/M^7 =", M6
-      write(out_unit,"(A18,F18.9)")             "           T/W =", T_kin/abs(mass_p - mass + T_kin)
-      write(out_unit,"(A18,F18.9,A4)")          "       Coord R =", r_e*sqrt(KAPPA)/1.e5_wp,"km"
-      write(out_unit,"(A18,F18.9,A4)")          "       Areal R =", r_circ/1.e5_wp,"km"
   end do
 
   write(*,*) " "
@@ -190,6 +199,10 @@ contains
   write(*,"(A6,ES18.9,2X,A4,ES18.9,2X,A5,ES18.9,2X,A8,ES18.9)")  &
       "h_c", h_center, "r_e", r_e, "Fmax", Fmax_h, "Omega_e", Omega_e*r_e
   write(*,*) " ===================================="
+  if (gh_status == 0) then
+    write(*,"(A)") gh_spread_note
+    write(prop_unit,"(A)") gh_spread_note
+  end if
   close(prop_unit)
 end subroutine print_converged_block
   

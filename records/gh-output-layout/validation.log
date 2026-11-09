@@ -1,0 +1,18 @@
+PASS fixture=0: requested section order and header; scalar equals at column 18; numeric rows unchanged; stdout/properties agree; note/refusal placement correct
+PASS fixture=6: requested section order and header; scalar equals at column 18; numeric rows unchanged; stdout/properties agree; note/refusal placement correct
+PASS fixture=1: requested section order and header; scalar equals at column 18; numeric rows unchanged; stdout/properties agree; note/refusal placement correct
+PASS fixture=-1: requested section order and header; scalar equals at column 18; numeric rows unchanged; stdout/properties agree; note/refusal placement correct
+PASS fixture=zero: requested section order and header; scalar equals at column 18; numeric rows unchanged; stdout/properties agree; note/refusal placement correct
+ PASS compact fit bounds: 0, 80.125
+Synthetic printer fixtures; not equilibrium measurements. GH numeric inputs follow the owner's layout example; bulk derived values use the synthetic fixture state.
+Fixture build/run: /usr/bin/time -l /bin/sh /private/tmp/grass-gh-layout.JGQEH1/RenderOutput.sh baseline
+exit=0; 0.48 s wall, 0.20 s user, 0.12 s system; peak RSS 44810240 bytes; 0 swaps.
+Updated printer: /bin/sh /private/tmp/grass-gh-layout.JGQEH1/RenderOutput.sh updated
+exit=0
+Comparison: /bin/sh /private/tmp/grass-gh-layout.JGQEH1/CompareOutput.sh
+exit=0
+Production build: /usr/bin/time -l cmake --build build --target grass -j2
+[100%] Built target grass
+exit=0; 0.73 s wall, 0.54 s user, 0.19 s system; peak RSS 71286784 bytes; 0 swaps.
+Existing macOS deployment-target warnings remain; no deployment setting changed.
+Saved display logs omit trailing spaces from the existing Converged heading and blank line; comparisons above used raw output.

@@ -1,0 +1,35 @@
+  ====================================
+               Converged
+     Central rho =   1.042223615E+15  g/cm^3   7.739464483E-04
+  Central energy =   1.168685478E+15    g/cm^3
+     Axial ratio =   5.560009328E-01
+   Central Omega =    1299.452431750  Hz
+   Equator Omega =    1299.452431750  Hz
+    Kepler Omega =    1299.452176231  Hz
+        ADM Mass =       1.999999815 M_o
+   Baryonic Mass =       2.277163090 M_o ( binding =  -2.771632750E-01 )
+   Ang. Momentum =       2.701886810   ( chi = 0.6755 )
+     Slow rot. I =      10.749071839
+             T/W =       0.002508187
+         Coord R =      12.538460071  km
+         Areal R =      15.802959759  km
+
+ Geroch-Hansen moments (status: 0 | 251 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -1.135130623E+00
+       GH S3/M^4 =  -1.378779674E+00
+       GH M4/M^5 =   2.855801595E+00
+    GH M2 spread =   6.508815429E-07
+    GH S3 spread =   1.306805040E-06
+    GH M4 spread =   3.453744944E-06
+     GH asym M/M =   9.999889332E-01
+   GH asym J/M^2 =   6.754724594E-01
+       GH B0/M^2 =  -1.866407964E-01
+       GH B2/M^4 =   8.524480640E-02
+     GH nu20/M^3 =   1.050659998E+00
+     GH nu40/M^5 =  -2.553476372E+00
+  GH omega30/M^4 =  -8.507165941E-01
+
+ In code unit:
+   h_c   3.038813015E-01   r_e   3.416797199E-01   Fmax   0.000000000E+00   Omega_e   3.414788050E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
