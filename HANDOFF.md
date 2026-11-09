@@ -1,5 +1,42 @@
 # Development handoff
 
+## 2026-11-08 — GH diagnostics match the surrounding output style
+
+Reformatted only `print_converged_block` GH diagnostics in
+`src/core/miscellaneous_mod.f90:156-179`: A18 labels, 18-column numeric values,
+one named scalar per row, and aligned explanatory/refusal rows. Preserved all
+fit settings, spreads, coefficients, note wording, and refusal conditions.
+The moment heading and existing M2/S3/M4 rows were preserved.
+Candidate causes were caller-level layout versus local format descriptors;
+an extracted copy of the actual printer reproduced the mismatch, and the
+local A/I0/array writes (previous lines 156-168), unlike surrounding A18 writes,
+established the cause. Shared callers: `src/core/starting_model_mod.f90:72`,
+`src/utilities/shoot_mod.f90:132`, `tests/integration/test_gr_uryu.f90:58`.
+The common stdout/properties loop handles all three.
+
+Validation: `/bin/sh /private/tmp/grass-gh-format.Yp1fwi/BuildAndPrint.sh baseline`,
+then `.../BuildAndPrint.sh updated`, compiled the exact extracted printer with
+gfortran `-O0 -fcheck=all -ffree-line-length-none -mmacosx-version-min=26.4`.
+`/bin/sh /private/tmp/grass-gh-format.Yp1fwi/CompareOutput.sh` printed five PASS
+lines: normal prompt-supplied values, zeros, status 6, status 1, and status -1.
+Checked GH numeric-value equality, byte-identical non-GH rows, every GH label's
+equals sign at column 18, numeric rows 36 columns wide, exact stdout/properties
+agreement, retained explanatory text, and suppression of unavailable coefficients.
+These are synthetic printer fixtures, not new equilibrium measurements.
+Evidence: `records/gh-output-style/{validation.log,before.txt,after.txt,scalar-refusal.txt,invalid-fit.txt}`.
+Falsifiers checked: truncated labels, changed values, changed unrelated rows,
+missing notes, or coefficients printed after refusal; none occurred.
+
+`/usr/bin/time -l cmake --build build --target grass -j2` exited 0 and printed
+`[100%] Built target grass`; 0.63 s wall, 0.68 s total CPU, peak RSS 71,647,232 B,
+zero swaps (estimate below 1 GiB; fixture estimate below 256 MiB).
+The previously diagnosed macOS target warnings remain; no target setting changed.
+`git diff --check -- src/core/miscellaneous_mod.f90` passed. The unscoped check
+also reports pre-existing whitespace in the owner's parameter-panel changes;
+those edits were preserved. No solver, extraction, or numerical regression run
+was needed for this formatting change. Removed the 412 KiB temporary fixture
+build/output directory after recording its results; retained the small evidence files.
+
 ## 2026-11-08 — macOS linker deployment-target warnings
 
 Explanation-only request; no build reconfiguration, rebuild, or production edit.

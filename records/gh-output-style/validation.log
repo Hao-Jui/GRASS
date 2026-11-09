@@ -1,0 +1,14 @@
+PASS fixture=0: GH values preserved; other rows identical; labels end at column 18; numeric rows 36 columns; stdout matches properties; note preserved
+PASS fixture=6: GH values preserved; other rows identical; labels end at column 18; numeric rows 36 columns; stdout matches properties; note preserved
+PASS fixture=1: GH values preserved; other rows identical; labels end at column 18; numeric rows 36 columns; stdout matches properties; note preserved
+PASS fixture=-1: GH values preserved; other rows identical; labels end at column 18; numeric rows 36 columns; stdout matches properties; note preserved
+PASS fixture=zero: GH values preserved; other rows identical; labels end at column 18; numeric rows 36 columns; stdout matches properties; note preserved
+Production build: /usr/bin/time -l cmake --build build --target grass -j2
+[100%] Built target grass
+exit=0
+0.63 real, 0.52 user, 0.16 sys
+71647232 maximum resident set size; 0 swaps
+Existing macOS deployment-target warnings remain (Fortran minos 28.0, link target 26.4).
+Scoped whitespace check: git diff --check -- src/core/miscellaneous_mod.f90
+exit=0
+Fixtures are synthetic printer inputs, not equilibrium measurements.

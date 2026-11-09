@@ -153,19 +153,30 @@ contains
       write(out_unit,"(A18,ES18.9)")            "     GH M2/M^3 =", M2
       write(out_unit,"(A18,ES18.9)")            "     GH S3/M^4 =", S3
       write(out_unit,"(A18,ES18.9)")            "     GH M4/M^5 =", M4
-      write(out_unit,"(A,I0,A,I0)") ' GH fit status = ', gh_status, ', nodes = ', gh_nodes
-      write(out_unit,"(A,2F9.2,A,I0)") ' GH fit r/r_e = ', gh_fit_rmin, gh_fit_rmax, ', degree = ', gh_fit_degree
+      write(out_unit,"(A18,I18)")              " GH fit status =", gh_status
+      write(out_unit,"(A18,I18)")              "  GH fit nodes =", gh_nodes
+      write(out_unit,"(A18,F18.9)")            "GH fit rmin/r_e =", gh_fit_rmin
+      write(out_unit,"(A18,F18.9)")            "GH fit rmax/r_e =", gh_fit_rmax
+      write(out_unit,"(A18,I18)")              " GH fit degree =", gh_fit_degree
       if (gh_status == 0) then
-        write(out_unit,"(A,3ES18.9)") ' GH fit spread (M2 S3 M4) = ', gh_spread
-        write(out_unit,"(A,2ES18.9)") ' GH asym M/M, J/M^2 = ', gh_coefficients(1:2)
-        write(out_unit,"(A,2ES18.9)") ' GH B0/M^2, B2/M^4 = ', gh_coefficients(5:6)
-        write(out_unit,"(A,3ES18.9)") ' GH nu20/M^3, nu40/M^5, omega30/M^4 = ', &
-          gh_coefficients(3:4), gh_coefficients(7)
-        write(out_unit,"(A)") ' GH spread: max change for degree+1 or doubled inner radius; not a total error bound.'
+        write(out_unit,"(A18,ES18.9)")          "  GH M2 spread =", gh_spread(1)
+        write(out_unit,"(A18,ES18.9)")          "  GH S3 spread =", gh_spread(2)
+        write(out_unit,"(A18,ES18.9)")          "  GH M4 spread =", gh_spread(3)
+        write(out_unit,"(A18,ES18.9)")          "   GH asym M/M =", gh_coefficients(1)
+        write(out_unit,"(A18,ES18.9)")          " GH asym J/M^2 =", gh_coefficients(2)
+        write(out_unit,"(A18,ES18.9)")          "     GH B0/M^2 =", gh_coefficients(5)
+        write(out_unit,"(A18,ES18.9)")          "     GH B2/M^4 =", gh_coefficients(6)
+        write(out_unit,"(A18,ES18.9)")          "   GH nu20/M^3 =", gh_coefficients(3)
+        write(out_unit,"(A18,ES18.9)")          "   GH nu40/M^5 =", gh_coefficients(4)
+        write(out_unit,"(A18,ES18.9)")          "GH omega30/M^4 =", gh_coefficients(7)
+        write(out_unit,"(A18,1X,A)")            "GH spread note =", &
+          'max change for degree+1 or doubled inner radius; not a total error bound.'
       else if (gh_status == 6) then
-        write(out_unit,"(A)") ' GH moments unavailable: nonzero scalar field; vacuum-GR identities do not apply.'
+        write(out_unit,"(A18,1X,A)")            "GH unavailable =", &
+          'nonzero scalar field; vacuum-GR identities do not apply.'
       else
-        write(out_unit,"(A)") ' GH moments unavailable: 1=input, 2=nodes, 3=rank, 4=nonfinite, 5=internal, -1=not extracted.'
+        write(out_unit,"(A18,1X,A)")            "GH unavailable =", &
+          '1=input, 2=nodes, 3=rank, 4=nonfinite, 5=internal, -1=not extracted.'
       end if
 !      write(out_unit,"(A18,F18.9)")             "        S5/M^6 =", S5
 !      write(out_unit,"(A18,F18.9)")             "        M6/M^7 =", M6
