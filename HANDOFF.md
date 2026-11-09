@@ -1,5 +1,36 @@
 # Development handoff
 
+## 2026-11-08 — macOS linker deployment-target warnings
+
+Explanation-only request; no build reconfiguration, rebuild, or production edit.
+Candidate causes: stale archive members built with another target, or current
+Fortran/C++ compiler defaults disagreeing. The driver-only discriminator
+`/opt/homebrew/bin/gfortran -### -c -x f95 /dev/null -o /private/tmp/grass-target-probe.o`
+printed `-mmacosx-version-min=28.0.0` and assembler target `28.0` without compiling.
+The current Homebrew gfortran 15.2.0_1 default therefore reproduces the target;
+a clean rebuild without an explicit target would retain the mismatch.
+
+`/usr/bin/otool -l bin/libgrass.a` showed `LC_BUILD_VERSION`, `minos 28.0`
+for all 41 Fortran members and `minos 26.4`, `sdk 26.4` for gh_moments.cpp.o.
+`/usr/bin/otool -l build/grass` showed `minos 26.4`, `sdk 26.4`.
+`build/CMakeFiles/grass_lib.dir/flags.make:4-5,18-20` selects Apple c++ and
+Homebrew gfortran with no explicit minimum-version flags;
+`build/CMakeFiles/grass.dir/link.txt:1` links through `/usr/bin/c++`.
+`build/CMakeCache.txt:195` is `CMAKE_OSX_DEPLOYMENT_TARGET:STRING=`.
+This is the confirmed build-configuration cause, not evidence of a solver error.
+The version tags specify minimum deployment versions, not the OS on which the
+objects were necessarily compiled. Runtime compatibility remains untested.
+
+Recommended owner action: `cmake -S . -B build -DCMAKE_OSX_DEPLOYMENT_TARGET=26.4`,
+then `cmake --build build --target grass -j2` to rebuild with a common target.
+The driver-only check with `-mmacosx-version-min=26.4` printed target `26.4`.
+`build/CMakeFiles/4.2.1/CMakeFortranCompiler.cmake:66` records support for that
+deployment flag. Official reference:
+https://cmake.org/cmake/help/v4.2/variable/CMAKE_OSX_DEPLOYMENT_TARGET.html
+Falsifier checked: a fresh default driver selects 26.4 rather than 28.0; false.
+The recommendation has not been validated by rebuilding GRASS. No full build
+was needed to answer the explanation request; reopen verification when requested.
+
 ## 2026-11-08 — Existing fixed-ADM-mass Kepler shooting route
 
 Read-only solver inspection for BSk21_analytic_4000 and SLy_analytic_4000 at
