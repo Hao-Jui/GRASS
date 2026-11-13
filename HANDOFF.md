@@ -1,5 +1,96 @@
 # Development handoff
 
+## 2026-11-13 — Neutral-mode integration assessment; implementation pending
+
+Owner requested an integration recommendation for distinct stationary m>0
+f-mode and axisymmetric m=0 quasi-radial F-mode solvers. This turn is a
+source/literature assessment, not an implemented or validated solver. Proposed
+home: `src/neutral/`, with separate `nonaxisymmetric/` and `axisymmetric/`
+physical operators; shared immutable background/EOS data, spatial numerical
+utilities, linear algebra and result provenance. New production code is C++;
+a thin ISO_C_BINDING adapter follows `src/theory/gh_moments_mod.f90:9-17`.
+This is a recommendation, not an adopted API. No prior neutral-mode design or
+closed/refuted neutral approach was found in HANDOFF, docs or project memory.
+
+Verified integration boundaries:
+- `src/theory/spin_derivatives_mod.f90:57-60` returns zero angular derivatives
+  for every supplied field when r_ratio=1. Valid as an equilibrium shortcut;
+  invalid for a nonradial perturbation on that background. Perturbation
+  derivatives must not inherit this branch. `src/core/grid_mod.f90:103-106`
+  builds equilibrium angular bases, so reuse coordinates/quadrature only after
+  checking component parity and m-dependent axis regularity.
+- `src/core/eos_mod.f90:354-358` differentiates the same PCHIP as p_at_e;
+  `:394-398` describes a different raw-table derivative estimator. Prefer the
+  consistent first derivative, subject to thermodynamic/units validation.
+  `src/core/analysis_mod.f90:260-265` computes sound_speed on only angular
+  column 1; that array is not a complete rotating-star EOS response snapshot.
+  The stored enthalpy coordinate is log specific enthalpy (`eos_mod.f90:85`),
+  not the specific enthalpy h in j=h*u_phi. Export distinct named quantities.
+- Freeze a background after final Omega/r_e normalization and global-property
+  evaluation (`src/theory/rotation_solver_mod.f90:159-173`). The OneModel
+  wrapper stops at `src/core/starting_model_mod.f90:78`; a returning library
+  entry with explicit status is needed for sequence drivers. Its SHOOT_2D
+  branch also forces r_ratio<=0.95 at line 52; radial benchmarks must avoid
+  that branch. No existing equilibrium behavior was changed here.
+- Restart version 1 has field and grid metadata but no EOS identity or unit
+  provenance (`src/core/restart_format_mod.f90:7-24`); it is insufficient as
+  an independently reproducible neutral-input contract without added metadata.
+  CMake explicitly globs only existing source directories (lines 35-41), and
+  Make's C++ list is explicit (`Makefile:97`). Both routes need integration;
+  regression backgrounds must continue using tests/CI/para_panel.f90.
+
+Primary-reference checks (published values, not GRASS measurements):
+- Stergioulas & Friedman, https://arxiv.org/pdf/gr-qc/9705056, sec. 7 retains
+  two metric functions h and L-hat plus a fluid trial function. Sec. 8 says
+  the projected matrix is nonsymmetric; do not silently symmetrize it. Reuse
+  one fixed-background/fixed-m metric factorization across trial RHSs; use
+  scaled rank-revealing diagnostics and eigenfunction continuation rather
+  than determinant magnitude alone. Separate retained-equation residuals,
+  omitted-equation defects, grid error, trial-space error and root error.
+  Table 2 gives Newtonian N=1, m=3 T/|W|=0.0792; Table 1 gives N=1,
+  central dimensionless energy density 0.3, m=3 T/|W|=0.0459 (truncated)
+  versus 0.0463 (full), both on 101x7 grids. These are useful first targets,
+  not continuum constants. Newtonian N=1 has no m=2 neutral point before
+  mass shedding; m=2 needs a sufficiently stiff Newtonian branch seed and
+  continuation. Eq. (28), (96), (C32) contain zero-frequency singular factors
+  for m=0; the nonaxisymmetric reduction cannot supply that formulation.
+- Green, Schiffrin & Wald, https://arxiv.org/pdf/1309.0177, eqs. (118)-(119)
+  require Delta j=0 for the corresponding axisymmetric trivial-displacement
+  orthogonality; eq. (114) also exposes the isentropic vorticity restriction.
+  The rotating m=0 regular displacement/metric operator, circulation and
+  gauge/relabeling treatment still need derivation and verification. Keep
+  needed velocity variables instead of dividing by frequency; permit local
+  delta Omega. Reject unrestricted equilibrium tangents without excluding
+  a genuinely admissible F-branch zero mode.
+- Takami, Rezzolla & Yoshida, https://arxiv.org/pdf/1105.3069, use
+  p=100*rho0^2, e=rho0+p in G=c=M_sun=1 units. First validate the full-GR
+  nonrotating radial F branch and its maximum-mass zero with matching
+  perturbation EOS, then one rotating sequence against their fitted neutral
+  curve (eq. 3). Their rotating curve is extrapolated from finite frequencies;
+  account for its fit/extrapolation uncertainty. It is distinct from the
+  constant-J turning point. Neither solver may claim a mode from rank loss
+  alone; require normalized fields, physical/conservation/boundary residuals,
+  branch overlap and spurious-mode refusal tests before broad surveys.
+
+Design stress test used simulated architect/minimalist/empiricist/outsider
+perspectives: a shared physical operator would hide different admissibility
+conditions, while duplicating equilibrium/EOS infrastructure would add drift.
+Recommendation: share validated data and numerical kernels; retain independent
+physical systems. Revisit sharing if a verified regular common formulation
+is produced; none was established in the inspected references/source.
+
+Evidence commands: `rg -n 'sound_speed' src/core src/theory` found the
+column-1 assignment at analysis_mod.f90:265; `nl -ba` on the files cited above
+confirmed the line references. `git status --short --branch` began clean at
+`dev...origin/dev`. Falsifiers checked by source/reference inspection: a generic
+spherical perturbation derivative, an already regular m=0 reduction, or a
+symmetric projected matrix; the inspected implementations/equations refute
+those assumptions. No manufactured derivative test, symbolic derivation,
+build, equilibrium solve or neutral benchmark was run. Such runs would not
+change the directory recommendation; reopen when implementing the relevant
+operator. Only this assessment record changed; production code/settings are
+preserved. Work plan: `/private/tmp/grass-neutral-integration-plan.md`.
+
 ## 2026-11-13 — Debug print restored; obsolete DD2 feedback removed
 
 Owner requested reverting the local debug print and committing the remaining
