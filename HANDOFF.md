@@ -1,5 +1,46 @@
 # Development handoff
 
+## 2026-11-13 — Neutral solvers integrate existing infrastructure directly
+
+Owner rejected duplicating background, EOS, grid and linear-algebra services.
+Revised `docs/neutral_modes_plan.md`: removed the four proposed neutral-prefixed
+infrastructure modules; `src/neutral/` owns only its driver/results and the two
+distinct physical systems. Direct `use ..., only:` dependencies reuse
+`para_mod`/`precision_mod`, existing initialization and `rotation_solver`,
+`eos_mod`/`ad_mod`, `grid_mod`/`spectral_hub_mod`/`spin_derivatives_mod` and
+`lapack_interfaces_mod`. Missing reusable capabilities extend their existing
+owners; do not copy numerical kernels or introduce a parallel backend.
+
+Corrected an overstatement in the earlier design: the STOP at
+`src/core/starting_model_mod.f90:78` is guarded by `run_task == OneModel`.
+Existing shoot/MR sequence callers already use its returning route. A proposed
+neutral task can use that route through `src/main.f90`; no separate background
+factory is justified by this STOP. The spherical SHOOT_2D adjustment at line 52
+still needs a compatible existing configuration for radial benchmarks.
+Reuse current background fields read-only while a model is held fixed; finish
+all trial solves before advancing it. No mandatory full-background copy.
+
+Verified owners: EOS API `src/core/eos_mod.f90:24-25,349-389`; grid construction
+and shared matrices `src/core/grid_mod.f90:7-30`; LAPACK interfaces
+`src/tool/lapack_interfaces_mod.f90:5-47`. The angular derivative's spherical
+shortcut at `spin_derivatives_mod.f90:57-60` still cannot act on general
+perturbation fields; expose the same underlying stencil through that existing
+module without the assumption, rather than writing neutral-only derivatives.
+The plan requires main-task integration and one NEUTRAL_SOURCES list shared by
+`grass_lib` and `grass_ci_lib`, plus the existing Make source order and frozen
+CI parameter scheme. Those source/build changes remain planned, not landed.
+
+Evidence commands: `rg -n -i '\bcall[[:space:]]+(initialize_starting_model|rotation_solver|make_grid|gridtrig)\b' src tests -g '*.f90'`
+and numbered source reads above. Falsifiers checked: an unconditional
+initialization STOP or missing shared EOS/grid/LAPACK entry points; neither
+was found. This corrects the prior inference using the actual STOP guard;
+it does not withdraw the verified perturbation-symmetry limitation.
+`git diff --check` and explicit owner-path/API checks passed. No production
+source, parameter panel or numerical result changed; no build/run would change
+this plan-only ownership decision. Reopen numerical tests when an existing
+shared routine is actually extended. Both neutral formulations/benchmarks
+remain unimplemented. Work plan: `/private/tmp/grass-neutral-reuse-plan.md`.
+
 ## 2026-11-13 — Pure Fortran GH extraction; neutral language ruling updated
 
 Owner explicitly selected pure Fortran for GH and both planned neutral solvers,

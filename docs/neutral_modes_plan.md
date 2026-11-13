@@ -3,18 +3,19 @@
 Status: implementation plan, 2026-11-13. The owner selected pure Fortran for
 both neutral-mode solvers, superseding the initial C++ proposal. No neutral
 operator, eigenfunction or numerical benchmark has been implemented yet.
+The owner requires direct integration with GRASS's existing infrastructure;
+background, EOS, grid and linear-algebra services retain their current owners.
 
 ## Module boundary
 
-Place the production modules under `src/neutral/`. Keep the two physical
-systems separate, with a small shared background and numerical layer:
+Place new neutral physics under `src/neutral/`. Reuse existing infrastructure
+through ordinary `use ..., only:` module interfaces. Do not create parallel
+`neutral_background_mod`, `neutral_eos_mod`, `neutral_grid_mod` or
+`neutral_linear_algebra_mod` services.
 
 ```text
 src/neutral/
-  neutral_background_mod.f90
-  neutral_eos_mod.f90
-  neutral_grid_mod.f90
-  neutral_linear_algebra_mod.f90
+  neutral_driver_mod.f90
   neutral_result_mod.f90
   nonaxisymmetric/
     stationary_metric_mod.f90
@@ -31,53 +32,95 @@ tests/neutral/
 ```
 
 These names describe proposed responsibilities, not empty modules to create
-in advance. Use `precision_mod` and explicit Fortran module interfaces; no
-foreign-language bridge is needed. Add explicit source lists to CMake and the
-topologically sorted Make build as each implementation lands.
+in advance. The new code owns perturbation equations, constraints, boundary
+conditions, trial projection, mode continuation, residuals and mode results.
+It does not own a second equilibrium engine or numerical utility library.
+
+### Existing infrastructure and integration points
+
+| Service | Existing owner | Neutral solver integration |
+|---|---|---|
+| Precision and current background | `precision_mod`, `para_mod` | Use `wp` and the converged metric/fluid fields, grid arrays, units and model parameters. Pass background arrays as `intent(in)` to the physical operators. |
+| Initial model and equilibrium continuation | `starting_model_mod`, `sphere_mod`, `rotation_solver_mod`, `analysis_mod` | Reuse `initialize_starting_model`, its existing spherical/restart initialization, `rotation_solver` and `solution_properties`; do not implement another TOV or rotating-equilibrium solver. |
+| EOS and response | `eos_mod`, `ad_mod` | Reuse `loadEos`, `p_at_e`, `p_at_e_dual`, `n0_at_e`, `e_at_h`, `p_at_h` and `pe_at_h`. Add any necessary shared analytic-polytrope or response entry to this API, not to a neutral-only EOS backend. |
+| Coordinates, quadrature and angular differentiation matrices | `grid_mod`, `spectral_hub_mod`, arrays in `para_mod` | Reuse `make_grid`, coordinates/mapping conventions, `D_mu`, `D2_mu`, quadrature builders and weights; select valid component parity and axis conditions in the perturbation assembly. |
+| Derivative stencils and harmonics | `spin_derivatives_mod`, `spectral_hub_mod`, `toolkit_mod` | Reuse the current radial/angular numerical kernels and harmonic helpers. Expose their general field operation through the existing module when the equilibrium symmetry shortcut is inappropriate. |
+| Linear algebra | `lapack_interfaces_mod` and the linked BLAS/LAPACK | Call the shared interfaces. Add missing LU-factor/repeated-solve or SVD/rank-revealing interfaces there when required, retaining one backend. |
+
+Wire a neutral task into the existing `src/main.f90` dispatch after its usual
+theory, EOS and grid initialization. `neutral_driver_mod` controls the neutral
+sequence and invokes the existing equilibrium route for each model. Keep
+`solver_type` as the rotation-law selection. Neutral run choices belong to
+the existing parameter-file/explicit-argument configuration pattern; mirror
+schema additions in the local production panel and frozen CI panel.
+
+As real modules land, add an explicit `NEUTRAL_SOURCES` list to
+`GRASS_COMMON_SOURCES` in `CMakeLists.txt`, so both `grass_lib` and
+`grass_ci_lib` compile the same neutral implementation. Add the same files in
+dependency order to the existing Make `SOURCES` list, before `main.f90`.
+Neutral tests link `grass_ci_lib` and use `tests/CI/para_panel.f90`. Extend the
+existing executable and test harness; no separate infrastructure library or
+independently configured equilibrium executable is needed.
 
 ### Background contract
 
-Provide a returning equilibrium solve/export entry for the sequence driver.
-The existing OneModel wrapper terminates at
-`src/core/starting_model_mod.f90:78`, and its SHOOT_2D path changes a spherical
-starting ratio at line 52. Preserve the existing executable behavior while
-giving the neutral driver an explicit returned status and control of its
-background requests.
+Use the current converged background in `para_mod` after equilibrium
+finalization. `initialize_starting_model` stops only when `run_task ==
+OneModel` (`src/core/starting_model_mod.f90:78`); it already returns for the
+existing sequence tasks. A new neutral task can use that same returning path,
+so the conditional STOP does not require a separate solve/export factory.
+Its SHOOT_2D path changes a spherical starting ratio at line 52; configure the
+radial benchmark through the existing compatible path and verify the actual
+background remains nonrotating.
 
-Export an owned background derived type after equilibrium finalization, with
-explicit `intent(in)` access in perturbation routines. Include coordinates and
-mapping, metric potentials with documented conventions, angular velocity,
-energy and pressure, rest-mass/baryon density conventions, specific enthalpy,
-EOS response, surface location, global properties, units and provenance.
-Check equilibrium convergence, GR theory, uniform rotation and supported cold
-smooth barotropy before accepting a model. Do not retain pointers into
-temporary equilibrium workspace or use an unlabelled restart as a complete
-EOS/units contract.
+Evaluate all trial right-hand sides and residuals before advancing to the
+next equilibrium or rebuilding the grid. Reuse the existing field storage
+with read-only arguments; keep only the mode data and previous-mode overlap
+information needed across models. Do not introduce a mandatory deep copy of
+the whole equilibrium. A reference to current fields is invalidated when
+the equilibrium/grid changes, and factorization/workspace caches must follow
+the same lifetime. Do not retain temporary equilibrium-workspace pointers.
+
+Validate convergence, GR theory, uniform rotation, cold smooth barotropy and
+the existing unit/metric conventions before accepting a model. Obtain surface
+and global-property data through the current equilibrium/analysis machinery.
+Record model/EOS/grid provenance with the mode result; an unlabelled restart
+alone is not a complete EOS/units contract.
 
 Keep stored log enthalpy separate from the specific enthalpy in
-`j = h*u_phi`. Compute `dp/de` from the same EOS interpolation used for the
-equilibrium; verify first-law consistency and the matching adiabatic response.
-The existing `sound_speed` array covers only angular column 1. Analytic
-polytropes are the initial reference EOS; table interpolation is an additional
-error source to control rather than hide in a benchmark comparison.
+`j = h*u_phi`. Obtain `dp/de` by calling `p_at_e_dual` on the existing EOS at
+each interior grid point; verify first-law consistency and the matching
+adiabatic response. The existing `sound_speed` array covers only angular
+column 1, so it cannot replace that two-dimensional evaluation. Benchmark
+polytropes use the same EOS API, with table error controlled separately if
+tabulated; any needed analytic support belongs in `eos_mod` for all users.
 
 ### Grid and algebra contract
 
-The equilibrium coordinates and quadrature may be useful, but their symmetry
-shortcuts require separate validation. In particular,
+Reuse the equilibrium coordinates, mapping and quadrature infrastructure.
+The perturbation assembly must supply the appropriate symmetry and boundary
+conditions. In particular,
 `src/theory/spin_derivatives_mod.f90:57-60` forces every angular derivative to
-zero when the background is spherical. Perturbation derivatives must preserve
-angular structure on that background. Verify component-specific equatorial
-parity, m-dependent axis regularity, centre conditions, the oblate free
-surface and vacuum exterior conditions before reusing a stencil or basis.
+zero when the background is spherical. Expose the existing angular stencil
+without that assumption through the same derivative module, while retaining
+the current equilibrium behavior. Do not copy its stencils into `src/neutral`.
+Verify nonradial data on a spherical background, component-specific equatorial
+parity, m-dependent axis regularity, centre conditions, the oblate free surface
+and vacuum exterior conditions. Reuse harmonic evaluation routines while
+building the required perturbation basis rather than assuming the precomputed
+equilibrium basis contains every needed component.
 
-Reuse the linked BLAS/LAPACK through the existing Fortran interfaces, extending
-those interfaces only for routines actually needed. Do not assume a positive
-definite or symmetric operator. Estimate matrix storage before selecting a
-direct, sparse, banded or iterative representation; a dense full-grid matrix
-is not the default. Factorizations/preconditioners belong to an explicit
-background/m/gauge/grid/boundary-condition context and are invalidated when
-any defining input changes.
+Reuse the linked BLAS/LAPACK through `lapack_interfaces_mod`, extending those
+interfaces only for routines actually needed. For example, shared
+`dgetrf`/`dgetrs` interfaces can retain LU factors across trial right-hand sides;
+rank diagnosis uses a suitable shared LAPACK interface. Do not implement local
+LU, QR or SVD routines in the neutral module. Respect the current double-
+precision ABI (`wp=real64`); another precision needs matching interfaces.
+Do not assume a positive definite or symmetric physical operator. Matrix
+storage and the linear-system representation still depend on the new
+perturbation equations; choose them within the memory budget. Reuse existing
+backend capabilities first. Any genuinely missing reusable kernel belongs
+with the existing shared numerical tools, not in a parallel neutral toolkit.
 
 ## Nonaxisymmetric f-mode neutral points
 
