@@ -1,5 +1,52 @@
 # Development handoff
 
+## 2026-11-13 — Neutral entry is FIX2 in the central shooting solver
+
+Owner clarified that neutral solvers are not standalone: use `run_task=shoot`,
+`FIX2="neutral"`. Corrected `docs/neutral_modes_plan.md`; the earlier new-main-
+task proposal below is superseded. The proposed `neutral_constraint_mod`
+supplies one shared physical constraint to the existing 2D and fixed-h_center
+axis-ratio evaluation routes. It dispatches to distinct m>0/m=0 formulations;
+it does not own another equilibrium sequence or root finder.
+
+Current code does not call a neutral solver. `src/main.f90:56-58` calls
+`shoot_v2`; `src/utilities/shoot_mod.f90:28-43,268-320` dispatches to existing
+evaluators. In `src/core/shoot_solver_2d_mod.f90:219-228`, FIX2="neutral"
+would take the default Kepler residual. In
+`src/core/shoot_solver_1d_r_ratio_mod.f90:17-23,113-126`, it reaches the
+unknown-FIX2 error. These are source-verified control paths, not measured
+neutral runs; do not interpret the current setting as physical neutrality.
+
+Caller search covered all `evaluate_solution`, `evaluate_solution_rp` and
+`fix2_residual` occurrences in src/tests: central evaluations, internal
+finite-difference probes, the 1D line-search callback and pure-goal unit tests.
+The plan routes every physical neutral evaluation through the common entry,
+preserves FIX1 in 2D, and rejects SHOOT_FIX1_HC silently ignoring neutrality.
+An exact nonrotating search needs a compatible extension of the existing
+shooting machinery, not its axis-ratio logit or a standalone solver.
+
+Planned acceptance includes signed branch residuals/status, trial evaluations
+that do not advance accepted continuation, and final mode/equilibrium
+consistency. Source observations: Jacobian builders at
+`shoot_solver_2d_mod.f90:269-273` and
+`shoot_solver_1d_r_ratio_mod.f90:163-166` can restore scalar coordinates
+without a base-background solve under reuse_base; `shoot_mod.f90:124-125`
+refreshes equilibrium after shooting. Neutral caches/results must follow the
+actual field state, and final neutrality must be reevaluated after refresh.
+No change to these production paths is made in this plan-only correction.
+
+Evidence: `rg -n '\b(evaluate_solution|evaluate_solution_rp|fix2_residual)\b' src tests -g '*.f90'`
+and numbered source reads. A hidden neutral case/common callback would falsify
+the unsupported-dispatch conclusion; inspected both complete selections and
+`rg -n -i '\bneutral\b' src -g '*.f90'` found no matches. Validation:
+`ruby /private/tmp/grass-neutral-fix2-check.rb` ->
+`PASS: 11 source/design/panel checks; production diff empty; git diff --check clean`.
+Production/CI panel SHA256 values match the previous recorded state. Work plan:
+`/private/tmp/grass-neutral-fix2-plan.md`. Physical implementations, build
+wiring and both numerical benchmarks remain unimplemented; no numerical job
+would change this routing decision. Reopen runtime validation when executable
+constraint integration and its physical operator land. No push authorized.
+
 ## 2026-11-13 — Neutral solvers integrate existing infrastructure directly
 
 Owner rejected duplicating background, EOS, grid and linear-algebra services.
@@ -26,7 +73,8 @@ and shared matrices `src/core/grid_mod.f90:7-30`; LAPACK interfaces
 shortcut at `spin_derivatives_mod.f90:57-60` still cannot act on general
 perturbation fields; expose the same underlying stencil through that existing
 module without the assumption, rather than writing neutral-only derivatives.
-The plan requires main-task integration and one NEUTRAL_SOURCES list shared by
+The then-current main-task proposal is superseded by the FIX2 ruling above.
+The plan requires one NEUTRAL_SOURCES list shared by
 `grass_lib` and `grass_ci_lib`, plus the existing Make source order and frozen
 CI parameter scheme. Those source/build changes remain planned, not landed.
 

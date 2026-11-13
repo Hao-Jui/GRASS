@@ -5,6 +5,8 @@ both neutral-mode solvers, superseding the initial C++ proposal. No neutral
 operator, eigenfunction or numerical benchmark has been implemented yet.
 The owner requires direct integration with GRASS's existing infrastructure;
 background, EOS, grid and linear-algebra services retain their current owners.
+The planned production entry is `run_task=shoot`, `FIX2="neutral"` in the existing
+shooting solver. It is not a separate task or standalone equilibrium driver.
 
 ## Module boundary
 
@@ -15,7 +17,7 @@ through ordinary `use ..., only:` module interfaces. Do not create parallel
 
 ```text
 src/neutral/
-  neutral_driver_mod.f90
+  neutral_constraint_mod.f90
   neutral_result_mod.f90
   nonaxisymmetric/
     stationary_metric_mod.f90
@@ -47,17 +49,68 @@ It does not own a second equilibrium engine or numerical utility library.
 | Derivative stencils and harmonics | `spin_derivatives_mod`, `spectral_hub_mod`, `toolkit_mod` | Reuse the current radial/angular numerical kernels and harmonic helpers. Expose their general field operation through the existing module when the equilibrium symmetry shortcut is inappropriate. |
 | Linear algebra | `lapack_interfaces_mod` and the linked BLAS/LAPACK | Call the shared interfaces. Add missing LU-factor/repeated-solve or SVD/rank-revealing interfaces there when required, retaining one backend. |
 
-Wire a neutral task into the existing `src/main.f90` dispatch after its usual
-theory, EOS and grid initialization. `neutral_driver_mod` controls the neutral
-sequence and invokes the existing equilibrium route for each model. Keep
-`solver_type` as the rotation-law selection. Neutral run choices belong to
-the existing parameter-file/explicit-argument configuration pattern; mirror
-schema additions in the local production panel and frozen CI panel.
+### Central shooting integration
+
+Keep the current entry chain: `main` -> `shoot_v2` -> `shoot_single` -> the
+existing equilibrium/residual evaluation. `run_task` remains `shoot`;
+`solver_type` remains the rotation-law selection. Select the neutral constraint
+with `FIX2="neutral"`; select m and the physical branch through the existing
+parameter-file/explicit-argument pattern, mirroring schema additions in the
+local production panel and frozen CI panel. The current initialization,
+Newton/Broyden iteration, Jacobian construction and sequence controls remain
+responsible for equilibrium searches.
+
+Neutral dispatch is **not implemented**: the current 2D FIX2 selection at
+`src/core/shoot_solver_2d_mod.f90:219-228` falls through to the Kepler residual
+for `"neutral"`; `src/core/shoot_solver_1d_r_ratio_mod.f90:17-23` rejects it.
+Do not use that setting to obtain a neutral model from the current code.
+
+Introduce one neutral-constraint entry point in `neutral_constraint_mod`,
+consuming the converged current background read-only. Call it from the
+explicit `case ('neutral')` in both existing evaluation routes, after
+`rotation_solver` and the required analysis:
+
+- `SHOOT_2D`: `shoot_solver_2d_helpers_mod.evaluate_solution` retains the
+  selected FIX1 residual in `F(1)` and supplies the neutral residual in `F(2)`.
+  Its unknowns remain central log enthalpy and axis ratio.
+- `SHOOT_FIX2_RP`: `shoot_solver_1d_r_ratio_helpers_mod.evaluate_solution_rp`
+  supplies the same neutral residual at fixed central log enthalpy. Keep the
+  existing pure algebraic `fix2_residual` helper for J/chi goals; physical
+  perturbation solves belong in the shared neutral-constraint entry point.
+- `SHOOT_FIX1_HC` currently ignores FIX2. Reject that combination for a neutral
+  search unless the common shooting infrastructure is explicitly extended;
+  never report neutrality when that constraint was not evaluated. The exact
+  nonrotating radial benchmark needs a path that preserves `r_ratio=1` and
+  varies central density; extend the existing shooting machinery as needed,
+  rather than forcing it into the axis-ratio logit coordinate.
+
+The common entry dispatches to the stationary nonaxisymmetric solver for m>0
+and to the separate displacement formulation for m=0. Return a dimensionless,
+continuous signed branch residual, normalized mode and physical residuals,
+plus an explicit validity status. For m=0 the scalar targets the tracked
+physical `omega_F**2=0`; for m>0 derive a signed diagnostic for the continued
+f branch of the nonsymmetric projected system. A determinant magnitude or
+unsigned minimum singular value alone is not the shooting residual. Branch
+loss, an unsupported background or a failed perturbation solve must not be
+converted into a zero residual or an accepted model.
+
+Finite-difference Jacobian probes and 1D line-search trials use this same entry
+point. Hold their branch reference fixed; rejected trial models must not
+advance accepted mode continuation. Cache factors only for the actual fixed
+background/grid/m/trial space, reusing them across that model's trial-function
+right-hand sides. The current Jacobian builders restore scalar coordinates
+without necessarily restoring background arrays (`reuse_base=.true.`); never
+associate the last trial's fields or mode with the restored base coordinates.
+After the final equilibrium refresh in `shoot_single`, reevaluate neutrality
+and all acceptance residuals on that exact model before writing the critical
+equilibrium and eigenfunction together. A shooting tolerance alone does not
+certify a physical neutral point.
 
 As real modules land, add an explicit `NEUTRAL_SOURCES` list to
 `GRASS_COMMON_SOURCES` in `CMakeLists.txt`, so both `grass_lib` and
 `grass_ci_lib` compile the same neutral implementation. Add the same files in
-dependency order to the existing Make `SOURCES` list, before `main.f90`.
+dependency order to the existing Make `SOURCES` list, before the shooting
+helpers that import them and before `main.f90`.
 Neutral tests link `grass_ci_lib` and use `tests/CI/para_panel.f90`. Extend the
 existing executable and test harness; no separate infrastructure library or
 independently configured equilibrium executable is needed.
@@ -67,8 +120,9 @@ independently configured equilibrium executable is needed.
 Use the current converged background in `para_mod` after equilibrium
 finalization. `initialize_starting_model` stops only when `run_task ==
 OneModel` (`src/core/starting_model_mod.f90:78`); it already returns for the
-existing sequence tasks. A new neutral task can use that same returning path,
-so the conditional STOP does not require a separate solve/export factory.
+existing shooting/sequence tasks. Neutral searches use that same returning
+shooting path, so the conditional STOP does not require a separate solve/export
+factory.
 Its SHOOT_2D path changes a spherical starting ratio at line 52; configure the
 radial benchmark through the existing compatible path and verify the actual
 background remains nonrotating.
@@ -178,8 +232,12 @@ as a separate diagnostic, never as the definition of dynamical neutrality.
 
 ## Delivery order and acceptance
 
-1. Background/EOS/grid contract and manufactured derivative/parity checks,
-   including nonradial angular data on a spherical background. Preserve known
+1. Central `FIX2="neutral"` integration through both supported shooting
+   evaluation routes, with background/EOS/grid contract and manufactured
+   derivative/parity checks. Test actual dispatch, unchanged existing FIX2
+   goals, unsupported combinations, invalid/failed mode solves, branch loss,
+   trial-state restoration and final background/mode consistency. Include
+   nonradial angular data on a spherical background. Preserve known
    equilibrium results and reject unsupported backgrounds or inconsistent EOS.
 2. One convincing nonaxisymmetric benchmark, with independent spatial and
    trial-space convergence, reconstructed fields and residuals. Reject m=0
