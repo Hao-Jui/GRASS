@@ -306,6 +306,7 @@ contains
     if (allocated(v_minus))          deallocate(v_minus)
     if (allocated(V_rr_p))           deallocate(V_rr_p)
     if (allocated(V_rr_m))           deallocate(V_rr_m)
+    if (allocated(sound_speed))      deallocate(sound_speed)
     if (allocated(gama))             deallocate(gama)
     if (allocated(rho))              deallocate(rho)
     if (allocated(ww))               deallocate(ww)

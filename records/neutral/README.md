@@ -1,5 +1,11 @@
 # Neutral component implementation — 2026-11-13
 
+Update: the owner subsequently approved the shared sound-speed cleanup;
+both parameter panels are fixed and the derivative test now exercises full
+reinitialization. See [cleanup evidence](sound_speed_cleanup.md). Earlier
+test-only scope and 306-assertion results below describe the initial landing;
+the follow-up passes 316 numerical assertions plus six refusal paths.
+
 Baseline: `419fe5a`. Pure Fortran components now exist under `src/neutral/`,
 with tests under `tests/neutral/`. This is an incomplete physical solver:
 the Einstein-fluid metric boundary-value problem (BVP), physical f-mode
@@ -174,9 +180,9 @@ The scope question offered a shared cleanup fix or a new-test-only change;
 with no response, the stated recommended assumption was used after allowing
 time to reply. The test now allocates/deallocates only its grid arrays and
 calls the existing `make_grid`; it passes all 24 assertions. The adjacent
-shared cleanup bug is recorded, not fixed. Reopen when repeated full
-initialization/regridding is requested; no additional run is needed to show
-the already reproduced omission.
+At the initial landing, the shared cleanup bug was recorded without a fix.
+The owner's later approval closed this omission in both panels; the follow-up
+checks are in [cleanup evidence](sound_speed_cleanup.md).
 
 The first manual GR integration runner omitted Cont/Res and failed opening
 `./Cont/checkTOV.dat` at `sphere_mod.f90:195`. Reusing the existing CTest

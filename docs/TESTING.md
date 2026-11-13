@@ -54,7 +54,7 @@ the standard unit target and CI include them.
 | `test_neutral_trial_functions` | SF Eq. 94 for m=2..5, centre/axis/parity, radial/angular extensions and invalid input |
 | `test_neutral_energy_projection` | C33 against direct azimuthal integration, nonsymmetry, basis changes, vacuum and zero-frequency refusal |
 | `test_neutral_continuation` | Signed generalized eigenvalue, physical weighted normalization/overlap, untracked null rejection, dependent trials, complex pairs and branch loss |
-| `test_neutral_derivatives` | Existing stencil on spherical nonradial data for uniform, Legendre and Chebyshev grids, including the small-grid path |
+| `test_neutral_derivatives` | Existing stencil on spherical nonradial data for uniform, Legendre and Chebyshev grids, including the small-grid path; repeated initialization, resized sound-speed storage and repeated cleanup |
 | `test_neutral_dispatch` | Central SHOOT_2D/SHOOT_FIX2_RP refuses unavailable metric BVP; m=0 and unsupported combinations fail before equilibrium work |
 
 These are component/manufactured checks. No physical metric solve, stellar

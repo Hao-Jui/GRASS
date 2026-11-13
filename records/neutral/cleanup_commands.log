@@ -1,0 +1,38 @@
+### grass-sound-speed-check.sh
+#!/bin/bash
+set -eu
+root=/Users/horay/ptmp/GRASS
+stage=$1
+mkdir -p "$stage"
+export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+cd "$stage"
+for panel in src/para_panel.f90 tests/CI/para_panel.f90; do
+  gfortran -O0 -g -fcheck=all -ffree-line-length-none -J. -I. \
+    "$root/src/core/precision_mod.f90" "$root/$panel" \
+    /private/tmp/grass-sound-speed-repro.f90 -o sound_speed_repro
+  echo "Panel: $panel"
+  if ./sound_speed_repro; then
+    echo 'RESULT=PASS'
+  else
+    echo 'RESULT=FAIL'
+  fi
+done
+
+### grass-sound-speed-validation.sh
+#!/bin/bash
+set -eu
+root=/Users/horay/ptmp/GRASS
+stage=/private/tmp/grass-sound-speed-cmake
+export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+bash /private/tmp/grass-sound-speed-check.sh /private/tmp/grass-sound-speed-after
+mkdir -p "$stage"
+cp -R "$root/src" "$root/tests" "$stage/"
+cp "$root/CMakeLists.txt" "$stage/"
+ln -s "$root/eos" "$stage/eos"
+cmake -S "$stage" -B "$stage/build" -DCMAKE_BUILD_TYPE=Debug
+cmake --build "$stage/build" -j1 --target grass \
+  test_neutral_trial_functions test_neutral_energy_projection \
+  test_neutral_continuation test_neutral_derivatives test_neutral_dispatch \
+  test_gr_uniform
+ctest --test-dir "$stage/build" --output-on-failure -V \
+  -R '^(test_neutral_.*|create_output_dirs|test_gr_uniform)$'

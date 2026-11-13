@@ -1,0 +1,10 @@
+Panel: src/para_panel.f90
+STOP 1
+ SOUND_SPEED_CLEANUP=FAIL: array remains allocated after cleanup
+RESULT=FAIL
+Panel: tests/CI/para_panel.f90
+STOP 1
+ SOUND_SPEED_CLEANUP=FAIL: array remains allocated after cleanup
+RESULT=FAIL
+        1.00 real         0.32 user         0.29 sys
+time: sysctl kern.clockrate: Operation not permitted

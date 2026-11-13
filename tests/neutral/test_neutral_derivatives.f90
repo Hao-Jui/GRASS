@@ -1,8 +1,8 @@
 program test_neutral_derivatives
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use precision_mod, only: wp
-  use para_mod, only: SDIV, MDIV, SMAX, DS, DM, r_ratio, angular_collocation, s_gp, mu, &
-    D_mu, D_mu_t, D2_mu, w_mu
+  use para_mod, only: SDIV, MDIV, r_ratio, angular_collocation, s_gp, mu, sound_speed, &
+    initialize_theory, allocate_fields, deallocate_fields
   use grid_mod, only: make_grid
   use spin_derivatives_mod, only: deriv_m_sub, deriv_m_field
   use test_utils, only: assert_true, assert_near, test_summary
@@ -11,15 +11,14 @@ program test_neutral_derivatives
   integer :: n, collocation, i, degree
 
   SDIV = 5
-  DS = SMAX/real(SDIV-1,wp)
   do n = 3, 9, 6
     MDIV = n
-    DM = 1._wp/real(MDIV-1,wp)
     degree = merge(1,4,n == 3)
     do collocation = 1, 3
       angular_collocation = collocation
-      allocate(s_gp(SDIV), mu(MDIV), D_mu(MDIV,MDIV), D_mu_t(MDIV,MDIV), &
-        D2_mu(MDIV,MDIV), w_mu(MDIV), source=0._wp)
+      call initialize_theory()
+      call assert_true('sound speed initialized to zero', all(sound_speed == 0._wp))
+      sound_speed = 1._wp
       call make_grid
       allocate(f(SDIV,MDIV), df(SDIV,MDIV), expected(SDIV,MDIV), legacy(SDIV,MDIV))
       do i = 1, SDIV
@@ -36,8 +35,15 @@ program test_neutral_derivatives
       call deriv_m_sub(f,legacy)
       call assert_true('rotating equilibrium uses identical stencil', all(legacy == df))
       deallocate(f,df,expected,legacy)
-      deallocate(s_gp,mu,D_mu,D_mu_t,D2_mu,w_mu)
     end do
   end do
+  SDIV = 7
+  call allocate_fields()
+  call assert_true('sound speed follows resized radial grid', size(sound_speed) == SDIV)
+  call assert_true('resized sound speed initialized to zero', all(sound_speed == 0._wp))
+  call deallocate_fields()
+  call assert_true('sound speed released by cleanup', .not. allocated(sound_speed))
+  call deallocate_fields()
+  call assert_true('repeated cleanup is safe', .not. allocated(sound_speed))
   call test_summary('test_neutral_derivatives')
 end program test_neutral_derivatives

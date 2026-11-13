@@ -1,5 +1,49 @@
 # Development handoff
 
+## 2026-11-13 — Fixed shared sound-speed cleanup in both panels
+
+Owner's delayed answer explicitly approved the shared fix, superseding the
+test-only scope below. Both parameter panels now guard/deallocate sound_speed
+at line 309. Production panel remains local/ignored; tracked CI schema carries
+the persistent fix. No other parameter content changed (hash check after
+stripping neutral_m and the new cleanup line matches both previous hashes).
+
+Candidates: shared cleanup omission vs independent test allocation. Minimal
+precision/para-only discriminator, before editing, reproduced both panels:
+initialize once + cleanup twice -> sound_speed still allocated, STOP 1.
+Cause: allocate_fields:278 allocates it, deallocate_fields formerly omitted it.
+Checked every caller: allocate_fields -> deallocate_fields and
+initialize_theory -> allocate_fields in both panels;
+regrid_mod.ensure_runtime_grid:158 -> allocate_fields; main and six integration
+programs -> initialize_theory. Common route fixed, no caller edits.
+
+The existing test_neutral_derivatives now repeats full initialize_theory six
+times, dirties sound_speed between calls, checks reset values, resizes SDIV
+5->7, and checks idempotent cleanup. 34 assertions pass (24 existing + 10
+lifecycle). Evidence command:
+`/usr/bin/time -l bash /private/tmp/grass-sound-speed-validation.sh`
+-> both isolated panels SOUND_SPEED_CLEANUP=PASS; 7/7 focused Debug CTests
+including GR uniform regression. Neutral total 316 numeric assertions + six
+refusal paths. 17.95 s wall, 16.63 s CPU, 98,877,440 B RSS, zero swaps;
+estimate <0.3 GiB, -j1 and one thread. Before-fix command recorded
+1.00 s wall/.61 s CPU; kern.clockrate sandbox denial prevented full RSS.
+No redundant pre-fix run. Swap preflight 4810.75 MiB; existing 09:36 Jetsam.
+
+Falsifiers checked: independent allocation cause, retained allocation/data,
+wrong resized extent, repeated cleanup error, derivative/GR regression.
+All discriminated by before/after and passing tests. End-to-end restart
+regridding, Linux/sanitizer and allocation-exhaustion checks unverified; no
+additional run changes the cleanup decision. Physical neutral BVP still
+unfinished, m=0 deferred. Full evidence/rebuild scripts:
+records/neutral/sound_speed_cleanup.md and cleanup_commands.log. No push.
+Project memory updated. Saved compact logs and minimal repro, then removed
+the three owned temporary compile/build trees (33,824 KiB measured by du).
+No user outputs/build trees removed; no retained file exceeds 1 MB.
+Reuse check under updated owner instructions: functions added = none. Extended
+existing deallocate_fields (:291), matching adjacent guarded field cleanup.
+Search `rg -n 'if \(allocated\(sound_speed\)\).*deallocate\(sound_speed\)' . -g '*.f90'`
+found both panels' line 309; git check-ignore confirms the local panel is ignored.
+
 ## 2026-11-13 — Integrated neutral components; physical metric BVP unfinished
 
 Supersedes the plan-only/current-no-dispatch statements in earlier entries.
