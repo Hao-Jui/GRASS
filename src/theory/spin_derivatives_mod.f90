@@ -5,6 +5,7 @@ module spin_derivatives_mod
   implicit none
   private
   public :: deriv_s_vec, deriv_m_vec, deriv_sm_vec, deriv_s_sub, deriv_m_sub
+  public :: deriv_m_field
 
 contains
 
@@ -51,13 +52,21 @@ contains
   end subroutine deriv_s_sub
 
   subroutine deriv_m_sub(f, df_dm)
-    use para_mod, only : SDIV, MDIV, DM, angular_collocation, COLLOCATION_UNI, D_mu_t
+    use para_mod, only : SDIV, MDIV
     real(wp), dimension(SDIV,MDIV), intent(in)  :: f
     real(wp), dimension(SDIV,MDIV), intent(out) :: df_dm
     if (abs(r_ratio - 1._wp) < epsilon(r_ratio)) then
       df_dm = 0._wp
       return
     end if
+    call deriv_m_field(f, df_dm)
+  end subroutine deriv_m_sub
+
+  subroutine deriv_m_field(f, df_dm)
+    use para_mod, only : SDIV, MDIV, DM, angular_collocation, COLLOCATION_UNI, D_mu_t
+    real(wp), dimension(SDIV,MDIV), intent(in)  :: f
+    real(wp), dimension(SDIV,MDIV), intent(out) :: df_dm
+    if (MDIV < 2) error stop "deriv_m_field: MDIV must be at least 2"
     if (angular_collocation /= COLLOCATION_UNI) then
       call dgemm('N', 'N', SDIV, MDIV, MDIV, 1.0_wp, f, SDIV, D_mu_t, MDIV, 0.0_wp, df_dm, SDIV)
       return
@@ -74,7 +83,7 @@ contains
     df_dm(:,MDIV-1) = (3._wp*f(:,MDIV)+10._wp*f(:,MDIV-1)-18._wp*f(:,MDIV-2)+6._wp*f(:,MDIV-3)-f(:,MDIV-4)) / (12._wp*DM)
     df_dm(:,MDIV) = (25._wp*f(:,MDIV)-48._wp*f(:,MDIV-1)+36._wp*f(:,MDIV-2)-16._wp*f(:,MDIV-3)+3._wp*f(:,MDIV-4)) / (12._wp*DM)
     df_dm(:,3:MDIV-2) = (-f(:,5:MDIV)+8._wp*f(:,4:MDIV-1)-8._wp*f(:,2:MDIV-3)+f(:,1:MDIV-4)) / (12._wp*DM)
-  end subroutine deriv_m_sub
+  end subroutine deriv_m_field
 
   function deriv_sm_vec(f) result(df_dsm)
     use para_mod, only : SDIV, MDIV

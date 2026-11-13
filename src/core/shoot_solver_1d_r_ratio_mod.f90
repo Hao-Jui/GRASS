@@ -108,6 +108,7 @@ module shoot_solver_1d_r_ratio_helpers_mod
   use shoot_solver_1d_types_mod, only: newton_state_1d, evaluation_function_1d
   use shoot_solver_1d_r_ratio_mod, only: fix2_residual, from_solver_coord_rp, to_solver_coord_rp
   use rotation_solver_mod, only: rotation_solver
+  use neutral_constraint_mod, only: evaluate_neutral_constraint
   implicit none
 contains
   subroutine evaluate_solution_rp(rr, hc, F, rho0, ee)
@@ -123,7 +124,11 @@ contains
     rho0 = n0_at_h(h_center)
     ee   = e_at_h (h_center)
 
-    F = fix2_residual(FIX2, ang_mom, chi, J_goal, chi_goal)
+    if (trim(FIX2) == 'neutral') then
+      call evaluate_neutral_constraint(F)
+    else
+      F = fix2_residual(FIX2, ang_mom, chi, J_goal, chi_goal)
+    end if
   end subroutine evaluate_solution_rp
 
   subroutine build_jacobian_rp(state, x, F, rr, hc, rho0, ee, reuse_base)

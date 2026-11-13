@@ -26,6 +26,19 @@ add_test(NAME test_regression_gate
   COMMAND bash ${CMAKE_SOURCE_DIR}/tests/unit/test_regression_gate.sh
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
+set(NEUTRAL_TESTS test_neutral_trial_functions test_neutral_energy_projection
+  test_neutral_continuation test_neutral_derivatives)
+foreach(test ${NEUTRAL_TESTS})
+  add_executable(${test} neutral/${test}.f90)
+  target_link_libraries(${test} test_utils grass_ci_lib)
+  add_test(NAME ${test} COMMAND ${test})
+endforeach()
+add_executable(test_neutral_dispatch neutral/test_neutral_dispatch.f90)
+target_link_libraries(test_neutral_dispatch grass_ci_lib)
+add_test(NAME test_neutral_dispatch
+  COMMAND bash ${CMAKE_SOURCE_DIR}/tests/neutral/test_neutral_dispatch.sh
+    $<TARGET_FILE:test_neutral_dispatch>)
+
 # Ensure output directories exist for integration/restart tests
 add_test(NAME create_output_dirs
   COMMAND ${CMAKE_COMMAND} -E make_directory

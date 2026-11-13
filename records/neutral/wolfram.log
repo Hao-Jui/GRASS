@@ -1,0 +1,20 @@
+NEUTRAL_PROJECTION=PASS
+wolfram_run: exit=0 peak tree RSS 242 MiB (cap 2 GiB)
+        4.07 real         2.40 user         0.25 sys
+           267485184  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               50100  page reclaims
+                 698  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  14  messages sent
+                   9  messages received
+                  12  signals received
+                1223  voluntary context switches
+               19230  involuntary context switches
+            27924352  instructions retired
+            18083846  cycles elapsed
+             1933768  peak memory footprint

@@ -191,6 +191,7 @@ module shoot_solver_2d_helpers_mod
                       Omega_K, C, kappa, Omega_e, FIX1, FIX2
   use shoot_solver_2d_mod, only: newton_state, from_solver_coords
   use rotation_solver_mod,  only: rotation_solver
+  use neutral_constraint_mod, only: evaluate_neutral_constraint
   implicit none
 contains
   subroutine evaluate_solution(hc, rep, F, rho0, ee, er)
@@ -223,6 +224,8 @@ contains
       deviB = chi / chi_goal - 1._wp
     case ('omc_goal')
       deviB = Omega_c / omc_goal - 1._wp
+    case ('neutral')
+      call evaluate_neutral_constraint(deviB)
     case default
       deviB = (Omega_K / (C/sqrt(kappa))) / Omega_e - 1._wp
     end select

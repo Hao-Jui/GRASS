@@ -1,0 +1,58 @@
+### grass-neutral-build.sh
+#!/bin/bash
+set -eu
+root=/Users/horay/ptmp/GRASS
+stage=/private/tmp/grass-neutral-check
+mkdir -p "$stage"
+cp -R "$root/src" "$root/tests" "$stage/"
+cp "$root/CMakeLists.txt" "$root/Makefile" "$stage/"
+ln -s "$root/eos" "$stage/eos"
+export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+cmake -S "$stage" -B "$stage/build" -DCMAKE_BUILD_TYPE=Debug
+cmake --build "$stage/build" -j1
+ctest --test-dir "$stage/build" --output-on-failure -R '^test_neutral_'
+
+### grass-neutral-unaffected-checks.sh
+#!/bin/bash
+set -eu
+stage=/private/tmp/grass-neutral-check
+export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+ctest --test-dir "$stage/build" --output-on-failure -E '^test_neutral_derivatives$|^test_gr_|^test_st_|^test_restart$|^create_output_dirs$'
+cd "$stage"
+GRASS_TIMING=0 GRASS_E_CENTER=0.8e15 ./build/tests/test_gr_uniform > /private/tmp/grass-neutral-evidence/gr-uniform-debug.log 2>&1
+bash tests/check_regression.sh Cont/properties.dat tests/reference/test_gr_uniform.ref
+
+### grass-neutral-make-check.sh
+#!/bin/bash
+set -eu
+root=/Users/horay/ptmp/GRASS
+stage=/private/tmp/grass-neutral-make-check
+mkdir -p "$stage"
+cp -R "$root/src" "$root/tests" "$stage/"
+cp "$root/Makefile" "$stage/"
+ln -s "$root/eos" "$stage/eos"
+export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+cd "$stage"
+make -j1 all test-unit
+mkdir -p Cont Res
+gfortran -O3 -ffree-line-length-none -Ibuild/make_ci_mod tests/integration/test_gr_uniform.f90 \
+  bin/libgrass_ci.a -framework Accelerate $(pkg-config --libs fftw3) -o test_gr_uniform
+GRASS_TIMING=0 GRASS_E_CENTER=0.8e15 ./test_gr_uniform > /private/tmp/grass-neutral-evidence/gr-uniform-release.log 2>&1
+bash tests/check_regression.sh Cont/properties.dat tests/reference/test_gr_uniform.ref
+cmp Cont/properties.dat "$root/records/gh-fortran/fortran-properties.log"
+echo 'GR uniform properties: byte-identical to pre-neutral Release baseline'
+
+### grass-neutral-final-check.sh
+#!/bin/bash
+set -eu
+root=/Users/horay/ptmp/GRASS
+export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+cp "$root/src/neutral/nonaxisymmetric/f_mode_continuation_mod.f90" /private/tmp/grass-neutral-check/src/neutral/nonaxisymmetric/
+cp "$root/tests/neutral/test_neutral_continuation.f90" /private/tmp/grass-neutral-check/tests/neutral/
+cmake --build /private/tmp/grass-neutral-check/build --target grass test_neutral_continuation -j1
+ctest --test-dir /private/tmp/grass-neutral-check/build --output-on-failure -R '^test_neutral_'
+cp "$root/src/neutral/nonaxisymmetric/f_mode_continuation_mod.f90" /private/tmp/grass-neutral-make-check/src/neutral/nonaxisymmetric/
+cp "$root/tests/neutral/test_neutral_continuation.f90" /private/tmp/grass-neutral-make-check/tests/neutral/
+cp "$root/Makefile" /private/tmp/grass-neutral-make-check/
+cd /private/tmp/grass-neutral-make-check
+make -j1 all test-neutral

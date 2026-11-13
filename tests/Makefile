@@ -11,11 +11,26 @@ UNIT_TESTS := test_ad test_spline test_spectral test_brent test_eos \
 INTEG_TESTS := test_gr_uniform test_gr_constj test_gr_uryu test_st_uniform test_st_uniform_r07
 RESTART_TEST := test_restart
 SHELL_TESTS := test_regression_gate
+NEUTRAL_TESTS := test_neutral_trial_functions test_neutral_energy_projection \
+  test_neutral_continuation test_neutral_derivatives
 
 .PHONY: unit integration sanitizer $(SHELL_TESTS)
 .NOTPARALLEL: integration
 
-unit: $(UNIT_TESTS) $(SHELL_TESTS) test_gh_moments test_gh_binding
+unit: $(UNIT_TESTS) $(SHELL_TESTS) test_gh_moments test_gh_binding neutral
+
+.PHONY: neutral $(NEUTRAL_TESTS) test_neutral_dispatch
+neutral: $(NEUTRAL_TESTS) test_neutral_dispatch
+
+$(NEUTRAL_TESTS): %: neutral/%.f90 unit/test_utils.f90 $(LIBGRASS)
+	@mkdir -p $(BINDIR)
+	$(FC) $(FFLAGS) -o $(BINDIR)/$@ unit/test_utils.f90 $< $(LIBGRASS) $(LIBS)
+	@$(BINDIR)/$@
+
+test_neutral_dispatch: neutral/test_neutral_dispatch.f90 $(LIBGRASS)
+	@mkdir -p $(BINDIR)
+	$(FC) $(FFLAGS) -o $(BINDIR)/$@ $< $(LIBGRASS) $(LIBS)
+	@bash neutral/test_neutral_dispatch.sh "$(CURDIR)/$(BINDIR)/$@"
 
 .PHONY: test_gh_moments test_gh_binding
 test_gh_moments: unit/test_gh_moments.f90 $(LIBGRASS)

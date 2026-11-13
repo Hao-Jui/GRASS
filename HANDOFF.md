@@ -1,5 +1,90 @@
 # Development handoff
 
+## 2026-11-13 — Integrated neutral components; physical metric BVP unfinished
+
+Supersedes the plan-only/current-no-dispatch statements in earlier entries.
+Implemented pure Fortran trial functions (SF Eq. 94), nonsymmetric energy
+projection (C33), weighted projected-mode continuation/results, shared
+DGESVD/DGGEV interfaces and the existing angular derivative kernel without its
+spherical background shortcut. Source: `src/neutral/`,
+`src/theory/spin_derivatives_mod.f90:54-86`,
+`src/tool/lapack_interfaces_mod.f90:49-67`. Both CMake/Make production and CI
+libraries include them; five new test programs live in `tests/neutral/`.
+No second background, EOS, grid, equilibrium driver or numerical backend.
+Added `neutral_m=2` to the tracked CI panel and ignored local production panel;
+all other panel content preserved. No C++, Python or third-party source change.
+
+The real stellar solver is NOT complete. The common constraint at
+`src/neutral/neutral_constraint_mod.f90:22-39` refuses the missing Einstein-fluid
+metric BVP. `src/utilities/shoot_mod.f90:34` checks before initialization;
+`shoot_solver_2d_mod.f90:227-228` and
+`shoot_solver_1d_r_ratio_mod.f90:127-128` call the same physical entry explicitly.
+This removes silent Kepler fallback for FIX2="neutral"; no critical star or
+physical f-mode eigenfunction/residual has been computed. FIX1 mass semantics
+remain unchanged. m=0 still explicitly deferred. Future acceptance must
+refresh neutrality after the final equilibrium, freeze branch references
+during trial probes, and cache the actual background state, not scalar labels.
+
+Independent equation audit and watchdog Wolfram script verified Eq. 94/C33
+and real Fourier signs, including the positive azimuthal term. Command:
+`/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 2 wolfram/verify_neutral_projection.wls`
+-> `NEUTRAL_PROJECTION=PASS`, 4.07 s wall, 2.65 s CPU, 267,485,184 B RSS,
+zero swaps. Metric assembly was not derived/installed: literal SF Eq. 91 and
+substitution of w=-h into full definitions (48/51/57), with y=0, give different
+rotational signs. Both arXiv/published PDFs show Eq. 91. Unresolved ansatz/
+convention, not a verified paper error. Reopen with a consistent two-field
+tensor ansatz, independently checked tt/tr equations and matching benchmark.
+Full equations, mappings, sources and scope: `records/neutral/README.md`.
+
+Evidence commands: fresh Debug `cmake --build ... -j1`; Release
+`make -j1 all test-unit`; final focused
+`ctest --test-dir ... --output-on-failure -R '^test_neutral_'` and
+`make -j1 all test-neutral`. Final results: 5/5 CTests; 216 trial + 26 projection
++ 40 continuation + 24 derivative = 306 numeric assertions; six refusal paths.
+Nineteen unaffected/component CTests and all Make unit targets also passed.
+GR uniform regression: 16/16 values; `cmp Cont/properties.dat
+records/gh-fortran/fortran-properties.log` -> exit 0, byte-identical Release
+properties. Full Release job 29.06 s wall/27.37 s CPU/133,496,832 B RSS;
+final focused job 5.06 s/4.06 s/112,427,008 B. Existing swap 5480 MiB;
+no heavy physical solve or sweep. Every measured job recorded zero swaps.
+
+Failure discrimination: initial derivative test repeated full initialization;
+Debug reproduced a second sound_speed allocation at
+`tests/CI/para_panel.f90:278`. Both panels' deallocate_fields (:291-317) omit
+it. Candidates: new-test ownership vs shared cleanup. Scope question offered
+shared fix or new-test-only change; after no reply the stated recommended
+test-only assumption was used. Test now owns only grid arrays, uses make_grid
+and passes 24 assertions. Shared cleanup left unchanged; reopen when full
+reinitialization/regridding is requested. First manual GR runner also lacked
+Cont/Res (sphere_mod:195); existing CTest directory fixture resolved the runner
+failure without solver edits. Original failure and corrected logs retained.
+
+Independent review's predicted false null for [[0,1],[-1e-30,0]] was refuted
+on native LAPACK: ALPHAI=0, continuation DEGENERATE/BRANCH_LOST. A distinct
+[[1,-1e-15],[1e-15,1]] pencil confirmed acceptance of complex packed columns
+as real modes: lambda=1, null residual 0.7071067811865475, ALPHAI~+/-1e-15.
+Direct DGGEV discriminated the imaginary tolerance from ABI/rank causes.
+Continuation now rejects every nonzero ALPHAI (:89-90), per DGGEV contract;
+both examples are tests. This was not an observed false neutral root.
+
+Falsifiers checked: incorrect Fourier sign (independent phi quadrature),
+spurious/unrelated null accepted on a tracked branch, basis-dependent branch
+identity, nonradial spherical derivative suppressed, changed rotating stencil,
+silent neutral fallback and changed known-good GR output. Tests pass those
+discriminators. Unverified: physical Einstein-fluid solve and f-mode identity,
+stellar spatial/trial convergence, physical residuals, neutral points,
+Linux/sanitizer execution and allocation exhaustion. Next useful work is the
+verified metric BVP plus one convincing benchmark; no EOS/theory survey or
+extra algebraic sweep changes that decision. One active formulation plus one
+deferred; effort savings unmeasured. No branch or push authorized/created.
+
+Closeout: panel SHA256 after removing only neutral_m matches both previous
+hashes. `git diff --check` clean; `pgrep -fl WolframKernel` -> empty/exit 1.
+Project memory updated. Saved evidence in records/neutral; removed owned
+temporary Debug/Make trees, log copy and PDFs (58,940 KiB measured by du),
+plus disposable extracted text/repro executables. Retained compact logs,
+executed commands and tiny repro source; no user build/output/EOS deletion.
+
 ## 2026-11-13 — Fixed-mass f-mode neutral shooting first; m=0 deferred
 
 Owner confirmed the SHOOT_2D target: FIX1 selects gravitational mass M_goal

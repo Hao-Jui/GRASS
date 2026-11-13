@@ -43,6 +43,25 @@ pass/fail per assertion via `tests/unit/test_utils.f90`.
 
 Run individually: `./build/tests/test_<name>`.
 
+### Neutral components (`tests/neutral/`)
+
+Run `ctest --test-dir build -R '^test_neutral_' --output-on-failure` or
+`make test-neutral`. These programs link the same CI library as existing tests;
+the standard unit target and CI include them.
+
+| Test | Coverage |
+|---|---|
+| `test_neutral_trial_functions` | SF Eq. 94 for m=2..5, centre/axis/parity, radial/angular extensions and invalid input |
+| `test_neutral_energy_projection` | C33 against direct azimuthal integration, nonsymmetry, basis changes, vacuum and zero-frequency refusal |
+| `test_neutral_continuation` | Signed generalized eigenvalue, physical weighted normalization/overlap, untracked null rejection, dependent trials, complex pairs and branch loss |
+| `test_neutral_derivatives` | Existing stencil on spherical nonradial data for uniform, Legendre and Chebyshev grids, including the small-grid path |
+| `test_neutral_dispatch` | Central SHOOT_2D/SHOOT_FIX2_RP refuses unavailable metric BVP; m=0 and unsupported combinations fail before equilibrium work |
+
+These are component/manufactured checks. No physical metric solve, stellar
+neutral threshold or f-mode branch benchmark is certified by them. The Wolfram
+projection-sign check is `wolfram/verify_neutral_projection.wls`; use an RSS
+watchdog when running it.
+
 ### Integration (`tests/integration/`)
 
 End-to-end equilibrium solves driven from program entry, with reference

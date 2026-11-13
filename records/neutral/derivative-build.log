@@ -1,0 +1,15 @@
+[ 94%] Built target grass_ci_lib
+[ 97%] Built target test_utils
+[100%] Building Fortran object tests/CMakeFiles/test_neutral_derivatives.dir/neutral/test_neutral_derivatives.f90.o
+/private/tmp/grass-neutral-check/tests/neutral/test_neutral_derivatives.f90:31:71:
+
+   31 |       call assert_true('equilibrium spherical shortcut preserved', all(legacy == 0._wp))
+      |                                                                       1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+/private/tmp/grass-neutral-check/tests/neutral/test_neutral_derivatives.f90:37:74:
+
+   37 |       call assert_true('rotating equilibrium uses identical stencil', all(legacy == df))
+      |                                                                          1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+[100%] Linking Fortran executable test_neutral_derivatives
+[100%] Built target test_neutral_derivatives

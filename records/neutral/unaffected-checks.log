@@ -1,0 +1,61 @@
+Test project /private/tmp/grass-neutral-check/build
+      Start  1: test_gh_moments
+ 1/19 Test  #1: test_gh_moments ..................   Passed    0.09 sec
+      Start  2: test_gh_binding
+ 2/19 Test  #2: test_gh_binding ..................   Passed    0.08 sec
+      Start  3: test_ad
+ 3/19 Test  #3: test_ad ..........................   Passed    0.08 sec
+      Start  4: test_spline
+ 4/19 Test  #4: test_spline ......................   Passed    0.09 sec
+      Start  5: test_spectral
+ 5/19 Test  #5: test_spectral ....................   Passed    0.08 sec
+      Start  6: test_brent
+ 6/19 Test  #6: test_brent .......................   Passed    0.10 sec
+      Start  7: test_eos
+ 7/19 Test  #7: test_eos .........................   Passed    0.09 sec
+      Start  8: test_shoot_fix2_rp
+ 8/19 Test  #8: test_shoot_fix2_rp ...............   Passed    0.11 sec
+      Start  9: test_restart_format
+ 9/19 Test  #9: test_restart_format ..............   Passed    0.11 sec
+      Start 10: test_bh_toroid_params
+10/19 Test #10: test_bh_toroid_params ............   Passed    0.09 sec
+      Start 11: test_bh_toroid_radial_map
+11/19 Test #11: test_bh_toroid_radial_map ........   Passed    0.09 sec
+      Start 12: test_bh_toroid_green
+12/19 Test #12: test_bh_toroid_green .............   Passed    0.08 sec
+      Start 13: test_bh_toroid_updates
+13/19 Test #13: test_bh_toroid_updates ...........   Passed    0.08 sec
+      Start 14: test_bh_toroid_solver
+14/19 Test #14: test_bh_toroid_solver ............   Passed    0.08 sec
+      Start 15: test_regression_gate
+15/19 Test #15: test_regression_gate .............   Passed    0.09 sec
+      Start 16: test_neutral_trial_functions
+16/19 Test #16: test_neutral_trial_functions .....   Passed    0.01 sec
+      Start 17: test_neutral_energy_projection
+17/19 Test #17: test_neutral_energy_projection ...   Passed    0.01 sec
+      Start 18: test_neutral_continuation
+18/19 Test #18: test_neutral_continuation ........   Passed    0.01 sec
+      Start 19: test_neutral_dispatch
+19/19 Test #19: test_neutral_dispatch ............   Passed    0.07 sec
+
+100% tests passed, 0 tests failed out of 19
+
+Total Test time (real) =   1.44 sec
+        1.68 real         0.17 user         0.16 sys
+            12877824  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               41947  page reclaims
+                 533  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  11  signals received
+                 170  voluntary context switches
+                1309  involuntary context switches
+            16526644  instructions retired
+             8989998  cycles elapsed
+             1622448  peak memory footprint

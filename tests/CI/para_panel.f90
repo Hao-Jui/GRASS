@@ -51,6 +51,7 @@ module para_mod
   integer :: shooting = SHOOT_2D
   character(len=20) :: FIX1 = "M_goal"
   character(len=20) :: FIX2 = "chi_goal"
+  integer :: neutral_m = 2
 
   ! -- Rotation-law parameters (KEH, Uryu enabled) --------------------------
   real(wp) :: A_diff  = 0.5_wp

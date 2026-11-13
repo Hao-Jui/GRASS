@@ -26,10 +26,12 @@ module shoot_mod
 contains
 
   subroutine shoot_v2
-    use para_mod, only: shooting, SHOOT_FIX1_HC
+    use para_mod, only: shooting, SHOOT_FIX1_HC, FIX2
     use starting_model_mod, only: initialize_starting_model
+    use neutral_constraint_mod, only: require_neutral_solver
     integer :: iteration_cap
 
+    if (trim(FIX2) == 'neutral') call require_neutral_solver()
     call initialize_starting_model()
     call init_newton_state(solver_state, 2)
 

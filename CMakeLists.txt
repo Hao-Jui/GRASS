@@ -35,8 +35,14 @@ file(GLOB TOOL_SOURCES src/tool/*.f90)
 file(GLOB THEORY_SOURCES src/theory/*.f90)
 file(GLOB BH_TOROID_SOURCES src/bh_toroid/*.f90)
 file(GLOB UTILITIES_SOURCES src/utilities/*.f90)
+set(NEUTRAL_SOURCES
+  src/neutral/neutral_result_mod.f90
+  src/neutral/nonaxisymmetric/trial_functions_mod.f90
+  src/neutral/nonaxisymmetric/energy_projection_mod.f90
+  src/neutral/nonaxisymmetric/f_mode_continuation_mod.f90
+  src/neutral/neutral_constraint_mod.f90)
 set(GRASS_COMMON_SOURCES ${CORE_SOURCES} ${TOOL_SOURCES} ${THEORY_SOURCES}
-  ${BH_TOROID_SOURCES} ${UTILITIES_SOURCES})
+  ${BH_TOROID_SOURCES} ${UTILITIES_SOURCES} ${NEUTRAL_SOURCES})
 set(LIB_SOURCES ${GRASS_COMMON_SOURCES} src/para_panel.f90)
 
 # Library target

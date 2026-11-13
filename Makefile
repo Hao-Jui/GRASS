@@ -43,6 +43,7 @@ SRC_CORE := $(SRCDIR)/core
 SRC_THEORY := $(SRCDIR)/theory
 SRC_BH_TOROID := $(SRCDIR)/bh_toroid
 SRC_UTIL := $(SRCDIR)/utilities
+SRC_NEUTRAL := $(SRCDIR)/neutral
 
 # SOURCES is topologically sorted so sequential make works without
 # explicit dependency rules.  For parallel builds use CMake instead.
@@ -82,6 +83,11 @@ SOURCES := \
   $(SRC_THEORY)/spin_relaxation_mod.f90 \
   $(SRC_THEORY)/rotation_solver_mod.f90 \
   $(SRC_UTIL)/scalar_burning_mod.f90 \
+  $(SRC_NEUTRAL)/neutral_result_mod.f90 \
+  $(SRC_NEUTRAL)/nonaxisymmetric/trial_functions_mod.f90 \
+  $(SRC_NEUTRAL)/nonaxisymmetric/energy_projection_mod.f90 \
+  $(SRC_NEUTRAL)/nonaxisymmetric/f_mode_continuation_mod.f90 \
+  $(SRC_NEUTRAL)/neutral_constraint_mod.f90 \
   $(SRC_CORE)/shoot_solver_2d_mod.f90 \
   $(SRC_CORE)/shoot_solver_1d_hc_mod.f90 \
   $(SRC_CORE)/shoot_solver_1d_r_ratio_mod.f90 \
@@ -141,7 +147,7 @@ $(CI_LIBGRASS): $(CI_OBJECTS)
 	$(RM) $@
 	ar rcs $@ $^
 
-.PHONY: test test-unit test-integration test-debug test-sanitizer
+.PHONY: test test-unit test-neutral test-integration test-debug test-sanitizer
 
 test: test-unit test-integration
 	@echo "All tests passed."
@@ -153,6 +159,9 @@ CI_ABSFFLAGS := -I$(CURDIR) -I$(CURDIR)/$(CI_MODDIR) -J$(CURDIR)/$(CI_MODDIR) \
 
 test-unit: $(CI_LIBGRASS)
 	@$(MAKE) -C tests unit FC=$(FC) FFLAGS="$(CI_ABSFFLAGS)" LIBGRASS=$(CURDIR)/$(CI_LIBGRASS) LIBS="$(LIBS)"
+
+test-neutral: $(CI_LIBGRASS)
+	@$(MAKE) -C tests neutral FC=$(FC) FFLAGS="$(CI_ABSFFLAGS)" LIBGRASS=$(CURDIR)/$(CI_LIBGRASS) LIBS="$(LIBS)"
 
 test-integration: $(CI_LIBGRASS)
 	@$(MAKE) -C tests integration FC=$(FC) FFLAGS="$(CI_ABSFFLAGS)" LIBGRASS=$(CURDIR)/$(CI_LIBGRASS) LIBS="$(LIBS)"

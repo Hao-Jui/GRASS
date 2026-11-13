@@ -1,0 +1,27 @@
+Test project /private/tmp/grass-neutral-check/build
+    Start 21: create_output_dirs
+1/2 Test #21: create_output_dirs ...............   Passed    0.01 sec
+    Start 22: test_gr_uniform
+2/2 Test #22: test_gr_uniform ..................   Passed    0.49 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.51 sec
+        0.53 real         0.31 user         0.23 sys
+            22757376  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               76962  page reclaims
+                 823  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  68  signals received
+                 348  voluntary context switches
+                1513  involuntary context switches
+            94126396  instructions retired
+            44166378  cycles elapsed
+             3523088  peak memory footprint

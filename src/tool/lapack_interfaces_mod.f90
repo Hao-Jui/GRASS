@@ -45,6 +45,24 @@ module lapack_interfaces_mod
       double precision, intent(inout) :: a(lda, *), b(ldb, *)
       double precision, intent(inout) :: work(*)
     end subroutine dgels
+
+    subroutine dgesvd(jobu, jobvt, m, n, a, lda, s, u, ldu, vt, ldvt, work, lwork, info)
+      character(len=1), intent(in) :: jobu, jobvt
+      integer, intent(in) :: m, n, lda, ldu, ldvt, lwork
+      integer, intent(out) :: info
+      double precision, intent(inout) :: a(lda, *)
+      double precision, intent(out) :: s(*), u(ldu, *), vt(ldvt, *), work(*)
+    end subroutine dgesvd
+
+    subroutine dggev(jobvl, jobvr, n, a, lda, b, ldb, alphar, alphai, beta, &
+                     vl, ldvl, vr, ldvr, work, lwork, info)
+      character(len=1), intent(in) :: jobvl, jobvr
+      integer, intent(in) :: n, lda, ldb, ldvl, ldvr, lwork
+      integer, intent(out) :: info
+      double precision, intent(inout) :: a(lda, *), b(ldb, *)
+      double precision, intent(out) :: alphar(*), alphai(*), beta(*)
+      double precision, intent(out) :: vl(ldvl, *), vr(ldvr, *), work(*)
+    end subroutine dggev
   end interface
 
 end module lapack_interfaces_mod

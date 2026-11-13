@@ -1,0 +1,22 @@
+At line 195 of file /private/tmp/grass-neutral-check/src/core/sphere_mod.f90 (unit = 988)
+Fortran runtime error: Cannot open file './Cont/checkTOV.dat': No such file or directory
+
+Error termination. Backtrace:
+#0  0x104896103
+#1  0x104896cd7
+#2  0x1048975a7
+#3  0x1049b33d3
+#4  0x1049b35ff
+#5  0x1042bc157
+#6  0x1042bd1cb
+#7  0x1042c051f
+#8  0x104238fab
+#9  0x104238fef
+
+ # EOS: MPA1
+ EOS data is in with log(h_min) =   1.0436494553743547E-006
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)
+    |         1       14.85000       12.32938        1.58052
+    |         2       15.05642       12.46445        1.58056

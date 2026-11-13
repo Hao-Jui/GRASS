@@ -1,11 +1,14 @@
 # Neutral-mode solvers
 
-Status: implementation plan, 2026-11-13. The owner selected pure Fortran for
-both neutral-mode solvers, superseding the initial C++ proposal. No neutral
-operator, eigenfunction or numerical benchmark has been implemented yet.
+Status: component implementation, 2026-11-13. Pure Fortran trial functions,
+energy projection and projected-mode continuation are implemented, with
+shared derivative/LAPACK support and explicit central shooting integration.
+The Einstein-fluid metric BVP, physical eigenfunction reconstruction and
+stellar neutral benchmarks remain unfinished. `FIX2="neutral"` stops before
+shooting initialization while that physical solver is unavailable.
 The owner requires direct integration with GRASS's existing infrastructure;
 background, EOS, grid and linear-algebra services retain their current owners.
-The planned production entry is `run_task=shoot`, `FIX2="neutral"` in the existing
+The production entry is `run_task=shoot`, `FIX2="neutral"` in the existing
 shooting solver. It is not a separate task or standalone equilibrium driver.
 Current scope is the m>0 nonaxisymmetric f-mode solver. The owner deferred
 all m=0 derivation and implementation until that solver is complete and
@@ -23,6 +26,7 @@ src/neutral/
   neutral_constraint_mod.f90
   neutral_result_mod.f90
   nonaxisymmetric/
+    trial_functions_mod.f90
     stationary_metric_mod.f90
     energy_projection_mod.f90
     f_mode_continuation_mod.f90
@@ -32,12 +36,17 @@ src/neutral/
     axisymmetric_einstein_fluid_mod.f90
     quasi_radial_continuation_mod.f90
 tests/neutral/
-  nonaxisymmetric/
-  axisymmetric/
+  test_neutral_trial_functions.f90
+  test_neutral_energy_projection.f90
+  test_neutral_continuation.f90
+  test_neutral_derivatives.f90
+  test_neutral_dispatch.f90
+  test_neutral_dispatch.sh
 ```
 
-These names describe proposed responsibilities, not empty modules to create
-in advance. The new code owns perturbation equations, constraints, boundary
+The trial, projection, continuation, constraint and result modules exist;
+the metric and axisymmetric filenames describe later responsibilities, not
+empty modules to create in advance. The new code owns perturbation equations, constraints, boundary
 conditions, trial projection, mode continuation, residuals and mode results.
 It does not own a second equilibrium engine or numerical utility library.
 The `axisymmetric/` source and test subtrees are deferred; do not create their
@@ -65,15 +74,17 @@ local production panel and frozen CI panel. The current initialization,
 Newton/Broyden iteration, Jacobian construction and sequence controls remain
 responsible for equilibrium searches.
 
-Neutral dispatch is **not implemented**: the current 2D FIX2 selection at
-`src/core/shoot_solver_2d_mod.f90:219-228` falls through to the Kepler residual
-for `"neutral"`; `src/core/shoot_solver_1d_r_ratio_mod.f90:17-23` rejects it.
-Do not use that setting to obtain a neutral model from the current code.
+Both FIX2 evaluation routes now call `evaluate_neutral_constraint` explicitly
+for `"neutral"`. `shoot_v2` first calls `require_neutral_solver`, which reports
+the unavailable metric BVP and stops. It rejects m=0 as deferred and rejects
+unsupported theories, rotation laws, model families and shooting choices.
+The neutral selection no longer falls through to the Kepler residual.
+Do not use this component implementation to obtain a critical star.
 
-Introduce one neutral-constraint entry point in `neutral_constraint_mod`,
-consuming the converged current background read-only. Call it from the
-explicit `case ('neutral')` in both existing evaluation routes, after
-`rotation_solver` and the required analysis:
+The common entry point is in `neutral_constraint_mod`. Its future physical
+implementation must consume the converged background read-only; both
+equilibrium/residual evaluation routes call it after `rotation_solver` and
+the required analysis:
 
 - `SHOOT_2D`: `shoot_solver_2d_helpers_mod.evaluate_solution` retains the
   selected FIX1 residual in `F(1)` and supplies the neutral residual in `F(2)`.
@@ -89,14 +100,13 @@ explicit `case ('neutral')` in both existing evaluation routes, after
   supplies the same neutral residual at fixed central log enthalpy. Keep the
   existing pure algebraic `fix2_residual` helper for J/chi goals; physical
   perturbation solves belong in the shared neutral-constraint entry point.
-- `SHOOT_FIX1_HC` currently ignores FIX2. Reject that combination for a neutral
-  search unless the common shooting infrastructure is explicitly extended;
-  never report neutrality when that constraint was not evaluated. Extensions
+- `SHOOT_FIX1_HC` evaluates only FIX1; central neutral preflight rejects that
+  combination. Never report neutrality when that constraint was not evaluated. Extensions
   for the exact nonrotating radial benchmark are deferred with m=0.
 
-Initially the common entry dispatches only to the stationary nonaxisymmetric
-solver for m>0 and explicitly rejects m=0 as deferred. After the f-mode solver
-is complete, extend that entry to the separate displacement formulation; its
+When the metric BVP is ready, the common entry will dispatch only to the
+stationary nonaxisymmetric solver for m>0; it already rejects m=0 as deferred.
+After the f-mode solver is complete, extend it to the displacement formulation; its
 scalar will target the tracked physical `omega_F**2=0`. Return a dimensionless,
 continuous signed branch residual, normalized mode and physical residuals,
 plus an explicit validity status. For m>0 derive a signed diagnostic for the
@@ -117,14 +127,19 @@ and all acceptance residuals on that exact model before writing the critical
 equilibrium and eigenfunction together. A shooting tolerance alone does not
 certify a physical neutral point.
 
-As real modules land, add an explicit `NEUTRAL_SOURCES` list to
-`GRASS_COMMON_SOURCES` in `CMakeLists.txt`, so both `grass_lib` and
-`grass_ci_lib` compile the same neutral implementation. Add the same files in
-dependency order to the existing Make `SOURCES` list, before the shooting
-helpers that import them and before `main.f90`.
+The explicit `NEUTRAL_SOURCES` list is included in `GRASS_COMMON_SOURCES` in
+`CMakeLists.txt`; `grass_lib` and `grass_ci_lib` compile the same components.
+Make lists those files before the shooting helpers that import them. Continue
+that dependency ordering as the remaining modules land.
 Neutral tests link `grass_ci_lib` and use `tests/CI/para_panel.f90`. Extend the
 existing executable and test harness; no separate infrastructure library or
 independently configured equilibrium executable is needed.
+
+The current component equations, independent checks and unfinished metric
+conventions are recorded in [records/neutral/README.md](../records/neutral/README.md).
+Generalized nonsymmetric eigenvalues supply a signed projected residual;
+weighted delta_U overlap fixes its branch and phase, with SVD rank diagnostics.
+That algebraic match alone does not establish f-mode identity or neutrality.
 
 ### Background contract
 
