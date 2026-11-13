@@ -1,5 +1,31 @@
 # Development handoff
 
+## 2026-11-13 — Debug print restored; obsolete DD2 feedback removed
+
+Owner requested reverting the local debug print and committing the remaining
+feedback deletion before pushing dev. Restored the comment at
+`src/theory/rotation_solver_mod.f90:54`; comparison against HEAD is byte-identical.
+This supersedes the earlier statement below that the print remains enabled.
+All ten call sites were checked with
+`rg -n -i '\bcall\s+rotation_solver\b' src tests -g '*.f90'`: starting_model,
+MRcurve, shoot, both 1D helpers, the 2D helper, three scalar-burning calls and
+the Uryu integration test share this route. No other solver code changed.
+
+Removed `feedback/DD2_hot_equal_pinned_investigation_notes.md` as requested.
+Recovery command:
+`git show 19c567a:feedback/DD2_hot_equal_pinned_investigation_notes.md`.
+Its SHA-256 matches the deleted HEAD version:
+`dab64a95b207ec8778bd277323caff128f4eed87a925917650178be3216e73a5`.
+No older documentation reference needs replacement. The earlier Uryu
+patch recovery command and open-bug verdict remain unchanged.
+
+Validation: exact solver-file comparison and `git diff --check` passed;
+the ignored local production panel is preserved. Falsifiers checked: any
+remaining solver diff, changed production-panel bytes, or broken recovery
+command; none occurred. No rebuild or equilibrium run: restoring the exact
+committed source and deleting historical prose cannot change a numerical
+algorithm. Runtime convergence was not retested.
+
 ## 2026-11-13 — Local production panel; tracked CI schema
 
 Owner's final instruction: ignore/untrack `src/para_panel.f90`; retain the
@@ -53,10 +79,11 @@ recorded SHA-256 `53d3ba5b756867bd38863d665854b69bdf29d484c8c4e78e3c99ecfff0d32a
 Current source still evaluates the unguarded fractional power at
 `src/theory/rotational_law_mod.f90:98`; the earlier attempted fix remains
 reverted and the admissibility bug remains open. No new Uryu run was needed
-to verify this history/source status. The owner's existing debug print at
-`src/theory/rotation_solver_mod.f90:54` is preserved: central log-enthalpy
-`h_center`, then polar/equatorial coordinate-radius ratio `r_ratio`, once
-per solver call before its iteration loop.
+to verify this history/source status. The owner's then-enabled debug print at
+`src/theory/rotation_solver_mod.f90:54` printed central log-enthalpy `h_center`,
+then polar/equatorial coordinate-radius ratio `r_ratio`, once per solver call
+before its iteration loop. It was subsequently commented out at the owner's
+request; see the later entry above.
 
 ## 2026-11-08 — Owner-specified GH table layout
 
