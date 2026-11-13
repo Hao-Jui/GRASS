@@ -84,6 +84,10 @@ Project memory updated. Saved evidence in records/neutral; removed owned
 temporary Debug/Make trees, log copy and PDFs (58,940 KiB measured by du),
 plus disposable extracted text/repro executables. Retained compact logs,
 executed commands and tiny repro source; no user build/output/EOS deletion.
+Implementation landed locally as `09917f8`. Working tree clean after that
+commit; no push. Required unpushed-span blob scan used
+`git rev-list --objects origin/dev..HEAD | cut -d' ' -f1 | git cat-file --batch-check | awk '$2=="blob" && $3>1000000'`
+and returned no hits. The independent agent supplied review only, no code.
 
 ## 2026-11-13 — Fixed-mass f-mode neutral shooting first; m=0 deferred
 
