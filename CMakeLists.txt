@@ -1,7 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(GRASS Fortran CXX)
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+project(GRASS Fortran)
 
 # Compiler flags
 set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -ffree-line-length-none")
@@ -34,7 +32,7 @@ endif()
 
 file(GLOB CORE_SOURCES src/core/*.f90)
 file(GLOB TOOL_SOURCES src/tool/*.f90)
-file(GLOB THEORY_SOURCES src/theory/*.f90 src/theory/*.cpp)
+file(GLOB THEORY_SOURCES src/theory/*.f90)
 file(GLOB BH_TOROID_SOURCES src/bh_toroid/*.f90)
 file(GLOB UTILITIES_SOURCES src/utilities/*.f90)
 set(GRASS_COMMON_SOURCES ${CORE_SOURCES} ${TOOL_SOURCES} ${THEORY_SOURCES}

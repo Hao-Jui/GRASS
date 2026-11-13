@@ -1,5 +1,72 @@
 # Development handoff
 
+## 2026-11-13 — Pure Fortran GH extraction; neutral language ruling updated
+
+Owner explicitly selected pure Fortran for GH and both planned neutral solvers,
+superseding the earlier C++ recommendation and standing language preference
+for this work. Moved extraction, twice-reorthogonalised QR and moment conversion
+into `src/theory/gh_moments_mod.f90:46,122,212`; the existing public equilibrium
+wrapper at line 14 and its units/formulas/status behavior remain intact.
+The intrinsic c_long_double kind constant only preserves accumulator precision;
+no foreign procedure remains. The new assumed-shape numeric API rejects
+mismatched radial dimensions or missing angular coefficients. Removed both
+GH C++ files and the C++ test; the test cases now live in Fortran. CMake enables
+only Fortran; both Makefiles no longer compile/link C++ or its runtime.
+
+Call-site search before editing found the production extraction call in
+`src/theory/spin_integration_mod.f90:619` and the two wrapper-test calls;
+the former C ABI and conversion helper were otherwise used only by the C++
+unit test. All callers now share the Fortran implementation. Both local and
+frozen parameter panels are unchanged; local SHA-256 remains
+`ae6750bae37fe5f39e957a2d98311f2e154797cffe993646800ac5d53483502a`.
+
+Validated against the e8f49a3 C++ implementation on 46 identical-input cases:
+all statuses and node counts match exactly; maximum absolute/scaled output
+differences are 1.262545623603728e-12 / 1.2625456236034534e-12, below the
+existing 2e-10 tolerance. Cases cover Kerr/Schwarzschild, signs, units, B2,
+power/degree boundaries, sensitivity, invalid input and rank failure.
+`cmp records/gh-fortran/baseline-properties.log records/gh-fortran/fortran-properties.log`
+exited 0 for GR uniform MPA1, 401x41, central energy 0.8e15 g/cm^3: all printed
+bulk/GH values and diagnostics are byte-identical, with no reference updates.
+
+Executed `/usr/bin/time -l /bin/sh` on the isolated scripts
+`/private/tmp/grass-gh-port-fortran-build.sh`, `grass-gh-port-compare.sh` and
+`grass-gh-port-make-check.sh`: all exited 0. Fresh CMake production/CI builds
+and 2/2 GH CTests passed; Make production build and all unit targets passed;
+both GH programs passed separate -fcheck=all builds. Wall/total CPU/peak RSS:
+24.46 s / 23.21 s / 135,970,816 B; 0.96 s / 0.53 s / 71,090,176 B;
+25.18 s / 23.28 s / 134,266,880 B. Zero measured swaps. Estimates were
+<512 MiB compiling, <32 MiB fixtures, <256 MiB equilibrium; sequential jobs.
+The initial sandboxed baseline completed numerically but its timing wrapper
+exited 1 on denied sysctl access; no baseline RSS is claimed. A separate
+temporary comparison link-path typo was caused and corrected without any
+numerical-source change. Details and exact commands: `records/gh-fortran/README.md`.
+
+`otool -L` shows no C++ runtime in the new executable, and `rg --files src tests
+-g '*.cpp' -g '*.hpp'` has no matches. The staged whitespace check initially
+found trailing spaces in captured stdout logs; normalized only their trailing
+whitespace and final blank lines. Final whitespace checks passed. Falsifiers
+checked: changed numerical behavior or printed equilibrium output, failure
+to reject invalid input/shapes, stale outputs, and remaining C++ source/build
+requirements; none occurred. Allocation exhaustion and quad builds were not
+tested; other equilibrium/theory cases were not rerun. Formulas were directly
+ported, not rederived; no symbolic or neutral-physics result is claimed.
+
+The pure Fortran proposal is now `docs/neutral_modes_plan.md`, linked from
+README: separate m>0 stationary and m=0 displacement systems share validated
+background/EOS/grid/algebra/result modules. The m=0 regular operator and both
+benchmark results remain pending. No neutral production files were created.
+The earlier source assessment below remains useful with its stated revision.
+
+Retained compact logs, before/after properties and a historical-oracle rebuild
+recipe under `records/gh-fortran/`. The recipe's shell syntax was checked;
+its component commands ran, but the assembled recipe was not rerun. Removed
+the five owned temporary baseline/Fortran/Make/debug/oracle trees (41,400 KiB),
+including the 17 MiB raw fixture dump and all temporary executables, after
+recording these results. No source or result named as enduring evidence was
+discarded. Broader numerical reruns would not change this port decision;
+reopen if an extraction formula, precision choice or numerical result changes.
+
 ## 2026-11-13 — Neutral-mode integration assessment; implementation pending
 
 Owner requested an integration recommendation for distinct stationary m>0
@@ -7,9 +74,11 @@ f-mode and axisymmetric m=0 quasi-radial F-mode solvers. This turn is a
 source/literature assessment, not an implemented or validated solver. Proposed
 home: `src/neutral/`, with separate `nonaxisymmetric/` and `axisymmetric/`
 physical operators; shared immutable background/EOS data, spatial numerical
-utilities, linear algebra and result provenance. New production code is C++;
-a thin ISO_C_BINDING adapter follows `src/theory/gh_moments_mod.f90:9-17`.
-This is a recommendation, not an adopted API. No prior neutral-mode design or
+utilities, linear algebra and result provenance. The initial C++/ISO_C_BINDING
+proposal was superseded by the owner's later pure Fortran instruction; see
+`docs/neutral_modes_plan.md` and the newer entry above. Source locations in
+this assessment describe commit e8f49a3 before the GH port. This is a
+recommendation, not an adopted API. No prior neutral-mode design or
 closed/refuted neutral approach was found in HANDOFF, docs or project memory.
 
 Verified integration boundaries:

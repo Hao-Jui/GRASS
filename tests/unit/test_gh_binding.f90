@@ -21,5 +21,5 @@ program test_gh_binding
   if (gh_status /= 1) error stop 'zero mass accepted'
   if (.not. all(ieee_is_nan([M2,S3,M4]))) error stop 'stale moments after invalid input'
   deallocate(sphi)
-  print *, 'PASS: GH binding clears stale values and refuses nonvacuum scalar data'
+  print *, 'PASS: GH wrapper clears stale values and refuses nonvacuum scalar data'
 end program

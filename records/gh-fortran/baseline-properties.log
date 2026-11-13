@@ -1,0 +1,29 @@
+     Central rho =   7.325401985E+14  g/cm^3   5.439781604E-04
+  Central energy =   7.999999998E+14    g/cm^3
+     Axial ratio =   7.000000000E-01
+   Central Omega =    1020.878445365  Hz
+   Equator Omega =    1020.878445365  Hz
+    Kepler Omega =    1403.129225796  Hz
+        ADM Mass =       1.886123474 M_o
+   Baryonic Mass =       2.111775688 M_o ( binding =  -2.256522139E-01 )
+   Ang. Momentum =       2.143339799   ( chi = 0.6025 )
+     Slow rot. I =      12.211554283
+             T/W =       0.093157869
+         Coord R =      11.747771642  km
+         Areal R =      14.826864975  km
+
+ Geroch-Hansen moments (status: 0 | 32 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -1.177474410E+00
+       GH S3/M^4 =  -1.324278103E+00
+       GH M4/M^5 =   3.075740647E+00
+    GH M2 spread =   2.976647985E-05
+    GH S3 spread =   6.947145413E-05
+    GH M4 spread =   1.386488375E-04
+     GH asym M/M =   1.000009972E+00
+   GH asym J/M^2 =   6.025526143E-01
+       GH B0/M^2 =  -2.061596525E-01
+       GH B2/M^4 =   1.131376174E-01
+     GH nu20/M^3 =   1.119013382E+00
+     GH nu40/M^5 =  -2.854110718E+00
+  GH omega30/M^4 =  -8.405814758E-01
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]

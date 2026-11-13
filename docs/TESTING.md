@@ -38,6 +38,8 @@ pass/fail per assertion via `tests/unit/test_utils.f90`.
 | `test_eos` | `eos_mod` (PCHIP EOS) | round-trips at 1e-10, `pe_at_h` consistency at 1e-12, dual derivative vs FD at 1e-4, table-edge stability |
 | `test_spectral` | `spectral_hub_mod` | basis orthogonality, derivative recovery |
 | `test_spline` | `spline_mod` | knot-by-knot interpolation, end-condition handling |
+| `test_gh_moments` | `gh_moments_mod` | Kerr/Schwarzschild, GH signs and units, nonzero B2, QR fit sensitivity, invalid inputs and rank failure |
+| `test_gh_binding` | GH parameter wrapper | scalar-field refusal and clearing stale outputs; retained test name after the pure Fortran port |
 
 Run individually: `./build/tests/test_<name>`.
 

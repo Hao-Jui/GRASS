@@ -1,0 +1,20 @@
+ld: library '/private/tmp/grass-gh-port-fortran/bin/libgrass_ci.a' not found
+collect2: error: ld returned 1 exit status
+        0.29 real         0.10 user         0.06 sys
+            39976960  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               11739  page reclaims
+                1936  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   2  signals received
+                  25  voluntary context switches
+                1399  involuntary context switches
+            26308817  instructions retired
+            15242818  cycles elapsed
+             1622448  peak memory footprint

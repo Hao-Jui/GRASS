@@ -1,0 +1,142 @@
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/core/precision_mod.o src/core/precision_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/tool/ad_mod.o src/tool/ad_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/tool/nag_compat_mod.o src/tool/nag_compat_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/tool/lapack_interfaces_mod.o src/tool/lapack_interfaces_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/tool/brent_mod.o src/tool/brent_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/tool/cheb_mod.o src/tool/cheb_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/tool/spline_mod.o src/tool/spline_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/tool/spectral_hub_mod.o src/tool/spectral_hub_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/para_panel.o src/para_panel.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/bh_toroid/core_mod.o src/bh_toroid/core_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/bh_toroid/updates_mod.o src/bh_toroid/updates_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/bh_toroid/solver_mod.o src/bh_toroid/solver_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/tool/donutization_mod.o src/tool/donutization_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/tool/toolkit_mod.o src/tool/toolkit_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/core/ope_eq_mod.o src/core/ope_eq_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/core/constraint_mod.o src/core/constraint_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/core/eos_mod.o src/core/eos_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/core/miscellaneous_mod.o src/core/miscellaneous_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/core/set_disk.o src/core/set_disk.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/tool/exporter_mod.o src/tool/exporter_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/core/grid_mod.o src/core/grid_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/theory/gh_moments_mod.o src/theory/gh_moments_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/theory/relaxation_mod.o src/theory/relaxation_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/theory/rotational_law_mod.o src/theory/rotational_law_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/theory/spin_derivatives_mod.o src/theory/spin_derivatives_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/theory/spin_workspace_mod.o src/theory/spin_workspace_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/theory/spin_updates_mod.o src/theory/spin_updates_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/core/sphere_mod.o src/core/sphere_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/core/restart_format_mod.o src/core/restart_format_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/core/regrid_mod.o src/core/regrid_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/core/analysis_mod.o src/core/analysis_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/theory/spin_integration_mod.o src/theory/spin_integration_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/theory/spin_relaxation_mod.o src/theory/spin_relaxation_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/theory/rotation_solver_mod.o src/theory/rotation_solver_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/utilities/scalar_burning_mod.o src/utilities/scalar_burning_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/core/shoot_solver_2d_mod.o src/core/shoot_solver_2d_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/core/shoot_solver_1d_hc_mod.o src/core/shoot_solver_1d_hc_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/core/shoot_solver_1d_r_ratio_mod.o src/core/shoot_solver_1d_r_ratio_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/core/starting_model_mod.o src/core/starting_model_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/utilities/shoot_mod.o src/utilities/shoot_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/utilities/MRcurve_mod.o src/utilities/MRcurve_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -c -o build/obj/src/main.o src/main.f90
+gfortran -Wl,-stack_size,0x4000000 -o build/bin/a.out build/obj/src/core/precision_mod.o build/obj/src/tool/ad_mod.o build/obj/src/tool/nag_compat_mod.o build/obj/src/tool/lapack_interfaces_mod.o build/obj/src/tool/brent_mod.o build/obj/src/tool/cheb_mod.o build/obj/src/tool/spline_mod.o build/obj/src/tool/spectral_hub_mod.o build/obj/src/para_panel.o build/obj/src/bh_toroid/core_mod.o build/obj/src/bh_toroid/updates_mod.o build/obj/src/bh_toroid/solver_mod.o build/obj/src/tool/donutization_mod.o build/obj/src/tool/toolkit_mod.o build/obj/src/core/ope_eq_mod.o build/obj/src/core/constraint_mod.o build/obj/src/core/eos_mod.o build/obj/src/core/miscellaneous_mod.o build/obj/src/core/set_disk.o build/obj/src/tool/exporter_mod.o build/obj/src/core/grid_mod.o build/obj/src/theory/gh_moments_mod.o build/obj/src/theory/relaxation_mod.o build/obj/src/theory/rotational_law_mod.o build/obj/src/theory/spin_derivatives_mod.o build/obj/src/theory/spin_workspace_mod.o build/obj/src/theory/spin_updates_mod.o build/obj/src/core/sphere_mod.o build/obj/src/core/restart_format_mod.o build/obj/src/core/regrid_mod.o build/obj/src/core/analysis_mod.o build/obj/src/theory/spin_integration_mod.o build/obj/src/theory/spin_relaxation_mod.o build/obj/src/theory/rotation_solver_mod.o build/obj/src/utilities/scalar_burning_mod.o build/obj/src/core/shoot_solver_2d_mod.o build/obj/src/core/shoot_solver_1d_hc_mod.o build/obj/src/core/shoot_solver_1d_r_ratio_mod.o build/obj/src/core/starting_model_mod.o build/obj/src/utilities/shoot_mod.o build/obj/src/utilities/MRcurve_mod.o build/obj/src/main.o -framework Accelerate -L/opt/homebrew/Cellar/fftw/3.3.10_3/lib -lfftw3
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/core/precision_mod.o src/core/precision_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/tool/ad_mod.o src/tool/ad_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/tool/nag_compat_mod.o src/tool/nag_compat_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/tool/lapack_interfaces_mod.o src/tool/lapack_interfaces_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/tool/brent_mod.o src/tool/brent_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/tool/cheb_mod.o src/tool/cheb_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/tool/spline_mod.o src/tool/spline_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/tool/spectral_hub_mod.o src/tool/spectral_hub_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/tests/CI/para_panel.o tests/CI/para_panel.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/bh_toroid/core_mod.o src/bh_toroid/core_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/bh_toroid/updates_mod.o src/bh_toroid/updates_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/bh_toroid/solver_mod.o src/bh_toroid/solver_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/tool/donutization_mod.o src/tool/donutization_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/tool/toolkit_mod.o src/tool/toolkit_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/core/ope_eq_mod.o src/core/ope_eq_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/core/constraint_mod.o src/core/constraint_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/core/eos_mod.o src/core/eos_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/core/miscellaneous_mod.o src/core/miscellaneous_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/core/set_disk.o src/core/set_disk.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/tool/exporter_mod.o src/tool/exporter_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/core/grid_mod.o src/core/grid_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/theory/gh_moments_mod.o src/theory/gh_moments_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/theory/relaxation_mod.o src/theory/relaxation_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/theory/rotational_law_mod.o src/theory/rotational_law_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/theory/spin_derivatives_mod.o src/theory/spin_derivatives_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/theory/spin_workspace_mod.o src/theory/spin_workspace_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/theory/spin_updates_mod.o src/theory/spin_updates_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/core/sphere_mod.o src/core/sphere_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/core/restart_format_mod.o src/core/restart_format_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/core/regrid_mod.o src/core/regrid_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/core/analysis_mod.o src/core/analysis_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/theory/spin_integration_mod.o src/theory/spin_integration_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/theory/spin_relaxation_mod.o src/theory/spin_relaxation_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/theory/rotation_solver_mod.o src/theory/rotation_solver_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/utilities/scalar_burning_mod.o src/utilities/scalar_burning_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/core/shoot_solver_2d_mod.o src/core/shoot_solver_2d_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/core/shoot_solver_1d_hc_mod.o src/core/shoot_solver_1d_hc_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/core/shoot_solver_1d_r_ratio_mod.o src/core/shoot_solver_1d_r_ratio_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/core/starting_model_mod.o src/core/starting_model_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/utilities/shoot_mod.o src/utilities/shoot_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/utilities/MRcurve_mod.o src/utilities/MRcurve_mod.f90
+rm -f bin/libgrass_ci.a
+ar rcs bin/libgrass_ci.a build/make_ci_obj/src/core/precision_mod.o build/make_ci_obj/src/tool/ad_mod.o build/make_ci_obj/src/tool/nag_compat_mod.o build/make_ci_obj/src/tool/lapack_interfaces_mod.o build/make_ci_obj/src/tool/brent_mod.o build/make_ci_obj/src/tool/cheb_mod.o build/make_ci_obj/src/tool/spline_mod.o build/make_ci_obj/src/tool/spectral_hub_mod.o build/make_ci_obj/tests/CI/para_panel.o build/make_ci_obj/src/bh_toroid/core_mod.o build/make_ci_obj/src/bh_toroid/updates_mod.o build/make_ci_obj/src/bh_toroid/solver_mod.o build/make_ci_obj/src/tool/donutization_mod.o build/make_ci_obj/src/tool/toolkit_mod.o build/make_ci_obj/src/core/ope_eq_mod.o build/make_ci_obj/src/core/constraint_mod.o build/make_ci_obj/src/core/eos_mod.o build/make_ci_obj/src/core/miscellaneous_mod.o build/make_ci_obj/src/core/set_disk.o build/make_ci_obj/src/tool/exporter_mod.o build/make_ci_obj/src/core/grid_mod.o build/make_ci_obj/src/theory/gh_moments_mod.o build/make_ci_obj/src/theory/relaxation_mod.o build/make_ci_obj/src/theory/rotational_law_mod.o build/make_ci_obj/src/theory/spin_derivatives_mod.o build/make_ci_obj/src/theory/spin_workspace_mod.o build/make_ci_obj/src/theory/spin_updates_mod.o build/make_ci_obj/src/core/sphere_mod.o build/make_ci_obj/src/core/restart_format_mod.o build/make_ci_obj/src/core/regrid_mod.o build/make_ci_obj/src/core/analysis_mod.o build/make_ci_obj/src/theory/spin_integration_mod.o build/make_ci_obj/src/theory/spin_relaxation_mod.o build/make_ci_obj/src/theory/rotation_solver_mod.o build/make_ci_obj/src/utilities/scalar_burning_mod.o build/make_ci_obj/src/core/shoot_solver_2d_mod.o build/make_ci_obj/src/core/shoot_solver_1d_hc_mod.o build/make_ci_obj/src/core/shoot_solver_1d_r_ratio_mod.o build/make_ci_obj/src/core/starting_model_mod.o build/make_ci_obj/src/utilities/shoot_mod.o build/make_ci_obj/src/utilities/MRcurve_mod.o
+ranlib: warning: 'libgrass_ci.a(precision_mod.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.o)' has no symbols
+  test_ad:   ad_mod: 22 passed, 0 failed
+  test_spline:   spline_mod: 24 passed, 0 failed
+  test_spectral:   spectral_hub_mod: 5 passed, 0 failed
+  test_brent:   brent_mod: 4 passed, 0 failed
+  test_eos:
+ # EOS: MPA1
+ EOS data is in with log(h_min) =   1.0436494553743547E-006
+  eos_mod: 18 passed, 0 failed
+  test_shoot_fix2_rp:   test_shoot_fix2_rp: 12 passed, 0 failed
+  test_bh_toroid_params:   test_bh_toroid_params: 13 passed, 0 failed
+  test_bh_toroid_radial_map:   test_bh_toroid_radial_map: 23 passed, 0 failed
+  test_bh_toroid_green:   test_bh_toroid_green: 21 passed, 0 failed
+  test_bh_toroid_updates:   test_bh_toroid_updates: 34 passed, 0 failed
+  test_bh_toroid_solver:   test_bh_toroid_solver: 74 passed, 0 failed
+regression_gate: 4 passed, 0 failed
+gfortran -I/private/tmp/grass-gh-port-make -I/private/tmp/grass-gh-port-make/build/make_ci_mod -J/private/tmp/grass-gh-port-make/build/make_ci_mod -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -o bin/test_gh_moments unit/test_gh_moments.f90 /private/tmp/grass-gh-port-make/bin/libgrass_ci.a -framework Accelerate -L/opt/homebrew/Cellar/fftw/3.3.10_3/lib -lfftw3
+ PASS: Kerr/Schwarzschild, signs, B2, units, fit sensitivity, invalid inputs, shapes and rank failure
+gfortran -I/private/tmp/grass-gh-port-make -I/private/tmp/grass-gh-port-make/build/make_ci_mod -J/private/tmp/grass-gh-port-make/build/make_ci_mod -ffree-line-length-none -O3 -march=native -mmacosx-version-min=26.4 -o bin/test_gh_binding unit/test_gh_binding.f90 /private/tmp/grass-gh-port-make/bin/libgrass_ci.a -framework Accelerate -L/opt/homebrew/Cellar/fftw/3.3.10_3/lib -lfftw3
+ PASS: GH wrapper clears stale values and refuses nonvacuum scalar data
+/Users/horay/ptmp/GRASS/src/theory/gh_moments_mod.f90:83:28:
+
+   83 |       if (s(i) == 0._wp .or. s(i) == 1._wp) cycle
+      |                            1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+/Users/horay/ptmp/GRASS/src/theory/gh_moments_mod.f90:83:10:
+
+   83 |       if (s(i) == 0._wp .or. s(i) == 1._wp) cycle
+      |          1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+/Users/horay/ptmp/GRASS/src/theory/gh_moments_mod.f90:29:12:
+
+   29 |     if (any(sphi /= 0._wp)) return
+      |            1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+ PASS: Kerr/Schwarzschild, signs, B2, units, fit sensitivity, invalid inputs, shapes and rank failure
+ PASS: GH wrapper clears stale values and refuses nonvacuum scalar data
+       25.18 real        20.08 user         3.20 sys
+           134266880  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1205282  page reclaims
+               28910  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 460  signals received
+                1728  voluntary context switches
+               22299  involuntary context switches
+            47004759  instructions retired
+            27782126  cycles elapsed
+             1704368  peak memory footprint

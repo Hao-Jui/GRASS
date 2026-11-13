@@ -1,0 +1,24 @@
+PASS: identical C++/Fortran inputs; cases=46
+maximum absolute difference=  1.2625456236037280E-12
+maximum |difference|/(1+|reference|)=  1.2625456236034534E-12
+ All status codes and selected-node counts match exactly.
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/universal-darwin26/rbconfig.rb:21: warning: Insecure world writable dir /Users/horay/.local in PATH, mode 040777
+PASS: equilibrium property comparison; changed rows=0; max scaled difference=0.0
+        0.96 real         0.42 user         0.11 sys
+            71090176  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               22644  page reclaims
+                2230  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   6  signals received
+                  47  voluntary context switches
+                1527  involuntary context switches
+            36927061  instructions retired
+            20988637  cycles elapsed
+             1737136  peak memory footprint
