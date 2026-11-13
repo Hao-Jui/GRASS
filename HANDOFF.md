@@ -45,6 +45,19 @@ No equilibrium solve or numerical algorithm changed; full-model convergence
 was not retested. Such a run would not change the configuration-ownership
 decision; reopen when solver code or a numerical result is requested.
 
+## 2026-11-13 — Removed Uryu patch remains recoverable in Git
+
+Owner requested replacing the removed Uryu archive reference below with
+`git show cf37d5c:feedback/uryu_fix_8498af8.patch`. That command reproduces the
+recorded SHA-256 `53d3ba5b756867bd38863d665854b69bdf29d484c8c4e78e3c99ecfff0d32aab`.
+Current source still evaluates the unguarded fractional power at
+`src/theory/rotational_law_mod.f90:98`; the earlier attempted fix remains
+reverted and the admissibility bug remains open. No new Uryu run was needed
+to verify this history/source status. The owner's existing debug print at
+`src/theory/rotation_solver_mod.f90:54` is preserved: central log-enthalpy
+`h_center`, then polar/equatorial coordinate-radius ratio `r_ratio`, once
+per solver call before its iteration loop.
+
 ## 2026-11-08 — Owner-specified GH table layout
 
 Owner's explicit table supersedes the arrangement in `bc757ed` and the previous
@@ -464,8 +477,9 @@ restoration therefore put the complete three-file Uryu root path back at
 - `src/theory/spin_updates_mod.f90`
 - `src/tool/brent_mod.f90`
 
-The removed fix is archived as `feedback/uryu_fix_8498af8.patch` (with a second
-copy in `/tmp/grass-uryu-fix.L4eKn6/`); the fix patch SHA-256 is
+The reverted fix is recoverable from Git history with
+`git show cf37d5c:feedback/uryu_fix_8498af8.patch`; the standalone archive was
+subsequently removed from the working tree. The fix patch SHA-256 is
 `53d3ba5b756867bd38863d665854b69bdf29d484c8c4e78e3c99ecfff0d32aab`.
 The helper unit test introduced with that API was removed from the build. This
 also means the active restored Uryu implementation has no coefficient-domain
