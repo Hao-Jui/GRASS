@@ -1,5 +1,38 @@
 # Development handoff
 
+## 2026-11-13 — Fixed-mass f-mode neutral shooting first; m=0 deferred
+
+Owner confirmed the SHOOT_2D target: FIX1 selects gravitational mass M_goal
+or baryon mass Mb_goal; FIX2="neutral" supplies the selected m>0 f-mode's
+zero-inertial-frequency condition. Central log enthalpy and axis ratio remain
+the shooting unknowns; the converged equilibrium supplies Omega_crit.
+Source evidence: `src/core/shoot_solver_2d_mod.f90:49-67,196-214` defines
+those coordinates, equilibrium call and mass residuals. The stationary f-mode
+frequency is imposed as zero; this is not a second prescribed-spin constraint.
+
+Updated `docs/neutral_modes_plan.md` to defer all m=0 derivation, implementation,
+axisymmetric modules/tests and radial-only shared extensions until the
+requested m>0 solver is finished. Initial neutral dispatch must reject m=0.
+Reopening condition: integrated SHOOT_2D mass-plus-neutral shooting and the
+requested polar l=m=2,3,4,5 coverage validated against Newtonian/relativistic
+references, with branch identification, normalized eigenfunctions, physical
+residuals, spatial/trial convergence and reported uncertainties/approximation.
+One convincing m>0 benchmark still precedes wider branch coverage. Keep the
+separate future displacement formulation, local Delta j=0 and radial/rotating
+validation requirements; the deferral does not relax them. Payoff: 2 distinct
+physical formulations become 1 active + 1 deferred; effort savings unmeasured.
+
+Checked possible contrary facts: current mass residuals disagreeing with the
+target, or the revised plan retaining an active m=0 dispatch/implementation
+step. Source and document checks found neither. Evidence command:
+`ruby /private/tmp/grass-neutral-fmode-first-check.rb` ->
+`PASS: 9 scope/source/panel checks; production diff empty; git diff --check clean`.
+Both parameter-panel SHA256 values remain unchanged. This is a plan/scope
+update only; neutral production dispatch and physical solvers remain absent.
+No numerical run would change this scheduling decision; runtime validation
+reopens when the m>0 operator and integration land. Work plan:
+`/private/tmp/grass-neutral-fmode-first-plan.md`. No push authorized this turn.
+
 ## 2026-11-13 — Neutral entry is FIX2 in the central shooting solver
 
 Owner clarified that neutral solvers are not standalone: use `run_task=shoot`,

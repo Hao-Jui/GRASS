@@ -7,6 +7,9 @@ The owner requires direct integration with GRASS's existing infrastructure;
 background, EOS, grid and linear-algebra services retain their current owners.
 The planned production entry is `run_task=shoot`, `FIX2="neutral"` in the existing
 shooting solver. It is not a separate task or standalone equilibrium driver.
+Current scope is the m>0 nonaxisymmetric f-mode solver. The owner deferred
+all m=0 derivation and implementation until that solver is complete and
+validated; retain the axisymmetric requirements below for that later work.
 
 ## Module boundary
 
@@ -37,6 +40,8 @@ These names describe proposed responsibilities, not empty modules to create
 in advance. The new code owns perturbation equations, constraints, boundary
 conditions, trial projection, mode continuation, residuals and mode results.
 It does not own a second equilibrium engine or numerical utility library.
+The `axisymmetric/` source and test subtrees are deferred; do not create their
+modules or extend shared code solely for m=0 during the f-mode implementation.
 
 ### Existing infrastructure and integration points
 
@@ -73,24 +78,30 @@ explicit `case ('neutral')` in both existing evaluation routes, after
 - `SHOOT_2D`: `shoot_solver_2d_helpers_mod.evaluate_solution` retains the
   selected FIX1 residual in `F(1)` and supplies the neutral residual in `F(2)`.
   Its unknowns remain central log enthalpy and axis ratio.
+  Solve the two constraints simultaneously: the gravitational mass equals
+  `M_goal` for `FIX1="M_goal"`, or the baryon mass equals `Mb_goal` for
+  `FIX1="Mb_goal"`, and the selected nonaxisymmetric f-mode has zero
+  inertial-frame frequency. The resulting equilibrium supplies the critical
+  stellar rotation rate `Omega_crit`; the perturbation frequency is already
+  set to zero in the stationary formulation. Branch continuation must
+  identify the physical f-mode at that mass and critical spin.
 - `SHOOT_FIX2_RP`: `shoot_solver_1d_r_ratio_helpers_mod.evaluate_solution_rp`
   supplies the same neutral residual at fixed central log enthalpy. Keep the
   existing pure algebraic `fix2_residual` helper for J/chi goals; physical
   perturbation solves belong in the shared neutral-constraint entry point.
 - `SHOOT_FIX1_HC` currently ignores FIX2. Reject that combination for a neutral
   search unless the common shooting infrastructure is explicitly extended;
-  never report neutrality when that constraint was not evaluated. The exact
-  nonrotating radial benchmark needs a path that preserves `r_ratio=1` and
-  varies central density; extend the existing shooting machinery as needed,
-  rather than forcing it into the axis-ratio logit coordinate.
+  never report neutrality when that constraint was not evaluated. Extensions
+  for the exact nonrotating radial benchmark are deferred with m=0.
 
-The common entry dispatches to the stationary nonaxisymmetric solver for m>0
-and to the separate displacement formulation for m=0. Return a dimensionless,
+Initially the common entry dispatches only to the stationary nonaxisymmetric
+solver for m>0 and explicitly rejects m=0 as deferred. After the f-mode solver
+is complete, extend that entry to the separate displacement formulation; its
+scalar will target the tracked physical `omega_F**2=0`. Return a dimensionless,
 continuous signed branch residual, normalized mode and physical residuals,
-plus an explicit validity status. For m=0 the scalar targets the tracked
-physical `omega_F**2=0`; for m>0 derive a signed diagnostic for the continued
-f branch of the nonsymmetric projected system. A determinant magnitude or
-unsigned minimum singular value alone is not the shooting residual. Branch
+plus an explicit validity status. For m>0 derive a signed diagnostic for the
+continued f branch of the nonsymmetric projected system. A determinant
+magnitude or unsigned minimum singular value alone is not the shooting residual. Branch
 loss, an unsupported background or a failed perturbation solve must not be
 converted into a zero residual or an accepted model.
 
@@ -123,9 +134,9 @@ OneModel` (`src/core/starting_model_mod.f90:78`); it already returns for the
 existing shooting/sequence tasks. Neutral searches use that same returning
 shooting path, so the conditional STOP does not require a separate solve/export
 factory.
-Its SHOOT_2D path changes a spherical starting ratio at line 52; configure the
-radial benchmark through the existing compatible path and verify the actual
-background remains nonrotating.
+Its SHOOT_2D path changes a spherical starting ratio at line 52; when the
+deferred m=0 work reopens, configure the radial benchmark through a compatible
+existing path and verify the actual background remains nonrotating.
 
 Evaluate all trial right-hand sides and residuals before advancing to the
 next equilibrium or rebuilding the grid. Reuse the existing field storage
@@ -203,6 +214,13 @@ Keep background, spatial, trial-space and root-location errors distinct.
 
 ## Axisymmetric quasi-radial F-mode neutral point
 
+Deferred by the owner until the m>0 f-mode implementation and validation are
+complete. No axisymmetric derivation, operator or radial-only infrastructure
+extension belongs to the current implementation scope. The requirements in
+this section apply when that work reopens. The nonrotating benchmark will
+need an existing-shooting extension that preserves `r_ratio=1` while varying
+central density; the axis-ratio logit coordinate cannot supply that endpoint.
+
 Derive a separate regular displacement-based Einstein-fluid system. The
 nonaxisymmetric velocity inversion and projected matrix are singular in the
 m=0 zero-frequency limit and are not the axisymmetric formulation.
@@ -242,9 +260,14 @@ as a separate diagnostic, never as the definition of dynamical neutrality.
 2. One convincing nonaxisymmetric benchmark, with independent spatial and
    trial-space convergence, reconstructed fields and residuals. Reject m=0
    explicitly in this solver. Continue the identified branch to a published
-   relativistic point before expanding coverage.
-3. Independently verified regular axisymmetric equations and constraints,
-   nonrotating radial benchmark, then one published rotating neutral sequence.
+   relativistic point before expanding coverage. Finish the requested polar
+   l=m=2,3,4,5 branches with published Newtonian/relativistic comparisons,
+   branch identification and the result/uncertainty requirements below before
+   starting m=0. Central SHOOT_2D mass-plus-neutral shooting must be validated
+   as part of that completion, not merely a fixed-background perturbation test.
+3. Deferred until step 2 is complete: independently verified regular
+   axisymmetric equations and constraints, nonrotating radial benchmark,
+   then one published rotating neutral sequence.
    Challenge the solver with gauge/relabeling directions and unrestricted
    equilibrium variations as well as the physical branch.
 4. Broader EOS or theory surveys follow only after both formulations pass
