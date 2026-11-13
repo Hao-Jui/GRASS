@@ -1,0 +1,30 @@
+PASS CMake creates a missing production panel from the CI panel
+PASS CMake preserves local settings with a newer CI panel
+PASS Make preserves local settings with a newer CI panel
+PASS Make creates a missing production panel from the CI panel
+PASS Make selects separate production and frozen CI panels
+PASS CMake selects separate production and frozen CI panels
+src/para_panel.f90: OK
+tests/CI/para_panel.f90: OK
+src/theory/rotation_solver_mod.f90: OK
+PASS no third parameter copy remains
+PASS active panel is ignored and untracked; CI panel remains tracked
+VALIDATION_DIRECTORY=/private/tmp/grass-local-parameters.ApVKjV
+        2.13 real         0.93 user         0.86 sys
+            68534272  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              186040  page reclaims
+                5534  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  49  signals received
+                 477  voluntary context switches
+                8426  involuntary context switches
+            83438272  instructions retired
+            60315748  cycles elapsed
+             1737136  peak memory footprint

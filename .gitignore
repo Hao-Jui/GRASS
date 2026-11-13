@@ -5,6 +5,9 @@ a.out
 build/
 /bin/
 
+# Local production configuration
+/src/para_panel.f90
+
 # Data / EOS
 data/
 *.dat

@@ -1,0 +1,38 @@
+PASS CMake creates a missing production panel from the template
+PASS CMake preserves local settings with a newer template
+PASS Make preserves local settings with a newer template
+PASS Make creates a missing production panel from the template
+PASS Make selects separate production and frozen CI panels
+PASS CMake selects separate production and frozen CI panels
+PASS clean production and CI builds
+Test project /private/tmp/grass-local-parameters.RHSrHf/build
+    Start 7: test_eos
+1/1 Test #7: test_eos .........................   Passed    0.17 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.17 sec
+src/para_panel.f90: OK
+tests/CI/para_panel.f90: OK
+src/theory/rotation_solver_mod.f90: OK
+PASS template exactly matches the previous committed defaults
+PASS active panel is ignored and untracked; CI panel remains tracked
+VALIDATION_DIRECTORY=/private/tmp/grass-local-parameters.RHSrHf
+       23.61 real        19.20 user         3.27 sys
+           134397952  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1310594  page reclaims
+               28452  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 613  signals received
+                1991  voluntary context switches
+               16577  involuntary context switches
+            92547553  instructions retired
+            51787883  cycles elapsed
+             1720752  peak memory footprint

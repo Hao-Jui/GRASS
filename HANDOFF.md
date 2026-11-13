@@ -1,5 +1,50 @@
 # Development handoff
 
+## 2026-11-13 — Local production panel; tracked CI schema
+
+Owner's final instruction: ignore/untrack `src/para_panel.f90`; retain the
+existing tracked `tests/CI/para_panel.f90` as the schema, with no third copy
+at `src/para_tmp.f90`. The owner's BSk21/regrid/Kepler settings remain
+byte-identical in the active file; the CI panel is also unchanged.
+
+All build selectors were checked: production CMake uses the active panel at
+`CMakeLists.txt:42`; CI uses the frozen panel at line 60. Make retains its
+production source at `Makefile:62` and CI substitution at lines 99-103.
+CMake configuration (`CMakeLists.txt:30-33`) and Make (`Makefile:118-120`)
+copy the tracked CI panel to the production path only when the latter is
+absent, so fresh checkouts still build. Shared schema/allocation changes
+must be mirrored in the local and frozen CI panels; CI updates intentionally
+do not overwrite existing production settings. Regression targets continue
+to compile the frozen CI panel directly.
+README, contribution rules and CI guidance document this ownership.
+
+Validation command:
+`/usr/bin/time -l /bin/sh /private/tmp/grass-verify-local-parameters.sh`
+exited 0 with the final CI-seeded setup. An isolated tracked-source copy
+passed missing-panel bootstrap and preservation with a newer CI panel for
+both build systems; Make dry runs and CMake compile commands confirmed
+separate production/CI module selection. Peak RSS 68,534,272 B (estimate below
+256 MiB), 2.13 s wall, 1.79 s total CPU, zero swaps. Evidence:
+`records/local-parameters/bootstrap-validation.log`.
+
+Before the owner simplified the copy source, the same compilation lists passed
+clean production/CI builds and the EOS regression:
+`cmake --build /private/tmp/grass-local-parameters.RHSrHf/build --target grass test_eos -j1`
+built both libraries and executables; `ctest --test-dir /private/tmp/grass-local-parameters.RHSrHf/build --output-on-failure -R '^test_eos$'`
+passed 1/1. Temporary CMake configuration used Release and deployment target
+26.4. Estimate below 1 GiB; measured 134,397,952 B maximum RSS, 23.61 s wall,
+22.47 s total CPU, zero swaps. That prior build's output is retained in
+`records/local-parameters/build-validation.log`; the final change only
+redirected bootstrap to the existing, previously compiled CI source, so
+another full build would not change a decision. Checked final falsifiers:
+changed active/CI/solver bytes, overwritten settings, third schema copy or
+CI selecting production parameters; none occurred. Removed both isolated
+source/build trees (8,124 + 3,072 KiB) after saving the evidence; no generated
+executable or library is retained.
+No equilibrium solve or numerical algorithm changed; full-model convergence
+was not retested. Such a run would not change the configuration-ownership
+decision; reopen when solver code or a numerical result is requested.
+
 ## 2026-11-08 — Owner-specified GH table layout
 
 Owner's explicit table supersedes the arrangement in `bc757ed` and the previous

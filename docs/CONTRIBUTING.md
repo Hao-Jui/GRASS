@@ -52,8 +52,11 @@ Net -29 lines vs the prior file.
 ```
 
 Do **not** mix unrelated changes in one commit. Local run-config edits
-(`eos_file`, `THEORY_*`, output paths) are not commits; keep them as
-uncommitted working-tree changes or stash them. `e_center` and `timing`
+(`eos_file`, `THEORY_*`, output paths) belong in ignored
+`src/para_panel.f90`. Both build systems seed this file from tracked
+`tests/CI/para_panel.f90` only when missing. Mirror shared schema and
+allocation-routine changes in the local panel and the frozen CI panel.
+`e_center` and `timing`
 no longer need source edits — set `GRASS_E_CENTER` / `GRASS_TIMING` in
 the shell instead.
 
@@ -68,7 +71,7 @@ the shell instead.
 - Do not add comments to `src/para_panel.f90` or other parameter files
   that change between runs.
 - Keep `tests/CI/para_panel.f90` fixed except for intentional regression-case
-  updates or schema changes mirrored from `src/para_panel.f90`.
+  updates or schema changes mirrored from the local production panel.
 - Default to writing no comments; add one only when the *why* is
   non-obvious. Never narrate *what* the code does.
 - Public API of a module goes in a single `public ::` block at the top.

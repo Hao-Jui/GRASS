@@ -114,6 +114,10 @@ release:
 debug:
 	$(MAKE) MODE=Debug
 
+# Seed local settings only when absent; CI updates must not overwrite them.
+src/para_panel.f90: | tests/CI/para_panel.f90
+	cp tests/CI/para_panel.f90 $@
+
 $(TARGET): $(OBJECTS)
 	@mkdir -p $(BINDIR)
 	$(FC) $(LDFLAGS) -o $@ $(OBJECTS) $(LIBS)

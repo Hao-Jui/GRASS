@@ -153,7 +153,14 @@ the vacuum-GR conversion is not applied to scalarised solutions.
 
 ## Configuration
 
-All compile-time knobs live in `src/para_panel.f90`. Common edits:
+All compile-time knobs live in the ignored local `src/para_panel.f90`.
+CMake configuration and Make create it from tracked `tests/CI/para_panel.f90`
+when missing; existing settings are preserved even when the CI panel changes.
+Edit the local panel and rebuild for each production run. Mirror shared schema
+and allocation-routine changes in both files; change the frozen CI defaults
+only when intentionally updating a regression case.
+
+Common local edits:
 
 ```fortran
 integer :: active_theory  = THEORY_GR        ! or THEORY_ST
@@ -177,7 +184,7 @@ change regression fixtures.
 ```
 src/
   main.f90                     program entry point
-  para_panel.f90               global parameters, grid arrays, field allocations
+  para_panel.f90               ignored local production configuration
   core/                        EOS, grid, shoot, analysis, constraint, restart
     eos_mod.f90                PCHIP-interpolated tabulated EOS
     grid_mod.f90               compactified meridional grid

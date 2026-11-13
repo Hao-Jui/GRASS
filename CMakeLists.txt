@@ -27,6 +27,11 @@ pkg_check_modules(FFTW3 REQUIRED fftw3)
 set(CMAKE_Fortran_MODULE_DIRECTORY ${CMAKE_BINARY_DIR}/mod)
 
 # Source files (all except main.f90)
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/para_panel.f90")
+  configure_file(tests/CI/para_panel.f90
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/para_panel.f90" COPYONLY)
+endif()
+
 file(GLOB CORE_SOURCES src/core/*.f90)
 file(GLOB TOOL_SOURCES src/tool/*.f90)
 file(GLOB THEORY_SOURCES src/theory/*.f90 src/theory/*.cpp)
