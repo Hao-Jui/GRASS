@@ -27,7 +27,7 @@ jobs:
         run: mkdir -p Cont Res
 
       - name: Run unit tests
-        run: ctest --test-dir build -R "test_(ad|spline|spectral|brent|eos|regression_gate|neutral_|stationary_metric)" --output-on-failure
+        run: ctest --test-dir build -R "test_(ad|spline|interp|spectral|brent|eos|regression_gate|neutral_|stationary_metric)" --output-on-failure
 
       - name: Run physical f-mode benchmarks
         run: ctest --test-dir build -R "^physical_f_mode_" --output-on-failure
@@ -38,11 +38,11 @@ jobs:
       - name: Run restart test
         run: ctest --test-dir build -R "test_restart" --output-on-failure
 
-      - name: Run ST integration tests (platform-sensitive)
+      - name: Run ST integration tests (references not yet confirmed on Linux)
         continue-on-error: true
         run: |
           ctest --test-dir build -R "test_st_" --output-on-failure \
-            || echo "::warning::ST tests failed — expected on Linux (LAPACK sensitivity)"
+            || echo "::warning::ST integration tests failed; references were generated on macOS"
 
   sanitizer:
     runs-on: ubuntu-latest

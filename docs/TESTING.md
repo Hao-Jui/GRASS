@@ -38,6 +38,7 @@ pass/fail per assertion via `tests/unit/test_utils.f90`.
 | `test_eos` | `eos_mod` (PCHIP EOS) | round-trips at 1e-10, `pe_at_h` consistency at 1e-12, dual derivative vs FD at 1e-4, table-edge stability |
 | `test_spectral` | `spectral_hub_mod` | basis orthogonality, derivative recovery |
 | `test_spline` | `spline_mod` | knot-by-knot interpolation, end-condition handling |
+| `test_interp` | `toolkit_mod` `interp` | TOV-like non-uniform nodes, offset uniform grid, uniform grid from zero |
 | `test_gh_moments` | `gh_moments_mod` | Kerr/Schwarzschild, GH signs and units, nonzero B2, QR fit sensitivity, invalid inputs and rank failure |
 | `test_gh_binding` | GH parameter wrapper | scalar-field refusal and clearing stale outputs; retained test name after the pure Fortran port |
 
@@ -95,9 +96,14 @@ tolerance** against `tests/reference/test_<name>.ref`.
 | `test_gr_uniform` | GR + uniform rotation, MPA1, SDIV=401, MDIV=41, r_ratio = 0.7 |
 | `test_gr_constj` | GR + constant-J differential rotation |
 | `test_gr_uryu` | GR + Uryu rotation law |
-| `test_st_uniform` | Scalar–tensor + uniform rotation |
-| `test_st_uniform_r07` | ST + uniform rotation, r_ratio = 0.7 (locked-axis variant) |
+| `test_st_uniform` | Scalar–tensor + uniform rotation, r_ratio = 0.7, B = 30, mphi = 0.2 (scalarized, near-GR mass) |
+| `test_st_spherical` | Scalar–tensor, non-rotating, B = 500, mphi = 0.2 (strong-coupling branch) |
 | `test_restart` | round-trip of `Res/res.rst` (writer ↔ reader unit consistency) |
+
+Scalar–tensor tests compare `Cont/properties_st.dat`; their references omit
+the GH moments (undefined with a scalar field), T/W and the slow-rotation
+moment of inertia. Every integration test runs through
+`tests/run_regression.sh`, which deletes the properties file before the solve.
 
 Each test sets its model-specific `eos_file`, `active_theory`, `solver_type`,
 `SDIV`, `MDIV`, etc. inside the test program. All test executables link a

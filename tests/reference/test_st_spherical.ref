@@ -1,0 +1,17 @@
+# Scalar-tensor, non-rotating: MPA1, 401x41, central energy 0.8e15 g/cm^3,
+# coupling B 500, scalar mass 0.2 (strong-coupling branch; ln A exceeds the
+# central log enthalpy, so the matter star is ~0.013 M_sun). Code output of
+# 2026-11-14 (resolution-stable vs 801x41 to 7e-5), not validated
+# independently. Omitted: GH moments, T/W and Slow rot. I.
+     Central rho =   7.325401985E+14  g/cm^3   5.439781604E-04
+  Central energy =   7.999999998E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+        ADM Mass =       0.013179555 M_o
+   Baryonic Mass =       0.013402587 M_o ( binding =  -2.230325964E-04 )
+      Coupling B =   5.000000000E+02
+     Scalar mass =   2.000000000E-01
+       varphi(0) =   1.150111561E+00
+      varphi_max =   1.150111783E+00
+    donutization =   4.098154729E-02
+         Coord R =       3.168957854  km
+         Areal R =       2.909685987  km

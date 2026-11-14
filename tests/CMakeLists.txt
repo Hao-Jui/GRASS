@@ -73,7 +73,7 @@ set_tests_properties(physical_f_mode_reject_surface PROPERTIES
 
 # Integration tests with regression checking
 set(INTEG_TESTS test_gr_uniform test_gr_constj test_gr_uryu
-  test_st_uniform test_st_uniform_r07)
+  test_st_uniform test_st_spherical)
 foreach(test ${INTEG_TESTS})
   add_executable(${test} integration/${test}.f90)
   target_link_libraries(${test} grass_ci_lib)

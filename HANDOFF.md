@@ -1,5 +1,26 @@
 # Development handoff
 
+## 2026-11-14 — ST regression tests redesigned
+
+The two ST integration tests were duplicates (OneModel at the CI ratio 0.7)
+pinned to GR Uryu values. Now: `test_st_uniform` = rotating, r_ratio 0.7,
+B=30, mphi=0.2 (scalarized, phi0 0.525, ADM 1.5819 M_o); `test_st_spherical`
+(renamed from test_st_uniform_r07) = non-rotating, B=500, mphi=0.2
+(strong-coupling branch, ADM 0.01318 M_o). Each driver sets r_ratio, B and
+mphi itself. References are code output from those drivers (byte-identical
+to the probe runs), restricted to fields stable between SDIV 401 and 801
+(max rdiff 1.4e-4 rotating, 7e-5 spherical); omitted GH lines (NaN with a
+scalar), T/W (ST definition unverified; B=50 rotating gives 1.21) and Slow
+rot. I (rdiff 2.4e-3). Not validated against an independent ST solver.
+Falsifiers: B=31 rotating and B=450 spherical outputs fail their references
+(radii 5e-3 / 6e-2). Full ctest 35/35. Rejected: a rotating GR-limit test —
+B=10 after the burn stops with "r_e cannot be found" and B=1 without burn
+diverges from the TOV start (open). CI: unit filter now includes test_interp
+(missing since 3378b65); the ST step keeps continue-on-error until a Linux run
+confirms the macOS references, and its "LAPACK sensitivity" text was replaced
+(the earlier failures came from the GR-copied references). tests/Makefile route
+not run.
+
 ## 2026-11-14 — ST test model is a converged strong-coupling solution, not a bug
 
 Verdict revises the entry below ("unphysical" was wrong). Disposable probe

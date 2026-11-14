@@ -8,7 +8,7 @@ UNIT_TESTS := test_ad test_spline test_spectral test_brent test_eos \
   test_shoot_fix2_rp \
   test_bh_toroid_params test_bh_toroid_radial_map test_bh_toroid_green \
   test_bh_toroid_updates test_bh_toroid_solver
-INTEG_TESTS := test_gr_uniform test_gr_constj test_gr_uryu test_st_uniform test_st_uniform_r07
+INTEG_TESTS := test_gr_uniform test_gr_constj test_gr_uryu test_st_uniform test_st_spherical
 RESTART_TEST := test_restart
 SHELL_TESTS := test_regression_gate
 NEUTRAL_TESTS := test_neutral_trial_functions test_neutral_energy_projection \
