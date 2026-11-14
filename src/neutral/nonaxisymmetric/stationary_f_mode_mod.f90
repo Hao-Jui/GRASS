@@ -296,7 +296,7 @@ contains
     end do
     ! Integrate to the actual surface. E/cs² need not vanish there (N=1),
     ! so zero-padding a global quadrature loses first-order surface terms.
-    call project_stationary_trials(m_mode, s, result%mu, wm, potentials, trial_jets, h_trial, L_trial, &
+    call project_stationary_trials(m_mode, k_max, s, result%mu, wm, potentials, trial_jets, h_trial, L_trial, &
       Dr, Drr, Dt, Dtt, reference_coefficients, min_overlap, result%mode, projected_surface, &
       result%continuity_residual, result%euler_residual)
     result%status = result%mode%status
@@ -357,7 +357,7 @@ contains
     result%status = NEUTRAL_OK
   end subroutine solve_stationary_f_mode
 
-  subroutine project_stationary_trials(m_mode, s, mu, wm, potentials, trial_jets, h_trial, L_trial, &
+  subroutine project_stationary_trials(m_mode, k_max, s, mu, wm, potentials, trial_jets, h_trial, L_trial, &
       Dr, Drr, Dt, Dtt, reference_coefficients, min_overlap, mode, surface_residual, continuity_residual, &
       euler_residual)
     use para_mod, only: r_e, Omega_e, enthalpy_min
@@ -365,7 +365,7 @@ contains
     use brent_mod, only: brent_core
     use eos_mod, only: pe_at_h, p_at_e_dual
     use ad_mod, only: dual, dual_var
-    integer, intent(in) :: m_mode
+    integer, intent(in) :: m_mode, k_max
     real(wp), intent(in) :: s(:), mu(:), wm(:), potentials(:,:,:,:), trial_jets(:,:,:,:)
     real(wp), intent(in) :: h_trial(:,:,:), L_trial(:,:,:)
     real(wp), intent(in) :: Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:), reference_coefficients(:), min_overlap
@@ -376,7 +376,7 @@ contains
     real(wp), allocatable :: h_jets(:,:,:,:), L_jets(:,:,:,:), jets(:,:,:), gx(:), gw(:), &
       ee(:), pp(:), cs2(:), ut(:), uphi(:), volume(:), U(:,:), Ur(:,:), Utheta(:,:), &
       vr(:,:), vtheta(:,:), vphi(:,:), huu(:,:), trace_h(:,:), energy_matrix(:,:), gram(:,:), &
-      weight(:), reference(:), surface_values(:,:), surface_U(:,:), &
+      weight(:), reference(:), surface_values(:,:), surface_U(:,:), surface_trials(:,:,:), surface_rows(:,:), &
       equation_r(:,:), equation_theta(:,:), equation_phi(:,:), &
       combined_r(:), combined_theta(:), combined_phi(:)
     real(wp) :: q(4,6), hj(6), lj(6), uj(6), x, s_surface, rr, norm_u, log_h, hh, tt, sn, guess
@@ -478,10 +478,16 @@ contains
       vr, vtheta, vphi, huu, trace_h, energy_matrix, gram, status)
     mode%status = status
     if (status /= NEUTRAL_OK) return
+    ! C33 weights (e+P) and (e+P)/cs² vanish at a cold surface, so impose Delta ln h = 0
+    ! as Galerkin rows against the angular trial factors.
+    call make_trial_functions(m_mode, 0, k_max, [1._wp], mu, surface_trials, status)
+    mode%status = status
+    if (status /= NEUTRAL_OK) return
+    surface_rows = matmul(transpose(spread(wm, 2, k_max+1)*surface_trials(1,:,:)), transpose(surface_values))
     weight = (ee+pp)*volume
     reference = U(:,1)
     if (size(reference_coefficients) == nt) reference = matmul(U, reference_coefficients)
-    call find_projected_mode(energy_matrix, gram, U, weight, reference, min_overlap, mode)
+    call find_projected_mode(energy_matrix, gram, U, weight, reference, min_overlap, mode, surface_rows)
     if (mode%status /= NEUTRAL_OK) return
     surface_residual = sqrt(sum(wm*matmul(mode%coefficients, surface_values)**2)/ &
       max(sum(wm*matmul(mode%coefficients, surface_U)**2), tiny(1._wp)))

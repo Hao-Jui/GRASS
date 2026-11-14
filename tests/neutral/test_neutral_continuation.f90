@@ -7,7 +7,8 @@ program test_neutral_continuation
   use test_utils, only: assert_true, assert_near, test_summary
   implicit none
   real(wp) :: A(2,2), gram(2,2), U(3,2), weights(3), reference(3), b(2,2), root
-  type(projected_mode) :: mode, transformed
+  real(wp) :: A3(3,3), U3(3,3), b3(3,3), rows(2,3), no_rows(0,3)
+  type(projected_mode) :: mode, transformed, constrained, unconstrained
   integer :: i
 
   U = 0._wp
@@ -80,5 +81,52 @@ program test_neutral_continuation
     reshape([1._wp],[1,1]), [1._wp], [1._wp], 1._wp, mode)
   call assert_true('scalar exact null accepted', mode%status == NEUTRAL_OK)
   call assert_near('scalar null residual', 0._wp, mode%residual, 0._wp)
+
+  ! Constraint rows B c = 0: known answer lambda = (a11+a22)/2 on null([1,-1,0]).
+  U3 = 0._wp
+  do i = 1, 3
+    U3(i,i) = 1._wp
+  end do
+  A3 = 0._wp
+  A3(1,1) = -0.2_wp; A3(2,2) = 0.4_wp; A3(3,3) = 3._wp
+  reference = [1._wp,0._wp,0._wp]
+  weights = 1._wp
+  rows(1,:) = [1._wp,-1._wp,0._wp]
+  rows(2,:) = 2._wp*rows(1,:)
+  call find_projected_mode(A3, U3, U3, weights, reference, 0.5_wp, unconstrained)
+  call assert_true('unconstrained reference mode', unconstrained%status == NEUTRAL_OK)
+  call assert_true('unconstrained mode violates the rows', norm2(matmul(rows(1:1,:), unconstrained%coefficients))/ &
+    (norm2(rows(1:1,:))*norm2(unconstrained%coefficients)) > 1.e-3_wp)
+  call find_projected_mode(A3, U3, U3, weights, reference, 0.5_wp, constrained, rows(1:1,:))
+  call assert_true('constrained mode status', constrained%status == NEUTRAL_OK)
+  call assert_near('constrained eigenvalue', 0.1_wp, constrained%residual, 1.e-13_wp)
+  call assert_true('constrained mode satisfies the rows', norm2(matmul(rows(1:1,:), constrained%coefficients))/ &
+    (norm2(rows(1:1,:))*norm2(constrained%coefficients)) <= 1.e-10_wp)
+  call assert_true('full coefficient length kept', size(constrained%coefficients) == 3)
+  call assert_near('constrained physical field', 0._wp, &
+    maxval(abs(matmul(U3, constrained%coefficients)-constrained%delta_U)), 1.e-13_wp)
+  b3 = reshape([2._wp,0._wp,0._wp,1._wp,3._wp,0._wp,0._wp,1._wp,1._wp],[3,3])
+  call find_projected_mode(matmul(transpose(b3),matmul(A3,b3)), matmul(transpose(b3),b3), b3, weights, &
+    reference, 0.5_wp, transformed, matmul(rows(1:1,:),b3))
+  call assert_true('transformed constrained status', transformed%status == NEUTRAL_OK)
+  call assert_near('basis invariant constrained eigenvalue', 0.1_wp, transformed%residual, 1.e-13_wp)
+  call assert_near('basis invariant constrained field', 0._wp, &
+    maxval(abs(transformed%delta_U-constrained%delta_U)), 1.e-13_wp)
+  call find_projected_mode(A3, U3, U3, weights, reference, 0.5_wp, constrained, no_rows)
+  call assert_true('zero rows reproduce the unconstrained mode bitwise', constrained%status == NEUTRAL_OK .and. &
+    constrained%residual == unconstrained%residual .and. &
+    all(constrained%coefficients == unconstrained%coefficients) .and. &
+    all(constrained%candidate_values == unconstrained%candidate_values))
+  call find_projected_mode(A3, U3, U3, weights, reference, 0.5_wp, constrained, rows)
+  call assert_true('dependent rows are rank-reduced', constrained%status == NEUTRAL_OK .and. &
+    size(constrained%candidate_values) == 2)
+  call assert_near('rank-reduced eigenvalue', 0.1_wp, constrained%residual, 1.e-13_wp)
+  call find_projected_mode(A3, U3, U3, weights, reference, 0.5_wp, constrained, U3)
+  call assert_true('empty null space rejected', constrained%status == NEUTRAL_DEGENERATE)
+  call find_projected_mode(A3, U3, U3, weights, reference, 0.5_wp, constrained, rows(:,1:2))
+  call assert_true('constraint width rejected', constrained%status == NEUTRAL_BAD_INPUT)
+  rows(2,3) = ieee_value(0._wp,ieee_quiet_nan)
+  call find_projected_mode(A3, U3, U3, weights, reference, 0.5_wp, constrained, rows)
+  call assert_true('NaN constraint rejected', constrained%status == NEUTRAL_BAD_INPUT)
   call test_summary('test_neutral_continuation')
 end program test_neutral_continuation

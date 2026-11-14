@@ -10,10 +10,11 @@ module f_mode_continuation_mod
 
 contains
 
-  subroutine find_projected_mode(A, gram, delta_U, weights, reference, min_overlap, mode)
+  recursive subroutine find_projected_mode(A, gram, delta_U, weights, reference, min_overlap, mode, constraints)
     real(wp), intent(in) :: A(:,:), gram(:,:), delta_U(:,:), weights(:), reference(:)
     real(wp), intent(in) :: min_overlap
     type(projected_mode), intent(out) :: mode
+    real(wp), intent(in), optional :: constraints(:,:)
     real(wp), allocatable :: aa(:,:), bb(:,:), vr(:,:), alphar(:), alphai(:), beta(:)
     real(wp), allocatable :: work(:), singular(:), field(:), ref(:), overlaps(:), values(:)
     real(wp) :: a_scale, g_scale, tolerance, field_norm, ref_norm, signed_overlap
@@ -29,6 +30,9 @@ contains
     if (.not. all(ieee_is_finite(A)) .or. .not. all(ieee_is_finite(gram))) return
     if (.not. all(ieee_is_finite(delta_U)) .or. .not. all(ieee_is_finite(weights))) return
     if (.not. all(ieee_is_finite(reference)) .or. .not. ieee_is_finite(min_overlap)) return
+    if (present(constraints)) then
+      if (size(constraints,2) /= n .or. .not. all(ieee_is_finite(constraints))) return
+    end if
     if (any(weights < 0._wp) .or. .not. any(weights > 0._wp)) return
     if (min_overlap <= 0._wp .or. min_overlap > 1._wp) return
     g_scale = maxval(abs(gram))
@@ -61,6 +65,47 @@ contains
     if (info /= 0 .or. .not. all(ieee_is_finite(singular))) return
     mode%status = NEUTRAL_DEGENERATE
     if (singular(n) <= tolerance*singular(1)) return
+
+    ! Linear constraint rows B c = 0: solve the pencil on an orthonormal basis Z of null(B).
+    if (present(constraints)) then
+      block
+        real(wp), allocatable :: rows(:,:), vt(:,:), z(:,:), gz(:,:), row_singular(:), row_work(:), full(:)
+        real(wp) :: row_norm
+        integer :: nc, row_rank
+
+        allocate(rows(max(1, size(constraints,1)),n))
+        nc = 0
+        do i = 1, size(constraints,1)
+          row_norm = norm2(constraints(i,:))
+          if (row_norm <= tiny(1._wp)) cycle
+          nc = nc + 1
+          rows(nc,:) = constraints(i,:)/row_norm
+        end do
+        row_rank = 0
+        if (nc > 0) then
+          allocate(vt(n,n), row_singular(min(nc,n)), row_work(8*max(nc,n)))
+          call dgesvd('N', 'A', nc, n, rows, size(rows,1), row_singular, unused, 1, vt, n, &
+            row_work, size(row_work), info)
+          mode%status = NEUTRAL_LINEAR_FAILURE
+          if (info /= 0 .or. .not. all(ieee_is_finite(row_singular))) return
+          row_rank = count(row_singular > tolerance*row_singular(1))
+        end if
+        mode%status = NEUTRAL_DEGENERATE
+        if (row_rank == n) return
+        if (row_rank > 0) then
+          z = transpose(vt(row_rank+1:,:))
+          gz = matmul(transpose(z), matmul(gram, z))
+          call find_projected_mode(matmul(transpose(z), matmul(A, z)), 0.5_wp*(gz + transpose(gz)), &
+            matmul(delta_U, z), weights, reference, min_overlap, mode)
+          if (mode%status == NEUTRAL_OK) then
+            allocate(full(n))
+            full = matmul(z, mode%coefficients)
+            call move_alloc(full, mode%coefficients)
+          end if
+          return
+        end if
+      end block
+    end if
 
     if (a_scale == 0._wp) then
       if (n /= 1) return
