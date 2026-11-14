@@ -1,5 +1,47 @@
 # Development handoff
 
+## 2026-11-14 — Free-surface Galerkin rows in the projected neutral problem (aa8c071); MPA1 m=2 surface defect 0.667 -> 0.118, still refused
+
+Code: `find_projected_mode` takes optional `constraints` and solves the pencil on
+an orthonormal DGESVD basis Z of null(B), c = Z y (f_mode_continuation_mod.f90:13,
+constraint block after the full-space Gram checks); `project_stationary_trials`
+builds K+1 rows B = T^T S^T from `surface_values` and T from
+`make_trial_functions(m,0,K,[1],mu)` (stationary_f_mode_mod.f90, before the
+`find_projected_mode` call). No new function, run parameter or LAPACK interface.
+`null_residual` is now the reduced-pencil residual; J=0 gives NEUTRAL_DEGENERATE.
+Checks: test_neutral_continuation 56/56 (known answer lambda=0.1 on null([1,-1,0]),
+row defect <= 1e-10 relative, unconstrained mode 0.707 on the same data, zero rows
+bitwise); neutral/physical rows 12/12; full ctest 35/35.
+N=1 fixtures, unconstrained -> rows (continuity; surface): Newtonian pin
+1.79e-3 -> 3.94e-3; 1.72e-2 -> 4.31e-3. Relativistic 9.06e-3 -> 1.02e-2;
+1.28e-2 -> 5.2e-4. Fixed mass (M=1.75, j3k1) 1.629e-2 -> 1.873e-2;
+2.262e-2 -> 8.20e-3, root r_p/r_e .8073878 -> .8073831.
+Neutral ratios by secant (rows_n1_summary.log): Newtonian .6847053367 ->
+.6847042183, T/|W| .07962264 -> .07962292, Omega_bar 6.698529e-5 -> 6.698537e-5
+(SF .0792/6.69e-5: +0.53%/+0.13%). Relativistic .8108533017 -> .8108530252
+(shift below the ~4e-6 secant resolution), T/|W| .04554797 -> .04554804,
+Omega_bar .2957116 -> .2957118 (SF .0455/.296: +0.11%/-0.10%). Fixtures re-pinned
+to the constrained ratios. The old pins (.6847342729/.8108517142) were already
+off-neutral at HEAD (T/|W| at the Newtonian pin .07962122 in make-final.log vs
+.07961523 now; lambda is printed, never asserted). Surface-refusal fixture: j3k1
+no longer isolates (continuity > surface), so j3k0 with tolerance .036
+(continuity .02010, surface .06441).
+MPA1 m=2, Mb=2 (scratch tree of aa8c071 + scratch_panel.diff, ACCURACY 1e-3,
+j4k2), rows_res400.log / rows_res200.log:
+- res 400, 801x12: root r_p/r_e .7173877 (unconstrained .7170775, +3.10e-4),
+  h_c .2311992, ADM 1.795210, 975.36 Hz (Kepler 1393.92), T/W .086577;
+  scaled lambda -4.52e-4, null 3.81e-7, metric 8.7e-15, normalization 1.35e-15,
+  Euler 1.86e-15, continuity 7.94e-3, surface .1180 > .05: refused, no mode file.
+  74 s, peak RSS 283 MB.
+- res 200, 401x12: root .7164819 (unconstrained .7164834), continuity 8.32e-3,
+  surface .0735: refused. 24 s, 144 MB.
+Interpretation (not established): the rows remove the l <= m+2K Galerkin part of
+Delta ln h by construction, so the remaining defect lies in higher angular content.
+It grew from .0735 to .118 between 401x12 and 801x12. Not discriminated: angular
+truncation K versus the two-field metric approximation. Cheapest discriminator:
+one 401x12 run at j4,k3 (20 trials, 4 rows, about 25 s). Paper update not made
+(requires an accepted MPA1 model). ACCURACY 1e-5 stall unchanged.
+
 ## 2026-11-14 — m=2 neutral root at Mb=2 (MPA1) found but not accepted: surface defect O(1)
 
 Scratch build of 4be32a2 (owner panel untouched; diffs and logs in

@@ -29,15 +29,36 @@ Use `run_task=shoot`, uniform GR neutron stars, `FIX2='neutral'`:
   surface energy density above `neutral_surface_density_tol` times the central
   value are refused. Self-bound surfaces need explicit interface terms.
 
-As of 2026-11-14, the Newtonian and relativistic test fixtures evaluate the
-physical operator on fixed backgrounds at the axis ratios recorded in
-`physical_fmode_evidence/checks/make-final.log` (lines 48 and 52); they no
-longer search fixed-enthalpy neutral points. The fixed-mass fixture continues
-to exercise the supported 2D root search. Historical fixed-enthalpy root
-measurements below retain their original scope. The surface-refusal fixture
-now uses the passing m=3, ADM-mass-1.75 2D model with a test-only conservation
-tolerance of 0.019. The same continuity residual 0.01628944 passes while the
-surface residual 0.02262355 fails; the ordinary tolerance 0.05 accepts both.
+As of 2026-11-14 (aa8c071), the Newtonian and relativistic test fixtures
+evaluate the physical operator on fixed backgrounds at the constrained
+(surface-row) neutral axis ratios .6847042183 and .8108530252, located by
+secant (`m2_mpa1_mb2_evidence/rows_n1_summary.log`); they no longer search
+fixed-enthalpy neutral points. The earlier pins .6847342729/.8108517142 came
+from the unconstrained projection (`make-final.log` lines 48 and 52). The
+fixed-mass fixture continues to exercise the supported 2D root search.
+Historical fixed-enthalpy root measurements and every table below predate
+the surface rows and retain their original (unconstrained) scope. The
+surface-refusal fixture uses the m=3, ADM-mass-1.75 2D model at j3,k0
+(one surface row) with a test-only conservation tolerance of 0.036: continuity
+.02009629 passes and surface .06440509 fails. At j3,k1 the surface rows give
+continuity .01872613 > surface .00819978, so that space no longer isolates the
+surface guard.
+
+Surface rows (2026-11-14, aa8c071). The C33 boundary flux has weight e+P and
+the compression weight is (e+P)/cs^2; both vanish at a cold realistic surface,
+so the projection alone does not impose Delta ln h = 0. `project_stationary_trials`
+therefore builds K+1 Galerkin rows B(k',i) = sum_j wm_j T_k'(mu_j) S_i(mu_j),
+where S_i is the assembled surface functional of trial i (`surface_values`) and
+T_k' = P^m_(m+2k')/P^m_m(0) comes from `make_trial_functions(m,0,K,[1],mu)`.
+`find_projected_mode` (optional `constraints`) normalises the rows, takes an
+orthonormal basis Z of null(B) from DGESVD (rank tolerance 64 eps n), and
+solves Z^T A Z y = lambda sym(Z^T G Z) y with c = Z y (equivalent to the
+bordered Lagrange system). Coefficient layout, mode files, references and
+physical-U overlap are unchanged; candidate arrays and `singular_ratio` are
+reduced-space quantities, and `null_residual` is now the reduced-pencil
+residual norm(Z^T A Z y)/(norm_F(Z^T A Z) norm(y)). An empty null space (J=0)
+returns NEUTRAL_DEGENERATE. The surface post-check keeps its 0.05 bar and now
+measures the collocated residual left outside the K+1 Galerkin harmonics.
 
 The first implementation retains h and Lhat and the tt/tr Einstein equations.
 It uses gauge73 plus reduction88, derived from definitions48/51/57. With
