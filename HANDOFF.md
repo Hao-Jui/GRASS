@@ -37,10 +37,14 @@ j4k2), rows_res400.log / rows_res200.log:
   surface .0735: refused. 24 s, 144 MB.
 Interpretation (not established): the rows remove the l <= m+2K Galerkin part of
 Delta ln h by construction, so the remaining defect lies in higher angular content.
-It grew from .0735 to .118 between 401x12 and 801x12. Not discriminated: angular
-truncation K versus the two-field metric approximation. Cheapest discriminator:
-one 401x12 run at j4,k3 (20 trials, 4 rows, about 25 s). Paper update not made
-(requires an accepted MPA1 model). ACCURACY 1e-5 stall unchanged.
+It grew from .0735 to .118 between 401x12 and 801x12.
+Angular discriminator (ruling 2026-11-14, rows_a1_401_j4k3.log): 401x12, j4,k3
+(20 trials, 4 rows): root .7164823, scaled lambda 3.23e-5, null 1.47e-8,
+continuity 8.05e-3, surface .2247: refused; 45 s, 160 MB. The surface defect did
+not fall with K (.0735 at k2 -> .2247 at k3), so the k=4 and 801x12 runs were not
+made. Two points; they do not attribute the defect, only exclude a decrease with
+K at fixed J=4 and 12 rays. neutral_mdiv stayed 12. The paper received the
+formulation only; fig:nodes is unchanged. ACCURACY 1e-5 stall unchanged.
 
 ## 2026-11-14 — m=2 neutral root at Mb=2 (MPA1) found but not accepted: surface defect O(1)
 
@@ -71,7 +75,7 @@ velocity has no EOS-floor singularity (Euler matrix and RHS contain no e, P, c_s
 no evaluation bug established; the projection does not impose the free-surface condition
 (boundary flux weight e+P, compression weight (e+P)/c_s^2, energy_projection_mod:69-79);
 0.05 bar has no derivation. Its verdict: cannot tell without surface components.
-That check, run here on the scratch build at the 801x12 root (surface_components_801.txt):
+That check, run here on the scratch build at the 801x12 root (surface_components_801.log):
 U, H/2 and X are smooth and O(U) on all 12 rays (equatorial ray: 16.88, 17.76, -42.81,
 S = -8.17); S/U runs -0.48, -0.81, -0.88, -0.60, -0.33, -0.24, -0.13, +0.02, +0.16, +0.26,
 +0.32, +0.35 from equator to pole, and S changes by < 5e-4 relative between the last two
