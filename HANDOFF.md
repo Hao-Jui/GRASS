@@ -1,6 +1,32 @@
 # Development handoff
 
-## 2026-11-14 — ST integration tests: burn ordering fixed, gate made honest; model still invalid
+## 2026-11-14 — ST test model is a converged strong-coupling solution, not a bug
+
+Verdict revises the entry below ("unphysical" was wrong). Disposable probe
+(test_st_uniform with B, mphi, r_ratio, SDIV arguments; MPA1, e_c=8e14,
+MDIV=41), spherical, mphi=0.2: B<=20 gives TOV exactly (1.580556 M_o,
+phi0=0); scalarization starts between B=20 and 30; ADM then falls
+monotonically: B=30 1.381, 50 0.690, 75 0.348, 100 0.210, 200 0.062,
+500 0.0132 M_o, phi0 0.44 -> 1.15. B=500 spherical is resolution-stable
+(SDIV 401 vs 801: ADM rdiff 2e-6; Ham L2 1.2e-6 -> 2.1e-7). Burn path is not
+the cause: B=500 without burn (mphi=0.05) lands on the same branch (0.0106 M_o).
+Coupling is DEF-normalised: Acoup4=exp(-B sphi^2) (spin_integration_mod:96),
+sphi source -2 pi B (e-3p) A^4 sphi, so beta=-B/2 (B=500 -> beta=-250),
+phi0 printed = sphi(1,1) sqrt(B) (rotation_solver_mod:181). Mechanism:
+ln A(centre) = -phi0^2/4 = 0.33 exceeds the central log enthalpy 0.244, so the
+coupling consumes the enthalpy budget and the matter star shrinks; areal R <
+coord R comes from the Jordan factor A<1 (analysis_mod:154). Test model
+(r=0.7, B=500): bulk SDIV-stable (ADM 0.0164751 vs 0.0164737), Ham 1.6e-2
+(401) / 2.4e-2 (801), below the rotating GR floor (6.05e-2 flat at SDIV
+401/801/1601; only SDIV refined). Estimate, not measured: alpha~-14 gives a
+(1+alpha^2)~1e2 boost inside the ~7 km scalar range, so the 4.5 kHz spin is
+below the effective Kepler limit. Open, separate: rotating B=50 (r=0.7) has
+T/W=1.21 and Ham 0.16 (401) -> 2.30 (801); the ST T/W definition and/or the
+rotating moderate-coupling solution need checking. Rotating B=1 through the
+ST path (no burn) diverges from the TOV start. ST references not written:
+needs the owner's choice of fixture (current B=500, or moderate B).
+
+## 2026-11-14 — ST integration tests: burn ordering fixed, gate made honest
 
 Bisect (scratch builds, `test_st_uniform`): solves at 73d1134 and older,
 diverges from 2e8be06 on (iteration 1, rho(2,1)~-1.42e3, first burn step
@@ -16,10 +42,10 @@ are byte-identical copies of the Uryu GR reference values. All integration
 tests now run through tests/run_regression.sh (removes stale output first),
 ST tests compare properties_st.dat, in both tests/CMakeLists.txt and
 tests/Makefile. Result: 33/35 pass; both ST tests fail honestly on every field.
-The ST model itself is unphysical: ADM 0.0165 M_o at e_c=8e14, chi 17.7,
-areal R 3.96 km < coord R 4.21 km (pre-2e8be06 at r=0.95: 0.0136 M_o,
-chi 7.06, M4/M^5 5.8e5). Candidate, not tested: the burn stops when mphi
-reaches 0.2 with B=74.6, then single_model jumps B to B_goal=500. No ST
+The ST model has ADM 0.0165 M_o at e_c=8e14, chi 17.7, areal R 3.96 km <
+coord R 4.21 km (pre-2e8be06 at r=0.95: 0.0136 M_o, chi 7.06); first read as
+unphysical, revised in the entry above (converged strong-coupling branch;
+the B jump after the burn is not the cause). No ST
 reference was written (consistent with the 2026-08-10 decision); refs still
 hold the GR copies. test_st_uniform and test_st_uniform_r07 are now
 duplicates (OneModel at configured 0.7; shooting mode unused). CI keeps them
