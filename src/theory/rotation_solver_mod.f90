@@ -7,7 +7,7 @@ module rotation_solver_mod
                       r_e, r_ratio, h_center, SDIV, MDIV, &
                       B_coup, mphi_r, F_j, &
                       sphi_c, sphi_m, Omega_c, Omega_e, &
-                      Fmax_h, n_of_relaxation_steps, timing, solver_type,FIX2,neutral_equilibrium_tol
+                      Fmax_h, n_of_relaxation_steps, timing, solver_type,shooting,SHOOT_2D,FIX2,neutral_equilibrium_tol
   use spin_workspace_mod, only: dif, &
     target_rho, target_gama, target_ww, target_sphi, &
     metric_method, scalar_method, &
@@ -32,7 +32,7 @@ subroutine rotation_solver
   real(wp) :: rho_pole_h, rho_center_h, rho_equator_h, ww_equator_h
   real(wp) :: sphi_pole_h, sphi_center_h, sphi_equator_h
   real(wp) :: root_mphi_re, sqrt_B_coup
-  logical :: zero_scalar_mode
+  logical :: zero_scalar_mode, neutral_active
   real(wp) :: convergence_tol
 
   ! ---------------------------------------------------------------
@@ -43,8 +43,9 @@ subroutine rotation_solver
   sqrt_B_coup = sqrt(B_coup)
   dif = 1._wp
   n_of_it = 0
+  neutral_active = shooting == SHOOT_2D .and. trim(FIX2) == 'neutral'
   convergence_tol=1.e-7_wp
-  if (trim(FIX2)=='neutral') convergence_tol=neutral_equilibrium_tol
+  if (neutral_active) convergence_tol=neutral_equilibrium_tol
   r_e_new = r_e
   r_e_new_sq = r_e_new**2
 
@@ -119,7 +120,7 @@ subroutine rotation_solver
         dww_norm   = field_update_norm(ww,   ww_prev_iter)
         dsphi_norm = field_update_norm(sphi, sphi_prev_iter)
         dre_norm   = abs(r_e_new - r_e_old)
-        if (trim(FIX2)=='neutral') then
+        if (neutral_active) then
           ! Perturbation coefficients need settled fields, not only a settled radius.
           dif=max(dif,drho_norm/max(field_update_norm(rho,0._wp*rho),tiny(1._wp)), &
             dgama_norm/max(field_update_norm(gama,0._wp*gama),tiny(1._wp)), &
@@ -155,7 +156,7 @@ subroutine rotation_solver
 
       n_of_it = n_of_it + 1
       if (n_of_it>2000) then
-        if (trim(FIX2)=='neutral') error stop 'neutral: equilibrium iteration limit reached'
+        if (neutral_active) error stop 'neutral: equilibrium iteration limit reached'
         stop "Probably won't converge"
       end if
     enddo

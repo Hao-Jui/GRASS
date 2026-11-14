@@ -1,5 +1,83 @@
 # Development handoff
 
+## 2026-11-14 — Neutral dispatch restricted to SHOOT_2D; regressions pass
+
+Owner explicitly supersedes the earlier RP-neutral support: neutral work is
+active only for SHOOT_2D and FIX2='neutral'. HC shooting ignores stale FIX2;
+RP continues to require an existing J/chi target and never calls the neutral
+solver. Startup/reference setup, final certification and equilibrium stopping
+now obey this scope (shoot_mod:34,89,113,148; rotation_solver_mod:46,48,123).
+Removed the RP evaluate/accept calls; neutral_request_status now requires 2D.
+No parameter-panel edits or changes to the physical equations. 1D/2D counts
+outer shooting unknowns, not spatial dimensions: the former RP route varied
+axis ratio at fixed enthalpy on a rotating 2D background (RP helper:112).
+The new restriction is the owner's dispatch policy, not a rotation necessity.
+
+Candidates before the fix: eager startup validation vs the HC residual path.
+`build/tests/test_neutral_dispatch hc` reproduced the owner's exact error,
+exit1, without any EOS/grid allocation. Cause: shoot_mod:34 tested FIX2 alone.
+Shared callers searched with `rg -n 'FIX2.*neutral|call.*neutral' src -g '*.f90'`
+and read in full. No functions added; reused fix2_residual and existing
+shooting/equilibrium routines, extended the existing dispatch test. No new
+numerical bodies. Plan: /private/tmp/grass-neutral-dispatch-plan.md.
+
+Verified: `ctest --test-dir build --output-on-failure -R
+'^(test_neutral_dispatch|test_shoot_fix2_rp|test_gr_uniform)$'` ->4/4 incl fixture.
+HC runs with m0, a missing neutral reference and loose neutral tolerance finish
+without neutral output or mode files. Their properties file exactly matches
+both ordinary HC and the pre-fix binary's ordinary-HC solution: SHA256
+8d41deee09d5eaa4370b7afc6c0e46d724f2a06df0ac8759a2b01b78eda9f872.
+Falsifier (different output, early neutral error or a neutral mode file) checked.
+CMake production executable/library and `make -j1 all` rebuilt successfully.
+Test/build scripts and logs: /private/tmp/grass-neutral-dispatch-check and
+/private/tmp/grass-neutral-dispatch-{before,build,test,physical}.sh.
+
+Historical RP-root physical fixtures no longer meet the dispatch contract.
+Newtonian/relativistic fixtures now evaluate fixed backgrounds at the exact
+recorded ratios from physical_fmode_evidence/checks/make-final.log:48,52;
+these are operator/benchmark comparisons, not new root searches. The physical
+set passes those, weighted normalization and the unchanged 2D fixed-mass root.
+Initial full physical command passed6/7 including fixtures: attempted m2
+surface-refusal replacement failed at its first background Newton step,
+'Omega can't be found' (spin_updates_mod:122), before certification. That
+attempt was replaced, with explicit owner approval, by the already passing
+2D m3 ADM-mass1.75 model. No production-equilibrium workaround was made;
+the m2 failure's underlying cause remains uninvestigated. Reopen only for a
+separately requested equilibrium diagnosis; another root/grid sweep would
+not change the dispatch or refusal-test decision.
+
+Existing neutral_conservation_tol is now accepted directly by the test
+namelist; the refusal fixture alone selects0.019 instead of the unchanged
+production0.05. The existing shell wrapper additionally requires continuity
+below and surface above the printed tolerance, preventing unrelated failures
+from satisfying the test. No functions added; reused the production parameter
+and finish_neutral_constraint:155 rather than duplicating its guard.
+`ctest --test-dir build --verbose -R
+'^physical_f_mode_(fixed_mass|reject_surface)$'` ->4/4 including fixtures,
+6.17s wall/5.94s CPU/70860800B RSS,zero swaps. Same solution and residuals:
+neutral1.0315015e-7,mass3.6434600e-8,null6.318428e-10,metric1.250844e-15,
+normalization7.254496e-16,Euler7.925906e-16,continuity0.01628944,
+surface0.02262355. Ordinary0.05 accepts; strict0.019 rejects surface only.
+The wrapper prints 'PASS: continuity accepted and projected null rejected by
+surface conservation check'. Disposable shell check /private/tmp/grass-neutral-refusal-discriminator-check.sh
+confirms wrong-channel and missing-diagnostic failures are both rejected;
+log: /private/tmp/grass-neutral-dispatch-check/discriminator.log. Updated pair log/script:
+/private/tmp/grass-neutral-dispatch-check/rebased-test.log and
+/private/tmp/grass-neutral-dispatch-rebased-test.sh. All affected test cases
+now pass across the focused and physical runs; no redundant full rerun.
+
+One-thread/-j1, estimate<0.6GiB; build5.14s wall/4.96s CPU/104169472B RSS;
+focused test1.28s wall/1.00s CPU/21037056B; physical7.61s wall/7.08s CPU/
+123994112B; Make9.48s wall/9.32s CPU/203456512B. All zero swaps. Existing
+system swap3.78GiB and unrelated processes observed; no heavy concurrent job
+launched. No push, branch, third-party changes or new scientific validation.
+Unrelated untracked docs/love_number.md preserved. Local commit records this
+fix; rollback: `git revert <this-fix-commit>`. No manuscript edits. Temporary
+pre-fix executable and before/after output directories removed after recording
+the exact comparison/hash (2112KiB deleted); bounded logs and reproduction
+scripts retained. Discriminator-only check0.26s wall/0.03s CPU/2506752B RSS,
+zero swaps; expected failure messages plus2/2 rejection checks passed.
+
 ## 2026-11-13 — Physical two-field f-mode solver integrated; m3 benchmarked
 
 Supersedes the earlier unavailable-BVP entries below. Pure Fortran production

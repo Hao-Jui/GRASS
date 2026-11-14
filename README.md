@@ -18,8 +18,9 @@ and outputs diagnostic profiles that characterise the equilibrium model.
 See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for the development workflow and
 [docs/TESTING.md](docs/TESTING.md) for the full test/regression matrix.
 The pure Fortran neutral-mode extension is described in
-[docs/neutral_modes_plan.md](docs/neutral_modes_plan.md). `FIX2="neutral"`
-calls a stationary Einstein–fluid solver within the existing mass/spin shooting.
+[docs/neutral_modes_plan.md](docs/neutral_modes_plan.md). `SHOOT_2D` with
+`FIX2="neutral"` calls a stationary Einstein–fluid solver within the existing
+mass/spin shooting. Other shooting modes do not invoke neutral solving.
 The first implementation uses two metric fields; the N=1, m=3 branch has
 Newtonian and relativistic benchmarks. Other branches remain under validation;
 m=0 is deferred. See [measured results](records/neutral/physical_fmode.md).

@@ -24,13 +24,14 @@ program physical_f_mode_driver
   logical :: do_shoot=.false.
   real(wp) :: target_mass=0._wp
   namelist /f_mode_test/ n_s,n_mu,j_max,k_max,m_mode,epsilon_bar,axis_ratio,mode_file,reference_coefficients,do_shoot,target_mass, &
-    reference_file,N_poly,K_geo,polytrope_file,expected_tw,expected_omega,benchmark_tol,equilibrium_repeats
+    reference_file,N_poly,K_geo,polytrope_file,expected_tw,expected_omega,benchmark_tol,equilibrium_repeats,neutral_conservation_tol
 
   call get_command_argument(1,parameter_file)
   open(newunit=unit,file=trim(parameter_file),status='old',action='read',iostat=ios)
   if (ios/=0) error stop 'physical_f_mode_driver: missing parameter file'
   read(unit,nml=f_mode_test,iostat=ios); close(unit)
   if (ios/=0) error stop 'physical_f_mode_driver: invalid parameters'
+  if (do_shoot .and. target_mass<=0._wp) error stop 'physical_f_mode_driver: neutral shooting requires a positive target_mass'
   active_theory=THEORY_GR; model_family=MODEL_NS; solver_type='uniform'
   if (N_poly<=0._wp .or. K_geo<=0._wp) error stop 'physical_f_mode_driver: invalid polytrope'
   eos_file=polytrope_file; SDIV=max(401,n_s); MDIV=41

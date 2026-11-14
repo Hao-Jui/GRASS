@@ -15,7 +15,7 @@ contains
 
   integer function neutral_request_status() result(status)
     use para_mod, only: neutral_m, active_theory, THEORY_GR, model_family, MODEL_NS, &
-      solver_type, shooting, SHOOT_2D, SHOOT_FIX2_RP,neutral_sdiv,neutral_mdiv,neutral_j_max,neutral_k_max,s_pwr, &
+      solver_type, shooting, SHOOT_2D,neutral_sdiv,neutral_mdiv,neutral_j_max,neutral_k_max,s_pwr, &
       neutral_min_overlap,neutral_linear_tol,neutral_conservation_tol,neutral_surface_density_tol,neutral_equilibrium_tol,FIX1
 
     status = NEUTRAL_M0_DEFERRED
@@ -24,8 +24,8 @@ contains
     if (neutral_m < 2 .or. neutral_m > 5) return
     if (active_theory /= THEORY_GR .or. model_family /= MODEL_NS) return
     if (trim(solver_type) /= 'uniform') return
-    if (shooting /= SHOOT_2D .and. shooting /= SHOOT_FIX2_RP) return
-    if (shooting==SHOOT_2D .and. trim(FIX1)/='M_goal' .and. trim(FIX1)/='Mb_goal') return
+    if (shooting /= SHOOT_2D) return
+    if (trim(FIX1)/='M_goal' .and. trim(FIX1)/='Mb_goal') return
     if (s_pwr/=1 .or. neutral_sdiv<9 .or. neutral_mdiv<2 .or. neutral_mdiv>32) return
     if (min(neutral_j_max,neutral_k_max)<0 .or. neutral_j_max>8 .or. neutral_k_max>4) return
     if (.not. all(ieee_is_finite([neutral_min_overlap,neutral_linear_tol,neutral_conservation_tol]))) return
@@ -48,7 +48,7 @@ contains
     case (NEUTRAL_M0_DEFERRED)
       write(error_unit,'(A)') 'neutral: m=0 implementation is deferred'
     case default
-      write(error_unit,'(A)') 'neutral: requires GR, uniform NS, m=2..5 and SHOOT_2D or SHOOT_FIX2_RP'
+      write(error_unit,'(A)') 'neutral: requires GR, uniform NS, m=2..5 and SHOOT_2D'
     end select
     error stop 'Neutral constraint unavailable'
   end subroutine require_neutral_solver

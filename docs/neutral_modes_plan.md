@@ -80,17 +80,19 @@ local production panel and frozen CI panel. The current initialization,
 Newton/Broyden iteration, Jacobian construction and sequence controls remain
 responsible for equilibrium searches.
 
-Both FIX2 evaluation routes now call `evaluate_neutral_constraint` explicitly
-for `"neutral"`. `shoot_v2` first calls `require_neutral_solver`. It rejects m=0 as deferred and rejects
-unsupported theories, rotation laws, model families and shooting choices.
+Only `SHOOT_2D` with `FIX2="neutral"` calls `evaluate_neutral_constraint`.
+For this selection, `shoot_v2` first calls `require_neutral_solver`, which
+rejects m=0 as deferred and unsupported theories, rotation laws and model
+families. Other shooting modes skip neutral preflight, reference handling,
+certification and neutral-specific equilibrium convergence settings.
 The neutral selection no longer falls through to the Kepler residual.
 An unseeded solve selects a candidate by overlap with the leading trial
 function; its success status alone does not certify f-mode identity. Establish
 that identity using a Newtonian benchmark and linked continuation references.
 
 The common entry point is in `neutral_constraint_mod`. Its physical
-implementation consumes the converged background read-only; both
-equilibrium/residual evaluation routes call it after `rotation_solver` and
+implementation consumes the converged background read-only; the 2D
+equilibrium/residual evaluator calls it after `rotation_solver` and
 the required analysis:
 
 - `SHOOT_2D`: `shoot_solver_2d_helpers_mod.evaluate_solution` retains the
@@ -103,13 +105,12 @@ the required analysis:
   stellar rotation rate `Omega_crit`; the perturbation frequency is already
   set to zero in the stationary formulation. Branch continuation must
   identify the physical f-mode at that mass and critical spin.
-- `SHOOT_FIX2_RP`: `shoot_solver_1d_r_ratio_helpers_mod.evaluate_solution_rp`
-  supplies the same neutral residual at fixed central log enthalpy. Keep the
-  existing pure algebraic `fix2_residual` helper for J/chi goals; physical
-  perturbation solves belong in the shared neutral-constraint entry point.
-- `SHOOT_FIX1_HC` evaluates only FIX1; central neutral preflight rejects that
-  combination. Never report neutrality when that constraint was not evaluated. Extensions
-  for the exact nonrotating radial benchmark are deferred with m=0.
+- `SHOOT_FIX2_RP` evaluates the existing J/chi goals through `fix2_residual`;
+  `FIX2="neutral"` is not a supported 1D target. No neutral solver is called.
+- `SHOOT_FIX1_HC` evaluates only FIX1 and ignores FIX2, including a stale
+  `FIX2="neutral"`. It retains ordinary equilibrium convergence and final
+  refresh. Extensions for the exact nonrotating radial benchmark are deferred
+  with m=0.
 
 The common entry dispatches to the stationary nonaxisymmetric solver for m>0
 and rejects m=0 as deferred.
@@ -274,8 +275,8 @@ as a separate diagnostic, never as the definition of dynamical neutrality.
 
 ## Delivery order and acceptance
 
-1. Central `FIX2="neutral"` integration through both supported shooting
-   evaluation routes, with background/EOS/grid contract and manufactured
+1. Central `SHOOT_2D`, `FIX2="neutral"` integration through the existing 2D
+   evaluator, with background/EOS/grid contract and manufactured
    derivative/parity checks. Test actual dispatch, unchanged existing FIX2
    goals, unsupported combinations, invalid/failed mode solves, branch loss,
    trial-state restoration and final background/mode consistency. Include

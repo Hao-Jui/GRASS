@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 set -eu
 executable=$1
+root=$(cd "$(dirname "$0")/../.." && pwd)
+export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 work=$(mktemp -d)
 output=$work/output
 trap 'rm -rf "$work"' EXIT
+ln -s "$root/eos" "$work/eos"
+mkdir "$work/Cont" "$work/Res"
+cd "$work"
 for choice in 2d rp; do
   "$executable" "$choice" > "$output" 2>&1
 done
-for choice in m0 rotation hc derivative; do
+for choice in m0 rotation derivative; do
   if "$executable" "$choice" > "$output" 2>&1; then
     cat "$output"
     echo "FAIL: neutral refusal returned success: $choice"
@@ -15,7 +20,7 @@ for choice in m0 rotation hc derivative; do
   fi
   case "$choice" in
     m0) expected='neutral: m=0 implementation is deferred' ;;
-    rotation|hc) expected='neutral: requires GR, uniform NS, m=2..5 and SHOOT_2D or SHOOT_FIX2_RP' ;;
+    rotation) expected='neutral: requires GR, uniform NS, m=2..5 and SHOOT_2D' ;;
     derivative) expected='deriv_m_field: MDIV must be at least 2' ;;
   esac
   if ! grep -Fq -- "$expected" "$output"; then
@@ -53,4 +58,20 @@ EOF
     fi
   fi
 done
-echo 'test_neutral_dispatch: 3 supported requests and 8 refusal paths passed'
+for choice in hc-baseline hc; do
+  "$executable" "$choice" > "$output" 2>&1
+  if ! grep -Fq 'test_neutral_dispatch: background shooting completed' "$output" || grep -Fq 'neutral:' "$output"; then
+    cat "$output"
+    echo "FAIL: inactive neutral selection affected 1D shooting: $choice"
+    exit 1
+  fi
+  if [ "$choice" = hc-baseline ]; then
+    cp Cont/properties.dat "$work/baseline-properties"
+  elif ! cmp -s Cont/properties.dat "$work/baseline-properties"; then
+    diff -u "$work/baseline-properties" Cont/properties.dat || true
+    echo 'FAIL: inactive neutral selection changed the background solution'
+    exit 1
+  fi
+done
+test ! -e Cont/neutral_mode.dat
+echo 'test_neutral_dispatch: 1D outputs identical; 2D checks and reference refusals passed'

@@ -1,5 +1,5 @@
 &f_mode_test
- epsilon_bar=1.e-8, axis_ratio=0.685, n_s=401, n_mu=12, j_max=4, k_max=2,
- do_shoot=.true.,target_mass=0,mode_file='Cont/neutral_newtonian.dat',
+ epsilon_bar=1.e-8, axis_ratio=0.6847342728795751, n_s=401, n_mu=12, j_max=4, k_max=2,
+ do_shoot=.false.,target_mass=0,mode_file='Cont/neutral_newtonian.dat',
  expected_tw=0.0792,expected_omega=6.69e-5,benchmark_tol=0.015
 /

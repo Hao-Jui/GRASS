@@ -26,12 +26,12 @@ module shoot_mod
 contains
 
   subroutine shoot_v2
-    use para_mod, only: shooting, SHOOT_FIX1_HC, FIX2
+    use para_mod, only: shooting, SHOOT_2D, FIX2
     use starting_model_mod, only: initialize_starting_model
     use neutral_constraint_mod, only: require_neutral_solver,reset_neutral_reference
     integer :: iteration_cap
 
-    if (trim(FIX2) == 'neutral') then
+    if (shooting == SHOOT_2D .and. trim(FIX2) == 'neutral') then
       call require_neutral_solver()
       call reset_neutral_reference()
     end if
@@ -80,12 +80,13 @@ contains
     use rotation_solver_mod, only: rotation_solver
     use miscellaneous_mod, only: print_converged_block
     integer :: it
-    logical :: neutral_accepted
+    logical :: neutral_accepted, neutral_active
     real(wp) :: er_best
     integer  :: n_stall
     integer, parameter :: STALL_LIMIT = 8
     real(wp), parameter :: STALL_TOL = 1.e-6_wp
 
+    neutral_active = shooting == SHOOT_2D .and. trim(FIX2) == 'neutral'
     select case (shooting)
     case (SHOOT_FIX1_HC)
       call reset_newton_state_1d(solver_state_1d); prev_er1d = huge(1._wp)
@@ -109,7 +110,7 @@ contains
             "Elapsed Time [s]: ", finish-start
 
       if (er <= accuracy .or. output) then
-        if (trim(FIX2)/='neutral') exit
+        if (.not. neutral_active) exit
         ! Relaxation changes the background even at unchanged shooting coordinates.
         ! Certify that refreshed background before accepting the neutral model.
         output=.true.
@@ -129,7 +130,7 @@ contains
         n_stall = n_stall + 1
       end if
       if (n_stall >= STALL_LIMIT) then
-        if (trim(FIX2)=='neutral') error stop 'neutral: shooting stalled without a certified neutral model'
+        if (neutral_active) error stop 'neutral: shooting stalled without a certified neutral model'
         write(*,"(A,ES10.3,A)") "  Shooting stalled (er=", er, "), accepting solution."
         stop
       end if
@@ -139,12 +140,12 @@ contains
 
       it = it + 1
       if (it == 1000) then
-        if (trim(FIX2)=='neutral') error stop 'neutral: shooting iteration limit reached'
+        if (neutral_active) error stop 'neutral: shooting iteration limit reached'
         stop "Required bulk properties cannot be reached."
       end if
     end do
 
-    if (trim(FIX2)/='neutral') then
+    if (.not. neutral_active) then
       output = .true.
       call rotation_solver; call solution_properties
     end if
@@ -316,7 +317,6 @@ contains
 
     case (SHOOT_FIX2_RP)
       call evaluate_solution_rp(r_ratio, h_center, F_rp, rho0, ee)
-      if (trim(FIX2)=='neutral') call accept_neutral_reference()
       call to_solver_coord_rp(r_ratio, x_rp)
       er = abs(F_rp)
       if (solver_state_rp%has_jacobian .and. er > prev_er_rp) &

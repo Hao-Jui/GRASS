@@ -1,11 +1,15 @@
 program test_neutral_dispatch
   use precision_mod, only: wp
   use para_mod, only: FIX2, neutral_m, shooting, SHOOT_2D, SHOOT_FIX2_RP, SHOOT_FIX1_HC, &
-    solver_type, active_theory, THEORY_GR, model_family, MODEL_NS, SDIV, MDIV,neutral_reference_file
+    solver_type, active_theory, THEORY_GR, model_family, MODEL_NS, SDIV, MDIV,neutral_reference_file, &
+    initialize_theory, eos_file, run_task, shoot, run_mode, MODE_DEFAULT, &
+    FIX1, M_goal, r_ratio, neutral_equilibrium_tol
+  use eos_mod, only: loadEos
+  use grid_mod, only: make_grid, GridTrig
   use shoot_mod, only: shoot_v2
   use spin_derivatives_mod, only: deriv_m_field
   use neutral_constraint_mod, only: neutral_request_status,reset_neutral_reference
-  use neutral_result_mod, only: NEUTRAL_OK
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
   implicit none
   character(len=32) :: choice
   real(wp) :: f(1,1), df(1,1)
@@ -23,7 +27,7 @@ program test_neutral_dispatch
     stop
   case ('rp')
     shooting = SHOOT_FIX2_RP
-    if (neutral_request_status()/=NEUTRAL_OK) error stop 'neutral fixed-H request refused'
+    if (neutral_request_status()/=NEUTRAL_BAD_INPUT) error stop 'neutral fixed-H request accepted'
     stop
   case ('m0')
     neutral_m = 0
@@ -33,8 +37,23 @@ program test_neutral_dispatch
     stop
   case ('rotation')
     solver_type = 'const_j'
-  case ('hc')
+  case ('hc', 'hc-baseline')
     shooting = SHOOT_FIX1_HC
+    FIX1 = 'M_goal'; M_goal = 1.8_wp; r_ratio = 0.7_wp
+    eos_file = 'MPA1'; SDIV = 201; MDIV = 21
+    run_task = shoot; run_mode = MODE_DEFAULT
+    ! Deliberately unusable neutral options must have no effect on 1D shooting.
+    neutral_m = 0
+    neutral_reference_file = 'missing-neutral-reference'
+    neutral_equilibrium_tol = 0.1_wp
+    if (trim(choice) == 'hc-baseline') FIX2 = 'chi_goal'
+    call initialize_theory()
+    call loadEos
+    call make_grid
+    call GridTrig
+    call shoot_v2
+    write(*,'(A)') 'test_neutral_dispatch: background shooting completed'
+    stop
   case ('derivative')
     SDIV = 1; MDIV = 1
     f = 1._wp

@@ -1,7 +1,7 @@
 # Physical stationary f-mode solver — 2026-11-13
 
 The pure Fortran two-field Einstein–fluid solver is connected to the existing
-`FIX2="neutral"` shooting routes. The N=1,m=3 branch has Newtonian and
+`SHOOT_2D`, `FIX2="neutral"` shooting route. The N=1,m=3 branch has Newtonian and
 relativistic benchmarks, a linked eigenfunction continuation and independent
 spatial/trial refinements. Full requested m=2..5 validation is **unfinished**:
 the m=2,4,5 relativistic thresholds miss the published values. No m=0 solver
@@ -22,11 +22,22 @@ Use `run_task=shoot`, uniform GR neutron stars, `FIX2='neutral'`:
 
 - `SHOOT_2D`, `FIX1='M_goal'` or `'Mb_goal'`: existing central log enthalpy
   and axis ratio solve the mass and neutral constraints simultaneously.
-- `SHOOT_FIX2_RP`: existing axis-ratio shooting at fixed central enthalpy.
-- m=0, other rotation laws/theories/model families and `SHOOT_FIX1_HC` are
-  refused. Smooth cold barotropes only; phase interfaces (`n_PT>0`) and a
+- Other shooting modes do not invoke neutral solving. `SHOOT_FIX1_HC`
+  ignores FIX2; `SHOOT_FIX2_RP` requires a supported J/chi target.
+- m=0 and other rotation laws/theories/model families are refused for active
+  2D neutral shooting. Smooth cold barotropes only; phase interfaces (`n_PT>0`) and a
   surface energy density above `neutral_surface_density_tol` times the central
   value are refused. Self-bound surfaces need explicit interface terms.
+
+As of 2026-11-14, the Newtonian and relativistic test fixtures evaluate the
+physical operator on fixed backgrounds at the axis ratios recorded in
+`physical_fmode_evidence/checks/make-final.log` (lines 48 and 52); they no
+longer search fixed-enthalpy neutral points. The fixed-mass fixture continues
+to exercise the supported 2D root search. Historical fixed-enthalpy root
+measurements below retain their original scope. The surface-refusal fixture
+now uses the passing m=3, ADM-mass-1.75 2D model with a test-only conservation
+tolerance of 0.019. The same continuity residual 0.01628944 passes while the
+surface residual 0.02262355 fails; the ordinary tolerance 0.05 accepts both.
 
 The first implementation retains h and Lhat and the tt/tr Einstein equations.
 It uses gauge73 plus reduction88, derived from definitions48/51/57. With

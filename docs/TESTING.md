@@ -56,10 +56,10 @@ the standard unit target and CI include them.
 | `test_neutral_continuation` | Signed generalized eigenvalue, physical weighted normalization/overlap, untracked null rejection, dependent trials, complex pairs and branch loss |
 | `test_neutral_derivatives` | Existing stencil on spherical nonradial data for uniform, Legendre and Chebyshev grids, including the small-grid path; repeated initialization, resized sound-speed storage and repeated cleanup |
 | `test_stationary_metric` | 69 checks: Newtonian harmonics m=2..5, flat/curved conformal Ricci identity, canonical Euler inversion, analytic velocity gradients, normalization and invalid/resonant inputs |
-| `test_neutral_dispatch` | Supported central requests; m=0/rotation/shooting refusals; malformed, wrong-EOS, wrong-m, zero and nonfinite continuation references |
+| `test_neutral_dispatch` | Active 2D requests and refusals; RP neutrality unavailable; complete HC shooting ignores inactive neutral settings and matches ordinary HC output exactly; malformed, wrong-EOS, wrong-m, zero and nonfinite continuation references |
 
-These component checks total 385 numerical assertions plus three supported
-requests and eight refusal paths. Physical benchmarks run separately:
+These component checks total 385 numerical assertions plus dispatch, reference
+validation and inactive-neutral HC regressions. Physical benchmarks run separately:
 
 ```sh
 ctest --test-dir build -R '^physical_f_mode_' --output-on-failure
@@ -67,11 +67,13 @@ make test-neutral-physical
 ```
 
 The existing polytrope generator supplies the fixture EOS. Five physical tests
-exercise the N=1,m=3 Newtonian and relativistic neutral thresholds, central
-mass-plus-neutral SHOOT_2D, a large-trial normalization regression and rejection
-of a projected null that fails the physical surface condition. Fixtures create
-the EOS and output directories. Tests use one BLAS thread and serial execution;
-the Release physical set takes about 27 s on the development Mac.
+evaluate the N=1,m=3 operator at recorded Newtonian and relativistic neutral
+backgrounds, central mass-plus-neutral SHOOT_2D, a large-trial normalization
+regression and surface rejection. The latter uses the passing 2D m=3 model
+with test-only `neutral_conservation_tol=0.019`; the wrapper asserts that
+continuity passes while the surface residual exceeds this tolerance. The
+ordinary model keeps the production tolerance of 0.05. Fixtures create
+the EOS and output directories. Tests use one BLAS thread and serial execution.
 
 Only the m=3 reduced branch is benchmarked to the selected acceptance standard;
 m=2,4,5 relativistic discrepancies remain unresolved, and m=0 is deferred.
