@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-14 — Local panel crash under SHOOT_2D: rotating start fails at res=1600
+
+Local panel (MPA1, uniform, res=1600 -> 3201x41, SHOOT_2D) stops with
+`ERROR STOP something diverged` on relaxation iteration 1 of the starting
+model; SHOOT_FIX1_HC runs. Cause chain, measured on scratch relinks of HEAD:
+starting_model_mod:52 sets r_ratio=0.95 for SHOOT_2D (HC keeps 1.0, which
+stays spherical); the rotating path calls update_alpha_potential
+(rotation_solver_mod:105), whose d2g_ss input (spin_integration_mod:526) has
+grid-scale zigzag near the equatorial surface in the TOV start (gss -393, 770,
+-768, 513 at s~0.499; max 802). alpha follows it (+22, -44, +44, -28; ratio
+~-0.057), e^{2 alpha}~7e36 enters S_metric_rho (spin_integration_mod:163) ->
+3.2e31 at (1598,1) -> target_rho ~5e27 -> check at spin_relaxation_mod:378.
+Discriminators: FIX2=J_goal (no neutral) and HC with r_ratio=0.95 crash with
+identical numbers; r_ratio 0.7 and 0.99 also diverge at res=1600; res=200
+starting model converges; res=400 fails with "Omega can't be found". Pre-neutral
+commit 419fe5a with the same panel crashes identically: not a regression.
+Refuted: coarse TOV grid as the roughness source. RDIV=6400 (> SDIV) makes
+near-surface gss ~10x larger (-7200, 7400) and stops earlier with "alpha
+fails". Open: origin of the near-surface gama roughness in the TOV start
+(near-surface EOS/TOV jitter or interp stencil switching, sphere_mod:46-48);
+reopen when a high-resolution rotating start is needed without a regrid.
+
 ## 2026-11-14 — src/neutral reformatted to house style; no code change
 
 Whitespace/layout only in neutral_constraint_mod, stationary_metric_mod,
