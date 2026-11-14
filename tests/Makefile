@@ -82,8 +82,9 @@ test_spline: unit/test_spline.f90 unit/test_utils.f90 $(LIBGRASS)
 $(filter-out test_gr_uryu,$(INTEG_TESTS)): %: integration/%.f90 $(LIBGRASS)
 	@mkdir -p $(BINDIR)
 	@$(FC) $(FFLAGS) -o $(BINDIR)/$@ $< $(LIBGRASS) $(LIBS)
-	@cd .. && mkdir -p Cont Res && GRASS_TIMING=0 GRASS_E_CENTER=0.8e15 timeout 120 tests/$(BINDIR)/$@ > /dev/null 2>&1 \
-	  && bash tests/check_regression.sh Cont/properties.dat tests/reference/$@.ref \
+	@cd .. && mkdir -p Cont Res && GRASS_TIMING=0 GRASS_E_CENTER=0.8e15 timeout 120 \
+	  bash tests/run_regression.sh tests/$(BINDIR)/$@ \
+	  $(if $(filter test_st_%,$@),Cont/properties_st.dat,Cont/properties.dat) tests/reference/$@.ref \
 	  || (printf "  $@: FAIL\n" && exit 1)
 
 test_gr_uryu: integration/test_gr_uryu.f90 $(LIBGRASS)

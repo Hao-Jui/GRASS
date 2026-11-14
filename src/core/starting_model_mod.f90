@@ -41,12 +41,13 @@ contains
       p_center = p_at_e(e_center)
       h_center = h_at_p(p_center)
       call sphere
-      if (has_configured_r_ratio) r_ratio = configured_r_ratio
 
+      ! Seed the scalar on the default shape; a rotating seed from TOV diverges.
       if (active_theory /= THEORY_GR .and. mphi_goal > mphi_burn_threshold) then
         target_mphi = mphi_goal
         call perform_scalar_burn(target_mphi)
       end if
+      if (has_configured_r_ratio) r_ratio = configured_r_ratio
     end select
 
     if (shooting == SHOOT_2D .and. abs(r_ratio - 1._wp) < epsilon(r_ratio)) r_ratio = min(r_ratio, 0.95_wp)

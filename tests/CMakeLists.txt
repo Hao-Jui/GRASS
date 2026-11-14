@@ -77,18 +77,17 @@ set(INTEG_TESTS test_gr_uniform test_gr_constj test_gr_uryu
 foreach(test ${INTEG_TESTS})
   add_executable(${test} integration/${test}.f90)
   target_link_libraries(${test} grass_ci_lib)
-  if(test STREQUAL "test_gr_uryu")
-    add_test(NAME ${test}
-      COMMAND bash ${CMAKE_SOURCE_DIR}/tests/run_regression.sh
-        $<TARGET_FILE:${test}>
-        ${CMAKE_SOURCE_DIR}/Cont/properties.dat
-        ${CMAKE_SOURCE_DIR}/tests/reference/${test}.ref
-      WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-  else()
-    add_test(NAME ${test}
-      COMMAND bash -c "$<TARGET_FILE:${test}> > /dev/null 2>&1 && bash ${CMAKE_SOURCE_DIR}/tests/check_regression.sh ${CMAKE_SOURCE_DIR}/Cont/properties.dat ${CMAKE_SOURCE_DIR}/tests/reference/${test}.ref"
-      WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  # Scalar-tensor models write properties_st.dat (miscellaneous_mod).
+  set(properties_file properties.dat)
+  if(test MATCHES "^test_st_")
+    set(properties_file properties_st.dat)
   endif()
+  add_test(NAME ${test}
+    COMMAND bash ${CMAKE_SOURCE_DIR}/tests/run_regression.sh
+      $<TARGET_FILE:${test}>
+      ${CMAKE_SOURCE_DIR}/Cont/${properties_file}
+      ${CMAKE_SOURCE_DIR}/tests/reference/${test}.ref
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   set_tests_properties(${test} PROPERTIES
     TIMEOUT 120
     FIXTURES_REQUIRED OutputDirs

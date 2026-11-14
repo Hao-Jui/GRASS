@@ -1,5 +1,30 @@
 # Development handoff
 
+## 2026-11-14 — ST integration tests: burn ordering fixed, gate made honest; model still invalid
+
+Bisect (scratch builds, `test_st_uniform`): solves at 73d1134 and older,
+diverges from 2e8be06 on (iteration 1, rho(2,1)~-1.42e3, first burn step
+B=30, mphi=0.1). 2e8be06 applied the CI fixture's configured r_ratio=0.7
+right after `sphere`, before `perform_scalar_burn`, so the burn seeded the
+scalar on a rotating TOV start. Fix: apply the configured ratio after the
+burn (starting_model_mod:43-50); no-op for every GR caller and for the
+production 1.0 sentinel. Both ST tests then solve at axial ratio 0.7.
+The ST gate was vacuous since it was added (67e057e, 2026-04-10): ST models
+write Cont/properties_st.dat but the tests compared Cont/properties.dat, i.e.
+the stale test_gr_uryu output, and test_st_uniform.ref/test_st_uniform_r07.ref
+are byte-identical copies of the Uryu GR reference values. All integration
+tests now run through tests/run_regression.sh (removes stale output first),
+ST tests compare properties_st.dat, in both tests/CMakeLists.txt and
+tests/Makefile. Result: 33/35 pass; both ST tests fail honestly on every field.
+The ST model itself is unphysical: ADM 0.0165 M_o at e_c=8e14, chi 17.7,
+areal R 3.96 km < coord R 4.21 km (pre-2e8be06 at r=0.95: 0.0136 M_o,
+chi 7.06, M4/M^5 5.8e5). Candidate, not tested: the burn stops when mphi
+reaches 0.2 with B=74.6, then single_model jumps B to B_goal=500. No ST
+reference was written (consistent with the 2026-08-10 decision); refs still
+hold the GR copies. test_st_uniform and test_st_uniform_r07 are now
+duplicates (OneModel at configured 0.7; shooting mode unused). CI keeps them
+continue-on-error.
+
 ## 2026-11-14 — TOV start roughness fixed: interp uniform-grid shortcut
 
 Cause: toolkit_mod interp took its uniform-grid index shortcut when only the
