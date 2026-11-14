@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-14 — src/neutral reformatted to house style; no code change
+
+Whitespace/layout only in neutral_constraint_mod, stationary_metric_mod,
+stationary_f_mode_mod and f_mode_continuation_mod: spaced `=` and relational
+operators, comma-space in argument/declaration/constructor lists (subscripts
+stay tight), long `;` chains split, blank line after declarations, lines
+<=114 chars. Arithmetic spacing left as is (house is mixed). Comments untouched.
+Whitespace-normalised statement streams match HEAD except four split
+declarations and `accepted` declared before locals in
+finish_neutral_constraint. Release objects: stationary_metric and
+f_mode_continuation byte-identical; the other two differ only in gfortran's
+allocate-error line numbers (strings and immediates), with identical
+instruction streams. `ctest -I 16,28` -> 13/13 pass. Scope: tests/neutral not
+reformatted.
+
 ## 2026-11-14 — Neutral dispatch restricted to SHOOT_2D; regressions pass
 
 Owner explicitly supersedes the earlier RP-neutral support: neutral work is

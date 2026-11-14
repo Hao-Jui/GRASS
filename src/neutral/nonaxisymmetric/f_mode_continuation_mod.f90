@@ -97,16 +97,16 @@ contains
     overlaps = -1._wp
     do i = 1, n
       if (.not. ieee_is_finite(values(i)) .or. values(i) == huge(1._wp)) cycle
-      field = sqrt(weights)*matmul(delta_U,vr(:,i))
+      field = sqrt(weights)*matmul(delta_U, vr(:,i))
       field_norm = norm2(field)
       if (.not. ieee_is_finite(field_norm) .or. field_norm <= tiny(1._wp)) cycle
-      overlaps(i) = min(1._wp,abs(dot_product(field/field_norm,ref)))
+      overlaps(i) = min(1._wp, abs(dot_product(field/field_norm, ref)))
     end do
     mode%status = NEUTRAL_COMPLEX_BRANCH
-    mode%candidate_values=values
-    mode%candidate_overlaps=overlaps
+    mode%candidate_values = values
+    mode%candidate_overlaps = overlaps
     if (maxval(overlaps) < 0._wp) return
-    best = maxloc(overlaps,dim=1)
+    best = maxloc(overlaps, dim=1)
     mode%overlap = overlaps(best)
     mode%status = NEUTRAL_BRANCH_LOST
     if (mode%overlap < min_overlap) return
@@ -118,17 +118,17 @@ contains
     allocate(mode%coefficients(n), mode%delta_U(nr), stat=ios)
     mode%status = NEUTRAL_BAD_INPUT
     if (ios /= 0) return
-    mode%delta_U = matmul(delta_U,vr(:,best))
+    mode%delta_U = matmul(delta_U, vr(:,best))
     field = sqrt(weights)*mode%delta_U
     field_norm = norm2(field)
-    signed_overlap = dot_product(field/field_norm,ref)
-    field_norm = sign(field_norm,signed_overlap)
+    signed_overlap = dot_product(field/field_norm, ref)
+    field_norm = sign(field_norm, signed_overlap)
     mode%coefficients = vr(:,best)/field_norm
     mode%delta_U = mode%delta_U/field_norm
     mode%residual = values(best)
     mode%null_residual = 0._wp
     if (a_scale > 0._wp) then
-      mode%null_residual = norm2(matmul(A/a_scale,mode%coefficients))/ &
+      mode%null_residual = norm2(matmul(A/a_scale, mode%coefficients))/ &
         (sqrt(sum((A/a_scale)**2))*norm2(mode%coefficients))
     end if
     mode%status = NEUTRAL_OK

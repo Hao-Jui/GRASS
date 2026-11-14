@@ -10,7 +10,7 @@ module stationary_f_mode_mod
   use trial_functions_mod, only: make_trial_functions
   use energy_projection_mod, only: project_energy_conservation
   use f_mode_continuation_mod, only: find_projected_mode
-  use lapack_interfaces_mod, only: dgbtrf,dgbtrs,dgbmv
+  use lapack_interfaces_mod, only: dgbtrf, dgbtrs, dgbmv
   implicit none
   private
   public :: physical_mode, solve_stationary_f_mode, write_stationary_f_mode
@@ -33,463 +33,531 @@ module stationary_f_mode_mod
 
 contains
 
-  subroutine solve_stationary_f_mode(m_mode,n_s,n_mu,j_max,k_max,reference_coefficients,min_overlap,result)
+  subroutine solve_stationary_f_mode(m_mode, n_s, n_mu, j_max, k_max, reference_coefficients, min_overlap, result)
     use para_mod, only: SDIV, MDIV, s_pwr, s_gp, background_mu => mu, DS, r_e, Omega_e, &
-      gama, rho, alpha, ww, h_center, r_ratio, enthalpy_min, mass, mass_0, T_kin, mass_p,eos_file, &
-      neutral_surface_density_tol,n_PT
+      gama, rho, alpha, ww, h_center, r_ratio, enthalpy_min, mass, mass_0, T_kin, mass_p, eos_file, &
+      neutral_surface_density_tol, n_PT
     use eos_mod, only: pe_at_h, p_at_e_dual
     use ad_mod, only: dual, dual_var
-    integer, intent(in) :: m_mode,n_s,n_mu,j_max,k_max
+    integer, intent(in) :: m_mode, n_s, n_mu, j_max, k_max
     real(wp), intent(in) :: reference_coefficients(:), min_overlap
     type(physical_mode), intent(out) :: result
     type(stationary_point), allocatable :: points(:,:)
     type(dual) :: p_dual
-    real(wp), allocatable :: s(:),gx(:),gw(:),wm(:),ws(:),identity(:,:),Dr(:,:),Drr(:,:)
-    real(wp), allocatable :: Dz(:,:),Dzz(:,:),Dt(:,:),Dtt(:,:),Dt0(:,:),Dtt0(:,:)
-    real(wp), allocatable :: old_fields(:,:,:),background(:,:,:),potentials(:,:,:,:),jets(:,:,:)
-    real(wp), allocatable :: trial(:,:,:),trial_jets(:,:,:,:),h_trial(:,:,:),L_trial(:,:,:)
-    real(wp), allocatable :: matrix(:,:),factors(:,:),rhs(:,:),row_scale(:),jet_map(:),radial_scale(:)
-    real(wp), allocatable :: e(:,:),p(:,:),cs2(:,:),ut(:,:),uphi(:,:),volume(:,:),rootg(:,:)
-    real(wp), allocatable :: vr(:,:),vtheta(:,:),vphi(:,:),huu(:,:),trace_h(:,:),U(:,:)
-    real(wp), allocatable :: hc_jets(:,:,:),L_jets(:,:,:)
+    real(wp), allocatable :: s(:), gx(:), gw(:), wm(:), ws(:), identity(:,:), Dr(:,:), Drr(:,:)
+    real(wp), allocatable :: Dz(:,:), Dzz(:,:), Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:)
+    real(wp), allocatable :: old_fields(:,:,:), background(:,:,:), potentials(:,:,:,:), jets(:,:,:)
+    real(wp), allocatable :: trial(:,:,:), trial_jets(:,:,:,:), h_trial(:,:,:), L_trial(:,:,:)
+    real(wp), allocatable :: matrix(:,:), factors(:,:), rhs(:,:), row_scale(:), jet_map(:), radial_scale(:)
+    real(wp), allocatable :: e(:,:), p(:,:), cs2(:,:), ut(:,:), uphi(:,:), volume(:,:), rootg(:,:)
+    real(wp), allocatable :: vr(:,:), vtheta(:,:), vphi(:,:), huu(:,:), trace_h(:,:), U(:,:)
+    real(wp), allocatable :: hc_jets(:,:,:), L_jets(:,:,:)
     real(wp), allocatable :: norm_error(:,:)
-    real(wp) :: q(4,6),hj(6),lj(6),uj(3),coefficient(2,2,6),zero(6),hh,tt
-    real(wp) :: sn,norm_u,log_h,theta_factor,estimated_bytes,projected_surface,ep_floor,p_floor,ep_center,p_center,value,rhs_norm
-    real(wp) :: eq_sum(4,4),eq_norm(4,4),gscale(4),spacing
-    complex(wp) :: equations(4,4),velocity(4)
+    real(wp) :: q(4,6), hj(6), lj(6), uj(3), coefficient(2,2,6), zero(6), hh, tt
+    real(wp) :: sn, norm_u, log_h, theta_factor, estimated_bytes, projected_surface
+    real(wp) :: ep_floor, p_floor, ep_center, p_center, value, rhs_norm
+    real(wp) :: eq_sum(4,4), eq_norm(4,4), gscale(4), spacing
+    complex(wp) :: equations(4,4), velocity(4)
     integer, allocatable :: piv(:)
-    integer :: i,j,k,b,c,ii,jj,row,col,idx,n,nt,np,stride,status,info,field,term,band,radial_reach
+    integer :: i, j, k, b, c, ii, jj, row, col, idx, n, nt, np, stride, status, info, field, term, band
+    integer :: radial_reach
 
-    result%m_mode=m_mode; result%n_s=n_s; result%n_mu=n_mu; result%j_max=j_max; result%k_max=k_max
-    result%eos_name=eos_file
-    if (m_mode<2 .or. m_mode>5 .or. .not. ieee_is_finite(min_overlap)) return
-    if (min_overlap<=0._wp .or. min_overlap>1._wp) return
+    result%m_mode = m_mode
+    result%n_s = n_s
+    result%n_mu = n_mu
+    result%j_max = j_max
+    result%k_max = k_max
+    result%eos_name = eos_file
+    if (m_mode < 2 .or. m_mode > 5 .or. .not. ieee_is_finite(min_overlap)) return
+    if (min_overlap <= 0._wp .or. min_overlap > 1._wp) return
     if (.not. all(ieee_is_finite(reference_coefficients))) return
-    if (n_s<9 .or. n_mu<2 .or. n_mu>32 .or. n_s>SDIV .or. s_pwr/=1) return
-    if (mod(SDIV-1,n_s-1)/=0 .or. r_e<=0._wp .or. Omega_e<=0._wp) return
-    if (min(j_max,k_max)<0 .or. j_max>8 .or. k_max>4) return
-    result%message='Surface density discontinuities and phase transitions require interface terms'
-    if (n_PT>0) return
-    call pe_at_h(enthalpy_min,p_floor,ep_floor)
-    call pe_at_h(h_center,p_center,ep_center)
-    if (ep_center<=0._wp) return
-    result%surface_density_fraction=ep_floor/ep_center
-    if (result%surface_density_fraction>neutral_surface_density_tol) return
-    n=2*(n_s-2)*n_mu; np=n_s*n_mu; nt=(j_max+1)*(k_max+1)
-    if (size(reference_coefficients)/=0 .and. size(reference_coefficients)/=nt) return
-    band=12*n_mu
-    estimated_bytes=8._wp*n*(5*band+2)+6000._wp*np+256._wp*np*nt+24._wp*real(n_s,wp)**2
-    result%message='Stationary metric workspace exceeds 8 GiB'
-    if (estimated_bytes>8._wp*1024._wp**3) return
-    allocate(s(n_s),gx(2*n_mu),gw(2*n_mu),wm(n_mu),ws(n_s),identity(n_s,n_s), &
-      Dr(n_s,n_s),Drr(n_s,n_s),Dz(n_mu,n_mu),Dzz(n_mu,n_mu),Dt(n_mu,n_mu),Dtt(n_mu,n_mu), &
-      Dt0(n_mu,n_mu),Dtt0(n_mu,n_mu),radial_scale(n_s))
-    stride=(SDIV-1)/(n_s-1); s=s_gp(1:SDIV:stride); spacing=s(2)-s(1)
-    allocate(result%r(n_s),result%mu(n_mu),result%support(n_s,n_mu))
-    result%r=r_e*s/(1._wp-s)
-    call gauss_legendre(2*n_mu,gx,gw)
-    result%mu=2._wp*gx(n_mu+1:)-1._wp; wm=2._wp*gw(n_mu+1:)
-    call barycentric_diff_matrices(result%mu**2,Dz,Dzz)
-    do j=1,n_mu
-      sn=sqrt(1._wp-result%mu(j)**2)
-      Dt0(j,:)=-2._wp*sn*result%mu(j)*Dz(j,:)
-      Dtt0(j,:)=4._wp*sn**2*result%mu(j)**2*Dzz(j,:)+ &
+    if (n_s < 9 .or. n_mu < 2 .or. n_mu > 32 .or. n_s > SDIV .or. s_pwr /= 1) return
+    if (mod(SDIV-1, n_s-1) /= 0 .or. r_e <= 0._wp .or. Omega_e <= 0._wp) return
+    if (min(j_max, k_max) < 0 .or. j_max > 8 .or. k_max > 4) return
+    result%message = 'Surface density discontinuities and phase transitions require interface terms'
+    if (n_PT > 0) return
+    call pe_at_h(enthalpy_min, p_floor, ep_floor)
+    call pe_at_h(h_center, p_center, ep_center)
+    if (ep_center <= 0._wp) return
+    result%surface_density_fraction = ep_floor/ep_center
+    if (result%surface_density_fraction > neutral_surface_density_tol) return
+    n = 2*(n_s-2)*n_mu
+    np = n_s*n_mu
+    nt = (j_max+1)*(k_max+1)
+    if (size(reference_coefficients) /= 0 .and. size(reference_coefficients) /= nt) return
+    band = 12*n_mu
+    estimated_bytes = 8._wp*n*(5*band+2)+6000._wp*np+256._wp*np*nt+24._wp*real(n_s,wp)**2
+    result%message = 'Stationary metric workspace exceeds 8 GiB'
+    if (estimated_bytes > 8._wp*1024._wp**3) return
+    allocate(s(n_s), gx(2*n_mu), gw(2*n_mu), wm(n_mu), ws(n_s), identity(n_s,n_s), &
+      Dr(n_s,n_s), Drr(n_s,n_s), Dz(n_mu,n_mu), Dzz(n_mu,n_mu), Dt(n_mu,n_mu), Dtt(n_mu,n_mu), &
+      Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu), radial_scale(n_s))
+    stride = (SDIV-1)/(n_s-1)
+    s = s_gp(1:SDIV:stride)
+    spacing = s(2)-s(1)
+    allocate(result%r(n_s), result%mu(n_mu), result%support(n_s,n_mu))
+    result%r = r_e*s/(1._wp-s)
+    call gauss_legendre(2*n_mu, gx, gw)
+    result%mu = 2._wp*gx(n_mu+1:)-1._wp
+    wm = 2._wp*gw(n_mu+1:)
+    call barycentric_diff_matrices(result%mu**2, Dz, Dzz)
+    do j = 1, n_mu
+      sn = sqrt(1._wp-result%mu(j)**2)
+      Dt0(j,:) = -2._wp*sn*result%mu(j)*Dz(j,:)
+      Dtt0(j,:) = 4._wp*sn**2*result%mu(j)**2*Dzz(j,:)+ &
         (2._wp-4._wp*result%mu(j)**2)*Dz(j,:)
-      Dt(j,:)=Dt0(j,:); Dtt(j,:)=Dtt0(j,:)+2._wp*m_mode*result%mu(j)/sn*Dt0(j,:)
-      Dt(j,j)=Dt(j,j)+m_mode*result%mu(j)/sn
-      Dtt(j,j)=Dtt(j,j)+m_mode*(m_mode-1)*result%mu(j)**2/sn**2-m_mode
-      do k=1,n_mu
-        theta_factor=(sn/sqrt(1._wp-result%mu(k)**2))**m_mode
-        Dt(j,k)=Dt(j,k)*theta_factor; Dtt(j,k)=Dtt(j,k)*theta_factor
+      Dt(j,:) = Dt0(j,:)
+      Dtt(j,:) = Dtt0(j,:)+2._wp*m_mode*result%mu(j)/sn*Dt0(j,:)
+      Dt(j,j) = Dt(j,j)+m_mode*result%mu(j)/sn
+      Dtt(j,j) = Dtt(j,j)+m_mode*(m_mode-1)*result%mu(j)**2/sn**2-m_mode
+      do k = 1, n_mu
+        theta_factor = (sn/sqrt(1._wp-result%mu(k)**2))**m_mode
+        Dt(j,k) = Dt(j,k)*theta_factor
+        Dtt(j,k) = Dtt(j,k)*theta_factor
       end do
     end do
-    identity=0._wp
-    do i=1,n_s
-      identity(i,i)=1._wp
+    identity = 0._wp
+    do i = 1, n_s
+      identity(i,i) = 1._wp
     end do
-    call integrate_profiles(s,identity,ws)
-    do i=1,n_s
+    call integrate_profiles(s, identity, ws)
+    do i = 1, n_s
       ! Shared stencil uses the equilibrium DS; rescale for its uniform subset.
-      call deriv_s_and_ss_1d(identity(:,i),Dr(:,i),Drr(:,i))
+      call deriv_s_and_ss_1d(identity(:,i), Dr(:,i), Drr(:,i))
     end do
-    Dr=Dr*(DS/spacing); Drr=Drr*(DS/spacing)**2
-    do i=1,n_s
-      radial_scale(i)=(1._wp-s(i))**2/r_e
-      Drr(i,:)=radial_scale(i)**2*Drr(i,:)-2._wp*(1._wp-s(i))**3/r_e**2*Dr(i,:)
-      Dr(i,:)=radial_scale(i)*Dr(i,:)
+    Dr = Dr*(DS/spacing)
+    Drr = Drr*(DS/spacing)**2
+    do i = 1, n_s
+      radial_scale(i) = (1._wp-s(i))**2/r_e
+      Drr(i,:) = radial_scale(i)**2*Drr(i,:)-2._wp*(1._wp-s(i))**3/r_e**2*Dr(i,:)
+      Dr(i,:) = radial_scale(i)*Dr(i,:)
     end do
-    radial_reach=0
-    do ii=2,n_s-1
-      do i=2,n_s-1
-        if (Dr(i,ii)/=0._wp .or. Drr(i,ii)/=0._wp) radial_reach=max(radial_reach,abs(i-ii))
+    radial_reach = 0
+    do ii = 2, n_s-1
+      do i = 2, n_s-1
+        if (Dr(i,ii) /= 0._wp .or. Drr(i,ii) /= 0._wp) radial_reach = max(radial_reach, abs(i-ii))
       end do
     end do
-    band=2*((radial_reach+1)*n_mu-1)+1
-    estimated_bytes=8._wp*n*(5*band+2)+6000._wp*np+256._wp*np*nt+24._wp*real(n_s,wp)**2
-    if (estimated_bytes>8._wp*1024._wp**3) return
+    band = 2*((radial_reach+1)*n_mu-1)+1
+    estimated_bytes = 8._wp*n*(5*band+2)+6000._wp*np+256._wp*np*nt+24._wp*real(n_s,wp)**2
+    if (estimated_bytes > 8._wp*1024._wp**3) return
     allocate(old_fields(4,SDIV,MDIV))
-    old_fields(1,:,:)=gama; old_fields(2,:,:)=rho; old_fields(3,:,:)=alpha; old_fields(4,:,:)=ww
-    call regrid_fields(old_fields,s_gp,background_mu,s,result%mu,2,background)
+    old_fields(1,:,:) = gama
+    old_fields(2,:,:) = rho
+    old_fields(3,:,:) = alpha
+    old_fields(4,:,:) = ww
+    call regrid_fields(old_fields, s_gp, background_mu, s, result%mu, 2, background)
     deallocate(old_fields)
-    allocate(potentials(4,6,n_s,n_mu),points(n_s,n_mu),e(n_s,n_mu),p(n_s,n_mu), &
-      cs2(n_s,n_mu),ut(n_s,n_mu),uphi(n_s,n_mu),volume(n_s,n_mu),rootg(n_s,n_mu))
-    do field=1,4
-      call field_jets(background(field,:,:),Dr,Drr,Dt0,Dtt0,jets)
-      potentials(field,:,:,:)=jets
+    allocate(potentials(4,6,n_s,n_mu), points(n_s,n_mu), e(n_s,n_mu), p(n_s,n_mu), &
+      cs2(n_s,n_mu), ut(n_s,n_mu), uphi(n_s,n_mu), volume(n_s,n_mu), rootg(n_s,n_mu))
+    do field = 1, 4
+      call field_jets(background(field,:,:), Dr, Drr, Dt0, Dtt0, jets)
+      potentials(field,:,:,:) = jets
     end do
-    e=0._wp; p=0._wp; cs2=0._wp; ut=1._wp; uphi=0._wp; volume=0._wp
-    rootg=0._wp; zero=0._wp; result%support=0._wp
-    result%message='Invalid fluid or metric background'
-    do j=1,n_mu
-      sn=sqrt(1._wp-result%mu(j)**2)
-      do i=2,n_s-1
-        q=potentials(:,:,i,j)
-        norm_u=exp(q(1,1)+q(2,1))-result%r(i)**2*sn**2*exp(q(1,1)-q(2,1))*(Omega_e-q(4,1))**2
+    e = 0._wp; p = 0._wp; cs2 = 0._wp; ut = 1._wp; uphi = 0._wp; volume = 0._wp
+    rootg = 0._wp; zero = 0._wp; result%support = 0._wp
+    result%message = 'Invalid fluid or metric background'
+    do j = 1, n_mu
+      sn = sqrt(1._wp-result%mu(j)**2)
+      do i = 2, n_s-1
+        q = potentials(:,:,i,j)
+        norm_u = exp(q(1,1)+q(2,1))-result%r(i)**2*sn**2*exp(q(1,1)-q(2,1))*(Omega_e-q(4,1))**2
         ! Uniform-rotation first integral preserves the oblate surface and EOS support.
-        if (result%r(i)<=r_e .and. norm_u>0._wp) then
-          log_h=uniform_background_enthalpy(result%r(i),result%mu(j),q(:,1))
-          if (log_h>enthalpy_min) then
-            call pe_at_h(log_h,p(i,j),e(i,j))
-            p_dual=p_at_e_dual(dual_var(e(i,j))); cs2(i,j)=p_dual%der
-            result%support(i,j)=log_h
+        if (result%r(i) <= r_e .and. norm_u > 0._wp) then
+          log_h = uniform_background_enthalpy(result%r(i), result%mu(j), q(:,1))
+          if (log_h > enthalpy_min) then
+            call pe_at_h(log_h, p(i,j), e(i,j))
+            p_dual = p_at_e_dual(dual_var(e(i,j)))
+            cs2(i,j) = p_dual%der
+            result%support(i,j) = log_h
           end if
         end if
-        call prepare_stationary_point(result%r(i),result%mu(j),q,Omega_e,m_mode,e(i,j),p(i,j), &
-          cs2(i,j),points(i,j),status)
-        if (status/=NEUTRAL_OK) then
-          result%status=status; return
+        call prepare_stationary_point(result%r(i), result%mu(j), q, Omega_e, m_mode, e(i,j), p(i,j), &
+          cs2(i,j), points(i,j), status)
+        if (status /= NEUTRAL_OK) then
+          result%status = status
+          return
         end if
-        if (e(i,j)>0._wp) then
-          ut(i,j)=points(i,j)%u(1); uphi(i,j)=points(i,j)%u(4)
+        if (e(i,j) > 0._wp) then
+          ut(i,j) = points(i,j)%u(1)
+          uphi(i,j) = points(i,j)%u(4)
         end if
-        rootg(i,j)=exp(q(1,1)+2._wp*q(3,1))*result%r(i)**2*sn
-        volume(i,j)=2._wp*acos(-1._wp)*rootg(i,j)/sn/radial_scale(i)*ws(i)*wm(j)
+        rootg(i,j) = exp(q(1,1)+2._wp*q(3,1))*result%r(i)**2*sn
+        volume(i,j) = 2._wp*acos(-1._wp)*rootg(i,j)/sn/radial_scale(i)*ws(i)*wm(j)
       end do
     end do
-    call make_trial_functions(m_mode,j_max,k_max,result%r/r_e,result%mu,trial,status)
-    if (status/=NEUTRAL_OK) return
+    call make_trial_functions(m_mode, j_max, k_max, result%r/r_e, result%mu, trial, status)
+    if (status /= NEUTRAL_OK) return
     allocate(trial_jets(6,n_s,n_mu,nt))
-    do k=1,nt
-      call field_jets(trial(:,:,k),Dr,Drr,Dt,Dtt,jets)
-      trial_jets(:,:,:,k)=jets
+    do k = 1, nt
+      call field_jets(trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
+      trial_jets(:,:,:,k) = jets
     end do
-    allocate(matrix(2*band+1,n),factors(3*band+1,n),rhs(n,nt),row_scale(n),piv(n),jet_map(6))
-    matrix=0._wp; rhs=0._wp; row_scale=0._wp; result%message='Metric operator construction failed'
-    do j=1,n_mu
-      do i=2,n_s-1
-        idx=2*((i-2)*n_mu+j-1)
-        do field=1,2
-          do term=1,6
-            hj=zero; lj=zero
-            if (field==1) hj(term)=1._wp
-            if (field==2) lj(term)=1._wp
-            call stationary_response(points(i,j),m_mode,zero(1:3),hj,lj,equations,velocity,hh,tt,status)
-            if (status/=NEUTRAL_OK) return
-            coefficient(:,field,term)=[real(equations(1,1),wp),aimag(equations(1,2))]
+    allocate(matrix(2*band+1,n), factors(3*band+1,n), rhs(n,nt), row_scale(n), piv(n), jet_map(6))
+    matrix = 0._wp
+    rhs = 0._wp
+    row_scale = 0._wp
+    result%message = 'Metric operator construction failed'
+    do j = 1, n_mu
+      do i = 2, n_s-1
+        idx = 2*((i-2)*n_mu+j-1)
+        do field = 1, 2
+          do term = 1, 6
+            hj = zero
+            lj = zero
+            if (field == 1) hj(term) = 1._wp
+            if (field == 2) lj(term) = 1._wp
+            call stationary_response(points(i,j), m_mode, zero(1:3), hj, lj, equations, velocity, hh, tt, status)
+            if (status /= NEUTRAL_OK) return
+            coefficient(:,field,term) = [real(equations(1,1),wp), aimag(equations(1,2))]
           end do
         end do
-        do jj=1,n_mu
-          do ii=max(2,i-radial_reach),min(n_s-1,i+radial_reach)
-            jet_map=[identity(i,ii)*merge(1._wp,0._wp,j==jj), &
-              Dr(i,ii)*merge(1._wp,0._wp,j==jj),identity(i,ii)*Dt(j,jj), &
-              Drr(i,ii)*merge(1._wp,0._wp,j==jj),Dr(i,ii)*Dt(j,jj),identity(i,ii)*Dtt(j,jj)]
-            do b=1,2
-              do c=1,2
-                row=idx+b; col=2*((ii-2)*n_mu+jj-1)+c
-                value=sum(coefficient(b,c,:)*jet_map)
-                matrix(band+1+row-col,col)=value
-                row_scale(row)=max(row_scale(row),abs(value))
+        do jj = 1, n_mu
+          do ii = max(2, i-radial_reach), min(n_s-1, i+radial_reach)
+            jet_map = [identity(i,ii)*merge(1._wp, 0._wp, j == jj), &
+              Dr(i,ii)*merge(1._wp, 0._wp, j == jj), identity(i,ii)*Dt(j,jj), &
+              Drr(i,ii)*merge(1._wp, 0._wp, j == jj), Dr(i,ii)*Dt(j,jj), identity(i,ii)*Dtt(j,jj)]
+            do b = 1, 2
+              do c = 1, 2
+                row = idx+b
+                col = 2*((ii-2)*n_mu+jj-1)+c
+                value = sum(coefficient(b,c,:)*jet_map)
+                matrix(band+1+row-col,col) = value
+                row_scale(row) = max(row_scale(row), abs(value))
               end do
             end do
           end do
         end do
-        do k=1,nt
-          uj=trial_jets(1:3,i,j,k)
-          call stationary_response(points(i,j),m_mode,uj,zero,zero,equations,velocity,hh,tt,status)
-          if (status/=NEUTRAL_OK) return
-          rhs(idx+1,k)=-real(equations(1,1),wp); rhs(idx+2,k)=-aimag(equations(1,2))
+        do k = 1, nt
+          uj = trial_jets(1:3,i,j,k)
+          call stationary_response(points(i,j), m_mode, uj, zero, zero, equations, velocity, hh, tt, status)
+          if (status /= NEUTRAL_OK) return
+          rhs(idx+1,k) = -real(equations(1,1),wp)
+          rhs(idx+2,k) = -aimag(equations(1,2))
         end do
       end do
     end do
     if (.not. all(ieee_is_finite(matrix)) .or. .not. all(ieee_is_finite(rhs))) return
-    do row=1,n
-      if (row_scale(row)<=tiny(1._wp)) return
-      rhs(row,:)=rhs(row,:)/row_scale(row)
+    do row = 1, n
+      if (row_scale(row) <= tiny(1._wp)) return
+      rhs(row,:) = rhs(row,:)/row_scale(row)
     end do
-    do col=1,n
-      do row=max(1,col-band),min(n,col+band)
-        matrix(band+1+row-col,col)=matrix(band+1+row-col,col)/row_scale(row)
+    do col = 1, n
+      do row = max(1, col-band), min(n, col+band)
+        matrix(band+1+row-col,col) = matrix(band+1+row-col,col)/row_scale(row)
       end do
     end do
-    factors=0._wp; factors(band+1:,:)=matrix
-    result%message='Singular fixed-background metric operator'; result%status=NEUTRAL_LINEAR_FAILURE
-    call dgbtrf(n,n,band,band,factors,3*band+1,piv,info)
-    result%factorizations=1
-    if (info/=0) return
+    factors = 0._wp
+    factors(band+1:,:) = matrix
+    result%message = 'Singular fixed-background metric operator'
+    result%status = NEUTRAL_LINEAR_FAILURE
+    call dgbtrf(n, n, band, band, factors, 3*band+1, piv, info)
+    result%factorizations = 1
+    if (info /= 0) return
     block
       real(wp), allocatable :: original_rhs(:,:)
-      original_rhs=rhs
-      rhs_norm=norm2(original_rhs)
-      call dgbtrs('N',n,band,band,nt,factors,3*band+1,piv,rhs,n,info)
-      if (info/=0 .or. .not. all(ieee_is_finite(rhs))) return
-      do k=1,nt
-        call dgbmv('N',n,n,band,band,1._wp,matrix,2*band+1,rhs(:,k),1,-1._wp,original_rhs(:,k),1)
+
+      original_rhs = rhs
+      rhs_norm = norm2(original_rhs)
+      call dgbtrs('N', n, band, band, nt, factors, 3*band+1, piv, rhs, n, info)
+      if (info /= 0 .or. .not. all(ieee_is_finite(rhs))) return
+      do k = 1, nt
+        call dgbmv('N', n, n, band, band, 1._wp, matrix, 2*band+1, rhs(:,k), 1, -1._wp, original_rhs(:,k), 1)
       end do
-      result%metric_residual=norm2(original_rhs)/max(rhs_norm,tiny(1._wp))
+      result%metric_residual = norm2(original_rhs)/max(rhs_norm, tiny(1._wp))
     end block
-    deallocate(matrix,factors)
-    allocate(h_trial(n_s,n_mu,nt),L_trial(n_s,n_mu,nt),vr(np,nt),vtheta(np,nt),vphi(np,nt), &
-      huu(np,nt),trace_h(np,nt),U(np,nt))
-    h_trial=0._wp; L_trial=0._wp; vr=0._wp; vtheta=0._wp; vphi=0._wp; huu=0._wp; trace_h=0._wp
-    do k=1,nt
-      do j=1,n_mu
-        do i=2,n_s-1
-          idx=2*((i-2)*n_mu+j-1)
-          h_trial(i,j,k)=rhs(idx+1,k); L_trial(i,j,k)=rhs(idx+2,k)
+    deallocate(matrix, factors)
+    allocate(h_trial(n_s,n_mu,nt), L_trial(n_s,n_mu,nt), vr(np,nt), vtheta(np,nt), vphi(np,nt), &
+      huu(np,nt), trace_h(np,nt), U(np,nt))
+    h_trial = 0._wp; L_trial = 0._wp
+    vr = 0._wp; vtheta = 0._wp; vphi = 0._wp; huu = 0._wp; trace_h = 0._wp
+    do k = 1, nt
+      do j = 1, n_mu
+        do i = 2, n_s-1
+          idx = 2*((i-2)*n_mu+j-1)
+          h_trial(i,j,k) = rhs(idx+1,k)
+          L_trial(i,j,k) = rhs(idx+2,k)
         end do
       end do
-      call field_jets(h_trial(:,:,k),Dr,Drr,Dt,Dtt,hc_jets)
-      call field_jets(L_trial(:,:,k),Dr,Drr,Dt,Dtt,L_jets)
-      U(:,k)=reshape(trial(:,:,k),[np])
-      do j=1,n_mu
-        do i=2,n_s-1
-          idx=i+(j-1)*n_s
-          call stationary_response(points(i,j),m_mode,trial_jets(1:3,i,j,k),hc_jets(:,i,j),L_jets(:,i,j), &
-            equations,velocity,huu(idx,k),trace_h(idx,k),status)
-          if (status/=NEUTRAL_OK) return
-          vr(idx,k)=aimag(velocity(2)); vtheta(idx,k)=aimag(velocity(3)); vphi(idx,k)=real(velocity(4),wp)
+      call field_jets(h_trial(:,:,k), Dr, Drr, Dt, Dtt, hc_jets)
+      call field_jets(L_trial(:,:,k), Dr, Drr, Dt, Dtt, L_jets)
+      U(:,k) = reshape(trial(:,:,k), [np])
+      do j = 1, n_mu
+        do i = 2, n_s-1
+          idx = i+(j-1)*n_s
+          call stationary_response(points(i,j), m_mode, trial_jets(1:3,i,j,k), hc_jets(:,i,j), L_jets(:,i,j), &
+            equations, velocity, huu(idx,k), trace_h(idx,k), status)
+          if (status /= NEUTRAL_OK) return
+          vr(idx,k) = aimag(velocity(2))
+          vtheta(idx,k) = aimag(velocity(3))
+          vphi(idx,k) = real(velocity(4),wp)
         end do
       end do
     end do
     ! Integrate to the actual surface. E/cs² need not vanish there (N=1),
     ! so zero-padding a global quadrature loses first-order surface terms.
-    call project_stationary_trials(m_mode,s,result%mu,wm,potentials,trial_jets,h_trial,L_trial, &
-      Dr,Drr,Dt,Dtt,reference_coefficients,min_overlap,result%mode,projected_surface, &
-      result%continuity_residual,result%euler_residual)
-    result%status=result%mode%status; result%message='Physical-field continuation failed'
-    if (result%status/=NEUTRAL_OK) return
-    allocate(result%delta_U(n_s,n_mu),result%h(n_s,n_mu),result%Lhat(n_s,n_mu), &
-      result%delta_ur(n_s,n_mu),result%delta_utheta(n_s,n_mu),result%delta_uphi(n_s,n_mu))
-    result%delta_U=reshape(matmul(U,result%mode%coefficients),[n_s,n_mu])
-    result%h=0._wp; result%Lhat=0._wp
-    do k=1,nt
-      result%h=result%h+result%mode%coefficients(k)*h_trial(:,:,k)
-      result%Lhat=result%Lhat+result%mode%coefficients(k)*L_trial(:,:,k)
+    call project_stationary_trials(m_mode, s, result%mu, wm, potentials, trial_jets, h_trial, L_trial, &
+      Dr, Drr, Dt, Dtt, reference_coefficients, min_overlap, result%mode, projected_surface, &
+      result%continuity_residual, result%euler_residual)
+    result%status = result%mode%status
+    result%message = 'Physical-field continuation failed'
+    if (result%status /= NEUTRAL_OK) return
+    allocate(result%delta_U(n_s,n_mu), result%h(n_s,n_mu), result%Lhat(n_s,n_mu), &
+      result%delta_ur(n_s,n_mu), result%delta_utheta(n_s,n_mu), result%delta_uphi(n_s,n_mu))
+    result%delta_U = reshape(matmul(U, result%mode%coefficients), [n_s,n_mu])
+    result%h = 0._wp
+    result%Lhat = 0._wp
+    do k = 1, nt
+      result%h = result%h+result%mode%coefficients(k)*h_trial(:,:,k)
+      result%Lhat = result%Lhat+result%mode%coefficients(k)*L_trial(:,:,k)
     end do
-    result%delta_ur=reshape(matmul(vr,result%mode%coefficients),[n_s,n_mu])
-    result%delta_utheta=reshape(matmul(vtheta,result%mode%coefficients),[n_s,n_mu])
-    result%delta_uphi=reshape(matmul(vphi,result%mode%coefficients),[n_s,n_mu])
-    call field_jets(result%h,Dr,Drr,Dt,Dtt,hc_jets)
-    call field_jets(result%Lhat,Dr,Drr,Dt,Dtt,L_jets)
-    call field_jets(result%delta_U,Dr,Drr,Dt,Dtt,jets)
+    result%delta_ur = reshape(matmul(vr, result%mode%coefficients), [n_s,n_mu])
+    result%delta_utheta = reshape(matmul(vtheta, result%mode%coefficients), [n_s,n_mu])
+    result%delta_uphi = reshape(matmul(vphi, result%mode%coefficients), [n_s,n_mu])
+    call field_jets(result%h, Dr, Drr, Dt, Dtt, hc_jets)
+    call field_jets(result%Lhat, Dr, Drr, Dt, Dtt, L_jets)
+    call field_jets(result%delta_U, Dr, Drr, Dt, Dtt, jets)
     allocate(norm_error(n_s,n_mu))
-    norm_error=0._wp
-    eq_sum=0._wp; eq_norm=0._wp
-    do j=1,n_mu
-      do i=2,n_s-1
-        call stationary_response(points(i,j),m_mode,jets(1:3,i,j),hc_jets(:,i,j),L_jets(:,i,j), &
-          equations,velocity,hh,tt,status)
-        if (status/=NEUTRAL_OK) return
-        gscale=sqrt(abs([points(i,j)%g(1,1),points(i,j)%g(2,2),points(i,j)%g(3,3),points(i,j)%g(4,4)]))
-        do b=1,4
-          do c=1,4
-            eq_sum(b,c)=eq_sum(b,c)+volume(i,j)*abs(equations(b,c)/(gscale(b)*gscale(c)))**2
-            eq_norm(b,c)=eq_norm(b,c)+volume(i,j)*(abs(result%h(i,j))/r_e**2+ &
+    norm_error = 0._wp
+    eq_sum = 0._wp
+    eq_norm = 0._wp
+    do j = 1, n_mu
+      do i = 2, n_s-1
+        call stationary_response(points(i,j), m_mode, jets(1:3,i,j), hc_jets(:,i,j), L_jets(:,i,j), &
+          equations, velocity, hh, tt, status)
+        if (status /= NEUTRAL_OK) return
+        gscale = sqrt(abs([points(i,j)%g(1,1), points(i,j)%g(2,2), points(i,j)%g(3,3), points(i,j)%g(4,4)]))
+        do b = 1, 4
+          do c = 1, 4
+            eq_sum(b,c) = eq_sum(b,c)+volume(i,j)*abs(equations(b,c)/(gscale(b)*gscale(c)))**2
+            eq_norm(b,c) = eq_norm(b,c)+volume(i,j)*(abs(result%h(i,j))/r_e**2+ &
               8._wp*acos(-1._wp)*(e(i,j)+p(i,j))*abs(result%delta_U(i,j)))**2
           end do
         end do
-        if (e(i,j)<=0._wp) cycle
-        norm_error(i,j)=abs(sum(points(i,j)%uc*velocity)+0.5_wp*hh)
+        if (e(i,j) <= 0._wp) cycle
+        norm_error(i,j) = abs(sum(points(i,j)%uc*velocity)+0.5_wp*hh)
       end do
     end do
-    result%einstein_defect=sqrt(eq_sum/max(eq_norm,tiny(1._wp)))
-    result%normalization_residual=sqrt(sum((e+p)*volume*norm_error**2)/ &
-      max(sum((sqrt((e+p)*volume)*result%delta_U)**2),tiny(1._wp)))
-    result%surface_residual=projected_surface
-    result%hc=h_center; result%rep=r_ratio; result%Omega=Omega_e
-    result%model_mass=mass; result%model_baryon_mass=mass_0
-    result%kinetic_binding=T_kin/abs(mass_p-mass+T_kin)
-    result%status=NEUTRAL_LINEAR_FAILURE
-    result%message='Nonfinite physical field or equation residual'
-    if (.not. all(ieee_is_finite([result%metric_residual,result%normalization_residual, &
-      result%continuity_residual,result%surface_residual,result%euler_residual]))) return
+    result%einstein_defect = sqrt(eq_sum/max(eq_norm, tiny(1._wp)))
+    result%normalization_residual = sqrt(sum((e+p)*volume*norm_error**2)/ &
+      max(sum((sqrt((e+p)*volume)*result%delta_U)**2), tiny(1._wp)))
+    result%surface_residual = projected_surface
+    result%hc = h_center
+    result%rep = r_ratio
+    result%Omega = Omega_e
+    result%model_mass = mass
+    result%model_baryon_mass = mass_0
+    result%kinetic_binding = T_kin/abs(mass_p-mass+T_kin)
+    result%status = NEUTRAL_LINEAR_FAILURE
+    result%message = 'Nonfinite physical field or equation residual'
+    if (.not. all(ieee_is_finite([result%metric_residual, result%normalization_residual, &
+      result%continuity_residual, result%surface_residual, result%euler_residual]))) return
     if (.not. all(ieee_is_finite(result%einstein_defect))) return
-    result%message='SF gauge73+88 two-field candidate; identify branch by benchmark and continuation'
-    result%status=NEUTRAL_OK
+    result%message = 'SF gauge73+88 two-field candidate; identify branch by benchmark and continuation'
+    result%status = NEUTRAL_OK
   end subroutine solve_stationary_f_mode
 
-  subroutine project_stationary_trials(m_mode,s,mu,wm,potentials,trial_jets,h_trial,L_trial, &
-      Dr,Drr,Dt,Dtt,reference_coefficients,min_overlap,mode,surface_residual,continuity_residual,euler_residual)
-    use para_mod, only: r_e,Omega_e,enthalpy_min
+  subroutine project_stationary_trials(m_mode, s, mu, wm, potentials, trial_jets, h_trial, L_trial, &
+      Dr, Drr, Dt, Dtt, reference_coefficients, min_overlap, mode, surface_residual, continuity_residual, &
+      euler_residual)
+    use para_mod, only: r_e, Omega_e, enthalpy_min
     use toolkit_mod, only: interp
     use brent_mod, only: brent_core
-    use eos_mod, only: pe_at_h,p_at_e_dual
-    use ad_mod, only: dual,dual_var
+    use eos_mod, only: pe_at_h, p_at_e_dual
+    use ad_mod, only: dual, dual_var
     integer, intent(in) :: m_mode
-    real(wp), intent(in) :: s(:),mu(:),wm(:),potentials(:,:,:,:),trial_jets(:,:,:,:),h_trial(:,:,:),L_trial(:,:,:)
-    real(wp), intent(in) :: Dr(:,:),Drr(:,:),Dt(:,:),Dtt(:,:),reference_coefficients(:),min_overlap
+    real(wp), intent(in) :: s(:), mu(:), wm(:), potentials(:,:,:,:), trial_jets(:,:,:,:)
+    real(wp), intent(in) :: h_trial(:,:,:), L_trial(:,:,:)
+    real(wp), intent(in) :: Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:), reference_coefficients(:), min_overlap
     type(projected_mode), intent(out) :: mode
-    real(wp), intent(out) :: surface_residual,continuity_residual,euler_residual
+    real(wp), intent(out) :: surface_residual, continuity_residual, euler_residual
     type(stationary_point) :: point
     type(dual) :: p_dual
-    real(wp), allocatable :: h_jets(:,:,:,:),L_jets(:,:,:,:),jets(:,:,:),gx(:),gw(:), &
-      ee(:),pp(:),cs2(:),ut(:),uphi(:),volume(:),U(:,:),Ur(:,:),Utheta(:,:), &
-      vr(:,:),vtheta(:,:),vphi(:,:),huu(:,:),trace_h(:,:),energy_matrix(:,:),gram(:,:),weight(:),reference(:), &
-      surface_values(:,:),surface_U(:,:),equation_r(:,:),equation_theta(:,:),equation_phi(:,:), &
-      combined_r(:),combined_theta(:),combined_phi(:)
-    real(wp) :: q(4,6),hj(6),lj(6),uj(6),x,s_surface,rr,norm_u,log_h,hh,tt,sn,guess,ep,pres,c2,local_euler
-    complex(wp) :: equations(4,4),velocity(4)
+    real(wp), allocatable :: h_jets(:,:,:,:), L_jets(:,:,:,:), jets(:,:,:), gx(:), gw(:), &
+      ee(:), pp(:), cs2(:), ut(:), uphi(:), volume(:), U(:,:), Ur(:,:), Utheta(:,:), &
+      vr(:,:), vtheta(:,:), vphi(:,:), huu(:,:), trace_h(:,:), energy_matrix(:,:), gram(:,:), &
+      weight(:), reference(:), surface_values(:,:), surface_U(:,:), &
+      equation_r(:,:), equation_theta(:,:), equation_phi(:,:), &
+      combined_r(:), combined_theta(:), combined_phi(:)
+    real(wp) :: q(4,6), hj(6), lj(6), uj(6), x, s_surface, rr, norm_u, log_h, hh, tt, sn, guess
+    real(wp) :: ep, pres, c2, local_euler
+    complex(wp) :: equations(4,4), velocity(4)
     complex(wp) :: velocity_gradient(4,2)
-    integer :: ns,nm,nt,np,i,j,k,a,b,idx,status,last_fluid
+    integer :: ns, nm, nt, np, i, j, k, a, b, idx, status, last_fluid
 
-    ns=size(s); nm=size(mu); nt=size(h_trial,3); np=ns*nm
-    allocate(h_jets(6,ns,nm,nt),L_jets(6,ns,nm,nt),gx(ns),gw(ns), &
-      ee(np),pp(np),cs2(np),ut(np),uphi(np),volume(np),U(np,nt),Ur(np,nt),Utheta(np,nt), &
-      vr(np,nt),vtheta(np,nt),vphi(np,nt),huu(np,nt),trace_h(np,nt),surface_values(nt,nm),surface_U(nt,nm), &
-      equation_r(np,nt),equation_theta(np,nt),equation_phi(np,nt))
-    euler_residual=0._wp
-    do k=1,nt
-      call field_jets(h_trial(:,:,k),Dr,Drr,Dt,Dtt,jets); h_jets(:,:,:,k)=jets
-      call field_jets(L_trial(:,:,k),Dr,Drr,Dt,Dtt,jets); L_jets(:,:,:,k)=jets
+    ns = size(s)
+    nm = size(mu)
+    nt = size(h_trial,3)
+    np = ns*nm
+    allocate(h_jets(6,ns,nm,nt), L_jets(6,ns,nm,nt), gx(ns), gw(ns), &
+      ee(np), pp(np), cs2(np), ut(np), uphi(np), volume(np), U(np,nt), Ur(np,nt), Utheta(np,nt), &
+      vr(np,nt), vtheta(np,nt), vphi(np,nt), huu(np,nt), trace_h(np,nt), surface_values(nt,nm), &
+      surface_U(nt,nm), equation_r(np,nt), equation_theta(np,nt), equation_phi(np,nt))
+    euler_residual = 0._wp
+    do k = 1, nt
+      call field_jets(h_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
+      h_jets(:,:,:,k) = jets
+      call field_jets(L_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
+      L_jets(:,:,:,k) = jets
     end do
-    call gauss_legendre(ns,gx,gw)
-    do j=1,nm
-      sn=sqrt(1._wp-mu(j)**2)
-      last_fluid=1
-      do i=2,ns
-        call surface_enthalpy(s(i),log_h)
-        if (log_h<=0._wp) exit
-        last_fluid=i
+    call gauss_legendre(ns, gx, gw)
+    do j = 1, nm
+      sn = sqrt(1._wp-mu(j)**2)
+      last_fluid = 1
+      do i = 2, ns
+        call surface_enthalpy(s(i), log_h)
+        if (log_h <= 0._wp) exit
+        last_fluid = i
       end do
-      guess=0.5_wp*(s(last_fluid)+s(min(last_fluid+1,ns)))
-      call brent_core(guess,1.01_wp,1.01_wp,1.e-12_wp,s_surface,surface_enthalpy)
-      do i=1,ns+1
-        x=s_surface
-        if (i<=ns) x=s_surface*gx(i)
-        rr=r_e*x/(1._wp-x)
-        do a=1,4
-          do b=1,6
-            call interp(s,potentials(a,b,:,j),ns,x,q(a,b))
+      guess = 0.5_wp*(s(last_fluid)+s(min(last_fluid+1, ns)))
+      call brent_core(guess, 1.01_wp, 1.01_wp, 1.e-12_wp, s_surface, surface_enthalpy)
+      do i = 1, ns+1
+        x = s_surface
+        if (i <= ns) x = s_surface*gx(i)
+        rr = r_e*x/(1._wp-x)
+        do a = 1, 4
+          do b = 1, 6
+            call interp(s, potentials(a,b,:,j), ns, x, q(a,b))
           end do
         end do
-        norm_u=exp(q(1,1)+q(2,1))-rr**2*sn**2*exp(q(1,1)-q(2,1))*(Omega_e-q(4,1))**2
-        log_h=max(enthalpy_min,uniform_background_enthalpy(rr,mu(j),q(:,1)))
-        idx=min(i,ns)+(j-1)*ns
-        call pe_at_h(log_h,pres,ep)
-        p_dual=p_at_e_dual(dual_var(ep)); c2=p_dual%der
-        call prepare_stationary_point(rr,mu(j),q,Omega_e,m_mode,ep,pres,c2,point,status)
-        mode%status=status
-        if (status/=NEUTRAL_OK) return
-        if (i<=ns) then
-          ee(idx)=ep; pp(idx)=pres; cs2(idx)=c2
-          ut(idx)=point%u(1); uphi(idx)=point%u(4)
-          volume(idx)=2._wp*acos(-1._wp)*exp(q(1,1)+2._wp*q(3,1))*rr**2* &
+        norm_u = exp(q(1,1)+q(2,1))-rr**2*sn**2*exp(q(1,1)-q(2,1))*(Omega_e-q(4,1))**2
+        log_h = max(enthalpy_min, uniform_background_enthalpy(rr, mu(j), q(:,1)))
+        idx = min(i, ns)+(j-1)*ns
+        call pe_at_h(log_h, pres, ep)
+        p_dual = p_at_e_dual(dual_var(ep))
+        c2 = p_dual%der
+        call prepare_stationary_point(rr, mu(j), q, Omega_e, m_mode, ep, pres, c2, point, status)
+        mode%status = status
+        if (status /= NEUTRAL_OK) return
+        if (i <= ns) then
+          ee(idx) = ep
+          pp(idx) = pres
+          cs2(idx) = c2
+          ut(idx) = point%u(1)
+          uphi(idx) = point%u(4)
+          volume(idx) = 2._wp*acos(-1._wp)*exp(q(1,1)+2._wp*q(3,1))*rr**2* &
             r_e/(1._wp-x)**2*s_surface*gw(i)*wm(j)
         end if
-        do k=1,nt
-          do b=1,6
-            call interp(s,h_jets(b,:,j,k),ns,x,hj(b)); call interp(s,L_jets(b,:,j,k),ns,x,lj(b))
+        do k = 1, nt
+          do b = 1, 6
+            call interp(s, h_jets(b,:,j,k), ns, x, hj(b))
+            call interp(s, L_jets(b,:,j,k), ns, x, lj(b))
           end do
-          do b=1,6
-            call interp(s,trial_jets(b,:,j,k),ns,x,uj(b))
+          do b = 1, 6
+            call interp(s, trial_jets(b,:,j,k), ns, x, uj(b))
           end do
-          call stationary_response(point,m_mode,uj(1:3),hj,lj,equations,velocity,hh,tt,status, &
-            uj(4:6),velocity_gradient,local_euler)
-          mode%status=status
-          if (status/=NEUTRAL_OK) return
-          if (i<=ns) then
-            U(idx,k)=uj(1); Ur(idx,k)=uj(2); Utheta(idx,k)=uj(3)
-            vr(idx,k)=aimag(velocity(2)); vtheta(idx,k)=aimag(velocity(3)); vphi(idx,k)=real(velocity(4),wp)
-            huu(idx,k)=hh; trace_h(idx,k)=tt
+          call stationary_response(point, m_mode, uj(1:3), hj, lj, equations, velocity, hh, tt, status, &
+            uj(4:6), velocity_gradient, local_euler)
+          mode%status = status
+          if (status /= NEUTRAL_OK) return
+          if (i <= ns) then
+            U(idx,k) = uj(1)
+            Ur(idx,k) = uj(2)
+            Utheta(idx,k) = uj(3)
+            vr(idx,k) = aimag(velocity(2))
+            vtheta(idx,k) = aimag(velocity(3))
+            vphi(idx,k) = real(velocity(4),wp)
+            huu(idx,k) = hh
+            trace_h(idx,k) = tt
             ! cs² times the local baryon equation is regular at a cold surface.
-            equation_r(idx,k)=c2*aimag(velocity_gradient(2,1))+aimag(velocity(2))* &
+            equation_r(idx,k) = c2*aimag(velocity_gradient(2,1))+aimag(velocity(2))* &
               (c2*(q(1,2)+2._wp*q(3,2)+2._wp/rr)+point%grad_log_ut(2))
-            equation_theta(idx,k)=c2*aimag(velocity_gradient(3,2))+aimag(velocity(3))* &
+            equation_theta(idx,k) = c2*aimag(velocity_gradient(3,2))+aimag(velocity(3))* &
               (c2*(q(1,3)+2._wp*q(3,3)+mu(j)/sn)+point%grad_log_ut(3))
-            equation_phi(idx,k)=m_mode*(c2*real(velocity(4),wp)+point%u(4)*(uj(1)+0.5_wp*hh+0.5_wp*c2*tt))
-            euler_residual=max(euler_residual,local_euler)
+            equation_phi(idx,k) = m_mode*(c2*real(velocity(4),wp)+point%u(4)*(uj(1)+0.5_wp*hh+0.5_wp*c2*tt))
+            euler_residual = max(euler_residual, local_euler)
           else
-            surface_U(k,j)=uj(1)
-            surface_values(k,j)=uj(1)+0.5_wp*hh+(aimag(velocity(2))*point%grad_log_ut(2)+ &
+            surface_U(k,j) = uj(1)
+            surface_values(k,j) = uj(1)+0.5_wp*hh+(aimag(velocity(2))*point%grad_log_ut(2)+ &
               aimag(velocity(3))*point%grad_log_ut(3))/point%sigma_ut
           end if
         end do
       end do
     end do
-    call project_energy_conservation(m_mode,Omega_e,ee,pp,cs2,ut,uphi,volume,U,Ur,Utheta, &
-      vr,vtheta,vphi,huu,trace_h,energy_matrix,gram,status)
-    mode%status=status
-    if (status/=NEUTRAL_OK) return
-    weight=(ee+pp)*volume; reference=U(:,1)
-    if (size(reference_coefficients)==nt) reference=matmul(U,reference_coefficients)
-    call find_projected_mode(energy_matrix,gram,U,weight,reference,min_overlap,mode)
-    if (mode%status/=NEUTRAL_OK) return
-    surface_residual=sqrt(sum(wm*matmul(mode%coefficients,surface_values)**2)/ &
-      max(sum(wm*matmul(mode%coefficients,surface_U)**2),tiny(1._wp)))
-    combined_r=matmul(equation_r,mode%coefficients)
-    combined_theta=matmul(equation_theta,mode%coefficients)
-    combined_phi=matmul(equation_phi,mode%coefficients)
-    continuity_residual=sqrt(sum(weight*(combined_r+combined_theta+combined_phi)**2))/ &
+    call project_energy_conservation(m_mode, Omega_e, ee, pp, cs2, ut, uphi, volume, U, Ur, Utheta, &
+      vr, vtheta, vphi, huu, trace_h, energy_matrix, gram, status)
+    mode%status = status
+    if (status /= NEUTRAL_OK) return
+    weight = (ee+pp)*volume
+    reference = U(:,1)
+    if (size(reference_coefficients) == nt) reference = matmul(U, reference_coefficients)
+    call find_projected_mode(energy_matrix, gram, U, weight, reference, min_overlap, mode)
+    if (mode%status /= NEUTRAL_OK) return
+    surface_residual = sqrt(sum(wm*matmul(mode%coefficients, surface_values)**2)/ &
+      max(sum(wm*matmul(mode%coefficients, surface_U)**2), tiny(1._wp)))
+    combined_r = matmul(equation_r, mode%coefficients)
+    combined_theta = matmul(equation_theta, mode%coefficients)
+    combined_phi = matmul(equation_phi, mode%coefficients)
+    continuity_residual = sqrt(sum(weight*(combined_r+combined_theta+combined_phi)**2))/ &
       max(sqrt(sum(weight*combined_r**2))+sqrt(sum(weight*combined_theta**2))+ &
-      sqrt(sum(weight*combined_phi**2)),tiny(1._wp))
+      sqrt(sum(weight*combined_phi**2)), tiny(1._wp))
   contains
-    subroutine surface_enthalpy(x,fx)
+    subroutine surface_enthalpy(x, fx)
       real(wp), intent(in) :: x
       real(wp), intent(out) :: fx
-      real(wp) :: v(4),rr,norm_u
+      real(wp) :: v(4), rr, norm_u
       integer :: a
-      do a=1,4
-        call interp(s,potentials(a,1,:,j),ns,x,v(a))
+
+      do a = 1, 4
+        call interp(s, potentials(a,1,:,j), ns, x, v(a))
       end do
-      rr=r_e*x/(1._wp-x)
-      norm_u=exp(v(1)+v(2))-rr**2*(1._wp-mu(j)**2)*exp(v(1)-v(2))*(Omega_e-v(4))**2
-      fx=-1._wp
-      if (norm_u>0._wp) fx=uniform_background_enthalpy(rr,mu(j),v)-enthalpy_min
+      rr = r_e*x/(1._wp-x)
+      norm_u = exp(v(1)+v(2))-rr**2*(1._wp-mu(j)**2)*exp(v(1)-v(2))*(Omega_e-v(4))**2
+      fx = -1._wp
+      if (norm_u > 0._wp) fx = uniform_background_enthalpy(rr, mu(j), v)-enthalpy_min
     end subroutine surface_enthalpy
   end subroutine project_stationary_trials
 
-  real(wp) function uniform_background_enthalpy(r,mu,potential) result(h)
-    use para_mod, only: h_center,gama,rho,Omega_e
+  real(wp) function uniform_background_enthalpy(r, mu, potential) result(h)
+    use para_mod, only: h_center, gama, rho, Omega_e
     use spin_updates_mod, only: barotropic_enthalpy
-    real(wp), intent(in) :: r,mu,potential(4)
+    real(wp), intent(in) :: r, mu, potential(4)
     real(wp) :: velocity_sq
-    velocity_sq=(Omega_e-potential(4))**2*r*r*(1._wp-mu*mu)*exp(-2._wp*potential(2))
-    h=barotropic_enthalpy(h_center,gama(1,1)+rho(1,1)-potential(1)-potential(2),velocity_sq)
+
+    velocity_sq = (Omega_e-potential(4))**2*r*r*(1._wp-mu*mu)*exp(-2._wp*potential(2))
+    h = barotropic_enthalpy(h_center, gama(1,1)+rho(1,1)-potential(1)-potential(2), velocity_sq)
   end function uniform_background_enthalpy
 
-  subroutine field_jets(f,Dr,Drr,Dt,Dtt,jets)
-    real(wp), intent(in) :: f(:,:),Dr(:,:),Drr(:,:),Dt(:,:),Dtt(:,:)
+  subroutine field_jets(f, Dr, Drr, Dt, Dtt, jets)
+    real(wp), intent(in) :: f(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:)
     real(wp), allocatable, intent(out) :: jets(:,:,:)
+
     allocate(jets(6,size(f,1),size(f,2)))
-    jets(1,:,:)=f; jets(2,:,:)=matmul(Dr,f); jets(3,:,:)=matmul(f,transpose(Dt))
-    jets(4,:,:)=matmul(Drr,f); jets(5,:,:)=matmul(Dr,jets(3,:,:)); jets(6,:,:)=matmul(f,transpose(Dtt))
+    jets(1,:,:) = f
+    jets(2,:,:) = matmul(Dr, f)
+    jets(3,:,:) = matmul(f, transpose(Dt))
+    jets(4,:,:) = matmul(Drr, f)
+    jets(5,:,:) = matmul(Dr, jets(3,:,:))
+    jets(6,:,:) = matmul(f, transpose(Dtt))
   end subroutine field_jets
 
-  subroutine write_stationary_f_mode(result,path)
+  subroutine write_stationary_f_mode(result, path)
     type(physical_mode), intent(in) :: result
     character(len=*), intent(in) :: path
-    integer :: unit,i,j,ios
-    if (result%status/=NEUTRAL_OK) error stop 'neutral: cannot write an invalid mode'
-    open(newunit=unit,file=path,status='replace',action='write',iostat=ios)
-    if (ios/=0) error stop 'neutral: cannot open eigenfunction output'
+    integer :: unit, i, j, ios
+
+    if (result%status /= NEUTRAL_OK) error stop 'neutral: cannot write an invalid mode'
+    open(newunit=unit, file=path, status='replace', action='write', iostat=ios)
+    if (ios /= 0) error stop 'neutral: cannot open eigenfunction output'
     write(unit,'(A)') '# SF gauge73+88 two-field approximation; inertial frequency zero'
     write(unit,'(A)') '# Normalization: northern-hemisphere integral (e+p) delta_U**2 sqrt(-g) dr dtheta dphi = 1'
-    write(unit,'(2A)') '# EOS: ',trim(result%eos_name)
-    write(unit,'(A,5I8)') '# m, n_s, n_mu, j_max, k_max: ',result%m_mode,result%n_s,result%n_mu,result%j_max,result%k_max
-    write(unit,'(A,*(ES24.15,1X))') '# trial coefficients: ',result%mode%coefficients
+    write(unit,'(2A)') '# EOS: ', trim(result%eos_name)
+    write(unit,'(A,5I8)') '# m, n_s, n_mu, j_max, k_max: ', result%m_mode, result%n_s, result%n_mu, &
+      result%j_max, result%k_max
+    write(unit,'(A,*(ES24.15,1X))') '# trial coefficients: ', result%mode%coefficients
     write(unit,'(A,6ES24.15)') '# hc, r_ratio, Omega, mass, baryon_mass, T/|W|: ', &
-      result%hc,result%rep,result%Omega,result%model_mass,result%model_baryon_mass,result%kinetic_binding
+      result%hc, result%rep, result%Omega, result%model_mass, result%model_baryon_mass, result%kinetic_binding
     write(unit,'(A,7ES24.15)') '# lambda, projected_null, linear, norm, continuity, surface, overlap: ', &
-      result%mode%residual,result%mode%null_residual,result%metric_residual,result%normalization_residual, &
-      result%continuity_residual,result%surface_residual,result%mode%overlap
-    write(unit,'(A,16ES24.15)') '# Einstein defects (coordinate-scaled component RMS): ',result%einstein_defect
-    write(unit,'(A,ES24.15)') '# scaled local Euler residual: ',result%euler_residual
-    write(unit,'(A,ES24.15)') '# EOS floor / central energy density: ',result%surface_density_fraction
+      result%mode%residual, result%mode%null_residual, result%metric_residual, result%normalization_residual, &
+      result%continuity_residual, result%surface_residual, result%mode%overlap
+    write(unit,'(A,16ES24.15)') '# Einstein defects (coordinate-scaled component RMS): ', result%einstein_defect
+    write(unit,'(A,ES24.15)') '# scaled local Euler residual: ', result%euler_residual
+    write(unit,'(A,ES24.15)') '# EOS floor / central energy density: ', result%surface_density_fraction
     write(unit,'(A)') '# r mu log_enthalpy delta_U h Lhat Im(delta_ur) Im(delta_utheta) Re(delta_uphi)'
-    do j=1,size(result%mu)
-      do i=1,size(result%r)
-        write(unit,'(9ES24.15)') result%r(i),result%mu(j),result%support(i,j),result%delta_U(i,j), &
-          result%h(i,j),result%Lhat(i,j),result%delta_ur(i,j),result%delta_utheta(i,j),result%delta_uphi(i,j)
+    do j = 1, size(result%mu)
+      do i = 1, size(result%r)
+        write(unit,'(9ES24.15)') result%r(i), result%mu(j), result%support(i,j), result%delta_U(i,j), &
+          result%h(i,j), result%Lhat(i,j), result%delta_ur(i,j), result%delta_utheta(i,j), result%delta_uphi(i,j)
       end do
     end do
     close(unit)
