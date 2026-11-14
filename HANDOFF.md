@@ -1,5 +1,37 @@
 # Development handoff
 
+## 2026-11-14 — Independent audit of 4ff4e78 (Fable lane): changes confirmed, four older defects
+
+Brief: ~/.celephais/briefs/brief_grass_st_audit_fable_20261114.md. Auditor's
+own Wolfram scripts (q1_alpha, q2a-c, q3, q5a-b) are in this session's scratch
+audit/ directory, not in the repository. Verdicts on the commit: new temp9 exact
+(own Ricci derivation; old temp9 fails at test points); mass_p integrands and
+Jacobians exact for general s_pwr; GR identity guaranteed for the radial
+integral, empirical (compiler MATMUL) for the Legendre angular integral; T/W
+convention defensible but not derived from a principle (strongest objection:
+E_phi counted as matter while the A^3 measure counts the matter-scalar
+interaction as binding; no ST T/|W| definition found in Doneva et al. 2013).
+Defects found outside the commit, each checked here before recording:
+1. spin_integration_mod:526 GR omega term `(sg*wwm*sg_ratio)**2` has an extra s
+   factor (should be `(wwm*sg_ratio)**2`); auditor's Wolfram GR control gives 0
+   only for the corrected form, and the code's own cross and sg4 terms imply it.
+   Measured effect, rotating GR r=0.7 SDIV 401: ADM -5.9e-6, coord R +1e-5.
+2. spin_integration_mod:190-191 massive-scalar bracket assumes plain g_ss,
+   g_mumu but gss/gmm caches hold d_s(s1 g_s), d_mu(m1 g_mu) (:80, :86); correct
+   bracket 0.5 s1 gss + 0.5 s1 gs + 0.25 s1^2 gs^2 + 0.5 gmm + 0.25 m1 gm^2
+   (derived here from psi = phi e^(gamma/2)). Reached by every massive ST run
+   (mphi_tran 1e-11), including both ST tests; size not measured.
+3. analysis_mod Kepler (~:150-167) is the Einstein-frame geodesic; matter
+   follows A^2 g (auditor's Wolfram; not run here). Used as the default 2D
+   shooting target (shoot_solver_2d_mod:230). ST only.
+4. constraint_mod:59 Hamiltonian diagnostic: KK must be subtracted and the term
+   +e^(-2 alpha) mu d_mu(gamma-rho)/r^2 is missing. Measured with both changes:
+   rotating GR Ham L2 6.05e-2 -> 3.36e-3 / 3.35e-3 / 3.24e-3 (SDIV 401/801/1601),
+   spherical unchanged 7.2e-5. Diagnostic only.
+Minor: analysis_mod:267-268 exported scalar energy uses 2V twice and d/ds for
+the gradient (output only). None of the four is fixed yet; test_st_uniform's
+reference inherits defects 1-2.
+
 ## 2026-11-14 — ST alpha-equation scalar term fixed; scalar-tensor T/W derived
 
 alpha equation: wolfram/verify_st_alpha_equation.wls derives d alpha/d mu from
