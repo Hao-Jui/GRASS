@@ -1,5 +1,31 @@
 # Development handoff
 
+## 2026-11-14 — m=2 neutral root at Mb=2 (MPA1) found but not accepted: surface defect O(1)
+
+Scratch build of 4be32a2 (owner panel untouched; diffs and logs in
+records/neutral/m2_mpa1_mb2_evidence/): GR, uniform, MPA1, SHOOT_2D,
+FIX1=Mb_goal 2.0, FIX2=neutral, neutral_m=2, start r_ratio 0.72.
+Root (SDIV 801, neutral 801x12, 15 trials): r_p/r_e 0.7170775, h_c 0.2311378,
+ADM 1.795246 M_o, Mb 2.0000001, 975.71 Hz (Kepler 1393.45), T/W 0.086669,
+continuity 3.49e-3, null 3.6e-8. At SDIV 401/401x12: r_p/r_e 0.7164834, and
+8/15/18/20/21/24 trials agree to 2e-6. Not accepted by the solver:
+1. Surface defect 0.83-1.15 for every trial space at 401x12 and 0.667 at
+   801x12, against the 0.05 bar (neutral_constraint_mod:170); N=1 polytrope
+   passes at 0.02-0.03. Cause not established; Astra audit of the guard
+   (stationary_f_mode_mod:469-486) launched, brief
+   ~/.celephais/briefs/brief_grass_surfaceguard_astra_20261114.md.
+2. 28 trials (j6,k3): status 6 on the first evaluation (degenerate Gram or
+   projection, f_mode_continuation_mod:56-76; which return not isolated).
+3. Shooting stall at ACCURACY 1e-5 (the earlier "stalled without a certified
+   neutral model"): near the root d(scaled lambda)/d(r_ratio) ~ -2.5e3
+   (r_ratio +-4e-7 -> residual -+1.0e-3), so 1e-5 needs r_ratio to 4e-9, while
+   the Newton iterates wander at 1e-8..1e-7 (residual 2.5e-5..2.6e-4 over 20
+   steps). The scratch run used ACCURACY 1e-3 to reach the acceptance checks.
+   No production change made.
+Manuscript: fig:nodes now draws this model's surface (12 solver rays +
+equator/pole, matlab/Dat/ns_collocation_grid.tsv panel 3); caption unchanged
+pending the model's status. Not run: res 1600, neutral_mdiv > 12.
+
 ## 2026-11-14 — KEH omega term, massive scalar source and Hamiltonian diagnostic fixed
 
 Fixes (audit defects 1, 2, 4): spin_integration_mod:526 omega_mu^2 term

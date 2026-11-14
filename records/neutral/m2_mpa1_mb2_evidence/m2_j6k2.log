@@ -1,0 +1,113 @@
+  
+  
+ Theory: General Relativity
+ Relaxation scheme: Anderson
+           mu-grid: Legendre
+  
+ # EOS: MPA1                                                                                                                            
+ EOS data is in with log(h_min) =   1.0436494553743547E-006
+ ------------------------------------
+ Rotation Law: Uniform
+ ------------------------------------
+   Outer boundary:   3.989998404E+02      Resolution: 401 x 41
+      Surface eps:   7.800000000E+00
+neutral: m, radial, angular, j_max, k_max:      2   401    12     6     2
+neutral: overlap, linear tolerance, conservation tolerance:    7.00000E-01   1.00000E-08   5.00000E-02
+neutral: continuation reference: 
+neutral: maximum EOS floor / central density:    1.00000E-04
+neutral: equilibrium relative tolerance (radius and fields):    1.00000E-08
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)
+    |         1       14.85000       12.32938        1.58052
+    |         2       15.05642       12.46445        1.58056
+    |         3        9.99432       12.46445        1.58056
+  
+ Off-loading data ...   took     0.068521 [s]
+  ====================================
+               Converged              
+     Central rho =   7.325401985E+14  g/cm^3   5.439781604E-04
+  Central energy =   7.999999998E+14    g/cm^3
+     Axial ratio =   7.200000000E-01
+   Central Omega =     991.967347591  Hz
+   Equator Omega =     991.967347591  Hz
+    Kepler Omega =    1424.597446896  Hz
+        ADM Mass =       1.860917253 M_o
+   Baryonic Mass =       2.083100732 M_o ( binding =  -2.221834790E-01 )
+   Ang. Momentum =       2.012034466   ( chi = 0.5810 )
+     Slow rot. I =      12.084481914
+             T/W =       0.086809810
+         Coord R =      11.571764633  km
+         Areal R =      14.603115176  km
+
+ Geroch-Hansen moments (status: 0 | 32 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -1.120166812E+00
+       GH S3/M^4 =  -1.218212294E+00
+       GH M4/M^5 =   2.789172786E+00
+    GH M2 spread =   2.802311800E-05
+    GH S3 spread =   6.401208501E-05
+    GH M4 spread =   1.232711740E-04
+     GH asym M/M =   9.999957333E-01
+   GH asym J/M^2 =   5.810504638E-01
+       GH B0/M^2 =  -2.095444872E-01
+       GH B2/M^4 =   1.104875590E-01
+     GH nu20/M^3 =   1.066229203E+00
+     GH nu40/M^5 =  -2.594411718E+00
+  GH omega30/M^4 =  -7.745328017E-01
+  
+ In code unit:
+   h_c   2.439626372E-01   r_e   3.153367540E-01   Fmax   0.000000000E+00   Omega_e   2.405781239E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+  
+Elapsed time [s]:     0.1162
+           Ham L2:     2.5637313103015966E-03
+  
+  
+EVAL2D    2.439626371635711E-01   7.200000000000000E-01   4.155037495840341E-02   4.208824480301774E+00
+EVAL2D    2.439647212655005E-01   7.200000000000000E-01   4.155729247665607E-02   4.210785995958802E+00
+EVAL2D    2.439626371635711E-01   7.199942091077614E-01   4.155460548917134E-02   4.207685674004887E+00
+ Jacobian built
+Error:    4.250375E+00     Iterations:    28     Elapsed Time [s]:    5.242
+EVAL2D    2.357148564434140E-01   7.385813959304891E-01   9.414056048784314E-04  -4.573933790401617E+00
+Error:    4.574875E+00     Iterations:    24     Elapsed Time [s]:    1.817
+EVAL2D    2.378815345855251E-01   7.496418008468146E-01   6.288160775178575E-04  -9.909385261012293E+00
+Error:    9.910014E+00     Iterations:    28     Elapsed Time [s]:    1.827
+EVAL2D    2.335712970304587E-01   7.292030910622848E-01   7.766302918521539E-05  -2.915555756058562E+00
+Error:    2.915633E+00     Iterations:    30     Elapsed Time [s]:    1.819
+EVAL2D    2.318401760358454E-01   7.205360370978552E-01   5.967518913840841E-05  -8.447695327080119E-01
+Error:    8.448292E-01     Iterations:    28     Elapsed Time [s]:    1.820
+EVAL2D    2.311206865523425E-01   7.169701653503504E-01   2.007223067290731E-05  -4.305597175536836E-01
+Error:    4.305798E-01     Iterations:    27     Elapsed Time [s]:    1.818
+EVAL2D    2.303853594863717E-01   7.132738404887867E-01   2.442515178313620E-05   3.826028662175789E+00
+Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+ERROR STOP neutral: null candidate fails physical conservation; increase trial space or resolution
+
+Error termination. Backtrace:
+#0  0x100902103
+#1  0x100902cd7
+#2  0x100903f13
+#3  0x10030753b
+#4  0x1002e86b3
+#5  0x100295e3b
+#6  0x10030907f
+Error:    3.826053E+00     Iterations:    27     Elapsed Time [s]:    1.820
+EVAL2D    2.310420431673923E-01   7.166054601227883E-01  -1.349171707021313E-06  -2.842380725670746E-01
+Error:    2.842394E-01     Iterations:    27     Elapsed Time [s]:    1.817
+EVAL2D    2.309964843695143E-01   7.163755339807903E-01  -3.559119767793106E-07   6.085738453450988E-01
+Error:    6.085742E-01     Iterations:    21     Elapsed Time [s]:    1.812
+EVAL2D    2.310277241667730E-01   7.165317109382234E-01  -7.586967676331824E-08  -1.456026414265886E-01
+Error:    1.456027E-01     Iterations:    20     Elapsed Time [s]:    1.811
+EVAL2D    2.310217157963844E-01   7.165014897171377E-01  -8.022507491656228E-08  -6.125899088953348E-02
+Error:    6.125907E-02     Iterations:    17     Elapsed Time [s]:    1.818
+EVAL2D    2.310173673338858E-01   7.164794963363441E-01   5.386427193165844E-08   1.463274293559163E-02
+Error:    1.463280E-02     Iterations:    17     Elapsed Time [s]:    1.821
+EVAL2D    2.310182006764541E-01   7.164837517833690E-01   3.856570129912029E-08  -1.020029410336856E-03
+Error:    1.020068E-03     Iterations:    14     Elapsed Time [s]:    1.812
+EVAL2D    2.310181392217649E-01   7.164834955743409E-01  -5.463118746273921E-08  -1.986786266785561E-04
+Error:    1.987333E-04     Iterations:     7     Elapsed Time [s]:    1.797
+  
+ Off-loading data ...   took     0.073066 [s]
+neutral: refreshed neutral and mass targets:   -1.372151569202674E-04  -3.250478519678524E-08
+neutral: lambda, null, metric, normalization, continuity, surface:   -1.372152E-04   7.962809E-09   4.916231E-15   1.376068E-15   3.409107E-03   1.149366E+00
+neutral: local Euler residual, minimum accepted overlap:    1.943739E-15   9.814398E-01

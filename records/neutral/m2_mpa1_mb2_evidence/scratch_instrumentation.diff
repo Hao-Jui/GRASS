@@ -1,0 +1,33 @@
+diff --color -ru -x p /Users/horay/ptmp/GRASS/src/core/shoot_solver_2d_mod.f90 src/core/shoot_solver_2d_mod.f90
+--- /Users/horay/ptmp/GRASS/src/core/shoot_solver_2d_mod.f90	2026-11-13 16:04:00
++++ src/core/shoot_solver_2d_mod.f90	2026-11-14 16:29:28
+@@ -233,6 +233,7 @@
+     F(1) = deviA
+     F(2) = deviB
+     er   = abs(deviA) + abs(deviB)
++    write(*,'(A,4ES24.15)') 'EVAL2D ',hc,rep,deviA,deviB
+ 
+     if (.not. ieee_is_finite(deviA) .or. .not. ieee_is_finite(deviB) .or. .not. ieee_is_finite(er)) then
+       write(*,*) "evaluate_solution: non-finite residual detected"
+diff --color -ru -x p /Users/horay/ptmp/GRASS/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90 src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
+--- /Users/horay/ptmp/GRASS/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90	2026-11-14 13:02:24
++++ src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90	2026-11-14 16:35:20
+@@ -411,6 +411,7 @@
+       end do
+       guess = 0.5_wp*(s(last_fluid)+s(min(last_fluid+1, ns)))
+       call brent_core(guess, 1.01_wp, 1.01_wp, 1.e-12_wp, s_surface, surface_enthalpy)
++      write(*,'(A,I4,2ES24.15)') 'SURFACE_RAY ',j,mu(j),s_surface
+       do i = 1, ns+1
+         x = s_surface
+         if (i <= ns) x = s_surface*gx(i)
+diff --color -ru -x p /Users/horay/ptmp/GRASS/src/utilities/shoot_mod.f90 src/utilities/shoot_mod.f90
+--- /Users/horay/ptmp/GRASS/src/utilities/shoot_mod.f90	2026-11-14 01:18:31
++++ src/utilities/shoot_mod.f90	2026-11-14 16:36:46
+@@ -115,6 +115,7 @@
+         ! Certify that refreshed background before accepting the neutral model.
+         output=.true.
+         call rotation_solver; call solution_properties
++        call print_converged_block(n0_at_h(h_center), e_at_h(h_center))
+         call finish_neutral_constraint(neutral_accepted)
+         output=.false.
+         if (neutral_accepted) exit
