@@ -22,6 +22,24 @@ continuity 3.49e-3, null 3.6e-8. At SDIV 401/401x12: r_p/r_e 0.7164834, and
    the Newton iterates wander at 1e-8..1e-7 (residual 2.5e-5..2.6e-4 over 20
    steps). The scratch run used ACCURACY 1e-3 to reach the acceptance checks.
    No production change made.
+Astra audit (read-only, report ~/.celephais/briefs/report_grass_surfaceguard_astra_20261114.md):
+guard formula correct (Delta ln h = U + H/2 + V.ell/varpi, stationary_f_mode_mod:471-472 =
+manuscript eq:neutral-free-surface; H unscaled, stationary_metric_mod:226,231); surface
+velocity has no EOS-floor singularity (Euler matrix and RHS contain no e, P, c_s^2);
+no evaluation bug established; the projection does not impose the free-surface condition
+(boundary flux weight e+P, compression weight (e+P)/c_s^2, energy_projection_mod:69-79);
+0.05 bar has no derivation. Its verdict: cannot tell without surface components.
+That check, run here on the scratch build at the 801x12 root (surface_components_801.txt):
+U, H/2 and X are smooth and O(U) on all 12 rays (equatorial ray: 16.88, 17.76, -42.81,
+S = -8.17); S/U runs -0.48, -0.81, -0.88, -0.60, -0.33, -0.24, -0.13, +0.02, +0.16, +0.26,
++0.32, +0.35 from equator to pole, and S changes by < 5e-4 relative between the last two
+Gauss nodes and the surface. So the defect is a smooth O(U) angular profile of the
+projected mode, not surface interpolation noise or a crust-localised error. Surface
+weight (e+P)/c_s^2 = 1.6e-6 (code units) there. Not discriminated: missing surface
+constraint in the projection versus the two-field metric approximation. Minor, from the
+audit, not checked here: dP/dln h/(e+P) = 1.0035 at the MPA1 floor; Brent surface root
+effective tolerance ~1e-8 (brent_mod:16,106). Correction: the 8-trial null residual is
+9.4e-7.
 Manuscript: fig:nodes now draws this model's surface (12 solver rays +
 equator/pole, matlab/Dat/ns_collocation_grid.tsv panel 3); caption unchanged
 pending the model's status. Not run: res 1600, neutral_mdiv > 12.

@@ -11,8 +11,25 @@ diff --color -ru -x p /Users/horay/ptmp/GRASS/src/core/shoot_solver_2d_mod.f90 s
        write(*,*) "evaluate_solution: non-finite residual detected"
 diff --color -ru -x p /Users/horay/ptmp/GRASS/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90 src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
 --- /Users/horay/ptmp/GRASS/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90	2026-11-14 13:02:24
-+++ src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90	2026-11-14 16:35:20
-@@ -411,6 +411,7 @@
++++ src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90	2026-11-14 16:48:15
+@@ -376,7 +376,7 @@
+     real(wp), allocatable :: h_jets(:,:,:,:), L_jets(:,:,:,:), jets(:,:,:), gx(:), gw(:), &
+       ee(:), pp(:), cs2(:), ut(:), uphi(:), volume(:), U(:,:), Ur(:,:), Utheta(:,:), &
+       vr(:,:), vtheta(:,:), vphi(:,:), huu(:,:), trace_h(:,:), energy_matrix(:,:), gram(:,:), &
+-      weight(:), reference(:), surface_values(:,:), surface_U(:,:), &
++      weight(:), reference(:), surface_values(:,:), surface_U(:,:), dbg(:,:,:,:), dbg_pt(:,:,:), &
+       equation_r(:,:), equation_theta(:,:), equation_phi(:,:), &
+       combined_r(:), combined_theta(:), combined_phi(:)
+     real(wp) :: q(4,6), hj(6), lj(6), uj(6), x, s_surface, rr, norm_u, log_h, hh, tt, sn, guess
+@@ -393,6 +393,7 @@
+       ee(np), pp(np), cs2(np), ut(np), uphi(np), volume(np), U(np,nt), Ur(np,nt), Utheta(np,nt), &
+       vr(np,nt), vtheta(np,nt), vphi(np,nt), huu(np,nt), trace_h(np,nt), surface_values(nt,nm), &
+       surface_U(nt,nm), equation_r(np,nt), equation_theta(np,nt), equation_phi(np,nt))
++    allocate(dbg(3,nt,nm,3), dbg_pt(3,nm,3))
+     euler_residual = 0._wp
+     do k = 1, nt
+       call field_jets(h_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
+@@ -411,6 +412,7 @@
        end do
        guess = 0.5_wp*(s(last_fluid)+s(min(last_fluid+1, ns)))
        call brent_core(guess, 1.01_wp, 1.01_wp, 1.e-12_wp, s_surface, surface_enthalpy)
@@ -20,6 +37,31 @@ diff --color -ru -x p /Users/horay/ptmp/GRASS/src/neutral/nonaxisymmetric/statio
        do i = 1, ns+1
          x = s_surface
          if (i <= ns) x = s_surface*gx(i)
+@@ -450,6 +452,11 @@
+             uj(4:6), velocity_gradient, local_euler)
+           mode%status = status
+           if (status /= NEUTRAL_OK) return
++          if (i >= ns-1) then
++            dbg(:,k,j,i-ns+2) = [uj(1), 0.5_wp*hh, (aimag(velocity(2))*point%grad_log_ut(2)+ &
++              aimag(velocity(3))*point%grad_log_ut(3))/point%sigma_ut]
++            dbg_pt(:,j,i-ns+2) = [x, c2, (ep+pres)/c2]
++          end if
+           if (i <= ns) then
+             U(idx,k) = uj(1)
+             Ur(idx,k) = uj(2)
+@@ -483,6 +490,12 @@
+     if (size(reference_coefficients) == nt) reference = matmul(U, reference_coefficients)
+     call find_projected_mode(energy_matrix, gram, U, weight, reference, min_overlap, mode)
+     if (mode%status /= NEUTRAL_OK) return
++    do j = 1, nm
++      do a = 1, 3
++        write(*,'(A,2I3,7ES13.5)') 'SURFCOMP ',j,a,dbg_pt(:,j,a),matmul(dbg(:,:,j,a),mode%coefficients), &
++          sum(matmul(dbg(:,:,j,a),mode%coefficients))
++      end do
++    end do
+     surface_residual = sqrt(sum(wm*matmul(mode%coefficients, surface_values)**2)/ &
+       max(sum(wm*matmul(mode%coefficients, surface_U)**2), tiny(1._wp)))
+     combined_r = matmul(equation_r, mode%coefficients)
 diff --color -ru -x p /Users/horay/ptmp/GRASS/src/utilities/shoot_mod.f90 src/utilities/shoot_mod.f90
 --- /Users/horay/ptmp/GRASS/src/utilities/shoot_mod.f90	2026-11-14 01:18:31
 +++ src/utilities/shoot_mod.f90	2026-11-14 16:36:46
