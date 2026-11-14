@@ -4,12 +4,18 @@ module spin_updates_mod
   implicit none
   private
   public :: update_equatorial_radius, update_angular_velocity, update_eos_and_velocity, reset_uryu_peak_cache
+  public :: barotropic_enthalpy
 
   ! Persistent state for narrow peak search in uryu_rotation
   real(wp), allocatable, save :: omg_mu_0_saved(:)
   integer, save :: s_peak_prev = 0
 
 contains
+
+  pure elemental real(wp) function barotropic_enthalpy(h_reference,metric_difference,velocity_sq) result(h)
+    real(wp), intent(in) :: h_reference,metric_difference,velocity_sq
+    h=h_reference+0.5_wp*(metric_difference-log(max(1.e-30_wp,1._wp-velocity_sq)))
+  end function barotropic_enthalpy
 
   subroutine reset_uryu_peak_cache()
     s_peak_prev = 0
@@ -273,14 +279,13 @@ contains
 
     if (abs(r_ratio - 1.0_wp) < epsilon(r_ratio)) then
       velocity_sq = 0.0_wp
-      enthalpy = enthalpy_min + 0.5_wp * re2 * &
-               ( gama_pole_h + rho_pole_h - gama - rho + ( sphi**2 - sphi_pole_h**2 ) * B_coup / 2.0_wp )
+      enthalpy = barotropic_enthalpy(enthalpy_min,re2 * &
+               ( gama_pole_h + rho_pole_h - gama - rho + ( sphi**2 - sphi_pole_h**2 ) * B_coup / 2.0_wp ),velocity_sq)
     else
       velocity_sq = ((Omg - ww) * sgp_term_2d_cache_arg * sin_theta_2d_cache_arg * exp(-rho * re2))**2
       where (velocity_sq > 1.0_wp) velocity_sq = 0.0_wp
-      enthalpy = enthalpy_min + 0.5_wp * ( &
-            re2 * ( gama_pole_h + rho_pole_h - gama - rho + ( sphi**2 - sphi_pole_h**2 ) * B_coup / 2.0_wp ) &
-            - log( max(1.e-30_wp, 1.0_wp-velocity_sq) )  )
+      enthalpy = barotropic_enthalpy(enthalpy_min, &
+            re2 * ( gama_pole_h + rho_pole_h - gama - rho + ( sphi**2 - sphi_pole_h**2 ) * B_coup / 2.0_wp ),velocity_sq)
     end if
 
     if (timing) then

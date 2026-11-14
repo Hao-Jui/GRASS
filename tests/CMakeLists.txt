@@ -27,14 +27,21 @@ add_test(NAME test_regression_gate
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
 set(NEUTRAL_TESTS test_neutral_trial_functions test_neutral_energy_projection
-  test_neutral_continuation test_neutral_derivatives)
+  test_neutral_continuation test_neutral_derivatives test_stationary_metric)
 foreach(test ${NEUTRAL_TESTS})
   add_executable(${test} neutral/${test}.f90)
   target_link_libraries(${test} test_utils grass_ci_lib)
   add_test(NAME ${test} COMMAND ${test})
 endforeach()
 add_executable(test_neutral_dispatch neutral/test_neutral_dispatch.f90)
+add_executable(physical_f_mode_driver neutral/physical_f_mode_driver.f90)
+target_link_libraries(physical_f_mode_driver grass_ci_lib)
 target_link_libraries(test_neutral_dispatch grass_ci_lib)
+add_executable(neutral_polytrope_table ${CMAKE_SOURCE_DIR}/eos/Polytrope/make_gamma_tab.f90)
+add_test(NAME neutral_polytrope_table
+  COMMAND neutral_polytrope_table ${CMAKE_SOURCE_DIR}/tests/neutral/N1_polytrope.nml
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/eos/Polytrope)
+set_tests_properties(neutral_polytrope_table PROPERTIES FIXTURES_SETUP NeutralEOS RUN_SERIAL TRUE)
 add_test(NAME test_neutral_dispatch
   COMMAND bash ${CMAKE_SOURCE_DIR}/tests/neutral/test_neutral_dispatch.sh
     $<TARGET_FILE:test_neutral_dispatch>)
@@ -44,6 +51,25 @@ add_test(NAME create_output_dirs
   COMMAND ${CMAKE_COMMAND} -E make_directory
     ${CMAKE_SOURCE_DIR}/Cont ${CMAKE_SOURCE_DIR}/Res)
 set_tests_properties(create_output_dirs PROPERTIES FIXTURES_SETUP OutputDirs)
+foreach(model newtonian relativistic fixed_mass weighted_normalization)
+  add_test(NAME physical_f_mode_${model}
+    COMMAND bash ${CMAKE_SOURCE_DIR}/tests/neutral/test_physical_f_mode.sh
+      $<TARGET_FILE:physical_f_mode_driver> ${CMAKE_SOURCE_DIR}/tests/neutral/${model}.nml
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(physical_f_mode_${model} PROPERTIES
+    FIXTURES_REQUIRED "NeutralEOS;OutputDirs" RUN_SERIAL TRUE TIMEOUT 240
+    ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+endforeach()
+
+# A projected null alone must not pass the free-surface conservation guard.
+add_test(NAME physical_f_mode_reject_surface
+  COMMAND bash ${CMAKE_SOURCE_DIR}/tests/neutral/test_physical_f_mode.sh
+    $<TARGET_FILE:physical_f_mode_driver> ${CMAKE_SOURCE_DIR}/tests/neutral/reject_surface.nml
+    "neutral: null candidate fails physical conservation"
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(physical_f_mode_reject_surface PROPERTIES
+  FIXTURES_REQUIRED "NeutralEOS;OutputDirs" RUN_SERIAL TRUE TIMEOUT 240
+  ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 
 # Integration tests with regression checking
 set(INTEG_TESTS test_gr_uniform test_gr_constj test_gr_uryu

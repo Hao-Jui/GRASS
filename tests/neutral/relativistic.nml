@@ -1,0 +1,5 @@
+&f_mode_test
+ epsilon_bar=0.34, axis_ratio=0.811, n_s=201, n_mu=8, j_max=4, k_max=2,
+ do_shoot=.true.,target_mass=0,mode_file='Cont/neutral_relativistic.dat',
+ expected_tw=0.0455,expected_omega=0.296,benchmark_tol=0.015
+/

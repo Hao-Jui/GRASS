@@ -1,0 +1,21 @@
+STATIONARY_EULER=PASS
+GAUGE_AND_M2_LIMIT=PASS
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         0.79 user         0.09 sys
+           189202432  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23573  page reclaims
+                 127  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  15  messages sent
+                  11  messages received
+                   8  signals received
+                 351  voluntary context switches
+                 247  involuntary context switches
+            22586800  instructions retired
+            14665095  cycles elapsed
+             1933768  peak memory footprint

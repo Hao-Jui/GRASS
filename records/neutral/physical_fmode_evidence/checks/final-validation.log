@@ -1,0 +1,66 @@
+Test project /private/tmp/grass-fmode-debug
+      Start  3: test_ad
+ 1/12 Test  #3: test_ad ..........................   Passed    0.15 sec
+      Start  5: test_spectral
+ 2/12 Test  #5: test_spectral ....................   Passed    0.10 sec
+      Start  7: test_eos
+ 3/12 Test  #7: test_eos .........................   Passed    0.09 sec
+      Start  8: test_shoot_fix2_rp
+ 4/12 Test  #8: test_shoot_fix2_rp ...............   Passed    0.12 sec
+      Start 16: test_neutral_trial_functions
+ 5/12 Test #16: test_neutral_trial_functions .....   Passed    0.09 sec
+      Start 17: test_neutral_energy_projection
+ 6/12 Test #17: test_neutral_energy_projection ...   Passed    0.09 sec
+      Start 18: test_neutral_continuation
+ 7/12 Test #18: test_neutral_continuation ........   Passed    0.10 sec
+      Start 19: test_neutral_derivatives
+ 8/12 Test #19: test_neutral_derivatives .........   Passed    0.10 sec
+      Start 20: test_stationary_metric
+ 9/12 Test #20: test_stationary_metric ...........   Passed    0.08 sec
+      Start 22: test_neutral_dispatch
+10/12 Test #22: test_neutral_dispatch ............   Passed    0.25 sec
+      Start 23: create_output_dirs
+11/12 Test #23: create_output_dirs ...............   Passed    0.01 sec
+      Start 29: test_gr_uniform
+12/12 Test #29: test_gr_uniform ..................   Passed    0.55 sec
+
+100% tests passed, 0 tests failed out of 12
+
+Total Test time (real) =   1.73 sec
+Test project /private/tmp/grass-fmode-build
+    Start 21: neutral_polytrope_table
+1/7 Test #21: neutral_polytrope_table ..................   Passed    0.02 sec
+    Start 23: create_output_dirs
+2/7 Test #23: create_output_dirs .......................   Passed    0.01 sec
+    Start 24: physical_f_mode_newtonian
+3/7 Test #24: physical_f_mode_newtonian ................   Passed   14.98 sec
+    Start 25: physical_f_mode_relativistic
+4/7 Test #25: physical_f_mode_relativistic .............   Passed    4.28 sec
+    Start 26: physical_f_mode_fixed_mass
+5/7 Test #26: physical_f_mode_fixed_mass ...............   Passed    2.60 sec
+    Start 27: physical_f_mode_weighted_normalization
+6/7 Test #27: physical_f_mode_weighted_normalization ...   Passed    0.73 sec
+    Start 28: physical_f_mode_reject_surface
+7/7 Test #28: physical_f_mode_reject_surface ...........   Passed    4.58 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =  27.20 sec
+       33.37 real        30.98 user         2.35 sys
+           142327808  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              635437  page reclaims
+                5605  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 312  signals received
+                1478  voluntary context switches
+               17936  involuntary context switches
+            22837668  instructions retired
+            17174460  cycles elapsed
+             1655216  peak memory footprint

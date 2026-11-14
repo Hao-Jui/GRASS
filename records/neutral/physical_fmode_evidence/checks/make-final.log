@@ -1,0 +1,58 @@
+gfortran -I. -ffree-line-length-none -O3 -march=native -Jbuild/mod -Ibuild/mod -c -o build/obj/src/neutral/nonaxisymmetric/stationary_f_mode_mod.o src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -Jbuild/mod -Ibuild/mod -c -o build/obj/src/neutral/neutral_constraint_mod.o src/neutral/neutral_constraint_mod.f90
+gfortran -Wl,-stack_size,0x4000000 -o build/bin/a.out build/obj/src/core/precision_mod.o build/obj/src/tool/ad_mod.o build/obj/src/tool/nag_compat_mod.o build/obj/src/tool/lapack_interfaces_mod.o build/obj/src/tool/brent_mod.o build/obj/src/tool/cheb_mod.o build/obj/src/tool/spline_mod.o build/obj/src/tool/spectral_hub_mod.o build/obj/src/para_panel.o build/obj/src/bh_toroid/core_mod.o build/obj/src/bh_toroid/updates_mod.o build/obj/src/bh_toroid/solver_mod.o build/obj/src/tool/donutization_mod.o build/obj/src/tool/toolkit_mod.o build/obj/src/core/ope_eq_mod.o build/obj/src/core/constraint_mod.o build/obj/src/core/eos_mod.o build/obj/src/core/miscellaneous_mod.o build/obj/src/core/set_disk.o build/obj/src/tool/exporter_mod.o build/obj/src/core/grid_mod.o build/obj/src/theory/gh_moments_mod.o build/obj/src/theory/relaxation_mod.o build/obj/src/theory/rotational_law_mod.o build/obj/src/theory/spin_derivatives_mod.o build/obj/src/theory/spin_workspace_mod.o build/obj/src/theory/spin_updates_mod.o build/obj/src/core/sphere_mod.o build/obj/src/core/restart_format_mod.o build/obj/src/core/regrid_mod.o build/obj/src/core/analysis_mod.o build/obj/src/theory/spin_integration_mod.o build/obj/src/theory/spin_relaxation_mod.o build/obj/src/theory/rotation_solver_mod.o build/obj/src/utilities/scalar_burning_mod.o build/obj/src/neutral/neutral_result_mod.o build/obj/src/neutral/nonaxisymmetric/trial_functions_mod.o build/obj/src/neutral/nonaxisymmetric/energy_projection_mod.o build/obj/src/neutral/nonaxisymmetric/f_mode_continuation_mod.o build/obj/src/neutral/nonaxisymmetric/stationary_metric_mod.o build/obj/src/neutral/nonaxisymmetric/stationary_f_mode_mod.o build/obj/src/neutral/neutral_constraint_mod.o build/obj/src/core/shoot_solver_2d_mod.o build/obj/src/core/shoot_solver_1d_hc_mod.o build/obj/src/core/shoot_solver_1d_r_ratio_mod.o build/obj/src/core/starting_model_mod.o build/obj/src/utilities/shoot_mod.o build/obj/src/utilities/MRcurve_mod.o build/obj/src/main.o -framework Accelerate -L/opt/homebrew/Cellar/fftw/3.3.10_3/lib -lfftw3
+gfortran -I. -ffree-line-length-none -O3 -march=native -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/neutral/nonaxisymmetric/stationary_f_mode_mod.o src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
+gfortran -I. -ffree-line-length-none -O3 -march=native -Ibuild/make_ci_mod -Jbuild/make_ci_mod -c -o build/make_ci_obj/src/neutral/neutral_constraint_mod.o src/neutral/neutral_constraint_mod.f90
+rm -f bin/libgrass_ci.a
+ar rcs bin/libgrass_ci.a build/make_ci_obj/src/core/precision_mod.o build/make_ci_obj/src/tool/ad_mod.o build/make_ci_obj/src/tool/nag_compat_mod.o build/make_ci_obj/src/tool/lapack_interfaces_mod.o build/make_ci_obj/src/tool/brent_mod.o build/make_ci_obj/src/tool/cheb_mod.o build/make_ci_obj/src/tool/spline_mod.o build/make_ci_obj/src/tool/spectral_hub_mod.o build/make_ci_obj/tests/CI/para_panel.o build/make_ci_obj/src/bh_toroid/core_mod.o build/make_ci_obj/src/bh_toroid/updates_mod.o build/make_ci_obj/src/bh_toroid/solver_mod.o build/make_ci_obj/src/tool/donutization_mod.o build/make_ci_obj/src/tool/toolkit_mod.o build/make_ci_obj/src/core/ope_eq_mod.o build/make_ci_obj/src/core/constraint_mod.o build/make_ci_obj/src/core/eos_mod.o build/make_ci_obj/src/core/miscellaneous_mod.o build/make_ci_obj/src/core/set_disk.o build/make_ci_obj/src/tool/exporter_mod.o build/make_ci_obj/src/core/grid_mod.o build/make_ci_obj/src/theory/gh_moments_mod.o build/make_ci_obj/src/theory/relaxation_mod.o build/make_ci_obj/src/theory/rotational_law_mod.o build/make_ci_obj/src/theory/spin_derivatives_mod.o build/make_ci_obj/src/theory/spin_workspace_mod.o build/make_ci_obj/src/theory/spin_updates_mod.o build/make_ci_obj/src/core/sphere_mod.o build/make_ci_obj/src/core/restart_format_mod.o build/make_ci_obj/src/core/regrid_mod.o build/make_ci_obj/src/core/analysis_mod.o build/make_ci_obj/src/theory/spin_integration_mod.o build/make_ci_obj/src/theory/spin_relaxation_mod.o build/make_ci_obj/src/theory/rotation_solver_mod.o build/make_ci_obj/src/utilities/scalar_burning_mod.o build/make_ci_obj/src/neutral/neutral_result_mod.o build/make_ci_obj/src/neutral/nonaxisymmetric/trial_functions_mod.o build/make_ci_obj/src/neutral/nonaxisymmetric/energy_projection_mod.o build/make_ci_obj/src/neutral/nonaxisymmetric/f_mode_continuation_mod.o build/make_ci_obj/src/neutral/nonaxisymmetric/stationary_metric_mod.o build/make_ci_obj/src/neutral/nonaxisymmetric/stationary_f_mode_mod.o build/make_ci_obj/src/neutral/neutral_constraint_mod.o build/make_ci_obj/src/core/shoot_solver_2d_mod.o build/make_ci_obj/src/core/shoot_solver_1d_hc_mod.o build/make_ci_obj/src/core/shoot_solver_1d_r_ratio_mod.o build/make_ci_obj/src/core/starting_model_mod.o build/make_ci_obj/src/utilities/shoot_mod.o build/make_ci_obj/src/utilities/MRcurve_mod.o
+ranlib: warning: 'libgrass_ci.a(precision_mod.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.o)' has no symbols
+gfortran -I/private/tmp/grass-fmode-make-validation -I/private/tmp/grass-fmode-make-validation/build/make_ci_mod -J/private/tmp/grass-fmode-make-validation/build/make_ci_mod -ffree-line-length-none -O3 -march=native -o bin/test_neutral_trial_functions unit/test_utils.f90 neutral/test_neutral_trial_functions.f90 /private/tmp/grass-fmode-make-validation/bin/libgrass_ci.a -framework Accelerate -L/opt/homebrew/Cellar/fftw/3.3.10_3/lib -lfftw3
+  test_neutral_trial_functions: 216 passed, 0 failed
+gfortran -I/private/tmp/grass-fmode-make-validation -I/private/tmp/grass-fmode-make-validation/build/make_ci_mod -J/private/tmp/grass-fmode-make-validation/build/make_ci_mod -ffree-line-length-none -O3 -march=native -o bin/test_neutral_energy_projection unit/test_utils.f90 neutral/test_neutral_energy_projection.f90 /private/tmp/grass-fmode-make-validation/bin/libgrass_ci.a -framework Accelerate -L/opt/homebrew/Cellar/fftw/3.3.10_3/lib -lfftw3
+  test_neutral_energy_projection: 26 passed, 0 failed
+gfortran -I/private/tmp/grass-fmode-make-validation -I/private/tmp/grass-fmode-make-validation/build/make_ci_mod -J/private/tmp/grass-fmode-make-validation/build/make_ci_mod -ffree-line-length-none -O3 -march=native -o bin/test_neutral_continuation unit/test_utils.f90 neutral/test_neutral_continuation.f90 /private/tmp/grass-fmode-make-validation/bin/libgrass_ci.a -framework Accelerate -L/opt/homebrew/Cellar/fftw/3.3.10_3/lib -lfftw3
+  test_neutral_continuation: 40 passed, 0 failed
+gfortran -I/private/tmp/grass-fmode-make-validation -I/private/tmp/grass-fmode-make-validation/build/make_ci_mod -J/private/tmp/grass-fmode-make-validation/build/make_ci_mod -ffree-line-length-none -O3 -march=native -o bin/test_neutral_derivatives unit/test_utils.f90 neutral/test_neutral_derivatives.f90 /private/tmp/grass-fmode-make-validation/bin/libgrass_ci.a -framework Accelerate -L/opt/homebrew/Cellar/fftw/3.3.10_3/lib -lfftw3
+  test_neutral_derivatives: 34 passed, 0 failed
+gfortran -I/private/tmp/grass-fmode-make-validation -I/private/tmp/grass-fmode-make-validation/build/make_ci_mod -J/private/tmp/grass-fmode-make-validation/build/make_ci_mod -ffree-line-length-none -O3 -march=native -o bin/test_stationary_metric unit/test_utils.f90 neutral/test_stationary_metric.f90 /private/tmp/grass-fmode-make-validation/bin/libgrass_ci.a -framework Accelerate -L/opt/homebrew/Cellar/fftw/3.3.10_3/lib -lfftw3
+  test_stationary_metric: 69 passed, 0 failed
+gfortran -I/private/tmp/grass-fmode-make-validation -I/private/tmp/grass-fmode-make-validation/build/make_ci_mod -J/private/tmp/grass-fmode-make-validation/build/make_ci_mod -ffree-line-length-none -O3 -march=native -o bin/test_neutral_dispatch neutral/test_neutral_dispatch.f90 /private/tmp/grass-fmode-make-validation/bin/libgrass_ci.a -framework Accelerate -L/opt/homebrew/Cellar/fftw/3.3.10_3/lib -lfftw3
+test_neutral_dispatch: 3 supported requests and 8 refusal paths passed
+gfortran -I/private/tmp/grass-fmode-make-validation -I/private/tmp/grass-fmode-make-validation/build/make_ci_mod -J/private/tmp/grass-fmode-make-validation/build/make_ci_mod -ffree-line-length-none -O3 -march=native -o bin/physical_f_mode_driver neutral/physical_f_mode_driver.f90 /private/tmp/grass-fmode-make-validation/bin/libgrass_ci.a -framework Accelerate -L/opt/homebrew/Cellar/fftw/3.3.10_3/lib -lfftw3
+gfortran -I/private/tmp/grass-fmode-make-validation -I/private/tmp/grass-fmode-make-validation/build/make_ci_mod -J/private/tmp/grass-fmode-make-validation/build/make_ci_mod -ffree-line-length-none -O3 -march=native -o bin/neutral_polytrope_table ../eos/Polytrope/make_gamma_tab.f90
+======================================================================
+POLYTROPIC EOS TABLE GENERATOR
+======================================================================
+
+EOS Parameters:
+  Polytropic index (Gamma)    :    2.000
+  K (geometric units)         :      100.000000000
+  K (length    units)         :      100.000000000
+
+Grid Parameters:
+  Density range               :  1.000E+03 to  1.000E+16 g/cm^3
+  Number of points            :    10001
+
+Output:
+  Filename                    : neutral_N1_K100.dat
+  Columns: eps/rho_uni, P/prs_uni, h, n_B
+
+Generating table...
+
+Table generation completed successfully!
+======================================================================
+neutral: refreshed neutral and mass targets:   -4.702146353561829E-08   0.000000000000000E+00
+neutral: lambda, null, metric, normalization, continuity, surface:   -4.702146E-08   1.701452E-10   2.379120E-13   1.282561E-15   1.789498E-03   1.726916E-02
+neutral: local Euler residual, minimum accepted overlap:    1.486626E-15   9.860792E-01
+PHYSICAL_RESULT    9.999999999999967E-09   6.847342728795751E-01   6.698489038872931E-05   7.962122221008129E-02  -2.351073251666420E+00   1.701452222287571E-10   2.379119572621475E-13   1.789497736516943E-03   1.726916162005395E-02
+neutral: refreshed neutral and mass targets:   -1.002463685268810E-06   0.000000000000000E+00
+neutral: lambda, null, metric, normalization, continuity, surface:   -1.002464E-06   4.022144E-10   8.733743E-16   6.789467E-16   9.059348E-03   1.285411E-02
+neutral: local Euler residual, minimum accepted overlap:    8.393067E-16   9.972619E-01
+PHYSICAL_RESULT    3.399999999880577E-01   8.108517142403502E-01   2.957091354203942E-01   4.554715668344316E-02  -2.871932515581070E-06   4.022144080018964E-10   8.733743365812600E-16   9.059348192117907E-03   1.285411033724436E-02
+neutral: refreshed neutral and mass targets:    1.031501496974070E-07   3.643459978164287E-08
+neutral: lambda, null, metric, normalization, continuity, surface:    1.031501E-07   6.318428E-10   1.250844E-15   7.254496E-16   1.628944E-02   2.262355E-02
+neutral: local Euler residual, minimum accepted overlap:    7.925906E-16   9.973109E-01
+PHYSICAL_RESULT    3.133051085156747E-01   8.073875850538262E-01   2.883703188661310E-01   4.662729860512168E-02   3.090086231640758E-07   6.318428177411122E-10   1.250844208663360E-15   1.628943544815896E-02   2.262354922175443E-02
+PHYSICAL_RESULT    3.399999999880577E-01   7.300000000000000E-01   3.416538569589476E-01   6.409574670936945E-02  -8.604741039901757E+00   4.802024179215007E-05   1.421554339862486E-15   1.025502978985191E-01   1.969689383832458E-01
+PASS: projected null rejected by physical conservation check

@@ -1,0 +1,4 @@
+&f_mode_test
+ epsilon_bar=0.34,axis_ratio=0.811,n_s=201,n_mu=8,j_max=4,k_max=2,
+ mode_file='/private/tmp/grass-fmode-dense-compare.dat'
+/

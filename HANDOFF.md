@@ -1,5 +1,86 @@
 # Development handoff
 
+## 2026-11-13 — Physical two-field f-mode solver integrated; m3 benchmarked
+
+Supersedes the earlier unavailable-BVP entries below. Pure Fortran production
+stationary_metric_mod/stationary_f_mode_mod now solve retained tt/tr Einstein
+equations plus canonical Euler response and C33 projection on the existing
+equilibrium. FIX2=neutral calls it in both existing shooting routes; 2D retains
+M_goal/Mb_goal. Final refreshed mass/neutral and physical residuals are checked
+before writing the normalized mode. m0 remains entirely deferred. Production
+panel remains ignored/local; CI panel carries the matching schema. No push.
+
+Full requested m2..5 scientific validation is UNFINISHED. N1,m3 epsilon_bar
+1e-8,801x12,15 trials: ratio.6849532933,Omega_bar6.696771177e-5,
+T/|W|.07956447548; continuity.00190579,surface.01819133. At epsilon_bar.34,
+801x12,8 trials: ratio.8112556542,Omega_bar.2954276396,T/|W|.04545070397;
+continuity.01776199,surface.02320203,metric4.95e-15,Euler1.09e-15,
+normalization6.90e-16,projected null5.25e-9. Newtonian scaled shooting
+residual-8.50e-6 against1e-5 is a marginal pass. SF Table3 deviations below
+.5%; observed numerical spread about.5% T/|W|/.25% spin, not a rigorous bound.
+Newtonian401->801 refinement changes T/|W|-.07127%,spin-.02565%; rel trial
+6->8->15 changes continuity.03274->.01780->.00906 at201x8. No full-GR error
+bound: omitted Einstein defects.26–1.52 remain distinct from discretization.
+Branch3 chain1e-8->.01->.10->.20->.34 min overlap.9635384; positive Bernstein
+coefficients reject hidden radial zeros on stored angular rays; raw audit
+reproduced all7 hashes and reconstruction max error3.28e-13. Other rays not
+certified. 2D Mgoal1.75 gives epsilon_bar.3133051085,Omega_bar.2883703189;
+fresh mass residual3.64e-8 and neutral1.03e-7. Physical outputs/eigenfunctions,
+definitions, refinements and exact commands: records/neutral/physical_fmode.md.
+
+m2 passes local guards with28 trials (TW.06850639,spin.35076914) but differs
+from SF by+5.6%/+2% and lacks Newtonian identity. m4/5 fine TW.03346125/
+.02633517,spin.25740522/.23034219 differ by-5.2%/-8.2% in TW; remain
+uncertified. Literal91 tensor, publication-version difference and tested Euler
+inversion do not explain the gap. m5 angular12->16 plus one slope point
+implies only-.01573% spin locally; background angular41->81 gives+.00638%.
+No more grid/root sweeps without a new scale/discretization hypothesis; tens
+of seconds per root would not change this decision. Next discriminating work
+is independent retained metric/stress/projection comparison on one m4/5 model
+or independent full-field reference data, not an EOS/theory survey. m2 N.75
+weak attempt stalled at scaled.00642147, not Newtonian validation.
+
+Independent equation agent plus watchdog Wolfram checked the canonical Euler
+system against direct covariant Euler and SF Q tensor for flat/curved,m2..5
+to~1e-39. Printed SF24 forcing fails; corrected coefficients1/2 and1 pass.
+Literal91 rotational signs differ from gauge73+88; implementation consistently
+uses the latter. No published erratum/author-code error established. Evidence
+and falsifiers: sf_velocity_audit.md, m3_branch_audit.md, wolfram scripts.
+
+Reproduced fixes: pre/post-refresh residual9.1293e-6/1.12717e-5 established
+equilibrium drift (shoot_mod:112), not repeated-mode nondeterminism; now
+reevaluate/continue. Radius-only stopping left metric update3.8187e-5
+(spin_updates_mod:62); neutral now checks radius AND existing field norm1e-8.
+High-trial normalization at stationary_f_mode_mod:308 squared vacuum U1.61e165
+before zero weighting: NaN versus weighted-first1.000226, local error3.55e-14.
+Owner approved fix; shared sqrt(weight)*field pattern and permanent regression.
+No EOS loader workaround: fixture floor adjusted to avoid95 duplicate h rows.
+
+Final validation:12/12 focused Debug plus7/7 physical CTests (5 tests,2
+fixtures),385 numerical assertions,3 supported dispatch requests/8 refusals;
+known-good GR uniform regression passes. 33.37s wall,30.98user+2.35system,
+142327808B RSS,zero swaps; estimate<.6GiB,one thread/-j1. Additional existing
+restart checks3/3,.42s wall,.15s CPU,12845056B RSS,zero swaps. Production
+CMake and isolated Make all/test-neutral/test-neutral-physical pass. Linux/
+sanitizer unverified locally. Dense801 reference252.96s,252.75s CPU,6.02GB;
+banded24.85s,24.83s CPU,same TW within1.1e-13. Fluid-field dense/band
+comparison752 points,max relative1.643e-12. Banded measured peak<.5GiB.
+No third-party source edit or new numerical backend. Added-function inventory,
+reuse searches, nearest bodies and complete shared callers are in the main
+record. New functions own tensors/physical assembly/results; common stencil,
+quadrature,regrid,Bernoulli,EOS,LAPACK and equilibrium/root solvers are reused.
+
+20 mode files zstd-compressed with MD5 round trips; raw SHA256 provenance,
+bounded logs/NMLs,comparison/audit scripts retained under
+records/neutral/physical_fmode_evidence (each blob<1MB). Removed213 owned
+temporary paths,142740KiB including isolated builds,executables,raw modes,
+papers and superseded diagnostics; checks/cleanup.log records the measured
+total. Repository build trees and Cont outputs preserved. Rollback after the local commit: git revert
+its hash; the ignored production schema must be adjusted separately if rolled
+back. Preserve the owner's unrelated production settings.
+Staged file-size scan: largest580366B; source/document whitespace check excludes
+verbatim `.log`/`.diff` evidence, whose original padding is retained for hashes.
+
 ## 2026-11-13 — Fixed shared sound-speed cleanup in both panels
 
 Owner's delayed answer explicitly approved the shared fix, superseding the

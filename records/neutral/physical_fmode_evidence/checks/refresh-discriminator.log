@@ -1,0 +1,78 @@
+Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+ERROR STOP neutral: refreshed critical model fails targets
+
+Error termination. Backtrace:
+#0  0x103406103
+#1  0x103406cd7
+#2  0x103407f13
+#3  0x102e8ac9f
+#4  0x102e6bebf
+#5  0x102e19587
+#6  0x102e8c77f
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ EOS data is in with log(h_min) =   3.2196467714129022E-014
+neutral: m, radial, angular, j_max, k_max:      3   201     8     3     1
+neutral: overlap, linear tolerance, conservation tolerance:    7.00000E-01   1.00000E-08   5.00000E-02
+neutral: continuation reference: /private/tmp/grass-fmode-continue-0.01.dat
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)
+    |         1       17.40000       15.04309        1.21957
+    |         2       17.42436       15.06138        1.21961
+    |         3       13.19905       15.06138        1.21961
+  
+ Off-loading data ... write_eq_profile: failed to open file /Users/horay/ptmp/sacra_aei_lite/initial/neutral_N1_K100_J.97_Mb1.460_B0.00E+00_mphi0.00E+00_rhoc5.657E+14_sphim.000.dat
+   took     0.000638 [s]
+  ====================================
+               Converged              
+     Central rho =   5.657245847E+14  g/cm^3   4.201022955E-04
+  Central energy =   6.175494702E+14    g/cm^3
+     Axial ratio =   7.800000000E-01
+   Central Omega =     589.437904639  Hz
+   Equator Omega =     589.437904639  Hz
+    Kepler Omega =     956.258919914  Hz
+        ADM Mass =       1.371206433 M_o
+   Baryonic Mass =       1.459871050 M_o ( binding =  -8.866461751E-02 )
+   Ang. Momentum =       0.965719606   ( chi = 0.5136 )
+     Slow rot. I =      23.671510710
+             T/W =       0.055061063
+         Coord R =      15.134192632  km
+         Areal R =      17.276107278  km
+
+ Geroch-Hansen moments (status: 0 | 32 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -2.083543510E+00
+       GH S3/M^4 =  -2.506416618E+00
+       GH M4/M^5 =   1.307191136E+01
+    GH M2 spread =   1.676035131E-05
+    GH S3 spread =   6.579974045E-05
+    GH M4 spread =   1.568527072E-04
+     GH asym M/M =   9.999992743E-01
+   GH asym J/M^2 =   5.136490913E-01
+       GH B0/M^2 =  -2.274293742E-01
+       GH B2/M^4 =   2.624682095E-01
+     GH nu20/M^3 =   2.053449848E+00
+     GH nu40/M^5 =  -1.285156850E+01
+  GH omega30/M^4 =  -1.652395300E+00
+  
+ In code unit:
+   h_c   1.682361183E-01   r_e   4.124148157E-01   Fmax   0.000000000E+00   Omega_e   1.869633509E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+  
+Elapsed time [s]:     0.0281
+           Ham L2:     1.0072481228799382E-02
+  
+  
+Error:    3.041178E+00     Iterations:    34     Elapsed Time [s]:    1.385
+Error:    6.244021E-01     Iterations:    14     Elapsed Time [s]:    0.462
+Error:    7.279070E-02     Iterations:    14     Elapsed Time [s]:    0.464
+Error:    1.478278E-03     Iterations:    13     Elapsed Time [s]:    0.459
+Error:    7.465434E-05     Iterations:     9     Elapsed Time [s]:    0.454
+Error:    1.414557E-05     Iterations:     2     Elapsed Time [s]:    0.446
+Error:    9.129305E-06     Iterations:     2     Elapsed Time [s]:    0.445
+ PRE_REFRESH_RESIDUAL    9.1293048779543544E-006   9.1293048779543544E-006
+  
+ Off-loading data ... write_eq_profile: failed to open file /Users/horay/ptmp/sacra_aei_lite/initial/neutral_N1_K100_J1.04_Mb1.479_B0.00E+00_mphi0.00E+00_rhoc5.657E+14_sphim.000.dat
+   took     0.000538 [s]
+neutral: refreshed neutral and mass targets:    1.127171806625926E-05   0.000000000000000E+00

@@ -6,6 +6,7 @@ module ope_eq_mod
   private
 
   public :: laplacian_operator, gradient_vector
+  public :: deriv_s_and_ss_1d
 
   type :: gradient_vector
     real(wp), allocatable :: r(:,:), t(:,:)

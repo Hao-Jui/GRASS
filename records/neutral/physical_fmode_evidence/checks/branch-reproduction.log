@@ -1,0 +1,26 @@
+{"path":"/private/tmp/grass-fmode-branch3-1.e-8.dat","nodalSource":"raw file hash checked and rescanned","fluidPoints":711,"minDeltaU":0.00001546797580212969,"maxDeltaU":78331.56589529928,"nonpositive":0,"radialSignChanges":0,"rays":8,"lowerBound":0.4873922384561701,"depth":0,"failures":0,"basisReconstructionRelativeError":1.965094753586527e-14}
+{"path":"/private/tmp/grass-fmode-branch3-0.01.dat","nodalSource":"raw file hash checked and rescanned","fluidPoints":715,"minDeltaU":1.804444583443882e-8,"maxDeltaU":82.96563369660396,"nonpositive":0,"radialSignChanges":0,"rays":8,"lowerBound":0.43524504944146286,"depth":0,"failures":0,"basisReconstructionRelativeError":1.9984014443252818e-14}
+{"path":"/private/tmp/grass-fmode-branch3-0.10.dat","nodalSource":"raw file hash checked and rescanned","fluidPoints":736,"minDeltaU":1.231252262863542e-8,"maxDeltaU":38.4207747763701,"nonpositive":0,"radialSignChanges":0,"rays":8,"lowerBound":0.4203910103468709,"depth":0,"failures":0,"basisReconstructionRelativeError":2.0095036745715333e-14}
+{"path":"/private/tmp/grass-fmode-branch3-0.20.dat","nodalSource":"raw file hash checked and rescanned","fluidPoints":746,"minDeltaU":1.351390641874545e-8,"maxDeltaU":36.64815447572865,"nonpositive":0,"radialSignChanges":0,"rays":8,"lowerBound":0.4420526770982266,"depth":0,"failures":0,"basisReconstructionRelativeError":1.1102230246251565e-13}
+{"path":"/private/tmp/grass-fmode-branch3-0.34.dat","nodalSource":"raw file hash checked and rescanned","fluidPoints":750,"minDeltaU":1.518533384995498e-8,"maxDeltaU":38.10756751343857,"nonpositive":0,"radialSignChanges":0,"rays":8,"lowerBound":0.45120855108465496,"depth":0,"failures":0,"basisReconstructionRelativeError":1.1213252548714081e-13}
+{"path":"/private/tmp/grass-fmode-settled-newt15.dat","nodalSource":"raw file hash checked and rescanned","fluidPoints":2138,"minDeltaU":5.909535910679446e-7,"maxDeltaU":84735.62272863573,"nonpositive":0,"radialSignChanges":0,"rays":12,"lowerBound":0.8210054463326707,"depth":0,"failures":0,"basisReconstructionRelativeError":3.2795988147427124e-13}
+{"path":"/private/tmp/grass-fmode-settled-mass.dat","nodalSource":"raw file hash checked and rescanned","fluidPoints":749,"minDeltaU":1.488705930891588e-8,"maxDeltaU":37.74859033239797,"nonpositive":0,"radialSignChanges":0,"rays":8,"lowerBound":0.44537097531963366,"depth":0,"failures":0,"basisReconstructionRelativeError":1.1124434706744069e-13}
+{"maximumReconstructionError":3.2795988147427124e-13,"scope":"Seven saved N=1,m=3 models; no claims for m=2,4,5, angular rays between samples, or full Einstein closure."}
+        0.14 real         0.04 user         0.03 sys
+            62095360  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2120  page reclaims
+                2115  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   9  voluntary context switches
+                 814  involuntary context switches
+           811505768  instructions retired
+           292129516  cycles elapsed
+            27676080  peak memory footprint

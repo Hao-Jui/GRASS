@@ -1,0 +1,5 @@
+&f_mode_test
+ m_mode=3,epsilon_bar=1.e-8,n_s=801,n_mu=12,j_max=4,k_max=2,axis_ratio=.684735,
+ do_shoot=.true.,mode_file='/private/tmp/grass-fmode-newt801.dat',
+ expected_tw=.0792,expected_omega=6.69e-5,benchmark_tol=.015
+/

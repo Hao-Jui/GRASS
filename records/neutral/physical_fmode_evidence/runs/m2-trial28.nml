@@ -1,0 +1,4 @@
+&f_mode_test
+ m_mode=2,epsilon_bar=.34,n_s=401,n_mu=12,j_max=6,k_max=3,axis_ratio=.732,
+ do_shoot=.true.,mode_file='/private/tmp/grass-fmode-m2-trial28.dat'
+/

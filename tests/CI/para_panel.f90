@@ -52,6 +52,14 @@ module para_mod
   character(len=20) :: FIX1 = "M_goal"
   character(len=20) :: FIX2 = "chi_goal"
   integer :: neutral_m = 2
+  integer :: neutral_sdiv = 201, neutral_mdiv = 8
+  integer :: neutral_j_max = 3, neutral_k_max = 1
+  real(wp) :: neutral_min_overlap = 0.7_wp
+  real(wp) :: neutral_linear_tol = 1.e-8_wp, neutral_conservation_tol = 0.05_wp
+  real(wp) :: neutral_surface_density_tol = 1.e-4_wp
+  real(wp) :: neutral_equilibrium_tol = 1.e-8_wp
+  character(len=256) :: neutral_mode_file = 'Cont/neutral_mode.dat'
+  character(len=256) :: neutral_reference_file = ''
 
   ! -- Rotation-law parameters (KEH, Uryu enabled) --------------------------
   real(wp) :: A_diff  = 0.5_wp

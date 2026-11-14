@@ -12,7 +12,7 @@ INTEG_TESTS := test_gr_uniform test_gr_constj test_gr_uryu test_st_uniform test_
 RESTART_TEST := test_restart
 SHELL_TESTS := test_regression_gate
 NEUTRAL_TESTS := test_neutral_trial_functions test_neutral_energy_projection \
-  test_neutral_continuation test_neutral_derivatives
+  test_neutral_continuation test_neutral_derivatives test_stationary_metric
 
 .PHONY: unit integration sanitizer $(SHELL_TESTS)
 .NOTPARALLEL: integration
@@ -31,6 +31,24 @@ test_neutral_dispatch: neutral/test_neutral_dispatch.f90 $(LIBGRASS)
 	@mkdir -p $(BINDIR)
 	$(FC) $(FFLAGS) -o $(BINDIR)/$@ $< $(LIBGRASS) $(LIBS)
 	@bash neutral/test_neutral_dispatch.sh "$(CURDIR)/$(BINDIR)/$@"
+
+.PHONY: neutral-physical
+neutral-physical: $(BINDIR)/physical_f_mode_driver $(BINDIR)/neutral_polytrope_table
+	@cd ../eos/Polytrope && ../../tests/$(BINDIR)/neutral_polytrope_table ../../tests/neutral/N1_polytrope.nml
+	@cd .. && mkdir -p Cont Res && for model in newtonian relativistic fixed_mass weighted_normalization; do \
+	  OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+	  bash tests/neutral/test_physical_f_mode.sh tests/$(BINDIR)/physical_f_mode_driver tests/neutral/$$model.nml || exit; done
+	@cd .. && OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+	  bash tests/neutral/test_physical_f_mode.sh tests/$(BINDIR)/physical_f_mode_driver tests/neutral/reject_surface.nml \
+	  'neutral: null candidate fails physical conservation'
+
+$(BINDIR)/physical_f_mode_driver: neutral/physical_f_mode_driver.f90 $(LIBGRASS)
+	@mkdir -p $(BINDIR)
+	$(FC) $(FFLAGS) -o $@ $< $(LIBGRASS) $(LIBS)
+
+$(BINDIR)/neutral_polytrope_table: ../eos/Polytrope/make_gamma_tab.f90
+	@mkdir -p $(BINDIR)
+	$(FC) $(FFLAGS) -o $@ $<
 
 .PHONY: test_gh_moments test_gh_binding
 test_gh_moments: unit/test_gh_moments.f90 $(LIBGRASS)

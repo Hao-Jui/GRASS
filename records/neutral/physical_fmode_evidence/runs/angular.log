@@ -1,0 +1,76 @@
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ EOS data is in with log(h_min) =   3.2396307858556822E-013
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)
+    |         1       16.20000       11.81870        1.62880
+    |         2       16.22430       11.83218        1.62882
+    |         3        9.27103       11.83218        1.62882
+  
+ Off-loading data ...   took     0.143803 [s]
+  ====================================
+               Converged              
+     Central rho =   1.655740136E+15  g/cm^3   1.229538632E-03
+  Central energy =   2.099668199E+15    g/cm^3
+     Axial ratio =   8.899831445E-01
+   Central Omega =     744.263183508  Hz
+   Equator Omega =     744.263183508  Hz
+    Kepler Omega =    1693.471801924  Hz
+        ADM Mass =       1.697362082 M_o
+   Baryonic Mass =       1.863108579 M_o ( binding =  -1.657464973E-01 )
+   Ang. Momentum =       0.902165612   ( chi = 0.3131 )
+     Slow rot. I =       8.033406206
+             T/W =       0.026335345
+         Coord R =       9.773243759  km
+         Areal R =      12.472976644  km
+
+ Geroch-Hansen moments (status: 0 | 63 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -2.953007853E-01
+       GH S3/M^4 =  -1.852082469E-01
+       GH M4/M^5 =   2.505426711E-01
+    GH M2 spread =   2.489322333E-06
+    GH S3 spread =   2.897046316E-06
+    GH M4 spread =   3.487790655E-06
+     GH asym M/M =   9.999845486E-01
+   GH asym J/M^2 =   3.131480452E-01
+       GH B0/M^2 =  -2.360804518E-01
+       GH B2/M^4 =   3.126154642E-02
+     GH nu20/M^3 =   2.767519753E-01
+     GH nu40/M^5 =  -2.326866843E-01
+  GH omega30/M^4 =  -1.165018286E-01
+  
+ In code unit:
+   h_c   4.293308095E-01   r_e   2.663261015E-01   Fmax   0.000000000E+00   Omega_e   1.524489483E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+  
+Elapsed time [s]:     0.2009
+           Ham L2:     6.1576659250040114E-03
+  
+ANGULAR_REFERENCE   12   5.654548151460432E-04
+ANGULAR_COMPARE   16   2.455604533295174E-02
+PHYSICAL_STATUS 0 SF gauge73+88 two-field candidate; identify branch by benchmark and continuation
+PHYSICAL_RESULT    3.399999999880577E-01   8.899831444997647E-01   2.303428965879578E-01   2.633534510959347E-02   2.455604533295174E-02   1.522114780837161E-06   5.873537857755103E-14   1.597507670803524E-03   1.409775930449109E-03
+EINSTEIN_DEFECT    1.63440E-11   3.59766E-14   1.47966E+00   1.25170E+00   3.59829E-14   1.54645E+00   2.32561E-01   3.43112E-01   1.47966E+00   2.32561E-01   1.25335E+00   2.16571E-01   1.25170E+00   3.43112E-01   2.16571E-01   1.46998E+00
+COEFFICIENTS    5.115344091E+01   -2.410375137E+01    6.495619134E+01   -4.350559787E+01    1.345593256E+01   -3.652213816E-01   -2.104998758E-01    6.113783213E-01   -8.953729801E-01    3.838885435E-01    4.923370541E-04    3.425789439E-02   -6.321375560E-02    4.815366791E-02   -1.076194008E-02
+CANDIDATE_VALUES   -1.895776371E+03   -1.432854239E+03   -1.095294930E+03   -4.603290774E+02   -3.217427067E+02    2.455604533E-02   -2.007008211E+02   -1.918298282E+02   -2.521306539E+01   -1.307134739E+02   -3.994978501E+01   -5.426549228E+01   -7.982603007E+01   -7.138722635E+01   -1.089075726E+02
+CANDIDATE_OVERLAPS    7.233662523E-04    1.141070760E-03    6.243206235E-03    1.853675129E-04    3.884495650E-03    9.976087895E-01    1.945520010E-02    1.382939025E-03    4.390284564E-02    7.433475247E-03    3.755037011E-02    2.373455078E-03    2.973496054E-02    1.593520220E-02    1.891004600E-03
+        8.70 real         8.53 user         0.06 sys
+           498319360  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               30656  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+                 953  involuntary context switches
+        158829692442  instructions retired
+         31821902116  cycles elapsed
+           493470560  peak memory footprint

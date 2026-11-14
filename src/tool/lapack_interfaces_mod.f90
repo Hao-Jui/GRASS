@@ -2,6 +2,27 @@ module lapack_interfaces_mod
   implicit none
 
   interface
+    subroutine dgbmv(trans,m,n,kl,ku,alpha,a,lda,x,incx,beta,y,incy)
+      character(len=1), intent(in) :: trans
+      integer, intent(in) :: m,n,kl,ku,lda,incx,incy
+      double precision, intent(in) :: alpha,beta,a(lda,*),x(*)
+      double precision, intent(inout) :: y(*)
+    end subroutine dgbmv
+
+    subroutine dgbtrf(m,n,kl,ku,ab,ldab,ipiv,info)
+      integer, intent(in) :: m,n,kl,ku,ldab
+      double precision, intent(inout) :: ab(ldab,*)
+      integer, intent(out) :: ipiv(*),info
+    end subroutine dgbtrf
+
+    subroutine dgbtrs(trans,n,kl,ku,nrhs,ab,ldab,ipiv,b,ldb,info)
+      character(len=1), intent(in) :: trans
+      integer, intent(in) :: n,kl,ku,nrhs,ldab,ldb,ipiv(*)
+      double precision, intent(in) :: ab(ldab,*)
+      double precision, intent(inout) :: b(ldb,*)
+      integer, intent(out) :: info
+    end subroutine dgbtrs
+
     subroutine dgemm(transa, transb, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc)
       character(len=1), intent(in) :: transa, transb
       integer, intent(in) :: m, n, k, lda, ldb, ldc
@@ -37,6 +58,20 @@ module lapack_interfaces_mod
       integer, intent(out) :: info, ipiv(*)
       double precision, intent(inout) :: a(lda, *), b(ldb, *)
     end subroutine dgesv
+
+    subroutine dgetrf(m, n, a, lda, ipiv, info)
+      integer, intent(in) :: m, n, lda
+      integer, intent(out) :: ipiv(*), info
+      double precision, intent(inout) :: a(lda, *)
+    end subroutine dgetrf
+
+    subroutine dgetrs(trans, n, nrhs, a, lda, ipiv, b, ldb, info)
+      character(len=1), intent(in) :: trans
+      integer, intent(in) :: n, nrhs, lda, ldb, ipiv(*)
+      integer, intent(out) :: info
+      double precision, intent(in) :: a(lda, *)
+      double precision, intent(inout) :: b(ldb, *)
+    end subroutine dgetrs
 
     subroutine dgels(trans, m, n, nrhs, a, lda, b, ldb, work, lwork, info)
       character(len=1), intent(in) :: trans

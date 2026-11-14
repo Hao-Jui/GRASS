@@ -1,0 +1,85 @@
+Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+ERROR STOP neutral: shooting stalled without a certified neutral model
+
+Error termination. Backtrace:
+#0  0x100ce2103
+#1  0x100ce2cd7
+#2  0x100ce3f13
+#3  0x1007cd9d3
+#4  0x1007796d7
+#5  0x1007ed97f
+  
+ # EOS: neutral_N075_K100                                                                                                               
+ EOS data is in with log(h_min) =   1.5445644763070818E-011
+neutral: m, radial, angular, j_max, k_max:      2   201     8     3     1
+neutral: overlap, linear tolerance, conservation tolerance:    7.00000E-01   1.00000E-08   5.00000E-02
+neutral: continuation reference: 
+neutral: maximum EOS floor / central density:    1.00000E-04
+neutral: equilibrium relative tolerance (radius and fields):    1.00000E-08
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)
+    |         1        4.20000        4.18438        0.01234
+    |         2        4.21134        4.19562        0.01235
+    |         3        4.17737        4.19562        0.01235
+  
+ Off-loading data ... write_eq_profile: failed to open file /Users/horay/ptmp/sacra_aei_lite/initial/neutral_N075_K100_J.00_Mb.018_B0.00E+00_mphi0.00E+00_rhoc1.950E+14_sphim.000.dat
+   took     0.000537 [s]
+  ====================================
+               Converged              
+     Central rho =   1.949719247E+14  g/cm^3   1.447845035E-04
+  Central energy =   1.952862894E+14    g/cm^3
+     Axial ratio =   5.800000000E-01
+   Central Omega =     473.562190790  Hz
+   Equator Omega =     473.562190790  Hz
+    Kepler Omega =     565.346755517  Hz
+        ADM Mass =       0.018105278 M_o
+   Baryonic Mass =       0.018153229 M_o ( binding =  -4.795058960E-05 )
+   Ang. Momentum =       0.001154269   ( chi = 3.5212 )
+     Slow rot. I =   22390.313087494
+             T/W =       0.121298668
+         Coord R =       6.033802349  km
+         Areal R =       6.061870763  km
+
+ Geroch-Hansen moments (status: 0 | 32 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -4.021205425E+03
+       GH S3/M^4 =  -3.548262869E+04
+       GH M4/M^5 =   4.351524529E+07
+    GH M2 spread =   4.228497310E-04
+    GH S3 spread =   2.966835133E-02
+    GH M4 spread =   4.307048909E+00
+     GH asym M/M =   9.999999823E-01
+   GH asym J/M^2 =   3.521254367E+00
+       GH B0/M^2 =  -2.093502680E-01
+       GH B2/M^4 =   5.015550998E+02
+     GH nu20/M^3 =   4.021151225E+03
+     GH nu40/M^5 =  -4.351445521E+07
+  GH omega30/M^4 =  -2.365485677E+04
+  
+ In code unit:
+   h_c   3.755111313E-03   r_e   1.644243300E-01   Fmax   0.000000000E+00   Omega_e   5.988627030E-02
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+  
+Elapsed time [s]:     0.0371
+           Ham L2:     3.8046723956250536E-04
+  
+  
+Error:    4.824897E+02     Iterations:    50     Elapsed Time [s]:    1.292
+Error:    4.475565E+02     Iterations:    26     Elapsed Time [s]:    0.437
+Error:    4.032618E+02     Iterations:    26     Elapsed Time [s]:    0.438
+Error:    3.027073E+02     Iterations:    24     Elapsed Time [s]:    0.439
+Error:    4.316051E+01     Iterations:    27     Elapsed Time [s]:    0.437
+Error:    1.871313E+01     Iterations:    18     Elapsed Time [s]:    0.428
+Error:    1.659145E+00     Iterations:    15     Elapsed Time [s]:    0.425
+Error:    7.431184E-02     Iterations:    12     Elapsed Time [s]:    0.425
+Error:    4.656162E-04     Iterations:     6     Elapsed Time [s]:    0.419
+Error:    6.416484E-03     Iterations:    51     Elapsed Time [s]:    1.285
+Error:    6.421466E-03     Iterations:    51     Elapsed Time [s]:    1.282
+Error:    6.421469E-03     Iterations:    51     Elapsed Time [s]:    1.285
+Error:    6.421467E-03     Iterations:    51     Elapsed Time [s]:    1.288
+Error:    6.421462E-03     Iterations:    51     Elapsed Time [s]:    1.282
+Error:    6.421466E-03     Iterations:    51     Elapsed Time [s]:    1.299
+Error:    6.421471E-03     Iterations:    51     Elapsed Time [s]:    1.290
+Error:    6.421465E-03     Iterations:    51     Elapsed Time [s]:    1.311
+       78.95 real        78.74 user         0.17 sys

@@ -1,0 +1,29 @@
+--- src/neutral/nonaxisymmetric/stationary_metric_mod.f90	2026-11-13 18:21:26
++++ /private/tmp/grass-fmode-literal-check/stationary_metric_mod.f90	2026-11-13 18:49:23
+@@ -79,12 +79,10 @@
+     point%ddg(3,3,:,2) = point%ddg(3,3,:,2)+2._wp*r*df(3,:)
+     point%ddg(3,3,2,2) = point%ddg(3,3,2,2)+2._wp*f(3)
+     point%g(4,4) = f(2); point%dg(4,4,:) = df(2,:); point%ddg(4,4,:,:) = ddf(2,:,:)
+-    ! SF gauge73 and reduction88: k=p=w=-h, y=0.
+-    point%h_basis_tt=-2._wp*(f(1)+w*w*f(2))
+-    point%dh_basis_tt=-2._wp*(df(1,:)+w*w*df(2,:)+2._wp*w*f(2)*dw)
+-    point%ddh_basis_tt=-2._wp*(ddf(1,:,:)+w*w*ddf(2,:,:)+2._wp*w*f(2)*ddw+ &
+-      2._wp*f(2)*spread(dw,2,4)*spread(dw,1,4)+ &
+-      2._wp*w*(spread(df(2,:),2,4)*spread(dw,1,4)+spread(dw,2,4)*spread(df(2,:),1,4)))
++    ! Diagnostic: literal printed SF Eq91 tensor.
++    point%h_basis_tt=2._wp*point%g(1,1)
++    point%dh_basis_tt=2._wp*point%dg(1,1,:)
++    point%ddh_basis_tt=2._wp*point%ddg(1,1,:,:)
+     point%gi(1,1) = -1._wp/f(1); point%gi(1,4) = -w/f(1); point%gi(4,1) = point%gi(1,4)
+     point%gi(4,4) = 1._wp/f(2)-w*w/f(1)
+     point%gi(2,2) = 1._wp/f(3); point%gi(3,3) = 1._wp/(r*r*f(3))
+@@ -194,6 +192,9 @@
+         if (a==1 .and. b==1) then
+           basis=point%h_basis_tt; dbasis=point%dh_basis_tt; ddbasis=point%ddh_basis_tt
+         end if
++        if ((a==1.and.b==4).or.(a==4.and.b==1)) then
++          basis=2._wp*point%g(a,b); dbasis=2._wp*point%dg(a,b,:); ddbasis=2._wp*point%ddg(a,b,:,:)
++        end if
+         h(a,b) = basis*h_field(1)
+         dh(a,b,:) = dbasis*h_field(1)
+         dh(a,b,2:3) = dh(a,b,2:3)+basis*h_field(2:3)

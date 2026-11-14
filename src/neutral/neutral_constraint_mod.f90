@@ -1,16 +1,22 @@
 module neutral_constraint_mod
-  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
+  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan,ieee_is_finite
   use precision_mod, only: wp
-  use neutral_result_mod, only: NEUTRAL_BAD_INPUT, NEUTRAL_M0_DEFERRED, NEUTRAL_NOT_READY
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_M0_DEFERRED
+  use stationary_f_mode_mod, only: physical_mode,solve_stationary_f_mode,write_stationary_f_mode
   implicit none
   private
   public :: neutral_request_status, require_neutral_solver, evaluate_neutral_constraint
+  public :: reset_neutral_reference, accept_neutral_reference, finish_neutral_constraint,last_neutral_mode
+  type(physical_mode), save :: last_neutral_mode
+  real(wp), allocatable, save :: reference_coefficients(:)
+  real(wp), save :: minimum_overlap=1._wp
 
 contains
 
   integer function neutral_request_status() result(status)
     use para_mod, only: neutral_m, active_theory, THEORY_GR, model_family, MODEL_NS, &
-      solver_type, shooting, SHOOT_2D, SHOOT_FIX2_RP
+      solver_type, shooting, SHOOT_2D, SHOOT_FIX2_RP,neutral_sdiv,neutral_mdiv,neutral_j_max,neutral_k_max,s_pwr, &
+      neutral_min_overlap,neutral_linear_tol,neutral_conservation_tol,neutral_surface_density_tol,neutral_equilibrium_tol,FIX1
 
     status = NEUTRAL_M0_DEFERRED
     if (neutral_m == 0) return
@@ -19,8 +25,16 @@ contains
     if (active_theory /= THEORY_GR .or. model_family /= MODEL_NS) return
     if (trim(solver_type) /= 'uniform') return
     if (shooting /= SHOOT_2D .and. shooting /= SHOOT_FIX2_RP) return
-    ! Trial/projection kernels do not yet supply a verified metric BVP.
-    status = NEUTRAL_NOT_READY
+    if (shooting==SHOOT_2D .and. trim(FIX1)/='M_goal' .and. trim(FIX1)/='Mb_goal') return
+    if (s_pwr/=1 .or. neutral_sdiv<9 .or. neutral_mdiv<2 .or. neutral_mdiv>32) return
+    if (min(neutral_j_max,neutral_k_max)<0 .or. neutral_j_max>8 .or. neutral_k_max>4) return
+    if (.not. all(ieee_is_finite([neutral_min_overlap,neutral_linear_tol,neutral_conservation_tol]))) return
+    if (neutral_min_overlap<=0._wp .or. neutral_min_overlap>1._wp) return
+    if (min(neutral_linear_tol,neutral_conservation_tol)<=0._wp) return
+    if (.not. ieee_is_finite(neutral_surface_density_tol)) return
+    if (neutral_surface_density_tol<=0._wp .or. neutral_surface_density_tol>1.e-3_wp) return
+    if (.not. ieee_is_finite(neutral_equilibrium_tol) .or. neutral_equilibrium_tol<=0._wp) return
+    status = NEUTRAL_OK
   end function neutral_request_status
 
   subroutine require_neutral_solver()
@@ -29,10 +43,10 @@ contains
 
     status = neutral_request_status()
     select case (status)
+    case (NEUTRAL_OK)
+      return
     case (NEUTRAL_M0_DEFERRED)
       write(error_unit,'(A)') 'neutral: m=0 implementation is deferred'
-    case (NEUTRAL_NOT_READY)
-      write(error_unit,'(A)') 'neutral: Einstein-fluid metric BVP is not implemented'
     case default
       write(error_unit,'(A)') 'neutral: requires GR, uniform NS, m=2..5 and SHOOT_2D or SHOOT_FIX2_RP'
     end select
@@ -40,9 +54,107 @@ contains
   end subroutine require_neutral_solver
 
   subroutine evaluate_neutral_constraint(residual)
+    use para_mod, only: neutral_m,neutral_sdiv,neutral_mdiv,neutral_j_max,neutral_k_max,neutral_min_overlap,h_center
+    use eos_mod, only: e_at_h,p_at_e_dual
+    use ad_mod, only: dual,dual_var
     real(wp), intent(out) :: residual
+    type(dual) :: central_pressure
 
     residual = ieee_value(0._wp,ieee_quiet_nan)
     call require_neutral_solver()
+    central_pressure=p_at_e_dual(dual_var(e_at_h(h_center)))
+    if (.not. ieee_is_finite(central_pressure%der) .or. central_pressure%der<=0._wp) &
+      error stop 'neutral: central adiabatic scale must be finite and positive'
+    if (.not. allocated(reference_coefficients)) allocate(reference_coefficients(0))
+    call solve_stationary_f_mode(neutral_m,neutral_sdiv,neutral_mdiv,neutral_j_max,neutral_k_max, &
+      reference_coefficients,neutral_min_overlap,last_neutral_mode)
+    if (last_neutral_mode%status/=NEUTRAL_OK) then
+      write(*,'(A,I0,2A)') 'neutral: status ',last_neutral_mode%status,'; ',trim(last_neutral_mode%message)
+      error stop 'neutral: stationary Einstein-fluid solve failed'
+    end if
+    ! Dimensionless signed eigenvalue; zero itself is independent of this scale.
+    residual=central_pressure%der*last_neutral_mode%mode%residual
   end subroutine evaluate_neutral_constraint
+
+  subroutine reset_neutral_reference()
+    use para_mod, only: neutral_reference_file,neutral_m,neutral_sdiv,neutral_mdiv,neutral_j_max,neutral_k_max, &
+      neutral_min_overlap,neutral_linear_tol,neutral_conservation_tol,neutral_surface_density_tol,neutral_equilibrium_tol,eos_file
+    character(len=8192) :: line
+    integer :: unit,ios,metadata(5),nt
+    logical :: have_metadata,have_coefficients,have_eos
+    if (allocated(reference_coefficients)) deallocate(reference_coefficients)
+    allocate(reference_coefficients(0))
+    minimum_overlap=1._wp
+    write(*,'(A,5I6)') 'neutral: m, radial, angular, j_max, k_max: ', &
+      neutral_m,neutral_sdiv,neutral_mdiv,neutral_j_max,neutral_k_max
+    write(*,'(A,3ES14.5)') 'neutral: overlap, linear tolerance, conservation tolerance: ', &
+      neutral_min_overlap,neutral_linear_tol,neutral_conservation_tol
+    write(*,'(2A)') 'neutral: continuation reference: ',trim(neutral_reference_file)
+    write(*,'(A,ES14.5)') 'neutral: maximum EOS floor / central density: ',neutral_surface_density_tol
+    write(*,'(A,ES14.5)') 'neutral: equilibrium relative tolerance (radius and fields): ',neutral_equilibrium_tol
+    if (len_trim(neutral_reference_file)==0) return
+    open(newunit=unit,file=trim(neutral_reference_file),status='old',action='read',iostat=ios)
+    if (ios/=0) error stop 'neutral: cannot open continuation reference'
+    have_metadata=.false.; have_coefficients=.false.; have_eos=.false.
+    do
+      read(unit,'(A)',iostat=ios) line
+      if (ios/=0) exit
+      if (index(line,'# EOS: ')==1) have_eos=trim(line(8:))==trim(eos_file)
+      if (index(line,'# m, n_s, n_mu, j_max, k_max: ')==1) then
+        read(line(index(line,':')+1:),*,iostat=ios) metadata
+        if (ios/=0) exit
+        have_metadata=metadata(1)==neutral_m .and. metadata(4)==neutral_j_max .and. metadata(5)==neutral_k_max
+      end if
+      if (index(line,'# trial coefficients: ')==1) then
+        nt=(neutral_j_max+1)*(neutral_k_max+1)
+        deallocate(reference_coefficients); allocate(reference_coefficients(nt))
+        read(line(index(line,':')+1:),*,iostat=ios) reference_coefficients
+        if (ios/=0) exit
+        have_coefficients=all(ieee_is_finite(reference_coefficients)) .and. any(reference_coefficients/=0._wp)
+      end if
+      if (index(line,'# r mu ')==1) exit
+    end do
+    close(unit)
+    if (.not. (have_eos .and. have_metadata .and. have_coefficients)) &
+      error stop 'neutral: incompatible or malformed continuation reference'
+  end subroutine reset_neutral_reference
+
+  subroutine accept_neutral_reference()
+    if (last_neutral_mode%status/=NEUTRAL_OK) error stop 'neutral: invalid continuation reference'
+    reference_coefficients=last_neutral_mode%mode%coefficients
+    minimum_overlap=min(minimum_overlap,last_neutral_mode%mode%overlap)
+  end subroutine accept_neutral_reference
+
+  subroutine finish_neutral_constraint(accepted)
+    use para_mod, only: neutral_mode_file,neutral_linear_tol,neutral_conservation_tol,accuracy, &
+      shooting,SHOOT_2D,FIX1,mass,mass_0,MSUN,M_goal,Mb_goal
+    real(wp) :: residual,mass_residual
+    logical, intent(out) :: accepted
+    accepted=.false.
+    call evaluate_neutral_constraint(residual)
+    mass_residual=0._wp
+    if (shooting==SHOOT_2D) then
+      select case(trim(FIX1))
+      case('M_goal'); mass_residual=mass/MSUN/M_goal-1._wp
+      case('Mb_goal'); mass_residual=mass_0/MSUN/Mb_goal-1._wp
+      end select
+    end if
+    if (.not. all(ieee_is_finite([residual,mass_residual]))) error stop 'neutral: nonfinite refreshed targets'
+    write(*,'(A,2ES24.15)') 'neutral: refreshed neutral and mass targets: ',residual,mass_residual
+    if (abs(residual)+abs(mass_residual)>accuracy) return
+    write(*,'(A,6ES15.6)') 'neutral: lambda, null, metric, normalization, continuity, surface: ', &
+      residual,last_neutral_mode%mode%null_residual,last_neutral_mode%metric_residual, &
+      last_neutral_mode%normalization_residual,last_neutral_mode%continuity_residual,last_neutral_mode%surface_residual
+    write(*,'(A,2ES15.6)') 'neutral: local Euler residual, minimum accepted overlap: ',last_neutral_mode%euler_residual,minimum_overlap
+    if (.not. ieee_is_finite(last_neutral_mode%mode%null_residual) .or. &
+        last_neutral_mode%mode%null_residual>accuracy) &
+      error stop 'neutral: candidate is not a projected null at the shooting tolerance'
+    if (last_neutral_mode%metric_residual>neutral_linear_tol .or. &
+        max(last_neutral_mode%normalization_residual,last_neutral_mode%euler_residual)>neutral_linear_tol) &
+      error stop 'neutral: physical linear equations fail'
+    if (max(last_neutral_mode%continuity_residual,last_neutral_mode%surface_residual)>neutral_conservation_tol) &
+      error stop 'neutral: null candidate fails physical conservation; increase trial space or resolution'
+    call write_stationary_f_mode(last_neutral_mode,trim(neutral_mode_file))
+    accepted=.true.
+  end subroutine finish_neutral_constraint
 end module neutral_constraint_mod

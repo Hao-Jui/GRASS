@@ -87,6 +87,8 @@ SOURCES := \
   $(SRC_NEUTRAL)/nonaxisymmetric/trial_functions_mod.f90 \
   $(SRC_NEUTRAL)/nonaxisymmetric/energy_projection_mod.f90 \
   $(SRC_NEUTRAL)/nonaxisymmetric/f_mode_continuation_mod.f90 \
+  $(SRC_NEUTRAL)/nonaxisymmetric/stationary_metric_mod.f90 \
+  $(SRC_NEUTRAL)/nonaxisymmetric/stationary_f_mode_mod.f90 \
   $(SRC_NEUTRAL)/neutral_constraint_mod.f90 \
   $(SRC_CORE)/shoot_solver_2d_mod.f90 \
   $(SRC_CORE)/shoot_solver_1d_hc_mod.f90 \
@@ -147,7 +149,7 @@ $(CI_LIBGRASS): $(CI_OBJECTS)
 	$(RM) $@
 	ar rcs $@ $^
 
-.PHONY: test test-unit test-neutral test-integration test-debug test-sanitizer
+.PHONY: test test-unit test-neutral test-neutral-physical test-integration test-debug test-sanitizer
 
 test: test-unit test-integration
 	@echo "All tests passed."
@@ -162,6 +164,9 @@ test-unit: $(CI_LIBGRASS)
 
 test-neutral: $(CI_LIBGRASS)
 	@$(MAKE) -C tests neutral FC=$(FC) FFLAGS="$(CI_ABSFFLAGS)" LIBGRASS=$(CURDIR)/$(CI_LIBGRASS) LIBS="$(LIBS)"
+
+test-neutral-physical: $(CI_LIBGRASS)
+	@$(MAKE) -C tests neutral-physical FC=$(FC) FFLAGS="$(CI_ABSFFLAGS)" LIBGRASS=$(CURDIR)/$(CI_LIBGRASS) LIBS="$(LIBS)"
 
 test-integration: $(CI_LIBGRASS)
 	@$(MAKE) -C tests integration FC=$(FC) FFLAGS="$(CI_ABSFFLAGS)" LIBGRASS=$(CURDIR)/$(CI_LIBGRASS) LIBS="$(LIBS)"

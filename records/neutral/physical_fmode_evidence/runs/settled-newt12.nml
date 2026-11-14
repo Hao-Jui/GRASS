@@ -1,0 +1,4 @@
+&f_mode_test
+ epsilon_bar=1.e-8,n_s=201,n_mu=12,j_max=3,k_max=1,axis_ratio=0.685,target_mass=0,
+ do_shoot=.true.,mode_file='/private/tmp/grass-fmode-settled-newt12.dat'
+/

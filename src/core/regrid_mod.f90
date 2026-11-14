@@ -10,7 +10,7 @@ module regrid_mod
       validate_magic, validate_version, validate_storage_size, validate_field_count
   implicit none
   private
-  public :: regrid_read
+  public :: regrid_read, regrid_fields
 
   character(len=*), parameter :: restart_binary_path = "./Res/res.rst"
 
@@ -176,7 +176,7 @@ contains
     real(wp), allocatable :: s_wt(:), m_wt(:), sq_wt(:,:), mq_wt(:,:)
 
     new_sdiv = size(new_s); new_mdiv = size(new_m)
-    allocate(new_data(RESTART_NFIELDS, new_sdiv, new_mdiv), source=0._wp)
+    allocate(new_data(size(old_data,1), new_sdiv, new_mdiv), source=0._wp)
     allocate(s_lo(new_sdiv), s_hi(new_sdiv), s_wt(new_sdiv))
     allocate(m_lo(new_mdiv), m_hi(new_mdiv), m_wt(new_mdiv))
 

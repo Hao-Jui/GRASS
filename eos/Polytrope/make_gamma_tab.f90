@@ -22,24 +22,36 @@ program gamma_tab
   real(8), parameter :: prs_uni = 1.80171810d-39        ! Pressure [dyne/cm^2]
 
   ! EOS parameters
-  real(8), parameter :: Gamma = 1.0d0 + 1.d0 / 1.0d0    ! Polytropic index
+  real(8) :: Gamma = 1.0d0 + 1.d0 / 1.0d0    ! Polytropic index
   real(8), parameter :: K_km  = 100.d0
-  real(8), parameter :: K_geo = 100.d0 !K_km / l_uni**((Gamma-1.d0)*2.d0)
+  real(8) :: K_geo = 100.d0 !K_km / l_uni**((Gamma-1.d0)*2.d0)
 
   ! Grid parameters
-  real(8), parameter :: log_rho_min = 5.0d0             ! log10(rho_min) [g/cm^3]
-  real(8), parameter :: log_rho_max = 16.0d0            ! log10(rho_max) [g/cm^3]
-  integer, parameter :: n_points = 10001                ! Number of table points
+  real(8) :: log_rho_min = 5.0d0             ! log10(rho_min) [g/cm^3]
+  real(8) :: log_rho_max = 16.0d0            ! log10(rho_max) [g/cm^3]
+  integer :: n_points = 10001                ! Number of table points
 
   ! Variables
-  character(len=32) :: output_file = "Gam2_K100.dat"
+  character(len=256) :: output_file = "Gam2_K100.dat", parameter_file
   real(8) :: prs_geo, rho_geo, ee_geo, hh_geo
   real(8) :: step, log_rho, QB
   integer :: i, ios, unit
+  namelist /polytrope/ Gamma,K_geo,log_rho_min,log_rho_max,n_points,output_file
 
   !---------------------------------------------------------------------------
   ! Main computation
   !---------------------------------------------------------------------------
+
+  if (command_argument_count()>0) then
+    call get_command_argument(1,parameter_file)
+    open(newunit=unit,file=trim(parameter_file),status='old',action='read',iostat=ios)
+    if (ios/=0) error stop 'gamma_tab: cannot open parameter file'
+    read(unit,nml=polytrope,iostat=ios)
+    close(unit)
+    if (ios/=0) error stop 'gamma_tab: invalid polytrope parameters'
+  end if
+  if (Gamma<=1.d0 .or. K_geo<=0.d0 .or. n_points<2 .or. log_rho_max<=log_rho_min) &
+    error stop 'gamma_tab: invalid polytrope range'
 
   ! Print header information
   call print_header()

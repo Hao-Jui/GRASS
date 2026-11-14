@@ -1,0 +1,119 @@
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ EOS data is in with log(h_min) =   3.2396307858556822E-013
+neutral: m, radial, angular, j_max, k_max:      3   201     8     3     1
+neutral: overlap, linear tolerance, conservation tolerance:    7.00000E-01   1.00000E-08   5.00000E-02
+neutral: continuation reference: 
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)
+    |         1       18.45000       18.45000        0.00000
+    |         2       18.50720       18.50719        0.00000
+    |         3       18.50719       18.50719        0.00000
+  
+ Off-loading data ... write_eq_profile: failed to open file /Users/horay/ptmp/sacra_aei_lite/initial/neutral_N1_K100_J.00_Mb.000_B0.00E+00_mphi0.00E+00_rhoc6.175E+07_sphim.000.dat
+   took     0.000685 [s]
+  ====================================
+               Converged              
+     Central rho =   6.175494640E+07  g/cm^3   4.585870128E-11
+  Central energy =   6.175494702E+07    g/cm^3
+     Axial ratio =   7.800000000E-01
+   Central Omega =       0.187412291  Hz
+   Equator Omega =       0.187412291  Hz
+    Kepler Omega =       0.321844391  Hz
+        ADM Mass =       0.000000293 M_o
+   Baryonic Mass =       0.000000293 M_o ( binding =  -3.128837308E-15 )
+   Ang. Momentum =       0.000000000   ( chi =******* )
+     Slow rot. I =******************
+             T/W =       0.054588889
+         Coord R =      21.714043500  km
+         Areal R =      21.714043943  km
+
+ Geroch-Hansen moments (status: 0 | 32 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -1.071713093E+14
+       GH S3/M^4 =  -2.877093704E+17
+       GH M4/M^5 =   3.201299768E+28
+    GH M2 spread =   5.612500000E+01
+    GH S3 spread =   1.072576000E+06
+    GH M4 spread =   1.540195888E+16
+     GH asym M/M =   1.000000000E+00
+   GH asym J/M^2 =   1.056853298E+03
+       GH B0/M^2 =  -2.341648582E-01
+       GH B2/M^4 =   1.543577980E+13
+     GH nu20/M^3 =   1.071713093E+14
+     GH nu40/M^5 =  -3.201299768E+28
+  GH omega30/M^4 =  -1.918062469E+17
+  
+ In code unit:
+   h_c   1.999999980E-08   r_e   5.917192589E-01   Fmax   0.000000000E+00   Omega_e   8.528996549E-05
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+  
+Elapsed time [s]:     0.0263
+           Ham L2:     4.2171306309580820E-16
+  
+  
+Error:    1.563271E+01     Iterations:    25     Elapsed Time [s]:    1.303
+Error:    1.260159E+01     Iterations:    16     Elapsed Time [s]:    0.433
+Error:    9.651592E+00     Iterations:    16     Elapsed Time [s]:    0.436
+Error:    6.865486E+00     Iterations:    16     Elapsed Time [s]:    0.433
+Error:    3.459107E+00     Iterations:    16     Elapsed Time [s]:    0.435
+Error:    4.811652E-01     Iterations:    14     Elapsed Time [s]:    0.431
+Error:    7.058197E-02     Iterations:    11     Elapsed Time [s]:    0.431
+Error:    7.662354E-04     Iterations:     9     Elapsed Time [s]:    0.425
+Error:    2.184858E-04     Iterations:     5     Elapsed Time [s]:    0.422
+Error:    8.095367E-05     Iterations:     4     Elapsed Time [s]:    0.420
+Error:    4.819839E-05     Iterations:     2     Elapsed Time [s]:    0.421
+Error:    1.274685E-05     Iterations:     2     Elapsed Time [s]:    0.420
+Error:    1.277203E-08     Iterations:     2     Elapsed Time [s]:    0.420
+  
+ Off-loading data ... write_eq_profile: failed to open file /Users/horay/ptmp/sacra_aei_lite/initial/neutral_N1_K100_J.00_Mb.000_B0.00E+00_mphi0.00E+00_rhoc6.175E+07_sphim.000.dat
+   took     0.000513 [s]
+neutral: refreshed neutral and mass targets:    1.087442687766718E-06   0.000000000000000E+00
+neutral: lambda, null, metric, normalization, continuity, surface:    1.087443E-06   3.420803E-08   1.838925E-13   1.238774E-15   4.794518E-03   4.809853E-02
+neutral: local Euler residual, minimum accepted overlap:    1.337557E-15   9.890663E-01
+  
+converged rho0, ee:   3.687019638E+31   6.175494702E-08
+  ====================================
+               Converged              
+     Central rho =   6.175494640E+07  g/cm^3   4.585870128E-11
+  Central energy =   6.175494702E+07    g/cm^3
+     Axial ratio =   6.848806251E-01
+   Central Omega =       0.216400223  Hz
+   Equator Omega =       0.216400223  Hz
+    Kepler Omega =       0.294445079  Hz
+        ADM Mass =       0.000000317 M_o
+   Baryonic Mass =       0.000000317 M_o ( binding =  -3.488298883E-15 )
+   Ang. Momentum =       0.000000000   ( chi =******* )
+     Slow rot. I =******************
+             T/W =       0.079583809
+         Coord R =      23.859165412  km
+         Areal R =      23.859165895  km
+
+ Geroch-Hansen moments (status: 0 | 32 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -1.407901713E+14
+       GH S3/M^4 =  -4.713496922E+17
+       GH M4/M^5 =   5.686738347E+28
+    GH M2 spread =   6.893750000E+01
+    GH S3 spread =   1.709440000E+06
+    GH M4 spread =   2.490173935E+16
+     GH asym M/M =   1.000000000E+00
+   GH asym J/M^2 =   1.287295846E+03
+       GH B0/M^2 =  -2.249321658E-01
+       GH B2/M^4 =   1.916792097E+13
+     GH nu20/M^3 =   1.407901713E+14
+     GH nu40/M^5 =  -5.686738347E+28
+  GH omega30/M^4 =  -3.142331281E+17
+  
+ In code unit:
+   h_c   1.999999980E-08   r_e   6.501749743E-01   Fmax   0.000000000E+00   Omega_e   1.082111761E-04
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PHYSICAL_STATUS 0 SF gauge73+88 two-field candidate; identify branch by benchmark and continuation
+PHYSICAL_RESULT    1.000000000000000E-08   6.848806250843005E-01   6.697396199954911E-05   7.958380949282019E-02   5.437213612017683E+01   3.420802828520282E-08   1.838925059732824E-13   4.794518499229889E-03   4.809853213221300E-02
+EINSTEIN_DEFECT    7.36176E-12   9.05499E-18   1.70071E-03   2.45455E-03   9.10858E-18   4.19687E-07   1.05909E-07   1.17108E-07   1.70071E-03   1.05909E-07   4.17124E-07   8.21231E-08   2.45455E-03   1.17108E-07   8.21231E-08   3.62079E-07
+COEFFICIENTS    3.981231430E+04    1.486193116E+04    1.678289395E+04   -1.667566663E+03   -1.807914902E+03   -7.334232460E+02    1.183775265E+03   -4.314696039E+03
+CANDIDATE_VALUES   -1.561145816E+10   -9.847925907E+09    5.437213612E+01   -4.429637157E+09   -1.008814492E+09   -1.391046082E+09   -2.400311579E+09   -3.105091920E+09
+CANDIDATE_OVERLAPS    2.465467571E-03    3.751353067E-03    1.000000000E+00    9.277837925E-04    3.020245535E-04    1.324294893E-04    1.230471960E-03    5.460170667E-04
+       14.78 real        14.59 user         0.08 sys
+time: sysctl kern.clockrate: Operation not permitted

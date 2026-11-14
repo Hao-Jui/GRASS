@@ -1,5 +1,9 @@
 # Neutral component implementation — 2026-11-13
 
+Historical component record. The subsequent physical two-field solver and
+current validation limits are documented in [physical_fmode.md](physical_fmode.md).
+The unavailable-BVP statements below describe the earlier component landing.
+
 Update: the owner subsequently approved the shared sound-speed cleanup;
 both parameter panels are fixed and the derivative test now exercises full
 reinitialization. See [cleanup evidence](sound_speed_cleanup.md). Earlier

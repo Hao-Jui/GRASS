@@ -1,0 +1,12 @@
+--- tests/neutral/physical_f_mode_driver.f90	2026-11-13 19:04:11
++++ /private/tmp/grass-fmode-angular-driver.f90	2026-11-13 19:04:58
+@@ -73,6 +73,9 @@
+   end if
+   end do
+   end if
++  write(*,'(A,I4,ES24.15)') 'ANGULAR_REFERENCE ',n_mu,result%mode%residual
++  call solve_stationary_f_mode(m_mode,n_s,n_mu+4,j_max,k_max,empty_reference,0.3_wp,result)
++  write(*,'(A,I4,ES24.15)') 'ANGULAR_COMPARE ',n_mu+4,result%mode%residual
+   write(*,'(A,I0,1X,A)') 'PHYSICAL_STATUS ',result%status,trim(result%message)
+   if (result%status/=NEUTRAL_OK) error stop 'physical f-mode candidate failed'
+   if (result%normalization_residual>1.e-8_wp) error stop 'physical_f_mode_driver: velocity normalization'

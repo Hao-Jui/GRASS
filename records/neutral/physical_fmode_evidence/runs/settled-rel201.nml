@@ -1,0 +1,4 @@
+&f_mode_test
+ epsilon_bar=0.34,n_s=201,n_mu=8,j_max=3,k_max=1,axis_ratio=0.811,target_mass=0,
+ do_shoot=.true.,mode_file='/private/tmp/grass-fmode-settled-rel201.dat'
+/

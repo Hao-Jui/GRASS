@@ -1,0 +1,11 @@
+--- tests/neutral/physical_f_mode_driver.f90	2026-11-13 19:04:11
++++ /private/tmp/grass-fmode-background81-driver.f90	2026-11-13 19:14:55
+@@ -33,7 +33,7 @@
+   if (ios/=0) error stop 'physical_f_mode_driver: invalid parameters'
+   active_theory=THEORY_GR; model_family=MODEL_NS; solver_type='uniform'
+   if (N_poly<=0._wp .or. K_geo<=0._wp) error stop 'physical_f_mode_driver: invalid polytrope'
+-  eos_file=polytrope_file; SDIV=max(401,n_s); MDIV=41
++  eos_file=polytrope_file; SDIV=max(401,n_s); MDIV=81
+   angular_collocation=COLLOCATION_LEG; run_mode=MODE_DEFAULT; run_task=shoot; shooting=SHOOT_FIX2_RP
+   unit_scale=C*C*KSCALE/polytrope_density_unit; K_code=K_geo/unit_scale**(1._wp/N_poly)
+   e_center_default=epsilon_bar/K_code**N_poly/(C*C*KSCALE); r_ratio=axis_ratio

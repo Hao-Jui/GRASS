@@ -1,0 +1,4 @@
+&f_mode_test
+ m_mode=4,epsilon_bar=.34,n_s=801,n_mu=12,j_max=4,k_max=2,axis_ratio=.85,
+ do_shoot=.true.,mode_file='/private/tmp/grass-fmode-fine-band4.dat'
+/

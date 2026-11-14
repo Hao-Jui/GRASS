@@ -45,7 +45,7 @@ Run individually: `./build/tests/test_<name>`.
 
 ### Neutral components (`tests/neutral/`)
 
-Run `ctest --test-dir build -R '^test_neutral_' --output-on-failure` or
+Run `ctest --test-dir build -R 'test_neutral_|test_stationary_metric' --output-on-failure` or
 `make test-neutral`. These programs link the same CI library as existing tests;
 the standard unit target and CI include them.
 
@@ -55,12 +55,32 @@ the standard unit target and CI include them.
 | `test_neutral_energy_projection` | C33 against direct azimuthal integration, nonsymmetry, basis changes, vacuum and zero-frequency refusal |
 | `test_neutral_continuation` | Signed generalized eigenvalue, physical weighted normalization/overlap, untracked null rejection, dependent trials, complex pairs and branch loss |
 | `test_neutral_derivatives` | Existing stencil on spherical nonradial data for uniform, Legendre and Chebyshev grids, including the small-grid path; repeated initialization, resized sound-speed storage and repeated cleanup |
-| `test_neutral_dispatch` | Central SHOOT_2D/SHOOT_FIX2_RP refuses unavailable metric BVP; m=0 and unsupported combinations fail before equilibrium work |
+| `test_stationary_metric` | 69 checks: Newtonian harmonics m=2..5, flat/curved conformal Ricci identity, canonical Euler inversion, analytic velocity gradients, normalization and invalid/resonant inputs |
+| `test_neutral_dispatch` | Supported central requests; m=0/rotation/shooting refusals; malformed, wrong-EOS, wrong-m, zero and nonfinite continuation references |
 
-These are component/manufactured checks. No physical metric solve, stellar
-neutral threshold or f-mode branch benchmark is certified by them. The Wolfram
-projection-sign check is `wolfram/verify_neutral_projection.wls`; use an RSS
-watchdog when running it.
+These component checks total 385 numerical assertions plus three supported
+requests and eight refusal paths. Physical benchmarks run separately:
+
+```sh
+ctest --test-dir build -R '^physical_f_mode_' --output-on-failure
+make test-neutral-physical
+```
+
+The existing polytrope generator supplies the fixture EOS. Five physical tests
+exercise the N=1,m=3 Newtonian and relativistic neutral thresholds, central
+mass-plus-neutral SHOOT_2D, a large-trial normalization regression and rejection
+of a projected null that fails the physical surface condition. Fixtures create
+the EOS and output directories. Tests use one BLAS thread and serial execution;
+the Release physical set takes about 27 s on the development Mac.
+
+Only the m=3 reduced branch is benchmarked to the selected acceptance standard;
+m=2,4,5 relativistic discrepancies remain unresolved, and m=0 is deferred.
+See [physical results and limits](../records/neutral/physical_fmode.md).
+The Wolfram checks are `verify_neutral_projection.wls`,
+`verify_stationary_euler.wls` and `verify_sf_velocity_discriminator.wls` under
+`wolfram/`; run through an RSS watchdog. The last check explicitly distinguishes
+the literal printed SF forcing from the independently derived covariant Euler
+equation; its discrepancy is documented, not silently treated as a code bug.
 
 ### Integration (`tests/integration/`)
 

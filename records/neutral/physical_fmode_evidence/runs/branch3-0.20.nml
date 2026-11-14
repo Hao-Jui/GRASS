@@ -1,0 +1,5 @@
+&f_mode_test
+ epsilon_bar=0.20, axis_ratio=0.78, n_s=201, n_mu=8,
+ j_max=3, k_max=1, do_shoot=.true.,
+ reference_file='/private/tmp/grass-fmode-branch3-0.10.dat', mode_file='/private/tmp/grass-fmode-branch3-0.20.dat'
+/

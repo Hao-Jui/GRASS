@@ -28,10 +28,13 @@ contains
   subroutine shoot_v2
     use para_mod, only: shooting, SHOOT_FIX1_HC, FIX2
     use starting_model_mod, only: initialize_starting_model
-    use neutral_constraint_mod, only: require_neutral_solver
+    use neutral_constraint_mod, only: require_neutral_solver,reset_neutral_reference
     integer :: iteration_cap
 
-    if (trim(FIX2) == 'neutral') call require_neutral_solver()
+    if (trim(FIX2) == 'neutral') then
+      call require_neutral_solver()
+      call reset_neutral_reference()
+    end if
     call initialize_starting_model()
     call init_newton_state(solver_state, 2)
 
@@ -72,10 +75,12 @@ contains
     use eos_mod, only: n0_at_h, e_at_h
     use para_mod, only: h_center, r_ratio, output, shooting, &
                         SHOOT_FIX1_HC, SHOOT_FIX2_RP, SHOOT_2D, &
-                        accuracy, n_of_relaxation_steps, start, finish
+                        accuracy, n_of_relaxation_steps, start, finish,FIX2
+    use neutral_constraint_mod, only: finish_neutral_constraint
     use rotation_solver_mod, only: rotation_solver
     use miscellaneous_mod, only: print_converged_block
     integer :: it
+    logical :: neutral_accepted
     real(wp) :: er_best
     integer  :: n_stall
     integer, parameter :: STALL_LIMIT = 8
@@ -103,7 +108,19 @@ contains
             "Iterations: ", n_of_relaxation_steps, &
             "Elapsed Time [s]: ", finish-start
 
-      if (er <= accuracy .or. output) exit
+      if (er <= accuracy .or. output) then
+        if (trim(FIX2)/='neutral') exit
+        ! Relaxation changes the background even at unchanged shooting coordinates.
+        ! Certify that refreshed background before accepting the neutral model.
+        output=.true.
+        call rotation_solver; call solution_properties
+        call finish_neutral_constraint(neutral_accepted)
+        output=.false.
+        if (neutral_accepted) exit
+        it=it+1
+        if (it==1000) error stop 'neutral: refreshed targets do not converge'
+        cycle
+      end if
 
       if (er < er_best * (1._wp - STALL_TOL)) then
         er_best = er
@@ -112,6 +129,7 @@ contains
         n_stall = n_stall + 1
       end if
       if (n_stall >= STALL_LIMIT) then
+        if (trim(FIX2)=='neutral') error stop 'neutral: shooting stalled without a certified neutral model'
         write(*,"(A,ES10.3,A)") "  Shooting stalled (er=", er, "), accepting solution."
         stop
       end if
@@ -120,11 +138,16 @@ contains
       if (need_cycle) cycle
 
       it = it + 1
-      if (it == 1000) stop "Required bulk properties cannot be reached."
+      if (it == 1000) then
+        if (trim(FIX2)=='neutral') error stop 'neutral: shooting iteration limit reached'
+        stop "Required bulk properties cannot be reached."
+      end if
     end do
 
-    output = .true.
-    call rotation_solver; call solution_properties
+    if (trim(FIX2)/='neutral') then
+      output = .true.
+      call rotation_solver; call solution_properties
+    end if
     output = .false.
 
     rho0 = n0_at_h(h_center)
@@ -269,7 +292,8 @@ contains
 
   subroutine evaluate_and_update
     use para_mod, only: h_center, r_ratio, shooting, &
-                        SHOOT_FIX1_HC, SHOOT_FIX2_RP, SHOOT_2D
+                        SHOOT_FIX1_HC, SHOOT_FIX2_RP, SHOOT_2D,FIX2
+    use neutral_constraint_mod, only: accept_neutral_reference
     use shoot_solver_2d_helpers_mod, only: evaluate_solution, build_jacobian
     use shoot_solver_1d_hc_helpers_mod, only: evaluate_solution_1d, build_jacobian_1d
     use shoot_solver_1d_r_ratio_helpers_mod, only: evaluate_solution_rp, build_jacobian_rp
@@ -292,6 +316,7 @@ contains
 
     case (SHOOT_FIX2_RP)
       call evaluate_solution_rp(r_ratio, h_center, F_rp, rho0, ee)
+      if (trim(FIX2)=='neutral') call accept_neutral_reference()
       call to_solver_coord_rp(r_ratio, x_rp)
       er = abs(F_rp)
       if (solver_state_rp%has_jacobian .and. er > prev_er_rp) &
@@ -307,6 +332,7 @@ contains
 
     case (SHOOT_2D)
       call evaluate_solution(h_center, r_ratio, F, rho0, ee, er)
+      if (trim(FIX2)=='neutral') call accept_neutral_reference()
       call to_solver_coords(h_center, r_ratio, x)
 
       if (solver_state%has_jacobian) then

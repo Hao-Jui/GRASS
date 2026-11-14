@@ -1,11 +1,14 @@
 # Neutral-mode solvers
 
-Status: component implementation, 2026-11-13. Pure Fortran trial functions,
-energy projection and projected-mode continuation are implemented, with
-shared derivative/LAPACK support and explicit central shooting integration.
-The Einstein-fluid metric BVP, physical eigenfunction reconstruction and
-stellar neutral benchmarks remain unfinished. `FIX2="neutral"` stops before
-shooting initialization while that physical solver is unavailable.
+Status: physical two-field implementation, 2026-11-13. Pure Fortran metric and
+fluid responses, energy projection, normalized eigenfunctions and physical
+residuals are integrated with central shooting. N=1,m=3 Newtonian and
+relativistic benchmarks, spatial/trial refinement and a fixed-mass search pass.
+The m=4,5 relativistic thresholds disagree with the published values beyond
+their quoted accuracy; m=2 passes the local conservation checks with 28 trials
+but lacks Newtonian branch identification and misses the published threshold. Those
+branches remain uncertified. Measurements and limits are in
+[physical_fmode.md](../records/neutral/physical_fmode.md).
 The owner requires direct integration with GRASS's existing infrastructure;
 background, EOS, grid and linear-algebra services retain their current owners.
 The production entry is `run_task=shoot`, `FIX2="neutral"` in the existing
@@ -28,6 +31,7 @@ src/neutral/
   nonaxisymmetric/
     trial_functions_mod.f90
     stationary_metric_mod.f90
+    stationary_f_mode_mod.f90
     energy_projection_mod.f90
     f_mode_continuation_mod.f90
   axisymmetric/
@@ -42,11 +46,13 @@ tests/neutral/
   test_neutral_derivatives.f90
   test_neutral_dispatch.f90
   test_neutral_dispatch.sh
+  test_stationary_metric.f90
+  physical_f_mode_driver.f90
+  test_physical_f_mode.sh
 ```
 
-The trial, projection, continuation, constraint and result modules exist;
-the metric and axisymmetric filenames describe later responsibilities, not
-empty modules to create in advance. The new code owns perturbation equations, constraints, boundary
+The nonaxisymmetric files exist; the axisymmetric filenames describe later
+responsibilities, not empty modules to create in advance. The new code owns perturbation equations, constraints, boundary
 conditions, trial projection, mode continuation, residuals and mode results.
 It does not own a second equilibrium engine or numerical utility library.
 The `axisymmetric/` source and test subtrees are deferred; do not create their
@@ -75,14 +81,15 @@ Newton/Broyden iteration, Jacobian construction and sequence controls remain
 responsible for equilibrium searches.
 
 Both FIX2 evaluation routes now call `evaluate_neutral_constraint` explicitly
-for `"neutral"`. `shoot_v2` first calls `require_neutral_solver`, which reports
-the unavailable metric BVP and stops. It rejects m=0 as deferred and rejects
+for `"neutral"`. `shoot_v2` first calls `require_neutral_solver`. It rejects m=0 as deferred and rejects
 unsupported theories, rotation laws, model families and shooting choices.
 The neutral selection no longer falls through to the Kepler residual.
-Do not use this component implementation to obtain a critical star.
+An unseeded solve selects a candidate by overlap with the leading trial
+function; its success status alone does not certify f-mode identity. Establish
+that identity using a Newtonian benchmark and linked continuation references.
 
-The common entry point is in `neutral_constraint_mod`. Its future physical
-implementation must consume the converged background read-only; both
+The common entry point is in `neutral_constraint_mod`. Its physical
+implementation consumes the converged background read-only; both
 equilibrium/residual evaluation routes call it after `rotation_solver` and
 the required analysis:
 
@@ -104,8 +111,8 @@ the required analysis:
   combination. Never report neutrality when that constraint was not evaluated. Extensions
   for the exact nonrotating radial benchmark are deferred with m=0.
 
-When the metric BVP is ready, the common entry will dispatch only to the
-stationary nonaxisymmetric solver for m>0; it already rejects m=0 as deferred.
+The common entry dispatches to the stationary nonaxisymmetric solver for m>0
+and rejects m=0 as deferred.
 After the f-mode solver is complete, extend it to the displacement formulation; its
 scalar will target the tracked physical `omega_F**2=0`. Return a dimensionless,
 continuous signed branch residual, normalized mode and physical residuals,
@@ -135,8 +142,10 @@ Neutral tests link `grass_ci_lib` and use `tests/CI/para_panel.f90`. Extend the
 existing executable and test harness; no separate infrastructure library or
 independently configured equilibrium executable is needed.
 
-The current component equations, independent checks and unfinished metric
-conventions are recorded in [records/neutral/README.md](../records/neutral/README.md).
+The original component equations and checks are recorded in
+[records/neutral/README.md](../records/neutral/README.md); the implemented tensor
+choice and physical validation are in
+[records/neutral/physical_fmode.md](../records/neutral/physical_fmode.md).
 Generalized nonsymmetric eigenvalues supply a signed projected residual;
 weighted delta_U overlap fixes its branch and phase, with SVD rank diagnostics.
 That algebraic match alone does not establish f-mode identity or neutrality.

@@ -103,6 +103,8 @@ contains
       overlaps(i) = min(1._wp,abs(dot_product(field/field_norm,ref)))
     end do
     mode%status = NEUTRAL_COMPLEX_BRANCH
+    mode%candidate_values=values
+    mode%candidate_overlaps=overlaps
     if (maxval(overlaps) < 0._wp) return
     best = maxloc(overlaps,dim=1)
     mode%overlap = overlaps(best)

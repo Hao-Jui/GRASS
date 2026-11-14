@@ -14,5 +14,6 @@ module neutral_result_mod
     real(wp) :: singular_ratio = huge(1._wp)
     real(wp) :: overlap = 0._wp
     real(wp), allocatable :: coefficients(:), delta_U(:)
+    real(wp), allocatable :: candidate_values(:), candidate_overlaps(:)
   end type projected_mode
 end module neutral_result_mod

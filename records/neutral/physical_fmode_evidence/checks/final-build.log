@@ -1,0 +1,22 @@
+[  0%] Building Fortran object CMakeFiles/grass_lib.dir/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90.o
+[  3%] Building Fortran object CMakeFiles/grass_lib.dir/src/neutral/neutral_constraint_mod.f90.o
+[  3%] Linking Fortran static library /Users/horay/ptmp/GRASS/bin/libgrass.a
+ranlib: warning: 'libgrass.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(lapack_interfaces_mod.f90.o)' has no symbols
+[ 96%] Built target grass_lib
+[100%] Linking Fortran executable grass
+[100%] Built target grass
+[  3%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/neutral/neutral_constraint_mod.f90.o
+[  6%] Linking Fortran static library libgrass_ci.a
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+[ 93%] Built target grass_ci_lib
+[ 96%] Linking Fortran executable physical_f_mode_driver
+[100%] Built target physical_f_mode_driver
+[ 96%] Built target grass_ci_lib
+[100%] Linking Fortran executable test_neutral_dispatch
+[100%] Built target test_neutral_dispatch
