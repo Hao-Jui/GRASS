@@ -1,5 +1,29 @@
 # Development handoff
 
+## 2026-11-14 — TOV start roughness fixed: interp uniform-grid shortcut
+
+Cause: toolkit_mod interp took its uniform-grid index shortcut when only the
+first two cells matched, then used nint(xb/ds)+1 for the whole array. TOV
+samples (sphere_mod:46-48) start with two equal 6-step cells, then alternate
+5/6 RK steps (mean 5.56), so near the surface the stencil sat ~133 nodes (8%)
+inside the star (index 1667 vs ~1800 at RDIV=1800). The equispaced-weight
+blend over that far stencil was the surface zigzag (gss ~800); RDIV=6400
+widened the 5/6 mismatch, hence the worse result. Fix: shortcut requires
+uniform spacing end to end and offsets by xp(1). Uniform callers are
+bit-identical (8000 interp values on the s-grid and a stride-16 subgrid, old vs
+new lib). Exact per-stencil weights were tried and dropped: gss and alpha
+within ~1% of the index-only fix, same 0.90 s start; kept as a `shortcut:`
+note (equispaced weights on jittered TOV nodes ~1e-5 accurate).
+Local panel (res=1600, SHOOT_2D): starting model converges in 0.89 s, max
+|alpha| 0.47 (was 45), peak RSS 171 MB; shooting then stops after 19 Newton
+steps with "neutral: shooting stalled without a certified neutral model"
+(separate, not investigated). Tests: new test_interp (15 asserts; the old
+routine fails 10). Full ctest: test_gr_uryu GH M4/M^5 moved 3.51e-4
+(|dM4| 2.4e-5 < its fit spread 2.7e-5 at HEAD, 6.4e-5 now; bulk properties
+1e-7..5e-6), M4 reference re-pinned, tolerance unchanged. test_st_uniform and
+test_st_uniform_r07 fail identically at HEAD (diverged at iteration 1,
+rho(2,1)~-1.4e3): pre-existing, not investigated.
+
 ## 2026-11-14 — Local panel crash under SHOOT_2D: rotating start fails at res=1600
 
 Local panel (MPA1, uniform, res=1600 -> 3201x41, SHOOT_2D) stops with
@@ -18,9 +42,8 @@ starting model converges; res=400 fails with "Omega can't be found". Pre-neutral
 commit 419fe5a with the same panel crashes identically: not a regression.
 Refuted: coarse TOV grid as the roughness source. RDIV=6400 (> SDIV) makes
 near-surface gss ~10x larger (-7200, 7400) and stops earlier with "alpha
-fails". Open: origin of the near-surface gama roughness in the TOV start
-(near-surface EOS/TOV jitter or interp stencil switching, sphere_mod:46-48);
-reopen when a high-resolution rotating start is needed without a regrid.
+fails". Origin of the roughness resolved the same day: interp index shortcut
+(entry above).
 
 ## 2026-11-14 — src/neutral reformatted to house style; no code change
 

@@ -8,6 +8,8 @@
 !   bary_w(j) = (-1)^(j+4) / ((4+j)! * (4-j)!)  =  C(8, j+4) * (-1)^(j+4) / 8!
 ! whichi are independent of h and stencil position.
 ! Cost: O(2N+1) per evaluation vs O((2N+1)^2) for naive Lagrange.
+! shortcut: on non-uniform nodes (TOV samples) bary_w is ~1e-5 accurate, not exact;
+! compute per-stencil weights if a non-uniform caller needs more.
 module toolkit_mod
   use precision_mod, only: wp
   use precision_mod, only: wp
@@ -192,8 +194,10 @@ contains
 
     if (np >= 3) then
       ds_uniform = xp(2) - xp(1)
-      if (abs((xp(3) - xp(2)) - ds_uniform) < epsilon(ds_uniform) * abs(ds_uniform)) then
-        n_nearest_pt = min(np, max(1, nint(xb / ds_uniform) + 1))
+      if (abs((xp(3) - xp(2)) - ds_uniform) < epsilon(ds_uniform) * abs(ds_uniform) .and. &
+          abs((xp(np) - xp(1)) - real(np - 1, wp) * ds_uniform) <= &
+          4.0_wp * real(np, wp) * epsilon(ds_uniform) * abs(xp(np) - xp(1))) then
+        n_nearest_pt = min(np, max(1, nint((xb - xp(1)) / ds_uniform) + 1))
       else
         n_nearest_pt = minloc(abs(xb - xp), 1)
       end if
