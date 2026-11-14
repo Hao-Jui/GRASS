@@ -101,8 +101,9 @@ tolerance** against `tests/reference/test_<name>.ref`.
 | `test_restart` | round-trip of `Res/res.rst` (writer ↔ reader unit consistency) |
 
 Scalar–tensor tests compare `Cont/properties_st.dat`; their references omit
-the GH moments (undefined with a scalar field), T/W and the slow-rotation
-moment of inertia. Every integration test runs through
+the GH moments (undefined with a scalar field) and the slow-rotation moment of
+inertia. T/W uses |W| = M_p + T − M with M_p the Jordan-frame matter energy plus
+the scalar-field energy. Every integration test runs through
 `tests/run_regression.sh`, which deletes the properties file before the solve.
 
 Each test sets its model-specific `eos_file`, `active_theory`, `solver_type`,

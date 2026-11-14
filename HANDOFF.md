@@ -1,5 +1,35 @@
 # Development handoff
 
+## 2026-11-14 — ST alpha-equation scalar term fixed; scalar-tensor T/W derived
+
+alpha equation: wolfram/verify_st_alpha_equation.wls derives d alpha/d mu from
+R_{r th} and R_rr - R_{th th}/r^2 with R_mn ~ 2 f_m f_n. GR part equals the
+code identically (validates the map); exact scalar part is
+-inv_denom (numer (X^2 - m1 Y^2) - 2 m1 (1+Gr) X Y), X = s1 ss, Y = sm. The old
+temp9 (spin_integration_mod update_alpha_potential) had the cross term with the
+wrong sign and without inv_denom. Fixed. Rotating ST only (GR has f = 0;
+spherical skips the alpha update). Effect, B=30 r=0.7: phi0 -4.6e-4, radii
++5e-4, ADM -1.5e-4; Ham L2 5.77e-2 -> 4.60e-2 (flat 401/801); B=500 Ham
+1.6e-2/2.4e-2 -> 4.6e-3/1.3e-2 (401/801).
+T/W: the GR |W| = M_p + T - M used M_p with A^4 and no scalar energy; at B=50
+(r=0.7) M_p ~ M and T/W = 1.21. ST version: M_p = Jordan-frame matter proper
+energy int A^3 e u^t sqrt(-g) + E_phi, E_phi = int (|grad phi|^2 + 2V)/(8 pi)
+sqrt(gamma) (same rho_phi as constraint_mod:60); A^3 factor, integrand and
+Jacobians checked in wolfram/verify_st_binding_energy.wls. Implemented in
+analysis_mod mass_radius (mass_p, its only use is the five T/W sites, none of
+which changed). Measured alternatives, r=0.7: GR formula 0.121/1.21/0.19/0.14
+at B=30/50/100/500; Einstein A^4 + E_phi 0.10/0.17/0.48/8.9; adopted
+0.0849/0.0741/0.0766/0.0883, GR limit exact, 401-vs-801 <= 9e-5.
+GR properties of test_gr_uniform/constj/uryu are bit-identical to the
+pre-change build. test_st_uniform.ref re-pinned (alpha fix moved it beyond
+1e-4) and now includes T/W; test_st_spherical unchanged. ctest 35/35.
+Open: rotating Ham residual is surface-localised in all rotating models (GR
+SDIV 801: ham ~1.6 at s~0.14, mu~0.43); at B=50 it grows 3 -> 27 (401 -> 801,
+s~0.40, mu~0.3-0.4) while bulk agrees to 5e-5. The Ham L2 weight
+s^2/(1-s)^4 is not the cause (last radial points carry 1e-29 of the sum).
+Near-GR rotating starts still fail (B=1 no burn diverges; B=10 after burn:
+"r_e cannot be found").
+
 ## 2026-11-14 — ST regression tests redesigned
 
 The two ST integration tests were duplicates (OneModel at the CI ratio 0.7)

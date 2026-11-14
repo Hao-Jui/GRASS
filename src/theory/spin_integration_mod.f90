@@ -530,8 +530,9 @@ contains
         temp6 = s1 * m1 * ((rs + gs) * (rm + gm) / 2.0_wp + gsm + gs * gm) * one_plus_s1dgs
         temp7 = s1 * mu_m * gs * one_plus_s1dgs
         temp8 = m1 * e_cache * e_cache
-        temp9 = -inv_denom * numer_m * ((s1 * ss)**2 - m1 * sm**2) &
-          - 2.0_wp * m1 * s1 * one_plus_s1dgs * sm * ss
+        ! Scalar terms from R_mn ~ 2 f_m f_n (wolfram/verify_st_alpha_equation.wls).
+        temp9 = -inv_denom * (numer_m * ((s1 * ss)**2 - m1 * sm**2) &
+          - 2.0_wp * m1 * s1 * one_plus_s1dgs * sm * ss)
 
         da_dm(s,m) = -(rm + gm) / 2.0_wp &
           - inv_denom * ((temp3 - gmm - temp4) * numer_m / 2.0_wp &

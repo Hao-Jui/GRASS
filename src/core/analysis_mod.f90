@@ -9,16 +9,18 @@ subroutine mass_radius()
                       B_coup, mphi_r, pi, KAPPA, C, G, MSUN, &
                       v_plus, v_minus, V_rr_p, V_rr_m, output
   use toolkit_mod, only: interp, deriv_s_1d, integrate_profiles
+  use spin_derivatives_mod, only: deriv_s_sub, deriv_m_sub
   implicit none
   integer :: s, j
   integer, dimension(MDIV) :: s_peak_idx
   real(wp) :: s1
-  real(wp), dimension(MDIV,6) :: mu_integrand_buffer
-  real(wp), dimension(SDIV) :: mass_weight, ang_weight
-  real(wp), dimension(SDIV) :: d_m, d_m0, d_ms, d_mp, d_j, d_t
-  real(wp), dimension(SDIV,MDIV) :: rho_0
-  real(wp), dimension(SDIV,6) :: integrand_buffer
-  real(wp), dimension(6) :: integral_results, mu_results
+  real(wp), dimension(MDIV,8) :: mu_integrand_buffer
+  real(wp), dimension(SDIV) :: mass_weight, ang_weight, grad_weight
+  real(wp), dimension(SDIV) :: d_m, d_m0, d_ms, d_mp, d_j, d_t, d_ev, d_eg
+  real(wp), dimension(SDIV,MDIV) :: rho_0, dphi_s, dphi_m
+  real(wp), dimension(SDIV,7) :: integrand_buffer
+  real(wp), dimension(8) :: mu_results
+  real(wp), dimension(7) :: integral_results
   real(wp), dimension(MDIV) :: sqr1mmu2
   real(wp) :: j_local
   logical :: use_scalar ! local snapshot of the flag
@@ -58,6 +60,8 @@ subroutine mass_radius()
   do j = 1, MDIV
     s_peak_idx(j) = maxloc(sphi(:,j), dim=1)
   enddo
+  call deriv_s_sub(sphi, dphi_s)
+  call deriv_m_sub(sphi, dphi_m)
 
   do s = 1, SDIV
     block
@@ -86,11 +90,18 @@ subroutine mass_radius()
                                   ( 1.0_wp + vel_safe + 2.0_wp * sqrlf * s1 * sqr1mmu2 * r_e * ww_t(:,s) * e_mr ) &
                                   + 2.0_wp*pressure_t(:,s) * acoup4 - vphi / (2.0_wp*pi) )
       mu_integrand_buffer(:,2) = ehgr * rho_0_t(:,s) * acoup3 / sqrt(1.0_wp-vel_safe)
-      mu_integrand_buffer(:,3) = ehgr * energy_t(:,s) * acoup4 / sqrt(1.0_wp-vel_safe)
+      ! Jordan-frame proper energy (A^3); A^4 would count the scalar coupling as matter.
+      mu_integrand_buffer(:,3) = ehgr * energy_t(:,s) * acoup3 / sqrt(1.0_wp-vel_safe)
       mu_integrand_buffer(:,4) = sqr1mmu2 * exp(2.0_wp*alpha_t(:,s) + gama_t(:,s) - rho_t(:,s)) * &
                                 (energy_t(:,s) + pressure_t(:,s)) * acoup4 * sqrlf * invlf
       mu_integrand_buffer(:,5) = mu_integrand_buffer(:,4) * omg_t(:,s)
       mu_integrand_buffer(:,6) = mu_integrand_buffer(:,2) * mask_sphi
+      ! Scalar-field energy rho_phi sqrt(gamma), rho_phi = (|grad phi|^2 + 2 V)/(8 pi)
+      ! (wolfram/verify_st_binding_energy.wls): potential part and r^2-free gradient part.
+      mu_integrand_buffer(:,7) = ehgr * vphi / (4.0_wp*pi)
+      mu_integrand_buffer(:,8) = exp((gama_t(:,s) - rho_t(:,s))/2.0_wp) * &
+                                ((s_gp(s)*(1.0_wp-s_gp(s))/real(s_pwr, wp) * dphi_s(s,:))**2 + &
+                                 (1.0_wp - mu**2) * dphi_m(s,:)**2) / (8.0_wp*pi)
       call integrate_profiles(mu, mu_integrand_buffer, mu_results)
       d_m(s)  = mu_results(1)
       d_m0(s) = mu_results(2)
@@ -98,11 +109,14 @@ subroutine mass_radius()
       d_mp(s) = mu_results(3)
       d_j(s)  = mu_results(4)
       d_t(s)  = mu_results(5)
+      d_ev(s) = mu_results(7)
+      d_eg(s) = mu_results(8)
     end block
   enddo
 
   mass_weight = (s_gp(:)/(1.0_wp-s_gp(:)))**(3*s_pwr-1) / (1.0_wp-s_gp(:))**2 * real(s_pwr, wp)
   ang_weight  = (s_gp(:)/(1.0_wp-s_gp(:)))**(4*s_pwr-1) / (1.0_wp-s_gp(:))**2 * real(s_pwr, wp)
+  grad_weight = (s_gp(:)/(1.0_wp-s_gp(:)))**(s_pwr-1) / (1.0_wp-s_gp(:))**2 * real(s_pwr, wp) / r_e**2
 
   integrand_buffer(:,1) = mass_weight * d_m(:)
   integrand_buffer(:,2) = mass_weight * d_m0(:)
@@ -110,13 +124,15 @@ subroutine mass_radius()
   integrand_buffer(:,4) = mass_weight * d_mp(:)
   integrand_buffer(:,5) = ang_weight  * d_j(:)
   integrand_buffer(:,6) = ang_weight  * d_t(:)
+  integrand_buffer(:,7) = mass_weight * d_ev(:) + grad_weight * d_eg(:)
 
   call integrate_profiles(s_gp, integrand_buffer, integral_results)
 
   Mass    = integral_results(1) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
   mass_0  = integral_results(2) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
   mass_s  = integral_results(3) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
-  mass_p  = integral_results(4) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
+  ! Proper (non-gravitational) energy for |W| = M_p + T - M: matter plus scalar field.
+  mass_p  = (integral_results(4) + integral_results(7)) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
   j_local = integral_results(5) * 4.0_wp * pi * kappa * C**3 * r_e**4 / G
   T_kin   = integral_results(6) * 2.0_wp * pi * sqrt(kappa) * C**2 * r_e**4 / G
   Omega_K = Kepler()
