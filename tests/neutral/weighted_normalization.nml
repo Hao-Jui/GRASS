@@ -1,4 +1,4 @@
 &f_mode_test
- m_mode=2,epsilon_bar=.34,axis_ratio=.73,n_s=201,n_mu=8,j_max=5,k_max=3,
+ m_mode=2,epsilon_bar=.34,axis_ratio=.73,SDIV=401,MDIV=41,j_max=5,k_max=3,
  do_shoot=.false.,mode_file='Cont/neutral_weighted_normalization.dat'
 /

@@ -1,5 +1,5 @@
 &f_mode_test
- epsilon_bar=0.34, axis_ratio=0.8108530252, n_s=201, n_mu=8, j_max=4, k_max=2,
+ epsilon_bar=0.34, axis_ratio=0.8113479243, SDIV=401, MDIV=41, j_max=4, k_max=2,
  do_shoot=.false.,target_mass=0,mode_file='Cont/neutral_relativistic.dat',
  expected_tw=0.0455,expected_omega=0.296,benchmark_tol=0.015
 /

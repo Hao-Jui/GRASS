@@ -33,13 +33,13 @@ module stationary_f_mode_mod
 
 contains
 
-  subroutine solve_stationary_f_mode(m_mode, n_s, n_mu, j_max, k_max, reference_coefficients, min_overlap, result)
-    use para_mod, only: SDIV, MDIV, s_pwr, s_gp, background_mu => mu, DS, r_e, Omega_e, &
+  subroutine solve_stationary_f_mode(m_mode, j_max, k_max, reference_coefficients, min_overlap, result)
+    use para_mod, only: SDIV, MDIV, s_pwr, s_gp, background_mu => mu, r_e, Omega_e, &
       gama, rho, alpha, ww, h_center, r_ratio, enthalpy_min, mass, mass_0, T_kin, mass_p, eos_file, &
       neutral_surface_density_tol, n_PT
     use eos_mod, only: pe_at_h, p_at_e_dual
     use ad_mod, only: dual, dual_var
-    integer, intent(in) :: m_mode, n_s, n_mu, j_max, k_max
+    integer, intent(in) :: m_mode, j_max, k_max
     real(wp), intent(in) :: reference_coefficients(:), min_overlap
     type(physical_mode), intent(out) :: result
     type(stationary_point), allocatable :: points(:,:)
@@ -56,12 +56,14 @@ contains
     real(wp) :: q(4,6), hj(6), lj(6), uj(3), coefficient(2,2,6), zero(6), hh, tt
     real(wp) :: sn, norm_u, log_h, theta_factor, estimated_bytes, projected_surface
     real(wp) :: ep_floor, p_floor, ep_center, p_center, value, rhs_norm
-    real(wp) :: eq_sum(4,4), eq_norm(4,4), gscale(4), spacing
+    real(wp) :: eq_sum(4,4), eq_norm(4,4), gscale(4)
     complex(wp) :: equations(4,4), velocity(4)
     integer, allocatable :: piv(:)
-    integer :: i, j, k, b, c, ii, jj, row, col, idx, n, nt, np, stride, status, info, field, term, band
-    integer :: radial_reach
+    integer :: i, j, k, b, c, ii, jj, row, col, idx, n, nt, np, status, info, field, term, band
+    integer :: radial_reach, n_s, n_mu
 
+    n_s = SDIV
+    n_mu = MDIV-1
     result%m_mode = m_mode
     result%n_s = n_s
     result%n_mu = n_mu
@@ -71,8 +73,8 @@ contains
     if (m_mode < 2 .or. m_mode > 5 .or. .not. ieee_is_finite(min_overlap)) return
     if (min_overlap <= 0._wp .or. min_overlap > 1._wp) return
     if (.not. all(ieee_is_finite(reference_coefficients))) return
-    if (n_s < 9 .or. n_mu < 2 .or. n_mu > 32 .or. n_s > SDIV .or. s_pwr /= 1) return
-    if (mod(SDIV-1, n_s-1) /= 0 .or. r_e <= 0._wp .or. Omega_e <= 0._wp) return
+    if (n_s < 9 .or. n_mu < 2 .or. s_pwr /= 1) return
+    if (r_e <= 0._wp .or. Omega_e <= 0._wp) return
     if (min(j_max, k_max) < 0 .or. j_max > 8 .or. k_max > 4) return
     result%message = 'Surface density discontinuities and phase transitions require interface terms'
     if (n_PT > 0) return
@@ -92,9 +94,7 @@ contains
     allocate(s(n_s), gx(2*n_mu), gw(2*n_mu), wm(n_mu), ws(n_s), identity(n_s,n_s), &
       Dr(n_s,n_s), Drr(n_s,n_s), Dz(n_mu,n_mu), Dzz(n_mu,n_mu), Dt(n_mu,n_mu), Dtt(n_mu,n_mu), &
       Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu), radial_scale(n_s))
-    stride = (SDIV-1)/(n_s-1)
-    s = s_gp(1:SDIV:stride)
-    spacing = s(2)-s(1)
+    s = s_gp
     allocate(result%r(n_s), result%mu(n_mu), result%support(n_s,n_mu))
     result%r = r_e*s/(1._wp-s)
     call gauss_legendre(2*n_mu, gx, gw)
@@ -122,11 +122,8 @@ contains
     end do
     call integrate_profiles(s, identity, ws)
     do i = 1, n_s
-      ! Shared stencil uses the equilibrium DS; rescale for its uniform subset.
       call deriv_s_and_ss_1d(identity(:,i), Dr(:,i), Drr(:,i))
     end do
-    Dr = Dr*(DS/spacing)
-    Drr = Drr*(DS/spacing)**2
     do i = 1, n_s
       radial_scale(i) = (1._wp-s(i))**2/r_e
       Drr(i,:) = radial_scale(i)**2*Drr(i,:)-2._wp*(1._wp-s(i))**3/r_e**2*Dr(i,:)

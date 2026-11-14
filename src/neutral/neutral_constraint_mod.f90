@@ -15,7 +15,7 @@ contains
 
   integer function neutral_request_status() result(status)
     use para_mod, only: neutral_m, active_theory, THEORY_GR, model_family, MODEL_NS, &
-      solver_type, shooting, SHOOT_2D, neutral_sdiv, neutral_mdiv, neutral_j_max, neutral_k_max, s_pwr, &
+      solver_type, shooting, SHOOT_2D, SDIV, MDIV, neutral_j_max, neutral_k_max, s_pwr, &
       neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol, neutral_surface_density_tol, &
       neutral_equilibrium_tol, FIX1
 
@@ -27,7 +27,7 @@ contains
     if (trim(solver_type) /= 'uniform') return
     if (shooting /= SHOOT_2D) return
     if (trim(FIX1) /= 'M_goal' .and. trim(FIX1) /= 'Mb_goal') return
-    if (s_pwr /= 1 .or. neutral_sdiv < 9 .or. neutral_mdiv < 2 .or. neutral_mdiv > 32) return
+    if (s_pwr /= 1 .or. SDIV < 9 .or. MDIV < 3) return
     if (min(neutral_j_max, neutral_k_max) < 0 .or. neutral_j_max > 8 .or. neutral_k_max > 4) return
     if (.not. all(ieee_is_finite([neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol]))) return
     if (neutral_min_overlap <= 0._wp .or. neutral_min_overlap > 1._wp) return
@@ -55,8 +55,7 @@ contains
   end subroutine require_neutral_solver
 
   subroutine evaluate_neutral_constraint(residual)
-    use para_mod, only: neutral_m, neutral_sdiv, neutral_mdiv, neutral_j_max, neutral_k_max, &
-      neutral_min_overlap, h_center
+    use para_mod, only: neutral_m, neutral_j_max, neutral_k_max, neutral_min_overlap, h_center
     use eos_mod, only: e_at_h, p_at_e_dual
     use ad_mod, only: dual, dual_var
     real(wp), intent(out) :: residual
@@ -68,8 +67,8 @@ contains
     if (.not. ieee_is_finite(central_pressure%der) .or. central_pressure%der <= 0._wp) &
       error stop 'neutral: central adiabatic scale must be finite and positive'
     if (.not. allocated(reference_coefficients)) allocate(reference_coefficients(0))
-    call solve_stationary_f_mode(neutral_m, neutral_sdiv, neutral_mdiv, neutral_j_max, neutral_k_max, &
-      reference_coefficients, neutral_min_overlap, last_neutral_mode)
+    call solve_stationary_f_mode(neutral_m, neutral_j_max, neutral_k_max, reference_coefficients, &
+      neutral_min_overlap, last_neutral_mode)
     if (last_neutral_mode%status /= NEUTRAL_OK) then
       write(*,'(A,I0,2A)') 'neutral: status ', last_neutral_mode%status, '; ', trim(last_neutral_mode%message)
       error stop 'neutral: stationary Einstein-fluid solve failed'
@@ -79,7 +78,7 @@ contains
   end subroutine evaluate_neutral_constraint
 
   subroutine reset_neutral_reference()
-    use para_mod, only: neutral_reference_file, neutral_m, neutral_sdiv, neutral_mdiv, neutral_j_max, &
+    use para_mod, only: neutral_reference_file, neutral_m, SDIV, MDIV, neutral_j_max, &
       neutral_k_max, neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol, &
       neutral_surface_density_tol, neutral_equilibrium_tol, eos_file
     character(len=8192) :: line
@@ -90,7 +89,7 @@ contains
     allocate(reference_coefficients(0))
     minimum_overlap = 1._wp
     write(*,'(A,5I6)') 'neutral: m, radial, angular, j_max, k_max: ', &
-      neutral_m, neutral_sdiv, neutral_mdiv, neutral_j_max, neutral_k_max
+      neutral_m, SDIV, MDIV-1, neutral_j_max, neutral_k_max
     write(*,'(A,3ES14.5)') 'neutral: overlap, linear tolerance, conservation tolerance: ', &
       neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol
     write(*,'(2A)') 'neutral: continuation reference: ', trim(neutral_reference_file)
