@@ -1,5 +1,53 @@
 # Development handoff
 
+## 2026-11-14 — Neutral grid = SDIV x (MDIV-1); neutral grid knobs removed (7dcdc81); MPA1 m=2 still refused
+
+Owner: same N_r as the background, N_theta = MDIV-1. `solve_stationary_f_mode`
+drops its n_s/n_mu arguments and sets n_s = SDIV, n_mu = MDIV-1
+(stationary_f_mode_mod.f90:36,65-66); radial nodes = s_gp, so the subset stride,
+the DS/spacing rescale and the SDIV-divisibility check are deleted. Callers:
+neutral_constraint_mod.f90:71 and the physical driver. `neutral_request_status`
+now requires SDIV >= 9, MDIV >= 3 (neutral_constraint_mod.f90:30). The 32-ray cap
+(stationary_f_mode_mod.f90:74, neutral_constraint_mod.f90:30; added in 3743b44
+with no recorded rationale) is removed; the 8 GiB workspace refusal remains.
+Standing caveat (R2, arithmetic, not measured): at 40 rays the mu^2 barycentric
+matrices grow as N^2 (D_z, x11 vs 12 rays) and N^4 (D_zz, x123), rounding ~6e-10
+relative; pole-nearest ray theta 0.0299; sin^m similarity factors 1.1e3 (m=2),
+3.8e4 (m=3), 4.2e7 (m=5, above the 1.4e7 the old cap allowed). Detectors: metric
+backward residual, Euler, normalization (bar 1e-8), continuity, SF98 benchmark.
+Panels: `tests/CI/para_panel.f90` and the owner's local `src/para_panel.f90` lost
+the line `integer :: neutral_sdiv = 201, neutral_mdiv = 8` (after `neutral_m`; no
+vim swap file at edit time). Driver namelist keys are now `SDIV`/`MDIV`; it also
+prints `PHYSICAL_LOCAL normalization, Euler`.
+Fixtures (background -> neutral): newtonian, relativistic, weighted 401x41 ->
+401x40; fixed_mass, reject_surface 201x21 -> 201x20. Re-pins: Newtonian axis
+.6847042183 -> .6844775902 (T/|W| .07968091 +0.61%, Omega_bar 6.700239e-5 +0.15%
+vs SF98); relativistic .8108530252 -> .8113479243 (T/|W| .04542949 -0.16%,
+Omega_bar .2953733 -0.21%); reject_surface tolerance .036 -> .0355 (j3k0:
+continuity .01998613, surface .06302781). fixed_mass passes: continuity .01868,
+surface .00689. Relativistic fixture at axis .8108530252, 401x12 -> 401x40:
+metric 1.95e-15 -> 3.20e-14, normalization 7.4e-16 -> 7.2e-16, Euler 8.2e-16 ->
+1.13e-15, continuity .01025 -> .01108. Neutral/physical rows 12/12 in 29.4 s;
+full ctest 35/35 in 41.2 s. Evidence: m2_mpa1_mb2_evidence/grid_c2_summary.log.
+H3 MPA1 m=2, Mb=2, res 200 (401x41 -> 401x40), j4k2, ACCURACY 1e-3
+(grid_h3_res200.log, grid_h3_panel.diff): root r_p/r_e .7182966 (401x12: .7164819),
+974.32 Hz, T/W .086305, h_c .2313811, ADM 1.795107; scaled lambda 2.88e-4,
+null 2.47e-7, metric 1.11e-13 (5.1e-15 at 12 rays), normalization 1.42e-15
+(1.45e-15), Euler 2.20e-15 (1.96e-15), continuity 7.70e-3 (8.32e-3), surface
+.0984 (.0735): refused, no res-400 run, fig:nodes model unchanged.
+Resources (measured, /usr/bin/time -l, one thread):
+| job | wall | peak RSS |
+|---|---|---|
+| 201x20, one background + one evaluation | 0.74 s | 122 MB |
+| 401x40, one background + one evaluation | 5.37 s | 803 MB |
+| fixed_mass shoot 201x20 | 5.95 s | 137 MB |
+| H3 MPA1 res 200, 13 evaluations | 71.9 s (5.5 s/eval) | 843 MB |
+Production res 1600 (3201x40), estimate only, not run: workspace formula 5.97 GiB
+(+ background, < 10 GiB cap); per evaluation DGBTRF 2.3e11 flops and the dense
+O(n_s^2 n_mu) `field_jets` matmul (stationary_f_mode_mod.f90:521-532) 2.0e11
+flops, i.e. the matmul is about half of the arithmetic; roughly 1-2 min per
+evaluation, 0.5-1 h per neutral shoot.
+
 ## 2026-11-14 — Free-surface Galerkin rows in the projected neutral problem (aa8c071); MPA1 m=2 surface defect 0.667 -> 0.118, still refused
 
 Code: `find_projected_mode` takes optional `constraints` and solves the pencil on

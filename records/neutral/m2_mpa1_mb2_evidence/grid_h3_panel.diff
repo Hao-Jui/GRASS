@@ -1,0 +1,28 @@
+8c8
+<   integer :: active_theory = THEORY_ST
+---
+>   integer :: active_theory = THEORY_GR
+31c31
+<   integer, parameter :: res  = 1600
+---
+>   integer, parameter :: res  = 200
+51c51
+<   integer :: shooting = SHOOT_FIX1_HC
+---
+>   integer :: shooting = SHOOT_2D
+53c53
+<   character(len=20) :: FIX2 = "chi_goal"
+---
+>   character(len=20) :: FIX2 = "neutral"
+55c55
+<   integer :: neutral_j_max = 3, neutral_k_max = 1
+---
+>   integer :: neutral_j_max = 4, neutral_k_max = 2
+138c138
+<   real(wp) :: r_ratio = 1.0_wp
+---
+>   real(wp) :: r_ratio = 0.72_wp
+178c178
+<   real(wp), parameter :: ACCURACY  = 1.e-5_wp
+---
+>   real(wp), parameter :: ACCURACY  = 1.e-3_wp

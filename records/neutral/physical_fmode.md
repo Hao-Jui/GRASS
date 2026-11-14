@@ -29,20 +29,24 @@ Use `run_task=shoot`, uniform GR neutron stars, `FIX2='neutral'`:
   surface energy density above `neutral_surface_density_tol` times the central
   value are refused. Self-bound surfaces need explicit interface terms.
 
-As of 2026-11-14 (aa8c071), the Newtonian and relativistic test fixtures
-evaluate the physical operator on fixed backgrounds at the constrained
-(surface-row) neutral axis ratios .6847042183 and .8108530252, located by
-secant (`m2_mpa1_mb2_evidence/rows_n1_summary.log`); they no longer search
-fixed-enthalpy neutral points. The earlier pins .6847342729/.8108517142 came
-from the unconstrained projection (`make-final.log` lines 48 and 52). The
-fixed-mass fixture continues to exercise the supported 2D root search.
-Historical fixed-enthalpy root measurements and every table below predate
-the surface rows and retain their original (unconstrained) scope. The
-surface-refusal fixture uses the m=3, ADM-mass-1.75 2D model at j3,k0
-(one surface row) with a test-only conservation tolerance of 0.036: continuity
-.02009629 passes and surface .06440509 fails. At j3,k1 the surface rows give
-continuity .01872613 > surface .00819978, so that space no longer isolates the
-surface guard.
+As of 2026-11-14 (7dcdc81), the neutral grid is SDIV x (MDIV-1): the
+background radial nodes and MDIV-1 positive Gauss roots of P_(2(MDIV-1)).
+Fixtures set the background through the driver namelist keys `SDIV`/`MDIV`.
+The Newtonian and relativistic fixtures (background 401x41, neutral 401x40)
+evaluate the physical operator on fixed backgrounds at the constrained neutral
+axis ratios .6844775902 and .8113479243, located by secant
+(`m2_mpa1_mb2_evidence/grid_c2_summary.log`); they no longer search
+fixed-enthalpy neutral points. Earlier pins: .6847042183/.8108530252 (surface
+rows, 401x12/201x8 neutral, aa8c071) and .6847342729/.8108517142
+(unconstrained, `make-final.log` lines 48 and 52). The fixed-mass fixture
+(background 201x21, neutral 201x20) continues to exercise the supported 2D
+root search. Historical fixed-enthalpy root measurements and every table below
+predate the surface rows and the background-resolution grid and retain their
+original scope. The surface-refusal fixture uses the m=3, ADM-mass-1.75 2D
+model at j3,k0 (one surface row), background 201x21, with a test-only
+conservation tolerance of 0.0355: continuity .01998613 passes and surface
+.06302781 fails. At j3,k1 the surface rows give continuity > surface, so that
+space does not isolate the surface guard.
 
 Surface rows (2026-11-14, aa8c071). The C33 boundary flux has weight e+P and
 the compression weight is (e+P)/cs^2; both vanish at a cold realistic surface,
@@ -87,12 +91,13 @@ the Euler solve analytically for the local continuity check. The metric
 operator is factored **once per background**, then all Eq94 trial RHSs are
 solved together through LAPACK DGBTRF/DGBTRS. It is not refactored per trial.
 
-Grid/BC choices: the existing uniform compactified radial stencil; positive
-P_(2n_mu) Gauss nodes; even polynomials in mu squared with sin(theta)^m axis
+Grid/BC choices: the background's uniform compactified radial nodes and stencil
+(n_s = SDIV); n_mu = MDIV-1 positive P_(2n_mu) Gauss nodes; even polynomials in mu squared with sin(theta)^m axis
 factors. The latter handles perturbation parity without applying a spherical
 background shortcut. h and Lhat vanish at centre/infinity. The tr equation
 contains no second radial derivative requiring another L boundary condition.
-Background fields use the existing nonuniform regrid routine. The shared
+Background fields use the existing regrid routine; its radial weights are the
+identity at the coinciding nodes, so only the angular transfer interpolates. The shared
 uniform-rotation Bernoulli relation supplies the oblate fluid support. C33
 uses Gauss integration fitted to that surface: for N=1, (e+p)/cs squared
 does not vanish there, so zero-padding a global quadrature loses surface
@@ -112,12 +117,13 @@ are equation/conservation guards applied and the mode written. Branch loss,
 singular Euler/operator matrices, invalid references, nonfinite output,
 physical guard failures, iteration limits and shooting stalls exit nonzero.
 
-Parameter additions in both panels: `neutral_sdiv`, `neutral_mdiv`,
-`neutral_j_max`, `neutral_k_max`, `neutral_min_overlap`, `neutral_linear_tol`,
-`neutral_conservation_tol`, `neutral_surface_density_tol`,
-`neutral_equilibrium_tol`, `neutral_mode_file`, `neutral_reference_file`.
+Parameters in both panels: `neutral_j_max`, `neutral_k_max`,
+`neutral_min_overlap`, `neutral_linear_tol`, `neutral_conservation_tol`,
+`neutral_surface_density_tol`, `neutral_equilibrium_tol`, `neutral_mode_file`,
+`neutral_reference_file`. The neutral grid has no knobs of its own (SDIV x
+(MDIV-1); the former neutral grid knobs were removed in 7dcdc81).
 All run choices are echoed. The production panel remains ignored/untracked;
-`tests/CI/para_panel.f90` is the tracked schema. Defaults are 201x8,8 trials,
+`tests/CI/para_panel.f90` is the tracked schema. Defaults are 8 trials,
 overlap .7,linear tolerance1e-8,conservation tolerance .05,EOS floor fraction
 1e-4,equilibrium tolerance1e-8. The default spaces are not a universal accuracy
 claim; the Newtonian benchmark needs the larger test configuration below.
