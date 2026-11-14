@@ -1,22 +1,22 @@
 # Scalar-tensor uniform rotation: MPA1, 401x41, central energy 0.8e15 g/cm^3,
 # axis ratio 0.7, coupling B 30, scalar mass 0.2 (scalarized branch).
-# Code output of 2026-11-14 after the alpha-equation scalar fix (resolution-stable
-# vs 801x41 to 1.3e-4), not validated independently. T/W uses the scalar-tensor
-# binding energy (Jordan-frame matter plus scalar-field energy). Omitted: GH moments
-# (undefined with a scalar field) and Slow rot. I (resolution-sensitive).
+# Code output of 2026-11-14 after the alpha-equation and massive-source fixes
+# (resolution-stable vs 801x41 to 1.2e-4), not validated independently. T/W uses
+# the scalar-tensor binding energy (Jordan-frame matter plus scalar-field energy).
+# Omitted: GH moments (undefined with a scalar field) and Slow rot. I.
      Central rho =   7.325401985E+14  g/cm^3   5.439781604E-04
   Central energy =   7.999999998E+14    g/cm^3
      Axial ratio =   7.000000000E-01
-   Central Omega =     990.151000979  Hz
-   Equator Omega =     990.151000979  Hz
-        ADM Mass =       1.581687982 M_o
-   Baryonic Mass =       1.732859925 M_o ( binding =  -1.511719426E-01 )
-   Ang. Momentum =       1.629470523   ( chi = 0.6513 )
+   Central Omega =     991.074925615  Hz
+   Equator Omega =     991.074925615  Hz
+        ADM Mass =       1.585923706 M_o
+   Baryonic Mass =       1.738109131 M_o ( binding =  -1.521854251E-01 )
+   Ang. Momentum =       1.638184652   ( chi = 0.6513 )
       Coupling B =   3.000000000E+01
      Scalar mass =   2.000000000E-01
-       varphi(0) =   5.250951596E-01
-      varphi_max =   5.250968692E-01
-    donutization =   6.056023084E-02
-             T/W =       0.084925832
-         Coord R =      12.339848747  km
-         Areal R =      14.853642705  km
+       varphi(0) =   5.232732637E-01
+      varphi_max =   5.232750142E-01
+    donutization =   6.119660007E-02
+             T/W =       0.085016415
+         Coord R =      12.334569115  km
+         Areal R =      14.855610061  km

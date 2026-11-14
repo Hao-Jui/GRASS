@@ -4,6 +4,7 @@ module constrain_mod
                       energy, pressure, sphi, mphi_r, B_coup, pi, has_scalar, velocity_sq, &
                       angular_collocation, COLLOCATION_UNI, w_mu, output
   use ope_eq_mod, only: laplacian_operator, gradient_vector
+  use spin_derivatives_mod, only: deriv_m_sub
   implicit none
   private
 
@@ -20,7 +21,7 @@ contains
     real(wp), dimension(SDIV,MDIV) :: ricci, ricci_lap, ricci_scal
     real(wp), dimension(SDIV,MDIV) :: psi4, gutt, gurr, twist, KK, rhoH, dphidphi, Vphi
     real(wp), dimension(SDIV) :: r_phys
-    real(wp), dimension(SDIV,MDIV) :: r2_2d, m1_2d
+    real(wp), dimension(SDIV,MDIV) :: r2_2d, m1_2d, inv_r2_2d, dlogPsi4_dmu
     real(wp), dimension(MDIV) :: mu_weights
     integer :: unit, ios, s, m
     type(gradient_vector) :: grad_logPsi4, grad_ww, grad_sphi, grad_alp
@@ -57,7 +58,13 @@ contains
     !KK = 0.5_wp * gurr / psi4 / max(lapsesq, 1.e-30_wp) * op%scal(grad_ww, grad_ww) &
     !   / max(r2_2d, 1.e-30_wp) / max(m1_2d, 1.e-30_wp)
     KK = 0.5_wp * gurr * exp(-2.0_wp * rho) * r2_2d * m1_2d * op%scal(grad_ww, grad_ww)
-    ham = ricci + KK - 16.0_wp * pi * rhoH * acoup4 - 2.0_wp * (dphidphi + 2.0_wp * Vphi)
+    ! 2 G_nn = ricci - KK + e^(-2 alpha) mu d_mu(gama - rho) / r^2
+    ! (wolfram/verify_hamiltonian_constraint.wls).
+    call deriv_m_sub(logPsi4, dlogPsi4_dmu)
+    inv_r2_2d = 0.0_wp
+    where (r2_2d > 1.e-30_wp) inv_r2_2d = 1.0_wp / r2_2d
+    ham = ricci - KK + gurr * spread(mu, dim=1, ncopies=SDIV) * dlogPsi4_dmu * inv_r2_2d &
+      - 16.0_wp * pi * rhoH * acoup4 - 2.0_wp * (dphidphi + 2.0_wp * Vphi)
 
     if (angular_collocation /= COLLOCATION_UNI) then
       mu_weights = w_mu

@@ -1,5 +1,29 @@
 # Development handoff
 
+## 2026-11-14 — KEH omega term, massive scalar source and Hamiltonian diagnostic fixed
+
+Fixes (audit defects 1, 2, 4): spin_integration_mod:526 omega_mu^2 term
+`(wwm*sg_ratio)**2`; :190-194 massive-scalar bracket
+0.5 (s1 gss + s1 gs + gmm) + 0.25 (s1^2 gs^2 + m1 gm^2) with the stored caches;
+constraint_mod Ham = ricci - KK + e^(-2 alpha) mu d_mu(gama-rho)/r^2 - sources.
+Checks (wolfram_run.sh, all exit 0): verify_st_alpha_equation.wls now covers the
+full alpha equation incl. omega (fixed code exact for GR and scalar; pre-fix
+temp1 and temp9 fail at 3 points), verify_massive_scalar_source.wls (fixed
+bracket exact, pre-fix fails), verify_hamiltonian_constraint.wls (fixed form
+exact, pre-fix ricci + KK fails). Scripts adapted from the audit's
+transcriptions after checking them against ope_eq_mod and the caches.
+Effects at SDIV 401: GR integration bulk properties move <= 7.2e-5 (uniform,
+uryu); constj GH omega30 6.4e-4, S3 3.3e-4, M4 1.2e-4 (S3, M4 reference lines
+re-pinned). Rotating GR Ham L2 6.05e-2 -> 3.35e-3 (uniform) and 4.31e-3
+(constj). ST rotating B=30 (test fixture): ADM +2.7e-3, J +5.4e-3, phi0
+-3.5e-3, donutization +1.1e-2, T/W +1.1e-3; Ham 4.7e-3 / 4.9e-3 (401/801),
+grids agree to 1.2e-4. ST spherical B=500: ADM +2.9e-4; Ham 1.2e-6 -> 2.2e-7
+(401 -> 801), grids agree to 2.1e-4. Both ST references re-pinned. ctest 35/35.
+Every Ham L2 value in the earlier 2026-11-14 entries used the pre-fix
+diagnostic. Still open: Kepler frame for ST (audit defect 3); rotating B=50
+Ham grows 4.1e-2 -> 1.43 (401 -> 801) while bulk agrees to 2.2e-4; near-GR
+rotating ST starts; analysis_mod:267-268 output-only scalar energy.
+
 ## 2026-11-14 — Independent audit of 4ff4e78 (Fable lane): changes confirmed, four older defects
 
 Brief: ~/.celephais/briefs/brief_grass_st_audit_fable_20261114.md. Auditor's
@@ -29,8 +53,8 @@ Defects found outside the commit, each checked here before recording:
    rotating GR Ham L2 6.05e-2 -> 3.36e-3 / 3.35e-3 / 3.24e-3 (SDIV 401/801/1601),
    spherical unchanged 7.2e-5. Diagnostic only.
 Minor: analysis_mod:267-268 exported scalar energy uses 2V twice and d/ds for
-the gradient (output only). None of the four is fixed yet; test_st_uniform's
-reference inherits defects 1-2.
+the gradient (output only). Defects 1, 2 and 4 are fixed in the entry above;
+3 (Kepler) and the minor output item remain open.
 
 ## 2026-11-14 — ST alpha-equation scalar term fixed; scalar-tensor T/W derived
 

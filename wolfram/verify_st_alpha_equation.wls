@@ -1,46 +1,58 @@
-(* Scalar-field terms of the KEH alpha equation.
-   Metric: ds^2 = -e^(g+p) dt^2 + e^(2a) (dr^2 + r^2 dth^2) + e^(g-p) r^2 sin^2 th (dph - w dt)^2,
-   with DEF scalar f: R_mn = 8 pi (T_mn - g_mn T/2) + 2 f_m f_n + 2 V g_mn.
-   alpha follows from R_{r th} and R_rr - R_{th th}/r^2; perfect-fluid and V terms cancel there.
-   Compares d alpha/d mu (w = 0) with spin_integration_mod update_alpha_potential:
-   GR part (temp3..temp7) validates the variable map, scalar part tests temp9.
-   2026-11-14: GR part exact; scalar part is -inv_denom (numer (X^2 - m1 Y^2) - 2 m1 (1+Gr) X Y).
-   The pre-fix temp9 had the cross term with the wrong sign and without inv_denom. *)
+(* KEH alpha equation, GR (with frame dragging) and DEF scalar terms, against a literal
+   transcription of spin_integration_mod update_alpha_potential (temp1..temp9), s_pwr = 1,
+   r = re s/(1-s), ww = re omega (scaled during the update).
+   Metric: ds^2 = -e^(ga+rho) dt^2 + e^(2 al) (dr^2 + r^2 dth^2) + e^(ga-rho) r^2 sin^2 th (dph - om dt)^2,
+   R_ab = 2 kk f_a f_b + 2 V g_ab + 8 pi (T_ab - T g_ab/2), kk = 1; the (rr - thth/r^2) and
+   (r th) parts of fluid and V vanish. Transcription from the 2026-11-14 independent audit.
+   2026-11-14: fixed code exact (GR and scalar); pre-fix temp9 (cross term sign, no inv_denom)
+   and pre-fix temp1 (extra s on the omega_mu^2 term) both fail. *)
 $HistoryLength = 0;
-xs = {t, r, th, ph};
-gg = g[r, th]; pp = p[r, th]; aa = a[r, th]; ff = f[r, th];
-met = DiagonalMatrix[{-Exp[gg + pp], Exp[2 aa], Exp[2 aa] r^2, Exp[gg - pp] r^2 Sin[th]^2}];
-inv = Inverse[met];
-chr = Table[Sum[inv[[i, l]] (D[met[[l, j]], xs[[k]]] + D[met[[l, k]], xs[[j]]] - D[met[[j, k]], xs[[l]]]), {l, 4}]/2,
-  {i, 4}, {j, 4}, {k, 4}];
-ric[j_, k_] := Sum[D[chr[[i, j, k]], xs[[i]]] - D[chr[[i, j, i]], xs[[k]]] +
-  Sum[chr[[i, i, l]] chr[[l, j, k]] - chr[[i, k, l]] chr[[l, j, i]], {l, 4}], {i, 4}];
-e1 = ric[2, 3] - 2 D[ff, r] D[ff, th];
-e2 = ric[2, 2] - ric[3, 3]/r^2 - 2 (D[ff, r]^2 - D[ff, th]^2/r^2);
-second = {Derivative[2, 0][a][r, th], Derivative[1, 1][a][r, th], Derivative[0, 2][a][r, th]};
-Print["second derivatives of a in e1, e2 (expect 0): ",
-  Simplify[{Coefficient[Expand[e1], #] & /@ second, Coefficient[Expand[e2], #] & /@ second}]];
-ar = Derivative[1, 0][a][r, th]; at = Derivative[0, 1][a][r, th];
-sol = Solve[{e1 == 0, e2 == 0}, {ar, at}];
-Print["number of solutions: ", Length[sol]];
-alphaTh = at /. First[sol];
-(* code variables: Gr = r g_r, Gm = g_mu, Grr = r d_r(r g_r), Gmm = d_mu((1-mu^2) g_mu), Grm = d_mu(r g_r),
-   Rr = r p_r, Rm = p_mu, X = r f_r, Y = f_mu; mu = cos th *)
-sn = Sqrt[1 - mu^2];
-rules = {
-  Derivative[1, 0][g][r, th] -> Gr/r, Derivative[0, 1][g][r, th] -> -sn Gm,
-  Derivative[2, 0][g][r, th] -> (Grr - Gr)/r^2, Derivative[0, 2][g][r, th] -> Gmm + mu Gm,
-  Derivative[1, 1][g][r, th] -> -sn Grm/r,
-  Derivative[1, 0][p][r, th] -> Rr/r, Derivative[0, 1][p][r, th] -> -sn Rm,
-  Derivative[1, 0][f][r, th] -> X/r, Derivative[0, 1][f][r, th] -> -sn Y};
-alphaMu = Simplify[((-alphaTh/Sin[th]) /. rules) /. th -> ArcCos[mu], -1 < mu < 1];
-m1 = 1 - mu^2; numer = -mu + m1 Gm; invDenom = 1/(m1 (1 + Gr)^2 + numer^2);
-codeGR = -(Rm + Gm)/2 - invDenom ((Grr + Gr^2 - Gmm - Gm numer) numer/2 +
-  ((Rr + Gr)^2 - m1 (Rm + Gm)^2) numer/4 - m1 ((Rr + Gr) (Rm + Gm)/2 + Grm + Gr Gm) (1 + Gr) + mu Gr (1 + Gr));
-oldScalar = -invDenom numer (X^2 - m1 Y^2) - 2 m1 X (1 + Gr) Y;
-codeScalar = -invDenom (numer (X^2 - m1 Y^2) - 2 m1 X (1 + Gr) Y);
-exactScalar = Simplify[alphaMu - (alphaMu /. {X -> 0, Y -> 0}), -1 < mu < 1];
-Print["GR part: exact - code (expect 0): ", Simplify[(alphaMu /. {X -> 0, Y -> 0}) - codeGR, -1 < mu < 1]];
-Print["scalar part exact: ", exactScalar];
-Print["scalar: exact - code temp9 (expect 0): ", Simplify[exactScalar - codeScalar, -1 < mu < 1]];
-Print["scalar: exact - pre-fix temp9 (expect nonzero): ", Simplify[exactScalar - oldScalar, -1 < mu < 1]];
+coords = {t, r, th, ph};
+ga = gaF[r, th]; rho = rhoF[r, th]; al = alF[r, th]; om = omF[r, th]; f = fF[r, th];
+g = {{-Exp[ga + rho] + Exp[ga - rho] r^2 Sin[th]^2 om^2, 0, 0, -om Exp[ga - rho] r^2 Sin[th]^2},
+     {0, Exp[2 al], 0, 0}, {0, 0, Exp[2 al] r^2, 0},
+     {-om Exp[ga - rho] r^2 Sin[th]^2, 0, 0, Exp[ga - rho] r^2 Sin[th]^2}};
+ginv = Simplify[Inverse[g]];
+Gam = Simplify[Table[Sum[ginv[[a, d]] (D[g[[d, b]], coords[[c]]] + D[g[[d, c]], coords[[b]]] -
+  D[g[[b, c]], coords[[d]]]), {d, 4}]/2, {a, 4}, {b, 4}, {c, 4}]];
+Ric[b_, c_] := Sum[D[Gam[[a, b, c]], coords[[a]]], {a, 4}] - Sum[D[Gam[[a, b, a]], coords[[c]]], {a, 4}] +
+  Sum[Gam[[a, a, d]] Gam[[d, b, c]], {a, 4}, {d, 4}] - Sum[Gam[[a, c, d]] Gam[[d, b, a]], {a, 4}, {d, 4}];
+E1 = Simplify[Ric[2, 2] - Ric[3, 3]/r^2] - 2 kk (D[f, r]^2 - D[f, th]^2/r^2);
+E2 = Simplify[Ric[2, 3]] - 2 kk D[f, r] D[f, th];
+rule = {Derivative[1, 0][alF][r, th] -> AR, Derivative[0, 1][alF][r, th] -> AT};
+E1s = E1 /. rule; E2s = E2 /. rule;
+Print["alpha appears only through AR, AT (expect True): ", FreeQ[{E1s, E2s}, alF]];
+daExact = -AT/Sin[th] /. First[Solve[{E1s == 0, E2s == 0}, {AR, AT}]];
+
+sv = r/(r + re); drds = (r + re)^2/re;
+Ds[x_] := drds D[x, r]; Dm[x_] := -D[x, th]/Sin[th];
+mu = Cos[th]; m1 = 1 - mu^2;
+gs = Ds[ga]; gm = Dm[ga]; rs = Ds[rho]; rm = Dm[rho]; ss = Ds[f]; sm = Dm[f];
+ww = re om; wws = Ds[ww]; wwm = Dm[ww]; gsm = Dm[gs];
+s1 = sv (1 - sv); sg = sv; sgratio = sv/(1 - sv); sg4 = sv^4;
+gss = s1 Ds[gs] + (1 - 2 sv) gs; gmm = m1 Dm[gm] - 2 mu gm;  (* caches as stored *)
+ecache = Exp[-rho];
+numer = -mu + m1 gm; onep = 1 + s1 gs; invden = 1/(m1 onep^2 + numer^2);
+temp1[kfac_] := 2 sg^2 sgratio m1 wws wwm onep - (sg4 wws^2 - (kfac wwm sgratio)^2 m1) numer;
+temp3 = s1 gss + (s1 gs)^2; temp4 = gm numer;
+temp5 = ((s1 (rs + gs))^2 - m1 (rm + gm)^2) numer;
+temp6 = s1 m1 ((rs + gs) (rm + gm)/2 + gsm + gs gm) onep;
+temp7 = s1 mu gs onep; temp8 = m1 ecache^2;
+temp9new = -invden (numer ((s1 ss)^2 - m1 sm^2) - 2 m1 s1 onep sm ss);
+temp9old = -invden numer ((s1 ss)^2 - m1 sm^2) - 2 m1 s1 onep sm ss;
+daCode[t9_, kfac_] := -(rm + gm)/2 - invden ((temp3 - gmm - temp4) numer/2 + temp5/4 - temp6 + temp7 +
+  temp8 temp1[kfac]/4) + t9;
+
+test = {gaF -> Function[{r, th}, (3/10) Sin[r] Cos[th]^2 + r^2/7], rhoF -> Function[{r, th}, (1/5) Cos[2 r] + r Sin[th]^2/9],
+        alF -> Function[{r, th}, r Cos[th]/11], omF -> Function[{r, th}, (2/5) Exp[-r/3] (1 + Cos[th]^2/4)],
+        fF -> Function[{r, th}, (1/3) Exp[-r^2/5] (1 + Sin[th]^2/2 + r/7)]};
+pts = {{r -> 13/10, th -> 7/10, re -> 9/10}, {r -> 3/10, th -> 22/10, re -> 17/10}, {r -> 41/10, th -> 14/10, re -> 1}};
+num[e_] := Table[N[(e /. test) /. p, 30], {p, pts}];
+ass = {r > 0, re > 0, 0 < th < Pi};
+dGR = daCode[0, 1] - (daExact /. kk -> 0);
+dScal = (temp9new - (daExact - (daExact /. kk -> 0))) /. kk -> 1;
+Print["GR part, fixed code - exact (expect 0): ", TimeConstrained[Simplify[dGR, ass], 600, "TIMEOUT"]];
+Print["scalar part, fixed temp9 - exact (expect 0): ", TimeConstrained[Simplify[dScal, ass], 600, "TIMEOUT"]];
+Print["pre-fix temp1, numeric at 3 points (expect nonzero): ", num[daCode[0, sg] - (daExact /. kk -> 0)]];
+Print["pre-fix temp9, numeric at 3 points (expect nonzero): ",
+  num[(temp9old - (daExact - (daExact /. kk -> 0))) /. kk -> 1]];

@@ -186,10 +186,12 @@ contains
 
       if (is_massive_scalar()) then
         sphi_src = -2.0_wp * pi * B_coup * matter_trace + mphi_r
+        ! psi = sphi e^(gama/2): r^2 (lap gama / 2 + |grad gama|^2 / 4); gss, gmm hold
+        ! d_s(s1 g_s), d_mu(m1 g_mu) (wolfram/verify_massive_scalar_source.wls).
         S_metric_sphi(:,m) = -r_e_new**2 * s2_geom * scal_p * mphi_r &
           + e2alpha_s2 * scal_p * sphi_src &
-          + scal_p * (s1_one_minus_s_geom * gs + s1_sq_geom * (0.5_wp * gss + 0.25_wp * gs**2) &
-          + m1 * (0.5_wp * gmm + 0.25_wp * gm**2) - mum * gm)
+          + scal_p * (0.5_wp * (s1_geom(:) * gss + s1_geom(:) * gs + gmm) &
+          + 0.25_wp * (s1_sq_geom * gs**2 + m1 * gm**2))
       else
         sphi_src = -2.0_wp * pi * B_coup * matter_trace
         S_metric_sphi(:,m) = -s1_sq_geom * gs * ss - dg_m_sc * sm &
@@ -523,7 +525,7 @@ contains
         inv_denom = 1.0_wp / (m1 * one_plus_s1dgs**2 + numer_m**2)
 
         temp1 = 2.0_wp * sg**2 * sg_ratio * m1 * wws * wwm * one_plus_s1dgs &
-          - (sg4 * wws**2 - (sg * wwm * sg_ratio)**2 * m1) * numer_m
+          - (sg4 * wws**2 - (wwm * sg_ratio)**2 * m1) * numer_m
         temp3 = s1 * gss + (s1 * gs)**2
         temp4 = gm * numer_m
         temp5 = ((s1 * (rs + gs))**2 - m1 * (rm + gm)**2) * numer_m
