@@ -49,7 +49,8 @@ existing assignment before psi31; no equation changes.
 
 ## Results
 
-E3 PASS with the scalar-sign replacement below. E5 pending execution.
+E3 PASS with the scalar-sign replacement below. E5 PASS, wrong sign rejected;
+see [completion and resources](fullgr_einstein_5.md).
 E1/E2 inherited PASS; E6 inherited REPORTED.
 
 First E3 invocation: all four off-shell Bianchi and four background-residual

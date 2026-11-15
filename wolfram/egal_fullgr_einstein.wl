@@ -251,7 +251,11 @@ If[MemberQ[{"E5","E35"},requested],
  forceVelocity=scalarQ.force;
  expectedStressChange=2 I enthalpy(Outer[Times,uc,g.forceVelocity]+
   Outer[Times,g.forceVelocity,uc]);
- exact["E5_STRESS_COUNTERTERM",(wrongStress-deltaT-expectedStressChange)/phase];
+ Do[Print["E5_STRESS_COUNTERTERM_",k,"=BEGIN"];
+  TimeConstrained[
+   exact["E5_STRESS_COUNTERTERM_"<>ToString[k],
+    ((wrongStress-deltaT-expectedStressChange)/phase)[[Sequence@@pairs[[k]]]]],
+   1200,Print["E5_STRESS_COUNTERTERM_",k,"=TIMEOUT"];Exit[124]],{k,10}];
  (* A=0 is an admissible subclass, not a numerical point. Its unchanged28
     still satisfies the EOS, while R19_wrong=-2F follows from the existing
     exact projected inverse. Leave all rest force components arbitrary. *)
@@ -260,11 +264,17 @@ If[MemberQ[{"E5","E35"},requested],
  ReleaseHold[First[Cases[ilSource,definition:HoldPattern[SetDelayed[restReduce[_],_]] :>
   HoldComplete[definition],Infinity]]];
  restForce={fx,fy,fz};
- wrongMomentum=Map[restReduce,I restM.(2 I restQ.restForce)];
- exact["E5_WRONG_MOMENTUM",wrongMomentum+2 restForce];
+ Do[Print["E5_WRONG_MOMENTUM_",k,"=BEGIN"];
+  TimeConstrained[
+   wrongMomentum=restReduce[(I restM.(2 I restQ.restForce))[[k]]];
+   exact["E5_WRONG_MOMENTUM_"<>ToString[k],wrongMomentum+2 restForce[[k]]],
+   1200,Print["E5_WRONG_MOMENTUM_",k,"=TIMEOUT"];Exit[124]],{k,3}];
  Print["E5_PROJECTED_DIV_E_COUNTERTERM_A0=",InputForm[16 Pi enthalpy restForce]];
- forceDerivative=D[force[[2]]/phase,Derivative[1,0][qField[1]][r,theta]];
- exact["E5_METRIC_FORCE_COEFFICIENT",forceDerivative-gg^2/2];
+ Print["E5_METRIC_FORCE_COEFFICIENT=BEGIN"];
+ TimeConstrained[
+  forceDerivative=D[force[[2]]/phase,Derivative[1,0][qField[1]][r,theta]];
+  exact["E5_METRIC_FORCE_COEFFICIENT",forceDerivative-gg^2/2],
+  1200,Print["E5_METRIC_FORCE_COEFFICIENT=TIMEOUT"];Exit[124]];
  Print["E5_d_r_h_tt_COUNTERTERM=",InputForm[8 Pi enthalpy gg^2]];
  If[TrueQ[Simplify[forceDerivative]===0],Print["E5=FAIL MUTATION_ACCEPTED"];Exit[1]];
  Print["E5=PASS WRONG_SIGN_REJECTED"];
@@ -283,6 +293,9 @@ If[MemberQ[{"E12","E35","E6"},requested],
   Print["E6_ROW=",pairs[[k]]," ORDER_h_G=",orderG," ORDER_h_T=",orderTh," ORDER_V_T=",orderTV],{k,10}];
 ];
 If[MemberQ[{"E5","E35"},requested],
- DeleteFile[stagePath];DeleteFile[resultPath];Print["E_CACHE=DELETED"]];
+ Print["E_CACHE_BYTES=",{FileByteCount[stagePath],FileByteCount[resultPath]}];
+ DeleteFile[stagePath];DeleteFile[resultPath];
+ If[FileExistsQ[stagePath] || FileExistsQ[resultPath],Print["E_CACHE=FAIL DELETE"];Exit[2]];
+ Print["E_CACHE=DELETED PATHS=",{stagePath,resultPath}]];
 Print["E_DONE=",requested];
 Exit[0];

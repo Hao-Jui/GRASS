@@ -110,12 +110,12 @@ script are, first off shell,
 \qquad J_b=H R19_b+i u_b R30.
 \]
 
-The only background Einstein use in the conservation identity will be named
+The only background Einstein use in the conservation identity is named
 **BG-E1**: `G_ab=8 pi T_ab` as a neighbourhood identity, including its
 differentiated equation, sets `K_b[G-8 pi T]=0`. Background fluid equilibrium3
 is used separately in reducing momentum to19. Meridional Q symmetry uses
 the already verified integrability33. No gauge condition is needed.
-The resulting target is
+The resulting verified identity is
 
 \[
 \nabla^a\mathcal E_{ab}=-8\pi H R19_b-8\pi i u_b R30.

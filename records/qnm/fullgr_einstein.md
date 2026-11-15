@@ -7,7 +7,9 @@ Only this record, its <=250-line continuations, and
 Continuation 2 owner ruling: E4 is DEFERRED / UNVERIFIED and no longer gates
 E3. Reopen only on E3 failure or disagreement of a later implementation
 with a spherical general-m reference. Current E3/E5 results and resources:
-[continuation 2](fullgr_einstein_4.md). The original execution plan below
+[continuation 2](fullgr_einstein_4.md) and
+[completion](fullgr_einstein_5.md). E3 passes with the corrected scalar
+sign; E5 rejects the force-sign mutation. The original execution plan below
 is historical where it conflicts with that ruling.
 
 ## Registered execution plan
@@ -125,4 +127,5 @@ Falsifiers checked: nonzero normalisation or direct-variation row, absent.
 The explicit ungauged differential equations and all ten stress rows are in
 [the system continuation](fullgr_einstein_2.md). E4 is UNVERIFIED; the prior
 registered wall STOP, E6 table and complete resources are in
-[the completion record](fullgr_einstein_3.md).
+[the prior completion record](fullgr_einstein_3.md); current E3/E5 results,
+resources and limitations are in [completion](fullgr_einstein_5.md).
