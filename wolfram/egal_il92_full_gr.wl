@@ -21,7 +21,8 @@ If[Length[DownValues[sourceAssignment]]!=1 || Length[DownValues[exact]]!=1,
  Print["IL92_IMPORT=FAIL selector/checker missing"];Exit[2]];
 (* Add existing exact tensor expressions to the selector's inventory.
    Their original numerical inputs are replaced by symbolic coordinate jets. *)
-sfSource=ReadList[FileNameJoin[{proofRoot,"verify_sf_velocity_discriminator.wls"}],HoldComplete[Expression]];
+sfSource=ReadList[FileNameJoin[{proofRoot,"verify_sf_velocity_discriminator.wls"}],HoldComplete[Expression]] /.
+ HoldPattern[numeric[value_]] :> value;
 Do[
  heldBody=Cases[sfSource,HoldPattern[Set[left_,right_]] /;
    HoldComplete[left]===ToExpression[name,InputForm,HoldComplete] :>
@@ -131,6 +132,82 @@ If[MemberQ[{"all","C3","C23"},requested],
  momentum19=I qInv.spatialVelocity+qCov.grad[potential]+enthalpy AA potential-force;
  verify["19_20",(momentum9/enthalpy-momentum19)/phase/.pressureRules];
  Print["IL92_C3=PASS"];
+];
+(* C4: exact geometry first, then the universal rest-space algebra.
+   epsilon orientation is +t r theta phi. Reversing it changes w,Om,eps
+   together and leaves both matrices invariant. *)
+If[MemberQ[{"all","C4","C7","C47","C6","C5"},requested],
+ sourceAssignment["epsilon4"];
+ epsilon4=FullSimplify[epsilon4,r>0 && cc0>0 && vv>0];
+ sourceAssignment["vorticity"];
+ killingCovExpr=g.{1,0,0,fixedRotation};
+ dKillingCov=(grad /@ killingCovExpr)/.fixedRotation->rr;
+ sourceAssignment["generalizedOmega"];
+ lapseSquaredExpr=vv^2/az;azimuthSquaredExpr=az;
+ sourceAssignment["azimuthUnit"];
+ azimuthUnit=FullSimplify[azimuthUnit,vv>0];
+ azimuthUnitCov=g.azimuthUnit;
+ sourceAssignment["epsilon2"];
+ epsilon2=Map[Together,epsilon2,{2}];
+ w=Map[Together,vorticity];omVec=Map[Together,generalizedOmega];
+ wc=g.w;oc=g.omVec;
+ qInvKinematic=freq qLow-2 I Outer[Times,g.epsilon2.oc,azimuthUnitCov]+
+  I Outer[Times,azimuthUnitCov,g.epsilon2.wc]-Outer[Times,grad[p],AA]/freq;
+ (* Rest basis is orthonormal, with phihat the third vector.
+    Its first two vectors can be any oriented orthonormal meridional pair. *)
+ restEps={{0,1,0},{-1,0,0},{0,0,0}};restPhi={0,0,1};
+ restW={wx,wy,0};restOm={ox,oy,0};restP={px,py,0};restA={ax,ay,0};
+ restM=ss IdentityMatrix[3]-Outer[Times,restP,restA]/ss-
+  2 I Outer[Times,restEps.restOm,restPhi]+I Outer[Times,restPhi,restEps.restW];
+ restDet=(ss^4-ss^2(restA.restP+2 restOm.restW)+
+  2(restW.restA)(restOm.restP))/ss;
+ restN=(ss^2-restA.restP)IdentityMatrix[3]-2 Outer[Times,restW,restOm]+
+  Outer[Times,restP,restA]-I Outer[Times,restPhi,
+   restEps.(ss restW-(restW.restA)restP/ss)]+
+  2 I Outer[Times,restEps.(ss restOm-(restOm.restP)restA/ss),restPhi];
+ restQ=restN/restDet;
+ restCurl=2(ox wy-oy wx)-(ax py-ay px);
+ restVariables={ax,ay,px,py,ox,oy,wx,wy,ss};
+ (* Polynomial ideal reduction uses only Euler's integrability relation33.
+    No division by a pressure gradient or vorticity component. *)
+ restReduce[value_] := Module[{fraction=Together[value]},
+  Last[PolynomialReduce[Numerator[fraction],{restCurl},restVariables]]/Denominator[fraction]];
+];
+If[MemberQ[{"all","C4","C47"},requested],
+ verify["3",acc+grad[gg]/gg-gg uc[[4]]grad[rr]];
+ verify["4_6_7",Join[Table[
+   Sum[epsilon4[[a,b,c,d]]g[[a,1]]g[[b,4]]D[g[[d,k]],coords[[c]]],
+    {a,4},{b,4},{c,4},{d,4}],{k,{1,4}}],
+   Table[D[phiVector[[a]],t]-D[{1,0,0,0}[[a]],phi],{a,4}]]];
+ verify["20_KINEMATIC",qInv-qInvKinematic];
+ verify["22_23_25_26",{uc.w,uc.omVec,uc.azimuthUnit,
+  azimuthUnit.g.azimuthUnit-1,w[[{1,4}]],omVec[[{1,4}]],qInv.u}];
+ curlAcc=Sum[epsilon2[[a,b]]D[acc[[b]],coords[[a]]],{a,4},{b,4}];
+ chain34b=grad[gg uc[[4]]].epsilon2.grad[rr];
+ chain34c=gg^2 vv Sum[epsilon2[[a,b]]D[rr,coords[[a]]]azimuthUnit[[c]]
+  (covUCov[[b,c]]-covUCov[[c,b]]),{a,4},{b,4},{c,4}];
+ epsilon3=Table[Sum[epsilon4[[a,b,c,d]]uc[[d]],{d,4}],{a,4},{b,4},{c,4}];
+ chain34d=-gg^2 vv Sum[epsilon3[[a,b,c]]D[rr,coords[[a]]]covUCov[[c,b]],{a,4},{b,4},{c,4}];
+ chain34e=gg^2 vv w.(g.epsilon2.g).epsilon2.grad[rr];
+ chain34f=2 oc.epsilon2.wc;
+ verify["34",{curlAcc-chain34b,chain34b-chain34c,chain34c-chain34d,
+  chain34d-chain34e,chain34e-chain34f}];
+ verify["33",AA.epsilon2.grad[p]+
+  Sum[epsilon2[[a,b]]D[(grad[p]/enthalpy)[[b]],coords[[a]]],{a,4},{b,4}]];
+ verify["21",restReduce[Det[restM]-restDet]];
+ verify["24",Map[restReduce,restQ.restM-IdentityMatrix[3],{2}]];
+ verify["24_MERIDIONAL_SYMMETRY",restReduce[restQ[[1,2]]-restQ[[2,1]]]];
+ Print["IL92_C4=PASS"];
+];
+If[MemberQ[{"all","C7","C47"},requested],
+ (* The changed sign in20 changes the rest-space matrix by this rank-one
+    term: q_ac phi^c=varpi gamma phihat_a. No background term is changed. *)
+ wrongM=restM-2 I vp gp^2 Outer[Times,restPhi,{rotationX,rotationY,0}];
+ wrongResidual=Map[restReduce,restQ.wrongM-IdentityMatrix[3],{2}];
+ Print["IL92_C7_COUNTERTERM=",InputForm[Factor[wrongResidual[[3,1]]]]];
+ If[TrueQ[wrongResidual===ConstantArray[0,{3,3}]],
+  Print["IL92_C7=FAIL mutation accepted"];Exit[1],Print["IL92_C7=PASS wrong inverse rejected"]];
+ ClearSystemCache[];
 ];
 Print["IL92_DONE=",requested," CACHE=",cachePath];
 Exit[0];

@@ -103,3 +103,26 @@ The independently linearised Euler row from C1, with the direct Lagrangian
 EOS, minus the printed19–20 row is zero under equilibrium3.
 Falsifier checked: a nonzero coefficient of arbitrary spatial velocity,
 potential or metric force, absent. PASS. Neither rigid rotation nor A=0 used.
+
+## C4 — determinant, inverse, integrability
+
+Command `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 6 wolfram/egal_il92_full_gr.wl C47`.
+PID37125, exit0, wall2.02s, CPU0.08s; time RSS93913088B, watchdog0MiB
+(short-run sampling), zero swaps. Geometry reused, not recomputed.
+`IL92_3`, `4_6_7`, `20_KINEMATIC`, `22_23_25_26`, `34`, `33`, `21`, `24`,
+`24_MERIDIONAL_SYMMETRY`: all PASS, every displayed residual exactly zero.
+Eq34 has five independently evaluated adjacent-difference zeros.
+Eq33: `A.eps.dp + eps^{ab}partial_a(p_,b/H)=0` identically; equilibrium3
+sets `a_b=-p_,b/H`, hence the geometric chain34 gives33.
+
+The coordinate20 matrix equals
+`s q_ab -2i(eps.Omega)_a phihat_b+i phihat_a(eps.w)_b-p_,a A_b/s`.
+In an orthonormal rest basis with phihat third, exact3x3 determinant and
+inverse residuals are reduced by the single polynomial
+`2(Ox wy-Oy wx)-(Ax Py-Ay Px)=0`, derived above. No gradient-component division
+or extra equilibrium condition. This proves the full projected4D inverse by
+the orthogonal rest/time decomposition, not a4D singular determinant.
+Falsifier checked: nonzero geometric link, chain, determinant or inverse
+remainder, absent. New function `restReduce` performs polynomial-ideal
+reduction (no equivalent in the three searched proof files); imported `exact`
+only does unconstrained rational simplification.
