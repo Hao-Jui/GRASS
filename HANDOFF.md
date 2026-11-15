@@ -8,7 +8,7 @@ m>=2 solver does (reusing its projection, surface-constraint and overlap
 bodies). The fibre form (U a function of u^t u_phi, displacement by transport
 along j-levels with a compatibility integral) is NOT used; reopen only if the
 projected system proves ill-conditioned for a reason the fibre form removes.
-Foliation probe (dispatcher recommendation, not yet owner-ruled): no standalone
+Foliation probe (OWNER RULED same day: "Yes, in 2c"): no standalone
 probe in analysis_mod now. In 2c, compute min over the fluid of
 |grad j| (suitably scaled) and the sign of the cylindrical-radius derivative of
 j = h u_phi from the grad_j already formed in
