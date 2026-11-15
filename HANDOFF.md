@@ -1,5 +1,32 @@
 # Development handoff
 
+## 2026-11-15 — Full-GR QNM lane G landed: Lorenz gauge retained; coupled symbol degenerates exactly where IL Q(k,k) = 0
+
+Lane G (Codex sol xhigh, brief_fullgr_gauge_sol_20261115.md), commits 2522889,
+7bdda3c, 07ce492, 5131185, 8587bc2; files records/qnm/fullgr_gauge{,_2,_3}.md,
+wolfram/egal_fullgr_gauge.wl only; 23 exact groups; no function added; no
+alternative gauge examined (not triggered).
+- G1 (fullgr_gauge.md:92): under h -> h + 2 nabla_(a z_b): dV -> dV + z.grad p/H
+  (dV is NOT gauge invariant); invariant is dV + xi.grad p/H = Delta p/H;
+  xi -> xi - q.z. IL Eqs. 19, 27-30, 32 covariant (exact zeros; 30/32 through
+  the already verified IL energy identity, not a second expansion). No Einstein
+  equation, rigid rotation or A = 0 needed.
+- G2 (_2.md:6): Douglis-Nirenberg weights h:2, dV:1, Einstein rows 0, IL30 row
+  1, Lorenz rows -1. det = -(rho+p) P^10 Q^{AB}k_A k_B / 1024; Lorenz rows rank 4
+  for every nonzero meridional k. Degenerates exactly when Q^{AB}k_Ak_B = 0;
+  det Q_mer = Lambda/s^2, definite iff Lambda > 0. m enters lower order only.
+  This is the same window as lane B's B1 (hyperbolic for Lambda < 0).
+- G3 (_2.md:134): subsidiary and residual-gauge operator both Box + Ricci on a
+  4-vector, general m; C = 0 must be enforced explicitly; four residual gauge
+  fields to fix or quotient. Uses nabla^a(dG - 8 pi dT)_ab = 0 as ASSUMED (lane E).
+- G4 (_3.md:5): spherical l >= 2 counts polar 4, axial 2 reproduced.
+- G5 (_3.md:40): gauge nabla^a h_ab = 0 (no trace reversal) changes the
+  determinant to -P^10/512 and is STILL elliptic; not a refutation of it.
+Dispatcher audit: read G1, G2, G3 head, G5; reran `egal_fullgr_gauge.wl all`
+(G1-G5 PASS, 4.05 s, 189 MB, 0 swaps). Did not read G4 body or audit logic.
+UNVERIFIED (lane): global gauge attainment, residual-kernel removal, coupled
+boundary solvability, spectrum. Ellipticity is local and symbol-level only.
+
 ## 2026-11-15 — Full-GR QNM lane B landed: IL92 reduction has pole loci (m=2 Newtonian neutral point is one); regular surface reconstructs finite displacement
 
 Context: owner funded three parallel Codex sol lanes (E Einstein, G gauge,
