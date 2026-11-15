@@ -1,0 +1,64 @@
+diff --color -ru -x p /Users/horay/ptmp/GRASS/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90 src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
+--- /Users/horay/ptmp/GRASS/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90	2026-11-14 17:46:07
++++ src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90	2026-11-14 18:07:05
+@@ -375,7 +375,7 @@
+       vr(:,:), vtheta(:,:), vphi(:,:), huu(:,:), trace_h(:,:), energy_matrix(:,:), gram(:,:), &
+       weight(:), reference(:), surface_values(:,:), surface_U(:,:), surface_trials(:,:,:), surface_rows(:,:), &
+       equation_r(:,:), equation_theta(:,:), equation_phi(:,:), &
+-      combined_r(:), combined_theta(:), combined_phi(:)
++      combined_r(:), combined_theta(:), combined_phi(:), dbg_s(:,:), dbg_x(:)
+     real(wp) :: q(4,6), hj(6), lj(6), uj(6), x, s_surface, rr, norm_u, log_h, hh, tt, sn, guess
+     real(wp) :: ep, pres, c2, local_euler
+     complex(wp) :: equations(4,4), velocity(4)
+@@ -390,6 +390,7 @@
+       ee(np), pp(np), cs2(np), ut(np), uphi(np), volume(np), U(np,nt), Ur(np,nt), Utheta(np,nt), &
+       vr(np,nt), vtheta(np,nt), vphi(np,nt), huu(np,nt), trace_h(np,nt), surface_values(nt,nm), &
+       surface_U(nt,nm), equation_r(np,nt), equation_theta(np,nt), equation_phi(np,nt))
++    allocate(dbg_s(np,nt), dbg_x(np))
+     euler_residual = 0._wp
+     do k = 1, nt
+       call field_jets(h_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
+@@ -408,6 +409,7 @@
+       end do
+       guess = 0.5_wp*(s(last_fluid)+s(min(last_fluid+1, ns)))
+       call brent_core(guess, 1.01_wp, 1.01_wp, 1.e-12_wp, s_surface, surface_enthalpy)
++      write(*,'(A,I4,2ES24.15)') 'SURFACE_RAY ',j,mu(j),s_surface
+       do i = 1, ns+1
+         x = s_surface
+         if (i <= ns) x = s_surface*gx(i)
+@@ -456,6 +458,9 @@
+             vphi(idx,k) = real(velocity(4),wp)
+             huu(idx,k) = hh
+             trace_h(idx,k) = tt
++            dbg_x(idx) = (x/(1._wp-x))/(s_surface/(1._wp-s_surface))
++            dbg_s(idx,k) = uj(1)+0.5_wp*hh+(aimag(velocity(2))*point%grad_log_ut(2)+ &
++              aimag(velocity(3))*point%grad_log_ut(3))/point%sigma_ut
+             ! cs² times the local baryon equation is regular at a cold surface.
+             equation_r(idx,k) = c2*aimag(velocity_gradient(2,1))+aimag(velocity(2))* &
+               (c2*(q(1,2)+2._wp*q(3,2)+2._wp/rr)+point%grad_log_ut(2))
+@@ -491,6 +496,14 @@
+     combined_r = matmul(equation_r, mode%coefficients)
+     combined_theta = matmul(equation_theta, mode%coefficients)
+     combined_phi = matmul(equation_phi, mode%coefficients)
++    do j = 1, nm, max(1,(nm-1)/2)
++      do i = 1, ns
++        idx = i+(j-1)*ns
++        if (dbg_x(idx) < 0.5_wp) cycle
++        write(*,'(A,I3,9ES13.5)') 'PROFILE ',j,dbg_x(idx),cs2(idx),ee(idx)+pp(idx),dot_product(U(idx,:),mode%coefficients), &
++          dot_product(dbg_s(idx,:),mode%coefficients),combined_r(idx),combined_theta(idx),combined_phi(idx),volume(idx)
++      end do
++    end do
+     continuity_residual = sqrt(sum(weight*(combined_r+combined_theta+combined_phi)**2))/ &
+       max(sqrt(sum(weight*combined_r**2))+sqrt(sum(weight*combined_theta**2))+ &
+       sqrt(sum(weight*combined_phi**2)), tiny(1._wp))
+diff --color -ru -x p /Users/horay/ptmp/GRASS/src/utilities/shoot_mod.f90 src/utilities/shoot_mod.f90
+--- /Users/horay/ptmp/GRASS/src/utilities/shoot_mod.f90	2026-11-14 01:18:31
++++ src/utilities/shoot_mod.f90	2026-11-14 18:07:05
+@@ -115,6 +115,7 @@
+         ! Certify that refreshed background before accepting the neutral model.
+         output=.true.
+         call rotation_solver; call solution_properties
++        call print_converged_block(n0_at_h(h_center), e_at_h(h_center))
+         call finish_neutral_constraint(neutral_accepted)
+         output=.false.
+         if (neutral_accepted) exit

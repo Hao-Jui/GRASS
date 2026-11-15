@@ -1,0 +1,149 @@
+  
+  
+ Theory: General Relativity
+ Relaxation scheme: Anderson
+           mu-grid: Legendre
+  
+ # EOS: MPA1                                                                                                                            
+ EOS data is in with log(h_min) =   1.0436494553743547E-006
+ ------------------------------------
+ Rotation Law: Uniform
+ ------------------------------------
+   Outer boundary:   7.989993608E+02      Resolution: 801 x 41
+      Surface eps:   7.800000000E+00
+neutral: m, radial, angular, j_max, k_max:      2   801    40     4     2
+neutral: overlap, linear tolerance, conservation tolerance:    7.00000E-01   1.00000E-08   5.00000E-02
+neutral: continuation reference: 
+neutral: maximum EOS floor / central density:    1.00000E-04
+neutral: equilibrium relative tolerance (radius and fields):    1.00000E-08
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)
+    |         1       14.85000       12.32938        1.58052
+    |         2       15.05642       12.46445        1.58056
+    |         3        9.99432       12.46445        1.58056
+  
+ Off-loading data ...   took     0.145158 [s]
+  ====================================
+               Converged              
+     Central rho =   7.325401985E+14  g/cm^3   5.439781604E-04
+  Central energy =   7.999999998E+14    g/cm^3
+     Axial ratio =   7.200000000E-01
+   Central Omega =     991.947418907  Hz
+   Equator Omega =     991.947418907  Hz
+    Kepler Omega =    1424.545445627  Hz
+        ADM Mass =       1.860888187 M_o
+   Baryonic Mass =       2.083051973 M_o ( binding =  -2.221637862E-01 )
+   Ang. Momentum =       2.011945160   ( chi = 0.5810 )
+     Slow rot. I =      12.120753859
+             T/W =       0.086810264
+         Coord R =      11.572101338  km
+         Areal R =      14.603376649  km
+
+ Geroch-Hansen moments (status: 0 | 63 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -1.120111206E+00
+       GH S3/M^4 =  -1.218074676E+00
+       GH M4/M^5 =   2.789055672E+00
+    GH M2 spread =   7.393941192E-06
+    GH S3 spread =   1.783921333E-05
+    GH M4 spread =   3.933883279E-05
+     GH asym M/M =   9.999909828E-01
+   GH asym J/M^2 =   5.810099995E-01
+       GH B0/M^2 =  -2.095486413E-01
+       GH B2/M^4 =   1.104916466E-01
+     GH nu20/M^3 =   1.066182559E+00
+     GH nu40/M^5 =  -2.594340514E+00
+  GH omega30/M^4 =  -7.744497450E-01
+  
+ In code unit:
+   h_c   2.439626372E-01   r_e   3.153459293E-01   Fmax   0.000000000E+00   Omega_e   2.405802907E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+  
+Elapsed time [s]:     0.2441
+           Ham L2:     2.6754081245001105E-03
+  
+  
+ Jacobian built
+Error:    2.450602E+00     Iterations:    28     Elapsed Time [s]:   35.499
+Error:    6.725841E+00     Iterations:    28     Elapsed Time [s]:   12.028
+Error:    1.136399E+01     Iterations:    28     Elapsed Time [s]:   11.895
+Error:    1.936378E+00     Iterations:    35     Elapsed Time [s]:   11.883
+Error:    5.965118E-01     Iterations:    28     Elapsed Time [s]:   11.855
+Error:    4.733629E-01     Iterations:    29     Elapsed Time [s]:   11.829
+Error:    2.688103E-01     Iterations:    24     Elapsed Time [s]:   11.794
+Error:    5.982412E-01     Iterations:    24     Elapsed Time [s]:   11.786
+Error:    1.379423E-01     Iterations:    23     Elapsed Time [s]:   11.798
+Error:    1.803576E-02     Iterations:    19     Elapsed Time [s]:   11.813
+Error:    1.191640E-03     Iterations:    16     Elapsed Time [s]:   11.771
+Error:    3.928315E-05     Iterations:    10     Elapsed Time [s]:   11.783
+  
+ Off-loading data ...   took     0.150460 [s]
+  ====================================
+               Converged              
+     Central rho =   7.145553066E+14  g/cm^3   5.306227317E-04
+  Central energy =   7.771893485E+14    g/cm^3
+     Axial ratio =   7.187682728E-01
+   Central Omega =     973.786841562  Hz
+   Equator Omega =     973.786841562  Hz
+    Kepler Omega =    1395.973425614  Hz
+        ADM Mass =       1.795049729 M_o
+   Baryonic Mass =       2.000000050 M_o ( binding =  -2.049503210E-01 )
+   Ang. Momentum =       1.878109099   ( chi = 0.5829 )
+     Slow rot. I =      12.900674141
+             T/W =       0.086164815
+         Coord R =      11.726460733  km
+         Areal R =      14.639919024  km
+
+ Geroch-Hansen moments (status: 0 | 63 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -1.206295321E+00
+       GH S3/M^4 =  -1.333756434E+00
+       GH M4/M^5 =   3.267810160E+00
+    GH M2 spread =   7.199767714E-06
+    GH S3 spread =   1.847552885E-05
+    GH M4 spread =   4.151407199E-05
+     GH asym M/M =   9.999915009E-01
+   GH asym J/M^2 =   5.828750825E-01
+       GH B0/M^2 =  -2.106476166E-01
+       GH B2/M^4 =   1.223850640E-01
+     GH nu20/M^3 =   1.153831588E+00
+     GH nu40/M^5 =  -3.062561204E+00
+  GH omega30/M^4 =  -8.524748810E-01
+  
+ In code unit:
+   h_c   2.314707483E-01   r_e   3.195523051E-01   Fmax   0.000000000E+00   Omega_e   2.393260764E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+ERROR STOP neutral: null candidate fails physical conservation; increase trial space or resolution
+
+Error termination. Backtrace:
+#0  0x102866103
+#1  0x102866cd7
+#2  0x102867f13
+#3  0x10243b28b
+#4  0x102419cc3
+#5  0x1023c74db
+#6  0x10243cddf
+neutral: refreshed neutral and mass targets:    2.605921699783089E-05   2.518150266084263E-08
+neutral: lambda, null, metric, normalization, continuity, surface:    2.605922E-05   2.332360E-08   1.127320E-13   1.391347E-15   7.500880E-03   5.237867E-02
+neutral: local Euler residual, minimum accepted overlap:    2.097368E-15   9.789055E-01
+      178.62 real       177.12 user         0.82 sys
+          1614331904  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              164523  page reclaims
+                  80  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  49  voluntary context switches
+               30183  involuntary context switches
+       3442389991991  instructions retired
+        681153251057  cycles elapsed
+          1612220024  peak memory footprint
+exit=1

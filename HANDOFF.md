@@ -1,5 +1,36 @@
 # Development handoff
 
+## 2026-11-14 — MPA1 m=2 root at 801x40: surface defect 0.052; defect located in the crust
+
+Scratch tree of 2bfe45d (panel and instrumentation diffs, log, profiles:
+records/neutral/m2_mpa1_mb2_evidence/grid_res400_*), GR, uniform, MPA1,
+Mb_goal 2.0, m=2, SDIV 801, MDIV 41 (neutral 801x40), j4 k2, surface rows,
+ACCURACY 1e-3: r_p/r_e 0.7187683 (401x40: 0.7182966), 973.787 Hz, ADM 1.795050,
+T/W 0.086165; scaled lambda 2.6e-5, null 2.3e-8, metric 1.1e-13, continuity
+7.50e-3, surface 0.0524 (401x40: 0.0984). Still refused, 5% above the 0.05 bar
+(marginal). 12 evaluations, 178.6 s wall (14.9 s each), peak RSS 1.61 GB.
+Radial profiles of the selected mode (rays 1, 20, 39; grid_res400_profile.log):
+- Interior (r/R < 0.86, c_s^2 0.27..0.018): Delta ln h/U about -0.13, and the
+  three local continuity terms cancel to ~1% (199.2 - 91.0 - 106.2 = 1.9 at
+  r/R 0.50, equatorial ray).
+- Crust (r/R > 0.87, c_s^2 <= 5.4e-3 falling to 2.5e-6, e+P from 0.11 to
+  1e-11): Delta ln h/U reaches 0.23 (r/R 0.96, equatorial ray), 0.10 (ray 20),
+  0.32 (ray 39), and the continuity terms cancel only to ~5-7%
+  (-73.0 - 1.2 + 69.0 = -5.2 at r/R 0.96).
+- The unweighted continuity sum tracks Delta ln h there (ratio 1.55-2.0), as
+  c_s^2 C = varpi Delta ln h + c_s^2 D requires when c_s^2 -> 0: the surface
+  guard (stationary_f_mode_mod:468-469) and the continuity terms (:460-464)
+  are two code paths that agree. No evaluation bug is indicated.
+- continuity_residual (:494) is weighted by (e+P) volume, so it does not see
+  this layer.
+Reading (interpretation, not proven): global polynomial trials cannot hold
+Delta ln h ~ 0 through the low-c_s^2 crust; the rows pin only the surface
+value in the Galerkin sense. Not established: why the surface value halves
+with radial resolution at 40 rays (two points); behaviour with a crust-resolved
+trial space; a smooth soft-surface polytrope (N > 1) as a control.
+fig:nodes redrawn from this run (801x41 and 801x40 grids, every 20th radial and
+5th angular node, 40 surface rays); caption 973.8 Hz, (801,41)/(801,40).
+
 ## 2026-11-14 — fig:nodes redrawn from the 401x40 MPA1 root
 
 Manuscript figure now uses the full computational grids of the res-200 run
