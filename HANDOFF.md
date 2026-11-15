@@ -1,5 +1,41 @@
 # Development handoff
 
+## 2026-11-15 — m=0 neutral derivation lane complete: displacement form retained, integral form stopped
+
+Lane (Codex sol xhigh, brief_m0_neutral_nj_sol_20261115.md), commits 4894362,
+8490bde, 1ea17fd, 929e225, 6f8cea5; files records/neutral/m0_fixed_nj.md (250
+lines) and wolfram/egal_m0_neutral.wl only. 29 exact zeros, 6 counterterms; three
+kernel runs ~2 s each, max RSS 89.6 MiB, 0 swaps; no kernels left.
+Results (record line refs):
+- A (:30) local Euler integrability PASS; global delta Omega = g(j0) REFUTED.
+- B (:58) local constraints => delta N(J)=0 PASS; converse conditional (connected
+  fibers, regular extension); fails at j0=0.
+- C (:115) nonrotating radial known answer PASS: constrained radial tangent
+  exists iff dN/de_c = 0 iff dM/de_c = 0 (first law derived); dropping the baryon
+  constraint admits a tangent at every e_c. TOV local uniqueness is a hypothesis.
+- Closure (:150): displacement form = 8 fields (4 potentials, delta h, delta
+  Omega, xi^r, xi^theta) / 8 rows (4 Einstein, 2 Euler, baryon, Delta j), modulo
+  relabelings. Signed residual = bordered system [L b; q^T 0], not a singular
+  value. Count proves neither Fredholm closure nor ellipticity.
+- Survey (:188): tangent consistent with the discrete background is feasible, not
+  supplied. A finite-difference Jacobian-vector product already exists, private:
+  relaxation_mod.f90:378 apply_jacobian_fd (dispatcher confirmed the line; this
+  corrects the earlier "no Jacobian exists"). Blockers: update_angular_velocity
+  forces Omega=0 near r_ratio=1 (spin_updates_mod.f90:107, confirmed) and admits
+  only uniform or two preset laws; packing holds 3 metric fields, not 4;
+  rotation_solver has output side effects. Three provisional new bodies listed
+  with nearest existing body; none authorised.
+Dispatcher audit: read the whole record; spot-checked 3 file:line claims (pass);
+did NOT rerun the Wolfram script or re-derive.
+UNMEASURED, lane's own statement: rotating sign crossing, truncation order of
+either constraint form, F-branch identity beyond the radial first maximum.
+Reopening condition for the integral form: a certified regular rotating
+foliation and a common discrete residual to compare on.
+Owner decisions needed before any implementation lane: (1) how the F branch is
+identified in rotation (plan :266 continuation vs first simple crossing from a
+stable radial seed); (2) whether to fund the residual adapter + ring-constraint
+rows. General-omega lane still executing (records/qnm/, untracked so far).
+
 ## 2026-11-15 — m=0 neutral lane (interim): unconditional fixed-N(j) reduction refuted; general-omega lane executing
 
 Interim, from records/neutral/m0_fixed_nj.md (lane still running, record not
