@@ -77,7 +77,8 @@ ordinary model keeps the production tolerance of 0.05. Fixtures create
 the EOS and output directories. Tests use one BLAS thread and serial execution.
 
 Only the m=3 reduced branch is benchmarked to the selected acceptance standard;
-m=2,4,5 relativistic discrepancies remain unresolved, and m=0 is deferred.
+m=2,4,5 differ from the SF98 tables by 5-8 %; closed 2026-11-14 as a literature-level
+uncertainty, not a code issue (records/neutral/m45_gap.md). m=0 is deferred.
 See [physical results and limits](../records/neutral/physical_fmode.md).
 The Wolfram checks are `verify_neutral_projection.wls`,
 `verify_stationary_euler.wls` and `verify_sf_velocity_discriminator.wls` under

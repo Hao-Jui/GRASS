@@ -1,5 +1,24 @@
 # Development handoff
 
+## 2026-11-14 — Owner ruling: m = 2, 4, 5 gap against SF98 closed; literature-level uncertainty, not a code issue
+
+Verdict (owner): the difference from the SF98 tables (T/|W| +5.5 % at m = 2,
+-5.2 % at m = 4, -8.2 % at m = 5; N = 1, eps_bar .34) is recorded as a likely
+systematic uncertainty of the published values. No further gap-specific work.
+Basis (records/neutral/m45_gap.md, 0b6ac60): thresholds converged to <= 0.06 %
+in radial grid and <= 0.015 % in trial space; no implementation defect found
+(seven hypotheses excluded: literal-m, projection, surface/radial resolution,
+trial space, Newtonian limit, surface density jump, printed Eq. 24 forcing);
+at m = 2 an independent full-GR evolution (Zink et al. 2010, .0695 +- .0018, as
+read by the lane) agrees with the code (-1.5 %) and not with SF98 (-6.6 %).
+Limits of the verdict: no independent m = 4, 5 or N = 1.5 value exists; m = 3
+code and SF98 both sit 2.7 % below the Zink value (1 sigma 2.1 %); the lane's
+projection derivation is not CAS-checked.
+Reopen only if: an independent m = 4, 5 reference appears and disagrees with
+the code by more than its error; or the six-field solve (lane in progress)
+moves the m = 3, 4, 5 thresholds by more than the paper's 1 % truncation
+bound — that comparison is the planned cross-check.
+
 ## 2026-11-14 — m = 4, 5 gap, round 2: printed Eq. 24 forcing excluded; independent full-GR data side with the code at m = 2
 
 Record records/neutral/m45_gap.md (Continuation 2), evidence records/neutral/m45_gap_evidence/ (ha_*, hc_*).

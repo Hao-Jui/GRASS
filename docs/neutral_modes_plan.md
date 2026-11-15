@@ -6,8 +6,9 @@ residuals are integrated with central shooting. N=1,m=3 Newtonian and
 relativistic benchmarks, spatial/trial refinement and a fixed-mass search pass.
 The m=4,5 relativistic thresholds disagree with the published values beyond
 their quoted accuracy; m=2 passes the local conservation checks with 28 trials
-but lacks Newtonian branch identification and misses the published threshold. Those
-branches remain uncertified. Measurements and limits are in
+but lacks Newtonian branch identification and misses the published threshold. The
+difference from SF98 was closed 2026-11-14 as a literature-level uncertainty
+(records/neutral/m45_gap.md); no independent m=4,5 reference exists. Measurements and limits are in
 [physical_fmode.md](../records/neutral/physical_fmode.md).
 The owner requires direct integration with GRASS's existing infrastructure;
 background, EOS, grid and linear-algebra services retain their current owners.

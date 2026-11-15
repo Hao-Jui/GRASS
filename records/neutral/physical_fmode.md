@@ -3,8 +3,9 @@
 The pure Fortran two-field Einstein–fluid solver is connected to the existing
 `SHOOT_2D`, `FIX2="neutral"` shooting route. The N=1,m=3 branch has Newtonian and
 relativistic benchmarks, a linked eigenfunction continuation and independent
-spatial/trial refinements. Full requested m=2..5 validation is **unfinished**:
-the m=2,4,5 relativistic thresholds miss the published values. No m=0 solver
+spatial/trial refinements. The m=2,4,5 relativistic thresholds differ from the
+SF98 tables by 5-8 %; investigated and closed 2026-11-14 as a literature-level
+uncertainty, not a code issue (m45_gap.md; owner ruling in HANDOFF). No m=0 solver
 or EOS/theory survey was started. Baseline: `93a38d9`.
 
 ## Implemented formulation and integration

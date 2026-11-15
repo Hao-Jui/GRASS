@@ -22,8 +22,8 @@ The pure Fortran neutral-mode extension is described in
 `FIX2="neutral"` calls a stationary Einstein–fluid solver within the existing
 mass/spin shooting. Other shooting modes do not invoke neutral solving.
 The first implementation uses two metric fields; the N=1, m=3 branch has
-Newtonian and relativistic benchmarks. Other branches remain under validation;
-m=0 is deferred. See [measured results](records/neutral/physical_fmode.md).
+Newtonian and relativistic benchmarks. m=2,4,5 are converged but differ from
+the published tables by 5-8 % (see records/neutral/m45_gap.md); m=0 is deferred. See [measured results](records/neutral/physical_fmode.md).
 
 ---
 
