@@ -1,5 +1,33 @@
 # Development handoff
 
+## 2026-11-15 — Full-GR QNM surface Lorenz trace completion: holds locally; transmission [h_ab] = [d_n h_ab] = 0
+
+Lane T (Codex sol xhigh, brief_fullgr_surface_trace_sol_20261115.md), commits
+aa0938a, 7e818c7, 6d714bf, e4ea1f1, bdbdf34, 6a78612; files
+records/qnm/fullgr_surface_trace{,_2}.md, wolfram/egal_fullgr_surface_trace.wl;
+70 exact groups; no function added. Settles design Q3 local gap / Q6 item 1
+(fullgr_design.md:89,140; design annotated).
+Verdict (a) (_2.md:120): at the zero-density surface, after identifying the
+interior and exterior chart extensions, a common C1 piecewise-C2 gauge gives
+C_b = 0 on both sides and [h_ab] = [partial_n h_ab] = 0 for all ten components;
+zeta = -V0/g, V1 fixed by B2, no extra condition on V0 or on the physical
+matching data. The 20 relations = 12 geometric + 4 chart identification + 4
+Lorenz jump; not 20 independent physical conditions.
+- T1 (.md:68) Lorenz normal map rank 4, det 1/2. T2 (:128) jump map rank 10.
+- T3 (:159): a COMMON gauge vector cannot remove pre-existing coordinate jumps
+  in h_nn, h_ni; a prior relative chart identification ([z] = 0,
+  [d_n z_n] = -[h_nn]/2, [d_n z_i] = -[h_ni]) is required, then
+  d_n^2 z_b = -C_b per side.
+- T4 (_2.md:5): four normal Einstein constraint jumps zero; normal stress -> 0
+  for every N > 0 including N < 1. Constraints still required on each side.
+- T5 spherical transmission reproduced (polar 4 / axial 2). T6 (_2.md:52):
+  finite surface density breaks it, [E_nb] = 8 pi rho_s (V0, -d_t zeta, 0, 0).
+Dispatcher audit: read verdict and T3 sections; reran the script (70 groups
+PASS, 10 s, 268 MB, 0 swaps). Did not read T1/T2/T4 bodies or audit logic.
+Still UNVERIFIED: global Lorenz attainment (forced vector problem, range at
+resonances), complementing condition, target mode/EOS admission. Finite
+density jump (phase transition) needs a different interface formulation.
+
 ## 2026-11-15 — Owner ruling for step 2c: 2D displacement on trial functions, projected
 
 Ruling: the first version of the rotating m=0 neutral solver keeps the
