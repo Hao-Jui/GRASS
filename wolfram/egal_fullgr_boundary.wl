@@ -1,7 +1,7 @@
 (* Lane B: exact local singularity and boundary proofs; no production body.
    Run from repository root through Formosa/developer/wolfram_run.sh -m 4.
    The held-source selector, exact checker and IL algebra are reused.
-   No metric/connection engine or cache is constructed. *)
+   No new geometry engine or cache; B5 evaluates the existing connection. *)
 $HistoryLength=0;
 ClearAll["Global`*"];
 proofRoot=DirectoryName[$InputFileName];
