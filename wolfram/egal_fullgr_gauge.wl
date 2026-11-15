@@ -108,12 +108,24 @@ verify["G2_BAROTROPIC_SYMBOL",Together[{kx,ky}.barotropicQ.{kx,ky}-
 coupledDet=(-P^10/1024)fluidSymbol;
 Print["G2_COUPLED_DETERMINANT=",InputForm[coupledDet]];
 Print["G2_DN_OFFDIAGONAL=upper B(k) arbitrary, lower zero"];
+(* Left-normalise the already invertible metric block. This verifies the
+   block determinant for an arbitrary matter column without re-deriving
+   the existing m0 metric determinant. *)
+dnNormalised=ArrayFlatten[{{IdentityMatrix[10],Transpose[{Array[coupling,10]}]},
+ {ConstantArray[0,{1,10}],{{fluidPrincipal}}}}];
+verify["G2_DN_DETERMINANT_FACTOR",Det[dnNormalised]-fluidPrincipal];
 (* Rank via the gauge generator: C(k)G(k)=P I_4, including all four
    components. This proves rank for every nonzero meridional k. *)
 symPairs=pairs;symAmplitudes=Array[amplitude,10];
 symTensor=ConstantArray[0,{4,4}];
 Do[{a,b}=symPairs[[j]];symTensor[[a,b]]=symTensor[[b,a]]=symAmplitudes[[j]],{j,10}];
 kCov={0,kr,kth,0};kUp=gInverse.kCov;
+(* Extract, rather than reimplement, the meridional principal force from
+   IL10. Its first-order metric jets generate order2, not order3, in32. *)
+forceJetRules=Flatten[Table[{Derivative[1,0][metric[j]][r,theta]->kr symAmplitudes[[j]],
+ Derivative[0,1][metric[j]][r,theta]->kth symAmplitudes[[j]]},{j,10}]];
+leadingForce=(force/.forceJetRules/.Table[metric[j][r,theta]->0,{j,10}])/phase;
+verify["G2_METRIC_FORCE_PRINCIPAL",leadingForce-kCov(u.symTensor.u)/2];
 symTrace=Tr[gInverse.symTensor];symBar=symTensor-g symTrace/2;
 lorenzRows=kUp.symBar;
 lorenzMatrix=Table[D[lorenzRows[[a]],symAmplitudes[[j]]],{a,4},{j,10}];
