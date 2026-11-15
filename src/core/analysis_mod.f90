@@ -318,7 +318,7 @@ contains
           "/Users/horay/Data4Projects/crazy/Map/muses/1dprofile_", &
           trim(eos_file), SDIV, B_goal, mphi_goal, mass / MSUN, mass_0 / MSUN
     case(2)
-        profile_file = "/Users/horay/ptmp/GRASS/Res/1dprofile.dat"
+        profile_file = "./Res/1dprofile.dat"
     end select
     call write_eq_profile(profile_file,(SDIV-1)/2, &
           gama(:,1), rho(:,1), alpha(:,1),         &
