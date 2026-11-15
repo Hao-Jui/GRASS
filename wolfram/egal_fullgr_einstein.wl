@@ -1,6 +1,6 @@
 (* Lane E. Run from repository root, only through Formosa's watchdog -m 4.
    E12 -> E4 -> E35; geometry cached once in the OS temporary directory.
-   No gauge, symbol, boundary or numerical analysis. *)
+   No gauge/symbol/boundary analysis. E4 wall STOP; E35 unverified; E6 report. *)
 $HistoryLength=0;
 ClearAll["Global`*"];
 proofRoot=DirectoryName[$InputFileName];

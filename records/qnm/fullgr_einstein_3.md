@@ -114,3 +114,49 @@ The search commands and nearest stress, inverse and geometry bodies are in
 `sphericalSetup`, `sphericalTensor`, `restReduce`) are not new bodies. E35 and
 the revised E4 completion path remain untested; do not treat the script's
 presence as verification. No shared script, HANDOFF, branch or worktree changed.
+
+## Final refusal, resources, and cleanup
+
+Same E35 command as the driver documentation, with the incomplete cache:
+`/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 4 wolfram/egal_fullgr_einstein.wl E35`.
+PID75436, expected exit2: `E35=REFUSE E4_UNVERIFIED`. Wall2.03s, reported
+CPU1.02s, time maximum RSS189005824B, watchdog0MiB,0 swaps. This is a refusal
+test only: neither E3 nor E5 code executed. Refusal falsifier (reaching an E3
+identity BEGIN/output with E4 unverified) checked and absent.
+
+| invocation | kernel PID | wall s | time CPU s | sampled tree peak MiB | time maximum RSS B |
+|---|---:|---:|---:|---:|---:|
+|E12 invalid import|57119|2.03|0.08|0*|93782016|
+|import guard diagnosis|57316|2.02|0.07|0*|93831168|
+|E12 missing bg prerequisite|57444|4.05|0.09|203|93782016|
+|E12 corrected PASS|57575|8.09|7.69|189|190300160|
+|E4 wall STOP|58774|1218.91|1237.84|577|609173504|
+|E6 report|74405|2.03|0.08|0*|93978624|
+|E35 expected refusal|75436|2.03|1.02|0*|189005824|
+
+`0*` means the kernel finished between watchdog samples; actual tree peak
+UNMEASURED, not zero memory. time(1) reports launcher/process accounting;
+do not substitute it for the missing sampled tree measurement. Every run
+had0 reported swaps. Maximum observed tree577MiB, below4GiB. No licence or
+seat refusal occurred. No other lane's PID was signalled.
+
+`ps -p 57119,57316,57444,57575,58774,74405,75436 -o pid=,rss=,comm=`
+returned no rows. Final `sysctl vm.swapusage`: used2578.25MiB, down from
+2594.25MiB at preflight; no swap-growth or thrashing evidence from this job.
+Latest Jetsam file unchanged (`JetsamEvent-2026-11-15-005206.ips`).
+
+Deleted owned geometry69569B and operator221555B caches (291124B total),
+plus disposable scan renders. Cache absence checked with `test ! -e` on
+each exact pathname. These have no enduring value beyond the reconstruction
+recipe: E12 rebuilds both from held source; E4 must pass before E35. Do not
+repeat the known slow E4 matrix route without the proposed ruling above.
+Raw text invocation logs remain in `/tmp/grass-e-*.log` for dispatcher review;
+all observations that affect confidence are in these records. No .mx is
+tracked or retained for this lane.
+
+Local commits before the final E6 resource entry: `088d283` (E1), `a5715f0`
+(E2), `c0cc926` (E4 STOP and E35 guard). The final E6 completion commit and
+final HEAD are supplied in the end report because that commit cannot contain
+its own hash. Only the four owned deliverable files are included in commits.
+No push. Independent review and all unfinished derivations remain dispatcher
+work. The script and each record chunk are below1MB; record chunks <=250 lines.
