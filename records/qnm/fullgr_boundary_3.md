@@ -73,3 +73,64 @@ Command `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 
 PID61363 exit0, `BOUNDARY_IDENTITIES=11 ... PASS`, every scalar/vector
 residual0. Wall2.02s, CPU0.07s, launcher RSS93945856B, watchdog0MiB (short
 sample miss), swaps0; preflight swap2578.25MiB. No new function added.
+
+## B4 — outgoing infinity, general m and first dragging contribution
+
+Cite `m0_general_omega_boundary.md:116-146` and `_exterior.md:7-60`.
+Their frequency is omega_there=-omega_here. In this contract,
+`bar h_ab=exp[-i omega R_*+i m phi] A_ab(theta)/R+O(R^-2 exp[-i omega R_*])`
+in asymptotic Cartesian components, with `R_*=R+2M log(R/R0)+O(R^-1)`.
+The leading radiation row is `(D_R*+i omega)(R bar h_ab)=o(1)` after factoring
+the outgoing phase. Ten outgoing amplitudes, four leading Lorenz relations,
+four residual-gauge amplitudes leave **two physical polarisations**. The
+Lorenz/residual-gauge validity at general m is **ASSUMED (lane G)**; the
+leading count is the already settled asymptotically flat count, not a proof
+of global constraint propagation or unique boundary closure.
+
+The new m changes the angular amplitude/regularity, not the leading radial
+wave number. Spin-two harmonics start at ell>=max(2,|m|); there is no radiative
+ell=0 or1 channel for any m. Angular derivatives first enter the radial master
+at R^-2. In a spherical channel the cited far expansion changes sign to
+`Zout=e^-i omega R_*[1-i ell(ell+1)/(2omega R)+O(R^-2)]`.
+At fixed ell its first centrifugal coefficient has no extra m dependence.
+For a rotating star the subleading angular equations couple channels with
+the same m; no separated Kerr exterior is assumed.
+
+The first universal dragging *principal* term is checked explicitly.
+With f=1-2M/R and alpha=2J/R³+O(R^-4), the asymptotic t,phi block is
+`-f dt²+R² sin²theta(dphi-alpha dt)²` to this order. Its inverse gives
+`g^tphi=-alpha/f`. Fourier differentiation produces
+`(omega+m alpha)²=omega²+4J m omega/R³+O(R^-4,J²/R^6)`
+in the radial equation written in R_*. This is an exact block inversion
+and expansion; it does not assert a Kerr quadrupole relation.
+For the orbital/eikonal part alone,
+`k_R=-(omega+m alpha)/f`, and the first J-dependent radial phase is
+`-omega R_*+J m/R²+O(JM/R³)`.
+Equivalently the universal principal term contributes `+i J m/R²` to the
+outgoing amplitude expansion. It vanishes for m=0, while J-dependent tensor
+connection transport can still enter at order J omega/R³ and curvature at
+J/R⁴. Those full tensor subleading coefficients are **ASSUMED (lane E/G)**,
+not replaced here by the scalar/eikonal contribution. This first J effect
+cannot alter the leading outgoing sign or the two-polarisation count.
+No complete subleading tensor expansion or finite-radius outgoing map is
+claimed by the principal-term check.
+
+For damping with this time convention Im omega>0; the outgoing radial factor
+grows on the real R axis. Define it by continuation from Im omega<0, where
+the radial outgoing resolvent decays, or a compatible complex contour. A
+decaying Dirichlet value at real infinity is not the damped QNM condition.
+All inverse-frequency far expansions remain nonuniform as omega->0.
+The existing bounded-zero-frequency-transfer hypothesis remains conditional;
+under it the first permitted spin-two channel has anti-Hermitian response
+O(omega^(2ell_min+1)), ell_min=max(2,|m|). This is O(omega^5) for |m|<=2;
+the general-l result is already in the cited record. Zero-frequency rotating
+transfer boundedness and tail/mixing coefficients are **UNVERIFIED**.
+Reopen only when an exact exterior map is needed or a static/gauge pole is
+encountered; another local asymptotic calculation would not decide it.
+
+Falsifiers checked: reversed principal dragging sign, earlier J phase term,
+wrong time-convention far coefficient, or failure of the outgoing leading
+Robin row. Command `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 4 wolfram/egal_fullgr_boundary.wl B4`.
+PID63443 exit0, `BOUNDARY_IDENTITIES=8 ... PASS`, including2x2 inverse
+residual0; wall2.02s, CPU0.07s, launcher RSS93798400B, watchdog0MiB (short
+sample miss), swaps0; preflight swap2578.25MiB. No new function added.

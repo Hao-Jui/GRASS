@@ -174,6 +174,40 @@ m0Tensor={rho^2 app+2apm+rho^2 amm,
 exact["B3_M0_ELEMENTARY_FLATNESS",m0Tensor[[1]]-m0Tensor[[2]]/rho^2-
  2rho^2(app+amm)];
 Print["B3=PASS ten metric and one potential smooth coefficient functions before equations/gauge"],
+"B4",
+(* AF t/phi block, first order in the dragging potential alpha.
+   This checks its universal principal contribution, not delta G components. *)
+ff=1-2mass/R;drag=2angMom/R^3;
+orbitMetric={{-ff+radialSin^2 drag^2,-radialSin^2 drag},
+ {-radialSin^2 drag,radialSin^2}};
+orbitInverse=Inverse[orbitMetric];
+exact["B4_INVERSE_ORBIT_METRIC",orbitInverse-
+ {{-1/ff,-drag/ff},{-drag/ff,1/radialSin^2-drag^2/ff}}];
+fourierTemporal=-{freq,mode}.orbitInverse.{freq,mode};
+exact["B4_DRAGGING_FREQUENCY",ff fourierTemporal-
+ ((freq+mode drag)^2-ff mode^2/radialSin^2)];
+exact["B4_DRAGGING_FIRST_COEFFICIENT",
+ Coefficient[Expand[(freq+mode drag)^2],angMom,1]-4freq mode/R^3];
+phasePrime=-freq/ff-mode drag/ff;
+exact["B4_MASS_LOG_AND_SPIN_PHASE",Normal[Series[phasePrime/.R->1/xx,{xx,0,3}]]-
+ (-freq-2mass freq xx-4mass^2 freq xx^2-(8mass^3 freq+2angMom mode)xx^3)];
+exact["B4_SPIN_PHASE_INTEGRAL",D[angMom mode/R^2,R]+2angMom mode/R^3];
+ll=ell(ell+1);amplitude=1-I ll/(2freq R);
+waveFar=ff^2 D[amplitude,{R,2}]+(ff D[ff,R]-2I freq ff)D[amplitude,R]-
+ ff(ll/R^2+vthree/R^3)amplitude;
+exact["B4_OUTGOING_FIRST_FAR_COEFFICIENT",Coefficient[
+ Normal[Series[waveFar/.R->1/xx,{xx,0,2}]],xx,2]];
+(* Isolate just the dragging principal contribution to the second coefficient.
+   Tensor connection/curvature subleading terms remain owned by E/G. *)
+spinAmp=1-I ll/(2freq R)+I angMom mode/R^2;
+spinWave=D[spinAmp,{R,2}]-2I freq D[spinAmp,R]-ll/R^2 spinAmp+
+ 4angMom mode freq/R^3 spinAmp;
+exact["B4_DRAGGING_AMPLITUDE_CONTRIBUTION",Coefficient[
+ Coefficient[Expand[spinWave],angMom,1],R,-3]];
+outgoing=Exp[-I freq rstar]/R;
+exact["B4_OUTGOING_ROBIN",D[R outgoing,rstar]+I freq R outgoing];
+Print["B4=PASS leading outgoing sign, m dependence, first dragging principal term"];
+Print["B4_SCOPE=full tensor subleading transport and exact rotating exterior map not derived"],
 _,Print["BOUNDARY_REQUEST=FAIL unknown section"];Exit[2]
 ];
 ClearSystemCache[];
