@@ -5,7 +5,8 @@ module stationary_metric_mod
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
   implicit none
   private
-  public :: stationary_point, prepare_stationary_point, prepare_point_geometry, stationary_response, linearized_ricci
+  public :: stationary_point, prepare_stationary_point, prepare_point_geometry, stationary_response, &
+    trace_reversed_stress, linearized_ricci
 
   type stationary_point
     real(wp) :: g(4,4), gi(4,4), dg(4,4,4), ddg(4,4,4,4)
@@ -202,7 +203,7 @@ contains
     real(wp), target, intent(in), optional :: K_field(6)
     real(wp), target, intent(in), optional :: full_fields(6,6)
     real(wp), pointer :: selected_field(:)
-    complex(wp) :: h(4,4), dh(4,4,4), ddh(4,4,4,4), ricci(4,4), du_cov(4), stress(4,4)
+    complex(wp) :: h(4,4), dh(4,4,4), ddh(4,4,4,4), ricci(4,4), stress(4,4)
     real(wp) :: basis, dbasis(4), ddbasis(4,4), sigma, f, dp, de, rhs(4,1), original_rhs(4), &
       grad_rhs(4,2), grad_huu(2), grad_f(2), duc(4), u_second(2,2), du_real(4), scale
     real(wp) :: sn, cot, reciprocal, reciprocal_gradient(4), reciprocal_second(4,4), saved_basis
@@ -420,22 +421,33 @@ contains
         velocity = cmplx(rhs(:,1), 0._wp, wp)
         velocity(2:3) = ii*velocity(2:3)
       end if
-      du_cov = matmul(point%g, velocity)+matmul(h, point%u)
       dp = (point%e+point%p)*f
       de = dp/point%cs2
       if (point%static_tide) de = de*point%density_response_weight
-      do a = 1, 4
-        do b = 1, 4
-          stress(a,b) = (de+dp)*point%uc(a)*point%uc(b)+ &
-            (point%e+point%p)*(du_cov(a)*point%uc(b)+point%uc(a)*du_cov(b))+ &
-            0.5_wp*(de-dp)*point%g(a,b)+0.5_wp*(point%e-point%p)*h(a,b)
-        end do
-      end do
+      call trace_reversed_stress(point, de, dp, velocity, h, stress)
     end if
     call linearized_ricci(point, h, dh, ddh, ricci)
     equations = ricci-8._wp*acos(-1._wp)*stress
     status = NEUTRAL_OK
   end subroutine stationary_response
+
+  subroutine trace_reversed_stress(point, de, dp, velocity, h, stress)
+    type(stationary_point), intent(in) :: point
+    real(wp), intent(in) :: de, dp
+    complex(wp), intent(in) :: velocity(4), h(4,4)
+    complex(wp), intent(out) :: stress(4,4)
+    complex(wp) :: du_cov(4)
+    integer :: a, b
+
+    du_cov = matmul(point%g, velocity)+matmul(h, point%u)
+    do a = 1, 4
+      do b = 1, 4
+        stress(a,b) = (de+dp)*point%uc(a)*point%uc(b)+ &
+          (point%e+point%p)*(du_cov(a)*point%uc(b)+point%uc(a)*du_cov(b))+ &
+          0.5_wp*(de-dp)*point%g(a,b)+0.5_wp*(point%e-point%p)*h(a,b)
+      end do
+    end do
+  end subroutine trace_reversed_stress
 
   pure subroutine linearized_ricci(point, h, dh, ddh, ricci)
     type(stationary_point), intent(in) :: point
