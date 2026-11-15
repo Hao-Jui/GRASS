@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-14 — fig:nodes redrawn from the 401x40 MPA1 root
+
+Manuscript figure now uses the full computational grids of the res-200 run
+(background 401x41 Lobatto, neutral 401x40 Gauss; nodes exported through
+gauss_lobatto(41) and gauss_legendre(80)), plotted every 20th radial and every
+5th angular node, and the surface from the 40 solver rays of the last
+evaluation in records/neutral/m2_mpa1_mb2_evidence/grid_h3_res200.log
+(r_p/r_e 0.7182966, 974.324 Hz, Mb 1.99999994, T/W 0.086305). That model is
+still refused by the solver (surface defect 0.0984 > 0.05, continuity 7.7e-3,
+ACCURACY 1e-3 scratch panel); the caption names it as the example. Caption
+numbers updated (974.3 Hz, grids (401,41) and (401,40), strides). Manuscript
+repo left uncommitted. No code change.
+
 ## 2026-11-14 — Neutral grid = SDIV x (MDIV-1); neutral grid knobs removed (7dcdc81); MPA1 m=2 still refused
 
 Owner: same N_r as the background, N_theta = MDIV-1. `solve_stationary_f_mode`
