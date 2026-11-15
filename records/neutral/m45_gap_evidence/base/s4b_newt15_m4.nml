@@ -1,0 +1,5 @@
+&f_mode_test
+ m_mode=4, epsilon_bar=1.e-7, axis_ratio=0.78, SDIV=401, MDIV=13, j_max=3, k_max=1,
+ N_poly=1.5, K_geo=100.0, polytrope_file='neutral_N15_K100',
+ do_shoot=.false., target_mass=0, mode_file='Cont/m45_s4b_newt15_m4.dat'
+/

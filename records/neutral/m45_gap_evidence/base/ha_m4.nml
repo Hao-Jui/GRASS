@@ -1,0 +1,4 @@
+&f_mode_test
+ m_mode=4, epsilon_bar=0.34, axis_ratio=0.8601910271, SDIV=801, MDIV=13, j_max=4, k_max=2,
+  eq24_gradient_coefficient=1.0, do_shoot=.false., target_mass=0, mode_file='Cont/m45_ha_m4.dat'
+/

@@ -1,0 +1,4 @@
+&polytrope
+ Gamma=1.5, K_geo=100.0, log_rho_min=3.0, log_rho_max=16.0,
+ n_points=10001, output_file='neutral_N2_K100.dat'
+/

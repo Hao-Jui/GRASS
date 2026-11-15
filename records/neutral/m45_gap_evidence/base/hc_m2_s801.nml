@@ -1,0 +1,4 @@
+&f_mode_test
+ m_mode=2, epsilon_bar=0.34, axis_ratio=0.7087, SDIV=801, MDIV=13, j_max=6, k_max=3,
+ do_shoot=.false., target_mass=0, mode_file='Cont/m45_hc_m2_s801.dat'
+/

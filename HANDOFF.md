@@ -1,5 +1,47 @@
 # Development handoff
 
+## 2026-11-14 — m = 4, 5 gap, round 2: printed Eq. 24 forcing excluded; independent full-GR data side with the code at m = 2
+
+Record records/neutral/m45_gap.md (Continuation 2), evidence records/neutral/m45_gap_evidence/ (ha_*, hc_*).
+H-C (reading): the only independent full-GR values for the SF98 model (N = 1, eps_bar .34) are Zink, Korobkin,
+Schnetter, Stergioulas 2010 (PRD 81, 084055, arXiv:1003.0779, pp. 8-9): T/|W| m = 2 .0695 +- .0018, m = 3 .0467 +- .0010
+(nonlinear evolution, no gauge truncation). Code (HEAD, 801x12) m = 2 .06848 (-1.5 %, inside the error; SF98 .0649 is
+-6.6 %), m = 3 .04544 (-2.7 %; SF98 .0455 is -2.6 %, attributed by them to SF98's truncated gauge). Morsink et al. 1999
+use SF98's code (realistic EOS only); Yoshida & Eriguchi 1997 is Cowling; Krüger & Kokkotas 2020 only m = 2. No independent
+m = 4, 5 or N = 1.5 value found.
+H-A: printed Eq. 24 coefficient (1 instead of 1/2) validated at 1e-12 against the Wolfram value (4.4157 i, M5) and
+`wolfram/verify_sf_literal_forcing_map.wls` (1e-38, PASS); roots T/|W| .03732780/.03028315/.02467963 for m = 3/4/5,
+i.e. -17.96/-14.21/-14.01 % against the paper: worse everywhere, H-A excluded (shifts -17.9/-9.5/-6.3 % fall with m,
+so no coefficient fits). The thresholds are very sensitive to the Euler forcing; the canonical velocity is the verified one.
+H-B: Fig. 5 reads to about +-0.0007 (2-2.5 % at m = 4, 5), above half the expected gap at eps_bar .1: not discriminating.
+Open: m = 4, 5 gap unexplained; a few-percent error in the SF98 entries is the leading explanation (m = 2 evidence),
+not proven. Reopen on an independent m = 4, 5 value (Cutler & Lindblom 1992 post-Newtonian values, a new full-GR
+evolution of the m = 3-5 models) or the six-field lane's Table 1 full-gauge comparison; more sweeps of this code have
+no payoff. No source change landed; sources restored. m = 2 at HEAD (6,3): .06847518 / .35070930.
+
+## 2026-11-14 — m = 4, 5 threshold gap: all five suspects excluded, cause open
+
+Lane worktree /Users/horay/ptmp/GRASS-m45gap-20261114 (base dd3bb06, no source change landed). Record
+records/neutral/m45_gap.md, evidence records/neutral/m45_gap_evidence/.
+Step 0 at HEAD (eps_bar .34, SDIV 801, MDIV 13, trials m3 (3,1), m4/m5 (4,2)): T/|W| .04543866/.03345601/.02633500,
+Omega_bar .29536338/.25734653/.23029784, i.e. -0.14/-5.22/-8.24 % (T/|W|) and -0.22/-2.52/-4.04 % (Omega) against SF98;
+unchanged from the 2026-11-13 table (<= 0.03 %), so surface rows and the grid change did not move it.
+Excluded: S1 (only 2..5 range guards; sin^m angular identity verified), S2 (projected matrix vs direct local
+continuity form, max rel difference 5e-7..2.3e-6, m = 3, 4, 5; bar 1e-3), S3 (m = 5 SDIV 401/801/1601: -0.059 % total),
+S5 (trial spaces (2,1),(3,1),(4,2),(5,3): spread 0.0023 % m = 4, 0.0005 % m = 5; the paper's (3,1) still -5.22/-8.24 %).
+Newtonian limit agrees (N = 1 m = 4, 5: +0.8/-1.4 % vs SF, -0.07/+0.6 % vs Ipser-Lindblom). N = 1.5 (eps_bar .061,
+no surface density jump, 801x12, 401 differs <= 0.01 %): gap persists, T/|W| +1.91/+3.07/-4.44 % for m = 3/4/5
+(Omega +0.37/+1.33/-1.97 %); N = 2: no neutral point (lambda < 0, trial space unconverged), reported not fixed.
+Code's relativistic/Newtonian T/|W| ratio is nearly m-independent (.571/.573/.578 at N = 1); the paper's is erratic
+across N (m5 minus m4: +.011, +.052, -.001); code trend eps_bar .3 -> .34 is -3.2 % for all m against the paper's
+Table 1 -> Table 3 -0.87/+1.73/+1.41 %. Paper claims 2/1-2/1 % accuracy for N = 1/1.5/2.
+Next (not run): H-A scratch run with the printed Eq. 24 coefficient (term proportional to m through d_phi h;
+validate against `curved_M5_LITERAL_SF24_VELOCITY`), about 45 min; H-B compare code roots at eps_bar .1, .2 with the
+paper's Figs. 4-7. Reopen on either result; another resolution or trial sweep has no payoff.
+Hand derivation that printed C28/C30 equals u_b grad_a T^ab = -((e+P)/rho) grad_a(rho u^a) is CAS-unverified.
+Resources: <= 0.50 GB (1601x12), 3.5 s per 801x12 evaluation (MDIV 13), no swap growth, one thread. Build tree and
+Cont/ outputs left in the worktree (git-ignored).
+
 ## 2026-11-14 — SF98 full gauge verified from the paper; the code's gauge IS their truncated gauge
 
 Source: arXiv gr-qc/9705056 PDF, pages 15-18 and 24-27, read as rendered pages.

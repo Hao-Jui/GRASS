@@ -1,0 +1,173 @@
+diff --git a/src/neutral/nonaxisymmetric/stationary_metric_mod.f90 b/src/neutral/nonaxisymmetric/stationary_metric_mod.f90
+index ed9484c..c793584 100644
+--- a/src/neutral/nonaxisymmetric/stationary_metric_mod.f90
++++ b/src/neutral/nonaxisymmetric/stationary_metric_mod.f90
+@@ -6,6 +6,8 @@ module stationary_metric_mod
+   implicit none
+   private
+   public :: stationary_point, prepare_stationary_point, stationary_response, linearized_ricci
++  public :: eq24_gradient_coefficient
++  real(wp), save :: eq24_gradient_coefficient = 0.5_wp
+ 
+   type stationary_point
+     real(wp) :: g(4,4), gi(4,4), dg(4,4,4), ddg(4,4,4,4)
+@@ -191,6 +193,8 @@ contains
+     real(wp), target, intent(in), optional :: K_field(6)
+     real(wp), pointer :: selected_field(:)
+     complex(wp) :: h(4,4), dh(4,4,4), ddh(4,4,4,4), ricci(4,4), du_cov(4), stress(4,4)
++    complex(wp) :: cov_gradient(4), extra_force(4)
++    integer :: ee
+     real(wp) :: basis, dbasis(4), ddbasis(4,4), sigma, f, dp, de, rhs(4,1), original_rhs(4), &
+       grad_rhs(4,2), grad_huu(2), grad_f(2), duc(4), u_second(2,2), du_real(4), scale
+     integer :: a, b, c, d, info
+@@ -274,6 +278,28 @@ contains
+           delta_U(2)-sigma*L_field(1)*point%u(1), delta_U(3), &
+           -real(m_mode,wp)*delta_U(1)-sigma*(real(h(4,1),wp)*point%u(1)+ &
+           real(h(4,4),wp)*point%u(4)+f*point%uc(4))]
++        if (eq24_gradient_coefficient /= 0.5_wp) then
++          do b = 1, 4
++            cov_gradient(b) = 0._wp
++            do c = 1, 4
++              do d = 1, 4
++                cov_gradient(b) = cov_gradient(b)+point%u(c)*point%u(d)*dh(c,d,b)
++                do ee = 1, 4
++                  cov_gradient(b) = cov_gradient(b)-point%u(c)*point%u(d)*(point%connection(ee,b,c)*h(ee,d)+ &
++                    point%connection(ee,b,d)*h(c,ee))
++                end do
++              end do
++            end do
++          end do
++          do a = 1, 4
++            extra_force(a) = cov_gradient(a)+point%uc(a)*sum(point%u*cov_gradient)
++          end do
++          extra_force = (eq24_gradient_coefficient-0.5_wp)*extra_force
++          rhs(1,1) = rhs(1,1)+real(-ii*extra_force(1),wp)
++          rhs(2,1) = rhs(2,1)+real(-extra_force(2),wp)
++          rhs(3,1) = rhs(3,1)+real(-extra_force(3),wp)
++          rhs(4,1) = rhs(4,1)+real(-ii*extra_force(4),wp)
++        end if
+         original_rhs = rhs(:,1)
+         rhs(:,1) = rhs(:,1)/point%euler_scale
+         call dgetrs('N', 4, 1, point%euler_lu, 4, point%euler_piv, rhs, 4, info)
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+index a6b3e3a..15d2f49 100644
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -38,6 +38,8 @@ foreach(test ${NEUTRAL_TESTS})
+ endforeach()
+ add_executable(test_neutral_dispatch neutral/test_neutral_dispatch.f90)
+ add_executable(physical_f_mode_driver neutral/physical_f_mode_driver.f90)
++add_executable(scratch_eq24_check neutral/scratch_eq24_check.f90)
++target_link_libraries(scratch_eq24_check grass_ci_lib)
+ target_link_libraries(physical_f_mode_driver grass_ci_lib)
+ target_link_libraries(test_neutral_dispatch grass_ci_lib)
+ add_executable(neutral_polytrope_table ${CMAKE_SOURCE_DIR}/eos/Polytrope/make_gamma_tab.f90)
+diff --git a/tests/neutral/physical_f_mode_driver.f90 b/tests/neutral/physical_f_mode_driver.f90
+index f890e85..6d3bbe4 100644
+--- a/tests/neutral/physical_f_mode_driver.f90
++++ b/tests/neutral/physical_f_mode_driver.f90
+@@ -7,6 +7,7 @@ program physical_f_mode_driver
+   use neutral_result_mod, only: NEUTRAL_OK
+   use shoot_mod, only: shoot_v2
+   use neutral_constraint_mod, only: last_neutral_mode
++  use stationary_metric_mod, only: eq24_gradient_coefficient
+   use rotation_solver_mod, only: rotation_solver
+   use analysis_mod, only: solution_properties
+   implicit none
+@@ -25,7 +26,7 @@ program physical_f_mode_driver
+   real(wp) :: target_mass=0._wp
+   namelist /f_mode_test/ SDIV,MDIV,j_max,k_max,m_mode,epsilon_bar,axis_ratio,mode_file,reference_coefficients,do_shoot,target_mass, &
+     reference_file,N_poly,K_geo,polytrope_file,expected_tw,expected_omega,benchmark_tol,equilibrium_repeats,neutral_conservation_tol, &
+-    neutral_point_tol
++    neutral_point_tol,eq24_gradient_coefficient
+ 
+   call get_command_argument(1,parameter_file)
+   open(newunit=unit,file=trim(parameter_file),status='old',action='read',iostat=ios)
+diff --git a/tests/neutral/scratch_eq24_check.f90 b/tests/neutral/scratch_eq24_check.f90
+new file mode 100644
+index 0000000..632e501
+--- /dev/null
++++ b/tests/neutral/scratch_eq24_check.f90
+@@ -0,0 +1,82 @@
++program scratch_eq24_check
++  use precision_mod, only: wp
++  use stationary_metric_mod, only: stationary_point, prepare_stationary_point, stationary_response, &
++    eq24_gradient_coefficient
++  use neutral_result_mod, only: NEUTRAL_OK
++  implicit none
++  type(stationary_point) :: point
++  real(wp), parameter :: r0=1.3_wp, mu0=0.37_wp, Omega=0.08_wp
++  real(wp) :: th0, q(4,6), zero6(6), Ujet(6), hjet(6), Ljet(6), hh, tt
++  complex(wp) :: eqs(4,4), vel(4), literal(4,4:5), canon(4,4:5), lit(4), can(4)
++  real(wp) :: aa(4)=[0.02_wp,-0.01_wp,0.01_wp,0.002_wp], bb(4)=[0.005_wp,0.003_wp,0.004_wp,0.0008_wp]
++  integer :: m, status
++  complex(wp), parameter :: ii=(0._wp,1._wp)
++
++  th0=acos(mu0)
++  zero6=0._wp
++  call potentials(r0,th0,q)
++  do m=2,5
++    call jets(1,m,r0,th0,Ujet); call jets(2,m,r0,th0,hjet); call jets(3,m,r0,th0,Ljet)
++    call prepare_stationary_point(r0,mu0,q,Omega,m,0.02_wp,0.001_wp,0.1_wp,point,status)
++    if (status/=NEUTRAL_OK) error stop 'point refused'
++    eq24_gradient_coefficient=0.5_wp
++    call stationary_response(point,m,Ujet(1:3),hjet,Ljet,eqs,vel,hh,tt,status)
++    can=vel
++    eq24_gradient_coefficient=1.0_wp
++    call stationary_response(point,m,Ujet(1:3),hjet,Ljet,eqs,vel,hh,tt,status)
++    lit=vel
++    write(*,'(A,I2,A,4ES24.15)') 'm=',m,' corrected (Fortran) vt,Im vr,Im vth,vphi: ', real(can(1)), aimag(can(2)), aimag(can(3)), real(can(4))
++    write(*,'(A,I2,A,4ES24.15)') 'm=',m,' printed    (Fortran) vt,Im vr,Im vth,vphi: ', real(lit(1)), aimag(lit(2)), aimag(lit(3)), real(lit(4))
++    write(*,'(A,I2,A,2ES14.5)') 'm=',m,' max imaginary parts of vt, vphi: ', abs(aimag(lit(1))), abs(aimag(lit(4)))
++  end do
++contains
++  subroutine potentials(rr,theta,qq)
++    real(wp), intent(in) :: rr,theta
++    real(wp), intent(out) :: qq(4,6)
++    real(wp) :: x,sn
++    x=cos(theta); sn=sin(theta)
++    qq(:,1)=rr**2*(aa+bb*x*x); qq(4,1)=qq(4,1)+0.01_wp
++    qq(:,2)=2._wp*rr*(aa+bb*x*x); qq(:,3)=-2._wp*bb*rr**2*x*sn
++    qq(:,4)=2._wp*(aa+bb*x*x); qq(:,5)=-4._wp*bb*rr*x*sn
++    qq(:,6)=2._wp*bb*rr**2*(1._wp-2._wp*x*x)
++  end subroutine potentials
++
++  real(wp) function field(which,m,rr,theta)
++    integer, intent(in) :: which, m
++    real(wp), intent(in) :: rr,theta
++    real(wp) :: harmonic
++    harmonic=rr**m*sin(theta)**m
++    select case (which)
++    case (1); field=0.07_wp*harmonic*(1._wp+0.11_wp*rr**2+0.09_wp*cos(theta)**2)
++    case (2); field=0.03_wp*harmonic*(1._wp+0.17_wp*rr+0.07_wp*cos(theta)**2)
++    case default; field=0.02_wp*rr*harmonic*(1._wp+0.05_wp*rr**2+0.03_wp*cos(theta)**2)
++    end select
++  end function field
++
++  subroutine jets(which,m,rr,theta,j)
++    integer, intent(in) :: which, m
++    real(wp), intent(in) :: rr,theta
++    real(wp), intent(out) :: j(6)
++    real(wp), parameter :: e=1.e-3_wp
++    j(1)=field(which,m,rr,theta)
++    j(2)=d1(which,m,rr,theta,1)
++    j(3)=d1(which,m,rr,theta,2)
++    j(4:6)=0._wp
++  end subroutine jets
++
++  real(wp) function d1(which,m,rr,theta,dir)
++    integer, intent(in) :: which, m, dir
++    real(wp), intent(in) :: rr,theta
++    real(wp), parameter :: e=1.e-3_wp
++    real(wp) :: f(-2:2)
++    integer :: k
++    do k=-2,2
++      if (dir==1) then
++        f(k)=field(which,m,rr+k*e,theta)
++      else
++        f(k)=field(which,m,rr,theta+k*e)
++      end if
++    end do
++    d1=(-f(2)+8._wp*f(1)-8._wp*f(-1)+f(-2))/(12._wp*e)
++  end function d1
++end program scratch_eq24_check

@@ -1,0 +1,32 @@
+diff --git a/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90 b/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
+index ecaa269..c0fb07c 100644
+--- a/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
++++ b/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
+@@ -377,6 +377,27 @@ contains
+       vr, vtheta, vphi, huu, trace_h, energy_matrix, gram, status)
+     mode%status = status
+     if (status /= NEUTRAL_OK) return
++    block
++      real(wp), allocatable :: A_direct(:,:)
++      real(wp) :: wq, sig
++      integer :: kq, iq, jq
++      allocate(A_direct(nt,nt))
++      A_direct = 0._wp
++      do kq = 1, np
++        wq = (ee(kq)+pp(kq))*volume(kq)
++        if (wq == 0._wp) cycle
++        sig = real(m_mode,wp)*Omega_e*ut(kq)
++        do iq = 1, nt
++          do jq = 1, nt
++            A_direct(jq,iq) = A_direct(jq,iq)+wq*U(kq,jq)*(equation_r(kq,iq)+equation_theta(kq,iq)+ &
++              equation_phi(kq,iq))/(cs2(kq)*sig)
++          end do
++        end do
++      end do
++      write(*,'(A,I3,4ES16.8)') 'SCRATCH_A_IDENTITY m, max|A|, max|Ad|, max|A-Ad|/max|A|, fro rel: ', m_mode, &
++        maxval(abs(energy_matrix)), maxval(abs(A_direct)), maxval(abs(energy_matrix-A_direct))/maxval(abs(energy_matrix)), &
++        sqrt(sum((energy_matrix-A_direct)**2)/sum(energy_matrix**2))
++    end block
+     ! C33 weights (e+P) and (e+P)/cs² vanish at a cold surface, so impose Delta ln h = 0
+     ! as Galerkin rows against the angular trial factors.
+     call make_trial_functions(m_mode, 0, k_max, [1._wp], mu, surface_trials, status)

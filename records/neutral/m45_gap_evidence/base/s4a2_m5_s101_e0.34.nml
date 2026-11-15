@@ -1,0 +1,4 @@
+&f_mode_test
+ m_mode=5, epsilon_bar=0.34, axis_ratio=0.8894, SDIV=101, MDIV=8, j_max=3, k_max=1,
+ do_shoot=.false., target_mass=0, mode_file='Cont/m45_s4a2_m5_s101_e0.34.dat'
+/
