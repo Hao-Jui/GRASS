@@ -95,3 +95,11 @@ Lagrangian EOS was expanded directly as
 `delta rho=H/(p Gamma)(delta p+xi.dp)-xi.drho`; the displacement brackets
 were evaluated with coordinate derivatives (the connections cancel).
 Falsifier checked: nonzero inverse bracket or xi.u, absent. PASS.
+
+## C3 — Euler coefficient matrix
+
+Same PID36284/run as C2, not a repeated check. `IL92_19_20=PASS`, four zeros.
+The independently linearised Euler row from C1, with the direct Lagrangian
+EOS, minus the printed19–20 row is zero under equilibrium3.
+Falsifier checked: a nonzero coefficient of arbitrary spatial velocity,
+potential or metric force, absent. PASS. Neither rigid rotation nor A=0 used.
