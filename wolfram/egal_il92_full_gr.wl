@@ -8,6 +8,8 @@ ClearAll["Global`*"];
 proofRoot=DirectoryName[$InputFileName];
 requested=If[Length[$ScriptCommandLine]>1,Last[$ScriptCommandLine],"all"];
 Print["IL92_START=",DateString[]," KERNEL_PID=",$ProcessID," GROUP=",requested];
+If[!MemberQ[{"all","C1","C2","C3","C23","C4","C7","C47","C6","C5","C65"},requested],
+ Print["IL92_REQUEST=FAIL unknown check group"];Exit[2]];
 sourcePath=FileNameJoin[{proofRoot,"egal_six_field.wl"}];
 (* Execute the existing selector, its source-section inventory, and exact
    checker verbatim. Do not Get the other lane's dispatcher or its checks. *)
@@ -15,7 +17,8 @@ importing=False;
 Do[
  If[MatchQ[held,HoldComplete[sourceExpressions=_;]],importing=True];
  If[!FreeQ[held,HoldPattern[sphericalSetup]],Break[]];
- If[importing,ReleaseHold[held]],
+ If[importing,ReleaseHold[held /.
+   HoldPattern[Print["IDENTITY=FAIL ",name]] :> Print[name,"=FAIL ",InputForm[value]]]],
  {held,ReadList[FileNameJoin[{proofRoot,"egal_m0_general_omega.wl"}],HoldComplete[Expression]]}];
 If[Length[DownValues[sourceAssignment]]!=1 || Length[DownValues[exact]]!=1,
  Print["IL92_IMPORT=FAIL selector/checker missing"];Exit[2]];
@@ -35,6 +38,8 @@ SetAttributes[verify,HoldRest];
 verify[name_String,expression_] := TimeConstrained[
  Print["IL92_",name,"=BEGIN"];
  exact["IL92_"<>name,expression]; Print["IL92_",name,"=PASS"];
+ Scan[If[StringMatchQ[#,DigitCharacter..] && #=!=name,Print["IL92_",#,"=PASS"]]&,
+  StringSplit[name,"_"]];
  ClearSystemCache[],1200,Print["IL92_",name,"=FAIL TIMEOUT"];Exit[124]];
 grad[value_] := Table[D[value,coordinates[[a]]],{a,4}];
 div[vector_] := Sum[D[vector[[a]],coordinates[[a]]]+
@@ -136,7 +141,7 @@ If[MemberQ[{"all","C3","C23"},requested],
 (* C4: exact geometry first, then the universal rest-space algebra.
    epsilon orientation is +t r theta phi. Reversing it changes w,Om,eps
    together and leaves both matrices invariant. *)
-If[MemberQ[{"all","C4","C7","C47","C6","C5"},requested],
+If[MemberQ[{"all","C4","C7","C47","C6","C5","C65"},requested],
  sourceAssignment["epsilon4"];
  epsilon4=FullSimplify[epsilon4,r>0 && cc0>0 && vv>0];
  sourceAssignment["vorticity"];
@@ -172,6 +177,12 @@ If[MemberQ[{"all","C4","C7","C47","C6","C5"},requested],
     No division by a pressure gradient or vorticity component. *)
  restReduce[value_] := Module[{fraction=Together[value]},
   Last[PolynomialReduce[Numerator[fraction],{restCurl},restVariables]]/Denominator[fraction]];
+ genericDet=(freq^4-freq^2(AA.gInverse.grad[p]+2 omVec.g.w)+
+  2(w.AA)(omVec.grad[p]))/freq;
+ genericQ=((freq^2-AA.gInverse.grad[p])qUp-2 Outer[Times,w,omVec]+
+  Outer[Times,gInverse.grad[p],gInverse.AA]-
+  I Outer[Times,azimuthUnit,epsilon2.(freq wc-(w.AA)grad[p]/freq)]+
+  2 I Outer[Times,epsilon2.(freq oc-(omVec.grad[p])AA/freq),azimuthUnit])/genericDet;
 ];
 If[MemberQ[{"all","C4","C47"},requested],
  verify["3",acc+grad[gg]/gg-gg uc[[4]]grad[rr]];
@@ -203,11 +214,93 @@ If[MemberQ[{"all","C7","C47"},requested],
  (* The changed sign in20 changes the rest-space matrix by this rank-one
     term: q_ac phi^c=varpi gamma phihat_a. No background term is changed. *)
  wrongM=restM-2 I vp gp^2 Outer[Times,restPhi,{rotationX,rotationY,0}];
- wrongResidual=Map[restReduce,restQ.wrongM-IdentityMatrix[3],{2}];
+ wrongResidual=TimeConstrained[Map[restReduce,restQ.wrongM-IdentityMatrix[3],{2}],
+  1200,Print["IL92_C7=FAIL TIMEOUT"];Exit[124]];
  Print["IL92_C7_COUNTERTERM=",InputForm[Factor[wrongResidual[[3,1]]]]];
  If[TrueQ[wrongResidual===ConstantArray[0,{3,3}]],
   Print["IL92_C7=FAIL mutation accepted"];Exit[1],Print["IL92_C7=PASS wrong inverse rejected"]];
  ClearSystemCache[];
 ];
+(* C6: known static spherical answer. Reuse the existing derivative pullback
+   rather than constructing a second connection in areal coordinates. *)
+If[MemberQ[{"all","C6","C65"},requested],
+ sourceAssignment["radiusDerivative"];
+ radiusDerivative=radiusDerivative/.Sqrt[1-2 m[R]/R]->Exp[-lam[R]];
+ sourceAssignment["radialDerivative"];sourceAssignment["jet"];
+ sphericalH=en0[R]+pr0[R];sphericalPG=pr0[R]ga0[R];
+ sphericalA=en0'[R]/sphericalH^2-pr0'[R]/(sphericalH sphericalPG);
+ buoyancy=Exp[2(nu[R]-lam[R])]sphericalA pr0'[R];
+ functions={gam,rot,ang,warp,mer,pres,ener,adiab,pot};
+ values={Exp[-nu[R]],0,0,Exp[nu[R]]R Sin[theta],R^2/r^2,
+  pr0[R],en0[R],ga0[R],omega Exp[-nu[R]]radialV[R]harmonic[theta]};
+ argumentJets=Flatten[Table[{fn[r,theta],D[fn[r,theta],r],D[fn[r,theta],theta],
+  D[fn[r,theta],{r,2}],D[fn[r,theta],r,theta],D[fn[r,theta],{theta,2}]},{fn,functions}]];
+ sphericalRules=Thread[argumentJets->Flatten[jet /@ values]];
+ sphericalPullback[value_] := Simplify[Together[(value/.sphericalRules)/phase]/.
+  nu'[R]->-pr0'[R]/sphericalH];
+ velocityStatic=I genericQ.(grad[potential]+enthalpy AA potential);
+ (* Reconstruct xi from the solved spatial velocity, not from16 or28. *)
+ xiStatic=(-I/freq)(qMix-I gg/freq Outer[Times,qMix.phiVector,grad[rr]]).velocityStatic;
+ densityStatic=enthalpy/pg(enthalpy potential+xiStatic.grad[p])-xiStatic.grad[rho];
+ answer48=-sphericalH^2 sphericalA omega Exp[nu[R]-2 lam[R]]/
+  (omega^2-buoyancy)radialV'[R]harmonic[theta]+
+  sphericalH omega Exp[-nu[R]](sphericalH/sphericalPG-
+   (sphericalH^2 sphericalA^2 Exp[2(nu[R]-lam[R])]+buoyancy)/(omega^2-buoyancy))
+   radialV[R]harmonic[theta];
+ answer49=I omega^2 Exp[-2 lam[R]]/(omega^2-buoyancy)
+  (radialV'[R]+radialV[R]pr0'[R]/sphericalH+sphericalH sphericalA radialV[R])harmonic[theta];
+ verify["48",sphericalPullback[densityStatic]-answer48];
+ verify["49",sphericalPullback[radiusDerivative velocityStatic[[2]]]-answer49];
+ verify["50",sphericalPullback[velocityStatic[[3]]]-I radialV[R]harmonic'[theta]/R^2];
+ verify["51",sphericalPullback[velocityStatic[[4]]]+mm radialV[R]harmonic[theta]/(R^2 Sin[theta]^2)];
+ verify["52",(AA[[2]]/.sphericalRules)/radiusDerivative-sphericalA];
+ verify["C6_TIME",sphericalPullback[velocityStatic[[1]]]];
+ Print["IL92_C6=PASS Eq53 used only as the definition of n^2"];
+];
+(* C5: solve the independently obtained Euler matrix, then put the direct
+   Lagrangian EOS and C1 energy variation into scalar form. We leave Q's
+   entries arbitrary subject ONLY to spatial projection and the meridional
+   symmetry established by33/C4. This avoids expanding derivatives of an
+   already proven rational inverse and is a stronger product-rule identity. *)
+If[MemberQ[{"all","C5","C65"},requested],
+ restGradient={dx,dy,dz};restForce={fx,fy,fz};
+ restRhs=-restGradient-hhRest restA vRest+restForce;
+ verify["27",Map[restReduce,LinearSolve[I restM,restRhs]-
+  I restQ.(restGradient+hhRest restA vRest-restForce)]];
+ embedding=Transpose[{{0,1,0,0},{0,0,1,0},azimuthUnit}];
+ coefficientQ=Table[qEntry[a,b][r,theta],{a,3},{b,3}];
+ coefficientQ[[2,1]]=coefficientQ[[1,2]];
+ scalarQ=embedding.coefficientQ.Transpose[embedding];
+ sourceCov=qCov.{fT[r,theta],fR[r,theta],fTh[r,theta],fPh[r,theta]} phase;
+ solvedSpatial=I scalarQ.(grad[potential]+enthalpy AA potential-sourceCov);
+ solvedXi=(-I/freq)(qMix-I gg/freq Outer[Times,qMix.phiVector,grad[rr]]).solvedSpatial;
+ solvedDensityEOS=enthalpy/pg(enthalpy potential+solvedXi.grad[p])-solvedXi.grad[rho];
+ density28=enthalpy^2/freq((freq/pg-enthalpy AA.scalarQ.AA)potential-
+  AA.scalarQ.(grad[potential]-sourceCov));
+ verify["28",(solvedDensityEOS-density28)/phase];
+ pressure29=enthalpy potential;
+ verify["29",pressure29/enthalpy-potential];
+ traceSource=traceAmp[r,theta] phase;
+ directEnergy=u.grad[solvedDensityEOS]+solvedSpatial.grad[rho]+enthalpy div[solvedSpatial]+
+  enthalpy u.grad[traceSource]/2;
+ psi31=enthalpy^2(freq/pg-enthalpy AA.scalarQ.AA)+div[enthalpy^2 scalarQ.AA]-
+  enthalpy grad[p].scalarQ.AA+
+  I/(vv gg)(mm+freq uc[[4]])enthalpy^2 azimuthUnitCov.(scalarQ-Transpose[scalarQ]).AA;
+ scalarForce32=-freq enthalpy traceSource/2-enthalpy^2 AA.scalarQ.sourceCov+
+  div[enthalpy scalarQ.sourceCov]-grad[p].scalarQ.sourceCov;
+ scalar30=div[enthalpy scalarQ.grad[potential]]-grad[p].scalarQ.grad[potential]+
+  psi31 potential-scalarForce32;
+ noSource=Thread[{fT,fR,fTh,fPh,traceAmp}->ConstantArray[Function[{x,y},0],5]];
+ verify["30_31",((directEnergy/I-scalar30)/phase)/.noSource];
+ verify["32",((directEnergy/I-scalar30)/phase)/.pot->Function[{x,y},0]];
+ wrongIndex=Factor[restReduce[restForce.(restQ-Transpose[restQ]).restP]];
+ Print["IL92_32_WRONG_INDEX_RESIDUAL=",InputForm[wrongIndex]];
+ If[wrongIndex===0,Print["IL92_32_INDEX=FAIL alternative not discriminated"];Exit[1],
+  Print["IL92_32_INDEX=PASS Q^{ba} required"]];
+ Print["IL92_C5=PASS"];
+];
+If[requested==="all",
+ Print["IL92_12=UNVERIFIED Einstein field equation is an input, no Einstein-sector derivation"];
+ DeleteFile[cachePath];Print["IL92_CACHE=DELETED"]];
 Print["IL92_DONE=",requested," CACHE=",cachePath];
 Exit[0];

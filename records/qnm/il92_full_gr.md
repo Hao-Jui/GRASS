@@ -135,3 +135,22 @@ Changing `+i gamma q_ac phi^c Omega_,b` to minus changes the rest matrix by
 inverse defect is `-2i varpi gamma² Omega_,x (s²-A.P)/D`, with D from21;
 it is not identically zero. No special-point substitution was used.
 Falsifier checked: identically zero wrong-inverse matrix, absent.
+
+## C6 — static spherical known answer
+
+Command `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 6 wolfram/egal_il92_full_gr.wl C6`.
+PID38114, exit0, wall2.03s, CPU1.16s,
+time RSS203210752B, watchdog0MiB (short-run sampling), zero swaps.
+`IL92_48`–`IL92_52`, `IL92_C6_TIME`: PASS, each residual0.
+The known answer uses the paper's rescaled potential
+`delta V=delta U/(sigma gamma)`, not this record's V=delta U.
+`n²=exp(2(nu-lambda)) A p'` is Eq53 on p.398, a definition only.
+Eq48 density was obtained directly from the Lagrangian EOS and reconstructed
+displacement, not by inserting28. Eq49 uses only `nu'=-p'/H` from3.
+Existing `radiusDerivative`, `radialDerivative`, `jet` bodies were imported
+from `egal_six_field.wl:99–102`; no second geometry/connection was staged.
+`sphericalPullback` adds substitution/simplification around those existing
+jets; nearest `egal_m0_general_omega.wl:70` (`sphericalTensor`) is restricted
+to Einstein-tensor perturbations and a TOV EOS, which cannot serve this
+arbitrary-stratification fluid check. C6 completed before C5 was launched.
+Falsifier checked: any mismatch to48–52 including delta u^t!=0, absent.
