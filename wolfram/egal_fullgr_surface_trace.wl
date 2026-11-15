@@ -7,6 +7,7 @@ ClearAll["Global`*"];
 proofRoot=DirectoryName[$InputFileName];
 started=AbsoluteTime[];
 Print["SURFACE_TRACE_START=",DateString[]," KERNEL_PID=",$ProcessID];
+resumeT3=MemberQ[$ScriptCommandLine,"T3"];
 sourcePath=FileNameJoin[{proofRoot,"egal_six_field.wl"}];
 importing=False;
 Do[
@@ -20,7 +21,8 @@ Do[ReleaseHold[held],{held,Cases[ilSource,
  HoldPattern[SetDelayed[verify[_,_],_]]) :> HoldComplete[assignment],Infinity]}];
 If[Length[DownValues[verify]]!=1 || Length[DownValues[exact]]!=1,
  Print["SURFACE_TRACE_IMPORT=FAIL checker"];Exit[2]];
-sfSource=ReadList[FileNameJoin[{proofRoot,"verify_sf_velocity_discriminator.wls"}],HoldComplete[Expression]];
+sfSource=ReadList[FileNameJoin[{proofRoot,"verify_sf_velocity_discriminator.wls"}],HoldComplete[Expression]] /.
+ HoldPattern[numeric[value_]]:>value;
 AssociateTo[sourceSections,"derive_six_field_geometry"->Join[
  sourceSections["derive_six_field_geometry"],sfSource]];
 (* Delay expansion until point evaluation. The tensor formulas are unchanged. *)
@@ -51,12 +53,13 @@ metricIncrement=gBackground-(gBackground/.pointRules);
 (* Exact inverse Taylor jets through order2; higher orders cannot enter here. *)
 gInverse=g0Inverse-g0Inverse.metricIncrement.g0Inverse+
  g0Inverse.metricIncrement.g0Inverse.metricIncrement.g0Inverse;
+If[!resumeT3,
 verify["T1_GENERAL_INTRINSIC_INVERSE",(j0.jInv0/.jInverseRules)-IdentityMatrix[3]];
 inverseProduct=(gBackground.gInverse/.inertialRules)-IdentityMatrix[4];
 Do[verify["T1_INVERSE_JET_"<>ToString[c],
  D[inverseProduct,{coordinates[[c]],1}]/.pointRules],{c,4}];
 Do[verify["T1_INVERSE_SECOND_JET_"<>ToString[c]<>"_"<>ToString[d],
- D[inverseProduct,coordinates[[c]],coordinates[[d]]]/.pointRules],{c,4},{d,c,4}];
+ D[inverseProduct,coordinates[[c]],coordinates[[d]]]/.pointRules],{c,4},{d,c,4}]];
 hPerturbation=Table[hMetric[Min[a,b],Max[a,b]][x,t,y,phi],{a,4},{b,4}];
 Do[TimeConstrained[
  Print["T1_STAGE_",name,"=BEGIN"];
@@ -79,17 +82,19 @@ divH=Table[Sum[jInv0[[j,k]]D[h[[j+1,i+1]],surfaceCoordinates[[k]]],{j,3},{k,3}],
 tangentTraceGradient=Table[D[h[[1,1]]+Tr[jInv0.h[[2;;4,2;;4]]],surfaceCoordinates[[i]]],{i,3}]/.pointRules;
 lorenzFormula=Join[{normalJet[[1,1]]/2-Tr[jInv0.normalJet[[2;;4,2;;4]]]/2+
  divB+kTrace aValue},normalJet[[1,2;;4]]+kTrace bValue+divH-tangentTraceGradient/2];
-Do[verify["T1_LORENZ_COMPONENT_"<>ToString[b],
- (lorenz-lorenzFormula)[[b]]/.jInverseRules],{b,4}];
 normalVariables=normalJet[[1]];
 normalMap=Table[D[lorenzFormula[[b]],normalVariables[[c]]],{b,4},{c,4}];
+If[!resumeT3,
+Do[verify["T1_LORENZ_COMPONENT_"<>ToString[b],
+ (lorenz-lorenzFormula)[[b]]/.jInverseRules],{b,4}];
 verify["T1_NORMAL_MAP",normalMap-DiagonalMatrix[{1/2,1,1,1}]];
 verify["T1_NORMAL_MAP_DETERMINANT",Det[normalMap]-1/2];
-Print["T1_DETERMINANT=",Det[normalMap]," RANK=",MatrixRank[normalMap]," RESULT=PASS"];
+Print["T1_DETERMINANT=",Det[normalMap]," RANK=",MatrixRank[normalMap]," RESULT=PASS"]];
 ClearSystemCache[];
 
 (* T5: tensor-harmonic coefficients inherit C1 transmission under the
    nonsingular collar/areal pullback. Existing G4 physical counts are inputs. *)
+If[!resumeT3,
 verify["T5_SPHERICAL_SURFACE_TRANSFER",{{weight,0},{weightPrime,weight}}.
  {amplitudeJump,derivativeJump}-{weight amplitudeJump,
  weightPrime amplitudeJump+weight derivativeJump}];
@@ -109,10 +114,11 @@ verify["T5_PHYSICAL_COUNTS",{2(7+1)-2(3)-2(3),2(3)-2(1)-2(1),
  2(7)-2(3)-2(3),2(11)-2(4)-2(4)}-{4,2,2,6}];
 verify["T5_TENSOR_HARMONIC_NORM",(ell+2)!/(ell-2)!-
  ell(ell+1)(ell-1)(ell+2)//Function[value,FullSimplify[value,Element[ell,Integers]&&ell>=2]]];
-Print["T5=PASS l>=2; common C1 metric traces, polar4/axial2 physical orders"];
+Print["T5=PASS l>=2; common C1 metric traces, polar4/axial2 physical orders"]];
 ClearSystemCache[];
 
 (* T2: independent jump symbols; tangential trace derivatives are matched. *)
+If[!resumeT3,
 tangentNormalJump=Table[normalTangentialJump[Min[i,j],Max[i,j]],{i,3},{j,3}];
 coordinateNormalJump={normalNormalJump,mixedNormalJump[1],mixedNormalJump[2],mixedNormalJump[3]};
 matchingRows=Flatten[tangentNormalJump[[Sequence@@#]]& /@ tangentPairs]/2;
@@ -125,12 +131,11 @@ verify["T2_LORENZ_JUMP_SOLUTION",lorenzJump/.Thread[
 transmissionVariables=Join[(tangentNormalJump[[Sequence@@#]]& /@ tangentPairs),coordinateNormalJump];
 transmissionMatrix=Table[D[Join[matchingRows,lorenzJump][[i]],transmissionVariables[[j]]],{i,10},{j,10}];
 verify["T2_TEN_NORMAL_RANK",Det[transmissionMatrix]-1/128];
-Print["T2_NORMAL_RANK=",MatrixRank[transmissionMatrix]," TOTAL_VALUE_PLUS_NORMAL_RELATIONS=20 RESULT=PASS"];
+Print["T2_NORMAL_RANK=",MatrixRank[transmissionMatrix]," TOTAL_VALUE_PLUS_NORMAL_RELATIONS=20 RESULT=PASS"]];
 ClearSystemCache[];
 
 (* T3: execute G1's existing Lie-metric body on this same collar. *)
 g=gBackground;
-z=Array[zGauge,4];
 z=Table[zGauge[c][x,t,y,phi],{c,4}];
 gaugeSource=ReadList[FileNameJoin[{proofRoot,"egal_fullgr_gauge.wl"}],HoldComplete[Expression]];
 lieBody=Cases[gaugeSource,assignment:HoldPattern[Set[hGauge,_]]:>HoldComplete[assignment],Infinity];
@@ -140,10 +145,6 @@ gradientSource=First[gradientSource]/.Power[utExpr,-1]->1;
 ReleaseHold[First[Cases[ilSource,assignment:HoldPattern[SetDelayed[grad[_],_]]:>HoldComplete[assignment],Infinity]]];
 TimeConstrained[Print["T3_LIE_METRIC=BEGIN"];ReleaseHold[First[lieBody]];
  Print["T3_LIE_METRIC=PASS"],1200,Print["T3_LIE_METRIC=TIMEOUT"];Exit[124]];
-zSurface=Table[zValue[c]+x zNormal[c]+x^2 zSecond[c]/2,{c,4}];
-zJetRules=Flatten[Table[{zGauge[c][0,0,0,0]->zValue[c],
- Derivative[1,0,0,0][zGauge[c]][0,0,0,0]->zNormal[c],
- Derivative[2,0,0,0][zGauge[c]][0,0,0,0]->zSecond[c]}, {c,4}]];
 (* Vanishing value and first jet along the entire surface; second normal
    derivatives remain free. Tangential derivatives of those traces vanish. *)
 zeroGaugeTraceRules=Flatten[Table[{
@@ -161,6 +162,26 @@ expectedGaugeNormal=ConstantArray[0,{4,4}];expectedGaugeNormal[[1,1]]=2zSecond[1
 Do[expectedGaugeNormal[[1,c]]=expectedGaugeNormal[[c,1]]=Sum[
  j0[[c-1,d-1]]zSecond[d],{d,2,4}],{c,2,4}];
 verify["T3_SECOND_NORMAL_METRIC_ACTION",gaugeNormal-expectedGaugeNormal];
+priorChartRules=Join[Table[Derivative[1,0,0,0][zGauge[c]][0,0,0,0]->zNormal[c],{c,4}],
+ zeroGaugeTraceRules,
+ Thread[Table[zGauge[c][0,0,0,0],{c,4}]->ConstantArray[0,4]]];
+priorChartValue=(hGauge/.pointRules)/.priorChartRules;
+expectedChartValue=expectedGaugeNormal/.zSecond->zNormal;
+verify["T3_PRIOR_CHART_METRIC_ACTION",priorChartValue-expectedChartValue];
+tangentLieMetric=Table[Sum[j0[[k,j]]D[z[[k+1]],surfaceCoordinates[[i]]]+
+ j0[[i,k]]D[z[[k+1]],surfaceCoordinates[[j]]],{k,3}],{i,3},{j,3}];
+verify["T3_INDUCED_IDENTIFICATION_COVARIANCE",(hGauge[[2;;4,2;;4]]-
+ 2z[[1]]k0-tangentLieMetric)/.pointRules];
+fixedKGauge=Table[(D[hGauge[[i+1,j+1]],x]-
+ D[hGauge[[1,j+1]],surfaceCoordinates[[i]]]-
+ D[hGauge[[1,i+1]],surfaceCoordinates[[j]]]-hGauge[[1,1]]k0[[i,j]])/2,
+ {i,3},{j,3}]/.pointRules;
+tangentLieK=Table[Sum[z[[k+1]]D[kSurface[[i,j]],surfaceCoordinates[[k]]]+
+ k0[[k,j]]D[z[[k+1]],surfaceCoordinates[[i]]]+
+ k0[[i,k]]D[z[[k+1]],surfaceCoordinates[[j]]],{k,3}],{i,3},{j,3}]/.pointRules;
+normalShapeHessian=Table[D[z[[1]],surfaceCoordinates[[i]],surfaceCoordinates[[j]]],{i,3},{j,3}]/.pointRules;
+verify["T3_EXTRINSIC_IDENTIFICATION_COVARIANCE",fixedKGauge-
+ ((z[[1]]/.pointRules)kp-normalShapeHessian+tangentLieK)];
 gaugeLorenzShift=normalMap.gaugeNormal[[1]];
 verify["T3_LORENZ_ATTAINMENT",(gaugeLorenzShift/.jInverseRules)-
  Join[{zSecond[1]},j0.Table[zSecond[c],{c,2,4}]]];

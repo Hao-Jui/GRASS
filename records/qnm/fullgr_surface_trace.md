@@ -138,9 +138,9 @@ Hence all ten value and all ten normal-derivative jumps vanish:
 [h_ab]=0, [partial_n h_ab]=0,  a<=b  (20 scalar trace relations).
 ```
 
-All forty tangential derivative jumps of the ten values (three tangential
-directions give30, plus ten normal directions give40 total derivative
-components) follow by differentiating the trace identities. The phrase
+All30 tangential derivative jumps of the ten values follow by differentiating
+the trace identities; together with ten normal derivatives, all40 coordinate
+first-derivative components match. The phrase
 twenty counts values+normal jets, not every coordinate partial derivative.
 The six extrinsic rows plus four Lorenz rows have normal-jet determinant
 1/128 and rank10, checked exactly for general symbolic j. No tangential
@@ -155,3 +155,58 @@ partial_n b_i = -k b_i-D^j q_ji+D_i(a+j^{jk}q_jk)/2.
 
 Falsifier checked: inconsistent or deficient normal jump matrix after B5.
 Absent; `T2_NORMAL_RANK=10 TOTAL_VALUE_PLUS_NORMAL_RELATIONS=20 RESULT=PASS`.
+
+## T3 — chart identification and common gauge jets: PASS
+
+Run1 failed before a valid T3 residual. Candidates: wrong surface gauge action,
+or a numerical wrapper retained by the held-source gradient import.
+Discriminator: every printed obstruction contains the unevaluated
+`numeric[{...}]` wrapper, even for the zero vector. Cause: original
+`egal_fullgr_surface_trace.wl:23` did not strip the wrapper in
+`verify_sf_velocity_discriminator.wls:68`, unlike IL's existing import.
+Use the established `HoldPattern[numeric[value_]]:>value` transformation;
+keep this harness fix, no mathematical equation or bar changed.
+Run2 resumes at T3, stages the collar prerequisites, and skips the already
+passed T1/T5/T2 assertions. Command:
+`/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 4 wolfram/egal_fullgr_surface_trace.wl T3 > /tmp/grass_surface_trace_run2.log 2>&1`.
+PID45597, exit0, 29 exact groups through T6; wall10.13s, wrapper CPU0.21s,
+launcher RSS93913088B, watchdog233MiB, kernel MaxMemoryUsed157580032B,
+swaps0, machine swap2570.25MiB unchanged. No physical failure or T5 STOP.
+
+For covariant z, the surface action is
+
+```
+delta_z a = 2partial_n z_n,
+delta_z b_i = partial_n z_i+D_i z_n-2K_i^j z_j,
+delta_z q_ij = D_i z_j+D_j z_i+2K_ij z_n.
+V0 -> V0+g z_n, zeta -> zeta-z_n, tau^i -> tau^i-z^i.
+```
+
+A common value and normal derivative of z give identical shifts of a,b on
+both sides: `[a]` and `[b]` are invariant. Thus a common z cannot repair
+arbitrary existing coordinate jumps. Prior chart identification is necessary:
+use a relative extension fixing Sigma (`[z]=0`), with
+`[partial_n z_n]=-[a]/2`, `[partial_n z_i]=-[b_i]`. This is an identification
+of initially separate chart extensions, not two independent residual gauges.
+Its metric action is checked against G1's held Lie body. It leaves induced
+metric, extrinsic geometry, V0, zeta and tau unchanged at Sigma; G1 transports
+V1 and the force-dependent B2 relation consistently (that bulk covariance is
+ASSUMED (lane G), not independently expanded here).
+
+After identification, choose z=partial_n z=0 as entire surface traces, with
+`partial_n^2 z_b=-C_b` separately on each side. G1 gives
+`delta_z(partial_n a)=2partial_n^2 z_n`,
+`delta_z(partial_n b_i)=partial_n^2 z_i`,
+`delta_z(partial_n q_ij)=0`, and therefore `delta_z C_b=partial_n^2 z_b`.
+The four actual metric shifts and Lorenz map are exact zeros against these
+formulas. This preserves V0,V1,zeta,tau and tangential physical data while
+setting both C traces to zero. The resulting z is C1 and piecewise C2;
+its second normal derivative may jump as the brief permits. A globally C2 z
+could not remove an initial nonzero [C]. No global gauge solution is claimed.
+
+For arbitrary common z, the induced/extrinsic displaced-tensor changes cancel
+exactly under the displayed zeta/tau shifts; `zeta+V0/g` also has exact0 change.
+Falsifiers checked: failure of these cancellations, inability to choose four
+second normal jets, or a claim that common first jets remove coordinate
+jumps. The cancellations/rank pass; the last claim is explicitly refuted by
+`delta_z[a]=delta_z[b_i]=0`. Prior chart identification is part of verdict(a).
