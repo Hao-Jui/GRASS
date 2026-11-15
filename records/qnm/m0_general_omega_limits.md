@@ -178,12 +178,16 @@ stationary odd mixed metric fields are coordinate choices. Possible stationary
 meridional currents with xi diverging as 1/s are outside this bounded even
 limit, not incorrectly identified with neutral circular tangents.
 
-Thus equality here is the constrained bounded stationary EVEN physical system
-modulo coordinates/relabelings. It is not equality of unrestricted kernels:
+Thus the INTERIOR COEFFICIENT equality is the constrained bounded stationary
+EVEN physical system modulo coordinates/relabelings. It is not equality of unrestricted kernels:
 stationary charges, relabelings and vorticity sectors can appear at s=0, and
 residual Lorenz-vector resonances still require explicit C=0 and quotienting.
-The exterior small-frequency radiation comparison is derived in the boundary
-continuation; the far-field 1/(omega R) expansion cannot supply it termwise.
+The outgoing exterior Limit B is CONDITIONAL/UNPROVED for a general rotating
+curved background: the exact flat overlap result is i omega^5 R^3/45, while
+its extension requires a bounded zero-frequency curved exterior transfer and
+control of static/gauge resonances. See the exterior continuation for the
+derived asymptotics and proposed ruling. The far-field 1/(omega R) expansion
+cannot supply that result termwise. No full-global Limit-B PASS is claimed.
 
 Command: `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 6 wolfram/egal_m0_general_omega.wl zero`.
 Key output `STATIONARY_METRIC_1=0` through `_10=0`, both local time-integration

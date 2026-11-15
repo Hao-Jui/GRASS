@@ -386,7 +386,57 @@ exact["STATIONARY_EINSTEIN_PARITY",Join[
  (oddMetricChange[[Sequence@@pairs[[#]]]]& /@ evenIndices)]];
 Print["PARITY=PASS four odd and six even metric components decouple at s=0"],
 
-_,Print["USAGE=stage|bianchi|symbol|fluid|radial|polar|axial|zero|parity"];Exit[2]
+"characteristics",
+(* Four physical fluid principal rows, before any frequency/spatial
+   elimination. New calculation, not a second metric-symbol check. *)
+qvec={qx,qy,qz};
+fluidPrincipal=ArrayFlatten[{{{{-sigma}}, {inertia qvec}},
+ {Transpose[{sound2 qvec}],-inertia sigma IdentityMatrix[3]}}];
+exact["FLUID_CHARACTERISTIC_DETERMINANT",Det[fluidPrincipal]-
+ inertia^3 sigma^2(sigma^2-sound2 qvec.qvec)];
+sphericalSetup[];
+exact["METRIC_FREQUENCY_DEGREE_AT_MOST_TWO",D[einsteinChange,{s,3}]];
+exact["KINEMATIC_LINEAR_COEFFICIENT",D[v-s displacement,s]+displacement];
+(* Norm of a trace-free Hessian harmonic on the unit sphere. *)
+exact["DIPOLE_TENSOR_HARMONIC_ABSENT",(ell-1)ell(ell+1)(ell+2)/2/.ell->1];
+Print["CHARACTERISTICS=PASS two sound, two advected; quadratic constrained bulk pencil"],
+
+"radiation",
+(* Leading AF null eikonal and spherical first far-zone coefficient.
+   Rotation multipoles affect subleading angular-coupled transport; no
+   separated Kerr exterior is claimed. One fresh kernel for this identity. *)
+ff=1-2 mass/R; ll=ell(ell+1);
+eikonal=ff^2 (I freq (1+2mass/R))^2+freq^2;
+exact["OUTGOING_MASS_LOG_PHASE",Coefficient[Normal[Series[eikonal/.R->1/x,{x,0,1}]],x,1]];
+amplitude=1+I ll/(2freq R);
+factoredWave=ff^2 D[amplitude,{R,2}]+(ff D[ff,R]+2I freq ff)D[amplitude,R]-
+ ff(ll/R^2+vthree/R^3)amplitude;
+exact["OUTGOING_FIRST_INVERSE_RADIUS",Coefficient[
+ Normal[Series[factoredWave/.R->1/x,{x,0,2}]],x,2]];
+(* Small frequency must be matched in Rstar << R << 1/|freq|.
+   DLMF 10.52 supplies the two Bessel Frobenius coefficients. Verify their
+   generic-l recurrences and the exact lowest radiative channel, l=2. *)
+exact["STATIC_FROBENIUS_ROOTS",a(a-1)-ll-(a+ell)(a-ell-1)];
+areg= Sqrt[Pi]/(2^(ell+1)Gamma[ell+3/2]);
+bdec=2^ell Gamma[ell+1/2]/Sqrt[Pi];
+exact["BESSEL_REGULAR_COEFFICIENT_RECURRENCE",FunctionExpand[
+ areg-(areg/.ell->ell-1)/(2ell+1)]];
+exact["BESSEL_DECAYING_COEFFICIENT_RECURRENCE",FunctionExpand[
+ bdec-(2ell-1)(bdec/.ell->ell-1)]];
+quadOut=Exp[I freq R](1/R^2-I freq/R-freq^2/3);
+exact["QUADRUPOLE_EXACT_FLAT_WAVE",D[quadOut,{R,2}]+(freq^2-6/R^2)quadOut];
+oddNear=Normal[Series[(quadOut-(quadOut/.freq->-freq))/2,{freq,0,5}]];
+exact["QUADRUPOLE_FIRST_RADIATIVE_TERM",oddNear-I freq^5 R^3/45];
+exact["QUADRUPOLE_FAR_AMPLITUDE",Coefficient[quadOut/Exp[I freq R],R,0]+freq^2/3];
+(* Green boundary form, real freq and Rstar; phase conjugation explicit. *)
+zOneConjugate=Conjugate[ampOne]Exp[-I freq rstar];
+zTwo=ampTwo Exp[I freq rstar];
+exact["OUTGOING_GREEN_FLUX",zOneConjugate D[zTwo,rstar]-
+ D[zOneConjugate,rstar]zTwo-2 I freq Conjugate[ampOne]ampTwo];
+Print["RADIATION=PASS leading AF phase, spherical far term, flat matched omega^5 reaction and flux"];
+Print["RADIATION_SCOPE=curved rotating exterior transfer/tail coefficients not symbolically derived"],
+
+_,Print["USAGE=stage|bianchi|symbol|fluid|radial|polar|axial|zero|parity|characteristics|radiation"];Exit[2]
 ];
 ClearSystemCache[];
 Print["EXACT_IDENTITIES=",Length[zeros]," SECTION=",section," RESULT=PASS"];

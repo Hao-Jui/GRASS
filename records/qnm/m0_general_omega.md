@@ -137,6 +137,10 @@ LAGRANGIAN relation `Delta p=(Gamma1 p/n) Delta n`, or equivalently
 `n Delta p=Gamma1 p Delta n`; Eulerian form includes xi.grad p and xi.grad n.
 Then the cold barotropic canonical Euler reduction must also retain the entropy/
 composition force; simply changing delta p=c_s^2 delta e is insufficient.
+Equivalently use the primitive row
+`delta[(e+p)u^a nabla_a u_b+(delta_b^a+u_b u^a)partial_a p]=0`
+with `n Delta p=Gamma1 p Delta n` and `Delta e=h Delta n`; this locates the
+independent adiabatic derivative without assuming Eulerian barotropy.
 
 No inversion of omega, Omega, n, p, c_s^2, j, grad j, or g_phiphi is used.
 Keep the multiplicative EOS row at the density-zero endpoint; no division by n.
