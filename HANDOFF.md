@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-15 — Owner ruling: rotating full-metric (six-field) work paused
+
+Owner, on the count-lane harvest below: "Leave paused." No lane, run or design
+study is funded. Scope: the rotating six-field neutral solver and rotating tides
+in the SF98 gauge (Eqs. 71-74). Unaffected: two-field neutral solver, nonrotating
+static tide (k2 -0.0525% at 401), closure of the m = 2, 4, 5 question.
+Deferred, with no payoff until a paper needs them: rotating Love numbers; the
+full-gauge cross-check of the m = 2, 4, 5 thresholds.
+Reopen only if rotating tides or a full-gauge threshold check becomes a paper
+requirement, and then with a gauge proposal whose time-independent operator is
+elliptic (design question first); not with another row selection, boundary
+closure or solution count in the SF98 gauge (ecb8a9d: no six-row subset and not
+the ten-row operator is Douglis-Nirenberg elliptic).
+
 ## 2026-11-15 — Rotating count lane harvested: the SF98 gauge gives no elliptic system from any choice of rows; no closure certified
 
 Squash of lane commits faabe3b..e959870 (base fbc6be8): records/neutral/
