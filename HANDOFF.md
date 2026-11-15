@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-15 — m=0 neutral lane (interim): unconditional fixed-N(j) reduction refuted; general-omega lane executing
+
+Interim, from records/neutral/m0_fixed_nj.md (lane still running, record not
+audited by the dispatcher beyond reading sections A, B):
+- A (record :30-58): Euler is dE + j dOmega = 0; delta Omega = g(j0) holds only
+  locally on a regular foliation with connected levels. Global statement REFUTED
+  (counterterms 2x and 1); at Omega0 = 0 delta Omega is unrestricted.
+- B (record :60-110): local constraints imply delta N(J) = 0; the converse needs
+  connected fibers and regular extension; at j0 = 0 fixed-N(j) does not recover
+  Delta j = 0. Lane continues with the displacement form. The dispatcher's
+  premise that dN/dj diverges at the density-zero surface is also refuted there.
+Consequence: the "fixed-N(j)" label of the 2026-11-15 reopening entry is a
+candidate that failed as an unconditional formulation; the zero-frequency m=0
+neutral problem stands in displacement form pending the lane's closure section.
+General-omega lane: acceptance returned 6 concerns (Limit B must use the local
+constraints; keep delta Omega independent with secular xi^phi; ellipticity stop on
+metric closure only, Lorenz gauge first candidate; mutation test replaced by a
+generic-rotation Bianchi/Euler identity; l=1 sectors and EOS interface
+assumptions). All accepted, appended to the brief; execution launched.
+
 ## 2026-11-15 — General-frequency m=0 operator: derivation lane funded; m=0 neutral lane executing
 
 Owner funded a Codex derivation lane for the omega != 0, m=0 operator (separate
