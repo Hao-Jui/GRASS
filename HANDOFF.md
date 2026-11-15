@@ -1,5 +1,34 @@
 # Development handoff
 
+## 2026-11-14 — SF98 full gauge verified from the paper; the code's gauge IS their truncated gauge
+
+Source: arXiv gr-qc/9705056 PDF, pages 15-18 and 24-27, read as rendered pages.
+`wolfram/verify_sf_full_gauge.wls` (2 s, 189 MB, all PASS):
+- Eqs. 48-57 (ten functions h,p,k,w,q,a,b,L,M,y) = first-order expansion of the
+  line element Eq. 58.
+- Gauge 71-74 gives q = b = y = 0, w = p; six functions h, p, k, L, M, a:
+  h_tt = -2h e^{2nu} + 2p omega^2 e^{2psi}, h_tr = L + a omega e^{2psi}, h_tth = M,
+  h_tph = -2 omega p e^{2psi}, h_rr = 2k e^{2alpha}, h_rph = -a e^{2psi},
+  h_thth = 2p r^2 e^{2alpha}, h_phph = 2p e^{2psi}.
+- Truncated gauge (Eqs. 89-90: h = -k = -p, M = a = 0) reproduces the
+  implemented tensor (stationary_metric_mod.f90:191-216) exactly. Printed
+  Eq. 91 differs from it by +4h omega^2 e^{2psi} (tt) and -4h omega e^{2psi}
+  (t-phi); Eq. 89's ratios are omega-independent only for the implemented
+  tensor. So Eq. 91 as printed contradicts Eqs. 48, 51, 58, 89.
+- Non-rotating limit of the full gauge is diagonal: Regge-Wheeler with
+  H0 = -2h, H2 = 2k, K = 2p; k = -h is exact there (H0 = H2), p is independent.
+  The landed static-tide fields (h, K) are this limit.
+Paper statements (read, not computed): the six equations are tt, rr, thth, tr,
+tth and r-theta (Sec. 5) but Sec. 6 names r-phi for a — the paper is not
+consistent on the sixth component; Table 1 (N = 1, eps_c = 0.3, m = 3, 4, 5,
+101 x 7): truncated vs full T/|W| < 1 %, Omega < 0.5 %; "all results reported in
+the present paper were obtained in the truncated gauge" at 801 x 12.
+Consequence: SF's published thresholds and this code use the same metric
+ansatz, so the m = 4, 5 gap of 5-8 % cannot come from the two-field
+truncation. Six fields are needed for tides (one-field k2 +11.6 %), not for
+that gap. Not verified: Appendix A Ricci components, the choice r-theta vs
+r-phi, any six-field assembly.
+
 ## 2026-11-14 — Static-tide lane harvested as a94b6a2; worktree pruned
 
 Squash of 56c1805..a0b0df7 onto dev (108 files, no blob > 1 MB). Dispatcher

@@ -104,7 +104,14 @@ Substituting `w=-h` from Eq. 88 into the full definitions (48), (51), (57),
 with `y=0`, instead gives a plus inside `h_tt` and positive `h_tphi`.
 Eq. 89 also needs reconciliation with the chosen ansatz. Both paper versions
 show the same Eq. 91. This is an unresolved ansatz/convention question, not a
-verified error in the paper. No mixed ansatz or metric operator was installed.
+verified error in the paper.
+Update 2026-11-14 (wolfram/verify_sf_full_gauge.wls): Eqs. 48-57 equal the
+first-order expansion of the line element Eq. 58, and with the gauge 71-74 and
+the truncation 89-90 they give exactly the implemented tensor; the ratios of
+Eq. 89 are omega-independent for that tensor and not for printed Eq. 91, which
+differs by +4 h omega^2 e^{2psi} in tt and -4 h omega e^{2psi} in t-phi. Printed
+Eq. 91 is inconsistent with the paper's own definitions; still no statement about
+the authors' code. No mixed ansatz or metric operator was installed.
 Reopen with a consistent two-field tensor ansatz, independently verified
 linearized tt/tr equations and a matching published benchmark.
 
