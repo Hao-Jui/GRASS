@@ -6,7 +6,7 @@ module f_mode_continuation_mod
     NEUTRAL_LINEAR_FAILURE, NEUTRAL_BRANCH_LOST, NEUTRAL_DEGENERATE, NEUTRAL_COMPLEX_BRANCH
   implicit none
   private
-  public :: find_projected_mode
+  public :: find_projected_mode, select_physical_overlap
 
 contains
 
@@ -16,10 +16,10 @@ contains
     type(projected_mode), intent(out) :: mode
     real(wp), intent(in), optional :: constraints(:,:)
     real(wp), allocatable :: aa(:,:), bb(:,:), vr(:,:), alphar(:), alphai(:), beta(:)
-    real(wp), allocatable :: work(:), singular(:), field(:), ref(:), overlaps(:), values(:)
-    real(wp) :: a_scale, g_scale, tolerance, field_norm, ref_norm, signed_overlap
+    real(wp), allocatable :: work(:), singular(:), ref(:), values(:)
+    real(wp) :: a_scale, g_scale, tolerance, ref_norm
     real(wp) :: unused(1,1), rhs(size(A,1),1)
-    integer :: n, nr, i, best, info, ios
+    integer :: n, nr, i, info, ios
 
     mode%status = NEUTRAL_BAD_INPUT
     n = size(A,1)
@@ -41,7 +41,7 @@ contains
     tolerance = 64._wp*epsilon(1._wp)*real(n,wp)
     if (maxval(abs(gram/g_scale - transpose(gram)/g_scale)) > tolerance) return
     allocate(aa(n,n), bb(n,n), vr(n,n), alphar(n), alphai(n), beta(n), &
-      work(8*n), singular(n), field(nr), ref(nr), overlaps(n), values(n), stat=ios)
+      work(8*n), singular(n), ref(nr), values(n), stat=ios)
     if (ios /= 0) return
     ref = sqrt(weights)*reference
     ref_norm = norm2(ref)
@@ -138,6 +138,27 @@ contains
       end do
     end if
 
+    call select_physical_overlap(delta_U, vr, values, weights, ref, min_overlap, mode)
+    if (mode%status /= NEUTRAL_OK) return
+    mode%null_residual = 0._wp
+    if (a_scale > 0._wp) then
+      mode%null_residual = norm2(matmul(A/a_scale, mode%coefficients))/ &
+        (sqrt(sum((A/a_scale)**2))*norm2(mode%coefficients))
+    end if
+  end subroutine find_projected_mode
+
+  subroutine select_physical_overlap(delta_U, vr, values, weights, ref, min_overlap, mode)
+    real(wp), intent(in) :: delta_U(:,:), vr(:,:), values(:), weights(:), ref(:), min_overlap
+    type(projected_mode), intent(inout) :: mode
+    real(wp), allocatable :: field(:), overlaps(:)
+    real(wp) :: field_norm, signed_overlap
+    integer :: n, nr, i, best, ios
+
+    n = size(vr,2)
+    nr = size(delta_U,1)
+    mode%status = NEUTRAL_BAD_INPUT
+    allocate(field(nr), overlaps(n), stat=ios)
+    if (ios /= 0) return
     ! Match physical delta_U, not coefficient vectors or the smallest eigenvalue.
     overlaps = -1._wp
     do i = 1, n
@@ -171,11 +192,6 @@ contains
     mode%coefficients = vr(:,best)/field_norm
     mode%delta_U = mode%delta_U/field_norm
     mode%residual = values(best)
-    mode%null_residual = 0._wp
-    if (a_scale > 0._wp) then
-      mode%null_residual = norm2(matmul(A/a_scale, mode%coefficients))/ &
-        (sqrt(sum((A/a_scale)**2))*norm2(mode%coefficients))
-    end if
     mode%status = NEUTRAL_OK
-  end subroutine find_projected_mode
+  end subroutine select_physical_overlap
 end module f_mode_continuation_mod
