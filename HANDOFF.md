@@ -1,5 +1,46 @@
 # Development handoff
 
+## 2026-11-15 — General-frequency m=0 derivation lane complete: interior operator derived; curved outgoing zero-frequency limit conditional
+
+Lane (Codex sol xhigh, brief_m0_general_omega_sol_20261115.md), commits 2937082,
+f54d9e8, c18e3b5, 5455929, c0465ac; start 526cd66, end c0465ac. Files:
+wolfram/egal_m0_general_omega.wl and records/qnm/m0_general_omega{,_limits,
+_boundary,_exterior,_survey}.md (each <= 250 lines). 66 identity groups + stage
+symmetry pass; sampled peak RSS 1438 MiB (polar section); 0 swaps; no kernels
+left; blob scan clean. No Fortran.
+Results:
+- Formulation (m0_general_omega.md :71): full ten-component metric perturbation
+  in background-covariant Lorenz gauge + 7 fluid fields = 17 fields; 10 reduced
+  Einstein + 4 Lorenz + 7 fluid rows with four differential identities; the
+  Lorenz constraint must be enforced explicitly. Metric/constraint principal
+  symbol elliptic, so the SF98 no-elliptic-selection defect is not inherited.
+  Only this one gauge tried. Residual gauge (four fields) must be quotiented;
+  ellipticity gives no conditioning or global-solvability claim.
+- Spherical limits (_limits.md :6): radial Chandrasekhar operator, polar and
+  axial systems incl. l=1 PASS; generic-rotation frame-dragging sign mutation
+  REJECTED with displayed counterterm.
+- Zero frequency (_limits.md :134): interior coefficients reduce to the local
+  displacement constraints of records/neutral/m0_fixed_nj.md (14 groups PASS).
+  Independent support for the neutral 8-field system's rows.
+- Exterior (_exterior.md :7): flat outgoing quadrupole correction to the static
+  near zone is O(omega^5), exact. For the curved rotating exterior the same
+  order holds only under a bounded zero-frequency transfer map: UNVERIFIED.
+- Eigenproblem (_boundary.md :151): constrained quadratic pencil in s = -i omega
+  with singular top block, not an omega^2 problem; with the outgoing map it is
+  nonlinear in omega and not self-adjoint. F branch = continuation from the
+  nodeless l=0 spherical fundamental by displacement overlap; not the lowest
+  frequency (inertial modes can lie below).
+- Survey (_survey.md): reuse map and provisional new bodies; none authorised.
+Dispatcher audit: read the lane report, the plan/closure head, the eigenproblem,
+exterior and completion sections; did NOT read the limits or survey bodies in
+full, rerun Wolfram, or re-derive.
+Open for the owner: accept the interior operator; accept the curved outgoing
+limit as conditional. Reopening condition for the exterior question: an
+implementation needing an exact finite-surface outgoing map, or a static/gauge
+pole met in practice.
+Unrelated to this lane: IL92 commits (2b1aff7 .. 4ae4eef, records/qnm/il92_*)
+were made on dev by another session during the same window; not audited here.
+
 ## 2026-11-15 — Ipser & Lindblom 1992 full-GR fluid system reproduced (Eqs. 1-34)
 
 Owner request: continue the full-GR route of ApJ 389, 392 for QNMs; first step =
