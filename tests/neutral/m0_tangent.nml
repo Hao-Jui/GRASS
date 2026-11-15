@@ -1,0 +1,5 @@
+&m0_tangent
+ SDIV=401, MDIV=41, central_energy=0.8e15, axis_ratio=0.7, equation_of_state='MPA1',
+ neutral_equilibrium_tol=1e-12, fd_eps=1e-6, central_difference=.true., dp_fraction=1e-5,
+ tangent_bar=1e-6, marginal_factor=10, fixed_point_factor=10, discriminator_factor=100
+/

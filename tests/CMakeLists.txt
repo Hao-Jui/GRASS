@@ -62,6 +62,14 @@ set_tests_properties(test_static_tide_low_compactness PROPERTIES FIXTURES_REQUIR
   RUN_SERIAL TRUE TIMEOUT 240
   PASS_REGULAR_EXPRESSION "static_tide: [0-9]+ passed, 0 failed"
   ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+add_executable(test_m0_tangent neutral/test_m0_tangent.f90)
+target_link_libraries(test_m0_tangent test_utils grass_ci_lib)
+add_test(NAME test_m0_tangent
+  COMMAND test_m0_tangent ${CMAKE_SOURCE_DIR}/tests/neutral/m0_tangent.nml
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_m0_tangent PROPERTIES FIXTURES_REQUIRED OutputDirs
+  RUN_SERIAL TRUE TIMEOUT 240
+  PASS_REGULAR_EXPRESSION "m0_tangent: [0-9]+ passed, 0 failed")
 add_test(NAME test_neutral_dispatch
   COMMAND bash ${CMAKE_SOURCE_DIR}/tests/neutral/test_neutral_dispatch.sh
     $<TARGET_FILE:test_neutral_dispatch>)

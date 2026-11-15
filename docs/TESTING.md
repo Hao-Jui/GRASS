@@ -46,7 +46,7 @@ Run individually: `./build/tests/test_<name>`.
 
 ### Neutral components (`tests/neutral/`)
 
-Run `ctest --test-dir build -R 'test_neutral_|test_stationary_metric|test_axisymmetric_fluid_rows' --output-on-failure` or
+Run `ctest --test-dir build -R 'test_neutral_|test_stationary_metric|test_axisymmetric_fluid_rows|test_m0_tangent' --output-on-failure` or
 `make test-neutral`. These programs link the same CI library as existing tests;
 the standard unit target and CI include them.
 
@@ -59,8 +59,9 @@ the standard unit target and CI include them.
 | `test_stationary_metric` | 69 checks: Newtonian harmonics m=2..5, flat/curved conformal Ricci identity, canonical Euler inversion, analytic velocity gradients, normalization and invalid/resonant inputs |
 | `test_axisymmetric_fluid_rows` | 54 checks: m=0 fluid rows (record m0_general_omega.md:124-131) against the Wolfram reference `tests/reference/axisymmetric_fluid_rows.ref` (`wolfram/egal_m0_fluid_rows.wl`) at complex s; s=0 reduction to the scaled paper rows with h from potential variations; flipped-dragging and dropped-flux discriminators; nonrotating and near-zero-density points; NaN/Inf refusal |
 | `test_neutral_dispatch` | Active 2D requests and refusals; RP neutrality unavailable; complete HC shooting ignores inactive neutral settings and matches ordinary HC output exactly; malformed, wrong-EOS, wrong-m, zero and nonfinite continuation references |
+| `test_m0_tangent` | 19 checks (`tests/neutral/m0_tangent.nml`, record `records/neutral/m0_tangent.md`): MPA1 nonrotating and uniformly rotating backgrounds converged to `neutral_equilibrium_tol`; frozen-state residual at the fixed point in the solver norm; central-difference tangent J annihilates the equilibrium-family tangents (central enthalpy, axis ratio) with the parameter derivative at fixed state exactly zero; frozen-angular-velocity discriminator; zero, NaN and too-small steps; spherical refusal of rotation; residual leaves the solver state unchanged |
 
-These component checks total 439 numerical assertions plus dispatch, reference
+These component checks total 458 numerical assertions plus dispatch, reference
 validation and inactive-neutral HC regressions. Physical benchmarks run separately:
 
 ```sh
