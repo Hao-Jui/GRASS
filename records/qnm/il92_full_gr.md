@@ -33,7 +33,7 @@ Prelaunch swap used2618.25MiB, unchanged over two observations; latest Jetsam
 Search commands:
 `rg -n 'covD|covariantDerivative|covariantD|nabla|covDerivative|Signature\[|LeviCivitaTensor|connection =|christoffel|duCov|covDer' wolfram -g '*.wl' -g '*.wls' -m 8`
 and `rg -n 'bg =|bg=|sourceAssignment|covariant|Levi|Signature|christoffel' wolfram/egal_six_field.wl wolfram/egal_m0_neutral.wl wolfram/egal_m0_general_omega.wl`.
-Reuse `egal_m0_general_omega.wl:25` (`sourceAssignment`) and :39 (`exact`),
+Reuse `egal_m0_general_omega.wl:25` (`sourceAssignment`) and :42 (`exact`),
 and execute `egal_six_field.wl:190–194` for the connection and its variation.
 Nearest Levi-Civita/velocity-covariant derivative bodies:
 `verify_sf_velocity_discriminator.wls:71,77–87,186`; numeric wrappers there
@@ -51,7 +51,8 @@ far. Enlarged Eq.32 confirms **Q^{ba}**, matching the brief; initial small-image
 Q^{ab} reading was rejected by the crop. Eq.4 omitted from the transcription
 is `[t,phi]^a=0`. Eq.34 will be transcribed in the verified-system entry.
 
-UNVERIFIED: all requested symbolic checks; GRASS symbol mapping.
+The completed-check ledger follows; full system and symbol map are in
+`il92_full_gr_2.md`.
 
 ## C1 harness diagnosis
 
@@ -148,9 +149,39 @@ The known answer uses the paper's rescaled potential
 Eq48 density was obtained directly from the Lagrangian EOS and reconstructed
 displacement, not by inserting28. Eq49 uses only `nu'=-p'/H` from3.
 Existing `radiusDerivative`, `radialDerivative`, `jet` bodies were imported
-from `egal_six_field.wl:99–102`; no second geometry/connection was staged.
+from `egal_six_field.wl:92–95`; no second geometry/connection was staged.
 `sphericalPullback` adds substitution/simplification around those existing
 jets; nearest `egal_m0_general_omega.wl:70` (`sphericalTensor`) is restricted
 to Einstein-tensor perturbations and a TOV EOS, which cannot serve this
 arbitrary-stratification fluid check. C6 completed before C5 was launched.
 Falsifier checked: any mismatch to48–52 including delta u^t!=0, absent.
+
+## C5 — reconstructed variables and scalar equation
+
+Command `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 6 wolfram/egal_il92_full_gr.wl C5`.
+PID38709, exit0, wall2.02s, CPU0.08s, time RSS93880320B, watchdog0MiB
+(short-run sampling), zero swaps.
+`IL92_27=PASS`, three zero differences to `LinearSolve[i M,rhs]` for the
+independently derived Euler matrix; the parallel velocity component is fixed
+by C1 normalisation. `IL92_28=PASS`, zero difference to the direct Lagrangian
+EOS using the reconstructed displacement. `IL92_29=PASS`, definition17.
+`IL92_30_31=PASS`, potential-channel residual0; `IL92_32=PASS`, independent
+projected-force and metric-trace channel residual0. These are differences
+from C1's energy variation, not consistency substitutions of30–32.
+Q entries were left arbitrary except spatial projection and meridional
+symmetry, so their first coordinate derivatives remain unrestricted.
+Eq33 is used precisely to set `Q^{r theta}=Q^{theta r}`. The remaining
+antisymmetric first-derivative term has only the Killing-plane component;
+`phihat^a partial_a V=i(m+s u_phi)V/(varpi gamma)` yields the last term31.
+The alternative32 index order has nonzero defect
+`F.(Q-Transpose[Q]).P`; the script prints its exact polynomial numerator.
+Thus the scan's `-Q^{ba}F_a p_,b` reading passes and `Q^{ab}` fails.
+Falsifiers checked: nonzero reconstruction or either scalar-equation channel
+residual, absent; a vanishing wrong-index defect, absent.
+
+All C1–C7 groups completed. Printed equations as transcribed need no correction.
+No numerical substitution was used. A final combined-driver validation remains:
+it checks section-state interaction, individual equation PASS labels, the
+unknown-group refusal, and deletion of the temporary cache. This is the
+cheapest check of the newly assembled default entry point, not a new identity
+or parameter sweep. Independent derivation audit is dispatcher's harvest work.
