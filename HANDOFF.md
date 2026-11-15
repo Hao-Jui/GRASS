@@ -1,5 +1,39 @@
 # Development handoff
 
+## 2026-11-15 — Step 0 landed: shared perturbation bodies exposed, byte-identical; step 1 dispatched
+
+Commits 7a409b5, 7e2b039, 3657e37, 0545768 (Opus lane,
+brief_m0_extract_opus_20261115.md). Three files only
+(src/neutral/nonaxisymmetric/stationary_metric_mod.f90, stationary_f_mode_mod.f90,
+f_mode_continuation_mod.f90; 157 insertions, 94 deletions vs 3f05190, confirmed
+by the dispatcher with git diff --stat; no new file). New public procedures,
+all split bodies: prepare_point_geometry, trace_reversed_stress,
+solve_band_system (solve_stationary_metric stays private),
+select_physical_overlap; field_jets public in place.
+Lane evidence (not rerun by the dispatcher): Release, named ctest targets;
+`ctest -R 'test_neutral_|test_stationary_metric|test_static_tide'` 10/10 and
+`ctest -R '^physical_f_mode_'` 8/8 with filtered output diff exit 0 against the
+start build; four Cont/neutral_*.dat mode files cmp exit 0; relativistic mode md5
+1aa93a23cb912ee25b15b9dc7aa37c8a after every item; sentinel test_gr_uniform +
+Cont/properties.dat identical. Physical row 39.23 s -> 38.70 s wall, peak RSS
+846.7 -> 848.3 MB, 0 swaps. Debug compile: 46 warnings before and after, same
+set. Sanitizer build NOT compiled. Blob scan clean; build dirs deleted.
+Refusal coverage found by the lane: m>5, phase-transition
+(stationary_f_mode_mod :98-99) and the m guard of prepare_stationary_point are
+exercised by NO test; guard lines untouched by the diff. Not fixed (out of
+scope; adding assertions changes test output).
+Adjacent, not acted on: two solver prints ("took", "Elapsed time") ignore
+GRASS_TIMING=0; physical_f_mode_driver default mode_file is a fixed /private/tmp
+path (test namelists override it).
+Step 1 (funded): Opus lane, brief ~/.celephais/briefs/brief_m0_fluid_rows_opus_20261115.md,
+one pointwise fluid-row body with frequency parameter under
+src/neutral/axisymmetric/, Wolfram-generated reference, s=0 reduction check
+against the neutral rows. Acceptance turn launched; no edits yet.
+Risk noted: another session is committing a general-m full-GR / IL92 QNM
+formulation on dev (records/qnm/fullgr_*, il92_*); if the owner intends that
+formulation to replace the m=0 Lorenz one, step 1's row set must be re-read
+against it before step 3.
+
 ## 2026-11-15 — Owner rulings: m=0 neutral metric tangent = finite-difference tangent of the discrete equilibrium map; step 0 funded
 
 Rulings: (A) the m=0 neutral solver takes its metric tangent from the
