@@ -40,10 +40,14 @@ proven elliptic for m=0; the gauge lane may replace it with a stated reason.
 ## Domain and matching data
 Star interior (centre, axis, surface rho+p -> 0) and vacuum exterior to
 infinity. Matching at the displaced surface: Lagrangian pressure perturbation
-zero, metric continuity (no surface layer). Outgoing radiation at infinity.
+zero, continuity of induced metric and extrinsic curvature (no surface layer)
+on a smooth surface with nonzero effective gravity (mass-shedding cusp
+excluded). Outgoing radiation at infinity.
 Target frequency range for "nonsingular": complex omega of the f- and p-mode
 branches for |m| <= 5 and the m=0 quasi-radial branch, from zero rotation to
 mass shedding, including the inertial-frame neutral point omega -> 0 (m != 0).
+Nonsingularity is stated as exact local criteria; where a branch's position
+relative to them is not available in closed form it is labelled UNVERIFIED.
 
 ## Lane ownership (one owner per item; others cite it as a labelled hypothesis)
 E — Einstein: general-m delta G_ab operator (extend the existing m=0 body in
