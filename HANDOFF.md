@@ -1,5 +1,50 @@
 # Development handoff
 
+## 2026-11-15 — Full-GR QNM unified design (Astra): 11-field (h_ab, dV) Lorenz formulation with pointwise admission; bulk count closes, boundary closure UNVERIFIED
+
+Astra (gpt-6-astra xhigh, brief_fullgr_design_astra_20261115.md), commit f98b683,
+file records/qnm/fullgr_design.md (153 lines) only. Design and record audit; no
+Wolfram, no numerics, no new identity evaluated.
+Formulation (:9-61): interior ten h_ab + dV, exterior ten h_ab; ten reduced
+Einstein rows Mred = dG - 8 pi dT - K(C) = 0, IL Eq. 30 row, four explicit
+Lorenz rows C_b = 0; residual gauge quotiented (four vector fields, Box+Ricci),
+pure-gauge kernel not counted as a mode; surface = B2 regular branch (V0 free,
+V1 fixed, Delta p/H -> 0 automatic); matching [h_ij] = [dK_ij] = 0 (12
+relations); outgoing branch at infinity, 2 polarisations.
+Decisions:
+- Q1 (:63): keep (h_ab, dV), no hybrid. Admission at every fluid point: H > 0,
+  K != 0, s != 0, D_f != 0, and Q^{AB}k_Ak_B != 0 for every nonzero real
+  meridional k (rigid cold, real frequency: |sigma| > kappa/gamma; complex
+  frequency: the complex quadratic-form test, not an inequality on Re sigma).
+  Fallback if a required mode fails admission: generalise the 17-field
+  displacement form (deferred).
+- Q2 (:70): bulk dependency count closes (interior 15 rows - 4 identities = 11
+  fields; exterior 14 - 4 = 10). Interior+exterior BOUNDARY closure is not
+  established: 12 geometric matching relations do not fix the coordinate
+  traces of ten second-order metric fields.
+- Q3 (:84): lanes G and B each ASSUME the other supplies a common Lorenz
+  representative at the surface (fullgr_gauge_2.md:189, fullgr_boundary_3.md:110,
+  134; dispatcher confirmed both lines). Missing local statement written at
+  :89; missing global statement (Lorenz attainment L1 z = -C with regular,
+  matched, outgoing data; range obstruction possible at vector resonances) :93.
+- Q4 (:96): rational-in-omega, non-self-adjoint nonlinear eigenproblem; not the
+  quadratic pencil of the 17-field m=0 form; clearing denominators rejected.
+- Q5 (:103): conventions reconciled (omega_old = -omega; s_IL = gamma sigma vs
+  the m=0 record's time rate; Q^{ba} in IL 32; corrected E3 sign). The
+  unqualified "no distributional Lorenz source" sentence at
+  m0_general_omega_boundary.md:107 needs the common-representative hypothesis.
+Unverified, ranked with the decision each changes (:136): (1) surface Lorenz
+trace completion — cheapest check: one-point first-jet rank of the 4x4 map
+partial_n(h_nn, h_ni) -> C_b with B5 jets, G1 gauge-jet action, normal Einstein
+constraint traces; decides whether extra physical surface data are needed;
+(2) global Lorenz attainment; (3) admission of the actual target mode/EOS
+(needs one background + candidate frequency; none supplied); (4) boundary
+complementing condition. Deferred with reopening conditions: E4, subleading
+outgoing expansion / finite-radius map, residual-resonance absence, surveys.
+Dispatcher audit: read the whole design; checked the three citations carrying
+the G/B circularity and the complex-frequency criterion (pass). Nothing rerun.
+No implementation authorised.
+
 ## 2026-11-15 — Full-GR QNM lane E landed: general-m Einstein operator + IL stress; conservation identity verified with a sign replacement; spherical general-m check deferred
 
 Lane E (Codex sol xhigh, brief_fullgr_einstein_sol_20261115.md, two runs),
