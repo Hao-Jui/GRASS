@@ -1,0 +1,85 @@
+# IL92 full-GR symbolic reproduction — 2026-11-15
+
+Start HEAD `28d840edff5ccb11136fa2347475ab4eee3b6430`, branch `dev`.
+Accepted scope: fluid derivation only; no Einstein gauge/solver/numerical work.
+Only this record (continuations <=250 lines) and `wolfram/egal_il92_full_gr.wl`
+may change. Concurrent `m0_general_omega*` files are read-only.
+
+## Plan registered before implementation
+
+1. Render scan pp.392–398; compare Eqs.1–34 and read 47–53 for C6.
+2. Import existing connection/variation and exact-check bodies; stage generic
+   circular geometry once. Rational reparametrisation preserves all four
+   metric potentials and arbitrary differential rotation.
+3. C1: vary `nabla_a T^{ab}` directly, ten independent metric amplitudes;
+   compare its energy/momentum projections with 8–11.
+4. C2: displacement map and EOS; C3: Euler coefficient matrix.
+5. C4: rest-space determinant/inverse, Euler integrability and chain 34.
+6. C7: the specified sign mutation must give a nonzero inverse defect.
+7. C6: static areal metric, recover 48–52, with n² defined by 53.
+8. C5: reconstructed variables and scalar energy equation, including the
+   antisymmetric-Q term and the force index order. Commit completed groups.
+
+Bars: exact zero only, no sampled/numerical evidence; independent starting
+point is conservation, normalisation and the Lagrangian EOS. No background
+Einstein equations. STOPs and registered correction branches are the brief's.
+RSS estimate 1–3 GiB, cap6 GiB, one kernel, 1200s per identity, wall budget6h.
+Every run uses Formosa's watchdog; first class also `/usr/bin/time -l`.
+Prelaunch swap used2618.25MiB, unchanged over two observations; latest Jetsam
+00:52:06 names clangd as largest process, not a current Wolfram job.
+
+## Reuse search and planned additions
+
+Search commands:
+`rg -n 'covD|covariantDerivative|covariantD|nabla|covDerivative|Signature\[|LeviCivitaTensor|connection =|christoffel|duCov|covDer' wolfram -g '*.wl' -g '*.wls' -m 8`
+and `rg -n 'bg =|bg=|sourceAssignment|covariant|Levi|Signature|christoffel' wolfram/egal_six_field.wl wolfram/egal_m0_neutral.wl wolfram/egal_m0_general_omega.wl`.
+Reuse `egal_m0_general_omega.wl:25` (`sourceAssignment`) and :39 (`exact`),
+and execute `egal_six_field.wl:190–194` for the connection and its variation.
+Nearest Levi-Civita/velocity-covariant derivative bodies:
+`verify_sf_velocity_discriminator.wls:71,77–87,186`; numeric wrappers there
+cannot certify an exact identity. Parameterise the held expressions instead
+of copying those bodies. No production functions added.
+New proof-only wrappers planned: `verify` (timeout/output around imported
+`exact`), and source-expression selection for parameterised held assignments.
+Any additional proof functions and their nearest bodies will be listed here.
+
+## Scan comparison (initial reading)
+
+PDF rendered with `pdftoppm -f 1 -l 6 -scale-to 2200 -png <source> /tmp/il92`;
+p.398 rendered separately for Eq.53. The brief's Eqs.1–33 match the scan so
+far. Enlarged Eq.32 confirms **Q^{ba}**, matching the brief; initial small-image
+Q^{ab} reading was rejected by the crop. Eq.4 omitted from the transcription
+is `[t,phi]^a=0`. Eq.34 will be transcribed in the verified-system entry.
+
+UNVERIFIED: all requested symbolic checks; GRASS symbol mapping.
+
+## C1 harness diagnosis
+
+Run `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 6 wolfram/egal_il92_full_gr.wl C1`:
+PID35610, exit1, wall6.06s, CPU4.29s, time RSS246087680B,
+watchdog peak226MiB, zero swaps. Geometry cache58477B staged once.
+Energy residual0, normalisation residuals0. Momentum residual contained
+`metricVelocity[[1]]` etc and emitted `Part::partd`.
+Candidates: missing imported-body prerequisite; equation/index mismatch.
+Discriminator: the imported covariant derivative explicitly references
+`metricVelocity` (`verify_sf_velocity_discriminator.wls:137–138`), which was
+unassigned at the call (`egal_il92_full_gr.wl:78`). Importing its existing
+`metricVelocity=h.u` assignment fixes the prerequisite, no equation changed.
+Registered harness branch; corrected-run evidence follows.
+
+Corrected C1 PID35821: energy0, momentum four zeros, normalisation zeros.
+Wall4.04s, CPU0.09s, watchdog224MiB, time RSS94011392B, zero swaps.
+The subsequent auxiliary occurrence-count assertion returned-1; candidates
+were a missing input versus a counter that ignored derivative occurrences.
+It counted only `metric[k][r,theta]` after contractions, not independent
+inputs. Replaced it by the exact 10x10 input coefficient-matrix identity.
+That identity is100 zeros in PID36284. No physical equation failed.
+
+C1 verdict: PASS. `nabla^a delta T_ab`, the inverse-metric variation and both
+connection-variation contractions were evaluated in coordinates using the
+existing off-shell divergence bodies (`egal_six_field.wl:724–733`), with
+`T_ab=(rho+p)u_a u_b+p g_ab`. Projection residuals for8 and9–10 are respectively
+0 and{0,0,0,0}, imposing only `p_,A=-(rho+p)a_A` after differentiation.
+The ten input amplitudes have independent identity coefficient matrix;
+no symmetry restriction on delta g beyond `h_ab=h_ba`.
+Falsifier checked: a nonzero energy/momentum/normalisation residual, absent.
