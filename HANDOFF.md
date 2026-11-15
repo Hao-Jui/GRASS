@@ -1,5 +1,40 @@
 # Development handoff
 
+## 2026-11-15 — Step 2a: tangent instrument committed; known answer fails its bar on the axis-ratio family (STOP, ruling pending)
+
+Lane (Opus, brief_m0_neutral_tangent_opus_20261115.md), commits 91578a4
+(src/theory parameterised in place), 17520c4 (adapter
+evaluate_axisymmetric_equilibrium_residual, rotation_solver_mod.f90:238-292),
+d3667fa (records/neutral/m0_tangent.md). Test program and namelist
+(tests/neutral/test_m0_tangent.f90, m0_tangent.nml) are UNTRACKED and
+unregistered, held for the ruling.
+Measured by the lane, 401x41, MPA1, uniform rotation, e_c 0.8e15, fd_eps 1e-6
+(dispatcher has not rerun anything):
+- Fixed point: |R| in the solver norm 3.0e-13 (nonrotating), 1.16e-12
+  (rotating) at neutral_equilibrium_tol 1e-12, reached in 33 / 62 iterations.
+- Known answer D_rel = |J dx*/dp|_inf/|dx*/dp|_inf, bar 1e-6 (1e-6..1e-5
+  marginal), dp/p 1e-3 and 3e-4: nonrotating 4.0e-7, 1.2e-7 PASS; rotating
+  central enthalpy 7.2e-6, 2.1e-6 MARGINAL; rotating axis ratio 1.0e-3, 1.3e-4
+  FAIL (~100x the bar). dR/dp at fixed x bitwise zero.
+- Wrong variant (omg block zeroed): D_rel 0.61. Linearity 1.6e-6, 2.2e-6.
+  Refusals (NaN, tiny eps, omg at r_ratio=1, r_e=0) all refuse.
+- Byte identity: all six equilibrium references, test_axisymmetric_fluid_rows
+  and the relativistic mode md5 identical to the start-HEAD build.
+- One residual evaluation 1.47 ms; test peak RSS 44.7 MB.
+Lane attribution (its own disposable diagnostics): D is flat in fd_eps 1e-7..1e-5
+and falls with dp (axis 2.1e-5 at dp/p 1e-4), so the defect is in the centred
+difference of neighbouring equilibria, not the tangent; worst nodes sit at an
+MPA1 table feature (eos/MPA1.dat rows 5183-5186, d ln e/d ln H 4.06 -> 1.59);
+on the N=1 polytrope central-enthalpy rows pass, axis row marginal (8.9e-6,
+2.1e-6) with polar-surface node sweeping. NOT established: that the axis-ratio
+tangent meets 1e-6 at any dp. Dispatcher asked for one dp ladder
+(1e-4..3e-6, both rotating families) before ruling; pending.
+Lane's proposed ruling: bar the central-enthalpy rows, report the axis row
+unbarred. Not adopted yet.
+Inputs for 2b from the lane: forward-difference floor 1.2e-7..6.2e-7 (a tighter
+bar needs a central difference); spherical map at r_ratio=1; enthalpy
+perturbations clamped beyond s_e; state on the r_e-normalised grid.
+
 ## 2026-11-15 — Full-GR QNM unified design (Astra): 11-field (h_ab, dV) Lorenz formulation with pointwise admission; bulk count closes, boundary closure UNVERIFIED
 
 Astra (gpt-6-astra xhigh, brief_fullgr_design_astra_20261115.md), commit f98b683,
