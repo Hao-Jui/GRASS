@@ -242,8 +242,10 @@ contains
     end subroutine uryu_rotation
   end subroutine update_angular_velocity
 
+  ! frozen_enthalpy keeps the enthalpy field as given (velocity, EOS and rescaling only).
   subroutine update_eos_and_velocity(r_e_new, gama_pole_h, rho_pole_h, sphi_pole_h, &
-                                     sgp_term_2d_cache_arg, sin_theta_2d_cache_arg, sgp_2d_cache_arg)
+                                     sgp_term_2d_cache_arg, sin_theta_2d_cache_arg, sgp_2d_cache_arg, &
+                                     frozen_enthalpy)
     use para_mod, only : wp, SDIV, MDIV, r_ratio, h_center, &
                          rho, gama, alpha, sphi, velocity_sq, enthalpy, pressure, energy, &
                          Omg, ww, Omega_c, omg, F_j, &
@@ -252,7 +254,9 @@ contains
     use eos_mod, only : pe_at_h
     real(wp), intent(in) :: r_e_new, gama_pole_h, rho_pole_h, sphi_pole_h
     real(wp), intent(in) :: sgp_term_2d_cache_arg(:,:), sin_theta_2d_cache_arg(:,:), sgp_2d_cache_arg(:,:)
+    logical, intent(in), optional :: frozen_enthalpy
     integer :: s, m, eos_idx_hint, s_active_max
+    logical :: keep_enthalpy
     real(wp) :: re2
     real(wp) :: t0, t1, dt_hydro, dt_rotlaw, dt_eos, dt_rescale
     integer, parameter :: timing_calls = 5
@@ -276,15 +280,17 @@ contains
     end if
 
     re2 = r_e_new**2
+    keep_enthalpy = .false.
+    if (present(frozen_enthalpy)) keep_enthalpy = frozen_enthalpy
 
     if (abs(r_ratio - 1.0_wp) < epsilon(r_ratio)) then
       velocity_sq = 0.0_wp
-      enthalpy = barotropic_enthalpy(enthalpy_min,re2 * &
+      if (.not. keep_enthalpy) enthalpy = barotropic_enthalpy(enthalpy_min,re2 * &
                ( gama_pole_h + rho_pole_h - gama - rho + ( sphi**2 - sphi_pole_h**2 ) * B_coup / 2.0_wp ),velocity_sq)
     else
       velocity_sq = ((Omg - ww) * sgp_term_2d_cache_arg * sin_theta_2d_cache_arg * exp(-rho * re2))**2
       where (velocity_sq > 1.0_wp) velocity_sq = 0.0_wp
-      enthalpy = barotropic_enthalpy(enthalpy_min, &
+      if (.not. keep_enthalpy) enthalpy = barotropic_enthalpy(enthalpy_min, &
             re2 * ( gama_pole_h + rho_pole_h - gama - rho + ( sphi**2 - sphi_pole_h**2 ) * B_coup / 2.0_wp ),velocity_sq)
     end if
 
@@ -294,9 +300,9 @@ contains
 
     s_active_max = count(s_gp <= s_e)
 
-    if ( trim(solver_type) == "const_j" ) then
+    if ( .not. keep_enthalpy .and. trim(solver_type) == "const_j" ) then
       enthalpy = enthalpy + 0.5_wp * A_diff**2 * (Omg - Omega_c)**2
-    elseif ( trim(solver_type) == "uryu" ) then
+    elseif ( .not. keep_enthalpy .and. trim(solver_type) == "uryu" ) then
       if (s_active_max < SDIV) F_j(s_active_max+1:SDIV,:) = 0.0_wp
       do m = 1, MDIV
         do s = 1, s_active_max

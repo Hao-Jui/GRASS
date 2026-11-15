@@ -203,29 +203,30 @@ contains
     end if
   end function contraction_ratio
 
-  subroutine rescale_metric(factor)
-    implicit none
-    real(wp), intent(in) :: factor
-    real(wp) :: inv_factor, sqrt_factor
-    inv_factor = 1._wp / factor
-    sqrt_factor = sqrt(factor)
-
-    rho   = rho   * inv_factor
-    gama  = gama  * inv_factor
-    alpha = alpha * inv_factor
-    ww    = ww    * sqrt_factor
-    omg   = omg   * sqrt_factor
-    sphi  = sphi  / sqrt_factor
-  end subroutine rescale_metric
-
-  subroutine impose_rigid_rotation()
-    rho  = spread(rho(:,1),  dim=2, ncopies=MDIV)
-    sphi = spread(sphi(:,1), dim=2, ncopies=MDIV)
-    gama = spread(gama(:,1), dim=2, ncopies=MDIV)
-    ww   = spread(ww(:,1),   dim=2, ncopies=MDIV)
-    omg  = spread(omg(:,1),  dim=2, ncopies=MDIV)
-    alpha= spread( (gama(:,1) - rho(:,1)) * 0.5_wp, dim=2, ncopies=MDIV )
-  end subroutine impose_rigid_rotation
-
 end subroutine rotation_solver
+
+subroutine rescale_metric(factor)
+  implicit none
+  real(wp), intent(in) :: factor
+  real(wp) :: inv_factor, sqrt_factor
+  inv_factor = 1._wp / factor
+  sqrt_factor = sqrt(factor)
+
+  rho   = rho   * inv_factor
+  gama  = gama  * inv_factor
+  alpha = alpha * inv_factor
+  ww    = ww    * sqrt_factor
+  omg   = omg   * sqrt_factor
+  sphi  = sphi  / sqrt_factor
+end subroutine rescale_metric
+
+subroutine impose_rigid_rotation()
+  rho  = spread(rho(:,1),  dim=2, ncopies=MDIV)
+  sphi = spread(sphi(:,1), dim=2, ncopies=MDIV)
+  gama = spread(gama(:,1), dim=2, ncopies=MDIV)
+  ww   = spread(ww(:,1),   dim=2, ncopies=MDIV)
+  omg  = spread(omg(:,1),  dim=2, ncopies=MDIV)
+  alpha= spread( (gama(:,1) - rho(:,1)) * 0.5_wp, dim=2, ncopies=MDIV )
+end subroutine impose_rigid_rotation
+
 end module rotation_solver_mod

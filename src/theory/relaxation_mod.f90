@@ -72,6 +72,7 @@ contains
 end module anderson_optimized_mod
 
 module JFNK_mod
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use para_mod,      only: SDIV, MDIV
   implicit none
@@ -79,6 +80,7 @@ module JFNK_mod
 
   public :: jfnk_options
   public :: jfnk_solve
+  public :: apply_jacobian_fd
   public :: pack_relaxation_fields
   public :: unpack_relaxation_fields
   public :: relaxation_vector_size
@@ -108,70 +110,33 @@ module JFNK_mod
 contains
 
   ! ------------------------------------------------------------------
-  pure integer function relaxation_vector_size(include_scalar) result(n)
-    logical, intent(in), optional :: include_scalar
-    logical :: use_scalar
-    use_scalar = .true.
-    if (present(include_scalar)) use_scalar = include_scalar
-    n = merge(4, 3, use_scalar) * SDIV * MDIV
+  ! A field stack fields(SDIV,MDIV,k) occupies block k of the vector:
+  ! x((k-1)*SDIV*MDIV+1 : k*SDIV*MDIV).
+  pure integer function relaxation_vector_size(n_fields) result(n)
+    integer, intent(in) :: n_fields
+    n = n_fields * SDIV * MDIV
   end function relaxation_vector_size
 
   ! ------------------------------------------------------------------
-  subroutine pack_relaxation_fields(rho, gama, ww, sphi, x, include_scalar)
-    real(wp), intent(in),  contiguous :: rho(:,:), gama(:,:), ww(:,:), sphi(:,:)
+  subroutine pack_relaxation_fields(fields, x)
+    real(wp), intent(in),  contiguous :: fields(:,:,:)
     real(wp), intent(out), contiguous :: x(:)
-    logical,  intent(in),  optional   :: include_scalar
 
-    logical :: use_scalar
-    integer :: nb   ! points per field block
-
-    use_scalar = .true.
-    if (present(include_scalar)) use_scalar = include_scalar
-    nb = SDIV * MDIV
-
-    if (size(x) /= relaxation_vector_size(use_scalar)) &
+    if (size(fields,1) /= SDIV .or. size(fields,2) /= MDIV .or. &
+        size(x) /= relaxation_vector_size(size(fields,3))) &
       error stop "pack_relaxation_fields: size mismatch"
-
-    associate( xr => x(     1:  nb), &
-              xg => x(  nb+1:2*nb), &
-              xw => x(2*nb+1:3*nb)  )
-      xr = reshape(rho,  [nb])
-      xg = reshape(gama, [nb])
-      xw = reshape(ww,   [nb])
-    end associate
-
-    if (use_scalar) x(3*nb+1:4*nb) = reshape(sphi, [nb])
+    x = reshape(fields, [size(x)])
   end subroutine pack_relaxation_fields
 
   ! ------------------------------------------------------------------
-  subroutine unpack_relaxation_fields(x, rho, gama, ww, sphi, include_scalar)
+  subroutine unpack_relaxation_fields(x, fields)
     real(wp), intent(in),  contiguous :: x(:)
-    real(wp), intent(out), contiguous :: rho(:,:), gama(:,:), ww(:,:), sphi(:,:)
-    logical,  intent(in),  optional   :: include_scalar
+    real(wp), intent(out), contiguous :: fields(:,:,:)
 
-    logical :: use_scalar
-    integer :: nb
-
-    use_scalar = .true.
-    if (present(include_scalar)) use_scalar = include_scalar
-    nb = SDIV * MDIV
-
-    if (size(x) /= relaxation_vector_size(use_scalar)) &
+    if (size(fields,1) /= SDIV .or. size(fields,2) /= MDIV .or. &
+        size(x) /= relaxation_vector_size(size(fields,3))) &
       error stop "unpack_relaxation_fields: size mismatch"
-
-    associate( xr => x(     1:  nb), &
-              xg => x(  nb+1:2*nb), &
-              xw => x(2*nb+1:3*nb)  )
-      rho  = reshape(xr, [SDIV, MDIV])
-      gama = reshape(xg, [SDIV, MDIV])
-      ww   = reshape(xw, [SDIV, MDIV])
-    end associate
-
-    if (use_scalar) then
-      sphi = reshape(x(3*nb+1:4*nb), [SDIV, MDIV])
-    else
-      sphi = 0.0_wp
-    end if
+    fields = reshape(x, shape(fields))
   end subroutine unpack_relaxation_fields
 
   ! ------------------------------------------------------------------
@@ -375,28 +340,46 @@ contains
   end subroutine backtracking_update
 
   ! ------------------------------------------------------------------
-  subroutine apply_jacobian_fd(x_base, f_base, v, evaluate_residual, fd_eps, jv)
+  ! Forward-difference J v; the residual may be shorter than x. status: 0 ok,
+  ! 1 non-finite x_base or v, 2 step below MIN_STEP_ULPS ulps of the state
+  ! (fewer than about three digits survive), 3 non-finite residual. jv = NaN unless 0.
+  subroutine apply_jacobian_fd(x_base, f_base, v, evaluate_residual, fd_eps, jv, status)
     real(wp), intent(in),  contiguous :: x_base(:), f_base(:), v(:)
     real(wp), intent(in)              :: fd_eps
     real(wp), intent(out), contiguous :: jv(:)
     procedure(residual_operator)      :: evaluate_residual
+    integer,  intent(out), optional   :: status
 
+    real(wp), parameter :: MIN_STEP_ULPS = 1.e3_wp
     real(wp), allocatable :: x_pert(:), f_pert(:)
     real(wp) :: eps_fd, v_norm, x_norm
+    integer :: refusal
 
+    refusal = 0
     v_norm = norm2(v)
-    if (v_norm <= epsilon(v_norm)) then
-      jv = 0.0_wp;  return
+    if (.not. ieee_is_finite(v_norm) .or. .not. all(ieee_is_finite(x_base))) then
+      refusal = 1
+    else if (v_norm <= epsilon(v_norm)) then
+      jv = 0.0_wp
+    else
+      x_norm = norm2(x_base)
+      ! Floor x_norm at 1 so the perturbation is sensible near the origin
+      eps_fd = fd_eps * max(1.0_wp, x_norm) / v_norm
+      if (eps_fd * maxval(abs(v)) < MIN_STEP_ULPS * epsilon(1.0_wp) * maxval(abs(x_base))) then
+        refusal = 2
+      else
+        allocate(x_pert(size(x_base)), f_pert(size(f_base)))
+        x_pert = x_base + eps_fd * v
+        call evaluate_residual(x_pert, f_pert)
+        if (all(ieee_is_finite(f_pert))) then
+          jv = (f_pert - f_base) / eps_fd
+        else
+          refusal = 3
+        end if
+      end if
     end if
-
-    x_norm = norm2(x_base)
-    ! Floor x_norm at 1 so the perturbation is sensible near the origin
-    eps_fd = fd_eps * max(1.0_wp, x_norm) / v_norm
-
-    allocate(x_pert(size(x_base)), f_pert(size(x_base)))
-    x_pert = x_base + eps_fd * v
-    call evaluate_residual(x_pert, f_pert)
-    jv = (f_pert - f_base) / eps_fd
+    if (refusal /= 0) jv = ieee_value(1.0_wp, ieee_quiet_nan)
+    if (present(status)) status = refusal
   end subroutine apply_jacobian_fd
 
   ! ------------------------------------------------------------------
