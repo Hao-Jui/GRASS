@@ -124,3 +124,34 @@ Their endpoint conditions remain those cited in `fullgr_gauge_3.md:16–38`.
 T5 does not re-run lane E's deferred bulk spherical field reduction.
 Falsifiers checked: singular spherical trace map for R>2M,A>0,ell>=2, or
 a mismatch to G4 counts. None; `T5=PASS` precedes T2 in run1. No STOP.
+
+## T2 — jump completion: PASS
+
+With `[a]=[b_i]=[q_ij]=0` as surface traces, their tangential derivatives
+match. ASSUMED (lane B) B5 then gives `[partial_n q_ij]=0` from
+`2[delta K_ij]=[partial_n q_ij-D_i b_j-D_j b_i-a K_ij]=0`.
+T1 reduces the four Lorenz jump equations to
+`[C_n]=[partial_n a]/2`, `[C_i]=[partial_n b_i]`.
+Hence all ten value and all ten normal-derivative jumps vanish:
+
+```
+[h_ab]=0, [partial_n h_ab]=0,  a<=b  (20 scalar trace relations).
+```
+
+All forty tangential derivative jumps of the ten values (three tangential
+directions give30, plus ten normal directions give40 total derivative
+components) follow by differentiating the trace identities. The phrase
+twenty counts values+normal jets, not every coordinate partial derivative.
+The six extrinsic rows plus four Lorenz rows have normal-jet determinant
+1/128 and rank10, checked exactly for general symbolic j. No tangential
+physical trace or V0 appears as a leftover algebraic condition. They still
+must satisfy their original bulk constraints; this is transmission only.
+T1 also supplies common absolute Lorenz values by choosing
+
+```
+partial_n a = j^{ij}partial_n q_ij-2D^i b_i-2k a,
+partial_n b_i = -k b_i-D^j q_ji+D_i(a+j^{jk}q_jk)/2.
+```
+
+Falsifier checked: inconsistent or deficient normal jump matrix after B5.
+Absent; `T2_NORMAL_RANK=10 TOTAL_VALUE_PLUS_NORMAL_RELATIONS=20 RESULT=PASS`.
