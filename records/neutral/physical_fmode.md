@@ -42,11 +42,12 @@ rows, 401x12/201x8 neutral, aa8c071) and .6847342729/.8108517142
 (background 201x21, neutral 201x20) continues to exercise the supported 2D
 root search. Historical fixed-enthalpy root measurements and every table below
 predate the surface rows and the background-resolution grid and retain their
-original scope. The surface-refusal fixture uses the m=3, ADM-mass-1.75 2D
-model at j3,k0 (one surface row), background 201x21, with a test-only
-conservation tolerance of 0.0355: continuity .01998613 passes and surface
-.06302781 fails. At j3,k1 the surface rows give continuity > surface, so that
-space does not isolate the surface guard.
+original scope. Since 9de2c64 the refusal fixtures reuse the fixed-mass model
+(m=3, ADM mass 1.75, background 201x21, j3,k1; delta 7.23e-6, continuity
+.01868): `reject_continuity` with test-only `neutral_conservation_tol` .0093 and
+`reject_point` with test-only `neutral_point_tol` 3.6e-6; `fixed_mass` at the
+default tolerances is the falsifier for both. The former surface-refusal
+fixture was removed with the surface acceptance check.
 
 Surface rows (2026-11-14, aa8c071). The C33 boundary flux has weight e+P and
 the compression weight is (e+P)/cs^2; both vanish at a cold realistic surface,
@@ -61,8 +62,10 @@ bordered Lagrange system). Coefficient layout, mode files, references and
 physical-U overlap are unchanged; candidate arrays and `singular_ratio` are
 reduced-space quantities, and `null_residual` is now the reduced-pencil
 residual norm(Z^T A Z y)/(norm_F(Z^T A Z) norm(y)). An empty null space (J=0)
-returns NEUTRAL_DEGENERATE. The surface post-check keeps its 0.05 bar and now
-measures the collocated residual left outside the K+1 Galerkin harmonics.
+returns NEUTRAL_DEGENERATE. Since 9de2c64 the collocated surface value is a
+reported diagnostic only, normalised as RMS_mu(Delta ln h)/RMS_mu(sqrt(U^2 +
+(H/2)^2 + X^2)), X = V.ell/varpi (its three terms cancel); it is no acceptance
+check.
 
 The first implementation retains h and Lhat and the tt/tr Einstein equations.
 It uses gauge73 plus reduction88, derived from definitions48/51/57. With
@@ -113,19 +116,30 @@ evidence; solver success does not assert that identity.
 
 After apparent shooting convergence, the equilibrium is refreshed and both
 mass and neutral constraints are re-evaluated on those exact fields. Only then
-are equation/conservation guards applied and the mode written. Branch loss,
-singular Euler/operator matrices, invalid references, nonfinite output,
-physical guard failures, iteration limits and shooting stalls exit nonzero.
+is the acceptance set applied and the mode written (9de2c64,
+`finish_neutral_constraint`): projected null <= ACCURACY; metric, Euler and
+normalisation <= `neutral_linear_tol`; continuity <= `neutral_conservation_tol`;
+and the enrichment estimate delta <= `neutral_point_tol`. delta re-solves the
+same background with (j_max+1, k_max+1), selecting the branch by physical-U
+overlap with the accepted coefficients embedded in the enriched layout, and
+converts dR = R_enriched - R with the 2D shooting Jacobian (`shoot_mod`
+`solver_state%J`, Broyden-updated, d/d(ln h_c, psi) mapped to r_ratio through
+`from_solver_coords`) to delta = |(J^-1 [0, dR])_r_ratio| / r_ratio. An enriched
+solve that is degenerate, branch-lost, complex or nonfinite, an enriched overlap
+below `neutral_min_overlap`, or a missing/singular Jacobian refuses the model.
+j_max <= 7 and k_max <= 3 so the enriched space exists. Branch loss, singular
+Euler/operator matrices, invalid references, nonfinite output, physical guard
+failures, iteration limits and shooting stalls exit nonzero.
 
 Parameters in both panels: `neutral_j_max`, `neutral_k_max`,
 `neutral_min_overlap`, `neutral_linear_tol`, `neutral_conservation_tol`,
-`neutral_surface_density_tol`, `neutral_equilibrium_tol`, `neutral_mode_file`,
-`neutral_reference_file`. The neutral grid has no knobs of its own (SDIV x
-(MDIV-1); the former neutral grid knobs were removed in 7dcdc81).
+`neutral_point_tol`, `neutral_surface_density_tol`, `neutral_equilibrium_tol`,
+`neutral_mode_file`, `neutral_reference_file`. The neutral grid has no knobs of
+its own (SDIV x (MDIV-1); the former neutral grid knobs were removed in 7dcdc81).
 All run choices are echoed. The production panel remains ignored/untracked;
 `tests/CI/para_panel.f90` is the tracked schema. Defaults are 8 trials,
-overlap .7,linear tolerance1e-8,conservation tolerance .05,EOS floor fraction
-1e-4,equilibrium tolerance1e-8. The default spaces are not a universal accuracy
+overlap .7,linear tolerance1e-8,conservation tolerance .05,enrichment tolerance
+1e-3,EOS floor fraction 1e-4,equilibrium tolerance1e-8. The default spaces are not a universal accuracy
 claim; the Newtonian benchmark needs the larger test configuration below.
 
 ## Results, residuals and uncertainty

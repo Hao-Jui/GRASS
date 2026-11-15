@@ -1,0 +1,37 @@
+--- /Users/horay/ptmp/GRASS/src/utilities/shoot_mod.f90	2026-11-14 18:27:55
++++ /private/tmp/claude-501/-Users-horay--claude-spares-spare-Jt8ioL/e1e21ce4-26b6-4532-abf6-418cc3e941f4/scratchpad/k3/src/utilities/shoot_mod.f90	2026-11-14 18:31:35
+@@ -82,6 +82,7 @@
+     use miscellaneous_mod, only: print_converged_block
+     integer :: it
+     logical :: neutral_accepted, neutral_active
++    logical, save :: jacobian_checked = .false.
+     real(wp) :: er_best, axis_sensitivity, unit_step(2), rep_plus, rep_minus, hc_unused
+     integer  :: n_stall
+     integer, parameter :: STALL_LIMIT = 8
+@@ -114,8 +115,26 @@
+         if (.not. neutral_active) exit
+         ! Relaxation changes the background even at unchanged shooting coordinates.
+         ! Certify that refreshed background before accepting the neutral model.
++        if (.not. jacobian_checked) then
++          ! SCRATCH: fresh one-sided dR/drep at fixed h_c versus the Broyden J(2,2) mapped to r_ratio.
++          jacobian_checked = .true.
++          block
++            use shoot_solver_2d_helpers_mod, only: evaluate_solution
++            real(wp) :: hc0, rep0, F0(2), Fp(2), w1, w2, w3, rp, rm, hu
++            hc0 = h_center; rep0 = r_ratio
++            call from_solver_coords(x+[0._wp, 1.e-6_wp], hu, rp)
++            call from_solver_coords(x-[0._wp, 1.e-6_wp], hu, rm)
++            call evaluate_solution(hc0, rep0, F0, w1, w2, w3)
++            call evaluate_solution(hc0, rep0+1.e-6_wp, Fp, w1, w2, w3)
++            write(*,'(A,6ES24.15)') 'JACOBIAN_CHECK hc, rep, R0, R+, dR/drep fresh, Broyden: ', hc0, rep0, &
++              F0(2), Fp(2), (Fp(2)-F0(2))/1.e-6_wp, solver_state%J(2,2)/((rp-rm)/2.e-6_wp)
++            write(*,'(A,4ES24.15)') 'JACOBIAN_STATE J: ', solver_state%J
++            h_center = hc0; r_ratio = rep0
++          end block
++        end if
+         output=.true.
+         call rotation_solver; call solution_properties
++        call print_converged_block(n0_at_h(h_center), e_at_h(h_center))
+         ! d r_ratio/dR at fixed mass target: Newton Jacobian column for R, mapped from x(2) to r_ratio.
+         axis_sensitivity = ieee_value(0._wp, ieee_quiet_nan)
+         if (solver_state%has_jacobian) then

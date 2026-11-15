@@ -1,5 +1,50 @@
 # Development handoff
 
+## 2026-11-14 — Neutral acceptance by trial-enrichment estimate (9de2c64); MPA1 m=2, Mb=2 accepted
+
+Acceptance (`neutral_constraint_mod.finish_neutral_constraint`) is now: projected
+null <= ACCURACY; metric, Euler, normalisation <= neutral_linear_tol; continuity
+<= neutral_conservation_tol; delta <= neutral_point_tol (new, default 1e-3, both
+panels; the owner's local panel received the identical line, no swap file).
+delta: same background re-solved with (j_max+1, k_max+1) through
+`evaluate_neutral_constraint(residual, enriched)` (accepted coefficients embedded
+in the enriched layout; physical-U overlap selects the branch), dR = R_enriched - R,
+delta = |d r_ratio/dR * dR| / r_ratio with d r_ratio/dR from the Broyden-updated
+2D Newton Jacobian (`shoot_mod` `solver_state%J`, column for R solved by
+`solve_linear`, x(2) -> r_ratio by central difference of `from_solver_coords`).
+Refusals: failed/branch-lost enriched solve, NaN sensitivity (no or singular
+Jacobian), delta > tol. Request status now requires j_max <= 7, k_max <= 3. The
+collocated surface defect is reported only, renormalised by
+RMS sqrt(U^2+(H/2)^2+X^2) (stationary_f_mode_mod surface_H/surface_X); the
+mode file records the enriched (j,k), R, R_enriched and delta. No functions added.
+Fixtures: `reject_surface` replaced by `reject_continuity` (fixed_mass model,
+neutral_conservation_tol .0093) and `reject_point` (neutral_point_tol 3.6e-6);
+falsifier = fixed_mass at defaults (accepted, delta 7.23e-6, continuity .01868).
+SF98 fixed-background rows: PHYSICAL_RESULT bitwise unchanged except the surface
+column (renormalised: Newtonian .00279 -> .00165, relativistic .00184 -> .00122).
+Neutral/physical rows 13/13 in 40.0 s; full ctest 36/36 in 46.9 s.
+Jacobian validation (scratch only, enrich_jacobian_instrument.diff): fresh
+one-sided dR/drep at fixed h_c (step 1e-6) vs Broyden J(2,2) mapped to r_ratio:
+fixed_mass 201x20 -139.67 vs -138.36 (ratio 1.009); MPA1 801x40 -1143.4 vs
+-930.6 (ratio 1.23). Within the factor-2 bar; delta is an estimate good to ~25%.
+K3 MPA1 m=2, Mb=2, res 400 (801x41 -> 801x40), j4k2, ACCURACY 1e-3
+(enrich_k3_res400.log, enrich_k3_panel.diff): ACCEPTED, mode file written.
+Root r_p/r_e .7187682728, h_c .2314707483, 973.786849 Hz (Kepler 1395.973),
+ADM 1.795050, Mb 1.99999995, T/W .086165; scaled lambda -1.84e-5, null 1.65e-8,
+metric 1.13e-13, normalisation 1.41e-15, Euler 2.15e-15, continuity 7.50e-3,
+surface diagnostic .0185 (old normalisation .0524). R -1.844627e-5, R_enriched
+(j5,k3) 3.773477e-3, dR 3.79e-3, enriched overlap .999997, d r_ratio/dR
+-7.934e-4, delta 4.19e-6 (tolerance 1e-3). At ACCURACY 1e-5 acceptance is not
+reached because the shooting stall precedes it (unchanged, not attempted).
+Resources (/usr/bin/time -l, one thread):
+| job | wall | peak RSS |
+|---|---|---|
+| fixed_mass shoot 201x20 with enrichment | 7.13 s (5.95 s before) | 146 MB |
+| K3 801x40, 12 iterations + 2 scratch check evaluations + refresh + enriched (j5,k3) | 221.6 s (iterations 167.5 s CPU, 14.0 s each) | 1.83 GB (1.61 GB without enrichment) |
+Manuscript: acceptance paragraph and eq:neutral-enrichment-shift (uncommitted);
+fig:nodes TSV `# Model status:` line only (root identical to 10 digits; refreshed
+Omega differs by 7e-9 relative, no re-render).
+
 ## 2026-11-14 — MPA1 m=2 root at 801x40: surface defect 0.052; defect located in the crust
 
 Scratch tree of 2bfe45d (panel and instrumentation diffs, log, profiles:
