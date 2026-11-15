@@ -22,6 +22,12 @@ Dispatcher narrowing of step 0, not owner-ruled: complex-kind variants, zgb*
 interfaces and m=0 trial functions are left to the first lane that calls them.
 Lane: Opus, brief ~/.celephais/briefs/brief_m0_extract_opus_20261115.md, main
 checkout, own build dir build-extract/. Acceptance turn launched; no edits yet.
+Owner (later same day): step 1 (shared fluid rows with frequency parameter) is
+FUNDED, to be dispatched once step 0 has landed; no further go-ahead needed.
+Field jets: dispatcher recommendation, not yet owner-ruled, is ONE real body
+(stationary_f_mode_mod field_jets, 12 lines, linear with real derivative
+matrices); a complex field is served by calling it on real and imaginary parts.
+No complex twin, no generic interface with two bodies.
 Note: other sessions' Codex lanes are active in this checkout (docs/wolfram/
 records commits on dev, e.g. 3f05190); the lane commits explicit paths only.
 
