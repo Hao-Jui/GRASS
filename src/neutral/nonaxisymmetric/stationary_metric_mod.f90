@@ -5,7 +5,7 @@ module stationary_metric_mod
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
   implicit none
   private
-  public :: stationary_point, prepare_stationary_point, stationary_response, linearized_ricci
+  public :: stationary_point, prepare_stationary_point, prepare_point_geometry, stationary_response, linearized_ricci
 
   type stationary_point
     real(wp) :: g(4,4), gi(4,4), dg(4,4,4), ddg(4,4,4,4)
@@ -29,10 +29,9 @@ contains
     type(stationary_point), intent(out) :: point
     integer, intent(out) :: status
     logical, intent(in), optional :: static_tide
-    real(wp) :: v(3), dv(3,4), ddv(3,4,4), f(3), df(3,4), ddf(3,4,4)
-    real(wp) :: w, dw(4), ddw(4,4), q(4,6), sn, log_grad(4), du_cov(4,4), rt, rp, qt, qp
+    real(wp) :: log_grad(4), du_cov(4,4), rt, rp, qt, qp
     real(wp) :: norm_u, scale, dlog_grad(4,4), dR(4), inverse(4,4), scaled_matrix(4,4)
-    integer :: a, b, c, d, k, info
+    integer :: a, b, c, info
 
     status = NEUTRAL_BAD_INPUT
     if (.not. all(ieee_is_finite(potentials))) return
@@ -46,6 +45,77 @@ contains
       if (Omega <= 0._wp) return
     end if
     if (e < 0._wp .or. p < 0._wp .or. cs2 < 0._wp) return
+    call prepare_point_geometry(r, mu, potentials, point)
+    point%e = e; point%p = p; point%cs2 = cs2
+    point%u = 0._wp; point%uc = 0._wp; point%grad_log_ut = 0._wp; point%sigma_ut = 0._wp
+    if (e+p > 0._wp) then
+      if (cs2 <= 0._wp) return
+      norm_u = -(point%g(1,1)+2._wp*Omega*point%g(1,4)+Omega**2*point%g(4,4))
+      if (norm_u <= 0._wp) return
+      point%u = [1._wp, 0._wp, 0._wp, Omega]/sqrt(norm_u)
+      point%uc = matmul(point%g, point%u)
+      if (point%static_tide) then
+        point%m_mode = m_mode
+        status = NEUTRAL_OK
+        return
+      end if
+      log_grad = 0.5_wp*(point%dg(1,1,:)+2._wp*Omega*point%dg(1,4,:)+ &
+        Omega**2*point%dg(4,4,:))/norm_u
+      point%grad_log_ut = log_grad
+      do c = 1, 4
+        du_cov(:,c) = matmul(point%dg(:,:,c), point%u)+2._wp*point%uc*log_grad(c)
+      end do
+      rt = du_cov(1,2); rp = du_cov(4,2); qt = du_cov(1,3); qp = du_cov(4,3)
+      point%sigma_ut = real(m_mode,wp)*Omega*point%u(1)
+      point%euler_lu = point%sigma_ut*point%g
+      point%euler_lu(1,2) = rt; point%euler_lu(2,1) = rt
+      point%euler_lu(1,3) = qt; point%euler_lu(3,1) = qt
+      point%euler_lu(4,2) = rp; point%euler_lu(2,4) = rp
+      point%euler_lu(4,3) = qp; point%euler_lu(3,4) = qp
+      point%euler_matrix = point%euler_lu
+      do c = 2, 3
+        dlog_grad(:,c) = 0.5_wp*(point%ddg(1,1,:,c)+2._wp*Omega*point%ddg(1,4,:,c)+ &
+          Omega**2*point%ddg(4,4,:,c))/norm_u+2._wp*log_grad*log_grad(c)
+        point%euler_dmatrix(:,:,c-1) = point%sigma_ut*(point%dg(:,:,c)+point%g*log_grad(c))
+        do b = 2, 3
+          dR = matmul(point%ddg(:,:,b,c), point%u)+matmul(point%dg(:,:,b), point%u)*log_grad(c)+ &
+            2._wp*(matmul(point%dg(:,:,c), point%u)+point%uc*log_grad(c))*log_grad(b)+ &
+            2._wp*point%uc*dlog_grad(b,c)
+          point%euler_dmatrix(1,b,c-1) = dR(1); point%euler_dmatrix(b,1,c-1) = dR(1)
+          point%euler_dmatrix(4,b,c-1) = dR(4); point%euler_dmatrix(b,4,c-1) = dR(4)
+        end do
+      end do
+      point%euler_scale = sqrt(abs([point%g(1,1), point%g(2,2), point%g(3,3), point%g(4,4)]))
+      if (any(point%euler_scale <= tiny(1._wp))) return
+      do a = 1, 4
+        point%euler_lu(a,:) = point%euler_lu(a,:)/(point%euler_scale(a)*point%euler_scale)
+      end do
+      scaled_matrix = point%euler_lu
+      scale = maxval(abs(scaled_matrix))
+      if (.not. ieee_is_finite(scale) .or. scale <= tiny(1._wp)) return
+      call dgetrf(4, 4, point%euler_lu, 4, point%euler_piv, info)
+      status = NEUTRAL_LINEAR_FAILURE
+      if (info /= 0) return
+      inverse = 0._wp
+      do a = 1, 4
+        inverse(a,a) = 1._wp
+      end do
+      call dgetrs('N', 4, 4, point%euler_lu, 4, point%euler_piv, inverse, 4, info)
+      if (info /= 0) return
+      point%euler_rcond = 1._wp/(maxval(sum(abs(scaled_matrix), dim=1))*maxval(sum(abs(inverse), dim=1)))
+      if (point%euler_rcond < 64._wp*epsilon(1._wp)) return
+    end if
+    point%m_mode = m_mode
+    status = NEUTRAL_OK
+  end subroutine prepare_stationary_point
+
+  subroutine prepare_point_geometry(r, mu, potentials, point)
+    real(wp), intent(in) :: r, mu, potentials(4,6)
+    type(stationary_point), intent(inout) :: point
+    real(wp) :: v(3), dv(3,4), ddv(3,4,4), f(3), df(3,4), ddf(3,4,4)
+    real(wp) :: w, dw(4), ddw(4,4), q(4,6), sn
+    integer :: a, b, c, d, k
+
     sn = sqrt(1._wp-mu**2)
     point%mu = mu
     q = potentials
@@ -115,68 +185,7 @@ contains
         end do
       end do
     end do
-    point%e = e; point%p = p; point%cs2 = cs2
-    point%u = 0._wp; point%uc = 0._wp; point%grad_log_ut = 0._wp; point%sigma_ut = 0._wp
-    if (e+p > 0._wp) then
-      if (cs2 <= 0._wp) return
-      norm_u = -(point%g(1,1)+2._wp*Omega*point%g(1,4)+Omega**2*point%g(4,4))
-      if (norm_u <= 0._wp) return
-      point%u = [1._wp, 0._wp, 0._wp, Omega]/sqrt(norm_u)
-      point%uc = matmul(point%g, point%u)
-      if (point%static_tide) then
-        point%m_mode = m_mode
-        status = NEUTRAL_OK
-        return
-      end if
-      log_grad = 0.5_wp*(point%dg(1,1,:)+2._wp*Omega*point%dg(1,4,:)+ &
-        Omega**2*point%dg(4,4,:))/norm_u
-      point%grad_log_ut = log_grad
-      do c = 1, 4
-        du_cov(:,c) = matmul(point%dg(:,:,c), point%u)+2._wp*point%uc*log_grad(c)
-      end do
-      rt = du_cov(1,2); rp = du_cov(4,2); qt = du_cov(1,3); qp = du_cov(4,3)
-      point%sigma_ut = real(m_mode,wp)*Omega*point%u(1)
-      point%euler_lu = point%sigma_ut*point%g
-      point%euler_lu(1,2) = rt; point%euler_lu(2,1) = rt
-      point%euler_lu(1,3) = qt; point%euler_lu(3,1) = qt
-      point%euler_lu(4,2) = rp; point%euler_lu(2,4) = rp
-      point%euler_lu(4,3) = qp; point%euler_lu(3,4) = qp
-      point%euler_matrix = point%euler_lu
-      do c = 2, 3
-        dlog_grad(:,c) = 0.5_wp*(point%ddg(1,1,:,c)+2._wp*Omega*point%ddg(1,4,:,c)+ &
-          Omega**2*point%ddg(4,4,:,c))/norm_u+2._wp*log_grad*log_grad(c)
-        point%euler_dmatrix(:,:,c-1) = point%sigma_ut*(point%dg(:,:,c)+point%g*log_grad(c))
-        do b = 2, 3
-          dR = matmul(point%ddg(:,:,b,c), point%u)+matmul(point%dg(:,:,b), point%u)*log_grad(c)+ &
-            2._wp*(matmul(point%dg(:,:,c), point%u)+point%uc*log_grad(c))*log_grad(b)+ &
-            2._wp*point%uc*dlog_grad(b,c)
-          point%euler_dmatrix(1,b,c-1) = dR(1); point%euler_dmatrix(b,1,c-1) = dR(1)
-          point%euler_dmatrix(4,b,c-1) = dR(4); point%euler_dmatrix(b,4,c-1) = dR(4)
-        end do
-      end do
-      point%euler_scale = sqrt(abs([point%g(1,1), point%g(2,2), point%g(3,3), point%g(4,4)]))
-      if (any(point%euler_scale <= tiny(1._wp))) return
-      do a = 1, 4
-        point%euler_lu(a,:) = point%euler_lu(a,:)/(point%euler_scale(a)*point%euler_scale)
-      end do
-      scaled_matrix = point%euler_lu
-      scale = maxval(abs(scaled_matrix))
-      if (.not. ieee_is_finite(scale) .or. scale <= tiny(1._wp)) return
-      call dgetrf(4, 4, point%euler_lu, 4, point%euler_piv, info)
-      status = NEUTRAL_LINEAR_FAILURE
-      if (info /= 0) return
-      inverse = 0._wp
-      do a = 1, 4
-        inverse(a,a) = 1._wp
-      end do
-      call dgetrs('N', 4, 4, point%euler_lu, 4, point%euler_piv, inverse, 4, info)
-      if (info /= 0) return
-      point%euler_rcond = 1._wp/(maxval(sum(abs(scaled_matrix), dim=1))*maxval(sum(abs(inverse), dim=1)))
-      if (point%euler_rcond < 64._wp*epsilon(1._wp)) return
-    end if
-    point%m_mode = m_mode
-    status = NEUTRAL_OK
-  end subroutine prepare_stationary_point
+  end subroutine prepare_point_geometry
 
   subroutine stationary_response(point, m_mode, delta_U, h_field, L_field, equations, velocity, h_uu, &
       trace_h, status, delta_U_second, velocity_gradient, euler_residual, K_field, full_fields)
