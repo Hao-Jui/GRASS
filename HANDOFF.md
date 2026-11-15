@@ -1,5 +1,42 @@
 # Development handoff
 
+## 2026-11-15 — Full-GR QNM lane E landed: general-m Einstein operator + IL stress; conservation identity verified with a sign replacement; spherical general-m check deferred
+
+Lane E (Codex sol xhigh, brief_fullgr_einstein_sol_20261115.md, two runs),
+commits 088d283, a5715f0, c0cc926, 196f41f, a04e649, f0b8211; files
+records/qnm/fullgr_einstein{,_2,_3,_4,_5}.md, wolfram/egal_fullgr_einstein.wl.
+- E1 PASS (fullgr_einstein.md:65): general-m delta G_ab by parameterising the
+  existing m=0 body (`fourierEinstein`); exact ten-row regression to the m=0
+  operator under omega_there = -omega_here.
+- E2 PASS (:105): delta T_ab[dV, h] from IL 27-29, ten rows exact.
+- E3 PASS with replacement (_4.md:70,124): off-shell general-m Bianchi (four
+  zeros); J_b = delta(nabla^a T_ab) = H R19_b + i u_b R30, hence on an exact
+  Einstein-fluid background
+  nabla^a E_ab = -8 pi H R19_b - 8 pi i u_b R30, E = dG - 8 pi dT.
+  The lane's own pre-registered target had +8 pi i u_b R30: REFUTED, counterterm
+  -16 pi i u_b R30 (lane's sign slip in the u-projection, not a paper error; no
+  IL equation changed). Arbitrary m, omega, four potentials, Omega(r,theta), A.
+  Consequence: ten Einstein equations imply IL Eq. 30 (no division by omega);
+  IL19 = IL30 = 0 implies div E = 0 -> lane G's assumption
+  (fullgr_gauge_2.md:154) CONFIRMED. Counts: interior 11 fields / 11 rows / 4
+  identities; exterior 10 / 10 / 4; with 4 Lorenz rows 11 and 10. Count only:
+  "four identities" does not license deleting any four Einstein rows.
+- E5 (_5.md:30): flipped delta F sign in IL 27 inside delta T rejected,
+  projected defect 16 pi H F_b.
+- E6 (_3.md:50): derivative-order table of the ten rows (report only).
+- E4 (general-m spherical polar/axial known answer) hit the 1200 s wall with
+  no residual, cause unresolved (_3.md:5); DEFERRED by dispatcher ruling: the
+  gate "E4 before E3" was dispatcher over-scoping (E1 has the m=0 regression,
+  E2 is a direct variation, E3 is an exact identity). Payoff if run: none for
+  any current decision. Reopen if E3-class identities fail or an
+  implementation disagrees with a spherical general-m reference.
+Dispatcher audit: read _3.md:5-48, _2.md:91-125, _4.md:70-196; reran E12,
+E3C, E5 (E1, E2, four IL19/IL30 zeros, old-sign counterterm, mutation: PASS;
+8 s / 18 s / 2 s, <= 254 MB, 0 swaps). Did NOT rerun the full off-shell
+Bianchi section (lane peak 1954 MiB) or audit script logic.
+All three lanes are now landed; unified design funded to Astra
+(brief_fullgr_design_astra_20261115.md).
+
 ## 2026-11-15 — Step 1 landed: one pointwise m=0 fluid-row body; step 2a dispatched
 
 Commits 6e0647c (refactor: public circular_velocity, byte-gated), eb0556e
