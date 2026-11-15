@@ -130,3 +130,83 @@ Fresh geometry staged56663B, then deleted. Wall4.04s, time CPU3.04s,
 time RSS189186048B, watchdog185MiB; kernel MaxMemoryUsed79392816B, swaps0.
 All six G2 groups give exact scalar/vector/matrix zeros. This was final
 assembled-driver validation after a code change, not another parameter run.
+
+## G3 — residual gauge and constraint propagation: PASS locally
+
+Define
+
+\[
+ K(C)_{ab}=\nabla_{(a}C_{b)}-\tfrac12g_{ab}\nabla^cC_c,
+ \quad L_1(C)_b=\Box C_b+R_b{}^a C_a,
+\]
+\[
+ E^{GR}_{ab}=\delta G_{ab}-8\pi\delta T_{ab}[V,h],
+ \qquad M_{ab}=E^{GR}_{ab}-K(C)_{ab}.
+\]
+
+The direct generic-circular, general-m coordinate checks give
+`C[hZ]-L_1(z)={0,0,0,0}` and
+`nabla^a K(z)_ab-L_1(z)_b/2={0,0,0,0}`. Ricci and covariant derivatives are
+the imported bodies, not a curvature reimplementation. Both identities
+hold off shell for arbitrary four metric potentials and arbitrary four z.
+Curvature sign is the convention of `m0_general_omega.md:73–74`.
+
+ASSUMED (lane E): on an exact Einstein-fluid background, the full variation
+of conservation/Bianchi, including metric/inverse-metric variations, gives
+`nabla^a E^{GR}_ab=0` when IL19 and30 hold. IL19 holds by reconstruction on
+its nonsingular chart. This is **not derived or independently checked by G**.
+Using that input and M=0 gives the subsidiary system
+
+\[
+ \boxed{L_1(C)_b=0.}
+\]
+
+This homogeneous equation does not itself impose C=0, especially at vector
+resonances. Enforce the four Lorenz constraints explicitly as the contract
+requires. Their boundary/regularity data must also exclude any nonzero
+admissible subsidiary solution; the equation alone is insufficient.
+
+The residual Lorenz transformations satisfy
+
+\[
+ \boxed{L_1(z)_b=0,\qquad h\mapsto h+2\nabla_{(a}z_{b)},}
+\]
+
+with the simultaneous G1 fluid changes. Interior uses the nonvacuum Ricci
+term; exterior has R_ab=0 and therefore Box z_b=0. Both have scalar
+meridional principal symbol P times I_4. General m changes Fourier lower
+orders, not the four-component count or this symbol; there is no 1/omega
+or 1/s coefficient in L_1. Four residual **fields**, not four integration
+constants or a certified four-dimensional global kernel, remain to fix or
+quotient. Zero/complex frequency does not change that local statement.
+
+Algebra of fixing data only (no boundary prescription): on a noncharacteristic
+curve, a second-order four-vector operator has four values z_b and four
+normal derivatives n.nabla z_b as formal Cauchy traces. Do not choose both
+freely as an elliptic boundary value problem. A regular interior/exterior
+description uses one common smooth z, so its value/normal-derivative traces
+agree at the interface, rather than two unrelated coordinate gauges.
+ASSUMED (lane B): the common smooth interface chart and admissible endpoint
+data exist; no centre/axis/surface/outgoing formula is supplied here.
+For whatever four-component endpoint gauge data operator B_g is chosen,
+the exact residual-fixing requirement is
+
+\[
+ \ker\begin{bmatrix}
+ L_1^{int}&0\\0&L_1^{ext}\\
+ \operatorname{tr}_{int}-\operatorname{tr}_{ext}\\
+ \operatorname{tr}_{n,int}-\operatorname{tr}_{n,ext}\\ B_g
+ \end{bmatrix}=\{0\},
+\]
+
+or explicitly quotient that common kernel. The same homogeneous-kernel
+criterion applies to subsidiary C data. Nonhomogeneous Lorenz attainment
+solves L_1(z)=-C and requires compatible data at vector resonances; a global
+existence/uniqueness theorem is UNVERIFIED. A count is not such a theorem.
+
+Falsifiers checked: extra general-m derivative/curvature terms in either
+displayed operator identity; loss of its meridional rank (G2). All residuals
+are zero. Matter-conservation failure and a nontrivial admissible global
+kernel are not excluded by those checks; they remain the labelled E/B inputs.
+No fluid-specific failure of the baseline gauge was established. G6 is not
+triggered; no alternative gauge or SF98 route is explored.
