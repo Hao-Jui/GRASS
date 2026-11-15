@@ -78,7 +78,7 @@ background-jet dependence. All absent; `E1_INPUT_CHECK={True,True,10}`.
 
 Command for E1 and E2 in the same invocation:
 `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 4 wolfram/egal_fullgr_einstein.wl E12`.
-Successful PID57530, exit0; wall8.09s, CPU7.69s; watchdog189MiB,
+Successful PID57575, exit0; wall8.09s, CPU7.69s; watchdog189MiB,
 time maximum RSS190300160B;0 swaps. Key output `E1_M0_ROW_1=InputForm[0]`
 through `_10=InputForm[0]`, `E1=PASS`. Operator cache temporary,220K.
 
@@ -98,6 +98,23 @@ Harness failures, not physical failures:
    assignment requires `bg` first (`egal_il92_full_gr.wl:61–62`). Cause was
    missing prerequisite at this lane's initial input setup. Added the existing
    `sourceAssignment["bg"]`, metric-shape and background-jet assertions.
-   No physical equation changed. Wall2.03s,CPU0.12s,RSS93913088B,
-   watchdog0MiB,0 swaps. Invalid temporary caches deleted before the corrected
+   No physical equation changed. Wall4.05s,CPU0.09s,RSS93782016B,
+   watchdog203MiB,0 swaps. Invalid temporary caches deleted before the corrected
    successful run. E4/E3 were not run against these failed prerequisites.
+
+## E2 — covariant stress reconstructed from IL27–29
+
+PASS in the same PID57575 invocation. `E2_NORMALISATION=InputForm[0]`;
+`E2_ROW_1=InputForm[0]` through `_10=InputForm[0]`; `E2=PASS TEN_COVARIANT_ROWS`.
+Compared the imported IL covariant-stress body against the coefficient of
+eps in `T_ab[g+eps h,u+eps delta u,rho+eps delta rho,p+eps delta p]`, including
+metric lowering. No Einstein equations, Eq30, gauge or rotation-law
+restriction used. Q is represented by arbitrary spatial entries, with the
+meridional symmetry already proved by IL33; identify these entries with the
+verified projected inverse24, rather than re-expanding that inverse in every
+row. This test is stronger as a stress-variation identity, but does not
+independently re-prove inverse24. The IL27–29 reconstruction is cited above.
+Falsifiers checked: nonzero normalisation or direct-variation row, absent.
+
+The explicit ungauged differential equations and all ten stress rows are in
+[the system continuation](fullgr_einstein_2.md). E4/E3 are still UNVERIFIED.

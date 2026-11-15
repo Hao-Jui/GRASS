@@ -1,0 +1,87 @@
+# Explicit Einstein–IL92 component system
+
+Continuation of [lane E](fullgr_einstein.md), 2026-11-15.
+
+## E1–E2 equations, without gauge reduction
+
+All quantities below are amplitudes, with common factor
+`P=exp(i omega t+i m phi)` removed. Coordinates `(t,r,theta,phi)`;
+`d_a=(i omega,partial_r,partial_theta,i m)` on perturbations, ordinary
+coordinate derivatives on stationary axisymmetric background coefficients.
+The background metric is IL5, with four arbitrary potentials. Equivalently
+use the rational chart `il92_full_gr_2.md:11–19`; it imposes no rotation law.
+`H=rho+p`, `K=p Gamma`, `s=gamma(omega+m Omega)`, `V=dV=delta p/H`.
+Indices on amplitudes are raised with the background only.
+
+The explicit connection and Ricci variation used in every component are
+
+\[
+\Gamma^a{}_{bc}=\tfrac12g^{ad}
+ (\partial_b g_{dc}+\partial_c g_{db}-\partial_d g_{bc}),
+\]
+\[
+V^a{}_{bc}=\tfrac12g^{ad}(d_bh_{dc}+d_ch_{db}-d_dh_{bc})
+ -h^{ad}\Gamma_{dbc},\qquad \Gamma_{dbc}=g_{de}\Gamma^e{}_{bc},
+\]
+\[
+\mathscr R_{ab}=d_cV^c{}_{ab}-d_bV^c{}_{ac}
+ +V^c{}_{cd}\Gamma^d{}_{ab}+\Gamma^c{}_{cd}V^d{}_{ab}
+ -V^c{}_{bd}\Gamma^d{}_{ac}-\Gamma^c{}_{bd}V^d{}_{ac},
+\quad Z=g^{cd}\mathscr R_{cd}-h^{cd}R_{cd}.
+\]
+
+Background `R_ab` is the same Ricci sum with V replaced by Gamma, with the
+two cross terms replaced by the ordinary two quadratic connection terms.
+These finite index sums define explicit differential operators, not a call
+to an unspecified `delta G`. The runnable script evaluates them in all ten
+components through the existing held source. No connection or curvature
+formula was copied into a second implementation.
+
+Write `F_a=g_ab F^b` with IL10 as transcribed at
+`il92_full_gr_2.md:55–57`; `A_a` is IL18, Q is IL24, not a symmetric4D tensor.
+Define the following known linear expressions in `(h,V)`:
+
+\[
+v^a=iQ^{ab}(d_bV+H A_bV-F_b),\qquad
+\delta u^a=v^a+\tfrac12u^a h_{uu},\qquad h_{uu}=u^au^bh_{ab},
+\]
+\[
+D\equiv\delta\rho=\frac{H^2}{s}
+ \{(s/K-H A_aQ^{ab}A_b)V-A_aQ^{ab}(d_bV-F_b)\},
+\quad\delta p=HV,
+\]
+\[
+k_a\equiv\delta u_a=g_{ab}v^b+h_{ab}u^b+\tfrac12u_a h_{uu},
+\quad X=D+HV.
+\]
+
+The normalization term in k includes the metric-lowering variation; dropping
+it changes the covariant stress. The ten explicit matter rows are
+
+| ab | S_ab = delta T_ab |
+|---|---|
+|tt|`X u_t^2+2H u_t k_t+HV g_tt+p h_tt`|
+|tr|`H u_t k_r+p h_tr`|
+|t theta|`H u_t k_theta+p h_ttheta`|
+|t phi|`X u_t u_phi+H(u_t k_phi+u_phi k_t)+HV g_tphi+p h_tphi`|
+|rr|`HV g_rr+p h_rr`|
+|r theta|`p h_rtheta`|
+|r phi|`H u_phi k_r+p h_rphi`|
+|theta theta|`HV g_thetatheta+p h_thetatheta`|
+|theta phi|`H u_phi k_theta+p h_thetaphi`|
+|phi phi|`X u_phi^2+2H u_phi k_phi+HV g_phiphi+p h_phiphi`|
+
+For each of these ten pairs separately the requested equation is
+
+\[
+\boxed{\mathcal E_{ab}=\mathscr R_{ab}-\tfrac12h_{ab}R
+ -\tfrac12g_{ab}Z-8\pi S_{ab}=0.}
+\]
+
+This fixes every index, Fourier sign, trace term and fluid substitution.
+No background Einstein equation is used in constructing it. In vacuum set
+S_ab=0 and omit V, Q and every fluid reconstruction; do not evaluate an
+interior fluid inverse at H=0. Gauge terms remain an unevaluated symbol
+`K_ab[C]`, `ASSUMED (lane G)`; the physical tensor above is ungauged.
+IL30 is the eleventh interior row, with IL31–32 exactly as in the verified
+record. Singular-patch and boundary extensions are `ASSUMED (lane B)`.
