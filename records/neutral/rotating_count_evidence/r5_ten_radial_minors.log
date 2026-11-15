@@ -1,0 +1,24 @@
+R5_TEN_WEIGHTS s={1, 2, 2, 1, 2, 1, 1, 2, 1, 1} t={1, 1, 0, 0, 0, 1} flat_equator_gram=InputForm[(m^2*y^6*(x^2 + y^2)^5*(m^2*x^4 + 2*x^6 + x^2*y^2 + 4*m^2*x^2*y^2 + 10*x^4*y^2 + y^4 + m^2*y^4 + 10*x^2*y^4 + 2*y^6))/64]
+R5_TEN_RADIAL_RANK=4 angular_rank=6
+R5_TEN_POTENTIAL_RADIAL_MINORS=InputForm[{}]
+ROTATING_COUNT_TEN_SYMBOL=PASS coefficient reuse and exact rectangular symbol computed; ellipticity verdict requires determinant/rank interpretation
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.03 real         0.88 user         0.09 sys
+           189071360  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23577  page reclaims
+                 313  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  16  messages sent
+                  11  messages received
+                   8  signals received
+                 512  voluntary context switches
+                 589  involuntary context switches
+            23315598  instructions retired
+            13203330  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=188560 swap_start_MiB=3501.50 swap_end_MiB=3501.50

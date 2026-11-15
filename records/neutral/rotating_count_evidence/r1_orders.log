@@ -1,0 +1,38 @@
+R1_ORDERS row=tt fields={h, p, k, Lhat, Mhat, ahat} radial=InputForm[{2, 2, 1, 0, 0, 0}] angular=InputForm[{2, 2, 1, 0, 0, 0}] total=InputForm[{2, 2, 1, 0, 0, 0}]
+R1_ORDERS row=tr fields={h, p, k, Lhat, Mhat, ahat} radial=InputForm[{1, 1, 0, 0, 1, 0}] angular=InputForm[{0, 0, 0, 2, 1, 2}] total=InputForm[{1, 1, 0, 2, 2, 2}]
+R1_ORDERS row=tth fields={h, p, k, Lhat, Mhat, ahat} radial=InputForm[{0, 0, 0, 1, 2, 1}] angular=InputForm[{1, 1, 0, 1, 0, 1}] total=InputForm[{1, 1, 0, 2, 2, 2}]
+R1_ORDERS row=tph fields={h, p, k, Lhat, Mhat, ahat} radial=InputForm[{1, 2, 1, 1, 0, 1}] angular=InputForm[{1, 2, 1, 0, 1, 0}] total=InputForm[{1, 2, 1, 1, 1, 1}]
+R1_ORDERS row=rr fields={h, p, k, Lhat, Mhat, ahat} radial=InputForm[{2, 2, 1, 1, 0, 1}] angular=InputForm[{1, 0, 2, 0, 0, 0}] total=InputForm[{2, 2, 2, 1, 0, 1}]
+R1_ORDERS row=rth fields={h, p, k, Lhat, Mhat, ahat} radial=InputForm[{1, 1, 0, 0, 1, 0}] angular=InputForm[{1, 1, 1, 1, 0, 1}] total=InputForm[{2, 2, 1, 1, 1, 1}]
+R1_ORDERS row=rph fields={h, p, k, Lhat, Mhat, ahat} radial=InputForm[{1, 1, 0, 0, 0, 0}] angular=InputForm[{0, 0, 0, 1, 1, 2}] total=InputForm[{1, 1, 0, 1, 1, 2}]
+R1_ORDERS row=thth fields={h, p, k, Lhat, Mhat, ahat} radial=InputForm[{1, 2, 1, 0, 0, 0}] angular=InputForm[{2, 2, 2, 0, 1, 0}] total=InputForm[{2, 2, 2, 0, 1, 0}]
+R1_ORDERS row=thph fields={h, p, k, Lhat, Mhat, ahat} radial=InputForm[{0, 0, 0, 1, 1, 1}] angular=InputForm[{1, 0, 1, 0, 0, 1}] total=InputForm[{1, 0, 1, 1, 1, 2}]
+R1_ORDERS row=phph fields={h, p, k, Lhat, Mhat, ahat} radial=InputForm[{1, 2, 1, 0, 0, 1}] angular=InputForm[{1, 2, 1, 0, 0, 0}] total=InputForm[{1, 2, 1, 0, 0, 1}]
+R1_DN set=S_B orders=InputForm[{{2, 2, 1, 0, 0, 0}, {2, 2, 1, 1, 1, 1}, {1, 0, 1, 1, 1, 2}, {1, 1, 0, 2, 2, 2}, {1, 1, 0, 2, 2, 2}, {1, 1, 0, 1, 1, 2}}] s={2, 2, 2, 2, 2, 2} t={0, 0, -1, 0, 0, 0} assignment_order=11 attaining_matching={1, 2, 3, 4, 5, 6} determinant=InputForm[0]
+R1_DN_ALL_WEIGHTS=PASS S_B every optimal dual has the same top homogeneous determinant0; larger dual sum has no tight matching
+R1_DN set=S_P orders=InputForm[{{2, 2, 1, 0, 0, 0}, {2, 2, 2, 0, 1, 0}, {2, 2, 2, 1, 0, 1}, {1, 1, 0, 2, 2, 2}, {1, 1, 0, 2, 2, 2}, {1, 1, 0, 1, 1, 2}}] s={2, 2, 2, 2, 2, 2} t={0, 0, 0, 0, 0, 0} assignment_order=12 attaining_matching={1, 2, 3, 4, 5, 6} determinant=InputForm[0]
+R1_DN_ALL_WEIGHTS=PASS S_P every optimal dual has the same top homogeneous determinant0; larger dual sum has no tight matching
+R1_DIRECTIONS=S_P rr: first radial evolution of k with angular diffusion; sign/domain in R2. Both sets tr/rph: second angular equations for Lhat/ahat; tth: second radial equation for Mhat. S_B rth: mixed radial/angular constraint; thph: first angular constraint for k coupled to mixed ahat derivatives. These are not six independent scalar evolution equations.
+R1_ELLIPTICITY=neither raw S_B nor raw S_P is DN elliptic for any weights. All covectors are characteristic for their DN symbol; no coupled well-posed marching direction follows from self-parts.
+R1_SCOPE=generic r>0,0<theta<Pi rotating background; order tables use Ricci value support, full matter can add order0 only. Axis/centre/static order drops need R3/R4. No third set selected.
+ROTATING_COUNT_R1=PASS exact derivative orders; optimal DN duals and all-weight nonellipticity
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         0.78 user         0.09 sys
+           189153280  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23160  page reclaims
+                 214  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  16  messages sent
+                  10  messages received
+                   8  signals received
+                 529  voluntary context switches
+                 373  involuntary context switches
+            23345573  instructions retired
+            13173717  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=188720 swap_start_MiB=3501.50 swap_end_MiB=3501.50

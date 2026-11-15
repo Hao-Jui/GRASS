@@ -1,0 +1,31 @@
+R2_RR_COEFFICIENTS b=InputForm[r^(-1) + Derivative[1, 0][alphaF][r, theta] + Derivative[1, 0][nuF][r, theta] + Derivative[1, 0][psiF][r, theta]] k_thth=InputForm[-r^(-2)] k_th=InputForm[-((Derivative[0, 1][alphaF][r, theta] + Derivative[0, 1][nuF][r, theta] + Derivative[0, 1][psiF][r, theta])/r^2)] m2_k=InputForm[E^(2*alphaF[r, theta])*(E^(-2*psiF[r, theta]) - omegaF[r, theta]^2/E^(2*nuF[r, theta]))]
+R2_NORMAL_FORM=k_r=D*k_thth-(c_m2/b)*m^2*k+remaining forcing; D=1/(r^2*b), b=d_r log(r exp(nu+psi+alpha)); only where b!=0
+R2_ROTATING_DIRECTION=outward scalar forward diffusion where b>0; inward where b<0; b=0 is not radial evolution. m2 damping has sign(g^phiphi/b); ergoregion can reverse its sign. Background timelike-fluid inequality alone does not bound b.
+R2_STATIC_TOV=PASS b=InputForm[(2 - (3*m[R])/R + 4*Pi*R^2*p[R])/(r*Sqrt[1 - (2*m[R])/R])]; D=sqrt(F)/(r*(2-3M/R+4piR^2p))>0 for F>0,M>=0,p>=0; outward scalar diffusion, inward backward diffusion
+R2_FLAT_K=PASS 2r*k_r+lambda*k=0 -> q=-lambda/2,lambda=l(l+1); nonzero homogeneous k-only modes singular at centre, decaying at infinity
+R2_EQ85_EFFECT=only the h,p second-radial forcing changes; k_r,k_thth and m2*k coefficients unchanged. Approximation is coordinate-dependent; shared Eq85 chain verifies compactification terms.
+R2_MEASURED_FACTS=the rr scalar direction does not explain collocated rr accuracy failures, marched P singularity, or worsening Eq85 accuracy. It rules out backward scalar diffusion as a static outward-marching explanation. Coupled row closure and forcing/discretisation remain unproved candidates; no measured failure attributed.
+R2_BVP=collocation itself is admissible for a forward parabolic self-row with regular initial/angular data; an independent terminal value generally overdetermines it. No full coupled BVP admissibility follows from this self-row or R1.
+ROTATING_COUNT_R2=PASS exact rr normal form; static outward diffusion; Eq85 leaves k self coefficients unchanged
+SIX_FIELD_EQ85_CHAIN=PASS c_prr=2c_hrr; switched group=-h_rr+2 J_s(h_r+p_r), J_s=-2(1-s)/re
+RR_H_SECOND_COEFFICIENT=InputForm[-1]
+wolfram_run: exit=0 peak tree RSS 205 MiB (cap 6 GiB)
+        4.05 real         2.19 user         0.14 sys
+           211271680  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               41284  page reclaims
+                 130  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  16  messages sent
+                  10  messages received
+                  12  signals received
+                 454  voluntary context switches
+                 813  involuntary context switches
+            27308523  instructions retired
+            14657297  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=215424 swap_start_MiB=3501.50 swap_end_MiB=3501.50

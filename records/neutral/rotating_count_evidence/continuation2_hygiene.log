@@ -1,0 +1,24 @@
+Continuation2 final read-only hygiene, 2026-11-15 UTC.
+
+$ git diff --check
+[empty, exit0]
+$ git diff fbc6be8 -- src tests CMakeLists.txt
+[empty, exit0; no production source/test/build-registration change]
+$ git rev-list --objects fbc6be8..HEAD | cut -d' ' -f1 | git cat-file --batch-check | awk '$2=="blob" && $3>1000000'
+[empty, exit0; detached base used rather than origin/<branch>]
+$ wc -l records/neutral/rotating_count.md records/neutral/rotating_count_continuation2.md
+250 records/neutral/rotating_count.md
+234 records/neutral/rotating_count_continuation2.md
+$ find records/neutral/rotating_count_evidence -type f -exec stat -f '%z' {} + | awk '{n++;s+=$1;if($1>m)m=$1} END{printf "EVIDENCE files=%d bytes=%d maximum=%d\n",n,s,m}'
+EVIDENCE files=35 bytes=74687 maximum=5412
+[before adding this log; final tally in record]
+$ pgrep WolframKernel
+[empty, exit1]
+$ pgrep -fl '[t]est_|[p]hysical_f_mode'
+[empty, exit1; bracket spellings avoid matching the checking shell itself]
+$ sysctl vm.swapusage
+vm.swapusage: total = 5120.00M used = 3501.50M free = 1618.50M (encrypted)
+
+No build tree, numerical scratch, instrumentation or patch was created.
+Ignored wolfram/stage/ retained as derive-once intermediates; no cleanup job
+removed evidence. No branch, push, other worktree, network or install.

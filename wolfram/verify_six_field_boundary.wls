@@ -26,6 +26,12 @@ ricciFlat = Table[
   FullSimplify[data["ricci"] /. Thread[data["symbols"]->data["arguments"]] /. flatRules,
     $Assumptions],{name,names}];
 assert["BOUNDARY_FLAT_BACKGROUND",FreeQ[ricciFlat,nuF|psiF|alphaF|omegaF],ricciFlat];
+(* Optional caller reuses this exact leading-operator body, without repeating
+   W5's finite-sector tests. Ordinary W5 execution is unchanged. *)
+If[TrueQ[RotatingCount`ExportFlatOnly],
+  Put[<|"names"->names,"ricci"->ricciFlat,"arguments"->fieldArguments|>,
+    FileNameJoin[{stage,"rotating_count_flat.wl"}]];
+  Throw["ROTATING_COUNT_FLAT_REUSE",RotatingCount`ExportFlatOnly]];
 
 (* Cartesian transformation tests the tensor, including its constrained zero
    components. A sin^m factor in a coordinate amplitude alone is insufficient. *)

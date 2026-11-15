@@ -1,0 +1,26 @@
+PROPAGATION_DETERMINANT=InputForm[(-I*E^(-6*alphaF[r, theta] - 2*nuF[r, theta] - 2*psiF[r, theta])*m*(-E^nuF[r, theta] + E^psiF[r, theta]*omegaF[r, theta])*(E^nuF[r, theta] + E^psiF[r, theta]*omegaF[r, theta]))/r^4]
+UNUSED_COMPONENTS={tphi,rtheta,thetatheta,thetaphi}
+BIANCHI_RELATIONS=InputForm[{etph[r, theta] -> (-I*(-8*Pi*matterDefect[1] - (-I*E^(2*alphaF[r, theta])*m*r^2*ett[r, theta]*omegaF[r, theta] + E^(2*nuF[r, theta])*(Derivative[0, 1][etth][r, theta] + etth[r, theta]*(Derivative[0, 1][nuF][r, theta] + Derivative[0, 1][psiF][r, theta]) + r^2*Derivative[1, 0][etr][r, theta]) + E^(2*nuF[r, theta])*r*etr[r, theta]*(1 + r*Derivative[1, 0][nuF][r, theta] + r*Derivative[1, 0][psiF][r, theta]))/(E^(2*(alphaF[r, theta] + nuF[r, theta]))*r^2)))/(m*(E^(-2*psiF[r, theta]) - omegaF[r, theta]^2/E^(2*nuF[r, theta]))), Derivative[0, 1][ethph][r, theta] -> (I*m*r^2*err[r, theta] + I*m*ethth[r, theta] - I*E^(2*alphaF[r, theta] - 2*nuF[r, theta])*m*r^2*ett[r, theta] - 16*E^(2*alphaF[r, theta])*Pi*r^2*matterDefect[4] + I*E^(2*alphaF[r, theta] - 2*nuF[r, theta] - 2*psiF[r, theta])*m*r^2*ephph[r, theta]*(-E^(2*nuF[r, theta]) + E^(2*psiF[r, theta])*omegaF[r, theta]^2) - 2*ethph[r, theta]*Derivative[0, 1][nuF][r, theta] - 2*ethph[r, theta]*Derivative[0, 1][psiF][r, theta] - 2*r^2*Derivative[1, 0][erph][r, theta] - 2*r*erph[r, theta]*(1 + r*Derivative[1, 0][nuF][r, theta] + r*Derivative[1, 0][psiF][r, theta]))/2, Derivative[0, 1][erth][r, theta] -> (-16*E^(2*alphaF[r, theta])*Pi*r^2*matterDefect[2] + (2*I)*E^(2*alphaF[r, theta] - 2*nuF[r, theta])*m*r^2*etr[r, theta]*omegaF[r, theta] - (2*I)*E^(2*alphaF[r, theta])*m*r^2*erph[r, theta]*(E^(-2*psiF[r, theta]) - omegaF[r, theta]^2/E^(2*nuF[r, theta])) - 2*erth[r, theta]*(Derivative[0, 1][nuF][r, theta] + Derivative[0, 1][psiF][r, theta]) + E^(2*alphaF[r, theta] - 2*psiF[r, theta])*r^2*Derivative[1, 0][ephph][r, theta] - E^(2*alphaF[r, theta] - 2*nuF[r, theta])*r^2*omegaF[r, theta]^2*Derivative[1, 0][ephph][r, theta] - r^2*Derivative[1, 0][err][r, theta] + Derivative[1, 0][ethth][r, theta] - 2*E^(2*alphaF[r, theta] - 2*nuF[r, theta])*r^2*omegaF[r, theta]*Derivative[1, 0][etph][r, theta] - E^(2*alphaF[r, theta] - 2*nuF[r, theta])*r^2*Derivative[1, 0][ett][r, theta] - 2*r*err[r, theta]*(1 + r*Derivative[1, 0][nuF][r, theta] + r*Derivative[1, 0][psiF][r, theta]))/2, Derivative[1, 0][erth][r, theta] -> (-16*E^(2*alphaF[r, theta])*Pi*matterDefect[3] + (2*I)*E^(2*alphaF[r, theta] - 2*nuF[r, theta])*m*etth[r, theta]*omegaF[r, theta] - (2*I)*E^(2*alphaF[r, theta])*m*ethph[r, theta]*(E^(-2*psiF[r, theta]) - omegaF[r, theta]^2/E^(2*nuF[r, theta])) + E^(2*alphaF[r, theta] - 2*psiF[r, theta])*Derivative[0, 1][ephph][r, theta] - E^(2*alphaF[r, theta] - 2*nuF[r, theta])*omegaF[r, theta]^2*Derivative[0, 1][ephph][r, theta] + Derivative[0, 1][err][r, theta] - Derivative[0, 1][ethth][r, theta]/r^2 - 2*E^(2*alphaF[r, theta] - 2*nuF[r, theta])*omegaF[r, theta]*Derivative[0, 1][etph][r, theta] - E^(2*alphaF[r, theta] - 2*nuF[r, theta])*Derivative[0, 1][ett][r, theta] - (2*ethth[r, theta]*Derivative[0, 1][nuF][r, theta])/r^2 - (2*ethth[r, theta]*Derivative[0, 1][psiF][r, theta])/r^2 - (2*erth[r, theta]*(1 + r*Derivative[1, 0][nuF][r, theta] + r*Derivative[1, 0][psiF][r, theta]))/r)/2}]
+SIX_FIELD_BIANCHI=PASS residual propagation with explicit matter defects
+DOMAIN=m!=0,r>0,axis excluded,g^phiphi!=0; propagation chart degenerates on an ergosurface
+EXPECTATION=conditional differential propagation, not unique algebraic reconstruction; requires compatible boundary data and matter continuity; no arbitrary-trial-U zero claim
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         1.58 user         0.14 sys
+           198262784  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               31725  page reclaims
+                 127  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  15  messages sent
+                  10  messages received
+                   8  signals received
+                 409  voluntary context switches
+               12421  involuntary context switches
+            23572576  instructions retired
+            12013686  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=208032 swap_start_MiB=3501.50 swap_end_MiB=3501.50

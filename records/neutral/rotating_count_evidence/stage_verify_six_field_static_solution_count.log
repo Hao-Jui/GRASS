@@ -1,0 +1,44 @@
+STATIC_GENERAL_THETA_PHI=InputForm[(2*I)*(Cot[theta]*(hh[r, theta] + kk[r, theta]) - Derivative[0, 1][hh][r, theta] - Derivative[0, 1][kk][r, theta])]
+CANDIDATE_A_INDICIAL_MATRIX=InputForm[{{-lambda + q + q^2, 0, 0}, {-((-1 + q)*q), -2*q*(1 + q), lambda + 2*q}, {lambda - 2*q, 2*(lambda - (1 + q)*(2 + q)), 4 + lambda + 2*q}}]
+CANDIDATE_A_INDICIAL_DETERMINANT=InputForm[2*(-2 + lambda)*lambda*(lambda - q - q^2)]
+CANDIDATE_B_INDICIAL_DETERMINANT=InputForm[q*(lambda - q - q^2)]
+FAILED_SPATIAL_LEADING_MATRIX=InputForm[{{-2*q*(1 + q), 6 + 5*d + d^2 + 2*q}, {-((1 + d - q)*(4 + d + q)), -4 - d - q}}]
+FAILED_SPATIAL_LEADING_DETERMINANT=InputForm[(1 + d)*(2 + d)*(3 + d - q)*(4 + d + q)]
+RW_POSITIVE_COMPARISON_PARAMETERS=InputForm[{{aa -> 1/2, bb -> -1/2}}]
+RW_POSITIVE_COMPARISON=PASS g=nuPrime*Sqrt[1-2M/r]*Exp[-nu/2]>0; L_l(g w)/g=w''+(A+2g'/g)w'-(lambda-2)/(r^2F)w
+RW_DIRICHLET_UNIQUENESS=PASS positive integrating-factor energy; lambda>=6, centre w~r^(l-1), outer w=0 imply w=0
+FAILED_ANALYTIC_CENTRE_COUNT=PASS one free harmonic amplitude at every even degree q=2,4,...; arbitrary-degree triangular proof, not a finite cutoff
+FAILED_LEADING_GHOST_REFUTED=PASS leading q=d+3 determinant root is not a full angular solution; independent RW component confirms residual 4r^3 sin^2(theta)
+A_ALL_ANGULAR_CONSTRAINT_CLOSURE=PASS lambda*J=0,(lambda-2)*Q=0; m2 has lambda=l(l+1)>=6, so every unused static component vanishes
+B_ANGULAR_KERNEL=InputForm[C[1]*Sin[theta]] axis linear coefficient=InputForm[C[1]]; m2 O(sin^2) removes it
+B_ALL_ANGULAR_CONSTRAINT_CLOSURE=PASS k=-h,p_r=-h_r-2nu_r*h; angular constant removed by axis, radial integration function removed by centre smoothness
+STATIC_ALL_L_RW_MASTER=PASS exact full W2 pullback; factor=InputForm[(E^nu[R]*(-1 + (2*m[R])/R))/2]
+FAILED_SET_CARTESIAN_DEGREE_COUNT={2, 2, 1, 1}
+FAILED_SET_CARTESIAN_DEGREE_COUNT={4, 5, 4, 1}
+FAILED_SET_CARTESIAN_DEGREE_COUNT={6, 8, 7, 1}
+FAILED_SET_CARTESIAN_DEGREE_COUNT={8, 11, 10, 1}
+FAILED_SET_CARTESIAN_DEGREE_COUNT={10, 14, 13, 1}
+FAILED_SET_CARTESIAN_DEGREE_COUNT={12, 17, 16, 1}
+CANDIDATE_A_COUNT=PASS one centre-regular amplitude per l=2,4,...; h_out is the sole independent datum; k+h and rtheta outer rows are dependent constraints; RW energy excludes zero modes
+CANDIDATE_B_COUNT=PASS one centre-regular amplitude per l=2,4,...; same unique Dirichlet problem; q=0 p integration branch excluded by centre smoothness
+SIX_FIELD_STATIC_SOLUTION_COUNT=PASS analytic count for failed set, refuted leading ghost, all-angular candidate closures and global Dirichlet uniqueness
+wolfram_run: exit=0 peak tree RSS 1295 MiB (cap 6 GiB)
+       70.89 real         0.27 user         0.87 sys
+            93831168  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               86820  page reclaims
+                 181  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  10  messages sent
+                   5  messages received
+                 143  signals received
+                1988  voluntary context switches
+                6777  involuntary context switches
+           157854756  instructions retired
+           119069634  cycles elapsed
+             1982920  peak memory footprint
+GUARD peak_tree_KiB=1329024 swap_start_MiB=3501.50 swap_end_MiB=3501.50

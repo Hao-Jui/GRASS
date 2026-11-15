@@ -1,0 +1,33 @@
+
+Limit::alimv: Warning: Assumptions that involve the limit variable are ignored.
+
+Limit::alimv: Warning: Assumptions that involve the limit variable are ignored.
+
+Limit::alimv: Warning: Assumptions that involve the limit variable are ignored.
+
+General::stop: Further output of Limit::alimv will be suppressed during this calculation.
+R3B_ARBITRARY_ORDER=PASS analytic class; every real q leading equations=InputForm[{q*polar0[theta] + Derivative[1][radial0][theta], I*m*Csc[theta]^2*polar0[theta] + Derivative[1][z0][theta], I*m*(-(E^(2*(-alpha0 + nu0))*Csc[theta]^2*time0[theta]) + omega0*z0[theta]), Cot[theta]*polar0[theta] + I*m*z0[theta] - Derivative[1][polar0][theta]}]
+R3B_ALL_ORDERS=PASS analytic class; apply real energy identity separately to real/imaginary parts. Regular axis branch polar0=O(sin^(m+1)) gives zero flux; positive integral forces polar0=z0=0. radial0'=0 and smooth Fourier m>=2 force radial0=0; algebraic row forces time0=0. No smallest nonzero weighted Taylor degree exists, at any q or angular degree. Convergent centre gauge germ dimension0; deltaU=0 subset dimension0.
+R3B_INFINITY=PASS analytic class; identical all-angular obstruction for every power/Frobenius exponent; zero decaying Frobenius gauge germs.
+R3B_GLOBAL=CONDITIONAL analytic class dimension0 (and deltaU=0 dimension0) if the zero centre germ continues uniquely through connected interior/vacuum and matching surface. Piecewise real-analytic eta with nonsingular matching suffices by identity theorem. Centre/axis analyticity alone has not proved this continuation; superalgebraic emergence away from centre remains unverified. This is separate from the proved local count.
+ROTATING_COUNT_R3B=PASS exact arbitrary-order/all-angular analytic germ obstruction; global continuation explicitly conditional
+wolfram_run: exit=0 peak tree RSS 202 MiB (cap 6 GiB)
+        6.08 real         0.05 user         0.08 sys
+            93765632  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14864  page reclaims
+                 105  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   6  messages sent
+                   4  messages received
+                  15  signals received
+                 432  voluntary context switches
+                 614  involuntary context switches
+            31072012  instructions retired
+            18395094  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=266512 swap_start_MiB=3501.50 swap_end_MiB=3501.50

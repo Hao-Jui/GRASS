@@ -1,0 +1,29 @@
+R4_FLAT_GRAVITY=InputForm[{tt -> (q + q^2 - m^2*Csc[theta]^2)*H[theta] + Cot[theta]*Derivative[1][H][theta] + Derivative[2][H][theta], tr -> 0, tth -> 0, tph -> 0, rr -> m*Csc[theta]^2*((1 + q)*A[theta] + m*K[theta]) + q*(H[theta] - q*H[theta] + 2*K[theta] - 2*(1 + q)*P[theta]) - Cot[theta]*Derivative[1][K][theta] - Derivative[2][K][theta], rth -> (m*Csc[theta]^2*Derivative[1][A][theta])/2 - (-1 + q)*Derivative[1][H][theta] + Derivative[1][K][theta] - q*Derivative[1][P][theta], rph -> I/2*(2*A[theta] + 2*m*(H[theta] + K[theta]) - 2*m*q*(H[theta] + P[theta]) - Cot[theta]*Derivative[1][A][theta] + Derivative[2][A][theta]), thth -> -(q*H[theta]) + (2 + q)*K[theta] - (1 + q)*(2 + q)*P[theta] + m*Csc[theta]^2*(A[theta] + m*P[theta]) - Cot[theta]*Derivative[1][P][theta] - Derivative[2][H][theta] - Derivative[2][K][theta] - Derivative[2][P][theta], thph -> I/2*(2*Cot[theta]*((1 + q)*A[theta] + m*(H[theta] + K[theta])) - (1 + q)*Derivative[1][A][theta] - 2*m*(Derivative[1][H][theta] + Derivative[1][K][theta])), phph -> m*(2 + q)*A[theta] + m^2*K[theta] + m^2*P[theta] + 2*K[theta]*Sin[theta]^2 + q*K[theta]*Sin[theta]^2 - 2*P[theta]*Sin[theta]^2 - 3*q*P[theta]*Sin[theta]^2 - q^2*P[theta]*Sin[theta]^2 + H[theta]*(m^2 - q*Sin[theta]^2) - Cos[theta]*Sin[theta]*Derivative[1][H][theta] - Cos[theta]*Sin[theta]*Derivative[1][K][theta] - Cos[theta]*Sin[theta]*Derivative[1][P][theta] - Sin[theta]^2*Derivative[2][P][theta]}]
+R4_FLAT_VECTOR=InputForm[{tt -> 0, tr -> I/2*(m^2*Csc[theta]^2*V[theta] - Cot[theta]*Derivative[1][V][theta] + (1 + q)*Csc[theta]*Derivative[1][W][theta] - Derivative[2][V][theta]), tth -> I/2*(-(q*(1 + q)*Csc[theta]*W[theta]) + m^2*Csc[theta]^3*W[theta] + q*Derivative[1][V][theta]), tph -> -1/2*(m*(q*V[theta] + Csc[theta]*(-2*Cot[theta]*W[theta] + Derivative[1][W][theta]))), rr -> 0, rth -> 0, rph -> 0, thth -> 0, thph -> 0, phph -> 0}]
+R4_B_ALL_ANGULAR=PASS analytic class flat homogeneous branch: m!=0 gives rc=ra+rb; angular equation (sin(theta)*ra)'=0 and analytic axis remove ra; radial equation q*rb=0. Thus q!=0 branches satisfy all ten rows. q=0 is an excluded centre/nondecaying infinity integration sector, not a gauge family.
+R4_P_RESIDUAL_INDICIAL=PASS analytic-axis residuals jj=sin^(m-1)*GegenbauerC[n,m+1/2,cos(theta)], n odd>=1 by equatorial parity, j=m+n: q(q+1)+j(j+1)=0. Roots -1/2+/-i*sqrt(j(j+1)-1/4), both decay, neither analytic at centre. This verifies residual branches; metric lifting/existence is separate.
+R4_SCALAR_BRANCH=PASS analytic class flat leading scalar q=l,-l-1, (h,p,k,a)=(Y,-Y,-Y,0), every l=m,m+2,...; one regular and one decaying harmonic. Static reduction reproduces inherited B flat determinant q*(lambda-q-q^2), with q=0 removed.
+R4_VECTOR_BRANCH=PASS analytic class flat leading vector q=j,-j-1, j=m+1,m+3,... by equator parity. Lhat has r^q, Mhat r^(q+1); one regular and one decaying harmonic. A gradient ambiguity preserving v_phi=0 has im*f=0, hence zero for m>=2.
+R4_STATIC_REDUCTION=PASS analytic class inherited scalar B determinant q*(lambda-q-q^2), regular scalar count1 per l; static result retained, not upgraded to rotating existence.
+R4_CONVERGENCE_DISCRIMINATOR=PASS r^3*f_r=aa*f+r^mm has unique formal coefficients -2^n*Pochhammer[mm/2,n]/aa^(n+1); successive ratio (mm+2n)/aa is unbounded, so radius0 for aa!=0,mm>0. This is not an exhibited physical failure; it refutes a formal-rank-only proof of analytic existence for an irregular centre.
+ROTATING_COUNT_R4=STOP analytic class rotating convergent branch counts unproved. All-angular flat leading identities and inherited static reduction pass, but rotating recurrence compatibility and a convergence majorant/structural cancellation of the r^3*d_r term are not established. Necessary indicial branches are not counts of convergent solutions. S_P extra residual branches have no certified metric lift here. Cannot infer free boundary data, square closure or global kernel. GR incomplete; Step N not authorised by the gate.
+wolfram_run: exit=3 peak tree RSS 254 MiB (cap 6 GiB)
+        8.10 real         6.28 user         0.23 sys
+           259801088  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               69101  page reclaims
+                 136  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  15  messages sent
+                   9  messages received
+                  20  signals received
+                 451  voluntary context switches
+                1813  involuntary context switches
+            34896710  instructions retired
+            20116899  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=267680 swap_start_MiB=3501.50 swap_end_MiB=3501.50

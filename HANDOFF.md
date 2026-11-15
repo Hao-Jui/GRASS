@@ -1,5 +1,98 @@
 # Development handoff
 
+## 2026-11-15 — Rotating count lane harvested: the SF98 gauge gives no elliptic system from any choice of rows; no closure certified
+
+Squash of lane commits faabe3b..e959870 (base fbc6be8): records/neutral/
+rotating_count*.md, 36 evidence files, 7 Wolfram scripts; src and tests untouched
+(lane's `git diff --exit-code fbc6be8 -- src tests CMakeLists.txt` exit 0).
+Proved (Wolfram, exact):
+- Neither six-row set (constraint set; paper set) is Douglis-Nirenberg elliptic
+  for any weights; the same holds for every one of the 210 six-row minors, and
+  the full ten-row operator has a non-injective radial symbol, so a least-squares
+  closure of all ten rows is not overdetermined-elliptic either.
+- rr row: radial diffusion, outward stable in the static limit; Eq. 85 leaves
+  the k coefficients unchanged.
+- Residual gauge: static kernel zero for all m >= 2; rotating, analytic class:
+  centre germ dimension 0, including the delta U = 0 subset.
+Not established: rotating all-l branch counts (recurrence compatibility and
+convergence unproved), any square unique boundary closure, global kernels. The
+conditioning test was never run (the lane held its proof gate both rounds).
+Reading (dispatcher): the obstruction is the gauge, not the row selection or
+the boundary rows — in the gauge of Eqs. 71-74 the time-independent linearised
+Einstein operator is of mixed type. A rotating full-metric solve needs either
+a mixed elliptic/marching scheme of the paper's kind (shown here to need
+Eq. 85 and not to converge) or a different gauge with an elliptic operator.
+Six-field work in this gauge is paused; reopen with a gauge proposal, not with
+another row or boundary variant. Worktree pruned.
+
+## 2026-11-15 UTC — Analytic gauge germ zero; rotating convergence still unproved
+
+Continuation2 supersedes the smooth-class stop below: owner counts in the
+analytic class; C-infinity flat sectors remain unproved and are NOT this stop.
+Local analytic gauge germ dimension0 and its deltaU=0 subset dimension0,
+all m>=2/all Taylor/angular degrees: d5e6856,
+wolfram/verify_rotating_count_gauge_analytic.wls:39. Global dimension0 still
+requires unique continuation across the surface (analytic across it, or
+convergent one-sided series/all jets matched); finite matching alone insufficient.
+R4 all-angular flat scalar/vector branches and static determinant PASS,
+but full rotating convergent analytic-class counts remain unproved:8d81af1,
+wolfram/verify_rotating_count_local.wls:101,explicit STOP exit3.
+The actual r^3*Theta_r term needs a majorant/cancellation proof. Formal
+rank alone is insufficient: checked model r^3*f'=a*f+r^m has coefficient
+ratio(m+2n)/a and radius0 (:91–99), NOT a physical counterexample.
+S_P residuals have candidate decaying complex exponents
+-1/2+/-i*sqrt(j(j+1)-1/4),j=m+1,m+3,...; exact residual reduction PASS,
+metric lift/completeness unverified. No rotating boundary count inferred.
+Independent new result0f21fb4: ten-row operator AND every six-row subset
+fail injective DN ellipticity for every admissible weight on generic rotating
+support. All210 minors have radial assignment Dr<total assignment D;
+genuine positive matchings give W_I>=D>Dr, excluding every radial principal
+minor:verify_rotating_count_ten_symbol.wls:39–48. This does NOT prove a
+global kernel or rule out mixed boundary formulations. LS common kernel is
+ker(A*WA)=ker(A) for positive weights/fixed domain; genuine rotating modes
+and global gauge continuation unverified. Inconsistent trial-U LS is a
+weighted residual minimiser, not an exact Einstein/matter solution.
+No closure recommended; GR incomplete,stop(c),Step N/build/numerical test
+NOT RUN. No production source change, no solver functions added, no panel edit.
+Reused W5 flat body via optional export hook; no staged geometry re-derivation.
+One diagnosed harness fix: vector Y''' rule missing, original kept in evidence.
+Final R3b/R4/ten-symbol wall6.09/8.10/2.02s,peak tree267232/267680/198320KiB;
+swap3501.50MiB unchanged. Record:records/neutral/rotating_count_continuation2.md.
+Reopen only with rotating all-order compatibility+convergence proof, then R5
+domain/global assumptions; N before that would not change this decision.
+
+## 2026-11-15 UTC — Rotating count stopped at global smooth gauge gap; no closure recommended
+
+Accepted analysis lane at fbc6be8; records/neutral/rotating_count.md.
+R1 exact DN certificates PASS: S_B assignment11,s=(2,...,2),t=(0,0,-1,0,0,0);
+S_P assignment12,uniform second-order weights. Both weighted determinants0;
+assignment duality excludes all alternative DN weights for these raw rows.
+Neither raw set is DN elliptic; this does not prove BVP inadmissibility.
+R2 PASS: rr k_r coefficient b=nu_r+psi_r+alpha_r+1/r, diffusion1/(r^2*b),
+m^2*k coefficient C*(1/B-omega^2/A). Static TOV b=(2-3M/R+4piR^2p)/
+(r*sqrt(F))>0: outward scalar diffusion. Eq85 changes h/p forcing only;
+none of the three measured complete-system rr failures is thereby explained.
+R3 exact gauge/static/fluid identities PASS,then explicit STOP exit3:
+verify_rotating_count_gauge.wls:42 gives radial coefficient r^2*(psi-alpha-
+log(r))_r=O(r^3) at centre. Formal Taylor uniqueness cannot exclude smooth
+flat sectors; no actual residual gauge exhibited. All-m>=2 static gauge
+kernel0 by angular energy (real/imaginary parts separately). In rotating
+fluid deltaU_gauge=-im*Omega*u^t*u.eta; U-preserving does NOT require unchanged
+fluid. Unchanged fluid forces eta=0 in fluid only; vacuum extension unproved.
+Global smooth gauge dimension,U-preserving subset and metric kernel unproved.
+GR incomplete; stop(c),R4/R5/Step N NOT RUN,no new rcond or numerical result.
+Nineteen stages rebuilt once,115.39s wall,max1329024KiB; R1/R2/R3 wall
+2.02/4.05/6.10s,peak188720/215424/394544KiB,swap3501.50MiB unchanged.
+No build/production edit/new function; staged intermediates ignored/retained.
+Independent derivation/refutation audit agrees with scope and stop.
+Reopen only with a global coercivity/unique-continuation proof or full-background
+counterexample,then finish rotating all-l count/closure before a condition test.
+Extra Taylor cutoffs have zero payoff against flat sectors; no repeated band.
+W4 alternative scalar determinant's y^2 factor excludes standard ellipticity
+at pure radial covectors (wolfram/verify_six_field_coupled_symbol.wls:53).
+Final: source/tests byte-identical fbc6be8; no>1MB blobs in local span;
+evidence25files/43797B,max4494B; no remaining kernels/solver jobs,swap unchanged.
+
 ## 2026-11-15 — Rotating solution-count lane, round 1: neither six-row set is elliptic; gauge kernel proved zero only in the static limit; count not finished
 
 Lane worktree /Users/horay/ptmp/GRASS-rotcount-20261115 (detached, base fbc6be8,

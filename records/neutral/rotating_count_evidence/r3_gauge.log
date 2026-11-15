@@ -1,0 +1,28 @@
+R3_GAUGE_EQUATIONS=PASS InputForm[{Derivative[0, 1][radialEta][r, theta] + r^2*Derivative[1, 0][polarEta][r, theta] == 0, I*E^(2*alphaF[r, theta] - 2*psiF[r, theta])*m*r^2*polarEta[r, theta] + Derivative[0, 1][phiEta][r, theta] - omegaF[r, theta]*Derivative[0, 1][timeEta][r, theta] == 0, I*m*(-(E^(2*nuF[r, theta] - 2*psiF[r, theta])*timeEta[r, theta]) + omegaF[r, theta]*(phiEta[r, theta] - omegaF[r, theta]*timeEta[r, theta])) - polarEta[r, theta]*Derivative[0, 1][omegaF][r, theta] - radialEta[r, theta]*Derivative[1, 0][omegaF][r, theta] == 0, I*m*(phiEta[r, theta] - omegaF[r, theta]*timeEta[r, theta]) - Derivative[0, 1][polarEta][r, theta] + polarEta[r, theta]*(-Derivative[0, 1][alphaF][r, theta] + Derivative[0, 1][psiF][r, theta]) + radialEta[r, theta]*(-r^(-1) - Derivative[1, 0][alphaF][r, theta] + Derivative[1, 0][psiF][r, theta]) == 0}]
+R3_REDUCED_GAUGE=PASS InputForm[-(E^(2*alphaF[r, theta] - 2*psiF[r, theta])*m^2*r^2*polarEta[r, theta]) + Derivative[0, 1][polarEta][r, theta]*(Derivative[0, 1][alphaF][r, theta] - Derivative[0, 1][psiF][r, theta]) + Derivative[0, 2][polarEta][r, theta] + polarEta[r, theta]*(Derivative[0, 2][alphaF][r, theta] - Derivative[0, 2][psiF][r, theta]) + r*Derivative[1, 0][polarEta][r, theta]*(-1 - r*Derivative[1, 0][alphaF][r, theta] + r*Derivative[1, 0][psiF][r, theta]) + (E^(-2*nuF[r, theta] + 2*psiF[r, theta])*Derivative[0, 1][omegaF][r, theta]*(-(r*(polarEta[r, theta]*Derivative[0, 1][omegaF][r, theta] + radialEta[r, theta]*Derivative[1, 0][omegaF][r, theta])) + omegaF[r, theta]*(r*(Derivative[0, 1][polarEta][r, theta] + polarEta[r, theta]*(Derivative[0, 1][alphaF][r, theta] - Derivative[0, 1][psiF][r, theta])) + radialEta[r, theta]*(1 + r*Derivative[1, 0][alphaF][r, theta] - r*Derivative[1, 0][psiF][r, theta]))))/r + radialEta[r, theta]*(Derivative[1, 1][alphaF][r, theta] - Derivative[1, 1][psiF][r, theta]) == 0]
+R3_RADIAL_COEFFICIENT=InputForm[r*(-1 - r*Derivative[1, 0][alphaF][r, theta] + r*Derivative[1, 0][psiF][r, theta])]
+R3_CENTRE_DEGENERACY=PASS coefficient2*d2(theta)*r^3+O(r^5); exp(-c/r^2) solves r^3*f_r=2c*f and has checked derivatives0..6 zero at centre. General derivative has polynomial inverse powers times exp(-c/r^2), hence every derivative tends0 for c>0.
+R3_FLAT_SCOPE=the model is a refusal discriminator for a Taylor-only proof, not an exhibited residual gauge on an Einstein-fluid background
+R3_STATIC_COMPLETENESS=PASS all integer m>=2: Theta axis roots1+/-m, smooth branchTheta=O(sin^(m+1)); f=Theta/sin has zero axis flux. Integral(sin*f_theta^2+m^2*f^2/sin)=0 forcesTheta=0. Gauge73 thenT=0; gauge74 thenP=0; gauge71 givesR_theta=0, excluded by smooth m>=2 axis regularity. Kernel dimension0; no angular cutoff.
+R3_FLUID=PASS deltaU_gauge=-i*m*Omega*ut*(u.eta). For Omega!=0,m>=2 pure gauge stays in U=0 iff u.eta=0 in fluid; unchanged fluid is sufficient but not necessary. delta u^r/theta=0 forcesR=Theta=0, then delta u^t/phi=0 forcesT=P=0. Thus no nonzero fluid-invariant gauge in rotating fluid, but this does not exclude metric null gauges with changing fluid.
+ROTATING_COUNT_R3=STOP global C-infinity regular/decaying gauge dimension unproved. Need a sign/coercivity or unique-continuation theorem for this degenerate background-dependent system, including U-preserving subspace and vacuum matching. Static completeness and formal centre counts do not supply it. No claim of existence of flat residual gauge; no gauge-fixing condition justified. GR cannot pass.
+wolfram_run: exit=3 peak tree RSS 375 MiB (cap 6 GiB)
+        6.10 real         0.05 user         0.09 sys
+            93831168  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14776  page reclaims
+                 227  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   5  messages received
+                  15  signals received
+                 412  voluntary context switches
+                 669  involuntary context switches
+            31478438  instructions retired
+            18803458  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=394544 swap_start_MiB=3501.50 swap_end_MiB=3501.50

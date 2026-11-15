@@ -1,0 +1,22 @@
+SIX_FIELD_COMPONENT_tr=PASS explicit expression with exact Euler elimination
+EXPRESSION_LEAVES=6759
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         0.79 user         0.09 sys
+           188923904  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23058  page reclaims
+                 127  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  15  messages sent
+                   8  messages received
+                   8  signals received
+                 385  voluntary context switches
+                 275  involuntary context switches
+            25086140  instructions retired
+            12923222  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=189136 swap_start_MiB=3501.50 swap_end_MiB=3501.50
