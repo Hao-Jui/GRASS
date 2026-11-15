@@ -1,5 +1,40 @@
 # Development handoff
 
+## 2026-11-15 — Step 2a landed: m=0 frozen-state tangent, central mode, all known-answer rows under 1e-6; step 2b dispatched
+
+Commits 91578a4, 17520c4, 92cb377 (central mode in apply_jacobian_fd,
+relaxation_mod.f90:347), e01944c (tests/neutral/test_m0_tangent.f90 + nml,
+registered), d3667fa, 2c6ca14 (records/neutral/m0_tangent.md, 223 lines).
+Dispatcher confirmed commit list and file scope (src/theory/relaxation_mod,
+rotation_solver_mod, spin_updates_mod; tests) only; nothing rerun.
+Lane measurements, MPA1, 401x41, central mode, fd_eps 1e-6, dp/p 1e-5:
+D_rel nonrotating central enthalpy 8.3e-8; rotating central enthalpy 1.3e-7;
+rotating axis ratio 6.1e-7 (bar 1e-6; 39% under; largest named part the 2.5e-7
+background-convergence floor). Central mode lowered the axis floor from 6.6e-6
+(forward). fd_eps knee at 1e-6 (axis 1.05e-6 at 1e-5, 6.4e-7 at 1e-7; round-off
+turns the other rows up at 1e-7). test_m0_tangent 19 passed. Fixed point 3.0e-13
+/ 1.2e-12 (bar 1e-11). Wrong variant 0.61. All six equilibrium references,
+test_axisymmetric_fluid_rows and the relativistic mode md5 byte-identical to
+the start build after the last code commit.
+Cost at 401x41: residual 1.47 ms; tangent application 1.8-2.0 ms forward,
+3.4-3.7 ms central.
+Unmeasured: polytrope in central mode, other resolutions, differential
+rotation; the new tests/Makefile rule (not exercised); whether the MPA1 feature
+at e ~ 1.7e14 is the crust-core region.
+Step 2b (Opus, brief ~/.celephais/briefs/brief_m0_neutral_radial_opus_20261115.md):
+nonrotating radial sector only — kernel of metric + Euler rows vs the family
+tangent, baryon compatibility residual R_d vs dM_b/dh_c from the solver's own
+sequence, sign change vs maximum mass, on the N=1 polytrope and MPA1.
+Acceptance turn launched; first job is the fixed-s <-> Eulerian map.
+Design point for 2c, NOT settled and needing an owner view before 2c is
+briefed: on a rotating background the Euler row d_A U = dOmega d_A(u^t u_phi)
+forces U to be a function of u^t u_phi locally, and the displacement follows
+from the Delta j row (algebraic along grad j) plus the baryon row (transport
+along j-levels with a compatibility integral). That is the regular-foliation
+structure records/neutral/m0_fixed_nj.md restricts; the alternative is to keep
+the displacement as 2D unknowns with trial functions and project, as the m>=2
+solver does.
+
 ## 2026-11-15 — Step 2a small-dp scan: axis-ratio tangent limited by forward-difference truncation; dispatcher ruling
 
 Lane scan (MPA1, 401x41, axis ratio 0.7, tol 1e-12, forward difference; lane's
