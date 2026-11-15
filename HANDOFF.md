@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-14 — Static-tide lane harvested as a94b6a2; worktree pruned
+
+Squash of 56c1805..a0b0df7 onto dev (108 files, no blob > 1 MB). Dispatcher
+re-check on the merged tree: `relativistic` neutral mode file byte-identical
+before/after (md5 1aa93a23cb912ee25b15b9dc7aa37c8a); full ctest 38/38, 48.5 s,
+0.85 GiB; test_static_tide 26 assertions, SDIV 401 k2 0.0738519333 (-0.0525 %).
+One-field gauge through the exact Schwarzschild match: k2 0.0824704 at 401,
++11.6 % (the earlier 4.92 % used the gauge's own truncated exterior).
+Deleted at harvest: neutral_relativistic.{base,candidate}.zst (1.76 MB, mismatch
+evidence superseded by the identity above); worktree
+/Users/horay/ptmp/GRASS-statictide-20261114 removed (clean). Brief, rulings and
+lane reports: ~/.celephais/briefs/*grass_statictide_sol_20261114*.
+Open: half weight valid only with the surface on a radial node (refused
+otherwise); converged k2 sits ~0.065 % below the reference, unattributed;
+fallback equation pair never exercised.
+
 ## 2026-11-14 — Static h,K tide landed; neutral byte identity restored, 38/38 pass
 
 Solver c7d5b71 supersedes the earlier G5 STOP. Continuation 3 bisection:
