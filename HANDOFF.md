@@ -17,6 +17,12 @@ m=0 neutral lane (entry below): accepted with no concerns, executing since
 62b0aff; commits 4894362 (Euler integrability) and 8490bde (fixed angular momentum
 distribution constraints) present, NOT yet read or audited by the dispatcher.
 Both lanes share the main checkout on dev; each commits only its own paths.
+Owner ruling (same day, supersedes "No ruling recorded" above): exterior =
+outgoing radiation, complex omega; source home src/qnm/quasiradial/. The real
+truncated closure is dropped from the lane. Appended to the brief; reaches the
+lane with the ACCEPTED reply. Dispatcher note: the operator is the whole m=0
+sector (also axisymmetric f/p and axial-led branches); the lane must state how
+the quasi-radial F branch is identified.
 
 ## 2026-11-15 — Owner ruling: m=0 reopened as fixed-N(j) linearized equilibrium; three operators
 
