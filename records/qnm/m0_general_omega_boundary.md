@@ -73,7 +73,11 @@ condition. These are the actual physical counts after the metric constraints
 and gauge quotient, not counts of all ten coordinate components.
 
 Exceptional l=1: the trace-free rank-two harmonic has factor
-(l-1)(l+2)=0. No spin-two vacuum radiation in either parity. Polar l=1 still
+(l-1)(l+2)=0. Directly, Y_10 is proportional to cos(theta), and
+D_A D_B Y_10=-q_AB Y_10;
+its trace-free Hessian and its epsilon-rotated axial tensor vanish directly.
+The script's norm-factor substitution is a consistency check of this fact.
+There is no spin-two vacuum radiation in either parity. Polar l=1 still
 contains internal acoustic dipole p modes; translation of the whole star is
 a zero-frequency centre-of-mass/gauge sector, fixed by an asymptotic COM
 choice. One acoustic pair remains after constraints and gauge. Axial l=1

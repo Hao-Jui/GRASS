@@ -1,6 +1,8 @@
 (* General-frequency m=0 proofs. One section per fresh kernel; from repo root:
    /usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 6 
-     wolfram/egal_m0_general_omega.wl stage|bianchi|symbol
+     wolfram/egal_m0_general_omega.wl <section>
+   Sections: stage, bianchi, symbol, fluid, radial, polar, axial, zero,
+   parity, characteristics, radiation, reuse. Stage once before tensor checks.
    1200 s per section; no EOS/model samples. s=-I frequency.
    Background curvature and tensor variations use the EXISTING source bodies,
    not a copied curvature engine; only the input perturbation is generalised.
@@ -58,7 +60,10 @@ sphericalSetup[] := (
   m''[R]->(D[4 Pi R^2 en[R],R]/.tovFirst)},tovFirst];
  bFunctions={nuF,psiF,alphaF,omegaF};
  bExpressions={nu[R],Log[R Sin[theta]],Log[R/r],0};
- ordinaryJets[value_]:={value,D[value,r],D[value,theta],D[value,{r,2}],D[value,r,theta],D[value,{theta,2}]};
+ (* Source jets contain no independent areal R: the existing chain body
+    specialises exactly to ordinary isotropic derivatives. Reuse it. *)
+ ordinaryJets[value_]:=If[FreeQ[value,R],jet[value],
+  Print["SOURCE_JET=REFUSE areal R in isotropic source"];Exit[2]];
  backgroundPullback=Thread[Flatten[ordinaryJets[#[r,theta]]& /@ bFunctions]->Flatten[jet /@ bExpressions]];
  ricciChange=ConstantArray[0,{4,4}];
  Do[{firstIndex,secondIndex}=pair; sourceAssignment["ricciVariation"];
@@ -436,7 +441,17 @@ exact["OUTGOING_GREEN_FLUX",zOneConjugate D[zTwo,rstar]-
 Print["RADIATION=PASS leading AF phase, spherical far term, flat matched omega^5 reaction and flux"];
 Print["RADIATION_SCOPE=curved rotating exterior transfer/tail coefficients not symbolically derived"],
 
-_,Print["USAGE=stage|bianchi|symbol|fluid|radial|polar|axial|zero|parity|characteristics|radiation"];Exit[2]
+"reuse",
+(* Cheap exact equivalence for replacing the source-jet helper by the
+   existing imported derivative body; no spherical identity rerun. *)
+sphericalSetup[];
+exact["EXISTING_JET_ISOTROPIC_SPECIALISATION",ordinaryJets[probe[r,theta]]-
+ {probe[r,theta],Derivative[1,0][probe][r,theta],Derivative[0,1][probe][r,theta],
+ Derivative[2,0][probe][r,theta],Derivative[1,1][probe][r,theta],Derivative[0,2][probe][r,theta]}];
+If[FreeQ[probe[R,r,theta],R],Print["SOURCE_JET_REFUSAL=FAIL"];Exit[1]];
+Print["REUSE=PASS source wrapper uses existing jet; areal-source refusal predicate checked"],
+
+_,Print["USAGE=stage|bianchi|symbol|fluid|radial|polar|axial|zero|parity|characteristics|radiation|reuse"];Exit[2]
 ];
 ClearSystemCache[];
 Print["EXACT_IDENTITIES=",Length[zeros]," SECTION=",section," RESULT=PASS"];

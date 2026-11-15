@@ -9,7 +9,7 @@ Set Omega=w=0. Use areal R, metric `-e^(2nu)dt2+e^(2lambda)dR2+R2 dOmega2`,
 f=exp(-2lambda)=1-2m/R. The sourced pullback is
 `dR/dr=R sqrt(f)/r`, `nuF=nu(R)`, `psiF=log(R sin(theta))`,
 `alphaF=log(R/r)`. The script executes the existing jet/chain body at
-`wolfram/egal_six_field.wl:97--105`; staged background curvature is reused.
+`wolfram/egal_six_field.wl:92--95`; staged background curvature is reused.
 The equations compared are the physical Q_ab=0 before Lorenz reduction.
 Regge--Wheeler and areal radial gauges are comparison representatives;
 they are not asserted to obey C_b=0. To reach Lorenz solve the forced vector
@@ -58,7 +58,7 @@ time(1) reports 93814784 B for the launcher, not the whole kernel tree.
 
 Harness diagnoses before that result:
 1. Pullback import exit 2, radialDerivative count=0. Candidates: missing body
-   versus SetDelayed not matched by a Set-only importer. Source :101 uses
+   versus SetDelayed not matched by a Set-only importer. Source :93 uses
    `radialDerivative[expression_]:=...`; importer now accepts the exact held
    SetDelayed lhs. PID 34961, 2.02 s wall, 93896704 B launcher RSS, 0 swaps.
 2. First evaluated tr test contained all qField amplitudes: alternatives were

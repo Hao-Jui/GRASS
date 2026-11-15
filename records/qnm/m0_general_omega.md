@@ -103,8 +103,10 @@ stellar time evolution by [Krueger & Kokkotas (2020)](https://arxiv.org/abs/2008
 Eq.10; this record derives its frequency-domain symbol rather than importing
 their time-domain boundary prescription (which excludes m=0).
 
-Seven fluid amplitudes: xi^A, v^A (coordinate velocity), delta Omega,
-delta n, delta h. No azimuthal displacement is an operator unknown.
+Seven fluid amplitudes on the material interior: xi^A, v^A (coordinate velocity),
+delta Omega, delta n, delta h. In vacuum retain the ten metric fields and
+Lorenz equations with delta T=0; fluid unknowns are defined only in the star.
+No azimuthal displacement is an operator unknown.
 Let Huu=k_ab u^a u^b and define (algebraically, without solving a fluid row)
 
     delta U/U = Huu/2+U u_phi delta Omega
@@ -215,3 +217,15 @@ symbol. HoldPattern fixes the selector; equations unchanged. Failed PID 31558,
 2.03 s wall, 0.07 s CPU, 93863936 B RSS; corrected identity above passed once.
 The watchdog's 2 s polling reports 0 MiB for these short kernels; time(1)'s RSS
 is recorded instead, not interpreted as a zero-memory kernel.
+
+Exact step-1 commands (each exit 0 on the successful run recorded above):
+
+    /usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 6 wolfram/egal_m0_general_omega.wl stage
+    /usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 6 wolfram/egal_m0_general_omega.wl bianchi
+    /usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 6 wolfram/egal_m0_general_omega.wl symbol
+    /usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 6 wolfram/egal_m0_general_omega.wl fluid
+
+Continuations: [spherical and stationary limits](m0_general_omega_limits.md),
+[characteristics and boundaries](m0_general_omega_boundary.md),
+[outgoing asymptotics and exterior limitation](m0_general_omega_exterior.md),
+[Fortran reuse, function inventory and resources](m0_general_omega_survey.md).
