@@ -1,5 +1,35 @@
 # Development handoff
 
+## 2026-11-15 — Static tide: surface-node defect fixed; k2 benchmark at four compactness values; paper section written
+
+Defect (4cdb763): stationary_f_mode_mod.f90 solve_static_tide took the fluid
+state of the aligned surface node from the background enthalpy there, which is
++-1e-8 solver noise (node sits at r/r_e-1 = -2e-9). Negative sign -> node treated
+as vacuum, no density response, first-order error: eps_bar 0.0636 gave k2 -6.9%
+(201), -3.5% (401); eps_bar 0.0309 -7.6% (201) but -0.044% (401, sign positive).
+Probe: log_h at the node +1.46e-8 / +2.41e-8 (eps_bar 0.144384), -3.3e-8 / -3.2e-8
+(0.0636). Fix: at the aligned node log_h = max(log_h, nearest(enthalpy_min,1)),
+i.e. the lowest tabulated fluid state. Insensitive to the clamp value (2*enthalpy_min
+vs 1e-8: k2 differs 3e-9 relative). eps_bar 0.144384 output byte-identical.
+New ctest test_static_tide_low_compactness (eps_bar 0.0636; fails before the fix).
+Ran: test_static_tide, test_static_tide_low_compactness, stationary_metric rows (5/5
+pass); full suite and neutral md5 gate NOT rerun (change is inside solve_static_tide only).
+Benchmark, N=1 K=100 polytrope, 401x8, k2 at the first matching node; reference =
+wolfram/verify_static_tide_limit.wls (30-digit TOV + Hinderer):
+  eps_bar  M/R       k2 ref        two amplitudes (h,K)      truncated (tied)
+  0.0309   0.0512591 0.1774104156  0.1773324376 (-4.40e-4)  0.1789358469 (+8.60e-3)
+  0.0636   0.0892244 0.1290539567  0.1289945468 (-4.61e-4)  0.1331543653 (+3.18e-2)
+  0.144384 0.1460687 0.0738907405  0.0738519333 (-5.25e-4)  0.0824704394 (+1.161e-1)
+  0.24     0.1817720 0.0481865619  0.0481605258 (-5.41e-4)  0.0592765501 (+2.302e-1)
+Densities other than the two test models were run by a disposable edit of the
+test constant, restored afterwards (no tracked driver for them).
+Paper (~/ptmp/Manuscript/GRASS/main.tex, sec:love; not committed there): operator
+paragraph in paper notation, benchmark paragraph, Table tab:love, closing on the
+rotating case; Hinderer:2007mb added to inspire.bib; scratch compile clean.
+Unattributed, unchanged: converged k2 sits ~0.065% below the reference.
+Owner-side wording still open: main.tex Stergioulas-Friedman paragraph says the
+truncation "must be checked" for tides; the new section now does that check.
+
 ## 2026-11-15 — Six-field and rotating-count Wolfram scripts collapsed into wolfram/egal_six_field.wl
 
 46 files (3 shared `.wl` bodies, 36 six-field and 7 rotating-count `.wls`) are now
