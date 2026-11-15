@@ -83,3 +83,15 @@ existing off-shell divergence bodies (`egal_six_field.wl:724–733`), with
 The ten input amplitudes have independent identity coefficient matrix;
 no symmetry restriction on delta g beyond `h_ab=h_ba`.
 Falsifier checked: a nonzero energy/momentum/normalisation residual, absent.
+
+## C2 — displacement and EOS
+
+Command `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 6 wolfram/egal_il92_full_gr.wl C23`.
+PID36284, exit0, wall2.02s, CPU0.97s, time RSS188809216B; watchdog sampled0MiB
+because the kernel finished before its2s sample. Zero swaps.
+`IL92_14_15=PASS`, residual{{0,0,0,0},0}; `IL92_14_GAUGE=PASS`, four zeros;
+`IL92_13_16_17_18=PASS`, residual0. Inverse uses sigma*gamma!=0.
+Lagrangian EOS was expanded directly as
+`delta rho=H/(p Gamma)(delta p+xi.dp)-xi.drho`; the displacement brackets
+were evaluated with coordinate derivatives (the connections cancel).
+Falsifier checked: nonzero inverse bracket or xi.u, absent. PASS.
