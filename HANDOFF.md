@@ -1,5 +1,23 @@
 # Development handoff
 
+## 2026-11-15 — General-frequency m=0 operator: derivation lane funded; m=0 neutral lane executing
+
+Owner funded a Codex derivation lane for the omega != 0, m=0 operator (separate
+section from the neutral solvers). Brief
+~/.celephais/briefs/brief_m0_general_omega_sol_20261115.md, sol xhigh, read-only
+acceptance turn launched; deliverables wolfram/egal_m0_general_omega.wl and
+records/qnm/m0_general_omega.md. Pre-registered checks: Bianchi closure, Omega->0
+limit (radial pulsation + l>=2 polar/axial), omega->0 limit equal to the fixed-N(j)
+neutral system, gauge characteristic count (must state whether the SF98
+non-elliptic defect is inherited), exterior options (outgoing vs real closure).
+Source home: owner proposed src/qnm/axisymmetric, said the name is not settled;
+dispatcher view: fits if the exterior is outgoing-wave (complex omega), overclaims
+for a real truncated closure. No ruling recorded.
+m=0 neutral lane (entry below): accepted with no concerns, executing since
+62b0aff; commits 4894362 (Euler integrability) and 8490bde (fixed angular momentum
+distribution constraints) present, NOT yet read or audited by the dispatcher.
+Both lanes share the main checkout on dev; each commits only its own paths.
+
 ## 2026-11-15 — Owner ruling: m=0 reopened as fixed-N(j) linearized equilibrium; three operators
 
 Ruling: the m=0 deferral (2026-11-13 entry, docs/neutral_modes_plan.md) is lifted
