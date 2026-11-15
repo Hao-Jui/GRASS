@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-15 — Six-field lane, round 2: static set (tt, r-theta, theta-phi) passes; every set with a collocated rr row fails; rotating version singular
+
+Lane worktree /Users/horay/ptmp/GRASS-sixfield-20261114 (commits c22d0c3.. on
+top of 73a12fe; records six_field_continuation2*.md there). Nothing merged.
+- Two-field byte identity restored (c22d0c3): the new field loop sat inside the
+  a,b loops of stationary_response; md5 1aa93a23... again, neutral rows 14/14.
+- Static, independent (h, p, k), SDIV 401, reference k2 0.0738907405:
+  (tt, rr, phph) -0.443 %, max|k+h|/|h| 3.7 %, rcond 1.9e-10: FAIL;
+  (tt, rr, angular trace) -0.197 %, max|k+h|/|h| 17 %, rcond 3.4e-11: FAIL;
+  (tt, r-theta, theta-phi) -0.0525 %, max|k+h|/|h| 1.8e-15, rcond 5.4e-7: PASS
+  (same k2 as the landed (h, K) solve; k now solved, not imposed).
+- The landed exact solution inserted into the assembled rows: tt 6e-12, phph
+  3.6e-5, rr 1.3e-3 (bulk) and 1.5e-3 (surface). Angular pollution of p is
+  0.08 % in the bulk — the dispatcher's "non-covariant projection" hypothesis is
+  not the dominant cause. Wolfram: both passing and failing sets have exactly
+  one regular solution per l (continuum), so the failures are discrete.
+- Rotating (tt, r-theta, theta-phi, tr, t-theta, r-phi), N = 1, eps_bar .3,
+  m = 3, 201x12: rcond 9.8e-18, singular; no solve. Cause not established
+  (boundary closure / gauge near-null directions / assembly).
+Next (owner): the paper's pairing tt/theta-theta/rr with k marched from the
+centre, existing discretisation, as the next candidate — lane resumed on it.
+
 ## 2026-11-14 — Six-field lane: derivations and pointwise response verified; static three-field solve fails its known answer; nothing merged
 
 Lane worktree /Users/horay/ptmp/GRASS-sixfield-20261114 (detached, base dd3bb06,
