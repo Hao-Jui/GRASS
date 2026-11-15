@@ -2,12 +2,13 @@
 
 Date 2026-11-15. Brief `~/.celephais/briefs/brief_m0_neutral_tangent_opus_20261115.md`
 with its continuation. Start HEAD f0b8211 (dev; other sessions committed records/qnm and
-wolfram files in between). Lane commits: 91578a4 (parameterisation), 17520c4 (adapter).
-Outcome: checks 1, 3, 4, 5, 6 done; check 2 passes for the nonrotating family, is a
-marginal pass for the rotating central-enthalpy family and FAILS for the rotating
-axis-ratio family. The failure is attributed to the discrete equilibrium family, not to
-the tangent (section "Attribution"). STOP for a ruling on the axis-ratio row; the CTest
-program is written but not registered or committed.
+wolfram files in between). Lane commits: 91578a4 (parameterisation), 17520c4 (adapter),
+d3667fa (first record), 92cb377 (central-difference option), e01944c (test, build lists,
+docs). Outcome: all six checks pass in the registered configuration (central-difference
+tangent, fd_eps 1e-6, dp/p 1e-5): check 2 clean on all three families (8.3e-8, 1.3e-7,
+6.1e-7; bar 1e-6). History: with the forward difference and the briefed dp/p 1e-3, 3e-4 the
+axis-ratio row failed (STOP); the ruling reduced dp (the briefed dp made the reference
+invalid) and added the central option (sections "Small-dp scan" and "Central mode").
 
 ## Design as built
 
@@ -36,11 +37,11 @@ Shared procedures changed (exact-symbol `rg -n -w` over src, tests):
 | --- | --- | --- |
 | `rescale_metric`, `impose_rigid_rotation` | internal -> module procedures, bodies unchanged (rotation_solver_mod.f90:210, :225) | :79, :107, adapter |
 | `update_eos_and_velocity` | optional `frozen_enthalpy` skips the Bernoulli and rotation-law enthalpy (spin_updates_mod.f90:283-305) | rotation_solver_mod.f90:95, adapter |
-| `apply_jacobian_fd` | public; residual may be shorter than x (relaxation_mod.f90:371); optional status 1 non-finite x/v, 2 step < 1e3 ulps of max|x| (:353, :368), 3 non-finite residual; jv = NaN on refusal | :234, :321 (jfnk only), adapter users |
+| `apply_jacobian_fd` | public; residual may be shorter than x; optional status 1 non-finite x/v, 2 step < 1e3 ulps of max|x| (relaxation_mod.f90:371), 3 non-finite residual; jv = NaN on refusal; optional `central` (:347, :375-386), forward default | :234, :321 (jfnk only, forward), test |
 | `pack/unpack_relaxation_fields`, `relaxation_vector_size` | field stacks (SDIV, MDIV, n) (:115-140) | none before; adapter, test |
 Added: one procedure, the adapter. Nearest bodies: `rotation_solver` (converges, relaxes,
 writes output at :186-188), shoot Jacobians (shoot_solver_2d_mod.f90:249: whole solves over
-scalar parameters). Step rule kept: eps_fd = fd_eps max(1,|x|_2)/|v|_2, forward difference.
+scalar parameters). Step rule kept: eps_fd = fd_eps max(1,|x|_2)/|v|_2 in both modes.
 `jfnk_solve` stays untouched: no caller; unusable for the bordered solve (single 12-vector
 GMRES cycle without restart, square residual).
 
@@ -59,9 +60,10 @@ seed, neighbours 28-53 from the background seed.
 | rotating 0.7 | 1.15e-12 | 1.16e-12 | 1.19e-12 | 1.89e-13 | 1.21e-12 | 1e-11, pass |
 rms(R_f)/rms(x_f) per field; packed max = |R|_inf/|x|_inf.
 
-## Check 2: eps ladder (D_rel = |J v + dR/dp|_inf/|v|_inf, v = packed dx*/dp)
+## Check 2: forward-difference eps ladder at the briefed dp
 
-dR/dp at fixed x is bitwise zero in every row (asserted). MPA1 (CI settings), dp/p as headed:
+D_rel = |J v + dR/dp|_inf/|v|_inf, v = packed dx*/dp. dR/dp at fixed x is bitwise zero in
+every row (asserted). MPA1 (CI settings), forward difference, dp/p as headed:
 | fd_eps | nonrot h_c 1e-3 | nonrot h_c 3e-4 | rot h_c 1e-3 | rot h_c 3e-4 | rot axis 1e-3 | rot axis 3e-4 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1e-4 | 8.29e-6 | 8.26e-6 | 2.11e-5 | 1.65e-5 | 1.23e-3 | 6.82e-4 |
@@ -82,10 +84,9 @@ Per block at fd_eps 1e-6, dp 1e-3 (rho, gama, alpha, ww): nonrotating 4.0e-7, 1.
 ## Attribution (axis-ratio failure, rotating marginal rows)
 
 Disposable drivers (scratch, not tracked); each line is one observation.
-1. J is not the source: D is flat in fd_eps over [1e-7, 1e-5] in the failing rows
-   (axis 1.02e-3, 1.00e-3, 0.998e-3) while it falls with dp. Extra diagnostic dp/p = 1e-4
-   (outside the registered pair): rotating h_c 6.6e-7, axis 2.1e-5. So the error is in the
-   centred family difference v.
+1. At dp/p >= 3e-4 J is not the dominant source: D is flat in fd_eps over [1e-7, 1e-5] in
+   the failing rows (axis 1.02e-3, 1.00e-3, 0.998e-3) while it falls with dp. So the error
+   there is in the centred family difference v (at small dp see "Small-dp scan").
 2. Surface-node switching is refuted as the MPA1 cause: the rotating h_c family has 0 nodes
    changing in/out of the star across p +/- dp, yet D is proportional to dp; the axis family
    has 6 (dp 1e-3) and replacing their enthalpy entries by one-sided differences leaves D
@@ -108,9 +109,47 @@ Disposable drivers (scratch, not tracked); each line is one observation.
 | 1e-8 | 7.96e-6 | 7.73e-6 | 9.07e-6 | 8.82e-6 | 1.82e-5 | 1.22e-5 |
 (1e-4, 1e-9, 1e-10 rows: 5.3e-5..3.2e-4, 8.1e-5..1.1e-4, 7.1e-4..1.2e-3.) Forward-difference
 floor on this EOS: about 6e-7 at fd_eps 1e-6, a factor 1.6 under the bar.
-Interpretation (not measured further): the axis-ratio known answer is limited by the
-family's smoothness on both tables, by the MPA1 table feature (100x) and, on a smooth
-table, by polar surface switching; the tangent instrument itself is consistent.
+Interpretation: at the briefed dp the axis-ratio known answer is limited by the family's
+smoothness, by the MPA1 table feature (100x) and, on a smooth table, by polar surface
+switching. This does not clear the tangent: at small dp the forward-difference truncation
+of the tangent itself, D/fd_eps ~ 6.6 in the axis-ratio direction (80x the nonrotating
+0.08), is the limit (next section).
+
+## Small-dp scan (forward difference, MPA1)
+
+One run, scratch driver, one process per row. Neighbours converged to the solver tolerance
+in 33-42 iterations (solver-norm residual 0.5e-12..2.7e-12). conv floor =
+|R(x+)-R(x-)|_inf/(2 dp |v|_inf), the first-order contribution of neighbour convergence.
+D_rel total (rho/gama/alpha/ww):
+| family | dp/p | conv floor | fd_eps 1e-6 | fd_eps 1e-7 |
+| --- | --- | --- | --- | --- |
+| rot h_c | 1e-4 | 2.7e-8 | 6.58e-7 (6.6e-7/9.8e-8/2.1e-7/5.8e-7) | 1.22e-6 (1.2e-6/7.1e-8/4.6e-7/6.4e-7) |
+| rot h_c | 3e-5 | 3.6e-8 | 2.04e-7 (1.6e-7/9.8e-8/4.0e-8/2.0e-7) | 7.64e-7 (7.6e-7/6.3e-8/3.1e-7/5.5e-7) |
+| rot h_c | 1e-5 | 9.6e-8 | 1.90e-7 (1.9e-7/1.0e-7/4.7e-8/1.7e-7) | 7.86e-7 (7.9e-7/6.7e-8/3.0e-7/5.4e-7) |
+| rot h_c | 3e-6 | 5.2e-7 | 6.02e-7 (6.0e-7/1.3e-7/4.8e-7/2.1e-7) | 1.20e-6 (1.2e-6/9.8e-8/6.5e-7/5.6e-7) |
+| axis | 1e-4 | 3.1e-8 | 2.08e-5 (2.1e-5/4.5e-8/9.1e-6/1.2e-5) | 1.65e-5 (1.6e-5/7.5e-8/6.8e-6/1.1e-5) |
+| axis | 3e-5 | 9.5e-8 | 7.05e-6 (6.4e-6/4.9e-8/2.4e-6/7.1e-6) | 5.51e-6 (3.5e-6/8.4e-8/1.0e-6/5.5e-6) |
+| axis | 1e-5 | 2.5e-7 | 6.58e-6 (6.6e-6/5.3e-8/3.3e-6/3.0e-6) | 1.67e-6 (1.7e-6/9.1e-8/6.5e-7/9.8e-7) |
+| axis | 3e-6 | 3.6e-7 | 6.86e-6 (6.9e-6/5.5e-8/3.4e-6/3.1e-6) | 1.87e-6 (1.9e-6/9.7e-8/7.9e-7/8.7e-7) |
+dp/p 1e-4 reproduces the earlier diagnostic to four digits. Rotating h_c: end slope
+(1e-5 -> 3e-6) -0.96 at fd_eps 1e-6, rising onto the convergence floor. Axis: end slope
+-0.03 / -0.09, a floor that depends on fd_eps (6.6e-6 vs 1.7e-6) and not on dp: the
+forward-difference truncation of the tangent, plus round-off and the convergence floor.
+
+## Central mode (MPA1, registered configuration)
+
+One run, scratch driver, central difference, D_rel total (fd_eps as headed):
+| family, dp/p | conv floor | 1e-4 | 1e-5 | 1e-6 | 1e-7 |
+| --- | --- | --- | --- | --- | --- |
+| nonrot h_c, 1e-5 | 4.9e-8 | 4.35e-8 | 5.01e-8 | 8.35e-8 | 4.19e-7 |
+| nonrot h_c, 3e-4 | 2.1e-9 | 2.70e-8 | 3.56e-8 | 7.17e-8 | 3.97e-7 |
+| rot h_c, 1e-5 | 9.6e-8 | 1.15e-6 | 8.98e-8 | 1.29e-7 | 4.61e-7 |
+| rot axis, 1e-5 | 2.5e-7 | 4.78e-5 | 1.05e-6 | 6.14e-7 | 6.40e-7 |
+Per block at fd_eps 1e-6 (rho/gama/alpha/ww): nonrot 8.3e-8/5.9e-9/3.9e-8/0; rot h_c
+1.3e-7/9.1e-9/7.3e-8/2.9e-8; axis 3.1e-7/2.2e-8/1.2e-7/6.1e-7. Round-off turns every row up
+at 1e-7; the axis row's knee is 1e-6, so fd_eps = 1e-6 for all families. All three rows
+are clean passes (axis 6.1e-7, 39% under the bar; conv floor 2.5e-7 is its largest named
+part). The registered test reproduces these values to the printed digits.
 
 ## Checks 3, 4, 6
 
@@ -125,28 +164,31 @@ table, by polar surface switching; the tangent instrument itself is consistent.
    refusal, spin_updates_mod.f90:286-287 and spin_integration_mod.f90:170-171, :410 would
    zero it silently). r_e = 0 refused. The residual leaves the para_mod fields and the
    workspace allocation bitwise unchanged (asserted).
-Test program (MPA1, fd_eps 1e-6, dp 1e-3): `m0_tangent: 18 passed, 1 failed`; the failure is
-the axis-ratio check 2 row. Command: `test_m0_tangent tests/neutral/m0_tangent.nml`.
+With central mode the discriminator is 0.610 (axis, dp/p 1e-5) and the edge statuses are
+unchanged. Registered test: `ctest --test-dir build-tangent -R '^test_m0_tangent$'` ->
+`m0_tangent: 19 passed, 0 failed` (forward, dp 1e-3 had given 18 passed, 1 failed).
 
 ## Check 5: byte identity
 
 Reference: start-HEAD binaries built in build-tangent before the first edit, run back to back
 with the new ones under the suite lock; stdout with timing lines removed plus
-Cont/properties*.dat compared with cmp. After 91578a4 and after 17520c4: test_gr_uniform,
-test_st_uniform byte-equal. After the last code commit (17520c4): test_gr_uniform,
-test_gr_constj, test_gr_uryu, test_st_spherical, test_st_uniform, test_restart and
-test_axisymmetric_fluid_rows (54 passed) byte-equal; physical_f_mode_relativistic mode file
-md5 1aa93a23cb912ee25b15b9dc7aa37c8a for both binaries; the polytrope table regenerated by
-the new build has md5 672a8a1fbbd060f0ac746c7d63fa1c2d, equal to the table already present.
+Cont/properties*.dat compared with cmp. After 91578a4, 17520c4 and 92cb377:
+test_gr_uniform, test_st_uniform byte-equal. After 17520c4 and again after the last code
+commit (e01944c): test_gr_uniform, test_gr_constj, test_gr_uryu, test_st_spherical,
+test_st_uniform, test_restart and test_axisymmetric_fluid_rows (54 passed) byte-equal;
+physical_f_mode_relativistic mode file md5 1aa93a23cb912ee25b15b9dc7aa37c8a for both
+binaries; polytrope table md5 672a8a1fbbd060f0ac746c7d63fa1c2d from both generators.
 
 ## Cost and resources
 
 One residual evaluation (401x41, workspace allocated by the adapter): 1.47e-3 s wall,
-1.47e-3 s CPU (mean of 50). One background solve 30-60 iterations, < 0.1 s.
+1.47e-3 s CPU (mean of 50). One tangent application (mean of 20, includes its residual
+evaluations): forward 1.8-2.0e-3 s, central 3.4-3.7e-3 s wall, CPU equal to wall.
+One background solve 24-62 iterations, < 0.1 s.
 | Job | Wall | Peak RSS | Swaps |
 | --- | --- | --- | --- |
 | start-HEAD build (9 targets, -j 2) | 8.8 s | 202 MB | 0 |
-| test program, MPA1 | 0.69 s | 44.7 MB | 0 |
+| test program, MPA1 (forward / registered central via ctest) | 0.69 s / 3.4 s | 44.7 / 46.1 MB | 0 |
 | ladder driver, MPA1 / polytrope | 1.66 s / not timed | 43.9 MB | 0 |
 | identity rows (6 equilibrium, 2 sides) | 5.9 s | 21.7 MB | 0 |
 | fluid rows + relativistic mode (2 sides) | 11.4 s | not resolved | 0 |
@@ -160,22 +202,22 @@ One residual evaluation (401x41, workspace allocated by the adapter): 1.47e-3 s 
 - The state lives on the r_e-normalised compactified grid: a caller with perturbations at
   fixed physical coordinates must map them to fixed-s ones, including the r_e variation.
 - `apply_jacobian_fd` treats |v|_2 <= epsilon (absolute) as zero (relaxation_mod.f90:362).
-- Measured forward-difference minima at fd_eps 1e-6 are 1.2e-7 to 6.2e-7; a 2b bar below
-  that needs a central difference.
+- Use the central mode for rotating directions: the forward difference has truncation
+  D/fd_eps ~ 6.6 in the axis-ratio direction; central at fd_eps 1e-6 gives 6.1e-7 there.
+  A central tangent costs two residual evaluations (3.4-3.7 ms at 401x41).
 - On MPA1, finite differences along an equilibrium family degrade wherever grid enthalpy
-  crosses H = 0.0255 (the tangent itself is unaffected, observation 1).
+  crosses H = 0.0255; family references need dp/p ~ 1e-5, where the background-convergence
+  floor (|R| ~ 1e-12) is 5e-8..2.5e-7 and rises as 1/dp below that.
 
 ## Unmeasured
 
-Polytrope discriminator (check 4) and fixed point; other resolutions; differential rotation;
-a central-difference tangent; the origin of the MPA1 table feature (crust-core region is
-an assumption from e = 1.7e14 g/cm^3).
+Polytrope discriminator (check 4), fixed point and central mode; other resolutions;
+differential rotation; the origin of the MPA1 table feature (crust-core region is an
+assumption from e = 1.7e14 g/cm^3).
 
-## Proposed ruling (STOP)
+## Ruling (2026-11-15) and final configuration
 
-Keep check 2 barred, with the brief's marginal band, on the MPA1 central-enthalpy rows
-(nonrotating pass, rotating marginal pass). Report the axis-ratio row
-unbarred, with its dp pair and this attribution, and keep check 4 barred on it. Then
-register the test in CTest and Makefile, add the docs/TESTING.md row, and commit. Reopen an
-axis-ratio known answer only with a smoother table and a polar-surface-aware family
-difference, if 2c needs one.
+Bar 1e-6 (1e-6..1e-5 marginal) kept on all three families; dp/p reduced to 1e-5 because the
+briefed dp made the reference invalid; central-difference option added because the
+axis-ratio floor was the forward-difference truncation. Registered: fd_eps 1e-6, central,
+dp/p 1e-5 for all rows (tests/neutral/m0_tangent.nml); checks 1, 4, 6 unchanged.
