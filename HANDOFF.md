@@ -13,6 +13,15 @@ closed form returned k2=-0.0037 (cancellation to O(C^5), loss ~ eps/C^4); marked
 `shortcut:` at the formula, series needed below C ~ 1e-3. Not checked: tabulated
 EOS with a crust or phase transition (dp/de jumps), scalar-tensor theory (the
 equation is GR only but the column prints regardless).
+Correction, same day: a Love number already existed — `Love2` at
+analysis_mod.f90:304-310 with y from `moment_inertia()` (analysis_mod.f90:421),
+used by MRcurve_mod and shoot_mod; the reuse search covered only HANDOFF and
+src/neutral and missed it. Owner ruling 2026-11-14: keep the TOV-stage k2 column.
+Closed form: to be merged into one function by the static-tide lane (Love2
+bitwise). y-equation: two bodies remain (analysis reads converged 2D fields,
+with scalar terms; sphere_mod integrates inside TOV); reopen if either changes.
+Also open: analysis_mod.f90:321 hardcodes /Users/horay/ptmp/GRASS/Res/1dprofile.dat,
+so test runs in any worktree overwrite that file in the main checkout.
 
 ## 2026-11-14 — Static-tide desk check: neutral gauge at Omega=0 gives k2 with O(C^2) error; no code change
 
