@@ -1,5 +1,34 @@
 # Development handoff
 
+## 2026-11-14 — Static tide: first-order error caused at the surface node; cured k2 -0.053 % at 401; landing blocked by neutral byte mismatch
+
+Lane worktree /Users/horay/ptmp/GRASS-statictide-20261114, commits 7bdef3a, 801a8a4,
+b10b620 (records only; cure archived as static_tide_evidence/diagnosed_prototype.diff).
+Localisation (SDIV 201/401/801, exact y 0.8659280276):
+- interior-only y(R-) errors +6.2e-4 / +3.7e-4 / +2.7e-4;
+- vacuum-extrapolated y(R+) errors -0.0689 / -0.0342 / -0.0170 (first order);
+- vacuum h against the exact Schwarzschild pair: max defect 4.4e-5 on all grids;
+- nested interior y differences small and about second order up to R.
+Cause (lane, by one switch): the density response de = dp/c_s^2 is sampled with
+full interior weight at the surface node (R sits 1e-7 cell above node s = 0.5),
+where it jumps for N = 1; the centred radial stencil (ope_eq_mod:272-275)
+straddles it. Halving that one node's source: k2 = 0.07388030 / 0.07385193 /
+0.07384489, successive-difference order 2.01; background jets and matching
+unchanged, so those candidates are excluded.
+Cured gates at 401: k2 -0.0525 % (bar 0.1 %), y two-field +0.028 %, tied +0.019 %
+(bar 0.3 %), matching radius 1.7e-4 (bar 3e-4): pass. The 401/801 pair
+extrapolates to k2 ~0.0738425, 0.065 % below the reference; not attributed
+(background compactness is +3.7e-4).
+Blocked: neutral tests 13/13 pass, but the `relativistic` mode file differs from
+the base build (first coefficient 41.55566461385484 -> 41.55566461447005,
+1.5e-11 relative). Cause unverified; nothing landed; full suite not run.
+Limits: the half weight is correct only when the surface lies on a node
+(nonrotating star); a rotating surface crosses the grid. The neutral metric
+solve uses the same centred stencil and full-weight source
+(prepare_stationary_grid, solve_stationary_f_mode:108-109) — not measured there;
+the recorded m = 3 shift 401 -> 801 of -0.07 % in T/|W| argues against a
+percent-level effect on the threshold.
+
 ## 2026-11-14 — Static tide stage 2 (Codex lane) stopped: two-field (h, K) solve converges at first order; nothing landed
 
 Lane worktree /Users/horay/ptmp/GRASS-statictide-20261114 (detached, base e87e283,
