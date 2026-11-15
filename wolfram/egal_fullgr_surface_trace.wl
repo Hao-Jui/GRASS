@@ -258,6 +258,9 @@ ClearSystemCache[];
 densityCurvatureJump=4 Pi rhoSurface IdentityMatrix[3];
 kpJumpRules=Thread[(kp[[Sequence@@#]]& /@ tangentPairs)->
  ((kp+densityCurvatureJump)[[Sequence@@#]]& /@ tangentPairs)];
+backgroundEinstein=ricciBackground-(gBackground/.pointRules)scalarBackground/2;
+verify["T6_BACKGROUND_DENSITY_JUMP",(backgroundEinstein/.kpJumpRules)-backgroundEinstein-
+ DiagonalMatrix[{0,-8 Pi rhoSurface,0,0}]];
 shapeNormalJump=ConstantArray[0,{4,4}];
 shapeNormalJump[[1,1]]=-2shapeValue Tr[eta.densityCurvatureJump];
 shapeNormalJump[[2;;4,2;;4]]=-2shapeValue densityCurvatureJump;
@@ -283,9 +286,13 @@ finiteDensityStressJump=-(normalStress/.{uT->1,uY->0,uPhi->0,
 verify["T6_NORMAL_EINSTEIN_MATTER_COMPATIBILITY",
  (expectedDensityEinsteinJump-8 Pi finiteDensityStressJump)/.
  {v0->-grav shapeValue,curvature[1,1]->grav}];
+wrongHomogeneousResidual=Expand[(normalEinstein/.kpJumpRules)-normalEinstein-
+ 8 Pi finiteDensityStressJump];
+verify["T6_WRONG_HOMOGENEOUS_CONSTRAINT_RESIDUAL",wrongHomogeneousResidual-
+ 8 Pi rhoSurface{v0,-shapeGradient[1],0,0}];
 Print["T6_FIRST_NORMAL_JUMP=",InputForm[shapeNormalJump]];
 Print["T6_NORMAL_EINSTEIN_JUMP=",InputForm[expectedDensityEinsteinJump]];
-Print["T6_ZERO_DENSITY_RULE_WRONG_STRESS_RESIDUAL=",InputForm[-8 Pi finiteDensityStressJump]];
+Print["T6_ZERO_DENSITY_RULE_WRONG_CONSTRAINT_RESIDUAL=",InputForm[wrongHomogeneousResidual]];
 Print["T6=PASS nonzero density invalidates homogeneous first-jet transmission"];
 ClearSystemCache[];
 Print["SURFACE_TRACE_IDENTITIES=",Length[zeros]," RESULT=PASS VERDICT=(a), after chart identification"];
