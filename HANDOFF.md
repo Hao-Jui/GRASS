@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-15 — Owner: step 2 (m=0 neutral solver) funded, to dispatch when step 1 lands
+
+Standing go-ahead; no further confirmation needed. Step 1 lane accepted and
+executing (rulings appended to brief_m0_fluid_rows_opus_20261115.md: extract
+public circular_velocity byte-gated with inline fallback; zero-frequency check
+on equilibrium-consistent jets; tests/CMakeLists.txt and tests/Makefile added).
+Step 2 scope as in the joint plan: residual adapter over the equilibrium map,
+finite-difference tangent (apply_jacobian_fd), 3->4 potential packing, local
+dOmega in update_angular_velocity, bordered solve, dispatch via
+evaluate_neutral_constraint; benchmarks radial dM/de_c=0 first, then one
+rotating sequence vs Takami et al.
+Dispatcher assumptions for the step 2 brief, NOT owner-ruled: F branch
+identified by continuation from the nodeless radial solution with displacement
+overlap (docs/neutral_modes_plan.md:266; records/qnm/m0_general_omega_boundary.md
+:151); the rotating benchmark is reported against Takami's fitted curve with its
+fit uncertainty, not barred.
+
 ## 2026-11-15 — Owner ruling: IL full-GR formulation excludes zero frequency and the neutral point
 
 Owner: zero frequency is not the regime of interest for the IL92-based full-GR
