@@ -22,6 +22,9 @@ foreach(test ${UNIT_TESTS})
   add_test(NAME ${test} COMMAND ${test}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endforeach()
+add_executable(test_tov_love unit/test_tov_love.f90)
+target_link_libraries(test_tov_love test_utils grass_ci_lib)
+add_test(NAME test_tov_love COMMAND test_tov_love WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_test(NAME test_regression_gate
   COMMAND bash ${CMAKE_SOURCE_DIR}/tests/unit/test_regression_gate.sh
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -42,6 +45,7 @@ add_test(NAME neutral_polytrope_table
   COMMAND neutral_polytrope_table ${CMAKE_SOURCE_DIR}/tests/neutral/N1_polytrope.nml
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/eos/Polytrope)
 set_tests_properties(neutral_polytrope_table PROPERTIES FIXTURES_SETUP NeutralEOS RUN_SERIAL TRUE)
+set_tests_properties(test_tov_love PROPERTIES FIXTURES_REQUIRED NeutralEOS)
 add_test(NAME test_neutral_dispatch
   COMMAND bash ${CMAKE_SOURCE_DIR}/tests/neutral/test_neutral_dispatch.sh
     $<TARGET_FILE:test_neutral_dispatch>)

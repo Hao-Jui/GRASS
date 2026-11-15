@@ -24,19 +24,19 @@ subroutine sphere
     end interface
     integer :: s, m, unit
     real(wp) r_is_s, r_is_final, r_final, m_final, &
-          lambda_s, nu_s, e_s, gama_eq, rho_eq
+          lambda_s, nu_s, e_s, gama_eq, rho_eq, k2
     real(wp), dimension(SDIV) :: gama_mu_0, rho_mu_0
     real(wp), dimension(RDIV) :: r_is_gp, lambda_gp, nu_gp, e_d_gp
 
     write(*,*) " "
     write(*,*) "Configurating spherical guess ..."
-    write(*,"(4A15)") "|      runs","r_is (km)","r (km)","m (M_o)"
+    write(*,"(5A15)") "|      runs","r_is (km)","r (km)","m (M_o)","k2"
 
     do s = 1, 3
-      call TOV(s, r_is_gp, lambda_gp, nu_gp, e_d_gp, r_is_final, r_final, m_final)
-      write(*,"(A5,i10,3f15.5)") "|", &
+      call TOV(s, r_is_gp, lambda_gp, nu_gp, e_d_gp, r_is_final, r_final, m_final, k2)
+      write(*,"(A5,i10,4f15.5)") "|", &
           s, r_is_final*sqrt(KAPPA)/1.e5_wp, r_final*sqrt(KAPPA)/1.e5_wp, &
-          m_final*sqrt(KAPPA)*C*C/G/MSUN
+          m_final*sqrt(KAPPA)*C*C/G/MSUN, k2
     enddo
 
   ! map the static NS to 2D data
@@ -99,21 +99,22 @@ end subroutine sphere
 !              TOV
 ! *****************************
 subroutine TOV(i_check, r_is_gp, lambda_gp, nu_gp, e_d_gp, &
-    r_is_final, r_final, m_final)
+    r_is_final, r_final, m_final, k2)
 
     use eos_mod, only: h_at_p, p_at_e, e_at_p, n0_at_e
     use para_mod, only: wp, RDIV, KAPPA, C, KSCALE, MB, &
-                        e_surface, p_surface, p_center, e_center
+                        e_surface, p_surface, p_center, e_center, pi
     integer, intent(in) :: i_check
     integer :: i
     real(wp), intent(inout) :: r_is_final
-    real(wp), intent(out) :: r_final, m_final
+    real(wp), intent(out) :: r_final, m_final, k2
     real(wp), intent(out), dimension(RDIV) :: r_is_gp, lambda_gp, e_d_gp
     real(wp), intent(out), dimension(RDIV) :: nu_gp
     real(wp), dimension(RDIV) :: r_gp, m_gp
     real(wp) r, r_is, r_is_est, r_is_check, dr_is_save, &
             e_d, p, h, m, nu_s, hh, rho_0, &
             a1,a2,a3,a4,b1,b2,b3,b4,c1,c2,c3,c4, &
+            d1,d2,d3,d4, y, y_final, cc, &
             k_rescale
     ! use estimate of r to set the step size h
     if (i_check == 1) then
@@ -130,6 +131,7 @@ subroutine TOV(i_check, r_is_gp, lambda_gp, nu_gp, e_d_gp, &
     r = 0.0                               ! initial radius
     m = 0.0                               ! initial mass
     p = p_center                          ! initial pressure (code unit)
+    y = 2._wp                             ! r H'/H of the static l=2 tide (Hinderer 2008)
 
     r_is_gp(1)   = 0.0
     r_gp(1)      = 0.0
@@ -153,26 +155,34 @@ subroutine TOV(i_check, r_is_gp, lambda_gp, nu_gp, e_d_gp, &
       r_is_final = r_is
       r_final = r
       m_final = m
+      ! a finite surface density shifts y by -4 pi R^3 e/M
+      y_final = y
+      if (m > 0._wp) y_final = y - 4*pi*r**3*e_d/m
 
       a1 = dr_dr_is(r_is, r, m)
       b1 = dm_dr_is(r_is, r, m, p)
       c1 = dp_dr_is(r_is, r, m, p)
+      d1 = dy_dr_is(r_is, r, m, p, y)
 
       a2 = dr_dr_is(r_is+h/2.0, r+h*a1/2.0, m+h*b1/2.0)
       b2 = dm_dr_is(r_is+h/2.0, r+h*a1/2.0, m+h*b1/2.0, p+h*c1/2.0)
       c2 = dp_dr_is(r_is+h/2.0, r+h*a1/2.0, m+h*b1/2.0, p+h*c1/2.0)
+      d2 = dy_dr_is(r_is+h/2.0, r+h*a1/2.0, m+h*b1/2.0, p+h*c1/2.0, y+h*d1/2.0)
 
       a3 = dr_dr_is(r_is+h/2.0, r+h*a2/2.0, m+h*b2/2.0)
       b3 = dm_dr_is(r_is+h/2.0, r+h*a2/2.0, m+h*b2/2.0, p+h*c2/2.0)
       c3 = dp_dr_is(r_is+h/2.0, r+h*a2/2.0, m+h*b2/2.0, p+h*c2/2.0)
+      d3 = dy_dr_is(r_is+h/2.0, r+h*a2/2.0, m+h*b2/2.0, p+h*c2/2.0, y+h*d2/2.0)
 
       a4 = dr_dr_is(r_is+h, r+h*a3, m+h*b3)
       b4 = dm_dr_is(r_is+h, r+h*a3, m+h*b3, p+h*c3)
       c4 = dp_dr_is(r_is+h, r+h*a3, m+h*b3, p+h*c3)
+      d4 = dy_dr_is(r_is+h, r+h*a3, m+h*b3, p+h*c3, y+h*d3)
 
       r = r + (h/6.0)*(a1+2*a2+2*a3+a4)
       m = m + (h/6.0)*(b1+2*b2+2*b3+b4)
       p = p + (h/6.0)*(c1+2*c2+2*c3+c4)
+      y = y + (h/6.0)*(d1+2*d2+2*d3+d4)
 
       r_is = r_is+h
       !write(*,"(3es15.6)") r_is, m, p
@@ -181,6 +191,13 @@ subroutine TOV(i_check, r_is_gp, lambda_gp, nu_gp, e_d_gp, &
     r_is_gp(rdiv) = r_is_final
     r_gp   (rdiv) = r_final
     m_gp   (rdiv) = m_final
+
+    cc = m_final/r_final
+    ! shortcut: closed form cancels to O(cc**5); loses digits as eps/cc**4, use a series below cc ~ 1e-3
+    k2 = 8*cc**5/5*(1-2*cc)**2*(2+2*cc*(y_final-1)-y_final)/ &
+        (2*cc*(6-3*y_final+3*cc*(5*y_final-8)) + &
+         4*cc**3*(13-11*y_final+cc*(3*y_final-2)+2*cc**2*(1+y_final)) + &
+         3*(1-2*cc)**2*(2-y_final+2*cc*(y_final-1))*log(1-2*cc))
 
 
     ! Rescale r_is and compute lambda, nu
@@ -281,5 +298,34 @@ real(wp) function dr_dr_is(r_is,r,m)
   endif
 
 end function dr_dr_is
+
+! d(r H'/H)/dr_is of the static l=2 even-parity perturbation (Hinderer 2008)
+real(wp) function dy_dr_is(r_is,r,m,p,y)
+
+  use ad_mod, only: dual, dual_var
+  use eos_mod, only: e_at_p, p_at_e_dual
+  use para_mod, only : p_surface,tov_rmin,pi
+  implicit none
+  real(wp), intent(in) :: r_is, r, m, p, y
+  real(wp) :: e_d, matter, grr
+  type(dual) :: p_dual
+
+  if(r_is < tov_rmin) then
+    dy_dr_is = 0._wp
+    return
+  endif
+  if(p < p_surface) then
+    e_d = 0._wp
+    matter = 9*p
+  else
+    e_d = e_at_p(p)
+    p_dual = p_at_e_dual(dual_var(e_d))
+    matter = 5*e_d + 9*p + (e_d+p)/p_dual%der
+  endif
+  grr = 1._wp/(1._wp-2._wp*m/r)
+  dy_dr_is = -( y*y + y*grr*(1+4*pi*r*r*(p-e_d)) + grr*(4*pi*r*r*matter-6) &
+      - 4*(grr*(m+4*pi*r**3*p)/r)**2 ) / r * dr_dr_is(r_is,r,m)
+
+end function dy_dr_is
 
 end module sphere_mod

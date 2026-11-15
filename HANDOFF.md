@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-14 — Nonrotating k2 from the TOV integrator; reference for any tidal solver
+
+`TOV` (sphere_mod.f90) integrates Hinderer's y = r H'/H with the existing RK4
+(`dy_dr_is`, dp/de from `p_at_e_dual`), applies the surface-density shift
+-4 pi R^3 e/M, and returns k2 by the closed form; `sphere` prints it as a fifth
+column. One call site (sphere_mod.f90:36). New `tests/unit/test_tov_love.f90`
+(N=1, K=100 table, runs 1-2) against wolfram/verify_static_tide_limit.wls:
+C=0.146: compactness 9.3e-6, k2 6.2e-5 relative; C=0.0189: 3.7e-5, 1.4e-4;
+bar 1e-3. Full ctest 37/37, 47 s, 0.85 GiB. Limit, reproduced: at C=2e-4 the
+closed form returned k2=-0.0037 (cancellation to O(C^5), loss ~ eps/C^4); marked
+`shortcut:` at the formula, series needed below C ~ 1e-3. Not checked: tabulated
+EOS with a crust or phase transition (dp/de jumps), scalar-tensor theory (the
+equation is GR only but the column prints regardless).
+
 ## 2026-11-14 — Static-tide desk check: neutral gauge at Omega=0 gives k2 with O(C^2) error; no code change
 
 Question: can the zero-frequency operator serve static tides (A c = b_tidal
