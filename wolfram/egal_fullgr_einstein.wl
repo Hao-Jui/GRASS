@@ -6,7 +6,7 @@ ClearAll["Global`*"];
 proofRoot=DirectoryName[$InputFileName];
 requested=Last[$ScriptCommandLine];
 Print["E_START=",DateString[]," KERNEL_PID=",$ProcessID," GROUP=",requested];
-If[!MemberQ[{"E12","E4","E35"},requested],Print["E_REQUEST=FAIL"];Exit[2]];
+If[!MemberQ[{"E12","E4","E35","E6"},requested],Print["E_REQUEST=FAIL"];Exit[2]];
 ilSource=ReadList[FileNameJoin[{proofRoot,"egal_il92_full_gr.wl"}],HoldComplete[Expression]] /.
  HoldPattern[metric]->qField;
 (* Execute the existing import/gradient/divergence/check harness, not its
@@ -29,6 +29,7 @@ ilObject[name_String,inventory_:ilSource] := Block[
 stagePath=FileNameJoin[{$TemporaryDirectory,"grass_fullgr_einstein_geometry.mx"}];
 cacheRoot=DirectoryName[stagePath];
 resultPath=FileNameJoin[{$TemporaryDirectory,"grass_fullgr_einstein_operator.mx"}];
+e4Verified=False;
 (* The rational chart is IL92 Eq5 with four unrestricted metric potentials
    and arbitrary rotation. It avoids a normalisation square root; see record. *)
 coordinates={t,r,theta,phi};coords=coordinates;
@@ -45,6 +46,7 @@ If[requested==="E12",
  TimeConstrained[fourierEinstein[mm,I omega],1200,Print["E_STAGE=TIMEOUT"];Exit[124]],
  If[!FileExistsQ[stagePath] || !FileExistsQ[resultPath],Print["E_CACHE=MISSING"];Exit[2]];
  Get[stagePath];Get[resultPath]];
+If[requested==="E35" && !TrueQ[e4Verified],Print["E35=REFUSE E4_UNVERIFIED"];Exit[2]];
 If[FreeQ[ricciBackground,Derivative],Print["E_BACKGROUND_JETS=FAIL"];Exit[2]];
 phase=Exp[I(omega t+mm phi)];
 If[requested==="E12",
@@ -144,7 +146,8 @@ If[requested==="E4",
    matterDifference=Block[{einsteinChange=staticMatter},sphericalTensor[polTensor]]-jac.stress.jac;
    Do[exact["E4_POLAR_STRESS_"<>ToString[k],reducePolar[matterDifference[[Sequence@@pairs[[k]]]]]],{k,10}]) /.
   HoldPattern[s]->I omega;
- ReleaseHold[polarSource];ClearSystemCache[];
+ TimeConstrained[ReleaseHold[polarSource],1200,Print["E4_POLAR=TIMEOUT"];Exit[124]];
+ ClearSystemCache[];
  axialSource=sourceBranch["axial"] /.
   HoldPattern[Set[angularSecond,rhs_]] :> Set[angularSecond,rhs+mm^2 Csc[theta]^2 yharm[theta]] /.
   HoldPattern[Set[axGeometry,rhs_]] :> (
@@ -159,10 +162,81 @@ If[requested==="E4",
    Do[exact["E4_AXIAL_STRESS_"<>ToString[k],Simplify[Together[
     matterDifference[[Sequence@@pairs[[k]]]]/.tov]]],{k,10}]) /.
   HoldPattern[s]->I omega;
- ReleaseHold[axialSource];
+ TimeConstrained[ReleaseHold[axialSource],1200,Print["E4_AXIAL=TIMEOUT"];Exit[124]];
+ e4Verified=True;DumpSave[resultPath,{deltaG,e4Verified}];
  Print["E4=PASS GENERAL_m SAME_GENERIC_ell"];
 ];
 If[requested==="E35",
- Print["E35=UNIMPLEMENTED"];Exit[2]];
+ (* Full off-shell Bianchi, arbitrary m and four-potential background. *)
+ einsteinChange=deltaG;sourceAssignment["raisedPerturbation"];
+ divDeltaG={};correctionG={};
+ Do[TimeConstrained[
+   Scan[sourceAssignment,{"divergenceChange","inverseChangeTerm","connectionChangeTerm"}];
+   AppendTo[divDeltaG,divergenceChange];
+   AppendTo[correctionG,inverseChangeTerm+connectionChangeTerm];
+   exact["E3_OFFSHELL_BIANCHI_"<>ToString[b],
+    (divergenceChange-inverseChangeTerm-connectionChangeTerm)/phase];
+   ClearSystemCache[],1200,Print["E3_BIANCHI=TIMEOUT"];Exit[124]],{b,4}];
+ (* The background Einstein equation enters ONLY by setting the residual
+    background tensor in correctionG-8 Pi correctionT to zero. *)
+ ilObject["einsteinBackground"];stressBackground=einsteinBackground;
+ einsteinChange=deltaT;conservation={};divDeltaT={};correctionT={};
+ Do[Scan[sourceAssignment,{"divergenceChange","inverseChangeTerm","connectionChangeTerm"}];
+  AppendTo[divDeltaT,divergenceChange];
+  AppendTo[correctionT,inverseChangeTerm+connectionChangeTerm];
+  AppendTo[conservation,divergenceChange-inverseChangeTerm-connectionChangeTerm],{b,4}];
+ exact["E3_BACKGROUND_RESIDUAL_DECOMPOSITION",
+  (divDeltaG-8 Pi divDeltaT-(correctionG-8 Pi correctionT)+8 Pi conservation)/phase];
+ (* Execute the existing energy/momentum/scalar expressions with the actual
+    force and trace of the E2 metric. No force channel is omitted. *)
+ Scan[ilObject,{"backgroundVelocityDerivative","transported","energy","momentum","qInv","momentum19"}];
+ traceSource=qtrace;
+ Scan[ilObject,{"psi31","scalarForce32","scalar30"}];
+ Do[TimeConstrained[
+  exact["E3_IL19_IL30_"<>ToString[b],
+   ((conservation-enthalpy momentum19+I uc scalar30)/phase)[[b]]/.pressureRules];
+  ClearSystemCache[],1200,Print["E3_CONSERVATION=TIMEOUT"];Exit[124]],{b,4}];
+ Print["E3=PASS ON_BACKGROUND_EINSTEIN divE=-8Pi H R19+8Pi i u R30"];
+ (* E5: flip ONLY -i Q.F in27 to +i Q.F. Density28, pressure29
+    and scalar30 are unchanged. First verify the actual stress counterterm. *)
+ wrongVelocity=velocity+2 I scalarQ.force;
+ wrongStress=Block[{velocity=wrongVelocity,covVelocity,einsteinChange},
+  ilObject["covVelocity"];ilObject["einsteinChange"];einsteinChange];
+ forceVelocity=scalarQ.force;
+ expectedStressChange=2 I enthalpy(Outer[Times,uc,g.forceVelocity]+
+  Outer[Times,g.forceVelocity,uc]);
+ exact["E5_STRESS_COUNTERTERM",(wrongStress-deltaT-expectedStressChange)/phase];
+ (* A=0 is an admissible subclass, not a numerical point. Its unchanged28
+    still satisfies the EOS, while R19_wrong=-2F follows from the existing
+    exact projected inverse. Leave all rest force components arbitrary. *)
+ Scan[ilObject,{"restEps","restPhi","restW","restOm","restP","restA","restM",
+  "restDet","restN","restQ","restCurl","restVariables"}];
+ ReleaseHold[First[Cases[ilSource,definition:HoldPattern[SetDelayed[restReduce[_],_]] :>
+  HoldComplete[definition],Infinity]]];
+ restForce={fx,fy,fz};
+ wrongMomentum=Map[restReduce,I restM.(2 I restQ.restForce)];
+ exact["E5_WRONG_MOMENTUM",wrongMomentum+2 restForce];
+ Print["E5_PROJECTED_DIV_E_COUNTERTERM_A0=",InputForm[16 Pi enthalpy restForce]];
+ forceDerivative=D[force[[2]]/phase,Derivative[1,0][qField[1]][r,theta]];
+ exact["E5_METRIC_FORCE_COEFFICIENT",forceDerivative-gg^2/2];
+ Print["E5_d_r_h_tt_COUNTERTERM=",InputForm[8 Pi enthalpy gg^2]];
+ If[TrueQ[Simplify[forceDerivative]===0],Print["E5=FAIL MUTATION_ACCEPTED"];Exit[1]];
+ Print["E5=PASS WRONG_SIGN_REJECTED"];
+ ClearSystemCache[];
+];
+If[MemberQ[{"E12","E35","E6"},requested],
+ (* E6: report orders, not symbols. -1 means field absent. *)
+ Do[rowG=deltaG[[Sequence@@pairs[[k]]]];
+  rowT=deltaT[[Sequence@@pairs[[k]]]];
+  orderG=Max[Join[{-1},If[FreeQ[rowG,_qField],{},{0}],
+   Cases[rowG,HoldPattern[Derivative[a_,b_][qField[_]][r,theta]]:>a+b,Infinity]]];
+  orderTh=Max[Join[{-1},If[FreeQ[rowT,_qField],{},{0}],
+   Cases[rowT,HoldPattern[Derivative[a_,b_][qField[_]][r,theta]]:>a+b,Infinity]]];
+  orderTV=Max[Join[{-1},If[FreeQ[rowT,_pot],{},{0}],
+   Cases[rowT,HoldPattern[Derivative[a_,b_][pot][r,theta]]:>a+b,Infinity]]];
+  Print["E6_ROW=",pairs[[k]]," ORDER_h_G=",orderG," ORDER_h_T=",orderTh," ORDER_V_T=",orderTV],{k,10}];
+];
+If[requested==="E35",
+ DeleteFile[stagePath];DeleteFile[resultPath];Print["E_CACHE=DELETED"]];
 Print["E_DONE=",requested];
 Exit[0];

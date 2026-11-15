@@ -69,7 +69,7 @@ assignments. `fourierEinstein[mm,I omega]` supplies the Fourier dependence;
 the old Ricci amplitude's `phi->0` is compensated by the common azimuthal
 phase, without losing its phi derivatives. No background Einstein equation.
 The rational chart is exactly `il92_full_gr_2.md:11–19`, with all four metric
-potentials and Omega arbitrary. Geometry staged once,68840B (temporary).
+potentials and Omega arbitrary. Geometry staged once,69569B (temporary).
 The m=0 regression re-evaluates only the perturbation variation through the
 original bodies, not background geometry. Connection64 zeros and Einstein10
 zeros under `m=0, omega_here=-i s_old`; arbitrary time rate retained.
@@ -80,7 +80,7 @@ Command for E1 and E2 in the same invocation:
 `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 4 wolfram/egal_fullgr_einstein.wl E12`.
 Successful PID57575, exit0; wall8.09s, CPU7.69s; watchdog189MiB,
 time maximum RSS190300160B;0 swaps. Key output `E1_M0_ROW_1=InputForm[0]`
-through `_10=InputForm[0]`, `E1=PASS`. Operator cache temporary,220K.
+through `_10=InputForm[0]`, `E1=PASS`. Operator cache temporary,221555B.
 
 Harness failures, not physical failures:
 1. PID57119, exit0 with invalid PASS labels: checker never imported.
@@ -117,4 +117,6 @@ independently re-prove inverse24. The IL27–29 reconstruction is cited above.
 Falsifiers checked: nonzero normalisation or direct-variation row, absent.
 
 The explicit ungauged differential equations and all ten stress rows are in
-[the system continuation](fullgr_einstein_2.md). E4/E3 are still UNVERIFIED.
+[the system continuation](fullgr_einstein_2.md). E4/E3 are UNVERIFIED; the
+registered wall STOP, E6 table and complete resources are in
+[the completion record](fullgr_einstein_3.md).

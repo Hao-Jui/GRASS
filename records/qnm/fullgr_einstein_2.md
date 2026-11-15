@@ -30,8 +30,10 @@ V^a{}_{bc}=\tfrac12g^{ad}(d_bh_{dc}+d_ch_{db}-d_dh_{bc})
 \quad Z=g^{cd}\mathscr R_{cd}-h^{cd}R_{cd}.
 \]
 
-Background `R_ab` is the same Ricci sum with V replaced by Gamma, with the
-two cross terms replaced by the ordinary two quadratic connection terms.
+\[
+R_{ab}=\partial_c\Gamma^c{}_{ab}-\partial_b\Gamma^c{}_{ac}
+ +\Gamma^c{}_{cd}\Gamma^d{}_{ab}-\Gamma^c{}_{bd}\Gamma^d{}_{ac}.
+\]
 These finite index sums define explicit differential operators, not a call
 to an unspecified `delta G`. The runnable script evaluates them in all ten
 components through the existing held source. No connection or curvature
@@ -85,3 +87,39 @@ interior fluid inverse at H=0. Gauge terms remain an unevaluated symbol
 `K_ab[C]`, `ASSUMED (lane G)`; the physical tensor above is ungauged.
 IL30 is the eleventh interior row, with IL31–32 exactly as in the verified
 record. Singular-patch and boundary extensions are `ASSUMED (lane B)`.
+
+## E3 target and scope — UNVERIFIED pending E4 and E3
+
+Let `J_b=delta(nabla^a T_ab)` (including both metric variations), and
+`R19_b=i M_bc v^c+q_b{}^c d_c V+H A_b V-F_b`.
+Let `R30` be the entire left side of30 minus32. The checks registered in the
+script are, first off shell,
+
+\[
+\nabla^a\delta G_{ab}-\mathcal K_b[G]=0,\qquad
+\mathcal K_b[X]=h^{ac}\nabla_c X_{ab}
+ +g^{ac}(V^d{}_{ca}X_{db}+V^d{}_{cb}X_{ad}),
+\]
+\[
+\nabla^a\mathcal E_{ab}-\mathcal K_b[G-8\pi T]=-8\pi J_b,
+\qquad J_b=H R19_b-i u_b R30.
+\]
+
+The only background Einstein use in the conservation identity will be named
+**BG-E1**: `G_ab=8 pi T_ab` as a neighbourhood identity, including its
+differentiated equation, sets `K_b[G-8 pi T]=0`. Background fluid equilibrium3
+is used separately in reducing momentum to19. Meridional Q symmetry uses
+the already verified integrability33. No gauge condition is needed.
+The resulting target is
+
+\[
+\nabla^a\mathcal E_{ab}=-8\pi H R19_b+8\pi i u_b R30.
+\]
+
+No selected Einstein component is discarded on the basis of this target.
+The scalar implication and formal equation count will be stated only after
+the exact checks pass. Reconstruction is restricted to the open fluid with
+`H!=0`, `K!=0`, `s=sigma gamma!=0` and nonzero **three-dimensional rest-space**
+determinant of M. No4D inverse exists. Singular-locus extensions remain
+`ASSUMED (lane B)`; no division by omega alone is inherent in the rotating
+reduction.
