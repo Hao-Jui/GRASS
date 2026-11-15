@@ -60,6 +60,89 @@ exact["B1_NONREAL_POLE",Det[unstableM]/.ss->I Sqrt[aa]];
 Print["B1_NONREAL_POLE_COUNTEREXAMPLE D=",InputForm[Factor[Det[unstableM]]]];
 exact["B1_SIMPLE_POLE_SCALE",D[ss^4-sum ss^2+prod,ss]-(4ss^3-2sum ss)];
 Print["B1=PASS local criteria; no unconditional target-branch exclusion"],
+"B2B6B7",
+(* Inward proper distance x; H=h0 x^N, P_x=H g, cs^2=g x/N.
+   Smooth force F is retained in W=dV-F; tangentFlux is Q^{nI}W_I. *)
+hSurf=h0 x^nn; pSurf=h0 grav x^(nn+1)/(nn+1);
+csSurf=grav x/nn; kSurf=hSurf csSurf;
+exact["B2_HYDROSTATIC_LEADING",D[pSurf,x]-hSurf grav];
+(* d rho/dx=dH/dx-dp/dx gives the exact leading sound speed. *)
+csExact=grav/(nn/x-grav);
+exact["B2_BAROTROPIC_SOUND_SPEED",csExact-D[pSurf,x]/D[hSurf-pSurf,x]];
+exact["B2_SOUND_SPEED_LEADING",Limit[csExact/x,x->0]-grav/nn];
+exact["B2_PSI_LEADING",hSurf^2 ss/kSurf-nn h0 ss/grav x^(nn-1)];
+vRegular=v0+v1 x+v2 x^2;
+wNormal=qnn(D[vRegular,x]-fn)+tangentFlux;
+surfaceRow=D[hSurf wNormal,x]-hSurf grav wNormal+
+ hSurf ss/csSurf vRegular+hSurf lowerRegular;
+exact["B2_REGULAR_COMPATIBILITY",Limit[x surfaceRow/hSurf,x->0]-
+ nn(qnn(v1-fn)+tangentFlux+ss v0/grav)];
+indicial=Simplify[x^(2-aa)/hSurf D[hSurf qnn D[x^aa,x],x]];
+exact["B2_FROBENIUS_POLYNOMIAL",indicial-qnn aa(aa+nn-1)];
+regularXi=(qnn(v1-fn)+tangentFlux)/ss;
+v1Rule=v1->fn-(tangentFlux+ss v0/grav)/qnn;
+exact["B2_FINITE_NORMAL_DISPLACEMENT",(regularXi/.v1Rule)+v0/grav];
+exact["B2_DELTA_P_OVER_H",(v0+grav regularXi)/.v1Rule];
+(* s and D have finite nonzero limits; uniform Q and Lambda contain no H. *)
+qCold=restQ/.{ox->wx/2,oy->wy/2,ax->0,ay->0};
+exact["B2_CHARACTERISTIC_NORMAL",qCold[[1,1]]-
+ (ss^2-wx^2)/(ss(ss^2-wx^2-wy^2))];
+(* B6 before B2 is trusted: nonrotating rest determinant, n^2 definition,
+   coordinate radial displacement, and the spherical polar pressure row.
+   The rest of48-52 is already verified by the cited IL C6 body. *)
+staticM=restM/.{ox->0,oy->0,wx->0,wy->0,py->0,ay->0};
+staticQ=restQ/.{ox->0,oy->0,wx->0,wy->0,py->0,ay->0};
+staticMap={ss->freq Exp[-nu],ax->Exp[-lam]ar,px->Exp[-lam]pr};
+nSquared=Exp[2(nu-lam)]ar pr;
+exact["B6_STATIC_DETERMINANT",(Det[staticM]/.staticMap)-
+ freq Exp[-3nu](freq^2-nSquared)];
+exact["B6_BAROTROPE_NO_NONZERO_POLE",(Det[staticM]/.ax->0)-ss^3];
+xiRadial=Exp[-2lam](staticQ[[1,1]]/ss/.staticMap)(vr+hh ar vv-fr);
+exact["B6_RADIAL_RECONSTRUCTION",xiRadial-
+ Exp[2(nu-lam)]/(freq^2-nSquared)(vr+hh ar vv-fr)];
+(* x is inward, R outward: xi^R=-e^-lambda xi^x,
+   V_,x=-e^-lambda V_,R, F_x=-e^-lambda F_R, p'/H=-g e^lambda. *)
+exact["B6_SPHERICAL_SURFACE_PRESSURE",
+ ((vv+pr/hh xiRadial)/.ar->0/.pr->-hh grav Exp[lam]/.
+  {vr->-Exp[lam]vx,fr->-Exp[lam]fx})-
+ (vv+grav Exp[2nu]/freq^2(vx-fx))];
+exact["B6_SPHERICAL_ROBIN",
+ (vv+grav Exp[2nu]/freq^2(vx-fx))/.
+ vx->fx-freq^2 Exp[-2nu]vv/grav];
+Print["B6=PASS spherical determinant and full-force regular pressure condition"];
+(* B7: other branch, including the repeated-root logarithm at N=1.
+   Display the pressure limit coefficient without assuming integer N. *)
+vBad=cc x^(1-nn);
+xiBad=qnn D[vBad,x]/ss;
+dpBad=hSurf(vBad+grav xiBad);
+exact["B7_BAD_POWER_PRESSURE",Simplify[dpBad]-
+ h0 cc(x+grav qnn(1-nn)/ss)];
+exact["B7_BAD_POWER_DISPLACEMENT",xiBad-cc qnn(1-nn)/ss x^(-nn)];
+vLog=cc Log[x];xiLog=qnn D[vLog,x]/ss;
+exact["B7_BAD_LOG_PRESSURE",Limit[h0 x(vLog+grav xiLog),x->0,
+ Direction->"FromAbove"]-h0 grav qnn cc/ss];
+Print["B7_COUNTERTERM DeltaP(power)=",InputForm[h0 grav qnn cc(1-nn)/ss],
+ " DeltaP(log,N=1)=",InputForm[h0 grav qnn cc/ss]];
+(* Conditional stratified surface: K=beta H x and H A_n=a0/x,
+   a0=N-g/beta !=0. Use one rank-one update of the existing Q. *)
+q0=qCold;normal={1,0,0};
+qStrat=q0+(grav a0/(ss x))/(1-grav a0 q0[[1,1]]/(ss x))
+ Outer[Times,q0.normal,normal.q0];
+mStrat=(restM/.{ox->wx/2,oy->wy/2,ax->0,ay->0})-
+ grav a0/(ss x)Outer[Times,normal,normal];
+exact["B2_STRATIFIED_RANK_ONE_INVERSE",qStrat.mStrat-IdentityMatrix[3]];
+qFirst=Limit[qStrat[[1,1]]/x,x->0];
+exact["B2_STRATIFIED_NORMAL_SCALE",qFirst+ss/(grav a0)];
+psiLeading=ss/beta-a0^2 qFirst+nn a0 qFirst;
+exact["B2_STRATIFIED_PSI_CANCELLATION",psiLeading/.a0->nn-grav/beta];
+exact["B2_STRATIFIED_INDICIAL",
+ Simplify[x^(1-aa)/hSurf D[hSurf x qFirst D[x^aa,x],x]]-
+ qFirst aa(aa+nn)];
+exact["B2_STRATIFIED_REGULAR_XI",qFirst a0 vv/ss+vv/grav];
+exact["B7_STRATIFIED_BAD_PRESSURE",
+ (1+grav qFirst(a0-nn)/ss)-nn/a0];
+Print["B2=PASS regular branch conditional on stated smoothness/noncharacteristic assumptions"];
+Print["B7=PASS nonregular branches have divergent displacement/nonzero pressure limit"],
 _,Print["BOUNDARY_REQUEST=FAIL unknown section"];Exit[2]
 ];
 ClearSystemCache[];
