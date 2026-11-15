@@ -340,20 +340,23 @@ contains
   end subroutine backtracking_update
 
   ! ------------------------------------------------------------------
-  ! Forward-difference J v; the residual may be shorter than x. status: 0 ok,
+  ! Finite-difference J v, forward by default, central [R(x+h v)-R(x-h v)]/(2h) when
+  ! central is true; the residual may be shorter than x. status: 0 ok,
   ! 1 non-finite x_base or v, 2 step below MIN_STEP_ULPS ulps of the state
   ! (fewer than about three digits survive), 3 non-finite residual. jv = NaN unless 0.
-  subroutine apply_jacobian_fd(x_base, f_base, v, evaluate_residual, fd_eps, jv, status)
+  subroutine apply_jacobian_fd(x_base, f_base, v, evaluate_residual, fd_eps, jv, status, central)
     real(wp), intent(in),  contiguous :: x_base(:), f_base(:), v(:)
     real(wp), intent(in)              :: fd_eps
     real(wp), intent(out), contiguous :: jv(:)
     procedure(residual_operator)      :: evaluate_residual
     integer,  intent(out), optional   :: status
+    logical,  intent(in),  optional   :: central
 
     real(wp), parameter :: MIN_STEP_ULPS = 1.e3_wp
-    real(wp), allocatable :: x_pert(:), f_pert(:)
+    real(wp), allocatable :: x_pert(:), f_pert(:), f_back(:)
     real(wp) :: eps_fd, v_norm, x_norm
     integer :: refusal
+    logical :: two_sided
 
     refusal = 0
     v_norm = norm2(v)
@@ -368,13 +371,24 @@ contains
       if (eps_fd * maxval(abs(v)) < MIN_STEP_ULPS * epsilon(1.0_wp) * maxval(abs(x_base))) then
         refusal = 2
       else
+        two_sided = .false.
+        if (present(central)) two_sided = central
         allocate(x_pert(size(x_base)), f_pert(size(f_base)))
         x_pert = x_base + eps_fd * v
         call evaluate_residual(x_pert, f_pert)
-        if (all(ieee_is_finite(f_pert))) then
-          jv = (f_pert - f_base) / eps_fd
-        else
+        if (.not. all(ieee_is_finite(f_pert))) then
           refusal = 3
+        else if (two_sided) then
+          allocate(f_back(size(f_base)))
+          x_pert = x_base - eps_fd * v
+          call evaluate_residual(x_pert, f_back)
+          if (all(ieee_is_finite(f_back))) then
+            jv = (f_pert - f_back) / (2.0_wp * eps_fd)
+          else
+            refusal = 3
+          end if
+        else
+          jv = (f_pert - f_base) / eps_fd
         end if
       end if
     end if
