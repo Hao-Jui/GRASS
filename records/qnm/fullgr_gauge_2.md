@@ -194,8 +194,8 @@ the exact residual-fixing requirement is
 \[
  \ker\begin{bmatrix}
  L_1^{int}&0\\0&L_1^{ext}\\
- \operatorname{tr}_{int}-\operatorname{tr}_{ext}\\
- \operatorname{tr}_{n,int}-\operatorname{tr}_{n,ext}\\ B_g
+ \operatorname{tr}_{int}&-\operatorname{tr}_{ext}\\
+ \operatorname{tr}_{n,int}&-\operatorname{tr}_{n,ext}\\ B_g^{int}&B_g^{ext}
  \end{bmatrix}=\{0\},
 \]
 
