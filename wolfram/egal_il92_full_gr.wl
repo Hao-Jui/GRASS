@@ -34,6 +34,16 @@ Do[
  AssociateTo[sourceSections,"derive_six_field_geometry"->
   Join[sourceSections["derive_six_field_geometry"],heldBody]],
  {name,{"epsilon4","covUCov","covH","metricVelocity","covMetricVelocity","vorticity","generalizedOmega","azimuthUnit","epsilon2"}}];
+(* Parameterise the existing logarithmic-gradient expression by removing its
+   scalar reciprocal. The derivative body itself is not duplicated. *)
+gradientSource=Cases[sfSource,HoldPattern[Set[gradLogUt,right_]] :> HoldComplete[right],Infinity];
+remainderSource=Cases[sourceExpressions,HoldPattern[Set[remainder,right_]] :>
+ HoldComplete[Set[remainder,right]],Infinity];
+If[Length[gradientSource]!=1 || Length[remainderSource]!=1,
+ Print["IL92_IMPORT=FAIL gradient/remainder source"];Exit[2]];
+gradientSource=First[gradientSource]/.Power[utExpr,-1]->1;
+AssociateTo[sourceSections,"derive_six_field_geometry"->
+ Join[sourceSections["derive_six_field_geometry"],remainderSource]];
 SetAttributes[verify,HoldRest];
 verify[name_String,expression_] := TimeConstrained[
  Print["IL92_",name,"=BEGIN"];
@@ -41,7 +51,7 @@ verify[name_String,expression_] := TimeConstrained[
  Scan[If[StringMatchQ[#,DigitCharacter..] && #=!=name,Print["IL92_",#,"=PASS"]]&,
   StringSplit[name,"_"]];
  ClearSystemCache[],1200,Print["IL92_",name,"=FAIL TIMEOUT"];Exit[124]];
-grad[value_] := Table[D[value,coordinates[[a]]],{a,4}];
+grad[value_] := ReleaseHold[gradientSource/.utExpr->value/.coords->coordinates];
 div[vector_] := Sum[D[vector[[a]],coordinates[[a]]]+
  Sum[connectionBackground[[a,a,b]]vector[[b]],{b,4}],{a,4}];
 cachePath=FileNameJoin[{$TemporaryDirectory,"grass_il92_full_gr_geometry.mx"}];
@@ -176,7 +186,9 @@ If[MemberQ[{"all","C4","C7","C47","C6","C5","C65"},requested],
  (* Polynomial ideal reduction uses only Euler's integrability relation33.
     No division by a pressure gradient or vorticity component. *)
  restReduce[value_] := Module[{fraction=Together[value]},
-  Last[PolynomialReduce[Numerator[fraction],{restCurl},restVariables]]/Denominator[fraction]];
+  Block[{numerator=Numerator[fraction],denominator=restCurl,
+    coordinatesCartesian=restVariables,remainder},
+   sourceAssignment["remainder"];remainder/Denominator[fraction]]];
  genericDet=(freq^4-freq^2(AA.gInverse.grad[p]+2 omVec.g.w)+
   2(w.AA)(omVec.grad[p]))/freq;
  genericQ=((freq^2-AA.gInverse.grad[p])qUp-2 Outer[Times,w,omVec]+

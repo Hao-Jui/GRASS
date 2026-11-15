@@ -78,7 +78,7 @@ That identity is100 zeros in PID36284. No physical equation failed.
 
 C1 verdict: PASS. `nabla^a delta T_ab`, the inverse-metric variation and both
 connection-variation contractions were evaluated in coordinates using the
-existing off-shell divergence bodies (`egal_six_field.wl:724–733`), with
+existing off-shell divergence bodies (`egal_six_field.wl:721–729`), with
 `T_ab=(rho+p)u_a u_b+p g_ab`. Projection residuals for8 and9–10 are respectively
 0 and{0,0,0,0}, imposing only `p_,A=-(rho+p)a_A` after differentiation.
 The ten input amplitudes have independent identity coefficient matrix;
@@ -124,9 +124,11 @@ inverse residuals are reduced by the single polynomial
 or extra equilibrium condition. This proves the full projected4D inverse by
 the orthogonal rest/time decomposition, not a4D singular determinant.
 Falsifier checked: nonzero geometric link, chain, determinant or inverse
-remainder, absent. New function `restReduce` performs polynomial-ideal
-reduction (no equivalent in the three searched proof files); imported `exact`
-only does unconstrained rational simplification.
+remainder, absent. The final reuse search found the same polynomial-remainder
+operation at `egal_six_field.wl:482`; `restReduce` now calls that held source
+assignment with a different numerator, divisor and variable list. The earlier
+claim that no equivalent existed is withdrawn. New C4/C5 validation below
+checks this changed harness, not a different mathematical identity.
 
 ## C7 — specified wrong sign
 
@@ -185,3 +187,52 @@ it checks section-state interaction, individual equation PASS labels, the
 unknown-group refusal, and deletion of the temporary cache. This is the
 cheapest check of the newly assembled default entry point, not a new identity
 or parameter sweep. Independent derivation audit is dispatcher's harvest work.
+
+Combined-driver validation PID39982 passed all groups, exit0, wall4.06s,
+time CPU0.11s, watchdog220MiB, time RSS93814784B, zero swaps; cache deleted.
+Unknown-group refusal PID39903: expected exit2, `IL92_REQUEST=FAIL unknown
+check group`, wall2.03s, time CPU0.91s, time RSS188710912B, watchdog0MiB.
+The subsequent reuse review also parameterised the existing scalar
+log-gradient source (`verify_sf_velocity_discriminator.wls:68`) into `grad`,
+instead of keeping a second derivative-array body. Only rank-one covariant
+`div` has no equivalent symbolic body among the searched sources.
+The first cache had already been deleted; validating these necessary reuse
+changes requires a fresh cache in the final one-invocation reproduction.
+
+## Final verdict table and reproduction
+
+| Identity | Verdict | Exact residual | Script section |
+|---|---|---|---|
+|1,2,5 setup;11 normalisation|PASS|0 in all components|C1 / `1_2_5_11`|
+|3,4,6,7|PASS|0|C4 / `3`, `4_6_7`|
+|8|PASS|0|C1 / `8`|
+|9,10|PASS|{0,0,0,0}|C1 / `9_10`|
+|12|INPUT / UNVERIFIED|not a fluid identity|explicit end-of-script status|
+|13–18, displacement gauge|PASS|0|C2 / `14_15`, `14_GAUGE`, `13_16_17_18`|
+|19,20|PASS|{0,0,0,0}|C3 / `19_20`|
+|21|PASS|0 modulo33|C4 / `21`|
+|22,23,25,26 definitions/projectors|PASS|0|C4 / `22_23_25_26`|
+|24 inverse and meridional symmetry|PASS|3x3 zero;0 modulo33|C4 / `24`, `24_MERIDIONAL_SYMMETRY`|
+|27–29|PASS|0|C5 / `27`, `28`, `29`|
+|30,31|PASS|0|C5 / `30_31`|
+|32|PASS|0; alternative order nonzero|C5 / `32`, `32_INDEX`|
+|33,34|PASS|0; five adjacent differences0|C4 / `33`, `34`|
+|48–52, delta u^t|PASS|0|C6 / numbered labels, `C6_TIME`|
+|specified20 sign mutation|REJECTED as required|nonzero counterterm above|C7|
+
+Final command (also the rebuild recipe):
+`/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 6 wolfram/egal_il92_full_gr.wl all`.
+PID41154, exit0: `IL92_C1=PASS` through `IL92_C7=PASS` in the registered order,
+`IL92_CACHE=DELETED`. Wall6.10s, time CPU0.16s, watchdog peak215MiB,
+time maximum RSS93831168B, zero swaps. New cache56806B, deleted at completion.
+time(1) values describe the wrapper's accounting; watchdog values describe
+the sampled process tree. A sampled0MiB is not a zero-memory claim.
+All runs' peaks and PIDs are recorded above; maximum observed time RSS
+246087680B and maximum sampled tree226MiB. No6GiB cap approached.
+Final `sysctl vm.swapusage`: used2594.25MiB, down from2618.25MiB.
+`ps -p 35610,35821,36284,37125,38114,38709,39903,39982,41154 -o pid=,rss=,comm=`
+returned no rows. `pgrep -x WolframKernel` returned41632, a different lane's
+kernel, left untouched. No owned kernel remains. No .mx remains for this lane.
+`git diff --check` passed. The required `git rev-list --objects origin/dev..HEAD | cut -d' ' -f1 | git cat-file --batch-check | awk '$2=="blob" && $3>1000000'` returned no blobs.
+No HANDOFF, branch, worktree, shared source or concurrent-lane file changed by
+this lane. No push. Independent harvest audit remains dispatcher-owned.
