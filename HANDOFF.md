@@ -1,5 +1,29 @@
 # Development handoff
 
+## 2026-11-15 — Rotating solution-count lane, round 1: neither six-row set is elliptic; gauge kernel proved zero only in the static limit; count not finished
+
+Lane worktree /Users/horay/ptmp/GRASS-rotcount-20261115 (detached, base fbc6be8,
+commits faabe3b..5e542ad, records/neutral/rotating_count.md there; analysis
+only, src/tests untouched). Wolfram, all exact:
+- Order structure: for (tt, r-theta, theta-phi, tr, t-theta, r-phi) and for the
+  paper's (tt, theta-theta, rr, tr, t-theta, r-phi) the weighted
+  (Douglis-Nirenberg) principal determinant vanishes identically for every
+  admissible weight choice: neither set is elliptic in any weighted sense.
+- rr row: k_r has diffusion coefficient D = 1/(r^2 b); in the static limit
+  b > 0, so outward marching is forward diffusion (the paper's direction);
+  on a rotating background the sign of b is not proved. Eq. 85 changes the
+  forcing only, not the k coefficients. The three measured rr failures
+  (collocated sets wrong, marched set singular) are NOT explained by this.
+- Residual gauge: the four gauge-preservation equations are derived; in the
+  static limit the regular kernel is zero for every m >= 2 (proved, no angular
+  cutoff). Rotating: the radial coefficient degenerates as O(r^3) at the centre,
+  so Taylor counts cannot exclude smooth modes flat there; dimension unproved;
+  no residual gauge family exhibited. Gauge change of the fluid variable:
+  delta U = -i m Omega u^t (u.eta).
+Lane stopped there under its registered stop; rotating all-l counts, closure
+table and the conditioning test were not run. Dispatcher ruling: counts in the
+real-analytic class suffice for a discretisation; lane resumed to finish them.
+
 ## 2026-11-15 — Six-field lane harvested; no rotating six-field solver; paper pairing with Eq. 85 does not converge
 
 Squash of lane commits fcea180..f5d3ee9 (base dd3bb06) onto dev. Dispatcher
