@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-15 — Paper: m=0 neutral formulation written into sec:zf; ket notation for field vectors
+
+Owner request. ~/ptmp/Manuscript/GRASS/main.tex (not committed there):
+- "Onset of dynamical instabilities" filled: ket |psi> = (d gamma, d rho, d tau,
+  d omega, U, d Omega, zeta^r, zeta^theta); contractions H, T from the potentials;
+  d ln u^t, d u_phi; Euler row d_A U = dOmega d_A(u^t u_phi); baryon row;
+  Delta j row; L|psi> = 0; free surface; bordered system L|psi> = R_d|b>,
+  <q|psi> = 1; nonrotating consistency check dM = (h/u^t) dM_b, radial solution
+  iff dM/de_c = 0 (cites Friedman:1988er). Displacement named zeta because xi^a
+  is the paper's timelike Killing vector.
+- Ket notation (owner: as arXiv gr-qc/0605030, kets = column vectors of fields):
+  macros \ket,\bra,\braket; \boldsymbol c,y,x_i,b_i,x,nu,b_tidal -> kets and
+  <U,V> -> <U|V> in the CFS and Love sections; one defining sentence after the
+  trial functions. Sections I-II have no field vectors and are untouched.
+- Symbolic check ~/ptmp/Manuscript/GRASS/wolfram/M0NeutralIdentities.wls: 6/6
+  PASS (H and T from potentials, d ln u^t, d u_phi, Euler r and theta), 2 s,
+  94 MB. NOT checked symbolically: baryon and Delta j rows (direct linearisation),
+  first law (taken from records/neutral/m0_fixed_nj.md :115).
+- latexmk exit 0; only warning is the pre-existing undefined `sec:disk`.
+Scope limit: the m=0 system is formulation only; nothing is implemented or
+measured, and the text makes no numerical claim. The paper-rule conflict
+(production formulation only) is the owner's explicit choice here.
+
 ## 2026-11-15 — m=0 neutral derivation lane complete: displacement form retained, integral form stopped
 
 Lane (Codex sol xhigh, brief_m0_neutral_nj_sol_20261115.md), commits 4894362,
