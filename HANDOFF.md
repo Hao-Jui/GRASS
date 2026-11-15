@@ -1,5 +1,29 @@
 # Development handoff
 
+## 2026-11-15 — Step 2a small-dp scan: axis-ratio tangent limited by forward-difference truncation; dispatcher ruling
+
+Lane scan (MPA1, 401x41, axis ratio 0.7, tol 1e-12, forward difference; lane's
+run, not rerun): D_rel at dp/p 1e-4, 3e-5, 1e-5, 3e-6 —
+rotating central enthalpy, fd_eps 1e-6: 6.58e-7, 2.04e-7, 1.90e-7, 6.02e-7
+(minimum 1.9e-7; rise at 3e-6 matches the background-convergence floor 5.2e-7);
+rotating axis ratio, fd_eps 1e-6: 2.08e-5, 7.05e-6, 6.58e-6, 6.86e-6 (flat tail,
+last-two-point slope -0.03); fd_eps 1e-7: 1.65e-5, 5.51e-6, 1.67e-6, 1.87e-6
+(flat tail, slope -0.09). The axis row never meets 1e-6; best 1.67e-6 = marginal.
+Attribution by the lane: below dp/p 3e-5 the axis defect is independent of dp
+and proportional to fd_eps (D/eps ~ 6.6, about 80x the nonrotating 0.08), i.e.
+forward-difference truncation of the tangent in that direction, not the
+reference. This CORRECTS the earlier entry's "defect is in the reference, not
+the tangent": true only at dp/p >= 1e-4.
+Dispatcher ruling (bar unchanged at 1e-6 with the 1e-6..1e-5 marginal band; no
+owner bar relaxed): reduce the reference step to dp/p 1e-5 for rotating rows;
+add an optional central-difference mode to apply_jacobian_fd in place (forward
+stays default for the two jfnk-only callers); re-measure once; register the
+test. Branches: row in the marginal band is registered and called marginal;
+axis row still > 1e-5 or no improvement -> STOP, no third variant.
+Unmeasured until that run: whether central mode lowers the axis floor.
+Cost consequence for 2b: a central tangent application costs two residual
+evaluations (~3 ms at 401x41).
+
 ## 2026-11-15 — Step 2a: tangent instrument committed; known answer fails its bar on the axis-ratio family (STOP, ruling pending)
 
 Lane (Opus, brief_m0_neutral_tangent_opus_20261115.md), commits 91578a4
