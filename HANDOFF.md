@@ -1,5 +1,29 @@
 # Development handoff
 
+## 2026-11-14 — Six-field lane: derivations and pointwise response verified; static three-field solve fails its known answer; nothing merged
+
+Lane worktree /Users/horay/ptmp/GRASS-sixfield-20261114 (detached, base dd3bb06,
+commits fcea180..73a12fe; record records/neutral/six_field.md there).
+Passed: all Wolfram identities W1-W7 (tensor/phases, ten Einstein components,
+Euler with full h_ab, principal parts, boundary indicial roots, Bianchi,
+truncation and static Regge-Wheeler limits); code versus Wolfram at 5 points x
+m = 2..5, 200 components, max difference 1.58e-14 (bar 1e-10).
+Derived, differing from SF98: the sixth equation is r-phi (it carries
+a_thth; r-theta does not), so Sec. 5's r-theta is wrong and Sec. 6 right; Mhat
+and ahat need sin^(m+2), not sin^m; the scalar set (tt, thth, rr) has real
+characteristics while (tt, phph, rr) is elliptic.
+Failed: static non-rotating (h, p, k) solve with (tt, rr, phph), SDIV 401:
+k2 0.0735637 = -0.443 % (bar 0.1 %). Solved rows at 1e-11 but unused components
+O(1) (r-theta 0.49, r-phi 1.43, theta-theta 7.20, theta-phi 2.87),
+max|k+h|/max|h| 3.7 %, p not proportional to sin^2 theta (deviation 0.79),
+rcond 1.9e-10. Cause not established; lane's candidates: constraint closure
+versus assembly mapping. No six-field neutral solver, no selector, no rotating run.
+Dispatcher check of the committed tree: suite 38/38, but the `relativistic`
+mode file differs from base in the Einstein-defect header line only (roundoff
+entries; md5 3a679c3b... vs 1aa93a23...): the extended stationary_response
+changes rounding on the two-field path — must be restored before any merge.
+Lane resumed with a constraint-closure diagnosis (brief continuation 2).
+
 ## 2026-11-14 — Owner ruling: m = 2, 4, 5 gap against SF98 closed; literature-level uncertainty, not a code issue
 
 Verdict (owner): the difference from the SF98 tables (T/|W| +5.5 % at m = 2,
