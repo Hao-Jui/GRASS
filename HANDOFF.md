@@ -1,5 +1,42 @@
 # Development handoff
 
+## 2026-11-15 — Step 1 landed: one pointwise m=0 fluid-row body; step 2a dispatched
+
+Commits 6e0647c (refactor: public circular_velocity, byte-gated), eb0556e
+(src/neutral/axisymmetric/axisymmetric_fluid_rows_mod.f90, 118 lines:
+evaluate_axisymmetric_fluid_rows, potential_variation_metric), 1f4b422 (test,
+tests/reference/axisymmetric_fluid_rows.ref, wolfram/egal_m0_fluid_rows.wl),
+e147529 (build lists, docs/TESTING.md). Opus lane, brief_m0_fluid_rows_opus_20261115.md.
+Lane evidence (dispatcher confirmed commits and file scope only; tests and
+Wolfram NOT rerun): test_axisymmetric_fluid_rows 54 passed; seven rows vs
+Wolfram reference at 3 generic points with complex s, max gap 4.4e-16 (bar
+1e-12); s=0 with h from potential variations vs the paper's rows (scaled:
+Euler x E, baryon x n) max gap 6.7e-16; discriminators fail as required (omega
+sign flip: Euler gaps 0.19-0.67, Delta j 0.26-0.28; dropped baryon flux 0.24-0.66);
+nonrotating and near-zero-density points pass; NaN/Inf refused with NaN rows.
+Refactor gate: test_stationary_metric, test_static_tide, low-compactness tide
+and relativistic mode output byte-identical; md5 1aa93a23cb912ee25b15b9dc7aa37c8a.
+Sentinel after last commit: test_gr_uniform regression PASS, md5 unchanged.
+One complex body; s=0 real data gives exact-zero imaginary parts. Baryon row in
+a form that never divides by n.
+Not checked: Debug and Sanitizer compiles of the touched files.
+Adjacent, not acted on: `make test-neutral` runs from tests/ and probably cannot
+find `tests/...` data paths (not run); docs/TESTING.md says 69 checks for
+test_stationary_metric, the run reports 181; trace_reversed_stress takes real
+de, dp; three inline u^t normalisations remain at stationary_f_mode_mod.f90
+:128, :322, :414.
+Step 2 split by the dispatcher (owner funded step 2 as a whole): 2a tangent
+instrument (frozen-state residual adapter over the equilibrium map, exposed
+apply_jacobian_fd, 3->4 potential packing, Omega as a free field) with a
+known answer D = |J dx/dp + dR/dp| along the converged family and byte identity
+on all equilibrium references; 2b bordered constrained solve + dM/de_c = 0;
+2c rotation, dispatch, Takami. 2a brief:
+~/.celephais/briefs/brief_m0_neutral_tangent_opus_20261115.md; acceptance turn
+launched, its first job is to settle the design from code. No edits yet.
+Open design point flagged for 2b: the FD tangent is matrix-free, so the metric
+response per trial needs a linear solve with (I - dT/dx); jfnk_solve
+(relaxation_mod.f90:178) exists with no caller.
+
 ## 2026-11-15 — Owner: step 2 (m=0 neutral solver) funded, to dispatch when step 1 lands
 
 Standing go-ahead; no further confirmation needed. Step 1 lane accepted and
