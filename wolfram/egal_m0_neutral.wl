@@ -60,7 +60,50 @@ zeros["A_ZERO_ROTATION_EULER"] = Simplify[D[c1,x]+0 D[x,x]];
 counterterms["A_ZERO_ROTATION_G_COUNTERTERM"] = D[x,x];
 Print["A_VERDICT=local g on regular levels; unconditional global iff REFUTED"],
 
-"B", Print["B_NOT_YET_IMPLEMENTED"]; Exit[2],
+"B",
+(* B. Pushforward of the baryon 3-form. beta includes the volume Jacobian;
+   use arbitrary smooth test ff(j), so no pointwise derivative at an atom. *)
+coords = {x,y};
+flux = beta[x,y] {xx[x,y],yy[x,y]};
+dbeta = -D[flux[[1]],x]-D[flux[[2]],y];
+dj = -xx[x,y] D[jj[x,y],x]-yy[x,y] D[jj[x,y],y];
+dPushforward = dbeta ff[jj[x,y]]+beta[x,y] ff'[jj[x,y]] dj;
+zeros["B_WEAK_PUSHFORWARD"] = Simplify[dPushforward+
+ D[flux[[1]] ff[jj[x,y]],x]+D[flux[[2]] ff[jj[x,y]],y]];
+(* On a regular fiber (q,s), xi^q=-delta j; tangential flux T obeys
+   T_s=-delta beta+partial_q(beta delta j). Periodic/zero endpoint flux
+   requires the integral of this right-hand side on EACH component to vanish. *)
+fiberResidual = db[q,s]+D[-beta[q,s] djField[q,s],q]+D[tFlux[q,s],s];
+zeros["B_REGULAR_FIBER_CONVERSE"] = Simplify[fiberResidual /.
+ Derivative[0,1][tFlux][q,s] -> -db[q,s]+D[beta[q,s] djField[q,s],q]];
+(* N'(q) variation = integrated delta beta - partial_q integrated beta delta j. *)
+zeros["B_FIBER_COMPATIBILITY"] = Simplify[
+ (-bChange[q]+bDeltaJ'[q])+(bChange[q]-bDeltaJ'[q])];
+(* Relabeling meridional flux: beta eta^q=0, beta eta^s=c(q). *)
+zeros["B_RELABEL_DENSITY"] = Simplify[D[0,q]+D[relabelFlux[q],s]];
+zeros["B_RELABEL_J"] = Simplify[0 D[q,q]+relabelFlux[q]/beta[q,s] D[q,s]];
+(* Two disconnected fibers: aggregate pushforward cancels; each component
+   fails periodic solvability despite zero total baryon change per component. *)
+zeros["B_DISCONNECTED_AGGREGATE"] = Simplify[(1-2 q)+(-1+2 q)];
+zeros["B_COMPONENT_TOTAL_BARYONS"] = Integrate[1-2 q,{q,0,1}];
+counterterms["B_COMPONENT_FIBER_OBSTRUCTION"] = Integrate[1-2 q,{s,0,1}];
+(* j0=0: a weak delta pushforward sees only total delta beta and mean delta j.
+   delta j=x-1/2 has zero mean but Delta j cannot be zero for ANY xi. *)
+zeros["B_ZERO_ROTATION_WEAK_MEAN"] = Integrate[x-1/2,{x,0,1}];
+counterterms["B_ZERO_ROTATION_LOCAL_OBSTRUCTION"] = x-1/2;
+(* Full cold circulation on a t-slice: qfluid=j dphi. Under Delta j=0,
+   Delta dqfluid=dj wedge dxi^phi. Secular label drift is allowed. *)
+azimuth = t drot[x,y]+chi[jj[x,y]];
+circulation = D[jj[x,y],x] D[azimuth,y]-D[jj[x,y],y] D[azimuth,x];
+eulerWedge = D[jj[x,y],x] D[drot[x,y],y]-D[jj[x,y],y] D[drot[x,y],x];
+zeros["B_COLD_CIRCULATION"] = Simplify[circulation-t eulerWedge];
+(* Vanishing density does not imply divergent dN/dj at an equatorial maximum:
+   beta=d, jmax-j=d+z^2. This smooth local example has dN/dj -> 0. *)
+surfaceDensity = Integrate[gap-z^2,{z,-Sqrt[gap],Sqrt[gap]},Assumptions->gap>0];
+zeros["B_SURFACE_DENSITY_SCALING"] = FullSimplify[surfaceDensity-4 gap^(3/2)/3,gap>0];
+zeros["B_SURFACE_DENSITY_LIMIT"] = Limit[surfaceDensity,gap->0,Direction->"FromAbove"];
+counterterms["B_INVERSE_SURFACE_DENSITY"] = FullSimplify[1/surfaceDensity,gap>0];
+Print["B_VERDICT=forward exact; converse conditional; weak zero-rotation reduction REFUTED"],
 "C", Print["C_NOT_YET_IMPLEMENTED"]; Exit[2]
 ];
 KeyValueMap[(Print[#1,"=",InputForm[#2]]; If[#2 =!= 0,Exit[1]])&,zeros];

@@ -54,3 +54,56 @@ counterterms `2*x`, `1`; kernel PID 14208; `pgrep -fl WolframKernel` empty.
 2.03 s wall, 0.10 s CPU, maximum RSS 93,978,624 bytes, 0 swaps.
 The wrapper's 2 s sampling reports 0 MiB for this sub-second kernel; that is
 an unresolved sampling limitation, not a measured zero-memory kernel.
+
+## B — Baryon pushforward and relabelings
+
+Let mu=beta d^3x=n u^t sqrt(-g) d^3x on an axisymmetric t-slice.
+Local constraints: `delta beta=-div(beta xi)`, `delta j=-xi.grad j0`.
+For every smooth f, the exact identity is
+`delta[beta f(j)]+div[beta xi f(j0)]=0`.
+With no baryon flux through the material boundary it implies delta N(J)=0,
+where `delta N(J)=integral[Theta(J-j0) delta beta-beta delta_D(J-j0) delta j]`.
+This includes total baryon conservation at J above the support.
+
+Converse: on each regular connected fiber use coordinates (q=j0,s), with beta
+including their Jacobian. Set xi^q=-delta j and solve
+`partial_s(beta xi^s)=-delta beta+partial_q(beta delta j)`.
+The component integral of this right side must vanish for periodic fibers or
+zero endpoint flux; delta N=0 supplies it only when fibers are connected (or
+N is separately constrained on every component). Smooth bounded xi must extend
+across critical levels and density-zero endpoints; the integral condition alone
+does not prove this. These are extra conditions, not consequences of A.
+Counterexample: two components have delta beta=+/- (1-2q), delta j=0,
+0<q<1 and periodic 0<s<1. Aggregate delta N=0 and each total delta N=0,
+but component fiber obstruction is +/- (1-2q).
+
+At j0 identically 0, the weak derivative is
+`Theta(J) delta Ntotal-delta_D(J) integral(beta delta j)`.
+beta=1, delta beta=0, delta j=x-1/2 on 0<x<1 gives zero weak derivative,
+yet Delta j=delta j cannot vanish for any xi. The classical cumulative function
+is generally not differentiable at its atom J=0; do not use that derivative.
+Thus the unrestricted fixed-N(j) linearization does not recover the local
+constraint at zero rotation. Continue C with the displacement form.
+
+Relabeling null space for (mu,j): `div(beta eta)=0`, `eta.grad j0=0`, zero
+normal boundary flux; quotient these directions. On regular fibers,
+beta eta^s=c(q), eta^q=0 (c=0 if endpoint flux requires it); arbitrary
+axisymmetric eta^phi preserves mu,j. Cold circulation further requires
+`dj0 wedge d eta^phi=0`, hence eta^phi=chi(j0) locally.
+For the physical displacement `xi^phi=t delta Omega+chi(j0)`,
+`Delta[d(h u_i dx^i)]=t dj0 wedge d(delta Omega)=0` by A.
+Secular azimuthal label drift is compatible with stationary Eulerian fields.
+This distinguishes the full isentropic vorticity restriction in
+[GSW (2013), Eq.114](https://arxiv.org/pdf/1309.0177) from their
+Eqs.118–119, which impose Delta j=0 for azimuthal trivials.
+
+Density zero does not force divergent dN/dj: beta=d, jmax-j=d+z^2 gives
+`dN/dj=integral_-sqrt(gap)^sqrt(gap) (gap-z^2) dz=4 gap^(3/2)/3 -> 0`.
+Its inverse is `3/(4 gap^(3/2))`; genuine coarea divergence needs additional
+critical-level geometry. This refutes the brief's unconditional surface premise.
+
+Command: `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 4 wolfram/egal_m0_neutral.wl B`.
+Key output: `EXACT_ZEROS=11 COUNTERTERMS=3`, `IDENTITY_B=PASS`, exit 0;
+counterterms `1-2*q`, `x-1/2`, `3/(4*gap^(3/2))`; kernel PID 14771.
+2.03 s wall, 0.07 s CPU, maximum RSS 93,847,552 bytes, 0 swaps;
+wrapper sampled peak 0 MiB (same short-run limitation); pgrep empty.
