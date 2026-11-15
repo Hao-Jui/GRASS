@@ -23,15 +23,18 @@ Do[If[MatchQ[held,HoldComplete[Egal`egalSection[_String];]],
 (* Import a single assignment verbatim from the established tensor engine.
    Resolve by held left-hand side so no source body executes while searching. *)
 sourceAssignment[name_String] := Module[{target,matches,owner},
-  target = ToExpression[name,InputForm,HoldComplete];
+  target = ToExpression[Switch[name,"radialDerivative","radialDerivative[expression_]",
+    "jet","jet[expression_]",_,name],InputForm,HoldComplete];
   owner=Which[name==="bg","verify_six_field_phases",
     MemberQ[{"raisedPerturbation","scalarChange","einsteinChange","ricciBackground",
       "scalarBackground","einsteinBackground","divergenceChange","inverseChangeTerm","connectionChangeTerm"},name],
       "verify_six_field_curvature_bianchi",
-    name==="ricciVariation","six_field_component",True,"derive_six_field_geometry"];
+    name==="ricciVariation","six_field_component",
+    MemberQ[{"radiusDerivative","radialDerivative","jet"},name],"six_field_static_pullback",
+    True,"derive_six_field_geometry"];
   matches = Cases[sourceSections[owner],
-    HoldPattern[Set[left_,right_]] /; HoldComplete[left]===target :>
-      HoldComplete[Set[left,right]],Infinity];
+    assignment:(HoldPattern[Set[left_,right_]]|HoldPattern[SetDelayed[left_,right_]]) /;
+      HoldComplete[left]===target :> HoldComplete[assignment],Infinity];
   If[name==="ricciVariation",matches=Select[matches,!FreeQ[#,HoldPattern[connectionVariation]]&]];
   If[Length[matches]!=1,Print["SOURCE_ASSIGNMENT=FAIL ",name," count=",Length[matches]];Exit[2]];
   ReleaseHold[First[matches]]];
@@ -40,6 +43,39 @@ exact[name_String,expression_] := Module[{value=Simplify[Together[Expand[express
   AssociateTo[zeros,name->value]; Print[name,"=",InputForm[value]];
   If[!TrueQ[value===0 || (ArrayDepth[value]>0 && Flatten[{value}]===ConstantArray[0,Length[Flatten[{value}]]])],
     Print["IDENTITY=FAIL ",name];Exit[1]]];
+(* Reuse the established isotropic-to-areal jet pullback. No new background
+   curvature is computed for spherical checks. targetTensor has areal indices;
+   the cached perturbation amplitudes have isotropic indices. *)
+sphericalSetup[] := (
+ Get[stagePath]; sourceAssignment["radiusDerivative"];
+ sourceAssignment["radialDerivative"]; sourceAssignment["jet"];
+ f=1-2 m[R]/R;
+ np=(m[R]+4 Pi R^3 p[R])/(R^2 f);
+ tovFirst={m'[R]->4 Pi R^2 en[R],p'[R]->-(en[R]+p[R]) np,
+  en'[R]->-(en[R]+p[R]) np/cs[R]};
+ tov=Join[{nu''[R]->(D[np,R]/.tovFirst),nu'[R]->np,
+  p''[R]->(D[-(en[R]+p[R])np,R]/.tovFirst),
+  m''[R]->(D[4 Pi R^2 en[R],R]/.tovFirst)},tovFirst];
+ bFunctions={nuF,psiF,alphaF,omegaF};
+ bExpressions={nu[R],Log[R Sin[theta]],Log[R/r],0};
+ ordinaryJets[value_]:={value,D[value,r],D[value,theta],D[value,{r,2}],D[value,r,theta],D[value,{theta,2}]};
+ backgroundPullback=Thread[Flatten[ordinaryJets[#[r,theta]]& /@ bFunctions]->Flatten[jet /@ bExpressions]];
+ ricciChange=ConstantArray[0,{4,4}];
+ Do[{firstIndex,secondIndex}=pair; sourceAssignment["ricciVariation"];
+  ricciChange[[firstIndex,secondIndex]]=ricciVariation/Exp[s t];
+  ricciChange[[secondIndex,firstIndex]]=ricciVariation/Exp[s t],{pair,pairs}];
+ (* No time phase in these amplitude versions. *)
+ hPerturbation=hPerturbation/Exp[s t];
+ sourceAssignment["raisedPerturbation"];sourceAssignment["scalarChange"];sourceAssignment["einsteinChange"];
+);
+sphericalTensor[arealTensor_] := Module[{isoTensor,fieldPullback,jac},
+ jac=DiagonalMatrix[{1,radiusDerivative,1,1}]; isoTensor=jac.arealTensor.jac;
+ fieldPullback=Thread[Flatten[ordinaryJets[qField[#][r,theta]]& /@ Range[10]]->
+   Flatten[jet /@ (isoTensor[[Sequence@@#]]& /@ pairs)]];
+ If[!FreeQ[einsteinChange/.fieldPullback,_qField],
+  Print["SPHERICAL_PULLBACK=FAIL unmapped fields"];Exit[2]];
+ Simplify[(einsteinChange/.fieldPullback/.backgroundPullback)/.tov]
+];
 TimeConstrained[
 Switch[section,
 
@@ -176,7 +212,166 @@ Print["FLIPPED_DRAGGING_COUNTERTERM=",InputForm[mutation]];
 If[mutation===0 || FreeQ[mutation,dom],Print["MUTATION=FAIL not discriminating"];Exit[1]];
 Print["MUTATION=REJECTED generic rotating identity"],
 
-_,Print["USAGE=stage|bianchi|symbol|fluid"];Exit[2]
+"radial",
+(* Chandrasekhar reduction, exact symbolic functions and arbitrary omega.
+   nu and lambda here are HALF of the metric logarithms in many sources. *)
+sphericalSetup[];
+lam=-Log[f]/2; lp=D[lam,R]/.tov;
+xi=Exp[nu[R]] zeta[R]/R^2;
+dl=-(np+lp) xi;
+compression=Exp[nu[R]] zeta'[R]/R^2;
+dp=-gp[R] compression-D[p[R],R] xi;
+de=-(en[R]+p[R]) compression-D[en[R],R] xi;
+dnp=(2 np+1/R) dl+4 Pi R dp/f;
+radTensor=DiagonalMatrix[{-2 Exp[2 nu[R]] dnuf[R],2 dl/f,0,0}];
+radGeometry=sphericalTensor[radTensor];
+radU={Exp[-nu[R]],0,0,0}; radUC=DiagonalMatrix[{-Exp[2nu[R]],1/f,R^2,R^2 Sin[theta]^2}].radU;
+radDu={-Exp[-nu[R]] dnuf[R],Exp[-nu[R]] s xi,0,0};
+radDuc=DiagonalMatrix[{-Exp[2nu[R]],1/f,R^2,R^2 Sin[theta]^2}].radDu+radTensor.radU;
+radStress=(de+dp)Outer[Times,radUC,radUC]+(en[R]+p[R])
+ (Outer[Times,radDuc,radUC]+Outer[Times,radUC,radDuc])+dp DiagonalMatrix[{-Exp[2nu[R]],1/f,R^2,R^2 Sin[theta]^2}]+p[R] radTensor;
+jac=DiagonalMatrix[{1,radiusDerivative,1,1}];
+radQ=Simplify[(radGeometry-8 Pi jac.radStress.jac)/.tov];
+exact["RADIAL_TR_CONSTRAINT",radQ[[1,2]]];
+exact["RADIAL_RR_CONSTRAINT",radQ[[2,2]]/.dnuf'[R]->dnp/.tov];
+(* Primitive radial Euler from delta[(e+p)a_R+P_R^a grad_a p]=0. *)
+euler=(en[R]+p[R]) (s^2 Exp[2lam-2nu[R]] xi+dnp)+
+ (de+dp)np+D[dp,R];
+pp=gp[R]Exp[lam+3nu[R]]/R^2;
+qq=Exp[lam+3nu[R]]/R^2 ((D[p[R],R])^2/(en[R]+p[R])-
+ 4 D[p[R],R]/R-8 Pi Exp[2lam]p[R](en[R]+p[R]));
+ww=(en[R]+p[R])Exp[3lam+nu[R]]/R^2;
+chandra=D[pp zeta'[R],R]+(qq-s^2 ww)zeta[R];
+(* gp=Gamma p=(e+p)c_s^2, equilibrium derivative only in background. *)
+exact["CHANDRASEKHAR_1964",(euler+Exp[-lam-2nu[R]]chandra)/.tov];
+Print["RADIAL=PASS (P zeta')'+(Q+omega^2 W)zeta=0"],
+
+"polar",
+(* Standard Detweiler--Lindblom system, generic integer l>=2.
+   Metric convention: minus the matrix (e^(2nu) r^l H0,
+   s r^(l+1) H1, e^(2lambda) r^l H0, r^(l+2)K,...).
+   This is a gauge representative of Q=0, not a claim RW satisfies Lorenz.
+   Source: DL85 and Wu--Leung 2007 Eqs.11--18. No model integration. *)
+sphericalSetup[];
+elln=(ell-1)(ell+2)/2; ll=ell(ell+1);
+lam=-Log[f]/2;
+h0expr=(8 Pi R^3 Exp[-nu[R]] xf[R]-
+ (ll/2 (m[R]+4 Pi R^3 p[R])+s^2 R^3 Exp[-2nu[R]] f) h1f[R]+
+ (elln R+s^2 R^3 Exp[-2nu[R]]-
+ (m[R]+4 Pi R^3 p[R])(3m[R]-R+4 Pi R^3 p[R])/(R f)) kf[R])/
+ (3m[R]+elln R+4 Pi R^3 p[R]);
+vexpr=-(xf[R]+p'[R] Exp[nu[R]] Sqrt[f] wf[R]/R-
+ (en[R]+p[R])Exp[nu[R]]h0expr/2)Exp[nu[R]]/(s^2(en[R]+p[R]));
+rhs={-(ell+1+2m[R]/(R f)+4 Pi R^2(p[R]-en[R])/f)h1f[R]/R+
+ (h0expr+kf[R]-16 Pi(en[R]+p[R])vexpr)/(R f),
+ h0expr/R+ll h1f[R]/(2R)-((ell+1)/R-np)kf[R]-8 Pi(en[R]+p[R])wf[R]/(R Sqrt[f]),
+ -(ell+1)wf[R]/R+R/Sqrt[f](Exp[-nu[R]]xf[R]/((en[R]+p[R])cs[R])-
+ ll vexpr/R^2+h0expr/2+kf[R]),
+ -ell xf[R]/R+(en[R]+p[R])Exp[nu[R]]((1/R-np)h0expr/2+
+ (-R s^2 Exp[-2nu[R]]+ll/(2R))h1f[R]/2+(3np-1/R)kf[R]/2-
+ ll np vexpr/R^2-(4 Pi(en[R]+p[R])/Sqrt[f]-s^2 Exp[-2nu[R]]/Sqrt[f]-
+ R^2 D[Sqrt[f]np/R^2,R])wf[R]/R)};
+functions={h1f,kf,wf,xf};
+firstRules=Thread[(Derivative[1][#][R]& /@ functions)->(rhs/.tov)];
+secondRules=Thread[(Derivative[2][#][R]& /@ functions)->((D[rhs,R]/.tov)/.firstRules)];
+reducePolar[value_]:=Simplify[Together[Expand[value/.secondRules/.firstRules/.tov]],
+ Assumptions->R>2m[R]&&R>0&&Element[ell,Integers]&&ell>=2];
+yy=yharm[theta];
+angularRules={yharm''[theta]->-Cot[theta]yharm'[theta]-ll yharm[theta]};
+polTensor=-R^ell yy DiagonalMatrix[{Exp[2nu[R]]h0expr,h0expr/f,R^2 kf[R],R^2 Sin[theta]^2 kf[R]}];
+polTensor[[1,2]]=polTensor[[2,1]]=-s R^(ell+1)h1f[R]yy;
+polGeometry=sphericalTensor[polTensor];
+arealG=DiagonalMatrix[{-Exp[2nu[R]],1/f,R^2,R^2 Sin[theta]^2}];
+vel0={Exp[-nu[R]],0,0,0}; velc=arealG.vel0;
+xiR=Sqrt[f]R^(ell-1)wf[R]yy; xiTh=-R^(ell-2)vexpr D[yy,theta];
+dp=-Exp[-nu[R]]R^ell xf[R]yy-xiR p'[R];
+de=dp/cs[R];
+du={-Exp[-nu[R]]R^ell h0expr yy/2,Exp[-nu[R]]s xiR,Exp[-nu[R]]s xiTh,0};
+duc=arealG.du+polTensor.vel0;
+stress=(de+dp)Outer[Times,velc,velc]+(en[R]+p[R])
+ (Outer[Times,duc,velc]+Outer[Times,velc,duc])+dp arealG+p[R]polTensor;
+jac=DiagonalMatrix[{1,radiusDerivative,1,1}];
+polQ=(polGeometry-8 Pi jac.stress.jac)/.angularRules;
+(* One complete known-answer check: ALL ten tensor components, baryon and
+   both meridional Euler rows; no finite-l sample substitutes for generic ell. *)
+Do[exact["POLAR_EINSTEIN_"<>ToString[i],reducePolar[polQ[[Sequence@@pairs[[i]]]]]],{i,10}];
+(* Linear baryon volume compression, using dn/n=de/(e+p) only for this
+   interior comparison; the production formulation retains its conservative row. *)
+vol=R^2/Sqrt[f] Sin[theta];
+deltaVolume=-R^ell(h0expr/2+kf[R])yy;
+baryonCompression=de/(en[R]+p[R])+xiR (en'[R]/(en[R]+p[R]))+
+ (D[vol xiR,R]+D[vol xiTh,theta])/vol+deltaVolume;
+exact["POLAR_BARYON",reducePolar[baryonCompression/.angularRules]];
+(* Canonical Euler: delta E=e^nu delta h -h e^nu deltaU/U;
+   divide by h for the spherical interior and use delta h/h=delta p/(e+p). *)
+dEnergy=Exp[nu[R]](dp/(en[R]+p[R])+R^ell h0expr yy/2);
+qRad=Exp[-nu[R]] (s xiR/f+polTensor[[1,2]]);
+qTheta=Exp[-nu[R]]s R^2 xiTh;
+exact["POLAR_EULER_R",reducePolar[s qRad+D[dEnergy,R]-np dEnergy]];
+exact["POLAR_EULER_THETA",reducePolar[s qTheta+D[dEnergy,theta]]];
+Print["POLAR=PASS generic ell>=2 standard four-ODE system"],
+
+"axial",
+(* Regge--Wheeler stellar axial system; multiply the usual master by s
+   to avoid 1/s even in this known-answer representative. *)
+sphericalSetup[];
+ll=ell(ell+1); yy=yharm[theta];
+angularSecond=-Cot[theta]yharm'[theta]-ll yharm[theta];
+angularRules={yharm'''[theta]->D[angularSecond,theta]/.yharm''[theta]->angularSecond,
+ yharm''[theta]->angularSecond};
+axialHarmonic=-Sin[theta]D[yy,theta];
+speed=Exp[nu[R]]Sqrt[f];
+potential=Exp[2nu[R]](ll/R^2-6m[R]/R^3+4 Pi(en[R]-p[R]));
+hzero=speed D[R zf[R],R]; hone=s R zf[R]/speed;
+axTensor=ConstantArray[0,{4,4}];
+axTensor[[1,4]]=axTensor[[4,1]]=hzero axialHarmonic;
+axTensor[[2,4]]=axTensor[[4,2]]=hone axialHarmonic;
+axGeometry=sphericalTensor[axTensor];
+jac=DiagonalMatrix[{1,radiusDerivative,1,1}];
+axQ=(axGeometry-8 Pi p[R]jac.axTensor.jac)/.angularRules;
+waveRhs=((s^2+potential)zf[R]/speed^2-D[Log[speed],R]zf'[R])/.tov;
+waveRules={zf'''[R]->((D[waveRhs,R]/.tov)/.zf''[R]->waveRhs),zf''[R]->waveRhs};
+Do[exact["AXIAL_EINSTEIN_"<>ToString[i],Simplify[Together[
+ axQ[[Sequence@@pairs[[i]]]]/.waveRules/.tov],
+ Assumptions->R>2m[R]&&R>0&&Element[ell,Integers]&&ell>=2]],{i,10}];
+Print["AXIAL=PASS Z_,rstar rstar-(s^2+Vax)Z=0; delta j=0 for s!=0"],
+
+"zero",
+(* Zero-frequency coefficient limit, local constraints and stationary
+   circular metric Frechet derivative. Reuse the full cached variation. *)
+sphericalSetup[];
+aa0=Exp[2nuF[r,theta]];bb0=Exp[2psiF[r,theta]];cc0=Exp[2alphaF[r,theta]];w0=omegaF[r,theta];
+changes={dnuF[r,theta],dpsiF[r,theta],dalphaF[r,theta],dwF[r,theta]};
+stationaryTensor={{-2aa0 changes[[1]]+2w0^2 bb0 changes[[2]]+2w0 bb0 changes[[4]],0,0,
+ -bb0 changes[[4]]-2w0 bb0 changes[[2]]},
+ {0,2cc0 changes[[3]],0,0},{0,0,2r^2 cc0 changes[[3]],0},
+ {-bb0 changes[[4]]-2w0 bb0 changes[[2]],0,0,2bb0 changes[[2]]}};
+fieldPullback=Thread[Flatten[ordinaryJets[qField[#][r,theta]]& /@ Range[10]]->
+ Flatten[ordinaryJets /@ (stationaryTensor[[Sequence@@#]]& /@ pairs)]];
+backgroundJets=Flatten[ordinaryJets[#[r,theta]]& /@ bFunctions];
+changeJets=Flatten[ordinaryJets /@ changes];
+familyRules=Thread[backgroundJets->backgroundJets+eps changeJets];
+familyDerivative=D[einsteinBackground/.familyRules,eps]/.eps->0;
+Do[exact["STATIONARY_METRIC_"<>ToString[i],
+ ((einsteinChange/.s->0/.fieldPullback)-familyDerivative)[[Sequence@@pairs[[i]]]]],{i,10}];
+(* Continuity and phi Euler become s times the local integrated constraints.
+   The latter are imposed at s=0, never inferred by cancelling s there. *)
+continuity=s db[x,y]+D[bet[x,y]s xr[x,y],x]+D[bet[x,y]s xy[x,y],y];
+localBaryon=db[x,y]+D[bet[x,y]xr[x,y],x]+D[bet[x,y]xy[x,y],y];
+exact["BARYON_TIME_INTEGRATION",continuity-s localBaryon];
+angular=s dj[x,y]+s xr[x,y]D[jj[x,y],x]+s xy[x,y]D[jj[x,y],y];
+localAngular=dj[x,y]+xr[x,y]D[jj[x,y],x]+xy[x,y]D[jj[x,y],y];
+exact["ANGULAR_TIME_INTEGRATION",angular-s localAngular];
+stationaryEuler={D[dE[x,y],x]+jj[x,y]D[dOm[x,y],x],
+ D[dE[x,y],y]+jj[x,y]D[dOm[x,y],y]};
+exact["UNIFORM_STATIONARY_CURL",D[stationaryEuler[[2]],x]-D[stationaryEuler[[1]],y]-
+ (D[jj[x,y],x]D[dOm[x,y],y]-D[jj[x,y],y]D[dOm[x,y],x])];
+secular=t(dOm[x,y]+xr[x,y]D[om0[x,y],x]+xy[x,y]D[om0[x,y],y])+chi[jj[x,y]];
+exact["SECULAR_AZIMUTH_KINEMATICS",D[secular,t]-xr[x,y]D[om0[x,y],x]-
+ xy[x,y]D[om0[x,y],y]-dOm[x,y]];
+Print["ZERO=PASS local displacement constraints and circular even metric derivative; no unrestricted kernel equivalence"],
+
+_,Print["USAGE=stage|bianchi|symbol|fluid|radial|polar|axial|zero"];Exit[2]
 ];
 ClearSystemCache[];
 Print["EXACT_IDENTITIES=",Length[zeros]," SECTION=",section," RESULT=PASS"];
