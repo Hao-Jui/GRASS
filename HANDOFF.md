@@ -1,5 +1,30 @@
 # Development handoff
 
+## 2026-11-15 — Owner rulings: m=0 neutral metric tangent = finite-difference tangent of the discrete equilibrium map; step 0 funded
+
+Rulings: (A) the m=0 neutral solver takes its metric tangent from the
+finite-difference tangent of the discrete equilibrium map (existing private
+apply_jacobian_fd, relaxation_mod.f90:378), NOT from a collocated linearized
+Einstein solve through linearized_ricci. Consequence: the neutral and the
+general-frequency solvers share fluid rows, basis, overlap and boundary bodies,
+not the metric solve. (B) Step 0 of the joint plan funded: byte-identical
+refactor exposing shared bodies under src/neutral (geometry split from
+prepare_stationary_point, stress perturbation, field_jets + banded route,
+overlap algebra). Dependency one-way: src/qnm/quasiradial -> src/neutral.
+Joint plan (dispatcher proposal, steps 1-4 NOT funded): 1 fluid rows written
+once with frequency parameter s (neutral s=0, QNM s=-i omega); 2 neutral solver
+(residual adapter, 3->4 potential packing, local dOmega in
+update_angular_velocity, bordered solve; radial dM/de_c=0 then Takami);
+3 QNM staged (l=0 interior, nonrotating l=2 outgoing, rotating); 4 permanent
+cross-check QNM rows at s=0 = neutral rows. Estimate only: rotating QNM banded
+complex LU ~4 GiB at 401 x 16.
+Dispatcher narrowing of step 0, not owner-ruled: complex-kind variants, zgb*
+interfaces and m=0 trial functions are left to the first lane that calls them.
+Lane: Opus, brief ~/.celephais/briefs/brief_m0_extract_opus_20261115.md, main
+checkout, own build dir build-extract/. Acceptance turn launched; no edits yet.
+Note: other sessions' Codex lanes are active in this checkout (docs/wolfram/
+records commits on dev, e.g. 3f05190); the lane commits explicit paths only.
+
 ## 2026-11-15 — General-frequency m=0 derivation lane complete: interior operator derived; curved outgoing zero-frequency limit conditional
 
 Lane (Codex sol xhigh, brief_m0_general_omega_sol_20261115.md), commits 2937082,
