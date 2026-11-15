@@ -371,7 +371,22 @@ exact["SECULAR_AZIMUTH_KINEMATICS",D[secular,t]-xr[x,y]D[om0[x,y],x]-
  xy[x,y]D[om0[x,y],y]-dOm[x,y]];
 Print["ZERO=PASS local displacement constraints and circular even metric derivative; no unrestricted kernel equivalence"],
 
-_,Print["USAGE=stage|bianchi|symbol|fluid|radial|polar|axial|zero"];Exit[2]
+"parity",
+(* Stationary (t,phi)->(-t,-phi) parity, generic rotating background.
+   Four mixed orbit/meridian components are odd. Neither the circular
+   restriction nor a spherical background is substituted into this test. *)
+sphericalSetup[];
+oddIndices={2,3,7,9}; evenIndices=Complement[Range[10],oddIndices];
+killFields[indices_]:=Thread[Flatten[ordinaryJets[qField[#][r,theta]]& /@ indices]->
+ ConstantArray[0,6 Length[indices]]];
+evenMetricChange=einsteinChange/.s->0/.killFields[oddIndices];
+oddMetricChange=einsteinChange/.s->0/.killFields[evenIndices];
+exact["STATIONARY_EINSTEIN_PARITY",Join[
+ (evenMetricChange[[Sequence@@pairs[[#]]]]& /@ oddIndices),
+ (oddMetricChange[[Sequence@@pairs[[#]]]]& /@ evenIndices)]];
+Print["PARITY=PASS four odd and six even metric components decouple at s=0"],
+
+_,Print["USAGE=stage|bianchi|symbol|fluid|radial|polar|axial|zero|parity"];Exit[2]
 ];
 ClearSystemCache[];
 Print["EXACT_IDENTITIES=",Length[zeros]," SECTION=",section," RESULT=PASS"];

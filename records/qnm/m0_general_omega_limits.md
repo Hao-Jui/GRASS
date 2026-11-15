@@ -130,3 +130,71 @@ Step-2 falsifiers (checked): nonzero radial operator difference, a generic-l
 Einstein/fluid residual, or vanishing rotating sign-mutation counterterm.
 None occurred. The script also contains the queued step-3 coefficient test;
 its result is not inferred from the spherical checks.
+
+## 3. Constrained zero-frequency limit
+
+The retained operator has no negative powers of s, so its coefficient limit
+exists. For bounded xi, v=s xi tends to zero. Its two conserved local rows
+remain `delta beta=-partial_A(beta xi^A)` and
+`delta j=-xi^A partial_A j0`; do not replace them at s=0 by 0=0. Uniform
+rotation leaves `d(delta E)+j0 d(delta Omega)=0`, and its curl is exactly
+`dj0 wedge d(delta Omega)`. For a differential equilibrium law the extra
+`delta j dOmega0` survives. This agrees with the LOCAL system in
+`records/neutral/m0_fixed_nj.md:64--107`, not an unconditional fixed-N(j)
+reduction. That record's regular connected fibers, component constraints,
+period conditions and smooth critical/surface extension hypotheses are
+required wherever delta Omega=g(j0) or the converse from fixed N(J) is used.
+At j0=0 retain Delta j=0 locally; an aggregate distribution constraint is weaker.
+
+The script varies the arbitrary rotating four-potential background family:
+delta nuF,delta psiF,delta alphaF,delta wF. All ten components of the full
+time-dependent delta G_ab at s=0 equal the derivative of G_ab of that family,
+exactly. This compares the physical Einstein equations Q=0 in a circular
+representative, not the coordinate Lorenz-reduced rows with C omitted.
+Stationary even spatial r-theta components admit isothermal meridional
+coordinates locally; two meridional coordinate choices reduce six even
+metric components to the four-potential representative. A global smooth
+gauge chart is an additional coordinate assumption, not a CAS identity.
+
+For stationary Eulerian fields the azimuthal displacement is
+
+    xi^phi=t[delta Omega+xi^A partial_A Omega0]+chi(j0).
+
+Uniform rotation gives t delta Omega+chi(j0). The exact kinematic identity
+`partial_t xi^phi-xi^A partial_A Omega0=delta Omega` is checked. No Fourier
+xi^phi divided by s is introduced: its apparent 1/s would just encode this
+secular label drift. Compare physical solutions modulo relabelings eta with
+`div(beta eta)=0`, `eta.grad j0=0`, zero material normal flux. Cold circulation
+also restricts eta^phi locally to chi(j0), as in the neutral record. Holding
+an arbitrary azimuthal label function fixed is not a new physical condition.
+
+At s=0 the discrete reversal (t,phi)->(-t,-phi) separates four odd metric
+components (tr,t-theta,r-phi,theta-phi) from six even components. The `parity`
+section checks both off-diagonal Einstein blocks vanish on a generic rotating
+background. For bounded xi the odd meridional velocity vanishes; the even
+thermodynamic/Delta j rows contain no odd metric term, and s delta q_A drops
+out. Under regular simply connected circularity assumptions the remaining
+stationary odd mixed metric fields are coordinate choices. Possible stationary
+meridional currents with xi diverging as 1/s are outside this bounded even
+limit, not incorrectly identified with neutral circular tangents.
+
+Thus equality here is the constrained bounded stationary EVEN physical system
+modulo coordinates/relabelings. It is not equality of unrestricted kernels:
+stationary charges, relabelings and vorticity sectors can appear at s=0, and
+residual Lorenz-vector resonances still require explicit C=0 and quotienting.
+The exterior small-frequency radiation comparison is derived in the boundary
+continuation; the far-field 1/(omega R) expansion cannot supply it termwise.
+
+Command: `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 6 wolfram/egal_m0_general_omega.wl zero`.
+Key output `STATIONARY_METRIC_1=0` through `_10=0`, both local time-integration
+identities, `UNIFORM_STATIONARY_CURL=0`, `SECULAR_AZIMUTH_KINEMATICS=0`;
+`EXACT_IDENTITIES=14`, exit 0, PID 41392. 2.03 s wall, 0.07 s wrapper CPU,
+93749248 B launcher RSS; tree peak missed by 2 s sampler, 0 swaps.
+Falsifier checked: a surviving stationary metric counterterm or singular
+coefficient in the retained rows. None found; no variable change is needed.
+
+Command: `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 6 wolfram/egal_m0_general_omega.wl parity`.
+`STATIONARY_EINSTEIN_PARITY={0,0,0,0,0,0,0,0,0,0}`, exit 0, PID 41632;
+2.04 s wall, 1.19 s wrapper CPU, 188760064 B launcher RSS, tree sampler
+missed the short kernel, 0 swaps. This is a separate parity identity,
+not a repeat of the stationary family derivative.
