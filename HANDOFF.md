@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-14 — Static-tide desk check: neutral gauge at Omega=0 gives k2 with O(C^2) error; no code change
+
+Question: can the zero-frequency operator serve static tides (A c = b_tidal
+instead of A c = 0)? Checked only the nonrotating limit of the metric gauge
+(stationary_metric_mod.f90:191-216: h_tt=+2h g_tt, h_ij=-2h g_ij, i.e.
+H0=H2=K=H; tt equation retained, stationary_f_mode_mod.f90:211,234).
+`wolfram/verify_static_tide_limit.wls` (6 s, peak 259 MiB, exit 0):
+- Exact route reproduces Hinderer: H0=H2, K'=H'+H nu', master ODE (PASS);
+  exterior series+matching vs her closed-form k2, max rel 1.7e-10.
+- Code gauge: H''_code - H''_exact = -nu'^2 H (the exact ODE's +nu'^2 H term is
+  absent). Omitted r-theta equation = H nu'/2, not zero.
+- n=1 polytrope (p=rho^2, e=rho+p), C -> k2_code/k2_exact-1:
+  0.0189 5.5e-4; 0.0513 0.44%; 0.0892 1.50%; 0.146 4.92%; 0.182 8.98%
+  (1.5-2.7 x C^2, coefficient rising). C=2.0e-4: 5.9e-8. No log term in the
+  truncated exterior, so the growing/decaying split is unambiguous at Omega=0.
+Reading (mine): a forced solve on the existing operator would give a Love number
+biased high by ~5-9% at neutron-star compactness; certified k2 needs K as a
+second metric function plus the r-theta equation. Scope: Omega=0, l=2, static,
+one EOS; assumes the Omega->0 limit of the m=2 system is this static problem
+(Euler inversion is refused at Omega<=0, stationary_metric_mod.f90:36) — not
+checked. Nothing implemented. Reopen when a tidal application is requested:
+first decision is one-field (biased, cheap) versus adding K.
+
 ## 2026-11-14 — Neutral acceptance by trial-enrichment estimate (9de2c64); MPA1 m=2, Mb=2 accepted
 
 Acceptance (`neutral_constraint_mod.finish_neutral_constraint`) is now: projected
