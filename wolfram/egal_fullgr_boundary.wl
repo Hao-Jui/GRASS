@@ -143,6 +143,37 @@ exact["B7_STRATIFIED_BAD_PRESSURE",
  (1+grav qFirst(a0-nn)/ss)-nn/a0];
 Print["B2=PASS regular branch conditional on stated smoothness/noncharacteristic assumptions"];
 Print["B7=PASS nonregular branches have divergent displacement/nonzero pressure limit"],
+"B3",
+(* Cartesian coframes e_+=dX+i dY and e_-=dX-i dY.
+   Their cylindrical factors carry spin +/-1. No connection is needed. *)
+dx=Cos[ph]dr-rho Sin[ph]dph;
+dy=Sin[ph]dr+rho Cos[ph]dph;
+exact["B3_PLUS_COFRAME",TrigToExp[dx+I dy]-Exp[I ph](dr+I rho dph)];
+exact["B3_MINUS_COFRAME",TrigToExp[dx-I dy]-Exp[-I ph](dr-I rho dph)];
+plus=(htR-I htP/rho)/2;minus=(htR+I htP/rho)/2;
+exact["B3_VECTOR_RECONSTRUCTION",{plus+minus-htR,I rho(plus-minus)-htP}];
+pp=(hRR-hPP/rho^2-2I hRP/rho)/4;
+pm=(hRR+hPP/rho^2)/4;
+mm=(hRR-hPP/rho^2+2I hRP/rho)/4;
+exact["B3_TENSOR_RECONSTRUCTION",{pp+2pm+mm-hRR,
+ rho^2(-pp+2pm-mm)-hPP,I rho(pp-mm)-hRP}];
+cartMonomial=(xx+I sign yy)^kk;
+azimuthDerivative=-yy D[cartMonomial,xx]+xx D[cartMonomial,yy];
+exact["B3_POSITIVE_CARTESIAN_MODE",(azimuthDerivative-I sign kk cartMonomial)/.sign->1];
+exact["B3_NEGATIVE_CARTESIAN_MODE",(azimuthDerivative-I sign kk cartMonomial)/.sign->-1];
+exact["B3_TOTAL_M",I(sign kk+spin)cartMonomial-I mode cartMonomial/.
+ mode->spin+sign kk];
+exact["B3_REGULAR_POWER_PAIR",power^2-(mode-spin)^2-
+ (power-mode+spin)(power+mode-spin)];
+exact["B3_INTEGER_PARITY",FullSimplify[(-1)^(-kk)-(-1)^kk,Element[kk,Integers]]];
+(* m=0 table is a known input; check the helicity form reduces to it. *)
+m0Vector={rho ap+rho am,I rho(rho ap-rho am)};
+exact["B3_M0_VECTOR_ORDERS",m0Vector-{rho(ap+am),I rho^2(ap-am)}];
+m0Tensor={rho^2 app+2apm+rho^2 amm,
+ rho^2(-rho^2 app+2apm-rho^2 amm),I rho(rho^2 app-rho^2 amm)};
+exact["B3_M0_ELEMENTARY_FLATNESS",m0Tensor[[1]]-m0Tensor[[2]]/rho^2-
+ 2rho^2(app+amm)];
+Print["B3=PASS ten metric and one potential smooth coefficient functions before equations/gauge"],
 _,Print["BOUNDARY_REQUEST=FAIL unknown section"];Exit[2]
 ];
 ClearSystemCache[];
