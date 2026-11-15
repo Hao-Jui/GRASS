@@ -17,6 +17,10 @@ shooting solver. It is not a separate task or standalone equilibrium driver.
 Current scope is the m>0 nonaxisymmetric f-mode solver. The owner deferred
 all m=0 derivation and implementation until that solver is complete and
 validated; retain the axisymmetric requirements below for that later work.
+Owner ruling 2026-11-15: the deferral is lifted for the zero-frequency m=0
+neutral point formulated as a fixed-N(j) linearized equilibrium (derivation
+lane only, see HANDOFF.md); implementation and the general-frequency m=0
+operator remain outside this plan's active scope.
 
 ## Module boundary
 

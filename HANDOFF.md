@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-15 — Owner ruling: m=0 reopened as fixed-N(j) linearized equilibrium; three operators
+
+Ruling: the m=0 deferral (2026-11-13 entry, docs/neutral_modes_plan.md) is lifted
+for the zero-frequency formulation only: m=0 neutral point = tangent of the
+stationary circular equilibrium system (existing four-potential gauge) under
+baryon conservation and Delta(h u_phi)=0, candidate reduction delta N(j)=0 with
+delta Omega = g(j0). Zero frequency is built in; the owner rejects locating the
+neutral point from a general omega!=0 operator (precision). Three operators are
+intended: m>0 neutral (exists, src/neutral/nonaxisymmetric), m=0 neutral
+(src/neutral), general omega m=0 (separate section, to be derived by the owner;
+location not yet ruled). All neutral solvers stay in src/neutral.
+Dispatched: Codex sol xhigh derivation lane, brief
+~/.celephais/briefs/brief_m0_neutral_nj_sol_20261115.md, base a48bd29, symbolic
+identities + read-only code survey, no Fortran. Acceptance turn launched
+read-only; nothing derived, verified or run yet.
+Unverified assumptions in the brief: the reduction to delta N(j)=0; that the
+four-potential gauge avoids the SF98 non-ellipticity that paused the rotating
+six-field work; that the Picard/Anderson equilibrium route can supply a tangent
+consistent with the discrete background (no Jacobian exists today).
+Scope limit: no implementation authorised; the plan's branch-identity
+requirement (continuation from the nonrotating radial F mode) is not yet ruled
+on for a tangent-only detector.
+
 ## 2026-11-15 — Static tide: surface-node defect fixed; k2 benchmark at four compactness values; paper section written
 
 Defect (4cdb763): stationary_f_mode_mod.f90 solve_static_tide took the fluid
