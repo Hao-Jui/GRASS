@@ -104,7 +104,72 @@ zeros["B_SURFACE_DENSITY_SCALING"] = FullSimplify[surfaceDensity-4 gap^(3/2)/3,g
 zeros["B_SURFACE_DENSITY_LIMIT"] = Limit[surfaceDensity,gap->0,Direction->"FromAbove"];
 counterterms["B_INVERSE_SURFACE_DENSITY"] = FullSimplify[1/surfaceDensity,gap>0];
 Print["B_VERDICT=forward exact; converse conditional; weak zero-rotation reduction REFUTED"],
-"C", Print["C_NOT_YET_IMPLEMENTED"]; Exit[2]
+"C",
+(* C. Radial, smooth cold TOV family, areal r and lapse exp(nu), G=c=1.
+   e=epsilon(p), same EOS for the equilibrium and perturbation.
+   No nonspherical uniqueness or radial-branch identification is assumed. *)
+k = (mv+4 Pi r^3 pv)/(r (r-2 mv));
+km = (1+8 Pi r^2 pv)/(r-2 mv)^2;
+kp = 4 Pi r^2/(r-2 mv);
+zeros["C_TOV_K_M"] = Simplify[D[k,mv]-km];
+zeros["C_TOV_K_P"] = Simplify[D[k,pv]-kp];
+rhs = {4 Pi r^2 ee[pv],-(ee[pv]+pv) k,k};
+linearRhs = {4 Pi r^2 ee'[pv] dpv,
+ -((1+ee'[pv]) k+(ee[pv]+pv) kp) dpv-(ee[pv]+pv) km dmv,
+ km dmv+kp dpv};
+frechet = D[rhs /. {mv->mv+eps dmv,pv->pv+eps dpv},eps]/.eps->0;
+zeros["C_DIFFERENTIATED_TOV_RHS"] = Simplify[Total[(frechet-linearRhs)^2]];
+(* Differentiate a family residual directly, so a tangent solves the
+   homogeneous linearized ODE at EVERY central density before constraints. *)
+family = {mass[r,central],press[r,central],nu[r,central]};
+familyRhs = rhs /. {mv->family[[1]],pv->family[[2]]};
+familyResidual = D[family,r]-familyRhs;
+tangentResidual = D[D[family,central],r] -
+ (linearRhs /. {mv->family[[1]],pv->family[[2]],
+  dmv->D[family[[1]],central],dpv->D[family[[2]],central]});
+zeros["C_TOV_FAMILY_TANGENT"] = Simplify[Total[
+ (D[familyResidual,central]-tangentResidual)^2]];
+(* Cold thermodynamics dn/n=de/(e+p) and the hydrostatic first integral. *)
+arad = (1-2 mass[r]/r)^(-1/2);
+lapse = Exp[nu[r]];
+muInfinity = lapse (ed[r]+press[r])/number[r];
+tovRules = {mass'[r]->4 Pi r^2 ed[r],
+ nu'[r]->(mass[r]+4 Pi r^3 press[r])/(r (r-2 mass[r])),
+ press'[r]->-(ed[r]+press[r]) (mass[r]+4 Pi r^3 press[r])/(r (r-2 mass[r])),
+ number'[r]->number[r] ed'[r]/(ed[r]+press[r])};
+assumptions = r>0 && r>2 mass[r] && number[r]>0 && ed[r]+press[r]>0;
+zeros["C_REDSHIFTED_CHEMICAL_POTENTIAL"] = FullSimplify[
+ D[muInfinity,r]/.tovRules,assumptions];
+zeros["C_LAPSE_RADIAL_FACTOR"] = FullSimplify[
+ D[lapse arad,r]-4 Pi r (ed[r]+press[r]) lapse arad^3 /.tovRules,assumptions];
+deltaB = 4 Pi r^2 (number[r] ded[r]/(ed[r]+press[r]) arad+
+ number[r] arad^3 dm[r]/r);
+firstLawDensity = muInfinity deltaB - D[lapse arad dm[r],r];
+zeros["C_FIRST_LAW_DENSITY"] = FullSimplify[
+ firstLawDensity /.tovRules /. dm'[r]->4 Pi r^2 ded[r],assumptions];
+(* At p(R)=0, exterior matching gives L(R) A(R)=1. Include moving surface. *)
+surfaceDifference = 4 Pi rr^2 es deltaR-
+ ls (es+ps)/ns (4 Pi rr^2 ns as deltaR);
+zeros["C_MOVING_SURFACE_FIRST_LAW"] = Simplify[
+ surfaceDifference /. ls->1/as /. ps->0];
+(* delta N=N_c delta ec and M_c=muInfinity N_c. Amplitude delta ec is
+   nonzero; muInfinity finite positive. This is a kernel criterion, not a
+   numerical EOS extremum or a claim that every extremum belongs to F. *)
+zeros["C_FIXED_N_KNOWN_ANSWER"] = Simplify[
+ nc amplitude - mc amplitude/mu /. mc->mu nc,mu>0];
+zeros["C_ROOT_EQUIVALENCE"] = Boole[! TrueQ[FullSimplify[
+ Equivalent[nc amplitude==0,mc==0]/.mc->mu nc,
+ Element[{nc,mu,amplitude},Reals] && mu>0 && amplitude!=0]]];
+(* A simple turning point has a signed N_c residual; a double zero need not. *)
+zeros["C_SIMPLE_ROOT_SIGN"] = FullSimplify[
+ (D[slope (central-cstar)/mu,central] /.central->cstar) - slope/mu,
+ mu>0];
+(* The dropped-constraint variant already has the family tangent above;
+   its uncancelled baryon residual is generically nonzero. *)
+counterterms["C_DROPPED_CONSTRAINT_REFUSAL"] = nc amplitude;
+Print["C_VERDICT=radial constrained tangent iff dM/dec=0 under stated hypotheses"],
+
+_, Exit[2]
 ];
 KeyValueMap[(Print[#1,"=",InputForm[#2]]; If[#2 =!= 0,Exit[1]])&,zeros];
 KeyValueMap[(Print[#1,"=",InputForm[#2]]; If[#2 === 0,Exit[1]])&,counterterms];

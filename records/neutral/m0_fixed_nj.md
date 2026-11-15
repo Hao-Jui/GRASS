@@ -107,3 +107,36 @@ Key output: `EXACT_ZEROS=11 COUNTERTERMS=3`, `IDENTITY_B=PASS`, exit 0;
 counterterms `1-2*q`, `x-1/2`, `3/(4*gap^(3/2))`; kernel PID 14771.
 2.03 s wall, 0.07 s CPU, maximum RSS 93,847,552 bytes, 0 swaps;
 wrapper sampled peak 0 MiB (same short-run limitation); pgrep empty.
+
+## C — Nonrotating radial known answer
+
+PASS for the displacement form in the radial sector of a smooth cold TOV
+family locally parameterized by e_c, with fixed EOS, lapse at infinity and
+regular material surface. This does not prove nonspherical static uniqueness.
+In areal radius, K=(m+4 pi r^3 p)/[r(r-2m)],
+`m'=4 pi r^2 e(p)`, `p'=-(e+p)K`, `nu'=K`.
+The script differentiates all three rows, including
+K_m=(1+8 pi r^2 p)/(r-2m)^2, K_p=4 pi r^2/(r-2m).
+Differentiating the family gives a homogeneous tangent at every e_c before
+the baryon constraint; central delta e_c fixes its nonzero amplitude.
+
+The first law is derived, not merely substituted: let A=(1-2m/r)^(-1/2),
+L=exp(nu), mu_inf=L(e+p)/n>0. Cold dn/n=de/(e+p) and TOV give
+`mu_inf'=0`, `(LA)'=4 pi r(e+p) LA^3`, and exactly
+`mu_inf delta(4 pi r^2 n A)=(LA delta m)'`.
+Center regularity removes the lower term; exterior matching gives LA(R)=1.
+Moving-surface terms also cancel at p(R)=0, so delta M=mu_inf delta N.
+Local uniqueness of the regular spherical ODE family, modulo lapse gauge,
+makes every radial equilibrium tangent proportional to partial_e_c.
+Thus nontrivial constrained radial tangent iff N_c=0 iff M_c=0.
+Dropping delta N=0 admits that tangent at EVERY e_c; its refused baryon
+residual is `N_c delta e_c`, not identically zero. The first simple maximum
+connected to a stable radial seed identifies F; higher extrema need branch
+tracking. This qualification preserves `docs/neutral_modes_plan.md:266`.
+At a simple maximum N_c=M_c/mu_inf changes sign; no simple-crossing claim
+is made for degenerate extrema. No numerical EOS or mode was measured.
+
+Command: `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 4 wolfram/egal_m0_neutral.wl C`.
+Key output: `EXACT_ZEROS=11 COUNTERTERMS=1`, `IDENTITY_C=PASS`, exit 0;
+counterterm `amplitude*nc`; kernel PID 16324. 2.02 s wall, 0.07 s CPU,
+maximum RSS 93,798,400 bytes, 0 swaps; wrapper sampled 0 MiB as above.
