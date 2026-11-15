@@ -71,6 +71,7 @@ contains
   end subroutine shoot_sequence
 
   subroutine shoot_single()
+    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
     use analysis_mod, only: solution_properties
     use eos_mod, only: n0_at_h, e_at_h
     use para_mod, only: h_center, r_ratio, output, shooting, &
@@ -81,7 +82,7 @@ contains
     use miscellaneous_mod, only: print_converged_block
     integer :: it
     logical :: neutral_accepted, neutral_active
-    real(wp) :: er_best
+    real(wp) :: er_best, axis_sensitivity, unit_step(2), rep_plus, rep_minus, hc_unused
     integer  :: n_stall
     integer, parameter :: STALL_LIMIT = 8
     real(wp), parameter :: STALL_TOL = 1.e-6_wp
@@ -115,7 +116,16 @@ contains
         ! Certify that refreshed background before accepting the neutral model.
         output=.true.
         call rotation_solver; call solution_properties
-        call finish_neutral_constraint(neutral_accepted)
+        ! d r_ratio/dR at fixed mass target: Newton Jacobian column for R, mapped from x(2) to r_ratio.
+        axis_sensitivity = ieee_value(0._wp, ieee_quiet_nan)
+        if (solver_state%has_jacobian) then
+          if (solve_linear(solver_state%J, [0._wp, 1._wp], unit_step)) then
+            call from_solver_coords(x+[0._wp, 1.e-6_wp], hc_unused, rep_plus)
+            call from_solver_coords(x-[0._wp, 1.e-6_wp], hc_unused, rep_minus)
+            axis_sensitivity = unit_step(2)*(rep_plus-rep_minus)/2.e-6_wp
+          end if
+        end if
+        call finish_neutral_constraint(neutral_accepted, axis_sensitivity)
         output=.false.
         if (neutral_accepted) exit
         it=it+1

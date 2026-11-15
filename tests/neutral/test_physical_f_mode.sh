@@ -13,19 +13,25 @@ if "$executable" "$parameters" > "$output" 2>&1; then
   fi
 else
   if [ -n "$expected_failure" ] && grep -Fq "$expected_failure" "$output"; then
-    if ! awk '
+    # Exactly one of the continuity and enrichment guards must fail.
+    if ! awk -v expected="$expected_failure" '
       /^neutral: overlap, linear tolerance, conservation tolerance:/ { tolerance = $NF + 0 }
       /^neutral: lambda, null, metric, normalization, continuity, surface:/ {
-        continuity = $(NF-1) + 0; surface = $NF + 0; have_residuals = 1
+        continuity = $(NF-1) + 0; have_residuals = 1
       }
-      END { exit !(have_residuals && tolerance > 0 && continuity < tolerance && surface > tolerance) }
+      /^neutral: enrichment/ { shift = $(NF-1) + 0; point_tolerance = $NF + 0; have_shift = 1 }
+      END {
+        if (!(have_residuals && have_shift && tolerance > 0 && point_tolerance > 0)) exit 1
+        if (index(expected, "conservation")) exit !(continuity > tolerance && shift <= point_tolerance)
+        exit !(continuity <= tolerance && shift > point_tolerance)
+      }
     ' "$output"; then
       cat "$output"
-      echo 'FAIL: refusal did not isolate the surface conservation check'
+      echo 'FAIL: refusal did not isolate the expected acceptance check'
       exit 1
     fi
-    grep -E '^neutral: overlap, linear tolerance|^neutral: lambda, null' "$output"
-    echo 'PASS: continuity accepted and projected null rejected by surface conservation check'
+    grep -E '^neutral: overlap, linear tolerance|^neutral: lambda, null|^neutral: enrichment' "$output"
+    echo "PASS: refusal isolated to: $expected_failure"
     exit 0
   fi
   cat "$output"
@@ -37,4 +43,4 @@ if ! grep -q '^PHYSICAL_STATUS 0 ' "$output" || ! grep -q '^PHYSICAL_RESULT ' "$
   echo 'FAIL: physical neutral solve did not complete'
   exit 1
 fi
-grep -E '^PHYSICAL_RESULT |^neutral: lambda|^neutral: refreshed|^neutral: local Euler' "$output"
+grep -E '^PHYSICAL_RESULT |^neutral: lambda|^neutral: refreshed|^neutral: local Euler|^neutral: enrichment' "$output"

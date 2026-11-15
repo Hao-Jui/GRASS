@@ -24,7 +24,8 @@ program physical_f_mode_driver
   logical :: do_shoot=.false.
   real(wp) :: target_mass=0._wp
   namelist /f_mode_test/ SDIV,MDIV,j_max,k_max,m_mode,epsilon_bar,axis_ratio,mode_file,reference_coefficients,do_shoot,target_mass, &
-    reference_file,N_poly,K_geo,polytrope_file,expected_tw,expected_omega,benchmark_tol,equilibrium_repeats,neutral_conservation_tol
+    reference_file,N_poly,K_geo,polytrope_file,expected_tw,expected_omega,benchmark_tol,equilibrium_repeats,neutral_conservation_tol, &
+    neutral_point_tol
 
   call get_command_argument(1,parameter_file)
   open(newunit=unit,file=trim(parameter_file),status='old',action='read',iostat=ios)

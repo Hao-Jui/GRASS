@@ -24,6 +24,8 @@ module stationary_f_mode_mod
     real(wp) :: einstein_defect(4,4) = huge(1._wp), continuity_residual = huge(1._wp)
     real(wp) :: surface_residual = huge(1._wp)
     real(wp) :: euler_residual = huge(1._wp)
+    real(wp) :: point_residuals(2) = huge(1._wp), point_shift = huge(1._wp)
+    integer :: point_trials(2) = -1
     real(wp) :: surface_density_fraction = huge(1._wp)
     real(wp) :: hc, rep, Omega, model_mass, model_baryon_mass, kinetic_binding
     integer :: m_mode, n_s, n_mu, j_max, k_max, factorizations = 0
@@ -373,7 +375,8 @@ contains
     real(wp), allocatable :: h_jets(:,:,:,:), L_jets(:,:,:,:), jets(:,:,:), gx(:), gw(:), &
       ee(:), pp(:), cs2(:), ut(:), uphi(:), volume(:), U(:,:), Ur(:,:), Utheta(:,:), &
       vr(:,:), vtheta(:,:), vphi(:,:), huu(:,:), trace_h(:,:), energy_matrix(:,:), gram(:,:), &
-      weight(:), reference(:), surface_values(:,:), surface_U(:,:), surface_trials(:,:,:), surface_rows(:,:), &
+      weight(:), reference(:), surface_values(:,:), surface_U(:,:), surface_H(:,:), surface_X(:,:), &
+      surface_trials(:,:,:), surface_rows(:,:), &
       equation_r(:,:), equation_theta(:,:), equation_phi(:,:), &
       combined_r(:), combined_theta(:), combined_phi(:)
     real(wp) :: q(4,6), hj(6), lj(6), uj(6), x, s_surface, rr, norm_u, log_h, hh, tt, sn, guess
@@ -389,7 +392,8 @@ contains
     allocate(h_jets(6,ns,nm,nt), L_jets(6,ns,nm,nt), gx(ns), gw(ns), &
       ee(np), pp(np), cs2(np), ut(np), uphi(np), volume(np), U(np,nt), Ur(np,nt), Utheta(np,nt), &
       vr(np,nt), vtheta(np,nt), vphi(np,nt), huu(np,nt), trace_h(np,nt), surface_values(nt,nm), &
-      surface_U(nt,nm), equation_r(np,nt), equation_theta(np,nt), equation_phi(np,nt))
+      surface_U(nt,nm), surface_H(nt,nm), surface_X(nt,nm), equation_r(np,nt), equation_theta(np,nt), &
+      equation_phi(np,nt))
     euler_residual = 0._wp
     do k = 1, nt
       call field_jets(h_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
@@ -465,8 +469,10 @@ contains
             euler_residual = max(euler_residual, local_euler)
           else
             surface_U(k,j) = uj(1)
-            surface_values(k,j) = uj(1)+0.5_wp*hh+(aimag(velocity(2))*point%grad_log_ut(2)+ &
+            surface_H(k,j) = 0.5_wp*hh
+            surface_X(k,j) = (aimag(velocity(2))*point%grad_log_ut(2)+ &
               aimag(velocity(3))*point%grad_log_ut(3))/point%sigma_ut
+            surface_values(k,j) = surface_U(k,j)+surface_H(k,j)+surface_X(k,j)
           end if
         end do
       end do
@@ -486,8 +492,10 @@ contains
     if (size(reference_coefficients) == nt) reference = matmul(U, reference_coefficients)
     call find_projected_mode(energy_matrix, gram, U, weight, reference, min_overlap, mode, surface_rows)
     if (mode%status /= NEUTRAL_OK) return
+    ! Reported only: Delta ln h relative to the scale of its three cancelling terms.
     surface_residual = sqrt(sum(wm*matmul(mode%coefficients, surface_values)**2)/ &
-      max(sum(wm*matmul(mode%coefficients, surface_U)**2), tiny(1._wp)))
+      max(sum(wm*(matmul(mode%coefficients, surface_U)**2+matmul(mode%coefficients, surface_H)**2+ &
+      matmul(mode%coefficients, surface_X)**2)), tiny(1._wp)))
     combined_r = matmul(equation_r, mode%coefficients)
     combined_theta = matmul(equation_theta, mode%coefficients)
     combined_phi = matmul(equation_phi, mode%coefficients)
@@ -550,9 +558,13 @@ contains
     write(unit,'(A,*(ES24.15,1X))') '# trial coefficients: ', result%mode%coefficients
     write(unit,'(A,6ES24.15)') '# hc, r_ratio, Omega, mass, baryon_mass, T/|W|: ', &
       result%hc, result%rep, result%Omega, result%model_mass, result%model_baryon_mass, result%kinetic_binding
+    write(unit,'(2A)') '# surface = RMS_mu(Delta ln h)/RMS_mu(sqrt(U**2+(H/2)**2+X**2)), X = V.ell/varpi; ', &
+      'reported only'
     write(unit,'(A,7ES24.15)') '# lambda, projected_null, linear, norm, continuity, surface, overlap: ', &
       result%mode%residual, result%mode%null_residual, result%metric_residual, result%normalization_residual, &
       result%continuity_residual, result%surface_residual, result%mode%overlap
+    write(unit,'(A,2I4,3ES24.15)') '# enriched j_max, k_max, scaled residual, enriched residual, ' // &
+      'relative axis-ratio shift: ', result%point_trials, result%point_residuals, result%point_shift
     write(unit,'(A,16ES24.15)') '# Einstein defects (coordinate-scaled component RMS): ', result%einstein_defect
     write(unit,'(A,ES24.15)') '# scaled local Euler residual: ', result%euler_residual
     write(unit,'(A,ES24.15)') '# EOS floor / central energy density: ', result%surface_density_fraction

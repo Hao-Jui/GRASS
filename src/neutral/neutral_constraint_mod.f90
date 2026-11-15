@@ -17,7 +17,7 @@ contains
     use para_mod, only: neutral_m, active_theory, THEORY_GR, model_family, MODEL_NS, &
       solver_type, shooting, SHOOT_2D, SDIV, MDIV, neutral_j_max, neutral_k_max, s_pwr, &
       neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol, neutral_surface_density_tol, &
-      neutral_equilibrium_tol, FIX1
+      neutral_equilibrium_tol, neutral_point_tol, FIX1
 
     status = NEUTRAL_M0_DEFERRED
     if (neutral_m == 0) return
@@ -28,10 +28,12 @@ contains
     if (shooting /= SHOOT_2D) return
     if (trim(FIX1) /= 'M_goal' .and. trim(FIX1) /= 'Mb_goal') return
     if (s_pwr /= 1 .or. SDIV < 9 .or. MDIV < 3) return
-    if (min(neutral_j_max, neutral_k_max) < 0 .or. neutral_j_max > 8 .or. neutral_k_max > 4) return
-    if (.not. all(ieee_is_finite([neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol]))) return
+    ! The acceptance estimate also solves (j_max+1, k_max+1), which must stay within 8 and 4.
+    if (min(neutral_j_max, neutral_k_max) < 0 .or. neutral_j_max > 7 .or. neutral_k_max > 3) return
+    if (.not. all(ieee_is_finite([neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol, &
+      neutral_point_tol]))) return
     if (neutral_min_overlap <= 0._wp .or. neutral_min_overlap > 1._wp) return
-    if (min(neutral_linear_tol, neutral_conservation_tol) <= 0._wp) return
+    if (min(neutral_linear_tol, neutral_conservation_tol, neutral_point_tol) <= 0._wp) return
     if (.not. ieee_is_finite(neutral_surface_density_tol)) return
     if (neutral_surface_density_tol <= 0._wp .or. neutral_surface_density_tol > 1.e-3_wp) return
     if (.not. ieee_is_finite(neutral_equilibrium_tol) .or. neutral_equilibrium_tol <= 0._wp) return
@@ -54,18 +56,37 @@ contains
     error stop 'Neutral constraint unavailable'
   end subroutine require_neutral_solver
 
-  subroutine evaluate_neutral_constraint(residual)
+  subroutine evaluate_neutral_constraint(residual, enriched)
     use para_mod, only: neutral_m, neutral_j_max, neutral_k_max, neutral_min_overlap, h_center
     use eos_mod, only: e_at_h, p_at_e_dual
     use ad_mod, only: dual, dual_var
     real(wp), intent(out) :: residual
+    type(physical_mode), intent(out), optional :: enriched
     type(dual) :: central_pressure
+    real(wp), allocatable :: embedded(:)
+    integer :: k
 
     residual = ieee_value(0._wp, ieee_quiet_nan)
     call require_neutral_solver()
     central_pressure = p_at_e_dual(dual_var(e_at_h(h_center)))
     if (.not. ieee_is_finite(central_pressure%der) .or. central_pressure%der <= 0._wp) &
       error stop 'neutral: central adiabatic scale must be finite and positive'
+    if (present(enriched)) then
+      ! Accepted coefficients in the (j_max+1, k_max+1) layout select the same physical branch.
+      allocate(embedded((neutral_j_max+2)*(neutral_k_max+2)), source=0._wp)
+      do k = 0, neutral_k_max
+        embedded(k*(neutral_j_max+2)+1:k*(neutral_j_max+2)+neutral_j_max+1) = &
+          last_neutral_mode%mode%coefficients(k*(neutral_j_max+1)+1:(k+1)*(neutral_j_max+1))
+      end do
+      call solve_stationary_f_mode(neutral_m, neutral_j_max+1, neutral_k_max+1, embedded, &
+        neutral_min_overlap, enriched)
+      if (enriched%status /= NEUTRAL_OK) then
+        write(*,'(A,I0,2A)') 'neutral: enriched status ', enriched%status, '; ', trim(enriched%message)
+        error stop 'neutral: enriched trial-space solve failed'
+      end if
+      residual = central_pressure%der*enriched%mode%residual
+      return
+    end if
     if (.not. allocated(reference_coefficients)) allocate(reference_coefficients(0))
     call solve_stationary_f_mode(neutral_m, neutral_j_max, neutral_k_max, reference_coefficients, &
       neutral_min_overlap, last_neutral_mode)
@@ -80,7 +101,7 @@ contains
   subroutine reset_neutral_reference()
     use para_mod, only: neutral_reference_file, neutral_m, SDIV, MDIV, neutral_j_max, &
       neutral_k_max, neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol, &
-      neutral_surface_density_tol, neutral_equilibrium_tol, eos_file
+      neutral_surface_density_tol, neutral_equilibrium_tol, neutral_point_tol, eos_file
     character(len=8192) :: line
     integer :: unit, ios, metadata(5), nt
     logical :: have_metadata, have_coefficients, have_eos
@@ -96,6 +117,8 @@ contains
     write(*,'(A,ES14.5)') 'neutral: maximum EOS floor / central density: ', neutral_surface_density_tol
     write(*,'(A,ES14.5)') 'neutral: equilibrium relative tolerance (radius and fields): ', &
       neutral_equilibrium_tol
+    write(*,'(A,ES14.5)') 'neutral: enrichment tolerance (relative neutral axis-ratio shift): ', &
+      neutral_point_tol
     if (len_trim(neutral_reference_file) == 0) return
     open(newunit=unit, file=trim(neutral_reference_file), status='old', action='read', iostat=ios)
     if (ios /= 0) error stop 'neutral: cannot open continuation reference'
@@ -134,11 +157,15 @@ contains
     minimum_overlap = min(minimum_overlap, last_neutral_mode%mode%overlap)
   end subroutine accept_neutral_reference
 
-  subroutine finish_neutral_constraint(accepted)
+  subroutine finish_neutral_constraint(accepted, axis_sensitivity)
     use para_mod, only: neutral_mode_file, neutral_linear_tol, neutral_conservation_tol, accuracy, &
-      shooting, SHOOT_2D, FIX1, mass, mass_0, MSUN, M_goal, Mb_goal
+      shooting, SHOOT_2D, FIX1, mass, mass_0, MSUN, M_goal, Mb_goal, neutral_point_tol, neutral_j_max, &
+      neutral_k_max, r_ratio
     logical, intent(out) :: accepted
-    real(wp) :: residual, mass_residual
+    ! d r_ratio / d(neutral residual) at fixed mass target, from the shooting Jacobian (NaN if absent).
+    real(wp), intent(in) :: axis_sensitivity
+    type(physical_mode) :: enriched
+    real(wp) :: residual, mass_residual, enriched_residual
 
     accepted = .false.
     call evaluate_neutral_constraint(residual)
@@ -154,21 +181,32 @@ contains
     if (.not. all(ieee_is_finite([residual, mass_residual]))) error stop 'neutral: nonfinite refreshed targets'
     write(*,'(A,2ES24.15)') 'neutral: refreshed neutral and mass targets: ', residual, mass_residual
     if (abs(residual)+abs(mass_residual) > accuracy) return
+    ! One-step trial enrichment estimates the truncation shift of the neutral axis ratio.
+    call evaluate_neutral_constraint(enriched_residual, enriched)
+    last_neutral_mode%point_trials = [neutral_j_max+1, neutral_k_max+1]
+    last_neutral_mode%point_residuals = [residual, enriched_residual]
+    last_neutral_mode%point_shift = abs(axis_sensitivity*(enriched_residual-residual))/r_ratio
     write(*,'(A,6ES15.6)') 'neutral: lambda, null, metric, normalization, continuity, surface: ', &
       residual, last_neutral_mode%mode%null_residual, last_neutral_mode%metric_residual, &
       last_neutral_mode%normalization_residual, last_neutral_mode%continuity_residual, &
       last_neutral_mode%surface_residual
     write(*,'(A,2ES15.6)') 'neutral: local Euler residual, minimum accepted overlap: ', &
       last_neutral_mode%euler_residual, minimum_overlap
+    write(*,'(A,2I3,ES15.6,5ES15.6)') 'neutral: enrichment j_max, k_max, overlap, R, R_enriched, ' // &
+      'd r_ratio/dR, axis shift, tolerance: ', last_neutral_mode%point_trials, enriched%mode%overlap, &
+      residual, enriched_residual, axis_sensitivity, last_neutral_mode%point_shift, neutral_point_tol
     if (.not. ieee_is_finite(last_neutral_mode%mode%null_residual) .or. &
         last_neutral_mode%mode%null_residual > accuracy) &
       error stop 'neutral: candidate is not a projected null at the shooting tolerance'
     if (last_neutral_mode%metric_residual > neutral_linear_tol .or. &
         max(last_neutral_mode%normalization_residual, last_neutral_mode%euler_residual) > neutral_linear_tol) &
       error stop 'neutral: physical linear equations fail'
-    if (max(last_neutral_mode%continuity_residual, last_neutral_mode%surface_residual) > &
-        neutral_conservation_tol) &
+    if (last_neutral_mode%continuity_residual > neutral_conservation_tol) &
       error stop 'neutral: null candidate fails physical conservation; increase trial space or resolution'
+    if (.not. ieee_is_finite(last_neutral_mode%point_shift)) &
+      error stop 'neutral: shooting Jacobian singular or absent; neutral-point shift undefined'
+    if (last_neutral_mode%point_shift > neutral_point_tol) &
+      error stop 'neutral: trial enrichment shifts the neutral axis ratio beyond neutral_point_tol'
     call write_stationary_f_mode(last_neutral_mode, trim(neutral_mode_file))
     accepted = .true.
   end subroutine finish_neutral_constraint

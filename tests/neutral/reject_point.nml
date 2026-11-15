@@ -1,0 +1,5 @@
+&f_mode_test
+ epsilon_bar=0.34, axis_ratio=0.811, SDIV=201, MDIV=21, j_max=3, k_max=1,
+ do_shoot=.true.,target_mass=1.75,neutral_point_tol=3.6e-6,mode_file='Cont/neutral_rejected_point.dat',
+ expected_tw=-1,expected_omega=-1,benchmark_tol=0.015
+/

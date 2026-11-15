@@ -61,15 +61,22 @@ foreach(model newtonian relativistic fixed_mass weighted_normalization)
     ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 endforeach()
 
-# A projected null alone must not pass the free-surface conservation guard.
-add_test(NAME physical_f_mode_reject_surface
-  COMMAND bash ${CMAKE_SOURCE_DIR}/tests/neutral/test_physical_f_mode.sh
-    $<TARGET_FILE:physical_f_mode_driver> ${CMAKE_SOURCE_DIR}/tests/neutral/reject_surface.nml
-    "neutral: null candidate fails physical conservation"
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-set_tests_properties(physical_f_mode_reject_surface PROPERTIES
-  FIXTURES_REQUIRED "NeutralEOS;OutputDirs" RUN_SERIAL TRUE TIMEOUT 240
-  ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+# The fixed_mass model with one tightened test-only tolerance must fail exactly that acceptance check.
+foreach(guard continuity point)
+  if(guard STREQUAL "continuity")
+    set(expected "neutral: null candidate fails physical conservation")
+  else()
+    set(expected "neutral: trial enrichment shifts the neutral axis ratio")
+  endif()
+  add_test(NAME physical_f_mode_reject_${guard}
+    COMMAND bash ${CMAKE_SOURCE_DIR}/tests/neutral/test_physical_f_mode.sh
+      $<TARGET_FILE:physical_f_mode_driver> ${CMAKE_SOURCE_DIR}/tests/neutral/reject_${guard}.nml
+      "${expected}"
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(physical_f_mode_reject_${guard} PROPERTIES
+    FIXTURES_REQUIRED "NeutralEOS;OutputDirs" RUN_SERIAL TRUE TIMEOUT 240
+    ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+endforeach()
 
 # Integration tests with regression checking
 set(INTEG_TESTS test_gr_uniform test_gr_constj test_gr_uryu

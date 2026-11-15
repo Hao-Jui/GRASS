@@ -39,8 +39,11 @@ neutral-physical: $(BINDIR)/physical_f_mode_driver $(BINDIR)/neutral_polytrope_t
 	  OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
 	  bash tests/neutral/test_physical_f_mode.sh tests/$(BINDIR)/physical_f_mode_driver tests/neutral/$$model.nml || exit; done
 	@cd .. && OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
-	  bash tests/neutral/test_physical_f_mode.sh tests/$(BINDIR)/physical_f_mode_driver tests/neutral/reject_surface.nml \
+	  bash tests/neutral/test_physical_f_mode.sh tests/$(BINDIR)/physical_f_mode_driver tests/neutral/reject_continuity.nml \
 	  'neutral: null candidate fails physical conservation'
+	@cd .. && OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+	  bash tests/neutral/test_physical_f_mode.sh tests/$(BINDIR)/physical_f_mode_driver tests/neutral/reject_point.nml \
+	  'neutral: trial enrichment shifts the neutral axis ratio'
 
 $(BINDIR)/physical_f_mode_driver: neutral/physical_f_mode_driver.f90 $(LIBGRASS)
 	@mkdir -p $(BINDIR)
