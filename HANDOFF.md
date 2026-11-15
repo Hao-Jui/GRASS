@@ -1,5 +1,39 @@
 # Development handoff
 
+## 2026-11-15 — Ipser & Lindblom 1992 full-GR fluid system reproduced (Eqs. 1-34)
+
+Owner request: continue the full-GR route of ApJ 389, 392 for QNMs; first step =
+reproduce their Section 2. Lane (Codex sol xhigh, brief_il92_fullgr_sol_20261115.md),
+commits 2b1aff7, 8fd56dd, bf1a400, e01c62c, d6f1d5d, 07c5b7b, 66cb841, dba6ae5;
+files records/qnm/il92_full_gr.md (238 lines), il92_full_gr_2.md (220),
+wolfram/egal_il92_full_gr.wl (318) only. Paper scan:
+~/.celephais/briefs/refs/IpserLindblom1992_ApJ389_392.pdf.
+Result (record il92_full_gr.md:202 table): every printed equation 1-11, 13-34
+is an exact symbolic zero against the direct linearisation of nabla_a T^ab = 0,
+u.u = -1 and the Lagrangian EOS (13), on metric (5) with four arbitrary
+potentials, arbitrary differential rotation, A_a != 0, all ten delta g_ab, any
+m and omega. No correction to the printed equations; no background Einstein
+equation used. Eq. 32 last term needs Q^{ba}; Q^{ab} leaves a displayed nonzero
+residual (il92_full_gr_2.md:217). Known answer: static spherical Eqs. 48-52
+recovered (:142). Wrong variant: flipped sign of i gamma q_ac phi^c D_b Omega in
+(20) rejected with nonzero inverse defect (:133). Eq. 33 is what symmetrises the
+meridional block of Q; the 4D Q is not symmetric (il92_full_gr_2.md:147).
+GRASS map (il92_full_gr_2.md:153, GR branch only): nu=(gama+rho)/2,
+zeta=alpha+(gama+rho)/2, IL alpha=ww, B=exp(gama), Omega=omg.
+Dispatcher audit: read both records; reran
+`wolfram_run.sh -m 6 wolfram/egal_il92_full_gr.wl all` -> all IL92_C1..C7 PASS,
+6.08 s wall, 265 MB RSS, 0 swaps; confirmed constraint_mod.f90:29-38 and
+egal_six_field.wl:482. Did NOT audit the script's logic line by line and no
+independent re-derivation was run; the transcription and the proof share one
+reading of the scan (lane compared at 2200 px and found no difference).
+Scope limit: local algebra with rho+p, p Gamma, sigma gamma, det(Q^-1) all
+nonzero. NOT covered: corotation sigma=0, det=0 resonances, surface, axis and
+centre limits, scalar-tensor branch.
+Remaining for the full-GR continuation, not in the paper: explicit delta G_ab
+(Eq. 12 is only stated), metric gauge and residual gauge, centre/axis/surface/
+outgoing boundary conditions. Standing conflict to respect: SF98 gauge paused as
+non-elliptic (entries below); general-omega m=0 lane uses Lorenz gauge.
+
 ## 2026-11-15 — Paper: m=0 neutral formulation written into sec:zf; ket notation for field vectors
 
 Owner request. ~/ptmp/Manuscript/GRASS/main.tex (not committed there):
