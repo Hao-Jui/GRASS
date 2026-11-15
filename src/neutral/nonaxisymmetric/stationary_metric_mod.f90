@@ -5,8 +5,8 @@ module stationary_metric_mod
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
   implicit none
   private
-  public :: stationary_point, prepare_stationary_point, prepare_point_geometry, stationary_response, &
-    trace_reversed_stress, linearized_ricci
+  public :: stationary_point, prepare_stationary_point, prepare_point_geometry, circular_velocity, &
+    stationary_response, trace_reversed_stress, linearized_ricci
 
   type stationary_point
     real(wp) :: g(4,4), gi(4,4), dg(4,4,4), ddg(4,4,4,4)
@@ -51,17 +51,13 @@ contains
     point%u = 0._wp; point%uc = 0._wp; point%grad_log_ut = 0._wp; point%sigma_ut = 0._wp
     if (e+p > 0._wp) then
       if (cs2 <= 0._wp) return
-      norm_u = -(point%g(1,1)+2._wp*Omega*point%g(1,4)+Omega**2*point%g(4,4))
+      call circular_velocity(point%g, point%dg, Omega, norm_u, point%u, point%uc, log_grad)
       if (norm_u <= 0._wp) return
-      point%u = [1._wp, 0._wp, 0._wp, Omega]/sqrt(norm_u)
-      point%uc = matmul(point%g, point%u)
       if (point%static_tide) then
         point%m_mode = m_mode
         status = NEUTRAL_OK
         return
       end if
-      log_grad = 0.5_wp*(point%dg(1,1,:)+2._wp*Omega*point%dg(1,4,:)+ &
-        Omega**2*point%dg(4,4,:))/norm_u
       point%grad_log_ut = log_grad
       do c = 1, 4
         du_cov(:,c) = matmul(point%dg(:,:,c), point%u)+2._wp*point%uc*log_grad(c)
@@ -109,6 +105,18 @@ contains
     point%m_mode = m_mode
     status = NEUTRAL_OK
   end subroutine prepare_stationary_point
+
+  pure subroutine circular_velocity(g, dg, Omega, norm_u, u, uc, grad_log_ut)
+    real(wp), intent(in) :: g(4,4), dg(4,4,4), Omega
+    real(wp), intent(out) :: norm_u, u(4), uc(4), grad_log_ut(4)
+
+    norm_u = -(g(1,1)+2._wp*Omega*g(1,4)+Omega**2*g(4,4))
+    u = 0._wp; uc = 0._wp; grad_log_ut = 0._wp
+    if (norm_u <= 0._wp) return
+    u = [1._wp, 0._wp, 0._wp, Omega]/sqrt(norm_u)
+    uc = matmul(g, u)
+    grad_log_ut = 0.5_wp*(dg(1,1,:)+2._wp*Omega*dg(1,4,:)+Omega**2*dg(4,4,:))/norm_u
+  end subroutine circular_velocity
 
   subroutine prepare_point_geometry(r, mu, potentials, point)
     real(wp), intent(in) :: r, mu, potentials(4,6)
