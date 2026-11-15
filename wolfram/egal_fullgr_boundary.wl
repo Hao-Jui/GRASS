@@ -208,6 +208,54 @@ outgoing=Exp[-I freq rstar]/R;
 exact["B4_OUTGOING_ROBIN",D[R outgoing,rstar]+I freq R outgoing];
 Print["B4=PASS leading outgoing sign, m dependence, first dragging principal term"];
 Print["B4_SCOPE=full tensor subleading transport and exact rotating exterior map not derived"],
+"B5",
+(* One Gaussian-normal jet evaluation using the EXISTING connection body.
+   At a surface point intrinsic coordinates are inertial; K and K' arbitrary.
+   This is a geometric shape variation, not a gauge transformation law. *)
+coordinates={x,y1,y2,y3};eta=DiagonalMatrix[{-1,1,1}];
+kij=Table[kappa[Min[i,j],Max[i,j]],{i,3},{j,3}];
+lij=Table[kappaPrime[Min[i,j],Max[i,j]],{i,3},{j,3}];
+gBackground=ArrayFlatten[{{{{1}},ConstantArray[0,{1,3}]},
+ {ConstantArray[0,{3,1}],eta+2x kij+x^2 lij}}];
+gInverse=Inverse[gBackground];
+hPerturbation=Table[hMetric[Min[i,j],Max[i,j]][x,y1,y2,y3],{i,4},{j,4}];
+sourceAssignment["gPerturbed"];sourceAssignment["inversePerturbed"];
+sourceAssignment["connectionSeries"];sourceAssignment["connectionBackground"];
+sourceAssignment["connectionVariation"];
+h0mat=hPerturbation/.x->0;
+zeta=shape[y1,y2,y3];
+tangents=Join[{eps Table[D[zeta,coordinates[[i+1]]],{i,3}]},IdentityMatrix[3]];
+embeddedMetric=(gBackground/.x->eps zeta)+eps h0mat;
+induced=Transpose[tangents].embeddedMetric.tangents;
+exact["B5_INDUCED_SHAPE_VARIATION",Coefficient[Expand[induced],eps,1]-
+ (h0mat[[2;;4,2;;4]]+2zeta kij)];
+normalCov=Join[{1+eps h0mat[[1,1]]/2},-eps Table[D[zeta,coordinates[[i+1]]],{i,3}]];
+exact["B5_NORMAL_ORTHOGONALITY",Coefficient[Expand[normalCov.tangents],eps,1]];
+g0inv=gInverse/.x->0;
+normalInverse=g0inv-eps g0inv.(2zeta ArrayFlatten[{{{{0}},ConstantArray[0,{1,3}]},
+ {ConstantArray[0,{3,1}],kij}}]+h0mat).g0inv;
+exact["B5_NORMAL_NORMALISATION",Coefficient[Expand[normalCov.normalInverse.normalCov],eps,1]];
+graphK=Table[-D[zeta,coordinates[[i+1]],coordinates[[j+1]]]-
+ (connectionVariation[[1,i+1,j+1]]/.x->0)-
+ zeta(D[connectionBackground[[1,i+1,j+1]],x]/.x->0)-
+ h0mat[[1,1]](connectionBackground[[1,i+1,j+1]]/.x->0)/2,{i,3},{j,3}];
+fixedK=Table[(D[hPerturbation[[i+1,j+1]],x]-
+ D[hPerturbation[[1,j+1]],coordinates[[i+1]]]-
+ D[hPerturbation[[1,i+1]],coordinates[[j+1]]])/2/.x->0,{i,3},{j,3}]-
+ h0mat[[1,1]]kij/2;
+shapeHessian=Table[D[zeta,coordinates[[i+1]],coordinates[[j+1]]],{i,3},{j,3}];
+exact["B5_EXTRINSIC_SHAPE_VARIATION",graphK-(fixedK+zeta lij-shapeHessian)];
+(* Normal Riemann component from these same connection jets, one component
+   family only; no second connection/curvature engine is defined. *)
+normalRiemann=Table[(D[connectionBackground[[1,i+1,j+1]],x]-
+ D[connectionBackground[[1,1,i+1]],coordinates[[j+1]]]+
+ Sum[connectionBackground[[1,1,k]]connectionBackground[[k,i+1,j+1]]-
+  connectionBackground[[1,j+1,k]]connectionBackground[[k,1,i+1]],{k,4}])/.x->0,
+ {i,3},{j,3}];
+exact["B5_NORMAL_RICCATI",normalRiemann+lij-kij.eta.kij];
+exact["B5_DISPLACEMENT_MATCHING",deltaKJump+zetaValue lJump/.
+ {deltaKJump->v0 lJump/grav,zetaValue->-v0/grav}];
+Print["B5=PASS induced/extrinsic matching; coordinate/gauge identification ASSUMED lane G"],
 _,Print["BOUNDARY_REQUEST=FAIL unknown section"];Exit[2]
 ];
 ClearSystemCache[];

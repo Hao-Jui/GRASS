@@ -74,6 +74,78 @@ PID61363 exit0, `BOUNDARY_IDENTITIES=11 ... PASS`, every scalar/vector
 residual0. Wall2.02s, CPU0.07s, launcher RSS93945856B, watchdog0MiB (short
 sample miss), swaps0; preflight swap2578.25MiB. No new function added.
 
+## B5 plan refinement before implementation
+
+Search `rg -n 'Riemann|riemann|extrinsic|secondFundamental|inducedMetric|gaussian' wolfram src records -g '*.wl' -g '*.wls' -g '*.cpp' -g '*.f90' -g '*.md' -m 5`
+found no existing extrinsic-curvature variation body. Reuse the connection
+and variation assignments `egal_six_field.wl:188-194` on Gaussian-normal
+metric jets once, at a single arbitrary surface point. This is needed to
+check the displaced matching signs, a decision not settled by a count or
+the cited matching principle. It replaces the initial expectation that no
+connection evaluation would be needed; no new geometry engine, function,
+cache, or Einstein component is introduced. Estimate remains <=1.5GiB;
+4GiB watchdog and time -l retained. h has all ten independent components.
+
+## B5 — matching on the displaced timelike surface
+
+No surface layer: the induced metric j_ij and extrinsic curvature K_ij
+agree across the actual surface. Use the same inward normal as B2 and the
+jump convention [X]=X_out-X_in, with common orientation on both sides.
+In a Gaussian-normal collar, `ds²=dx²+j_ij dx^i dx^j`,
+`K_ij=(1/2)partial_x j_ij`. D_i below is the surface covariant derivative.
+The normal displacement is `zeta=xi_n=-V0/g` from B2, whose derivative form
+contains `Q^{nb}(D_b V-F_b)/s`. No F term is dropped to obtain this value.
+There is no additional unknown normal shape on the regular branch.
+
+With a common tangential identification tau, the geometric first variations
+at the displaced surface are
+`delta j^Sigma_ij=h_ij+2zeta K_ij+L_tau j_ij`,
+`delta K^Sigma_ij=delta K_ij+zeta partial_n K_ij-D_i D_j zeta+L_tau K_ij`,
+where in the Gaussian-normal representative
+`delta K_ij=(partial_n h_ij-D_i h_nj-D_j h_ni-h_nn K_ij)/2`.
+The formulas' normal shape terms and fixed-surface metric variation were
+checked from the existing connection body at an arbitrary intrinsic inertial
+surface point with arbitrary symmetric K,K' and all ten h jets. Tensorial
+surface D_i restores the general intrinsic coordinates. Identifying this
+representative, tau and the two coordinate sides with the baseline Lorenz
+fields, or specifying jumps of h_nn,h_ni: **ASSUMED (lane G)**. No spacetime
+gauge transformation law or residual-gauge choice is derived here.
+
+Background [j]=[K]=0 cancels the common tangential and Hessian terms. The
+six induced and six extrinsic matching relations are algebraically
+`[h_ij]=0`,
+`[delta K_ij]=-zeta[partial_n K_ij]=(V0/g)[partial_n K_ij]`.
+These are matched interior/exterior traces, not24 independently prescribed
+boundary functions; constraints and gauge relate them. In particular
+`[partial_n h_ij-D_i h_nj-D_j h_ni-h_nn K_ij]
+ =2(V0/g)[partial_n K_ij]`.
+The right-hand side is fixed by B2 and background data. Setting zeta=0
+without justification would miss this term when the background derivative
+jumps; its exact omitted counterterm is `zeta[partial_n K_ij]`.
+
+For the present smooth zero-density surface, the derivative jump also
+vanishes: Gauss and [j]=[K]=0 give identical fully tangential background
+Riemann traces, and the background GR Einstein equation with rho,p->0
+gives [Ricci_ij]=0. Their contraction gives [R_ninj]=0. The checked Riccati
+identity is `partial_n K_ij=K_i^k K_kj-R_ninj`; hence [partial_n K_ij]=0.
+Thus **[h_ij]=[delta K_ij]=0** in this case, although zeta remains nonzero
+and determines where the material surface is. No raw jump of all ten h
+components or all ten normal derivatives follows from these invariant
+conditions. If lane G chooses a common representative with continuous
+h_nn,h_ni, then [partial_n h_ij]=0 follows; that coordinate choice remains
+**ASSUMED (lane G)**. No density-jump interface extension is claimed.
+For 0<N<1 the allowed integrable perturbation of density/curvature does not
+create a delta-function surface layer or invalidate these finite first-jet
+matching limits.
+
+Falsifiers checked: failure of graph-normal normalisation/orthogonality,
+wrong sign of either shape term, failure of Riccati, or nonzero B2-substituted
+matching residual. Command `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 4 wolfram/egal_fullgr_boundary.wl B5`.
+PID66941 exit0, `BOUNDARY_IDENTITIES=6 ... PASS`, all3x3/vector/scalar
+differences0. Wall4.06s, CPU0.11s (wrapper accounting), launcher RSS93863936B,
+watchdog **204MiB** sampled process-tree peak, swaps0. Pre/post swap2578.25MiB.
+No physical STOP occurred. No new function or cache added.
+
 ## B4 — outgoing infinity, general m and first dragging contribution
 
 Cite `m0_general_omega_boundary.md:116-146` and `_exterior.md:7-60`.
