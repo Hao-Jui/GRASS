@@ -1,0 +1,21 @@
+SIX_FIELD_STATIC_BOUNDARY=PASS outer thphi fixes k=-h; outer rtheta closes free p; no imposed p=0
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         0.04 user         0.04 sys
+            93945856  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10218  page reclaims
+                 220  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   7  messages sent
+                   3  messages received
+                   7  signals received
+                 389  voluntary context switches
+                 235  involuntary context switches
+            23382326  instructions retired
+            13319656  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=197024 swap_start_MiB=3501.50 swap_end_MiB=3501.50

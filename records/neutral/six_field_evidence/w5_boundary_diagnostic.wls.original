@@ -1,0 +1,38 @@
+(* Harness discriminator for verify_six_field_boundary.wls:155-164.
+   Candidates: the indicial construction loses a known scalar mode, or the
+   Cartesian divisibility filter loses its regular combination. Same staged
+   equations and angular sectors; estimate <2 GiB,600 s; owner watchdog only. *)
+$HistoryLength = 0;
+Begin["SixFieldBoundaryDiagnostic`"];
+ClearAll["SixFieldBoundaryDiagnostic`*"];
+source = FileNameJoin[{DirectoryName[$InputFileName],"verify_six_field_boundary.wls"}];
+inspect[mode_,gravity_,regular_] := Module[
+  {known={1,-1,-1,0},knownEquations,knownSingleton,knownModes,represented},
+  knownEquations = Global`ricciFlat /. Global`m->mode /.
+    Global`fieldRules[Global`r^mode Sin[Global`theta]^mode {1,-1,-1,0,0,0}];
+  knownSingleton = Global`smoothSubspace[
+    <|"power"->mode,"basis"->{known}|>,Global`gravityCartesian[mode],
+    {Global`H,Global`P,Global`K,Global`A},mode];
+  knownModes = Select[gravity["modes"],TrueQ[#["power"]==mode]&];
+  represented = AnyTrue[knownModes,
+    MatrixRank[Append[#["basis"],known]]==MatrixRank[#["basis"]]&];
+  Print["BOUNDARY_DIAGNOSTIC_GRAVITY=",InputForm[gravity]];
+  Print["BOUNDARY_DIAGNOSTIC_REGULAR=",InputForm[regular]];
+  Print["BOUNDARY_DIAGNOSTIC_KNOWN_EQUATIONS=",Global`zeroQ[knownEquations]];
+  Print["BOUNDARY_DIAGNOSTIC_KNOWN_REPRESENTED=",represented];
+  Print["BOUNDARY_DIAGNOSTIC_KNOWN_SINGLETON=",InputForm[knownSingleton]];
+  If[!TrueQ[Global`zeroQ[knownEquations]],
+    Print["SIX_FIELD_BOUNDARY_DIAGNOSTIC=FAIL known staged scalar mode"];Exit[1]];
+  Which[
+    !TrueQ[represented],
+      Print["SIX_FIELD_BOUNDARY_DIAGNOSTIC=PASS cause A indicial construction loses the known mode"],
+    knownSingleton==={},
+      Print["SIX_FIELD_BOUNDARY_DIAGNOSTIC=PASS cause B smoothSubspace loses a known regular vector"],
+    regular==={},
+      Print["SIX_FIELD_BOUNDARY_DIAGNOSTIC=PASS cause B smoothSubspace loses the combined regular subspace"],
+    True,
+      Print["SIX_FIELD_BOUNDARY_DIAGNOSTIC=FAIL neither candidate reproduced"];Exit[1]];
+  ClearSystemCache[];
+  Exit[0]];
+End[];
+Get[SixFieldBoundaryDiagnostic`source];

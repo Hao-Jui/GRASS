@@ -1,0 +1,52 @@
+Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+ERROR STOP Tests failed
+
+Error termination. Backtrace:
+#0  0x10109e103
+#1  0x10109ecd7
+#2  0x10109ff13
+#3  0x100baf97f
+#4  0x100baf81b
+#5  0x100c26c1f
+STATIC_SOURCE_WEIGHT    5.000000000000000E-01
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ EOS data is in with log(h_min) =   3.2396307858556822E-013
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.95000       14.04874        1.39987        0.07670
+    |         2       17.10255       14.15486        1.40022        0.07389
+    |         3       11.99818       14.15486        1.40022        0.07389
+STATIC_INPUT GR Omega=0 m=2 fields=h,K; SDIV MDIV rays out match pair:    401     9     8   281   241   261     1   1.443840000000000E-01   1.000000000000000E+00
+STATIC_TOV k2 y:    7.388595184562595E-02   8.659938181776669E-01
+STATIC_INDEPENDENT_RCOND    1.897190114802869E-10   0.000000000000000E+00
+STATIC_RADIAL_CONSTRAINT    3.735594381089999E-02
+STATIC_BAND status rcond: 0   1.897190114802869E-10
+STATIC_RESULT SDIV C k2(2) y relative_error:   401   1.461233326754653E-01   7.356370253282299E-02   7.338356520124853E-02   8.646795296731563E-01  -4.425966375988355E-03
+STATIC_PROFILE h K band_residual:    7.236291419351307E-04   7.935736854955379E-01   1.517170548131276E-14
+STATIC_EINSTEIN_RMS row 1   1.170596152629498E-11   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00
+STATIC_EINSTEIN_RMS row 2   0.000000000000000E+00   3.144933413606606E-11   4.934786126193453E-01   1.432371377489234E+00
+STATIC_EINSTEIN_RMS row 3   0.000000000000000E+00   4.934786126193454E-01   7.203652408815210E+00   2.866851426304836E+00
+STATIC_EINSTEIN_RMS row 4   0.000000000000000E+00   1.432371377489234E+00   2.866851426304836E+00   1.595334306488205E-11
+  FAIL: six-field static known answer expected=  7.3890740E-02 got=  7.3563703E-02 rel_err=  4.43E-03
+  static_tide: 13 passed, 1 failed
+        0.52 real         0.41 user         0.01 sys
+            71335936  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                4729  page reclaims
+                  59  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 180  voluntary context switches
+                  30  involuntary context switches
+          7076371460  instructions retired
+          1651396505  cycles elapsed
+            65765904  peak memory footprint
+GUARD peak_tree_KiB=42816 swap_start_MiB=3501.50 swap_end_MiB=3501.50

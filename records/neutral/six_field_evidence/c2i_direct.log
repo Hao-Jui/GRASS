@@ -1,0 +1,46 @@
+Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+STATIC_SOURCE_WEIGHT    5.000000000000000E-01
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ EOS data is in with log(h_min) =   3.2396307858556822E-013
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.95000       14.04874        1.39987        0.07670
+    |         2       17.10255       14.15486        1.40022        0.07389
+    |         3       11.99818       14.15486        1.40022        0.07389
+STATIC_INPUT GR Omega=0 m=2 fields=h,K; SDIV MDIV rays out match pair:    401     9     8   281   241   261     1   1.443840000000000E-01   1.000000000000000E+00
+STATIC_TOV k2 y:    7.388595184562595E-02   8.659938181776669E-01
+REFERENCE_DIRECT_MAX tt phph rr    3.969580220086755E-11   2.238440419559229E-03   2.129926921543184E-02
+REFERENCE_BAND_MINUS_DIRECT_MAX tt phph rr    1.626252511246351E-11   6.914045729919534E-12   7.370626960330473E-11
+REFERENCE_ALLOCATED rows s mu  T T T
+REFERENCE_ROWS component zone count RMS max_abs max_backward      1     1  2136   6.380882547942487E-12   3.411935157172303E-11   7.124839324210291E-16
+REFERENCE_ROWS component zone count RMS max_abs max_backward      2     1  2136   3.592017306965326E-05   4.474491566297914E-04   3.930434240771784E-05
+REFERENCE_ROWS component zone count RMS max_abs max_backward      3     1  2136   1.283103241608400E-03   2.129926921545792E-02   1.081097990632532E-05
+REFERENCE_ROWS component zone count RMS max_abs max_backward      1     2    48   8.081448270881443E-12   2.803473224257119E-11   5.216403172088095E-16
+REFERENCE_ROWS component zone count RMS max_abs max_backward      2     2    48   5.645180013225287E-04   2.238440420885330E-03   1.243815789227134E-07
+REFERENCE_ROWS component zone count RMS max_abs max_backward      3     2    48   1.528994490691826E-03   4.398294488082097E-03   9.254556205549527E-09
+REFERENCE_ROWS component zone count RMS max_abs max_backward      1     3    48   5.193653909518636E-12   1.212984190804459E-11   3.710182164911994E-16
+REFERENCE_ROWS component zone count RMS max_abs max_backward      2     3    48   7.001062626862095E-06   1.298926032664953E-05   3.354685899465043E-10
+REFERENCE_ROWS component zone count RMS max_abs max_backward      3     3    48   1.403052903231608E-09   2.711361720463326E-09   9.785967785856103E-15
+REFERENCE_ROWS component zone count RMS max_abs max_backward      2     4     8   2.276473113945132E-12   5.316084748709949E-12   7.064931810378232E-17
+REFERENCE_ROWS=PASS evaluated every assembled row without factorisation
+        0.54 real         0.44 user         0.00 sys
+            81739776  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                5228  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  12  involuntary context switches
+          9456970229  instructions retired
+          1847405802  cycles elapsed
+            76759616  peak memory footprint
+GUARD peak_tree_KiB=63312 swap_start_MiB=3501.50 swap_end_MiB=3501.50

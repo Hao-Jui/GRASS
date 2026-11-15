@@ -1,0 +1,42 @@
+Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+STATIC_SOURCE_WEIGHT    5.000000000000000E-01
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ EOS data is in with log(h_min) =   3.2396307858556822E-013
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.95000       14.04874        1.39987        0.07670
+    |         2       17.10255       14.15486        1.40022        0.07389
+    |         3       11.99818       14.15486        1.40022        0.07389
+STATIC_INPUT GR Omega=0 m=2 fields=h,K; SDIV MDIV rays out match pair:    401     9     8   281   241   261     1   1.443840000000000E-01   1.000000000000000E+00
+STATIC_TOV k2 y:    7.388595184562595E-02   8.659938181776669E-01
+STATIC_BAND status rcond: 0   1.109993250552745E-07
+STATIC_RESULT SDIV C k2(2) y relative_error:   401   1.461233326754653E-01   7.328032360665622E-02   7.280244277666870E-02   8.756995912825443E-01  -8.261073784319395E-03
+STATIC_PROFILE h K band_residual:    1.105213244424558E-04   3.673932064978346E-02   9.693029651371422E-15
+STATIC_EINSTEIN_RMS row 1   1.124755229070298E-11   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00
+STATIC_EINSTEIN_RMS row 2   0.000000000000000E+00   3.205902460055669E-01   5.903788285067661E-02   1.169277036178997E-01
+STATIC_EINSTEIN_RMS row 3   0.000000000000000E+00   5.903788285067657E-02   1.338891602854759E-11   1.028294421457379E-01
+STATIC_EINSTEIN_RMS row 4   0.000000000000000E+00   1.169277036178999E-01   1.028294421457378E-01   2.475934942948189E-01
+STATIC_RADIAL_CONSTRAINT    4.382191941944035E-02
+PAPER_EQ85 tidal_bar_pass:  T F
+  static_tide_paper_diagnostic: 13 passed, 0 failed
+        0.38 real         0.37 user         0.00 sys
+            70762496  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                4558  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  13  involuntary context switches
+          7016378081  instructions retired
+          1485748341  cycles elapsed
+            65749520  peak memory footprint
+GUARD peak_tree_KiB=42960 swap_start_MiB=3501.50 swap_end_MiB=3501.50

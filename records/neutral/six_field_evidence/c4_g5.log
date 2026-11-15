@@ -1,0 +1,100 @@
+Test project /Users/horay/ptmp/GRASS-sixfield-20261114/build
+      Start  1: test_gh_moments
+ 1/38 Test  #1: test_gh_moments ..........................   Passed    0.08 sec
+      Start  2: test_gh_binding
+ 2/38 Test  #2: test_gh_binding ..........................   Passed    0.08 sec
+      Start  3: test_ad
+ 3/38 Test  #3: test_ad ..................................   Passed    0.08 sec
+      Start  4: test_spline
+ 4/38 Test  #4: test_spline ..............................   Passed    0.08 sec
+      Start  5: test_interp
+ 5/38 Test  #5: test_interp ..............................   Passed    0.08 sec
+      Start  6: test_spectral
+ 6/38 Test  #6: test_spectral ............................   Passed    0.08 sec
+      Start  7: test_brent
+ 7/38 Test  #7: test_brent ...............................   Passed    0.08 sec
+      Start  8: test_eos
+ 8/38 Test  #8: test_eos .................................   Passed    0.08 sec
+      Start  9: test_shoot_fix2_rp
+ 9/38 Test  #9: test_shoot_fix2_rp .......................   Passed    0.08 sec
+      Start 10: test_restart_format
+10/38 Test #10: test_restart_format ......................   Passed    0.08 sec
+      Start 11: test_bh_toroid_params
+11/38 Test #11: test_bh_toroid_params ....................   Passed    0.08 sec
+      Start 12: test_bh_toroid_radial_map
+12/38 Test #12: test_bh_toroid_radial_map ................   Passed    0.08 sec
+      Start 13: test_bh_toroid_green
+13/38 Test #13: test_bh_toroid_green .....................   Passed    0.08 sec
+      Start 14: test_bh_toroid_updates
+14/38 Test #14: test_bh_toroid_updates ...................   Passed    0.08 sec
+      Start 15: test_bh_toroid_solver
+15/38 Test #15: test_bh_toroid_solver ....................   Passed    0.07 sec
+      Start 23: neutral_polytrope_table
+16/38 Test #23: neutral_polytrope_table ..................   Passed    0.03 sec
+      Start 16: test_tov_love
+17/38 Test #16: test_tov_love ............................   Passed    0.14 sec
+      Start 17: test_regression_gate
+18/38 Test #17: test_regression_gate .....................   Passed    0.11 sec
+      Start 18: test_neutral_trial_functions
+19/38 Test #18: test_neutral_trial_functions .............   Passed    0.01 sec
+      Start 19: test_neutral_energy_projection
+20/38 Test #19: test_neutral_energy_projection ...........   Passed    0.01 sec
+      Start 20: test_neutral_continuation
+21/38 Test #20: test_neutral_continuation ................   Passed    0.01 sec
+      Start 21: test_neutral_derivatives
+22/38 Test #21: test_neutral_derivatives .................   Passed    0.00 sec
+      Start 22: test_stationary_metric
+23/38 Test #22: test_stationary_metric ...................   Passed    0.08 sec
+      Start 26: create_output_dirs
+24/38 Test #26: create_output_dirs .......................   Passed    0.02 sec
+      Start 24: test_static_tide
+25/38 Test #24: test_static_tide .........................   Passed    0.40 sec
+      Start 25: test_neutral_dispatch
+26/38 Test #25: test_neutral_dispatch ....................   Passed    0.46 sec
+      Start 27: physical_f_mode_newtonian
+27/38 Test #27: physical_f_mode_newtonian ................   Passed    5.35 sec
+      Start 28: physical_f_mode_relativistic
+28/38 Test #28: physical_f_mode_relativistic .............   Passed    5.31 sec
+      Start 29: physical_f_mode_fixed_mass
+29/38 Test #29: physical_f_mode_fixed_mass ...............   Passed    7.05 sec
+      Start 30: physical_f_mode_weighted_normalization
+30/38 Test #30: physical_f_mode_weighted_normalization ...   Passed    7.70 sec
+      Start 31: physical_f_mode_reject_continuity
+31/38 Test #31: physical_f_mode_reject_continuity ........   Passed    7.07 sec
+      Start 32: physical_f_mode_reject_point
+32/38 Test #32: physical_f_mode_reject_point .............   Passed    6.74 sec
+      Start 33: test_gr_uniform
+33/38 Test #33: test_gr_uniform ..........................   Passed    0.45 sec
+      Start 34: test_gr_constj
+34/38 Test #34: test_gr_constj ...........................   Passed    0.49 sec
+      Start 35: test_gr_uryu
+35/38 Test #35: test_gr_uryu .............................   Passed    0.73 sec
+      Start 36: test_st_uniform
+36/38 Test #36: test_st_uniform ..........................   Passed    0.91 sec
+      Start 37: test_st_spherical
+37/38 Test #37: test_st_spherical ........................   Passed    0.85 sec
+      Start 38: test_restart
+38/38 Test #38: test_restart .............................   Passed    0.19 sec
+
+100% tests passed, 0 tests failed out of 38
+
+Total Test time (real) =  45.28 sec
+       45.28 real        42.02 user         1.46 sys
+           847626240  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              620249  page reclaims
+                1397  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 374  signals received
+                1883  voluntary context switches
+               13014  involuntary context switches
+           195237567  instructions retired
+           131687638  cycles elapsed
+             4325904  peak memory footprint
+GUARD peak_tree_KiB=840464 swap_start_MiB=3501.50 swap_end_MiB=3501.50

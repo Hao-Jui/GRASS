@@ -1,0 +1,23 @@
+
+ToExpression::sntx: Invalid syntax in or before "theta->ArcCos[{1/10,1/4,37/100,3/5,4/5}[[point]],m->mode};".
+                                                                                                          ^
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.03 real         0.04 user         0.04 sys
+            93929472  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10218  page reclaims
+                 220  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   5  messages received
+                   7  signals received
+                 329  voluntary context switches
+                 232  involuntary context switches
+            24558622  instructions retired
+            13816543  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=189920 swap_start_MiB=3501.50 swap_end_MiB=3501.50

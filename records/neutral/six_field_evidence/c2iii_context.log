@@ -1,0 +1,26 @@
+HARNESS_FUNCTION=0 context=System`
+HARNESS_CONTEXTS={System`, System`, System`, System`}
+HARNESS_HEAD=Times number=1 exact=True
+STATIC_GENERAL_THETA_PHI=InputForm[(2*I)*(Cot[theta]*(hh[r, theta] + kk[r, theta]) - Derivative[0, 1][hh][r, theta] - Derivative[0, 1][kk][r, theta])]
+STATIC_FLAT_OPERATORS=InputForm[<|tt -> -8*Pi*Piecewise[{{-1/2*(E^(2*0)*hh[r, theta]*(0 + 0 + (0 - 3*0)*1))/1, 0 + 0 > 0}}, 0] + (E^(-2*0 + 2*0)*(-2*r*kk[r, theta]*(0*(2 + r*(0 + 0)) + r*0) + 2*hh[r, theta]*(-2*Csc[theta]^2 + r*(0*(2 + r*(0 + 0)) + r*0)) + Cot[theta]*Derivative[0, 1][hh][r, theta] + Derivative[0, 2][hh][r, theta] + r*((2 + r*0 + 2*r*0)*Derivative[1, 0][hh][r, theta] + r*(-(0*(Derivative[1, 0][kk][r, theta] - 2*Derivative[1, 0][pp][r, theta])) + Derivative[2, 0][hh][r, theta]))))/r^2, rr -> (4*Csc[theta]^2*kk[r, theta] - Cot[theta]*Derivative[0, 1][kk][r, theta] - Derivative[0, 2][kk][r, theta] + r*(-8*Pi*r*Piecewise[{{(E^(2*0)*(2*kk[r, theta]*(0 - 0) + hh[r, theta]*(0 + 0) - (hh[r, theta]*(0 + 0))/1))/2, 0 + 0 > 0}}, 0] + 2*(Derivative[1, 0][kk][r, theta] - 2*Derivative[1, 0][pp][r, theta]) + r*(0*(-2*Derivative[1, 0][hh][r, theta] + Derivative[1, 0][kk][r, theta]) + 0*(Derivative[1, 0][hh][r, theta] + 2*Derivative[1, 0][kk][r, theta] - 2*Derivative[1, 0][pp][r, theta]) - Derivative[2, 0][hh][r, theta] - 2*Derivative[2, 0][pp][r, theta])))/r^2, rth -> ((1 + r*0 - r*0)*Derivative[0, 1][hh][r, theta] + (1 + r*(0 + 0))*Derivative[0, 1][kk][r, theta] - r*(Derivative[1, 1][hh][r, theta] + Derivative[1, 1][pp][r, theta]))/r, rph -> ((2*I)*(hh[r, theta]*(1 + r*0 - r*0) + kk[r, theta]*(1 + r*(0 + 0)) - r*(Derivative[1, 0][hh][r, theta] + Derivative[1, 0][pp][r, theta])))/r, thth -> -8*Pi*Piecewise[{{(E^(2*0)*r^2*(-(hh[r, theta]*(0 + 0)) + (0*(hh[r, theta] + 2*pp[r, theta]) + (hh[r, theta] - 2*pp[r, theta])*0)*1))/(2*1), 0 + 0 > 0}}, 0] + 2*pp[r, theta]*(-1 + 2*Csc[theta]^2 - r*(0 + 0*(3 + r*(0 + 0)) + r*0)) + 2*kk[r, theta]*(1 + r*(0 + 0*(3 + r*(0 + 0)) + r*0)) - Cot[theta]*Derivative[0, 1][pp][r, theta] - Derivative[0, 2][hh][r, theta] - Derivative[0, 2][kk][r, theta] - Derivative[0, 2][pp][r, theta] - r*((1 + r*0)*Derivative[1, 0][hh][r, theta] - (1 + r*0)*Derivative[1, 0][kk][r, theta] + (4 + 3*r*0 + r*0)*Derivative[1, 0][pp][r, theta] + r*Derivative[2, 0][pp][r, theta]), thph -> (2*I)*(Cot[theta]*(hh[r, theta] + kk[r, theta]) - Derivative[0, 1][hh][r, theta] - Derivative[0, 1][kk][r, theta]), phph -> 4*hh[r, theta] - 8*Pi*Piecewise[{{(E^(2*0)*r^2*Sin[theta]^2*(-(hh[r, theta]*(0 + 0)) + (0*(hh[r, theta] + 2*pp[r, theta]) + (hh[r, theta] - 2*pp[r, theta])*0)*1))/(2*1), 0 + 0 > 0}}, 0] + 4*pp[r, theta] + 2*kk[r, theta]*(2 + Sin[theta]^2 + r*Sin[theta]^2*(0 + 0*(3 + r*(0 + 0)) + r*0)) - Sin[theta]*(Cos[theta]*(Derivative[0, 1][hh][r, theta] + Derivative[0, 1][kk][r, theta] + Derivative[0, 1][pp][r, theta]) + Sin[theta]*(2*pp[r, theta]*(1 + r*(0 + 0*(3 + r*(0 + 0)) + r*0)) + Derivative[0, 2][pp][r, theta] + r*((1 + r*0)*Derivative[1, 0][hh][r, theta] - (1 + r*0)*Derivative[1, 0][kk][r, theta] + (4 + 3*r*0 + r*0)*Derivative[1, 0][pp][r, theta] + r*Derivative[2, 0][pp][r, theta])))|>]
+STATIC_COUNT_OPERATOR_STAGED (count assertion pending)
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         0.73 user         0.08 sys
+           188940288  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23100  page reclaims
+                 127  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  14  messages sent
+                   9  messages received
+                   8  signals received
+                 372  voluntary context switches
+                 269  involuntary context switches
+            23117404  instructions retired
+            11561952  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=168096 swap_start_MiB=3501.50 swap_end_MiB=3501.50

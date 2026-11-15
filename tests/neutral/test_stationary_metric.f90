@@ -13,6 +13,7 @@ program test_stationary_metric
   complex(wp), parameter :: ii=(0._wp,1._wp)
   integer :: m, a,b,c,d,status
   real(wp) :: L_field(6)
+  real(wp) :: full_fields(6,6)
 
   r=1.3_wp; mu=0.37_wp; sn=sqrt(1._wp-mu**2); cot=mu/sn; Omega=0.08_wp
   potentials=0._wp; zero=0._wp
@@ -69,6 +70,21 @@ program test_stationary_metric
   call sample_velocity(r,acos(mu)-eta,m,minus,.true.)
   call assert_near('nonconstant theta velocity derivative',0._wp,norm2(abs((plus-minus)/(2._wp*eta)- &
     velocity_gradient(:,2)))/norm2(abs(velocity_gradient(:,2))),2.e-7_wp)
+  do m=2,5
+    call sample_fields(r,acos(mu),m,potentials,field,L_field,full_fields)
+    call prepare_stationary_point(r,mu,potentials,Omega,m,0.02_wp,0.001_wp,0.1_wp,point,status)
+    call stationary_response(point,m,field(1:3),field,L_field,equations,velocity,huu,tr,status, &
+      field(4:6),velocity_gradient,euler_residual,full_fields=full_fields)
+    call assert_true('full Euler gradient accepted',status==NEUTRAL_OK)
+    call sample_velocity(r+eta,acos(mu),m,plus,.true.,.true.)
+    call sample_velocity(r-eta,acos(mu),m,minus,.true.,.true.)
+    call assert_near('full radial velocity derivative',0._wp,norm2(abs((plus-minus)/(2._wp*eta)- &
+      velocity_gradient(:,1)))/norm2(abs(velocity_gradient(:,1))),2.e-7_wp)
+    call sample_velocity(r,acos(mu)+eta,m,plus,.true.,.true.)
+    call sample_velocity(r,acos(mu)-eta,m,minus,.true.,.true.)
+    call assert_near('full theta velocity derivative',0._wp,norm2(abs((plus-minus)/(2._wp*eta)- &
+      velocity_gradient(:,2)))/norm2(abs(velocity_gradient(:,2))),2.e-7_wp)
+  end do
   potentials=0._wp
   call prepare_stationary_point(0._wp,mu,potentials,Omega,3,0._wp,0._wp,0._wp,point,status)
   call assert_true('coordinate centre refused',status==NEUTRAL_BAD_INPUT)
@@ -95,8 +111,53 @@ program test_stationary_metric
   potentials(1,1)=ieee_value(0._wp,ieee_quiet_nan)
   call prepare_stationary_point(r,mu,potentials,Omega,3,0._wp,0._wp,0._wp,point,status)
   call assert_true('nonfinite metric refused',status==NEUTRAL_BAD_INPUT)
+  call check_six_field_reference()
   call test_summary('test_stationary_metric')
 contains
+  subroutine check_six_field_reference()
+    real(wp) :: fields(6,6), trial(6), q(4,6), header(7), reference(2,10), error, worst
+    real(wp) :: hh, tt, er
+    complex(wp) :: eq(4,4), v(4), vg(4,2), ref
+    type(stationary_point) :: sample
+    integer, parameter :: first(10)=[1,1,1,1,2,2,2,3,3,4], second(10)=[1,2,3,4,2,3,4,3,4,4]
+    integer :: unit, cases, item, component, mode, info, ios
+
+    open(newunit=unit,file='tests/neutral/six_field_points.dat',status='old',action='read',iostat=ios)
+    call assert_true('six-field Wolfram reference opened',ios==0)
+    if (ios/=0) return
+    read(unit,*) cases
+    call assert_true('six-field reference covers five points per m',cases==20)
+    worst=0._wp
+    do item=1,cases
+      read(unit,*,iostat=ios) header,q,fields,trial,reference
+      call assert_true('six-field reference row read',ios==0)
+      if (ios/=0) exit
+      mode=nint(header(1))
+      call prepare_stationary_point(header(2),header(3),q,header(4),mode,header(5),header(6),header(7),sample,info)
+      call assert_true('six-field reference point accepted',info==NEUTRAL_OK)
+      if (info/=NEUTRAL_OK) cycle
+      call stationary_response(sample,mode,trial(1:3),fields(:,1),fields(:,4),eq,v,hh,tt,info, &
+        delta_U_second=trial(4:6),velocity_gradient=vg,euler_residual=er,full_fields=fields)
+      call assert_true('six-field reference response accepted',info==NEUTRAL_OK)
+      call assert_near('six-field scaled Euler residual',0._wp,er,1.e-12_wp)
+      do component=1,10
+        ref=cmplx(reference(1,component),reference(2,component),wp)
+        ! Relative1e-10 with absolute1e-12 floor for O(1) field amplitudes.
+        error=abs(eq(first(component),second(component))-ref)/max(abs(ref),0.01_wp)
+        worst=max(worst,error)
+      end do
+      if (header(5)+header(6)>0._wp) then
+        call assert_near('six-field normalization',0._wp,abs(sum(sample%uc*v)+0.5_wp*hh)/max(1._wp,abs(hh)),1.e-12_wp)
+      end if
+    end do
+    close(unit)
+    print '(a,es24.16)','six-field pointwise maximum relative difference (absolute floor1e-12): ',worst
+    call assert_near('six-field ten-component Wolfram identity',0._wp,worst,1.e-10_wp)
+    fields=0._wp; fields(1,5)=ieee_value(0._wp,ieee_quiet_nan)
+    call stationary_response(point,3,zero(1:3),zero,zero,eq,v,hh,tt,info,full_fields=fields)
+    call assert_true('six-field nonfinite new amplitude refused',info==NEUTRAL_BAD_INPUT)
+  end subroutine check_six_field_reference
+
   subroutine check_conformal_identity()
     ! Independent conformal identity in four dimensions: dR=-2 Hess(f)-g Box(f).
     grad=[(0._wp,0._wp),cmplx(field(2),0._wp,wp),cmplx(field(3),0._wp,wp),ii*m*f]
@@ -130,13 +191,15 @@ contains
     call assert_near('conformal Ricci identity',0._wp,maxval(abs(ricci-expected))/f,2.e-11_wp)
   end subroutine check_conformal_identity
 
-  subroutine sample_velocity(rr,theta,m,v,varying)
+  subroutine sample_velocity(rr,theta,m,v,varying,six_field)
     real(wp), intent(in) :: rr,theta
     integer, intent(in) :: m
     complex(wp), intent(out) :: v(4)
     logical, intent(in), optional :: varying
+    logical, intent(in), optional :: six_field
     type(stationary_point) :: sample
     real(wp) :: q(4,6),h(6),ll(6),hh,tt,ff,ct
+    real(wp) :: fields(6,6)
     integer :: info
     q=0._wp; q(4,1)=0.01_wp
     ff=rr**m*sin(theta)**m; ct=cos(theta)/sin(theta)
@@ -147,14 +210,20 @@ contains
     end if
     call prepare_stationary_point(rr,cos(theta),q,Omega,m,0.02_wp,0.001_wp,0.1_wp,sample,info)
     if (info/=NEUTRAL_OK) error stop 'sample point refused'
-    call stationary_response(sample,m,h(1:3),h,ll,equations,v,hh,tt,info)
+    if (present(six_field)) then
+      call sample_fields(rr,theta,m,q,h,ll,fields)
+      call stationary_response(sample,m,h(1:3),h,ll,equations,v,hh,tt,info,full_fields=fields)
+    else
+      call stationary_response(sample,m,h(1:3),h,ll,equations,v,hh,tt,info)
+    end if
     if (info/=NEUTRAL_OK) error stop 'sample response refused'
   end subroutine sample_velocity
 
-  subroutine sample_fields(rr,theta,m,q,h,ll)
+  subroutine sample_fields(rr,theta,m,q,h,ll,fields)
     real(wp), intent(in) :: rr,theta
     integer, intent(in) :: m
     real(wp), intent(out) :: q(4,6),h(6),ll(6)
+    real(wp), intent(out), optional :: fields(6,6)
     real(wp), parameter :: aa(4)=[0.02_wp,-0.01_wp,0.01_wp,0.002_wp]
     real(wp), parameter :: bb(4)=[0.005_wp,0.003_wp,0.004_wp,0.0008_wp]
     real(wp) :: x,sn,ff,ct
@@ -167,5 +236,9 @@ contains
     h=[ff,m*ff/rr,m*ct*ff,m*(m-1)*ff/rr**2,m*m*ct*ff/rr,(m*m*ct**2-m/sn**2)*ff]
     ff=0.03_wp*rr**(m+1)*sn**m
     ll=[ff,(m+1)*ff/rr,m*ct*ff,m*(m+1)*ff/rr**2,m*(m+1)*ct*ff/rr,(m*m*ct**2-m/sn**2)*ff]
+    if (present(fields)) then
+      fields(:,1)=h; fields(:,2)=0.3_wp*h; fields(:,3)=-0.7_wp*h
+      fields(:,4)=ll; fields(:,5)=0.05_wp*ll; fields(:,6)=-0.2_wp*ll
+    end if
   end subroutine sample_fields
 end program test_stationary_metric

@@ -1,0 +1,30 @@
+STATIC_GENERAL_THETA_PHI=InputForm[(2*I)*(Cot[theta]*(hh[r, theta] + kk[r, theta]) - Derivative[0, 1][hh][r, theta] - Derivative[0, 1][kk][r, theta])]
+CANDIDATE_A_INDICIAL_MATRIX=InputForm[{{-lambda + q + q^2, 0, 0}, {-((-1 + q)*q), -2*q*(1 + q), lambda + 2*q}, {lambda - 2*q, 2*(lambda - (1 + q)*(2 + q)), 4 + lambda + 2*q}}]
+CANDIDATE_A_INDICIAL_DETERMINANT=InputForm[2*(-2 + lambda)*lambda*(lambda - q - q^2)]
+CANDIDATE_B_INDICIAL_DETERMINANT=InputForm[q*(lambda - q - q^2)]
+FAILED_SPATIAL_LEADING_MATRIX=InputForm[{{-2*q*(1 + q), 6 + 5*d + d^2 + 2*q}, {-((1 + d - q)*(4 + d + q)), -4 - d - q}}]
+FAILED_SPATIAL_LEADING_DETERMINANT=InputForm[(1 + d)*(2 + d)*(3 + d - q)*(4 + d + q)]
+RW_POSITIVE_COMPARISON_PARAMETERS=InputForm[{{aa -> 1/2, bb -> -1/2}}]
+RW_POSITIVE_COMPARISON=PASS g=nuPrime*Sqrt[1-2M/r]*Exp[-nu/2]>0; L_l(g w)/g=w''+(A+2g'/g)w'-(lambda-2)/(r^2F)w
+RW_DIRICHLET_UNIQUENESS=PASS positive integrating-factor energy; lambda>=6, centre w~r^(l-1), outer w=0 imply w=0
+FAILED_C2_GHOST=FAIL InputForm[{0, 0, 4*r^3*Sin[theta]^2}]
+wolfram_run: exit=1 peak tree RSS 214 MiB (cap 6 GiB)
+        4.06 real         0.05 user         0.06 sys
+            93847552  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               12409  page reclaims
+                 238  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   6  messages received
+                  11  signals received
+                 362  voluntary context switches
+                 436  involuntary context switches
+            27255952  instructions retired
+            15267398  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=224528 swap_start_MiB=3501.50 swap_end_MiB=3501.50

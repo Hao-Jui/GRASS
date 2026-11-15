@@ -1,0 +1,52 @@
+Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+STATIC_SOURCE_WEIGHT    5.000000000000000E-01
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ EOS data is in with log(h_min) =   3.2396307858556822E-013
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.95000       14.04874        1.39987        0.07670
+    |         2       17.10255       14.15486        1.40022        0.07389
+    |         3       11.99818       14.15486        1.40022        0.07389
+STATIC_INPUT GR Omega=0 m=2 fields=h,K; SDIV MDIV rays out match pair:    401     9     8   281   241   261     1   1.443840000000000E-01   1.000000000000000E+00
+STATIC_TOV k2 y:    7.388595184562595E-02   8.659938181776669E-01
+P_REFERENCE_BAND_MINUS_MIXED_JETS    1.396645227261924E-11   7.437393254294258E-12   2.277090460633957E-10
+P_REFERENCE_RR_COLL_MARCH zone count RMS_coll RMS_march      1  2136   1.283101710123792E-03   6.583733009668012E-01
+P_REFERENCE_RR_COLL_MARCH zone count RMS_coll RMS_march      2    48   1.528994623957746E-03   3.824467673295986E-02
+P_REFERENCE_RR_COLL_MARCH zone count RMS_coll RMS_march      3    48   1.400806485851366E-09   5.737344085036914E-02
+P_REFERENCE_RR_COLL_MARCH zone count RMS_coll RMS_march      4     8   1.467784800337337E-06   5.866529155414194E-02
+REFERENCE_ROWS component zone count RMS max_abs max_backward      1     1  2136   6.283578097633732E-12   3.223692639905970E-11   7.130073233821340E-16
+REFERENCE_ROWS component zone count RMS max_abs max_backward      2     1  2136   4.206714913212072E-05   4.515253750874051E-04   2.610550437594347E-05
+REFERENCE_ROWS component zone count RMS max_abs max_backward      3     1  2136   6.583733009667754E-01   1.324873859350003E+01   9.529707412485150E-03
+REFERENCE_ROWS component zone count RMS max_abs max_backward      1     2    48   1.040364425026768E-11   3.786749880908052E-11   5.476725384965149E-16
+REFERENCE_ROWS component zone count RMS max_abs max_backward      2     2    48   6.611233105923936E-04   2.258831620745700E-03   1.241258698290414E-07
+REFERENCE_ROWS component zone count RMS max_abs max_backward      3     2    48   3.824467673298917E-02   1.086209149569966E-01   2.337860311864769E-07
+REFERENCE_ROWS component zone count RMS max_abs max_backward      1     3    48   5.330988945935335E-12   1.435911332388246E-11   4.310596087567469E-16
+REFERENCE_ROWS component zone count RMS max_abs max_backward      2     3    48   8.199147658835910E-06   1.310758943814589E-05   3.347300392985941E-10
+REFERENCE_ROWS component zone count RMS max_abs max_backward      3     3    48   5.737344084973445E-02   9.284696457593844E-02   4.597247446987833E-07
+REFERENCE_ROWS component zone count RMS max_abs max_backward      2     4     8   2.394315732439732E-12   4.999387855052913E-12   5.611060714097304E-17
+REFERENCE_ROWS component zone count RMS max_abs max_backward      3     4     8   5.866529153417768E-02   9.345738879342616E-02   2.445580352439000E-08
+REFERENCE_ROWS=PASS evaluated every assembled P row without factorisation
+STATIC_BAND status rcond: 4   4.896115094524868E-23
+PAPER_UNAVAILABLE SDIV=401 k2,y_surface,k+h,angular_deviation,Einstein_RMS: existing linear-solve guard rejected factorisation
+  static_tide_paper_diagnostic: 12 passed, 0 failed
+        0.94 real         0.77 user         0.00 sys
+           108871680  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                6851  page reclaims
+                  35  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+                  43  involuntary context switches
+         15896308895  instructions retired
+          3078153297  cycles elapsed
+           103875136  peak memory footprint
+GUARD peak_tree_KiB=80864 swap_start_MiB=3501.50 swap_end_MiB=3501.50

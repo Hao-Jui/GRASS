@@ -1,0 +1,31 @@
+STATIC_RW_tt=InputForm[0]
+STATIC_RW_tr=InputForm[0]
+STATIC_RW_tth=InputForm[0]
+STATIC_RW_tph=InputForm[0]
+STATIC_RW_rr=InputForm[0]
+STATIC_RW_rth=InputForm[0]
+STATIC_RW_rph=InputForm[0]
+STATIC_RW_thth=InputForm[0]
+STATIC_RW_thph=InputForm[0]
+STATIC_RW_phph=InputForm[0]
+SIX_FIELD_STATIC_LIMIT=PASS all ten components; H0=-2h,H2=2k,K=2p; isotropic-to-areal chain
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         1.04 user         0.08 sys
+           191610880  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               25936  page reclaims
+                 140  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  14  messages sent
+                   8  messages received
+                   8  signals received
+                 335  voluntary context switches
+                 375  involuntary context switches
+            23367706  instructions retired
+            11017692  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=194944 swap_start_MiB=3501.50 swap_end_MiB=3501.50

@@ -1,0 +1,41 @@
+Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+ERROR STOP reference diagnostic missing radial coordinate
+
+Error termination. Backtrace:
+#0  0x10104a103
+#1  0x10104acd7
+#2  0x10104bf13
+#3  0x1009a4207
+#4  0x100a1b4bf
+STATIC_SOURCE_WEIGHT    5.000000000000000E-01
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ EOS data is in with log(h_min) =   3.2396307858556822E-013
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.95000       14.04874        1.39987        0.07670
+    |         2       17.10255       14.15486        1.40022        0.07389
+    |         3       11.99818       14.15486        1.40022        0.07389
+STATIC_INPUT GR Omega=0 m=2 fields=h,K; SDIV MDIV rays out match pair:    401     9     8   281   241   261     1   1.443840000000000E-01   1.000000000000000E+00
+STATIC_TOV k2 y:    7.388595184562595E-02   8.659938181776669E-01
+REFERENCE_ALLOCATED rows s mu  T F T
+        0.56 real         0.45 user         0.01 sys
+            85409792  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                5440  page reclaims
+                  69  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 192  involuntary context switches
+          8961527729  instructions retired
+          1793996053  cycles elapsed
+            79872600  peak memory footprint
+GUARD peak_tree_KiB=45616 swap_start_MiB=3501.50 swap_end_MiB=3501.50

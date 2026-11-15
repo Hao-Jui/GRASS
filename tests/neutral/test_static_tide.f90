@@ -23,7 +23,7 @@ program test_static_tide
   real(wp) :: error(3), tov_k2, tov_y, moi(2), t0, t1, matched, cc, yy, nan, saved_surface_s
   integer :: resolution, n_res, grids(3), i_out, i_match(2), status, i, b
   real(wp) :: nested_y(141,3), nested_r(141), y_minus(3), y_plus(3), vacuum_defect(3)
-  logical :: diagnose
+  logical :: diagnose, independent_fields
   real(wp) :: source_weight
   character(len=32) :: source_argument
   character(len=32) :: argument
@@ -31,9 +31,13 @@ program test_static_tide
   grids = [201,401,801]; n_res = 2
   call get_command_argument(1,argument)
   diagnose = trim(argument) == 'diagnose'
+  independent_fields = trim(argument) == 'six-field'
+  if (independent_fields) then
+    grids(1) = 401; n_res = 1
+  end if
   if (trim(argument) == '801') n_res = 3
   if (diagnose) n_res = 3
-  if (len_trim(argument) > 0 .and. trim(argument) /= '801' .and. .not. diagnose) &
+  if (len_trim(argument) > 0 .and. trim(argument) /= '801' .and. .not. diagnose .and. .not. independent_fields) &
     error stop 'test_static_tide: invalid finest grid'
   source_weight = 0.5_wp
   call get_command_argument(2,source_argument)
@@ -87,9 +91,13 @@ program test_static_tide
     write(*,'(A,7I6,2ES24.15)') 'STATIC_INPUT GR Omega=0 m=2 fields=h,K; SDIV MDIV rays out match pair: ', &
       SDIV,MDIV,MDIV-1,i_out,i_match,1,epsilon_bar,r_ratio
     write(*,'(A,2ES24.15)') 'STATIC_TOV k2 y: ',tov_k2,tov_y
-    call solve_static_tide(i_out,i_match,.false.,tide,surface_source_weight=source_weight)
+    if (independent_fields) then
+      call solve_static_tide(i_out,i_match,.false.,tide,surface_source_weight=source_weight,full_model=.true.)
+    else
+      call solve_static_tide(i_out,i_match,.false.,tide,surface_source_weight=source_weight)
+    end if
     write(*,'(A,I0,ES24.15)') 'STATIC_BAND status rcond: ',tide%status,tide%rcond
-    if (tide%status == NEUTRAL_LINEAR_FAILURE) then
+    if (tide%status == NEUTRAL_LINEAR_FAILURE .and. .not. independent_fields) then
       call solve_static_tide(i_out,i_match,.false.,tide,equation_pair=2,surface_source_weight=source_weight)
       write(*,'(A,I0,ES24.15)') 'STATIC_ALTERNATIVE status rcond: ',tide%status,tide%rcond
     end if
@@ -101,6 +109,13 @@ program test_static_tide
     do b = 1, 4
       write(*,'(A,I1,4ES24.15)') 'STATIC_EINSTEIN_RMS row ',b,tide%einstein_rms(b,:)
     end do
+    if (independent_fields) then
+      write(*,'(A,ES24.15)') 'STATIC_RADIAL_CONSTRAINT ', &
+        maxval(abs(tide%radial_metric+tide%h))/maxval(abs(tide%h))
+      call assert_rel_near('six-field static known answer',k2_ref,tide%k2(1),1.e-3_wp)
+      call test_summary('static_tide')
+      stop
+    end if
     if (diagnose) then
       call diagnose_static_tide(tide,i_match(2),resolution)
       cycle

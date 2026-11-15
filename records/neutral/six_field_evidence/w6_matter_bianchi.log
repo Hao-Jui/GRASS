@@ -1,0 +1,21 @@
+SIX_FIELD_MATTER_BIANCHI=FAIL energy convention
+wolfram_run: exit=1 peak tree RSS 0 MiB (cap 6 GiB)
+        2.03 real         0.04 user         0.04 sys
+            93880320  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10211  page reclaims
+                 220  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   7  messages sent
+                   5  messages received
+                   7  signals received
+                 336  voluntary context switches
+                 230  involuntary context switches
+            23628632  instructions retired
+            12704345  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=200480 swap_start_MiB=3501.50 swap_end_MiB=3501.50

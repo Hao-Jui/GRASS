@@ -12,6 +12,7 @@ module stationary_metric_mod
     real(wp) :: dgi(4,4,4), connection(4,4,4)
     real(wp) :: u(4), uc(4), grad_log_ut(4), e, p, cs2, sigma_ut
     real(wp) :: density_response_weight = 1._wp
+    real(wp) :: mu
     real(wp) :: euler_lu(4,4)
     real(wp) :: h_basis_tt, dh_basis_tt(4), ddh_basis_tt(4,4)
     real(wp) :: euler_matrix(4,4), euler_dmatrix(4,4,2), euler_scale(4), euler_rcond
@@ -46,6 +47,7 @@ contains
     end if
     if (e < 0._wp .or. p < 0._wp .or. cs2 < 0._wp) return
     sn = sqrt(1._wp-mu**2)
+    point%mu = mu
     q = potentials
     v = [q(1,1)+q(2,1), q(1,1)-q(2,1)+2._wp*log(r)+2._wp*log(sn), 2._wp*q(3,1)]
     dv = 0._wp; ddv = 0._wp
@@ -177,7 +179,7 @@ contains
   end subroutine prepare_stationary_point
 
   subroutine stationary_response(point, m_mode, delta_U, h_field, L_field, equations, velocity, h_uu, &
-      trace_h, status, delta_U_second, velocity_gradient, euler_residual, K_field)
+      trace_h, status, delta_U_second, velocity_gradient, euler_residual, K_field, full_fields)
     type(stationary_point), intent(in) :: point
     integer, intent(in) :: m_mode
     real(wp), intent(in) :: delta_U(3), L_field(6)
@@ -189,11 +191,15 @@ contains
     complex(wp), intent(out), optional :: velocity_gradient(4,2)
     real(wp), intent(out), optional :: euler_residual
     real(wp), target, intent(in), optional :: K_field(6)
+    real(wp), target, intent(in), optional :: full_fields(6,6)
     real(wp), pointer :: selected_field(:)
     complex(wp) :: h(4,4), dh(4,4,4), ddh(4,4,4,4), ricci(4,4), du_cov(4), stress(4,4)
     real(wp) :: basis, dbasis(4), ddbasis(4,4), sigma, f, dp, de, rhs(4,1), original_rhs(4), &
       grad_rhs(4,2), grad_huu(2), grad_f(2), duc(4), u_second(2,2), du_real(4), scale
-    integer :: a, b, c, d, info
+    real(wp) :: sn, cot, reciprocal, reciprocal_gradient(4), reciprocal_second(4,4), saved_basis
+    real(wp) :: saved_gradient(4), saved_second(4,4)
+    complex(wp) :: field_phase, saved_h, saved_dh(4), saved_ddh(4,4)
+    integer :: a, b, c, d, info, metric_field, field_count
     complex(wp), parameter :: ii = (0._wp,1._wp)
 
     status = NEUTRAL_BAD_INPUT
@@ -202,6 +208,10 @@ contains
     if (.not. all(ieee_is_finite(L_field))) return
     if (present(K_field)) then
       if (.not. point%static_tide .or. .not. all(ieee_is_finite(K_field))) return
+    end if
+    if (present(full_fields)) then
+      if (present(K_field) .or. .not. all(ieee_is_finite(full_fields))) return
+      if (point%static_tide .and. any(full_fields(:,4:6) /= 0._wp)) return
     end if
     if (point%static_tide) then
       if (any(delta_U /= 0._wp) .or. any(L_field /= 0._wp) .or. present(velocity_gradient)) return
@@ -213,8 +223,16 @@ contains
     end if
     if (present(euler_residual)) euler_residual = 0._wp
     ! Gauge73 + Eq88; the printed Eq91 has incompatible t-phi signs.
-    do a = 1, 4
-      do b = 1, 4
+    field_count = 1
+    if (present(full_fields)) then
+      field_count = 6
+      h = 0._wp; dh = 0._wp; ddh = 0._wp
+      sn = sqrt(1._wp-point%mu**2)
+      cot = point%mu/sn
+    end if
+    do metric_field = 1, field_count
+      do a = 1, 4
+        do b = 1, 4
         ! Aliasing keeps the neutral product rule's base rounding.
         selected_field => h_field
         basis = -2._wp*point%g(a,b)
@@ -233,6 +251,67 @@ contains
             ddbasis = point%ddg(a,b,:,:)
           end if
         end if
+        if (present(full_fields)) then
+          selected_field => full_fields(:,metric_field)
+          saved_h = h(a,b); saved_dh = dh(a,b,:); saved_ddh = ddh(a,b,:,:)
+          basis = 0._wp; dbasis = 0._wp; ddbasis = 0._wp
+          field_phase = 1._wp
+          select case (metric_field)
+          case (1)
+            if (a == 1 .and. b == 1) then
+              basis = point%g(1,1)+0.5_wp*point%h_basis_tt
+              dbasis = point%dg(1,1,:)+0.5_wp*point%dh_basis_tt
+              ddbasis = point%ddg(1,1,:,:)+0.5_wp*point%ddh_basis_tt
+            end if
+          case (2)
+            if (a == 1 .and. b == 1) then
+              basis = point%g(1,1)-0.5_wp*point%h_basis_tt
+              dbasis = point%dg(1,1,:)-0.5_wp*point%dh_basis_tt
+              ddbasis = point%ddg(1,1,:,:)-0.5_wp*point%ddh_basis_tt
+            else if ((a == b .and. a >= 3) .or. a+b == 5) then
+              basis = 2._wp*point%g(a,b)
+              dbasis = 2._wp*point%dg(a,b,:)
+              ddbasis = 2._wp*point%ddg(a,b,:,:)
+            end if
+          case (3)
+            if (a == 2 .and. b == 2) then
+              basis = 2._wp*point%g(2,2)
+              dbasis = 2._wp*point%dg(2,2,:)
+              ddbasis = 2._wp*point%ddg(2,2,:,:)
+            end if
+          case (4)
+            field_phase = ii
+            if (min(a,b) == 1 .and. max(a,b) == 2) basis = 1._wp
+          case (5)
+            field_phase = ii
+            if (min(a,b) == 1 .and. max(a,b) == 3) then
+              basis = 1._wp/sn
+              dbasis(3) = -cot/sn
+              ddbasis(3,3) = (1._wp+2._wp*cot*cot)/sn
+            end if
+          case (6)
+            field_phase = ii
+            if (min(a,b) == 1 .and. max(a,b) == 2) then
+              basis = -point%g(1,4)
+              dbasis = -point%dg(1,4,:)
+              ddbasis = -point%ddg(1,4,:,:)
+            else if (min(a,b) == 2 .and. max(a,b) == 4) then
+              basis = -point%g(4,4)
+              dbasis = -point%dg(4,4,:)
+              ddbasis = -point%ddg(4,4,:,:)
+            end if
+            reciprocal = 1._wp/sn**2
+            reciprocal_gradient = 0._wp; reciprocal_second = 0._wp
+            reciprocal_gradient(3) = -2._wp*cot*reciprocal
+            reciprocal_second(3,3) = (2._wp+6._wp*cot*cot)*reciprocal
+            saved_basis = basis; saved_gradient = dbasis; saved_second = ddbasis
+            basis = reciprocal*saved_basis
+            dbasis = reciprocal*saved_gradient+reciprocal_gradient*saved_basis
+            ddbasis = reciprocal*saved_second+reciprocal_second*saved_basis+ &
+              spread(reciprocal_gradient,2,4)*spread(saved_gradient,1,4)+ &
+              spread(saved_gradient,2,4)*spread(reciprocal_gradient,1,4)
+          end select
+        end if
         associate(h_field => selected_field)
           h(a,b) = basis*h_field(1)
           dh(a,b,:) = dbasis*h_field(1)
@@ -247,14 +326,22 @@ contains
           ddh(a,b,3,2) = ddh(a,b,2,3)
           ddh(a,b,3,3) = ddh(a,b,3,3)+basis*h_field(6)
         end associate
+        if (present(full_fields)) then
+          h(a,b) = saved_h+field_phase*h(a,b)
+          dh(a,b,:) = saved_dh+field_phase*dh(a,b,:)
+          ddh(a,b,:,:) = saved_ddh+field_phase*ddh(a,b,:,:)
+        end if
+        end do
       end do
     end do
+    if (.not. present(full_fields)) then
     h(1,2) = ii*L_field(1); h(2,1) = h(1,2)
     dh(1,2,:) = 0._wp; dh(1,2,2:3) = ii*L_field(2:3); dh(2,1,:) = dh(1,2,:)
     ddh(1,2,:,:) = 0._wp
     ddh(1,2,2,2) = ii*L_field(4); ddh(1,2,2,3) = ii*L_field(5)
     ddh(1,2,3,2) = ii*L_field(5); ddh(1,2,3,3) = ii*L_field(6)
     ddh(2,1,:,:) = ddh(1,2,:,:)
+    end if
     dh(:,:,4) = ii*real(m_mode,wp)*h
     ddh(:,:,:,4) = ii*real(m_mode,wp)*dh
     ddh(:,:,4,:) = ddh(:,:,:,4)
@@ -274,6 +361,10 @@ contains
           delta_U(2)-sigma*L_field(1)*point%u(1), delta_U(3), &
           -real(m_mode,wp)*delta_U(1)-sigma*(real(h(4,1),wp)*point%u(1)+ &
           real(h(4,4),wp)*point%u(4)+f*point%uc(4))]
+        if (present(full_fields)) then
+          rhs(2,1) = delta_U(2)-sigma*aimag(sum(h(2,:)*point%u))
+          rhs(3,1) = delta_U(3)-sigma*aimag(sum(h(3,:)*point%u))
+        end if
         original_rhs = rhs(:,1)
         rhs(:,1) = rhs(:,1)/point%euler_scale
         call dgetrs('N', 4, 1, point%euler_lu, 4, point%euler_piv, rhs, 4, info)
@@ -301,6 +392,12 @@ contains
             grad_rhs(2,c-1) = u_second(1,c-1)-sigma*point%u(1)*(L_field(c)+ &
               2._wp*L_field(1)*point%grad_log_ut(c))
             grad_rhs(3,c-1) = u_second(2,c-1)
+            if (present(full_fields)) then
+              do a = 2, 3
+                grad_rhs(a,c-1) = u_second(a-1,c-1)-sigma*(aimag(sum(dh(a,:,c)*point%u))+ &
+                  2._wp*point%grad_log_ut(c)*aimag(sum(h(a,:)*point%u)))
+              end do
+            end if
             grad_rhs(4,c-1) = grad_rhs(4,c-1)-m_mode*delta_U(c)
             grad_rhs(:,c-1) = (grad_rhs(:,c-1)-matmul(point%euler_dmatrix(:,:,c-1), du_real))/point%euler_scale
           end do

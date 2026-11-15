@@ -21,9 +21,12 @@
    Canonical comparison is the independently derived four-row
    system, with its normalisation checked separately. Direct linearisation
    of acceleration + q.grad ln(h_specific) supplies a third check.
+   SixFieldAudit`fullTensor=True selects six independent amplitudes without
+   changing the default truncated-tensor calculation.
 *)
 $HistoryLength = 0;
 ClearAll["Global`*"];
+fullSixFieldAudit = TrueQ[SixFieldAudit`fullTensor];
 precision = 40;
 tolerance = 10^-27;
 coords = {tt, rr, theta, phi};
@@ -104,9 +107,23 @@ Do[
     uTrialExpr = 7/100 harmonic (1 + 11/100 rr^2 + 9/100 Cos[theta]^2);
     hAmplitudeExpr = 3/100 harmonic (1 + 17/100 rr + 7/100 Cos[theta]^2);
     lAmplitudeExpr = 2/100 rr harmonic (1 + 5/100 rr^2 + 3/100 Cos[theta]^2);
-    hExpr = -2 hAmplitudeExpr metricExpr;
-    hExpr[[1, 1]] = -2 hAmplitudeExpr (lapseSquaredExpr + frameExpr^2 azimuthSquaredExpr);
-    hExpr[[1, 2]] = I lAmplitudeExpr; hExpr[[2, 1]] = I lAmplitudeExpr;
+    If[fullSixFieldAudit,
+      pAmplitudeExpr = -2/100 harmonic (1 + 19/100 rr + 5/100 Cos[theta]^2);
+      kAmplitudeExpr = 1/100 harmonic (1 + 7/100 rr^2 + 13/100 Cos[theta]^2);
+      mAmplitudeExpr = 1/100 rr harmonic Cos[theta] (1 + 3/100 rr + 11/100 Cos[theta]^2);
+      aAmplitudeExpr = 1/100 rr harmonic (1 + 13/100 rr^2 + 17/100 Cos[theta]^2);
+      hExpr = {
+        {-2 hAmplitudeExpr lapseSquaredExpr + 2 pAmplitudeExpr frameExpr^2 azimuthSquaredExpr,
+          I (lAmplitudeExpr + aAmplitudeExpr frameExpr azimuthSquaredExpr/Sin[theta]^2),
+          I mAmplitudeExpr/Sin[theta], -2 pAmplitudeExpr frameExpr azimuthSquaredExpr},
+        {I (lAmplitudeExpr + aAmplitudeExpr frameExpr azimuthSquaredExpr/Sin[theta]^2),
+          2 kAmplitudeExpr meridionalSquaredExpr, 0, -I aAmplitudeExpr azimuthSquaredExpr/Sin[theta]^2},
+        {I mAmplitudeExpr/Sin[theta], 0, 2 pAmplitudeExpr rr^2 meridionalSquaredExpr, 0},
+        {-2 pAmplitudeExpr frameExpr azimuthSquaredExpr, -I aAmplitudeExpr azimuthSquaredExpr/Sin[theta]^2,
+          0, 2 pAmplitudeExpr azimuthSquaredExpr}},
+      hExpr = -2 hAmplitudeExpr metricExpr;
+      hExpr[[1, 1]] = -2 hAmplitudeExpr (lapseSquaredExpr + frameExpr^2 azimuthSquaredExpr);
+      hExpr[[1, 2]] = I lAmplitudeExpr; hExpr[[2, 1]] = I lAmplitudeExpr];
     h = numeric[hExpr];
     dh = numeric[Table[D[hExpr[[a, b]], coords[[c]]], {a, 4}, {b, 4}, {c, 4}]];
     gradU = numeric[Table[D[uTrialExpr, coords[[a]]], {a, 4}]];
@@ -140,6 +157,13 @@ Do[
     velocityCanonical = phaseColumns.LinearSolve[canonicalMatrix, canonicalRhs];
     velocityScale = Max[1, maxNorm[velocityCanonical]];
     prefix = backgroundName <> "_M" <> ToString[m];
+    If[fullSixFieldAudit,
+      assert[prefix <> "_SIX_NONZERO_AMPLITUDES",
+        If[Min[Abs[numeric[{hAmplitudeExpr,pAmplitudeExpr,kAmplitudeExpr,
+          lAmplitudeExpr,mAmplitudeExpr,aAmplitudeExpr}]]] > 0,0,1]];
+      assert[prefix <> "_CANONICAL_NORMALIZATION", Abs[uCov.velocityCanonical + hUU/2]/velocityScale];
+      assert[prefix <> "_REAL_CANONICAL_PHASES", maxNorm[Im[Inverse[phaseColumns].velocityCanonical]]/velocityScale];
+      assert[prefix <> "_REAL_CORRECTED_SF_PHASES", maxNorm[Im[Inverse[phaseColumns].velocitySFCorrected]]/velocityScale]];
     Print[prefix, "_DETERMINANT=", ScientificForm[N[determinantQ, 10]]];
     Print[prefix, "_LITERAL_SF24_VELOCITY=", N[velocitySFPrinted, 16]];
     Print[prefix, "_CORRECTED_SF24_VELOCITY=", N[velocitySFCorrected, 16]];

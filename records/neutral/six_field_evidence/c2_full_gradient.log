@@ -1,0 +1,21 @@
+six-field pointwise maximum relative difference (absolute floor1e-12):   1.5750062092206045E-14
+  test_stationary_metric: 181 passed, 0 failed
+        0.15 real         0.00 user         0.00 sys
+             6717440  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 650  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+                  10  involuntary context switches
+            61382463  instructions retired
+            21895138  cycles elapsed
+             2114016  peak memory footprint
+GUARD peak_tree_KiB=1728 swap_start_MiB=3501.50 swap_end_MiB=3501.50

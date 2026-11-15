@@ -1,0 +1,21 @@
+SIX_FIELD_PHASE_REFLECTION=FAIL InputForm[{{{0, -(av*bb*om*Im[Csc[theta]^2]), -(mm*Im[Csc[theta]]), 0}, {-(av*bb*om*Im[Csc[theta]^2]), 0, 0, av*bb*Im[Csc[theta]^2]}, {-(mm*Im[Csc[theta]]), 0, 0, 0}, {0, av*bb*Im[Csc[theta]^2], 0, 0}}, {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}}]
+wolfram_run: exit=1 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         0.79 user         0.09 sys
+           189415424  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23123  page reclaims
+                 316  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  16  messages sent
+                  11  messages received
+                   8  signals received
+                 632  voluntary context switches
+                 484  involuntary context switches
+            23135511  instructions retired
+            12216392  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=188864 swap_start_MiB=3501.50 swap_end_MiB=3501.50

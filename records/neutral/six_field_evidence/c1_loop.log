@@ -1,0 +1,30 @@
+Test project /Users/horay/ptmp/GRASS-sixfield-20261114/build
+    Start 23: neutral_polytrope_table
+1/3 Test #23: neutral_polytrope_table ..........   Passed    0.02 sec
+    Start 26: create_output_dirs
+2/3 Test #26: create_output_dirs ...............   Passed    0.00 sec
+    Start 28: physical_f_mode_relativistic
+3/3 Test #28: physical_f_mode_relativistic .....   Passed    5.42 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   5.45 sec
+        5.45 real         5.02 user         0.05 sys
+           799440896  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               53080  page reclaims
+                  29  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  14  voluntary context switches
+                 236  involuntary context switches
+            77771426  instructions retired
+            28431131  cycles elapsed
+             3621392  peak memory footprint
+GUARD peak_tree_KiB=796128 swap_start_MiB=3501.50 swap_end_MiB=3501.50

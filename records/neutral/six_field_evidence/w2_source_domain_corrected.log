@@ -1,0 +1,24 @@
+ORIGINAL_VACUUM_NONFINITE=True
+BRANCHED_VACUUM_MINUS_RICCI=0
+STATIC_EULER_DETERMINANT=0
+SIX_FIELD_SOURCE_DOMAIN=PASS vacuum bypass; static source avoids singular Euler inverse
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         0.77 user         0.07 sys
+           189087744  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               22941  page reclaims
+                 191  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  17  messages sent
+                  10  messages received
+                   8  signals received
+                 363  voluntary context switches
+                 330  involuntary context switches
+            23370008  instructions retired
+            11041875  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=171152 swap_start_MiB=3501.50 swap_end_MiB=3501.50

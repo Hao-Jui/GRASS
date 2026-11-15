@@ -1,0 +1,26 @@
+Test project /Users/horay/ptmp/GRASS-sixfield-20261114/build
+    Start 22: test_stationary_metric
+1/1 Test #22: test_stationary_metric ...........   Passed    0.09 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.09 sec
+        0.11 real         0.00 user         0.01 sys
+            12206080  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1351  page reclaims
+                 309  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                 146  involuntary context switches
+           100260663  instructions retired
+            51172408  cycles elapsed
+             3523088  peak memory footprint
+GUARD peak_tree_KiB=2320 swap_start_MiB=3501.50 swap_end_MiB=3501.50

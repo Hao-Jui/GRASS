@@ -1,0 +1,21 @@
+SIX_FIELD_ODD_ANGULAR_MATRICES=PASS D_M=mu D_even/mu-sin/mu; Dtt_M=mu Dtt_even/mu-2sin D_even/mu-I
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.03 real         0.74 user         0.08 sys
+           189054976  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               22979  page reclaims
+                 127  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  14  messages sent
+                  10  messages received
+                   8  signals received
+                 332  voluntary context switches
+                 244  involuntary context switches
+            23378338  instructions retired
+            11696239  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=167872 swap_start_MiB=3501.50 swap_end_MiB=3501.50

@@ -1,0 +1,59 @@
+-- Configuring done (0.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/horay/ptmp/GRASS-sixfield-20261114/build
+[ 30%] Built target grass_ci_lib
+[ 60%] Built target grass_lib
+[ 61%] Built target neutral_polytrope_table
+[ 62%] Built target test_gr_uniform
+[ 63%] Built target test_gr_constj
+[ 64%] Built target test_gr_uryu
+[ 65%] Built target test_st_uniform
+[ 66%] Built target test_st_spherical
+[ 67%] Built target test_restart
+[ 68%] Built target grass
+[ 69%] Built target test_utils
+[ 71%] Built target test_gh_moments
+[ 73%] Built target test_gh_binding
+[ 74%] Built target test_ad
+[ 76%] Built target test_interp
+[ 76%] Built target test_spline
+[ 78%] Built target test_brent
+[ 79%] Built target test_spectral
+[ 81%] Built target test_eos
+[ 81%] Built target test_shoot_fix2_rp
+[ 83%] Built target test_restart_format
+[ 83%] Built target test_bh_toroid_params
+[ 85%] Built target test_bh_toroid_radial_map
+[ 85%] Built target test_bh_toroid_green
+[ 87%] Built target test_bh_toroid_solver
+[ 88%] Built target test_bh_toroid_updates
+[ 91%] Built target test_tov_love
+[ 91%] Built target test_neutral_trial_functions
+[ 94%] Built target test_neutral_energy_projection
+[ 94%] Built target test_neutral_continuation
+[ 96%] Built target test_neutral_derivatives
+[ 97%] Built target test_stationary_metric
+[ 99%] Built target physical_f_mode_driver
+[ 99%] Built target test_neutral_dispatch
+[100%] Building Fortran object tests/CMakeFiles/test_static_tide.dir/neutral/test_static_tide.f90.o
+[100%] Linking Fortran executable test_static_tide
+[100%] Built target test_static_tide
+        1.28 real         0.97 user         0.47 sys
+            84443136  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              142745  page reclaims
+                3704  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 155  signals received
+                 513  voluntary context switches
+                2995  involuntary context switches
+            24694900  instructions retired
+            13798622  cycles elapsed
+             1638832  peak memory footprint
+GUARD peak_tree_KiB=108464 swap_start_MiB=3501.50 swap_end_MiB=3501.50

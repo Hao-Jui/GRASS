@@ -1,0 +1,25 @@
+SCALAR_SECOND_ORDER_DETERMINANT=InputForm[-((y^2*(E^(2*sixJet[1]) + E^(2*sixJet[7])*sixJet[19]^2)*(-y + x*sixJet[67])*(y + x*sixJet[67])*(y^2 + x^2*sixJet[67]^2))/(E^(2*sixJet[13])*sixJet[67]^4))]
+VECTOR_SECOND_ORDER_DETERMINANT=InputForm[0]
+FULL_SECOND_ORDER_DETERMINANT=InputForm[0]
+SCALAR_AT_y_eq_r_x=InputForm[0]
+SIX_FIELD_COUPLED_SYMBOL=PASS coupled principal symbol is singular; individual equation types do not prove coupled ellipticity
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         0.71 user         0.08 sys
+           189120512  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23209  page reclaims
+                 128  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  16  messages sent
+                   9  messages received
+                   8  signals received
+                 366  voluntary context switches
+                 300  involuntary context switches
+            23392017  instructions retired
+            11691637  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=171328 swap_start_MiB=3501.50 swap_end_MiB=3501.50

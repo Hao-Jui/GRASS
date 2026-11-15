@@ -1,0 +1,24 @@
+TRACE_SCALAR_DETERMINANT=InputForm[(y^2*(y^2 + x^2*sixJet[67]^2)*(2*E^(2*sixJet[1])*y^2 + E^(2*sixJet[7])*y^2*sixJet[19]^2 - E^(2*sixJet[7])*x^2*sixJet[19]^2*sixJet[67]^2))/(E^(4*sixJet[13])*sixJet[67]^6)]
+TRACE_VECTOR_DETERMINANT=InputForm[0]
+TRACE_FULL_DETERMINANT=InputForm[0]
+SIX_FIELD_TRACE_SYMBOL=PASS scalar determinant nonzero polynomial; vector/full second-order rank remains deficient
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         0.04 user         0.03 sys
+            94044160  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10229  page reclaims
+                 225  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   3  messages received
+                   7  signals received
+                 376  voluntary context switches
+                 247  involuntary context switches
+            23939114  instructions retired
+            12694993  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=200768 swap_start_MiB=3501.50 swap_end_MiB=3501.50

@@ -1,0 +1,5 @@
+&f_mode_test
+ epsilon_bar=.3, axis_ratio=.8, SDIV=201, MDIV=13, m_mode=3,
+ j_max=4, k_max=2, neutral_metric_model='six_field',
+ mode_file='Cont/neutral_six_first.dat'
+/

@@ -1,0 +1,538 @@
+diff --git a/src/neutral/neutral_constraint_mod.f90 b/src/neutral/neutral_constraint_mod.f90
+index 5cf3419..8bf347a 100644
+--- a/src/neutral/neutral_constraint_mod.f90
++++ b/src/neutral/neutral_constraint_mod.f90
+@@ -101,7 +101,7 @@ contains
+   subroutine reset_neutral_reference()
+     use para_mod, only: neutral_reference_file, neutral_m, SDIV, MDIV, neutral_j_max, &
+       neutral_k_max, neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol, &
+-      neutral_surface_density_tol, neutral_equilibrium_tol, neutral_point_tol, eos_file
++      neutral_surface_density_tol, neutral_equilibrium_tol, neutral_point_tol, eos_file, neutral_metric_model
+     character(len=8192) :: line
+     integer :: unit, ios, metadata(5), nt
+     logical :: have_metadata, have_coefficients, have_eos
+@@ -109,6 +109,7 @@ contains
+     if (allocated(reference_coefficients)) deallocate(reference_coefficients)
+     allocate(reference_coefficients(0))
+     minimum_overlap = 1._wp
++    write(*,'(2A)') 'neutral: metric model: ',trim(neutral_metric_model)
+     write(*,'(A,5I6)') 'neutral: m, radial, angular, j_max, k_max: ', &
+       neutral_m, SDIV, MDIV-1, neutral_j_max, neutral_k_max
+     write(*,'(A,3ES14.5)') 'neutral: overlap, linear tolerance, conservation tolerance: ', &
+diff --git a/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90 b/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
+index 6daf95e..cc731da 100644
+--- a/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
++++ b/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
+@@ -47,6 +47,7 @@ module stationary_f_mode_mod
+     real(wp) :: hc, rep, Omega, model_mass, model_baryon_mass, kinetic_binding
+     integer :: m_mode, n_s, n_mu, j_max, k_max, factorizations = 0
+     real(wp), allocatable :: delta_U(:,:), h(:,:), Lhat(:,:)
++    real(wp), allocatable :: metric_fields(:,:,:)
+     real(wp), allocatable :: delta_ur(:,:), delta_utheta(:,:), delta_uphi(:,:), support(:,:)
+   end type physical_mode
+ 
+@@ -55,7 +56,7 @@ contains
+   subroutine solve_stationary_f_mode(m_mode, j_max, k_max, reference_coefficients, min_overlap, result)
+     use para_mod, only: SDIV, MDIV, s_pwr, s_gp, background_mu => mu, r_e, Omega_e, &
+       gama, rho, alpha, ww, h_center, r_ratio, enthalpy_min, mass, mass_0, T_kin, mass_p, eos_file, &
+-      neutral_surface_density_tol, n_PT
++      neutral_surface_density_tol, n_PT, neutral_metric_model
+     use eos_mod, only: pe_at_h, p_at_e_dual
+     use ad_mod, only: dual, dual_var
+     integer, intent(in) :: m_mode, j_max, k_max
+@@ -72,6 +73,8 @@ contains
+     real(wp), allocatable :: vr(:,:), vtheta(:,:), vphi(:,:), huu(:,:), trace_h(:,:), U(:,:)
+     real(wp), allocatable :: hc_jets(:,:,:), L_jets(:,:,:)
+     real(wp), allocatable :: norm_error(:,:)
++    real(wp), allocatable :: field_Dt(:,:,:), field_Dtt(:,:,:), full_trial(:,:,:,:), full_jets(:,:,:,:)
++    real(wp) :: local_fields(6,6), metric_rcond
+     real(wp) :: q(4,6), hj(6), lj(6), uj(3), coefficient(2,2,6), zero(6), hh, tt
+     real(wp) :: sn, norm_u, log_h, theta_factor, estimated_bytes, projected_surface
+     real(wp) :: ep_floor, p_floor, ep_center, p_center, value, rhs_norm
+@@ -79,7 +82,8 @@ contains
+     complex(wp) :: equations(4,4), velocity(4)
+     integer, allocatable :: piv(:)
+     integer :: i, j, k, b, c, ii, jj, row, col, idx, n, nt, np, status, info, field, term, band
+-    integer :: radial_reach, n_s, n_mu
++    integer :: radial_reach, n_s, n_mu, nf, response_kind
++    logical :: six_field
+ 
+     n_s = SDIV
+     n_mu = MDIV-1
+@@ -89,6 +93,15 @@ contains
+     result%j_max = j_max
+     result%k_max = k_max
+     result%eos_name = eos_file
++    six_field = trim(neutral_metric_model) == 'six_field'
++    if (.not. six_field .and. trim(neutral_metric_model) /= 'two_field') then
++      result%message = 'Unknown neutral metric model'
++      return
++    end if
++    nf = 2; response_kind = 0
++    if (six_field) then
++      nf = 6; response_kind = 5
++    end if
+     if (m_mode < 2 .or. m_mode > 5 .or. .not. ieee_is_finite(min_overlap)) return
+     if (min_overlap <= 0._wp .or. min_overlap > 1._wp) return
+     if (.not. all(ieee_is_finite(reference_coefficients))) return
+@@ -103,16 +116,25 @@ contains
+     result%surface_density_fraction = ep_floor/ep_center
+     if (result%surface_density_fraction > neutral_surface_density_tol) return
+     n = 2*(n_s-2)*n_mu
++    if (six_field) n = nf*(n_s-2)*n_mu
+     np = n_s*n_mu
+     nt = (j_max+1)*(k_max+1)
+     if (size(reference_coefficients) /= 0 .and. size(reference_coefficients) /= nt) return
+     band = 12*n_mu
++    if (six_field) band = 36*n_mu-1
+     estimated_bytes = 8._wp*n*(5*band+2)+6000._wp*np+256._wp*np*nt+24._wp*real(n_s,wp)**2
+     result%message = 'Stationary metric workspace exceeds 8 GiB'
+     if (estimated_bytes > 8._wp*1024._wp**3) return
+     allocate(result%support(n_s,n_mu))
+-    call prepare_stationary_grid(m_mode, n_s, n_mu, s, result, wm, ws, identity, &
+-      Dr, Drr, Dt, Dtt, Dt0, Dtt0, radial_scale, potentials, radial_reach, band)
++    if (six_field) then
++      call prepare_stationary_grid(m_mode, n_s, n_mu, s, result, wm, ws, identity, &
++        Dr, Drr, Dt, Dtt, Dt0, Dtt0, radial_scale, potentials, radial_reach, band, &
++        field_Dt=field_Dt, field_Dtt=field_Dtt)
++      band = nf*((radial_reach+1)*n_mu-1)+nf-1
++    else
++      call prepare_stationary_grid(m_mode, n_s, n_mu, s, result, wm, ws, identity, &
++        Dr, Drr, Dt, Dtt, Dt0, Dtt0, radial_scale, potentials, radial_reach, band)
++    end if
+     estimated_bytes = 8._wp*n*(5*band+2)+6000._wp*np+256._wp*np*nt+24._wp*real(n_s,wp)**2
+     if (estimated_bytes > 8._wp*1024._wp**3) return
+     allocate(points(n_s,n_mu), e(n_s,n_mu), p(n_s,n_mu), cs2(n_s,n_mu), &
+@@ -156,8 +178,17 @@ contains
+       call field_jets(trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
+       trial_jets(:,:,:,k) = jets
+     end do
+-    call solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
+-      trial_jets, 0, 0._wp*result%mu, rhs, result%metric_residual, status, result%factorizations)
++    if (six_field) then
++      write(*,'(A,I0,A,I0,A,ES14.5)') 'neutral metric unknowns=',n,', half-band=',band,', estimated GiB=', &
++        estimated_bytes/1024._wp**3
++      call solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
++        trial_jets, response_kind, 0._wp*result%mu, rhs, result%metric_residual, status, result%factorizations, &
++        metric_rcond, field_Dt, field_Dtt)
++      write(*,'(A,ES24.15)') 'neutral metric rcond=',metric_rcond
++    else
++      call solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
++        trial_jets, 0, 0._wp*result%mu, rhs, result%metric_residual, status, result%factorizations)
++    end if
+     if (status /= NEUTRAL_OK) then
+       result%status = status
+       result%message = 'Singular fixed-background metric operator'
+@@ -166,23 +197,42 @@ contains
+     allocate(h_trial(n_s,n_mu,nt), L_trial(n_s,n_mu,nt), vr(np,nt), vtheta(np,nt), vphi(np,nt), &
+       huu(np,nt), trace_h(np,nt), U(np,nt))
+     h_trial = 0._wp; L_trial = 0._wp
++    if (six_field) then
++      allocate(full_trial(n_s,n_mu,nt,6), full_jets(6,n_s,n_mu,6))
++      full_trial = 0._wp
++    end if
+     vr = 0._wp; vtheta = 0._wp; vphi = 0._wp; huu = 0._wp; trace_h = 0._wp
+     do k = 1, nt
+       do j = 1, n_mu
+         do i = 2, n_s-1
+-          idx = 2*((i-2)*n_mu+j-1)
++          idx = nf*((i-2)*n_mu+j-1)
+           h_trial(i,j,k) = rhs(idx+1,k)
+           L_trial(i,j,k) = rhs(idx+2,k)
++          if (six_field) then
++            full_trial(i,j,k,:) = rhs(idx+1:idx+6,k)
++            L_trial(i,j,k) = rhs(idx+4,k)
++          end if
+         end do
+       end do
+       call field_jets(h_trial(:,:,k), Dr, Drr, Dt, Dtt, hc_jets)
+       call field_jets(L_trial(:,:,k), Dr, Drr, Dt, Dtt, L_jets)
++      if (six_field) then
++        do field = 1, 6
++          call field_jets(full_trial(:,:,k,field), Dr, Drr, field_Dt(:,:,field), field_Dtt(:,:,field), jets)
++          full_jets(:,:,:,field) = jets
++        end do
++      end if
+       U(:,k) = reshape(trial(:,:,k), [np])
+       do j = 1, n_mu
+         do i = 2, n_s-1
+           idx = i+(j-1)*n_s
+-          call stationary_response(points(i,j), m_mode, trial_jets(1:3,i,j,k), hc_jets(:,i,j), L_jets(:,i,j), &
+-            equations, velocity, huu(idx,k), trace_h(idx,k), status)
++          if (six_field) then
++            call stationary_response(points(i,j), m_mode, trial_jets(1:3,i,j,k), hc_jets(:,i,j), L_jets(:,i,j), &
++              equations, velocity, huu(idx,k), trace_h(idx,k), status, full_fields=full_jets(:,i,j,:))
++          else
++            call stationary_response(points(i,j), m_mode, trial_jets(1:3,i,j,k), hc_jets(:,i,j), L_jets(:,i,j), &
++              equations, velocity, huu(idx,k), trace_h(idx,k), status)
++          end if
+           if (status /= NEUTRAL_OK) return
+           vr(idx,k) = aimag(velocity(2))
+           vtheta(idx,k) = aimag(velocity(3))
+@@ -194,7 +244,7 @@ contains
+     ! so zero-padding a global quadrature loses first-order surface terms.
+     call project_stationary_trials(m_mode, k_max, s, result%mu, wm, potentials, trial_jets, h_trial, L_trial, &
+       Dr, Drr, Dt, Dtt, reference_coefficients, min_overlap, result%mode, projected_surface, &
+-      result%continuity_residual, result%euler_residual)
++      result%continuity_residual, result%euler_residual, full_trial, field_Dt, field_Dtt)
+     result%status = result%mode%status
+     result%message = 'Physical-field continuation failed'
+     if (result%status /= NEUTRAL_OK) return
+@@ -203,9 +253,14 @@ contains
+     result%delta_U = reshape(matmul(U, result%mode%coefficients), [n_s,n_mu])
+     result%h = 0._wp
+     result%Lhat = 0._wp
++    if (six_field) then
++      allocate(result%metric_fields(n_s,n_mu,6))
++      result%metric_fields = 0._wp
++    end if
+     do k = 1, nt
+       result%h = result%h+result%mode%coefficients(k)*h_trial(:,:,k)
+       result%Lhat = result%Lhat+result%mode%coefficients(k)*L_trial(:,:,k)
++      if (six_field) result%metric_fields = result%metric_fields+result%mode%coefficients(k)*full_trial(:,:,k,:)
+     end do
+     result%delta_ur = reshape(matmul(vr, result%mode%coefficients), [n_s,n_mu])
+     result%delta_utheta = reshape(matmul(vtheta, result%mode%coefficients), [n_s,n_mu])
+@@ -213,14 +268,26 @@ contains
+     call field_jets(result%h, Dr, Drr, Dt, Dtt, hc_jets)
+     call field_jets(result%Lhat, Dr, Drr, Dt, Dtt, L_jets)
+     call field_jets(result%delta_U, Dr, Drr, Dt, Dtt, jets)
++    if (six_field) then
++      do field = 1, 6
++        call field_jets(result%metric_fields(:,:,field), Dr, Drr, field_Dt(:,:,field), field_Dtt(:,:,field), hc_jets)
++        full_jets(:,:,:,field) = hc_jets
++      end do
++      call field_jets(result%h, Dr, Drr, Dt, Dtt, hc_jets)
++    end if
+     allocate(norm_error(n_s,n_mu))
+     norm_error = 0._wp
+     eq_sum = 0._wp
+     eq_norm = 0._wp
+     do j = 1, n_mu
+       do i = 2, n_s-1
+-        call stationary_response(points(i,j), m_mode, jets(1:3,i,j), hc_jets(:,i,j), L_jets(:,i,j), &
+-          equations, velocity, hh, tt, status)
++        if (six_field) then
++          call stationary_response(points(i,j), m_mode, jets(1:3,i,j), hc_jets(:,i,j), L_jets(:,i,j), &
++            equations, velocity, hh, tt, status, full_fields=full_jets(:,i,j,:))
++        else
++          call stationary_response(points(i,j), m_mode, jets(1:3,i,j), hc_jets(:,i,j), L_jets(:,i,j), &
++            equations, velocity, hh, tt, status)
++        end if
+         if (status /= NEUTRAL_OK) return
+         gscale = sqrt(abs([points(i,j)%g(1,1), points(i,j)%g(2,2), points(i,j)%g(3,3), points(i,j)%g(4,4)]))
+         do b = 1, 4
+@@ -255,7 +322,7 @@ contains
+ 
+   subroutine project_stationary_trials(m_mode, k_max, s, mu, wm, potentials, trial_jets, h_trial, L_trial, &
+       Dr, Drr, Dt, Dtt, reference_coefficients, min_overlap, mode, surface_residual, continuity_residual, &
+-      euler_residual)
++      euler_residual, full_trial, field_Dt, field_Dtt)
+     use para_mod, only: r_e, Omega_e, enthalpy_min
+     use toolkit_mod, only: interp
+     use brent_mod, only: brent_core
+@@ -265,6 +332,7 @@ contains
+     real(wp), intent(in) :: s(:), mu(:), wm(:), potentials(:,:,:,:), trial_jets(:,:,:,:)
+     real(wp), intent(in) :: h_trial(:,:,:), L_trial(:,:,:)
+     real(wp), intent(in) :: Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:), reference_coefficients(:), min_overlap
++    real(wp), intent(in), optional :: full_trial(:,:,:,:), field_Dt(:,:,:), field_Dtt(:,:,:)
+     type(projected_mode), intent(out) :: mode
+     real(wp), intent(out) :: surface_residual, continuity_residual, euler_residual
+     type(stationary_point) :: point
+@@ -276,11 +344,13 @@ contains
+       surface_trials(:,:,:), surface_rows(:,:), &
+       equation_r(:,:), equation_theta(:,:), equation_phi(:,:), &
+       combined_r(:), combined_theta(:), combined_phi(:)
++    real(wp), allocatable :: full_jets(:,:,:,:,:)
++    real(wp) :: local_fields(6,6)
+     real(wp) :: q(4,6), hj(6), lj(6), uj(6), x, s_surface, rr, norm_u, log_h, hh, tt, sn, guess
+     real(wp) :: ep, pres, c2, local_euler
+     complex(wp) :: equations(4,4), velocity(4)
+     complex(wp) :: velocity_gradient(4,2)
+-    integer :: ns, nm, nt, np, i, j, k, a, b, idx, status, last_fluid
++    integer :: ns, nm, nt, np, i, j, k, a, b, idx, status, last_fluid, field
+ 
+     ns = size(s)
+     nm = size(mu)
+@@ -292,11 +362,18 @@ contains
+       surface_U(nt,nm), surface_H(nt,nm), surface_X(nt,nm), equation_r(np,nt), equation_theta(np,nt), &
+       equation_phi(np,nt))
+     euler_residual = 0._wp
++    if (present(full_trial)) allocate(full_jets(6,ns,nm,nt,6))
+     do k = 1, nt
+       call field_jets(h_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
+       h_jets(:,:,:,k) = jets
+       call field_jets(L_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
+       L_jets(:,:,:,k) = jets
++      if (present(full_trial)) then
++        do field = 1, 6
++          call field_jets(full_trial(:,:,k,field), Dr, Drr, field_Dt(:,:,field), field_Dtt(:,:,field), jets)
++          full_jets(:,:,:,k,field) = jets
++        end do
++      end if
+     end do
+     call gauss_legendre(ns, gx, gw)
+     do j = 1, nm
+@@ -344,8 +421,18 @@ contains
+           do b = 1, 6
+             call interp(s, trial_jets(b,:,j,k), ns, x, uj(b))
+           end do
+-          call stationary_response(point, m_mode, uj(1:3), hj, lj, equations, velocity, hh, tt, status, &
+-            uj(4:6), velocity_gradient, local_euler)
++          if (present(full_trial)) then
++            do field = 1, 6
++              do b = 1, 6
++                call interp(s, full_jets(b,:,j,k,field), ns, x, local_fields(b,field))
++              end do
++            end do
++            call stationary_response(point, m_mode, uj(1:3), hj, lj, equations, velocity, hh, tt, status, &
++              uj(4:6), velocity_gradient, local_euler, full_fields=local_fields)
++          else
++            call stationary_response(point, m_mode, uj(1:3), hj, lj, equations, velocity, hh, tt, status, &
++              uj(4:6), velocity_gradient, local_euler)
++          end if
+           mode%status = status
+           if (status /= NEUTRAL_OK) return
+           if (i <= ns) then
+@@ -427,7 +514,7 @@ contains
+   end function uniform_background_enthalpy
+ 
+   subroutine prepare_stationary_grid(m_mode, n_s, n_mu, s, result, wm, ws, identity, &
+-      Dr, Drr, Dt, Dtt, Dt0, Dtt0, radial_scale, potentials, radial_reach, band, static_boundary)
++      Dr, Drr, Dt, Dtt, Dt0, Dtt0, radial_scale, potentials, radial_reach, band, static_boundary, field_Dt, field_Dtt)
+     use para_mod, only: SDIV, MDIV, s_gp, background_mu => mu, r_e, gama, rho, alpha, ww
+     integer, intent(in) :: m_mode, n_s, n_mu
+     ! Keep the base fused 1-mu**2 evaluation; reusing its rounded square changes mode bytes.
+@@ -439,7 +526,8 @@ contains
+     real(wp), allocatable :: gx(:), gw(:), Dz(:,:), Dzz(:,:), old_fields(:,:,:), background(:,:,:), jets(:,:,:)
+     real(wp) :: sn, theta_factor
+     logical, intent(in), optional :: static_boundary
+-    integer :: i, j, k, ii, field, last_i
++    real(wp), allocatable, intent(out), optional :: field_Dt(:,:,:), field_Dtt(:,:,:)
++    integer :: i, j, k, ii, field, last_i, angular_pass, angular_m, passes
+ 
+     allocate(s(n_s), gx(2*n_mu), gw(2*n_mu), wm(n_mu), ws(n_s), identity(n_s,n_s), &
+       Dr(n_s,n_s), Drr(n_s,n_s), Dz(n_mu,n_mu), Dzz(n_mu,n_mu), Dt(n_mu,n_mu), Dtt(n_mu,n_mu), &
+@@ -451,21 +539,51 @@ contains
+     result%mu = 2._wp*gx(n_mu+1:)-1._wp
+     wm = 2._wp*gw(n_mu+1:)
+     call barycentric_diff_matrices(result%mu**2, Dz, Dzz)
++    passes = 1
++    if (present(field_Dt) .and. present(field_Dtt)) then
++      passes = 2
++      allocate(field_Dt(n_mu,n_mu,6), field_Dtt(n_mu,n_mu,6))
++    end if
++    do angular_pass = 1, passes
++    angular_m = m_mode+2*(angular_pass-1)
+     do j = 1, n_mu
+       sn = sqrt(1._wp-result%mu(j)**2)
+       Dt0(j,:) = -2._wp*sn*result%mu(j)*Dz(j,:)
+       Dtt0(j,:) = 4._wp*sn**2*result%mu(j)**2*Dzz(j,:)+ &
+         (2._wp-4._wp*result%mu(j)**2)*Dz(j,:)
+       Dt(j,:) = Dt0(j,:)
+-      Dtt(j,:) = Dtt0(j,:)+2._wp*m_mode*result%mu(j)/sn*Dt0(j,:)
+-      Dt(j,j) = Dt(j,j)+m_mode*result%mu(j)/sn
+-      Dtt(j,j) = Dtt(j,j)+m_mode*(m_mode-1)*result%mu(j)**2/sn**2-m_mode
++      Dtt(j,:) = Dtt0(j,:)+2._wp*angular_m*result%mu(j)/sn*Dt0(j,:)
++      Dt(j,j) = Dt(j,j)+angular_m*result%mu(j)/sn
++      Dtt(j,j) = Dtt(j,j)+angular_m*(angular_m-1)*result%mu(j)**2/sn**2-angular_m
+       do k = 1, n_mu
+-        theta_factor = (sn/sqrt(1._wp-result%mu(k)**2))**m_mode
++        theta_factor = (sn/sqrt(1._wp-result%mu(k)**2))**angular_m
+         Dt(j,k) = Dt(j,k)*theta_factor
+         Dtt(j,k) = Dtt(j,k)*theta_factor
+       end do
+     end do
++    if (passes == 2) then
++      if (angular_pass == 1) then
++        do field = 1, 4
++          field_Dt(:,:,field) = Dt
++          field_Dtt(:,:,field) = Dtt
++        end do
++      else
++        field_Dt(:,:,6) = Dt
++        field_Dtt(:,:,6) = Dtt
++        do j = 1, n_mu
++          sn = sqrt(1._wp-result%mu(j)**2)
++          field_Dt(j,:,5) = result%mu(j)*Dt(j,:)/result%mu
++          field_Dtt(j,:,5) = (result%mu(j)*Dtt(j,:)-2._wp*sn*Dt(j,:))/result%mu
++          field_Dt(j,j,5) = field_Dt(j,j,5)-sn/result%mu(j)
++          field_Dtt(j,j,5) = field_Dtt(j,j,5)-1._wp
++        end do
++      end if
++    end if
++    end do
++    if (passes == 2) then
++      Dt = field_Dt(:,:,1)
++      Dtt = field_Dtt(:,:,1)
++    end if
+     identity = 0._wp
+     do i = 1, n_s
+       identity(i,i) = 1._wp
+@@ -730,7 +848,7 @@ contains
+   end subroutine static_tide_exterior_pair
+ 
+   subroutine solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
+-      trial_jets, response_kind, outer_h, rhs, metric_residual, status, factorizations, rcond)
++      trial_jets, response_kind, outer_h, rhs, metric_residual, status, factorizations, rcond, field_Dt, field_Dtt)
+     type(stationary_point), intent(in) :: points(:,:)
+     integer, intent(in) :: m_mode, radial_reach, response_kind
+     real(wp), intent(in) :: identity(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:), trial_jets(:,:,:,:)
+@@ -739,6 +857,7 @@ contains
+     real(wp), intent(out) :: metric_residual
+     integer, intent(out) :: status, factorizations
+     real(wp), intent(out), optional :: rcond
++    real(wp), intent(in), optional :: field_Dt(:,:,:), field_Dtt(:,:,:)
+     real(wp), allocatable :: matrix(:,:), factors(:,:), row_scale(:), original_rhs(:,:), work(:)
+     integer, allocatable :: piv(:), indices(:,:,:), iwork(:)
+     real(wp), allocatable :: coefficient(:,:,:)
+@@ -754,6 +873,7 @@ contains
+     nf = 2
+     if (response_kind == 2) nf = 1
+     if (response_kind == 4) nf = 3
++    if (response_kind == 5) nf = 6
+     allocate(coefficient(max(2,nf),max(2,nf),6))
+     allocate(indices(nf,n_s,n_mu))
+     indices = 0; n = 0
+@@ -785,7 +905,7 @@ contains
+             hj = zero; lj = zero
+             if (field == 1) hj(term) = 1._wp
+             if (field == 2) lj(term) = 1._wp
+-            if (response_kind == 4) then
++            if (response_kind == 4 .or. response_kind == 5) then
+               full_jets = 0._wp
+               full_jets(term,field) = 1._wp
+               call stationary_response(points(i,j), m_mode, zero(1:3), zero, zero, equations, velocity, hh, tt, status, &
+@@ -797,7 +917,10 @@ contains
+               call stationary_response(points(i,j), m_mode, zero(1:3), hj, lj, equations, velocity, hh, tt, status)
+             end if
+             if (status /= NEUTRAL_OK) return
+-            if (response_kind == 4) then
++            if (response_kind == 5) then
++              coefficient(:,field,term) = [real(equations(1,1),wp),real(equations(2,3),wp), &
++                aimag(equations(3,4)),aimag(equations(1,2)),aimag(equations(1,3)),aimag(equations(2,4))]
++            else if (response_kind == 4) then
+               coefficient(:,field,term) = [real(equations(1,1),wp),real(equations(2,3),wp),aimag(equations(3,4))]
+             else
+               coefficient(:,field,term) = [real(equations(1,1),wp), aimag(equations(1,2))]
+@@ -808,7 +931,7 @@ contains
+         end do
+         do jj = 1, n_mu
+           do ii = max(1, i-radial_reach), min(n_s, i+radial_reach)
+-            if (response_kind == 0 .and. (ii == 1 .or. ii == n_s)) cycle
++            if ((response_kind == 0 .or. response_kind == 5) .and. (ii == 1 .or. ii == n_s)) cycle
+             jet_map = [identity(i,ii)*merge(1._wp, 0._wp, j == jj), &
+               Dr(i,ii)*merge(1._wp, 0._wp, j == jj), identity(i,ii)*Dt(j,jj), &
+               Drr(i,ii)*merge(1._wp, 0._wp, j == jj), Dr(i,ii)*Dt(j,jj), identity(i,ii)*Dtt(j,jj)]
+@@ -817,6 +940,11 @@ contains
+               if (row == 0) cycle
+               do c = 1, nf
+                 col = indices(c,ii,jj)
++                if (response_kind == 5) then
++                  jet_map(3) = identity(i,ii)*field_Dt(j,jj,c)
++                  jet_map(5) = Dr(i,ii)*field_Dt(j,jj,c)
++                  jet_map(6) = identity(i,ii)*field_Dtt(j,jj,c)
++                end if
+                 value = sum(coefficient(b,c,:)*jet_map)
+                 if (col > 0) then
+                   matrix(band+1+row-col,col) = value
+@@ -830,13 +958,24 @@ contains
+             end do
+           end do
+         end do
+-        if (response_kind /= 0) cycle
++        if (response_kind /= 0 .and. response_kind /= 5) cycle
+         do k = 1, nt
+           uj = trial_jets(1:3,i,j,k)
+-          call stationary_response(points(i,j), m_mode, uj, zero, zero, equations, velocity, hh, tt, status)
++          if (response_kind == 5) then
++            full_jets = 0._wp
++            call stationary_response(points(i,j), m_mode, uj, zero, zero, equations, velocity, hh, tt, status, &
++              full_fields=full_jets)
++          else
++            call stationary_response(points(i,j), m_mode, uj, zero, zero, equations, velocity, hh, tt, status)
++          end if
+           if (status /= NEUTRAL_OK) return
+-          rhs(idx+1,k) = -real(equations(1,1),wp)
+-          rhs(idx+2,k) = -aimag(equations(1,2))
++          if (response_kind == 5) then
++            rhs(idx+1:idx+6,k) = -[real(equations(1,1),wp),real(equations(2,3),wp), &
++              aimag(equations(3,4)),aimag(equations(1,2)),aimag(equations(1,3)),aimag(equations(2,4))]
++          else
++            rhs(idx+1,k) = -real(equations(1,1),wp)
++            rhs(idx+2,k) = -aimag(equations(1,2))
++          end if
+         end do
+       end do
+     end do
+@@ -863,6 +1002,7 @@ contains
+       if (info /= 0 .or. .not. ieee_is_finite(rcond)) return
+       if (rcond < 64._wp*epsilon(1._wp)) return
+       if (response_kind == 4 .and. rcond < 1.e-12_wp) return
++      if (response_kind == 5 .and. rcond < 1.e-12_wp) return
+     end if
+     original_rhs = rhs
+     rhs_norm = norm2(original_rhs)
+@@ -896,7 +1036,11 @@ contains
+     if (result%status /= NEUTRAL_OK) error stop 'neutral: cannot write an invalid mode'
+     open(newunit=unit, file=path, status='replace', action='write', iostat=ios)
+     if (ios /= 0) error stop 'neutral: cannot open eigenfunction output'
+-    write(unit,'(A)') '# SF gauge73+88 two-field approximation; inertial frequency zero'
++    if (allocated(result%metric_fields)) then
++      write(unit,'(A)') '# SF six-field metric; inertial frequency zero'
++    else
++      write(unit,'(A)') '# SF gauge73+88 two-field approximation; inertial frequency zero'
++    end if
+     write(unit,'(A)') '# Normalization: northern-hemisphere integral (e+p) delta_U**2 sqrt(-g) dr dtheta dphi = 1'
+     write(unit,'(2A)') '# EOS: ', trim(result%eos_name)
+     write(unit,'(A,5I8)') '# m, n_s, n_mu, j_max, k_max: ', result%m_mode, result%n_s, result%n_mu, &
+@@ -914,6 +1058,17 @@ contains
+     write(unit,'(A,16ES24.15)') '# Einstein defects (coordinate-scaled component RMS): ', result%einstein_defect
+     write(unit,'(A,ES24.15)') '# scaled local Euler residual: ', result%euler_residual
+     write(unit,'(A,ES24.15)') '# EOS floor / central energy density: ', result%surface_density_fraction
++    if (allocated(result%metric_fields)) then
++      write(unit,'(A)') '# r mu log_enthalpy delta_U h p k Lhat Mhat ahat Im(delta_ur) Im(delta_utheta) Re(delta_uphi)'
++      do j = 1, size(result%mu)
++        do i = 1, size(result%r)
++          write(unit,'(13ES24.15)') result%r(i), result%mu(j), result%support(i,j), result%delta_U(i,j), &
++            result%metric_fields(i,j,:),result%delta_ur(i,j),result%delta_utheta(i,j),result%delta_uphi(i,j)
++        end do
++      end do
++      close(unit)
++      return
++    end if
+     write(unit,'(A)') '# r mu log_enthalpy delta_U h Lhat Im(delta_ur) Im(delta_utheta) Re(delta_uphi)'
+     do j = 1, size(result%mu)
+       do i = 1, size(result%r)
+diff --git a/tests/CI/para_panel.f90 b/tests/CI/para_panel.f90
+index 046e60f..85597ab 100644
+--- a/tests/CI/para_panel.f90
++++ b/tests/CI/para_panel.f90
+@@ -60,6 +60,7 @@ module para_mod
+   real(wp) :: neutral_equilibrium_tol = 1.e-8_wp
+   character(len=256) :: neutral_mode_file = 'Cont/neutral_mode.dat'
+   character(len=256) :: neutral_reference_file = ''
++  character(len=16) :: neutral_metric_model = 'two_field'
+ 
+   ! -- Rotation-law parameters (KEH, Uryu enabled) --------------------------
+   real(wp) :: A_diff  = 0.5_wp
+diff --git a/tests/neutral/physical_f_mode_driver.f90 b/tests/neutral/physical_f_mode_driver.f90
+index f890e85..5f3308e 100644
+--- a/tests/neutral/physical_f_mode_driver.f90
++++ b/tests/neutral/physical_f_mode_driver.f90
+@@ -25,13 +25,14 @@ program physical_f_mode_driver
+   real(wp) :: target_mass=0._wp
+   namelist /f_mode_test/ SDIV,MDIV,j_max,k_max,m_mode,epsilon_bar,axis_ratio,mode_file,reference_coefficients,do_shoot,target_mass, &
+     reference_file,N_poly,K_geo,polytrope_file,expected_tw,expected_omega,benchmark_tol,equilibrium_repeats,neutral_conservation_tol, &
+-    neutral_point_tol
++    neutral_point_tol,neutral_metric_model
+ 
+   call get_command_argument(1,parameter_file)
+   open(newunit=unit,file=trim(parameter_file),status='old',action='read',iostat=ios)
+   if (ios/=0) error stop 'physical_f_mode_driver: missing parameter file'
+   read(unit,nml=f_mode_test,iostat=ios); close(unit)
+   if (ios/=0) error stop 'physical_f_mode_driver: invalid parameters'
++  write(*,'(2A)') 'neutral metric model: ',trim(neutral_metric_model)
+   if (do_shoot .and. target_mass<=0._wp) error stop 'physical_f_mode_driver: neutral shooting requires a positive target_mass'
+   active_theory=THEORY_GR; model_family=MODEL_NS; solver_type='uniform'
+   if (N_poly<=0._wp .or. K_geo<=0._wp) error stop 'physical_f_mode_driver: invalid polytrope'

@@ -1,0 +1,100 @@
+-- Configuring done (0.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/horay/ptmp/GRASS-sixfield-20261114/build
+[  2%] Building Fortran object CMakeFiles/grass_lib.dir/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90.o
+[  2%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90.o
+[  4%] Linking Fortran static library libgrass_ci.a
+[  4%] Linking Fortran static library /Users/horay/ptmp/GRASS-sixfield-20261114/bin/libgrass.a
+ranlib: warning: 'libgrass.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+[ 60%] Built target grass_ci_lib
+[ 60%] Built target grass_lib
+[ 62%] Built target neutral_polytrope_table
+[ 62%] Linking Fortran executable test_gr_uniform
+[ 63%] Linking Fortran executable test_gr_constj
+[ 63%] Built target test_gr_uniform
+[ 63%] Built target test_gr_constj
+[ 63%] Linking Fortran executable test_gr_uryu
+[ 63%] Linking Fortran executable test_st_uniform
+[ 64%] Built target test_gr_uryu
+[ 65%] Built target test_st_uniform
+[ 66%] Linking Fortran executable test_st_spherical
+[ 67%] Linking Fortran executable test_restart
+[ 67%] Built target test_st_spherical
+[ 67%] Built target test_restart
+[ 68%] Linking Fortran executable grass
+[ 69%] Built target test_utils
+[ 70%] Linking Fortran executable test_gh_moments
+[ 70%] Built target grass
+[ 70%] Linking Fortran executable test_gh_binding
+[ 71%] Built target test_gh_moments
+[ 72%] Linking Fortran executable test_ad
+[ 73%] Built target test_gh_binding
+[ 74%] Linking Fortran executable test_spline
+[ 75%] Built target test_ad
+[ 75%] Linking Fortran executable test_interp
+[ 75%] Built target test_spline
+[ 76%] Linking Fortran executable test_spectral
+[ 77%] Built target test_interp
+[ 78%] Linking Fortran executable test_brent
+[ 79%] Built target test_spectral
+[ 79%] Linking Fortran executable test_eos
+[ 79%] Built target test_brent
+[ 79%] Linking Fortran executable test_shoot_fix2_rp
+[ 80%] Built target test_eos
+[ 81%] Linking Fortran executable test_restart_format
+[ 82%] Built target test_shoot_fix2_rp
+[ 83%] Linking Fortran executable test_bh_toroid_params
+[ 83%] Built target test_restart_format
+[ 83%] Linking Fortran executable test_bh_toroid_radial_map
+[ 83%] Built target test_bh_toroid_params
+[ 84%] Linking Fortran executable test_bh_toroid_green
+[ 85%] Built target test_bh_toroid_radial_map
+[ 86%] Linking Fortran executable test_bh_toroid_updates
+[ 86%] Built target test_bh_toroid_green
+[ 86%] Linking Fortran executable test_bh_toroid_solver
+[ 87%] Built target test_bh_toroid_updates
+[ 88%] Linking Fortran executable test_tov_love
+[ 89%] Built target test_bh_toroid_solver
+[ 90%] Linking Fortran executable test_neutral_trial_functions
+[ 90%] Built target test_tov_love
+[ 90%] Linking Fortran executable test_neutral_energy_projection
+[ 91%] Built target test_neutral_trial_functions
+[ 92%] Linking Fortran executable test_neutral_continuation
+[ 93%] Built target test_neutral_energy_projection
+[ 94%] Linking Fortran executable test_neutral_derivatives
+[ 95%] Built target test_neutral_continuation
+[ 96%] Linking Fortran executable test_stationary_metric
+[ 96%] Built target test_neutral_derivatives
+[ 96%] Linking Fortran executable test_neutral_dispatch
+[ 97%] Built target test_stationary_metric
+[ 97%] Linking Fortran executable physical_f_mode_driver
+[ 98%] Built target test_neutral_dispatch
+[ 98%] Linking Fortran executable test_static_tide
+[ 99%] Built target physical_f_mode_driver
+[100%] Built target test_static_tide
+        3.86 real         7.19 user         1.63 sys
+           212975616  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              506762  page reclaims
+                4466  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 222  signals received
+                 649  voluntary context switches
+               18296  involuntary context switches
+            24963034  instructions retired
+            13597018  cycles elapsed
+             1638832  peak memory footprint
+GUARD peak_tree_KiB=429520 swap_start_MiB=3501.50 swap_end_MiB=3501.50

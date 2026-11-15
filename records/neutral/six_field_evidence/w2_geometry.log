@@ -1,0 +1,25 @@
+SIX_FIELD_PHASE_REFLECTION=PASS
+REAL_AMPLITUDES={h,p,k,Lhat,Mhat,ahat}; L=iLhat, M=iMhat/sin(theta), a=iahat/sin(theta)^2
+PARITY={even,even,even,even,odd,even}; axis factors pending W5, not assumed from reality
+SIX_FIELD_GEOMETRY=PASS entries64, symmetric lower connection indices; staged once
+STAGE_BYTES=11940
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         0.04 user         0.03 sys
+            93798400  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10191  page reclaims
+                 220  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   7  messages sent
+                   4  messages received
+                   7  signals received
+                 369  voluntary context switches
+                 230  involuntary context switches
+            23422061  instructions retired
+            11930320  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=189136 swap_start_MiB=3501.50 swap_end_MiB=3501.50

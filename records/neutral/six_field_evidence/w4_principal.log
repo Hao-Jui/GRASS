@@ -1,0 +1,34 @@
+DERIVATIVES tt InputForm[{{h, r}, {h, theta}, {h, rr}, {h, thetatheta}, {p, r}, {p, theta}, {p, rr}, {p, thetatheta}, {k, r}, {k, theta}}]
+DERIVATIVES tr InputForm[{{h, r}, {p, r}, {Lhat, theta}, {Lhat, thetatheta}, {Mhat, r}, {Mhat, theta}, {Mhat, rtheta}, {ahat, theta}, {ahat, thetatheta}}]
+DERIVATIVES tth InputForm[{{h, theta}, {p, theta}, {Lhat, r}, {Lhat, theta}, {Lhat, rtheta}, {Mhat, r}, {Mhat, rr}, {ahat, r}, {ahat, theta}, {ahat, rtheta}}]
+DERIVATIVES tph InputForm[{{h, r}, {h, theta}, {p, r}, {p, theta}, {p, rr}, {p, thetatheta}, {k, r}, {k, theta}, {Lhat, r}, {Mhat, theta}, {ahat, r}}]
+DERIVATIVES rr InputForm[{{h, r}, {h, theta}, {h, rr}, {p, r}, {p, rr}, {k, r}, {k, theta}, {k, thetatheta}, {Lhat, r}, {ahat, r}}]
+DERIVATIVES rth InputForm[{{h, r}, {h, theta}, {h, rtheta}, {p, r}, {p, theta}, {p, rtheta}, {k, theta}, {Lhat, theta}, {Mhat, r}, {ahat, theta}}]
+DERIVATIVES rph InputForm[{{h, r}, {p, r}, {Lhat, theta}, {Mhat, theta}, {ahat, theta}, {ahat, thetatheta}}]
+DERIVATIVES thth InputForm[{{h, r}, {h, theta}, {h, thetatheta}, {p, r}, {p, theta}, {p, rr}, {p, thetatheta}, {k, r}, {k, theta}, {k, thetatheta}, {Mhat, theta}}]
+DERIVATIVES thph InputForm[{{h, theta}, {k, theta}, {Lhat, r}, {Mhat, r}, {ahat, r}, {ahat, theta}, {ahat, rtheta}}]
+DERIVATIVES phph InputForm[{{h, r}, {h, theta}, {p, r}, {p, theta}, {p, rr}, {p, thetatheta}, {k, r}, {k, theta}, {ahat, r}}]
+CLASSIFICATION_CHECKS=InputForm[{True, True, True, True, True, True, True}]
+PAIRING={tt:h,thth:p,rr:k,tr:Lhat,tth:Mhat,rph:ahat}; sixth=rph (angular second derivative of ahat)
+SELF_PRINCIPAL=InputForm[{{tt, {(-(E^(2*sixJet[7])*sixJet[19]*(sixJet[8]*sixJet[19] - sixJet[20])*sixJet[67]) + E^(2*sixJet[1])*(1 + 2*sixJet[2]*sixJet[67] + sixJet[8]*sixJet[67]))/(E^(2*sixJet[13])*sixJet[67]), E^(2*sixJet[1] - 2*sixJet[13]), E^(2*sixJet[1] - 2*sixJet[13])/sixJet[67]^2}}, {thth, {-(sixJet[67]*(3 + sixJet[2]*sixJet[67] + sixJet[8]*sixJet[67] + 2*sixJet[14]*sixJet[67])), -sixJet[67]^2, -1}}, {rr, {sixJet[2] + sixJet[8] + sixJet[14] + sixJet[67]^(-1), 0, -sixJet[67]^(-2)}}, {tr, {0, 0, (-1/2*I)/(E^(2*sixJet[13])*sixJet[67]^2)}}, {tth, {(I/2*Csc[sixJet[68]]*(-(E^(2*sixJet[7])*sixJet[19]*sixJet[20]*sixJet[67]) + E^(2*sixJet[1])*(1 + sixJet[2]*sixJet[67] - sixJet[8]*sixJet[67] + 2*sixJet[14]*sixJet[67])))/(E^(2*(sixJet[1] + sixJet[13]))*sixJet[67]), ((-1/2*I)*Csc[sixJet[68]])/E^(2*sixJet[13]), 0}}, {rph, {0, 0, (I/2*E^(2*sixJet[7] - 2*sixJet[13])*Csc[sixJet[68]]^2)/sixJet[67]^2}}}]
+SIX_FIELD_PRINCIPAL=PASS
+wolfram_run: exit=0 peak tree RSS 253 MiB (cap 6 GiB)
+        6.07 real         0.05 user         0.09 sys
+            94060544  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14712  page reclaims
+                  68  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   6  messages sent
+                   3  messages received
+                  15  signals received
+                 460  voluntary context switches
+                 630  involuntary context switches
+            31621916  instructions retired
+            20173688  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=272256 swap_start_MiB=3501.50 swap_end_MiB=3501.50

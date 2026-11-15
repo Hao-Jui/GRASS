@@ -1,0 +1,25 @@
+BOUNDARY_ROOT_ORIGINAL_INTEGER=False
+BOUNDARY_ROOT_REFINED=InputForm[2]
+
+Refine::fas: Warning: one or more assumptions evaluated to False.
+SIX_FIELD_BOUNDARY_ROOT_DISCRIMINATOR=PASS integer recovered only under justified condition
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.03 real         0.04 user         0.04 sys
+            94093312  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10256  page reclaims
+                 220  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   3  messages received
+                   7  signals received
+                 341  voluntary context switches
+                 222  involuntary context switches
+            23446256  instructions retired
+            13753912  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=189056 swap_start_MiB=3501.50 swap_end_MiB=3501.50

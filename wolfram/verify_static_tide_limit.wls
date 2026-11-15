@@ -3,7 +3,7 @@
    retained) against the exact static even-parity problem (Hinderer 2008). *)
 $HistoryLength = 0;
 coords = {t, r, th, ph};
-Y = (3 Cos[th]^2 - 1)/2;
+Y = If[TrueQ[SixFieldAudit`exportRW],Sin[th]^2 Exp[2 I ph],(3 Cos[th]^2 - 1)/2];
 gB = DiagonalMatrix[{-Exp[nu[r]], 1/(1 - 2 m[r]/r), r^2, r^2 Sin[th]^2}];
 hP = DiagonalMatrix[{Exp[nu[r]] H0[r] Y, H2[r] Y/(1 - 2 m[r]/r), r^2 K[r] Y,
     r^2 Sin[th]^2 K[r] Y}];
@@ -33,6 +33,14 @@ eqTT = Simplify[e1[[1, 1]]/Y];
 eqRR = Simplify[e1[[2, 2]]/Y];
 eqRTh = Simplify[e1[[2, 3]]/D[Y, th]];
 eqAng = Simplify[e1[[3, 3]] - e1[[4, 4]]/Sin[th]^2];
+
+(* Reuse the independent areal-coordinate operator for the six-field W7
+   pullback check. The usual derivation and numerical checks are unchanged. *)
+If[TrueQ[SixFieldAudit`exportRW],
+  Put[<|"coordinates"->coords,"harmonic"->Y,"background"->gB,
+    "tensor"->hP,"equations"->e1,"background_rules"->bg|>,
+    FileNameJoin[{DirectoryName[$InputFileName],"stage","six_field_rw_areal.wl"}]];
+  Print["SIX_FIELD_RW_REFERENCE=PASS staged independent areal operator"];Exit[0]];
 
 (* Exact problem: reproduce Hinderer's master equation. *)
 same = {H0 -> H, H2 -> H};

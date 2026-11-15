@@ -1,0 +1,51 @@
+AXIS m=2 independent Cartesian-smooth factors={sin^m,sin^m,sin^m,sin^m,sin^(m+2),sin^(m+2)}; paper-factor Mhat/ahat refused
+AXIS m=3 independent Cartesian-smooth factors={sin^m,sin^m,sin^m,sin^m,sin^(m+2),sin^(m+2)}; paper-factor Mhat/ahat refused
+AXIS m=4 independent Cartesian-smooth factors={sin^m,sin^m,sin^m,sin^m,sin^(m+2),sin^(m+2)}; paper-factor Mhat/ahat refused
+AXIS m=5 independent Cartesian-smooth factors={sin^m,sin^m,sin^m,sin^m,sin^(m+2),sin^(m+2)}; paper-factor Mhat/ahat refused
+SIX_FIELD_AXIS_CARTESIAN=PASS
+
+Limit::alimv: Warning: Assumptions that involve the limit variable are ignored.
+SCALAR_INDICIAL m=2 centre/exterior=InputForm[(-2 + q)*(3 + q)] axis=InputForm[(-2 + q)*(2 + q)]
+
+Limit::alimv: Warning: Assumptions that involve the limit variable are ignored.
+SCALAR_INDICIAL m=3 centre/exterior=InputForm[(-3 + q)*(4 + q)] axis=InputForm[(-3 + q)*(3 + q)]
+
+Limit::alimv: Warning: Assumptions that involve the limit variable are ignored.
+
+General::stop: Further output of Limit::alimv will be suppressed during this calculation.
+SCALAR_INDICIAL m=4 centre/exterior=InputForm[(-4 + q)*(5 + q)] axis=InputForm[(-4 + q)*(4 + q)]
+SCALAR_INDICIAL m=5 centre/exterior=InputForm[(-5 + q)*(6 + q)] axis=InputForm[(-5 + q)*(5 + q)]
+SIX_FIELD_SCALAR_INDICIAL=PASS
+
+Det::matsq: Argument {List, List, List, List} at position 1 is not a nonempty square matrix.
+
+DeleteDuplicates::normal: Nonatomic expression expected at position 1 in DeleteDuplicates[q].
+
+Do::iterb: Iterator {root, roots$12826} does not have appropriate bounds.
+
+Det::matsq: Argument {List, List, List} at position 1 is not a nonempty square matrix.
+
+DeleteDuplicates::normal: Nonatomic expression expected at position 1 in DeleteDuplicates[q].
+
+Do::iterb: Iterator {root, roots$16123} does not have appropriate bounds.
+BOUNDARY_CENTRE_GRAVITY=FAIL InputForm[{2, {}}]
+wolfram_run: exit=1 peak tree RSS 263 MiB (cap 6 GiB)
+        8.09 real         0.05 user         0.08 sys
+            93880320  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               16850  page reclaims
+                  71  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   9  messages sent
+                   4  messages received
+                  19  signals received
+                 480  voluntary context switches
+                 711  involuntary context switches
+            35891398  instructions retired
+            17959556  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=283024 swap_start_MiB=3501.50 swap_end_MiB=3501.50

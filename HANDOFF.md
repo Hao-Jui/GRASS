@@ -1,5 +1,236 @@
 # Development handoff
 
+## 2026-11-15 — Six-field lane harvested; no rotating six-field solver; paper pairing with Eq. 85 does not converge
+
+Squash of lane commits fcea180..f5d3ee9 (base dd3bb06) onto dev. Dispatcher
+re-check on the merged tree: full ctest 38/38 (48.5 s, 0.85 GiB); `relativistic`
+neutral mode md5 1aa93a23cb912ee25b15b9dc7aa37c8a (byte-identical); six-field
+pointwise response versus Wolfram 1.575e-14 (181 assertions); static (h, p, k)
+with (tt, r-theta, theta-phi) k2 -0.0525 % at SDIV 401.
+Landed: Wolfram derivations W1-W7 and later identities (42 scripts under
+wolfram/, staged intermediates untracked); `stationary_response` evaluates the
+full six-field tensor (optional argument, two-field path byte-identical);
+static three-field set in the shared assembly; optional CMake cache variable
+GRASS_PARAMETER_PANEL (default = src/para_panel.f90, behaviour unchanged).
+Not landed: any six-field neutral solver, selector, or rotating result.
+Owner's candidate, the paper's pairing (tt, theta-theta, rr marched from the
+centre), existing discretisation, static known answer k2 0.0738907405:
+- without Eq. 85: singular, rcond 1.2e-15 (201) and 4.9e-23 (401);
+- with Eq. 85 (d2h/ds2 + 2 d2p/ds2 -> -d2h/ds2 in rr, i.e. p = -h there):
+  k2 error -0.608 % (201), -0.826 % (401): the error GROWS with resolution, so
+  admission to the rotating cross-check (<= 1 %, decreasing) failed.
+Rotating (tt, r-theta, theta-phi, tr, t-theta, r-phi): rcond 9.8e-18, singular.
+Open, each a formulation question rather than a run: why the collocated or
+marched rr row is ill-posed here; a boundary formulation that makes the
+rotating constraint set non-singular (lane's proposal: keep outer data for h, M
+only, close p, k, L, a by their rows, after a full mixed-order count).
+Deviations at harvest: the 42 Wolfram scripts are NOT collapsed into one
+egal_<topic>.wl (they share staged intermediates; collapsing is a separate
+task); evidence 135 files, 1.35 MB, no blob > 1 MB. Worktree pruned.
+
+## 2026-11-15 UTC — Eq85 admission fails its two-grid test
+
+Continuation4 authorised exactly one201 static P+Eq85 run, performed once.
+paper approximation Eq. 85 admission matching coefficient .07344181503589668,
+relative error-.006075530261236084,rcond4.406486613119171e-7
+(c4_p_eq85_201.log:15–16). Inherited401 error-.008261073784319395.
+Absolute error increased once, .607553% to.826107%; required decrease fails.
+Neither result is a Love number; static B/tidal1e-3 bar unchanged.
+Per C4step1 go directly step4: no rotating identity/condition test,
+four-field variant, selector or T3/G4. Independent reviewer verified branch.
+Rejected changes archived c4_admission_rejected.diff; src/tests restored to
+592fdf4, identical df5cbfc. No new production callable/parameter line.
+Full record records/neutral/six_field_continuation4.md; admission commit e9474e4.
+Retained-tree G3 once14/14PASS,md5 1aa93a23cb912ee25b15b9dc7aa37c8a;
+G5 once38/38PASS. Respectively40.07/45.28s wall,.848GB RSS,swap unchanged.
+C1 responsible statement remains `do metric_field = 1, field_count`, moved
+outside a,b loops in c22d0c3,stationary_metric_mod:233. No rounding change now.
+Removed build/library/generatedEOS/TOV/tail/properties/velocity/Res18.38MiB;
+kept cited evidence135files/2.60MB,max751807B,staged intermediates1776KiB and
+known-good neutral mode files. No blob>1MB in base..HEAD; local panel unchanged;
+no solver/Wolfram process remains. Production/tests identical df5cbfc.
+Reopen only with an owner ruling changing admission/formulation; repeating
+these grids has no authorised decision payoff. No equation/cause claim.
+
+## 2026-11-15 UTC — Paper P rejected before rotating admission
+
+Released Continuation3 executed; records/neutral/six_field_continuation3.md.
+P=(tt,theta-theta,rr), k centrezero/openouter, backward k_s/Delta_s in rr,
+existing7point derivatives elsewhere. Static p outer matched by landed
+rtheta row; extra k outer row rr. Eq85 off201/401 rcond respectively
+1.199001999305793e-15 /4.896115094524868e-23. Existing64epsilon guard rejects
+before backsub; k2,profile,16RMS and off/on deltas UNAVAILABLE. No lowered
+guard, extra equation set or new stencil. Independent audit found no obvious
+assembly/index/Jacobian defect; physical-reference action tests could conceal
+errors proportional to k+h, so no continuum/cause verdict.
+
+Same-reference401 rr RMS collocated/marched: bulk .001283/.658373,
+surface .001529/.038245,last6interior1.40e-9/.057373,outer1.47e-6/.058665.
+All rows recorded c3_p_rows_201.tsv (3352) and401.tsv (6712); direct mixed-jets
+and assembled reference action agree within2.28e-10 absolute. Marching did
+not improve the reference's local rr defect; not an isolated cause proof.
+
+paper approximation Eq. 85 static ONCE401, chain PASS in075e7d2:
+rcond1.109993250552745e-7,admission coefficient .07328032360665622
+(second .07280244277666870), never a Love number,
+relative-.008261073784319395,y=.8756995912825443,max|k+h|/max|h|=.0438219194.
+Angular h/2p deviations .0001105/.0367393. True16Einstein RMS in record;
+rr=.32059 despite tiny solved band residual9.69e-15. Tidal1e-3 FAIL8.26x.
+Numeric1% part alone passes, but two-grid decreasing error is UNVERIFIED:
+off cases rejected;201on not authorised by switch-once rule. Therefore P is
+NOT admitted to rotating cross-check; no rotating condition/four-field/T3/G4/G5.
+Static B retainedunchanged at k2=.07385193326094283,rcond5.4475e-7.
+
+Written rotating P count from W4/W5: open outerk,L,a with rr,tr,rphi rows;
+outerh,p,M decayzero; centre smoothzeros; angular regularity/parity built in.
+n=[6(ns-2)+3]nmu=14364 at201x12, conservative half-band503. Four-field
+countn=[4(ns-2)+2]nmu=9576,outerk,L rowsrr,tr. Square count is conditional,
+not full coupled boundary sufficiency. No extra outerL/a zero datum.
+
+Rejected implementation archived c3_rejected_p.diff; apply to df5cbfc or
+075e7d2,rebuild,generate EOS fixture,run test_static_tide paper/paper-eq85.
+Original201 harness abort retained; diagnostic reporting fixed without a
+new201 run. No new Fortran callable landed. New Wolfram rr[] helper verifies
+compactified chain against numerical owner prepare_stationary_grid:478-480.
+Paper p21 elliptic naming error retained; P does not implement the paper's
+different Eq83/84 stencils, explicitly excluded by released existing-grid rule.
+Reopen only with a ruling that supplies admissible static evidence or changes
+the scheme; repeating offP solves cannot produce a result under current guard.
+An additional201on would test an error trend (~.4s), but violates switch-once
+authority; not run or proposed as an automatic continuation.
+
+First build22.67s wall/43.38s CPU,tree<.5GiB; static jobs .51/.94/.38s,
+RSS59/109/71MB,swap unchanged3501.50MiB. Removed stale build14948KiB,
+library1020KiB,generatedEOS1068KiB,TOV/tail520KiB (17.14MiB). Stage and
+known-good mode outputs retained; md5 1aa93a23cb912ee25b15b9dc7aa37c8a.
+No kernels/test jobs remain; local ignored panel untouched; no branch/push.
+
+## 2026-11-15 UTC — Static constraint closure passes; rotating band stops
+
+Continuation2 authorised C1 then three ordered discriminators, at most two
+candidate sets. C1 c22d0c3 restores mode md5
+1aa93a23cb912ee25b15b9dc7aa37c8a: `do metric_field = 1, field_count`
+(73a12fe stationary_metric_mod:235) moved outside a,b loops, now :233.
+G3 focused tests14/14 PASS,39.63s,848281600B RSS,no swap; no tolerance/reference
+change. Mode identity rechecked after the archived rotating extension.
+
+C2 evidence/counts in records/neutral/six_field_continuation2.md:
+landed h,K in original three-field operator leaves tt~7e-16 backward error,
+phph~3.9e-5,rr~1.1e-5; direct versus assembled action agrees~7.4e-11 absolute.
+This does not prove discrete non-uniqueness or a specific assembly cause.
+Failed p higher-l norm fraction8.3e-4; k+h~.057, predominantly l2 and interior,
+so higher-l/surface/outer-layer explanations are not established causes.
+Wolfram general-l RW bridge and positive comparison prove static A/B Dirichlet
+uniqueness; failed-set count is analytic/formal, not a C-infinity/global proof.
+The proposed q3 ghost is REFUTED by full phph residual4r^3 sin²theta and W7.
+
+A(tt,angular trace,rr) FAIL k2=.07374510485123234,relative-.001970958925,
+rcond3.43e-11; no tuning. B(tt,rtheta,thetaphi) PASS
+k2=.07385193326094283,relative-.000525197128,rcond5.447500535911092e-7,
+max|k+h|/max|h|1.79e-15; independent h,p,k solved, ed7b44f. Unused rr RMS
+.000181679,thth/phph .000724367. Same401/half-weight known-answer fixture.
+Paper theta-theta static pairing remains UNTESTED; original phph and A failed.
+
+Rotating B extension, first201x12,N1,.3,m3,r_ratio .8:
+c2_rotating_first.log:62 rcond9.798115308684795e-18 <1e-12, STOP;
+1.31s wall,1.22s CPU,277151744B RSS,swap3501.50MiB unchanged.
+Sole fallback changes k_r in rr, absent from B; second estimate undefined,
+no alternative fallback invented. No rotating mode, critical point, G4 or G5.
+This rejects the assembled discretisation, not the continuum equations.
+Independent review confirms that W4 self-orders/W6 differential propagation
+do not certify sufficient coupled boundary data. Finite-R L=M=0 excludes both
+leading vacuum branches; exact trace determinant verified, but this is an
+unproved candidate cause, not attribution of the condition defect.
+
+Rejected integration archived c2_rotating_rejected.diff, apply to ed7b44f;
+production/selector restored to passing static tree. Full response gradient
+test181/181 PASS, G1 max1.5750062092206045e-14 retained, no new Fortran callable.
+Details/gate/resource tables: six_field_continuation2_rotation.md; initial
+record split into <=250-line chunks with six_field_implementation.md.
+Reopen rotating band only after a full mixed centre/infinity count and ruling:
+candidate outer p,k,L,a constraint rows with independent h,M data remains
+unverified. Repeating the rejected band or rr fallback changes no decision.
+Queued Continuation3 P comparison awaits this report; not a third C2 trial.
+
+Removed stale prototype build15204KiB,library1028KiB,generated EOS2052KiB,
+Res240KiB,C1 before-mode3404KiB,other raw equilibrium outputs428KiB;
+total21.83MiB. Kept known-good neutral mode files and ignored staged Wolfram
+intermediates1.73MiB (derive once). Local ignored src/para_panel.f90 existed
+before this continuation and was untouched; md5 matches CI328c152b891408b72dde688b5b092c63.
+No Wolfram/test/physical-mode process remains; no branch/push/second worktree.
+
+## 2026-11-14 — Six-field continuation C1 restores default byte identity
+
+Dispatcher authorised static constraint diagnosis; records/neutral/
+six_field_continuation2.md records the ordered plan. Header mismatch reproduced:
+md5 3a679c3b26ad52b69102ef82ad404a33. Sole correction moves the field loop
+(`do metric_field = 1, field_count`, 73a12fe stationary_metric_mod:235)
+outside the original a,b loops (now :233). Result md5
+1aa93a23cb912ee25b15b9dc7aa37c8a; only Einstein header differs before/after.
+This discriminates loop-nesting rounding from added point%mu storage.
+Pointwise six-field test remains green. Guarded fixture5.45s,799440896B,
+no swap growth. Full G3 still follows the static diagnosis branch.
+
+## 2026-11-14 — Six-field stopped at G2; verified local response retained
+
+records/neutral/six_field.md and six_field_evidence/g2_static_three_field.log:
+401-point independent(h,p,k),equations(tt,phph,rr),same N1/half-weight fixture:
+k2=.07356370253282299 versus .0738907404656207,relative-.00442596638;
+bar .001 missed4.426x. rcond1.897190114802869e-10 passes1e-12,so no fallback;
+band residual1.51717e-14. Solved tt/rr/phiphi absolute RMS(1.17,3.14,1.60)e-11;
+unused rtheta=.49348,rphi=1.43237,thetatheta=7.20365,thetaphi=2.86685.
+max|k+h|/max|h|=.03736 and p angular deviation=.79357. Assembly/constraint
+closure remain candidates; no unique cause established. No tuning, extra grid
+or repeated G2. G3/G4/G5 were not run because the registered G2 stop applies.
+
+GW assertions pass; G1 passes200 local component comparisons (5points,m2..5),
+max1.5750062092206045e-14 with absolute1e-12 floor,bar1e-10. Green response in
+0a661ea plus reference63266b3; no production callable added. Default Fortran
+rounding/output identity remains unverified until G3. Necessary W5/static RW
+boundary identities do not certify sufficient coupled boundary closure.
+Failed band/test changes are archived as t2_failed_assembly.diff; both files
+restored to green63266b3. No selectable neutral six-field solver landed;
+selector,full neutral integration and rotating benchmarks remain unfinished.
+Static job .52s wall,.42s CPU,71335936B peak RSS,swap unchanged3501.50MiB.
+Reopen only with dispatcher authority for static constraint-closure diagnosis
+on this same fixture; no resolution sweep is justified by the present data.
+Removed stale build14.52MiB,library1038776B,TOV/tail outputs482200B and generated
+EOS table; rebuild recipes in the record. Kept ignored Wolfram stage1.77MiB.
+No remaining Wolfram/test/physical-mode process; local panel still absent.
+
+## 2026-11-14 — Six-field GW passes; solver implementation follows
+
+W1-W7 scripts/logs and harness diagnoses: records/neutral/six_field.md.
+All ten static components equal the independent Regge-Wheeler operator exactly
+after R'=R/r*sqrt(1-2M/R), H0=-2h,H2=2k,K=2p. Full-h Euler checks pass flat/curved,
+m2..5, including direct covariant acceleration and normalization. Four arbitrary-
+background curvature-Bianchi identities are exact0; residual propagation retains
+continuity and off-shell background terms. W4 refutes coupled ellipticity from
+self-parts alone: original scalar(tt,thth,rr) symbol has real oblique rays;
+selected p equation is phiphi, whose scalar determinant has no such rays.
+Vector highest-order symbol remains singular, so matrix conditioning must be
+measured. W5 Cartesian smoothness requires independent Mhat/ahat sin^(m+2),
+versus sin^m for h,p,k,Lhat; finite centre/exterior sectors pass m2..5.
+W5 head-selection and ConditionalExpression harness defects were discriminated
+and fixed without changing equations/assertions. Longest job14.20s,354MiB tree
+RSS,swap unchanged3501.50MiB; no remaining WolframKernel. No solver edit/build
+or numerical run before GW. No global nonsingularity or higher-sector
+completeness claim; accepted discretisation gets one k_r fallback then stops.
+
+## 2026-11-14 — Six-field derivation staged (superseded by GW above)
+
+Accepted dispatcher design and resource limits: records/neutral/six_field.md,
+commit fcea180. W1 phase/reflection, W3 full Euler forcing and W4 derivative
+support assertions pass under the6 GiB/600 s watchdog. Ten W2 component exports
+exist in ignored wolfram/stage/ (rebuild recipe and logs in the record); export
+PASS is structural, not physical validation. W4 selects rphi for a: it has
+a_thetatheta while rtheta does not, confirming the Sec5/Sec6 disagreement.
+W1 initially left Im[Csc(theta)] unevaluated; independent exact-angle/domain
+discriminator identifies an assertion-domain issue, corrected with ComplexExpand
+without changing the tensor. Original source is in fcea180. Jobs2.02-6.07 s,
+watchdog peak<=253 MiB, no swap growth from3501.50 MiB. Vacuum/static export
+branches and W5-W7 remain pending; no solver edits, builds or numerical runs.
+
 ## 2026-11-15 — Six-field lane, round 2: static set (tt, r-theta, theta-phi) passes; every set with a collocated rr row fails; rotating version singular
 
 Lane worktree /Users/horay/ptmp/GRASS-sixfield-20261114 (commits c22d0c3.. on

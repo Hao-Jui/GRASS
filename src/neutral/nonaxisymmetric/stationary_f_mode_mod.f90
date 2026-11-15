@@ -29,6 +29,7 @@ module stationary_f_mode_mod
     real(wp) :: stellar_mass, radius
     real(wp), allocatable :: s(:), areal_r(:), y(:)
     real(wp), allocatable :: h(:,:), K(:,:)
+    real(wp), allocatable :: radial_metric(:,:)
   end type static_tide_result
 
   type, extends(stationary_grid) :: physical_mode
@@ -503,7 +504,7 @@ contains
     end do
   end subroutine prepare_stationary_grid
 
-  subroutine solve_static_tide(i_out, i_match, tied, result, equation_pair, surface_source_weight)
+  subroutine solve_static_tide(i_out, i_match, tied, result, equation_pair, surface_source_weight, full_model)
     use para_mod, only: SDIV, MDIV, s_pwr, s_gp, r_e, Omega_e, r_ratio, active_theory, THEORY_GR, n_PT, &
       enthalpy_min, mass, G, C, KAPPA
     use eos_mod, only: pe_at_h, p_at_e_dual
@@ -514,21 +515,28 @@ contains
     type(static_tide_result), intent(out) :: result
     integer, intent(in), optional :: equation_pair
     real(wp), intent(in), optional :: surface_source_weight
+    logical, intent(in), optional :: full_model
     type(stationary_point), allocatable :: points(:,:)
     type(dual) :: p_dual
     real(wp), allocatable :: s(:), wm(:), ws(:), identity(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:)
     real(wp), allocatable :: Dt0(:,:), Dtt0(:,:), radial_scale(:), potentials(:,:,:,:), trial_jets(:,:,:,:)
     real(wp), allocatable :: rhs(:,:), h_jets(:,:,:), K_jets(:,:,:), y(:), areal_r(:)
+    real(wp), allocatable :: radial_jets(:,:,:)
     real(wp) :: zero(6), ep, pres, c2, log_h, hh, tt, gscale(4), volume, volume_sum, sn, stellar_mass, radius
     real(wp) :: sum_eq(4,4), amp, factor, estimated_bytes, source_weight
+    real(wp) :: full_jets(6,6)
     complex(wp) :: equations(4,4), velocity(4)
     integer :: n_s, n_mu, n, nf, kind, pair, radial_reach, band, status, i, j, k, idx, interior_end, surface_node
+    logical :: independent_fields
 
     if (active_theory /= THEORY_GR .or. Omega_e /= 0._wp .or. r_ratio /= 1._wp) return
     if (n_PT /= 0 .or. s_pwr /= 1 .or. r_e <= 0._wp) return
     if (SDIV < 9 .or. MDIV < 3 .or. i_out < 9 .or. i_out >= SDIV) return
     if (any(i_match < 4) .or. any(i_match > i_out-3)) return
     source_weight = 0.5_wp
+    independent_fields = .false.
+    if (present(full_model)) independent_fields = full_model
+    if (independent_fields .and. tied) return
     if (present(surface_source_weight)) source_weight = surface_source_weight
     if (.not. ieee_is_finite(source_weight)) return
     if (source_weight <= 0._wp .or. source_weight > 1._wp) return
@@ -546,6 +554,9 @@ contains
     if (pair == 2) kind = 3
     if (tied) then
       nf = 1; kind = 2
+    end if
+    if (independent_fields) then
+      nf = 3; kind = 4
     end if
     n = nf*(n_s-2)*n_mu
     if (.not. tied) n = n+n_mu
@@ -584,20 +595,32 @@ contains
     if (result%status /= NEUTRAL_OK) return
     result%h = 0._wp; result%K = 0._wp
     result%h(n_s,:) = 1._wp-result%mu**2
+    if (independent_fields) then
+      allocate(result%radial_metric(n_s,n_mu))
+      result%radial_metric = 0._wp
+      result%radial_metric(n_s,:) = -result%h(n_s,:)
+    end if
     do i = 2, n_s-1
       do j = 1, n_mu
         idx = nf*((i-2)*n_mu+j-1)
         result%h(i,j) = rhs(idx+1,1)
         if (.not. tied) result%K(i,j) = rhs(idx+2,1)
+        if (independent_fields) then
+          result%K(i,j) = 2._wp*rhs(idx+2,1)
+          result%radial_metric(i,j) = rhs(idx+3,1)
+        end if
       end do
     end do
     if (tied) then
       result%K = -2._wp*result%h
+    else if (independent_fields) then
+      result%K(n_s,:) = 2._wp*rhs(3*(n_s-2)*n_mu+1:,1)
     else
       result%K(n_s,:) = rhs(2*(n_s-2)*n_mu+1:,1)
     end if
     call field_jets(result%h, Dr, Drr, Dt, Dtt, h_jets)
     call field_jets(result%K, Dr, Drr, Dt, Dtt, K_jets)
+    if (independent_fields) call field_jets(result%radial_metric, Dr, Drr, Dt, Dtt, radial_jets)
     allocate(y(n_s), areal_r(n_s))
     y = 0._wp
     areal_r = result%r*exp(potentials(3,1,:,1))
@@ -645,8 +668,16 @@ contains
     do j = 1, n_mu
       sn = sqrt(1._wp-result%mu(j)**2)
       do i = 2, n_s-1
-        call stationary_response(points(i,j), 2, zero(1:3), h_jets(:,i,j), zero, equations, velocity, hh, tt, &
-          status, K_field=K_jets(:,i,j))
+        if (independent_fields) then
+          full_jets = 0._wp
+          full_jets(:,1) = h_jets(:,i,j); full_jets(:,2) = 0.5_wp*K_jets(:,i,j)
+          full_jets(:,3) = radial_jets(:,i,j)
+          call stationary_response(points(i,j), 2, zero(1:3), zero, zero, equations, velocity, hh, tt, &
+            status, full_fields=full_jets)
+        else
+          call stationary_response(points(i,j), 2, zero(1:3), h_jets(:,i,j), zero, equations, velocity, hh, tt, &
+            status, K_field=K_jets(:,i,j))
+        end if
         if (status /= NEUTRAL_OK) then
           result%status = status
           return
@@ -710,7 +741,8 @@ contains
     real(wp), intent(out), optional :: rcond
     real(wp), allocatable :: matrix(:,:), factors(:,:), row_scale(:), original_rhs(:,:), work(:)
     integer, allocatable :: piv(:), indices(:,:,:), iwork(:)
-    real(wp) :: coefficient(2,2,6), hj(6), lj(6), zero(6), jet_map(6), value, hh, tt, uj(3), rhs_norm, anorm
+    real(wp), allocatable :: coefficient(:,:,:)
+    real(wp) :: hj(6), lj(6), zero(6), jet_map(6), value, hh, tt, uj(3), rhs_norm, anorm, full_jets(6,6)
     complex(wp) :: equations(4,4), velocity(4)
     integer :: n_s, n_mu, nf, n, nt, band, i, j, k, ii, jj, b, c, field, term, row, col, idx, info, last_i
 
@@ -721,6 +753,8 @@ contains
     n_s = size(points,1); n_mu = size(points,2); nt = size(trial_jets,4)
     nf = 2
     if (response_kind == 2) nf = 1
+    if (response_kind == 4) nf = 3
+    allocate(coefficient(max(2,nf),max(2,nf),6))
     allocate(indices(nf,n_s,n_mu))
     indices = 0; n = 0
     do i = 2, n_s-1
@@ -731,7 +765,7 @@ contains
         end do
       end do
     end do
-    if (response_kind == 1 .or. response_kind == 3) then
+    if (response_kind == 1 .or. response_kind == 3 .or. response_kind == 4) then
       do j = 1, n_mu
         n = n+1
         indices(2,n_s,j) = n
@@ -741,7 +775,7 @@ contains
     allocate(matrix(2*band+1,n), factors(3*band+1,n), rhs(n,nt), row_scale(n), piv(n))
     matrix = 0._wp; rhs = 0._wp; row_scale = 0._wp; zero = 0._wp
     last_i = n_s-1
-    if (response_kind == 1 .or. response_kind == 3) last_i = n_s
+    if (response_kind == 1 .or. response_kind == 3 .or. response_kind == 4) last_i = n_s
     do j = 1, n_mu
       do i = 2, last_i
         idx = nf*((i-2)*n_mu+j-1)
@@ -751,14 +785,23 @@ contains
             hj = zero; lj = zero
             if (field == 1) hj(term) = 1._wp
             if (field == 2) lj(term) = 1._wp
-            if (response_kind == 1 .or. response_kind == 3) then
+            if (response_kind == 4) then
+              full_jets = 0._wp
+              full_jets(term,field) = 1._wp
+              call stationary_response(points(i,j), m_mode, zero(1:3), zero, zero, equations, velocity, hh, tt, status, &
+                full_fields=full_jets)
+            else if (response_kind == 1 .or. response_kind == 3) then
               call stationary_response(points(i,j), m_mode, zero(1:3), hj, zero, equations, velocity, hh, tt, status, &
                 K_field=lj)
             else
               call stationary_response(points(i,j), m_mode, zero(1:3), hj, lj, equations, velocity, hh, tt, status)
             end if
             if (status /= NEUTRAL_OK) return
-            coefficient(:,field,term) = [real(equations(1,1),wp), aimag(equations(1,2))]
+            if (response_kind == 4) then
+              coefficient(:,field,term) = [real(equations(1,1),wp),real(equations(2,3),wp),aimag(equations(3,4))]
+            else
+              coefficient(:,field,term) = [real(equations(1,1),wp), aimag(equations(1,2))]
+            end if
             if (response_kind == 1 .or. response_kind == 3) coefficient(2,field,term) = real(equations(2,3),wp)
             if (response_kind == 3 .and. i < n_s) coefficient(2,field,term) = real(equations(2,2),wp)
           end do
@@ -780,6 +823,8 @@ contains
                   row_scale(row) = max(row_scale(row), abs(value))
                 else if (ii == n_s .and. c == 1 .and. response_kind /= 0) then
                   rhs(row,:) = rhs(row,:)-value*outer_h(jj)
+                else if (ii == n_s .and. c == 3 .and. response_kind == 4) then
+                  rhs(row,:) = rhs(row,:)+value*outer_h(jj)
                 end if
               end do
             end do
@@ -817,6 +862,7 @@ contains
       call dgbcon('1', n, band, band, factors, 3*band+1, piv, anorm, rcond, work, iwork, info)
       if (info /= 0 .or. .not. ieee_is_finite(rcond)) return
       if (rcond < 64._wp*epsilon(1._wp)) return
+      if (response_kind == 4 .and. rcond < 1.e-12_wp) return
     end if
     original_rhs = rhs
     rhs_norm = norm2(original_rhs)

@@ -1,0 +1,20 @@
+Start testing: Nov 14 22:48 CST
+----------------------------------------------------------
+22/38 Testing: test_stationary_metric
+22/38 Test: test_stationary_metric
+Command: "/Users/horay/ptmp/GRASS-sixfield-20261114/build/tests/test_stationary_metric"
+Directory: /Users/horay/ptmp/GRASS-sixfield-20261114
+"test_stationary_metric" start time: Nov 14 22:48 CST
+Output:
+----------------------------------------------------------
+six-field pointwise maximum relative difference (absolute floor1e-12):   1.5750062092206045E-14
+  test_stationary_metric: 169 passed, 0 failed
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"test_stationary_metric" end time: Nov 14 22:48 CST
+"test_stationary_metric" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 14 22:48 CST

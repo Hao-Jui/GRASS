@@ -1,0 +1,24 @@
+EXPECTED_INPUT_PARSE=InputForm[HoldComplete[expected = Exp[v], (x^2 + y^2/r^2)^2*y^2/r^2; ]]
+EXPECTED_ASSIGNED=InputForm[E^v]
+INLINE_DETERMINANT_DIFFERENCE=0
+SIX_FIELD_SYMBOL_INPUT=PASS formula agrees; newline terminated assignment
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         0.04 user         0.04 sys
+            93831168  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10200  page reclaims
+                 226  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   9  messages sent
+                   5  messages received
+                   7  signals received
+                 339  voluntary context switches
+                 306  involuntary context switches
+            23629964  instructions retired
+            12461357  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=189072 swap_start_MiB=3501.50 swap_end_MiB=3501.50

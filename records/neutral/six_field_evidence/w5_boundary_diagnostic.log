@@ -1,0 +1,46 @@
+
+Global`K::shdw: Symbol K appears in multiple contexts {Global`, System`}; definitions in context Global` may shadow or be shadowed by other definitions.
+AXIS m=2 independent Cartesian-smooth factors={sin^m,sin^m,sin^m,sin^m,sin^(m+2),sin^(m+2)}; paper-factor Mhat/ahat refused
+AXIS m=3 independent Cartesian-smooth factors={sin^m,sin^m,sin^m,sin^m,sin^(m+2),sin^(m+2)}; paper-factor Mhat/ahat refused
+AXIS m=4 independent Cartesian-smooth factors={sin^m,sin^m,sin^m,sin^m,sin^(m+2),sin^(m+2)}; paper-factor Mhat/ahat refused
+AXIS m=5 independent Cartesian-smooth factors={sin^m,sin^m,sin^m,sin^m,sin^(m+2),sin^(m+2)}; paper-factor Mhat/ahat refused
+SIX_FIELD_AXIS_CARTESIAN=PASS
+
+Limit::alimv: Warning: Assumptions that involve the limit variable are ignored.
+SCALAR_INDICIAL m=2 centre/exterior=InputForm[(-2 + q)*(3 + q)] axis=InputForm[(-2 + q)*(2 + q)]
+
+Limit::alimv: Warning: Assumptions that involve the limit variable are ignored.
+SCALAR_INDICIAL m=3 centre/exterior=InputForm[(-3 + q)*(4 + q)] axis=InputForm[(-3 + q)*(3 + q)]
+
+Limit::alimv: Warning: Assumptions that involve the limit variable are ignored.
+
+General::stop: Further output of Limit::alimv will be suppressed during this calculation.
+SCALAR_INDICIAL m=4 centre/exterior=InputForm[(-4 + q)*(5 + q)] axis=InputForm[(-4 + q)*(4 + q)]
+SCALAR_INDICIAL m=5 centre/exterior=InputForm[(-5 + q)*(6 + q)] axis=InputForm[(-5 + q)*(5 + q)]
+SIX_FIELD_SCALAR_INDICIAL=PASS
+BOUNDARY_DIAGNOSTIC_GRAVITY=InputForm[<|determinant -> (-2*I)*(-2 + q)*(3 + q)*(20 + q + q^2), modes -> {<|power -> ConditionalExpression[-3, Element[r, Reals] && Element[theta, Reals]], basis -> {{-1, 1, 1, 0}}|>, <|power -> ConditionalExpression[2, Element[r, Reals] && Element[theta, Reals]], basis -> {{-1, 1, 1, 0}}|>}|>]
+BOUNDARY_DIAGNOSTIC_REGULAR=InputForm[{}]
+BOUNDARY_DIAGNOSTIC_KNOWN_EQUATIONS=True
+BOUNDARY_DIAGNOSTIC_KNOWN_REPRESENTED=False
+BOUNDARY_DIAGNOSTIC_KNOWN_SINGLETON=InputForm[{}]
+SIX_FIELD_BOUNDARY_DIAGNOSTIC=PASS cause A indicial construction loses the known mode
+wolfram_run: exit=0 peak tree RSS 258 MiB (cap 6 GiB)
+        8.10 real         0.06 user         0.11 sys
+            93945856  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               16714  page reclaims
+                 229  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   7  messages sent
+                   4  messages received
+                  19  signals received
+                 472  voluntary context switches
+                 780  involuntary context switches
+            36412148  instructions retired
+            20785558  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=298928 swap_start_MiB=3501.50 swap_end_MiB=3501.50

@@ -1,0 +1,22 @@
+SIX_FIELD_VECTOR_BOUNDARY_TRACE=PASS finite-R simultaneous L=M=0 removes both leading branches; determinant=InputForm[-((3 + 2*m)/(2 + 3*m + m^2))]
+SCOPE=zero endpoint values approximate compactified infinity; not exact finite-R decaying Robin data
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         0.04 user         0.03 sys
+            93863936  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10376  page reclaims
+                  62  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   9  messages sent
+                   3  messages received
+                   7  signals received
+                 303  voluntary context switches
+                 159  involuntary context switches
+            23248298  instructions retired
+            12675701  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=167344 swap_start_MiB=3501.50 swap_end_MiB=3501.50

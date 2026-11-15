@@ -1,0 +1,23 @@
+MATTER_EXPANDED_LEAVES=1466
+MATTER_SIMPLIFIED_DECOMPOSITION=InputForm[{0, 0, 0, 0}]
+SIX_FIELD_MATTER_BIANCHI=FAIL energy convention
+wolfram_run: exit=1 peak tree RSS 0 MiB (cap 6 GiB)
+        2.03 real         0.77 user         0.09 sys
+           189775872  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23072  page reclaims
+                 208  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  15  messages sent
+                   9  messages received
+                   8  signals received
+                 474  voluntary context switches
+                 363  involuntary context switches
+            23256674  instructions retired
+            11895672  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=159360 swap_start_MiB=3501.50 swap_end_MiB=3501.50

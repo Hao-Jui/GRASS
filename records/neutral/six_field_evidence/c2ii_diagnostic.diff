@@ -1,0 +1,578 @@
+diff --git a/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90 b/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
+index ecaa269..48b6f50 100644
+--- a/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
++++ b/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
+@@ -25,10 +25,13 @@ module stationary_f_mode_mod
+     character(len=128) :: message = 'Invalid static tide request'
+     real(wp) :: k2(2) = huge(1._wp), y_surface = huge(1._wp), compactness = huge(1._wp)
+     real(wp) :: band_residual = huge(1._wp), rcond = 0._wp, angular_deviation(2) = huge(1._wp)
++    real(wp) :: rcond_attempts(2) = 0._wp, radial_constraint = huge(1._wp)
+     real(wp) :: einstein_rms(4,4) = huge(1._wp)
+     real(wp) :: stellar_mass, radius
+     real(wp), allocatable :: s(:), areal_r(:), y(:)
+     real(wp), allocatable :: h(:,:), K(:,:)
++    real(wp), allocatable :: radial_metric(:,:)
++    real(wp), allocatable :: row_residual(:,:,:,:)
+   end type static_tide_result
+ 
+   type, extends(stationary_grid) :: physical_mode
+@@ -503,7 +506,7 @@ contains
+     end do
+   end subroutine prepare_stationary_grid
+ 
+-  subroutine solve_static_tide(i_out, i_match, tied, result, equation_pair, surface_source_weight)
++  subroutine solve_static_tide(i_out, i_match, tied, result, equation_pair, surface_source_weight, full_model, reference)
+     use para_mod, only: SDIV, MDIV, s_pwr, s_gp, r_e, Omega_e, r_ratio, active_theory, THEORY_GR, n_PT, &
+       enthalpy_min, mass, G, C, KAPPA
+     use eos_mod, only: pe_at_h, p_at_e_dual
+@@ -514,21 +517,31 @@ contains
+     type(static_tide_result), intent(out) :: result
+     integer, intent(in), optional :: equation_pair
+     real(wp), intent(in), optional :: surface_source_weight
++    logical, intent(in), optional :: full_model
++    type(static_tide_result), intent(in), optional :: reference
+     type(stationary_point), allocatable :: points(:,:)
+     type(dual) :: p_dual
+     real(wp), allocatable :: s(:), wm(:), ws(:), identity(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:)
+     real(wp), allocatable :: Dt0(:,:), Dtt0(:,:), radial_scale(:), potentials(:,:,:,:), trial_jets(:,:,:,:)
+     real(wp), allocatable :: rhs(:,:), h_jets(:,:,:), K_jets(:,:,:), y(:), areal_r(:)
++    real(wp), allocatable :: radial_jets(:,:,:)
++    real(wp), allocatable :: reference_fields(:,:,:)
+     real(wp) :: zero(6), ep, pres, c2, log_h, hh, tt, gscale(4), volume, volume_sum, sn, stellar_mass, radius
+     real(wp) :: sum_eq(4,4), amp, factor, estimated_bytes, source_weight
++    real(wp) :: full_jets(6,6)
++    real(wp) :: reference_difference(3), reference_direct(3), reference_maximum(3)
+     complex(wp) :: equations(4,4), velocity(4)
+-    integer :: n_s, n_mu, n, nf, kind, pair, radial_reach, band, status, i, j, k, idx, interior_end, surface_node
++    integer :: n_s, n_mu, n, nf, kind, pair, radial_reach, band, status, i, j, k, idx, interior_end, surface_node, initial_factors
++    logical :: independent_fields
+ 
+     if (active_theory /= THEORY_GR .or. Omega_e /= 0._wp .or. r_ratio /= 1._wp) return
+     if (n_PT /= 0 .or. s_pwr /= 1 .or. r_e <= 0._wp) return
+     if (SDIV < 9 .or. MDIV < 3 .or. i_out < 9 .or. i_out >= SDIV) return
+     if (any(i_match < 4) .or. any(i_match > i_out-3)) return
+     source_weight = 0.5_wp
++    independent_fields = .false.
++    if (present(full_model)) independent_fields = full_model
++    if (independent_fields .and. tied) return
+     if (present(surface_source_weight)) source_weight = surface_source_weight
+     if (.not. ieee_is_finite(source_weight)) return
+     if (source_weight <= 0._wp .or. source_weight > 1._wp) return
+@@ -547,6 +560,9 @@ contains
+     if (tied) then
+       nf = 1; kind = 2
+     end if
++    if (independent_fields) then
++      nf = 3; kind = 5
++    end if
+     n = nf*(n_s-2)*n_mu
+     if (.not. tied) n = n+n_mu
+     band = nf*7*n_mu-1
+@@ -579,25 +595,79 @@ contains
+           points(i,j)%density_response_weight = source_weight
+       end do
+     end do
++    if (present(reference)) then
++      if (.not. independent_fields) return
++      result%s = s
++      allocate(reference_fields(3,n_s,n_mu))
++      reference_fields(1,:,:) = reference%h
++      reference_fields(2,:,:) = 0.5_wp*reference%K
++      reference_fields(3,:,:) = -reference%h
++      call solve_stationary_metric(points, 2, identity, Dr, Drr, Dt, Dtt, radial_reach, trial_jets, kind, &
++        1._wp-result%mu**2, rhs, result%band_residual, result%status, result%factorizations, result%rcond, &
++        reference_fields=reference_fields, reference_residual=result%row_residual)
++      if (result%status /= NEUTRAL_OK) return
++      call field_jets(reference%h, Dr, Drr, Dt, Dtt, h_jets)
++      call field_jets(reference%K, Dr, Drr, Dt, Dtt, K_jets)
++      reference_difference = 0._wp; reference_maximum = 0._wp
++      do j = 1, n_mu
++        do i = 2, n_s
++          full_jets = 0._wp
++          full_jets(:,1) = h_jets(:,i,j); full_jets(:,2) = 0.5_wp*K_jets(:,i,j)
++          full_jets(:,3) = -h_jets(:,i,j)
++          call stationary_response(points(i,j), 2, zero(1:3), zero, zero, equations, velocity, hh, tt, &
++            status, full_fields=full_jets)
++          reference_direct = real([equations(1,1),equations(4,4),equations(2,2)],wp)
++          if (i == n_s) reference_direct = [0._wp,real(equations(2,3),wp),0._wp]
++          reference_difference = max(reference_difference,abs(reference_direct-result%row_residual(:,i,j,1)))
++          reference_maximum = max(reference_maximum,abs(reference_direct))
++        end do
++      end do
++      write(*,'(A,3ES24.15)') 'REFERENCE_DIRECT_MAX tt phph rr ',reference_maximum
++      write(*,'(A,3ES24.15)') 'REFERENCE_BAND_MINUS_DIRECT_MAX tt phph rr ',reference_difference
++      return
++    end if
+     call solve_stationary_metric(points, 2, identity, Dr, Drr, Dt, Dtt, radial_reach, trial_jets, kind, &
+       1._wp-result%mu**2, rhs, result%band_residual, result%status, result%factorizations, result%rcond)
++    if (independent_fields) then
++      result%rcond_attempts(1) = result%rcond
++      if (result%status == NEUTRAL_LINEAR_FAILURE .and. result%rcond < 1.e-12_wp) then
++        initial_factors = result%factorizations
++        call solve_stationary_metric(points, 2, identity, Dr, Drr, Dt, Dtt, radial_reach, trial_jets, kind, &
++          1._wp-result%mu**2, rhs, result%band_residual, result%status, result%factorizations, result%rcond, backward_k=.true.)
++        result%factorizations = result%factorizations+initial_factors
++        result%rcond_attempts(2) = result%rcond
++      end if
++    end if
+     if (result%status /= NEUTRAL_OK) return
+     result%h = 0._wp; result%K = 0._wp
+     result%h(n_s,:) = 1._wp-result%mu**2
++    if (independent_fields) then
++      allocate(result%radial_metric(n_s,n_mu))
++      result%radial_metric = 0._wp
++      result%radial_metric(n_s,:) = -result%h(n_s,:)
++    end if
+     do i = 2, n_s-1
+       do j = 1, n_mu
+         idx = nf*((i-2)*n_mu+j-1)
+         result%h(i,j) = rhs(idx+1,1)
+         if (.not. tied) result%K(i,j) = rhs(idx+2,1)
++        if (independent_fields) then
++          result%K(i,j) = 2._wp*rhs(idx+2,1)
++          result%radial_metric(i,j) = rhs(idx+3,1)
++        end if
+       end do
+     end do
+     if (tied) then
+       result%K = -2._wp*result%h
++    else if (independent_fields) then
++      result%K(n_s,:) = 2._wp*rhs(3*(n_s-2)*n_mu+1:,1)
++      result%radial_constraint = maxval(abs(result%radial_metric+result%h))/max(maxval(abs(result%h)),tiny(1._wp))
+     else
+       result%K(n_s,:) = rhs(2*(n_s-2)*n_mu+1:,1)
+     end if
+     call field_jets(result%h, Dr, Drr, Dt, Dtt, h_jets)
+     call field_jets(result%K, Dr, Drr, Dt, Dtt, K_jets)
++    if (independent_fields) call field_jets(result%radial_metric, Dr, Drr, Dt, Dtt, radial_jets)
+     allocate(y(n_s), areal_r(n_s))
+     y = 0._wp
+     areal_r = result%r*exp(potentials(3,1,:,1))
+@@ -645,8 +715,16 @@ contains
+     do j = 1, n_mu
+       sn = sqrt(1._wp-result%mu(j)**2)
+       do i = 2, n_s-1
+-        call stationary_response(points(i,j), 2, zero(1:3), h_jets(:,i,j), zero, equations, velocity, hh, tt, &
+-          status, K_field=K_jets(:,i,j))
++        if (independent_fields) then
++          full_jets = 0._wp
++          full_jets(:,1) = h_jets(:,i,j); full_jets(:,2) = 0.5_wp*K_jets(:,i,j)
++          full_jets(:,3) = radial_jets(:,i,j)
++          call stationary_response(points(i,j), 2, zero(1:3), zero, zero, equations, velocity, hh, tt, &
++            status, full_fields=full_jets)
++        else
++          call stationary_response(points(i,j), 2, zero(1:3), h_jets(:,i,j), zero, equations, velocity, hh, tt, &
++            status, K_field=K_jets(:,i,j))
++        end if
+         if (status /= NEUTRAL_OK) then
+           result%status = status
+           return
+@@ -699,7 +777,8 @@ contains
+   end subroutine static_tide_exterior_pair
+ 
+   subroutine solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
+-      trial_jets, response_kind, outer_h, rhs, metric_residual, status, factorizations, rcond)
++      trial_jets, response_kind, outer_h, rhs, metric_residual, status, factorizations, rcond, &
++      angular_first, angular_second, backward_k, reference_fields, reference_residual)
+     type(stationary_point), intent(in) :: points(:,:)
+     integer, intent(in) :: m_mode, radial_reach, response_kind
+     real(wp), intent(in) :: identity(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:), trial_jets(:,:,:,:)
+@@ -708,11 +787,19 @@ contains
+     real(wp), intent(out) :: metric_residual
+     integer, intent(out) :: status, factorizations
+     real(wp), intent(out), optional :: rcond
++    real(wp), intent(in), optional :: angular_first(:,:,:), angular_second(:,:,:)
++    logical, intent(in), optional :: backward_k
++    real(wp), intent(in), optional :: reference_fields(:,:,:)
++    real(wp), allocatable, intent(out), optional :: reference_residual(:,:,:,:)
+     real(wp), allocatable :: matrix(:,:), factors(:,:), row_scale(:), original_rhs(:,:), work(:)
+     integer, allocatable :: piv(:), indices(:,:,:), iwork(:)
+-    real(wp) :: coefficient(2,2,6), hj(6), lj(6), zero(6), jet_map(6), value, hh, tt, uj(3), rhs_norm, anorm
++    real(wp), allocatable :: coefficient(:,:,:)
++    real(wp), allocatable :: reference_vector(:), reference_defect(:), reference_scale(:)
++    real(wp) :: hj(6), lj(6), zero(6), jet_map(6), value, hh, tt, uj(3), rhs_norm, anorm, full_jets(6,6)
++    real(wp) :: selected_jet_map(6), inverse_step
+     complex(wp) :: equations(4,4), velocity(4)
+-    integer :: n_s, n_mu, nf, n, nt, band, i, j, k, ii, jj, b, c, field, term, row, col, idx, info, last_i
++    integer :: n_s, n_mu, nf, n, nt, band, i, j, k, ii, jj, b, c, field, term, row, col, idx, info, last_i, outer_field
++    logical :: full_tensor, first_order_k
+ 
+     status = NEUTRAL_BAD_INPUT
+     factorizations = 0
+@@ -721,6 +808,20 @@ contains
+     n_s = size(points,1); n_mu = size(points,2); nt = size(trial_jets,4)
+     nf = 2
+     if (response_kind == 2) nf = 1
++    if (response_kind == 4) nf = 6
++    if (response_kind == 5) nf = 3
++    full_tensor = response_kind == 4 .or. response_kind == 5
++    first_order_k = .false.
++    if (present(backward_k)) first_order_k = backward_k
++    if (present(angular_first) .neqv. present(angular_second)) return
++    if (present(angular_first)) then
++      if (any(shape(angular_first) /= [n_mu,n_mu,nf])) return
++      if (any(shape(angular_second) /= [n_mu,n_mu,nf])) return
++    end if
++    outer_field = 0
++    if (response_kind == 1 .or. response_kind == 3 .or. response_kind == 5) outer_field = 2
++    if (response_kind == 4) outer_field = 3
++    allocate(coefficient(max(2,nf),max(2,nf),6))
+     allocate(indices(nf,n_s,n_mu))
+     indices = 0; n = 0
+     do i = 2, n_s-1
+@@ -731,17 +832,17 @@ contains
+         end do
+       end do
+     end do
+-    if (response_kind == 1 .or. response_kind == 3) then
++    if (outer_field > 0) then
+       do j = 1, n_mu
+         n = n+1
+-        indices(2,n_s,j) = n
++        indices(outer_field,n_s,j) = n
+       end do
+     end if
+     band = nf*((radial_reach+1)*n_mu-1)+nf-1
+     allocate(matrix(2*band+1,n), factors(3*band+1,n), rhs(n,nt), row_scale(n), piv(n))
+     matrix = 0._wp; rhs = 0._wp; row_scale = 0._wp; zero = 0._wp
+     last_i = n_s-1
+-    if (response_kind == 1 .or. response_kind == 3) last_i = n_s
++    if (outer_field > 0) last_i = n_s
+     do j = 1, n_mu
+       do i = 2, last_i
+         idx = nf*((i-2)*n_mu+j-1)
+@@ -751,14 +852,25 @@ contains
+             hj = zero; lj = zero
+             if (field == 1) hj(term) = 1._wp
+             if (field == 2) lj(term) = 1._wp
+-            if (response_kind == 1 .or. response_kind == 3) then
++            if (full_tensor) then
++              full_jets = 0._wp
++              full_jets(term,field) = 1._wp
++              call stationary_response(points(i,j), m_mode, zero(1:3), zero, zero, equations, velocity, hh, tt, status, &
++                full_fields=full_jets)
++            else if (response_kind == 1 .or. response_kind == 3) then
+               call stationary_response(points(i,j), m_mode, zero(1:3), hj, zero, equations, velocity, hh, tt, status, &
+                 K_field=lj)
+             else
+               call stationary_response(points(i,j), m_mode, zero(1:3), hj, lj, equations, velocity, hh, tt, status)
+             end if
+             if (status /= NEUTRAL_OK) return
+-            coefficient(:,field,term) = [real(equations(1,1),wp), aimag(equations(1,2))]
++            if (full_tensor) then
++              coefficient(1:3,field,term) = real([equations(1,1),equations(4,4),equations(2,2)],wp)
++              if (nf == 6) coefficient(4:6,field,term) = aimag([equations(1,2),equations(1,3),equations(2,4)])
++              if (response_kind == 5 .and. i == n_s) coefficient(2,field,term) = real(equations(2,3),wp)
++            else
++              coefficient(:,field,term) = [real(equations(1,1),wp), aimag(equations(1,2))]
++            end if
+             if (response_kind == 1 .or. response_kind == 3) coefficient(2,field,term) = real(equations(2,3),wp)
+             if (response_kind == 3 .and. i < n_s) coefficient(2,field,term) = real(equations(2,2),wp)
+           end do
+@@ -774,24 +886,70 @@ contains
+               if (row == 0) cycle
+               do c = 1, nf
+                 col = indices(c,ii,jj)
+-                value = sum(coefficient(b,c,:)*jet_map)
++                selected_jet_map = jet_map
++                if (present(angular_first)) then
++                  selected_jet_map(3) = identity(i,ii)*angular_first(j,jj,c)
++                  selected_jet_map(5) = Dr(i,ii)*angular_first(j,jj,c)
++                  selected_jet_map(6) = identity(i,ii)*angular_second(j,jj,c)
++                end if
++                if (first_order_k .and. b == 3 .and. c == 3) then
++                  selected_jet_map(2) = 0._wp
++                  if (j == jj) then
++                    inverse_step = sqrt(points(i,j)%g(3,3)/points(i,j)%g(2,2))
++                    if (i > 2) inverse_step = inverse_step- &
++                      sqrt(points(i-1,j)%g(3,3)/points(i-1,j)%g(2,2))
++                    inverse_step = 1._wp/inverse_step
++                    if (ii == i) selected_jet_map(2) = inverse_step
++                    if (ii == i-1) selected_jet_map(2) = -inverse_step
++                  end if
++                end if
++                value = sum(coefficient(b,c,:)*selected_jet_map)
+                 if (col > 0) then
+                   matrix(band+1+row-col,col) = value
+                   row_scale(row) = max(row_scale(row), abs(value))
+                 else if (ii == n_s .and. c == 1 .and. response_kind /= 0) then
+                   rhs(row,:) = rhs(row,:)-value*outer_h(jj)
++                else if (ii == n_s .and. c == 3 .and. response_kind == 5) then
++                  rhs(row,:) = rhs(row,:)+value*outer_h(jj)
+                 end if
+               end do
+             end do
+           end do
+         end do
+-        if (response_kind /= 0) cycle
++        if (response_kind /= 0 .and. response_kind /= 4) cycle
+         do k = 1, nt
+           uj = trial_jets(1:3,i,j,k)
+-          call stationary_response(points(i,j), m_mode, uj, zero, zero, equations, velocity, hh, tt, status)
++          if (full_tensor) then
++            full_jets = 0._wp
++            call stationary_response(points(i,j), m_mode, uj, zero, zero, equations, velocity, hh, tt, status, &
++              full_fields=full_jets)
++          else
++            call stationary_response(points(i,j), m_mode, uj, zero, zero, equations, velocity, hh, tt, status)
++          end if
+           if (status /= NEUTRAL_OK) return
+-          rhs(idx+1,k) = -real(equations(1,1),wp)
+-          rhs(idx+2,k) = -aimag(equations(1,2))
++          if (full_tensor) then
++            do b = 1, nf
++              row = indices(b,i,j)
++              if (row == 0) cycle
++              select case (b)
++              case (1)
++                rhs(row,k) = -real(equations(1,1),wp)
++              case (2)
++                rhs(row,k) = -real(equations(4,4),wp)
++              case (3)
++                rhs(row,k) = -real(equations(2,2),wp)
++              case (4)
++                rhs(row,k) = -aimag(equations(1,2))
++              case (5)
++                rhs(row,k) = -aimag(equations(1,3))
++              case (6)
++                rhs(row,k) = -aimag(equations(2,4))
++              end select
++            end do
++          else
++            rhs(idx+1,k) = -real(equations(1,1),wp)
++            rhs(idx+2,k) = -aimag(equations(1,2))
++          end if
+         end do
+       end do
+     end do
+@@ -806,6 +964,36 @@ contains
+         matrix(band+1+row-col,col) = matrix(band+1+row-col,col)/row_scale(row)
+       end do
+     end do
++    if (present(reference_fields)) then
++      if (.not. present(reference_residual)) return
++      allocate(reference_vector(n), reference_defect(n), reference_scale(n), reference_residual(nf,n_s,n_mu,2))
++      reference_vector = 0._wp; reference_residual = 0._wp
++      do j = 1, n_mu
++        do i = 2, last_i
++          do b = 1, nf
++            row = indices(b,i,j)
++            if (row > 0) reference_vector(row) = reference_fields(b,i,j)
++          end do
++        end do
++      end do
++      reference_defect = -rhs(:,1); reference_scale = abs(rhs(:,1))
++      call dgbmv('N', n, n, band, band, 1._wp, matrix, 2*band+1, reference_vector, 1, &
++        1._wp, reference_defect, 1)
++      call dgbmv('N', n, n, band, band, 1._wp, abs(matrix), 2*band+1, abs(reference_vector), 1, &
++        1._wp, reference_scale, 1)
++      do j = 1, n_mu
++        do i = 2, last_i
++          do b = 1, nf
++            row = indices(b,i,j)
++            if (row == 0) cycle
++            reference_residual(b,i,j,1) = reference_defect(row)*row_scale(row)
++            reference_residual(b,i,j,2) = reference_defect(row)/max(reference_scale(row),tiny(1._wp))
++          end do
++        end do
++      end do
++      status = NEUTRAL_OK
++      return
++    end if
+     factors = 0._wp
+     factors(band+1:,:) = matrix
+     call dgbtrf(n, n, band, band, factors, 3*band+1, piv, info)
+@@ -817,6 +1005,7 @@ contains
+       call dgbcon('1', n, band, band, factors, 3*band+1, piv, anorm, rcond, work, iwork, info)
+       if (info /= 0 .or. .not. ieee_is_finite(rcond)) return
+       if (rcond < 64._wp*epsilon(1._wp)) return
++      if (full_tensor .and. rcond < 1.e-12_wp) return
+     end if
+     original_rhs = rhs
+     rhs_norm = norm2(original_rhs)
+diff --git a/tests/neutral/test_static_tide.f90 b/tests/neutral/test_static_tide.f90
+index 65f484b..a1e6f28 100644
+--- a/tests/neutral/test_static_tide.f90
++++ b/tests/neutral/test_static_tide.f90
+@@ -12,18 +12,21 @@ program test_static_tide
+   use stationary_f_mode_mod, only: static_tide_result, solve_static_tide, match_static_tide_exterior, static_tide_exterior_pair
+   use ope_eq_mod, only: deriv_s_and_ss_1d
+   use toolkit_mod, only: interp
++  use trial_functions_mod, only: make_trial_functions
++  use spectral_hub_mod, only: gauss_legendre
++  use lapack_interfaces_mod, only: dgesv
+   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
+   use test_utils
+   implicit none
+   real(wp), parameter :: density_unit = 1.61930347e-18_wp, epsilon_bar = 0.144384_wp
+   real(wp), parameter :: k2_ref = 0.0738907404656207_wp, y_ref = 0.8659280276021700_wp
+   real(wp), parameter :: y_tied_ref = 0.8134693704969433_wp
+-  type(static_tide_result) :: tide, tied, invalid
++  type(static_tide_result) :: tide, tied, invalid, reference
+   type(dual) :: dp
+   real(wp) :: error(3), tov_k2, tov_y, moi(2), t0, t1, matched, cc, yy, nan, saved_surface_s
+   integer :: resolution, n_res, grids(3), i_out, i_match(2), status, i, b
+   real(wp) :: nested_y(141,3), nested_r(141), y_minus(3), y_plus(3), vacuum_defect(3)
+-  logical :: diagnose
++  logical :: diagnose, independent_fields, reference_check, angular_check
+   real(wp) :: source_weight
+   character(len=32) :: source_argument
+   character(len=32) :: argument
+@@ -31,9 +34,15 @@ program test_static_tide
+   grids = [201,401,801]; n_res = 2
+   call get_command_argument(1,argument)
+   diagnose = trim(argument) == 'diagnose'
++  reference_check = trim(argument) == 'reference-rows'
++  angular_check = trim(argument) == 'angular-content'
++  independent_fields = trim(argument) == 'six-field' .or. reference_check .or. angular_check
++  if (independent_fields) then
++    grids(1) = 401; n_res = 1
++  end if
+   if (trim(argument) == '801') n_res = 3
+   if (diagnose) n_res = 3
+-  if (len_trim(argument) > 0 .and. trim(argument) /= '801' .and. .not. diagnose) &
++  if (len_trim(argument) > 0 .and. trim(argument) /= '801' .and. .not. diagnose .and. .not. independent_fields) &
+     error stop 'test_static_tide: invalid finest grid'
+   source_weight = 0.5_wp
+   call get_command_argument(2,source_argument)
+@@ -87,9 +96,24 @@ program test_static_tide
+     write(*,'(A,7I6,2ES24.15)') 'STATIC_INPUT GR Omega=0 m=2 fields=h,K; SDIV MDIV rays out match pair: ', &
+       SDIV,MDIV,MDIV-1,i_out,i_match,1,epsilon_bar,r_ratio
+     write(*,'(A,2ES24.15)') 'STATIC_TOV k2 y: ',tov_k2,tov_y
+-    call solve_static_tide(i_out,i_match,.false.,tide,surface_source_weight=source_weight)
++    if (independent_fields) then
++      if (reference_check) then
++        call solve_static_tide(i_out,i_match,.false.,reference,surface_source_weight=source_weight)
++        if (reference%status /= NEUTRAL_OK) error stop 'static reference solve failed'
++        call solve_static_tide(i_out,i_match,.false.,tide,surface_source_weight=source_weight, &
++          full_model=.true.,reference=reference)
++        if (tide%status /= NEUTRAL_OK) error stop 'static reference rows failed'
++        call report_reference_rows(tide)
++        stop
++      end if
++      call solve_static_tide(i_out,i_match,.false.,tide,surface_source_weight=source_weight,full_model=.true.)
++      write(*,'(A,2ES24.15)') 'STATIC_INDEPENDENT_RCOND ',tide%rcond_attempts
++      write(*,'(A,ES24.15)') 'STATIC_RADIAL_CONSTRAINT ',tide%radial_constraint
++    else
++      call solve_static_tide(i_out,i_match,.false.,tide,surface_source_weight=source_weight)
++    end if
+     write(*,'(A,I0,ES24.15)') 'STATIC_BAND status rcond: ',tide%status,tide%rcond
+-    if (tide%status == NEUTRAL_LINEAR_FAILURE) then
++    if (tide%status == NEUTRAL_LINEAR_FAILURE .and. .not. independent_fields) then
+       call solve_static_tide(i_out,i_match,.false.,tide,equation_pair=2,surface_source_weight=source_weight)
+       write(*,'(A,I0,ES24.15)') 'STATIC_ALTERNATIVE status rcond: ',tide%status,tide%rcond
+     end if
+@@ -101,6 +125,15 @@ program test_static_tide
+     do b = 1, 4
+       write(*,'(A,I1,4ES24.15)') 'STATIC_EINSTEIN_RMS row ',b,tide%einstein_rms(b,:)
+     end do
++    if (independent_fields) then
++      if (angular_check) then
++        call report_angular_content(tide)
++        stop
++      end if
++      call assert_rel_near('six-field static known answer',k2_ref,tide%k2(1),1.e-3_wp)
++      call test_summary('static_tide')
++      stop
++    end if
+     if (diagnose) then
+       call diagnose_static_tide(tide,i_match(2),resolution)
+       cycle
+@@ -159,6 +192,97 @@ program test_static_tide
+   end if
+   call test_summary('static_tide')
+ contains
++  subroutine report_angular_content(result)
++    type(static_tide_result), intent(in) :: result
++    real(wp), allocatable :: trials(:,:,:), matrix(:,:), values(:,:), gx(:), gw(:), weights(:), profile(:,:)
++    real(wp) :: norms(2,4), high_norms(2,4), amplitude, total, high, reconstruction, fit_error
++    integer, allocatable :: piv(:)
++    integer :: nm, ns, i, j, b, k, info, zone, unit
++
++    nm = size(result%mu); ns = size(result%r)
++    call make_trial_functions(2,0,nm-1,[1._wp],result%mu,trials,info)
++    if (info /= NEUTRAL_OK) error stop 'angular trial construction failed'
++    allocate(matrix(nm,nm),values(nm,2*ns),gx(2*nm),gw(2*nm),weights(nm),piv(nm),profile(ns,nm))
++    call gauss_legendre(2*nm,gx,gw)
++    weights = 2._wp*gw(nm+1:)
++    matrix = trials(1,:,:)
++    values(:,:ns) = transpose(0.5_wp*result%K)
++    values(:,ns+1:) = transpose(result%radial_metric+result%h)
++    call dgesv(nm,2*ns,matrix,nm,piv,values,nm,info)
++    if (info /= 0) error stop 'angular projection failed'
++    fit_error = 0._wp; norms = 0._wp; high_norms = 0._wp
++    unit = 47
++    open(unit=unit,file='records/neutral/six_field_evidence/c2ii_angular.tsv',status='replace')
++    write(unit,'(A)') '# field i s total_norm higher_l_norm coefficients_l2_l4_l6_l8_l10_l12_l14_l16'
++    do b = 1, 2
++      profile = 0.5_wp*result%K
++      if (b == 2) profile = result%radial_metric+result%h
++      do i = 2, ns
++        zone = 1
++        if (abs(result%r(i)/r_e-1._wp) < 0.03_wp) zone = 2
++        if (i >= ns-6) zone = 3
++        if (i == ns) zone = 4
++        j = i+(b-1)*ns
++        total = sqrt(sum(weights*profile(i,:)**2))
++        high = sqrt(sum(weights*matmul(trials(1,:,2:),values(2:,j))**2))
++        reconstruction = maxval(abs(matmul(trials(1,:,:),values(:,j))-profile(i,:)))
++        fit_error = max(fit_error,reconstruction)
++        norms(b,zone) = norms(b,zone)+total**2
++        high_norms(b,zone) = high_norms(b,zone)+high**2
++        write(unit,'(2I5,11ES24.15)') b,i,result%s(i),total,high,values(:,j)
++      end do
++    end do
++    close(unit)
++    do b = 1, 2
++      do zone = 1, 4
++        write(*,'(A,2I4,3ES24.15)') 'ANGULAR_CONTENT field zone norm high_norm high_fraction ', &
++          b,zone,sqrt(norms(b,zone)),sqrt(high_norms(b,zone)), &
++          sqrt(high_norms(b,zone)/max(norms(b,zone),tiny(1._wp)))
++      end do
++    end do
++    write(*,'(A,ES24.15)') 'ANGULAR_RECONSTRUCTION_MAX ',fit_error
++    write(*,'(A)') 'ANGULAR_CONTENT=PASS interpolated existing l=2,4,...,16 trial factors'
++  end subroutine report_angular_content
++
++  subroutine report_reference_rows(result)
++    type(static_tide_result), intent(in) :: result
++    integer :: i, j, b, zone, unit
++    real(wp) :: rms(3,4), relative_max(3,4), absolute_max(3,4)
++    integer :: count_rows(3,4)
++    write(*,'(A,3L2)') 'REFERENCE_ALLOCATED rows s mu ', &
++      allocated(result%row_residual),allocated(result%s),allocated(result%mu)
++    if (.not. allocated(result%s)) error stop 'reference diagnostic missing radial coordinate'
++    rms = 0._wp; relative_max = 0._wp; absolute_max = 0._wp; count_rows = 0
++    unit = 47
++    open(unit=unit,file='records/neutral/six_field_evidence/c2i_rows.tsv',status='replace')
++    write(unit,'(A)') '# b i j s mu absolute_residual componentwise_backward_residual'
++    do j = 1, size(result%mu)
++      do i = 2, size(result%r)
++        zone = 1
++        if (abs(result%r(i)/r_e-1._wp) < 0.03_wp) zone = 2
++        if (i >= size(result%r)-6) zone = 3
++        if (i == size(result%r)) zone = 4
++        do b = 1, 3
++          if (i == size(result%r) .and. b /= 2) cycle
++          write(unit,'(3I5,4ES24.15)') b,i,j,result%s(i),result%mu(j),result%row_residual(b,i,j,:)
++          count_rows(b,zone) = count_rows(b,zone)+1
++          rms(b,zone) = rms(b,zone)+result%row_residual(b,i,j,1)**2
++          absolute_max(b,zone) = max(absolute_max(b,zone),abs(result%row_residual(b,i,j,1)))
++          relative_max(b,zone) = max(relative_max(b,zone),abs(result%row_residual(b,i,j,2)))
++        end do
++      end do
++    end do
++    close(unit)
++    do zone = 1, 4
++      do b = 1, 3
++        if (count_rows(b,zone) == 0) cycle
++        write(*,'(A,3I6,3ES24.15)') 'REFERENCE_ROWS component zone count RMS max_abs max_backward ', &
++          b,zone,count_rows(b,zone),sqrt(rms(b,zone)/count_rows(b,zone)),absolute_max(b,zone),relative_max(b,zone)
++      end do
++    end do
++    write(*,'(A)') 'REFERENCE_ROWS=PASS evaluated every assembled row without factorisation'
++  end subroutine report_reference_rows
++
+   subroutine diagnose_static_tide(result,match_index,level)
+     type(static_tide_result), intent(in) :: result
+     integer, intent(in) :: match_index, level

@@ -1,0 +1,373 @@
+diff --git a/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90 b/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
+index ecaa269..e22f553 100644
+--- a/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
++++ b/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
+@@ -25,10 +25,12 @@ module stationary_f_mode_mod
+     character(len=128) :: message = 'Invalid static tide request'
+     real(wp) :: k2(2) = huge(1._wp), y_surface = huge(1._wp), compactness = huge(1._wp)
+     real(wp) :: band_residual = huge(1._wp), rcond = 0._wp, angular_deviation(2) = huge(1._wp)
++    real(wp) :: rcond_attempts(2) = 0._wp, radial_constraint = huge(1._wp)
+     real(wp) :: einstein_rms(4,4) = huge(1._wp)
+     real(wp) :: stellar_mass, radius
+     real(wp), allocatable :: s(:), areal_r(:), y(:)
+     real(wp), allocatable :: h(:,:), K(:,:)
++    real(wp), allocatable :: radial_metric(:,:)
+   end type static_tide_result
+ 
+   type, extends(stationary_grid) :: physical_mode
+@@ -503,7 +505,7 @@ contains
+     end do
+   end subroutine prepare_stationary_grid
+ 
+-  subroutine solve_static_tide(i_out, i_match, tied, result, equation_pair, surface_source_weight)
++  subroutine solve_static_tide(i_out, i_match, tied, result, equation_pair, surface_source_weight, full_model)
+     use para_mod, only: SDIV, MDIV, s_pwr, s_gp, r_e, Omega_e, r_ratio, active_theory, THEORY_GR, n_PT, &
+       enthalpy_min, mass, G, C, KAPPA
+     use eos_mod, only: pe_at_h, p_at_e_dual
+@@ -514,21 +516,28 @@ contains
+     type(static_tide_result), intent(out) :: result
+     integer, intent(in), optional :: equation_pair
+     real(wp), intent(in), optional :: surface_source_weight
++    logical, intent(in), optional :: full_model
+     type(stationary_point), allocatable :: points(:,:)
+     type(dual) :: p_dual
+     real(wp), allocatable :: s(:), wm(:), ws(:), identity(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:)
+     real(wp), allocatable :: Dt0(:,:), Dtt0(:,:), radial_scale(:), potentials(:,:,:,:), trial_jets(:,:,:,:)
+     real(wp), allocatable :: rhs(:,:), h_jets(:,:,:), K_jets(:,:,:), y(:), areal_r(:)
++    real(wp), allocatable :: radial_jets(:,:,:)
+     real(wp) :: zero(6), ep, pres, c2, log_h, hh, tt, gscale(4), volume, volume_sum, sn, stellar_mass, radius
+     real(wp) :: sum_eq(4,4), amp, factor, estimated_bytes, source_weight
++    real(wp) :: full_jets(6,6)
+     complex(wp) :: equations(4,4), velocity(4)
+-    integer :: n_s, n_mu, n, nf, kind, pair, radial_reach, band, status, i, j, k, idx, interior_end, surface_node
++    integer :: n_s, n_mu, n, nf, kind, pair, radial_reach, band, status, i, j, k, idx, interior_end, surface_node, initial_factors
++    logical :: independent_fields
+ 
+     if (active_theory /= THEORY_GR .or. Omega_e /= 0._wp .or. r_ratio /= 1._wp) return
+     if (n_PT /= 0 .or. s_pwr /= 1 .or. r_e <= 0._wp) return
+     if (SDIV < 9 .or. MDIV < 3 .or. i_out < 9 .or. i_out >= SDIV) return
+     if (any(i_match < 4) .or. any(i_match > i_out-3)) return
+     source_weight = 0.5_wp
++    independent_fields = .false.
++    if (present(full_model)) independent_fields = full_model
++    if (independent_fields .and. tied) return
+     if (present(surface_source_weight)) source_weight = surface_source_weight
+     if (.not. ieee_is_finite(source_weight)) return
+     if (source_weight <= 0._wp .or. source_weight > 1._wp) return
+@@ -547,6 +556,9 @@ contains
+     if (tied) then
+       nf = 1; kind = 2
+     end if
++    if (independent_fields) then
++      nf = 3; kind = 5
++    end if
+     n = nf*(n_s-2)*n_mu
+     if (.not. tied) n = n+n_mu
+     band = nf*7*n_mu-1
+@@ -581,23 +593,46 @@ contains
+     end do
+     call solve_stationary_metric(points, 2, identity, Dr, Drr, Dt, Dtt, radial_reach, trial_jets, kind, &
+       1._wp-result%mu**2, rhs, result%band_residual, result%status, result%factorizations, result%rcond)
++    if (independent_fields) then
++      result%rcond_attempts(1) = result%rcond
++      if (result%status == NEUTRAL_LINEAR_FAILURE .and. result%rcond < 1.e-12_wp) then
++        initial_factors = result%factorizations
++        call solve_stationary_metric(points, 2, identity, Dr, Drr, Dt, Dtt, radial_reach, trial_jets, kind, &
++          1._wp-result%mu**2, rhs, result%band_residual, result%status, result%factorizations, result%rcond, backward_k=.true.)
++        result%factorizations = result%factorizations+initial_factors
++        result%rcond_attempts(2) = result%rcond
++      end if
++    end if
+     if (result%status /= NEUTRAL_OK) return
+     result%h = 0._wp; result%K = 0._wp
+     result%h(n_s,:) = 1._wp-result%mu**2
++    if (independent_fields) then
++      allocate(result%radial_metric(n_s,n_mu))
++      result%radial_metric = 0._wp
++      result%radial_metric(n_s,:) = -result%h(n_s,:)
++    end if
+     do i = 2, n_s-1
+       do j = 1, n_mu
+         idx = nf*((i-2)*n_mu+j-1)
+         result%h(i,j) = rhs(idx+1,1)
+         if (.not. tied) result%K(i,j) = rhs(idx+2,1)
++        if (independent_fields) then
++          result%K(i,j) = 2._wp*rhs(idx+2,1)
++          result%radial_metric(i,j) = rhs(idx+3,1)
++        end if
+       end do
+     end do
+     if (tied) then
+       result%K = -2._wp*result%h
++    else if (independent_fields) then
++      result%K(n_s,:) = 2._wp*rhs(3*(n_s-2)*n_mu+1:,1)
++      result%radial_constraint = maxval(abs(result%radial_metric+result%h))/max(maxval(abs(result%h)),tiny(1._wp))
+     else
+       result%K(n_s,:) = rhs(2*(n_s-2)*n_mu+1:,1)
+     end if
+     call field_jets(result%h, Dr, Drr, Dt, Dtt, h_jets)
+     call field_jets(result%K, Dr, Drr, Dt, Dtt, K_jets)
++    if (independent_fields) call field_jets(result%radial_metric, Dr, Drr, Dt, Dtt, radial_jets)
+     allocate(y(n_s), areal_r(n_s))
+     y = 0._wp
+     areal_r = result%r*exp(potentials(3,1,:,1))
+@@ -645,8 +680,16 @@ contains
+     do j = 1, n_mu
+       sn = sqrt(1._wp-result%mu(j)**2)
+       do i = 2, n_s-1
+-        call stationary_response(points(i,j), 2, zero(1:3), h_jets(:,i,j), zero, equations, velocity, hh, tt, &
+-          status, K_field=K_jets(:,i,j))
++        if (independent_fields) then
++          full_jets = 0._wp
++          full_jets(:,1) = h_jets(:,i,j); full_jets(:,2) = 0.5_wp*K_jets(:,i,j)
++          full_jets(:,3) = radial_jets(:,i,j)
++          call stationary_response(points(i,j), 2, zero(1:3), zero, zero, equations, velocity, hh, tt, &
++            status, full_fields=full_jets)
++        else
++          call stationary_response(points(i,j), 2, zero(1:3), h_jets(:,i,j), zero, equations, velocity, hh, tt, &
++            status, K_field=K_jets(:,i,j))
++        end if
+         if (status /= NEUTRAL_OK) then
+           result%status = status
+           return
+@@ -699,7 +742,8 @@ contains
+   end subroutine static_tide_exterior_pair
+ 
+   subroutine solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
+-      trial_jets, response_kind, outer_h, rhs, metric_residual, status, factorizations, rcond)
++      trial_jets, response_kind, outer_h, rhs, metric_residual, status, factorizations, rcond, &
++      angular_first, angular_second, backward_k)
+     type(stationary_point), intent(in) :: points(:,:)
+     integer, intent(in) :: m_mode, radial_reach, response_kind
+     real(wp), intent(in) :: identity(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:), trial_jets(:,:,:,:)
+@@ -708,11 +752,16 @@ contains
+     real(wp), intent(out) :: metric_residual
+     integer, intent(out) :: status, factorizations
+     real(wp), intent(out), optional :: rcond
++    real(wp), intent(in), optional :: angular_first(:,:,:), angular_second(:,:,:)
++    logical, intent(in), optional :: backward_k
+     real(wp), allocatable :: matrix(:,:), factors(:,:), row_scale(:), original_rhs(:,:), work(:)
+     integer, allocatable :: piv(:), indices(:,:,:), iwork(:)
+-    real(wp) :: coefficient(2,2,6), hj(6), lj(6), zero(6), jet_map(6), value, hh, tt, uj(3), rhs_norm, anorm
++    real(wp), allocatable :: coefficient(:,:,:)
++    real(wp) :: hj(6), lj(6), zero(6), jet_map(6), value, hh, tt, uj(3), rhs_norm, anorm, full_jets(6,6)
++    real(wp) :: selected_jet_map(6), inverse_step
+     complex(wp) :: equations(4,4), velocity(4)
+-    integer :: n_s, n_mu, nf, n, nt, band, i, j, k, ii, jj, b, c, field, term, row, col, idx, info, last_i
++    integer :: n_s, n_mu, nf, n, nt, band, i, j, k, ii, jj, b, c, field, term, row, col, idx, info, last_i, outer_field
++    logical :: full_tensor, first_order_k
+ 
+     status = NEUTRAL_BAD_INPUT
+     factorizations = 0
+@@ -721,6 +770,20 @@ contains
+     n_s = size(points,1); n_mu = size(points,2); nt = size(trial_jets,4)
+     nf = 2
+     if (response_kind == 2) nf = 1
++    if (response_kind == 4) nf = 6
++    if (response_kind == 5) nf = 3
++    full_tensor = response_kind == 4 .or. response_kind == 5
++    first_order_k = .false.
++    if (present(backward_k)) first_order_k = backward_k
++    if (present(angular_first) .neqv. present(angular_second)) return
++    if (present(angular_first)) then
++      if (any(shape(angular_first) /= [n_mu,n_mu,nf])) return
++      if (any(shape(angular_second) /= [n_mu,n_mu,nf])) return
++    end if
++    outer_field = 0
++    if (response_kind == 1 .or. response_kind == 3 .or. response_kind == 5) outer_field = 2
++    if (response_kind == 4) outer_field = 3
++    allocate(coefficient(max(2,nf),max(2,nf),6))
+     allocate(indices(nf,n_s,n_mu))
+     indices = 0; n = 0
+     do i = 2, n_s-1
+@@ -731,17 +794,17 @@ contains
+         end do
+       end do
+     end do
+-    if (response_kind == 1 .or. response_kind == 3) then
++    if (outer_field > 0) then
+       do j = 1, n_mu
+         n = n+1
+-        indices(2,n_s,j) = n
++        indices(outer_field,n_s,j) = n
+       end do
+     end if
+     band = nf*((radial_reach+1)*n_mu-1)+nf-1
+     allocate(matrix(2*band+1,n), factors(3*band+1,n), rhs(n,nt), row_scale(n), piv(n))
+     matrix = 0._wp; rhs = 0._wp; row_scale = 0._wp; zero = 0._wp
+     last_i = n_s-1
+-    if (response_kind == 1 .or. response_kind == 3) last_i = n_s
++    if (outer_field > 0) last_i = n_s
+     do j = 1, n_mu
+       do i = 2, last_i
+         idx = nf*((i-2)*n_mu+j-1)
+@@ -751,14 +814,25 @@ contains
+             hj = zero; lj = zero
+             if (field == 1) hj(term) = 1._wp
+             if (field == 2) lj(term) = 1._wp
+-            if (response_kind == 1 .or. response_kind == 3) then
++            if (full_tensor) then
++              full_jets = 0._wp
++              full_jets(term,field) = 1._wp
++              call stationary_response(points(i,j), m_mode, zero(1:3), zero, zero, equations, velocity, hh, tt, status, &
++                full_fields=full_jets)
++            else if (response_kind == 1 .or. response_kind == 3) then
+               call stationary_response(points(i,j), m_mode, zero(1:3), hj, zero, equations, velocity, hh, tt, status, &
+                 K_field=lj)
+             else
+               call stationary_response(points(i,j), m_mode, zero(1:3), hj, lj, equations, velocity, hh, tt, status)
+             end if
+             if (status /= NEUTRAL_OK) return
+-            coefficient(:,field,term) = [real(equations(1,1),wp), aimag(equations(1,2))]
++            if (full_tensor) then
++              coefficient(1:3,field,term) = real([equations(1,1),equations(4,4),equations(2,2)],wp)
++              if (nf == 6) coefficient(4:6,field,term) = aimag([equations(1,2),equations(1,3),equations(2,4)])
++              if (response_kind == 5 .and. i == n_s) coefficient(2,field,term) = real(equations(2,3),wp)
++            else
++              coefficient(:,field,term) = [real(equations(1,1),wp), aimag(equations(1,2))]
++            end if
+             if (response_kind == 1 .or. response_kind == 3) coefficient(2,field,term) = real(equations(2,3),wp)
+             if (response_kind == 3 .and. i < n_s) coefficient(2,field,term) = real(equations(2,2),wp)
+           end do
+@@ -774,24 +848,70 @@ contains
+               if (row == 0) cycle
+               do c = 1, nf
+                 col = indices(c,ii,jj)
+-                value = sum(coefficient(b,c,:)*jet_map)
++                selected_jet_map = jet_map
++                if (present(angular_first)) then
++                  selected_jet_map(3) = identity(i,ii)*angular_first(j,jj,c)
++                  selected_jet_map(5) = Dr(i,ii)*angular_first(j,jj,c)
++                  selected_jet_map(6) = identity(i,ii)*angular_second(j,jj,c)
++                end if
++                if (first_order_k .and. b == 3 .and. c == 3) then
++                  selected_jet_map(2) = 0._wp
++                  if (j == jj) then
++                    inverse_step = sqrt(points(i,j)%g(3,3)/points(i,j)%g(2,2))
++                    if (i > 2) inverse_step = inverse_step- &
++                      sqrt(points(i-1,j)%g(3,3)/points(i-1,j)%g(2,2))
++                    inverse_step = 1._wp/inverse_step
++                    if (ii == i) selected_jet_map(2) = inverse_step
++                    if (ii == i-1) selected_jet_map(2) = -inverse_step
++                  end if
++                end if
++                value = sum(coefficient(b,c,:)*selected_jet_map)
+                 if (col > 0) then
+                   matrix(band+1+row-col,col) = value
+                   row_scale(row) = max(row_scale(row), abs(value))
+                 else if (ii == n_s .and. c == 1 .and. response_kind /= 0) then
+                   rhs(row,:) = rhs(row,:)-value*outer_h(jj)
++                else if (ii == n_s .and. c == 3 .and. response_kind == 5) then
++                  rhs(row,:) = rhs(row,:)+value*outer_h(jj)
+                 end if
+               end do
+             end do
+           end do
+         end do
+-        if (response_kind /= 0) cycle
++        if (response_kind /= 0 .and. response_kind /= 4) cycle
+         do k = 1, nt
+           uj = trial_jets(1:3,i,j,k)
+-          call stationary_response(points(i,j), m_mode, uj, zero, zero, equations, velocity, hh, tt, status)
++          if (full_tensor) then
++            full_jets = 0._wp
++            call stationary_response(points(i,j), m_mode, uj, zero, zero, equations, velocity, hh, tt, status, &
++              full_fields=full_jets)
++          else
++            call stationary_response(points(i,j), m_mode, uj, zero, zero, equations, velocity, hh, tt, status)
++          end if
+           if (status /= NEUTRAL_OK) return
+-          rhs(idx+1,k) = -real(equations(1,1),wp)
+-          rhs(idx+2,k) = -aimag(equations(1,2))
++          if (full_tensor) then
++            do b = 1, nf
++              row = indices(b,i,j)
++              if (row == 0) cycle
++              select case (b)
++              case (1)
++                rhs(row,k) = -real(equations(1,1),wp)
++              case (2)
++                rhs(row,k) = -real(equations(4,4),wp)
++              case (3)
++                rhs(row,k) = -real(equations(2,2),wp)
++              case (4)
++                rhs(row,k) = -aimag(equations(1,2))
++              case (5)
++                rhs(row,k) = -aimag(equations(1,3))
++              case (6)
++                rhs(row,k) = -aimag(equations(2,4))
++              end select
++            end do
++          else
++            rhs(idx+1,k) = -real(equations(1,1),wp)
++            rhs(idx+2,k) = -aimag(equations(1,2))
++          end if
+         end do
+       end do
+     end do
+@@ -817,6 +937,7 @@ contains
+       call dgbcon('1', n, band, band, factors, 3*band+1, piv, anorm, rcond, work, iwork, info)
+       if (info /= 0 .or. .not. ieee_is_finite(rcond)) return
+       if (rcond < 64._wp*epsilon(1._wp)) return
++      if (full_tensor .and. rcond < 1.e-12_wp) return
+     end if
+     original_rhs = rhs
+     rhs_norm = norm2(original_rhs)
+diff --git a/tests/neutral/test_static_tide.f90 b/tests/neutral/test_static_tide.f90
+index 65f484b..5933a86 100644
+--- a/tests/neutral/test_static_tide.f90
++++ b/tests/neutral/test_static_tide.f90
+@@ -23,7 +23,7 @@ program test_static_tide
+   real(wp) :: error(3), tov_k2, tov_y, moi(2), t0, t1, matched, cc, yy, nan, saved_surface_s
+   integer :: resolution, n_res, grids(3), i_out, i_match(2), status, i, b
+   real(wp) :: nested_y(141,3), nested_r(141), y_minus(3), y_plus(3), vacuum_defect(3)
+-  logical :: diagnose
++  logical :: diagnose, independent_fields
+   real(wp) :: source_weight
+   character(len=32) :: source_argument
+   character(len=32) :: argument
+@@ -31,9 +31,13 @@ program test_static_tide
+   grids = [201,401,801]; n_res = 2
+   call get_command_argument(1,argument)
+   diagnose = trim(argument) == 'diagnose'
++  independent_fields = trim(argument) == 'six-field'
++  if (independent_fields) then
++    grids(1) = 401; n_res = 1
++  end if
+   if (trim(argument) == '801') n_res = 3
+   if (diagnose) n_res = 3
+-  if (len_trim(argument) > 0 .and. trim(argument) /= '801' .and. .not. diagnose) &
++  if (len_trim(argument) > 0 .and. trim(argument) /= '801' .and. .not. diagnose .and. .not. independent_fields) &
+     error stop 'test_static_tide: invalid finest grid'
+   source_weight = 0.5_wp
+   call get_command_argument(2,source_argument)
+@@ -87,9 +91,15 @@ program test_static_tide
+     write(*,'(A,7I6,2ES24.15)') 'STATIC_INPUT GR Omega=0 m=2 fields=h,K; SDIV MDIV rays out match pair: ', &
+       SDIV,MDIV,MDIV-1,i_out,i_match,1,epsilon_bar,r_ratio
+     write(*,'(A,2ES24.15)') 'STATIC_TOV k2 y: ',tov_k2,tov_y
+-    call solve_static_tide(i_out,i_match,.false.,tide,surface_source_weight=source_weight)
++    if (independent_fields) then
++      call solve_static_tide(i_out,i_match,.false.,tide,surface_source_weight=source_weight,full_model=.true.)
++      write(*,'(A,2ES24.15)') 'STATIC_INDEPENDENT_RCOND ',tide%rcond_attempts
++      write(*,'(A,ES24.15)') 'STATIC_RADIAL_CONSTRAINT ',tide%radial_constraint
++    else
++      call solve_static_tide(i_out,i_match,.false.,tide,surface_source_weight=source_weight)
++    end if
+     write(*,'(A,I0,ES24.15)') 'STATIC_BAND status rcond: ',tide%status,tide%rcond
+-    if (tide%status == NEUTRAL_LINEAR_FAILURE) then
++    if (tide%status == NEUTRAL_LINEAR_FAILURE .and. .not. independent_fields) then
+       call solve_static_tide(i_out,i_match,.false.,tide,equation_pair=2,surface_source_weight=source_weight)
+       write(*,'(A,I0,ES24.15)') 'STATIC_ALTERNATIVE status rcond: ',tide%status,tide%rcond
+     end if
+@@ -101,6 +111,11 @@ program test_static_tide
+     do b = 1, 4
+       write(*,'(A,I1,4ES24.15)') 'STATIC_EINSTEIN_RMS row ',b,tide%einstein_rms(b,:)
+     end do
++    if (independent_fields) then
++      call assert_rel_near('six-field static known answer',k2_ref,tide%k2(1),1.e-3_wp)
++      call test_summary('static_tide')
++      stop
++    end if
+     if (diagnose) then
+       call diagnose_static_tide(tide,i_match(2),resolution)
+       cycle

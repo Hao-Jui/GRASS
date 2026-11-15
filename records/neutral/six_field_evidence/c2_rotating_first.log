@@ -1,0 +1,82 @@
+Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+ERROR STOP physical f-mode candidate failed
+
+Error termination. Backtrace:
+#0  0x1014fa103
+#1  0x1014facd7
+#2  0x1014fbf13
+#3  0x100fc7063
+#4  0x101048d3f
+neutral metric model: six_field
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ EOS data is in with log(h_min) =   3.2396307858556822E-013
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       12.08242        1.61482        0.04109
+    |         2       16.35390       12.17156        1.61515        0.03962
+    |         3        9.63907       12.17156        1.61515        0.03962
+  
+ Off-loading data ...   took     0.011661 [s]
+  ====================================
+               Converged              
+     Central rho =   1.492122096E+15  g/cm^3   1.108037258E-03
+  Central energy =   1.852648411E+15    g/cm^3
+     Axial ratio =   8.000000000E-01
+   Central Omega =     929.438543660  Hz
+   Equator Omega =     929.438543660  Hz
+    Kepler Omega =    1524.286178930  Hz
+        ADM Mass =       1.753246122 M_o
+   Baryonic Mass =       1.922816897 M_o ( binding =  -1.695707757E-01 )
+   Ang. Momentum =       1.318693746   ( chi = 0.4290 )
+     Slow rot. I =       8.957589587
+             T/W =       0.048421671
+         Coord R =      10.753385602  km
+         Areal R =      13.555961574  km
+
+ Geroch-Hansen moments (status: 0 | 16 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -5.709034573E-01
+       GH S3/M^4 =  -5.010269166E-01
+       GH M4/M^5 =   9.395449990E-01
+    GH M2 spread =   2.607417294E-04
+    GH S3 spread =   4.361991840E-04
+    GH M4 spread =   6.295378249E-04
+     GH asym M/M =   9.993565777E-01
+   GH asym J/M^2 =   4.291768121E-01
+       GH B0/M^2 =  -2.241814627E-01
+       GH B2/M^4 =   5.724839144E-02
+     GH nu20/M^3 =   5.369294248E-01
+     GH nu40/M^5 =  -8.754275349E-01
+  GH omega30/M^4 =  -3.165096389E-01
+  
+ In code unit:
+   h_c   3.942286802E-01   r_e   2.930354892E-01   Fmax   0.000000000E+00   Omega_e   2.094715582E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+  
+Elapsed time [s]:     0.0201
+           Ham L2:     1.0161634485759130E-02
+  
+neutral metric unknowns=14328, half-band=431, estimated GiB=   2.53271E-01
+neutral metric rcond=   9.798115308684795E-18
+PHYSICAL_STATUS 4 Singular fixed-background metric operator
+        1.31 real         1.20 user         0.02 sys
+           277151744  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               17211  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  14  voluntary context switches
+                  24  involuntary context switches
+         20944457670  instructions retired
+          4599208763  cycles elapsed
+           271565472  peak memory footprint
+GUARD peak_tree_KiB=270608 swap_start_MiB=3501.50 swap_end_MiB=3501.50

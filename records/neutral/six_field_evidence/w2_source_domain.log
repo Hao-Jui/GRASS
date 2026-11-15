@@ -1,0 +1,23 @@
+ORIGINAL_VACUUM_NONFINITE=True
+STATIC_EULER_DETERMINANT=0
+SIX_FIELD_SOURCE_DOMAIN=PASS original export needs code's vacuum/static source branches
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         0.04 user         0.04 sys
+            93896704  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10211  page reclaims
+                 220  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   9  messages sent
+                   5  messages received
+                   7  signals received
+                 378  voluntary context switches
+                 267  involuntary context switches
+            23580205  instructions retired
+            12551053  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=188608 swap_start_MiB=3501.50 swap_end_MiB=3501.50

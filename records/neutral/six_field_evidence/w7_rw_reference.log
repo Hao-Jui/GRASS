@@ -1,0 +1,22 @@
+BACKGROUND=PASS
+SIX_FIELD_RW_REFERENCE=PASS staged independent areal operator
+wolfram_run: exit=0 peak tree RSS 245 MiB (cap 6 GiB)
+        6.07 real         0.05 user         0.07 sys
+            93782016  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14659  page reclaims
+                  68  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   9  messages sent
+                   5  messages received
+                  15  signals received
+                 468  voluntary context switches
+                 588  involuntary context switches
+            31530319  instructions retired
+            17556717  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=278128 swap_start_MiB=3501.50 swap_end_MiB=3501.50

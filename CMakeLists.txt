@@ -25,7 +25,10 @@ pkg_check_modules(FFTW3 REQUIRED fftw3)
 set(CMAKE_Fortran_MODULE_DIRECTORY ${CMAKE_BINARY_DIR}/mod)
 
 # Source files (all except main.f90)
-if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/para_panel.f90")
+set(GRASS_PARAMETER_PANEL "${CMAKE_CURRENT_SOURCE_DIR}/src/para_panel.f90"
+  CACHE FILEPATH "Fortran parameter panel source")
+if(GRASS_PARAMETER_PANEL STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/src/para_panel.f90"
+    AND NOT EXISTS "${GRASS_PARAMETER_PANEL}")
   configure_file(tests/CI/para_panel.f90
     "${CMAKE_CURRENT_SOURCE_DIR}/src/para_panel.f90" COPYONLY)
 endif()
@@ -45,7 +48,7 @@ set(NEUTRAL_SOURCES
   src/neutral/neutral_constraint_mod.f90)
 set(GRASS_COMMON_SOURCES ${CORE_SOURCES} ${TOOL_SOURCES} ${THEORY_SOURCES}
   ${BH_TOROID_SOURCES} ${UTILITIES_SOURCES} ${NEUTRAL_SOURCES})
-set(LIB_SOURCES ${GRASS_COMMON_SOURCES} src/para_panel.f90)
+set(LIB_SOURCES ${GRASS_COMMON_SOURCES} "${GRASS_PARAMETER_PANEL}")
 
 # Library target
 add_library(grass_lib STATIC ${LIB_SOURCES})

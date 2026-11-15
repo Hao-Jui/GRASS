@@ -1,0 +1,33 @@
+
+Program received signal SIGSEGV: Segmentation fault - invalid memory reference.
+
+Backtrace for this error:
+#0  0x1046ba103
+#1  0x1046b9083
+#2  0x18440c143
+#3  0x1047e6587
+#4  0x1047e6587
+#5  0x1047ddcc3
+#6  0x1047de04b
+#7  0x1041d3be3
+#8  0x10424b3df
+time: command terminated abnormally
+        0.61 real         0.43 user         0.01 sys
+            82755584  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                5276  page reclaims
+                  69  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                   6  voluntary context switches
+                 133  involuntary context switches
+          8963668235  instructions retired
+          1783637388  cycles elapsed
+            77169216  peak memory footprint
+GUARD peak_tree_KiB=63264 swap_start_MiB=3501.50 swap_end_MiB=3501.50

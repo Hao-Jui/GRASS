@@ -1,0 +1,54 @@
+src/neutral/nonaxisymmetric/f_mode_continuation_mod.f90:13:  recursive subroutine find_projected_mode(A, gram, delta_U, weights, reference, min_overlap, mode, constraints)
+src/neutral/nonaxisymmetric/f_mode_continuation_mod.f90:180:  end subroutine find_projected_mode
+src/neutral/nonaxisymmetric/stationary_metric_mod.f90:26:  subroutine prepare_stationary_point(r, mu, potentials, Omega, m_mode, e, p, cs2, point, status, static_tide)
+src/neutral/nonaxisymmetric/stationary_metric_mod.f90:179:  end subroutine prepare_stationary_point
+src/neutral/nonaxisymmetric/stationary_metric_mod.f90:181:  subroutine stationary_response(point, m_mode, delta_U, h_field, L_field, equations, velocity, h_uu, &
+src/neutral/nonaxisymmetric/stationary_metric_mod.f90:429:  end subroutine stationary_response
+src/neutral/nonaxisymmetric/stationary_metric_mod.f90:431:  pure subroutine linearized_ricci(point, h, dh, ddh, ricci)
+src/neutral/nonaxisymmetric/stationary_metric_mod.f90:475:  end subroutine linearized_ricci
+tests/neutral/test_stationary_metric.f90:29:    call stationary_response(point,m,[0._wp,0._wp,0._wp],field,zero,equations,velocity,huu,tr,status)
+tests/neutral/test_stationary_metric.f90:37:    call stationary_response(point,m,[f,field(2),field(3)],field,zero,equations,velocity,huu,tr,status, &
+tests/neutral/test_stationary_metric.f90:61:  call stationary_response(point,m,field(1:3),field,L_field,equations,velocity,huu,tr,status, &
+tests/neutral/test_stationary_metric.f90:76:    call stationary_response(point,m,field(1:3),field,L_field,equations,velocity,huu,tr,status, &
+tests/neutral/test_stationary_metric.f90:102:  call stationary_response(point,4,zero(1:3),zero,zero,equations,velocity,huu,tr,status)
+tests/neutral/test_stationary_metric.f90:104:  call stationary_response(point,3,zero(1:3),zero,zero,equations,velocity,huu,tr,status,velocity_gradient=velocity_gradient)
+tests/neutral/test_stationary_metric.f90:107:  call stationary_response(point,3,zero(1:3),field,zero,equations,velocity,huu,tr,status)
+tests/neutral/test_stationary_metric.f90:139:      call stationary_response(sample,mode,trial(1:3),fields(:,1),fields(:,4),eq,v,hh,tt,info, &
+tests/neutral/test_stationary_metric.f90:157:    call stationary_response(point,3,zero(1:3),zero,zero,eq,v,hh,tt,info,full_fields=fields)
+tests/neutral/test_stationary_metric.f90:215:      call stationary_response(sample,m,h(1:3),h,ll,equations,v,hh,tt,info,full_fields=fields)
+tests/neutral/test_stationary_metric.f90:217:      call stationary_response(sample,m,h(1:3),h,ll,equations,v,hh,tt,info)
+src/neutral/nonaxisymmetric/energy_projection_mod.f90:11:  subroutine project_energy_conservation(m_mode, Omega, energy, pressure, dp_de, &
+src/neutral/nonaxisymmetric/energy_projection_mod.f90:89:  end subroutine project_energy_conservation
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:114:    call prepare_stationary_grid(m_mode, n_s, n_mu, s, result, wm, ws, identity, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:156:      call field_jets(trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:159:    call solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:178:      call field_jets(h_trial(:,:,k), Dr, Drr, Dt, Dtt, hc_jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:179:      call field_jets(L_trial(:,:,k), Dr, Drr, Dt, Dtt, L_jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:184:          call stationary_response(points(i,j), m_mode, trial_jets(1:3,i,j,k), hc_jets(:,i,j), L_jets(:,i,j), &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:213:    call field_jets(result%h, Dr, Drr, Dt, Dtt, hc_jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:214:    call field_jets(result%Lhat, Dr, Drr, Dt, Dtt, L_jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:215:    call field_jets(result%delta_U, Dr, Drr, Dt, Dtt, jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:222:        call stationary_response(points(i,j), m_mode, jets(1:3,i,j), hc_jets(:,i,j), L_jets(:,i,j), &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:256:  subroutine project_stationary_trials(m_mode, k_max, s, mu, wm, potentials, trial_jets, h_trial, L_trial, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:296:      call field_jets(h_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:298:      call field_jets(L_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:347:          call stationary_response(point, m_mode, uj(1:3), hj, lj, equations, velocity, hh, tt, status, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:417:  end subroutine project_stationary_trials
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:429:  subroutine prepare_stationary_grid(m_mode, n_s, n_mu, s, result, wm, ws, identity, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:502:      call field_jets(background(field,:,:), Dr, Drr, Dt0, Dtt0, jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:505:  end subroutine prepare_stationary_grid
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:566:    call prepare_stationary_grid(2, n_s, n_mu, s, result, wm, ws, identity, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:593:    call solve_stationary_metric(points, 2, identity, Dr, Drr, Dt, Dtt, radial_reach, trial_jets, kind, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:621:    call field_jets(result%h, Dr, Drr, Dt, Dtt, h_jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:622:    call field_jets(result%K, Dr, Drr, Dt, Dtt, K_jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:623:    if (independent_fields) call field_jets(result%radial_metric, Dr, Drr, Dt, Dtt, radial_jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:675:          call stationary_response(points(i,j), 2, zero(1:3), zero, zero, equations, velocity, hh, tt, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:678:          call stationary_response(points(i,j), 2, zero(1:3), h_jets(:,i,j), zero, equations, velocity, hh, tt, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:732:  subroutine solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:791:              call stationary_response(points(i,j), m_mode, zero(1:3), zero, zero, equations, velocity, hh, tt, status, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:794:              call stationary_response(points(i,j), m_mode, zero(1:3), hj, zero, equations, velocity, hh, tt, status, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:797:              call stationary_response(points(i,j), m_mode, zero(1:3), hj, lj, equations, velocity, hh, tt, status)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:836:          call stationary_response(points(i,j), m_mode, uj, zero, zero, equations, velocity, hh, tt, status)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:876:  end subroutine solve_stationary_metric
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:878:  subroutine field_jets(f, Dr, Drr, Dt, Dtt, jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:889:  end subroutine field_jets

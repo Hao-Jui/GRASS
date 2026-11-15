@@ -1,0 +1,58 @@
+AXIS m=2 independent Cartesian-smooth factors={sin^m,sin^m,sin^m,sin^m,sin^(m+2),sin^(m+2)}; paper-factor Mhat/ahat refused
+AXIS m=3 independent Cartesian-smooth factors={sin^m,sin^m,sin^m,sin^m,sin^(m+2),sin^(m+2)}; paper-factor Mhat/ahat refused
+AXIS m=4 independent Cartesian-smooth factors={sin^m,sin^m,sin^m,sin^m,sin^(m+2),sin^(m+2)}; paper-factor Mhat/ahat refused
+AXIS m=5 independent Cartesian-smooth factors={sin^m,sin^m,sin^m,sin^m,sin^(m+2),sin^(m+2)}; paper-factor Mhat/ahat refused
+SIX_FIELD_AXIS_CARTESIAN=PASS
+
+Limit::alimv: Warning: Assumptions that involve the limit variable are ignored.
+SCALAR_INDICIAL m=2 centre/exterior=InputForm[(-2 + q)*(3 + q)] axis=InputForm[(-2 + q)*(2 + q)]
+
+Limit::alimv: Warning: Assumptions that involve the limit variable are ignored.
+SCALAR_INDICIAL m=3 centre/exterior=InputForm[(-3 + q)*(4 + q)] axis=InputForm[(-3 + q)*(3 + q)]
+
+Limit::alimv: Warning: Assumptions that involve the limit variable are ignored.
+
+General::stop: Further output of Limit::alimv will be suppressed during this calculation.
+SCALAR_INDICIAL m=4 centre/exterior=InputForm[(-4 + q)*(5 + q)] axis=InputForm[(-4 + q)*(4 + q)]
+SCALAR_INDICIAL m=5 centre/exterior=InputForm[(-5 + q)*(6 + q)] axis=InputForm[(-5 + q)*(5 + q)]
+SIX_FIELD_SCALAR_INDICIAL=PASS
+GRAVITY_INDICIAL m=2 determinant=InputForm[(-2*I)*(-2 + q)*(3 + q)*(20 + q + q^2)] modes=InputForm[{<|power -> -3, basis -> {{-1, 1, 1, 0}}|>, <|power -> 2, basis -> {{-1, 1, 1, 0}}|>}]
+VECTOR_INDICIAL m=2 determinant=InputForm[-12*(-3 + q)*(4 + q)] modes=InputForm[{<|power -> -4, basis -> {{-1/4, 3/4, 1}}|>, <|power -> 3, basis -> {{1/3, -1, 1}}|>}]
+CENTRE_REGULAR m=2 gravity=InputForm[{<|power -> 2, basis -> {{-1, 1, 1, 0}}|>}] vector=InputForm[{<|power -> 3, basis -> {{1/3, -1, 1}}|>}]
+INFINITY_DECAY m=2 gravity=InputForm[{<|power -> -3, basis -> {{-1, 1, 1, 0}}|>}] vector=InputForm[{<|power -> -4, basis -> {{-1/4, 3/4, 1}}|>}]
+GRAVITY_INDICIAL m=3 determinant=InputForm[(-9*I)*(-3 + q)*(4 + q)*(30 + q + q^2)] modes=InputForm[{<|power -> -4, basis -> {{-1, 1, 1, 0}}|>, <|power -> 3, basis -> {{-1, 1, 1, 0}}|>}]
+VECTOR_INDICIAL m=3 determinant=InputForm[-324*Sqrt[6]*(-4 + q)*(5 + q)] modes=InputForm[{<|power -> -5, basis -> {{-1/5, 4/5, 1}}|>, <|power -> 4, basis -> {{1/4, -1, 1}}|>}]
+CENTRE_REGULAR m=3 gravity=InputForm[{<|power -> 3, basis -> {{-1, 1, 1, 0}}|>}] vector=InputForm[{<|power -> 4, basis -> {{1/4, -1, 1}}|>}]
+INFINITY_DECAY m=3 gravity=InputForm[{<|power -> -4, basis -> {{-1, 1, 1, 0}}|>}] vector=InputForm[{<|power -> -5, basis -> {{-1/5, 4/5, 1}}|>}]
+GRAVITY_INDICIAL m=4 determinant=InputForm[(-24*I)*(-4 + q)*(5 + q)*(42 + q + q^2)] modes=InputForm[{<|power -> -5, basis -> {{-1, 1, 1, 0}}|>, <|power -> 4, basis -> {{-1, 1, 1, 0}}|>}]
+VECTOR_INDICIAL m=4 determinant=InputForm[-8064*(-5 + q)*(6 + q)] modes=InputForm[{<|power -> -6, basis -> {{-1/6, 5/6, 1}}|>, <|power -> 5, basis -> {{1/5, -1, 1}}|>}]
+CENTRE_REGULAR m=4 gravity=InputForm[{<|power -> 4, basis -> {{-1, 1, 1, 0}}|>}] vector=InputForm[{<|power -> 5, basis -> {{1/5, -1, 1}}|>}]
+INFINITY_DECAY m=4 gravity=InputForm[{<|power -> -5, basis -> {{-1, 1, 1, 0}}|>}] vector=InputForm[{<|power -> -6, basis -> {{-1/6, 5/6, 1}}|>}]
+GRAVITY_INDICIAL m=5 determinant=InputForm[(-50*I)*(-5 + q)*(6 + q)*(56 + q + q^2)] modes=InputForm[{<|power -> -6, basis -> {{-1, 1, 1, 0}}|>, <|power -> 5, basis -> {{-1, 1, 1, 0}}|>}]
+VECTOR_INDICIAL m=5 determinant=InputForm[-1152*Sqrt[6]*(-6 + q)*(7 + q)] modes=InputForm[{<|power -> -7, basis -> {{-1/7, 6/7, 1}}|>, <|power -> 6, basis -> {{1/6, -1, 1}}|>}]
+CENTRE_REGULAR m=5 gravity=InputForm[{<|power -> 5, basis -> {{-1, 1, 1, 0}}|>}] vector=InputForm[{<|power -> 6, basis -> {{1/6, -1, 1}}|>}]
+INFINITY_DECAY m=5 gravity=InputForm[{<|power -> -6, basis -> {{-1, 1, 1, 0}}|>}] vector=InputForm[{<|power -> -7, basis -> {{-1/7, 6/7, 1}}|>}]
+SIX_FIELD_CENTRE_INFINITY_INDICIAL=PASS
+BOUNDARY_ROWS=centre regular branch; h,p,Mhat neutral decay at infinity; k centre datum only, outer rr equation; Lhat/ahat angular regularity; equator even derivatives zero and Mhat zero
+BOUNDARY_SCOPE=flat leading indicial sectors; smooth finite centre matter and decaying asymptotic background are lower-order; higher angular sectors retain the same parity/axis restrictions
+SIX_FIELD_BOUNDARY=PASS
+wolfram_run: exit=0 peak tree RSS 354 MiB (cap 6 GiB)
+       14.20 real         0.08 user         0.19 sys
+            93913088  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23545  page reclaims
+                  80  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   7  messages sent
+                   3  messages received
+                  31  signals received
+                 615  voluntary context switches
+                1262  involuntary context switches
+            46962000  instructions retired
+            32316185  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=379488 swap_start_MiB=3501.50 swap_end_MiB=3501.50

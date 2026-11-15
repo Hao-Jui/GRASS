@@ -1,0 +1,31 @@
+STATIC_GENERAL_THETA_PHI=InputForm[(2*I)*(Cot[theta]*(hh[r, theta] + kk[r, theta]) - Derivative[0, 1][hh][r, theta] - Derivative[0, 1][kk][r, theta])]
+CANDIDATE_A_INDICIAL_MATRIX=InputForm[{{-lambda + q + q^2, 0, 0}, {-((-1 + q)*q), -2*q*(1 + q), lambda + 2*q}, {lambda - 2*q, 2*(lambda - (1 + q)*(2 + q)), 4 + lambda + 2*q}}]
+CANDIDATE_A_INDICIAL_DETERMINANT=InputForm[2*(-2 + lambda)*lambda*(lambda - q - q^2)]
+CANDIDATE_B_INDICIAL_DETERMINANT=InputForm[q*(lambda - q - q^2)]
+FAILED_SET_CARTESIAN_DEGREE_COUNT={2, 2, 1, 1}
+FAILED_SET_CARTESIAN_DEGREE_COUNT={4, 5, 4, 1}
+FAILED_SET_CARTESIAN_DEGREE_COUNT={6, 8, 7, 1}
+FAILED_SET_CARTESIAN_DEGREE_COUNT={8, 11, 10, 1}
+FAILED_SET_CARTESIAN_DEGREE_COUNT={10, 14, 13, 1}
+FAILED_SET_CARTESIAN_DEGREE_COUNT={12, 17, 16, 1}
+STATIC_COUNT_INTERMEDIATE (general-degree and boundary assertions pending)
+wolfram_run: exit=0 peak tree RSS 231 MiB (cap 6 GiB)
+        4.04 real         3.23 user         0.27 sys
+           339787776  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              146735  page reclaims
+                 130  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  14  messages sent
+                   8  messages received
+                  12  signals received
+                 509  voluntary context switches
+                4470  involuntary context switches
+            27010346  instructions retired
+            13445680  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=341088 swap_start_MiB=3501.50 swap_end_MiB=3501.50

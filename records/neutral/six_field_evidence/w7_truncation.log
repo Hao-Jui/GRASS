@@ -1,0 +1,23 @@
+TWO_FIELD_TENSOR_JETS=PASS order0,1,2 including exp(+I m phi)
+TWO_FIELD_EULER_SOURCE=PASS same matrix, RHS, Huu, trace and barotropic source
+SIX_FIELD_TRUNCATION=PASS tt/tr and all unused components share unchanged linearized_ricci
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         0.70 user         0.07 sys
+           189054976  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23087  page reclaims
+                 127  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  16  messages sent
+                   8  messages received
+                   8  signals received
+                 347  voluntary context switches
+                 283  involuntary context switches
+            23328449  instructions retired
+            11462721  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=173024 swap_start_MiB=3501.50 swap_end_MiB=3501.50

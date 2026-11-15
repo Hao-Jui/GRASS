@@ -1,0 +1,25 @@
+PROPAGATION_DETERMINANT=InputForm[(-I*E^(-6*alphaF[r, theta] - 2*nuF[r, theta] - 2*psiF[r, theta])*m*(-E^nuF[r, theta] + E^psiF[r, theta]*omegaF[r, theta])*(E^nuF[r, theta] + E^psiF[r, theta]*omegaF[r, theta]))/r^4]
+UNUSED_COMPONENTS={tphi,rtheta,thetaphi,phiphi}
+BIANCHI_RELATIONS=InputForm[{etph[r, theta] -> ((8*I)*Pi*matterDefect[1])/(m*(E^(-2*psiF[r, theta]) - omegaF[r, theta]^2/E^(2*nuF[r, theta]))), Derivative[0, 1][ethph][r, theta] -> -8*E^(2*alphaF[r, theta])*Pi*r^2*matterDefect[4] + I/2*E^(2*alphaF[r, theta] - 2*nuF[r, theta] - 2*psiF[r, theta])*m*r^2*ephph[r, theta]*(-E^(2*nuF[r, theta]) + E^(2*psiF[r, theta])*omegaF[r, theta]^2) - ethph[r, theta]*(Derivative[0, 1][nuF][r, theta] + Derivative[0, 1][psiF][r, theta]), Derivative[0, 1][erth][r, theta] -> E^(2*alphaF[r, theta])*r^2*(-8*Pi*matterDefect[2] - (erth[r, theta]*(Derivative[0, 1][nuF][r, theta] + Derivative[0, 1][psiF][r, theta]))/(E^(2*alphaF[r, theta])*r^2) + ((E^(-2*psiF[r, theta]) - omegaF[r, theta]^2/E^(2*nuF[r, theta]))*Derivative[1, 0][ephph][r, theta])/2 - (omegaF[r, theta]*Derivative[1, 0][etph][r, theta])/E^(2*nuF[r, theta])), Derivative[1, 0][erth][r, theta] -> E^(2*alphaF[r, theta])*(-8*Pi*matterDefect[3] - I*m*ethph[r, theta]*(E^(-2*psiF[r, theta]) - omegaF[r, theta]^2/E^(2*nuF[r, theta])) + Derivative[0, 1][ephph][r, theta]/(2*E^(2*psiF[r, theta])) - (omegaF[r, theta]^2*Derivative[0, 1][ephph][r, theta])/(2*E^(2*nuF[r, theta])) - (omegaF[r, theta]*Derivative[0, 1][etph][r, theta])/E^(2*nuF[r, theta]) - (erth[r, theta]*(1 + r*Derivative[1, 0][nuF][r, theta] + r*Derivative[1, 0][psiF][r, theta]))/(E^(2*alphaF[r, theta])*r))}]
+SIX_FIELD_BIANCHI=PASS residual propagation with explicit matter defects
+EXPECTATION=unused residuals controlled by solved residuals, continuity, background defect and boundary data; not zero for arbitrary trial U
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+        2.02 real         0.04 user         0.03 sys
+            93749248  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10350  page reclaims
+                  62  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   7  messages sent
+                   3  messages received
+                   7  signals received
+                 362  voluntary context switches
+                 174  involuntary context switches
+            23299307  instructions retired
+            11568297  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=195456 swap_start_MiB=3501.50 swap_end_MiB=3501.50

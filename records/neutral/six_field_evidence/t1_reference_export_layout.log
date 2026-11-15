@@ -1,0 +1,21 @@
+SIX_FIELD_POINTWISE_EXPORT=PASS cases=20 components=200 precision=40 digits; vacuum included
+wolfram_run: exit=0 peak tree RSS 180 MiB (cap 6 GiB)
+        4.06 real         0.04 user         0.05 sys
+            93765632  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               12509  page reclaims
+                 120  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   3  messages received
+                  11  signals received
+                 348  voluntary context switches
+                 337  involuntary context switches
+            27072057  instructions retired
+            13631041  cycles elapsed
+             1933768  peak memory footprint
+GUARD peak_tree_KiB=190448 swap_start_MiB=3501.50 swap_end_MiB=3501.50
