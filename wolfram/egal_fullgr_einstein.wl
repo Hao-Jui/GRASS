@@ -1,12 +1,12 @@
 (* Lane E. Run from repository root, only through Formosa's watchdog -m 4.
-   E12 -> E4 -> E35; geometry cached once in the OS temporary directory.
-   No gauge/symbol/boundary analysis. E4 wall STOP; E35 unverified; E6 report. *)
+   E12, E3, E5; geometry cached once in the OS temporary directory.
+   No gauge/symbol/boundary analysis. E4 deferred by owner; E6 report. *)
 $HistoryLength=0;
 ClearAll["Global`*"];
 proofRoot=DirectoryName[$InputFileName];
 requested=Last[$ScriptCommandLine];
 Print["E_START=",DateString[]," KERNEL_PID=",$ProcessID," GROUP=",requested];
-If[!MemberQ[{"E12","E4","E35","E6"},requested],Print["E_REQUEST=FAIL"];Exit[2]];
+If[!MemberQ[{"E12","E4","E3","E3C","E3D","E5","E35","E6"},requested],Print["E_REQUEST=FAIL"];Exit[2]];
 ilSource=ReadList[FileNameJoin[{proofRoot,"egal_il92_full_gr.wl"}],HoldComplete[Expression]] /.
  HoldPattern[metric]->qField;
 (* Execute the existing import/gradient/divergence/check harness, not its
@@ -42,14 +42,16 @@ Scan[ilObject,{"u","uc"}];exact["E_INPUT_VELOCITY",uc.u+1];
 fourierEinstein[azimuth_,timeRate_] := ReleaseHold[sourceBranch["stage"] /.
  HoldPattern[Exp[s t]] :> Exp[timeRate t+I azimuth phi] /.
  HoldPattern[Set[gBackground,rhs_]] :> Set[gBackground,gInput]];
-If[requested==="E12",
+rebuildOperator=!FileExistsQ[resultPath];
+If[requested==="E12" || (!FileExistsQ[stagePath] && MemberQ[{"E3","E35"},requested]),
+ Print["E_STAGE=BEGIN"];
  TimeConstrained[fourierEinstein[mm,I omega],1200,Print["E_STAGE=TIMEOUT"];Exit[124]],
- If[!FileExistsQ[stagePath] || !FileExistsQ[resultPath],Print["E_CACHE=MISSING"];Exit[2]];
- Get[stagePath];Get[resultPath]];
-If[requested==="E35" && !TrueQ[e4Verified],Print["E35=REFUSE E4_UNVERIFIED"];Exit[2]];
+ If[!FileExistsQ[stagePath],Print["E_CACHE=MISSING"];Exit[2]];
+ Get[stagePath]];
+If[FileExistsQ[resultPath] && requested=!= "E12",Get[resultPath]];
 If[FreeQ[ricciBackground,Derivative],Print["E_BACKGROUND_JETS=FAIL"];Exit[2]];
 phase=Exp[I(omega t+mm phi)];
-If[requested==="E12",
+If[requested==="E12" || rebuildOperator,
  (* Execute the existing Ricci/Einstein route. Its Ricci body intentionally
     evaluates phi=0; restore the common Fourier phase afterwards. *)
  ricciChange=ConstantArray[0,{4,4}];
@@ -57,10 +59,12 @@ If[requested==="E12",
   ricciChange[[firstIndex,secondIndex]]=ricciChange[[secondIndex,firstIndex]]=
    ricciVariation Exp[I mm phi],{pair,pairs}];
  Scan[sourceAssignment,{"raisedPerturbation","scalarChange","einsteinChange"}];
- deltaG=einsteinChange;
+ deltaG=einsteinChange;DumpSave[resultPath,{deltaG}];
  Print["E1_INPUT_CHECK=",{!FreeQ[deltaG,mm],!FreeQ[deltaG,omega],Length[pairs]}];
  If[FreeQ[deltaG,mm] || FreeQ[deltaG,omega] || Dimensions[deltaG]=!={4,4},
   Print["E1_INPUT=FAIL"];Exit[2]];
+];
+If[requested==="E12",
  (* m=0 regression: original source perturbation and original variation
     bodies, same background. No background geometry is recomputed. *)
  generalH=hPerturbation;generalConnection=connectionVariation;
@@ -89,6 +93,7 @@ Scan[ilObject,{"forceUp","force"}];
    the inverse. The definition scalarQ=Q is Eq24, cited in the record. *)
 phiVector={0,0,0,1};
 azimuthUnit=qMix.phiVector/(vv gg);
+ilObject["azimuthUnitCov"];
 Scan[ilObject,{"embedding","coefficientQ"}];
 coefficientQ[[2,1]]=coefficientQ[[1,2]];
 ilObject["scalarQ"];
@@ -166,37 +171,78 @@ If[requested==="E4",
  e4Verified=True;DumpSave[resultPath,{deltaG,e4Verified}];
  Print["E4=PASS GENERAL_m SAME_GENERIC_ell"];
 ];
-If[requested==="E35",
+If[MemberQ[{"E3","E3C","E35"},requested],
  (* Full off-shell Bianchi, arbitrary m and four-potential background. *)
+ If[requested=!= "E3C",
  einsteinChange=deltaG;sourceAssignment["raisedPerturbation"];
  divDeltaG={};correctionG={};
- Do[TimeConstrained[
+ Do[Print["E3_OFFSHELL_BIANCHI_",b,"=BEGIN"];
+  TimeConstrained[
    Scan[sourceAssignment,{"divergenceChange","inverseChangeTerm","connectionChangeTerm"}];
    AppendTo[divDeltaG,divergenceChange];
    AppendTo[correctionG,inverseChangeTerm+connectionChangeTerm];
    exact["E3_OFFSHELL_BIANCHI_"<>ToString[b],
     (divergenceChange-inverseChangeTerm-connectionChangeTerm)/phase];
-   ClearSystemCache[],1200,Print["E3_BIANCHI=TIMEOUT"];Exit[124]],{b,4}];
+   ClearSystemCache[],1200,Print["E3_OFFSHELL_BIANCHI_",b,"=TIMEOUT"];Exit[124]],{b,4}]];
  (* The background Einstein equation enters ONLY by setting the residual
     background tensor in correctionG-8 Pi correctionT to zero. *)
  ilObject["einsteinBackground"];stressBackground=einsteinBackground;
+ sourceAssignment["raisedPerturbation"];
  einsteinChange=deltaT;conservation={};divDeltaT={};correctionT={};
- Do[Scan[sourceAssignment,{"divergenceChange","inverseChangeTerm","connectionChangeTerm"}];
+ Do[Print["E3_STRESS_DIVERGENCE_",b,"=BEGIN"];
+  TimeConstrained[
+  Scan[sourceAssignment,{"divergenceChange","inverseChangeTerm","connectionChangeTerm"}];
   AppendTo[divDeltaT,divergenceChange];
   AppendTo[correctionT,inverseChangeTerm+connectionChangeTerm];
-  AppendTo[conservation,divergenceChange-inverseChangeTerm-connectionChangeTerm],{b,4}];
- exact["E3_BACKGROUND_RESIDUAL_DECOMPOSITION",
-  (divDeltaG-8 Pi divDeltaT-(correctionG-8 Pi correctionT)+8 Pi conservation)/phase];
+  AppendTo[conservation,divergenceChange-inverseChangeTerm-connectionChangeTerm],
+  1200,Print["E3_STRESS_DIVERGENCE_",b,"=TIMEOUT"];Exit[124]],{b,4}];
+ If[requested=!= "E3C",Do[Print["E3_BACKGROUND_RESIDUAL_",b,"=BEGIN"];
+  TimeConstrained[
+   exact["E3_BACKGROUND_RESIDUAL_"<>ToString[b],
+    ((divDeltaG-8 Pi divDeltaT-(correctionG-8 Pi correctionT)+8 Pi conservation)/phase)[[b]]],
+   1200,Print["E3_BACKGROUND_RESIDUAL_",b,"=TIMEOUT"];Exit[124]],{b,4}]];
  (* Execute the existing energy/momentum/scalar expressions with the actual
     force and trace of the E2 metric. No force channel is omitted. *)
  Scan[ilObject,{"backgroundVelocityDerivative","transported","energy","momentum","qInv","momentum19"}];
  traceSource=qtrace;
  Scan[ilObject,{"psi31","scalarForce32","scalar30"}];
- Do[TimeConstrained[
+ Do[Print["E3_IL19_IL30_",b,"=BEGIN"];
+  TimeConstrained[
   exact["E3_IL19_IL30_"<>ToString[b],
-   ((conservation-enthalpy momentum19+I uc scalar30)/phase)[[b]]/.pressureRules];
-  ClearSystemCache[],1200,Print["E3_CONSERVATION=TIMEOUT"];Exit[124]],{b,4}];
- Print["E3=PASS ON_BACKGROUND_EINSTEIN divE=-8Pi H R19+8Pi i u R30"];
+   ((conservation-enthalpy momentum19-I uc scalar30)/phase)[[b]]/.pressureRules];
+  ClearSystemCache[],1200,Print["E3_IL19_IL30_",b,"=TIMEOUT"];Exit[124]],{b,4}];
+ (* Signature -+++ fixes J=momentum+u energy, energy=i R30. The
+    originally requested opposite scalar sign leaves 2 i u R30 in J. *)
+ trialCurrent=Array[jAmp,4];
+ TimeConstrained[exact["E3_CURRENT_SPLIT",trialCurrent-qCov.trialCurrent-uc(-u.trialCurrent)],
+  1200,Print["E3_CURRENT_SPLIT=TIMEOUT"];Exit[124]];
+ flatSignRules=Join[Table[qField[k]->Function[{x,y},0],{k,10}],
+  {gam->Function[{x,y},1],rot->Function[{x,y},0],ang->Function[{x,y},0],
+   warp->Function[{x,y},1],mer->Function[{x,y},1],
+   ener->Function[{x,y},rho0],pres->Function[{x,y},p0],
+   adiab->Function[{x,y},gamma0],pot->Function[{x,y},v0]}];
+ expectedSignWitness={-2 I omega (rho0+p0)^2 v0/(p0 gamma0),0,0,0};
+ TimeConstrained[
+  wrongSignWitness=Simplify[(2 I uc scalar30/phase/.mm->0)/.flatSignRules];
+  exact["E3_OLD_SIGN_COUNTERTERM",wrongSignWitness-expectedSignWitness],
+  1200,Print["E3_OLD_SIGN_COUNTERTERM=TIMEOUT"];Exit[124]];
+ Print["E3_OLD_SIGN_J_COUNTERTERM=",InputForm[wrongSignWitness]];
+ Print["E3_OLD_SIGN_DIV_E_COUNTERTERM=",InputForm[-8 Pi wrongSignWitness]];
+ Print["E3=PASS REPLACEMENT divE=-8Pi H R19-8Pi i u R30"];
+];
+If[requested==="E3D",
+ Scan[ilObject,{"backgroundVelocityDerivative","transported","energy","momentum","qInv","momentum19","density16"}];
+ traceSource=qtrace;
+ Scan[ilObject,{"psi31","scalarForce32","scalar30"}];
+ Print["E3_DIAG_EOS=BEGIN"];
+ TimeConstrained[exact["E3_DIAG_EOS",(density-density16)/phase],1200,Exit[124]];
+ Do[Print["E3_DIAG_MOMENTUM_",b,"=BEGIN"];
+  TimeConstrained[exact["E3_DIAG_MOMENTUM_"<>ToString[b],
+   ((momentum/enthalpy-momentum19)/phase)[[b]]/.pressureRules],1200,Exit[124]],{b,4}];
+ Print["E3_DIAG_SCALAR=BEGIN"];
+ TimeConstrained[exact["E3_DIAG_SCALAR",(energy/I-scalar30)/phase/.pressureRules],1200,Exit[124]];
+];
+If[MemberQ[{"E5","E35"},requested],
  (* E5: flip ONLY -i Q.F in27 to +i Q.F. Density28, pressure29
     and scalar30 are unchanged. First verify the actual stress counterterm. *)
  wrongVelocity=velocity+2 I scalarQ.force;
@@ -236,7 +282,7 @@ If[MemberQ[{"E12","E35","E6"},requested],
    Cases[rowT,HoldPattern[Derivative[a_,b_][pot][r,theta]]:>a+b,Infinity]]];
   Print["E6_ROW=",pairs[[k]]," ORDER_h_G=",orderG," ORDER_h_T=",orderTh," ORDER_V_T=",orderTV],{k,10}];
 ];
-If[requested==="E35",
+If[MemberQ[{"E5","E35"},requested],
  DeleteFile[stagePath];DeleteFile[resultPath];Print["E_CACHE=DELETED"]];
 Print["E_DONE=",requested];
 Exit[0];

@@ -88,7 +88,12 @@ interior fluid inverse at H=0. Gauge terms remain an unevaluated symbol
 IL30 is the eleventh interior row, with IL31–32 exactly as in the verified
 record. Singular-patch and boundary extensions are `ASSUMED (lane B)`.
 
-## E3 target and scope — UNVERIFIED pending E4 and E3
+## E3 identity and scope
+
+The corrected identity below is verified in [continuation 2](fullgr_einstein_4.md).
+Owner ruling: E4 is deferred and does not gate E3.
+The originally registered scalar sign was refuted; R30 retains its fixed
+definition (IL30 left side minus IL32), and only that sign is replaced.
 
 Let `J_b=delta(nabla^a T_ab)` (including both metric variations), and
 `R19_b=i M_bc v^c+q_b{}^c d_c V+H A_b V-F_b`.
@@ -102,7 +107,7 @@ script are, first off shell,
 \]
 \[
 \nabla^a\mathcal E_{ab}-\mathcal K_b[G-8\pi T]=-8\pi J_b,
-\qquad J_b=H R19_b-i u_b R30.
+\qquad J_b=H R19_b+i u_b R30.
 \]
 
 The only background Einstein use in the conservation identity will be named
@@ -113,12 +118,12 @@ the already verified integrability33. No gauge condition is needed.
 The resulting target is
 
 \[
-\nabla^a\mathcal E_{ab}=-8\pi H R19_b+8\pi i u_b R30.
+\nabla^a\mathcal E_{ab}=-8\pi H R19_b-8\pi i u_b R30.
 \]
 
 No selected Einstein component is discarded on the basis of this target.
-The scalar implication and formal equation count will be stated only after
-the exact checks pass. Reconstruction is restricted to the open fluid with
+The scalar implication and formal equation count are in continuation 2.
+Reconstruction is restricted to the open fluid with
 `H!=0`, `K!=0`, `s=sigma gamma!=0` and nonzero **three-dimensional rest-space**
 determinant of M. No4D inverse exists. Singular-locus extensions remain
 `ASSUMED (lane B)`; no division by omega alone is inherent in the rotating

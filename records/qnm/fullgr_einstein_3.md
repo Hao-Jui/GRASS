@@ -2,6 +2,12 @@
 
 Continuation of [the equation system](fullgr_einstein_2.md).
 
+Historical record through commit `196f41f`. Continuation 2 owner ruling
+supersedes the proposed E4 resumption and E35 refusal below: E4 remains
+DEFERRED / UNVERIFIED, reopening only if E3 fails or a later implementation
+disagrees with a spherical general-m reference. E3/E5 and current resources
+are recorded in [continuation 2](fullgr_einstein_4.md).
+
 ## E4 — wall STOP; no mathematical verdict
 
 Command:
