@@ -1,5 +1,49 @@
 # Development handoff
 
+## 2026-11-15 — Full-GR QNM lane B landed: IL92 reduction has pole loci (m=2 Newtonian neutral point is one); regular surface reconstructs finite displacement
+
+Context: owner funded three parallel Codex sol lanes (E Einstein, G gauge,
+B boundary) under records/qnm/fullgr_contract.md (3f05190, amended ec4aba7);
+unified design goes to Astra after all land. Lane B
+(brief_fullgr_boundary_sol_20261115.md), commits 917579c, b732005, b360214,
+3100cc9, e32d745, 8f52b23; files records/qnm/fullgr_boundary{,_2,_3,_4}.md,
+wolfram/egal_fullgr_boundary.wl only; 59 exact groups; no function added.
+Results:
+- B1 (fullgr_boundary.md:84): det Q^-1 = P4(s)/s, s = gamma sigma,
+  P4 = s^4 - S s^2 + C, S = A.grad p + 2 Om.w, C = 2(w.A)(Om.grad p). Reduction
+  needs s != 0 AND P4 != 0. Rigid cold barotrope: w = 2 Om exactly (frame
+  dragging included), kappa^2 = w.w, Q_mer = diag(1/s, s/(s^2-kappa^2)); Eq. 30
+  elliptic for |sigma| > kappa/gamma, hyperbolic inside, poles at the ends.
+  Newtonian rigid limit, inertial neutral point omega = 0 (sigma = m Omega):
+  |m|=1 hyperbolic, |m|=2 EXACTLY A POLE, |m|=3,4,5 elliptic (:134). Agrees
+  with the standing note "exact Newtonian m2 Euler inversion is resonant".
+  Slow rotation: f/p branches outside the window. Differential rotation:
+  kappa^2 = 2 Om.w can be negative; shear is not a Doppler shift.
+- Refuted (brief's premise): "complex omega removes all singular loci". Counter-
+  example D = s(s^2 + a), unstable stratification (:159). Holds for the cold
+  rigid barotrope only (real roots); near a root Q ~ 1/(s - s_j).
+- B2 (_2.md:42): surface rho+p ~ x^N, any N > 0: indicial roots 0 and 1-N;
+  regular branch dV = V0 + x V1, V1 fixed by
+  Qnn (V1 - F_n) + Q^{nI}(D_I V0 - F_I) + (s/g) V0 = 0 (metric force kept);
+  xi finite, xi_n = -dV/g, Delta p = 0 automatic on the regular branch (no
+  extra free condition). Needs g != 0, Qnn != 0, no cusp. B7: other branch
+  rejected (divergent xi, nonzero pressure limit). B6: IL 48-53 and the
+  spherical free-surface condition reproduced.
+- B3 (_3.md:5) general-m axis/centre orders, 11 coefficient functions before
+  equations/gauge; B4 (_3.md:149) outgoing exp(-i omega R_*) with first
+  dragging term; B5 (_3.md:89) induced-metric + extrinsic-curvature matching.
+Dispatcher audit: read fullgr_boundary.md in full, _2.md:1-75, _4.md decision;
+reran all five sections (11, 23, 11, 8, 6 identities PASS, ~94 MB each, 0
+swaps). Did NOT read B3-B5 bodies or audit script logic.
+UNVERIFIED (lane's statement): where the finite-rotation f/p/quasi-radial
+branches and the relativistic m=2 neutral point sit relative to the poles;
+degenerate surfaces; stratified surface laws; exact rotating-exterior map.
+Decision this changes: a potential-only (dV) formulation is not uniformly
+valid over the contract's target range; the unified design must either keep
+velocity/displacement unknowns near the poles or restrict the range.
+Reopening condition for branch placement: a numerical background + mode
+frequency for m=2 near the neutral point (none run; not proposed now).
+
 ## 2026-11-15 — Step 0 landed: shared perturbation bodies exposed, byte-identical; step 1 dispatched
 
 Commits 7a409b5, 7e2b039, 3657e37, 0545768 (Opus lane,
