@@ -54,6 +54,12 @@ set_tests_properties(test_static_tide PROPERTIES FIXTURES_REQUIRED "NeutralEOS;O
   RUN_SERIAL TRUE TIMEOUT 240
   PASS_REGULAR_EXPRESSION "static_tide: [0-9]+ passed, 0 failed"
   ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+add_test(NAME test_static_tide_low_compactness COMMAND test_static_tide low-compactness
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_static_tide_low_compactness PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
+  RUN_SERIAL TRUE TIMEOUT 240
+  PASS_REGULAR_EXPRESSION "static_tide: [0-9]+ passed, 0 failed"
+  ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 add_test(NAME test_neutral_dispatch
   COMMAND bash ${CMAKE_SOURCE_DIR}/tests/neutral/test_neutral_dispatch.sh
     $<TARGET_FILE:test_neutral_dispatch>)

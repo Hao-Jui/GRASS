@@ -573,6 +573,8 @@ contains
         ep = 0._wp; pres = 0._wp; c2 = 0._wp
         if (result%r(i) < r_e) then
           log_h = uniform_background_enthalpy(result%r(i), result%mu(j), potentials(:,1,i,j))
+          ! Background noise can make the aligned surface node vacuum; it carries the lowest fluid state.
+          if (abs(s(i)-0.5_wp) < 1.e-4_wp*(s(2)-s(1))) log_h = max(log_h, nearest(enthalpy_min, 1._wp))
           if (log_h > enthalpy_min) then
             call pe_at_h(log_h, pres, ep)
             p_dual = p_at_e_dual(dual_var(ep))
