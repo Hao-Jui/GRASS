@@ -126,3 +126,12 @@ Falsifier checked: nonzero geometric link, chain, determinant or inverse
 remainder, absent. New function `restReduce` performs polynomial-ideal
 reduction (no equivalent in the three searched proof files); imported `exact`
 only does unconstrained rational simplification.
+
+## C7 — specified wrong sign
+
+Same PID37125, once. `IL92_C7=PASS wrong inverse rejected`.
+Changing `+i gamma q_ac phi^c Omega_,b` to minus changes the rest matrix by
+`-2i varpi gamma² phihat_a Omega_,b`. A displayed component of the exact
+inverse defect is `-2i varpi gamma² Omega_,x (s²-A.P)/D`, with D from21;
+it is not identically zero. No special-point substitution was used.
+Falsifier checked: identically zero wrong-inverse matrix, absent.
