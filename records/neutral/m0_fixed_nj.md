@@ -140,3 +140,41 @@ Command: `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m
 Key output: `EXACT_ZEROS=11 COUNTERTERMS=1`, `IDENTITY_C=PASS`, exit 0;
 counterterm `amplitude*nc`; kernel PID 16324. 2.02 s wall, 0.07 s CPU,
 maximum RSS 93,798,400 bytes, 0 swaps; wrapper sampled 0 MiB as above.
+
+## Closure and recommendation
+
+| Form | Unknowns | Equations and qualifications |
+| --- | --- | --- |
+| Displacement | 4 metric potentials, delta h, delta Omega, xi^r, xi^theta: 8 fields | 4 equilibrium Einstein rows, 2 Euler components, local baryon row, Delta j row: 8; quotient relabelings and fix coordinate gauge |
+| Integral, regular rotating foliation only | 4 metric fields, delta h; 1D g(j); constant delta C | 4 metric rows, first-integral row; distribution-shape constraint plus total N; critical levels/endpoint compatibility remain essential |
+| Neutral detection | physical kernel amplitude, background sequence parameter | one normalization and one signed compatibility residual; count alone proves neither Fredholm closure nor ellipticity |
+
+Axis: smooth scalar fields in cylindrical radius varpi^2, xi^varpi=O(varpi),
+j0 and delta j=O(varpi^2); elementary flatness delta alpha=(delta gama-delta rho)/2.
+Impose center regularity and the chosen equatorial parity. A regular g has a
+smooth endpoint extension; dividing by j0 or grad j0 is inadmissible there.
+Material surface: bounded xi and delta H+xi.grad H0=0, H=log h-H_surface;
+use the conservative baryon row without dividing by density. No surface baryon
+flux; match the metric and its appropriate normal data to the vacuum solution.
+The coarea density `dN/dj=integral_level beta/|grad j0|` requires its Jacobian;
+its vanishing or singularity must be diagnosed, not inferred from density alone.
+Infinity: decaying asymptotically flat metric perturbations, fixed lapse and
+nonrotating frame, no imposed external tide; fluid fields only on the star.
+Do not eliminate the local Delta j row at Omega0=0; C concerns the radial sector.
+
+Recommend displacement for regularity and zero-rotation consistency. A sign
+test cannot distinguish exactly equivalent regular forms: both can use an
+oriented bordered residual. For `[L b; q^T 0] [u; beta]=[0;1]`, a simple kernel
+with left null v has `beta'=-v^T L' u/(v^T b)`, q^T u=1. It crosses only when
+both numerator and borders are nonzero, with orientation continued along the
+branch. A singular value or residual norm only touches zero and cannot qualify.
+Background-order truncation and a rotating sign crossing are UNMEASURED; neither
+constraint form is certified against those bars. No discrete operator exists
+for this lane to measure. Reopen that comparison only after a common discrete
+residual exists; the cheapest useful observation is one radial simple-crossing
+comparison, then one F-identified rotating crossing. No sweep is proposed.
+The constant-J turning point is a secular criterion, not the rotating dynamical
+neutral curve: [FIS (1988)](https://adsabs.harvard.edu/pdf/1988ApJ...325..722F),
+[Takami et al. (2011)](https://arxiv.org/pdf/1105.3069). Neither identifies this
+lane's rotating kernel as F. The independent derivation audit agrees with A–C
+and these scope limits; no production equation was changed.
