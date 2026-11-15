@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-14 — Static tide stage 2 (Codex lane) stopped: two-field (h, K) solve converges at first order; nothing landed
+
+Lane worktree /Users/horay/ptmp/GRASS-statictide-20261114 (detached, base e87e283,
+commits 56c1805, cb9e217: record + evidence only; prototype kept as
+records/neutral/static_tide_evidence/prototype.diff, production sources restored).
+Forced static solve, tt + r-theta, fields h and K, m = 2, N = 1 polytrope C = 0.146,
+converged nonrotating background, 8 rays. Reference k2 0.0738907405, y(R) 0.8659280276.
+- k2: SDIV 201 +6.05 %, 401 +2.96 % (bar 0.1 %): FAIL, observed order 1.03.
+- y(R), 401: (h, K) 0.3476 % low, K tied to h 0.3804 % low (bar 0.3 %): FAIL.
+- Matching radius 1.66e-4 (bar 3e-4): pass. Band rcond 3.3e-7, residual 1.5e-14.
+- Not run: neutral byte identity, full suite, 801, alternative equation pair.
+Dispatcher arithmetic on those numbers (interpretation, not a gate): the K
+correction itself is right — y(h,K) - y(tied) = 0.052543 vs exact 0.052459
+(0.16 %); first-order extrapolation 201/401 gives k2 -0.137 %, y +0.013 %.
+So the miss is a common O(1/SDIV) error, not the field content. Cause not
+diagnosed; candidates: stencil across the surface where (e+p)/c_s^2 is finite
+for N = 1, background jets across the surface, y(R) evaluation. Same model,
+existing `moment_inertia` y at 401: 0.79 % high (production Love2 route).
+If the stencil is the cause the neutral metric solve shares it (same assembly);
+not checked. Reopen: owner ruling between a surface diagnosis and landing at
+first-order accuracy.
+
 ## 2026-11-14 — Nonrotating k2 from the TOV integrator; reference for any tidal solver
 
 `TOV` (sphere_mod.f90) integrates Hinderer's y = r H'/H with the existing RK4
