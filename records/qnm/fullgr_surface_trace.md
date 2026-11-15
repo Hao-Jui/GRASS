@@ -96,3 +96,31 @@ assertions in the assembled script are not results.
 Paper pp.393–394 inspected as images: Eq2 tangent circular u, Eq3 inward
 pressure gradient, Eq10 metric force and Eq15–19 fluid conventions agree with
 the cited B/G/IL records. The scan does not supply the surface Lorenz theorem.
+
+## T5 — spherical known answer before trusting T2–T4: PASS
+
+Nonrotating surface R>2M, A>0, f=1-2M/R>0, inward `n=-sqrt(f)partial_R`.
+Factor the usual scalar/vector/tensor harmonics, ell>=2, |m|<=ell.
+Areal polar amplitudes `(H0,H1,H2,p0,p1,K,G)` have collar weights
+`(A,-sqrt(f),1,1,-sqrt(f),R^2,R^2)`; axial `(a0,a1,a2)` have
+`(1,-sqrt(f),R^2)`. Here h_tR=H1 Y, h_RR=H2 Y/f, and p1/a1 multiply
+h_RA. The trace-free tensor harmonic norm has the nonzero factor
+`ell(ell+1)(ell-1)(ell+2)`, verified exactly against its factorial form.
+For each weight w, common background value/first derivative gives
+
+```
+([h], [partial_n h]) = [[w,0],[partial_n w,-sqrt(f)w]] ([F],[partial_R F]).
+det = -sqrt(f) w^2 != 0.
+```
+
+All ten inverse-transfer residuals are exact2x2 zeros. Consequently a common
+C1 metric representative is precisely continuous polar/axial amplitudes and
+their needed first radial derivatives at a zero-density spherical surface.
+This is the standard tensor trace statement; no claim that RW gauge itself
+satisfies Lorenz, or that all these traces are independent physical data.
+The physical orders already proved by G4 are reproduced as exact integer
+residuals: polar interior4, axial2, polar exterior2, total interior6.
+Their endpoint conditions remain those cited in `fullgr_gauge_3.md:16–38`.
+T5 does not re-run lane E's deferred bulk spherical field reduction.
+Falsifiers checked: singular spherical trace map for R>2M,A>0,ell>=2, or
+a mismatch to G4 counts. None; `T5=PASS` precedes T2 in run1. No STOP.
