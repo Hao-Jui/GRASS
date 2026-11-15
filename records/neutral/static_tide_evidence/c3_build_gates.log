@@ -1,0 +1,100 @@
+[  0%] Building Fortran object CMakeFiles/grass_lib.dir/src/neutral/nonaxisymmetric/stationary_metric_mod.f90.o
+[  0%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/neutral/nonaxisymmetric/stationary_metric_mod.f90.o
+[  1%] Building Fortran object CMakeFiles/grass_lib.dir/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90.o
+[  2%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90.o
+[  3%] Linking Fortran static library /Users/horay/ptmp/GRASS-statictide-20261114/bin/libgrass.a
+[  4%] Linking Fortran static library libgrass_ci.a
+ranlib: warning: 'libgrass.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+[ 32%] Built target grass_lib
+[ 60%] Built target grass_ci_lib
+[ 61%] Built target neutral_polytrope_table
+[ 62%] Linking Fortran executable grass
+[ 63%] Built target test_utils
+[ 64%] Linking Fortran executable test_gh_moments
+[ 64%] Built target grass
+[ 64%] Linking Fortran executable test_gh_binding
+[ 65%] Built target test_gh_moments
+[ 66%] Linking Fortran executable test_ad
+[ 67%] Built target test_gh_binding
+[ 68%] Linking Fortran executable test_spline
+[ 69%] Built target test_ad
+[ 69%] Linking Fortran executable test_interp
+[ 69%] Built target test_spline
+[ 70%] Linking Fortran executable test_spectral
+[ 71%] Built target test_interp
+[ 72%] Linking Fortran executable test_brent
+[ 73%] Built target test_spectral
+[ 73%] Linking Fortran executable test_eos
+[ 73%] Built target test_brent
+[ 73%] Linking Fortran executable test_shoot_fix2_rp
+[ 74%] Built target test_eos
+[ 75%] Linking Fortran executable test_restart_format
+[ 76%] Built target test_shoot_fix2_rp
+[ 77%] Linking Fortran executable test_bh_toroid_params
+[ 77%] Built target test_restart_format
+[ 77%] Linking Fortran executable test_bh_toroid_radial_map
+[ 77%] Built target test_bh_toroid_params
+[ 78%] Linking Fortran executable test_bh_toroid_green
+[ 79%] Built target test_bh_toroid_radial_map
+[ 80%] Linking Fortran executable test_bh_toroid_updates
+[ 80%] Built target test_bh_toroid_green
+[ 80%] Linking Fortran executable test_bh_toroid_solver
+[ 81%] Built target test_bh_toroid_updates
+[ 82%] Linking Fortran executable test_tov_love
+[ 83%] Built target test_bh_toroid_solver
+[ 84%] Linking Fortran executable test_neutral_trial_functions
+[ 84%] Built target test_tov_love
+[ 84%] Linking Fortran executable test_neutral_energy_projection
+[ 85%] Built target test_neutral_trial_functions
+[ 86%] Linking Fortran executable test_neutral_continuation
+[ 87%] Built target test_neutral_energy_projection
+[ 88%] Linking Fortran executable test_neutral_derivatives
+[ 89%] Built target test_neutral_continuation
+[ 90%] Building Fortran object tests/CMakeFiles/test_stationary_metric.dir/neutral/test_stationary_metric.f90.o
+[ 90%] Built target test_neutral_derivatives
+[ 90%] Linking Fortran executable test_neutral_dispatch
+[ 91%] Built target test_neutral_dispatch
+[ 91%] Linking Fortran executable physical_f_mode_driver
+[ 92%] Built target physical_f_mode_driver
+[ 92%] Linking Fortran executable test_static_tide
+[ 93%] Linking Fortran executable test_stationary_metric
+[ 94%] Built target test_static_tide
+[ 95%] Linking Fortran executable test_gr_uniform
+[ 95%] Built target test_stationary_metric
+[ 96%] Linking Fortran executable test_gr_constj
+[ 96%] Built target test_gr_uniform
+[ 96%] Linking Fortran executable test_gr_uryu
+[ 96%] Built target test_gr_constj
+[ 96%] Linking Fortran executable test_st_uniform
+[ 97%] Built target test_gr_uryu
+[ 98%] Linking Fortran executable test_st_spherical
+[ 99%] Built target test_st_uniform
+[100%] Linking Fortran executable test_restart
+[100%] Built target test_st_spherical
+[100%] Built target test_restart
+        6.10 real        11.43 user         1.74 sys
+           203046912  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              542670  page reclaims
+                6988  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 240  signals received
+                 934  voluntary context switches
+               19324  involuntary context switches
+            76814457  instructions retired
+            35842550  cycles elapsed
+             2802144  peak memory footprint
+GUARD peak_tree_KiB=396720 swap_start_MiB=3501.50 swap_end_MiB=3501.50

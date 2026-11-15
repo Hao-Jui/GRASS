@@ -1,0 +1,24 @@
+--- build/c3-states/base_fmode.f90	2026-11-14 21:36:22
++++ build/c3-states/base_instrumented.f90	2026-11-14 21:11:01
+@@ -153,6 +153,9 @@
+       call field_jets(background(field,:,:), Dr, Drr, Dt0, Dtt0, jets)
+       potentials(field,:,:,:) = jets
+     end do
++open(newunit=info,file='Cont/c3-grid-base.bin',form='unformatted',access='stream',status='replace')
++write(info) result%r,result%mu,wm,ws,identity,Dr,Drr,Dt,Dtt,Dt0,Dtt0,radial_scale,potentials
++close(info)
+     e = 0._wp; p = 0._wp; cs2 = 0._wp; ut = 1._wp; uphi = 0._wp; volume = 0._wp
+     rootg = 0._wp; zero = 0._wp; result%support = 0._wp
+     result%message = 'Invalid fluid or metric background'
+--- build/c3-states/grid_only.f90	2026-11-14 21:09:24
++++ build/c3-states/grid_instrumented.f90	2026-11-14 21:13:48
+@@ -551,6 +551,9 @@
+       call field_jets(background(field,:,:), Dr, Drr, Dt0, Dtt0, jets)
+       potentials(field,:,:,:) = jets
+     end do
++open(newunit=j,file='Cont/c3-grid-extracted.bin',form='unformatted',access='stream',status='replace')
++write(j) r,mu,wm,ws,identity,Dr,Drr,Dt,Dtt,Dt0,Dtt0,radial_scale,potentials
++close(j)
+   end subroutine prepare_stationary_grid
+ 
+ 

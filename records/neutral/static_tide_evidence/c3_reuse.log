@@ -1,0 +1,104 @@
+tests/neutral/test_static_tide.f90:8:  use sphere_mod, only: sphere, k2_from_surface_y
+tests/neutral/test_static_tide.f90:12:  use stationary_f_mode_mod, only: static_tide_result, solve_static_tide, match_static_tide_exterior, static_tide_exterior_pair
+tests/neutral/test_static_tide.f90:47:  call match_static_tide_exterior(0._wp,1._wp,1._wp,2._wp,matched,status)
+tests/neutral/test_static_tide.f90:49:  call match_static_tide_exterior(1._wp,2._wp,3._wp,2._wp,matched,status)
+tests/neutral/test_static_tide.f90:51:  call match_static_tide_exterior(1._wp,7._wp,6._wp,2._wp,matched,status)
+tests/neutral/test_static_tide.f90:53:  call match_static_tide_exterior(1._wp,7._wp,8._wp,nan,matched,status)
+tests/neutral/test_static_tide.f90:58:    call match_static_tide_exterior(cc,1._wp,1._wp,yy,matched,status)
+tests/neutral/test_static_tide.f90:60:    call assert_rel_near('surface match equals shared closed form',k2_from_surface_y(cc,yy),matched,1.e-8_wp)
+tests/neutral/test_static_tide.f90:90:    call solve_static_tide(i_out,i_match,.false.,tide,surface_source_weight=source_weight)
+tests/neutral/test_static_tide.f90:93:      call solve_static_tide(i_out,i_match,.false.,tide,equation_pair=2,surface_source_weight=source_weight)
+tests/neutral/test_static_tide.f90:105:      call diagnose_static_tide(tide,i_match(2),resolution)
+tests/neutral/test_static_tide.f90:108:    call solve_static_tide(i_out,i_match,.true.,tied,surface_source_weight=source_weight)
+tests/neutral/test_static_tide.f90:130:    call solve_static_tide(0,i_match,.false.,invalid)
+tests/neutral/test_static_tide.f90:132:    call solve_static_tide(i_out,[2,i_out],.false.,invalid)
+tests/neutral/test_static_tide.f90:134:    call solve_static_tide(i_out,i_match,.false.,invalid,surface_source_weight=0._wp)
+tests/neutral/test_static_tide.f90:136:    call solve_static_tide(i_out,i_match,.false.,invalid,surface_source_weight=nan)
+tests/neutral/test_static_tide.f90:140:    call solve_static_tide(i_out,i_match,.false.,invalid)
+tests/neutral/test_static_tide.f90:145:    call solve_static_tide(i_out,i_match,.false.,invalid)
+tests/neutral/test_static_tide.f90:162:  subroutine diagnose_static_tide(result,match_index,level)
+tests/neutral/test_static_tide.f90:171:    call static_tide_exterior_pair(result%stellar_mass,result%areal_r(j),values,derivatives)
+tests/neutral/test_static_tide.f90:172:    call match_static_tide_exterior(result%stellar_mass,result%radius,result%areal_r(j),yy,fit_k2,fit_status, &
+tests/neutral/test_static_tide.f90:181:      call static_tide_exterior_pair(result%stellar_mass,result%areal_r(j),values,derivatives)
+tests/neutral/test_static_tide.f90:189:    call static_tide_exterior_pair(result%stellar_mass,result%radius,values,derivatives)
+tests/neutral/test_static_tide.f90:208:  end subroutine diagnose_static_tide
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:17:    static_tide_result, solve_static_tide, match_static_tide_exterior, static_tide_exterior_pair
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:113:    call prepare_stationary_grid(m_mode, n_s, n_mu, s, result, wm, ws, identity, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:158:    call solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:428:  subroutine prepare_stationary_grid(m_mode, n_s, n_mu, s, result, wm, ws, identity, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:504:  end subroutine prepare_stationary_grid
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:506:  subroutine solve_static_tide(i_out, i_match, tied, result, equation_pair, surface_source_weight)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:555:    call prepare_stationary_grid(2, n_s, n_mu, s, result, wm, ws, identity, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:582:    call solve_stationary_metric(points, 2, identity, Dr, Drr, Dt, Dtt, radial_reach, trial_jets, kind, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:623:      call match_static_tide_exterior(stellar_mass, radius, areal_r(i), y(i), result%k2(k), status)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:664:  end subroutine solve_static_tide
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:666:  subroutine match_static_tide_exterior(mass, radius, r_match, y, k2, status, response_ratio)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:679:    call static_tide_exterior_pair(mass, r_match, values, derivatives)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:687:  end subroutine match_static_tide_exterior
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:689:  pure subroutine static_tide_exterior_pair(mass, radius, values, derivatives)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:699:  end subroutine static_tide_exterior_pair
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:701:  subroutine solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:830:  end subroutine solve_stationary_metric
+src/core/sphere_mod.f90:5:real(wp) function k2_from_surface_y(cc, yy)
+src/core/sphere_mod.f90:12:  k2_from_surface_y = 8.0_wp / 5.0_wp * cc**5 * (1.0_wp - 2.0_wp * cc)**2 * (2.0_wp * cc * (yy - 1.0_wp) - yy + 2.0_wp) &
+src/core/sphere_mod.f90:14:end function k2_from_surface_y
+src/core/sphere_mod.f90:211:    k2 = k2_from_surface_y(cc, y_final)
+src/core/analysis_mod.f90:230:  use sphere_mod, only: k2_from_surface_y
+src/core/analysis_mod.f90:307:  Love2 = k2_from_surface_y(cc, yy) * 2.0_wp / cc**(2*2+1) / real(2*2-1, wp)
+tests/neutral/test_stationary_metric.f90:20:    call prepare_stationary_point(r,mu,potentials,Omega,m,0._wp,0._wp,0._wp,point,status)
+tests/neutral/test_stationary_metric.f90:28:    call stationary_response(point,m,[0._wp,0._wp,0._wp],field,zero,equations,velocity,huu,tr,status)
+tests/neutral/test_stationary_metric.f90:34:    call prepare_stationary_point(r,mu,potentials,Omega,m,0.02_wp,0.001_wp,0.1_wp,point,status)
+tests/neutral/test_stationary_metric.f90:36:    call stationary_response(point,m,[f,field(2),field(3)],field,zero,equations,velocity,huu,tr,status, &
+tests/neutral/test_stationary_metric.f90:56:  call prepare_stationary_point(r,mu,potentials,Omega,m,0.02_wp,0.001_wp,0.1_wp,point,status)
+tests/neutral/test_stationary_metric.f90:60:  call stationary_response(point,m,field(1:3),field,L_field,equations,velocity,huu,tr,status, &
+tests/neutral/test_stationary_metric.f90:73:  call prepare_stationary_point(0._wp,mu,potentials,Omega,3,0._wp,0._wp,0._wp,point,status)
+tests/neutral/test_stationary_metric.f90:75:  call prepare_stationary_point(r,1._wp,potentials,Omega,3,0._wp,0._wp,0._wp,point,status)
+tests/neutral/test_stationary_metric.f90:77:  call prepare_stationary_point(r,mu,potentials,0._wp,3,0._wp,0._wp,0._wp,point,status)
+tests/neutral/test_stationary_metric.f90:79:  call prepare_stationary_point(r,mu,potentials,Omega,3,-1._wp,0._wp,0._wp,point,status)
+tests/neutral/test_stationary_metric.f90:81:  call prepare_stationary_point(r,mu,potentials,Omega,3,0.02_wp,0.001_wp,0._wp,point,status)
+tests/neutral/test_stationary_metric.f90:83:  call prepare_stationary_point(r,mu,potentials,Omega,3,0.02_wp,0.001_wp,-0.1_wp,point,status)
+tests/neutral/test_stationary_metric.f90:85:  call prepare_stationary_point(r,mu,potentials,Omega,3,0.02_wp,0.001_wp,0.1_wp,point,status)
+tests/neutral/test_stationary_metric.f90:86:  call stationary_response(point,4,zero(1:3),zero,zero,equations,velocity,huu,tr,status)
+tests/neutral/test_stationary_metric.f90:88:  call stationary_response(point,3,zero(1:3),zero,zero,equations,velocity,huu,tr,status,velocity_gradient=velocity_gradient)
+tests/neutral/test_stationary_metric.f90:91:  call stationary_response(point,3,zero(1:3),field,zero,equations,velocity,huu,tr,status)
+tests/neutral/test_stationary_metric.f90:93:  call prepare_stationary_point(r,mu,potentials,1.e-9_wp,2,0.02_wp,0.001_wp,0.1_wp,point,status)
+tests/neutral/test_stationary_metric.f90:96:  call prepare_stationary_point(r,mu,potentials,Omega,3,0._wp,0._wp,0._wp,point,status)
+tests/neutral/test_stationary_metric.f90:148:    call prepare_stationary_point(rr,cos(theta),q,Omega,m,0.02_wp,0.001_wp,0.1_wp,sample,info)
+tests/neutral/test_stationary_metric.f90:150:    call stationary_response(sample,m,h(1:3),h,ll,equations,v,hh,tt,info)
+src/tool/lapack_interfaces_mod.f90:5:    subroutine dgbcon(norm,n,kl,ku,ab,ldab,ipiv,anorm,rcond,work,iwork,info)
+src/tool/lapack_interfaces_mod.f90:11:    end subroutine dgbcon
+tests/neutral/test_static_tide.f90:80:    call sphere(tov_k2,tov_y)
+tests/integration/test_gr_uryu.f90:50:  call sphere
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:13:  use lapack_interfaces_mod, only: dgbtrf, dgbtrs, dgbmv, dgbcon
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:137:        call prepare_stationary_point(result%r(i), result%mu(j), q, Omega_e, m_mode, e(i,j), p(i,j), &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:183:          call stationary_response(points(i,j), m_mode, trial_jets(1:3,i,j,k), hc_jets(:,i,j), L_jets(:,i,j), &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:221:        call stationary_response(points(i,j), m_mode, jets(1:3,i,j), hc_jets(:,i,j), L_jets(:,i,j), &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:326:        call prepare_stationary_point(rr, mu(j), q, Omega_e, m_mode, ep, pres, c2, point, status)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:346:          call stationary_response(point, m_mode, uj(1:3), hj, lj, equations, velocity, hh, tt, status, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:571:        call prepare_stationary_point(result%r(i), result%mu(j), potentials(:,:,i,j), 0._wp, 2, ep, pres, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:648:        call stationary_response(points(i,j), 2, zero(1:3), h_jets(:,i,j), zero, equations, velocity, hh, tt, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:755:              call stationary_response(points(i,j), m_mode, zero(1:3), hj, zero, equations, velocity, hh, tt, status, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:758:              call stationary_response(points(i,j), m_mode, zero(1:3), hj, lj, equations, velocity, hh, tt, status)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:791:          call stationary_response(points(i,j), m_mode, uj, zero, zero, equations, velocity, hh, tt, status)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:817:      call dgbcon('1', n, band, band, factors, 3*band+1, piv, anorm, rcond, work, iwork, info)
+tests/unit/test_tov_love.f90:28:      call TOV(run, r_is_gp, lambda_gp, nu_gp, e_d_gp, r_is_final, r_final, m_final, k2)
+src/core/sphere_mod.f90:5:real(wp) function k2_from_surface_y(cc, yy)
+src/core/sphere_mod.f90:14:end function k2_from_surface_y
+src/core/sphere_mod.f90:48:      call TOV(s, r_is_gp, lambda_gp, nu_gp, e_d_gp, r_is_final, r_final, m_final, k2, y_tov)
+src/core/starting_model_mod.f90:43:      call sphere
+src/tool/toolkit_mod.f90:16:  use spectral_hub_mod, only: legendre_sequence
+src/tool/toolkit_mod.f90:357:  ! Legendre polynomials
+src/tool/toolkit_mod.f90:360:  real(wp) function legendre(n, x)
+src/tool/toolkit_mod.f90:364:    call legendre_sequence(n, x, legendre, pnm1)
+src/tool/toolkit_mod.f90:365:  end function legendre
+src/tool/toolkit_mod.f90:367:  real(wp) function plgndr(l, m, x)
+src/tool/toolkit_mod.f90:375:      error stop "Bad arguments in routine PLGNDR"
+src/tool/toolkit_mod.f90:390:      plgndr = pmm
+src/tool/toolkit_mod.f90:394:        plgndr = pmmp1
+src/tool/toolkit_mod.f90:401:        plgndr = pll
+src/tool/toolkit_mod.f90:404:  end function plgndr
+wolfram/verify_static_tide_limit.wls:60:(* k2 from the two exterior solutions r^2(1+..) and r^-3(1+..), units M=1. *)
+wolfram/verify_static_tide_limit.wls:62:exteriorK2[rhs_, y_, compactness_] := Module[{vac, aC, bC, hd, hg, res, cl, sb, sa, r0 = 200,
+wolfram/verify_static_tide_limit.wls:106:  {kE, lE} = exteriorK2[exact, yE, cE]; {kT, lT} = exteriorK2[trunc, yT, cT];
+wolfram/verify_static_tide_limit.wls:113:If[!NumericQ[worst] || worst > 10^-8, Print["EXTERIOR_MACHINERY=FAIL ", N[worst]]; Exit[1]];
+wolfram/verify_static_tide_limit.wls:114:Print["EXTERIOR_MACHINERY=PASS  (exact route vs Hinderer closed form, max ", N[worst, 3], ")"];

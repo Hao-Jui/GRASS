@@ -2,12 +2,23 @@ module sphere_mod
   use precision_mod, only: wp
 contains
 
+real(wp) function k2_from_surface_y(cc, yy)
+  real(wp), intent(in) :: cc, yy
+  real(wp) :: dom
+  ! Closed form loses digits as eps/cc**4 below cc ~ 1e-3.
+  dom = 2.0_wp * cc * (6.0_wp - 3.0_wp * yy + 3.0_wp * cc * (5.0_wp * yy - 8.0_wp)) &
+      + 4.0_wp * cc**3 * (13.0_wp - 11.0_wp * yy + cc * (3.0_wp * yy - 2.0_wp) + 2.0_wp * cc**2 * (1.0_wp + yy)) &
+      + 3.0_wp * (1.0_wp - 2.0_wp * cc)**2 * (2.0_wp * cc * (yy - 1.0_wp) - yy + 2.0_wp) * log(1.0_wp - 2.0_wp * cc)
+  k2_from_surface_y = 8.0_wp / 5.0_wp * cc**5 * (1.0_wp - 2.0_wp * cc)**2 * (2.0_wp * cc * (yy - 1.0_wp) - yy + 2.0_wp) &
+        / dom
+end function k2_from_surface_y
+
 ! ********************************************* !
 !
 !         solving the stellar structure         !
 !
 ! ********************************************* !
-subroutine sphere
+subroutine sphere(k2_surface, y_surface)
   use eos_mod, only: p_at_h, e_at_h
   use toolkit_mod, only: interp
   use para_mod, only: wp, SDIV, RDIV, MDIV, KAPPA, C, G, MSUN, KSCALE, &
@@ -23,8 +34,9 @@ subroutine sphere
       end subroutine set_disk
     end interface
     integer :: s, m, unit
+    real(wp), intent(out), optional :: k2_surface, y_surface
     real(wp) r_is_s, r_is_final, r_final, m_final, &
-          lambda_s, nu_s, e_s, gama_eq, rho_eq, k2
+          lambda_s, nu_s, e_s, gama_eq, rho_eq, k2, y_tov
     real(wp), dimension(SDIV) :: gama_mu_0, rho_mu_0
     real(wp), dimension(RDIV) :: r_is_gp, lambda_gp, nu_gp, e_d_gp
 
@@ -33,11 +45,13 @@ subroutine sphere
     write(*,"(5A15)") "|      runs","r_is (km)","r (km)","m (M_o)","k2"
 
     do s = 1, 3
-      call TOV(s, r_is_gp, lambda_gp, nu_gp, e_d_gp, r_is_final, r_final, m_final, k2)
+      call TOV(s, r_is_gp, lambda_gp, nu_gp, e_d_gp, r_is_final, r_final, m_final, k2, y_tov)
       write(*,"(A5,i10,4f15.5)") "|", &
           s, r_is_final*sqrt(KAPPA)/1.e5_wp, r_final*sqrt(KAPPA)/1.e5_wp, &
           m_final*sqrt(KAPPA)*C*C/G/MSUN, k2
     enddo
+    if (present(k2_surface)) k2_surface = k2
+    if (present(y_surface)) y_surface = y_tov
 
   ! map the static NS to 2D data
   do s = 1, SDIV
@@ -99,7 +113,7 @@ end subroutine sphere
 !              TOV
 ! *****************************
 subroutine TOV(i_check, r_is_gp, lambda_gp, nu_gp, e_d_gp, &
-    r_is_final, r_final, m_final, k2)
+    r_is_final, r_final, m_final, k2, y_surface)
 
     use eos_mod, only: h_at_p, p_at_e, e_at_p, n0_at_e
     use para_mod, only: wp, RDIV, KAPPA, C, KSCALE, MB, &
@@ -108,6 +122,7 @@ subroutine TOV(i_check, r_is_gp, lambda_gp, nu_gp, e_d_gp, &
     integer :: i
     real(wp), intent(inout) :: r_is_final
     real(wp), intent(out) :: r_final, m_final, k2
+    real(wp), intent(out), optional :: y_surface
     real(wp), intent(out), dimension(RDIV) :: r_is_gp, lambda_gp, e_d_gp
     real(wp), intent(out), dimension(RDIV) :: nu_gp
     real(wp), dimension(RDIV) :: r_gp, m_gp
@@ -193,11 +208,8 @@ subroutine TOV(i_check, r_is_gp, lambda_gp, nu_gp, e_d_gp, &
     m_gp   (rdiv) = m_final
 
     cc = m_final/r_final
-    ! shortcut: closed form cancels to O(cc**5); loses digits as eps/cc**4, use a series below cc ~ 1e-3
-    k2 = 8*cc**5/5*(1-2*cc)**2*(2+2*cc*(y_final-1)-y_final)/ &
-        (2*cc*(6-3*y_final+3*cc*(5*y_final-8)) + &
-         4*cc**3*(13-11*y_final+cc*(3*y_final-2)+2*cc**2*(1+y_final)) + &
-         3*(1-2*cc)**2*(2-y_final+2*cc*(y_final-1))*log(1-2*cc))
+    k2 = k2_from_surface_y(cc, y_final)
+    if (present(y_surface)) y_surface = y_final
 
 
     ! Rescale r_is and compute lambda, nu

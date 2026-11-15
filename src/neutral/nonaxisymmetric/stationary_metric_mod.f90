@@ -11,20 +11,23 @@ module stationary_metric_mod
     real(wp) :: g(4,4), gi(4,4), dg(4,4,4), ddg(4,4,4,4)
     real(wp) :: dgi(4,4,4), connection(4,4,4)
     real(wp) :: u(4), uc(4), grad_log_ut(4), e, p, cs2, sigma_ut
+    real(wp) :: density_response_weight = 1._wp
     real(wp) :: euler_lu(4,4)
     real(wp) :: h_basis_tt, dh_basis_tt(4), ddh_basis_tt(4,4)
     real(wp) :: euler_matrix(4,4), euler_dmatrix(4,4,2), euler_scale(4), euler_rcond
     integer :: euler_piv(4)
     integer :: m_mode = 0
+    logical :: static_tide = .false.
   end type stationary_point
 
 contains
 
-  subroutine prepare_stationary_point(r, mu, potentials, Omega, m_mode, e, p, cs2, point, status)
+  subroutine prepare_stationary_point(r, mu, potentials, Omega, m_mode, e, p, cs2, point, status, static_tide)
     real(wp), intent(in) :: r, mu, potentials(4,6), Omega, e, p, cs2
     integer, intent(in) :: m_mode
     type(stationary_point), intent(out) :: point
     integer, intent(out) :: status
+    logical, intent(in), optional :: static_tide
     real(wp) :: v(3), dv(3,4), ddv(3,4,4), f(3), df(3,4), ddf(3,4,4)
     real(wp) :: w, dw(4), ddw(4,4), q(4,6), sn, log_grad(4), du_cov(4,4), rt, rp, qt, qp
     real(wp) :: norm_u, scale, dlog_grad(4,4), dR(4), inverse(4,4), scaled_matrix(4,4)
@@ -33,7 +36,14 @@ contains
     status = NEUTRAL_BAD_INPUT
     if (.not. all(ieee_is_finite(potentials))) return
     if (.not. all(ieee_is_finite([r, mu, Omega, e, p, cs2]))) return
-    if (r <= 0._wp .or. abs(mu) >= 1._wp .or. Omega <= 0._wp .or. m_mode < 2 .or. m_mode > 5) return
+    point%static_tide = .false.
+    if (present(static_tide)) point%static_tide = static_tide
+    if (r <= 0._wp .or. abs(mu) >= 1._wp .or. m_mode < 2 .or. m_mode > 5) return
+    if (point%static_tide) then
+      if (Omega /= 0._wp .or. m_mode /= 2 .or. any(potentials(4,:) /= 0._wp)) return
+    else
+      if (Omega <= 0._wp) return
+    end if
     if (e < 0._wp .or. p < 0._wp .or. cs2 < 0._wp) return
     sn = sqrt(1._wp-mu**2)
     q = potentials
@@ -111,6 +121,11 @@ contains
       if (norm_u <= 0._wp) return
       point%u = [1._wp, 0._wp, 0._wp, Omega]/sqrt(norm_u)
       point%uc = matmul(point%g, point%u)
+      if (point%static_tide) then
+        point%m_mode = m_mode
+        status = NEUTRAL_OK
+        return
+      end if
       log_grad = 0.5_wp*(point%dg(1,1,:)+2._wp*Omega*point%dg(1,4,:)+ &
         Omega**2*point%dg(4,4,:))/norm_u
       point%grad_log_ut = log_grad
@@ -162,16 +177,19 @@ contains
   end subroutine prepare_stationary_point
 
   subroutine stationary_response(point, m_mode, delta_U, h_field, L_field, equations, velocity, h_uu, &
-      trace_h, status, delta_U_second, velocity_gradient, euler_residual)
+      trace_h, status, delta_U_second, velocity_gradient, euler_residual, K_field)
     type(stationary_point), intent(in) :: point
     integer, intent(in) :: m_mode
-    real(wp), intent(in) :: delta_U(3), h_field(6), L_field(6)
+    real(wp), intent(in) :: delta_U(3), L_field(6)
+    real(wp), target, intent(in) :: h_field(6)
     complex(wp), intent(out) :: equations(4,4), velocity(4)
     real(wp), intent(out) :: h_uu, trace_h
     integer, intent(out) :: status
     real(wp), intent(in), optional :: delta_U_second(3)
     complex(wp), intent(out), optional :: velocity_gradient(4,2)
     real(wp), intent(out), optional :: euler_residual
+    real(wp), target, intent(in), optional :: K_field(6)
+    real(wp), pointer :: selected_field(:)
     complex(wp) :: h(4,4), dh(4,4,4), ddh(4,4,4,4), ricci(4,4), du_cov(4), stress(4,4)
     real(wp) :: basis, dbasis(4), ddbasis(4,4), sigma, f, dp, de, rhs(4,1), original_rhs(4), &
       grad_rhs(4,2), grad_huu(2), grad_f(2), duc(4), u_second(2,2), du_real(4), scale
@@ -182,6 +200,12 @@ contains
     if (point%m_mode /= m_mode .or. m_mode < 2 .or. m_mode > 5) return
     if (.not. all(ieee_is_finite(delta_U)) .or. .not. all(ieee_is_finite(h_field))) return
     if (.not. all(ieee_is_finite(L_field))) return
+    if (present(K_field)) then
+      if (.not. point%static_tide .or. .not. all(ieee_is_finite(K_field))) return
+    end if
+    if (point%static_tide) then
+      if (any(delta_U /= 0._wp) .or. any(L_field /= 0._wp) .or. present(velocity_gradient)) return
+    end if
     if (present(velocity_gradient)) then
       if (.not. present(delta_U_second)) return
       if (.not. all(ieee_is_finite(delta_U_second))) return
@@ -191,6 +215,8 @@ contains
     ! Gauge73 + Eq88; the printed Eq91 has incompatible t-phi signs.
     do a = 1, 4
       do b = 1, 4
+        ! Aliasing keeps the neutral product rule's base rounding.
+        selected_field => h_field
         basis = -2._wp*point%g(a,b)
         dbasis = -2._wp*point%dg(a,b,:)
         ddbasis = -2._wp*point%ddg(a,b,:,:)
@@ -199,18 +225,28 @@ contains
           dbasis = point%dh_basis_tt
           ddbasis = point%ddh_basis_tt
         end if
-        h(a,b) = basis*h_field(1)
-        dh(a,b,:) = dbasis*h_field(1)
-        dh(a,b,2:3) = dh(a,b,2:3)+basis*h_field(2:3)
-        ddh(a,b,:,:) = ddbasis*h_field(1)
-        do c = 2, 3
-          ddh(a,b,c,:) = ddh(a,b,c,:)+dbasis*h_field(c)
-          ddh(a,b,:,c) = ddh(a,b,:,c)+dbasis*h_field(c)
-        end do
-        ddh(a,b,2,2) = ddh(a,b,2,2)+basis*h_field(4)
-        ddh(a,b,2,3) = ddh(a,b,2,3)+basis*h_field(5)
-        ddh(a,b,3,2) = ddh(a,b,2,3)
-        ddh(a,b,3,3) = ddh(a,b,3,3)+basis*h_field(6)
+        if (present(K_field)) then
+          if (a == b .and. a >= 3) then
+            selected_field => K_field
+            basis = point%g(a,b)
+            dbasis = point%dg(a,b,:)
+            ddbasis = point%ddg(a,b,:,:)
+          end if
+        end if
+        associate(h_field => selected_field)
+          h(a,b) = basis*h_field(1)
+          dh(a,b,:) = dbasis*h_field(1)
+          dh(a,b,2:3) = dh(a,b,2:3)+basis*h_field(2:3)
+          ddh(a,b,:,:) = ddbasis*h_field(1)
+          do c = 2, 3
+            ddh(a,b,c,:) = ddh(a,b,c,:)+dbasis*h_field(c)
+            ddh(a,b,:,c) = ddh(a,b,:,c)+dbasis*h_field(c)
+          end do
+          ddh(a,b,2,2) = ddh(a,b,2,2)+basis*h_field(4)
+          ddh(a,b,2,3) = ddh(a,b,2,3)+basis*h_field(5)
+          ddh(a,b,3,2) = ddh(a,b,2,3)
+          ddh(a,b,3,3) = ddh(a,b,3,3)+basis*h_field(6)
+        end associate
       end do
     end do
     h(1,2) = ii*L_field(1); h(2,1) = h(1,2)
@@ -227,54 +263,61 @@ contains
     trace_h = real(sum(point%gi*h),wp)
     velocity = 0._wp; stress = 0._wp
     if (point%e+point%p > 0._wp) then
-      sigma = point%sigma_ut
-      f = delta_U(1)+0.5_wp*h_uu
-      rhs(:,1) = [-sigma*(real(h(1,1),wp)*point%u(1)+real(h(1,4),wp)*point%u(4)+f*point%uc(1)), &
-        delta_U(2)-sigma*L_field(1)*point%u(1), delta_U(3), &
-        -real(m_mode,wp)*delta_U(1)-sigma*(real(h(4,1),wp)*point%u(1)+ &
-        real(h(4,4),wp)*point%u(4)+f*point%uc(4))]
-      original_rhs = rhs(:,1)
-      rhs(:,1) = rhs(:,1)/point%euler_scale
-      call dgetrs('N', 4, 1, point%euler_lu, 4, point%euler_piv, rhs, 4, info)
-      status = NEUTRAL_LINEAR_FAILURE
-      if (info /= 0 .or. .not. all(ieee_is_finite(rhs))) return
-      rhs(:,1) = rhs(:,1)/point%euler_scale
-      du_real = rhs(:,1)
-      if (present(euler_residual)) then
-        scale = norm2(original_rhs/point%euler_scale)
-        euler_residual = norm2((matmul(point%euler_matrix, du_real)-original_rhs)/point%euler_scale)/ &
-          max(scale, tiny(1._wp))
-      end if
-      if (present(velocity_gradient)) then
-        u_second = reshape([delta_U_second(1), delta_U_second(2), delta_U_second(2), delta_U_second(3)], [2,2])
-        do c = 2, 3
-          grad_huu(c-1) = real(dot_product(point%u, matmul(dh(:,:,c), point%u)),wp)+ &
-            2._wp*point%grad_log_ut(c)*h_uu
-          grad_f(c-1) = delta_U(c)+0.5_wp*grad_huu(c-1)
-          duc = matmul(point%dg(:,:,c), point%u)+point%uc*point%grad_log_ut(c)
-          do a = 1, 4, 3
-            grad_rhs(a,c-1) = -sigma*point%grad_log_ut(c)*(real(sum(h(a,:)*point%u),wp)+f*point%uc(a))- &
-              sigma*(real(sum(dh(a,:,c)*point%u),wp)+real(sum(h(a,:)*point%u),wp)*point%grad_log_ut(c)+ &
-              grad_f(c-1)*point%uc(a)+f*duc(a))
+      if (point%static_tide) then
+        f = 0.5_wp*h_uu
+        ! Spatial velocity vanishes; the temporal change enforces u.u=-1.
+        velocity(1) = f*point%u(1)
+      else
+        sigma = point%sigma_ut
+        f = delta_U(1)+0.5_wp*h_uu
+        rhs(:,1) = [-sigma*(real(h(1,1),wp)*point%u(1)+real(h(1,4),wp)*point%u(4)+f*point%uc(1)), &
+          delta_U(2)-sigma*L_field(1)*point%u(1), delta_U(3), &
+          -real(m_mode,wp)*delta_U(1)-sigma*(real(h(4,1),wp)*point%u(1)+ &
+          real(h(4,4),wp)*point%u(4)+f*point%uc(4))]
+        original_rhs = rhs(:,1)
+        rhs(:,1) = rhs(:,1)/point%euler_scale
+        call dgetrs('N', 4, 1, point%euler_lu, 4, point%euler_piv, rhs, 4, info)
+        status = NEUTRAL_LINEAR_FAILURE
+        if (info /= 0 .or. .not. all(ieee_is_finite(rhs))) return
+        rhs(:,1) = rhs(:,1)/point%euler_scale
+        du_real = rhs(:,1)
+        if (present(euler_residual)) then
+          scale = norm2(original_rhs/point%euler_scale)
+          euler_residual = norm2((matmul(point%euler_matrix, du_real)-original_rhs)/point%euler_scale)/ &
+            max(scale, tiny(1._wp))
+        end if
+        if (present(velocity_gradient)) then
+          u_second = reshape([delta_U_second(1), delta_U_second(2), delta_U_second(2), delta_U_second(3)], [2,2])
+          do c = 2, 3
+            grad_huu(c-1) = real(dot_product(point%u, matmul(dh(:,:,c), point%u)),wp)+ &
+              2._wp*point%grad_log_ut(c)*h_uu
+            grad_f(c-1) = delta_U(c)+0.5_wp*grad_huu(c-1)
+            duc = matmul(point%dg(:,:,c), point%u)+point%uc*point%grad_log_ut(c)
+            do a = 1, 4, 3
+              grad_rhs(a,c-1) = -sigma*point%grad_log_ut(c)*(real(sum(h(a,:)*point%u),wp)+f*point%uc(a))- &
+                sigma*(real(sum(dh(a,:,c)*point%u),wp)+real(sum(h(a,:)*point%u),wp)*point%grad_log_ut(c)+ &
+                grad_f(c-1)*point%uc(a)+f*duc(a))
+            end do
+            grad_rhs(2,c-1) = u_second(1,c-1)-sigma*point%u(1)*(L_field(c)+ &
+              2._wp*L_field(1)*point%grad_log_ut(c))
+            grad_rhs(3,c-1) = u_second(2,c-1)
+            grad_rhs(4,c-1) = grad_rhs(4,c-1)-m_mode*delta_U(c)
+            grad_rhs(:,c-1) = (grad_rhs(:,c-1)-matmul(point%euler_dmatrix(:,:,c-1), du_real))/point%euler_scale
           end do
-          grad_rhs(2,c-1) = u_second(1,c-1)-sigma*point%u(1)*(L_field(c)+ &
-            2._wp*L_field(1)*point%grad_log_ut(c))
-          grad_rhs(3,c-1) = u_second(2,c-1)
-          grad_rhs(4,c-1) = grad_rhs(4,c-1)-m_mode*delta_U(c)
-          grad_rhs(:,c-1) = (grad_rhs(:,c-1)-matmul(point%euler_dmatrix(:,:,c-1), du_real))/point%euler_scale
-        end do
-        call dgetrs('N', 4, 2, point%euler_lu, 4, point%euler_piv, grad_rhs, 4, info)
-        if (info /= 0 .or. .not. all(ieee_is_finite(grad_rhs))) return
-        do c = 1, 2
-          velocity_gradient(:,c) = cmplx(grad_rhs(:,c)/point%euler_scale, 0._wp, wp)
-          velocity_gradient(2:3,c) = ii*velocity_gradient(2:3,c)
-        end do
+          call dgetrs('N', 4, 2, point%euler_lu, 4, point%euler_piv, grad_rhs, 4, info)
+          if (info /= 0 .or. .not. all(ieee_is_finite(grad_rhs))) return
+          do c = 1, 2
+            velocity_gradient(:,c) = cmplx(grad_rhs(:,c)/point%euler_scale, 0._wp, wp)
+            velocity_gradient(2:3,c) = ii*velocity_gradient(2:3,c)
+          end do
+        end if
+        velocity = cmplx(rhs(:,1), 0._wp, wp)
+        velocity(2:3) = ii*velocity(2:3)
       end if
-      velocity = cmplx(rhs(:,1), 0._wp, wp)
-      velocity(2:3) = ii*velocity(2:3)
       du_cov = matmul(point%g, velocity)+matmul(h, point%u)
       dp = (point%e+point%p)*f
       de = dp/point%cs2
+      if (point%static_tide) de = de*point%density_response_weight
       do a = 1, 4
         do b = 1, 4
           stress(a,b) = (de+dp)*point%uc(a)*point%uc(b)+ &

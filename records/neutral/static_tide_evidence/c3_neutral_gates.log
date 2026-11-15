@@ -1,0 +1,50 @@
+Test project /Users/horay/ptmp/GRASS-statictide-20261114/build
+      Start 18: test_neutral_trial_functions
+ 1/13 Test #18: test_neutral_trial_functions .............   Passed    0.09 sec
+      Start 19: test_neutral_energy_projection
+ 2/13 Test #19: test_neutral_energy_projection ...........   Passed    0.08 sec
+      Start 20: test_neutral_continuation
+ 3/13 Test #20: test_neutral_continuation ................   Passed    0.09 sec
+      Start 21: test_neutral_derivatives
+ 4/13 Test #21: test_neutral_derivatives .................   Passed    0.08 sec
+      Start 23: neutral_polytrope_table
+ 5/13 Test #23: neutral_polytrope_table ..................   Passed    0.02 sec
+      Start 25: test_neutral_dispatch
+ 6/13 Test #25: test_neutral_dispatch ....................   Passed    0.55 sec
+      Start 26: create_output_dirs
+ 7/13 Test #26: create_output_dirs .......................   Passed    0.01 sec
+      Start 27: physical_f_mode_newtonian
+ 8/13 Test #27: physical_f_mode_newtonian ................   Passed    5.26 sec
+      Start 28: physical_f_mode_relativistic
+ 9/13 Test #28: physical_f_mode_relativistic .............   Passed    5.22 sec
+      Start 29: physical_f_mode_fixed_mass
+10/13 Test #29: physical_f_mode_fixed_mass ...............   Passed    6.92 sec
+      Start 30: physical_f_mode_weighted_normalization
+11/13 Test #30: physical_f_mode_weighted_normalization ...   Passed    7.35 sec
+      Start 31: physical_f_mode_reject_continuity
+12/13 Test #31: physical_f_mode_reject_continuity ........   Passed    7.02 sec
+      Start 32: physical_f_mode_reject_point
+13/13 Test #32: physical_f_mode_reject_point .............   Passed    7.08 sec
+
+100% tests passed, 0 tests failed out of 13
+
+Total Test time (real) =  39.77 sec
+       39.79 real        38.72 user         0.43 sys
+           848101376  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              212841  page reclaims
+                 510  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 355  voluntary context switches
+                5758  involuntary context switches
+           134767816  instructions retired
+            78932075  cycles elapsed
+             4243984  peak memory footprint
+GUARD peak_tree_KiB=844240 swap_start_MiB=3501.50 swap_end_MiB=3501.50

@@ -1,0 +1,33 @@
+; build/c3-states/base_instrumented.f90:107:       sn = sqrt(1._wp-result%mu(j)**2)
+	ldr	d31, [x28, x21]	; _3571, MEM[(real(kind=8) *)_129 + ivtmp.5371_134 * 1]
+; build/c3-states/base_instrumented.f90:108:       Dt0(j,:) = -2._wp*sn*result%mu(j)*Dz(j,:)
+	ldr	x0, [x29, 816]	; _3577, %sfp
+; build/c3-states/base_instrumented.f90:107:       sn = sqrt(1._wp-result%mu(j)**2)
+	fmsub	d15, d31, d31, d13	; tmp4079, _3571, _3571, tmp4080
+	fsqrt	d15, d15	; sn, tmp4079
+; build/c3-states/base_instrumented.f90:108:       Dt0(j,:) = -2._wp*sn*result%mu(j)*Dz(j,:)
+; build/c3-states/grid_instrumented.f90:504:       sn = sqrt(1._wp-mu(j)**2)
+	ldr	x0, [x29, 288]	; _2118, %sfp
+; build/c3-states/grid_instrumented.f90:505:       Dt0(j,:) = -2._wp*sn*mu(j)*Dz(j,:)
+	ldr	x1, [x29, 352]	; dz$dim$1$ubound, %sfp
+; build/c3-states/grid_instrumented.f90:504:       sn = sqrt(1._wp-mu(j)**2)
+	ldr	d27, [x0, x6]	; _496, MEM[(real(kind=8) *)_2118 + ivtmp.3373_2113 * 1]
+; build/c3-states/grid_instrumented.f90:505:       Dt0(j,:) = -2._wp*sn*mu(j)*Dz(j,:)
+	ldr	x0, [x29, 368]	; dz$dim$1$lbound, %sfp
+; build/c3-states/grid_instrumented.f90:504:       sn = sqrt(1._wp-mu(j)**2)
+	fmul	d28, d27, d27	; _497, _496, _496
+	fsub	d10, d15, d28	; _498, tmp1412, _497
+	fsqrt	d10, d10	; sn, _498
+; build/c3-states/grid_instrumented.f90:505:       Dt0(j,:) = -2._wp*sn*mu(j)*Dz(j,:)
+; src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:509:       sn = sqrt(1._wp-result%mu(j)**2)
+	ldr	x20, [x19, 64]	; *_641.mu.data, *_641.mu.data
+	ldr	x17, [x17, 72]	; *_644.mu.offset, *_644.mu.offset
+; src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:510:       Dt0(j,:) = -2._wp*sn*result%mu(j)*Dz(j,:)
+	ldr	x1, [x29, 568]	; result.1384_660, result
+	ldr	x19, [x29, 568]	; result.1385_663, result
+; src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:509:       sn = sqrt(1._wp-result%mu(j)**2)
+	add	x17, x7, x17	; tmp1732, ivtmp.3436, *_644.mu.offset
+	ldr	d10, [x20, x17, lsl 3]	; _648, MEM <real(kind=8)[0:]> [(real(kind=8)[0:] *)_642][_647]
+	fmsub	d10, d10, d10, d15	; tmp1734, _648, _648, tmp1735
+	fsqrt	d10, d10	; sn, tmp1734
+; src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:510:       Dt0(j,:) = -2._wp*sn*result%mu(j)*Dz(j,:)

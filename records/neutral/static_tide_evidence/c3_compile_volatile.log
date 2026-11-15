@@ -1,0 +1,19 @@
+        1.78 real         1.61 user         0.08 sys
+           188809216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               12966  page reclaims
+                1660  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  20  voluntary context switches
+                 738  involuntary context switches
+            58020680  instructions retired
+            25914667  cycles elapsed
+             9716120  peak memory footprint
+GUARD peak_tree_KiB=180272 swap_start_MiB=3501.50 swap_end_MiB=3501.50

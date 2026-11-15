@@ -2,6 +2,14 @@ module lapack_interfaces_mod
   implicit none
 
   interface
+    subroutine dgbcon(norm,n,kl,ku,ab,ldab,ipiv,anorm,rcond,work,iwork,info)
+      character(len=1), intent(in) :: norm
+      integer, intent(in) :: n,kl,ku,ldab,ipiv(*)
+      double precision, intent(in) :: ab(ldab,*),anorm
+      double precision, intent(out) :: rcond,work(*)
+      integer, intent(out) :: iwork(*),info
+    end subroutine dgbcon
+
     subroutine dgbmv(trans,m,n,kl,ku,alpha,a,lda,x,incx,beta,y,incy)
       character(len=1), intent(in) :: trans
       integer, intent(in) :: m,n,kl,ku,lda,incx,incy

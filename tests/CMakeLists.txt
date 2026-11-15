@@ -46,6 +46,13 @@ add_test(NAME neutral_polytrope_table
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/eos/Polytrope)
 set_tests_properties(neutral_polytrope_table PROPERTIES FIXTURES_SETUP NeutralEOS RUN_SERIAL TRUE)
 set_tests_properties(test_tov_love PROPERTIES FIXTURES_REQUIRED NeutralEOS)
+add_executable(test_static_tide neutral/test_static_tide.f90)
+target_link_libraries(test_static_tide test_utils grass_ci_lib)
+add_test(NAME test_static_tide COMMAND test_static_tide WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_static_tide PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
+  RUN_SERIAL TRUE TIMEOUT 240
+  PASS_REGULAR_EXPRESSION "static_tide: [0-9]+ passed, 0 failed"
+  ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 add_test(NAME test_neutral_dispatch
   COMMAND bash ${CMAKE_SOURCE_DIR}/tests/neutral/test_neutral_dispatch.sh
     $<TARGET_FILE:test_neutral_dispatch>)

@@ -1,0 +1,56 @@
+[ 60%] Built target grass_lib
+[ 60%] Built target grass_ci_lib
+[ 61%] Built target neutral_polytrope_table
+[ 62%] Built target test_gr_uniform
+[ 64%] Built target test_gr_uryu
+[ 64%] Built target test_gr_constj
+[ 66%] Built target test_st_spherical
+[ 66%] Built target test_st_uniform
+[ 67%] Built target test_restart
+[ 69%] Built target test_utils
+[ 69%] Built target grass
+[ 72%] Built target test_gh_moments
+[ 72%] Built target test_gh_binding
+[ 74%] Built target test_spline
+[ 75%] Built target test_ad
+[ 77%] Built target test_interp
+[ 78%] Built target test_spectral
+[ 79%] Built target test_brent
+[ 80%] Built target test_eos
+[ 82%] Built target test_shoot_fix2_rp
+[ 82%] Built target test_restart_format
+[ 84%] Built target test_bh_toroid_params
+[ 84%] Built target test_bh_toroid_radial_map
+[ 87%] Built target test_bh_toroid_green
+[ 87%] Built target test_bh_toroid_updates
+[ 88%] Built target test_bh_toroid_solver
+[ 89%] Built target test_tov_love
+[ 92%] Built target test_neutral_energy_projection
+[ 92%] Built target test_neutral_trial_functions
+[ 95%] Built target test_neutral_derivatives
+[ 95%] Built target test_neutral_continuation
+[ 98%] Built target test_neutral_dispatch
+[ 98%] Built target test_stationary_metric
+[100%] Building Fortran object tests/CMakeFiles/test_static_tide.dir/neutral/test_static_tide.f90.o
+[100%] Built target physical_f_mode_driver
+[100%] Linking Fortran executable test_static_tide
+[100%] Built target test_static_tide
+        0.98 real         0.62 user         0.61 sys
+            71680000  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              127666  page reclaims
+                3186  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 132  signals received
+                 300  voluntary context switches
+                3550  involuntary context switches
+            57719843  instructions retired
+            26001338  cycles elapsed
+             2703840  peak memory footprint
+GUARD peak_tree_KiB=33904 swap_start_MiB=3525.50 swap_end_MiB=3525.50

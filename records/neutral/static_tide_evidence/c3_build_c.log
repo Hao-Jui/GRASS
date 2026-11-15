@@ -1,0 +1,37 @@
+[  0%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/sphere_mod.f90.o
+[  0%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/neutral/nonaxisymmetric/stationary_metric_mod.f90.o
+[  0%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/analysis_mod.f90.o
+[  3%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/starting_model_mod.f90.o
+[  6%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/utilities/MRcurve_mod.f90.o
+[  9%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90.o
+[ 12%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/neutral/neutral_constraint_mod.f90.o
+[ 16%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/shoot_solver_2d_mod.f90.o
+[ 16%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/utilities/shoot_mod.f90.o
+[ 19%] Linking Fortran static library libgrass_ci.a
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+[ 96%] Built target grass_ci_lib
+[100%] Building Fortran object tests/CMakeFiles/physical_f_mode_driver.dir/neutral/physical_f_mode_driver.f90.o
+[100%] Linking Fortran executable physical_f_mode_driver
+[100%] Built target physical_f_mode_driver
+        5.68 real         6.06 user         0.53 sys
+           194920448  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              158155  page reclaims
+                4693  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  74  signals received
+                 312  voluntary context switches
+                4241  involuntary context switches
+            58063680  instructions retired
+            26969246  cycles elapsed
+             2818528  peak memory footprint
+GUARD peak_tree_KiB=202752 swap_start_MiB=3501.50 swap_end_MiB=3501.50

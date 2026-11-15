@@ -1,0 +1,30 @@
+Test project /Users/horay/ptmp/GRASS-statictide-20261114/build-base
+    Start 23: neutral_polytrope_table
+1/3 Test #23: neutral_polytrope_table ..........   Passed    0.17 sec
+    Start 25: create_output_dirs
+2/3 Test #25: create_output_dirs ...............   Passed    0.02 sec
+    Start 27: physical_f_mode_relativistic
+3/3 Test #27: physical_f_mode_relativistic .....   Passed    6.19 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   6.38 sec
+        6.40 real         5.91 user         0.14 sys
+           803028992  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               52792  page reclaims
+                 586  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  24  voluntary context switches
+                3278  involuntary context switches
+           101376181  instructions retired
+            47771964  cycles elapsed
+             3965432  peak memory footprint
+GUARD peak_tree_KiB=795680 swap_start_MiB=3501.50 swap_end_MiB=3501.50

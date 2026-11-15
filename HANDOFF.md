@@ -1,5 +1,155 @@
 # Development handoff
 
+## 2026-11-14 — Static h,K tide landed; neutral byte identity restored, 38/38 pass
+
+Solver c7d5b71 supersedes the earlier G5 STOP. Continuation 3 bisection:
+shared extraction alone first differs at mode line 5 char 287; adding the
+default weight member changes nothing. Grid-only extraction reproduces the
+same mismatch, excluding assembly sums and jet_map allocation. Radial arrays
+are bit-identical; angular Dt/Dtt have 548/551 differing entries, max
+1.3500e-12/1.1835e-10, propagating into background jets (max 1.0323e-10).
+Cause: base stationary_f_mode_mod:107 sqrt(1-mu²) compiled with fused fmsub;
+extraction reused rounded mu² (fmul then fsub). Restored original result%mu
+statements plus VOLATILE owner at current :433/:454 restore grid-only bytes.
+Full prototype then differed only at line 10, Einstein defects. Its local
+metric_field=h_field copy changed product-rule rounding; pointer selection
+at stationary_metric_mod:219-249 retains K and the original common product
+statements, restoring the entire file. Falsifier checked: post-G5 cmp exit 0;
+SHA256 05910cbc6079107e088eb65c567fdaa1b885c3fc820895d612e8ac1a767b4b0b.
+Two base runs also byte-identical to that retained base; no re-pinning.
+
+G1 201/401 k2 .0738802973350683/.0738519332610004, relative errors
+-.014133%/-.052520% versus .0738907404656207; both pass .1%.
+Reference error increased once (observed order -1.89377); no claim of
+convergence to the exact value. Prior three-grid self-order 2.00941 retained;
+no new 801 run because 401 passes. G2 401 y(h,K)/tied
+.866171798983102/.813627237328418, relative errors +.02815%/+.01941%;
+G3 matching-radius difference .0170464% passes .03%.
+G4 band 1.38793e-14; angular h/K 4.8170e-14/5.3424e-9; Einstein diagonal
+1.12725e-11/1.81679e-4/7.24367e-4/7.24367e-4, all components in record/log.
+G5 13/13 plus byte identity; G6 full suite once 38/38, references untouched.
+Love2 extraction bit-identical in 288 scalar cases; Ricci text unchanged.
+Tidal/neutral/full wall .62/39.79/45.22 s, CPU .42/39.15/43.13 s; peak RSS
+67,239,936/848,101,376/847,429,632 bytes; every guard no swap growth.
+
+Accepted half density-response weight is tidal only, assumes nodal surface:
+solver :535-540 comments/refuses off-node with status/message; test asserts it.
+Fallback carries weight (test_static_tide:93), diagnostic reuses exterior b/a
+(:173). Six added production callables and one test-internal diagnostic have
+search + nearest-body evidence in static_tide_evidence/c3_commands.md;
+shared grid/assembly, geometry, Ricci, derivative and k2 bodies are single.
+Scope: GR, Omega=0, m=2, smooth N=1 table, fixed eight rays. Fallback pair,
+other compilers/architectures, rotation/crust/l!=2 not verified. Reopen the
+reference-error floor only for a new accuracy requirement; G1 already passes,
+so another sweep has no current acceptance payoff. Rebuilds/runs require the
+uncommitted profile_path.diff; remove it before commits, never edit the panel.
+Cleanup: removed owned build/build-base 21568/5572 KiB and named disposable
+outputs (Cont 61348->3404 KiB, Res 364->0); canonical base and compressed modes
+retained. Automatic review rejected the broad file glob; explicit disposable
+targets succeeded. Final SHA still base; no remaining test/grass processes,
+no swap growth, no new blob >1 MB (c3_cleanup.log).
+
+## 2026-11-14 — Static tide diagnosed and corrected; G5 byte identity STOP, no numerical landing
+
+Step 1: vacuum/interior tables for 201/401/801 in localise.log. y(R-)
+.8665436902/.8662952036/.8661990865 versus y(R+)
+.7970595022/.8316925328/.8489285936; error starts at R. Step 2 single
+discriminating switch: half-weight finite de source at aligned R. k2
+.0738802973351/.0738519332610/.0738448883316, self-convergence order
+2.00941; vacuum y(R+) .8656236694/.8659873587/.8660775981, order 2.01088.
+Cause in archived prototype: solve_static_tide:550-555 full interior source
+at surface, stationary_metric_mod:314-315 de response; centred stencil
+ope_eq_mod:272-275 crosses its jump. Background jets and match unchanged.
+Cure limited to static density-response weight and interior-only surface-y
+extraction; neutral stencil shared (base stationary_f_mode_mod:127-132),
+not separately diagnosed. G1-G3 corrected 401 pass: k2 -.05252%,
+y(h,K)/tied errors +.02815%/+.01941%, match-radius difference .01705%.
+Reference error increases once from 201; three-grid difference order is
+second order, so no claim of convergence to the exact value or background
+floor attribution. G4 Einstein RMS diagonals 1.096e-11/1.817e-4/7.244e-4/
+7.244e-4, band 1.517e-14; full components in cure_gates.log.
+G5 ctest 13/13 passed in 41.34 s, 40.10 s CPU, 846823424 bytes peak RSS,
+but single cmp differs at line 5 char 287: coefficient 41.55566461385484
+versus 41.55566461447005; background summary unchanged. Mandatory STOP;
+no G6 or attempt to fix identity, whose cause remains unverified.
+Records: records/neutral/static_tide.md (Continuation 2, 100 added lines),
+static_tide_evidence/{mode_identity.log,diagnosed_prototype.diff}.
+Base/candidate mode files zstd -T1 -10 compressed (878778/878695 bytes),
+MD5 round trips verified before originals removed. All guards no swap growth
+(3509.5 ->3501.5 MiB). Deleted owned build 14672 KiB, build-base 5564 KiB,
+library 992 KiB and runtime outputs 15956 KiB; logs and compressed modes kept.
+Production and tests restored to e87e283; archived patch apply-check passes;
+functions landed NONE; no parameter/reference/tolerance/path changes landed.
+Read-only independent equation audit found no inconsistency on registered
+grids; fallback diagnostic-weight omission noted, unreached and unfixed after
+STOP. Even grids, bitwise Love2, full integration regressions unverified.
+Reopen only with authority for the neutral identity diagnosis; another tidal
+refinement cannot clear the required byte comparison. No jobs remain.
+
+## 2026-11-14 — Static tide first-order cause: finite surface-source endpoint
+
+One switch only: halve de=dp/cs2 at the aligned surface node. Across
+201/401/801, k2 .0738802973351/.0738519332610/.0738448883316;
+successive-difference order 2.00941 (was approximately one). Exact vacuum
+y(R+) .8656236694/.8659873587/.8660775981, order 2.01088.
+Source: prototype solve_static_tide:548-557, stationary_metric_mod:312-313;
+centred derivative ope_eq_mod:272-275 straddles a finite (e+p)/cs2 jump.
+Background jets and extraction unchanged, excluding B/C as this O(DS) cause.
+Branch (i) permits tidal-only cure; stop other switches. Raw surface-node y
+still contaminated, so surface extraction needs interior stencils clear of
+the endpoint. Neutral shares the centred stencil (same grid helper:466-472,
+call:108-109, assembly:746-748); report-only, no neutral diagnosis run.
+Evidence: static_tide_evidence/source_average.log and instrument diff.
+Production prototype remains uncommitted pending registered gates.
+
+## 2026-11-14 — Static tide continuation: error localised at the surface
+
+Owner authorised Continuation 2; supersedes the previous no-801 stop.
+Prototype reapplied, uncommitted. Three-grid profiles in
+records/neutral/static_tide_evidence/localise.log: 201/401/801 k2
+.07835972648/.07607451359/.07495191636. Interior-only y(R-)
+.8665436902/.8662952036/.8661990865, exact .8659280276; exterior-fit
+y(R+) .7970595022/.8316925328/.8489285936. Jump halves: -.0694842,
+-.0346027,-.0172705. Vacuum h relative defect <=4.6822e-5; nested interior
+differences approximately second order away from R; onset at R. Full vacuum
+and nested-node tables retained, including subcell positions. Source endpoint,
+background jets and extraction remain candidates; no cause claimed yet.
+Cheapest next switch: half-weight the finite surface de=dp/cs2 term, with
+stencils/background/matching unchanged. Estimate <.6 GiB; measured .79 s,
+.62 s CPU, 131629056 bytes peak RSS, zero swap growth. Base relativistic
+fixture passed; mode saved in Cont/neutral_relativistic.base.dat for G5.
+Shared neutral stencil and reference outputs remain unchanged; no G5/G6 verdict.
+
+## 2026-11-14 — Static tide stage 2 stopped: surface-y discriminator fails; no numerical code landed
+
+Accepted tt+r-theta h,K prototype, GR N=1 K=100, epsilon_bar=.144384,
+eight rays, direct sphere then converged r_ratio=1 rotation_solver. Definitive
+instrument: records/neutral/static_tide_evidence/tidal_harness_fixed.log:89-100.
+201 -> 401 k2 .07835972648 -> .07607451359 (+6.0481% -> +2.9554%); observed
+error order 1.03312. G1 fails 1e-3. G2 revised by dispatcher to surface y:
+401 h,K .8629179366 vs .8659280276 (0.3476% low), tied .8103752803 vs
+.8134693705 (0.3804% low); both fail 3e-3. G3 passes: matching radii differ
+1.65875e-4 relative. Branch (c): no 801, G5 or G6; no identity/reference claim.
+401 scaled Einstein RMS diagonals (tt,rr,theta,phi) =
+(1.082e-11,.0070076,.0059773,.0059773); r-theta 4.997e-13, band 1.530e-14;
+condition estimate rcond 3.288e-7. All components in log:91-94. TOV y
+.8659938182; moment_inertia y .8727915937 (report only). No physics cause
+diagnosed; surface stencils and background error remain candidates. Reopen
+only with authority for that diagnosis; an assumed first-order 801 projection
+still misses the k2 bar by about 15 times, so another refinement is not justified.
+Harness failure fixed only in the archived test: persistent radial quadrature
+weights (spin_workspace_mod:47,106-133) retained size 201 on switching to 401;
+the instrument now clears them and CTest requires the final success summary
+because legacy STOP returned zero. Definitive run .65 s wall, .48 s total CPU,
+70,221,824 bytes peak RSS; zero swap growth. Record: records/neutral/static_tide.md.
+Complete reproducible prototype archived as static_tide_evidence/prototype.diff,
+checked by git apply --check; production/test sources restored, functions added
+to HEAD: none. The mandatory live-checkout output-path scratch patch is separate
+as profile_path.diff and never landed. No symbolic or independent derivation
+audit, rotation, crust, other l/m or neutral benchmark-gap work performed.
+Owned build artifacts removed after recording: build 14696 KiB, build-base
+5484 KiB, bin/libgrass.a 988 KiB; rebuild instructions and patch retained.
+
 ## 2026-11-14 — Static tide: first-order error caused at the surface node; cured k2 -0.053 % at 401; landing blocked by neutral byte mismatch
 
 Lane worktree /Users/horay/ptmp/GRASS-statictide-20261114, commits 7bdef3a, 801a8a4,

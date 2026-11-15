@@ -1,0 +1,67 @@
+tests/neutral/test_stationary_metric.f90:4:  use stationary_metric_mod, only: stationary_point, prepare_stationary_point, stationary_response, linearized_ricci
+tests/neutral/test_stationary_metric.f90:20:    call prepare_stationary_point(r,mu,potentials,Omega,m,0._wp,0._wp,0._wp,point,status)
+tests/neutral/test_stationary_metric.f90:28:    call stationary_response(point,m,[0._wp,0._wp,0._wp],field,zero,equations,velocity,huu,tr,status)
+tests/neutral/test_stationary_metric.f90:34:    call prepare_stationary_point(r,mu,potentials,Omega,m,0.02_wp,0.001_wp,0.1_wp,point,status)
+tests/neutral/test_stationary_metric.f90:36:    call stationary_response(point,m,[f,field(2),field(3)],field,zero,equations,velocity,huu,tr,status, &
+tests/neutral/test_stationary_metric.f90:56:  call prepare_stationary_point(r,mu,potentials,Omega,m,0.02_wp,0.001_wp,0.1_wp,point,status)
+tests/neutral/test_stationary_metric.f90:60:  call stationary_response(point,m,field(1:3),field,L_field,equations,velocity,huu,tr,status, &
+tests/neutral/test_stationary_metric.f90:73:  call prepare_stationary_point(0._wp,mu,potentials,Omega,3,0._wp,0._wp,0._wp,point,status)
+tests/neutral/test_stationary_metric.f90:75:  call prepare_stationary_point(r,1._wp,potentials,Omega,3,0._wp,0._wp,0._wp,point,status)
+tests/neutral/test_stationary_metric.f90:77:  call prepare_stationary_point(r,mu,potentials,0._wp,3,0._wp,0._wp,0._wp,point,status)
+tests/neutral/test_stationary_metric.f90:79:  call prepare_stationary_point(r,mu,potentials,Omega,3,-1._wp,0._wp,0._wp,point,status)
+tests/neutral/test_stationary_metric.f90:81:  call prepare_stationary_point(r,mu,potentials,Omega,3,0.02_wp,0.001_wp,0._wp,point,status)
+tests/neutral/test_stationary_metric.f90:83:  call prepare_stationary_point(r,mu,potentials,Omega,3,0.02_wp,0.001_wp,-0.1_wp,point,status)
+tests/neutral/test_stationary_metric.f90:85:  call prepare_stationary_point(r,mu,potentials,Omega,3,0.02_wp,0.001_wp,0.1_wp,point,status)
+tests/neutral/test_stationary_metric.f90:86:  call stationary_response(point,4,zero(1:3),zero,zero,equations,velocity,huu,tr,status)
+tests/neutral/test_stationary_metric.f90:88:  call stationary_response(point,3,zero(1:3),zero,zero,equations,velocity,huu,tr,status,velocity_gradient=velocity_gradient)
+tests/neutral/test_stationary_metric.f90:91:  call stationary_response(point,3,zero(1:3),field,zero,equations,velocity,huu,tr,status)
+tests/neutral/test_stationary_metric.f90:93:  call prepare_stationary_point(r,mu,potentials,1.e-9_wp,2,0.02_wp,0.001_wp,0.1_wp,point,status)
+tests/neutral/test_stationary_metric.f90:96:  call prepare_stationary_point(r,mu,potentials,Omega,3,0._wp,0._wp,0._wp,point,status)
+tests/neutral/test_stationary_metric.f90:119:    call linearized_ricci(point,h,dh,ddh,ricci)
+tests/neutral/test_stationary_metric.f90:148:    call prepare_stationary_point(rr,cos(theta),q,Omega,m,0.02_wp,0.001_wp,0.1_wp,sample,info)
+tests/neutral/test_stationary_metric.f90:150:    call stationary_response(sample,m,h(1:3),h,ll,equations,v,hh,tt,info)
+src/tool/lapack_interfaces_mod.f90:12:    subroutine dgbtrf(m,n,kl,ku,ab,ldab,ipiv,info)
+src/tool/lapack_interfaces_mod.f90:16:    end subroutine dgbtrf
+src/tool/lapack_interfaces_mod.f90:18:    subroutine dgbtrs(trans,n,kl,ku,nrhs,ab,ldab,ipiv,b,ldb,info)
+src/tool/lapack_interfaces_mod.f90:24:    end subroutine dgbtrs
+tests/neutral/physical_f_mode_driver.f90:6:  use stationary_f_mode_mod, only: physical_mode,solve_stationary_f_mode,write_stationary_f_mode
+tests/neutral/physical_f_mode_driver.f90:59:    call solve_stationary_f_mode(m_mode,j_max,k_max,reference_coefficients,0.3_wp,result)
+tests/neutral/physical_f_mode_driver.f90:61:    call solve_stationary_f_mode(m_mode,j_max,k_max,empty_reference,0.3_wp,result)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:5:  use stationary_metric_mod, only: stationary_point, prepare_stationary_point, stationary_response
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:13:  use lapack_interfaces_mod, only: dgbtrf, dgbtrs, dgbmv
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:16:  public :: physical_mode, solve_stationary_f_mode, write_stationary_f_mode
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:38:  subroutine solve_stationary_f_mode(m_mode, j_max, k_max, reference_coefficients, min_overlap, result)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:153:      call field_jets(background(field,:,:), Dr, Drr, Dt0, Dtt0, jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:174:        call prepare_stationary_point(result%r(i), result%mu(j), q, Omega_e, m_mode, e(i,j), p(i,j), &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:192:      call field_jets(trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:209:            call stationary_response(points(i,j), m_mode, zero(1:3), hj, lj, equations, velocity, hh, tt, status)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:232:          call stationary_response(points(i,j), m_mode, uj, zero, zero, equations, velocity, hh, tt, status)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:253:    call dgbtrf(n, n, band, band, factors, 3*band+1, piv, info)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:261:      call dgbtrs('N', n, band, band, nt, factors, 3*band+1, piv, rhs, n, info)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:281:      call field_jets(h_trial(:,:,k), Dr, Drr, Dt, Dtt, hc_jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:282:      call field_jets(L_trial(:,:,k), Dr, Drr, Dt, Dtt, L_jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:287:          call stationary_response(points(i,j), m_mode, trial_jets(1:3,i,j,k), hc_jets(:,i,j), L_jets(:,i,j), &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:316:    call field_jets(result%h, Dr, Drr, Dt, Dtt, hc_jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:317:    call field_jets(result%Lhat, Dr, Drr, Dt, Dtt, L_jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:318:    call field_jets(result%delta_U, Dr, Drr, Dt, Dtt, jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:325:        call stationary_response(points(i,j), m_mode, jets(1:3,i,j), hc_jets(:,i,j), L_jets(:,i,j), &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:357:  end subroutine solve_stationary_f_mode
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:399:      call field_jets(h_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:401:      call field_jets(L_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:430:        call prepare_stationary_point(rr, mu(j), q, Omega_e, m_mode, ep, pres, c2, point, status)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:450:          call stationary_response(point, m_mode, uj(1:3), hj, lj, equations, velocity, hh, tt, status, &
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:532:  subroutine field_jets(f, Dr, Drr, Dt, Dtt, jets)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:543:  end subroutine field_jets
+src/core/sphere_mod.f90:36:      call TOV(s, r_is_gp, lambda_gp, nu_gp, e_d_gp, r_is_final, r_final, m_final, k2)
+src/neutral/neutral_constraint_mod.f90:5:  use stationary_f_mode_mod, only: physical_mode, solve_stationary_f_mode, write_stationary_f_mode
+src/neutral/neutral_constraint_mod.f90:81:      call solve_stationary_f_mode(neutral_m, neutral_j_max+1, neutral_k_max+1, embedded, &
+src/neutral/neutral_constraint_mod.f90:91:    call solve_stationary_f_mode(neutral_m, neutral_j_max, neutral_k_max, reference_coefficients, &
+tests/unit/test_tov_love.f90:28:      call TOV(run, r_is_gp, lambda_gp, nu_gp, e_d_gp, r_is_final, r_final, m_final, k2)
+src/neutral/nonaxisymmetric/stationary_metric_mod.f90:8:  public :: stationary_point, prepare_stationary_point, stationary_response, linearized_ricci
+src/neutral/nonaxisymmetric/stationary_metric_mod.f90:23:  subroutine prepare_stationary_point(r, mu, potentials, Omega, m_mode, e, p, cs2, point, status)
+src/neutral/nonaxisymmetric/stationary_metric_mod.f90:162:  end subroutine prepare_stationary_point
+src/neutral/nonaxisymmetric/stationary_metric_mod.f90:164:  subroutine stationary_response(point, m_mode, delta_U, h_field, L_field, equations, velocity, h_uu, &
+src/neutral/nonaxisymmetric/stationary_metric_mod.f90:286:    call linearized_ricci(point, h, dh, ddh, ricci)
+src/neutral/nonaxisymmetric/stationary_metric_mod.f90:289:  end subroutine stationary_response
+src/neutral/nonaxisymmetric/stationary_metric_mod.f90:291:  pure subroutine linearized_ricci(point, h, dh, ddh, ricci)
+src/neutral/nonaxisymmetric/stationary_metric_mod.f90:335:  end subroutine linearized_ricci

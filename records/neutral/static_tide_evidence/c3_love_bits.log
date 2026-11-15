@@ -1,0 +1,20 @@
+Love2 bit-identical scalar cases: 288
+        0.07 real         0.00 user         0.00 sys
+             6455296  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 633  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                  12  involuntary context switches
+            44425480  instructions retired
+            17172081  cycles elapsed
+             2097632  peak memory footprint
+GUARD peak_tree_KiB=1712 swap_start_MiB=3501.50 swap_end_MiB=3501.50

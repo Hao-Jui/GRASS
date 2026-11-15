@@ -1,0 +1,18 @@
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:17:    static_tide_result, solve_static_tide, match_static_tide_exterior
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:497:  subroutine solve_static_tide(i_out, i_match, tied, result, equation_pair)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:591:      call match_static_tide_exterior(stellar_mass, radius, areal_r(i), y(i), result%k2(k), status)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:631:  end subroutine solve_static_tide
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:633:  subroutine match_static_tide_exterior(mass, radius, r_match, y, k2, status)
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:654:  end subroutine match_static_tide_exterior
+tests/neutral/test_static_tide.f90:12:  use stationary_f_mode_mod, only: static_tide_result, solve_static_tide, match_static_tide_exterior
+tests/neutral/test_static_tide.f90:30:  call match_static_tide_exterior(0._wp,1._wp,1._wp,2._wp,matched,status)
+tests/neutral/test_static_tide.f90:32:  call match_static_tide_exterior(1._wp,2._wp,3._wp,2._wp,matched,status)
+tests/neutral/test_static_tide.f90:34:  call match_static_tide_exterior(1._wp,7._wp,6._wp,2._wp,matched,status)
+tests/neutral/test_static_tide.f90:36:  call match_static_tide_exterior(1._wp,7._wp,8._wp,nan,matched,status)
+tests/neutral/test_static_tide.f90:41:    call match_static_tide_exterior(cc,1._wp,1._wp,yy,matched,status)
+tests/neutral/test_static_tide.f90:73:    call solve_static_tide(i_out,i_match,.false.,tide)
+tests/neutral/test_static_tide.f90:76:      call solve_static_tide(i_out,i_match,.false.,tide,equation_pair=2)
+tests/neutral/test_static_tide.f90:87:    call solve_static_tide(i_out,i_match,.true.,tied)
+tests/neutral/test_static_tide.f90:109:    call solve_static_tide(0,i_match,.false.,invalid)
+tests/neutral/test_static_tide.f90:111:    call solve_static_tide(i_out,[2,i_out],.false.,invalid)
+tests/neutral/test_static_tide.f90:114:    call solve_static_tide(i_out,i_match,.false.,invalid)

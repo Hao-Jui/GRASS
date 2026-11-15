@@ -1,0 +1,28 @@
+[  0%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90.o
+[  0%] Linking Fortran static library libgrass_ci.a
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+[ 96%] Built target grass_ci_lib
+[100%] Linking Fortran executable physical_f_mode_driver
+[100%] Built target physical_f_mode_driver
+        2.05 real         1.79 user         0.18 sys
+           220135424  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               50985  page reclaims
+                2737  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  28  signals received
+                 224  voluntary context switches
+                1657  involuntary context switches
+            76950876  instructions retired
+            37376947  cycles elapsed
+             2769376  peak memory footprint
+GUARD peak_tree_KiB=227168 swap_start_MiB=3501.50 swap_end_MiB=3501.50

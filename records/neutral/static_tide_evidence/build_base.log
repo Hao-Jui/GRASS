@@ -1,0 +1,75 @@
+[  6%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/precision_mod.f90.o
+[  6%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/tool/lapack_interfaces_mod.f90.o
+[  9%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/tool/ad_mod.f90.o
+[  9%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/bh_toroid/core_mod.f90.o
+[ 12%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/tool/cheb_mod.f90.o
+[ 16%] Building Fortran object CMakeFiles/grass_ci_lib.dir/tests/CI/para_panel.f90.o
+[ 16%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/tool/nag_compat_mod.f90.o
+[ 19%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/tool/spectral_hub_mod.f90.o
+[ 19%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/restart_format_mod.f90.o
+[ 19%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/tool/brent_mod.f90.o
+[ 19%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/neutral/neutral_result_mod.f90.o
+[ 22%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/tool/spline_mod.f90.o
+[ 22%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/theory/spin_derivatives_mod.f90.o
+[ 22%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/ope_eq_mod.f90.o
+[ 25%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/tool/donutization_mod.f90.o
+[ 29%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/theory/gh_moments_mod.f90.o
+[ 32%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/theory/spin_workspace_mod.f90.o
+[ 35%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/theory/relaxation_mod.f90.o
+[ 38%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/bh_toroid/updates_mod.f90.o
+[ 41%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/eos_mod.f90.o
+[ 45%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/miscellaneous_mod.f90.o
+[ 45%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/tool/toolkit_mod.f90.o
+[ 48%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/theory/rotational_law_mod.f90.o
+[ 48%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/neutral/nonaxisymmetric/energy_projection_mod.f90.o
+[ 51%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/neutral/nonaxisymmetric/f_mode_continuation_mod.f90.o
+[ 54%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/neutral/nonaxisymmetric/stationary_metric_mod.f90.o
+[ 58%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/constraint_mod.f90.o
+[ 58%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/grid_mod.f90.o
+[ 61%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/theory/spin_relaxation_mod.f90.o
+[ 64%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/neutral/nonaxisymmetric/trial_functions_mod.f90.o
+[ 64%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/sphere_mod.f90.o
+[ 67%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/set_disk.f90.o
+[ 70%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/bh_toroid/solver_mod.f90.o
+[ 70%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/tool/exporter_mod.f90.o
+[ 70%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/theory/spin_updates_mod.f90.o
+[ 74%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/regrid_mod.f90.o
+[ 77%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/theory/spin_integration_mod.f90.o
+[ 77%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/analysis_mod.f90.o
+[ 77%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90.o
+[ 77%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/theory/rotation_solver_mod.f90.o
+[ 80%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/shoot_solver_1d_hc_mod.f90.o
+[ 83%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/utilities/scalar_burning_mod.f90.o
+[ 83%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/shoot_solver_1d_r_ratio_mod.f90.o
+[ 87%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/starting_model_mod.f90.o
+[ 87%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/utilities/MRcurve_mod.f90.o
+[ 90%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/neutral/neutral_constraint_mod.f90.o
+[ 93%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/core/shoot_solver_2d_mod.f90.o
+[ 96%] Building Fortran object CMakeFiles/grass_ci_lib.dir/src/utilities/shoot_mod.f90.o
+[ 96%] Linking Fortran static library libgrass_ci.a
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+[ 96%] Built target grass_ci_lib
+[ 96%] Building Fortran object tests/CMakeFiles/physical_f_mode_driver.dir/neutral/physical_f_mode_driver.f90.o
+[100%] Linking Fortran executable physical_f_mode_driver
+[100%] Built target physical_f_mode_driver
+       10.61 real        16.72 user         1.89 sys
+           217120768  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              656054  page reclaims
+               13206  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 316  signals received
+                 618  voluntary context switches
+                6979  involuntary context switches
+            57498548  instructions retired
+            21528579  cycles elapsed
+             2802144  peak memory footprint

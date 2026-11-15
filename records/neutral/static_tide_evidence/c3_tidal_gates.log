@@ -1,0 +1,129 @@
+UpdateCTestConfiguration  from :/Users/horay/ptmp/GRASS-statictide-20261114/build/DartConfiguration.tcl
+Test project /Users/horay/ptmp/GRASS-statictide-20261114/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added setup test neutral_polytrope_table required by fixture NeutralEOS
+Added setup test create_output_dirs required by fixture OutputDirs
+Added 2 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 23
+    Start 23: neutral_polytrope_table
+
+23: Test command: /Users/horay/ptmp/GRASS-statictide-20261114/build/tests/neutral_polytrope_table "/Users/horay/ptmp/GRASS-statictide-20261114/tests/neutral/N1_polytrope.nml"
+23: Working Directory: /Users/horay/ptmp/GRASS-statictide-20261114/eos/Polytrope
+23: Test timeout computed to be: 10000000
+23: ======================================================================
+23: POLYTROPIC EOS TABLE GENERATOR
+23: ======================================================================
+23: 
+23: EOS Parameters:
+23:   Polytropic index (Gamma)    :    2.000
+23:   K (geometric units)         :      100.000000000
+23:   K (length    units)         :      100.000000000
+23: 
+23: Grid Parameters:
+23:   Density range               :  1.000E+03 to  1.000E+16 g/cm^3
+23:   Number of points            :    10001
+23: 
+23: Output:
+23:   Filename                    : neutral_N1_K100.dat
+23:   Columns: eps/rho_uni, P/prs_uni, h, n_B
+23: 
+23: Generating table...
+23: 
+23: Table generation completed successfully!
+23: ======================================================================
+1/3 Test #23: neutral_polytrope_table ..........   Passed    0.02 sec
+test 26
+    Start 26: create_output_dirs
+
+26: Test command: /opt/homebrew/bin/cmake "-E" "make_directory" "/Users/horay/ptmp/GRASS-statictide-20261114/Cont" "/Users/horay/ptmp/GRASS-statictide-20261114/Res"
+26: Working Directory: /Users/horay/ptmp/GRASS-statictide-20261114/build/tests
+26: Test timeout computed to be: 10000000
+2/3 Test #26: create_output_dirs ...............   Passed    0.02 sec
+test 24
+    Start 24: test_static_tide
+
+24: Test command: /Users/horay/ptmp/GRASS-statictide-20261114/build/tests/test_static_tide
+24: Working Directory: /Users/horay/ptmp/GRASS-statictide-20261114
+24: Environment variables: 
+24:  OMP_NUM_THREADS=1
+24:  VECLIB_MAXIMUM_THREADS=1
+24:  OPENBLAS_NUM_THREADS=1
+24: Test timeout computed to be: 240
+24: STATIC_SOURCE_WEIGHT    5.000000000000000E-01
+24:   
+24:  # EOS: neutral_N1_K100                                                                                                                 
+24:  EOS data is in with log(h_min) =   3.2396307858556822E-013
+24:   
+24:  Configurating spherical guess ...
+24:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+24:     |         1       16.95000       14.04874        1.39987        0.07670
+24:     |         2       17.10255       14.15486        1.40022        0.07389
+24:     |         3       11.99818       14.15486        1.40022        0.07389
+24: STATIC_INPUT GR Omega=0 m=2 fields=h,K; SDIV MDIV rays out match pair:    201     9     8   141   121   131     1   1.443840000000000E-01   1.000000000000000E+00
+24: STATIC_TOV k2 y:    7.388595184562595E-02   8.659938181776669E-01
+24: STATIC_BAND status rcond: 0   6.583139704953131E-07
+24: STATIC_RESULT SDIV C k2(2) y relative_error:   201   1.461086375017946E-01   7.388029733506830E-02   7.389394211104598E-02   8.662634430704624E-01  -1.413320598304679E-04
+24: STATIC_PROFILE h K band_residual:    1.370771544618859E-14   1.514319294398525E-09   9.126293009286488E-15
+24: STATIC_EINSTEIN_RMS row 1   2.993763318946834E-12   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00
+24: STATIC_EINSTEIN_RMS row 2   0.000000000000000E+00   5.807077224469035E-04   2.066195890643398E-13   1.051375397784969E-13
+24: STATIC_EINSTEIN_RMS row 3   0.000000000000000E+00   2.067193276188862E-13   1.385772338951519E-03   8.029449620246469E-16
+24: STATIC_EINSTEIN_RMS row 4   0.000000000000000E+00   1.049944752249843E-13   9.376133498795230E-16   1.385772338955435E-03
+24: STATIC_TIED SDIV y k2(2):   201   8.137018363052393E-01   8.249910109146272E-02   8.803918730773158E-02
+24: STATIC_CPU_SECONDS     0.144086
+24: STATIC_RESET_QUADRATURE old new sizes:    201   401
+24:   
+24:  # EOS: neutral_N1_K100                                                                                                                 
+24:  EOS data is in with log(h_min) =   3.2396307858556822E-013
+24:   
+24:  Configurating spherical guess ...
+24:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+24:     |         1       16.95000       14.04874        1.39987        0.07670
+24:     |         2       17.10255       14.15486        1.40022        0.07389
+24:     |         3       11.99818       14.15486        1.40022        0.07389
+24: STATIC_INPUT GR Omega=0 m=2 fields=h,K; SDIV MDIV rays out match pair:    401     9     8   281   241   261     1   1.443840000000000E-01   1.000000000000000E+00
+24: STATIC_TOV k2 y:    7.388595184562595E-02   8.659938181776669E-01
+24: STATIC_BAND status rcond: 0   3.287552503922174E-07
+24: STATIC_RESULT SDIV C k2(2) y relative_error:   401   1.461233326754653E-01   7.385193326100044E-02   7.386452237155615E-02   8.661717989831016E-01  -5.251971272141054E-04
+24: STATIC_PROFILE h K band_residual:    4.817027420216489E-14   5.342377243724772E-09   1.387926188849916E-14
+24: STATIC_EINSTEIN_RMS row 1   1.127251863247198E-11   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00
+24: STATIC_EINSTEIN_RMS row 2   0.000000000000000E+00   1.816791063055128E-04   4.439036576731641E-13   2.690156155613858E-13
+24: STATIC_EINSTEIN_RMS row 3   0.000000000000000E+00   4.438881084047058E-13   7.243669600717241E-04   7.976302884840761E-16
+24: STATIC_EINSTEIN_RMS row 4   0.000000000000000E+00   2.689754100095150E-13   9.267358275767653E-16   7.243669600677558E-04
+24: STATIC_TIED SDIV y k2(2):   401   8.136272373284175E-01   8.247043936764351E-02   8.801006202322240E-02
+24: STATIC_OBSERVED_ORDER   -1.893770260414444E+00
+24: STATIC_CPU_SECONDS     0.240093
+24: STATIC_MOMENT_INERTIA y relative_error:    8.727915936858661E-01   7.926254682738332E-03
+24:   static_tide: 26 passed, 0 failed
+3/3 Test #24: test_static_tide .................   Passed    0.56 sec
+
+The following tests passed:
+	neutral_polytrope_table
+	create_output_dirs
+	test_static_tide
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   0.60 sec
+        0.62 real         0.40 user         0.02 sys
+            67239936  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                5640  page reclaims
+                 575  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  13  voluntary context switches
+                 505  involuntary context switches
+           110640293  instructions retired
+            57633713  cycles elapsed
+             3654160  peak memory footprint
+GUARD peak_tree_KiB=78432 swap_start_MiB=3501.50 swap_end_MiB=3501.50

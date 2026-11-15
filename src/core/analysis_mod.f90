@@ -227,6 +227,7 @@ contains
 end subroutine mass_radius
 
 subroutine solution_properties()
+  use sphere_mod, only: k2_from_surface_y
   use eos_mod, only: p_at_e_dual, pressure_derivative_n
   use para_mod, only: wp, SDIV, MDIV, s_gp, s_e, &
                       gama, rho, alpha, ww, omg, sphi, enthalpy, &
@@ -249,7 +250,7 @@ subroutine solution_properties()
   real(wp), dimension(SDIV) :: susceptibility, suscep_slope
   real(wp), dimension(SDIV,MDIV) :: rho_0
   character(128) :: profile_file, mphi_str, B_str, M_str, sdiv_str, mdiv_str
-  real(wp) :: moi_love(2), cc, yy, dom
+  real(wp) :: moi_love(2), cc, yy
   logical :: use_scalar ! local snapshot of the flag
   real(wp), dimension(SDIV)  :: gamj, schwarz, gg, BV
   real(wp) :: delt = 0.005
@@ -303,11 +304,7 @@ subroutine solution_properties()
 
   cc = (mass/MSUN*l_uni) / (r_circ/1.e5_wp)
   yy = moi_love(2)
-  dom = 2.0_wp * cc * (6.0_wp - 3.0_wp * yy + 3.0_wp * cc * (5.0_wp * yy - 8.0_wp)) &
-      + 4.0_wp * cc**3 * (13.0_wp - 11.0_wp * yy + cc * (3.0_wp * yy - 2.0_wp) + 2.0_wp * cc**2 * (1.0_wp + yy)) &
-      + 3.0_wp * (1.0_wp - 2.0_wp * cc)**2 * (2.0_wp * cc * (yy - 1.0_wp) - yy + 2.0_wp) * log(1.0_wp - 2.0_wp * cc)
-  Love2 = 8.0_wp / 5.0_wp * cc**5 * (1.0_wp - 2.0_wp * cc)**2 * (2.0_wp * cc * (yy - 1.0_wp) - yy + 2.0_wp) &
-        / dom * 2.0_wp / cc**(2*2+1) / real(2*2-1, wp)
+  Love2 = k2_from_surface_y(cc, yy) * 2.0_wp / cc**(2*2+1) / real(2*2-1, wp)
 contains
   subroutine radial_configuration()
     use para_mod, only: mass_0, eos_file
