@@ -30,14 +30,16 @@ add_test(NAME test_regression_gate
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
 set(NEUTRAL_TESTS test_neutral_trial_functions test_neutral_energy_projection
-  test_neutral_continuation test_neutral_derivatives test_stationary_metric)
+  test_neutral_continuation test_neutral_derivatives test_stationary_metric
+  test_axisymmetric_fluid_rows)
 foreach(test ${NEUTRAL_TESTS})
   add_executable(${test} neutral/${test}.f90)
   target_link_libraries(${test} test_utils grass_ci_lib)
   add_test(NAME ${test} COMMAND ${test})
 endforeach()
 add_executable(test_neutral_dispatch neutral/test_neutral_dispatch.f90)
-set_tests_properties(test_stationary_metric PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+set_tests_properties(test_stationary_metric test_axisymmetric_fluid_rows PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 add_executable(physical_f_mode_driver neutral/physical_f_mode_driver.f90)
 target_link_libraries(physical_f_mode_driver grass_ci_lib)
 target_link_libraries(test_neutral_dispatch grass_ci_lib)

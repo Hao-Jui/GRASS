@@ -44,6 +44,7 @@ set(NEUTRAL_SOURCES
   src/neutral/nonaxisymmetric/energy_projection_mod.f90
   src/neutral/nonaxisymmetric/f_mode_continuation_mod.f90
   src/neutral/nonaxisymmetric/stationary_metric_mod.f90
+  src/neutral/axisymmetric/axisymmetric_fluid_rows_mod.f90
   src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
   src/neutral/neutral_constraint_mod.f90)
 set(GRASS_COMMON_SOURCES ${CORE_SOURCES} ${TOOL_SOURCES} ${THEORY_SOURCES}

@@ -88,6 +88,7 @@ SOURCES := \
   $(SRC_NEUTRAL)/nonaxisymmetric/energy_projection_mod.f90 \
   $(SRC_NEUTRAL)/nonaxisymmetric/f_mode_continuation_mod.f90 \
   $(SRC_NEUTRAL)/nonaxisymmetric/stationary_metric_mod.f90 \
+  $(SRC_NEUTRAL)/axisymmetric/axisymmetric_fluid_rows_mod.f90 \
   $(SRC_NEUTRAL)/nonaxisymmetric/stationary_f_mode_mod.f90 \
   $(SRC_NEUTRAL)/neutral_constraint_mod.f90 \
   $(SRC_CORE)/shoot_solver_2d_mod.f90 \

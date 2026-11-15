@@ -46,7 +46,7 @@ Run individually: `./build/tests/test_<name>`.
 
 ### Neutral components (`tests/neutral/`)
 
-Run `ctest --test-dir build -R 'test_neutral_|test_stationary_metric' --output-on-failure` or
+Run `ctest --test-dir build -R 'test_neutral_|test_stationary_metric|test_axisymmetric_fluid_rows' --output-on-failure` or
 `make test-neutral`. These programs link the same CI library as existing tests;
 the standard unit target and CI include them.
 
@@ -57,9 +57,10 @@ the standard unit target and CI include them.
 | `test_neutral_continuation` | Signed generalized eigenvalue, physical weighted normalization/overlap, untracked null rejection, dependent trials, complex pairs and branch loss |
 | `test_neutral_derivatives` | Existing stencil on spherical nonradial data for uniform, Legendre and Chebyshev grids, including the small-grid path; repeated initialization, resized sound-speed storage and repeated cleanup |
 | `test_stationary_metric` | 69 checks: Newtonian harmonics m=2..5, flat/curved conformal Ricci identity, canonical Euler inversion, analytic velocity gradients, normalization and invalid/resonant inputs |
+| `test_axisymmetric_fluid_rows` | 54 checks: m=0 fluid rows (record m0_general_omega.md:124-131) against the Wolfram reference `tests/reference/axisymmetric_fluid_rows.ref` (`wolfram/egal_m0_fluid_rows.wl`) at complex s; s=0 reduction to the scaled paper rows with h from potential variations; flipped-dragging and dropped-flux discriminators; nonrotating and near-zero-density points; NaN/Inf refusal |
 | `test_neutral_dispatch` | Active 2D requests and refusals; RP neutrality unavailable; complete HC shooting ignores inactive neutral settings and matches ordinary HC output exactly; malformed, wrong-EOS, wrong-m, zero and nonfinite continuation references |
 
-These component checks total 385 numerical assertions plus dispatch, reference
+These component checks total 439 numerical assertions plus dispatch, reference
 validation and inactive-neutral HC regressions. Physical benchmarks run separately:
 
 ```sh

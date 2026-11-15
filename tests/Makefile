@@ -12,7 +12,8 @@ INTEG_TESTS := test_gr_uniform test_gr_constj test_gr_uryu test_st_uniform test_
 RESTART_TEST := test_restart
 SHELL_TESTS := test_regression_gate
 NEUTRAL_TESTS := test_neutral_trial_functions test_neutral_energy_projection \
-  test_neutral_continuation test_neutral_derivatives test_stationary_metric
+  test_neutral_continuation test_neutral_derivatives test_stationary_metric \
+  test_axisymmetric_fluid_rows
 
 .PHONY: unit integration sanitizer $(SHELL_TESTS)
 .NOTPARALLEL: integration
