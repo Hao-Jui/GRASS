@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-15 — Owner ruling: IL full-GR formulation excludes zero frequency and the neutral point
+
+Owner: zero frequency is not the regime of interest for the IL92-based full-GR
+QNM formulation; the neutral point is handled by the neutral solver
+(src/neutral), not by the IL formulation. Contract target range amended
+(records/qnm/fullgr_contract.md). Consequence: lane B's pole at the Newtonian
+m=2 neutral point (sigma = 2 Omega) and the s -> 0 singularity are outside the
+formulation's range by ruling, not defects to design around. The inertial
+window 0 < |sigma| < kappa/gamma remains a restriction for nonzero-frequency
+modes; whether f/p branches enter it at finite rotation is still UNVERIFIED.
+
 ## 2026-11-15 — Full-GR QNM lane G landed: Lorenz gauge retained; coupled symbol degenerates exactly where IL Q(k,k) = 0
 
 Lane G (Codex sol xhigh, brief_fullgr_gauge_sol_20261115.md), commits 2522889,

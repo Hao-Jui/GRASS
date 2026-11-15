@@ -45,7 +45,9 @@ on a smooth surface with nonzero effective gravity (mass-shedding cusp
 excluded). Outgoing radiation at infinity.
 Target frequency range for "nonsingular": complex omega of the f- and p-mode
 branches for |m| <= 5 and the m=0 quasi-radial branch, from zero rotation to
-mass shedding, including the inertial-frame neutral point omega -> 0 (m != 0).
+mass shedding. Owner ruling 2026-11-15: zero frequency is not a regime of
+interest for this formulation; the neutral point (omega -> 0) is handled by
+the neutral solver (src/neutral), not by the IL formulation.
 Nonsingularity is stated as exact local criteria; where a branch's position
 relative to them is not available in closed form it is labelled UNVERIFIED.
 
