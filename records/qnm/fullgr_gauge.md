@@ -168,7 +168,7 @@ law requiring rigid rotation/A=0; a nonzero pure-gauge energy. All absent.
 Scope: H,K,s,D!=0 on a regular patch for the reconstructed system, background
 fluid equilibrium for19/27/30; no Einstein equation needed for G1.
 
-Final command:
+Run3 corrected-driver command (run4 in the next chunk is final validation):
 `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 4 wolfram/egal_fullgr_gauge.wl all > /tmp/grass_fullgr_gauge_run3.log 2>&1`.
 PID59868, exit0; `G1=PASS`, `G2=PASS`, `G3=PASS`, `G4=PASS`, `G5=PASS`,
 `FULLGR_GAUGE_DONE=PASS`, `FULLGR_GAUGE_CACHE=DELETED`.
