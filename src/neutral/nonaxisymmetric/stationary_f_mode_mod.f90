@@ -14,7 +14,8 @@ module stationary_f_mode_mod
   implicit none
   private
   public :: physical_mode, solve_stationary_f_mode, write_stationary_f_mode, &
-    static_tide_result, solve_static_tide, match_static_tide_exterior, static_tide_exterior_pair
+    static_tide_result, solve_static_tide, match_static_tide_exterior, static_tide_exterior_pair, &
+    field_jets, solve_band_system
 
   type stationary_grid
     real(wp), allocatable :: r(:), mu(:)
@@ -741,12 +742,12 @@ contains
     real(wp), intent(out) :: metric_residual
     integer, intent(out) :: status, factorizations
     real(wp), intent(out), optional :: rcond
-    real(wp), allocatable :: matrix(:,:), factors(:,:), row_scale(:), original_rhs(:,:), work(:)
-    integer, allocatable :: piv(:), indices(:,:,:), iwork(:)
+    real(wp), allocatable :: matrix(:,:), row_scale(:)
+    integer, allocatable :: indices(:,:,:)
     real(wp), allocatable :: coefficient(:,:,:)
-    real(wp) :: hj(6), lj(6), zero(6), jet_map(6), value, hh, tt, uj(3), rhs_norm, anorm, full_jets(6,6)
+    real(wp) :: hj(6), lj(6), zero(6), jet_map(6), value, hh, tt, uj(3), full_jets(6,6)
     complex(wp) :: equations(4,4), velocity(4)
-    integer :: n_s, n_mu, nf, n, nt, band, i, j, k, ii, jj, b, c, field, term, row, col, idx, info, last_i
+    integer :: n_s, n_mu, nf, n, nt, band, i, j, k, ii, jj, b, c, field, term, row, col, idx, last_i
 
     status = NEUTRAL_BAD_INPUT
     factorizations = 0
@@ -774,7 +775,7 @@ contains
       end do
     end if
     band = nf*((radial_reach+1)*n_mu-1)+nf-1
-    allocate(matrix(2*band+1,n), factors(3*band+1,n), rhs(n,nt), row_scale(n), piv(n))
+    allocate(matrix(2*band+1,n), rhs(n,nt), row_scale(n))
     matrix = 0._wp; rhs = 0._wp; row_scale = 0._wp; zero = 0._wp
     last_i = n_s-1
     if (response_kind == 1 .or. response_kind == 3 .or. response_kind == 4) last_i = n_s
@@ -842,6 +843,29 @@ contains
         end do
       end do
     end do
+    call solve_band_system(matrix, row_scale, band, rhs, metric_residual, status, factorizations, rcond, &
+      merge(1.e-12_wp, 0._wp, response_kind == 4))
+  end subroutine solve_stationary_metric
+
+  subroutine solve_band_system(matrix, row_scale, band, rhs, metric_residual, status, factorizations, rcond, &
+      min_rcond)
+    real(wp), intent(inout) :: matrix(:,:), rhs(:,:)
+    real(wp), intent(in) :: row_scale(:)
+    integer, intent(in) :: band
+    real(wp), intent(out) :: metric_residual
+    integer, intent(out) :: status, factorizations
+    real(wp), intent(out), optional :: rcond
+    real(wp), intent(in), optional :: min_rcond
+    real(wp), allocatable :: factors(:,:), original_rhs(:,:), work(:)
+    integer, allocatable :: piv(:), iwork(:)
+    real(wp) :: rhs_norm, anorm
+    integer :: n, nt, k, row, col, info
+
+    factorizations = 0
+    metric_residual = huge(1._wp)
+    if (present(rcond)) rcond = 0._wp
+    n = size(matrix,2); nt = size(rhs,2)
+    allocate(factors(3*band+1,n), piv(n))
     status = NEUTRAL_LINEAR_FAILURE
     if (.not. all(ieee_is_finite(matrix)) .or. .not. all(ieee_is_finite(rhs))) return
     do row = 1, n
@@ -864,7 +888,9 @@ contains
       call dgbcon('1', n, band, band, factors, 3*band+1, piv, anorm, rcond, work, iwork, info)
       if (info /= 0 .or. .not. ieee_is_finite(rcond)) return
       if (rcond < 64._wp*epsilon(1._wp)) return
-      if (response_kind == 4 .and. rcond < 1.e-12_wp) return
+      if (present(min_rcond)) then
+        if (rcond < min_rcond) return
+      end if
     end if
     original_rhs = rhs
     rhs_norm = norm2(original_rhs)
@@ -875,7 +901,7 @@ contains
     end do
     metric_residual = norm2(original_rhs)/max(rhs_norm, tiny(1._wp))
     status = NEUTRAL_OK
-  end subroutine solve_stationary_metric
+  end subroutine solve_band_system
 
   subroutine field_jets(f, Dr, Drr, Dt, Dtt, jets)
     real(wp), intent(in) :: f(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:)
