@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-15 — Six-field and rotating-count Wolfram scripts collapsed into wolfram/egal_six_field.wl
+
+46 files (3 shared `.wl` bodies, 36 six-field and 7 rotating-count `.wls`) are now
+one file with one section per old script, section name = old file basename, so
+every `wolfram/<name>.wls` cited in records/neutral/six_field*.md and
+rotating_count*.md (and in rotating_count_evidence/rebuild_stages.sh) reads as
+`wolfram_run.sh -m 6 wolfram/egal_six_field.wl <name>`. Bodies are verbatim;
+only sibling `Get[...]` calls became `Egal`egalRun["<name>"]`. The dispatcher
+reads the file expression by expression (same semantics as `Get`) and lives in
+the `Egal`` context because sections call `ClearAll["Global`*"]`.
+Validation (all 43 runnable sections, old files then collapsed file, each from an
+empty wolfram/stage/, in the stage order of rebuild_stages.sh followed by the
+remaining six-field and the rotating-count sections): exit codes identical (41
+zero; rotating_count_gauge and rotating_count_local exit 3, the recorded
+intentional STOPs); stdout identical except `STAGE_BYTES` 12010 vs 11910; 157
+`=PASS` lines both; 32 of 34 staged outputs byte-identical, the two `.mx`
+DumpSave binaries differ (cause not investigated; every text output derived from
+them is identical); tests/neutral/six_field_points.dat regenerated unchanged;
+unknown section name exits 2. Cost: 193 s wall for the collapsed pass, 189 s old;
+peak 357 MiB; no kernel left.
+Not collapsed (other topics, untouched): verify_sf_*.wls, verify_static_tide_limit.wls
+(both are `Get` by sections of the new file) and the older verify_*/GerochHansenKerr scripts.
+
 ## 2026-11-15 — Owner ruling: rotating full-metric (six-field) work paused
 
 Owner, on the count-lane harvest below: "Leave paused." No lane, run or design
@@ -157,7 +180,7 @@ rotating constraint set non-singular (lane's proposal: keep outer data for h, M
 only, close p, k, L, a by their rows, after a full mixed-order count).
 Deviations at harvest: the 42 Wolfram scripts are NOT collapsed into one
 egal_<topic>.wl (they share staged intermediates; collapsing is a separate
-task); evidence 135 files, 1.35 MB, no blob > 1 MB. Worktree pruned.
+task; done 2026-11-15, see the collapse entry above); evidence 135 files, 1.35 MB, no blob > 1 MB. Worktree pruned.
 
 ## 2026-11-15 UTC — Eq85 admission fails its two-grid test
 
