@@ -1,5 +1,40 @@
 # Development handoff
 
+## 2026-11-15 — Full-GR QNM unified design revised (Astra): conditionally ready for an implementation-design brief on zero-density backgrounds; current GRASS cutoff surfaces ineligible
+
+Astra (gpt-6-astra xhigh, brief_fullgr_design_update_astra_20261115.md), commit
+f9acc27, records/qnm/fullgr_design.md revised in place (181 lines; dispatcher
+pointer notes replaced). Record audit only; nothing rerun; 150 citations
+resolved by the lane.
+Kept: eleven fields (h_ab, dV), ten reduced Einstein rows + IL30 + four
+explicit Lorenz rows, residual-gauge quotient, regular surface branch,
+outgoing exterior, rational nonlinear non-self-adjoint eigenproblem.
+Changed (:66-99): admission is exactly s^2 not in [0, kappa^2] (lane C/M);
+surface transmission [h_ab] = [d_n h_ab] = 0 after chart identification
+(lane T) — the G/B assumption cycle is discharged locally; complementing
+ESTABLISHED locally on the admitted rigid cold class; global attainment is the
+conditional range statement with O_W (lane A); pure-gauge resonance modes are
+in the raw spectrum and removed by the quotient.
+Readiness (:171): PROPOSED conditionally ready to brief an implementation
+design for the eleven-field problem. Strictly nonreal targets pass bulk
+admission; near-zero nonzero real targets pass for |m| = 2..5 and fail for
+m = 0, +-1 at stored nodes (R = 1.643, 1.731, 1.687). None of the three
+current cutoff backgrounds is eligible under the zero-density surface
+requirement (EOS floor).
+Remaining unverified, ranked (:150): (1) surface eligibility of the chosen
+background — B2 asymptotics, gravity, force/metric regularity; the code's
+floor already fails it; (2) global theory: ASSUMED (Fredholm) for the vector
+problem, ASSUMED (weighted theory) for the degenerate coupled problem — only a
+theorem settles these, no run does; (3) O_W = 0 at a vector resonance for a
+physical class; (4) continuum admission of an actual nonzero real target
+(needs a frequency + continuum bound). Deferred with reopening conditions:
+E4, finite-radius outgoing map, resonance survey, sweeps/alternate gauges,
+finite-density/differential-rotation/stratified formulations.
+Dispatcher audit: read Q1-Q4, Q6, readiness; did not re-check citations.
+Owner decision needed: how the zero-density surface requirement is met for
+GRASS backgrounds (EOS continuation below the floor vs a finite-density
+matching formulation) before an implementation design is briefed.
+
 ## 2026-11-15 — Step 2c rotating m=0 neutral solver built and dispatched; STOP on check 4: neutral point sits on or above the constant-J turning point, 3.4-5.5 % above Takami's line; cause (discretisation or physics) not established
 
 Lane (Opus, brief_m0_neutral_rotating_opus_20261115.md), commits 6a3542d,
