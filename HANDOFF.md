@@ -29,7 +29,11 @@ the owner the same day) was sent this ruling to check the code against.
 
 Owner funded. Brief ~/.celephais/briefs/brief_m0_rotating_realistic_opus_20261116.md
 (Opus; astra not used: no per-spawn permission asked for this one),
-acceptance turn running. Diagnosis only, private copy /tmp/grass-rotdiag,
+acceptance turn running. SUPERSEDED same day: owner ruled "use astra for
+Diagnosis"; the Opus lane was stopped during its read-only turn (no files,
+no builds), the brief retargeted as
+brief_m0_rotating_realistic_astra_20261116.md (Codex gpt-6-astra, xhigh),
+acceptance turn launched, log beside the brief. Diagnosis only, private copy /tmp/grass-rotdiag,
 3 h wall, record records/neutral/m0_rotating_realistic_diagnosis.md.
 Candidates: A local-map chain gradients across the stiffness jump; B the
 defect measurement itself (reconstruction/regridding); C energy-form
