@@ -21,12 +21,12 @@ contains
     use para_mod, only: neutral_m, active_theory, THEORY_GR, model_family, MODEL_NS, &
       solver_type, shooting, SHOOT_2D, SDIV, MDIV, neutral_j_max, neutral_k_max, s_pwr, &
       neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol, neutral_surface_density_tol, &
-      neutral_equilibrium_tol, neutral_point_tol, FIX1, eos_file, angular_collocation, COLLOCATION_UNI
+      neutral_equilibrium_tol, neutral_point_tol, FIX1, angular_collocation, COLLOCATION_UNI
 
     status = NEUTRAL_BAD_INPUT
     if (neutral_m == 0) then
       ! shortcut: generated polytrope tables only until the owner rules on realistic tables.
-      if (eos_file(1:min(9, len(eos_file))) /= 'neutral_N') return
+      if (.not. polytrope_table()) return
       if (angular_collocation == COLLOCATION_UNI .or. MDIV < 5) return
     else if (neutral_m < 2 .or. neutral_m > 5) then
       return
@@ -58,7 +58,7 @@ contains
       return
     case default
       write(error_unit,'(A)') 'neutral: requires GR, uniform NS, m=0 or 2..5 and SHOOT_2D'
-      if (neutral_m_request() == 0) write(error_unit,'(A)') &
+      if (neutral_m_request() == 0 .and. .not. polytrope_table()) write(error_unit,'(A)') &
         'neutral: m=0 requires a generated polytrope table (neutral_N*); realistic EOS pending owner ruling'
     end select
     error stop 'Neutral constraint unavailable'
@@ -236,6 +236,11 @@ contains
     call write_stationary_f_mode(last_neutral_mode, trim(neutral_mode_file))
     accepted = .true.
   end subroutine finish_neutral_constraint
+
+  logical function polytrope_table()
+    use para_mod, only: eos_file
+    polytrope_table = eos_file(1:min(9, len(eos_file))) == 'neutral_N'
+  end function polytrope_table
 
   integer function neutral_m_request()
     use para_mod, only: neutral_m
