@@ -154,7 +154,10 @@ Check 6 (root of sigma_F^2, same fit; disposable driver):
 | --- | --- | --- | --- |
 | 201 | 2.588657867e15 | -2.088e12 | 2.589992819e15 |
 | 401 | 2.590533104e15 | -2.125e11 | 2.590575300e15 |
-| 801 | PENDING | | 2.590719795e15 |
+| 801 | 2.590725168e15 | -2.04e10 | 2.590719795e15 |
+Successive differences +1.875e12, +1.921e11 (ratio 9.8); errors against the continuum ratio 9.8, 10.4
+(three points, no order claim). sigma_F^2 slope -0.9126, -0.9109, -0.9106 per 1e15 g/cm^3. At 801 the
+pencil root is 2.1e-6 from the step-2b 801 root, at 401 -1.6e-5, at 201 -5.2e-4.
 
 Check 7: Gamma1 = 5/3 in row 7 (no entropy force; wrong variant): sigma_F^2 at 2.590575e15 = -0.987,
 threshold 100 root bars x |slope| x e_c = 2.36e-2. Pass.
@@ -162,6 +165,22 @@ Check 8: refusals, status 1 and no output: rotating axis ratio, angular velocity
 non-finite state, phase transition, non-polytrope table, adiabatic index 1.
 Second jets (new logic): `potential_variation_metric` ddh against centred differences of its first
 jets on an analytic rotating background (all four potentials, r and theta): 3.1e-8 (bar 1e-6).
+
+Check 9, once after the last code commit (5a32739): baseline = HEAD with this lane's src/neutral, CMake
+and src/qnm changes reverted (git archive, scratch build; the dispatcher's entry commits bc18f7e,
+d27aaee on both sides), back to back under the suite lock: test_gr_uniform, test_st_uniform stdout and
+Cont/properties*.dat byte-equal; test_m0_radial (21), test_m0_tangent (19), test_m0_rotating (23),
+test_axisymmetric_fluid_rows (54) and the relativistic f-mode driver stdout byte-equal without timing
+lines; mode file md5 566cb19de75ae99c53e3b31e39a0071a on both sides (the brief's
+f581d7018558869df141903cd3822018 was not reproduced for Cont/neutral_relativistic.dat on either side).
+Equilibrium reference set once: `ctest --test-dir build-qnm -R '^(test_gr_uniform|test_gr_constj|
+test_gr_uryu|test_st_uniform|test_st_spherical|test_restart|test_m0_radial_qnm)$'` -> 9/9 passed
+(with fixtures), 44.9 s, 149 MB, 0 swaps.
+
+Evidence (`records/qnm/m0_radial_qnm_evidence/`, 52 kB, all disposable tools): reference integrator
+source and log (`chandrasekhar_disposable.f90`, `reference_integrator.log`; `gfortran -O2
+-ffree-line-length-none`), resolution and profile drivers with logs (link against build
+libgrass_ci.a), the CTest stdout at 401.
 
 ## Against the full-GR design (records/qnm/fullgr_design.md)
 
@@ -198,7 +217,7 @@ along a single ray, the dense pencil (n^2 storage), the centre rows of the radia
 | CTest binary at 401 (8 backgrounds, 9 eigen-solves, 1 step-2b solve) | 41.4 s | 41.2 s | 145 MB | 0 |
 | one dggev solve, n = 705 / 1405 | 0.5 s / 4.2-4.9 s | same | 36 / 96 MB | 0 |
 | driver 201 / 401 (+ slope) | 3.5 s / 38.4 s | same | 36 / 117 MB | 0 |
-| driver 801 (5 solves, n = 2805) | PENDING | | | |
+| driver 801 (5 solves at n = 2805, about 60 s each, step-2b solve) | 313.7 s | 312.9 s | 261 MB | 0 |
 | reference integrator, all runs | < 4 s each | same | < 10 MB | 0 |
 Quick gates: 31.5 s, 93 MB (test_m0_radial) and 6.8 s, 770 MB (f-mode driver).
 

@@ -1,0 +1,18 @@
+REF e_c   8.916400E-01 nsteps    4000 M, R_areal   5.6343173541074799E-02  3.8573118111263061E-01
+REF mode  1 sigma2   1.2307510565910116E+00 nodes   0 f[Hz]    1442.4506
+REF mode  2 sigma2   9.2472797172653571E+00 nodes   1 f[Hz]    3953.8741
+REF mode  3 sigma2   2.0693028749240668E+01 nodes   2 f[Hz]    5914.6339
+REF e_c   2.000000E+00 nsteps    4000 M, R_areal   6.5359763684660482E-02  3.2603379722673281E-01
+REF mode  1 sigma2   5.2590520284535258E-01 nodes   0 f[Hz]     942.9085
+REF mode  2 sigma2   1.2769108166122892E+01 nodes   1 f[Hz]    4646.1809
+REF mode  3 sigma2   2.9685639743473569E+01 nodes   2 f[Hz]    7084.1711
+REF e_c   8.916400E-01 nsteps    8000 M, R_areal   5.6343173354104360E-02  3.8573118185702854E-01
+REF mode  1 sigma2   1.2307510581797780E+00 nodes   0 f[Hz]    1442.4506
+REF mode  2 sigma2   9.2472796662662979E+00 nodes   1 f[Hz]    3953.8741
+REF mode  3 sigma2   2.0693028627236153E+01 nodes   2 f[Hz]    5914.6339
+REF e_c   2.000000E+00 nsteps    8000 M, R_areal   6.5359763650184741E-02  3.2603379783057546E-01
+REF mode  1 sigma2   5.2590521661009737E-01 nodes   0 f[Hz]     942.9086
+REF mode  2 sigma2   1.2769108132603002E+01 nodes   1 f[Hz]    4646.1809
+REF mode  3 sigma2   2.9685639651868946E+01 nodes   2 f[Hz]    7084.1711
+REF nsteps    8000 e_c root of sigma_F^2 [1e15 g/cm^3]:   2.5907455962414132E+00
+REF nsteps    8000 e_c of maximum M (dM/de_c = 0):   2.5907456125895796E+00

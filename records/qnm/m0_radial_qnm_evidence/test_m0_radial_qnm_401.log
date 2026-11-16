@@ -1,0 +1,62 @@
+QNM_SECOND_JETS relative gap to centred differences of the first jets:   3.0844E-08
+QNM_INPUT eos SDIV MDIV fluid unknowns tol: neutral_N1_K100   401    41  201   1405  1.000E-12
+QNM_COST e_c   8.916E+14 real eigenvalues     82 odd part   0.00E+00 cpu s     4.17
+QNM_REJECTED e_c   8.916E+14 sigma^2   -2.3894496940280E+14 nodes    12 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   8.916E+14 sigma^2   -2.0469179335881E+13 nodes    15 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   8.916E+14 sigma^2   -4.9574401431992E+12 nodes    14 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   8.916E+14 sigma^2   -1.4477434943602E+12 nodes    16 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   8.916E+14 sigma^2   -1.1134020992035E+11 nodes    23 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   8.916E+14 sigma^2   -6.7986522812520E+10 nodes    27 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   8.916E+14 sigma^2   -2.1470677401469E+10 nodes    25 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   8.916E+14 sigma^2   -5.7842922949233E+09 nodes    16 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   8.916E+14 sigma^2   -4.2661519576888E+09 nodes    26 reason: unresolved displacement, roughness   9.97E-01
+QNM_REJECTED e_c   8.916E+14 sigma^2   -5.3214392231882E+08 nodes     8 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   8.916E+14 sigma^2   -1.0169279405234E+08 nodes    18 reason: unresolved displacement, roughness   9.99E-01
+QNM_REJECTED e_c   8.916E+14 sigma^2   -4.5883040914523E+06 nodes     1 reason: unresolved displacement, roughness   1.02E+00
+QNM_REJECTED e_c   8.916E+14 sigma^2   -1.4086004998045E+05 nodes     1 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   8.916E+14 sigma^2   -4.1368583802616E+04 nodes     1 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   8.916E+14 count below sigma_H1^2:    14
+QNM_FREQUENCY e_c   8.916E+14 mode  0 sigma^2, reference:    1.2308833224551E+00   1.2307510581798E+00 relative sigma gap:   5.373E-05
+QNM_FREQUENCY e_c   8.916E+14 mode  1 sigma^2, reference:    9.2481525952087E+00   9.2472796662663E+00 relative sigma gap:   4.720E-05
+QNM_IMPLIED_ROWS on F, nodes 2..surface-4 / 2..SDIV-1: Q^t_r   9.3493E-06  7.6462E-01  Q^theta_theta   1.3987E-03  3.1726E-01
+QNM_COST e_c   2.000E+15 real eigenvalues     92 odd part   0.00E+00 cpu s     4.31
+QNM_REJECTED e_c   2.000E+15 sigma^2   -3.3953074103851E+14 nodes    11 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   2.000E+15 sigma^2   -4.9373295856241E+13 nodes    11 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   2.000E+15 sigma^2   -1.5187250956183E+12 nodes    39 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   2.000E+15 sigma^2   -1.3871992749695E+12 nodes    28 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   2.000E+15 sigma^2   -9.7809900183289E+10 nodes    27 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   2.000E+15 sigma^2   -5.1708605498449E+10 nodes    30 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   2.000E+15 sigma^2   -2.3214088649478E+10 nodes    29 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   2.000E+15 sigma^2   -1.9187866869959E+10 nodes    30 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   2.000E+15 sigma^2   -1.3621537185892E+10 nodes    27 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   2.000E+15 sigma^2   -4.4855616066428E+09 nodes    16 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   2.000E+15 sigma^2   -4.0236689778893E+09 nodes    35 reason: unresolved displacement, roughness   9.99E-01
+QNM_REJECTED e_c   2.000E+15 sigma^2   -4.2227697116683E+08 nodes     3 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   2.000E+15 sigma^2   -7.4993755405484E+07 nodes    20 reason: unresolved displacement, roughness   9.98E-01
+QNM_REJECTED e_c   2.000E+15 sigma^2   -3.3743384028506E+06 nodes     1 reason: unresolved displacement, roughness   1.01E+00
+QNM_REJECTED e_c   2.000E+15 sigma^2   -1.0282336149172E+05 nodes     1 reason: unresolved displacement, roughness   1.00E+00
+QNM_REJECTED e_c   2.000E+15 sigma^2   -3.0143147037478E+04 nodes     1 reason: unresolved displacement, roughness   9.99E-01
+QNM_REJECTED e_c   2.000E+15 count below sigma_H1^2:    16
+QNM_FREQUENCY e_c   2.000E+15 mode  0 sigma^2, reference:    5.2586713468204E-01   5.2590521661010E-01 relative sigma gap:   3.621E-05
+QNM_FREQUENCY e_c   2.000E+15 mode  1 sigma^2, reference:    1.2770408270306E+01   1.2769108132603E+01 relative sigma gap:   5.091E-05
+QNM_IMPLIED_ROWS on F, nodes 2..surface-4 / 2..SDIV-1: Q^t_r   2.6777E-05  7.3832E-01  Q^theta_theta   1.8865E-02  3.6284E-02
+QNM_ROOT_POINT e_c   2.585393850000E+15 sigma_F^2:    4.6806798502085E-03
+QNM_ROOT_POINT e_c   2.587984425000E+15 sigma_F^2:    2.3213862660273E-03
+QNM_ROOT_POINT e_c   2.590575000000E+15 sigma_F^2:   -3.8159344913217E-05
+QNM_ROOT_POINT e_c   2.593165575000E+15 sigma_F^2:   -2.3979514318742E-03
+QNM_ROOT_POINT e_c   2.595756150000E+15 sigma_F^2:   -4.7579613289540E-03
+QNM_NEUTRAL e_c root sigma_F^2, step-2b root:   2.590533104229E+15  2.590575000000E+15 relative:  -1.617E-05
+QNM_2B isotropy defect max|dgamma-drho-2dalpha|/max|dalpha|:   1.7033E-10  R_d [Msun]:   1.8036E-07
+QNM_ZERO_FREQUENCY fluid rows (Euler, EOS) nodes 2..surface-4:   6.0753E-09  5.4442E-16  Euler surface-3..-1, surface EOS limit, global baryon number:   1.2729E-05  0.0000E+00  1.6426E-06
+QNM_ZERO_FREQUENCY Einstein Q^r_r interior / surface +-3 / exterior:   1.1026E-04  2.0313E-01  3.9121E-03
+QNM_ZERO_FREQUENCY Einstein Q^t_t interior / surface +-3 / exterior:   1.4104E-05  4.6357E-01  6.3579E-01
+QNM_IDENTITY overlap-selected sigma^2   -3.8159344913217E-05 1-|overlap|   7.4751E-09 nodes F, H1:    0   1
+QNM_WRONG_VARIANT Gamma1 = 5/3 sigma_F^2 at the root:   -9.8671144699808E-01  threshold:   2.3597E-02
+QNM_REFUSAL rotating axis ratio status: 1
+QNM_REFUSAL angular velocity status: 1
+QNM_REFUSAL scalar-tensor theory status: 1
+QNM_REFUSAL non-finite state status: 1
+QNM_REFUSAL phase transition status: 1
+QNM_REFUSAL non-polytrope table status: 1
+QNM_REFUSAL adiabatic index 1 status: 1
+  m0_radial_qnm: 28 passed, 0 failed
