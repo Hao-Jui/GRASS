@@ -1,5 +1,52 @@
 # Development handoff
 
+## 2026-11-16 — Owner: m=0 solvers do not refuse tabulated EOS, they warn (5dc3b80); stage 3b (m=0 displacement closure on the shared QNM bodies) dispatched
+
+- Owner rulings in sequence: "Admit smooth tables", then "don't need to
+  refuse. still compute but outprint a warning". Landed 5dc3b80 (dispatcher):
+  loadEos computes `stiffness_jump` = largest change of ln(dp/de) between
+  adjacent table intervals (eos_mod, public protected, echoed; huge until a
+  table is loaded or if the table is non-monotone);
+  `smooth_eos_table()` (neutral_result_mod.f90) = stiffness_jump <= 0.1
+  replaces `polytrope_table`; the refusals at the m=0 entry
+  (neutral_constraint_mod), in `solve_axisymmetric_neutral` and in
+  `assemble_radial_qnm_pencil` are REMOVED; `reset_neutral_reference` prints
+  one WARNING line for m=0 on a jump table. Table-refusal test cases removed
+  (test_m0_rotating 22 checks, test_m0_radial_qnm 27, dispatch `m0` case).
+  Measure [M]: SLy_SR 1.2e-3, N=1 K=100 3.0e-3, SLy_analytic_4000 2.1e-2,
+  BSk21_analytic 4.7e-2, togashi 9.4e-2, MPA1 0.745; every 5931-row
+  piecewise-polytrope table 0.49-1.15; coarse nuclear tables 0.4-4.7. Only
+  eight tables in eos/ are below 0.1.
+  Verified in a scratch build of the tree: ten ctest rows pass
+  (dispatch, m0 rotating/radial/radial_qnm/tangent, f-mode relativistic,
+  gr_uniform, st_uniform, fixtures); SLy_SR runs through the unmodified
+  binary (root 2.856801302e15 at axis 0.99, 12/12); MPA1 now computes (root
+  2.130004636e15, Euler rows 0.541: the known jump-table defect, now a
+  warning-level condition, not a refusal). NOT exercised: the warning line
+  itself (m=0 SHOOT_2D shooting is run by no test). Production acceptance
+  (finish_axisymmetric_constraint) still stops on its own conservation and
+  enrichment tolerances; that is unchanged.
+  Trial-size default NOT changed (neutral_j_max, neutral_k_max = 3, 1 are
+  shared with m>=2 and live in the owner's local panel); tabulated EOS
+  needed (7,5) to bring the limit offset to 2e-4; the production enrichment
+  step already stops when the trial space is too small.
+- Owner: "Shared bodies the m=0 pencil waits on are now complete on dev"
+  (full-GR landing 66a3b6f: potential_qnm_mod, qnm_mode_mod with
+  muller_qnm_root/classify_qnm_root, assemble_qnm_metric_band with
+  matter_block, outgoing_factor). Stage 3b dispatched: Opus, brief
+  ~/.celephais/briefs/brief_m0_qnm_stage3b_opus_20261116.md, acceptance turn
+  running. Scope: m=0 displacement closure in src/qnm/quasiradial calling
+  the shared bodies unchanged; known answers = nonrotating l=2 f-mode
+  1.661446775 + 8.193416e-4 i (1-D reference) and radial sigma_F^2 =
+  0.52590521661 at e_c 2.0e15; two-closure agreement with the IL closure;
+  refuses lambda = 0; no rotation (3c later). Blockers named by the owner
+  session for this closure: trials need `polar`, even parity only; outgoing
+  device weakly damped only; surface half weight sits in the closure.
+- Usage note recorded for the owner: `cd eos/SR_Lindblom && make &&
+  ./spectral_eos [name=SLy] [gamma3=v] [gamma_start=v] [x_end=v] [out=file]`
+  writes ../<name>_SR.dat; only SLy is in the database
+  (spectral_eos_mod.F90:45-51).
+
 ## 2026-11-16 — Spectral EOS generator landed (eos/SR_Lindblom, 1e2fa8a); on SLy_SR.dat the nonrotating m=0 test passes 22/22 and the rotating limit miss is +4.4e-4 at trials (5,3), +2.05e-4 at (7,5) (bar 2e-4): the tabulated-EOS failure is gone, what remains is trial truncation
 
 - Lane (Sonnet, brief_sr_lindblom_sonnet_20261116.md), commits 1e2fa8a
