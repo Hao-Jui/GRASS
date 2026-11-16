@@ -16,9 +16,9 @@ switch defaulting to floor):
   src/para_panel.f90 needs no new line.
 - The floor-mode byte-equality sentinels of the first step remain the proof
   that the refactor itself changed no arithmetic before the switch-over.
-- Open, asked of the owner: whether "processed" means tables pre-processed
-  offline (tail parameters/rows carried by the EOS file) or the tail computed
-  by the loader at run time (current lane design). Finite-density junction
+- Owner ruled (same day): the tail is computed by the LOADER AT RUN TIME from
+  the first table rows; no pre-processed files, no table format change, no
+  table regeneration. Table inconsistencies stay reported, not reconciled. Finite-density junction
   terms (sphere_mod.f90:173-175 y - 4 pi R^3 e/M) become identically zero in
   the end state; whether to delete them is decided after the lane reports
   their tail-mode value.
