@@ -134,4 +134,59 @@ plus null-set equivalence; eleven M2 groups zero. No cache written.
 Falsifier checked: a nonreal null, extra pole, wrong distance/minimum or wrong
 leading coefficient; absent. Nulls of a complex covector are not this test.
 
-M2 details and M3-M6 results follow.
+## M2 — rigid-rotation geometry and known answers
+
+The single geometry stage uses `A=e^(gama+rho)`,
+`B=e^(gama-rho) r^2 sin(theta)^2`, `C=e^(2 alpha)`, `W=ww`,
+`Delta=Omega-W`, `v^2=B Delta^2/A`, `gamma=[A(1-v^2)]^(-1/2)`.
+Here rho is the GRASS potential, never energy density. Let
+
+```text
+J_A = Delta partial_A log(B/A) - (1+v^2) partial_A W.
+w^a = gamma^2 sqrt(A B)/(r C) (0,J_theta,-J_r,0),
+kappa^2 = gamma^4 A B/C [J_r^2+J_theta^2/r^2].
+rho_k^2 = B/[C Omega^2(1-v^2)] [J_r^2+J_theta^2/r^2].
+```
+
+This is IL22 evaluated by the existing epsilon/vorticity body, not a second
+curl implementation. Normalisation, rigid regression to IL23 and each
+displayed equality have exact zero differences (`exact.log`, M2 groups).
+The usable regular coordinate expression is
+
+```text
+rho_k^2 = exp(gama-rho-2 alpha)/[Omega^2(1-v^2)] * {
+ sin(theta)^2 [2 Delta(1-r rho_,r)-(1+v^2)r ww_,r]^2
+ +[2 Delta(cos(theta)-sin(theta)rho_,theta)
+                  -(1+v^2)sin(theta)ww_,theta]^2 }.
+```
+
+It has no inverse r or sin(theta). For smooth central/axis fields and
+elementary flatness `gama-rho=2 alpha` there,
+`rho_k=2 |1-ww/Omega|` at the centre and along the axis. Generic field
+regularity, not arbitrary coordinate jet values at the axis, is assumed.
+Omega=0 makes rho_k undefined: do not divide by it; use kappa=0 and M1's
+nonzero-s static admission. Finite rotation in flat spacetime gives
+`rho_k=2/sqrt(1-Omega^2 r^2 sin(theta)^2)`, verified before taking the
+Newtonian limit. `M2_NEWTONIAN_KNOWN_ANSWER=0`, **rho_k -> 2 exactly**.
+
+Slow rigid rotation on a static spherical background, areal radius R and
+`ds^2=-e^(2 nu)dt^2+e^(2 lambda)dR^2+R^2 dOmega_2^2`, set
+`f(R)=ww/Omega` at first order. The checked closed form is
+
+```text
+gamma = e^(-nu) + O(Omega^2),
+rho_k^2 = 4(1-f)^2 cos(theta)^2
+ + e^(-2 lambda) [2(1-f)(1-R nu')-R f']^2 sin(theta)^2 + O(Omega^2),
+kappa = e^(-nu) |Omega| rho_k + O(|Omega|^3).
+```
+
+The lapse redshift cancels from kappa/gamma but its radial gradient remains;
+the spatial redshift and both frame-dragging factors are displayed. Isotropic
+form has square bracket `2(1-f)(1+r alpha'-r nu')-r f'`; the areal map
+`R=r e^alpha`, `1+r alpha'=e^(-lambda)` gives exact residual0. No Einstein
+equation or new slow-rotation solution is assumed. Resources are the same
+PID22015 run already recorded, not a second M2 job.
+Falsifiers checked: wrong IL22 factor/orientation, nonzero square-norm or
+coordinate-map difference, Newtonian limit other than2; absent.
+
+M3-M6 results follow in the continuation record.
