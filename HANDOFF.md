@@ -22,7 +22,9 @@
   trial size and its ordering carries no information.
   Cost 155.5 s / 356 MB (5,3), 282.7 s / 598 MB (7,5), 0 swaps. The (7,5)
   run printed no final summary line (log ends after the guard check, no FAIL
-  line); cause not looked at.
+  line): it ended with `ERROR STOP Neutral constraint unavailable` after the
+  guard check, i.e. in the dispatch part of the test at (7,5); roots were
+  printed before it. Not diagnosed.
 - What stands, as measured: at axis 0.80 (T/|W| 0.048) the neutral root lies
   1e-4 to 2e-4 above the constant-J turning point; trial size moves it by
   3e-5; resolution moved the M_b-based offset 2.35e-4 -> 1.34e-4 and the
