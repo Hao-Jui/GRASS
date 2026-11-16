@@ -1,13 +1,17 @@
 module neutral_constraint_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_is_finite
   use precision_mod, only: wp
-  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_M0_DEFERRED
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
   use stationary_f_mode_mod, only: physical_mode, solve_stationary_f_mode, write_stationary_f_mode
+  use axisymmetric_neutral_mod, only: axisymmetric_mode, solve_axisymmetric_neutral, displacement_trial_count, &
+    embed_displacement_coefficients, write_axisymmetric_mode, M0_FD_EPS, M0_TRUE_RESIDUAL_TOL
   implicit none
   private
   public :: neutral_request_status, require_neutral_solver, evaluate_neutral_constraint
   public :: reset_neutral_reference, accept_neutral_reference, finish_neutral_constraint, last_neutral_mode
+  public :: last_axisymmetric_mode
   type(physical_mode), save :: last_neutral_mode
+  type(axisymmetric_mode), save :: last_axisymmetric_mode
   real(wp), allocatable, save :: reference_coefficients(:)
   real(wp), save :: minimum_overlap = 1._wp
 
@@ -17,12 +21,16 @@ contains
     use para_mod, only: neutral_m, active_theory, THEORY_GR, model_family, MODEL_NS, &
       solver_type, shooting, SHOOT_2D, SDIV, MDIV, neutral_j_max, neutral_k_max, s_pwr, &
       neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol, neutral_surface_density_tol, &
-      neutral_equilibrium_tol, neutral_point_tol, FIX1
+      neutral_equilibrium_tol, neutral_point_tol, FIX1, eos_file, angular_collocation, COLLOCATION_UNI
 
-    status = NEUTRAL_M0_DEFERRED
-    if (neutral_m == 0) return
     status = NEUTRAL_BAD_INPUT
-    if (neutral_m < 2 .or. neutral_m > 5) return
+    if (neutral_m == 0) then
+      ! shortcut: generated polytrope tables only until the owner rules on realistic tables.
+      if (eos_file(1:min(9, len(eos_file))) /= 'neutral_N') return
+      if (angular_collocation == COLLOCATION_UNI .or. MDIV < 5) return
+    else if (neutral_m < 2 .or. neutral_m > 5) then
+      return
+    end if
     if (active_theory /= THEORY_GR .or. model_family /= MODEL_NS) return
     if (trim(solver_type) /= 'uniform') return
     if (shooting /= SHOOT_2D) return
@@ -48,10 +56,10 @@ contains
     select case (status)
     case (NEUTRAL_OK)
       return
-    case (NEUTRAL_M0_DEFERRED)
-      write(error_unit,'(A)') 'neutral: m=0 implementation is deferred'
     case default
-      write(error_unit,'(A)') 'neutral: requires GR, uniform NS, m=2..5 and SHOOT_2D'
+      write(error_unit,'(A)') 'neutral: requires GR, uniform NS, m=0 or 2..5 and SHOOT_2D'
+      if (neutral_m_request() == 0) write(error_unit,'(A)') &
+        'neutral: m=0 requires a generated polytrope table (neutral_N*); realistic EOS pending owner ruling'
     end select
     error stop 'Neutral constraint unavailable'
   end subroutine require_neutral_solver
@@ -68,6 +76,10 @@ contains
 
     residual = ieee_value(0._wp, ieee_quiet_nan)
     call require_neutral_solver()
+    if (neutral_m == 0) then
+      call evaluate_axisymmetric_constraint(residual, present(enriched))
+      return
+    end if
     central_pressure = p_at_e_dual(dual_var(e_at_h(h_center)))
     if (.not. ieee_is_finite(central_pressure%der) .or. central_pressure%der <= 0._wp) &
       error stop 'neutral: central adiabatic scale must be finite and positive'
@@ -119,6 +131,8 @@ contains
       neutral_equilibrium_tol
     write(*,'(A,ES14.5)') 'neutral: enrichment tolerance (relative neutral axis-ratio shift): ', &
       neutral_point_tol
+    if (neutral_m == 0) write(*,'(A,2ES14.5)') 'neutral: m=0 central tangent step, true metric residual tolerance: ', &
+      M0_FD_EPS, M0_TRUE_RESIDUAL_TOL
     if (len_trim(neutral_reference_file) == 0) return
     open(newunit=unit, file=trim(neutral_reference_file), status='old', action='read', iostat=ios)
     if (ios /= 0) error stop 'neutral: cannot open continuation reference'
@@ -137,6 +151,7 @@ contains
       end if
       if (index(line, '# trial coefficients: ') == 1) then
         nt = (neutral_j_max+1)*(neutral_k_max+1)
+        if (neutral_m == 0) nt = displacement_trial_count(neutral_j_max, neutral_k_max)
         deallocate(reference_coefficients)
         allocate(reference_coefficients(nt))
         read(line(index(line, ':')+1:), *, iostat=ios) reference_coefficients
@@ -152,6 +167,13 @@ contains
   end subroutine reset_neutral_reference
 
   subroutine accept_neutral_reference()
+    use para_mod, only: neutral_m
+    if (neutral_m == 0) then
+      if (last_axisymmetric_mode%status /= NEUTRAL_OK) error stop 'neutral: invalid continuation reference'
+      reference_coefficients = last_axisymmetric_mode%mode%coefficients
+      minimum_overlap = min(minimum_overlap, last_axisymmetric_mode%mode%overlap)
+      return
+    end if
     if (last_neutral_mode%status /= NEUTRAL_OK) error stop 'neutral: invalid continuation reference'
     reference_coefficients = last_neutral_mode%mode%coefficients
     minimum_overlap = min(minimum_overlap, last_neutral_mode%mode%overlap)
@@ -168,6 +190,10 @@ contains
     real(wp) :: residual, mass_residual, enriched_residual
 
     accepted = .false.
+    if (neutral_m_request() == 0) then
+      call finish_axisymmetric_constraint(accepted, axis_sensitivity)
+      return
+    end if
     call evaluate_neutral_constraint(residual)
     mass_residual = 0._wp
     if (shooting == SHOOT_2D) then
@@ -210,4 +236,77 @@ contains
     call write_stationary_f_mode(last_neutral_mode, trim(neutral_mode_file))
     accepted = .true.
   end subroutine finish_neutral_constraint
+
+  integer function neutral_m_request()
+    use para_mod, only: neutral_m
+    neutral_m_request = neutral_m
+  end function neutral_m_request
+
+  ! m=0: lambda of the displacement energy-form projection (dimensionless; zero is the neutral point).
+  subroutine evaluate_axisymmetric_constraint(residual, enrich)
+    use para_mod, only: neutral_j_max, neutral_k_max, neutral_min_overlap, neutral_linear_tol
+    real(wp), intent(out) :: residual
+    logical, intent(in) :: enrich
+    type(axisymmetric_mode) :: enriched
+
+    if (enrich) then
+      call solve_axisymmetric_neutral(neutral_j_max+1, neutral_k_max+1, M0_FD_EPS, neutral_linear_tol, &
+        embed_displacement_coefficients(last_axisymmetric_mode%mode%coefficients, neutral_j_max, neutral_k_max, &
+        neutral_j_max+1, neutral_k_max+1), neutral_min_overlap, enriched)
+      if (enriched%status /= NEUTRAL_OK) then
+        write(*,'(A,I0,2A)') 'neutral: enriched status ', enriched%status, '; ', trim(enriched%message)
+        error stop 'neutral: enriched trial-space solve failed'
+      end if
+      residual = enriched%mode%residual
+      return
+    end if
+    if (.not. allocated(reference_coefficients)) allocate(reference_coefficients(0))
+    call solve_axisymmetric_neutral(neutral_j_max, neutral_k_max, M0_FD_EPS, neutral_linear_tol, &
+      reference_coefficients, neutral_min_overlap, last_axisymmetric_mode)
+    if (last_axisymmetric_mode%status /= NEUTRAL_OK) then
+      write(*,'(A,I0,2A)') 'neutral: status ', last_axisymmetric_mode%status, '; ', &
+        trim(last_axisymmetric_mode%message)
+      error stop 'neutral: rotating m=0 solve failed'
+    end if
+    residual = last_axisymmetric_mode%mode%residual
+  end subroutine evaluate_axisymmetric_constraint
+
+  subroutine finish_axisymmetric_constraint(accepted, axis_sensitivity)
+    use para_mod, only: neutral_mode_file, neutral_linear_tol, neutral_conservation_tol, accuracy, FIX1, mass, &
+      mass_0, MSUN, M_goal, Mb_goal, neutral_point_tol, r_ratio
+    logical, intent(out) :: accepted
+    real(wp), intent(in) :: axis_sensitivity
+    real(wp) :: residual, mass_residual, enriched_residual, shift
+
+    accepted = .false.
+    call evaluate_axisymmetric_constraint(residual, .false.)
+    if (trim(FIX1) == 'Mb_goal') then
+      mass_residual = mass_0/MSUN/Mb_goal-1._wp
+    else
+      mass_residual = mass/MSUN/M_goal-1._wp
+    end if
+    if (.not. all(ieee_is_finite([residual, mass_residual]))) error stop 'neutral: nonfinite refreshed targets'
+    write(*,'(A,2ES24.15)') 'neutral: refreshed neutral and mass targets: ', residual, mass_residual
+    if (abs(residual)+abs(mass_residual) > accuracy) return
+    call evaluate_axisymmetric_constraint(enriched_residual, .true.)
+    shift = abs(axis_sensitivity*(enriched_residual-residual))/r_ratio
+    associate(m0 => last_axisymmetric_mode)
+      write(*,'(A,7ES15.6)') 'neutral: m=0 lambda, null, metric true, implicit, baryon, Delta j, Euler: ', residual, &
+        m0%mode%null_residual, m0%metric_residual, m0%implicit_residual, m0%baryon_residual, &
+        m0%angular_momentum_residual, m0%continuity_residual
+      write(*,'(A,4ES15.6)') 'neutral: m=0 surface, scaled |grad j| min, enriched lambda, axis shift: ', &
+        m0%surface_residual, m0%gradient_minimum, enriched_residual, shift
+      if (.not. ieee_is_finite(m0%mode%null_residual) .or. m0%mode%null_residual > accuracy) &
+        error stop 'neutral: candidate is not a projected null at the shooting tolerance'
+      if (m0%metric_residual > M0_TRUE_RESIDUAL_TOL .or. m0%implicit_residual > neutral_linear_tol .or. &
+          max(m0%baryon_residual, m0%angular_momentum_residual) > neutral_linear_tol) &
+        error stop 'neutral: physical linear equations fail'
+      if (m0%continuity_residual > neutral_conservation_tol) &
+        error stop 'neutral: m=0 candidate fails the projected Euler rows; increase trial space or resolution'
+      if (.not. ieee_is_finite(shift)) error stop 'neutral: shooting Jacobian singular or absent; neutral-point shift undefined'
+      if (shift > neutral_point_tol) error stop 'neutral: trial enrichment shifts the neutral axis ratio beyond neutral_point_tol'
+      call write_axisymmetric_mode(m0, trim(neutral_mode_file))
+    end associate
+    accepted = .true.
+  end subroutine finish_axisymmetric_constraint
 end module neutral_constraint_mod

@@ -19,8 +19,8 @@ for choice in m0 rotation derivative; do
     exit 1
   fi
   case "$choice" in
-    m0) expected='neutral: m=0 implementation is deferred' ;;
-    rotation) expected='neutral: requires GR, uniform NS, m=2..5 and SHOOT_2D' ;;
+    m0) expected='neutral: m=0 requires a generated polytrope table (neutral_N*); realistic EOS pending owner ruling' ;;
+    rotation) expected='neutral: requires GR, uniform NS, m=0 or 2..5 and SHOOT_2D' ;;
     derivative) expected='deriv_m_field: MDIV must be at least 2' ;;
   esac
   if ! grep -Fq -- "$expected" "$output"; then

@@ -23,11 +23,14 @@ module axisymmetric_neutral_mod
   private
   public :: axisymmetric_mode, solve_axisymmetric_neutral, scaled_angular_momentum_gradient, &
     displacement_trial_count, embed_displacement_coefficients, write_axisymmetric_mode, &
-    VARIANT_DROPPED_ANGULAR_MOMENTUM, VARIANT_UNIFORM_ROTATION
+    VARIANT_DROPPED_ANGULAR_MOMENTUM, VARIANT_UNIFORM_ROTATION, M0_FD_EPS, M0_TRUE_RESIDUAL_TOL
 
   ! Discriminators only (the entry never passes them): Delta j dropped with a free uniform
   ! delta Omega and no paired row; delta Omega uniform with the total-J row replacing Delta j.
   integer, parameter :: VARIANT_DROPPED_ANGULAR_MOMENTUM = 1, VARIANT_UNIFORM_ROTATION = 2
+  ! Central frozen-state tangent step (owner ruling 2026-11-15, records/neutral/m0_tangent.md) and
+  ! the bar on the true metric-response residual: one decade above the tangent's own noise.
+  real(wp), parameter :: M0_FD_EPS = 1.e-6_wp, M0_TRUE_RESIDUAL_TOL = 1.e-6_wp
   ! Nodes with H - H_min below this fraction of h_center - H_min carry no fluid perturbation
   ! (as radial_neutral_mod.f90:22): a central tangent step must not cross the enthalpy clamp.
   real(wp), parameter :: SURFACE_MARGIN = 1.e-6_wp
