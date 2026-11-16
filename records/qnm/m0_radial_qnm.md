@@ -4,7 +4,7 @@ Date 2026-11-16. Brief `~/.celephais/briefs/brief_m0_qnm_stage1_opus_20261115.md
 "answers to BRIEF CONCERNS; ACCEPTED". Start HEAD c587225 (dev; the EOS tail 4b2c462 had landed
 after the acceptance read). Lane commits: f69a8bb, 94aef4f (shared src/neutral), 76b04da, 78a358a
 (module), 5a32739 (test), this record. Other sessions committed in between (docs; bc18f7e, d27aaee
-trial-size entry rules), none in the files below.
+trial-size entry rules, which also touch neutral_constraint_mod.f90; check 9 builds both sides on them).
 
 Outcome. All registered checks pass at 401x41 (CTest `test_m0_radial_qnm`, 28 assertions, 41 s):
 F and H1 within 5.4e-5 in sigma of an independent TOV + Chandrasekhar shooting reference; root of
