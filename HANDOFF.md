@@ -1,5 +1,56 @@
 # Development handoff
 
+## 2026-11-16 — Stage 3b LANDED: m=0 displacement closure on the shared QNM bodies; l=2 f-mode within 3.3e-5 (Re) and 9.3e-4 (Im) of the 1-D reference at 401x8, radial F sigma^2 within 2.7e-4; agrees with the IL closure to 4.6e-7
+
+Lane (Opus, brief_m0_qnm_stage3b_opus_20261116.md), start 0f1463d, end
+57bcdb5. Commits 425b36a (local maps moved to axisymmetric_fluid_rows_mod,
+`sign_changes` extracted), 1c7a138 (src/qnm/quasiradial/displacement_qnm_mod.f90,
+539 lines: `prepare_/evaluate_/solve_displacement_qnm`), 678cef8
+(tests/qnm/test_displacement_qnm, 25 checks, 201x6, 128 s, 0.83 GB), 57bcdb5
+(records/qnm/m0_displacement_qnm.md, 206 lines). No shared body edited.
+Dispatcher verified commit list, file scope, no blob > 1 MB, build dir gone.
+Lane numbers [M], N=1 K=100, e_c = 2.0e15, nonrotating, m = 0.
+| row | omega | gap to reference | bar |
+| --- | --- | --- | --- |
+| l=2, 201x6 | 1.6617029782 + 8.2227963e-4 i | Re 1.54e-4, Im 3.59e-3 | 1.10e-3, 0.1 |
+| l=2, 401x8 | 1.6615012892 + 8.2010412e-4 i | Re 3.28e-5, Im 9.31e-4 | 1.03e-3, 0.1 |
+| radial F, 201x6 | 0.72560166970 - 4.07e-6 i | sigma^2 1.13e-3; abs(Im)/Re 5.6e-6 | 2.3e-3 (CI); 5e-4 |
+| radial F, 401x8 | 0.72529164808 - 1.45e-6 i | sigma^2 2.71e-4; abs(Im)/Re 2.0e-6 | 1e-3; 5e-4 |
+- Order from two grids: 2.2 (Re), 1.9 (Im) for l=2; 2.05 for radial sigma^2
+  (two points, no convergence claim). xi^r of F nodeless. Against the
+  stage-3a pencil at 401: sigma^2 gap 3.4e-4.
+- Two closures (this displacement closure vs the IL potential closure,
+  recorded 401x8 root, start-HEAD 201x6 root reproduced): differ by 4.6e-7
+  (Re) and 4.8e-6 of Im at 401, 6.0e-6 at 201: their common error to the
+  reference comes from the shared grid/metric band, not from either closure.
+- Radial F exterior: classifier TT ratio 1.2e-12 / 5.4e-12 (201/401): the
+  l=0 Lorenz exterior is pure gauge, shown by the number. Its Lorenz ratio
+  1.07e-2 / 5.3e-3 is ~20x the l=2 value and falls only 2x per doubling.
+- Row defects at the 401 l=2 root: Euler rows interior 5.8e-5 (1.7e-4 at
+  201); surface band ~1 at both grids, NOT attributed (stencil across the
+  zero extension suspected, not separated); baryon number 6.3e-15; Lorenz
+  ratio 2.37e-4; reduced residual 3.0e-14.
+- Wrong variants: Cowling root 1.8833838107 misses Re by 121x the bar (and
+  equals the IL m=2 Cowling root); incoming phase flips Im; Gamma_1 = 5/3
+  gives omega = -0.589 i (sigma^2 = -0.347). Eight refusals (lambda = 0
+  status 6). Existing rows byte-equal except timing fields.
+- Gram condition numbers: 1.85e14 for (8,1) without k=0, 8.6e11 for (8,0);
+  the monomial trials are badly conditioned and the radial interior Euler
+  defect stays flat (5.3e-3, 5.1e-3) between grids: trial truncation
+  suspected, no trial-size run registered.
+- CI bar re-pinned by the lane after the first CI run: the 401 radial bar
+  1e-3 was asserted at 201 and missed (1.13e-3); `sigma_ci_bar = 2.3e-3`
+  (twice the measured 201 gap, the lane-3 rule) now applies at 201x6, 1e-3
+  still applies and passes at 401. Dispatcher accepts: the 1e-3 bar was
+  registered for 401.
+- Second copy on record: the reference-free start scan lives in
+  tests/qnm/test_displacement_qnm.f90 as well as test_potential_qnm.f90
+  :108-162; hosting one scan beside `muller_qnm_root` is proposed to the
+  full-GR session.
+- Not verified: Makefile route; more than two grids; any rotating
+  background. Disposable 401 driver and logs were in the lane scratchpad
+  only; key numbers are in the record.
+
 ## 2026-11-16 — Stage 3b design accepted, lane executing: m=0 displacement closure on the shared QNM bodies; no shared body lacks a capability
 
 Lane (Opus, brief_m0_qnm_stage3b_opus_20261116.md), acceptance read-only at
