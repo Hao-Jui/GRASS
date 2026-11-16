@@ -1,5 +1,38 @@
 # Development handoff
 
+## 2026-11-15 — Surface-truncated M_b: design accepted (per-ray rule ending at s_surf(mu)), lane executing; lane finds M, M_p, J, T and the solver's Green-function sources share the O(h^2) surface kink
+
+Lane (Opus, brief_surface_mb_opus_20261115.md), acceptance turn read-only,
+start HEAD b05936c. From code, not measured:
+- Every ray's surface lies between nodes for rotating stars (pole at s_p,
+  spin_updates_mod.f90:41-46; equator pinned at s_e, :47-50). d01gaf
+  (4-point cubic, O(h^4) smooth) straddles the kink on each ray -> O(h^2).
+  Truncating at the equatorial node alone fixes only nonrotating models
+  (equatorial Lobatto weight 6.1e-4 at MDIV 41).
+- Accepted design: one procedure `surface_truncated_integrals` in
+  analysis_mod; per ray, d01gaf on [s_gp(1:k), s_surf] with f = 0 appended;
+  s_surf from the stored enthalpy by brent_core; node snap within 1e-4*DS
+  (nonrotating = the test replica's node set). mass_0 and mass_s go through
+  it; M, M_p, J, T columns untouched. surface_fitted_quadrature
+  (stationary_f_mode_mod.f90:392-453) not reusable: needs neutral regridded
+  jets, uniform-rotation GR enthalpy only, Gauss resampling breaks replica
+  identity.
+- Reach: mass_0 "Baryonic Mass" line of six equilibrium references; shooting
+  on Mb_goal (owner's local panel default, test_m0_rotating) moves the
+  solution; neutral mode md5 1aa93a23... will change in the baryon_mass
+  header field only (stationary_f_mode_mod.f90:246); restart header has no
+  mass field.
+- Same defect, NOT covered by the ruling: M (analysis_mod.f90:88-91), M_p
+  (:94), J (:95-96), T (:97) are O(h^2); binding energy will mix O(h^2) M
+  with O(h^4) M_b; the solver's Green-function source weights
+  (spin_workspace_mod.f90:60, spin_integration_mod.f90:214-274) cross the
+  same kink, so the fields themselves carry O(h^2). Consequence: M_b
+  resolution ratios may stay near 4 after the fix. Reopening: owner ruling to
+  extend the rule to M, J, T or to the source integrals; the lane reports old
+  and new M_b beside M per resolution to size it.
+- Refusal: non-contiguous fluid on a ray, or fewer than 4 fluid nodes, is an
+  error stop.
+
 ## 2026-11-15 — 801x81 check-4 run: neutral-point excess over the constant-J turning point 9.34e-5 vs estimate spread 8.91e-5 (ratio 1.05); excess 8.75e-4, 3.74e-4, 9.34e-5 at 201, 401, 801
 
 Step 2c lane, commit 0feb9e8 (records/neutral/m0_rotating_continuation2.md
