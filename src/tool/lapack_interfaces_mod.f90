@@ -106,6 +106,17 @@ module lapack_interfaces_mod
       double precision, intent(out) :: alphar(*), alphai(*), beta(*)
       double precision, intent(out) :: vl(ldvl, *), vr(ldvr, *), work(*)
     end subroutine dggev
+
+    subroutine zggev(jobvl, jobvr, n, a, lda, b, ldb, alpha, beta, &
+                     vl, ldvl, vr, ldvr, work, lwork, rwork, info)
+      character(len=1), intent(in) :: jobvl, jobvr
+      integer, intent(in) :: n, lda, ldb, ldvl, ldvr, lwork
+      integer, intent(out) :: info
+      complex(kind(1.d0)), intent(inout) :: a(lda, *), b(ldb, *)
+      complex(kind(1.d0)), intent(out) :: alpha(*), beta(*)
+      complex(kind(1.d0)), intent(out) :: vl(ldvl, *), vr(ldvr, *), work(*)
+      double precision, intent(out) :: rwork(*)
+    end subroutine zggev
   end interface
 
 end module lapack_interfaces_mod

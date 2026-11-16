@@ -8,7 +8,7 @@ module qnm_tensor_grid_mod
   implicit none
   private
   public :: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, helicity_components, &
-    outgoing_phase, qnm_node_block, qnm_unknown_index, assemble_qnm_metric_band, &
+    outgoing_phase, outgoing_factor, qnm_node_block, qnm_unknown_index, assemble_qnm_metric_band, &
     HELICITY_SPIN, HELICITY_Z_INDICES, SIXTH_DIFFERENCE
 
   ! Ten helicity coefficients of h_ab exp(lambda t+i m phi) in the flat cylindrical frame
@@ -150,23 +150,41 @@ contains
     transform(5,3) = log_slope
   end subroutine outgoing_phase
 
+  ! The factor chi = (1-s) exp(-lambda phi) of outgoing_phase itself.
+  pure complex(wp) function outgoing_factor(s, r_e, mass, lambda) result(chi)
+    real(wp), intent(in) :: s, r_e, mass
+    complex(wp), intent(in) :: lambda
+
+    chi = (1._wp-s)*exp(-lambda*(r_e*s/(1._wp-s)-2._wp*mass*log(1._wp-s)))
+  end function outgoing_factor
+
   ! block(k',k,t): helicity row k' of the reduced metric rows (dR-grad_(a C_b), no matter) for the unit
-  ! jet t of u_k at a node of the grid; the rows are divided by chi.
-  subroutine qnm_node_block(point, s, r_e, mass, lambda, m_mode, block, status)
+  ! jet t of u_k at a node of the grid; the rows are divided by chi. unit_jets(:,:,k,t) and
+  ! unit_gradient(:,:,:,k,t) are the metric jets (jets of C over chi) and grad h of that unit jet.
+  subroutine qnm_node_block(point, s, r_e, mass, lambda, m_mode, block, status, unit_jets, unit_gradient, &
+      incoming_phase)
     type(stationary_point), intent(in) :: point
     real(wp), intent(in) :: s, r_e, mass
     complex(wp), intent(in) :: lambda
     integer, intent(in) :: m_mode
     complex(wp), intent(out) :: block(10,10,6)
     integer, intent(out) :: status
+    complex(wp), intent(out), optional :: unit_jets(6,10,10,6), unit_gradient(4,4,4,10,6)
+    ! Wrong variant only: the incoming factor exp(+lambda phi) replaces the outgoing one.
+    logical, intent(in), optional :: incoming_phase
     complex(wp) :: frame(6,4,4,10), transform(6,6), scalar(6,4,4), h(6,4,4), jets(6,10)
     complex(wp) :: rows(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4), metric_gradient(4,4,4)
+    complex(wp) :: phase_lambda
     real(wp) :: r
     integer :: k, t, d, pair
 
+    phase_lambda = lambda
+    if (present(incoming_phase)) then
+      if (incoming_phase) phase_lambda = -lambda
+    end if
     r = r_e*s/(1._wp-s)
     call helicity_frame_jets(r, point%mu, frame)
-    call outgoing_phase(s, r_e, mass, lambda, transform)
+    call outgoing_phase(s, r_e, mass, phase_lambda, transform)
     do k = 1, 10
       do t = 1, 6
         scalar = 0._wp
@@ -177,9 +195,11 @@ contains
         do pair = 1, 10
           jets(:,pair) = h(:,PAIR_FIRST(pair),PAIR_SECOND(pair))
         end do
+        if (present(unit_jets)) unit_jets(:,:,k,t) = jets
         call evaluate_qnm_metric_rows(point, lambda, m_mode, jets, rows, ricci, lorenz, lorenz_gradient, &
           metric_gradient, status)
         if (status /= NEUTRAL_OK) return
+        if (present(unit_gradient)) unit_gradient(:,:,:,k,t) = metric_gradient
         call helicity_components(r, point%mu, rows, block(:,k,t))
       end do
     end do
@@ -202,9 +222,10 @@ contains
   ! Centre rows: d_r(chi u) = 0 at r = 0 for q+p=0 coefficients (C even in r), mean over angular nodes.
   ! Outer node: the sixth difference of u along each radial line, an extrapolation row and not a field
   ! equation; reduced_outer_rows keeps the reduced rows there (their u coefficient is lambda^2 rounding,
-  ! fullgr_qnm_lane2.md).
+  ! fullgr_qnm_lane2.md). matter_block(:,:,:,i,j), in the layout of qnm_node_block's block, is the closure's
+  ! matter part of the rows at node (i,j) (zero outside the fluid), added before the jet map.
   subroutine assemble_qnm_metric_band(grid, lambda, m_mode, mass, powers, matrix, row_scale, band, status, &
-      reduced_outer_rows)
+      reduced_outer_rows, matter_block, incoming_phase)
     type(qnm_grid), intent(inout) :: grid
     complex(wp), intent(in) :: lambda
     integer, intent(in) :: m_mode, powers(2,10)
@@ -212,9 +233,12 @@ contains
     real(wp), allocatable, intent(out) :: matrix(:,:), row_scale(:)
     integer, intent(out) :: band, status
     logical, intent(in), optional :: reduced_outer_rows
+    complex(wp), intent(in), optional :: matter_block(:,:,:,:,:)
+    ! Wrong variant only: the incoming factor exp(+lambda phi) replaces the outgoing one.
+    logical, intent(in), optional :: incoming_phase
     type(stationary_point) :: point
     real(wp), allocatable :: Dt(:,:,:), Dtt(:,:,:), Dt0(:,:), Dtt0(:,:)
-    complex(wp) :: block(10,10,6), transform(6,6)
+    complex(wp) :: block(10,10,6), transform(6,6), phase_lambda
     real(wp) :: jet_map(6), same, delta
     integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i
     logical :: reduced_outer
@@ -223,9 +247,16 @@ contains
     n_s = grid%n_s; n_mu = grid%n_mu; reach = grid%radial_reach
     reduced_outer = .false.
     if (present(reduced_outer_rows)) reduced_outer = reduced_outer_rows
+    phase_lambda = lambda
+    if (present(incoming_phase)) then
+      if (incoming_phase) phase_lambda = -lambda
+    end if
     band = 0
     if (n_s < 8 .or. n_mu < 1 .or. any(powers < 0) .or. any(powers(2,:) > 1)) return
     if (.not. ieee_is_finite(real(lambda, wp)) .or. .not. ieee_is_finite(aimag(lambda))) return
+    if (present(matter_block)) then
+      if (any(shape(matter_block) /= [10, 10, 6, n_s, n_mu])) return
+    end if
     allocate(Dt(n_mu,n_mu,10), Dtt(n_mu,n_mu,10), Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu))
     do k = 1, 10
       call angular_derivative_matrices(grid, powers(1,k), powers(2,k), Dt0, Dtt0, Dt(:,:,k), Dtt(:,:,k))
@@ -234,7 +265,7 @@ contains
     band = 2*(10*((reach+1)*n_mu-1)+9)+1
     allocate(matrix(2*band+1,2*n), row_scale(2*n))
     matrix = 0._wp; row_scale = 0._wp
-    call outgoing_phase(0._wp, grid%r_e, mass, lambda, transform)
+    call outgoing_phase(0._wp, grid%r_e, mass, phase_lambda, transform)
     do k = 1, 10
       row = qnm_unknown_index(n_mu, powers, k, 1, 1)
       if (row == 0) cycle
@@ -262,8 +293,10 @@ contains
     do i = 2, last_i
       do j = 1, n_mu
         call prepare_point_geometry(grid%r(i), grid%mu(j), grid%potentials(:,:,i,j), point)
-        call qnm_node_block(point, grid%s(i), grid%r_e, mass, lambda, m_mode, block, status)
+        call qnm_node_block(point, grid%s(i), grid%r_e, mass, lambda, m_mode, block, status, &
+          incoming_phase=incoming_phase)
         if (status /= NEUTRAL_OK) return
+        if (present(matter_block)) block = block+matter_block(:,:,:,i,j)
         status = NEUTRAL_BAD_INPUT
         do jj = 1, n_mu
           same = merge(1._wp, 0._wp, jj == j)

@@ -100,6 +100,15 @@ add_test(NAME test_qnm_tensor_grid COMMAND test_qnm_tensor_grid WORKING_DIRECTOR
 set_tests_properties(test_qnm_tensor_grid PROPERTIES TIMEOUT 120
   PASS_REGULAR_EXPRESSION "qnm_tensor_grid: [0-9]+ passed, 0 failed"
   ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+add_executable(test_potential_qnm qnm/test_potential_qnm.f90)
+target_link_libraries(test_potential_qnm test_utils grass_ci_lib)
+add_test(NAME test_potential_qnm
+  COMMAND test_potential_qnm ${CMAKE_SOURCE_DIR}/tests/qnm/potential_qnm.nml
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_potential_qnm PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
+  RUN_SERIAL TRUE TIMEOUT 240
+  PASS_REGULAR_EXPRESSION "potential_qnm: [0-9]+ passed, 0 failed"
+  ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 add_executable(test_m0_rotating neutral/test_m0_rotating.f90)
 target_link_libraries(test_m0_rotating test_utils grass_ci_lib)
 add_test(NAME test_m0_rotating
