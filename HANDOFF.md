@@ -1,5 +1,30 @@
 # Development handoff
 
+## 2026-11-15 — 801x81 check-4 run: neutral-point excess over the constant-J turning point 9.34e-5 vs estimate spread 8.91e-5 (ratio 1.05); excess 8.75e-4, 3.74e-4, 9.34e-5 at 201, 401, 801
+
+Step 2c lane, commit 0feb9e8 (records/neutral/m0_rotating_continuation2.md
+only). Lane-reported [M]; dispatcher verified commit scope, build-801/ gone.
+N=1 K=100 polytrope, axis ratio 0.80, central energy density [1e15 g/cm^3]:
+| grid, trials | neutral | uniform-dOm | highest turning estimate | excess | spread | uniform-dOm gap |
+| --- | --- | --- | --- | --- | --- | --- |
+| 201x21, (4,2), one window | 2.460263098 | 2.459710728 | 2.458112470 | 8.75e-4 | 3.25e-4 (2 est.) | -2.25e-4 |
+| 401x41, (5,3) | 2.458308956 | 2.458103517 | 2.457389124 | 3.74e-4 | 2.28e-4 | -8.36e-5 |
+| 801x81, (5,3) | 2.457941554 | 2.457755352 | 2.457712124 | 9.34e-5 | 8.91e-5 | -7.58e-5 |
+- Excess decreased at both refinements (factors 2.3, 4.0); the 201 row has
+  different trials and one fit window, so no order claim. At 801 the excess
+  equals the spread to 5 %: pre-registered branch "excess > spread", marginal.
+- Uniform-dOm gap did not close between 401 and 801 (-8.36e-5 -> -7.58e-5).
+- Turning estimates use full-grid M_b; M and M_b vertex gap at the 1e-3
+  window 3.2e-4 (401) -> 4.6e-5 (801). Reference error is the same size as
+  the excess at every resolution.
+- Cost: 683.6 s wall (machine shared with another build), 677.7 s CPU, peak
+  1.394 GB, 0 swaps; turning sequence 3 x 8 s, 73 MB.
+- Not decided: discretisation versus physics. Takami discrepancy (3.4-5.5 %)
+  is untouched by this run: it is 100x larger than any number here.
+  Reopening: repeat the turning estimate with surface-truncated M_b (lane
+  brief_surface_mb_opus_20261115.md) and the constJ driver; no new neutral
+  run needed.
+
 ## 2026-11-15 — Constant-J sequence driver landed as run_task 4 (constJ); surface-truncated M_b everywhere funded, lane in acceptance; 801x81 check-4 run in flight
 
 - Driver (dispatcher, commit b05936c): src/utilities/constantJ_mod.f90
