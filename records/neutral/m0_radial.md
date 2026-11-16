@@ -166,7 +166,12 @@ non-finite state 1, surface enthalpy off s_e 1, phase transition 1, zero and non
 normalisation 1, normalisation equal to a row of A (singular border, exact zero pivot) 4,
 non-finite perturbation in the baryon row 1. Registered: `ctest --test-dir build-radial -R
 '^test_m0_radial$'` -> `m0_radial: 21 passed, 0 failed`, 27.2 s.
-Check 7: see the final section.
+Check 7, once after the last code commit (fd88fc9; binaries rebuilt at 3b518d8), start-HEAD
+d56d17c binaries run back to back with the new ones under the suite lock: test_gr_uniform and
+test_st_uniform Cont/properties*.dat byte-equal and stdout byte-equal without the timing lines;
+test_m0_tangent (19 passed) and test_axisymmetric_fluid_rows (54 passed) stdout byte-equal;
+physical_f_mode_relativistic mode md5 1aa93a23cb912ee25b15b9dc7aa37c8a on both sides. No file in
+src/theory or src/core changed. Rows 14.0 s wall, peak RSS 801 MB (the f-mode driver), 0 swaps.
 
 ## Cost and resources
 
