@@ -1,5 +1,39 @@
 # Development handoff
 
+## 2026-11-16 — Stage 3b design accepted, lane executing: m=0 displacement closure on the shared QNM bodies; no shared body lacks a capability
+
+Lane (Opus, brief_m0_qnm_stage3b_opus_20261116.md), acceptance read-only at
+45a3e57. From code, not measured:
+- Closure: unknowns = ten helicity coefficients (shared layout, three centre
+  unknowns at m=0) + displacement-trial coefficients; v^A = lambda xi^A;
+  (delta n, delta h, delta Omega) from the pointwise solve of rows 3, 4, 7
+  (no s in them, so the neutral solver's local maps hold at any lambda);
+  matter block and lambda-dependent columns into
+  `assemble_qnm_metric_band`; projection = weak form of Euler rows 5:6 with
+  weight beta = n u^t sqrt(-g), boundary term vanishing with beta; Gram
+  T = sum w h u^t g_AB psi psi (the lambda^2 coefficient); eigenvalue by
+  `smallest_qnm_eigenvalue`, root by `muller_qnm_root`. Relabelling
+  displacements give mu = lambda^2 /= 0, so no whitening at nonzero
+  frequency. Surface half weight of delta e from the start. Zero frequency
+  refused before assembly. Sectors at Omega = 0: (8,1) without the k=0
+  family (19 trials) for the l=2 f-mode, (8,0) (9 trials) for the radial F.
+- Conventions: shared bodies exp(lambda t + i m phi); fluid rows exp(s t),
+  s = lambda; 1-D reference exp(+i omega t), lambda = i omega; radial pencil
+  sigma^2 = omega^2 (sigma_F^2 0.5259052 -> omega_F 0.725193, 942.9 Hz).
+- Dispatcher rulings: local maps (`local_maps`, `prepare_local_maps`,
+  `background_of`) MOVE verbatim from axisymmetric_neutral_mod to
+  axisymmetric_fluid_rows_mod so src/qnm does not import the neutral driver;
+  complex interpolation = existing real `interp` on Re and Im, no new body;
+  the reference-free start scan stays in the test/driver (second copy of the
+  IL test's harness logic, hosting by the full-GR session proposed); radial
+  F bar |Im omega|/Re omega <= 5e-4 at 401; grids 201x6 and 401x8;
+  first-order convergence -> STOP with two candidate causes.
+- New: src/qnm/quasiradial/displacement_qnm_mod.f90
+  (`prepare_/evaluate_/solve_displacement_qnm`), tests/qnm/test_displacement_qnm.
+  Estimated peak 3.0 GB at 401x8 (lane-3 measured 2.92 GB).
+- Open assumption to be shown by a number: exterior l=0 Lorenz field of the
+  radial F mode is pure gauge (classifier TT ratio near 0).
+
 ## 2026-11-16 — Spectral generator database now holds all 34 EOS of Lindblom's Tables I/II (fc904ed); 20 generate, 14 stop at the low-density closure
 
 Lane (Sonnet, brief_sr_lindblom_sonnet_20261116.md continuation 2), commits
