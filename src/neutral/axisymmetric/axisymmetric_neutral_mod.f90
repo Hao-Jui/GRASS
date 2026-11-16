@@ -96,7 +96,7 @@ contains
   ! with the central frozen-state tangent, and rows 5:6 are projected against the trials with
   ! weight beta in the energy form A = sum w [(dE + j dOm)_i b_j + dOm_i dj_j]. The residual is
   ! lambda of A y = lambda G y, G the metric-free part of A, on the branch overlapping the reference:
-  ! previous coefficients, else the radial profile b(r) at radii r (2b solution), else trial 1.
+  ! previous coefficients, else the radial profile c_s^2 b(r) at radii r (2b solution), else trial 1.
   subroutine solve_axisymmetric_neutral(j_max, k_max, fd_eps, linear_tol, reference_coefficients, min_overlap, &
       result, variant, reference_radius, reference_profile)
     integer, intent(in) :: j_max, k_max
@@ -116,6 +116,7 @@ contains
     real(wp), allocatable :: grid_xi(:,:,:,:), quad_xi(:,:,:,:), source(:,:,:), metric_q(:,:,:), regridded(:,:,:)
     real(wp), allocatable :: b(:,:), dj(:,:), eu(:,:), dom(:,:), f0(:,:), om0(:,:), weight(:), samples(:,:)
     real(wp), allocatable :: amat(:,:), gram(:,:), local_a(:,:), z(:,:), reference(:), hessenberg(:,:)
+    real(wp), allocatable :: full_coefficients(:)
     real(wp) :: rr, sn, h_scale, eps_step, implicit, true_residual, rbar(SDIV)
     integer :: nb, nf, n_s, n_mu, nq, nt, nc, i, j, k, a, info, iterations, radial_reach, band, mode_variant
     integer :: status
@@ -330,7 +331,10 @@ contains
       result%mode%residual = ieee_value(1._wp, ieee_quiet_nan)
       return
     end if
-    result%mode%coefficients = matmul(z, result%mode%coefficients)
+    ! Through a temporary, as find_projected_mode does: the lhs changes size and aliases the rhs.
+    allocate(full_coefficients(size(z,1)))
+    full_coefficients = matmul(z, result%mode%coefficients)
+    call move_alloc(full_coefficients, result%mode%coefficients)
     call lowest_values()
     if (mode_variant == 0) call physical_defects()
     result%status = NEUTRAL_LINEAR_FAILURE
@@ -447,7 +451,11 @@ contains
         bb(col,col) = 1._wp
       end do
       call dggev('N', 'N', m, hh, m, bb, m, ar, ai, be, unused, 1, unused, 1, work, size(work), lapack_info)
-      if (lapack_info == 0) result%ritz = sqrt((ar/be)**2+(ai/be)**2)
+      if (lapack_info == 0) then
+        result%ritz = sqrt((ar/be)**2+(ai/be)**2)
+      else
+        result%ritz = [ieee_value(1._wp, ieee_quiet_nan)]
+      end if
     end subroutine record_ritz
 
     ! Quadrature-node responses of column k: tests (b, delta j) from the displacement alone,
@@ -550,7 +558,7 @@ contains
             idx = ii+(jj-1)*(n_s+1)
             rq = min(r_e*nodes(ii,jj)/(1._wp-nodes(ii,jj)), reference_radius(n_ref))
             bq = lagrange_profile(rq)
-            reference(idx) = sqrt(quad_maps(ii,jj)%energy*quad_maps(ii,jj)%cs2)*bq
+            if (quad_maps(ii,jj)%active) reference(idx) = sqrt(quad_maps(ii,jj)%energy/quad_maps(ii,jj)%cs2)*bq
           end do
         end do
       else
@@ -582,21 +590,27 @@ contains
       end do
     end subroutine lowest_values
 
-    ! Variant 1: smallest over largest singular value of the whitened N x (N+1) projected rows.
+    ! Variant 1: normalised defect |R v|/|R|_F of the null vector v of the whitened N x (N+1) rows.
     subroutine rectangular_scalar()
-      real(wp), allocatable :: rect(:,:), sigma(:), work(:)
+      real(wp), allocatable :: rect(:,:), sigma(:), vt(:,:), work(:), zz(:,:), cols(:,:)
       real(wp) :: unused(1,1)
       integer :: m, n, lapack_info, lwork
-      rect = matmul(transpose(z(1:nt,:)), amat(1:nt,:))
-      rect = matmul(rect, z)
+      ! Displacement rows and columns whitened by their own samples; the uniform column normalised.
+      call whiten(samples(:,1:nt), [weight, weight], zz)
+      allocate(cols(nt,size(zz,2)+1))
+      cols(:,1:size(zz,2)) = matmul(amat(1:nt,1:nt), zz)
+      cols(:,size(zz,2)+1) = amat(1:nt,nc)/norm2(amat(1:nt,nc))*sqrt(sum(cols(:,1:size(zz,2))**2)/size(zz,2))
+      rect = matmul(transpose(zz), cols)
       m = size(rect,1); n = size(rect,2)
-      allocate(sigma(min(m,n)), work(1))
-      call dgesvd('N', 'N', m, n, rect, m, sigma, unused, 1, unused, 1, work, -1, lapack_info)
+      allocate(sigma(min(m,n)), vt(n,n), work(1))
+      result%variant_scalar = sqrt(sum(rect**2))
+      call dgesvd('N', 'A', m, n, rect, m, sigma, unused, 1, vt, n, work, -1, lapack_info)
       lwork = int(work(1)); deallocate(work); allocate(work(lwork))
-      call dgesvd('N', 'N', m, n, rect, m, sigma, unused, 1, unused, 1, work, size(work), lapack_info)
+      call dgesvd('N', 'A', m, n, rect, m, sigma, unused, 1, vt, n, work, size(work), lapack_info)
       result%status = NEUTRAL_LINEAR_FAILURE
-      if (lapack_info /= 0) return
-      result%variant_scalar = sigma(size(sigma))/sigma(1)
+      if (lapack_info /= 0 .or. n <= m) return
+      rect = matmul(transpose(zz), cols)
+      result%variant_scalar = norm2(matmul(rect, vt(n,:)))/result%variant_scalar
       result%mode%residual = result%variant_scalar
       result%status = NEUTRAL_OK
     end subroutine rectangular_scalar
@@ -625,8 +639,8 @@ contains
     subroutine physical_defects()
       real(wp), allocatable :: grid_f(:,:,:), gl(:,:,:), fj(:,:,:,:), xi(:,:), pot(:,:)
       real(wp) :: u(3), c(3), cx(3), dp(4), terms(3), defect(2), term_e(2), term_o(2)
-      real(wp) :: sum_d(2), sum_e(2), sum_o(2), surf_num, surf_den, fq, dpj(4,3)
-      complex(wp) :: rows(7), rows_e(7), hm(4,4), dhm(4,4,4), fluid(7,3)
+      real(wp) :: sum_d(2), sum_e(2), sum_o(2), sum_f(2), surf_num, surf_den, fq, dpj(4,3), term_f(2)
+      complex(wp) :: rows(7), rows_e(7), rows_o(7), hm(4,4), dhm(4,4,4), fluid(7,3)
       integer :: ii, jj, idx, kk, aa, row_status
       allocate(grid_f(SDIV,MDIV,6), xi(4,nq), pot(4,nq))
       grid_f = 0._wp
@@ -663,7 +677,7 @@ contains
         end do
       end do
       result%baryon_residual = 0._wp; result%angular_momentum_residual = 0._wp
-      sum_d = 0._wp; sum_e = 0._wp; sum_o = 0._wp
+      sum_d = 0._wp; sum_e = 0._wp; sum_o = 0._wp; sum_f = 0._wp
       surf_num = 0._wp; surf_den = 0._wp
       do jj = 1, n_mu
         do ii = 1, n_s+1
@@ -700,24 +714,31 @@ contains
               surf_den = surf_den+wm(jj)*(fq**2+dot_product(xi(1:2,idx), maps%ell)**2)
               cycle
             end if
-            ! Terms: rows 5:6 = E (d U - dOm d F); the second from the delta Omega inputs alone.
-            fluid(1:4,:) = 0._wp; fluid(6:7,:) = 0._wp
+            ! Terms of rows 5:6 = E (d f - d H/2 - dOm d F): the delta h inputs alone, the delta Omega
+            ! inputs alone, and the metric remainder (three cancelling terms, as the m>=2 continuity).
             hm = 0._wp; dhm = 0._wp
+            fluid(1:6,:) = 0._wp
             call evaluate_axisymmetric_fluid_rows(point, background_of(maps), maps%cs2, (0._wp, 0._wp), hm, dhm, &
               fluid, rows_e, row_status)
+            term_f = abs(real(rows_e(5:6),wp))
+            fluid(7,:) = 0._wp
+            fluid(5,1) = u(3); fluid(5,2:3) = fj(2,2:3,ii,jj)
+            call evaluate_axisymmetric_fluid_rows(point, background_of(maps), maps%cs2, (0._wp, 0._wp), hm, dhm, &
+              fluid, rows_o, row_status)
             defect = abs(real(rows(5:6),wp))
-            term_o = abs(real(rows_e(5:6),wp))
-            term_e = abs(real(rows(5:6)-rows_e(5:6),wp))
+            term_o = abs(real(rows_o(5:6),wp))
+            term_e = abs(real(rows(5:6)-rows_e(5:6)-rows_o(5:6),wp))
             ! Band: within four radial grid spacings of the surface node.
             kk = merge(2, 1, nodes(n_s+1,jj)-nodes(ii,jj) < 4._wp*DS)
             sum_d(kk) = sum_d(kk)+weight(idx)*sum(defect**2)
             sum_e(kk) = sum_e(kk)+weight(idx)*sum(term_e**2)
             sum_o(kk) = sum_o(kk)+weight(idx)*sum(term_o**2)
+            sum_f(kk) = sum_f(kk)+weight(idx)*sum(term_f**2)
           end associate
         end do
       end do
-      result%continuity_residual = sqrt(sum_d(1))/max(sqrt(sum_e(1))+sqrt(sum_o(1)), tiny(1._wp))
-      result%euler_band_residual = sqrt(sum_d(2))/max(sqrt(sum_e(2))+sqrt(sum_o(2)), tiny(1._wp))
+      result%continuity_residual = sqrt(sum_d(1))/max(sqrt(sum_e(1))+sqrt(sum_o(1))+sqrt(sum_f(1)), tiny(1._wp))
+      result%euler_band_residual = sqrt(sum_d(2))/max(sqrt(sum_e(2))+sqrt(sum_o(2))+sqrt(sum_f(2)), tiny(1._wp))
       result%euler_residual = max(result%baryon_residual, result%angular_momentum_residual)
       result%surface_residual = sqrt(surf_num/max(surf_den, tiny(1._wp)))
       result%normalization_residual = 0._wp
