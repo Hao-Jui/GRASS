@@ -115,3 +115,24 @@ Proposed rulings, one per branch:
 (b) Physics candidate: if the excess persists at 801, rule on the reference: reference (c) as
     briefed ("neutral <= turning point") versus the energy argument above, and how check 5 is read.
 (c) Either way the CTest keeps check 6b report-only (separation printed) until the ruling.
+
+## Owner-funded run (ruling 2026-11-15, branch (a)): 801x81, axis 0.80, (5,3), once
+
+Same program and settings as the 401x41 row (`test_m0_rotating` with a scratch namelist:
+SDIV=801, MDIV=81, j_trial=5, k_trial=3, axis_deltas=1e-2 as the branch-reference step, variant
+axis 0.80; refusals off), then the disposable turning driver with J fixed at the neutral model's
+background (J = 1.316728105763), seven points, spacings 1e-3 / 2e-3 / 4e-3. Central energy density
+[1e15 g/cm^3]; excess = neutral over the highest of the six turning estimates; spread = (highest -
+lowest)/highest; gap = (uniform-dOm - neutral)/neutral.
+| grid, trials | neutral | uniform dOm | M_b vertex (1e-3/2e-3/4e-3) | M vertex (1e-3/2e-3/4e-3) | excess | spread | gap |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 201x21, (4,2), 2e-3 only | 2.460263098 | 2.459710728 | - / 2.457314534 / - | - / 2.458112470 / - | 8.75e-4 | 3.25e-4 (2 est.) | -2.25e-4 |
+| 401x41, (5,3) | 2.458308956 | 2.458103517 | 2.456829731 / 2.456889733 / 2.457068417 | 2.457152510 / 2.457208295 / 2.457389124 | 3.74e-4 | 2.28e-4 | -8.36e-5 |
+| 801x81, (5,3) | 2.457941554 | 2.457755352 | 2.457493163 / 2.457520854 / 2.457635378 | 2.457539223 / 2.457573368 / 2.457712124 | 9.34e-5 | 8.91e-5 | -7.58e-5 |
+Pre-registered branch: excess (9.34e-5) > spread (8.91e-5) at 801x81 - stated, no further run.
+Branch-reference step at axis 0.99 on the way: root 2.583270354e15, first overlap 0.99892; lowest
+eigenvalues at that root 1.6e-9, 0.5093, 0.6687; 15 passed, 0 failed in the program's own checks.
+Resources: program 683.6 s wall, 677.7 s CPU, peak RSS 1.394 GB, 0 swaps; turning driver 8.0 /
+8.0 / 8.1 s, 73 MB, 0 swaps; build (-j 1) 21.5 s, 291 MB. Swap used 2546.25 MB before, between
+and after (unchanged). Load: a concurrent ninja -j 2 build of another project ran throughout;
+wall times include that load.
