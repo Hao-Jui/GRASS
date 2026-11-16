@@ -88,3 +88,87 @@ fluid determinant under a!=0,N>0,delta!=0. Eleven exact groups0,
 `egal_fullgr_complementing.wl:63-100`; analytic nonvanishing uses the stated
 Gamma domain and powers. The growth assertion is conditional on C4; a
 general complex counterexample is deliberately tested there. No new function.
+
+## C4 — proper ellipticity in two meridional dimensions: PASS on admission
+
+With the convention exp(i lambda x+i eta y), the exact characteristic roots
+of `a lambda^2+2b eta lambda+c eta^2=0` are
+`lambda_+=-beta+i delta`, `lambda_-=-beta-i delta`.
+For an arbitrary complex symmetric Q with a!=0, the necessary and sufficient
+pointwise split condition (one upper and one lower root, both signs of eta) is
+
+```text
+Re sqrt((ac-b^2)/a^2) > |Im(b/a)|,                  (C4 criterion)
+```
+
+choosing the square root with nonnegative real part. Equivalently
+`Im(lambda_+) Im(lambda_-)<0`; after multiplication by |eta| this says
+`Re(delta)>|Im(beta)|`. The exact real-algebra equivalence is checked by
+quantifier elimination, not inferred from a determinant count. Changing
+eta's sign negates the root set and preserves the split criterion.
+In two dimensions no-real-null means only that neither root is real;
+it does not determine how many roots lie in either half-plane.
+
+Exact refutation of that insufficient GENERAL implication:
+
+```text
+Q=[[1,-2i],[-2i,-3]], det Q=1,
+|k.Q.k|^2=(k_n^2+k_y^2)(k_n^2+9k_y^2)>0 for real k!=0,
+eta=1: characteristic=(lambda-i)(lambda-3i).
+V=exp(-2x)0F1(;(N+1)/2;x^2/4), h=0.
+```
+
+Both roots are upper; this nonzero V is regular at0, Breg=0, and decays
+like exp(-x)x^(-N/2), every N>0. There are two decaying scalar solutions,
+one regularity condition, and a surviving amplitude. This displayed solution
+is a genuine counterexample for arbitrary elliptic complex symmetric Q,
+including nonsingular det Q, not a sampled rational pre-screen. The Q is
+not the stipulated rigid-barotropic IL Q; it does NOT refute verdict(a).
+For a formulation admitting arbitrary complex Q, C4 would be ADDITIONAL.
+
+Here the already-established rigid cold-barotrope input is much narrower:
+
+```text
+Q=[s^2 I-w w^T]/[s(s^2-kappa^2)],
+w=(w_n,w_y) real, kappa^2=w_n^2+w_y^2, s!=0, s^2!=kappa^2.
+lambda_+/-=eta [w_n w_y +/- i sqrt(s^2(s^2-kappa^2))]/(s^2-w_n^2).
+```
+
+These exact roots are checked by substitution into the IMPORTED Q, not by
+re-deriving IL's inverse. Its real-covector numerator is
+`s^2 |k|^2-(w.k)^2`. Since `(w.k)^2/|k|^2` fills [0,kappa^2], admission is
+EXACTLY `s^2 not in [0,kappa^2]` (as a subset of the complex plane).
+Equivalently Lambda=s^2/(s^2-kappa^2) avoids the negative real ray;
+Lambda=-r<0 maps back to `s^2=kappa^2 r/(1+r)`, 0<r<infinity.
+The inverse map is checked exactly. kappa=0 gives Lambda=1, Q=I/s.
+This is not a test on |s| or Re(s) alone. For real s it reduces to
+`s^2>kappa^2`, the existing design criterion, with either sign of s allowed.
+
+Proof of the physical split, without choosing an unverified complex radical
+branch: continuously replace w by sqrt(t)w, t from1 to0, in this fixed
+algebraic Q. For every t in[0,1], s^2 avoids [0,t kappa^2]. The denominator
+stays finite/nonzero and the normal coefficient is nonzero because
+`s^2!=t w_n^2`. No characteristic root can cross the real line (that would
+give a real null covector) or escape through infinity (the quadratic leading
+coefficient never vanishes). At t=0 the polynomial is
+`(lambda^2+eta^2)/s`, roots +/-i eta, one in each half-plane. Root counts
+therefore remain one each at t=1, for BOTH signs of eta. This establishes
+C4 from the stated physical admission; generic complex ellipticity alone
+was not used as a substitute for this proof.
+
+Surface limit: the design states bulk no-real-null and finite nonzero
+surface s,D,Qnn. Rigid rotation makes sigma=omega+m Omega constant in space,
+s=gamma sigma with finite positive gamma. If sigma has nonzero real and
+imaginary parts then s^2 stays nonreal through the surface; if sigma is
+pure imaginary then s^2<0. If sigma is real, bulk s^2>kappa^2 has surface
+limit >=; equality is ruled out by surface D!=0. Thus the same strict
+admission, and hence split, extends to the surface in this scope. A generic
+family Q(x) could lose the split at its limit; that is not silently assumed
+away here. No frequency/rotation-gradient scaling is introduced.
+
+Falsifiers checked: incorrect roots, a real null in the displayed generic
+counterexample, failure of the forbidden-ray map or homotopy seed.
+Eleven exact groups0, script:103-137; the continuous root-count argument
+above supplies the inference from those algebraic facts. No extra admission
+criterion for this rigid cold design. General rotation/stratification would
+need its own C4 test; no extension to those excluded models is claimed.
