@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-16 — Owner ruling: angular derivative matrices generalised IN PLACE (one body)
+
+Owner: "make it In place." The angular derivative construction at
+src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:499-513 is moved into one
+public routine taking exponent and parity (lane 2's route R2:
+`angular_derivative_matrices`), `prepare_stationary_grid` keeps its interface
+and calls it; no second body in src/qnm. Byte rows of the neutral tests are the
+proof; a byte difference is a STOP for the owner (no re-pin by the lane). Lane 2
+(Opus, worktree /Users/horay/ptmp/GRASS.wt/qnm_lane1) was already instructed to
+implement this route last, after its ruling-independent work.
+Also from lane 2's acceptance (code reading, not run): radial reach is 6, not 5
+(ope_eq_mod.f90:254,268), so the plan's P3 memory table is ~17 % low (401x8:
+2.67 GiB, 801x8: 5.34 GiB); lane 2's record will carry the corrected table.
+Still pending with the owner: the duplicate Q operator (lane 1 merge held).
+
 ## 2026-11-16 — Fixed-s radial neutral scalar LANDED (0c86d9b): MPA1 nonrotating known answer now passes (R_d vs dM_b/dh 2-6e-6, root -5.3e-5 from max M_b); realistic-table refusal of the rotating solver and entry NOT lifted
 
 - Owner funded the astra proposal. Change (dispatcher):
