@@ -141,4 +141,35 @@ energy_code2 star. No matching stored background in Res/ or Cont/; GRASS
 target M,R unavailable without a prohibited run. The tailed table EOS differs
 from the analytic EOS below its first tabulated row; equality is not assumed.
 
-Stellar root checks pending.
+## Interior/exterior harness calibration (before root certificates)
+
+In fmode.log, PID1365 supplied one mismatch at wM=0.1+0.0001i after about
+100 s; stopped by owned PID KILL after151.69 s (tree203 MiB, 0 swaps).
+Two cost candidates: large algebraic matrix evaluation versus exterior
+integration. Factoring the imported coefficients reduced LeafCount9699 to2292;
+timed PID4286 interior25.397517 s, exterior<2 s. Factor is exact algebra on
+the imported body; no second polar equation body. No tuning sweep.
+PID3350 diagnosed a Switch arity error from a missing comma at diagnostic
+branch end (:297 then); 2.02 s, launcher190808064 B, tree missed, 0 swaps.
+The final harness also rejects an unevaluated Switch result before exit0.
+
+New coverage guard exposed a previously silent endpoint assumption: candidates
+were failed integration versus an interpolant not covering its requested
+endpoint. PID4849 printed exterior domain[0.0413045963382350,400] without a
+MaxSteps/convergence warning. The caller at exterior's sol[0] was extrapolating.
+Integrate to t=-1, retain matching at t=0; PID5161 domain[-1,400], coverage
+guard passes. This changes only endpoint coverage, not the complex contour
+or equations. Kernel completion was checked before each next launch.
+PID4286:28.36 s, tree212 MiB; PID4849:4.05 s, tree191 MiB;
+PID5161:4.05 s, tree191 MiB; each0 swaps. Their logs are retained.
+The earlier R2 result predates this guard: final R2 confirmation will use
+interior points and actual coverage, not endpoint extrapolation.
+
+Additional reuse inspection found the existing numeric coefficient loop at
+Celephais `egal_otpsi_chandrasekhar_20261027.wls:63–72`. It now serves
+unchanged through held imports of ac[0], get, pa,pb,pc and the Do loop;
+the initial local recurrence implementation was removed. The source's
+assert (:32–33), Schwarzschild f and Zerilli potential (:98–107) are also
+imported, with numeric inputs scoped by Block. No duplicate of those bodies.
+
+Continuation: [root certificates and final scope](fullgr_reference1d_2.md).

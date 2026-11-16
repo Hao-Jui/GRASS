@@ -39,3 +39,49 @@ wolfram_run: exit=0 peak tree RSS 232 MiB (cap 4 GiB)
             27117265  instructions retired
             13988603  cycles elapsed
              1933768  peak memory footprint
+SECTION=star KERNEL_PID=57079
+MATRIX_LEAVES_BEFORE_AFTER={9699, 2292}
+TOV_EOS_LOG_ENTHALPY=InputForm[0]
+R1_NUMERIC_SUBSTITUTION=InputForm[{{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}]
+REGULAR_CENTRE=InputForm[{{0, 0}, {0, 0}, {0, 0}, {0, 0}}]
+PROGRESS=TOV analytic star
+
+                                                                                                                                                          hs$2641[r$2641] 2          3
+                                                                                                                                                   (-1 + E               )  Pi r$2641
+                                                                                              2 hs$2641[r$2641]           2                        ----------------------------------- + ms$2641[r$2641]
+                                                                                       (-1 + E                 ) Pi r$2641                                         100                                                                                                   -7                                                           -23                                                                -7
+NDSolveValue::precw: The precision of the differential equation ({{ms$2641'[r$2641] == ------------------------------------, hs$2641'[r$2641] == -(-----------------------------------------------------), ms$2641[1.0000000000000000000000000000000000000000000000000 10  ] == 1.3565845027425227060333589055778770667347958860229 10   , hs$2641[1.0000000000000000000000000000000000000000000000000 10  ] == 0.41546287781136238726552813451611382366463914845564}, {}, {}, {}, {WhenEvent[hs$2641[r$2641] == 0, StopIntegration]}}) is less than WorkingPrecision (50.).
+                                                                                                       100                                                          2      2 ms$2641[r$2641]
+                                                                                                                                                              r$2641  (1 - -----------------)
+                                                                                                                                                                                r$2641
+TOV_M_SOLAR=InputForm[1.62422559606611396299867942135051744945`25.]
+TOV_R_SOLAR=InputForm[8.10211680522554231138847593153076189185`25.]
+TOV_M_CODE=InputForm[0.0653597637150800351179841727572227646`25.]
+TOV_R_CODE=InputForm[0.32603379805373119496675522937724771759`25.]
+TOV_R_KM=InputForm[11.9643090317466055701380850994459453635`25.]
+TOV_SURFACE_H=InputForm[0``49.6213864500289]
+UNIT_CODE_SECONDS=InputForm[0.0001224064480636431024280397592818956469378372959272607122`25.]
+UNIT_SOLAR_SECONDS=InputForm[4.9257052357868834974312294593745800974156690537439732`25.*^-6]
+PASS TOV_SURFACE
+PASS TOV_NO_HORIZON
+STAR=PASS
+SECTION_SECONDS=1.28621`6.560856875299973
+wolfram_run: exit=0 peak tree RSS 232 MiB (cap 4 GiB)
+        4.05 real         1.99 user         0.17 sys
+           233390080  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               51836  page reclaims
+                 218  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  16  messages sent
+                  11  messages received
+                  12  signals received
+                 690  voluntary context switches
+               10529  involuntary context switches
+            27518991  instructions retired
+            14509867  cycles elapsed
+             1933768  peak memory footprint
