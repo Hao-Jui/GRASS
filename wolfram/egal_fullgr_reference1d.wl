@@ -292,9 +292,9 @@ outcome=TimeConstrained[Switch[section,
  assert["TOV_SURFACE",Abs[bg["solution"][[2]][bg["R"]]]<10^-25];
  assert["TOV_NO_HORIZON",bg["R"]>2bg["M"]&&bg["M"]>0];
  Print["STAR=PASS"],
- "fmode"|"wmode"|"restart_fmode",
- mode=If[section==="wmode","w1","f"];
- guess=If[mode==="f",1/10+I/10000,45/100+15 I/100];
+ "fmode"|"restart_fmode",
+ mode="f";
+ guess=1/10+I/10000;
  If[section==="restart_fmode",guess=readRoot["f","base_b"];
   writeRootRows["f",{},{}];Print["INVALID_BACKGROUND_ROOTS_REMOVED_FROM_TSV"]];
  Print["PROGRESS=",mode," backgrounds and R0 four configurations"];
@@ -317,7 +317,7 @@ outcome=TimeConstrained[Switch[section,
  writeRootRows[mode,roots,usedBackgrounds];
  assert["R0_"<>mode,Max[differences]<10^-8];
  assert["DECAY_"<>mode,Re[Last[roots]]>0&&Im[Last[roots]]>0];
- Print["MODE=PASS ",mode],Print["NEXT_SECTION=",If[mode==="f","fmode","wmode"]]],
+ Print["MODE=PASS ",mode],Print["NEXT_SECTION=fmode"]],
  "recover_fmode",
  (* Restore only completed roots from this tool's own log, avoiding reruns. *)
  mode="f";lines=ReadList[FileNameJoin[{evidence,"fmode.log"}],String];roots={};
@@ -351,17 +351,21 @@ outcome=TimeConstrained[Switch[section,
  "crosscheck",
  bg=starBackground[55,30];reference=readRoot["f"];c=configs[[-1]];
  Print["PROGRESS=R3 outward real-radius direct series match"];
- other=solveRoot[Function[{frequency},realMatch[frequency,bg,c]],reference,c[[2]]];
+ guess=reference(1+1/10000);show["R3_SHIFTED_INITIAL_GUESS",guess];
+ other=solveRoot[Function[{frequency},realMatch[frequency,bg,c]],guess,c[[2]]];
  show["R3_F_REAL_ROUTE_ROOT",other];
  show["R3_F_COMPONENT_RELATIVE",{Abs[Re[other]/Re[reference]-1],Abs[Im[other]/Im[reference]-1]}];
  assert["R3",Abs[Re[other]/Re[reference]-1]<10^-6&&Abs[Im[other]/Im[reference]-1]<10^-3];
+ Print["R3=PASS"],
+ "incoming",
+ bg=starBackground[55,30];c=configs[[-1]];
  Do[reference=readRoot[mode];Print["PROGRESS=R4 ",mode];
   wrong=match[reference,bg,c,-1];conjugate=match[Conjugate[reference],bg,c,-1];
   show["R4_"<>mode<>"_INCOMING_RESIDUAL_AT_OUTGOING_ROOT",wrong];
   show["R4_"<>mode<>"_INCOMING_CONJUGATE_RESIDUAL",conjugate];
   show["R4_"<>mode<>"_ROOT_DIFFERENCE",Conjugate[reference]-reference];
-  assert["R4_"<>mode,Abs[wrong]>10^-8&&Abs[conjugate]<10^-10],{mode,{"f","w1"}}];
- Print["R3_R4=PASS"],
+  assert["R4_"<>mode,Abs[wrong]>10^-8&&Abs[conjugate]<10^-10],{mode,{"f"}}];
+ Print["R4=PASS"],
  _,Print["UNKNOWN_SECTION=",section];Exit[2]],1200,
  Print["SECTION_TIMEOUT=",section];Exit[3]];
 ClearSystemCache[];

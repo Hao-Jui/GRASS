@@ -127,7 +127,8 @@ The fine/pi/3 result is the final reference; all four rows remain in roots.tsv.
 PID74431: exit0,137.60 s wall, tree285 MiB, launcher93782016 B,0 swaps.
 Ten significant digits are supported by these comparisons; additional TSV
 digits are guard digits, not an independent absolute error certificate.
-R3 and R4 remain pending; w1 starts from Momega=0.45+0.15i.
+R3 and R4 were pending at this checkpoint. W-modes were subsequently dropped
+by owner ruling; see [f-mode completion](fullgr_reference1d_3.md).
 
 ## Added functions and nearest bodies
 

@@ -162,8 +162,9 @@ guard passes. This changes only endpoint coverage, not the complex contour
 or equations. Kernel completion was checked before each next launch.
 PID4286:28.36 s, tree212 MiB; PID4849:4.05 s, tree191 MiB;
 PID5161:4.05 s, tree191 MiB; each0 swaps. Their logs are retained.
-The earlier R2 result predates this guard: final R2 confirmation will use
-interior points and actual coverage, not endpoint extrapolation.
+The earlier R2 result predates this guard. Final guarded R2 confirmation is
+complete: `fullgr_reference1d_2.md:85–96`, PID51830, strict interior points
+and actual coverage (no endpoint extrapolation).
 
 Additional reuse inspection found the existing numeric coefficient loop at
 Celephais `egal_otpsi_chandrasekhar_20261027.wls:63–72`. It now serves
