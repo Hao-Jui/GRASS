@@ -1,5 +1,10 @@
 # Disposable l=2 polar reference — 2026-11-16
 
+Final scope: f-mode only, by owner ruling2026-11-16. R0–R4 completed;
+R5 reports the analytic star and absence of a matching stored GRASS model.
+Canonical root and final checks: [completed reference](fullgr_reference1d_4.md).
+The initial broader plan below is retained as history.
+
 Start HEAD `2fa7ec295fb1de6c5ea2fbe93306efa2624f9519`, branch dev.
 Only this record, its numbered continuations, `wolfram/egal_fullgr_reference1d.wl`
 and `fullgr_reference1d_evidence/` are writable. No GRASS build/run, agents,
