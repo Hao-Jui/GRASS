@@ -1,5 +1,61 @@
 # Development handoff
 
+## 2026-11-16 — 1-D reference for the nonrotating l=2 f-mode COMPLETE; lane 3 (IL potential solver) first run: first-order convergence caused by the surface-aligned node, half-weight ruling given
+
+1-D reference lane (Codex sol xhigh, brief_fullgr_reference1d_sol_20261116.md,
+three runs across two application restarts), commits 05f7d58, d1f350f, 81a031f,
+7015c19, abeada1, 86b3d75, a413aeb, 169f380, 01d82ac, e5c6a2d, f82fdbb; files
+wolfram/egal_fullgr_reference1d.wl, records/qnm/fullgr_reference1d{,_2,_3,_4}.md,
+records/qnm/fullgr_reference1d_evidence/. Disposable evidence tooling.
+- Certified f-mode [M], analytic N=1 K=100 star, e_c = 2.0e15 g/cm^3, l = 2,
+  exp(+i omega t): omega_code = 1.661446775 + 8.193416327e-4 i;
+  M omega = 0.1085917686 + 5.355197551e-5 i; 2.160241319 kHz; damping
+  149.3961044 ms. Star M_code = 0.06535976372, areal R_code = 0.32603379805
+  (11.9643 km). Code time unit 1.224064480636e-4 s.
+- Checks: R0 contour angle/precision invariance 4.69e-12 (bar 1e-8); R1
+  imported Detweiler-Lindblom rows exact; R2 Schwarzschild exterior residual
+  <= 3.8e-29, BH l=2 fundamental computed M omega = 0.3736716844 +
+  0.0889623157 i (matches the textbook value quoted from memory, UNVERIFIED
+  source); R3 independent real-radius exterior route 1.7e-15 / 1.5e-14; R4
+  incoming condition does not reproduce the root (mismatch 2.1e-3; it sits at
+  the conjugate). R5: no matching stored GRASS background.
+- Lane-diagnosed harness defects fixed on the way: a false zero from
+  InterpolationOrder -> All in the TOV background; a FindRoot goal looser
+  than its own postcheck (01d82ac). Earlier roots invalidated and removed.
+- w-mode dropped by owner ruling; partial log deleted (11 kB).
+- Dispatcher: reran the `symbolic` section (R1 = PASS, 2 s); did not rerun the
+  root searches. Peaks 285-287 MiB (968 MiB in one failed run).
+Lane 3 (Opus, brief_fullgr_qnm_lane3_opus_20261116.md, worktree
+/Users/horay/ptmp/GRASS.wt/qnm_lane3, commits 4a8146c..e08fb40, NOT merged),
+first run [M, lane]:
+- f-mode vs reference, 201/401/801 x 8: Re gap 6.42e-3, 3.26e-3, 1.64e-3;
+  Im gap 0.233, 0.116, 0.058: FIRST ORDER (ratios 1.97-2.00). F1 Re bar (1e-3)
+  missed at 401 and 801. First-order extrapolation from 401/801 lands 3.0e-5
+  (Re) and 1.1e-4 (Im) from the reference. Angular n_mu 6 vs 8: 5e-11.
+- Cause (lane, confirmed by a one-sided test bracketing the reference to
+  1.6e-4): the outermost fluid node lies ON the surface (s = 0.5 SMAX) and
+  carries the full N=1 density response (e+p)/c_s^2 = 3.09, a jump collocated
+  at a node. Outer extrapolation row moves the root by 1e-10; background
+  difference 30-130x too small.
+- Dispatcher ruling: reuse the static-tide precedent (half weight of the
+  density response at a surface-aligned node, same alignment test,
+  stationary_f_mode_mod / stationary_metric_mod); re-run F1 at 201/401; no
+  tuning; STOP if the bar is still missed. Deferred: sub-cell rule for
+  rotating stars (stage 4); the m >= 2 neutral SF solver collocates its
+  density response the same way (stationary_f_mode_mod.f90:125-131) —
+  reported to the other session, not changed.
+- Other gates pass: reduced residual 8.6e-15; m = -2 equals m = +2 to 3.4e-12;
+  incoming variant converges to the time-reversed root; Cowling misses Re by
+  133x the bar; refusals incl. lambda = 0; byte rows identical. Outgoing
+  device vs damping at 401x8: rcond 5.8e-7, 5.7e-7, 7.5e-8, 7.3e-11 at
+  Im omega r_e = 1e-3, 1e-2, 1e-1, 1; the f-mode sits at 2.3e-4.
+- Shared bodies as built in the worktree: `matter_block` seam on
+  `assemble_qnm_metric_band`, `outgoing_factor`, `zggev` interface, shared
+  Muller loop with a callback in src/qnm/qnm_mode_mod.f90; record section
+  "Use by the m = 0 displacement closure".
+Note: src/core/eos_mod.f90 is modified and uncommitted in the main checkout
+(+21/-1); not from this session's lanes.
+
 ## 2026-11-16 — Loader joins the EOS tail at the first row with Gamma > 1.1 (560bab3); SLy "inconsistency" retracted (baryon-mass convention); spectral-EOS generator lane dispatched (Sonnet)
 
 - Owner ruling: "loader skips leading rows until local Gamma lies in window
