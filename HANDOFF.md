@@ -1,5 +1,56 @@
 # Development handoff
 
+## 2026-11-16 — Full-GR QNM lane 2 (tensor grid, outgoing factor, band assembly) done in worktree, NOT merged; factored outgoing phase FAILS to reject the incoming branch at strong damping
+
+Lane 2 (Opus, brief_fullgr_qnm_lane2_opus_20261116.md), worktree
+/Users/horay/ptmp/GRASS.wt/qnm_lane1, commits 43f27ae (angular block moved to
+shared `angular_derivative_matrices`, owner's in-place route), 61c55e3
+(src/qnm/qnm_tensor_grid_mod.f90, tests/qnm/test_qnm_tensor_grid.f90), 8cf5707
+(records/qnm/fullgr_qnm_lane2.md); landing run 14/14, 112.7 s, 853 MB. All
+numbers below are the lane's [M], flat background, r_e = 1; not rerun by the
+dispatcher.
+- In-place angular route: nine neutral byte rows + sentinel identical to the
+  pre-edit build; mode-file md5s unchanged. gfortran 15.2 rejects VOLATILE with
+  INTENT(IN), so the moved body takes the grid as volatile intent(inout).
+- Angular matrices 5.2e-15 / 3.5e-14 (bar 1e-11); sector decoupling of the
+  assembled operator exact (0 forbidden entries, m = 0,2,3; mirror identity
+  bitwise). Flat outgoing pure-gauge known answer, m = 0,1,2, 201/401/801:
+  4.46e-5, 7.58e-7, 1.25e-8, slopes 5.88, 5.92 (expected 6). Solve through
+  `solve_band_system` unchanged (doubled real system): error 9.2e-14 at 401x8,
+  rcond 6.0e-7. Wrong variants caught (incoming solution, wrong axis power).
+- Outer row: the reduced rows at s -> SMAX are rounding noise (row-scaled
+  residual 4.5e-2, 2.3e-2, 1.2e-2); the plan's radiation-row fallback is
+  identically satisfied in factored variables. Outer node now carries a
+  sixth-difference EXTRAPOLATION row (4.7e-10, 6.7e-12, 9.9e-14), not a field
+  equation.
+- Centre: evenness holds; regularity rows converge (9.3e-11, 1.9e-12, 1.8e-13).
+  Lane STOP on the registered three-point bar at node 2 (1.3e-9, 1.0e-9, 5.0e-9
+  for m=2): attributed to a rounding floor growing ~x4 per radial doubling
+  (~1/r_2^2) and with 1/rho^2 of the angular node nearest the axis. Dispatcher
+  ruling: design accepted, bar re-registered (201->401 decrease at two
+  frequencies; node-2 floor <= 1e-8 at 801, measured 6.0e-9); lane finalising.
+- Memory, corrected (radial reach 6; supersedes plan P3), doubled real system,
+  GiB at 401/801: n_mu 8: 2.67/5.34; 10: 4.17/8.34; 12: 6.01/12.0 (over cap);
+  16: 10.7 (over cap). 401x8 measured 2.877e9 B vs formula 2.866e9 B. macOS
+  libmalloc caching inflates RSS: run ladder jobs with MallocLargeCache=0.
+- G-INC (report only), omega r_e = 0.9 + 1.0i: the regular j_2 pure-gauge
+  vector has whole-grid residual 2.6e-9 (201), 2.2e-10 (401), i.e. it is a
+  near-null vector; rcond at 201x4 falls from 4.6e-6 (Im omega r_e = 0.1) to
+  9.5e-17 and `solve_band_system` refuses. So the factored phase
+  chi = (1-s) exp(-i omega phi) does NOT exclude incoming branches when
+  Im omega r_e ~ 1 (plan P4 falsifier (c), seen before lane 3). At
+  Im omega r_e = 0.1 it does. Transition unknown (two frequencies only).
+  Consequence: weakly damped modes (f, p) can use the device; strongly damped
+  w-modes cannot. Scope decision pending with the owner.
+- Measure findings: the registered window-normalised residual cannot see wrong
+  variants (normalisation dominated by the singular inner edge); a local
+  stencil-normalised measure is used for them. The q -> q+2 variant on C_++ is
+  exactly invisible in far rows at Gauss nodes (roots of P_8) and is caught at
+  the centre.
+UNVERIFIED: assembly on a non-flat background; mass unit against a GRASS
+background; Makefile route. Lane 1 + lane 2 merge still held on the Q-operator
+ruling.
+
 ## 2026-11-16 — Rotating m=0 solver tried on MPA1: FAILS (nonrotating limit off by +1.6 %, projected Euler rows 0.54); refusal of realistic tables stays for the rotating solver and the entry
 
 Dispatcher run [M], scratch copy of HEAD 2b59ece with the two refusals
