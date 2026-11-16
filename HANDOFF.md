@@ -1,5 +1,41 @@
 # Development handoff
 
+## 2026-11-16 — Paper: sec:qr (quasi-radial modes) written from the general-frequency m=0 formulation; astra rotating-MPA1 diagnosis relaunched detached after two kills
+
+- Paper ~/ptmp/Manuscript/GRASS/main.tex, \section{Quasi-radial modes for
+  rotating neutron stars} (sec:qr), previously empty: 17-field ket
+  (eq:qr-ket), velocity perturbation, seven fluid equations (eq:qr-kinematic,
+  -baryon, -angular-momentum, -euler, -eos), Lorenz-gauge Einstein rows
+  (eq:qr-einstein, -stress), quadratic pencil (eq:qr-pencil), boundary and
+  branch statements; nonrotating reduction on (delta nu, delta tau, zeta^r,
+  f, delta rho) with eq:qr-radial-metric, -ket, -euler, -baryon, -einstein,
+  -pencil, -surface. Symbols follow the paper (rho rest-mass density,
+  f = delta ln h, zeta displacement, s with e^{st}, sigma = -i s). Added bib
+  entry Chandrasekhar:1964zz to notinspire.bib. latexmk exit 0; only the
+  pre-existing undefined `sec:disk`. NOT committed in the paper repo
+  (backup of the previous main.tex in the session scratchpad only).
+  Sources: fluid rows as coded (axisymmetric_fluid_rows_mod.f90:74-83,
+  Wolfram-checked in wolfram/egal_m0_fluid_rows.wl), Einstein/Lorenz rows as
+  derived (records/qnm/m0_general_omega.md:71-), radial reduction as built
+  (radial_qnm_mod.f90:26-43). Radial Euler and baryon forms reduced by hand
+  from those rows and checked against m0_general_omega_limits.md:30-37; no
+  new Wolfram run.
+  CODE vs TEXT: only the nonrotating radial system is implemented
+  (test-suite, src/qnm/quasiradial). The rotating 17-field pencil with the
+  outgoing exterior is a derived formulation; its Einstein/Lorenz rows,
+  exterior and eigen-driver belong to the full-GR session and no m=0
+  rotating frequency has been computed. The section states it in the present
+  tense at the owner's request; no measured numbers were put in the text.
+- Astra lane (brief_m0_rotating_realistic_astra_20261116.md): killed twice
+  with the dispatcher's session (background shell children die with it), at
+  cmake configure and 20 s after the first resume. Relaunched in its own
+  process session (perl POSIX::setsid + exec codex exec resume), private copy
+  moved to ~/.celephais/scratch/grass-rotdiag, log
+  ...astra_20261116.run3.log. Running at the time of this entry; stub record
+  records/neutral/m0_rotating_realistic_diagnosis.md untracked, no
+  observation recorded yet. Lesson: launch Codex lanes detached, not as
+  harness background tasks, when they must outlive the session.
+
 ## 2026-11-16 — Owner rulings: strongly damped w-modes are OUT of scope; layout alignment authorised now
 
 - Owner: "strongly damped w-modes are currently not in the scope." Consequences:
