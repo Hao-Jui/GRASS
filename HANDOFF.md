@@ -1,5 +1,40 @@
 # Development handoff
 
+## 2026-11-15 — Step 2c design accepted: displacement-only energy form; departs from the paper's eight-field statement
+
+Design turn (Opus, read-only) settled, dispatcher accepted under the owner
+ruling "displacement as 2D unknowns on trial functions, projected":
+- Only the meridional displacement is expanded (three regular even-parity
+  families through an optional `polar` output of make_trial_functions; 13/27/45
+  trials at (J,K) = (3,1)/(4,2)/(5,3)).
+- Rows 3, 4, 7 (baryon, Delta j, EOS) are solved pointwise for (dn, dh, dOmega);
+  Euler rows are projected against the displacement trials; after integration
+  by parts A_ji = sum dV n u^t [(dE_i + j dOmega_i) b_j + dOmega_i dj_j],
+  b = dbeta/beta: no derivative of a response field, the stored (clamped)
+  enthalpy is never differentiated.
+- Metric response per trial from (J_m + J_f P) dpot = -J_f a_i with the
+  frozen-state tangent, restarted GMRES by parameterising gmres_jfnk_step in
+  place (the only Krylov body in the code).
+- Signed scalar: eigenvalue lambda_F of A y = lambda G y, G = metric-free part
+  of A (positive on the relabeling quotient); branch by overlap on the
+  relabeling-invariant samples (b, dOmega) starting from the 2b solution.
+- Perturbations Eulerian at fixed r_e (no r_e unknown).
+NOT verified at acceptance (lane's list): GMRES iteration count and
+invertibility of J_m + J_f P; that lambda_F is isolated and converges with the
+trial space; lambda > 0 on the stable side; the energy-form identity, the
+cross-term cancellation and the surface limit (hand algebra; a Wolfram script
+with three identities is required before the module commit).
+Dispatcher rulings: true linear-solve residual barred at 1e-6 (the 1e-8 panel
+tolerance is below the tangent noise 8e-8..6e-7); nonrotating-limit check on
+axis ratio 1 - {1e-2, 5e-3, 2e-3} with the linear extrapolant barred at 2e-4 of
+the 2b root (1 - 1e-3 sits on the solver's spherical switch); symmetry defect
+of A reported; realistic tables refused provisionally by table name (marked
+shortcut); quadrature extraction from project_stationary_trials is byte-gated,
+with a marked private copy as fallback and then a landing blocker for the owner.
+For the owner: once this lands, the paper subsection "Onset of dynamical
+instabilities" (eight-field ket, bordered R_d) will no longer describe the
+code; the lane lists the mismatches in its record and does not edit the paper.
+
 ## 2026-11-15 — Full-GR QNM global Lorenz attainment: holds off the vector-resonance set (Fredholm assumed); exact obstruction functional on it
 
 Lane A (Codex sol xhigh, brief_fullgr_lorenz_attainment_sol_20261115.md), commits
