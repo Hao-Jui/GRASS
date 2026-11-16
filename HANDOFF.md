@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-16 — Stage 3c (rotating m=0 quasi-radial frequency) dispatched: design turn running
+
+Dispatcher sequencing under the owner's step-3 funding and the owner's note
+that the shared bodies are complete. Brief
+~/.celephais/briefs/brief_m0_qnm_stage3c_opus_20261116.md (Opus), read-only
+acceptance turn running; nothing built. Deliverable: rotation admitted in
+src/qnm/quasiradial/displacement_qnm_mod.f90; decisive check: the zero of
+Re(omega_F)^2 from stable-side central densities at axis ratio 0.99 (bar
+5e-4) and 0.80 (bar 1e-3) versus the rotating neutral solver's root
+recomputed on the same family; mode overlap with the neutral displacement;
+radiation Im omega reported; wrong variant without Delta j. Known risks
+named in the brief: outgoing device valid for weakly damped modes only (stay
+on the stable side); sub-cell surface rule for rotating stars deferred by
+the full-GR session (first-order convergence -> STOP); monomial trials
+badly conditioned (Gram 1.9e14 at (8,1)).
+
 ## 2026-11-16 — Stage 3b LANDED: m=0 displacement closure on the shared QNM bodies; l=2 f-mode within 3.3e-5 (Re) and 9.3e-4 (Im) of the 1-D reference at 401x8, radial F sigma^2 within 2.7e-4; agrees with the IL closure to 4.6e-7
 
 Lane (Opus, brief_m0_qnm_stage3b_opus_20261116.md), start 0f1463d, end
