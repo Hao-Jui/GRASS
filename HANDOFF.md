@@ -1,5 +1,72 @@
 # Development handoff
 
+## 2026-11-15 — Step 2c rotating m=0 neutral solver built and dispatched; STOP on check 4: neutral point sits on or above the constant-J turning point, 3.4-5.5 % above Takami's line; cause (discretisation or physics) not established
+
+Lane (Opus, brief_m0_neutral_rotating_opus_20261115.md), commits 6a3542d,
+95c2eb4, 3f7ad2c, 345453e, d9c1c71, b973915, e82d237, 8394ce4, 0c690c2,
+3f87455, 77a72d4, b78ea00, 7c2de04, a2a7a19. Records
+records/neutral/m0_rotating.md, m0_rotating_continuation2.md;
+wolfram/egal_m0_rotating.wl (3 identities PASS, lane-reported). Dispatcher
+verified: commit list, file scope, no blob > 1 MB, build-rotating/ gone, no
+Wolfram kernel. All numbers below are lane-reported [M], N=1 K=100 polytrope,
+401x41 unless stated; not re-run by the dispatcher.
+- New: src/neutral/axisymmetric/axisymmetric_neutral_mod.f90 (916 lines),
+  tests/neutral/test_m0_rotating.f90 + m0_rotating.nml (23 passed, 61 s,
+  204 MB). Shared changes: trial_functions_mod (optional polar, slopes),
+  stationary_f_mode_mod (public surface_fitted_quadrature,
+  prepare_stationary_grid), relaxation_mod (public restarted solve_gmres),
+  axisymmetric_fluid_rows_mod (optional delta E), radial_neutral_mod (optional
+  baryon ratio).
+- PRODUCTION BEHAVIOUR CHANGED (8394ce4): m=0 is no longer refused;
+  neutral_constraint_mod.f90:27,79 dispatch m=0 through
+  evaluate_neutral_constraint. Owner was asked whether to keep 2c test-only
+  and had not answered when this landed. The SHOOT_2D finish/enrichment path
+  for m=0 is not exercised. Non-polytrope tables refused.
+- Byte identity after 7c2de04 (lane): six equilibrium rows, the three earlier
+  m=0 tests, five m>=2 unit tests, test_static_tide, mode md5
+  1aa93a23cb912ee25b15b9dc7aa37c8a. 20 neutral ctest rows pass (run once
+  without the suite lock).
+- Check 1 nonrotating limit (axis 1-delta, delta 1e-2, 5e-3, 2e-3): gaps to
+  the 2b root -2.79e-3, -1.35e-3, -4.78e-4; linear extrapolant +1.05e-4 at
+  trials (5,3) (bar 2e-4, pass at 53 % of bar), +2.71e-4 at (4,2)
+  (fail). Trial truncation decides it.
+- Check 2 at delta 1e-2: projected null 4.6e-10; metric response true
+  residual 2.9e-8, implicit 9.5e-9 (bar 1e-8, marginal), 14 GMRES matvecs per
+  trial; baryon and Delta j 5e-16; interior Euler defect 7.6e-3, 3.0e-3,
+  1.3e-3 at (3,1), (4,2), (5,3) (bar 0.05; three-term normalisation chosen by
+  the lane); four-node surface band 0.99 (reported; reconstruction stencil);
+  |A - A^T|/|A| 0.058-0.077, metric part 0.20-0.28, NOT attributed; second
+  eigenvalue 0.509 at every trial size.
+- Check 3 trial convergence: axis 0.99 steps -7.9e-4, -1.7e-4, -4.2e-5 (still
+  moving); axis 0.65 steps -1.5e-4, -2.2e-5, -5.1e-6 up to (7,5).
+- Check 4 STOP: axis 0.80 neutral point 3.75e-4 above the highest of six
+  constant-J turning-point estimates (spread 2.3e-4); axis 0.65 inside the
+  4.4e-4 spread. Excess 8.7e-4 at 201x21 -> 5.9e-4 at 401x41, trials (4,2)
+  (two points, no trend claim). Uniform-delta-Omega variant sits below the
+  neutral point by 8.4e-5 (axis 0.80, within trial uncertainty 1.7e-4) and
+  8.2e-4 (axis 0.65, independent of trial size).
+- Check 5 Takami: +1.2e-3, +3.4e-2, +5.5e-2 in density at T/|W| 0.002, 0.048,
+  0.077 (their fit band 0.7-0.8 %).
+- Check 6a: dropping Delta j gives a kernel everywhere (1e-16 vs 1.1e-2).
+  Check 7 guard 0.93 rigid, 5e-17 manufactured. Check 8: 8 refusals NaN.
+- Lane interpretation, NOT verified: j-conserving perturbations are a subset
+  of the secular ones, so the dynamical onset cannot precede the turning
+  point; this contradicts the brief's reference "neutral <= turning point" and
+  Takami's line.
+- Unruled lane choices: branch reference c_s^2 delta beta/beta; j-gradient
+  guard 1e-3; relabeling rank tolerance 1e-6; check 6b assertion made
+  report-only before a ruling; extra unregistered runs ((7,3), (7,5), axis
+  0.65 variants, 201x21, symmetry probes).
+- Cost: one residual 1.1 s (13 trials), 3.0 s (45); peak 584 MB, 0 swaps.
+- Paper: main.tex from :704 no longer matches the code in five statements
+  (eight-field ket/operator, relabeling removal, free-surface condition,
+  bordered R_d, projected radial Euler); not edited.
+- Not done: 801x81, MPA1, cause of the metric-part asymmetry. Reopening: one
+  801x81 run at axis 0.80, trials (5,3) (neutral root, uniform-delta-Omega
+  root, turning sequence; ~15 min, 0.6 GB) decides discretisation vs physics;
+  if the excess stays above the turning-point spread, the owner rules on the
+  reference and on how the Takami comparison is read.
+
 ## 2026-11-15 — Full-GR QNM admission: nonreal frequency always admitted; real band [-m-R, -m+R] Omega with R = 1.64-1.73 [M]; |m| = 2..5 pass near the neutral point, m = 0, +-1 fail; GRASS EOS floor violates the zero-density surface hypothesis
 
 Lane M (Codex sol xhigh, brief_fullgr_admission_sol_20261115.md), commits
