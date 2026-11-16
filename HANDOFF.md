@@ -1,5 +1,60 @@
 # Development handoff
 
+## 2026-11-16 — Stage 3a LANDED: nonrotating radial general-frequency solver (src/qnm/quasiradial); sigma_F^2 root 1.6e-5 from the neutral root, F overlaps the neutral solution to 7.5e-9; frequencies match an independent integrator to 5e-5
+
+Lane (Opus, brief_m0_qnm_stage1_opus_20261115.md), start c587225, end
+c65ebb8. Code: f69a8bb, 94aef4f (shared src/neutral changes), 76b04da
+(module), 78a358a (fix), 5a32739 (test); record 878d01c, 406d81a, c65ebb8:
+records/qnm/m0_radial_qnm.md (228 lines), evidence dir 52 kB. Dispatcher
+verified: commit list, file scope, no blob > 1 MB, build-qnm/ gone, tree
+clean. Numbers lane-reported [M], N=1 K=100, 401 radial points unless stated.
+- New: src/qnm/quasiradial/radial_qnm_mod.f90 (406 lines:
+  `assemble_radial_qnm_pencil`, `solve_radial_qnm`),
+  tests/neutral/test_m0_radial_qnm.f90 + m0_radial_qnm.nml (28 assertions,
+  41 s, 145 MB). Shared changes: optional second jets and delta_velocity on
+  the axisymmetric rows; radial node preparation, refusal and real-eigenpair
+  bodies exposed (radial_neutral_mod, f_mode_continuation_mod).
+- Results: sigma vs disposable TOV + Chandrasekhar shooting integrator
+  (self-check: its sigma_F^2 root on its own maximum-mass density to 6.3e-9):
+  F, H1 gaps 5.4e-5, 4.7e-5 at 0.89e15 and 3.6e-5, 5.1e-5 at 2.0e15 (bar
+  1e-3). Root of sigma_F^2: 2.590533e15, -1.6e-5 from the 2b root (bar 1e-4);
+  201/401/801: 2.588658e15, 2.590533e15, 2.590725e15. Identity at the root:
+  1 - overlap with the 2b solution 7.5e-9; nodes F 0, H1 1. s = 0 fluid rows
+  on the 2b solution 6.1e-9 (bar 1e-6). Gamma_1 = 5/3 variant: sigma_F^2 at
+  the root -0.99 (must exceed 0.024). Slope: sigma_F^2 ~ 1.51 R_d[Msun]
+  near the root. Refusals 7/7. Byte identity of existing rows against a
+  lane-reverted build; reference set 9/9.
+  Literature, UNVERIFIED (lane's recollection of Font et al. 2002):
+  integrator gives 1442.45 / 3953.87 / 5914.63 Hz at 1.40 Msun.
+- Departures from the accepted design (measured reasons): (1) local baryon
+  rows let the equilibrium-family tangent through at every density (surface
+  node has n = 0; smallest singular ratio 4.3e-8 at 401), mixing with F at
+  the root; replaced by baryon conservation integrated from the centre with
+  the surface row = total baryon change 0, plus Delta h = 0 and the regular
+  EOS limit there. (2) F/H1 identification needs a grid-resolution test of
+  the displacement: 14-16 real eigenvalues below sigma_H1^2 are surface-node
+  spikes (roughness >= 0.997 vs <= 0.1 kept); node count alone fails.
+- Dispatcher rulings on the lane's two questions: Einstein-row defect is
+  measured in the fixed window r <= 0.9 R (Q^r_r 1.5e-4, 3.8e-5, 9.4e-6 at
+  201/401/801, ratio 4.1, 4.0) with the surface band reported separately
+  (falls only 1.9x, 2.0x: the known surface kink); the polytrope-only
+  refusal stays, as for the neutral solver.
+- The neutral mode md5 f581d7018558869df141903cd3822018 recorded on
+  2026-11-15 is STALE: the EOS tail landing (4b2c462) changed it; the lane
+  measured 566cb19... on both sides of its change (full value in
+  records/qnm/m0_radial_qnm.md).
+- Not acted on: `prepare_local_maps` (axisymmetric_neutral_mod.f90:779-800)
+  holds a second copy of the per-node EOS preparation now exposed in
+  radial_neutral_mod — a duplicate to remove.
+- Next stages: by the owner ruling of 2026-11-16 (full-GR session entry
+  above) stage 3b is the displacement closure run on the full-GR session's
+  shared bodies, and this session writes no Einstein/Lorenz rows, exterior
+  or eigen-driver. 3b and 3c therefore wait for those bodies; nothing
+  dispatched.
+- Meaning for F-mode tracking: in the nonrotating limit the mode whose
+  frequency goes to zero is the nodeless fundamental and coincides with the
+  neutral solver's solution. Rotating confirmation needs 3c.
+
 ## 2026-11-16 — Astra diagnosis lane funded: why the m=0 radial neutral solver fails on MPA1 by two to three orders
 
 Owner permission for the spawn given 2026-11-16. Brief
