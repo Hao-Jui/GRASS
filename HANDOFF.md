@@ -1,5 +1,39 @@
 # Development handoff
 
+## 2026-11-15 — Full-GR QNM boundary complementing condition: holds on the admitted rigid cold domain; admission restated as s^2 not in [0, kappa^2]
+
+Lane C (Codex sol xhigh, brief_fullgr_complementing_sol_20261115.md), commits
+f8f3973, cc6346a, 11a7943, 238f029, bfab7c2, 2ebee31, 422b4f7; files
+records/qnm/fullgr_complementing{,_2,_3}.md, wolfram/egal_fullgr_complementing.wl;
+44 exact groups; no function added. Addresses design Q6 item 4 (annotated).
+Verdict (a) (_3.md:96): the homogeneous frozen-coefficient surface problem
+(ten h each side with [h] = [d_n h] = 0, V on the regular branch,
+rho+p = h0 x^N) has only the zero decaying solution, every N > 0 incl. N < 1.
+No additional admission criterion for rigid rotation + cold barotrope.
+- C2 (.md:129): metric transmission det (-2|eta|)^10; gauge vector (-2|eta|)^4.
+- C3 (_2.md:7): weighted fluid model solved in closed form
+  (exp(-i beta x) x^{-nu} I_nu / K_nu, nu = (N-1)/2); the decaying solution
+  carries a nonzero singular flux, so the regular branch excludes it. The
+  N x^{N-1} factor multiplies the COMPLETE normal flux; (s/g)V0, m, omega are
+  lower order under the boundary dilation.
+- C4 (_2.md:92): in the 2-D meridional plane "no real null covector" does NOT
+  imply root splitting for a general complex symmetric Q: exact counterexample
+  Q = [[1,-2i],[-2i,-3]] (both roots upper, nonzero regular decaying V).
+  General criterion Re sqrt((ac-b^2)/a^2) > |Im(b/a)|. For the physical rigid
+  cold Q = [s^2 I - w w^T]/[s(s^2 - kappa^2)] admission is EXACTLY
+  s^2 not in [0, kappa^2] (complex plane; not a test on |s| or Re s), and that
+  implies the split by a homotopy in w. Differential rotation or
+  stratification would need its own C4 test (not claimed).
+- C5 (_3.md:6): coupled boundary determinant = metric x nonzero fluid factor.
+- C6 spherical known answer passes. C7 (_3.md:62): dropping [d_n h] = 0 admits
+  h_tz = exp(-|eta||x| + i eta y); adding V0 = 0 leaves no fluid amplitude.
+Dispatcher audit: read C3, C4, verdict; reran the script (C2-C7 PASS, 2 s,
+212 MB). Did not read C1/C2/C5/C6 bodies or audit logic.
+Limits: local, frozen-coefficient, nonzero tangential frequency. The x^N
+boundary is outside the classical Agmon-Douglis-Nirenberg theorem: any
+Fredholm conclusion is ASSUMED (weighted theory). No global uniqueness,
+spectrum or mode-existence claim.
+
 ## 2026-11-15 — Step 2c design accepted: displacement-only energy form; departs from the paper's eight-field statement
 
 Design turn (Opus, read-only) settled, dispatcher accepted under the owner
