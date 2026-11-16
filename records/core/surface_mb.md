@@ -122,10 +122,8 @@ columns 1-6 (M matter = e2ag((e+p)A^4 W (1+v^2+2 v s1 sin r_e w e^-rho) + 2p A^4
 scalar potential part of M, -e2ag V/(2 pi), split out of the old column 1) keep mu then full-grid
 d01gaf. M = per-ray matter + full-grid scalar; M_p likewise; J, T per ray. Weights computed before
 the s loop (same values). M_b and the rotating M_b are byte-equal to the M_b-only commit in all six
-driver jobs. Kepler, r_circ, the velocity tables and moment_inertia use no volume integral and
-are untouched; moment_inertia (analysis_mod.f90 moment_inertia, d02pcf from the centre to
-r_surf = r_e) integrates the TOV-like ODE in r and ends at r_e, so it has no full-grid quadrature
-(not changed, reported only).
+driver jobs. Kepler, r_circ, the velocity tables and moment_inertia (d02pcf ODE from the centre to
+r_e) use no volume quadrature: untouched.
 
 ### Check 7: known answer for M, M_p (nonrotating, 201/401/801 x 41, once)
 
