@@ -1,0 +1,714 @@
+DISPOSABLE rotating diagnosis; archive 0639afc209a4d1fde8bf28c3ce2efe6c417b882e.
+D commands, N1 then MPA1: ../run_job.sh ../logs/<eos>_d ../build/tests/rotating_diagnosis stage1.nml
+Private driver loads the saved axis-0.99 state, no equilibrium or root search.
+Normalization: norm(J_metric)+norm(J_fluid); block denominators printed separately.
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+DIAG_INPUT EOS,stage,J,K,hc,axis,Omega neutral_N1_K100    1    5    3   4.9165456205418E-01   9.9000000000000E-01   1.9025543654516E-01
+D_COMBINED full,half,separate,nonadditive,half_difference,scale    1.535806949832E-08   2.238405646463E-08   1.513806563216E-08   1.407579419356E-08   2.234639142641E-08   1.159576630956E+03
+D_BLOCK index,full,half,scale  1   1.585543558887E-08   2.293298742537E-08   1.016218105261E+03
+D_BLOCK index,full,half,scale  2   3.722103222331E-09   5.198305669804E-09   4.360140806832E+02
+D_BLOCK index,full,half,scale  3   2.443572387298E-08   3.700614999314E-08   2.908388491406E+02
+D_BLOCK index,full,half,scale  4   1.087099623218E-08   1.607665586406E-08   1.929331772295E+02
+DIAG_RESULT status,rank,lambda,Euler,band,metric,baryon,Dj,Aasym,Wasym,overlap     0   44   1.27673686602E-09   1.32539701655E-03   9.92476597733E-01   2.89626954921E-08   3.74682213351E-16   5.28212840371E-16   5.84250121920E-02   2.84607245629E-01   1.00000000000E+00
+        3.26 real         3.16 user         0.02 sys
+           270057472  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               17325  page reclaims
+                   6  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+                 102  involuntary context switches
+            23706179  instructions retired
+            10267483  cycles elapsed
+             1556864  peak memory footprint
+GUARD status=ok exit=0 wall_s=4 peak_tree_KiB=181200 swapouts=0:0
+Tail Gamma, a, K, printed energy mismatch:    1.58424997285763380E+00   1.00000000000189737E+00   3.94756013671502481E+00   6.66348474410295804E-12
+  
+ # EOS: MPA1                                                                                                                            
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.8973184960340835E-012
+DIAG_INPUT EOS,stage,J,K,hc,axis,Omega MPA1    1    5    3   8.3314994242175E-01   9.9000000000000E-01   2.4091810632592E-01
+D_COMBINED full,half,separate,nonadditive,half_difference,scale    4.682931531786E-06   4.686803579544E-06   4.684270616095E-06   1.351768001017E-08   1.999178299535E-08   1.413943259978E+03
+D_BLOCK index,full,half,scale  1   1.349843577718E-05   1.351208519333E-05   4.200292380080E+02
+D_BLOCK index,full,half,scale  2   2.344626449369E-08   2.353165073301E-08   1.118040944073E+03
+D_BLOCK index,full,half,scale  3   4.596255470724E-06   4.597738735287E-06   7.415658946860E+02
+D_BLOCK index,full,half,scale  4   1.857749187439E-06   1.857563527400E-06   1.512463316688E+02
+DIAG_RESULT status,rank,lambda,Euler,band,metric,baryon,Dj,Aasym,Wasym,overlap     0   43   1.25069616241E-08   5.41107528606E-01   9.61929603022E-01   4.86067966897E-08   3.32582180080E-16   1.12256712178E-14   2.85708594316E-01   9.96126999840E-01   1.00000000000E+00
+        4.82 real         4.79 user         0.02 sys
+           273367040  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               16919  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 111  involuntary context switches
+         71044060537  instructions retired
+         18417466985  cycles elapsed
+           268354256  peak memory footprint
+GUARD status=ok exit=0 wall_s=6 peak_tree_KiB=188944 swapouts=0:0
+B commands, N1 then MPA1: ../run_job.sh ../logs/<eos>_b ../build/tests/rotating_diagnosis stage2.nml
+Same original interior denominator for every B norm. Direct derivatives: ds=1e-5*DS, dtheta=1e-6 and half steps.
+Feature mask: union of radial Dr supports under the actual nine-point interpolation stencil crosses H=.02551.
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+DIAG_INPUT EOS,stage,J,K,hc,axis,Omega neutral_N1_K100    2    5    3   4.9165456205418E-01   9.9000000000000E-01   1.9025543654516E-01
+B_RAY j,mu,measured,direct,half_difference   1   1.95113832568E-02   2.75461981156E-04   2.26285497195E-04   1.10092686849E-08
+B_RAY j,mu,measured,direct,half_difference   2   5.85044371524E-02   2.75831616608E-04   2.26167281695E-04   1.05658875906E-08
+B_RAY j,mu,measured,direct,half_difference   3   9.74083984416E-02   2.76587430244E-04   2.25949823330E-04   1.09297106737E-08
+B_RAY j,mu,measured,direct,half_difference   4   1.36164022809E-01   2.77671829593E-04   2.25501450935E-04   1.12137001265E-08
+B_RAY j,mu,measured,direct,half_difference   5   1.74712291833E-01   2.79056878993E-04   2.25165547134E-04   1.13530951017E-08
+B_RAY j,mu,measured,direct,half_difference   6   2.12994502858E-01   2.80614876324E-04   2.24585178789E-04   1.02851595397E-08
+B_RAY j,mu,measured,direct,half_difference   7   2.50952358392E-01   2.82207435292E-04   2.24241839037E-04   9.83392527627E-09
+B_RAY j,mu,measured,direct,half_difference   8   2.88528054885E-01   2.83636895860E-04   2.23440332140E-04   1.07941359226E-08
+B_RAY j,mu,measured,direct,half_difference   9   3.25664370748E-01   2.84676450366E-04   2.21987839150E-04   1.12576010920E-08
+B_RAY j,mu,measured,direct,half_difference  10   3.62304753499E-01   2.85113513405E-04   2.20342652178E-04   1.03142628056E-08
+B_RAY j,mu,measured,direct,half_difference  11   3.98393405882E-01   2.84748224652E-04   2.18938266442E-04   8.48248069934E-09
+B_RAY j,mu,measured,direct,half_difference  12   4.33875370832E-01   2.52034950006E-04   2.17064774879E-04   1.12454222605E-08
+B_RAY j,mu,measured,direct,half_difference  13   4.68696615171E-01   2.51553528822E-04   2.15238402226E-04   1.01149824202E-08
+B_RAY j,mu,measured,direct,half_difference  14   5.02804111889E-01   2.50489486986E-04   2.12947312755E-04   8.46495887461E-09
+B_RAY j,mu,measured,direct,half_difference  15   5.36145920897E-01   2.48446120354E-04   2.10343544908E-04   9.87364422855E-09
+B_RAY j,mu,measured,direct,half_difference  16   5.68671268123E-01   2.45354698728E-04   2.07538815521E-04   1.00468619693E-08
+B_RAY j,mu,measured,direct,half_difference  17   6.00330622830E-01   2.41193408775E-04   2.04588199379E-04   8.96801000638E-09
+B_RAY j,mu,measured,direct,half_difference  18   6.31075773047E-01   2.05097479322E-04   2.01531120027E-04   9.13964326653E-09
+B_RAY j,mu,measured,direct,half_difference  19   6.60859898986E-01   2.01162276637E-04   1.98047509699E-04   1.06581700802E-08
+B_RAY j,mu,measured,direct,half_difference  20   6.89637644342E-01   1.96742294788E-04   1.94533898927E-04   9.25322342452E-09
+B_RAY j,mu,measured,direct,half_difference  21   7.17365185362E-01   1.92447303317E-04   1.90849110725E-04   8.51350295505E-09
+B_RAY j,mu,measured,direct,half_difference  22   7.44000297584E-01   1.87996955687E-04   1.86788177263E-04   9.14638476580E-09
+B_RAY j,mu,measured,direct,half_difference  23   7.69502420135E-01   1.83396057266E-04   1.82380375707E-04   8.82395304973E-09
+B_RAY j,mu,measured,direct,half_difference  24   7.93832717505E-01   1.78626849899E-04   1.77452601514E-04   9.14496760536E-09
+B_RAY j,mu,measured,direct,half_difference  25   8.16954138681E-01   1.73680411365E-04   1.72404026855E-04   8.37775928549E-09
+B_RAY j,mu,measured,direct,half_difference  26   8.38831473580E-01   1.68518940660E-04   1.67441842011E-04   8.92329611476E-09
+B_RAY j,mu,measured,direct,half_difference  27   8.59431406663E-01   1.62897462102E-04   1.62075997663E-04   8.41764524493E-09
+B_RAY j,mu,measured,direct,half_difference  28   8.78722567678E-01   1.57263155106E-04   1.56722512143E-04   7.30443033412E-09
+B_RAY j,mu,measured,direct,half_difference  29   8.96675579439E-01   1.51358726365E-04   1.50848896745E-04   7.14941644429E-09
+B_RAY j,mu,measured,direct,half_difference  30   9.13263102572E-01   1.45162552348E-04   1.44729618320E-04   5.92472063003E-09
+B_RAY j,mu,measured,direct,half_difference  31   9.28459877172E-01   1.38645568646E-04   1.38307691392E-04   5.40492847092E-09
+B_RAY j,mu,measured,direct,half_difference  32   9.42242761310E-01   1.31766294594E-04   1.31366061102E-04   6.07423937734E-09
+B_RAY j,mu,measured,direct,half_difference  33   9.54590766344E-01   1.24474028309E-04   1.23968944922E-04   5.88288325119E-09
+B_RAY j,mu,measured,direct,half_difference  34   9.65485089044E-01   1.16653660302E-04   1.16135501910E-04   5.21299959675E-09
+B_RAY j,mu,measured,direct,half_difference  35   9.74909140586E-01   1.08158831051E-04   1.07816645534E-04   5.34131330667E-09
+B_RAY j,mu,measured,direct,half_difference  36   9.82848572739E-01   9.86487789406E-05   9.85188297412E-05   3.80668270547E-09
+B_RAY j,mu,measured,direct,half_difference  37   9.89291302500E-01   8.80907696632E-05   8.79744190211E-05   4.02677055130E-09
+B_RAY j,mu,measured,direct,half_difference  38   9.94227540966E-01   7.63275130595E-05   7.57234325175E-05   3.51113998976E-09
+B_RAY j,mu,measured,direct,half_difference  39   9.97649864398E-01   7.27620890482E-05   6.06601084693E-05   2.86261233960E-09
+B_RAY j,mu,measured,direct,half_difference  40   9.99553822652E-01   4.87775237806E-05   3.98627198186E-05   1.60234575342E-09
+B_SPLIT all/feature/else,measured,direct,difference,half_difference,fluid_only,weight  1   1.325397016553E-03   1.153555393151E-03   6.531487007500E-04   5.459977228439E-08   1.153535668942E-03   3.618797437422E-02
+B_SPLIT all/feature/else,measured,direct,difference,half_difference,fluid_only,weight  2   6.845561528528E-04   2.059444701773E-04   6.520220128621E-04   1.881134052763E-09   2.059440682357E-04   1.335236613701E-03
+B_SPLIT all/feature/else,measured,direct,difference,half_difference,fluid_only,weight  3   1.134927365552E-03   1.135022872136E-03   3.834736020484E-05   5.456735716692E-08   1.135002898798E-03   3.485273776052E-02
+B_VALUE_CLOSURE max_abs,relative    2.642330798608E-14   2.345448481645E-14
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89015817877E-01   2.50952358392E-01   1.24087819287E-02   1.23321103965E-02   2.00000000000E+00   1.43164592100E-04   9.68917153148E-07   1.42195714380E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.88965382370E-01   2.88528054885E-01   1.24117239567E-02   1.23350161738E-02   2.00000000000E+00   1.43122480705E-04   1.02554591222E-06   1.42096941433E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89059657843E-01   2.12994502858E-01   1.24062233766E-02   1.23295833564E-02   2.00000000000E+00   1.42672738689E-04   8.89708972002E-07   1.41783093307E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.88908670057E-01   3.25664370748E-01   1.24150302355E-02   1.23382816934E-02   2.00000000000E+00   1.42324933604E-04   1.04027353544E-06   1.41284660828E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89096624765E-01   1.74712291833E-01   1.24040651161E-02   1.23274516677E-02   2.00000000000E+00   1.41862248172E-04   7.99189624446E-07   1.41063100142E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89126484255E-01   1.36164022809E-01   1.24023213525E-02   1.23257294265E-02   2.00000000000E+00   1.40954115255E-04   7.07402334708E-07   1.40246718282E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.88846038690E-01   3.62304753499E-01   1.24186793339E-02   1.23418857816E-02   2.00000000000E+00   1.40585406522E-04   1.02071673223E-06   1.39564693899E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89149046695E-01   9.74083984416E-02   1.24010035223E-02   1.23244278592E-02   2.00000000000E+00   1.40122817702E-04   6.62614015513E-07   1.39460207330E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89164168621E-01   5.85044371524E-02   1.24001202167E-02   1.23235554524E-02   2.00000000000E+00   1.39502746683E-04   6.43863479652E-07   1.38858895116E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89171753751E-01   1.95113832568E-02   1.23996771420E-02   1.23231178440E-02   2.00000000000E+00   1.39170505192E-04   6.35813250309E-07   1.38534702291E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.88777882541E-01   3.98393405882E-01   1.24226477931E-02   1.23458052617E-02   2.00000000000E+00   1.37753451402E-04   9.79370690534E-07   1.36774080721E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89020310172E-01   5.36145920897E-01   1.17822442633E-02   1.17131054268E-02   2.00000000000E+00   1.28227838238E-04   3.92409026661E-08   1.28265544152E-04
+DIAG_RESULT status,rank,lambda,Euler,band,metric,baryon,Dj,Aasym,Wasym,overlap     0   44   1.27673686602E-09   1.32539701655E-03   9.92476597733E-01   2.89626954921E-08   3.74682213351E-16   5.28212840371E-16   5.84250121920E-02   2.84607245629E-01   1.00000000000E+00
+        5.01 real         4.92 user         0.01 sys
+           264437760  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               16373  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  95  involuntary context switches
+         81386432204  instructions retired
+         19238522724  cycles elapsed
+           259408592  peak memory footprint
+GUARD status=ok exit=0 wall_s=6 peak_tree_KiB=259376 swapouts=0:0
+Tail Gamma, a, K, printed energy mismatch:    1.58424997285763380E+00   1.00000000000189737E+00   3.94756013671502481E+00   6.66348474410295804E-12
+  
+ # EOS: MPA1                                                                                                                            
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.8973184960340835E-012
+DIAG_INPUT EOS,stage,J,K,hc,axis,Omega MPA1    2    5    3   8.3314994242175E-01   9.9000000000000E-01   2.4091810632592E-01
+B_RAY j,mu,measured,direct,half_difference   1   1.95113832568E-02   1.28382428682E-01   1.78416033974E-01   3.32255696486E-09
+B_RAY j,mu,measured,direct,half_difference   2   5.85044371524E-02   1.28014989722E-01   1.78117893336E-01   3.22386094530E-09
+B_RAY j,mu,measured,direct,half_difference   3   9.74083984416E-02   1.27280463638E-01   1.77523362143E-01   3.30080028829E-09
+B_RAY j,mu,measured,direct,half_difference   4   1.36164022809E-01   1.26186495574E-01   1.76638881183E-01   3.17361542156E-09
+B_RAY j,mu,measured,direct,half_difference   5   1.74712291833E-01   1.24743419258E-01   1.75473001509E-01   2.85617158403E-09
+B_RAY j,mu,measured,direct,half_difference   6   2.12994502858E-01   1.22976126633E-01   1.74046858215E-01   2.68813384276E-09
+B_RAY j,mu,measured,direct,half_difference   7   2.50952358392E-01   1.21549947806E-01   1.72403009457E-01   2.91972043077E-09
+B_RAY j,mu,measured,direct,half_difference   8   2.88528054885E-01   1.19089734028E-01   1.70495331583E-01   2.92974152963E-09
+B_RAY j,mu,measured,direct,half_difference   9   3.25664370748E-01   1.16419936735E-01   1.68357839933E-01   2.85320776006E-09
+B_RAY j,mu,measured,direct,half_difference  10   3.62304753499E-01   1.13520114528E-01   1.66015721723E-01   2.79747662128E-09
+B_RAY j,mu,measured,direct,half_difference  11   3.98393405882E-01   1.10425259845E-01   1.63487742164E-01   2.50163728775E-09
+B_RAY j,mu,measured,direct,half_difference  12   4.33875370832E-01   1.07165610226E-01   1.60778098979E-01   2.46430477743E-09
+B_RAY j,mu,measured,direct,half_difference  13   4.68696615171E-01   1.03789780823E-01   1.57908876639E-01   2.57234458719E-09
+B_RAY j,mu,measured,direct,half_difference  14   5.02804111889E-01   1.00347226637E-01   1.54901208592E-01   2.38307184385E-09
+B_RAY j,mu,measured,direct,half_difference  15   5.36145920897E-01   9.68915799796E-02   1.51770086997E-01   2.55343133322E-09
+B_RAY j,mu,measured,direct,half_difference  16   5.68671268123E-01   9.34702736928E-02   1.48516652678E-01   2.47345680370E-09
+B_RAY j,mu,measured,direct,half_difference  17   6.00330622830E-01   9.00655709776E-02   1.45145130651E-01   2.45238202697E-09
+B_RAY j,mu,measured,direct,half_difference  18   6.31075773047E-01   8.66127925440E-02   1.41663348162E-01   2.44369612750E-09
+B_RAY j,mu,measured,direct,half_difference  19   6.60859898986E-01   8.32283160906E-02   1.38079676848E-01   2.51148369191E-09
+B_RAY j,mu,measured,direct,half_difference  20   6.89637644342E-01   8.01280181176E-02   1.34395403232E-01   2.43692617186E-09
+B_RAY j,mu,measured,direct,half_difference  21   7.17365185362E-01   7.68010385018E-02   1.30612573664E-01   2.37219484572E-09
+B_RAY j,mu,measured,direct,half_difference  22   7.44000297584E-01   7.35080999852E-02   1.26724798614E-01   2.23002378071E-09
+B_RAY j,mu,measured,direct,half_difference  23   7.69502420135E-01   7.02493632492E-02   1.22726544232E-01   2.37804121639E-09
+B_RAY j,mu,measured,direct,half_difference  24   7.93832717505E-01   6.70266212133E-02   1.20380909807E-01   2.27606595250E-09
+B_RAY j,mu,measured,direct,half_difference  25   8.16954138681E-01   6.38396529379E-02   1.16036803969E-01   4.61242347163E-04
+B_RAY j,mu,measured,direct,half_difference  26   8.38831473580E-01   6.06866875498E-02   1.11570783976E-01   2.24150423230E-09
+B_RAY j,mu,measured,direct,half_difference  27   8.59431406663E-01   5.75672732112E-02   1.06990547556E-01   2.31498090379E-09
+B_RAY j,mu,measured,direct,half_difference  28   8.78722567678E-01   5.43693749369E-02   1.45463330805E-01   2.11587977517E-09
+B_RAY j,mu,measured,direct,half_difference  29   8.96675579439E-01   5.13032695606E-02   1.37577219976E-01   2.18871267454E-09
+B_RAY j,mu,measured,direct,half_difference  30   9.13263102572E-01   4.86014672992E-02   1.29133768445E-01   1.94785330629E-09
+B_RAY j,mu,measured,direct,half_difference  31   9.28459877172E-01   4.55442975838E-02   1.20839183202E-01   2.28964626077E-09
+B_RAY j,mu,measured,direct,half_difference  32   9.42242761310E-01   4.24702552753E-02   1.12674431862E-01   1.89839470490E-09
+B_RAY j,mu,measured,direct,half_difference  33   9.54590766344E-01   3.93883801343E-02   1.04654876708E-01   1.78632547451E-09
+B_RAY j,mu,measured,direct,half_difference  34   9.65485089044E-01   3.62744034215E-02   9.66913097573E-02   1.71267661530E-09
+B_RAY j,mu,measured,direct,half_difference  35   9.74909140586E-01   3.30909638128E-02   8.86589601975E-02   1.52008214031E-09
+B_RAY j,mu,measured,direct,half_difference  36   9.82848572739E-01   2.97800843620E-02   8.03586708305E-02   1.39176691859E-09
+B_RAY j,mu,measured,direct,half_difference  37   9.89291302500E-01   2.62493704796E-02   7.14188883949E-02   1.23236089108E-09
+B_RAY j,mu,measured,direct,half_difference  38   9.94227540966E-01   2.23427499700E-02   6.12892462198E-02   1.13435038024E-09
+B_RAY j,mu,measured,direct,half_difference  39   9.97649864398E-01   1.77506916106E-02   4.90286454356E-02   9.16643477162E-10
+B_RAY j,mu,measured,direct,half_difference  40   9.99553822652E-01   1.16077501431E-02   3.22006620477E-02   6.12679314814E-10
+B_SPLIT all/feature/else,measured,direct,difference,half_difference,fluid_only,weight  1   5.411075286060E-01   8.705895894883E-01   4.680362131743E-01   4.612423474015E-04   8.705934760353E-01   6.035114870468E-02
+B_SPLIT all/feature/else,measured,direct,difference,half_difference,fluid_only,weight  2   9.028654184633E-03   8.976686324379E-03   7.057314349863E-03   1.770113049123E-09   8.964848304011E-03   2.754667943591E-03
+B_SPLIT all/feature/else,measured,direct,difference,half_difference,fluid_only,weight  3   5.410321995203E-01   8.705433087607E-01   4.679830030639E-01   4.612423473981E-04   8.705473175021E-01   5.759648076109E-02
+B_VALUE_CLOSURE max_abs,relative    9.259260025374E-14   8.768833817947E-14
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08146693513E-01   1.95113832568E-02   4.63909082931E-01   8.45956807488E-01   3.00000000000E+00   9.51367975693E-02   1.62374535850E-01   6.72377382848E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08141945326E-01   5.85044371524E-02   4.63911790142E-01   8.45836445530E-01   3.00000000000E+00   9.48480171764E-02   1.62137049793E-01   6.72890327229E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08132481114E-01   9.74083984416E-02   4.63917233841E-01   8.45594153302E-01   3.00000000000E+00   9.42701010073E-02   1.61664841092E-01   6.73947402982E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08118363691E-01   1.36164022809E-01   4.63925445484E-01   8.45227990699E-01   3.00000000000E+00   9.34082890894E-02   1.60960576512E-01   6.75522879842E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08099684187E-01   1.74712291833E-01   4.63936417403E-01   8.44737487040E-01   3.00000000000E+00   9.22703254133E-02   1.60031586301E-01   6.77612617203E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08076560472E-01   2.12994502858E-01   4.63950077941E-01   8.44124784302E-01   3.00000000000E+00   9.08771104095E-02   1.58894534206E-01   6.80174253686E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08049136253E-01   2.50952358392E-01   4.63966283093E-01   8.43395084628E-01   3.00000000000E+00   8.92347825700E-02   1.57553418526E-01   6.83186381888E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08017581613E-01   2.88528054885E-01   4.63984848456E-01   8.42555309300E-01   3.00000000000E+00   8.73690564535E-02   1.56016912949E-01   6.86478601260E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.07982093342E-01   3.25664370748E-01   4.64005586767E-01   8.41612484019E-01   3.00000000000E+00   8.52980273972E-02   1.54293117749E-01   6.89950952613E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.07942894289E-01   3.62304753499E-01   4.64028344320E-01   8.40572125670E-01   3.00000000000E+00   8.30521206990E-02   1.52400135772E-01   6.93480226250E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.07900230864E-01   3.98393405882E-01   4.64053012473E-01   8.39437712388E-01   3.00000000000E+00   8.06602401633E-02   1.50351182942E-01   6.96909524970E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.07854368873E-01   4.33875370832E-01   4.64079508576E-01   8.38211538497E-01   3.00000000000E+00   7.81427400525E-02   1.48143564325E-01   7.00008385199E-02
+DIAG_RESULT status,rank,lambda,Euler,band,metric,baryon,Dj,Aasym,Wasym,overlap     0   43   1.25069616241E-08   5.41107528606E-01   9.61929603022E-01   4.86067966897E-08   3.32582180080E-16   1.12256712178E-14   2.85708594316E-01   9.96126999840E-01   1.00000000000E+00
+        6.56 real         6.53 user         0.02 sys
+           263946240  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               16344  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                 145  involuntary context switches
+        103811892166  instructions retired
+         25370669913  cycles elapsed
+           258917072  peak memory footprint
+GUARD status=ok exit=0 wall_s=8 peak_tree_KiB=258896 swapouts=0:0
+A commands, N1 then MPA1: ../run_job.sh ../logs/<eos>_a ../build/tests/rotating_diagnosis stage3.nml
+Native energy uses production surface_truncated_integrals and angular rule, divided by original modal Gram=1.
+Native baryon entries have the same common 2pi geometric factor, without physical mass-unit conversion.
+Axis/centre samples use production fill_axis_and_centre; native flux uses the original Dr and D_mu matrices.
+The all/else columns include the known surface-stencil error; they are not proposed replacement equations.
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+DIAG_INPUT EOS,stage,J,K,hc,axis,Omega neutral_N1_K100    3    5    3   4.9165456205418E-01   9.9000000000000E-01   1.9025543654516E-01
+A_CHECK ut_relative,point_closure,quad_lambda,quad_gram    4.440892098501E-16   3.637978807092E-12   1.276736921145E-09   1.000000000000E+00
+A_ENERGY all/feature/else,native,chain,product,jgradient,flux,closure,gram  1  -5.428985360059E-04   7.516999963574E-04  -7.051204360785E-06   5.939572380170E-05  -1.346943051804E-03   3.751217511097E-19   9.994625266805E-01
+A_BARYON all/feature/else,chain_source,density_chain,product,flux  1   5.254852352812E-04  -6.826647908963E-04   7.462875086823E-06   1.200687151091E-03
+A_ENERGY all/feature/else,native,chain,product,jgradient,flux,closure,gram  2   4.408483944764E-02   8.250445867936E-11   1.981704928669E-10  -3.763252961959E-14   4.408483916700E-02   1.511325156153E-20   4.321136989019E-02
+A_BARYON all/feature/else,chain_source,density_chain,product,flux  2  -4.059988580451E-02  -7.617482206647E-11  -1.841535151563E-10  -4.059988554418E-02
+A_ENERGY all/feature/else,native,chain,product,jgradient,flux,closure,gram  3  -4.462773798364E-02   7.516999138529E-04  -7.051402531278E-06   5.939572383933E-05  -4.543178221880E-02   3.600084995482E-19   9.562511567903E-01
+A_BARYON all/feature/else,chain_source,density_chain,product,flux  3   4.112537103979E-02  -6.826647147215E-04   7.463059240338E-06   4.180057269527E-02
+A_QUAD_MINUS_NATIVE normalized    5.428998127428E-04
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   36   1   8.74999999125E-02   0.00000000000E+00   4.75620264668E-01   3.78500560256E-01  -2.83707558655E-01  -7.71414119829E-11   1.39316009925E-11  -2.83707558592E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   37   1   8.99999999100E-02   0.00000000000E+00   4.74625730443E-01   3.77882138812E-01  -3.00898995047E-01   2.33757887457E-10   1.42143913224E-11  -3.00898995295E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   38   1   9.24999999075E-02   0.00000000000E+00   4.73598186121E-01   3.77242544966E-01  -3.18555224075E-01   6.10925589026E-10   1.54972976790E-11  -3.18555224701E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   39   1   9.49999999050E-02   0.00000000000E+00   4.72537430251E-01   3.76581596877E-01  -3.36664881779E-01   8.04063543527E-10   1.54863480372E-11  -3.36664882599E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   40   1   9.74999999025E-02   0.00000000000E+00   4.71443269450E-01   3.75899107750E-01  -3.55213589437E-01   7.28864047697E-10   1.65576807151E-11  -3.55213590183E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   41   1   9.99999999000E-02   0.00000000000E+00   4.70315518633E-01   3.75194879984E-01  -3.74188895777E-01   8.14238598404E-10   1.72118212430E-11  -3.74188896608E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   42   1   1.02499999898E-01   0.00000000000E+00   4.69154001239E-01   3.74468731111E-01  -3.93576343622E-01   1.11764304351E-09   1.69567704298E-11  -3.93576344757E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   43   1   1.04999999895E-01   0.00000000000E+00   4.67958549454E-01   3.73720499486E-01  -4.13359019849E-01   8.37446135013E-10   1.85324969253E-11  -4.13359020705E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   44   1   1.07499999893E-01   0.00000000000E+00   4.66729004428E-01   3.72949999263E-01  -4.33520722015E-01   2.87482404737E-10   1.82133327536E-11  -4.33520722321E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   45   1   1.09999999890E-01   0.00000000000E+00   4.65465216486E-01   3.72157051436E-01  -4.54041907876E-01  -3.16690610175E-10   1.86229020671E-11  -4.54041907578E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   46   1   1.12499999888E-01   0.00000000000E+00   4.64167045344E-01   3.71341480941E-01  -4.74905626585E-01  -7.19555347675E-10   2.01734069397E-11  -4.74905625886E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   47   1   1.14999999885E-01   0.00000000000E+00   4.62834360306E-01   3.70503114743E-01  -4.96092852679E-01  -5.30838560867E-10   2.10449123270E-11  -4.96092852169E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   48   1   1.17499999883E-01   0.00000000000E+00   4.61467040466E-01   3.69641781917E-01  -5.17579741446E-01   8.48814275657E-10   1.28469036663E-11  -5.17579742307E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   49   1   1.19999999880E-01   0.00000000000E+00   4.60064974899E-01   3.68757365489E-01  -5.39346448756E-01   3.72390703823E-10   2.63913426790E-11  -5.39346449155E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   50   1   1.22499999878E-01   0.00000000000E+00   4.58628062850E-01   3.67849690921E-01  -5.61369599016E-01  -9.67337678079E-10   2.43253624013E-11  -5.61369598073E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   51   1   1.24999999875E-01   0.00000000000E+00   4.57156213912E-01   3.66918561440E-01  -5.83624815103E-01   1.23461333347E-10   2.65427054460E-12  -5.83624815229E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   52   1   1.27499999873E-01   0.00000000000E+00   4.55649348201E-01   3.65963872303E-01  -6.06089507174E-01   3.73215032870E-10   4.25903803690E-11  -6.06089507590E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   53   1   1.29999999870E-01   0.00000000000E+00   4.54107396519E-01   3.64985479986E-01  -6.28735718557E-01  -1.34341721527E-09   9.80691090689E-13  -6.28735717214E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   54   1   1.32499999868E-01   0.00000000000E+00   4.52530300517E-01   3.63983178068E-01  -6.51538288589E-01   2.99421261831E-09   3.30639862425E-11  -6.51538291617E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  189   1   4.69999999530E-01   0.00000000000E+00   3.56002455465E-02   3.49740097808E-02   2.70538822953E+00   3.76617831041E-08   2.25689610067E-08   2.70538816930E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  190   1   4.72499999528E-01   0.00000000000E+00   3.24915393145E-02   3.19693594974E-02   2.76832821741E+00   5.21769660024E-08   3.13441360701E-08   2.76832813389E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  191   1   4.74999999525E-01   0.00000000000E+00   2.94068605650E-02   2.89786861667E-02   2.83163234911E+00   3.11724946695E-09   4.27502474682E-08   2.83163230324E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  192   1   4.77499999523E-01   0.00000000000E+00   2.63467410117E-02   2.60026932424E-02   2.89530405469E+00   6.67196308897E-08   5.75281423473E-08   2.89530393045E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  193   1   4.79999999520E-01   0.00000000000E+00   2.33117148503E-02   2.30420961019E-02   2.95932203197E+00  -1.75526871214E-08   7.65473511517E-08   2.95932197298E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  194   1   4.82499999518E-01   0.00000000000E+00   2.03023190152E-02   2.00976143952E-02   3.02363023407E+00   3.48893243615E-08   1.00908342043E-07   3.02363009827E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  195   1   4.84999999515E-01   0.00000000000E+00   1.73190934424E-02   1.71699800598E-02   3.08812657863E+00  -7.62148627171E-09   1.21285175259E-07   3.08812646497E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  196   1   4.87499999513E-01   0.00000000000E+00   1.43625813423E-02   1.42599315112E-02   3.15264679635E+00  -3.34871984535E-09   3.14600570849E-07   3.15264648510E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   36  11   8.74999999125E-02   1.49811291610E-01   4.75617631418E-01   3.78498923866E-01  -2.83707158558E-01  -8.13363185843E-11   1.37108219074E-11  -2.83707158491E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   37  11   8.99999999100E-02   1.49811291610E-01   4.74622940192E-01   3.77880403224E-01  -3.00898670278E-01   2.25535524575E-10   1.45496116383E-11  -3.00898670518E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   38  11   9.24999999075E-02   1.49811291610E-01   4.73595234113E-01   3.77240706949E-01  -3.18554826482E-01   5.98636971653E-10   1.52991982340E-11  -3.18554827096E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   39  11   9.49999999050E-02   1.49811291610E-01   4.72534311726E-01   3.76579652311E-01  -3.36664158873E-01   8.16020251363E-10   1.54198501374E-11  -3.36664159705E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   40  11   9.74999999025E-02   1.49811291610E-01   4.71439979648E-01   3.75897054163E-01  -3.55212972612E-01   7.42720638071E-10   1.68337634069E-11  -3.55212973372E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   41  11   9.99999999000E-02   1.49811291610E-01   4.70312052792E-01   3.75192714063E-01  -3.74188781944E-01   8.30164105001E-10   1.68890781851E-11  -3.74188782791E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   42  11   1.02499999898E-01   1.49811291610E-01   4.69150354602E-01   3.74466449519E-01  -3.93575838293E-01   1.13836297974E-09   1.71755915534E-11  -3.93575839448E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   43  11   1.04999999895E-01   1.49811291610E-01   4.67954717264E-01   3.73718099928E-01  -4.13358419778E-01   8.13830961918E-10   1.84452501575E-11  -4.13358420610E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   44  11   1.07499999893E-01   1.49811291610E-01   4.66724981936E-01   3.72947477335E-01  -4.33520166449E-01   2.67471606848E-10   1.81302344575E-11  -4.33520166734E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   45  11   1.09999999890E-01   1.49811291610E-01   4.65460998952E-01   3.72154403722E-01  -4.54041885294E-01  -3.29355475502E-10   1.87932955111E-11  -4.54041884983E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   46  11   1.12499999888E-01   1.49811291610E-01   4.64162628035E-01   3.71338704001E-01  -4.74905519567E-01  -7.20660713713E-10   1.97861504377E-11  -4.74905518866E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   47  11   1.14999999885E-01   1.49811291610E-01   4.62829738502E-01   3.70500205111E-01  -4.96091990907E-01  -5.17241753812E-10   2.13518703271E-11  -4.96091990411E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   48  11   1.17499999883E-01   1.49811291610E-01   4.61462209462E-01   3.69638736101E-01  -5.17579754012E-01   8.90196546376E-10   1.25929739255E-11  -5.17579754915E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   49  11   1.19999999880E-01   1.49811291610E-01   4.60059930005E-01   3.68754181409E-01  -5.39346088087E-01   3.33270151889E-10   2.63591728707E-11  -5.39346088446E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   50  11   1.22499999878E-01   1.49811291610E-01   4.58622799395E-01   3.67846363662E-01  -5.61368684387E-01  -9.70037193054E-10   2.45932264884E-11  -5.61368683441E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   51  11   1.24999999875E-01   1.49811291610E-01   4.57150727244E-01   3.66915087436E-01  -5.83624452183E-01   1.71834079642E-10   2.05973072349E-12  -5.83624452357E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   52  11   1.27499999873E-01   1.49811291610E-01   4.55643633689E-01   3.65960249608E-01  -6.06089345186E-01   3.15976542034E-10   4.32098694711E-11  -6.06089345545E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   53  11   1.29999999870E-01   1.49811291610E-01   4.54101449558E-01   3.64981703409E-01  -6.28735125072E-01  -1.32728660223E-09   1.36291837404E-14  -6.28735123745E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   54  11   1.32499999868E-01   1.49811291610E-01   4.52524116528E-01   3.63979245765E-01  -6.51538554471E-01   2.87402709788E-09   3.41186737945E-11  -6.51538557379E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  189  11   4.69999999530E-01   1.49811291610E-01   3.55413556321E-02   3.49171785471E-02   2.70777487741E+00  -3.24769862232E-08   1.88609258734E-08   2.70777489102E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  190  11   4.72499999528E-01   1.49811291610E-01   3.24322180260E-02   3.19119337543E-02   2.77080751253E+00  -2.93015466764E-08   2.59351065236E-08   2.77080751589E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  191  11   4.74999999525E-01   1.49811291610E-01   2.93471079657E-02   2.89206636471E-02   2.83420843685E+00  -2.69818323618E-08   3.51206459848E-08   2.83420842872E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  192  11   4.77499999523E-01   1.49811291610E-01   2.62865571905E-02   2.59440730957E-02   2.89798126702E+00   2.76304363981E-09   4.69378094828E-08   2.89798121732E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  193  11   4.79999999520E-01   1.49811291610E-01   2.32510999248E-02   2.29828759861E-02   2.96210530010E+00  -4.50681902053E-09   6.21082049659E-08   2.96210524250E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  194  11   4.82499999518E-01   1.49811291610E-01   2.02412731338E-02   2.00377935890E-02   3.02652398177E+00   3.09763117995E-08   8.14487209330E-08   3.02652386934E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  195  11   4.84999999515E-01   1.49811291610E-01   1.72576167877E-02   1.71095569674E-02   3.09113507598E+00   1.88178933682E-08   9.53215199696E-08   3.09113496184E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  196  11   4.87499999513E-01   1.49811291610E-01   1.43006741339E-02   1.41989051308E-02   3.15577412787E+00   1.47908817218E-08   2.81167120029E-07   3.15577383191E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   36  21   8.74999999125E-02   5.00000000000E-01   4.75591046352E-01   3.78482402676E-01  -2.83702336940E-01  -1.20957220460E-10   1.36494162199E-11  -2.83702336833E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   37  21   8.99999999100E-02   5.00000000000E-01   4.74594770811E-01   3.77862880971E-01  -3.00893640625E-01   1.47806325069E-10   1.45011168563E-11  -3.00893640787E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   38  21   9.24999999075E-02   5.00000000000E-01   4.73565432473E-01   3.77222151048E-01  -3.18549787038E-01   4.79075113898E-10   1.48827603835E-11  -3.18549787532E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   39  21   9.49999999050E-02   5.00000000000E-01   4.72502829841E-01   3.76560025670E-01  -3.36658972556E-01   7.96081566314E-10   1.57649831564E-11  -3.36658973368E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   40  21   9.74999999025E-02   5.00000000000E-01   4.71406769506E-01   3.75876322926E-01  -3.55207496022E-01   8.84844354518E-10   1.63235669807E-11  -3.55207496923E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   41  21   9.99999999000E-02   5.00000000000E-01   4.70277066380E-01   3.75170849284E-01  -3.74183184454E-01   9.94933101726E-10   1.64328225438E-11  -3.74183185466E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   42  21   1.02499999898E-01   5.00000000000E-01   4.69113543918E-01   3.74443426791E-01  -3.93570237912E-01   9.44150322057E-10   1.75628115106E-11  -3.93570238874E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   43  21   1.04999999895E-01   5.00000000000E-01   4.67916034342E-01   3.73693877573E-01  -4.13352876490E-01   5.90742824337E-10   1.75523664529E-11  -4.13352877098E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   44  21   1.07499999893E-01   5.00000000000E-01   4.66684378859E-01   3.72922020166E-01  -4.33514646084E-01   8.16905562955E-11   1.81261678116E-11  -4.33514646184E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   45  21   1.09999999890E-01   5.00000000000E-01   4.65418427876E-01   3.72127677275E-01  -4.54036399746E-01  -4.41555773499E-10   1.84193963165E-11  -4.54036399323E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   46  21   1.12499999888E-01   5.00000000000E-01   4.64118041210E-01   3.71310673546E-01  -4.74900141338E-01  -7.15630958734E-10   1.97097598651E-11  -4.74900140642E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   47  21   1.14999999885E-01   5.00000000000E-01   4.62783088288E-01   3.70470835655E-01  -4.96087105484E-01  -3.64677197424E-10   1.95961395731E-11  -4.96087105139E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   48  21   1.17499999883E-01   5.00000000000E-01   4.61413448349E-01   3.69607992388E-01  -5.17574744696E-01   1.33215990782E-09   1.33973458039E-11  -5.17574746042E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   49  21   1.19999999880E-01   5.00000000000E-01   4.60009010637E-01   3.68722042424E-01  -5.39341020964E-01  -1.44556145187E-11   2.66346946634E-11  -5.39341020977E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   50  21   1.22499999878E-01   5.00000000000E-01   4.58569674586E-01   3.67812779773E-01  -5.61364810857E-01  -9.69741933207E-10   2.13662915846E-11  -5.61364809909E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   51  21   1.24999999875E-01   5.00000000000E-01   4.57095350002E-01   3.66880022619E-01  -5.83620372738E-01   7.04988654549E-10   3.18981464728E-12  -5.83620373446E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   52  21   1.27499999873E-01   5.00000000000E-01   4.55585957232E-01   3.65923684184E-01  -6.06085606149E-01  -1.92346089063E-10   4.44562897665E-11  -6.06085606001E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   53  21   1.29999999870E-01   5.00000000000E-01   4.54041427338E-01   3.64943584927E-01  -6.28733184809E-01  -1.09383568025E-09  -7.08346436070E-12  -6.28733183708E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   54  21   1.32499999868E-01   5.00000000000E-01   4.52461702250E-01   3.63939555565E-01  -6.51535815443E-01   1.76159022604E-09   4.34921527692E-11  -6.51535817248E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  189  21   4.69999999530E-01   5.00000000000E-01   3.49446414778E-02   3.43411276936E-02   2.73219571502E+00   7.85406465086E-09  -2.91186304346E-09   2.73219571007E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  190  21   4.72499999528E-01   5.00000000000E-01   3.18311334647E-02   3.13298553745E-02   2.79622047482E+00   4.14683502863E-08  -5.65517728936E-09   2.79622043901E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  191  21   4.74999999525E-01   5.00000000000E-01   2.87416539549E-02   2.83325417365E-02   2.86065775051E+00  -2.68048629827E-08  -9.49551486832E-09   2.86065778681E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  192  21   4.77499999523E-01   5.00000000000E-01   2.56767349412E-02   2.53498910395E-02   2.92550762588E+00  -7.12426432397E-09  -1.48234980435E-08   2.92550764783E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  193  21   4.79999999520E-01   5.00000000000E-01   2.26369109253E-02   2.23826185370E-02   2.99074155441E+00  -1.02671959733E-08  -2.20459374226E-08   2.99074158672E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  194  21   4.82499999518E-01   5.00000000000E-01   1.96227191754E-02   1.94314468522E-02   3.05629166531E+00  -1.62350969213E-08  -3.17772869627E-08   3.05629171332E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  195  21   4.84999999515E-01   5.00000000000E-01   1.66346999911E-02   1.64971073572E-02   3.12203654626E+00   1.12227370791E-09  -5.53929239281E-08   3.12203660053E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  196  21   4.87499999513E-01   5.00000000000E-01   1.36733969779E-02   1.35803406865E-02   3.18778402852E+00   3.47252543091E-09   8.97241075673E-08   3.18778393532E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   36  31   8.74999999125E-02   8.50188708390E-01   4.75534233303E-01   3.78447094371E-01  -2.83680826503E-01  -1.87299499304E-10   1.34151868007E-11  -2.83680826329E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   37  31   8.99999999100E-02   8.50188708390E-01   4.74534590265E-01   3.77825444450E-01  -3.00870785228E-01   7.87601618110E-12   1.40895242824E-11  -3.00870785250E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   38  31   9.24999999075E-02   8.50188708390E-01   4.73501784220E-01   3.77182518076E-01  -3.18525577582E-01   2.60316319290E-10   1.45265710753E-11  -3.18525577857E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   39  31   9.49999999050E-02   8.50188708390E-01   4.72435613687E-01   3.76518127503E-01  -3.36633123654E-01   4.99308385196E-10   1.53147848730E-11  -3.36633124169E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   40  31   9.74999999025E-02   8.50188708390E-01   4.71335885307E-01   3.75832086447E-01  -3.55180779201E-01   6.56742646768E-10   1.56896702549E-11  -3.55180779873E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   41  31   9.99999999000E-02   8.50188708390E-01   4.70202414082E-01   3.75124210157E-01  -3.74155092815E-01   6.73995446184E-10   1.61668555661E-11  -3.74155093506E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   42  31   1.02499999898E-01   8.50188708390E-01   4.69035023596E-01   3.74394315500E-01  -3.93540964036E-01   5.17688385569E-10   1.68326516704E-11  -3.93540964571E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   43  31   1.04999999895E-01   8.50188708390E-01   4.67833546237E-01   3.73642221039E-01  -4.13322283025E-01   1.95247436496E-10   1.70113553983E-11  -4.13322283237E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   44  31   1.07499999893E-01   8.50188708390E-01   4.66597823422E-01   3.72867747117E-01  -4.33482749981E-01  -2.24789681316E-10   1.75272989627E-11  -4.33482749774E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   45  31   1.09999999890E-01   8.50188708390E-01   4.65327705802E-01   3.72070715935E-01  -4.54004042669E-01  -5.86361697738E-10   1.76472023891E-11  -4.54004042100E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   46  31   1.12499999888E-01   8.50188708390E-01   4.64023053482E-01   3.71250951641E-01  -4.74867135219E-01  -6.09278790290E-10   2.04909320469E-11  -4.74867134630E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   47  31   1.14999999885E-01   8.50188708390E-01   4.62683736216E-01   3.70408280410E-01  -4.96053083666E-01   4.91229265095E-11   1.38096891392E-11  -4.96053083729E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   48  31   1.17499999883E-01   8.50188708390E-01   4.61309633613E-01   3.69542542520E-01  -5.17540339356E-01   1.47950944805E-09   1.93508372903E-11  -5.17540340854E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   49  31   1.19999999880E-01   8.50188708390E-01   4.59900635322E-01   3.68653631053E-01  -5.39306273535E-01  -4.94285502989E-10   2.41976788021E-11  -5.39306273065E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   50  31   1.22499999878E-01   8.50188708390E-01   4.58456641228E-01   3.67741315141E-01  -5.61329792227E-01  -8.16696688537E-10   1.35130089409E-11  -5.61329791424E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   51  31   1.24999999875E-01   8.50188708390E-01   4.56977561626E-01   3.66805430011E-01  -5.83585798707E-01   2.09838754873E-09   1.32257588590E-11  -5.83585800819E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   52  31   1.27499999873E-01   8.50188708390E-01   4.55463317393E-01   3.65845923681E-01  -6.06050212733E-01  -8.79199847077E-10   3.69450289688E-11  -6.06050211891E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   53  31   1.29999999870E-01   8.50188708390E-01   4.53913840161E-01   3.64862547006E-01  -6.28697681942E-01  -2.07285755594E-10  -9.84805444398E-12  -6.28697681725E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux   54  31   1.32499999868E-01   8.50188708390E-01   4.52329072470E-01   3.63855202564E-01  -6.51500919223E-01  -1.74653119475E-11   5.10930135977E-11  -6.51500919257E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  188  31   4.67499999533E-01   8.50188708390E-01   3.68524447444E-02   3.61816583121E-02   2.71636116220E+00   3.41587182750E-08   4.15309137965E-09   2.71636112388E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  189  31   4.69999999530E-01   8.50188708390E-01   3.37064165664E-02   3.31446846353E-02   2.78194233943E+00  -3.16395652667E-08   4.97185256023E-09   2.78194236610E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  190  31   4.72499999528E-01   8.50188708390E-01   3.05838877970E-02   3.01209326198E-02   2.84802777263E+00  -2.86710553525E-08   5.98333985035E-09   2.84802779532E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  191  31   4.74999999525E-01   8.50188708390E-01   2.74853886275E-02   2.71111024241E-02   2.91463661988E+00  -1.44160342996E-08   7.21501493062E-09   2.91463662709E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  192  31   4.77499999523E-01   8.50188708390E-01   2.44114515544E-02   2.41159018116E-02   2.98176009275E+00   1.07236922147E-08   8.74349767776E-09   2.98176007328E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  193  31   4.79999999520E-01   8.50188708390E-01   2.13626116319E-02   2.11360470779E-02   3.04935144634E+00   2.75274330017E-08   1.06473771594E-08   3.04935140816E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  194  31   4.82499999518E-01   8.50188708390E-01   1.83394067318E-02   1.81722632047E-02   3.11730902071E+00  -1.17550820719E-08   1.30356621532E-08   3.11730901943E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  195  31   4.84999999515E-01   8.50188708390E-01   1.53423778116E-02   1.52252831900E-02   3.18546043369E+00  -1.25054412422E-08   9.11692276623E-09   3.18546043708E+00
+DIAG_RESULT status,rank,lambda,Euler,band,metric,baryon,Dj,Aasym,Wasym,overlap     0   44   1.27673686602E-09   1.32539701655E-03   9.92476597733E-01   2.89626954921E-08   3.74682213351E-16   5.28212840371E-16   5.84250121920E-02   2.84607245629E-01   1.00000000000E+00
+        3.21 real         3.08 user         0.01 sys
+           264650752  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               16386  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  34  involuntary context switches
+         48452106846  instructions retired
+         11937787786  cycles elapsed
+           259588816  peak memory footprint
+GUARD status=ok exit=0 wall_s=4 peak_tree_KiB=178320 swapouts=0:0
+Tail Gamma, a, K, printed energy mismatch:    1.58424997285763380E+00   1.00000000000189737E+00   3.94756013671502481E+00   6.66348474410295804E-12
+  
+ # EOS: MPA1                                                                                                                            
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.8973184960340835E-012
+DIAG_INPUT EOS,stage,J,K,hc,axis,Omega MPA1    3    5    3   8.3314994242175E-01   9.9000000000000E-01   2.4091810632592E-01
+A_CHECK ut_relative,point_closure,quad_lambda,quad_gram    4.440892098501E-16   2.604792825878E-09   1.250672984816E-08   1.000000000000E+00
+A_ENERGY all/feature/else,native,chain,product,jgradient,flux,closure,gram  1  -2.944432122096E-03  -1.778336699520E-03  -1.965294633662E-06   8.236864186617E-07  -1.164953814361E-03  -9.495134366014E-19   9.970596149530E-01
+A_BARYON all/feature/else,chain_source,density_chain,product,flux  1   2.369332995908E-03   2.377034027734E-03   2.906122012486E-06  -1.060715383832E-05
+A_ENERGY all/feature/else,native,chain,product,jgradient,flux,closure,gram  2   8.171056511566E-02  -2.041242280006E-03   4.593431633214E-06   7.557940476373E-07   8.374645816999E-02  -1.255286221172E-18   8.119855819261E-02
+A_BARYON all/feature/else,chain_source,density_chain,product,flux  2  -1.062330021470E-01   2.739358710936E-03  -5.887282973274E-06  -1.089664735750E-01
+A_ENERGY all/feature/else,native,chain,product,jgradient,flux,closure,gram  3  -8.465499723776E-02   2.629055804863E-04  -6.558726266877E-06   6.789237102442E-08  -8.491141198435E-02   3.057727845708E-19   9.158610567604E-01
+A_BARYON all/feature/else,chain_source,density_chain,product,flux  3   1.086023351429E-01  -3.623246832022E-04   8.793404985759E-06   1.089558664211E-01
+A_QUAD_MINUS_NATIVE normalized    2.944444628825E-03
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  123   1   3.04999999695E-01   0.00000000000E+00   4.71191555948E-01   7.53105055517E-01  -8.61939683180E-01  -9.44207483321E-03  -3.40933987782E-04  -8.52156674418E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  124   1   3.07499999693E-01   0.00000000000E+00   4.65409870424E-01   7.62973552866E-01  -6.71429826516E-01   1.49987571538E-02   3.32030215680E-04  -6.86760613795E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  125   1   3.09999999690E-01   0.00000000000E+00   4.59602854803E-01   9.04365014808E-01  -2.53330594316E-01   5.50789678899E-04  -5.03668103759E-05  -2.53831017200E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  126   1   3.12499999688E-01   0.00000000000E+00   4.53771193938E-01   9.04749887105E-01  -2.63036697980E-01   5.40353431146E-04  -8.50307304647E-06  -2.63568548354E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  195   1   4.84999999515E-01   0.00000000000E+00   3.31239972000E-02   3.45441197352E-02   4.26065882710E+00   6.66427559802E-01   6.82813572757E-03   3.58740313649E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  196   1   4.87499999513E-01   0.00000000000E+00   2.74642948377E-02   2.08572996807E-02   5.89508808686E+00  -3.00255180487E+00  -8.68028667313E-03   8.90632016571E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  197   1   4.89999999510E-01   0.00000000000E+00   2.18503666346E-02   5.04199093127E-03   1.20826360889E+01   5.07606466279E-01   7.43629015222E-03   1.15675933358E+01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  198   1   4.92499999508E-01   0.00000000000E+00   1.62927127394E-02   3.08093032633E-03   4.79140872246E+00  -2.63683836896E-01   6.90051731615E-05   5.05502355461E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  123  11   3.04999999695E-01   1.49811291610E-01   4.71131601273E-01   7.53037107484E-01  -8.59749632229E-01  -9.41888814579E-03  -3.37111818685E-04  -8.49993632322E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  124  11   3.07499999693E-01   1.49811291610E-01   4.65349101465E-01   7.65797973196E-01  -6.67900612705E-01   1.39102683271E-02   3.29597794877E-04  -6.82140478738E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  125  11   3.09999999690E-01   1.49811291610E-01   4.59541270153E-01   9.05061475229E-01  -2.58525811644E-01   6.05406346051E-04  -5.27764405094E-05  -2.59078441566E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  126  11   3.12499999688E-01   1.49811291610E-01   4.53708791087E-01   9.04645872316E-01  -2.70547449034E-01   5.29100097541E-04  -7.33084543671E-06  -2.71069218301E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  195  11   4.84999999515E-01   1.49811291610E-01   3.30046706454E-02   3.42563511306E-02   4.28422397773E+00   6.76413263201E-01   7.59681965966E-03   3.60021389945E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  196  11   4.87499999513E-01   1.49811291610E-01   2.73444106285E-02   2.05665456088E-02   5.94684312879E+00  -3.05977940753E+00  -1.30008496033E-02   9.01962337382E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  197  11   4.89999999510E-01   1.49811291610E-01   2.17300467726E-02   4.99965047661E-03   1.18825983681E+01   3.29026211540E-01   8.77115917796E-03   1.15448010007E+01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  198  11   4.92499999508E-01   1.49811291610E-01   1.61721522607E-02   3.03826874955E-03   4.67033454516E+00  -2.18779334987E-01  -1.86968563962E-04   4.88851396569E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  123  21   3.04999999695E-01   5.00000000000E-01   4.70526117786E-01   7.52350545447E-01  -8.39362318551E-01  -8.60670145529E-03  -3.01544596836E-04  -8.30454072543E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  124  21   3.07499999693E-01   5.00000000000E-01   4.64735348294E-01   8.02006033133E-01  -6.24575615264E-01   1.73032418766E-03   2.98417575541E-04  -6.26604356952E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  125  21   3.09999999690E-01   5.00000000000E-01   4.58919229794E-01   9.11018000971E-01  -3.13369957669E-01   1.13064086400E-03  -7.59726811349E-05  -3.14424625874E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  126  21   3.12499999688E-01   5.00000000000E-01   4.53078436442E-01   9.03594530133E-01  -3.42407539799E-01   3.67300892439E-04   4.06176032700E-06  -3.42778902461E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  194  21   4.82499999518E-01   5.00000000000E-01   3.75044443048E-02   4.50842763930E-02   3.61150048742E+00  -7.42980502275E-02  -2.55002028264E-03   3.68834855813E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  195  21   4.84999999515E-01   5.00000000000E-01   3.17966275023E-02   3.13410989450E-02   4.55608961174E+00   7.29895297752E-01   1.63737283524E-02   3.80982058850E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  196  21   4.87499999513E-01   5.00000000000E-01   2.61311109163E-02   1.76219815415E-02   6.56845132005E+00  -3.41591513454E+00  -3.37670441018E-02   1.00181334909E+01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  197  21   4.89999999510E-01   5.00000000000E-01   2.05123916439E-02   4.57087185340E-03   1.00342840991E+01  -1.23308628232E+00   2.78030711464E-02   1.12395673125E+01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  198  21   4.92499999508E-01   5.00000000000E-01   1.49519566670E-02   2.60620026159E-03   3.56290039465E+00   1.88022096645E-01  -5.54671796727E-03   3.38017265578E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  122  31   3.02499999698E-01   8.50188708390E-01   4.75033692442E-01   7.57453227534E-01  -8.29820831521E-01   1.55205587878E-05   3.22679158720E-05  -8.29868619998E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  123  31   3.04999999695E-01   8.50188708390E-01   4.69252053024E-01   7.50903773162E-01  -8.08152160254E-01  -3.11061307935E-03  -2.25458013233E-04  -8.04816089173E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  124  31   3.07499999693E-01   8.50188708390E-01   4.63444252037E-01   8.65237214846E-01  -5.73190670900E-01  -1.13666331994E-02   2.50455423289E-04  -5.62074493097E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  125  31   3.09999999690E-01   8.50188708390E-01   4.57611059980E-01   9.16860495436E-01  -4.40701868058E-01   1.85133140549E-03  -1.23817157913E-04  -4.42429382318E-01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  194  31   4.82499999518E-01   8.50188708390E-01   3.49917724790E-02   3.90439757116E-02   3.95992549360E+00   3.89608607366E-01   1.09650228977E-02   3.55935186394E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  195  31   4.84999999515E-01   8.50188708390E-01   2.92714720245E-02   2.52360044550E-02   5.19489926933E+00  -1.57859027645E+00  -9.76797848856E-03   6.78325752322E+00
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  196  31   4.87499999513E-01   8.50188708390E-01   2.35948715155E-02   5.65530872893E-03   1.47650032247E+01   3.50289452945E+00  -1.56341932303E-02   1.12777428882E+01
+A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux  197  31   4.89999999510E-01   8.50188708390E-01   1.79702109246E-02   3.67399715351E-03   6.73625572648E+00  -9.44048004051E-01   2.77566171314E-02   7.65254711361E+00
+DIAG_RESULT status,rank,lambda,Euler,band,metric,baryon,Dj,Aasym,Wasym,overlap     0   43   1.25069616241E-08   5.41107528606E-01   9.61929603022E-01   4.86067966897E-08   3.32582180080E-16   1.12256712178E-14   2.85708594316E-01   9.96126999840E-01   1.00000000000E+00
+        4.70 real         4.67 user         0.02 sys
+           266174464  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               16480  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  95  involuntary context switches
+         70970208009  instructions retired
+         18106720718  cycles elapsed
+           261128912  peak memory footprint
+GUARD status=ok exit=0 wall_s=7 peak_tree_KiB=195344 swapouts=0:0
+C: freeze metric columns, original quotient Z and angular nodes; split all radial cells at all EOS H knots.
+Commands: ../run_job.sh ../logs/<eos>_c ../build/tests/rotating_diagnosis stage4.nml
+Two harness assumptions repaired before a completed observation: central first-cell H can increase (N1 +5.1665e-8);
+surface root tolerance can put samples in inactive vacuum (H=-2.9915e-13). Neither background nor solver changed.
+All inactive omissions counted below; maps refused at positive interior H still stop the job.
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+DIAG_INPUT EOS,stage,J,K,hc,axis,Omega neutral_N1_K100    4    5    3   4.9165456205418E-01   9.9000000000000E-01   1.9025543654516E-01
+C order,panels,points,rank,status; lambda,overlap,old_mode_action,Achange,Gchange,Asym,Wsym,delta_lambda          4    377746   1510918        44         0  -1.905587380976057E-09   9.999999999999979E-01  -2.210769401339310E-09   2.069755204956882E-06   2.370582314994644E-06   5.842493024589321E-02   2.846069347997223E-01  -1.905587380976057E-09
+C scalar change, original lambda   -2.210769401339310E-09   1.276736866020376E-09
+C inactive vacuum samples,count,angular_mean_ds,max_H       66   9.838996647530670E-13  -2.132183318792613E-13
+C order,panels,points,rank,status; lambda,overlap,old_mode_action,Achange,Gchange,Asym,Wsym,delta_lambda          8    377746   3021836        44         0  -1.849567886617600E-09   9.999999999999882E-01  -2.157086637242404E-09   2.518720711757881E-06   5.376021046997224E-06   5.842488031571172E-02   2.846069377200694E-01   5.601949435845681E-11
+C scalar change, original lambda    5.368276409690610E-11   1.276736866020376E-09
+C inactive vacuum samples,count,angular_mean_ds,max_H      132   9.983384186831319E-13  -6.217248937900877E-14
+DIAG_RESULT status,rank,lambda,Euler,band,metric,baryon,Dj,Aasym,Wasym,overlap     0   44   1.27673686602E-09   1.32539701655E-03   9.92476597733E-01   2.89626954921E-08   3.74682213351E-16   5.28212840371E-16   5.84250121920E-02   2.84607245629E-01   1.00000000000E+00
+      174.87 real       174.52 user         0.17 sys
+           287539200  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               17776  page reclaims
+                  31  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                6197  involuntary context switches
+       3239693841761  instructions retired
+        686035947282  cycles elapsed
+           282510056  peak memory footprint
+GUARD status=ok exit=0 wall_s=175 peak_tree_KiB=281984 swapouts=0:0
+Tail Gamma, a, K, printed energy mismatch:    1.58424997285763380E+00   1.00000000000189737E+00   3.94756013671502481E+00   6.66348474410295804E-12
+  
+ # EOS: MPA1                                                                                                                            
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.8973184960340835E-012
+DIAG_INPUT EOS,stage,J,K,hc,axis,Omega MPA1    4    5    3   8.3314994242175E-01   9.9000000000000E-01   2.4091810632592E-01
+C order,panels,points,rank,status; lambda,overlap,old_mode_action,Achange,Gchange,Asym,Wsym,delta_lambda          4    232878    931512        43         0  -9.377147868797464E-04   9.999911567649588E-01  -1.024893304892225E-03   1.623482164745273E-02   1.570758839866315E-02   2.859081415576453E-01   9.962130177773195E-01  -9.377147868797464E-04
+C scalar change, original lambda   -1.024893304892225E-03   1.250696162411735E-08
+C inactive vacuum samples,count,angular_mean_ds,max_H        0   0.000000000000000E+00  -1.797693134862316+308
+C order,panels,points,rank,status; lambda,overlap,old_mode_action,Achange,Gchange,Asym,Wsym,delta_lambda          8    232878   1863024        43         0  -9.377915779971943E-04   9.999911560807002E-01  -1.025059265799529E-03   1.623466770609455E-02   1.570788629720495E-02   2.859077926403576E-01   9.962117276135082E-01  -7.679111744781416E-08
+C scalar change, original lambda   -1.659609073039175E-07   1.250696162411735E-08
+C inactive vacuum samples,count,angular_mean_ds,max_H        0   0.000000000000000E+00  -1.797693134862316+308
+DIAG_RESULT status,rank,lambda,Euler,band,metric,baryon,Dj,Aasym,Wasym,overlap     0   43   1.25069616241E-08   5.41107528606E-01   9.61929603022E-01   4.86067966897E-08   3.32582180080E-16   1.12256712178E-14   2.85708594316E-01   9.96126999840E-01   1.00000000000E+00
+      109.46 real       109.00 user         0.26 sys
+           287358976  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               17772  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+               18983  involuntary context switches
+       2042395417900  instructions retired
+        429755531074  cycles elapsed
+           282329832  peak memory footprint
+GUARD status=ok exit=0 wall_s=109 peak_tree_KiB=281712 swapouts=0:0
+E: single extra radial trial size (7,3), same saved axis-.99 background and original quadrature.
+Commands, N1 then MPA1: ../run_job.sh ../logs/<eos>_e ../build/tests/rotating_diagnosis extra.nml
+Same B instrument; each mode uses its own original term-scaled denominator, Gram normalization=1.
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+DIAG_INPUT EOS,stage,J,K,hc,axis,Omega neutral_N1_K100    2    7    3   4.9165456205418E-01   9.9000000000000E-01   1.9025543654516E-01
+B_RAY j,mu,measured,direct,half_difference   1   1.95113832568E-02   1.63227636633E-04   3.79175296791E-05   1.09751905235E-08
+B_RAY j,mu,measured,direct,half_difference   2   5.85044371524E-02   1.63995224920E-04   3.78273133792E-05   1.05719246158E-08
+B_RAY j,mu,measured,direct,half_difference   3   9.74083984416E-02   1.65531334902E-04   3.78551762252E-05   1.08998728327E-08
+B_RAY j,mu,measured,direct,half_difference   4   1.36164022809E-01   1.67764671683E-04   3.78946373078E-05   1.11838802358E-08
+B_RAY j,mu,measured,direct,half_difference   5   1.74712291833E-01   1.70605442010E-04   3.78086114639E-05   1.13738799466E-08
+B_RAY j,mu,measured,direct,half_difference   6   2.12994502858E-01   1.73873062170E-04   3.76663414824E-05   1.03084209648E-08
+B_RAY j,mu,measured,direct,half_difference   7   2.50952358392E-01   1.77325067195E-04   3.71261785775E-05   9.91252095716E-09
+B_RAY j,mu,measured,direct,half_difference   8   2.88528054885E-01   1.80680701546E-04   3.69340389957E-05   1.08184806382E-08
+B_RAY j,mu,measured,direct,half_difference   9   3.25664370748E-01   1.83635277378E-04   3.67090354034E-05   1.12506187275E-08
+B_RAY j,mu,measured,direct,half_difference  10   3.62304753499E-01   1.85892693202E-04   3.60566288905E-05   1.02914580974E-08
+B_RAY j,mu,measured,direct,half_difference  11   3.98393405882E-01   1.87155927679E-04   3.56004939889E-05   8.51109923566E-09
+B_RAY j,mu,measured,direct,half_difference  12   4.33875370832E-01   1.34567209528E-04   3.53994581692E-05   1.12444349525E-08
+B_RAY j,mu,measured,direct,half_difference  13   4.68696615171E-01   1.36573820317E-04   3.50698999378E-05   1.01415389621E-08
+B_RAY j,mu,measured,direct,half_difference  14   5.02804111889E-01   1.38064790448E-04   3.46568864160E-05   8.50866525150E-09
+B_RAY j,mu,measured,direct,half_difference  15   5.36145920897E-01   1.38088547127E-04   3.41580978136E-05   9.88482387718E-09
+B_RAY j,mu,measured,direct,half_difference  16   5.68671268123E-01   1.36535963796E-04   3.40155843768E-05   1.00428467344E-08
+B_RAY j,mu,measured,direct,half_difference  17   6.00330622830E-01   1.33386788110E-04   3.37389682729E-05   8.94860089960E-09
+B_RAY j,mu,measured,direct,half_difference  18   6.31075773047E-01   5.11972339384E-05   3.32721196984E-05   9.18408131967E-09
+B_RAY j,mu,measured,direct,half_difference  19   6.60859898986E-01   4.85654981114E-05   3.25870608892E-05   1.07104175907E-08
+B_RAY j,mu,measured,direct,half_difference  20   6.89637644342E-01   4.42932443552E-05   3.19342958295E-05   9.26317855381E-09
+B_RAY j,mu,measured,direct,half_difference  21   7.17365185362E-01   4.18872036920E-05   3.12915550730E-05   8.54476480483E-09
+B_RAY j,mu,measured,direct,half_difference  22   7.44000297584E-01   3.96789767652E-05   3.08141582350E-05   9.13618718622E-09
+B_RAY j,mu,measured,direct,half_difference  23   7.69502420135E-01   3.76884905613E-05   3.04019140222E-05   8.83479740201E-09
+B_RAY j,mu,measured,direct,half_difference  24   7.93832717505E-01   3.59389963859E-05   3.00576166878E-05   9.08204883768E-09
+B_RAY j,mu,measured,direct,half_difference  25   8.16954138681E-01   3.44263627080E-05   2.92427601206E-05   8.36660599708E-09
+B_RAY j,mu,measured,direct,half_difference  26   8.38831473580E-01   3.31100079284E-05   2.87977873978E-05   8.94143354905E-09
+B_RAY j,mu,measured,direct,half_difference  27   8.59431406663E-01   3.03827297454E-05   2.80696073560E-05   8.43759695682E-09
+B_RAY j,mu,measured,direct,half_difference  28   8.78722567678E-01   2.94712824454E-05   2.71313387011E-05   7.32116893195E-09
+B_RAY j,mu,measured,direct,half_difference  29   8.96675579439E-01   2.86386128088E-05   2.65577580858E-05   7.12607280854E-09
+B_RAY j,mu,measured,direct,half_difference  30   9.13263102572E-01   2.78375301984E-05   2.56886724561E-05   5.93237452433E-09
+B_RAY j,mu,measured,direct,half_difference  31   9.28459877172E-01   2.70170721330E-05   2.47293628903E-05   5.42004699056E-09
+B_RAY j,mu,measured,direct,half_difference  32   9.42242761310E-01   2.61305061094E-05   2.38941489807E-05   6.07533549452E-09
+B_RAY j,mu,measured,direct,half_difference  33   9.54590766344E-01   2.51135198504E-05   2.31049206063E-05   5.88819115713E-09
+B_RAY j,mu,measured,direct,half_difference  34   9.65485089044E-01   2.38982935729E-05   2.21357278280E-05   5.24463560683E-09
+B_RAY j,mu,measured,direct,half_difference  35   9.74909140586E-01   2.24191653767E-05   2.06982483774E-05   5.35442111789E-09
+B_RAY j,mu,measured,direct,half_difference  36   9.82848572739E-01   1.97346313844E-05   1.90432914339E-05   3.80065255937E-09
+B_RAY j,mu,measured,direct,half_difference  37   9.89291302500E-01   1.77683833281E-05   1.71951439277E-05   4.04065866793E-09
+B_RAY j,mu,measured,direct,half_difference  38   9.94227540966E-01   1.76891126227E-05   1.49843009053E-05   3.51592935515E-09
+B_RAY j,mu,measured,direct,half_difference  39   9.97649864398E-01   4.18559276240E-05   1.21921068791E-05   2.85410048981E-09
+B_RAY j,mu,measured,direct,half_difference  40   9.99553822652E-01   2.91704932589E-05   8.10785562898E-06   1.60244273674E-09
+B_SPLIT all/feature/else,measured,direct,difference,half_difference,fluid_only,weight  1   6.874085551177E-04   1.940115532660E-04   6.539059107747E-04   5.464318455285E-08   1.938915470812E-04   3.618797437422E-02
+B_SPLIT all/feature/else,measured,direct,difference,half_difference,fluid_only,weight  2   6.617166236843E-04   3.815425660135E-05   6.527773898486E-04   1.889023000025E-09   3.814914949035E-05   1.335236613701E-03
+B_SPLIT all/feature/else,measured,direct,difference,half_difference,fluid_only,weight  3   1.861763454061E-04   1.902228574695E-04   3.840077406198E-05   5.461052288874E-08   1.901014845357E-04   3.485273776052E-02
+B_VALUE_CLOSURE max_abs,relative    2.864375403533E-14   2.543964178927E-14
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89015817877E-01   2.50952358392E-01   1.24087819287E-02   1.23321103965E-02   2.00000000000E+00   1.43865270979E-04   1.52010459679E-06   1.42345175411E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.88965382370E-01   2.88528054885E-01   1.24117239567E-02   1.23350161738E-02   2.00000000000E+00   1.43797250203E-04   1.54911910157E-06   1.42248131102E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89059657843E-01   2.12994502858E-01   1.24062233766E-02   1.23295833564E-02   2.00000000000E+00   1.43409238120E-04   1.47798983260E-06   1.41931266774E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.88908670057E-01   3.25664370748E-01   1.24150302355E-02   1.23382816934E-02   2.00000000000E+00   1.42987176418E-04   1.54939229306E-06   1.41437792563E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89096624765E-01   1.74712291833E-01   1.24040651161E-02   1.23274516677E-02   2.00000000000E+00   1.42640580286E-04   1.42991255135E-06   1.41210677501E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89126484255E-01   1.36164022809E-01   1.24023213525E-02   1.23257294265E-02   2.00000000000E+00   1.41775099148E-04   1.38130220689E-06   1.40393796984E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.88846038690E-01   3.62304753499E-01   1.24186793339E-02   1.23418857816E-02   2.00000000000E+00   1.41249600235E-04   1.53020727177E-06   1.39719408627E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89149046695E-01   9.74083984416E-02   1.24010035223E-02   1.23244278592E-02   2.00000000000E+00   1.40981356788E-04   1.37421280136E-06   1.39607149820E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89164168621E-01   5.85044371524E-02   1.24001202167E-02   1.23235554524E-02   2.00000000000E+00   1.40389883470E-04   1.38457115256E-06   1.39005321502E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89171753751E-01   1.95113832568E-02   1.23996771420E-02   1.23231178440E-02   2.00000000000E+00   1.40072634205E-04   1.39138434155E-06   1.38681255694E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.88777882541E-01   3.98393405882E-01   1.24226477931E-02   1.23458052617E-02   2.00000000000E+00   1.38433029757E-04   1.50214370776E-06   1.36930891631E-04
+B_TOP s,mu,H,cs2,group,measured,direct,difference    4.89020310172E-01   5.36145920897E-01   1.17822442633E-02   1.17131054268E-02   2.00000000000E+00   1.29865037487E-04   1.42359765855E-06   1.28441457503E-04
+DIAG_RESULT status,rank,lambda,Euler,band,metric,baryon,Dj,Aasym,Wasym,overlap     0   50  -7.22082213830E-06   6.87408555118E-04   9.92469488269E-01   2.89626954921E-08   3.63497631702E-16   4.79549930330E-16   6.29204594109E-02   3.26167868191E-01   9.99999922133E-01
+        5.78 real         5.72 user         0.03 sys
+           326582272  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               20167  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+                1201  involuntary context switches
+         93950449268  instructions retired
+         22465578712  cycles elapsed
+           321585944  peak memory footprint
+GUARD status=ok exit=0 wall_s=6 peak_tree_KiB=320064 swapouts=0:0
+Tail Gamma, a, K, printed energy mismatch:    1.58424997285763380E+00   1.00000000000189737E+00   3.94756013671502481E+00   6.66348474410295804E-12
+  
+ # EOS: MPA1                                                                                                                            
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.8973184960340835E-012
+DIAG_INPUT EOS,stage,J,K,hc,axis,Omega MPA1    2    7    3   8.3314994242175E-01   9.9000000000000E-01   2.4091810632592E-01
+B_RAY j,mu,measured,direct,half_difference   1   1.95113832568E-02   1.27828066657E-01   1.77936849606E-01   4.91090667979E-09
+B_RAY j,mu,measured,direct,half_difference   2   5.85044371524E-02   1.27480619470E-01   1.77668158217E-01   4.77844419420E-09
+B_RAY j,mu,measured,direct,half_difference   3   9.74083984416E-02   1.26754402966E-01   1.77094135172E-01   4.58976244699E-09
+B_RAY j,mu,measured,direct,half_difference   4   1.36164022809E-01   1.25686793998E-01   1.76250533078E-01   5.08698069697E-09
+B_RAY j,mu,measured,direct,half_difference   5   1.74712291833E-01   1.24272045880E-01   1.75138837888E-01   4.10495931280E-09
+B_RAY j,mu,measured,direct,half_difference   6   2.12994502858E-01   1.22539563199E-01   1.73775826050E-01   4.19062157282E-09
+B_RAY j,mu,measured,direct,half_difference   7   2.50952358392E-01   1.21166752848E-01   1.72202567295E-01   3.95395246037E-09
+B_RAY j,mu,measured,direct,half_difference   8   2.88528054885E-01   1.18734199330E-01   1.70357641086E-01   4.22532235156E-09
+B_RAY j,mu,measured,direct,half_difference   9   3.25664370748E-01   1.16095141102E-01   1.68282702252E-01   4.06202741530E-09
+B_RAY j,mu,measured,direct,half_difference  10   3.62304753499E-01   1.13227283287E-01   1.66003909624E-01   3.48736993199E-09
+B_RAY j,mu,measured,direct,half_difference  11   3.98393405882E-01   1.10150205938E-01   1.63520411833E-01   3.40309483701E-09
+B_RAY j,mu,measured,direct,half_difference  12   4.33875370832E-01   1.06897159737E-01   1.60833824526E-01   3.14440085334E-09
+B_RAY j,mu,measured,direct,half_difference  13   4.68696615171E-01   1.03525493444E-01   1.57976443606E-01   3.17597369792E-09
+B_RAY j,mu,measured,direct,half_difference  14   5.02804111889E-01   1.00083435809E-01   1.54970644784E-01   2.90753402795E-09
+B_RAY j,mu,measured,direct,half_difference  15   5.36145920897E-01   9.66188936844E-02   1.51819083579E-01   2.94068167575E-09
+B_RAY j,mu,measured,direct,half_difference  16   5.68671268123E-01   9.31867671171E-02   1.48529910017E-01   2.61642778581E-09
+B_RAY j,mu,measured,direct,half_difference  17   6.00330622830E-01   8.97656814458E-02   1.45107765950E-01   2.58242303713E-09
+B_RAY j,mu,measured,direct,half_difference  18   6.31075773047E-01   8.62906122477E-02   1.41559310638E-01   2.52436310335E-09
+B_RAY j,mu,measured,direct,half_difference  19   6.60859898986E-01   8.28842016765E-02   1.37892180752E-01   2.46213617048E-09
+B_RAY j,mu,measured,direct,half_difference  20   6.89637644342E-01   7.97691980005E-02   1.34114556328E-01   2.46020663583E-09
+B_RAY j,mu,measured,direct,half_difference  21   7.17365185362E-01   7.64085433775E-02   1.30222336098E-01   2.41207080776E-09
+B_RAY j,mu,measured,direct,half_difference  22   7.44000297584E-01   7.30807921837E-02   1.26219309259E-01   2.40332733151E-09
+B_RAY j,mu,measured,direct,half_difference  23   7.69502420135E-01   6.97885408576E-02   1.22105643919E-01   2.59292827270E-09
+B_RAY j,mu,measured,direct,half_difference  24   7.93832717505E-01   6.65328313291E-02   1.19666077719E-01   2.54289293925E-09
+B_RAY j,mu,measured,direct,half_difference  25   8.16954138681E-01   6.33121768545E-02   1.15213718058E-01   4.27238805475E-04
+B_RAY j,mu,measured,direct,half_difference  26   8.38831473580E-01   6.01316640740E-02   1.10643698507E-01   3.05248115391E-09
+B_RAY j,mu,measured,direct,half_difference  27   8.59431406663E-01   5.69905169545E-02   1.05972294313E-01   2.99923294146E-09
+B_RAY j,mu,measured,direct,half_difference  28   8.78722567678E-01   5.37737395760E-02   1.43919825035E-01   2.97636687022E-09
+B_RAY j,mu,measured,direct,half_difference  29   8.96675579439E-01   5.06952251404E-02   1.36012077256E-01   3.08775338009E-09
+B_RAY j,mu,measured,direct,half_difference  30   9.13263102572E-01   4.79812595521E-02   1.27509759082E-01   3.00931870695E-09
+B_RAY j,mu,measured,direct,half_difference  31   9.28459877172E-01   4.49264963193E-02   1.19183588505E-01   3.42671097012E-09
+B_RAY j,mu,measured,direct,half_difference  32   9.42242761310E-01   4.18594491863E-02   1.11013509879E-01   3.27593004390E-09
+B_RAY j,mu,measured,direct,half_difference  33   9.54590766344E-01   3.87922494276E-02   1.03014756210E-01   3.23031417347E-09
+B_RAY j,mu,measured,direct,half_difference  34   9.65485089044E-01   3.57007099771E-02   9.50961582212E-02   2.85505146876E-09
+B_RAY j,mu,measured,direct,half_difference  35   9.74909140586E-01   3.25477819803E-02   8.71324725999E-02   2.59455463476E-09
+B_RAY j,mu,measured,direct,half_difference  36   9.82848572739E-01   2.92769211075E-02   7.89271055091E-02   2.43910798233E-09
+B_RAY j,mu,measured,direct,half_difference  37   9.89291302500E-01   2.57952525124E-02   7.01123842782E-02   2.00290382250E-09
+B_RAY j,mu,measured,direct,half_difference  38   9.94227540966E-01   2.19489207408E-02   6.01455625893E-02   1.91761405674E-09
+B_RAY j,mu,measured,direct,half_difference  39   9.97649864398E-01   1.74332273001E-02   4.81009210433E-02   1.44070156058E-09
+B_RAY j,mu,measured,direct,half_difference  40   9.99553822652E-01   1.13987198916E-02   3.15866097772E-02   1.09093919986E-09
+B_SPLIT all/feature/else,measured,direct,difference,half_difference,fluid_only,weight  1   5.387040768690E-01   8.672077958132E-01   4.660997788790E-01   4.272388059501E-04   8.672114870684E-01   6.035114870468E-02
+B_SPLIT all/feature/else,measured,direct,difference,half_difference,fluid_only,weight  2   8.742318882466E-03   9.197217989963E-03   4.813707610467E-03   6.662261592373E-09   9.173575216915E-03   2.754667943591E-03
+B_SPLIT all/feature/else,measured,direct,difference,half_difference,fluid_only,weight  3   5.386331351633E-01   8.671590236516E-01   4.660749211125E-01   4.272388058981E-04   8.671629655498E-01   5.759648076109E-02
+B_VALUE_CLOSURE max_abs,relative    2.549072064539E-13   2.402372745949E-13
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08146693513E-01   1.95113832568E-02   4.63909082931E-01   8.45956807488E-01   3.00000000000E+00   9.45817471761E-02   1.61929140277E-01   6.73473931044E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08141945326E-01   5.85044371524E-02   4.63911790142E-01   8.45836445530E-01   3.00000000000E+00   9.43136636272E-02   1.61719822628E-01   6.74061591058E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08132481114E-01   9.74083984416E-02   4.63917233841E-01   8.45594153302E-01   3.00000000000E+00   9.37434651117E-02   1.61269664373E-01   6.75261994689E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08118363691E-01   1.36164022809E-01   4.63925445484E-01   8.45227990699E-01   3.00000000000E+00   9.28997146900E-02   1.60603171839E-01   6.77034577002E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08099684187E-01   1.74712291833E-01   4.63936417403E-01   8.44737487040E-01   3.00000000000E+00   9.17885041599E-02   1.59729505905E-01   6.79410025985E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08076560472E-01   2.12994502858E-01   4.63950077941E-01   8.44124784302E-01   3.00000000000E+00   9.04264020096E-02   1.58656581822E-01   6.82301813711E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08049136253E-01   2.50952358392E-01   4.63966283093E-01   8.43395084628E-01   3.00000000000E+00   8.88195405355E-02   1.57383390434E-01   6.85638521703E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.08017581613E-01   2.88528054885E-01   4.63984848456E-01   8.42555309300E-01   3.00000000000E+00   8.69803473564E-02   1.55909454053E-01   6.89291104484E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.07982093342E-01   3.25664370748E-01   4.64005586767E-01   8.41612484019E-01   3.00000000000E+00   8.49363307794E-02   1.54247081173E-01   6.93107554652E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.07942894289E-01   3.62304753499E-01   4.64028344320E-01   8.40572125670E-01   3.00000000000E+00   8.27206158103E-02   1.52415526656E-01   6.96949187354E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.07900230864E-01   3.98393405882E-01   4.64053012473E-01   8.39437712388E-01   3.00000000000E+00   8.03462909747E-02   1.50411414410E-01   7.00651336459E-02
+B_TOP s,mu,H,cs2,group,measured,direct,difference    3.07854368873E-01   4.33875370832E-01   4.64079508576E-01   8.38211538497E-01   3.00000000000E+00   7.78345968562E-02   1.48226034273E-01   7.03914523463E-02
+DIAG_RESULT status,rank,lambda,Euler,band,metric,baryon,Dj,Aasym,Wasym,overlap     0   50   8.12084297890E-05   5.38704076869E-01   9.85086617803E-01   4.86067966897E-08   3.32855715518E-16   1.13766791363E-14   3.15395774613E-01   1.10226364753E+00   9.99962455535E-01
+        7.85 real         7.80 user         0.03 sys
+           326057984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               20134  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+                1465  involuntary context switches
+        123367974879  instructions retired
+         30519218852  cycles elapsed
+           321061656  peak memory footprint
+GUARD status=ok exit=0 wall_s=8 peak_tree_KiB=319552 swapouts=0:0
+POSTPROCESS command: ./run_job.sh logs/postprocess python3 /Users/horay/ptmp/GRASS/records/neutral/m0_realistic_evidence/rotdiag_postprocess.py /Users/horay/.celephais/scratch/grass-rotdiag
+Disposable parser uses only standard-library arithmetic; initial numpy import was unavailable, removed before processing.
+POST n1 root_hc=4.9165456205420e-01 slope_bracket=(0.49007931794441, 0.00086603536769),(0.49165891995693, -2.39018470865e-06)
+POST n1 dlambda_dH=-5.497749088159e-01 dlnenergy_dH_table_secant=3.196203505604e+00
+POST n1 C lambda_change=-3.126304752638e-09 inferred_local_dlnenergy=-1.817526782277e-08
+POST n1 E lambda_change=-7.222098875166e-06 inferred_local_dlnenergy=-4.198681564487e-05
+POST mpa1 root_hc=8.3314994242180e-01 slope_bracket=(0.83313697557157, 2.75314608422e-06),(0.83374525725099, -0.000120622399891)
+POST mpa1 dlambda_dH=-2.028263387660e-01 dlnenergy_dH_table_secant=1.469439521806e+00
+POST mpa1 C lambda_change=-9.378040849588e-04 inferred_local_dlnenergy=-6.794218120456e-03
+POST mpa1 E lambda_change=8.119592282738e-05 inferred_local_dlnenergy=5.882495278373e-04
+INFERENCE ONLY: frozen-background eigenvalue changes mapped through the original local root slope;
+not recomputed roots, not the delta->0 limit, and not additive causal corrections.
+        0.06 real         0.03 user         0.01 sys
+            18612224  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                2107  page reclaims
+                  55  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  17  voluntary context switches
+                  65  involuntary context switches
+           614825700  instructions retired
+           180661743  cycles elapsed
+            15221120  peak memory footprint
+GUARD status=ok exit=0 wall_s=2 peak_tree_KiB=1216 swapouts=0:0

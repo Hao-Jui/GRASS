@@ -1,0 +1,664 @@
+--- a/src/neutral/neutral_constraint_mod.f90
++++ b/src/neutral/neutral_constraint_mod.f90
+@@ -26,7 +26,6 @@
+     status = NEUTRAL_BAD_INPUT
+     if (neutral_m == 0) then
+       ! shortcut: generated polytrope tables only until the owner rules on realistic tables.
+-      if (.not. polytrope_table()) return
+       if (angular_collocation == COLLOCATION_UNI .or. MDIV < 5) return
+     else if (neutral_m < 2 .or. neutral_m > 5) then
+       return
+--- a/src/neutral/axisymmetric/axisymmetric_neutral_mod.f90
++++ b/src/neutral/axisymmetric/axisymmetric_neutral_mod.f90
+@@ -19,8 +19,11 @@
+   use trial_functions_mod, only: make_trial_functions
+   use f_mode_continuation_mod, only: find_projected_mode
+   use stationary_f_mode_mod, only: physical_mode, prepare_stationary_grid, surface_fitted_quadrature, field_jets
++  use stationary_f_mode_mod, only: uniform_background_enthalpy
+   implicit none
+   private
++  ! DISPOSABLE diagnosis switch; set by the private namelist driver only.
++  integer, public :: rotdiag_stage = 0
+   public :: axisymmetric_mode, solve_axisymmetric_neutral, scaled_angular_momentum_gradient, &
+     displacement_trial_count, embed_displacement_coefficients, write_axisymmetric_mode, &
+     VARIANT_DROPPED_ANGULAR_MOMENTUM, VARIANT_UNIFORM_ROTATION, M0_FD_EPS, M0_TRUE_RESIDUAL_TOL
+@@ -121,6 +124,8 @@
+     integer :: nb, nf, n_s, n_mu, nq, nt, nc, i, j, k, a, info, iterations, radial_reach, band, mode_variant
+     integer :: status
+     logical :: own_workspace
++    real(wp) :: diagnostic_h_target
++    integer :: diagnostic_ray
+ 
+     nb = SDIV*MDIV
+     mode_variant = 0
+@@ -143,7 +148,6 @@
+     ! shortcut: realistic tables are refused until the owner rules how their crust is handled
+     ! (records/neutral/m0_radial.md check 2); lift by removing this name gate.
+     result%message = 'm=0 neutral: only generated polytrope tables (neutral_N*); realistic EOS pending owner ruling'
+-    if (eos_file(1:min(9, len(eos_file))) /= 'neutral_N') return
+     result%message = 'm=0 neutral: background must rotate (Omega_e > 0, |r_ratio-1| >= 1e-3)'
+     if (Omega_e <= 0._wp .or. abs(r_ratio-1._wp) < 1.e-3_wp .or. r_e <= 0._wp) return
+     result%message = 'm=0 neutral: non-finite background'
+@@ -337,6 +341,8 @@
+     call move_alloc(full_coefficients, result%mode%coefficients)
+     call lowest_values()
+     if (mode_variant == 0) call physical_defects()
++    if (rotdiag_stage == 1) call diagnose_tangent()
++    if (rotdiag_stage == 4) call diagnose_quadrature()
+     result%status = NEUTRAL_LINEAR_FAILURE
+     result%message = 'm=0 neutral: non-finite residual or defect'
+     if (.not. all(ieee_is_finite([result%mode%residual, result%metric_residual, result%baryon_residual, &
+@@ -346,6 +352,8 @@
+     result%status = NEUTRAL_OK
+ 
+   contains
++
++    include 'rotating_diagnostics.inc'
+ 
+     subroutine release()
+       if (own_workspace .and. allocated(target_rho)) call deallocate_workspace
+@@ -462,7 +470,7 @@
+     ! responses (E U = dE + j dOm, delta Omega) with the metric, metric-free (f, Omega-hat).
+     subroutine quadrature_response(k)
+       integer, intent(in) :: k
+-      real(wp) :: c(3), cx(3), u(3), dp(4)
++      real(wp) :: dp(4), xjet(4), values(6)
+       integer :: ii, jj, idx
+       do jj = 1, n_mu
+         do ii = 1, n_s+1
+@@ -473,18 +481,12 @@
+               dom(idx,k) = 0._wp; eu(idx,k) = 0._wp
+               cycle
+             end if
+-            cx = 0._wp
+-            if (k <= nt) cx = matmul(maps%displacement, quad_xi(:,ii,jj,k))
+-            b(idx,k) = -cx(1)/maps%n
+-            dj(idx,k) = -cx(2)
+-            call local_response(maps, cx, merge(0._wp, 1._wp, k <= nt), u)
+-            f0(idx,k) = u(2)/maps%h
+-            om0(idx,k) = u(3)
++            xjet=0._wp
++            if(k<=nt) xjet=quad_xi(:,ii,jj,k)
+             dp(TO_POTENTIAL) = metric_q(:,idx,k)
+-            c = cx+matmul(maps%metric, dp)
+-            call local_response(maps, c, merge(0._wp, 1._wp, k <= nt), u)
+-            dom(idx,k) = u(3)
+-            eu(idx,k) = dot_product(maps%energy_metric, dp)+dot_product(maps%energy_fluid, u)+maps%j*u(3)
++            call response_column(maps,xjet,dp,merge(0._wp,1._wp,k<=nt),values)
++            b(idx,k)=values(1); dj(idx,k)=values(2); f0(idx,k)=values(3)
++            om0(idx,k)=values(4); eu(idx,k)=values(5); dom(idx,k)=values(6)
+           end associate
+         end do
+       end do
+@@ -642,7 +644,11 @@
+       real(wp) :: sum_d(2), sum_e(2), sum_o(2), sum_f(2), surf_num, surf_den, fq, dpj(4,3), term_f(2)
+       complex(wp) :: rows(7), rows_e(7), rows_o(7), hm(4,4), dhm(4,4,4), fluid(7,3)
+       integer :: ii, jj, idx, kk, aa, row_status
++      real(wp), allocatable :: measured_rows(:,:,:)
+       allocate(grid_f(SDIV,MDIV,6), xi(4,nq), pot(4,nq))
++      if(rotdiag_stage==2) then
++        allocate(measured_rows(2,n_s+1,n_mu)); measured_rows=0._wp
++      end if
+       grid_f = 0._wp
+       do kk = 1, nt
+         grid_f(:,:,1) = grid_f(:,:,1)+result%mode%coefficients(kk)*reshape(source(1,:,kk), [SDIV,MDIV])
+@@ -654,6 +660,7 @@
+       end do
+       ! Fluid fields of the mode on the solver grid: source plus the local metric-induced part.
+       call add_metric_part(grid_f)
++      if(rotdiag_stage==3) call diagnose_transport(grid_f)
+       call regrid_fields(reshape(grid_f, [6,SDIV,MDIV], order=[2,3,1]), s_gp, background_mu, s, result%mu, 2, gl)
+       allocate(fj(6,6,n_s+1,n_mu))
+       do aa = 1, 6
+@@ -705,6 +712,7 @@
+             call evaluate_axisymmetric_fluid_rows(point, background_of(maps), maps%cs2, (0._wp, 0._wp), hm, dhm, &
+               fluid, rows, row_status)
+             if (row_status /= NEUTRAL_OK) cycle
++            if(rotdiag_stage==2) measured_rows(:,ii,jj)=real(rows(5:6),wp)
+             terms = abs(cx)+abs(matmul(maps%metric, dp))+abs(matmul(maps%fluid, u))
+             result%baryon_residual = max(result%baryon_residual, abs(real(rows(3),wp))/max(terms(1), tiny(1._wp)))
+             result%angular_momentum_residual = max(result%angular_momentum_residual, &
+@@ -738,6 +746,7 @@
+         end do
+       end do
+       result%continuity_residual = sqrt(sum_d(1))/max(sqrt(sum_e(1))+sqrt(sum_o(1))+sqrt(sum_f(1)), tiny(1._wp))
++      if(rotdiag_stage==2) call diagnose_euler(gl,fj,measured_rows,sqrt(sum_e(1))+sqrt(sum_o(1))+sqrt(sum_f(1)))
+       result%euler_band_residual = sqrt(sum_d(2))/max(sqrt(sum_e(2))+sqrt(sum_o(2))+sqrt(sum_f(2)), tiny(1._wp))
+       result%euler_residual = max(result%baryon_residual, result%angular_momentum_residual)
+       result%surface_residual = sqrt(surf_num/max(surf_den, tiny(1._wp)))
+--- a/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
++++ b/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
+@@ -13,6 +13,7 @@
+   use lapack_interfaces_mod, only: dgbtrf, dgbtrs, dgbmv, dgbcon
+   implicit none
+   private
++  public :: uniform_background_enthalpy
+   public :: physical_mode, solve_stationary_f_mode, write_stationary_f_mode, &
+     static_tide_result, solve_static_tide, match_static_tide_exterior, static_tide_exterior_pair, &
+     field_jets, solve_band_system, prepare_stationary_grid, surface_fitted_quadrature
+--- a/tests/neutral/test_m0_rotating.f90
++++ b/tests/neutral/test_m0_rotating.f90
+@@ -123,10 +123,6 @@
+       abs(e_zero-radial_root_energy) <= extrapolant_bar*radial_root_energy)
+   end if
+ 
+-  if (run_variants) call check_variants()
+-  call check_guard()
+-  if (run_refusals) call check_refusals()
+-  call check_dispatch()
+   call test_summary('m0_rotating')
+ 
+ contains
+@@ -212,6 +208,12 @@
+     real(wp), intent(in) :: h
+     real(wp) :: value
+     call lambda_at(h, value)
++    call pack_state(probe)
++    open(newunit=unit, file='root_state.bin', access='stream', form='unformatted', status='replace')
++    write(unit) SDIV, MDIV, j_trial, k_trial, n_state, size(res%mode%coefficients)
++    write(unit) Omega_e, r_ratio, h_center, r_e, e_center, p_center
++    write(unit) probe, res%mode%coefficients
++    close(unit)
+     write(*,'(A,ES12.4,A,ES12.4,A,I0,A,I0)') 'ROTATING_DEFECT lambda ', res%mode%residual, '  projected null ', &
+       res%mode%null_residual, '  rank ', res%rank, ' of ', res%n_trials
+     write(*,'(A,2ES12.4,A,I0)') 'ROTATING_DEFECT metric response true, implicit ', res%metric_residual, &
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -169,3 +169,7 @@
+   TIMEOUT 120
+   FIXTURES_REQUIRED OutputDirs
+   ENVIRONMENT "GRASS_TIMING=0;GRASS_E_CENTER=0.8e15")
++
++# Disposable diagnosis target, private archive only.
++add_executable(rotating_diagnosis neutral/rotating_diagnosis.f90)
++target_link_libraries(rotating_diagnosis grass_ci_lib)
+--- /dev/null
++++ b/src/neutral/axisymmetric/rotating_diagnostics.inc
+@@ -0,0 +1,433 @@
++    ! DISPOSABLE evidence hooks; all field maps/tangents use production bodies.
++    subroutine diagnose_tangent()
++      real(wp) :: fields(SDIV,MDIV,6), metric_v(4*nb), all_v(6*nb+1), fluid_v(6*nb+1)
++      real(wp) :: jm(4*nb), jf(4*nb), full(4*nb), half(4*nb), scale, block_scale
++      integer :: kk, aa, stat
++      fields=0._wp
++      do kk=1,nt
++        fields(:,:,1)=fields(:,:,1)+result%mode%coefficients(kk)*reshape(source(1,:,kk),[SDIV,MDIV])
++        fields(:,:,2)=fields(:,:,2)+result%mode%coefficients(kk)*reshape(source(2,:,kk),[SDIV,MDIV])
++      end do
++      fluid_v=0._wp
++      fluid_v(4*nb+1:5*nb)=reshape(fields(:,:,1),[nb])
++      fluid_v(5*nb+1:6*nb)=reshape(fields(:,:,2),[nb])
++      metric_v=matmul(response(:,1:nt),result%mode%coefficients)
++      call metric_operator(metric_v,jm)
++      call apply_jacobian_fd(x,fx,fluid_v,evaluate_axisymmetric_equilibrium_residual,fd_eps,jf,stat,central=.true.)
++      if(stat/=0) error stop 'D fluid tangent refused'
++      do aa=1,4
++        fields(:,:,aa+2)=reshape(metric_v((aa-1)*nb+1:aa*nb),[SDIV,MDIV])
++      end do
++      call add_metric_part(fields)
++      all_v=0._wp; all_v(1:4*nb)=metric_v
++      all_v(4*nb+1:5*nb)=reshape(fields(:,:,1),[nb])
++      all_v(5*nb+1:6*nb)=reshape(fields(:,:,2),[nb])
++      call apply_jacobian_fd(x,fx,all_v,evaluate_axisymmetric_equilibrium_residual,fd_eps,full,stat,central=.true.)
++      if(stat/=0) error stop 'D complete tangent refused'
++      call apply_jacobian_fd(x,fx,all_v,evaluate_axisymmetric_equilibrium_residual,0.5_wp*fd_eps,half,stat,central=.true.)
++      if(stat/=0) error stop 'D half-step tangent refused'
++      scale=norm2(jm)+norm2(jf)
++      write(*,'(A,6ES21.12)') 'D_COMBINED full,half,separate,nonadditive,half_difference,scale ', &
++        norm2(full)/scale,norm2(half)/scale,norm2(jm+jf)/scale,norm2(full-jm-jf)/scale, &
++        norm2(full-half)/scale,scale
++      do aa=1,4
++        block_scale=norm2(jm((aa-1)*nb+1:aa*nb))+norm2(jf((aa-1)*nb+1:aa*nb))
++        write(*,'(A,I2,3ES21.12)') 'D_BLOCK index,full,half,scale ',aa, &
++          norm2(full((aa-1)*nb+1:aa*nb))/block_scale,norm2(half((aa-1)*nb+1:aa*nb))/block_scale,block_scale
++      end do
++    end subroutine diagnose_tangent
++
++    ! Body moved from quadrature_response, shared by the original and off-node samples.
++    subroutine response_column(maps,xjet,dp,prescribed,values,fluid_values)
++      type(local_maps), intent(in) :: maps
++      real(wp), intent(in) :: xjet(4),dp(4),prescribed
++      real(wp), intent(out) :: values(6)
++      real(wp), intent(out), optional :: fluid_values(3)
++      real(wp) :: cx(3),c(3),u(3)
++      values=0._wp
++      if(present(fluid_values)) fluid_values=0._wp
++      if(.not.maps%active) return
++      cx=matmul(maps%displacement,xjet)
++      values(1)=-cx(1)/maps%n; values(2)=-cx(2)
++      call local_response(maps,cx,prescribed,u)
++      values(3)=u(2)/maps%h; values(4)=u(3)
++      c=cx+matmul(maps%metric,dp)
++      call local_response(maps,c,prescribed,u)
++      values(6)=u(3)
++      values(5)=dot_product(maps%energy_metric,dp)+dot_product(maps%energy_fluid,u)+maps%j*u(3)
++      if(present(fluid_values)) fluid_values=u
++    end subroutine response_column
++
++    subroutine diagnostic_background(sv,muv,jray,q,log_h)
++      real(wp), intent(in) :: sv,muv
++      integer, intent(in) :: jray
++      real(wp), intent(out) :: q(4,6),log_h
++      real(wp) :: w(3),value
++      integer :: jl,jj,aa,kk
++      jl=max(1,min(n_mu-2,jray-1))
++      w=lagrange_weights(muv,result%mu(jl:jl+2))
++      q=0._wp
++      do jj=1,3
++        if(w(jj)==0._wp) cycle
++        do kk=1,6
++          do aa=1,4
++            call interp(s,potentials(aa,kk,:,jl+jj-1),n_s,sv,value)
++            q(aa,kk)=q(aa,kk)+w(jj)*value
++          end do
++        end do
++      end do
++      log_h=uniform_background_enthalpy(r_e*sv/(1._wp-sv),muv,q(:,1))
++    end subroutine diagnostic_background
++
++    subroutine diagnostic_point(sv,muv,jray,mode_pot,values,maps)
++      real(wp), intent(in) :: sv,muv,mode_pot(:,:,:)
++      integer, intent(in) :: jray
++      real(wp), intent(out) :: values(3)
++      type(local_maps), intent(out) :: maps
++      type(stationary_point) :: pt
++      real(wp) :: q(4,6),log_h,dp(4),xjet(4),w(3),value,radius,cols(6),u(3)
++      real(wp), allocatable :: tr(:,:,:),tt(:,:,:),dtr(:,:,:),dtt(:,:,:)
++      integer :: jl,jj,aa,stat
++      call diagnostic_background(sv,muv,jray,q,log_h)
++      radius=r_e*sv/(1._wp-sv)
++      call prepare_point_geometry(radius,muv,q,pt)
++      call prepare_local_maps(pt,log_h,maps,stat)
++      if(stat/=NEUTRAL_OK) error stop 'B off-node map refused'
++      call make_trial_functions(0,j_max,k_max,[radius/r_e],[muv],tr,stat,tt,dtr,dtt)
++      if(stat/=NEUTRAL_OK) error stop 'B off-node trials refused'
++      xjet=[r_e*dot_product(tr(1,1,:),result%mode%coefficients),dot_product(tt(1,1,:),result%mode%coefficients), &
++        dot_product(dtr(1,1,:),result%mode%coefficients),dot_product(dtt(1,1,:),result%mode%coefficients)]
++      jl=max(1,min(n_mu-2,jray-1)); w=lagrange_weights(muv,result%mu(jl:jl+2))
++      dp=0._wp
++      do jj=1,3
++        if(w(jj)==0._wp) cycle
++        do aa=1,4
++          call interp(s,mode_pot(aa,:,jl+jj-1),n_s,sv,value)
++          dp(TO_POTENTIAL(aa))=dp(TO_POTENTIAL(aa))+w(jj)*value
++        end do
++      end do
++      call response_column(maps,xjet,dp,0._wp,cols,u)
++      values=[cols(5)-maps%j*cols(6),cols(6),u(2)/maps%h]
++    end subroutine diagnostic_point
++
++    subroutine diagnose_euler(gl,fj,measured,denominator)
++      use toolkit_mod, only: n_order
++      real(wp), intent(in) :: gl(:,:,:),fj(:,:,:,:),measured(:,:,:),denominator
++      type(local_maps) :: center_map,side_map
++      real(wp) :: center(3),plus(3),minus(3),sv,muv,theta,hs,ht,grad(3,2,2),direct(2),half(2),fluid_only(2)
++      real(wp) :: sums(6,3),ray(3),hgrid(n_s,n_mu),q(4,6),hh,closure,value_scale,err,sg,weightq
++      real(wp) :: top(12),details(8,12),score,rank_val
++      integer :: ii,jj,idx,kk,axis,group,nearest,ir,lo,hi,ll,rr0,slot,t
++      logical :: feature
++      sums=0._wp; closure=0._wp; value_scale=0._wp; top=-1._wp; details=0._wp
++      do jj=1,n_mu
++        do ii=1,n_s
++          hgrid(ii,jj)=uniform_background_enthalpy(r_e*s(ii)/(1._wp-s(ii)),result%mu(jj),potentials(:,1,ii,jj))
++        end do
++      end do
++      do jj=1,n_mu
++        ray=0._wp
++        do ii=1,n_s
++          if(nodes(n_s+1,jj)-nodes(ii,jj)<4._wp*DS) cycle
++          idx=ii+(jj-1)*(n_s+1); sv=nodes(ii,jj); muv=result%mu(jj); theta=acos(muv)
++          call diagnostic_point(sv,muv,jj,gl(3:6,:,:),center,center_map)
++          err=abs(center(1)+center_map%j*center(2)-dot_product(eu(idx,:),result%mode%coefficients))
++          closure=max(closure,err); value_scale=max(value_scale,abs(center(1))+abs(center_map%j*center(2)))
++          do kk=1,2
++            hs=DS*1.e-5_wp/real(kk,wp); ht=1.e-6_wp/real(kk,wp)
++            call diagnostic_point(sv+hs,muv,jj,gl(3:6,:,:),plus,side_map)
++            call diagnostic_point(sv-hs,muv,jj,gl(3:6,:,:),minus,side_map)
++            grad(:,1,kk)=(plus-minus)/(2._wp*hs)*(1._wp-sv)**2/r_e
++            call diagnostic_point(sv,cos(theta+ht),jj,gl(3:6,:,:),plus,side_map)
++            call diagnostic_point(sv,cos(theta-ht),jj,gl(3:6,:,:),minus,side_map)
++            grad(:,2,kk)=(plus-minus)/(2._wp*ht)
++          end do
++          direct=grad(1,:,1)+center_map%j*grad(2,:,1)
++          half=grad(1,:,2)+center_map%j*grad(2,:,2)
++          fluid_only=measured(:,ii,jj)+center_map%energy*(grad(3,:,1)-fj(1,2:3,ii,jj))
++          nearest=min(n_s,max(1,nint((sv-s(1))/(s(2)-s(1)))+1))
++          ir=min(n_s-n_order,max(1+n_order,nearest-1)); lo=n_s; hi=1
++          do ll=ir-n_order,ir+n_order
++            do rr0=1,n_s
++              if(Dr(ll,rr0)==0._wp) cycle
++              lo=min(lo,rr0); hi=max(hi,rr0)
++            end do
++          end do
++          feature=maxval(hgrid(lo:hi,jj))>=0.02551_wp.and.minval(hgrid(lo:hi,jj))<=0.02551_wp
++          group=merge(2,3,feature); weightq=weight(idx)
++          do t=1,2
++            kk=1
++            if(t==2) kk=group
++            sums(1,kk)=sums(1,kk)+weightq*sum(measured(:,ii,jj)**2)
++            sums(2,kk)=sums(2,kk)+weightq*sum(direct**2)
++            sums(3,kk)=sums(3,kk)+weightq*sum((measured(:,ii,jj)-direct)**2)
++            sums(4,kk)=sums(4,kk)+weightq*sum((direct-half)**2)
++            sums(5,kk)=sums(5,kk)+weightq*sum(fluid_only**2)
++            sums(6,kk)=sums(6,kk)+weightq
++          end do
++          ray=ray+weightq*[sum(measured(:,ii,jj)**2),sum(direct**2),sum((direct-half)**2)]
++          score=weightq*sum(measured(:,ii,jj)**2)
++          slot=minloc(top,1)
++          if(score>top(slot)) then
++            top(slot)=score
++            details(:,slot)=[sv,muv,log(center_map%h),center_map%cs2,real(group,wp),sqrt(score)/denominator, &
++              sqrt(weightq*sum(direct**2))/denominator,sqrt(weightq*sum((measured(:,ii,jj)-direct)**2))/denominator]
++          end if
++        end do
++        write(*,'(A,I3,4ES20.11)') 'B_RAY j,mu,measured,direct,half_difference ',jj,result%mu(jj),sqrt(ray)/denominator
++      end do
++      do group=1,3
++        write(*,'(A,I2,6ES21.12)') 'B_SPLIT all/feature/else,measured,direct,difference,half_difference,fluid_only,weight ', &
++          group,sqrt(sums(1:5,group))/denominator,sums(6,group)
++      end do
++      write(*,'(A,2ES21.12)') 'B_VALUE_CLOSURE max_abs,relative ',closure,closure/value_scale
++      do t=1,12
++        slot=maxloc(top,1)
++        write(*,'(A,8ES20.11)') 'B_TOP s,mu,H,cs2,group,measured,direct,difference ',details(:,slot)
++        top(slot)=-1._wp
++      end do
++    end subroutine diagnose_euler
++
++    subroutine diagnose_transport(fields)
++      use analysis_mod, only: surface_truncated_integrals
++      use toolkit_mod, only: integrate_profiles
++      real(wp), intent(in) :: fields(:,:,:)
++      real(wp) :: den(SDIV,MDIV),beta(SDIV,MDIV),jfield(SDIV,MDIV),dnr(SDIV,MDIV),dnt(SDIV,MDIV)
++      real(wp) :: jr(SDIV,MDIV),jt(SDIV,MDIV),flux(SDIV,MDIV),xr(SDIV,MDIV),xt(SDIV,MDIV)
++      real(wp) :: sample(SDIV,MDIV,8),integrands(SDIV,MDIV,33),rays(MDIV,33),totals(33)
++      real(wp) :: xjet(4),dp(4),vals(6),rr0,sn0,pp,ep,v2,ut0,geom,chain,product,jcor,bflux,djgrid
++      real(wp) :: channels(11),qscalar,qgram,bc,dc,fc,oc,ec,omc,scale,stencil_hmin,stencil_hmax
++      real(wp) :: grad_error,ut_check,point_closure
++      integer :: ii,jj,kk,ll,group,lo,hi
++      logical :: feature,fluidmask(SDIV,MDIV)
++      den=0._wp; beta=0._wp; jfield=0._wp; xr=0._wp; xt=0._wp; sample=0._wp
++      fluidmask=enthalpy>enthalpy_min
++      ut_check=0._wp
++      do jj=1,MDIV
++        sn0=sqrt(max(0._wp,1._wp-background_mu(jj)**2))
++        do ii=1,SDIV
++          if(.not.fluidmask(ii,jj)) cycle
++          call pe_at_h(enthalpy(ii,jj),pp,ep)
++          den(ii,jj)=n0_at_e(ep)*MB*KSCALE*C**2
++          rr0=r_e*s_gp(ii)/(1._wp-s_gp(ii))
++          v2=(Omega_e-ww(ii,jj))**2*rr0**2*sn0**2*exp(-2._wp*rho(ii,jj))
++          ut0=exp(-0.5_wp*(gama(ii,jj)+rho(ii,jj)))/sqrt(1._wp-v2)
++          beta(ii,jj)=den(ii,jj)*ut0*exp(gama(ii,jj)+2._wp*alpha(ii,jj))*rr0**2
++          jfield(ii,jj)=exp(enthalpy(ii,jj))*ut0*exp(gama(ii,jj)-rho(ii,jj))*rr0**2*sn0**2*(Omega_e-ww(ii,jj))
++          xr(ii,jj)=dot_product(grid_xi(1,ii,jj,:),result%mode%coefficients)
++          xt(ii,jj)=dot_product(grid_xi(2,ii,jj,:),result%mode%coefficients)
++          if(node_maps(ii,jj)%active) ut_check=max(ut_check,abs(ut0/node_maps(ii,jj)%ut-1._wp))
++        end do
++      end do
++      dnr=matmul(Dr,den); dnt=matmul(den,transpose(Dt_solver))
++      jr=matmul(Dr,jfield); jt=matmul(jfield,transpose(Dt_solver))
++      flux=matmul(Dr,beta*xr)+matmul(-beta*xt*spread(sqrt(max(0._wp,1._wp-background_mu**2)),1,SDIV),transpose(D_mu))
++      do jj=1,MDIV-1
++        do ii=2,SDIV-1
++          if(.not.node_maps(ii,jj)%active) cycle
++          do kk=1,4
++            xjet(kk)=dot_product(grid_xi(kk,ii,jj,:),result%mode%coefficients)
++          end do
++          dp(TO_POTENTIAL)=fields(ii,jj,3:6)
++          call response_column(node_maps(ii,jj),xjet,dp,0._wp,vals)
++          associate(maps=>node_maps(ii,jj))
++            chain=-dot_product(xjet(1:2),maps%n/maps%cs2*maps%ell-[dnr(ii,jj),dnt(ii,jj)])/maps%n
++            sample(ii,jj,1:6)=vals
++            sample(ii,jj,7)=vals(1)-chain
++            sample(ii,jj,8)=maps%energy*maps%cs2*vals(1)**2+maps%kappa_tilde*vals(4)**2
++          end associate
++        end do
++      end do
++      call fill_axis_and_centre(sample)
++      integrands=0._wp; point_closure=0._wp
++      do jj=1,MDIV
++        do ii=2,SDIV-1
++          if(beta(ii,jj)<=0._wp.or..not.fluidmask(ii,jj)) cycle
++          bflux=-flux(ii,jj)/beta(ii,jj)
++          djgrid=-xr(ii,jj)*jr(ii,jj)-xt(ii,jj)*jt(ii,jj)
++          bc=sample(ii,jj,1); dc=sample(ii,jj,2); ec=sample(ii,jj,5); omc=sample(ii,jj,6)
++          chain=bc-sample(ii,jj,7); product=sample(ii,jj,7)-bflux; jcor=dc-djgrid
++          channels=[ec*bc+omc*dc,ec*chain,ec*product,omc*jcor,ec*bflux+omc*djgrid, &
++            (ec*bc+omc*dc)-(ec*chain+ec*product+omc*jcor+ec*bflux+omc*djgrid), &
++            sample(ii,jj,8),bc,chain,product,bflux]
++          point_closure=max(point_closure,abs(channels(6)))
++          lo=SDIV; hi=1
++          do ll=1,SDIV
++            if(Dr(ii,ll)==0._wp) cycle
++            lo=min(lo,ll); hi=max(hi,ll)
++          end do
++          feature=maxval(enthalpy(lo:hi,jj))>=0.02551_wp.and.minval(enthalpy(lo:hi,jj))<=0.02551_wp
++          group=merge(2,3,feature)
++          geom=2._wp*acos(-1._wp)*beta(ii,jj)*r_e/(1._wp-s_gp(ii))**2
++          integrands(ii,jj,1:11)=geom*channels
++          integrands(ii,jj,(group-1)*11+1:group*11)=geom*channels
++        end do
++      end do
++      call surface_truncated_integrals(integrands,fluidmask,rays)
++      call integrate_profiles(background_mu,rays,totals)
++      qscalar=0._wp; qgram=0._wp
++      do jj=1,n_mu
++        do ii=1,n_s
++          kk=ii+(jj-1)*(n_s+1)
++          bc=dot_product(b(kk,:),result%mode%coefficients); dc=dot_product(dj(kk,:),result%mode%coefficients)
++          ec=dot_product(eu(kk,:),result%mode%coefficients); omc=dot_product(dom(kk,:),result%mode%coefficients)
++          oc=dot_product(om0(kk,:),result%mode%coefficients)
++          qscalar=qscalar+weight(kk)*(ec*bc+omc*dc)
++          qgram=qgram+weight(kk)*(quad_maps(ii,jj)%energy*quad_maps(ii,jj)%cs2*bc**2+quad_maps(ii,jj)%kappa_tilde*oc**2)
++        end do
++      end do
++      write(*,'(A,4ES21.12)') 'A_CHECK ut_relative,point_closure,quad_lambda,quad_gram ',ut_check,point_closure,qscalar/qgram,qgram
++      do group=1,3
++        lo=(group-1)*11
++        write(*,'(A,I2,7ES21.12)') 'A_ENERGY all/feature/else,native,chain,product,jgradient,flux,closure,gram ', &
++          group,totals(lo+1:lo+7)/qgram
++        write(*,'(A,I2,4ES21.12)') 'A_BARYON all/feature/else,chain_source,density_chain,product,flux ',group,totals(lo+8:lo+11)
++      end do
++      write(*,'(A,ES21.12)') 'A_QUAD_MINUS_NATIVE normalized ',(qscalar-totals(1))/qgram
++      do jj=1,MDIV-1,10
++        do ii=2,SDIV-1
++          if(abs(enthalpy(ii,jj)-0.02551_wp)<0.012_wp.or.abs(enthalpy(ii,jj)-0.464_wp)<0.012_wp) then
++            write(*,'(A,2I4,8ES20.11)') 'A_NODE i,j,s,mu,H,cs2,energy,chain,product,flux ',ii,jj,s_gp(ii),background_mu(jj), &
++              enthalpy(ii,jj),node_maps(ii,jj)%cs2,integrands(ii,jj,1),integrands(ii,jj,2),integrands(ii,jj,3),integrands(ii,jj,5)
++          end if
++        end do
++      end do
++    end subroutine diagnose_transport
++
++    ! DISPOSABLE: extend astra_diagnose:cell_integrals to the rotating bilinear form.
++    ! Responses and the original quotient space are frozen; only integration changes.
++    subroutine diagnose_quadrature()
++      use para_mod, only: num_tab, table_h => log_h
++      use spectral_hub_mod, only: gauss_legendre
++      use brent_mod, only: brent_core
++      use f_mode_continuation_mod, only: real_generalized_eigenpairs, select_physical_overlap
++      type(local_maps) :: maps
++      type(stationary_point) :: pt
++      type(projected_mode) :: selected
++      real(wp), allocatable :: response_grid(:,:,:,:),bounds(:),tr(:,:,:),tt(:,:,:),dtr(:,:,:),dtt(:,:,:)
++      real(wp), allocatable :: anew(:,:),gnew(:,:),az(:,:),gz(:,:),vals(:),vectors(:,:),aa(:,:),gg(:,:),oldc(:),ref(:)
++      real(wp) :: gx(8),gw(8),lo,hi,hlo,hhi,guess,knot,scale_down,sv,rr,hh,q(4,6),dp(4),xjet(4),col(6)
++      real(wp) :: buf(128,6,nc),weights(128),aerr,gerr,scalar,prev_lambda,prev_scalar
++      real(wp) :: omitted_width,omitted_h_max
++      integer :: pass,order,jj,ii,kk,ll,cc,dd,nbounds,panels,points,used,stat,table_index
++      integer :: omitted_count
++      allocate(response_grid(4,n_s,n_mu,nc),bounds(num_tab+n_s+2),anew(nt,nc),gnew(nc,nc))
++      allocate(oldc(size(z,2)),ref(2*nq),vals(size(z,2)),vectors(size(z,2),size(z,2)))
++      do cc=1,nc
++        call regrid_fields(reshape(response(:,cc),[4,SDIV,MDIV],order=[2,3,1]),s_gp,background_mu,s,result%mu,2,regridded)
++        response_grid(:,:,:,cc)=regridded
++      end do
++      do cc=1,size(z,2)
++        oldc(cc)=dot_product(z(:,cc),result%mode%coefficients)/sum(z(:,cc)**2)
++      end do
++      ref=sqrt([weight,weight])*matmul(samples,oldc); ref=ref/norm2(ref)
++      prev_lambda=0._wp; prev_scalar=0._wp
++      do pass=1,2
++        order=4*pass; call gauss_legendre(order,gx(1:order),gw(1:order))
++        anew=0._wp; gnew=0._wp; panels=0; points=0; used=0; buf=0._wp; weights=0._wp
++        omitted_width=0._wp; omitted_h_max=-huge(1._wp); omitted_count=0
++        do jj=1,n_mu
++          diagnostic_ray=jj; nbounds=1; bounds(1)=0._wp
++          do ii=1,n_s-1
++            lo=s(ii); hi=min(s(ii+1),nodes(n_s+1,jj))
++            if(hi<=lo) exit
++            diagnostic_h_target=0._wp
++            call quadrature_enthalpy(lo,hlo); call quadrature_enthalpy(hi,hhi)
++            do ll=1,num_tab
++              table_index=merge(num_tab+1-ll,ll,hlo>=hhi)
++              diagnostic_h_target=exp(table_h(table_index))
++              if(diagnostic_h_target<=min(hhi,hlo).or.diagnostic_h_target>=max(hhi,hlo)) cycle
++              guess=lo+(hi-lo)*(hlo-diagnostic_h_target)/(hlo-hhi)
++              scale_down=1.e6_wp
++              if(lo>0._wp) scale_down=guess/lo
++              call brent_core(guess,hi/guess,scale_down,0._wp,knot,quadrature_enthalpy,relative_tol=epsilon(1._wp))
++              if(knot<lo-1.e-12_wp.or.knot>hi+1.e-12_wp) error stop 'C panel root outside cell'
++              knot=max(lo,min(hi,knot))
++              if(knot<=bounds(nbounds)) cycle
++              nbounds=nbounds+1; bounds(nbounds)=knot
++            end do
++            if(hi>bounds(nbounds)) then
++              nbounds=nbounds+1; bounds(nbounds)=hi
++            end if
++          end do
++          panels=panels+nbounds-1
++          do ii=1,nbounds-1
++            lo=bounds(ii); hi=bounds(ii+1)
++            call make_trial_functions(0,j_max,k_max,(lo+(hi-lo)*gx(1:order))/(1._wp-lo-(hi-lo)*gx(1:order)), &
++              [result%mu(jj)],tr,stat,tt,dtr,dtt)
++            if(stat/=NEUTRAL_OK) error stop 'C trials failed'
++            do kk=1,order
++              sv=lo+(hi-lo)*gx(kk); rr=r_e*sv/(1._wp-sv)
++              call diagnostic_background(sv,result%mu(jj),jj,q,hh)
++              call prepare_point_geometry(rr,result%mu(jj),q,pt)
++              call prepare_local_maps(pt,hh,maps,stat)
++              if(stat/=NEUTRAL_OK) then
++                if(hh<=max(2._wp*enthalpy_min,1.e-12_wp)) then
++                  omitted_count=omitted_count+1
++                  omitted_width=omitted_width+(hi-lo)*gw(kk)*wm(jj)
++                  omitted_h_max=max(omitted_h_max,hh)
++                  cycle
++                end if
++                write(*,'(A,4I8,3ES24.15)') 'C map location ',pass,jj,ii,kk,sv,hh,maps%cs2
++                error stop 'C map failed'
++              end if
++              used=used+1; points=points+1
++              weights(used)=2._wp*acos(-1._wp)*exp(q(1,1)+2._wp*q(3,1))*rr**2*r_e/(1._wp-sv)**2* &
++                (hi-lo)*gw(kk)*wm(jj)*maps%n*maps%ut
++              do cc=1,nc
++                do dd=1,4
++                  call interp(s,response_grid(dd,:,jj,cc),n_s,sv,dp(TO_POTENTIAL(dd)))
++                end do
++                xjet=[r_e*tr(kk,1,cc),tt(kk,1,cc),dtr(kk,1,cc),dtt(kk,1,cc)]
++                call response_column(maps,xjet,dp,0._wp,col)
++                buf(used,1:4,cc)=[col(1),col(2),col(5),col(6)]
++                buf(used,5:6,cc)=[sqrt(maps%energy*maps%cs2)*col(1),sqrt(maps%kappa_tilde)*col(4)]
++              end do
++              if(used==128) then
++                call accumulate_panels(buf,weights,anew,gnew)
++                used=0; buf=0._wp; weights=0._wp
++              end if
++            end do
++          end do
++        end do
++        if(used>0) call accumulate_panels(buf,weights,anew,gnew)
++        az=matmul(transpose(z),matmul(anew,z)); gz=matmul(transpose(z),matmul(gnew,z))
++        scalar=dot_product(oldc,matmul(az,oldc))/dot_product(oldc,matmul(gz,oldc))
++        aerr=norm2(az-amat)/norm2(amat); gerr=norm2(gz-gram)/norm2(gram)
++        aa=az; gg=gz
++        call real_generalized_eigenpairs(aa,gg,vals,vectors,stat)
++        if(stat/=0) error stop 'C eigenpairs failed'
++        call select_physical_overlap(samples,vectors,vals,[weight,weight],ref,min_overlap,selected)
++        write(*,'(A,5I10,8ES24.15)') 'C order,panels,points,rank,status; lambda,overlap,old_mode_action,Achange,Gchange,Asym,Wsym,delta_lambda ', &
++          order,panels,points,size(z,2),selected%status,selected%residual,selected%overlap,scalar,aerr,gerr, &
++          norm2(az-transpose(az))/norm2(az),norm2(az-gz-transpose(az-gz))/norm2(az-gz),selected%residual-prev_lambda
++        write(*,'(A,2ES24.15)') 'C scalar change, original lambda ',scalar-prev_scalar,result%mode%residual
++        write(*,'(A,I8,2ES24.15)') 'C inactive vacuum samples,count,angular_mean_ds,max_H ', &
++          omitted_count,omitted_width,omitted_h_max
++        if(selected%status/=NEUTRAL_OK) error stop 'C branch lost'
++        prev_lambda=selected%residual; prev_scalar=scalar
++        if(allocated(selected%coefficients)) deallocate(selected%coefficients)
++        if(allocated(selected%delta_U)) deallocate(selected%delta_U)
++      end do
++    end subroutine diagnose_quadrature
++
++    subroutine accumulate_panels(buf,weights,aa,gg)
++      real(wp), intent(in) :: buf(:,:,:),weights(:)
++      real(wp), intent(inout) :: aa(:,:),gg(:,:)
++      aa=aa+matmul(transpose(spread(weights,2,nc)*buf(:,1,:)),buf(:,3,:))+ &
++        matmul(transpose(spread(weights,2,nc)*buf(:,2,:)),buf(:,4,:))
++      gg=gg+matmul(transpose(spread(weights,2,nc)*buf(:,5,:)),buf(:,5,:))+ &
++        matmul(transpose(spread(weights,2,nc)*buf(:,6,:)),buf(:,6,:))
++    end subroutine accumulate_panels
++
++    subroutine quadrature_enthalpy(sv,value)
++      real(wp), intent(in) :: sv
++      real(wp), intent(out) :: value
++      real(wp) :: q(4),rr
++      integer :: aa
++      do aa=1,4
++        call interp(s,potentials(aa,1,:,diagnostic_ray),n_s,sv,q(aa))
++      end do
++      rr=r_e*sv/(1._wp-sv)
++      value=uniform_background_enthalpy(rr,result%mu(diagnostic_ray),q)-diagnostic_h_target
++    end subroutine quadrature_enthalpy
+--- /dev/null
++++ b/tests/neutral/rotating_diagnosis.f90
+@@ -0,0 +1,51 @@
++! DISPOSABLE evidence driver: load the reproduced root; no equilibrium/root search.
++program rotating_diagnosis
++  use precision_mod, only: wp
++  use para_mod, only: SDIV, MDIV, active_theory, THEORY_GR, model_family, MODEL_NS, solver_type, &
++    angular_collocation, COLLOCATION_LEG, run_task, shoot, output, disk_present, eos_file, &
++    initialize_theory, timing, shooting, SHOOT_2D, FIX1, FIX2, neutral_equilibrium_tol, &
++    Omega_e, r_ratio, h_center, r_e, e_center, p_center, rho, gama, alpha, ww, enthalpy, omg
++  use eos_mod, only: loadEos
++  use grid_mod, only: make_grid, GridTrig
++  use JFNK_mod, only: unpack_relaxation_fields
++  use axisymmetric_neutral_mod, only: axisymmetric_mode, solve_axisymmetric_neutral, rotdiag_stage, &
++    embed_displacement_coefficients
++  use neutral_result_mod, only: NEUTRAL_OK
++  implicit none
++  type(axisymmetric_mode) :: mode
++  real(wp), allocatable :: x(:), coefficients(:), fields(:,:,:), extended(:)
++  integer :: sd, md, jt, kt, ns, nc, unit, j_trial=5, k_trial=3
++  character(len=128) :: equation_of_state='neutral_N1_K100'
++  character(len=256) :: path
++  namelist /diagnosis/ equation_of_state, rotdiag_stage, j_trial, k_trial
++  call get_command_argument(1,path)
++  open(newunit=unit,file=trim(path),status='old'); read(unit,nml=diagnosis); close(unit)
++  SDIV=401; MDIV=41; active_theory=THEORY_GR; model_family=MODEL_NS; solver_type='uniform'
++  angular_collocation=COLLOCATION_LEG; run_task=shoot; output=.false.; disk_present=.false.
++  eos_file=equation_of_state
++  call initialize_theory(); timing=.false.; shooting=SHOOT_2D; FIX1='Mb_goal'; FIX2='neutral'
++  neutral_equilibrium_tol=1.e-12_wp
++  call loadEos(); call make_grid(); call GridTrig()
++  open(newunit=unit,file='root_state.bin',access='stream',form='unformatted',status='old')
++  read(unit) sd,md,jt,kt,ns,nc
++  if(sd/=SDIV.or.md/=MDIV.or.jt/=5.or.kt/=3.or.ns/=6*SDIV*MDIV+1) error stop 'snapshot shape'
++  allocate(x(ns),coefficients(nc),fields(SDIV,MDIV,6))
++  read(unit) Omega_e,r_ratio,h_center,r_e,e_center,p_center
++  read(unit) x,coefficients
++  close(unit)
++  call unpack_relaxation_fields(x(1:ns-1),fields)
++  rho=fields(:,:,1); gama=fields(:,:,2); alpha=fields(:,:,3); ww=fields(:,:,4)
++  enthalpy=fields(:,:,5); omg=fields(:,:,6)
++  if(j_trial/=jt.or.k_trial/=kt) then
++    extended=embed_displacement_coefficients(coefficients,jt,kt,j_trial,k_trial)
++    call move_alloc(extended,coefficients)
++  end if
++  write(*,'(A,A,3I5,3ES22.13)') 'DIAG_INPUT EOS,stage,J,K,hc,axis,Omega ',trim(eos_file), &
++    rotdiag_stage,j_trial,k_trial,h_center,r_ratio,Omega_e
++  call solve_axisymmetric_neutral(j_trial,k_trial,1.e-6_wp,1.e-8_wp,coefficients,0.7_wp,mode)
++  write(*,'(A,2I5,9ES20.11)') 'DIAG_RESULT status,rank,lambda,Euler,band,metric,baryon,Dj,Aasym,Wasym,overlap ', &
++    mode%status,mode%rank,mode%mode%residual,mode%continuity_residual,mode%euler_band_residual, &
++    mode%metric_residual,mode%baryon_residual,mode%angular_momentum_residual,mode%symmetry_defect, &
++    mode%metric_symmetry_defect,mode%mode%overlap
++  if(mode%status/=NEUTRAL_OK) error stop 'diagnostic solve failed'
++end program rotating_diagnosis
