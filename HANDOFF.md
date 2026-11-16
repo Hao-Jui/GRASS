@@ -1,5 +1,48 @@
 # Development handoff
 
+## 2026-11-15 — Full-GR QNM admission: nonreal frequency always admitted; real band [-m-R, -m+R] Omega with R = 1.64-1.73 [M]; |m| = 2..5 pass near the neutral point, m = 0, +-1 fail; GRASS EOS floor violates the zero-density surface hypothesis
+
+Lane M (Codex sol xhigh, brief_fullgr_admission_sol_20261115.md), commits
+921c591, 13a4e45, d6975a1, 7797ab2, 46fa515, 071030d; files
+records/qnm/fullgr_admission{,_2,_3}.md, wolfram/egal_fullgr_admission.wl,
+records/qnm/fullgr_admission_evidence/ (16 files, 92 kB; disposable Wolfram
+evaluation `evaluate.wl`, TSVs). Read-only on stored outputs; no build, no
+GRASS run, no src edit; no function added. Design Q6 item 3 (annotated).
+- M1 exact (fullgr_admission.md:93): rigid cold Q has a real null covector only
+  for real 0 < |s| < kappa; s = 0, +-kappa are poles; any strictly nonreal s is
+  admitted. Near the real window min|Q(k,k)| ~ 2|Im s|/(kappa^2 - (Re s)^2):
+  admitted is not well-conditioned for weakly damped modes inside the band.
+- M2 exact (:137): rho_k = kappa/(gamma|Omega|) in GRASS potentials; Newtonian
+  limit 2 (known answer PASS).
+- M4 [M] (_2.md:89), stored fluid nodes only, quartic stencil, one stencil
+  comparison (profile change <= 8.66e-6, band edges unchanged):
+  R = max rho_k: N=1 polytrope at the verified m=3 neutral model (Res/res.rst
+  snapshot, 401x41, r_ratio 0.8113) 1.643044; N=1 K=100 r_ratio 0.7 (801x41)
+  1.730855; MPA1 r_ratio 0.95 (401x41) 1.687041. Excluded real band
+  omega/Omega in [-m-R, -m+R]; pattern speed in [1 - R/|m|, 1 + R/|m|] Omega.
+  Approaches omega -> 0+-: |m| = 2,3,4,5 admitted on all three (m=2 clearance
+  0.357, 0.269, 0.313 in omega/Omega); m = 0, +-1 excluded. Frame dragging is
+  what moves m=2 off the pole: with ww = 0 the half-width is 2.000000 (M6).
+  Caveats: three backgrounds; no stored faster-than-neutral rigid model of the
+  same family; max over stored nodes, not a continuum extremum; full-GR
+  neutral location not used.
+- M5 (_3.md:7): polytrope N = 1 exact; MPA1 lowest-density effective N ~ 1.71.
+  GRASS loader sets a positive enthalpy floor (src/core/eos_mod.f90:50-61) and
+  spin_updates_mod.f90:318-331 cuts p, e to zero below it: interior limit
+  H_mass ~ 1000 g/cm^3, a finite jump. B2's H = h0 x^N hypothesis fails
+  LITERALLY for the code's surface; lane T's T6 says a finite surface density
+  changes the transmission conditions. Size of the effect NOT assessed
+  (dispatcher note: rho_s/rho_c ~ 1e-12; whether it matters is unmeasured).
+Lane recommendation: keep eleven fields for nonreal rigid-cold targets; real
+targets inside their band need the 17-field primitive form; the EOS surface
+issue is independent of the variable choice.
+Dispatcher audit: read M3, M5, end report; reran the exact script (M1, M2 PASS,
+21 groups, 4 s, 290 MiB). Did NOT rerun the disposable evaluation (its neutral
+input is a /tmp snapshot of the mutable Res/res.rst; hash in
+fullgr_admission_evidence/inventory.log) or check the profile numbers.
+UNVERIFIED: actual nonzero mode frequencies (none in-house), continuum extrema,
+surface gravity/remainder, global solvability.
+
 ## 2026-11-15 — Full-GR QNM boundary complementing condition: holds on the admitted rigid cold domain; admission restated as s^2 not in [0, kappa^2]
 
 Lane C (Codex sol xhigh, brief_fullgr_complementing_sol_20261115.md), commits
