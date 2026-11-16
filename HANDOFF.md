@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-16 — Diagnosis lane funded for the rotating m=0 failure on MPA1
+
+Owner funded. Brief ~/.celephais/briefs/brief_m0_rotating_realistic_opus_20261116.md
+(Opus; astra not used: no per-spawn permission asked for this one),
+acceptance turn running. Diagnosis only, private copy /tmp/grass-rotdiag,
+3 h wall, record records/neutral/m0_rotating_realistic_diagnosis.md.
+Candidates: A local-map chain gradients across the stiffness jump; B the
+defect measurement itself (reconstruction/regridding); C energy-form
+weights and quadrature; D metric response on a background with a 1 %
+first-law gap; E trial space. Limit miss (+1.6 %) and Euler defect (0.54)
+to be attributed separately. Nothing established yet.
+
 ## 2026-11-16 — Full-GR QNM lane 2 (tensor grid, outgoing factor, band assembly) done in worktree, NOT merged; factored outgoing phase FAILS to reject the incoming branch at strong damping
 
 Lane 2 (Opus, brief_fullgr_qnm_lane2_opus_20261116.md), worktree
