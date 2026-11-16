@@ -125,8 +125,10 @@ Not tested. The energy-form algebra itself is exact (identities A-C); the root n
 | (4,2) 27 | 2.583772671e15 | -7.9e-4 | 2.405112095e15 | | 2.403049253e15 |
 | (5,3) 45 | 2.583345149e15 | -1.7e-4 | 2.404746031e15 | -1.5e-4 | 2.402761785e15 |
 | (7,3) 59 | 2.583236570e15 | -4.2e-5 | 2.404692704e15 | -2.2e-5 | 2.402718072e15 |
+| (7,5) 93 | 2.583236497e15 | -2.8e-8 | 2.404680452e15 | -5.1e-6 | 2.402715036e15 |
 Axis 0.99: steps fall by factors 4.7 and 4.0 - converging, tail not flat (last step 4.2e-5).
-Axis 0.65: last step 2.2e-5 - flat at the 2e-5 level. Trial-space uncertainty registered for
+Axis 0.65: steps 2.2e-5, 5.1e-6 - flat. Lowest eigenvalues at (7,5), axis 0.99 root: 1.8e-9,
+0.5092, 0.6638. Trial-space uncertainty registered for
 check 6: 1.7e-4 (the (4,2)->(5,3) step at 0.99, the largest recent step).
 Falsifier (lowest three eigenvalues per size, check 2 table): second eigenvalue 0.509 at every
 size - isolated. Cost per residual (401x41): 1.1 s (13), 2.1 s (27), 3.0 s (45), about 4 s (59).
@@ -144,7 +146,7 @@ m0_radial.md check 2) and of M; vertex central energy density [1e15 g/cm^3]:
 Axis 0.80: the neutral point lies 3.75e-4 above the highest turning estimate, 1.6 times the fit
 spread: ORDERING VIOLATED (brief: STOP). Axis 0.65: inside the spread. Same-discretisation
 comparison (uniform-dOm variant = projected turning analogue): neutral above it by 8.4e-5 (0.80)
-and 8.2e-4 (0.65, flat in trial size 8.58/8.25/8.21e-4). Resolution at axis 0.80, (4,2): neutral
+and 8.2e-4 (0.65, flat in trial size 8.58/8.25/8.21/8.17e-4). Resolution at axis 0.80, (4,2): neutral
 minus M turning point +8.7e-4 at 201x21, +5.9e-4 at 401x41; uniform-dOm minus M_b turning
 +9.8e-4 and +5.8e-4. Not attributed (discretisation versus physics); see the stop below.
 
