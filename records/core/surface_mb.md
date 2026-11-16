@@ -104,7 +104,7 @@ field of its stdout is byte-equal).
 | test_gr_uniform | 2.111764919 | 2.111764917 |
 | test_gr_constj | 2.268960219 | 2.268959313 |
 | test_gr_uryu | 2.261801473 | 2.261800906 |
-| test_st_uniform | 1.738109131 | 1.738109131 (binding -2.256... last digits: -1.521854251E-01 -> 48E-01) |
+| test_st_uniform | 1.738109131 | 1.738109131 (binding -1.521854251E-01 -> -1.521854248E-01) |
 | test_st_spherical | 0.013407377 | 0.013407355 |
 | test_restart (phase 1 / 2) | 2.112306654 / 2.112404815 | 2.112306426 / 2.112404586 |
 | physical_f_mode_relativistic | 1.924489510 | 1.924501346 |
@@ -122,3 +122,63 @@ Check 3 (test_m0_radial RADIAL_NEUTRAL, 401 x 41): R_d root 2.590575298884e15, m
 First-law gaps |dM/dh - E dM_b/dh|/|dM/dh| at 2.0, 2.6, 3.2e15: old 5.64e-5, 2.73e-3, 2.83e-5;
 with only M_b truncated 2.15e-4, 1.70e-2, 2.99e-4 (M still on the full-grid rule).
 Cost: rows <= 60.5 s wall (test_m0_rotating), peak RSS 801 MB (f-mode), 0 swaps.
+
+## Scope extension (owner ruling, continuation 2): M, M_p, J, T matter parts per ray
+
+Commit 589d984. Same procedure, no second body: `mass_radius` keeps one 9-column node buffer;
+columns 1-6 (M matter = e2ag((e+p)A^4 W (1+v^2+2 v s1 sin r_e w e^-rho) + 2p A^4), M_b, M_p matter
+= ehgr e A^3/sqrt(1-v^2), J, T, masked M_b), weighted by mass_weight or ang_weight, go through
+`surface_truncated_integrals`; columns 7-9 (scalar potential and gradient energy of M_p, and the
+scalar potential part of M, -e2ag V/(2 pi), split out of the old column 1) keep mu then full-grid
+d01gaf. M = per-ray matter + full-grid scalar; M_p likewise; J, T per ray. Weights computed before
+the s loop (same values). M_b and the rotating M_b are byte-equal to the M_b-only commit in all six
+driver jobs. Kepler, r_circ, the velocity tables and moment_inertia use no volume integral and
+are untouched; moment_inertia (analysis_mod.f90 moment_inertia, d02pcf from the centre to
+r_surf = r_e) integrates the TOV-like ODE in r and ends at r_e, so it has no full-grid quadrature
+(not changed, reported only).
+
+### Check 7: known answer for M, M_p (nonrotating, 201/401/801 x 41, once)
+
+Replica: node-truncated d01gaf of mass_weight e2ag (e+3p) and mass_weight ehgr e on ray 1 over
+nodes 1..count(s_gp <= S_E) (disposable driver).
+| SDIV | new M | rel gap to replica | old M | new M_p | rel gap | old M_p |
+| --- | --- | --- | --- | --- | --- | --- |
+| 201 | 1.624216394111820 | 3.6e-16 | 1.623993101410919 | 1.985470012186873 | 1.5e-16 | 1.985181528358309 |
+| 401 | 1.624289556033988 | 1.8e-16 | 1.624233728023679 | 1.985611194801939 | 4.4e-16 | 1.985539065400999 |
+| 801 | 1.624307694416031 | 0 | 1.624293737133221 | 1.985646248146668 | 0 | 1.985628215297082 |
+Bar <= 1e-12: PASS (M and M_p, three grids). Rule change new - old relative: M 1.37e-4,
+3.44e-5, 8.59e-6; M_p 1.45e-4, 3.63e-5, 9.08e-6. Resolution differences: new M 7.32e-5,
+1.81e-5 (ratio 4.03), old 2.41e-4, 6.00e-5 (4.01); new M_p 1.41e-4, 3.51e-5 (4.03), old (4.01).
+With M_b, M and M_p all on the per-ray rule the remaining ratio 4 is common to all three.
+
+### Check 2 (extended): axis 0.8, (201,21), (401,41), (801,81), old / new per quantity
+
+| quantity | 201 x 21 | 401 x 41 | 801 x 81 | new d1, d2 (ratio) | old d1, d2 (ratio) |
+| --- | --- | --- | --- | --- | --- |
+| M_b old | 1.929884384362050 | 1.929600736817387 | 1.929583921168008 | | -2.84e-4, -1.68e-5 (16.9) |
+| M_b new | 1.929932032374735 | 1.929600626313082 | 1.929583529204022 | -3.31e-4, -1.71e-5 (19.4) | |
+| M old | 1.758439635669835 | 1.758191150041902 | 1.758176623786333 | | -2.48e-4, -1.45e-5 (17.1) |
+| M new | 1.758480717898044 | 1.758191197270385 | 1.758176337661056 | -2.90e-4, -1.49e-5 (19.5) | |
+| M_p old | 2.145551482455573 | 2.145191472578728 | 2.145165948370011 | | -3.60e-4, -2.55e-5 (14.1) |
+| M_p new | 2.145599177467453 | 2.145191367120441 | 2.145165556352424 | -4.08e-4, -2.58e-5 (15.8) | |
+| J old | 1.322214352524497 | 1.322340164469685 | 1.322377617379741 | | 1.26e-4, 3.75e-5 (3.36) |
+| J new | 1.322310065372631 | 1.322342212328395 | 1.322377694161688 | 3.21e-5, 3.55e-5 (0.91) | |
+| T old [erg] | 3.904837774091769e31 | 3.905755544331039e31 | 3.905900107043683e31 | | (6.35) |
+| T new [erg] | 3.905120438656819e31 | 3.905761593028441e31 | 3.905900333834128e31 | 6.41e27, 1.39e27 (4.62) | |
+Rule change new - old relative (201, 401, 801): M_b 2.5e-5, -5.7e-8, -2.0e-7; M 2.3e-5, 2.7e-8,
+-1.6e-7; M_p 2.2e-5, -4.9e-8, -1.8e-7; J and T 7.2e-5, 1.6e-6, 5.8e-8. J [G Msun^2/c] in units of
+ang_mom. The new J differences do not decrease (3.21e-5 then 3.55e-5): J's resolution error is
+not set by the surface rule; not attributed. Two differences per quantity; no order claimed.
+
+### Check 8: GR split identity and ST parts (once)
+
+Temporary instrumentation (one write after the integrals, built in build-surface/instr from
+589d984 plus the write, source reverted with `git checkout` immediately after the build):
+- GR, nonrotating N=1 401 x 41: M scalar = 0.000000000000000E+00, M_p scalar =
+  0.000000000000000E+00 exactly; M = M matter = 1.624289556033988.
+- ST, test_st_uniform setup: new M matter 1.611195139628920, M scalar -2.527143411973956e-2
+  (sum 1.585923705509181 = printed M); M_p matter 1.821445443709114, M_p scalar
+  3.486044690969889e-2. Old totals M 1.585923705745598, M_p 1.856305890954202; the scalar parts
+  use the same full-grid rule, so old matter = old total - scalar = 1.611195139865338 (M),
+  1.821445444044503 (M_p): matter rule change -1.5e-10 (M), -1.8e-10 (M_p) relative; J, T
+  +1.3e-10. mass_s 0 (mask inactive), r_e byte-equal.
