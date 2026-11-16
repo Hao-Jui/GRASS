@@ -1,0 +1,4 @@
+# Disposable lane M; start HEAD f8f3973bcc4a8968438f3bf4ca9156b0da338a9d; inputs/SHA256 in inventory.log; M2 exact profile source; fluid nodes energy>0; 5-point baseline, 3-point check; real omega only.
+"EOS"	"PCHIP_endpoint_dloge_dloglogh"	"PCHIP_endpoint_dlogp_dloglogh"	"N_H_endpoint"	"PCHIP_endpoint_dlogp_dloge"	"N_from_endpoint_Gamma"
+"neutral_N1_K100"	1.1894314913844	2.3788629827690304	1.189431491384579	2.000000000000228	0.9999999999997722
+"MPA1"	1.71761650531800818672	2.7211328501904073	1.7176168915542989	1.584249360532869	1.7115979366891265

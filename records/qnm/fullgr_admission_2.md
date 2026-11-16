@@ -32,7 +32,7 @@ s_pwr=1 case; no general-power claim is inferred from that older citation.
 | MPA1 | `Cont/MPA1_J.61_Mb1.809_B0.00E+00_mphi0.00E+00_rhoc7.325E+14_sphim.000.dat` | 401x41 | .95 | named realistic table, central e=8e14; rigid GR export |
 
 Selection limit: N1-oblate is more rotationally deformed, but **not faster in
-absolute Omega** than N1-neutral (4732.93 versus about5996.4 rad/s). The
+absolute Omega** than N1-neutral (4732.93 versus 5996.57 rad/s). The
 requested faster same-family background is not stored with verified identity.
 `Res/uniform.rst` has larger internal Omega=.868521 versus .734019, but no
 EOS identity; its central thermodynamics do not match the named N=1/MPA1
