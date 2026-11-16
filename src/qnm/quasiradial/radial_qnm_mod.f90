@@ -12,7 +12,7 @@ module radial_qnm_mod
   use f_mode_continuation_mod, only: real_generalized_eigenpairs, select_physical_overlap
   implicit none
   private
-  public :: assemble_radial_qnm_pencil, solve_radial_qnm
+  public :: assemble_radial_qnm_pencil, solve_radial_qnm, sign_changes
 
   ! Local jets at a node: delta nu, delta alpha (value, d_r, d_rr each), xi^r, d_r xi^r, delta h,
   ! d_r delta h, delta n. Local rows: Q^t_t, Q^r_r, fluid rows 3, 5, 7 (the pencil rows), then the
@@ -319,7 +319,7 @@ contains
     real(wp), allocatable, intent(out), optional :: weights(:), roughness(:)
     real(wp), allocatable :: a0(:,:), a2(:,:), vr(:,:), all_values(:), column_scale(:), w(:), selection(:,:), ref(:)
     integer, allocatable :: order(:)
-    real(wp) :: row_scale, peak, last
+    real(wp) :: row_scale, peak
     integer :: n, nf, m, i, j, k, info
 
     allocate(values(0), vectors(0,0), xi(0,0), nodes(0))
@@ -369,12 +369,7 @@ contains
       peak = maxval(abs(xi(:,k)))
       if (peak > 0._wp) xi(:,k) = xi(:,k)/peak
       if (xi(nf,k) < 0._wp) xi(:,k) = -xi(:,k)
-      nodes(k) = 0; last = 0._wp
-      do i = 2, nf
-        if (abs(xi(i,k)) <= 1.e-12_wp) cycle
-        if (last*xi(i,k) < 0._wp) nodes(k) = nodes(k)+1
-        last = xi(i,k)
-      end do
+      nodes(k) = sign_changes(xi(2:nf,k))
     end do
     if (.not. all(ieee_is_finite(vectors))) return
     if (present(roughness)) roughness = [(maxval(abs(xi(3:nf,k)-2._wp*xi(2:nf-1,k)+xi(1:nf-2,k))), k = 1, m)]
@@ -402,4 +397,18 @@ contains
       end do
     end subroutine identity_selection
   end subroutine solve_radial_qnm
+
+  ! Sign changes along a displacement profile scaled to unit maximum; values at or below 1e-12 are skipped.
+  pure integer function sign_changes(values) result(changes)
+    real(wp), intent(in) :: values(:)
+    real(wp) :: last
+    integer :: i
+
+    changes = 0; last = 0._wp
+    do i = 1, size(values)
+      if (abs(values(i)) <= 1.e-12_wp) cycle
+      if (last*values(i) < 0._wp) changes = changes+1
+      last = values(i)
+    end do
+  end function sign_changes
 end module radial_qnm_mod

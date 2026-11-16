@@ -1,11 +1,20 @@
 module axisymmetric_fluid_rows_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
-  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
   use stationary_metric_mod, only: stationary_point, circular_velocity
   implicit none
   private
-  public :: evaluate_axisymmetric_fluid_rows, potential_variation_metric
+  public :: evaluate_axisymmetric_fluid_rows, potential_variation_metric, local_maps, prepare_local_maps, &
+    background_of
+
+  type local_maps
+    real(wp) :: displacement(3,4) = 0._wp, metric(3,4) = 0._wp, fluid(3,3) = 0._wp, inverse(3,3) = 0._wp
+    real(wp) :: inverse_fixed(2,2) = 0._wp, energy_metric(4) = 0._wp, energy_fluid(3) = 0._wp
+    real(wp) :: n = 0._wp, h = 0._wp, ut = 0._wp, uphi = 0._wp, cs2 = 0._wp, energy = 0._wp, j = 0._wp
+    real(wp) :: kappa_tilde = 0._wp, ell(2) = 0._wp, e = 0._wp, p = 0._wp
+    logical :: active = .false.
+  end type local_maps
 
 contains
 
@@ -162,4 +171,118 @@ contains
       end do
     end do
   end subroutine potential_variation_metric
+
+  function background_of(maps) result(background)
+    use para_mod, only: Omega_e
+    type(local_maps), intent(in) :: maps
+    real(wp) :: background(3,3)
+    background = 0._wp
+    background(1,:) = [maps%n, maps%n/maps%cs2*maps%ell(1), maps%n/maps%cs2*maps%ell(2)]
+    background(2,:) = [maps%h, maps%h*maps%ell(1), maps%h*maps%ell(2)]
+    background(3,1) = Omega_e
+  end function background_of
+
+  ! Linear maps of rows 3, 4, 7 (and delta E) at one point of the uniform background with stored or
+  ! first-integral log enthalpy log_h: grad H = grad ln u^t, grad n = (n/cs2) grad H. Columns:
+  ! displacement jets (xi^r, xi^theta, d_r xi^r, d_theta xi^theta), potential values (gamma, rho,
+  ! tau, omega), fluid (delta n, delta h, delta Omega). maps%e, maps%p hold the background e, p.
+  ! adiabatic_index replaces dp/de in row 7 by Gamma1 p/(e+p), grad n unchanged (wrong variant only).
+  subroutine prepare_local_maps(point, log_h, maps, status, adiabatic_index)
+    use para_mod, only: Omega_e, enthalpy_min, MB, KSCALE, C
+    use eos_mod, only: pe_at_h, p_at_e_dual, n0_at_e
+    use ad_mod, only: dual, dual_var
+    use lapack_interfaces_mod, only: dgesv
+    type(stationary_point), intent(in) :: point
+    real(wp), intent(in) :: log_h
+    type(local_maps), intent(out) :: maps
+    integer, intent(out) :: status
+    real(wp), intent(in), optional :: adiabatic_index
+    type(dual) :: pressure_dual
+    real(wp) :: pres, ep, norm_u, u(4), uc(4), grad_log_ut(4), dpot(4,3), scaled(3,3), rhs(3,3), row_w(3), col_w(3)
+    real(wp) :: row_cs2
+    complex(wp) :: rows(7), fluid(7,3), hm(4,4), dhm(4,4,4), zero_h(4,4), zero_dh(4,4,4), energy
+    integer :: k, pivots(3), info
+
+    status = NEUTRAL_BAD_INPUT
+    call pe_at_h(max(log_h, enthalpy_min), pres, ep)
+    pressure_dual = p_at_e_dual(dual_var(ep))
+    maps%cs2 = pressure_dual%der
+    maps%n = n0_at_e(ep)*MB*KSCALE*C**2
+    maps%h = exp(max(log_h, enthalpy_min))
+    maps%e = ep; maps%p = pres
+    if (.not. all(ieee_is_finite([maps%cs2, maps%n, maps%h]))) return
+    if (maps%cs2 <= 0._wp .or. maps%n <= 0._wp) return
+    row_cs2 = maps%cs2
+    if (present(adiabatic_index)) then
+      if (.not. ieee_is_finite(adiabatic_index) .or. adiabatic_index <= 1._wp) return
+      row_cs2 = adiabatic_index*pres/(ep+pres)
+    end if
+    call circular_velocity(point%g, point%dg, Omega_e, norm_u, u, uc, grad_log_ut)
+    if (norm_u <= 0._wp) return
+    maps%ut = u(1); maps%uphi = uc(4); maps%ell = grad_log_ut(2:3)
+    maps%energy = maps%h/u(1); maps%j = maps%h*uc(4)
+    maps%kappa_tilde = maps%h*u(1)*(point%g(4,4)+uc(4)**2*(1._wp-maps%cs2))
+    zero_h = 0._wp; zero_dh = 0._wp
+    do k = 1, 4
+      fluid = 0._wp
+      select case (k)
+      case (1); fluid(1,1) = 1._wp
+      case (2); fluid(2,1) = 1._wp
+      case (3); fluid(1,2) = 1._wp
+      case (4); fluid(2,3) = 1._wp
+      end select
+      call evaluate_axisymmetric_fluid_rows(point, background_of(maps), row_cs2, (0._wp, 0._wp), zero_h, zero_dh, &
+        fluid, rows, status)
+      if (status /= NEUTRAL_OK) return
+      maps%displacement(:,k) = real(rows([3,4,7]), wp)
+      dpot = 0._wp; dpot(k,1) = 1._wp
+      call potential_variation_metric(point, dpot, hm, dhm)
+      fluid = 0._wp
+      call evaluate_axisymmetric_fluid_rows(point, background_of(maps), row_cs2, (0._wp, 0._wp), hm, dhm, &
+        fluid, rows, status, energy)
+      if (status /= NEUTRAL_OK) return
+      maps%metric(:,k) = real(rows([3,4,7]), wp)
+      maps%energy_metric(k) = real(energy, wp)
+    end do
+    do k = 1, 3
+      fluid = 0._wp
+      select case (k)
+      case (1); fluid(6,1) = 1._wp
+      case (2); fluid(7,1) = 1._wp
+      case (3); fluid(5,1) = 1._wp
+      end select
+      call evaluate_axisymmetric_fluid_rows(point, background_of(maps), row_cs2, (0._wp, 0._wp), zero_h, zero_dh, &
+        fluid, rows, status, energy)
+      if (status /= NEUTRAL_OK) return
+      maps%fluid(:,k) = real(rows([3,4,7]), wp)
+      maps%energy_fluid(k) = real(energy, wp)
+    end do
+    ! Inverse with delta n = n a, delta h = h f and rows 3, 7 divided by n, n h: O(1) entries.
+    status = NEUTRAL_LINEAR_FAILURE
+    col_w = [maps%n, maps%h, 1._wp]
+    row_w = [1._wp/maps%n, 1._wp, 1._wp/(maps%n*maps%h)]
+    do k = 1, 3
+      scaled(:,k) = row_w*maps%fluid(:,k)*col_w(k)
+    end do
+    rhs = 0._wp
+    do k = 1, 3
+      rhs(k,k) = 1._wp
+    end do
+    call dgesv(3, 3, scaled, 3, pivots, rhs, 3, info)
+    if (info /= 0) return
+    do k = 1, 3
+      maps%inverse(k,:) = col_w(k)*rhs(k,:)*row_w
+    end do
+    scaled(1:2,1:2) = reshape([row_w(1)*maps%fluid(1,1)*col_w(1), row_w(3)*maps%fluid(3,1)*col_w(1), &
+      row_w(1)*maps%fluid(1,2)*col_w(2), row_w(3)*maps%fluid(3,2)*col_w(2)], [2,2])
+    rhs(1:2,1:2) = reshape([1._wp, 0._wp, 0._wp, 1._wp], [2,2])
+    call dgesv(2, 2, scaled(1:2,1:2), 2, pivots, rhs(1:2,1:2), 2, info)
+    if (info /= 0) return
+    do k = 1, 2
+      maps%inverse_fixed(k,:) = col_w(k)*rhs(k,1:2)*[row_w(1), row_w(3)]
+    end do
+    if (.not. all(ieee_is_finite(maps%inverse)) .or. .not. all(ieee_is_finite(maps%inverse_fixed))) return
+    maps%active = .true.
+    status = NEUTRAL_OK
+  end subroutine prepare_local_maps
 end module axisymmetric_fluid_rows_mod
