@@ -1,5 +1,52 @@
 # Development handoff
 
+## 2026-11-15 — Surface-truncated quadrature LANDED for M_b and the matter part of M, M_p, J, T; nonrotating turning point vs neutral root gap -5.9e-5 -> -8.2e-6; remaining O(h^2) is in the solved fields; J at axis 0.8 does not converge (unattributed)
+
+Lane (Opus, brief_surface_mb_opus_20261115.md), start 9a7d910, end f82b3cb.
+Code commits 5a41d5a (M_b), ad3150d (test de-duplication), 589d984 (M, M_p,
+J, T), 650e8c5 (re-pin of five references). Record records/core/surface_mb.md
+(250 lines). Dispatcher verified: commit list, src change confined to
+src/core/analysis_mod.f90 (+ one comment line each in radial_neutral_mod,
+test_m0_rotating), no blob > 1 MB, build-surface/ gone. Numbers lane-reported
+[M], N=1 K=100 polytrope unless stated.
+- Added: `surface_truncated_integrals(values, fluid, results)`
+  (analysis_mod.f90:236-277): per ray, d01gaf on the fluid nodes plus the
+  surface point (integrand 0) located by brent_core on a fit of the enthalpy
+  through the last min(k,9) fluid nodes; node snap within 1e-4*DS. Scalar
+  terms of M and M_p stay full grid (M's scalar potential split into its own
+  column). Removed: test replica truncated_baryon_mass.
+- Refusals (new error stops, analysis_mod.f90:252-254): fewer than 4 fluid
+  nodes on a ray; fluid not contiguous from the centre.
+- Replica identity (nonrotating, e_c 2.0e15, SDIV 201/401/801): M_b 0,
+  4.9e-16, 0; M and M_p <= 4.4e-16. Rule change at fixed fields 1.62e-4,
+  4.05e-5, 1.01e-5.
+- Resolution: nonrotating new M_b differences 1.40e-4, 3.47e-5 (ratio 4.02);
+  M and M_p show the same ratio -> remaining second-order error is in the
+  fields (solver source weights spin_workspace_mod.f90:60), not the rule.
+  Axis 0.8 (201x21, 401x41, 801x81): ratios M_b 19.4, M 19.5, M_p 15.8; J
+  differences 3.21e-5 then 3.55e-5, NOT decreasing, not attributed.
+- Fields untouched: central values, axis ratio, Omegas, radii, Ham L2,
+  iteration tables, r_e byte-equal in every row. Moved: M, M_b, binding, J,
+  chi, I, T/W, GH moment lines (normalised by M). No row moved its solution.
+- Neutral mode md5 1aa93a23cb912ee25b15b9dc7aa37c8a is RETIRED; new
+  f581d7018558869df141903cd3822018 (header fields mass, baryon_mass, T/|W|
+  only). test_m0_radial 21, test_m0_rotating 23, test_m0_tangent 19 pass;
+  R_d vs production M_b slope <= 3.9e-6 (bar 1e-4).
+- Nonrotating 401x41, start HEAD -> after: max M_b vs R_d root -5.9e-5 ->
+  -8.2e-6; max M vs R_d root -7.0e-5 -> -6.7e-6; max M_b vs max M -1.05e-5
+  -> +1.4e-6; first-law gap 5.6e-5 -> 3.9e-6 (e_c 2.0e15), 2.7e-3 -> 5.4e-4
+  (2.6e15, near the maximum), 2.8e-5 -> 1.9e-5 (3.2e15). With only M_b
+  changed the first-law gaps were worse (2.1e-4, 1.7e-2, 3.0e-4): the two
+  masses must use the same rule.
+- GR: scalar columns exactly 0. ST (test_st_uniform): matter change -1.5e-10
+  (M), -1.8e-10 (M_p); mass_s mask inactive there (0 of 7575 nodes).
+- Not done: rotating check-4 turning estimate has NOT been redone with the
+  new rule (constJ driver, run_task 4, is ready); J resolution behaviour;
+  source-integral rule; donutization_number still full grid;
+  tests/reference/test_restart.ref is used by no test and fails at start
+  HEAD (different central density), left alone. Surface location limited to
+  ~1e-8 by brent_core's floor. Cost <= 62 s per job, peak 801 MB, 0 swaps.
+
 ## 2026-11-15 — Owner ruling: per-ray surface rule extended to the matter part of M, M_p, J, T; scalar parts stay full-grid
 
 Same lane and brief (brief_surface_mb_opus_20261115.md, continuation 2), sent
