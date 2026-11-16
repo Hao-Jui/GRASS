@@ -14,12 +14,14 @@ contains
   ! delta Omega, delta n, delta h; c=1,2,3 holds the value, d_r and d_theta.
   ! Rows: v^A-s xi^A (2), [delta beta+d_A(beta xi^A)]/(u^t sqrt(-g)) (1), delta j+xi^A d_A j (1),
   ! s delta q_A+d_A delta E+j d_A delta Omega+delta j d_A Omega (2), n delta h-h c_s^2 delta n (1).
-  subroutine evaluate_axisymmetric_fluid_rows(point, background, cs2, s, h, dh, fluid, rows, status)
+  ! delta_energy returns the potential delta E of rows 5:6.
+  subroutine evaluate_axisymmetric_fluid_rows(point, background, cs2, s, h, dh, fluid, rows, status, delta_energy)
     type(stationary_point), intent(in) :: point
     real(wp), intent(in) :: background(3,3), cs2
     complex(wp), intent(in) :: s, h(4,4), dh(4,4,4), fluid(7,3)
     complex(wp), intent(out) :: rows(7)
     integer, intent(out) :: status
+    complex(wp), intent(out), optional :: delta_energy
     real(wp) :: n, enthalpy, Omega, norm_u, u(4), uc(4), grad_log_ut(4), du(4,2), duc(4,2)
     real(wp) :: j, energy, grad_j(2), grad_energy(2), grad_rotation(2), grad_log_rootg(2), rotation
     complex(wp) :: huu, trace_h, flow, grad_flow(2), delta_u(4), delta_uc(4), delta_j, delta_E
@@ -77,6 +79,7 @@ contains
     rows(5:6) = s*(fluid(7,1)*uc(2:3)+enthalpy*delta_uc(2:3))+grad_delta_E+j*fluid(5,2:3)+ &
       delta_j*background(3,2:3)
     rows(7) = n*fluid(7,1)-enthalpy*cs2*fluid(6,1)
+    if (present(delta_energy)) delta_energy = delta_E
     status = NEUTRAL_OK
   end subroutine evaluate_axisymmetric_fluid_rows
 

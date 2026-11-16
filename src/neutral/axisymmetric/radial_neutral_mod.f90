@@ -131,12 +131,13 @@ contains
   ! sqrt(-g), with delta beta from row 3 of the axisymmetric fluid rows at zero displacement and
   ! delta n = n delta H/c_s^2 (row 7), in mass_0 units (analysis_mod.f90:132). The quadrature runs
   ! over the fluid nodes and ends on the surface node, evaluated with the one-sided EOS limit:
-  ! delta beta jumps to zero outside the star. euler_row(i) returns row 5 (d_r delta E).
-  subroutine radial_baryon_compatibility(x, delta, R_d, status, euler_row)
+  ! delta beta jumps to zero outside the star. euler_row(i) returns row 5 (d_r delta E);
+  ! baryon_ratio(i) returns delta beta/beta on the fluid nodes 2..surface (NaN elsewhere).
+  subroutine radial_baryon_compatibility(x, delta, R_d, status, euler_row, baryon_ratio)
     real(wp), intent(in) :: x(:), delta(:,:)
     real(wp), intent(out) :: R_d
     integer, intent(out) :: status
-    real(wp), intent(out), optional :: euler_row(:)
+    real(wp), intent(out), optional :: euler_row(:), baryon_ratio(:)
     type(stationary_point) :: point
     type(dual) :: pressure_dual
     real(wp), allocatable :: slope(:,:), curvature(:,:), delta_slope(:,:), unused(:), integrand(:,:)
@@ -150,6 +151,7 @@ contains
     R_d = ieee_value(1._wp, ieee_quiet_nan)
     status = NEUTRAL_BAD_INPUT
     if (present(euler_row)) euler_row = R_d
+    if (present(baryon_ratio)) baryon_ratio = R_d
     if (.not. radial_background(x, n_fluid)) return
     if (size(delta,1) /= SDIV .or. size(delta,2) /= 4) return
     if (.not. all(ieee_is_finite(delta))) return
@@ -202,6 +204,7 @@ contains
       if (row_status /= NEUTRAL_OK) return
       integrand(i,1) = real(rows(3), wp)*u(1)*root_g/ds_dr
       if (present(euler_row)) euler_row(i) = real(rows(5), wp)
+      if (present(baryon_ratio)) baryon_ratio(i) = real(rows(3), wp)/n0
     end do
     call integrate_profiles(s_gp(1:n_fluid), integrand, result)
     R_d = 4._wp*PI*sqrt(KAPPA)*C**2/G*result(1)
