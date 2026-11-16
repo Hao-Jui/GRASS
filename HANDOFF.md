@@ -1,5 +1,40 @@
 # Development handoff
 
+## 2026-11-16 — Loader joins the EOS tail at the first row with Gamma > 1.1 (560bab3); SLy "inconsistency" retracted (baryon-mass convention); spectral-EOS generator lane dispatched (Sonnet)
+
+- Owner ruling: "loader skips leading rows until local Gamma lies in window
+  > 1.1". Change (dispatcher): src/core/eos_mod.f90 `loadEos`, after the
+  read loop: leading rows with secant d ln p/d ln n <= TAIL_GAMMA_MIN = 1.1
+  are dropped, phase-transition row indices shifted, one line echoed.
+  Existing refusals (tail Gamma <= 1, > 2, a <= 0, PT in the first rows)
+  unchanged and now apply to the join row. Reach, 83 tables scanned [M]:
+  SLy_analytic_4000 (534 rows, join 7.29e2 g/cm^3, tail Gamma 1.10047),
+  BSk21_analytic_4000 (561), DD2_hot_equal (204), togashi (103); MPA1 and
+  the polytrope tables skip nothing. Verified in a scratch build of the
+  tree: test_gr_uniform, test_gr_uryu, test_st_uniform pass; full
+  SLy_analytic_4000 now runs: test_m0_radial 22/22, root 2.857633644e15 vs
+  2.857628381e15 on the hand-cut table (join 2.6e6): 1.8e-6. No CTest row
+  added (affected tables are untracked). Not checked: a join at Gamma 1.10
+  is a polytropic index ~10 surface; only the nonrotating model was run.
+- RETRACTION: the earlier entry's "SLy table is thermodynamically
+  inconsistent at 0.9 %" is wrong. (e + p/c^2)/(n h) is constant over the
+  table to 2.8e-6 and equals 1.660034e-24 g (atomic mass unit), while GRASS
+  uses MB = 1.6749286e-24 (tests/CI/para_panel.f90:176); MPA1 matches MB to
+  2e-7. The table is consistent with a different baryon mass; the loader's
+  "printed energy mismatch" 8.97e-3 and the 0.88-1.2 % sequence "first-law
+  gap" on SLy are that constant normalisation of M_b, not a physics defect.
+  Whether it causes the +6e-4 rotating-limit offset is untested.
+- Owner: a spectral EOS family (Lindblom, arXiv:1009.0738) suits the
+  purpose; generator requested as eos/SR_Lindbolm in the style of
+  eos/PWP_Read, then SLy_SR.dat, then retry. Lane: Sonnet, brief
+  ~/.celephais/briefs/brief_sr_lindblom_sonnet_20261116.md, acceptance turn
+  running; directory spelled eos/SR_Lindblom (author's name) pending the
+  owner's word. Formulas and SLy coefficients are to be taken from the
+  fetched paper only. Open design point for acceptance: the low-density
+  closure (the loader needs 1.1 < Gamma <= 2 at the first row and no jump
+  above it). Table convention fixed in the brief: (e+p)/(n h) = MB exactly.
+  Retry of the m=0 pair on SLy_SR.dat: after the lane lands.
+
 ## 2026-11-16 — Smooth table trial (SLy_analytic_4000, low-density rows cut): nonrotating m=0 passes 22/22; rotating Euler defect 6.5e-3 (MPA1 0.54) and limit miss +6.0e-4 (MPA1 +1.58e-2, bar 2e-4); the MPA1 failure tracks its Gamma jumps
 
 Dispatcher runs [M], scratch copy of HEAD with `polytrope_table` forced
