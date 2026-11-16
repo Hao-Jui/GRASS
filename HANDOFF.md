@@ -1,5 +1,26 @@
 # Development handoff
 
+## 2026-11-16 — Owner rulings: m>=2 neutral trial-size limit raised to the m=0 limit (j_max, k_max <= 15 at the entry); the m=0 solver's internal constants accepted as recommended
+
+- Limit (dispatcher, commit d27aaee): stationary_f_mode_mod.f90:98 now
+  refuses max(j_max, k_max) > 16 (was j_max > 8 or k_max > 4, no recorded
+  reason); `trial_sizes_admitted` (neutral_constraint_mod.f90) is one rule
+  for every m: 0 <= j_max, k_max <= 15 (solver limit minus the enrichment
+  step). The 8 GiB workspace refusal (stationary_f_mode_mod.f90:111-113) is
+  unchanged and is now the binding guard. Test: `m0-trials` case extended
+  (m=2 k=15 admitted, k=16 refused).
+  Verified in a scratch copy of HEAD + patch [M]: dispatch script passes;
+  physical_f_mode_relativistic, reject_continuity, reject_point pass;
+  m=2 relativistic fixture (401x41, j_max 4) now runs at k_max 5 and 8
+  (previously refused): PHYSICAL_RESULT lambda column 6.483e-5, 6.002e-5,
+  6.044e-5 at k_max 3, 5, 8; null column 1.6e-8, 3.1e-9, 7.0e-10; last
+  column 4.80e-4, 1.34e-4, 9.24e-5 (column meanings read by position, not
+  checked against the writer); 6.7, 9.2, 12.8 s; peak 818, 874, 957 MB.
+  Not run: larger k, j > 8, the full neutral row set on the repo tree.
+- Owner: the unruled constants of axisymmetric_neutral_mod are fine as
+  recommended: GRADIENT_TOL 1e-3, RANK_TOL 1e-6, first branch reference
+  c_s^2 delta beta/beta, SURFACE_MARGIN 1e-6. No longer open items.
+
 ## 2026-11-16 — Owner ruling: full-GR session owns the shared QNM bodies and the nonrotating l=2 outgoing stage; lane 1 dispatched
 
 Owner ("Yes, as proposed", full-GR session), binding on both sessions:
