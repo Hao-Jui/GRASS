@@ -4,6 +4,7 @@ module radial_qnm_mod
   use para_mod, only: SDIV, MDIV, s_gp, PI
   use neutral_result_mod, only: projected_mode, NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
   use ope_eq_mod, only: deriv_s_and_ss_1d
+  use toolkit_mod, only: integrate_profiles
   use stationary_metric_mod, only: stationary_point, linearized_ricci, trace_reversed_stress
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, potential_variation_metric
   use radial_neutral_mod, only: radial_background, prepare_radial_node
@@ -26,10 +27,14 @@ contains
   ! four-potential perturbation with delta gamma = delta nu + delta alpha, delta rho = delta nu -
   ! delta alpha (isotropic, h_tr = 0); delta h is the specific-enthalpy perturbation. Rows: Q^r_r
   ! (delta nu block) and Q^t_t (delta alpha block) on nodes 2..SDIV-1, Q = E - g tr(E)/2 with
-  ! E = linearized Ricci - 8 pi trace-reversed stress; fluid rows 3, 5, 7 with v^r = s xi^r on the
-  ! fluid nodes from 2 (row 7 also at the centre); centre d_s delta nu = d_s delta alpha = xi^r =
-  ! d_s delta h = 0; delta nu = delta alpha = 0 on the outer node; Delta h = delta h + xi^r d_r h = 0
-  ! replaces row 7 on the surface node, whose density source has the aligned-surface half weight.
+  ! E = linearized Ricci - 8 pi trace-reversed stress; with v^r = s xi^r, fluid rows 5 (nodes
+  ! 2..surface-1) and 7 (centre..surface-1), the baryon row 3 locally at nodes 2, 3 and integrated from
+  ! the centre at nodes 4..surface, beta xi^r(r_j) + int_0^{r_j} delta beta dr = 0 (shared radial
+  ! quadrature): on the surface node beta = 0 leaves int delta beta = 0, the regularity the local rows
+  ! cannot impose where n = 0 (they admit the equilibrium-family tangent at every density). Surface
+  ! node closure: Delta h = delta h + xi^r d_r h = 0 and the regular limit delta n = (dn/dH) delta h/h of
+  ! row 7; its density source has the aligned-surface half weight. Centre d_s delta nu = d_s delta alpha
+  ! = xi^r = d_s delta h = 0; delta nu = delta alpha = 0 on the outer node.
   ! The rows are polynomial in s and are sampled at s = 0, +-1; odd_part returns the largest odd
   ! coefficient over its row's size (zero up to rounding). adiabatic_index replaces dp/de in row 7
   ! by Gamma1 p/(e+p) without an entropy force (a wrong-variant discriminator only). weights
@@ -46,7 +51,8 @@ contains
     real(wp), allocatable, intent(out), optional :: implied(:,:,:)
     type(stationary_point) :: point, inner_point
     real(wp), allocatable :: slope(:,:), curvature(:,:), ds_mat(:,:), dss_mat(:,:), fs_mat(:,:), fss_mat(:,:)
-    real(wp) :: background(3,3), surface_background(3,3), cs2, row_cs2, dn_dH, dH_dr, ds_dr, d2s_dr2, ut, root_g
+    real(wp), allocatable :: cumulative(:,:), unit_profiles(:,:), baryon_density(:,:), beta(:)
+    real(wp) :: surface_dn_dH, background(3,3), surface_background(3,3), cs2, row_cs2, dn_dH, dH_dr, ds_dr, d2s_dr2, ut, root_g
     real(wp) :: energy, pressure, local(LOCAL_ROWS,LOCAL_JETS,3), c0(LOCAL_ROWS,LOCAL_JETS), c2(LOCAL_ROWS,LOCAL_JETS)
     real(wp) :: c1(LOCAL_ROWS,LOCAL_JETS), odd, row_size, stencil(SDIV)
     complex(wp) :: hm(4,4), dhm(4,4,4), fluid(7,3), rows(7)
@@ -77,6 +83,16 @@ contains
     end do
     call stencil_matrices(SDIV, ds_mat, dss_mat)
     call stencil_matrices(nf, fs_mat, fss_mat)
+    ! Weights of the shared radial quadrature from the centre to each fluid node j >= 4 (four points at
+    ! least); row j of cumulative integrates over s_gp(1:j), the last one ending on the surface node.
+    allocate(cumulative(nf,nf), unit_profiles(nf,nf), baryon_density(nf,n), beta(nf))
+    cumulative = 0._wp; unit_profiles = 0._wp; baryon_density = 0._wp; beta = 0._wp
+    do k = 1, nf
+      unit_profiles(k,k) = 1._wp
+    end do
+    do k = 4, nf
+      call integrate_profiles(s_gp(1:k), unit_profiles(1:k,1:k), cumulative(k,1:k))
+    end do
 
     odd = 0._wp
     do i = 2, SDIV-1
@@ -84,7 +100,9 @@ contains
         ut, root_g, node_status, energy, pressure)
       if (node_status /= NEUTRAL_OK) return
       if (i == 2) inner_point = point
-      if (i == nf) surface_background = background
+      if (i == nf) then
+        surface_background = background; surface_dn_dH = dn_dH
+      end if
       if (present(weights) .and. i <= nf) weights(i) = (energy+pressure)*root_g/ds_dr
       point%u = [ut, 0._wp, 0._wp, 0._wp]
       point%uc = matmul(point%g, point%u)
@@ -109,14 +127,22 @@ contains
         row_size = max(maxval(abs(c0(k,1:n_jets))), maxval(abs(c2(k,1:n_jets))))
         if (row_size > 0._wp) odd = max(odd, maxval(abs(c1(k,1:n_jets)))/row_size)
       end do
-      row = [SDIV+i, i, 2*SDIV+i, 2*SDIV+nf+i, 2*SDIV+2*nf+i]
-      if (i == nf) n_rows = PENCIL_ROWS-1
+      ! Baryon rows: local at nodes 2, 3, integrated from the centre at nodes 4..surface (below); the
+      ! surface node (n = c_s^2 = 0) takes its closure rows below instead of rows 3, 5, 7.
+      row = [SDIV+i, i, 0, 2*SDIV+nf+i, 2*SDIV+2*nf+i]
+      if (i <= 3) row(3) = 2*SDIV+i
+      if (i == nf) row(3:5) = 0
+      if (i <= nf) beta(i) = background(1,1)*ut*root_g
       do q = 1, n_jets
         call jet_stencil(q)
         do k = 1, n_rows
+          if (row(k) == 0) cycle
           a0(row(k),offset+1:offset+m) = a0(row(k),offset+1:offset+m)+c0(k,q)*stencil(1:m)
           a2(row(k),offset+1:offset+m) = a2(row(k),offset+1:offset+m)+c2(k,q)*stencil(1:m)
         end do
+        ! delta beta of row 3 at zero displacement (the d(beta xi^r)/dr part is integrated exactly).
+        if (i <= nf .and. q /= 7 .and. q /= 8) baryon_density(i,offset+1:offset+m) = &
+          baryon_density(i,offset+1:offset+m)+ut*root_g/ds_dr*c0(3,q)*stencil(1:m)
         if (present(implied)) then
           implied(i,offset+1:offset+m,1) = implied(i,offset+1:offset+m,1)+c1(6,q)*stencil(1:m)
           implied(i,offset+1:offset+m,2) = implied(i,offset+1:offset+m,2)+c0(7,q)*stencil(1:m)
@@ -148,8 +174,19 @@ contains
     ! Outer node and the material surface.
     a0(SDIV,SDIV) = 1._wp
     a0(2*SDIV,2*SDIV) = 1._wp
-    a0(2*SDIV+3*nf,2*SDIV+2*nf) = 1._wp
-    a0(2*SDIV+3*nf,2*SDIV+nf) = surface_background(2,2)
+    ! Integrated baryon rows beta xi^r(r_j) + int_0^{r_j} delta beta dr = 0, j = 4..surface; on the surface
+    ! node beta = 0 leaves the global baryon number of the perturbation (zero for s /= 0, the step-2b
+    ! R_d = 0 at s = 0). Local rows with beta = 0 on the surface node cannot select the regular branch.
+    do k = 4, nf
+      a0(2*SDIV+k,:) = matmul(cumulative(k,1:k), baryon_density(1:k,:))
+      a0(2*SDIV+k,2*SDIV+k) = a0(2*SDIV+k,2*SDIV+k)+beta(k)
+    end do
+    ! Surface closure: Delta h = delta h + xi^r d_r h = 0 (material surface) and the EOS row in its
+    ! regular limit delta n = (dn/dH) delta h/h; with them the local baryon row there holds.
+    a0(2*SDIV+2*nf,2*SDIV+2*nf) = 1._wp
+    a0(2*SDIV+2*nf,2*SDIV+nf) = surface_background(2,2)
+    a0(2*SDIV+3*nf,2*SDIV+3*nf) = 1._wp
+    a0(2*SDIV+3*nf,2*SDIV+2*nf) = -surface_dn_dH/surface_background(2,1)
     if (.not. all(ieee_is_finite(a0)) .or. .not. all(ieee_is_finite(a2))) return
     if (present(odd_part)) odd_part = odd
     status = NEUTRAL_OK
@@ -268,9 +305,11 @@ contains
   ! assemble_radial_qnm_pencil), the displacement xi^r on the fluid nodes (unit maximum, positive on
   ! the surface node) and its sign changes on nodes 2..surface. Rows and columns are equilibrated
   ! before dggev. With reference (xi^r on the fluid nodes), mode is the eigenpair of largest
-  ! (e+p) sqrt(-g) dr/ds weighted overlap (select_physical_overlap, min_overlap).
+  ! (e+p) sqrt(-g) dr/ds weighted overlap (select_physical_overlap, min_overlap). roughness returns, per
+  ! eigenpair, max |second difference of xi| / max |xi| over the fluid nodes: small for a displacement
+  ! resolved by the grid, O(1) for the surface-node spikes of the discretization.
   subroutine solve_radial_qnm(x, values, vectors, xi, nodes, status, odd_part, adiabatic_index, reference, &
-      min_overlap, mode, weights)
+      min_overlap, mode, weights, roughness)
     real(wp), intent(in) :: x(:)
     real(wp), allocatable, intent(out) :: values(:), vectors(:,:), xi(:,:)
     integer, allocatable, intent(out) :: nodes(:)
@@ -278,13 +317,14 @@ contains
     real(wp), intent(out), optional :: odd_part
     real(wp), intent(in), optional :: adiabatic_index, reference(:), min_overlap
     type(projected_mode), intent(out), optional :: mode
-    real(wp), allocatable, intent(out), optional :: weights(:)
+    real(wp), allocatable, intent(out), optional :: weights(:), roughness(:)
     real(wp), allocatable :: a0(:,:), a2(:,:), vr(:,:), all_values(:), column_scale(:), w(:), selection(:,:), ref(:)
     integer, allocatable :: order(:)
     real(wp) :: row_scale, peak, last
     integer :: n, nf, m, i, j, k, info
 
     allocate(values(0), vectors(0,0), xi(0,0), nodes(0))
+    if (present(roughness)) allocate(roughness(0))
     call assemble_radial_qnm_pencil(x, a0, a2, status, odd_part, adiabatic_index, w)
     if (status /= NEUTRAL_OK) return
     if (present(weights)) weights = w
@@ -338,6 +378,7 @@ contains
       end do
     end do
     if (.not. all(ieee_is_finite(vectors))) return
+    if (present(roughness)) roughness = [(maxval(abs(xi(3:nf,k)-2._wp*xi(2:nf-1,k)+xi(1:nf-2,k))), k = 1, m)]
     status = NEUTRAL_OK
     if (.not. present(reference)) return
     allocate(selection(nf,m), ref(nf))
