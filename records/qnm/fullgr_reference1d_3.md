@@ -144,3 +144,22 @@ IO.popen(['unzip','-p','Res/res.rst.zip']) do |f|
 end
 RUBY
 ```
+
+## R2 final confirmation: inherited rerun verified, no duplicate job
+
+The requested post-guard rerun already exists: exterior.log:230–264,
+PID51830, `R2=PASS`, exit0. `git diff 81a031f --
+wolfram/egal_fullgr_reference1d.wl` confirms the exterior, horizon, Leaver and
+R2 check bodies are unchanged since that completed check. The three source
+hashes remain those in `fullgr_reference1d_2.md:110–114` (command
+`shasum -a 256 wolfram/egal_m0_general_omega.wl /Users/horay/ptmp/Celephais/wolfram/egal_otpsi_chandrasekhar_20261027.wls /Users/horay/ptmp/Celephais/wolfram/egal_bh_leaver.wl`).
+Falsifiers checked: missing post-guard PASS or changed mathematical body.
+The earlier pending parent note has been corrected, not treated as evidence.
+No extra kernel launched; no new function. Measured results: six residuals
+at the three strict interior radii, maximum3.83103568445e-29 at goal26;
+Wronskians -0.6i,+0.6i; contour/horizon gap modulus2.2662e-20 (<1e-18).
+BH root Momega=0.3736716844180418357934920+
+0.08896231568893569828046093i, depth256/512 relative difference1.84472e-22.
+The separate printed literature anchor remains UNVERIFIED-FROM-MEMORY;
+about16 significant digits of agreement, not an offline literature check.
+Run cost/peak remain56.70 s,404 MiB tree,0 swaps (record_2:85–90).
