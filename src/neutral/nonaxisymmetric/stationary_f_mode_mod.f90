@@ -387,8 +387,9 @@ contains
   ! Surface-fitted quadrature of the uniformly rotating fluid: on each ray mu(j) the surface s_*
   ! where the first integral reaches enthalpy_min, Gauss-Legendre nodes x(i,j) = s_* gx(i) for
   ! i <= size(s) and the surface node x(size(s)+1,j) = s_*; interpolated background jets q, EOS state
-  ! at the first-integral enthalpy and volume weights (northern half, azimuth included).
-  subroutine surface_fitted_quadrature(s, mu, wm, potentials, x, q, e, p, cs2, volume)
+  ! at the first-integral enthalpy (log_enthalpy, floored at enthalpy_min) and volume weights
+  ! (northern half, azimuth included).
+  subroutine surface_fitted_quadrature(s, mu, wm, potentials, x, q, e, p, cs2, volume, log_enthalpy)
     use para_mod, only: r_e, Omega_e, enthalpy_min
     use toolkit_mod, only: interp
     use brent_mod, only: brent_core
@@ -396,6 +397,7 @@ contains
     use ad_mod, only: dual, dual_var
     real(wp), intent(in) :: s(:), mu(:), wm(:), potentials(:,:,:,:)
     real(wp), allocatable, intent(out) :: x(:,:), q(:,:,:,:), e(:,:), p(:,:), cs2(:,:), volume(:,:)
+    real(wp), allocatable, intent(out), optional :: log_enthalpy(:,:)
     type(dual) :: p_dual
     real(wp), allocatable :: gx(:), gw(:)
     real(wp) :: s_surface, rr, log_h, guess
@@ -404,6 +406,7 @@ contains
     ns = size(s)
     nm = size(mu)
     allocate(gx(ns), gw(ns), x(ns+1,nm), q(4,6,ns+1,nm), e(ns+1,nm), p(ns+1,nm), cs2(ns+1,nm), volume(ns,nm))
+    if (present(log_enthalpy)) allocate(log_enthalpy(ns+1,nm))
     call gauss_legendre(ns, gx, gw)
     do j = 1, nm
       last_fluid = 1
@@ -424,6 +427,7 @@ contains
           end do
         end do
         log_h = max(enthalpy_min, uniform_background_enthalpy(rr, mu(j), q(:,1,i,j)))
+        if (present(log_enthalpy)) log_enthalpy(i,j) = log_h
         call pe_at_h(log_h, p(i,j), e(i,j))
         p_dual = p_at_e_dual(dual_var(e(i,j)))
         cs2(i,j) = p_dual%der
