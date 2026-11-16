@@ -1,5 +1,48 @@
 # Development handoff
 
+## 2026-11-16 — Full-GR QNM lane 1 complete in worktree (NOT merged): pointwise metric rows and IL closure pass every gate; IL closed-form Q = existing Euler-matrix inverse (owner decision pending)
+
+Lane 1 (Opus, brief_fullgr_qnm_lane1_opus_20261116.md), worktree
+/Users/horay/ptmp/GRASS.wt/qnm_lane1, commits 580d658, 5ecea23, 85afa84 on base
+5a32739; record records/qnm/fullgr_qnm_lane1.md (in the worktree). 11 files,
++1246 lines.
+- `linearized_ricci` (stationary_metric_mod.f90): two trailing optional outputs
+  `connection_change`, `connection_change_gradient`; dispatcher read the diff:
+  signature + declaration + two `if (present(...))` copies, nothing else.
+- New: src/qnm/qnm_metric_rows_mod.f90 (`evaluate_qnm_metric_rows`,
+  `pure_gauge_metric`), src/qnm/potential/potential_closure_mod.f90
+  (`prepare_potential_point`, `evaluate_potential_closure`, `rigid_admission`),
+  tests/qnm/test_qnm_pointwise.f90 (175 checks), tests/reference/
+  qnm_pointwise.ref, wolfram/egal_fullgr_pointwise.wl.
+- Gates [M, lane]: conformal identity with complex lambda, m = 0,2,3: 4.9e-15
+  (bar 2e-11) — first test of the time-derivative path of `linearized_ricci`;
+  Wolfram pointwise, 9 cases: metric rows 5.0e-15, pure-gauge C = L1 z 1.1e-15,
+  closure 5.7e-15 (bar 1e-12); trace-reversal identity exact (Wolfram);
+  Q.M = q 8.3e-16; kappa^2 two ways 3.4e-16; reflection parity 2.7e-16 (sector
+  decoupling holds pointwise); wrong variants miss by 2.18, 1.72, 1.07;
+  refusals 9/9. No reseeding.
+- Byte rows vs a base build of 5a32739: test_stationary_metric, six
+  physical_f_mode rows, both static-tide rows, test_m0_radial_qnm, sentinel
+  test_m0_radial: identical (timings and backtrace addresses masked); f-mode
+  files identical, relativistic md5 566cb19de75ae99c53e3b31e39a0071a.
+  Landing run 14/14, 111 s, 848 MB.
+- Dispatcher: reran build-qnm1/tests/test_qnm_pointwise: 175 passed, 0 failed.
+  Did not rerun the byte rows or the Wolfram script.
+- OWNER DECISION NEEDED (gate 4): Q_IL24 x existing `euler_matrix` with the
+  phase map D = diag(1,i,i,1) equals the projector to 2.2e-16..8.8e-16 at real
+  s = m Omega u^t, m = 2..5, one point: SAME OPERATOR by two algorithms
+  (closed form vs real LU in `prepare_stationary_point`). Lane's reasons for
+  the closed form: complex s; admission determinant s(s^2 - kappa^2) and
+  kappa^2 come from it. Unifying would mean the neutral path calls the closed
+  form at real s (rounding-level change of byte-pinned neutral outputs,
+  re-pin). Merge of lane 1 is held for this ruling.
+- UNVERIFIED: anything on a grid; K2 points are manufactured backgrounds, not
+  equilibria; Makefile route not built; equivalence measured, not proved.
+In flight: lane 2 acceptance (tensor grid, stacked in the same worktree, Opus,
+brief_fullgr_qnm_lane2_opus_20261116.md) and the 1-D reference integrator
+acceptance (Codex sol xhigh, brief_fullgr_reference1d_sol_20261116.md, main
+checkout, explicit-path commits).
+
 ## 2026-11-16 — Astra diagnosis of the MPA1 m=0 failure: neutral-solver part = discrete relabelling across the table's stiffness jump at H = 0.0255 (radial_neutral_mod.f90:120-126, :179, :191); the equilibrium sequence's own first-law gap (0.2-1.4 %) is NOT attributed
 
 Lane (Codex gpt-6-astra xhigh, brief_m0_realistic_astra_20261116.md, three
