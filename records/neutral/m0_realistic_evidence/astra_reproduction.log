@@ -1,4 +1,4 @@
-DISPOSABLE REPRODUCTION EVIDENCE; no diagnostic instrument was created.
+DISPOSABLE REPRODUCTION EVIDENCE; no diagnostic instrument was created. Trailing whitespace stripped from captured logs.
 Date: 2026-11-16. Start UTC 06:39:20; archive 78a358a55855525c3e4b62ebc11791869ca70a5e.
 Same binary SHA256 cf19b785e507cc3330fc68dd49f63e5c4e0dbd292bae73fe5bcef40dcbe6f8cc.
 EOS SHA256:
@@ -28,12 +28,12 @@ N1 INPUT AND LOG (exit 0)
  root_tol=1e-9
 /
 Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
-  
- # EOS: neutral_N1_K100                                                                                                                 
+
+ # EOS: neutral_N1_K100
  # Low-density EOS: tail
  EOS data is in with log(h_min) =   1.0238518539282724E-016
 RADIAL_INPUT eos SDIV MDIV fluid tol fd_eps dp/p dp_check: neutral_N1_K100   401    41  201  1.000E-12  1.000E-06  1.000E-05  1.000E-04
-  
+
  Configurating spherical guess ...
     |      runs      r_is (km)         r (km)        m (M_o)             k2
     |         1       16.20000       11.92138        1.62418        0.03657
@@ -112,12 +112,12 @@ Error termination. Backtrace:
 #4  0x10274be03
 #5  0x1027b1f3f
 Tail Gamma, a, K, printed energy mismatch:    1.58424997285763380E+00   1.00000000000189737E+00   3.94756013671502481E+00   6.66348474410295804E-12
-  
- # EOS: MPA1                                                                                                                            
+
+ # EOS: MPA1
  # Low-density EOS: tail
  EOS data is in with log(h_min) =   1.8973184960340835E-012
 RADIAL_INPUT eos SDIV MDIV fluid tol fd_eps dp/p dp_check: MPA1   401    41  201  1.000E-12  1.000E-06  1.000E-05  1.000E-04
-  
+
  Configurating spherical guess ...
     |      runs      r_is (km)         r (km)        m (M_o)             k2
     |         1       16.50000       11.56770        2.41307        0.02335

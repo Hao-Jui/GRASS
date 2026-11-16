@@ -91,3 +91,9 @@ System Swapouts remained 1945205 before and after the runs (delta zero).
 Initial swap use 2538.25 MiB was pre-existing; no job exceeded the resource caps.
 The private copy (8220 KiB including build products) was deleted after
 preserving this record and its log; no private process remained.
+
+Commit packaging limitation: while this lane's two allowed paths were staged,
+the concurrent stage-3a commit `878d01c` captured them together with its own
+record. This lane's subsequent explicit-path commit records log whitespace
+cleanup and this note. The requested single-commit packaging was not achieved;
+the other lane's commit was not rewritten. No diagnosis source changes exist.
