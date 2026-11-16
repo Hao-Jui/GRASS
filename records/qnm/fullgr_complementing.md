@@ -108,3 +108,62 @@ Cartesian domain, or a free gauge jump after T's chart identification.
 Neither is present under the cited B/T domain assumptions; those inputs
 are not independently re-proved. C2 will check vector transmission directly.
 No new function, run or contract replacement in C1.
+
+## Combined-run harness diagnosis (before repair)
+
+Run1 command:
+`/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 4 wolfram/egal_fullgr_complementing.wl > /tmp/grass_complementing_run1.log 2>&1`.
+Kernel PID19195, exit1; C2,C6,C3,C4 pass in order, every difference0;
+C7 not reached. C5 determinant unevaluated after `ArrayFlatten::match`.
+Candidates: a non-triangular mathematical coupling versus a block-shape
+assembly fault. The message displays the lower-left block as20x1 while
+the metric block is20x20: `Transpose[{Array[metricFluidBoundary,20]}]`
+at `egal_fullgr_complementing.wl:147` is a column, not the required row.
+This discriminates the harness fault before any determinant is evaluated.
+Ruling: retain the equations and all passing checks, remove that transpose,
+rerun the combined entry point (registered harness branch, no C6 STOP).
+Wall2.02s, wrapper CPU0.07s, time RSS93798400B; watchdog tree0MiB is a
+short-run sampling miss, not a measured zero kernel peak; swaps0.
+Swap2546.25MiB unchanged. `ps -p 19195 -o pid=,rss=,comm=` returned no rows.
+
+## C2 — metric and vector transmission: PASS
+
+Frozen orthonormal meridional coordinates (x,y), x>0 interior, x<0 vacuum;
+take the common factor exp(i eta y), real eta!=0, k=|eta|>0.
+G2's invertible trace reversal T reduces the metric row to
+`(partial_x^2-k^2)h_ab=0`. Characteristic roots in the convention
+exp(i lambda x+i eta y) are lambda=+i k,-i k. All decaying solutions are
+
+```text
+h_int=A exp(-k x),  h_ext=B exp(k x),  A,B arbitrary symmetric tensors.
+([h],[partial_n h]) = [[-I,I],[k I,k I]] (A,B).
+det per component=-2k; det metric=(-2k)^10 !=0.
+```
+
+Brackets exterior-interior; partial_n=partial_x on BOTH sides. No reversal
+of the exterior normal is inserted into the stated transmission condition.
+Both traces zero give B=A and k(B+A)=0, hence A=B=0 component by component.
+This proves injectivity of the full metric boundary map, not only a count.
+Lorenz restriction cannot add a solution to this zero kernel.
+
+ASSUMED (lane A) vector L1 has the same scalar meridional principal part
+on each of its four covector components; Ricci/connections and finite m,omega
+are lower order. Its C1 transmission map is the same matrix with I_4:
+`det vector=(-2k)^4 !=0`. No local decaying transmitted residual vector.
+No conclusion about global outgoing vector resonances or forced range.
+
+Falsifiers checked: a nonzero scalar ODE residual, vanishing transmission
+determinant at k>0, or a surviving amplitude after both jumps vanish.
+Five exact differences0 (`egal_fullgr_complementing.wl:25-39`).
+The k=0 failure is outside the specified eta!=0 boundary test.
+
+Corrected combined command (also the reproduction recipe):
+`/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 4 wolfram/egal_fullgr_complementing.wl > /tmp/grass_complementing_run2.log 2>&1`.
+Exit0: `COMPLEMENTING_IDENTITIES=44 RESULT=PASS VERDICT=(a), rigid cold admitted domain; local frozen test only`.
+Every printed scalar/vector/matrix difference is exactly0, no substitutions
+of numeric data. Full later-step proofs are recorded in accepted order below.
+Wall2.03s, wrapper CPU0.08s, time maxRSS93978624B; watchdog0MiB is a short-run
+sampling miss. Kernel `MaxMemoryUsed=97841544B` is Wolfram allocation, NOT
+kernel RSS; kernel elapsed0.218384s. No kernel RSS estimate is promoted to a
+measurement. Swaps0, machine swap2546.25MiB unchanged; no resource STOP.
+No second geometry, function, cache or contract replacement added.
