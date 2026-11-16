@@ -89,3 +89,36 @@ no order claimed.
   STOP surface_truncated_integrals: fluid on a ray does not run from the centre to a surface`.
 - Differential rotation: test_gr_uryu and test_gr_constj rows (check 4).
 Cost: every driver job <= 0.6 s, peak RSS <= 54 MB, 0 swaps (/usr/bin/time -l).
+
+## M_b-only reach (rows on build-surface/ref = 9a7d910 and build-surface/new = ad3150d, once)
+
+Rows run from scratch directories (eos symlinked, own Cont/ Res/), CTest environment copied
+(GRASS_TIMING=0, GRASS_E_CENTER=0.8e15 except uryu), serialized by /tmp/GRASS-suite.lock.d.
+Lines differing between binaries, timing lines excluded: only `Baryonic Mass` (value and binding)
+in every integration and f-mode properties/stdout, the mode-file baryon_mass header field, the
+ROTATING_MODEL M_b column, and test_m0_radial's M_b-derived lines. test_m0_tangent stdout
+byte-equal. No row moved its solution (test_m0_rotating has FIX1='Mb_goal', yet every non-M_b
+field of its stdout is byte-equal).
+| row | old M_b [Msun] | new M_b |
+| --- | --- | --- |
+| test_gr_uniform | 2.111764919 | 2.111764917 |
+| test_gr_constj | 2.268960219 | 2.268959313 |
+| test_gr_uryu | 2.261801473 | 2.261800906 |
+| test_st_uniform | 1.738109131 | 1.738109131 (binding -2.256... last digits: -1.521854251E-01 -> 48E-01) |
+| test_st_spherical | 0.013407377 | 0.013407355 |
+| test_restart (phase 1 / 2) | 2.112306654 / 2.112404815 | 2.112306426 / 2.112404586 |
+| physical_f_mode_relativistic | 1.924489510 | 1.924501346 |
+| test_m0_rotating ROTATING_MODEL (3 rows) | 1.80470256, 1.93811907, 1.93812331 | 1.80471588, 1.93812289, 1.93812712 |
+Check 5. Mode file: start-HEAD md5 1aa93a23cb912ee25b15b9dc7aa37c8a reproduced; new md5
+e85e81bbd7c86ed317111a2300afa427; the diff is line 6, field baryon_mass only
+(3.826789656643834E+33 -> 3.826813191847385E+33 g). PASS. test_m0_radial 21 passed, check 2
+gaps of R_d against the production M_b slope: 1.405e-6, 7.58e-7 (2.0e15); 1.66e-6, 4.90e-7
+(2.6e15, absolute over the sequence scale); 3.86e-6, 6.22e-7 (3.2e15); bar 1e-4 PASS without a
+test-local reference. test_m0_rotating 23 passed, test_m0_tangent 19 passed.
+Check 3 (test_m0_radial RADIAL_NEUTRAL, 401 x 41): R_d root 2.590575298884e15, max new M_b
+2.590596417147e15, max M 2.590756001642e15 (M unchanged rule). Gaps: max M_b vs root -8.15e-6
+(was -5.93e-5 with the full-grid M_b), max M vs root -6.97e-5, max M_b vs max M -6.16e-5 (was
+-1.05e-5). The R_d root moved by 5.5e-10 relative (brent starts at the new M_b vertex; root_tol).
+First-law gaps |dM/dh - E dM_b/dh|/|dM/dh| at 2.0, 2.6, 3.2e15: old 5.64e-5, 2.73e-3, 2.83e-5;
+with only M_b truncated 2.15e-4, 1.70e-2, 2.99e-4 (M still on the full-grid rule).
+Cost: rows <= 60.5 s wall (test_m0_rotating), peak RSS 801 MB (f-mode), 0 swaps.
