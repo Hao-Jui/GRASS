@@ -70,3 +70,77 @@ This discriminator changes no equation or numerical setting. The root must
 still satisfy the independently computed component differences.
 R2's guarded PID51830 PASS is present in exterior.log:253–264, including
 coverage and horizon-gap assertions; do not repeat a completed check.
+
+Preflight before R3: `sysctl vm.swapusage` used0 MiB; latest Jetsam remains
+01:11 local. `pgrep -fl 'WolframKernel|wolframscript|wolfram_run'` returns
+only foreign PID2582 (-wstp), untouched. Source SHA256 values still equal
+the three recorded hashes. R3 estimated <1.5 GiB as above; use the4 GiB
+watchdog and time(1). No functions added; diagnostics only in the existing
+starBackground/interior owners, called by match and realMatch (rg checked).
+
+## R5 completed: analytic star and stored-background scope
+
+Analytic star (star.log PID57079, roots.tsv fine_b):
+M_code=0.065359763715080035118, areal R_code=0.32603379805373119497;
+M=1.6242255960661139630 solar units, R=11.96430903174660557 km.
+No new TOV solve: these are the already checked Automatic-interpolation
+background used by the certified root. Code time122.4064480636431 microseconds.
+
+Stored inspection includes ignored files (`rg --files -uu Res Cont`), not
+just tracked paths. background.log:2–4:160 files,134 legacy model headers,
+zero candidates with central energy within1e-4 relative of2e15 g/cm^3.
+The remaining text files are profiles, diagnostics or named realistic EOS
+models; the neutral_N1_K100 files all describe rotating perturbations.
+Two restart headers are reproduced in background.log, layout verified at
+`src/core/restart_format_mod.f90:38–52`; e_center0.8/0.747656, r_ratio0.7/
+0.747219 and nonzero angular velocities reject both. The archived restart
+has e_center1.89557034636, r_ratio0.5747801791 and nonzero angular velocities,
+also rejected. No matching stored GRASS star; its M and areal R unavailable.
+Falsifier checked: any stored nonrotating N1K100 energy_code2 background.
+No GRASS build or run. This is an inventory conclusion, not GRASS agreement.
+
+Current GRASS uses the tailed table EOS (4b2c462). Its first-row fits
+`src/core/eos_mod.f90:113–124` set Gamma,K,a; eos_tail_state (:409 onward)
+continues p=K n^Gamma, e=a n+p/(Gamma-1). Below the first table row this
+differs from the exact analytic p=100 rho0^2, e=rho0+p used here; no equality
+or size of the resulting QNM shift is claimed. No functions added for R5.
+Inventory reads only first lines/74-byte binary headers, estimated <30 MiB;
+no numerical job and no Wolfram kernel launched for this check.
+
+Verbatim inventory commands (output background.log):
+```sh
+ruby - <<'RUBY' > records/qnm/fullgr_reference1d_evidence/background.log 2>&1
+paths = Dir.glob('{Res,Cont}/**/*').select { |p| File.file?(p) }
+puts "FILES_INSPECTED=#{paths.size}; headers only; no GRASS run"
+legacy = []
+other = []
+paths.sort.each do |p|
+  next if p.end_with?('.zip', '.rst', '.DS_Store')
+  line = File.open(p, 'rb') { |f| f.gets }
+  fields = line.to_s.split
+  if fields.size == 8 && fields.first(3).all? { |v| v.match?(/\A\d+\z/) }
+    v = fields.drop(3).map { |s| Float(s) }
+    legacy << [p, *v]
+  else
+    other << [p, line.to_s.strip]
+  end
+end
+puts "LEGACY_HEADERS=#{legacy.size}"
+near = legacy.select { |v| (v[2]/2.0e15-1).abs < 1e-4 }
+puts "LEGACY_ENERGY2E15_CANDIDATES=#{near.inspect}"
+puts "POLYTROPE_HEADERS="
+legacy.select { |v| v[0].include?('Gam') }.each { |v| puts v.inspect }
+puts "OTHER_HEADERS="
+other.each { |v| puts v.inspect }
+RUBY
+ruby - <<'RUBY' >> records/qnm/fullgr_reference1d_evidence/background.log 2>&1
+['Res/res.rst','Res/uniform.rst'].each do |p|
+  s=File.binread(p,74)
+  puts ['RESTART',p,s[0,10],s[10,24].unpack('l<6'),s[34,40].unpack('E5')].inspect
+end
+IO.popen(['unzip','-p','Res/res.rst.zip']) do |f|
+  s=f.read(74)
+  puts ['ARCHIVE_HEADER',s[0,10],s[10,24].unpack('l<6'),s[34,40].unpack('E5')].inspect
+end
+RUBY
+```
