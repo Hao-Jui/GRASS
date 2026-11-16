@@ -1,5 +1,24 @@
 # Development handoff
 
+## 2026-11-15 — Owner: proceed with the general-m full-GR QNM solver; plan lane dispatched; COORDINATION NOTE for the m=0 quasi-radial session
+
+Owner (full-GR session): "update Design doc then proceed with QNM solver".
+Design annotated for the EOS tail (843b752, records/qnm/fullgr_design.md Q6 and
+Readiness updates). Plan lane dispatched (Opus,
+brief_fullgr_solver_plan_opus_20261115.md), read-only, deliverable
+records/qnm/fullgr_solver_plan.md; no code yet.
+Coordination (proposal, not yet an owner ruling): the m=0 step-3 brief
+(brief_m0_qnm_stage1_opus_20261115.md, stages 3b nonrotating l=2 outgoing, 3c
+rotating) and the general-m solver need the same bodies: Fortran linearised
+Einstein/Lorenz rows for general m and complex omega, the outgoing exterior on
+the compactified grid, surface transmission, the nonlinear eigen-driver, the
+pure-gauge classifier. Neither exists in Fortran today. The plan lane's
+question P1 assigns one owning session per shared body; until that table
+exists, neither session should start a Fortran linearised-Einstein operator
+or an outgoing exterior on its own. Stage 3a (radial, interior, real
+sigma^2) is unaffected. Closures stay separate: displacement rows for m=0
+(src/qnm/quasiradial), IL potential closure for |m| >= 2.
+
 ## 2026-11-15 — LANDED 4b2c462: single run-time polytropic EOS tail, shared by every consumer; enthalpy floor and tidal junction term removed
 
 Lane (Codex sol high, brief_eos_tail_sol_20261115.md, two runs in detached
