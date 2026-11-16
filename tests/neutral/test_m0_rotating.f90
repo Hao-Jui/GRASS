@@ -189,7 +189,7 @@ contains
   end subroutine lambda_at
 
   ! Background at central log enthalpy h on the current seed: rest-mass density (G=c=Msun=1), T/|W|,
-  ! M, M_b (mass_radius, full-grid quadrature) and J.
+  ! M, M_b (mass_radius, surface-truncated quadrature) and J.
   subroutine report_model(h)
     real(wp), intent(in) :: h
     call load_state(seed); h_center = h; call rotation_solver

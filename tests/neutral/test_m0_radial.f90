@@ -3,16 +3,15 @@ program test_m0_radial
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, active_theory, THEORY_GR, THEORY_ST, model_family, MODEL_NS, &
     solver_type, angular_collocation, COLLOCATION_LEG, shooting, SHOOT_2D, FIX2, run_task, shoot, output, &
-    timing, disk_present, eos_file, r_ratio, r_e, h_center, e_center, p_center, C, KSCALE, MSUN, MB, &
-    KAPPA, G, PI, e_surface, s_gp, S_E, n_PT, neutral_equilibrium_tol, rho, gama, alpha, ww, enthalpy, &
-    omg, energy, mass, mass_0, initialize_theory
-  use eos_mod, only: loadEos, p_at_e, h_at_p, pe_at_h, n0_at_e
+    timing, disk_present, eos_file, r_ratio, r_e, h_center, e_center, p_center, C, KSCALE, MSUN, &
+    s_gp, S_E, n_PT, neutral_equilibrium_tol, rho, gama, alpha, ww, enthalpy, &
+    omg, mass, mass_0, initialize_theory
+  use eos_mod, only: loadEos, p_at_e, h_at_p, pe_at_h
   use grid_mod, only: make_grid, GridTrig
   use sphere_mod, only: sphere
   use rotation_solver_mod, only: rotation_solver, evaluate_axisymmetric_equilibrium_residual
   use JFNK_mod, only: apply_jacobian_fd, pack_relaxation_fields, unpack_relaxation_fields, &
     relaxation_vector_size
-  use toolkit_mod, only: integrate_profiles
   use lapack_interfaces_mod, only: dgesvd
   use brent_mod, only: brent_core
   use cheb_mod, only: cheb_std_base
@@ -29,7 +28,7 @@ program test_m0_radial
   character(len=256) :: parameter_file
   real(wp), allocatable :: x(:,:), tangent(:), psi(:), rows(:,:), eulerian(:,:), q(:), x_probe(:), x_seed(:)
   real(wp), allocatable :: fx(:), jv(:), euler_row(:), fit_h(:), fit_mb(:), fit_m(:), psi_static(:)
-  real(wp) :: R_d(3), solver_slope(3,2), trunc_slope(3,2), mass_slope(3), injection(3), scale, gap
+  real(wp) :: R_d(3), solver_slope(3,2), mass_slope(3), injection(3), scale, gap
   real(wp) :: R_wrong, h_root, h_mb, h_m, e_root, e_mb, e_m, coeffs(0:2), t0, t1
   integer :: unit, ios, nb, n_state, n_fluid, n, k, status, j
   namelist /m0_radial/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, fd_eps, &
@@ -67,11 +66,11 @@ program test_m0_radial
     call rotation_solver
     call pack_state(x(:,k))
     if (k == 1) then
-      call family_slopes(x(:,k), dp_fraction, solver_slope(k,1), trunc_slope(k,1), mass_slope(k), tangent)
+      call family_slopes(x(:,k), dp_fraction, solver_slope(k,1), mass_slope(k), tangent)
     else
-      call family_slopes(x(:,k), dp_fraction, solver_slope(k,1), trunc_slope(k,1), mass_slope(k))
+      call family_slopes(x(:,k), dp_fraction, solver_slope(k,1), mass_slope(k))
     end if
-    call family_slopes(x(:,k), dp_check, solver_slope(k,2), trunc_slope(k,2), mass_slope(k))
+    call family_slopes(x(:,k), dp_check, solver_slope(k,2), mass_slope(k))
     injection(k) = exp(x(4*nb+1,k)+0.5_wp*(x(1,k)+x(nb+1,k)))
     call load_state(x(:,k))
   end do
@@ -99,22 +98,20 @@ program test_m0_radial
     call load_state(x(:,k))
     call solve_radial_neutral(x(:,k), fd_eps, R_d(k), psi, status)
   end do
-  scale = maxval(abs(trunc_slope(:,1)))
+  scale = maxval(abs(solver_slope(:,1)))
   do k = 1, 3
-    write(*,'(A,ES11.3,A,4ES17.9)') 'RADIAL_BARYON e_c ', background_energy(k), &
-      ' R_d, solver dM_b/dh (1e-5, 1e-4), [0,s_e] dM_b/dh (1e-5) [Msun]: ', R_d(k)/MSUN, &
-      solver_slope(k,:)/MSUN, trunc_slope(k,1)/MSUN
-    write(*,'(A,4ES12.4)') '  gaps vs solver (1e-5, 1e-4), vs [0,s_e] (1e-5, 1e-4): ', &
-      baryon_gap(R_d(k), solver_slope(k,1), k), baryon_gap(R_d(k), solver_slope(k,2), k), &
-      baryon_gap(R_d(k), trunc_slope(k,1), k), baryon_gap(R_d(k), trunc_slope(k,2), k)
-    write(*,'(A,2ES12.4)') '  reference dp agreement solver, [0,s_e]: ', &
-      abs(solver_slope(k,1)-solver_slope(k,2))/scale, abs(trunc_slope(k,1)-trunc_slope(k,2))/scale
+    write(*,'(A,ES11.3,A,3ES17.9)') 'RADIAL_BARYON e_c ', background_energy(k), &
+      ' R_d, solver dM_b/dh (1e-5, 1e-4) [Msun]: ', R_d(k)/MSUN, solver_slope(k,:)/MSUN
+    write(*,'(A,2ES12.4)') '  gaps vs solver (1e-5, 1e-4): ', &
+      baryon_gap(R_d(k), solver_slope(k,1), k), baryon_gap(R_d(k), solver_slope(k,2), k)
+    write(*,'(A,ES12.4)') '  reference dp agreement solver: ', &
+      abs(solver_slope(k,1)-solver_slope(k,2))/scale
     write(*,'(A,3ES17.9,ES12.4)') 'RADIAL_FIRST_LAW dM/dh, E dM_b/dh, E, gap: ', mass_slope(k)/MSUN, &
       injection(k)*solver_slope(k,1)/MSUN, injection(k), &
       abs(mass_slope(k)-injection(k)*solver_slope(k,1))/abs(mass_slope(k))
     call assert_true('R_d matches dM_b/dh of the surface-truncated baryon integral', &
-      baryon_gap(R_d(k), trunc_slope(k,1), k) <= baryon_bar .and. &
-      baryon_gap(R_d(k), trunc_slope(k,2), k) <= baryon_bar)
+      baryon_gap(R_d(k), solver_slope(k,1), k) <= baryon_bar .and. &
+      baryon_gap(R_d(k), solver_slope(k,2), k) <= baryon_bar)
   end do
   call assert_true('R_d changes sign across the backgrounds', R_d(1) > 0._wp .and. R_d(3) < 0._wp)
   do j = 1, 3
@@ -124,9 +121,9 @@ program test_m0_radial
   eulerian(1:n_fluid-1,4) = psi_static(3*SDIV+1:n-1)
   call radial_baryon_compatibility(x(:,1), eulerian, R_wrong, status)
   write(*,'(A,ES17.9,A,ES12.4)') 'RADIAL_FIXED_S_VARIANT R [Msun]: ', R_wrong/MSUN, ' gap: ', &
-    baryon_gap(R_wrong, trunc_slope(1,1), 1)
+    baryon_gap(R_wrong, solver_slope(1,1), 1)
   call assert_true('fixed-s perturbation in the fluid rows misses the baryon bar', &
-    baryon_gap(R_wrong, trunc_slope(1,1), 1) > baryon_bar)
+    baryon_gap(R_wrong, solver_slope(1,1), 1) > baryon_bar)
 
   ! Check 3: root of R_d versus the maxima of M and M_b from the solver sequence.
   allocate(fit_h(n_fit), fit_mb(n_fit), fit_m(n_fit))
@@ -199,38 +196,23 @@ contains
     r_e = y(n_state); h_center = y(4*nb+1)
   end subroutine load_state
 
-  ! Baryon mass of the solver state with the analysis_mod.f90:92 integrand (column 1), integrated
-  ! with integrate_profiles over the fluid nodes only (mass_radius integrates across the surface).
-  real(wp) function truncated_baryon_mass()
-    real(wp) :: f(n_fluid,1), result(1), n0
-    integer :: s
-    do s = 1, n_fluid
-      n0 = 0._wp
-      if (energy(s,1) > e_surface) n0 = n0_at_e(energy(s,1))*MB*KSCALE*C**2
-      f(s,1) = exp(2._wp*alpha(s,1)+0.5_wp*(gama(s,1)-rho(s,1)))*n0*(s_gp(s)/(1._wp-s_gp(s)))**2/ &
-        (1._wp-s_gp(s))**2
-    end do
-    call integrate_profiles(s_gp(1:n_fluid), f, result)
-    truncated_baryon_mass = result(1)*4._wp*PI*sqrt(KAPPA)*C**2*r_e**3/G
-  end function truncated_baryon_mass
-
-  ! Centred h_center differences of the solver M_b, of the truncated M_b and of M; the packed tangent.
-  subroutine family_slopes(y, fraction, solver, truncated, gravitational, family_tangent)
+  ! Centred h_center differences of the solver M_b (surface-truncated, mass_radius) and of M;
+  ! the packed tangent.
+  subroutine family_slopes(y, fraction, solver, gravitational, family_tangent)
     real(wp), intent(in) :: y(:), fraction
-    real(wp), intent(out) :: solver, truncated, gravitational
+    real(wp), intent(out) :: solver, gravitational
     real(wp), intent(out), optional :: family_tangent(:)
-    real(wp) :: h0, dh, plus(3), minus(3)
+    real(wp) :: h0, dh, plus(2), minus(2)
     real(wp), allocatable :: y_plus(:), y_minus(:)
     allocate(y_plus(n_state), y_minus(n_state))
     h0 = y(4*nb+1); dh = fraction*h0
     call load_state(y); h_center = h0+dh; call rotation_solver; call pack_state(y_plus)
-    plus = [mass_0, truncated_baryon_mass(), mass]
+    plus = [mass_0, mass]
     call load_state(y); h_center = h0-dh; call rotation_solver; call pack_state(y_minus)
-    minus = [mass_0, truncated_baryon_mass(), mass]
+    minus = [mass_0, mass]
     call load_state(y)
     solver = (plus(1)-minus(1))/(2._wp*dh)
-    truncated = (plus(2)-minus(2))/(2._wp*dh)
-    gravitational = (plus(3)-minus(3))/(2._wp*dh)
+    gravitational = (plus(2)-minus(2))/(2._wp*dh)
     if (present(family_tangent)) family_tangent = (y_plus-y_minus)/(2._wp*dh)
   end subroutine family_slopes
 
@@ -239,7 +221,7 @@ contains
     real(wp), intent(in) :: value, reference
     integer, intent(in) :: k
     if (k == 2) then
-      baryon_gap = abs(value-reference)/maxval(abs(trunc_slope(:,1)))
+      baryon_gap = abs(value-reference)/maxval(abs(solver_slope(:,1)))
     else
       baryon_gap = abs(value-reference)/abs(reference)
     end if

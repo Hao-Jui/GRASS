@@ -129,7 +129,7 @@ contains
   ! Baryon compatibility of an Eulerian radial perturbation delta(SDIV, [rho, gama, alpha, H]) of
   ! the background x: R_d = 4 pi int_0^R delta beta dr = -4 pi (beta xi^r)(R), beta = n u^t
   ! sqrt(-g), with delta beta from row 3 of the axisymmetric fluid rows at zero displacement and
-  ! delta n = n delta H/c_s^2 (row 7), in mass_0 units (analysis_mod.f90:132). The quadrature runs
+  ! delta n = n delta H/c_s^2 (row 7), in mass_0 units (analysis_mod.f90:141). The quadrature runs
   ! over the fluid nodes and ends on the surface node, evaluated with the one-sided EOS limit:
   ! delta beta jumps to zero outside the star. euler_row(i) returns row 5 (d_r delta E);
   ! baryon_ratio(i) returns delta beta/beta on the fluid nodes 2..surface (NaN elsewhere).
