@@ -1,5 +1,30 @@
 # Development handoff
 
+## 2026-11-16 — Owner architectural ruling: the dedicated neutral solver OWNS the zero-frequency stability boundary; the general-frequency m=0 solver verifies it dynamically; IL formulation never handles m=0, omega=0
+
+Owner (full-GR session), architectural ruling, binding on both sessions; not
+permission to modify solvers; existing validation limits (incl. the unresolved
+rotating MPA1 case) stay in force.
+- The dedicated neutral-mode solver (src/neutral) is the primary and ONLY
+  production method for locating the zero-frequency stability boundary. No
+  second competing production implementation of the same neutral point.
+- The general-frequency m=0 solver (src/qnm/quasiradial) computes dynamical
+  modes, tracks the fundamental F-mode, and independently VERIFIES that its
+  frequency vanishes at the neutral solver's predicted critical point. The
+  overlap is a cross-validation boundary, not a reason to merge formulations
+  (stage 3a: radial F-mode zero crossing and eigenfunction agree with the
+  neutral solution).
+- Zero frequency keeps its own mathematical structure (equilibrium-family
+  tangents, relabelling freedoms, physical constraints). Substituting omega = 0
+  into finite-frequency equations is NOT assumed to reproduce the constrained
+  stationary problem.
+- The IL potential formulation keeps its admission conditions explicit and is
+  not forced to handle the singular m=0, omega=0 limit for uniformity.
+- Share genuine mathematical operations only: no duplicate zero-frequency
+  machinery, no artificial mode switches, no unnecessary abstractions.
+The independent architecture review in progress (Opus, read-only, requested by
+the owner the same day) was sent this ruling to check the code against.
+
 ## 2026-11-16 — Diagnosis lane funded for the rotating m=0 failure on MPA1
 
 Owner funded. Brief ~/.celephais/briefs/brief_m0_rotating_realistic_opus_20261116.md
