@@ -29,7 +29,7 @@ program test_m0_radial
   real(wp), allocatable :: x(:,:), tangent(:), psi(:), rows(:,:), eulerian(:,:), q(:), x_probe(:), x_seed(:)
   real(wp), allocatable :: fx(:), jv(:), euler_row(:), fit_h(:), fit_mb(:), fit_m(:), psi_static(:)
   real(wp) :: R_d(3), solver_slope(3,2), mass_slope(3), injection(3), scale, gap
-  real(wp) :: R_wrong, h_root, h_mb, h_m, e_root, e_mb, e_m, coeffs(0:2), t0, t1
+  real(wp) :: mass_background, mass_module, R_wrong, h_root, h_mb, h_m, e_root, e_mb, e_m, coeffs(0:2), t0, t1
   integer :: unit, ios, nb, n_state, n_fluid, n, k, status, j
   namelist /m0_radial/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, fd_eps, &
     dp_fraction, dp_check, kernel_bar, overlap_bar, baryon_bar, root_bar, fit_step, n_fit, root_tol
@@ -65,6 +65,7 @@ program test_m0_radial
     call set_energy(background_energy(k))
     call rotation_solver
     call pack_state(x(:,k))
+    if (k == 1) mass_background = mass_0
     if (k == 1) then
       call family_slopes(x(:,k), dp_fraction, solver_slope(k,1), mass_slope(k), tangent)
     else
@@ -119,10 +120,13 @@ program test_m0_radial
   end do
   eulerian(:,4) = 0._wp
   eulerian(1:n_fluid-1,4) = psi_static(3*SDIV+1:n-1)
-  call radial_baryon_compatibility(x(:,1), eulerian, R_wrong, status)
+  call radial_baryon_compatibility(x(:,1), eulerian, R_wrong, status, baryon_mass=mass_module)
+  write(*,'(A,ES12.4)') 'RADIAL_BARYON_MASS module integral vs solver mass_0, relative: ', mass_module/mass_background-1._wp
+  call assert_true('module baryon mass equals the solver baryon mass', &
+    abs(mass_module/mass_background-1._wp) <= 1.e-6_wp)
   write(*,'(A,ES17.9,A,ES12.4)') 'RADIAL_FIXED_S_VARIANT R [Msun]: ', R_wrong/MSUN, ' gap: ', &
     baryon_gap(R_wrong, solver_slope(1,1), 1)
-  call assert_true('fixed-s perturbation in the fluid rows misses the baryon bar', &
+  call assert_true('fixed-s rows without the relabelling term miss the baryon bar', &
     baryon_gap(R_wrong, solver_slope(1,1), 1) > baryon_bar)
 
   ! Check 3: root of R_d versus the maxima of M and M_b from the solver sequence.

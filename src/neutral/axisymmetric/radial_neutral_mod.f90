@@ -33,9 +33,11 @@ contains
   ! integrated Euler rows U_i = U_1, U = delta H + (delta gama + delta rho)/2. At Omega = 0 these
   ! equal d_r delta E = 0 exactly; the derivative row would mix stencils across the clamp kink of
   ! the stored enthalpy (spin_updates_mod.f90:320). [A; q^T] psi = e_n, q = central delta H unless
-  ! normalization is given; R_d is the baryon compatibility of the Eulerian psi, i.e.
-  ! dM_b/dh_center in mass_0 units; eulerian returns the Eulerian profiles
-  ! [rho, gama, alpha, H] of psi. Refusals return NaN.
+  ! normalization is given; R_d is the baryon compatibility of psi at fixed s plus the relabelling
+  ! term 3 (delta r_e/r_e) M_b, i.e. dM_b/dh_center in mass_0 units. The Eulerian profiles are not
+  ! used for R_d: mapping through grid slopes breaks the relabelling identity across an unresolved
+  ! stiffness jump of a tabulated EOS (records/neutral/m0_realistic_diagnosis.md). eulerian returns
+  ! the Eulerian profiles [rho, gama, alpha, H] of psi. Refusals return NaN.
   subroutine solve_radial_neutral(x, fd_eps, R_d, psi, status, normalization, equilibrium_rows, eulerian)
     real(wp), intent(in) :: x(:), fd_eps
     real(wp), intent(out) :: R_d
@@ -45,6 +47,7 @@ contains
     real(wp), allocatable, intent(out), optional :: equilibrium_rows(:,:)
     real(wp), allocatable, intent(out), optional :: eulerian(:,:)
     real(wp), allocatable :: a(:,:), v(:), jv(:), fx(:), delta(:,:), slope(:,:), curvature(:)
+    real(wp) :: baryon_mass
     integer, allocatable :: pivots(:)
     integer :: nb, n_fluid, n, k, i, b, node, info, tangent_status
     logical :: own_workspace
@@ -125,7 +128,13 @@ contains
     delta(1:n_fluid,4) = delta(1:n_fluid,4)+0.5_wp*s_gp(1:n_fluid)*(1._wp-s_gp(1:n_fluid))* &
       (slope(1:n_fluid,1)+slope(1:n_fluid,2))*psi(n)
     if (present(eulerian)) eulerian = delta
-    call radial_baryon_compatibility(x, delta, R_d, status)
+    do b = 1, 3
+      delta(:,b) = psi((b-1)*SDIV+1:b*SDIV)
+    end do
+    delta(:,4) = 0._wp
+    delta(1:n_fluid-1,4) = psi(3*SDIV+1:n-1)
+    call radial_baryon_compatibility(x, delta, R_d, status, baryon_mass=baryon_mass)
+    R_d = R_d+3._wp*psi(n)*baryon_mass
   end subroutine solve_radial_neutral
 
   ! Baryon compatibility of an Eulerian radial perturbation delta(SDIV, [rho, gama, alpha, H]) of
@@ -134,15 +143,17 @@ contains
   ! delta n = n delta H/c_s^2 (row 7), in mass_0 units (analysis_mod.f90:141). The quadrature runs
   ! over the fluid nodes and ends on the surface node, evaluated with the one-sided EOS limit:
   ! delta beta jumps to zero outside the star. euler_row(i) returns row 5 (d_r delta E);
-  ! baryon_ratio(i) returns delta beta/beta on the fluid nodes 2..surface (NaN elsewhere).
-  subroutine radial_baryon_compatibility(x, delta, R_d, status, euler_row, baryon_ratio)
+  ! baryon_ratio(i) returns delta beta/beta on the fluid nodes 2..surface (NaN elsewhere);
+  ! baryon_mass returns 4 pi int_0^R beta dr of x with the same nodes and rule (analysis_mod's
+  ! mass integral reads the global fields, not x).
+  subroutine radial_baryon_compatibility(x, delta, R_d, status, euler_row, baryon_ratio, baryon_mass)
     real(wp), intent(in) :: x(:), delta(:,:)
     real(wp), intent(out) :: R_d
     integer, intent(out) :: status
-    real(wp), intent(out), optional :: euler_row(:), baryon_ratio(:)
+    real(wp), intent(out), optional :: euler_row(:), baryon_ratio(:), baryon_mass
     type(stationary_point) :: point
     real(wp), allocatable :: slope(:,:), curvature(:,:), delta_slope(:,:), unused(:), integrand(:,:)
-    real(wp) :: delta_potentials(4,3), background(3,3), result(1)
+    real(wp) :: delta_potentials(4,3), background(3,3), result(2)
     real(wp) :: ds_dr, d2s_dr2, ut, root_g, n0, cs2, dn_dH, h, dH_dr
     complex(wp) :: hm(4,4), dhm(4,4,4), fluid(7,3), rows(7)
     integer :: nb, n_fluid, i, b, row_status
@@ -151,11 +162,12 @@ contains
     status = NEUTRAL_BAD_INPUT
     if (present(euler_row)) euler_row = R_d
     if (present(baryon_ratio)) baryon_ratio = R_d
+    if (present(baryon_mass)) baryon_mass = R_d
     if (.not. radial_background(x, n_fluid)) return
     if (size(delta,1) /= SDIV .or. size(delta,2) /= 4) return
     if (.not. all(ieee_is_finite(delta))) return
     nb = SDIV*MDIV
-    allocate(slope(SDIV,3), curvature(SDIV,3), delta_slope(SDIV,4), unused(SDIV), integrand(n_fluid,1))
+    allocate(slope(SDIV,3), curvature(SDIV,3), delta_slope(SDIV,4), unused(SDIV), integrand(n_fluid,2))
     do b = 1, 3
       call deriv_s_and_ss_1d(x((b-1)*nb+1:(b-1)*nb+SDIV), slope(:,b), curvature(:,b))
       call deriv_s_and_ss_1d(delta(:,b), delta_slope(:,b), unused)
@@ -183,6 +195,7 @@ contains
         rows, row_status)
       if (row_status /= NEUTRAL_OK) return
       integrand(i,1) = real(rows(3), wp)*ut*root_g/ds_dr
+      integrand(i,2) = n0*ut*root_g/ds_dr
       if (present(euler_row)) euler_row(i) = real(rows(5), wp)
       if (present(baryon_ratio)) then
         if (n0 > 0._wp) baryon_ratio(i) = real(rows(3), wp)/n0
@@ -190,6 +203,7 @@ contains
     end do
     call integrate_profiles(s_gp(1:n_fluid), integrand, result)
     R_d = 4._wp*PI*sqrt(KAPPA)*C**2/G*result(1)
+    if (present(baryon_mass)) baryon_mass = 4._wp*PI*sqrt(KAPPA)*C**2/G*result(2)
     status = NEUTRAL_OK
   end subroutine radial_baryon_compatibility
 
