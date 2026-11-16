@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-15 — Owner ruling: end state uses only the tailed EOS; floor mode is transitional
+
+Owner: "at the end, we will only use processed, tailed EOS." Consequences for
+the EOS continuation lane (brief_eos_tail_sol_20261115.md, worktree
+/Users/horay/ptmp/GRASS.wt/eos_tail, detached, executing with a floor|tail
+switch defaulting to floor):
+- The switch `eos_low_density_mode` and the floor path are migration
+  scaffolding, not a production feature. Dispatcher plan: do NOT merge the
+  switch state to dev; keep the worktree, run a second step there that makes
+  the tail the only behaviour (selector and floor path removed, references
+  re-pinned in one intentional regression update with the lane's measured
+  floor-vs-tail shifts as evidence, tail-mode refusals resolved or justified),
+  and squash-merge only that final state. Then the owner's local
+  src/para_panel.f90 needs no new line.
+- The floor-mode byte-equality sentinels of the first step remain the proof
+  that the refactor itself changed no arithmetic before the switch-over.
+- Open, asked of the owner: whether "processed" means tables pre-processed
+  offline (tail parameters/rows carried by the EOS file) or the tail computed
+  by the loader at run time (current lane design). Finite-density junction
+  terms (sphere_mod.f90:173-175 y - 4 pi R^3 e/M) become identically zero in
+  the end state; whether to delete them is decided after the lane reports
+  their tail-mode value.
+
 ## 2026-11-15 — Surface-truncated M_b: design accepted (per-ray rule ending at s_surf(mu)), lane executing; lane finds M, M_p, J, T and the solver's Green-function sources share the O(h^2) surface kink
 
 Lane (Opus, brief_surface_mb_opus_20261115.md), acceptance turn read-only,
