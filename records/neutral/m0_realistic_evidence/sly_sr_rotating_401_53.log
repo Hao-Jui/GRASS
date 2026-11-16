@@ -1,0 +1,26 @@
+ROTATING_INPUT eos SDIV MDIV J K tol fd_eps linear overlap: SLy_SR   401    41  5  3  1.000E-12  1.000E-06  1.000E-08  7.000E-01
+ROTATING_RADIAL_REFERENCE e_c   2.867316275208E+15 R_d [mass_0 units]   5.1297E+31
+ROTATING_START delta   1.000E-02 lambda  -6.85280992E-04 overlap with the radial b(r)   9.9957E-01 cpu s    4.54
+ROTATING_ROOT delta   1.000E-02 e_c   2.856801301552E+15 gap to the 2b root  -3.6672E-03
+ROTATING_MODEL h_c   7.832862131518E-01 rho0_c [Msun units]   3.24765482E-03  T/|W|, M, M_b [Msun], J   3.35817298E-03  2.05314410E+00  2.43181957E+00  4.76013542E-01
+ROTATING_DEFECT lambda   2.1887E-09  projected null   3.4687E-10  rank 44 of 45
+ROTATING_DEFECT metric response true, implicit   4.4633E-08  9.2135E-09  max GMRES matvecs per trial 23
+ROTATING_DEFECT baryon, Delta j (pointwise, term-scaled)   3.7775E-16  7.8498E-16
+ROTATING_DEFECT Euler rows 5:6 interior, four-node surface band   4.5316E-03  9.8013E-01
+ROTATING_DEFECT surface Delta ln h (reported)   0.0000E+00
+ROTATING_DEFECT symmetry |A-A^T|/|A|, metric part, local identity   2.0909E-01  8.2472E-01  6.0269E-15
+ROTATING_DEFECT lowest three eigenvalues   2.188673E-09  4.628055E-01  8.142564E-01
+ROTATING_GUARD scaled |grad j| min, cylindrical slope min   5.2222E-01  5.2213E-01  pinned, crossing nodes      1     0
+ROTATING_DEFECT background frozen-map residual   7.6594E-13
+ROTATING_START delta   5.000E-03 lambda  -3.02651869E-04 overlap with the radial b(r)   9.9979E-01 cpu s    4.55
+ROTATING_ROOT delta   5.000E-03 e_c   2.862650913109E+15 gap to the 2b root  -1.6271E-03
+ROTATING_MODEL h_c   7.846029350066E-01 rho0_c [Msun units]   3.25197948E-03  T/|W|, M, M_b [Msun], J   1.67573557E-03  2.04947908E+00  2.42803910E+00  3.35119606E-01
+ROTATING_START delta   2.000E-03 lambda  -7.21429929E-05 overlap with the radial b(r)   9.9991E-01 cpu s    4.53
+ROTATING_ROOT delta   2.000E-03 e_c   2.866200164931E+15 gap to the 2b root  -3.8925E-04
+ROTATING_MODEL h_c   7.854008889024E-01 rho0_c [Msun units]   3.25460070E-03  T/|W|, M, M_b [Msun], J   6.60718417E-04  2.04729886E+00  2.42576472E+00  2.09999065E-01
+ROTATING_LIMIT end slope   1.5610E+00 linear extrapolant e_c   2.868566332812E+15 relative to 2b   4.3597E-04 middle point off the line (relative)  -8.6067E-06
+  FAIL: linear delta->0 extrapolant within the bar of the 2b root
+ROTATING_GUARD rigid point scaled, cylindrical   9.3075E-01  9.3070E-01
+ROTATING_GUARD manufactured j-constant point scaled, cylindrical   5.4177E-17  5.0605E-17
+ROTATING_DISPATCH direct, entry   -7.214026075387408E-05  -7.214026075387408E-05
+  m0_rotating: 16 passed, 1 failed

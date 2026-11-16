@@ -1,5 +1,58 @@
 # Development handoff
 
+## 2026-11-16 — Spectral EOS generator landed (eos/SR_Lindblom, 1e2fa8a); on SLy_SR.dat the nonrotating m=0 test passes 22/22 and the rotating limit miss is +4.4e-4 at trials (5,3), +2.05e-4 at (7,5) (bar 2e-4): the tabulated-EOS failure is gone, what remains is trial truncation
+
+- Lane (Sonnet, brief_sr_lindblom_sonnet_20261116.md), commits 1e2fa8a
+  (generator), 349002b (record records/eos/sr_lindblom.md, 101 lines).
+  Files eos/SR_Lindblom/{spectral_eos_mod.F90, spectral_eos.F90,
+  check_table.F90, makefile}; reuses `gauss_legendre`,
+  `integrate_at_gauss_nodes` (src/tool/spectral_hub_mod.f90:55, :218) through
+  the makefile. Table eos/SLy_SR.dat untracked (5931 rows, md5
+  b410e54ed448987d4e0eb38f06e2e024); regenerate: `cd eos/SR_Lindblom && make
+  && ./spectral_eos && ./check_table ../SLy_SR.dat ../SLy_analytic_4000.dat`.
+  Dispatcher verified commit scope and the md5; lane numbers [M]:
+  Lindblom (arXiv:1009.0738v2) pressure form, Eqs. (5)-(8), Table I SLy
+  gamma = 0.9865, 0.1110, -0.0301, 0.0022, p0 = 1.64e33, e0/c^2 = 2.05e14,
+  Table II h0 = 0.0314 for n0. Gamma from table vs spectral 2.9e-11; first
+  law 7.4e-13; largest change of secant dp/de 1.2e-3 (MPA1: factor 2.1);
+  (e+p)/(n h) = MB to 3e-16. Paper's residual 0.0010 NOT reproduced against
+  SLy_analytic_4000 (2.65e-3; 3-digit printed reference values, tabulation
+  not verified to be the paper's). c_s^2 > 1 above e = 2.915e15.
+  MODELLING CHOICE (dispatcher, for a test table, owner informed): below p0
+  (rho0 = 2e14) the paper prescribes nothing and Gamma(p0) = 2.68 > 2 cannot
+  be joined by the loader, so the same polynomial is continued to x < 0 and
+  the table starts where Gamma = 1.8 (e = 7.845e13; generator parameter
+  `gamma_start`). Below 2e14 the table is NOT SLy.
+- Retry [M], dispatcher, scratch copy of HEAD with `polytrope_table` forced
+  true, 401x41. Evidence records/neutral/m0_realistic_evidence/sly_sr_*.log.
+  Loader: no row skipped, tail Gamma 1.79999991, energy mismatch 6e-15.
+  | quantity | SLy_SR | SLy_analytic | MPA1 | N=1 K=100 | bar |
+  | --- | --- | --- | --- | --- | --- |
+  | nonrotating R_d vs dM_b/dh | 6.5e-7 - 4.6e-6 | 1.0-1.6e-5 | 2-6e-6 | 1.5-2.0e-6 | 1e-4 |
+  | nonrotating root - max M_b | -1.7e-5 (root 2.867316275e15) | -1.1e-5 | -5.3e-5 | -8.3e-6 | 1e-4 |
+  | max M - max M_b | -4.0e-6 | +7.4e-5 | +5.9e-4 | -1.4e-6 | - |
+  | sequence first-law gap away from the maximum | 1.1e-4 | 0.9 % (convention) | 0.2-0.65 % | 4.7e-6 - 5e-4 | - |
+  | rotating Euler rows, (5,3) / (7,5) | 4.5e-3 / 2.3e-3 | 6.5e-3 / - | 0.54 / - | 1.3e-3 / - | 0.05 |
+  | rotating gaps, (5,3) | -3.67e-3, -1.63e-3, -3.89e-4 | -3.46e-3, -1.43e-3, -2.13e-4 | +6.5e-3, +1.27e-2, +1.46e-2 | -2.79e-3, -1.35e-3, -4.78e-4 | - |
+  | delta->0 extrapolant, (5,3) | +4.36e-4 | +5.98e-4 | +1.58e-2 | +1.05e-4 | 2e-4 |
+  | delta->0 extrapolant, (7,5) | +2.05e-4 (marginal miss, 2.7 % over) | - | - | - | 2e-4 |
+  test_m0_radial 22/22; test_m0_rotating 16 passed, 1 failed (the
+  extrapolant) at both trial sizes; variants not run; (7,5) keeps rank 75
+  of 93; 256.6 s, 528 MB.
+- Reading: with an exact, jump-free table the equilibrium first law
+  recovers (1e-4), the radial solver passes, and the rotating residual
+  reduces toward the radial root with a positive offset that halves from
+  (5,3) to (7,5) (one step; polytrope: +2.7e-4 at (4,2), +1.05e-4 at (5,3)).
+  The offset is therefore trial-space truncation on this EOS, not a table
+  defect; the baryon-mass convention of SLy_analytic is NOT its cause (SR has
+  the exact MB and still shows +4.4e-4). MPA1's failure (0.54, +1.6 %) is
+  attributed to its Gamma jumps by this contrast (two smooth tables pass
+  the Euler bar, the jump table does not); no controlled two-piece test run.
+- Refusals unchanged. Open for the owner: admit tabulated EOS for m=0 when
+  the table has no stiffness jump (a load-time test) with a larger default
+  trial space, or keep polytrope-only. Not run: (8,6) or larger, 801, axis
+  0.80, other spectral EOS.
+
 ## 2026-11-16 — LANDED 66a3b6f: IL potential QNM solver + shared complex root driver; nonrotating l=2 f-mode within 3.3e-5 (Re) and 9.4e-4 (Im) of the 1-D reference at 401x8; shared QNM bodies for the m=0 pencil are now complete on dev
 
 Lane 3 (Opus, brief_fullgr_qnm_lane3_opus_20261116.md, detached worktree pruned,

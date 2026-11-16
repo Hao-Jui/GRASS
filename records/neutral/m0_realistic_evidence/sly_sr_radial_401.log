@@ -1,0 +1,36 @@
+Tail Gamma, a, K, printed energy mismatch:    1.79999991003491377E+00   1.01458817093128228E+00   2.15110384045235289E-02   6.01437512569664288E-15
+RADIAL_INPUT eos SDIV MDIV fluid tol fd_eps dp/p dp_check: SLy_SR   401    41  201  1.000E-12  1.000E-06  1.000E-05  1.000E-04
+RADIAL_COST unknowns 1404, cpu s per R_d:     3.06
+RADIAL_KERNEL sigma_1, lowest three / sigma_1:   4.2211E+01  8.1160E-04  1.7329E-03  2.5605E-03
+RADIAL_KERNEL 1-|overlap|, sine of the angle to the family tangent:  -1.7764E-15  2.3655E-08, family surface delta_s H:   8.3341E-10
+RADIAL_KERNEL without the r_e column sigma_min/sigma_max:   2.7844E-04
+RADIAL_TANGENT_DEFECT nonrotating family D_rel:   1.3620E-07
+RADIAL_EULER_ROW max|d_r delta E| r_e/(E |U|), nodes 2..surface-4:   9.3527E-12  last four nodes:   8.3427E-03
+RADIAL_BARYON e_c   2.000E+15 R_d, solver dM_b/dh (1e-5, 1e-4) [Msun]:   9.140725198E-01  9.140716982E-01  9.140724529E-01
+  gaps vs solver (1e-5, 1e-4):   8.9884E-07  7.3258E-08
+RADIAL_FIRST_LAW dM/dh, E dM_b/dh, E, gap:   6.127871488E-01  6.127201914E-01  6.703196178E-01  1.0927E-04
+RADIAL_BARYON e_c   2.867E+15 R_d, solver dM_b/dh (1e-5, 1e-4) [Msun]:   1.927428305E-04  1.921529168E-04  1.928469432E-04
+  gaps vs solver (1e-5, 1e-4):   6.4537E-07  1.1390E-07
+RADIAL_FIRST_LAW dM/dh, E dM_b/dh, E, gap:   1.232125342E-04  1.206227002E-04  6.277432693E-01  2.1019E-02
+RADIAL_BARYON e_c   3.600E+15 R_d, solver dM_b/dh (1e-5, 1e-4) [Msun]:  -3.116960270E-01 -3.116945962E-01 -3.116958760E-01
+  gaps vs solver (1e-5, 1e-4):   4.5904E-06  4.8440E-07
+RADIAL_FIRST_LAW dM/dh, E dM_b/dh, E, gap:  -1.901964096E-01 -1.901758427E-01  6.101351932E-01  1.0814E-04
+RADIAL_BARYON_MASS module integral vs solver mass_0, relative:  -6.6613E-16
+RADIAL_FIXED_S_VARIANT R [Msun]:   5.027075591E+00 gap:   4.4997E+00
+RADIAL_ROOT_STEP h_c, R_d [Msun]:    7.9351895564123E-01  -2.1029594790400E-02
+RADIAL_ROOT_STEP h_c, R_d [Msun]:    7.7788349734461E-01   2.1374794838197E-02
+RADIAL_ROOT_STEP h_c, R_d [Msun]:    7.8576486802860E-01  -3.0696208035757E-04
+RADIAL_ROOT_STEP h_c, R_d [Msun]:    7.8565163373177E-01   8.6350448876440E-08
+RADIAL_ROOT_STEP h_c, R_d [Msun]:    7.8565166557637E-01  -4.1457606639929E-10
+RADIAL_NEUTRAL e_c root R_d, max M_b, max M [g/cm^3]:   2.867316275208E+15  2.867363755875E+15  2.867375159355E+15
+  relative: root-M_b, root-M, M_b-M:  -1.6559E-05 -2.0536E-05 -3.9770E-06
+RADIAL_REFUSAL rotating axis ratio status: 1
+RADIAL_REFUSAL angular velocity status: 1
+RADIAL_REFUSAL scalar-tensor theory status: 1
+RADIAL_REFUSAL non-finite state status: 1
+RADIAL_REFUSAL surface enthalpy off s_e status: 1
+RADIAL_REFUSAL phase transition status: 1
+RADIAL_REFUSAL zero normalisation status: 1
+RADIAL_REFUSAL non-finite normalisation status: 1
+RADIAL_REFUSAL normalisation in the row space (singular border) status: 4
+  m0_radial: 22 passed, 0 failed
