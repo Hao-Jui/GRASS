@@ -223,3 +223,79 @@ wolfram_run: exit=3 peak tree RSS 287 MiB (cap 4 GiB)
           2405282844  instructions retired
           1861231224  cycles elapsed
              1950104  peak memory footprint
+SECTION=crosscheck KERNEL_PID=50613
+MATRIX_LEAVES_BEFORE_AFTER={9699, 2292}
+R3_TOV_BOUNDARY_PRECISIONS=InputForm[{55., 54.52287874528034, 55.}]
+PASS R3_TOV_GUARD_PRECISION
+
+                                                                                                                                                          hs$1659[r$1659] 2          3
+                                                                                                                                                   (-1 + E               )  Pi r$1659
+                                                                                              2 hs$1659[r$1659]           2                        ----------------------------------- + ms$1659[r$1659]
+                                                                                       (-1 + E                 ) Pi r$1659                                         100                                                                                                        -7                                                                -23                                                                     -7
+NDSolveValue::precw: The precision of the differential equation ({{ms$1659'[r$1659] == ------------------------------------, hs$1659'[r$1659] == -(-----------------------------------------------------), ms$1659[1.000000000000000000000000000000000000000000000000000000 10  ] == 1.356584502742522706033358905577877066734795886022913250 10   , hs$1659[1.000000000000000000000000000000000000000000000000000000 10  ] == 0.4154628778113623872655281345161138236646391484556353968}, {}, {}, {}, {WhenEvent[hs$1659[r$1659] == 0, StopIntegration]}}) is less than WorkingPrecision (55.).
+                                                                                                       100                                                          2      2 ms$1659[r$1659]
+                                                                                                                                                              r$1659  (1 - -----------------)
+                                                                                                                                                                                r$1659
+PROGRESS=R3 outward real-radius direct series match
+R3_RESUMED_INITIAL_GUESS=InputForm[0.10859176861001218794937227127025238155`25.150514945022564 + 0.00005355197551441096376220745432950099`21.84349353502058*I]
+PASS BACKGROUND_COVERS_INTERIOR
+R3_INTERIOR_INPUT_PRECISIONS=InputForm[{44.99999999999999, 44.9999999999691, 55., 55., 55., Infinity, Infinity, Infinity, Infinity, Infinity, 44.692338285888226, 54.77699675391294}]
+PASS R3_INTERIOR_GUARD_PRECISION
+
+                                                                                                                                                                                           -7                                                                  2                                                                                                                  -8
+NDSolveValue::precw: The precision of the differential equation ({{y$1707'[r$1707] == rate$1707[r$1707, y$1707[r$1707]], y$1707[8.102116805225542311388475931530761891853194376068314980 10  ] == {0.03268810000607953693241871750016837555026686779987752093, -, 0, 1, 1, 0, 0.0000265840313877527845221479749892710873932638827 - 1.68363650729305682295240677106795655765223 10   I, 0.000996651944768181683933399975278833815242804269631198122}}, {}, {}, {}, {}}) is less than WorkingPrecision (45.).
+                                                                                                                                                                                                                                                               3
+PASS INTERIOR_REACHED_SURFACE
+
+                                                                                                                                                                                                             2                               2            3
+                                                                                                                                                                                                    2 (1 - ------) (9 + 18 r$1705 + 12 r$1705  + 12 r$1705 )
+                                                                                                                                                                                                           r$1705
+                                                                                         ((0.0117921693420363468579847214436861877909374032 + 0.0000116306074673399075721581633898139260775886 I) - --------------------------------------------------------) z$1705[r$1705]
+                                                                                                                                                                                                                          3               2
+                                                                                                                                                                                                                    r$1705  (3 + 2 r$1705)                                       2 z$1705'[r$1705]
+NDSolveValue::precw: The precision of the differential equation ({{z$1705''[r$1705] == -(-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------) - --------------------, z$1705[4.98829473851246083617667894297255023918096026336717820] == 1, z$1705'[4.98829473851246083617667894297255023918096026336717820] == -0.441336840678368979138002455728101723016376 - 0.001734265326502036554860209211036056794699316 I}, {}, {}, {}, {}}) is less than WorkingPrecision (45.).
+                                                                                                                                                                                   2    2                                                                                              2           2
+                                                                                                                                                                            (1 - ------)                                                                                        (1 - ------) r$1705
+                                                                                                                                                                                 r$1705                                                                                              r$1705
+
+General::stop: Further output of NDSolveValue::precw will be suppressed during this calculation.
+PASS REAL_EXTERIOR_REACHED_MATCH
+REAL_MATCH wM=InputForm[0.10859176861001218794937227127025238155`16.150514945022564 + 0.00005355197551441096376220745432950099`12.843493535020583*I] value=InputForm[2.5576948219802591683240908`7.92269937665433*^-13 + 3.4836941508030441140273512`8.056890671738833*^-13*I]
+PASS BACKGROUND_COVERS_INTERIOR
+R3_INTERIOR_INPUT_PRECISIONS=InputForm[{44.91195440567844, 44.91195440564931, 55., 55., 55., Infinity, Infinity, Infinity, Infinity, Infinity, 44.62451881334654, 54.77699675391294}]
+PASS R3_INTERIOR_GUARD_PRECISION
+PASS INTERIOR_REACHED_SURFACE
+PASS REAL_EXTERIOR_REACHED_MATCH
+REAL_MATCH wM=InputForm[0.10860262778687318916816720849737940679`16.150514945022564 + 0.00005355733071196240485858367507493394`12.843493535020583*I] value=InputForm[-0.01578184864897510288700881590629137691`8.074852837777236 + 0.01018939818986482148017009722515987813`7.884843497977477*I]
+PASS BACKGROUND_COVERS_INTERIOR
+R3_INTERIOR_INPUT_PRECISIONS=InputForm[{44.99999999999999, 44.99999999995633, 55., 55., 55., Infinity, Infinity, Infinity, Infinity, Infinity, 44.891136853369254, 54.77699675391294}]
+PASS R3_INTERIOR_GUARD_PRECISION
+PASS INTERIOR_REACHED_SURFACE
+PASS REAL_EXTERIOR_REACHED_MATCH
+REAL_MATCH wM=InputForm[0.10859176861001218794937227127042943481`16.150514945022564 + 0.00005355197551441096376220745730124929`12.843493535020583*I] value=InputForm[2.5580516612165257552002326`7.922759511074006*^-13 + 3.4834377197496837936773071`8.056858250239799*^-13*I]
+PASS BACKGROUND_COVERS_INTERIOR
+R3_INTERIOR_INPUT_PRECISIONS=InputForm[{44.99999999999999, 44.99999999995633, 55., 55., 55., Infinity, Infinity, Infinity, Infinity, Infinity, 44.89113685336925, 54.77699675391294}]
+PASS R3_INTERIOR_GUARD_PRECISION
+PASS INTERIOR_REACHED_SURFACE
+PASS REAL_EXTERIOR_REACHED_MATCH
+REAL_MATCH wM=InputForm[0.10859176861001220280748785554555409609`16.150514945022564 + 0.00005355197551466034963143838384046789`12.843493535022604*I] value=InputForm[-2.996937262367484766537477`8.144511045411457*^-14 - 5.01796938970518219426846`7.368361401586147*^-15*I]
+FAIL ROOT_RESIDUAL
+wolfram_run: exit=1 peak tree RSS 286 MiB (cap 4 GiB)
+      552.47 real         1.88 user         6.71 sys
+            93814784  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              629614  page reclaims
+                 937  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   6  messages sent
+                   4  messages received
+                1095  signals received
+               13317  voluntary context switches
+               55497  involuntary context switches
+          1127984663  instructions retired
+           886107456  cycles elapsed
+             1933720  peak memory footprint

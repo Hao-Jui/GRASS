@@ -182,7 +182,7 @@ solveRoot[function_,guess_,wp_Integer] := Module[{w,answer,res,evaluate,stop=Uni
   value];
  answer=Catch[w/.FindRoot[evaluate[w]==0,
   {w,SetPrecision[guess,wp],SetPrecision[guess(1+1/10000),wp]},
-  WorkingPrecision->wp,AccuracyGoal->13,PrecisionGoal->13,
+  WorkingPrecision->wp,AccuracyGoal->15,PrecisionGoal->15,
   MaxIterations->30,Method->"Secant"],stop];
  res=evaluate[answer];
  assert["ROOT_RESIDUAL",NumericQ[answer]&&Abs[res]<10^-14];answer];
@@ -359,10 +359,10 @@ outcome=TimeConstrained[Switch[section,
  "crosscheck",
  bg=starBackground[55,30];reference=readRoot["f"];c=configs[[-1]];
  Print["PROGRESS=R3 outward real-radius direct series match"];
- (* Resume the smallest completed real-route residual from PID33015;
+ (* Resume the returned real-route iterate from PID50613;
     it is an uncertified iterate, not the saved contour reference. *)
- guess=0.10859176861001218794937227127025238155`40+
-   0.00005355197551441096376220745432950099`40 I;
+ guess=0.10859176861001220280748785554555409609`40+
+   0.00005355197551466034963143838384046789`40 I;
  show["R3_RESUMED_INITIAL_GUESS",guess];
  other=solveRoot[Function[{frequency},realMatch[frequency,bg,c]],guess,c[[2]]];
  show["R3_F_REAL_ROUTE_ROOT",other];
