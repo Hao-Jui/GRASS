@@ -45,6 +45,7 @@ SRC_BH_TOROID := $(SRCDIR)/bh_toroid
 SRC_UTIL := $(SRCDIR)/utilities
 SRC_NEUTRAL := $(SRCDIR)/neutral
 SRC_QNM := $(SRCDIR)/qnm
+SRC_PERTURBATION := $(SRCDIR)/perturbation
 
 # SOURCES is topologically sorted so sequential make works without
 # explicit dependency rules.  For parallel builds use CMake instead.
@@ -85,6 +86,7 @@ SOURCES := \
   $(SRC_THEORY)/rotation_solver_mod.f90 \
   $(SRC_UTIL)/scalar_burning_mod.f90 \
   $(SRC_NEUTRAL)/neutral_result_mod.f90 \
+  $(SRC_PERTURBATION)/perturbation_grid_mod.f90 \
   $(SRC_NEUTRAL)/nonaxisymmetric/trial_functions_mod.f90 \
   $(SRC_NEUTRAL)/nonaxisymmetric/energy_projection_mod.f90 \
   $(SRC_NEUTRAL)/nonaxisymmetric/f_mode_continuation_mod.f90 \

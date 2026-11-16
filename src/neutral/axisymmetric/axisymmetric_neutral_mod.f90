@@ -5,7 +5,7 @@ module axisymmetric_neutral_mod
     COLLOCATION_UNI, active_theory, THEORY_GR, n_PT, s_pwr, solver_type, eos_file, r_ratio, r_e, Omega_e, &
     h_center, enthalpy_min, rho, gama, alpha, ww, enthalpy, omg, MB, KSCALE, C
   use neutral_result_mod, only: projected_mode, NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE, &
-    NEUTRAL_DEGENERATE
+    NEUTRAL_DEGENERATE, polytrope_table
   use ad_mod, only: dual, dual_var
   use eos_mod, only: pe_at_h, p_at_e_dual, n0_at_e
   use toolkit_mod, only: interp
@@ -143,7 +143,7 @@ contains
     ! shortcut: realistic tables are refused until the owner rules how their crust is handled
     ! (records/neutral/m0_radial.md check 2); lift by removing this name gate.
     result%message = 'm=0 neutral: only generated polytrope tables (neutral_N*); realistic EOS pending owner ruling'
-    if (eos_file(1:min(9, len(eos_file))) /= 'neutral_N') return
+    if (.not. polytrope_table()) return
     result%message = 'm=0 neutral: background must rotate (Omega_e > 0, |r_ratio-1| >= 1e-3)'
     if (Omega_e <= 0._wp .or. abs(r_ratio-1._wp) < 1.e-3_wp .or. r_e <= 0._wp) return
     result%message = 'm=0 neutral: non-finite background'

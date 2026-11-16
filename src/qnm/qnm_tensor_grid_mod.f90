@@ -3,7 +3,7 @@ module qnm_tensor_grid_mod
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry
-  use stationary_f_mode_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices
+  use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows, PAIR_FIRST, PAIR_SECOND
   implicit none
   private

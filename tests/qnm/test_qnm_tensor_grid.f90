@@ -5,7 +5,7 @@ program test_qnm_tensor_grid
   use grid_mod, only: make_grid
   use neutral_result_mod, only: NEUTRAL_OK
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry
-  use stationary_f_mode_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, &
+  use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, &
     solve_band_system
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
     helicity_components, qnm_node_block, qnm_unknown_index, assemble_qnm_metric_band, HELICITY_Z_INDICES

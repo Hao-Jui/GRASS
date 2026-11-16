@@ -1,7 +1,7 @@
 module neutral_constraint_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_is_finite
   use precision_mod, only: wp
-  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, polytrope_table
   use stationary_f_mode_mod, only: physical_mode, solve_stationary_f_mode, write_stationary_f_mode
   use axisymmetric_neutral_mod, only: axisymmetric_mode, solve_axisymmetric_neutral, displacement_trial_count, &
     embed_displacement_coefficients, write_axisymmetric_mode, M0_FD_EPS, M0_TRUE_RESIDUAL_TOL
@@ -9,7 +9,7 @@ module neutral_constraint_mod
   private
   public :: neutral_request_status, require_neutral_solver, evaluate_neutral_constraint
   public :: reset_neutral_reference, accept_neutral_reference, finish_neutral_constraint, last_neutral_mode
-  public :: last_axisymmetric_mode, polytrope_table
+  public :: last_axisymmetric_mode
   type(physical_mode), save :: last_neutral_mode
   type(axisymmetric_mode), save :: last_axisymmetric_mode
   real(wp), allocatable, save :: reference_coefficients(:)
@@ -244,11 +244,6 @@ contains
     use para_mod, only: neutral_j_max, neutral_k_max
     trial_sizes_admitted = min(neutral_j_max, neutral_k_max) >= 0 .and. max(neutral_j_max, neutral_k_max) <= 15
   end function trial_sizes_admitted
-
-  logical function polytrope_table()
-    use para_mod, only: eos_file
-    polytrope_table = eos_file(1:min(9, len(eos_file))) == 'neutral_N'
-  end function polytrope_table
 
   integer function neutral_m_request()
     use para_mod, only: neutral_m

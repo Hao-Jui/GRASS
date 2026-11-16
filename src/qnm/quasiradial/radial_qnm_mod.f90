@@ -1,14 +1,15 @@
 module radial_qnm_mod
+  ! Role: dynamical modes and verification only; the zero-frequency stability boundary is located by the neutral solver (neutral_constraint_mod).
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, s_gp, PI
-  use neutral_result_mod, only: projected_mode, NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
+  use neutral_result_mod, only: projected_mode, NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE, &
+    polytrope_table
   use ope_eq_mod, only: deriv_s_and_ss_1d
   use toolkit_mod, only: integrate_profiles
   use stationary_metric_mod, only: stationary_point, linearized_ricci, trace_reversed_stress
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, potential_variation_metric
   use radial_neutral_mod, only: radial_background, prepare_radial_node
-  use neutral_constraint_mod, only: polytrope_table
   use f_mode_continuation_mod, only: real_generalized_eigenpairs, select_physical_overlap
   implicit none
   private

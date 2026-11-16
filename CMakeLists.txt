@@ -40,6 +40,7 @@ file(GLOB BH_TOROID_SOURCES src/bh_toroid/*.f90)
 file(GLOB UTILITIES_SOURCES src/utilities/*.f90)
 set(NEUTRAL_SOURCES
   src/neutral/neutral_result_mod.f90
+  src/perturbation/perturbation_grid_mod.f90
   src/neutral/nonaxisymmetric/trial_functions_mod.f90
   src/neutral/nonaxisymmetric/energy_projection_mod.f90
   src/neutral/nonaxisymmetric/f_mode_continuation_mod.f90

@@ -1,4 +1,5 @@
 module potential_closure_mod
+  ! Role: dynamical modes and verification only; the zero-frequency stability boundary is located by the neutral solver (neutral_constraint_mod).
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE
