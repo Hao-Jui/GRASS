@@ -15,7 +15,7 @@ module stationary_f_mode_mod
   private
   public :: physical_mode, solve_stationary_f_mode, write_stationary_f_mode, &
     static_tide_result, solve_static_tide, match_static_tide_exterior, static_tide_exterior_pair, &
-    field_jets, solve_band_system
+    field_jets, solve_band_system, prepare_stationary_grid, surface_fitted_quadrature
 
   type stationary_grid
     real(wp), allocatable :: r(:), mu(:)
@@ -257,11 +257,8 @@ contains
   subroutine project_stationary_trials(m_mode, k_max, s, mu, wm, potentials, trial_jets, h_trial, L_trial, &
       Dr, Drr, Dt, Dtt, reference_coefficients, min_overlap, mode, surface_residual, continuity_residual, &
       euler_residual)
-    use para_mod, only: r_e, Omega_e, enthalpy_min
+    use para_mod, only: r_e, Omega_e
     use toolkit_mod, only: interp
-    use brent_mod, only: brent_core
-    use eos_mod, only: pe_at_h, p_at_e_dual
-    use ad_mod, only: dual, dual_var
     integer, intent(in) :: m_mode, k_max
     real(wp), intent(in) :: s(:), mu(:), wm(:), potentials(:,:,:,:), trial_jets(:,:,:,:)
     real(wp), intent(in) :: h_trial(:,:,:), L_trial(:,:,:)
@@ -269,25 +266,26 @@ contains
     type(projected_mode), intent(out) :: mode
     real(wp), intent(out) :: surface_residual, continuity_residual, euler_residual
     type(stationary_point) :: point
-    type(dual) :: p_dual
-    real(wp), allocatable :: h_jets(:,:,:,:), L_jets(:,:,:,:), jets(:,:,:), gx(:), gw(:), &
+    real(wp), allocatable :: h_jets(:,:,:,:), L_jets(:,:,:,:), jets(:,:,:), &
       ee(:), pp(:), cs2(:), ut(:), uphi(:), volume(:), U(:,:), Ur(:,:), Utheta(:,:), &
       vr(:,:), vtheta(:,:), vphi(:,:), huu(:,:), trace_h(:,:), energy_matrix(:,:), gram(:,:), &
       weight(:), reference(:), surface_values(:,:), surface_U(:,:), surface_H(:,:), surface_X(:,:), &
       surface_trials(:,:,:), surface_rows(:,:), &
       equation_r(:,:), equation_theta(:,:), equation_phi(:,:), &
       combined_r(:), combined_theta(:), combined_phi(:)
-    real(wp) :: q(4,6), hj(6), lj(6), uj(6), x, s_surface, rr, norm_u, log_h, hh, tt, sn, guess
+    real(wp), allocatable :: nodes(:,:), node_jets(:,:,:,:), node_e(:,:), node_p(:,:), node_cs2(:,:), &
+      node_volume(:,:)
+    real(wp) :: q(4,6), hj(6), lj(6), uj(6), x, rr, hh, tt, sn
     real(wp) :: ep, pres, c2, local_euler
     complex(wp) :: equations(4,4), velocity(4)
     complex(wp) :: velocity_gradient(4,2)
-    integer :: ns, nm, nt, np, i, j, k, a, b, idx, status, last_fluid
+    integer :: ns, nm, nt, np, i, j, k, b, idx, status
 
     ns = size(s)
     nm = size(mu)
     nt = size(h_trial,3)
     np = ns*nm
-    allocate(h_jets(6,ns,nm,nt), L_jets(6,ns,nm,nt), gx(ns), gw(ns), &
+    allocate(h_jets(6,ns,nm,nt), L_jets(6,ns,nm,nt), &
       ee(np), pp(np), cs2(np), ut(np), uphi(np), volume(np), U(np,nt), Ur(np,nt), Utheta(np,nt), &
       vr(np,nt), vtheta(np,nt), vphi(np,nt), huu(np,nt), trace_h(np,nt), surface_values(nt,nm), &
       surface_U(nt,nm), surface_H(nt,nm), surface_X(nt,nm), equation_r(np,nt), equation_theta(np,nt), &
@@ -299,32 +297,17 @@ contains
       call field_jets(L_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
       L_jets(:,:,:,k) = jets
     end do
-    call gauss_legendre(ns, gx, gw)
+    call surface_fitted_quadrature(s, mu, wm, potentials, nodes, node_jets, node_e, node_p, node_cs2, node_volume)
     do j = 1, nm
       sn = sqrt(1._wp-mu(j)**2)
-      last_fluid = 1
-      do i = 2, ns
-        call surface_enthalpy(s(i), log_h)
-        if (log_h <= 0._wp) exit
-        last_fluid = i
-      end do
-      guess = 0.5_wp*(s(last_fluid)+s(min(last_fluid+1, ns)))
-      call brent_core(guess, 1.01_wp, 1.01_wp, 1.e-12_wp, s_surface, surface_enthalpy)
       do i = 1, ns+1
-        x = s_surface
-        if (i <= ns) x = s_surface*gx(i)
+        x = nodes(i,j)
         rr = r_e*x/(1._wp-x)
-        do a = 1, 4
-          do b = 1, 6
-            call interp(s, potentials(a,b,:,j), ns, x, q(a,b))
-          end do
-        end do
-        norm_u = exp(q(1,1)+q(2,1))-rr**2*sn**2*exp(q(1,1)-q(2,1))*(Omega_e-q(4,1))**2
-        log_h = max(enthalpy_min, uniform_background_enthalpy(rr, mu(j), q(:,1)))
+        q = node_jets(:,:,i,j)
         idx = min(i, ns)+(j-1)*ns
-        call pe_at_h(log_h, pres, ep)
-        p_dual = p_at_e_dual(dual_var(ep))
-        c2 = p_dual%der
+        ep = node_e(i,j)
+        pres = node_p(i,j)
+        c2 = node_cs2(i,j)
         call prepare_stationary_point(rr, mu(j), q, Omega_e, m_mode, ep, pres, c2, point, status)
         mode%status = status
         if (status /= NEUTRAL_OK) return
@@ -334,8 +317,7 @@ contains
           cs2(idx) = c2
           ut(idx) = point%u(1)
           uphi(idx) = point%u(4)
-          volume(idx) = 2._wp*acos(-1._wp)*exp(q(1,1)+2._wp*q(3,1))*rr**2* &
-            r_e/(1._wp-x)**2*s_surface*gw(i)*wm(j)
+          volume(idx) = node_volume(i,j)
         end if
         do k = 1, nt
           do b = 1, 6
@@ -400,6 +382,55 @@ contains
     continuity_residual = sqrt(sum(weight*(combined_r+combined_theta+combined_phi)**2))/ &
       max(sqrt(sum(weight*combined_r**2))+sqrt(sum(weight*combined_theta**2))+ &
       sqrt(sum(weight*combined_phi**2)), tiny(1._wp))
+  end subroutine project_stationary_trials
+
+  ! Surface-fitted quadrature of the uniformly rotating fluid: on each ray mu(j) the surface s_*
+  ! where the first integral reaches enthalpy_min, Gauss-Legendre nodes x(i,j) = s_* gx(i) for
+  ! i <= size(s) and the surface node x(size(s)+1,j) = s_*; interpolated background jets q, EOS state
+  ! at the first-integral enthalpy and volume weights (northern half, azimuth included).
+  subroutine surface_fitted_quadrature(s, mu, wm, potentials, x, q, e, p, cs2, volume)
+    use para_mod, only: r_e, Omega_e, enthalpy_min
+    use toolkit_mod, only: interp
+    use brent_mod, only: brent_core
+    use eos_mod, only: pe_at_h, p_at_e_dual
+    use ad_mod, only: dual, dual_var
+    real(wp), intent(in) :: s(:), mu(:), wm(:), potentials(:,:,:,:)
+    real(wp), allocatable, intent(out) :: x(:,:), q(:,:,:,:), e(:,:), p(:,:), cs2(:,:), volume(:,:)
+    type(dual) :: p_dual
+    real(wp), allocatable :: gx(:), gw(:)
+    real(wp) :: s_surface, rr, log_h, guess
+    integer :: ns, nm, i, j, a, b, last_fluid
+
+    ns = size(s)
+    nm = size(mu)
+    allocate(gx(ns), gw(ns), x(ns+1,nm), q(4,6,ns+1,nm), e(ns+1,nm), p(ns+1,nm), cs2(ns+1,nm), volume(ns,nm))
+    call gauss_legendre(ns, gx, gw)
+    do j = 1, nm
+      last_fluid = 1
+      do i = 2, ns
+        call surface_enthalpy(s(i), log_h)
+        if (log_h <= 0._wp) exit
+        last_fluid = i
+      end do
+      guess = 0.5_wp*(s(last_fluid)+s(min(last_fluid+1, ns)))
+      call brent_core(guess, 1.01_wp, 1.01_wp, 1.e-12_wp, s_surface, surface_enthalpy)
+      do i = 1, ns+1
+        x(i,j) = s_surface
+        if (i <= ns) x(i,j) = s_surface*gx(i)
+        rr = r_e*x(i,j)/(1._wp-x(i,j))
+        do a = 1, 4
+          do b = 1, 6
+            call interp(s, potentials(a,b,:,j), ns, x(i,j), q(a,b,i,j))
+          end do
+        end do
+        log_h = max(enthalpy_min, uniform_background_enthalpy(rr, mu(j), q(:,1,i,j)))
+        call pe_at_h(log_h, p(i,j), e(i,j))
+        p_dual = p_at_e_dual(dual_var(e(i,j)))
+        cs2(i,j) = p_dual%der
+        if (i <= ns) volume(i,j) = 2._wp*acos(-1._wp)*exp(q(1,1,i,j)+2._wp*q(3,1,i,j))*rr**2* &
+          r_e/(1._wp-x(i,j))**2*s_surface*gw(i)*wm(j)
+      end do
+    end do
   contains
     subroutine surface_enthalpy(x, fx)
       real(wp), intent(in) :: x
@@ -415,7 +446,7 @@ contains
       fx = -1._wp
       if (norm_u > 0._wp) fx = uniform_background_enthalpy(rr, mu(j), v)-enthalpy_min
     end subroutine surface_enthalpy
-  end subroutine project_stationary_trials
+  end subroutine surface_fitted_quadrature
 
   real(wp) function uniform_background_enthalpy(r, mu, potential) result(h)
     use para_mod, only: h_center, gama, rho, Omega_e
