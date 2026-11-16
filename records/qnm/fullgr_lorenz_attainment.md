@@ -174,3 +174,48 @@ A2 falsifiers checked: a generic-circular derivative/Ricci remainder, a
 nonsymmetric reduced pairing, or nonzero same-phase leading Wronskian.
 All are zero; full-domain Fredholm duality is still an explicit assumption.
 Functions added in A2: none; L1/derivative/import/checker bodies are reused.
+
+## A4 — flat known answer before A3: PASS, every ell
+
+In Minkowski Cartesian components, L1 is four independent scalar
+`Delta+omega^2` operators after removing `exp(i omega t)`. For every
+nonnegative integer ell the radial equation is
+`f''+2 f'/R+[omega^2-ell(ell+1)/R^2]f=0`. Its regular solution is
+`j_ell(omega R)` and outgoing solution `h_ell^(2)(omega R)`. Hence
+
+```text
+W_R[j_ell(omega R),h_ell^(2)(omega R)] = -i/(omega R^2) != 0.
+```
+
+The proof is closed-form for all ell, not a finite ell sample: the elementary
+seeds `j0(x)=sin(x)/x`, `h0^(2)(x)=i exp(-i x)/x` solve the ell=0 equation
+and have W=-i/x^2. The raising map `f_(ell+1)=ell f_ell/x-f_ell'` intertwines
+the equations and preserves this Wronskian. The regular leading coefficient
+is multiplied by `1/(2ell+3)` at each step, so cannot disappear; the outgoing
+seed and its raised solutions retain exactly the outgoing exponential.
+All seven exact seed/ladder/coefficient/jump checks give0 in run1, after A2.
+This verifies the [DLMF equations](https://dlmf.nist.gov/10.47.E1),
+[Wronskians](https://dlmf.nist.gov/10.50.E1) and
+[limiting normalisations](https://dlmf.nist.gov/10.52) in this sign convention.
+
+No nonzero Cartesian component is both regular and outgoing, and completeness
+of scalar spherical harmonics excludes a nontrivial regular outgoing vector.
+This includes ell=0 and all Cartesian helicities/general m; changing to vector
+harmonics cannot create a kernel. No claim about a curved star follows.
+
+The radial Green function is
+`G_ell(R,R')=i omega j_ell(omega R_<) h_ell^(2)(omega R_>)`, with unit
+radial derivative jump `1/R'^2`. Equivalently
+`(Delta+omega^2)[-exp(-i omega |X-X'|)/(4pi |X-X'|)]=delta^3(X-X')`.
+Thus the forced solution is
+`z_b(X)=Integral exp(-i omega |X-X'|) C_b(X')/(4pi |X-X'|) d^3X'`.
+Start on the convergent outgoing sheet (compact sources suffice); continue
+for admitted differentiated outgoing physical sources. There is no nonzero
+flat vector resonance for omega!=0, so attainment holds in this known-answer
+class. The source's physical asymptotic restrictions in A1 are retained;
+an arbitrary resonantly forced 1/R source is not silently asserted to produce
+a 1/R gauge vector. Zero frequency and singular centre sources are excluded.
+
+A4 falsifier checked: a nonzero ODE/ladder/jump residual or zero nonzero-
+frequency regular/outgoing Wronskian. None occurred; registered STOP not hit.
+Functions added in A4: none; exact elementary expressions, not a new engine.
