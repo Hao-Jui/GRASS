@@ -1,5 +1,55 @@
 # Development handoff
 
+## 2026-11-16 — m=0 entry trial-size cap fixed (m=0 admits j_max, k_max <= 15); realistic table (MPA1) tried with the EOS tail: nonrotating known answer still FAILS, erratic with resolution; table and EOS chain ruled out; refusal kept
+
+- Cap fix (dispatcher, commit bc18f7e): neutral_constraint_mod.f90 new
+  private `trial_sizes_admitted` replaces the j_max > 7 / k_max > 3 line in
+  `neutral_request_status`; m>=2 limits unchanged (solver limit 8, 4 at
+  stationary_f_mode_mod.f90:98, minus the enrichment step), m=0 now 15
+  (solver limit 16 at axisymmetric_neutral_mod.f90:136). Refusal names the
+  trial-size reason. Test: `m0-trials` case in
+  tests/neutral/test_neutral_dispatch.{f90,sh} (m=0 (7,5) admitted, k=16
+  refused, m=2 k=4 refused). Verified in a scratch copy of HEAD f69a8bb +
+  patch: dispatch script passes; test_m0_rotating with (3,5) passes the
+  entry bitwise (ROTATING_DISPATCH -8.584756743501218E-03 both), 15 passed.
+  Not run: full neutral row set on the repo tree (stage-3a lane is building
+  there; its check 9 covers it).
+- Realistic table trial [M], scratch copy of HEAD with the two polytrope
+  refusals removed (neutral_constraint_mod.f90:29,
+  axisymmetric_neutral_mod.f90:146), MPA1 with the run-time tail (Gamma
+  1.584), registered test_m0_radial binary, backgrounds e_c 1.6e15, 2.2e15,
+  2.9e15. Evidence records/neutral/m0_realistic_evidence/.
+  | SDIV | R_d vs dM_b/dh gap (three backgrounds) | first-law gap of the solver's own sequence | R_d root | M_b max | root - M_b max |
+  | --- | --- | --- | --- | --- | --- |
+  | 401 | 0.160, 0.038, 0.127 | 6.5e-3, 1.4e-2, 2.2e-3 | 2.157666e15 | 2.111261e15 | +2.2e-2 |
+  | 801 | 0.038, 0.064, 3.2e-3 | 1.6e-3, 1.9e-2, 2.7e-4 | 2.090538e15 | 2.117349e15 | -1.3e-2 |
+  Bars 1e-4: fail by two to three orders; values change sign and size
+  erratically between the two grids (two grids, no trend claim). Kernel and
+  tangent rows pass (family-tangent overlap 5.5e-8, D_rel 2.3e-7), the
+  interior Euler row is 8e-12; the defect sits in the baryon row / mass
+  derivative and is already present in the solver's own first law
+  (dM vs E dM_b), i.e. before any neutral solve.
+  Ruled out: table thermodynamics (first law on the table 1.3e-5 rms, same
+  as the polytrope table by the same finite-difference check); EOS
+  evaluation chain dn/dH = n/cs2, de/dH = (e+p)/cs2, dp/dH = e+p: MPA1 worst
+  5e-4 at H = 0.0255 (one place, the first table rows above the tail join),
+  elsewhere ~1e-6; polytrope 1e-7 (eos_chain.f90, disposable). The tail did
+  not change the picture (pre-tail: R_d off 5-26 %, root 1.9e-2 off).
+  Not attributed. Candidate consistent with the evidence, untested: the
+  low-density layers (density falling by orders of magnitude within a few
+  radial nodes) are not resolved, so the Eulerian map delta_E q = delta_s q
+  - s(1-s) d_s q delta r_e / r_e and the mass derivatives are dominated by
+  grid error there. Rotating MPA1 not run: the nonrotating known answer
+  fails, a rotating root would have no reference.
+  Decision: refusal of non-polytrope tables stays in the repo. Reopening:
+  a formulation that does not differentiate through the low-density layer
+  (fixed-s form) or a radial grid that resolves it; one MPA1 nonrotating run
+  meeting the 1e-4 bars is the acceptance test.
+- Lane's unruled internal constants explained to the owner (no ruling yet):
+  GRADIENT_TOL 1e-3 (axisymmetric_neutral_mod.f90:41, :236), RANK_TOL 1e-6
+  (:39, :541), first branch reference c_s^2 delta beta/beta
+  (test_m0_rotating.f90:80-82), SURFACE_MARGIN 1e-6 (:36, :188).
+
 ## 2026-11-15 — Unprojected pointwise check at the axis-0.80 neutral root: baryon conservation and Delta j = 0 hold to 1.6e-6 and 1.9e-7 rms in the interior, <= 1.8e-4 near the surface; no local constraint violation. Owner: Takami is reference only, agreement not required. Stage 3a design accepted, lane executing
 
 - Owner ruling 2026-11-15: Takami et al. may have the wrong tendency; their
