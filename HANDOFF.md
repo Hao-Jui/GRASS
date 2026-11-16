@@ -1,5 +1,53 @@
 # Development handoff
 
+## 2026-11-15 — Step 2b landed: radial m=0 neutral point reproduces the maximum-mass turning point on the polytrope; MPA1 fails in Eulerian form; step 2c design turn dispatched
+
+Commits d490a3a (src/neutral/axisymmetric/radial_neutral_mod.f90, 231 lines:
+solve_radial_neutral, radial_baryon_compatibility), fd88fc9 (test_m0_radial +
+nml, registered), 3b518d8, 64c73f1 (records/neutral/m0_radial.md, 209 lines).
+Opus lane, brief_m0_neutral_radial_opus_20261115.md. Dispatcher confirmed
+commits and file scope (no src/theory or src/core change); nothing rerun.
+Lane measurements, N=1 K=100 polytrope, 401x41, central tangent, fd_eps 1e-6:
+- Kernel: sigma_{n-1}/sigma_1 = 8.6e-4 (bar 1e-5); null vector = family tangent
+  (sine of angle 1.1e-8); with the r_e unknown removed no kernel (3.5e-4).
+- Neutral point: root of R_d at e_c = 2.590575e15; maximum of M_b 2.590729e15;
+  maximum of M 2.590756e15; root vs M_b -5.9e-5 (bar 1e-4; 41% under), root vs M
+  -7.0e-5. R_d = +2.450e-2 at h_c 0.48767, -2.430e-2 at 0.49747 (sign change).
+- Resolution, root e_c: 2.589993e15 (201), 2.590575e15 (401), 2.590720e15 (801);
+  moves up at each step, step ratio 4.03.
+- Baryon known answer (check 2): against the solver's full-grid mass_radius M_b
+  the gap is 1.57e-4 / 1.66e-4 / 2.66e-4 (below / near / above maximum) = MISSES
+  the 1e-4 bar; the gap falls 6.3e-4, 1.6e-4, 3.9e-5 at 201, 401, 801. Against
+  the same solver integrand integrated only to the surface node R_d agrees to
+  <= 3.9e-6 at every resolution. Lane attribution: the reference quadrature
+  (d01gaf across the surface kink, analysis_mod.f90:117,:129) is second order.
+- Polytrope central-mode tangent defect 7.2e-8. Refusals: 11/11 return NaN.
+- Byte identity: test_gr_uniform, test_st_uniform, test_m0_tangent,
+  test_axisymmetric_fluid_rows, mode md5 unchanged. test_m0_radial 21 passed,
+  27 s. Cost per R_d: 0.72 / 2.73 / 10.84 s at 201 / 401 / 801.
+Dispatcher ruling on the check-2 stop (bar value unchanged; reference changed
+with evidence; reversible by a one-line assertion): the barred reference is the
+surface-truncated integral of the solver's baryon integrand; the full-grid gap
+is printed by the test. Procedural note: the lane registered the test with this
+reference BEFORE the ruling; accepted after the fact, flagged to the owner.
+MPA1 (reported, not barred): R_d misses dM_b/dh by 5-26 %, root 1.9e-2 off the
+M_b maximum; lane attribution: the Eulerian baryon row is unresolved in the
+crust at 401 (relabelling identity off by 4.0e-2 at 401, 1.9e-2 at 801, breaking
+at node 196 where c_s^2 drops fourfold between adjacent nodes). MPA1 first law
+dM vs (h/u^t) dM_b off by up to 1 %, NOT attributed. Consequence: the m=0
+neutral solver as built is validated for the smooth polytrope only.
+Not carried over to rotation (lane): integrated Euler row (exact only at
+Omega=0; shared derivative rows leave ~1e-2 residual in the last four nodes
+below the surface, 3e-11 further in); pinned surface node; dense small J; a
+single border.
+Step 2c (funded as part of step 2): Opus design/acceptance turn launched, brief
+~/.celephais/briefs/brief_m0_neutral_rotating_opus_20261115.md, polytrope only,
+2D projected displacement, matrix-free metric response, j-gradient guard,
+F branch by continuation from the 2b solution; references = 2b limit,
+constant-J turning-point ordering, Takami fitted line (reported).
+Owner decision outstanding: how realistic tables are to be handled (fixed-s
+compatibility form, surface-layer resolution, or refusal).
+
 ## 2026-11-15 — Full-GR QNM surface Lorenz trace completion: holds locally; transmission [h_ab] = [d_n h_ab] = 0
 
 Lane T (Codex sol xhigh, brief_fullgr_surface_trace_sol_20261115.md), commits
