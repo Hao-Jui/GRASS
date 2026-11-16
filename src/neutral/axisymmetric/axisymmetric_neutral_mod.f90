@@ -216,7 +216,7 @@ contains
         rr = r_e*nodes(i,j)/(1._wp-nodes(i,j))
         call prepare_point_geometry(rr, result%mu(j), node_jets(:,:,i,j), point)
         call prepare_local_maps(point, node_log_h(i,j), quad_maps(i,j), status)
-        ! The surface node only feeds the Delta ln h diagnostic; a zero EOS floor leaves it out.
+        ! The vacuum surface node only feeds the Delta ln h diagnostic, so its inactive map is omitted.
         if (status /= NEUTRAL_OK .and. i == n_s+1) cycle
         if (status /= NEUTRAL_OK) then
           result%message = 'm=0 neutral: local fluid rows failed at a quadrature node'

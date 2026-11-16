@@ -19,7 +19,7 @@ end function k2_from_surface_y
 !
 ! ********************************************* !
 subroutine sphere(k2_surface, y_surface)
-  use eos_mod, only: p_at_h, e_at_h
+  use eos_mod, only: pe_at_h, e_at_h
   use toolkit_mod, only: interp
   use para_mod, only: wp, SDIV, RDIV, MDIV, KAPPA, C, G, MSUN, KSCALE, &
                       s_gp, s_pwr, s_e, r_e, mphi_r, &
@@ -61,7 +61,7 @@ subroutine sphere(k2_surface, y_surface)
           call interp(r_is_gp,     nu_gp, RDIV, r_is_s,     nu_s)
           call interp(r_is_gp,    e_d_gp, RDIV, r_is_s,      e_s)
       else
-          e_s      = 1.e-3_wp*(C*C*KSCALE)
+          e_s = e_at_h(enthalpy_min)
           lambda_s = 2._wp * log( 1._wp + m_final / (2._wp*r_is_s) )
           nu_s     = log( (1._wp - m_final / (2._wp*r_is_s)) / (1._wp + m_final / (2._wp * r_is_s) ) )
       endif
@@ -90,13 +90,7 @@ subroutine sphere(k2_surface, y_surface)
     write(unit,*) "test"
     do s = 1, SDIV
         do m = 1, MDIV
-          if ( enthalpy(s,m) <= enthalpy_min ) then
-            pressure(s,m) = 0._wp
-            energy(s,m) = 0._wp
-          else
-            pressure(s,m) = p_at_h(enthalpy(s,m))
-            energy  (s,m) = e_at_h(enthalpy(s,m))
-          endif
+          call pe_at_h(enthalpy(s,m), pressure(s,m), energy(s,m))
           ! no info on pressure, enthalpy, and rho_0 yet; only to check energy
           write(unit,"(99es27.17)") s_gp(s), mu(m), alpha(s,m), gama(s,m), rho(s,m), ww(s,m) * (C/sqrt(kappa)), & ! 1-6
             pressure(s,m)/KSCALE, energy(s,m)/(C*C*KSCALE), enthalpy(s,m), 0._wp, & ! 7-10
@@ -113,16 +107,17 @@ end subroutine sphere
 !              TOV
 ! *****************************
 subroutine TOV(i_check, r_is_gp, lambda_gp, nu_gp, e_d_gp, &
-    r_is_final, r_final, m_final, k2, y_surface)
+    r_is_final, r_final, m_final, k2, y_surface, surface_correction)
 
-    use eos_mod, only: h_at_p, p_at_e, e_at_p, n0_at_e
+    use eos_mod, only: h_at_p, p_at_e, e_at_p, n0_at_e, eos_pressure_surface
     use para_mod, only: wp, RDIV, KAPPA, C, KSCALE, MB, &
-                        e_surface, p_surface, p_center, e_center, pi
+                        p_center, e_center, pi, enthalpy_min
     integer, intent(in) :: i_check
     integer :: i
     real(wp), intent(inout) :: r_is_final
     real(wp), intent(out) :: r_final, m_final, k2
     real(wp), intent(out), optional :: y_surface
+    real(wp), intent(out), optional :: surface_correction
     real(wp), intent(out), dimension(RDIV) :: r_is_gp, lambda_gp, e_d_gp
     real(wp), intent(out), dimension(RDIV) :: nu_gp
     real(wp), dimension(RDIV) :: r_gp, m_gp
@@ -155,8 +150,7 @@ subroutine TOV(i_check, r_is_gp, lambda_gp, nu_gp, e_d_gp, &
     e_d_gp(1)    = e_center
 
     i = 2
-    !write(*,"(4es15.6)") r, m, p, h, p_surface; stop
-    do while(p >= p_surface)
+    do while(p > eos_pressure_surface)
       e_d = e_at_p(p)
 
       if (i_check == 3 .and. r_is > r_is_check .and. i < rdiv) then
@@ -170,9 +164,7 @@ subroutine TOV(i_check, r_is_gp, lambda_gp, nu_gp, e_d_gp, &
       r_is_final = r_is
       r_final = r
       m_final = m
-      ! a finite surface density shifts y by -4 pi R^3 e/M
       y_final = y
-      if (m > 0._wp) y_final = y - 4*pi*r**3*e_d/m
 
       a1 = dr_dr_is(r_is, r, m)
       b1 = dm_dr_is(r_is, r, m, p)
@@ -210,6 +202,7 @@ subroutine TOV(i_check, r_is_gp, lambda_gp, nu_gp, e_d_gp, &
     cc = m_final/r_final
     k2 = k2_from_surface_y(cc, y_final)
     if (present(y_surface)) y_surface = y_final
+    if (present(surface_correction)) surface_correction = 0._wp
 
 
     ! Rescale r_is and compute lambda, nu
@@ -231,13 +224,9 @@ subroutine TOV(i_check, r_is_gp, lambda_gp, nu_gp, e_d_gp, &
           lambda_gp(i) = log(r_gp(i)/r_is_gp(i))
         endif
 
-        if(e_d_gp(i) < e_surface) then
-          hh = 0._wp
-        else
-          p = p_at_e(e_d_gp(i))
-          hh = h_at_p(p)
-          rho_0 = n0_at_e(e_d_gp(i))
-        endif
+        p = p_at_e(e_d_gp(i))
+        hh = h_at_p(p)-enthalpy_min
+        rho_0 = n0_at_e(e_d_gp(i))
         nu_gp(i) = nu_s - hh
         if ( e_d_gp(i)/(C*C*KSCALE) > 1.e16_wp ) stop " bug, L177 Sphere"
           write(988,"(99es18.9)") r_is_gp(i)*sqrt(KAPPA)/1.e5_wp, &
@@ -258,16 +247,12 @@ end subroutine TOV
 real(wp) function dm_dr_is(r_is,r,m,p)
 
   use eos_mod, only: e_at_p
-  use para_mod, only : p_surface,tov_rmin,e_center,pi
+  use para_mod, only : tov_rmin,e_center,pi
   implicit none
   real(wp), intent(in) :: r_is, r, m, p
   real(wp) :: e_d
 
-  if(p < p_surface) then
-      e_d = 0._wp
-  else
-      e_d = e_at_p(p)
-  endif
+  e_d = e_at_p(p)
   if(r_is < tov_rmin) then
       dm_dr_is=4*pi * e_center * r**2 * (1+4*pi*e_center*r**2/3)
   else
@@ -279,16 +264,12 @@ end function dm_dr_is
 real(wp) function dp_dr_is(r_is,r,m,p)
 
   use eos_mod, only: e_at_p
-  use para_mod, only : p_surface,tov_rmin,e_center,pi
+  use para_mod, only : tov_rmin,e_center,pi
   implicit none
   real(wp), intent(in) :: r_is, r, m, p
   real(wp) :: e_d
 
-  if(p<p_surface) then
-    e_d = 0._wp
-  else
-    e_d = e_at_p(p)
-  endif
+  e_d = e_at_p(p)
   if(r_is < tov_rmin) then
     dp_dr_is=-4*pi*(e_center+p)*(e_center+3*p)*r*(1+4*e_center*r**2/3)/3
   else
@@ -314,26 +295,18 @@ end function dr_dr_is
 ! d(r H'/H)/dr_is of the static l=2 even-parity perturbation (Hinderer 2008)
 real(wp) function dy_dr_is(r_is,r,m,p,y)
 
-  use ad_mod, only: dual, dual_var
-  use eos_mod, only: e_at_p, p_at_e_dual
-  use para_mod, only : p_surface,tov_rmin,pi
+  use eos_mod, only: e_at_p
+  use para_mod, only : tov_rmin,pi
   implicit none
   real(wp), intent(in) :: r_is, r, m, p, y
-  real(wp) :: e_d, matter, grr
-  type(dual) :: p_dual
+  real(wp) :: e_d, matter, grr, response
 
   if(r_is < tov_rmin) then
     dy_dr_is = 0._wp
     return
   endif
-  if(p < p_surface) then
-    e_d = 0._wp
-    matter = 9*p
-  else
-    e_d = e_at_p(p)
-    p_dual = p_at_e_dual(dual_var(e_d))
-    matter = 5*e_d + 9*p + (e_d+p)/p_dual%der
-  endif
+  e_d = e_at_p(p, density_response=response)
+  matter = 5*e_d + 9*p + response
   grr = 1._wp/(1._wp-2._wp*m/r)
   dy_dr_is = -( y*y + y*grr*(1+4*pi*r*r*(p-e_d)) + grr*(4*pi*r*r*matter-6) &
       - 4*(grr*(m+4*pi*r**3*p)/r)**2 ) / r * dr_dr_is(r_is,r,m)

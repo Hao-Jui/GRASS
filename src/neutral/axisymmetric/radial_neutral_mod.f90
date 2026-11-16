@@ -183,12 +183,12 @@ contains
       if (norm_u <= 0._wp) return
       root_g = sqrt(-(point%g(1,1)*point%g(4,4)-point%g(1,4)**2)*point%g(2,2)*point%g(3,3))
       log_h = max(x(4*nb+i), enthalpy_min)
-      call pe_at_h(log_h, pres, ep)
+      call pe_at_h(log_h, pres, ep, number_response=dn_dH)
       pressure_dual = p_at_e_dual(dual_var(ep))
       cs2 = pressure_dual%der
       n0 = n0_at_e(ep)*MB*KSCALE*C**2
-      if (.not. ieee_is_finite(cs2) .or. cs2 <= 0._wp .or. .not. ieee_is_finite(n0)) return
-      dn_dH = n0/cs2
+      if (.not. all(ieee_is_finite([cs2,n0,dn_dH])) .or. cs2 < 0._wp) return
+      dn_dH = dn_dH*MB*KSCALE*C**2
       h = exp(log_h)
       dH_dr = -0.5_wp*(slope(i,1)+slope(i,2))*ds_dr
       background = 0._wp
@@ -204,7 +204,9 @@ contains
       if (row_status /= NEUTRAL_OK) return
       integrand(i,1) = real(rows(3), wp)*u(1)*root_g/ds_dr
       if (present(euler_row)) euler_row(i) = real(rows(5), wp)
-      if (present(baryon_ratio)) baryon_ratio(i) = real(rows(3), wp)/n0
+      if (present(baryon_ratio)) then
+        if (n0 > 0._wp) baryon_ratio(i) = real(rows(3), wp)/n0
+      end if
     end do
     call integrate_profiles(s_gp(1:n_fluid), integrand, result)
     R_d = 4._wp*PI*sqrt(KAPPA)*C**2/G*result(1)

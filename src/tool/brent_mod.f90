@@ -17,7 +17,7 @@ module brent_mod
 
 contains
 
-subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value, f, small_guess, logfile)
+subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value, f, small_guess, logfile, relative_tol)
   use, intrinsic :: ieee_arithmetic, only: ieee_is_nan
   implicit none
 
@@ -26,6 +26,7 @@ subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value, f, small
   procedure(brent_func) :: f
   real(wp), intent(in), optional :: small_guess
   character(*), intent(in), optional :: logfile
+  real(wp), intent(in), optional :: relative_tol
 
   real(wp) :: a, b, c, d, e, fa, fb, fc, p, q, r, s, xm, tol1, x0
   integer  :: iter
@@ -104,6 +105,7 @@ subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value, f, small
     end if
 
     tol1 = 2.0_wp * ZEPS * abs(b) + 0.5_wp * tol
+    if (present(relative_tol)) tol1 = 2.0_wp * relative_tol * abs(b) + 0.5_wp * tol
     xm = 0.5_wp * (c - b)
 
     ! Convergence: bracket width or residual below tolerance

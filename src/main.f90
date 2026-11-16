@@ -1,13 +1,13 @@
 program grass
   use iso_fortran_env, only: error_unit
-  use eos_mod, only: loadEos
+  use eos_mod, only: loadEos, eos_energy_surface
   use grid_mod, only: make_grid, GridTrig
   use shoot_mod, only: shoot_v2
   use toolkit_mod, only: debug_mod_bessel
   use para_mod, only: wp, initialize_theory, angular_collocation, run_task, &
                       has_scalar, mphi_goal, scalarton, B_goal, &
                       solver_type, A_diff, lambda1, lambda2, &
-                      s_gp, SDIV, MDIV, s_pwr, e_surface, C, KSCALE
+                      s_gp, SDIV, MDIV, s_pwr, C, KSCALE
   use constrain_mod, only: hamiltonian
   use starting_model_mod, only: initialize_starting_model
   use MRcurve_mod, only: MRcurve
@@ -50,7 +50,7 @@ program grass
 
   write(*,fmt="(A18,es18.9)",Advance='NO') " Outer boundary:", (s_gp(SDIV-1) / ( 1._wp - s_gp(SDIV-1) ))**s_pwr
   write(*,"(A18,i0,A,i0)") "Resolution: ", SDIV, " x ", MDIV
-  write(*,"(A18,es18.9)") "Surface eps:", e_surface / (C*C*KSCALE)
+  write(*,"(A18,es18.9)") "Surface eps:", eos_energy_surface / (C*C*KSCALE)
   
   !call debug_mod_bessel; stop "debug_mod_bessel output written"
   

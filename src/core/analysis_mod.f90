@@ -435,7 +435,7 @@ end subroutine solution_properties
 subroutine prepare_common_data(rho_0, gama_mu_0, rho_mu_0, ww_mu_0, gama_mu_1, rho_mu_1, sphi_mu_0, use_scalar)
   use eos_mod, only: n0_at_e
   use para_mod, only: wp, SDIV, MDIV, has_scalar, &
-                      gama, rho, ww, sphi, energy, e_surface, MB, KSCALE, C
+                      gama, rho, ww, sphi, energy, MB, KSCALE, C
   implicit none
   real(wp), dimension(SDIV,MDIV), intent(out) :: rho_0
   real(wp), dimension(SDIV), intent(out) :: gama_mu_0, rho_mu_0, ww_mu_0, gama_mu_1, rho_mu_1, sphi_mu_0
@@ -455,12 +455,8 @@ subroutine prepare_common_data(rho_0, gama_mu_0, rho_mu_0, ww_mu_0, gama_mu_1, r
     integer :: s_, m_
     real(wp) :: n0_val
     do m_ = 1, MDIV; do s_ = 1, SDIV
-        if (energy(s_,m_) > e_surface) then
-          n0_val = n0_at_e(energy(s_,m_))
-          rho_0(s_,m_) = n0_val * MB * KSCALE * C**2
-        else
-          rho_0(s_,m_) = 0.0_wp
-        end if
+        n0_val = n0_at_e(energy(s_,m_))
+        rho_0(s_,m_) = n0_val * MB * KSCALE * C**2
     end do; end do
   end block
 end subroutine prepare_common_data

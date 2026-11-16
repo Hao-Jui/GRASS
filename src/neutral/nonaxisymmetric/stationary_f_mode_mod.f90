@@ -75,7 +75,7 @@ contains
     real(wp), allocatable :: norm_error(:,:)
     real(wp) :: q(4,6), hj(6), lj(6), uj(3), coefficient(2,2,6), zero(6), hh, tt
     real(wp) :: sn, norm_u, log_h, theta_factor, estimated_bytes, projected_surface
-    real(wp) :: ep_floor, p_floor, ep_center, p_center, value, rhs_norm
+    real(wp) :: ep_surface, p_surface, ep_center, p_center, value, rhs_norm, response
     real(wp) :: eq_sum(4,4), eq_norm(4,4), gscale(4)
     complex(wp) :: equations(4,4), velocity(4)
     integer, allocatable :: piv(:)
@@ -98,10 +98,10 @@ contains
     if (min(j_max, k_max) < 0 .or. j_max > 8 .or. k_max > 4) return
     result%message = 'Surface density discontinuities and phase transitions require interface terms'
     if (n_PT > 0) return
-    call pe_at_h(enthalpy_min, p_floor, ep_floor)
+    call pe_at_h(enthalpy_min, p_surface, ep_surface)
     call pe_at_h(h_center, p_center, ep_center)
     if (ep_center <= 0._wp) return
-    result%surface_density_fraction = ep_floor/ep_center
+    result%surface_density_fraction = ep_surface/ep_center
     if (result%surface_density_fraction > neutral_surface_density_tol) return
     n = 2*(n_s-2)*n_mu
     np = n_s*n_mu
@@ -124,20 +124,21 @@ contains
     do j = 1, n_mu
       sn = sqrt(1._wp-result%mu(j)**2)
       do i = 2, n_s-1
+        response = 0._wp
         q = potentials(:,:,i,j)
         norm_u = exp(q(1,1)+q(2,1))-result%r(i)**2*sn**2*exp(q(1,1)-q(2,1))*(Omega_e-q(4,1))**2
         ! Uniform-rotation first integral preserves the oblate surface and EOS support.
         if (result%r(i) <= r_e .and. norm_u > 0._wp) then
           log_h = uniform_background_enthalpy(result%r(i), result%mu(j), q(:,1))
           if (log_h > enthalpy_min) then
-            call pe_at_h(log_h, p(i,j), e(i,j))
+            call pe_at_h(log_h, p(i,j), e(i,j), density_response=response)
             p_dual = p_at_e_dual(dual_var(e(i,j)))
             cs2(i,j) = p_dual%der
             result%support(i,j) = log_h
           end if
         end if
         call prepare_stationary_point(result%r(i), result%mu(j), q, Omega_e, m_mode, e(i,j), p(i,j), &
-          cs2(i,j), points(i,j), status)
+          cs2(i,j), points(i,j), status, density_response=response)
         if (status /= NEUTRAL_OK) then
           result%status = status
           return
@@ -274,7 +275,7 @@ contains
       equation_r(:,:), equation_theta(:,:), equation_phi(:,:), &
       combined_r(:), combined_theta(:), combined_phi(:)
     real(wp), allocatable :: nodes(:,:), node_jets(:,:,:,:), node_e(:,:), node_p(:,:), node_cs2(:,:), &
-      node_volume(:,:)
+      node_volume(:,:), node_response(:,:)
     real(wp) :: q(4,6), hj(6), lj(6), uj(6), x, rr, hh, tt, sn
     real(wp) :: ep, pres, c2, local_euler
     complex(wp) :: equations(4,4), velocity(4)
@@ -297,7 +298,8 @@ contains
       call field_jets(L_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
       L_jets(:,:,:,k) = jets
     end do
-    call surface_fitted_quadrature(s, mu, wm, potentials, nodes, node_jets, node_e, node_p, node_cs2, node_volume)
+    call surface_fitted_quadrature(s, mu, wm, potentials, nodes, node_jets, node_e, node_p, node_cs2, node_volume, &
+      density_response=node_response)
     do j = 1, nm
       sn = sqrt(1._wp-mu(j)**2)
       do i = 1, ns+1
@@ -308,7 +310,8 @@ contains
         ep = node_e(i,j)
         pres = node_p(i,j)
         c2 = node_cs2(i,j)
-        call prepare_stationary_point(rr, mu(j), q, Omega_e, m_mode, ep, pres, c2, point, status)
+        call prepare_stationary_point(rr, mu(j), q, Omega_e, m_mode, ep, pres, c2, point, status, &
+          surface=i == ns+1, density_response=node_response(i,j))
         mode%status = status
         if (status /= NEUTRAL_OK) return
         if (i <= ns) then
@@ -361,8 +364,8 @@ contains
       vr, vtheta, vphi, huu, trace_h, energy_matrix, gram, status)
     mode%status = status
     if (status /= NEUTRAL_OK) return
-    ! C33 weights (e+P) and (e+P)/cs² vanish at a cold surface, so impose Delta ln h = 0
-    ! as Galerkin rows against the angular trial factors.
+    ! The surface is outside the Gauss volume nodes. Impose Delta ln h = 0
+    ! as Galerkin rows against the angular trial factors, including the Gamma=2 limit.
     call make_trial_functions(m_mode, 0, k_max, [1._wp], mu, surface_trials, status)
     mode%status = status
     if (status /= NEUTRAL_OK) return
@@ -387,9 +390,9 @@ contains
   ! Surface-fitted quadrature of the uniformly rotating fluid: on each ray mu(j) the surface s_*
   ! where the first integral reaches enthalpy_min, Gauss-Legendre nodes x(i,j) = s_* gx(i) for
   ! i <= size(s) and the surface node x(size(s)+1,j) = s_*; interpolated background jets q, EOS state
-  ! at the first-integral enthalpy (log_enthalpy, floored at enthalpy_min) and volume weights
+  ! at the first-integral enthalpy (log_enthalpy, bounded below by the surface) and volume weights
   ! (northern half, azimuth included).
-  subroutine surface_fitted_quadrature(s, mu, wm, potentials, x, q, e, p, cs2, volume, log_enthalpy)
+  subroutine surface_fitted_quadrature(s, mu, wm, potentials, x, q, e, p, cs2, volume, log_enthalpy, density_response)
     use para_mod, only: r_e, Omega_e, enthalpy_min
     use toolkit_mod, only: interp
     use brent_mod, only: brent_core
@@ -398,6 +401,7 @@ contains
     real(wp), intent(in) :: s(:), mu(:), wm(:), potentials(:,:,:,:)
     real(wp), allocatable, intent(out) :: x(:,:), q(:,:,:,:), e(:,:), p(:,:), cs2(:,:), volume(:,:)
     real(wp), allocatable, intent(out), optional :: log_enthalpy(:,:)
+    real(wp), allocatable, intent(out), optional :: density_response(:,:)
     type(dual) :: p_dual
     real(wp), allocatable :: gx(:), gw(:)
     real(wp) :: s_surface, rr, log_h, guess
@@ -407,6 +411,7 @@ contains
     nm = size(mu)
     allocate(gx(ns), gw(ns), x(ns+1,nm), q(4,6,ns+1,nm), e(ns+1,nm), p(ns+1,nm), cs2(ns+1,nm), volume(ns,nm))
     if (present(log_enthalpy)) allocate(log_enthalpy(ns+1,nm))
+    if (present(density_response)) allocate(density_response(ns+1,nm))
     call gauss_legendre(ns, gx, gw)
     do j = 1, nm
       last_fluid = 1
@@ -427,8 +432,13 @@ contains
           end do
         end do
         log_h = max(enthalpy_min, uniform_background_enthalpy(rr, mu(j), q(:,1,i,j)))
+        if (i == ns+1) log_h = enthalpy_min
         if (present(log_enthalpy)) log_enthalpy(i,j) = log_h
-        call pe_at_h(log_h, p(i,j), e(i,j))
+        if (present(density_response)) then
+          call pe_at_h(log_h, p(i,j), e(i,j), density_response=density_response(i,j))
+        else
+          call pe_at_h(log_h, p(i,j), e(i,j))
+        end if
         p_dual = p_at_e_dual(dual_var(e(i,j)))
         cs2(i,j) = p_dual%der
         if (i <= ns) volume(i,j) = 2._wp*acos(-1._wp)*exp(q(1,1,i,j)+2._wp*q(3,1,i,j))*rr**2* &
@@ -559,7 +569,7 @@ contains
     real(wp), allocatable :: rhs(:,:), h_jets(:,:,:), K_jets(:,:,:), y(:), areal_r(:)
     real(wp), allocatable :: radial_jets(:,:,:)
     real(wp) :: zero(6), ep, pres, c2, log_h, hh, tt, gscale(4), volume, volume_sum, sn, stellar_mass, radius
-    real(wp) :: sum_eq(4,4), amp, factor, estimated_bytes, source_weight
+    real(wp) :: sum_eq(4,4), amp, factor, estimated_bytes, source_weight, response
     real(wp) :: full_jets(6,6)
     complex(wp) :: equations(4,4), velocity(4)
     integer :: n_s, n_mu, n, nf, kind, pair, radial_reach, band, status, i, j, k, idx, interior_end, surface_node
@@ -606,19 +616,23 @@ contains
     zero = 0._wp; trial_jets = 0._wp
     do j = 1, n_mu
       do i = 2, n_s
-        ep = 0._wp; pres = 0._wp; c2 = 0._wp
+        ep = 0._wp; pres = 0._wp; c2 = 0._wp; response = 0._wp
         if (result%r(i) < r_e) then
           log_h = uniform_background_enthalpy(result%r(i), result%mu(j), potentials(:,1,i,j))
-          ! Background noise can make the aligned surface node vacuum; it carries the lowest fluid state.
-          if (abs(s(i)-0.5_wp) < 1.e-4_wp*(s(2)-s(1))) log_h = max(log_h, nearest(enthalpy_min, 1._wp))
           if (log_h > enthalpy_min) then
-            call pe_at_h(log_h, pres, ep)
+            call pe_at_h(log_h, pres, ep, density_response=response)
             p_dual = p_at_e_dual(dual_var(ep))
             c2 = p_dual%der
           end if
         end if
+        ! The aligned endpoint carries the shared one-sided fluid response, even at zero density.
+        if (abs(s(i)-0.5_wp) < 1.e-4_wp*(s(2)-s(1))) then
+          call pe_at_h(enthalpy_min, pres, ep, density_response=response)
+          c2 = 0._wp
+        end if
         call prepare_stationary_point(result%r(i), result%mu(j), potentials(:,:,i,j), 0._wp, 2, ep, pres, &
-          c2, points(i,j), status, static_tide=.true.)
+          c2, points(i,j), status, static_tide=.true., &
+          surface=abs(s(i)-0.5_wp) < 1.e-4_wp*(s(2)-s(1)), density_response=response)
         if (status /= NEUTRAL_OK) then
           result%status = status
           return

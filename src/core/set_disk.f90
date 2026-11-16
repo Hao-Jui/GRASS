@@ -1,6 +1,6 @@
 subroutine set_disk(r_eq)
   use, intrinsic :: ieee_arithmetic, only: ieee_is_nan
-  use eos_mod, only: p_at_h, e_at_h
+  use eos_mod, only: pe_at_h
   use toolkit_mod, only: interp
   use para_mod, only: wp, SDIV, MDIV, res, s_pwr, &
                       s_gp, mu, s_inner, j_disk, &
@@ -36,15 +36,13 @@ subroutine set_disk(r_eq)
           ! u_phi here is actually u_phi / r_e
           tmp = (ww(s,m)-w_0)**2 / exp(rho(s,m)+gama(s,m)) - exp(rho(s,m)-gama(s,m)) / m1 / r_h**2
           hh  = tmp / ( (ww_in-w_0)**2 / exp(rho_in+gama_in) - exp(rho_in-gama_in) / r_in**2 )
-          enthalpy (s,m) = log( sqrt(hh) )
+          enthalpy (s,m) = enthalpy_min + log( sqrt(hh) )
 
-          if ( (enthalpy(s,m) < 0._wp) .or. ieee_is_nan(enthalpy(s,m)) ) then
+          if ( (enthalpy(s,m) < enthalpy_min) .or. ieee_is_nan(enthalpy(s,m)) ) then
             enthalpy(s,m) = enthalpy_min
           endif
 
           if ( enthalpy(s,m) <= enthalpy_min ) then
-            pressure(s,m) = 0._wp
-            energy  (s,m) = 0._wp
             velocity_sq(s,m) = 0._wp
             omg(s,m) = 0._wp
           else
@@ -55,10 +53,9 @@ subroutine set_disk(r_eq)
             if ( velocity_sq(s,m) > 1._wp .or. velocity_sq(s,m) < 0._wp ) velocity_sq(s,m) = 0._wp
 
             omg(s,m) = ww(s,m) + exp(rho(s,m)) * sqrt( velocity_sq(s,m) / m1 ) / r_h
-            pressure(s,m) = p_at_h( enthalpy(s,m) )
-            energy  (s,m) = e_at_h( enthalpy(s,m) )
             !if ( m==1 ) write(*,"(10es15.6)") u_phi, velocity_sq(s,1), omg(s,1)
           endif
+          call pe_at_h(enthalpy(s,m), pressure(s,m), energy(s,m))
       enddo
       if ( enthalpy(s,1) > enthalpy_min ) then 
           set = .true.

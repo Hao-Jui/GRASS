@@ -13,6 +13,7 @@ module stationary_metric_mod
     real(wp) :: dgi(4,4,4), connection(4,4,4)
     real(wp) :: u(4), uc(4), grad_log_ut(4), e, p, cs2, sigma_ut
     real(wp) :: density_response_weight = 1._wp
+    real(wp) :: density_response = 0._wp
     real(wp) :: mu
     real(wp) :: euler_lu(4,4)
     real(wp) :: h_basis_tt, dh_basis_tt(4), ddh_basis_tt(4,4)
@@ -20,16 +21,19 @@ module stationary_metric_mod
     integer :: euler_piv(4)
     integer :: m_mode = 0
     logical :: static_tide = .false.
+    logical :: fluid = .false.
   end type stationary_point
 
 contains
 
-  subroutine prepare_stationary_point(r, mu, potentials, Omega, m_mode, e, p, cs2, point, status, static_tide)
+  subroutine prepare_stationary_point(r, mu, potentials, Omega, m_mode, e, p, cs2, point, status, &
+      static_tide, surface, density_response)
     real(wp), intent(in) :: r, mu, potentials(4,6), Omega, e, p, cs2
     integer, intent(in) :: m_mode
     type(stationary_point), intent(out) :: point
     integer, intent(out) :: status
-    logical, intent(in), optional :: static_tide
+    logical, intent(in), optional :: static_tide, surface
+    real(wp), intent(in), optional :: density_response
     real(wp) :: log_grad(4), du_cov(4,4), rt, rp, qt, qp
     real(wp) :: norm_u, scale, dlog_grad(4,4), dR(4), inverse(4,4), scaled_matrix(4,4)
     integer :: a, b, c, info
@@ -49,8 +53,13 @@ contains
     call prepare_point_geometry(r, mu, potentials, point)
     point%e = e; point%p = p; point%cs2 = cs2
     point%u = 0._wp; point%uc = 0._wp; point%grad_log_ut = 0._wp; point%sigma_ut = 0._wp
-    if (e+p > 0._wp) then
-      if (cs2 <= 0._wp) return
+    point%fluid = e+p > 0._wp
+    if (present(surface)) point%fluid = point%fluid .or. surface
+    if (e+p > 0._wp .and. cs2 <= 0._wp) return
+    if (e+p > 0._wp) point%density_response = (e+p)/cs2
+    if (present(density_response)) point%density_response = density_response
+    if (.not. ieee_is_finite(point%density_response) .or. point%density_response < 0._wp) return
+    if (point%fluid) then
       call circular_velocity(point%g, point%dg, Omega, norm_u, point%u, point%uc, log_grad)
       if (norm_u <= 0._wp) return
       if (point%static_tide) then
@@ -367,7 +376,7 @@ contains
     h_uu = real(dot_product(point%u, matmul(h, point%u)),wp)
     trace_h = real(sum(point%gi*h),wp)
     velocity = 0._wp; stress = 0._wp
-    if (point%e+point%p > 0._wp) then
+    if (point%fluid) then
       if (point%static_tide) then
         f = 0.5_wp*h_uu
         ! Spatial velocity vanishes; the temporal change enforces u.u=-1.
@@ -430,7 +439,7 @@ contains
         velocity(2:3) = ii*velocity(2:3)
       end if
       dp = (point%e+point%p)*f
-      de = dp/point%cs2
+      de = point%density_response*f
       if (point%static_tide) de = de*point%density_response_weight
       call trace_reversed_stress(point, de, dp, velocity, h, stress)
     end if

@@ -323,12 +323,8 @@ contains
       eos_idx_hint = 1
       do s = 1, s_active_max
         associate( h => enthalpy(s,m), p => pressure(s,m), e => energy(s,m) )
-        if (h > enthalpy_min) then
-          call pe_at_h(h, p, e, eos_idx_hint)  ! Hint carries forward within meridian m
-        else
-          h = enthalpy_min
-          eos_idx_hint = 1  ! Reset on invalid point to keep hint accurate
-        end if
+        if (.not. (h > enthalpy_min)) h = enthalpy_min
+        call pe_at_h(h, p, e, eos_idx_hint)  ! Hint carries forward within meridian m
         end associate
       end do
     end do

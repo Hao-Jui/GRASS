@@ -14,7 +14,7 @@ program test_tov_love
   real(wp), parameter :: compactness_ref(2) = [0.1460687094548638_wp, 1.8932588711522801e-2_wp]
   real(wp), parameter :: k2_ref(2) = [0.0738907404656207_wp, 0.2269636940437633_wp]
   real(wp), dimension(RDIV) :: r_is_gp, lambda_gp, nu_gp, e_d_gp
-  real(wp) :: r_is_final, r_final, m_final, k2
+  real(wp) :: r_is_final, r_final, m_final, k2, surface_correction
   integer :: model, run
 
   active_theory = THEORY_GR
@@ -25,9 +25,11 @@ program test_tov_love
     e_center = epsilon_bar(model)*C*C*KSCALE/(polytrope_density_unit*K_geo)
     p_center = p_at_e(e_center)
     do run = 1, 2
-      call TOV(run, r_is_gp, lambda_gp, nu_gp, e_d_gp, r_is_final, r_final, m_final, k2)
+      call TOV(run, r_is_gp, lambda_gp, nu_gp, e_d_gp, r_is_final, r_final, m_final, k2, &
+        surface_correction=surface_correction)
     enddo
-    write(*,"(A,2es24.15)") "compactness, k2:", m_final/r_final, k2
+    write(*,"(A,2es26.17)") "compactness, k2:", m_final/r_final, k2
+    write(*,'(A,ES26.17)') 'TOV surface correction: ',surface_correction
     call assert_rel_near("compactness", compactness_ref(model), m_final/r_final, 1.e-3_wp)
     call assert_rel_near("k2", k2_ref(model), k2, 1.e-3_wp)
   enddo
