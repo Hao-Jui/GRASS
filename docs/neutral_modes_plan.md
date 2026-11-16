@@ -89,7 +89,8 @@ responsible for equilibrium searches.
 
 Only `SHOOT_2D` with `FIX2="neutral"` calls `evaluate_neutral_constraint`.
 For this selection, `shoot_v2` first calls `require_neutral_solver`, which
-admits m=0 on generated polytrope tables and rejects unsupported theories, rotation laws and model
+admits m=0 on any table (warning when the table has stiffness jumps) and rejects unsupported
+theories, rotation laws and model
 families. Other shooting modes skip neutral preflight, reference handling,
 certification and neutral-specific equilibrium convergence settings.
 The neutral selection no longer falls through to the Kepler residual.

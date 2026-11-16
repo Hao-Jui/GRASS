@@ -12,14 +12,13 @@ cd "$work"
 for choice in 2d rp m0-trials; do
   "$executable" "$choice" > "$output" 2>&1
 done
-for choice in m0 rotation derivative; do
+for choice in rotation derivative; do
   if "$executable" "$choice" > "$output" 2>&1; then
     cat "$output"
     echo "FAIL: neutral refusal returned success: $choice"
     exit 1
   fi
   case "$choice" in
-    m0) expected='neutral: m=0 requires a generated polytrope table (neutral_N*); realistic EOS pending owner ruling' ;;
     rotation) expected='neutral: requires GR, uniform NS, m=0 or 2..5 and SHOOT_2D' ;;
     derivative) expected='deriv_m_field: MDIV must be at least 2' ;;
   esac

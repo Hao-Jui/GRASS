@@ -335,7 +335,6 @@ contains
     call load_state(seed); call rotation_solver
     call refusal('scalar-tensor theory', theory=.true.)
     call refusal('differential rotation law', law=.true.)
-    call refusal('realistic EOS table', table=.true.)
     call refusal('phase transition', transition=.true.)
     call refusal('non-finite background', nonfinite=.true.)
     call refusal('lost branch', overlap=.true.)
@@ -346,14 +345,13 @@ contains
     call load_state(seed); call rotation_solver
   end subroutine check_refusals
 
-  subroutine refusal(label, theory, law, table, transition, nonfinite, overlap, linear)
+  subroutine refusal(label, theory, law, transition, nonfinite, overlap, linear)
     character(len=*), intent(in) :: label
-    logical, intent(in), optional :: theory, law, table, transition, nonfinite, overlap, linear
+    logical, intent(in), optional :: theory, law, transition, nonfinite, overlap, linear
     real(wp) :: saved, tolerance, threshold, polar_reference(size(reference))
     tolerance = linear_tol; threshold = min_overlap
     if (present(theory)) active_theory = THEORY_ST
     if (present(law)) solver_type = 'const_j'
-    if (present(table)) eos_file = 'MPA1'
     if (present(transition)) n_PT = 1
     saved = enthalpy(5,5)
     if (present(nonfinite)) enthalpy(5,5) = ieee_value(1._wp, ieee_quiet_nan)

@@ -3,8 +3,7 @@ module radial_qnm_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, s_gp, PI
-  use neutral_result_mod, only: projected_mode, NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE, &
-    polytrope_table
+  use neutral_result_mod, only: projected_mode, NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
   use ope_eq_mod, only: deriv_s_and_ss_1d
   use toolkit_mod, only: integrate_profiles
   use stationary_metric_mod, only: stationary_point, linearized_ricci, trace_reversed_stress
@@ -63,7 +62,6 @@ contains
     status = NEUTRAL_BAD_INPUT
     if (present(odd_part)) odd_part = ieee_value(1._wp, ieee_quiet_nan)
     if (.not. radial_background(x, nf)) return
-    if (.not. polytrope_table()) return
     if (present(adiabatic_index)) then
       if (.not. ieee_is_finite(adiabatic_index) .or. adiabatic_index <= 1._wp) return
     end if

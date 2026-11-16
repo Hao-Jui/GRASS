@@ -23,6 +23,8 @@ module eos_mod
   real(wp), allocatable, save :: deriv_coeffs_work(:,:)
   real(wp), public, parameter :: eos_pressure_surface = 0._wp, eos_energy_surface = 0._wp
   real(wp), public, protected :: tail_gamma = 0._wp, tail_a = 1._wp, tail_k = 0._wp
+  ! Largest change of ln(dp/de) between adjacent table intervals; huge until a table is loaded.
+  real(wp), public, protected :: stiffness_jump = huge(1._wp)
   real(wp), save :: tail_surface_h = 0._wp, tail_join_e = 0._wp
   real(wp), parameter :: number_density_scale = MB*C*C*KSCALE
 
@@ -98,6 +100,17 @@ contains
       pt_buf(1:i) = pack(pt_buf(1:pt_count), pt_buf(1:pt_count) > skip+1)-skip
       pt_count = i
     end if
+
+    stiffness_jump = 0._wp
+    do i = 2, num_tab-1
+      dle = (log_p(i+1)-log_p(i))/(log_e(i+1)-log_e(i))*(log_e(i)-log_e(i-1))/(log_p(i)-log_p(i-1))
+      if (.not. dle > 0._wp) then
+        stiffness_jump = huge(1._wp)
+        exit
+      end if
+      stiffness_jump = max(stiffness_jump, abs(log(dle)))
+    end do
+    write(output_unit,'(A,ES12.4)') 'loadEos: largest adjacent change of ln(dp/de): ', stiffness_jump
 
     n_PT = pt_count
     if (n_PT > 0) then

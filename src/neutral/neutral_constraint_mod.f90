@@ -1,7 +1,7 @@
 module neutral_constraint_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_is_finite
   use precision_mod, only: wp
-  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, polytrope_table
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, smooth_eos_table
   use stationary_f_mode_mod, only: physical_mode, solve_stationary_f_mode, write_stationary_f_mode
   use axisymmetric_neutral_mod, only: axisymmetric_mode, solve_axisymmetric_neutral, displacement_trial_count, &
     embed_displacement_coefficients, write_axisymmetric_mode, M0_FD_EPS, M0_TRUE_RESIDUAL_TOL
@@ -25,8 +25,6 @@ contains
 
     status = NEUTRAL_BAD_INPUT
     if (neutral_m == 0) then
-      ! shortcut: generated polytrope tables only until the owner rules on realistic tables.
-      if (.not. polytrope_table()) return
       if (angular_collocation == COLLOCATION_UNI .or. MDIV < 5) return
     else if (neutral_m < 2 .or. neutral_m > 5) then
       return
@@ -59,8 +57,6 @@ contains
       write(error_unit,'(A)') 'neutral: requires GR, uniform NS, m=0 or 2..5 and SHOOT_2D'
       if (.not. trial_sizes_admitted()) write(error_unit,'(A)') &
         'neutral: trial sizes need 0 <= j_max, k_max <= 15'
-      if (neutral_m_request() == 0 .and. .not. polytrope_table()) write(error_unit,'(A)') &
-        'neutral: m=0 requires a generated polytrope table (neutral_N*); realistic EOS pending owner ruling'
     end select
     error stop 'Neutral constraint unavailable'
   end subroutine require_neutral_solver
@@ -134,6 +130,9 @@ contains
       neutral_point_tol
     if (neutral_m == 0) write(*,'(A,2ES14.5)') 'neutral: m=0 central tangent step, true metric residual tolerance: ', &
       M0_FD_EPS, M0_TRUE_RESIDUAL_TOL
+    if (neutral_m == 0 .and. .not. smooth_eos_table()) write(*,'(A)') &
+      'neutral: WARNING: EOS table has stiffness jumps (adjacent change of ln dp/de > 0.1); ' // &
+      'the m=0 residual loses accuracy on such tables'
     if (len_trim(neutral_reference_file) == 0) return
     open(newunit=unit, file=trim(neutral_reference_file), status='old', action='read', iostat=ios)
     if (ios /= 0) error stop 'neutral: cannot open continuation reference'

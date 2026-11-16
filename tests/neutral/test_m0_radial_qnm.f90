@@ -147,7 +147,6 @@ program test_m0_radial_qnm
   call refusal('scalar-tensor theory', theory=.true.)
   call refusal('non-finite state', finite=.true.)
   call refusal('phase transition', transition=.true.)
-  call refusal('non-polytrope table', table=.true.)
   call refusal('adiabatic index 1', index=.true.)
   call test_summary('m0_radial_qnm')
 
@@ -297,9 +296,9 @@ contains
     call assert_true('s = 0 fluid rows hold on the step-2b solution', max(euler, eos) <= defect_bar)
   end subroutine check_defects
 
-  subroutine refusal(label, rotating, omega, theory, finite, transition, table, index)
+  subroutine refusal(label, rotating, omega, theory, finite, transition, index)
     character(len=*), intent(in) :: label
-    logical, intent(in), optional :: rotating, omega, theory, finite, transition, table, index
+    logical, intent(in), optional :: rotating, omega, theory, finite, transition, index
     real(wp), allocatable :: probe(:)
     probe = x_root
     if (present(omega)) probe(5*nb+1:6*nb) = 1.e-3_wp
@@ -307,7 +306,6 @@ contains
     if (present(theory)) active_theory = THEORY_ST
     if (present(transition)) n_PT = 1
     if (present(rotating)) r_ratio = 0.9_wp
-    if (present(table)) eos_file = 'MPA1'
     if (present(index)) then
       call solve_radial_qnm(probe, values, vectors, xi, nodes, status, adiabatic_index=1._wp)
     else

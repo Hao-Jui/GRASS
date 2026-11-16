@@ -5,7 +5,7 @@ module neutral_result_mod
   integer, parameter, public :: NEUTRAL_OK = 0, NEUTRAL_BAD_INPUT = 1, &
     NEUTRAL_M0_DEFERRED = 2, NEUTRAL_NOT_READY = 3, NEUTRAL_LINEAR_FAILURE = 4, &
     NEUTRAL_BRANCH_LOST = 5, NEUTRAL_DEGENERATE = 6, NEUTRAL_COMPLEX_BRANCH = 7
-  public :: projected_mode, polytrope_table
+  public :: projected_mode, smooth_eos_table
 
   type projected_mode
     integer :: status = NEUTRAL_NOT_READY
@@ -19,8 +19,11 @@ module neutral_result_mod
 
 contains
 
-  logical function polytrope_table()
-    use para_mod, only: eos_file
-    polytrope_table = eos_file(1:min(9, len(eos_file))) == 'neutral_N'
-  end function polytrope_table
+  ! The m=0 solvers differentiate and project through c_s^2 and lose accuracy on a loaded table
+  ! whose dp/de changes by more than 10 % between adjacent intervals (a piecewise polytrope;
+  ! records/neutral/m0_rotating_realistic_diagnosis.md). Callers warn, they do not refuse.
+  logical function smooth_eos_table()
+    use eos_mod, only: stiffness_jump
+    smooth_eos_table = stiffness_jump <= 0.1_wp
+  end function smooth_eos_table
 end module neutral_result_mod
