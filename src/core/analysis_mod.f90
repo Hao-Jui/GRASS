@@ -14,16 +14,16 @@ subroutine mass_radius()
   integer :: s, j
   integer, dimension(MDIV) :: s_peak_idx
   real(wp) :: s1
-  real(wp), dimension(MDIV,8) :: mu_integrand_buffer
+  real(wp), dimension(MDIV,9) :: mu_integrand_buffer
   real(wp), dimension(SDIV) :: mass_weight, ang_weight, grad_weight
-  real(wp), dimension(SDIV) :: d_m, d_mp, d_j, d_t, d_ev, d_eg
+  real(wp), dimension(SDIV) :: d_mv, d_ev, d_eg
   real(wp), dimension(SDIV,MDIV) :: rho_0, dphi_s, dphi_m
-  real(wp), dimension(SDIV,MDIV,2) :: baryon_integrand
-  real(wp), dimension(MDIV,2) :: ray_integrals
-  real(wp), dimension(SDIV,5) :: integrand_buffer
-  real(wp), dimension(8) :: mu_results
-  real(wp), dimension(5) :: integral_results
-  real(wp), dimension(2) :: baryon_results
+  real(wp), dimension(SDIV,MDIV,6) :: ray_integrand
+  real(wp), dimension(MDIV,6) :: ray_integrals
+  real(wp), dimension(SDIV,2) :: integrand_buffer
+  real(wp), dimension(9) :: mu_results
+  real(wp), dimension(2) :: integral_results
+  real(wp), dimension(6) :: ray_results
   real(wp), dimension(MDIV) :: sqr1mmu2
   real(wp) :: j_local
   logical :: use_scalar ! local snapshot of the flag
@@ -66,6 +66,10 @@ subroutine mass_radius()
   call deriv_s_sub(sphi, dphi_s)
   call deriv_m_sub(sphi, dphi_m)
 
+  mass_weight = (s_gp(:)/(1.0_wp-s_gp(:)))**(3*s_pwr-1) / (1.0_wp-s_gp(:))**2 * real(s_pwr, wp)
+  ang_weight  = (s_gp(:)/(1.0_wp-s_gp(:)))**(4*s_pwr-1) / (1.0_wp-s_gp(:))**2 * real(s_pwr, wp)
+  grad_weight = (s_gp(:)/(1.0_wp-s_gp(:)))**(s_pwr-1) / (1.0_wp-s_gp(:))**2 * real(s_pwr, wp) / r_e**2
+
   do s = 1, SDIV
     block
       real(wp), dimension(MDIV) :: acoup, acoup3, acoup4, vphi, vel_safe, e2ag, e_mr, ehgr, invlf, sqrlf, mask_sphi
@@ -88,10 +92,11 @@ subroutine mass_radius()
       mask_sphi = merge(1.0_wp, 0.0_wp, &
                        (abs(sphi_t(:,s)) < 1.0e-4_wp) .and. (s <= s_peak_idx(:)))
 
+      ! Matter columns 1-6 vanish outside the fluid; the scalar columns 7-9 fill the exterior.
       mu_integrand_buffer(:,1) = e2ag * &
                                 ( ( ( energy_t(:,s) + pressure_t(:,s) ) * acoup4 * invlf ) * &
                                   ( 1.0_wp + vel_safe + 2.0_wp * sqrlf * s1 * sqr1mmu2 * r_e * ww_t(:,s) * e_mr ) &
-                                  + 2.0_wp*pressure_t(:,s) * acoup4 - vphi / (2.0_wp*pi) )
+                                  + 2.0_wp*pressure_t(:,s) * acoup4 )
       mu_integrand_buffer(:,2) = ehgr * rho_0_t(:,s) * acoup3 / sqrt(1.0_wp-vel_safe)
       ! Jordan-frame proper energy (A^3); A^4 would count the scalar coupling as matter.
       mu_integrand_buffer(:,3) = ehgr * energy_t(:,s) * acoup3 / sqrt(1.0_wp-vel_safe)
@@ -105,45 +110,34 @@ subroutine mass_radius()
       mu_integrand_buffer(:,8) = exp((gama_t(:,s) - rho_t(:,s))/2.0_wp) * &
                                 ((s_gp(s)*(1.0_wp-s_gp(s))/real(s_pwr, wp) * dphi_s(s,:))**2 + &
                                  (1.0_wp - mu**2) * dphi_m(s,:)**2) / (8.0_wp*pi)
-      call integrate_profiles(mu, mu_integrand_buffer, mu_results)
-      baryon_integrand(s,:,1) = mu_integrand_buffer(:,2)
-      baryon_integrand(s,:,2) = mu_integrand_buffer(:,6)
-      d_m(s)  = mu_results(1)
-      d_mp(s) = mu_results(3)
-      d_j(s)  = mu_results(4)
-      d_t(s)  = mu_results(5)
+      ! Scalar potential part of the mass integrand.
+      mu_integrand_buffer(:,9) = - e2ag * vphi / (2.0_wp*pi)
+      call integrate_profiles(mu, mu_integrand_buffer(:,7:9), mu_results(7:9))
+      ray_integrand(s,:,1:3) = mass_weight(s) * mu_integrand_buffer(:,1:3)
+      ray_integrand(s,:,4:5) = ang_weight(s) * mu_integrand_buffer(:,4:5)
+      ray_integrand(s,:,6) = mass_weight(s) * mu_integrand_buffer(:,6)
       d_ev(s) = mu_results(7)
       d_eg(s) = mu_results(8)
+      d_mv(s) = mu_results(9)
     end block
   enddo
 
-  mass_weight = (s_gp(:)/(1.0_wp-s_gp(:)))**(3*s_pwr-1) / (1.0_wp-s_gp(:))**2 * real(s_pwr, wp)
-  ang_weight  = (s_gp(:)/(1.0_wp-s_gp(:)))**(4*s_pwr-1) / (1.0_wp-s_gp(:))**2 * real(s_pwr, wp)
-  grad_weight = (s_gp(:)/(1.0_wp-s_gp(:)))**(s_pwr-1) / (1.0_wp-s_gp(:))**2 * real(s_pwr, wp) / r_e**2
-
-  integrand_buffer(:,1) = mass_weight * d_m(:)
-  integrand_buffer(:,2) = mass_weight * d_mp(:)
-  integrand_buffer(:,3) = ang_weight  * d_j(:)
-  integrand_buffer(:,4) = ang_weight  * d_t(:)
-  integrand_buffer(:,5) = mass_weight * d_ev(:) + grad_weight * d_eg(:)
+  integrand_buffer(:,1) = mass_weight * d_mv(:)
+  integrand_buffer(:,2) = mass_weight * d_ev(:) + grad_weight * d_eg(:)
 
   call integrate_profiles(s_gp, integrand_buffer, integral_results)
 
-  ! Baryon masses: radial quadrature along each ray ends at the stellar surface, then mu.
-  do j = 1, MDIV
-    baryon_integrand(:,j,1) = mass_weight * baryon_integrand(:,j,1)
-    baryon_integrand(:,j,2) = mass_weight * baryon_integrand(:,j,2)
-  end do
-  call surface_truncated_integrals(baryon_integrand, rho_0 > 0.0_wp, ray_integrals)
-  call integrate_profiles(mu, ray_integrals, baryon_results)
+  ! Matter integrals: radial quadrature along each ray ends at the stellar surface, then mu.
+  call surface_truncated_integrals(ray_integrand, rho_0 > 0.0_wp, ray_integrals)
+  call integrate_profiles(mu, ray_integrals, ray_results)
 
-  Mass    = integral_results(1) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
-  mass_0  = baryon_results(1) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
-  mass_s  = baryon_results(2) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
+  Mass    = (ray_results(1) + integral_results(1)) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
+  mass_0  = ray_results(2) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
+  mass_s  = ray_results(6) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
   ! Proper (non-gravitational) energy for |W| = M_p + T - M: matter plus scalar field.
-  mass_p  = (integral_results(2) + integral_results(5)) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
-  j_local = integral_results(3) * 4.0_wp * pi * kappa * C**3 * r_e**4 / G
-  T_kin   = integral_results(4) * 2.0_wp * pi * sqrt(kappa) * C**2 * r_e**4 / G
+  mass_p  = (ray_results(3) + integral_results(2)) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
+  j_local = ray_results(4) * 4.0_wp * pi * kappa * C**3 * r_e**4 / G
+  T_kin   = ray_results(5) * 2.0_wp * pi * sqrt(kappa) * C**2 * r_e**4 / G
   Omega_K = Kepler()
 
   ang_mom = j_local * C / (G*MSUN**2)
