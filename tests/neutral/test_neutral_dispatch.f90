@@ -34,8 +34,10 @@ program test_neutral_dispatch
     if (neutral_request_status()/=NEUTRAL_OK) error stop 'm=0 trial sizes within the solver limit refused'
     neutral_k_max = 16
     if (neutral_request_status()/=NEUTRAL_BAD_INPUT) error stop 'm=0 trial sizes beyond the solver limit accepted'
-    neutral_m = 2; neutral_k_max = 4
+    neutral_m = 2
     if (neutral_request_status()/=NEUTRAL_BAD_INPUT) error stop 'm=2 trial sizes beyond the solver limit accepted'
+    neutral_k_max = 15
+    if (neutral_request_status()/=NEUTRAL_OK) error stop 'm=2 trial sizes within the solver limit refused'
     stop
   case ('m0')
     neutral_m = 0

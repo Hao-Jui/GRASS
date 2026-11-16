@@ -95,7 +95,7 @@ contains
     if (.not. all(ieee_is_finite(reference_coefficients))) return
     if (n_s < 9 .or. n_mu < 2 .or. s_pwr /= 1) return
     if (r_e <= 0._wp .or. Omega_e <= 0._wp) return
-    if (min(j_max, k_max) < 0 .or. j_max > 8 .or. k_max > 4) return
+    if (min(j_max, k_max) < 0 .or. max(j_max, k_max) > 16) return
     result%message = 'Surface density discontinuities and phase transitions require interface terms'
     if (n_PT > 0) return
     call pe_at_h(enthalpy_min, p_surface, ep_surface)

@@ -58,7 +58,7 @@ contains
     case default
       write(error_unit,'(A)') 'neutral: requires GR, uniform NS, m=0 or 2..5 and SHOOT_2D'
       if (.not. trial_sizes_admitted()) write(error_unit,'(A)') &
-        'neutral: trial sizes need 0 <= j_max <= 7, 0 <= k_max <= 3 (m>=2) or 0 <= j_max, k_max <= 15 (m=0)'
+        'neutral: trial sizes need 0 <= j_max, k_max <= 15'
       if (neutral_m_request() == 0 .and. .not. polytrope_table()) write(error_unit,'(A)') &
         'neutral: m=0 requires a generated polytrope table (neutral_N*); realistic EOS pending owner ruling'
     end select
@@ -239,14 +239,10 @@ contains
   end subroutine finish_neutral_constraint
 
   ! The acceptance estimate also solves (j_max+1, k_max+1), which must stay within the solver's
-  ! own limits: 8 and 4 for m>=2 (stationary_f_mode_mod), 16 and 16 for m=0 (axisymmetric_neutral_mod).
+  ! own limit of 16 (stationary_f_mode_mod, axisymmetric_neutral_mod); memory is refused separately.
   logical function trial_sizes_admitted()
-    use para_mod, only: neutral_m, neutral_j_max, neutral_k_max
-    if (neutral_m == 0) then
-      trial_sizes_admitted = min(neutral_j_max, neutral_k_max) >= 0 .and. max(neutral_j_max, neutral_k_max) <= 15
-    else
-      trial_sizes_admitted = min(neutral_j_max, neutral_k_max) >= 0 .and. neutral_j_max <= 7 .and. neutral_k_max <= 3
-    end if
+    use para_mod, only: neutral_j_max, neutral_k_max
+    trial_sizes_admitted = min(neutral_j_max, neutral_k_max) >= 0 .and. max(neutral_j_max, neutral_k_max) <= 15
   end function trial_sizes_admitted
 
   logical function polytrope_table()
