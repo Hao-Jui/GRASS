@@ -1,5 +1,38 @@
 # Development handoff
 
+## 2026-11-16 — Stage 3c design accepted, lane executing; predicted from code: rotating surface needs a sub-cell weight, m=0 inertial modes cross the F branch
+
+Lane (Opus, brief_m0_qnm_stage3c_opus_20261116.md), read-only acceptance at
+01b6586. From code and records, NOT measured:
+- Admitting rotation needs no new fluid-row term (uniform rotation: delta j
+  d_A Omega = 0; j d_A delta Omega already in the weak form by parts) and no
+  shared-body change; the pencil stays (S(lambda), T), S = lambda^2 T + K +
+  M(lambda), the lambda-odd part only in the metric response. Only
+  displacement_qnm_mod.f90 changes (refusal :74 replaced, delta Omega kept
+  in the Euler diagnostic, node count on every ray, wrong-variant flag).
+- Surface: the projection already ends each ray at the surface; only the
+  band density source at grid nodes has the issue. The stage-3b half weight
+  never fires on an oblate star (the s = 0.5 node lies outside every ray;
+  the mu nodes exclude the equator), so without a new rule the rotating
+  closure is first order and its delta -> 0 limit is the "surface node
+  dropped" variant (+6.7e-3 in Re omega for l=2 at 201). Ruling: dual-cell
+  weight w = 1/2 + (s_* - s_i)/(s_{i+1} - s_i) at the last fluid node, one
+  function in the closure, validated by the 201/401 order (>= 1.8).
+- m=0 inertial modes (omega^2 up to ~4 Omega^2, estimated 0.03 at axis 0.99
+  and 0.7 at 0.80 from T/|W|; ASSUMPTION) lie inside the F continuation and
+  the fit window; the shared driver selects the smallest |mu| without a
+  branch guard. Ruling: Cowling scans first, fit window below half the
+  lowest inertial dip, overlap guard at every step, guard trip = STOP.
+- Im omega of F with rotation is expected at or below the stage-3b
+  discretisation floor (2e-6 relative at 401): its sign is barred only above
+  3x that floor.
+- Corrections to the brief accepted: nonrotating-limit check by three
+  deltas and extrapolation (rotation shifts the root physically at
+  delta = 1e-2); baryon bar on the pointwise rows; overlap measured on the
+  neutral solver's own (b, Omega-hat) selector quantities; trials (5,3);
+  n_mu 8 vs 12 once at axis 0.80 (401x12 = 6.1 GiB allowed once if needed).
+- Plan cost: ~26 roots at 201, ~21 at 401, ~1.3 h compute.
+
 ## 2026-11-16 — Stage 3c (rotating m=0 quasi-radial frequency) dispatched: design turn running
 
 Dispatcher sequencing under the owner's step-3 funding and the owner's note
