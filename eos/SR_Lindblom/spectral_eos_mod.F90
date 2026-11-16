@@ -42,12 +42,76 @@ contains
 
     success = .true.
 
+    ! Rows of Tables I (gamma_0..3, p0 [dyn/cm^2], eps0/c^2 [g/cm^3]) and II (h0), in the paper's order
     select case (trim(adjustl(name)))
-      case ('SLy')   ! Table I (gamma_k, p0, eps0/c^2) and Table II (h0), row SLy
-        gamma_coeff = [0.9865d0, 0.1110d0, -0.0301d0, 0.0022d0]
-        p0 = 1.64d33
-        e0 = 2.05d14
-        h0 = 0.0314d0
+      case ('PAL6')
+        gamma_coeff = [0.8622d0, -0.0677d0, 0.0181d0, -0.0017d0]; p0 = 3.01d33; e0 = 2.03d14; h0 = 0.0405d0
+      case ('SLy')
+        gamma_coeff = [0.9865d0, 0.1110d0, -0.0301d0, 0.0022d0]; p0 = 1.64d33; e0 = 2.05d14; h0 = 0.0314d0
+      case ('AP1')
+        gamma_coeff = [0.4132d0, 0.5594d0, -0.1270d0, 0.0085d0]; p0 = 1.16d33; e0 = 2.02d14; h0 = 0.0276d0
+      case ('AP2')
+        gamma_coeff = [0.7065d0, 0.2866d0, -0.0659d0, 0.0047d0]; p0 = 1.34d33; e0 = 2.02d14; h0 = 0.0287d0
+      case ('AP3')
+        gamma_coeff = [0.9214d0, 0.2097d0, -0.0383d0, 0.0019d0]; p0 = 1.51d33; e0 = 2.02d14; h0 = 0.0298d0
+      case ('AP4')
+        gamma_coeff = [0.8651d0, 0.1548d0, -0.0151d0, -0.0002d0]; p0 = 1.50d33; e0 = 2.02d14; h0 = 0.0297d0
+      case ('FPS')
+        gamma_coeff = [1.1561d0, -0.0468d0, 0.0081d0, -0.0010d0]; p0 = 1.19d33; e0 = 2.04d14; h0 = 0.0279d0
+      case ('WFF1')
+        gamma_coeff = [0.6785d0, 0.2626d0, -0.0215d0, -0.0008d0]; p0 = 1.14d33; e0 = 2.04d14; h0 = 0.0273d0
+      case ('WFF2')
+        gamma_coeff = [0.8079d0, 0.2680d0, -0.0558d0, 0.0039d0]; p0 = 1.32d33; e0 = 2.04d14; h0 = 0.0285d0
+      case ('WFF3')
+        gamma_coeff = [1.4126d0, -0.1797d0, 0.0389d0, -0.0035d0]; p0 = 0.81d33; e0 = 2.03d14; h0 = 0.0253d0
+      case ('BBB2')
+        gamma_coeff = [0.7390d0, 0.4555d0, -0.1406d0, 0.0121d0]; p0 = 1.37d33; e0 = 2.05d14; h0 = 0.0297d0
+      case ('BPAL12')
+        gamma_coeff = [1.1081d0, -0.3078d0, 0.0891d0, -0.0081d0]; p0 = 2.51d33; e0 = 2.05d14; h0 = 0.0373d0
+      case ('ENG')
+        gamma_coeff = [0.9820d0, 0.2716d0, -0.0862d0, 0.0075d0]; p0 = 1.33d33; e0 = 2.04d14; h0 = 0.0286d0
+      case ('MPA1')
+        gamma_coeff = [1.0215d0, 0.1653d0, -0.0235d0, -0.0004d0]; p0 = 1.51d33; e0 = 2.04d14; h0 = 0.0297d0
+      case ('MS1')
+        gamma_coeff = [0.9189d0, 0.1432d0, 0.0122d0, -0.0094d0]; p0 = 4.54d33; e0 = 2.04d14; h0 = 0.0485d0
+      case ('MS2')
+        gamma_coeff = [0.9598d0, -0.0527d0, 0.0091d0, -0.0035d0]; p0 = 4.10d33; e0 = 2.04d14; h0 = 0.0367d0
+      case ('MS1b')
+        gamma_coeff = [1.2132d0, -0.0648d0, 0.0561d0, -0.0111d0]; p0 = 3.18d33; e0 = 2.03d14; h0 = 0.0403d0
+      case ('PS')
+        gamma_coeff = [1.3896d0, -0.8472d0, 0.2636d0, -0.0218d0]; p0 = 5.49d33; e0 = 2.05d14; h0 = 0.0571d0
+      case ('GS1')
+        gamma_coeff = [1.8662d0, -1.4266d0, 0.4450d0, -0.0389d0]; p0 = 3.22d33; e0 = 2.04d14; h0 = 0.0265d0
+      case ('GS2')
+        gamma_coeff = [1.4580d0, -0.7219d0, 0.1828d0, -0.0117d0]; p0 = 4.06d33; e0 = 2.04d14; h0 = 0.0362d0
+      case ('BGN1H1')
+        gamma_coeff = [1.3450d0, -0.0996d0, -0.0833d0, 0.0161d0]; p0 = 2.30d33; e0 = 2.05d14; h0 = 0.0356d0
+      case ('GNH3')
+        gamma_coeff = [1.0366d0, -0.0044d0, -0.0440d0, 0.0075d0]; p0 = 3.77d33; e0 = 2.06d14; h0 = 0.0482d0
+      case ('H1')
+        gamma_coeff = [1.0653d0, 0.0362d0, -0.1098d0, 0.0179d0]; p0 = 3.17d33; e0 = 2.04d14; h0 = 0.0406d0
+      case ('H2')
+        gamma_coeff = [1.0743d0, 0.2250d0, -0.2029d0, 0.0290d0]; p0 = 2.96d33; e0 = 2.04d14; h0 = 0.0391d0
+      case ('H3')
+        gamma_coeff = [1.1340d0, 0.0925d0, -0.1303d0, 0.0190d0]; p0 = 3.12d33; e0 = 2.04d14; h0 = 0.0402d0
+      case ('H4')
+        gamma_coeff = [1.0526d0, 0.1695d0, -0.1200d0, 0.0150d0]; p0 = 3.16d33; e0 = 2.04d14; h0 = 0.0223d0
+      case ('H5')
+        gamma_coeff = [1.0106d0, 0.2765d0, -0.2011d0, 0.0270d0]; p0 = 2.97d33; e0 = 2.04d14; h0 = 0.0233d0
+      case ('H6')
+        gamma_coeff = [1.0650d0, -0.0196d0, -0.0474d0, 0.0077d0]; p0 = 3.35d33; e0 = 2.04d14; h0 = 0.0263d0
+      case ('H7')
+        gamma_coeff = [0.9582d0, 0.1619d0, -0.1294d0, 0.0177d0]; p0 = 3.19d33; e0 = 2.04d14; h0 = 0.0254d0
+      case ('PCL2')
+        gamma_coeff = [1.0410d0, 0.0173d0, -0.0904d0, 0.0150d0]; p0 = 2.90d33; e0 = 2.04d14; h0 = 0.0389d0
+      case ('ALF1')
+        gamma_coeff = [1.0143d0, -0.3102d0, 0.1809d0, -0.0248d0]; p0 = 1.50d33; e0 = 2.05d14; h0 = 0.0305d0
+      case ('ALF2')
+        gamma_coeff = [0.4613d0, 1.5237d0, -0.5817d0, 0.0571d0]; p0 = 1.50d33; e0 = 2.05d14; h0 = 0.0305d0
+      case ('ALF3')
+        gamma_coeff = [0.8536d0, 0.2405d0, -0.0743d0, 0.0041d0]; p0 = 1.50d33; e0 = 2.05d14; h0 = 0.0305d0
+      case ('ALF4')
+        gamma_coeff = [0.8806d0, 0.0656d0, 0.0765d0, -0.0177d0]; p0 = 1.50d33; e0 = 2.05d14; h0 = 0.0305d0
       case default
         success = .false.
     end select
@@ -89,16 +153,21 @@ contains
     inv = 1.d0 / adiabatic_index(x)
   end function inverse_adiabatic_index
 
-  ! x < 0 where Gamma(x) = gamma_start (bisection; Gamma is monotone for x <= 0)
+  ! first x < 0 below p0 where Gamma(x) = gamma_start (scan, then bisection)
   function solve_start() result(x_start)
     real(8) :: x_start
     real(8) :: lo, hi, mid
     integer :: it
 
-    lo = -12.d0
     hi = 0.d0
-    if (adiabatic_index(lo) > gamma_start .or. adiabatic_index(hi) < gamma_start) &
-      error stop 'solve_start: gamma_start not bracketed on -12 <= x <= 0'
+    if (adiabatic_index(hi) < gamma_start) &
+      error stop 'solve_start: Gamma(p0) is below gamma_start, no table start for x < 0'
+    do it = 1, 1200                       ! first crossing below p0, scanned downward in steps of 0.01
+      lo = -0.01d0 * real(it, 8)
+      if (adiabatic_index(lo) <= gamma_start) exit
+      hi = lo
+    end do
+    if (it > 1200) error stop 'solve_start: Gamma(x) does not fall to gamma_start on -12 <= x < 0'
     do it = 1, 200
       mid = 0.5d0 * (lo + hi)
       if (adiabatic_index(mid) > gamma_start) then

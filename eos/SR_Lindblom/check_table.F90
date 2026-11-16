@@ -1,6 +1,6 @@
 ! ============================================================================
 ! Checks of a generated spectral EOS table (reads the written file)
-! usage: ./check_table <table> [<reference table>] [gamma3=<v>]
+! usage: ./check_table <table> [<reference table>|ref=none] [name=<EOS>] [gamma3=<v>]
 ! ============================================================================
 
 program check_table
@@ -12,20 +12,31 @@ program check_table
   real(8), parameter :: x_paper_max = 6.73d0        ! Table I xmax, SLy
   real(8), allocatable :: t(:, :), r(:, :)
   real(8), allocatable :: lnp(:), lne(:), lnn(:), dlnp(:), dlnn(:), de(:), dn(:), x(:)
-  character(len=256) :: tab_name, ref_name, arg
-  logical :: success
+  character(len=256) :: tab_name, ref_name, arg, eos_arg
+  logical :: success, skip_ref
   integer :: n, nr, i, k, imax, ia, ib, ic, cnt, cnt_paper, cnt_below
   real(8) :: v, worst, s_all, s_paper, s_below, m_all, m_paper, m_below, dx, simpson, fa, fb, fc, dev
   real(8) :: lo_e, hi_e, sg, ln_ref
 
   call get_command_argument(1, tab_name)
-  if (len_trim(tab_name) == 0) error stop 'usage: check_table <table> [<reference>] [gamma3=<v>]'
+  if (len_trim(tab_name) == 0) error stop 'usage: check_table <table> [<reference>|ref=none] [name=<EOS>] [gamma3=<v>]'
   ref_name = '../SLy_analytic_4000.dat'
-  call setup_spectral_eos('SLy', success)
+  eos_arg = 'SLy'
+  skip_ref = .false.
+  do k = 2, command_argument_count()
+    call get_command_argument(k, arg)
+    if (arg(1:5) == 'name=') eos_arg = arg(6:)
+  end do
+  call setup_spectral_eos(trim(eos_arg), success)
+  if (.not. success) error stop 'check_table: unknown EOS name'
   do k = 2, command_argument_count()
     call get_command_argument(k, arg)
     if (arg(1:7) == 'gamma3=') then
       read(arg(8:), *) gamma_coeff(3)
+    else if (arg(1:5) == 'name=') then
+      cycle
+    else if (arg == 'ref=none') then
+      skip_ref = .true.
     else
       ref_name = arg
     end if
@@ -78,43 +89,45 @@ program check_table
   write(*,'(A,ES10.2,A,I0,A,ES12.5)') 'check2 max change of secant dp/de between adjacent intervals = ', worst, &
     ' at row ', imax, ', e = ', t(imax, 1)
 
-  ! ---- check 3: against the reference table
-  call read_table(trim(ref_name), 4, nr, r)
-  lo_e = max(t(1, 1), r(1, 1)); hi_e = min(t(n, 1), r(nr, 1))
-  s_all = 0.d0; s_paper = 0.d0; s_below = 0.d0; m_all = 0.d0; m_paper = 0.d0; m_below = 0.d0
-  cnt = 0; cnt_paper = 0; cnt_below = 0; sg = 0.d0; ln_ref = huge(1.d0)
-  do i = 1, n
-    if (t(i, 1) < lo_e .or. t(i, 1) > hi_e) cycle
-    v = lnp(i) - interpolate(log(r(:, 1)), log(r(:, 2)), nr, lne(i))
-    cnt = cnt + 1; s_all = s_all + v * v; m_all = max(m_all, abs(v))
-    if (x(i) < 0.d0) then
-      cnt_below = cnt_below + 1; s_below = s_below + v * v; m_below = max(m_below, abs(v))
-    else if (x(i) <= x_paper_max) then
-      cnt_paper = cnt_paper + 1; s_paper = s_paper + v * v; m_paper = max(m_paper, abs(v))
-    end if
-    if (abs(x(i)) < ln_ref) then; ln_ref = abs(x(i)); sg = v; end if
-  end do
-  write(*,'(A,ES10.3,A,ES10.3,A,I0,A)') 'check3 ln p_SR - ln p_ref at fixed e, common range: max|.| = ', m_all, &
-    ' rms = ', sqrt(s_all / cnt), ' (', cnt, ' rows)'
-  write(*,'(A,ES10.3,A,ES10.3,A,I0,A)') '       0 <= x <= 6.73 (paper range):          max|.| = ', m_paper, &
-    ' rms = ', sqrt(s_paper / max(cnt_paper, 1)), ' (', cnt_paper, ' rows)'
-  write(*,'(A,ES10.3,A,ES10.3,A,I0,A)') '       x < 0 (below p0, not the paper):       max|.| = ', m_below, &
-    ' rms = ', sqrt(s_below / max(cnt_below, 1)), ' (', cnt_below, ' rows)'
-  write(*,'(A,ES10.3)') '       signed ln p_SR - ln p_ref at the row nearest x = 0: ', sg
-  s_all = 0.d0; m_all = 0.d0; cnt = 0
-  do i = 1, nr
-    if (r(i, 2) < p0 .or. r(i, 2) > p0 * exp(x_paper_max)) cycle
-    v = interpolate(lnp, lne, n, log(r(i, 2))) - log(r(i, 1))
-    cnt = cnt + 1; s_all = s_all + v * v; m_all = max(m_all, abs(v))
-  end do
-  write(*,'(A,ES10.3,A,ES10.3,A,I0,A)') 'check3 paper Eq.(20): ln(eps_SR/eps_ref) at fixed p, p0 <= p <= pmax: rms = ', &
-    sqrt(s_all / cnt), ' max|.| = ', m_all, ' (', cnt, ' ref rows; paper Delta_S4 = 0.0010)'
+  ! ---- check 3: reproduction of the printed reference point, and comparison with the reference table (skipped with ref=none)
   v = interpolate(lnp, lne, n, log(p0)) - log(e0 * 1.d0)
   write(*,'(A,ES10.3)') '       ln(e_SR(p0)/e0_printed) = ', v
   v = interpolate(lnp, log(log(t(:, 3))), n, log(p0))
   write(*,'(A,ES12.5,A,ES12.5)') '       ln h_G(p0) = ', exp(v), ' printed h0 = ', h0
-  v = interpolate(log(r(:, 2)), log(r(:, 1)), nr, log(p0)) - log(e0)
-  write(*,'(A,ES10.3)') '       ln(e_ref(p0)/e0_printed) = ', v
+  if (.not. skip_ref) then
+    call read_table(trim(ref_name), 4, nr, r)
+    lo_e = max(t(1, 1), r(1, 1)); hi_e = min(t(n, 1), r(nr, 1))
+    s_all = 0.d0; s_paper = 0.d0; s_below = 0.d0; m_all = 0.d0; m_paper = 0.d0; m_below = 0.d0
+    cnt = 0; cnt_paper = 0; cnt_below = 0; sg = 0.d0; ln_ref = huge(1.d0)
+    do i = 1, n
+      if (t(i, 1) < lo_e .or. t(i, 1) > hi_e) cycle
+      v = lnp(i) - interpolate(log(r(:, 1)), log(r(:, 2)), nr, lne(i))
+      cnt = cnt + 1; s_all = s_all + v * v; m_all = max(m_all, abs(v))
+      if (x(i) < 0.d0) then
+        cnt_below = cnt_below + 1; s_below = s_below + v * v; m_below = max(m_below, abs(v))
+      else if (x(i) <= x_paper_max) then
+        cnt_paper = cnt_paper + 1; s_paper = s_paper + v * v; m_paper = max(m_paper, abs(v))
+      end if
+      if (abs(x(i)) < ln_ref) then; ln_ref = abs(x(i)); sg = v; end if
+    end do
+    write(*,'(A,ES10.3,A,ES10.3,A,I0,A)') 'check3 ln p_SR - ln p_ref at fixed e, common range: max|.| = ', m_all, &
+      ' rms = ', sqrt(s_all / cnt), ' (', cnt, ' rows)'
+    write(*,'(A,ES10.3,A,ES10.3,A,I0,A)') '       0 <= x <= 6.73 (paper range):          max|.| = ', m_paper, &
+      ' rms = ', sqrt(s_paper / max(cnt_paper, 1)), ' (', cnt_paper, ' rows)'
+    write(*,'(A,ES10.3,A,ES10.3,A,I0,A)') '       x < 0 (below p0, not the paper):       max|.| = ', m_below, &
+      ' rms = ', sqrt(s_below / max(cnt_below, 1)), ' (', cnt_below, ' rows)'
+    write(*,'(A,ES10.3)') '       signed ln p_SR - ln p_ref at the row nearest x = 0: ', sg
+    s_all = 0.d0; m_all = 0.d0; cnt = 0
+    do i = 1, nr
+      if (r(i, 2) < p0 .or. r(i, 2) > p0 * exp(x_paper_max)) cycle
+      v = interpolate(lnp, lne, n, log(r(i, 2))) - log(r(i, 1))
+      cnt = cnt + 1; s_all = s_all + v * v; m_all = max(m_all, abs(v))
+    end do
+    write(*,'(A,ES10.3,A,ES10.3,A,I0,A)') 'check3 paper Eq.(20): ln(eps_SR/eps_ref) at fixed p, p0 <= p <= pmax: rms = ', &
+      sqrt(s_all / cnt), ' max|.| = ', m_all, ' (', cnt, ' ref rows; paper Delta_S4 = 0.0010)'
+    v = interpolate(log(r(:, 2)), log(r(:, 1)), nr, log(p0)) - log(e0)
+    write(*,'(A,ES10.3)') '       ln(e_ref(p0)/e0_printed) = ', v
+  end if
 
   ! ---- check 6: edges
   write(*,'(A,5ES22.14)') 'check6 first row e,p,h,n,cs2 = ', t(1, :)
@@ -130,7 +143,8 @@ program check_table
   end do
   if (i <= n .and. i > 1) then
     v = (1.d0 - t(i-1, 5)) / (t(i, 5) - t(i-1, 5))
-    write(*,'(A,ES16.8)') '       c_s^2 = 1 first crossed at e = ', t(i-1, 1) + v * (t(i, 1) - t(i-1, 1))
+    write(*,'(A,ES16.8,A,F9.5)') '       c_s^2 = 1 first crossed at e = ', t(i-1, 1) + v * (t(i, 1) - t(i-1, 1)), &
+      ', x = ', x(i-1) + v * (x(i) - x(i-1))
   else
     write(*,'(A)') '       c_s^2 = 1 not crossed'
   end if
