@@ -62,4 +62,83 @@ Einstein/fluid identities again (`m0_general_omega_limits.md:77–105`).
 (kernel finished between polls, actual kernel peak unmeasured), 0 swaps.
 No equation was retyped for the integrated polar matrix or series recurrence.
 
-R2 and stellar numerical checks pending; no stellar/literature value verified.
+## R2 completed (achieved equation accuracy stated explicitly)
+
+Command: `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 4
+wolfram/egal_fullgr_reference1d.wl exterior >> records/qnm/fullgr_reference1d_evidence/exterior.log 2>&1`.
+Successful PID 98403, exit 0; 52.59 s wall, peak tree 387 MiB, launcher
+93749248 B, 0 swaps.
+`BH_DEPTH_RELATIVE=1.8447216360e-22` (depths 256,512, existing leaverSolve);
+`M omega=0.3736716844180418357934920+0.08896231568893569828046093 i`.
+The memory anchor, printed in the log, remains UNVERIFIED-FROM-MEMORY;
+absolute difference 3.6738809220e-17, about 16 significant digits.
+The same contour exterior agrees with an independent ingoing horizon series
+at r/M=3: see `BH_CONTOUR_HORIZON_GAP`; bar 1e-18 passed.
+
+At r/M=8, 8+4 exp(-i pi/4), 8+12 exp(-i pi/4), and the conjugate
+incoming contour, normalized equation residuals 6.68e-24, 3.84e-29,
+3.23e-29; WP50, integration goal26. This is a measured 23-digit residual
+at the endpoint, not a claim of 50 accurate derivative digits.
+Outgoing/incoming flux Wronskian signs opposite (`R2_WRONSKIAN_SIGN=PASS`).
+Falsifiers checked: wrong flux sign, nonzero equation residual at the stated
+accuracy, BH contour/horizon disagreement; zero frequency, order41 and l=1
+refused. No stellar literature value used or checked.
+
+Harness failures and discriminators (no mathematical row change):
+- PID94610: parser/import failure candidates. Diagnostic names a comment;
+  `r_*)` prematurely closed it, script :83 at that revision. Replaced by
+  `rstar`; next invocation reached numeric checks. Exit0 was misleading
+  because wolframscript's parser did not execute the final status; log retained.
+  2.02 s, launcher188841984 B, tree missed by polling, 0 swaps.
+- PID94849: CF truncation versus precision loss. At input70 digits the
+  depth256 fraction returned precision26.95; input512 returned392.89.
+  Harness :123–124 used too little precision. Reuse the existing
+  leaverWorkingDigits/leaverSolve body, not a new CF solver. 2.02 s,
+  launcher188841984 B, tree missed by polling, 0 swaps.
+- PID95053: equation error versus interpolation derivative error. Exact
+  polynomial identity R1 already zero; default interpolation gave off-mesh
+  second-derivative residual1.1e-19 at goal32. Full-order interpolation gave
+  off-mesh residual<4e-29 at goal26. Cause: exterior NDSolve :68–73 lacked
+  InterpolationOrder->All at that revision. 34.37 s, tree288 MiB, 0 swaps.
+- PID95560: raising goal to40 on length1000 hit100000 steps at t=699.09;
+  uncompleted IF extrapolation, not an outgoing solution. TERM to that owned
+  PID was deferred by Wolfram; it finished after PID98403 had started.
+  This briefly violated the one-owned-kernel rule. Both ended; subsequent
+  runs check completion before launch. Failed run236.63 s, tree968 MiB,
+  0 swaps; no foreign kernel killed. Goal26/length400 is sufficient for
+  the measured residual and does not exhaust MaxSteps.
+
+## Star and imported numeric map
+
+Command: `/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 4
+wolfram/egal_fullgr_reference1d.wl star > records/qnm/fullgr_reference1d_evidence/star.log 2>&1`.
+PID874, exit0, 4.05 s wall, tree232 MiB, launcher93814784 B, 0 swaps.
+`R1_NUMERIC_SUBSTITUTION` is exactly a zero4x4 matrix; the actual function's
+renamed inputs invert to the held rows with ell=2,s=i omega. The regular
+centre basis gives an exact zero4x2 residual in the leading1/r matrix.
+NDSolve emitted precw for a boundary input a fraction of a digit below WP50;
+the requested integration goal30 is lower. No suppression in this evidence.
+
+Analytic EOS TOV: M=1.624225596066113963 solar geometric units,
+R=8.102116805225542311 solar lengths =11.96430903174660557 km;
+M_code=0.06535976371508003512, R_code=0.3260337980537311950.
+Surface log enthalpy is zero at tracked precision; R>2M checked.
+GRASS code length=sqrt(1e-15 c_cgs^2/G_cgs) cm,
+time=0.0001224064480636431024 s (`src/para_panel.f90:173–182`).
+Solar time from the EOS density conversion=4.925705235786883497e-6 s.
+These rounded constants define this reference; no independent literature M,R.
+
+R5 stored-background inspection, read-only command:
+`ruby -e 'ARGV.each { |p| s=File.binread(p,74); puts [p,s[0,10],s[10,24].unpack("l<6"),s[34,40].unpack("E5")].inspect }' Res/res.rst Res/uniform.rst`.
+Both magic GRASSRST01, version1, real64, ten fields. Header layout
+`src/core/restart_format_mod.f90:39–56`, write :741–749 of
+`src/theory/spin_integration_mod.f90`.
+Res/res.rst:201x21, centre energy_code0.7999999999523545, axis ratio0.7,
+Omega_e=Omega_c=0.7852071123024384. Res/uniform.rst:801x41,
+centre0.7476559973625145, axis ratio0.7472187190123782,
+Omega_e=Omega_c=0.8685210239692535. Neither is the requested nonrotating
+energy_code2 star. No matching stored background in Res/ or Cont/; GRASS
+target M,R unavailable without a prohibited run. The tailed table EOS differs
+from the analytic EOS below its first tabulated row; equality is not assumed.
+
+Stellar root checks pending.

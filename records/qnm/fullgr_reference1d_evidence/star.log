@@ -1,0 +1,41 @@
+SECTION=star KERNEL_PID=874
+R1_NUMERIC_SUBSTITUTION=InputForm[{{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}]
+REGULAR_CENTRE=InputForm[{{0, 0}, {0, 0}, {0, 0}, {0, 0}}]
+PROGRESS=TOV analytic star
+
+                                                                                                                                                    1           hs$4316[r$4316] 2          3
+                                                                                              2 hs$4316[r$4316]           2                      -(---) ((-1 + E               )  Pi r$4316 ) - ms$4316[r$4316]
+                                                                                       (-1 + E                 ) Pi r$4316                         100                                                                                                                         -7                                                           -23                                                                -7
+NDSolveValue::precw: The precision of the differential equation ({{ms$4316'[r$4316] == ------------------------------------, hs$4316'[r$4316] == --------------------------------------------------------------, ms$4316[1.0000000000000000000000000000000000000000000000000 10  ] == 1.3565845027425227060333589055778770667347958860229 10   , hs$4316[1.0000000000000000000000000000000000000000000000000 10  ] == 0.41546287781136238726552813451611382366463914845564}, {}, {}, {}, {WhenEvent[hs$4316[r$4316] == 0, StopIntegration]}}) is less than WorkingPrecision (50.).
+                                                                                                       100                                                    r$4316 (r$4316 - 2 ms$4316[r$4316])
+TOV_M_SOLAR=InputForm[1.62422559606611396299867942135051744945`25.]
+TOV_R_SOLAR=InputForm[8.10211680522554231138847593153076189185`25.]
+TOV_M_CODE=InputForm[0.0653597637150800351179841727572227646`25.]
+TOV_R_CODE=InputForm[0.32603379805373119496675522937724771759`25.]
+TOV_R_KM=InputForm[11.9643090317466055701380850994459453635`25.]
+TOV_SURFACE_H=InputForm[0``47.625514742074614]
+UNIT_CODE_SECONDS=InputForm[0.0001224064480636431024280397592818956469378372959272607122`25.]
+UNIT_SOLAR_SECONDS=InputForm[4.9257052357868834974312294593745800974156690537439732`25.*^-6]
+TOV_SURFACE=PASS
+TOV_NO_HORIZON=PASS
+STAR=PASS
+SECTION_SECONDS=2.0402`6.761217736725237
+wolfram_run: exit=0 peak tree RSS 232 MiB (cap 4 GiB)
+        4.05 real         0.05 user         0.05 sys
+            93814784  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               12260  page reclaims
+                 118  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   7  messages sent
+                   3  messages received
+                  11  signals received
+                 389  voluntary context switches
+                 351  involuntary context switches
+            27117265  instructions retired
+            13988603  cycles elapsed
+             1933768  peak memory footprint

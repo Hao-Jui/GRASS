@@ -1,0 +1,229 @@
+SECTION=exterior KERNEL_PID=94610
+
+ToExpression::sntx: Invalid syntax in or before "(* Independent horizon series for Z=exp(+i w r_*) B(r-2), normalised B(0)=1.".
+                                                                                                          ^
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 4 GiB)
+        2.02 real         0.97 user         0.07 sys
+           188841984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               22813  page reclaims
+                 196  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  16  messages sent
+                  10  messages received
+                   8  signals received
+                 347  voluntary context switches
+                 323  involuntary context switches
+            23223612  instructions retired
+            10308068  cycles elapsed
+             1933768  peak memory footprint
+SECTION=exterior KERNEL_PID=94849
+ZERO_FREQUENCY_REFUSED=PASS
+SERIES_ORDER_REFUSED=PASS
+UNVERIFIED-FROM-MEMORY Momega=0.3736716844180418+0.08896231568893569i
+
+                                  1
+Divide::infy: Infinite expression - encountered.
+                                  0
+
+Infinity::indet: Indeterminate expression 0 ComplexInfinity encountered.
+
+FindRoot::jsing: Encountered a singular Jacobian at the point {w} = {0.3736716844180417714145001248276210794743707377840590974140517708529536 - 0.08896231568893582784773866059912152179475280514606659930164668809542909 I}. Try perturbing the initial point(s).
+
+                                        4
+                                  -1. 10  + 0. I
+Divide::infy: Infinite expression -------------- encountered.
+                                           9
+                                      0. 10
+
+                                        4
+                                  -1. 10  + 0. I
+Divide::infy: Infinite expression -------------- encountered.
+                                           9
+                                      0. 10
+
+General::stop: Further output of Divide::infy will be suppressed during this calculation.
+BH_LEAVER_DEPTH128_256=InputForm[{0.37367168441804177141450012482762107948`25.138543202118626 + 0.0889623156889358278477386605991215218`24.515259091465374*I, 0.37367168441795927810917609878063257112`25.13854320211865 + 0.0889623156888227127403908214979147988`24.515259091464944*I}]
+BH_DEPTH_RELATIVE=InputForm[3.644751859102765108633997930448902874087583062`25.*^-13]
+BH_DEPTH=FAIL
+wolfram_run: exit=1 peak tree RSS 0 MiB (cap 4 GiB)
+        2.02 real         1.02 user         0.07 sys
+           188841984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               22880  page reclaims
+                 152  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  17  messages sent
+                  12  messages received
+                   8  signals received
+                 342  voluntary context switches
+                 290  involuntary context switches
+            23181858  instructions retired
+             9956338  cycles elapsed
+             1933768  peak memory footprint
+SECTION=exterior KERNEL_PID=95053
+ZERO_FREQUENCY_REFUSED=PASS
+SERIES_ORDER_REFUSED=PASS
+UNVERIFIED-FROM-MEMORY Momega=0.3736716844180418+0.08896231568893569i
+
+                                        4
+                                  -1. 10  + 0. I
+Divide::infy: Infinite expression -------------- encountered.
+                                           9
+                                      0. 10
+CF_OUTPUT_PRECISION_INPUT70_512=InputForm[{26.953574853200966, 392.8949421085879}]
+BH_LEAVER_DEPTH256_512=InputForm[{0.37367168441804183579342259001960617495`25.138543202118626 + 0.08896231568893569828047516756879449752`24.515259091465374*I, 0.37367168441804183579349200297697475018`25.138543202118626 + 0.08896231568893569828046092718457840019`24.515259091465374*I}]
+BH_DEPTH_RELATIVE=InputForm[1.844721636015728935127702198376847269`25.*^-22]
+BH_DEPTH=PASS
+BH_MEMORY_ABSOLUTE_DIFFERENCE=InputForm[3.67388092204116916668095842530984145731711`25.*^-17]
+BH_INVALID_L_REFUSED=PASS
+PROGRESS=R2 outgoing/incoming real-frequency solutions
+
+                                                                                                                                                                                                                                                                                                                                                                                             2                                                                                                                        3
+                                                                                       2.0000000000000000000000000000000000000000000000000 (9 + 18 (8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1694) + 12 (8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1694)  + 12 (8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1694) ) a$1694[t$1694]                                                                                      -0.60000000000000000000000000000000000000000000000000 I                                                                                                                                                      2                                                                                                                                                                                                                                                                                                                                                                                                                                               -8                                                        -6
+NDSolveValue::precw: The precision of the differential equation ({{a$1694''[t$1694] == ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ - 1.0000000000000000000000000000000000000000000000000 (-------------------------------------------------------------------------------------------------------------------- + ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------) a$1694'[t$1694], a$1694[1000.0000000000000000000000000000000000000000000000] == 0.99996722614440752623879645644527092147717755616002303 - 0.009910809947800043140597437484366507574909851766815 I, a$1694'[1000.0000000000000000000000000000000000000000000000] == 6.499534131898885867044052485609650032643630223886 10   + 9.822422363420868478411880314432624051390380946177 10   I}, {}, {}, {}, {}}) is less than WorkingPrecision (50.).
+                                                                                                                                                                                                                                              3                                                             2                                                                                                                                                                                    2                                                                                                                                                        2                                                                                                                                                                             2                                                             2
+                                                                                                                            (8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1694)  (1 - ----------------------------------------------------------------------------------------------------------------) (3 + 2 (8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1694))                                                                                              1 - ----------------------------------------------------------------------------------------------------------------   (8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1694)  (1 - ----------------------------------------------------------------------------------------------------------------)
+                                                                                                                                                                                                                                                     8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1694                                                                                                                                                                                                                              8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1694                                                                                                                            8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1694
+
+                                                                                                                                                                                                                                                                                                                                                                                             2                                                                                                                        3
+                                                                                       2.0000000000000000000000000000000000000000000000000 (9 + 18 (8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1726) + 12 (8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1726)  + 12 (8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1726) ) a$1726[t$1726]                                                                                       0.60000000000000000000000000000000000000000000000000 I                                                                                                                                                      2                                                                                                                                                                                                                                                                                                                                                                                                                                               -8                                                        -6
+NDSolveValue::precw: The precision of the differential equation ({{a$1726''[t$1726] == ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ - 1.0000000000000000000000000000000000000000000000000 (-------------------------------------------------------------------------------------------------------------------- + ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------) a$1726'[t$1726], a$1726[1000.0000000000000000000000000000000000000000000000] == 0.99996722614440752623879645644527092147717755616002303 + 0.009910809947800043140597437484366507574909851766815 I, a$1726'[1000.0000000000000000000000000000000000000000000000] == 6.499534131898885867044052485609650032643630223886 10   - 9.822422363420868478411880314432624051390380946177 10   I}, {}, {}, {}, {}}) is less than WorkingPrecision (50.).
+                                                                                                                                                                                                                                              3                                                             2                                                                                                                                                                                    2                                                                                                                                                        2                                                                                                                                                                             2                                                             2
+                                                                                                                            (8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1726)  (1 - ----------------------------------------------------------------------------------------------------------------) (3 + 2 (8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1726))                                                                                              1 - ----------------------------------------------------------------------------------------------------------------   (8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1726)  (1 - ----------------------------------------------------------------------------------------------------------------)
+                                                                                                                                                                                                                                                     8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1726                                                                                                                                                                                                                              8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1726                                                                                                                            8.0000000000000000000000000000000000000000000000000 + 1.0000000000000000000000000000000000000000000000000 t$1726
+R2_RADII=InputForm[{8.`25., 12.`25., 20.`25.}]
+R2_ODE_RELATIVE_RESIDUALS=InputForm[{{0``43.000667319543105, 1.107123555398461074594022122404806102849`24.43728556103792*^-19, 5.55840707962610967547800668490228263533`24.553099775560703*^-20}, {0``43.000667319543105, 1.107123555398461074594022122404806102849`24.43728556103792*^-19, 5.55840707962610967547800668490228263533`24.553099775560703*^-20}}]
+R2_ODE=FAIL
+wolfram_run: exit=1 peak tree RSS 288 MiB (cap 4 GiB)
+       34.37 real         0.12 user         0.31 sys
+            93765632  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               43016  page reclaims
+                 176  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  10  messages sent
+                   4  messages received
+                  71  signals received
+                1144  voluntary context switches
+                3226  involuntary context switches
+            85787789  instructions retired
+            53367165  cycles elapsed
+             1966536  peak memory footprint
+SECTION=exterior KERNEL_PID=95560
+ZERO_FREQUENCY_REFUSED=PASS
+SERIES_ORDER_REFUSED=PASS
+UNVERIFIED-FROM-MEMORY Momega=0.3736716844180418+0.08896231568893569i
+
+                                        4
+                                  -1. 10  + 0. I
+Divide::infy: Infinite expression -------------- encountered.
+                                           9
+                                      0. 10
+CF_OUTPUT_PRECISION_INPUT70_512=InputForm[{26.953574853200966, 392.8949421085879}]
+BH_LEAVER_DEPTH256_512=InputForm[{0.37367168441804183579342259001960617495`25.138543202118626 + 0.08896231568893569828047516756879449752`24.515259091465374*I, 0.37367168441804183579349200297697475018`25.138543202118626 + 0.08896231568893569828046092718457840019`24.515259091465374*I}]
+BH_DEPTH_RELATIVE=InputForm[1.844721636015728935127702198376847269`25.*^-22]
+BH_DEPTH=PASS
+BH_MEMORY_ABSOLUTE_DIFFERENCE=InputForm[3.67388092204116916668095842530984145731711`25.*^-17]
+BH_INVALID_L_REFUSED=PASS
+PROGRESS=R2 outgoing/incoming real-frequency solutions
+
+NDSolveValue::mxst: Maximum number of 100000 steps reached at the point t$1694 == 699.088996803685821644898917731582187000066488731169742558293.
+
+InterpolatingFunction::dmval: Input value {0} lies outside the range of data in the interpolating function. Extrapolation will be used.
+
+InterpolatingFunction::dmval: Input value {0} lies outside the range of data in the interpolating function. Extrapolation will be used.
+SECTION=exterior KERNEL_PID=98403
+ZERO_FREQUENCY_REFUSED=PASS
+SERIES_ORDER_REFUSED=PASS
+UNVERIFIED-FROM-MEMORY Momega=0.3736716844180418+0.08896231568893569i
+
+                                        4
+                                  -1. 10  + 0. I
+Divide::infy: Infinite expression -------------- encountered.
+                                           9
+                                      0. 10
+CF_OUTPUT_PRECISION_INPUT70_512=InputForm[{26.953574853200966, 392.8949421085879}]
+BH_LEAVER_DEPTH256_512=InputForm[{0.37367168441804183579342259001960617495`25.138543202118626 + 0.08896231568893569828047516756879449752`24.515259091465374*I, 0.37367168441804183579349200297697475018`25.138543202118626 + 0.08896231568893569828046092718457840019`24.515259091465374*I}]
+BH_DEPTH_RELATIVE=InputForm[1.844721636015728935127702198376847269`25.*^-22]
+BH_DEPTH=PASS
+BH_MEMORY_ABSOLUTE_DIFFERENCE=InputForm[3.67388092204116916668095842530984145731711`25.*^-17]
+BH_INVALID_L_REFUSED=PASS
+PROGRESS=R2 outgoing/incoming real-frequency solutions
+
+InterpolatingFunction::dmval: Input value {0} lies outside the range of data in the interpolating function. Extrapolation will be used.
+
+InterpolatingFunction::dmval: Input value {0} lies outside the range of data in the interpolating function. Extrapolation will be used.
+
+InterpolatingFunction::dmval: Input value {0} lies outside the range of data in the interpolating function. Extrapolation will be used.
+
+General::stop: Further output of InterpolatingFunction::dmval will be suppressed during this calculation.
+R2_RADII=InputForm[{{8.`25., 10.82842712474619009760337744841939615714`25.136183128053947 - 2.82842712474619009760337744841939615714`24.55316274347049*I, 16.48528137423857029281013234525818847142`25.099480847856622 - 8.48528137423857029281013234525818847142`24.811050731900558*I}, {8.`25., 10.82842712474619009760337744841939615714`25.136183128053947 + 2.82842712474619009760337744841939615714`24.55316274347049*I, 16.48528137423857029281013234525818847142`25.099480847856622 + 8.48528137423857029281013234525818847142`24.811050731900558*I}}]
+R2_ODE_RELATIVE_RESIDUALS=InputForm[{{6.67981015406869966391600326375489672324032680209261036`25.*^-24, 3.831035684447670182643513423413993582308760415959`20.902121670564757*^-29, 3.225455978526012003851635164919955850185274265597`21.106073617497703*^-29}, {6.67981015406869966391600326375489672324032680209261036`25.*^-24, 3.831035684447670182643513423413993582308760415959`20.902121670564757*^-29, 3.225455978526012003851635164919955850185274265597`21.106073617497703*^-29}}]
+R2_ODE=PASS
+R2_OUTGOING_INCOMING_WRONSKIAN_IM=InputForm[{-0.59999999999999999999999998127168261881`25., 0.59999999999999999999999998127168261881`25.}]
+R2_WRONSKIAN_SIGN=PASS
+PROGRESS=R2 contour BH versus horizon series
+BH_CONTOUR_HORIZON_GAP=InputForm[-4.3354036623449944506536144581739527274`24.432246538984682*^-21 + 2.22434251051912097986424840790703052034`25.14241866078657*^-20*I]
+BH_SAME_CONTOUR_ANCHOR=PASS
+R2=PASS
+SECTION_SECONDS=51.708293`8.
+wolfram_run: exit=0 peak tree RSS 387 MiB (cap 4 GiB)
+       52.59 real         0.17 user         0.49 sys
+            93749248  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               63134  page reclaims
+                 216  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   6  messages sent
+                   4  messages received
+                 107  signals received
+                1585  voluntary context switches
+                5150  involuntary context switches
+           122932106  instructions retired
+            82972583  cycles elapsed
+             1999304  peak memory footprint
+
+NDSolveValue::mxst: Maximum number of 100000 steps reached at the point t$1732 == 699.088996803685821644898917731582187000066488731169742558293.
+
+InterpolatingFunction::dmval: Input value {0} lies outside the range of data in the interpolating function. Extrapolation will be used.
+
+General::stop: Further output of InterpolatingFunction::dmval will be suppressed during this calculation.
+R2_RADII=InputForm[{{8.`25., 10.82842712474619009760337744841939615714`25.136183128053947 - 2.82842712474619009760337744841939615714`24.55316274347049*I, 16.48528137423857029281013234525818847142`25.099480847856622 - 8.48528137423857029281013234525818847142`24.811050731900558*I}, {8.`25., 10.82842712474619009760337744841939615714`25.136183128053947 + 2.82842712474619009760337744841939615714`24.55316274347049*I, 16.48528137423857029281013234525818847142`25.099480847856622 + 8.48528137423857029281013234525818847142`24.811050731900558*I}}]
+R2_ODE_RELATIVE_RESIDUALS=InputForm[{{0.19869284864178943500957914786463523734`25., 0.24629240329965893248483642359955909634`25., 0.29336915609167247190409400980666373451`25.}, {0.19869284864178943500957914786463523734`25., 0.24629240329965893248483642359955909634`25., 0.29336915609167247190409400980666373451`25.}}]
+R2_ODE=FAIL
+wolfram_run: exit=1 peak tree RSS 968 MiB (cap 4 GiB)
+      236.63 real         0.67 user         2.16 sys
+            93782016  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              253215  page reclaims
+                 736  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   7  messages sent
+                   6  messages received
+                 471  signals received
+                5892  voluntary context switches
+               22928  involuntary context switches
+           482886538  instructions retired
+           327631434  cycles elapsed
+             1982920  peak memory footprint
