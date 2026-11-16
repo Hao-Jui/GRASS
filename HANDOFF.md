@@ -1,5 +1,50 @@
 # Development handoff
 
+## 2026-11-16 — Smooth table trial (SLy_analytic_4000, low-density rows cut): nonrotating m=0 passes 22/22; rotating Euler defect 6.5e-3 (MPA1 0.54) and limit miss +6.0e-4 (MPA1 +1.58e-2, bar 2e-4); the MPA1 failure tracks its Gamma jumps
+
+Dispatcher runs [M], scratch copy of HEAD with `polytrope_table` forced
+true (now one body, neutral_result_mod.f90:22-25), 401x41. Evidence
+records/neutral/m0_realistic_evidence/sly_cut_{radial_401.log,
+rotating_401.log,rotating_401.nml}.
+- Table: eos/SLy_analytic_4000.dat is smooth (largest change of secant
+  dp/de between adjacent intervals 1.8 % for e > 1e13; MPA1 has six jumps,
+  largest factor 2.1, incl. one at 5.2e14 not listed before).
+- As shipped the table cannot be run: its first rows (e = 7.9 g/cm^3) have
+  Gamma = 1.00002, the run-time tail takes Gamma, a, K from them (loadEos
+  prints 1.00001796, 0.9785, 3.9e-7) and the spherical guess dies with
+  `ERROR STOP brent_core: failed to bracket root` after two iterations. The
+  loader refuses only Gamma <= 1 (eos_mod.f90:114-116). Not fixed. Trial
+  table `SLy_cut` = rows 1501.. of the file (e >= 2.6e6, tail Gamma 1.5097),
+  scratch only.
+- Loader's "printed energy mismatch" for this table is 8.97e-3 (MPA1
+  6.7e-12): e differs from n h - p by 0.9 %, and the sequence first-law
+  gap is 0.88-1.2 %. The table itself is thermodynamically inconsistent at
+  that level.
+| quantity | SLy_cut | MPA1 | N=1 K=100 | bar |
+| --- | --- | --- | --- | --- |
+| nonrotating R_d vs dM_b/dh | 1.0e-5 - 1.6e-5 | 2.1e-6 - 5.8e-6 | 1.5e-6 - 2.0e-6 | 1e-4 |
+| nonrotating root - max M_b | -1.1e-5 (root 2.857628381e15) | -5.3e-5 | -8.3e-6 | 1e-4 |
+| rotating root gap at delta 1e-2, 5e-3, 2e-3 | -3.46e-3, -1.43e-3, -2.13e-4 | +6.46e-3, +1.27e-2, +1.46e-2 | -2.79e-3, -1.35e-3, -4.78e-4 | - |
+| delta->0 extrapolant | +5.98e-4 | +1.58e-2 | +1.05e-4 | 2e-4 |
+| Euler rows interior | 6.5e-3 | 0.541 | 1.3e-3 | 0.05 |
+| baryon, Delta j | 3.5e-16, 9.7e-16 | 3.3e-16, 1.1e-14 | 5e-16 | 1e-8 |
+| metric true residual | 5.4e-8 | 4.9e-8 | 2.9e-8 | 1e-6 |
+| asymmetry, metric part | 0.209, 0.819 | 0.286, 0.996 | 0.06-0.08, 0.20-0.28 | - |
+  test_m0_radial 22/22; test_m0_rotating 16 passed, 1 failed (the
+  extrapolant), variants not run.
+- Reading: on a table without stiffness jumps the Euler-row failure is gone
+  and the gaps shrink toward the radial root as for the polytrope; the
+  limit still misses by 3x the bar. Supports (one smooth table, not a
+  controlled two-piece test) that the MPA1 failure is caused by its Gamma
+  jumps. The remaining +6e-4 is NOT attributed; candidate: the table's 0.9 %
+  thermodynamic inconsistency, which enters the baryon-based radial scalar
+  and the energy-form projection differently. Three points lie on a line to
+  1.2e-6, so it is an offset, not noise.
+- Decision: refusals stay. Reopening for smooth tables: the same pair of
+  runs on a thermodynamically consistent smooth table (e = n h - p to
+  1e-8); if the extrapolant then meets 2e-4, lift the refusal for tables
+  that pass a jump test and a consistency test at load.
+
 ## 2026-11-16 — Astra rotating-MPA1 diagnosis done (4da59c5): radial quadrature error established (lambda shift -9.4e-4, ~ -0.68 % in root), Euler defect real and concentrated at an inner table feature, attribution incomplete; dispatcher: eos/MPA1.dat is a piecewise polytrope with Gamma jumps at e = 1.18e15 and 1.7e14
 
 Lane (Codex gpt-6-astra xhigh, brief_m0_rotating_realistic_astra_20261116.md;
