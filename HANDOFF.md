@@ -1,5 +1,37 @@
 # Development handoff
 
+## 2026-11-16 — Independent architecture review of the three solver families: sound mathematics, packaging defect; no code change authorised
+
+Owner-requested, read-only, reviewer Opus (independent of the layout's
+designer). Record: records/architecture_review_20261116.md (dependency graph,
+findings F1-F7, change table C1-C5 + R1, what not to change). Nothing compiled
+or run; dispatcher confirmed ten citations.
+- Verdict: three well-separated formulations on a genuinely shared base; each
+  shared operation is one body. The code already follows the zero-frequency
+  ownership ruling (single neutral locator via FIX2 = 'neutral'; nothing in
+  src/qnm locates a neutral point; no omega = 0 switch; IL admission refuses
+  m = 0, omega = 0).
+- Defect (F1, F3): the formulation-independent layer (grid, angular matrices,
+  field_jets, band solve, surface quadrature) sits inside
+  stationary_f_mode_mod (1029 lines, also drivers, static tide, writer), and
+  radial_qnm_mod imports neutral_constraint_mod for one string test.
+- F4, Euler LU vs IL closed-form Q: same operator at real s, different needs
+  (neutral: inverse on right-hand sides + its gradient + rcond; IL: complex s,
+  explicit tensor, determinant, kappa^2). Reviewer: keep both, bar the
+  equivalence (C1). Matches the dispatcher's revised recommendation.
+- F6 corrects the solver plan: the shared band assembler has no seam for matter
+  terms and the two closures have different layouts, so the proposed
+  "two-closure check" can share only pointwise rows, frame, outgoing factor and
+  node block.
+- Proposed, NOT authorised: C1 (bar on LU-vs-Q, now), R1 (role statements in two
+  headers, now), C2 (move shared bodies verbatim to one module at the lane-1/2
+  merge wave; byte rows decide), C3 (move `polytrope_table`, next m=0 commit),
+  C5 (lane-3 brief: matter-block seam, driver refuses lambda = 0), C4 (split
+  `stationary_point`, deferred with reopening conditions).
+Owner decisions outstanding: accept C1 (settles the Q operator and unblocks the
+lane-1 merge); C2 now or later; whether strongly damped w-modes are a target
+(the factored outgoing phase fails at Im omega r_e ~ 1).
+
 ## 2026-11-16 — Owner architectural ruling: the dedicated neutral solver OWNS the zero-frequency stability boundary; the general-frequency m=0 solver verifies it dynamically; IL formulation never handles m=0, omega=0
 
 Owner (full-GR session), architectural ruling, binding on both sessions; not
