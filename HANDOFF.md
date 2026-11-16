@@ -1,5 +1,37 @@
 # Development handoff
 
+## 2026-11-15 — m=0 neutral eigenfunction at the roots is nodeless, 99.7 % l=0, with delta Omega uniform to 1.5 % (axis 0.80); step 3 FUNDED, stage 3a (nonrotating radial frequencies) in acceptance
+
+- Mode shape [M], dispatcher, 401x41, trials (5,3), N=1 K=100, registered
+  test binary with a temporary dump in the solver's reconstruction block
+  (source reverted before the run; not committed). Evidence:
+  records/neutral/m0_turning_evidence/mode_shape.{py,log} (disposable).
+  | axis | lambda at root | zeta^r/r sign changes per ray (40 rays) | l=0 fraction of zeta^r | delta Omega rms dev / mean | delta Omega min..max / mean |
+  | --- | --- | --- | --- | --- | --- |
+  | 0.99 | -2.9e-9 | 0 | 0.999796 | 0.0287 | 0.922..1.049 |
+  | 0.80 | -2.6e-10 | 0 | 0.996683 | 0.0153 | 0.943..1.020 |
+  l=0 fraction = mass-weighted share of zeta^r carried by its average over
+  rays at fixed fractional radius. rms zeta^theta / rms zeta^r field
+  0.12 (0.99), 0.16 (0.80) in the stored trial units.
+  Reading: the tracked mode is the nodeless quasi-radial one. Its delta
+  Omega is nearly uniform, i.e. the mode is close to the tangent of the
+  uniformly rotating family; that is consistent with the root sitting within
+  1e-4 of the constant-J turning point and of the uniform-delta-Omega
+  variant. NOT established: whether near-uniform delta Omega is the physical
+  j-conserving response (a homologous displacement of a rigid rotator gives
+  uniform delta Omega in the Newtonian limit) or a limitation of the trial
+  space. Non-uniformity is larger at axis 0.99 than at 0.80 (two points).
+- Owner: step 3 of the joint plan funded. Brief
+  brief_m0_qnm_stage1_opus_20261115.md (Opus), stages 3a nonrotating radial
+  (real sigma^2, interior), 3b nonrotating l=2 outgoing, 3c rotating; only 3a
+  is under this brief. Decisive check: sigma_F^2 -> 0 at the 2b root
+  2.590575e15 (bar 1e-4), published or independently integrated radial
+  frequencies (bar 1e-3), overlap with the 2b solution, s = 0 rows on the 2b
+  solution (joint-plan step 4, radial sector). Acceptance must reconcile with
+  the other session's general-m full-GR design (records/qnm/fullgr_design.md):
+  one body per shared operation; m=0 keeps displacement fluid rows because
+  that design's bulk admission fails for m=0 near real frequencies.
+
 ## 2026-11-15 — Owner rulings: neutral point is NOT expected on the turning point for rotating stars; Takami line is a qualitative trend only. (7,5) run: neutral root at axis 0.80 drops 3.2e-5, so the ~1e-4 offset from the turning point is not trial truncation
 
 - Owner 2026-11-15: equality neutral point = turning point holds only

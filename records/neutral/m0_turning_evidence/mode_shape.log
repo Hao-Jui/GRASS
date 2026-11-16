@@ -1,0 +1,10 @@
+axis 0.99: h_c 0.4916545701 lambda -2.885e-09 rays 40 radial nodes/ray 402
+  zeta^r/r sign changes per ray: min 0 max 0
+  l=0 fraction of zeta^r (mass-weighted): 0.999796
+  delta Omega: mean 1.269465e+00 rms deviation 3.645564e-02 rms/|mean| 0.0287 min 1.1707e+00 max 1.3319e+00
+  rms zeta^theta-field / rms zeta^r-field: 1.2197e-01
+axis 0.8: h_c 0.4762726192 lambda -2.580e-10 rays 40 radial nodes/ray 402
+  zeta^r/r sign changes per ray: min 0 max 0
+  l=0 fraction of zeta^r (mass-weighted): 0.996683
+  delta Omega: mean 5.401846e+00 rms deviation 8.260792e-02 rms/|mean| 0.0153 min 5.0946e+00 max 5.5092e+00
+  rms zeta^theta-field / rms zeta^r-field: 1.6125e-01
