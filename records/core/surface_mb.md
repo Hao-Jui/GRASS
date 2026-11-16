@@ -182,3 +182,72 @@ Temporary instrumentation (one write after the integrals, built in build-surface
   use the same full-grid rule, so old matter = old total - scalar = 1.611195139865338 (M),
   1.821445444044503 (M_p): matter rule change -1.5e-10 (M), -1.8e-10 (M_p) relative; J, T
   +1.3e-10. mass_s 0 (mask inactive), r_e byte-equal.
+
+### Check 4': reach after the extension (rows on 9a7d910 vs 589d984, once)
+
+Same scratch harness and lock. Differing stdout/properties lines, timing excluded:
+- gr_uniform, gr_constj, gr_uryu, restart, f-mode relativistic: ADM Mass, Baryonic Mass
+  (binding), Ang. Momentum (chi), Slow rot. I, T/W, all GH lines (gh_moments_mod.f90:31,:75 scale
+  by the volume M); f-mode PHYSICAL_RESULT field 4 (T/|W|) only.
+- st_uniform: Baryonic Mass binding, Slow rot. I; st_spherical: ADM Mass, Baryonic Mass, Slow
+  rot. I (M, J, T moves below printed digits are not visible).
+- Byte-equal in every row (fields untouched): Central rho, Central energy, Axial ratio, Central,
+  Equator and Kepler Omega, Coord R, Areal R, Ham L2 (e.g. 3.3502865391683225E-03 gr_uniform),
+  the solver iteration tables, GH status line; f-mode residuals (lambda, null, metric,
+  continuity, surface) and coefficients; test_m0_rotating h_c, rho0_c; r_e in the ST driver.
+- Shooting rows: none moved (test_m0_rotating FIX1='Mb_goal': only T/|W|, M, M_b, J columns of
+  ROTATING_MODEL move: 2.31214146e-3 -> 2.31218950e-3, 1.64284349 -> 1.64285364, M_b as above,
+  0.248060271 -> 0.248067354; second/third rows likewise at 1e-6-5e-6).
+Re-pin commit 650e8c5, moved reference lines only (start HEAD -> lane; previous pin):
+| file | quantity | start HEAD | lane | previous pin |
+| --- | --- | --- | --- | --- |
+| gr_uniform | ADM Mass | 1.886118323 | 1.886118321 | 1.886124897 |
+| gr_uniform | Baryonic Mass | 2.111764919 | 2.111764917 | 2.111777475 |
+| gr_uniform | Slow rot. I | 12.210864367 | 12.210864401 | 12.211543244 |
+| gr_uniform | GH M2/M^3, S3/M^4, M4/M^5 | -1.177444095, -1.324245073, 3.075659475 | -1.177444098, -1.324245077, 3.075659489 | -1.177474410, -1.324278103, 3.075740647 |
+| gr_constj | ADM Mass | 1.993898170 | 1.993897479 | 1.993868662 |
+| gr_constj | Baryonic Mass | 2.268960219 | 2.268959313 | 2.268923821 |
+| gr_constj | Ang. Momentum | 1.715367963 | 1.715367105 | 1.715306115 |
+| gr_constj | Slow rot. I | 8.811183341 | 8.811192498 | 8.811807833 |
+| gr_constj | GH M2/M^3, S3/M^4, M4/M^5 | -5.702947040e-1, -5.355106784e-2, -3.170224183e-1 | -5.702952967e-1, -5.355114205e-2, -3.170229674e-1 | -5.703114516e-1, -5.355106784e-2, -3.170224183e-1 |
+| gr_constj | T/W | 0.063059540 | 0.063059558 | 0.063058824 |
+| gr_uryu | ADM Mass | 1.995830689 | 1.995830248 | 1.995819636 |
+| gr_uryu | Baryonic Mass | 2.261801473 | 2.261800906 | 2.261787651 |
+| gr_uryu | Ang. Momentum | 1.968630150 | 1.968629483 | 1.968598152 |
+| gr_uryu | Slow rot. I | 9.372937086 | 9.372943296 | 9.373240802 |
+| gr_uryu | GH M2/M^3, S3/M^4, M4/M^5 | -7.306670155e-1, -2.228509849e-1, -6.750670061e-2 | -7.306674997e-1, -2.228511818e-1, -6.750677516e-2 | -7.306701594e-1, -2.228507624e-1, -6.750605763e-2 |
+| gr_uryu | T/W | 0.078452077 | 0.078452089 | 0.078451665 |
+| st_uniform | Baryonic Mass binding | -1.521854251e-1 | -1.521854250e-1 | -1.521854251e-1 |
+| st_spherical | ADM Mass | 0.013183395 | 0.013183376 | 0.013183395 |
+| st_spherical | Baryonic Mass | 0.013407377 | 0.013407355 | 0.013407377 |
+All five regression rows PASS against the re-pinned files (check_regression.sh, tol 1e-4).
+Not re-pinned: tests/reference/test_restart.ref is referenced by no test (test_restart is a
+convergence check, tests/CMakeLists.txt:185-193) and already fails at start HEAD on the central
+density (ref 6.8475e14 vs 7.3254e14: a different e_c), so it is stale; test_restart moved
+M 1.886611563 -> 1.886610992, M_b 2.112404815 -> 2.112404586, J 2.144159586 -> 2.144153530,
+I 12.124104714 -> 12.124115708, T/W 0.093148789 -> 0.093148473 (phase 2).
+
+### Check 5 (after the extension)
+
+test_m0_radial 21, test_m0_rotating 23, test_m0_tangent 19 passed; test_m0_tangent stdout
+byte-equal to start HEAD. Mode file vs start HEAD: line 6 only, fields mass (3.485632222774106e33
+-> 3.485652275038525e33 g), baryon_mass (3.826789656643834e33 -> 3.826813191847385e33) and T/|W|
+(4.542949239874076e-2 -> 4.543006694087685e-2); md5 1aa93a23cb912ee25b15b9dc7aa37c8a ->
+f581d7018558869df141903cd3822018 (M_b-only step: e85e81bbd7c86ed317111a2300afa427). PASS as
+ruled (only header fields built from M_b, M, M_p, T). R_d check-2 gaps unchanged.
+
+### Check 3 and check 9 (test_m0_radial, 401 x 41, once)
+
+| rule | e_c root R_d | max M_b | max M | root-M_b | root-M | M_b-M |
+| --- | --- | --- | --- | --- | --- | --- |
+| start HEAD | 2.590575300304e15 | 2.590728914321e15 | 2.590756001642e15 | -5.93e-5 | -6.97e-5 | -1.05e-5 |
+| M_b per ray | 2.590575298884e15 | 2.590596417147e15 | 2.590756001642e15 | -8.15e-6 | -6.97e-5 | -6.16e-5 |
+| M_b and M per ray | 2.590575298884e15 | 2.590596417147e15 | 2.590592783821e15 | -8.15e-6 | -6.75e-6 | +1.40e-6 |
+Against the 2b root 2.590575e15: max M_b +8.2e-6, max M +6.8e-6 (relative).
+Check 9, first law |dM/dh - (h/u^t) dM_b/dh| / |dM/dh| (RADIAL_FIRST_LAW, E = h/u^t):
+| e_c | start HEAD | M_b per ray only | both per ray |
+| --- | --- | --- | --- |
+| 2.0e15 | 5.64e-5 | 2.15e-4 | 3.92e-6 |
+| 2.6e15 (near the maximum, dM/dh = -4.27e-3) | 2.73e-3 | 1.70e-2 | 5.38e-4 |
+| 3.2e15 | 2.83e-5 | 2.99e-4 | 1.94e-5 |
+Cost of the 4' rows: <= 61 s wall, peak RSS 801 MB, 0 swaps.
