@@ -1,5 +1,34 @@
 # Development handoff
 
+## 2026-11-15 — Axis-0.80 turning point redone with the surface-truncated rule: neutral root exceeds the constant-J turning point by 1.1-1.3e-4 at 801x81 (cubic fit, window-independent); M and M_b vertices now agree to 2.0e-5; comparison is limited by the neutral root's trial-space error (1.7e-4)
+
+Dispatcher run [M], HEAD 90f3264 library, disposable Fortran driver and
+numpy fit kept as evidence in records/neutral/m0_turning_evidence/
+(turning_constj.f90, fit.py, t401.log, t801.log, fit.log; labelled
+disposable). N=1 K=100 polytrope, J fixed at the value of the model at axis
+ratio 0.80 and the neutral-root density (401: 2.458308956e15, J0
+1.31667660520; 801: 2.457941554e15, J0 1.31672776053); seven h_c points per
+window, relative h_c spacing 1e-3, 2e-3, 4e-3; r_ratio by brent_core to
+max |J/J0-1| = 2.6e-8 (401), 2.1e-8 (801); equilibrium tolerance 1e-12.
+Neutral roots are the lane's (fields unchanged by the quadrature change).
+| grid | M_b vertex (cubic) | M vertex (cubic) | neutral - M_b vertex | neutral - M vertex | M - M_b vertex |
+| --- | --- | --- | --- | --- | --- |
+| 401x41 | 2.457732e15 | 2.458113e15 | +2.35e-4 | +8.0e-5 | 1.55e-4 |
+| 801x81 | 2.4576127e15 | 2.457662e15 | +1.338e-4 | +1.14e-4 | 2.0e-5 |
+- Cubic vertices are window-independent (three windows agree to 2e-6 for
+  M_b, 1e-5 for M at 401; 4e-8 and 1.3e-6 at 801). Quadratic vertices drift
+  with the window by 1.4e-4 to 1.8e-4 (fit.log): the "spread" quoted in the
+  earlier check-4 tables was fit bias, not noise.
+- M and M_b vertices converge to each other (1.55e-4 -> 2.0e-5); the
+  neutral root stays above both. Two grids only: no limit claimed.
+- Lane's trial-space uncertainty of the neutral root at axis 0.80 is 1.7e-4
+  ((4,2) vs (5,3)), and trial refinement moved roots downward at 0.99 and
+  0.65. The 1.1-1.3e-4 excess is inside that. Reopening: neutral root at
+  axis 0.80, 801x81 (or 401x41) with trials (7,5); if the root drops by
+  ~1e-4 the excess closes, if it is flat the excess is real at 1e-4.
+- Cost 5.4 s (401), 19.3 s (801), peak 77 MB, 0 swaps.
+- Takami gap (3.4-5.5 %) unaffected.
+
 ## 2026-11-15 — Surface-truncated quadrature LANDED for M_b and the matter part of M, M_p, J, T; nonrotating turning point vs neutral root gap -5.9e-5 -> -8.2e-6; remaining O(h^2) is in the solved fields; J at axis 0.8 does not converge (unattributed)
 
 Lane (Opus, brief_surface_mb_opus_20261115.md), start 9a7d910, end f82b3cb.

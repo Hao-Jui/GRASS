@@ -1,0 +1,26 @@
+t401 step 1.0E-03 M_b deg 2 vertex e_c 2.457754874e+15  neutral-vertex +2.254e-04
+t401 step 1.0E-03 M_b deg 3 vertex e_c 2.457732326e+15  neutral-vertex +2.346e-04
+t401 step 1.0E-03 M   deg 2 vertex e_c 2.458133008e+15  neutral-vertex +7.157e-05
+t401 step 1.0E-03 M   deg 3 vertex e_c 2.458112948e+15  neutral-vertex +7.973e-05
+t401 step 2.0E-03 M_b deg 2 vertex e_c 2.457825698e+15  neutral-vertex +1.966e-04
+t401 step 2.0E-03 M_b deg 3 vertex e_c 2.457734811e+15  neutral-vertex +2.336e-04
+t401 step 2.0E-03 M   deg 2 vertex e_c 2.458197038e+15  neutral-vertex +4.553e-05
+t401 step 2.0E-03 M   deg 3 vertex e_c 2.458119353e+15  neutral-vertex +7.713e-05
+t401 step 4.0E-03 M_b deg 2 vertex e_c 2.458108903e+15  neutral-vertex +8.138e-05
+t401 step 4.0E-03 M_b deg 3 vertex e_c 2.457730109e+15  neutral-vertex +2.355e-04
+t401 step 4.0E-03 M   deg 2 vertex e_c 2.458479875e+15  neutral-vertex -6.953e-05
+t401 step 4.0E-03 M   deg 3 vertex e_c 2.458095851e+15  neutral-vertex +8.669e-05
+t401 quadratic estimates: min 2.457754874e+15 max 2.458479875e+15 spread 2.949e-04 excess over highest -6.953e-05 over lowest +2.254e-04
+t801 step 1.0E-03 M_b deg 2 vertex e_c 2.457636566e+15  neutral-vertex +1.241e-04
+t801 step 1.0E-03 M_b deg 3 vertex e_c 2.457612797e+15  neutral-vertex +1.338e-04
+t801 step 1.0E-03 M   deg 2 vertex e_c 2.457687137e+15  neutral-vertex +1.035e-04
+t801 step 1.0E-03 M   deg 3 vertex e_c 2.457661711e+15  neutral-vertex +1.139e-04
+t801 step 2.0E-03 M_b deg 2 vertex e_c 2.457708263e+15  neutral-vertex +9.491e-05
+t801 step 2.0E-03 M_b deg 3 vertex e_c 2.457612680e+15  neutral-vertex +1.338e-04
+t801 step 2.0E-03 M   deg 2 vertex e_c 2.457765644e+15  neutral-vertex +7.157e-05
+t801 step 2.0E-03 M   deg 3 vertex e_c 2.457661029e+15  neutral-vertex +1.141e-04
+t801 step 4.0E-03 M_b deg 2 vertex e_c 2.457996060e+15  neutral-vertex -2.218e-05
+t801 step 4.0E-03 M_b deg 3 vertex e_c 2.457612712e+15  neutral-vertex +1.338e-04
+t801 step 4.0E-03 M   deg 2 vertex e_c 2.458078055e+15  neutral-vertex -5.553e-05
+t801 step 4.0E-03 M   deg 3 vertex e_c 2.457664154e+15  neutral-vertex +1.129e-04
+t801 quadratic estimates: min 2.457636566e+15 max 2.458078055e+15 spread 1.796e-04 excess over highest -5.553e-05 over lowest +1.241e-04
