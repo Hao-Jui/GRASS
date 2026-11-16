@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-16 — Astra diagnosis lane funded: why the m=0 radial neutral solver fails on MPA1 by two to three orders
+
+Owner permission for the spawn given 2026-11-16. Brief
+~/.celephais/briefs/brief_m0_realistic_astra_20261116.md (Codex gpt-6-astra,
+xhigh), acceptance turn launched read-only; log beside the brief
+(.acceptance.log). Diagnosis only, private source copy in /tmp/grass-astra
+(the stage-3a lane owns the main checkout's build), 2 h hard wall, record
+records/neutral/m0_realistic_diagnosis.md. Candidates registered: A
+equilibrium fields unresolved in the low-density layer; B global integrals
+(`surface_truncated_integrals`, analysis_mod.f90:236); C h_c-derivative of
+the sequence; D neutral-solver steps beyond the sequence (Eulerian map,
+surface node). First-law gap (sequence only) and the extra R_d gap are to be
+attributed separately. Nothing established yet.
+
 ## 2026-11-16 — Owner rulings: m>=2 neutral trial-size limit raised to the m=0 limit (j_max, k_max <= 15 at the entry); the m=0 solver's internal constants accepted as recommended
 
 - Limit (dispatcher, commit d27aaee): stationary_f_mode_mod.f90:98 now
