@@ -3,7 +3,7 @@ program test_neutral_dispatch
   use para_mod, only: FIX2, neutral_m, shooting, SHOOT_2D, SHOOT_FIX2_RP, SHOOT_FIX1_HC, &
     solver_type, active_theory, THEORY_GR, model_family, MODEL_NS, SDIV, MDIV,neutral_reference_file, &
     initialize_theory, eos_file, run_task, shoot, run_mode, MODE_DEFAULT, &
-    FIX1, M_goal, r_ratio, neutral_equilibrium_tol
+    FIX1, M_goal, r_ratio, neutral_equilibrium_tol, neutral_j_max, neutral_k_max
   use eos_mod, only: loadEos
   use grid_mod, only: make_grid, GridTrig
   use shoot_mod, only: shoot_v2
@@ -28,6 +28,14 @@ program test_neutral_dispatch
   case ('rp')
     shooting = SHOOT_FIX2_RP
     if (neutral_request_status()/=NEUTRAL_BAD_INPUT) error stop 'neutral fixed-H request accepted'
+    stop
+  case ('m0-trials')
+    neutral_m = 0; eos_file = 'neutral_N1_K100'; neutral_j_max = 7; neutral_k_max = 5
+    if (neutral_request_status()/=NEUTRAL_OK) error stop 'm=0 trial sizes within the solver limit refused'
+    neutral_k_max = 16
+    if (neutral_request_status()/=NEUTRAL_BAD_INPUT) error stop 'm=0 trial sizes beyond the solver limit accepted'
+    neutral_m = 2; neutral_k_max = 4
+    if (neutral_request_status()/=NEUTRAL_BAD_INPUT) error stop 'm=2 trial sizes beyond the solver limit accepted'
     stop
   case ('m0')
     neutral_m = 0

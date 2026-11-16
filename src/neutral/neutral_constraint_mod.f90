@@ -36,8 +36,7 @@ contains
     if (shooting /= SHOOT_2D) return
     if (trim(FIX1) /= 'M_goal' .and. trim(FIX1) /= 'Mb_goal') return
     if (s_pwr /= 1 .or. SDIV < 9 .or. MDIV < 3) return
-    ! The acceptance estimate also solves (j_max+1, k_max+1), which must stay within 8 and 4.
-    if (min(neutral_j_max, neutral_k_max) < 0 .or. neutral_j_max > 7 .or. neutral_k_max > 3) return
+    if (.not. trial_sizes_admitted()) return
     if (.not. all(ieee_is_finite([neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol, &
       neutral_point_tol]))) return
     if (neutral_min_overlap <= 0._wp .or. neutral_min_overlap > 1._wp) return
@@ -58,6 +57,8 @@ contains
       return
     case default
       write(error_unit,'(A)') 'neutral: requires GR, uniform NS, m=0 or 2..5 and SHOOT_2D'
+      if (.not. trial_sizes_admitted()) write(error_unit,'(A)') &
+        'neutral: trial sizes need 0 <= j_max <= 7, 0 <= k_max <= 3 (m>=2) or 0 <= j_max, k_max <= 15 (m=0)'
       if (neutral_m_request() == 0 .and. .not. polytrope_table()) write(error_unit,'(A)') &
         'neutral: m=0 requires a generated polytrope table (neutral_N*); realistic EOS pending owner ruling'
     end select
@@ -236,6 +237,17 @@ contains
     call write_stationary_f_mode(last_neutral_mode, trim(neutral_mode_file))
     accepted = .true.
   end subroutine finish_neutral_constraint
+
+  ! The acceptance estimate also solves (j_max+1, k_max+1), which must stay within the solver's
+  ! own limits: 8 and 4 for m>=2 (stationary_f_mode_mod), 16 and 16 for m=0 (axisymmetric_neutral_mod).
+  logical function trial_sizes_admitted()
+    use para_mod, only: neutral_m, neutral_j_max, neutral_k_max
+    if (neutral_m == 0) then
+      trial_sizes_admitted = min(neutral_j_max, neutral_k_max) >= 0 .and. max(neutral_j_max, neutral_k_max) <= 15
+    else
+      trial_sizes_admitted = min(neutral_j_max, neutral_k_max) >= 0 .and. neutral_j_max <= 7 .and. neutral_k_max <= 3
+    end if
+  end function trial_sizes_admitted
 
   logical function polytrope_table()
     use para_mod, only: eos_file

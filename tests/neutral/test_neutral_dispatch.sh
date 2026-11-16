@@ -9,7 +9,7 @@ trap 'rm -rf "$work"' EXIT
 ln -s "$root/eos" "$work/eos"
 mkdir "$work/Cont" "$work/Res"
 cd "$work"
-for choice in 2d rp; do
+for choice in 2d rp m0-trials; do
   "$executable" "$choice" > "$output" 2>&1
 done
 for choice in m0 rotation derivative; do
