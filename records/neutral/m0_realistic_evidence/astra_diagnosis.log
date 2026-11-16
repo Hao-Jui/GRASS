@@ -1,0 +1,349 @@
+DISPOSABLE DIAGNOSTIC EVIDENCE. 2026-11-16. No production changes.
+Resume 06:47:59 UTC; deadline 08:17:59 UTC. Source archive 6a3b554c1a314e4df55fa4039a9d6e256bd58e75.
+Earlier reproduction accepted by owner; no repeat. See astra_reproduction.log.
+Records are selected verbatim stdout/stderr lines, with trailing whitespace removed.
+N1 per-node D lines omitted; all N1 scalar checks and MPA1 node lines retained.
+A_GREEN crust_closure is INVALID for attribution: a hard mask of full-grid weights
+and a continuous truncated panel have unequal boundary weights. Do not use that column.
+A_FIRST_LAW compares frozen source moments; it is not a corrected equilibrium.
+
+Rebuild recipe (source-only archive, no main-checkout builds/runs):
+mkdir -p /tmp/grass-astra
+git -C /Users/horay/ptmp/GRASS archive 6a3b554c1a314e4df55fa4039a9d6e256bd58e75 CMakeLists.txt src tests eos/Polytrope | tar -x -C /tmp/grass-astra
+cp /tmp/grass-astra/tests/CI/para_panel.f90 /tmp/grass-astra/src/para_panel.f90
+for p in /Users/horay/ptmp/GRASS/eos/*.dat; do ln -s "$p" /tmp/grass-astra/eos/; done
+cd /tmp/grass-astra
+patch -p1 < /Users/horay/ptmp/GRASS/records/neutral/m0_realistic_evidence/astra_private.patch
+cp /Users/horay/ptmp/GRASS/records/neutral/m0_realistic_evidence/astra_diagnose.f90 diagnose_m0_realistic.f90
+cmake -S /tmp/grass-astra -B /tmp/grass-astra/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+/usr/bin/time -l gtimeout 540 cmake --build /tmp/grass-astra/build --target grass_ci_lib -j 1
+/usr/bin/time -l gtimeout 540 cmake --build /tmp/grass-astra/build --target astra_diagnosis -j 1
+mkdir -p run-n1/Cont run-n1/Res run-mpa1/Cont run-mpa1/Res
+ln -s ../eos run-n1/eos
+ln -s ../eos run-mpa1/eos
+cp tests/neutral/m0_radial.nml run-n1/input.nml
+sed -e "s/neutral_N1_K100/MPA1/" -e 's/2.0e15, 2.6e15, 3.2e15/1.6e15, 2.2e15, 2.9e15/' tests/neutral/m0_radial.nml > run-mpa1/input.nml
+Run sequence, baryon, integrals, green in that order, N1 then MPA1 per mode.
+Each run command and cwd is recorded below. sequence writes reusable scratch states.
+
+Search/reuse evidence (read-only, no added production function):
+rg -n 'quadrature|relabell|fixed.s|family_slopes|integrate_profiles' src tests/neutral records/neutral
+rg -n '^( *subroutine| *.*function) (deriv_s_and_ss_1d|gauss_legendre|interp|surface_fitted_quadrature|family_slopes|mass_radius|build_source_terms|project_integrate|green_rho|integrate_profiles|pe_at_h|brent_core)' src tests/neutral/test_m0_radial.f90
+Nearest bodies: test_m0_radial:201; toolkit_mod:188,292; spectral_hub_mod:55;
+stationary_f_mode_mod:395; spin_integration_mod:116,204,283; analysis_mod:4,236.
+Off-grid EOS-knot panels and continuous Green queries cannot use the existing
+whole-ray/nodal quadrature interfaces unchanged. Matter source formulas are reused.
+
+Recorded pre-job estimate in PLAN.txt: each job <0.5 GiB. Size basis: 401x41
+fields, dense 1404^2 radial tangent plus work/copies, and scalar/off-grid quadrature.
+Other Ninja active, hence -j1. Initial swap use 2538.25 MiB was pre-existing.
+System Swapouts 1945205 before/after. Freshest Jetsam report 00:08, before execution.
+All numerical runs and builds finished below job limits; time -l reported zero swaps.
+
+Harness correction, not a physical observation: exact monotonicity rejected
+floating-point cancellation of 1.1e-16 in the constant central metric cell.
+Changed comparison to 64*epsilon*max(1,abs(H)); no production algorithm change.
+ERROR STOP nonmonotone enthalpy in quadrature
+B_MONOTONICITY cell,lo,hi,Hlo,Hhi,rho_left,rho_right     1   0.000000000000000E+00   2.499999997500000E-03   4.154628778310239E-01   4.154628778310240E-01  -1.219222570193245E+00  -1.219222570193245E+00
+        0.13 real         0.01 user         0.00 sys
+            14532608  maximum resident set size
+                   0  swaps
+
+COMMAND (cwd /tmp/grass-astra/run-n1): /usr/bin/time -l gtimeout 540 ../build/astra_diagnosis input.nml sequence > sequence.log 2>&1
+OBSERVATION sequence neutral_N1_K100   401    41
+MANUFACTURED polynomial, derivative, relabelling errors   -1.8596236E-15  -1.3855583E-13  -1.3010426E-18
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  1   1.0000000000E-04   4.7251225060E-01   3.6572411395E-01   1.1986122280E-06   3.6560190697E-01   3.6584632093E-01   7.7399668449E-01   10    0
+ONE_SIDED_MB k, fraction, forward, backward  1   1.0000000000E-04   4.7235773693E-01   4.7266676426E-01
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  1   1.0000000000E-05   4.7251155705E-01   3.6572355140E-01   1.1728658194E-06   3.6571259895E-01   3.6573450386E-01   7.7399668449E-01    1    0
+ONE_SIDED_MB k, fraction, forward, backward  1   1.0000000000E-05   4.7249768857E-01   4.7252542553E-01
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  1   5.0000000000E-06   4.7251129200E-01   3.6572333890E-01   1.1655060836E-06   3.6571936169E-01   3.6572731610E-01   7.7399668449E-01    0    0
+ONE_SIDED_MB k, fraction, forward, backward  1   5.0000000000E-06   4.7250623532E-01   4.7251634867E-01
+C_SUMMARY k, matched_gap_1e-5, matched_gap_half, mixed_minus_matched, half_minus_full_Mprime  1   3.2069737234E-06   3.1868518076E-06   5.6255018233E-07  -2.1250887869E-07
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  2   1.0000000000E-04  -5.6519163918E-03  -4.2727322327E-03  -2.7179234582E-06  -4.3650696989E-03  -4.1803947665E-03   7.5549849170E-01   15    0
+ONE_SIDED_MB k, fraction, forward, backward  2   1.0000000000E-04  -5.7741689301E-03  -5.5296638536E-03
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  2   1.0000000000E-05  -5.6525407776E-03  -4.2732316803E-03  -2.7456484931E-06  -4.2831709504E-03  -4.2632924101E-03   7.5549849170E-01    2    0
+ONE_SIDED_MB k, fraction, forward, backward  2   1.0000000000E-05  -5.6656430686E-03  -5.6394384866E-03
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  2   5.0000000000E-06  -5.6530013792E-03  -4.2736071615E-03  -2.7731458592E-06  -4.2795867317E-03  -4.2676275912E-03   7.5549849170E-01    1    0
+ONE_SIDED_MB k, fraction, forward, backward  2   5.0000000000E-06  -5.6608118460E-03  -5.6451909124E-03
+C_SUMMARY k, matched_gap_1e-5, matched_gap_half, mixed_minus_matched, half_minus_full_Mprime  2   6.4252273187E-04   6.4890050825E-04   4.9944753164E-07  -3.7548118957E-07
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  3   1.0000000000E-04  -2.8689099259E-01  -2.1311378807E-01  -4.8167442968E-06  -2.1318445871E-01  -2.1304311742E-01   7.4282210604E-01    9    0
+ONE_SIDED_MB k, fraction, forward, backward  3   1.0000000000E-04  -2.8698794001E-01  -2.8679404517E-01
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  3   1.0000000000E-05  -2.8689160041E-01  -2.1311427327E-01  -4.8504515082E-06  -2.1312182483E-01  -2.1310672172E-01   7.4282210604E-01    1    0
+ONE_SIDED_MB k, fraction, forward, backward  3   1.0000000000E-05  -2.8690190179E-01  -2.8688129902E-01
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  3   5.0000000000E-06  -2.8689221109E-01  -2.1311476250E-01  -4.8860509856E-06  -2.1311929305E-01  -2.1311023196E-01   7.4282210604E-01    1    0
+ONE_SIDED_MB k, fraction, forward, backward  3   5.0000000000E-06  -2.8689830813E-01  -2.8688611406E-01
+C_SUMMARY k, matched_gap_1e-5, matched_gap_half, mixed_minus_matched, half_minus_full_Mprime  3   2.2759862274E-05   2.2926853720E-05   4.8520642628E-07  -4.8922997090E-07
+        1.19 real         1.10 user         0.02 sys
+            23838720  maximum resident set size
+                   0  swaps
+
+COMMAND (cwd /tmp/grass-astra/run-mpa1): /usr/bin/time -l gtimeout 540 ../build/astra_diagnosis input.nml sequence > sequence.log 2>&1
+OBSERVATION sequence MPA1   401    41
+MANUFACTURED polynomial, derivative, relabelling errors   -1.8596236E-15  -1.3855583E-13  -1.3010426E-18
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  1   1.0000000000E-04   8.6370958690E-01   5.3934461883E-01  -3.5122518675E-03   5.3920699179E-01   5.3948224587E-01   6.2851782466E-01    4    0
+ONE_SIDED_MB k, fraction, forward, backward  1   1.0000000000E-04   8.6350325713E-01   8.6391591667E-01
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  1   1.0000000000E-05   8.6370790776E-01   5.3934342126E-01  -3.5123940646E-03   5.3932995162E-01   5.3935689091E-01   6.2851782466E-01    1    0
+ONE_SIDED_MB k, fraction, forward, backward  1   1.0000000000E-05   8.6368767683E-01   8.6372813869E-01
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  1   5.0000000000E-06   8.6370632045E-01   5.3934230856E-01  -3.5125091116E-03   5.3933614798E-01   5.3934846914E-01   6.2851782466E-01    1    0
+ONE_SIDED_MB k, fraction, forward, backward  1   5.0000000000E-06   8.6369700273E-01   8.6371563816E-01
+C_SUMMARY k, matched_gap_1e-5, matched_gap_half, mixed_minus_matched, half_minus_full_Mprime  1   6.5123517339E-03   6.5125784792E-03   1.1975654556E-06  -1.1127017980E-06
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  2   1.0000000000E-04  -7.9833122361E-02  -4.6795737013E-02   6.7384111332E-04  -4.6868225864E-02  -4.6723248162E-02   5.9461006563E-01    3    0
+ONE_SIDED_MB k, fraction, forward, backward  2   1.0000000000E-04  -7.9955710559E-02  -7.9710534162E-02
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  2   1.0000000000E-05  -7.9831103218E-02  -4.6794336990E-02   6.7404053406E-04  -4.6801933555E-02  -4.6786740425E-02   5.9461006563E-01    0    0
+ONE_SIDED_MB k, fraction, forward, backward  2   1.0000000000E-05  -7.9843864894E-02  -7.9818341542E-02
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  2   5.0000000000E-06  -7.9827367630E-02  -4.6791737333E-02   6.7441897319E-04  -4.6795950106E-02  -4.6787524559E-02   5.9461006563E-01    0    0
+ONE_SIDED_MB k, fraction, forward, backward  2   5.0000000000E-06  -7.9834340298E-02  -7.9820394962E-02
+C_SUMMARY k, matched_gap_1e-5, matched_gap_half, mixed_minus_matched, half_minus_full_Mprime  2   1.4404318501E-02   1.4413206511E-02  -1.4000233590E-06   2.5996571831E-06
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  3   1.0000000000E-04  -4.7617713031E-01  -2.7551951471E-01  -5.9460003638E-04  -2.7556040777E-01  -2.7547862165E-01   5.7735850206E-01    4    0
+ONE_SIDED_MB k, fraction, forward, backward  3   1.0000000000E-04  -4.7624985922E-01  -4.7610440141E-01
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  3   1.0000000000E-05  -4.7617580643E-01  -2.7551861765E-01  -5.9446733317E-04  -2.7552255255E-01  -2.7551468275E-01   5.7735850206E-01    0    0
+ONE_SIDED_MB k, fraction, forward, backward  3   1.0000000000E-05  -4.7618281730E-01  -4.7616879556E-01
+SEQUENCE k, fraction, Mbprime, Mprime, firstlaw, forward_M, backward_M, E, cells, clamps  3   5.0000000000E-06  -4.7617277014E-01  -2.7551646811E-01  -5.9407081784E-04  -2.7551806136E-01  -2.7551487486E-01   5.7735850206E-01    0    0
+ONE_SIDED_MB k, fraction, forward, backward  3   5.0000000000E-06  -4.7617547498E-01  -4.7617006530E-01
+C_SUMMARY k, matched_gap_1e-5, matched_gap_half, mixed_minus_matched, half_minus_full_Mprime  3   2.1576303563E-03   2.1562080188E-03  -8.9705918495E-07   2.1495412831E-06
+        1.10 real         1.08 user         0.01 sys
+            32800768  maximum resident set size
+                   0  swaps
+
+COMMAND (cwd /tmp/grass-astra/run-n1): /usr/bin/time -l gtimeout 540 ../build/astra_diagnosis input.nml baryon > baryon.log 2>&1
+OBSERVATION baryon neutral_N1_K100   401    41
+MANUFACTURED polynomial, derivative, relabelling errors   -1.8596236E-15  -1.3855583E-13  -1.3010426E-18
+D_SPLIT k, Rd, reference, directional, Rs, Rd-Rs, Rs-directional, directional-reference, a  1   4.7251261008E-01   4.7251155705E-01   4.7251234540E-01   4.7251235041E-01   2.5967300029E-07   5.0075813496E-09   7.8835176875E-07  -1.1034645233E+00
+D_IDENTITY k, Rm/3-Mb, closure, H_reload_Mb_minus_saved  1  -7.8441729814E-08   2.6127222260E-15   0.0000000000E+00
+D_NODE_SUM k, Rm-3Mb, chain, grid_IBP, mass_rule, closure, surface_Rm, EOS_surface_dn  1  -2.3532518956E-07  -2.2387255011E-07  -1.1452634378E-08  -7.9936057773E-15   3.6610566572E-15   2.8550545839E-02   3.0877473583E+00
+D_FEATURE_BAND k, chain_band, chain_elsewhere, grid_band, grid_elsewhere  1   1.3993068886E-09  -2.2527185700E-07   3.7027185203E-01  -3.7027186348E-01
+D_SPLIT k, Rd, reference, directional, Rs, Rd-Rs, Rs-directional, directional-reference, a  2  -5.6516843456E-03  -5.6525407776E-03  -5.6518456030E-03  -5.6518404344E-03   1.5608876261E-07   5.1686435548E-09   6.9517458901E-07  -9.7506480332E-01
+D_IDENTITY k, Rm/3-Mb, closure, H_reload_Mb_minus_saved  2  -5.3360134022E-08  -2.8616371640E-15   0.0000000000E+00
+D_NODE_SUM k, Rm-3Mb, chain, grid_IBP, mass_rule, closure, surface_Rm, EOS_surface_dn  2  -1.6008040138E-07  -1.4937241096E-07  -1.0707989833E-08   0.0000000000E+00  -1.9015598498E-16   2.6140587050E-02   3.0877473585E+00
+D_FEATURE_BAND k, chain_band, chain_elsewhere, grid_band, grid_elsewhere  2  -6.5569998411E-10  -1.4871671097E-07   3.5770683003E-01  -3.5770684074E-01
+D_SPLIT k, Rd, reference, directional, Rs, Rd-Rs, Rs-directional, directional-reference, a  3  -2.8689088980E-01  -2.8689160041E-01  -2.8689102949E-01  -2.8689102617E-01   1.3637191291E-07   3.3228305663E-09   5.7091464140E-07  -8.7778671130E-01
+D_IDENTITY k, Rm/3-Mb, closure, H_reload_Mb_minus_saved  3  -5.1786275598E-08  -7.3398306931E-16   0.0000000000E+00
+D_NODE_SUM k, Rm-3Mb, chain, grid_IBP, mass_rule, closure, surface_Rm, EOS_surface_dn  3  -1.5535882625E-07  -1.4524572004E-07  -1.0113107707E-08   1.9984014443E-15   1.1817099584E-16   2.4033988648E-02   3.0877473586E+00
+D_FEATURE_BAND k, chain_band, chain_elsewhere, grid_band, grid_elsewhere  3   9.8099963158E-10  -1.4622671967E-07   3.3246604596E-01  -3.3246605607E-01
+        8.67 real         8.57 user         0.02 sys
+            61980672  maximum resident set size
+                   0  swaps
+
+COMMAND (cwd /tmp/grass-astra/run-mpa1): /usr/bin/time -l gtimeout 540 ../build/astra_diagnosis input.nml baryon > baryon.log 2>&1
+OBSERVATION baryon MPA1   401    41
+MANUFACTURED polynomial, derivative, relabelling errors   -1.8596236E-15  -1.3855583E-13  -1.3010426E-18
+D_SPLIT k, Rd, reference, directional, Rs, Rd-Rs, Rs-directional, directional-reference, a  1   7.2570884654E-01   8.6370790776E-01   8.6370960813E-01   8.6370973304E-01  -1.3800088651E-01   1.2490812373E-07   1.7003750403E-06  -4.8739372720E-01
+D_IDENTITY k, Rm/3-Mb, closure, H_reload_Mb_minus_saved  1   9.4380154965E-02   6.7973882972E-16   0.0000000000E+00
+D_NODE_SUM k, Rm-3Mb, chain, grid_IBP, mass_rule, closure, surface_Rm, EOS_surface_dn  1   2.8314046490E-01   2.6303214408E-01   2.0108320819E-02  -3.9968028887E-15   2.4980018054E-15   1.8622955589E-10   1.1351504850E-08
+D_FEATURE_BAND k, chain_band, chain_elsewhere, grid_band, grid_elsewhere  1   2.9614413062E-01  -3.3111986541E-02   2.4958077819E+00  -2.4756994611E+00
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    1 189   6.098015656E-02   1.007910745E-01   3.609215791E-01  -7.528619694E+00  -7.528666953E+00  -9.774879410E-07   1.003227480E-01 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    1 190   5.573314826E-02   8.845338540E-02   3.414266684E-01  -8.086769502E+00  -8.086882583E+00  -2.382651338E-06   1.171238974E-01 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    1 191   5.050560462E-02   7.609694333E-02   3.203710720E-01  -8.785767410E+00  -8.786095816E+00  -7.048808759E-06   1.377548908E-01 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    1 192   4.529954847E-02   6.372691670E-02   2.973246200E-01  -9.694352092E+00  -9.695556790E+00  -2.633914069E-05   1.639965757E-01 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    1 193   4.011722875E-02   5.134916598E-02   2.716231044E-01  -1.093837362E+01  -1.101775916E+01  -1.767971008E-03   2.007613256E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    1 194   3.496120126E-02   3.897039065E-02   2.421440971E-01  -1.277976712E+01  -1.233518631E+01   1.008531919E-02   2.393287770E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    1 195   2.983446621E-02   2.659849738E-02   2.067034602E-01  -1.588759449E+01  -1.691020087E+01  -2.362936601E-02   3.555244906E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    1 196   2.474073714E-02   6.057580340E-03   1.488778178E-01  -4.989731140E+01  -3.339030857E+01   3.885272871E-01   7.600446858E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    1 197   1.968647818E-02   4.279741751E-03   5.545589757E-02  -2.607372242E+01  -3.021574211E+01  -9.744718101E-02   7.012126644E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    1 198   1.468252780E-02   2.510725033E-03   1.227220306E-02  -9.730643813E+00  -8.973204544E+00   2.037604232E-02   2.389358386E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    1 199   9.733363069E-03   2.854000975E-03   3.700958925E-04  -2.552759775E-01  -1.924140214E+00  -3.183828931E-02   3.665565674E-02 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    1 200   4.839500049E-03   1.458402099E-03   3.516713911E-05  -4.693927635E-02   1.475861729E+00   5.099682804E-02  -4.943372627E-02 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    1 201   9.644273545E-10   5.623581471E-10   6.383611235E-18  -2.185226197E-08  -6.197263771E+00  -5.281438030E-02   5.281438049E-02 F
+TABLE_TAIL H_join, Gamma    1.0436494554E-06   1.5842499729E+00
+TABLE_FEATURE file_lines,H_left,H_right,Gamma_secant,cs2_secant   5182  5183   2.5391311585E-02   2.5422685105E-02   1.3569200039E+00   6.2912714961E-03
+TABLE_FEATURE file_lines,H_left,H_right,Gamma_secant,cs2_secant   5183  5184   2.5422685105E-02   2.5454113531E-02   1.3569200039E+00   6.3022814022E-03
+TABLE_FEATURE file_lines,H_left,H_right,Gamma_secant,cs2_secant   5184  5185   2.5454113531E-02   2.5492394358E-02   1.6493138640E+00   7.6793243583E-03
+TABLE_FEATURE file_lines,H_left,H_right,Gamma_secant,cs2_secant   5185  5186   2.5492394358E-02   2.5573022535E-02   3.4460000996E+00   1.6168282527E-02
+TABLE_FEATURE file_lines,H_left,H_right,Gamma_secant,cs2_secant   5186  5187   2.5573022535E-02   2.5654633602E-02   3.4460000992E+00   1.6365380173E-02
+TABLE_FEATURE file_lines,H_left,H_right,Gamma_secant,cs2_secant   5187  5188   2.5654633602E-02   2.5737239461E-02   3.4460000973E+00   1.6564864158E-02
+D_SPLIT k, Rd, reference, directional, Rs, Rd-Rs, Rs-directional, directional-reference, a  2  -4.7294686906E-02  -7.9831103218E-02  -7.9833291960E-02  -7.9832179151E-02   3.2537492245E-02   1.1128093416E-06  -2.1887425349E-06  -3.8353282305E-01
+D_IDENTITY k, Rm/3-Mb, closure, H_reload_Mb_minus_saved  2  -2.8278755028E-02  -4.6671200192E-16   0.0000000000E+00
+D_NODE_SUM k, Rm-3Mb, chain, grid_IBP, mass_rule, closure, surface_Rm, EOS_surface_dn  2  -8.4836265085E-02  -7.3527956512E-02  -1.1308308573E-02   5.3290705182E-15  -5.8425486671E-15   1.9807497375E-10   1.2379060075E-08
+D_FEATURE_BAND k, chain_band, chain_elsewhere, grid_band, grid_elsewhere  2  -9.3720645151E-02   2.0192688640E-02   2.2279522029E+00  -2.2392605115E+00
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    2 189   6.904514372E-02   1.196290329E-01   3.883898260E-01  -7.771067593E+00  -7.771098712E+00  -5.627560218E-07   9.141842522E-02 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    2 190   6.307568083E-02   1.057003761E-01   3.683232097E-01  -8.299877253E+00  -8.299957955E+00  -1.485107055E-06   1.054283727E-01 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    2 191   5.713631863E-02   9.175911760E-02   3.467856973E-01  -8.955056132E+00  -8.955268334E+00  -3.973736453E-06   1.224337415E-01 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    2 192   5.122879816E-02   7.781022234E-02   3.233961662E-01  -9.793668694E+00  -9.794361684E+00  -1.320503843E-05   1.437237128E-01 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    2 193   4.535504603E-02   6.385911430E-02   2.975833936E-01  -1.091589307E+01  -1.091899169E+01  -6.008119170E-05   1.715603713E-01 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    2 194   3.951723728E-02   4.991194454E-02   2.684230548E-01  -1.251773935E+01  -1.275547213E+01  -4.690453149E-03   2.148102969E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    2 195   3.371789776E-02   3.597585752E-02   2.342378496E-01  -1.505095472E+01  -1.299455174E+01   4.128489904E-02   2.281383984E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    2 196   2.796009117E-02   2.205937652E-02   1.913338430E-01  -1.990158447E+01  -2.895013754E+01  -1.848528654E-01   5.641738540E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    2 197   2.224783390E-02   5.181823137E-03   9.545345137E-02  -4.189707885E+01  -3.798223855E+01   7.985790343E-02   7.611817440E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    2 198   1.659111656E-02   3.186501507E-03   2.405845724E-02  -1.699112671E+01  -1.839696403E+01  -3.275702307E-02   4.247270097E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    2 199   1.099701644E-02   9.330259919E-04   1.079308590E-03  -2.573610966E+00  -2.123091312E+00   7.436894028E-03   3.492089999E-02 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    2 200   5.466998646E-03   1.637729875E-03   5.276812934E-05  -7.086248301E-02  -8.208536119E-01  -2.170999413E-02   2.375041024E-02 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    2 201   1.089077071E-09   6.351847406E-10   7.862990062E-18  -2.691638135E-08   5.911185359E+00   4.349982538E-02  -4.349982518E-02 F
+D_SPLIT k, Rd, reference, directional, Rs, Rd-Rs, Rs-directional, directional-reference, a  3  -5.3647635416E-01  -4.7617580643E-01  -4.7617726236E-01  -4.7617832232E-01  -6.0298031840E-02  -1.0599632265E-06  -1.4559316199E-06  -3.0833216444E-01
+D_IDENTITY k, Rm/3-Mb, closure, H_reload_Mb_minus_saved  3   6.5187308574E-02  -2.5334092744E-16   0.0000000000E+00
+D_NODE_SUM k, Rm-3Mb, chain, grid_IBP, mass_rule, closure, surface_Rm, EOS_surface_dn  3   1.9556192572E-01   2.3794119503E-01  -4.2379269311E-02  -5.3290705182E-15   1.4710455076E-15   1.9201383999E-10   1.2921222501E-08
+D_FEATURE_BAND k, chain_band, chain_elsewhere, grid_band, grid_elsewhere  3   2.0255589405E-01   3.5385300984E-02   2.0274148546E+00  -2.0697941239E+00
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    3 189   7.347746770E-02   1.299174903E-01   4.024422600E-01  -7.922954358E+00  -7.922984470E+00  -4.792445334E-07   8.278996686E-02 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    3 190   6.710179112E-02   1.151036907E-01   3.820110702E-01  -8.438964839E+00  -8.439030841E+00  -1.068360925E-06   9.484384025E-02 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    3 191   6.076421639E-02   1.002844974E-01   3.601472036E-01  -9.075889554E+00  -9.076057587E+00  -2.766170695E-06   1.094125877E-01 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    3 192   5.446620539E-02   8.546462192E-02   3.364878730E-01  -9.886528073E+00  -9.887078728E+00  -9.219045724E-06   1.275441248E-01 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    3 193   4.820938367E-02   7.064885560E-02   3.104959187E-01  -1.096203980E+01  -1.096432351E+01  -3.888363816E-05   1.510418899E-01 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    3 194   4.199559438E-02   5.584297602E-02   2.813170325E-01  -1.247640551E+01  -1.264797899E+01  -2.970968441E-03   1.861579548E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    3 195   3.582698459E-02   4.105345193E-02   2.474419313E-01  -1.481550404E+01  -1.347854810E+01   2.354457362E-02   2.079472963E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    3 196   2.970615899E-02   2.628805040E-02   2.057029181E-01  -1.908086429E+01  -2.437482845E+01  -9.481779283E-02   4.116556579E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    3 197   2.363650486E-02   5.669932737E-03   1.233151961E-01  -5.256099681E+01  -3.907809644E+01   2.410026467E-01   6.835651728E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    3 198   1.762560447E-02   3.552245319E-03   3.271430713E-02  -2.202269855E+01  -2.554080763E+01  -7.179345682E-02   5.166606158E-01 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    3 199   1.168178252E-02   6.737917686E-04   2.550208152E-03  -8.946360992E+00  -1.500422985E+00   1.075908919E-01   2.142815699E-02 T
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    3 200   5.806926824E-03   1.734828235E-03   6.455693626E-05  -8.693759243E-02  -4.541530166E+00  -1.128139992E-01   1.150044596E-01 F
+D_NODE k,i,H,cs2,n,chain_slope,grid_slope,weighted_chain,weighted_grid,feature    3 201   1.156578717E-09   6.746225756E-10   8.716948404E-18  -2.983964532E-08   2.298905778E+01   1.479312912E-01  -1.479312910E-01 F
+        8.46 real         8.41 user         0.03 sys
+            62554112  maximum resident set size
+                   0  swaps
+
+COMMAND (cwd /tmp/grass-astra/run-n1): /usr/bin/time -l gtimeout 540 ../build/astra_diagnosis input.nml integrals > integrals.log 2>&1
+OBSERVATION integrals neutral_N1_K100   401    41
+MANUFACTURED polynomial, derivative, relabelling errors   -1.8596236E-15  -1.3855583E-13  -1.3010426E-18
+B_SURFACE k,n_nodes,fitted,used    201   201   4.999999999990055E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      1     0  7121   1.7816661414E+00   1.6242828033E+00  -1.4142973459E-09  -1.1051077831E-09  -2.7755575616E-14  -6.7279515292E-14   0.0000000000E+00
+B_SURFACE k,n_nodes,fitted,used    201   201   4.999999999990055E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      1     3  7121   1.7816681045E+00   1.6242843227E+00  -1.4160981276E-09  -1.1067045058E-09  -4.8183679269E-14  -3.7525538232E-14   0.0000000000E+00
+B_SURFACE k,n_nodes,fitted,used    201   201   4.999999999990055E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      1     4  7121   1.7816641782E+00   1.6242812838E+00  -1.4211620769E-09  -1.1117911036E-09  -5.0182080713E-14  -6.6169292268E-14   0.0000000000E+00
+B_SLOPES k,new_Mbprime,new_Mprime,new_firstlaw,new_gap,old_firstlaw,delta_Mbprime,delta_Mprime,quad_firstlaw_change   1   4.7251216649E-01   3.6572416356E-01   1.3133207684E-06   3.5910144838E-06   1.1728658193E-06   6.0944121416E-07   6.1216042824E-07   3.2610612658E-09
+B_SURFACE k,n_nodes,fitted,used    201   201   4.999999999990676E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      2     0  7162   1.7986539182E+00   1.6373252541E+00  -1.1625660434E-09  -8.9177620843E-10  -3.2907010450E-13  -2.3092638912E-13   0.0000000000E+00
+B_SURFACE k,n_nodes,fitted,used    201   201   4.999999999990676E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      2     3  7162   1.7986538902E+00   1.6373252330E+00  -1.1578207282E-09  -8.8736862303E-10  -2.8732571877E-13  -2.2049029269E-13   0.0000000000E+00
+B_SURFACE k,n_nodes,fitted,used    201   201   4.999999999990676E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      2     4  7162   1.7986539460E+00   1.6373252752E+00  -1.1627545593E-09  -8.9216389831E-10  -1.5771828288E-12  -1.7326140522E-12   0.0000000000E+00
+B_SLOPES k,new_Mbprime,new_Mprime,new_firstlaw,new_gap,old_firstlaw,delta_Mbprime,delta_Mprime,quad_firstlaw_change   2  -5.6520410729E-03  -4.2727460108E-03  -2.6375052404E-06   6.1728575340E-04  -2.7456484931E-06   4.9970472732E-07   4.8566942050E-07   5.4453443068E-08
+B_SURFACE k,n_nodes,fitted,used    201   201   4.999999999991131E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      3     0  7197   1.7881949510E+00   1.6295120444E+00  -9.8427732631E-10  -7.5125017318E-10  -3.7791991758E-13  -2.4580337765E-13   0.0000000000E+00
+B_SURFACE k,n_nodes,fitted,used    201   201   4.999999999991131E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      3     3  7197   1.7881933407E+00   1.6295108482E+00  -9.8046437635E-10  -7.4759265445E-10  -7.9336537340E-13  -7.4829031860E-13   0.0000000000E+00
+B_SURFACE k,n_nodes,fitted,used    201   201   4.999999999991131E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      3     4  7197   1.7881965612E+00   1.6295132405E+00  -9.8440722240E-10  -7.5157768897E-10  -3.6548541971E-13  -3.4350300382E-13   0.0000000000E+00
+B_SLOPES k,new_Mbprime,new_Mprime,new_firstlaw,new_gap,old_firstlaw,delta_Mbprime,delta_Mprime,quad_firstlaw_change   3  -2.8689124918E-01  -2.1311391828E-01  -4.7563595575E-06   2.2318390070E-05  -4.8504515083E-06   3.5123113762E-07   3.5499420409E-07  -7.7455701592E-09
+        0.63 real         0.54 user         0.01 sys
+            13926400  maximum resident set size
+                   0  swaps
+
+COMMAND (cwd /tmp/grass-astra/run-mpa1): /usr/bin/time -l gtimeout 540 ../build/astra_diagnosis input.nml integrals > integrals.log 2>&1
+OBSERVATION integrals MPA1   401    41
+MANUFACTURED polynomial, derivative, relabelling errors   -1.8596236E-15  -1.3855583E-13  -1.3010426E-18
+B_SURFACE k,n_nodes,fitted,used    201   201   5.000000040898861E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      1     0  5785   2.9257557870E+00   2.4133220569E+00  -1.0868112580E-04  -6.7796705033E-05  -5.0022208598E-12  -2.8190783041E-12   0.0000000000E+00
+B_SURFACE k,n_nodes,fitted,used    201   201   5.000000040885162E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      1     3  5785   2.9257612824E+00   2.4133254883E+00  -1.0875539832E-04  -6.7843243014E-05  -4.2001957468E-12  -1.8305357230E-12   0.0000000000E+00
+B_SURFACE k,n_nodes,fitted,used    201   201   5.000000040912556E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      1     4  5785   2.9257502913E+00   2.4133186252E+00  -1.0860686415E-04  -6.7750173865E-05  -4.9613646524E-12  -2.7506885658E-12   0.0000000000E+00
+B_SLOPES k,new_Mbprime,new_Mprime,new_firstlaw,new_gap,old_firstlaw,delta_Mbprime,delta_Mprime,quad_firstlaw_change   1   8.5219134352E-01   5.3212732515E-01  -3.4901242755E-03   6.5588142359E-03  -3.5123940646E-03  -1.1516564239E-02  -7.2160961138E-03   3.4250572661E-08
+B_SURFACE k,n_nodes,fitted,used    201   201   4.999999999984916E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      2     0  5826   2.9944734700E+00   2.4559082016E+00   2.7365073653E-04   1.6264445857E-04  -8.1593398704E-11  -4.7198689401E-11   0.0000000000E+00
+B_SURFACE k,n_nodes,fitted,used    201   201   4.999999999984959E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      2     3  5826   2.9944728040E+00   2.4559078110E+00   2.7366752077E-04   1.6265419400E-04  -8.1493478632E-11  -4.7152504123E-11   0.0000000000E+00
+B_SURFACE k,n_nodes,fitted,used    201   201   4.999999999984872E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      2     4  5826   2.9944741359E+00   2.4559085920E+00   2.7363395487E-04   1.6263472483E-04  -8.1666673424E-11  -4.7204462561E-11   0.0000000000E+00
+B_SLOPES k,new_Mbprime,new_Mprime,new_firstlaw,new_gap,old_firstlaw,delta_Mbprime,delta_Mprime,quad_firstlaw_change   2  -7.7868669609E-02  -4.5656070224E-02   6.4542452283E-04   1.4136663967E-02   6.7404053406E-04   1.9624336087E-03   1.1382667656E-03  -2.9831772284E-09
+B_SURFACE k,n_nodes,fitted,used    201   201   4.999999998093714E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      3     0  5858   2.9361686051E+00   2.4218768699E+00   1.9190065681E-04   1.1125738745E-04   1.5894840999E-11   8.6064488869E-12   0.0000000000E+00
+B_SURFACE k,n_nodes,fitted,used    201   201   4.999999998093423E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      3     3  5858   2.9361635957E+00   2.4218739714E+00   1.9188182062E-04   1.1124638983E-04   1.5845991186E-11   8.6299856150E-12   0.0000000000E+00
+B_SURFACE k,n_nodes,fitted,used    201   201   4.999999998094005E-01   4.999999995000001E-01
+B_STATE k,id,panels,Mb,M,Mb_change,M_change,quad_Mb_change,quad_M_change,reload_error      3     4  5858   2.9361736142E+00   2.4218797683E+00   1.9191948595E-04   1.1126837933E-04   1.5799805908E-11   8.5709217501E-12   0.0000000000E+00
+B_SLOPES k,new_Mbprime,new_Mprime,new_firstlaw,new_gap,old_firstlaw,delta_Mbprime,delta_Mprime,quad_firstlaw_change   3  -4.7797278916E-01  -2.7656771916E-01  -6.0606558661E-04   2.1913822352E-03  -5.9446733317E-04  -1.7969827300E-03  -1.0491015107E-03   1.5457019157E-09
+        0.45 real         0.43 user         0.01 sys
+            13516800  maximum resident set size
+                   0  swaps
+
+COMMAND (cwd /tmp/grass-astra/run-n1): /usr/bin/time -l gtimeout 540 ../build/astra_diagnosis input.nml green > green.log 2>&1
+OBSERVATION green neutral_N1_K100   401    41
+MANUFACTURED polynomial, derivative, relabelling errors   -1.8596236E-15  -1.3855583E-13  -1.3010426E-18
+A_MANUFACTURED center_rho,surface_rho,surface_gamma errors   -4.4408920985E-16  -2.9143354396E-16  -1.2836953722E-16
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    1   0   4.9071857688E-14   2.5354776405E-13   1.8788973327E-05   2.9829670552E-06   3.4987556472E-13   1.6240633702E+00   5.6285179476E-05  -2.1943417294E-04   1.2554194458E-03
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    1   3   5.3956838997E-14   2.5652801902E-13   1.8788970985E-05   2.9830313181E-06   3.4125303359E-13   1.6240648889E+00   5.6284860229E-05  -2.1943483550E-04   1.2554199954E-03
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    1   4   5.1736392948E-14   2.4586052419E-13   1.8788972443E-05   2.9829030882E-06   3.4385104119E-13   1.6240618515E+00   5.6285491789E-05  -2.1943333780E-04   1.2554188936E-03
+A_FIRST_LAW k,ADMprime,corrected_ADMprime,independent_Mbprime,ADM_minus_E_Mb,corrected_minus_E_Mb,Komar_minus_E_Mb   1   3.6554330605E-01   3.6546729930E-01   4.7251216652E-01  -1.7954421440E-04  -2.5555096820E-04   1.3132733627E-06
+A_MANUFACTURED center_rho,surface_rho,surface_gamma errors   -4.4408920985E-16  -2.9143354396E-16  -1.2836953722E-16
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    2   0   5.8841820305E-14   4.0457311515E-13   1.8587388390E-05   4.3441731073E-06   4.2152810275E-13   1.6370954522E+00   5.0383594136E-05  -2.2980279552E-04   1.2530483246E-03
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    2   3   4.9293902293E-14   4.1041390063E-13   1.8587363391E-05   4.3442711531E-06   4.7836109294E-13   1.6370954307E+00   5.0383235294E-05  -2.2980317342E-04   1.2530474861E-03
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    2   4   4.8849813084E-14   3.9319019511E-13   1.8587401057E-05   4.3440808839E-06   1.5002542699E-11   1.6370954737E+00   5.0383956844E-05  -2.2980233562E-04   1.2530491502E-03
+A_FIRST_LAW k,ADMprime,corrected_ADMprime,independent_Mbprime,ADM_minus_E_Mb,corrected_minus_E_Mb,Komar_minus_E_Mb   2  -4.3580863717E-03  -4.4311668497E-03  -5.6520410954E-03  -8.7977849098E-05  -1.6105832715E-04  -2.6375107391E-06
+A_MANUFACTURED center_rho,surface_rho,surface_gamma errors   -4.4408920985E-16  -2.9143354396E-16  -1.2836953722E-16
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    3   0   5.2180482157E-14   5.6401952550E-13   1.8217313295E-05   5.7895483302E-06   2.5263525318E-13   1.6292777177E+00   4.5601310221E-05  -2.3432741977E-04   1.2356454637E-03
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    3   3   5.5067062021E-14   5.4438291648E-13   1.8217276765E-05   5.7896806987E-06   3.5777960269E-12   1.6292765212E+00   4.5600933065E-05  -2.3432769626E-04   1.2356435892E-03
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    3   4   6.5947247663E-14   5.4189318911E-13   1.8217348025E-05   5.7894176100E-06   2.5496106589E-13   1.6292789140E+00   4.5601690318E-05  -2.3432728494E-04   1.2356473360E-03
+A_FIRST_LAW k,ADMprime,corrected_ADMprime,independent_Mbprime,ADM_minus_E_Mb,corrected_minus_E_Mb,Komar_minus_E_Mb   3  -2.1315091512E-01  -2.1321837280E-01  -2.8689124920E-01  -4.1753189973E-05  -1.0921086590E-04  -4.7563053040E-06
+        4.76 real         4.67 user         0.01 sys
+            48021504  maximum resident set size
+                   0  swaps
+
+COMMAND (cwd /tmp/grass-astra/run-mpa1): /usr/bin/time -l gtimeout 540 ../build/astra_diagnosis input.nml green > green.log 2>&1
+OBSERVATION green MPA1   401    41
+MANUFACTURED polynomial, derivative, relabelling errors   -1.8596236E-15  -1.3855583E-13  -1.3010426E-18
+A_MANUFACTURED center_rho,surface_rho,surface_gamma errors   -4.4408920985E-16  -2.9143354396E-16  -1.2836953722E-16
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    1   0   6.6169292268E-14   8.7254861700E-13   3.5640564477E-05   5.9940284578E-06   1.6482372311E-12   2.4129352591E+00  -6.1178371161E-05  -4.5459444721E-04   4.7975034060E-03
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    1   3   6.2616578589E-14   8.8002264199E-13   3.5660999990E-05   5.9941195573E-06   6.2257909878E-12   2.4129387335E+00  -6.1225657207E-05  -4.5459804033E-04   4.7975149125E-03
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    1   4   6.1284310959E-14   8.7686436764E-13   3.5620133212E-05   5.9939374826E-06   1.6671063401E-12   2.4129317843E+00  -6.1131092700E-05  -4.5459114730E-04   4.7974918938E-03
+A_FIRST_LAW k,ADMprime,corrected_ADMprime,independent_Mbprime,ADM_minus_E_Mb,corrected_minus_E_Mb,Komar_minus_E_Mb   1   5.3880897148E-01   5.3147693306E-01   8.5219134352E-01   3.1915220547E-03  -4.1405163670E-03  -3.4901242755E-03
+A_MANUFACTURED center_rho,surface_rho,surface_gamma errors   -4.4408920985E-16  -2.9143354396E-16  -1.2836953722E-16
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    2   0   7.1054273576E-14   1.6356696962E-12   1.0497963955E-04   9.3532951643E-06   2.8644605785E-11   2.4552169176E+00   1.9183622807E-04  -5.2863946183E-04   5.0385683085E-03
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    2   3   6.1506355564E-14   1.6215097803E-12   1.0498743895E-04   9.3534679138E-06   2.8767693794E-11   2.4552165156E+00   1.9184673441E-04  -5.2864121192E-04   5.0385764112E-03
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    2   4   6.6391336873E-14   1.6485221493E-12   1.0497184220E-04   9.3531224148E-06   2.8656110010E-11   2.4552173194E+00   1.9182572347E-04  -5.2863782548E-04   5.0385602078E-03
+A_FIRST_LAW k,ADMprime,corrected_ADMprime,independent_Mbprime,ADM_minus_E_Mb,corrected_minus_E_Mb,Komar_minus_E_Mb   2  -4.6992325015E-02  -4.5763918702E-02  -7.7868669635E-02  -6.9083025221E-04   5.3757606082E-04   6.4542451230E-04
+A_MANUFACTURED center_rho,surface_rho,surface_gamma errors   -4.4408920985E-16  -2.9143354396E-16  -1.2836953722E-16
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    3   0   5.2402526762E-14   3.0222980695E-12   8.9948025245E-05   1.3833232006E-05   6.0304619507E-12   2.4212202534E+00   1.3579776841E-04  -5.4535911533E-04   5.1151586318E-03
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    3   3   5.7731597281E-14   3.0352497260E-12   8.9940283798E-05   1.3833512411E-05   6.0194567565E-12   2.4212173658E+00   1.3578562126E-04  -5.4535920284E-04   5.1151585389E-03
+A_GREEN k,state,native_error,source_error,max_drho,max_dgamma,quad_change,ADM,ADM_delta,ADM_minus_Komar,crust_closure    3   4   5.5511151231E-14   3.0526755476E-12   8.9955762759E-05   1.3832952213E-05   6.0346134556E-12   2.4212231401E+00   1.3580991152E-04  -5.4535979804E-04   5.1151587215E-03
+A_FIRST_LAW k,ADMprime,corrected_ADMprime,independent_Mbprime,ADM_minus_E_Mb,corrected_minus_E_Mb,Komar_minus_E_Mb   3  -2.7549022131E-01  -2.7664909008E-01  -4.7797278920E-01   4.7143228781E-04  -6.8743647605E-04  -6.0606558333E-04
+        3.36 real         3.33 user         0.01 sys
+            41877504  maximum resident set size
+                   0  swaps
+
+BUILD RESOURCE LINES (all successful; first library build and driver increments):
+build.log
+       23.74 real        21.04 user         2.08 sys
+           295403520  maximum resident set size
+                   0  swaps
+driver_build.log
+        0.70 real         0.60 user         0.10 sys
+            74678272  maximum resident set size
+                   0  swaps
+driver_build2.log
+        0.87 real         0.70 user         0.11 sys
+            92405760  maximum resident set size
+                   0  swaps
+driver_build3.log
+        1.63 real         1.36 user         0.18 sys
+           107347968  maximum resident set size
+                   0  swaps
+driver_build4.log
+driver_build5.log
+driver_build6.log
+        7.58 real         6.80 user         0.55 sys
+           295419904  maximum resident set size
+                   0  swaps
+
+NAMELISTS (N1 then MPA1):
+&m0_radial
+ SDIV=401, MDIV=41, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12,
+ background_energy=2.0e15, 2.6e15, 3.2e15, fd_eps=1e-6, dp_fraction=1e-5, dp_check=1e-4,
+ kernel_bar=1e-5, overlap_bar=1e-5, baryon_bar=1e-4, root_bar=1e-4, fit_step=2e-3, n_fit=7,
+ root_tol=1e-9
+/
+&m0_radial
+ SDIV=401, MDIV=41, equation_of_state='MPA1', neutral_equilibrium_tol=1e-12,
+ background_energy=1.6e15, 2.2e15, 2.9e15, fd_eps=1e-6, dp_fraction=1e-5, dp_check=1e-4,
+ kernel_bar=1e-5, overlap_bar=1e-5, baryon_bar=1e-4, root_bar=1e-4, fit_step=2e-3, n_fit=7,
+ root_tol=1e-9
+/
+
+SHA256 final annotated driver and private source patch:
+a73e280988ad8248023167be2ba1e46dc533da045a1d6639947c7c71f637164f  /Users/horay/ptmp/GRASS/records/neutral/m0_realistic_evidence/astra_diagnose.f90
+beb23ffab790988fd18d16ac29da683131ec93a69082e4702e16f7efd444a848  /Users/horay/ptmp/GRASS/records/neutral/m0_realistic_evidence/astra_private.patch
+
+FINAL PACKAGING CHECKS, 2026-11-16 07:18 UTC:
+patch --dry-run -R -p1 < /Users/horay/ptmp/GRASS/records/neutral/m0_realistic_evidence/astra_private.patch
+(cwd /tmp/grass-astra): exit 0, all five private files matched the patch.
+cmp /tmp/grass-astra/diagnose_m0_realistic.f90 records/neutral/m0_realistic_evidence/astra_diagnose.f90
+Exit 0. Final driver differs from last executed source only by three explanatory comments.
+git diff --check and git diff --no-index --check /dev/null on each new file: no findings.
+Report: 150 lines. Evidence belonging to this lane: four files, below 100000 bytes,
+including the already-committed astra_reproduction.log. No new production function.
+pgrep -x astra_diagnosis: no process. System Swapouts remains 1945205.
+du -sk /tmp/grass-astra: 41224 KiB, including build and saved equilibrium states.
+Packaging-time EOS table hashes (same symlink targets used by the jobs):
+e35bc322576cb57c14eb93f13f978e9c7909e7f70a77efc64d86772445d9fced  eos/MPA1.dat
+656d23e5aee0f695ce027c976977343bc2097f63923131e13c1486469790a351  eos/neutral_N1_K100.dat
+Cleanup: rm -rf /tmp/grass-astra; test ! -e /tmp/grass-astra -> exit 0.
+Deleted build, binaries, private source edits, saved states, raw logs, packaging scripts.
+Retained report, disposable Fortran, selected diagnostic log, and private instrumentation patch.

@@ -1,0 +1,25 @@
+# DISPOSABLE private-copy instrumentation only. Apply inside archived scratch copy.
+# No production algorithm changes: two refusal lifts, one print, one public symbol,
+# and a named disposable executable target. CI para_panel copy is in the recipe.
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -100,0 +101,3 @@
++
++add_executable(astra_diagnosis diagnose_m0_realistic.f90)
++target_link_libraries(astra_diagnosis grass_ci_lib)
+--- a/src/neutral/neutral_constraint_mod.f90
++++ b/src/neutral/neutral_constraint_mod.f90
+@@ -29 +28,0 @@
+-      if (.not. polytrope_table()) return
+--- a/src/neutral/axisymmetric/axisymmetric_neutral_mod.f90
++++ b/src/neutral/axisymmetric/axisymmetric_neutral_mod.f90
+@@ -146 +145,0 @@
+-    if (eos_file(1:min(9, len(eos_file))) /= 'neutral_N') return
+--- a/src/core/analysis_mod.f90
++++ b/src/core/analysis_mod.f90
+@@ -269,0 +270 @@
++    if (j == 1) write(*,'(A,2I6,2ES24.15)') 'B_SURFACE k,n_nodes,fitted,used ', k,n_nodes,s_surface,nodes(n_nodes)
+--- a/src/theory/spin_integration_mod.f90
++++ b/src/theory/spin_integration_mod.f90
+@@ -21,0 +22 @@
++  public :: build_source_terms ! Disposable observer access; no algorithm change.
