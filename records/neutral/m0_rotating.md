@@ -116,3 +116,74 @@ falls with radial resolution (surface cut of the source on the solver grid versu
 surface-fitted test quadrature). Candidates for the first: the KEH completion (alpha from its
 first-order equation) is not the self-adjoint Einstein response for a non-conserved trial source.
 Not tested. The energy-form algebra itself is exact (identities A-C); the root needs no symmetry.
+
+## Check 3: trial-space convergence (once; roots by brent, 401x41)
+
+| (J,K) trials | e_c root axis 0.99 | step | e_c root axis 0.65 | step | uniform-dOm root axis 0.65 |
+| --- | --- | --- | --- | --- | --- |
+| (3,1) 13 | 2.585803625e15 | | | | |
+| (4,2) 27 | 2.583772671e15 | -7.9e-4 | 2.405112095e15 | | 2.403049253e15 |
+| (5,3) 45 | 2.583345149e15 | -1.7e-4 | 2.404746031e15 | -1.5e-4 | 2.402761785e15 |
+| (7,3) 59 | 2.583236570e15 | -4.2e-5 | 2.404692704e15 | -2.2e-5 | 2.402718072e15 |
+Axis 0.99: steps fall by factors 4.7 and 4.0 - converging, tail not flat (last step 4.2e-5).
+Axis 0.65: last step 2.2e-5 - flat at the 2e-5 level. Trial-space uncertainty registered for
+check 6: 1.7e-4 (the (4,2)->(5,3) step at 0.99, the largest recent step).
+Falsifier (lowest three eigenvalues per size, check 2 table): second eigenvalue 0.509 at every
+size - isolated. Cost per residual (401x41): 1.1 s (13), 2.1 s (27), 3.0 s (45), about 4 s (59).
+
+## Check 4: constant-J turning point versus the neutral point (once at two axis ratios)
+
+Disposable driver: J fixed at the value of the neutral model's background, seven h_c points
+(spacing 1e-3, 2e-3, 4e-3 relative), r_ratio by brent to |J/J0-1| < 4e-9, quadratic
+(Chebyshev) fit of M_b (`mass_radius`, full-grid quadrature, O(h^2) surface error of
+m0_radial.md check 2) and of M; vertex central energy density [1e15 g/cm^3]:
+| axis | M_b vertex (1e-3/2e-3/4e-3) | M vertex (1e-3/2e-3/4e-3) | spread | neutral (5,3) | uniform-dOm (5,3) |
+| --- | --- | --- | --- | --- | --- |
+| 0.80 | 2.456830 / 2.456890 / 2.457068 | 2.457153 / 2.457208 / 2.457389 | 2.3e-4 | 2.458309 | 2.458104 |
+| 0.65 | 2.404995 / 2.404495 / 2.404165 | 2.404359 / 2.404084 / 2.403946 | 4.4e-4 | 2.404746 | 2.402762 |
+Axis 0.80: the neutral point lies 3.75e-4 above the highest turning estimate, 1.6 times the fit
+spread: ORDERING VIOLATED (brief: STOP). Axis 0.65: inside the spread. Same-discretisation
+comparison (uniform-dOm variant = projected turning analogue): neutral above it by 8.4e-5 (0.80)
+and 8.2e-4 (0.65, flat in trial size 8.58/8.25/8.21e-4). Resolution at axis 0.80, (4,2): neutral
+minus M turning point +8.7e-4 at 201x21, +5.9e-4 at 401x41; uniform-dOm minus M_b turning
++9.8e-4 and +5.8e-4. Not attributed (discretisation versus physics); see the stop below.
+
+## Check 5: Takami, Rezzolla & Yoshida (2011) eq. 3, reported (once, (5,3))
+
+Their fit F^2(rho_c, beta) (K=100, Gamma=2, e = rho + p, G=c=Msun=1; coefficients a_n, b_n of
+their eq. 3), neutral line F^2 = 0 solved for rho_c at our beta = T/|W|; their fit uncertainty
+sigma_max ~ 1e-6 in F^2 gives the rho_c band quoted.
+| axis | our rho0_c [Msun units] | T/|W| | Takami rho_c | band | ours/Takami - 1 |
+| --- | --- | --- | --- | --- | --- |
+| 0.99 | 3.174803e-3 | 2.312e-3 | 3.171012e-3 | 2.7e-5 (8.4e-3) | +1.2e-3 |
+| 0.80 | 3.050027e-3 | 4.754e-2 | 2.950662e-3 | 2.1e-5 (7.2e-3) | +3.37e-2 |
+| 0.65 | 2.995981e-3 | 7.730e-2 | 2.841124e-3 | 2.3e-5 (8.1e-3) | +5.45e-2 |
+Their line agrees with ours near zero rotation and falls 3-5 % below ours at T/|W| = 0.05-0.08,
+where they report the neutral line moving to smaller densities than the turning-point line. Our
+neutral points lie at (0.80) or within 4e-4 of (0.65) the turning-point estimates above.
+
+## Checks 6, 7, 8 and dispatch (registered CTest, (3,1); variants also at (4,2), (5,3), (7,3))
+
+6a. Delta j dropped (delta Omega a free uniform unknown, no paired row; N x (N+1) whitened rows):
+normalised null defect |R v|/|R|_F 1.9e-16 / 1.5e-16 at e_c 2.0e15 / 3.2e15 (axis 0.99), against
+the production null defect 1.43e-2 / 1.15e-2 there (lambda +4.49e-2 / -3.60e-2). Kernel away
+from the neutral point: PASS at every trial size (1.4e-16..9.6e-17).
+6b. delta Omega uniform with the total-J row replacing pointwise Delta j: root at axis 0.80 is
+2.6e-4 (3,1), 1.4e-4 (4,2), 8.4e-5 (5,3) BELOW the production root; at axis 0.65 8.6/8.3/8.2e-4
+below. Criterion "distinguishable by more than the trial-space uncertainty (1.7e-4)": MISS at
+0.80, met at 0.65 - but in the direction opposite to the briefed expectation (the uniform-rotation
+analogue of the turning point lies below the neutral point). The CTest prints the separation and
+asserts only that the variant root exists (proposed ruling; not barred until the owner rules).
+7. Guard: rigid point scaled 0.931, cylindrical 0.931; manufactured j-constant gradient (Omega
+gradient chosen so that row 4 gives grad j = 0) 5.4e-17 / 5.1e-17: refused (<= 1e-3). On the
+neutral models 0.662 (axis 0.99). Constructing a vanishing gradient on a full background is not
+reachable: differential laws are refused before the guard (first version).
+8. Refusals (status, NaN residual): non-GR 1, const_j 1, MPA1 1, n_PT 1, NaN enthalpy 1, lost
+branch 5 (reference = one polar trial, threshold 0.99), GMRES at tolerance 1e-30 4 (Ritz moduli
+of the last cycle 0.58-1.40 plus one 1.8e-13 from the round-off-level residual), nonrotating 1.
+Empty constrained space: no physical background constructs it in this design (rank 0 only for an
+all-relabeling trial space); the find_projected_mode path is test_neutral_continuation.f90:125.
+Dispatch: `evaluate_neutral_constraint` with neutral_m = 0 returns -8.561537543091498e-03,
+bitwise equal to the direct call. The SHOOT_2D finish/enrichment path for m=0
+(`finish_axisymmetric_constraint`) is NOT exercised (no shooting run registered).
+Registered: `test_m0_rotating`, 23 passed, 0 failed, 61.2 s wall, peak RSS 204 MB, 0 swaps.
