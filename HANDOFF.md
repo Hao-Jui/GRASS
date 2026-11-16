@@ -1,5 +1,57 @@
 # Development handoff
 
+## 2026-11-16 — Astra rotating-MPA1 diagnosis done (4da59c5): radial quadrature error established (lambda shift -9.4e-4, ~ -0.68 % in root), Euler defect real and concentrated at an inner table feature, attribution incomplete; dispatcher: eos/MPA1.dat is a piecewise polytrope with Gamma jumps at e = 1.18e15 and 1.7e14
+
+Lane (Codex gpt-6-astra xhigh, brief_m0_rotating_realistic_astra_20261116.md;
+third launch, detached). Record
+records/neutral/m0_rotating_realistic_diagnosis.md (130 lines), evidence
+records/neutral/m0_realistic_evidence/rotdiag_* (6 files). Diagnosis only;
+private copy deleted. Dispatcher verified commit scope (7 files) and that
+the process ended. Lane numbers [M], 401x41, trials (5,3), axis 0.99.
+- Reproduced: N1 gaps -2.79e-3, -1.35e-3, -4.78e-4, limit +1.05e-4; MPA1
+  +6.46e-3, +1.27e-2, +1.46e-2, limit +1.58e-2.
+- C ESTABLISHED: one 401-point Gauss rule per surface-fitted ray
+  (stationary_f_mode_mod.f90:416, weights :434-444, used at
+  axisymmetric_neutral_mod.f90:302-307) under-integrates the projected
+  operator on MPA1. Same background, metric columns, trials: panels split at
+  grid cells and EOS knots move lambda +1.25e-8 -> -9.378e-4 (A, G change
+  1.62 %, 1.57 %; overlap 0.999991); 4- vs 8-point panels agree to 7.7e-8;
+  N1 shift -3.1e-9. Inferred from the root slope: -0.68 % in central energy
+  at axis 0.99 versus the +0.65 % gap there. The +1.58 % limit miss is NOT
+  attributed. Operator asymmetry unchanged by the panels (0.286).
+- A measured: chain gradient grad n = (n/cs2) grad ln u^t
+  (axisymmetric_neutral_mod.f90:770) breaks the native-grid transport
+  identity; signed baryon source 2.369e-3, of which density-chain 2.377e-3
+  (crust stencils 2.739e-3, elsewhere -3.6e-4); N1 8e-11. Root impact
+  unassigned.
+- Euler defect: NOT a measurement artefact (direct evaluation 0.871 vs
+  0.541 reconstructed); > 99.97 % of it lies outside the crust feature, at
+  s = 0.3079-0.3082, H = 0.4639-0.4641 (eos/MPA1.dat:5543); trial
+  enrichment (7,3) changes it by 0.44 % (one step). Producing body not
+  established.
+- D: combined metric residual 4.7e-6 (N1 1.5e-8), stable under half-step;
+  equilibrium bias open.
+- Dispatcher observation [M] on the table itself (secant dp/de between
+  adjacent rows): eos/MPA1.dat is piecewise polytropic. d ln p/d ln n is
+  constant 3.572 up to line 5541 and 2.887 from line 5543 (e = 1.18e15,
+  dp/de 0.91 -> 0.75); further jumps > 10 % at lines 5184-5185 (1.7e14,
+  factor 2.1, the crust-core feature), 4351-4352, 3962-3963, 2028. So c_s^2,
+  and with it n/cs2 and (e+p)/cs2, are DISCONTINUOUS inside every star near
+  maximum mass (central 2.1e15 > 1.18e15). Inferred, not tested: density
+  perturbations jump there, so smooth trials, wide stencils and whole-ray
+  Gauss rules lose their order — one mechanism compatible with C, A, the
+  Euler defect location and the equilibrium first-law gap. "Realistic table"
+  in every MPA1 statement so far means "piecewise polytrope with Gamma
+  jumps", not a smooth tabulated EOS.
+- Lane proposals (not implemented): parameterise `surface_fitted_quadrature`
+  with cell/EOS-knot panels (targets C only); keep the fixed-coordinate
+  conservative principle of the radial solver for rotating baryon transport.
+  Neither is a demonstrated fix of the Euler defect or of the limit.
+- Reopening, cheapest discriminator: the nonrotating and rotating m=0 tests
+  on a tabulated EOS WITHOUT stiffness jumps (or on a generated two-piece
+  polytrope with one jump); pass on the smooth table and failure on the
+  two-piece one would settle the mechanism before any fix.
+
 ## 2026-11-16 — LANDED 77fbd87: shared perturbation grid bodies moved to src/perturbation; src/qnm no longer imports the neutral driver or entry module; byte-identical
 
 Lane (Opus, brief_perturbation_layout_opus_20261116.md, detached worktree
