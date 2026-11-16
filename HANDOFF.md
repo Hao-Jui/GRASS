@@ -1,5 +1,46 @@
 # Development handoff
 
+## 2026-11-15 — Full-GR QNM global Lorenz attainment: holds off the vector-resonance set (Fredholm assumed); exact obstruction functional on it
+
+Lane A (Codex sol xhigh, brief_fullgr_lorenz_attainment_sol_20261115.md), commits
+fecc731, 488d501, b2387c2, 0afde5f, b3e4dc3, 81208bb, f6f8732; files
+records/qnm/fullgr_lorenz_attainment{,_2,_3}.md,
+wolfram/egal_fullgr_lorenz_attainment.wl; 32 exact groups; no function added.
+Addresses design Q3 global statement / Q6 item 2 (design annotated).
+Verdict (b), conditional on ASSUMED (Fredholm) (closed range, dual kernel =
+transformed kernel, index 0; NOT proved):
+- Forced problem L1 z = -C (L1 = Box + Ricci inside, Box outside), z regular,
+  C1 at the surface, outgoing. K = homogeneous admissible vectors at (omega, m).
+  K = 0: unique z, attainment holds. K != 0: z exists iff for every W in K
+  O_W[h] = <w, C> = -Integral h^{ab} K(w)_ab dVol = 0, w = partner of W with
+  (-omega, -m) and the SAME radial phase (bilinear, no conjugation) (_2.md:6).
+  O_W depends only on the physical gauge class. It is NOT implied by the
+  ungauged Einstein-fluid equations (not a Noether identity). No nonzero
+  physical obstruction exhibited; universal cancellation unproved.
+- A2 (.md:120): bilinear Green identity residual 0 on the generic circular
+  background, general m; continued outgoing flux 0. A7 (_3.md:55): conjugate
+  pairing leaves flux -2 i omega A1* A2, rejected.
+- A4 (.md:189): flat space, every l: Wronskian -i/(omega R^2) != 0, no regular
+  outgoing homogeneous vector for omega != 0; attainment holds.
+- A5 (_2.md:87): spherical star radial systems, polar order 6, axial 2, l=0
+  order 4; resonance determinants written, no roots sought.
+- A6 (_3.md:6): at a vector resonance h_w = 2 nabla_(a w_b), V_w = w.grad p/H
+  satisfies all 15 interior / 14 exterior rows with C = 0: pure-gauge modes ARE
+  in the raw gauge-fixed spectrum and vanish only in the residual-gauge
+  quotient. Diagnostics that vanish on them: Delta p/H, Delta rho, leading TT
+  radiation amplitude (necessary, not sufficient, for "gauge").
+Design consequence (lane, adopted as annotation): keep (h, dV), explicit C = 0,
+surface data, quotient; coverage qualified by Fredholm off resonances and by
+O_W = 0 on them. An implementation must expect spurious pure-gauge
+eigenfrequencies at vector resonances and classify them.
+Dispatcher audit: read A3, A6 and the result section; reran the script (A2,
+A4-A7 PASS, 32 groups, 4 s, <= 185 MiB, 0 swaps). Did not read A1/A2/A5 bodies
+or audit logic.
+UNVERIFIED: Fredholm property; resonance locations; any O_W value on a
+physical mode; complementing condition; target mode/EOS admission.
+Deferred (payoff none now): resonance root search. Reopen for a concrete
+physical mode coinciding with a vector resonance, or a proof of cancellation.
+
 ## 2026-11-15 — Step 2b landed: radial m=0 neutral point reproduces the maximum-mass turning point on the polytrope; MPA1 fails in Eulerian form; step 2c design turn dispatched
 
 Commits d490a3a (src/neutral/axisymmetric/radial_neutral_mod.f90, 231 lines:
