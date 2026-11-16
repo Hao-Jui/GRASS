@@ -45,7 +45,10 @@ contains
     real(wp), allocatable :: m_p_of_n(:)
     real(wp), parameter :: GAMMA_PT = 6.e-2_wp  ! polytropic-index ceiling for a phase transition
     real(wp), parameter :: DLE_MIN  = 1.e-2_wp  ! minimum d(ln e) to count as sizable
-    integer :: pt_buf(1024), pt_count
+    ! The tail joins at the first row whose Gamma = d ln p/d ln n exceeds this: softer leading rows
+    ! give a surface polytropic index 1/(Gamma-1) too large to resolve.
+    real(wp), parameter :: TAIL_GAMMA_MIN = 1.1_wp
+    integer :: pt_buf(1024), pt_count, skip
 
     pt_count = 0
     if (allocated(p_at_PT)) deallocate(p_at_PT)
@@ -78,6 +81,23 @@ contains
       end if
     end do
     close(unit)
+
+    skip = 0
+    do i = 1, num_tab-1
+      if (log(log_p(i+1)/log_p(i)) > TAIL_GAMMA_MIN*log(log_n0(i+1)/log_n0(i))) exit
+      skip = i
+    end do
+    if (skip > 0) then
+      if (num_tab-skip < 3) error stop 'loadEos: fewer than three rows with Gamma above the tail minimum'
+      write(output_unit,'(A,I0,A,ES12.4,A)') 'loadEos: tail joins after skipping ', skip, &
+        ' leading rows (below ', log_e(skip+1), ' g/cm^3) with Gamma <= 1.1'
+      log_e = log_e(skip+1:num_tab); log_p = log_p(skip+1:num_tab)
+      log_h = log_h(skip+1:num_tab); log_n0 = log_n0(skip+1:num_tab)
+      num_tab = num_tab-skip
+      i = count(pt_buf(1:pt_count) > skip+1)
+      pt_buf(1:i) = pack(pt_buf(1:pt_count), pt_buf(1:pt_count) > skip+1)-skip
+      pt_count = i
+    end if
 
     n_PT = pt_count
     if (n_PT > 0) then
