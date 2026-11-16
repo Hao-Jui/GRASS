@@ -1,5 +1,35 @@
 # Development handoff
 
+## 2026-11-16 — Spectral generator database now holds all 34 EOS of Lindblom's Tables I/II (fc904ed); 20 generate, 14 stop at the low-density closure
+
+Lane (Sonnet, brief_sr_lindblom_sonnet_20261116.md continuation 2), commits
+fc904ed (database, closure search, check tool, two disposable helpers),
+b27b8b0 (record records/eos/sr_lindblom.md, 182 lines). Dispatcher verified
+commit scope (eos/SR_Lindblom only), eos/SLy_SR.dat md5 unchanged
+(b410e54ed448987d4e0eb38f06e2e024), no other *_SR.dat left. Lane numbers [M].
+- `setup_spectral_eos` (eos/SR_Lindblom/spectral_eos_mod.F90:46-115): one
+  case per EOS, paper order and spelling, case lines emitted by awk from the
+  parsed tables. `solve_start` now scans down from p0 for the first Gamma =
+  gamma_start crossing.
+- Transcription control: both tables parsed from two pdftotext modes,
+  identical (34 rows each, same names) — tests parsing, not the PDF's
+  digits; p0 in 8.10e32..5.49e33, eps0/c^2 in 2.02e14..2.06e14 (PAL6's
+  detached exponent read as 3.01e33); enthalpy form (Table II) versus
+  pressure form (Table I) eps(p): rms gap / (sum of the two quoted Delta_S4)
+  between 0.07 and 0.94 for all 34, none flagged (rule 3x); a 1e-2 slip in
+  gamma_1 would give 5.3. Blind spot: p0, eps0 mantissas enter both forms.
+- Generate and pass the table checks (20): SLy, AP2, AP3, AP4, WFF1, WFF2,
+  BBB2, ENG, MPA1, BGN1H1, GNH3, H1-H7, PCL2, ALF3 (Gamma vs spectral
+  <= 2.2e-10, first law <= 5e-12, largest secant change <= 3.4e-3).
+  Stop with a message, no file (14): AP1, ALF2 (Gamma(p0) below
+  gamma_start = 1.8); PAL6, FPS, WFF3, BPAL12, MS1, MS2, MS1b, PS, GS1, GS2,
+  ALF1, ALF4 (Gamma never falls to 1.8 for -12 <= x < 0). These need another
+  low-density closure; none designed. c_s^2 reaches 1 inside the fitted
+  range for AP2, AP3, AP4, WFF1, WFF2, BBB2, ENG, BGN1H1.
+- Not done: GRASS loader not run on any new table; only SLy_SR.dat exists.
+  A spectral MPA1 (`./spectral_eos name=MPA1`) is now available as the
+  jump-free counterpart of the piecewise eos/MPA1.dat.
+
 ## 2026-11-16 — Owner: m=0 solvers do not refuse tabulated EOS, they warn (5dc3b80); stage 3b (m=0 displacement closure on the shared QNM bodies) dispatched
 
 - Owner rulings in sequence: "Admit smooth tables", then "don't need to
