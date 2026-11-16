@@ -16,11 +16,14 @@ subroutine mass_radius()
   real(wp) :: s1
   real(wp), dimension(MDIV,8) :: mu_integrand_buffer
   real(wp), dimension(SDIV) :: mass_weight, ang_weight, grad_weight
-  real(wp), dimension(SDIV) :: d_m, d_m0, d_ms, d_mp, d_j, d_t, d_ev, d_eg
+  real(wp), dimension(SDIV) :: d_m, d_mp, d_j, d_t, d_ev, d_eg
   real(wp), dimension(SDIV,MDIV) :: rho_0, dphi_s, dphi_m
-  real(wp), dimension(SDIV,7) :: integrand_buffer
+  real(wp), dimension(SDIV,MDIV,2) :: baryon_integrand
+  real(wp), dimension(MDIV,2) :: ray_integrals
+  real(wp), dimension(SDIV,5) :: integrand_buffer
   real(wp), dimension(8) :: mu_results
-  real(wp), dimension(7) :: integral_results
+  real(wp), dimension(5) :: integral_results
+  real(wp), dimension(2) :: baryon_results
   real(wp), dimension(MDIV) :: sqr1mmu2
   real(wp) :: j_local
   logical :: use_scalar ! local snapshot of the flag
@@ -103,9 +106,9 @@ subroutine mass_radius()
                                 ((s_gp(s)*(1.0_wp-s_gp(s))/real(s_pwr, wp) * dphi_s(s,:))**2 + &
                                  (1.0_wp - mu**2) * dphi_m(s,:)**2) / (8.0_wp*pi)
       call integrate_profiles(mu, mu_integrand_buffer, mu_results)
+      baryon_integrand(s,:,1) = mu_integrand_buffer(:,2)
+      baryon_integrand(s,:,2) = mu_integrand_buffer(:,6)
       d_m(s)  = mu_results(1)
-      d_m0(s) = mu_results(2)
-      d_ms(s) = mu_results(6)
       d_mp(s) = mu_results(3)
       d_j(s)  = mu_results(4)
       d_t(s)  = mu_results(5)
@@ -119,22 +122,28 @@ subroutine mass_radius()
   grad_weight = (s_gp(:)/(1.0_wp-s_gp(:)))**(s_pwr-1) / (1.0_wp-s_gp(:))**2 * real(s_pwr, wp) / r_e**2
 
   integrand_buffer(:,1) = mass_weight * d_m(:)
-  integrand_buffer(:,2) = mass_weight * d_m0(:)
-  integrand_buffer(:,3) = mass_weight * d_ms(:)
-  integrand_buffer(:,4) = mass_weight * d_mp(:)
-  integrand_buffer(:,5) = ang_weight  * d_j(:)
-  integrand_buffer(:,6) = ang_weight  * d_t(:)
-  integrand_buffer(:,7) = mass_weight * d_ev(:) + grad_weight * d_eg(:)
+  integrand_buffer(:,2) = mass_weight * d_mp(:)
+  integrand_buffer(:,3) = ang_weight  * d_j(:)
+  integrand_buffer(:,4) = ang_weight  * d_t(:)
+  integrand_buffer(:,5) = mass_weight * d_ev(:) + grad_weight * d_eg(:)
 
   call integrate_profiles(s_gp, integrand_buffer, integral_results)
 
+  ! Baryon masses: radial quadrature along each ray ends at the stellar surface, then mu.
+  do j = 1, MDIV
+    baryon_integrand(:,j,1) = mass_weight * baryon_integrand(:,j,1)
+    baryon_integrand(:,j,2) = mass_weight * baryon_integrand(:,j,2)
+  end do
+  call surface_truncated_integrals(baryon_integrand, rho_0 > 0.0_wp, ray_integrals)
+  call integrate_profiles(mu, ray_integrals, baryon_results)
+
   Mass    = integral_results(1) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
-  mass_0  = integral_results(2) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
-  mass_s  = integral_results(3) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
+  mass_0  = baryon_results(1) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
+  mass_s  = baryon_results(2) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
   ! Proper (non-gravitational) energy for |W| = M_p + T - M: matter plus scalar field.
-  mass_p  = (integral_results(4) + integral_results(7)) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
-  j_local = integral_results(5) * 4.0_wp * pi * kappa * C**3 * r_e**4 / G
-  T_kin   = integral_results(6) * 2.0_wp * pi * sqrt(kappa) * C**2 * r_e**4 / G
+  mass_p  = (integral_results(2) + integral_results(5)) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
+  j_local = integral_results(3) * 4.0_wp * pi * kappa * C**3 * r_e**4 / G
+  T_kin   = integral_results(4) * 2.0_wp * pi * sqrt(kappa) * C**2 * r_e**4 / G
   Omega_K = Kepler()
 
   ang_mom = j_local * C / (G*MSUN**2)
@@ -225,6 +234,53 @@ contains
     e_minus = exp( (gama_mu_0(s) + rho_mu_0(s))/2.0_wp ) / sqrt(1.0_wp - v_minus(s)**2) + ww_mu_0(s) * l_minus
   end subroutine compute_velocity_curvature
 end subroutine mass_radius
+
+! Radial quadrature, ray by ray, of integrands that vanish outside the fluid: d01gaf over the
+! fluid nodes 1..k and the surface s_*, where the enthalpy interpolated through the last
+! min(k,9) fluid nodes reaches enthalpy_min, with a zero integrand there. A surface within
+! 1e-4 DS of node k or k+1 is taken on that node. results(j,:) are the integrals along mu(j).
+subroutine surface_truncated_integrals(values, fluid, results)
+  use para_mod, only: wp, s_gp, DS, enthalpy, enthalpy_min
+  use toolkit_mod, only: integrate_profiles
+  use brent_mod, only: brent_core
+  use cheb_mod, only: cheb_std_base, cheb_get_val_point
+  implicit none
+  real(wp), intent(in) :: values(:,:,:)
+  logical, intent(in) :: fluid(:,:)
+  real(wp), intent(out) :: results(:,:)
+  integer, parameter :: MAX_FIT = 9
+  real(wp) :: nodes(size(values,1)+1), ray(size(values,1)+1, size(values,3)), coeffs(0:MAX_FIT-1)
+  real(wp) :: s_surface
+  integer :: j, k, n_fit, n_nodes
+
+  do j = 1, size(values,2)
+    k = count(fluid(:,j))
+    if (k < 4) error stop "surface_truncated_integrals: fewer than 4 fluid nodes on a ray"
+    if (k == size(s_gp) .or. .not. all(fluid(1:k,j))) &
+      error stop "surface_truncated_integrals: fluid on a ray does not run from the centre to a surface"
+    n_fit = min(k, MAX_FIT)
+    call cheb_std_base(n_fit-1, n_fit, s_gp(k-n_fit+1:k), enthalpy(k-n_fit+1:k,j) - enthalpy_min, &
+                       s_gp(k-n_fit+1), s_gp(k), coeffs(0:n_fit-1))
+    call brent_core(s_gp(k) + 0.5_wp*DS, 1.01_wp, 1.01_wp, 1.e-12_wp, s_surface, enthalpy_offset)
+    n_nodes = k + 1
+    nodes(1:k) = s_gp(1:k)
+    nodes(n_nodes) = s_surface
+    ray(1:k,:) = values(1:k,j,:)
+    ray(n_nodes,:) = 0.0_wp
+    if (abs(s_surface - s_gp(k)) <= 1.e-4_wp*DS) then
+      n_nodes = k
+    else if (abs(s_surface - s_gp(k+1)) <= 1.e-4_wp*DS) then
+      nodes(n_nodes) = s_gp(k+1)
+    end if
+    call integrate_profiles(nodes(1:n_nodes), ray(1:n_nodes,:), results(j,:))
+  end do
+contains
+  subroutine enthalpy_offset(x, fx)
+    real(wp), intent(in) :: x
+    real(wp), intent(out) :: fx
+    fx = cheb_get_val_point(n_fit-1, coeffs(0:n_fit-1), s_gp(k-n_fit+1), s_gp(k), x)
+  end subroutine enthalpy_offset
+end subroutine surface_truncated_integrals
 
 subroutine solution_properties()
   use sphere_mod, only: k2_from_surface_y
