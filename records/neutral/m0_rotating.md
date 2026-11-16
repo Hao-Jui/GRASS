@@ -58,3 +58,19 @@ Isolation (e_c 2.5e15, axis 0.9, 201x21): lowest eigenvalues (3,1) 1.518e-3, 0.5
 (4,2) 1.393e-3, 0.520, 0.662; (5,3) 1.367e-3, 0.520, 0.657 - the second stays at 0.520.
 Sign change at axis 0.99, 401x41, (3,1): lambda +2.395e-3 (2.55e15), -2.78e-4 (2.59e15),
 -2.252e-3 (2.62e15).
+
+## Check 1: nonrotating limit (polytrope 401x41, once per trial size)
+
+Program `test_m0_rotating` with axis_deltas 1e-2, 5e-3, 2e-3 (scratch namelist; the registered
+CTest runs 1e-2 only). Each delta: background at the 2b root enthalpy, first solve referenced to the
+2b radial c_s^2 b(r) (overlap 0.9989, 0.9995, 0.9998), then brent on h_c at fixed axis ratio with
+that reference held. Omega_e > 0 asserted on each background (passes). 2b root 2.590575300e15.
+| (J,K) | gap 1e-2 | gap 5e-3 | gap 2e-3 | end slope | linear extrapolant - 2b | middle point off the line |
+| --- | --- | --- | --- | --- | --- | --- |
+| (4,2) | -2.626e-3 | -1.186e-3 | -3.120e-4 | 1.46 | +2.71e-4 (bar 2e-4: FAIL) | -6.5e-6 |
+| (5,3) | -2.791e-3 | -1.352e-3 | -4.775e-4 | 1.14 | +1.05e-4 (bar 2e-4: pass, 53% of bar) | -6.6e-6 |
+The three points lie on a line to 7e-6; the extrapolant moves by 1.7e-4 between the two trial
+sizes, so the bar is met at (5,3) only (trial truncation dominates, see check 3). Roots (5,3):
+2.583345149e15, 2.587073828e15, 2.589338207e15. Physical shift at delta = 1e-2: about -2.8e-3
+(coefficient 0.28 per unit delta). Cost: 45.7 s (4,2), 66.5 s (5,3) wall for the three roots;
+peak RSS 219 / 302 MB; 0 swaps.
