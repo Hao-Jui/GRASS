@@ -46,7 +46,7 @@ Run individually: `./build/tests/test_<name>`.
 
 ### Neutral components (`tests/neutral/`)
 
-Run `ctest --test-dir build -R 'test_neutral_|test_stationary_metric|test_axisymmetric_fluid_rows|test_m0_tangent|test_m0_radial' --output-on-failure` or
+Run `ctest --test-dir build -R 'test_neutral_|test_stationary_metric|test_axisymmetric_fluid_rows|test_m0_tangent|test_m0_radial|test_m0_rotating' --output-on-failure` or
 `make test-neutral`. These programs link the same CI library as existing tests;
 the standard unit target and CI include them.
 
@@ -61,8 +61,9 @@ the standard unit target and CI include them.
 | `test_neutral_dispatch` | Active 2D requests and refusals; RP neutrality unavailable; complete HC shooting ignores inactive neutral settings and matches ordinary HC output exactly; malformed, wrong-EOS, wrong-m, zero and nonfinite continuation references |
 | `test_m0_tangent` | 19 checks (`tests/neutral/m0_tangent.nml`, record `records/neutral/m0_tangent.md`): MPA1 nonrotating and uniformly rotating backgrounds converged to `neutral_equilibrium_tol`; frozen-state residual at the fixed point in the solver norm; central-difference tangent J annihilates the equilibrium-family tangents (central enthalpy, axis ratio) with the parameter derivative at fixed state exactly zero; frozen-angular-velocity discriminator; zero, NaN and too-small steps; spherical refusal of rotation; residual leaves the solver state unchanged |
 | `test_m0_radial` | 21 checks (`tests/neutral/m0_radial.nml`, record `records/neutral/m0_radial.md`): N=1 K=100 polytrope, 401x41, nonrotating backgrounds below, near and above the maximum mass; the metric + Euler rows of the radial system have a one-dimensional kernel equal to the equilibrium-family tangent, and none without the r_e unknown; R_d against centred h_center differences of the surface-truncated solver baryon integral (the full-grid `mass_radius` gap is printed); fixed-s discriminator; R_d root at the baryon-mass maximum of the solver sequence; refusals of rotation, non-GR, non-finite, off-surface, phase-transition and zero or singular normalisation inputs |
+| `test_m0_rotating` | 23 checks (`tests/neutral/m0_rotating.nml`, record `records/neutral/m0_rotating.md`), about 60 s: N=1 K=100 polytrope, 401x41, displacement trials (3,1); branch continued from the 2b radial solution c_s^2 delta beta/beta to the root of lambda at axis ratio 0.99 (root and gap to the 2b root printed; the delta->0 extrapolant bar runs once with three deltas); every row defect at that root (pointwise baryon and Delta j, GMRES true and implicit residuals, projected Euler rows, projected null); Delta j dropped leaves a kernel away from the neutral point; uniform delta Omega root at axis ratio 0.8 (separation printed); angular-momentum guard on a rigid and a manufactured j-constant point; refusals of non-GR, differential rotation, realistic tables, phase transitions, non-finite input, a lost branch, non-converging metric response and a nonrotating background; the m=0 entry returns the direct residual bitwise |
 
-These component checks total 479 numerical assertions plus dispatch, reference
+These component checks total 502 numerical assertions plus dispatch, reference
 validation and inactive-neutral HC regressions. Physical benchmarks run separately:
 
 ```sh

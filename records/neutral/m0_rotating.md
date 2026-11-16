@@ -74,3 +74,45 @@ sizes, so the bar is met at (5,3) only (trial truncation dominates, see check 3)
 2.583345149e15, 2.587073828e15, 2.589338207e15. Physical shift at delta = 1e-2: about -2.8e-3
 (coefficient 0.28 per unit delta). Cost: 45.7 s (4,2), 66.5 s (5,3) wall for the three roots;
 peak RSS 219 / 302 MB; 0 swaps.
+
+## Check 2: row defects at the delta = 1e-2 root (once per trial size; CTest at (3,1))
+
+Bars (m>=2 tolerances): pointwise rows solved locally <= neutral_linear_tol 1e-8 (para_panel.f90:57,
+neutral_constraint_mod.f90:201-202); GMRES implicit <= 1e-8, true <= 1e-6 (ruling 2); projected
+Euler rows <= neutral_conservation_tol 0.05 (neutral_constraint_mod.f90:204), normalised as the m>=2
+continuity (stationary_f_mode_mod.f90:400-402) by the norms of its three cancelling terms E d f,
+-E d H/2, -E dOm d F, beta-weighted on the surface-fitted quadrature; projected null <= ACCURACY 1e-5.
+| Channel | (3,1) | (4,2) | (5,3) | bar |
+| --- | --- | --- | --- | --- |
+| lambda at root | 1.43e-9 | 3.47e-9 | -2.89e-9 | - |
+| projected null eta_n | 4.56e-10 | 7.24e-10 | 4.59e-10 | 1e-5 |
+| metric response true / implicit | 2.86e-8 / 9.52e-9 | 2.92e-8 / 9.48e-9 | 2.90e-8 / 9.61e-9 | 1e-6 / 1e-8 |
+| GMRES matvecs per trial (max) | 14 | 14 | 14 | 120 cap |
+| baryon (row 3), Delta j (row 4) pointwise | 3.5e-16, 4.9e-16 | 3.9e-16, 5.8e-16 | 4.1e-16, 4.7e-16 | 1e-8 |
+| Euler rows 5:6 interior | 7.57e-3 | 3.02e-3 | 1.33e-3 | 0.05 |
+| Euler rows 5:6, four-node surface band | 0.993 | 0.992 | 0.992 | reported |
+| surface Delta ln h (RMS over its terms) | 3.3e-12 | 4.6e-12 | 4.0e-12 | reported |
+| symmetry |A-A^T|_F/|A|_F (whitened) | 7.73e-2 | 6.57e-2 | 5.84e-2 | reported |
+| same, metric part W = A - G only | 0.198 | 0.248 | 0.285 | reported |
+| local identity |G - A_metric-free|/|G| | 4.1e-15 | 4.5e-15 | 5.2e-15 | reported |
+| lowest three eigenvalues | 1.4e-9, 0.5090, 0.6934 | 3.5e-9, 0.5092, 0.6757 | -2.9e-9, 0.5092, 0.6692 | falsifier |
+| rank / trials | 13/13 | 27/27 | 44/45 | - |
+| j guard: min varpi|grad j|/(2j), min cylindrical slope | 0.662, 0.662 | | | > 1e-3 |
+Pinned surface-margin nodes 1, step crossings of the enthalpy clamp 0, frozen-map background
+residual 6.2e-13. The band value is the reconstruction, not the method: the solver never
+differentiates f; the defect evaluates d f by stencils on the solver-grid field padded with zero
+outside the star (the 2b clamp kink reappears there), whereas the projected rows use no derivative
+of any response. The interior defect falls 7.6e-3 -> 3.0e-3 -> 1.3e-3 with the trial space.
+Isolation (registered falsifier): the second eigenvalue stays at 0.509 for all three sizes - the F
+eigenvalue is isolated, no drift toward 0.
+
+Symmetry (ruling 1 item, reported): the continuum energy form is symmetric. The local part is
+symmetric to 4e-15 and equals G (exact identity B). The metric part is not: |W-W^T|/|W| (201x21,
+(3,1), axis 0.9) 0.193 at e_c 2.5e15, 0.056 at 0.5e15, 0.032 at 0.1e15, 0.035 at 0.03e15 and 0.01e15;
+(1,0) 0.0021 at 0.1e15 and 0.028 at 2.5e15; radial-only (3,0) 0.0037 at 0.1e15. Resolution at
+0.1e15, (3,1): 201x21 0.032, 201x41 0.031, 401x21 0.013; at 2.5e15 201x21 and 401x41 equal (0.0746
+of A). Two parts, unattributed: one grows with compactness and is resolution independent; one
+falls with radial resolution (surface cut of the source on the solver grid versus the
+surface-fitted test quadrature). Candidates for the first: the KEH completion (alpha from its
+first-order equation) is not the self-adjoint Einstein response for a non-conserved trial source.
+Not tested. The energy-form algebra itself is exact (identities A-C); the root needs no symmetry.

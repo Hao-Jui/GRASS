@@ -19,8 +19,11 @@ all m=0 derivation and implementation until that solver is complete and
 validated; retain the axisymmetric requirements below for that later work.
 Owner ruling 2026-11-15: the deferral is lifted for the zero-frequency m=0
 neutral point formulated as a fixed-N(j) linearized equilibrium (derivation
-lane only, see HANDOFF.md); implementation and the general-frequency m=0
-operator remain outside this plan's active scope.
+lane only, see HANDOFF.md). Steps 2a-2c implemented the zero-frequency m=0
+point for the generated N=1 polytrope only (records/neutral/m0_tangent.md,
+m0_radial.md, m0_rotating.md): `axisymmetric/axisymmetric_neutral_mod.f90`,
+dispatched for `neutral_m=0`; realistic tables are refused pending an owner
+ruling. The general-frequency m=0 operator remains outside this plan's scope.
 
 ## Module boundary
 
@@ -40,10 +43,9 @@ src/neutral/
     energy_projection_mod.f90
     f_mode_continuation_mod.f90
   axisymmetric/
-    radial_pulsation_mod.f90
-    displacement_constraints_mod.f90
-    axisymmetric_einstein_fluid_mod.f90
-    quasi_radial_continuation_mod.f90
+    axisymmetric_fluid_rows_mod.f90
+    radial_neutral_mod.f90
+    axisymmetric_neutral_mod.f90
 tests/neutral/
   test_neutral_trial_functions.f90
   test_neutral_energy_projection.f90
@@ -60,8 +62,8 @@ The nonaxisymmetric files exist; the axisymmetric filenames describe later
 responsibilities, not empty modules to create in advance. The new code owns perturbation equations, constraints, boundary
 conditions, trial projection, mode continuation, residuals and mode results.
 It does not own a second equilibrium engine or numerical utility library.
-The `axisymmetric/` source and test subtrees are deferred; do not create their
-modules or extend shared code solely for m=0 during the f-mode implementation.
+The `axisymmetric/` modules hold the zero-frequency m=0 rows, the radial
+(2b) and the rotating (2c) residuals; tests are `tests/neutral/test_m0_*`.
 
 ### Existing infrastructure and integration points
 
@@ -87,7 +89,7 @@ responsible for equilibrium searches.
 
 Only `SHOOT_2D` with `FIX2="neutral"` calls `evaluate_neutral_constraint`.
 For this selection, `shoot_v2` first calls `require_neutral_solver`, which
-rejects m=0 as deferred and unsupported theories, rotation laws and model
+admits m=0 on generated polytrope tables and rejects unsupported theories, rotation laws and model
 families. Other shooting modes skip neutral preflight, reference handling,
 certification and neutral-specific equilibrium convergence settings.
 The neutral selection no longer falls through to the Kepler residual.
@@ -118,7 +120,8 @@ the required analysis:
   with m=0.
 
 The common entry dispatches to the stationary nonaxisymmetric solver for m>0
-and rejects m=0 as deferred.
+and to `solve_axisymmetric_neutral` for m=0 (signed lambda of the displacement
+energy-form projection, records/neutral/m0_rotating.md).
 After the f-mode solver is complete, extend it to the displacement formulation; its
 scalar will target the tracked physical `omega_F**2=0`. Return a dimensionless,
 continuous signed branch residual, normalized mode and physical residuals,
