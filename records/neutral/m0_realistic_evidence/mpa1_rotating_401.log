@@ -1,0 +1,23 @@
+ROTATING_INPUT eos SDIV MDIV J K tol fd_eps linear overlap: MPA1   401    41  5  3  1.000E-12  1.000E-06  1.000E-08  7.000E-01
+ROTATING_RADIAL_REFERENCE e_c   2.116339674000E+15 R_d [mass_0 units]   9.5676E+31
+ROTATING_START delta   1.000E-02 lambda   9.94674503E-04 overlap with the radial b(r)   9.9938E-01 cpu s    4.70
+ROTATING_ROOT delta   1.000E-02 e_c   2.130004636296E+15 gap to the 2b root   6.4569E-03
+ROTATING_MODEL h_c   8.331499424218E-01 rho0_c [Msun units]   2.41846961E-03  T/|W|, M, M_b [Msun], J   3.54052429E-03  2.46543245E+00  3.00476183E+00  7.10436745E-01
+ROTATING_DEFECT lambda   1.2507E-08  projected null   2.0064E-09  rank 43 of 45
+ROTATING_DEFECT metric response true, implicit   4.8607E-08  9.8346E-09  max GMRES matvecs per trial 25
+ROTATING_DEFECT baryon, Delta j (pointwise, term-scaled)   3.3258E-16  1.1226E-14
+ROTATING_DEFECT Euler rows 5:6 interior, four-node surface band   5.4111E-01  9.6193E-01
+ROTATING_DEFECT surface Delta ln h (reported)   0.0000E+00
+ROTATING_DEFECT symmetry |A-A^T|/|A|, metric part, local identity   2.8571E-01  9.9613E-01  6.9505E-15
+ROTATING_DEFECT lowest three eigenvalues   1.250696E-08  4.488694E-01  9.551507E-01
+ROTATING_GUARD scaled |grad j| min, cylindrical slope min   4.9677E-01  4.9667E-01  pinned, crossing nodes      1     0
+ROTATING_DEFECT background frozen-map residual   1.6945E-12
+  FAIL: projected Euler rows within the conservation bar
+ROTATING_START delta   5.000E-03 lambda   1.75384538E-03 overlap with the radial b(r)   9.9957E-01 cpu s    4.69
+ROTATING_ROOT delta   5.000E-03 e_c   2.143296726838E+15 gap to the 2b root   1.2738E-02
+ROTATING_MODEL h_c   8.373844058513E-01 rho0_c [Msun units]   2.42780492E-03  T/|W|, M, M_b [Msun], J   1.77694233E-03  2.46101543E+00  3.00028459E+00  5.01821664E-01
+ROTATING_START delta   2.000E-03 lambda   2.30965052E-03 overlap with the radial b(r)   9.9968E-01 cpu s    4.67
+ROTATING_ROOT delta   2.000E-03 e_c   2.147231968036E+15 gap to the 2b root   1.4597E-02
+ROTATING_MODEL h_c   8.386339615790E-01 rho0_c [Msun units]   2.43056116E-03  T/|W|, M, M_b [Msun], J   6.96901900E-04  2.45828916E+00  2.99735266E+00  3.13628152E-01
+ROTATING_LIMIT end slope  -1.4871E-01 linear extrapolant e_c   2.149855462168E+15 relative to 2b   1.5837E-02 middle point off the line (relative)   1.1931E-03
+  FAIL: linear delta->0 extrapolant within the bar of the 2b root

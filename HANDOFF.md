@@ -1,5 +1,40 @@
 # Development handoff
 
+## 2026-11-16 — Rotating m=0 solver tried on MPA1: FAILS (nonrotating limit off by +1.6 %, projected Euler rows 0.54); refusal of realistic tables stays for the rotating solver and the entry
+
+Dispatcher run [M], scratch copy of HEAD 2b59ece with the two refusals
+removed (neutral_constraint_mod.f90:29, axisymmetric_neutral_mod.f90:146),
+registered test_m0_rotating binary, MPA1 with tail, 401x41, trials (5,3),
+radial_root_energy 2.116339674e15 (the fixed-s radial root), axis deltas
+1e-2, 5e-3, 2e-3. Evidence records/neutral/m0_realistic_evidence/
+mpa1_rotating_401.{log,nml}. 209.5 s, 302 MB.
+| quantity | MPA1 | N=1 K=100 (lane, (5,3)) | bar |
+| --- | --- | --- | --- |
+| root gap to the radial root at delta 1e-2, 5e-3, 2e-3 | +6.46e-3, +1.27e-2, +1.46e-2 | -2.79e-3, -1.35e-3, -4.78e-4 | - |
+| linear delta->0 extrapolant vs radial root | +1.58e-2 | +1.05e-4 | 2e-4 |
+| Euler rows 5:6, interior | 0.541 | 1.3e-3 | 0.05 |
+| baryon, Delta j (pointwise) | 3.3e-16, 1.1e-14 | 5e-16 | 1e-8 |
+| metric response true, implicit | 4.9e-8, 9.8e-9 | 2.9e-8, 9.5e-9 | 1e-6, 1e-8 |
+| symmetry |A-A^T|/|A|, metric part | 0.286, 0.996 | 0.06-0.08, 0.20-0.28 | - |
+| rank, GMRES matvecs per trial | 43 of 45, 25 | 44 of 45, 14 | - |
+| overlap with the radial b(r) at start | 0.9994-0.9997 | 0.9989 | 0.7 |
+- The root gap GROWS as rotation is switched off (three points, one
+  direction), so the rotating residual does not reduce to the radial one on
+  this table; the projected Euler rows fail by an order of magnitude while
+  the pointwise constraints and the metric response hold. Not attributed.
+  Candidate consistent with the astra finding, untested: the projection uses
+  pointwise chain gradients (grad n = (n/cs2) grad H) and gridded jets across
+  the same unresolved stiffness jump at H = 0.0255
+  (prepare_local_maps, axisymmetric_neutral_mod.f90:779-).
+- The run then stopped with `ERROR STOP Omega can't be found; Line 99 of
+  spin helper` in the variant section (direct step from spherical to axis
+  0.80 at e_c 2.116e15); equilibrium-solver side, not looked at.
+- Decision: refusals stay. State of realistic tables for m=0: nonrotating
+  radial solver passes (0c86d9b); rotating solver, entry and radial
+  frequency solver refuse. Reopening: an attribution of the Euler-row defect
+  on MPA1 (one node-resolved decomposition like the astra D split) before
+  any fix.
+
 ## 2026-11-16 — Owner ruling: angular derivative matrices generalised IN PLACE (one body)
 
 Owner: "make it In place." The angular derivative construction at
