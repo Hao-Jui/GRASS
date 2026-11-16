@@ -11,7 +11,7 @@ module shoot_mod
                                          clamp_step_rp, line_search_rp
   implicit none
   private
-  public :: shoot_v2
+  public :: shoot_v2, shoot_single
 
   real(wp) :: er, rho0, ee
   real(wp) :: F(2), x(2), delta_x(2), rhs(2), h_new, r_new

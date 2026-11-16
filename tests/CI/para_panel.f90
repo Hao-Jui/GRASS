@@ -18,7 +18,7 @@ module para_mod
   integer :: run_mode = MODE_DEFAULT
 
   ! -- Running mode ----------------------------------------------------------
-  integer, parameter :: shoot = 1, MRbuild = 2, OneModel = 3
+  integer, parameter :: shoot = 1, MRbuild = 2, OneModel = 3, constJ = 4
   integer :: run_task = OneModel
 
   ! -- Rotation configuration ------------------------------------------------

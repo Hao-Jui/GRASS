@@ -11,6 +11,7 @@ program grass
   use constrain_mod, only: hamiltonian
   use starting_model_mod, only: initialize_starting_model
   use MRcurve_mod, only: MRcurve
+  use constantJ_mod, only: constantJ
   implicit none
   real(wp) :: hamL2
   character(len=10) :: mu_grid_name
@@ -60,6 +61,8 @@ program grass
     call MRcurve
   case(3)
     call initialize_starting_model()
+  case(4)
+    call constantJ
   case default
     write(error_unit,*) "Unknown task."; stop 3221
   end select
