@@ -116,3 +116,61 @@ A1 falsifier: a delta in C after chart identification, an incoming term created
 by differentiation, or a missing helicity. Excluded by the cited trace and
 smoothness inputs; no independent endpoint theorem is claimed.
 Functions added in A1: none. A2 and the registered A4 check precede any A3 verdict.
+
+## A2 — bilinear Green identity: PASS
+
+Run1 command:
+`/usr/bin/time -l /Users/horay/ptmp/Formosa/developer/wolfram_run.sh -m 4 wolfram/egal_fullgr_lorenz_attainment.wl > /tmp/grass_lorenz_attainment_run1.log 2>&1`.
+PID68251, geometry staged once56497B; A2/A4/A3/A5/A6 passed before an A7
+harness failure. Exit1, wall4.05s, wrapper CPU2.63s, launcher RSS192053248B,
+watchdog peak184MiB, swaps0, machine swap2546.25MiB unchanged. Latest Jetsam
+19:35:36 predates this run, largest process `egalerkin_belt_physical`, not
+this lane. Before launch it used3.18GiB; no other Wolfram kernel was running.
+Kernel time is not inferred from the wrapper CPU accounting.
+
+Exact off-shell identity on the arbitrary circular metric, arbitrary complex
+omega and integer m, independently parameterised covectors w,z:
+
+```text
+w^b (L1 z)_b - z^b (L1 w)_b = nabla_a J^a,
+J^a = w^b nabla^a z_b - z^b nabla^a w_b.
+```
+
+`A2_GREEN_GENERIC_CIRCULAR=0`; the Ricci terms cancel by symmetry. No field
+equation, fluid inverse, real-frequency restriction or conjugation used.
+The sign/index convention is the imported G3 operator, not a new curvature
+body. `A2_CIRCULAR_REVERSAL` and `A2_PAIRING_SYMMETRY` are4x4 zeros.
+
+The reduced-frequency dual must be specified carefully. Let `T` pull back by
+the circular isometry `(t,phi)->(-t,-phi)`; its covector signs are
+`S=diag(-1,1,1,-1)` in `(t,r,theta,phi)`. If W is an outgoing homogeneous
+amplitude at `(omega,m)`, the dual spacetime field is
+`w_b=S_b{}^c W_c exp(-i omega t-i m phi)`. It solves L1 w=0 and has the
+SAME radial factor `exp(-i omega R_*)` as W. It is not the physical outgoing
+branch evaluated at frequency -omega. That opposite radial choice would
+give a nonzero Wronskian and the wrong cokernel. Equivalently at fixed
+`(omega,m)` the complex-symmetric bilinear form has weight `S g^-1`,
+with no conjugation; the volume density is `sqrt(-g) dr dtheta dphi` per
+unit Killing time. The time/phi phases cancel, so the integrated t/phi
+divergences vanish (phi is periodic; no complex-time integration is needed).
+
+Surface: the two oriented fluxes cancel because w,z and their common normal
+covariant derivatives match and the background metric/connection match.
+C1 suffices, even if second derivatives jump. Centre: Cartesian regularity
+gives shrinking-sphere area times bounded current ->0. Axis: use a shrinking
+Cartesian cylinder; its area tends to zero and there is no axis source.
+Infinity: initially Im omega<0 on real R, or exterior complex scaling
+`R=R0+e^(i theta_c) s` with `Re(-i omega e^(i theta_c))<0` and a continuously
+chosen mass-log branch. The contour requires analytic exterior continuation;
+where that is unavailable use analytic continuation of the convergent
+pairing itself, on the same outgoing sheet. Exterior analyticity/scaling or
+the equivalent continuation framework belongs to `ASSUMED (Fredholm)`.
+For damped sign Im omega>0 this is not an ordinary real-axis convergent
+integral. The exact leading outgoing bilinear Wronskian is zero
+(`A2_BILINEAR_OUTGOING_FLUX=0`); all full-symbol boundary terms decay on
+the contour, and the zero boundary form continues. No positivity asserted.
+
+A2 falsifiers checked: a generic-circular derivative/Ricci remainder, a
+nonsymmetric reduced pairing, or nonzero same-phase leading Wronskian.
+All are zero; full-domain Fredholm duality is still an explicit assumption.
+Functions added in A2: none; L1/derivative/import/checker bodies are reused.
