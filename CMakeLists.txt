@@ -48,7 +48,8 @@ set(NEUTRAL_SOURCES
   src/neutral/axisymmetric/radial_neutral_mod.f90
   src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90
   src/neutral/axisymmetric/axisymmetric_neutral_mod.f90
-  src/neutral/neutral_constraint_mod.f90)
+  src/neutral/neutral_constraint_mod.f90
+  src/qnm/quasiradial/radial_qnm_mod.f90)
 set(GRASS_COMMON_SOURCES ${CORE_SOURCES} ${TOOL_SOURCES} ${THEORY_SOURCES}
   ${BH_TOROID_SOURCES} ${UTILITIES_SOURCES} ${NEUTRAL_SOURCES})
 set(LIB_SOURCES ${GRASS_COMMON_SOURCES} "${GRASS_PARAMETER_PANEL}")

@@ -44,6 +44,7 @@ SRC_THEORY := $(SRCDIR)/theory
 SRC_BH_TOROID := $(SRCDIR)/bh_toroid
 SRC_UTIL := $(SRCDIR)/utilities
 SRC_NEUTRAL := $(SRCDIR)/neutral
+SRC_QNM := $(SRCDIR)/qnm
 
 # SOURCES is topologically sorted so sequential make works without
 # explicit dependency rules.  For parallel builds use CMake instead.
@@ -93,6 +94,7 @@ SOURCES := \
   $(SRC_NEUTRAL)/nonaxisymmetric/stationary_f_mode_mod.f90 \
   $(SRC_NEUTRAL)/axisymmetric/axisymmetric_neutral_mod.f90 \
   $(SRC_NEUTRAL)/neutral_constraint_mod.f90 \
+  $(SRC_QNM)/quasiradial/radial_qnm_mod.f90 \
   $(SRC_CORE)/shoot_solver_2d_mod.f90 \
   $(SRC_CORE)/shoot_solver_1d_hc_mod.f90 \
   $(SRC_CORE)/shoot_solver_1d_r_ratio_mod.f90 \
