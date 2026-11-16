@@ -1,0 +1,323 @@
+module qnm_tensor_grid_mod
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+  use precision_mod, only: wp
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
+  use stationary_metric_mod, only: stationary_point, prepare_point_geometry
+  use stationary_f_mode_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices
+  use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows, PAIR_FIRST, PAIR_SECOND
+  implicit none
+  private
+  public :: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, helicity_components, &
+    outgoing_phase, qnm_node_block, qnm_unknown_index, assemble_qnm_metric_band, &
+    HELICITY_SPIN, HELICITY_Z_INDICES, SIXTH_DIFFERENCE
+
+  ! Ten helicity coefficients of h_ab exp(lambda t+i m phi) in the flat cylindrical frame
+  ! (records/qnm/fullgr_boundary_3.md:17-35): tt, tz, zz, C0, t+, t-, z+, z-, ++, --.
+  integer, parameter :: HELICITY_SPIN(10) = [0, 0, 0, 0, 1, -1, 1, -1, 2, -2]
+  integer, parameter :: HELICITY_Z_INDICES(10) = [0, 1, 2, 0, 0, 0, 1, 1, 0, 0]
+  real(wp), parameter :: SIXTH_DIFFERENCE(0:6) = [1._wp, -6._wp, 15._wp, -20._wp, 15._wp, -6._wp, 1._wp]
+  complex(wp), parameter :: ii = (0._wp, 1._wp)
+
+  type, extends(stationary_grid) :: qnm_grid
+    integer :: n_s = 0, n_mu = 0, radial_reach = 0
+    real(wp) :: r_e = 0._wp
+    real(wp), allocatable :: s(:), wm(:), ws(:), Dr(:,:), Drr(:,:), radial_scale(:), potentials(:,:,:,:)
+  end type qnm_grid
+
+contains
+
+  ! GRASS nodes s(1:n_s) to SMAX with the background jets of prepare_stationary_grid; the radial reach
+  ! counts the one-sided rows of the outer node (static_boundary).
+  subroutine prepare_qnm_grid(n_s, n_mu, grid)
+    use para_mod, only: r_e
+    integer, intent(in) :: n_s, n_mu
+    type(qnm_grid), intent(out) :: grid
+    real(wp), allocatable :: s(:), wm(:), ws(:), identity(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:)
+    real(wp), allocatable :: Dt0(:,:), Dtt0(:,:), radial_scale(:), potentials(:,:,:,:)
+    integer :: radial_reach, band
+
+    call prepare_stationary_grid(0, n_s, n_mu, s, grid, wm, ws, identity, Dr, Drr, Dt, Dtt, Dt0, Dtt0, &
+      radial_scale, potentials, radial_reach, band, .true.)
+    call move_alloc(s, grid%s); call move_alloc(wm, grid%wm); call move_alloc(ws, grid%ws)
+    call move_alloc(Dr, grid%Dr); call move_alloc(Drr, grid%Drr)
+    call move_alloc(radial_scale, grid%radial_scale); call move_alloc(potentials, grid%potentials)
+    grid%n_s = n_s; grid%n_mu = n_mu; grid%r_e = r_e; grid%radial_reach = radial_reach
+  end subroutine prepare_qnm_grid
+
+  ! Axis exponent q = |m-s| and equatorial parity p of each coefficient in reflection sector +-1:
+  ! the coefficient is sin^q(theta) mu^p G(mu^2).
+  pure subroutine helicity_powers(m_mode, sector, powers)
+    integer, intent(in) :: m_mode, sector
+    integer, intent(out) :: powers(2,10)
+    integer :: k
+
+    do k = 1, 10
+      powers(1,k) = abs(m_mode-HELICITY_SPIN(k))
+      powers(2,k) = merge(0, 1, sector*(-1)**HELICITY_Z_INDICES(k) == 1)
+    end do
+  end subroutine helicity_powers
+
+  ! Jets (value, d_r, d_theta, d_rr, d_rtheta, d_thetatheta) of the coordinate tensor (t, r, theta, phi)
+  ! of each unit helicity coefficient: frame(:,a,b,k) = (J B_k J^T)_ab, J the cylindrical Jacobian.
+  pure subroutine helicity_frame_jets(r, mu, frame)
+    real(wp), intent(in) :: r, mu
+    complex(wp), intent(out) :: frame(6,4,4,10)
+    complex(wp) :: jacobian(6,4,4), transposed(6,4,4), basis(6,4,4), rho(6), rho2(6)
+    real(wp) :: sn, sign
+    integer :: k, d
+
+    sn = sqrt(1._wp-mu*mu)
+    jacobian = 0._wp
+    jacobian(1,1,1) = 1._wp; jacobian(1,4,3) = 1._wp
+    jacobian(:,2,2) = [sn, 0._wp, mu, 0._wp, 0._wp, -sn]
+    jacobian(:,2,4) = [mu, 0._wp, -sn, 0._wp, 0._wp, -mu]
+    jacobian(:,3,2) = [r*mu, mu, -r*sn, 0._wp, -sn, -r*mu]
+    jacobian(:,3,4) = [-r*sn, -sn, -r*mu, 0._wp, -mu, r*sn]
+    do d = 1, 6
+      transposed(d,:,:) = transpose(jacobian(d,:,:))
+    end do
+    rho = [r*sn, sn, r*mu, 0._wp, mu, -r*sn]
+    basis = 0._wp
+    do d = 1, 4
+      basis(:,d,d) = rho
+    end do
+    basis = jet_matmul(basis, basis)
+    rho2 = basis(:,1,1)
+    do k = 1, 10
+      basis = 0._wp
+      sign = merge(1._wp, -1._wp, mod(k, 2) == 1)
+      select case (k)
+      case (1)
+        basis(1,1,1) = 1._wp
+      case (2)
+        basis(1,1,4) = 1._wp; basis(1,4,1) = 1._wp
+      case (3)
+        basis(1,4,4) = 1._wp
+      case (4)
+        basis(1,2,2) = 2._wp; basis(:,3,3) = 2._wp*rho2
+      case (5, 6)
+        basis(1,1,2) = 1._wp; basis(1,2,1) = 1._wp
+        basis(:,1,3) = sign*ii*rho; basis(:,3,1) = basis(:,1,3)
+      case (7, 8)
+        basis(1,4,2) = 1._wp; basis(1,2,4) = 1._wp
+        basis(:,4,3) = sign*ii*rho; basis(:,3,4) = basis(:,4,3)
+      case default
+        basis(1,2,2) = 1._wp; basis(:,3,3) = -rho2
+        basis(:,2,3) = sign*ii*rho; basis(:,3,2) = basis(:,2,3)
+      end select
+      frame(:,:,:,k) = jet_matmul(jet_matmul(jacobian, basis), transposed)
+    end do
+  end subroutine helicity_frame_jets
+
+  ! Helicity components of a symmetric coordinate tensor (t, r, theta, phi): the inverse of the frame.
+  pure subroutine helicity_components(r, mu, tensor, components)
+    real(wp), intent(in) :: r, mu
+    complex(wp), intent(in) :: tensor(4,4)
+    complex(wp), intent(out) :: components(10)
+    real(wp) :: sn, rho, inverse(4,4)
+    complex(wp) :: c(4,4)
+
+    sn = sqrt(1._wp-mu*mu); rho = r*sn
+    inverse = 0._wp
+    inverse(1,1) = 1._wp; inverse(3,4) = 1._wp
+    inverse(2,2) = sn; inverse(2,3) = mu/r
+    inverse(4,2) = mu; inverse(4,3) = -sn/r
+    c = matmul(inverse, matmul(tensor, transpose(inverse)))
+    components = [c(1,1), c(1,4), c(4,4), 0.25_wp*(c(2,2)+c(3,3)/rho**2), &
+      0.5_wp*(c(1,2)-ii*c(1,3)/rho), 0.5_wp*(c(1,2)+ii*c(1,3)/rho), &
+      0.5_wp*(c(4,2)-ii*c(4,3)/rho), 0.5_wp*(c(4,2)+ii*c(4,3)/rho), &
+      0.25_wp*(c(2,2)-c(3,3)/rho**2-2._wp*ii*c(2,3)/rho), 0.25_wp*(c(2,2)-c(3,3)/rho**2+2._wp*ii*c(2,3)/rho)]
+  end subroutine helicity_components
+
+  ! C = chi u, chi = (1-s) exp(-lambda phi), phi = r_e s/(1-s)-2M log(1-s) (plan P4): transform(:,t) holds
+  ! the jets of C/chi for the unit jet t of u. M is the background mass in the length unit of r_e.
+  pure subroutine outgoing_phase(s, r_e, mass, lambda, transform)
+    real(wp), intent(in) :: s, r_e, mass
+    complex(wp), intent(in) :: lambda
+    complex(wp), intent(out) :: transform(6,6)
+    complex(wp) :: log_slope, slope_derivative
+    integer :: t
+
+    log_slope = -(1._wp-s)/r_e-lambda*(1._wp+2._wp*mass*(1._wp-s)/r_e)
+    slope_derivative = (1._wp-s)**2*(1._wp+2._wp*lambda*mass)/r_e**2
+    transform = 0._wp
+    do t = 1, 6
+      transform(t,t) = 1._wp
+    end do
+    transform(2,1) = log_slope
+    transform(4,1) = log_slope**2+slope_derivative
+    transform(4,2) = 2._wp*log_slope
+    transform(5,3) = log_slope
+  end subroutine outgoing_phase
+
+  ! block(k',k,t): helicity row k' of the reduced metric rows (dR-grad_(a C_b), no matter) for the unit
+  ! jet t of u_k at a node of the grid; the rows are divided by chi.
+  subroutine qnm_node_block(point, s, r_e, mass, lambda, m_mode, block, status)
+    type(stationary_point), intent(in) :: point
+    real(wp), intent(in) :: s, r_e, mass
+    complex(wp), intent(in) :: lambda
+    integer, intent(in) :: m_mode
+    complex(wp), intent(out) :: block(10,10,6)
+    integer, intent(out) :: status
+    complex(wp) :: frame(6,4,4,10), transform(6,6), scalar(6,4,4), h(6,4,4), jets(6,10)
+    complex(wp) :: rows(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4), metric_gradient(4,4,4)
+    real(wp) :: r
+    integer :: k, t, d, pair
+
+    r = r_e*s/(1._wp-s)
+    call helicity_frame_jets(r, point%mu, frame)
+    call outgoing_phase(s, r_e, mass, lambda, transform)
+    do k = 1, 10
+      do t = 1, 6
+        scalar = 0._wp
+        do d = 1, 4
+          scalar(:,d,d) = transform(:,t)
+        end do
+        h = jet_matmul(frame(:,:,:,k), scalar)
+        do pair = 1, 10
+          jets(:,pair) = h(:,PAIR_FIRST(pair),PAIR_SECOND(pair))
+        end do
+        call evaluate_qnm_metric_rows(point, lambda, m_mode, jets, rows, ricci, lorenz, lorenz_gradient, &
+          metric_gradient, status)
+        if (status /= NEUTRAL_OK) return
+        call helicity_components(r, point%mu, rows, block(:,k,t))
+      end do
+    end do
+  end subroutine qnm_node_block
+
+  ! Complex unknown and row index: centre unknowns of the q+p=0 coefficients first, then radial-major
+  ! nodes i=2..n_s, angular nodes inside, the ten coefficients innermost. Zero for a dropped centre value.
+  pure integer function qnm_unknown_index(n_mu, powers, k, i, j) result(index)
+    integer, intent(in) :: n_mu, powers(2,10), k, i, j
+
+    if (i == 1) then
+      index = 0
+      if (sum(powers(:,k)) == 0) index = count(sum(powers(:,1:k), dim=1) == 0)
+    else
+      index = count(sum(powers, dim=1) == 0)+10*((i-2)*n_mu+j-1)+k
+    end if
+  end function qnm_unknown_index
+
+  ! Real 2N band of the complex system (2x2 blocks [Re,-Im;Im,Re]) in the layout of solve_band_system.
+  ! Centre rows: d_r(chi u) = 0 at r = 0 for q+p=0 coefficients (C even in r), mean over angular nodes.
+  ! Outer node: the sixth difference of u along each radial line, an extrapolation row and not a field
+  ! equation; reduced_outer_rows keeps the reduced rows there (their u coefficient is lambda^2 rounding,
+  ! fullgr_qnm_lane2.md).
+  subroutine assemble_qnm_metric_band(grid, lambda, m_mode, mass, powers, matrix, row_scale, band, status, &
+      reduced_outer_rows)
+    type(qnm_grid), intent(inout) :: grid
+    complex(wp), intent(in) :: lambda
+    integer, intent(in) :: m_mode, powers(2,10)
+    real(wp), intent(in) :: mass
+    real(wp), allocatable, intent(out) :: matrix(:,:), row_scale(:)
+    integer, intent(out) :: band, status
+    logical, intent(in), optional :: reduced_outer_rows
+    type(stationary_point) :: point
+    real(wp), allocatable :: Dt(:,:,:), Dtt(:,:,:), Dt0(:,:), Dtt0(:,:)
+    complex(wp) :: block(10,10,6), transform(6,6)
+    real(wp) :: jet_map(6), same, delta
+    integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i
+    logical :: reduced_outer
+
+    status = NEUTRAL_BAD_INPUT
+    n_s = grid%n_s; n_mu = grid%n_mu; reach = grid%radial_reach
+    reduced_outer = .false.
+    if (present(reduced_outer_rows)) reduced_outer = reduced_outer_rows
+    band = 0
+    if (n_s < 8 .or. n_mu < 1 .or. any(powers < 0) .or. any(powers(2,:) > 1)) return
+    if (.not. ieee_is_finite(real(lambda, wp)) .or. .not. ieee_is_finite(aimag(lambda))) return
+    allocate(Dt(n_mu,n_mu,10), Dtt(n_mu,n_mu,10), Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu))
+    do k = 1, 10
+      call angular_derivative_matrices(grid, powers(1,k), powers(2,k), Dt0, Dtt0, Dt(:,:,k), Dtt(:,:,k))
+    end do
+    n = qnm_unknown_index(n_mu, powers, 10, n_s, n_mu)
+    band = 2*(10*((reach+1)*n_mu-1)+9)+1
+    allocate(matrix(2*band+1,2*n), row_scale(2*n))
+    matrix = 0._wp; row_scale = 0._wp
+    call outgoing_phase(0._wp, grid%r_e, mass, lambda, transform)
+    do k = 1, 10
+      row = qnm_unknown_index(n_mu, powers, k, 1, 1)
+      if (row == 0) cycle
+      call add_entry(row, row, transform(2,1))
+      do jj = 1, n_mu
+        do ii = 1, min(n_s, reach+1)
+          col = qnm_unknown_index(n_mu, powers, k, ii, jj)
+          call add_entry(row, col, cmplx(grid%wm(jj)*grid%Dr(1,ii)/sum(grid%wm), 0._wp, wp))
+        end do
+      end do
+    end do
+    last_i = n_s
+    if (.not. reduced_outer) then
+      last_i = n_s-1
+      do j = 1, n_mu
+        do k = 1, 10
+          row = qnm_unknown_index(n_mu, powers, k, n_s, j)
+          do d = 0, 6
+            call add_entry(row, qnm_unknown_index(n_mu, powers, k, n_s-d, j), &
+              cmplx(SIXTH_DIFFERENCE(d), 0._wp, wp))
+          end do
+        end do
+      end do
+    end if
+    do i = 2, last_i
+      do j = 1, n_mu
+        call prepare_point_geometry(grid%r(i), grid%mu(j), grid%potentials(:,:,i,j), point)
+        call qnm_node_block(point, grid%s(i), grid%r_e, mass, lambda, m_mode, block, status)
+        if (status /= NEUTRAL_OK) return
+        status = NEUTRAL_BAD_INPUT
+        do jj = 1, n_mu
+          same = merge(1._wp, 0._wp, jj == j)
+          do ii = max(1, i-reach), min(n_s, i+reach)
+            delta = merge(1._wp, 0._wp, ii == i)
+            do k = 1, 10
+              col = qnm_unknown_index(n_mu, powers, k, ii, jj)
+              if (col == 0) cycle
+              jet_map = [delta*same, grid%Dr(i,ii)*same, delta*Dt(j,jj,k), grid%Drr(i,ii)*same, &
+                grid%Dr(i,ii)*Dt(j,jj,k), delta*Dtt(j,jj,k)]
+              if (all(jet_map == 0._wp)) cycle
+              do kk = 1, 10
+                row = qnm_unknown_index(n_mu, powers, kk, i, j)
+                call add_entry(row, col, sum(block(kk,k,:)*jet_map))
+              end do
+            end do
+          end do
+        end do
+      end do
+    end do
+    do col = 1, 2*n
+      if (.not. all(ieee_is_finite(matrix(:,col)))) return
+      do row = max(1, col-band), min(2*n, col+band)
+        row_scale(row) = max(row_scale(row), abs(matrix(band+1+row-col,col)))
+      end do
+    end do
+    status = NEUTRAL_OK
+
+  contains
+
+    subroutine add_entry(complex_row, complex_col, value)
+      integer, intent(in) :: complex_row, complex_col
+      complex(wp), intent(in) :: value
+      integer :: r, c
+
+      r = 2*complex_row-1; c = 2*complex_col-1
+      matrix(band+1+r-c,c) = matrix(band+1+r-c,c)+real(value, wp)
+      matrix(band+r-c,c+1) = matrix(band+r-c,c+1)-aimag(value)
+      matrix(band+2+r-c,c) = matrix(band+2+r-c,c)+aimag(value)
+      matrix(band+1+r-c,c+1) = matrix(band+1+r-c,c+1)+real(value, wp)
+    end subroutine add_entry
+  end subroutine assemble_qnm_metric_band
+
+  ! Product rule of jets (value, d_r, d_theta, d_rr, d_rtheta, d_thetatheta) for matrix products.
+  pure function jet_matmul(a, b) result(c)
+    complex(wp), intent(in) :: a(6,4,4), b(6,4,4)
+    complex(wp) :: c(6,4,4)
+
+    c(1,:,:) = matmul(a(1,:,:), b(1,:,:))
+    c(2,:,:) = matmul(a(2,:,:), b(1,:,:))+matmul(a(1,:,:), b(2,:,:))
+    c(3,:,:) = matmul(a(3,:,:), b(1,:,:))+matmul(a(1,:,:), b(3,:,:))
+    c(4,:,:) = matmul(a(4,:,:), b(1,:,:))+2._wp*matmul(a(2,:,:), b(2,:,:))+matmul(a(1,:,:), b(4,:,:))
+    c(5,:,:) = matmul(a(5,:,:), b(1,:,:))+matmul(a(2,:,:), b(3,:,:))+matmul(a(3,:,:), b(2,:,:))+ &
+      matmul(a(1,:,:), b(5,:,:))
+    c(6,:,:) = matmul(a(6,:,:), b(1,:,:))+2._wp*matmul(a(3,:,:), b(3,:,:))+matmul(a(1,:,:), b(6,:,:))
+  end function jet_matmul
+end module qnm_tensor_grid_mod

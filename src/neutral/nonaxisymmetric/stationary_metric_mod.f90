@@ -466,10 +466,11 @@ contains
     end do
   end subroutine trace_reversed_stress
 
-  pure subroutine linearized_ricci(point, h, dh, ddh, ricci)
+  pure subroutine linearized_ricci(point, h, dh, ddh, ricci, connection_change, connection_change_gradient)
     type(stationary_point), intent(in) :: point
     complex(wp), intent(in) :: h(4,4), dh(4,4,4), ddh(4,4,4,4)
     complex(wp), intent(out) :: ricci(4,4)
+    complex(wp), intent(out), optional :: connection_change(4,4,4), connection_change_gradient(4,4,4,4)
     complex(wp) :: change_gi(4,4), dchange_gi(4,4,4), change_connection(4,4,4)
     complex(wp) :: dchange_connection(4,4,4,4), v, dv
     real(wp) :: vg, dvg
@@ -510,5 +511,8 @@ contains
         end do
       end do
     end do
+    ! dGamma^a_bc and its partial derivative (last index), for the Lorenz terms.
+    if (present(connection_change)) connection_change = change_connection
+    if (present(connection_change_gradient)) connection_change_gradient = dchange_connection
   end subroutine linearized_ricci
 end module stationary_metric_mod

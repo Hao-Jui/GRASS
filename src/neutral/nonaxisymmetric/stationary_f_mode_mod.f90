@@ -15,7 +15,8 @@ module stationary_f_mode_mod
   private
   public :: physical_mode, solve_stationary_f_mode, write_stationary_f_mode, &
     static_tide_result, solve_static_tide, match_static_tide_exterior, static_tide_exterior_pair, &
-    field_jets, solve_band_system, prepare_stationary_grid, surface_fitted_quadrature
+    field_jets, solve_band_system, prepare_stationary_grid, surface_fitted_quadrature, &
+    stationary_grid, angular_derivative_matrices
 
   type stationary_grid
     real(wp), allocatable :: r(:), mu(:)
@@ -482,13 +483,12 @@ contains
     real(wp), allocatable, intent(out) :: Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:)
     real(wp), allocatable, intent(out) :: radial_scale(:), potentials(:,:,:,:)
     integer, intent(out) :: radial_reach, band
-    real(wp), allocatable :: gx(:), gw(:), Dz(:,:), Dzz(:,:), old_fields(:,:,:), background(:,:,:), jets(:,:,:)
-    real(wp) :: sn, theta_factor
+    real(wp), allocatable :: gx(:), gw(:), old_fields(:,:,:), background(:,:,:), jets(:,:,:)
     logical, intent(in), optional :: static_boundary
-    integer :: i, j, k, ii, field, last_i
+    integer :: i, ii, field, last_i
 
     allocate(s(n_s), gx(2*n_mu), gw(2*n_mu), wm(n_mu), ws(n_s), identity(n_s,n_s), &
-      Dr(n_s,n_s), Drr(n_s,n_s), Dz(n_mu,n_mu), Dzz(n_mu,n_mu), Dt(n_mu,n_mu), Dtt(n_mu,n_mu), &
+      Dr(n_s,n_s), Drr(n_s,n_s), Dt(n_mu,n_mu), Dtt(n_mu,n_mu), &
       Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu), radial_scale(n_s))
     s = s_gp(:n_s)
     allocate(result%r(n_s), result%mu(n_mu))
@@ -496,22 +496,7 @@ contains
     call gauss_legendre(2*n_mu, gx, gw)
     result%mu = 2._wp*gx(n_mu+1:)-1._wp
     wm = 2._wp*gw(n_mu+1:)
-    call barycentric_diff_matrices(result%mu**2, Dz, Dzz)
-    do j = 1, n_mu
-      sn = sqrt(1._wp-result%mu(j)**2)
-      Dt0(j,:) = -2._wp*sn*result%mu(j)*Dz(j,:)
-      Dtt0(j,:) = 4._wp*sn**2*result%mu(j)**2*Dzz(j,:)+ &
-        (2._wp-4._wp*result%mu(j)**2)*Dz(j,:)
-      Dt(j,:) = Dt0(j,:)
-      Dtt(j,:) = Dtt0(j,:)+2._wp*m_mode*result%mu(j)/sn*Dt0(j,:)
-      Dt(j,j) = Dt(j,j)+m_mode*result%mu(j)/sn
-      Dtt(j,j) = Dtt(j,j)+m_mode*(m_mode-1)*result%mu(j)**2/sn**2-m_mode
-      do k = 1, n_mu
-        theta_factor = (sn/sqrt(1._wp-result%mu(k)**2))**m_mode
-        Dt(j,k) = Dt(j,k)*theta_factor
-        Dtt(j,k) = Dtt(j,k)*theta_factor
-      end do
-    end do
+    call angular_derivative_matrices(result, m_mode, 0, Dt0, Dtt0, Dt, Dtt)
     identity = 0._wp
     do i = 1, n_s
       identity(i,i) = 1._wp
@@ -549,6 +534,47 @@ contains
       potentials(field,:,:,:) = jets
     end do
   end subroutine prepare_stationary_grid
+
+  ! theta-derivative matrices on the grid's mu nodes for sin^exponent(theta) mu^parity G(mu^2) (Dt, Dtt)
+  ! and for G(mu^2) (Dt0, Dtt0).
+  subroutine angular_derivative_matrices(grid, exponent, parity, Dt0, Dtt0, Dt, Dtt)
+    ! Volatile (which forbids intent(in)) keeps the base fused 1-mu**2 evaluation; reusing its rounded
+    ! square changes mode bytes.
+    class(stationary_grid), volatile, intent(inout) :: grid
+    integer, intent(in) :: exponent, parity
+    real(wp), intent(out) :: Dt0(:,:), Dtt0(:,:), Dt(:,:), Dtt(:,:)
+    real(wp), allocatable :: Dz(:,:), Dzz(:,:)
+    real(wp) :: sn, theta_factor
+    integer :: j, k, n_mu
+
+    if (exponent < 0 .or. parity < 0 .or. parity > 1) error stop 'angular_derivative_matrices: invalid power'
+    n_mu = size(grid%mu)
+    allocate(Dz(n_mu,n_mu), Dzz(n_mu,n_mu))
+    call barycentric_diff_matrices(grid%mu**2, Dz, Dzz)
+    do j = 1, n_mu
+      sn = sqrt(1._wp-grid%mu(j)**2)
+      Dt0(j,:) = -2._wp*sn*grid%mu(j)*Dz(j,:)
+      Dtt0(j,:) = 4._wp*sn**2*grid%mu(j)**2*Dzz(j,:)+ &
+        (2._wp-4._wp*grid%mu(j)**2)*Dz(j,:)
+      Dt(j,:) = Dt0(j,:)
+      Dtt(j,:) = Dtt0(j,:)
+      if (parity == 1) then
+        ! (mu G)' = mu G'-sn G and (mu G)'' = mu G''-2 sn G'-mu G on node values mu G.
+        Dt(j,:) = grid%mu(j)*Dt0(j,:)/grid%mu
+        Dtt(j,:) = (grid%mu(j)*Dtt0(j,:)-2._wp*sn*Dt0(j,:))/grid%mu
+        Dt(j,j) = Dt(j,j)-sn/grid%mu(j)
+        Dtt(j,j) = Dtt(j,j)-1._wp
+      end if
+      Dtt(j,:) = Dtt(j,:)+2._wp*exponent*grid%mu(j)/sn*Dt(j,:)
+      Dt(j,j) = Dt(j,j)+exponent*grid%mu(j)/sn
+      Dtt(j,j) = Dtt(j,j)+exponent*(exponent-1)*grid%mu(j)**2/sn**2-exponent
+      do k = 1, n_mu
+        theta_factor = (sn/sqrt(1._wp-grid%mu(k)**2))**exponent
+        Dt(j,k) = Dt(j,k)*theta_factor
+        Dtt(j,k) = Dtt(j,k)*theta_factor
+      end do
+    end do
+  end subroutine angular_derivative_matrices
 
   subroutine solve_static_tide(i_out, i_match, tied, result, equation_pair, surface_source_weight, full_model)
     use para_mod, only: SDIV, MDIV, s_pwr, s_gp, r_e, Omega_e, r_ratio, active_theory, THEORY_GR, n_PT, &

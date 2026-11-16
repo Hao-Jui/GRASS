@@ -89,6 +89,17 @@ set_tests_properties(test_m0_radial_qnm PROPERTIES FIXTURES_REQUIRED "NeutralEOS
   RUN_SERIAL TRUE TIMEOUT 600
   PASS_REGULAR_EXPRESSION "m0_radial_qnm: [0-9]+ passed, 0 failed"
   ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+add_executable(test_qnm_pointwise qnm/test_qnm_pointwise.f90)
+target_link_libraries(test_qnm_pointwise test_utils grass_ci_lib)
+add_test(NAME test_qnm_pointwise COMMAND test_qnm_pointwise WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_qnm_pointwise PROPERTIES
+  PASS_REGULAR_EXPRESSION "qnm_pointwise: [0-9]+ passed, 0 failed")
+add_executable(test_qnm_tensor_grid qnm/test_qnm_tensor_grid.f90)
+target_link_libraries(test_qnm_tensor_grid test_utils grass_ci_lib)
+add_test(NAME test_qnm_tensor_grid COMMAND test_qnm_tensor_grid WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_qnm_tensor_grid PROPERTIES TIMEOUT 120
+  PASS_REGULAR_EXPRESSION "qnm_tensor_grid: [0-9]+ passed, 0 failed"
+  ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 add_executable(test_m0_rotating neutral/test_m0_rotating.f90)
 target_link_libraries(test_m0_rotating test_utils grass_ci_lib)
 add_test(NAME test_m0_rotating
