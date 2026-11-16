@@ -1,5 +1,58 @@
 # Development handoff
 
+## 2026-11-16 — Astra diagnosis of the MPA1 m=0 failure: neutral-solver part = discrete relabelling across the table's stiffness jump at H = 0.0255 (radial_neutral_mod.f90:120-126, :179, :191); the equilibrium sequence's own first-law gap (0.2-1.4 %) is NOT attributed
+
+Lane (Codex gpt-6-astra xhigh, brief_m0_realistic_astra_20261116.md, three
+turns: acceptance, reproduction stop caused by the dispatcher's stale
+pre-tail polytrope reference, execution), commits 6a3b554, e72252f. Record
+records/neutral/m0_realistic_diagnosis.md (247 lines, over the 150 asked),
+evidence records/neutral/m0_realistic_evidence/astra_{diagnose.f90,
+diagnosis.log,private.patch,reproduction.log}. Diagnosis only, private copy,
+no production edit. Dispatcher verified: commit scope (4 files), tree clean,
+/tmp/grass-astra gone; numbers lane-reported [M], 401x41, MPA1 with tail,
+backgrounds 1.6e15, 2.2e15, 2.9e15.
+- Established (D): `solve_radial_neutral` maps the tangent to fixed radius
+  with grid slopes (radial_neutral_mod.f90:120-126) while
+  `radial_baryon_compatibility` uses the pointwise EOS chain (dn/dH) delta H
+  (:179) and integrates it (:191). The two discretisations do not preserve
+  the relabelling identity R(m) = 3 M_b across an unresolved stiffness
+  feature. Split, in Msun per unit central log enthalpy:
+  R_d - R_s = -0.1380, +0.0325, -0.0603 (R_s = fixed-s row + 3 a M_b);
+  R_s - G <= 1.25e-6 (G = directional derivative of production
+  mass_radius); G - sequence M_b' <= 2.2e-6. So the fixed-s scalar is right
+  to 1e-6 and the whole miss is the Eulerian relabelling. Chain-slope part
+  (0.263, -0.074, 0.238) Msun, of which (0.296, -0.094, 0.203) inside
+  stencils spanning H = 0.02551; discrete integration-by-parts part (0.020,
+  -0.011, -0.042).
+  Falsifiers checked: surface contribution to R(m) <= 2.0e-10; node sum
+  closes to 6e-15; polytrope |R_d - R_s| <= 2.6e-7.
+- Table feature: eos/MPA1.dat lines 5183-5186, secant d ln p/d ln n
+  1.357 -> 1.649 -> 3.446 (dp/de 0.0063 -> 0.0162) over H = 0.02542..0.02557.
+  Same feature as the dispatcher's EOS-chain maximum; far above the tail
+  join (H = 1.0e-6). No eos_mod defect established.
+- Sequence first law (no neutral solve), gaps 0.0065, 0.0144, 0.0022:
+  C (derivative step, clamp, table-interval switches) changes it by ~1e-6:
+  ruled out. B (global integrals): independent 8/16-point Gauss panels split
+  at every grid node and EOS knot on the same fields leave 0.00656, 0.01414,
+  0.00219: `surface_truncated_integrals` is not the cause. A (solver source
+  quadrature, spin_workspace_mod.f90:60, spin_integration_mod.f90:160-168,
+  :223): replacing it on frozen fields changes the central rho target by
+  3.6e-5..1.05e-4 (polytrope 1.9e-5) but the test cannot assign the first-law
+  remainder to it; no corrected equilibrium was solved. UNASSIGNED.
+- Side finding: tests/neutral/test_m0_radial.f90:73 pairs M' at dp 1e-4 with
+  M_b' at 1e-5 (:109); effect ~1e-6, not fixed.
+- Proposal (lane, not implemented): radial scalar = R_s, i.e. existing
+  `radial_baryon_compatibility` on the fixed-s tangent plus 3 a M_b from the
+  production mass functional; Eulerian map kept for the local rows. Targets D
+  only. Reopening for realistic tables therefore needs two things: this
+  change (expected to bring R_d vs M_b' to ~1e-6 by the measured R_s - G),
+  and a ruling on the equilibrium's own 1 % first-law gap, which also moves
+  max M vs max M_b and is outside the neutral solver.
+- Not established: whether the rotating m=0 solver (analytic trial
+  derivatives, pointwise chain gradients, surface-fitted quadrature) has the
+  same sensitivity; resolution law; whether the first-law gap is concentrated
+  at the same feature.
+
 ## 2026-11-16 — Stage 3a LANDED: nonrotating radial general-frequency solver (src/qnm/quasiradial); sigma_F^2 root 1.6e-5 from the neutral root, F overlaps the neutral solution to 7.5e-9; frequencies match an independent integrator to 5e-5
 
 Lane (Opus, brief_m0_qnm_stage1_opus_20261115.md), start c587225, end
