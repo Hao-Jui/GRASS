@@ -16,10 +16,12 @@ module radial_neutral_mod
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, potential_variation_metric
   implicit none
   private
-  public :: solve_radial_neutral, radial_baryon_compatibility
+  public :: solve_radial_neutral, radial_baryon_compatibility, radial_background, prepare_radial_node
 
   ! Surface enthalpy offset allowed on the surface node, relative to h_center - enthalpy_min.
   real(wp), parameter :: SURFACE_TOL = 1.e-6_wp
+  ! Potential order of prepare_point_geometry for the stored rho, gama, alpha blocks.
+  integer, parameter :: TO_POTENTIAL(3) = [2, 1, 3]
 
 contains
 
@@ -139,14 +141,11 @@ contains
     integer, intent(out) :: status
     real(wp), intent(out), optional :: euler_row(:), baryon_ratio(:)
     type(stationary_point) :: point
-    type(dual) :: pressure_dual
     real(wp), allocatable :: slope(:,:), curvature(:,:), delta_slope(:,:), unused(:), integrand(:,:)
-    real(wp) :: potentials(4,6), delta_potentials(4,3), background(3,3), result(1)
-    real(wp) :: s, r, ds_dr, d2s_dr2, norm_u, u(4), uc(4), grad_log_ut(4), root_g
-    real(wp) :: log_h, pres, ep, n0, cs2, dn_dH, h, dH_dr
+    real(wp) :: delta_potentials(4,3), background(3,3), result(1)
+    real(wp) :: ds_dr, d2s_dr2, ut, root_g, n0, cs2, dn_dH, h, dH_dr
     complex(wp) :: hm(4,4), dhm(4,4,4), fluid(7,3), rows(7)
     integer :: nb, n_fluid, i, b, row_status
-    integer, parameter :: TO_POTENTIAL(3) = [2, 1, 3]
 
     R_d = ieee_value(1._wp, ieee_quiet_nan)
     status = NEUTRAL_BAD_INPUT
@@ -165,35 +164,16 @@ contains
     call deriv_s_and_ss_1d(delta(1:n_fluid,4), delta_slope(1:n_fluid,4), unused(1:n_fluid))
     integrand = 0._wp
     do i = 2, n_fluid
-      s = s_gp(i)
-      r = x(size(x))*s/(1._wp-s)
-      ds_dr = (1._wp-s)**2/x(size(x))
-      d2s_dr2 = -2._wp*(1._wp-s)**3/x(size(x))**2
-      ! Potential order of prepare_point_geometry: gamma, rho, tau (alpha), omega.
-      potentials = 0._wp; delta_potentials = 0._wp
+      call prepare_radial_node(x, i, slope, curvature, point, background, cs2, dn_dH, dH_dr, ds_dr, d2s_dr2, &
+        ut, root_g, row_status)
+      if (row_status /= NEUTRAL_OK) return
+      n0 = background(1,1)
+      h = background(2,1)
+      delta_potentials = 0._wp
       do b = 1, 3
-        potentials(TO_POTENTIAL(b),1) = x((b-1)*nb+i)
-        potentials(TO_POTENTIAL(b),2) = slope(i,b)*ds_dr
-        potentials(TO_POTENTIAL(b),4) = curvature(i,b)*ds_dr**2+slope(i,b)*d2s_dr2
         delta_potentials(TO_POTENTIAL(b),1) = delta(i,b)
         delta_potentials(TO_POTENTIAL(b),2) = delta_slope(i,b)*ds_dr
       end do
-      call prepare_point_geometry(r, 0._wp, potentials, point)
-      call circular_velocity(point%g, point%dg, 0._wp, norm_u, u, uc, grad_log_ut)
-      if (norm_u <= 0._wp) return
-      root_g = sqrt(-(point%g(1,1)*point%g(4,4)-point%g(1,4)**2)*point%g(2,2)*point%g(3,3))
-      log_h = max(x(4*nb+i), enthalpy_min)
-      call pe_at_h(log_h, pres, ep, number_response=dn_dH)
-      pressure_dual = p_at_e_dual(dual_var(ep))
-      cs2 = pressure_dual%der
-      n0 = n0_at_e(ep)*MB*KSCALE*C**2
-      if (.not. all(ieee_is_finite([cs2,n0,dn_dH])) .or. cs2 < 0._wp) return
-      dn_dH = dn_dH*MB*KSCALE*C**2
-      h = exp(log_h)
-      dH_dr = -0.5_wp*(slope(i,1)+slope(i,2))*ds_dr
-      background = 0._wp
-      background(1,:) = [n0, dn_dH*dH_dr, 0._wp]
-      background(2,:) = [h, h*dH_dr, 0._wp]
       call potential_variation_metric(point, delta_potentials, hm, dhm)
       fluid = 0._wp
       fluid(6,1) = dn_dH*delta(i,4)
@@ -202,7 +182,7 @@ contains
       call evaluate_axisymmetric_fluid_rows(point, background, cs2, (0._wp, 0._wp), hm, dhm, fluid, &
         rows, row_status)
       if (row_status /= NEUTRAL_OK) return
-      integrand(i,1) = real(rows(3), wp)*u(1)*root_g/ds_dr
+      integrand(i,1) = real(rows(3), wp)*ut*root_g/ds_dr
       if (present(euler_row)) euler_row(i) = real(rows(5), wp)
       if (present(baryon_ratio)) then
         if (n0 > 0._wp) baryon_ratio(i) = real(rows(3), wp)/n0
@@ -212,6 +192,56 @@ contains
     R_d = 4._wp*PI*sqrt(KAPPA)*C**2/G*result(1)
     status = NEUTRAL_OK
   end subroutine radial_baryon_compatibility
+
+  ! Node i of the radial background x at mu = 0: geometry from the stored rho, gama, alpha with radial
+  ! jets from slope, curvature (d/ds, d2/ds2 of the column-1 profiles), the EOS at the stored log
+  ! enthalpy (clamped to the surface) and the fluid-row background(3,3) (n, specific enthalpy,
+  ! Omega = 0, with their r derivatives); ut = u^t, root_g = sqrt(-g); energy and pressure return e, p.
+  subroutine prepare_radial_node(x, i, slope, curvature, point, background, cs2, dn_dH, dH_dr, ds_dr, d2s_dr2, &
+      ut, root_g, status, energy, pressure)
+    real(wp), intent(in) :: x(:), slope(:,:), curvature(:,:)
+    integer, intent(in) :: i
+    type(stationary_point), intent(inout) :: point
+    real(wp), intent(out) :: background(3,3), cs2, dn_dH, dH_dr, ds_dr, d2s_dr2, ut, root_g
+    integer, intent(out) :: status
+    real(wp), intent(out), optional :: energy, pressure
+    type(dual) :: pressure_dual
+    real(wp) :: potentials(4,6), s, r, norm_u, u(4), uc(4), grad_log_ut(4), log_h, pres, ep, n0, h
+    integer :: nb, b
+
+    status = NEUTRAL_BAD_INPUT
+    nb = SDIV*MDIV
+    s = s_gp(i)
+    r = x(size(x))*s/(1._wp-s)
+    ds_dr = (1._wp-s)**2/x(size(x))
+    d2s_dr2 = -2._wp*(1._wp-s)**3/x(size(x))**2
+    potentials = 0._wp
+    do b = 1, 3
+      potentials(TO_POTENTIAL(b),1) = x((b-1)*nb+i)
+      potentials(TO_POTENTIAL(b),2) = slope(i,b)*ds_dr
+      potentials(TO_POTENTIAL(b),4) = curvature(i,b)*ds_dr**2+slope(i,b)*d2s_dr2
+    end do
+    call prepare_point_geometry(r, 0._wp, potentials, point)
+    call circular_velocity(point%g, point%dg, 0._wp, norm_u, u, uc, grad_log_ut)
+    if (norm_u <= 0._wp) return
+    ut = u(1)
+    root_g = sqrt(-(point%g(1,1)*point%g(4,4)-point%g(1,4)**2)*point%g(2,2)*point%g(3,3))
+    log_h = max(x(4*nb+i), enthalpy_min)
+    call pe_at_h(log_h, pres, ep, number_response=dn_dH)
+    pressure_dual = p_at_e_dual(dual_var(ep))
+    cs2 = pressure_dual%der
+    n0 = n0_at_e(ep)*MB*KSCALE*C**2
+    if (.not. all(ieee_is_finite([cs2,n0,dn_dH])) .or. cs2 < 0._wp) return
+    dn_dH = dn_dH*MB*KSCALE*C**2
+    h = exp(log_h)
+    dH_dr = -0.5_wp*(slope(i,1)+slope(i,2))*ds_dr
+    background = 0._wp
+    background(1,:) = [n0, dn_dH*dH_dr, 0._wp]
+    background(2,:) = [h, h*dH_dr, 0._wp]
+    if (present(energy)) energy = ep
+    if (present(pressure)) pressure = pres
+    status = NEUTRAL_OK
+  end subroutine prepare_radial_node
 
   ! Radial background: GR, spherical, no rotation or dragging, no phase transition, the surface on
   ! the last node below s_e with its enthalpy at the minimum. Returns the number of fluid nodes.

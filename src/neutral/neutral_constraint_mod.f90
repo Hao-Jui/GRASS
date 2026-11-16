@@ -9,7 +9,7 @@ module neutral_constraint_mod
   private
   public :: neutral_request_status, require_neutral_solver, evaluate_neutral_constraint
   public :: reset_neutral_reference, accept_neutral_reference, finish_neutral_constraint, last_neutral_mode
-  public :: last_axisymmetric_mode
+  public :: last_axisymmetric_mode, polytrope_table
   type(physical_mode), save :: last_neutral_mode
   type(axisymmetric_mode), save :: last_axisymmetric_mode
   real(wp), allocatable, save :: reference_coefficients(:)

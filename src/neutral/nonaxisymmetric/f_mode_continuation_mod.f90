@@ -6,7 +6,7 @@ module f_mode_continuation_mod
     NEUTRAL_LINEAR_FAILURE, NEUTRAL_BRANCH_LOST, NEUTRAL_DEGENERATE, NEUTRAL_COMPLEX_BRANCH
   implicit none
   private
-  public :: find_projected_mode, select_physical_overlap
+  public :: find_projected_mode, select_physical_overlap, real_generalized_eigenpairs
 
 contains
 
@@ -15,7 +15,7 @@ contains
     real(wp), intent(in) :: min_overlap
     type(projected_mode), intent(out) :: mode
     real(wp), intent(in), optional :: constraints(:,:)
-    real(wp), allocatable :: aa(:,:), bb(:,:), vr(:,:), alphar(:), alphai(:), beta(:)
+    real(wp), allocatable :: aa(:,:), bb(:,:), vr(:,:)
     real(wp), allocatable :: work(:), singular(:), ref(:), values(:)
     real(wp) :: a_scale, g_scale, tolerance, ref_norm
     real(wp) :: unused(1,1), rhs(size(A,1),1)
@@ -40,7 +40,7 @@ contains
     if (g_scale <= tiny(1._wp)) return
     tolerance = 64._wp*epsilon(1._wp)*real(n,wp)
     if (maxval(abs(gram/g_scale - transpose(gram)/g_scale)) > tolerance) return
-    allocate(aa(n,n), bb(n,n), vr(n,n), alphar(n), alphai(n), beta(n), &
+    allocate(aa(n,n), bb(n,n), vr(n,n), &
       work(8*n), singular(n), ref(nr), values(n), stat=ios)
     if (ios /= 0) return
     ref = sqrt(weights)*reference
@@ -124,17 +124,12 @@ contains
       end if
       aa = A/a_scale
       bb = gram/g_scale
-      call dggev('N', 'V', n, aa, n, bb, n, alphar, alphai, beta, unused, 1, vr, n, &
-        work, size(work), info)
+      call real_generalized_eigenpairs(aa, bb, values, vr, info)
       mode%status = NEUTRAL_LINEAR_FAILURE
       if (info /= 0) return
       if (.not. all(ieee_is_finite(vr))) return
-      values = huge(1._wp)
       do i = 1, n
-        ! Any nonzero imaginary part denotes a packed complex pair, not two real modes.
-        if (alphai(i) /= 0._wp) cycle
-        if (abs(beta(i)) <= tiny(1._wp)) cycle
-        values(i) = (alphar(i)/beta(i))*(a_scale/g_scale)
+        if (values(i) /= huge(1._wp)) values(i) = values(i)*(a_scale/g_scale)
       end do
     end if
 
@@ -146,6 +141,31 @@ contains
         (sqrt(sum((A/a_scale)**2))*norm2(mode%coefficients))
     end if
   end subroutine find_projected_mode
+
+  ! Right eigenpairs of the real pencil a v = lambda b v by dggev (workspace 8n); a and b are
+  ! overwritten. values(i) = alphar/beta for a real finite eigenvalue, huge for a packed complex
+  ! pair or a zero beta.
+  subroutine real_generalized_eigenpairs(a, b, values, vr, info)
+    real(wp), intent(inout) :: a(:,:), b(:,:)
+    real(wp), intent(out) :: values(:), vr(:,:)
+    integer, intent(out) :: info
+    real(wp), allocatable :: alphar(:), alphai(:), beta(:), work(:)
+    real(wp) :: unused(1,1)
+    integer :: n, i
+
+    n = size(a,1)
+    allocate(alphar(n), alphai(n), beta(n), work(8*n))
+    call dggev('N', 'V', n, a, n, b, n, alphar, alphai, beta, unused, 1, vr, n, &
+      work, size(work), info)
+    values = huge(1._wp)
+    if (info /= 0) return
+    do i = 1, n
+      ! Any nonzero imaginary part denotes a packed complex pair, not two real modes.
+      if (alphai(i) /= 0._wp) cycle
+      if (abs(beta(i)) <= tiny(1._wp)) cycle
+      values(i) = alphar(i)/beta(i)
+    end do
+  end subroutine real_generalized_eigenpairs
 
   subroutine select_physical_overlap(delta_U, vr, values, weights, ref, min_overlap, mode)
     real(wp), intent(in) :: delta_U(:,:), vr(:,:), values(:), weights(:), ref(:), min_overlap
