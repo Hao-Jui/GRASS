@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-16 — Owner ruling: full-GR session owns the shared QNM bodies and the nonrotating l=2 outgoing stage; lane 1 dispatched
+
+Owner ("Yes, as proposed", full-GR session), binding on both sessions:
+- The full-GR session OWNS: the Lorenz optional outputs of `linearized_ricci`
+  (src/neutral/nonaxisymmetric/stationary_metric_mod.f90), and the shared
+  modules src/qnm/qnm_metric_rows_mod.f90, qnm_tensor_grid_mod.f90,
+  qnm_mode_mod.f90 (ten reduced rows + Lorenz terms for general m and a
+  complex time factor lambda, tensor angular/centre discretisation, outgoing
+  factor, band assembly, complex root driver, gauge classifier), and the
+  nonrotating l=2 outgoing f/w-mode stage as ONE deliverable with its 1-D
+  reference.
+- The m=0 session OWNS: displacement fluid rows, the real pencil, the radial
+  bodies, src/qnm/quasiradial. Its stage 3b becomes its displacement closure
+  run on the shared bodies against the same reference (two-closure check); it
+  must NOT write its own Lorenz/Einstein rows, outgoing exterior or
+  eigen-driver. Stage 3a is unaffected. Convention at the boundary: shared
+  bodies take lambda (d_t -> lambda) and m; m=0 passes lambda = its s.
+- Still to be ruled when reached: complexifying `select_physical_overlap` and
+  generalising `prepare_stationary_grid` angular matrices in place.
+Lane 1 (stages 1+2, pointwise; scope = records/qnm/fullgr_solver_plan_2.md:109)
+dispatched to Opus in detached worktree /Users/horay/ptmp/GRASS.wt/qnm_lane1,
+brief brief_fullgr_qnm_lane1_opus_20261116.md.
+
 ## 2026-11-16 — General-m full-GR QNM solver plan landed (df8b76f); first lane held on an owner ruling about shared-body ownership
 
 Plan lane (Opus, brief_fullgr_solver_plan_opus_20261115.md), commit df8b76f,
