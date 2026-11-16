@@ -1,5 +1,37 @@
 # Development handoff
 
+## 2026-11-16 — LANDED 8d0f976: full-GR QNM lanes 1-2 (pointwise metric rows, IL potential closure, tensor grid); owner ruling: keep both Q bodies, equivalence barred
+
+Owner: "Yes, keep both" — the IL closed-form Q (src/qnm/potential/
+potential_closure_mod.f90) and the real Euler LU (stationary_metric_mod.f90:
+76-109) stay two bodies. Mathematical reason (architecture review F4): the
+neutral path needs the inverse applied to right-hand sides plus its gradient
+(`euler_dmatrix`) and rcond at real s; the IL closure needs complex s, the
+explicit tensor, the determinant s(s^2 - kappa^2) and kappa^2. Their
+equivalence at real s is now a regression bar in tests/qnm/test_qnm_pointwise.f90
+(<= 1e-13; measured <= 8.8e-16 for m = 2..5; the unphased matrix misses by
+>= 0.59). Reopening condition for unifying: a consumer needing dQ at complex s,
+or the next reopening of the neutral solver.
+Squash 8d0f976 on dev (15 files, +2460/-24): src/qnm/qnm_metric_rows_mod.f90,
+qnm_tensor_grid_mod.f90, potential/potential_closure_mod.f90, two tests,
+tests/reference/qnm_pointwise.ref, wolfram/egal_fullgr_pointwise.wl, records
+fullgr_qnm_lane1.md, fullgr_qnm_lane2.md; `linearized_ricci` optional outputs;
+`angular_derivative_matrices` (in-place route). Dispatcher run on the merged
+tree (worktree = dev tip 0639afc merged): ctest 46/46, 205.5 s, 747 MB; merged
+tree identical to the worktree HEAD. Worktree /Users/horay/ptmp/GRASS.wt/
+qnm_lane1 pruned (build dirs deleted). Lane evidence as in the two lane
+entries below; dispatcher did not rerun byte rows or the Wolfram reference.
+1-D reference lane (brief_fullgr_reference1d_sol_20261116.md): Codex process
+died with an app restart after commits 05f7d58, d1f350f, 81a031f. f-mode
+certified [M, lane]: N=1 K=100, e_c = 2.0e15, nonrotating l=2,
+omega = 1.66144677455 + 8.1934163e-4 i (code units), two contour angles equal,
+base vs fine settings 4.7e-12 relative (bar 1e-8). w-mode root search kernel
+still running under its watchdog at the time of writing; lane to be relaunched
+with a continuation.
+Open: w-mode scope (factored outgoing phase fails at Im omega r_e ~ 1);
+architecture change C2 (move the shared grid/band/quadrature bodies out of
+stationary_f_mode_mod) timing; lane 3 not briefed.
+
 ## 2026-11-16 — Independent architecture review of the three solver families: sound mathematics, packaging defect; no code change authorised
 
 Owner-requested, read-only, reviewer Opus (independent of the layout's
