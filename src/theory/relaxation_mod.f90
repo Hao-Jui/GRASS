@@ -81,6 +81,7 @@ module JFNK_mod
   public :: jfnk_options
   public :: jfnk_solve
   public :: apply_jacobian_fd
+  public :: solve_gmres
   public :: pack_relaxation_fields
   public :: unpack_relaxation_fields
   public :: relaxation_vector_size
@@ -105,6 +106,11 @@ module JFNK_mod
       real(wp), intent(in)  :: x(:)
       real(wp), intent(out) :: fx(:)
     end subroutine residual_operator
+    subroutine linear_operator(v, av)
+      import :: wp
+      real(wp), intent(in)  :: v(:)
+      real(wp), intent(out) :: av(:)
+    end subroutine linear_operator
   end interface
 
 contains
@@ -202,9 +208,9 @@ contains
     integer,            intent(out)             :: info
     procedure(residual_operator)                :: evaluate_residual
 
-    integer :: n, m, j, i, k
-    real(wp) :: beta, lin_tol, resid, h_ij, h_jp1j
-    real(wp), allocatable :: v(:,:), h(:,:), g(:), cs(:), sn(:), w(:), y(:), dscale(:)
+    integer :: n, gmres_info, iterations
+    real(wp) :: beta, residual
+    real(wp), allocatable :: dscale(:)
 
     n = size(x_base)
     beta = norm2(f_base)
@@ -213,65 +219,128 @@ contains
       step = 0.0_wp;  info = 0;  return
     end if
 
-    m       = min(cfg%gmres_restart, n)
-    lin_tol = max(cfg%atol, cfg%eta * beta)
-
-    allocate( v(n,m+1), source=0.0_wp )
-    allocate( h(m+1,m), source=0.0_wp )
-    allocate( g(m+1),   source=0.0_wp )
-    allocate( cs(m),    source=0.0_wp )
-    allocate( sn(m),    source=0.0_wp )
-    allocate( w(n), y(m), dscale(n) )
-
+    allocate(dscale(n))
     call build_block_variable_scaling(x_base, dscale)
-
-    v(:,1) = -f_base / beta
-    g(1)   = beta
-    k      = 0
-
-    krylov: do j = 1, m
-      ! Apply scaling in the FD direction only (right-preconditioning)
-      call apply_jacobian_fd(x_base, f_base, dscale*v(:,j), &
-                            evaluate_residual, cfg%fd_eps, w)
-
-      ! Modified Gram-Schmidt
-      do i = 1, j
-        h(i,j) = dot_product(w, v(:,i))
-        w      = w - h(i,j) * v(:,i)
-      end do
-
-      h(j+1,j) = norm2(w)
-      if (h(j+1,j) > epsilon(h(j+1,j))) v(:,j+1) = w / h(j+1,j)
-
-      ! Apply previous Givens rotations
-      do i = 1, j-1
-        call apply_givens(cs(i), sn(i), h(i,j), h(i+1,j))
-      end do
-
-      ! Build and apply new Givens rotation
-      call build_givens(h(j,j), h(j+1,j), cs(j), sn(j))
-      call apply_givens(cs(j), sn(j), h(j,j), h(j+1,j))
-      call apply_givens(cs(j), sn(j), g(j),   g(j+1))
-
-      k     = j
-      resid = abs(g(j+1))
-      if (resid <= lin_tol) exit krylov
-    end do krylov
-
-    if (k == 0) then
+    step = 0.0_wp
+    ! One cycle of min(restart, n) Krylov vectors to the absolute tolerance max(atol, eta |f|).
+    call solve_gmres(scaled_jacobian, -f_base, step, min(cfg%gmres_restart, n), 1, &
+      max(cfg%atol, cfg%eta * beta), gmres_info, iterations, residual)
+    if (gmres_info == 2) then
       step = 0.0_wp;  info = 1;  return
     end if
-
-    y(1:k) = g(1:k)
-    call solve_upper_triangular(h(1:k,1:k), y(1:k), info)
-    if (info /= 0) then
-      step = 0.0_wp;  return
-    end if
+    info = 0
 
     ! Recover step in original (unscaled) space
-    step = dscale * matmul(v(:,1:k), y(1:k))
-    info = 0
+    step = dscale * step
+
+  contains
+
+    ! Apply scaling in the FD direction only (right-preconditioning)
+    subroutine scaled_jacobian(v, av)
+      real(wp), intent(in)  :: v(:)
+      real(wp), intent(out) :: av(:)
+      call apply_jacobian_fd(x_base, f_base, dscale*v, evaluate_residual, cfg%fd_eps, av)
+    end subroutine scaled_jacobian
   end subroutine gmres_jfnk_step
+
+  ! ------------------------------------------------------------------
+  ! Restarted GMRES (modified Gram-Schmidt, Givens rotations) for A x = rhs, A applied by
+  ! apply_operator; x enters as the initial guess (no product is formed for x = 0).
+  ! Stops when the implicit residual |rhs - A x|_2 <= tolerance (absolute). info: 0 converged,
+  ! 1 not converged within max_cycles cycles of restart vectors, 2 singular triangle,
+  ! 3 non-finite product. hessenberg returns the unrotated (k+1) x k matrix of the last cycle.
+  subroutine solve_gmres(apply_operator, rhs, x, restart, max_cycles, tolerance, info, iterations, residual, &
+      hessenberg)
+    procedure(linear_operator)        :: apply_operator
+    real(wp), intent(in),  contiguous :: rhs(:)
+    real(wp), intent(inout), contiguous :: x(:)
+    integer,  intent(in)              :: restart, max_cycles
+    real(wp), intent(in)              :: tolerance
+    integer,  intent(out)             :: info, iterations
+    real(wp), intent(out)             :: residual
+    real(wp), allocatable, intent(out), optional :: hessenberg(:,:)
+
+    integer :: n, m, j, i, k, cycle_count
+    real(wp) :: beta
+    real(wp), allocatable :: v(:,:), h(:,:), raw(:,:), g(:), cs(:), sn(:), w(:), y(:)
+
+    n = size(x)
+    m = max(1, min(restart, n))
+    allocate( v(n,m+1), source=0.0_wp )
+    allocate( h(m+1,m), source=0.0_wp )
+    allocate( raw(m+1,m), source=0.0_wp )
+    allocate( g(m+1), cs(m), sn(m), w(n), y(m) )
+    iterations = 0
+    residual = huge(1.0_wp)
+    info = 1
+
+    cycles: do cycle_count = 1, max_cycles
+      if (all(x == 0.0_wp)) then
+        w = rhs
+      else
+        call apply_operator(x, w)
+        iterations = iterations + 1
+        if (.not. all(ieee_is_finite(w))) then
+          info = 3;  exit cycles
+        end if
+        w = rhs - w
+      end if
+      beta = norm2(w)
+      residual = beta
+      if (beta <= tolerance) then
+        info = 0;  exit cycles
+      end if
+
+      v = 0.0_wp;  h = 0.0_wp;  raw = 0.0_wp
+      g = 0.0_wp;  cs = 0.0_wp;  sn = 0.0_wp
+      v(:,1) = w / beta
+      g(1)   = beta
+      k      = 0
+
+      krylov: do j = 1, m
+        call apply_operator(v(:,j), w)
+        iterations = iterations + 1
+        if (.not. all(ieee_is_finite(w))) then
+          info = 3;  exit cycles
+        end if
+
+        ! Modified Gram-Schmidt
+        do i = 1, j
+          h(i,j) = dot_product(w, v(:,i))
+          w      = w - h(i,j) * v(:,i)
+        end do
+
+        h(j+1,j) = norm2(w)
+        if (h(j+1,j) > epsilon(h(j+1,j))) v(:,j+1) = w / h(j+1,j)
+        raw(1:j+1,j) = h(1:j+1,j)
+
+        ! Apply previous Givens rotations
+        do i = 1, j-1
+          call apply_givens(cs(i), sn(i), h(i,j), h(i+1,j))
+        end do
+
+        ! Build and apply new Givens rotation
+        call build_givens(h(j,j), h(j+1,j), cs(j), sn(j))
+        call apply_givens(cs(j), sn(j), h(j,j), h(j+1,j))
+        call apply_givens(cs(j), sn(j), g(j),   g(j+1))
+
+        k        = j
+        residual = abs(g(j+1))
+        if (residual <= tolerance) exit krylov
+      end do krylov
+
+      y(1:k) = g(1:k)
+      call solve_upper_triangular(h(1:k,1:k), y(1:k), i)
+      if (i /= 0) then
+        info = 2;  exit cycles
+      end if
+      x = x + matmul(v(:,1:k), y(1:k))
+      if (present(hessenberg)) hessenberg = raw(1:k+1,1:k)
+      if (residual <= tolerance) then
+        info = 0;  exit cycles
+      end if
+    end do cycles
+  end subroutine solve_gmres
 
   ! ------------------------------------------------------------------
   subroutine build_block_variable_scaling(x_base, dscale)
