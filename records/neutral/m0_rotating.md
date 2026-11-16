@@ -31,3 +31,30 @@ empty after each. Harness fixes (equations unchanged, recorded per the brief's s
 C first returned a list {0,0} for the gradient identity (scalar test of the harness), then a
 counterterm 0 because a replacement rule acted on an already evaluated symbol; both fixed by
 summing squares and passing the gradient as an argument. No identity failed.
+
+## Shared changes and their gates (each committed after its gate)
+
+| Commit | Change | Call sites | Gate (once) |
+| --- | --- | --- | --- |
+| 95c2eb4 | `make_trial_functions` optional `polar`, `radial_slope`, `polar_slope`: m=0 displacement families; m=0 without `polar` still NEUTRAL_M0_DEFERRED | stationary_f_mode_mod.f90:153, :384; test_neutral_trial_functions (13) | test_neutral_trial_functions 216 passed |
+| 3f7ad2c | surface-fitted quadrature extracted from `project_stationary_trials` into public `surface_fitted_quadrature`; `prepare_stationary_grid` public | project_stationary_trials (only caller); new module | physical_f_mode_relativistic mode md5 1aa93a23cb912ee25b15b9dc7aa37c8a (unchanged) |
+| 345453e | `gmres_jfnk_step` body moved into public restarted `solve_gmres(operator, rhs, x, restart, cycles, tol, ...)`; jfnk wrapper keeps one cycle, its scaling and tolerance | jfnk_solve:180 (itself uncalled) | equilibrium set below |
+| d9c1c71 | optional `delta_energy` from `evaluate_axisymmetric_fluid_rows`; optional `baryon_ratio` from `radial_baryon_compatibility` | radial_neutral_mod.f90:126, :200; test_m0_radial (4), test_axisymmetric_fluid_rows (5) | stdout byte-equal |
+| b973915 | optional `log_enthalpy` from the quadrature; new module | as 3f7ad2c | mode md5 unchanged |
+Equilibrium and neutral rows, start-HEAD binaries (ab88da7 code) against the new ones, back to back
+in the repo root under the suite lock, stdout without timing lines and Cont/properties*.dat with
+cmp: test_gr_uniform, test_gr_constj, test_gr_uryu, test_st_uniform, test_st_spherical,
+test_restart (properties equal; stdout differs only in `took`/`Elapsed`/`Regrid-read` timing
+lines), test_axisymmetric_fluid_rows, test_m0_tangent, test_m0_radial, test_neutral_trial_functions,
+test_neutral_energy_projection, test_neutral_continuation, test_neutral_derivatives,
+test_stationary_metric, test_static_tide, physical_f_mode_driver: all equal. 73 s wall.
+
+## First measurements (development driver, polytrope, scalar one-off runs)
+
+Cost at 401x41, (J,K) = (3,1), 13 trials: 1.0-1.1 s CPU per residual; (5,3), 45 trials: 2.7 s;
+GMRES converges in 14 matvecs per trial (implicit 9.8e-9, true 3.0e-8 relative); peak RSS
+143 MB (13 trials) and 270 MB (45). Background residual of the frozen map 0.8-1.9e-12.
+Isolation (e_c 2.5e15, axis 0.9, 201x21): lowest eigenvalues (3,1) 1.518e-3, 0.520, 0.672;
+(4,2) 1.393e-3, 0.520, 0.662; (5,3) 1.367e-3, 0.520, 0.657 - the second stays at 0.520.
+Sign change at axis 0.99, 401x41, (3,1): lambda +2.395e-3 (2.55e15), -2.78e-4 (2.59e15),
+-2.252e-3 (2.62e15).
