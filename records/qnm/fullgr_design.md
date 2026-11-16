@@ -149,6 +149,8 @@ Falsifier of reconciliation: a conflicting sign/domain after the stated maps, a 
 
 ## Q6 — Remaining unverified items, ranked by changed decision
 
+**Update 2026-11-15 (dispatcher, after commit 4b2c462; HANDOFF same date).** Item 1's code-side failure is removed: GRASS now continues every table below its first row with a run-time polytropic tail (`src/core/eos_mod.f90`, `eos_tail_state`; `records/eos/eos_tail_results.md`), so the code surface is p = e = n = 0 at h = a with H ~ x^N, N = 1/(Gamma-1) exactly on the tail (MPA1 Gamma ~ 1.584, N ~ 1.71; N=1 polytrope Gamma = 2). The loader refuses Gamma > 2 (N < 1), which the mathematical formulation admits but the code does not. Statements below and in Readiness that the current cutoff backgrounds are ineligible are superseded for the density law; B2's other hypotheses (nonzero effective gravity, regular force and metric first jets, no cusp) remain per-background and UNVERIFIED. The finite-surface-density transmission case (T6) no longer arises in the code. Items 2-4 are unchanged.
+
 **Changed:** former local trace and complementing tasks are complete; complex bulk admission is exact and the current EOS-floor failure is known. Repeating those checks changes no decision. Remaining items below are observations needed for stronger claims, not implementation tasks or authorised runs.
 
 1. **Surface eligibility of a chosen target background — UNVERIFIED beyond the ideal analytic class; current code fails literally.** Decision: whether this zero-density formulation applies to that target at all. Cheapest observation: the chosen continuum EOS's actual H(x), differentiated remainder, g and force/metric limits against B2. The current first-row cutoff already decides refusal; another floor fit or mode run cannot make it zero. Analytic N=1 gives the intended law; a compliant MPA1 endpoint has not been established (`fullgr_admission_3.md:7–76`). No EOS remedy is designed.
@@ -169,6 +171,8 @@ Falsifier of ranking/deferral: a concrete required target or counterexample make
 Review completed sequentially: correctness, edge cases (nonreal/real poles, kappa=0, Omega=0, N<1/N=1, low ell, finite EOS floor), then refutations (generic complex Q, missing derivative transmission, extra V0 condition, gauge kernel versus range). Citation-path/range check: 150 references resolve, all three labels/Q1–Q6 present, no dispatcher notes, readiness nine lines. `git diff --check -- records/qnm/fullgr_design.md`: no output, exit 0; `wc -l records/qnm/fullgr_design.md`: 181. No mathematical results rerun.
 
 ## Readiness for the owner
+
+**Update 2026-11-15 (dispatcher).** With the tailed EOS landed (4b2c462) the zero-density surface requirement is met by the code for Gamma <= 2; lines 4-5 below are superseded to that extent. Owner authorised proceeding to the solver; the implementation plan is `records/qnm/fullgr_solver_plan.md` (when written), not this document.
 
 PROPOSED: conditionally ready to brief an implementation design for the stated eleven-field mathematical problem; local transmission and complementing are complete on its admitted class.
 Every strictly nonreal f/p or quasi-radial target passes the rigid cold bulk test; real targets must satisfy the exact criterion throughout an eligible background.
