@@ -1,5 +1,57 @@
 # Development handoff
 
+## 2026-11-15 — Unprojected pointwise check at the axis-0.80 neutral root: baryon conservation and Delta j = 0 hold to 1.6e-6 and 1.9e-7 rms in the interior, <= 1.8e-4 near the surface; no local constraint violation. Owner: Takami is reference only, agreement not required. Stage 3a design accepted, lane executing
+
+- Owner ruling 2026-11-15: Takami et al. may have the wrong tendency; their
+  results are a reference only; GRASS need not agree with them. The "OPEN,
+  qualitative" Takami item of the previous entries is closed as a
+  non-requirement; it is not a defect indicator.
+- Pointwise check [M], dispatcher, existing solution, solver unmodified in
+  the repo (dump added in a scratch copy of commit abbd87a; root reproduced
+  2.458308956278e15, lambda -2.6e-10), 401x41, trials (5,3). Evidence:
+  records/neutral/m0_turning_evidence/pointwise_constraints.{py,log}
+  (disposable Python; the 300 MB dump is deleted, recipe in the script
+  header and this entry).
+  Method, independent of the solver's row body and of the projection: on the
+  ORIGINAL solver grid, own metric/velocity formulas (u^t, u_phi agree with
+  the solver's to 7e-16, 1e-14); Eulerian changes of D = n u^t sqrt(-g) and
+  j = h u_phi by nonlinear central difference of the perturbed configuration
+  (delta potentials, delta h, delta Omega of the mode; delta n from the
+  EOS); transport terms d_A(D xi^A) and xi^A d_A j by grid differences.
+  Residual = |sum of terms| / sum |terms|.
+  | region | scheme | baryon rms / max | Delta j rms / max |
+  | --- | --- | --- | --- |
+  | interior, radial nodes 4..174 (fluid on every ray), 6840 nodes | spectral mu, 4th-order s | 1.59e-6 / 2.82e-5 | 1.91e-7 / 1.77e-6 |
+  | same | 2nd-order, fluid nodes only | 2.31e-3 / 5.87e-2 | 5.24e-5 / 4.08e-4 |
+  | last fluid node of each ray (40) | 2nd-order one-sided, fluid only | 9.3e-5 / 1.79e-4 | 6.6e-5 / 8.4e-5 |
+  | 1, 2, 3 nodes inside | same | 4.7e-5, 3.7e-5, 3.0e-5 | 3.3e-5, 3.3e-5, 3.2e-5 |
+  | 4..7, 8..15 nodes inside | same | 2.6e-5, 2.1e-5 | 3.0e-5, 2.8e-5 |
+  | last node, 1 inside (stencil crosses the surface) | spectral mu, 4th-order s | 0.19, 2.6e-2 | 1.0, 0.75 |
+  Attribution: the interior residual drops by three orders when the scheme
+  order rises on the same data (2.3e-3 -> 1.6e-6), so the 2nd-order numbers
+  are finite-difference error of the check, not of the solution. The O(1)
+  numbers of the high-order scheme within two nodes of the surface (and
+  1e-2..1e-3 out to 15 nodes) are stencils crossing the surface kink; the
+  one-sided fluid-only scheme gives <= 1.8e-4 there with a smooth rise
+  toward the surface (2e-5 -> 9e-5). No angular structure: interior rms by
+  ray 1.0e-6..2.7e-6 (baryon), 1.7e-7..2.0e-7 (Delta j). Background first
+  integral d_r H = d_r ln u^t on stored fields: 7.0e-12. Term sizes: delta D
+  and d_r(D xi^r) cancel to 1e-6 of 0.25; angular transport is 3 % of them.
+  Not covered: location of the interior maximum 2.8e-5; pinned surface nodes
+  carry no perturbation; delta n, delta h, delta Omega are the solver's
+  local solve, so this checks that rows 3 and 4 encode the physical laws and
+  that the solution satisfies them, not the Euler rows or the metric
+  response. No defect found -> no convergence campaign.
+- Stage 3a (brief_m0_qnm_stage1_opus_20261115.md) accepted and executing:
+  circular four-potential gauge as in step 2b (no Lorenz rows; no Fortran
+  Lorenz body exists, the full-GR Einstein operator is Wolfram only), rows
+  Q_tt, Q_rr from `linearized_ricci` + `trace_reversed_stress` with time
+  jets carrying s, fluid rows 3, 5, 7; real pencil A0 x = sigma^2 A2 x,
+  dense dggev; reference = disposable TOV + Chandrasekhar shooting
+  integrator (literature values unverified). Carries to 3b/3c: pointwise
+  Ricci, stress, fluid rows, real-s assembly, overlap selection. Does not:
+  gauge, row selection, decay boundary condition, real sigma^2, dense solve.
+
 ## 2026-11-15 — Owner: proceed with the general-m full-GR QNM solver; plan lane dispatched; COORDINATION NOTE for the m=0 quasi-radial session
 
 Owner (full-GR session): "update Design doc then proceed with QNM solver".

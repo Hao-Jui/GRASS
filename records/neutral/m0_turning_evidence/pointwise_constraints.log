@@ -1,0 +1,49 @@
+model: 401x41, h_c 0.4762726192, lambda -2.580e-10, r_e 0.268014, Omega 8.007178e-01; active nodes 7620
+known answer, own u^t and u_phi vs solver maps on active nodes: max rel 6.66e-16, 1.22e-14
+radial nodes with fluid on all off-axis rays: 2..178 (s <= 0.4425); equatorial last node 200, polar-most active ray last node 178
+linearity of the nonlinear difference (eps vs 2 eps): 1.1e-10
+
+[spectral-mu / 4th-order-s] relative residual = |sum of terms| / sum |terms|
+  interior (radial nodes 4..174, all rays): baryon rms 1.59e-06 max 2.82e-05 n 6840 | Delta j rms 1.91e-07 max 1.77e-06 n 6840
+  nodes   0..  0 from the ray's last fluid node: baryon rms 1.85e-01 max 3.33e-01 n 40 | Delta j rms 9.97e-01 max 1.00e+00 n 40
+  nodes   1..  1 from the ray's last fluid node: baryon rms 2.55e-02 max 4.09e-02 n 40 | Delta j rms 7.45e-01 max 7.61e-01 n 40
+  nodes   2..  2 from the ray's last fluid node: baryon rms 6.43e-05 max 1.41e-04 n 40 | Delta j rms 1.41e-02 max 3.02e-02 n 40
+  nodes   3..  3 from the ray's last fluid node: baryon rms 9.59e-05 max 4.27e-04 n 40 | Delta j rms 1.01e-02 max 2.17e-02 n 40
+  nodes   4..  7 from the ray's last fluid node: baryon rms 4.27e-05 max 2.58e-04 n 160 | Delta j rms 5.38e-03 max 1.61e-02 n 160
+  nodes   8.. 15 from the ray's last fluid node: baryon rms 2.16e-05 max 1.42e-04 n 320 | Delta j rms 1.38e-03 max 5.81e-03 n 320
+  nodes  16..400 from the ray's last fluid node: baryon rms 1.59e-06 max 2.82e-05 n 6900 | Delta j rms 2.15e-05 max 5.47e-04 n 6900
+  by ray (interior nodes), rms baryon / rms Delta j:
+    mu 0.0000: 2.15e-06 / 2.01e-07
+    mu 0.0408: 2.73e-06 / 2.01e-07
+    mu 0.1498: 1.67e-06 / 2.00e-07
+    mu 0.3109: 1.60e-06 / 1.98e-07
+    mu 0.5000: 1.54e-06 / 1.95e-07
+    mu 0.6891: 1.46e-06 / 1.89e-07
+    mu 0.8502: 1.17e-06 / 1.83e-07
+    mu 0.9592: 1.09e-06 / 1.74e-07
+    mu 0.9978: 1.04e-06 / 1.65e-07
+  term sizes (interior rms): baryon dD 2.523e-01, d_r(D xi^r) 2.567e-01, d_th(D xi^th) 7.487e-03; Delta j: dj 2.284e-01, xi^r d_r j 2.280e-01, xi^th d_th j 1.391e-03
+
+[local 2nd-order, fluid nodes only] relative residual = |sum of terms| / sum |terms|
+  interior (radial nodes 4..174, all rays): baryon rms 2.31e-03 max 5.87e-02 n 6840 | Delta j rms 5.24e-05 max 4.08e-04 n 6840
+  nodes   0..  0 from the ray's last fluid node: baryon rms 9.34e-05 max 1.79e-04 n 40 | Delta j rms 6.64e-05 max 8.40e-05 n 40
+  nodes   1..  1 from the ray's last fluid node: baryon rms 4.67e-05 max 8.25e-05 n 40 | Delta j rms 3.33e-05 max 4.19e-05 n 40
+  nodes   2..  2 from the ray's last fluid node: baryon rms 3.65e-05 max 5.97e-05 n 40 | Delta j rms 3.27e-05 max 4.08e-05 n 40
+  nodes   3..  3 from the ray's last fluid node: baryon rms 3.02e-05 max 4.18e-05 n 40 | Delta j rms 3.20e-05 max 4.08e-05 n 40
+  nodes   4..  7 from the ray's last fluid node: baryon rms 2.55e-05 max 4.02e-05 n 160 | Delta j rms 3.04e-05 max 4.01e-05 n 160
+  nodes   8.. 15 from the ray's last fluid node: baryon rms 2.13e-05 max 3.82e-05 n 320 | Delta j rms 2.76e-05 max 3.65e-05 n 320
+  nodes  16..400 from the ray's last fluid node: baryon rms 2.30e-03 max 5.87e-02 n 6900 | Delta j rms 5.23e-05 max 4.08e-04 n 6900
+  by ray (interior nodes), rms baryon / rms Delta j:
+    mu 0.0000: 3.14e-03 / 5.52e-05
+    mu 0.0408: 4.27e-03 / 5.52e-05
+    mu 0.1498: 1.90e-03 / 5.50e-05
+    mu 0.3109: 1.94e-03 / 5.44e-05
+    mu 0.5000: 1.90e-03 / 5.32e-05
+    mu 0.6891: 3.28e-03 / 5.14e-05
+    mu 0.8502: 1.82e-03 / 4.96e-05
+    mu 0.9592: 1.77e-03 / 4.81e-05
+    mu 0.9978: 1.75e-03 / 4.76e-05
+
+xi derivative, grid FD vs analytic trial derivative (interior): d_r xi^r rel rms 2.32e-07, d_th xi^th rel rms 7.38e-02
+background first integral d_r H = d_r ln u^t on stored fields (interior): rel rms 7.00e-12
+delta Omega: mean 5.33808e+00, rel spread 0.0183
