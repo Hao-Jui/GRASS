@@ -1,5 +1,32 @@
 # Development handoff
 
+## 2026-11-15 — Constant-J sequence driver landed as run_task 4 (constJ); surface-truncated M_b everywhere funded, lane in acceptance; 801x81 check-4 run in flight
+
+- Driver (dispatcher, commit b05936c): src/utilities/constantJ_mod.f90
+  (`constantJ`), main.f90 case(4), `shoot_single` made public
+  (shoot_mod.f90:14), `constJ = 4` in tests/CI/para_panel.f90:21. Sets
+  shooting = SHOOT_FIX2_RP, FIX2 = "J_goal", samples h_center upward by
+  factor 1.005 (hard-coded, as MRcurve), shoots r_ratio per sample, prints a
+  `constJ:` row (e_c, r_ratio, M, M_b, J, J_goal/J - 1, Omega_e), stops one
+  model past maximum M_b or at R_circ > 30 km or 400 models. No function
+  duplicated: reuses shoot_single; nearest existing body MRcurve (no shooting).
+  Verified once [M]: CI panel with run_task = constJ, uniform, MPA1, res 200,
+  J_goal 1.6, run in a scratch directory: 244 models, e_c 8.0e14 -> 2.088e15,
+  max |J_goal/J - 1| = 1.07e-5, M_b maximum 3.040488534 Msun at row 243,
+  53.6 s, 29.5 MB. Not done: no CTest row; the owner's local
+  src/para_panel.f90 (gitignored, open in an editor) still lacks `constJ`
+  (use run_task = 4); step and stop rule are not parameters.
+- Owner ruling: surface-truncated M_b integral everywhere, including
+  analysis_mod. Brief brief_surface_mb_opus_20261115.md (Opus, acceptance turn
+  running). Open design point: for rotating stars the surface lies between
+  nodes along each ray, so truncation at the equatorial node removes the
+  O(h^2) kink error only for nonrotating models. All mass_0 references will be
+  re-pinned. M, M_p, J, T have the same full-grid rule; ruling covers M_b only.
+- Check-4 reference weakness (records/neutral/m0_rotating.md:136-151): the
+  lane's turning-point estimates used full-grid M_b; M_b and M vertices differ
+  by 3e-4 at axis 0.80, same size as the claimed neutral-point excess 3.75e-4.
+  The 801x81 run uses the same construction.
+
 ## 2026-11-15 — Full-GR QNM unified design revised (Astra): conditionally ready for an implementation-design brief on zero-density backgrounds; current GRASS cutoff surfaces ineligible
 
 Astra (gpt-6-astra xhigh, brief_fullgr_design_update_astra_20261115.md), commit
