@@ -1,5 +1,39 @@
 # Development handoff
 
+## 2026-11-16 — Fixed-s radial neutral scalar LANDED (0c86d9b): MPA1 nonrotating known answer now passes (R_d vs dM_b/dh 2-6e-6, root -5.3e-5 from max M_b); realistic-table refusal of the rotating solver and entry NOT lifted
+
+- Owner funded the astra proposal. Change (dispatcher):
+  radial_neutral_mod.f90 `solve_radial_neutral` now returns R_d =
+  R(fixed-s psi) + 3 (delta r_e/r_e) M_b; the Eulerian profiles are still
+  computed for the `eulerian` output only. `radial_baryon_compatibility`
+  gained optional `baryon_mass` (same nodes and rule as the row; the
+  production mass integral reads global fields, not x). No new procedure.
+  Test: new assertion module M_b = solver mass_0; wrong-variant label
+  corrected (fixed-s rows WITHOUT the relabelling term miss the bar).
+- Measured [M], 401x41, scratch build of the repo tree:
+  | EOS | R_d vs dM_b/dh gap (3 backgrounds) | R_d root | max M_b | root - max M_b | max M - max M_b |
+  | --- | --- | --- | --- | --- | --- |
+  | N=1 K=100 | 1.7e-6, 1.5e-6, 2.0e-6 | 2.590574999988e15 | 2.590596418e15 | -8.3e-6 | -1.4e-6 |
+  | MPA1 (1.6, 2.116, 2.9e15) | 2.1e-6, 5.8e-6, 4.9e-6 | 2.116339674e15 | 2.116450892e15 | -5.3e-5 | +5.9e-4 |
+  Before (Eulerian form) MPA1: 0.16, 0.038, 0.13 and root +2.2e-2. Module
+  M_b vs mass_0: -1.1e-15, -5.6e-16. test_m0_radial 22/22 on both tables;
+  test_m0_rotating 23, test_m0_radial_qnm 28, test_m0_tangent 19 pass.
+  Polytrope root moved by -1.2e-7 relative (2.590575300e15 ->
+  2.590574999988e15); m0_rotating.nml and m0_radial_qnm.nml still carry
+  radial_root_energy 2.590575300e15 (inside every bar; not re-pinned).
+- Harness lesson: the first MPA1 rerun showed root - max M_b = +2.4e-3
+  only because the test's 7-point fit is centred on the middle background
+  (2.2e15) and the maximum (2.116e15) lay outside the window; with the
+  middle background at 2.116e15 the fit brackets it. The same holds for the
+  pre-fix MPA1 table of 2026-11-16: its "max M_b" columns were extrapolated.
+- Still open: MPA1 max M vs max M_b differ by 5.9e-4 in e_c and the
+  sequence first-law gap is 0.2-0.65 % away from the maximum: equilibrium
+  property, unassigned (astra). Rotating m=0 solver and the entry still
+  refuse non-polytrope tables (axisymmetric_neutral_mod.f90:146,
+  neutral_constraint_mod.f90:29); radial_qnm_mod also refuses. Reopening:
+  one rotating MPA1 run (nonrotating limit check against the root above).
+- Evidence: records/neutral/m0_realistic_evidence/{mpa1,n1}_radial_401_fixed_s.log.
+
 ## 2026-11-16 — Full-GR QNM lane 1 complete in worktree (NOT merged): pointwise metric rows and IL closure pass every gate; IL closed-form Q = existing Euler-matrix inverse (owner decision pending)
 
 Lane 1 (Opus, brief_fullgr_qnm_lane1_opus_20261116.md), worktree
