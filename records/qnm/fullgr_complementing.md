@@ -14,8 +14,8 @@ one combined exact kernel checks the remaining steps in that order, with
 1200 s per section and cache clearing. No geometry staging is necessary.
 The combined proof driver lands with C2; each later completed step gets its
 own record commit. No numeric sample, parameter sweep or frequency search.
-Use the stricter 4 h wall budget (brief also says 6 h); start 02:30 UTC
-2026-11-16, before the first read. Stop for C6 failure after C2, memory/swap
+Use the stricter 4 h wall budget (brief also says 6 h); conservative budget
+origin 02:30 UTC 2026-11-16. Stop for C6 failure after C2, memory/swap
 attributable to this kernel, or wall budget. License/seat retry per brief;
 never substitute SymPy. Harness faults have the registered repair branch.
 
