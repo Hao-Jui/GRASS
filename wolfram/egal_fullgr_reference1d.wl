@@ -359,10 +359,10 @@ outcome=TimeConstrained[Switch[section,
  "crosscheck",
  bg=starBackground[55,30];reference=readRoot["f"];c=configs[[-1]];
  Print["PROGRESS=R3 outward real-radius direct series match"];
- (* Resume the smallest completed real-route residual from PID10253;
+ (* Resume the smallest completed real-route residual from PID33015;
     it is an uncertified iterate, not the saved contour reference. *)
- guess=0.10859176571913221771566351434901804508`40+
-   0.00005344946577726946244713499513030905`40 I;
+ guess=0.10859176861001218794937227127025238155`40+
+   0.00005355197551441096376220745432950099`40 I;
  show["R3_RESUMED_INITIAL_GUESS",guess];
  other=solveRoot[Function[{frequency},realMatch[frequency,bg,c]],guess,c[[2]]];
  show["R3_F_REAL_ROUTE_ROOT",other];

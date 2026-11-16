@@ -201,3 +201,28 @@ still must pass before the route is trusted; no warning suppression added.
 R5 supplementary metadata command, appended to background.log:
 `rg -n '^# (EOS|hc,)' Cont/neutral*.dat >> records/qnm/fullgr_reference1d_evidence/background.log`.
 All five neutral_N1_K100 headers have nonzero Omega and r_ratio<1.
+
+PID33015 also reached the1200 s section limit (crosscheck.log:122 onward):
+exit3,1202.23 s wall, tree287 MiB, launcher94044160 B,0 swaps. No owned
+kernel remains. Both candidates for this repeat are unchanged: an integration
+failure versus section cost. All completed interior/exterior solves passed;
+explicit timeout fired during the next evaluation. No integration failure
+or precision/convergence floor established. Same fallback, now script:381–382.
+The first seed continuation improved the smallest mismatch from1.87e-4
+to4.32e-13; keep the equations/settings, revise only the continuation seed.
+At crosscheck.log:201 the new smallest completed mismatch has
+wM=0.10859176861001218794937227127025238155+
+0.00005355197551441096376220745432950099i,
+residual=2.557921714527456e-13+3.483529854496898e-13i.
+This is still an uncertified iterate: the common1e-14 residual criterion has
+not passed. Continue from it, with no tolerance relaxation or R0 change.
+This second seed continuation is the next observation needed to complete R3;
+repeating the earlier shifted search would add~40 min without changing it.
+Command remains the time(1)/watchdog crosscheck invocation above, appended
+to the same log. Estimate<1.5 GiB, previous peaks286/287 MiB; one owned kernel.
+The launcher's user/sys fields are retained verbatim in the log, not assumed
+to include every WSTP kernel's CPU time. No CPU or fan-out tuning performed.
+
+R5 archive contents verified by `unzip -l Res/res.rst.zip`: one10525290-byte
+res.rst and163-byte macOS metadata; no additional stored model in the archive.
+Completion continues in [final checks](fullgr_reference1d_4.md).
