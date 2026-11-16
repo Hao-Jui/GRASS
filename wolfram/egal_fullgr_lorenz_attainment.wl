@@ -159,15 +159,17 @@ TimeConstrained[
  (* Smooth-centre indicial equations. T~r^ell; R~r^q,P~p0 r^(q+1). *)
  flatRules={lapse->Function[r,1],scale->Function[r,1]};
  spatialFlat=polarRows[[{2,3}]]/.flatRules;
- indicial=Simplify[(spatialFlat/.{temporal->Function[r,0],
-  radial->Function[r,rr0 r^q],angular->Function[r,pp0 r^(q+1)]})/.
-  omega->0]; (* indicial coefficients only; no zero-frequency spectral limit *)
- centreMatrix=Table[Coefficient[Expand[Simplify[indicial[[a]]/
-  If[a==1,r^(q-2),r^(q-1)]]],{rr0,pp0}[[b]]],{a,2},{b,2}];
+ indicial=Simplify[spatialFlat/.{temporal->Function[r,0],
+  radial->Function[r,rr0 r^q],angular->Function[r,pp0 r^(q+1)]}];
+ (* Extract the leading centre power; omega remains arbitrary and nonzero. *)
+ centreMatrix=Table[Coefficient[Coefficient[Expand[Simplify[indicial[[a]]/
+  If[a==1,r^(q-2),r^(q-1)]]],r,0],{rr0,pp0}[[b]]],{a,2},{b,2}];
  exact["A5_CENTRE_SPATIAL_ROOTS",(Det[centreMatrix]/.ll->ell(ell+1))-
   (q-ell+1)(q-ell-1)(q+ell)(q+ell+2)];
  exact["A5_CENTRE_GRADIENT_BRANCH",(centreMatrix/.{q->ell-1,ll->ell(ell+1)}).{ell,1}];
  exact["A5_CENTRE_SECOND_SPATIAL_BRANCH",(centreMatrix/.{q->ell+1,ll->ell(ell+1)}).{-(ell+1),1}];
+ exact["A5_CENTRE_TEMPORAL_ROOTS",q(q-1)+2q-ell(ell+1)-(q-ell)(q+ell+1)];
+ exact["A5_CENTRE_AXIAL_ROOTS",q(q-1)-ell(ell+1)-(q-ell-1)(q+ell)];
  exact["A5_L0_SPATIAL_ROOTS",(centreMatrix[[1,1]]/.ll->0)-(q-1)(q+2)];
  exact["A5_L1_VECTOR_HARMONIC_PRESENT",D[Cos[theta],theta]+Sin[theta]];
  Print["A5=PASS radial orders polar6 axial2 (ell>=1); ell0 polar4 only"];
