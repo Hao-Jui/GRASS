@@ -1,5 +1,61 @@
 # Development handoff
 
+## 2026-11-16 — LANDED 66a3b6f: IL potential QNM solver + shared complex root driver; nonrotating l=2 f-mode within 3.3e-5 (Re) and 9.4e-4 (Im) of the 1-D reference at 401x8; shared QNM bodies for the m=0 pencil are now complete on dev
+
+Lane 3 (Opus, brief_fullgr_qnm_lane3_opus_20261116.md, detached worktree pruned,
+76 MB of builds deleted), squash 66a3b6f (12 files, +1393/-11). Records:
+records/qnm/fullgr_qnm_lane3.md, fullgr_qnm_lane3_2.md.
+- New: src/qnm/potential/potential_qnm_mod.f90 (`prepare_potential_qnm`,
+  `evaluate_potential_qnm`, `solve_potential_qnm`), src/qnm/qnm_mode_mod.f90
+  (`smallest_qnm_eigenvalue` via zggev, `muller_qnm_step`, `muller_qnm_root`
+  with a procedure argument, `classify_qnm_root`), tests/qnm/test_potential_qnm
+  (CI row 201x6, 12 checks, ~51 s, 0.83 GB, MallocLargeCache=0).
+  Shared seam: `assemble_qnm_metric_band(..., matter_block, incoming_phase)`,
+  `qnm_node_block(..., unit_jets, unit_gradient, incoming_phase)`, public
+  `outgoing_factor`, `zggev` interface. All additive optional arguments;
+  existing outputs byte-identical (lane).
+- Method: V on the existing real trial functions (8,1), weak form of IL Eq. 30
+  on the surface-fitted quadrature, metric fields eliminated by one doubled-real
+  band solve per frequency, projected pencil S(omega) c = mu G c, Muller on the
+  smallest eigenvalue. Start without the reference: Kelvin 1.228 -> Cowling
+  root 1.88339 -> scan -> Muller. Driver refuses lambda = 0 and admission
+  failures.
+- Result [M, lane], N=1 K=100, e_c = 2.0e15, nonrotating, m=2, even sector, vs
+  reference 1.661446775 + 8.193416e-4 i: 201x8 Re 1.60e-4, Im 3.50e-3; 401x8
+  Re 3.33e-5, Im 9.35e-4 (bars 1.03e-3 and 0.1). Order from two points 2.27 /
+  1.90. Before the surface fix: 6.42e-3, 3.26e-3, 1.64e-3 at 201/401/801
+  (first order; 801x8 peak 5.42 GiB, marginal under the 6 GiB lane cap).
+- Surface fix: half weight of the density response at the surface-aligned
+  node, the static-tide precedent and its alignment test; applied in
+  potential_qnm_mod.f90:310-321 because `evaluate_potential_closure` never
+  reads `density_response_weight`. Density-only vs whole-node scope differ by
+  1e-11.
+- Other gates: reduced residual 6.5e-15; m=-2 = m=+2 to 3.35e-12; incoming
+  variant -> time-reversed root; Cowling misses Re by 133x the bar; six
+  refusals. Measured BEFORE the fix and not rerun: symmetry, wrong variants,
+  damping sweep.
+- Dispatcher: merged dev (incl. 560bab3, EOS tail join change by another
+  session) into the worktree and ran ctest: 47/47, 257.7 s, 833 MB; merged
+  tree equals the lane tree. Did not rerun the 401x8 comparison.
+- For the m=0 session (record section "Use by the m = 0 displacement
+  closure", fullgr_qnm_lane3.md): called unchanged — grid, helicity layout
+  (m=0: three centre unknowns), metric rows, outgoing phase/factor, assembler
+  with own `matter_block`, band solve, `muller_qnm_root` with own callback,
+  classifier. Supplied by that closure — its matter block, right-hand-side
+  columns, projection and Gram, driver with the zero-frequency refusal.
+  Blockers found: none in the ten-helicity layout; `make_trial_functions`
+  refuses m=0 without `polar` and builds even parity only (no axial m=0
+  sector); the outgoing device is for weakly damped modes only — an UNSTABLE
+  radial mode (real lambda, |lambda| r_e = O(1)) lies where the device stops
+  rejecting the other branch; a density source jumping at an N=1 surface
+  inherits the surface-node finding (treatment belongs in the closure).
+- Open/unexplained: the Lorenz-constraint ratio falls only ~2x per radial
+  doubling after the fix (1.30e-3 -> 6.24e-4); no gate. Deferred with reopening
+  conditions: vector-resonance classifier step; sub-cell surface rule for
+  rotating stars (reopen at the first rotating run converging at first
+  order). UNVERIFIED: order beyond two points; rotating backgrounds; assembly
+  on a non-flat background other than through this f-mode; Makefile route.
+
 ## 2026-11-16 — 1-D reference for the nonrotating l=2 f-mode COMPLETE; lane 3 (IL potential solver) first run: first-order convergence caused by the surface-aligned node, half-weight ruling given
 
 1-D reference lane (Codex sol xhigh, brief_fullgr_reference1d_sol_20261116.md,
