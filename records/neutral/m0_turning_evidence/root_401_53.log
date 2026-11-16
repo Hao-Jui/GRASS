@@ -1,0 +1,10 @@
+ROTATING_INPUT eos SDIV MDIV J K tol fd_eps linear overlap: neutral_N1_K100   401    41  5  3  1.000E-12  1.000E-06  1.000E-08  7.000E-01
+ROTATING_MODEL h_c   4.916545700835E-01 rho0_c [Msun units]   3.17480264E-03  T/|W|, M, M_b [Msun], J   2.31232814E-03  1.64285410E+00  1.80471643E+00  2.48073985E-01
+ROTATING_VARIANT_DJ e_c   2.000E+15 production lambda   4.476654E-02 null defect   7.1222E-03  Delta j dropped null defect   8.7865E-17
+ROTATING_VARIANT_DJ e_c   3.200E+15 production lambda  -3.620563E-02 null defect   5.7647E-03  Delta j dropped null defect   1.5097E-16
+ROTATING_VARIANT axis   8.000E-01 production overlap with the delta-1 coefficients   9.9969E-01
+ROTATING_MODEL h_c   4.762726191727E-01 rho0_c [Msun units]   3.05002744E-03  T/|W|, M, M_b [Msun], J   4.75436180E-02  1.76430796E+00  1.93813721E+00  1.31667661E+00
+ROTATING_MODEL h_c   4.762469525549E-01 rho0_c [Msun units]   3.04982084E-03  T/|W|, M, M_b [Msun], J   4.75439636E-02  1.76430916E+00  1.93813853E+00  1.31668400E+00
+ROTATING_VARIANT_UNIFORM axis   8.000E-01 production e_c   2.458308956278E+15 uniform delta Omega e_c   2.458103516575E+15 relative  -8.3570E-05
+ROTATING_VARIANT_UNIFORM separation   8.3570E-05 registered trial-space uncertainty   1.0000E-03
+  m0_rotating: 15 passed, 0 failed

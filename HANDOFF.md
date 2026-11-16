@@ -1,5 +1,43 @@
 # Development handoff
 
+## 2026-11-15 — Owner rulings: neutral point is NOT expected on the turning point for rotating stars; Takami line is a qualitative trend only. (7,5) run: neutral root at axis 0.80 drops 3.2e-5, so the ~1e-4 offset from the turning point is not trial truncation
+
+- Owner 2026-11-15: equality neutral point = turning point holds only
+  without rotation; the dynamical onset is not the turning point. Takami,
+  Rezzolla & Yoshida's neutral line is a fit over frequencies of several
+  models: usable for the qualitative trend of the boundary, not as a
+  pointwise benchmark at 1e-4 and not to decide whether the 1e-4 offset is
+  physical. Consequence: check 4 of the 2c brief ("neutral <= turning
+  point", stop on violation) and the "excess must close" reading used by the
+  dispatcher afterwards are withdrawn as pass/fail references. The
+  nonrotating limit (check 1) and the row defects (check 2) remain the
+  solver's validation.
+- Dispatcher run [M], 401x41, axis 0.80, registered test binary at HEAD with
+  a scratch namelist (records/neutral/m0_turning_evidence/root_401_{53,75}.log):
+  (5,3) reproduces the lane root 2.458308956278e15; (7,5), 93 trials:
+  2.458230679475e15, shift -3.18e-5. Offset from the cubic turning vertices
+  at 401 with (7,5): +2.03e-4 (M_b), +4.8e-5 (M). Uniform-delta-Omega root
+  moved from 2.458103517e15 (5,3) to 2.458582391e15 (7,5): it crossed the
+  production root (-8.4e-5 -> +1.43e-4), so that variant is NOT converged in
+  trial size and its ordering carries no information.
+  Cost 155.5 s / 356 MB (5,3), 282.7 s / 598 MB (7,5), 0 swaps. The (7,5)
+  run printed no final summary line (log ends after the guard check, no FAIL
+  line); cause not looked at.
+- What stands, as measured: at axis 0.80 (T/|W| 0.048) the neutral root lies
+  1e-4 to 2e-4 above the constant-J turning point; trial size moves it by
+  3e-5; resolution moved the M_b-based offset 2.35e-4 -> 1.34e-4 and the
+  M-based one 8.0e-5 -> 1.14e-4 (401 -> 801, (5,3)). Fields still carry
+  O(h^2).
+- OPEN, qualitative: Takami's line lies 3.4 % (T/|W| 0.048) and 5.5 %
+  (0.077) below ours, against their own fit band of 0.7-0.8 %. That is a
+  disagreement in trend (their neutral line departs from the turning line
+  with rotation, ours stays on it), not a 1e-4 question. Not attributed.
+  Candidates, none tested: their fit/extrapolation of frequencies to zero;
+  our displacement trial space or Delta j treatment selecting a mode
+  equivalent to the uniformly rotating family tangent (the uniform variant
+  root is within 1.4e-4 of the production root). No run proposed until the
+  owner names the reference that decides it.
+
 ## 2026-11-15 — Axis-0.80 turning point redone with the surface-truncated rule: neutral root exceeds the constant-J turning point by 1.1-1.3e-4 at 801x81 (cubic fit, window-independent); M and M_b vertices now agree to 2.0e-5; comparison is limited by the neutral root's trial-space error (1.7e-4)
 
 Dispatcher run [M], HEAD 90f3264 library, disposable Fortran driver and
