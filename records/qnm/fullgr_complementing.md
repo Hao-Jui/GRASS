@@ -167,3 +167,52 @@ sampling miss. Kernel `MaxMemoryUsed=97841544B` is Wolfram allocation, NOT
 kernel RSS; kernel elapsed0.218384s. No kernel RSS estimate is promoted to a
 measurement. Swaps0, machine swap2546.25MiB unchanged; no resource STOP.
 No second geometry, function, cache or contract replacement added.
+
+## C6 — nonrotating spherical known answer: PASS before C3-C5
+
+Apply the cited rigid Q at w=0: Q_perp=I/s, s=gamma omega!=0; no new
+spherical geometry. The homogeneous boundary symbol for h=0 is
+`V''+(N/x)V'-k^2 V=0`. Put nu=(N-1)/2>-1/2. Its regular solution is
+
+```text
+R(x)=Gamma(nu+1)(2/k)^nu x^(-nu) I_nu(kx)
+    =0F1(;nu+1;k^2 x^2/4), R(0)=1, R'(0)=0.
+D(x)=x^(-nu) K_nu(kx) is the unique decaying solution.
+lim x^N D'(x)=-2^nu Gamma(nu+1) k^(-nu) !=0.
+```
+
+The decaying solution therefore contains the inadmissible singular branch;
+one regularity condition removes it, leaving one local regular amplitude
+before decay is imposed. This is stronger evidence than an endpoint count.
+For N=1 the flux is -1 (log branch). For 0<N<1, D itself is bounded but
+its nonzero x^N derivative flux gives the excluded divergent displacement.
+The same formula covers all N>0, using nu+1>0, not the false restriction
+nu>0. Regular R grows at infinity, so no nonzero regular decaying V.
+
+The full B2 relation, before the high-tangential-frequency dilation, is
+`(V1-F_n)/s+(s/g)V0=0`, hence `V1=F_n-s^2 V0/g` and
+`Delta p/H=V0+g(V1-F_n)/s^2=0`. Its last equality is exactly checked.
+The symbol has V1=0 when h=0 because (s/g)V0 is one order lower; it does
+NOT replace that full physical Robin relation by V1=0 at finite frequency.
+No second mechanical condition or V0=0 is inferred.
+
+C2 gives metric continuity and normal continuity. The invertible spherical
+trace map in `fullgr_surface_trace.md:100-127` identifies these with the
+usual polar/axial traces; G4's physical polar4/axial2 endpoint interpretation
+in `fullgr_gauge_3.md:7-38` is unchanged. Those two input results are cited,
+not re-derived by counting; this check is the additional scalar surface
+solution/decay check. Seven exact groups0, script:41-59, run2 PID19723.
+Falsifiers checked: mismatch of the nonrotating Q input, a nonzero I/K ODE
+residual, vanishing excluded flux for N>0, or nonzero full pressure bracket.
+None occurs; C6 STOP not triggered. No new function or contract replacement.
+
+Special-function inputs for C6/C3, distinguished from algebra checked here:
+[DLMF 10.25](https://dlmf.nist.gov/10.25) (equation/series),
+[10.28.2](https://dlmf.nist.gov/10.28#E2) (Wronskian),
+[10.30](https://dlmf.nist.gov/10.30) (small argument),
+[10.40](https://dlmf.nist.gov/10.40) (large argument).
+No numerical asymptotic fit. C6 checks the exact I/K equations/derivative
+recurrence; the flux coefficient is deduced from the cited small-argument
+formula and checked algebraically, not claimed as an independent CAS limit.
+Continue with [fluid and root condition](fullgr_complementing_2.md),
+then [coupling, wrong variants and end report](fullgr_complementing_3.md).
