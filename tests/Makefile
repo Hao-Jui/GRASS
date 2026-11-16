@@ -20,8 +20,8 @@ NEUTRAL_TESTS := test_neutral_trial_functions test_neutral_energy_projection \
 
 unit: $(UNIT_TESTS) $(SHELL_TESTS) test_gh_moments test_gh_binding neutral
 
-.PHONY: neutral $(NEUTRAL_TESTS) test_neutral_dispatch test_m0_tangent
-neutral: $(NEUTRAL_TESTS) test_neutral_dispatch test_m0_tangent
+.PHONY: neutral $(NEUTRAL_TESTS) test_neutral_dispatch test_m0_tangent test_m0_radial
+neutral: $(NEUTRAL_TESTS) test_neutral_dispatch test_m0_tangent test_m0_radial
 
 $(NEUTRAL_TESTS): %: neutral/%.f90 unit/test_utils.f90 $(LIBGRASS)
 	@mkdir -p $(BINDIR)
@@ -32,6 +32,11 @@ test_m0_tangent: neutral/test_m0_tangent.f90 unit/test_utils.f90 $(LIBGRASS)
 	@mkdir -p $(BINDIR)
 	$(FC) $(FFLAGS) -o $(BINDIR)/$@ unit/test_utils.f90 $< $(LIBGRASS) $(LIBS)
 	@cd .. && mkdir -p Cont Res && tests/$(BINDIR)/$@ tests/neutral/m0_tangent.nml
+
+test_m0_radial: neutral/test_m0_radial.f90 unit/test_utils.f90 $(LIBGRASS)
+	@mkdir -p $(BINDIR)
+	$(FC) $(FFLAGS) -o $(BINDIR)/$@ unit/test_utils.f90 $< $(LIBGRASS) $(LIBS)
+	@cd .. && mkdir -p Cont Res && tests/$(BINDIR)/$@ tests/neutral/m0_radial.nml
 
 test_neutral_dispatch: neutral/test_neutral_dispatch.f90 $(LIBGRASS)
 	@mkdir -p $(BINDIR)
