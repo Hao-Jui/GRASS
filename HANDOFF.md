@@ -1,5 +1,58 @@
 # Development handoff
 
+## 2026-11-16 — General-m full-GR QNM solver plan landed (df8b76f); first lane held on an owner ruling about shared-body ownership
+
+Plan lane (Opus, brief_fullgr_solver_plan_opus_20261115.md), commit df8b76f,
+records/qnm/fullgr_solver_plan.md (P1-P4, 206 lines) and _2.md (P5-P9, 157).
+Read-only lane; nothing built or run.
+- Layout (P1, :37): src/qnm/potential -> src/qnm (shared) -> src/neutral ->
+  src/core. Shared bodies take a complex time factor lambda (d_t -> lambda) and
+  integer m, never omega (full-GR: lambda = i omega; m=0 session: lambda = s).
+  New shared modules proposed: qnm_metric_rows_mod (ten trace-reversed reduced
+  rows, C_b, grad C, pure-gauge jets), qnm_tensor_grid_mod (helicity frame,
+  angular matrices, centre unknowns, outgoing factor, band assembly),
+  qnm_mode_mod (projection, complex Muller root driver, gauge classifier);
+  closure src/qnm/potential (IL, admission test, driver).
+- Code facts (lane, file:line in the plan): no Lorenz/covariant-divergence
+  body exists in Fortran; `linearized_ricci` (stationary_metric_mod.f90:469-513)
+  already builds the connection change, so Lorenz terms are two trailing
+  optional outputs, existing outputs bitwise unchanged; its call sites:
+  stationary_metric_mod.f90:446, tests/neutral/test_stationary_metric.f90:180,
+  src/qnm/quasiradial/radial_qnm_mod.f90:241. Its time-derivative path was
+  never exercised before. Band solver is real only; existing angular matrices
+  cannot hold spin-weighted tensor fields or the odd reflection sector.
+- Dispatcher rulings in the plan: no complex copies of existing bodies; complex
+  band system as a doubled real system through `solve_band_system` unchanged.
+  Memory per reflection sector, 401/801 radial points [P, from the code's band
+  formula]: n_mu 8: 2.3/4.6 GiB; 10: 3.6/7.2; 12: 5.2/10.3 (over cap); CI
+  n_mu 40: 57 GiB. Largest that fits with margin: 801 x 10. Stage 3 uses
+  n_mu = 8. If more is needed: in-place complex `solve_band_system` is an owner
+  request (call site stationary_f_mode_mod.f90:895), not designed.
+- Stage ladder (P7, _2.md:60): 1 pointwise metric rows; 2 pointwise IL closure
+  (weak form as production evaluates it); 3 nonrotating l=2 f- and w-mode vs a
+  disposable Wolfram 1-D integrator on the verified Detweiler-Lindblom rows
+  (no offline literature values exist here); 4 slow rotation m = +-2; 5 rapid
+  rotation with per-mode admission.
+- Lane 1 (P9, _2.md:109): stages 1+2, pointwise only. Known answers: extended
+  conformal identity with a complex time factor (bar 2e-11); exact Wolfram
+  pointwise values (1e-12). Gates: Q.M = q, kappa two ways, admission
+  refusals, reflection parity at mirrored points (sector decoupling becomes a
+  gate here), wrong variants (time sign, dropped t-phi jet, Q index swap),
+  byte rows for the existing neutral tests. Detached worktree; Opus.
+- Top risks (lane): factored-phase outgoing device may not reject the incoming
+  branch for strongly damped modes (first w-mode decides; fallback Chebyshev
+  exterior in 1/r, not designed); rapid rotation may exceed the memory cap;
+  f-mode Im omega accuracy marginal at the N=1 surface kink.
+OWNER DECISION NEEDED before lane 1 starts (it reassigns the m=0 session's
+earmarked work): (1) full-GR session owns the Lorenz outputs of
+`linearized_ricci` and the three shared src/qnm modules; (2) nonrotating l=2
+outgoing stage is one deliverable owned by the full-GR session, the m=0
+session's stage 3b becoming its displacement closure on the same bodies (or 3b
+dropped). Later, also owner calls: complexifying `select_physical_overlap` and
+generalising `prepare_stationary_grid` angular matrices in place.
+Dispatcher audit: confirmed commit, section list and decision markers; did
+NOT verify the plan's file:line claims or memory arithmetic.
+
 ## 2026-11-16 — m=0 entry trial-size cap fixed (m=0 admits j_max, k_max <= 15); realistic table (MPA1) tried with the EOS tail: nonrotating known answer still FAILS, erratic with resolution; table and EOS chain ruled out; refusal kept
 
 - Cap fix (dispatcher, commit bc18f7e): neutral_constraint_mod.f90 new
