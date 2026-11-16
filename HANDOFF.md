@@ -1,5 +1,62 @@
 # Development handoff
 
+## 2026-11-15 — LANDED 4b2c462: single run-time polytropic EOS tail, shared by every consumer; enthalpy floor and tidal junction term removed
+
+Lane (Codex sol high, brief_eos_tail_sol_20261115.md, two runs in detached
+worktree /Users/horay/ptmp/GRASS.wt/eos_tail, pruned), squash 4b2c462 on dev
+(33 files). Owner rulings applied: tail only (no floor mode), computed by the
+loader at run time, shared codebase-wide. Records: records/eos/eos_tail*.md
+(inventory 336 matches, results), wolfram/egal_eos_tail.wl (15 exact zeros).
+What changed:
+- src/core/eos_mod.f90: below the first table row p = K n^Gamma,
+  e = a n + p/(Gamma-1), h = a + Gamma/(Gamma-1) K n^(Gamma-1); Gamma, K, a from
+  the first rows; p, n, h, Gamma continuous; e = n h - p. One body
+  `eos_tail_state` behind all public evaluators, inverses, the AD dual, and the
+  surface limits of (e+p)/c_s^2 and n/c_s^2 (0 for Gamma < 2, finite at
+  Gamma = 2). `enthalpy_min` = log(a) = true surface (p = 0). loadEos refuses:
+  phase transition in the first rows, Gamma <= 1, Gamma > 2, a <= 0.
+- Floor devices removed (P_SURFACE/E_SURFACE cutoffs as floors, artificial
+  exterior energy, consumer clamps); TOV stops at p > 0 (sphere_mod).
+- Tidal junction correction y - 4 pi R^3 e/M deleted (sphere_mod): identically
+  zero with the tail; TOV C/k2 rows byte-identical with and without.
+- brent_core: optional tighter tolerance, default arithmetic unchanged.
+- No parameter added; tests/CI/para_panel.f90 unchanged; owner's local panel
+  needs nothing. Main-checkout build dirs are stale: rebuild.
+Evidence (lane unless marked):
+- Step 1 (selector, floor default): 3/3 floor outputs byte-identical to base
+  c304308 -> the refactor changed no floor arithmetic. Step 2: 3/3 outputs
+  byte-identical between step-1 tail mode and the tail-only tree.
+- Join jumps <= 2.9e-15; first law 2.2e-16; strict analytic polytrope 2.2e-16.
+  MPA1 table's own mismatch e1 vs n1 h1 - p1 = 6.66e-12: reported, table not
+  edited; inverse round trip inside the join cell 1.06e-11 (bar 2x mismatch).
+- Floor -> tail [M]: MPA1 rigid GR 401x41 M -1.794e-6, M_b -1.840e-6,
+  R_e +3.850e-6, Omega -3.550e-6, I -2.599e-7; TOV k2 -5.560e-5 and -4.153e-4
+  (the removed junction term was 6.385e-5 and 4.705e-4 of y: the dispatcher's
+  earlier "1e-11" estimate was wrong, the TOV route stopped at a pressure
+  cutoff, not the table floor); static tide k2 3.4e-9; m=0 radial/rotating
+  roots +1.4e-10/-4.5e-9; relativistic f-mode fixtures <= 2.4e-11; ST uniform
+  M -2.16e-6. Five references re-pinned, max shift 5.833e-5.
+- Newtonian neutral fixture (eps_bar 1e-8): residual at the old axis ratio
+  1.2e-8 -> 1.1e-4, lane STOP as unattributed. DISPATCHER attribution, 6 runs
+  (records/eos/eos_tail_results.md, last section): d lambda/d axis_ratio
+  -1.0335e10 (floor) vs -1.0344e10 (tail); root moved 0.6844775902 ->
+  0.6845131 (+5.2e-5), residual there 3.3e-8. Background change (old floor was
+  1.6e-5 of the central density there), operator unchanged. Fixture re-pinned.
+- Final tree (worktree = dev tip abbd87a merged): ctest 43/43, 147 s, 853 MB,
+  0 swaps (dispatcher run).
+Dispatcher audit limits: read `eos_tail_state` and the diff stat, ran the
+Newtonian attribution and the final suite; did NOT rerun the byte-equality
+proofs, the Wolfram script, or review the 395-line src diff line by line.
+Static-tide half-weight surface response kept: multiplies zero for Gamma < 2,
+still needed at Gamma = 2.
+UNVERIFIED: disk equilibrium with the tail; restart files written before this
+commit (floor-era p, e); higher derivatives on the tail; tables other than
+MPA1 and N=1; independent ST accuracy.
+Consequence for the full-GR QNM design: the zero-density surface requirement
+(fullgr_design.md Q6 item 1) is now met by the code's EOS for Gamma <= 2;
+surface exponent N = 1/(Gamma-1) (MPA1 ~1.71). B2's other hypotheses (nonzero
+gravity, regular force/metric jets) remain per background.
+
 ## 2026-11-15 — m=0 neutral eigenfunction at the roots is nodeless, 99.7 % l=0, with delta Omega uniform to 1.5 % (axis 0.80); step 3 FUNDED, stage 3a (nonrotating radial frequencies) in acceptance
 
 - Mode shape [M], dispatcher, 401x41, trials (5,3), N=1 K=100, registered
