@@ -1,0 +1,3 @@
+# Disposable lane M; start HEAD f8f3973bcc4a8968438f3bf4ca9156b0da338a9d; inputs/SHA256 in inventory.log; M2 exact profile source; fluid nodes energy>0; 5-point baseline, 3-point check; real omega only.
+"model"	"max_abs_profile_change"	"R_physical"	"R_zero_drag"	"band_m0_lo_physical"	"band_m0_hi_physical"	"band_m0_lo_wrong"	"band_m0_hi_wrong"
+"N1-neutral"	1.2407920477512353	1.6430437901413937	2.000000000000003	-1.6430437901413937	1.6430437901413937	-2.000000000000003	2.000000000000003
