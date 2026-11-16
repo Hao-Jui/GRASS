@@ -49,6 +49,15 @@ TimeConstrained[
  reversal=DiagonalMatrix[{-1,1,1,-1}];
  exact["A2_CIRCULAR_REVERSAL",reversal.g.reversal-g];
  exact["A2_PAIRING_SYMMETRY",reversal.gInverse-Transpose[reversal.gInverse]];
+ (* A1 source falloff discriminator: the null-phase K(c) map is injective.
+    Vacuum reduced metric wave form and differentiated B4 are cited inputs. *)
+ minkowski=DiagonalMatrix[{-1,1,1,1}];nullPhase={1,0,0,-1};
+ sourceAmplitude=Array[sourceCovector,4];
+ phaseK=(Outer[Times,nullPhase,sourceAmplitude]+Outer[Times,sourceAmplitude,nullPhase]-
+  minkowski((minkowski.nullPhase).sourceAmplitude))/2;
+ selectedK={phaseK[[1,1]],phaseK[[1,2]],phaseK[[1,3]],phaseK[[2,2]]};
+ exact["A1_OUTGOING_SOURCE_INJECTION",Det[Table[D[selectedK[[a]],sourceAmplitude[[b]]],
+  {a,4},{b,4}]]-1/8];
  boutOne=ampOne Exp[-I omega rstar];boutTwo=ampTwo Exp[-I omega rstar];
  exact["A2_BILINEAR_OUTGOING_FLUX",boutOne D[boutTwo,rstar]-D[boutOne,rstar]boutTwo];
  Print["A2=PASS; partner (-omega,-m), SAME radial phase; no conjugation"];
@@ -165,8 +174,7 @@ TimeConstrained[
  ClearSystemCache[],1200,Print["A5=TIMEOUT"];Exit[124]];
 
 TimeConstrained[
- Print["A6_COMPONENT=fluid_diagnostic BEGIN"];
- exact["A6_PURE_GAUGE_LAGRANGIAN_PRESSURE",zz dpOverH-zz dpOverH];
+ Print["A6_COMPONENT=fluid_diagnostic: Delta p/H=0 ASSUMED (lane G), G1 invariant"];
  (* Existing B4 TT diagnostic: a pure outgoing gauge has n_(i a_j).
    Choose the radial direction as third axis, permitted pointwise by SO(3). *)
  ttProjector=DiagonalMatrix[{1,1,0}];normal={0,0,1};gaugeAmplitude={ax,ay,az};

@@ -175,6 +175,17 @@ nonsymmetric reduced pairing, or nonzero same-phase leading Wronskian.
 All are zero; full-domain Fredholm duality is still an explicit assumption.
 Functions added in A2: none; L1/derivative/import/checker bodies are reused.
 
+A1 source refinement (same domain): `ASSUMED (lane E/G)` vacuum reduced metric
+wave form and `ASSUMED (lane B)` differentiated outgoing expansion imply
+`M[h]=O(e^(-i omega R_*) R^-3)` in asymptotic Cartesian components (logarithms
+allowed). For an ungauged physical solution, `K(C)=-M[h]`. The leading
+null-phase map `c -> k_(a c_b)-eta_ab k.c/2` is injective: the minor
+`(tt,tX,tY,XX)` has determinant1/8 for `k=(1,0,0,-1)`.
+The script checks that minor exactly. Since omega!=0, successively the R^-1
+and R^-2 coefficients of C vanish; C starts at outgoing R^-3. Thus the
+physical source has the natural decay of L1 acting on an outgoing 1/R vector.
+This addresses the RHS issue; it does not establish Range(L1) at resonances.
+
 ## A4 — flat known answer before A3: PASS, every ell
 
 In Minkowski Cartesian components, L1 is four independent scalar
