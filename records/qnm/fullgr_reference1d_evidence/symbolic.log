@@ -1,0 +1,26 @@
+SECTION=symbolic KERNEL_PID=91098
+R1_IMPORTED_LINEAR_ROWS=InputForm[{0, 0, 0, 0}]
+ZERILLI_FIRST_JET=InputForm[0]
+ZERILLI_VACUUM_EQUATION=InputForm[0]
+OUTGOING_POLYNOMIAL_IMPORT=InputForm[0]
+R1=PASS
+SECTION_SECONDS=0.318011`5.953987135985681
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 4 GiB)
+        2.03 real         0.04 user         0.04 sys
+            93863936  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10178  page reclaims
+                 220  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   7  messages sent
+                   4  messages received
+                   7  signals received
+                 390  voluntary context switches
+                 283  involuntary context switches
+            23324605  instructions retired
+            11932352  cycles elapsed
+             1933768  peak memory footprint
