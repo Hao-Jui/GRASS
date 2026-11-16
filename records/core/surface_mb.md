@@ -1,20 +1,17 @@
 # Surface-truncated baryon-mass quadrature in mass_radius
 
-Date 2026-11-15. Brief `~/.celephais/briefs/brief_surface_mb_opus_20261115.md` with its
-continuation (concerns 1-6 answered; refusal rule changed to >= 4 fluid nodes). Owner ruling:
-surface-truncated M_b integral everywhere, including analysis_mod. Start HEAD 9a7d910 (acceptance
-read at b05936c; only docs commits in between). Lane commits: 5a41d5a (analysis change), this
-record, then test de-duplication and reference re-pin (below as they land).
+Date 2026-11-15. Brief `~/.celephais/briefs/brief_surface_mb_opus_20261115.md`, continuations 1
+(concerns answered; refusal at < 4 fluid nodes) and 2 (owner: same rule for the matter part of M,
+M_p, J, T). Start HEAD 9a7d910 (acceptance read at b05936c; docs commits only between). Commits:
+5a41d5a M_b per ray; ad3150d test de-duplication; 589d984 M, M_p, J, T per ray; 650e8c5 re-pin;
+f272547, 578146f, 610d31a, e746d04 and the last one: this record.
 
 ## Design as built
 
 `src/core/analysis_mod.f90`.
-- `mass_radius`: the 8-column mu stage is unchanged; its columns 2 (baryon) and 6 (masked baryon,
-  mass_s) are kept per node in `baryon_integrand(SDIV,MDIV,2)`, multiplied by `mass_weight`, and
-  integrated ray by ray by `surface_truncated_integrals`, then over mu by `integrate_profiles`
-  (Lobatto weights). The s-stage of M, M_p, J, T keeps the full-grid d01gaf rule on the same
-  columns (only re-indexed 1..5; d01gaf runs per column, toolkit_mod.f90:313-318).
-  `mu_results(2)` and `(6)` are still computed and no longer used.
+- `mass_radius` at 5a41d5a: mu-stage columns 2 (baryon) and 6 (masked baryon, mass_s) kept per
+  node, weighted, integrated per ray, then over mu (Lobatto); M, M_p, J, T unchanged. Final form
+  (589d984) in the extension section below.
 - `surface_truncated_integrals(values, fluid, results)` (new, module level). Per ray j: k = number
   of fluid nodes (rho_0 > 0); error stop if k < 4, or if the fluid nodes are not 1..k with a node
   beyond. The enthalpy minus enthalpy_min on the last n_fit = min(k,9) fluid nodes is interpolated
@@ -66,16 +63,9 @@ the same kink, spin_workspace_mod.f90:60); not attributed further.
 
 ## Check 2: rotating order, uniform, axis 0.8, same EOS and e_c (once; reported)
 
-| SDIV x MDIV | old M_b | new M_b | new - old (rel) | M |
-| --- | --- | --- | --- | --- |
-| 201 x 21 | 1.929884384362050 | 1.929932032374735 | 4.76e-5 (2.5e-5) | 1.758439635669835 |
-| 401 x 41 | 1.929600736817387 | 1.929600626313082 | -1.11e-7 (-5.7e-8) | 1.758191150041902 |
-| 801 x 81 | 1.929583921168008 | 1.929583529204022 | -3.92e-7 (-2.0e-7) | 1.758176623786333 |
-Resolution differences: new -3.314e-4, -1.710e-5 (ratio 19.4); old -2.836e-4, -1.682e-5 (16.9);
-M -2.485e-4, -1.453e-5 (17.1). Rotating rays have their surface at different cell phases, so the
-old O(h^2) terms partly cancel over rays at 401 and 801; the rule change is 2.5e-5 at 201 x 21
-and <= 2e-7 above. With M at ratio 17 the fields here are not O(h^2)-limited. Two differences;
-no order claimed.
+Old and new M_b and M at (201,21), (401,41), (801,81): table in "Check 2 (extended)" below (M_b
+values identical at 5a41d5a and 589d984). Rotating rays meet the surface at different cell phases,
+so the old O(h^2) terms partly cancel over rays: rule change 2.5e-5 at 201 x 21, <= 2e-7 above.
 
 ## Edge cases (once each)
 
@@ -250,4 +240,13 @@ Check 9, first law |dM/dh - (h/u^t) dM_b/dh| / |dM/dh| (RADIAL_FIRST_LAW, E = h/
 | 2.0e15 | 5.64e-5 | 2.15e-4 | 3.92e-6 |
 | 2.6e15 (near the maximum, dM/dh = -4.27e-3) | 2.73e-3 | 1.70e-2 | 5.38e-4 |
 | 3.2e15 | 2.83e-5 | 2.99e-4 | 1.94e-5 |
-Cost of the 4' rows: <= 61 s wall, peak RSS 801 MB, 0 swaps.
+Cost of the 4' rows: <= 62 s wall, peak RSS 795 MB, 0 swaps.
+
+## Not acted on; cleanup
+
+- donutization_number's enclosed M_b(R) (spin_integration_mod.f90:649-669) sums the same baryon
+  integrand with full-grid d01gaf cell weights: untouched (ruling 6). radial_neutral_mod.f90:209
+  keeps its node truncation (identical node set on nonrotating rays). Integration rows write sacra
+  initial data to an absolute path outside the repo (spin_integration_mod.f90:672-694).
+- Deleted at the end: build-surface/ (ref, new, instr build trees and logs, 29 MB); driver, logs
+  and run directories stayed in the session scratchpad (disposable, not tracked).
