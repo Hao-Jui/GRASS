@@ -102,6 +102,7 @@ SOURCES := \
   $(SRC_QNM)/qnm_mode_mod.f90 \
   $(SRC_QNM)/potential/potential_closure_mod.f90 \
   $(SRC_QNM)/potential/potential_qnm_mod.f90 \
+  $(SRC_QNM)/quasiradial/displacement_qnm_mod.f90 \
   $(SRC_CORE)/shoot_solver_2d_mod.f90 \
   $(SRC_CORE)/shoot_solver_1d_hc_mod.f90 \
   $(SRC_CORE)/shoot_solver_1d_r_ratio_mod.f90 \
