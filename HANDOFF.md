@@ -1,5 +1,35 @@
 # Development handoff
 
+## 2026-11-16 — Owner rulings: strongly damped w-modes are OUT of scope; layout alignment authorised now
+
+- Owner: "strongly damped w-modes are currently not in the scope." Consequences:
+  the factored outgoing phase chi = (1-s) exp(-i omega phi) is kept for weakly
+  damped modes (f, p); its failure at Im omega r_e ~ 1 (lane 2 G-INC: rcond
+  9.5e-17) is a recorded limit, not a defect to design around; the Chebyshev
+  exterior fallback is NOT designed. Plan stage 3 (records/qnm/
+  fullgr_solver_plan_2.md:60-96) loses its w-mode deliverable and the
+  "deciding test" of P4; the device's admissible damping range is to be
+  reported by lane 3 (rcond versus Im omega r_e), not barred. Reopening
+  condition: a w-mode or other mode with Im omega r_e >~ 0.1-1 becomes a
+  target.
+- 1-D reference lane: the orphaned w-mode root search (PIDs 77923-77925, 77937,
+  the dead lane's own watchdog run) was stopped by the dispatcher by PID; its
+  partial log records/qnm/fullgr_reference1d_evidence/wmode.log is untracked
+  and has no certified root (last iterate omega M ~ 0.494 + 0.267i, residual
+  2.5e-4): not a result. Lane relaunched for the remaining f-mode checks only
+  (second exterior route, incoming wrong variant, M and R report).
+- Owner: "Yes, align now" — architecture review changes C2 (move the shared
+  grid, angular, field_jets, band-solve, surface-quadrature bodies verbatim
+  out of stationary_f_mode_mod into one module), C3 (`polytrope_table` to a
+  low-level module; radial_qnm_mod stops importing neutral_constraint_mod) and
+  R1 (role statements in two headers). Lane: Opus, detached worktree
+  /Users/horay/ptmp/GRASS.wt/align, brief_perturbation_layout_opus_20261116.md.
+  Proposed home src/perturbation/perturbation_grid_mod.f90 (dispatcher's
+  proposal; owner has not ruled on the name). Byte rows decide; a byte
+  difference stops for the owner. C4 (split `stationary_point`) and renames
+  stay deferred. NOTE for the m=0 session: C3 touches
+  src/qnm/quasiradial/radial_qnm_mod.f90:11 and neutral_constraint_mod.f90.
+
 ## 2026-11-16 — LANDED 8d0f976: full-GR QNM lanes 1-2 (pointwise metric rows, IL potential closure, tensor grid); owner ruling: keep both Q bodies, equivalence barred
 
 Owner: "Yes, keep both" — the IL closed-form Q (src/qnm/potential/
