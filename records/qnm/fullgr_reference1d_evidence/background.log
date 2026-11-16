@@ -39,3 +39,18 @@ OTHER_HEADERS=
 ["RESTART", "Res/res.rst", "GRASSRST01", [1, 64, 10, 201, 21, 1], [0.3201108967620081, 0.7999999999523545, 0.7, 0.7852071123024384, 0.7852071123024384]]
 ["RESTART", "Res/uniform.rst", "GRASSRST01", [1, 64, 10, 801, 41, 1], [0.2815407594685739, 0.7476559973625145, 0.7472187190123782, 0.8685210239692535, 0.8685210239692535]]
 ["ARCHIVE_HEADER", "GRASSRST01", [1, 64, 10, 3201, 41, 1], [0.2043400922571378, 1.8955703463606755, 0.5747801791045859, 0.7732735945080903, 2.577578648360301]]
+Cont/neutral_rejected_candidate.dat:3:# EOS: neutral_N1_K100
+Cont/neutral_rejected_candidate.dat:6:# hc, r_ratio, Omega, mass, baryon_mass, T/|W|:    4.061717607593812E-01   8.073830813946442E-01   7.166141354562136E-01   3.479822626898764E+33   3.817761891542956E+33   4.662850412052553E-02
+Cont/neutral_rejected_candidate.dat:10:# EOS floor / central energy density:    5.168613117179321E-13
+Cont/neutral_fixed_mass.dat:3:# EOS: neutral_N1_K100
+Cont/neutral_fixed_mass.dat:6:# hc, r_ratio, Omega, mass, baryon_mass, T/|W|:    4.059591130353495E-01   8.077082120019917E-01   7.157862818103445E-01   3.479822701610709E+33   3.817810461411235E+33   4.653275307729106E-02
+Cont/neutral_fixed_mass.dat:12:# EOS floor / central energy density:    5.172567572021394E-13
+Cont/neutral_weighted_normalization.dat:3:# EOS: neutral_N1_K100
+Cont/neutral_weighted_normalization.dat:6:# hc, r_ratio, Omega, mass, baryon_mass, T/|W|:    4.293308094920285E-01   7.300000000000000E-01   8.490267865558521E-01   3.605206030723124E+33   3.959175301534269E+33   6.409568182088304E-02
+Cont/neutral_weighted_normalization.dat:12:# EOS floor / central energy density:    4.762657264873932E-13
+Cont/neutral_relativistic.dat:3:# EOS: neutral_N1_K100
+Cont/neutral_relativistic.dat:6:# hc, r_ratio, Omega, mass, baryon_mass, T/|W|:    4.293308094988068E-01   8.113479243000000E-01   7.340187325341733E-01   3.485652275050759E+33   3.826813191862995E+33   4.543006694110049E-02
+Cont/neutral_relativistic.dat:12:# EOS floor / central energy density:    0.000000000000000E+00
+Cont/neutral_newtonian.dat:3:# EOS: neutral_N1_K100
+Cont/neutral_newtonian.dat:6:# hc, r_ratio, Omega, mass, baryon_mass, T/|W|:    1.999999979754236E-08   6.844775902000000E-01   1.665045773194916E-04   6.309806105990933E+26   6.309806175399932E+26   7.968090922553861E-02
+Cont/neutral_newtonian.dat:12:# EOS floor / central energy density:    1.619303470000265E-05

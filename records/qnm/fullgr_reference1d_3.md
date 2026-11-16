@@ -163,3 +163,41 @@ BH root Momega=0.3736716844180418357934920+
 The separate printed literature anchor remains UNVERIFIED-FROM-MEMORY;
 about16 significant digits of agreement, not an offline literature check.
 Run cost/peak remain56.70 s,404 MiB tree,0 swaps (record_2:85–90).
+
+## R3 section limit and continuation plan
+
+PID10253 timed out, not a completed R3: crosscheck.log `SECTION_TIMEOUT`,
+exit3,1201.28 s wall,1202.75 s user,13.85 s sys, tree286 MiB,
+launcher297074688 B,0 swaps. Owned process tree absent after completion;
+foreign PID2582 untouched. Eight realMatch evaluations completed, each
+with interior/exterior coverage assertions. No NDSolve convergence warning.
+Candidates: failed integration/precision versus full root solve exceeding
+the section allowance. Discriminator: every completed solve passed coverage
+and precision guards, then the explicit1200 s TimeConstrained fallback
+at `wolfram/egal_fullgr_reference1d.wl:377–378` returned exit3. The limiting
+step is repeated~140 s interior evaluation, not an established precision
+or convergence floor. No R3 pass is inferred from this timeout.
+
+Minimum completed mismatch occurred at crosscheck.log:86:
+wM=0.10859176571913221771566351434901804508+
+0.00005344946577726946244713499513030905i;
+residual=0.0001127177890262783+0.0001487579081709636i.
+Use that evaluated point as the next initial guess, not as a reference root.
+This is the cheapest remaining observation that can change the R3 decision:
+continue the incomplete root solve from its best measured point. Same
+realMatch, solveRoot, WP45/goal19, far1000M, order40 and section1200 s;
+no R0 setting or equation changes. No new function. Second initial point
+continues to use solveRoot's existing1e-4 relative displacement.
+
+Warning discriminator resolved for the displayed precw messages:
+TOV boundary minimum54.5228787453 digits versus WP55, goal30
+(starBackground boundary arithmetic, script:119–127); interior boundary
+minimum44.69 digits versus WP45, goal19 (centreExpression/initial, :143–159).
+No machine-precision boundary input. All per-evaluation guard assertions
+passed. Thus these warnings indicate loss of fractions of guard digits,
+not demonstrated loss of the requested integration accuracy. R3 agreement
+still must pass before the route is trusted; no warning suppression added.
+
+R5 supplementary metadata command, appended to background.log:
+`rg -n '^# (EOS|hc,)' Cont/neutral*.dat >> records/qnm/fullgr_reference1d_evidence/background.log`.
+All five neutral_N1_K100 headers have nonzero Omega and r_ratio<1.

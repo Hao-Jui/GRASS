@@ -117,6 +117,10 @@ tovRates=Function[{rr,mm,eta},Evaluate[({m'[R],-np}/.tovFirst)/.
 starBackground[wp_Integer,goal_Integer] := Module[{ec=2*10^15 densityUnit,
  pc,hc,rmin=N[10^-7,wp],sol,ms,hs,radius,mass,ns,r},
  pc=100((-1+Sqrt[1+400ec])/200)^2;hc=Log[1+200Sqrt[pc/100]];
+ If[section==="crosscheck",
+  precisions=Precision/@{rmin,N[4 Pi ec rmin^3/3,wp],N[hc-2 Pi(ec/3+pc)rmin^2,wp]};
+  show["R3_TOV_BOUNDARY_PRECISIONS",precisions];
+  assert["R3_TOV_GUARD_PRECISION",Min[precisions]>goal+5]];
  sol=NDSolveValue[{ms'[r]==tovRates[r,ms[r],hs[r]][[1]],
   hs'[r]==tovRates[r,ms[r],hs[r]][[2]],
   ms[rmin]==N[4 Pi ec rmin^3/3,wp],
@@ -146,6 +150,10 @@ interior[w_?NumericQ,bg_Association,wp_Integer,goal_Integer,cut_,centre_] := Mod
  assert["BACKGROUND_COVERS_INTERIOR",begin>=Max[ms["Domain"][[1,1]],hs["Domain"][[1,1]]]&&
   end<=Min[ms["Domain"][[1,2]],hs["Domain"][[1,2]]]];
  initial=Flatten[centreExpression/.{ec->bg["ec"],pc->bg["pc"],nuc->nu0,om->freq}];
+ If[section==="crosscheck",
+  precisions=Precision/@Join[{w,freq,begin,end},initial];
+  show["R3_INTERIOR_INPUT_PRECISIONS",precisions];
+  assert["R3_INTERIOR_GUARD_PRECISION",Min[precisions]>goal+5]];
  rate[rad_?NumericQ,v_]:=Module[{eta=hs[rad]},Flatten[
    matrix[rad,ms[rad],pressure[eta],energy[eta],sound[eta],bg["nus"]-eta,freq].Partition[v,2]]];
  sol=NDSolveValue[{y'[r]==rate[r,y[r]],y[begin]==initial},y,{r,begin,end},
@@ -351,7 +359,11 @@ outcome=TimeConstrained[Switch[section,
  "crosscheck",
  bg=starBackground[55,30];reference=readRoot["f"];c=configs[[-1]];
  Print["PROGRESS=R3 outward real-radius direct series match"];
- guess=reference(1+1/10000);show["R3_SHIFTED_INITIAL_GUESS",guess];
+ (* Resume the smallest completed real-route residual from PID10253;
+    it is an uncertified iterate, not the saved contour reference. *)
+ guess=0.10859176571913221771566351434901804508`40+
+   0.00005344946577726946244713499513030905`40 I;
+ show["R3_RESUMED_INITIAL_GUESS",guess];
  other=solveRoot[Function[{frequency},realMatch[frequency,bg,c]],guess,c[[2]]];
  show["R3_F_REAL_ROUTE_ROOT",other];
  show["R3_F_COMPONENT_RELATIVE",{Abs[Re[other]/Re[reference]-1],Abs[Im[other]/Im[reference]-1]}];
