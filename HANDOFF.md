@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-15 — Owner ruling: per-ray surface rule extended to the matter part of M, M_p, J, T; scalar parts stay full-grid
+
+Same lane and brief (brief_surface_mb_opus_20261115.md, continuation 2), sent
+while the M_b change was executing; nothing landed yet. M: matter terms
+(analysis_mod.f90:88-91) per-ray, scalar potential term - vphi/(2 pi) full
+grid (it fills the exterior in ST; exactly 0 in GR). M_p: matter column
+per-ray, scalar-field energy columns full grid. J, T per-ray. Reach: every
+printed global derived from M, M_p, J, T moves in all references; rows that
+shoot on a goal move entirely; fields of non-shooting rows must stay
+byte-equal. Not covered: the solver's Green-function source integrals
+(spin_workspace_mod.f90:60) keep the full-grid rule, so the fields stay
+O(h^2). Main code has no fixed-axis-ratio m=0 neutral driver: the scan
+lives in tests/neutral/test_m0_rotating.f90:102 (brent on lambda_F in h_c);
+production reaches m=0 only through SHOOT_2D + FIX2="neutral"
+(shoot_solver_2d_mod.f90:227), finish path unexercised.
+
 ## 2026-11-15 — Owner ruling: end state uses only the tailed EOS; floor mode is transitional
 
 Owner: "at the end, we will only use processed, tailed EOS." Consequences for
