@@ -1,0 +1,5 @@
+# Disposable lane M; start HEAD f8f3973bcc4a8968438f3bf4ca9156b0da338a9d; inputs/SHA256 in inventory.log; M2 exact profile source; fluid nodes energy>0; 5-point baseline, 3-point check; real omega only.
+"model"	"ns"	"nmu"	"spwr"	"r_e_km"	"e_c_g_cm3"	"axis_ratio"	"Omega_rad_s"	"rigid_relative_range"	"scalar_max"	"v2_reconstruction_defect"	"fluid_nodes"	"sha256"
+"N1-neutral"	401	41	1	10.254614068546825	2.099668198624053e15	0.8113479243	5996.569168841708	0.	0.	8.457430326347382e-7	7865	"eaf7b93cbb80a46ca9f20098611a627848d114f9abd82e285added22adcfa741"
+"N1-oblate"	801	41	1	15.154880866375	7.99999999998684e14	0.7	4732.9297556929	0.	0.	6.320759126932085e-7	15125	"9ad066d46415273627a3c325f821c4539df869366b533bff81d649c9b09c3d59"
+"MPA1"	401	41	1	10.2013857642435	7.99999999835124e14	0.95	2723.0559656174	0.	0.	9.384152482860841e-10	8134	"10c0fed8d52f895045189ac5b2d707d3f5cd8f3a4b9f6bb42adbac3c25e3a376"

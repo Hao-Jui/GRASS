@@ -1,0 +1,39 @@
+EVIDENCE_START=Sun 15 Nov 2026 21:02:16 KERNEL_PID=37160
+MODEL=N1-neutral BEGIN bytes=1318890
+SPEED_DIAGNOSTIC N1-neutral abs_defect=8.457430326347382*^-7 reconstructed_over_stored_range={0.9999894701906311, 1.0000040622401507}
+PROFILE N1-neutral physical points=5 min=0.7591948162410079 max=1.6430437901413937 max_at={180, 41}
+PROFILE N1-neutral zero_drag points=5 min=0.8483302377730056 max=2.000000000000003 max_at={1, 23}
+PROFILE N1-neutral physical points=3 min=0.7591974076311977 max=1.6430437901413937 max_at={180, 41}
+MODEL=N1-neutral PASS peak_kernel_bytes=79392752
+MODEL=N1-oblate BEGIN bytes=11560183
+SPEED_DIAGNOSTIC N1-oblate abs_defect=6.320759126932085*^-7 reconstructed_over_stored_range={0.9999921842647224, 0.9999977413364133}
+PROFILE N1-oblate physical points=5 min=1.1309270053662013 max=1.7308552801680084 max_at={330, 41}
+PROFILE N1-oblate physical points=3 min=1.130927687057154 max=1.7308552801680084 max_at={330, 41}
+MODEL=N1-oblate PASS peak_kernel_bytes=170859912
+MODEL=MPA1 BEGIN bytes=5787383
+SPEED_DIAGNOSTIC MPA1 abs_defect=9.384152482860841*^-10 reconstructed_over_stored_range={1.0000000593472071, 1.0000001243026806}
+PROFILE MPA1 physical points=5 min=1.0535498572823372 max=1.6870405473352015 max_at={195, 41}
+PROFILE MPA1 physical points=3 min=1.0535513238908492 max=1.6870405473352015 max_at={195, 41}
+MODEL=MPA1 PASS peak_kernel_bytes=170859912
+EOS=neutral_N1_K100 floor_logh=3.2396309999994752395491921`12.*^-13 N_H_endpoint=1.189431491384579 N_Gamma_endpoint=0.9999999999997722
+EOS=MPA1 floor_logh=1.04364945539771766608168389732318`12.*^-6 N_H_endpoint=1.7176168915542989 N_Gamma_endpoint=1.7115979366891265
+EVIDENCE=PASS elapsed_s=1.547742 kernel_cpu_s=2.386186 peak_kernel_bytes=170859912 KERNEL_PID=37160
+wolfram_run: exit=0 peak tree RSS 226 MiB (cap 4 GiB)
+        4.06 real         0.05 user         0.07 sys
+            93831168  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               12520  page reclaims
+                 256  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   9  messages sent
+                   5  messages received
+                  11  signals received
+                 434  voluntary context switches
+                 492  involuntary context switches
+            27488490  instructions retired
+            17385466  cycles elapsed
+             1933768  peak memory footprint

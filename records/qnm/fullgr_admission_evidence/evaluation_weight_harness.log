@@ -1,0 +1,42 @@
+EVIDENCE_START=Sun 15 Nov 2026 21:01:51 KERNEL_PID=36937
+MODEL=N1-neutral BEGIN bytes=1318890
+SPEED_DIAGNOSTIC N1-neutral abs_defect=8.457430326347382*^-7 reconstructed_over_stored_range={0.9999894701906311, 1.0000040622401507}
+
+                                         0
+Power::indet: Indeterminate expression 0.  encountered.
+
+LinearSolve::mindet: Input matrix contains an indeterminate entry.
+
+LinearSolve::mindet: Input matrix contains an indeterminate entry.
+
+                                         0
+Power::indet: Indeterminate expression 0.  encountered.
+
+LinearSolve::mindet: Input matrix contains an indeterminate entry.
+
+General::stop: Further output of LinearSolve::mindet will be suppressed during this calculation.
+
+                                         0
+Power::indet: Indeterminate expression 0.  encountered.
+
+General::stop: Further output of Power::indet will be suppressed during this calculation.
+PROFILE=REFUSE invalid
+wolfram_run: exit=2 peak tree RSS 0 MiB (cap 4 GiB)
+        2.03 real         1.43 user         0.13 sys
+           215990272  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               25718  page reclaims
+                 337  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  15  messages sent
+                  10  messages received
+                   8  signals received
+                 630  voluntary context switches
+                1222  involuntary context switches
+            23797957  instructions retired
+            12662353  cycles elapsed
+             1933768  peak memory footprint

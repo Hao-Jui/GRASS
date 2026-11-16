@@ -1,0 +1,22 @@
+EVIDENCE_START=Sun 15 Nov 2026 21:00:43 KERNEL_PID=36285
+MODEL=N1-neutral BEGIN bytes=1318890
+SPEED=REFUSE N1-neutral 8.457430326347382*^-7
+wolfram_run: exit=2 peak tree RSS 0 MiB (cap 4 GiB)
+        2.03 real         1.01 user         0.12 sys
+           190840832  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23892  page reclaims
+                 335  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  16  messages sent
+                  10  messages received
+                   8  signals received
+                 576  voluntary context switches
+                1513  involuntary context switches
+            23960579  instructions retired
+            16496999  cycles elapsed
+             1933768  peak memory footprint
