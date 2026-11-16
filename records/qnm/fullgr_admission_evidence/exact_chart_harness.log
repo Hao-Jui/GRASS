@@ -1,0 +1,38 @@
+ADMISSION_START=Sun 15 Nov 2026 20:48:16 KERNEL_PID=20588
+M1=BEGIN
+M1_NUMERATOR=InputForm[0]
+M1_REGULAR_NULL_SET=InputForm[(ar < 0 && bi == 0 && kap > Sqrt[ar^2]) || (ar > 0 && bi == 0 && kap > Sqrt[ar^2])]
+M1_KAPPA_ZERO=InputForm[0]
+M1_POLES_KAPPA_POSITIVE=InputForm[{{ss -> 0}, {ss -> -kap}, {ss -> kap}}]
+M1_POLE_ZERO_RESIDUE=InputForm[0]
+M1_POLE_PLUS_RESIDUE=InputForm[0]
+M1_POLE_MINUS_RESIDUE=InputForm[0]
+M1_DISTANCE_STATIONARY=InputForm[0]
+M1_DISTANCE_CONVEX=InputForm[0]
+M1_NEAR_REAL_SCALE=InputForm[0]
+M1_IMAGINARY_AXIS_SCALE=InputForm[0]
+M1_ENDPOINT_SCALE=InputForm[0]
+M1=PASS
+M2=BEGIN
+M2_NORMALISATION=InputForm[0]
+M2_RIGID_BODY_REGRESSION=InputForm[{0, ((-(r*Sqrt[aaF[r, theta]*bbF[r, theta]]*ccF[r, theta]) + Sqrt[r^2*aaF[r, theta]*bbF[r, theta]*ccF[r, theta]^2])*(aaF[r, theta]*(-rotation + wdF[r, theta])*Derivative[0, 1][bbF][r, theta] + bbF[r, theta]^2*(rotation - wdF[r, theta])^2*Derivative[0, 1][wdF][r, theta] + bbF[r, theta]*((rotation - wdF[r, theta])*Derivative[0, 1][aaF][r, theta] + aaF[r, theta]*Derivative[0, 1][wdF][r, theta])))/(r^2*aaF[r, theta]*bbF[r, theta]*ccF[r, theta]^2*(aaF[r, theta] - bbF[r, theta]*(rotation - wdF[r, theta])^2)), ((r*Sqrt[aaF[r, theta]*bbF[r, theta]]*ccF[r, theta] - Sqrt[r^2*aaF[r, theta]*bbF[r, theta]*ccF[r, theta]^2])*(aaF[r, theta]*(-rotation + wdF[r, theta])*Derivative[1, 0][bbF][r, theta] + bbF[r, theta]^2*(rotation - wdF[r, theta])^2*Derivative[1, 0][wdF][r, theta] + bbF[r, theta]*((rotation - wdF[r, theta])*Derivative[1, 0][aaF][r, theta] + aaF[r, theta]*Derivative[1, 0][wdF][r, theta])))/(r^2*aaF[r, theta]*bbF[r, theta]*ccF[r, theta]^2*(aaF[r, theta] - bbF[r, theta]*(rotation - wdF[r, theta])^2)), 0}]
+IDENTITY=FAIL M2_RIGID_BODY_REGRESSION
+wolfram_run: exit=1 peak tree RSS 0 MiB (cap 4 GiB)
+        2.03 real         1.29 user         0.11 sys
+           279347200  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               34622  page reclaims
+                 353  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  17  messages sent
+                  10  messages received
+                   8  signals received
+                 736  voluntary context switches
+                1922  involuntary context switches
+            23255690  instructions retired
+            11816008  cycles elapsed
+             1933768  peak memory footprint

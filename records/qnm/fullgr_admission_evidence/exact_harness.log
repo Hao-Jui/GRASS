@@ -1,0 +1,27 @@
+ADMISSION_START=Sun 15 Nov 2026 20:47:45 KERNEL_PID=20315
+M1=BEGIN
+M1_NUMERATOR=InputForm[0]
+M1_REGULAR_NULL_SET=InputForm[(ar < 0 && bi == 0 && kap > Sqrt[ar^2]) || (ar > 0 && bi == 0 && kap > Sqrt[ar^2])]
+M1_KAPPA_ZERO=InputForm[0]
+M1_POLES_KAPPA_POSITIVE=InputForm[{{ss -> 0}, {ss -> -kap}, {ss -> kap}}]
+M1_POLE_ZERO_RESIDUE=InputForm[2*u]
+IDENTITY=FAIL M1_POLE_ZERO_RESIDUE
+wolfram_run: exit=1 peak tree RSS 0 MiB (cap 4 GiB)
+        2.02 real         1.10 user         0.11 sys
+           264634368  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               28108  page reclaims
+                 345  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  17  messages sent
+                  10  messages received
+                   8  signals received
+                 721  voluntary context switches
+                 790  involuntary context switches
+            23414415  instructions retired
+            12159146  cycles elapsed
+             1933768  peak memory footprint

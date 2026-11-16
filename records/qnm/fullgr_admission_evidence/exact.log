@@ -1,0 +1,50 @@
+ADMISSION_START=Sun 15 Nov 2026 20:48:54 KERNEL_PID=22015
+M1=BEGIN
+M1_NUMERATOR=InputForm[0]
+M1_REGULAR_NULL_SET=InputForm[(ar < 0 && bi == 0 && kap > Sqrt[ar^2]) || (ar > 0 && bi == 0 && kap > Sqrt[ar^2])]
+M1_KAPPA_ZERO=InputForm[0]
+M1_POLES_KAPPA_POSITIVE=InputForm[{{ss -> 0}, {ss -> -kap}, {ss -> kap}}]
+M1_POLE_ZERO_RESIDUE=InputForm[0]
+M1_POLE_PLUS_RESIDUE=InputForm[0]
+M1_POLE_MINUS_RESIDUE=InputForm[0]
+M1_DISTANCE_STATIONARY=InputForm[0]
+M1_DISTANCE_CONVEX=InputForm[0]
+M1_NEAR_REAL_SCALE=InputForm[0]
+M1_IMAGINARY_AXIS_SCALE=InputForm[0]
+M1_ENDPOINT_SCALE=InputForm[0]
+M1=PASS
+M2=BEGIN
+M2_NORMALISATION=InputForm[0]
+M2_RIGID_BODY_REGRESSION=InputForm[{0, 0, 0, 0}]
+M2_VORTICITY_COMPONENTS=InputForm[{0, 0, 0, 0}]
+M2_KAPPA_SQUARED=InputForm[0]
+M2_RHO_K_SQUARED=InputForm[0]
+M2_GRASS_REGULAR_FORM=InputForm[0]
+M2_GRASS_GAMMA=InputForm[0]
+M2_FLAT_RELATIVISTIC=InputForm[0]
+M2_NEWTONIAN_KNOWN_ANSWER=InputForm[0]
+M2_NEWTONIAN_RHO_K=2
+M2_SLOW_ISOTROPIC=InputForm[0]
+M2_SLOW_AREAL=InputForm[0]
+M2_SLOW_RHO_K_SQUARED=InputForm[4*(1 - f)^2*Cos[theta]^2 + ((-(fPrime*R) + 2*(1 - f)*(1 - nuPrime*R))^2*Sin[theta]^2)/E^(2*lambda)]
+M2=PASS
+ADMISSION_EXACT_GROUPS=21 PASS KERNEL_PID=22015
+wolfram_run: exit=0 peak tree RSS 296 MiB (cap 4 GiB)
+        4.05 real         0.04 user         0.05 sys
+            93700096  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               12600  page reclaims
+                 123  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   6  messages sent
+                   4  messages received
+                  11  signals received
+                 402  voluntary context switches
+                 338  involuntary context switches
+            27381456  instructions retired
+            14114790  cycles elapsed
+             1933768  peak memory footprint
