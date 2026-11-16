@@ -24,7 +24,16 @@
   run printed no final summary line (log ends after the guard check, no FAIL
   line): it ended with `ERROR STOP Neutral constraint unavailable` after the
   guard check, i.e. in the dispatch part of the test at (7,5); roots were
-  printed before it. Not diagnosed.
+  printed before it. Diagnosed: neutral_constraint_mod.f90:40 refuses
+  neutral_k_max > 3 (and j_max > 7), a bound written for the m>=2 enrichment
+  ((j_max+1, k_max+1) within 8 and 4); the direct m=0 solver accepts (7,5)
+  but the test's dispatch check (test_m0_rotating.f90:381-385) passes the
+  same sizes to the entry. Evidence: stderr has only the generic refusal
+  line, not the polytrope one; the (5,3) run, identical except (j,k),
+  passes the dispatch check. Harness mismatch of the scratch namelist, not
+  a solver failure. Consequence: production m=0 through FIX2="neutral" is
+  capped at k_max 3, and the m>=2 enrichment bound is applied to m=0
+  whether or not m=0 enrichment uses (j+1, k+1).
 - What stands, as measured: at axis 0.80 (T/|W| 0.048) the neutral root lies
   1e-4 to 2e-4 above the constant-J turning point; trial size moves it by
   3e-5; resolution moved the M_b-based offset 2.35e-4 -> 1.34e-4 and the
