@@ -1,5 +1,40 @@
 # Development handoff
 
+## 2026-11-16 — LANDED 77fbd87: shared perturbation grid bodies moved to src/perturbation; src/qnm no longer imports the neutral driver or entry module; byte-identical
+
+Lane (Opus, brief_perturbation_layout_opus_20261116.md, detached worktree
+pruned, 76 MB of builds deleted), squash 77fbd87 (12 files). Owner-authorised
+alignment (architecture review C2, C3, R1). Record: records/perturbation_layout.md.
+- New src/perturbation/perturbation_grid_mod.f90 (278 lines): `stationary_grid`,
+  `prepare_stationary_grid`, `angular_derivative_matrices`, `field_jets`,
+  `solve_band_system`, `surface_fitted_quadrature`, `uniform_background_enthalpy`
+  (now public). Names unchanged; bodies copied by line range.
+  `stationary_f_mode_mod` (1029 -> 765 lines) uses it and re-exports, so existing
+  callers are unchanged. `qnm_tensor_grid_mod` and tests/qnm/test_qnm_tensor_grid
+  use the new module directly.
+- `polytrope_table` now in src/neutral/neutral_result_mod.f90:22-25;
+  `radial_qnm_mod` dropped its import of `neutral_constraint_mod`; the inline
+  duplicate at axisymmetric_neutral_mod.f90:146 calls it.
+- Role statement (one comment line) at the head of radial_qnm_mod.f90 and
+  potential_closure_mod.f90.
+- True dependencies of the new module (the dispatcher's "-> core, tool" was
+  wrong): core ope_eq, regrid, eos; tool spectral_hub, toolkit,
+  lapack_interfaces, brent, ad; theory spin_updates (Bernoulli enthalpy);
+  para_mod; leaf neutral_result_mod. No cycle.
+- Evidence [M, lane; gfortran 15.2.0, -O3 -march=native]: 16 neutral/QNM
+  outputs byte-identical to a base build of d4c5819 (timings, backtrace
+  addresses, mktemp names masked), mode-file md5s unchanged; the feared
+  cross-file inlining effect did not occur; ctest 46/46, 183.5 s, 0.85 GB.
+  Dispatcher: confirmed no `use stationary_f_mode_mod|neutral_constraint_mod`
+  under src/qnm or tests/qnm, `solve_band_system` body identical to the
+  original lines, merged src/tests tree identical to the lane HEAD; did NOT
+  rerun the byte rows or the suite (dev drift since the lane's base is
+  docs-only). Makefile route not built.
+- NOT changed, still true: src/qnm depends on neutral solver modules through
+  radial_qnm_mod -> radial_neutral_mod, axisymmetric_fluid_rows_mod,
+  f_mode_continuation_mod, and every qnm module -> stationary_metric_mod.
+  Deferred: splitting `stationary_point` (review C4), renames.
+
 ## 2026-11-16 — Paper: sec:qr (quasi-radial modes) written from the general-frequency m=0 formulation; astra rotating-MPA1 diagnosis relaunched detached after two kills
 
 - Paper ~/ptmp/Manuscript/GRASS/main.tex, \section{Quasi-radial modes for
