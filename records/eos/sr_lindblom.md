@@ -40,7 +40,8 @@ eos/SLy_analytic_4000.dat: p = 1.6487e33 at e = 2.065e14).
   `gauss_legendre` / `integrate_at_gauss_nodes` (src/tool/spectral_hub_mod.f90:55, :218) and
   src/core/precision_mod.f90, compiled unmodified by the makefile, no copy.
 - Procedures added (nearest existing body): `adiabatic_index` (none; PWP_Read
-  `get_eos_parameters` is a piecewise selector), `solve_start` (bisection; src brent_mod not linked),
+  `get_eos_parameters` is a piecewise selector), `solve_start` (downward scan for the first Gamma = gamma_start crossing below p0, then bisection;
+  src brent_mod not linked),
   `advance`/`advance_span`/`build_table` (none), `validate_table`, `write_table` (PWP_Read
   `write_eos_table` piecewisepoly.F90:283: other quantities, 12-digit format cannot meet 1e-12),
   `check_table.F90` (reads the written file). Search: `rg "(subroutine|function) \w*(integr|quad|gauss|legendre|rk4|ode)\w*" src`.
@@ -93,9 +94,89 @@ eos/SLy_analytic_4000.dat: p = 1.6487e33 at e = 2.065e14).
 `cd eos/SR_Lindblom && make && ./spectral_eos && ./check_table ../SLy_SR.dat ../SLy_analytic_4000.dat`
 (0.14 s, 2.8 MB peak RSS under `/usr/bin/time -l`). Build products are ignored by .gitignore.
 
-## Limits
+## Limits (check_table also takes `name=<EOS>` and `ref=none`; see the database section below)
 - Not run: the GRASS loader on this table (join Gamma from the PCHIP end slope, `tail_a > 0`),
-  any stellar model, the paper's 5-coefficient fit (coefficients not tabulated), other EOS rows
-  (SLy only in `setup_spectral_eos`).
+  any stellar model, the paper's 5-coefficient fit (coefficients not tabulated). The other 33
+  database rows (below) are checked at generator level only, and only SLy has a reference table.
 - The n0 normalisation uses the printed h0 = 0.0314 (3 digits); SLy_analytic_4000 gives
   ln h = 0.0309 at p0. This rescales n and h by < 0.1 %; e, p, c_s^2 are unaffected.
+
+## Database: all 34 rows of Tables I and II (continuation, commit fc904ed)
+`setup_spectral_eos` (spectral_eos_mod.F90:46-115) has one case per EOS in the paper's order and
+spelling: Table I gamma_0..3, p0, eps0/c^2 and Table II h0, emitted by awk from the parsed rows
+(no hand typing). The SLy case is unchanged: eos/SLy_SR.dat md5 still b410e54ed448987d4e0eb38f06e2e024
+(regenerated after the change). Extra tools, labelled disposable: disposable_parse_tables.awk (T1),
+disposable_check_enthalpy_form.F90 (T3, 93 lines).
+- T1: Tables extracted twice (`pdftotext -layout`, raw), parsed as a token stream (14 numeric
+  tokens per Table I row, 10 per Table II row, no token dropped, no U+2212 in the tables). 34 rows
+  in each table and mode; the layout and raw parses are identical (empty diff) and the EOS names and
+  order of Tables I and II are identical. Both modes read the same PDF text layer: this tests the
+  parsing, not the paper's own digits.
+- T2: exponents are flattened ("1.64 x 1033" = 1.64e33, "2.05 x 1014" = 2.05e14). PAL6 prints
+  "3.01 x 10" with its exponent "33" detached (above/below the row in raw/layout), read as 3.01e33.
+  Window: 5e32 <= p0 <= 1e34 dyn/cm^2 (p0 is the pressure at rho0 = 2e14 g/cm^3) and
+  1.9e14 <= eps0/c^2 <= 2.2e14 g/cm^3. Found p0 8.10e32 (WFF3) .. 5.49e33 (PS), eps0/c^2 2.02e14 ..
+  2.06e14, exponents 33 and 14 on all rows; no row outside. Informational only: p at eps0 in the 21
+  local eos/*.dat of the same names vs printed p0 gives ln ratios -0.002 (PAL6), -0.012 (MS2) .. +0.41
+  (ALF2); those files are not the paper's tabulations (SLy.dat is 6 % off, SLy_analytic_4000 0.5 %), so
+  no row was judged on it.
+- T3: enthalpy form (Eqs. 14, 17-19, Table II gamma, trapezoid on 40000 h points) against the pressure
+  form (Eqs. 6-8, Table I) over p0 <= p <= min(xmax I, p(h_max)). Rule fixed before the run: a row
+  is UNRESOLVED if rms ln(eps_h/eps_p) > 3 (dS4_I + dS4_II). Result: rms/(dS4_I + dS4_II) from 0.07 to
+  0.94 (AP3 0.94, PAL6 0.88, AP4 0.78); no row flagged and none left out, none exceeds 1 either.
+  Largest absolute gaps: GS1 rms 2.85e-2, max 0.144 (its dS4 sum 0.071, phase transition); ALF2 max
+  2.2e-2; every other max < 2.0e-2. Detection power (SLy, one Table II digit changed): gamma_2
+  -0.1266 -> -0.1276 gives ratio 1.37 (from 0.39), gamma_1 +0.01 gives 5.33, gamma_3 +0.0005 gives
+  1.02, gamma_0 +0.001 gives 0.37 (below the fit residual, undetected). p0 and eps0 enter both forms
+  identically, so T3 cannot test them; they rest on T1 and T2.
+
+Per-EOS generator run (scratch, once each; bars 1a <= 1e-6, 1b <= 1e-8, 1c <= 1e-12, check 2 <= 2 %).
+Columns: T3 rms ln(eps_h/eps_p) / ratio to (dS4_I + dS4_II); x_start (Gamma = 1.8); first-row e
+[g/cm^3]; x of c_s^2 = 1 ('<' inside, '>' beyond the paper's xmax; none up to x_end = 7.4); largest
+secant dp/de change.
+| EOS | T3 | x_start | e first | c_s^2=1 | secant |
+|---|---|---|---|---|---|
+| PAL6 | 8.8e-04 / 0.88 | stop: Gamma never falls to 1.8 below p0 |
+| SLy | 1.1e-03 / 0.39 | -2.147 | 7.845e+13 | 6.77 > | 1.20e-03 |
+| AP1 | 7.7e-03 / 0.27 | stop: Gamma(p0) < 1.8 |
+| AP2 | 3.1e-03 / 0.32 | -0.380 | 1.654e+14 | 7.02 < | 1.03e-03 |
+| AP3 | 3.3e-03 / 0.94 | -1.275 | 1.110e+14 | 5.91 < | 1.18e-03 |
+| AP4 | 2.2e-03 / 0.78 | -1.559 | 9.483e+13 | 6.13 < | 1.12e-03 |
+| FPS | 1.4e-03 / 0.20 | stop: Gamma never falls to 1.8 below p0 |
+| WFF1 | 3.8e-03 / 0.29 | -0.336 | 1.705e+14 | 6.25 < | 1.07e-03 |
+| WFF2 | 2.9e-03 / 0.24 | -0.711 | 1.431e+14 | 6.15 < | 1.12e-03 |
+| WFF3 | 2.5e-03 / 0.21 | stop: Gamma never falls to 1.8 below p0 |
+| BBB2 | 5.3e-03 / 0.14 | -0.303 | 1.752e+14 | 6.77 < | 1.28e-03 |
+| BPAL12 | 2.0e-03 / 0.22 | stop: Gamma never falls to 1.8 below p0 |
+| ENG | 2.5e-03 / 0.09 | -1.061 | 1.261e+14 | 6.38 < | 1.32e-03 |
+| MPA1 | 2.9e-03 / 0.55 | -2.048 | 8.185e+13 | none | 1.27e-03 |
+| MS1 | 8.6e-04 / 0.12 | stop: Gamma never falls to 1.8 below p0 |
+| MS2 | 5.7e-04 / 0.71 | stop: Gamma never falls to 1.8 below p0 |
+| MS1b | 1.1e-03 / 0.17 | stop: Gamma never falls to 1.8 below p0 |
+| PS | 4.1e-03 / 0.07 | stop: Gamma never falls to 1.8 below p0 |
+| GS1 | 2.9e-02 / 0.40 | stop: Gamma never falls to 1.8 below p0 |
+| GS2 | 9.0e-03 / 0.11 | stop: Gamma never falls to 1.8 below p0 |
+| BGN1H1 | 1.0e-02 / 0.11 | -2.839 | 8.253e+13 | 6.15 < | 3.04e-03 |
+| GNH3 | 1.3e-03 / 0.08 | -2.681 | 6.797e+13 | 6.13 > | 1.49e-03 |
+| H1 | 1.8e-03 / 0.10 | -1.719 | 1.002e+14 | 6.14 > | 2.75e-03 |
+| H2 | 1.4e-03 / 0.10 | -1.041 | 1.310e+14 | 5.94 > | 3.44e-03 |
+| H3 | 1.3e-03 / 0.08 | -1.580 | 1.081e+14 | 6.19 > | 2.57e-03 |
+| H4 | 1.6e-03 / 0.12 | -1.316 | 1.158e+14 | 6.28 > | 1.77e-03 |
+| H5 | 2.7e-03 / 0.24 | -0.888 | 1.375e+14 | 6.03 > | 3.02e-03 |
+| H6 | 2.0e-03 / 0.08 | -2.780 | 6.667e+13 | 6.60 > | 1.49e-03 |
+| H7 | 1.8e-03 / 0.15 | -1.124 | 1.224e+14 | 6.22 > | 2.24e-03 |
+| PCL2 | 2.0e-03 / 0.12 | -1.883 | 9.305e+13 | 6.26 > | 2.48e-03 |
+| ALF1 | 5.1e-03 / 0.07 | stop: Gamma never falls to 1.8 below p0 |
+| ALF2 | 9.3e-03 / 0.18 | stop: Gamma(p0) < 1.8 |
+| ALF3 | 2.9e-03 / 0.11 | -0.864 | 1.347e+14 | none | 1.15e-03 |
+| ALF4 | 1.3e-03 / 0.07 | stop: Gamma never falls to 1.8 below p0 |
+- 20 EOS build and pass (max over them: 1a 2.2e-10, 1b 5.0e-12, 1c 4.4e-16, check 2 3.44e-3 (H2)); h(1) > 1
+  and Gamma_start are validated by the generator before writing. SLy repeats the earlier numbers.
+- 14 EOS stay in the database and the generator stops (exit 1, no file) with a message:
+  "Gamma(p0) is below gamma_start" for AP1 (Gamma(p0) = 1.51) and ALF2 (1.59); "Gamma(x) does not fall to
+  gamma_start on -12 <= x < 0" for PAL6, FPS, WFF3, BPAL12, MS1, MS2, MS1b, PS, GS1, GS2, ALF1, ALF4.
+  Their Table I cubic has Gamma(p0) >= 2.37 and stays above 1.8 down to x = -12. They need another
+  closure (not designed; gamma_start cannot reach them).
+- AP2, AP3, AP4, WFF1, WFF2, BBB2, ENG, BGN1H1 reach c_s^2 = 1 inside their own fitted range (x < xmax);
+  MPA1 and ALF3 stay causal to x_end = 7.4. Report only.
+- 34 scratch tables were generated outside eos/ and deleted; eos/ holds only SLy_SR.dat from this lane.
