@@ -1,5 +1,61 @@
 # Development handoff
 
+## 2026-11-19 — Full-GR QNM stage 4 (slow rotation, m = +-2 f-modes) COMPLETE in worktree, merge HELD: main checkout has the m=0 session's uncommitted tests/CMakeLists.txt
+
+Lane 4 (Opus, brief_fullgr_qnm_lane4_opus_20261116.md), worktree
+/Users/horay/ptmp/GRASS.wt/qnm_lane4, HEAD 244cd55 (lane commits c8640b4,
+85b323c, 473aeb3, 7d5cba3 + merges of dev up to e6f7f7e), 7 files, +676/-17:
+src/qnm/potential/potential_qnm_mod.f90 (`surface_cell_weights`, setup
+component `density_weight`), tests/qnm/test_potential_qnm.f90 (modes rotating,
+conjugate, rotating_ci, cut-cell checks), tests/qnm/potential_qnm_rotating.nml,
+tests/CMakeLists.txt, docs/TESTING.md, records/qnm/fullgr_qnm_lane4{,_2}.md.
+The lane's process died at the weekly usage limit after committing its record;
+the dispatcher read the record instead of resuming it.
+MERGE HELD: `git merge --squash 244cd55` on dev refuses because
+tests/CMakeLists.txt (and src/qnm/quasiradial/displacement_qnm_mod.f90) are
+modified and uncommitted in the main checkout by the m=0 session (stage 3c).
+Nothing was changed. To land: after that session commits, in the worktree
+`git merge --no-edit <dev tip>`, rebuild build-qnm4, ctest, then squash.
+Dispatcher run on 244cd55 (dev e6f7f7e merged): ctest 49/49, 399 s, 835 MB.
+Results [M, lane], N=1 K=100, e_c = 2.0e15, rigid rotation, 401x8, trials (8,1):
+- Roots (axis ratio, Omega/Omega_K, m=+2 retrograde, m=-2 prograde):
+  0.998, 0.054: 1.5588593 + 5.777e-4 i | 1.7587755 + 1.1286e-3 i
+  0.995, 0.088: 1.4927310 + 4.567e-4 i | 1.8168241 + 1.3586e-3 i
+  0.99,  0.126: 1.4172829 + 3.457e-4 i | 1.8787915 + 1.6510e-3 i
+  0.98,  0.179: 1.3069553 + 2.249e-4 i | 1.9619243 + 2.1370e-3 i
+  0.96,  0.257: 1.1433556 + 1.118e-4 i | 2.0703599 + 2.9853e-3 i
+  Admission margin 0.277-0.366 at every step; no step in the excluded band.
+- Mean shift exponent 1.9685 (bar 2 +- 0.4), splitting exponent 1.0017 (bar
+  1 +- 0.2); Re(omega(+2) - omega(-2))/Omega_e = -2.7038 .. -2.7111 (0.27 %
+  change over the range). Retrograde Re falls, prograde rises (six points).
+  Symmetry (omega, m) <-> (-conj omega, -m) and the two refusals pass.
+- Surface rule: two-node cut-cell weights w_k = sigma + t + t^2/2,
+  w_{k-1} = 1 - t^2/2 from the per-ray surface of `surface_fitted_quadrature`,
+  exactly the half weight when aligned; second order against the 1-D
+  reference with every ray cut at t = 1/2; Omega = 0 root reproduced to 1.1e-11.
+- n_mu 10 vs 8 at axis 0.96: 4.6e-7 (4.22 GiB); trials (8,2) vs (8,1): 1.2e-7.
+  Complex overlap selection NOT needed (no change to
+  `select_physical_overlap`).
+- Registered stops, both attributed to the EQUILIBRIUM solver; dispatcher
+  ruling: accepted as background-limited, bars recorded as measured.
+  (1) Order 0.86 at fixed axis ratio: Omega_e at fixed axis ratio converges at
+  order 1.0 in the background solver and its drift times d omega/d Omega_e
+  exceeds the whole root change; at matched Omega_e the root converges at
+  order 1.55 (marginal: 3 % above the 1.5 stop line), 201 -> 401 change 1.19e-4
+  (bar 5e-4). (2) Omega -> 0 continuity 1.276e-4 (bar 1.0e-4, MISSED by 28 %):
+  the rotating backgrounds' M extrapolates 3.24e-4 above the spherical one,
+  the same at 201 and 401; the surface rule's own jump is 4.7e-6; truncation
+  in Omega excluded.
+ADJACENT FINDINGS for the equilibrium solver (not changed): Omega_e(axis
+ratio) first order (spin_updates_mod.f90:39-46, :112-117, cause UNVERIFIED);
+background discontinuous at Omega = 0 by 3.2e-4 in M — candidates: route
+switch at r_ratio = 1 (rotation_solver_mod.f90:106-110) or MDIV = 21 on the
+rotating route; one equilibrium-only comparison at MDIV = 41 separates them
+(not run).
+UNVERIFIED: an independent splitting coefficient (needs an O(Omega) reference;
+~/ptmp/OscillationTub, the owner's in-house NS QNM solver, not yet examined);
+outgoing phase at J != 0; lane numbers not rerun by the dispatcher.
+
 ## 2026-11-19 — Stage 3c lane resumed after an API usage-limit stop; nothing had reached disk
 
 The stage-3c execution turn of 2026-11-16 ended on a weekly usage limit
