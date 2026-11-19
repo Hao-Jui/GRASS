@@ -1,0 +1,437 @@
+ROTCOEF_SECTION=C4-plus-base_a KERNEL_PID=60445
+
+                                                                                                                                                          hs$1622[r$1622] 2          3
+                                                                                                                                                   (-1 + E               )  Pi r$1622
+                                                                                              2 hs$1622[r$1622]           2                        ----------------------------------- + ms$1622[r$1622]
+                                                                                       (-1 + E                 ) Pi r$1622                                         100                                                                                               -7                                                       -23                                                            -7
+NDSolveValue::precw: The precision of the differential equation ({{ms$1622'[r$1622] == ------------------------------------, hs$1622'[r$1622] == -(-----------------------------------------------------), ms$1622[1.000000000000000000000000000000000000000000000 10  ] == 1.356584502742522706033358905577877066734795886 10   , hs$1622[1.000000000000000000000000000000000000000000000 10  ] == 0.4154628778113623872655281345161138236646391485}, {}, {}, {}, {WhenEvent[hs$1622[r$1622] == 0, StopIntegration]}}) is less than WorkingPrecision (46.).
+                                                                                                       100                                                          2      2 ms$1622[r$1622]
+                                                                                                                                                              r$1622  (1 - -----------------)
+                                                                                                                                                                                r$1622
+PASS REQUESTED_CENTRAL_DENSITY
+PASS HARTLE_SOLVE_DOMAIN
+PASS HARTLE_NORMALISATION
+STAR_DENSITY_M_R_I=InputForm[{2.`25.*^15, 0.06535976371508003511798417841154099936`25., 0.326033798053731194966755173056656629`25., 35.24273695651708713772211764945775867206`25.}]
+PASS INTERIOR_DOMAIN_INPUT
+CENTRE_UNSCALED_RATE_CHECK=InputForm[2.2126799123692685397902296111`6.*^-10]
+
+                                                                                                                                               -6                                                                                                                                                                        -11                          -13                                                                                                                                                                                          -8                                                                                                                           -7                                                           -7                             -14                         -17
+NDSolveValue::precw: The precision of the differential equation ({{y'[r] == rate[r, y[r]], y[8.102116805225542311388474531933510738310416034 10  ] == {0.03268810000607953693241871750016838, 0.6666666666666666666666666666666667, 0, 0, 0.602036277234822446953 - 0.000296893884221405589 I, -6.27287058144429996637 10    + 1.282805120167604607 10    I, 0, 1.000000000000000000000000000000000, 0, 0, 0, 0, 1.000000000000000000000000000000000, 0, 0, 0, 0, 0, 0.00002658403138759266945120774210315486 - 1.683636507322845229342013901731 10   I, 0.0009966519447681816839333998888123678, -0.0003143929782474378210758715062220893 - 1.550427374805384148284153262923 10   I, 0, -0.000496711852782276664726 - 2.44953197825640270 10   I, 9.33584260603585988873 10    - 4.93650978975328501 10    I}}, {}, {}, {}, {}}) is less than WorkingPrecision (34.).
+INTERIOR_PROGRESS r/R=1.13762747047676330609319693996313`6.*^-6 s=3.532485`6.
+INTERIOR_PROGRESS r/R=2.22651285752725303778407539114172`6.*^-6 s=5.0434`6.
+INTERIOR_PROGRESS r/R=5.31661667773904066748964294324289`6.*^-6 s=6.540291`6.
+INTERIOR_PROGRESS r/R=0.00001053564884989555101264797510929681`6. s=7.879401`6.
+INTERIOR_PROGRESS r/R=0.00010679233545587775558622885863157987`6. s=13.769882`6.
+INTERIOR_PROGRESS r/R=0.0010271403367557498`6. s=26.627853`6.
+INTERIOR_PROGRESS r/R=0.0100761329455052857`6. s=50.36213`6.
+INTERIOR_PROGRESS r/R=0.1009418283522403`6. s=100.000642`6.
+INTERIOR_PROGRESS r/R=0.5002689137641982953`6. s=192.320466`6.
+INTERIOR_PROGRESS r/R=0.9014368380940431702`6. s=239.690564`6.
+INTERIOR_PROGRESS r/R=0.9906266362419139233`6. s=251.047424`6.
+INTERIOR_PROGRESS r/R=0.999053881924078965`6. s=258.091741`6.
+INTERIOR_PROGRESS r/R=0.9999035953468668708`6. s=265.172647`6.
+PASS INTERIOR_REACHED_SURFACE
+PASS SURFACE_PRESSURE_PIVOT
+INTERIOR_SECONDS=279.614979`5.
+CONTOUR_DOMAIN=InterpolatingFunction InputForm[{{-1.`34., 386.7695998535076585110966370044273298895307976964265957718288`34.}}]
+PASS EXTERIOR_REACHED_MATCH
+EXTERIOR_SECONDS=2.291922`5.
+MATCH wM=InputForm[0.1085917686105214715211463401439296094`18.150514945022564 + 0.00005355197551510730038523178143405588`14.843493535024193*I] JETS=InputForm[{-2.85040700421318388969122554`13.15051482873484*^-12 + 2.5153472529045376739806`10.096205901688135*^-15*I, -19.93336000112102958914150755742928773579`13.150514792663078 - 0.01937578180153926319509223864882341448`10.13819351743626*I, -26.94347593301572514758834788520095908823`13.15051200822801 - 0.09997347572341637379921416503967148173`10.719943176868572*I}]
+PASS MATCH_SIMPLE_ROOT
+ROTATION_COEFFICIENT=InputForm[-1.35168118426664608072742189923559572221`25.15051336942572 - 0.00370151324351088563855763691003472715`22.588018408643194*I]
+ROTCOEF_SECTION=COMPLETE C4-plus-base_a
+wolfram_run: exit=0 peak tree RSS 226 MiB (cap 4 GiB)
+      284.99 real         0.86 user         2.93 sys
+            93831168  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              296690  page reclaims
+                 545  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   6  messages sent
+                   3  messages received
+                 567  signals received
+                7024  voluntary context switches
+               28227  involuntary context switches
+           610255481  instructions retired
+           451576886  cycles elapsed
+             1950104  peak memory footprint
+ROTCOEF_SECTION=C4-plus-base_b KERNEL_PID=64749
+
+                                                                                                                                                          hs$1622[r$1622] 2          3
+                                                                                                                                                   (-1 + E               )  Pi r$1622
+                                                                                              2 hs$1622[r$1622]           2                        ----------------------------------- + ms$1622[r$1622]
+                                                                                       (-1 + E                 ) Pi r$1622                                         100                                                                                               -7                                                       -23                                                            -7
+NDSolveValue::precw: The precision of the differential equation ({{ms$1622'[r$1622] == ------------------------------------, hs$1622'[r$1622] == -(-----------------------------------------------------), ms$1622[1.000000000000000000000000000000000000000000000 10  ] == 1.356584502742522706033358905577877066734795886 10   , hs$1622[1.000000000000000000000000000000000000000000000 10  ] == 0.4154628778113623872655281345161138236646391485}, {}, {}, {}, {WhenEvent[hs$1622[r$1622] == 0, StopIntegration]}}) is less than WorkingPrecision (46.).
+                                                                                                       100                                                          2      2 ms$1622[r$1622]
+                                                                                                                                                              r$1622  (1 - -----------------)
+                                                                                                                                                                                r$1622
+PASS REQUESTED_CENTRAL_DENSITY
+PASS HARTLE_SOLVE_DOMAIN
+PASS HARTLE_NORMALISATION
+STAR_DENSITY_M_R_I=InputForm[{2.`25.*^15, 0.06535976371508003511798417841154099936`25., 0.326033798053731194966755173056656629`25., 35.24273695651708713772211764945775867206`25.}]
+REUSED_INTERIOR_CHECKPOINT=interior-2-base.wl
+INTERIOR_SECONDS=0.000249`2.8477443405917096
+CONTOUR_DOMAIN=InterpolatingFunction InputForm[{{-1.`34., 386.7695998535076585110966370044273298895307976964265957718288`34.}}]
+PASS EXTERIOR_REACHED_MATCH
+EXTERIOR_SECONDS=2.279533`5.
+MATCH wM=InputForm[0.1085917686105214715211463401439296094`18.150514945022564 + 0.00005355197551510730038523178143405588`14.843493535024193*I] JETS=InputForm[{-2.85038577183278871328068999`13.150514828912325*^-12 + 2.51400811066880506218074`10.095977861884842*^-15*I, -19.93336000112102978717331517598593434482`13.150514792663078 - 0.01937578180153915933925396277197952526`10.138193517436259*I, -26.94347593301572557424008099425284565425`13.15051200822801 - 0.09997347572341630066089736070569567706`10.719943176868572*I}]
+PASS MATCH_SIMPLE_ROOT
+ROTATION_COEFFICIENT=InputForm[-1.35168118426664608868673931745844160481`25.15051336942572 - 0.00370151324351088896737075770631019523`22.588018408643194*I]
+ROTCOEF_SECTION=COMPLETE C4-plus-base_b
+wolfram_run: exit=0 peak tree RSS 193 MiB (cap 4 GiB)
+        6.07 real         5.09 user         0.17 sys
+           193527808  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               27878  page reclaims
+                 210  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  16  messages sent
+                   9  messages received
+                  16  signals received
+                 971  voluntary context switches
+                1179  involuntary context switches
+            31816586  instructions retired
+            18218148  cycles elapsed
+             1884568  peak memory footprint
+ROTCOEF_SECTION=C4-plus-fine_a KERNEL_PID=64860
+
+                                                                                                                                                          hs$1622[r$1622] 2          3
+                                                                                                                                                   (-1 + E               )  Pi r$1622
+                                                                                              2 hs$1622[r$1622]           2                        ----------------------------------- + ms$1622[r$1622]
+                                                                                       (-1 + E                 ) Pi r$1622                                         100                                                                                                     -7                                                             -23                                                                  -7
+NDSolveValue::precw: The precision of the differential equation ({{ms$1622'[r$1622] == ------------------------------------, hs$1622'[r$1622] == -(-----------------------------------------------------), ms$1622[1.000000000000000000000000000000000000000000000000000 10  ] == 1.356584502742522706033358905577877066734795886022913 10   , hs$1622[1.000000000000000000000000000000000000000000000000000 10  ] == 0.4154628778113623872655281345161138236646391484556354}, {}, {}, {}, {WhenEvent[hs$1622[r$1622] == 0, StopIntegration]}}) is less than WorkingPrecision (52.).
+                                                                                                       100                                                          2      2 ms$1622[r$1622]
+                                                                                                                                                              r$1622  (1 - -----------------)
+                                                                                                                                                                                r$1622
+PASS REQUESTED_CENTRAL_DENSITY
+PASS HARTLE_SOLVE_DOMAIN
+PASS HARTLE_NORMALISATION
+STAR_DENSITY_M_R_I=InputForm[{2.`25.*^15, 0.06535976371508003511798417279130145405`25., 0.32603379805373119496675522924816454203`25., 35.24273695635029940798416030046193670956`25.}]
+PASS INTERIOR_DOMAIN_INPUT
+CENTRE_UNSCALED_RATE_CHECK=InputForm[2.22876169704010664120024087`6.*^-12]
+
+                                                                                                                                                     -7                                                                                                                                                                                                -13                              -15                                                                                                                                                                                                                  -8                                                                                                                                             -7                                                                   -7                                 -16                             -19
+NDSolveValue::precw: The precision of the differential equation ({{y'[r] == rate[r, y[r]], y[8.102116805225542311388475928322974931498913953956653 10  ] == {0.03268810000607953693241871750016837555027, 0.6666666666666666666666666666666666666667, 0, 0, 0.6020362772402055166334851 - 0.0002968938842268803294395 I, -6.272870581557926174229575 10    + 1.2828051201823158130300 10    I, 0, 1.000000000000000000000000000000000000000, 0, 0, 0, 0, 1.000000000000000000000000000000000000000, 0, 0, 0, 0, 0, 0.00002658403138775272495664310337256776277935 - 1.683636507300553946367097149159254219 10   I, 0.0009966519447681816839333999749728901377874, -0.0003143929782459639011048818383158408990390 - 1.550427374792125177977795774803407510 10   I, 0, -0.0004967118527826863410505045 - 2.449531978209885127790 10   I, 9.335842606068146031435144 10    - 4.936509789735584986080 10    I}}, {}, {}, {}, {}}) is less than WorkingPrecision (40.).
+INTERIOR_PROGRESS r/R=1.1547445929116267415742601189579`6.*^-7 s=4.50167`6.
+INTERIOR_PROGRESS r/R=2.0549330257046575132537875646388`6.*^-7 s=6.071186`6.
+INTERIOR_PROGRESS r/R=5.2805243429870320957338374869962`6.*^-7 s=8.0985629999999999999`6.
+INTERIOR_PROGRESS r/R=0.00001001802827363464109880118098777586`6. s=20.245802`6.
+INTERIOR_PROGRESS r/R=0.00010187946800875969288097206018593199`6. s=37.99344`6.
+INTERIOR_PROGRESS r/R=0.0010143928266019364`6. s=68.479492`6.
+INTERIOR_PROGRESS r/R=0.0101069935628229494`6. s=133.226894`6.
+INTERIOR_PROGRESS r/R=0.1007016502593793418`6. s=302.321909`6.
+INTERIOR_PROGRESS r/R=0.5005083251876105511`6. s=576.115566`6.
+INTERIOR_PROGRESS r/R=0.9002790875968625487`6. s=754.697074`6.
+INTERIOR_PROGRESS r/R=0.990057417879856521`6. s=800.319034`6.
+INTERIOR_PROGRESS r/R=0.9990272623813058037`6. s=819.793534`6.
+INTERIOR_PROGRESS r/R=0.9999012278839073736`6. s=839.24299`6.
+PASS INTERIOR_REACHED_SURFACE
+PASS SURFACE_PRESSURE_PIVOT
+INTERIOR_SECONDS=903.197361`5.
+CONTOUR_DOMAIN=InterpolatingFunction InputForm[{{-1.`40., 442.0223998346524468179344084993097920238367692589573471602715`40.}}]
+PASS EXTERIOR_REACHED_MATCH
+EXTERIOR_SECONDS=4.43147`5.
+MATCH wM=InputForm[0.10859176861001237752886840081577424342`18.150514945022564 + 0.00005355197551464933372085272555018528`14.843493535022514*I] JETS=InputForm[{-1.4825225910022744331499609`13.150514989444364*^-12 - 2.913692502569501425072`9.443957385934878*^-16*I, -19.9334389913393726326026091768438994917`13.150514792656503 - 0.01937616898145062035135620746981184592`10.138200474725876*I, -26.94356261608900910116505721255681293172`13.150512008195966 - 0.09997433311991128225014818294420434844`10.719945504215767*I}]
+PASS MATCH_SIMPLE_ROOT
+ROTATION_COEFFICIENT=InputForm[-1.35168017666198907809936819629518914525`25.15051336942059 - 0.00370151631337116531882130240369251083`22.58801909256424*I]
+ROTCOEF_SECTION=COMPLETE C4-plus-fine_a
+wolfram_run: exit=0 peak tree RSS 232 MiB (cap 4 GiB)
+      914.15 real       912.53 user        12.60 sys
+           232931328  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              983039  page reclaims
+                1826  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  15  messages sent
+                  10  messages received
+                1812  signals received
+               21876  voluntary context switches
+              167906  involuntary context switches
+          1833884782  instructions retired
+          1439492865  cycles elapsed
+             1933720  peak memory footprint
+ROTCOEF_SECTION=C4-plus-fine_b KERNEL_PID=85428
+
+                                                                                                                                                          hs$1622[r$1622] 2          3
+                                                                                                                                                   (-1 + E               )  Pi r$1622
+                                                                                              2 hs$1622[r$1622]           2                        ----------------------------------- + ms$1622[r$1622]
+                                                                                       (-1 + E                 ) Pi r$1622                                         100                                                                                                     -7                                                             -23                                                                  -7
+NDSolveValue::precw: The precision of the differential equation ({{ms$1622'[r$1622] == ------------------------------------, hs$1622'[r$1622] == -(-----------------------------------------------------), ms$1622[1.000000000000000000000000000000000000000000000000000 10  ] == 1.356584502742522706033358905577877066734795886022913 10   , hs$1622[1.000000000000000000000000000000000000000000000000000 10  ] == 0.4154628778113623872655281345161138236646391484556354}, {}, {}, {}, {WhenEvent[hs$1622[r$1622] == 0, StopIntegration]}}) is less than WorkingPrecision (52.).
+                                                                                                       100                                                          2      2 ms$1622[r$1622]
+                                                                                                                                                              r$1622  (1 - -----------------)
+                                                                                                                                                                                r$1622
+PASS REQUESTED_CENTRAL_DENSITY
+PASS HARTLE_SOLVE_DOMAIN
+PASS HARTLE_NORMALISATION
+STAR_DENSITY_M_R_I=InputForm[{2.`25.*^15, 0.06535976371508003511798417279130145405`25., 0.32603379805373119496675522924816454203`25., 35.24273695635029940798416030046193670956`25.}]
+REUSED_INTERIOR_CHECKPOINT=interior-2-fine.wl
+INTERIOR_SECONDS=0.000275`2.8908776873262334
+CONTOUR_DOMAIN=InterpolatingFunction InputForm[{{-1.`40., 442.0223998346524468179344084993097920238367692589573471602715`40.}}]
+PASS EXTERIOR_REACHED_MATCH
+EXTERIOR_SECONDS=4.425672`5.
+MATCH wM=InputForm[0.10859176861001237752886840081577424342`18.150514945022564 + 0.00005355197551464933372085272555018528`14.843493535022514*I] JETS=InputForm[{-1.48252258472965409498736372`13.150514989444344*^-12 - 2.9136957742611616383157`9.443957875427419*^-16*I, -19.93343899133937263266294369391222648379`13.150514792656503 - 0.01937616898145062032715893937051520825`10.138200474725876*I, -26.94356261608900910127339154640836950049`13.150512008195966 - 0.09997433311991128223906096328422035398`10.719945504215767*I}]
+PASS MATCH_SIMPLE_ROOT
+ROTATION_COEFFICIENT=InputForm[-1.35168017666198907810070828465625181297`25.15051336942059 - 0.00370151631337116531989339302442152632`22.58801909256424*I]
+ROTCOEF_SECTION=COMPLETE C4-plus-fine_b
+wolfram_run: exit=0 peak tree RSS 199 MiB (cap 4 GiB)
+       12.14 real         0.08 user         0.17 sys
+            93945856  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               20576  page reclaims
+                 161  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   7  messages sent
+                   3  messages received
+                  27  signals received
+                 677  voluntary context switches
+                1113  involuntary context switches
+            46141326  instructions retired
+            33389115  cycles elapsed
+             1900952  peak memory footprint
+ROTCOEF_SECTION=C4-minus-base_a KERNEL_PID=85492
+
+                                                                                                                                                          hs$1622[r$1622] 2          3
+                                                                                                                                                   (-1 + E               )  Pi r$1622
+                                                                                              2 hs$1622[r$1622]           2                        ----------------------------------- + ms$1622[r$1622]
+                                                                                       (-1 + E                 ) Pi r$1622                                         100                                                                                               -7                                                       -23                                                            -7
+NDSolveValue::precw: The precision of the differential equation ({{ms$1622'[r$1622] == ------------------------------------, hs$1622'[r$1622] == -(-----------------------------------------------------), ms$1622[1.000000000000000000000000000000000000000000000 10  ] == 1.356584502742522706033358905577877066734795886 10   , hs$1622[1.000000000000000000000000000000000000000000000 10  ] == 0.4154628778113623872655281345161138236646391485}, {}, {}, {}, {WhenEvent[hs$1622[r$1622] == 0, StopIntegration]}}) is less than WorkingPrecision (46.).
+                                                                                                       100                                                          2      2 ms$1622[r$1622]
+                                                                                                                                                              r$1622  (1 - -----------------)
+                                                                                                                                                                                r$1622
+PASS REQUESTED_CENTRAL_DENSITY
+PASS HARTLE_SOLVE_DOMAIN
+PASS HARTLE_NORMALISATION
+STAR_DENSITY_M_R_I=InputForm[{2.`25.*^15, 0.06535976371508003511798417841154099936`25., 0.326033798053731194966755173056656629`25., 35.24273695651708713772211764945775867206`25.}]
+PASS INTERIOR_DOMAIN_INPUT
+CENTRE_UNSCALED_RATE_CHECK=InputForm[2.2126799123692685397902296111`6.*^-10]
+
+                                                                                                                                               -6                                                                                                                                                                        -11                          -13                                                                                                                                                                                          -8                                                                                                                           -7                                                          -7                              -14                         -17
+NDSolveValue::precw: The precision of the differential equation ({{y'[r] == rate[r, y[r]], y[8.102116805225542311388474531933510738310416034 10  ] == {0.03268810000607953693241871750016838, 0.6666666666666666666666666666666667, 0, 0, -0.602036277234822446953 + 0.000296893884221405589 I, 6.27287058144429996637 10    - 1.282805120167604607 10    I, 0, 1.000000000000000000000000000000000, 0, 0, 0, 0, 1.000000000000000000000000000000000, 0, 0, 0, 0, 0, 0.00002658403138759266945120774210315486 - 1.683636507322845229342013901731 10   I, 0.0009966519447681816839333998888123678, -0.0003143929782474378210758715062220893 - 1.550427374805384148284153262923 10   I, 0, 0.000496711852782276664726 + 2.44953197825640270 10   I, -9.33584260603585988873 10    + 4.93650978975328501 10    I}}, {}, {}, {}, {}}) is less than WorkingPrecision (34.).
+INTERIOR_PROGRESS r/R=1.13762747047676330609319693996313`6.*^-6 s=3.970091`6.
+INTERIOR_PROGRESS r/R=2.22651285752725303778407539114172`6.*^-6 s=5.635541`6.
+INTERIOR_PROGRESS r/R=5.31661667773904066748964294324289`6.*^-6 s=7.242331`6.
+INTERIOR_PROGRESS r/R=0.00001053564884989555101264797510929681`6. s=8.686666`6.
+INTERIOR_PROGRESS r/R=0.00010679233545587775558622885863157987`6. s=16.148727`6.
+INTERIOR_PROGRESS r/R=0.0010271403367557498`6. s=31.298082`6.
+INTERIOR_PROGRESS r/R=0.0100761329455052857`6. s=57.794622`6.
+INTERIOR_PROGRESS r/R=0.1009418283522403`6. s=112.910437`6.
+INTERIOR_PROGRESS r/R=0.5002689137641982953`6. s=212.167198`6.
+INTERIOR_PROGRESS r/R=0.9014368380940431702`6. s=260.515711`6.
+INTERIOR_PROGRESS r/R=0.9906266362419139233`6. s=272.096138`6.
+INTERIOR_PROGRESS r/R=0.999053881924078965`6. s=279.28489`6.
+INTERIOR_PROGRESS r/R=0.9999035953468668708`6. s=286.450379`6.
+PASS INTERIOR_REACHED_SURFACE
+PASS SURFACE_PRESSURE_PIVOT
+INTERIOR_SECONDS=301.106463`5.
+CONTOUR_DOMAIN=InterpolatingFunction InputForm[{{-1.`34., 386.7695998535076585110966370044273298895307976964265957718288`34.}}]
+PASS EXTERIOR_REACHED_MATCH
+EXTERIOR_SECONDS=2.250152`5.
+MATCH wM=InputForm[0.1085917686105214715211463401439296094`18.150514945022564 + 0.00005355197551510730038523178143405588`14.843493535024193*I] JETS=InputForm[{-2.85040700421318388969122554`13.15051482873484*^-12 + 2.5153472529045376739806`10.096205901688135*^-15*I, -19.93336000112102958914150755742928773579`13.150514792663078 - 0.01937578180153926319509223864882341448`10.13819351743626*I, 26.94347593301572514758834788520095908823`13.15051200822801 + 0.09997347572341637379921416503967148173`10.719943176868572*I}]
+PASS MATCH_SIMPLE_ROOT
+ROTATION_COEFFICIENT=InputForm[1.35168118426664608072742189923559572221`25.15051336942572 + 0.00370151324351088563855763691003472715`22.588018408643194*I]
+ROTCOEF_SECTION=COMPLETE C4-minus-base_a
+wolfram_run: exit=0 peak tree RSS 134 MiB (cap 4 GiB)
+      307.44 real         1.01 user         3.86 sys
+            93962240  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              307677  page reclaims
+                 757  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   5  messages received
+                 611  signals received
+                7594  voluntary context switches
+               32218  involuntary context switches
+           646385406  instructions retired
+           511737830  cycles elapsed
+             1900952  peak memory footprint
+ROTCOEF_SECTION=C4-minus-base_b KERNEL_PID=88297
+
+                                                                                                                                                          hs$1622[r$1622] 2          3
+                                                                                                                                                   (-1 + E               )  Pi r$1622
+                                                                                              2 hs$1622[r$1622]           2                        ----------------------------------- + ms$1622[r$1622]
+                                                                                       (-1 + E                 ) Pi r$1622                                         100                                                                                               -7                                                       -23                                                            -7
+NDSolveValue::precw: The precision of the differential equation ({{ms$1622'[r$1622] == ------------------------------------, hs$1622'[r$1622] == -(-----------------------------------------------------), ms$1622[1.000000000000000000000000000000000000000000000 10  ] == 1.356584502742522706033358905577877066734795886 10   , hs$1622[1.000000000000000000000000000000000000000000000 10  ] == 0.4154628778113623872655281345161138236646391485}, {}, {}, {}, {WhenEvent[hs$1622[r$1622] == 0, StopIntegration]}}) is less than WorkingPrecision (46.).
+                                                                                                       100                                                          2      2 ms$1622[r$1622]
+                                                                                                                                                              r$1622  (1 - -----------------)
+                                                                                                                                                                                r$1622
+PASS REQUESTED_CENTRAL_DENSITY
+PASS HARTLE_SOLVE_DOMAIN
+PASS HARTLE_NORMALISATION
+STAR_DENSITY_M_R_I=InputForm[{2.`25.*^15, 0.06535976371508003511798417841154099936`25., 0.326033798053731194966755173056656629`25., 35.24273695651708713772211764945775867206`25.}]
+REUSED_INTERIOR_CHECKPOINT=interior--2-base.wl
+INTERIOR_SECONDS=0.000282`2.901794101815334
+CONTOUR_DOMAIN=InterpolatingFunction InputForm[{{-1.`34., 386.7695998535076585110966370044273298895307976964265957718288`34.}}]
+PASS EXTERIOR_REACHED_MATCH
+EXTERIOR_SECONDS=2.364677`5.
+MATCH wM=InputForm[0.1085917686105214715211463401439296094`18.150514945022564 + 0.00005355197551510730038523178143405588`14.843493535024193*I] JETS=InputForm[{-2.85038577183278871328068999`13.150514828912325*^-12 + 2.51400811066880506218074`10.095977861884842*^-15*I, -19.93336000112102978717331517598593434482`13.150514792663078 - 0.01937578180153915933925396277197952526`10.138193517436259*I, 26.94347593301572557424008099425284565425`13.15051200822801 + 0.09997347572341630066089736070569567706`10.719943176868572*I}]
+PASS MATCH_SIMPLE_ROOT
+ROTATION_COEFFICIENT=InputForm[1.35168118426664608868673931745844160481`25.15051336942572 + 0.00370151324351088896737075770631019523`22.588018408643194*I]
+ROTCOEF_SECTION=COMPLETE C4-minus-base_b
+wolfram_run: exit=0 peak tree RSS 192 MiB (cap 4 GiB)
+        6.06 real         0.05 user         0.08 sys
+            93896704  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14010  page reclaims
+                 121  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   5  messages sent
+                   4  messages received
+                  15  signals received
+                 491  voluntary context switches
+                 675  involuntary context switches
+            31280158  instructions retired
+            16594790  cycles elapsed
+             1900952  peak memory footprint
+ROTCOEF_SECTION=C4-minus-fine_a KERNEL_PID=88818
+
+                                                                                                                                                          hs$1622[r$1622] 2          3
+                                                                                                                                                   (-1 + E               )  Pi r$1622
+                                                                                              2 hs$1622[r$1622]           2                        ----------------------------------- + ms$1622[r$1622]
+                                                                                       (-1 + E                 ) Pi r$1622                                         100                                                                                                     -7                                                             -23                                                                  -7
+NDSolveValue::precw: The precision of the differential equation ({{ms$1622'[r$1622] == ------------------------------------, hs$1622'[r$1622] == -(-----------------------------------------------------), ms$1622[1.000000000000000000000000000000000000000000000000000 10  ] == 1.356584502742522706033358905577877066734795886022913 10   , hs$1622[1.000000000000000000000000000000000000000000000000000 10  ] == 0.4154628778113623872655281345161138236646391484556354}, {}, {}, {}, {WhenEvent[hs$1622[r$1622] == 0, StopIntegration]}}) is less than WorkingPrecision (52.).
+                                                                                                       100                                                          2      2 ms$1622[r$1622]
+                                                                                                                                                              r$1622  (1 - -----------------)
+                                                                                                                                                                                r$1622
+PASS REQUESTED_CENTRAL_DENSITY
+PASS HARTLE_SOLVE_DOMAIN
+PASS HARTLE_NORMALISATION
+STAR_DENSITY_M_R_I=InputForm[{2.`25.*^15, 0.06535976371508003511798417279130145405`25., 0.32603379805373119496675522924816454203`25., 35.24273695635029940798416030046193670956`25.}]
+PASS INTERIOR_DOMAIN_INPUT
+CENTRE_UNSCALED_RATE_CHECK=InputForm[2.22876169704010664120024087`6.*^-12]
+
+                                                                                                                                                     -7                                                                                                                                                                                                -13                              -15                                                                                                                                                                                                                  -8                                                                                                                                             -7                                                                  -7                                  -16                             -19
+NDSolveValue::precw: The precision of the differential equation ({{y'[r] == rate[r, y[r]], y[8.102116805225542311388475928322974931498913953956653 10  ] == {0.03268810000607953693241871750016837555027, 0.6666666666666666666666666666666666666667, 0, 0, -0.6020362772402055166334851 + 0.0002968938842268803294395 I, 6.272870581557926174229575 10    - 1.2828051201823158130300 10    I, 0, 1.000000000000000000000000000000000000000, 0, 0, 0, 0, 1.000000000000000000000000000000000000000, 0, 0, 0, 0, 0, 0.00002658403138775272495664310337256776277935 - 1.683636507300553946367097149159254219 10   I, 0.0009966519447681816839333999749728901377874, -0.0003143929782459639011048818383158408990390 - 1.550427374792125177977795774803407510 10   I, 0, 0.0004967118527826863410505045 + 2.449531978209885127790 10   I, -9.335842606068146031435144 10    + 4.936509789735584986080 10    I}}, {}, {}, {}, {}}) is less than WorkingPrecision (40.).
+INTERIOR_PROGRESS r/R=1.1547445929116267415742601189579`6.*^-7 s=4.583541`6.
+INTERIOR_PROGRESS r/R=2.0549330257046575132537875646388`6.*^-7 s=6.14283`6.
+INTERIOR_PROGRESS r/R=5.2805243429870320957338374869962`6.*^-7 s=8.201197`6.
+INTERIOR_PROGRESS r/R=0.00001001802827363464109880118098777586`6. s=20.970785`6.
+INTERIOR_PROGRESS r/R=0.00010187946800875969288097206018593199`6. s=40.120984`6.
+INTERIOR_PROGRESS r/R=0.0010143928266019364`6. s=72.849376`6.
+INTERIOR_PROGRESS r/R=0.0101069935628229494`6. s=141.475403`6.
+INTERIOR_PROGRESS r/R=0.1007016502593793418`6. s=316.981669`6.
+INTERIOR_PROGRESS r/R=0.5005083251876105511`6. s=587.183569`6.
+INTERIOR_PROGRESS r/R=0.9002790875968625487`6. s=753.268421`6.
+INTERIOR_PROGRESS r/R=0.990057417879856521`6. s=796.377079`6.
+INTERIOR_PROGRESS r/R=0.9990272623813058037`6. s=814.87389`6.
+INTERIOR_PROGRESS r/R=0.9999012278839073736`6. s=832.647012`6.
+PASS INTERIOR_REACHED_SURFACE
+PASS SURFACE_PRESSURE_PIVOT
+INTERIOR_SECONDS=884.889817`5.
+CONTOUR_DOMAIN=InterpolatingFunction InputForm[{{-1.`40., 442.0223998346524468179344084993097920238367692589573471602715`40.}}]
+PASS EXTERIOR_REACHED_MATCH
+EXTERIOR_SECONDS=3.967888`5.
+MATCH wM=InputForm[0.10859176861001237752886840081577424342`18.150514945022564 + 0.00005355197551464933372085272555018528`14.843493535022514*I] JETS=InputForm[{-1.4825225910022744331499609`13.150514989444364*^-12 - 2.913692502569501425072`9.443957385934878*^-16*I, -19.9334389913393726326026091768438994917`13.150514792656503 - 0.01937616898145062035135620746981184592`10.138200474725876*I, 26.94356261608900910116505721255681293172`13.150512008195966 + 0.09997433311991128225014818294420434844`10.719945504215767*I}]
+PASS MATCH_SIMPLE_ROOT
+ROTATION_COEFFICIENT=InputForm[1.35168017666198907809936819629518914525`25.15051336942059 + 0.00370151631337116531882130240369251083`22.58801909256424*I]
+ROTCOEF_SECTION=COMPLETE C4-minus-fine_a
+wolfram_run: exit=0 peak tree RSS 234 MiB (cap 4 GiB)
+      895.14 real         2.43 user         8.63 sys
+            93913088  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              865246  page reclaims
+                1580  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   9  messages sent
+                   3  messages received
+                1775  signals received
+               21332  voluntary context switches
+               87500  involuntary context switches
+          1767301878  instructions retired
+          1312503174  cycles elapsed
+             1933720  peak memory footprint
+ROTCOEF_SECTION=C4-minus-fine_b KERNEL_PID=95226
+
+                                                                                                                                                          hs$1622[r$1622] 2          3
+                                                                                                                                                   (-1 + E               )  Pi r$1622
+                                                                                              2 hs$1622[r$1622]           2                        ----------------------------------- + ms$1622[r$1622]
+                                                                                       (-1 + E                 ) Pi r$1622                                         100                                                                                                     -7                                                             -23                                                                  -7
+NDSolveValue::precw: The precision of the differential equation ({{ms$1622'[r$1622] == ------------------------------------, hs$1622'[r$1622] == -(-----------------------------------------------------), ms$1622[1.000000000000000000000000000000000000000000000000000 10  ] == 1.356584502742522706033358905577877066734795886022913 10   , hs$1622[1.000000000000000000000000000000000000000000000000000 10  ] == 0.4154628778113623872655281345161138236646391484556354}, {}, {}, {}, {WhenEvent[hs$1622[r$1622] == 0, StopIntegration]}}) is less than WorkingPrecision (52.).
+                                                                                                       100                                                          2      2 ms$1622[r$1622]
+                                                                                                                                                              r$1622  (1 - -----------------)
+                                                                                                                                                                                r$1622
+PASS REQUESTED_CENTRAL_DENSITY
+PASS HARTLE_SOLVE_DOMAIN
+PASS HARTLE_NORMALISATION
+STAR_DENSITY_M_R_I=InputForm[{2.`25.*^15, 0.06535976371508003511798417279130145405`25., 0.32603379805373119496675522924816454203`25., 35.24273695635029940798416030046193670956`25.}]
+REUSED_INTERIOR_CHECKPOINT=interior--2-fine.wl
+INTERIOR_SECONDS=0.000234`2.820760850906118
+CONTOUR_DOMAIN=InterpolatingFunction InputForm[{{-1.`40., 442.0223998346524468179344084993097920238367692589573471602715`40.}}]
+PASS EXTERIOR_REACHED_MATCH
+EXTERIOR_SECONDS=4.093599`5.
+MATCH wM=InputForm[0.10859176861001237752886840081577424342`18.150514945022564 + 0.00005355197551464933372085272555018528`14.843493535022514*I] JETS=InputForm[{-1.48252258472965409498736372`13.150514989444344*^-12 - 2.9136957742611616383157`9.443957875427419*^-16*I, -19.93343899133937263266294369391222648379`13.150514792656503 - 0.01937616898145062032715893937051520825`10.138200474725876*I, 26.94356261608900910127339154640836950049`13.150512008195966 + 0.09997433311991128223906096328422035398`10.719945504215767*I}]
+PASS MATCH_SIMPLE_ROOT
+ROTATION_COEFFICIENT=InputForm[1.35168017666198907810070828465625181297`25.15051336942059 + 0.00370151631337116531989339302442152632`22.58801909256424*I]
+ROTCOEF_SECTION=COMPLETE C4-minus-fine_b
+wolfram_run: exit=0 peak tree RSS 202 MiB (cap 4 GiB)
+       10.11 real         9.33 user         0.19 sys
+           203472896  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               32076  page reclaims
+                 214  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  15  messages sent
+                   9  messages received
+                  24  signals received
+                 727  voluntary context switches
+                1885  involuntary context switches
+            39477468  instructions retired
+            21417042  cycles elapsed
+             1884568  peak memory footprint
+ROTCOEF_SECTION=C4-report KERNEL_PID=95294
+C4_COEFFICIENTS=InputForm[{{-1.35168118426664608072742189923559572221`19.15051336942572 - 0.00370151324351088563855763691003472715`16.5880184086432*I, -1.35168118426664608868673931745844160481`19.15051336942572 - 0.00370151324351088896737075770631019523`16.5880184086432*I, -1.35168017666198907809936819629518914525`19.150513369420594 - 0.00370151631337116531882130240369251083`16.588019092564245*I, -1.35168017666198907810070828465625181297`19.150513369420594 - 0.00370151631337116531989339302442152632`16.588019092564245*I}, {1.35168118426664608072742189923559572221`19.15051336942572 + 0.00370151324351088563855763691003472715`16.5880184086432*I, 1.35168118426664608868673931745844160481`19.15051336942572 + 0.00370151324351088896737075770631019523`16.5880184086432*I, 1.35168017666198907809936819629518914525`19.150513369420594 + 0.00370151631337116531882130240369251083`16.588019092564245*I, 1.35168017666198907810070828465625181297`19.150513369420594 + 0.00370151631337116531989339302442152632`16.588019092564245*I}}]
+C4_RELATIVE_SPREADS=InputForm[{7.4544672088473971453109476435826`10.*^-7, 7.4544672088473971453109476435826`10.*^-7}] MIRROR_RELATIVE_DEFECT=InputForm[0``30.24796546984573] COMPONENT_SPREADS=InputForm[{{1.00760465701058737112116325245956`10.*^-6, 3.06986027968133575611438679918`10.*^-9}, {1.00760465701058737112116325245956`10.*^-6, 3.06986027968133575611438679918`10.*^-9}}]
+C4_SUMMARY=InputForm[<|c -> {-1.35168017666198907810070828465625181297`18.150513369420594 - 0.00370151631337116531989339302442152632`15.588019092564243*I, 1.35168017666198907810070828465625181297`18.150513369420594 + 0.00370151631337116531989339302442152632`15.588019092564243*I}, S -> -2.70336035332397815620141656931250362593`18., Ceff -> {0.32415991166900546094964585767187409352`18.1505079195482 - 0.00185075815668558265994669651221076316`15.907098286296572*I, 0.32415991166900546094964585767187409352`18.1505079195482 - 0.00185075815668558265994669651221076316`15.907098286296572*I}, absoluteSpreads -> {1.00760933345793286101333720463502`18.*^-6, 1.00760933345793286101333720463502`18.*^-6}, relativeSpreads -> {7.4544672088473971453109476435826`18.*^-7, 7.4544672088473971453109476435826`18.*^-7}, mirror -> 0``30.24796546984573|>]
+C4=PASS
+ROTCOEF_SECTION=COMPLETE C4-report
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 4 GiB)
+        2.02 real         0.04 user         0.03 sys
+            93798400  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10125  page reclaims
+                  62  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   9  messages sent
+                   3  messages received
+                   7  signals received
+                 347  voluntary context switches
+                 135  involuntary context switches
+            23635990  instructions retired
+            10848836  cycles elapsed
+             1868184  peak memory footprint

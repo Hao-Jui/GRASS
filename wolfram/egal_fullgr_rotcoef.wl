@@ -558,6 +558,11 @@ runCoefficient[mode_String,density_,mu_Integer,config_List,referenceName_String:
 ];
 
 weakConfig={Pi/4,34,15,10^-6,10^-6,46,1/350};
+targetConfigs=<|"base_a"->{Pi/4,34,14,10^-6,10^-6,42,1/350},
+ "base_b"->{Pi/3,34,14,10^-6,10^-6,42,1/350},
+ "fine_a"->{Pi/4,40,17,10^-7,10^-7,48,1/500},
+ "fine_b"->{Pi/3,40,17,10^-7,10^-7,48,1/500}|>;
+
 (* The held Schwarzschild Frobenius polynomial seeds the horizon. Only
    the forced Laurent recurrence for the rotation tangent is new. J/M^2
    has unit derivative here, so this yields d(M omega)/d(J/M^2). *)
@@ -738,6 +743,29 @@ TimeConstrained[
   "newtonian-rerun",
   newtonRerun=newtonianMode[32,16,10^-8];
   Put[newtonRerun,FileNameJoin[{scratch,"newton-rerun.wl"}]],
+  "C4-plus-base_a"|"C4-plus-base_b"|"C4-plus-fine_a"|"C4-plus-fine_b"|
+    "C4-minus-base_a"|"C4-minus-base_b"|"C4-minus-fine_a"|"C4-minus-fine_b",
+  {checkRun,azimuthRun,setting}=StringSplit[section,"-"];
+  measured=runCoefficient["outgoing",2 10^15,If[azimuthRun==="plus",2,-2],targetConfigs[setting],setting];
+  Put[measured,FileNameJoin[{scratch,section<>".wl"}]],
+  "C4-report",
+  coefficients=Table[Lookup[Table[Get[FileNameJoin[{scratch,"C4-"<>azimuthRun<>"-"<>setting<>".wl"}]],
+    {setting,Keys[targetConfigs]}],"c"],{azimuthRun,{"plus","minus"}}];
+  If[Dimensions[coefficients]=!={2,4}||!MatrixQ[coefficients,NumericQ],Print["C4_STAGES=MISSING"];Exit[2]];
+  canonical=coefficients[[All,-1]];
+  absoluteSpreads=Max[Abs[Subtract@@#]& /@ Subsets[#,{2}]]& /@ coefficients;
+  relativeSpreads=absoluteSpreads/Abs[canonical];
+  mirrorDefect=Max[Abs[Total[coefficients]/coefficients[[1]]]];
+  componentSpreads=Function[group,Map[Max[#]-Min[#]&,{Re[group],Im[group]}]] /@ coefficients;
+  Print["C4_COEFFICIENTS=",InputForm[N[coefficients,19]]];
+  Print["C4_RELATIVE_SPREADS=",InputForm[N[relativeSpreads,10]],
+   " MIRROR_RELATIVE_DEFECT=",InputForm[N[mirrorDefect,10]],
+   " COMPONENT_SPREADS=",InputForm[N[componentSpreads,10]]];
+  If[!TrueQ[Max[relativeSpreads]<=10^-6 && mirrorDefect<=10^-8],Print["C4=FAIL"];Exit[1]];
+  summary=<|"c"->canonical,"S"->Re[Subtract@@canonical],"Ceff"->1+canonical/{2,-2},
+   "absoluteSpreads"->absoluteSpreads,"relativeSpreads"->relativeSpreads,"mirror"->mirrorDefect|>;
+  Put[summary,FileNameJoin[{scratch,"C4-report.wl"}]];
+  Print["C4_SUMMARY=",InputForm[N[summary,18]]];Print["C4=PASS"],
   "static-discriminator",
   Get[projectedPath];
   staticCheck=Coefficient[#,rotation,0]& /@ (plusRows[[1]]/.radialMap);
