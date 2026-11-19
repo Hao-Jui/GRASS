@@ -1,5 +1,39 @@
 # Development handoff
 
+## 2026-11-19 — m=0 displacement QNM speed inspection (Fable, read-only, HEAD 8514e42): no profile yet; candidate savings ranked by operation count, NOTHING measured, nothing implemented
+
+Brief ~/.celephais/briefs/brief_m0_qnm_speed_fable_20261119.md. D =
+src/qnm/quasiradial/displacement_qnm_mod.f90, P =
+src/perturbation/perturbation_grid_mod.f90, M = src/qnm/qnm_mode_mod.f90 (line
+numbers at 8514e42; D is being edited by the surface-rule lane). All gains
+are ESTIMATES [P] at 401x8, 45 trials.
+- Size: real 2N = 64,000, band inferred 1119; `matrix` (2*band+1) x 2N 1.15 GB
+  + `factors` (3*band+1) x 2N 1.72 GB (P:228) = 2.87 GB, matches recorded
+  peaks 2.99 / 1.49 / 3.30 GB. One root = 7-9 full evaluations (M:124-131,
+  D:580-586), ~13 s each; band LU ~1.6e11 flops per omega, inferred ~60 % of
+  wall from the 201x12 / 201x8 ratio.
+- Candidates: (1) final evaluation at the root D:583 repeats Muller's last
+  point (M:131, M:140): 11-14 % per root, byte-identical on success. (2)
+  D:283-286 computes derivative jets of 45 solutions and keeps values only:
+  8-20 %, byte-identical. (3) second `qnm_node_block` per fluid node at D:241
+  used only for omega-independent frame values: 4-8 %, signed zeros may
+  differ. (4) band residual (45 dgbmv, P:255-260) on every evaluation, used
+  only at the root: 1.5-4 s per evaluation, least certain; touches shared
+  `solve_band_system` (callers stationary_f_mode_mod.f90:726,
+  potential_qnm_mod.f90:239, D:275). (5) 401-element temporaries per interp
+  call at D:303-304: 0.5-1.5 s per evaluation, byte-identical. (6) complex
+  band (zgbtrf) instead of the real 2N embedding: halves LU flops and memory,
+  NOT round-off identical, two shared bodies; open only if a profile shows
+  dgbtrf > 50 %, owner decision. (1) and (4) conflict.
+- One dgbtrf per omega already serves all trial RHSs; no factor reuse across
+  omega is possible (lambda enters the matrix).
+Deferred: implementation, until a profile exists. Cheapest observation:
+`sample <pid> 30` on any running displacement-QNM job (symbols dgbtrf,
+dgbtrs, dgbcon, dgbmv, matmul_r8). Reopen with that sample in hand.
+Not inspected: background-solve share of the 100-120 s, whether Accelerate
+threads dgbtrf, working-tree version of D.
+
+
 ## 2026-11-19 — OscillationTub C against the stage-4 m = +-2 splitting: no agreement with the coded Clm; 12 % gap with consistent weights and no frame dragging; NOT a verification
 
 Owner: OscillationTub has no rotation but computes C perturbatively. Run by the
