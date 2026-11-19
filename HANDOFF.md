@@ -1,5 +1,31 @@
 # Development handoff
 
+## 2026-11-19 — m=0 displacement QNM profile (one 30 s `sample`, 401x8 rotating refine at axis 0.80): band LU 45 %, condition estimate 14 %; items 2 and 5 of the inspection are small
+
+`sample 25611 30` on the surface-rule lane's driver_3c (refine_080p_401.nml,
+tree df4f05d, single thread, 2.87 GB). 20526 main-thread samples [M], shares
+of that total; one window in the root-solve phase, background solve not in it:
+- evaluate_displacement_qnm 15945 (78 %), of which Muller 6827.
+- DGBTRF 9268 (45 %), all in DGBTF2 -> DGER: Accelerate runs the UNBLOCKED
+  band LU here.
+- DGBCON 2805 (14 %), DGBTRS >= 1339 (>= 6.5 %), DGBMV (band residual)
+  >= 1039 (>= 5 %); one 408-sample solve_band_system child not attributed.
+- assemble_qnm_metric_band 1358 (6.6 %); classify_qnm_root 812 (4 %).
+- helicity_field_jets ~790 (3.9 %): inspection item 2 is worth ~4 %, not the
+  estimated 8-20 %.
+- interp 8 samples, memmove 127: inspection item 5 (temporaries) is < 1 %,
+  not the estimated 0.5-1.5 s per evaluation. Dispatcher drops item 5 unless
+  the owner insists.
+- Item 1 (duplicate final evaluation) is not separable in a sample; its gain
+  stays 1 of 7-9 evaluations by count.
+Consequence: 65 % of the wall is LAPACK band work in shared
+perturbation_grid_mod.solve_band_system (factor + condition + residual);
+anything large must come from there (blocked or complex LU, condition
+estimate only at the root). Not funded; owner decision, shared body.
+Scope: one sample, one phase, one model. Sample file is disposable
+(scratchpad), not tracked.
+
+
 ## 2026-11-19 — DISPATCHED: full-GR first-order rotational coefficient of the l = 2 f-mode (Codex sol xhigh, Wolfram), owner-funded; no result yet
 
 Brief ~/.celephais/briefs/brief_fullgr_rotcoef_sol_20261119.md, accepted with
