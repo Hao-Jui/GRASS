@@ -1,5 +1,23 @@
 # Development handoff
 
+## 2026-11-19 — DISPATCHED: full-GR first-order rotational coefficient of the l = 2 f-mode (Codex sol xhigh, Wolfram), owner-funded; no result yet
+
+Brief ~/.celephais/briefs/brief_fullgr_rotcoef_sol_20261119.md, accepted with
+no concerns (start HEAD 391e3c5). Decision it changes: whether stage 4's
+splitting Re(omega(+2) - omega(-2))/Omega_e = -2.704..-2.711 is verified.
+Route: O(Omega) rows from the held general-background rows
+(egal_fullgr_einstein.wl, egal_il92_full_gr.wl) restricted to Hartle jets and
+(l, m) = (2, +-2); matching solve on the held 1-D reference; c_m =
+-D_Omega/D_omega. Checks: exact row identity; Newtonian limit at e_c 2e14,
+2e13, 2e12 against the Ledoux integral; Kerr small-spin anchor if <= 1200 s;
+contour/precision invariance 1e-6; frame-dragging-off and incoming variants.
+Deliverables wolfram/egal_fullgr_rotcoef.wl, records/qnm/fullgr_rotcoef*.md,
+records/qnm/fullgr_rotcoef_evidence/. Budget 4 h, < 2 GiB estimated, one
+kernel. Log ~/.celephais/briefs/logs/fullgr_rotcoef_run.log.
+Also: the two surface-weight bodies flagged in the stage-4 landing entry below
+were unified by the m=0 session (df4f05d, 4d4b252); that open item is closed
+there, not checked by this session.
+
 ## 2026-11-19 — m=0 displacement QNM speed inspection (Fable, read-only, HEAD 8514e42): no profile yet; candidate savings ranked by operation count, NOTHING measured, nothing implemented
 
 Brief ~/.celephais/briefs/brief_m0_qnm_speed_fable_20261119.md. D =
