@@ -1,6 +1,6 @@
 # Development handoff
 
-## 2026-11-19 — m=0 stage 3c (rotating displacement QNM) on dev: axis 0.99 PASSES; axis 0.80 overlap guard tripped on planned path, near-neutral path passes (ruling pending owner); TWO surface rules now exist
+## 2026-11-19 — m=0 stage 3c (rotating displacement QNM) on dev: axis 0.99 PASSES; axis 0.80 overlap guard tripped on planned path, near-neutral path ACCEPTED by owner (same day), passes; TWO surface rules now exist
 
 Lane (Opus, brief_m0_qnm_stage3c_opus_20261116.md), e6f7f7e..31949f5: 830f9ea
 (src/qnm/quasiradial/displacement_qnm_mod.f90: rotation admitted, new public
@@ -26,9 +26,10 @@ N=1 K=100 rigid rotation, trials (5,3), 401x8 unless stated:
   0.99 -> 0.80 holding Re(omega)^2 = 4e-3, below every inertial approximant;
   no neutral-solver input, no code change; 42 roots at 201, min overlap
   0.9999987): zero 2.457952763e15 vs neutral 2.458308971e15: -1.45e-4 (bar
-  1e-3); 1 - overlap 1.19e-4; rows 3,4 8.7e-14, 4.0e-16. Dispatcher
-  recommends accepting this path; NOT yet ruled by owner, so axis 0.80 is
-  not a registered pass.
+  1e-3); 1 - overlap 1.19e-4; rows 3,4 8.7e-14, 4.0e-16. OWNER RULING
+  2026-11-19: near-neutral path accepted as the start procedure for rotating
+  axis ratios; axis 0.80 check 2 (-1.45e-4, bar 1e-3) and check 3 are
+  registered passes. Do not start F continuation inside the inertial band.
 - delta Omega = 0 variant: Re(omega)^2 0.0128 at axis 0.85, negative at 0.80
   (production 0.366) at e_c 2.0e15; zero moves > 0.18.
 - |Im omega|/Re <= 2.9e-6, falls 3.7-5x per grid doubling: at the 3b floor,

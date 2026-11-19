@@ -237,3 +237,8 @@ and with it the axis-0.80 results above (check 2: -1.45e-4, bar 1e-3; check 3: 1
 overlap guard never fell below 0.9999987 on that path. Alternative (more invasive, owner session): an
 overlap-selected eigenpair in `smallest_qnm_eigenvalue` (qnm_mode_mod.f90:53, smallest modulus today) to follow
 a diabatic F through the band; F is a hybrid there, so its zero-crossing would still be reached below k_min.
+
+## Owner ruling 2026-11-19
+
+The near-neutral path is accepted as the start procedure for rotating axis ratios. The axis-0.80 results on that
+path (check 2: -1.45e-4, bar 1e-3; check 3: 1.19e-4) are registered passes; the STOP is closed.
