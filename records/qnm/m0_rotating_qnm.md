@@ -248,3 +248,33 @@ the floor. 201 windows refined from the stored 201 roots (no path rerun).
 (f) CI row: 24/24, 100 s, 0.85 GB; bars only, nothing re-pinned; check-1 gap 3.52e-4 -> 5.76e-5 (bar 2.3e-3); Im/Re
 at delta 1e-2 +1.44e-5 -> -1.30e-5 (77 % of 3x the floor). Costs: identity rows <= 118 s, 0.83 GB; check 1 at 401
 398 s, 2.97 GB; refines 224 / 600 s (0.99) and 336 / 638 s (0.80) at 201 / 401, 1.50 / 2.98 GB; 0 swaps.
+
+## Speed: duplicate final evaluation and discarded jets
+
+2026-11-19, `fc13847` (reference) vs `c20d9f0`. The displacement callback retains diagnostics from the last
+evaluation (`src/qnm/quasiradial/displacement_qnm_mod.f90:590–616`), which supplies the returned root
+(`src/qnm/qnm_mode_mod.f90:130–144`). An Euler diagnostic failure at that root still supplies the returned status
+(`displacement_qnm_mod.f90:337–340,598–602`). Trial metric values come directly from `qnm_unknown_index`, with
+dropped centre values zero (`displacement_qnm_mod.f90:288–297`, `src/qnm/qnm_tensor_grid_mod.f90:210–219`).
+
+Release (`-O3 -march=native`), `cmake --build … -j 2`, Accelerate, one thread. Each executable ran once per
+build under `/tmp/GRASS-suite.lock.d`, using its CTest command, environment, timeout and working directory from
+`ctest --show-only=json-v1`. The CTest EOS and output-directory fixtures ran before the timed rows.
+
+| CTest row | Wall old/new (s) | User CPU old/new (s) | Peak RSS old/new (MiB) |
+|---|---:|---:|---:|
+| `test_displacement_qnm` | 121.03 / 116.92 | 115.65 / 112.49 | 796.03 / 795.41 |
+| `test_m0_rotating_qnm` | 100.82 / 82.19 | 97.72 / 79.81 | 814.05 / 813.92 |
+
+`/usr/bin/time -l` measured each row. `diff -u` matched all 78 displacement and 51 rotating stdout lines after
+masking the numeric fields in two `DQNM_COST cpu s` lines and one `RQNM_COST cpu s` line. Both rows had empty
+stderr. `diff -qr` matched every row output file in each pair (`Cont/checkTOV.dat`, `Cont/moment_tail.dat`).
+Assertions passed in both builds (25 displacement, 24 rotating).
+
+One full-metric scratch call per build with a one-iteration limit returned
+`MULLER_LIMIT status 5 iterations 1 failure defaults  T T T T T` (`NEUTRAL_BRANCH_LOST`, nonfinite root and
+value, default isolation, unallocated coefficients and metric). The initial scratch setup was refused before
+Muller (`displacement_qnm_mod.f90:94`). The measured call used the displacement row's `k_max=1`.
+
+Coverage was the two rows and the iteration-limit check. Other grids, separate per-edit timings, and a forced
+Euler diagnostic failure were outside the measurements.
