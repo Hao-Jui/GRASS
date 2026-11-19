@@ -60,12 +60,13 @@ Chandrasekhar sigma^2 0.52590521661 the (5,3) gap is 2.99e-4 (3b: 2.71e-4). Axis
 | 401 x 8 | -1.2e-6 | +6.4e-6 | +4.7e-6 | +2.9e-6 |
 
 Im omega is positive (decay) with rotation, falls with rotation at fixed grid and falls 3.7-5x per doubling: it
-is a discretisation effect of the same size as the 3b floor, not resolved radiation. Incoming phase at delta 1e-2
-flips it exactly (201: -1.44e-5, 401: -2.89e-6). At 401 |Im|/Re = 2.9e-6 < 6e-6 = 3x the 3b floor, so the decay
+behaves like a discretisation effect of the 3b floor's size, not like radiation from an O(eps) l = 2 content
+(which would grow with delta); not attributed. Incoming phase at delta 1e-2 flips it exactly (201: -1.44e-5, 401: -2.89e-6). At 401 |Im|/Re = 2.9e-6 < 6e-6 = 3x the 3b floor, so the decay
 sign is not barred (ruling 4); same at 201 (1.44e-5 < 1.68e-5). Rows 3, 4 after the local solve (delta 1e-2):
 5.1e-15, 3.0e-16 (201), 4.2e-15, 4.0e-16 (401), bar 1e-8: PASS. Reduced residual <= 1.3e-14. Global baryon ratio
-9.4e-7 (201), 1.2e-7 (401). Euler rows interior 6.5e-2 at every axis ratio including 1 (3b (8,0): 5.1e-3): the
-(5,3) radial content (j <= 5), not rotation. TT ratio 6.7e-4 / 2.1e-3 (201 / 401) at delta 1e-2, 6e-12 at axis 1.
+9.4e-7 (201), 1.2e-7 (401). Euler rows interior 6.5e-2 at every axis ratio including 1 (3b (8,0): 5.1e-3), so
+not from rotation; the (5,3) radial content (j <= 5) is suspected (UNVERIFIED, no trial run).
+TT ratio 6.7e-4 / 2.1e-3 (201 / 401) at delta 1e-2, 6e-12 at axis 1.
 Costs: CI binary 97.6 s, 0.85 GB; 401 run 414 s, 2.97 GB peak (4 backgrounds, 5 roots, 6 refusals).
 
 ## Neutral solver recomputed (ruling 7, trials (5,3), MDIV 41; existing binaries, scratch namelists) [M]
@@ -76,7 +77,9 @@ from this tree (neither depends on the closure). 401: 2b root 2.590574999988e15;
 its 2b root; axis 0.80 root 2.458308971187e15; at the 0.99 root lambda 6.2e-10, rows 3, 4 4.0e-16, 4.5e-16, lowest
 three eigenvalues 6.2e-10, 0.5092, 0.6692; 20/20 passed, 208 s, 0.37 GB. 201: 2b root 2.589990515056e15; rotating
 2.582286698336e15 (0.99), offset -6.84e-5; axis 0.80 root 2.457534184574e15; 93 s, 0.20 GB. The pre-EOS-tail
-401 values (2.583345149e15, 2.458308956e15) moved by -3.1e-8 and +6.2e-9.
+401 values (2.583345149e15, 2.458308956e15) moved by -3.1e-8 and +6.2e-9. Nonrotating-limit offsets side by side
+(different measures): neutral, delta -> 0 extrapolant of the root e_c minus the 2b root, +1.05e-4 (401), -6.8e-5
+(201); QNM, delta -> 0 extrapolant of Re(omega)^2 at e_c 2.0e15 minus the axis-1 root, +1.09e-5 (401), +3.52e-4 (201).
 
 ## Axis 0.99: continuation, inertial band, zero of Re(omega_F)^2 (checks 2, 3, 4, 5, 7) [M]
 
@@ -85,7 +88,7 @@ omega^2 in (0, omega_F^2], nearest Cowling eigenvalue k = omega^2 + mu each; dri
 1.48e-2, 2.35e-2, 3.26e-2, 4.46e-2, 5.14e-2, 6.06e-2, 7.76e-2, 9.01e-2 (overlap with F <= 1e-5; all below 4
 Omega_e^2 = 0.119: the inertial band), then 0.171 and 0.235 (overlap <= 3e-7), then nothing up to omega_F^2 =
 0.517. k_min = 8.75e-3, so the window lies below k_min/2 = 4.4e-3 (ruling 3).
-Approach (201): e_c 2.0e15 in steps of at most 3 % toward the secant zero (13 roots, no halving needed; the
+Approach (201): e_c 2.0e15 in steps of at most 3 % toward the secant zero (11 roots, no halving needed; the
 first driver version stepped 2.1 -> 2.35e15 in one 12 % step and landed on a 6-node root, overlap 0.027, at
 Re(omega)^2 = 0.215, next to the k = 0.235 level; acceptance (iii) allows halving). Window: e* = 2.58386e15,
 delta = 3.77e-4, d Re(omega)^2 / d ln e_c = 2.32; five models; overlap with the previous root 1.000000 at each.
@@ -99,8 +102,8 @@ Check 2 (401): (2.583413115 - 2.583345069)/2.583345069 = +2.63e-5, bar 5e-4: PAS
 (QNM 2.583801667e15 against neutral 2.582286698e15).
 Check 7 (ruling 2): QNM zero 201 -> 401 moves -1.50e-4; the neutral root moves +4.10e-4; their gap falls from
 5.87e-4 to 2.63e-5 (22x, order 4.5 from two points, both solvers moving). A first-order surface error of the
-lane-3 size (6.4e-3 in Re omega at 201, i.e. about 5e-3 in e_c) would leave a 401 gap above 2.9e-4; the measured
-2.6e-5 excludes it. With check 1's delta -> 0 offset (3.5e-4 -> 1.1e-5, 32x), order >= 1.8: PASS; no 801 run.
+lane-3 size (6.4e-3 in Re omega at 201 for the l = 2 mode, about 3e-3 in ln e_c here; estimate) would leave
+about 1.4e-3 at 401; the measured 2.6e-5 excludes it. With check 1's delta -> 0 offset (3.5e-4 -> 1.1e-5, 32x), order >= 1.8: PASS; no 801 run.
 Check 3 (401, model 2.58288e15): neutral solver at that background (reference = the QNM coefficients, real part)
 lambda 3.08e-5; overlap on (sqrt(E c_s^2) b, sqrt(kappa-tilde) Omega-hat_0), weight beta: 1 - |overlap| =
 1.12e-4, bar 1e-2: PASS. xi^r sign changes 0 on all eight rays at every window model, both grids: PASS.
@@ -112,8 +115,8 @@ delta E, j d_A delta Omega) tend to zero together, so the term-relative measure 
 Check 5 (401): Im omega / Re omega along the window 7.7e-8, 6.3e-8, 4.7e-8, 2.4e-8, -1.8e-8 (201: 1.08e-6 to
 5.9e-7); incoming phase at the nearest model +1.8e-8 (flipped). Below 3x the 3b floor: sign not barred.
 Background: Omega_e 0.1901-0.1902, T/|W| 2.3124e-3 - 2.3126e-3 (401 window).
-Costs: 201 scan 13 + 5 roots plus census; 401 refine 573 s, 2.99 GB, 5 roots (3-4 Muller iterations each) plus
-the neutral solve and the incoming root.
+Costs: 201 scan 18 roots plus census (716 s, 1.49 GB); 401 refine 573 s, 2.99 GB, 5 roots (3-4 Muller
+iterations each) plus the neutral solve and the incoming root.
 
 ## Axis 0.80: continuation, inertial band, guard trip (pre-registered STOP condition) [M]
 
@@ -136,7 +139,7 @@ root continues from axis 1 at e_c 2.0e15 with overlaps >= 0.9996 (no inertial ap
 Omega restoring term): Re(omega)^2 0.4951 (0.99), 0.4307 (0.97), 0.3302 (0.94), 0.1907 (0.90), 0.01282 (0.85),
 and at 0.80 the root is omega = 0.4019 i (Re(omega)^2 3e-28, Lorenz ratio 1.42: an unstable-side root, outside
 the outgoing device's validity, used only for its sign). Production at the same models: 0.5173, 0.4993, 0.4727,
-0.4385, 0.4029, 0.3658. So the variant's zero at axis 0.80 lies below 2.0e15 (its zero at 0.85 is near 2.01e15),
+0.4385, 0.4029, 0.3658. So the variant's zero at axis 0.80 lies below 2.0e15 (its zero at 0.85 near 2.01e15, linear estimate),
 against the production zero near 2.46e15 (neutral 2.4583e15): a shift of more than 0.18 relative, bar 1e-3:
 PASS (bound; the scan was stopped there, the exact variant zero changes no decision).
 
@@ -150,3 +153,82 @@ test_st_uniform: all exit 0; every differing stdout line is a timing field (`cpu
 properties_st.dat byte-equal: PASS. The Omega = 0 path of the closure (aligned half weight checked first, j term
 skipped at Omega = 0, refusal pair) leaves the 3b row byte-identical. Wall: 127/134 s (displacement), 58/55 s,
 47/46 s, 74 s, 37/38 s, under 1 s each for the rest; peaks <= 0.83 GB.
+
+## Near-neutral path to axis 0.80 (diagnostic outside the accepted plan, for the STOP ruling) [M]
+
+Driver mode `path` (disposable): from the farthest 0.99 window model of the 201 scan (Re(omega)^2 4.4e-3), the
+axis ratio steps 0.988, 0.985, 0.98, then 0.97 ... 0.80 by 0.01; at each axis ratio one root at e_c predicted on
+the line of models with Re(omega)^2 = 4e-3 and one correction root (secant in ln e_c), so the F root stays below
+k_min/2 of every axis ratio (k_min grows with Omega_e^2: 8.75e-3 at 0.99, 0.0999 at 0.80). No neutral-solver
+input. 201 x 8: 21 axis ratios, 42 roots, overlap with the previous root >= 0.9999987 at all 48 guards, 2-5
+Muller iterations; Re(omega)^2 held at 4.000e-3 +- 1.5e-6; line of target models e_c 2.57785e15 (0.988),
+2.51438e15 (0.90), 2.45325e15 (0.80); d Re(omega)^2 / d ln e_c from -2.33 (0.988) to -1.96 (0.80); T/|W| 2.79e-3,
+2.36e-2, 4.76e-2. 1845 s, 1.49 GB. Window at 0.80 (delta 2e-3, top Re(omega)^2 0.0197 < k_min/2 = 0.050), then
+the 401 window from the 201 roots (refine mode, overlap with the 201 root 1.000000 at each):
+
+| Grid | Re(omega)^2 at e_c 2.43367 / 2.43858 / 2.44350 / 2.44842 / 2.45333 (1e15) | zero | fit rms / max | drop nearest |
+|---|---|---|---:|---:|
+| 201 x 8 | 1.9671e-2 / 1.5738e-2 / 1.1803e-2 / 7.868e-3 / 3.932e-3 | 2.458242430e15 | 2.6e-7 | -2.6e-8 |
+| 401 x 8 | 1.9434e-2 / 1.5502e-2 / 1.1569e-2 / 7.635e-3 / 3.700e-3 | 2.457952763e15 | 7.6e-7 | -8.6e-8 |
+
+Check 2 at 0.80 under this path (401): (2.457952763 - 2.458308971)/2.458308971 = -1.45e-4, bar 1e-3: would PASS;
+201: +2.88e-4 against the 201 neutral root 2.457534185e15. Check 3 (401, model 2.45333e15): neutral lambda
+3.39e-4; 1 - |overlap| = 1.19e-4 (bar 1e-2); xi^r sign changes 0 on all rays at every window model. Check 4 (same
+root): rows 3, 4 8.7e-14, 4.0e-16 (bar 1e-8); reduced residual 2.9e-16; band residual 6.2e-12, rcond 7.0e-7;
+global baryon ratio 1.8e-7; Lorenz ratio 8.2e-3; TT ratio 1.2e-3; Euler interior 0.668, band 0.817 (term-relative,
+see check 4 at 0.99). Check 5: Im omega / Re omega -5.2e-8 ... -2.8e-8 at 401 (201: +1.27e-6 ... +5.4e-7), incoming
++2.8e-8; below 3x the floor, sign not barred; it changes sign between grids. Omega_e 0.7977-0.8001, T/|W| 4.755e-2 -
+4.759e-2. 401 refine 617 s, 2.98 GB.
+Angular resolution (ruling 8, once, axis 0.80, 201, model 2.45333e15): n_mu 12 changes Re(omega)^2 by +3.19e-6, i.e.
+1.6e-6 in ln e_c (slope 1.96), below 1e-4: n_mu 8 kept, the 401 x 12 job not run. 104 s, 3.30 GB.
+
+## Costs and resources [M] (single thread, VECLIB_MAXIMUM_THREADS=1, MallocLargeCache=0; 0 swaps throughout)
+
+| Job | Wall | Peak RSS |
+|---|---|---|
+| builds (closure + 10 targets, -j 2; start-HEAD tree 8 targets) | 17 s each | 0.29 GB |
+| CI binary / CTest row (201 x 6, 4 backgrounds, 5 roots, 6 refusals) | 98 / 102 s | 0.85 GB |
+| check 1 at 401 x 8 (CI binary) | 414 s | 2.97 GB |
+| 201 x 8 scans: 0.99 (18 roots + census); 0.80 (two runs to the guard trip); variant (8 roots) | 716 s; 529, 800 s; 342 s | 1.49 GB |
+| 401 x 8 refine (5 roots + neutral + incoming): 0.99 / 0.80 | 573 / 617 s | 2.99 / 2.98 GB |
+| near-neutral path 201 x 8 (47 roots) | 1845 s | 1.49 GB |
+| n_mu 12 at 201 | 104 s | 3.30 GB |
+| neutral (5,3) recompute, 401 / 201 | 208 / 93 s | 0.37 / 0.20 GB |
+| 2b roots (test_m0_radial) 201 / 401 | 9 / 33 s | 0.05 / 0.10 GB |
+| byte identity, 8 rows x 2 | about 12 min | 0.83 GB |
+
+Per 401 x 8 root with 45 trials: about 100-120 s including the background, 3-5 Muller iterations. The suite lock
+was held by another session's full ctest at the start; rows waited. Evidence (driver, namelists, logs) stayed in
+the lane scratchpad; the numbers above are their key lines. build-qnm3c/ and the start-HEAD tree deleted.
+
+## What is unmeasured
+
+- The exact delta Omega = 0 variant zero (bound only); Im omega attribution (below 3x the floor everywhere: the
+  radiative part of the rotating F mode is not resolved on these grids); orders beyond two points; trial sizes
+  other than (5,3) for the QNM side; the Makefile route (CMake row only, as stage 3b); other EOS.
+- The near-neutral path is a diagnostic until ruled; under the accepted plan the axis-0.80 values are not
+  registered results.
+
+## Adjacent observations (not acted on)
+
+- The term-relative Euler defect (stage 3b's measure) tends to 1 near the neutral point because all its terms
+  vanish there; a measure scaled by the background terms (as the neutral solver's E d f, E d H/2, E dOm d F)
+  would be needed to bar it near lambda = 0.
+- The neutral solver's uniform-delta-Omega variant at 201 x 41 (5,3) converged to 2.5499e15 at axis 0.80, 3.8e-2
+  above its production root (at 401: -8.4e-5): a different branch at 201 (its CTest runs at 401, (3,1)).
+- At axis 0.80 and e_c 2.0e15 the F eigenvector already carries 0.15-0.27 overlaps with two Cowling
+  approximants; "the F mode" inside the inertial band is a hybrid at (5,3) trials.
+
+## STOP (pre-registered, ruling 3): overlap guard tripped at axis 0.80
+
+Overlap history: continuation at e_c 2.0e15 0.999999, 0.999994, 0.999987, 0.99989, 0.9905, 0.9341 (axis 0.99 ...
+0.80); approach steps 0.647 (3 %), 0.528 (1.5 %), 0.706 (0.75 %), 0.875 (0.375 %). Competing roots: the k = 0.324 and
+0.363 Cowling approximants (overlap with F 0.15 and 0.27) next to Re(omega_F)^2 = 0.366, inside the inertial band
+(4 Omega_e^2 = 2.18). Everything else is complete: checks 1, 2, 3, 4, 5, 7 at 0.99 pass; check 6 passes (bound);
+check 8 and 9 pass; n_mu 8 suffices.
+Proposed ruling: accept the near-neutral path as the start procedure for rotating axis ratios (F continued in axis
+ratio from the 0.99 window with Re(omega)^2 held below every inertial approximant, then the same window and fit),
+and with it the axis-0.80 results above (check 2: -1.45e-4, bar 1e-3; check 3: 1.19e-4). No code change; the
+overlap guard never fell below 0.9999987 on that path. Alternative (more invasive, owner session): an
+overlap-selected eigenpair in `smallest_qnm_eigenvalue` (qnm_mode_mod.f90:53, smallest modulus today) to follow
+a diabatic F through the band; F is a hybrid there, so its zero-crossing would still be reached below k_min.
