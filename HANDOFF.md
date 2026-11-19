@@ -1,5 +1,38 @@
 # Development handoff
 
+## 2026-11-19 — m=0 stage 3c now on the shared cut-cell surface rule (owner ruling); all bars pass, nonrotating rows byte-identical; duplicate rule removed
+
+Owner ruled lane 4's `surface_cell_weights` the single surface body. Lane
+(Opus, same brief, continuation section), 8cd302e..106f844: df4f05d moves the
+per-ray loop of prepare_potential_qnm into new
+`surface_density_weights` (src/qnm/potential/potential_qnm_mod.f90:412-433,
+called at :110 and src/qnm/quasiradial/displacement_qnm_mod.f90:130);
+`surface_source_weight` function deleted; closure reads
+`setup%density_weight(i,j)`. Edit of the full-GR session's module was ruled by
+the dispatcher under the reuse rule (12 lines moved, rows byte-identical).
+Dispatcher checks: 2 files in the code commit, no blob > 1 MB, build dir
+removed. Numbers are the lane's [M], N=1 K=100, trials (5,3), 401x8 unless
+stated; old = dual-cell, new = cut-cell:
+- Byte identity vs 8cd302e (test_displacement_qnm, test_m0_radial_qnm,
+  test_potential_qnm, test_potential_qnm_rotating): only cpu-time lines differ.
+- Nonrotating limit: 1.09e-5 -> 3.14e-7 (bar 2.71e-4).
+- Axis 0.99: +2.63e-5 -> +2.13e-5 (zero 2.583400080e15; bar 5e-4); 201:
+  +5.87e-4 -> +5.25e-4.
+- Axis 0.80 (near-neutral path): -1.45e-4 -> -1.46e-4 (zero 2.457950503e15;
+  bar 1e-3); 201: +2.88e-4 -> +2.60e-4. 1 - overlap 1.12e-4 / 1.19e-4
+  unchanged. Rows 3,4 <= 1.9e-13.
+- CI row test_m0_rotating_qnm 24/24, 100 s, 0.85 GB; nothing re-pinned.
+- Gap 201 -> 401 falls 24.7x at 0.99 but only 1.8x at 0.80, where the neutral
+  root itself moves +3.2e-4 between grids: order at 0.80 NOT established.
+- Im omega / Re omega with rotation is now -2.3e-6 (was +2.9e-6..+6.4e-6):
+  its sign followed the surface weight, i.e. it is discretisation, not
+  radiation. Still below 3x the floor.
+OPEN (fragile CI assertion): in the CI row at axis 0.99, delta 1e-2,
+|Im|/Re = 1.30e-5 with growth sign, 77 % of the 1.68e-5 threshold above which
+the decay-sign assertion switches on; a small drift would fail the row on
+sign. Not changed. Reopen if that row goes red.
+
+
 ## 2026-11-19 — m=0 displacement QNM profile (one 30 s `sample`, 401x8 rotating refine at axis 0.80): band LU 45 %, condition estimate 14 %; items 2 and 5 of the inspection are small
 
 `sample 25611 30` on the surface-rule lane's driver_3c (refine_080p_401.nml,
