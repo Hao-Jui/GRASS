@@ -1,5 +1,24 @@
 # Development handoff
 
+## 2026-11-19 — stage 5 (rapid rotation, m=+-2) dispatched; rotation-coefficient commits kept unsquashed
+
+Owner: "proceed with stage 5". Lane Codex sol high,
+`~/.celephais/briefs/brief_fullgr_qnm_lane5_sol_20261119.md`, detached
+worktree /Users/horay/ptmp/GRASS.wt/qnm_lane5 at 251467e, record to come
+`records/qnm/fullgr_qnm_lane5.md`. Scope: continue both N=1 K=100, e_c 2.0e15
+f-mode branches from axis ratio 0.96 toward mass shedding with the existing
+`single` mode (quadratic predictor), edits confined to
+`tests/qnm/test_potential_qnm.f90` + new `tests/qnm/potential_qnm_rapid.nml`,
+no `src/` change. Checks: stage-4 0.96 roots to 1e-9; n_mu 10 vs 8 (1e-4);
+201 vs 401 at matched Omega_e (5e-4, order undetermined by ruling: no third
+resolution); MDIV 41 vs 21; conjugation; naive surface weight; extrapolated
+Re omega(+2) zero crossing beside the neutral solver's point (never
+evaluated at omega = 0). Admission refusal ends a branch as a result.
+Budget 4 h, 401 x 12 estimate 6.5 GB. No result yet.
+Squash of the rotation-coefficient lane (56649ae, 0ddb105, 94bf98e, 2c08f8a,
+b0a4e40): owner ruled NOT to squash — they interleave with seven m=0-session
+commits whose hashes HANDOFF and `records/qnm/m0_rotating_qnm.md` cite.
+
 ## 2026-11-19 — full-GR first-order rotation coefficient landed (56649ae..b0a4e40): stage-4 splitting agrees to ~4e-5
 
 Lane (Codex sol xhigh, brief_fullgr_rotcoef_sol_20261119.md), disposable
