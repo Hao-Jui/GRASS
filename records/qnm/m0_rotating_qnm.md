@@ -114,3 +114,28 @@ Check 5 (401): Im omega / Re omega along the window 7.7e-8, 6.3e-8, 4.7e-8, 2.4e
 Background: Omega_e 0.1901-0.1902, T/|W| 2.3124e-3 - 2.3126e-3 (401 window).
 Costs: 201 scan 13 + 5 roots plus census; 401 refine 573 s, 2.99 GB, 5 roots (3-4 Muller iterations each) plus
 the neutral solve and the incoming root.
+
+## Axis 0.80: continuation, inertial band, guard trip (pre-registered STOP condition) [M]
+
+Continuation at e_c 2.0e15 (201 x 8): overlaps 0.999999 (0.99), 0.999994 (0.97), 0.999987 (0.94), 0.99989
+(0.90, 13 Muller iterations), 0.9905 (0.85, 9), 0.9341 (0.80, 21); Omega_e 0.172, 0.297, 0.418, 0.536, 0.649,
+0.738; T/|W| 2.35e-3, 7.08e-3, 1.43e-2, 2.40e-2, 3.62e-2, 4.83e-2. At 0.80: omega = 0.60484430 - 1.27e-5 i,
+Re(omega)^2 0.36584. Cowling census there: k = 0.0999, 0.152, 0.175, 0.213, 0.243, 0.298, 0.324, 0.363 with
+overlaps with F 1.6e-3, 9.8e-3, 4.6e-3, 2.2e-2, 2.2e-2, 3.5e-2, 0.147, 0.274; no k in (-0.08, 0.0999); 4
+Omega_e^2 = 2.18 (inertial band covers the whole F range); k_min = 0.0999.
+Approach from 2.0e15 (first step 3 %, halved up to three times, acceptance (iii)): overlap with the 2.0e15 root
+0.647 (2.06e15, Re(omega)^2 0.3599), 0.528 (2.03e15, 0.3689), 0.706 (2.015e15, 0.3670), 0.875 (2.0075e15,
+0.3661); 11-17 Muller iterations each. The guard tripped after three halvings: the F eigenvector mixes with the
+k = 0.324 and 0.363 approximants (F overlaps 0.15 and 0.27) within 0.4 % in e_c. The first driver version
+(single 5 % step) gave overlap 0.496 at 2.1e15. Ruling 3 makes this a STOP (see the end of the record).
+
+## Check 6: delta Omega = 0 variant (ruling 6 as briefed; 201 x 8) [M]
+
+`fixed_rotation` (rows 3, 7 only; row-4 residual 1.000 at every root, the production value 3e-16). The variant F
+root continues from axis 1 at e_c 2.0e15 with overlaps >= 0.9996 (no inertial approximants without the delta
+Omega restoring term): Re(omega)^2 0.4951 (0.99), 0.4307 (0.97), 0.3302 (0.94), 0.1907 (0.90), 0.01282 (0.85),
+and at 0.80 the root is omega = 0.4019 i (Re(omega)^2 3e-28, Lorenz ratio 1.42: an unstable-side root, outside
+the outgoing device's validity, used only for its sign). Production at the same models: 0.5173, 0.4993, 0.4727,
+0.4385, 0.4029, 0.3658. So the variant's zero at axis 0.80 lies below 2.0e15 (its zero at 0.85 is near 2.01e15),
+against the production zero near 2.46e15 (neutral 2.4583e15): a shift of more than 0.18 relative, bar 1e-3:
+PASS (bound; the scan was stopped there, the exact variant zero changes no decision).
