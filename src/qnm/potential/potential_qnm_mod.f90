@@ -17,18 +17,19 @@ module potential_qnm_mod
   implicit none
   private
   public :: potential_qnm_setup, potential_qnm_result, prepare_potential_qnm, evaluate_potential_qnm, &
-    solve_potential_qnm
+    solve_potential_qnm, surface_cell_weights
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
 
   ! omega-independent data: grid, fluid state on the grid, trial jets, surface-fitted quadrature and Gram matrix.
+  ! density_weight multiplies the density response at grid nodes (surface_cell_weights; 1 away from the surface).
   type potential_qnm_setup
     integer :: status = NEUTRAL_BAD_INPUT
     type(qnm_grid) :: grid
     integer :: m_mode = 0, nt = 0, powers(2,10) = 0
     real(wp) :: mass = 0._wp, Omega = 0._wp, surface_weight = 0.5_wp
     logical, allocatable :: fluid(:,:), quad_fluid(:,:)
-    real(wp), allocatable :: e(:,:), p(:,:), cs2(:,:), trial_jets(:,:,:,:)
+    real(wp), allocatable :: e(:,:), p(:,:), cs2(:,:), trial_jets(:,:,:,:), density_weight(:,:)
     real(wp), allocatable :: x(:,:), q(:,:,:,:), qe(:,:), qp(:,:), qcs2(:,:), volume(:,:), quad_trials(:,:,:,:)
     real(wp), allocatable :: gram(:,:)
   end type potential_qnm_setup
@@ -47,7 +48,8 @@ contains
   ! Even reflection sector, m = +-2..+-5, on the GRASS background held in para_mod: n_s radial nodes of s_gp
   ! (n_s = SDIV reaches SMAX), n_mu angular nodes, trials make_trial_functions(|m|, j_max, k_max).
   ! surface_source_weight (default 1/2) is the weight of the finite density-response jump at a fluid node aligned
-  ! with the surface, as solve_static_tide (stationary_f_mode_mod.f90:413-419, :471-473).
+  ! with the surface, as solve_static_tide (stationary_f_mode_mod.f90:413-419, :471-473); a surface between nodes
+  ! adds the cut cell of surface_cell_weights on each ray.
   subroutine prepare_potential_qnm(m_mode, n_s, n_mu, j_max, k_max, setup, surface_source_weight)
     use para_mod, only: SDIV, r_e, Omega_e, enthalpy_min, mass, G, C, KAPPA, active_theory, THEORY_GR, n_PT
     use eos_mod, only: pe_at_h, p_at_e_dual
@@ -59,7 +61,7 @@ contains
     type(dual) :: p_dual
     real(wp), allocatable :: trial(:,:,:), jets(:,:,:), Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:)
     real(wp) :: q(4,6), sn, norm_u, log_h
-    integer :: i, j, k, b, status
+    integer :: i, j, k, b, status, last
 
     setup%status = NEUTRAL_BAD_INPUT
     if (active_theory /= THEORY_GR .or. n_PT > 0) return
@@ -104,6 +106,20 @@ contains
         setup%qp, setup%qcs2, setup%volume)
       allocate(setup%quad_fluid(n_s,n_mu), setup%quad_trials(3,n_s,n_mu,setup%nt), setup%gram(setup%nt,setup%nt))
       setup%quad_fluid = setup%qe(1:n_s,:)+setup%qp(1:n_s,:) > 0._wp .and. setup%qcs2(1:n_s,:) > 0._wp
+      ! Surface cell of each ray: last fluid node and the quadrature's surface x(n_s+1,j); fluid contiguous from i = 2.
+      allocate(setup%density_weight(n_s,n_mu))
+      setup%density_weight = 1._wp
+      do j = 1, n_mu
+        last = 0
+        do i = 1, n_s
+          if (setup%fluid(i,j)) last = i
+        end do
+        if (last < 3) return
+        if (.not. all(setup%fluid(2:last,j))) return
+        call surface_cell_weights(grid%s, last, setup%x(n_s+1,j), setup%surface_weight, &
+          setup%density_weight(last-1:last,j), status)
+        if (status /= NEUTRAL_OK) return
+      end do
       do k = 1, setup%nt
         do j = 1, n_mu
           do i = 1, n_s
@@ -312,12 +328,9 @@ contains
 
       call prepare_potential_point(setup%grid%r(i), setup%grid%mu(j), setup%grid%potentials(:,:,i,j), setup%Omega, &
         setup%m_mode, lambda, setup%e(i,j), setup%p(i,j), setup%cs2(i,j), point, status)
-      ! The finite density-response jump has half weight at an aligned surface (static-tide convention,
-      ! stationary_f_mode_mod.f90:471-473 via stationary_metric_mod.f90:443); the closure reads density_response only.
-      associate(s => setup%grid%s)
-        if (abs(s(i)-0.5_wp) < 1.e-4_wp*(s(2)-s(1))) &
-          point%geometry%density_response = setup%surface_weight*point%geometry%density_response
-      end associate
+      ! Surface-cell weight of the finite density-response jump (surface_cell_weights; the aligned case is the
+      ! static-tide half weight, stationary_f_mode_mod.f90:471-473); the closure reads density_response only.
+      point%geometry%density_response = setup%density_weight(i,j)*point%geometry%density_response
     end subroutine grid_point
 
     subroutine quadrature_point(i, j)
@@ -378,4 +391,29 @@ contains
       call evaluate_potential_qnm(setup, omega, value, status, cowling, incoming_phase)
     end subroutine mu_of_omega
   end subroutine solve_potential_qnm
+
+  ! Density-response weights (w(k-1), w(k)) at the surface cell of one ray on the uniform s grid, k the last fluid
+  ! node: the trapezoid end weight sigma at s(k) plus the exact integral over [s(k), s_surface] of the source
+  ! extrapolated linearly from s(k-1), s(k): w(k) = sigma+t+t^2/2, w(k-1) = 1-t^2/2, t = (s_surface-s(k))/h.
+  ! Exactly (1, sigma) when the surface is aligned with s(k) (static-tide tolerance, stationary_f_mode_mod.f90:471).
+  subroutine surface_cell_weights(s, k, s_surface, sigma, weights, status)
+    real(wp), intent(in) :: s(:), s_surface, sigma
+    integer, intent(in) :: k
+    real(wp), intent(out) :: weights(2)
+    integer, intent(out) :: status
+    real(wp) :: t
+
+    weights = 1._wp
+    status = NEUTRAL_BAD_INPUT
+    if (k < 3 .or. k >= size(s)) return
+    if (.not. ieee_is_finite(s_surface) .or. .not. ieee_is_finite(sigma)) return
+    if (abs(s_surface-s(k)) < 1.e-4_wp*(s(2)-s(1))) then
+      weights(2) = sigma
+    else
+      t = (s_surface-s(k))/(s(k+1)-s(k))
+      if (t < 0._wp .or. t >= 1._wp) return
+      weights = [1._wp-0.5_wp*t*t, sigma+t+0.5_wp*t*t]
+    end if
+    status = NEUTRAL_OK
+  end subroutine surface_cell_weights
 end module potential_qnm_mod

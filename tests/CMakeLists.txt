@@ -109,6 +109,13 @@ set_tests_properties(test_potential_qnm PROPERTIES FIXTURES_REQUIRED "NeutralEOS
   RUN_SERIAL TRUE TIMEOUT 240
   PASS_REGULAR_EXPRESSION "potential_qnm: [0-9]+ passed, 0 failed"
   ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+add_test(NAME test_potential_qnm_rotating
+  COMMAND test_potential_qnm ${CMAKE_SOURCE_DIR}/tests/qnm/potential_qnm_rotating.nml rotating_ci
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_potential_qnm_rotating PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
+  RUN_SERIAL TRUE TIMEOUT 240
+  PASS_REGULAR_EXPRESSION "potential_qnm: [0-9]+ passed, 0 failed"
+  ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 add_executable(test_displacement_qnm qnm/test_displacement_qnm.f90)
 target_link_libraries(test_displacement_qnm test_utils grass_ci_lib)
 add_test(NAME test_displacement_qnm

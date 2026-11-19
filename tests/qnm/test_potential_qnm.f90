@@ -1,20 +1,23 @@
 program test_potential_qnm
-  ! IL potential QNM solver on the nonrotating N=1 K=100 polytrope, m = 2, even sector, l = 2 f-mode
-  ! (records/qnm/fullgr_qnm_lane3.md). Arguments: parameter file, mode (ci | root | mirror | variants | damping),
-  ! then optional SDIV, n_mu, j_max and a seed omega (real, imaginary) for the ladder modes.
+  ! IL potential QNM solver on the N=1 K=100 polytrope, m = +-2, even sector, l = 2 f-mode, nonrotating
+  ! (records/qnm/fullgr_qnm_lane3.md) and rigidly rotating at fixed central energy density
+  ! (records/qnm/fullgr_qnm_lane4.md). Arguments: parameter file, mode (ci | root | mirror | variants | damping |
+  ! surface | cutcell | limitcell | rotating | single | conjugate | rotating_ci), then optional SDIV, n_mu, j_max and
+  ! a seed omega (real, imaginary) for the ladder modes; single and conjugate take the axis ratio (8), single also m (9).
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, active_theory, THEORY_GR, THEORY_ST, model_family, MODEL_NS, solver_type, &
     angular_collocation, COLLOCATION_LEG, shooting, SHOOT_2D, FIX2, run_task, shoot, output, timing, &
     disk_present, eos_file, r_ratio, r_e, h_center, e_center, p_center, C, G, KAPPA, KSCALE, n_PT, &
-    neutral_equilibrium_tol, mass, r_circ, initialize_theory
+    neutral_equilibrium_tol, mass, r_circ, initialize_theory, Omega_e, Omega_K, T_kin, mass_p
   use eos_mod, only: loadEos, p_at_e, h_at_p
+  use cheb_mod, only: cheb_std_base, cheb_get_val_point, cheb_get_deriv_point
   use grid_mod, only: make_grid, GridTrig
   use sphere_mod, only: sphere
   use rotation_solver_mod, only: rotation_solver
   use neutral_result_mod, only: NEUTRAL_OK
   use potential_qnm_mod, only: potential_qnm_setup, potential_qnm_result, prepare_potential_qnm, &
-    evaluate_potential_qnm, solve_potential_qnm
+    evaluate_potential_qnm, solve_potential_qnm, surface_cell_weights
   use test_utils, only: assert_true, test_summary
   implicit none
   integer :: n_mu = 6, j_max = 8, k_max = 1, m_mode = 2, scan_points = 9, cowling_points = 31
@@ -22,6 +25,10 @@ program test_potential_qnm
   real(wp) :: reference_radius = 0.3260337980537311950_wp, re_bar = 1.e-3_wp, im_bar = 0.1_wp
   real(wp) :: residual_bar = 1.e-8_wp, scan_low = 0.60_wp, scan_high = 1.00_wp
   complex(wp) :: reference_omega = (1.66144677455371066_wp, 8.1934163269157647e-4_wp)
+  ! Rotating modes (parameter file potential_qnm_rotating.nml).
+  real(wp) :: axis_ratios(8) = 0._wp, ci_axis_ratio = 0._wp, cut_bar = 0._wp, naive_miss = 0._wp, r3_bar = 0._wp
+  real(wp) :: ci_re_bar = 0._wp, ci_im_bar = 0._wp
+  complex(wp) :: nonrotating_root = (0._wp, 0._wp), start_omega = (0._wp, 0._wp), rotating_reference = (0._wp, 0._wp)
   character(len=128) :: equation_of_state = 'neutral_N1_K100'
   character(len=256) :: parameter_file, argument
   character(len=16) :: mode = 'ci'
@@ -33,7 +40,8 @@ program test_potential_qnm
   logical :: seeded
   namelist /potential_qnm/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, n_mu, &
     j_max, k_max, reference_omega, reference_mass, reference_radius, re_bar, im_bar, residual_bar, scan_low, &
-    scan_high, scan_points, cowling_points
+    scan_high, scan_points, cowling_points, axis_ratios, ci_axis_ratio, cut_bar, naive_miss, r3_bar, ci_re_bar, &
+    ci_im_bar, nonrotating_root, start_omega, rotating_reference
 
   nan = ieee_value(1._wp, ieee_quiet_nan)
   call get_command_argument(1, parameter_file)
@@ -92,6 +100,19 @@ program test_potential_qnm
     call damping()
   case ('surface')
     call surface_node()
+  case ('cutcell')
+    call cut_cell_check()
+    call cut_cell_roots()
+  case ('limitcell')
+    call limit_cell()
+  case ('rotating')
+    call rotating_sequence()
+  case ('single')
+    call single_model()
+  case ('conjugate')
+    call conjugate_symmetry()
+  case ('rotating_ci')
+    call rotating_ci()
   case default
     error stop 'test_potential_qnm: unknown mode'
   end select
@@ -329,6 +350,312 @@ contains
     write(*,'(A,2ES11.3)') 'PQNM_SURFACE whole node vs density response only, relative difference Re, Im: ', &
       abs(real(removed(1)-removed(2), wp))/abs(removed(1)), abs(aimag(removed(1)-removed(2)))/abs(removed(1))
   end subroutine surface_node
+
+  ! Rigidly rotating equilibrium at the fixed central energy density and the given axis ratio (warm start from the
+  ! current fields); Omega_e/Omega_K as shoot_solver_2d_mod.f90:230, T/|W| as shoot_mod.f90:387.
+  subroutine equilibrium(axis)
+    real(wp), intent(in) :: axis
+    r_ratio = axis
+    call rotation_solver
+    write(*,'(A,F8.4,A,ES16.8,A,ES12.4,A,ES12.4,A,2ES17.9,A,ES14.6)') 'PQNM_EQUILIBRIUM axis ', axis, &
+      '  Omega_e ', Omega_e, '  Omega_e/Omega_K ', Omega_e*C/sqrt(KAPPA)/Omega_K, '  T/|W| ', &
+      T_kin/abs(mass_p-mass+T_kin), '  M, areal R (code) ', mass*G/(C*C*sqrt(KAPPA)), r_circ/sqrt(KAPPA), &
+      '  r_e ', r_e
+  end subroutine equilibrium
+
+  integer function last_fluid(j)
+    integer, intent(in) :: j
+    integer :: i
+    last_fluid = 0
+    do i = 1, setup%grid%n_s
+      if (setup%fluid(i,j)) last_fluid = i
+    end do
+  end function last_fluid
+
+  ! Surface cell of each ray: last fluid node, its s, the quadrature's surface, t and the density weights there.
+  subroutine surface_cells()
+    integer :: j, last
+    real(wp) :: t
+    do j = 1, setup%grid%n_mu
+      last = last_fluid(j)
+      t = (setup%x(setup%grid%n_s+1,j)-setup%grid%s(last))/(setup%grid%s(last+1)-setup%grid%s(last))
+      write(*,'(A,I3,A,F8.5,A,I5,A,2ES22.14,A,ES11.3,A,2F10.6)') 'PQNM_CELL ray ', j, ' mu ', setup%grid%mu(j), &
+        ' last ', last, ' s, s_surface ', setup%grid%s(last), setup%x(setup%grid%n_s+1,j), '  t ', t, &
+        '  weights (k-1, k) ', setup%density_weight(last-1:last,j)
+    end do
+  end subroutine surface_cells
+
+  ! Exact check of surface_cell_weights (a hand derivation): for a source linear in s, the trapezoid sum from s(1)
+  ! with the surface-cell weights equals its integral up to the surface, for t in {0, 1/4, 1/2, 3/4, 1-1e-6} and an
+  ! aligned surface (within the tolerance: exactly (1, sigma)); at t -> 1 the weights differ from the aligned rule at
+  ! the next node by -(1,-2,1)/2 (zero sum and first moment); refusals outside the last fluid cell.
+  subroutine cut_cell_check()
+    real(wp), parameter :: ts(5) = [0._wp, 0.25_wp, 0.5_wp, 0.75_wp, 1._wp-1.e-6_wp], h = 0.1_wp
+    integer, parameter :: k = 8
+    real(wp) :: s(12), f(12), w(12), cell(2), aligned(2), surface, worst, difference(3)
+    integer :: n, i, status
+    s = [(h*real(i-1, wp), i = 1, 12)]
+    f = 0.7_wp-1.3_wp*s
+    worst = 0._wp
+    do n = 1, 6
+      surface = s(k)+0.5e-4_wp*h
+      if (n <= 5) surface = s(k)+ts(n)*h
+      call surface_cell_weights(s, k, surface, 0.5_wp, cell, status)
+      call assert_true('cut cell accepted', status == NEUTRAL_OK)
+      if (n == 6) then
+        call assert_true('aligned branch is exactly (1, sigma)', all(cell == [1._wp, 0.5_wp]))
+        surface = s(k)
+      end if
+      w = 0._wp; w(1) = 0.5_wp; w(2:k) = 1._wp; w(k-1:k) = cell
+      worst = max(worst, abs(h*sum(w*f)-(0.7_wp*(surface-s(1))-0.65_wp*(surface**2-s(1)**2))))
+    end do
+    call surface_cell_weights(s, k, s(k)+ts(5)*h, 0.5_wp, cell, status)
+    call surface_cell_weights(s, k+1, s(k+1), 0.5_wp, aligned, status)
+    difference = [cell(1)-1._wp, cell(2)-aligned(1), -aligned(2)]
+    write(*,'(A,ES11.3,A,3F12.8)') 'PQNM_CUTCELL linear source: largest |weighted sum - integral| ', worst, &
+      '  t -> 1 minus aligned at k+1 (k-1, k, k+1): ', difference
+    call assert_true('cut cell integrates a linear source exactly', worst <= 1.e-14_wp)
+    call assert_true('t -> 1 limit is the second difference -(1,-2,1)/2', &
+      maxval(abs(difference-[-0.5_wp, 1._wp, -0.5_wp])) <= 3.e-6_wp)
+    call assert_true('t -> 1 difference has zero sum and first moment', abs(sum(difference)) <= 2.e-6_wp .and. &
+      abs(difference(3)-difference(1)) <= 2.e-6_wp)
+    call surface_cell_weights(s, k, s(k)-1.e-3_wp*h, 0.5_wp, cell, status)
+    call assert_true('surface below the last fluid node refused', status /= NEUTRAL_OK)
+    call surface_cell_weights(s, k, s(k+1), 0.5_wp, cell, status)
+    call assert_true('surface at the next node refused', status /= NEUTRAL_OK)
+    call surface_cell_weights(s, k, nan, 0.5_wp, cell, status)
+    call assert_true('non-finite surface refused', status /= NEUTRAL_OK)
+    call surface_cell_weights(s, 12, s(12), 0.5_wp, cell, status)
+    call assert_true('last node of the grid refused', status /= NEUTRAL_OK)
+  end subroutine cut_cell_check
+
+  ! R1b (nonrotating, run at even SDIV so every ray is cut at t = 1/2): the cut-cell rule against the reference,
+  ! then the naive one-node variant (sigma at the last fluid node, no cut term), which must miss.
+  subroutine cut_cell_roots()
+    real(wp) :: gap_rule, gap_naive
+    integer :: j, last
+    if (.not. seeded) error stop 'test_potential_qnm: cutcell needs a seed'
+    call prepare(m_mode, SDIV)
+    call surface_cells()
+    call root_at(seed, 1.e-10_wp, .false.)
+    call assert_true('cut-cell rule root converged', result%status == NEUTRAL_OK)
+    call compare(result%omega)
+    gap_rule = abs(real(result%omega-reference_omega, wp))/abs(reference_omega)
+    do j = 1, n_mu
+      last = last_fluid(j)
+      setup%density_weight(last-1,j) = 1._wp
+      setup%density_weight(last,j) = setup%surface_weight
+    end do
+    call root_at(seed, 1.e-10_wp, .false.)
+    gap_naive = abs(real(result%omega-reference_omega, wp))/abs(reference_omega)
+    write(*,'(A,ES12.4,A,ES12.4,A,ES12.4,A,ES12.4)') 'PQNM_R1B Re gap: rule ', gap_rule, '  (bar ', &
+      cut_bar+abs(allowance), ')  naive one-node ', gap_naive, '  (must reach ', naive_miss
+    call assert_true('R1b cut-cell rule Re gap', gap_rule <= cut_bar+abs(allowance))
+    call assert_true('R1b naive one-node variant misses', result%status /= NEUTRAL_OK .or. gap_naive >= naive_miss)
+  end subroutine cut_cell_roots
+
+  ! R3 discriminator (nonrotating): the surface-rule jump at Omega -> 0+. Every ray then leaves the aligned node k
+  ! for the cell below it with t -> 1, weights (1/2, sigma+3/2) at (k-2, k-1) and no node k; emulated here on the
+  ! spherical background (node k carries e+p ~ 1e-9, so dropping it changes only the density term).
+  subroutine limit_cell()
+    complex(wp) :: omega_aligned
+    integer :: j, last
+    if (.not. seeded) error stop 'test_potential_qnm: limitcell needs a seed'
+    call prepare(m_mode, SDIV)
+    call root_at(seed, 1.e-10_wp, .false.)
+    omega_aligned = result%omega
+    do j = 1, n_mu
+      last = last_fluid(j)
+      setup%fluid(last,j) = .false.
+      setup%density_weight(last-1,j) = setup%surface_weight+1.5_wp
+      setup%density_weight(last-2,j) = 0.5_wp
+    end do
+    call root_at(seed, 1.e-10_wp, .false.)
+    write(*,'(A,2ES12.4)') 'PQNM_LIMITCELL (Omega -> 0+ cell) - (aligned), relative Re, Im: ', &
+      real(result%omega-omega_aligned, wp)/abs(omega_aligned), aimag(result%omega-omega_aligned)/abs(omega_aligned)
+  end subroutine limit_cell
+
+  ! Quadratic (fewer points: lower degree) fit of y(x) through the given points, evaluated at x_new (cheb_mod fit,
+  ! extrapolation as analysis_mod.f90:256-258, :275); real and imaginary parts separately.
+  complex(wp) function extrapolate(x, y, x_new)
+    real(wp), intent(in) :: x(:), x_new
+    complex(wp), intent(in) :: y(:)
+    real(wp) :: re_c(0:2), im_c(0:2)
+    integer :: n
+    n = size(x)
+    extrapolate = y(n)
+    if (n < 2) return
+    call cheb_std_base(n-1, n, x, real(y, wp), x(1), x(n), re_c(0:n-1))
+    call cheb_std_base(n-1, n, x, aimag(y), x(1), x(n), im_c(0:n-1))
+    extrapolate = cmplx(cheb_get_val_point(n-1, re_c(0:n-1), x(1), x(n), x_new), &
+      cheb_get_val_point(n-1, im_c(0:n-1), x(1), x(n), x_new), wp)
+  end function extrapolate
+
+  ! Least-squares slope of y(x) (degree-1 cheb_mod fit).
+  real(wp) function fitted_slope(x, y)
+    real(wp), intent(in) :: x(:), y(:)
+    real(wp) :: c(0:1)
+    call cheb_std_base(1, size(x), x, y, x(1), x(size(x)), c)
+    fitted_slope = cheb_get_deriv_point(1, c, x(1), x(size(x)), x(1), 1)
+  end function fitted_slope
+
+  ! Per root: admission of the real projection (a refused projection refuses the step) and the angular trial ratio
+  ! max|c(l = 4 trials)|/max|c(l = 2 trials)|.
+  subroutine step_report(axis, m, admitted)
+    real(wp), intent(in) :: axis
+    integer, intent(in) :: m
+    logical, intent(out) :: admitted
+    complex(wp) :: value
+    real(wp) :: projection_margin, ratio
+    integer :: status
+    call evaluate_potential_qnm(setup, cmplx(real(result%omega, wp), 0._wp, wp), value, status, &
+      margin=projection_margin)
+    admitted = ieee_is_finite(projection_margin)
+    ratio = 0._wp
+    if (allocated(result%coefficients) .and. size(result%coefficients) > j_max+1) &
+      ratio = maxval(abs(result%coefficients(j_max+2:)))/maxval(abs(result%coefficients(1:j_max+1)))
+    write(*,'(A,F8.4,A,I3,A,2ES22.13,A,ES11.3,A,ES11.3,A,L2,A,ES11.3)') 'PQNM_STEP axis ', axis, ' m ', m, &
+      ' omega ', result%omega, '  margin ', result%margin, '  real projection margin ', projection_margin, &
+      ' admitted', admitted, '  trial ratio l4/l2 ', ratio
+  end subroutine step_report
+
+  ! Continuation in rotation at fixed central energy density: the Omega = 0 root (R1), then at each axis ratio the
+  ! m = +2 (retrograde) and m = -2 (prograde) f-branches with Re omega > 0, each from a quadratic predictor in
+  ! Omega_e; a step whose real projection is refused stops the sequence. R3 and R5 measures at the end.
+  subroutine rotating_sequence()
+    integer, parameter :: branch_m(2) = [2, -2]
+    complex(wp) :: roots(0:8,2), even(3), extrapolated
+    real(wp) :: omegas(0:8), gap, mean_exponent, difference_exponent
+    integer :: n, b, steps
+    logical :: admitted
+    if (.not. seeded) error stop 'test_potential_qnm: rotating needs the Omega = 0 seed'
+    steps = count(axis_ratios > 0._wp)
+    call prepare(2, SDIV)
+    call surface_cells()
+    call root_at(seed, 1.e-10_wp, .false.)
+    call assert_true('Omega = 0 root converged', result%status == NEUTRAL_OK)
+    roots(0,:) = result%omega
+    omegas(0) = 0._wp
+    gap = abs(result%omega-nonrotating_root)/abs(nonrotating_root)
+    write(*,'(A,ES11.3)') 'PQNM_R1 |omega(Omega = 0) - lane 3 401 x 8 root|/|omega|: ', gap
+    call assert_true('R1 Omega = 0 root reproduces lane 3', gap <= 1.e-10_wp)
+    do n = 1, steps
+      call equilibrium(axis_ratios(n))
+      omegas(n) = Omega_e
+      do b = 1, 2
+        call prepare(branch_m(b), SDIV)
+        if (b == 1) call surface_cells()
+        call root_at(extrapolate(omegas(max(0, n-3):n-1), roots(max(0, n-3):n-1,b), omegas(n)), 1.e-10_wp, .false.)
+        call assert_true('rotating root converged', result%status == NEUTRAL_OK)
+        if (result%status /= NEUTRAL_OK) return
+        roots(n,b) = result%omega
+        call step_report(axis_ratios(n), branch_m(b), admitted)
+        call assert_true('step admitted (real projection outside the excluded band)', admitted)
+        if (.not. admitted) return
+      end do
+    end do
+    do n = 0, steps
+      write(*,'(A,ES16.8,A,2ES22.13,A,2ES22.13)') 'PQNM_BRANCH Omega_e ', omegas(n), '  m=+2 ', roots(n,1), &
+        '  m=-2 ', roots(n,2)
+    end do
+    ! R3: even part E = (omega(+2)+omega(-2))/2, quadratic in Omega_e^2 through the three smallest steps.
+    even = 0.5_wp*(roots(1:3,1)+roots(1:3,2))
+    extrapolated = extrapolate(omegas(1:3)**2, even, 0._wp)
+    gap = abs(extrapolated-nonrotating_root)/abs(nonrotating_root)
+    write(*,'(A,2ES22.13,A,ES11.3,A,ES11.3)') 'PQNM_R3 E(Omega -> 0) ', extrapolated, '  distance to lane 3 root ', &
+      gap, '  bar ', r3_bar
+    call assert_true('R3 even part extrapolates to the Omega = 0 root', gap <= r3_bar)
+    do b = 1, 2
+      extrapolated = extrapolate(omegas(1:3), roots(1:3,b), 0._wp)
+      write(*,'(A,I3,A,2ES22.13,A,ES11.3)') 'PQNM_R3 per branch m ', branch_m(b), ' quadratic in Omega_e at 0 ', &
+        extrapolated, '  distance ', abs(extrapolated-nonrotating_root)/abs(nonrotating_root)
+    end do
+    ! R5: log-log least-squares exponents over all steps of the mean shift and of the m = +-2 difference.
+    do n = 1, steps
+      write(*,'(A,ES16.8,A,ES14.6,A,ES14.6,A,ES14.6,A,ES14.6)') 'PQNM_R5 Omega_e ', omegas(n), &
+        '  Re(E - omega0) ', real(0.5_wp*(roots(n,1)+roots(n,2))-roots(0,1), wp), &
+        '  Re(omega(+2) - omega(-2)) ', real(roots(n,1)-roots(n,2), wp), &
+        '  Im(E - omega0) ', aimag(0.5_wp*(roots(n,1)+roots(n,2))-roots(0,1)), &
+        '  Im(omega(+2) - omega(-2)) ', aimag(roots(n,1)-roots(n,2))
+    end do
+    mean_exponent = fitted_slope(log(omegas(1:steps)), &
+      log(abs(real(0.5_wp*(roots(1:steps,1)+roots(1:steps,2))-roots(0,1), wp))))
+    difference_exponent = fitted_slope(log(omegas(1:steps)), log(abs(real(roots(1:steps,1)-roots(1:steps,2), wp))))
+    write(*,'(A,F8.4,A,F8.4)') 'PQNM_R5 exponents: mean shift ', mean_exponent, '  difference ', difference_exponent
+    call assert_true('R5 mean-shift exponent 2 +- 0.4', abs(mean_exponent-2._wp) <= 0.4_wp)
+    call assert_true('R5 difference exponent 1 +- 0.2', abs(difference_exponent-1._wp) <= 0.2_wp)
+  end subroutine rotating_sequence
+
+  ! One rotating model (axis ratio argument 8, m argument 9, optional k_max argument 10), seeded near its root.
+  subroutine single_model()
+    real(wp) :: axis
+    integer :: m
+    logical :: admitted
+    if (.not. seeded .or. command_argument_count() < 9) error stop 'test_potential_qnm: single needs seed, axis, m'
+    axis = real_argument(8)
+    m = 0
+    call integer_argument(9, m)
+    if (command_argument_count() >= 10) call integer_argument(10, k_max)
+    call equilibrium(axis)
+    call prepare(m, SDIV)
+    call surface_cells()
+    call root_at(seed, 1.e-10_wp, .false.)
+    call assert_true('rotating root converged', result%status == NEUTRAL_OK)
+    call step_report(axis, m, admitted)
+  end subroutine single_model
+
+  ! R4 at one rotating model (axis ratio argument 8): m = +2 root to 1e-12 (rounding-floor stop), then m = -2 from
+  ! -conj(omega(+2)); the real background requires omega(-2) = -conj(omega(+2)).
+  subroutine conjugate_symmetry()
+    complex(wp) :: omega_plus
+    real(wp) :: axis, spread_plus, gap
+    logical :: admitted
+    if (.not. seeded .or. command_argument_count() < 8) error stop 'test_potential_qnm: conjugate needs seed, axis'
+    axis = real_argument(8)
+    call equilibrium(axis)
+    call prepare(2, SDIV)
+    call surface_cells()
+    call root_at(seed, 1.e-12_wp, .true.)
+    call assert_true('m = +2 root converged', result%status == NEUTRAL_OK)
+    call step_report(axis, 2, admitted)
+    omega_plus = result%omega; spread_plus = result%spread
+    call prepare(-2, SDIV)
+    call root_at(-conjg(omega_plus), 1.e-12_wp, .true.)
+    gap = abs(result%omega+conjg(omega_plus))/abs(omega_plus)
+    write(*,'(A,ES11.3,A,2ES11.3)') 'PQNM_R4 |omega(-2) + conj(omega(+2))|/|omega|: ', gap, &
+      '  stagnation spreads (+2, -2): ', spread_plus, result%spread
+    call assert_true('R4 omega(-2) = -conj(omega(+2))', gap <= 1.e-9_wp)
+  end subroutine conjugate_symmetry
+
+  ! CI (rotating): cut-cell check; m = +2 root at ci_axis_ratio from the measured Omega = 0 root; residual,
+  ! admission and its real projection, retrograde direction, pinned bars against the 401 x 8 root there; R7 refusals.
+  subroutine rotating_ci()
+    complex(wp) :: value
+    real(wp) :: gap_re, gap_im, band_margin
+    integer :: status
+    logical :: admitted
+    call cut_cell_check()
+    call equilibrium(ci_axis_ratio)
+    call prepare(2, SDIV)
+    call root_at(start_omega, 1.e-10_wp, .false.)
+    call assert_true('rotating f-mode root converged', result%status == NEUTRAL_OK)
+    call assert_true('reduced-system residual', result%reduced_residual <= residual_bar)
+    call assert_true('admission margin positive', result%margin > 0._wp)
+    call step_report(ci_axis_ratio, 2, admitted)
+    call assert_true('real projection admitted', admitted)
+    call assert_true('retrograde branch: Re omega below the Omega = 0 root', real(result%omega, wp) < real(start_omega, wp))
+    gap_re = abs(real(result%omega-rotating_reference, wp))/abs(rotating_reference)
+    gap_im = abs(aimag(result%omega-rotating_reference))/abs(aimag(rotating_reference))
+    write(*,'(A,2ES12.4,A,2ES12.4)') 'PQNM_CI |Re d omega|/|omega|, |Im d omega|/|Im omega| vs 401 x 8: ', gap_re, &
+      gap_im, '  bars ', ci_re_bar, ci_im_bar
+    call assert_true('Re omega against the 401 x 8 root', gap_re <= ci_re_bar)
+    call assert_true('Im omega against the 401 x 8 root', gap_im <= ci_im_bar)
+    call evaluate_potential_qnm(setup, cmplx(-1.9_wp*setup%Omega, 0._wp, wp), value, status, margin=band_margin)
+    call refusal('real omega inside the excluded band (rotating)', status, value)
+    call assert_true('band frequency refused by admission', .not. ieee_is_finite(band_margin))
+    call evaluate_potential_qnm(setup, (0._wp, 0._wp), value, status)
+    call refusal('lambda = 0 (rotating)', status, value)
+  end subroutine rotating_ci
 
   subroutine integer_argument(position, value)
     integer, intent(in) :: position
