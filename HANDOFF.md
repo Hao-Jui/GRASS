@@ -1,5 +1,43 @@
 # Development handoff
 
+## 2026-11-19 — full-GR first-order rotation coefficient landed (56649ae..b0a4e40): stage-4 splitting agrees to ~4e-5
+
+Lane (Codex sol xhigh, brief_fullgr_rotcoef_sol_20261119.md), disposable
+Wolfram reference `wolfram/egal_fullgr_rotcoef.wl`, records
+`records/qnm/fullgr_rotcoef{,_2,_3,_4}.md`, evidence 10 files / 185 kB.
+Method: held general-background Einstein + IL92 rows on the Hartle background
+(only g_tphi changes at first order), projected exactly on l=2, m=+-2, reduced
+to Detweiler-Lindblom radial tangent system + complex-contour vacuum tangent;
+c_m = d omega/d Omega = -D_Omega/D_omega at the nonrotating root. N=1 K=100,
+e_c 2.0e15 g/cm^3.
+- Result [M, lane]: c_+2 = -1.35168018 - 0.00370152 i, c_-2 = -c_+2,
+  S = Re(c_+2 - c_-2) = -2.703360, C_eff = 0.3241599 - 0.0018508 i; about six
+  digits (base-to-fine spread 7.5e-7 relative, `fullgr_rotcoef_4.md:50-70`).
+- Lane checks, all pass: exact row identity incl. vacuum and exact zero axial
+  l=3 -> polar l=2 static block (`evidence/verify-rows.log:45`,
+  `project.log`); Newtonian limit, gaps 0.0787, 0.00900, 0.000916 at e_c 2e14,
+  2e13, 2e12 vs Ledoux slope -1.0018109 (bar 5M/R = 0.00323); Kerr small-spin
+  slope vs held Leaver 3.8e-11 (bar 1e-4); dragging off gives c_+2 = -1.29028
+  (shift 0.0614); incoming gives conjugate damping part.
+- Comparison with stage 4 (2b3ee02, `fullgr_qnm_lane4_2.md:11-29`), dispatcher
+  arithmetic by hand [P]: stage-4 ratios -2.703834 ... -2.711130 are linear in
+  Omega_e^2 (slope -0.0655, five points within 1e-5 of the line); the
+  two-end-point intercept is -2.70348, i.e. 1.2e-4 absolute, 4.3e-5 relative
+  from S — the size of stage 4's nonrotating frequency error (3.3e-5). Im
+  part: stage-4 Im(omega(+2)-omega(-2))/Omega_e = -7.451e-3, -7.527e-3 at the
+  two slowest steps, Omega^2 intercept -7.405e-3 vs 2 Im c_+2 = -7.4030e-3.
+  Cowling-type integral was 12 % away; frame dragging alone moves S by 0.123.
+- Verdict: stage 4's first-order rotation (frame dragging, outgoing phase at
+  J != 0, real and damping parts) is verified against an independent 1-D
+  reference at the 1e-4 level. Falsifier checked: an intercept outside
+  ~1e-4 of S. Scope limit: one star, |m| = 2, O(Omega) only; the O(Omega^2)
+  slope -0.0655 and the mean shift have no reference.
+- Not audited by the dispatcher: the lane's symbolic sections line by line.
+  The m=-2 mirror is an independent run but the same arithmetic with signs
+  flipped (digits identical), so it tests the harness, not the physics.
+- Resources: peak tree 930 MiB (C1), longest section 914 s; scratch (326 kB)
+  deleted by the lane; only the owner's kernel 2582 left.
+
 ## 2026-11-19 — m=0 displacement QNM: two byte-identical savings landed (c20d9f0); rotating CI row 100.8 -> 82.2 s
 
 Lane (Codex sol high, brief_m0_qnm_speed_sol_20261119.md), fc13847..cf20803:
