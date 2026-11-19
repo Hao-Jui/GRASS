@@ -1,5 +1,41 @@
 # Development handoff
 
+## 2026-11-19 — OscillationTub C against the stage-4 m = +-2 splitting: no agreement with the coded Clm; 12 % gap with consistent weights and no frame dragging; NOT a verification
+
+Owner: OscillationTub has no rotation but computes C perturbatively. Run by the
+dispatcher in a scratch copy (OscillationTub 23ce16a untouched; nothing kept):
+mod_const eos_name Gam2_K100, M_tar 1.6242255960661140, delt 0, NQ 1,
+guard_radial 0, guard_efunc 0; utilities.f90:32 bracket e2 2.3e15; table
+regenerated in the code's units (5 columns, km^-2, no header), rho 1e11..10^16.5
+g/cm^3, 10001 log points, p = 100 rho^2, e = rho + p, gam 2; one thread pair,
+< 1 s, 4 MB.
+- Known answer first: M 1.6242, R 11.9635 km (reference 11.9643), e_c
+  1.9992e15; f 2159.795 Hz (reference 2160.2, gap 1.9e-4), Im omega
+  2.232242e-5 /km = 149.44 ms (reference 149.40) [M]. Star truncated at
+  p = 1.2e-11 km^-2 (table floor x 10), which bounds these gaps.
+- Clm as coded (mod_fluid_s.f90:143, :190; pure-fluid path, not mod_fluid.f90):
+  0.8616176 [M]. Numerator weight e^{-nu/2}, denominator e^{+nu/2}.
+- Same integrals with one weight (disposable print in the scratch copy): both
+  e^{-nu/2} 0.4084364; both e^{+nu/2} 0.4064684; e^{-nu/2} without the
+  e^{-lambda/2} on the W V term 0.4995080 [M].
+- Stage 4 [M]: Re(omega_+ - omega_-)/Omega_e = -2.704..-2.711. Using
+  mod_orbit.f90:60 (omega - m spin (1 - C)), -2m(1 - C) = -0.554 (coded),
+  -2.366 (0.4084), -2.374 (0.4065), -2.002 (0.4995). Gap of the
+  consistent-weight value to stage 4: 12 %. Stage 4 corresponds to C_eff
+  0.322..0.324 = 0.79 x 0.408 [arithmetic].
+- NOT established: that the 12 % is frame dragging and metric response. The
+  integrand has neither; no derivation of the full-GR first-order shift was
+  made. Falsifier for stage 4 would be a full-GR O(Omega) coefficient outside
+  -2.70..-2.71; not available. Reopening: Wolfram O(Omega) extension of the
+  1-D reference (Codex lane, owner's call).
+- Adjacent, OscillationTub, not acted on: (1) Clm mixes the two redshift
+  weights (intent unknown); (2) eos/Gam2_K100 is a 6-column cgs table with a
+  count header (eos/Poly/make_gamma_tab.f90), not the format read_eos reads:
+  masses came back 0; (3) tov_tab gives NaN mass when the last RK step crosses
+  p = 0 before p <= 10 pres(1) (Gamma = 2 surface, table floor 1.2e-28):
+  `p_o < p` exit at mod_tov_tab.f90:97 does not catch NaN; raising the floor
+  removed it.
+
 ## 2026-11-19 — full-GR QNM stage 4 (slow rotation m = +-2) LANDED on dev, 2b3ee02; second surface rule not reconciled; OscillationTub C examined, not run
 
 Squash of worktree qnm_lane4 (244cd55 + merge of dev bb45157 = a0cc25a) onto
