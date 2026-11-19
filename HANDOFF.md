@@ -1,5 +1,58 @@
 # Development handoff
 
+## 2026-11-19 — m=0 stage 3c (rotating displacement QNM) on dev: axis 0.99 PASSES; axis 0.80 overlap guard tripped on planned path, near-neutral path passes (ruling pending owner); TWO surface rules now exist
+
+Lane (Opus, brief_m0_qnm_stage3c_opus_20261116.md), e6f7f7e..31949f5: 830f9ea
+(src/qnm/quasiradial/displacement_qnm_mod.f90: rotation admitted, new public
+`surface_source_weight` :608-619 called from `grid_point` :345, args
+fixed_rotation/row_defects/local_rows/ray_nodes), fa9e16c
+(tests/qnm/test_m0_rotating_qnm.f90 + .nml, tests/CMakeLists.txt,
+docs/TESTING.md; CI row 24 checks, 102 s, 0.85 GB), record
+records/qnm/m0_rotating_qnm.md. No shared QNM/neutral body edited. Dispatcher
+checks: diff scope 6 files, no blob > 1 MB, build-qnm3c removed, tree clean.
+Numbers below are the lane's [M]; dispatcher did not rerun them.
+N=1 K=100 rigid rotation, trials (5,3), 401x8 unless stated:
+- Nonrotating limit (deltas 2e-3, 5e-3, 1e-2 extrapolated): 1.09e-5 (bar
+  2.71e-4); 201: 3.52e-4 (bar 2.3e-3).
+- Axis 0.99: zero of Re(omega_F)^2 at e_c 2.583413115e15 vs neutral
+  2.583345069e15: +2.63e-5 (bar 5e-4). 201: +5.87e-4 (22x drop, two grids
+  only). 1 - overlap 1.12e-4, no sign change of xi^r on 8 rays. Rows 3,4
+  <= 1.4e-14; global baryon 9.3e-8; Lorenz 7.4e-3; TT 0.11.
+- Axis 0.80, planned path (axis continuation at e_c 2.0e15, then e_c): guard
+  TRIPPED, overlaps 0.647, 0.528, 0.706, 0.875 over three halvings. F at
+  Re(omega)^2 = 0.366 lies inside the inertial band (k_min 0.0999, 4 Omega_e^2
+  2.18); Cowling approximants at k = 0.324, 0.363 overlap F by 0.15, 0.27.
+- Axis 0.80, near-neutral path (diagnostic, outside accepted plan: step axis
+  0.99 -> 0.80 holding Re(omega)^2 = 4e-3, below every inertial approximant;
+  no neutral-solver input, no code change; 42 roots at 201, min overlap
+  0.9999987): zero 2.457952763e15 vs neutral 2.458308971e15: -1.45e-4 (bar
+  1e-3); 1 - overlap 1.19e-4; rows 3,4 8.7e-14, 4.0e-16. Dispatcher
+  recommends accepting this path; NOT yet ruled by owner, so axis 0.80 is
+  not a registered pass.
+- delta Omega = 0 variant: Re(omega)^2 0.0128 at axis 0.85, negative at 0.80
+  (production 0.366) at e_c 2.0e15; zero moves > 0.18.
+- |Im omega|/Re <= 2.9e-6, falls 3.7-5x per grid doubling: at the 3b floor,
+  sign reported not barred; cause not established.
+- Angular 8 -> 12 at axis 0.80 (201): Re(omega)^2 moves 3.2e-6.
+- Refusals pass (lambda = 0, differential rotation, ST, non-finite background,
+  l-subset with rotation, unflattened background). 8 rows byte-identical vs
+  e6f7f7e build apart from cpu-time fields.
+- Peaks: 401x8 2.99 GB; 201x12 3.30 GB; no swap.
+DEFECT TO RESOLVE (reuse rule): `surface_source_weight`
+(displacement_qnm_mod.f90:608, dual-cell 1/2 + (s_* - s_i)/h) duplicates the
+operation of full-GR lane 4's `surface_cell_weights` (potential_qnm_mod, in
+worktree 244cd55, two-node cut-cell). One body at a common owner needed; owner
+picks. Lane 4's held merge is unblocked (main checkout clean) but will
+conflict in tests/CMakeLists.txt and docs/TESTING.md.
+Open: stage-3b term-relative Euler measure -> 1 near the root (0.67-0.996;
+all terms vanish), needs a background-scaled measure before any bar;
+neutral uniform-delta-Omega variant at 201x41 lands on another branch
+(2.5499e15); `mode_overlap` in the test copies selector samples of
+axisymmetric_neutral_mod.f90:285-294 (contained, not callable).
+Not checked: exact zero of delta Omega = 0 variant, order beyond two grids,
+trials other than (5,3), Makefile route.
+
+
 ## 2026-11-19 — Full-GR QNM stage 4 (slow rotation, m = +-2 f-modes) COMPLETE in worktree, merge HELD: main checkout has the m=0 session's uncommitted tests/CMakeLists.txt
 
 Lane 4 (Opus, brief_fullgr_qnm_lane4_opus_20261116.md), worktree
