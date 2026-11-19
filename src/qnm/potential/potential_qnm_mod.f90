@@ -17,7 +17,7 @@ module potential_qnm_mod
   implicit none
   private
   public :: potential_qnm_setup, potential_qnm_result, prepare_potential_qnm, evaluate_potential_qnm, &
-    solve_potential_qnm, surface_cell_weights
+    solve_potential_qnm, surface_cell_weights, surface_density_weights
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
 
@@ -61,7 +61,7 @@ contains
     type(dual) :: p_dual
     real(wp), allocatable :: trial(:,:,:), jets(:,:,:), Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:)
     real(wp) :: q(4,6), sn, norm_u, log_h
-    integer :: i, j, k, b, status, last
+    integer :: i, j, k, b, status
 
     setup%status = NEUTRAL_BAD_INPUT
     if (active_theory /= THEORY_GR .or. n_PT > 0) return
@@ -107,19 +107,9 @@ contains
       allocate(setup%quad_fluid(n_s,n_mu), setup%quad_trials(3,n_s,n_mu,setup%nt), setup%gram(setup%nt,setup%nt))
       setup%quad_fluid = setup%qe(1:n_s,:)+setup%qp(1:n_s,:) > 0._wp .and. setup%qcs2(1:n_s,:) > 0._wp
       ! Surface cell of each ray: last fluid node and the quadrature's surface x(n_s+1,j); fluid contiguous from i = 2.
-      allocate(setup%density_weight(n_s,n_mu))
-      setup%density_weight = 1._wp
-      do j = 1, n_mu
-        last = 0
-        do i = 1, n_s
-          if (setup%fluid(i,j)) last = i
-        end do
-        if (last < 3) return
-        if (.not. all(setup%fluid(2:last,j))) return
-        call surface_cell_weights(grid%s, last, setup%x(n_s+1,j), setup%surface_weight, &
-          setup%density_weight(last-1:last,j), status)
-        if (status /= NEUTRAL_OK) return
-      end do
+      call surface_density_weights(grid%s, setup%fluid, setup%x(n_s+1,:), setup%surface_weight, &
+        setup%density_weight, status)
+      if (status /= NEUTRAL_OK) return
       do k = 1, setup%nt
         do j = 1, n_mu
           do i = 1, n_s
@@ -416,4 +406,29 @@ contains
     end if
     status = NEUTRAL_OK
   end subroutine surface_cell_weights
+
+  ! Density-response weights of all rays (1 away from the surface): on each ray the last fluid node k (fluid
+  ! contiguous from i = 2, k >= 3) and the surface s_surface(j) give the surface cell of surface_cell_weights.
+  subroutine surface_density_weights(s, fluid, s_surface, sigma, weights, status)
+    real(wp), intent(in) :: s(:), s_surface(:), sigma
+    logical, intent(in) :: fluid(:,:)
+    real(wp), allocatable, intent(out) :: weights(:,:)
+    integer, intent(out) :: status
+    integer :: i, j, last
+
+    status = NEUTRAL_BAD_INPUT
+    allocate(weights(size(fluid,1),size(fluid,2)))
+    weights = 1._wp
+    do j = 1, size(fluid,2)
+      last = 0
+      do i = 1, size(fluid,1)
+        if (fluid(i,j)) last = i
+      end do
+      if (last < 3) return
+      if (.not. all(fluid(2:last,j))) return
+      call surface_cell_weights(s, last, s_surface(j), sigma, weights(last-1:last,j), status)
+      if (status /= NEUTRAL_OK) return
+    end do
+    status = NEUTRAL_OK
+  end subroutine surface_density_weights
 end module potential_qnm_mod

@@ -17,6 +17,7 @@ module displacement_qnm_mod
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, local_maps, prepare_local_maps, &
     background_of
   use radial_qnm_mod, only: sign_changes
+  use potential_qnm_mod, only: surface_density_weights
   use qnm_metric_rows_mod, only: PAIR_FIRST, PAIR_SECOND
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
     helicity_components, outgoing_factor, qnm_node_block, qnm_unknown_index, assemble_qnm_metric_band
@@ -24,7 +25,7 @@ module displacement_qnm_mod
   implicit none
   private
   public :: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, evaluate_displacement_qnm, &
-    solve_displacement_qnm, surface_source_weight
+    solve_displacement_qnm
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
 
@@ -39,6 +40,7 @@ module displacement_qnm_mod
     logical, allocatable :: fluid(:,:)
     type(local_maps), allocatable :: maps(:,:), quad_maps(:,:)
     real(wp), allocatable :: xi(:,:,:,:), x(:,:), q(:,:,:,:), weight(:,:), quad_xi(:,:,:,:), gram(:,:)
+    real(wp), allocatable :: density_weight(:,:)
   end type displacement_qnm_setup
 
   type displacement_qnm_result
@@ -58,9 +60,9 @@ contains
   ! nodes of s_gp, n_mu angular nodes, trials make_trial_functions(0, j_max, k_max, polar=). exclude_monopole drops
   ! the k = 0 (l = 0) family, which decouples from l >= 2 only at Omega = 0 (refused with rotation).
   ! surface_source_weight (default 1/2) weights the density jump at a node aligned with the surface (static-tide
-  ! convention, stationary_f_mode_mod.f90:413-419); other last fluid nodes take the dual-cell weight
-  ! (surface_source_weight function). adiabatic_index replaces dp/de in row 7 and fixed_rotation sets delta Omega = 0
-  ! in place of row 4 (wrong variants only).
+  ! convention, stationary_f_mode_mod.f90:413-419); a surface between nodes takes the cut cell of
+  ! surface_cell_weights (potential_qnm_mod). adiabatic_index replaces dp/de in row 7 and fixed_rotation sets
+  ! delta Omega = 0 in place of row 4 (wrong variants only).
   subroutine prepare_displacement_qnm(n_s, n_mu, j_max, k_max, setup, exclude_monopole, surface_source_weight, &
       adiabatic_index, fixed_rotation)
     use para_mod, only: SDIV, r_e, r_ratio, Omega_e, enthalpy_min, mass, G, C, KAPPA, active_theory, THEORY_GR, n_PT, &
@@ -125,6 +127,9 @@ contains
       setup%xi(3,:,:,:) = dzr(:,:,first:); setup%xi(4,:,:,:) = dzt(:,:,first:)
       call surface_fitted_quadrature(grid%s, grid%mu, grid%wm, grid%potentials, setup%x, setup%q, qe, qp, qcs2, &
         volume, log_h)
+      call surface_density_weights(grid%s, setup%fluid, setup%x(n_s+1,:), setup%surface_weight, &
+        setup%density_weight, status)
+      if (status /= NEUTRAL_OK) return
       allocate(setup%quad_maps(n_s,n_mu), setup%weight(n_s,n_mu), setup%quad_xi(4,n_s,n_mu,setup%nt), &
         setup%gram(setup%nt,setup%nt))
       setup%gram = 0._wp
@@ -334,7 +339,7 @@ contains
   contains
 
     ! Geometry, circular velocity and EOS state at grid node (i,j); density_weight is the surface weight of the
-    ! density jump (surface_source_weight; the ray's surface is the quadrature's surface node).
+    ! density jump (surface_density_weights at prepare; the ray's surface is the quadrature's surface node).
     subroutine grid_point(i, j)
       integer, intent(in) :: i, j
       real(wp) :: norm_u
@@ -342,8 +347,7 @@ contains
       call prepare_point_geometry(setup%grid%r(i), setup%grid%mu(j), setup%grid%potentials(:,:,i,j), point)
       call circular_velocity(point%g, point%dg, setup%Omega, norm_u, point%u, point%uc, point%grad_log_ut)
       point%e = setup%maps(i,j)%e; point%p = setup%maps(i,j)%p
-      density_weight = surface_source_weight(setup%grid%s, i, .not. setup%fluid(i+1,j), setup%x(n_s+1,j), &
-        setup%surface_weight)
+      density_weight = setup%density_weight(i,j)
     end subroutine grid_point
 
     ! Geometry and state at quadrature node (i,j), with chi and the helicity frame there.
@@ -599,22 +603,4 @@ contains
       call evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase)
     end subroutine mu_of_omega
   end subroutine solve_displacement_qnm
-
-  ! Weight of the density-response jump at fluid grid node i of a ray with surface s_surface (dual-cell rule on the
-  ! uniform s grid): aligned_weight at a node on s = 1/2 (static-tide convention), checked first; at the last fluid
-  ! node (last) the fluid length from its lower dual-cell edge to the surface in units of the spacing,
-  ! 1/2 + (s_surface - s(i))/(s(i+1) - s(i)) in [1/2, 3/2] (exact zeroth moment, O(h^2) first moment, equal to the
-  ! aligned rule as the surface reaches a node); 1 elsewhere.
-  pure real(wp) function surface_source_weight(s, i, last, s_surface, aligned_weight) result(weight)
-    real(wp), intent(in) :: s(:), s_surface, aligned_weight
-    integer, intent(in) :: i
-    logical, intent(in) :: last
-
-    weight = 1._wp
-    if (abs(s(i)-0.5_wp) < 1.e-4_wp*(s(2)-s(1))) then
-      weight = aligned_weight
-    else if (last .and. i < size(s)) then
-      weight = 0.5_wp+min(max((s_surface-s(i))/(s(i+1)-s(i)), 0._wp), 1._wp)
-    end if
-  end function surface_source_weight
 end module displacement_qnm_mod
