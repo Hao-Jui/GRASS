@@ -1,5 +1,31 @@
 # Development handoff
 
+## 2026-11-19 — m=0 displacement QNM: two byte-identical savings landed (c20d9f0); rotating CI row 100.8 -> 82.2 s
+
+Lane (Codex sol high, brief_m0_qnm_speed_sol_20261119.md), fc13847..cf20803:
+c20d9f0 (src/qnm/quasiradial/displacement_qnm_mod.f90 only): the result's
+diagnostics come from Muller's last evaluation instead of a repeated final
+evaluation, and trial values are read from the solution vector through
+`qnm_unknown_index` instead of `helicity_field_jets`. No function added, no
+shared body edited. Lane's numbers [M], single thread, run alone:
+- test_m0_rotating_qnm (201x6): wall 100.82 -> 82.19 s (-18.5 %), user CPU
+  97.72 -> 79.81 s, peak 814 MiB unchanged.
+- test_displacement_qnm (201x6): wall 121.03 -> 116.92 s (-3.4 %), user CPU
+  115.65 -> 112.49 s, peak 796 MiB unchanged.
+- Byte identity old vs new: 78 and 51 stdout lines equal after masking three
+  cpu-time fields; output files equal. Failure path (one Muller iteration):
+  NEUTRAL_BRANCH_LOST (5) with identical defaults in both builds.
+Dispatcher checks: one code file, no blob > 1 MB, build dir and suite lock
+removed. Not rerun by dispatcher.
+Scope: 201x6 CI rows only; 401x8 per-root gain not measured (by count ~1 of
+7-9 evaluations + ~4 %). Not tested: forced Euler-diagnostic failure, per-item
+split. Remaining cost is LAPACK band work in shared solve_band_system (65 %
+by the profile below); deferred, owner decision; payoff bound: complex or
+blocked LU could at most halve the 45 % factor share, condition estimate at
+the root only could remove most of 14 %. Reopen when a production survey
+needs many 401 roots.
+
+
 ## 2026-11-19 — m=0 stage 3c now on the shared cut-cell surface rule (owner ruling); all bars pass, nonrotating rows byte-identical; duplicate rule removed
 
 Owner ruled lane 4's `surface_cell_weights` the single surface body. Lane
