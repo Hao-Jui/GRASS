@@ -16,22 +16,16 @@ ASSUMPTION / UNVERIFIED as stated. No shared QNM body and no neutral-solver body
   dragging enters through the background point and h_tphi (t+-, even sector). Rows 3, 4, 7 contain no s and rows
   5:6 carry s only as s(delta h u_A + h delta u_A) with u_A = 0, so S(lambda) = lambda^2 T + K + M(lambda); the
   pencil stays (S(lambda), T) with Muller in omega (acceptance (i)).
-- Surface (ruling 2): `surface_source_weight` (:608-619), called by `grid_point` (:345): the aligned 3b test first
-  (weight 1/2 at s = 1/2), else at the last fluid node w = 1/2 + (s_* - s_i)/(s_{i+1} - s_i) in [1/2, 3/2] with s_*
-  the quadrature's surface node `setup%x(n_s+1,j)`; 1 elsewhere. Public, self-contained (s, i, last, s_*, aligned
-  weight) so that the IL closure can call it. Proposal for the full-GR session: their deferred sub-cell rule
-  (fullgr_qnm_lane3_2.md:48-49) is this function; potential_qnm_mod.f90:310-321 would call it with its own fluid
-  flag and the surface of its `surface_fitted_quadrature` (:103), and the function would then move to the common
-  owner (qnm_tensor_grid_mod or perturbation_grid_mod).
+- Surface (ruling 2, as first built): one-node dual-cell weight `surface_source_weight`, w = 1/2 + (s_* - s_i)/h at
+  a non-aligned last fluid node. Replaced on 2026-11-19 by the shared cut-cell body (owner ruling 2; last section).
 - Diagnostics: strong-form Euler rows with j d_A delta Omega when Omega > 0 (:457-460, field jets of delta Omega
   set to zero outside the fluid); term-scaled rows 3 and 4 after the local solve (`row_defects`, :543; the
   neutral solver's measure, axisymmetric_neutral_mod.f90:695-698, with displacement and metric parts summed before
   the modulus) as `local_rows`; node count on every ray (`ray_nodes`, :389; `radial_nodes` unchanged).
 - Wrong variant (check 6): `fixed_rotation` keeps delta Omega = 0 and solves rows 3, 7 with `maps%inverse_fixed`
   (:532; axisymmetric_fluid_rows_mod.f90:276-283).
-- Procedures added: `surface_source_weight` (search `rg -n 'surface_weight|density_response_weight|aligned'
-  src`; nearest bodies: the aligned test of potential_qnm_mod.f90:315-319 and stationary_f_mode_mod.f90:413-419,
-  both node-aligned only). Arguments added in place: `fixed_rotation`, `row_defects`, `local_rows`, `ray_nodes`.
+- Procedures added: `surface_source_weight` (removed 2026-11-19; replaced by `surface_density_weights`, last
+  section). Arguments added in place: `fixed_rotation`, `row_defects`, `local_rows`, `ray_nodes`.
   Test side: `mode_overlap` in tests/qnm/test_m0_rotating_qnm.f90, a copy of the neutral solver's selector
   samples (axisymmetric_neutral_mod.f90:285-286, :294; contained there, not callable).
 - Shared bodies called unchanged, with their other call sites: `evaluate_axisymmetric_fluid_rows`,
@@ -211,11 +205,8 @@ the lane scratchpad; the numbers above are their key lines. build-qnm3c/ and the
 
 ## Adjacent observations (not acted on)
 
-- Two surface rules now exist for the same operation: this closure's one-node dual-cell weight
-  (`surface_source_weight`) and the full-GR lane 4's two-node cut-cell weights in potential_qnm_mod
-  (`surface_cell_weights`, w_k = sigma + t + t^2/2, w_{k-1} = 1 - t^2/2; worktree 244cd55, merge held, HANDOFF
-  2026-11-19). Both reduce to the aligned half weight and both measured second order on their checks. One body at
-  the common owner is needed (owner's choice); not reconciled here.
+- Two surface rules for one operation (this closure's dual-cell weight and lane 4's cut-cell weights): resolved by
+  the owner on 2026-11-19 in favour of `surface_cell_weights` (last section).
 - The term-relative Euler defect (stage 3b's measure) tends to 1 near the neutral point because all its terms
   vanish there; a measure scaled by the background terms (as the neutral solver's E d f, E d H/2, E dOm d F)
   would be needed to bar it near lambda = 0.
