@@ -17,6 +17,7 @@ The target is c_m=-D_Omega/D_omega at the outgoing, nonrotating f-mode
 root of the matching determinant, S=Re(c_+2-c_-2), and C_eff=1+c_m/m.
 At fixed central energy density the Hartle metric changes at linear order
 through g_tphi. The spherical matter and diagonal metric have no linear change.
+With M fixed at this order, d(M omega)/d(M Omega) is exactly c_m.
 
 Planned order and walls, estimates below 2 GiB per kernel:
 
@@ -90,11 +91,16 @@ discriminating rerun.
 Projection attempt 3 completed. Exact axial-to-polar static block, in
 the order tt,tr,rr,tA,rA,sphere trace,sphere TF,radial Euler,angular
 Euler,energy, is `{0,0,0,0,0,0,0,0,0,0}` (`project.log`).
+The axisymmetric axial l=1 Hartle field couples to polar l=2 and
+axial l=1,3 by angular momentum and parity.
 For |m|=2 the l=1 harmonic vanishes. In the polar equation the
 axial forcing block starts at O(Omega) and the induced axial l=3
 amplitude starts at O(Omega) on the branch with a spherical polar
 f-mode. Their product contributes at O(Omega^2). The zero block was
 tested on arbitrary radial axial metric and fluid amplitudes.
+Differentiating the polar equation confirms both axial terms vanish,
+the zero-order block times the first-order axial amplitude and the
+first-order block times the zero-order axial amplitude.
 
 Next dispatch reduces the row jets using U=sqrt(f)W to remove
 radicals. The static solutions are furnished by the held DL formulas,
@@ -193,3 +199,41 @@ C1 functions and nearest held bodies (search above, with
   `egal_fullgr_reference1d.wl:166–169` to a matrix on the exterior
   tangent. The numerical reference has a stationary scalar potential,
   so applying that potential alone would omit the spin matrix.
+
+Owner work moved HEAD to ef8f7e6 during C1, touching only HANDOFF.md.
+C1 committed by explicit path as 56649ae. The first Newtonian dispatch
+(8862) printed a parse error and no final marker despite launcher exit 0.
+Candidates were a malformed held-source expression and mismatched
+delimiters in this script. A comment- and string-aware delimiter scan
+showed the numericImports body opened with "(" at :330 and closed with
+"]" at :350. Use the matching closing parenthesis. This was before
+the Newtonian check ran. Wall 2.02 s, peak tree 0 sampled, time(1)
+max RSS 94044160 B.
+
+Newtonian dispatch 2 (11403) exited 1 with match residual
+`-1.1988482930784162e8`. The alternatives were convergence to a
+different eigenvalue and symbolic evaluation before shooting. The
+printed centre values, in particular U=1e-10+4.76190476e-22 at x=1e-5,
+identify a=0 through the centre coefficient (2/3-a)/14. FindRoot's
+symbolic pass evaluated `First[shoot[a]]` to a because the numeric-only
+shoot had not fired. Send FindRoot a NumericQ objective that returns
+the first shoot result only after integration. The Newtonian equations
+and root and C2 bars are unchanged. Wall 2.03 s, peak tree 0 sampled,
+time(1) max RSS 93765632 B.
+
+Newtonian known answer completed (11814, exit 0, 4.05 s, peak tree
+184 MiB, time(1) 93962240 B). The Euler–Poisson frequency parameter
+a=omega^2/(4 Pi rho_c) is 0.15253006786855418, the Ledoux integral
+is 0.49909453369058042 and the determinant residual is 2.16e-17.
+In the co-rotating coordinate the frequency is sigma=omega+m Omega.
+For exp(i sigma t), first-order Coriolis projection gives
+delta sigma=i<xi,Omega cross xi>/<xi,xi>. With exp(i m phi) the
+angular contraction is -i m Omega times the numerator of C;
+integration of the angular derivative uses the vanishing m=2 pole
+values. Thus delta sigma=m Omega C, and the inertial slope is
+-m(1-C), or -1.0018109326188392 for m=+2.
+
+The weak-field runs integrate the stellar tangent with the same radial
+operator and the vacuum Riccati tangent, using the Newtonian eigenvalue
+only for the spherical root seed. Each density is a separate
+1200 s section. Estimated peak is below 1.5 GiB.

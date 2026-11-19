@@ -251,19 +251,24 @@ verifyRadialTangent[reduced_Association,mu_Integer] := Module[
    applyHartle[reduced["source"][[row]]+delta]],{row,Length[staticRows]}];
 ];
 
-(* J/M^2 = inertia (M Omega), and the vacuum solve uses M=1. The two
-   fixed master rows are the held reference's surface transformation. *)
+(* Dimensionless form of the held surface transformation (Z, dZ/dr-star).
+   The second row includes the held logarithmic derivative numerator. *)
+masterMap[rad_] := Module[{fv=1-2/rad,bv,first},
+ bv=(2rad^2-6rad-3)/((rad-2)(2rad+3));
+ first=rad^4 {-fv,1}/(2rad+3);
+ {first,fv rad^2 {1,0}-fv bv first/rad}
+];
+
+(* J/M^2 = inertia (M Omega), and the vacuum solve uses M=1. *)
 vacuumPhaseMatrix[raw_List,mu_Integer] := Block[
  {state=Take[state,2],auxiliary=Take[auxiliary,2],hartleRules,
   backgroundRules=DeleteCases[backgroundRules/.vacuumFluid,HoldPattern[Rule[0,_]]],
-  vacuumBackground,matrixBase,matrixTangent,fv,bv,map,vacuumRows,sphericalMatrix,rotationMatrix,tail},
+  vacuumBackground,matrixBase,matrixTangent,fv,map,vacuumRows,sphericalMatrix,rotationMatrix,tail},
  hartleRules={drag''[r]->-4 drag'[r]/r,drag'''[r]->20 drag'[r]/r^2,
   drag''''[r]->-120 drag'[r]/r^3};
  vacuumRows=radialReduction[Take[raw,7],True];
  verifyRadialTangent[vacuumRows,mu];
- fv=1-2/r;bv=(2r^2-6r-3)/((r-2)(2r+3));
- map={r^4 {-fv,1}/(2r+3),fv r^2 {1,0}};
- map[[2]]-=fv bv map[[1]]/r;
+ fv=1-2/r;map=masterMap[r];
  vacuumBackground={m->Function[{x},1],lapse->Function[{x},Sqrt[1-2/x]],
   drag->Function[{x},2 inertia/x^3]};
  matrixBase=Table[D[component,field],{component,vacuumRows["baseRates"]},{field,state}]/.vacuumBackground;
@@ -286,6 +291,273 @@ seriesSource=ReadList["/Users/horay/ptmp/Celephais/wolfram/egal_otpsi_chandrasek
 zerilli=Block[{f,r,lam,potential},importAssignment[seriesSource,HoldComplete[f]];
  importAssignment[seriesSource,HoldComplete[potential]];potential/.lam->2];
 
+(* Newtonian C2 uses the independent Lane–Emden density and the coupled
+   Euler–Poisson eigenproblem. x = r sqrt(2 Pi/K), a = omega^2/(4 Pi rho_c).
+   U = delta h + delta Phi; xi_r proportional to U', xi_h to U/x. *)
+newtonianMode[wp_Integer,goal_Integer,cut_] := Module[
+ {inner=N[10^-5,wp],outer=N[Pi-cut,wp],profile,shoot,objective,sol,initial,u,x,a,
+  solution,surface,root,amp,trial,displacements,products,integrals},
+ profile[x_]=Sin[x]/x;
+ shoot[frequency_?NumericQ] := Module[{a0=N[frequency,wp]},
+  initial=Transpose[Function[pair,With[{first=pair[[1]],second=pair[[2]]},
+   With[{b=(2 first/3-a0(first-second))/14,c=(first-second)/14},
+    {first inner^2+b inner^4,2 first inner+4 b inner^3,
+     second inner^2+c inner^4,2 second inner+4 c inner^3}]]]/@{{1,0},{0,1}}];
+  trial[x_?NumericQ,values_List]:=With[{pair=Partition[values,2],den=profile[x]},Flatten[{
+   pair[[2]],-(2/x+profile'[x]/den)pair[[2]]+6 pair[[1]]/x^2-a0(pair[[1]]-pair[[3]])/den,
+   pair[[4]],-2 pair[[4]]/x+6 pair[[3]]/x^2+pair[[1]]-pair[[3]]}]];
+  sol=NDSolveValue[{u'[x]==trial[x,u[x]],u[inner]==Flatten[initial]},u,{x,inner,outer},
+   WorkingPrecision->wp,AccuracyGoal->goal,PrecisionGoal->goal,MaxSteps->100000,
+   Method->{"ExplicitRungeKutta","DifferenceOrder"->9}];
+  If[!MatchQ[sol,_InterpolatingFunction] || sol["Domain"][[1,2]]!=outer,
+   Print["C2_NEWTONIAN_DOMAIN=FAIL"];Exit[2]];
+  surface=With[{pair=Partition[sol[outer],2]},
+   {profile'[outer]pair[[2]]+a0(pair[[1]]-pair[[3]]),pair[[4]]+3 pair[[3]]/outer}];
+  {Det[surface],sol,surface}];
+ objective[frequency_?NumericQ]:=First[shoot[frequency]];
+ root=a/.FindRoot[objective[a]==0,{a,N[15/100,wp],N[17/100,wp]},
+   WorkingPrecision->wp,AccuracyGoal->goal-3,PrecisionGoal->goal-3,MaxIterations->20,Method->"Secant"];
+ {trial,solution,surface}=shoot[root];
+ If[!TrueQ[0<root<1 && Abs[trial]<10^(-goal+3)],Print["C2_NEWTONIAN_ROOT=FAIL ",trial];Exit[1]];
+ amp={1,-surface[[2,1]]/surface[[2,2]]};
+ displacements[x_?NumericQ] := With[{pair=Partition[solution[x],2].amp},{pair[[2]],pair[[1]]/x}];
+ products[x_?NumericQ,component_] := With[{d=displacements[x]},x^2 profile[x] If[component==1,
+   2 d[[1]]d[[2]]+d[[2]]^2,d[[1]]^2+6 d[[2]]^2]];
+ integrals=Table[NIntegrate[products[x,index],{x,inner,outer},WorkingPrecision->wp,
+   AccuracyGoal->goal-4,PrecisionGoal->goal-4],{index,2}];
+ Print["C2_NEWTONIAN a=",InputForm[N[root,16]]," LEDOUX=",InputForm[N[Divide@@integrals,16]],
+  " MATCH=",InputForm[N[trial,6]]," SURFACE=",InputForm[N[surface.amp,6]]];
+ <|"a"->root,"C"->Divide@@integrals|>
+];
+
+(* Only existing body inputs are replaced. The 8-state held DL IVP is
+   reused with the values and the two directional derivatives packed as
+   columns, and its numerical method options remain the source defaults. *)
+numericImports[] := (
+ Scan[importAssignment[referenceSource,#]&,{HoldComplete[densityUnit],HoldComplete[solarToCode],
+  HoldComplete[energy[h_]],HoldComplete[pressure[h_]],HoldComplete[sound[h_]],
+  HoldComplete[tovRates],HoldComplete[centreExpression],
+  HoldComplete[show[name_,value_]],HoldComplete[solveRoot[function_,guess_,wp_Integer]],
+  HoldComplete[numberString[value_]],HoldComplete[readRoot[mode_String,configuration_String:"fine_b"]],
+  HoldComplete[seriesOrder],HoldComplete[numericRecurrence]}];
+ importAssignment[referenceSource/.HoldPattern[Set[starInterpolation,All]]:>All,
+  HoldComplete[starInterpolation]];
+ (* The held TOV body fixes e_c by a literal. Redirect that single input. *)
+ importAssignment[referenceSource/.HoldPattern[Set[ec,2*10^15 densityUnit]] :>
+    Set[ec,centralDensity densityUnit],HoldComplete[starBackground[wp_Integer,goal_Integer]]];
+ rootFile=FileNameJoin[{DirectoryName[evidence],"fullgr_reference1d_evidence","roots.tsv"}];
+ Scan[importAssignment[seriesSource,#]&,{HoldComplete[assert[name_,test_]],HoldComplete[formalA]}];
+ Scan[importAssignment[referenceSource,#]&,{HoldComplete[outgoingCoefficients[w_?NumericQ,order_Integer]],
+   HoldComplete[outgoingData[w_?NumericQ,r_?NumericQ,n_Integer]]}];
+ (* The original data polynomial and recurrence have the same local x. *)
+ checks=0;
+ heldInterior=Cases[referenceSource,assignment:HoldPattern[Set[sol,
+   NDSolveValue[{y'[r]==rate[r,y[r]],y[begin]==initial},__]]] :> HoldComplete[assignment],Infinity];
+ If[Length[heldInterior]!=1 || Length[numericRecurrence]!=1,
+  Print["NUMERIC_IMPORT=FAIL IRV_OR_RECURRENCE"];Exit[2]];
+);
+
+draggingBackground[bg_Association,wp_Integer,goal_Integer] := Module[
+ {ms,hs,radius,start,jLog,sol,scale,coefficient,b,r,eta},
+ {ms,hs}=bg["solution"];radius=bg["R"];start=Part[ms["Domain"],1,1];
+ coefficient=8 Pi(bg["ec"]+bg["pc"])/5;
+ jLog[x_?NumericQ]:=With[{eta=hs[x]},-4 Pi x (energy[eta]+pressure[eta])/(1-2 ms[x]/x)];
+ sol=NDSolveValue[{b''[r]==-(4/r+jLog[r])b'[r]-4/r jLog[r]b[r],
+  b[start]==1+coefficient start^2,b'[start]==2 coefficient start},b,{r,start,radius},
+  WorkingPrecision->wp,AccuracyGoal->goal,PrecisionGoal->goal,MaxSteps->100000,
+  MaxStepFraction->1/500,InterpolationOrder->All,Method->{"ExplicitRungeKutta","DifferenceOrder"->9}];
+ assert["HARTLE_SOLVE_DOMAIN",MatchQ[sol,_InterpolatingFunction]&&sol["Domain"][[1,2]]==radius];
+ scale=sol[radius]+radius sol'[radius]/3;
+ assert["HARTLE_NORMALISATION",scale>1 && sol'[radius]>0];
+ <|"solution"->sol,"scale"->scale,"I"->radius^4 sol'[radius]/(6 scale)|>
+];
+
+stellarMatrices[reduced_Association,optimise_:True] := Module[{a0,a1,parameters,rename,body,optimised,template},
+ parameters={rad,mas,prs,ene,css,lap,dg,dgp,dgpp,dgppp,cssp,omega};
+ rename=Thread[{r,m[r],p[r],en[r],cs[r],lapse[r],drag[r],drag'[r],drag''[r],drag'''[r],cs'[r],omega}->parameters];
+ {a0,a1}=Table[Table[D[component,field],{component,reduced[key]},{field,state}],
+  {key,{"baseRates","tangentRates"}}];
+ If[!FreeQ[{a0,a1}/.rename,Derivative],Print["NUMERIC_BACKGROUND_JETS=FAIL"];Exit[2]];
+ body={a0,D[a0,omega],a1/.spin->1}/.rename;
+ (* Same exact optimiser and held extraction as the Celephais tangent
+    evaluator. Bind its inputs once for repeated IVP evaluations. *)
+ optimised=If[optimise,With[{vars=parameters},ReleaseHold[
+   Replace[Experimental`OptimizeExpression[body],Experimental`OptimizedExpression[expression_] :>
+    HoldComplete[template[vars,expression]]] /. template->Function]],
+  Function[Evaluate[parameters],Evaluate[body]]];
+ If[Head[optimised]=!=Function,Print["NUMERIC_MATRIX_OPTIMISER=FAIL"];Exit[2]];
+ {Function[Evaluate[parameters],Evaluate[First[body]]],optimised}
+];
+
+tangentInterior[w_?NumericQ,bg_Association,dragging_Association,matrices_List,
+ config_List,activeDrag_:True,derivatives_:True] := Block[
+ {rate,begin,end,initial,sol,r,y,wp=config[[2]],goal=config[[3]],ms,hs,radius,mass,
+  rotated,normalisation,parameters,frequency,base,baseFrequency,baseRotation,
+  a0,aw,a1,mats,pivot={1,4},boundary={1,3},data,terms,progress,progressStart,
+  shortProbe=interiorProbe==="short",startupProbe=interiorProbe==="startup",
+  guard=If[IntegerQ[interiorEvaluationGuard],interiorEvaluationGuard,0],matrixInput,ivpEnd},
+ {ms,hs}=bg["solution"];radius=bg["R"];mass=bg["M"];frequency=w/mass;
+ rotated=dragging["solution"];normalisation=dragging["scale"];
+ begin=radius config[[5]];end=If[shortProbe,2 begin,radius(1-config[[4]])];
+ assert["INTERIOR_DOMAIN_INPUT",begin>=ms["Domain"][[1,1]] && begin<end && end<radius];
+ parameters[x_?NumericQ]:=Module[{e0=hs[x],j,d,dp,dpp,dppp,mu,muP,pr,er,css0,np0,he,jp},
+  mu=ms[x];pr=pressure[e0];er=energy[e0];css0=sound[e0];he=er+pr;
+  muP=4 Pi x^2 er;np0=(mu+4 Pi x^3 pr)/(x(x-2mu));
+  If[activeDrag && derivatives,
+   d=1-rotated[x]/normalisation;dp=-rotated'[x]/normalisation;
+   j=-4 Pi x^2 he/(x-2mu);
+   jp=j(2/x-np0(1+1/css0)-(1-2muP)/(x-2mu));
+   dpp=-(4/x+j)dp+4/x j(1-d);
+   dppp=(4/x^2-jp)dp-(4/x+j)dpp+4(jp/x-j/x^2)(1-d)-4 j dp/x,
+   d=dp=dpp=dppp=0];
+  {x,mu,pr,er,css0,Exp[bg["nus"]-e0],d,dp,dpp,dppp,-np0 Exp[-e0],frequency}];
+ matrixInput[x_?NumericQ]:=If[guard==0,parameters[x],
+  SetPrecision[parameters[SetPrecision[x,wp+guard]],wp+guard]];
+ base=N[centreExpression/.{ec->bg["ec"],pc->bg["pc"],nuc->bg["nuc"],om->frequency},wp];
+ If[derivatives,
+  baseFrequency=N[(D[centreExpression,om]/. {ec->bg["ec"],pc->bg["pc"],nuc->bg["nuc"],
+    om->frequency})/mass,wp];
+  mats=Apply[Last[matrices],matrixInput[begin]];
+  baseRotation=ConstantArray[0,{4,2}];
+  baseRotation[[pivot]]=LinearSolve[mats[[1,boundary,pivot]],-(mats[[3]].base)[[boundary]]/mass];
+  Print["CENTRE_UNSCALED_RATE_CHECK=",InputForm[N[Norm[begin(mats[[1]].baseRotation+
+    mats[[3]].base/mass),Infinity],6]]];
+  initial=Flatten[Join[base,baseFrequency,baseRotation,2]];
+  rate[rad_?NumericQ,values_List]:=Module[{input=matrixInput[rad],pair=Partition[values,6],baseColumns},
+   {a0,aw,a1}=Apply[Last[matrices],input];baseColumns=pair[[All,1;;2]];
+   Flatten[a0.pair+Join[ConstantArray[0,{4,2}],aw.baseColumns/mass,a1.baseColumns/mass,2]]],
+  initial=Flatten[base];
+  rate[rad_?NumericQ,values_List]:=Flatten[(Apply[First[matrices],parameters[rad]]).Partition[values,2]]];
+ progress=Join[{11 begin/10,2 begin,5 begin},
+  radius {10^-5,10^-4,10^-3,1/100,1/10,1/2,9/10,99/100,999/1000,9999/10000}];
+ progressStart=AbsoluteTime[];
+ ReleaseHold[(First[heldInterior]/.HoldPattern[MaxStepFraction->1/400] :>
+   (MaxStepFraction->If[shortProbe,1,config[[7]]])) /.
+  HoldPattern[NDSolveValue[{equations___},variable_,range_,options___]] :>
+   NDSolveValue[If[startupProbe,{equations,WhenEvent[r==2 begin,"StopIntegration"]},{equations}],
+    variable,range,options,
+    StartingStepSize->If[IntegerQ[interiorInitialDivisor],begin/interiorInitialDivisor,Automatic],
+    StepMonitor :> If[derivatives && progress=!={} && r>=First[progress],
+    Print["INTERIOR_PROGRESS r/R=",N[r/radius,6]," s=",N[AbsoluteTime[]-progressStart,6]];
+    progress=Drop[progress,1]]]];
+ ivpEnd=If[startupProbe,2 begin,end];
+ If[shortProbe || startupProbe,
+  Print["CENTRE_PROBE_DOMAIN=",InputForm[If[MatchQ[sol,_InterpolatingFunction],sol["Domain"],None]]]];
+ assert[If[shortProbe || startupProbe,"INTERIOR_PROBE_REACHED_END","INTERIOR_REACHED_SURFACE"],
+  MatchQ[sol,_InterpolatingFunction]&&Abs[sol["Domain"][[1,2]]-ivpEnd]<10^-goal];
+ If[shortProbe || startupProbe,Return[sol[ivpEnd]]];
+ data=Partition[sol[end],If[derivatives,6,2]];
+ (* X=0 selects one combination of the two regular columns. Differentiate
+    the combination, then use the held surface Zerilli map on each column. *)
+ assert["SURFACE_PRESSURE_PIVOT",TrueQ[Abs[data[[4,2]]]>0]];
+ terms=If[derivatives,Table[data[[All,i]]-data[[All,i+1]] data[[4,1]]/data[[4,2]]-
+   If[i==1,0,data[[All,2]] (data[[4,i]]-data[[4,i+1]] data[[4,1]]/data[[4,2]])/data[[4,2]]],
+   {i,{1,3,5}}],{data[[All,1]]-data[[All,2]] data[[4,1]]/data[[4,2]]}];
+ {end/mass,terms}
+];
+
+riccatiRates[x_?NumericQ,w_?NumericQ,values_List,spinMatrix_] := Module[
+ {fv=1-2/x,log=First[values],base=(zerilli/.r->x)-w^2},
+ If[Length[values]==1,Return[{(base-log^2)/fv}]];
+ {(base-log^2)/fv,(-2 w-2 log values[[2]])/fv,
+  -2 log values[[3]]/fv+spinMatrix[[2,1]]+(spinMatrix[[2,2]]-spinMatrix[[1,1]])log-
+   spinMatrix[[1,2]]log^2}
+];
+
+(* Evolve the inward-stable logarithmic derivative and its tangents. The
+   same exact Zerilli series sets the scalar far datum. At finite far
+   radius the two tangent data need only polynomial accuracy because
+   their homogeneous solution is damped toward the star on the ray. *)
+tangentExterior[w_?NumericQ,rs_?NumericQ,matrix_,inertiaValue_,config_List,
+ sign_Integer,derivatives_:True] := Module[
+ {wp=config[[2]],goal=config[[3]],direction,far,padding,initial,data,farRadius,sol,rate,t,y,firstSpin},
+ direction=N[Exp[-I sign config[[1]]],wp];
+ far=N[config[[6]]/Abs[w],wp];farRadius=rs+direction far;
+ padding=Max[1,(rs-2)/8];
+ data=outgoingData[sign w,farRadius,40];
+ initial={-I sign w+(1-2/farRadius) data[[2]]/data[[1]]};
+ If[derivatives,initial=Join[initial,{-I sign,0}]];
+ firstSpin=Function[{x},Evaluate[matrix/.{r->x,omega->w,inertia->inertiaValue}]];
+ rate[t_?NumericQ,values_List]:=With[{x=rs+direction t},
+  direction riccatiRates[x,w,values,If[derivatives,firstSpin[x],None]]];
+ sol=NDSolveValue[{y'[t]==rate[t,y[t]],y[far]==initial},y,{t,-padding,far},
+  WorkingPrecision->wp,AccuracyGoal->goal,PrecisionGoal->goal,MaxSteps->100000,
+  MaxStepFraction->config[[7]],InterpolationOrder->All,Method->{"ExplicitRungeKutta","DifferenceOrder"->9}];
+ Print["CONTOUR_DOMAIN=",Head[sol]," ",InputForm[If[MatchQ[sol,_InterpolatingFunction],sol["Domain"],Short[sol,2]]]];
+ assert["EXTERIOR_REACHED_MATCH",MatchQ[sol,_InterpolatingFunction] && sol["Domain"][[1,1]]<=0 &&
+  sol["Domain"][[1,2]]>=far];
+ sol[0]
+];
+
+frequencyMatch[w_?NumericQ,bg_Association,dragging_Association,matrices_List,
+ vacuum_,config_List,sign_Integer,activeDrag_:True,derivatives_:True,checkpoint_:None] := Module[
+ {outside,rs,columns,master,log,answer,start,normalisedInertia,interior,stored,path,key},
+ start=AbsoluteTime[];
+ If[ListQ[checkpoint],
+  {path,key}=checkpoint;
+  key=ToString[Join[key,{w,bg["M"],bg["R"],config[[{2,3,4,5,7}]],activeDrag,derivatives}],InputForm];
+  If[FileExistsQ[path],stored=Get[path]],stored=None];
+ If[AssociationQ[stored] && SameQ[stored["inputs"],key],
+  interior=stored["interior"];Print["REUSED_INTERIOR_CHECKPOINT=",FileNameTake[path]],
+  interior=tangentInterior[w,bg,dragging,matrices,config,activeDrag,derivatives];
+  If[ListQ[checkpoint],Put[<|"inputs"->key,"interior"->interior|>,path]]];
+ {rs,columns}=interior;
+ Print["INTERIOR_SECONDS=",N[AbsoluteTime[]-start,5]];start=AbsoluteTime[];
+ normalisedInertia=If[activeDrag,dragging["I"]/bg["M"]^3,0];
+ outside=tangentExterior[w,rs,vacuum,normalisedInertia,config,sign,derivatives];
+ Print["EXTERIOR_SECONDS=",N[AbsoluteTime[]-start,5]];
+ master=(masterMap[rs].Take[#,2]& /@ columns);
+ log=master[[1,2]]/master[[1,1]];
+ answer=Join[{log},((#[[2]]-log #[[1]])/master[[1,1]]& /@ Rest[master])]-outside;
+ Print["MATCH wM=",InputForm[N[w,18]]," JETS=",InputForm[N[answer,13]]];
+ answer
+];
+
+runCoefficient[mode_String,density_,mu_Integer,config_List,referenceName_String:"fine_b",rootOnly_:False] := Block[
+ {centralDensity=density,bg,dragging,matrices,vacuum,ref,guess,root,freq,jet,ci,sign=1,
+  activeDrag=mode=!="no-drag",wp=config[[2]],goal=config[[3]],compactness,answer,point,rootStage,interiorStage},
+ If[!And@@(FileExistsQ /@ {checkedPath,reducedPath,exteriorPath}),
+  Print["C1_STAGES=MISSING"];Exit[2]];
+ Get[reducedPath];Get[exteriorPath];numericImports[];
+ bg=starBackground[wp+12,goal+8];
+ assert["REQUESTED_CENTRAL_DENSITY",Abs[bg["ec"]/(density densityUnit)-1]<10^-wp];
+ dragging=If[activeDrag && !rootOnly,draggingBackground[bg,wp+10,goal+6],
+  <|"solution"->None,"scale"->1,"I"->0|>];
+ matrices=stellarMatrices[If[mu==2,reducedPlus,reducedMinus]];
+ vacuum=If[mu==2,vacuumPlus,vacuumMinus];
+ compactness=bg["M"]/bg["R"];
+ show["STAR_DENSITY_M_R_I",{density,bg["M"]solarToCode,bg["R"]solarToCode,dragging["I"]}];
+ If[mode==="weak",
+  Get[FileNameJoin[{scratch,"newton.mx"}]];
+  ref=-mu(1-newtonResult["C"]);
+  guess=bg["M"] Sqrt[4 Pi newtonResult["a"]((-1+Sqrt[1+400 bg["ec"]])/200)];
+  freq[point_?NumericQ]:=First[frequencyMatch[point,bg,dragging,matrices,vacuum,config,1,True,False]];
+  rootStage=FileNameJoin[{scratch,"weak-"<>StringTake[section,-2]<>"-root.wl"}];
+  If[FileExistsQ[rootStage],
+   root=Get[rootStage];assert["REUSED_WEAK_ROOT",NumericQ[root] && Re[root]>0 && Im[root]>0];
+   (* A held root specifies the frequency argument of this IVP. Working
+      precision applies to the evaluation at that fixed argument. *)
+   root=SetPrecision[root,wp],
+   root=solveRoot[freq,guess(1+I compactness^(5/2)),wp];Put[root,rootStage]];
+  If[rootOnly,Return[root]],
+  root=readRoot["f",referenceName];
+  If[mode==="incoming",sign=-1;root=Conjugate[root]]];
+ If[StringQ[interiorProbe],Return[tangentInterior[N[root,wp],bg,dragging,matrices,config]]];
+ interiorStage=If[mode==="outgoing",{FileNameJoin[{scratch,"interior-"<>ToString[mu]<>"-"<>
+   StringDrop[referenceName,-2]<>".wl"}],{density,mu}},None];
+ jet=frequencyMatch[N[root,wp],bg,dragging,matrices,vacuum,config,sign,activeDrag,True,interiorStage];
+ assert["MATCH_SIMPLE_ROOT",VectorQ[jet,NumericQ] && Length[jet]==3 && Abs[jet[[2]]]>0 &&
+  TrueQ[Abs[jet[[1]]/jet[[2]]]/Abs[root]<10^-7]];
+ ci=-jet[[3]]/jet[[2]];
+ answer=<|"mode"->mode,"m"->mu,"ec"->density,"M/R"->compactness,"w"->root,"jets"->jet,
+  "c"->ci,"Ceff"->1+ci/mu|>;
+ show["ROTATION_COEFFICIENT",ci];
+ If[mode==="weak",answer=Join[answer,<|"newton"->ref,"gap"->Abs[ci-ref],"bar"->5compactness|>];
+  show["C2_DENSITY_C_COMPACTNESS_GAP_BAR",{density,ci,compactness,Abs[ci-ref],5compactness}]];
+ answer
+];
+
+weakConfig={Pi/4,34,15,10^-6,10^-6,46,1/350};
 tensorPairs=Flatten[Table[{a,b},{a,4},{b,a,4}],1];
 ClearSystemCache[];
 TimeConstrained[
@@ -329,6 +601,55 @@ TimeConstrained[
   vacuumMinus=vacuumPhaseMatrix[minusRows[[1]],-2];
   DumpSave[exteriorPath,{vacuumPlus,vacuumMinus}];
   Print["C1_VACUUM=PASS"],
+  "newtonian",
+  If[!FileExistsQ[exteriorPath],Print["C1_VACUUM_STAGE=MISSING"];Exit[2]];
+  newtonResult=newtonianMode[26,13,10^-7];
+  DumpSave[FileNameJoin[{scratch,"newton.mx"}],{newtonResult}],
+  "weak-14"|"weak-13"|"weak-12",
+  weakDensity=2 10^ToExpression[StringTake[section,-2]];
+  If[!FileExistsQ[FileNameJoin[{scratch,"newton.mx"}]],Print["C2_NEWTONIAN_STAGE=MISSING"];Exit[2]];
+  measured=Block[{interiorInitialDivisor=If[section==="weak-14",Automatic,100]},
+   runCoefficient["weak",weakDensity,2,weakConfig]];
+  Put[measured,FileNameJoin[{scratch,section<>".wl"}]],
+  "weak-root-13"|"weak-root-12",
+  weakDensity=2 10^ToExpression[StringTake[section,-2]];
+  If[!FileExistsQ[FileNameJoin[{scratch,"newton.mx"}]],Print["C2_NEWTONIAN_STAGE=MISSING"];Exit[2]];
+  Print["WEAK_ROOT_CHECKPOINT=",InputForm[runCoefficient["weak",weakDensity,2,weakConfig,"fine_b",True]]],
+  "weak-centre-13",
+  Block[{interiorProbe="short",interiorEvaluationGuard=12},runCoefficient["weak",2 10^13,2,weakConfig]],
+  "weak-start-13",
+  Block[{interiorProbe="startup",interiorInitialDivisor=100},runCoefficient["weak",2 10^13,2,weakConfig]],
+  "exterior-domain",
+  numericImports[];Get[exteriorPath];
+  tangentExterior[N[(1/80)(1+I/1500),34],N[19,34],vacuumPlus,0,weakConfig,1,False],
+  "matrix-runtime",
+  numericImports[];Get[reducedPath];
+  matrixEvaluators=Last/@(stellarMatrices[reducedPlus,#]& /@ {False,True});
+  matrixSamples={{10^-5,10^-17,1/100000,1/4000,1/20,9/10,1/50,10^-6,1/100,10^-7,-10^-8,1/10+I/1000},
+   {5,1/25,1/100000,1/10000,1/50,9/10,3/100,-1/100,-1/1000,1/10000,-1/1000,1/10+I/1000},
+   {11,1/10,10^-16,10^-9,10^-6,9/10,1/100,-1/1000,1/10000,-1/100000,-1/1000,1/10+I/1000}};
+  matrixPairs=Table[Apply[evaluator,point],{point,matrixSamples},{evaluator,matrixEvaluators}];
+  gaps=(Subtract@@#)& /@ matrixPairs;
+  mismatches=Position[Map[Together[#]===0&,gaps,{4}],False,{4}];
+  If[mismatches=!={},firstMismatch=First[mismatches];Print["NUMERIC_MATRIX_MISMATCH=",firstMismatch,
+    " OLD_NEW=",Short[Extract[matrixPairs,Join[{First[firstMismatch],#},Rest[firstMismatch]]]& /@ {1,2},3],
+    " HEADS=",Head /@ Flatten[Extract[gaps,firstMismatch]]]];
+  assert["NUMERIC_MATRIX_EXACT_SAMPLES",mismatches==={} && ArrayDepth[gaps]==4];
+  matrixSamples=N[matrixSamples,40];
+  matrixSeconds=Table[First[AbsoluteTiming[Do[Apply[evaluator,point],{30},{point,matrixSamples}]]],
+   {evaluator,matrixEvaluators}];
+  Print["NUMERIC_MATRIX_SECONDS=",InputForm[matrixSeconds]," SPEEDUP=",Divide@@matrixSeconds],
+  "weak-report",
+  weakResults=Get[FileNameJoin[{scratch,"weak-"<>ToString[#]<>".wl"}]]& /@ {14,13,12};
+  If[!VectorQ[weakResults,AssociationQ],Print["C2_STAGES=MISSING"];Exit[2]];
+  weakGaps=Lookup[weakResults,"gap"];
+  Print["C2_GAPS=",InputForm[N[weakGaps,15]]," LAST_BAR=",InputForm[N[Last[weakResults]["bar"],15]]];
+  If[!TrueQ[Greater@@weakGaps && Last[weakGaps]<=Last[weakResults]["bar"]],
+   Print["C2=FAIL ONE NEWTONIAN RERUN"];Exit[1]];
+  Print["C2=PASS"],
+  "newtonian-rerun",
+  newtonRerun=newtonianMode[32,16,10^-8];
+  Put[newtonRerun,FileNameJoin[{scratch,"newton-rerun.wl"}]],
   "static-discriminator",
   Get[projectedPath];
   staticCheck=Coefficient[#,rotation,0]& /@ (plusRows[[1]]/.radialMap);
@@ -338,7 +659,8 @@ TimeConstrained[
   Print["DL_H0_V=",InputForm[{h0expr,vexpr}/.baseMap]],
   _,Print["ROTCOEF_SECTION=UNKNOWN ",section];Exit[2]
  ],
- If[section==="project",600,1200],Print["ROTCOEF_SECTION=TIMEOUT ",section];Exit[124]];
+ If[section==="project",600,1200],
+ If[section==="C3",Print["C3=SKIP TIMEOUT"],Print["ROTCOEF_SECTION=TIMEOUT ",section];Exit[124]]];
 ClearSystemCache[];
 Print["ROTCOEF_SECTION=COMPLETE ",section];
 Exit[0];

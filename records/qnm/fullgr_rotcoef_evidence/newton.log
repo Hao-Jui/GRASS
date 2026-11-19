@@ -1,0 +1,80 @@
+ROTCOEF_SECTION=newtonian KERNEL_PID=8862
+
+ToExpression::sntx: Invalid syntax in or before "];".
+                                                  ^
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 4 GiB)
+        2.02 real         0.04 user         0.03 sys
+            94044160  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10298  page reclaims
+                  99  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   6  messages sent
+                   4  messages received
+                   7  signals received
+                 372  voluntary context switches
+                 190  involuntary context switches
+            23679157  instructions retired
+            11101320  cycles elapsed
+             1868184  peak memory footprint
+ROTCOEF_SECTION=newtonian KERNEL_PID=11403
+
+                                                                                                                                                                                                     -10                                                                       -22                               -11                                -16
+NDSolveValue::precw: The precision of the differential equation ({{u$1603'[x$1603] == trial$1603[x$1603, u$1603[x$1603]], u$1603[0.000010000000000000000000000000] == {1.0000000000047619047619048 10   , 0, 0.000020000000000190476190476190, 0, 7.142857142857142857142857 10   , 9.999999999928571428571429 10   , 2.8571428571428571428571429 10   , 0.000019999999999714285714285714}}, {}, {}, {}, {}}) is less than WorkingPrecision (26.).
+C2_NEWTONIAN_ROOT=FAIL -1.1988482930784162092037080984706105582535862446`18.20182013855385*^8
+wolfram_run: exit=1 peak tree RSS 0 MiB (cap 4 GiB)
+        2.03 real         0.05 user         0.04 sys
+            93765632  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10203  page reclaims
+                 167  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   4  messages received
+                   7  signals received
+                 433  voluntary context switches
+                 247  involuntary context switches
+            23759097  instructions retired
+            13604323  cycles elapsed
+             1868184  peak memory footprint
+ROTCOEF_SECTION=newtonian KERNEL_PID=11814
+
+                                                                                                                                                                                                     -10                                -22                                                                 -17                               -22                               -11                                -16
+NDSolveValue::precw: The precision of the differential equation ({{u$1603'[x$1603] == trial$1603[x$1603, u$1603[x$1603]], u$1603[0.000010000000000000000000000000] == {1.0000000000036904761904762 10   , 1.0714285714285714285714286 10   , 0.000020000000000147619047619048, 4.285714285714285714285714 10   , 7.142857142857142857142857 10   , 9.999999999928571428571429 10   , 2.8571428571428571428571429 10   , 0.000019999999999714285714285714}}, {}, {}, {}, {}}) is less than WorkingPrecision (26.).
+
+                                                                                                                                                                                                     -10                                -22                                                                 -17                               -22                               -11                                -16
+NDSolveValue::precw: The precision of the differential equation ({{u$1603'[x$1603] == trial$1603[x$1603, u$1603[x$1603]], u$1603[0.000010000000000000000000000000] == {1.0000000000035476190476190 10   , 1.2142857142857142857142857 10   , 0.000020000000000141904761904762, 4.857142857142857142857143 10   , 7.142857142857142857142857 10   , 9.999999999928571428571429 10   , 2.8571428571428571428571429 10   , 0.000019999999999714285714285714}}, {}, {}, {}, {}}) is less than WorkingPrecision (26.).
+
+                                                                                                                                                                                                     -10                                -22                                                                 -17                               -22                               -11                                -16
+NDSolveValue::precw: The precision of the differential equation ({{u$1603'[x$1603] == trial$1603[x$1603, u$1603[x$1603]], u$1603[0.000010000000000000000000000000] == {1.0000000000036904761904760 10   , 1.0714285714287936091904931 10   , 0.000020000000000147619047619039, 4.285714285715174436761972 10   , 7.142857142857142857142857 10   , 9.999999999928571428571429 10   , 2.8571428571428571428571429 10   , 0.000019999999999714285714285714}}, {}, {}, {}, {}}) is less than WorkingPrecision (26.).
+
+General::stop: Further output of NDSolveValue::precw will be suppressed during this calculation.
+C2_NEWTONIAN a=InputForm[0.15253006786855417786349774025373889044`16.] LEDOUX=InputForm[0.49909453369058041531020147325359750838`16.] MATCH=InputForm[2.156350620547366461489`6.*^-17] SURFACE=InputForm[{0``10.806826510515304, 0``22.748314977017408}]
+ROTCOEF_SECTION=COMPLETE newtonian
+wolfram_run: exit=0 peak tree RSS 184 MiB (cap 4 GiB)
+        4.05 real         0.05 user         0.07 sys
+            93962240  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               12412  page reclaims
+                 133  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   6  messages sent
+                   4  messages received
+                  11  signals received
+                 503  voluntary context switches
+                 412  involuntary context switches
+            27400653  instructions retired
+            15242160  cycles elapsed
+             1868184  peak memory footprint
