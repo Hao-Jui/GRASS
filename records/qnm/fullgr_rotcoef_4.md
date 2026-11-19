@@ -81,3 +81,43 @@ See [c4.log:414–417](fullgr_rotcoef_evidence/c4.log#L414).
 | C4-minus-fine_a | 88818 | 0 | 895.14 | 234 | 93913088 |
 | C4-minus-fine_b | 95226 | 0 | 10.11 | 202 | 203472896 |
 | C4-report | 95294 | 0 | 2.02 | 0 sampled | 93798400 |
+
+## C5 radiation and frame-dragging mutations
+
+The incoming run verifies the real form of the reduced stellar rates
+and centre data and uses `interior-2-fine.wl` with the matched inputs
+and conjugated columns. The incoming contour passes the simple-root
+guard and returns c_+2=-1.351680176661989078+0.003701516313371165 i.
+See [c5.log:15–24](fullgr_rotcoef_evidence/c5.log#L15).
+
+With fluid rotation retained and dragging set to zero, the fresh
+stellar and exterior integrations pass the simple-root guard and
+give c_+2=-1.290278353997438179-0.003601755172319941 i.
+The absolute shifts are 0.06140190371 without dragging and
+0.007403032627 with incoming radiation. Both exceed the C5 bar
+0.0001007609333, which is 100 times the C4 absolute spread.
+See [c5.log:44–105](fullgr_rotcoef_evidence/c5.log#L44).
+
+| Section | Owned PID | Exit | Wall s | Peak tree MiB | time(1) max RSS B |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| C5-incoming | 97710 | 0 | 10.10 | 202 | 203407360 |
+| C5-no-drag | 97768 | 0 | 654.43 | 301 | 93863936 |
+| C5-report | 3401 | 0 | 2.02 | 0 sampled | 93913088 |
+
+## C6 comparison
+
+| Reference | Re(omega(+2) - omega(-2))/Omega_e |
+| --- | --- |
+| Full-GR first-order limit, fine-b | -2.703360353323978156 |
+| Stage 4, axis ratios 0.998–0.96 | -2.7038, -2.7044, -2.7053, -2.7073, -2.7111 |
+| Cowling-type, two consistent weights | -2.366, -2.374 |
+
+Sources are [stage 4, lines 28–29](fullgr_qnm_lane4_2.md#L28) and
+[HANDOFF, lines 155–160](../../HANDOFF.md#L155). Higher-order rotation
+and a stage-4 solver verdict are outside this reference's checks.
+
+The retained evidence contains 10 files totalling 185,362 bytes.
+Removed 29 scratch checkpoints and script snapshots totalling
+325,656 bytes after recording the results. The largest observed
+process-tree RSS was 930 MiB in C1. The final Wolfram process check
+showed only the owner's kernel, PID 2582.

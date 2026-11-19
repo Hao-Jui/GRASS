@@ -491,16 +491,20 @@ tangentExterior[w_?NumericQ,rs_?NumericQ,matrix_,inertiaValue_,config_List,
 
 frequencyMatch[w_?NumericQ,bg_Association,dragging_Association,matrices_List,
  vacuum_,config_List,sign_Integer,activeDrag_:True,derivatives_:True,checkpoint_:None] := Module[
- {outside,rs,columns,master,log,answer,start,normalisedInertia,interior,stored,path,key},
+ {outside,rs,columns,master,log,answer,start,normalisedInertia,interior,stored,path,key,
+  conjugate=False},
  start=AbsoluteTime[];
  If[ListQ[checkpoint],
-  {path,key}=checkpoint;
-  key=ToString[Join[key,{w,bg["M"],bg["R"],config[[{2,3,4,5,7}]],activeDrag,derivatives}],InputForm];
+  {path,key}=Take[checkpoint,2];conjugate=Length[checkpoint]==3 && TrueQ[checkpoint[[3]]];
+  key=ToString[Join[key,{If[conjugate,Conjugate[w],w],bg["M"],bg["R"],config[[{2,3,4,5,7}]],
+   activeDrag,derivatives}],InputForm];
   If[FileExistsQ[path],stored=Get[path]],stored=None];
  If[AssociationQ[stored] && SameQ[stored["inputs"],key],
-  interior=stored["interior"];Print["REUSED_INTERIOR_CHECKPOINT=",FileNameTake[path]],
+  interior=stored["interior"];
+  If[conjugate,interior[[2]]=Map[Conjugate,interior[[2]],{2}]];
+  Print["REUSED_INTERIOR_CHECKPOINT=",FileNameTake[path]," CONJUGATE=",conjugate],
   interior=tangentInterior[w,bg,dragging,matrices,config,activeDrag,derivatives];
-  If[ListQ[checkpoint],Put[<|"inputs"->key,"interior"->interior|>,path]]];
+  If[ListQ[checkpoint] && !conjugate,Put[<|"inputs"->key,"interior"->interior|>,path]]];
  {rs,columns}=interior;
  Print["INTERIOR_SECONDS=",N[AbsoluteTime[]-start,5]];start=AbsoluteTime[];
  normalisedInertia=If[activeDrag,dragging["I"]/bg["M"]^3,0];
@@ -515,7 +519,8 @@ frequencyMatch[w_?NumericQ,bg_Association,dragging_Association,matrices_List,
 
 runCoefficient[mode_String,density_,mu_Integer,config_List,referenceName_String:"fine_b",rootOnly_:False] := Block[
  {centralDensity=density,bg,dragging,matrices,vacuum,ref,guess,root,freq,jet,ci,sign=1,
-  activeDrag=mode=!="no-drag",wp=config[[2]],goal=config[[3]],compactness,answer,point,rootStage,interiorStage},
+  activeDrag=mode=!="no-drag",wp=config[[2]],goal=config[[3]],compactness,answer,point,rootStage,
+  interiorStage,reduced,conjugateInterior},
  If[!And@@(FileExistsQ /@ {checkedPath,reducedPath,exteriorPath}),
   Print["C1_STAGES=MISSING"];Exit[2]];
  Get[reducedPath];Get[exteriorPath];numericImports[];
@@ -523,7 +528,8 @@ runCoefficient[mode_String,density_,mu_Integer,config_List,referenceName_String:
  assert["REQUESTED_CENTRAL_DENSITY",Abs[bg["ec"]/(density densityUnit)-1]<10^-wp];
  dragging=If[activeDrag && !rootOnly,draggingBackground[bg,wp+10,goal+6],
   <|"solution"->None,"scale"->1,"I"->0|>];
- matrices=stellarMatrices[If[mu==2,reducedPlus,reducedMinus]];
+ reduced=If[mu==2,reducedPlus,reducedMinus];
+ matrices=stellarMatrices[reduced];
  vacuum=If[mu==2,vacuumPlus,vacuumMinus];
  compactness=bg["M"]/bg["R"];
  show["STAR_DENSITY_M_R_I",{density,bg["M"]solarToCode,bg["R"]solarToCode,dragging["I"]}];
@@ -543,8 +549,15 @@ runCoefficient[mode_String,density_,mu_Integer,config_List,referenceName_String:
   root=readRoot["f",referenceName];
   If[mode==="incoming",sign=-1;root=Conjugate[root]]];
  If[StringQ[interiorProbe],Return[tangentInterior[N[root,wp],bg,dragging,matrices,config]]];
- interiorStage=If[mode==="outgoing",{FileNameJoin[{scratch,"interior-"<>ToString[mu]<>"-"<>
-   StringDrop[referenceName,-2]<>".wl"}],{density,mu}},None];
+ (* On the real stellar interval, these exact expressions commute with
+    conjugation. This includes their derivatives in w and real spin. *)
+ conjugateInterior=mode==="incoming" && FreeQ[
+  {reduced["baseRates"],reduced["tangentRates"],centreExpression},
+  _Complex | _Real | Power[Except[E],exponent_ /; !IntegerQ[exponent]]];
+ If[mode==="incoming",Print["C5_STELLAR_REAL_FORM=",conjugateInterior]];
+ interiorStage=If[mode==="outgoing" || conjugateInterior,
+  {FileNameJoin[{scratch,"interior-"<>ToString[mu]<>"-"<>StringDrop[referenceName,-2]<>".wl"}],
+   {density,mu},conjugateInterior},None];
  jet=frequencyMatch[N[root,wp],bg,dragging,matrices,vacuum,config,sign,activeDrag,True,interiorStage];
  assert["MATCH_SIMPLE_ROOT",VectorQ[jet,NumericQ] && Length[jet]==3 && Abs[jet[[2]]]>0 &&
   TrueQ[Abs[jet[[1]]/jet[[2]]]/Abs[root]<10^-7]];
@@ -766,6 +779,21 @@ TimeConstrained[
    "absoluteSpreads"->absoluteSpreads,"relativeSpreads"->relativeSpreads,"mirror"->mirrorDefect|>;
   Put[summary,FileNameJoin[{scratch,"C4-report.wl"}]];
   Print["C4_SUMMARY=",InputForm[N[summary,18]]];Print["C4=PASS"],
+  "C5-no-drag"|"C5-incoming",
+  variant=StringDrop[section,3];
+  measured=runCoefficient[variant,2 10^15,2,targetConfigs["fine_b"]];
+  Put[measured,FileNameJoin[{scratch,section<>".wl"}]],
+  "C5-report",
+  summary=Get[FileNameJoin[{scratch,"C4-report.wl"}]];
+  variants=Lookup[Table[Get[FileNameJoin[{scratch,"C5-"<>variant<>".wl"}]],
+    {variant,{"no-drag","incoming"}}],"c"];
+  If[!AssociationQ[summary] || Length[variants]!=2 || !VectorQ[variants,NumericQ],
+   Print["C5_STAGES=MISSING"];Exit[2]];
+  variantChanges=Abs[variants-First[summary["c"]]];
+  variantBar=100 First[summary["absoluteSpreads"]];
+  Print["C5_VALUES=",InputForm[N[variants,18]]," ABS_CHANGES=",InputForm[N[variantChanges,10]],
+   " BAR=",InputForm[N[variantBar,10]]];
+  If[TrueQ[Min[variantChanges]>variantBar],Print["C5=PASS"],Print["C5=FAIL"];Exit[1]],
   "static-discriminator",
   Get[projectedPath];
   staticCheck=Coefficient[#,rotation,0]& /@ (plusRows[[1]]/.radialMap);
