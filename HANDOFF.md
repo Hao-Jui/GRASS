@@ -1,5 +1,47 @@
 # Development handoff
 
+## 2026-11-19 — stage 5 lane stopped at angular resolution near shedding; converged to 0.75 Omega_K (unmerged)
+
+Lane (Codex sol high, brief_fullgr_qnm_lane5_sol_20261119.md), worktree
+/Users/horay/ptmp/GRASS.wt/qnm_lane5, 251467e..8317f10 (22 commits; test
+driver + `tests/qnm/potential_qnm_rapid.nml` + `records/qnm/fullgr_qnm_lane5{,_2}.md`,
+evidence 6 logs 212 kB; no `src/` change, no function added). NOT merged.
+N=1 K=100, e_c 2.0e15, 401 x 8, MDIV 21 [M, lane]:
+- Stage-4 roots at axis 0.96 reproduced to 3.1e-11, 2.6e-11 (bar 1e-9). All
+  16 admitted roots converged from the predictor, reduced residual <= 9.2e-13,
+  isolation >= 2.5e8.
+- Retrograde m=+2: Re omega 1.1434 (axis 0.96, 0.257 Omega_K) -> 0.5158 (0.84)
+  -> +0.06887 (0.72, 0.751 Omega_K, T/|W| 0.0665) -> -0.05569 (0.68, 0.820)
+  -> -0.2575 (0.591875, 0.984 Omega_K, T/|W| 0.0841); Im omega changes sign
+  with Re omega (1.3e-10 -> -2.6e-10). Never evaluated at omega = 0; admission
+  margin 0.27-0.30 throughout. Equilibrium surface integral fails at axis
+  0.59125; shedding near 0.584 by linear interpolation (unverified).
+- Zero crossing of Re omega(+2): Omega_e 0.8639 (linear between the two sign
+  steps) vs fixed-background neutral secant 0.8593 (0.5 %); the neutral value
+  is NOT production-qualified (continuity 0.060 > 0.05 guard,
+  `neutral_constraint_mod.f90:230`).
+- Prograde m=-2 ends at axis 0.84 (0.539 Omega_K): complex root converges
+  (2.3457 + 7.52e-3 i) but its real projection lies in the excluded band;
+  last admitted margin 0.445 at 0.88. Result of the admission rule.
+- STOP (registered): angular resolution at the fastest step, Re omega moves
+  3.47 % (n_mu 10 vs 8) and 2.11 % (12 vs 10), Im 14.7 %, 7.5 %; bar 1e-4.
+  Peaks 2.92, 4.53, 6.52 GB. The four later checks (201 vs 401, MDIV 41,
+  conjugation, naive surface weight) were not run.
+- Dispatcher discriminator (two runs, n_mu 10 vs 8, same binary and .nml,
+  `single` mode, 161 s and 205 s, 4.54 and 4.52 GB) [M]: axis 0.88 root
+  0.69402650728 + 8.75075e-6 i, Re change 1.4e-6 relative, Im 1.3e-3; axis
+  0.72 root 0.068867932513 + 3.87e-11 i, Re change 1.9e-7 absolute (2.8e-6
+  relative), Im NOT resolved (1.3e-10 -> 3.9e-11, at the Muller spread
+  1.8e-10). So Re omega is angularly converged up to 0.75 Omega_K and the
+  failure is confined to somewhere in 0.75-0.98 Omega_K (not located).
+- Ruling on the lane's proposal (in-place complex band solve): not funded.
+  Error falls x0.61 per +2 in n_mu at 0.984 Omega_K; the 1e-4 bar would need
+  n_mu > 30, i.e. > 40 GB real, > 20 GB complex. Reopen with a different
+  angular representation near shedding, if that regime is wanted.
+- Open: remaining four checks at a converged step; where between 0.75 and
+  0.98 Omega_K convergence is lost; growth rate near the neutral point
+  (|Im omega| ~ 1e-10) is below solver resolution.
+
 ## 2026-11-19 — stage 5 (rapid rotation, m=+-2) dispatched; rotation-coefficient commits kept unsquashed
 
 Owner: "proceed with stage 5". Lane Codex sol high,
