@@ -67,3 +67,50 @@ sign is not barred (ruling 4); same at 201 (1.44e-5 < 1.68e-5). Rows 3, 4 after 
 9.4e-7 (201), 1.2e-7 (401). Euler rows interior 6.5e-2 at every axis ratio including 1 (3b (8,0): 5.1e-3): the
 (5,3) radial content (j <= 5), not rotation. TT ratio 6.7e-4 / 2.1e-3 (201 / 401) at delta 1e-2, 6e-12 at axis 1.
 Costs: CI binary 97.6 s, 0.85 GB; 401 run 414 s, 2.97 GB peak (4 backgrounds, 5 roots, 6 refusals).
+
+## Neutral solver recomputed (ruling 7, trials (5,3), MDIV 41; existing binaries, scratch namelists) [M]
+
+`test_m0_radial` (2b roots) and `test_m0_rotating` (deltas 1e-2, 5e-3, 2e-3; variants on, refusals off), built
+from this tree (neither depends on the closure). 401: 2b root 2.590574999988e15; rotating roots 2.583345068606e15
+(axis 0.99), 2.587073907225e15, 2.589338224766e15; delta -> 0 extrapolant 2.590847769793e15, offset +1.053e-4 from
+its 2b root; axis 0.80 root 2.458308971187e15; at the 0.99 root lambda 6.2e-10, rows 3, 4 4.0e-16, 4.5e-16, lowest
+three eigenvalues 6.2e-10, 0.5092, 0.6692; 20/20 passed, 208 s, 0.37 GB. 201: 2b root 2.589990515056e15; rotating
+2.582286698336e15 (0.99), offset -6.84e-5; axis 0.80 root 2.457534184574e15; 93 s, 0.20 GB. The pre-EOS-tail
+401 values (2.583345149e15, 2.458308956e15) moved by -3.1e-8 and +6.2e-9.
+
+## Axis 0.99: continuation, inertial band, zero of Re(omega_F)^2 (checks 2, 3, 4, 5, 7) [M]
+
+Continuation 1 -> 0.99 at e_c 2.0e15 (201 x 8): overlap 0.999999. Cowling census at that model (60 values of
+omega^2 in (0, omega_F^2], nearest Cowling eigenvalue k = omega^2 + mu each; driver `census`): k = 8.75e-3,
+1.48e-2, 2.35e-2, 3.26e-2, 4.46e-2, 5.14e-2, 6.06e-2, 7.76e-2, 9.01e-2 (overlap with F <= 1e-5; all below 4
+Omega_e^2 = 0.119: the inertial band), then 0.171 and 0.235 (overlap <= 3e-7), then nothing up to omega_F^2 =
+0.517. k_min = 8.75e-3, so the window lies below k_min/2 = 4.4e-3 (ruling 3).
+Approach (201): e_c 2.0e15 in steps of at most 3 % toward the secant zero (13 roots, no halving needed; the
+first driver version stepped 2.1 -> 2.35e15 in one 12 % step and landed on a 6-node root, overlap 0.027, at
+Re(omega)^2 = 0.215, next to the k = 0.235 level; acceptance (iii) allows halving). Window: e* = 2.58386e15,
+delta = 3.77e-4, d Re(omega)^2 / d ln e_c = 2.32; five models; overlap with the previous root 1.000000 at each.
+
+| Grid | Re(omega)^2 at e_c 2.57898 / 2.57996 / 2.58093 / 2.58191 / 2.58288 (1e15) | zero (quadratic fit) | fit rms / max | drop nearest |
+|---|---|---|---:|---:|
+| 201 x 8 | 4.3609e-3 / 3.4791e-3 / 2.5972e-3 / 1.7151e-3 / 8.330e-4 | 2.583801667e15 | 1.3e-6 | -2.6e-8 |
+| 401 x 8 | 4.0087e-3 / 3.1269e-3 / 2.2451e-3 / 1.3632e-3 / 4.811e-4 | 2.583413115e15 | 1.5e-6 | -2.0e-8 |
+
+Check 2 (401): (2.583413115 - 2.583345069)/2.583345069 = +2.63e-5, bar 5e-4: PASS. At 201 the gap is +5.87e-4
+(QNM 2.583801667e15 against neutral 2.582286698e15).
+Check 7 (ruling 2): QNM zero 201 -> 401 moves -1.50e-4; the neutral root moves +4.10e-4; their gap falls from
+5.87e-4 to 2.63e-5 (22x, order 4.5 from two points, both solvers moving). A first-order surface error of the
+lane-3 size (6.4e-3 in Re omega at 201, i.e. about 5e-3 in e_c) would leave a 401 gap above 2.9e-4; the measured
+2.6e-5 excludes it. With check 1's delta -> 0 offset (3.5e-4 -> 1.1e-5, 32x), order >= 1.8: PASS; no 801 run.
+Check 3 (401, model 2.58288e15): neutral solver at that background (reference = the QNM coefficients, real part)
+lambda 3.08e-5; overlap on (sqrt(E c_s^2) b, sqrt(kappa-tilde) Omega-hat_0), weight beta: 1 - |overlap| =
+1.12e-4, bar 1e-2: PASS. xi^r sign changes 0 on all eight rays at every window model, both grids: PASS.
+Check 4 (401, same root): rows 3, 4 after the local solve 6.6e-15, 1.4e-14 (bar 1e-8: PASS); reduced residual
+2.6e-16; band residual 5.1e-12, rcond 7.9e-7, isolation 1.9e11; global baryon ratio 9.3e-8; Lorenz ratio 7.4e-3;
+TT ratio 0.109. Euler rows 5:6 interior 0.996, band 0.989: near the root all three terms (lambda delta q_A, d_A
+delta E, j d_A delta Omega) tend to zero together, so the term-relative measure tends to 1 (0.067 at 2.0e15,
+0.095 at 2.1e15 on the same branch); reported, not interpreted further.
+Check 5 (401): Im omega / Re omega along the window 7.7e-8, 6.3e-8, 4.7e-8, 2.4e-8, -1.8e-8 (201: 1.08e-6 to
+5.9e-7); incoming phase at the nearest model +1.8e-8 (flipped). Below 3x the 3b floor: sign not barred.
+Background: Omega_e 0.1901-0.1902, T/|W| 2.3124e-3 - 2.3126e-3 (401 window).
+Costs: 201 scan 13 + 5 roots plus census; 401 refine 573 s, 2.99 GB, 5 roots (3-4 Muller iterations each) plus
+the neutral solve and the incoming root.
