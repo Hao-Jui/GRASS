@@ -139,3 +139,14 @@ the outgoing device's validity, used only for its sign). Production at the same 
 0.4385, 0.4029, 0.3658. So the variant's zero at axis 0.80 lies below 2.0e15 (its zero at 0.85 is near 2.01e15),
 against the production zero near 2.46e15 (neutral 2.4583e15): a shift of more than 0.18 relative, bar 1e-3:
 PASS (bound; the scan was stopped there, the exact variant zero changes no decision).
+
+## Check 9: byte identity [M] (once, after the last code commit fa9e16c; closure 830f9ea)
+
+Start-HEAD tree (git archive of e6f7f7e, scratch build, same flags: Release, -O3 -march=native) against
+build-qnm3c, each binary run as its CTest row (arguments, repo-root working directory, thread variables,
+MallocLargeCache=0) back to back under /tmp/GRASS-suite.lock.d. test_displacement_qnm, test_potential_qnm,
+test_m0_radial_qnm, test_m0_rotating, test_m0_radial, test_axisymmetric_fluid_rows, test_gr_uniform,
+test_st_uniform: all exit 0; every differing stdout line is a timing field (`cpu s`); Cont/properties.dat and
+properties_st.dat byte-equal: PASS. The Omega = 0 path of the closure (aligned half weight checked first, j term
+skipped at Omega = 0, refusal pair) leaves the 3b row byte-identical. Wall: 127/134 s (displacement), 58/55 s,
+47/46 s, 74 s, 37/38 s, under 1 s each for the rest; peaks <= 0.83 GB.
