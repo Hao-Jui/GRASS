@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-19 — Stage 3c lane resumed after an API usage-limit stop; nothing had reached disk
+
+The stage-3c execution turn of 2026-11-16 ended on a weekly usage limit
+right after ACCEPTED: no commit, no build dir, tree clean (HEAD 71bda68).
+Owner: "Try again". Same Opus lane resumed with the accepted design
+(brief_m0_qnm_stage3c_opus_20261116.md, continuation section). Note for the
+next dispatch: the owner's model rule of 2026-11-18 sends lanes that do not
+change architecture, add a new algorithm or create new scripts to Codex sol;
+this lane was kept because it holds the accepted design and adds the
+surface-weight rule and a new test program.
+
 ## 2026-11-16 — Stage 3c design accepted, lane executing; predicted from code: rotating surface needs a sub-cell weight, m=0 inertial modes cross the F branch
 
 Lane (Opus, brief_m0_qnm_stage3c_opus_20261116.md), read-only acceptance at
