@@ -1,5 +1,34 @@
 # Development handoff
 
+## 2026-11-19 — full-GR QNM stage 4 (slow rotation m = +-2) LANDED on dev, 2b3ee02; second surface rule not reconciled; OscillationTub C examined, not run
+
+Squash of worktree qnm_lane4 (244cd55 + merge of dev bb45157 = a0cc25a) onto
+dev: 7 files (potential_qnm_mod.f90 `surface_cell_weights`,
+tests/qnm/test_potential_qnm.f90 + potential_qnm_rotating.nml,
+tests/CMakeLists.txt, docs/TESTING.md, records/qnm/fullgr_qnm_lane4{,_2}.md).
+Supersedes the held merge of e146f97 below; numbers there stand.
+- Merge conflict: docs/TESTING.md assertion total only (828 + 25 + 24 = 877).
+- Full suite on the merged tree a0cc25a, dispatcher run: 50/50, 488.5 s wall,
+  peak RSS 0.853 GB [M]. dev tip differs from the tested tree by 5773ec0 only
+  (HANDOFF.md, records/qnm/m0_rotating_qnm.md); not rerun.
+- Blob scan of 2b3ee02: no object > 1 MB. Worktree and build-qnm4,
+  build-qnm4-base removed (82 MB); no output kept beyond the records.
+- OPEN, blocks nothing yet: two bodies for the surface density-jump weight,
+  `surface_source_weight` (displacement_qnm_mod.f90:608-619, one node) and
+  `surface_cell_weights` (potential_qnm_mod.f90, two nodes). Owner said
+  "merge now" with this known (m0_rotating_qnm.md adjacent observations). One
+  body at the common owner still needed; reopening = before stage 5 or the
+  next edit of either closure.
+- OscillationTub (owner: no rotation, computes C perturbatively). Read only:
+  mod_fluid.f90:168 integrand (e+p) e^{lambda} e^{-nu/2} r^{2L}
+  (-2 Re(W* V) e^{-lambda} + |V|^2), :219 divided by the norm, :228 Clm. No
+  frame-dragging function and no metric-perturbation term in the integrand
+  [read, not derived]. eos/Gam2_K100 exists; star selected by M_tar in
+  src/main.f90 (compile-time). Not run. Stage-4 ratio -2.704..-2.711 read as
+  -2m(1 - C) gives C_eff = 0.322..0.324 [dispatcher arithmetic, assumes that
+  form]; comparison with Clm is a consistency check, not a bar, until the
+  frame-dragging contribution is quantified.
+
 ## 2026-11-19 — m=0 stage 3c (rotating displacement QNM) on dev: axis 0.99 PASSES; axis 0.80 overlap guard tripped on planned path, near-neutral path ACCEPTED by owner (same day), passes; TWO surface rules now exist
 
 Lane (Opus, brief_m0_qnm_stage3c_opus_20261116.md), e6f7f7e..31949f5: 830f9ea
