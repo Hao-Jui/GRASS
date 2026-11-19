@@ -178,18 +178,10 @@ Angular resolution (ruling 8, once, axis 0.80, 201, model 2.45333e15): n_mu 12 c
 
 ## Costs and resources [M] (single thread, VECLIB_MAXIMUM_THREADS=1, MallocLargeCache=0; 0 swaps throughout)
 
-| Job | Wall | Peak RSS |
-|---|---|---|
-| builds (closure + 10 targets, -j 2; start-HEAD tree 8 targets) | 17 s each | 0.29 GB |
-| CI binary / CTest row (201 x 6, 4 backgrounds, 5 roots, 6 refusals) | 98 / 102 s | 0.85 GB |
-| check 1 at 401 x 8 (CI binary) | 414 s | 2.97 GB |
-| 201 x 8 scans: 0.99 (18 roots + census); 0.80 (two runs to the guard trip); variant (8 roots) | 716 s; 529, 800 s; 342 s | 1.49 GB |
-| 401 x 8 refine (5 roots + neutral + incoming): 0.99 / 0.80 | 573 / 617 s | 2.99 / 2.98 GB |
-| near-neutral path 201 x 8 (47 roots) | 1845 s | 1.49 GB |
-| n_mu 12 at 201 | 104 s | 3.30 GB |
-| neutral (5,3) recompute, 401 / 201 | 208 / 93 s | 0.37 / 0.20 GB |
-| 2b roots (test_m0_radial) 201 / 401 | 9 / 33 s | 0.05 / 0.10 GB |
-| byte identity, 8 rows x 2 | about 12 min | 0.83 GB |
+Wall and peak RSS: builds 17 s, 0.29 GB; CI binary / CTest row 98 / 102 s, 0.85 GB; check 1 at 401 414 s, 2.97 GB;
+201 x 8 scans 716 s (0.99, 18 roots + census), 529 and 800 s (0.80, to the guard trip), 342 s (variant), 1.49 GB;
+401 refines 573 / 617 s, 2.99 / 2.98 GB; near-neutral path 1845 s (47 roots), 1.49 GB; n_mu 12 at 201 104 s, 3.30 GB;
+neutral recompute 208 / 93 s (401 / 201), 0.37 / 0.20 GB; 2b roots 9 / 33 s; byte identity about 12 min, 0.83 GB.
 
 Per 401 x 8 root with 45 trials: about 100-120 s including the background, 3-5 Muller iterations. The suite lock
 was held by another session's full ctest at the start; rows waited. Evidence (driver, namelists, logs) stayed in
@@ -200,8 +192,6 @@ the lane scratchpad; the numbers above are their key lines. build-qnm3c/ and the
 - The exact delta Omega = 0 variant zero (bound only); Im omega attribution (below 3x the floor everywhere: the
   radiative part of the rotating F mode is not resolved on these grids); orders beyond two points; trial sizes
   other than (5,3) for the QNM side; the Makefile route (CMake row only, as stage 3b); other EOS.
-- The near-neutral path is a diagnostic until ruled; under the accepted plan the axis-0.80 values are not
-  registered results.
 
 ## Adjacent observations (not acted on)
 
@@ -217,19 +207,45 @@ the lane scratchpad; the numbers above are their key lines. build-qnm3c/ and the
 
 ## STOP (pre-registered, ruling 3): overlap guard tripped at axis 0.80
 
-Overlap history: continuation at e_c 2.0e15 0.999999, 0.999994, 0.999987, 0.99989, 0.9905, 0.9341 (axis 0.99 ...
-0.80); approach steps 0.647 (3 %), 0.528 (1.5 %), 0.706 (0.75 %), 0.875 (0.375 %). Competing roots: the k = 0.324 and
-0.363 Cowling approximants (overlap with F 0.15 and 0.27) next to Re(omega_F)^2 = 0.366, inside the inertial band
-(4 Omega_e^2 = 2.18). Everything else is complete: checks 1, 2, 3, 4, 5, 7 at 0.99 pass; check 6 passes (bound);
-check 8 and 9 pass; n_mu 8 suffices.
-Proposed ruling: accept the near-neutral path as the start procedure for rotating axis ratios (F continued in axis
-ratio from the 0.99 window with Re(omega)^2 held below every inertial approximant, then the same window and fit),
-and with it the axis-0.80 results above (check 2: -1.45e-4, bar 1e-3; check 3: 1.19e-4). No code change; the
-overlap guard never fell below 0.9999987 on that path. Alternative (more invasive, owner session): an
-overlap-selected eigenpair in `smallest_qnm_eigenvalue` (qnm_mode_mod.f90:53, smallest modulus today) to follow
-a diabatic F through the band; F is a hybrid there, so its zero-crossing would still be reached below k_min.
+Overlap history in the axis-0.80 section; competing approximants k = 0.324, 0.363 next to Re(omega_F)^2 = 0.366,
+inside the band. All other checks were complete. Proposed: accept the near-neutral path (no code change) and its
+axis-0.80 results; alternative: an overlap-selected eigenpair in `smallest_qnm_eigenvalue` (qnm_mode_mod.f90:53).
 
 ## Owner ruling 2026-11-19
 
 The near-neutral path is accepted as the start procedure for rotating axis ratios. The axis-0.80 results on that
 path (check 2: -1.45e-4, bar 1e-3; check 3: 1.19e-4) are registered passes; the STOP is closed.
+
+## Shared cut-cell surface rule (owner ruling 2, 2026-11-19; code df4f05d) [M]
+
+`surface_density_weights(s, fluid, s_surface, sigma, weights, status)` (potential_qnm_mod.f90:410-433) is the
+per-ray loop moved verbatim from `prepare_potential_qnm` (refusals kept: last fluid node >= 3, fluid contiguous
+from 2); it calls `surface_cell_weights` (:389-408) and `prepare_potential_qnm` (:110) and
+`prepare_displacement_qnm` (displacement_qnm_mod.f90:130) call it; `grid_point` reads `setup%density_weight`
+(:350). `surface_source_weight` removed. Search: `rg -n 'surface_cell_weights|density_weight' src tests`; nearest
+body: the loop it replaces (potential_qnm_mod.f90:109-122 at 8cd302e). Start HEAD 8cd302e.
+(a) Byte identity against the 8cd302e build, rows run as CTest rows under the suite lock: test_displacement_qnm
+(25/25), test_m0_radial_qnm (27/27), test_potential_qnm (12/12), test_potential_qnm_rotating (25/25, the
+non-aligned branch): only `cpu s` fields differ (4, 4, 2, 0 lines): PASS.
+
+| Quantity (bar) | dual-cell (830f9ea) | cut-cell (df4f05d) |
+|---|---|---|
+| (b) check 1, 401: extrapolant gap (2.71e-4) | 1.09e-5 | 3.14e-7 |
+| Re(omega)^2 at delta 2e-3 / 5e-3 / 1e-2, 401 | 0.524242896 / 0.521505558 / 0.516969531 | 0.524238175 / 0.521502631 / 0.516967713 |
+| (c) axis 0.99 zero, 401 (gap to 2.583345069e15; 5e-4) | 2.583413115e15 (+2.63e-5) | 2.583400080e15 (+2.13e-5) |
+| axis 0.99 zero, 201 (gap to 2.582286698e15) | 2.583801667e15 (+5.87e-4) | 2.583643227e15 (+5.25e-4) |
+| (d) axis 0.80 zero, 401 (gap to 2.458308971e15; 1e-3) | 2.457952763e15 (-1.45e-4) | 2.457950503e15 (-1.46e-4) |
+| axis 0.80 zero, 201 (gap to 2.457534185e15) | 2.458242430e15 (+2.88e-4) | 2.458173121e15 (+2.60e-4) |
+| (d) check 3, 1 - overlap, 0.99 / 0.80 at 401 (1e-2) | 1.12e-4 / 1.19e-4 | 1.12e-4 / 1.19e-4 (0.99 at 201: 1.20e-4) |
+| (e) rows 3, 4 max over windows, 401, 0.99 / 0.80 (1e-8) | 1.4e-14 / 8.7e-14 | 1.7e-14 / 1.9e-13 (rows 4 <= 4.1e-16) |
+
+All bars pass. Fits: rms 1.5e-6 / 7.6e-7 of max Re(omega)^2 (401), dropping the nearest point moves the zeros by
+-1.9e-8 / -8.6e-8. Reported: QNM-neutral gap 201 -> 401 falls 24.7x at 0.99 (old 22x) and 1.8x at 0.80 (old 2.0x;
+the neutral root itself moves +3.2e-4 there); the QNM zero moves -9.4e-5 (0.99) and -9.1e-5 (0.80) between grids.
+Im omega / Re omega with the cut cell: check 1 at 401 -2.27e-6, -2.30e-6, -2.28e-6 for delta 2e-3, 5e-3, 1e-2
+(dual-cell +6.4e-6, +4.7e-6, +2.9e-6; axis 1 -1.21e-6 in both), so the positive values of the first build came
+with the dual-cell weight; windows -9.1e-8 ... +7.4e-8 (0.99) and -2.2e-7 ... -8.5e-8 (0.80) at 401; all below 3x
+the floor. 201 windows refined from the stored 201 roots (no path rerun).
+(f) CI row: 24/24, 100 s, 0.85 GB; bars only, nothing re-pinned; check-1 gap 3.52e-4 -> 5.76e-5 (bar 2.3e-3); Im/Re
+at delta 1e-2 +1.44e-5 -> -1.30e-5 (77 % of 3x the floor). Costs: identity rows <= 118 s, 0.83 GB; check 1 at 401
+398 s, 2.97 GB; refines 224 / 600 s (0.99) and 336 / 638 s (0.80) at 201 / 401, 1.50 / 2.98 GB; 0 swaps.
