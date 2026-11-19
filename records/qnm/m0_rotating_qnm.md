@@ -211,6 +211,11 @@ the lane scratchpad; the numbers above are their key lines. build-qnm3c/ and the
 
 ## Adjacent observations (not acted on)
 
+- Two surface rules now exist for the same operation: this closure's one-node dual-cell weight
+  (`surface_source_weight`) and the full-GR lane 4's two-node cut-cell weights in potential_qnm_mod
+  (`surface_cell_weights`, w_k = sigma + t + t^2/2, w_{k-1} = 1 - t^2/2; worktree 244cd55, merge held, HANDOFF
+  2026-11-19). Both reduce to the aligned half weight and both measured second order on their checks. One body at
+  the common owner is needed (owner's choice); not reconciled here.
 - The term-relative Euler defect (stage 3b's measure) tends to 1 near the neutral point because all its terms
   vanish there; a measure scaled by the background terms (as the neutral solver's E d f, E d H/2, E dOm d F)
   would be needed to bar it near lambda = 0.
