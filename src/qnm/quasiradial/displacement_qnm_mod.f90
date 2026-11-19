@@ -21,7 +21,7 @@ module displacement_qnm_mod
   use qnm_metric_rows_mod, only: PAIR_FIRST, PAIR_SECOND
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
     helicity_components, outgoing_factor, qnm_node_block, qnm_unknown_index, assemble_qnm_metric_band
-  use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, helicity_field_jets, classify_qnm_root
+  use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, classify_qnm_root
   implicit none
   private
   public :: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, evaluate_displacement_qnm, &
@@ -182,7 +182,7 @@ contains
   ! largest count over all rays (ray_nodes).
   subroutine evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, coefficients, metric, &
       isolation, rcond, band_residual, reduced_residual, baryon_ratio, euler_interior, euler_band, radial_nodes, &
-      local_rows, ray_nodes)
+      local_rows, ray_nodes, diagnostic_status)
     type(displacement_qnm_setup), intent(inout) :: setup
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
@@ -191,9 +191,9 @@ contains
     complex(wp), allocatable, intent(out), optional :: coefficients(:), metric(:)
     real(wp), intent(out), optional :: isolation, rcond, band_residual, reduced_residual, baryon_ratio
     real(wp), intent(out), optional :: euler_interior, euler_band, local_rows(2)
-    integer, intent(out), optional :: radial_nodes, ray_nodes
+    integer, intent(out), optional :: radial_nodes, ray_nodes, diagnostic_status
     type(stationary_point) :: point
-    complex(wp), allocatable :: matter(:,:,:,:,:), solutions(:,:), field(:,:,:,:), u_values(:,:,:,:), S(:,:)
+    complex(wp), allocatable :: matter(:,:,:,:,:), solutions(:,:), u_values(:,:,:,:), S(:,:)
     complex(wp), allocatable :: vector(:)
     real(wp), allocatable :: matrix(:,:), row_scale(:), rhs(:,:)
     complex(wp) :: lambda, phase_lambda, block(10,10,6), unit_jets(6,10,10,6), frame(6,4,4,10), h(4,4), chi
@@ -217,6 +217,7 @@ contains
     if (present(local_rows)) local_rows = nan
     if (present(radial_nodes)) radial_nodes = -1
     if (present(ray_nodes)) ray_nodes = -1
+    if (present(diagnostic_status)) diagnostic_status = NEUTRAL_OK
     status = NEUTRAL_BAD_INPUT
     if (setup%status /= NEUTRAL_OK) return
     if (.not. ieee_is_finite(real(omega, wp)) .or. .not. ieee_is_finite(aimag(omega))) return
@@ -285,9 +286,14 @@ contains
       solutions = cmplx(rhs(1::2,:), rhs(2::2,:), wp)
       deallocate(rhs)
       allocate(u_values(n_s,n_mu,10,nt))
-      do jj = 1, nt
-        call helicity_field_jets(setup%grid, setup%powers, solutions(:,jj), field)
-        u_values(:,:,:,jj) = field(1,:,:,:)
+      u_values = 0._wp
+      do k = 1, 10
+        do j = 1, n_mu
+          do i = 1, n_s
+            index = qnm_unknown_index(n_mu, setup%powers, k, i, j)
+            if (index > 0) u_values(i,j,k,:) = solutions(index,:)
+          end do
+        end do
       end do
     end if
     ! Weak form of rows 5:6 against the trials, weight beta: psi^A lambda delta q_A + b (delta E + j delta Omega)
@@ -330,6 +336,7 @@ contains
     if (present(radial_nodes) .or. present(ray_nodes)) call count_radial_nodes()
     if (present(euler_interior) .or. present(euler_band) .or. present(local_rows)) then
       call euler_defects(status)
+      if (present(diagnostic_status)) diagnostic_status = status
       if (status /= NEUTRAL_OK) return
     end if
     if (present(coefficients)) coefficients = vector
@@ -565,14 +572,13 @@ contains
     status = NEUTRAL_OK
   end subroutine displacement_point
 
-  ! Muller root of mu(omega) from three starting points (qnm_mode_mod), then the diagnostics at the root and the
-  ! shared classifier.
   subroutine solve_displacement_qnm(setup, start, result, tolerance, cowling, incoming_phase, stagnation)
     type(displacement_qnm_setup), intent(inout) :: setup
     complex(wp), intent(in) :: start(3)
     type(displacement_qnm_result), intent(out) :: result
     real(wp), intent(in), optional :: tolerance
     logical, intent(in), optional :: cowling, incoming_phase, stagnation
+    type(displacement_qnm_result) :: trial
     real(wp) :: stop_tolerance
     integer :: status
     logical :: drop_metric
@@ -584,10 +590,12 @@ contains
     call muller_qnm_root(mu_of_omega, start, stop_tolerance, 30, result%omega, result%value, result%iterations, &
       result%status, result%last_step, result%spread, stagnation)
     if (result%status /= NEUTRAL_OK) return
-    call evaluate_displacement_qnm(setup, result%omega, result%value, result%status, cowling, incoming_phase, &
-      result%coefficients, result%metric, result%isolation, result%rcond, result%band_residual, &
-      result%reduced_residual, result%baryon_ratio, result%euler_interior, result%euler_band, result%radial_nodes, &
-      result%local_rows, result%ray_nodes)
+    trial%omega = result%omega
+    trial%value = result%value
+    trial%iterations = result%iterations
+    trial%last_step = result%last_step
+    trial%spread = result%spread
+    result = trial
     if (result%status /= NEUTRAL_OK .or. drop_metric) return
     call classify_qnm_root(setup%grid, setup%powers, ii*result%omega, 0, setup%mass, result%metric, &
       result%lorenz_ratio, result%tt_ratio, status, incoming_phase)
@@ -600,7 +608,12 @@ contains
       complex(wp), intent(out) :: value
       integer, intent(out) :: status
 
-      call evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase)
+      call evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, &
+        trial%coefficients, trial%metric, trial%isolation, trial%rcond, trial%band_residual, &
+        trial%reduced_residual, trial%baryon_ratio, trial%euler_interior, trial%euler_band, trial%radial_nodes, &
+        trial%local_rows, trial%ray_nodes, trial%status)
+      ! Euler diagnostics affect the returned root status, while Muller advances on the pencil value.
+      if (trial%status /= NEUTRAL_OK) status = NEUTRAL_OK
     end subroutine mu_of_omega
   end subroutine solve_displacement_qnm
 end module displacement_qnm_mod
