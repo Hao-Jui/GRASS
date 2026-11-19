@@ -222,8 +222,7 @@ path (check 2: -1.45e-4, bar 1e-3; check 3: 1.19e-4) are registered passes; the 
 per-ray loop moved verbatim from `prepare_potential_qnm` (refusals kept: last fluid node >= 3, fluid contiguous
 from 2); it calls `surface_cell_weights` (:389-408) and `prepare_potential_qnm` (:110) and
 `prepare_displacement_qnm` (displacement_qnm_mod.f90:130) call it; `grid_point` reads `setup%density_weight`
-(:350). `surface_source_weight` removed. Search: `rg -n 'surface_cell_weights|density_weight' src tests`; nearest
-body: the loop it replaces (potential_qnm_mod.f90:109-122 at 8cd302e). Start HEAD 8cd302e.
+(:350); `surface_source_weight` removed. Search `rg -n 'surface_cell_weights|density_weight' src tests`; nearest body: the loop it replaces (:109-122 at 8cd302e, the start HEAD).
 (a) Byte identity against the 8cd302e build, rows run as CTest rows under the suite lock: test_displacement_qnm
 (25/25), test_m0_radial_qnm (27/27), test_potential_qnm (12/12), test_potential_qnm_rotating (25/25, the
 non-aligned branch): only `cpu s` fields differ (4, 4, 2, 0 lines): PASS.
