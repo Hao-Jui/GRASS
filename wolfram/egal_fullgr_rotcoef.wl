@@ -558,6 +558,89 @@ runCoefficient[mode_String,density_,mu_Integer,config_List,referenceName_String:
 ];
 
 weakConfig={Pi/4,34,15,10^-6,10^-6,46,1/350};
+(* The held Schwarzschild Frobenius polynomial seeds the horizon. Only
+   the forced Laurent recurrence for the rotation tangent is new. J/M^2
+   has unit derivative here, so this yields d(M omega)/d(J/M^2). *)
+leaverImports={HoldComplete[bhPublished[2,0]],HoldComplete[leaverWorkingDigits[depth_]],
+ HoldComplete[kerrRadialCoefficients[j_,w_,eigen_,m_,a_,spin_:-2]],
+ HoldComplete[kerrAngularCoefficients[j_,c_,eigen_,m_,spin_:-2]],
+ HoldComplete[kerrFiniteQ[x_]],HoldComplete[kerrSpinQ[a_]],HoldComplete[kerrModeQ[l_,m_,n_]],
+ HoldComplete[kerrFraction[coefficients_,inv_]],
+ HoldComplete[LeaverKerrRadialFraction[w_?NumericQ,eigen_?NumericQ,m_Integer,a_?NumericQ,inv_Integer,depth_Integer]],
+ HoldComplete[LeaverKerrAngularFraction[w_?NumericQ,eigen_?NumericQ,l_Integer,m_Integer,a_?NumericQ,depth_Integer]],
+ HoldComplete[kerrSolve[l_,m_,n_,a_,rd_,ad_,digits_,seed_]]};
+blackHoleAnchor[] := Module[
+ {leaverSource,reference,wp=40,goal=20,config,seed,spinStep=1/100000,roots,w0,heldHorizon,
+  horizonAmplitude,horizonDatum,w,horizonPoly,zeta,fh,l0,forcing,linear,
+  poleOrder,degree=18,shift=10^-3,rs=N[7/2,40],matrix,normal,seriesJ,seriesQ,coefs,k,j,
+  initial,rhsAt,values,sol,inner,outer,jet,rotationDerivative,difference,defect,start,
+  radialDepth=256,angularDepth=64,digits},
+ numericImports[];
+ leaverSource=ReadList["/Users/horay/ptmp/Celephais/wolfram/egal_bh_leaver.wl",HoldComplete[Expression]];
+ If[TrueQ[diagnoseLeaver],leaverSource=leaverSource/.HoldPattern[Quiet[check_Check]] :> check];
+ Scan[importAssignment[leaverSource,#]&,leaverImports];
+ Get[exteriorPath];
+ start=AbsoluteTime[];
+ seed={bhPublished[2,0],4};
+ digits=If[TrueQ[diagnoseLeaver],128,leaverWorkingDigits[radialDepth]];
+ If[TrueQ[diagnoseLeaver],Print["C3_SEED_AND_FRACTIONS=",InputForm[{seed,
+  LeaverKerrRadialFraction[N[seed[[1]],digits],4,-2,0,0,radialDepth],
+  LeaverKerrAngularFraction[N[seed[[1]],digits],4,2,-2,0,angularDepth]}]]];
+ reference=kerrSolve[2,-2,0,0,radialDepth,angularDepth,digits,seed];
+ If[!VectorQ[reference,NumericQ],Print["C3_LEAVER_ZERO=UNREACHABLE"];Return[$Failed]];
+ roots=kerrSolve[2,-2,0,#,radialDepth,angularDepth,digits,reference]& /@ {spinStep,-spinStep};
+ If[!MatrixQ[roots,NumericQ],Print["C3_LEAVER_SPIN=UNREACHABLE"];Return[$Failed]];
+ w0=N[Conjugate[reference[[1]]],wp+12];
+ difference=Conjugate[(Subtract@@roots[[All,1]])/(2 spinStep)];
+ Print["C3_LEAVER_SECONDS=",N[AbsoluteTime[]-start,6]];
+ (* The held final logarithmic-derivative output is replaced by its
+    already-computed amplitude polynomial; the recurrence is unchanged. *)
+ importAssignment[referenceSource,HoldComplete[horizonPolynomial]];
+ heldHorizon=Cases[referenceSource,
+  HoldPattern[SetDelayed[horizonLog[args___],Module[locals_,CompoundExpression[steps___,result_]]]] :>
+   HoldComplete[SetDelayed[horizonAmplitude[args],Module[locals,CompoundExpression[steps,pol]]]],Infinity];
+ (* The recurrence's pol and x are its original symbols. Match them before
+    this Module substitutes its own numerical variables. *)
+ If[Length[heldHorizon]!=1,Print["C3_HORIZON_IMPORT=UNREACHABLE"];Return[$Failed]];
+ ReleaseHold[First[heldHorizon]];
+ fh=1-2/(2+zeta);
+ horizonDatum[point_?NumericQ]:=Module[{amplitude=horizonAmplitude[point,2+shift,degree+5]},
+  amplitude=amplitude/.x->zeta;
+  I point+(fh D[amplitude,zeta]/amplitude/.zeta->shift)];
+ horizonPoly=horizonAmplitude[w0,2+shift,degree+5]/.x->zeta;
+ l0=I w0+fh D[horizonPoly,zeta]/horizonPoly;
+ matrix=vacuumPlus/.{r->zeta+2,omega->w0,inertia->1};
+ poleOrder=Max[1,Max[Function[entry,With[{fraction=Together[entry]},
+  If[entry===0,0,Exponent[Denominator[fraction],zeta,Min]-Exponent[Numerator[fraction],zeta,Min]]]] /@ Flatten[matrix]]];
+ forcing=matrix[[2,1]]+(matrix[[2,2]]-matrix[[1,1]])l0-matrix[[1,2]] l0^2;
+ linear=-2 l0/fh;
+ seriesJ=Normal[Series[Cancel[zeta linear],{zeta,0,degree+poleOrder}]];
+ seriesQ=Normal[Series[Cancel[zeta^poleOrder forcing],{zeta,0,degree+poleOrder-1}]];
+ Do[coefs[k]=(Coefficient[seriesQ,zeta,k+poleOrder-1]+
+   Sum[Coefficient[seriesJ,zeta,j] coefs[k-j],{j,1,k+poleOrder-1}])/(k-Coefficient[seriesJ,zeta,0]),
+   {k,1-poleOrder,degree}];
+ initial=N[{horizonDatum[w0],(horizonDatum[w0+10^-12]-horizonDatum[w0-10^-12])/(2 10^-12),
+   Sum[coefs[k] shift^k,{k,1-poleOrder,degree}]},wp];
+ Print["C3_HORIZON_POLE_ORDER=",poleOrder," INITIAL=",InputForm[N[initial,12]]];
+ assert["C3_HORIZON_INITIAL",VectorQ[initial,NumericQ]];
+ normal=Function[{point},Evaluate[vacuumPlus/.{r->point,omega->w0,inertia->1}]];
+ rhsAt[point_?NumericQ,jetValues_List]:=riccatiRates[point,w0,jetValues,normal[point]];
+ sol=NDSolveValue[{values'[w]==rhsAt[w,values[w]],values[2+shift]==initial},values,{w,2+shift,rs},
+  WorkingPrecision->wp,AccuracyGoal->goal,PrecisionGoal->goal,MaxSteps->100000,
+  MaxStepFraction->1/500,Method->{"ExplicitRungeKutta","DifferenceOrder"->9}];
+ assert["C3_HORIZON_DOMAIN",MatchQ[sol,_InterpolatingFunction]&&sol["Domain"][[1,2]]==rs];
+ inner=sol[rs];config={Pi/3,wp,goal,0,0,48,1/500};
+ outer=tangentExterior[w0,rs,vacuumPlus,1,config,1];
+ jet=inner-outer;
+ assert["C3_SCHWARZSCHILD_ROOT",Abs[jet[[1]]]<10^-12 && Abs[jet[[2]]]>0];
+ rotationDerivative=-jet[[3]]/jet[[2]];
+ defect=Abs[rotationDerivative-difference]/Abs[difference];
+ Print["C3_VALUES=",InputForm[N[{w0,rotationDerivative,difference,defect},18]],
+  " MISMATCH=",InputForm[N[jet[[1]],8]]];
+ If[!TrueQ[defect<=10^-4],Print["C3=FAIL"],Print["C3=PASS"]];
+ <|"root"->w0,"derivative"->rotationDerivative,"leaver"->difference,"relative"->defect|>
+];
+
 tensorPairs=Flatten[Table[{a,b},{a,4},{b,a,4}],1];
 ClearSystemCache[];
 TimeConstrained[
@@ -647,6 +730,11 @@ TimeConstrained[
   If[!TrueQ[Greater@@weakGaps && Last[weakGaps]<=Last[weakResults]["bar"]],
    Print["C2=FAIL ONE NEWTONIAN RERUN"];Exit[1]];
   Print["C2=PASS"],
+  "C3",
+  bhAnchorResult=blackHoleAnchor[];
+  If[AssociationQ[bhAnchorResult],Put[bhAnchorResult,FileNameJoin[{scratch,"C3.wl"}]],Print["C3=SKIP"]],
+  "C3-leaver-diagnostic",
+  Block[{diagnoseLeaver=True},blackHoleAnchor[]],
   "newtonian-rerun",
   newtonRerun=newtonianMode[32,16,10^-8];
   Put[newtonRerun,FileNameJoin[{scratch,"newton-rerun.wl"}]],

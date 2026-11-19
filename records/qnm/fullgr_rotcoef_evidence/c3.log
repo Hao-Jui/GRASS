@@ -1,0 +1,82 @@
+ROTCOEF_SECTION=C3 KERNEL_PID=57054
+C3_LEAVER_ZERO=UNREACHABLE
+C3=SKIP
+ROTCOEF_SECTION=COMPLETE C3
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 4 GiB)
+        2.02 real         0.04 user         0.03 sys
+            93782016  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10227  page reclaims
+                  62  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   9  messages sent
+                   3  messages received
+                   7  signals received
+                 373  voluntary context switches
+                 168  involuntary context switches
+            23748957  instructions retired
+            11624642  cycles elapsed
+             1868184  peak memory footprint
+ROTCOEF_SECTION=C3-leaver-diagnostic KERNEL_PID=57434
+C3_SEED_AND_FRACTIONS=InputForm[{{46709/125000 - (44481*I)/500000, 4}, 9.71137830266555299991163438154982`19.294289410635923*^-6 + 3.04939741292055923412726983995762`18.75293707245186*^-6*I, 0}]
+
+FindRoot::jsing: Encountered a singular Jacobian at the point {w$1892, eigen$1892} = {0.37367200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 - 0.088962000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 I, 4.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000}. Try perturbing the initial point(s).
+C3_LEAVER_ZERO=UNREACHABLE
+ROTCOEF_SECTION=COMPLETE C3-leaver-diagnostic
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 4 GiB)
+        2.02 real         0.85 user         0.08 sys
+           189743104  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               22970  page reclaims
+                 127  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  15  messages sent
+                  11  messages received
+                   8  signals received
+                 377  voluntary context switches
+                 353  involuntary context switches
+            23720931  instructions retired
+            13389489  cycles elapsed
+             1868184  peak memory footprint
+ROTCOEF_SECTION=C3 KERNEL_PID=57818
+C3_LEAVER_SECONDS=0.711187`6.
+C3_HORIZON_POLE_ORDER=1 INITIAL=InputForm[{-0.08872803144636470207052902114549576434`11.514773778427553 + 0.37312791823578818899285364621142494378`12.138570677329813*I, -0.00105916237312504142939494240242232155`9.175043482612 + 1.00099939757171784444954339144534336578`12.150514754717118*I, -0.18390527758049404440193094761768288945`11.586531576569094 + 0.64829217517429174460700691779188773213`12.133708163824508*I}]
+PASS C3_HORIZON_INITIAL
+
+                                                                                                                                                2001
+NDSolveValue::precw: The precision of the differential equation ({{values$1603'[w$1603] == rhsAt$1603[w$1603, values$1603[w$1603]], values$1603[----] == {-0.0887280314463647020705290211454957643390 + 0.3731279182357881889928536462114249437755 I, -0.0010591623731250414293949424024223215498 + 1.0009993975717178444495433914453433657773 I, -0.183905277580494044401930947617683 + 0.648292175174291744607006917791888 I}}, {}, {}, {}, {}}) is less than WorkingPrecision (40.).
+                                                                                                                                                1000
+PASS C3_HORIZON_DOMAIN
+CONTOUR_DOMAIN=InterpolatingFunction InputForm[{{-1.`40., 124.9623696043322533649105989596906977556535163808695363160041`40.}}]
+PASS EXTERIOR_REACHED_MATCH
+PASS C3_SCHWARZSCHILD_ROOT
+C3_VALUES=InputForm[{0.37367168441804183579342259001960617495`18.13854320211863 + 0.08896231568893569828047516756879449752`17.515259091465374*I, -0.12576615901660422106969848509372875345`18.15046031683659 + 0.00199586970725879351152596906951539695`16.35102870598194*I, -0.12576615902140685537494683460286686665`18.15046031683657 + 0.00199586970769973507198714104054015017`16.351028706061282*I, 3.834279928991408888912634473`18.*^-11}] MISMATCH=InputForm[1.842762612038090414322946507160430931`7.89230981779042*^-22 - 2.784983500424328319266429786216848363`8.07166305210571*^-22*I]
+C3=PASS
+ROTCOEF_SECTION=COMPLETE C3
+wolfram_run: exit=0 peak tree RSS 195 MiB (cap 4 GiB)
+       12.12 real         0.06 user         0.11 sys
+            93814784  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               20039  page reclaims
+                 234  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   3  messages received
+                  27  signals received
+                 595  voluntary context switches
+                1115  involuntary context switches
+            42603925  instructions retired
+            23070290  cycles elapsed
+             1884568  peak memory footprint
