@@ -118,6 +118,15 @@ set_tests_properties(test_displacement_qnm PROPERTIES FIXTURES_REQUIRED "Neutral
   RUN_SERIAL TRUE TIMEOUT 360
   PASS_REGULAR_EXPRESSION "displacement_qnm: [0-9]+ passed, 0 failed"
   ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+add_executable(test_m0_rotating_qnm qnm/test_m0_rotating_qnm.f90)
+target_link_libraries(test_m0_rotating_qnm test_utils grass_ci_lib)
+add_test(NAME test_m0_rotating_qnm
+  COMMAND test_m0_rotating_qnm ${CMAKE_SOURCE_DIR}/tests/qnm/m0_rotating_qnm.nml
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_m0_rotating_qnm PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
+  RUN_SERIAL TRUE TIMEOUT 600
+  PASS_REGULAR_EXPRESSION "m0_rotating_qnm: [0-9]+ passed, 0 failed"
+  ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 add_executable(test_m0_rotating neutral/test_m0_rotating.f90)
 target_link_libraries(test_m0_rotating test_utils grass_ci_lib)
 add_test(NAME test_m0_rotating

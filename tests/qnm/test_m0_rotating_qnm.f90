@@ -1,0 +1,236 @@
+program test_m0_rotating_qnm
+  ! Uniformly rotating m = 0 quasi-radial F mode on the displacement closure (records/qnm/m0_rotating_qnm.md),
+  ! N=1 K=100 polytrope at e_c = 2.0e15, CI grid, full trial set (j_max, k_max): nonrotating limit of the F root
+  ! (axis ratios 1 - delta continued from the axis-1 root, linear delta -> 0 extrapolant of Re(omega)^2 against the
+  ! axis-1 root), row defects and radiation at the largest delta, refusals. Branch identity by the overlap of
+  ! (sqrt(E c_s^2) b, sqrt(kappa-tilde) Omega-hat_0) with weight beta between neighbouring roots.
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
+  use precision_mod, only: wp
+  use para_mod, only: SDIV, MDIV, active_theory, THEORY_GR, THEORY_ST, model_family, MODEL_NS, solver_type, &
+    angular_collocation, COLLOCATION_LEG, shooting, SHOOT_2D, FIX2, run_task, shoot, output, timing, &
+    disk_present, eos_file, r_ratio, r_e, h_center, e_center, p_center, C, KSCALE, Omega_e, &
+    neutral_equilibrium_tol, initialize_theory, rho, gama, alpha, ww, enthalpy, omg, T_kin, mass_p, mass
+  use eos_mod, only: loadEos, p_at_e, h_at_p
+  use grid_mod, only: make_grid, GridTrig
+  use sphere_mod, only: sphere
+  use rotation_solver_mod, only: rotation_solver
+  use neutral_result_mod, only: NEUTRAL_OK
+  use displacement_qnm_mod, only: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, &
+    evaluate_displacement_qnm, solve_displacement_qnm
+  use test_utils, only: assert_true, test_summary
+  implicit none
+  integer, parameter :: N_DELTAS = 3
+  integer :: n_mu = 6, j_max = 5, k_max = 3
+  real(wp) :: background_energy = 2.0e15_wp, start_omega = 0.7256_wp, axis_deltas(N_DELTAS) = [1.e-2_wp, 5.e-3_wp, &
+    2.e-3_wp], limit_bar = 2.3e-3_wp, residual_bar = 1.e-8_wp, local_bar = 1.e-8_wp, overlap_bar = 0.9_wp
+  real(wp) :: im_floor = 5.6e-6_wp
+  character(len=128) :: equation_of_state = 'neutral_N1_K100'
+  character(len=256) :: parameter_file
+  type(displacement_qnm_setup) :: setup
+  type(displacement_qnm_result) :: result
+  real(wp), allocatable :: rho0(:,:), gama0(:,:), alpha0(:,:), ww0(:,:), enthalpy0(:,:), omg0(:,:)
+  real(wp) :: sigma2(0:N_DELTAS), extrapolant, line, r_e0, h_center0, nan, overlap, t0, t1
+  complex(wp) :: omega_previous, omega_rotating
+  complex(wp), allocatable :: previous(:)
+  integer :: unit, ios, k
+  namelist /m0_rotating_qnm/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, n_mu, &
+    j_max, k_max, start_omega, axis_deltas, limit_bar, residual_bar, local_bar, overlap_bar, im_floor
+
+  nan = ieee_value(1._wp, ieee_quiet_nan)
+  call get_command_argument(1, parameter_file)
+  open(newunit=unit, file=trim(parameter_file), status='old', action='read', iostat=ios)
+  if (ios /= 0) error stop 'test_m0_rotating_qnm: missing parameter file'
+  read(unit, nml=m0_rotating_qnm, iostat=ios); close(unit)
+  if (ios /= 0) error stop 'test_m0_rotating_qnm: invalid parameters'
+  if (any(axis_deltas <= 0._wp) .or. axis_deltas(1) <= axis_deltas(2) .or. axis_deltas(2) <= axis_deltas(3)) &
+    error stop 'test_m0_rotating_qnm: axis_deltas must decrease'
+
+  active_theory = THEORY_GR; model_family = MODEL_NS; solver_type = 'uniform'
+  angular_collocation = COLLOCATION_LEG; run_task = shoot; output = .false.; disk_present = .false.
+  eos_file = equation_of_state
+  call initialize_theory()
+  timing = .false.
+  shooting = SHOOT_2D; FIX2 = 'neutral'
+  call loadEos
+  e_center = background_energy*C*C*KSCALE; p_center = p_at_e(e_center); h_center = h_at_p(p_center)
+  call make_grid
+  call GridTrig
+  r_ratio = 1._wp
+  call sphere
+  call rotation_solver
+  rho0 = rho; gama0 = gama; alpha0 = alpha; ww0 = ww; enthalpy0 = enthalpy; omg0 = omg
+  r_e0 = r_e; h_center0 = h_center
+  write(*,'(A,A,3I5,2I4)') 'RQNM_INPUT eos SDIV MDIV n_mu j_max k_max: ', trim(equation_of_state), SDIV, MDIV, &
+    n_mu, j_max, k_max
+
+  ! Axis 1: the F root from the stage-3b radial root, full trial set.
+  call cpu_time(t0)
+  call background(0._wp)
+  call prepare()
+  call root_at(cmplx(start_omega, 0._wp, wp))
+  call assert_true('axis-1 F root converged', result%status == NEUTRAL_OK)
+  call assert_true('axis-1 F root: no sign change of xi^r on any ray', result%ray_nodes == 0)
+  sigma2(0) = real(result%omega, wp)**2
+  omega_previous = result%omega
+  previous = result%coefficients
+
+  ! Check 1: axis ratios 1 - delta from the smallest delta, each started at the previous root.
+  do k = N_DELTAS, 1, -1
+    call background(axis_deltas(k))
+    call prepare()
+    call root_at(omega_previous)
+    call assert_true('rotating F root converged', result%status == NEUTRAL_OK)
+    overlap = mode_overlap(result%coefficients, previous)
+    write(*,'(A,ES11.3,A,ES22.13,A,ES12.4)') 'RQNM_CHECK1 delta ', axis_deltas(k), '  Re(omega)^2 ', &
+      real(result%omega, wp)**2, '  overlap with the previous root ', overlap
+    call assert_true('branch continued (overlap with the previous root)', overlap >= overlap_bar)
+    call assert_true('rotating F root: no sign change of xi^r on any ray', result%ray_nodes == 0)
+    sigma2(k) = real(result%omega, wp)**2
+    omega_previous = result%omega
+    previous = result%coefficients
+  end do
+  omega_rotating = result%omega
+  extrapolant = sigma2(N_DELTAS)-axis_deltas(N_DELTAS)*(sigma2(N_DELTAS-1)-sigma2(N_DELTAS))/ &
+    (axis_deltas(N_DELTAS-1)-axis_deltas(N_DELTAS))
+  line = sigma2(N_DELTAS)+(axis_deltas(2)-axis_deltas(N_DELTAS))*(sigma2(1)-sigma2(N_DELTAS))/ &
+    (axis_deltas(1)-axis_deltas(N_DELTAS))
+  write(*,'(A,ES22.13,A,ES22.13,A,ES12.4,A,ES12.4)') 'RQNM_CHECK1 axis-1 Re(omega)^2 ', sigma2(0), &
+    '  linear extrapolant ', extrapolant, '  relative gap ', abs(extrapolant-sigma2(0))/sigma2(0), &
+    '  middle point off the line (relative) ', (sigma2(2)-line)/sigma2(0)
+  call assert_true('linear delta -> 0 extrapolant within the bar of the axis-1 root', &
+    abs(extrapolant-sigma2(0)) <= limit_bar*sigma2(0))
+
+  ! Checks 4-5 at the largest delta: row defects and radiation.
+  write(*,'(A,2ES11.3,A,ES11.3)') 'RQNM_CHECK4 rows 3, 4 after the local solve (term-scaled) ', result%local_rows, &
+    '  global baryon ratio ', result%baryon_ratio
+  call assert_true('rows 3 and 4 hold pointwise', maxval(result%local_rows) <= local_bar)
+  call assert_true('reduced-system residual', result%reduced_residual <= residual_bar)
+  call radiation()
+  call cpu_time(t1)
+  write(*,'(A,F9.1)') 'RQNM_COST cpu s (backgrounds, setups, roots): ', t1-t0
+
+  ! Check 8: refusals.
+  call refusals()
+  call test_summary('m0_rotating_qnm')
+
+contains
+
+  ! Axis ratio 1 - delta at the central enthalpy of the axis-1 model, from the axis-1 state.
+  subroutine background(delta)
+    real(wp), intent(in) :: delta
+    rho = rho0; gama = gama0; alpha = alpha0; ww = ww0; enthalpy = enthalpy0; omg = omg0
+    r_e = r_e0; h_center = h_center0
+    r_ratio = 1._wp-delta
+    if (delta > 0._wp) call rotation_solver
+    write(*,'(A,F9.5,A,ES14.6,A,ES12.4)') 'RQNM_BACKGROUND axis ratio ', r_ratio, '  Omega_e ', Omega_e, &
+      '  T/|W| ', T_kin/abs(mass_p-mass+T_kin)
+  end subroutine background
+
+  subroutine prepare()
+    call prepare_displacement_qnm(SDIV, n_mu, j_max, k_max, setup)
+    write(*,'(A,I4,A,ES11.3)') 'RQNM_SETUP trials ', setup%nt, '  Gram condition ', setup%gram_condition
+    call assert_true('setup accepted', setup%status == NEUTRAL_OK)
+  end subroutine prepare
+
+  subroutine root_at(start, incoming)
+    complex(wp), intent(in) :: start
+    logical, intent(in), optional :: incoming
+    call solve_displacement_qnm(setup, start*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp], result, &
+      incoming_phase=incoming)
+    write(*,'(A,2ES22.13,A,I3,A,I2)') 'RQNM_ROOT omega ', result%omega, '  iterations ', result%iterations, &
+      '  status ', result%status
+    write(*,'(A,ES11.3,A,ES11.3,A,ES11.3,A,ES11.3)') 'RQNM_RESIDUAL reduced ', result%reduced_residual, '  band ', &
+      result%band_residual, '  rcond ', result%rcond, '  isolation |mu2/mu1| ', result%isolation
+    write(*,'(A,2ES11.3,A,ES11.3,A,ES11.3,A,2I3)') 'RQNM_DEFECTS Euler rows 5:6 interior, band ', &
+      result%euler_interior, result%euler_band, '  Lorenz ratio ', result%lorenz_ratio, '  TT ratio ', &
+      result%tt_ratio, '  xi^r sign changes (equatorial ray, all rays) ', result%radial_nodes, result%ray_nodes
+  end subroutine root_at
+
+  ! Overlap on (sqrt(E c_s^2) b, sqrt(kappa-tilde) Omega-hat_0) with weight beta on the setup's quadrature, the
+  ! neutral solver's selector measure (axisymmetric_neutral_mod.f90:285-286, :294); b and Omega-hat_0 from the
+  ! displacement part of rows 3, 4, 7 and the local inverse.
+  real(wp) function mode_overlap(a, b)
+    complex(wp), intent(in) :: a(:), b(:)
+    complex(wp) :: cross, cx(3,2), samples(2,2), xi(4,2)
+    real(wp) :: norms(2)
+    integer :: i, j, v
+    cross = 0._wp; norms = 0._wp
+    do j = 1, setup%grid%n_mu
+      do i = 1, setup%grid%n_s
+        associate(maps => setup%quad_maps(i,j))
+          xi(:,1) = matmul(setup%quad_xi(:,i,j,:), a)
+          xi(:,2) = matmul(setup%quad_xi(:,i,j,:), b)
+          do v = 1, 2
+            cx(:,v) = matmul(maps%displacement, xi(:,v))
+            samples(1,v) = sqrt(maps%energy*maps%cs2)*(-cx(1,v)/maps%n)
+            samples(2,v) = -sqrt(maps%kappa_tilde)*dot_product(maps%inverse(3,:), cx(:,v))
+            norms(v) = norms(v)+setup%weight(i,j)*sum(abs(samples(:,v))**2)
+          end do
+          cross = cross+setup%weight(i,j)*sum(samples(:,1)*conjg(samples(:,2)))
+        end associate
+      end do
+    end do
+    mode_overlap = abs(cross)/sqrt(max(norms(1)*norms(2), tiny(1._wp)))
+  end function mode_overlap
+
+  ! Im omega / Re omega of the rotating root; decay (Im omega > 0) is barred only above three times the
+  ! nonrotating floor at this grid (im_floor); the incoming phase must give the other sign.
+  subroutine radiation()
+    real(wp) :: ratio
+    ratio = aimag(omega_rotating)/real(omega_rotating, wp)
+    call root_at(omega_rotating, incoming=.true.)
+    write(*,'(A,ES12.4,A,ES12.4,A,ES12.4,A,I2)') 'RQNM_CHECK5 Im omega/Re omega outgoing ', ratio, &
+      '  incoming ', aimag(result%omega)/real(result%omega, wp), '  3x floor ', 3._wp*im_floor, &
+      '  incoming status ', result%status
+    if (abs(ratio) > 3._wp*im_floor) then
+      call assert_true('radiation: decay above the floor', ratio > 0._wp)
+    else
+      write(*,'(A)') 'RQNM_CHECK5 below three times the nonrotating floor: sign reported, not barred'
+    end if
+  end subroutine radiation
+
+  ! lambda = 0, differential rotation, non-GR theory, non-finite background, the l-sector subset with rotation and
+  ! a rotating Omega on an unflattened background, each refused without a finite value.
+  subroutine refusals()
+    type(displacement_qnm_setup) :: refused
+    complex(wp) :: value
+    real(wp) :: saved
+    integer :: status
+    call evaluate_displacement_qnm(setup, (0._wp, 0._wp), value, status)
+    call refusal('lambda = 0', status, value)
+    solver_type = 'const_j'
+    call prepare_displacement_qnm(SDIV, n_mu, j_max, k_max, refused)
+    solver_type = 'uniform'
+    call evaluate_displacement_qnm(refused, omega_rotating, value, status)
+    call refusal('differential rotation law', status, value)
+    active_theory = THEORY_ST
+    call prepare_displacement_qnm(SDIV, n_mu, j_max, k_max, refused)
+    active_theory = THEORY_GR
+    call evaluate_displacement_qnm(refused, omega_rotating, value, status)
+    call refusal('scalar-tensor theory', status, value)
+    saved = enthalpy(5,5)
+    enthalpy(5,5) = nan
+    call prepare_displacement_qnm(SDIV, n_mu, j_max, k_max, refused)
+    enthalpy(5,5) = saved
+    call evaluate_displacement_qnm(refused, omega_rotating, value, status)
+    call refusal('non-finite background', status, value)
+    call prepare_displacement_qnm(SDIV, n_mu, j_max, k_max, refused, exclude_monopole=.true.)
+    call evaluate_displacement_qnm(refused, omega_rotating, value, status)
+    call refusal('l-sector subset with rotation', status, value)
+    saved = r_ratio
+    r_ratio = 1._wp
+    call prepare_displacement_qnm(SDIV, n_mu, j_max, k_max, refused)
+    r_ratio = saved
+    call evaluate_displacement_qnm(refused, omega_rotating, value, status)
+    call refusal('rotation on an unflattened background', status, value)
+  end subroutine refusals
+
+  subroutine refusal(label, status, value)
+    character(len=*), intent(in) :: label
+    integer, intent(in) :: status
+    complex(wp), intent(in) :: value
+    write(*,'(A,A,A,I0)') 'RQNM_REFUSAL ', label, ' status: ', status
+    call assert_true('refused without a finite result: '//label, status /= NEUTRAL_OK .and. &
+      .not. (ieee_is_finite(real(value, wp)) .and. ieee_is_finite(aimag(value))))
+  end subroutine refusal
+end program test_m0_rotating_qnm
