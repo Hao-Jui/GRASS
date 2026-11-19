@@ -1,0 +1,102 @@
+ROTCOEF_SECTION=project KERNEL_PID=85903
+
+ReadList::stream: sourcePath is not a string, SocketObject, InputStream[ ] or OutputStream[ ].
+
+Do::iterb: Iterator {held, sourceExpressions} does not have appropriate bounds.
+
+Join::heads: Heads Missing and List at positions 1 and 2 are expected to be the same.
+SOURCE_ASSIGNMENT=FAIL bg count=0
+wolfram_run: exit=2 peak tree RSS 0 MiB (cap 4 GiB)
+        2.03 real         0.04 user         0.04 sys
+            93995008  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10154  page reclaims
+                 221  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   4  messages received
+                   7  signals received
+                 430  voluntary context switches
+                 245  involuntary context switches
+            23800874  instructions retired
+            12344921  cycles elapsed
+             1868184  peak memory footprint
+ROTCOEF_SECTION=project KERNEL_PID=89355
+
+Outer::heads: Heads List and Dot at positions 3 and 2 are expected to be the same.
+SOURCE_ASSIGNMENT=FAIL einsteinChange count=0
+wolfram_run: exit=2 peak tree RSS 0 MiB (cap 4 GiB)
+        2.02 real         0.04 user         0.04 sys
+            94076928  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10305  page reclaims
+                  62  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   7  messages sent
+                   3  messages received
+                   7  signals received
+                 413  voluntary context switches
+                 202  involuntary context switches
+            23648914  instructions retired
+            12543413  cycles elapsed
+             1868184  peak memory footprint
+ROTCOEF_SECTION=project KERNEL_PID=89618
+PROJECTING m=2 AXIAL_INPUT=False
+PROJECTING m=-2 AXIAL_INPUT=False
+PROJECTING m=2 AXIAL_INPUT=True
+AXIAL_3_TO_POLAR_2_STATIC_BLOCK=InputForm[{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}]
+PROJECT_STAGE_BYTES=15522
+ROTCOEF_SECTION=COMPLETE project
+wolfram_run: exit=0 peak tree RSS 224 MiB (cap 4 GiB)
+       12.15 real         9.83 user         0.42 sys
+           238993408  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              136509  page reclaims
+                 353  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  14  messages sent
+                   9  messages received
+                  28  signals received
+                 819  voluntary context switches
+                5191  involuntary context switches
+            45598801  instructions retired
+            32990102  cycles elapsed
+             1884568  peak memory footprint
+ROTCOEF_SECTION=project KERNEL_PID=93392
+PROJECTING m=2 AXIAL_INPUT=False
+PROJECTING m=-2 AXIAL_INPUT=False
+PROJECTING m=2 AXIAL_INPUT=True
+AXIAL_3_TO_POLAR_2_STATIC_BLOCK=InputForm[{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}]
+PROJECT_STAGE_BYTES=15393
+ROTCOEF_SECTION=COMPLETE project
+wolfram_run: exit=0 peak tree RSS 240 MiB (cap 4 GiB)
+       12.16 real        10.14 user         0.36 sys
+           241876992  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              141832  page reclaims
+                 142  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  15  messages sent
+                   8  messages received
+                  28  signals received
+                 535  voluntary context switches
+                4837  involuntary context switches
+            43922543  instructions retired
+            28338596  cycles elapsed
+             1900952  peak memory footprint

@@ -1,0 +1,108 @@
+ROTCOEF_SECTION=exterior-symbolic KERNEL_PID=3807
+C1_VACUUM_BEGIN m=2
+DL_STATIC_ROWS=InputForm[{0, 0, 0, 0, 0, 0, 0}]
+STATIC_PIVOT_PATTERN={{0, 1, 0, 1, 0, 0}, {0, 1, 1, 1, 1, 0}, {1, 0, 0, 1, 0, 0}, {0, 1, 1, 1, 1, 0}, {0, 0, 1, 1, 0, 0}, {0, 0, 1, 1, 1, 1}}
+C1_SELECTED_TANGENT_ROWS=InputForm[{0, 0, 0, 0, 0, 0}]
+C1_AUXILIARY_RADIAL_JETS_m=2=InputForm[{0, 0}]
+C1_FULL_ROW_BEGIN m=2 row=1
+C1_HELD_ROW_m=2_1=InputForm[0]
+C1_FULL_ROW_BEGIN m=2 row=2
+C1_HELD_ROW_m=2_2=InputForm[0]
+C1_FULL_ROW_BEGIN m=2 row=3
+C1_HELD_ROW_m=2_3=InputForm[0]
+C1_FULL_ROW_BEGIN m=2 row=4
+C1_HELD_ROW_m=2_4=InputForm[0]
+C1_FULL_ROW_BEGIN m=2 row=5
+C1_HELD_ROW_m=2_5=InputForm[0]
+C1_FULL_ROW_BEGIN m=2 row=6
+C1_HELD_ROW_m=2_6=InputForm[0]
+C1_FULL_ROW_BEGIN m=2 row=7
+C1_HELD_ROW_m=2_7=InputForm[0]
+C1_EXTERIOR_ZERILLI_m=2=InputForm[{{0, 0}, {0, 0}}]
+C1_ASYMPTOTIC_PHASE_m=2=InputForm[{{0, -1/3*(inertia*omega)}, {-1/3*(inertia*omega^3), 0}}]
+IDENTITY=FAIL C1_ASYMPTOTIC_PHASE_m=2
+wolfram_run: exit=1 peak tree RSS 0 MiB (cap 4 GiB)
+        2.03 real         0.04 user         0.04 sys
+            93995008  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10179  page reclaims
+                 223  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   3  messages received
+                   7  signals received
+                 433  voluntary context switches
+                 312  involuntary context switches
+            23676304  instructions retired
+            13779659  cycles elapsed
+             1868184  peak memory footprint
+ROTCOEF_SECTION=exterior-symbolic KERNEL_PID=5180
+C1_VACUUM_BEGIN m=2
+DL_STATIC_ROWS=InputForm[{0, 0, 0, 0, 0, 0, 0}]
+STATIC_PIVOT_PATTERN={{0, 1, 0, 1, 0, 0}, {0, 1, 1, 1, 1, 0}, {1, 0, 0, 1, 0, 0}, {0, 1, 1, 1, 1, 0}, {0, 0, 1, 1, 0, 0}, {0, 0, 1, 1, 1, 1}}
+C1_SELECTED_TANGENT_ROWS=InputForm[{0, 0, 0, 0, 0, 0}]
+C1_AUXILIARY_RADIAL_JETS_m=2=InputForm[{0, 0}]
+C1_FULL_ROW_BEGIN m=2 row=1
+C1_HELD_ROW_m=2_1=InputForm[0]
+C1_FULL_ROW_BEGIN m=2 row=2
+C1_HELD_ROW_m=2_2=InputForm[0]
+C1_FULL_ROW_BEGIN m=2 row=3
+C1_HELD_ROW_m=2_3=InputForm[0]
+C1_FULL_ROW_BEGIN m=2 row=4
+C1_HELD_ROW_m=2_4=InputForm[0]
+C1_FULL_ROW_BEGIN m=2 row=5
+C1_HELD_ROW_m=2_5=InputForm[0]
+C1_FULL_ROW_BEGIN m=2 row=6
+C1_HELD_ROW_m=2_6=InputForm[0]
+C1_FULL_ROW_BEGIN m=2 row=7
+C1_HELD_ROW_m=2_7=InputForm[0]
+C1_EXTERIOR_ZERILLI_m=2=InputForm[{{0, 0}, {0, 0}}]
+VACUUM_TAIL_m=2 InputForm[{{0, -1/3*(inertia*omega)}, {-1/3*(inertia*omega^3), 0}}]
+C1_ASYMPTOTIC_PHASE_m=2=InputForm[{0, 0}]
+C1_VACUUM_BEGIN m=-2
+DL_STATIC_ROWS=InputForm[{0, 0, 0, 0, 0, 0, 0}]
+STATIC_PIVOT_PATTERN={{0, 1, 0, 1, 0, 0}, {0, 1, 1, 1, 1, 0}, {1, 0, 0, 1, 0, 0}, {0, 1, 1, 1, 1, 0}, {0, 0, 1, 1, 0, 0}, {0, 0, 1, 1, 1, 1}}
+C1_SELECTED_TANGENT_ROWS=InputForm[{0, 0, 0, 0, 0, 0}]
+C1_AUXILIARY_RADIAL_JETS_m=-2=InputForm[{0, 0}]
+C1_FULL_ROW_BEGIN m=-2 row=1
+C1_HELD_ROW_m=-2_1=InputForm[0]
+C1_FULL_ROW_BEGIN m=-2 row=2
+C1_HELD_ROW_m=-2_2=InputForm[0]
+C1_FULL_ROW_BEGIN m=-2 row=3
+C1_HELD_ROW_m=-2_3=InputForm[0]
+C1_FULL_ROW_BEGIN m=-2 row=4
+C1_HELD_ROW_m=-2_4=InputForm[0]
+C1_FULL_ROW_BEGIN m=-2 row=5
+C1_HELD_ROW_m=-2_5=InputForm[0]
+C1_FULL_ROW_BEGIN m=-2 row=6
+C1_HELD_ROW_m=-2_6=InputForm[0]
+C1_FULL_ROW_BEGIN m=-2 row=7
+C1_HELD_ROW_m=-2_7=InputForm[0]
+C1_EXTERIOR_ZERILLI_m=-2=InputForm[{{0, 0}, {0, 0}}]
+VACUUM_TAIL_m=-2 InputForm[{{0, (inertia*omega)/3}, {(inertia*omega^3)/3, 0}}]
+C1_ASYMPTOTIC_PHASE_m=-2=InputForm[{0, 0}]
+C1_VACUUM=PASS
+ROTCOEF_SECTION=COMPLETE exterior-symbolic
+wolfram_run: exit=0 peak tree RSS 227 MiB (cap 4 GiB)
+        4.05 real         0.05 user         0.06 sys
+            93929472  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               12488  page reclaims
+                  68  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   6  messages sent
+                   4  messages received
+                  11  signals received
+                 416  voluntary context switches
+                 369  involuntary context switches
+            27931509  instructions retired
+            15658965  cycles elapsed
+             1868184  peak memory footprint

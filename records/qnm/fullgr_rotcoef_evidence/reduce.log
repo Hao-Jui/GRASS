@@ -1,0 +1,53 @@
+ROTCOEF_SECTION=reduce KERNEL_PID=91441
+RADIAL_REDUCTION_BEGIN m=2
+DL_STATIC_ROWS=InputForm[{(2*Pi*r^2*lapse[r]*xf[r])/cs[r], 0, (2*Pi*r^3*xf[r])/(lapse[r]*(r - 2*m[r])), 0, 0, (4*Pi*r^4*xf[r])/lapse[r], 0, -1/8*(2*omega^2*r^4*lapse[r]*(r - 2*m[r])*(3*m[r]^2 + 8*Pi*r^4*p[r]*(1 + 2*Pi*r^2*p[r]) + 2*m[r]*(r + 8*Pi*r^3*p[r]))*xf[r] + cs[r]*(3*omega^4*r^9*h1f[r]*p[r] - omega^4*r^9*kf[r]*p[r] + 6*omega^2*r^7*h1f[r]*lapse[r]^2*p[r] - 12*omega^4*r^8*h1f[r]*m[r]*p[r] + 5*omega^4*r^8*kf[r]*m[r]*p[r] - 12*omega^2*r^6*h1f[r]*lapse[r]^2*m[r]*p[r] - 4*omega^2*r^6*kf[r]*lapse[r]^2*m[r]*p[r] + 12*r^4*kf[r]*lapse[r]^4*m[r]*p[r] + 12*omega^4*r^7*h1f[r]*m[r]^2*p[r] - 6*omega^4*r^7*kf[r]*m[r]^2*p[r] - 21*omega^2*r^5*h1f[r]*lapse[r]^2*m[r]^2*p[r] + 19*omega^2*r^5*kf[r]*lapse[r]^2*m[r]^2*p[r] - 18*r^3*h1f[r]*lapse[r]^4*m[r]^2*p[r] - 18*r^3*kf[r]*lapse[r]^4*m[r]^2*p[r] + 42*omega^2*r^4*h1f[r]*lapse[r]^2*m[r]^3*p[r] - 21*omega^2*r^4*kf[r]*lapse[r]^2*m[r]^3*p[r] + 36*r^2*h1f[r]*lapse[r]^4*m[r]^3*p[r] - 18*r^2*kf[r]*lapse[r]^4*m[r]^3*p[r] + 4*omega^4*Pi*r^11*kf[r]*p[r]^2 + 24*omega^2*Pi*r^9*h1f[r]*lapse[r]^2*p[r]^2 - 8*omega^2*Pi*r^9*kf[r]*lapse[r]^2*p[r]^2 + 48*Pi*r^7*kf[r]*lapse[r]^4*p[r]^2 - 8*omega^4*Pi*r^10*kf[r]*m[r]*p[r]^2 - 72*omega^2*Pi*r^8*h1f[r]*lapse[r]^2*m[r]*p[r]^2 + 48*omega^2*Pi*r^8*kf[r]*lapse[r]^2*m[r]*p[r]^2 - 144*Pi*r^6*h1f[r]*lapse[r]^4*m[r]*p[r]^2 - 48*Pi*r^6*kf[r]*lapse[r]^4*m[r]*p[r]^2 + 48*omega^2*Pi*r^7*h1f[r]*lapse[r]^2*m[r]^2*p[r]^2 - 52*omega^2*Pi*r^7*kf[r]*lapse[r]^2*m[r]^2*p[r]^2 + 288*Pi*r^5*h1f[r]*lapse[r]^4*m[r]^2*p[r]^2 - 168*Pi*r^5*kf[r]*lapse[r]^4*m[r]^2*p[r]^2 + 48*omega^2*Pi^2*r^11*h1f[r]*lapse[r]^2*p[r]^3 + 16*omega^2*Pi^2*r^11*kf[r]*lapse[r]^2*p[r]^3 - 288*Pi^2*r^9*h1f[r]*lapse[r]^4*p[r]^3 + 96*Pi^2*r^9*kf[r]*lapse[r]^4*p[r]^3 - 96*omega^2*Pi^2*r^10*h1f[r]*lapse[r]^2*m[r]*p[r]^3 + 16*omega^2*Pi^2*r^10*kf[r]*lapse[r]^2*m[r]*p[r]^3 + 576*Pi^2*r^8*h1f[r]*lapse[r]^4*m[r]*p[r]^3 - 480*Pi^2*r^8*kf[r]*lapse[r]^4*m[r]*p[r]^3 + 64*omega^2*Pi^3*r^13*kf[r]*lapse[r]^2*p[r]^4 - 384*Pi^3*r^11*kf[r]*lapse[r]^4*p[r]^4 - 4*omega^4*r^7*p[r]*urf[r] + 2*omega^4*r^6*m[r]*p[r]*urf[r] - 16*omega^2*r^4*lapse[r]^2*m[r]*p[r]*urf[r] + 12*omega^4*r^5*m[r]^2*p[r]*urf[r] + 4*omega^2*r^3*lapse[r]^2*m[r]^2*p[r]*urf[r] + 24*r*lapse[r]^4*m[r]^2*p[r]*urf[r] + 42*omega^2*r^2*lapse[r]^2*m[r]^3*p[r]*urf[r] + 36*lapse[r]^4*m[r]^3*p[r]*urf[r] - 8*omega^4*Pi*r^9*p[r]^2*urf[r] - 32*omega^2*Pi*r^7*lapse[r]^2*p[r]^2*urf[r] + 16*omega^4*Pi*r^8*m[r]*p[r]^2*urf[r] - 48*omega^2*Pi*r^6*lapse[r]^2*m[r]*p[r]^2*urf[r] + 192*Pi*r^4*lapse[r]^4*m[r]*p[r]^2*urf[r] + 104*omega^2*Pi*r^5*lapse[r]^2*m[r]^2*p[r]^2*urf[r] + 336*Pi*r^3*lapse[r]^4*m[r]^2*p[r]^2*urf[r] - 128*omega^2*Pi^2*r^9*lapse[r]^2*p[r]^3*urf[r] + 384*Pi^2*r^7*lapse[r]^4*p[r]^3*urf[r] - 32*omega^2*Pi^2*r^8*lapse[r]^2*m[r]*p[r]^3*urf[r] + 960*Pi^2*r^6*lapse[r]^4*m[r]*p[r]^3*urf[r] - 128*omega^2*Pi^3*r^11*lapse[r]^2*p[r]^4*urf[r] + 768*Pi^3*r^9*lapse[r]^4*p[r]^4*urf[r] - 24*r^4*lapse[r]^3*m[r]*xf[r] + 12*r^3*lapse[r]^3*m[r]^2*xf[r] + 72*r^2*lapse[r]^3*m[r]^3*xf[r] + 8*omega^2*Pi*r^9*lapse[r]*p[r]*xf[r] - 96*Pi*r^7*lapse[r]^3*p[r]*xf[r] - 40*omega^2*Pi*r^8*lapse[r]*m[r]*p[r]*xf[r] + 48*Pi*r^6*lapse[r]^3*m[r]*p[r]*xf[r] + 48*omega^2*Pi*r^7*lapse[r]*m[r]^2*p[r]*xf[r] + 288*Pi*r^5*lapse[r]^3*m[r]^2*p[r]*xf[r] - 32*omega^2*Pi^2*r^11*lapse[r]*p[r]^2*xf[r] + 64*omega^2*Pi^2*r^10*lapse[r]*m[r]*p[r]^2*xf[r] + en[r]*(r^2*kf[r]*(-(omega^4*r^7) - 3*(7*omega^2*r^2*lapse[r]^2 + 6*lapse[r]^4)*m[r]^3 + 4*Pi*r^5*(omega^4*r^4 - 2*omega^2*r^2*lapse[r]^2 + 12*lapse[r]^4)*p[r] + 16*Pi^2*r^7*lapse[r]^2*(omega^2*r^2 + 6*lapse[r]^2)*p[r]^2 + 64*Pi^3*r^9*lapse[r]^2*(omega^2*r^2 - 6*lapse[r]^2)*p[r]^3 - m[r]^2*(6*omega^4*r^5 + 6*r*lapse[r]^4*(3 + 28*Pi*r^2*p[r]) + omega^2*r^3*lapse[r]^2*(-19 + 52*Pi*r^2*p[r])) + m[r]*(omega^4*r^6*(5 - 8*Pi*r^2*p[r]) + 4*omega^2*r^4*lapse[r]^2*(-1 + 12*Pi*r^2*p[r] + 4*Pi^2*r^4*p[r]^2) - 12*r^2*lapse[r]^4*(-1 + 4*Pi*r^2*p[r] + 40*Pi^2*r^4*p[r]^2))) + 3*r^2*h1f[r]*(r - 2*m[r])*(omega^4*r^5*(r - 2*m[r]) - 6*lapse[r]^4*(m[r] + 4*Pi*r^3*p[r])^2 + omega^2*r^2*lapse[r]^2*(-7*m[r]^2 - 8*Pi*r^3*m[r]*p[r] + 2*(r^2 + 4*Pi*r^4*p[r] + 8*Pi^2*r^6*p[r]^2))) - 2*(2*r + 3*m[r] + 4*Pi*r^3*p[r])*(-((7*omega^2*r^2*lapse[r]^2 + 6*lapse[r]^4)*m[r]^2) - 2*r^3*m[r]*(omega^4*r^2 + 24*Pi*lapse[r]^4*p[r] + 2*omega^2*lapse[r]^2*(-1 + 2*Pi*r^2*p[r])) + r^6*(omega^4 - 96*Pi^2*lapse[r]^4*p[r]^2 + 8*omega^2*Pi*lapse[r]^2*p[r]*(1 + 2*Pi*r^2*p[r])))*urf[r] - 8*Pi*r^5*lapse[r]*(r - 2*m[r])*(3*(omega^2*r^2 - 2*lapse[r]^2)*m[r] + r^3*(-omega^2 + 4*Pi*(omega^2*r^2 - 6*lapse[r]^2)*p[r]))*xf[r])))/(omega^2*r^3*cs[r]*lapse[r]^2*(r - 2*m[r])^2*(en[r] + p[r])*(2*r + 3*m[r] + 4*Pi*r^3*p[r])), -1/4*(r^2*xf[r])/(lapse[r]*(en[r] + p[r])), ((-1/4*I)*omega*r^2*xf[r])/(cs[r]*lapse[r]^2)}]
+IDENTITY=FAIL DL_STATIC_ROWS
+wolfram_run: exit=1 peak tree RSS 454 MiB (cap 4 GiB)
+       16.20 real         0.09 user         0.19 sys
+            93913088  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               24932  page reclaims
+                 187  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   4  messages received
+                  35  signals received
+                 659  voluntary context switches
+                1355  involuntary context switches
+            51299276  instructions retired
+            35842503  cycles elapsed
+             1900952  peak memory footprint
+ROTCOEF_SECTION=reduce KERNEL_PID=94373
+RADIAL_REDUCTION_BEGIN m=2
+DL_STATIC_ROWS=InputForm[{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}]
+STATIC_PIVOT_PATTERN={{0, 1, 0, 0, 0, 1, 0, 0, 0}, {0, 1, 0, 0, 1, 1, 0, 1, 0}, {1, 0, 0, 0, 0, 1, 1, 0, 0}, {0, 1, 0, 0, 1, 1, 0, 1, 0}, {0, 0, 0, 0, 1, 1, 0, 0, 0}, {0, 0, 1, 1, 1, 0, 0, 1, 0}, {0, 0, 0, 0, 1, 0, 1, 0, 0}, {0, 0, 1, 0, 0, 1, 1, 0, 0}, {0, 0, 0, 0, 1, 1, 0, 1, 1}}
+C1_SELECTED_TANGENT_ROWS=InputForm[{0, 0, 0, 0, 0, 0, 0, 0, 0}]
+RADIAL_REDUCTION_BEGIN m=-2
+DL_STATIC_ROWS=InputForm[{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}]
+STATIC_PIVOT_PATTERN={{0, 1, 0, 0, 0, 1, 0, 0, 0}, {0, 1, 0, 0, 1, 1, 0, 1, 0}, {1, 0, 0, 0, 0, 1, 1, 0, 0}, {0, 1, 0, 0, 1, 1, 0, 1, 0}, {0, 0, 0, 0, 1, 1, 0, 0, 0}, {0, 0, 1, 1, 1, 0, 0, 1, 0}, {0, 0, 0, 0, 1, 0, 1, 0, 0}, {0, 0, 1, 0, 0, 1, 1, 0, 0}, {0, 0, 0, 0, 1, 1, 0, 1, 1}}
+C1_SELECTED_TANGENT_ROWS=InputForm[{0, 0, 0, 0, 0, 0, 0, 0, 0}]
+RADIAL_STAGE_BYTES=194980
+ROTCOEF_SECTION=COMPLETE reduce
+wolfram_run: exit=0 peak tree RSS 772 MiB (cap 4 GiB)
+      115.65 real         0.44 user         1.47 sys
+            93978624  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              130127  page reclaims
+                 336  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   3  messages received
+                 231  signals received
+                2868  voluntary context switches
+               10605  involuntary context switches
+           254063747  instructions retired
+           217814947  cycles elapsed
+             1950104  peak memory footprint
