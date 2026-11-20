@@ -1,5 +1,23 @@
 # Development handoff
 
+## 2026-11-20 — owner ruling: keep both SR table sets (legacy and SRq) until rotating models and the band survey are checked on the new ones
+
+Owner: "keep both table sets until rotating models and survey are checked on
+new ones". No replacement, no pin change. Reopening condition for the
+replacement decision: rotating equilibrium + band survey measured on
+SLy_SRq / MPA1_SRq (not funded yet).
+Owner also asked why not an EOS-matched Jacobi basis (alpha = N). Dispatcher
+answer (argument, not measured): P_j^(alpha,beta) for any alpha spans the same
+polynomials of degree <= j_max, so in exact arithmetic every root is
+unchanged; only cond(G) changes (1.6e3 -> O(10) at N = 3), and the floor is
+already ~2e-14. The measured errors on SR tables are convergence in n_s at a
+fixed trial set, i.e. grid error (equilibrium fields, metric solve), which no
+choice of alpha touches. Projection quadrature is Gauss-Legendre with n_s
+nodes per ray to the fitted surface (perturbation_grid_mod.f90:30-35), so it
+is not the limit either (assumption: not isolated). Reopen alpha matching if
+j_max > 16 is needed or if Gram = identity is wanted to drop the generalized
+small eigen-solve (ZGGEV stall on the real Cowling pencil).
+
 ## 2026-11-20 — LANDED on dev 8cb76c2: Celephais-style quadratic-Gamma crust (Gamma -> 4/3) in the SR generator; F on the new tables converges at order 2-3 but is still 0.4-0.5 % off at 401
 
 Squash of lane commits 856b162..c56e5e8 (Codex sol xhigh, session 01a1faa2);
