@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-20 — LANDED on dev 1457f5b: survey speed step 1; 401x8 nonrotating 253 s -> 151 s, axis 0.80 427 s -> 285 s, outputs byte-identical
+
+Squash of lane commits 0549759..bbf5131 (Codex sol, session 01a1faaf,
+worktree qnm_speed, base 3f4fe55; dev had moved only in eos/ and records, no
+overlap; merged src/tests identical to the lane tree). Record
+records/qnm/qnm_survey_speed1.md. Lane's [M], single thread:
+- S1 condition estimate skipped in sampling (rcond reported -1), kept at
+  every certification; S2 one factorisation per stencil frequency shared by
+  the candidate sets (floor factorisations 40 -> 20 and 60 -> 20) and one
+  coefficient assembly per background; S3 unused residual skipped.
+- Identity: roots, estimates, selected set, floors, evaluation counts
+  byte-identical for both models; 35 printed root lines of nine QNM rows
+  identical, no pin moved.
+- Refusals: certification refuses rcond 4.44e-16; sampling refuses a singular
+  LU and reports rcond -1 (new checks in test_qnm_band_survey; two test
+  callbacks added, no production routine).
+- Wall: 253.25 -> 151.43 s (-40.2 %), 427.32 -> 285.23 s (-33.3 %); peak
+  2.35 / 2.20 GB. Budget 60 s not met.
+Next (funded): degree-6 stop + window-count scan, on this head.
+
 ## 2026-11-20 — owner: "Fund degree-6 stop. how many pieces do we need"; briefed, queued behind speed step 1 (same files)
 
 Brief ~/.celephais/briefs/brief_qnm_survey_degree6_sol_20261120.md. Design
