@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-20 — dispatch: band-survey landing lane (Codex sol); orthogonal radial basis funded, briefed, queued behind the landing
+
+Owner: "Land, then optimise"; "Fund orthogonal radial basis".
+- Landing: brief ~/.celephais/briefs/brief_qnm_survey_landing_sol_20261120.md,
+  fresh session 01a1fa26, worktree qnm_alg2 (72298d2) rebased onto dev 95a556a;
+  sampled model + coefficient form + Rule F as `survey_qnm_band`
+  (qnm_mode_mod, closure callbacks in displacement_qnm_mod), CI row at 201x6,
+  one 401x8 reproduction. Log
+  ~/.celephais/logs/qnm_survey_landing_sol_20261120_t2.{log,last.md}.
+- Orthogonal basis: brief ~/.celephais/briefs/brief_m0_orthobasis_sol_20261120.md
+  (Jacobi-type radial factors, same span per angular index, m=0 displacement
+  branch only, in place; bars on measured cond(G) and floor; decision run =
+  axis 0.80 survey with (8,3) admitted). Not dispatched: runs on dev after
+  the landing harvest. Nothing measured yet.
+
 ## 2026-11-20 — floor-selected trial-set rule: passes nonrotating, axis 0.99, axis 0.80 unstable F pair; axis 0.80 stable still misses H3. MPA1_SR: closure F -1.3 % at 401 against OscillationTub (first-order convergence on SR tables)
 
 Lane Codex sol (session 01a1f77f), worktree qnm_alg2 72298d2 (six record-only
