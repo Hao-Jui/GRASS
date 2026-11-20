@@ -39,7 +39,10 @@ program test_neutral_dispatch
     neutral_k_max = 15
     if (neutral_request_status()/=NEUTRAL_OK) error stop 'm=2 trial sizes within the solver limit refused'
     stop
-  case ('reference')
+  case ('reference', 'reference-m0')
+    if (choice == 'reference-m0') then
+      neutral_m = 0; neutral_j_max = 0; neutral_k_max = 0
+    end if
     call get_command_argument(2,neutral_reference_file)
     call reset_neutral_reference()
     stop

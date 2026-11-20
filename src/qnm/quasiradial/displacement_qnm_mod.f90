@@ -14,6 +14,7 @@ module displacement_qnm_mod
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
     angular_derivative_matrices, solve_block_system, block_row
   use trial_functions_mod, only: make_trial_functions
+  use f_mode_continuation_mod, only: real_generalized_eigenpairs
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, local_maps, prepare_local_maps, &
     background_of
   use potential_qnm_mod, only: surface_density_weights
@@ -422,6 +423,32 @@ contains
     end do
     allocate(vector(nt))
     call smallest_qnm_eigenvalue(S, setup%gram, value, vector, local_isolation, status)
+    ! The spherical Cowling pencil has a definite kinetic Gram and a real spectrum at real omega.
+    ! Retry with real QZ if complex QZ fails to converge on the exactly real pencil.
+    if (status == NEUTRAL_LINEAR_FAILURE .and. drop_metric .and. setup%Omega == 0._wp .and. aimag(omega) == 0._wp) then
+      if (any(aimag(S) /= 0._wp)) return
+      block
+        real(wp), allocatable :: stiffness(:,:), kinetic(:,:), values(:), vectors(:,:), modulus(:)
+        integer :: info, best, peak
+
+        allocate(stiffness(nt,nt), kinetic(nt,nt), values(nt), vectors(nt,nt), modulus(nt))
+        stiffness = real(S,wp); kinetic = setup%gram
+        call real_generalized_eigenpairs(stiffness, kinetic, values, vectors, info)
+        if (info /= 0) return
+        modulus = merge(abs(values), huge(1._wp), ieee_is_finite(values))
+        status = NEUTRAL_DEGENERATE
+        best = minloc(modulus, dim=1)
+        if (modulus(best) == huge(1._wp) .or. .not. all(ieee_is_finite(vectors(:,best)))) return
+        peak = maxloc(abs(vectors(:,best)), dim=1)
+        if (vectors(peak,best) == 0._wp) return
+        value = cmplx(values(best), 0._wp, wp)
+        vector = cmplx(vectors(:,best)/vectors(peak,best), 0._wp, wp)
+        local_isolation = huge(1._wp)
+        if (nt > 1 .and. modulus(best) > 0._wp) &
+          local_isolation = minval(modulus, mask=[(i /= best, i = 1, nt)])/modulus(best)
+        status = NEUTRAL_OK
+      end block
+    end if
     if (status /= NEUTRAL_OK) return
     if (present(pencil)) pencil = S
     if (present(isolation)) isolation = local_isolation

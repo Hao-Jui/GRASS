@@ -15,7 +15,7 @@ module axisymmetric_neutral_mod
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, potential_variation_metric, local_maps, &
     prepare_local_maps, background_of
-  use trial_functions_mod, only: make_trial_functions
+  use trial_functions_mod, only: make_trial_functions, M0_TRIAL_BASIS
   use f_mode_continuation_mod, only: find_projected_mode
   use stationary_f_mode_mod, only: physical_mode, prepare_stationary_grid, surface_fitted_quadrature, field_jets
   implicit none
@@ -789,6 +789,7 @@ contains
     write(unit,'(A)') '# m=0 displacement energy-form neutral candidate; inertial frequency zero'
     write(unit,'(2A)') '# EOS: ', trim(result%eos_name)
     write(unit,'(A,5I8)') '# m, n_s, n_mu, j_max, k_max: ', 0, SDIV, MDIV-1, result%j_max, result%k_max
+    write(unit,'(A)') M0_TRIAL_BASIS
     write(unit,'(A,*(ES24.15,1X))') '# trial coefficients: ', result%mode%coefficients
     write(unit,'(A,3ES24.15)') '# hc, r_ratio, Omega: ', result%hc, result%rep, result%Omega
     write(unit,'(A,8ES24.15)') '# lambda, null, metric true, metric implicit, baryon, Delta j, Euler, surface: ', &

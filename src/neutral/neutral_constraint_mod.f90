@@ -2,6 +2,7 @@ module neutral_constraint_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_is_finite
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, smooth_eos_table
+  use trial_functions_mod, only: M0_TRIAL_BASIS
   use stationary_f_mode_mod, only: physical_mode, solve_stationary_f_mode, write_stationary_f_mode
   use axisymmetric_neutral_mod, only: axisymmetric_mode, solve_axisymmetric_neutral, displacement_trial_count, &
     embed_displacement_coefficients, write_axisymmetric_mode, M0_FD_EPS, M0_TRUE_RESIDUAL_TOL
@@ -113,7 +114,7 @@ contains
       neutral_surface_density_tol, neutral_equilibrium_tol, neutral_point_tol, eos_file
     character(len=8192) :: line
     integer :: unit, ios, metadata(5), nt
-    logical :: have_metadata, have_coefficients, have_eos
+    logical :: have_metadata, have_coefficients, have_eos, have_basis
 
     if (allocated(reference_coefficients)) deallocate(reference_coefficients)
     allocate(reference_coefficients(0))
@@ -139,10 +140,12 @@ contains
     have_metadata = .false.
     have_coefficients = .false.
     have_eos = .false.
+    have_basis = .false.
     do
       read(unit, '(A)', iostat=ios) line
       if (ios /= 0) exit
       if (index(line, '# EOS: ') == 1) have_eos = trim(line(8:)) == trim(eos_file)
+      if (neutral_m == 0 .and. index(line, '# trial basis: ') == 1) have_basis = line == M0_TRIAL_BASIS
       if (index(line, '# m, n_s, n_mu, j_max, k_max: ') == 1) then
         read(line(index(line, ':')+1:), *, iostat=ios) metadata
         if (ios /= 0) exit
@@ -164,6 +167,8 @@ contains
     close(unit)
     if (.not. (have_eos .and. have_metadata .and. have_coefficients)) &
       error stop 'neutral: incompatible or malformed continuation reference'
+    if (neutral_m == 0 .and. .not. have_basis) &
+      error stop 'neutral: m=0 continuation now requires shifted Jacobi coefficients; regenerate the reference'
   end subroutine reset_neutral_reference
 
   subroutine accept_neutral_reference()

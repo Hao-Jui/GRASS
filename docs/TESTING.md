@@ -52,7 +52,7 @@ the standard unit target and CI include them.
 
 | Test | Coverage |
 |---|---|
-| `test_neutral_trial_functions` | SF Eq. 94 for m=2..5, centre/axis/parity, radial/angular extensions and invalid input |
+| `test_neutral_trial_functions` | 250 checks covering SF Eq. 94 for m=2..5, centre/axis/parity, extensions and invalid input. For m=0, tests both directions of span equivalence with monomials, flat radial orthonormality, centred differences of both slopes and finiteness at r=4 with orders (16,16). |
 | `test_neutral_energy_projection` | C33 against direct azimuthal integration, nonsymmetry, basis changes, vacuum and zero-frequency refusal |
 | `test_neutral_continuation` | Signed generalized eigenvalue, physical weighted normalization/overlap, untracked null rejection, dependent trials, complex pairs and branch loss |
 | `test_neutral_derivatives` | Existing stencil on spherical nonradial data for uniform, Legendre and Chebyshev grids, including the small-grid path; repeated initialization, resized sound-speed storage and repeated cleanup |
@@ -72,8 +72,13 @@ the standard unit target and CI include them.
 | `test_qnm_sampled_roots` | 26 checks (`tests/qnm/qnm_sampled_roots.nml`), about 160 s, 0.22 GB: sampled matrix model of the projected pencil (`sampled_qnm_roots`, `src/qnm/qnm_mode_mod.f90`), record `records/qnm/qnm_block_assembly_smodel.md`; known answers of a polynomial pencil (seeded, window, circle rules, 1e-12); nonrotating N=1 K=100, e_c = 2.0e15, 201 x 6: seeded model against Muller from the CI harness seeds (IL l = 2 f-mode, displacement radial F, 1e-9); IL band [1.2, 5.2] without a seed: every certified root a pinned Muller root (1e-9) and the two roots the true evaluation resolves to 1e-10 found; incoming-phase model misses the outgoing root (1e-6); refusals: window containing lambda = 0, refused band, degree 1, non-finite samples, disk around the IL pole at lambda = 0 (Laurent test) |
 | `test_qnm_band_survey` | 19 checks (`tests/qnm/qnm_band_survey.nml`), about 106 s, 0.89 GB, 120 s timeout. Rule F, nonrotating N=1 K=100, e_c = 0.89164e15, 201 x 6, [0.3, 5.0]. Checks F–H2 against independent shooting (2e-3 in Re omega), the original scratch sampler (1e-9 complex relative), both ray node counts and complete windows. Exercises empty and non-finite bands, Gram cutoff and a failed certificate at 1e-30. Unit surface weight must move Re omega of F by more than 2e-3 relative. [Interface and landing results](../records/qnm/qnm_band_survey.md) |
 
-These component checks total 896 numerical assertions plus dispatch, reference
-validation and inactive-neutral HC regressions. The band survey can run on its own.
+Saved `m=0` coefficient references must carry `# trial basis: m=0 shifted Jacobi v1`.
+Regenerate references with the current solver if the tag is absent or unrecognised.
+`test_neutral_dispatch` exercises acceptance and both refusals.
+
+The band survey can run on its own. See the
+[shifted Jacobi validation and rotating survey comparison](../records/qnm/m0_orthogonal_basis.md)
+for the conditioning, floor and root-identity measurements.
 
 ```sh
 ctest --test-dir build -R '^test_qnm_band_survey$' --output-on-failure

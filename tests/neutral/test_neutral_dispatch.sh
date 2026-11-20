@@ -57,6 +57,30 @@ EOF
     fi
   fi
 done
+for choice in tagged untagged unknown_basis; do
+  tag='# trial basis: m=0 shifted Jacobi v1'
+  case "$choice" in
+    untagged) tag='' ;;
+    unknown_basis) tag='# trial basis: m=0 monomial' ;;
+  esac
+  cat > "$work/reference" <<EOF
+# EOS: MPA1
+# m, n_s, n_mu, j_max, k_max: 0 201 8 0 0
+$tag
+# trial coefficients: 1
+# r mu
+EOF
+  if "$executable" reference-m0 "$work/reference" > "$output" 2>&1; then
+    if [ "$choice" != tagged ]; then
+      echo "FAIL: incompatible m=0 reference basis accepted: $choice"
+      exit 1
+    fi
+  elif [ "$choice" = tagged ] || ! grep -Fq 'm=0 continuation now requires shifted Jacobi coefficients' "$output"; then
+    cat "$output"
+    echo "FAIL: incorrect m=0 reference basis handling: $choice"
+    exit 1
+  fi
+done
 for choice in hc-baseline hc; do
   "$executable" "$choice" > "$output" 2>&1
   if ! grep -Fq 'test_neutral_dispatch: background shooting completed' "$output" || grep -Fq 'neutral:' "$output"; then
