@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-19 — Block-sweep falsifier funded by owner and dispatched (detached worktree GRASS.wt/qnm_sweep; dev untouched); no result yet
+
+Brief ~/.celephais/briefs/brief_qnm_blocksweep_fable_20261119.md; lane = the
+Fable research lane resumed (owner had handed QNM-ALG to Fable). Exact
+block-tridiagonal LU behind solve_band_system
+(src/perturbation/perturbation_grid_mod.f90:210), selected only by the two QNM
+closures; m >= 2 neutral caller and test_qnm_tensor_grid stay on the band path
+(byte identity). Bars: four QNM CI rows pass unchanged, roots within 1e-9
+relative of base, residual <= 2x, two-node partition refused, omega = 1.679 +
+0.589 i refused by rcond, one 401x8 axis-0.80 root within 1e-9 with wall and
+memory old vs new. No merge and no re-pin on dev without the owner.
+
+
 ## 2026-11-19 — QNM-ALG research report done (Fable, read-only): band is 2x too wide, exact block-tridiagonal LU 7-10x faster on the measured kernels; discrete metric operator polynomial in lambda; projected S(omega) smooth. NOTHING implemented
 
 Report records/qnm/qnm_algorithm_research.md (410 lines, e4f78e9..3594971, that
