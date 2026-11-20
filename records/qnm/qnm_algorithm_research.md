@@ -240,3 +240,94 @@ nt = 18..45 solutions, each iteration costs a block solve plus a band product pe
 2 x 0.0045 s at 401x8 from section 2.3), so 45 right-hand sides x 4..10 iterations = 1.6..4 s, against 0.63 s to
 refactorise exactly. The many right-hand sides, not the factorisation, set the price once the sweep is used.
 Not measured beyond 0.54 Omega_K, nor at omega on a root of S (A is regular there, section 3.2).
+
+## 4. Architectures
+
+Baseline (owner's profile, 401x8 displacement closure): 13 s per evaluation, 6-8 evaluations per root, 2.87 GiB;
+LAPACK band work 70.5 % of the wall (LU 45, condition 14, solves 6.5, residual 5).
+
+### A. Radial block sweep — class 1 (exact), measured
+
+Insight: the tensor structure is "dense in angle, reach 3 in radius, ten fields per node". The band layout pays
+for reach 6 everywhere because of six boundary nodes, and for a real embedding of a complex operator. Ordering by
+radial node and grouping three nodes per block makes A block tridiagonal with no entry left over (section 2.3).
+- Cost: (n_s/3) blocks, each one `zgetrf` of size 30 n_mu, one multi-rhs `zgetrs` and one `zgemm`: time
+  ~ n_s n_mu^3, memory 3 (30 n_mu)^2 16 B (n_s/3). For F fields and reach p: time ~ n_s p^2 F^3 n_mu^3.
+- Measured: factor + condition + solve 6.98 -> 0.71 s at 401x8 (9.8x); memory 2.87 -> about 0.4 GB [P].
+- Whole-wall gain [P, profile shares x measured ratio]: 70.5 % x (1 - 1/9.8) = 63 % of the wall removed, 2.7x per
+  root, if the residual product gains like the solve (not measured) and nothing else changes.
+- Near a root: unchanged from production; A is regular at physical roots (section 3.2). Pivoting is confined to
+  diagonal blocks; the measured residual equals production's. A fall-back to the band LU on a residual or rcond
+  bar keeps the refusal behaviour of `solve_band_system`.
+- Angular resolution: at n_mu = 30 the blocks are 900: memory 131 x 3 x 900^2 x 16 B = 5.1 GB, about 1.4e12 real
+  flops per sweep [P]. The stage-5 ruling ("n_mu > 30 needs > 40 GB real, > 20 GB complex", HANDOFF 2026-11-19)
+  was made for the band layout; under the sweep the same resolution fits the 10 GiB cap. This does not by itself
+  reopen the shedding regime (convergence there was x0.61 per +2 in n_mu), but the memory ground of that ruling
+  no longer holds.
+- What it does not exploit: angular sparsity. In a harmonic basis the nonrotating blocks would decouple by l
+  (8 blocks of 30 instead of one of 240, 64x fewer flops) and rotation would couple neighbours. Not measured,
+  and not worth it at n_mu = 8, where the sweep is already 7 % of the wall.
+
+### A2. Coefficient form of A — class 1 (to rounding), measured for A
+
+A(lambda) = A0 + lambda A1 + lambda^2 A2 exactly for the displacement closure (reconstruction error 1.3e-16);
+for IL the same plus a node-local matter block with known poles. Three assemblies per background and m replace
+one assembly per omega (6.6 % of the wall), and dA/dlambda is exact. Needed by B2 and C; small on its own.
+
+### B. Matrix-valued model of S(omega) — class 2 (approximates S; each root confirmed by one exact evaluation)
+
+Insight: the QNM condition is det S(omega) = 0 for an nt x nt matrix function that is analytic far beyond the
+distance between a predictor and its root; its nearest singularities are the damped metric resonances at
+Im omega ~ 0.58 (m = 0) and the refused band. The present driver reduces S to one scalar, mu(omega), which is not
+analytic at eigenvalue crossings, and spends 6-16 factorisations finding one zero of it.
+- B1, sampled: K+1 evaluations on a real band, interpolate S entrywise, solve the small nonlinear eigenproblem
+  on the model, confirm each root by one production evaluation (reduced residual). Measured: 5 samples give a
+  root to 2-4e-9, 9 to the Muller tolerance, with and without rotation; 25 samples over [1.2, 5.2] give all four
+  roots to 3e-10 without seeds. Error control: nested subsets (held-out error) at no extra cost.
+- B2, moments from one factorisation [P, not built]: with A in coefficient form, the Taylor coefficients of
+  U(lambda) about a point sigma follow from K U_k = R_k - A1' U_(k-1) - A2 U_(k-2) (K = A(sigma), A1' = A1 + 2
+  sigma A2; extra node-local terms for IL), i.e. nt block solves and two band products per order, 0.2-0.4 s at
+  401x8 with nt = 45. S follows to the same order. With the measured decay (1e-3 per two orders over +-6 %), a
+  predictor good to 1e-3 and four orders give the root to rounding: one factorisation per root.
+  Needs the lambda-Taylor coefficients of the closures (polynomial for displacement; rational node-local for IL)
+  and of chi (explicit). Radius limited by the nearest pole: 0.35 |omega| measured for m = 0; the admission
+  margin for IL with rotation.
+- Gain per root [P]: B1 replaces 6-16 evaluations by 5-6 (1-2.7x), with no seed and no branch-crossing failure;
+  B2 replaces them by one factorisation plus a few cheap orders. In a band with several modes B1 costs
+  25 evaluations for four modes against 29 plus seed scans.
+- Near a root: nothing in the large solve degenerates. The small problem is solved by QZ on the pencil (S, G);
+  G^-1 S must not be formed (cond(G) 1.2e14, section 3.1).
+- Rotation surveys [P, not measured]: S is also smooth in the background parameter, so a tensor model in
+  (omega, Omega_e) would give whole branches from K_omega x K_Omega evaluations. Unverified.
+
+### C. Coupled linearised eigenproblem, shift-invert Arnoldi — class 1 for the polynomial part
+
+Insight: for the displacement closure the bordered operator T = [A, -X^-1 B; C X, D] is a quadratic polynomial in
+lambda except for X = diag(chi) on fluid nodes. One factorisation of T(sigma) (block sweep plus an nt border) and
+an Arnoldi run then return every eigenvalue near sigma with its eigenvector, physical and gauge alike, to be
+sorted by the existing diagnostics (`classify_qnm_root`). M6 shows the machinery on A itself: 17 eigenvalues to
+1e-8 from one factorisation and 120 solves.
+- The obstacle is X. Three ways: (i) class 2: replace exp(-(lambda - sigma) phi_i) on the 2 nt border columns by
+  its Taylor polynomial (entire, |lambda - sigma| phi < 1 in the star), giving a polynomial problem with low-rank
+  high-order terms; (ii) class 3: a phase phi that is constant inside the star, so X is lambda-independent and T
+  is exactly quadratic; (iii) keep X and use a nonlinear Arnoldi. None built.
+- For IL the node poles must be cleared (degree 5) or handled as rational terms; denominator clearing adds
+  roots in the refused band (`fullgr_design.md:98`), which the admission rule already filters.
+- Best for dense spectra (many p, g or inertial modes near one frequency) and for eigenvectors; more machinery
+  than B for one f-mode.
+
+### D. Not recommended, with the measurement that decides
+
+- Krylov for the metric solve (spherical or frozen preconditioner): iteration counts are good (3-16), but nt
+  right-hand sides make it 2.5-6x dearer than refactorising with the sweep (section 3.4). Reopen only if the
+  angular block exceeds memory (n_mu >~ 40).
+- Exterior elimination / Dirichlet-to-Neumann: half the radial nodes are vacuum (fluid fraction 0.47-0.50,
+  section 2.1). In the sweep the exterior Schur complement at the first all-vacuum block is exactly a discrete
+  DtN map, and it is independent of the closure and trials; but it depends on lambda, m and the background, so
+  nothing is reusable across a root search, and it saves at most half of a sweep that is already 7 % of the wall.
+  A class-3 variant (a short spectral exterior in place of 200 uniform nodes to s = 1 - 1e-9, the fallback named
+  in `fullgr_solver_plan.md:197`) would cut N by about 45 %; not measured, needs revalidation of the outgoing rows.
+- Contour integration of T: with the sweep a 32-point contour is affordable, but B1 extracts the same roots from
+  fewer real-axis samples. A closed contour on S is kept as the completeness check for B1 (count of roots inside
+  = winding number of det of the scaled pencil).
+- Blocked or complex band LAPACK alone: `zgbtrf` measured 2.3x over `dgbtrf`; the sweep is 3.2x beyond that.
