@@ -1,5 +1,42 @@
 # Development handoff
 
+## 2026-11-20 — LANDED on dev 8cb76c2: Celephais-style quadratic-Gamma crust (Gamma -> 4/3) in the SR generator; F on the new tables converges at order 2-3 but is still 0.4-0.5 % off at 401
+
+Squash of lane commits 856b162..c56e5e8 (Codex sol xhigh, session 01a1faa2);
+merged tree identical to the lane tree, 6 files, no tracked blob > 1 MB.
+Record records/eos/sr_quadratic_gamma.md. Tables eos/SLy_SRq.dat
+(md5 a87d83b3...), eos/MPA1_SRq.dat (md5 ce6cc60a...), 1.3 MB each,
+untracked (*.dat ignored), copied beside the owner's tables under new names;
+SLy_SR.dat / MPA1_SR.dat untouched and still reproduced byte for byte by the
+default arguments. Rebuild:
+`./spectral_eos name=SLy low_density=quadratic_gamma_v1 out=../SLy_SRq.dat`
+(MPA1 likewise; exact commands in the record :53).
+Lane's [M]; nonrotating, n_mu 8, trials (8,0), closure F vs OscillationTub on
+the same table (1827.0551 Hz SLy, 2871.7235 Hz MPA1; unchanged when the
+surface pressure cutoff is lowered 10x):
+| EOS | err 201 | err 401 | err 801 | orders | Im/Re at 401 |
+| SLy_SRq | -1.732 % | -0.377 % | -0.047 % | 2.20, 2.99 | 1.04e-3 |
+| MPA1_SRq | -2.775 % | -0.535 % | -0.062 % | 2.38, 3.10 | 4.24e-3 |
+| SLy_SR (legacy) | -1.818 % | -0.753 % | -0.290 % | 1.27, 1.38 | 2.1e-3 |
+| MPA1_SR (legacy) | -2.81 % | -1.28 % | — | 1.13 | 1.0e-2 |
+Both report-only targets at 401 (error < 0.1 %, Im/Re < 1e-3) are MISSED;
+SLy Im/Re is a marginal miss. The gain is the convergence order (first ->
+second/third), i.e. a factor 2 at 401 and 6 at 801, not a fix at 401.
+The earlier crude variant (join moved to Gamma = 4/3, m0_surface_index.md)
+showed +0.086 % at 401 with a sign change between 201 and 801: that small
+value was partly cancellation, not the asymptotic error.
+Checks: first law 3.1e-11 / 3.5e-11, join continuity 2.2e-16, surface
+density exponent 2.9999975, c_s^2 < 0.79 up to the model centres (SLy fit
+reaches 1 at 2.915e15 g/cm^3, pre-existing), loader tail Gamma 1.3333335, no
+stiffness warning. Radius +6.6 m (SLy), +8.2 m (MPA1); mass shift < 4e-5.
+GRASS vs OscillationTub mass offset 3.2e-4 persists on the new tables.
+Nine routines added in the generator (list and searches in the record).
+Not run: comparison with the Celephais evaluator (different core fit
+coordinates). Not isolated: what limits the 401 error now (candidates: radial
+resolution of the thin N = 3 envelope on the uniform s grid; surface
+quadrature); rotating models and the survey on the new tables untested.
+Owner decision pending: whether SLy_SRq / MPA1_SRq replace the legacy tables.
+
 ## 2026-11-20 — dispatch: speed step 1 (zero-digit-risk savings) to Codex sol; EOS low-density lane executing
 
 - Owner: "Fund speed lane". Brief
