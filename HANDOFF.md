@@ -1,5 +1,39 @@
 # Development handoff
 
+## 2026-11-20 — Taylor-moment test: REFUTED as a speed-up. Convergence radius ~0.5-0.9 (complex zeros of det A beside the real axis), cost per window no better than seven true samples
+
+Lane Codex sol (session 01a1fae6), scratch only, record
+records/qnm/qnm_taylor_moment.md (copied to dev from worktree commit
+45669a2). Lane's [M], dev e287925, 401x8, N=1 K=100 e_c 2.0e15.
+- Mechanism works: one LU per centre; K = 0 reproduces the true pencil to
+  2e-16 / 2e-15; right-hand-side coefficients by 64-point DFT of
+  right-hand-side-only samples (radius 2) accurate to 3e-16.
+- omega0 = 3.60 (window [3.125, 4.067]): fitted radius 0.89. S error at the
+  window edge (delta 0.47): K=8 4.8e-7, K=12 2.2e-8, K=16 1.4e-9; floor
+  2.7e-14 at delta 0.1 from K=10. At delta 0.94: no better than 1e-4.
+- omega0 = 5.48 (window [5.008, 5.950]): moments place a pole at
+  5.2155 + 0.4218 i, distance 0.498; at the window edge K=16 keeps ~1.5
+  digits; eight digits only out to delta 0.10.
+- Cost: moment 0.147 s (two block mat-vecs + back-solve; I had assumed
+  0.06), exact-projection sample 0.110 s, LU 0.556 s. One window at K=16:
+  5.23 s against 5.72 s (7 true samples) and 10.60 s (13): 0.92x / 0.49x.
+  Axis 0.80 (nt 32), K=8: 8.81 s against 7.53 s / 14.02 s — slower than
+  seven samples, and only 4e-5 at the window edge.
+- Exact projection of the reconstructed solution beats the Taylor-expanded
+  projection at 3.60 (23/35 probes), the reverse at 5.48.
+Dispatcher verdict: my projection (search stage ~15 s) is REFUTED. I had
+inferred singularity distances of ~3.5 from the Chebyshev errors; the
+singularities are complex zeros of det A at distance ~0.5-0.9 beside the real
+axis. Chebyshev on a real segment tolerates them (Bernstein ellipse), a
+Taylor disc does not. With the degree-6 stop a window costs 7 true samples,
+which plain Taylor does not beat. CLOSED: plain Taylor moments. Reopening
+condition: a rational (Pade / pole-deflated) model that removes the known
+poles, and only if the degree-6 stop plus fewer windows leaves the survey
+above budget. Unverified: that 5.2155 + 0.4218 i is a zero of det A.
+Consequence for the window-count question: windows cannot be much wider than
+the pole distance, so "about six pieces" (entry below) is doubtful near
+omega ~5.5; the degree-6 lane's scan measures it.
+
 ## 2026-11-20 — grid-error attribution: ~90 % of the 401 F error on SLy_SRq comes from the metric perturbation solve on the radial grid (order 2); alpha = N identity test: roots unchanged, conditioning 5-400x better
 
 Two measurement lanes (Codex sol), records copied to dev from worktree
