@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-20 — GRASS radial QNM pencil removed (owner); 1D certificates come from OscillationTub; CLAUDE.md is now a symlink to AGENTS.md
+
+Commit "refactor: remove the GRASS radial QNM pencil". Deleted
+src/qnm/quasiradial/radial_qnm_mod.f90, tests/neutral/test_m0_radial_qnm.f90,
+its nml, build entries (CMakeLists.txt, Makefile, tests/CMakeLists.txt,
+tests/Makefile) and the docs/TESTING.md row. `sign_changes` moved verbatim
+into displacement_qnm_mod (its only source user); test_potential_qnm imports
+it from there. No function added. AGENTS.md (tracked; CLAUDE.md -> AGENTS.md,
+gitignored link) gained the section "1D Certificates: use OscillationTub".
+Verification [M]: scratch copy of the working tree, full build 411 targets;
+test_potential_qnm, test_potential_qnm_rotating, test_displacement_qnm,
+test_m0_rotating_qnm pass (ctest, 6/6 incl. fixtures, 282 s).
+Reason: OscillationTub entries below (pencil F on SLy_SR +2.8 % at 401).
+Consequences: worktree qnm_alg2 still contains the pencil and its scratch
+drivers use it as reference — the landing lane replaces those references;
+older records that cite the pencil are history (note added to
+records/qnm/m0_radial_qnm.md). OscillationTub polytrope reference through the
+converter NOT obtained (4-column table, two attempts gave NaN mass; stopped);
+the polytrope keeps the shooting values of records/qnm/m0_radial_qnm.md:110.
+Mass offset GRASS vs OscillationTub ~3e-4 on SLy_SR and the polytrope
+(1.40024 vs 1.39986): same size on both, so probably unit constants
+(assumption).
+
 ## 2026-11-20 — OscillationTub radial reference for SLy_SR, e_c 2.0e15: F = 1827.03 Hz (omega 1.4052); GRASS closure at 401 is 0.75 % low, GRASS radial pencil 2.8 % high (801: 1.1 % high)
 
 Dispatcher run [M], owner request. Same scratch copy as the MPA1_SR entry
