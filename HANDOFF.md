@@ -1,5 +1,43 @@
 # Development handoff
 
+## 2026-11-20 — Survey-count diagnosis (Codex sol, worktree qnm_alg2 4c6c4b8): band survey to 15 kHz at 201x6 now 152 evaluations, 45.7 s (within the 1 min budget) with a noise-aware rule; 401x8 predicted 218-332 s; near-zero singularities of S are exterior discretisation artefacts
+
+Brief brief_qnm_survey_diagnosis_sol_20261119.md; record (worktree)
+records/qnm/qnm_survey_diagnosis.md; no tracked code edited. Lane's [M] unless
+marked; dispatcher checked commit scope only. Known answer first: seeded
+displacement F root 0.72560166969436 - 4.07e-6 i reproduced (3.3e-13 from the
+archived root).
+- Where the 309 went: 12 windows x 25 samples (degrees 12 and 24) = 300, of
+  which 150 in windows with no root; 9 certification evaluations. Every window
+  stopped at degree 24; the model reached the matrix noise floor at degrees
+  12-18 in ten windows (34, 37 in two slow ones).
+- Noise: at omega 4.858 the root-floor proxy is 4.4e-9 for the IL closure but
+  5.8e-13 for the displacement closure; shrinking the IL trial set cut the mu
+  scatter ~4200x at unchanged rcond(A): the noise is amplification in the
+  reduced pencil (ill-conditioned trial Gram), not the linear solve. For the
+  displacement closure the highest floor in the band is 3.0e-9 near 10.59.
+- Singularities of S near lambda = 0: 44 / 62 zeros of det A with |lambda| <
+  0.6 at n_s 101 / 201; nearest cluster -0.0268 -> -0.0134; every zero in the
+  0.1-0.25 band moves >= 0.008 with resolution; eigenvectors concentrated in
+  the outer radial quarter: discretisation of the compactified exterior, not
+  physical modes. (Explains the refused circle rule.)
+- Tested rule (disposable driver arguments): 12 equal windows on [0.3, 11.6],
+  nested degrees 6 and 12, cap 12, held-out error <= 0.02 at degree 6,
+  candidates matched across degrees, certification with a frequency-dependent
+  tolerance max(1e-10, 4 n(omega)) from the measured floor, bisect once on
+  failure. Result at 201x6, coefficient form: 152 true evaluations, 45.70 s
+  total; all four radial-pencil overtones in the band recovered, plus two
+  certified candidates with four and five radial nodes that have no same-grid
+  pencil reference.
+- [P] 401x8, same count: 218-332 s; 1 min there needs 26-38 evaluations or
+  ~0.35 s per evaluation.
+Open for the owner: grid of the solution_properties call (201x6 meets the
+budget; 401x8 does not); landing of steps B and C (worktree) with this rule as
+the survey default; certification tolerance tied to the noise floor.
+Unverified: 401x8 run of the rule; the bisection fallback; survey completeness
+(no proof all roots in band are found); the two highest candidates.
+
+
 ## 2026-11-19 — Block assembly LANDED on dev; sampled S(omega) model and coefficient form done in worktree GRASS.wt/qnm_alg2 (b70dbed), NOT landed: 1 min target missed (109 s at 201x6, 443 s at 401x8), two briefed bars fail, five owner rulings open
 
 Opus lane (brief_qnm_blockasm_smodel_opus_20261119.md, base 084d8a2). Commits
