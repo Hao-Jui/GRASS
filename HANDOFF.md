@@ -1,5 +1,57 @@
 # Development handoff
 
+## 2026-11-19 — MPA1_SR m=+-2 f-mode sequence at fixed Mb = 2.0 Msun landed (ca03c75, harness only); paper figure rendered; radial grid first order on this star, no independent reference
+
+Sonnet lane (brief_fullgr_qnm_mpa1_sonnet_20261119.md), squashed onto dev as
+ca03c75. Edits: `tests/qnm/test_potential_qnm.f90` (namelist
+`baryon_mass_goal`; `fix_baryon_mass` wraps production `shoot_single`,
+`shoot_mod.f90:73`; axis walk in steps <= 0.04; `ray_node_count` through
+`radial_qnm_mod` `sign_changes`; `report_model` print, accepted: test-only,
+`print_iter_status` `shoot_mod.f90:362-397` omits Omega for GR and is not
+machine-readable), `tests/qnm/potential_qnm_mpa1.nml`. No `src/` change.
+Record `records/qnm/fullgr_qnm_mpa1{,_2}.md`; data
+`records/qnm/fullgr_qnm_mpa1_evidence/mpa1_sr_mb2_fmode.tsv` (26 rows).
+
+Measured (401 x 8, MDIV 21, n_mu 8, j_max 8):
+- Nonrotating: e_c 8.662e14 g/cm^3, M 1.7631 Msun, R 12.018 km; l=2 f-mode
+  1872.91 Hz, Im 4.301 1/s. Loader tail Gamma 1.79999986.
+- m=+2 (exp(i omega t + i m phi)): 16 admitted roots, axis 0.99 -> 0.54
+  (0.114 -> 0.913 Omega_K), 1553 -> -571 Hz; Re omega changes sign between
+  Omega/2pi 945.9 and 1000.1 Hz (axis 0.76, 0.72); axis 0.53 converged but
+  real projection refused (branch end). Shedding (axis ~0.50) not reached.
+- m=-2: 6 admitted roots to axis 0.88 (0.413 Omega_K), 2106 -> 2550 Hz;
+  axis 0.84 refused.
+- Splitting/Omega_e -2.659 (axis 0.99, 0.98); polytrope -2.7034.
+- Checks: stage-4 root reproduced 3.1e-11; Mb worst 9.0e-6 (bar 1e-5,
+  marginal); residual <= 7.4e-12; n_mu 10 vs 8: 6.8e-4 (0.84), 8.4e-4 (0.54),
+  1.24e-3 (m=-2, 0.88; marginal) against 1.44e-3 code units; conjugation
+  1.96e-10; j_max 10 vs 8 1.2e-6.
+- MISS: 201 vs 401 at axis 0.84, matched Omega_e: 8.6e-3 code units = 6.0 x
+  bar. Nonrotating 201/401/801: Re 1.45905/1.44046/1.43177, order ~1.1; the
+  401 value is ~1.1 % high in Re (limit ~1852 Hz) and ~27 % low in Im, three
+  points, asymptotic regime assumed. Cause not established (lane conjecture,
+  untested: surface response of the Gamma = 1.8 tail; N=1 was second order).
+- Im omega for axis <= 0.72: below Muller spread at 0.72; sign alternates at
+  0.68/0.64/0.60. Not usable.
+- Data produced at 3edb584, before the block sweep b672c77. Sentinel on the
+  merged tree: nonrotating root 1.4404598260207 vs 1.4404598260069 (1.4e-11);
+  landing rows 100% passed, 0 failed of 4, 48.9 s. Peak of 401 x 8 fell
+  2.92 GB -> 1.59 GB with the block sweep.
+
+Figure: `~/ptmp/Manuscript/TwoPotential/matlab/FmodeMpa1Mb2.m`, data
+`matlab/Dat/mpa1_sr_mb2_fmode.tsv`, output `plots/fmode_mpa1_mb2.pdf`
+(Re sigma/2pi vs Omega/2pi, admitted rows only, 17 + 7 points). Render:
+`matlab -batch "addpath('/Users/horay/ptmp'); FmodeMpa1Mb2"` from `matlab/`
+(userpath ~/Documents/MATLAB unreadable from this session). `main.tex` not
+edited. The figure shows 401 x 8 values, not converged in SDIV.
+
+Not done: OscillationTub nonrotating anchor on MPA1_SR (only independent
+check available; lane's from-memory Andersson-Kokkotas estimate is 14 % above,
+unverified). Deferred, reopen when the figure goes into the paper: rotating
+801 x 8 series (5-10 min per root before the block sweep) or the cause of the
+first-order radial convergence on Gamma < 2 surfaces; either changes the
+plotted values by ~1 %.
+
 ## 2026-11-19 — Owner funded direct block assembly and the sampled S(omega) model; lane dispatched in detached worktree GRASS.wt/qnm_alg2; no result yet
 
 UPDATE same day: owner ruled "don't use fable to implement". Fable lane stopped
