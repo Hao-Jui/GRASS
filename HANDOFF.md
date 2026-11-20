@@ -1,5 +1,39 @@
 # Development handoff
 
+## 2026-11-20 — surface-index check: SLy with a Gamma = 4/3 tail converges (F error +0.086 % at 401, -0.0019 % at 801) against first order for Gamma = 1.8 (-0.75 %, -0.29 %); trigger met, generator lane dispatched
+
+Lane Codex sol (session 01a1fa7c), record records/qnm/m0_surface_index.md
+(168 lines, copied to dev from worktree commit ae7934c; record only).
+Lane's [M]; nonrotating, e_c 2.0e15, n_mu 8, trials (8,0), closure F seeded,
+reference OscillationTub on the same table (F 1827.02-1827.05 Hz for all
+variants). Variants made with the existing generator's `gamma_start` (join
+where the SLy spectral Gamma(p) crosses the value): they differ in join
+density and table spacing as well as N.
+| tail Gamma (N) | err 201 | err 401 | order | Im omega 401 | cond(G) (8,0) |
+| 1.8 (1.25) control | -1.818 % | -0.753 % | 1.27 | +2.9e-3 | 517 |
+| 1.5 (2) | -0.590 % | -0.232 % | 1.35 | +8.6e-4 | 887 |
+| 4/3 (3) | +0.737 % | +0.086 % | 3.11 | -3.0e-4 | 1645 |
+| 1.99999996 (1) | -0.0036 % | -0.0194 % | grew | +8.7e-5 | 415 |
+801: Gamma 4/3 -0.00194 %, control -0.290 % (150x), |Im omega| 37x smaller;
+both signed errors of the 4/3 variant cross zero, so its asymptotic order is
+not resolved. Known answer reproduced (SLy_SR md5, F 1.3946518, 1827.0321 Hz).
+Verdicts: "integer N" alone does not predict the order (N = 2 stays near first
+order; N ~ 1 is already at 1e-4 but not converging); the low-density
+continuation does control the accuracy; cause not separated from join density.
+cond(G) exponent in j: 2.03 at N ~ 1, 3.46 at N ~ 3 (my j^(2N) prediction
+gives 6 at N = 3: REFUTED as stated; growth is weaker).
+Trigger of the conditional funding (entry below): met on both counts (order
+3.11 >= 1.5; error at 401 8.8x below control). Note for the owner: the
+Gamma ~ 2 variant is as accurate at 201/401 without any generator change, but
+it moves the join to higher density and is not a physical crust.
+Dispatched: brief ~/.celephais/briefs/brief_eos_quadratic_gamma_sol_20261120.md
+— port Celephais `quadratic_gamma_v1` (data/eos/README.md,
+Hydro/Margherita/Spectral/cold_spectral.hh: Gamma quadratic in H - H0 from
+the core's value and slope at the Lindblom matching point to gamma_surface at
+H = 0) into eos/SR_Lindblom; default output unchanged (md5); new tables under
+new names SLy_SRq.dat / MPA1_SRq.dat; closure F at 201/401/801 against
+OscillationTub.
+
 ## 2026-11-20 — survey profile at 401x8: block LU 41 %, condition estimate 27 %, projection 8 % (nonrotating, 255 s); trial-set truncation moves H5 by 1.5e-3; conditional funding of the Gamma -> 4/3 generator change
 
 Profile lane Codex sol (session 01a1fa5f), record
