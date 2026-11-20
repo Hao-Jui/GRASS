@@ -1,5 +1,31 @@
 # Development handoff
 
+## 2026-11-19 — stage 5 landed (e67a2ca); MPA1_SR fixed-Mb f-mode lane dispatched for the TwoPotential figure
+
+Stage 5 squash-merged as e67a2ca (10 files: test harness, `tests/qnm/potential_qnm_rapid.nml`,
+`records/qnm/fullgr_qnm_lane5{,_2}.md`, 6 evidence logs 212 kB; no `src/` change). Landing rows once, worktree build
+at the lane tip (tested tree differs from the merge only by two HANDOFF commits): `test_potential_qnm`,
+`test_potential_qnm_rotating` + fixtures, `100% tests passed, 0 tests failed out of 4`, 80.8 s. Blob scan clean.
+Owner-approved remaining checks, run by the dispatcher at axis 0.72 (0.751 Omega_K, Re omega 0.068868), m = +2,
+`fullgr_qnm_lane5_2.md:113-139` [M]:
+- 201 vs 401 at matched Omega_e: 2.0e-4 absolute = 2.9e-3 of the local Re omega (MISS of the 5e-4 relative bar);
+  1.2e-4 of the nonrotating frequency, the stage-4 absolute size.
+- Equilibrium MDIV 41 vs 21: 8.4e-5 absolute (0.42 of the radial change): not limiting.
+- Conjugation: gap 5.2e-9 of |omega| (MISS of 1e-9); 3.6e-10 absolute, 60 x the stagnation spread. Cause not
+  investigated; reopen if a result near zero frequency needs better than 1e-9 absolute.
+- Naive surface weight moves the root 4.9e-3 absolute, 24 x the radial change: the rule matters, as intended.
+- Im omega at axis 0.72 scatters between -6.3e-10 and +1.3e-10 across settings: the rate near the zero crossing
+  is unresolved.
+Verdict: stage 5 gives Re omega of the retrograde branch through the zero crossing with ~2e-4 absolute radial error
+up to 0.75 Omega_K; beyond that the angular basis is not converged (3.5 % at 0.984 Omega_K). Relative bars are the
+wrong measure near omega = 0; future bars there should be absolute, scaled by the nonrotating frequency.
+MPA1 lane: owner asked for a paper plot of the m=+-2 f-mode on `eos/MPA1_SR.dat` with every model at Mb = 2.0 Msun,
+lane on Sonnet (owner). Brief `~/.celephais/briefs/brief_fullgr_qnm_mpa1_sonnet_20261119.md`, worktree
+/Users/horay/ptmp/GRASS.wt/qnm_lane5 re-used, detached at e67a2ca. Acceptance findings [lane, from code]: tail
+Gamma 1.80 at 8.2e13 g/cm^3 (first QNM run on a Gamma < 2 surface); fixed Mb through existing `shoot_single`
+(`shoot_mod.f90:73`, FIX1 'Mb_goal'), accuracy 1e-5 (`para_panel.f90:179`) so the Mb bar is 1e-5. Data only
+(TSV); MATLAB script and PDF go to ~/ptmp/Manuscript/TwoPotential dispatcher-side. No result yet.
+
 ## 2026-11-19 — stage 5 lane stopped at angular resolution near shedding; converged to 0.75 Omega_K (unmerged)
 
 Lane (Codex sol high, brief_fullgr_qnm_lane5_sol_20261119.md), worktree
