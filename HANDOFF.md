@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-20 — dispatch: speed step 1 (zero-digit-risk savings) to Codex sol; EOS low-density lane executing
+
+- Owner: "Fund speed lane". Brief
+  ~/.celephais/briefs/brief_qnm_survey_speed1_sol_20261120.md, session
+  01a1faaf, new detached worktree /Users/horay/ptmp/GRASS.wt/qnm_speed at dev
+  3f4fe55 (second worktree needed: qnm_alg2 is in use by the EOS lane). S1
+  condition estimate only at certification (sentinel -1 when skipped), S2 one
+  factorisation per stencil frequency shared by the candidate sets and one
+  coefficient assembly per background, S3 unused survey residual dropped.
+  Bars: survey roots, estimates, floors byte-identical to the base tree for
+  the nonrotating and axis-0.80 models; refusal paths kept; nine QNM rows.
+  Not funded: workers, degree-6 stop, Rule F changes.
+- EOS lane (session 01a1faa2) accepted with rulings: scratch converter
+  adapted to the full table, SLy_SRq keeps the control's x_end, comparison
+  with Celephais dropped (pressure-form vs enthalpy-form core), low-density
+  piece joined by the chain rule. Nothing measured yet from either lane.
+
 ## 2026-11-20 — surface-index check: SLy with a Gamma = 4/3 tail converges (F error +0.086 % at 401, -0.0019 % at 801) against first order for Gamma = 1.8 (-0.75 %, -0.29 %); trigger met, generator lane dispatched
 
 Lane Codex sol (session 01a1fa7c), record records/qnm/m0_surface_index.md
