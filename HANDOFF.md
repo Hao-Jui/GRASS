@@ -1,5 +1,29 @@
 # Development handoff
 
+## 2026-11-19 — Owner goal and rulings for the m=0 general-omega solver: callable from solution_properties on final models, 1 min per call, F + H overtones to 15 kHz, unstable side included; coefficient form funded
+
+Owner statements (same day, in order): S(omega) range must cover models past
+the onset of dynamical instability (omega^2 < 0); near-onset sampling = circle
+around lambda = 0 with Cauchy / Fourier-Taylor reconstruction, analyticity in
+the whole disk verified (Laurent coefficients), not the Chebyshev diamond;
+goal = solver cheap enough for `solution_properties`
+(src/core/analysis_mod.f90:279), F and H overtones to 15 kHz (omega = 11.54,
+t0 = 1.2241e-4 s); call gated to final models; budget 1 min wall per call;
+coefficient form A0 + lambda A1 + lambda^2 A2 funded.
+All four are addenda 1-4 of
+~/.celephais/briefs/brief_qnm_blockasm_smodel_opus_20261119.md; the Opus lane
+(worktree GRASS.wt/qnm_alg2) runs A (block assembly), B (sampled model, B9
+unstable side, B10 band survey to omega 11.6 against the radial pencil),
+C (coefficient form, m=0 displacement closure only; IL closure is rational and
+stays on per-omega assembly), then B10 again against the 1 min budget.
+Cost today [M, earlier entries]: one F root at 401x8 rotating 39.7 s (7
+evaluations, 5.67 s each); nonrotating radial pencil 0.5 s at 201, 4-5 s at
+401, all radial overtones included. Per-evaluation cost at 201x6 after the
+sweep is not measured (B10 measures it). No result yet for A, B, C.
+Not decided: grid and trial set for the solution_properties call; where the
+gating flag lives (parameter panel); integration itself is not funded yet.
+
+
 ## 2026-11-19 — Gamma = 1.8 pure polytrope, nonrotating f-mode: radial order 1.30, 401 x 8 error 8.8e-4; surface with Gamma < 2 loses second order, but MPA1's error is 12x larger at the same grid
 
 Owner request (discriminator for the first-order convergence on MPA1_SR).
