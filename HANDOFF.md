@@ -1,5 +1,44 @@
 # Development handoff
 
+## 2026-11-19 — Block-sweep falsifier PASSED in worktree (GRASS.wt/qnm_sweep, HEAD 640a29b, base 2d0597f): 401x8 rotating root 84.7 -> 39.7 s, 2.96 -> 1.66 GB, roots within 3e-10; NOT merged, re-pin decision is the owner's
+
+Lane (Fable, brief_qnm_blocksweep_fable_20261119.md). Commits in the detached
+worktree: 1a575a5 (code + test), 05115b6 (report correction), 640a29b (record
+records/qnm/qnm_blocksweep_falsifier.md, 156 lines). 9 files, +521/-8:
+`solve_block_system`, `factor_block_tridiagonal`, `apply_block_inverse`
+(src/perturbation/perturbation_grid_mod.f90:286-474), `qnm_radial_blocks`
+(src/qnm/qnm_tensor_grid_mod.f90:226-238), interfaces zgetrf/zgetrs/zgemm/
+dlacn2, optional `block_first(:)` on solve_band_system passed by both QNM
+closures (absent = band path), tests/qnm/test_qnm_block_sweep.f90.
+Dispatcher: scope and blob scan checked; reran test_qnm_block_sweep from the
+worktree build: 20 passed, rcond 2.883e-6 on both routes, solution gap
+<= 4.1e-13, two-node partition refused (status 4). Everything else is the
+lane's [M], single thread:
+- Rows not on the sweep (test_qnm_tensor_grid, test_m0_radial_qnm,
+  test_static_tide which reaches stationary_f_mode_mod.f90:726):
+  byte-identical apart from cpu-time fields.
+- Four QNM CI rows on the sweep, all assertions pass with existing bars;
+  largest root shift 8.7e-12 (bar 1e-9), residual ratio 0.94-1.085 (bar 2),
+  rcond equal to four digits; wall 52.4 -> 33.2, 29.9 -> 19.5, 104.5 -> 54.1,
+  79.7 -> 43.5 s (sum 266.4 -> 150.2 s, 1.77x). Outputs NOT byte-identical.
+- 401x8, displacement closure, axis 0.80, 45 trials, e_c 2.45333e15: root
+  shift 3.0e-10; wall 84.7 -> 39.7 s (2.13x; per evaluation 14.1 -> 5.67 s,
+  2.49x; sweep took 7 evaluations vs 6); peak 2.96 -> 1.66 GB; rows 3,4
+  defects 6.9e-13, 4.0e-16.
+- omega = 1.679 + 0.589 i (displacement, nonrotating, 201x6): status 0 and
+  rcond 9.5652e-8 on both routes; only 14x below the real-axis value; NOT
+  refused by either route (the research report's "refused by rcond" sentence
+  was wrong and is corrected in the worktree).
+Predicted, not built: assembling straight into blocks would drop the 1.15 GB
+band array (peak ~1.66 -> ~0.5 GB) and ~0.65 s of 5.67 s per evaluation.
+To land (owner decision): squash-merge 640a29b onto dev; byte-pinned QNM rows
+move at 1e-12 and need a re-pin; the shared body belongs to the full-GR
+session. Unverified: n_mu other than 6, 8; IL closure at 401; m other than
+0, 2; odd-reflection sector; nearly singular diagonal block; min_rcond on the
+sweep route; byte identity beyond the three rows above.
+Worktree and its build dir left in place; prune after the landing decision.
+
+
 ## 2026-11-19 — Block-sweep falsifier funded by owner and dispatched (detached worktree GRASS.wt/qnm_sweep; dev untouched); no result yet
 
 Brief ~/.celephais/briefs/brief_qnm_blocksweep_fable_20261119.md; lane = the
