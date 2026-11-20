@@ -1,5 +1,24 @@
 # Development handoff
 
+## 2026-11-20 — OscillationTub radial reference for MPA1_SR, e_c 1.0e15: F = 2871.63 Hz (omega 2.2087 in GRASS units), H1 7175.25 Hz, H2 10525.5 Hz
+
+Dispatcher run [M], owner request. Scratch copy of ~/ptmp/OscillationTub
+(owner tree untouched; its mod_const.f90 has a live owner edit) at
+<session scratchpad>/ot_mpa1sr: eos_name "MPA1_SR", NQ 1, shoot_mass replaced
+by tov_tab(1.0e15), radial_modes(6) (mod_qnm.f90:174, Kokkotas-Ruoff
+y2(R) = 0, uses the table's gam0, mod_qnm.f90:316). `make && ./build/bin/a.out`,
+0.9 s, 5 MB.
+- TOV: M 2.0036446 Msun, R 12.0515 km, 2430 points.
+- f [Hz], nodes 0-5: 2871.6265, 7175.2562, 10525.509, 13596.168, 16509.812,
+  19376.202. In GRASS units (t0 1.2241e-4 s, 7.6913e-4 per Hz): F 2.2087,
+  H1 5.5187, H2 8.0955, H3 10.457.
+- TOV step halved (binsiz 5e-3 -> 2.5e-3, 4867 points): F 2871.6255 Hz
+  (-3.5e-7 relative), H1 -4.8e-7, H2 -1.1e-6, M -2.9e-8.
+Unverified: that OscillationTub's eos/MPA1_SR (8000 rows, 5 columns) is the
+same EOS as GRASS eos/MPA1_SR.dat (check: GRASS mass at e_c 1.0e15 against
+2.00364); that gam0 equals GRASS's equilibrium dp/de index. Comparison with
+GRASS pencil and closure follows from the floor-rule lane's MPA1_SR run.
+
 ## 2026-11-20 — dispatch: floor-selected trial-set rule tested on nonrotating, axis 0.99, axis 0.80 unstable; MPA1_SR convergence check added (owner question)
 
 Owner funded. Brief ~/.celephais/briefs/brief_qnm_survey_floorrule_sol_20261120.md,
