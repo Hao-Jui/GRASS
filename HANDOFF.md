@@ -1,5 +1,54 @@
 # Development handoff
 
+## 2026-11-20 — robustness failures diagnosed: axis 0.80 refusals come from the trial set's noise floor ((5,2) recovers F, H1, H2, H4, H5 and the unstable F pair); SLy_SR gap is resolution on both sides (pencil moves more)
+
+Lane Codex sol (session 01a1f77f), worktree qnm_alg2 6577844 (two record-only
+commits on 1643c30), record records/qnm/qnm_survey_robustness_2.md (169
+lines). Lane's [M], not re-run by the dispatcher; scope check: one tracked
+file. 401x8, coefficient form on, single thread, peak 3.59 GB.
+- Floor at axis 0.80, e_c 2.0e15 (five-point stencil, 1e-9 relative shifts,
+  omega 0.6, 3.0, 7.1, 10.5): trial sets (7,2) nt 42 cond(G) 2.78e14, (5,3)
+  nt 45 3.84e12, (5,2) nt 32 2.21e11; median floors 1.90e-9, 2.79e-9,
+  2.60e-10. (5,2) is 7.33x below (7,2) in the median (5.2x to 87x per
+  point); rcond(A) identical across sets. Cause = trial set, not the
+  operator solve. (5,2) floors: 5.06e-10, 1.27e-14, 1.34e-11, 4.83e-9.
+- Survey rerun with (5,2) and tolerance max(1e-10, 4n) from those floors: 23
+  certified roots (was 6), F at Re omega 0.599849 (overlap 0.9987), H1
+  2.956688, H2 4.541255, H4 6.981632, H5 8.283313 found (overlaps
+  0.75-0.85); H3 not assigned (largest overlap 0.643 at 5.834; a second root
+  at 5.475 has 0.607 — bar 0.70); 18 roots without a radial partner, 3 below
+  2 Omega_e = 1.476; incomplete windows [0.30, 1.71] (three, was 17); 324
+  evaluations, 593 s (was 505, 845 s); highest root margin 53.7 %.
+  Held-out model error of the F window 2.63e-11: the inertial band did not
+  break the sampled model there.
+- Unstable side, axis 0.80, e_c 2.4829e15, (5,2), seeded: F pair certified at
+  +0.139710914 i and -0.139710385 i, overlap 0.9985, six evaluations each
+  (trial-set change and seeding not separated).
+- Outer-quarter norm fraction is 1.000 for all 23 stable roots too, so it
+  does not discriminate; the identity of the four unstable-model real-band
+  roots (TT 0.11-0.59) stays unverified.
+- SLy_SR, e_c 2.0e15, F: pencil sigma 1.504251 (201), 1.444580 (401),
+  1.420350 (801): -3.97 %, -1.68 %; closure Re omega 1.379686 (201),
+  1.394652 (401): +1.09 %, |Im omega| 7.53e-3 -> 2.91e-3 (-61 %). Same-grid
+  gap 9.05 % -> 3.59 %. Both paths read the same table derivative
+  (eos_mod.f90:564-582; radial_qnm_mod.f90:98-119;
+  axisymmetric_fluid_rows_mod.f90:207-219); surface discretisations differ.
+  Neither side is converged at 401 on this table; the pencil's 19 surface
+  spikes persist. Dispatcher arithmetic [P], not a measurement: the pencil
+  steps -0.0597, -0.0242 extrapolate to about 1.404, the closure is rising
+  towards the same region; a continuum agreement is NOT established.
+  The polytrope is also loaded as a table and agrees to 6.6e-5, so the table
+  route as such is not the cause.
+Consequences: (1) rule R needs a floor per trial set and the lowest-floor
+admitted set, not the largest one below the Gram cutoff; tested on one
+rotating model only. (2) H3 at axis 0.80 is open: split overlap suggests
+mixing with another family (assumption). (3) SLy_SR: frequencies at 401x8 are
+resolution-limited at the 1-4 % level on this table; the surface treatment is
+the suspect on both sides, cause not isolated.
+Not done: the (5,2) rule at axis 0.99 and on the unstable real band; floor on
+the negative imaginary ray; roots inside the three flagged windows; any 801
+closure run. Speed work stays closed.
+
 ## 2026-11-20 — dispatch: diagnosis of the two robustness failures (axis 0.80 refusals, SLy_SR pencil gap) to Codex sol
 
 Owner funded. Brief ~/.celephais/briefs/brief_qnm_survey_robust_diag_sol_20261120.md,
