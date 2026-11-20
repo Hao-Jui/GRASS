@@ -1,5 +1,44 @@
 # Development handoff
 
+## 2026-11-20 — survey profile at 401x8: block LU 41 %, condition estimate 27 %, projection 8 % (nonrotating, 255 s); trial-set truncation moves H5 by 1.5e-3; conditional funding of the Gamma -> 4/3 generator change
+
+Profile lane Codex sol (session 01a1fa5f), record
+records/qnm/qnm_survey_profile.md (169 lines, copied to dev from worktree
+commit b5e0544; record only). Lane's [M] on dev 874548b (Jacobi basis),
+single thread; other projects' builds overlapped, so absolute walls carry
+that; baselines 254.78 s and 427.56 s reproduce the landing numbers.
+| phase | nonrotating s / share / calls | axis 0.80 s / share / calls |
+| block LU | 109.4 / 41.2 % / 192 (0.570 s) | 144.4 / 33.1 % / 261 (0.553 s) |
+| condition estimate | 70.5 / 26.6 % / 192 (0.367 s) | 90.4 / 20.7 % / 261 |
+| projection | 20.4 / 7.7 % | 85.5 / 19.6 % (scales with nt) |
+| coefficient assembly + guard | 17.6 / 6.6 % / 3 | 23.3 / 5.3 % / 4 |
+| linear preparation | 12.9 / 4.9 % | 17.5 / 4.0 % |
+| block solves | 11.1 / 4.2 % | 28.1 / 6.4 % |
+Evaluation census: nonrotating 40 floor + 73 coarse + 72 fine + 7
+certification; all 12 windows pass the held-out bound at degree 6, six
+windows empty. Axis 0.80: 60 floor + 81 + 84 + 36; 13 of 14 windows pass at
+degree 6. Floor calls cost 49.6 s / 97.0 s and reuse no survey sample.
+Structure: 65 radial blocks are vacuum-only in both models; coefficients
+reusable across frequencies, block values and exterior Schur complements are
+not.
+Lane's ranked savings [P]: four concurrent workers 61.5 %; shared
+coefficients and same-frequency stencil factors 11.8 %; unused survey
+residual 3.4 % [M]; degree-6 stop up to 35 % (changes the result). Top three
+project to 82.5 s. NOT ranked by the lane but measured: the condition
+estimate (27 % / 21 %) is a diagnostic gate, not arithmetic of the root.
+Finding outside the profile: with the Jacobi basis Rule F now selects (8,0)
+nonrotating (median floors 2.016e-14 vs 2.069e-14 — a tie) and its roots
+differ from the archived (5,0) roots by 1.9e-6 (F), 1.0e-6, 5.7e-6, 4.6e-5,
+9.6e-4, 1.5e-3 (H5): trial-set truncation, i.e. the (5,0) results were
+under-resolved in the overtones, and "lowest floor" no longer discriminates.
+Convergence in trial order ((8,0) vs (12,0), (16,0)) NOT measured.
+Owner 2026-11-20: "Fund Celephais-style Gamma -> 4/3 transition in the table
+generator once the advantage proves clear". Trigger (dispatcher, stated
+before the measurement): in the running surface-index check the Gamma = 4/3
+variant shows observed order >= 1.5 between 201 and 401, or an error at 401
+at least 5x below the Gamma = 1.8 control; otherwise not dispatched and
+reported.
+
 ## 2026-11-20 — dispatch: profile lane executing on dev 874548b; surface-index (N=3) check briefed, acceptance running, queued behind the profile lane
 
 - Profile: session 01a1fa5f, log
