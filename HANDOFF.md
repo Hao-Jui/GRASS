@@ -1,5 +1,53 @@
 # Development handoff
 
+## 2026-11-19 — QNM-ALG research report done (Fable, read-only): band is 2x too wide, exact block-tridiagonal LU 7-10x faster on the measured kernels; discrete metric operator polynomial in lambda; projected S(omega) smooth. NOTHING implemented
+
+Report records/qnm/qnm_algorithm_research.md (410 lines, e4f78e9..3594971, that
+file only; scratch deleted). Lane's numbers [M] on disposable drivers, N=1
+K=100, e_c 2.0e15, single thread; dispatcher checked scope and cleanup only.
+- Reach: 97.5 % of rows have radial reach 3; reach 4-6 only at radial nodes
+  1-3 and n_s-2..n_s (one-sided rows). 64-73 % of the band is structural
+  zero. Holds for IL and displacement closures, axis 1, 0.84, 0.80 (201x6).
+- Exact block-tridiagonal LU (blocks of three radial nodes, 240 unknowns at
+  n_mu 8): IL nonrotating 401x8, 18 RHS: dgbtrf 4.53 + dgbcon 1.71 + dgbtrs
+  0.74 = 6.98 s vs block factor 0.63 + solve 0.08 s (9.8x; factor alone 7.2x;
+  zgbtrf alone 2.01 s). Solutions agree to 9e-13, NOT bitwise. Displacement
+  closure axis 0.80, 201x8, 28 RHS: 2.91 -> 0.39 s (7.5x), agreement 1.3e-13.
+  Block form has no condition estimate yet.
+- lambda dependence: vacuum/boundary rows exactly quadratic; displacement
+  closure fluid rows exactly quadratic (A = A0 + lambda A1 + lambda^2 A2,
+  reconstruction 1.3e-16); IL closure fluid rows rational (pole lambda = 0
+  nonrotating; rotating poles at s = 0 and s^2 = 2 Omega.omega, inside the
+  refused band). B, C, D blocks not differenced.
+- S(omega) (IL, 201x6, nt 18): 5 real-axis samples within +-6-9 % give the
+  root to 2-4e-9; 25 samples on [1.2, 5.2] give all four band roots, no seed,
+  within 3e-10 of production Muller roots (production: 6, 16, 29 evaluations).
+- Poles of S (zeros of det A, m=0 displacement): nearest 0.35 |omega| from the
+  f-mode; 17 eigenvalues from one factorisation by shift-invert Arnoldi.
+- Krylov with nonrotating or frozen-omega preconditioner: 3-16 iterations,
+  loses 2.5-6x by count to refactorising with the sweep.
+- Not found: any exact reduction below one sweep per frequency sample
+  (exterior DtN, gauge sector, angular sparsity give nothing at n_mu 8).
+Predictions [P] at 401x8: sweep alone 2.7x per root, memory 2.87 -> ~0.4 GB;
+sweep + sampled model 3-7x per isolated root and seed-free bands; n_mu 30
+would need ~5 GB (memory ground of the stage-5 ruling against higher n_mu
+would no longer hold; its convergence ground is untouched).
+Standing verdicts NOT overturned: "no polynomial linearisation"
+(fullgr_solver_plan_2.md:40, continuum family); "no factor reuse across
+omega" (LU factors).
+Deferred, needs owner approval (shared body, full-GR session's
+solve_band_system; result not bitwise so byte-identity rows need re-pin or
+stay on the band path): falsifier = block sweep behind solve_band_system, four
+QNM CI rows once (~6 min, 0.85 GB) + one 401x8 rotating root; pass = pinned
+roots within bars and 1e-9 of today's, residual <= 2x, wrong partition
+detected, omega = 1.679 + 0.589 i refused by rcond.
+Unverified: 45-trial 401x8 displacement case not run; whole-wall gains rest
+on one profile sample; block pivoting tested at rcond 6e-7..4e-6 only; sampled
+model untested for the displacement closure, near the refused band, above
+0.54 Omega_K, at 401. Adjacent: cond(G) = 1.2e14 for the (8,1) trial set
+(forming G^-1 S gives 303 spurious roots; QZ on the pencil is clean).
+
+
 ## 2026-11-19 — QNM-ALG research lane dispatched (read-only): optimal algorithm for the full-GR QNM solve; no result yet
 
 UPDATE same day: owner stopped the Opus lane (it had written nothing: no
