@@ -11,7 +11,8 @@ module perturbation_grid_mod
   implicit none
   private
   public :: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, field_jets, &
-    solve_band_system, solve_block_system, block_row, surface_fitted_quadrature, uniform_background_enthalpy
+    solve_band_system, solve_block_system, block_row, block_sample_factor, surface_fitted_quadrature, &
+    uniform_background_enthalpy
 
   type stationary_grid
     real(wp), allocatable :: r(:), mu(:)
@@ -24,6 +25,13 @@ module perturbation_grid_mod
     complex(wp), allocatable :: diagonal(:,:), lower(:,:), upper(:,:)
     integer, allocatable :: pivots(:)
   end type block_row
+
+  integer, parameter :: unfactored = -2
+  type block_sample_factor
+    private
+    integer :: info = unfactored
+    type(block_row), allocatable :: original(:)
+  end type block_sample_factor
 
 contains
 
@@ -275,8 +283,10 @@ contains
   ! block, last entry N+1; row_scale per complex row) for all right-hand sides, with the refusals, residual norm
   ! and meaning of rcond of solve_band_system on the real 2N embedding (1-norm from block column sums, LAPACK's
   ! estimator dlacn2 on block solves in place of dgbcon). rows is overwritten by its factors.
+  ! A sample_factor is paired with the same rows, partition and row scales across unchecked RHS batches.
+  ! skip_rcond returns -1 for an unestimated condition. LU and solved-RHS checks still apply.
   subroutine solve_block_system(rows, block_first, row_scale, rhs, metric_residual, status, factorizations, &
-      rcond, min_rcond)
+      rcond, min_rcond, skip_rcond, sample_factor, skip_residual)
     type(block_row), intent(inout) :: rows(:)
     integer, intent(in) :: block_first(:)
     real(wp), intent(in) :: row_scale(:)
@@ -285,57 +295,92 @@ contains
     integer, intent(out) :: status, factorizations
     real(wp), intent(out), optional :: rcond
     real(wp), intent(in), optional :: min_rcond
+    logical, intent(in), optional :: skip_rcond
+    type(block_sample_factor), intent(inout), target, optional :: sample_factor
+    logical, intent(in), optional :: skip_residual
     complex(wp), parameter :: one = (1._wp, 0._wp)
-    type(block_row), allocatable :: original(:)
+    type(block_sample_factor), target :: local_factor
+    type(block_sample_factor), pointer :: factor
     complex(wp), allocatable :: solution(:,:), original_rhs(:,:)
     real(wp), allocatable :: work(:), estimate_vector(:), column_sums(:)
     integer, allocatable :: signs(:)
     real(wp) :: rhs_norm, anorm, inverse_norm
-    integer :: n, nt, nb, b, first, last, row, info, kase, isave(3)
+    integer :: n, nt, nb, b, first, last, row, kase, isave(3)
+    logical :: estimate_condition, compute_residual
 
     factorizations = 0
     metric_residual = huge(1._wp)
+    compute_residual = .true.
+    if (present(skip_residual)) compute_residual = .not. skip_residual
     if (present(rcond)) rcond = 0._wp
+    estimate_condition = present(rcond)
+    if (present(skip_rcond)) then
+      if (skip_rcond) then
+        estimate_condition = .false.
+        if (present(rcond)) rcond = -1._wp
+      end if
+    end if
     n = size(rhs,1); nt = size(rhs,2); nb = size(rows)
     status = NEUTRAL_LINEAR_FAILURE
+    factor => local_factor
+    if (present(sample_factor)) then
+      factor => sample_factor
+      if (factor%info /= unfactored) then
+        if (estimate_condition) return
+        if (compute_residual .and. .not. allocated(factor%original)) return
+      end if
+    end if
     if (nb < 1 .or. size(block_first) /= nb+1 .or. size(row_scale) /= n) return
     if (block_first(1) /= 1 .or. block_first(nb+1) /= n+1) return
     if (.not. all(ieee_is_finite(real(rhs, wp))) .or. .not. all(ieee_is_finite(aimag(rhs)))) return
-    do b = 1, nb
-      if (.not. finite_block(rows(b)%diagonal)) return
-      if (b > 1) then
-        if (.not. finite_block(rows(b)%lower)) return
-      end if
-      if (b < nb) then
-        if (.not. finite_block(rows(b)%upper)) return
-      end if
-    end do
     if (any(row_scale <= tiny(1._wp))) return
-    allocate(original(nb), column_sums(n))
-    column_sums = 0._wp
-    do b = 1, nb
-      first = block_first(b); last = block_first(b+1)-1
-      do row = first, last
-        rhs(row,:) = rhs(row,:)/row_scale(row)
-        rows(b)%diagonal(row-first+1,:) = rows(b)%diagonal(row-first+1,:)/row_scale(row)
-        if (b > 1) rows(b)%lower(row-first+1,:) = rows(b)%lower(row-first+1,:)/row_scale(row)
-        if (b < nb) rows(b)%upper(row-first+1,:) = rows(b)%upper(row-first+1,:)/row_scale(row)
+    if (factor%info == unfactored) then
+      do b = 1, nb
+        if (.not. finite_block(rows(b)%diagonal)) return
+        if (b > 1) then
+          if (.not. finite_block(rows(b)%lower)) return
+        end if
+        if (b < nb) then
+          if (.not. finite_block(rows(b)%upper)) return
+        end if
       end do
-      column_sums(first:last) = column_sums(first:last)+sum(abs(real(rows(b)%diagonal, wp))+ &
-        abs(aimag(rows(b)%diagonal)), dim=1)
-      if (b > 1) column_sums(block_first(b-1):first-1) = column_sums(block_first(b-1):first-1)+ &
-        sum(abs(real(rows(b)%lower, wp))+abs(aimag(rows(b)%lower)), dim=1)
-      if (b < nb) column_sums(last+1:block_first(b+2)-1) = column_sums(last+1:block_first(b+2)-1)+ &
-        sum(abs(real(rows(b)%upper, wp))+abs(aimag(rows(b)%upper)), dim=1)
-      ! Unfactored copies for the residual; the sub-diagonal blocks are not overwritten by the factorisation.
-      original(b)%diagonal = rows(b)%diagonal
-      if (b < nb) original(b)%upper = rows(b)%upper
+    end if
+    do row = 1, n
+      rhs(row,:) = rhs(row,:)/row_scale(row)
     end do
-    call factor_block_tridiagonal(rows, block_first, info)
-    if (info < 0) return
-    factorizations = 1
-    if (info /= 0) return
-    if (present(rcond)) then
+    if (factor%info == unfactored) then
+      if (compute_residual) allocate(factor%original(nb))
+      if (estimate_condition) then
+        allocate(column_sums(n))
+        column_sums = 0._wp
+      end if
+      do b = 1, nb
+        first = block_first(b); last = block_first(b+1)-1
+        do row = first, last
+          rows(b)%diagonal(row-first+1,:) = rows(b)%diagonal(row-first+1,:)/row_scale(row)
+          if (b > 1) rows(b)%lower(row-first+1,:) = rows(b)%lower(row-first+1,:)/row_scale(row)
+          if (b < nb) rows(b)%upper(row-first+1,:) = rows(b)%upper(row-first+1,:)/row_scale(row)
+        end do
+        if (estimate_condition) then
+          column_sums(first:last) = column_sums(first:last)+sum(abs(real(rows(b)%diagonal, wp))+ &
+            abs(aimag(rows(b)%diagonal)), dim=1)
+          if (b > 1) column_sums(block_first(b-1):first-1) = column_sums(block_first(b-1):first-1)+ &
+            sum(abs(real(rows(b)%lower, wp))+abs(aimag(rows(b)%lower)), dim=1)
+          if (b < nb) column_sums(last+1:block_first(b+2)-1) = column_sums(last+1:block_first(b+2)-1)+ &
+            sum(abs(real(rows(b)%upper, wp))+abs(aimag(rows(b)%upper)), dim=1)
+        end if
+        ! Unfactored copies for the residual; factorisation leaves the sub-diagonal blocks intact.
+        if (compute_residual) then
+          factor%original(b)%diagonal = rows(b)%diagonal
+          if (b < nb) factor%original(b)%upper = rows(b)%upper
+        end if
+      end do
+      call factor_block_tridiagonal(rows, block_first, factor%info)
+      if (factor%info < 0) return
+      factorizations = 1
+    end if
+    if (factor%info /= 0) return
+    if (estimate_condition) then
       allocate(solution(n,1), work(2*n), estimate_vector(2*n), signs(2*n))
       anorm = maxval(column_sums)
       inverse_norm = 0._wp; kase = 0
@@ -348,29 +393,33 @@ contains
       end do
       if (inverse_norm /= 0._wp) rcond = (1._wp/inverse_norm)/anorm
       if (.not. ieee_is_finite(rcond)) return
+      if (rcond < 0._wp) return
       if (rcond < 64._wp*epsilon(1._wp)) return
       if (present(min_rcond)) then
         if (rcond < min_rcond) return
       end if
     end if
-    original_rhs = rhs
-    rhs_norm = norm2([norm2(real(original_rhs, wp)), norm2(aimag(original_rhs))])
+    if (compute_residual) then
+      original_rhs = rhs
+      rhs_norm = norm2([norm2(real(original_rhs, wp)), norm2(aimag(original_rhs))])
+    end if
     call apply_block_inverse(rows, block_first, rhs, .false.)
     if (.not. all(ieee_is_finite(real(rhs, wp))) .or. .not. all(ieee_is_finite(aimag(rhs)))) return
+    status = NEUTRAL_OK
+    if (.not. compute_residual) return
     ! Residual b - A x block row by block row with the unfactored blocks.
     do b = 1, nb
       first = block_first(b); last = block_first(b+1)-1
-      call zgemm('N', 'N', last-first+1, nt, last-first+1, -one, original(b)%diagonal, last-first+1, &
+      call zgemm('N', 'N', last-first+1, nt, last-first+1, -one, factor%original(b)%diagonal, last-first+1, &
         rhs(first:last,:), last-first+1, one, original_rhs(first:last,:), last-first+1)
       if (b > 1) call zgemm('N', 'N', last-first+1, nt, first-block_first(b-1), -one, rows(b)%lower, &
         last-first+1, rhs(block_first(b-1):first-1,:), first-block_first(b-1), one, original_rhs(first:last,:), &
         last-first+1)
-      if (b < nb) call zgemm('N', 'N', last-first+1, nt, block_first(b+2)-last-1, -one, original(b)%upper, &
+      if (b < nb) call zgemm('N', 'N', last-first+1, nt, block_first(b+2)-last-1, -one, factor%original(b)%upper, &
         last-first+1, rhs(last+1:block_first(b+2)-1,:), block_first(b+2)-last-1, one, original_rhs(first:last,:), &
         last-first+1)
     end do
     metric_residual = norm2([norm2(real(original_rhs, wp)), norm2(aimag(original_rhs))])/max(rhs_norm, tiny(1._wp))
-    status = NEUTRAL_OK
 
   contains
 

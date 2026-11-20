@@ -37,6 +37,7 @@ module qnm_mode_mod
   type qnm_survey_result
     integer :: status = NEUTRAL_BAD_INPUT, selected_set(2) = -1
     integer :: floor_evaluations = 0, survey_evaluations = 0
+    integer :: floor_factorizations = 0, survey_factorizations = 0
     real(wp) :: gram_condition = huge(1._wp), floors(n_floor_frequencies) = 0._wp, ray_floors(2) = 0._wp
     complex(wp), allocatable :: roots(:), incomplete_windows(:,:)
     real(wp), allocatable :: estimates(:), tolerances(:)
@@ -44,22 +45,29 @@ module qnm_mode_mod
   end type qnm_survey_result
 
   abstract interface
-    subroutine survey_prepare(state, orders, gram, gram_condition, status)
+    ! With trial_count, populate one floor slot (slot 1 starts the survey). Without it,
+    ! select the slot and release the floor workspace; slot zero releases it without selection.
+    subroutine survey_prepare(state, orders, gram, gram_condition, status, trial_slot, trial_count)
       import :: wp
-      class(*), intent(inout) :: state
+      class(*), intent(inout), target :: state
       integer, intent(in) :: orders(2)
       real(wp), allocatable, intent(out) :: gram(:,:)
       real(wp), intent(out) :: gram_condition
       integer, intent(out) :: status
+      integer, intent(in), optional :: trial_slot, trial_count
     end subroutine survey_prepare
 
-    subroutine survey_evaluate(state, omega, value, pencil, status)
+    ! A positive slot requests a floor trial. An absent or zero slot uses the selected trial.
+    subroutine survey_evaluate(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations)
       import :: wp
       class(*), intent(inout) :: state
       complex(wp), intent(in) :: omega
       complex(wp), intent(out) :: value
       complex(wp), allocatable, intent(out) :: pencil(:,:)
       integer, intent(out) :: status
+      logical, intent(in), optional :: skip_rcond
+      integer, intent(in), optional :: trial_slot
+      integer, intent(out), optional :: factorizations
     end subroutine survey_evaluate
 
     subroutine survey_nodes(state, vector, nodes)
@@ -73,6 +81,7 @@ module qnm_mode_mod
   type qnm_survey_sample
     complex(wp) :: omega, value
     complex(wp), allocatable :: pencil(:,:)
+    logical :: condition_checked
   end type qnm_survey_sample
 
   type qnm_survey_context
@@ -81,7 +90,7 @@ module qnm_mode_mod
     procedure(survey_evaluate), nopass, pointer :: evaluate => null()
     complex(wp) :: direction = (1._wp, 0._wp)
     real(wp) :: floors(n_floor_frequencies), ray_floor = 0._wp
-    integer :: cached = 0, evaluations = 0
+    integer :: cached = 0, evaluations = 0, factorizations = 0
     type(qnm_survey_sample), allocatable :: cache(:)
   end type qnm_survey_context
 
@@ -419,19 +428,21 @@ contains
   contains
 
     ! Turn a sampling slot into a closure call, reusing successful evaluations within this survey direction.
-    subroutine sample_survey_pencil(omega, value, pencil, sample_status)
+    subroutine sample_survey_pencil(omega, value, pencil, sample_status, skip_rcond)
       complex(wp), intent(in) :: omega
       complex(wp), intent(out) :: value
       complex(wp), allocatable, intent(out) :: pencil(:,:)
       integer, intent(out) :: sample_status
+      logical, intent(in) :: skip_rcond
       type(qnm_survey_sample), allocatable :: grown(:)
-      integer :: k
+      integer :: k, factorizations
 
       if (.not. present(survey)) then
         call sample(omega, value, pencil, sample_status)
         return
       end if
       do k = 1, survey%cached
+        if (.not. skip_rcond .and. .not. survey%cache(k)%condition_checked) cycle
         if (abs(survey%cache(k)%omega-omega) > survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega))) cycle
         value = survey%cache(k)%value
         pencil = survey%cache(k)%pencil
@@ -439,7 +450,8 @@ contains
         return
       end do
       survey%evaluations = survey%evaluations+1
-      call survey%evaluate(survey%closure, omega, value, pencil, sample_status)
+      call survey%evaluate(survey%closure, omega, value, pencil, sample_status, skip_rcond, factorizations=factorizations)
+      survey%factorizations = survey%factorizations+factorizations
       if (sample_status /= NEUTRAL_OK) return
       if (.not. valid_pencil(pencil) .or. .not. all(ieee_is_finite([real(value,wp), aimag(value)]))) then
         sample_status = NEUTRAL_BAD_INPUT
@@ -453,6 +465,7 @@ contains
       survey%cached = survey%cached+1
       associate(entry => survey%cache(survey%cached))
         entry%omega = omega; entry%value = value; entry%pencil = pencil
+        entry%condition_checked = .not. skip_rcond
       end associate
     end subroutine sample_survey_pencil
 
@@ -465,7 +478,7 @@ contains
       integer :: q
 
       info%evaluations = info%evaluations+1; info%samples = info%samples+1
-      call sample_survey_pencil(omega, value, pencil, status)
+      call sample_survey_pencil(omega, value, pencil, status, skip_rcond=.true.)
       if (status /= NEUTRAL_OK) return
       status = NEUTRAL_BAD_INPUT
       if (.not. valid_pencil(pencil)) return
@@ -714,7 +727,7 @@ contains
       end if
       do k = 1, cert_calls
         info%evaluations = info%evaluations+1
-        call sample_survey_pencil(omega, mu, pencil, refusal)
+        call sample_survey_pencil(omega, mu, pencil, refusal, skip_rcond=.false.)
         if (refusal /= NEUTRAL_OK) return
         refusal = NEUTRAL_BAD_INPUT
         if (.not. valid_pencil(pencil)) return
@@ -774,8 +787,10 @@ contains
     type(qnm_survey_context) :: context
     integer, allocatable :: trial_sets(:,:)
     real(wp), allocatable :: gram(:,:)
+    real(wp), allocatable :: conditions(:), floors(:,:)
+    logical, allocatable :: admitted(:)
     real(wp) :: condition, floor(n_floor_frequencies), median, best, lo, hi
-    integer :: k, j, trial_status, first_root
+    integer :: k, j, trial_status, first_root, selected, candidates
     logical :: middle(n_floor_frequencies)
 
     allocate(result%roots(0), result%estimates(0), result%tolerances(0), result%node_counts(2,0), &
@@ -809,17 +824,27 @@ contains
     context%evaluate => evaluate
     context%settings = settings
     best = huge(1._wp)
+    selected = 0
     result%status = NEUTRAL_DEGENERATE
-    do k = 1, size(trial_sets,2)
-      call prepare(state, trial_sets(:,k), gram, condition, trial_status)
+    candidates = size(trial_sets,2)
+    allocate(conditions(candidates), admitted(candidates), floors(candidates,n_floor_frequencies))
+    admitted = .false.
+    do k = 1, candidates
+      call prepare(state, trial_sets(:,k), gram, condition, trial_status, trial_slot=k, trial_count=candidates)
       if (trial_status /= NEUTRAL_OK) cycle
       if (.not. ieee_is_finite(condition)) cycle
       if (condition > settings%gram_cutoff .or. .not. allocated(gram)) cycle
       if (size(gram,1) == 0 .or. size(gram,1) /= size(gram,2) .or. .not. all(ieee_is_finite(gram))) cycle
-      do j = 1, n_floor_frequencies
-        call measure_survey_floor(context, cmplx(settings%floor_frequencies(j), 0._wp, wp), floor(j), &
-          result%floor_evaluations)
-      end do
+      admitted(k) = .true.
+      conditions(k) = condition
+    end do
+    do j = 1, n_floor_frequencies
+      call measure_survey_floor(context, cmplx(settings%floor_frequencies(j), 0._wp, wp), floors(:,j), &
+        result%floor_evaluations, result%floor_factorizations, admitted)
+    end do
+    do k = 1, candidates
+      if (.not. admitted(k)) cycle
+      floor = floors(k,:)
       if (.not. all(ieee_is_finite(floor)) .or. any(floor < 0._wp)) cycle
       middle = .true.
       middle(minloc(floor,dim=1)) = .false.
@@ -827,13 +852,17 @@ contains
       median = 0.5_wp*minval(floor,mask=middle)+0.5_wp*maxval(floor,mask=middle)
       if (median >= best) cycle
       best = median
+      selected = k
       result%selected_set = trial_sets(:,k)
-      result%gram_condition = condition
+      result%gram_condition = conditions(k)
       result%floors = floor
     end do
-    if (best == huge(1._wp)) return
+    if (selected == 0) then
+      call prepare(state, result%selected_set, gram, condition, trial_status, trial_slot=0)
+      return
+    end if
 
-    call prepare(state, result%selected_set, gram, condition, result%status)
+    call prepare(state, result%selected_set, gram, condition, result%status, trial_slot=selected)
     if (result%status /= NEUTRAL_OK) return
     context%floors = result%floors
     allocate(context%cache(settings%degrees(2)+1))
@@ -849,12 +878,13 @@ contains
         context%cached = 0
         first_root = size(result%roots)+1
         call measure_survey_floor(context, context%direction*(ray_limits(1)+0.5_wp*(ray_limits(2)-ray_limits(1))), &
-          context%ray_floor, result%floor_evaluations)
-        result%ray_floors(k) = context%ray_floor
+          result%ray_floors(k:k), result%floor_evaluations, result%floor_factorizations)
+        context%ray_floor = result%ray_floors(k)
         call survey_window(ray_limits, 0)
       end do
     end if
     result%survey_evaluations = context%evaluations
+    result%survey_factorizations = context%factorizations
     if (size(result%incomplete_windows,2) > 0) result%status = NEUTRAL_BRANCH_LOST
 
   contains
@@ -897,37 +927,55 @@ contains
   end subroutine survey_qnm_band
 
   ! The A1 stencil uses the scatter of the true (unscaled) smallest eigenvalue about its affine fit.
-  subroutine measure_survey_floor(context, omega, floor, evaluations)
+  subroutine measure_survey_floor(context, omega, floor, evaluations, factorizations, admitted)
     type(qnm_survey_context), intent(inout) :: context
     complex(wp), intent(in) :: omega
-    real(wp), intent(out) :: floor
-    integer, intent(inout) :: evaluations
-    complex(wp), allocatable :: pencil(:,:), values(:)
+    real(wp), intent(out) :: floor(:)
+    integer, intent(inout) :: evaluations, factorizations
+    logical, intent(in), optional :: admitted(:)
+    complex(wp), allocatable :: pencil(:,:), stencil_values(:,:)
     real(wp), allocatable :: offsets(:)
     complex(wp) :: delta, x, slope
     real(wp) :: norm
-    integer :: k, radius, status
+    integer :: k, radius, status, trial, slot, n_factorizations
+    logical :: active(size(floor))
 
     floor = -1._wp
     radius = context%settings%stencil_radius
     delta = context%settings%stencil_shift*omega
     if (abs(delta) <= tiny(1._wp)) return
-    allocate(values(-radius:radius), offsets(-radius:radius))
+    active = .true.
+    if (present(admitted)) active = admitted
+    allocate(stencil_values(-radius:radius,size(floor)), offsets(-radius:radius))
     do k = -radius, radius
       x = omega+k*delta
       if (.not. all(ieee_is_finite([real(x,wp), aimag(x)]))) return
       offsets(k) = real((x-omega)/delta,wp)
-      evaluations = evaluations+1
-      call context%evaluate(context%closure, x, values(k), pencil, status)
-      if (status /= NEUTRAL_OK) return
-      if (.not. all(ieee_is_finite([real(values(k),wp), aimag(values(k))]))) return
+      do trial = 1, size(floor)
+        if (.not. active(trial)) cycle
+        slot = 0
+        if (present(admitted)) slot = trial
+        evaluations = evaluations+1
+        call context%evaluate(context%closure, x, stencil_values(k,trial), pencil, status, skip_rcond=.true., &
+          trial_slot=slot, factorizations=n_factorizations)
+        factorizations = factorizations+n_factorizations
+        active(trial) = status == NEUTRAL_OK
+        if (active(trial)) active(trial) = all(ieee_is_finite([real(stencil_values(k,trial),wp), &
+          aimag(stencil_values(k,trial))]))
+      end do
+      if (.not. any(active)) return
     end do
     offsets = offsets-sum(offsets)/size(offsets)
     norm = sum(offsets**2)
     if (norm <= tiny(1._wp)) return
-    slope = sum(offsets*values)/norm/delta
-    floor = maxval(abs(values-sum(values)/size(values)-offsets*sum(offsets*values)/norm))/ &
-      max(abs(slope*omega), tiny(1._wp))
+    do trial = 1, size(floor)
+      if (.not. active(trial)) cycle
+      associate(values => stencil_values(:,trial))
+        slope = sum(offsets*values)/norm/delta
+        floor(trial) = maxval(abs(values-sum(values)/size(values)-offsets*sum(offsets*values)/norm))/ &
+          max(abs(slope*omega), tiny(1._wp))
+      end associate
+    end do
   end subroutine measure_survey_floor
 
   ! Value at t of the matrix polynomial sum_k coefficients(:,:,k) p_k(t), p_k = T_k (chebyshev) or t^k, by the

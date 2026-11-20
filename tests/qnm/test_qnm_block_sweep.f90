@@ -68,7 +68,8 @@ program test_qnm_block_sweep
     call assert_true('one factorisation', factorizations == 1)
     call assert_true('solution agrees with the band route', gap <= 1.e-9_wp)
     call assert_true('residual within twice the band route', residual(2) <= 2._wp*residual(1)+1.e-14_wp)
-    call assert_true('rcond within 10x of the band route', rcond(2) <= 10._wp*rcond(1) .and. rcond(1) <= 10._wp*rcond(2))
+    call assert_true('rcond estimated and within 10x of the band route', all(rcond >= 0._wp) .and. &
+      rcond(2) <= 10._wp*rcond(1) .and. rcond(1) <= 10._wp*rcond(2))
     if (columns > 0) call assert_true('recovers the manufactured vectors', &
       maxval(abs(rhs-expected(:,:columns)))/maxval(abs(expected)) <= 1.e-8_wp)
     deallocate(rhs)

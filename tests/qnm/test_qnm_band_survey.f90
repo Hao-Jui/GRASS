@@ -8,7 +8,8 @@ program test_qnm_band_survey
   use grid_mod, only: make_grid, GridTrig
   use sphere_mod, only: sphere
   use rotation_solver_mod, only: rotation_solver
-  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_BRANCH_LOST
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_BRANCH_LOST, NEUTRAL_LINEAR_FAILURE
+  use perturbation_grid_mod, only: block_row, solve_block_system
   use qnm_mode_mod, only: survey_qnm_band, qnm_survey_settings, qnm_survey_result
   use displacement_qnm_mod, only: displacement_qnm_survey_state, prepare_survey_trial, evaluate_survey_trial, &
     survey_node_counts, displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, solve_displacement_qnm
@@ -29,11 +30,13 @@ program test_qnm_band_survey
   character(len=128) :: equation_of_state = 'neutral_N1_K100'
   character(len=256) :: parameter_file
   type(displacement_qnm_survey_state) :: state
-  type(qnm_survey_settings) :: settings, refusal_settings
+  type(qnm_survey_settings) :: settings, refusal_settings, probe_settings
   type(qnm_survey_result) :: result, refusal
   type(displacement_qnm_setup) :: variant_setup
   type(displacement_qnm_result) :: variant_root
   real(wp) :: expected(3), shooting_gap, scratch_gap, window_width, forced_band(2), nan, variant_gap
+  real(wp) :: certificate_rcond, singular_rcond
+  integer :: probe, certificate_status, singular_status, singular_factors
   integer :: ios, j, window
   namelist /qnm_band_survey/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, &
     n_mu, band, shooting_bar, scratch_bar, forced_tolerance, variant_weight, variant_seed_shift
@@ -138,5 +141,85 @@ program test_qnm_band_survey
     call assert_true('unit surface weight moves the F frequency', variant_root%status == NEUTRAL_OK .and. &
       variant_root%radial_nodes == 0 .and. variant_gap > shooting_bar)
   end if
+
+  ! Put a scalar root on a sample node. A successful unchecked pencil must still be checked at certification.
+  probe_settings%windows = 1
+  probe_settings%bisections = 0
+  probe_settings%degrees = [2, 4]
+  probe_settings%stencil_radius = 1
+  probe_settings%certification_calls = 1
+  probe_settings%spherical_trials(:,2) = -1
+  probe = 1
+  certificate_status = NEUTRAL_OK; certificate_rcond = -1._wp
+  call survey_qnm_band(probe, prepare_probe, evaluate_probe, survey_node_counts, &
+    .false., probe_settings, [1._wp, 2._wp], refusal)
+  write(*,'(A,I3,ES25.16)') 'SURVEY_CONDITION certificate status and rcond ', certificate_status, certificate_rcond
+  call assert_true('certification checks a sampled root and refuses rcond below 64 eps', &
+    certificate_status == NEUTRAL_LINEAR_FAILURE .and. certificate_rcond >= 0._wp .and. &
+    certificate_rcond < 64._wp*epsilon(1._wp) .and. size(refusal%roots) == 0)
+
+  probe = 2
+  singular_status = NEUTRAL_OK; singular_rcond = 0._wp; singular_factors = 0
+  call survey_qnm_band(probe, prepare_probe, evaluate_probe, survey_node_counts, &
+    .false., probe_settings, [1._wp, 2._wp], refusal)
+  write(*,'(A,2I3,ES25.16)') 'SURVEY_CONDITION singular sample status, LU count and rcond ', &
+    singular_status, singular_factors, singular_rcond
+  call assert_true('sampling refuses singular LU with rcond unestimated', singular_status == NEUTRAL_LINEAR_FAILURE .and. &
+    singular_factors == 1 .and. singular_rcond == -1._wp .and. size(refusal%roots) == 0)
   call test_summary('qnm_band_survey')
+
+contains
+
+  subroutine prepare_probe(state, orders, gram, condition, status, trial_slot, trial_count)
+    class(*), intent(inout), target :: state
+    integer, intent(in) :: orders(2)
+    real(wp), allocatable, intent(out) :: gram(:,:)
+    real(wp), intent(out) :: condition
+    integer, intent(out) :: status
+    integer, intent(in), optional :: trial_slot, trial_count
+
+    status = NEUTRAL_BAD_INPUT
+    if (any(orders < 0)) return
+    allocate(gram(1,1))
+    gram = 1._wp
+    condition = 1._wp
+    status = NEUTRAL_OK
+  end subroutine prepare_probe
+
+  subroutine evaluate_probe(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations)
+    class(*), intent(inout) :: state
+    complex(wp), intent(in) :: omega
+    complex(wp), intent(out) :: value
+    complex(wp), allocatable, intent(out) :: pencil(:,:)
+    integer, intent(out) :: status
+    logical, intent(in), optional :: skip_rcond
+    integer, intent(in), optional :: trial_slot
+    integer, intent(out), optional :: factorizations
+    type(block_row) :: rows(1)
+    complex(wp) :: rhs(2,1)
+    real(wp) :: delta, residual, rcond
+    integer :: n_factorizations
+    logical :: singular
+
+    singular = probe == 2 .and. omega == (1.5_wp, 0._wp)
+    delta = 8._wp*epsilon(1._wp)
+    if (singular) delta = 0._wp
+    rows(1)%diagonal = reshape([cmplx(1._wp, 0._wp, wp), cmplx(1._wp, 0._wp, wp), &
+      cmplx(1._wp, 0._wp, wp), cmplx(1._wp+delta, 0._wp, wp)], [2,2])
+    rhs = 0._wp
+    call solve_block_system(rows, [1,3], [1._wp,1._wp], rhs, residual, status, n_factorizations, rcond, skip_rcond=skip_rcond)
+    if (present(factorizations)) factorizations = n_factorizations
+    if (singular) then
+      singular_status = status; singular_rcond = rcond; singular_factors = n_factorizations
+    end if
+    if (present(skip_rcond)) then
+      if (.not. skip_rcond) then
+        certificate_status = status; certificate_rcond = rcond
+      end if
+    end if
+    if (status /= NEUTRAL_OK) return
+    value = omega-1.5_wp
+    allocate(pencil(1,1))
+    pencil(1,1) = value
+  end subroutine evaluate_probe
 end program test_qnm_band_survey

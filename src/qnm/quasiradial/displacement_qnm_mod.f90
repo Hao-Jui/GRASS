@@ -12,7 +12,7 @@ module displacement_qnm_mod
   use toolkit_mod, only: interp
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
-    angular_derivative_matrices, solve_block_system, block_row
+    angular_derivative_matrices, solve_block_system, block_row, block_sample_factor
   use trial_functions_mod, only: make_trial_functions
   use f_mode_continuation_mod, only: real_generalized_eigenpairs
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, local_maps, prepare_local_maps, &
@@ -53,12 +53,33 @@ module displacement_qnm_mod
     type(block_row), allocatable :: operator_terms(:,:)
   end type displacement_qnm_setup
 
-  ! Input grid and closure options for survey_qnm_band, with the current trial set held across evaluations.
+  type displacement_qnm_operator
+    integer :: status = NEUTRAL_BAD_INPUT
+    real(wp) :: gap = huge(1._wp)
+    integer, allocatable :: block_first(:)
+    type(block_row), allocatable :: terms(:,:)
+  end type displacement_qnm_operator
+
+  type displacement_qnm_stencil
+    complex(wp) :: omega
+    type(block_row), allocatable :: rows(:)
+    real(wp), allocatable :: row_scale(:)
+    type(block_sample_factor) :: factor
+  end type displacement_qnm_stencil
+
+  type displacement_qnm_trial
+    type(displacement_qnm_setup), allocatable :: setup
+    real(wp), allocatable :: ray_basis(:,:,:)
+  end type displacement_qnm_trial
+
+  ! Input grid and closure options for survey_qnm_band, with one metric operator per survey.
   type displacement_qnm_survey_state
     integer :: n_s = 0, n_mu = 0
     real(wp) :: surface_source_weight = 0.5_wp
-    type(displacement_qnm_setup), private :: setup
-    real(wp), allocatable, private :: ray_basis(:,:,:)
+    type(displacement_qnm_trial), private :: selected
+    type(displacement_qnm_trial), allocatable, private :: floor_trials(:)
+    type(displacement_qnm_operator), allocatable, private :: operator
+    type(displacement_qnm_stencil), allocatable, private :: stencil
   end type displacement_qnm_survey_state
 
   type displacement_qnm_result
@@ -83,18 +104,22 @@ contains
   ! delta Omega = 0 in place of row 4 (wrong variants only). coefficient_form holds the metric operator as A0 + lambda A1
   ! + lambda^2 A2 (quadratic_block_terms on this closure's assembly); its degree guard failing refuses the setup.
   subroutine prepare_displacement_qnm(n_s, n_mu, j_max, k_max, setup, exclude_monopole, surface_source_weight, &
-      adiabatic_index, fixed_rotation, coefficient_form)
+      adiabatic_index, fixed_rotation, coefficient_form, shared_operator)
     use para_mod, only: SDIV, r_e, r_ratio, Omega_e, enthalpy_min, mass, G, C, KAPPA, active_theory, THEORY_GR, n_PT, &
       solver_type, rho, gama, alpha, ww, enthalpy, omg
     integer, intent(in) :: n_s, n_mu, j_max, k_max
     type(displacement_qnm_setup), intent(out) :: setup
     logical, intent(in), optional :: exclude_monopole, fixed_rotation, coefficient_form
     real(wp), intent(in), optional :: surface_source_weight, adiabatic_index
+    type(displacement_qnm_operator), intent(inout), optional :: shared_operator
     type(stationary_point) :: point
     real(wp), allocatable :: zr(:,:,:), zt(:,:,:), dzr(:,:,:), dzt(:,:,:), qe(:,:), qp(:,:), qcs2(:,:)
     real(wp), allocatable :: volume(:,:), log_h(:,:), sigma(:), work(:), copy(:,:)
     real(wp) :: q(4,6), sn, norm_u, rr, unused_u(1,1), unused_vt(1,1)
     integer :: i, j, k, b, first, status, info
+    integer, allocatable :: block_first(:)
+    type(block_row), allocatable :: operator_terms(:,:)
+    logical :: assemble_operator
 
     setup%status = NEUTRAL_BAD_INPUT
     if (active_theory /= THEORY_GR .or. n_PT > 0 .or. trim(solver_type) /= 'uniform') return
@@ -191,8 +216,24 @@ contains
     setup%status = NEUTRAL_OK
     if (.not. present(coefficient_form)) return
     if (.not. coefficient_form) return
-    call qnm_radial_blocks(n_s, n_mu, setup%powers, setup%block_first)
-    call quadratic_block_terms(operator_at, setup%operator_terms, setup%coefficient_gap, status)
+    assemble_operator = .true.
+    if (present(shared_operator)) assemble_operator = .not. allocated(shared_operator%block_first)
+    if (assemble_operator) then
+      call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first)
+      call quadratic_block_terms(operator_at, operator_terms, setup%coefficient_gap, status)
+      if (present(shared_operator)) then
+        call move_alloc(block_first, shared_operator%block_first)
+        call move_alloc(operator_terms, shared_operator%terms)
+        shared_operator%status = status
+        shared_operator%gap = setup%coefficient_gap
+      else
+        call move_alloc(block_first, setup%block_first)
+        call move_alloc(operator_terms, setup%operator_terms)
+      end if
+    else
+      status = shared_operator%status
+      setup%coefficient_gap = shared_operator%gap
+    end if
     setup%coefficient_form = status == NEUTRAL_OK
     if (status /= NEUTRAL_OK) setup%status = status
 
@@ -210,7 +251,7 @@ contains
       call displacement_matter_block(setup, lambda, .false., matter, status)
       if (status /= NEUTRAL_OK) return
       call assemble_qnm_metric_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, status, &
-        matter_block=matter, block_first=setup%block_first, blocks=blocks)
+        matter_block=matter, block_first=block_first, blocks=blocks)
     end subroutine operator_at
   end subroutine prepare_displacement_qnm
 
@@ -281,8 +322,8 @@ contains
   ! largest count over all rays (ray_nodes). pencil returns S(omega) once its eigenvalue is found.
   subroutine evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, coefficients, metric, &
       isolation, rcond, band_residual, reduced_residual, baryon_ratio, euler_interior, euler_band, radial_nodes, &
-      local_rows, ray_nodes, diagnostic_status, pencil)
-    type(displacement_qnm_setup), intent(inout) :: setup
+      local_rows, ray_nodes, diagnostic_status, pencil, skip_rcond, shared_operator, stencil, factorizations, skip_residual)
+    type(displacement_qnm_setup), intent(inout), target :: setup
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
     integer, intent(out) :: status
@@ -291,21 +332,29 @@ contains
     real(wp), intent(out), optional :: isolation, rcond, band_residual, reduced_residual, baryon_ratio
     real(wp), intent(out), optional :: euler_interior, euler_band, local_rows(2)
     integer, intent(out), optional :: radial_nodes, ray_nodes, diagnostic_status
+    logical, intent(in), optional :: skip_rcond, skip_residual
+    type(displacement_qnm_operator), intent(in), target, optional :: shared_operator
+    type(displacement_qnm_stencil), intent(inout), target, optional :: stencil
+    integer, intent(out), optional :: factorizations
     type(stationary_point) :: point
     complex(wp), allocatable :: matter(:,:,:,:,:), solutions(:,:), u_values(:,:,:,:), S(:,:)
     complex(wp), allocatable :: vector(:), rhs(:,:)
-    real(wp), allocatable :: matrix(:,:), row_scale(:)
-    type(block_row), allocatable :: blocks(:)
-    integer, allocatable :: block_first(:)
+    real(wp), allocatable :: matrix(:,:)
+    type(displacement_qnm_stencil), target :: local_work
+    type(displacement_qnm_stencil), pointer :: work
+    type(block_row), pointer :: operator_terms(:,:)
+    integer, allocatable, target :: local_first(:)
+    integer, pointer :: block_first(:)
     complex(wp) :: lambda, phase_lambda, frame(6,4,4,10), h(4,4), chi
     complex(wp) :: stress(4,4), components(10), energy, momentum(2), delta_omega, u_point(10)
     complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp)
     real(wp) :: eight_pi, nan, residual, local_rcond, local_isolation, density_weight, rr, re_part, im_part
     real(wp) :: b_test(setup%nt), dj_test(setup%nt)
-    integer :: n_s, n_mu, nt, n, i, j, k, kk, jj, index, band, factorizations
+    integer :: n_s, n_mu, nt, n, i, j, k, kk, jj, index, band, n_factorizations
     logical :: drop_metric, coefficient_path, finite
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
+    if (present(factorizations)) factorizations = 0
     value = cmplx(nan, nan, wp)
     if (present(isolation)) isolation = nan
     if (present(rcond)) rcond = nan
@@ -336,6 +385,8 @@ contains
     allocate(solutions(n,nt))
     solutions = 0._wp
     if (.not. drop_metric) then
+      work => local_work
+      if (present(stencil)) work => stencil
       ! Matter block (per omega unless the coefficient form holds it) and right-hand sides (displacement part over
       ! chi, lambda through v^A = lambda xi^A).
       coefficient_path = setup%coefficient_form
@@ -362,23 +413,40 @@ contains
           end do
         end do
       end do
-      call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first)
-      if (coefficient_path) then
-        call quadratic_block_value(setup%operator_terms, lambda, blocks)
-        call block_row_scale(blocks, block_first, row_scale, finite)
-        status = NEUTRAL_BAD_INPUT
-        if (.not. finite) return
+      if (present(shared_operator)) then
+        block_first => shared_operator%block_first
       else
-        call assemble_qnm_metric_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, &
-          status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=blocks)
-        if (status /= NEUTRAL_OK) return
-        deallocate(matter)
+        call qnm_radial_blocks(n_s, n_mu, setup%powers, local_first)
+        block_first => local_first
       end if
-      call solve_block_system(blocks, block_first, row_scale, rhs, residual, status, factorizations, local_rcond)
+      if (.not. allocated(work%rows)) then
+        if (coefficient_path) then
+          if (present(shared_operator)) then
+            operator_terms => shared_operator%terms
+          else
+            operator_terms => setup%operator_terms
+          end if
+          call quadratic_block_value(operator_terms, lambda, work%rows)
+          call block_row_scale(work%rows, block_first, work%row_scale, finite)
+          status = NEUTRAL_BAD_INPUT
+          if (.not. finite) then
+            deallocate(work%rows)
+            return
+          end if
+        else
+          call assemble_qnm_metric_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, work%row_scale, band, &
+            status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=work%rows)
+          if (status /= NEUTRAL_OK) return
+          deallocate(matter)
+        end if
+      end if
+      call solve_block_system(work%rows, block_first, work%row_scale, rhs, residual, status, n_factorizations, &
+        local_rcond, skip_rcond=skip_rcond, sample_factor=work%factor, skip_residual=skip_residual)
+      if (present(factorizations)) factorizations = n_factorizations
       if (present(rcond)) rcond = local_rcond
       if (present(band_residual)) band_residual = residual
       if (status /= NEUTRAL_OK) return
-      deallocate(blocks)
+      if (.not. present(stencil)) deallocate(work%rows)
       call move_alloc(rhs, solutions)
       allocate(u_values(n_s,n_mu,10,nt))
       u_values = 0._wp
@@ -765,53 +833,122 @@ contains
     end subroutine pencil_of_omega
   end subroutine solve_displacement_qnm
 
-  subroutine prepare_survey_trial(state, orders, gram, gram_condition, status)
+  subroutine prepare_survey_trial(state, orders, gram, gram_condition, status, trial_slot, trial_count)
     use para_mod, only: r_ratio
-    class(*), intent(inout) :: state
+    class(*), intent(inout), target :: state
     integer, intent(in) :: orders(2)
     real(wp), allocatable, intent(out) :: gram(:,:)
     real(wp), intent(out) :: gram_condition
     integer, intent(out) :: status
+    integer, intent(in), optional :: trial_slot, trial_count
+    type(displacement_qnm_trial), pointer :: trial
     real(wp), allocatable :: radius(:), zr(:,:,:), zt(:,:,:)
     real(wp) :: mu
     integer :: ray, k
+    logical :: reset
 
     gram_condition = huge(1._wp)
     status = NEUTRAL_BAD_INPUT
-    if (.not. ieee_is_finite(r_ratio)) return
     select type(state)
     type is(displacement_qnm_survey_state)
-      if (allocated(state%ray_basis)) deallocate(state%ray_basis)
-      call prepare_displacement_qnm(state%n_s, state%n_mu, orders(1), orders(2), state%setup, &
-        surface_source_weight=state%surface_source_weight, coefficient_form=.true.)
-      status = state%setup%status
+      reset = .not. present(trial_slot)
+      if (present(trial_count)) then
+        if (.not. present(trial_slot)) return
+        if (trial_slot < 1 .or. trial_slot > trial_count) return
+        reset = trial_slot == 1
+      end if
+      if (reset) then
+        if (allocated(state%floor_trials)) deallocate(state%floor_trials)
+        if (allocated(state%stencil)) deallocate(state%stencil)
+        if (allocated(state%operator)) deallocate(state%operator)
+        if (allocated(state%selected%setup)) deallocate(state%selected%setup)
+        if (allocated(state%selected%ray_basis)) deallocate(state%selected%ray_basis)
+        allocate(state%operator)
+        if (present(trial_count)) allocate(state%floor_trials(trial_count))
+      end if
+      if (present(trial_count)) then
+        if (.not. allocated(state%floor_trials)) return
+        if (trial_slot > size(state%floor_trials)) return
+        trial => state%floor_trials(trial_slot)
+      else if (present(trial_slot)) then
+        if (allocated(state%stencil)) deallocate(state%stencil)
+        if (.not. allocated(state%floor_trials)) return
+        if (trial_slot == 0) then
+          deallocate(state%floor_trials, state%operator)
+          return
+        end if
+        if (trial_slot < 1 .or. trial_slot > size(state%floor_trials)) return
+        call move_alloc(state%floor_trials(trial_slot)%setup, state%selected%setup)
+        call move_alloc(state%floor_trials(trial_slot)%ray_basis, state%selected%ray_basis)
+        deallocate(state%floor_trials)
+        if (.not. allocated(state%selected%ray_basis)) return
+        gram = state%selected%setup%gram
+        gram_condition = state%selected%setup%gram_condition
+        status = NEUTRAL_OK
+        return
+      else
+        trial => state%selected
+      end if
+      if (.not. ieee_is_finite(r_ratio)) return
+      if (.not. allocated(trial%setup)) allocate(trial%setup)
+      if (allocated(trial%ray_basis)) deallocate(trial%ray_basis)
+      call prepare_displacement_qnm(state%n_s, state%n_mu, orders(1), orders(2), trial%setup, &
+        surface_source_weight=state%surface_source_weight, coefficient_form=.true., shared_operator=state%operator)
+      status = trial%setup%status
       if (status /= NEUTRAL_OK) return
-      gram = state%setup%gram
-      gram_condition = state%setup%gram_condition
       ! Trial profiles on the pole and equator, from the centre through the surface of each ray.
-      allocate(state%ray_basis(state%n_s,state%setup%nt,2))
+      allocate(trial%ray_basis(state%n_s,trial%setup%nt,2))
       do ray = 1, 2
         mu = real(2-ray,wp)
         radius = [(real(k-1,wp)/(state%n_s-1), k=1,state%n_s)]*merge(r_ratio, 1._wp, ray == 1)
         call make_trial_functions(0, orders(1), orders(2), radius, [mu], zr, status, zt)
         if (status /= NEUTRAL_OK) return
-        state%ray_basis(:,:,ray) = state%setup%grid%r_e*zr(:,1,:)
+        trial%ray_basis(:,:,ray) = trial%setup%grid%r_e*zr(:,1,:)
       end do
+      gram = trial%setup%gram
+      gram_condition = trial%setup%gram_condition
     end select
   end subroutine prepare_survey_trial
 
-  subroutine evaluate_survey_trial(state, omega, value, pencil, status)
+  subroutine evaluate_survey_trial(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations)
     class(*), intent(inout) :: state
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
     complex(wp), allocatable, intent(out) :: pencil(:,:)
     integer, intent(out) :: status
+    logical, intent(in), optional :: skip_rcond
+    integer, intent(in), optional :: trial_slot
+    integer, intent(out), optional :: factorizations
+    integer :: slot
 
     status = NEUTRAL_BAD_INPUT
     value = (0._wp, 0._wp)
+    if (present(factorizations)) factorizations = 0
+    slot = 0
+    if (present(trial_slot)) slot = trial_slot
     select type(state)
     type is(displacement_qnm_survey_state)
-      call evaluate_displacement_qnm(state%setup, omega, value, status, pencil=pencil)
+      if (.not. allocated(state%operator)) return
+      if (state%operator%status /= NEUTRAL_OK) return
+      if (slot > 0) then
+        if (.not. allocated(state%floor_trials)) return
+        if (slot > size(state%floor_trials)) return
+        if (.not. allocated(state%floor_trials(slot)%setup)) return
+        if (allocated(state%stencil)) then
+          if (state%stencil%omega /= omega) deallocate(state%stencil)
+        end if
+        if (.not. allocated(state%stencil)) then
+          allocate(state%stencil)
+          state%stencil%omega = omega
+        end if
+        call evaluate_displacement_qnm(state%floor_trials(slot)%setup, omega, value, status, pencil=pencil, &
+          skip_rcond=skip_rcond, shared_operator=state%operator, stencil=state%stencil, factorizations=factorizations, &
+          skip_residual=.true.)
+      else
+        if (.not. allocated(state%selected%setup)) return
+        call evaluate_displacement_qnm(state%selected%setup, omega, value, status, pencil=pencil, &
+          skip_rcond=skip_rcond, shared_operator=state%operator, factorizations=factorizations, skip_residual=.true.)
+      end if
     end select
   end subroutine evaluate_survey_trial
 
@@ -826,9 +963,9 @@ contains
     nodes = -1
     select type(state)
     type is(displacement_qnm_survey_state)
-      if (.not. allocated(state%ray_basis)) return
+      if (.not. allocated(state%selected%ray_basis)) return
       do ray = 1, size(nodes)
-        profile = matmul(state%ray_basis(:,:,ray), vector)
+        profile = matmul(state%selected%ray_basis(:,:,ray), vector)
         amplitude = maxval(abs(profile))
         if (amplitude > tiny(1._wp)) nodes(ray) = sign_changes(real(profile,wp)/amplitude)
       end do
