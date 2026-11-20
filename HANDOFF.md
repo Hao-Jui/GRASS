@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-20 — dispatch: orthogonal radial basis lane (Codex sol xhigh) on dev 06c8805
+
+Brief ~/.celephais/briefs/brief_m0_orthobasis_sol_20261120.md (with rulings on
+three acceptance concerns), session 01a1fa47, worktree qnm_alg2 detached at
+06c8805, log ~/.celephais/logs/m0_orthobasis_sol_20261120_t2.{log,last.md}.
+Rulings: survey-settings defaults not changed in this lane (scratch
+instrumentation only); saved m=0 coefficient files get a basis tag, untagged
+files refused unless a tracked file or test needs conversion. Nothing
+measured yet.
+
 ## 2026-11-20 — LANDED on dev b6af5c6: m=0 QNM band survey (`survey_qnm_band`), sampled S(omega) model, coefficient form; 401x8 survey 254 s (budget 60 s not met)
 
 Squash of lane commits b3ef727..0ac0d8d (Codex sol, session 01a1fa26,
