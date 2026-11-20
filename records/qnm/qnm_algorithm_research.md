@@ -391,7 +391,7 @@ count at n_mu = 8.
 
 - cond(G) = 1.2e14 for the (8, 1) trial set: the Gram matrix of the trials is at the edge of double precision.
   Production is safe only because it uses QZ on the pencil.
-- Muller needed 12 iterations (16 evaluations) at axis 0.84 from a start 1e-3 wide round a seed 2e-6 from the root,
+- Muller needed 12 iterations (16 evaluations) at axis 0.84 from a start 1e-3 wide round a seed 1e-4 (relative) from the root,
   against 2 iterations nonrotating: with |Im omega| ~ 2e-6 the 1e-10 relative stop is below the stagnation floor
   of the imaginary part.
 
@@ -399,7 +399,7 @@ count at n_mu = 8.
 
 | job class | size | wall | peak RSS |
 |---|---|---|---|
-| scratch build (library + driver), `-j 2` | — | about 3 min | not recorded |
+| scratch build (library + driver), `-j 2` | — | not recorded | not recorded |
 | struct (M1, M2), four runs | 201x6 | 6.1-6.4 s each | 1.80-1.81 GB |
 | lu (M3) | 201x8; 401x8 (x2) | 6.5 s; 13.3 s | 1.75 GB; 3.49 GB |
 | lu (M3), displacement axis 0.80 | 201x8 | 6.3 s | 1.76 GB |
