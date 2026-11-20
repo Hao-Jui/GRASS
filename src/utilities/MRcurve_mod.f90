@@ -24,7 +24,7 @@ subroutine MRcurve
   rho0 = n0_at_h(h_center); mass_prev = mass
   r_ratio  = 1._wp
 
-  it = 0; output = .true.; if (ascending) h_center = h_center / 1.005_wp
+  it = 0; output = .false.; if (ascending) h_center = h_center / 1.005_wp
   write(*,"(A5,7A15)") "Iter", "rhoB", "ADM mass", "MoI", "Love", "Q bar", "varphi", "Donut"
   do while (rho0*MB > 5.e13_wp .and. r_circ/1e5_wp < 3.e1)
     mass_prev = mass
