@@ -1,5 +1,33 @@
 # Development handoff
 
+## 2026-11-20 — owner: 8 survey windows (224970d); GH status on its own line (b0da33b); Quasi-radial block always on for final models — lane dispatched; layout lane stop ruled
+
+- Default `windows` 12 -> 8 (qnm_mode_mod.f90), owner "Use 8". Dispatcher [M]:
+  scratch build of dev + the change; test_qnm_band_survey 65.8 s and
+  test_qnm_sampled_roots 400.7 s pass (machine shared).
+- Final printout: "Geroch-Hansen moments" header, status on the next line
+  (miscellaneous_mod.f90). Owner's example ended in ")" — treated as a
+  leftover and dropped (dispatcher reading). Compile-checked; no test parses
+  that line (tests/check_regression.sh matches "label = value" lines only).
+- Owner: add a "Quasi-radial mode" block with F and H overtones below 15 kHz.
+  Answers to three questions: ALWAYS ON for final models (no switch); labels
+  by equal node counts on the polar and equatorial rays (others as a count);
+  frequency AND imaginary part with a not-converged note. Brief
+  ~/.celephais/briefs/brief_quasiradial_block_sol_20261120.md, Codex sol
+  session 01a1fb36, worktree qnm_speed. Known cost: ~91-107 s nonrotating,
+  ~230 s at axis 0.80 per final model at 401x8, so every full-model CI row
+  and every MRcurve point pays it; a row exceeding its timeout is a
+  registered stop.
+- Layout lane (Opus) STOP P1: moving `shifted_jacobi_sequence` to
+  spectral_hub_mod changes last digits of the m=0 trials (gfortran specialises
+  the private copy differently: constprop clone vs general body), and
+  test_displacement_qnm's Cowling start then returns NaN. Ruling
+  (dispatcher): recurrence stays private in src/perturbation/
+  trial_functions_mod.f90 — the one deviation from the agreed layout; public
+  recurrence in spectral_hub_mod is an owner option that needs an m=0 re-pin.
+  Open item recorded by the lane, not fixed: the Cowling start is fragile to
+  last-digit changes.
+
 ## 2026-11-20 — LANDED on dev 83c78b1: survey speed step 2 (degree-6 stop, tail_limit 1e-4); nonrotating 168 -> 107 s, axis 0.80 299 -> 238 s; fewer windows gain little
 
 Squash of lane commit 05d941a (Codex sol, session 01a1fad5, worktree
