@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-20 — dispatch: diagnosis of the two robustness failures (axis 0.80 refusals, SLy_SR pencil gap) to Codex sol
+
+Owner funded. Brief ~/.celephais/briefs/brief_qnm_survey_robust_diag_sol_20261120.md,
+session 01a1f77f, worktree qnm_alg2 from 1643c30, record to come
+records/qnm/qnm_survey_robustness_2.md, log
+~/.celephais/logs/qnm_survey_robust_diag_sol_20261120_t2.{log,last.md}.
+Measurement only, 401x8, budget 3 h. Part A: noise floor at axis 0.80 for trial
+sets (7,2), (5,3), (5,2); one survey rerun with the lowest-floor set and the
+tolerance from its floor; seeded F fallback; seeded unstable F pair. Part B:
+inputs of pencil vs closure on a table (code reading); F from both at 201 and
+401, pencil at 801. Nothing measured yet.
+
 ## 2026-11-20 — 401x8 survey robustness (rule R): NOT robust. Passes nonrotating (unstable side, 1.4 Msun model) and axis 0.99; FAILS axis 0.80 (F never certified, 17-18 windows incomplete) and SLy_SR frequency agreement (1.1-3.6 % off the radial pencil)
 
 Lane Codex sol (session 01a1f77f), worktree qnm_alg2 1643c30 (six record-only
