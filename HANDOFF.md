@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-20 — OWNER RULING: production resolution of the m=0 general-omega solver is 401x8; robustness first, then optimise (remove redundant computation, exploit the mathematical structure)
+
+Supersedes the open question "grid of the solution_properties call" in the
+entry below: 201x6 meeting the 1 min budget (45.7 s) is NOT the route. Order
+of work: (1) the survey must be robust at 401x8 (finds F and the overtones to
+15 kHz, certified, on nonrotating and rotating models, stable and unstable
+side) before any further speed work; (2) then cost at 401x8 (now 218-332 s
+predicted for 152 evaluations; budget 1 min per final model). In flight: one
+401x8 band survey with (12,0) radial trials under the noise-aware rule
+(Codex sol lane, text ~/.celephais/briefs/qnm_survey_diag_t3.md); no result
+yet. Robustness criteria are not yet ruled; dispatcher proposes them after
+that run returns.
+
+
 ## 2026-11-20 — Survey-count diagnosis (Codex sol, worktree qnm_alg2 4c6c4b8): band survey to 15 kHz at 201x6 now 152 evaluations, 45.7 s (within the 1 min budget) with a noise-aware rule; 401x8 predicted 218-332 s; near-zero singularities of S are exterior discretisation artefacts
 
 Brief brief_qnm_survey_diagnosis_sol_20261119.md; record (worktree)
