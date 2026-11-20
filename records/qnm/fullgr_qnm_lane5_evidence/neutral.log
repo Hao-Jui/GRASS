@@ -1,0 +1,539 @@
+
+=== g6_neutral_1 ===
+&f_mode_test
+ SDIV=401, MDIV=21, j_max=3, k_max=1, m_mode=2, epsilon_bar=0.323860694, axis_ratio=0.68000000000000, do_shoot=.false.,
+ mode_file='build/lane5/g6_neutral_1.dat',
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:41:15-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/physical_f_mode_driver build/lane5/g6_neutral_1.nml
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+
+ Off-loading data ...   took     0.050924 [s]
+  ====================================
+               Converged
+     Central rho =   1.590411807E+15  g/cm^3   1.181026367E-03
+  Central energy =   2.000000000E+15    g/cm^3
+     Axial ratio =   6.800000000E-01
+   Central Omega =    1144.639024041  Hz
+   Equator Omega =    1144.639024041  Hz
+    Kepler Omega =    1395.817445019  Hz
+        ADM Mass =       1.846157222 M_o
+   Baryonic Mass =       2.027138502 M_o ( binding =  -1.809812793E-01 )
+   Ang. Momentum =       1.825898934   ( chi = 0.5357 )
+     Slow rot. I =       9.345719430
+             T/W =       0.074269463
+         Coord R =      11.670388675  km
+         Areal R =      14.644140512  km
+
+ Geroch-Hansen moments (status: 0 | 32 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -7.978987873E-01
+       GH S3/M^4 =  -8.866133712E-01
+       GH M4/M^5 =   1.958123096E+00
+    GH M2 spread =   2.242552103E-05
+    GH S3 spread =   4.278615558E-05
+    GH M4 spread =   8.071609021E-05
+     GH asym M/M =   9.998790169E-01
+   GH asym J/M^2 =   5.357691383E-01
+       GH B0/M^2 =  -2.078121768E-01
+       GH B2/M^4 =   6.769995753E-02
+     GH nu20/M^3 =   7.417358025E-01
+     GH nu40/M^5 =  -1.809627824E+00
+  GH omega30/M^4 =  -5.549627390E-01
+
+ In code unit:
+   h_c   4.154628778E-01   r_e   3.180243117E-01   Fmax   0.000000000E+00   Omega_e   2.799709905E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+
+Elapsed time [s]:     0.0882
+           Ham L2:     5.3543092956391536E-04
+
+PHYSICAL_STATUS 0 SF gauge73+88 two-field candidate; identify branch by benchmark and continuation
+PHYSICAL_RESULT    3.238606940035765E-01   6.800000000000000E-01   3.542556909809031E-01   7.426946312753502E-02   1.420559118538755E+01   1.211603731863355E-01   3.063115012072913E-14   1.958446418894824E-01   3.063199079144899E-02
+PHYSICAL_LOCAL normalization, Euler:    1.436875712594607E-15   1.954803795659202E-15
+EINSTEIN_DEFECT    1.31414E-11   7.65371E-14   1.19930E+00   2.74304E+00   7.65468E-14   2.04784E+00   5.14954E-01   4.30581E-01   1.19930E+00   5.14954E-01   1.82797E+00   2.74704E-01   2.74304E+00   4.30581E-01   2.74704E-01   1.56664E+00
+COEFFICIENTS    3.189503569E+01   -6.362582222E+01    1.134296233E+02   -4.746372753E+01   -1.089842624E+00   -4.652400124E+00    9.554289205E+00   -9.196268564E+00
+CANDIDATE_VALUES    1.420559119E+01   -3.324159957E+02   -4.205088444E+01   -6.199811021E+01   -1.165701971E+02   -1.885704648E+02
+CANDIDATE_OVERLAPS    9.832214326E-01    4.387128738E-02    1.431801235E-01    4.483824513E-02    1.420443425E-01    5.938571248E-02
+        1.91 real         1.68 user         0.07 sys
+           215351296  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14531  page reclaims
+                  42  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  17  voluntary context switches
+                 359  involuntary context switches
+         33159077708  instructions retired
+          6896625713  cycles elapsed
+           206013040  peak memory footprint
+MEASURE exit=0 signal=- wall_s=2.04 watched_peak_kib=210432 swapouts_delta=0 reason=-
+
+=== g6_neutral_2 ===
+&f_mode_test
+ SDIV=401, MDIV=21, j_max=3, k_max=1, m_mode=2, epsilon_bar=0.323860694, axis_ratio=0.70000000000000, do_shoot=.false.,
+ mode_file='build/lane5/g6_neutral_2.dat',
+ reference_coefficients=31.89503569,-63.62582222,113.4296233,-47.46372753,-1.089842624,-4.652400124,9.554289205,-9.196268564,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:41:17-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/physical_f_mode_driver build/lane5/g6_neutral_2.nml
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+
+ Off-loading data ...   took     0.050154 [s]
+  ====================================
+               Converged
+     Central rho =   1.590411807E+15  g/cm^3   1.181026367E-03
+  Central energy =   2.000000000E+15    g/cm^3
+     Axial ratio =   7.000000000E-01
+   Central Omega =    1122.506405135  Hz
+   Equator Omega =    1122.506405135  Hz
+    Kepler Omega =    1429.045699943  Hz
+        ADM Mass =       1.832781194 M_o
+   Baryonic Mass =       2.012304340 M_o ( binding =  -1.795231465E-01 )
+   Ang. Momentum =       1.750862337   ( chi = 0.5212 )
+     Slow rot. I =       9.219868682
+             T/W =       0.070535512
+         Coord R =      11.426057198  km
+         Areal R =      14.377684170  km
+
+ Geroch-Hansen moments (status: 0 | 32 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -7.600503450E-01
+       GH S3/M^4 =  -8.173231742E-01
+       GH M4/M^5 =   1.755609395E+00
+    GH M2 spread =   2.166418628E-05
+    GH S3 spread =   4.018058584E-05
+    GH M4 spread =   7.389801666E-05
+     GH asym M/M =   9.998663567E-01
+   GH asym J/M^2 =   5.212632326E-01
+       GH B0/M^2 =  -2.102268604E-01
+       GH B2/M^4 =   6.600872132E-02
+     GH nu20/M^3 =   7.071156570E-01
+     GH nu40/M^5 =  -1.622605169E+00
+  GH omega30/M^4 =  -5.117662025E-01
+
+ In code unit:
+   h_c   4.154628778E-01   r_e   3.113661487E-01   Fmax   0.000000000E+00   Omega_e   2.688093601E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+
+Elapsed time [s]:     0.0869
+           Ham L2:     5.6933972879927059E-04
+
+PHYSICAL_STATUS 0 SF gauge73+88 two-field candidate; identify branch by benchmark and continuation
+PHYSICAL_RESULT    3.238606940035765E-01   7.000000000000000E-01   3.474058404697454E-01   7.053551186490015E-02   2.078507535278072E+00   1.478464996902469E-02   2.454800804725811E-14   6.738614407413182E-02   1.010462038963275E-02
+PHYSICAL_LOCAL normalization, Euler:    1.231988141206441E-15   2.167249435184995E-15
+EINSTEIN_DEFECT    1.34684E-11   9.91573E-14   1.16509E+00   1.92892E+00   9.91350E-14   1.61483E+00   4.48506E-01   3.27524E-01   1.16509E+00   4.48506E-01   1.42044E+00   2.99663E-01   1.92892E+00   3.27524E-01   2.99663E-01   1.44438E+00
+COEFFICIENTS    4.094103970E+01   -9.153638108E+01    1.399659643E+02   -6.420605198E+01   -3.202809344E-01   -1.027136007E+01    2.154023824E+01   -1.475733639E+01
+CANDIDATE_VALUES   -3.556133453E+02    2.078507535E+00   -5.022493149E+01   -6.702913292E+01   -1.307891067E+02   -1.997410998E+02
+CANDIDATE_OVERLAPS    1.882735992E-02    9.907447635E-01    9.309666959E-02    1.639424940E-02    3.182543144E-02    2.735554457E-02
+        1.76 real         1.68 user         0.07 sys
+           215384064  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14568  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+                 312  involuntary context switches
+         33148980590  instructions retired
+          6899691604  cycles elapsed
+           206045808  peak memory footprint
+MEASURE exit=0 signal=- wall_s=2.04 watched_peak_kib=65840 swapouts_delta=0 reason=-
+
+=== g6_neutral_3 ===
+&f_mode_test
+ SDIV=401, MDIV=21, j_max=3, k_max=1, m_mode=2, epsilon_bar=0.323860694, axis_ratio=0.66000000000000, do_shoot=.false.,
+ mode_file='build/lane5/g6_neutral_3.dat',
+ reference_coefficients=31.89503569,-63.62582222,113.4296233,-47.46372753,-1.089842624,-4.652400124,9.554289205,-9.196268564,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:41:20-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/physical_f_mode_driver build/lane5/g6_neutral_3.nml
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+
+ Off-loading data ...   took     0.048924 [s]
+  ====================================
+               Converged
+     Central rho =   1.590411807E+15  g/cm^3   1.181026367E-03
+  Central energy =   2.000000000E+15    g/cm^3
+     Axial ratio =   6.600000000E-01
+   Central Omega =    1164.191034096  Hz
+   Equator Omega =    1164.191034096  Hz
+    Kepler Omega =    1361.192364831  Hz
+        ADM Mass =       1.851408976 M_o
+   Baryonic Mass =       2.032024362 M_o ( binding =  -1.806153855E-01 )
+   Ang. Momentum =       1.883719021   ( chi = 0.5496 )
+     Slow rot. I =       9.519641464
+             T/W =       0.077745144
+         Coord R =      11.930781699  km
+         Areal R =      14.917024772  km
+
+ Geroch-Hansen moments (status: 0 | 32 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -8.376119076E-01
+       GH S3/M^4 =  -9.613726035E-01
+       GH M4/M^5 =   2.184756993E+00
+    GH M2 spread =   2.318278502E-05
+    GH S3 spread =   4.548231195E-05
+    GH M4 spread =   8.762046863E-05
+     GH asym M/M =   1.001221233E+00
+   GH asym J/M^2 =   5.509528345E-01
+       GH B0/M^2 =  -2.063962481E-01
+       GH B2/M^4 =   6.972477871E-02
+     GH nu20/M^3 =   7.785869242E-01
+     GH nu40/M^5 =  -2.020601889E+00
+  GH omega30/M^4 =  -6.019386899E-01
+
+ In code unit:
+   h_c   4.154628778E-01   r_e   3.251201604E-01   Fmax   0.000000000E+00   Omega_e   2.911067764E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+
+Elapsed time [s]:     0.0796
+           Ham L2:     2.0155150036833910E-01
+
+PHYSICAL_STATUS 0 SF gauge73+88 two-field candidate; identify branch by benchmark and continuation
+PHYSICAL_RESULT    3.238606940035765E-01   6.600000000000000E-01   3.603068657936914E-01   7.774514406628451E-02   3.510640407775130E+01   1.827815411714209E-01   3.745693241560019E-14   4.225733932999866E-01   5.359810078761788E-02
+PHYSICAL_LOCAL normalization, Euler:    1.591507265723873E-15   1.796248320197194E-15
+EINSTEIN_DEFECT    1.33841E-11   5.96856E-14   1.38642E+00   3.92734E+00   5.97096E-14   2.60112E+00   5.89367E-01   5.89587E-01   1.38642E+00   5.89367E-01   2.36240E+00   2.43418E-01   3.92734E+00   5.89587E-01   2.43418E-01   1.69123E+00
+COEFFICIENTS    2.278312147E+01   -4.914098940E+01    1.142583245E+02   -4.181205910E+01   -2.174612573E+00    7.451278886E-01    4.937341957E+00   -1.390812012E+01
+CANDIDATE_VALUES   -3.239413640E+02    3.510640408E+01   -1.795582694E+02   -3.374292764E+01   -1.007062908E+02   -5.797431925E+01
+CANDIDATE_OVERLAPS    1.653559737E-02    9.816605528E-01    5.776938318E-02    2.080660543E-01    1.071202056E-01    3.782775531E-02
+        1.75 real         1.67 user         0.06 sys
+           215400448  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14569  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 326  involuntary context switches
+         33055244198  instructions retired
+          6842836641  cycles elapsed
+           206062192  peak memory footprint
+MEASURE exit=0 signal=- wall_s=2.04 watched_peak_kib=65920 swapouts_delta=0 reason=-
+
+=== g6_neutral_4 ===
+&f_mode_test
+ SDIV=401, MDIV=21, j_max=3, k_max=1, m_mode=2, epsilon_bar=0.323860694, axis_ratio=0.72000000000000, do_shoot=.false.,
+ mode_file='build/lane5/g6_neutral_4.dat',
+ reference_coefficients=40.9410397,-91.53638108,139.9659643,-64.20605198,-0.3202809344,-10.27136007,21.54023824,-14.75733639,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:41:22-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/physical_f_mode_driver build/lane5/g6_neutral_4.nml
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+
+ Off-loading data ...   took     0.048912 [s]
+  ====================================
+               Converged
+     Central rho =   1.590411807E+15  g/cm^3   1.181026367E-03
+  Central energy =   2.000000000E+15    g/cm^3
+     Axial ratio =   7.200000000E-01
+   Central Omega =    1096.877583049  Hz
+   Equator Omega =    1096.877583049  Hz
+    Kepler Omega =    1460.101515661  Hz
+        ADM Mass =       1.818425848 M_o
+   Baryonic Mass =       1.996369786 M_o ( binding =  -1.779439381E-01 )
+   Ang. Momentum =       1.670533586   ( chi = 0.5052 )
+     Slow rot. I =       9.097971207
+             T/W =       0.066480603
+         Coord R =      11.204830838  km
+         Areal R =      14.131803267  km
+
+ Geroch-Hansen moments (status: 0 | 32 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -7.195027108E-01
+       GH S3/M^4 =  -7.464841224E-01
+       GH M4/M^5 =   1.557074107E+00
+    GH M2 spread =   2.074248508E-05
+    GH S3 spread =   3.730232901E-05
+    GH M4 spread =   6.662982626E-05
+     GH asym M/M =   9.998940210E-01
+   GH asym J/M^2 =   5.052596692E-01
+       GH B0/M^2 =  -2.128183775E-01
+       GH B2/M^4 =   6.399578515E-02
+     GH nu20/M^3 =   6.700031094E-01
+     GH nu40/M^5 =  -1.439579513E+00
+  GH omega30/M^4 =  -4.676407180E-01
+
+ In code unit:
+   h_c   4.154628778E-01   r_e   3.053376125E-01   Fmax   0.000000000E+00   Omega_e   2.575862227E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+
+Elapsed time [s]:     0.0807
+           Ham L2:     5.2522022208262569E-04
+
+PHYSICAL_STATUS 0 SF gauge73+88 two-field candidate; identify branch by benchmark and continuation
+PHYSICAL_RESULT    3.238606940035765E-01   7.200000000000000E-01   3.394739458845571E-01   6.648060347797323E-02  -6.043353101215550E+00   2.020098202124004E-02   2.137874861837902E-14   8.637550129303785E-02   4.805976161082870E-02
+PHYSICAL_LOCAL normalization, Euler:    1.157342587390431E-15   2.087841570702196E-15
+EINSTEIN_DEFECT    1.47578E-11   1.42609E-13   1.24365E+00   1.61853E+00   1.42607E-13   1.33201E+00   3.99860E-01   2.93552E-01   1.24365E+00   3.99860E-01   1.16263E+00   3.13668E-01   1.61853E+00   2.93552E-01   3.13668E-01   1.34270E+00
+COEFFICIENTS    4.840835781E+01   -1.174902447E+02    1.660614380E+02   -7.745018602E+01    2.419873493E-01   -1.426295765E+01    3.037297585E+01   -1.936931464E+01
+CANDIDATE_VALUES   -3.857189778E+02   -6.043353101E+00   -5.881894533E+01   -7.309841429E+01   -1.452228890E+02   -2.146797111E+02
+CANDIDATE_OVERLAPS    1.001696421E-02    9.950662675E-01    7.029172915E-02    1.552490609E-02    1.497503357E-02    1.498684279E-02
+        1.73 real         1.66 user         0.06 sys
+           215351296  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14566  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                 303  involuntary context switches
+         33066506034  instructions retired
+          6794163486  cycles elapsed
+           206013040  peak memory footprint
+MEASURE exit=0 signal=- wall_s=2.04 watched_peak_kib=65872 swapouts_delta=0 reason=-
+
+=== g6_neutral_5 ===
+&f_mode_test
+ SDIV=401, MDIV=21, j_max=3, k_max=1, m_mode=2, epsilon_bar=0.323860694, axis_ratio=0.70511830386732, do_shoot=.false.,
+ mode_file='build/lane5/g6_neutral_5.dat',
+ reference_coefficients=40.9410397,-91.53638108,139.9659643,-64.20605198,-0.3202809344,-10.27136007,21.54023824,-14.75733639,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:41:24-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/physical_f_mode_driver build/lane5/g6_neutral_5.nml
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+
+ Off-loading data ...   took     0.050099 [s]
+  ====================================
+               Converged
+     Central rho =   1.590411807E+15  g/cm^3   1.181026367E-03
+  Central energy =   2.000000000E+15    g/cm^3
+     Axial ratio =   7.051183039E-01
+   Central Omega =    1116.296817534  Hz
+   Equator Omega =    1116.296817534  Hz
+    Kepler Omega =    1437.206976751  Hz
+        ADM Mass =       1.829111328 M_o
+   Baryonic Mass =       2.008229209 M_o ( binding =  -1.791178816E-01 )
+   Ang. Momentum =       1.730659076   ( chi = 0.5173 )
+     Slow rot. I =       9.188790943
+             T/W =       0.069526702
+         Coord R =      11.367225624  km
+         Areal R =      14.312724595  km
+
+ Geroch-Hansen moments (status: 0 | 32 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -7.499768008E-01
+       GH S3/M^4 =  -7.993708068E-01
+       GH M4/M^5 =   1.704251556E+00
+    GH M2 spread =   2.144537808E-05
+    GH S3 spread =   3.947259664E-05
+    GH M4 spread =   7.117152073E-05
+     GH asym M/M =   9.998969679E-01
+   GH asym J/M^2 =   5.173503429E-01
+       GH B0/M^2 =  -2.108829762E-01
+       GH B2/M^4 =   6.553042065E-02
+     GH nu20/M^3 =   6.978948203E-01
+     GH nu40/M^5 =  -1.575204376E+00
+  GH omega30/M^4 =  -5.005769829E-01
+
+ In code unit:
+   h_c   4.154628778E-01   r_e   3.097629570E-01   Fmax   0.000000000E+00   Omega_e   2.659459202E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+
+Elapsed time [s]:     0.0828
+           Ham L2:     4.7528941177648666E-04
+
+PHYSICAL_STATUS 0 SF gauge73+88 two-field candidate; identify branch by benchmark and continuation
+PHYSICAL_RESULT    3.238606940035765E-01   7.051183038673200E-01   3.454840278283763E-01   6.952670219127556E-02  -8.367346352507161E-02   4.924174402074480E-04   2.463607556322011E-14   6.007684252779713E-02   1.717517303611424E-02
+PHYSICAL_LOCAL normalization, Euler:    1.245386493700077E-15   2.003547318862347E-15
+EINSTEIN_DEFECT    1.39614E-11   1.12788E-13   1.16871E+00   1.80972E+00   1.12788E-13   1.54033E+00   4.35826E-01   3.14467E-01   1.16871E+00   4.35826E-01   1.35111E+00   3.02815E-01   1.80972E+00   3.14467E-01   3.02815E-01   1.41769E+00
+COEFFICIENTS    4.288758599E+01   -9.807948703E+01    1.464131666E+02   -6.766601555E+01   -1.544205964E-01   -1.138746271E+01    2.399031009E+01   -1.600705998E+01
+CANDIDATE_VALUES   -3.626238837E+02   -8.367346353E-02   -5.232436214E+01   -6.844827315E+01   -1.343940781E+02   -2.030735305E+02
+CANDIDATE_OVERLAPS    1.969468149E-03    9.996323526E-01    2.479532418E-03    7.731280654E-03    8.261959399E-03    6.095339613E-03
+        1.79 real         1.70 user         0.08 sys
+           215351296  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14564  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+                1270  involuntary context switches
+         33097928544  instructions retired
+          6904360444  cycles elapsed
+           206013040  peak memory footprint
+MEASURE exit=0 signal=- wall_s=2.04 watched_peak_kib=65744 swapouts_delta=0 reason=-
+
+=== g6_neutral_6 ===
+&f_mode_test
+ SDIV=401, MDIV=21, j_max=3, k_max=1, m_mode=2, epsilon_bar=0.323860694, axis_ratio=0.70492023246988, do_shoot=.false.,
+ mode_file='build/lane5/g6_neutral_6.dat',
+ reference_coefficients=42.88758599,-98.07948703,146.4131666,-67.66601555,-0.1544205964,-11.38746271,23.99031009,-16.00705998,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:41:26-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/physical_f_mode_driver build/lane5/g6_neutral_6.nml
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+
+ Off-loading data ...   took     0.049950 [s]
+  ====================================
+               Converged
+     Central rho =   1.590411807E+15  g/cm^3   1.181026367E-03
+  Central energy =   2.000000000E+15    g/cm^3
+     Axial ratio =   7.049202325E-01
+   Central Omega =    1116.542675221  Hz
+   Equator Omega =    1116.542675221  Hz
+    Kepler Omega =    1436.894479989  Hz
+        ADM Mass =       1.829250117 M_o
+   Baryonic Mass =       2.008383071 M_o ( binding =  -1.791329546E-01 )
+   Ang. Momentum =       1.731442429   ( chi = 0.5174 )
+     Slow rot. I =       9.190006410
+             T/W =       0.069566240
+         Coord R =      11.369467678  km
+         Areal R =      14.315204539  km
+
+ Geroch-Hansen moments (status: 0 | 32 nodes, fit r/r_e=[10, 80], degree=3)
+       GH M2/M^3 =  -7.503730589E-01
+       GH S3/M^4 =  -8.000716323E-01
+       GH M4/M^5 =   1.706235964E+00
+    GH M2 spread =   2.145420909E-05
+    GH S3 spread =   3.950057120E-05
+    GH M4 spread =   7.091168785E-05
+     GH asym M/M =   9.998971511E-01
+   GH asym J/M^2 =   5.175060608E-01
+       GH B0/M^2 =  -2.108578150E-01
+       GH B2/M^4 =   6.554969190E-02
+     GH nu20/M^3 =   6.982574019E-01
+     GH nu40/M^5 =  -1.577034614E+00
+  GH omega30/M^4 =  -5.010135572E-01
+
+ In code unit:
+   h_c   4.154628778E-01   r_e   3.098240541E-01   Fmax   0.000000000E+00   Omega_e   2.660569595E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+
+Elapsed time [s]:     0.0834
+           Ham L2:     4.7353195935061779E-04
+
+PHYSICAL_STATUS 0 SF gauge73+88 two-field candidate; identify branch by benchmark and continuation
+PHYSICAL_RESULT    3.238606940035765E-01   7.049202324698800E-01   3.455601186160114E-01   6.956624030916773E-02  -2.727575441422769E-01   1.586052807367273E-03   2.379928767553184E-14   5.988328479112270E-02   1.747679087230664E-02
+PHYSICAL_LOCAL normalization, Euler:    1.231450568298026E-15   2.100600716395033E-15
+EINSTEIN_DEFECT    1.38807E-11   1.08926E-13   1.17944E+00   1.78634E+00   1.08957E-13   1.52376E+00   4.33319E-01   3.13103E-01   1.17944E+00   4.33319E-01   1.33587E+00   3.04782E-01   1.78634E+00   3.13103E-01   3.04782E-01   1.41678E+00
+COEFFICIENTS    4.303520971E+01   -9.869613448E+01    1.473070045E+02   -6.819270600E+01   -1.496395669E-01   -1.148996900E+01    2.426215498E+01   -1.619091164E+01
+CANDIDATE_VALUES   -3.625013315E+02   -2.727575441E-01   -5.232930449E+01   -6.839710414E+01   -1.343105428E+02   -2.030365996E+02
+CANDIDATE_OVERLAPS    2.281007713E-04    9.999991098E-01    1.786694159E-02    1.403973312E-02    1.585443064E-02    1.239483783E-02
+        1.75 real         1.67 user         0.06 sys
+           215384064  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14567  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+                 479  involuntary context switches
+         33077061367  instructions retired
+          6829886622  cycles elapsed
+           206045808  peak memory footprint
+MEASURE exit=0 signal=- wall_s=2.04 watched_peak_kib=65840 swapouts_delta=0 reason=-

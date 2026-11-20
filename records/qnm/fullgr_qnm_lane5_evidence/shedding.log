@@ -1,0 +1,932 @@
+
+=== shedding_1 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.96,0.94,0.91,0.88,0.84,0.8,0.76,0.72,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:05:34-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_1.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   9.600000000000000E-01
+PQNM_EQUILIBRIUM axis   0.9600  Omega_e   3.41925413E-01  Omega_e/Omega_K   2.5661E-01  T/|W|   9.4257E-03  M, areal R (code)   6.633388391E-02  3.319334015E-01  r_e   2.610828E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    9.600000000000000E-01   3.419254127739526E-01   2.566132322863402E-01   9.425686797393132E-03
+PQNM_EQUILIBRIUM_TARGET axis   9.399999999999999E-01
+PQNM_EQUILIBRIUM axis   0.9400  Omega_e   4.17802754E-01  Omega_e/Omega_K   3.1715E-01  T/|W|   1.4226E-02  M, areal R (code)   6.683606042E-02  3.351019913E-01  r_e   2.635635E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    9.399999999999999E-01   4.178027542309954E-01   3.171495046976232E-01   1.422560505852998E-02
+PQNM_EQUILIBRIUM_TARGET axis   9.100000000000000E-01
+PQNM_EQUILIBRIUM axis   0.9100  Omega_e   5.09285316E-01  Omega_e/Omega_K   3.9327E-01  T/|W|   2.1494E-02  M, areal R (code)   6.761945951E-02  3.401665099E-01  r_e   2.675632E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    9.100000000000000E-01   5.092853159760603E-01   3.932658588192682E-01   2.149369116201084E-02
+PQNM_EQUILIBRIUM_TARGET axis   8.800000000000000E-01
+PQNM_EQUILIBRIUM axis   0.8800  Omega_e   5.84591771E-01  Omega_e/Omega_K   4.5953E-01  T/|W|   2.8817E-02  M, areal R (code)   6.843807134E-02  3.456493610E-01  r_e   2.719449E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    8.800000000000000E-01   5.845917709149313E-01   4.595302337202952E-01   2.881721115372798E-02
+PQNM_EQUILIBRIUM_TARGET axis   8.400000000000000E-01
+PQNM_EQUILIBRIUM axis   0.8400  Omega_e   6.68414477E-01  Omega_e/Omega_K   5.3905E-01  T/|W|   3.8599E-02  M, areal R (code)   6.957988691E-02  3.537152082E-01  r_e   2.784958E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    8.400000000000000E-01   6.684144771985350E-01   5.390544978159739E-01   3.859883759057357E-02
+PQNM_EQUILIBRIUM_TARGET axis   8.000000000000000E-01
+PQNM_EQUILIBRIUM axis   0.8000  Omega_e   7.38131581E-01  Omega_e/Omega_K   6.1255E-01  T/|W|   4.8280E-02  M, areal R (code)   7.076808817E-02  3.628099753E-01  r_e   2.860433E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    8.000000000000000E-01   7.381315812181876E-01   6.125499616938197E-01   4.827989196292393E-02
+PQNM_EQUILIBRIUM_TARGET axis   7.600000000000000E-01
+PQNM_EQUILIBRIUM axis   0.7600  Omega_e   7.96199893E-01  Omega_e/Omega_K   6.8264E-01  T/|W|   5.7668E-02  M, areal R (code)   7.198048767E-02  3.731692395E-01  r_e   2.948647E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    7.600000000000000E-01   7.961998933416183E-01   6.826397469984330E-01   5.766845901750964E-02
+PQNM_EQUILIBRIUM_TARGET axis   7.200000000000000E-01
+PQNM_EQUILIBRIUM axis   0.7200  Omega_e   8.43594549E-01  Omega_e/Omega_K   7.5123E-01  T/|W|   6.6478E-02  M, areal R (code)   7.317675824E-02  3.851086904E-01  r_e   3.053436E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    7.200000000000000E-01   8.435945490200746E-01   7.512314835587836E-01   6.647785364988197E-02
+  potential_qnm: 0 passed, 0 failed
+        0.45 real         0.42 user         0.02 sys
+            16056320  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1212  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  21  involuntary context switches
+          5336396310  instructions retired
+          1863425361  cycles elapsed
+             9273800  peak memory footprint
+MEASURE exit=0 signal=- wall_s=1.03 watched_peak_kib=1280 swapouts_delta=0 reason=-
+
+=== shedding_2 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.68,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:05:35-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_2.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   6.800000000000000E-01
+PQNM_EQUILIBRIUM axis   0.6800  Omega_e   8.80343664E-01  Omega_e/Omega_K   8.2005E-01  T/|W|   7.4269E-02  M, areal R (code)   7.428730474E-02  3.990611798E-01  r_e   3.180247E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    6.800000000000000E-01   8.803436644500990E-01   8.200491091580735E-01   7.426929352379159E-02
+  potential_qnm: 0 passed, 0 failed
+        0.20 real         0.19 user         0.01 sys
+            15761408  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1195  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  11  involuntary context switches
+          1902568951  instructions retired
+           876765039  cycles elapsed
+             9224648  peak memory footprint
+MEASURE exit=0 signal=- wall_s=1.02 watched_peak_kib=1280 swapouts_delta=0 reason=-
+
+=== shedding_3 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.64,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:05:36-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_3.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   6.400000000000000E-01
+PQNM_EQUILIBRIUM axis   0.6400  Omega_e   9.05794083E-01  Omega_e/Omega_K   8.9115E-01  T/|W|   8.0383E-02  M, areal R (code)   7.519793477E-02  4.156452460E-01  r_e   3.337068E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    6.400000000000000E-01   9.057940829218032E-01   8.911489311140931E-01   8.038333389714458E-02
+  potential_qnm: 0 passed, 0 failed
+        0.20 real         0.19 user         0.01 sys
+            15777792  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1195  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                   5  involuntary context switches
+          1943814610  instructions retired
+           868395571  cycles elapsed
+             9257416  peak memory footprint
+MEASURE exit=0 signal=- wall_s=1.03 watched_peak_kib=1280 swapouts_delta=0 reason=-
+
+=== shedding_4 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:05:37-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_4.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   6.000000000000000E-01
+PQNM_EQUILIBRIUM axis   0.6000  Omega_e   9.18633147E-01  Omega_e/Omega_K   9.6729E-01  T/|W|   8.3828E-02  M, areal R (code)   7.572896103E-02  4.357490617E-01  r_e   3.535457E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    6.000000000000000E-01   9.186331466411574E-01   9.672896221014486E-01   8.382762208821692E-02
+  potential_qnm: 0 passed, 0 failed
+        0.21 real         0.20 user         0.01 sys
+            15761408  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1194  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  14  involuntary context switches
+          2039996181  instructions retired
+           899649969  cycles elapsed
+             9224648  peak memory footprint
+MEASURE exit=0 signal=- wall_s=1.03 watched_peak_kib=1264 swapouts_delta=0 reason=-
+
+=== shedding_5 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.56,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:05:38-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_5.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   5.600000000000001E-01
+PQNM_EQUILIBRIUM axis   0.5600  Omega_e   9.16998101E-01  Omega_e/Omega_K   1.0519E+00  T/|W|   8.3368E-02  M, areal R (code)   7.565675089E-02  4.606686012E-01  r_e   3.791347E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    5.600000000000001E-01   9.169981006071979E-01   1.051922184056957E+00   8.336784592746359E-02
+  potential_qnm: 0 passed, 0 failed
+        0.21 real         0.20 user         0.01 sys
+            15777792  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1195  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  12  involuntary context switches
+          2024729262  instructions retired
+           907728119  cycles elapsed
+             9241056  peak memory footprint
+MEASURE exit=0 signal=- wall_s=1.03 watched_peak_kib=1296 swapouts_delta=0 reason=-
+
+=== shedding_6 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.58,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:05:39-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_6.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   5.800000000000000E-01
+ERROR STOP brent_core: failed to bracket root
+
+Error termination. Backtrace:
+#0  0x102ba2103
+#1  0x102ba2cd7
+#2  0x102ba3f13
+#3  0x10270a853
+#4  0x1026e9543
+#5  0x1026ec567
+#6  0x10272553b
+#7  0x1026e2117
+#8  0x1026e5f7f
+#9  0x102772aff
+        0.22 real         0.19 user         0.01 sys
+            16531456  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1244  page reclaims
+                  55  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  54  voluntary context switches
+                  26  involuntary context switches
+          1976519120  instructions retired
+           899153757  cycles elapsed
+             9257416  peak memory footprint
+MEASURE exit=1 signal=- wall_s=1.03 watched_peak_kib=1296 swapouts_delta=0 reason=-
+
+=== shedding_1 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.96,0.94,0.91,0.88,0.84,0.8,0.76,0.72,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:06:28-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_1.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   9.600000000000000E-01
+PQNM_EQUILIBRIUM axis   0.9600  Omega_e   3.41925413E-01  Omega_e/Omega_K   2.5661E-01  T/|W|   9.4257E-03  M, areal R (code)   6.633388391E-02  3.319334015E-01  r_e   2.610828E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    9.600000000000000E-01   3.419254127739526E-01   2.566132322863402E-01   9.425686797393132E-03
+PQNM_EQUILIBRIUM_TARGET axis   9.399999999999999E-01
+PQNM_EQUILIBRIUM axis   0.9400  Omega_e   4.17802754E-01  Omega_e/Omega_K   3.1715E-01  T/|W|   1.4226E-02  M, areal R (code)   6.683606042E-02  3.351019913E-01  r_e   2.635635E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    9.399999999999999E-01   4.178027542309954E-01   3.171495046976232E-01   1.422560505852998E-02
+PQNM_EQUILIBRIUM_TARGET axis   9.100000000000000E-01
+PQNM_EQUILIBRIUM axis   0.9100  Omega_e   5.09285316E-01  Omega_e/Omega_K   3.9327E-01  T/|W|   2.1494E-02  M, areal R (code)   6.761945951E-02  3.401665099E-01  r_e   2.675632E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    9.100000000000000E-01   5.092853159760603E-01   3.932658588192682E-01   2.149369116201084E-02
+PQNM_EQUILIBRIUM_TARGET axis   8.800000000000000E-01
+PQNM_EQUILIBRIUM axis   0.8800  Omega_e   5.84591771E-01  Omega_e/Omega_K   4.5953E-01  T/|W|   2.8817E-02  M, areal R (code)   6.843807134E-02  3.456493610E-01  r_e   2.719449E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    8.800000000000000E-01   5.845917709149313E-01   4.595302337202952E-01   2.881721115372798E-02
+PQNM_EQUILIBRIUM_TARGET axis   8.400000000000000E-01
+PQNM_EQUILIBRIUM axis   0.8400  Omega_e   6.68414477E-01  Omega_e/Omega_K   5.3905E-01  T/|W|   3.8599E-02  M, areal R (code)   6.957988691E-02  3.537152082E-01  r_e   2.784958E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    8.400000000000000E-01   6.684144771985350E-01   5.390544978159739E-01   3.859883759057357E-02
+PQNM_EQUILIBRIUM_TARGET axis   8.000000000000000E-01
+PQNM_EQUILIBRIUM axis   0.8000  Omega_e   7.38131581E-01  Omega_e/Omega_K   6.1255E-01  T/|W|   4.8280E-02  M, areal R (code)   7.076808817E-02  3.628099753E-01  r_e   2.860433E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    8.000000000000000E-01   7.381315812181876E-01   6.125499616938197E-01   4.827989196292393E-02
+PQNM_EQUILIBRIUM_TARGET axis   7.600000000000000E-01
+PQNM_EQUILIBRIUM axis   0.7600  Omega_e   7.96199893E-01  Omega_e/Omega_K   6.8264E-01  T/|W|   5.7668E-02  M, areal R (code)   7.198048767E-02  3.731692395E-01  r_e   2.948647E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    7.600000000000000E-01   7.961998933416183E-01   6.826397469984330E-01   5.766845901750964E-02
+PQNM_EQUILIBRIUM_TARGET axis   7.200000000000000E-01
+PQNM_EQUILIBRIUM axis   0.7200  Omega_e   8.43594549E-01  Omega_e/Omega_K   7.5123E-01  T/|W|   6.6478E-02  M, areal R (code)   7.317675824E-02  3.851086904E-01  r_e   3.053436E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    7.200000000000000E-01   8.435945490200746E-01   7.512314835587836E-01   6.647785364988197E-02
+  potential_qnm: 0 passed, 0 failed
+        0.46 real         0.43 user         0.03 sys
+            15974400  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1207  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                 224  involuntary context switches
+          5338519636  instructions retired
+          1910987755  cycles elapsed
+             9257416  peak memory footprint
+MEASURE exit=0 signal=- wall_s=1.02 watched_peak_kib=1312 swapouts_delta=0 reason=-
+
+=== shedding_2 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.68,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:06:29-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_2.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   6.800000000000000E-01
+PQNM_EQUILIBRIUM axis   0.6800  Omega_e   8.80343664E-01  Omega_e/Omega_K   8.2005E-01  T/|W|   7.4269E-02  M, areal R (code)   7.428730474E-02  3.990611798E-01  r_e   3.180247E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    6.800000000000000E-01   8.803436644500990E-01   8.200491091580735E-01   7.426929352379159E-02
+  potential_qnm: 0 passed, 0 failed
+        0.20 real         0.19 user         0.01 sys
+            15761408  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1194  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  15  involuntary context switches
+          1899831348  instructions retired
+           877191512  cycles elapsed
+             9257416  peak memory footprint
+MEASURE exit=0 signal=- wall_s=1.03 watched_peak_kib=1280 swapouts_delta=0 reason=-
+
+=== shedding_3 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.64,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:06:30-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_3.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   6.400000000000000E-01
+PQNM_EQUILIBRIUM axis   0.6400  Omega_e   9.05794083E-01  Omega_e/Omega_K   8.9115E-01  T/|W|   8.0383E-02  M, areal R (code)   7.519793477E-02  4.156452460E-01  r_e   3.337068E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    6.400000000000000E-01   9.057940829218032E-01   8.911489311140931E-01   8.038333389714458E-02
+  potential_qnm: 0 passed, 0 failed
+        0.20 real         0.19 user         0.01 sys
+            15777792  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1195  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  12  involuntary context switches
+          1940825659  instructions retired
+           884623956  cycles elapsed
+             9257416  peak memory footprint
+MEASURE exit=0 signal=- wall_s=1.03 watched_peak_kib=1296 swapouts_delta=0 reason=-
+
+=== shedding_4 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:06:31-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_4.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   6.000000000000000E-01
+PQNM_EQUILIBRIUM axis   0.6000  Omega_e   9.18633147E-01  Omega_e/Omega_K   9.6729E-01  T/|W|   8.3828E-02  M, areal R (code)   7.572896103E-02  4.357490617E-01  r_e   3.535457E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    6.000000000000000E-01   9.186331466411574E-01   9.672896221014486E-01   8.382762208821692E-02
+  potential_qnm: 0 passed, 0 failed
+        0.21 real         0.20 user         0.01 sys
+            15777792  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1195  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  12  involuntary context switches
+          2039838267  instructions retired
+           911468539  cycles elapsed
+             9273800  peak memory footprint
+MEASURE exit=0 signal=- wall_s=1.03 watched_peak_kib=1344 swapouts_delta=0 reason=-
+
+=== shedding_5 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.56,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:06:32-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_5.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   5.600000000000001E-01
+PQNM_EQUILIBRIUM axis   0.5600  Omega_e   9.16998101E-01  Omega_e/Omega_K   1.0519E+00  T/|W|   8.3368E-02  M, areal R (code)   7.565675089E-02  4.606686012E-01  r_e   3.791347E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    5.600000000000001E-01   9.169981006071979E-01   1.051922184056957E+00   8.336784592746359E-02
+  potential_qnm: 0 passed, 0 failed
+        0.22 real         0.21 user         0.01 sys
+            15826944  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1198  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                   9  involuntary context switches
+          2024902074  instructions retired
+           959532278  cycles elapsed
+             9273800  peak memory footprint
+MEASURE exit=0 signal=- wall_s=1.03 watched_peak_kib=1296 swapouts_delta=0 reason=-
+
+=== shedding_6 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.58,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:06:33-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_6.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   5.800000000000000E-01
+ERROR STOP brent_core: failed to bracket root
+
+Error termination. Backtrace:
+#0  0x100626103
+#1  0x100626cd7
+#2  0x100627f13
+#3  0x100132853
+#4  0x100111543
+#5  0x100114567
+#6  0x10014d53b
+#7  0x10010a117
+#8  0x10010df7f
+#9  0x10019aaff
+        0.21 real         0.19 user         0.01 sys
+            16564224  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1299  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  12  involuntary context switches
+          1964953141  instructions retired
+           894642092  cycles elapsed
+             9257416  peak memory footprint
+MEASURE exit=1 signal=- wall_s=1.03 watched_peak_kib=1296 swapouts_delta=0 reason=-
+
+=== shedding_7 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.59,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:06:42-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_7.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   5.900000000000000E-01
+ERROR STOP brent_core: failed to bracket root
+
+Error termination. Backtrace:
+#0  0x100942103
+#1  0x100942cd7
+#2  0x100943f13
+#3  0x100406853
+#4  0x1003e5543
+#5  0x1003e8567
+#6  0x10042153b
+#7  0x1003de117
+#8  0x1003e1f7f
+#9  0x10046eaff
+        0.21 real         0.19 user         0.01 sys
+            16498688  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1295  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  13  involuntary context switches
+          1949367896  instructions retired
+           898091940  cycles elapsed
+             9224648  peak memory footprint
+MEASURE exit=1 signal=- wall_s=1.02 watched_peak_kib=1328 swapouts_delta=0 reason=-
+
+=== shedding_8 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.595,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:06:43-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_8.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   5.950000000000000E-01
+PQNM_EQUILIBRIUM axis   0.5950  Omega_e   9.19269180E-01  Omega_e/Omega_K   9.7734E-01  T/|W|   8.4007E-02  M, areal R (code)   7.575695066E-02  4.385678331E-01  r_e   3.563914E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    5.950000000000000E-01   9.192691797333976E-01   9.773396816366553E-01   8.400707760005527E-02
+  potential_qnm: 0 passed, 0 failed
+        0.21 real         0.19 user         0.01 sys
+            15794176  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1196  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                   7  involuntary context switches
+          2040064646  instructions retired
+           901394286  cycles elapsed
+             9257416  peak memory footprint
+MEASURE exit=0 signal=- wall_s=1.03 watched_peak_kib=1344 swapouts_delta=0 reason=-
+
+=== shedding_9 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.5925,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:06:44-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_9.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   5.925000000000000E-01
+PQNM_EQUILIBRIUM axis   0.5925  Omega_e   9.19491645E-01  Omega_e/Omega_K   9.8242E-01  T/|W|   8.4073E-02  M, areal R (code)   7.576747997E-02  4.400067909E-01  r_e   3.578513E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    5.925000000000000E-01   9.194916451064623E-01   9.824156704206074E-01   8.407313142973430E-02
+  potential_qnm: 0 passed, 0 failed
+        0.21 real         0.20 user         0.01 sys
+            15826944  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1198  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  18  involuntary context switches
+          2023783671  instructions retired
+           907852454  cycles elapsed
+             9273800  peak memory footprint
+MEASURE exit=0 signal=- wall_s=1.03 watched_peak_kib=1280 swapouts_delta=0 reason=-
+
+=== shedding_10 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.59125,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:06:45-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_10.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   5.912500000000001E-01
+ERROR STOP brent_core: failed to bracket root
+
+Error termination. Backtrace:
+#0  0x1029aa103
+#1  0x1029aacd7
+#2  0x1029abf13
+#3  0x102476853
+#4  0x102455543
+#5  0x102458567
+#6  0x10249153b
+#7  0x10244e117
+#8  0x102451f7f
+#9  0x1024deaff
+        0.20 real         0.19 user         0.01 sys
+            16547840  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1298  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                  10  involuntary context switches
+          1964557375  instructions retired
+           887695775  cycles elapsed
+             9273800  peak memory footprint
+MEASURE exit=1 signal=- wall_s=1.03 watched_peak_kib=1296 swapouts_delta=0 reason=-
+
+=== shedding_11 ===
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12, background_energy=2.0e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ axis_ratios=0.96,0.94,0.91,0.88,0.84,0.80,0.76,0.72
+axis_ratios=0.591875,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+/
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T16:06:46-06:00
+COMMAND env OMP_NUM_THREADS\=1 VECLIB_MAXIMUM_THREADS\=1 OPENBLAS_NUM_THREADS\=1 MallocLargeCache\=0 GFORTRAN_UNBUFFERED_ALL\=1 /usr/bin/time -l build/tests/test_potential_qnm build/lane5/shedding_11.nml equilibrium
+vm.swapusage: total = 2048.00M  used = 1124.88M  free = 923.12M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode equilibrium
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   5.918750000000000E-01
+PQNM_EQUILIBRIUM axis   0.5919  Omega_e   9.19541471E-01  Omega_e/Omega_K   9.8369E-01  T/|W|   8.4087E-02  M, areal R (code)   7.576960870E-02  4.403686766E-01  r_e   3.582183E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    5.918750000000000E-01   9.195414708246118E-01   9.836878661441626E-01   8.408686263273564E-02
+  potential_qnm: 0 passed, 0 failed
+        0.21 real         0.19 user         0.01 sys
+            15794176  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1196  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                   7  involuntary context switches
+          2015573868  instructions retired
+           894816491  cycles elapsed
+             9257416  peak memory footprint
+MEASURE exit=0 signal=- wall_s=1.03 watched_peak_kib=1312 swapouts_delta=0 reason=-
