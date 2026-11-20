@@ -23,7 +23,7 @@ small eigen-solve (ZGGEV stall on the real Cowling pencil).
 Squash of lane commits 856b162..c56e5e8 (Codex sol xhigh, session 01a1faa2);
 merged tree identical to the lane tree, 6 files, no tracked blob > 1 MB.
 Record records/eos/sr_quadratic_gamma.md. Tables eos/SLy_SRq.dat
-(md5 a87d83b3...), eos/MPA1_SRq.dat (md5 ce6cc60a...), 1.3 MB each,
+(md5 ce6cc60a31ca995b20888d2f55ba76ce), eos/MPA1_SRq.dat (md5 a87d83b3b4a1fedbfa50861694f204f5; CORRECTED 2026-11-20: this entry and the commit message of 8cb76c2 had the two md5s swapped), 1.3 MB each,
 untracked (*.dat ignored), copied beside the owner's tables under new names;
 SLy_SR.dat / MPA1_SR.dat untouched and still reproduced byte for byte by the
 default arguments. Rebuild:
