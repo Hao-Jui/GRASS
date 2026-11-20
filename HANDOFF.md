@@ -1,5 +1,34 @@
 # Development handoff
 
+## 2026-11-20 — LANDED on dev b6af5c6: m=0 QNM band survey (`survey_qnm_band`), sampled S(omega) model, coefficient form; 401x8 survey 254 s (budget 60 s not met)
+
+Squash of lane commits b3ef727..0ac0d8d (Codex sol, session 01a1fa26,
+worktree qnm_alg2 rebased on 95a556a); merged tree identical to the lane tree
+(empty diff outside HANDOFF.md), 22 files, no blob > 1 MB. Record
+records/qnm/qnm_band_survey.md; earlier lane records
+(qnm_survey_diagnosis.md, qnm_survey_robustness{,_2,_3}.md,
+qnm_block_assembly_smodel_{2,3}.md) are now on dev. Lane's [M]:
+- Rebase: eight QNM rows pass (295.5 s); with the new options off no printed
+  root digit differs from dev (the earlier FMA-level difference did not
+  appear on the rebased tree).
+- `survey_qnm_band(state, prepare, evaluate, count_nodes, rotating, settings,
+  band, result, ray_limits)` in src/qnm/qnm_mode_mod.f90:764 with
+  `qnm_survey_settings` / `qnm_survey_result`; closure callbacks
+  prepare_survey_trial, evaluate_survey_trial, survey_node_counts in
+  displacement_qnm_mod; qnm_mode_mod does not use displacement_qnm_mod.
+  Seven routines added (searches and nearest bodies: record :45).
+- test_qnm_band_survey (19 checks, 105.7 s, 201x6, e_c 0.89164e15): F, H1,
+  H2 against independent shooting 2.598e-4, 1.395e-4, 1.217e-4 (bar 2e-3);
+  equals the scratch driver to 2.4e-15; forced tolerance flags a window and
+  returns no root; unit surface weight moves F by 5.7e-3.
+- Production size, once: 401x8 nonrotating e_c 2.0e15 selects (5,0), six
+  roots equal to the earlier run within 4.5e-15, 40+152 evaluations,
+  254.21 s, peak 2.644 GB.
+Not in this landing: `solution_properties` call, parameter-panel entries,
+any speed change. Not verified: rotating surveys through the landed routine
+(only through the scratch driver), imaginary-ray roots on tables.
+Next: orthogonal radial basis lane on this dev head, then the profile lane.
+
 ## 2026-11-20 — dispatch: band-survey landing lane (Codex sol); orthogonal radial basis funded, briefed, queued behind the landing
 
 Owner: "Land, then optimise"; "Fund orthogonal radial basis".
