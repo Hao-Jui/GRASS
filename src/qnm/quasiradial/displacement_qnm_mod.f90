@@ -12,7 +12,7 @@ module displacement_qnm_mod
   use toolkit_mod, only: interp
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
-    angular_derivative_matrices, solve_band_system
+    angular_derivative_matrices, solve_block_system, block_row
   use trial_functions_mod, only: make_trial_functions
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, local_maps, prepare_local_maps, &
     background_of
@@ -194,8 +194,9 @@ contains
     integer, intent(out), optional :: radial_nodes, ray_nodes, diagnostic_status
     type(stationary_point) :: point
     complex(wp), allocatable :: matter(:,:,:,:,:), solutions(:,:), u_values(:,:,:,:), S(:,:)
-    complex(wp), allocatable :: vector(:)
-    real(wp), allocatable :: matrix(:,:), row_scale(:), rhs(:,:)
+    complex(wp), allocatable :: vector(:), rhs(:,:)
+    real(wp), allocatable :: matrix(:,:), row_scale(:)
+    type(block_row), allocatable :: blocks(:)
     integer, allocatable :: block_first(:)
     complex(wp) :: lambda, phase_lambda, block(10,10,6), unit_jets(6,10,10,6), frame(6,4,4,10), h(4,4), chi
     complex(wp) :: stress(4,4), components(10), energy, momentum(2), delta_omega, u_point(10)
@@ -239,7 +240,7 @@ contains
     if (.not. drop_metric) then
       ! Matter block (h part of the stress; metric values only, so only unit jets with a value enter) and
       ! right-hand sides (displacement part over chi, lambda through v^A = lambda xi^A).
-      allocate(matter(10,10,6,n_s,n_mu), rhs(2*n,nt))
+      allocate(matter(10,10,6,n_s,n_mu), rhs(n,nt))
       matter = 0._wp; rhs = 0._wp
       do j = 1, n_mu
         do i = 2, n_s-1
@@ -268,26 +269,22 @@ contains
             if (status /= NEUTRAL_OK) return
             call helicity_components(setup%grid%r(i), setup%grid%mu(j), eight_pi*stress/chi, components)
             do kk = 1, 10
-              index = qnm_unknown_index(n_mu, setup%powers, kk, i, j)
-              rhs(2*index-1,jj) = real(components(kk), wp)
-              rhs(2*index,jj) = aimag(components(kk))
+              rhs(qnm_unknown_index(n_mu, setup%powers, kk, i, j),jj) = components(kk)
             end do
           end do
         end do
       end do
+      call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first)
       call assemble_qnm_metric_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, &
-        status, matter_block=matter, incoming_phase=incoming_phase)
+        status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=blocks)
       if (status /= NEUTRAL_OK) return
       deallocate(matter)
-      call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first)
-      call solve_band_system(matrix, row_scale, band, rhs, residual, status, factorizations, local_rcond, &
-        block_first=block_first)
+      call solve_block_system(blocks, block_first, row_scale, rhs, residual, status, factorizations, local_rcond)
       if (present(rcond)) rcond = local_rcond
       if (present(band_residual)) band_residual = residual
       if (status /= NEUTRAL_OK) return
-      deallocate(matrix)
-      solutions = cmplx(rhs(1::2,:), rhs(2::2,:), wp)
-      deallocate(rhs)
+      deallocate(blocks)
+      call move_alloc(rhs, solutions)
       allocate(u_values(n_s,n_mu,10,nt))
       u_values = 0._wp
       do k = 1, 10

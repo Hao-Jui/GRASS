@@ -6,7 +6,7 @@ module potential_qnm_mod
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
-    angular_derivative_matrices, solve_band_system
+    angular_derivative_matrices, solve_block_system, block_row
   use trial_functions_mod, only: make_trial_functions
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_components, outgoing_factor, &
@@ -143,8 +143,9 @@ contains
     real(wp), intent(out), optional :: isolation, rcond, band_residual, reduced_residual, margin, lagrangian_ratio
     type(potential_point) :: point
     complex(wp), allocatable :: matter(:,:,:,:,:), solutions(:,:), u_jets(:,:,:,:,:), field(:,:,:,:), S(:,:)
-    complex(wp), allocatable :: vector(:), lagrangian(:,:,:), potential(:,:,:)
-    real(wp), allocatable :: matrix(:,:), row_scale(:), rhs(:,:)
+    complex(wp), allocatable :: vector(:), lagrangian(:,:,:), potential(:,:,:), rhs(:,:)
+    real(wp), allocatable :: matrix(:,:), row_scale(:)
+    type(block_row), allocatable :: blocks(:)
     integer, allocatable :: block_first(:)
     complex(wp) :: lambda, phase_lambda, block(10,10,6), unit_jets(6,10,10,6), unit_gradient(4,4,4,10,6)
     complex(wp) :: force(4), velocity(4), density, pressure, stress(4,4), flux(4), source(2), components(10)
@@ -153,7 +154,7 @@ contains
     complex(wp), parameter :: zero_jets(6,10) = (0._wp, 0._wp), zero_gradient(4,4,4) = (0._wp, 0._wp)
     complex(wp), parameter :: zero_potential(3) = (0._wp, 0._wp)
     real(wp) :: eight_pi, nan, min_margin, residual, lagrangian_max, potential_max, local_rcond, local_isolation
-    integer :: n_s, n_mu, nt, n, i, j, k, t, kk, jj, b, index, band, factorizations
+    integer :: n_s, n_mu, nt, n, i, j, k, t, kk, jj, b, band, factorizations
     logical :: drop_metric
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
@@ -200,7 +201,7 @@ contains
     solutions = 0._wp
     if (.not. drop_metric) then
       ! Matter block (h part of the stress) and right-hand sides (V part), both over chi.
-      allocate(matter(10,10,6,n_s,n_mu), rhs(2*n,nt))
+      allocate(matter(10,10,6,n_s,n_mu), rhs(n,nt))
       matter = 0._wp; rhs = 0._wp
       do j = 1, n_mu
         do i = 2, n_s-1
@@ -226,26 +227,22 @@ contains
             if (status /= NEUTRAL_OK) return
             call helicity_components(setup%grid%r(i), setup%grid%mu(j), eight_pi*stress/chi, components)
             do kk = 1, 10
-              index = qnm_unknown_index(n_mu, setup%powers, kk, i, j)
-              rhs(2*index-1,jj) = real(components(kk), wp)
-              rhs(2*index,jj) = aimag(components(kk))
+              rhs(qnm_unknown_index(n_mu, setup%powers, kk, i, j),jj) = components(kk)
             end do
           end do
         end do
       end do
+      call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first)
       call assemble_qnm_metric_band(setup%grid, lambda, setup%m_mode, setup%mass, setup%powers, matrix, row_scale, &
-        band, status, matter_block=matter, incoming_phase=incoming_phase)
+        band, status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=blocks)
       if (status /= NEUTRAL_OK) return
       deallocate(matter)
-      call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first)
-      call solve_band_system(matrix, row_scale, band, rhs, residual, status, factorizations, local_rcond, &
-        block_first=block_first)
+      call solve_block_system(blocks, block_first, row_scale, rhs, residual, status, factorizations, local_rcond)
       if (present(rcond)) rcond = local_rcond
       if (present(band_residual)) band_residual = residual
       if (status /= NEUTRAL_OK) return
-      deallocate(matrix)
-      solutions = cmplx(rhs(1::2,:), rhs(2::2,:), wp)
-      deallocate(rhs)
+      deallocate(blocks)
+      call move_alloc(rhs, solutions)
       allocate(u_jets(6,n_s,n_mu,10,nt))
       do jj = 1, nt
         call helicity_field_jets(setup%grid, setup%powers, solutions(:,jj), field)

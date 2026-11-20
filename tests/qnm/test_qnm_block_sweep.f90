@@ -1,11 +1,12 @@
 program test_qnm_block_sweep
-  ! Block-tridiagonal route of solve_band_system against its band route on the vacuum QNM operator (flat
-  ! background, 201 x 6, m = 2): agreement for three, one and zero right-hand sides, and the structure guard.
+  ! Block-tridiagonal assembly and solve (assemble_qnm_metric_band with blocks, solve_block_system) against the band
+  ! route on the vacuum QNM operator (flat background, 201 x 6, m = 2): agreement for three, one and zero
+  ! right-hand sides, and the structure guard of the entry writer.
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, SMAX, DS, DM, r_e, allocate_fields
   use grid_mod, only: make_grid
   use neutral_result_mod, only: NEUTRAL_OK
-  use perturbation_grid_mod, only: solve_band_system
+  use perturbation_grid_mod, only: solve_band_system, solve_block_system, block_row
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, qnm_unknown_index, qnm_radial_blocks, &
     assemble_qnm_metric_band
   use lapack_interfaces_mod, only: dgbmv
@@ -14,8 +15,11 @@ program test_qnm_block_sweep
   integer, parameter :: n_s = 201, n_mu = 6
   complex(wp), parameter :: omega = (0.9_wp, 0.1_wp)
   type(qnm_grid) :: grid
-  real(wp), allocatable :: matrix(:,:), row_scale(:), work(:,:), expected(:,:), rhs(:,:), band_solution(:,:)
-  integer, allocatable :: first(:), pairs(:)
+  type(block_row), allocatable :: blocks(:), work_blocks(:)
+  real(wp), allocatable :: matrix(:,:), row_scale(:), block_scale(:), work(:,:), expected(:,:), rhs(:,:), &
+    band_solution(:,:), unused(:,:)
+  complex(wp), allocatable :: block_rhs(:,:)
+  integer, allocatable :: first(:), pairs(:), short_first(:)
   real(wp) :: residual(2), rcond(2), gap
   integer :: powers(2,10), band, status(2), factorizations, n, k, i, columns, b
 
@@ -27,9 +31,14 @@ program test_qnm_block_sweep
   call prepare_qnm_grid(n_s, n_mu, grid)
   call helicity_powers(2, 1, powers)
   call assemble_qnm_metric_band(grid, (0._wp, 1._wp)*omega, 2, 0._wp, powers, matrix, row_scale, band, status(1))
-  call assert_true('assembly', status(1) == NEUTRAL_OK)
-  n = size(matrix, 2)
   call qnm_radial_blocks(n_s, n_mu, powers, first)
+  call assemble_qnm_metric_band(grid, (0._wp, 1._wp)*omega, 2, 0._wp, powers, unused, block_scale, band, status(2), &
+    block_first=first, blocks=blocks)
+  call assert_true('band and block assembly', all(status == NEUTRAL_OK))
+  call assert_true('no band array on the block route', .not. allocated(unused))
+  n = size(matrix, 2)
+  call assert_true('row scale per complex row equals the band row scale', &
+    all(block_scale == row_scale(1::2)) .and. all(block_scale == row_scale(2::2)))
   allocate(expected(n,3))
   do k = 1, 3
     do i = 1, n
@@ -44,9 +53,11 @@ program test_qnm_block_sweep
     end do
     work = matrix; band_solution = rhs
     call solve_band_system(work, row_scale, band, band_solution, residual(1), status(1), factorizations, rcond(1))
-    work = matrix
-    call solve_band_system(work, row_scale, band, rhs, residual(2), status(2), factorizations, rcond(2), &
-      block_first=first)
+    work_blocks = blocks
+    block_rhs = cmplx(rhs(1::2,:), rhs(2::2,:), wp)
+    call solve_block_system(work_blocks, first, block_scale, block_rhs, residual(2), status(2), factorizations, &
+      rcond(2))
+    rhs(1::2,:) = real(block_rhs, wp); rhs(2::2,:) = aimag(block_rhs)
     gap = 0._wp
     if (columns > 0) gap = maxval(abs(rhs-band_solution))/maxval(abs(band_solution))
     write(*,'(A,I2,A,2I3,A,2ES11.3,A,2ES11.3,A,ES11.3)') 'SWEEP columns ', columns, ' status band, sweep ', status, &
@@ -67,19 +78,15 @@ program test_qnm_block_sweep
     pairs(2+b) = qnm_unknown_index(n_mu, powers, 1, 8+2*b, 1)
   end do
   pairs(size(pairs)) = n/2+1
-  allocate(rhs(n,1))
-  rhs(:,1) = expected(:,1)
-  work = matrix
-  call solve_band_system(work, row_scale, band, rhs, residual(2), status(2), factorizations, rcond(2), &
-    block_first=pairs)
-  write(*,'(A,I3,A,I2)') 'SWEEP two-node partition: status ', status(2), ' factorizations ', factorizations
-  call assert_true('two-node partition refused', status(2) /= NEUTRAL_OK .and. factorizations == 0)
-  ! A 2x2 block that is not [Re,-Im;Im,Re] is refused.
-  work = matrix
-  work(band+1,2) = work(band+1,2)*(1._wp+1.e-8_wp)
-  rhs(:,1) = expected(:,1)
-  call solve_band_system(work, row_scale, band, rhs, residual(2), status(2), factorizations, rcond(2), &
-    block_first=first)
-  call assert_true('broken complex embedding refused', status(2) /= NEUTRAL_OK .and. factorizations == 0)
+  call assemble_qnm_metric_band(grid, (0._wp, 1._wp)*omega, 2, 0._wp, powers, unused, block_scale, band, status(2), &
+    block_first=pairs, blocks=work_blocks)
+  write(*,'(A,I3)') 'SWEEP two-node partition: status ', status(2)
+  call assert_true('two-node partition refused by the entry writer', status(2) /= NEUTRAL_OK)
+  ! Centre value alone in block 1, then nodes 2..4 and 5..7: the centre rows reach node 7, two blocks away.
+  short_first = [1, qnm_unknown_index(n_mu, powers, 1, 2, 1), qnm_unknown_index(n_mu, powers, 1, 5, 1), first(2:)]
+  call assemble_qnm_metric_band(grid, (0._wp, 1._wp)*omega, 2, 0._wp, powers, unused, block_scale, band, status(2), &
+    block_first=short_first, blocks=work_blocks)
+  write(*,'(A,I3)') 'SWEEP short first block: status ', status(2)
+  call assert_true('entry outside the pattern refused by the entry writer', status(2) /= NEUTRAL_OK)
   call test_summary('qnm_block_sweep')
 end program test_qnm_block_sweep

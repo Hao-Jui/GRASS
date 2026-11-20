@@ -3,7 +3,7 @@ module qnm_tensor_grid_mod
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry
-  use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices
+  use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, block_row
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows, PAIR_FIRST, PAIR_SECOND
   implicit none
   private
@@ -219,7 +219,7 @@ contains
     end if
   end function qnm_unknown_index
 
-  ! Block-tridiagonal partition of the unknowns of qnm_unknown_index for solve_band_system: first(b) is the first
+  ! Block-tridiagonal partition of the unknowns of qnm_unknown_index for solve_block_system: first(b) is the first
   ! complex unknown of block b and the last entry is N+1. Block 1 holds the centre values and nodes 2..7 (the
   ! centre rows and the one-sided rows of nodes 2, 3 reach node 7), then three nodes per block (centred reach 3),
   ! and the last block the final 7..9 nodes (the outer rows reach node n_s-6).
@@ -242,9 +242,12 @@ contains
   ! Outer node: the sixth difference of u along each radial line, an extrapolation row and not a field
   ! equation; reduced_outer_rows keeps the reduced rows there (their u coefficient is lambda^2 rounding,
   ! fullgr_qnm_lane2.md). matter_block(:,:,:,i,j), in the layout of qnm_node_block's block, is the closure's
-  ! matter part of the rows at node (i,j) (zero outside the fluid), added before the jet map.
+  ! matter part of the rows at node (i,j) (zero outside the fluid), added before the jet map. With block_first
+  ! and blocks the same entries go straight into the complex blocks of the block-tridiagonal partition
+  ! block_first (qnm_radial_blocks) for solve_block_system: matrix is not allocated, row_scale is per complex
+  ! row, and a nonzero entry outside the pattern or a partition not covering the unknowns is refused.
   subroutine assemble_qnm_metric_band(grid, lambda, m_mode, mass, powers, matrix, row_scale, band, status, &
-      reduced_outer_rows, matter_block, incoming_phase)
+      reduced_outer_rows, matter_block, incoming_phase, block_first, blocks)
     type(qnm_grid), intent(inout) :: grid
     complex(wp), intent(in) :: lambda
     integer, intent(in) :: m_mode, powers(2,10)
@@ -255,14 +258,19 @@ contains
     complex(wp), intent(in), optional :: matter_block(:,:,:,:,:)
     ! Wrong variant only: the incoming factor exp(+lambda phi) replaces the outgoing one.
     logical, intent(in), optional :: incoming_phase
+    integer, intent(in), optional :: block_first(:)
+    type(block_row), allocatable, intent(out), optional :: blocks(:)
     type(stationary_point) :: point
     real(wp), allocatable :: Dt(:,:,:), Dtt(:,:,:), Dt0(:,:), Dtt0(:,:)
+    integer, allocatable :: block_of(:)
     complex(wp) :: block(10,10,6), transform(6,6), phase_lambda
     real(wp) :: jet_map(6), same, delta
-    integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i
-    logical :: reduced_outer
+    integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i, nb, b
+    logical :: reduced_outer, to_blocks, outside, finite
 
     status = NEUTRAL_BAD_INPUT
+    to_blocks = present(block_first) .and. present(blocks)
+    outside = .false.
     n_s = grid%n_s; n_mu = grid%n_mu; reach = grid%radial_reach
     reduced_outer = .false.
     if (present(reduced_outer_rows)) reduced_outer = reduced_outer_rows
@@ -282,8 +290,29 @@ contains
     end do
     n = qnm_unknown_index(n_mu, powers, 10, n_s, n_mu)
     band = 2*(10*((reach+1)*n_mu-1)+9)+1
-    allocate(matrix(2*band+1,2*n), row_scale(2*n))
-    matrix = 0._wp; row_scale = 0._wp
+    if (to_blocks) then
+      nb = size(block_first)-1
+      if (nb < 1) return
+      if (block_first(1) /= 1 .or. block_first(nb+1) /= n+1 .or. any(block_first(2:) <= block_first(:nb))) return
+      allocate(block_of(n), blocks(nb), row_scale(n))
+      row_scale = 0._wp
+      do b = 1, nb
+        block_of(block_first(b):block_first(b+1)-1) = b
+        allocate(blocks(b)%diagonal(block_first(b+1)-block_first(b),block_first(b+1)-block_first(b)))
+        blocks(b)%diagonal = 0._wp
+        if (b > 1) then
+          allocate(blocks(b)%lower(block_first(b+1)-block_first(b),block_first(b)-block_first(b-1)))
+          blocks(b)%lower = 0._wp
+        end if
+        if (b < nb) then
+          allocate(blocks(b)%upper(block_first(b+1)-block_first(b),block_first(b+2)-block_first(b+1)))
+          blocks(b)%upper = 0._wp
+        end if
+      end do
+    else
+      allocate(matrix(2*band+1,2*n), row_scale(2*n))
+      matrix = 0._wp; row_scale = 0._wp
+    end if
     call outgoing_phase(0._wp, grid%r_e, mass, phase_lambda, transform)
     do k = 1, 10
       row = qnm_unknown_index(n_mu, powers, k, 1, 1)
@@ -336,12 +365,23 @@ contains
         end do
       end do
     end do
-    do col = 1, 2*n
-      if (.not. all(ieee_is_finite(matrix(:,col)))) return
-      do row = max(1, col-band), min(2*n, col+band)
-        row_scale(row) = max(row_scale(row), abs(matrix(band+1+row-col,col)))
+    if (to_blocks) then
+      if (outside) return
+      finite = .true.
+      do b = 1, nb
+        call add_row_scale(blocks(b)%diagonal)
+        if (b > 1) call add_row_scale(blocks(b)%lower)
+        if (b < nb) call add_row_scale(blocks(b)%upper)
       end do
-    end do
+      if (.not. finite) return
+    else
+      do col = 1, 2*n
+        if (.not. all(ieee_is_finite(matrix(:,col)))) return
+        do row = max(1, col-band), min(2*n, col+band)
+          row_scale(row) = max(row_scale(row), abs(matrix(band+1+row-col,col)))
+        end do
+      end do
+    end if
     status = NEUTRAL_OK
 
   contains
@@ -349,14 +389,40 @@ contains
     subroutine add_entry(complex_row, complex_col, value)
       integer, intent(in) :: complex_row, complex_col
       complex(wp), intent(in) :: value
-      integer :: r, c
+      integer :: r, c, br, bc
 
+      if (to_blocks) then
+        br = block_of(complex_row); bc = block_of(complex_col)
+        r = complex_row-block_first(br)+1; c = complex_col-block_first(bc)+1
+        if (br == bc) then
+          blocks(br)%diagonal(r,c) = blocks(br)%diagonal(r,c)+value
+        else if (br == bc+1) then
+          blocks(br)%lower(r,c) = blocks(br)%lower(r,c)+value
+        else if (br == bc-1) then
+          blocks(br)%upper(r,c) = blocks(br)%upper(r,c)+value
+        else if (value /= (0._wp, 0._wp)) then
+          outside = .true.
+        end if
+        return
+      end if
       r = 2*complex_row-1; c = 2*complex_col-1
       matrix(band+1+r-c,c) = matrix(band+1+r-c,c)+real(value, wp)
       matrix(band+r-c,c+1) = matrix(band+r-c,c+1)-aimag(value)
       matrix(band+2+r-c,c) = matrix(band+2+r-c,c)+aimag(value)
       matrix(band+1+r-c,c+1) = matrix(band+1+r-c,c+1)+real(value, wp)
     end subroutine add_entry
+
+    ! Row scale of the real embedding (largest |Re| or |Im| of the row) from one block of block row b.
+    subroutine add_row_scale(part)
+      complex(wp), intent(in) :: part(:,:)
+      integer :: r
+
+      finite = finite .and. all(ieee_is_finite(real(part, wp))) .and. all(ieee_is_finite(aimag(part)))
+      do r = 1, size(part,1)
+        row_scale(block_first(b)+r-1) = max(row_scale(block_first(b)+r-1), maxval(abs(real(part(r,:), wp))), &
+          maxval(abs(aimag(part(r,:)))))
+      end do
+    end subroutine add_row_scale
   end subroutine assemble_qnm_metric_band
 
   ! Product rule of jets (value, d_r, d_theta, d_rr, d_rtheta, d_thetatheta) for matrix products.
