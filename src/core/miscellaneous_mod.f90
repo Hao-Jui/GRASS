@@ -165,10 +165,11 @@ contains
       write(out_unit,"(A18,F18.9,A4)")          "       Coord R =", r_e*sqrt(KAPPA)/1.e5_wp,"km"
       write(out_unit,"(A18,F18.9,A4)")          "       Areal R =", r_circ/1.e5_wp,"km"
       write(out_unit,"(A)") ""
-      write(out_unit,"(A,I0,A,I0,A,A,A,A,A,I0,A)") &
-        ' Geroch-Hansen moments (status: ', gh_status, ' | ', gh_nodes, &
+      write(out_unit,"(A)") ' Geroch-Hansen moments'
+      write(out_unit,"(A,I0,A,I0,A,A,A,A,A,I0)") &
+        ' status: ', gh_status, ' | ', gh_nodes, &
         ' nodes, fit r/r_e=[', trim(gh_fit_bounds(1)), ', ', trim(gh_fit_bounds(2)), &
-        '], degree=', gh_fit_degree, ')'
+        '], degree=', gh_fit_degree
       write(out_unit,"(A18,ES18.9)")            "     GH M2/M^3 =", M2
       write(out_unit,"(A18,ES18.9)")            "     GH S3/M^4 =", S3
       write(out_unit,"(A18,ES18.9)")            "     GH M4/M^5 =", M4
