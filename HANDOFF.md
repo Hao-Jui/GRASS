@@ -1,5 +1,37 @@
 # Development handoff
 
+## 2026-11-20 — OscillationTub radial reference for SLy_SR, e_c 2.0e15: F = 1827.03 Hz (omega 1.4052); GRASS closure at 401 is 0.75 % low, GRASS radial pencil 2.8 % high (801: 1.1 % high)
+
+Dispatcher run [M], owner request. Same scratch copy as the MPA1_SR entry
+below (<session scratchpad>/ot_mpa1sr). OscillationTub has no SLy_SR table,
+so a disposable converter `grass_to_ot.awk` (there) maps a GRASS SR table to
+its format: e, p to km^-2, gam0 = gam1 = (e+p)/p c_s^2, plus the GRASS
+low-density tail (eos_mod.f90:143-161) on 2000 rows down to 1e11 g/cm^3.
+Known answer first: converting GRASS eos/MPA1_SR.dat reproduces the
+OscillationTub eos/MPA1_SR result — M 2.0036448 vs 2.0036446, F 2871.62640
+vs 2871.62646 Hz (2e-8), H2 1.3e-6. This also settles that OscillationTub's
+MPA1_SR is the GRASS table. (The makefile does not track module
+dependencies: `make clean` before every rebuild.)
+- SLy_SR TOV: M 1.9881810 Msun, R 10.4210 km. GRASS masses 1.989342 (201),
+  1.988790 (401), 1.988795 (801): 3.1e-4 above OscillationTub, unexplained
+  (interpolation or constants; not investigated).
+- f [Hz], nodes 0-5: 1827.0321, 6766.6846, 10273.065, 13521.107, 16622.977,
+  19617.364. TOV step halved: F -6.6e-7, H1 -3.7e-7, H2 -2.7e-7 relative.
+- Against GRASS (7.6913e-4 per Hz, calibrated on the polytrope F):
+  | mode | OT omega | closure 401 | pencil 401 |
+  | F  | 1.4052 | 1.3947 (-0.75 %) | 1.4446 (+2.80 %) |
+  | H1 | 5.2045 | 5.1894 (-0.29 %) | 5.2483 (+0.84 %) |
+  | H2 | 7.9013 | 7.8884 (-0.16 %) | 7.9773 (+0.96 %) |
+  | H3 | 10.400 | 10.416 (+0.16 %) | 10.527 (+1.23 %) |
+  Pencil F: 1.5043 (201, +7.05 %), 1.4204 (801, +1.08 %); closure F 1.3797
+  (201, -1.82 %).
+Verdict: on SLy_SR the radial pencil is the less accurate side at every
+resolution; the survey roots were right to within 0.8 % (F) and 0.3 %
+(overtones), and the S5 "FAIL on frequency agreement" was a failure of the
+reference. The closure's Im omega (2.9e-3 at F) remains a discretisation
+artefact. Scope: one model; percent figures carry the 1e-5 unit-factor
+uncertainty and the 3e-4 mass mismatch.
+
 ## 2026-11-20 — OscillationTub radial reference for MPA1_SR, e_c 1.0e15: F = 2871.63 Hz (omega 2.2087 in GRASS units), H1 7175.25 Hz, H2 10525.5 Hz
 
 Dispatcher run [M], owner request. Scratch copy of ~/ptmp/OscillationTub
