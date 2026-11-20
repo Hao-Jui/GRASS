@@ -1,5 +1,38 @@
 # Development handoff
 
+## 2026-11-19 — Gamma = 1.8 pure polytrope, nonrotating f-mode: radial order 1.30, 401 x 8 error 8.8e-4; surface with Gamma < 2 loses second order, but MPA1's error is 12x larger at the same grid
+
+Owner request (discriminator for the first-order convergence on MPA1_SR).
+Table `eos/Polytrope/make_gamma_tab.f90`, Gamma 1.8, K_geo 30, 1e3..1e16
+g/cm^3, 10001 points (exact power law; loader tail Gamma 1.80000000000047,
+a = 1); e_c 1.5e15 g/cm^3, MDIV 21, n_mu 8, j_max 8, k_max 1, mode `root`,
+dev d47c9d6 (block sweep in). Star M_code 0.068446, R_code 0.40834 (M 1.7006
+OscillationTub Msun, R 14.985 km). Evidence
+`records/qnm/fullgr_qnm_mpa1_evidence/gamma18_polytrope.{nml,log}`.
+- [M] Re omega 201/401/801: 1.3456387176 / 1.3439058351 / 1.3432041723;
+  differences 1.7329e-3, 7.017e-4, ratio 2.470, order 1.30. Im: 5.2587e-4 /
+  5.5027e-4 / 5.6056e-4, ratio 2.37, order 1.25. 0 nodes on both rays.
+- [P] Richardson limit Re 1.3427267 = 1745.84 Hz, Im 5.6805e-4 = 4.641 1/s.
+  Error at 401: Re +8.8e-4, Im -3.1 %; at 801: Re +3.6e-4.
+- [M] OscillationTub (scratch copy, same star by mass; e_c 1.5004e15): floor
+  3e10 / 1e11 / 3e11 g/cm^3: 1745.815 / 1746.030 / 1747.426 Hz, Im omega
+  4.6397 1/s at 3e10. Floor-sensitive here (R 14.970 / 14.944 / 14.879 km);
+  geometric extrapolation in the floor 1745.78 Hz [P]. 2-D limit vs 1-D:
+  4e-5 (Re), 2e-4 (Im).
+- Same solver, same grid 401 x 8, Re error: N=1 polytrope 3.3e-5 (order
+  2.27, HANDOFF 2026-11-16), Gamma 1.8 polytrope 8.8e-4 (order 1.30),
+  MPA1_SR 1.07e-2 (order 1.10).
+- Established: a Gamma = 1.8 surface without any table (exact power law)
+  already loses second order; the table is not needed to produce the loss.
+- NOT established: that the surface accounts for the SIZE of the MPA1 error
+  (12x the polytrope's). Candidates not separated: the same surface term with
+  a larger coefficient on MPA1 (stiff core, thin Gamma 1.8 layer below 8e13
+  g/cm^3 resolved by few radial nodes), or the interpolated table interior.
+  Discriminator not run: MPA1_SR table replaced below a higher join density
+  by its tail, or the per-node residual of the density response near the
+  surface at 401 vs 801.
+- Peaks 0.81 / 1.59 / 3.18 GB at 201 / 401 / 801; walls 27 / 116 / 152 s.
+
 ## 2026-11-19 — MPA1_SR nonrotating f-mode benchmarked against OscillationTub: 1852.99 Hz vs GRASS 401 x 8 1872.91 Hz (1.07 % high) and GRASS 3-point limit 1851.7 Hz (7e-4)
 
 Owner request. Table of MPA1_SR as GRASS evaluates it (eos_mod `p_at_e_dual`,

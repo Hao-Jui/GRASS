@@ -1,0 +1,10 @@
+&polytrope
+ Gamma=1.8, K_geo=30.0, log_rho_min=3.0, log_rho_max=16.0,
+ n_points=10001, output_file='poly_G18_K30.dat'
+/
+&potential_qnm
+ SDIV=401, MDIV=21, equation_of_state='poly_G18_K30', neutral_equilibrium_tol=1e-12, background_energy=1.5e15,
+ n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+ reference_omega=(0.0,0.0), reference_mass=0.0, reference_radius=0.0,
+ scan_low=0.6, scan_high=1.0, scan_points=9, cowling_points=31
+/

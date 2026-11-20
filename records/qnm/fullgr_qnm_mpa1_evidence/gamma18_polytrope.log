@@ -1,0 +1,48 @@
+=== SDIV 201
+Tail Gamma, a, K, printed energy mismatch:    1.80000000000047478E+00   1.00000000000000000E+00   1.75623994642611775E-01   3.02922587588164601E-15
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: poly_G18_K30  201   21    8   8   1  mode root
+PQNM_BACKGROUND M, areal R (code):   6.844055626829E-02  4.083166277350E-01  r_e   3.3640E-01
+PQNM_ROOT omega    1.3456387175654E+00   5.2587013066582E-04  iterations   3  status  0
+PQNM_ROOT last step, spread   3.147E-11  5.441E-10  |mu|   1.792E-10  isolation |mu2/mu1|   1.447E+10  admission margin   4.161E-01
+PQNM_F1 no reference (report only), omega:    1.3456387175654E+00   5.2587013066582E-04
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+  potential_qnm: 3 passed, 0 failed
+       26.56 real        25.39 user         1.12 sys
+           809156608  maximum resident set size
+=== SDIV 401
+Tail Gamma, a, K, printed energy mismatch:    1.80000000000047478E+00   1.00000000000000000E+00   1.75623994642611775E-01   3.02922587588164601E-15
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: poly_G18_K30  401   21    8   8   1  mode root
+PQNM_BACKGROUND M, areal R (code):   6.844569299984E-02  4.083436320643E-01  r_e   3.3642E-01
+PQNM_ROOT omega    1.3439058351292E+00   5.5027296949914E-04  iterations   3  status  0
+PQNM_ROOT last step, spread   6.963E-12  2.024E-07  |mu|   7.964E-11  isolation |mu2/mu1|   3.261E+10  admission margin   4.166E-01
+PQNM_F1 no reference (report only), omega:    1.3439058351292E+00   5.5027296949914E-04
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+  potential_qnm: 4 passed, 0 failed
+      115.93 real       110.52 user         4.95 sys
+          1592999936  maximum resident set size
+=== SDIV 801
+Tail Gamma, a, K, printed energy mismatch:    1.80000000000047478E+00   1.00000000000000000E+00   1.75623994642611775E-01   3.02922587588164601E-15
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: poly_G18_K30  801   21    8   8   1  mode root
+PQNM_BACKGROUND M, areal R (code):   6.844700263884E-02  4.083503936531E-01  r_e   3.3642E-01
+PQNM_ROOT omega    1.3432041722944E+00   5.6055797566830E-04  iterations   3  status  0
+PQNM_ROOT last step, spread   6.505E-12  2.118E-10  |mu|   6.936E-11  isolation |mu2/mu1|   3.746E+10  admission margin   4.168E-01
+PQNM_F1 no reference (report only), omega:    1.3432041722944E+00   5.6055797566830E-04
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+  potential_qnm: 3 passed, 0 failed
+      152.41 real       146.18 user         5.75 sys
+          3176513536  maximum resident set size
+=== OscillationTub floor 3e10
+M [Msun] :      1.7006
+  R [km] :     14.9695
+   node     Freq. [Hz]      Damp [ms]            Qnl            Clm     X on surf.      < f | * >
+      0   1.745815E+03   1.547622E-05   4.261858E-01   7.715984E-01   2.710539E-27   1.000000E+00
+=== OscillationTub floor 1e11
+M [Msun] :      1.7006
+  R [km] :     14.9435
+   node     Freq. [Hz]      Damp [ms]            Qnl            Clm     X on surf.      < f | * >
+      0   1.746030E+03   1.547979E-05   4.268840E-01   7.716431E-01   1.821377E-27   1.000000E+00
+=== OscillationTub floor 3e11
+M [Msun] :      1.7006
+  R [km] :     14.8790
+   node     Freq. [Hz]      Damp [ms]            Qnl            Clm     X on surf.      < f | * >
+      0   1.747426E+03   1.550262E-05   4.284541E-01   7.719347E-01   1.290034E-26   1.000000E+00
