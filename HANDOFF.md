@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-20 — MRcurve no longer sets output = .true. (8372e68); MoI and Love stay in solution_properties
+
+Owner: "MRcurve should not hold output = .true.; fix it. but I_inertia and
+Love2 are needed". MRcurve_mod.f90:27 now sets `output = .false.`.
+solution_properties computes I_inertia and Love2 unconditionally
+(analysis_mod.f90:351-357), so MRcurve still gets them from its call at :37;
+only the per-point profile files (write_velocity_table, radial_configuration,
+both under `if (output)`) are no longer written. Compile-checked [M]; there is
+no MRcurve test row, so the run itself is NOT exercised. Consequence: the
+quasi-radial block hooked on `output` in solution_properties will not run per
+MRcurve point (the block lane's brief still says it would; corrected at
+harvest). Dispatcher recommendation, owner asked: do NOT move MoI/Love into
+mass_radius — mass_radius runs in every rotation_solver call
+(rotation_solver_mod.f90:186) and every shooting residual
+(shoot_solver_*_mod), so the slow-rotation/tidal integration would be paid
+per iteration.
+
 ## 2026-11-20 — owner: call the m=0 solver inside solution_properties; block lane accepted with rulings; equal-node labels FAIL for rotating stars
 
 Owner: "call the m=0 solver in solution_properties"; "since
