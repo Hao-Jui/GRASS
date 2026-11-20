@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-19 — worktree GRASS.wt/qnm_lane5 pruned (owner request)
+
+Removed 40 MB: build tree, Cont/, Res/, generated `eos/neutral_N1_K100.dat`
+and `eos/poly_G18_K30.dat` (rebuild: `eos/Polytrope/make_gamma_tab.f90` with
+`records/qnm/fullgr_qnm_mpa1_evidence/gamma18_polytrope.nml`), symlink to
+`eos/MPA1_SR.dat` (target intact). HEAD d47c9d6 was on dev; nothing unmerged.
+
 ## 2026-11-19 — Owner goal and rulings for the m=0 general-omega solver: callable from solution_properties on final models, 1 min per call, F + H overtones to 15 kHz, unstable side included; coefficient form funded
 
 Owner statements (same day, in order): S(omega) range must cover models past
