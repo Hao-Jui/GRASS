@@ -161,7 +161,7 @@ $(CI_LIBGRASS): $(CI_OBJECTS)
 	$(RM) $@
 	ar rcs $@ $^
 
-.PHONY: test test-unit test-neutral test-neutral-physical test-integration test-debug test-sanitizer
+.PHONY: test test-unit test-neutral test-neutral-physical test-qnm-band-survey test-integration test-debug test-sanitizer
 
 test: test-unit test-integration
 	@echo "All tests passed."
@@ -179,6 +179,9 @@ test-neutral: $(CI_LIBGRASS)
 
 test-neutral-physical: $(CI_LIBGRASS)
 	@$(MAKE) -C tests neutral-physical FC=$(FC) FFLAGS="$(CI_ABSFFLAGS)" LIBGRASS=$(CURDIR)/$(CI_LIBGRASS) LIBS="$(LIBS)"
+
+test-qnm-band-survey: $(CI_LIBGRASS)
+	@$(MAKE) -C tests test_qnm_band_survey FC=$(FC) FFLAGS="$(CI_ABSFFLAGS)" LIBGRASS=$(CURDIR)/$(CI_LIBGRASS) LIBS="$(LIBS)"
 
 test-integration: $(CI_LIBGRASS)
 	@$(MAKE) -C tests integration FC=$(FC) FFLAGS="$(CI_ABSFFLAGS)" LIBGRASS=$(CURDIR)/$(CI_LIBGRASS) LIBS="$(LIBS)"

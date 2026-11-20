@@ -24,6 +24,8 @@ program test_m0_rotating_qnm
   real(wp) :: background_energy = 2.0e15_wp, start_omega = 0.7256_wp, axis_deltas(N_DELTAS) = [1.e-2_wp, 5.e-3_wp, &
     2.e-3_wp], limit_bar = 2.3e-3_wp, residual_bar = 1.e-8_wp, local_bar = 1.e-8_wp, overlap_bar = 0.9_wp
   real(wp) :: im_floor = 5.6e-6_wp
+  ! Metric operator held as A0 + lambda A1 + lambda^2 A2 (prepare_displacement_qnm coefficient_form).
+  logical :: coefficient_form = .false.
   character(len=128) :: equation_of_state = 'neutral_N1_K100'
   character(len=256) :: parameter_file
   type(displacement_qnm_setup) :: setup
@@ -34,7 +36,7 @@ program test_m0_rotating_qnm
   complex(wp), allocatable :: previous(:)
   integer :: unit, ios, k
   namelist /m0_rotating_qnm/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, n_mu, &
-    j_max, k_max, start_omega, axis_deltas, limit_bar, residual_bar, local_bar, overlap_bar, im_floor
+    j_max, k_max, start_omega, axis_deltas, limit_bar, residual_bar, local_bar, overlap_bar, im_floor, coefficient_form
 
   nan = ieee_value(1._wp, ieee_quiet_nan)
   call get_command_argument(1, parameter_file)
@@ -127,8 +129,10 @@ contains
   end subroutine background
 
   subroutine prepare()
-    call prepare_displacement_qnm(SDIV, n_mu, j_max, k_max, setup)
+    call prepare_displacement_qnm(SDIV, n_mu, j_max, k_max, setup, coefficient_form=coefficient_form)
     write(*,'(A,I4,A,ES11.3)') 'RQNM_SETUP trials ', setup%nt, '  Gram condition ', setup%gram_condition
+    if (coefficient_form) write(*,'(A,ES11.3,A,L2)') 'RQNM_SETUP coefficient form degree guard gap ', &
+      setup%coefficient_gap, '  held ', setup%coefficient_form
     call assert_true('setup accepted', setup%status == NEUTRAL_OK)
   end subroutine prepare
 

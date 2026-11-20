@@ -69,6 +69,16 @@ $(BINDIR)/neutral_polytrope_table: ../eos/Polytrope/make_gamma_tab.f90
 	@mkdir -p $(BINDIR)
 	$(FC) $(FFLAGS) -o $@ $<
 
+.PHONY: test_qnm_band_survey
+test_qnm_band_survey: $(BINDIR)/test_qnm_band_survey $(BINDIR)/neutral_polytrope_table
+	@cd ../eos/Polytrope && ../../tests/$(BINDIR)/neutral_polytrope_table ../../tests/neutral/N1_polytrope.nml
+	@cd .. && mkdir -p Cont Res && MallocLargeCache=0 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
+	  OPENBLAS_NUM_THREADS=1 tests/$(BINDIR)/test_qnm_band_survey tests/qnm/qnm_band_survey.nml
+
+$(BINDIR)/test_qnm_band_survey: qnm/test_qnm_band_survey.f90 unit/test_utils.f90 $(LIBGRASS)
+	@mkdir -p $(BINDIR)
+	$(FC) $(FFLAGS) -o $@ unit/test_utils.f90 $< $(LIBGRASS) $(LIBS)
+
 .PHONY: test_gh_moments test_gh_binding
 test_gh_moments: unit/test_gh_moments.f90 $(LIBGRASS)
 	@mkdir -p $(BINDIR)

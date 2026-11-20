@@ -1,7 +1,7 @@
 module qnm_tensor_grid_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use precision_mod, only: wp
-  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry
   use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, block_row
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows, PAIR_FIRST, PAIR_SECOND
@@ -9,7 +9,7 @@ module qnm_tensor_grid_mod
   private
   public :: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, helicity_components, &
     outgoing_phase, outgoing_factor, qnm_node_block, qnm_unknown_index, qnm_radial_blocks, &
-    assemble_qnm_metric_band, &
+    assemble_qnm_metric_band, block_row_scale, quadratic_block_terms, quadratic_block_value, &
     HELICITY_SPIN, HELICITY_Z_INDICES, SIXTH_DIFFERENCE
 
   ! Ten helicity coefficients of h_ab exp(lambda t+i m phi) in the flat cylindrical frame
@@ -294,8 +294,7 @@ contains
       nb = size(block_first)-1
       if (nb < 1) return
       if (block_first(1) /= 1 .or. block_first(nb+1) /= n+1 .or. any(block_first(2:) <= block_first(:nb))) return
-      allocate(block_of(n), blocks(nb), row_scale(n))
-      row_scale = 0._wp
+      allocate(block_of(n), blocks(nb))
       do b = 1, nb
         block_of(block_first(b):block_first(b+1)-1) = b
         allocate(blocks(b)%diagonal(block_first(b+1)-block_first(b),block_first(b+1)-block_first(b)))
@@ -367,12 +366,7 @@ contains
     end do
     if (to_blocks) then
       if (outside) return
-      finite = .true.
-      do b = 1, nb
-        call add_row_scale(blocks(b)%diagonal)
-        if (b > 1) call add_row_scale(blocks(b)%lower)
-        if (b < nb) call add_row_scale(blocks(b)%upper)
-      end do
+      call block_row_scale(blocks, block_first, row_scale, finite)
       if (.not. finite) return
     else
       do col = 1, 2*n
@@ -411,8 +405,28 @@ contains
       matrix(band+2+r-c,c) = matrix(band+2+r-c,c)+aimag(value)
       matrix(band+1+r-c,c+1) = matrix(band+1+r-c,c+1)+real(value, wp)
     end subroutine add_entry
+  end subroutine assemble_qnm_metric_band
 
-    ! Row scale of the real embedding (largest |Re| or |Im| of the row) from one block of block row b.
+  ! Row scale of the real embedding (largest |Re| or |Im| of each row) of block-tridiagonal blocks with partition
+  ! block_first; finite is false when an entry is not finite.
+  subroutine block_row_scale(blocks, block_first, row_scale, finite)
+    type(block_row), intent(in) :: blocks(:)
+    integer, intent(in) :: block_first(:)
+    real(wp), allocatable, intent(out) :: row_scale(:)
+    logical, intent(out) :: finite
+    integer :: nb, b
+
+    nb = size(blocks)
+    allocate(row_scale(block_first(nb+1)-1))
+    row_scale = 0._wp; finite = .true.
+    do b = 1, nb
+      call add_row_scale(blocks(b)%diagonal)
+      if (b > 1) call add_row_scale(blocks(b)%lower)
+      if (b < nb) call add_row_scale(blocks(b)%upper)
+    end do
+
+  contains
+
     subroutine add_row_scale(part)
       complex(wp), intent(in) :: part(:,:)
       integer :: r
@@ -423,7 +437,92 @@ contains
           maxval(abs(aimag(part(r,:)))))
       end do
     end subroutine add_row_scale
-  end subroutine assemble_qnm_metric_band
+  end subroutine block_row_scale
+
+  ! Coefficient form A(lambda) = terms(:,0) + lambda terms(:,1) + lambda^2 terms(:,2) of the block operator that
+  ! assemble(lambda) writes, from assemblies at lambda = 1, -1, 2 (exact Lagrange combination). Degree guard: a fourth
+  ! assembly at lambda = (1+i)/2 must agree with the form to gap <= 1e-12 of its largest entry (max-entry measure),
+  ! otherwise NEUTRAL_DEGENERATE: the operator is not quadratic in lambda.
+  subroutine quadratic_block_terms(assemble, terms, gap, status)
+    interface
+      subroutine assemble(lambda, blocks, status)
+        import :: wp, block_row
+        complex(wp), intent(in) :: lambda
+        type(block_row), allocatable, intent(out) :: blocks(:)
+        integer, intent(out) :: status
+      end subroutine assemble
+    end interface
+    type(block_row), allocatable, intent(out) :: terms(:,:)
+    real(wp), intent(out) :: gap
+    integer, intent(out) :: status
+    complex(wp), parameter :: nodes(3) = [(1._wp, 0._wp), (-1._wp, 0._wp), (2._wp, 0._wp)], held_out = (0.5_wp, 0.5_wp)
+    ! weights(k,j): coefficient of lambda^k in the Lagrange polynomial of node j.
+    real(wp), parameter :: weights(0:2,3) = reshape([1._wp, 0.5_wp, -0.5_wp, 1._wp/3._wp, -0.5_wp, 1._wp/6._wp, &
+      -1._wp/3._wp, 0._wp, 1._wp/3._wp], [3, 3])
+    type(block_row), allocatable :: blocks(:), form(:)
+    real(wp) :: difference, largest
+    integer :: j, k, b, nb
+
+    gap = huge(1._wp)
+    do j = 1, 3
+      call assemble(nodes(j), blocks, status)
+      if (status /= NEUTRAL_OK) return
+      if (j == 1) then
+        nb = size(blocks)
+        allocate(terms(nb,0:2))
+      end if
+      status = NEUTRAL_BAD_INPUT
+      if (size(blocks) /= nb) return
+      do b = 1, nb
+        do k = 0, 2
+          if (j == 1) then
+            terms(b,k)%diagonal = weights(k,1)*blocks(b)%diagonal
+            if (b > 1) terms(b,k)%lower = weights(k,1)*blocks(b)%lower
+            if (b < nb) terms(b,k)%upper = weights(k,1)*blocks(b)%upper
+          else
+            terms(b,k)%diagonal = terms(b,k)%diagonal+weights(k,j)*blocks(b)%diagonal
+            if (b > 1) terms(b,k)%lower = terms(b,k)%lower+weights(k,j)*blocks(b)%lower
+            if (b < nb) terms(b,k)%upper = terms(b,k)%upper+weights(k,j)*blocks(b)%upper
+          end if
+        end do
+      end do
+    end do
+    call assemble(held_out, blocks, status)
+    if (status /= NEUTRAL_OK) return
+    call quadratic_block_value(terms, held_out, form)
+    difference = 0._wp; largest = 0._wp
+    do b = 1, nb
+      difference = max(difference, maxval(abs(form(b)%diagonal-blocks(b)%diagonal)))
+      largest = max(largest, maxval(abs(blocks(b)%diagonal)))
+      if (b > 1) then
+        difference = max(difference, maxval(abs(form(b)%lower-blocks(b)%lower)))
+        largest = max(largest, maxval(abs(blocks(b)%lower)))
+      end if
+      if (b < nb) then
+        difference = max(difference, maxval(abs(form(b)%upper-blocks(b)%upper)))
+        largest = max(largest, maxval(abs(blocks(b)%upper)))
+      end if
+    end do
+    gap = difference/max(largest, tiny(1._wp))
+    status = NEUTRAL_DEGENERATE
+    if (gap <= 1.e-12_wp) status = NEUTRAL_OK
+  end subroutine quadratic_block_terms
+
+  ! Blocks of A(lambda) = terms(:,0) + lambda terms(:,1) + lambda^2 terms(:,2) (Horner).
+  subroutine quadratic_block_value(terms, lambda, blocks)
+    type(block_row), intent(in) :: terms(:,0:)
+    complex(wp), intent(in) :: lambda
+    type(block_row), allocatable, intent(out) :: blocks(:)
+    integer :: nb, b
+
+    nb = size(terms,1)
+    allocate(blocks(nb))
+    do b = 1, nb
+      blocks(b)%diagonal = terms(b,0)%diagonal+lambda*(terms(b,1)%diagonal+lambda*terms(b,2)%diagonal)
+      if (b > 1) blocks(b)%lower = terms(b,0)%lower+lambda*(terms(b,1)%lower+lambda*terms(b,2)%lower)
+      if (b < nb) blocks(b)%upper = terms(b,0)%upper+lambda*(terms(b,1)%upper+lambda*terms(b,2)%upper)
+    end do
+  end subroutine quadratic_block_value
 
   ! Product rule of jets (value, d_r, d_theta, d_rr, d_rtheta, d_thetatheta) for matrix products.
   pure function jet_matmul(a, b) result(c)

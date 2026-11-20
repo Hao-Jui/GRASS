@@ -97,6 +97,24 @@ add_test(NAME test_qnm_block_sweep COMMAND test_qnm_block_sweep WORKING_DIRECTOR
 set_tests_properties(test_qnm_block_sweep PROPERTIES TIMEOUT 120
   PASS_REGULAR_EXPRESSION "qnm_block_sweep: [0-9]+ passed, 0 failed"
   ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+add_executable(test_qnm_sampled_roots qnm/test_qnm_sampled_roots.f90)
+target_link_libraries(test_qnm_sampled_roots test_utils grass_ci_lib)
+add_test(NAME test_qnm_sampled_roots
+  COMMAND test_qnm_sampled_roots ${CMAKE_SOURCE_DIR}/tests/qnm/qnm_sampled_roots.nml
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_qnm_sampled_roots PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
+  RUN_SERIAL TRUE TIMEOUT 600
+  PASS_REGULAR_EXPRESSION "qnm_sampled_roots: [0-9]+ passed, 0 failed"
+  ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+add_executable(test_qnm_band_survey qnm/test_qnm_band_survey.f90)
+target_link_libraries(test_qnm_band_survey test_utils grass_ci_lib)
+add_test(NAME test_qnm_band_survey
+  COMMAND test_qnm_band_survey ${CMAKE_SOURCE_DIR}/tests/qnm/qnm_band_survey.nml
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_qnm_band_survey PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
+  RUN_SERIAL TRUE TIMEOUT 120
+  PASS_REGULAR_EXPRESSION "qnm_band_survey: [0-9]+ passed, 0 failed"
+  ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 add_executable(test_potential_qnm qnm/test_potential_qnm.f90)
 target_link_libraries(test_potential_qnm test_utils grass_ci_lib)
 add_test(NAME test_potential_qnm

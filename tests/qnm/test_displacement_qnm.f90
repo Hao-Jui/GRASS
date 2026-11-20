@@ -25,6 +25,8 @@ program test_displacement_qnm
   real(wp) :: reference_sigma2 = 0.52590521661010_wp, sigma_bar = 1.e-3_wp, sigma_ci_bar = 2.3e-3_wp
   real(wp) :: radial_im_bar = 5.e-4_wp
   real(wp) :: radial_low = 0.2_wp, radial_high = 2.0_wp
+  ! Metric operator held as A0 + lambda A1 + lambda^2 A2 (prepare_displacement_qnm coefficient_form).
+  logical :: coefficient_form = .false.
   complex(wp) :: reference_omega = (1.66144677455371066_wp, 8.1934163269157647e-4_wp)
   character(len=128) :: equation_of_state = 'neutral_N1_K100'
   character(len=256) :: parameter_file
@@ -36,7 +38,7 @@ program test_displacement_qnm
   namelist /displacement_qnm/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, n_mu, &
     j_max, reference_omega, reference_mass, reference_radius, re_bar, im_bar, residual_bar, scan_low, scan_high, &
     scan_points, cowling_points, reference_sigma2, sigma_bar, sigma_ci_bar, radial_im_bar, radial_low, radial_high, &
-    radial_points
+    radial_points, coefficient_form
 
   nan = ieee_value(1._wp, ieee_quiet_nan)
   call get_command_argument(1, parameter_file)
@@ -127,7 +129,9 @@ contains
     logical, intent(in) :: exclude
     real(wp), intent(in), optional :: adiabatic_index
     call prepare_displacement_qnm(SDIV, n_mu, j_max, k_max, setup, exclude_monopole=exclude, &
-      adiabatic_index=adiabatic_index)
+      adiabatic_index=adiabatic_index, coefficient_form=coefficient_form)
+    if (coefficient_form) write(*,'(A,ES11.3,A,L2)') 'DQNM_SETUP coefficient form degree guard gap ', &
+      setup%coefficient_gap, '  held ', setup%coefficient_form
     write(*,'(A,2I4,L2,A,I3,A,ES11.3)') 'DQNM_SETUP j_max k_max exclude l=0: ', j_max, k_max, exclude, &
       '  trials ', setup%nt, '  Gram condition ', setup%gram_condition
     call assert_true('setup accepted', setup%status == NEUTRAL_OK)

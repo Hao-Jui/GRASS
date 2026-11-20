@@ -1,0 +1,212 @@
+program test_qnm_sampled_roots
+  ! Sampled matrix model of the projected pencil (sampled_qnm_roots, records/qnm/qnm_block_assembly_smodel.md): known
+  ! answers of a polynomial pencil (rules 1-3), then on the nonrotating N=1 K=100 model at e_c = 2.0e15 (CI grid) the
+  ! seeded model against Muller from the same start (IL l = 2 f-mode, displacement radial F), the IL band without a
+  ! seed against its Muller roots, the incoming-phase variant and the refusals.
+  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
+  use precision_mod, only: wp
+  use para_mod, only: SDIV, MDIV, active_theory, THEORY_GR, model_family, MODEL_NS, solver_type, &
+    angular_collocation, COLLOCATION_LEG, shooting, SHOOT_2D, FIX2, run_task, shoot, output, timing, &
+    disk_present, eos_file, r_ratio, h_center, e_center, p_center, C, KSCALE, neutral_equilibrium_tol, &
+    initialize_theory
+  use eos_mod, only: loadEos, p_at_e, h_at_p
+  use grid_mod, only: make_grid, GridTrig
+  use sphere_mod, only: sphere
+  use rotation_solver_mod, only: rotation_solver
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_DEGENERATE
+  use qnm_mode_mod, only: smallest_qnm_eigenvalue, sampled_qnm_roots, sampled_qnm_report
+  use potential_qnm_mod, only: potential_qnm_setup, potential_qnm_result, prepare_potential_qnm, &
+    evaluate_potential_qnm, solve_potential_qnm
+  use displacement_qnm_mod, only: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, &
+    solve_displacement_qnm
+  use test_utils, only: assert_true, test_summary
+  implicit none
+  integer :: n_mu = 6, j_max = 8
+  real(wp) :: background_energy = 2.0e15_wp, band(2) = [1.2_wp, 5.2_wp], root_bar = 1.e-9_wp
+  real(wp) :: variant_bar = 1.e-6_wp, pole_radius = 0.5_wp, known_bar = 1.e-12_wp
+  complex(wp) :: il_seed = (1.695053_wp, 0._wp), radial_seed = (0.6477178_wp, 0._wp), band_roots(4) = (0._wp, 0._wp)
+  ! Band roots the true evaluation resolves to the 1e-10 certification (the others to 6e-10 and 1e-8 only).
+  logical :: band_resolved(4) = .true.
+  character(len=128) :: equation_of_state = 'neutral_N1_K100'
+  character(len=256) :: parameter_file
+  type(potential_qnm_setup) :: il
+  type(displacement_qnm_setup) :: radial
+  type(potential_qnm_result) :: il_result
+  type(displacement_qnm_result) :: radial_result
+  type(sampled_qnm_report) :: report
+  complex(wp), allocatable :: roots(:)
+  real(wp), allocatable :: estimates(:)
+  real(wp) :: identity(2,2) = reshape([1._wp, 0._wp, 0._wp, 1._wp], [2, 2]), nan
+  complex(wp) :: muller_root, il_muller
+  integer :: unit, ios, status, k, muller_evaluations
+  namelist /qnm_sampled_roots/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, n_mu, &
+    j_max, il_seed, radial_seed, band, band_roots, band_resolved, root_bar, variant_bar, pole_radius, known_bar
+
+  nan = ieee_value(1._wp, ieee_quiet_nan)
+  call get_command_argument(1, parameter_file)
+  open(newunit=unit, file=trim(parameter_file), status='old', action='read', iostat=ios)
+  if (ios /= 0) error stop 'test_qnm_sampled_roots: missing parameter file'
+  read(unit, nml=qnm_sampled_roots, iostat=ios); close(unit)
+  if (ios /= 0) error stop 'test_qnm_sampled_roots: invalid parameters'
+
+  ! Known answers: S = diag(omega^2 + 0.04, omega - 1.5), G = I (roots 1.5, +-0.2 i, the latter lambda = -+0.2).
+  call sampled_qnm_roots(known_pencil, identity, roots, estimates, status, seed=(1.49_wp, 0._wp), report=report)
+  call known('seeded', [(1.5_wp, 0._wp)])
+  call sampled_qnm_roots(known_pencil, identity, roots, estimates, status, window=[1.2_wp, 2._wp], report=report)
+  call known('window', [(1.5_wp, 0._wp)])
+  call sampled_qnm_roots(known_pencil, identity, roots, estimates, status, radius=0.5_wp, report=report)
+  call known('circle', [(0._wp, 0.2_wp), (0._wp, -0.2_wp)])
+
+  active_theory = THEORY_GR; model_family = MODEL_NS; solver_type = 'uniform'
+  angular_collocation = COLLOCATION_LEG; run_task = shoot; output = .false.; disk_present = .false.
+  eos_file = equation_of_state
+  call initialize_theory()
+  timing = .false.
+  shooting = SHOOT_2D; FIX2 = 'neutral'
+  call loadEos
+  e_center = background_energy*C*C*KSCALE; p_center = p_at_e(e_center); h_center = h_at_p(p_center)
+  call make_grid
+  call GridTrig
+  r_ratio = 1._wp
+  call sphere
+  call rotation_solver
+  call prepare_potential_qnm(2, SDIV, n_mu, j_max, 1, il)
+  call prepare_displacement_qnm(SDIV, n_mu, j_max, 0, radial)
+  call assert_true('setups accepted', il%status == NEUTRAL_OK .and. radial%status == NEUTRAL_OK)
+
+  ! B1: the seeded model against Muller from the same start (the CI harness seeds).
+  call solve_potential_qnm(il, il_seed*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp], il_result)
+  muller_root = il_result%omega; muller_evaluations = il_result%iterations+3; il_muller = muller_root
+  call solve_potential_qnm(il, il_seed*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp], il_result, sampled=.true.)
+  call compare('IL l = 2 f-mode', il_result%status, il_result%omega, il_result%iterations, il_result%last_step)
+  call solve_displacement_qnm(radial, radial_seed*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp], radial_result)
+  muller_root = radial_result%omega; muller_evaluations = radial_result%iterations+3
+  call solve_displacement_qnm(radial, radial_seed*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp], radial_result, sampled=.true.)
+  call compare('displacement radial F', radial_result%status, radial_result%omega, radial_result%iterations, &
+    radial_result%last_step)
+
+  ! B2: the IL band without a seed against its Muller roots (namelist).
+  call sampled_qnm_roots(il_pencil, il%gram, roots, estimates, status, window=band, report=report)
+  write(*,'(A,2F6.2,A,I3,A,I3,A,I3,A,ES10.2,A,I2)') 'SAMPLED_BAND window ', band, '  samples ', report%samples, &
+    '  evaluations ', report%evaluations, '  degree ', report%degree, '  held-out ', report%held_out, '  status ', status
+  do k = 1, size(roots)
+    write(*,'(A,2ES22.13,A,ES10.2,A,ES10.2)') 'SAMPLED_BAND root ', roots(k), '  estimate ', estimates(k), &
+      '  nearest Muller root ', minval(abs(band_roots-roots(k)))/abs(roots(k))
+  end do
+  if (allocated(report%coarse_roots)) then
+    do k = 1, size(report%coarse_roots)
+      write(*,'(A,2ES22.13,A,ES10.2)') 'SAMPLED_BAND half-degree model root ', report%coarse_roots(k), &
+        '  nearest returned root ', minval(abs(roots-report%coarse_roots(k)))/abs(report%coarse_roots(k))
+    end do
+  end if
+  call assert_true('band: accepted', status == NEUTRAL_OK)
+  do k = 1, size(roots)
+    call assert_true('band: every certified root is a Muller root', &
+      minval(abs(band_roots-roots(k))) <= root_bar*abs(roots(k)))
+  end do
+  do k = 1, 4
+    if (band_resolved(k)) call assert_true('band: resolved Muller root found', &
+      any(abs(roots-band_roots(k)) <= root_bar*abs(band_roots(k))))
+  end do
+
+  ! B5: a model of the incoming-phase operator must not reproduce the outgoing root.
+  call solve_potential_qnm(il, il_seed*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp], il_result, incoming_phase=.true., &
+    sampled=.true.)
+  write(*,'(A,I2,A,2ES22.13,A,ES10.2)') 'SAMPLED_VARIANT incoming phase: status ', il_result%status, '  root ', &
+    il_result%omega, '  shift from the outgoing root ', abs(il_result%omega-il_muller)/abs(il_muller)
+  call assert_true('incoming phase misses the outgoing root', il_result%status /= NEUTRAL_OK .or. &
+    abs(il_result%omega-il_muller) > variant_bar*abs(il_muller))
+
+  ! B6: refusals.
+  call sampled_qnm_roots(il_pencil, il%gram, roots, estimates, status, window=[-0.5_wp, 0.5_wp], report=report)
+  call refused('window containing lambda = 0', 0)
+  call sampled_qnm_roots(banded_pencil, identity, roots, estimates, status, window=[1.2_wp, 2._wp], report=report)
+  call refused('window crossing a refused band', -1)
+  call sampled_qnm_roots(il_pencil, il%gram, roots, estimates, status, seed=il_seed, degree=1, report=report)
+  call refused('fewer samples than the model needs', 0)
+  call sampled_qnm_roots(nan_pencil, identity, roots, estimates, status, window=[1.2_wp, 2._wp], report=report)
+  call refused('non-finite samples', -1)
+  call sampled_qnm_roots(il_pencil, il%gram, roots, estimates, status, radius=pole_radius, degree=2, report=report)
+  write(*,'(A,ES10.2,A,ES10.2)') 'SAMPLED_REFUSAL disk around the IL pole at lambda = 0: Laurent ratio ', &
+    report%laurent_ratio, '  bar ', report%laurent_bar
+  call refused('disk containing a pole of S', -1)
+  call assert_true('pole refusal is the Laurent test', status == NEUTRAL_DEGENERATE .and. &
+    report%laurent_ratio > report%laurent_bar)
+  call test_summary('qnm_sampled_roots')
+
+contains
+
+  subroutine known_pencil(omega, value, pencil, status)
+    complex(wp), intent(in) :: omega
+    complex(wp), intent(out) :: value
+    complex(wp), allocatable, intent(out) :: pencil(:,:)
+    integer, intent(out) :: status
+    complex(wp) :: vector(2)
+    real(wp) :: isolation
+    pencil = reshape([omega**2+0.04_wp, (0._wp, 0._wp), (0._wp, 0._wp), omega-1.5_wp], [2, 2])
+    call smallest_qnm_eigenvalue(pencil, identity, value, vector, isolation, status)
+  end subroutine known_pencil
+
+  ! The known pencil, refused (as the admission rule does) on 1.6 <= Re omega <= 1.7.
+  subroutine banded_pencil(omega, value, pencil, status)
+    complex(wp), intent(in) :: omega
+    complex(wp), intent(out) :: value
+    complex(wp), allocatable, intent(out) :: pencil(:,:)
+    integer, intent(out) :: status
+    call known_pencil(omega, value, pencil, status)
+    if (real(omega, wp) >= 1.6_wp .and. real(omega, wp) <= 1.7_wp) status = NEUTRAL_DEGENERATE
+  end subroutine banded_pencil
+
+  subroutine nan_pencil(omega, value, pencil, status)
+    complex(wp), intent(in) :: omega
+    complex(wp), intent(out) :: value
+    complex(wp), allocatable, intent(out) :: pencil(:,:)
+    integer, intent(out) :: status
+    call known_pencil(omega, value, pencil, status)
+    pencil(1,2) = cmplx(nan, 0._wp, wp)
+  end subroutine nan_pencil
+
+  subroutine il_pencil(omega, value, pencil, status)
+    complex(wp), intent(in) :: omega
+    complex(wp), intent(out) :: value
+    complex(wp), allocatable, intent(out) :: pencil(:,:)
+    integer, intent(out) :: status
+    call evaluate_potential_qnm(il, omega, value, status, pencil=pencil)
+  end subroutine il_pencil
+
+  subroutine known(label, expected)
+    character(len=*), intent(in) :: label
+    complex(wp), intent(in) :: expected(:)
+    integer :: i
+    write(*,'(A,A,A,I2,A,I3,A,I3,A,ES10.2)') 'SAMPLED_KNOWN ', label, ': status ', status, '  roots ', size(roots), &
+      '  evaluations ', report%evaluations, '  held-out ', report%held_out
+    call assert_true('known answer, '//label//': all roots and no other', status == NEUTRAL_OK .and. &
+      size(roots) == size(expected))
+    do i = 1, size(expected)
+      call assert_true('known answer, '//label//': root', any(abs(roots-expected(i)) <= known_bar))
+    end do
+  end subroutine known
+
+  subroutine compare(label, status, omega, evaluations, estimate)
+    character(len=*), intent(in) :: label
+    integer, intent(in) :: status, evaluations
+    complex(wp), intent(in) :: omega
+    real(wp), intent(in) :: estimate
+    write(*,'(A,A,A,2ES22.13,A,I3,A,2ES22.13,A,I3,A,ES10.2,A,ES10.2,A,I2)') 'SAMPLED_SEEDED ', label, &
+      ': Muller ', muller_root, ' evaluations ', muller_evaluations, '  model ', omega, ' evaluations ', &
+      evaluations, '  estimate ', estimate, '  shift ', abs(omega-muller_root)/abs(muller_root), '  status ', status
+    call assert_true('seeded model: '//label//' certified', status == NEUTRAL_OK)
+    call assert_true('seeded model: '//label//' equals the Muller root', abs(omega-muller_root) <= &
+      root_bar*abs(muller_root))
+  end subroutine compare
+
+  ! Refused with a status and no root; evaluations bars the cost when it is not negative.
+  subroutine refused(label, evaluations)
+    character(len=*), intent(in) :: label
+    integer, intent(in) :: evaluations
+    write(*,'(A,A,A,I2,A,I3,A,I3)') 'SAMPLED_REFUSAL ', label, ': status ', status, '  roots ', size(roots), &
+      '  evaluations ', report%evaluations
+    call assert_true('refused: '//label, status /= NEUTRAL_OK .and. size(roots) == 0)
+    if (evaluations >= 0) call assert_true('refused before sampling: '//label, report%evaluations == evaluations)
+  end subroutine refused
+end program test_qnm_sampled_roots

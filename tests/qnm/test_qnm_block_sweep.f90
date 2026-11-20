@@ -1,26 +1,28 @@
 program test_qnm_block_sweep
   ! Block-tridiagonal assembly and solve (assemble_qnm_metric_band with blocks, solve_block_system) against the band
   ! route on the vacuum QNM operator (flat background, 201 x 6, m = 2): agreement for three, one and zero
-  ! right-hand sides, and the structure guard of the entry writer.
+  ! right-hand sides, the structure guard of the entry writer, and the coefficient form A0 + lambda A1 + lambda^2 A2
+  ! (quadratic_block_terms) with its degree guard.
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, SMAX, DS, DM, r_e, allocate_fields
   use grid_mod, only: make_grid
-  use neutral_result_mod, only: NEUTRAL_OK
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_DEGENERATE
   use perturbation_grid_mod, only: solve_band_system, solve_block_system, block_row
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, qnm_unknown_index, qnm_radial_blocks, &
-    assemble_qnm_metric_band
+    assemble_qnm_metric_band, quadratic_block_terms, quadratic_block_value
   use lapack_interfaces_mod, only: dgbmv
   use test_utils, only: assert_true, test_summary
   implicit none
   integer, parameter :: n_s = 201, n_mu = 6
   complex(wp), parameter :: omega = (0.9_wp, 0.1_wp)
   type(qnm_grid) :: grid
-  type(block_row), allocatable :: blocks(:), work_blocks(:)
+  type(block_row), allocatable :: blocks(:), work_blocks(:), terms(:,:)
   real(wp), allocatable :: matrix(:,:), row_scale(:), block_scale(:), work(:,:), expected(:,:), rhs(:,:), &
     band_solution(:,:), unused(:,:)
   complex(wp), allocatable :: block_rhs(:,:)
   integer, allocatable :: first(:), pairs(:), short_first(:)
-  real(wp) :: residual(2), rcond(2), gap
+  real(wp) :: residual(2), rcond(2), gap, form_gap
+  logical :: cubic = .false.
   integer :: powers(2,10), band, status(2), factorizations, n, k, i, columns, b
 
   SDIV = n_s; MDIV = 5
@@ -88,5 +90,45 @@ program test_qnm_block_sweep
     block_first=short_first, blocks=work_blocks)
   write(*,'(A,I3)') 'SWEEP short first block: status ', status(2)
   call assert_true('entry outside the pattern refused by the entry writer', status(2) /= NEUTRAL_OK)
+  ! Coefficient form of the vacuum operator against its assembly at lambda = i omega; a cubic matter block fails the guard.
+  call quadratic_block_terms(vacuum_operator, terms, gap, status(1))
+  call quadratic_block_value(terms, (0._wp, 1._wp)*omega, work_blocks)
+  form_gap = 0._wp
+  do b = 1, size(blocks)
+    form_gap = max(form_gap, maxval(abs(work_blocks(b)%diagonal-blocks(b)%diagonal)))
+    if (b > 1) form_gap = max(form_gap, maxval(abs(work_blocks(b)%lower-blocks(b)%lower)))
+    if (b < size(blocks)) form_gap = max(form_gap, maxval(abs(work_blocks(b)%upper-blocks(b)%upper)))
+  end do
+  form_gap = form_gap/maxval([(maxval(abs(blocks(b)%diagonal)), b = 1, size(blocks))])
+  write(*,'(A,I3,A,ES11.3,A,ES11.3)') 'SWEEP coefficient form: status ', status(1), '  guard gap ', gap, '  gap at i omega ', &
+    form_gap
+  call assert_true('vacuum operator held as A0 + lambda A1 + lambda^2 A2', status(1) == NEUTRAL_OK .and. gap <= 1.e-12_wp)
+  call assert_true('coefficient form equals the assembly at i omega', form_gap <= 1.e-12_wp)
+  cubic = .true.
+  call quadratic_block_terms(vacuum_operator, terms, gap, status(1))
+  write(*,'(A,I3,A,ES11.3)') 'SWEEP cubic matter block: status ', status(1), '  guard gap ', gap
+  call assert_true('degree guard refuses a cubic operator', status(1) == NEUTRAL_DEGENERATE)
   call test_summary('qnm_block_sweep')
+
+contains
+
+  ! The vacuum operator in block storage; cubic adds a matter block 1e-2 lambda^3 on the value jets.
+  subroutine vacuum_operator(lambda, operator_blocks, operator_status)
+    complex(wp), intent(in) :: lambda
+    type(block_row), allocatable, intent(out) :: operator_blocks(:)
+    integer, intent(out) :: operator_status
+    real(wp), allocatable :: no_matrix(:,:), scale(:)
+    complex(wp), allocatable :: matter(:,:,:,:,:)
+    integer :: no_band
+    if (cubic) then
+      allocate(matter(10,10,6,n_s,n_mu))
+      matter = (0._wp, 0._wp)
+      matter(:,:,1,2:n_s-1,:) = 1.e-2_wp*lambda**3
+      call assemble_qnm_metric_band(grid, lambda, 2, 0._wp, powers, no_matrix, scale, no_band, operator_status, &
+        matter_block=matter, block_first=first, blocks=operator_blocks)
+    else
+      call assemble_qnm_metric_band(grid, lambda, 2, 0._wp, powers, no_matrix, scale, no_band, operator_status, &
+        block_first=first, blocks=operator_blocks)
+    end if
+  end subroutine vacuum_operator
 end program test_qnm_block_sweep

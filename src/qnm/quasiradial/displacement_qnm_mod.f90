@@ -19,18 +19,23 @@ module displacement_qnm_mod
   use potential_qnm_mod, only: surface_density_weights
   use qnm_metric_rows_mod, only: PAIR_FIRST, PAIR_SECOND
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
-    helicity_components, outgoing_factor, qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_metric_band
-  use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, classify_qnm_root
+    helicity_components, outgoing_factor, qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_metric_band, &
+    block_row_scale, quadratic_block_terms, quadratic_block_value
+  use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, classify_qnm_root, sampled_qnm_roots, &
+    sampled_qnm_report
   implicit none
   private
   public :: sign_changes
   public :: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, evaluate_displacement_qnm, &
     solve_displacement_qnm
+  public :: displacement_qnm_survey_state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
 
   ! omega-independent data: grid, local maps at the fluid grid and quadrature nodes, trial jets
-  ! (xi^r, xi^theta, d_r xi^r, d_theta xi^theta), beta weights and the kinetic Gram matrix.
+  ! (xi^r, xi^theta, d_r xi^r, d_theta xi^theta), beta weights and the kinetic Gram matrix; with coefficient_form the
+  ! metric operator A0 + lambda A1 + lambda^2 A2 in block storage (operator_terms, partition block_first) and the gap
+  ! of its degree guard.
   type displacement_qnm_setup
     integer :: status = NEUTRAL_BAD_INPUT
     type(qnm_grid) :: grid
@@ -41,7 +46,19 @@ module displacement_qnm_mod
     type(local_maps), allocatable :: maps(:,:), quad_maps(:,:)
     real(wp), allocatable :: xi(:,:,:,:), x(:,:), q(:,:,:,:), weight(:,:), quad_xi(:,:,:,:), gram(:,:)
     real(wp), allocatable :: density_weight(:,:)
+    logical :: coefficient_form = .false.
+    real(wp) :: coefficient_gap = huge(1._wp)
+    integer, allocatable :: block_first(:)
+    type(block_row), allocatable :: operator_terms(:,:)
   end type displacement_qnm_setup
+
+  ! Input grid and closure options for survey_qnm_band, with the current trial set held across evaluations.
+  type displacement_qnm_survey_state
+    integer :: n_s = 0, n_mu = 0
+    real(wp) :: surface_source_weight = 0.5_wp
+    type(displacement_qnm_setup), private :: setup
+    real(wp), allocatable, private :: ray_basis(:,:,:)
+  end type displacement_qnm_survey_state
 
   type displacement_qnm_result
     integer :: status = NEUTRAL_BAD_INPUT, iterations = 0, radial_nodes = -1
@@ -62,14 +79,15 @@ contains
   ! surface_source_weight (default 1/2) weights the density jump at a node aligned with the surface (static-tide
   ! convention, stationary_f_mode_mod.f90:413-419); a surface between nodes takes the cut cell of
   ! surface_cell_weights (potential_qnm_mod). adiabatic_index replaces dp/de in row 7 and fixed_rotation sets
-  ! delta Omega = 0 in place of row 4 (wrong variants only).
+  ! delta Omega = 0 in place of row 4 (wrong variants only). coefficient_form holds the metric operator as A0 + lambda A1
+  ! + lambda^2 A2 (quadratic_block_terms on this closure's assembly); its degree guard failing refuses the setup.
   subroutine prepare_displacement_qnm(n_s, n_mu, j_max, k_max, setup, exclude_monopole, surface_source_weight, &
-      adiabatic_index, fixed_rotation)
+      adiabatic_index, fixed_rotation, coefficient_form)
     use para_mod, only: SDIV, r_e, r_ratio, Omega_e, enthalpy_min, mass, G, C, KAPPA, active_theory, THEORY_GR, n_PT, &
       solver_type, rho, gama, alpha, ww, enthalpy, omg
     integer, intent(in) :: n_s, n_mu, j_max, k_max
     type(displacement_qnm_setup), intent(out) :: setup
-    logical, intent(in), optional :: exclude_monopole, fixed_rotation
+    logical, intent(in), optional :: exclude_monopole, fixed_rotation, coefficient_form
     real(wp), intent(in), optional :: surface_source_weight, adiabatic_index
     type(stationary_point) :: point
     real(wp), allocatable :: zr(:,:,:), zt(:,:,:), dzr(:,:,:), dzt(:,:,:), qe(:,:), qp(:,:), qcs2(:,:)
@@ -170,7 +188,87 @@ contains
     if (info /= 0 .or. sigma(setup%nt) <= 0._wp) return
     setup%gram_condition = sigma(1)/sigma(setup%nt)
     setup%status = NEUTRAL_OK
+    if (.not. present(coefficient_form)) return
+    if (.not. coefficient_form) return
+    call qnm_radial_blocks(n_s, n_mu, setup%powers, setup%block_first)
+    call quadratic_block_terms(operator_at, setup%operator_terms, setup%coefficient_gap, status)
+    setup%coefficient_form = status == NEUTRAL_OK
+    if (status /= NEUTRAL_OK) setup%status = status
+
+  contains
+
+    ! The metric operator with this closure's matter block, in block storage (outgoing phase).
+    subroutine operator_at(lambda, blocks, status)
+      complex(wp), intent(in) :: lambda
+      type(block_row), allocatable, intent(out) :: blocks(:)
+      integer, intent(out) :: status
+      complex(wp), allocatable :: matter(:,:,:,:,:)
+      real(wp), allocatable :: matrix(:,:), row_scale(:)
+      integer :: band
+
+      call displacement_matter_block(setup, lambda, .false., matter, status)
+      if (status /= NEUTRAL_OK) return
+      call assemble_qnm_metric_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, status, &
+        matter_block=matter, block_first=setup%block_first, blocks=blocks)
+    end subroutine operator_at
   end subroutine prepare_displacement_qnm
+
+  ! Geometry, circular velocity and EOS state at grid node (i,j) and the surface weight of the density jump there
+  ! (surface_density_weights at prepare; the ray's surface is the quadrature's surface node).
+  subroutine displacement_grid_point(setup, i, j, point, density_weight)
+    type(displacement_qnm_setup), intent(in) :: setup
+    integer, intent(in) :: i, j
+    type(stationary_point), intent(out) :: point
+    real(wp), intent(out) :: density_weight
+    real(wp) :: norm_u
+
+    call prepare_point_geometry(setup%grid%r(i), setup%grid%mu(j), setup%grid%potentials(:,:,i,j), point)
+    call circular_velocity(point%g, point%dg, setup%Omega, norm_u, point%u, point%uc, point%grad_log_ut)
+    point%e = setup%maps(i,j)%e; point%p = setup%maps(i,j)%p
+    density_weight = setup%density_weight(i,j)
+  end subroutine displacement_grid_point
+
+  ! Matter block of the metric rows at every fluid grid node (h part of the stress; metric values only, so only unit
+  ! jets with a value enter), in the layout of assemble_qnm_metric_band's matter_block.
+  subroutine displacement_matter_block(setup, lambda, incoming_phase, matter, status)
+    type(displacement_qnm_setup), intent(in) :: setup
+    complex(wp), intent(in) :: lambda
+    logical, intent(in), optional :: incoming_phase
+    complex(wp), allocatable, intent(out) :: matter(:,:,:,:,:)
+    integer, intent(out) :: status
+    real(wp), parameter :: zero_xi(4) = 0._wp
+    type(stationary_point) :: point
+    complex(wp) :: block(10,10,6), unit_jets(6,10,10,6), h(4,4), stress(4,4)
+    real(wp) :: eight_pi, density_weight
+    integer :: i, j, k, t, kk
+
+    eight_pi = 8._wp*acos(-1._wp)
+    allocate(matter(10,10,6,setup%grid%n_s,setup%grid%n_mu))
+    matter = 0._wp
+    status = NEUTRAL_OK
+    do j = 1, setup%grid%n_mu
+      do i = 2, setup%grid%n_s-1
+        if (.not. setup%fluid(i,j)) cycle
+        call displacement_grid_point(setup, i, j, point, density_weight)
+        call qnm_node_block(point, setup%grid%s(i), setup%grid%r_e, setup%mass, lambda, 0, block, status, &
+          unit_jets=unit_jets, incoming_phase=incoming_phase)
+        if (status /= NEUTRAL_OK) return
+        do t = 1, 6
+          do k = 1, 10
+            if (all(unit_jets(1,:,k,t) == (0._wp, 0._wp))) cycle
+            do kk = 1, 10
+              h(PAIR_FIRST(kk),PAIR_SECOND(kk)) = unit_jets(1,kk,k,t)
+              h(PAIR_SECOND(kk),PAIR_FIRST(kk)) = unit_jets(1,kk,k,t)
+            end do
+            call displacement_point(point, setup%maps(i,j), lambda, zero_xi, h, density_weight, status, stress, &
+              fixed_rotation=setup%fixed_rotation)
+            if (status /= NEUTRAL_OK) return
+            call helicity_components(setup%grid%r(i), setup%grid%mu(j), -eight_pi*stress, matter(:,k,t,i,j))
+          end do
+        end do
+      end do
+    end do
+  end subroutine displacement_matter_block
 
   ! mu(omega): smallest-modulus eigenvalue of the projected pencil (S(omega), T) at time factor lambda = i omega.
   ! cowling drops the metric perturbation (no matter block, no band solve); incoming_phase is the wrong variant.
@@ -179,16 +277,16 @@ contains
   ! d_A delta E + j d_A delta Omega; RMS of the defect over the RMS of its terms; interior: stencils inside nodes
   ! 2..surface, band: the rest), local_rows = the largest term-scaled residual of rows 3 and 4 after the local
   ! solve on those nodes, the sign changes of Re xi^r along the ray nearest the equator (radial_nodes) and the
-  ! largest count over all rays (ray_nodes).
+  ! largest count over all rays (ray_nodes). pencil returns S(omega) once its eigenvalue is found.
   subroutine evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, coefficients, metric, &
       isolation, rcond, band_residual, reduced_residual, baryon_ratio, euler_interior, euler_band, radial_nodes, &
-      local_rows, ray_nodes, diagnostic_status)
+      local_rows, ray_nodes, diagnostic_status, pencil)
     type(displacement_qnm_setup), intent(inout) :: setup
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
     integer, intent(out) :: status
     logical, intent(in), optional :: cowling, incoming_phase
-    complex(wp), allocatable, intent(out), optional :: coefficients(:), metric(:)
+    complex(wp), allocatable, intent(out), optional :: coefficients(:), metric(:), pencil(:,:)
     real(wp), intent(out), optional :: isolation, rcond, band_residual, reduced_residual, baryon_ratio
     real(wp), intent(out), optional :: euler_interior, euler_band, local_rows(2)
     integer, intent(out), optional :: radial_nodes, ray_nodes, diagnostic_status
@@ -198,14 +296,13 @@ contains
     real(wp), allocatable :: matrix(:,:), row_scale(:)
     type(block_row), allocatable :: blocks(:)
     integer, allocatable :: block_first(:)
-    complex(wp) :: lambda, phase_lambda, block(10,10,6), unit_jets(6,10,10,6), frame(6,4,4,10), h(4,4), chi
+    complex(wp) :: lambda, phase_lambda, frame(6,4,4,10), h(4,4), chi
     complex(wp) :: stress(4,4), components(10), energy, momentum(2), delta_omega, u_point(10)
     complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp)
-    real(wp), parameter :: zero_xi(4) = 0._wp
     real(wp) :: eight_pi, nan, residual, local_rcond, local_isolation, density_weight, rr, re_part, im_part
     real(wp) :: b_test(setup%nt), dj_test(setup%nt)
-    integer :: n_s, n_mu, nt, n, i, j, k, t, kk, jj, index, band, factorizations
-    logical :: drop_metric
+    integer :: n_s, n_mu, nt, n, i, j, k, kk, jj, index, band, factorizations
+    logical :: drop_metric, coefficient_path, finite
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
     value = cmplx(nan, nan, wp)
@@ -238,30 +335,20 @@ contains
     allocate(solutions(n,nt))
     solutions = 0._wp
     if (.not. drop_metric) then
-      ! Matter block (h part of the stress; metric values only, so only unit jets with a value enter) and
-      ! right-hand sides (displacement part over chi, lambda through v^A = lambda xi^A).
-      allocate(matter(10,10,6,n_s,n_mu), rhs(n,nt))
-      matter = 0._wp; rhs = 0._wp
+      ! Matter block (per omega unless the coefficient form holds it) and right-hand sides (displacement part over
+      ! chi, lambda through v^A = lambda xi^A).
+      coefficient_path = setup%coefficient_form
+      if (present(incoming_phase)) coefficient_path = coefficient_path .and. .not. incoming_phase
+      if (.not. coefficient_path) then
+        call displacement_matter_block(setup, lambda, incoming_phase, matter, status)
+        if (status /= NEUTRAL_OK) return
+      end if
+      allocate(rhs(n,nt))
+      rhs = 0._wp
       do j = 1, n_mu
         do i = 2, n_s-1
           if (.not. setup%fluid(i,j)) cycle
           call grid_point(i, j)
-          call qnm_node_block(point, setup%grid%s(i), setup%grid%r_e, setup%mass, lambda, 0, block, status, &
-            unit_jets=unit_jets, incoming_phase=incoming_phase)
-          if (status /= NEUTRAL_OK) return
-          do t = 1, 6
-            do k = 1, 10
-              if (all(unit_jets(1,:,k,t) == (0._wp, 0._wp))) cycle
-              do kk = 1, 10
-                h(PAIR_FIRST(kk),PAIR_SECOND(kk)) = unit_jets(1,kk,k,t)
-                h(PAIR_SECOND(kk),PAIR_FIRST(kk)) = unit_jets(1,kk,k,t)
-              end do
-              call displacement_point(point, setup%maps(i,j), lambda, zero_xi, h, density_weight, status, stress, &
-                fixed_rotation=setup%fixed_rotation)
-              if (status /= NEUTRAL_OK) return
-              call helicity_components(setup%grid%r(i), setup%grid%mu(j), -eight_pi*stress, matter(:,k,t,i,j))
-            end do
-          end do
           chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, phase_lambda)
           do jj = 1, nt
             call displacement_point(point, setup%maps(i,j), lambda, setup%xi(:,i,j,jj), zero_h, density_weight, &
@@ -275,10 +362,17 @@ contains
         end do
       end do
       call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first)
-      call assemble_qnm_metric_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, &
-        status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=blocks)
-      if (status /= NEUTRAL_OK) return
-      deallocate(matter)
+      if (coefficient_path) then
+        call quadratic_block_value(setup%operator_terms, lambda, blocks)
+        call block_row_scale(blocks, block_first, row_scale, finite)
+        status = NEUTRAL_BAD_INPUT
+        if (.not. finite) return
+      else
+        call assemble_qnm_metric_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, &
+          status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=blocks)
+        if (status /= NEUTRAL_OK) return
+        deallocate(matter)
+      end if
       call solve_block_system(blocks, block_first, row_scale, rhs, residual, status, factorizations, local_rcond)
       if (present(rcond)) rcond = local_rcond
       if (present(band_residual)) band_residual = residual
@@ -329,6 +423,7 @@ contains
     allocate(vector(nt))
     call smallest_qnm_eigenvalue(S, setup%gram, value, vector, local_isolation, status)
     if (status /= NEUTRAL_OK) return
+    if (present(pencil)) pencil = S
     if (present(isolation)) isolation = local_isolation
     if (present(reduced_residual)) reduced_residual = norm2(abs(matmul(S, vector)))/ &
       (sqrt(sum(abs(S)**2))*norm2(abs(vector)))
@@ -345,16 +440,10 @@ contains
 
   contains
 
-    ! Geometry, circular velocity and EOS state at grid node (i,j); density_weight is the surface weight of the
-    ! density jump (surface_density_weights at prepare; the ray's surface is the quadrature's surface node).
     subroutine grid_point(i, j)
       integer, intent(in) :: i, j
-      real(wp) :: norm_u
 
-      call prepare_point_geometry(setup%grid%r(i), setup%grid%mu(j), setup%grid%potentials(:,:,i,j), point)
-      call circular_velocity(point%g, point%dg, setup%Omega, norm_u, point%u, point%uc, point%grad_log_ut)
-      point%e = setup%maps(i,j)%e; point%p = setup%maps(i,j)%p
-      density_weight = setup%density_weight(i,j)
+      call displacement_grid_point(setup, i, j, point, density_weight)
     end subroutine grid_point
 
     ! Geometry and state at quadrature node (i,j), with chi and the helicity frame there.
@@ -572,23 +661,41 @@ contains
     status = NEUTRAL_OK
   end subroutine displacement_point
 
-  subroutine solve_displacement_qnm(setup, start, result, tolerance, cowling, incoming_phase, stagnation)
+  ! Muller root of mu(omega) from three starting points with the diagnostics of the last evaluation and the Lorenz and
+  ! TT ratios. sampled replaces Muller by the seeded sampled model from start(1) (sampled_qnm_roots rule 1):
+  ! iterations is then the number of true evaluations and last_step the certification estimate (above tolerance only
+  ! at the floor).
+  subroutine solve_displacement_qnm(setup, start, result, tolerance, cowling, incoming_phase, stagnation, sampled)
     type(displacement_qnm_setup), intent(inout) :: setup
     complex(wp), intent(in) :: start(3)
     type(displacement_qnm_result), intent(out) :: result
     real(wp), intent(in), optional :: tolerance
-    logical, intent(in), optional :: cowling, incoming_phase, stagnation
+    logical, intent(in), optional :: cowling, incoming_phase, stagnation, sampled
     type(displacement_qnm_result) :: trial
+    type(sampled_qnm_report) :: report
+    complex(wp), allocatable :: roots(:)
+    real(wp), allocatable :: estimates(:)
+    complex(wp) :: last_value
     real(wp) :: stop_tolerance
     integer :: status
-    logical :: drop_metric
+    logical :: drop_metric, model_driver
 
     stop_tolerance = 1.e-10_wp
     if (present(tolerance)) stop_tolerance = tolerance
     drop_metric = .false.
     if (present(cowling)) drop_metric = cowling
-    call muller_qnm_root(mu_of_omega, start, stop_tolerance, 30, result%omega, result%value, result%iterations, &
-      result%status, result%last_step, result%spread, stagnation)
+    model_driver = .false.
+    if (present(sampled)) model_driver = sampled
+    if (model_driver) then
+      call sampled_qnm_roots(pencil_of_omega, setup%gram, roots, estimates, result%status, seed=start(1), &
+        tolerance=stop_tolerance, stagnation=stagnation, report=report)
+      result%iterations = report%evaluations
+      if (result%status /= NEUTRAL_OK) return
+      result%omega = roots(1); result%value = last_value; result%last_step = estimates(1)
+    else
+      call muller_qnm_root(mu_of_omega, start, stop_tolerance, 30, result%omega, result%value, result%iterations, &
+        result%status, result%last_step, result%spread, stagnation)
+    end if
     if (result%status /= NEUTRAL_OK) return
     trial%omega = result%omega
     trial%value = result%value
@@ -615,7 +722,91 @@ contains
       ! Euler diagnostics affect the returned root status, while Muller advances on the pencil value.
       if (trial%status /= NEUTRAL_OK) status = NEUTRAL_OK
     end subroutine mu_of_omega
+
+    subroutine pencil_of_omega(omega, value, pencil, status)
+      complex(wp), intent(in) :: omega
+      complex(wp), intent(out) :: value
+      complex(wp), allocatable, intent(out) :: pencil(:,:)
+      integer, intent(out) :: status
+
+      call evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, &
+        trial%coefficients, trial%metric, trial%isolation, trial%rcond, trial%band_residual, &
+        trial%reduced_residual, trial%baryon_ratio, trial%euler_interior, trial%euler_band, trial%radial_nodes, &
+        trial%local_rows, trial%ray_nodes, trial%status, pencil)
+      if (trial%status /= NEUTRAL_OK) status = NEUTRAL_OK
+      last_value = value
+    end subroutine pencil_of_omega
   end subroutine solve_displacement_qnm
+
+  subroutine prepare_survey_trial(state, orders, gram, gram_condition, status)
+    use para_mod, only: r_ratio
+    class(*), intent(inout) :: state
+    integer, intent(in) :: orders(2)
+    real(wp), allocatable, intent(out) :: gram(:,:)
+    real(wp), intent(out) :: gram_condition
+    integer, intent(out) :: status
+    real(wp), allocatable :: radius(:), zr(:,:,:), zt(:,:,:)
+    real(wp) :: mu
+    integer :: ray, k
+
+    gram_condition = huge(1._wp)
+    status = NEUTRAL_BAD_INPUT
+    if (.not. ieee_is_finite(r_ratio)) return
+    select type(state)
+    type is(displacement_qnm_survey_state)
+      if (allocated(state%ray_basis)) deallocate(state%ray_basis)
+      call prepare_displacement_qnm(state%n_s, state%n_mu, orders(1), orders(2), state%setup, &
+        surface_source_weight=state%surface_source_weight, coefficient_form=.true.)
+      status = state%setup%status
+      if (status /= NEUTRAL_OK) return
+      gram = state%setup%gram
+      gram_condition = state%setup%gram_condition
+      ! Trial profiles on the pole and equator, from the centre through the surface of each ray.
+      allocate(state%ray_basis(state%n_s,state%setup%nt,2))
+      do ray = 1, 2
+        mu = real(2-ray,wp)
+        radius = [(real(k-1,wp)/(state%n_s-1), k=1,state%n_s)]*merge(r_ratio, 1._wp, ray == 1)
+        call make_trial_functions(0, orders(1), orders(2), radius, [mu], zr, status, zt)
+        if (status /= NEUTRAL_OK) return
+        state%ray_basis(:,:,ray) = state%setup%grid%r_e*zr(:,1,:)
+      end do
+    end select
+  end subroutine prepare_survey_trial
+
+  subroutine evaluate_survey_trial(state, omega, value, pencil, status)
+    class(*), intent(inout) :: state
+    complex(wp), intent(in) :: omega
+    complex(wp), intent(out) :: value
+    complex(wp), allocatable, intent(out) :: pencil(:,:)
+    integer, intent(out) :: status
+
+    status = NEUTRAL_BAD_INPUT
+    value = (0._wp, 0._wp)
+    select type(state)
+    type is(displacement_qnm_survey_state)
+      call evaluate_displacement_qnm(state%setup, omega, value, status, pencil=pencil)
+    end select
+  end subroutine evaluate_survey_trial
+
+  subroutine survey_node_counts(state, vector, nodes)
+    class(*), intent(in) :: state
+    complex(wp), intent(in) :: vector(:)
+    integer, intent(out) :: nodes(2)
+    complex(wp), allocatable :: profile(:)
+    real(wp) :: amplitude
+    integer :: ray
+
+    nodes = -1
+    select type(state)
+    type is(displacement_qnm_survey_state)
+      if (.not. allocated(state%ray_basis)) return
+      do ray = 1, size(nodes)
+        profile = matmul(state%ray_basis(:,:,ray), vector)
+        amplitude = maxval(abs(profile))
+        if (amplitude > tiny(1._wp)) nodes(ray) = sign_changes(real(profile,wp)/amplitude)
+      end do
+    end select
+  end subroutine survey_node_counts
 
   ! Sign changes along a displacement profile scaled to unit maximum; values at or below 1e-12 are skipped.
   pure integer function sign_changes(values) result(changes)

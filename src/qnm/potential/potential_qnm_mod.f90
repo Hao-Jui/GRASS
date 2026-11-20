@@ -12,7 +12,7 @@ module potential_qnm_mod
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_components, outgoing_factor, &
     qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_metric_band
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, helicity_field_jets, metric_jets_from_units, &
-    classify_qnm_root
+    classify_qnm_root, sampled_qnm_roots, sampled_qnm_report
   use potential_closure_mod, only: potential_point, prepare_potential_point, evaluate_potential_closure
   implicit none
   private
@@ -131,15 +131,16 @@ contains
 
   ! mu(omega): smallest-modulus eigenvalue of the projected pencil (S(omega), G) at time factor lambda = i omega.
   ! cowling drops the metric perturbation (no matter block, no band solve); incoming_phase is the wrong variant.
-  ! Refuses lambda = 0, non-finite omega and any fluid node failing rigid_admission, before assembly.
+  ! Refuses lambda = 0, non-finite omega and any fluid node failing rigid_admission, before assembly. pencil
+  ! returns S(omega) once its eigenvalue is found.
   subroutine evaluate_potential_qnm(setup, omega, value, status, cowling, incoming_phase, coefficients, metric, &
-      isolation, rcond, band_residual, reduced_residual, margin, lagrangian_ratio)
+      isolation, rcond, band_residual, reduced_residual, margin, lagrangian_ratio, pencil)
     type(potential_qnm_setup), intent(inout) :: setup
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
     integer, intent(out) :: status
     logical, intent(in), optional :: cowling, incoming_phase
-    complex(wp), allocatable, intent(out), optional :: coefficients(:), metric(:)
+    complex(wp), allocatable, intent(out), optional :: coefficients(:), metric(:), pencil(:,:)
     real(wp), intent(out), optional :: isolation, rcond, band_residual, reduced_residual, margin, lagrangian_ratio
     type(potential_point) :: point
     complex(wp), allocatable :: matter(:,:,:,:,:), solutions(:,:), u_jets(:,:,:,:,:), field(:,:,:,:), S(:,:)
@@ -294,6 +295,7 @@ contains
     allocate(vector(nt))
     call smallest_qnm_eigenvalue(S, setup%gram, value, vector, local_isolation, status)
     if (status /= NEUTRAL_OK) return
+    if (present(pencil)) pencil = S
     if (present(isolation)) isolation = local_isolation
     if (present(reduced_residual)) reduced_residual = norm2(abs(matmul(S, vector)))/ &
       (sqrt(sum(abs(S)**2))*norm2(abs(vector)))
@@ -345,23 +347,38 @@ contains
   end subroutine evaluate_potential_qnm
 
   ! Muller root of mu(omega) from three starting points (qnm_mode_mod), then the diagnostics at the root:
-  ! eigenvector, metric solution, residuals, admission margin, Delta p/H and the Lorenz and TT ratios.
-  subroutine solve_potential_qnm(setup, start, result, tolerance, cowling, incoming_phase, stagnation)
+  ! eigenvector, metric solution, residuals, admission margin, Delta p/H and the Lorenz and TT ratios. sampled
+  ! replaces Muller by the seeded sampled model from start(1) (sampled_qnm_roots rule 1): iterations is then the
+  ! number of true evaluations and last_step the certification estimate (above tolerance only at the floor).
+  subroutine solve_potential_qnm(setup, start, result, tolerance, cowling, incoming_phase, stagnation, sampled)
     type(potential_qnm_setup), intent(inout) :: setup
     complex(wp), intent(in) :: start(3)
     type(potential_qnm_result), intent(out) :: result
     real(wp), intent(in), optional :: tolerance
-    logical, intent(in), optional :: cowling, incoming_phase, stagnation
+    logical, intent(in), optional :: cowling, incoming_phase, stagnation, sampled
+    type(sampled_qnm_report) :: report
+    complex(wp), allocatable :: roots(:)
+    real(wp), allocatable :: estimates(:)
     real(wp) :: stop_tolerance
     integer :: status
-    logical :: drop_metric
+    logical :: drop_metric, model_driver
 
     stop_tolerance = 1.e-10_wp
     if (present(tolerance)) stop_tolerance = tolerance
     drop_metric = .false.
     if (present(cowling)) drop_metric = cowling
-    call muller_qnm_root(mu_of_omega, start, stop_tolerance, 30, result%omega, result%value, result%iterations, &
-      result%status, result%last_step, result%spread, stagnation)
+    model_driver = .false.
+    if (present(sampled)) model_driver = sampled
+    if (model_driver) then
+      call sampled_qnm_roots(pencil_of_omega, setup%gram, roots, estimates, result%status, seed=start(1), &
+        tolerance=stop_tolerance, stagnation=stagnation, report=report)
+      result%iterations = report%evaluations
+      if (result%status /= NEUTRAL_OK) return
+      result%omega = roots(1); result%last_step = estimates(1)
+    else
+      call muller_qnm_root(mu_of_omega, start, stop_tolerance, 30, result%omega, result%value, result%iterations, &
+        result%status, result%last_step, result%spread, stagnation)
+    end if
     if (result%status /= NEUTRAL_OK) return
     call evaluate_potential_qnm(setup, result%omega, result%value, result%status, cowling, incoming_phase, &
       result%coefficients, result%metric, result%isolation, result%rcond, result%band_residual, &
@@ -380,6 +397,15 @@ contains
 
       call evaluate_potential_qnm(setup, omega, value, status, cowling, incoming_phase)
     end subroutine mu_of_omega
+
+    subroutine pencil_of_omega(omega, value, pencil, status)
+      complex(wp), intent(in) :: omega
+      complex(wp), intent(out) :: value
+      complex(wp), allocatable, intent(out) :: pencil(:,:)
+      integer, intent(out) :: status
+
+      call evaluate_potential_qnm(setup, omega, value, status, cowling, incoming_phase, pencil=pencil)
+    end subroutine pencil_of_omega
   end subroutine solve_potential_qnm
 
   ! Density-response weights (w(k-1), w(k)) at the surface cell of one ray on the uniform s grid, k the last fluid
