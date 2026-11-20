@@ -1,5 +1,48 @@
 # Development handoff
 
+## 2026-11-20 — grid-error attribution: ~90 % of the 401 F error on SLy_SRq comes from the metric perturbation solve on the radial grid (order 2); alpha = N identity test: roots unchanged, conditioning 5-400x better
+
+Two measurement lanes (Codex sol), records copied to dev from worktree
+commit dc0e42a (records only): records/qnm/m0_grid_error.md (session
+01a1fac5), records/qnm/m0_jacobi_alpha.md (session 01a1faca). Lanes' [M].
+GRID ERROR. SLy_SRq, e_c 2.0e15, nonrotating, (8,0), F; total error at 401
+-5.30e-3 in omega (-0.377 %). One component changed at a time:
+| component | dRe omega | share |
+| equilibrium grid 401 -> 801 (perturbation grid fixed) | -1.46e-4 | +2.8 % (widens) |
+| metric-dependent radial refinement (full minus Cowling) | +4.78e-3 | -90.1 % DOMINANT |
+| Gauss nodes per ray doubled | +6.9e-8 | 0.001 % |
+| surface weight 0.5 -> 1 | +8.9e-15 | ~0 on this table |
+| trial order (8,0) -> (16,0) | -2.9e-5 | +0.5 % |
+| remainder at 801 against the reference | -6.66e-4 | 12.6 % |
+2x2 (equilibrium grid x perturbation grid): 401/401 1.399948, 401/801
+1.404726, 801/401 1.399802, 801/801 1.404583 — the perturbation grid moves F
+by +4.78e-3, the equilibrium grid by -1.5e-4.
+Self-convergence: full closure dRe 201->401 +1.904e-2, 401->801 +4.635e-3,
+order 2.04, Richardson error at 401 -6.13e-3; Cowling closure (no metric
+solve) +/-4.0e-4, -5.9e-5, order 2.75, Richardson error at 401 +6.9e-5. So
+the fluid side alone is ~90x more accurate than the full problem; the
+metric solve's radial discretisation (derivative matrices from
+`deriv_s_and_ss_1d`, perturbation_grid_mod.f90:153) is second order here.
+Polytrope control: +1.36e-4 at 401, +2.46e-5 at 801; its surface-weight
+shift is 1.5e-3 at 401 and halves per refinement. Not tested: background-jet
+interpolation order; denser EOS table (generator has no row-count argument);
+the isolated metric-grid check the lane proposes (801 equilibrium and metric
+solve projected on the 401 nodes).
+Dispatcher arithmetic [P]: with order 2.04, Richardson extrapolation of the
+201 and 401 roots lands at +8.3e-4 (0.06 %) instead of -5.30e-3 (0.38 %),
+for ~1/8 extra cost. Not run as a survey.
+ALPHA IDENTITY. alpha = 0 (landed) vs alpha = N = 1/(Gamma_tail - 1), scratch
+patch, 401x8: all 16 root pairs (F and one overtone; polytrope N=1, SLy_SR
+N=1.25, SLy_SRq N=3 with (8,0), (16,0); axis 0.80 polytrope with (5,2),
+(8,3)) agree within 4x the larger floor (largest ratio 0.56). cond(G):
+1.79e3 -> 28.7, 7.88e3 -> 36.9 (N=1); 517 -> 5.5, 2.65e3 -> 6.5 (SLy_SR);
+607 -> 110, 4.93e3 -> 531 (SLy_SRq); axis 0.80 1.09e7 -> 1.51e6, 1.86e10 ->
+1.28e9. Floors: F unchanged; overtone floors fall 3-26x (e.g. H3 3.1e-14 ->
+1.2e-15); rotating (8,3) F floor stays ~2e-10. The dispatcher's claim holds
+(alpha changes conditioning, not roots); the overtone-floor gain was not
+predicted. Lane recommends keeping alpha = 0 as default. Not tested:
+full-band selection, rotating tables, resolution dependence.
+
 ## 2026-11-20 — owner layout ruling: shared perturbation modules go to src/perturbation; m >= 2 Jacobi through one shared radial body; lane to Opus
 
 Owner: "Fund m>=2 Jacobi"; then interrupted the first dispatch: "don't
