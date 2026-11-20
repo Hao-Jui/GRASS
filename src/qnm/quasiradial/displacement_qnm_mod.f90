@@ -16,7 +16,6 @@ module displacement_qnm_mod
   use trial_functions_mod, only: make_trial_functions
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, local_maps, prepare_local_maps, &
     background_of
-  use radial_qnm_mod, only: sign_changes
   use potential_qnm_mod, only: surface_density_weights
   use qnm_metric_rows_mod, only: PAIR_FIRST, PAIR_SECOND
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
@@ -24,6 +23,7 @@ module displacement_qnm_mod
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, classify_qnm_root
   implicit none
   private
+  public :: sign_changes
   public :: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, evaluate_displacement_qnm, &
     solve_displacement_qnm
 
@@ -512,7 +512,7 @@ contains
   ! and metric values h: v^A = lambda xi^A; (delta n, delta h, delta Omega) = -maps%inverse (rows 3, 4, 7 at zero
   ! fluid unknowns), rows that contain no s. Outputs: the trace-reversed stress delta(T - g T/2) with delta e = h
   ! delta n weighted by density_weight and delta p = n delta h; delta E; lambda delta q_A = rows 5:6 at s = lambda
-  ! minus s = 0 (rows linear in s, as the sampling of radial_qnm_mod.f90:118-124); delta Omega. fixed_rotation
+  ! minus s = 0 (rows linear in s); delta Omega. fixed_rotation
   ! (wrong variant) keeps delta Omega = 0 and solves rows 3, 7 only (maps%inverse_fixed). row_defects returns
   ! |row 3| and |row 4| after the solve over the sum of the moduli of their parts before and from the solve.
   subroutine displacement_point(point, maps, lambda, xi, h, density_weight, status, stress, energy, momentum, &
@@ -616,4 +616,18 @@ contains
       if (trial%status /= NEUTRAL_OK) status = NEUTRAL_OK
     end subroutine mu_of_omega
   end subroutine solve_displacement_qnm
+
+  ! Sign changes along a displacement profile scaled to unit maximum; values at or below 1e-12 are skipped.
+  pure integer function sign_changes(values) result(changes)
+    real(wp), intent(in) :: values(:)
+    real(wp) :: last
+    integer :: i
+
+    changes = 0; last = 0._wp
+    do i = 1, size(values)
+      if (abs(values(i)) <= 1.e-12_wp) cycle
+      if (last*values(i) < 0._wp) changes = changes+1
+      last = values(i)
+    end do
+  end function sign_changes
 end module displacement_qnm_mod

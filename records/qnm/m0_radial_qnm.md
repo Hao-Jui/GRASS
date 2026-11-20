@@ -1,5 +1,7 @@
 # Step 3, stage 3a: nonrotating radial (l=0) general-frequency pencil
 
+> 2026-11-20: `radial_qnm_mod` and `test_m0_radial_qnm` were REMOVED from the code (owner). On SLy_SR the pencil F was 2.8 % off at 401 (1.1 % at 801) against OscillationTub; 1D references now come from OscillationTub (AGENTS.md "1D Certificates"). This record is history.
+
 Date 2026-11-16. Brief `~/.celephais/briefs/brief_m0_qnm_stage1_opus_20261115.md` with the continuation
 "answers to BRIEF CONCERNS; ACCEPTED". Start HEAD c587225 (dev; the EOS tail 4b2c462 had landed
 after the acceptance read). Lane commits: f69a8bb, 94aef4f (shared src/neutral), 76b04da, 78a358a

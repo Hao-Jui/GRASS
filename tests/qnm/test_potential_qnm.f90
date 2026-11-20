@@ -16,7 +16,7 @@ program test_potential_qnm
     FIX1, Mb_goal, SHOOT_FIX1_HC, ACCURACY
   use eos_mod, only: loadEos, p_at_e, h_at_p, e_at_h
   use shoot_mod, only: shoot_single
-  use radial_qnm_mod, only: sign_changes
+  use displacement_qnm_mod, only: sign_changes
   use cheb_mod, only: cheb_std_base, cheb_get_val_point, cheb_get_deriv_point
   use grid_mod, only: make_grid, GridTrig
   use sphere_mod, only: sphere
@@ -688,7 +688,7 @@ contains
       ray_node_count(minloc(setup%grid%mu, dim=1)), ray_node_count(maxloc(setup%grid%mu, dim=1))
   end subroutine step_report
 
-  ! Sign changes of V = delta p/H = sum c_k trial_k along one ray over its fluid nodes (radial_qnm_mod sign_changes), after
+  ! Sign changes of V = delta p/H = sum c_k trial_k along one ray over its fluid nodes (displacement_qnm_mod sign_changes), after
   ! rotating V to real at its largest modulus and scaling to unit maximum. The f-mode has none, each p-mode adds one.
   integer function ray_node_count(j)
     integer, intent(in) :: j

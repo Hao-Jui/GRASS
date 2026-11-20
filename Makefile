@@ -96,7 +96,6 @@ SOURCES := \
   $(SRC_NEUTRAL)/nonaxisymmetric/stationary_f_mode_mod.f90 \
   $(SRC_NEUTRAL)/axisymmetric/axisymmetric_neutral_mod.f90 \
   $(SRC_NEUTRAL)/neutral_constraint_mod.f90 \
-  $(SRC_QNM)/quasiradial/radial_qnm_mod.f90 \
   $(SRC_QNM)/qnm_metric_rows_mod.f90 \
   $(SRC_QNM)/qnm_tensor_grid_mod.f90 \
   $(SRC_QNM)/qnm_mode_mod.f90 \

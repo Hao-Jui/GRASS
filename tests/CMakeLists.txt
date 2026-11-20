@@ -80,15 +80,6 @@ set_tests_properties(test_m0_radial PROPERTIES FIXTURES_REQUIRED "NeutralEOS;Out
   RUN_SERIAL TRUE TIMEOUT 300
   PASS_REGULAR_EXPRESSION "m0_radial: [0-9]+ passed, 0 failed"
   ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
-add_executable(test_m0_radial_qnm neutral/test_m0_radial_qnm.f90)
-target_link_libraries(test_m0_radial_qnm test_utils grass_ci_lib)
-add_test(NAME test_m0_radial_qnm
-  COMMAND test_m0_radial_qnm ${CMAKE_SOURCE_DIR}/tests/neutral/m0_radial_qnm.nml
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-set_tests_properties(test_m0_radial_qnm PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
-  RUN_SERIAL TRUE TIMEOUT 600
-  PASS_REGULAR_EXPRESSION "m0_radial_qnm: [0-9]+ passed, 0 failed"
-  ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 add_executable(test_qnm_pointwise qnm/test_qnm_pointwise.f90)
 target_link_libraries(test_qnm_pointwise test_utils grass_ci_lib)
 add_test(NAME test_qnm_pointwise COMMAND test_qnm_pointwise WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
