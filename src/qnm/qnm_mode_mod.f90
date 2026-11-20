@@ -27,7 +27,7 @@ module qnm_mode_mod
     real(wp) :: floor_frequencies(n_floor_frequencies) = [0.6_wp, 3._wp, 7.1_wp, 10.5_wp]
     integer :: stencil_radius = 2
     real(wp) :: stencil_shift = 1.e-9_wp, tolerance_min = 1.e-10_wp, floor_factor = 4._wp
-    integer :: windows = 12, degrees(2) = [6, 12], bisections = 1
+    integer :: windows = 8, degrees(2) = [6, 12], bisections = 1
     integer :: certification_calls = max_certification_calls
     real(wp) :: held_out_limit = 0.02_wp, match_fraction = 0.02_wp, locality_fraction = 1.e-3_wp
     real(wp) :: window_ellipse = 1.1_wp, duplicate_tolerance = 1.e-8_wp, cache_ulps = 8._wp
