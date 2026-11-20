@@ -1,5 +1,26 @@
 # Development handoff
 
+## 2026-11-20 — owner layout ruling: shared perturbation modules go to src/perturbation; m >= 2 Jacobi through one shared radial body; lane to Opus
+
+Owner: "Fund m>=2 Jacobi"; then interrupted the first dispatch: "don't
+duplicate codes ... hoisted ... used by all neutral solvers", "before any
+implementation, discuss the code layout"; after the discussion: "Use
+src/perturbation; hoist the other two modules too". The first dispatch (sol,
+session started and killed in its read-only turn; nothing edited) is void.
+Agreed layout: `trial_functions_mod`, `stationary_metric_mod`,
+`f_mode_continuation_mod` move from src/neutral/nonaxisymmetric/ to
+src/perturbation/ (names and interfaces unchanged); `shifted_jacobi_sequence`
+moves to src/tool/spectral_hub_mod.f90 beside `legendre_sequence`; ONE private
+radial-family body in trial_functions_mod serves m=0 radial, m=0 polar and
+m >= 2 scalar trials; basis tags (and the monomial <-> Jacobi matrix if a
+reader needs it) owned by that module. Users of the trials: m=0 and m >= 2
+neutral solvers (src/neutral), displacement and potential closures (src/qnm).
+Not in scope: perturbation modules importing status codes from
+neutral_result_mod. Brief
+~/.celephais/briefs/brief_trial_layout_m2_jacobi_opus_20261120.md (Opus:
+module boundaries), worktree GRASS.wt/qnm_basis2. Move-only commits first with
+bitwise bars, then the m >= 2 basis with identity bars.
+
 ## 2026-11-20 — degree-6 lane: estimator table measured, stop ruled (tail_limit 1e-4); Taylor-moment scratch test dispatched
 
 - Degree-6 lane (session 01a1fad5) step E, lane's [M], 54 windows on four
