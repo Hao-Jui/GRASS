@@ -136,6 +136,8 @@ program test_potential_qnm
     end do
   case ('naive')
     call cut_cell_roots()
+  case ('band')
+    call band_report()
   case ('conjugate')
     call conjugate_symmetry()
   case ('rotating_ci')
@@ -448,6 +450,59 @@ contains
       Omega_e*C/sqrt(KAPPA)/Omega_K, T_kin/abs(mass_p-mass+T_kin), h_center, Omega_K/(2._wp*acos(-1._wp))
     flush(output_unit)
   end subroutine report_model
+
+  ! Where the real projection of a root (arguments as mode single: seed, axis, m) meets the excluded band
+  ! s^2 in [0, kappa^2]: s and kappa of every fluid grid node through prepare_potential_point, called as
+  ! potential_qnm_mod.f90:322. No solve.
+  ! shortcut: grid nodes only, the surface quadrature nodes of the admission loop are not scanned; add them if a
+  ! refusal is ever reported with no grid node in the band.
+  subroutine band_report()
+    use potential_closure_mod, only: potential_point, prepare_potential_point
+    type(potential_point) :: point
+    real(wp) :: axis, s, kappa, gap, worst_gap, worst(5), r_low, r_high, mu_low, mu_high
+    integer :: m, i, j, status, inside, fluid_nodes
+    if (.not. seeded .or. command_argument_count() < 9) error stop 'test_potential_qnm: band needs seed, axis, m'
+    axis = real_argument(8)
+    m = 0
+    call integer_argument(9, m)
+    call equilibrium(axis)
+    call prepare(m, SDIV)
+    if (setup%status /= NEUTRAL_OK) return
+    inside = 0; fluid_nodes = 0; worst_gap = huge(1._wp); worst = nan
+    r_low = huge(1._wp); r_high = 0._wp; mu_low = huge(1._wp); mu_high = -huge(1._wp)
+    do j = 1, setup%grid%n_mu
+      do i = 1, setup%grid%n_s
+        if (.not. setup%fluid(i,j)) cycle
+        call prepare_potential_point(setup%grid%r(i), setup%grid%mu(j), setup%grid%potentials(:,:,i,j), setup%Omega, &
+          setup%m_mode, (0._wp, 1._wp)*real(seed, wp), setup%e(i,j), setup%p(i,j), setup%cs2(i,j), point, status)
+        if (.not. ieee_is_finite(real(point%s, wp)) .or. .not. ieee_is_finite(point%kappa2)) &
+          error stop 'test_potential_qnm: band point not prepared'
+        fluid_nodes = fluid_nodes+1
+        s = abs(real(point%s, wp)); kappa = sqrt(point%kappa2); gap = s-kappa
+        if (gap <= 0._wp) then
+          inside = inside+1
+          r_low = min(r_low, setup%grid%r(i)); r_high = max(r_high, setup%grid%r(i))
+          mu_low = min(mu_low, setup%grid%mu(j)); mu_high = max(mu_high, setup%grid%mu(j))
+        end if
+        if (gap < worst_gap) then
+          worst_gap = gap
+          worst = [setup%grid%r(i)/setup%grid%r_e, setup%grid%mu(j), s, kappa, real(i, wp)]
+        end if
+        if (j == minloc(setup%grid%mu, dim=1) .and. (i == 1 .or. .not. setup%fluid(min(i+1, setup%grid%n_s),j))) &
+          write(*,'(A,I5,3ES16.8)') 'PQNM_BAND equatorial ray node, r/r_e, |s|, kappa: ', i, &
+            setup%grid%r(i)/setup%grid%r_e, s, kappa
+        if (j == maxloc(setup%grid%mu, dim=1) .and. (i == 1 .or. .not. setup%fluid(min(i+1, setup%grid%n_s),j))) &
+          write(*,'(A,I5,3ES16.8)') 'PQNM_BAND polar-most ray node, r/r_e, |s|, kappa: ', i, &
+            setup%grid%r(i)/setup%grid%r_e, s, kappa
+      end do
+    end do
+    write(*,'(A,ES22.14,A,I3,A,ES16.8)') 'PQNM_BAND Re omega ', real(seed, wp), '  m ', m, '  Omega_e ', setup%Omega
+    write(*,'(A,I7,A,I7)') 'PQNM_BAND fluid grid nodes ', fluid_nodes, '  inside the band (|s| <= kappa) ', inside
+    write(*,'(A,I5,A,4ES16.8)') 'PQNM_BAND smallest |s|-kappa at radial node ', nint(worst(5)), &
+      '  r/r_e, mu, |s|, kappa: ', worst(1:4)
+    if (inside > 0) write(*,'(A,4ES16.8)') 'PQNM_BAND inside nodes span r/r_e, mu: ', r_low/setup%grid%r_e, &
+      r_high/setup%grid%r_e, mu_low, mu_high
+  end subroutine band_report
 
   integer function last_fluid(j)
     integer, intent(in) :: j

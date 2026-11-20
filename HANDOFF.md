@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-19 — MPA1_SR m=-2 branch end located: real projection enters the inertial band first at the polar surface
+
+New harness mode `band` (`tests/qnm/test_potential_qnm.f90` `band_report`; calls
+`prepare_potential_point` as `potential_qnm_mod.f90:322`, no solve, grid nodes
+only, quadrature nodes not scanned). Mb 2.0 Msun, 401 x 8, m = -2, at Re omega
+of the converged root, s = u^t (omega + m Omega), band = |s| <= kappa:
+- axis 0.88 (Omega_e 0.5416, Re omega 1.96151): 0 of 1544 fluid nodes inside;
+  closest node radial 188 on the polar-most ray (mu 0.9894, r/r_e 0.878, the
+  last fluid node of that ray): |s| 1.1799, kappa 1.1462, gap 0.034.
+- axis 0.84 (Omega_e 0.6159, Re omega 1.99724): 215 of 1525 inside, spanning
+  r/r_e 0.538-0.990 and all rays (mu 0.095-0.989); deepest at the polar-most
+  surface node 183: |s| 1.0324, kappa 1.2945. Equatorial surface node 200:
+  |s| 1.0317, kappa 1.0393.
+Entry spin lies between Omega/2pi 704 and 801 Hz; not bracketed further. kappa
+at the surface nodes is taken as computed; not checked against an independent
+vorticity evaluation.
+
 ## 2026-11-19 — MPA1_SR m=+-2 f-mode sequence at fixed Mb = 2.0 Msun landed (ca03c75, harness only); paper figure rendered; radial grid first order on this star, no independent reference
 
 Sonnet lane (brief_fullgr_qnm_mpa1_sonnet_20261119.md), squashed onto dev as
