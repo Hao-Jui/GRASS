@@ -1,5 +1,69 @@
 # Development handoff
 
+## 2026-11-19 — Block assembly LANDED on dev; sampled S(omega) model and coefficient form done in worktree GRASS.wt/qnm_alg2 (b70dbed), NOT landed: 1 min target missed (109 s at 201x6, 443 s at 401x8), two briefed bars fail, five owner rulings open
+
+Opus lane (brief_qnm_blockasm_smodel_opus_20261119.md, base 084d8a2). Commits
+in the worktree: bf21cc8 (A), ca6fbde (B), b70dbed (C); records
+records/qnm/qnm_block_assembly_smodel{,_2,_3}.md. Dispatcher: scope and blob
+scan checked; reran test_qnm_sampled_roots (26 passed, 167 s, 2.2 GB) and
+test_qnm_block_sweep from the worktree build; cherry-picked A onto dev and ran
+six QNM rows on dev + A in a scratch build: all pass, 129 s, peak 1.60 GB
+(test_m0_rotating_qnm 29.2 s). Everything else is the lane's [M].
+STEP A (landed): closures assemble straight into blocks; solve_band_system
+back to its pre-b672c77 text. Band rows byte-identical; all printed roots of
+the four QNM rows byte-identical to base; 401x8 axis 0.80: 4.32 -> 3.19 s per
+evaluation, root 30.2 -> 22.3 s, peak 1.66 -> 0.75 GB.
+STEP B (worktree): `sampled_qnm_roots` in qnm_mode_mod (seeded segment, real
+window, circle), `polynomial_pencil`, `polynomial_matrix_value`; row
+test_qnm_sampled_roots.
+- Seeded model vs Muller: IL f-mode 3.1e-12, radial F 7.7e-13; 11 evaluations
+  vs Muller 7. 7 of 9 rotating seeded roots within 1.5e-10; two (|omega| 0.07,
+  0.11) rejected at the evaluation floor ~1.5e-10 (three-evaluation cap).
+- B2 FAILS as briefed: 2 of 4 band roots certified. The true evaluation at
+  4.858 scatters ~5e-7 on a slope 9.8, so that root is defined only to ~1e-8
+  relative (2.486: ~6e-10); Muller's 1e-10 step test passes there without the
+  root being resolved that far. Degree 24 would give the same two roots in
+  ~35 evaluations instead of 57.
+- Circle rule (owner's Fourier-Taylor): REFUSED at every radius tried; the
+  Fourier coefficients show singularities of S at |lambda| ~ 0.1-0.25, inside
+  any disk enclosing the unstable pair. Zeros of det A behind them NOT checked.
+- B9: with the seeded rule the nonrotating unstable pair +-0.15154 i is
+  certified, matches Muller (1.0e-11, 4.5e-11), but |omega^2 - sigma_F^2| =
+  2.48e-3 vs bar 1.21e-3: closure vs radial pencil, not the driver. Axis 0.80:
+  omega^2 = +6.29e-3, -5.51e-3, -1.93e-2 over three e_c: one branch through
+  zero, overlap 1.00000 with the stable F root. Lorenz ratios on the unstable
+  side 0.0137-0.0165, same as stable roots: CONTRADICTS the verdict at
+  records/qnm/m0_rotating_qnm.md:134-135 ("outside the outgoing device's
+  validity") for the production closure (that verdict was for the
+  fixed_rotation variant).
+- B4a: no model root in the inertial band certifies (estimates 4e-9..9e-7).
+- B10 band survey to omega 11.6, nonrotating 201x6, trials (8,0): 309
+  evaluations, 268 s; F, H1-H3 (all pencil overtones in band) found, plus
+  8.913.
+- Defect fixed in B: singular Gram ((16,0) trials) let certification leave its
+  window; B3, B4, B7, B9 were measured before the fix and not repeated.
+STEP C (worktree): coefficient form for the m=0 displacement closure
+(`quadratic_block_terms`, `quadratic_block_value`). Degree-guard gap 1.3e-16
+..3.8e-16 incl. rotation; cubic operator refused. Roots shift <= 9e-13. Per
+evaluation off -> on: 201x6 0.824 -> 0.328 s; 401x8 2.681 -> 1.424 s; 401x8
+axis 0.80 45 trials 3.138 -> 2.023 s (peak 2.0 GB with option on). Remaining:
+block LU 39-54 %, condition estimate 16-24 %. Band survey with the option:
+109 s at 201x6, 443 s at 401x8; at 401x8 with 9 radial trials the overtones
+at 8.91 and 10.59 are missed. C3: option off differs from the step-B tree in
+three rounding-level residual fields (FMA in a moved loop; identical with
+-ffp-contract=off); roots identical.
+OPEN owner rulings: (1) B2 bar given the evaluation noise; (2) certification
+below |omega| 0.2; (3) B9 nonrotating bar missed 2x (closure vs pencil); (4)
+C3 FMA-level difference; (5) how to close 1.8x / 7.4x to 1 min (fewer samples,
+condition estimate outside the survey, grid/trial choice).
+Lane's proposed use: Muller default for seeded roots; window rule for
+seed-free overtone surveys; coefficient form for solution_properties; no
+circle rule for this closure near onset (seeded rule at +-i sqrt|sigma^2|).
+Worktree GRASS.wt/qnm_alg2 kept (B, C sit on bf21cc8, need a rebase onto dev:
+full-GR session changed tests/qnm/test_potential_qnm.f90 since the base).
+Not checked: IL closure at 401; m other than 0, 2; Makefile route; B4a overlap.
+
+
 ## 2026-11-19 — worktree GRASS.wt/qnm_lane5 pruned (owner request)
 
 Removed 40 MB: build tree, Cont/, Res/, generated `eos/neutral_N1_K100.dat`
