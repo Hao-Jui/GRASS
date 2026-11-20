@@ -1,0 +1,24 @@
+  
+ ### EOS: MPA1_SR         
+Pressure at the bottom of crust:    0.000000000E+00
+  
+ Shooting succefully after          18  time calling tov subroutine
+ Exported a NS solution with        2430  grids
+M [Msun] :      1.7626
+  R [km] :     12.0155
+  Love_2 :    115.8865
+  Love_3 :    129.7515
+  Love_4 :    140.0494
+ ----------------------------------------------
+                      Strata                MID
+ ----------------------------------------------
+    # grid         1      2402      2430             2402
+        km     0.001    12.002    12.015           12.002
+ ----------------------------------------------
+   node     Freq. [Hz]      Damp [ms]            Qnl            Clm     X on surf.      < f | * >
+      0   1.852990E+03   1.921706E-05   5.465262E-01   8.746702E-01   9.889165E-27   1.000000E+00
+Elapsed [s]:    1.000000000E-06
+ 
+              Theoretical      Numerical   Theo./Numer.
+     Sum Q   3.048595E-01   2.986909E-01   1.020652E+00
+ 

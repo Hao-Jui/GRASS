@@ -1,5 +1,39 @@
 # Development handoff
 
+## 2026-11-19 — MPA1_SR nonrotating f-mode benchmarked against OscillationTub: 1852.99 Hz vs GRASS 401 x 8 1872.91 Hz (1.07 % high) and GRASS 3-point limit 1851.7 Hz (7e-4)
+
+Owner request. Table of MPA1_SR as GRASS evaluates it (eos_mod `p_at_e_dual`,
+table + Gamma 1.8 run-time tail), OscillationTub `read_eos` format (e, p in
+km^-2, shear 0, Gamma twice, no header), 8000 log points 1e11..3.63e15 g/cm^3,
+md5 988840068264517ed2a170e7f8428f03:
+`records/qnm/fullgr_qnm_mpa1_evidence/MPA1_SR_oscillationtub.tab` (872 kB),
+generator `disposable_mpa1_sr_table.f90` beside it (disposable, linked against
+`libgrass_ci.a`). Run in a scratch copy of OscillationTub 23ce16a (repo
+untouched; mod_const: eos_name MPA1_SR, delt 0, NQ 1, guard_efunc 0,
+guard_radial 0, M_tar 1.7626484777884381 = GRASS M 1.763100206 Msun in
+OscillationTub's solar mass 1.4769994 km; GRASS G MSUN/c^2 = 1.476610 km).
+- [M] M 1.7626 (its unit), R 12.0155 km (GRASS 12.0176), e_c 8.665e14 g/cm^3
+  (GRASS 8.662e14); l=2 f-mode 1852.990 Hz, Im omega 1.921706e-5 /km =
+  5.7611 1/s (173.6 ms). Log `oscillationtub_nonrotating.log`.
+- Floor 1e11 / 3e11 / 1e12 g/cm^3: 1852.990 / 1852.992 / 1853.011 Hz; R
+  12.0155 / 12.0120 / 12.0025 km. Frequency insensitive to the floor at 1e-5.
+- GRASS 401 x 8: Re 1872.91 Hz (+1.07 %), Im 4.301 1/s (-25 %). Richardson
+  from 201/401/801 (1.45905, 1.44046, 1.43177; ratio 2.14): 1851.7 Hz, 7e-4
+  below the 1-D value. The first-order radial error of the 2-D solver on this
+  star is therefore real and of the size the lane estimated; the lane's
+  from-memory 14 % gap (Andersson-Kokkotas fit) is not a defect.
+- Floors 1e7, 1e9: tov_tab returns NaN mass (last RK step crosses p = 0 before
+  p <= 10 pres(1); same cause as the Gamma = 2 case, mod_tov_tab.f90:97),
+  shoot_mass then exits after 2 calls and `fmode: Muller not converged`.
+  Floor 1e10: run did not finish in 5 min at 100 % CPU, killed; cause not
+  examined.
+- Copy of the table into ~/ptmp/OscillationTub/eos/ was blocked by the
+  session's permission check; the owner copies it.
+Figure `~/ptmp/Manuscript/TwoPotential/plots/fmode_mpa1_mb2.pdf` rerendered:
+m = +2 drawn as -Re sigma (negative before the sign change, positive after),
+stars at (0, +-1.853 kHz) from `matlab/Dat/mpa1_sr_mb2_reference.tsv`; caption
+of fig:spec in main.tex filled and updated.
+
 ## 2026-11-19 — MPA1_SR m=-2 branch end located: real projection enters the inertial band first at the polar surface
 
 New harness mode `band` (`tests/qnm/test_potential_qnm.f90` `band_report`; calls
