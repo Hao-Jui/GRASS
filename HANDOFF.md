@@ -1,5 +1,35 @@
 # Development handoff
 
+## 2026-11-20 — floor-selected trial-set rule: passes nonrotating, axis 0.99, axis 0.80 unstable F pair; axis 0.80 stable still misses H3. MPA1_SR: closure F -1.3 % at 401 against OscillationTub (first-order convergence on SR tables)
+
+Lane Codex sol (session 01a1f77f), worktree qnm_alg2 72298d2 (six record-only
+commits on 6577844), record records/qnm/qnm_survey_robustness_3.md (199
+lines). Lane's [M], not re-run; scope check: one tracked file. 401x8,
+coefficient form on, single thread, peak 3.79 GB.
+| model | set / cond(G) | median floor | found | incomplete | calls floor+survey | wall s |
+| nonrotating 2.0e15 | (5,0) / 2.57e7 | 1.89e-12 | 6/6 | 0 | 40+152 | 248.8 |
+| nonrotating 0.89164e15 | (5,0) | — | 5/5 | 0 | 192 | 239.7 |
+| axis 0.99 | (5,2) / 1.42e11 | 6.73e-13 | 6/6, shifts <= 0.85 % | 1 ([0.30, 0.77]) | 60+192 | 416.3 |
+| axis 0.80 stable (earlier A2) | (5,2) / 2.21e11 | 2.60e-10 | 5/6, H3 overlap 0.643 | 3 | 60+324 | 715.5 |
+| axis 0.80 unstable | (5,2) / 2.20e11 | 2.02e-9 | F pair by window rule, equal to seeded roots to 1.0e-10 / 2.1e-11; only F on the positive ray | 5 real, 0 imaginary | 70+358 | 757.5 |
+- The rule selects the SMALLER set in every class ((5,0) over (8,0), (5,2)
+  over (7,2), (5,3)).
+- Axis 0.80 stable, three incomplete low windows: all pass the held-out
+  bound; certification refuses at 1.02x, 1.50x, 2.94x tolerance (tolerance,
+  not the model).
+- MPA1_SR, e_c 1.0e15, F (OscillationTub 2.2087, entry below): closure
+  2.14663 (201, -2.81 %), 2.18051 (401, -1.28 %); former pencil 2.25622,
+  2.23941, 2.22069 (+2.15 %, +1.39 %, +0.54 % at 201/401/801). |Im omega|
+  5.1e-2 -> 2.3e-2. GRASS mass 2.004270 (401) vs OscillationTub 2.003645
+  (+3.1e-4, the same offset as SLy_SR and the polytrope). Together with
+  SLy_SR (-1.82 %, -0.75 %): the displacement closure's F error on SR tables
+  halves per doubling of n_s, i.e. first order, about 1 % at the production
+  grid; on the N=1 polytrope the same closure is at 2.6e-5. Cause not
+  isolated (surface treatment suspected). This is an ACCURACY limit of the
+  production grid on realistic tables, separate from survey robustness.
+Open: H3 at axis 0.80; flagged windows; full-band rule on SR tables; the
+first-order convergence on SR tables.
+
 ## 2026-11-20 — GRASS radial QNM pencil removed (owner); 1D certificates come from OscillationTub; CLAUDE.md is now a symlink to AGENTS.md
 
 Commit "refactor: remove the GRASS radial QNM pencil". Deleted
