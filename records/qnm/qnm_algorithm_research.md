@@ -134,7 +134,7 @@ Peak RSS 1.75 GB (201x8), 3.49 GB (401x8, driver holds all three forms). Four BL
 (block LU 0.64 s; blocks of 240 are below Accelerate's threading size).
 - Factorisation: 7.2x faster than `dgbtrf` at 401x8 (7.0x at 201x8); 3.2x faster than `zgbtrf`.
 - Solves: 9.1x faster per right-hand side.
-- Factor + condition + solve: 6.98 s -> 0.71 s (9.8x), with a condition estimate still owed by the block form
+- Factor + condition + solve: 6.98 s -> 0.71 s (9.8x), with a condition estimate still to be added to the block form
   ([P]: a 1-norm estimator is about five block solves, 0.02 s).
 - Memory [P]: block factors 3 x 240^2 x 16 B x 131 = 0.36 GB against 2.87 GB (matrix + factors, real band).
 - Accuracy: the residual equals the production residual; the solutions differ at 1e-12, i.e. rcond 5.8e-7 times
@@ -142,3 +142,63 @@ Peak RSS 1.75 GB (201x8), 3.49 GB (401x8, driver holds all three forms). Four BL
 - Falsifier checked: one nonzero outside the block pattern, or a residual above the production one. Neither occurred.
 - Not measured: rotating operator and displacement closure in M3 (same pattern by M1), the 45-trial case,
   pivot growth near a metric resonance (rcond -> 0), n_mu > 8.
+
+## 3. Measured structure of the frequency dependence
+
+### 3.1 The projected pencil S(omega) is smooth where the modes are (M4) [M]
+
+`qnm_struct <nml> scan il <axis> 6 2 <omega_0> 201 <low> <high> <K> <file>`: IL closure, 201x6, nt = 18, S captured
+at the K+1 Chebyshev-Lobatto points of a real band [low, high] (each a full production evaluation, 2.9-3.2 s),
+then the production Muller root from omega_0 (1, 1 +- 1e-3). Disposable `model.py` (numpy/scipy, scratch):
+entrywise barycentric interpolation of S on nested subsets, held-out error at the unused samples (Frobenius, pencil
+scaled by diag(G)^-1/2), roots of the smallest eigenvalue of the scaled pencil (QZ) of the model.
+
+| case | band, samples | held-out error of the half model | model root vs production Muller root, relative |
+|---|---|---|---|
+| nonrotating, narrow | [1.56, 1.76], 17 | K=8: 1.2e-13; K=4: 1.3e-7 | K=16: 1.3e-11; K=8: 1.1e-11; K=4: 3.8e-9 |
+| axis 0.84 (0.539 Omega_K), m=+2 | [0.47, 0.56], 17 | K=8: 1.2e-14; K=4: 2.6e-8 | K=16: 9.4e-10; K=8: 9.2e-10; K=4: 2.1e-9 |
+| nonrotating, wide | [1.2, 5.2], 25 | K=12: 1.5e-5; K=6: 7.7e-3 | K=24: 2.1e-10; K=12: 1.6e-6; K=6: 6.9e-4 |
+
+Production Muller on the same setups: nonrotating root 1.661712900319 + 8.222057283e-4 i in 2 iterations
+(6 evaluations, 18.6 s); axis 0.84 root 0.515855855254 + 1.98102e-6 i in 12 iterations (16 evaluations, 46.9 s).
+Peak RSS 0.83 GB. Runs 95 s, 69 s, 96 s.
+- Narrow band: Chebyshev coefficients of S fall by about 1e-3 per two orders (1, 3.3e-3, 3.0e-6, 2.7e-9, 2.5e-12,
+  then rounding). Five real-axis samples within +-6 % (nonrotating) or +-9 % (rotating) of the root give it to
+  2-4e-9; nine give it to the Muller tolerance. At axis 0.84 the residual gap (5e-10 in Re omega, 4e-10 absolute in
+  Im omega) is the size of the production root's own stagnation (HANDOFF stage 5: conjugation gap 3.6e-10 absolute);
+  the K=16 and K=8 model roots agree with each other to 7e-11.
+- Wide band: 25 samples over a band 2.4 times the f-mode frequency give four roots, 1.661712900665 + 8.2221e-4 i,
+  2.486314208 + 1.0e-7 i, 3.573783054 + 1.98e-4 i, 4.857828116 + 2.3e-8 i, the first within 2.1e-10 of the Muller
+  root (Im within 4e-8 relative). The other three against production Muller: section 3.3.
+- Why the scalar route is harder than it need be: mu(omega), the smallest eigenvalue, is not analytic along the
+  band. In the wide scan it jumps branch at omega = 2.2, 3.2 and 4.4 (sample values -2.67 after +2.98, etc.), where
+  two eigenvalues of (S, G) exchange order. S itself has no such feature. Muller on mu sees branch points at every
+  crossing; a model of the matrix does not. This is the same mechanism as the overlap-guard trip at axis 0.80 in
+  stage 3c (HANDOFF 2026-11-19), where inertial modes cross the F branch.
+- Hazard found: cond(G) = 1.2e14 for the trial set (j_max 8, k_max 1); 8.6e13 after diagonal scaling. Forming
+  G^-1 S and taking plain eigenvalues turned a model accurate to 1e-10 into 303 spurious roots scattered over
+  +-1e-3 round the f-mode; QZ on the pencil (what production does, `qnm_mode_mod.f90:44`) gives the clean result
+  above. Any reduced method must keep the pencil form or orthonormalise the trials.
+
+### 3.2 Where the singularities of S are (M6) [M]
+
+`qnm_struct potential_qnm.nml qep disp 1.0 6 0 1.6615 0.0008` (displacement closure, nonrotating, 201x6; 9.6 s, peak
+1.16 GB). A0, A1, A2 from three captures (omega_0, 1.05 omega_0, 1.10 omega_0); the reconstruction at a fourth
+point (1.07 omega_0) has relative error 1.3e-16. Then shift-invert Arnoldi on the companion form of
+K + tau C + tau^2 M about lambda_0 = i omega_0, one block LU of K, 120 steps (4.8 s, each step one block solve and
+two band products).
+- Converged eigenvalues of A (zeros of det A = poles of S) nearest the f-mode, with Ritz residual estimates
+  1e-25..1e-8: clusters at omega = 1.679 + 0.589 i (4), 1.474 + 0.583 i (3), 1.279 + 0.581 i (7), 1.093 + 0.581 i
+  (3), then 1.63 + 0.87 i and 1.87 + 0.87 i (residuals 1e-6..1e-3). Nearest distance 0.354 |omega_0|.
+- They form rows parallel to the real axis at Im omega = 0.58 and 0.87 with spacing 0.2 in Re omega: damped metric
+  resonances of the Lorenz-gauge operator on this grid, three orders of magnitude further from the real axis than
+  the fluid modes (Im omega 1e-7..1e-3). Not classified here (gauge, strongly damped w-type, or outer-row
+  artefact); the owner ruled strongly damped w-modes out of scope (HANDOFF 2026-11-16).
+- Consequences: (a) A is far from singular at a physical root, so the factorisation of A is well conditioned
+  exactly where the QNM condition degenerates; the degeneracy lives in the nt x nt S (rcond of A at the two roots
+  above: 2.9e-6, 3.9e-6, its ordinary value). (b) S is analytic in a strip of half-width about 0.58 round the real
+  axis for this sector, which is what the Chebyshev decay of 3.1 reflects. (c) The linearised shift-invert
+  machinery works on the assembled operator: 17 eigenvalues to 1e-8 or better from one factorisation.
+- Scope: m = 0 displacement operator. The m = 2 IL operator's poles were not located; its narrow-band decay
+  (3.1) is at least as fast. With rotation the IL node poles (2.2) are additional singularities on the real axis
+  inside the refused band; the distance to them is the admission margin (0.27-0.30 at stage 5).
