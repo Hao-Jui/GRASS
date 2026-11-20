@@ -1,5 +1,33 @@
 # Development handoff
 
+## 2026-11-19 — Block sweep LANDED on dev (b672c77, owner ruling "land and re-pin"); nothing needed re-pinning; rotating m=0 QNM CI row now 38.8 s, 0.49 GB
+
+Squash of worktree 640a29b onto dev (staged src/tests tree identical to the
+tested tree, `git diff --cached --quiet 640a29b -- src tests` rc 0) + one
+docs/TESTING.md row for test_qnm_block_sweep. Worktree GRASS.wt/qnm_sweep
+removed with its build dir. No blob > 1 MB.
+Re-pin: the QNM CTest rows assert tolerance bars against references in their
+namelists (no stored output hashes), and all bars pass unchanged, so no pin
+moved. Roots printed by those rows now differ from pre-b672c77 output at
+<= 8.7e-12 (201x6) and 3.0e-10 (401x8 rotating); any later byte comparison of
+QNM rows must take b672c77 or later as its base.
+Dispatcher landing run [M], scratch build of b672c77 (Release, single thread,
+suite lock): test_qnm_tensor_grid passed 6.8 s; test_qnm_block_sweep passed
+5.9 s, 1.37 GB; test_m0_rotating_qnm 24 passed, 38.8 s, 0.49 GB (was 82.2 s,
+0.81 GB after the earlier savings; 100.8 s before them). Other rows: lane's
+numbers in the entry below, same code.
+Shared body changed for the full-GR session: solve_band_system
+(src/perturbation/perturbation_grid_mod.f90) has optional `block_first(:)`;
+both QNM closures pass it; absent = band route, byte-identical.
+Open, not funded: direct block assembly (predicted peak 1.66 -> ~0.5 GB at
+401x8, ~0.65 s of 5.67 s per evaluation); sampled matrix model of S(omega)
+(predicted 3-7x fewer evaluations per root, seed-free bands). Reopen when a
+survey needs many 401 roots or n_mu > 8.
+Not checked on dev by dispatcher: test_potential_qnm, test_potential_qnm_rotating,
+test_displacement_qnm (lane ran them on the same code); Makefile route;
+docs/TESTING.md timings of the older QNM rows are now stale (too high).
+
+
 ## 2026-11-19 — Block-sweep falsifier PASSED in worktree (GRASS.wt/qnm_sweep, HEAD 640a29b, base 2d0597f): 401x8 rotating root 84.7 -> 39.7 s, 2.96 -> 1.66 GB, roots within 3e-10; NOT merged, re-pin decision is the owner's
 
 Lane (Fable, brief_qnm_blocksweep_fable_20261119.md). Commits in the detached
