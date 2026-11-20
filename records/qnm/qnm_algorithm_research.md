@@ -331,3 +331,80 @@ sorted by the existing diagnostics (`classify_qnm_root`). M6 shows the machinery
   fewer real-axis samples. A closed contour on S is kept as the completeness check for B1 (count of roots inside
   = winding number of det of the scaled pencil).
 - Blocked or complex band LAPACK alone: `zgbtrf` measured 2.3x over `dgbtrf`; the sweep is 3.2x beyond that.
+
+## 5. Recommendation, falsifiers, limits
+
+### 5.1 Recommended long-term algorithm: radial sweep + matrix-valued response model (A, A2, B)
+
+1. Factorise A by the radial block sweep (A). Exact, measured 7-10x on the LAPACK share, 7x less memory.
+2. Hold A as A0, A1, A2 (plus node-local IL terms) per background and m (A2).
+3. Treat S(omega) as the object: sample it (B1) or expand it from one factorisation (B2), find all roots of the
+   small pencil model, confirm each by one exact evaluation carrying the existing diagnostics.
+Why it should beat the alternatives: the measurements say the large problem is easy and the small one is where the
+physics is. A is regular at the modes, block tridiagonal in radius, exactly polynomial in lambda; S is 18-45
+square and so smooth that five samples fix a root. Every alternative that works on the large operator (Krylov,
+contour on T, linearised Arnoldi) pays for nt right-hand sides or for machinery to recover what S already
+contains. C remains the route to dense spectra and eigenvectors and shares steps 1-2.
+Expected gain at 401x8 [P unless stated]: step 1 alone 2.7x per root (kernel ratio [M]); steps 1 + B1 about 3-7x
+per isolated root and seed-free multi-mode bands; steps 1-2 + B2 one factorisation per root, where the
+remaining cost is the node-local closure and quadrature work (29.5 % of today's wall per evaluation), i.e.
+order 10x, not established.
+What was not found: no exact reduction below "one sweep of n_s/3 dense blocks of 30 n_mu per frequency sample".
+The exterior, the gauge sector and the angular coupling offer no further exact elimination that survives the
+count at n_mu = 8.
+
+### 5.2 Falsifiers (minimal, in order of value)
+
+- F1 (top; decides A): put the block sweep behind the interface of `solve_band_system` (callers
+  `stationary_f_mode_mod.f90:726`, `potential_qnm_mod.f90:239`, `displacement_qnm_mod.f90:281`) in a lane and run,
+  once each, `test_potential_qnm`, `test_potential_qnm_rotating`, `test_displacement_qnm`, `test_m0_rotating_qnm`.
+  Pass: every pinned root within its present bar and within 1e-9 relative of today's root; band residual
+  <= 2x today's; a deliberately wrong partition (two-node middle blocks) reports entries outside the pattern;
+  an evaluation at the metric resonance omega = 1.679 + 0.589 i (m = 0) is refused by rcond as today.
+  Fail: any root outside 1e-9, or a residual growth. Cost: four CI rows, about 6 min, 0.85 GB; one extra 401x8
+  rotating root, about 1 min. Not bitwise by construction (pivot order), so the byte-identity rows must be
+  re-pinned or kept on the band path: owner decision, shared body.
+- F2 (decides B1 where it is most likely to break): the m = 0 displacement root at axis 0.80 on the near-neutral
+  path (inertial-mode crossing of the F branch) and the IL prograde m = -2 root at axis 0.88 (admission margin
+  0.445, last admitted step). Five- and nine-sample models against the production roots. Pass: 1e-9 relative
+  and held-out error <= 1e-10. Fail: a model root that the confirming evaluation rejects, or held-out error
+  growing as the band nears the refused window. Cost: about 40 evaluations at 201x6 per case, 2 min each.
+- F3 (completeness of B1): closed contour (16 points off the real axis) round the wide band; the winding number
+  of the determinant of the scaled pencil must equal the number of model roots (four). Cost: 16 evaluations.
+- F4 (decides B2): moment recurrence to order 4 at a predictor 1e-3 off the root against the sampled model of
+  section 3.1; pass 1e-10. Cost: a lane (closure Taylor coefficients), runs negligible.
+
+### 5.3 Unverified or out of scope
+
+- The 45-trial displacement case at 401x8 (the owner's profile) was not run; the kernel ratios are from nt = 18
+  (IL) and nt = 28 (displacement, axis 0.80, 201x8: 2.91 s -> 0.39 s, 7.5x, zero entries outside the pattern,
+  solutions equal to 1.3e-13 [M]).
+- Whole-wall gains are predictions from one profile sample and the kernel ratios; no end-to-end timing exists.
+- Block pivoting was tested at four operators only (rcond 6e-7..2e-6); no case with a nearly singular diagonal block.
+- B1 was tested for the IL closure at two backgrounds and 201x6; not for the displacement closure, not near the
+  refused band, not beyond 0.54 Omega_K, not at 401.
+- The nature of the metric resonances of section 3.2 (gauge, w-type or grid) and the pole positions for m = 2.
+- Rotation-parameter models, B2 and C are designs with operation counts, not measurements.
+- Smoothness of B, C, D in lambda is read from code, not differenced.
+
+### 5.4 Adjacent observations (not acted on)
+
+- cond(G) = 1.2e14 for the (8, 1) trial set: the Gram matrix of the trials is at the edge of double precision.
+  Production is safe only because it uses QZ on the pencil.
+- Muller needed 12 iterations (16 evaluations) at axis 0.84 from a start 1e-3 wide round a seed 2e-6 from the root,
+  against 2 iterations nonrotating: with |Im omega| ~ 2e-6 the 1e-10 relative stop is below the stagnation floor
+  of the imaginary part.
+
+### 5.5 Resources [M]
+
+| job class | size | wall | peak RSS |
+|---|---|---|---|
+| scratch build (library + driver), `-j 2` | — | about 3 min | not recorded |
+| struct (M1, M2), four runs | 201x6 | 6.1-6.4 s each | 1.80-1.81 GB |
+| lu (M3) | 201x8; 401x8 (x2) | 6.5 s; 13.3 s | 1.75 GB; 3.49 GB |
+| lu (M3), displacement axis 0.80 | 201x8 | 6.3 s | 1.76 GB |
+| scan (M4), three runs + three verifications | 201x6 | 69-96 s; 19-28 s | 0.83 GB |
+| qep (M6) | 201x6 | 9.6 s | 1.16 GB |
+| gmres (M5), two runs | 201x8 | 9.2 s each | 1.67 GB |
+
+One job at a time, no swap growth (1482 MB used before and after). Scratch tree, build and dumps deleted at the end.
