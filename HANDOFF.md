@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-20 — owner: speed work first (it also speeds development, incl. accuracy work); profile lane briefed, acceptance running, execution queued behind the basis lane
+
+Owner: "Speed work first since it also facilitate the future development
+(i.e., speedup both production and development including seeking higher
+accuracy)". This corrects the dispatcher reading in the entry below (accuracy
+lanes are NOT queued first); the accuracy-first criterion applies to the
+choice of method (no speed-up that loses digits). Profile lane: brief
+~/.celephais/briefs/brief_qnm_survey_profile_sol_20261120.md (time split of one
+nonrotating and one axis-0.80 survey, evaluation census, structure census,
+ranked savings; measurement only). Timing runs own the machine, so execution
+starts after the orthogonal-basis lane exits.
+
 ## 2026-11-20 — owner ruling: no reimplementation of the Celephais qnm solver in GRASS; m=0 accuracy ranks above speed
 
 Owner: "we should prevent reimplementing Celephais solver. there, the accuracy
