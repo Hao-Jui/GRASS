@@ -1,0 +1,718 @@
+######## nonrot_root
+=== nonrot_root
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T18:55:32-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_mpa1.nml root
+vm.swapusage: total = 2048.00M  used = 1483.69M  free = 564.31M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+ Off-loading data ...   took     0.043682 [s]
+     Central rho =   7.830540545E+14  g/cm^3   5.814893230E-04
+  Central energy =   8.662029299E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.008099831  Hz
+        ADM Mass =       1.763100342 M_o
+   Baryonic Mass =       2.000009277 M_o ( binding =  -2.369089345E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721901205
+             T/W =       0.000000000
+         Coord R =       9.230914846  km
+         Areal R =      12.017600808  km
+       GH M2/M^3 =   3.036938377E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =  -1.819676276E-04
+    GH M2 spread =   1.149764008E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.532167772E-08
+     GH asym M/M =   9.999069857E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.499762742E-01
+       GH B2/M^4 =   1.004730014E-04
+     GH nu20/M^3 =  -3.436693303E-15
+     GH nu40/M^5 =  -6.125399711E-10
+  GH omega30/M^4 =   0.000000000E+00
+   h_c   2.846238188E-01   r_e   2.515473496E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+PQNM_MB axis   1.000000  relative Mb error   4.5528E-06  bar   1.0000E-05
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   21    8   8   1  mode root
+PQNM_BACKGROUND M, areal R (code):   7.094487743455E-02  3.274860183038E-01  r_e   2.5155E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662029298532088E+14   2.000009105649623E+00   1.763100206137226E+00   1.201760047563162E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846238188269979E-01   1.848008136323486E+03
+PQNM_COWLING omega/Kelvin, omega, |mu|:   5.000000E-01  3.902793E+01  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   5.500000E-01  3.441746E+01  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   6.000000E-01  3.047938E+01  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   6.500000E-01  2.705770E+01  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   7.000000E-01  2.404094E+01  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   7.500000E-01  2.134728E+01  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   8.000000E-01  1.891530E+01  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   8.500000E-01  1.669798E+01  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   9.000000E-01  1.465869E+01  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   9.500000E-01  1.276846E+01  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.000000E+00  1.100410E+01  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.050000E+00  9.346766E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.100000E+00  7.781010E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.150000E+00  6.294037E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.200000E+00  4.875148E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.250000E+00  3.515325E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.300000E+00  2.206909E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.350000E+00  9.433461E-01  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.400000E+00  2.810035E-01  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.450000E+00  1.471026E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.500000E+00  2.630977E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.550000E+00  3.764581E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.600000E+00  4.875114E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.650000E+00  5.965469E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.700000E+00  7.038212E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.750000E+00  6.903029E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.800000E+00  5.283761E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.850000E+00  3.705598E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.900000E+00  2.164771E+00  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   1.950000E+00  6.578940E-01  status  0
+PQNM_COWLING omega/Kelvin, omega, |mu|:   2.000000E+00  8.180839E-01  status  0
+PQNM_START Kelvin   1.271207E+00  Cowling root   1.764934749395E+00  2.844523898075E-28  iterations   3
+PQNM_SCAN omega   1.058961E+00  |mu|   8.8295E+00  status  0
+PQNM_SCAN omega   1.147208E+00  |mu|   6.5085E+00  status  0
+PQNM_SCAN omega   1.235454E+00  |mu|   4.3853E+00  status  0
+PQNM_SCAN omega   1.323701E+00  |mu|   2.4176E+00  status  0
+PQNM_SCAN omega   1.411948E+00  |mu|   5.7368E-01  status  0
+PQNM_SCAN omega   1.500195E+00  |mu|   1.1713E+00  status  0
+PQNM_SCAN omega   1.588441E+00  |mu|   2.8364E+00  status  0
+PQNM_SCAN omega   1.676688E+00  |mu|   4.4370E+00  status  0
+PQNM_SCAN omega   1.764935E+00  |mu|   5.9857E+00  status  0
+PQNM_ROOT omega    1.4404598259775E+00   5.2651997344583E-04  iterations   4  status  0
+PQNM_ROOT last step, spread   8.972E-12  8.286E-10  |mu|   4.294E-10  isolation |mu2/mu1|   5.980E+10  admission margin   3.987E-01
+PQNM_RESIDUAL reduced   3.536E-14  band   5.462E-13  rcond   6.269E-07
+PQNM_CLASSIFY Lorenz ratio   1.423E-02  interior Delta p/H ratio   1.458E-01  TT ratio   6.923E-01
+PQNM_COEFFICIENTS |c|   1.78E-01  1.79E-01  1.92E-01  1.70E-01  5.82E-02  5.79E-01  1.00E+00  7.84E-01  2.42E-01  2.72E-08  5.09E-07  3.81E-06  1.52E-05  3.57E-05  5.11E-05  4.39E-05  2.08E-05  4.18E-06
+PQNM_COST cpu s (setup, start, root):     204.5
+PQNM_F1 no reference (report only), omega:    1.4404598259775E+00   5.2651997344583E-04
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+PQNM_POLE rcond at omega (1-1e-3), omega, omega (1+1e-3):   6.270E-07  6.269E-07  6.267E-07
+  potential_qnm: 4 passed, 0 failed
+      241.00 real       235.42 user         4.94 sys
+          2919596032  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             3769203  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  18  voluntary context switches
+               30115  involuntary context switches
+       2963079464266  instructions retired
+        893684103817  cycles elapsed
+          2913356296  peak memory footprint
+MEASURE exit=0 wall_s=241 swapouts_delta=0
+######## k8_jmax10
+=== k8_jmax10
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T19:01:12-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_mpa1.nml root 401 8 10 1.4404598259775 0.00052651997344583
+vm.swapusage: total = 2048.00M  used = 1475.69M  free = 572.31M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+ Off-loading data ...   took     0.046637 [s]
+     Central rho =   7.830540545E+14  g/cm^3   5.814893230E-04
+  Central energy =   8.662029299E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.008099831  Hz
+        ADM Mass =       1.763100342 M_o
+   Baryonic Mass =       2.000009277 M_o ( binding =  -2.369089345E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721901205
+             T/W =       0.000000000
+         Coord R =       9.230914846  km
+         Areal R =      12.017600808  km
+       GH M2/M^3 =   3.036938377E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =  -1.819676276E-04
+    GH M2 spread =   1.149764008E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.532167772E-08
+     GH asym M/M =   9.999069857E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.499762742E-01
+       GH B2/M^4 =   1.004730014E-04
+     GH nu20/M^3 =  -3.436693303E-15
+     GH nu40/M^5 =  -6.125399711E-10
+  GH omega30/M^4 =   0.000000000E+00
+   h_c   2.846238188E-01   r_e   2.515473496E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+PQNM_MB axis   1.000000  relative Mb error   4.5528E-06  bar   1.0000E-05
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   21    8  10   1  mode root
+PQNM_BACKGROUND M, areal R (code):   7.094487743455E-02  3.274860183038E-01  r_e   2.5155E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662029298532088E+14   2.000009105649623E+00   1.763100206137226E+00   1.201760047563162E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846238188269979E-01   1.848008136323486E+03
+PQNM_ROOT omega    1.4404609888025E+00   5.2650784940301E-04  iterations   4  status  0
+PQNM_ROOT last step, spread   7.924E-11  1.034E-09  |mu|   1.804E-06  isolation |mu2/mu1|   1.423E+07  admission margin   3.987E-01
+PQNM_RESIDUAL reduced   1.106E-12  band   5.293E-13  rcond   6.269E-07
+PQNM_CLASSIFY Lorenz ratio   1.423E-02  interior Delta p/H ratio   1.256E-01  TT ratio   6.923E-01
+PQNM_COEFFICIENTS |c|   1.82E-03  2.10E-03  6.19E-03  3.52E-02  1.55E-01  4.44E-01  8.29E-01  1.00E+00  7.50E-01  3.18E-01  5.81E-02  5.20E-07  1.39E-05  1.52E-04  9.08E-04  3.34E-03  7.96E-03  1.26E-02  1.31E-02  8.64E-03  3.27E-03  5.42E-04
+PQNM_COST cpu s (setup, start, root):     103.5
+PQNM_F1 no reference (report only), omega:    1.4404609888025E+00   5.2650784940301E-04
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+PQNM_POLE rcond at omega (1-1e-3), omega, omega (1+1e-3):   6.270E-07  6.269E-07  6.267E-07
+  potential_qnm: 3 passed, 0 failed
+      142.89 real       138.46 user         3.67 sys
+          2923479040  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2390759  page reclaims
+                  89  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  61  voluntary context switches
+               34161  involuntary context switches
+       1722608758744  instructions retired
+        533270498404  cycles elapsed
+          2919696904  peak memory footprint
+MEASURE exit=0 wall_s=143 swapouts_delta=0
+######## k7_mirror
+=== k7_mirror
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T19:03:35-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_mpa1.nml mirror 401 8 8 1.4404598259775 0.00052651997344583
+vm.swapusage: total = 2048.00M  used = 1475.69M  free = 572.31M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+ Off-loading data ...   took     0.042125 [s]
+     Central rho =   7.830540545E+14  g/cm^3   5.814893230E-04
+  Central energy =   8.662029299E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.008099831  Hz
+        ADM Mass =       1.763100342 M_o
+   Baryonic Mass =       2.000009277 M_o ( binding =  -2.369089345E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721901205
+             T/W =       0.000000000
+         Coord R =       9.230914846  km
+         Areal R =      12.017600808  km
+       GH M2/M^3 =   3.036938377E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =  -1.819676276E-04
+    GH M2 spread =   1.149764008E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.532167772E-08
+     GH asym M/M =   9.999069857E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.499762742E-01
+       GH B2/M^4 =   1.004730014E-04
+     GH nu20/M^3 =  -3.436693303E-15
+     GH nu40/M^5 =  -6.125399711E-10
+  GH omega30/M^4 =   0.000000000E+00
+   h_c   2.846238188E-01   r_e   2.515473496E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+PQNM_MB axis   1.000000  relative Mb error   4.5528E-06  bar   1.0000E-05
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   21    8   8   1  mode mirror
+PQNM_BACKGROUND M, areal R (code):   7.094487743455E-02  3.274860183038E-01  r_e   2.5155E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662029298532088E+14   2.000009105649623E+00   1.763100206137226E+00   1.201760047563162E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846238188269979E-01   1.848008136323486E+03
+PQNM_ROOT omega    1.4404598260069E+00   5.2651997328831E-04  iterations   6  status  0
+PQNM_ROOT last step, spread   2.564E-13  1.259E-12  |mu|   1.614E-10  isolation |mu2/mu1|   1.591E+11  admission margin   3.987E-01
+PQNM_RESIDUAL reduced   1.319E-14  band   5.444E-13  rcond   6.269E-07
+PQNM_CLASSIFY Lorenz ratio   1.423E-02  interior Delta p/H ratio   1.458E-01  TT ratio   6.923E-01
+PQNM_COEFFICIENTS |c|   1.78E-01  1.79E-01  1.92E-01  1.70E-01  5.82E-02  5.79E-01  1.00E+00  7.84E-01  2.42E-01  2.64E-08  4.89E-07  3.63E-06  1.44E-05  3.35E-05  4.76E-05  4.07E-05  1.91E-05  3.83E-06
+PQNM_ROOT omega    1.4404598260041E+00   5.2651997332050E-04  iterations   4  status  0
+PQNM_ROOT last step, spread   9.829E-13  4.346E-12  |mu|   2.466E-10  isolation |mu2/mu1|   1.041E+11  admission margin   3.987E-01
+PQNM_RESIDUAL reduced   2.034E-14  band   5.586E-13  rcond   6.269E-07
+PQNM_CLASSIFY Lorenz ratio   1.423E-02  interior Delta p/H ratio   1.458E-01  TT ratio   6.923E-01
+PQNM_COEFFICIENTS |c|   1.78E-01  1.79E-01  1.92E-01  1.70E-01  5.82E-02  5.79E-01  1.00E+00  7.84E-01  2.42E-01  2.41E-08  4.44E-07  3.27E-06  1.29E-05  2.99E-05  4.24E-05  3.61E-05  1.70E-05  3.38E-06
+PQNM_F3 |omega(-2) - omega(+2)|/|omega|:   1.918E-12  stagnation spreads (+2, -2):   1.259E-12  4.346E-12
+  potential_qnm: 3 passed, 0 failed
+      218.85 real       212.52 user         5.64 sys
+          2917826560  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             3852152  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  32  voluntary context switches
+               40208  involuntary context switches
+       2651975364006  instructions retired
+        816708073885  cycles elapsed
+          2912848392  peak memory footprint
+MEASURE exit=0 wall_s=218 swapouts_delta=0
+######## nonrot_sdiv201
+=== nonrot_sdiv201
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T20:52:34-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_mpa1.nml root 201 8 8 1.4404598260069 0.00052651997328831
+vm.swapusage: total = 2048.00M  used = 1482.44M  free = 565.56M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+ Off-loading data ...   took     0.021129 [s]
+     Central rho =   7.830021070E+14  g/cm^3   5.814507472E-04
+  Central energy =   8.661338793E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.451893564  Hz
+        ADM Mass =       1.763234635 M_o
+   Baryonic Mass =       2.000009243 M_o ( binding =  -2.367746087E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.670535176
+             T/W =       0.000000000
+         Coord R =       9.231405590  km
+         Areal R =      12.017089823  km
+       GH M2/M^3 =   2.312953382E-04
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =  -1.703278516E-04
+    GH M2 spread =   1.274337148E-05
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   7.401889899E-07
+     GH asym M/M =   9.995578733E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.499525337E-01
+       GH B2/M^4 =   1.004670259E-04
+     GH nu20/M^3 =  -5.651176116E-15
+     GH nu40/M^5 =  -5.277455569E-10
+  GH omega30/M^4 =   0.000000000E+00
+   h_c   2.845852607E-01   r_e   2.515607226E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+PQNM_MB axis   1.000000  relative Mb error   4.5370E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  201   21    8   8   1  mode root
+PQNM_BACKGROUND M, areal R (code):   7.095028124794E-02  3.274720937659E-01  r_e   2.5156E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.661338793040230E+14   2.000009074068277E+00   1.763234500040518E+00   1.201708949340982E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.845852606749986E-01   1.848451929747809E+03
+PQNM_ROOT omega    1.4590520799700E+00   3.0963241476985E-04  iterations  12  status  0
+PQNM_ROOT last step, spread   2.769E-11  1.614E-10  |mu|   1.187E-08  isolation |mu2/mu1|   2.131E+09  admission margin   3.937E-01
+PQNM_RESIDUAL reduced   6.790E-14  band   1.560E-13  rcond   2.574E-06
+PQNM_CLASSIFY Lorenz ratio   3.228E-02  interior Delta p/H ratio   2.299E-01  TT ratio   6.439E-01
+PQNM_COEFFICIENTS |c|   1.35E-02  9.46E-03  2.66E-02  1.91E-01  5.76E-01  9.93E-01  1.00E+00  5.48E-01  1.26E-01  1.95E-09  4.62E-08  4.06E-07  1.82E-06  4.70E-06  7.25E-06  6.61E-06  3.29E-06  6.91E-07
+PQNM_COST cpu s (setup, start, root):      84.1
+PQNM_F1 no reference (report only), omega:    1.4590520799700E+00   3.0963241476985E-04
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+PQNM_POLE rcond at omega (1-1e-3), omega, omega (1+1e-3):   2.574E-06  2.574E-06  2.573E-06
+  potential_qnm: 3 passed, 0 failed
+      100.07 real        97.82 user         2.15 sys
+          1465384960  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1729351  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  10  voluntary context switches
+                5050  involuntary context switches
+       1209593784177  instructions retired
+        357500891676  cycles elapsed
+          1456604624  peak memory footprint
+MEASURE exit=0 wall_s=100 swapouts_delta=0
+######## nonrot_sdiv801
+=== nonrot_sdiv801
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T20:59:20-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_mpa1.nml root 801 8 8 1.4404598260069 0.00052651997328831
+vm.swapusage: total = 2048.00M  used = 1482.44M  free = 565.56M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+ Off-loading data ...   took     0.098998 [s]
+     Central rho =   7.830564505E+14  g/cm^3   5.814911023E-04
+  Central energy =   8.662061148E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1847.900071459  Hz
+        ADM Mass =       1.763071988 M_o
+   Baryonic Mass =       2.000009270 M_o ( binding =  -2.369372814E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.746769461
+             T/W =       0.000000000
+         Coord R =       9.230862863  km
+         Areal R =      12.017716880  km
+       GH M2/M^3 =  -1.259426546E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =  -1.844333346E-04
+    GH M2 spread =   2.871233731E-07
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   1.577978847E-08
+     GH asym M/M =   9.999665177E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.499738131E-01
+       GH B2/M^4 =   1.004722472E-04
+     GH nu20/M^3 =  -5.216786370E-15
+     GH nu40/M^5 =  -5.332080159E-10
+  GH omega30/M^4 =   0.000000000E+00
+   h_c   2.846255973E-01   r_e   2.515459330E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+PQNM_MB axis   1.000000  relative Mb error   4.5496E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  801   21    8   8   1  mode root
+PQNM_BACKGROUND M, areal R (code):   7.094373653011E-02  3.274891813252E-01  r_e   2.5155E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662061147721249E+14   2.000009099172834E+00   1.763071852732006E+00   1.201771654754189E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846255973024776E-01   1.847900107904649E+03
+PQNM_ROOT omega    1.4317695449584E+00   6.2757075162097E-04  iterations   3  status  0
+PQNM_ROOT last step, spread   3.418E-12  1.076E-07  |mu|   6.026E-11  isolation |mu2/mu1|   4.291E+11  admission margin   4.011E-01
+PQNM_RESIDUAL reduced   6.913E-15  band   1.971E-12  rcond   1.562E-07
+PQNM_CLASSIFY Lorenz ratio   6.111E-03  interior Delta p/H ratio   1.238E-01  TT ratio   7.134E-01
+PQNM_COEFFICIENTS |c|   2.62E-01  2.66E-01  3.02E-01  3.44E-01  1.84E-01  3.87E-01  1.00E+00  8.95E-01  2.97E-01  8.85E-08  1.66E-06  1.25E-05  5.00E-05  1.18E-04  1.69E-04  1.45E-04  6.87E-05  1.38E-05
+PQNM_COST cpu s (setup, start, root):     221.7
+PQNM_F1 no reference (report only), omega:    1.4317695449584E+00   6.2757075162097E-04
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+PQNM_POLE rcond at omega (1-1e-3), omega, omega (1+1e-3):   1.562E-07  1.562E-07  1.562E-07
+  potential_qnm: 3 passed, 0 failed
+      310.32 real       295.94 user        12.39 sys
+          5821677568  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             7495125  page reclaims
+                   4  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  32  voluntary context switches
+               71501  involuntary context switches
+       3755683739693  instructions retired
+       1127381993703  cycles elapsed
+          5826990640  peak memory footprint
+MEASURE exit=0 wall_s=311 swapouts_delta=0
+######## nodes_f_sdiv201
+=== nodes_f_sdiv201
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T21:04:50-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_mpa1.nml root 201 8 8 1.4590520799700 0.00030963241476985
+vm.swapusage: total = 2048.00M  used = 1474.44M  free = 573.56M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+ Off-loading data ...   took     0.022902 [s]
+     Central rho =   7.830021070E+14  g/cm^3   5.814507472E-04
+  Central energy =   8.661338793E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.451893564  Hz
+        ADM Mass =       1.763234635 M_o
+   Baryonic Mass =       2.000009243 M_o ( binding =  -2.367746087E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.670535176
+             T/W =       0.000000000
+         Coord R =       9.231405590  km
+         Areal R =      12.017089823  km
+       GH M2/M^3 =   2.312953382E-04
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =  -1.703278516E-04
+    GH M2 spread =   1.274337148E-05
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   7.401889899E-07
+     GH asym M/M =   9.995578733E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.499525337E-01
+       GH B2/M^4 =   1.004670259E-04
+     GH nu20/M^3 =  -5.651176116E-15
+     GH nu40/M^5 =  -5.277455569E-10
+  GH omega30/M^4 =   0.000000000E+00
+   h_c   2.845852607E-01   r_e   2.515607226E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+PQNM_MB axis   1.000000  relative Mb error   4.5370E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  201   21    8   8   1  mode root
+PQNM_BACKGROUND M, areal R (code):   7.095028124794E-02  3.274720937659E-01  r_e   2.5156E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.661338793040230E+14   2.000009074068277E+00   1.763234500040518E+00   1.201708949340982E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.845852606749986E-01   1.848451929747809E+03
+PQNM_ROOT omega    1.4590520797090E+00   3.0963236429610E-04  iterations   2  status  0
+PQNM_ROOT last step, spread   6.182E-11  1.000E-03  |mu|   2.380E-09  isolation |mu2/mu1|   1.063E+10  admission margin   3.937E-01
+PQNM_RESIDUAL reduced   1.366E-14  band   1.536E-13  rcond   2.574E-06
+PQNM_CLASSIFY Lorenz ratio   3.228E-02  interior Delta p/H ratio   2.299E-01  TT ratio   6.439E-01
+PQNM_COEFFICIENTS |c|   1.35E-02  9.46E-03  2.66E-02  1.91E-01  5.76E-01  9.93E-01  1.00E+00  5.48E-01  1.26E-01  3.83E-09  6.79E-08  4.85E-07  1.85E-06  4.20E-06  5.81E-06  4.84E-06  2.23E-06  4.37E-07
+PQNM_COST cpu s (setup, start, root):      29.9
+PQNM_F1 no reference (report only), omega:    1.4590520797090E+00   3.0963236429610E-04
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+PQNM_POLE rcond at omega (1-1e-3), omega, omega (1+1e-3):   2.574E-06  2.574E-06  2.573E-06
+  potential_qnm: 3 passed, 0 failed
+       45.21 real        44.07 user         0.92 sys
+          1465286656  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              819869  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  10  voluntary context switches
+                2370  involuntary context switches
+        578694743695  instructions retired
+        168342632329  cycles elapsed
+          1455556048  peak memory footprint
+MEASURE exit=0 wall_s=45 swapouts_delta=0
+######## nodes_pmode_seed2p1_sdiv201
+=== nodes_pmode_seed2p1_sdiv201
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T21:05:36-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_mpa1.nml root 201 8 8 2.1 0.0
+vm.swapusage: total = 2048.00M  used = 1474.44M  free = 573.56M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+ Off-loading data ...   took     0.020902 [s]
+     Central rho =   7.830021070E+14  g/cm^3   5.814507472E-04
+  Central energy =   8.661338793E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.451893564  Hz
+        ADM Mass =       1.763234635 M_o
+   Baryonic Mass =       2.000009243 M_o ( binding =  -2.367746087E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.670535176
+             T/W =       0.000000000
+         Coord R =       9.231405590  km
+         Areal R =      12.017089823  km
+       GH M2/M^3 =   2.312953382E-04
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =  -1.703278516E-04
+    GH M2 spread =   1.274337148E-05
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   7.401889899E-07
+     GH asym M/M =   9.995578733E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.499525337E-01
+       GH B2/M^4 =   1.004670259E-04
+     GH nu20/M^3 =  -5.651176116E-15
+     GH nu40/M^5 =  -5.277455569E-10
+  GH omega30/M^4 =   0.000000000E+00
+   h_c   2.845852607E-01   r_e   2.515607226E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+PQNM_MB axis   1.000000  relative Mb error   4.5370E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  201   21    8   8   1  mode root
+PQNM_BACKGROUND M, areal R (code):   7.095028124794E-02  3.274720937659E-01  r_e   2.5156E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.661338793040230E+14   2.000009074068277E+00   1.763234500040518E+00   1.201708949340982E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.845852606749986E-01   1.848451929747809E+03
+PQNM_ROOT omega    2.3254029902514E+00   1.0438145825013E-06  iterations  13  status  0
+PQNM_ROOT last step, spread   1.271E-11  1.717E-10  |mu|   4.030E-07  isolation |mu2/mu1|   3.676E+07  admission margin   2.470E-01
+PQNM_RESIDUAL reduced   1.707E-12  band   1.648E-13  rcond   2.371E-06
+PQNM_CLASSIFY Lorenz ratio   4.326E-02  interior Delta p/H ratio   2.083E-01  TT ratio   4.975E-01
+PQNM_COEFFICIENTS |c|   6.51E-09  1.64E-07  1.53E-06  7.25E-06  1.96E-05  3.15E-05  2.99E-05  1.54E-05  3.32E-06  6.71E-05  7.99E-03  6.54E-02  2.74E-01  6.72E-01  1.00E+00  8.89E-01  4.34E-01  8.98E-02
+PQNM_COST cpu s (setup, start, root):      85.6
+PQNM_F1 no reference (report only), omega:    2.3254029902514E+00   1.0438145825013E-06
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+PQNM_POLE rcond at omega (1-1e-3), omega, omega (1+1e-3):   2.372E-06  2.371E-06  2.370E-06
+  potential_qnm: 3 passed, 0 failed
+      101.16 real        99.20 user         1.80 sys
+          1465319424  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1820267  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+                5814  involuntary context switches
+       1323157964850  instructions retired
+        378487735476  cycles elapsed
+          1455539664  peak memory footprint
+MEASURE exit=0 wall_s=102 swapouts_delta=0
+######## nodes_seed3p0_sdiv201
+=== nodes_seed3p0_sdiv201
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T21:07:52-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_mpa1.nml root 201 8 8 3.0 0.0
+vm.swapusage: total = 2048.00M  used = 1474.44M  free = 573.56M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+ Off-loading data ...   took     0.021405 [s]
+     Central rho =   7.830021070E+14  g/cm^3   5.814507472E-04
+  Central energy =   8.661338793E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.451893564  Hz
+        ADM Mass =       1.763234635 M_o
+   Baryonic Mass =       2.000009243 M_o ( binding =  -2.367746087E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.670535176
+             T/W =       0.000000000
+         Coord R =       9.231405590  km
+         Areal R =      12.017089823  km
+       GH M2/M^3 =   2.312953382E-04
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =  -1.703278516E-04
+    GH M2 spread =   1.274337148E-05
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   7.401889899E-07
+     GH asym M/M =   9.995578733E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.499525337E-01
+       GH B2/M^4 =   1.004670259E-04
+     GH nu20/M^3 =  -5.651176116E-15
+     GH nu40/M^5 =  -5.277455569E-10
+  GH omega30/M^4 =   0.000000000E+00
+   h_c   2.845852607E-01   r_e   2.515607226E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+PQNM_MB axis   1.000000  relative Mb error   4.5370E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  201   21    8   8   1  mode root
+PQNM_BACKGROUND M, areal R (code):   7.095028124794E-02  3.274720937659E-01  r_e   2.5156E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.661338793040230E+14   2.000009074068277E+00   1.763234500040518E+00   1.201708949340982E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.845852606749986E-01   1.848451929747809E+03
+PQNM_ROOT omega    2.3254029806758E+00   1.0224951014875E-06  iterations  24  status  0
+PQNM_ROOT last step, spread   4.742E-11  1.227E-10  |mu|   5.989E-07  isolation |mu2/mu1|   2.474E+07  admission margin   2.470E-01
+PQNM_RESIDUAL reduced   2.538E-12  band   1.601E-13  rcond   2.371E-06
+PQNM_CLASSIFY Lorenz ratio   4.326E-02  interior Delta p/H ratio   2.083E-01  TT ratio   4.975E-01
+PQNM_COEFFICIENTS |c|   1.81E-09  4.72E-08  4.54E-07  2.20E-06  6.05E-06  9.88E-06  9.47E-06  4.92E-06  1.07E-06  6.74E-05  7.99E-03  6.54E-02  2.74E-01  6.72E-01  1.00E+00  8.89E-01  4.34E-01  8.98E-02
+PQNM_COST cpu s (setup, start, root):     142.6
+PQNM_F1 no reference (report only), omega:    2.3254029806758E+00   1.0224951014875E-06
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+PQNM_POLE rcond at omega (1-1e-3), omega, omega (1+1e-3):   2.372E-06  2.371E-06  2.370E-06
+  potential_qnm: 3 passed, 0 failed
+      158.05 real       154.58 user         3.26 sys
+          1465335808  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2820662  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+                9992  involuntary context switches
+       2056214652433  instructions retired
+        590992191808  cycles elapsed
+          1455556048  peak memory footprint
+MEASURE exit=0 wall_s=158 swapouts_delta=0
+######## nodes_seed3p6_sdiv201
+=== nodes_seed3p6_sdiv201
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T21:10:31-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_mpa1.nml root 201 8 8 3.6 0.0
+vm.swapusage: total = 2048.00M  used = 1474.44M  free = 573.56M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+ Off-loading data ...   took     0.020991 [s]
+     Central rho =   7.830021070E+14  g/cm^3   5.814507472E-04
+  Central energy =   8.661338793E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.451893564  Hz
+        ADM Mass =       1.763234635 M_o
+   Baryonic Mass =       2.000009243 M_o ( binding =  -2.367746087E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.670535176
+             T/W =       0.000000000
+         Coord R =       9.231405590  km
+         Areal R =      12.017089823  km
+       GH M2/M^3 =   2.312953382E-04
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =  -1.703278516E-04
+    GH M2 spread =   1.274337148E-05
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   7.401889899E-07
+     GH asym M/M =   9.995578733E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.499525337E-01
+       GH B2/M^4 =   1.004670259E-04
+     GH nu20/M^3 =  -5.651176116E-15
+     GH nu40/M^5 =  -5.277455569E-10
+  GH omega30/M^4 =   0.000000000E+00
+   h_c   2.845852607E-01   r_e   2.515607226E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+PQNM_MB axis   1.000000  relative Mb error   4.5370E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  201   21    8   8   1  mode root
+PQNM_BACKGROUND M, areal R (code):   7.095028124794E-02  3.274720937659E-01  r_e   2.5156E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.661338793040230E+14   2.000009074068277E+00   1.763234500040518E+00   1.201708949340982E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.845852606749986E-01   1.848451929747809E+03
+PQNM_ROOT omega    5.0787582523673E+00   5.9724114627419E-03  iterations   8  status  0
+PQNM_ROOT last step, spread   5.124E-11  1.666E-10  |mu|   6.102E-09  isolation |mu2/mu1|   3.365E+09  admission margin   1.131E-01
+PQNM_RESIDUAL reduced   1.866E-15  band   3.624E-13  rcond   1.072E-06
+PQNM_CLASSIFY Lorenz ratio   1.192E-01  interior Delta p/H ratio   1.014E+00  TT ratio   1.933E-01
+PQNM_COEFFICIENTS |c|   7.57E-03  2.16E-02  6.52E-02  2.43E-01  6.28E-01  1.00E+00  9.40E-01  4.79E-01  1.02E-01  5.92E-08  1.11E-06  8.34E-06  3.33E-05  7.83E-05  1.12E-04  9.65E-05  4.57E-05  9.18E-06
+PQNM_COST cpu s (setup, start, root):      63.6
+PQNM_F1 no reference (report only), omega:    5.0787582523673E+00   5.9724114627419E-03
+PQNM_NODES V sign changes (equatorial, polar ray):   1  1
+PQNM_POLE rcond at omega (1-1e-3), omega, omega (1+1e-3):   1.072E-06  1.072E-06  1.072E-06
+  potential_qnm: 3 passed, 0 failed
+       80.97 real        78.92 user         1.83 sys
+          1464926208  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1365862  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   9  voluntary context switches
+               12107  involuntary context switches
+       1016379100506  instructions retired
+        298841734104  cycles elapsed
+          1458095568  peak memory footprint
+MEASURE exit=0 wall_s=80 swapouts_delta=0

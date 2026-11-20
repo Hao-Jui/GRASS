@@ -1,0 +1,1282 @@
+######## k4_nmu10_0.84
+=== k4_nmu10_0.84
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T20:34:55-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_mpa1.nml single 401 10 8 3.6645570779739E-01 9.7312447652193E-07 0.84 2
+vm.swapusage: total = 2048.00M  used = 1482.44M  free = 565.56M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+ Off-loading data ...   took     0.043411 [s]
+     Central rho =   7.830540545E+14  g/cm^3   5.814893230E-04
+  Central energy =   8.662029299E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.008099831  Hz
+        ADM Mass =       1.763100342 M_o
+   Baryonic Mass =       2.000009277 M_o ( binding =  -2.369089345E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721901205
+             T/W =       0.000000000
+         Coord R =       9.230914846  km
+         Areal R =      12.017600808  km
+       GH M2/M^3 =   3.036938377E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =  -1.819676276E-04
+    GH M2 spread =   1.149764008E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.532167772E-08
+     GH asym M/M =   9.999069857E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.499762742E-01
+       GH B2/M^4 =   1.004730014E-04
+     GH nu20/M^3 =  -3.436693303E-15
+     GH nu40/M^5 =  -6.125399711E-10
+  GH omega30/M^4 =   0.000000000E+00
+   h_c   2.846238188E-01   r_e   2.515473496E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+PQNM_MB axis   1.000000  relative Mb error   4.5528E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   21   10   8   1  mode single
+PQNM_BACKGROUND M, areal R (code):   7.094487743455E-02  3.274860183038E-01  r_e   2.5155E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662029298532088E+14   2.000009105649623E+00   1.763100206137226E+00   1.201760047563162E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846238188269979E-01   1.848008136323486E+03
+PQNM_EQUILIBRIUM_TARGET axis   8.400000000000000E-01
+ Off-loading data ...   took     0.047415 [s]
+     Central rho =   7.744971031E+14  g/cm^3   5.751350032E-04
+  Central energy =   8.548644658E+14    g/cm^3
+     Axial ratio =   9.680000000E-01
+   Central Omega =     373.099899392  Hz
+   Equator Omega =     373.099899392  Hz
+    Kepler Omega =    1795.392002927  Hz
+        ADM Mass =       1.766560151 M_o
+   Baryonic Mass =       2.000000320 M_o ( binding =  -2.334401683E-01 )
+   Ang. Momentum =       0.593634470   ( chi = 0.1902 )
+     Slow rot. I =       9.092784162
+             T/W =       0.009929643
+         Coord R =       9.369923800  km
+         Areal R =      12.176311888  km
+       GH M2/M^3 =  -1.354470427E-01
+       GH S3/M^4 =  -4.796969078E-02
+       GH M4/M^5 =   3.523429303E-02
+    GH M2 spread =   4.770880353E-06
+    GH S3 spread =   3.320738711E-06
+    GH M4 spread =   2.915168275E-06
+     GH asym M/M =   9.998445808E-01
+   GH asym J/M^2 =   1.902333894E-01
+       GH B0/M^2 =  -2.456750406E-01
+       GH B2/M^4 =   1.644196720E-02
+     GH nu20/M^3 =   1.297849151E-01
+     GH nu40/M^5 =  -3.280367576E-02
+  GH omega30/M^4 =  -3.068704207E-02
+   h_c   2.782937634E-01   r_e   2.553354177E-01   Fmax   0.000000000E+00   Omega_e   7.326901556E-02
+PQNM_MB axis   0.968000  relative Mb error   4.5504E-07  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.046673 [s]
+     Central rho =   7.657149777E+14  g/cm^3   5.686134711E-04
+  Central energy =   8.433017622E+14    g/cm^3
+     Axial ratio =   9.360000000E-01
+   Central Omega =     523.622489130  Hz
+   Equator Omega =     523.622489130  Hz
+    Kepler Omega =    1761.557819450  Hz
+        ADM Mass =       1.770170147 M_o
+   Baryonic Mass =       2.000000267 M_o ( binding =  -2.298301195E-01 )
+   Ang. Momentum =       0.853552523   ( chi = 0.2724 )
+     Slow rot. I =       9.494581024
+             T/W =       0.020158265
+         Coord R =       9.519239871  km
+         Areal R =      12.345859094  km
+       GH M2/M^3 =  -2.740014489E-01
+       GH S3/M^4 =  -1.394384955E-01
+       GH M4/M^5 =   1.621493742E-01
+    GH M2 spread =   8.412593225E-06
+    GH S3 spread =   8.933369957E-06
+    GH M4 spread =   9.608844813E-06
+     GH asym M/M =   9.998630548E-01
+   GH asym J/M^2 =   2.724143480E-01
+       GH B0/M^2 =  -2.411889479E-01
+       GH B2/M^4 =   3.249007267E-02
+     GH nu20/M^3 =   2.623462663E-01
+     GH nu40/M^5 =  -1.518935676E-01
+  GH omega30/M^4 =  -8.914842839E-02
+   h_c   2.718432849E-01   r_e   2.594043602E-01   Fmax   0.000000000E+00   Omega_e   1.044671452E-01
+PQNM_MB axis   0.936000  relative Mb error   5.9899E-07  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.047065 [s]
+     Central rho =   7.565940601E+14  g/cm^3   5.618403547E-04
+  Central energy =   8.313713913E+14    g/cm^3
+     Axial ratio =   9.040000000E-01
+   Central Omega =     635.006115340  Hz
+   Equator Omega =     635.006115340  Hz
+    Kepler Omega =    1729.421507704  Hz
+        ADM Mass =       1.773902865 M_o
+   Baryonic Mass =       2.000002549 M_o ( binding =  -2.260996839E-01 )
+   Ang. Momentum =       1.061643356   ( chi = 0.3374 )
+     Slow rot. I =       9.933535766
+             T/W =       0.030604427
+         Coord R =       9.680473488  km
+         Areal R =      12.527479823  km
+       GH M2/M^3 =  -4.164840934E-01
+       GH S3/M^4 =  -2.630118955E-01
+       GH M4/M^5 =   3.807535247E-01
+    GH M2 spread =   1.205117205E-05
+    GH S3 spread =   1.623123545E-05
+    GH M4 spread =   2.033173943E-05
+     GH asym M/M =   9.998768769E-01
+   GH asym J/M^2 =   3.374025911E-01
+       GH B0/M^2 =  -2.365400377E-01
+       GH B2/M^4 =   4.827663490E-02
+     GH nu20/M^3 =   3.986217536E-01
+     GH nu40/M^5 =  -3.568035857E-01
+  GH omega30/M^4 =  -1.681082134E-01
+   h_c   2.651958679E-01   r_e   2.637980622E-01   Fmax   0.000000000E+00   Omega_e   1.288349440E-01
+PQNM_MB axis   0.904000  relative Mb error   1.6316E-06  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.047376 [s]
+     Central rho =   7.471341369E+14  g/cm^3   5.548154957E-04
+  Central energy =   8.190807386E+14    g/cm^3
+     Axial ratio =   8.720000000E-01
+   Central Omega =     725.152623974  Hz
+   Equator Omega =     725.152623974  Hz
+    Kepler Omega =    1697.206916337  Hz
+        ADM Mass =       1.777771580 M_o
+   Baryonic Mass =       2.000007873 M_o ( binding =  -2.222362926E-01 )
+   Ang. Momentum =       1.244887059   ( chi = 0.3939 )
+     Slow rot. I =      10.415351482
+             T/W =       0.041270678
+         Coord R =       9.855316510  km
+         Areal R =      12.722818240  km
+       GH M2/M^3 =  -5.635781248E-01
+       GH S3/M^4 =  -4.164110353E-01
+       GH M4/M^5 =   7.029278867E-01
+    GH M2 spread =   1.567912329E-05
+    GH S3 spread =   2.498554214E-05
+    GH M4 spread =   3.519763779E-05
+     GH asym M/M =   9.998768328E-01
+   GH asym J/M^2 =   3.939116032E-01
+       GH B0/M^2 =  -2.317310640E-01
+       GH B2/M^4 =   6.381374533E-02
+     GH nu20/M^3 =   5.393046400E-01
+     GH nu40/M^5 =  -6.588088991E-01
+  GH omega30/M^4 =  -2.661320147E-01
+   h_c   2.583599545E-01   r_e   2.685626277E-01   Fmax   0.000000000E+00   Omega_e   1.497818411E-01
+PQNM_MB axis   0.872000  relative Mb error   4.1625E-06  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.048859 [s]
+     Central rho =   7.373377417E+14  g/cm^3   5.475407754E-04
+  Central energy =   8.064407664E+14    g/cm^3
+     Axial ratio =   8.400000000E-01
+   Central Omega =     800.826698590  Hz
+   Equator Omega =     800.826698590  Hz
+    Kepler Omega =    1664.217947695  Hz
+        ADM Mass =       1.781742017 M_o
+   Baryonic Mass =       2.000000586 M_o ( binding =  -2.182585691E-01 )
+   Ang. Momentum =       1.413409919   ( chi = 0.4452 )
+     Slow rot. I =      10.945977054
+             T/W =       0.052139739
+         Coord R =      10.045229841  km
+         Areal R =      12.933294003  km
+       GH M2/M^3 =  -7.157050984E-01
+       GH S3/M^4 =  -5.989469463E-01
+       GH M4/M^5 =   1.136427646E+00
+    GH M2 spread =   1.928402429E-05
+    GH S3 spread =   3.505608466E-05
+    GH M4 spread =   5.460049794E-05
+     GH asym M/M =   9.998979927E-01
+   GH asym J/M^2 =   4.452552299E-01
+       GH B0/M^2 =  -2.267625293E-01
+       GH B2/M^4 =   7.907471520E-02
+     GH nu20/M^3 =   6.847929592E-01
+     GH nu40/M^5 =  -1.064981315E+00
+  GH omega30/M^4 =  -3.827797293E-01
+   h_c   2.513467823E-01   r_e   2.737378672E-01   Fmax   0.000000000E+00   Omega_e   1.686000065E-01
+PQNM_MB axis   0.840000  relative Mb error   3.8771E-07  bar   1.0000E-05  pass  1
+PQNM_EQUILIBRIUM axis   0.8400  Omega_e   6.15917526E-01  Omega_e/Omega_K   4.8120E-01  T/|W|   5.2140E-02  M, areal R (code)   7.169500610E-02  3.524391589E-01  r_e   2.737379E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    8.400000000000000E-01   6.159175255697599E-01   4.812028453514341E-01   5.213972024691414E-02
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.840000   8.064407664201985E+14   2.000000775425768E+00   1.781742172212664E+00   1.293329414647361E+01   8.008264293429137E+02   4.812028453514341E-01   5.213972024691414E-02   2.513467822734874E-01   1.664217984326445E+03
+PQNM_CELL ray   1 mu  0.07653 last   200 s, s_surface   4.97499999502500E-01  4.99672477267892E-01  t   8.690E-01  weights (k-1, k)   0.622427  1.746564
+PQNM_CELL ray   2 mu  0.22779 last   199 s, s_surface   4.94999999505000E-01  4.97141252625546E-01  t   8.565E-01  weights (k-1, k)   0.633203  1.723298
+PQNM_CELL ray   3 mu  0.37371 last   198 s, s_surface   4.92499999507500E-01  4.92514870271373E-01  t   5.948E-03  weights (k-1, k)   0.999982  0.505966
+PQNM_CELL ray   4 mu  0.51087 last   195 s, s_surface   4.84999999515000E-01  4.86499459308610E-01  t   5.998E-01  weights (k-1, k)   0.820130  1.279654
+PQNM_CELL ray   5 mu  0.63605 last   192 s, s_surface   4.77499999522500E-01  4.79871781356762E-01  t   9.487E-01  weights (k-1, k)   0.549972  1.898741
+PQNM_CELL ray   6 mu  0.74633 last   190 s, s_surface   4.72499999527500E-01  4.73323373551740E-01  t   3.293E-01  weights (k-1, k)   0.945764  0.883585
+PQNM_CELL ray   7 mu  0.83912 last   187 s, s_surface   4.64999999535000E-01  4.67412881431820E-01  t   9.652E-01  weights (k-1, k)   0.534240  1.930913
+PQNM_CELL ray   8 mu  0.91223 last   186 s, s_surface   4.62499999537500E-01  4.62550839283723E-01  t   2.034E-02  weights (k-1, k)   0.999793  0.520543
+PQNM_CELL ray   9 mu  0.96397 last   184 s, s_surface   4.57499999542500E-01  4.59020769549430E-01  t   6.083E-01  weights (k-1, k)   0.814981  1.293327
+PQNM_CELL ray  10 mu  0.99313 last   183 s, s_surface   4.54999999545000E-01  4.57001159216955E-01  t   8.005E-01  weights (k-1, k)   0.679629  1.620835
+PQNM_PREDICTOR omega   3.664557077973900E-01  9.731244765219300E-07
+PQNM_ROOT omega    3.6713922682416E-01   8.2972025618685E-07  iterations   4  status  0
+PQNM_ROOT last step, spread   7.096E-11  1.094E-10  |mu|   1.986E-09  isolation |mu2/mu1|   1.506E+10  admission margin   3.666E-01
+PQNM_RESIDUAL reduced   6.143E-14  band   7.477E-13  rcond   7.466E-07
+PQNM_CLASSIFY Lorenz ratio   2.018E-03  interior Delta p/H ratio   6.378E-02  TT ratio   7.504E-01
+PQNM_COEFFICIENTS |c|   3.16E-02  3.66E-02  6.94E-02  2.17E-01  5.70E-01  9.78E-01  1.00E+00  5.53E-01  1.25E-01  8.28E-04  6.40E-03  4.72E-02  2.03E-01  5.18E-01  8.01E-01  7.35E-01  3.68E-01  7.73E-02
+PQNM_STEP axis   0.8400 m   2 omega    3.6713922682416E-01   8.2972025618685E-07  margin   3.666E-01  real projection margin   3.666E-01 admitted T  trial ratio l4/l2   8.009E-01
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+  potential_qnm: 4 passed, 0 failed
+      201.02 real       193.07 user         6.92 sys
+          4536762368  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             4129332  page reclaims
+                  19  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  17  voluntary context switches
+               47481  involuntary context switches
+       1930078465173  instructions retired
+        745113439972  cycles elapsed
+          4534800008  peak memory footprint
+MEASURE exit=0 wall_s=201 swapouts_delta=0
+######## k4_nmu10_0.54
+=== k4_nmu10_0.54
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T20:38:16-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_mpa1.nml single 401 10 8 -4.3940618960659E-01 -5.7383190778086E-06 0.54 2
+vm.swapusage: total = 2048.00M  used = 1482.44M  free = 565.56M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+ Off-loading data ...   took     0.044092 [s]
+     Central rho =   7.830540545E+14  g/cm^3   5.814893230E-04
+  Central energy =   8.662029299E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.008099831  Hz
+        ADM Mass =       1.763100342 M_o
+   Baryonic Mass =       2.000009277 M_o ( binding =  -2.369089345E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721901205
+             T/W =       0.000000000
+         Coord R =       9.230914846  km
+         Areal R =      12.017600808  km
+       GH M2/M^3 =   3.036938377E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =  -1.819676276E-04
+    GH M2 spread =   1.149764008E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.532167772E-08
+     GH asym M/M =   9.999069857E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.499762742E-01
+       GH B2/M^4 =   1.004730014E-04
+     GH nu20/M^3 =  -3.436693303E-15
+     GH nu40/M^5 =  -6.125399711E-10
+  GH omega30/M^4 =   0.000000000E+00
+   h_c   2.846238188E-01   r_e   2.515473496E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+PQNM_MB axis   1.000000  relative Mb error   4.5528E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   21   10   8   1  mode single
+PQNM_BACKGROUND M, areal R (code):   7.094487743455E-02  3.274860183038E-01  r_e   2.5155E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662029298532088E+14   2.000009105649623E+00   1.763100206137226E+00   1.201760047563162E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846238188269979E-01   1.848008136323486E+03
+PQNM_EQUILIBRIUM_TARGET axis   5.400000000000000E-01
+ Off-loading data ...   took     0.047472 [s]
+     Central rho =   7.727852843E+14  g/cm^3   5.738638210E-04
+  Central energy =   8.526047940E+14    g/cm^3
+     Axial ratio =   9.616666667E-01
+   Central Omega =     407.871283831  Hz
+   Equator Omega =     407.871283831  Hz
+    Kepler Omega =    1788.396497046  Hz
+        ADM Mass =       1.767265042 M_o
+   Baryonic Mass =       2.000000883 M_o ( binding =  -2.327358408E-01 )
+   Ang. Momentum =       0.652022520   ( chi = 0.2088 )
+     Slow rot. I =       9.169529476
+             T/W =       0.011936479
+         Coord R =       9.398584350  km
+         Areal R =      12.208958822  km
+       GH M2/M^3 =  -1.625410325E-01
+       GH S3/M^4 =  -6.324349023E-02
+       GH M4/M^5 =   5.361881692E-02
+    GH M2 spread =   5.491274199E-06
+    GH S3 spread =   4.277748856E-06
+    GH M4 spread =   3.898278036E-06
+     GH asym M/M =   9.998479229E-01
+   GH asym J/M^2 =   2.087770807E-01
+       GH B0/M^2 =  -2.447990848E-01
+       GH B2/M^4 =   1.963626046E-02
+     GH nu20/M^3 =   1.557088951E-01
+     GH nu40/M^5 =  -5.008629639E-02
+  GH omega30/M^4 =  -4.045039404E-02
+   h_c   2.770326936E-01   r_e   2.561164329E-01   Fmax   0.000000000E+00   Omega_e   8.034238851E-02
+PQNM_MB axis   0.961667  relative Mb error   8.2797E-07  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.046530 [s]
+     Central rho =   7.621456366E+14  g/cm^3   5.659629086E-04
+  Central energy =   8.386235314E+14    g/cm^3
+     Axial ratio =   9.233333333E-01
+   Central Omega =     570.940362228  Hz
+   Equator Omega =     570.940362228  Hz
+    Kepler Omega =    1748.771501499  Hz
+        ADM Mass =       1.771633493 M_o
+   Baryonic Mass =       2.000002376 M_o ( binding =  -2.283688830E-01 )
+   Ang. Momentum =       0.939927650   ( chi = 0.2995 )
+     Slow rot. I =       9.663495832
+             T/W =       0.024265074
+         Coord R =       9.581538767  km
+         Areal R =      12.416201422  km
+       GH M2/M^3 =  -3.299004021E-01
+       GH S3/M^4 =  -1.847154596E-01
+       GH M4/M^5 =   2.370846187E-01
+    GH M2 spread =   9.852881415E-06
+    GH S3 spread =   1.163700175E-05
+    GH M4 spread =   1.335963201E-05
+     GH asym M/M =   9.998658164E-01
+   GH asym J/M^2 =   2.994846956E-01
+       GH B0/M^2 =  -2.393680429E-01
+       GH B2/M^4 =   3.876836824E-02
+     GH nu20/M^3 =   3.158157992E-01
+     GH nu40/M^5 =  -2.221384005E-01
+  GH omega30/M^4 =  -1.180812128E-01
+   h_c   2.692354771E-01   r_e   2.611020383E-01   Fmax   0.000000000E+00   Omega_e   1.146529340E-01
+PQNM_MB axis   0.923333  relative Mb error   1.2651E-06  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.048971 [s]
+     Central rho =   7.510202125E+14  g/cm^3   5.577012626E-04
+  Central energy =   8.241194964E+14    g/cm^3
+     Axial ratio =   8.850000000E-01
+   Central Omega =     690.493363966  Hz
+   Equator Omega =     690.493363966  Hz
+    Kepler Omega =    1710.367479577  Hz
+        ADM Mass =       1.776177026 M_o
+   Baryonic Mass =       2.000000354 M_o ( binding =  -2.238233279E-01 )
+   Ang. Momentum =       1.172529320   ( chi = 0.3717 )
+     Slow rot. I =      10.214084836
+             T/W =       0.036905925
+         Coord R =       9.782509206  km
+         Areal R =      12.641675493  km
+       GH M2/M^3 =  -5.033686452E-01
+       GH S3/M^4 =  -3.506223414E-01
+       GH M4/M^5 =   5.584887118E-01
+    GH M2 spread =   1.420656652E-05
+    GH S3 spread =   2.126790918E-05
+    GH M4 spread =   2.872705697E-05
+     GH asym M/M =   9.998799858E-01
+   GH asym J/M^2 =   3.716944183E-01
+       GH B0/M^2 =  -2.337073461E-01
+       GH B2/M^4 =   5.753662583E-02
+     GH nu20/M^3 =   4.817277089E-01
+     GH nu40/M^5 =  -5.233464046E-01
+  GH omega30/M^4 =  -2.240944907E-01
+   h_c   2.611607064E-01   r_e   2.665785899E-01   Fmax   0.000000000E+00   Omega_e   1.415692528E-01
+PQNM_MB axis   0.885000  relative Mb error   5.5684E-07  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.050587 [s]
+     Central rho =   7.394091284E+14  g/cm^3   5.490789697E-04
+  Central energy =   8.091060313E+14    g/cm^3
+     Axial ratio =   8.466666667E-01
+   Central Omega =     786.026357397  Hz
+   Equator Omega =     786.026357397  Hz
+    Kepler Omega =    1671.188842677  Hz
+        ADM Mass =       1.780903541 M_o
+   Baryonic Mass =       2.000000601 M_o ( binding =  -2.190970595E-01 )
+   Ang. Momentum =       1.379161068   ( chi = 0.4348 )
+     Slow rot. I =      10.831096638
+             T/W =       0.049855383
+         Coord R =      10.004305713  km
+         Areal R =      12.888089020  km
+       GH M2/M^3 =  -6.836563941E-01
+       GH S3/M^4 =  -5.585465888E-01
+       GH M4/M^5 =   1.036056050E+00
+    GH M2 spread =   1.853509418E-05
+    GH S3 spread =   3.285757712E-05
+    GH M4 spread =   5.019850824E-05
+     GH asym M/M =   9.998932707E-01
+   GH asym J/M^2 =   4.348780905E-01
+       GH B0/M^2 =  -2.278141320E-01
+       GH B2/M^4 =   7.592150674E-02
+     GH nu20/M^3 =   6.541495354E-01
+     GH nu40/M^5 =  -9.709057394E-01
+  GH omega30/M^4 =  -3.569644852E-01
+   h_c   2.528239301E-01   r_e   2.726226629E-01   Fmax   0.000000000E+00   Omega_e   1.648098747E-01
+PQNM_MB axis   0.846667  relative Mb error   4.6680E-07  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.047501 [s]
+     Central rho =   7.273224070E+14  g/cm^3   5.401034725E-04
+  Central energy =   7.936091604E+14    g/cm^3
+     Axial ratio =   8.083333333E-01
+   Central Omega =     864.848157717  Hz
+   Equator Omega =     864.848157717  Hz
+    Kepler Omega =    1630.319837990  Hz
+        ADM Mass =       1.785794020 M_o
+   Baryonic Mass =       2.000000052 M_o ( binding =  -2.142060316E-01 )
+   Ang. Momentum =       1.570854754   ( chi = 0.4926 )
+     Slow rot. I =      11.526014535
+             T/W =       0.063084444
+         Coord R =      10.250128366  km
+         Areal R =      13.158499948  km
+       GH M2/M^3 =  -8.718080087E-01
+       GH S3/M^4 =  -8.090422357E-01
+       GH M4/M^5 =   1.689869144E+00
+    GH M2 spread =   2.281441821E-05
+    GH S3 spread =   4.623755952E-05
+    GH M4 spread =   7.836727257E-05
+     GH asym M/M =   9.999205142E-01
+   GH asym J/M^2 =   4.926233141E-01
+       GH B0/M^2 =  -2.216898878E-01
+       GH B2/M^4 =   9.389358879E-02
+     GH nu20/M^3 =   8.341171769E-01
+     GH nu40/M^5 =  -1.583611586E+00
+  GH omega30/M^4 =  -5.170788604E-01
+   h_c   2.442494524E-01   r_e   2.793214613E-01   Fmax   0.000000000E+00   Omega_e   1.857925666E-01
+PQNM_MB axis   0.808333  relative Mb error  -1.4718E-07  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.047862 [s]
+     Central rho =   7.147907379E+14  g/cm^3   5.307975610E-04
+  Central energy =   7.776805748E+14    g/cm^3
+     Axial ratio =   7.700000000E-01
+   Central Omega =     930.626066900  Hz
+   Equator Omega =     930.626066900  Hz
+    Kepler Omega =    1587.097979312  Hz
+        ADM Mass =       1.790874006 M_o
+   Baryonic Mass =       2.000003787 M_o ( binding =  -2.091297810E-01 )
+   Ang. Momentum =       1.753269104   ( chi = 0.5467 )
+     Slow rot. I =      12.313164087
+             T/W =       0.076567834
+         Coord R =      10.524507434  km
+         Areal R =      13.457144907  km
+       GH M2/M^3 =  -1.068908630E+00
+       GH S3/M^4 =  -1.104490993E+00
+       GH M4/M^5 =   2.548719071E+00
+    GH M2 spread =   2.701202410E-05
+    GH S3 spread =   6.129265078E-05
+    GH M4 spread =   1.134922054E-04
+     GH asym M/M =   9.999202595E-01
+   GH asym J/M^2 =   5.467019415E-01
+       GH B0/M^2 =  -2.153496023E-01
+       GH B2/M^4 =   1.114307499E-01
+     GH nu20/M^3 =   1.022764938E+00
+     GH nu40/M^5 =  -2.388960317E+00
+  GH omega30/M^4 =  -7.060526991E-01
+   h_c   2.354774502E-01   r_e   2.867984371E-01   Fmax   0.000000000E+00   Omega_e   2.052750458E-01
+PQNM_MB axis   0.770000  relative Mb error   1.9484E-06  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.050142 [s]
+     Central rho =   7.018504475E+14  g/cm^3   5.211882107E-04
+  Central energy =   7.613775200E+14    g/cm^3
+     Axial ratio =   7.316666667E-01
+   Central Omega =     985.421194981  Hz
+   Equator Omega =     985.421194981  Hz
+    Kepler Omega =    1540.930396350  Hz
+        ADM Mass =       1.796109373 M_o
+   Baryonic Mass =       2.000012148 M_o ( binding =  -2.039027752E-01 )
+   Ang. Momentum =       1.929628569   ( chi = 0.5981 )
+     Slow rot. I =      13.210027264
+             T/W =       0.090255502
+         Coord R =      10.832668748  km
+         Areal R =      13.789034528  km
+       GH M2/M^3 =  -1.276031332E+00
+       GH S3/M^4 =  -1.448320105E+00
+       GH M4/M^5 =   3.646166541E+00
+    GH M2 spread =   3.109150253E-05
+    GH S3 spread =   7.791671522E-05
+    GH M4 spread =   1.560264894E-04
+     GH asym M/M =   9.999337913E-01
+   GH asym J/M^2 =   5.981922519E-01
+       GH B0/M^2 =  -2.087988642E-01
+       GH B2/M^4 =   1.284668082E-01
+     GH nu20/M^3 =   1.221144256E+00
+     GH nu40/M^5 =  -3.418899925E+00
+  GH omega30/M^4 =  -9.261444999E-01
+   h_c   2.265526059E-01   r_e   2.951959972E-01   Fmax   0.000000000E+00   Omega_e   2.237260359E-01
+PQNM_MB axis   0.731667  relative Mb error   6.2366E-06  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.047945 [s]
+     Central rho =   6.885768473E+14  g/cm^3   5.113313473E-04
+  Central energy =   7.448038218E+14    g/cm^3
+     Axial ratio =   6.933333333E-01
+   Central Omega =    1030.447460539  Hz
+   Equator Omega =    1030.447460539  Hz
+    Kepler Omega =    1491.149668509  Hz
+        ADM Mass =       1.801469800 M_o
+   Baryonic Mass =       1.999999299 M_o ( binding =  -1.985294989E-01 )
+   Ang. Momentum =       2.101637840   ( chi = 0.6476 )
+     Slow rot. I =      14.237361991
+             T/W =       0.104071366
+         Coord R =      11.181853611  km
+         Areal R =      14.160841344  km
+       GH M2/M^3 =  -1.494038958E+00
+       GH S3/M^4 =  -1.844423846E+00
+       GH M4/M^5 =   5.021749464E+00
+    GH M2 spread =   3.499417785E-05
+    GH S3 spread =   9.595178812E-05
+    GH M4 spread =   2.061558265E-04
+     GH asym M/M =   9.999386465E-01
+   GH asym J/M^2 =   6.476381225E-01
+       GH B0/M^2 =  -2.020680527E-01
+       GH B2/M^4 =   1.449163501E-01
+     GH nu20/M^3 =   1.430174514E+00
+     GH nu40/M^5 =  -4.711475853E+00
+  GH omega30/M^4 =  -1.179979594E+00
+   h_c   2.175460282E-01   r_e   3.047114708E-01   Fmax   0.000000000E+00   Omega_e   2.414898163E-01
+PQNM_MB axis   0.693333  relative Mb error  -2.6032E-07  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.049704 [s]
+     Central rho =   6.751102119E+14  g/cm^3   5.013311378E-04
+  Central energy =   7.281396247E+14    g/cm^3
+     Axial ratio =   6.550000000E-01
+   Central Omega =    1066.459205623  Hz
+   Equator Omega =    1066.459205623  Hz
+    Kepler Omega =    1436.925579306  Hz
+        ADM Mass =       1.806947678 M_o
+   Baryonic Mass =       2.000009299 M_o ( binding =  -1.930616204E-01 )
+   Ang. Momentum =       2.270019559   ( chi = 0.6952 )
+     Slow rot. I =      15.417065090
+             T/W =       0.117889087
+         Coord R =      11.581822699  km
+         Areal R =      14.581674218  km
+       GH M2/M^3 =  -1.723307260E+00
+       GH S3/M^4 =  -2.296646951E+00
+       GH M4/M^5 =   6.721553507E+00
+    GH M2 spread =   3.863882767E-05
+    GH S3 spread =   1.151410699E-04
+    GH M4 spread =   2.636827500E-04
+     GH asym M/M =   9.999348282E-01
+   GH asym J/M^2 =   6.952776253E-01
+       GH B0/M^2 =  -1.952010976E-01
+       GH B2/M^4 =   1.606175258E-01
+     GH nu20/M^3 =   1.650290262E+00
+     GH nu40/M^5 =  -6.311349168E+00
+  GH omega30/M^4 =  -1.470173495E+00
+   h_c   2.085697064E-01   r_e   3.156108416E-01   Fmax   0.000000000E+00   Omega_e   2.588691663E-01
+PQNM_MB axis   0.655000  relative Mb error   4.8366E-06  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.053294 [s]
+     Central rho =   6.617027033E+14  g/cm^3   4.913748352E-04
+  Central energy =   7.116951496E+14    g/cm^3
+     Axial ratio =   6.166666667E-01
+   Central Omega =    1093.928579387  Hz
+   Equator Omega =    1093.928579387  Hz
+    Kepler Omega =    1377.109497689  Hz
+        ADM Mass =       1.812406927 M_o
+   Baryonic Mass =       1.999993060 M_o ( binding =  -1.875861321E-01 )
+   Ang. Momentum =       2.433705511   ( chi = 0.7409 )
+     Slow rot. I =      16.770190782
+             T/W =       0.131470393
+         Coord R =      12.046545606  km
+         Areal R =      15.064310745  km
+       GH M2/M^3 =  -1.962408851E+00
+       GH S3/M^4 =  -2.805652095E+00
+       GH M4/M^5 =   8.785433139E+00
+    GH M2 spread =   4.189539671E-05
+    GH S3 spread =   1.349471944E-04
+    GH M4 spread =   3.276758993E-04
+     GH asym M/M =   9.999535087E-01
+   GH asym J/M^2 =   7.409429152E-01
+       GH B0/M^2 =  -1.883006154E-01
+       GH B2/M^4 =   1.752846530E-01
+     GH nu20/M^3 =   1.880177821E+00
+     GH nu40/M^5 =  -8.257846366E+00
+  GH omega30/M^4 =  -1.797317132E+00
+   h_c   1.998020145E-01   r_e   3.282747885E-01   Fmax   0.000000000E+00   Omega_e   2.761917254E-01
+PQNM_MB axis   0.616667  relative Mb error  -3.3462E-06  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.048457 [s]
+     Central rho =   6.488628052E+14  g/cm^3   4.818400354E-04
+  Central energy =   6.960801357E+14    g/cm^3
+     Axial ratio =   5.783333333E-01
+   Central Omega =    1113.159519710  Hz
+   Equator Omega =    1113.159519710  Hz
+    Kepler Omega =    1309.796597671  Hz
+        ADM Mass =       1.817724232 M_o
+   Baryonic Mass =       2.000010234 M_o ( binding =  -1.822860015E-01 )
+   Ang. Momentum =       2.588930031   ( chi = 0.7835 )
+     Slow rot. I =      18.294211170
+             T/W =       0.144356734
+         Coord R =      12.598193895  km
+         Areal R =      15.628693994  km
+       GH M2/M^3 =  -2.205212578E+00
+       GH S3/M^4 =  -3.360950559E+00
+       GH M4/M^5 =   1.120848495E+01
+    GH M2 spread =   4.452435262E-05
+    GH S3 spread =   1.541614082E-04
+    GH M4 spread =   3.944037557E-04
+     GH asym M/M =   9.999577089E-01
+   GH asym J/M^2 =   7.835948142E-01
+       GH B0/M^2 =  -1.815764046E-01
+       GH B2/M^4 =   1.883799403E-01
+     GH nu20/M^3 =   2.114013168E+00
+     GH nu40/M^5 =  -1.054869522E+01
+  GH omega30/M^4 =  -2.154874017E+00
+   h_c   1.915709222E-01   r_e   3.433074984E-01   Fmax   0.000000000E+00   Omega_e   2.939171030E-01
+PQNM_MB axis   0.578333  relative Mb error   5.4239E-06  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.049249 [s]
+     Central rho =   6.377559520E+14  g/cm^3   4.735921800E-04
+  Central energy =   6.826750737E+14    g/cm^3
+     Axial ratio =   5.400000000E-01
+   Central Omega =    1124.478142780  Hz
+   Equator Omega =    1124.478142780  Hz
+    Kepler Omega =    1231.395009097  Hz
+        ADM Mass =       1.822385212 M_o
+   Baryonic Mass =       2.000002970 M_o ( binding =  -1.776177579E-01 )
+   Ang. Momentum =       2.723554607   ( chi = 0.8201 )
+     Slow rot. I =      19.889034040
+             T/W =       0.155447496
+         Coord R =      13.276508902  km
+         Areal R =      16.309741906  km
+       GH M2/M^3 =  -2.430433466E+00
+       GH S3/M^4 =  -3.912263546E+00
+       GH M4/M^5 =   1.379168980E+01
+    GH M2 spread =   4.602262298E-05
+    GH S3 spread =   1.696881039E-04
+    GH M4 spread =   4.535745728E-04
+     GH asym M/M =   9.999503165E-01
+   GH asym J/M^2 =   8.201089797E-01
+       GH B0/M^2 =  -1.755984849E-01
+       GH B2/M^4 =   1.987978283E-01
+     GH nu20/M^3 =   2.331269494E+00
+     GH nu40/M^5 =  -1.299794812E+01
+  GH omega30/M^4 =  -2.510580533E+00
+   h_c   1.845865215E-01   r_e   3.617919439E-01   Fmax   0.000000000E+00   Omega_e   3.128917229E-01
+PQNM_MB axis   0.540000  relative Mb error   1.6414E-06  bar   1.0000E-05  pass  1
+PQNM_EQUILIBRIUM axis   0.5400  Omega_e   8.64838811E-01  Omega_e/Omega_K   9.1317E-01  T/|W|   1.5545E-01  M, areal R (code)   7.333043917E-02  4.444491962E-01  r_e   3.617920E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    5.400000000000000E-01   8.648388114583403E-01   9.131742618335756E-01   1.554474592197045E-01
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.540000   6.826750736538580E+14   2.000003282840224E+00   1.822385450463767E+00   1.630974323623507E+01   1.124478113683597E+03   9.131742618335756E-01   1.554474592197045E-01   1.845865214907504E-01   1.231394883410031E+03
+PQNM_CELL ray   1 mu  0.07653 last   199 s, s_surface   4.94999999505000E-01  4.95431971469369E-01  t   1.728E-01  weights (k-1, k)   0.985072  0.687717
+PQNM_CELL ray   2 mu  0.22779 last   190 s, s_surface   4.72499999527500E-01  4.73519670298513E-01  t   4.079E-01  weights (k-1, k)   0.916822  0.991047
+PQNM_CELL ray   3 mu  0.37371 last   180 s, s_surface   4.47499999552500E-01  4.48841046675119E-01  t   5.364E-01  weights (k-1, k)   0.856127  1.180291
+PQNM_CELL ray   4 mu  0.51087 last   171 s, s_surface   4.24999999575000E-01  4.25503323115729E-01  t   2.013E-01  weights (k-1, k)   0.979733  0.721596
+PQNM_CELL ray   5 mu  0.63605 last   162 s, s_surface   4.02499999597500E-01  4.04882504413688E-01  t   9.530E-01  weights (k-1, k)   0.545894  1.907108
+PQNM_CELL ray   6 mu  0.74633 last   155 s, s_surface   3.84999999615000E-01  3.87472970880251E-01  t   9.892E-01  weights (k-1, k)   0.510753  1.978435
+PQNM_CELL ray   7 mu  0.83912 last   150 s, s_surface   3.72499999627500E-01  3.73467274171748E-01  t   3.869E-01  weights (k-1, k)   0.925150  0.961759
+PQNM_CELL ray   8 mu  0.91223 last   146 s, s_surface   3.62499999637500E-01  3.62864392763769E-01  t   1.458E-01  weights (k-1, k)   0.989377  0.656380
+PQNM_CELL ray   9 mu  0.96397 last   143 s, s_surface   3.54999999645000E-01  3.55597350361999E-01  t   2.389E-01  weights (k-1, k)   0.971454  0.767487
+PQNM_CELL ray  10 mu  0.99313 last   141 s, s_surface   3.49999999650000E-01  3.51585823310596E-01  t   6.343E-01  weights (k-1, k)   0.798813  1.335516
+PQNM_PREDICTOR omega  -4.394061896065900E-01 -5.738319077808600E-06
+PQNM_ROOT omega   -4.3856585883685E-01  -5.0193668333531E-06  iterations  18  status  0
+PQNM_ROOT last step, spread   5.882E-11  1.060E-10  |mu|   3.504E-05  isolation |mu2/mu1|   4.169E+06  admission margin   4.805E-01
+PQNM_RESIDUAL reduced   7.878E-12  band   7.947E-12  rcond   1.053E-08
+PQNM_CLASSIFY Lorenz ratio   4.122E-03  interior Delta p/H ratio   5.863E-01  TT ratio   7.235E-01
+PQNM_COEFFICIENTS |c|   7.54E-04  2.23E-03  1.53E-02  9.35E-02  3.45E-01  7.67E-01  1.00E+00  7.06E-01  2.08E-01  1.08E-04  9.75E-04  7.30E-03  2.90E-02  5.98E-02  5.10E-02  1.80E-02  6.10E-02  2.96E-02
+PQNM_STEP axis   0.5400 m   2 omega   -4.3856585883685E-01  -5.0193668333531E-06  margin   4.805E-01  real projection margin   4.805E-01 admitted T  trial ratio l4/l2   6.096E-02
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+  potential_qnm: 4 passed, 0 failed
+      489.50 real       478.44 user        10.05 sys
+          4540137472  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             7362530  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  67  voluntary context switches
+               49771  involuntary context switches
+       4819036774162  instructions retired
+       1838243850443  cycles elapsed
+          4534996616  peak memory footprint
+MEASURE exit=0 wall_s=490 swapouts_delta=0
+######## k4_nmu10_m-2_0.88
+=== k4_nmu10_m-2_0.88
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T20:54:14-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_mpa1.nml single 401 10 8 1.9615106380148E+00 5.4592597060653E-03 0.88 -2
+vm.swapusage: total = 2048.00M  used = 1482.44M  free = 565.56M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+ Off-loading data ...   took     0.046701 [s]
+     Central rho =   7.830540545E+14  g/cm^3   5.814893230E-04
+  Central energy =   8.662029299E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.008099831  Hz
+        ADM Mass =       1.763100342 M_o
+   Baryonic Mass =       2.000009277 M_o ( binding =  -2.369089345E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721901205
+             T/W =       0.000000000
+         Coord R =       9.230914846  km
+         Areal R =      12.017600808  km
+       GH M2/M^3 =   3.036938377E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =  -1.819676276E-04
+    GH M2 spread =   1.149764008E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.532167772E-08
+     GH asym M/M =   9.999069857E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.499762742E-01
+       GH B2/M^4 =   1.004730014E-04
+     GH nu20/M^3 =  -3.436693303E-15
+     GH nu40/M^5 =  -6.125399711E-10
+  GH omega30/M^4 =   0.000000000E+00
+   h_c   2.846238188E-01   r_e   2.515473496E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+PQNM_MB axis   1.000000  relative Mb error   4.5528E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   21   10   8   1  mode single
+PQNM_BACKGROUND M, areal R (code):   7.094487743455E-02  3.274860183038E-01  r_e   2.5155E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662029298532088E+14   2.000009105649623E+00   1.763100206137226E+00   1.201760047563162E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846238188269979E-01   1.848008136323486E+03
+PQNM_EQUILIBRIUM_TARGET axis   8.800000000000000E-01
+ Off-loading data ...   took     0.051185 [s]
+     Central rho =   7.723350599E+14  g/cm^3   5.735294882E-04
+  Central energy =   8.520109521E+14    g/cm^3
+     Axial ratio =   9.600000000E-01
+   Central Omega =     416.468802144  Hz
+   Equator Omega =     416.468802144  Hz
+    Kepler Omega =    1786.592005910  Hz
+        ADM Mass =       1.767451782 M_o
+   Baryonic Mass =       2.000001469 M_o ( binding =  -2.325496867E-01 )
+   Ang. Momentum =       0.666596287   ( chi = 0.2134 )
+     Slow rot. I =       9.189934091
+             T/W =       0.012464329
+         Coord R =       9.406185816  km
+         Areal R =      12.217612677  km
+       GH M2/M^3 =  -1.697253335E-01
+       GH S3/M^4 =  -6.750818976E-02
+       GH M4/M^5 =   5.861948975E-02
+    GH M2 spread =   5.680456254E-06
+    GH S3 spread =   4.543386996E-06
+    GH M4 spread =   4.201935082E-06
+     GH asym M/M =   9.998491800E-01
+   GH asym J/M^2 =   2.133994533E-01
+       GH B0/M^2 =  -2.445695740E-01
+       GH B2/M^4 =   2.047558920E-02
+     GH nu20/M^3 =   1.625863814E-01
+     GH nu40/M^5 =  -5.475221269E-02
+  GH omega30/M^4 =  -4.317704592E-02
+   h_c   2.767013174E-01   r_e   2.563235770E-01   Fmax   0.000000000E+00   Omega_e   8.210227533E-02
+PQNM_MB axis   0.960000  relative Mb error   9.4472E-07  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.050805 [s]
+     Central rho =   7.611974201E+14  g/cm^3   5.652587710E-04
+  Central energy =   8.373827798E+14    g/cm^3
+     Axial ratio =   9.200000000E-01
+   Central Omega =     582.643945541  Hz
+   Equator Omega =     582.643945541  Hz
+    Kepler Omega =    1745.423143034  Hz
+        ADM Mass =       1.772022961 M_o
+   Baryonic Mass =       2.000002815 M_o ( binding =  -2.279798542E-01 )
+   Ang. Momentum =       0.961723582   ( chi = 0.3063 )
+     Slow rot. I =       9.709101041
+             T/W =       0.025353808
+         Coord R =       9.598288419  km
+         Areal R =      12.435084121  km
+       GH M2/M^3 =  -3.447485068E-01
+       GH S3/M^4 =  -1.974679919E-01
+       GH M4/M^5 =   2.595308670E-01
+    GH M2 spread =   1.023266255E-05
+    GH S3 spread =   1.239155235E-05
+    GH M4 spread =   1.443963286E-05
+     GH asym M/M =   9.998686862E-01
+   GH asym J/M^2 =   3.062958333E-01
+       GH B0/M^2 =  -2.388851930E-01
+       GH B2/M^4 =   4.041755738E-02
+     GH nu20/M^3 =   3.300182354E-01
+     GH nu40/M^5 =  -2.431910880E-01
+  GH omega30/M^4 =  -1.262304320E-01
+   h_c   2.685440778E-01   r_e   2.615584753E-01   Fmax   0.000000000E+00   Omega_e   1.172077150E-01
+PQNM_MB axis   0.920000  relative Mb error   1.4867E-06  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.051169 [s]
+     Central rho =   7.495288569E+14  g/cm^3   5.565937946E-04
+  Central energy =   8.221841078E+14    g/cm^3
+     Axial ratio =   8.800000000E-01
+   Central Omega =     704.163773024  Hz
+   Equator Omega =     704.163773024  Hz
+    Kepler Omega =    1705.312321251  Hz
+        ADM Mass =       1.776783799 M_o
+   Baryonic Mass =       2.000000470 M_o ( binding =  -2.232166707E-01 )
+   Ang. Momentum =       1.200740704   ( chi = 0.3803 )
+     Slow rot. I =      10.290725387
+             T/W =       0.038584843
+         Coord R =       9.810231395  km
+         Areal R =      12.672620470  km
+       GH M2/M^3 =  -5.263814635E-01
+       GH S3/M^4 =  -3.753588347E-01
+       GH M4/M^5 =   6.123830061E-01
+    GH M2 spread =   1.477479463E-05
+    GH S3 spread =   2.267120967E-05
+    GH M4 spread =   3.112312270E-05
+     GH asym M/M =   9.998872634E-01
+   GH asym J/M^2 =   3.803746811E-01
+       GH B0/M^2 =  -2.329480457E-01
+       GH B2/M^4 =   5.995586723E-02
+     GH nu20/M^3 =   5.037232327E-01
+     GH nu40/M^5 =  -5.739340838E-01
+  GH omega30/M^4 =  -2.398957163E-01
+   h_c   2.600846305E-01   r_e   2.673340343E-01   Fmax   0.000000000E+00   Omega_e   1.447811743E-01
+PQNM_MB axis   0.880000  relative Mb error   6.1345E-07  bar   1.0000E-05  pass  1
+PQNM_EQUILIBRIUM axis   0.8800  Omega_e   5.41573661E-01  Omega_e/Omega_K   4.1292E-01  T/|W|   3.8585E-02  M, areal R (code)   7.149551233E-02  3.453356975E-01  r_e   2.673341E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    8.800000000000000E-01   5.415736606454081E-01   4.129233667953943E-01   3.858481177238401E-02
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.221841078454115E+14   2.000001226908212E+00   1.776784414581543E+00   1.267262176220466E+01   7.041632732883013E+02   4.129233667953943E-01   3.858481177238401E-02   2.600846305344593E-01   1.705312244141460E+03
+PQNM_CELL ray   1 mu  0.07653 last   200 s, s_surface   4.97499999502500E-01  4.99776898917207E-01  t   9.108E-01  weights (k-1, k)   0.585258  1.825501
+PQNM_CELL ray   2 mu  0.22779 last   200 s, s_surface   4.97499999502500E-01  4.98040953255169E-01  t   2.164E-01  weights (k-1, k)   0.976590  0.739792
+PQNM_CELL ray   3 mu  0.37371 last   198 s, s_surface   4.92499999507500E-01  4.94821685584129E-01  t   9.287E-01  weights (k-1, k)   0.568782  1.859893
+PQNM_CELL ray   4 mu  0.51087 last   197 s, s_surface   4.89999999510000E-01  4.90553998514042E-01  t   2.216E-01  weights (k-1, k)   0.975447  0.746153
+PQNM_CELL ray   5 mu  0.63605 last   195 s, s_surface   4.84999999515000E-01  4.85749753662390E-01  t   2.999E-01  weights (k-1, k)   0.955029  0.844872
+PQNM_CELL ray   6 mu  0.74633 last   193 s, s_surface   4.79999999520000E-01  4.80908534709093E-01  t   3.634E-01  weights (k-1, k)   0.933965  0.929449
+PQNM_CELL ray   7 mu  0.83912 last   191 s, s_surface   4.74999999525000E-01  4.76461269664059E-01  t   5.845E-01  weights (k-1, k)   0.829175  1.255333
+PQNM_CELL ray   8 mu  0.91223 last   190 s, s_surface   4.72499999527500E-01  4.72750464081351E-01  t   1.002E-01  weights (k-1, k)   0.994981  0.605204
+PQNM_CELL ray   9 mu  0.96397 last   189 s, s_surface   4.69999999530000E-01  4.70027493259290E-01  t   1.100E-02  weights (k-1, k)   0.999940  0.511058
+PQNM_CELL ray  10 mu  0.99313 last   188 s, s_surface   4.67499999532500E-01  4.68458627732588E-01  t   3.835E-01  weights (k-1, k)   0.926483  0.956969
+PQNM_PREDICTOR omega   1.961510638014800E+00  5.459259706065300E-03
+PQNM_ROOT omega    1.9627548018969E+00   5.4221349314881E-03  iterations   3  status  0
+PQNM_ROOT last step, spread   3.765E-11  2.548E-10  |mu|   5.275E-10  isolation |mu2/mu1|   9.232E+10  admission margin   6.626E-01
+PQNM_RESIDUAL reduced   4.520E-15  band   8.812E-13  rcond   5.482E-07
+PQNM_CLASSIFY Lorenz ratio   1.333E-03  interior Delta p/H ratio   4.792E-01  TT ratio   7.361E-01
+PQNM_COEFFICIENTS |c|   2.76E-02  3.21E-02  5.38E-02  1.47E-01  3.61E-01  5.90E-01  5.76E-01  3.02E-01  6.38E-02  6.69E-04  7.88E-03  6.08E-02  2.60E-01  6.55E-01  1.00E+00  9.09E-01  4.52E-01  9.50E-02
+PQNM_STEP axis   0.8800 m  -2 omega    1.9627548018969E+00   5.4221349314881E-03  margin   6.626E-01  real projection margin   6.626E-01 admitted T  trial ratio l4/l2   1.695E+00
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+  potential_qnm: 4 passed, 0 failed
+      204.14 real       194.58 user         7.81 sys
+          4532469760  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             4609691  page reclaims
+                   7  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  17  voluntary context switches
+               42929  involuntary context switches
+       1794444292615  instructions retired
+        692459757340  cycles elapsed
+          4535586464  peak memory footprint
+MEASURE exit=0 wall_s=204 swapouts_delta=0
+######## k5_sdiv201_0.84
+=== k5_sdiv201_0.84
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T20:46:26-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_mpa1.nml single 201 8 8 3.6645570779739E-01 9.7312447652193E-07 0.8400358 2
+vm.swapusage: total = 2048.00M  used = 1482.44M  free = 565.56M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+ Off-loading data ...   took     0.021752 [s]
+     Central rho =   7.830021070E+14  g/cm^3   5.814507472E-04
+  Central energy =   8.661338793E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.451893564  Hz
+        ADM Mass =       1.763234635 M_o
+   Baryonic Mass =       2.000009243 M_o ( binding =  -2.367746087E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.670535176
+             T/W =       0.000000000
+         Coord R =       9.231405590  km
+         Areal R =      12.017089823  km
+       GH M2/M^3 =   2.312953382E-04
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =  -1.703278516E-04
+    GH M2 spread =   1.274337148E-05
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   7.401889899E-07
+     GH asym M/M =   9.995578733E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.499525337E-01
+       GH B2/M^4 =   1.004670259E-04
+     GH nu20/M^3 =  -5.651176116E-15
+     GH nu40/M^5 =  -5.277455569E-10
+  GH omega30/M^4 =   0.000000000E+00
+   h_c   2.845852607E-01   r_e   2.515607226E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+PQNM_MB axis   1.000000  relative Mb error   4.5370E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  201   21    8   8   1  mode single
+PQNM_BACKGROUND M, areal R (code):   7.095028124794E-02  3.274720937659E-01  r_e   2.5156E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.661338793040230E+14   2.000009074068277E+00   1.763234500040518E+00   1.201708949340982E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.845852606749986E-01   1.848451929747809E+03
+PQNM_EQUILIBRIUM_TARGET axis   8.400358000000000E-01
+ Off-loading data ...   took     0.024346 [s]
+     Central rho =   7.723215944E+14  g/cm^3   5.735194888E-04
+  Central energy =   8.519931944E+14    g/cm^3
+     Axial ratio =   9.600089500E-01
+   Central Omega =     416.550165581  Hz
+   Equator Omega =     416.550165581  Hz
+    Kepler Omega =    1787.044800106  Hz
+        ADM Mass =       1.767463272 M_o
+   Baryonic Mass =       2.000001435 M_o ( binding =  -2.325381627E-01 )
+   Ang. Momentum =       0.666699074   ( chi = 0.2134 )
+     Slow rot. I =       9.137347387
+             T/W =       0.012468984
+         Coord R =       9.405559307  km
+         Areal R =      12.216752502  km
+       GH M2/M^3 =  -1.694307863E-01
+       GH S3/M^4 =  -6.718906310E-02
+       GH M4/M^5 =   5.273659534E-02
+    GH M2 spread =   8.924060394E-05
+    GH S3 spread =   7.562268252E-05
+    GH M4 spread =   6.575778249E-05
+     GH asym M/M =   9.998207693E-01
+   GH asym J/M^2 =   2.134655917E-01
+       GH B0/M^2 =  -2.445771350E-01
+       GH B2/M^4 =   2.046266810E-02
+     GH nu20/M^3 =   1.623210506E-01
+     GH nu40/M^5 =  -4.894370810E-02
+  GH omega30/M^4 =  -4.297116153E-02
+   h_c   2.766914084E-01   r_e   2.563065043E-01   Fmax   0.000000000E+00   Omega_e   8.211284567E-02
+PQNM_MB axis   0.960009  relative Mb error   9.2662E-07  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.023462 [s]
+     Central rho =   7.611891709E+14  g/cm^3   5.652526452E-04
+  Central energy =   8.373719894E+14    g/cm^3
+     Axial ratio =   9.200179000E-01
+   Central Omega =     582.683381429  Hz
+   Equator Omega =     582.683381429  Hz
+    Kepler Omega =    1745.849142755  Hz
+        ADM Mass =       1.772026610 M_o
+   Baryonic Mass =       2.000002801 M_o ( binding =  -2.279761917E-01 )
+   Ang. Momentum =       0.961744601   ( chi = 0.3063 )
+     Slow rot. I =       9.653816470
+             T/W =       0.025356027
+         Coord R =       9.597651435  km
+         Areal R =      12.434298181  km
+       GH M2/M^3 =  -3.446674159E-01
+       GH S3/M^4 =  -1.972920819E-01
+       GH M4/M^5 =   2.557447255E-01
+    GH M2 spread =   1.660800401E-04
+    GH S3 spread =   2.102824332E-04
+    GH M4 spread =   2.278446828E-04
+     GH asym M/M =   9.998604798E-01
+   GH asym J/M^2 =   3.063720014E-01
+       GH B0/M^2 =  -2.388983862E-01
+       GH B2/M^4 =   4.041709582E-02
+     GH nu20/M^3 =   3.299603234E-01
+     GH nu40/M^5 =  -2.394510997E-01
+  GH omega30/M^4 =  -1.261202905E-01
+   h_c   2.685380654E-01   r_e   2.615411171E-01   Fmax   0.000000000E+00   Omega_e   1.172078692E-01
+PQNM_MB axis   0.920018  relative Mb error   1.4798E-06  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.024659 [s]
+     Central rho =   7.495254157E+14  g/cm^3   5.565912392E-04
+  Central energy =   8.221796446E+14    g/cm^3
+     Axial ratio =   8.800268500E-01
+   Central Omega =     704.217923200  Hz
+   Equator Omega =     704.217923200  Hz
+    Kepler Omega =    1705.661405718  Hz
+        ADM Mass =       1.776787404 M_o
+   Baryonic Mass =       2.000000468 M_o ( binding =  -2.232130635E-01 )
+   Ang. Momentum =       1.200771037   ( chi = 0.3804 )
+     Slow rot. I =      10.232443138
+             T/W =       0.038588395
+         Coord R =       9.809603095  km
+         Areal R =      12.671896293  km
+       GH M2/M^3 =  -5.263946922E-01
+       GH S3/M^4 =  -3.753773260E-01
+       GH M4/M^5 =   6.105663279E-01
+    GH M2 spread =   2.427647957E-04
+    GH S3 spread =   3.873403046E-04
+    GH M4 spread =   4.908639556E-04
+     GH asym M/M =   9.998901266E-01
+   GH asym J/M^2 =   3.804798819E-01
+       GH B0/M^2 =  -2.329663861E-01
+       GH B2/M^4 =   5.996444576E-02
+     GH nu20/M^3 =   5.037589392E-01
+     GH nu40/M^5 =  -5.721638543E-01
+  GH omega30/M^4 =  -2.399154767E-01
+   h_c   2.600821494E-01   r_e   2.673169128E-01   Fmax   0.000000000E+00   Omega_e   1.447830347E-01
+PQNM_MB axis   0.880027  relative Mb error   6.1257E-07  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.025087 [s]
+     Central rho =   7.373369348E+14  g/cm^3   5.475401763E-04
+  Central energy =   8.064397290E+14    g/cm^3
+     Axial ratio =   8.400358000E-01
+   Central Omega =     800.826124483  Hz
+   Equator Omega =     800.826124483  Hz
+    Kepler Omega =    1664.577926302  Hz
+        ADM Mass =       1.781736958 M_o
+   Baryonic Mass =       2.000000400 M_o ( binding =  -2.182634422E-01 )
+   Ang. Momentum =       1.413324057   ( chi = 0.4452 )
+     Slow rot. I =      10.884062941
+             T/W =       0.052135058
+         Coord R =      10.044480300  km
+         Areal R =      12.932473952  km
+       GH M2/M^3 =  -7.157867326E-01
+       GH S3/M^4 =  -5.991246120E-01
+       GH M4/M^5 =   1.135600751E+00
+    GH M2 spread =   3.188657061E-04
+    GH S3 spread =   6.010238524E-04
+    GH M4 spread =   8.616105785E-04
+     GH asym M/M =   9.999070720E-01
+   GH asym J/M^2 =   4.453518341E-01
+       GH B0/M^2 =  -2.267823286E-01
+       GH B2/M^4 =   7.908203971E-02
+     GH nu20/M^3 =   6.848946575E-01
+     GH nu40/M^5 =  -1.064180460E+00
+  GH omega30/M^4 =  -3.829054629E-01
+   h_c   2.513462075E-01   r_e   2.737174418E-01   Fmax   0.000000000E+00   Omega_e   1.685873053E-01
+PQNM_MB axis   0.840036  relative Mb error   3.3941E-07  bar   1.0000E-05  pass  1
+PQNM_EQUILIBRIUM axis   0.8400  Omega_e   6.15916986E-01  Omega_e/Omega_K   4.8110E-01  T/|W|   5.2135E-02  M, areal R (code)   7.169480547E-02  3.524168139E-01  r_e   2.737174E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    8.400358000000000E-01   6.159169860775712E-01   4.810983549013898E-01   5.213503083451764E-02
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.840036   8.064397290083900E+14   2.000000678826726E+00   1.781737186326346E+00   1.293247416409528E+01   8.008257278860057E+02   4.810983549013898E-01   5.213503083451764E-02   2.513462075018184E-01   1.664577980213942E+03
+PQNM_CELL ray   1 mu  0.09501 last   100 s, s_surface   4.94999999505000E-01  4.99498036291219E-01  t   8.996E-01  weights (k-1, k)   0.595353  1.804254
+PQNM_CELL ray   2 mu  0.28160 last   100 s, s_surface   4.94999999505000E-01  4.95673883386722E-01  t   1.348E-01  weights (k-1, k)   0.990918  0.643859
+PQNM_CELL ray   3 mu  0.45802 last    98 s, s_surface   4.84999999515000E-01  4.88995521382357E-01  t   7.991E-01  weights (k-1, k)   0.680716  1.618388
+PQNM_CELL ray   4 mu  0.61788 last    97 s, s_surface   4.79999999520000E-01  4.80900746156538E-01  t   1.801E-01  weights (k-1, k)   0.983773  0.696376
+PQNM_CELL ray   5 mu  0.75540 last    95 s, s_surface   4.69999999530000E-01  4.72765086687721E-01  t   5.530E-01  weights (k-1, k)   0.847086  1.205932
+PQNM_CELL ray   6 mu  0.86563 last    94 s, s_surface   4.64999999535000E-01  4.65676740136743E-01  t   1.353E-01  weights (k-1, k)   0.990840  0.644508
+PQNM_CELL ray   7 mu  0.94458 last    93 s, s_surface   4.59999999540000E-01  4.60359712514171E-01  t   7.194E-02  weights (k-1, k)   0.997412  0.574530
+PQNM_CELL ray   8 mu  0.98940 last    92 s, s_surface   4.54999999545000E-01  4.57271674995230E-01  t   4.543E-01  weights (k-1, k)   0.896790  1.057545
+PQNM_PREDICTOR omega   3.664557077973900E-01  9.731244765219300E-07
+PQNM_ROOT omega    3.5785376583150E-01   3.0173434744959E-06  iterations  14  status  0
+PQNM_ROOT last step, spread   2.293E-11  1.405E-10  |mu|   4.069E-07  isolation |mu2/mu1|   7.469E+07  admission margin   3.687E-01
+PQNM_RESIDUAL reduced   1.957E-12  band   1.787E-13  rcond   3.675E-06
+PQNM_CLASSIFY Lorenz ratio   1.461E-02  interior Delta p/H ratio   2.337E-01  TT ratio   9.330E-01
+PQNM_COEFFICIENTS |c|   4.00E-03  3.02E-03  8.60E-03  6.38E-02  1.99E-01  3.56E-01  3.72E-01  2.12E-01  5.11E-02  2.87E-04  7.36E-03  6.07E-02  2.61E-01  6.57E-01  1.00E+00  9.07E-01  4.50E-01  9.43E-02
+PQNM_STEP axis   0.8400 m   2 omega    3.5785376583150E-01   3.0173434744959E-06  margin   3.687E-01  real projection margin   3.687E-01 admitted T  trial ratio l4/l2   2.685E+00
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+  potential_qnm: 4 passed, 0 failed
+       95.29 real        93.33 user         1.89 sys
+          1465319424  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1729322  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  20  voluntary context switches
+                4075  involuntary context switches
+       1205537189984  instructions retired
+        346273856204  cycles elapsed
+          1455539664  peak memory footprint
+MEASURE exit=0 wall_s=95 swapouts_delta=0
+######## k6_conjugate_0.84
+=== k6_conjugate_0.84
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T20:48:01-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_mpa1.nml conjugate 401 8 8 3.6645570779739E-01 9.7312447652193E-07 0.84
+vm.swapusage: total = 2048.00M  used = 1482.44M  free = 565.56M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+ Off-loading data ...   took     0.044759 [s]
+     Central rho =   7.830540545E+14  g/cm^3   5.814893230E-04
+  Central energy =   8.662029299E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.008099831  Hz
+        ADM Mass =       1.763100342 M_o
+   Baryonic Mass =       2.000009277 M_o ( binding =  -2.369089345E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721901205
+             T/W =       0.000000000
+         Coord R =       9.230914846  km
+         Areal R =      12.017600808  km
+       GH M2/M^3 =   3.036938377E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =  -1.819676276E-04
+    GH M2 spread =   1.149764008E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.532167772E-08
+     GH asym M/M =   9.999069857E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.499762742E-01
+       GH B2/M^4 =   1.004730014E-04
+     GH nu20/M^3 =  -3.436693303E-15
+     GH nu40/M^5 =  -6.125399711E-10
+  GH omega30/M^4 =   0.000000000E+00
+   h_c   2.846238188E-01   r_e   2.515473496E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+PQNM_MB axis   1.000000  relative Mb error   4.5528E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   21    8   8   1  mode conjugate
+PQNM_BACKGROUND M, areal R (code):   7.094487743455E-02  3.274860183038E-01  r_e   2.5155E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662029298532088E+14   2.000009105649623E+00   1.763100206137226E+00   1.201760047563162E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846238188269979E-01   1.848008136323486E+03
+PQNM_EQUILIBRIUM_TARGET axis   8.400000000000000E-01
+ Off-loading data ...   took     0.048530 [s]
+     Central rho =   7.744971031E+14  g/cm^3   5.751350032E-04
+  Central energy =   8.548644658E+14    g/cm^3
+     Axial ratio =   9.680000000E-01
+   Central Omega =     373.099899392  Hz
+   Equator Omega =     373.099899392  Hz
+    Kepler Omega =    1795.392002927  Hz
+        ADM Mass =       1.766560151 M_o
+   Baryonic Mass =       2.000000320 M_o ( binding =  -2.334401683E-01 )
+   Ang. Momentum =       0.593634470   ( chi = 0.1902 )
+     Slow rot. I =       9.092784162
+             T/W =       0.009929643
+         Coord R =       9.369923800  km
+         Areal R =      12.176311888  km
+       GH M2/M^3 =  -1.354470427E-01
+       GH S3/M^4 =  -4.796969078E-02
+       GH M4/M^5 =   3.523429303E-02
+    GH M2 spread =   4.770880353E-06
+    GH S3 spread =   3.320738711E-06
+    GH M4 spread =   2.915168275E-06
+     GH asym M/M =   9.998445808E-01
+   GH asym J/M^2 =   1.902333894E-01
+       GH B0/M^2 =  -2.456750406E-01
+       GH B2/M^4 =   1.644196720E-02
+     GH nu20/M^3 =   1.297849151E-01
+     GH nu40/M^5 =  -3.280367576E-02
+  GH omega30/M^4 =  -3.068704207E-02
+   h_c   2.782937634E-01   r_e   2.553354177E-01   Fmax   0.000000000E+00   Omega_e   7.326901556E-02
+PQNM_MB axis   0.968000  relative Mb error   4.5504E-07  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.048769 [s]
+     Central rho =   7.657149777E+14  g/cm^3   5.686134711E-04
+  Central energy =   8.433017622E+14    g/cm^3
+     Axial ratio =   9.360000000E-01
+   Central Omega =     523.622489130  Hz
+   Equator Omega =     523.622489130  Hz
+    Kepler Omega =    1761.557819450  Hz
+        ADM Mass =       1.770170147 M_o
+   Baryonic Mass =       2.000000267 M_o ( binding =  -2.298301195E-01 )
+   Ang. Momentum =       0.853552523   ( chi = 0.2724 )
+     Slow rot. I =       9.494581024
+             T/W =       0.020158265
+         Coord R =       9.519239871  km
+         Areal R =      12.345859094  km
+       GH M2/M^3 =  -2.740014489E-01
+       GH S3/M^4 =  -1.394384955E-01
+       GH M4/M^5 =   1.621493742E-01
+    GH M2 spread =   8.412593225E-06
+    GH S3 spread =   8.933369957E-06
+    GH M4 spread =   9.608844813E-06
+     GH asym M/M =   9.998630548E-01
+   GH asym J/M^2 =   2.724143480E-01
+       GH B0/M^2 =  -2.411889479E-01
+       GH B2/M^4 =   3.249007267E-02
+     GH nu20/M^3 =   2.623462663E-01
+     GH nu40/M^5 =  -1.518935676E-01
+  GH omega30/M^4 =  -8.914842839E-02
+   h_c   2.718432849E-01   r_e   2.594043602E-01   Fmax   0.000000000E+00   Omega_e   1.044671452E-01
+PQNM_MB axis   0.936000  relative Mb error   5.9899E-07  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.051607 [s]
+     Central rho =   7.565940601E+14  g/cm^3   5.618403547E-04
+  Central energy =   8.313713913E+14    g/cm^3
+     Axial ratio =   9.040000000E-01
+   Central Omega =     635.006115340  Hz
+   Equator Omega =     635.006115340  Hz
+    Kepler Omega =    1729.421507704  Hz
+        ADM Mass =       1.773902865 M_o
+   Baryonic Mass =       2.000002549 M_o ( binding =  -2.260996839E-01 )
+   Ang. Momentum =       1.061643356   ( chi = 0.3374 )
+     Slow rot. I =       9.933535766
+             T/W =       0.030604427
+         Coord R =       9.680473488  km
+         Areal R =      12.527479823  km
+       GH M2/M^3 =  -4.164840934E-01
+       GH S3/M^4 =  -2.630118955E-01
+       GH M4/M^5 =   3.807535247E-01
+    GH M2 spread =   1.205117205E-05
+    GH S3 spread =   1.623123545E-05
+    GH M4 spread =   2.033173943E-05
+     GH asym M/M =   9.998768769E-01
+   GH asym J/M^2 =   3.374025911E-01
+       GH B0/M^2 =  -2.365400377E-01
+       GH B2/M^4 =   4.827663490E-02
+     GH nu20/M^3 =   3.986217536E-01
+     GH nu40/M^5 =  -3.568035857E-01
+  GH omega30/M^4 =  -1.681082134E-01
+   h_c   2.651958679E-01   r_e   2.637980622E-01   Fmax   0.000000000E+00   Omega_e   1.288349440E-01
+PQNM_MB axis   0.904000  relative Mb error   1.6316E-06  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.046416 [s]
+     Central rho =   7.471341369E+14  g/cm^3   5.548154957E-04
+  Central energy =   8.190807386E+14    g/cm^3
+     Axial ratio =   8.720000000E-01
+   Central Omega =     725.152623974  Hz
+   Equator Omega =     725.152623974  Hz
+    Kepler Omega =    1697.206916337  Hz
+        ADM Mass =       1.777771580 M_o
+   Baryonic Mass =       2.000007873 M_o ( binding =  -2.222362926E-01 )
+   Ang. Momentum =       1.244887059   ( chi = 0.3939 )
+     Slow rot. I =      10.415351482
+             T/W =       0.041270678
+         Coord R =       9.855316510  km
+         Areal R =      12.722818240  km
+       GH M2/M^3 =  -5.635781248E-01
+       GH S3/M^4 =  -4.164110353E-01
+       GH M4/M^5 =   7.029278867E-01
+    GH M2 spread =   1.567912329E-05
+    GH S3 spread =   2.498554214E-05
+    GH M4 spread =   3.519763779E-05
+     GH asym M/M =   9.998768328E-01
+   GH asym J/M^2 =   3.939116032E-01
+       GH B0/M^2 =  -2.317310640E-01
+       GH B2/M^4 =   6.381374533E-02
+     GH nu20/M^3 =   5.393046400E-01
+     GH nu40/M^5 =  -6.588088991E-01
+  GH omega30/M^4 =  -2.661320147E-01
+   h_c   2.583599545E-01   r_e   2.685626277E-01   Fmax   0.000000000E+00   Omega_e   1.497818411E-01
+PQNM_MB axis   0.872000  relative Mb error   4.1625E-06  bar   1.0000E-05  pass  1
+ Off-loading data ...   took     0.057323 [s]
+     Central rho =   7.373377417E+14  g/cm^3   5.475407754E-04
+  Central energy =   8.064407664E+14    g/cm^3
+     Axial ratio =   8.400000000E-01
+   Central Omega =     800.826698590  Hz
+   Equator Omega =     800.826698590  Hz
+    Kepler Omega =    1664.217947695  Hz
+        ADM Mass =       1.781742017 M_o
+   Baryonic Mass =       2.000000586 M_o ( binding =  -2.182585691E-01 )
+   Ang. Momentum =       1.413409919   ( chi = 0.4452 )
+     Slow rot. I =      10.945977054
+             T/W =       0.052139739
+         Coord R =      10.045229841  km
+         Areal R =      12.933294003  km
+       GH M2/M^3 =  -7.157050984E-01
+       GH S3/M^4 =  -5.989469463E-01
+       GH M4/M^5 =   1.136427646E+00
+    GH M2 spread =   1.928402429E-05
+    GH S3 spread =   3.505608466E-05
+    GH M4 spread =   5.460049794E-05
+     GH asym M/M =   9.998979927E-01
+   GH asym J/M^2 =   4.452552299E-01
+       GH B0/M^2 =  -2.267625293E-01
+       GH B2/M^4 =   7.907471520E-02
+     GH nu20/M^3 =   6.847929592E-01
+     GH nu40/M^5 =  -1.064981315E+00
+  GH omega30/M^4 =  -3.827797293E-01
+   h_c   2.513467823E-01   r_e   2.737378672E-01   Fmax   0.000000000E+00   Omega_e   1.686000065E-01
+PQNM_MB axis   0.840000  relative Mb error   3.8771E-07  bar   1.0000E-05  pass  1
+PQNM_EQUILIBRIUM axis   0.8400  Omega_e   6.15917526E-01  Omega_e/Omega_K   4.8120E-01  T/|W|   5.2140E-02  M, areal R (code)   7.169500610E-02  3.524391589E-01  r_e   2.737379E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    8.400000000000000E-01   6.159175255697599E-01   4.812028453514341E-01   5.213972024691414E-02
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.840000   8.064407664201985E+14   2.000000775425768E+00   1.781742172212664E+00   1.293329414647361E+01   8.008264293429137E+02   4.812028453514341E-01   5.213972024691414E-02   2.513467822734874E-01   1.664217984326445E+03
+PQNM_CELL ray   1 mu  0.09501 last   200 s, s_surface   4.97499999502500E-01  4.99495607276968E-01  t   7.982E-01  weights (k-1, k)   0.681404  1.616839
+PQNM_CELL ray   2 mu  0.28160 last   199 s, s_surface   4.94999999505000E-01  4.95668486614818E-01  t   2.674E-01  weights (k-1, k)   0.964250  0.803145
+PQNM_CELL ray   3 mu  0.45802 last   196 s, s_surface   4.87499999512500E-01  4.88988994555983E-01  t   5.956E-01  weights (k-1, k)   0.822632  1.272967
+PQNM_CELL ray   4 mu  0.61788 last   193 s, s_surface   4.79999999520000E-01  4.80892659124476E-01  t   3.571E-01  weights (k-1, k)   0.936253  0.920811
+PQNM_CELL ray   5 mu  0.75540 last   190 s, s_surface   4.72499999527500E-01  4.72760466128676E-01  t   1.042E-01  weights (k-1, k)   0.994573  0.609614
+PQNM_CELL ray   6 mu  0.86563 last   187 s, s_surface   4.64999999535000E-01  4.65668560299595E-01  t   2.674E-01  weights (k-1, k)   0.964242  0.803182
+PQNM_CELL ray   7 mu  0.94458 last   185 s, s_surface   4.59999999540000E-01  4.60352029697360E-01  t   1.408E-01  weights (k-1, k)   0.990086  0.650726
+PQNM_CELL ray   8 mu  0.98940 last   183 s, s_surface   4.54999999545000E-01  4.57260637246998E-01  t   9.043E-01  weights (k-1, k)   0.591161  1.813094
+PQNM_ROOT omega    3.6645570780586E-01   9.7312773897101E-07  iterations   9  status  0
+PQNM_ROOT last step, spread   1.139E-11  1.139E-11  |mu|   2.507E-09  isolation |mu2/mu1|   1.197E+10  admission margin   3.668E-01
+PQNM_RESIDUAL reduced   7.655E-14  band   7.033E-13  rcond   8.889E-07
+PQNM_CLASSIFY Lorenz ratio   1.943E-03  interior Delta p/H ratio   8.884E-02  TT ratio   7.701E-01
+PQNM_COEFFICIENTS |c|   2.64E-02  2.95E-02  4.57E-02  1.12E-01  2.60E-01  4.16E-01  4.00E-01  2.06E-01  4.21E-02  7.71E-04  7.06E-03  5.47E-02  2.41E-01  6.31E-01  1.00E+00  9.44E-01  4.88E-01  1.06E-01
+PQNM_STEP axis   0.8400 m   2 omega    3.6645570780586E-01   9.7312773897101E-07  margin   3.668E-01  real projection margin   3.668E-01 admitted T  trial ratio l4/l2   2.406E+00
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+PQNM_ROOT omega   -3.6645570773844E-01   9.7315226284973E-07  iterations   4  status  0
+PQNM_ROOT last step, spread   1.188E-10  1.615E-10  |mu|   2.632E-09  isolation |mu2/mu1|   1.140E+10  admission margin   3.668E-01
+PQNM_RESIDUAL reduced   8.069E-14  band   6.764E-13  rcond   8.889E-07
+PQNM_CLASSIFY Lorenz ratio   1.943E-03  interior Delta p/H ratio   8.884E-02  TT ratio   7.701E-01
+PQNM_COEFFICIENTS |c|   2.64E-02  2.95E-02  4.56E-02  1.12E-01  2.60E-01  4.15E-01  3.99E-01  2.06E-01  4.20E-02  7.70E-04  7.06E-03  5.47E-02  2.41E-01  6.31E-01  1.00E+00  9.44E-01  4.88E-01  1.06E-01
+PQNM_R4 |omega(-2) + conj(omega(+2))|/|omega|:   1.958E-10  stagnation spreads (+2, -2):   1.139E-11  1.615E-10
+  potential_qnm: 4 passed, 0 failed
+      268.55 real       262.35 user         5.78 sys
+          2918924288  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             4095859  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  13  voluntary context switches
+               22286  involuntary context switches
+       3226762809591  instructions retired
+        976657060904  cycles elapsed
+          2912717320  peak memory footprint
+MEASURE exit=0 wall_s=269 swapouts_delta=0

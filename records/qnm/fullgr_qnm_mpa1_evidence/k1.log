@@ -1,0 +1,110 @@
+######## k1
+=== k1
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T18:53:21-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_rapid.nml single 401 8 8 1.1433556259 0.00011175878 0.96 2
+vm.swapusage: total = 2048.00M  used = 1435.81M  free = 612.19M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode single
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   9.600000000000000E-01
+PQNM_EQUILIBRIUM axis   0.9600  Omega_e   3.41925413E-01  Omega_e/Omega_K   2.5661E-01  T/|W|   9.4257E-03  M, areal R (code)   6.633388391E-02  3.319334015E-01  r_e   2.610828E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    9.600000000000000E-01   3.419254127739526E-01   2.566132322863402E-01   9.425686797393132E-03
+PQNM_CELL ray   1 mu  0.09501 last   200 s, s_surface   4.97499999502500E-01  4.99901474279300E-01  t   9.606E-01  weights (k-1, k)   0.538634  1.921956
+PQNM_CELL ray   2 mu  0.28160 last   200 s, s_surface   4.97499999502500E-01  4.99138960498826E-01  t   6.556E-01  weights (k-1, k)   0.785105  1.370480
+PQNM_CELL ray   3 mu  0.45802 last   200 s, s_surface   4.97499999502500E-01  4.97742745454355E-01  t   9.710E-02  weights (k-1, k)   0.995286  0.601812
+PQNM_CELL ray   4 mu  0.61788 last   199 s, s_surface   4.94999999505000E-01  4.95942048081965E-01  t   3.768E-01  weights (k-1, k)   0.929004  0.947816
+PQNM_CELL ray   5 mu  0.75540 last   198 s, s_surface   4.92499999507500E-01  4.94013233624017E-01  t   6.053E-01  weights (k-1, k)   0.816810  1.288484
+PQNM_CELL ray   6 mu  0.86563 last   197 s, s_surface   4.89999999510000E-01  4.92232001871580E-01  t   8.928E-01  weights (k-1, k)   0.601453  1.791348
+PQNM_CELL ray   7 mu  0.94458 last   197 s, s_surface   4.89999999510000E-01  4.90835908184174E-01  t   3.344E-01  weights (k-1, k)   0.944101  0.890263
+PQNM_CELL ray   8 mu  0.98940 last   196 s, s_surface   4.87499999512500E-01  4.89998607506452E-01  t   9.994E-01  weights (k-1, k)   0.500557  1.998887
+PQNM_PREDICTOR omega   1.143355625900000E+00  1.117587800000000E-04
+PQNM_ROOT omega    1.1433556259353E+00   1.1175877701545E-04  iterations   2  status  0
+PQNM_ROOT last step, spread   1.785E-11  1.000E-03  |mu|   5.092E-10  isolation |mu2/mu1|   1.671E+10  admission margin   2.773E-01
+PQNM_RESIDUAL reduced   1.545E-14  band   9.289E-13  rcond   6.203E-07
+PQNM_CLASSIFY Lorenz ratio   7.149E-04  interior Delta p/H ratio   1.332E-01  TT ratio   7.332E-01
+PQNM_COEFFICIENTS |c|   1.50E-02  4.92E-02  1.65E-01  4.29E-01  7.96E-01  1.00E+00  7.99E-01  3.65E-01  7.21E-02  1.02E-04  2.75E-04  4.45E-04  6.37E-03  2.22E-02  4.03E-02  4.12E-02  2.25E-02  5.10E-03
+PQNM_STEP axis   0.9600 m   2 omega    1.1433556259353E+00   1.1175877701545E-04  margin   2.773E-01  real projection margin   2.773E-01 admitted T  trial ratio l4/l2   4.118E-02
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+  potential_qnm: 4 passed, 0 failed
+       86.77 real        83.55 user         2.47 sys
+          2918907904  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1590445  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+               20633  involuntary context switches
+       1077099485439  instructions retired
+        319857217960  cycles elapsed
+          2912864776  peak memory footprint
+MEASURE exit=0 wall_s=87 swapouts_delta=3064
+######## k1_final
+=== k1_final
+CWD /Users/horay/ptmp/GRASS.wt/qnm_lane5
+START 2026-11-19T20:57:38-06:00
+COMMAND build/tests/test_potential_qnm tests/qnm/potential_qnm_rapid.nml single 401 8 8 1.1433556259 0.00011175878 0.96 2
+vm.swapusage: total = 2048.00M  used = 1482.44M  free = 565.56M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode single
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+PQNM_EQUILIBRIUM_TARGET axis   9.600000000000000E-01
+PQNM_EQUILIBRIUM axis   0.9600  Omega_e   3.41925413E-01  Omega_e/Omega_K   2.5661E-01  T/|W|   9.4257E-03  M, areal R (code)   6.633388391E-02  3.319334015E-01  r_e   2.610828E-01
+PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W|    9.600000000000000E-01   3.419254127739526E-01   2.566132322863402E-01   9.425686797393132E-03
+PQNM_CELL ray   1 mu  0.09501 last   200 s, s_surface   4.97499999502500E-01  4.99901474279300E-01  t   9.606E-01  weights (k-1, k)   0.538634  1.921956
+PQNM_CELL ray   2 mu  0.28160 last   200 s, s_surface   4.97499999502500E-01  4.99138960498826E-01  t   6.556E-01  weights (k-1, k)   0.785105  1.370480
+PQNM_CELL ray   3 mu  0.45802 last   200 s, s_surface   4.97499999502500E-01  4.97742745454355E-01  t   9.710E-02  weights (k-1, k)   0.995286  0.601812
+PQNM_CELL ray   4 mu  0.61788 last   199 s, s_surface   4.94999999505000E-01  4.95942048081965E-01  t   3.768E-01  weights (k-1, k)   0.929004  0.947816
+PQNM_CELL ray   5 mu  0.75540 last   198 s, s_surface   4.92499999507500E-01  4.94013233624017E-01  t   6.053E-01  weights (k-1, k)   0.816810  1.288484
+PQNM_CELL ray   6 mu  0.86563 last   197 s, s_surface   4.89999999510000E-01  4.92232001871580E-01  t   8.928E-01  weights (k-1, k)   0.601453  1.791348
+PQNM_CELL ray   7 mu  0.94458 last   197 s, s_surface   4.89999999510000E-01  4.90835908184174E-01  t   3.344E-01  weights (k-1, k)   0.944101  0.890263
+PQNM_CELL ray   8 mu  0.98940 last   196 s, s_surface   4.87499999512500E-01  4.89998607506452E-01  t   9.994E-01  weights (k-1, k)   0.500557  1.998887
+PQNM_PREDICTOR omega   1.143355625900000E+00  1.117587800000000E-04
+PQNM_ROOT omega    1.1433556259353E+00   1.1175877701545E-04  iterations   2  status  0
+PQNM_ROOT last step, spread   1.785E-11  1.000E-03  |mu|   5.092E-10  isolation |mu2/mu1|   1.671E+10  admission margin   2.773E-01
+PQNM_RESIDUAL reduced   1.545E-14  band   9.289E-13  rcond   6.203E-07
+PQNM_CLASSIFY Lorenz ratio   7.149E-04  interior Delta p/H ratio   1.332E-01  TT ratio   7.332E-01
+PQNM_COEFFICIENTS |c|   1.50E-02  4.92E-02  1.65E-01  4.29E-01  7.96E-01  1.00E+00  7.99E-01  3.65E-01  7.21E-02  1.02E-04  2.75E-04  4.45E-04  6.37E-03  2.22E-02  4.03E-02  4.12E-02  2.25E-02  5.10E-03
+PQNM_STEP axis   0.9600 m   2 omega    1.1433556259353E+00   1.1175877701545E-04  margin   2.773E-01  real projection margin   2.773E-01 admitted T  trial ratio l4/l2   4.118E-02
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+  potential_qnm: 4 passed, 0 failed
+       99.08 real        96.26 user         2.50 sys
+          2918875136  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1404835  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  18  voluntary context switches
+               18505  involuntary context switches
+       1075069078404  instructions retired
+        326877037713  cycles elapsed
+          2911767072  peak memory footprint
+MEASURE exit=0 wall_s=99 swapouts_delta=0

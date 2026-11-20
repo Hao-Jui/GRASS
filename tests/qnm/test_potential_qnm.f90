@@ -12,8 +12,11 @@ program test_potential_qnm
   use para_mod, only: SDIV, MDIV, active_theory, THEORY_GR, THEORY_ST, model_family, MODEL_NS, solver_type, &
     angular_collocation, COLLOCATION_LEG, shooting, SHOOT_2D, FIX2, run_task, shoot, output, timing, &
     disk_present, eos_file, r_ratio, r_e, h_center, e_center, p_center, C, G, KAPPA, KSCALE, n_PT, &
-    neutral_equilibrium_tol, mass, r_circ, initialize_theory, Omega_e, Omega_K, T_kin, mass_p
-  use eos_mod, only: loadEos, p_at_e, h_at_p
+    neutral_equilibrium_tol, mass, r_circ, initialize_theory, Omega_e, Omega_K, T_kin, mass_p, mass_0, MSUN, &
+    FIX1, Mb_goal, SHOOT_FIX1_HC, ACCURACY
+  use eos_mod, only: loadEos, p_at_e, h_at_p, e_at_h
+  use shoot_mod, only: shoot_single
+  use radial_qnm_mod, only: sign_changes
   use cheb_mod, only: cheb_std_base, cheb_get_val_point, cheb_get_deriv_point
   use grid_mod, only: make_grid, GridTrig
   use sphere_mod, only: sphere
@@ -27,6 +30,9 @@ program test_potential_qnm
   real(wp) :: background_energy = 2.0e15_wp, reference_mass = 0.06535976371508003512_wp
   real(wp) :: reference_radius = 0.3260337980537311950_wp, re_bar = 1.e-3_wp, im_bar = 0.1_wp
   real(wp) :: residual_bar = 1.e-8_wp, scan_low = 0.60_wp, scan_high = 1.00_wp
+  ! Baryon mass goal [Msun]: > 0 solves every equilibrium at that baryon mass (shoot_single, FIX1 Mb_goal); 0 keeps
+  ! the central energy density fixed. reference_omega = 0 makes the reference comparison report-only.
+  real(wp) :: baryon_mass_goal = 0._wp
   complex(wp) :: reference_omega = (1.66144677455371066_wp, 8.1934163269157647e-4_wp)
   ! Rotating modes (parameter file potential_qnm_rotating.nml).
   real(wp) :: axis_ratios(8) = 0._wp, ci_axis_ratio = 0._wp, cut_bar = 0._wp, naive_miss = 0._wp, r3_bar = 0._wp
@@ -46,7 +52,7 @@ program test_potential_qnm
   namelist /potential_qnm/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, n_mu, &
     j_max, k_max, reference_omega, reference_mass, reference_radius, re_bar, im_bar, residual_bar, scan_low, &
     scan_high, scan_points, cowling_points, axis_ratios, ci_axis_ratio, cut_bar, naive_miss, r3_bar, ci_re_bar, &
-    ci_im_bar, nonrotating_root, start_omega, rotating_reference, predictor_spins, predictor_roots
+    ci_im_bar, nonrotating_root, start_omega, rotating_reference, predictor_spins, predictor_roots, baryon_mass_goal
 
   nan = ieee_value(1._wp, ieee_quiet_nan)
   call get_command_argument(1, parameter_file)
@@ -74,15 +80,23 @@ program test_potential_qnm
   r_ratio = 1._wp
   call sphere
   call rotation_solver
+  if (baryon_mass_goal > 0._wp) call fix_baryon_mass()
   model_mass = mass*G/(C*C*sqrt(KAPPA)); model_radius = r_circ/sqrt(KAPPA)
-  allowance = 0.5_wp*(model_mass-reference_mass)/reference_mass-1.5_wp*(model_radius-reference_radius)/reference_radius
+  allowance = 0._wp
+  if (reference_mass > 0._wp .and. reference_radius > 0._wp) allowance = &
+    0.5_wp*(model_mass-reference_mass)/reference_mass-1.5_wp*(model_radius-reference_radius)/reference_radius
   kelvin = sqrt(0.8_wp*model_mass/model_radius**3)
   write(*,'(A,A,3I5,2I4,A,A)') 'PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: ', trim(equation_of_state), SDIV, MDIV, &
     n_mu, j_max, k_max, '  mode ', trim(mode)
   write(*,'(A,2ES20.12,A,ES12.4)') 'PQNM_BACKGROUND M, areal R (code): ', model_mass, model_radius, '  r_e ', r_e
-  write(*,'(A,2ES12.4,A,ES12.4)') 'PQNM_BACKGROUND dM/M, dR/R vs reference: ', &
-    (model_mass-reference_mass)/reference_mass, (model_radius-reference_radius)/reference_radius, &
-    '  expected relative shift 1/2 dM/M - 3/2 dR/R: ', allowance
+  if (reference_mass > 0._wp .and. reference_radius > 0._wp) &
+    write(*,'(A,2ES12.4,A,ES12.4)') 'PQNM_BACKGROUND dM/M, dR/R vs reference: ', &
+      (model_mass-reference_mass)/reference_mass, (model_radius-reference_radius)/reference_radius, &
+      '  expected relative shift 1/2 dM/M - 3/2 dR/R: ', allowance
+  if (baryon_mass_goal > 0._wp) then
+    write(*,'(A,ES22.14)') 'PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA): ', C/sqrt(KAPPA)
+    call report_model()
+  end if
 
   select case (trim(mode))
   case ('ci', 'root')
@@ -94,6 +108,8 @@ program test_potential_qnm
     write(*,'(A,F9.1)') 'PQNM_COST cpu s (setup, start, root): ', t1-t0
     call assert_true('f-mode root converged', result%status == NEUTRAL_OK)
     call compare(result%omega)
+    if (allocated(result%coefficients)) write(*,'(A,2I3)') 'PQNM_NODES V sign changes (equatorial, polar ray): ', &
+      ray_node_count(minloc(setup%grid%mu, dim=1)), ray_node_count(maxloc(setup%grid%mu, dim=1))
     call assert_true('reduced-system residual', result%reduced_residual <= residual_bar)
     if (trim(mode) == 'root') call pole_proximity()
     if (trim(mode) == 'ci') call refusals()
@@ -148,6 +164,7 @@ contains
       grid_omega(k) = kelvin*(0.5_wp+1.5_wp*real(k-1, wp)/real(cowling_points-1, wp))
       call evaluate_potential_qnm(setup, cmplx(grid_omega(k), 0._wp, wp), value, status, cowling=.true.)
       modulus(k) = merge(abs(value), huge(1._wp), status == NEUTRAL_OK)
+      write(*,'(A,2ES14.6,A,I2)') 'PQNM_COWLING omega/Kelvin, omega, |mu|: ', grid_omega(k)/kelvin, modulus(k), '  status ', status
     end do
     best = minloc(modulus, dim=1)
     do k = 2, cowling_points-1
@@ -215,6 +232,10 @@ contains
   subroutine compare(omega)
     complex(wp), intent(in) :: omega
     real(wp) :: gap_re, gap_im
+    if (reference_omega == (0._wp, 0._wp)) then
+      write(*,'(A,2ES22.13)') 'PQNM_F1 no reference (report only), omega: ', omega
+      return
+    end if
     gap_re = abs(real(omega-reference_omega, wp))/abs(reference_omega)
     gap_im = abs(aimag(omega-reference_omega))/abs(aimag(reference_omega))
     write(*,'(A,2ES12.4,A,2ES12.4)') 'PQNM_F1 |Re d omega|/|omega|, |Im d omega|/|Im omega|: ', gap_re, gap_im, &
@@ -366,14 +387,27 @@ contains
   ! current fields); Omega_e/Omega_K as shoot_solver_2d_mod.f90:230, T/|W| as shoot_mod.f90:387.
   subroutine equilibrium(axis)
     real(wp), intent(in) :: axis
+    real(wp) :: start
+    integer :: k, n_steps
     if (.not. ieee_is_finite(axis) .or. axis <= 0._wp .or. axis > 1._wp) &
       error stop 'test_potential_qnm: invalid axis ratio'
     if (mode == 'equilibrium' .or. mode == 'single' .or. mode == 'naive' .or. mode == 'conjugate') then
       write(*,'(A,ES23.15)') 'PQNM_EQUILIBRIUM_TARGET axis ', axis
       flush(output_unit)
     end if
+    start = r_ratio
     r_ratio = axis
-    call rotation_solver
+    if (baryon_mass_goal > 0._wp) then
+      ! Walk from the current axis ratio in steps of at most 0.04, each at the baryon mass goal: a direct jump from the
+      ! spherical star fails (brent_core) at some axis ratios below 0.6.
+      n_steps = max(1, ceiling(abs(start-axis)/0.04_wp))
+      do k = 1, n_steps
+        r_ratio = merge(axis, start+(axis-start)*real(k, wp)/real(n_steps, wp), k == n_steps)
+        call fix_baryon_mass()
+      end do
+    else
+      call rotation_solver
+    end if
     write(*,'(A,F8.4,A,ES16.8,A,ES12.4,A,ES12.4,A,2ES17.9,A,ES14.6)') 'PQNM_EQUILIBRIUM axis ', axis, &
       '  Omega_e ', Omega_e, '  Omega_e/Omega_K ', Omega_e*C/sqrt(KAPPA)/Omega_K, '  T/|W| ', &
       T_kin/abs(mass_p-mass+T_kin), '  M, areal R (code) ', mass*G/(C*C*sqrt(KAPPA)), r_circ/sqrt(KAPPA), &
@@ -381,7 +415,39 @@ contains
     if (mode == 'equilibrium' .or. mode == 'single' .or. mode == 'naive' .or. mode == 'conjugate') &
       write(*,'(A,4ES24.15)') 'PQNM_SPIN axis, Omega_e, Omega_e/Omega_K, T/|W| ', axis, Omega_e, &
         Omega_e*C/sqrt(KAPPA)/Omega_K, T_kin/abs(mass_p-mass+T_kin)
+    if (baryon_mass_goal > 0._wp) call report_model()
   end subroutine equilibrium
+
+  ! Baryon-mass goal at the current r_ratio: the production Newton in h_center (shoot_mod.f90 shoot_single, SHOOT_FIX1_HC,
+  ! FIX1 Mb_goal, exit at ACCURACY), then the equilibrium re-solved at neutral_equilibrium_tol (SHOOT_2D, neutral).
+  ! A stop inside shoot_single is read from the log (stalled / cannot be reached). The re-solve moves Mb by up to
+  ! about 1e-6 (rotation_solver tolerance 1e-7 inside the shoot), so shoot_single is repeated, at most three times in
+  ! all, until the re-solved state is within ACCURACY.
+  subroutine fix_baryon_mass()
+    real(wp) :: error
+    integer :: pass
+    do pass = 1, 3
+      shooting = SHOOT_FIX1_HC; FIX1 = 'Mb_goal'; Mb_goal = baryon_mass_goal
+      call shoot_single()
+      shooting = SHOOT_2D; FIX2 = 'neutral'; output = .false.
+      call rotation_solver
+      error = mass_0/MSUN/baryon_mass_goal-1._wp
+      write(*,'(A,F10.6,A,ES12.4,A,ES12.4,A,I2)') 'PQNM_MB axis ', r_ratio, '  relative Mb error ', error, &
+        '  bar ', ACCURACY, '  pass ', pass
+      flush(output_unit)
+      if (abs(error) <= ACCURACY) return
+    end do
+    error stop 'test_potential_qnm: baryon mass goal not reached'
+  end subroutine fix_baryon_mass
+
+  ! Physical row of the current equilibrium: axis, e_c [g/cm^3], Mb, M [Msun], areal equatorial R [km], Omega_e/2pi [Hz],
+  ! Omega_e/Omega_K, T/|W|, h_center (analysis_mod.f90:134-141,173; shoot_mod.f90:188,382,389,198).
+  subroutine report_model()
+    write(*,'(A,F10.6,9ES24.15)') 'PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz: ', r_ratio, &
+      e_at_h(h_center)/(C*C*KSCALE), mass_0/MSUN, mass/MSUN, r_circ/1.e5_wp, Omega_e*C/sqrt(KAPPA)/(2._wp*acos(-1._wp)), &
+      Omega_e*C/sqrt(KAPPA)/Omega_K, T_kin/abs(mass_p-mass+T_kin), h_center, Omega_K/(2._wp*acos(-1._wp))
+    flush(output_unit)
+  end subroutine report_model
 
   integer function last_fluid(j)
     integer, intent(in) :: j
@@ -563,7 +629,24 @@ contains
     write(*,'(A,F8.4,A,I3,A,2ES22.13,A,ES11.3,A,ES11.3,A,L2,A,ES11.3)') 'PQNM_STEP axis ', axis, ' m ', m, &
       ' omega ', result%omega, '  margin ', result%margin, '  real projection margin ', projection_margin, &
       ' admitted', admitted, '  trial ratio l4/l2 ', ratio
+    if (allocated(result%coefficients)) write(*,'(A,2I3)') 'PQNM_NODES V sign changes (equatorial, polar ray): ', &
+      ray_node_count(minloc(setup%grid%mu, dim=1)), ray_node_count(maxloc(setup%grid%mu, dim=1))
   end subroutine step_report
+
+  ! Sign changes of V = delta p/H = sum c_k trial_k along one ray over its fluid nodes (radial_qnm_mod sign_changes), after
+  ! rotating V to real at its largest modulus and scaling to unit maximum. The f-mode has none, each p-mode adds one.
+  integer function ray_node_count(j)
+    integer, intent(in) :: j
+    complex(wp), allocatable :: v(:)
+    integer :: i
+    allocate(v(setup%grid%n_s))
+    do i = 1, setup%grid%n_s
+      v(i) = sum(result%coefficients*setup%trial_jets(1,i,j,:))
+    end do
+    v = pack(v, setup%fluid(:,j))
+    i = maxloc(abs(v), dim=1)
+    ray_node_count = sign_changes(real(v*conjg(v(i))/abs(v(i)), wp)/abs(v(i)))
+  end function ray_node_count
 
   ! Continuation in rotation at fixed central energy density: the Omega = 0 root (R1), then at each axis ratio the
   ! m = +2 (retrograde) and m = -2 (prograde) f-branches with Re omega > 0, each from a quadratic predictor in
