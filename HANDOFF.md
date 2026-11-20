@@ -1,5 +1,36 @@
 # Development handoff
 
+## 2026-11-20 — LANDED on dev 5a17d29: orthogonal (Jacobi) radial factors for the m=0 displacement trials; axis-0.80 survey 715 s -> 429 s, no incomplete window; H3 still unassigned
+
+Squash of lane commits e3bc509..b37348d (Codex sol xhigh, session 01a1fa47);
+merged tree identical to the lane tree, 9 files, no blob > 1 MB. Record
+records/qnm/m0_orthogonal_basis.md. Lane's [M], 401x8 (tables of cond(G) and
+floors: interim entry below and the commit message).
+- Root identity old vs new basis: F 3.7e-14 nonrotating (limit 2.3e-12),
+  1.6e-10 at axis 0.80 (limit 2.0e-9). Ten test rows pass, no pin moved;
+  potential-closure roots (m >= 2 branch, untouched) byte-identical.
+- Axis 0.80 stable survey, landed defaults: selects (5,2), cond 1.09e7,
+  F, H1, H2, H4, H5 found, 0 incomplete windows, 60+201 calls, 429.4 s
+  (monomial: 3 incomplete, 60+324, 715.5 s). Forced (8,2): cond 9.2e8, same
+  five modes, H3 overlap 0.598, one incomplete window, 20+243 calls, 466.8 s.
+- H3: largest overlap 0.643 in both bases and both sets, so the miss is not
+  a conditioning effect. Open (mode mixing is an assumption).
+- Unplanned change, reviewed and kept: with the new basis ZGGEV fails to
+  converge on the exactly real spherical Cowling pencil in 24/31 probes
+  (1/31 before); displacement_qnm_mod.f90:425-451 retries with the existing
+  real_generalized_eigenpairs (DGGEV). Why ZGGEV stalls on a
+  well-conditioned real pencil is NOT isolated; the full (complex) pencil
+  path showed no failure in the surveys.
+- Saved m=0 neutral coefficient files: basis tag written and required;
+  untagged refused (fixtures tested; writer-to-reader round trip not run).
+- IEEE flags at exit are printed by the base tree too (not from the basis).
+- Lane recommendation: keep Rule F and the landed candidate lists.
+Math note (dispatcher, argument not measurement): with kinetic weight
+~ (1-x)^N at the surface (displacement_qnm_mod.f90:172, weight n h u^t),
+Jacobi (0, beta) gives cond ~ j^(2N); measured nonrotating exponent ~2.2 for
+N = 1. alpha = N would give O(1). Rotating residual 1e7-1e10 attributed to
+the oblate domain (assumption).
+
 ## 2026-11-20 — owner: speed work first (it also speeds development, incl. accuracy work); profile lane briefed, acceptance running, execution queued behind the basis lane
 
 Owner: "Speed work first since it also facilitate the future development
