@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-20 — dispatch: grid-error diagnosis and alpha = 0 vs alpha = N identity test (both Codex sol, measurement only)
+
+- Owner: "Fund diagnosis of which grid component limits 401 error". Brief
+  ~/.celephais/briefs/brief_m0_grid_error_sol_20261120.md, session 01a1fac5,
+  record to come records/qnm/m0_grid_error.md (worktree qnm_alg2): SLy_SRq,
+  one component changed at a time (trial order; background from 801;
+  Cowling self-convergence; quadrature doubling; surface weight; denser
+  table), polytrope control, attribution of the -0.377 % at 401.
+- Owner: "Fund alpha = 0 vs alpha = N identity test". Brief
+  ~/.celephais/briefs/brief_m0_jacobi_alpha_sol_20261120.md, session 01a1faca,
+  record to come records/qnm/m0_jacobi_alpha.md: scratch patch only; claim
+  under test (dispatcher's): alpha changes cond(G), not the roots; falsifier
+  = a root moving by more than 4x the floor; polytrope, SLy_SRq (N = 3),
+  SLy_SR (N = 1.25), plus axis 0.80.
+- Speed step 1 (session 01a1faaf, worktree qnm_speed) still executing. All
+  three serialise through /tmp/GRASS-suite.lock.d.
+
 ## 2026-11-20 — owner ruling: keep both SR table sets (legacy and SRq) until rotating models and the band survey are checked on the new ones
 
 Owner: "keep both table sets until rotating models and survey are checked on
