@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-20 — owner ruling: no reimplementation of the Celephais qnm solver in GRASS; m=0 accuracy ranks above speed
+
+Owner: "we should prevent reimplementing Celephais solver. there, the accuracy
+is not the most important issue, while here, when solving m=0 modes, we need
+to very much more accurate". Context: Celephais apps/qnm solves the full
+quadratic pencil (K0 + s K1 + s^2 K2) x = 0 directly (companion zggev,
+shift-invert Krylov-Schur, complex-scaled exterior); GRASS keeps the metric
+solve + projected pencil S(omega) route. CLOSED for GRASS: direct eigen-solve
+/ Arnoldi on the bordered operator (qnm_algorithm_research.md section C),
+complex-scaled exterior, fluid displacement as grid unknown. Reopen only on
+an owner request. Consequence for ordering (dispatcher reading): the accuracy
+limits — F on SR tables converging first order (-0.75 % SLy_SR, -1.28 %
+MPA1_SR at 401x8 against OscillationTub), spurious Im omega on tables — come
+before the speed profile.
+
 ## 2026-11-20 — orthogonal radial basis, interim: Gram condition falls from 1e7-1e17 to 6e2-2e10, floors to ~1e-14 nonrotating; lane stopped on two dispatcher bars, ruled to continue
 
 Lane Codex sol xhigh (session 01a1fa47), worktree qnm_alg2 de2c107 on dev
