@@ -20,7 +20,7 @@ module displacement_qnm_mod
   use potential_qnm_mod, only: surface_density_weights
   use qnm_metric_rows_mod, only: PAIR_FIRST, PAIR_SECOND
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
-    helicity_components, outgoing_factor, qnm_node_block, qnm_unknown_index, assemble_qnm_metric_band
+    helicity_components, outgoing_factor, qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_metric_band
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, classify_qnm_root
   implicit none
   private
@@ -196,6 +196,7 @@ contains
     complex(wp), allocatable :: matter(:,:,:,:,:), solutions(:,:), u_values(:,:,:,:), S(:,:)
     complex(wp), allocatable :: vector(:)
     real(wp), allocatable :: matrix(:,:), row_scale(:), rhs(:,:)
+    integer, allocatable :: block_first(:)
     complex(wp) :: lambda, phase_lambda, block(10,10,6), unit_jets(6,10,10,6), frame(6,4,4,10), h(4,4), chi
     complex(wp) :: stress(4,4), components(10), energy, momentum(2), delta_omega, u_point(10)
     complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp)
@@ -278,7 +279,9 @@ contains
         status, matter_block=matter, incoming_phase=incoming_phase)
       if (status /= NEUTRAL_OK) return
       deallocate(matter)
-      call solve_band_system(matrix, row_scale, band, rhs, residual, status, factorizations, local_rcond)
+      call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first)
+      call solve_band_system(matrix, row_scale, band, rhs, residual, status, factorizations, local_rcond, &
+        block_first=block_first)
       if (present(rcond)) rcond = local_rcond
       if (present(band_residual)) band_residual = residual
       if (status /= NEUTRAL_OK) return

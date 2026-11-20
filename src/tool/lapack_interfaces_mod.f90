@@ -117,6 +117,35 @@ module lapack_interfaces_mod
       complex(kind(1.d0)), intent(out) :: vl(ldvl, *), vr(ldvr, *), work(*)
       double precision, intent(out) :: rwork(*)
     end subroutine zggev
+
+    subroutine zgetrf(m, n, a, lda, ipiv, info)
+      integer, intent(in) :: m, n, lda
+      complex(kind(1.d0)), intent(inout) :: a(lda, *)
+      integer, intent(out) :: ipiv(*), info
+    end subroutine zgetrf
+
+    subroutine zgetrs(trans, n, nrhs, a, lda, ipiv, b, ldb, info)
+      character(len=1), intent(in) :: trans
+      integer, intent(in) :: n, nrhs, lda, ldb, ipiv(*)
+      complex(kind(1.d0)), intent(in) :: a(lda, *)
+      complex(kind(1.d0)), intent(inout) :: b(ldb, *)
+      integer, intent(out) :: info
+    end subroutine zgetrs
+
+    subroutine zgemm(transa, transb, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc)
+      character(len=1), intent(in) :: transa, transb
+      integer, intent(in) :: m, n, k, lda, ldb, ldc
+      complex(kind(1.d0)), intent(in) :: alpha, beta, a(lda, *), b(ldb, *)
+      complex(kind(1.d0)), intent(inout) :: c(ldc, *)
+    end subroutine zgemm
+
+    subroutine dlacn2(n, v, x, isgn, est, kase, isave)
+      integer, intent(in) :: n
+      double precision, intent(out) :: v(*)
+      double precision, intent(inout) :: x(*), est
+      integer, intent(out) :: isgn(*)
+      integer, intent(inout) :: kase, isave(3)
+    end subroutine dlacn2
   end interface
 
 end module lapack_interfaces_mod

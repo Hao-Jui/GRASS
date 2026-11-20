@@ -7,7 +7,7 @@ module perturbation_grid_mod
   use ope_eq_mod, only: deriv_s_and_ss_1d
   use regrid_mod, only: regrid_fields
   use toolkit_mod, only: integrate_profiles
-  use lapack_interfaces_mod, only: dgbtrf, dgbtrs, dgbmv, dgbcon
+  use lapack_interfaces_mod, only: dgbtrf, dgbtrs, dgbmv, dgbcon, zgetrf, zgetrs, zgemm, dlacn2
   implicit none
   private
   public :: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, field_jets, &
@@ -16,6 +16,13 @@ module perturbation_grid_mod
   type stationary_grid
     real(wp), allocatable :: r(:), mu(:)
   end type stationary_grid
+
+  ! One block row of the block-tridiagonal LU: the factored Schur diagonal block, the sub-diagonal block and
+  ! diagonal^-1 times the super-diagonal block.
+  type block_row
+    complex(wp), allocatable :: diagonal(:,:), lower(:,:), upper(:,:)
+    integer, allocatable :: pivots(:)
+  end type block_row
 
 contains
 
@@ -207,8 +214,13 @@ contains
     end do
   end subroutine angular_derivative_matrices
 
+  ! Row-scaled solve of the band system for all right-hand sides, with the residual and the reciprocal 1-norm
+  ! condition estimate. With block_first the matrix is the real 2N embedding of a complex system (2x2 blocks
+  ! [Re,-Im;Im,Re]) that is block tridiagonal for the partition block_first (first complex unknown of each
+  ! block, last entry N+1), and the factorisation is the block-tridiagonal LU; an entry outside that pattern
+  ! or that embedding is refused.
   subroutine solve_band_system(matrix, row_scale, band, rhs, metric_residual, status, factorizations, rcond, &
-      min_rcond)
+      min_rcond, block_first)
     real(wp), intent(inout) :: matrix(:,:), rhs(:,:)
     real(wp), intent(in) :: row_scale(:)
     integer, intent(in) :: band
@@ -216,6 +228,7 @@ contains
     integer, intent(out) :: status, factorizations
     real(wp), intent(out), optional :: rcond
     real(wp), intent(in), optional :: min_rcond
+    integer, intent(in), optional :: block_first(:)
     real(wp), allocatable :: factors(:,:), original_rhs(:,:), work(:)
     integer, allocatable :: piv(:), iwork(:)
     real(wp) :: rhs_norm, anorm
@@ -225,6 +238,11 @@ contains
     metric_residual = huge(1._wp)
     if (present(rcond)) rcond = 0._wp
     n = size(matrix,2); nt = size(rhs,2)
+    if (present(block_first)) then
+      call solve_block_system(matrix, row_scale, band, block_first, rhs, metric_residual, status, factorizations, &
+        rcond, min_rcond)
+      return
+    end if
     allocate(factors(3*band+1,n), piv(n))
     status = NEUTRAL_LINEAR_FAILURE
     if (.not. all(ieee_is_finite(matrix)) .or. .not. all(ieee_is_finite(rhs))) return
@@ -262,6 +280,198 @@ contains
     metric_residual = norm2(original_rhs)/max(rhs_norm, tiny(1._wp))
     status = NEUTRAL_OK
   end subroutine solve_band_system
+
+  ! The block-tridiagonal route of solve_band_system: same row scaling, refusals, residual norm and meaning of
+  ! rcond (1-norm of the real embedding; LAPACK's estimator dlacn2 on block solves in place of dgbcon).
+  subroutine solve_block_system(matrix, row_scale, band, block_first, rhs, metric_residual, status, &
+      factorizations, rcond, min_rcond)
+    real(wp), intent(inout) :: matrix(:,:), rhs(:,:)
+    real(wp), intent(in) :: row_scale(:)
+    integer, intent(in) :: band, block_first(:)
+    real(wp), intent(out) :: metric_residual
+    integer, intent(out) :: status, factorizations
+    real(wp), intent(out), optional :: rcond
+    real(wp), intent(in), optional :: min_rcond
+    type(block_row), allocatable :: rows(:)
+    complex(wp), allocatable :: solution(:,:)
+    real(wp), allocatable :: original_rhs(:,:), work(:), estimate_vector(:)
+    integer, allocatable :: signs(:)
+    real(wp) :: rhs_norm, anorm, inverse_norm
+    integer :: n, nt, k, row, col, info, kase, isave(3)
+
+    n = size(matrix,2); nt = size(rhs,2)
+    status = NEUTRAL_LINEAR_FAILURE
+    if (.not. all(ieee_is_finite(matrix)) .or. .not. all(ieee_is_finite(rhs))) return
+    do row = 1, n
+      if (row_scale(row) <= tiny(1._wp)) return
+      rhs(row,:) = rhs(row,:)/row_scale(row)
+    end do
+    do col = 1, n
+      do row = max(1, col-band), min(n, col+band)
+        matrix(band+1+row-col,col) = matrix(band+1+row-col,col)/row_scale(row)
+      end do
+    end do
+    call factor_block_tridiagonal(matrix, band, block_first, rows, info)
+    if (info < 0) return
+    factorizations = 1
+    if (info /= 0) return
+    allocate(solution(n/2,1))
+    if (present(rcond)) then
+      allocate(work(n), estimate_vector(n), signs(n))
+      anorm = maxval(sum(abs(matrix),dim=1))
+      inverse_norm = 0._wp; kase = 0
+      do
+        call dlacn2(n, estimate_vector, work, signs, inverse_norm, kase, isave)
+        if (kase == 0) exit
+        solution(:,1) = cmplx(work(1::2), work(2::2), wp)
+        call apply_block_inverse(rows, block_first, solution, kase == 2)
+        work(1::2) = real(solution(:,1), wp); work(2::2) = aimag(solution(:,1))
+      end do
+      if (inverse_norm /= 0._wp) rcond = (1._wp/inverse_norm)/anorm
+      if (.not. ieee_is_finite(rcond)) return
+      if (rcond < 64._wp*epsilon(1._wp)) return
+      if (present(min_rcond)) then
+        if (rcond < min_rcond) return
+      end if
+    end if
+    original_rhs = rhs
+    rhs_norm = norm2(original_rhs)
+    solution = cmplx(rhs(1::2,:), rhs(2::2,:), wp)
+    call apply_block_inverse(rows, block_first, solution, .false.)
+    rhs(1::2,:) = real(solution, wp); rhs(2::2,:) = aimag(solution)
+    if (.not. all(ieee_is_finite(rhs))) return
+    do k = 1, nt
+      call dgbmv('N', n, n, band, band, 1._wp, matrix, 2*band+1, rhs(:,k), 1, -1._wp, original_rhs(:,k), 1)
+    end do
+    metric_residual = norm2(original_rhs)/max(rhs_norm, tiny(1._wp))
+    status = NEUTRAL_OK
+  end subroutine solve_block_system
+
+  ! Block LU (partial pivoting inside the diagonal blocks) of the complex system held as a real 2N band.
+  ! info = -1: invalid partition or band, an entry outside the block-tridiagonal pattern, or a 2x2 block that
+  ! is not [Re,-Im;Im,Re]; info > 0: a singular diagonal block.
+  subroutine factor_block_tridiagonal(matrix, band, block_first, rows, info)
+    real(wp), intent(in) :: matrix(:,:)
+    integer, intent(in) :: band, block_first(:)
+    type(block_row), allocatable, intent(out) :: rows(:)
+    integer, intent(out) :: info
+    complex(wp), parameter :: one = (1._wp, 0._wp)
+    integer, allocatable :: block_of(:)
+    real(wp) :: re_part, im_part
+    integer :: n, nb, half, b, row, col, br, bc, size_b, size_previous, offset
+
+    info = -1
+    n = size(matrix,2)/2; nb = size(block_first)-1; half = (band-1)/2
+    if (nb < 1 .or. 2*n /= size(matrix,2) .or. 2*half+1 /= band .or. size(matrix,1) /= 2*band+1) return
+    if (block_first(1) /= 1 .or. block_first(nb+1) /= n+1) return
+    if (any(block_first(2:) <= block_first(:nb))) return
+    allocate(rows(nb), block_of(n))
+    do b = 1, nb
+      block_of(block_first(b):block_first(b+1)-1) = b
+      size_b = block_first(b+1)-block_first(b)
+      allocate(rows(b)%diagonal(size_b,size_b), rows(b)%pivots(size_b))
+      rows(b)%diagonal = 0._wp
+      if (b > 1) then
+        allocate(rows(b)%lower(size_b,block_first(b)-block_first(b-1)))
+        rows(b)%lower = 0._wp
+      end if
+      if (b < nb) then
+        allocate(rows(b)%upper(size_b,block_first(b+2)-block_first(b+1)))
+        rows(b)%upper = 0._wp
+      end if
+    end do
+    do col = 1, n
+      bc = block_of(col)
+      do row = max(1, col-half), min(n, col+half)
+        offset = band+1+2*(row-col)
+        re_part = matrix(offset,2*col-1); im_part = matrix(offset+1,2*col-1)
+        if (matrix(offset,2*col) /= re_part .or. matrix(offset-1,2*col) /= -im_part) return
+        if (re_part == 0._wp .and. im_part == 0._wp) cycle
+        br = block_of(row)
+        if (br == bc) then
+          rows(br)%diagonal(row-block_first(br)+1,col-block_first(bc)+1) = cmplx(re_part, im_part, wp)
+        else if (br == bc+1) then
+          rows(br)%lower(row-block_first(br)+1,col-block_first(bc)+1) = cmplx(re_part, im_part, wp)
+        else if (br == bc-1) then
+          rows(br)%upper(row-block_first(br)+1,col-block_first(bc)+1) = cmplx(re_part, im_part, wp)
+        else
+          return
+        end if
+      end do
+    end do
+    do b = 1, nb
+      size_b = block_first(b+1)-block_first(b)
+      if (b > 1) then
+        size_previous = block_first(b)-block_first(b-1)
+        call zgemm('N', 'N', size_b, size_b, size_previous, -one, rows(b)%lower, size_b, rows(b-1)%upper, &
+          size_previous, one, rows(b)%diagonal, size_b)
+      end if
+      call zgetrf(size_b, size_b, rows(b)%diagonal, size_b, rows(b)%pivots, info)
+      if (info /= 0) then
+        info = abs(info)
+        return
+      end if
+      if (b < nb) call zgetrs('N', size_b, size(rows(b)%upper,2), rows(b)%diagonal, size_b, rows(b)%pivots, &
+        rows(b)%upper, size_b, info)
+    end do
+    info = 0
+  end subroutine factor_block_tridiagonal
+
+  ! x <- A^-1 x, or A^-H x with adjoint (the transpose of the real embedding), from factor_block_tridiagonal.
+  subroutine apply_block_inverse(rows, block_first, x, adjoint)
+    type(block_row), intent(in) :: rows(:)
+    integer, intent(in) :: block_first(:)
+    complex(wp), intent(inout) :: x(:,:)
+    logical, intent(in) :: adjoint
+    complex(wp), parameter :: one = (1._wp, 0._wp)
+    complex(wp), allocatable :: part(:,:), neighbour(:,:)
+    integer :: nb, b, size_b, size_other, nt, info
+
+    nb = size(rows); nt = size(x,2)
+    if (.not. adjoint) then
+      do b = 1, nb
+        size_b = block_first(b+1)-block_first(b)
+        part = x(block_first(b):block_first(b+1)-1,:)
+        if (b > 1) then
+          size_other = block_first(b)-block_first(b-1)
+          neighbour = x(block_first(b-1):block_first(b)-1,:)
+          call zgemm('N', 'N', size_b, nt, size_other, -one, rows(b)%lower, size_b, neighbour, size_other, one, &
+            part, size_b)
+        end if
+        call zgetrs('N', size_b, nt, rows(b)%diagonal, size_b, rows(b)%pivots, part, size_b, info)
+        x(block_first(b):block_first(b+1)-1,:) = part
+      end do
+      do b = nb-1, 1, -1
+        size_b = block_first(b+1)-block_first(b); size_other = block_first(b+2)-block_first(b+1)
+        part = x(block_first(b):block_first(b+1)-1,:)
+        neighbour = x(block_first(b+1):block_first(b+2)-1,:)
+        call zgemm('N', 'N', size_b, nt, size_other, -one, rows(b)%upper, size_b, neighbour, size_other, one, &
+          part, size_b)
+        x(block_first(b):block_first(b+1)-1,:) = part
+      end do
+    else
+      do b = 2, nb
+        size_b = block_first(b+1)-block_first(b); size_other = block_first(b)-block_first(b-1)
+        part = x(block_first(b):block_first(b+1)-1,:)
+        neighbour = x(block_first(b-1):block_first(b)-1,:)
+        call zgemm('C', 'N', size_b, nt, size_other, -one, rows(b-1)%upper, size_other, neighbour, size_other, &
+          one, part, size_b)
+        x(block_first(b):block_first(b+1)-1,:) = part
+      end do
+      do b = nb, 1, -1
+        size_b = block_first(b+1)-block_first(b)
+        part = x(block_first(b):block_first(b+1)-1,:)
+        if (b < nb) then
+          size_other = block_first(b+2)-block_first(b+1)
+          neighbour = x(block_first(b+1):block_first(b+2)-1,:)
+          call zgemm('C', 'N', size_b, nt, size_other, -one, rows(b+1)%lower, size_other, neighbour, size_other, &
+            one, part, size_b)
+        end if
+        call zgetrs('C', size_b, nt, rows(b)%diagonal, size_b, rows(b)%pivots, part, size_b, info)
+        x(block_first(b):block_first(b+1)-1,:) = part
+      end do
+    end if
+  end subroutine apply_block_inverse
 
   subroutine field_jets(f, Dr, Drr, Dt, Dtt, jets)
     real(wp), intent(in) :: f(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:)

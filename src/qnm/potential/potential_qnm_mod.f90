@@ -10,7 +10,7 @@ module potential_qnm_mod
   use trial_functions_mod, only: make_trial_functions
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_components, outgoing_factor, &
-    qnm_node_block, qnm_unknown_index, assemble_qnm_metric_band
+    qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_metric_band
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, helicity_field_jets, metric_jets_from_units, &
     classify_qnm_root
   use potential_closure_mod, only: potential_point, prepare_potential_point, evaluate_potential_closure
@@ -145,6 +145,7 @@ contains
     complex(wp), allocatable :: matter(:,:,:,:,:), solutions(:,:), u_jets(:,:,:,:,:), field(:,:,:,:), S(:,:)
     complex(wp), allocatable :: vector(:), lagrangian(:,:,:), potential(:,:,:)
     real(wp), allocatable :: matrix(:,:), row_scale(:), rhs(:,:)
+    integer, allocatable :: block_first(:)
     complex(wp) :: lambda, phase_lambda, block(10,10,6), unit_jets(6,10,10,6), unit_gradient(4,4,4,10,6)
     complex(wp) :: force(4), velocity(4), density, pressure, stress(4,4), flux(4), source(2), components(10)
     complex(wp) :: jets(6,10), gradient(4,4,4), rows(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4)
@@ -236,7 +237,9 @@ contains
         band, status, matter_block=matter, incoming_phase=incoming_phase)
       if (status /= NEUTRAL_OK) return
       deallocate(matter)
-      call solve_band_system(matrix, row_scale, band, rhs, residual, status, factorizations, local_rcond)
+      call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first)
+      call solve_band_system(matrix, row_scale, band, rhs, residual, status, factorizations, local_rcond, &
+        block_first=block_first)
       if (present(rcond)) rcond = local_rcond
       if (present(band_residual)) band_residual = residual
       if (status /= NEUTRAL_OK) return

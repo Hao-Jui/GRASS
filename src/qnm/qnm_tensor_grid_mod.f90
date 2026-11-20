@@ -8,7 +8,8 @@ module qnm_tensor_grid_mod
   implicit none
   private
   public :: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, helicity_components, &
-    outgoing_phase, outgoing_factor, qnm_node_block, qnm_unknown_index, assemble_qnm_metric_band, &
+    outgoing_phase, outgoing_factor, qnm_node_block, qnm_unknown_index, qnm_radial_blocks, &
+    assemble_qnm_metric_band, &
     HELICITY_SPIN, HELICITY_Z_INDICES, SIXTH_DIFFERENCE
 
   ! Ten helicity coefficients of h_ab exp(lambda t+i m phi) in the flat cylindrical frame
@@ -217,6 +218,24 @@ contains
       index = count(sum(powers, dim=1) == 0)+10*((i-2)*n_mu+j-1)+k
     end if
   end function qnm_unknown_index
+
+  ! Block-tridiagonal partition of the unknowns of qnm_unknown_index for solve_band_system: first(b) is the first
+  ! complex unknown of block b and the last entry is N+1. Block 1 holds the centre values and nodes 2..7 (the
+  ! centre rows and the one-sided rows of nodes 2, 3 reach node 7), then three nodes per block (centred reach 3),
+  ! and the last block the final 7..9 nodes (the outer rows reach node n_s-6).
+  pure subroutine qnm_radial_blocks(n_s, n_mu, powers, first)
+    integer, intent(in) :: n_s, n_mu, powers(2,10)
+    integer, allocatable, intent(out) :: first(:)
+    integer :: middle, b
+
+    middle = max(0, (n_s-14)/3)
+    allocate(first(middle+3))
+    first(1) = 1
+    do b = 0, middle
+      first(2+b) = qnm_unknown_index(n_mu, powers, 1, 8+3*b, 1)
+    end do
+    first(middle+3) = qnm_unknown_index(n_mu, powers, 10, n_s, n_mu)+1
+  end subroutine qnm_radial_blocks
 
   ! Real 2N band of the complex system (2x2 blocks [Re,-Im;Im,Re]) in the layout of solve_band_system.
   ! Centre rows: d_r(chi u) = 0 at r = 0 for q+p=0 coefficients (C even in r), mean over angular nodes.

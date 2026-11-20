@@ -360,7 +360,9 @@ count at n_mu = 8.
   once each, `test_potential_qnm`, `test_potential_qnm_rotating`, `test_displacement_qnm`, `test_m0_rotating_qnm`.
   Pass: every pinned root within its present bar and within 1e-9 relative of today's root; band residual
   <= 2x today's; a deliberately wrong partition (two-node middle blocks) reports entries outside the pattern;
-  an evaluation at the metric resonance omega = 1.679 + 0.589 i (m = 0) is refused by rcond as today.
+  an evaluation at the metric resonance omega = 1.679 + 0.589 i (m = 0) returns the same status and an rcond
+  within 10x on both paths (corrected 2026-11-19: no rcond gate refuses it; the only gate is rcond < 64 eps,
+  `perturbation_grid_mod.f90:250`, and neither closure passes `min_rcond`).
   Fail: any root outside 1e-9, or a residual growth. Cost: four CI rows, about 6 min, 0.85 GB; one extra 401x8
   rotating root, about 1 min. Not bitwise by construction (pivot order), so the byte-identity rows must be
   re-pinned or kept on the band path: owner decision, shared body.
