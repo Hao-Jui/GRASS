@@ -2,6 +2,18 @@
 
 ## 2026-11-19 — Owner funded direct block assembly and the sampled S(omega) model; lane dispatched in detached worktree GRASS.wt/qnm_alg2; no result yet
 
+UPDATE same day: owner ruled "don't use fable to implement". Fable lane stopped
+after its design was accepted, before any file or worktree existed. Opus lane
+dispatched on brief_qnm_blockasm_smodel_opus_20261119.md (same checks plus the
+accepted design: one node loop writing band or blocks; Chebyshev matrix model
+on complex segments, colleague pencil via zggev, certification by true
+evaluation; sampling rules: seeded radial segment, real band, diamond of
+radius R around lambda = 0 for near/after onset; B9 unstable-side check
+against the real radial pencil). Dispatcher error recorded: the block-sweep
+falsifier (b672c77) was implemented by a resumed Fable lane, against the
+model rule (Fable only for design or adversarial verification, per-spawn
+permission).
+
 Brief ~/.celephais/briefs/brief_qnm_blockasm_smodel_fable_20261119.md (Fable
 lane resumed). Step A: assemble the QNM operator straight into the complex
 blocks on the sweep route (no 1.15 GB band array, residual from blocks), band
