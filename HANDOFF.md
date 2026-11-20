@@ -1,5 +1,36 @@
 # Development handoff
 
+## 2026-11-20 — 401x8 band survey to 15 kHz: (8,0) trials + noise-aware rule finds all six radial modes F-H5 (152 evaluations, 197.8 s); larger trial sets are WORSE (Gram conditioning); robustness lane (rotation, unstable side, second model, SLy_SR) dispatched to Codex sol
+
+Lane Codex sol, worktree qnm_alg2 7e052c7, record
+records/qnm/qnm_survey_diagnosis.md (appended). Lane's [M]; nonrotating N=1
+K=100, e_c 2.0e15, coefficient form on, band [0.3, 11.6], single thread.
+Known answer: seeded F root 0.72529164807620 - 1.45e-6 i, 1.25e-12 from the
+archive.
+- (12,0) and (11,0): cond(G) 4.9e16, 1.7e16 > 1e15 cutoff, not run.
+- (10,0), nt 11, cond(G) 9.1e14: F-H4 found, H5 MISSED; window
+  [10.1875, 10.6583] flagged incomplete after bisection; 200 evaluations,
+  266.1 s, 1.278 s per evaluation, peak 2.66 GB.
+- (8,0), nt 9, cond(G) 8.6e11: all six found; gaps to the 401 radial pencil
+  F 2.22e-4, H1 1.62e-5, H2 3.31e-5, H3 5.68e-5, H4 1.33e-4, H5 2.41e-4; 152
+  evaluations, 197.8 s, 1.233 s per evaluation, peak 2.66 GB. H5 certified
+  at 1.096e-8 against tolerance 1.200e-8: MARGINAL pass.
+- Noise floor at the four anchors, 401x8: 4.2e-11, 6.9e-12, 7.4e-11, 1.8e-9
+  (201x6: 3.7e-13, 5.8e-13, 8.9e-12, 3.0e-9).
+Verdict: the earlier miss of H4, H5 at 401x8 came from the old stopping rule,
+not from too few trials (the dispatcher's and the Opus lane's reading "9
+radial trials too few" is REFUTED). Raising the trial order degrades the
+survey through the ill-conditioned trial Gram matrix; a better-conditioned
+trial basis is the robustness item this exposes (not funded).
+Cost against the owner's budget: 197.8 s vs 60 s at 401x8.
+Dispatched (owner: "fund robustness items 4-6 as one lane, to sol;
+autonomously instruct the lane to finish"): brief
+~/.celephais/briefs/brief_qnm_survey_robust_sol_20261120.md — 401x8 surveys
+at axis 0.99 and 0.80, F inside the inertial band, unstable side (nonrotating
+and axis 0.80), second model e_c 0.89164e15, SLy_SR; verdict table per
+robustness criterion. Measurement only.
+
+
 ## 2026-11-20 — OWNER RULING: production resolution of the m=0 general-omega solver is 401x8; robustness first, then optimise (remove redundant computation, exploit the mathematical structure)
 
 Supersedes the open question "grid of the solution_properties call" in the
