@@ -1,5 +1,34 @@
 # Development handoff
 
+## 2026-11-20 — owner: call the m=0 solver inside solution_properties; block lane accepted with rulings; equal-node labels FAIL for rotating stars
+
+Owner: "call the m=0 solver in solution_properties"; "since
+solution_properties is only called by the final solution, so we won't pay
+unnecessary computation for the models we are not interested in".
+Dispatcher check of that premise [M, rg on dev d5c0060]: call sites are
+starting_model_mod.f90:70 (final), shoot_mod.f90:160 (final), shoot_mod.f90:118
+(each neutral acceptance attempt, FIX2 = neutral only), MRcurve_mod.f90:37
+(every curve point, `output` true throughout), tests/integration/
+test_gr_uryu.f90:53, tests/neutral/physical_f_mode_driver.f90:69 (output
+false). So the premise holds except: neutral shooting pays per acceptance
+attempt, MRcurve pays per point (~90 s each at 401x8 nonrotating). No module
+cycle: nothing in the m=0 QNM chain uses analysis_mod or rotation_solver_mod;
+only the Makefile's fixed order needs the chain before analysis_mod.
+Rulings sent to the lane (session 01a1fb36): driver called at the end of
+solution_properties when `output` is true; results stored in
+miscellaneous_mod (the panel is the owner's local file); conditional ray
+search inside survey_qnm_band; CTest timeouts of full-model rows may rise to
+2x the measured wall.
+FINDING (lane, from the archived root logs): the owner-approved "equal node
+counts" label rule, which I recommended, is wrong for rotating stars. The
+overlap-identified radial family has unequal polar/equatorial counts: H1 0/1
+already at axis 0.99; at axis 0.80 H1 0/1, H2 1/2, H4 3/4, H5 4/5; the lowest
+3/3 root at axis 0.80 sits at omega 1.65 and would be printed as "H3".
+Interim rule sent to the lane, NOT yet confirmed by the owner: nonrotating —
+equal-node labels F, H1, ...; rotating — only F (lowest 0/0 root) is tagged,
+all other certified roots below 15 kHz are listed with frequency, imaginary
+part and node counts.
+
 ## 2026-11-20 — owner: 8 survey windows (224970d); GH status on its own line (b0da33b); Quasi-radial block always on for final models — lane dispatched; layout lane stop ruled
 
 - Default `windows` 12 -> 8 (qnm_mode_mod.f90), owner "Use 8". Dispatcher [M]:
