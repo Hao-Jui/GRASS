@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-19 — Owner funded direct block assembly and the sampled S(omega) model; lane dispatched in detached worktree GRASS.wt/qnm_alg2; no result yet
+
+Brief ~/.celephais/briefs/brief_qnm_blockasm_smodel_fable_20261119.md (Fable
+lane resumed). Step A: assemble the QNM operator straight into the complex
+blocks on the sweep route (no 1.15 GB band array, residual from blocks), band
+route byte-identical; bars: sweep rows pass, root shift <= 1e-9, one 401x8
+root with wall/peak. Step B: matrix-valued model of the projected pencil as an
+OPTIONAL root driver beside muller_qnm_root (Muller stays default), every
+returned root certified by one true evaluation; known answers first, seed-free
+[1.2, 5.2] band, rotating windows, two hard cases (axis 0.80 at e_c 2.0e15
+inside the inertial band; IL prograde at axis 0.88), wrong variant, refusals.
+Dispatcher lands A if it passes; whether the model becomes a default driver is
+the owner's ruling after B.
+
+
 ## 2026-11-19 — Block sweep LANDED on dev (b672c77, owner ruling "land and re-pin"); nothing needed re-pinning; rotating m=0 QNM CI row now 38.8 s, 0.49 GB
 
 Squash of worktree 640a29b onto dev (staged src/tests tree identical to the
