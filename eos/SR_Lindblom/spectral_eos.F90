@@ -1,26 +1,35 @@
 ! ============================================================================
 ! Spectral Equation of State Generator (Lindblom 2010, arXiv:1009.0738)
 ! usage: ./spectral_eos [name=SLy] [gamma3=<v>] [gamma_start=<v>] [x_end=<v>] [out=<file>]
+!                       [low_density=quadratic_gamma_v1] [gamma_surface=4/3 (decimal)]
 ! ============================================================================
 
 program spectral_eos
   use physical_constants
   use spectral_parameters
   use spectral_table
+  use quadratic_surface_mod, only: quadratic_surface, quadratic_gamma
   implicit none
 
   real(8), allocatable :: table(:, :), table_half(:, :)
-  real(8) :: x_start, t, override_gamma3
+  real(8) :: x_start, t, override_gamma3, gamma_surface, first_gamma, first_h, first_rate
   character(len=256) :: filename
-  logical :: success, named_output, has_gamma3
-  integer :: i
+  character(len=32) :: low_density
+  logical :: success, named_output, has_gamma3, has_gamma_surface, use_quadratic
+  integer :: i, rows
+  type(quadratic_surface) :: surface
 
   has_gamma3 = .false.
+  has_gamma_surface = .false.
   override_gamma3 = 0.d0
+  gamma_surface = 4.d0 / 3.d0
+  low_density = 'legacy'
 
-  allocate(table(num_points, 5), table_half(num_points, 5))
   named_output = .false.
   call read_arguments(filename, named_output)
+  use_quadratic = low_density == 'quadratic_gamma_v1'
+  if (.not. use_quadratic .and. low_density /= 'legacy') error stop 'spectral_eos: unknown low_density model'
+  if (.not. use_quadratic .and. has_gamma_surface) error stop 'spectral_eos: gamma_surface requires quadratic_gamma_v1'
 
   call setup_spectral_eos(eos_name, success)
   if (.not. success) then
@@ -28,25 +37,39 @@ program spectral_eos
     error stop 'spectral_eos: unknown EOS name'
   end if
   call apply_overrides()
-  if (.not. named_output) filename = '../' // trim(adjustl(eos_name)) // '_SR.dat'
-
-  x_start = solve_start()
-  call build_table(1, x_start, table)
-  call validate_table(table, x_start)
+  x_start = solve_start(use_quadratic)
+  if (use_quadratic) then
+    if (.not. named_output) filename = '../' // trim(adjustl(eos_name)) // '_SRq.dat'
+    call setup_surface(gamma_surface, surface)
+    call build_quadratic_table(1, x_start, surface, table)
+    first_h = log(table(1, 3))
+    call quadratic_gamma(surface, first_h, first_gamma, first_rate)
+  else
+    if (.not. named_output) filename = '../' // trim(adjustl(eos_name)) // '_SR.dat'
+    allocate(table(num_points, 5), table_half(num_points, 5))
+    call build_table(1, x_start, table)
+    first_gamma = adiabatic_index(x_start)
+  end if
+  call validate_table(table, first_gamma)
+  rows = size(table, 1)
 
   write(*,'(A)') '========================================'
   write(*,'(A,A)') 'EOS: ', trim(eos_name)
   write(*,'(A,4ES14.6)') 'gamma_k:       ', gamma_coeff
   write(*,'(A,3ES14.6)') 'p0, e0/c^2, h0:', p0, e0, h0
   write(*,'(A,2ES14.6)') 'gamma_start, x_start: ', gamma_start, x_start
-  write(*,'(A,I0,A,I0)') 'rows: ', num_points, ', Gauss points per interval: ', n_gauss
-  write(*,'(A,ES24.16)') 'first-row Gamma:  ', adiabatic_index(x_start)
+  if (use_quadratic) then
+    write(*,'(A,A,3(A,ES24.16))') 'low_density: ', trim(low_density), ', gamma_surface: ', gamma_surface, &
+      ', join H: ', surface%join_h, ', first-row H: ', first_h
+  end if
+  write(*,'(A,I0,A,I0)') 'rows: ', rows, ', Gauss points per interval: ', n_gauss
+  write(*,'(A,ES24.16)') 'first-row Gamma:  ', first_gamma
   write(*,'(A,5ES24.16)') 'first row e,p,h,n,cs2: ', table(1, :)
-  write(*,'(A,5ES24.16)') 'last  row e,p,h,n,cs2: ', table(num_points, :)
-  do i = 1, num_points
+  write(*,'(A,5ES24.16)') 'last  row e,p,h,n,cs2: ', table(rows, :)
+  do i = 1, rows
     if (table(i, 5) >= 1.d0) exit
   end do
-  if (i > num_points) then
+  if (i > rows) then
     write(*,'(A)') 'c_s^2 stays below 1 on the whole table'
   else if (i == 1) then
     write(*,'(A)') 'c_s^2 >= 1 on the first row'
@@ -56,7 +79,11 @@ program spectral_eos
       ' g/cm^3, p = ', table(i-1, 2) + t * (table(i, 2) - table(i-1, 2))
   end if
 
-  call build_table(2, x_start, table_half)
+  if (use_quadratic) then
+    call build_quadratic_table(2, x_start, surface, table_half)
+  else
+    call build_table(2, x_start, table_half)
+  end if
   write(*,'(A,2ES12.3)') 'step halving: max |ln e1/e2|, max |ln n1/n2| = ', &
     maxval(abs(log(table(:, 1) / table_half(:, 1)))), maxval(abs(log(table(:, 4) / table_half(:, 4))))
 
@@ -85,6 +112,8 @@ contains
         case ('gamma3');      read(val, *, iostat=ios) override_gamma3; has_gamma3 = .true.
         case ('gamma_start'); read(val, *, iostat=ios) gamma_start
         case ('x_end');       read(val, *, iostat=ios) x_end
+        case ('low_density'); low_density = trim(val)
+        case ('gamma_surface'); read(val, *, iostat=ios) gamma_surface; has_gamma_surface = .true.
         case default
           error stop 'spectral_eos: unknown argument key'
       end select

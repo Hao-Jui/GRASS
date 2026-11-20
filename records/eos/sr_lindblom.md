@@ -180,3 +180,5 @@ secant dp/de change.
 - AP2, AP3, AP4, WFF1, WFF2, BBB2, ENG, BGN1H1 reach c_s^2 = 1 inside their own fitted range (x < xmax);
   MPA1 and ALF3 stay causal to x_end = 7.4. Report only.
 - 34 scratch tables were generated outside eos/ and deleted; eos/ holds only SLy_SR.dat from this lane.
+
+The opt-in quadratic Γ surface and its radial F measurements are recorded in [sr_quadratic_gamma.md](sr_quadratic_gamma.md).

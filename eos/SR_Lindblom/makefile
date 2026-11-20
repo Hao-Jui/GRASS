@@ -6,6 +6,13 @@ CHECK = check_table
 # compiler
 FXX = gfortran
 FFLAGS = -g -O3
+ifeq ($(shell uname -s),Darwin)
+  LAPACK_BLAS_LIBS ?= -framework Accelerate
+else
+  LAPACK_BLAS_LIBS ?= -llapack -lblas
+endif
+FFTW_LIBS ?= $(shell pkg-config --libs fftw3 2>/dev/null || echo -lfftw3)
+LIBS ?= $(LAPACK_BLAS_LIBS) $(FFTW_LIBS)
 
 # existing GRASS modules, compiled unmodified
 SRCDIR = ../../src
@@ -20,7 +27,16 @@ precision_mod.o: $(SRCDIR)/core/precision_mod.f90
 spectral_hub_mod.o: $(SRCDIR)/tool/spectral_hub_mod.f90 precision_mod.o
 	$(FXX) $(FFLAGS) -c $<
 
-spectral_eos_mod.o: spectral_eos_mod.F90 spectral_hub_mod.o
+lapack_interfaces_mod.o: $(SRCDIR)/tool/lapack_interfaces_mod.f90 precision_mod.o
+	$(FXX) $(FFLAGS) -c $<
+
+brent_mod.o: $(SRCDIR)/tool/brent_mod.f90 precision_mod.o
+	$(FXX) $(FFLAGS) -c $<
+
+cheb_mod.o: $(SRCDIR)/tool/cheb_mod.f90 lapack_interfaces_mod.o
+	$(FXX) $(FFLAGS) -c $<
+
+spectral_eos_mod.o: spectral_eos_mod.F90 brent_mod.o spectral_hub_mod.o cheb_mod.o
 	$(FXX) $(FFLAGS) -c $<
 
 spectral_eos.o: spectral_eos.F90 spectral_eos_mod.o
@@ -29,13 +45,13 @@ spectral_eos.o: spectral_eos.F90 spectral_eos_mod.o
 check_table.o: check_table.F90 spectral_eos_mod.o
 	$(FXX) $(FFLAGS) -c $<
 
-MODS = precision_mod.o spectral_hub_mod.o spectral_eos_mod.o
+MODS = precision_mod.o spectral_hub_mod.o lapack_interfaces_mod.o brent_mod.o cheb_mod.o spectral_eos_mod.o
 
 $(PROG): $(MODS) spectral_eos.o
-	$(FXX) $(FFLAGS) -o $@ $^
+	$(FXX) $(FFLAGS) -o $@ $^ $(LIBS)
 
 $(CHECK): $(MODS) check_table.o
-	$(FXX) $(FFLAGS) -o $@ $^
+	$(FXX) $(FFLAGS) -o $@ $^ $(LIBS)
 
 # clean rule
 .PHONY: clean
