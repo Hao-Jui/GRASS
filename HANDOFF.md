@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-20 — dispatch: profile lane executing on dev 874548b; surface-index (N=3) check briefed, acceptance running, queued behind the profile lane
+
+- Profile: session 01a1fa5f, log
+  ~/.celephais/logs/qnm_survey_profile_sol_20261120_t2.{log,last.md}; record to
+  come records/qnm/qnm_survey_profile.md in worktree qnm_alg2.
+- Owner idea 2026-11-20: generate SR tables with Gamma -> 4/3 as rho -> 0
+  (N = 3, as Celephais), then set the Jacobi alpha from the EOS tail. Funded
+  first: the check of the premise. Brief
+  ~/.celephais/briefs/brief_m0_surface_index_sol_20261120.md: SLy with
+  low-density Gamma 1.8 (control), 1.5, 4/3, 2.0; closure F at 201 and 401
+  against OscillationTub; observed order per variant; cond(G) against the
+  j^(2N) prediction. Hypotheses: non-integer N limits the order; the order
+  depends on N; the tail is irrelevant. Measurement only. Timing runs of the
+  profile lane own the machine, so this executes after it.
+- Dispatcher note on rho = r/r_s(theta) scaling (argument, not measured):
+  angular Legendre stays, cond bounded by (r_e/r_p)^3 ~ 1.95 at axis 0.80,
+  but rho^l P_l is not regular at the centre and changes the span; not
+  pursued (rotating floors already <= 5e-12). Reopen if larger rotating
+  trial sets are needed.
+
 ## 2026-11-20 — LANDED on dev 5a17d29: orthogonal (Jacobi) radial factors for the m=0 displacement trials; axis-0.80 survey 715 s -> 429 s, no incomplete window; H3 still unassigned
 
 Squash of lane commits e3bc509..b37348d (Codex sol xhigh, session 01a1fa47);
