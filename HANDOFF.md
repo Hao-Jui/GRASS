@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-20 — dispatch: floor-selected trial-set rule tested on nonrotating, axis 0.99, axis 0.80 unstable; MPA1_SR convergence check added (owner question)
+
+Owner funded. Brief ~/.celephais/briefs/brief_qnm_survey_floorrule_sol_20261120.md,
+session 01a1f77f, worktree qnm_alg2 from 6577844, record to come
+records/qnm/qnm_survey_robustness_3.md, log
+~/.celephais/logs/qnm_survey_floorrule_sol_20261120_t2.{log,last.md}. Rule F:
+among admitted candidate sets (nonrotating (8,0), (5,0); rotating (7,2), (5,3),
+(5,2)) take the lowest median floor, tolerance max(1e-10, 4n) from that set.
+MPA1_SR: no QNM measurement existed (records/neutral/m0_realistic_evidence
+holds only neutral-solver logs on raw MPA1); F6 measures pencil F at
+201/401/801 and closure F at 201/401, e_c 1.0e15. Nothing measured yet.
+
 ## 2026-11-20 — robustness failures diagnosed: axis 0.80 refusals come from the trial set's noise floor ((5,2) recovers F, H1, H2, H4, H5 and the unstable F pair); SLy_SR gap is resolution on both sides (pencil moves more)
 
 Lane Codex sol (session 01a1f77f), worktree qnm_alg2 6577844 (two record-only
