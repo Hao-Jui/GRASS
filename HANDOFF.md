@@ -1,5 +1,29 @@
 # Development handoff
 
+## 2026-11-20 — degree-6 lane: estimator table measured, stop ruled (tail_limit 1e-4); Taylor-moment scratch test dispatched
+
+- Degree-6 lane (session 01a1fad5) step E, lane's [M], 54 windows on four
+  models: Chebyshev tail of the degree-6 fit over the paid held-out error E6
+  is >= 2.17 on every real-band window (conservative), 0.095 on the unstable
+  model's +i ray [0.02i, 0.60i] (tail 4.65e-6, E6 4.89e-5) — 10.52x
+  understated against my 10x bar: STOP. Ruling (dispatcher): the bar was a
+  proxy; replaced by "every window with tail <= tail_limit has E6 <=
+  held_out_limit/10 and matching candidates", with tail_limit 1e-4 instead
+  of 1e-3 (worst case then implies E6 <= 1.1e-3, 19x below 0.02). Eligible at
+  1e-4: about 10 of 12 nonrotating windows, 9 of 14 at axis 0.80. Lane
+  resumed: rule, root parity, tests, window-count scan. Baseline walls on
+  this head: 167.9 s nonrotating, 298.5 s axis 0.80 (machine shared with
+  other projects).
+- Owner: "Fund Taylor-moment scratch test". Brief
+  ~/.celephais/briefs/brief_qnm_taylor_moment_sol_20261120.md, session
+  01a1fae6, scratch only, record to come records/qnm/qnm_taylor_moment.md:
+  Y = A^-1 B expanded about omega0 with one LU and one back-solve per order
+  (A exactly quadratic); B_k by 64-point DFT of right-hand-side-only samples;
+  errors of Y and S against true evaluations vs order and distance at
+  omega0 = 3.6 and 5.48; cost per window against 7 / 13 true evaluations;
+  axis 0.80 scaling; optional Pade. Dispatcher projection [P]: search stage
+  ~15 s instead of ~75 s nonrotating if six windows suffice.
+
 ## 2026-11-20 — paper audit (sec:zf m=0 neutral, sec:qr) against dev; owner: update sec:qr after the degree-6 and grid-error work settles
 
 Dispatcher read of ~/ptmp/Manuscript/GRASS/main.tex (4c5ef18) against dev
