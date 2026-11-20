@@ -23,6 +23,8 @@ program test_qnm_band_survey
     (3.04144320663554_wp, -4.60962171133056e-6_wp), (4.54964178461566_wp, -3.54840399149419e-6_wp)]
   character(len=2), parameter :: modes(3) = ['F ', 'H1', 'H2']
   integer, parameter :: parameter_unit = 21
+  integer, parameter :: expected_degrees(2) = [6, 12]
+  real(wp), parameter :: probe_window(2) = [1._wp, 2._wp]
   real(wp) :: background_energy = 0.89164e15_wp, band(2) = [0.3_wp, 5._wp]
   real(wp) :: shooting_bar = 2.e-3_wp, scratch_bar = 1.e-9_wp, forced_tolerance = 1.e-30_wp
   real(wp) :: variant_weight = 1._wp, variant_seed_shift = 1.e-3_wp
@@ -38,6 +40,7 @@ program test_qnm_band_survey
   real(wp) :: certificate_rcond, singular_rcond
   integer :: probe, certificate_status, singular_status, singular_factors
   integer :: ios, j, window
+  logical :: degree_paths(2)
   namelist /qnm_band_survey/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, &
     n_mu, band, shooting_bar, scratch_bar, forced_tolerance, variant_weight, variant_seed_shift
 
@@ -166,6 +169,18 @@ program test_qnm_band_survey
     singular_status, singular_factors, singular_rcond
   call assert_true('sampling refuses singular LU with rcond unestimated', singular_status == NEUTRAL_LINEAR_FAILURE .and. &
     singular_factors == 1 .and. singular_rcond == -1._wp .and. size(refusal%roots) == 0)
+
+  probe_settings%degrees = settings%degrees
+  do j = 1, size(expected_degrees)
+    probe = j+2
+    call survey_qnm_band(probe, prepare_probe, evaluate_probe, survey_node_counts, &
+      .false., probe_settings, probe_window, refusal)
+    write(*,'(A,2F6.2,A,I3,A,I3)') 'SURVEY_DEGREE window ', probe_window, &
+      ' expected degree ', expected_degrees(j), ' search calls ', refusal%survey_evaluations
+    degree_paths(j) = refusal%status == NEUTRAL_OK .and. size(refusal%roots) == 1 .and. &
+      refusal%survey_evaluations == expected_degrees(j)+2
+  end do
+  call assert_true('coefficient tail selects the degree-6 and degree-12 paths', all(degree_paths))
   call test_summary('qnm_band_survey')
 
 contains
@@ -204,6 +219,7 @@ contains
     singular = probe == 2 .and. omega == (1.5_wp, 0._wp)
     delta = 8._wp*epsilon(1._wp)
     if (singular) delta = 0._wp
+    if (probe >= 3) delta = 1._wp
     rows(1)%diagonal = reshape([cmplx(1._wp, 0._wp, wp), cmplx(1._wp, 0._wp, wp), &
       cmplx(1._wp, 0._wp, wp), cmplx(1._wp+delta, 0._wp, wp)], [2,2])
     rhs = 0._wp
@@ -219,6 +235,7 @@ contains
     end if
     if (status /= NEUTRAL_OK) return
     value = omega-1.5_wp
+    if (probe == 4) value = value*(1._wp+value**4)
     allocate(pencil(1,1))
     pencil(1,1) = value
   end subroutine evaluate_probe

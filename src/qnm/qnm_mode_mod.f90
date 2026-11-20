@@ -31,6 +31,7 @@ module qnm_mode_mod
     integer :: certification_calls = max_certification_calls
     real(wp) :: held_out_limit = 0.02_wp, match_fraction = 0.02_wp, locality_fraction = 1.e-3_wp
     real(wp) :: window_ellipse = 1.1_wp, duplicate_tolerance = 1.e-8_wp, cache_ulps = 8._wp
+    real(wp) :: tail_limit = 1.e-4_wp
   end type qnm_survey_settings
 
   ! Incomplete endpoints are frequencies in the complex plane. Node rows are pole then equator.
@@ -293,6 +294,7 @@ contains
     logical, allocatable :: floor_list(:)
     complex(wp) :: root, t, vector(size(gram,1))
     real(wp) :: stop_tolerance, estimate, cert_tolerance, locality, ellipse_radius, duplicate_tolerance
+    real(wp) :: model_norms(0:6), largest_model_norm
     integer :: nt, d, level, i, j, refusal, cert_calls
     logical :: floor_rule, at_floor, accepted, matched
 
@@ -377,6 +379,18 @@ contains
         call model_roots(2)
         if (status /= NEUTRAL_OK) exit
         call polish_all()
+        if (present(survey) .and. level == 0 .and. d == 6) then
+          do i = 0, d
+            model_norms(i) = sqrt(sum(abs(info%model(:,:,i))**2))
+          end do
+          largest_model_norm = maxval(model_norms)
+          if (all(ieee_is_finite(model_norms)) .and. largest_model_norm > 0._wp) then
+            if (sqrt(sum((model_norms(d-1:d)/largest_model_norm)**2)) <= survey%settings%tail_limit) then
+              info%converged = .true.
+              exit
+            end if
+          end if
+        end if
         if (level > 0) then
           matched = size(candidates) == size(previous)
           if (present(survey)) then
@@ -803,11 +817,12 @@ contains
     end if
     if (.not. all(ieee_is_finite([settings%gram_cutoff, settings%floor_frequencies, settings%stencil_shift, &
         settings%tolerance_min, settings%floor_factor, settings%held_out_limit, settings%match_fraction, &
-        settings%locality_fraction, settings%window_ellipse, settings%duplicate_tolerance, settings%cache_ulps]))) return
+        settings%locality_fraction, settings%window_ellipse, settings%duplicate_tolerance, settings%cache_ulps, &
+        settings%tail_limit]))) return
     if (settings%gram_cutoff <= 0._wp .or. settings%stencil_shift <= 0._wp .or. settings%tolerance_min <= 0._wp .or. &
         settings%floor_factor < 0._wp .or. settings%held_out_limit < 0._wp .or. settings%match_fraction < 0._wp .or. &
         settings%locality_fraction <= 0._wp .or. settings%window_ellipse <= 1._wp .or. &
-        settings%duplicate_tolerance < 0._wp .or. settings%cache_ulps < 0._wp) return
+        settings%duplicate_tolerance < 0._wp .or. settings%cache_ulps < 0._wp .or. settings%tail_limit < 0._wp) return
     if (settings%floor_frequencies(1) <= 0._wp .or. &
         any(settings%floor_frequencies(2:) <= settings%floor_frequencies(:n_floor_frequencies-1))) return
     if (settings%windows < 1 .or. settings%stencil_radius < 1 .or. settings%bisections < 0 .or. &
