@@ -2,6 +2,10 @@
 
 ## 2026-11-19 — QNM-ALG research lane dispatched (read-only): optimal algorithm for the full-GR QNM solve; no result yet
 
+UPDATE same day: owner stopped the Opus lane (it had written nothing: no
+record, no scratch dir) and handed the brief to Fable
+(brief_qnm_alg_fable_20261119.md, same text). Rules below unchanged.
+
 Owner brief (verbatim in ~/.celephais/briefs/brief_qnm_alg_opus_20261119.md):
 independent research into block/tensor structure, exact Einstein-fluid
 eliminations, spherical-limit blocks, frequency-dependence reuse, nonlinear
