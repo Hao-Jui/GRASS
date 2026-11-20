@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-19 — QNM-ALG research lane dispatched (read-only): optimal algorithm for the full-GR QNM solve; no result yet
+
+Owner brief (verbatim in ~/.celephais/briefs/brief_qnm_alg_opus_20261119.md):
+independent research into block/tensor structure, exact Einstein-fluid
+eliminations, spherical-limit blocks, frequency-dependence reuse, nonlinear
+eigenvalue methods, linear-algebra baselines; structure claims to be verified
+on assembled operators. Lane: Opus (design of new numerical algorithms), first
+turn read-only. Production code read-only; only tracked output
+records/qnm/qnm_algorithm_research.md; disposable drivers under the session
+scratchpad qnm_alg/; one job at a time, <= 10 GiB. NOT an implementation
+authorisation. Machine at dispatch: 49 % free, swap 1.48 GB used.
+
+
 ## 2026-11-19 — stage 5 landed (e67a2ca); MPA1_SR fixed-Mb f-mode lane dispatched for the TwoPotential figure
 
 Stage 5 squash-merged as e67a2ca (10 files: test harness, `tests/qnm/potential_qnm_rapid.nml`,
