@@ -202,3 +202,41 @@ two band products).
 - Scope: m = 0 displacement operator. The m = 2 IL operator's poles were not located; its narrow-band decay
   (3.1) is at least as fast. With rotation the IL node poles (2.2) are additional singularities on the real axis
   inside the refused band; the distance to them is the admission margin (0.27-0.30 at stage 5).
+
+### 3.3 Wide-band roots against production Muller [M]
+
+`qnm_struct potential_qnm.nml scan il 1.0 6 2 <model root> 201 1.3 1.31 1 <file>` for the three other roots of
+the 25-sample model (section 3.1), Muller started at the model root (1, 1 +- 1e-3):
+
+| model root (25 samples) | production Muller root | relative gap | Muller evaluations, wall |
+|---|---|---|---|
+| 2.486314207965 + 1.010736e-7 i | 2.486314207772 + 1.010624e-7 i | 7.8e-11 | 8, 26.2 s |
+| 3.573783054115 + 1.982828e-4 i | 3.573783054050 + 1.982827e-4 i | 1.8e-11 | 6, 19.1 s |
+| 4.857828116126 + 2.271456e-8 i | 4.857828117403 + 2.282184e-8 i | 2.6e-10 | 9, 28.1 s |
+
+All four roots of the band are reproduced to 3e-10 or better from 25 real-axis samples and no seed. Production
+needs 6 + 8 + 6 + 9 = 29 evaluations for the same four when it is handed seeds already correct to 1e-10, plus
+whatever locates the seeds (the harness uses a 31-point Cowling scan and a 9-point real scan,
+`tests/qnm/potential_qnm.nml`). Not checked: that the band holds no fifth root of the discrete problem (a
+completeness check needs a closed contour, section 5).
+
+### 3.4 Krylov with a spherical or a frozen preconditioner (M5) [M]
+
+`qnm_struct potential_qnm_rotating.nml gmres il <axis> 8 2 <omega_0>` (201x8, 9.2 s, peak 1.67 GB): right-
+preconditioned GMRES on the first right-hand side of the rotating operator, to 1e-10, preconditioner applied by
+the block LU of section 2.3.
+
+| preconditioner | axis 0.96 (0.257 Omega_K), omega_0 = 1.1434 | axis 0.84 (0.539 Omega_K), omega_0 = 0.5158 |
+|---|---|---|
+| nonrotating operator, same omega | 8 iterations | 11 |
+| same operator at omega_0 (1 + 1e-3) | 3 | 3 |
+| same operator at omega_0 (1 + 1e-2) | 5 | 5 |
+| same operator at omega_0 (1 + 5e-2) | 8 | 7 |
+| same operator at omega_0 (1 + 0.2) | 16 | 12 |
+
+The spherical operator is a strong preconditioner up to at least 0.54 Omega_K, and a factorisation frozen at a
+nearby frequency is a strong one out to 20 % in omega. Neither wins here, by count [P]: every evaluation needs
+nt = 18..45 solutions, each iteration costs a block solve plus a band product per right-hand side (about
+2 x 0.0045 s at 401x8 from section 2.3), so 45 right-hand sides x 4..10 iterations = 1.6..4 s, against 0.63 s to
+refactorise exactly. The many right-hand sides, not the factorisation, set the price once the sweep is used.
+Not measured beyond 0.54 Omega_K, nor at omega on a root of S (A is regular there, section 3.2).
