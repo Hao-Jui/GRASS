@@ -1,5 +1,34 @@
 # Development handoff
 
+## 2026-11-20 — LANDED on dev 83c78b1: survey speed step 2 (degree-6 stop, tail_limit 1e-4); nonrotating 168 -> 107 s, axis 0.80 299 -> 238 s; fewer windows gain little
+
+Squash of lane commit 05d941a (Codex sol, session 01a1fad5, worktree
+qnm_speed, base 243fc5f); merged src/tests identical to the lane tree; 4
+files. Record records/qnm/qnm_survey_degree6.md (full estimator table).
+Lane's [M], 401x8, single thread, machine shared with other projects (walls
+are higher than the quiet-machine 151 / 285 s of step 1).
+| model | roots | max gap/tol | calls floor/coarse/fine/cert | wall s |
+| nonrotating | 6/6 | 0.705 | 40/73/72/7 -> 40/73/12/9 | 167.9 -> 106.6 |
+| axis 0.80 | 32/32 | 0.881 | 60/81/84/36 -> 60/81/30/44 | 298.5 -> 237.6 |
+| unstable nonrotating | 7/7 | 0.534 | 50/95/96/13 -> 50/95/30/16 | 205.1 -> 154.3 |
+| SLy_SRq | 4/4 | 0.982 (marginal) | 40/73/72/4 -> 40/73/12/8 | 142.8 -> 100.8 |
+Node counts, trial sets and floors unchanged; incomplete windows unchanged
+(unstable model keeps its one). Nine QNM rows pass.
+Window-count scan, rule on (default NOT changed, stays 12):
+| windows | nonrotating calls, wall | axis 0.80 calls, wall, incomplete |
+| 12 | 40/73/12/9, 106.6 s | 60/81/30/44, 237.6 s, 0 |
+| 8 | 40/49/18/9, 90.9 s | 60/57/36/56, 232.3 s, 0 |
+| 6 | 40/45/24/13, 97.0 s | 60/45/36/60, 226.0 s, 1 |
+| 4 | 40/33/30/17, 97.0 s | 60/33/36/65, 219.7 s, 1 |
+Fewer windows trade coarse samples for fine samples, certifications and
+bisections: the gain is <= 15 % nonrotating and ~2 % at axis 0.80; below 8
+the rotating survey loses a window. Lane recommends 8; owner decision.
+What is left of the nonrotating 107 s by call count: 40 floor, 73 coarse, 12
+fine, 9 certification = 134 evaluations (~0.65-0.75 s each) plus assembly.
+The floor measurement is now the largest avoidable block (30 %).
+Budget 60 s not met. The dispatcher's "about six pieces, ~50 calls" estimate
+is refuted by the scan.
+
 ## 2026-11-20 — Taylor-moment test: REFUTED as a speed-up. Convergence radius ~0.5-0.9 (complex zeros of det A beside the real axis), cost per window no better than seven true samples
 
 Lane Codex sol (session 01a1fae6), scratch only, record
