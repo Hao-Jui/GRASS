@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-20 — owner: "Fund degree-6 stop. how many pieces do we need"; briefed, queued behind speed step 1 (same files)
+
+Brief ~/.celephais/briefs/brief_qnm_survey_degree6_sol_20261120.md. Design
+(dispatcher): the degree-6 error is today only known after the six fine
+samples; replace it, where decisive, by the free Chebyshev tail of the
+degree-6 fit (`tail_limit` 1e-3, new settings component); otherwise the
+landed degree-12 path. Estimator validated first against the paid E6 on four
+models (bar: never understates by more than 10x). Window-count scan 12/8/6/4
+as measurement; default not changed in the lane.
+Dispatcher estimate [P] from the profile's E6 table (nonrotating): E6 ~
+rho^-6 gives a nearest-singularity distance of ~3.5 from most window centres
+but ~0.72 for [5.008, 5.950]; with degree 6 and bound 0.02 a window needs
+distance/half-width >= 1.22, so ~6 windows with local bisection near omega
+~5.5 should suffice (~45-55 survey calls instead of 152). Not measured.
+
 ## 2026-11-20 — dispatch: grid-error diagnosis and alpha = 0 vs alpha = N identity test (both Codex sol, measurement only)
 
 - Owner: "Fund diagnosis of which grid component limits 401 error". Brief
