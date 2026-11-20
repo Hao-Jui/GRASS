@@ -1,5 +1,31 @@
 # Development handoff
 
+## 2026-11-20 — paper audit (sec:zf m=0 neutral, sec:qr) against dev; owner: update sec:qr after the degree-6 and grid-error work settles
+
+Dispatcher read of ~/ptmp/Manuscript/GRASS/main.tex (4c5ef18) against dev
+243fc5f, at the level of module headers and row definitions (equations not
+re-derived term by term). Paper not edited.
+- main.tex:538-624 (m=0 neutral): reflects axisymmetric_neutral_mod /
+  neutral_constraint_mod (GMRES metric responses, energy matrix, SVD removal
+  of relabelings, R_d = lambda_d, (J+1,K+1) enrichment, tolerance 1e-3).
+  Stale: :381 "lower end of the EOS table" (code: polytropic tail to zero
+  density, eos_mod.f90:143-161). Displacement trials are not defined in the
+  paper (code: Jacobi radial factors x Legendre).
+- main.tex:627-743 (sec:qr): formulation matches the displacement closure
+  (fields, v = s zeta, conservation laws, Euler, Lorenz-gauge Einstein rows,
+  quadratic dependence on s). Not in the paper: the numerical method
+  (displacement trials, block solve, weak-form projection to S(sigma),
+  sampled model + certification, band survey), the unstable side, any
+  measured property. Not production: mode following by displacement overlap
+  (:696; only in tests/qnm/test_m0_rotating_qnm.f90:156-178). No measured
+  support: complex eigenvalues from radiation (:695; computed Im sigma is
+  discretisation-dominated). Stale as implementation: the real radial pencil
+  on the grid (:729-742; radial_qnm_mod removed 68a2a55).
+DEFERRED (owner): sec:qr update. Reopen when the degree-6 lane and the
+grid-error diagnosis are harvested and their follow-ups decided. Owner rulings
+still needed then: :381 wording, :742 keep as analytic remark or drop,
+:695-696 claims.
+
 ## 2026-11-20 — LANDED on dev 1457f5b: survey speed step 1; 401x8 nonrotating 253 s -> 151 s, axis 0.80 427 s -> 285 s, outputs byte-identical
 
 Squash of lane commits 0549759..bbf5131 (Codex sol, session 01a1faaf,
