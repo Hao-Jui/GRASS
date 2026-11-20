@@ -1,5 +1,35 @@
 # Development handoff
 
+## 2026-11-20 — orthogonal radial basis, interim: Gram condition falls from 1e7-1e17 to 6e2-2e10, floors to ~1e-14 nonrotating; lane stopped on two dispatcher bars, ruled to continue
+
+Lane Codex sol xhigh (session 01a1fa47), worktree qnm_alg2 de2c107 on dev
+06c8805, record records/qnm/m0_orthogonal_basis.md (not merged). Lane's [M],
+401x8. Family: r^p sqrt(2(2j+beta+1)) P_j^(0,beta)(2r^2-1), unit norm in
+r^2 dr; radial beta = 2k+3/2, polar beta = 2k+1/2; same span per angular
+index (two-way span error 6.5e-15; 250 unit checks). Added
+`shifted_jacobi_sequence` (nearest body `legendre_sequence`, beta = 0 only).
+| axis | set | cond(G) monomial | cond(G) Jacobi |
+| 1.00 | (5,0) | 2.57e7 | 6.05e2 |
+| 1.00 | (8,0) | 8.64e11 | 1.79e3 |
+| 1.00 | (12,0) | 4.86e16 | 4.32e3 |
+| 1.00 | (16,0) | singular | 7.88e3 |
+| 0.80 | (5,2) | 2.21e11 | 1.09e7 |
+| 0.80 | (7,2) | 2.78e14 | 2.33e8 |
+| 0.80 | (8,2) | 9.87e15 | 9.20e8 |
+| 0.80 | (8,3) | 2.28e17 | 1.86e10 |
+Floors n at omega 0.6, 3.0, 7.1, 10.5 (old -> new): (8,0) nonrotating
+7.8e-13, 1.2e-13, 7.8e-12, 2.2e-8 -> 7.0e-13, 1.7e-14, 2.1e-14, 1.9e-14;
+(12,0) new 7.2e-13, 2.1e-14, 2.1e-14, 2.1e-14; (5,2) axis 0.80 5.1e-10,
+1.3e-14, 1.3e-11, 4.8e-9 -> 4.4e-13, 1.1e-14, 4.7e-12, 3.6e-12; (8,3) axis
+0.80 new 2.8e-10, 2.1e-14, 2.7e-10, 2.6e-11.
+STOP B3: (8,3) cond 1.86e10 vs bar 1e10; its floor at 7.1 is 6.8x the bar
+(3x monomial (5,2)). Ruling (dispatcher): both bars were my estimates with no
+precedent; misses recorded, basis kept; lane continues with root identity,
+test reach, two axis-0.80 surveys (landed defaults; forced (8,2)), IEEE-flag
+check. Rotating conditioning is still 1e7-1e10: flat-weight orthogonality
+does not hold on the oblate star (assumption, not measured).
+Not yet verified: root identity old vs new basis, pins, H3.
+
 ## 2026-11-20 — dispatch: orthogonal radial basis lane (Codex sol xhigh) on dev 06c8805
 
 Brief ~/.celephais/briefs/brief_m0_orthobasis_sol_20261120.md (with rulings on
