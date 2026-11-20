@@ -1,5 +1,60 @@
 # Development handoff
 
+## 2026-11-20 — 401x8 survey robustness (rule R): NOT robust. Passes nonrotating (unstable side, 1.4 Msun model) and axis 0.99; FAILS axis 0.80 (F never certified, 17-18 windows incomplete) and SLy_SR frequency agreement (1.1-3.6 % off the radial pencil)
+
+Lane Codex sol (session 01a1f77f), worktree qnm_alg2 1643c30 (six record-only
+commits on 7e052c7), record records/qnm/qnm_survey_robustness.md (194 lines).
+Lane's [M], not re-run by the dispatcher; scope check: one tracked file. N=1
+K=100 unless stated, coefficient form on, band [0.3, 11.6], single thread,
+peak 3.54 GB. Known answer reproduced from log (152 evaluations, 197.77 s).
+- Trial sets: nonrotating (8,0), nt 9, cond(G) 8.1e11-1.05e12. Rotating:
+  (8,3) 1.3e17-2.3e17 and (8,2) 6.3e15-9.9e15 exceed the 1e15 cutoff; all
+  three rotating models ran (7,2), nt 42, cond(G) 1.8e14-2.8e14.
+- Axis 0.99, e_c 2.0e15: F-H5 all found, shifts -0.28 % to -0.85 %, 17
+  certified roots (11 without a radial partner, none below 2 Omega_e =
+  0.341), one incomplete window [0.30, 0.77]; 187 evaluations, 316 s.
+- Axis 0.80, e_c 2.0e15: 6 certified roots, only H1 (-17.26 %) and H2
+  (-16.83 %) paired; F, H3-H5 not found; 17 incomplete windows; 505
+  evaluations, 845 s. Rerun of the lowest window one bisection deeper: 0
+  roots, 127 evaluations, 200 s; best estimate near the stage-3c F
+  (Re omega 0.6048) is 3.99e-10 at 0.600127 against tolerance 1.69e-10
+  (2.4x). Window [6.89, 7.36] has held-out model error 1.75e-9 yet both
+  candidates fail certification: the model is good, the tolerance is not met.
+- Unstable side, nonrotating, e_c 2.616481053e15 (1 % above the 401 radial
+  neutral root, sigma_F^2 = -2.368e-2): H1-H5 found (+3.6 % to +4.9 % vs the
+  2.0e15 model), F pair +0.15266384 i / -0.15266375 i from the imaginary
+  windows (16 / 14 evaluations) and from the seed (6 each), agreeing to
+  1.9e-11 / 4.9e-11; Lorenz 6.8e-3, F overlap 0.9994. H5 margin 1.8 %
+  (1.179e-8 vs 1.200e-8). No certified root at exterior discretisation zeros.
+- Unstable side, axis 0.80, e_c 2.4829e15: F pair NOT certified (best
+  5.42e-10 at +0.139744 i, 4.26e-10 at -0.139743 i, tolerance 1.69e-10); real
+  band 4 roots, 18 incomplete windows, 499 evaluations, 963 s. The four
+  certified roots carry TT ratio 0.11-0.59 and outer-quarter norm fraction
+  1.000: their identity is unverified.
+- e_c 0.89164e15 (1.40024 Msun): 5/5 pencil references found, gaps <= 6.6e-5
+  relative, two further roots with 5 and 6 nodes, one incomplete window
+  [11.13, 11.60]; 178 evaluations, 210 s.
+- SLy_SR, e_c 2.0e15 (1.98879 Msun, sigma_F^2 = +2.0868, no stiffness
+  warning): 4 roots with 0-3 nodes, no incomplete window, 149 evaluations,
+  181 s; gaps to the radial pencil 3.586 % (F), 1.136 %, 1.152 %, 1.087 %;
+  |Im omega| up to 2.2e-2. The pencil's roughness filter (0.1) rejected all
+  four references (largest second difference at the surface node 200); the
+  pencil also returns 19 negative eigenvalues down to -1.27e14 localised at
+  the surface. Cause of the gaps unverified; either side may be wrong.
+- Cost: 1.15-1.27 s per evaluation nonrotating, 1.58-1.93 s rotating.
+Interpretation (dispatcher, not measured): the tolerance table 4n(omega) was
+calibrated on the nonrotating (8,0) set; the rotating runs use (7,2) with
+cond(G) 300x larger, so the floor is probably higher than the table and
+certification refuses true roots. Falsifier: floor measured at axis 0.80 with
+(7,2) not above ~1e-10 near omega 0.6.
+Lane's proposed rule changes (untested): floor calibrated per model, trial
+set and search direction; for an incomplete F window one degree-4 seeded
+fallback (pencil or continuation seed, overlap >= 0.7); SLy reference filter
+on interior roughness.
+Scope limit: one polytrope family + one table; no rule change tested; roots
+inside flagged windows unknown; 1 min budget not addressed (robust first).
+Reopen speed work only after axis 0.80 and SLy_SR pass.
+
 ## 2026-11-20 — 401x8 band survey to 15 kHz: (8,0) trials + noise-aware rule finds all six radial modes F-H5 (152 evaluations, 197.8 s); larger trial sets are WORSE (Gram conditioning); robustness lane (rotation, unstable side, second model, SLy_SR) dispatched to Codex sol
 
 Lane Codex sol, worktree qnm_alg2 7e052c7, record
