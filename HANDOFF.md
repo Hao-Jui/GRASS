@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-21 — Gama product weights accepted with rulings; executing
+
+- Weights: per-column W_jn = int_0^1 sin((2n-1)theta) l_j(mu) dmu (exact for S of degree <= MDIV-1 for every n),
+  computed by composite Gauss in theta, cached per grid; checked against Beta moments and the closed-form
+  antiderivatives (owner's eqs. 34-36: sin((2n-1)theta) dmu = d{sin(2n theta)/(4n) - sin(2(n-1)theta)/(4(n-1))}).
+  `barycentric_weights` extracted from `barycentric_diff_matrices` and shared with `interp` (no second body).
+- Call-site audit (lane): only the gama projection needs it (`spin_workspace_mod.f90:91,96` ->
+  `spin_integration_mod.f90:257`); omega/even projections and J, T/|W|, mass cross terms are polynomial in mu.
+  COLLOCATION_UNI (D01GAF) has the same unpaired sqrt: out of scope (panels use LEG); reopen if any panel selects UNI.
+- G4 re-pin wave (after the QNM MDIV-41 landing) also moves physical fixtures below MDIV 41 to >= 41 under the owner
+  ruling: static tide (rays = MDIV-1; wall/RSS to report), `fixed_mass.nml`, `test_neutral_dispatch.f90:54`,
+  `test_restart.f90:24`, neutral rejection fixtures if physical. Synthetic unit/refusal grids stay.
+- Expected spherical shifts (lane estimate): M ~2e-5 / 2e-6, R ~4e-6 / 5e-7 at MDIV 21 / 41.
+
+
 ## 2026-11-21 — Dispatched: product-quadrature weights for the gama projection (owner: "Fund γ fix")
 
 - Defect: `weighted_gama_basis = w_mu * sin_2n_1_theta` (`src/theory/spin_workspace_mod.f90:91`): sin((2n-1)theta) =
