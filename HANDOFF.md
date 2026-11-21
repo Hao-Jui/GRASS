@@ -1,5 +1,64 @@
 # Development handoff
 
+## 2026-11-20 — LANDED on dev fd8f2d0: shared perturbation layer + Jacobi m >= 2 trials. DEFECT found: test_displacement_qnm fails in unoptimised builds (Cowling start NaN) since the m=0 Jacobi landing. Quasi-radial block LANDED 015d22a
+
+LAYOUT (Opus lane, commits bacc903..004097a, base be28649; record
+records/perturbation_layout_2.md): trial_functions_mod, stationary_metric_mod,
+f_mode_continuation_mod now in src/perturbation/; one private `radial_family`
+body (trial_functions_mod.f90:150-166) for m=0 radial, m=0 polar and m >= 2
+scalar trials; `shifted_jacobi_sequence` private there (ruling: moving it to
+spectral_hub_mod changes last digits of pinned m=0 results via compiler
+specialisation); m >= 2 files tagged `NONAXISYMMETRIC_TRIAL_BASIS`, untagged
+refused. Lane's [M]: moves + shared body byte-identical on 14 rows; m >= 2
+neutral old vs new: axis ratio 4.5e-13, T/|W| 1.9e-12, continuity <= 2.8e-10;
+surface residual gap 1.4e-9 / 1.6e-8 above the 1e-9 bar, accepted as
+old-basis conditioning noise (rescaling the monomial columns moves it by
+1.8e-9 / 1.6e-8; Jacobi noise 7e-10 / 1.3e-10). cond(G): potential closure
+m=2 (8,1) 1.2e14 -> 12.3, (12,2) 1.4e18 -> 43; neutral m=3 (8,1) 6.9e13 ->
+9.2e5, (12,2) 4.0e17 -> 2.6e9; monomial neutral solves FAIL at (8,1), (8,2),
+(12,2), Jacobi solves all succeed. IL floor at omega 4.858: 4.4e-9 -> 7.8e-16.
+test_qnm_sampled_roots band pins re-pinned (shifts <= 1.5x the old floor).
+Open from the lane: Newtonian lambda noisier in the new basis (7.4e-7 vs
+2.0e-8 relative), unexplained; finite degree range at r/r_e = 1e9 narrower
+for m = 2, 4 (e.g. m=2 (0,16) now refused); archived branch*.nml reference
+chains under records/ are stale-basis inputs; lane says main.tex:401-427,
+493-497 already state this basis (not checked by the dispatcher).
+DEFECT (dispatcher [M]): merge-wave on the merged tree in an UNOPTIMISED
+build (CMAKE_BUILD_TYPE empty): 10 rows pass, test_displacement_qnm fails —
+`DQNM_START ... Cowling root NaN iterations 1`, then every scan NaN. Candidate
+causes tested: (a) the layout merge — refuted, dev without the merge fails
+identically; (b) the 8-window default — refuted, fails with 12 too; (c) build
+type — CONFIRMED: the same merged tree in a Release build (-O3
+-march=native) passes (46.4 s). The lanes build Release, so they never saw
+it; my pre-Jacobi verification (unoptimised) passed. So since 5a17d29 the
+Cowling start of the displacement closure depends on last-digit rounding
+(ZGGEV on the exactly real pencil; DGGEV retry only at real omega,
+displacement_qnm_mod.f90 Cowling block). Not fixed. Reopen: make the Cowling
+start robust (real-QZ at the start, or real arithmetic for the real pencil).
+BLOCK LANDED 015d22a (Codex sol, commits f1521fc..169aa01, record
+records/qnm/quasiradial_block.md): solution_properties calls
+`survey_displacement_background` when `output` is true; results in
+miscellaneous_mod; printed after the Geroch-Hansen block (stdout and
+Cont/properties.dat). Owner label rule: every certified m=0 root below
+15 kHz in ascending frequency, named F, H1, H2, ... by ORDER with (N_e, N_p)
+= nodes of xi^r on the equatorial, polar ray; frequency and imaginary part in
+Hz. Lane [M], 401x8: nonrotating 1.4 Msun 79.7 s (F 1442.5448 Hz, H1
+3954.0299, H2 5914.8482, six roots = direct survey to 3.5e-12); axis 0.80
+245.7 s, 32 roots (the nodeless quasi-radial fundamental is the fifth root,
+"H4 (0,0)" at 779.93 Hz; roots below it are inertial-type); unstable star
+f = 0, Im omega -0.152663752; ST and differential rotation print
+"unavailable". CTest suite 470.98 s -> 2615.64 s because rows ending in a
+final model now run the survey (test_neutral_dispatch 0.9 -> 382 s,
+physical_f_mode_* 5-8 -> 143-275 s); timeouts raised. Trial set chosen
+nonrotating is (5,0) (floor tie), not (8,0). Makefile conflict resolved by
+hand (QNM chain before analysis_mod, src/perturbation paths). Dispatcher [M],
+merged tree, Release build: ten rows pass incl. test_quasiradial_block
+38.8 s, test_displacement_qnm 41.0 s, test_gr_uniform 222.8 s. `make`
+compiles all sources in the new order and fails at link on constantj_mod,
+which the Makefile has never listed (pre-existing, not fixed).
+Owner decisions open: test-suite cost (switch or accept); trial-set
+selection tie; Cowling-start fix; inertial roots in the rotating list.
+
 ## 2026-11-20 — MRcurve no longer sets output = .true. (8372e68); MoI and Love stay in solution_properties
 
 Owner: "MRcurve should not hold output = .true.; fix it. but I_inertia and
