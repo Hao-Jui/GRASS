@@ -1,5 +1,29 @@
 # Development handoff
 
+## 2026-11-21 — Equilibrium donor audit: rotating QNM ladder irregularity is spin drift at fixed axis ratio
+
+- Record `records/qnm/equilibrium_donor_audit.md` (measurement only, scratch `214a538`, N1_K100 e_c 2e15, axis 0.99).
+- [M] spin at fixed axis ratio, SDIV 201/401/801/1601 x MDIV 21: 222.387039 / 221.805742 / 221.772087 /
+  221.765279 Hz; three-point order 4.11 then 2.31 (irregular). Spherical M and R second order.
+- [M] 0.5269 Hz of the 0.6218 Hz spin excess at 201 (vs 1601) comes from the pole-to-equator gamma+rho difference,
+  almost all rho, entering the spin balance at `src/theory/spin_updates_mod.f90:112-117`; upstream field error not
+  located. Largest rho / alpha / frame-dragging errors at the first off-centre node on both rays, extending inward;
+  restricting fine fields to 201 explains 0.42 % of the excess.
+- [M] IL f-mode at 201, one-ingredient donor swaps: Omega alone shifts (Re, Im) by (+7.07e-4, +5.64e-7); full donor
+  (+4.12e-4, +1.14e-6). Compared at common spin the three-grid orders are 2.10 (Re) / 1.92 (Im), vs Re sign
+  reversal and Im 0.623 with native donors. Verdict: the irregular rotating ladder comes from comparing at fixed axis
+  ratio while Omega drifts; QNM ladders on rotating stars should hold Omega (or J) fixed.
+- [M] MDIV 21 -> 41 -> 81 at SDIV 401: spin +1.574945, +0.195989 Hz (angular bias at MDIV 21 about 1.77 Hz, larger
+  than the radial excess); effect on radial order untested.
+- [M] polar ray wet-node count 199 -> 200 between axis 0.99004 and 0.99006; spin second difference +2.36e-4 Hz; a
+  finite jump not resolved (hard matter mask, `src/theory/spin_integration_mod.f90:141`, supported at the crossing,
+  share of the radial error unmeasured).
+- Excluded: stopping tolerance (1e-14 changes spin by -1.7e-10 Hz), frozen-donor regridding (exact), off-node polar
+  interpolation (0.0026 Hz).
+- Not run: re-equilibrated common-spin ladder, higher-MDIV radial ladder, cut-cell equilibrium variant.
+- Next (owner queue): Lorenz-violation audit dispatched as the same session's next turn.
+
+
 ## 2026-11-21 — Displacement Hermite survey: NOT landed, root completeness failed (silent miss on SLy_SRq)
 
 - Lane tree `GRASS.wt/disp_derivative` at `2327e94` (4 commits rebased on `3d3d6b3`: derivatives, Cowling split,
