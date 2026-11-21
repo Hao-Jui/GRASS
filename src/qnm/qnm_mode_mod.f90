@@ -36,6 +36,7 @@ module qnm_mode_mod
     logical :: rational_search = .true.
     integer :: rational_max_level = 2
     real(wp) :: rational_tolerances(2) = [1.e-7_wp, 1.e-9_wp], rational_held_out = 1.e-5_wp
+    integer :: hermite_samples = 9
   end type qnm_survey_settings
 
   type qnm_survey_floor_attempt
@@ -60,6 +61,7 @@ module qnm_mode_mod
     ! windows surveyed by the landed window rule instead.
     integer :: rational_samples = 0, rational_passes = 0, rational_degree = 0
     real(wp) :: rational_gap = huge(1._wp)
+    real(wp) :: loewner_condition = -1._wp, loewner_held_out = -1._wp
     integer, allocatable :: rational_levels(:), fallback_windows(:)
   end type qnm_survey_result
 
@@ -89,6 +91,19 @@ module qnm_mode_mod
       integer, intent(out), optional :: factorizations
     end subroutine survey_evaluate
 
+    ! Full and exact pencils use the survey's frequency convention. Derivatives are with respect to lambda = i omega.
+    ! With no full-pencil request, evaluate only the exact part at zero metric LUs. Leave exact outputs unallocated
+    ! when the pencil has no exact part. An allocated exact part must supply both of its requested derivatives.
+    subroutine survey_split(state, omega, status, factorizations, pencil, pencil_dlambda, pencil_dlambda2, &
+        exact, exact_dlambda, exact_dlambda2)
+      import :: wp
+      class(*), intent(inout) :: state
+      complex(wp), intent(in) :: omega
+      integer, intent(out) :: status, factorizations
+      complex(wp), allocatable, intent(out), optional :: pencil(:,:), pencil_dlambda(:,:), pencil_dlambda2(:,:)
+      complex(wp), allocatable, intent(out), optional :: exact(:,:), exact_dlambda(:,:), exact_dlambda2(:,:)
+    end subroutine survey_split
+
     subroutine survey_nodes(state, vector, nodes)
       import :: wp
       class(*), intent(in) :: state
@@ -114,12 +129,17 @@ module qnm_mode_mod
     type(qnm_survey_settings) :: settings
     class(*), pointer :: closure => null()
     procedure(survey_evaluate), nopass, pointer :: evaluate => null()
+    procedure(survey_split), nopass, pointer :: split => null()
     complex(wp) :: direction = (1._wp, 0._wp)
     type(qnm_survey_floor_attempt), allocatable :: floor_attempts(:)
     integer :: floor_evaluations = 0, floor_factorizations = 0
     integer :: cached = 0, evaluations = 0, factorizations = 0
     type(qnm_survey_sample), allocatable :: cache(:)
   end type qnm_survey_context
+
+  type hermite_model
+    complex(wp), allocatable :: values(:,:,:), derivatives(:,:,:,:), nodes(:), weights(:)
+  end type hermite_model
 
   ! Diagnostics of sampled_qnm_roots: true evaluations (samples and certification), samples, degree of the final
   ! model, held-out error (rules 1, 2: the half-degree model at the samples it did not use, largest Frobenius norm
@@ -134,11 +154,13 @@ module qnm_mode_mod
   type sampled_qnm_report
     integer :: evaluations = 0, samples = 0, degree = 0, passes = 0
     real(wp) :: held_out = huge(1._wp), laurent_ratio = huge(1._wp), laurent_bar = huge(1._wp)
+    real(wp) :: loewner_condition = -1._wp, loewner_held_out = -1._wp
     logical :: chebyshev = .true., converged = .false., rational = .false.
     complex(wp) :: centre = (0._wp, 0._wp), half = (0._wp, 0._wp)
     real(wp), allocatable :: scale(:)
     real(wp), allocatable :: tolerances(:)
     complex(wp), allocatable :: model(:,:,:), coarse_roots(:), support(:), weights(:)
+    complex(wp), allocatable :: guard_roots(:)
     logical, allocatable :: at_floor(:)
     integer, allocatable :: levels(:), fallback(:)
   end type sampled_qnm_report
@@ -457,16 +479,20 @@ contains
     real(wp), intent(in), optional :: band(2)
     real(wp), parameter :: ELLIPSE = 1.1_wp, DISK = 0.9_wp, MOVE = 1.e-8_wp, AGREE = 1.e-10_wp
     type(sampled_qnm_report) :: info
-    complex(wp), allocatable :: samples(:,:,:), candidates(:), previous(:), vector_list(:,:)
+    type(hermite_model), target :: primary_hermite
+    type(hermite_model), pointer :: active_hermite
+    complex(wp), allocatable :: samples(:,:,:), candidates(:), previous(:), vector_list(:,:), hermite_training_nodes(:)
     real(wp), allocatable :: scaled_gram(:,:), window_limits(:,:)
     logical, allocatable :: floor_list(:)
     complex(wp) :: root, t, vector(size(gram,1))
     real(wp) :: stop_tolerance, estimate, cert_tolerance, locality, ellipse_radius, duplicate_tolerance
     real(wp) :: model_norms(0:6), largest_model_norm, window_half
     integer :: nt, d, level, i, j, refusal, cert_calls
-    logical :: floor_rule, at_floor, accepted, matched
+    logical :: floor_rule, at_floor, accepted, matched, has_exact
 
     nt = size(gram,1)
+    nullify(active_hermite)
+    has_exact = .false.
     allocate(roots(0), estimates(0), vector_list(nt,0), floor_list(0))
     status = NEUTRAL_BAD_INPUT
     if (present(sample) .eqv. present(survey)) return
@@ -616,32 +642,47 @@ contains
   contains
 
     ! Turn a sampling slot into a closure call, reusing successful evaluations within this survey direction.
-    subroutine sample_survey_pencil(omega, value, pencil, sample_status, skip_rcond)
+    subroutine sample_survey_pencil(omega, value, pencil, sample_status, skip_rcond, first, second, exact, &
+        exact_first, exact_second)
       complex(wp), intent(in) :: omega
       complex(wp), intent(out) :: value
       complex(wp), allocatable, intent(out) :: pencil(:,:)
       integer, intent(out) :: sample_status
       logical, intent(in) :: skip_rcond
+      complex(wp), allocatable, intent(out), optional :: first(:,:), second(:,:), exact(:,:), exact_first(:,:), exact_second(:,:)
       type(qnm_survey_sample), allocatable :: grown(:)
-      integer :: k, factorizations
+      complex(wp) :: sample_vector(nt), approximation(nt,nt), scaled(nt,nt)
+      real(wp) :: isolation, scale, difference
+      integer :: k, factorizations, model_status
 
       if (.not. present(survey)) then
         call sample(omega, value, pencil, sample_status)
         return
       end if
-      do k = 1, survey%cached
-        if (skip_rcond) then
-          if (abs(survey%cache(k)%omega-omega) > survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega))) cycle
-        else
-          if (.not. survey%cache(k)%condition_checked .or. survey%cache(k)%omega /= omega) cycle
-        end if
-        value = survey%cache(k)%value
-        pencil = survey%cache(k)%pencil
-        sample_status = NEUTRAL_OK
-        return
-      end do
+      if (.not. present(first)) then
+        do k = 1, survey%cached
+          if (skip_rcond) then
+            if (abs(survey%cache(k)%omega-omega) > survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega))) cycle
+          else
+            if (.not. survey%cache(k)%condition_checked .or. survey%cache(k)%omega /= omega) cycle
+          end if
+          value = survey%cache(k)%value
+          pencil = survey%cache(k)%pencil
+          sample_status = NEUTRAL_OK
+          return
+        end do
+      end if
       survey%evaluations = survey%evaluations+1
-      call survey%evaluate(survey%closure, omega, value, pencil, sample_status, skip_rcond, factorizations=factorizations)
+      if (present(first)) then
+        call survey%split(survey%closure, omega, sample_status, factorizations, pencil, first, second, exact, &
+          exact_first, exact_second)
+        if (sample_status == NEUTRAL_OK) then
+          sample_status = NEUTRAL_BAD_INPUT
+          if (valid_pencil(pencil)) call smallest_qnm_eigenvalue(pencil, gram, value, sample_vector, isolation, sample_status)
+        end if
+      else
+        call survey%evaluate(survey%closure, omega, value, pencil, sample_status, skip_rcond, factorizations=factorizations)
+      end if
       survey%factorizations = survey%factorizations+factorizations
       if (sample_status /= NEUTRAL_OK) return
       if (.not. valid_pencil(pencil) .or. .not. all(ieee_is_finite([real(value,wp), aimag(value)]))) then
@@ -658,6 +699,20 @@ contains
         entry%omega = omega; entry%value = value; entry%pencil = pencil
         entry%condition_checked = .not. skip_rcond
       end associate
+      if (associated(active_hermite) .and. .not. skip_rcond) then
+        if (all(abs((omega-info%centre)/info%half-hermite_training_nodes) >= 1.e-12_wp)) then
+          call evaluate_hermite_pencil(omega, approximation, model_status)
+          if (model_status == NEUTRAL_OK) then
+            do k = 1, nt
+              scaled(:,k) = info%scale*pencil(:,k)*info%scale(k)
+            end do
+            scale = sqrt(sum(abs(scaled)**2))
+            difference = sqrt(sum(abs(approximation-scaled)**2))
+            if (scale > tiny(1._wp) .and. ieee_is_finite(difference)) &
+              info%loewner_held_out = max(info%loewner_held_out, difference/scale)
+          end if
+        end if
+      end if
     end subroutine sample_survey_pencil
 
     ! One true sample, diagonally scaled; info counts it.
@@ -871,12 +926,41 @@ contains
       complex(wp), intent(in) :: omega
       complex(wp), intent(out) :: value
       integer, intent(out) :: status
-      complex(wp) :: model_vector(nt)
+      complex(wp) :: model_vector(nt), pencil(nt,nt)
       real(wp) :: isolation
 
-      call smallest_qnm_eigenvalue(barycentric_matrix_value(info%model, info%support, info%weights, &
-        (omega-info%centre)/info%half), scaled_gram, value, model_vector, isolation, status)
+      if (associated(active_hermite)) then
+        call evaluate_hermite_pencil(omega, pencil, status)
+        if (status == NEUTRAL_OK) call smallest_qnm_eigenvalue(pencil, scaled_gram, value, model_vector, isolation, status)
+      else
+        call smallest_qnm_eigenvalue(barycentric_matrix_value(info%model, info%support, info%weights, &
+          (omega-info%centre)/info%half), scaled_gram, value, model_vector, isolation, status)
+      end if
     end subroutine rational_mu
+
+    subroutine evaluate_hermite_pencil(omega, pencil, status)
+      complex(wp), intent(in) :: omega
+      complex(wp), intent(out) :: pencil(:,:)
+      integer, intent(out) :: status
+      complex(wp), allocatable :: exact(:,:)
+      integer :: j, factorizations
+
+      pencil = hermite_matrix_value(active_hermite%values, active_hermite%nodes, active_hermite%weights, &
+        (omega-info%centre)/info%half, active_hermite%derivatives)
+      status = NEUTRAL_BAD_INPUT
+      if (.not. all(ieee_is_finite(real(pencil,wp))) .or. .not. all(ieee_is_finite(aimag(pencil)))) return
+      if (has_exact) then
+        call survey%split(survey%closure, omega, status, factorizations, exact=exact)
+        survey%factorizations = survey%factorizations+factorizations
+        if (status /= NEUTRAL_OK) return
+        status = NEUTRAL_BAD_INPUT
+        if (factorizations /= 0 .or. .not. valid_pencil(exact)) return
+        do j = 1, nt
+          pencil(:,j) = pencil(:,j)+info%scale*exact(:,j)*info%scale(j)
+        end do
+      end if
+      status = NEUTRAL_OK
+    end subroutine evaluate_hermite_pencil
 
     ! Muller on the model; ok when it converges within 1e-3 |half| (rule 4: of the window half-width) of the start.
     subroutine polish(omega, ok)
@@ -1012,6 +1096,116 @@ contains
       end do
     end function roots_match
 
+    subroutine hermite_band(proposals, fallback)
+      complex(wp), allocatable, intent(out) :: proposals(:)
+      logical, intent(out) :: fallback(:)
+      type(hermite_model), target :: guard
+      complex(wp), allocatable :: pencil(:,:), first(:,:), second(:,:), exact(:,:), exact_first(:,:), exact_second(:,:)
+      complex(wp), allocatable :: matrices(:,:,:), derivatives(:,:,:,:)
+      real(wp), allocatable :: nodes(:), residuals(:)
+      integer, allocatable :: support(:)
+      complex(wp) :: omega, value, dlambda_dt
+      real(wp) :: guard_condition
+      integer :: k, j, samples
+
+      samples = survey%settings%hermite_samples
+      fallback = .false.
+      info%passes = 1
+      allocate(nodes(samples), matrices(nt,nt,samples), derivatives(nt,nt,samples,2))
+      call chebyshev_lobatto_points(samples, nodes)
+      nodes = 1._wp-2._wp*nodes
+      hermite_training_nodes = cmplx(nodes, 0._wp, wp)
+      dlambda_dt = ii*info%half
+      do k = 1, samples
+        omega = info%centre+info%half*nodes(k)
+        info%samples = info%samples+1
+        call sample_survey_pencil(omega, value, pencil, status, .true., first, second, exact, exact_first, exact_second)
+        if (status /= NEUTRAL_OK) return
+        status = NEUTRAL_BAD_INPUT
+        if (.not. valid_pencil(first) .or. .not. valid_pencil(second)) return
+        if (k == 1) has_exact = allocated(exact)
+        if (allocated(exact) .neqv. has_exact) return
+        if (has_exact) then
+          if (.not. valid_pencil(exact) .or. .not. valid_pencil(exact_first) .or. .not. valid_pencil(exact_second)) return
+          pencil = pencil-exact; first = first-exact_first; second = second-exact_second
+        end if
+        do j = 1, nt
+          matrices(:,j,k) = info%scale*pencil(:,j)*info%scale(j)
+          derivatives(:,j,k,1) = dlambda_dt*(info%scale*first(:,j)*info%scale(j))
+          derivatives(:,j,k,2) = dlambda_dt**2*(info%scale*second(:,j)*info%scale(j))
+        end do
+      end do
+
+      call aaa_fit(nodes, matrices, 1.e-13_wp, min(samples-1,14), support, primary_hermite%weights, residuals, status, &
+        derivatives, info%loewner_condition)
+      if (status /= NEUTRAL_OK) return
+      info%held_out = maxval(residuals)
+      info%degree = size(support)
+      if (info%held_out > survey%settings%rational_held_out) then
+        status = NEUTRAL_BRANCH_LOST
+        return
+      end if
+      primary_hermite%nodes = cmplx(nodes(support), 0._wp, wp)
+      primary_hermite%values = matrices(:,:,support)
+      primary_hermite%derivatives = derivatives(:,:,support,:)
+      active_hermite => primary_hermite
+      call scan_hermite_model(.false., proposals, fallback)
+
+      call aaa_fit(nodes, matrices, 1.e-13_wp, min(samples-1,14), support, guard%weights, residuals, status, &
+        derivatives(:,:,:,:1), guard_condition)
+      if (status /= NEUTRAL_OK) return
+      guard%nodes = cmplx(nodes(support), 0._wp, wp)
+      guard%values = matrices(:,:,support)
+      guard%derivatives = derivatives(:,:,support,:1)
+      active_hermite => guard
+      call scan_hermite_model(.true., info%guard_roots, fallback)
+      active_hermite => primary_hermite
+    end subroutine hermite_band
+
+    subroutine scan_hermite_model(staggered, proposals, fallback)
+      logical, intent(in) :: staggered
+      complex(wp), allocatable, intent(out) :: proposals(:)
+      logical, intent(inout) :: fallback(:)
+      integer, parameter :: intervals = 399
+      real(wp) :: mesh(0:intervals+1), magnitude(0:intervals+1), spacing, offset, delta
+      complex(wp) :: seed, value, candidate
+      integer :: k, last, sample_status, iterations, window
+
+      offset = merge(0.5_wp, 0._wp, staggered)
+      last = intervals+merge(1, 0, staggered)
+      spacing = (band(2)-band(1))/intervals
+      delta = 0.25_wp*spacing
+      allocate(proposals(0))
+      do k = 0, last
+        mesh(k) = min(band(2), max(band(1), band(1)+spacing*(k-offset)))
+        seed = cmplx(mesh(k), 0._wp, wp)
+        call rational_mu(seed, value, sample_status)
+        magnitude(k) = huge(1._wp)
+        window = window_index(seed, band(1), band(2), size(fallback))
+        if (sample_status == NEUTRAL_OK) then
+          magnitude(k) = abs(value)
+        else
+          fallback(window) = .true.
+        end if
+      end do
+      do k = 1, last-1
+        if (magnitude(k) > magnitude(k-1) .or. magnitude(k) > magnitude(k+1)) cycle
+        seed = cmplx(mesh(k), 0._wp, wp)
+        window = window_index(seed, band(1), band(2), size(fallback))
+        if (magnitude(k) == huge(1._wp)) cycle
+        call muller_qnm_root(rational_mu, [seed-delta, seed, seed+delta], 1.e-12_wp, 12, &
+          candidate, value, iterations, sample_status, stagnation=.true.)
+        if (sample_status /= NEUTRAL_OK) then
+          if (sample_status == NEUTRAL_BAD_INPUT .or. sample_status == NEUTRAL_LINEAR_FAILURE) fallback(window) = .true.
+          cycle
+        end if
+        if (abs(value) >= 1.e-2_wp) cycle
+        if (real(candidate,wp) < band(1) .or. real(candidate,wp) > band(2)) cycle
+        if (any(abs(candidate-proposals) <= duplicate_tolerance*abs(candidate))) cycle
+        proposals = [proposals, candidate]
+      end do
+    end subroutine scan_hermite_model
+
     ! Rule 4 (records/qnm/qnm_rational_design.md). Window k of the band survey contributes its degree-d Lobatto nodes
     ! (expression and cache of segment_samples) by level: 0 has j = 0, d/2, d; 1 adds d/3, 2d/3; 2 has all. Each pass
     ! splits the samples, sorted by frequency, into interleaved halves fitted by aaa_fit to rational_tolerances(1).
@@ -1049,141 +1243,148 @@ contains
         halves(k) = halves(k)*survey%direction
       end do
       window_half = 0.5_wp*(band(2)-band(1))/windows
-      match_radius = survey%settings%match_fraction*window_half
-      call chebyshev_lobatto_points(d+1, x_coarse)
-      call chebyshev_lobatto_points(2*d+1, x_fine)
-      window_level = start; fallback = .false.; n_x = 0; accepted_fit = .false.
-      status = NEUTRAL_OK
-      do pass = 1, windows*(max_level-start+1)+1
-        info%passes = pass
-        do k = 1, windows
-          do j = 0, d
-            if (window_level(k) < 2 .and. mod(j, d/2) /= 0 .and. (window_level(k) == 0 .or. mod(j, d/3) /= 0)) cycle
-            node = centres(k)+halves(k)*(2._wp*x_coarse(d+1-j)-1._wp)
-            near = survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(node))
-            if (any(abs(omega_x(:n_x)-node) <= near)) cycle
-            n_x = n_x+1
-            omega_x(n_x) = node
-            t_x(n_x) = real((node-info%centre)/info%half, wp)
-            call take_sample(node, samples_x(:,:,n_x))
-            if (status /= NEUTRAL_OK) return
-          end do
-        end do
-        if (allocated(order)) deallocate(order, remaining)
-        allocate(order(n_x), remaining(n_x))
-        remaining = .true.
-        do i = 1, n_x
-          order(i) = minloc(real(omega_x(:n_x), wp), dim=1, mask=remaining)
-          remaining(order(i)) = .false.
-        end do
-        scale = 0._wp
-        do i = 1, n_x
-          scale = max(scale, sqrt(sum(abs(samples_x(:,:,i))**2)))
-        end do
-        flagged = .false.
-        call aaa_fit(t_x(order(1:n_x:2)), samples_x(:,:,order(1:n_x:2)), survey%settings%rational_tolerances(1), &
-          (n_x+1)/2-1, support, weights_a, residuals, fit_status)
-        if (fit_status == NEUTRAL_OK) then
-          values_a = samples_x(:,:,order(2*support-1)); nodes_a = cmplx(t_x(order(2*support-1)), 0._wp, wp)
-          call aaa_fit(t_x(order(2:n_x:2)), samples_x(:,:,order(2:n_x:2)), survey%settings%rational_tolerances(1), &
-            n_x/2-1, support, weights_b, residuals, fit_status)
-        end if
-        if (fit_status == NEUTRAL_LINEAR_FAILURE) then
-          status = fit_status
-          return
-        end if
-        if (fit_status /= NEUTRAL_OK) then
-          flagged = .not. fallback
-        else
-          values_b = samples_x(:,:,order(2*support)); nodes_b = cmplx(t_x(order(2*support)), 0._wp, wp)
-          held_out = 0._wp
-          do i = 1, n_x
-            j = order(i)
-            if (mod(i, 2) == 1) then
-              error = sqrt(sum(abs(barycentric_matrix_value(values_b, nodes_b, weights_b, cmplx(t_x(j), 0._wp, wp))- &
-                samples_x(:,:,j))**2))/scale
-            else
-              error = sqrt(sum(abs(barycentric_matrix_value(values_a, nodes_a, weights_a, cmplx(t_x(j), 0._wp, wp))- &
-                samples_x(:,:,j))**2))/scale
-            end if
-            near = survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega_x(j)))
-            where (real(omega_x(j), wp) >= window_limits(1,:)-near .and. real(omega_x(j), wp) <= window_limits(2,:)+near) &
-              held_out = max(held_out, error)
-          end do
-          disagreement = 0._wp
+      if (associated(survey%split)) then
+        call hermite_band(roots_f, fallback)
+        if (status /= NEUTRAL_OK) return
+        window_level = 0
+        accepted_fit = .true.
+      else
+        match_radius = survey%settings%match_fraction*window_half
+        call chebyshev_lobatto_points(d+1, x_coarse)
+        call chebyshev_lobatto_points(2*d+1, x_fine)
+        window_level = start; fallback = .false.; n_x = 0; accepted_fit = .false.
+        status = NEUTRAL_OK
+        do pass = 1, windows*(max_level-start+1)+1
+          info%passes = pass
           do k = 1, windows
-            do j = 1, 2*d-1
-              if (window_level(k) >= 2) then
-                if (mod(j, 2) == 0) cycle
-                node = centres(k)+halves(k)*(2._wp*x_fine(2*d+1-j)-1._wp)
-              else
-                if (j > d .or. mod(j, d/2) == 0 .or. ((mod(j, d/3) == 0) .eqv. (window_level(k) == 1))) cycle
-                node = centres(k)+halves(k)*(2._wp*x_coarse(d+1-j)-1._wp)
-              end if
-              disagreement(k) = max(disagreement(k), sqrt(sum(abs(barycentric_matrix_value(values_a, nodes_a, &
-                weights_a, (node-info%centre)/info%half)-barycentric_matrix_value(values_b, nodes_b, weights_b, &
-                (node-info%centre)/info%half))**2))/scale)
+            do j = 0, d
+              if (window_level(k) < 2 .and. mod(j, d/2) /= 0 .and. (window_level(k) == 0 .or. mod(j, d/3) /= 0)) cycle
+              node = centres(k)+halves(k)*(2._wp*x_coarse(d+1-j)-1._wp)
+              near = survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(node))
+              if (any(abs(omega_x(:n_x)-node) <= near)) cycle
+              n_x = n_x+1
+              omega_x(n_x) = node
+              t_x(n_x) = real((node-info%centre)/info%half, wp)
+              call take_sample(node, samples_x(:,:,n_x))
+              if (status /= NEUTRAL_OK) return
             end do
           end do
-          info%model = values_a; info%support = nodes_a; info%weights = weights_a
-          call model_roots(4)
-          if (status /= NEUTRAL_OK) return
-          call polish_all()
-          roots_a = candidates
-          info%model = values_b; info%support = nodes_b; info%weights = weights_b
-          call model_roots(4)
-          if (status /= NEUTRAL_OK) return
-          call polish_all()
-          roots_b = candidates
-          do k = 1, windows
-            flagged(k) = max(held_out(k), disagreement(k)) > survey%settings%rational_held_out .or. .not. &
-              roots_match(pack(roots_a, window_index(roots_a, band(1), band(2), windows) == k), &
-              pack(roots_b, window_index(roots_b, band(1), band(2), windows) == k), match_radius)
+          if (allocated(order)) deallocate(order, remaining)
+          allocate(order(n_x), remaining(n_x))
+          remaining = .true.
+          do i = 1, n_x
+            order(i) = minloc(real(omega_x(:n_x), wp), dim=1, mask=remaining)
+            remaining(order(i)) = .false.
           end do
-          flagged = flagged .and. .not. fallback
-          if (.not. any(flagged)) then
-            call aaa_fit(t_x(order), samples_x(:,:,order), survey%settings%rational_tolerances(2), n_x-2, support, &
-              info%weights, residuals, fit_status)
-            if (fit_status == NEUTRAL_LINEAR_FAILURE) then
-              status = fit_status
-              return
-            end if
-            if (fit_status /= NEUTRAL_OK) then
-              flagged = .not. fallback
-            else
-              info%model = samples_x(:,:,order(support)); info%support = cmplx(t_x(order(support)), 0._wp, wp)
-              info%degree = size(support); info%held_out = maxval(residuals)
-              call model_roots(4)
-              if (status /= NEUTRAL_OK) return
-              call polish_all()
-              roots_f = candidates
-              do i = 1, n_x
-                if (residuals(i) <= survey%settings%rational_tolerances(2)) cycle
-                j = order(i)
-                near = survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega_x(j)))
-                where (real(omega_x(j), wp) >= window_limits(1,:)-near .and. &
-                  real(omega_x(j), wp) <= window_limits(2,:)+near) flagged = .true.
+          scale = 0._wp
+          do i = 1, n_x
+            scale = max(scale, sqrt(sum(abs(samples_x(:,:,i))**2)))
+          end do
+          flagged = .false.
+          call aaa_fit(t_x(order(1:n_x:2)), samples_x(:,:,order(1:n_x:2)), survey%settings%rational_tolerances(1), &
+            (n_x+1)/2-1, support, weights_a, residuals, fit_status)
+          if (fit_status == NEUTRAL_OK) then
+            values_a = samples_x(:,:,order(2*support-1)); nodes_a = cmplx(t_x(order(2*support-1)), 0._wp, wp)
+            call aaa_fit(t_x(order(2:n_x:2)), samples_x(:,:,order(2:n_x:2)), survey%settings%rational_tolerances(1), &
+              n_x/2-1, support, weights_b, residuals, fit_status)
+          end if
+          if (fit_status == NEUTRAL_LINEAR_FAILURE) then
+            status = fit_status
+            return
+          end if
+          if (fit_status /= NEUTRAL_OK) then
+            flagged = .not. fallback
+          else
+            values_b = samples_x(:,:,order(2*support)); nodes_b = cmplx(t_x(order(2*support)), 0._wp, wp)
+            held_out = 0._wp
+            do i = 1, n_x
+              j = order(i)
+              if (mod(i, 2) == 1) then
+                error = sqrt(sum(abs(barycentric_matrix_value(values_b, nodes_b, weights_b, cmplx(t_x(j), 0._wp, wp))- &
+                  samples_x(:,:,j))**2))/scale
+              else
+                error = sqrt(sum(abs(barycentric_matrix_value(values_a, nodes_a, weights_a, cmplx(t_x(j), 0._wp, wp))- &
+                  samples_x(:,:,j))**2))/scale
+              end if
+              near = survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega_x(j)))
+              where (real(omega_x(j), wp) >= window_limits(1,:)-near .and. real(omega_x(j), wp) <= window_limits(2,:)+near) &
+                held_out = max(held_out, error)
+            end do
+            disagreement = 0._wp
+            do k = 1, windows
+              do j = 1, 2*d-1
+                if (window_level(k) >= 2) then
+                  if (mod(j, 2) == 0) cycle
+                  node = centres(k)+halves(k)*(2._wp*x_fine(2*d+1-j)-1._wp)
+                else
+                  if (j > d .or. mod(j, d/2) == 0 .or. ((mod(j, d/3) == 0) .eqv. (window_level(k) == 1))) cycle
+                  node = centres(k)+halves(k)*(2._wp*x_coarse(d+1-j)-1._wp)
+                end if
+                disagreement(k) = max(disagreement(k), sqrt(sum(abs(barycentric_matrix_value(values_a, nodes_a, &
+                  weights_a, (node-info%centre)/info%half)-barycentric_matrix_value(values_b, nodes_b, weights_b, &
+                  (node-info%centre)/info%half))**2))/scale)
               end do
-              do k = 1, windows
-                flagged(k) = flagged(k) .or. .not. &
-                  roots_match(pack(roots_f, window_index(roots_f, band(1), band(2), windows) == k), &
-                  pack(roots_a, window_index(roots_a, band(1), band(2), windows) == k), match_radius) .or. .not. &
-                  roots_match(pack(roots_f, window_index(roots_f, band(1), band(2), windows) == k), &
-                  pack(roots_b, window_index(roots_b, band(1), band(2), windows) == k), match_radius)
-              end do
-              flagged = flagged .and. .not. fallback
-              accepted_fit = .not. any(flagged)
-              if (accepted_fit) exit
+            end do
+            info%model = values_a; info%support = nodes_a; info%weights = weights_a
+            call model_roots(4)
+            if (status /= NEUTRAL_OK) return
+            call polish_all()
+            roots_a = candidates
+            info%model = values_b; info%support = nodes_b; info%weights = weights_b
+            call model_roots(4)
+            if (status /= NEUTRAL_OK) return
+            call polish_all()
+            roots_b = candidates
+            do k = 1, windows
+              flagged(k) = max(held_out(k), disagreement(k)) > survey%settings%rational_held_out .or. .not. &
+                roots_match(pack(roots_a, window_index(roots_a, band(1), band(2), windows) == k), &
+                pack(roots_b, window_index(roots_b, band(1), band(2), windows) == k), match_radius)
+            end do
+            flagged = flagged .and. .not. fallback
+            if (.not. any(flagged)) then
+              call aaa_fit(t_x(order), samples_x(:,:,order), survey%settings%rational_tolerances(2), n_x-2, support, &
+                info%weights, residuals, fit_status)
+              if (fit_status == NEUTRAL_LINEAR_FAILURE) then
+                status = fit_status
+                return
+              end if
+              if (fit_status /= NEUTRAL_OK) then
+                flagged = .not. fallback
+              else
+                info%model = samples_x(:,:,order(support)); info%support = cmplx(t_x(order(support)), 0._wp, wp)
+                info%degree = size(support); info%held_out = maxval(residuals)
+                call model_roots(4)
+                if (status /= NEUTRAL_OK) return
+                call polish_all()
+                roots_f = candidates
+                do i = 1, n_x
+                  if (residuals(i) <= survey%settings%rational_tolerances(2)) cycle
+                  j = order(i)
+                  near = survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega_x(j)))
+                  where (real(omega_x(j), wp) >= window_limits(1,:)-near .and. &
+                    real(omega_x(j), wp) <= window_limits(2,:)+near) flagged = .true.
+                end do
+                do k = 1, windows
+                  flagged(k) = flagged(k) .or. .not. &
+                    roots_match(pack(roots_f, window_index(roots_f, band(1), band(2), windows) == k), &
+                    pack(roots_a, window_index(roots_a, band(1), band(2), windows) == k), match_radius) .or. .not. &
+                    roots_match(pack(roots_f, window_index(roots_f, band(1), band(2), windows) == k), &
+                    pack(roots_b, window_index(roots_b, band(1), band(2), windows) == k), match_radius)
+                end do
+                flagged = flagged .and. .not. fallback
+                accepted_fit = .not. any(flagged)
+                if (accepted_fit) exit
+              end if
             end if
           end if
-        end if
-        where (flagged .and. window_level < max_level)
-          window_level = window_level+1
-        elsewhere (flagged)
-          fallback = .true.
-        end where
-        if (all(fallback)) exit
-      end do
+          where (flagged .and. window_level < max_level)
+            window_level = window_level+1
+          elsewhere (flagged)
+            fallback = .true.
+          end where
+          if (all(fallback)) exit
+        end do
+      end if
       info%levels = window_level
       if (.not. (accepted_fit .or. all(fallback))) then
         status = NEUTRAL_BRANCH_LOST
@@ -1217,7 +1418,7 @@ contains
   ! prepare installs a trial set in state. evaluate returns its unscaled eigenvalue and pencil on success.
   ! Counts record actual closure calls, including failed calls and excluding cache hits.
   subroutine survey_qnm_band(state, prepare, evaluate, count_nodes, rotating, settings, band, result, ray_limits, &
-      rays_if_no_nodeless, resolve_lower)
+      rays_if_no_nodeless, resolve_lower, split)
     class(*), target, intent(inout) :: state
     procedure(survey_prepare) :: prepare
     procedure(survey_evaluate) :: evaluate
@@ -1229,12 +1430,13 @@ contains
     real(wp), intent(in), optional :: ray_limits(2)
     logical, intent(in), optional :: rays_if_no_nodeless
     procedure(survey_band_lower), optional :: resolve_lower
+    procedure(survey_split), optional :: split
     type(qnm_survey_context) :: context
     type(sampled_qnm_report) :: band_report
     integer, allocatable :: trial_sets(:,:)
     real(wp), allocatable :: gram(:,:), band_estimates(:)
     complex(wp), allocatable :: band_roots(:), band_vectors(:,:)
-    logical, allocatable :: remaining(:)
+    logical, allocatable :: remaining(:), missing(:)
     real(wp) :: condition, lo, hi, active_band(2)
     integer :: k, j, trial_status, first_root, selected, candidates, ray, band_status
     logical :: search_rays
@@ -1259,6 +1461,9 @@ contains
     if (any(settings%rational_tolerances <= 0._wp) .or. settings%rational_held_out <= 0._wp .or. &
         settings%rational_max_level < 0 .or. settings%rational_max_level > 2) return
     if (settings%rational_search .and. mod(settings%degrees(1),6) /= 0) return
+    if (present(split)) then
+      if (settings%hermite_samples < 3) return
+    end if
     if (settings%gram_cutoff <= 0._wp .or. settings%stencil_shift <= 0._wp .or. settings%tolerance_min <= 0._wp .or. &
         settings%floor_factor < 0._wp .or. settings%held_out_limit < 0._wp .or. settings%match_fraction < 0._wp .or. &
         settings%locality_fraction <= 0._wp .or. settings%window_ellipse <= 1._wp .or. &
@@ -1275,6 +1480,7 @@ contains
     end if
     context%closure => state
     context%evaluate => evaluate
+    if (present(split)) context%split => split
     context%settings = settings
     selected = 0
     result%status = NEUTRAL_DEGENERATE
@@ -1314,6 +1520,8 @@ contains
       result%rational_passes = band_report%passes
       result%rational_degree = band_report%degree
       result%rational_gap = band_report%held_out
+      result%loewner_condition = band_report%loewner_condition
+      result%loewner_held_out = band_report%loewner_held_out
       if (allocated(band_report%levels)) result%rational_levels = band_report%levels
       result%fallback_windows = [(k, k = 1, settings%windows)]
       if (band_status == NEUTRAL_OK) result%fallback_windows = band_report%fallback
@@ -1332,6 +1540,30 @@ contains
         call append_roots(band_roots(j:j), band_estimates(j:j), band_report%tolerances(j:j), band_vectors(:,j:j))
       end do
     end do
+    if (allocated(band_report%guard_roots)) then
+      allocate(missing(settings%windows))
+      missing = .false.
+      remaining = spread(.true., 1, size(result%roots))
+      do k = 1, size(band_report%guard_roots)
+        associate(candidate => band_report%guard_roots(k))
+          j = minloc(abs(result%roots-candidate), dim=1, mask=remaining)
+          if (j > 0) then
+            if (abs(result%roots(j)-candidate) <= settings%match_fraction*(active_band(2)-active_band(1))/ &
+                (2*settings%windows)) then
+              remaining(j) = .false.
+              cycle
+            end if
+          end if
+          missing(window_index(candidate, active_band(1), active_band(2), settings%windows)) = .true.
+        end associate
+      end do
+      do k = 1, settings%windows
+        if (.not. missing(k)) cycle
+        lo = active_band(1)+(active_band(2)-active_band(1))*real(k-1,wp)/settings%windows
+        hi = active_band(1)+(active_band(2)-active_band(1))*real(k,wp)/settings%windows
+        call mark_incomplete([lo, hi])
+      end do
+    end if
     search_rays = present(ray_limits)
     if (present(rays_if_no_nodeless)) then
       if (rays_if_no_nodeless) search_rays = search_rays .and. .not. any(all(result%node_counts == 0, dim=1) .and. &
@@ -1385,11 +1617,17 @@ contains
           call survey_window([midpoint, limits(2)], depth+1)
           return
         end if
-        result%incomplete_windows = reshape([result%incomplete_windows, context%direction*limits], &
-          [2, size(result%incomplete_windows,2)+1])
+        call mark_incomplete(limits)
       end if
       if (size(roots) > 0) call append_roots(roots, estimates, segment%tolerances, vectors)
     end subroutine survey_window
+
+    subroutine mark_incomplete(limits)
+      real(wp), intent(in) :: limits(2)
+
+      result%incomplete_windows = reshape([result%incomplete_windows, context%direction*limits], &
+        [2, size(result%incomplete_windows,2)+1])
+    end subroutine mark_incomplete
 
     ! Append certified roots and their node counts, dropping duplicates of a root of this direction.
     subroutine append_roots(roots, estimates, tolerances, vectors)
@@ -1503,15 +1741,16 @@ contains
     b(last+1:,last+1:) = merge(2._wp, 1._wp, chebyshev)*coefficients(:,:,d)
   end subroutine polynomial_pencil
 
-  ! Value at t of the barycentric form sum_j weights(j) values(:,:,j)/(t-nodes(j)) over sum_j weights(j)/(t-nodes(j));
-  ! values(:,:,j) at nodes(j).
-  pure function barycentric_matrix_value(values, nodes, weights, t) result(value)
+  ! Value of the simple-pole barycentric form. A confluent fit can add its derivative terms to the numerator.
+  pure function barycentric_matrix_value(values, nodes, weights, t, correction) result(value)
     complex(wp), intent(in) :: values(:,:,:), nodes(:), weights(:), t
+    complex(wp), intent(in), optional :: correction(:,:)
     complex(wp) :: value(size(values,1),size(values,2))
     complex(wp) :: kernel, denominator
     integer :: j
 
     value = (0._wp, 0._wp); denominator = (0._wp, 0._wp)
+    if (present(correction)) value = correction
     do j = 1, size(nodes)
       if (t == nodes(j)) then
         value = values(:,:,j)
@@ -1523,6 +1762,33 @@ contains
     end do
     value = value/denominator
   end function barycentric_matrix_value
+
+  ! At the evaluation point, absorb the repeated poles into the weights of the value terms.
+  pure function hermite_matrix_value(values, nodes, weights, t, derivatives) result(value)
+    complex(wp), intent(in) :: values(:,:,:), nodes(:), weights(:), t, derivatives(:,:,:,:)
+    complex(wp) :: value(size(values,1),size(values,2)), correction(size(values,1),size(values,2))
+    complex(wp) :: effective_weights(size(nodes)), inverse, first_kernel, second_kernel
+    integer :: j, m
+
+    correction = (0._wp, 0._wp)
+    m = size(nodes)
+    do j = 1, m
+      if (abs(t-nodes(j)) < 1.e-12_wp) then
+        value = values(:,:,j)
+        return
+      end if
+      inverse = 1._wp/(t-nodes(j))
+      first_kernel = weights(m+j)
+      if (size(derivatives,4) == 2) then
+        second_kernel = inverse*weights(2*m+j)
+        first_kernel = first_kernel+second_kernel
+        correction = correction+0.5_wp*second_kernel*derivatives(:,:,j,2)
+      end if
+      effective_weights(j) = weights(j)+inverse*first_kernel
+      correction = correction+(inverse*first_kernel)*derivatives(:,:,j,1)
+    end do
+    value = barycentric_matrix_value(values, nodes, effective_weights, t, correction)
+  end function hermite_matrix_value
 
   ! Finite zeros t of det N(t), N(t) = sum_j weights(j) values(:,:,j)/(t-nodes(j)), by the shift-invert reduction of
   ! order n(m-1): with d_j = 1/(nodes(j)-shift), K_j = weights(j) d_j values(:,:,j) and C = sum_j K_j = -N(shift),
@@ -1576,9 +1842,11 @@ contains
   ! their largest Frobenius norm, are compressed to min(n^2, N) rows (zgesvd; unitary across entries). From their mean,
   ! the sample of largest residual joins the support while a residual exceeds tolerance and the support has fewer
   ! than cap nodes (at most N-1); the weights are the smallest right singular vector of the Loewner matrix (zgesvd).
+  ! With jets, seed both endpoints and retain the support with the smallest training residual. The SVD acts on
+  ! column-equilibrated rows for the value and each derivative, which need the full entries of all jets.
   ! residuals: relative residual per sample, zero on the support. status: NEUTRAL_DEGENERATE when cap < 1 or the
   ! samples vanish, NEUTRAL_LINEAR_FAILURE on a zgesvd failure.
-  subroutine aaa_fit(t, samples, tolerance, cap, support, weights, residuals, status)
+  subroutine aaa_fit(t, samples, tolerance, cap, support, weights, residuals, status, derivatives, condition)
     real(wp), intent(in) :: t(:), tolerance
     complex(wp), intent(in) :: samples(:,:,:)
     integer, intent(in) :: cap
@@ -1586,37 +1854,56 @@ contains
     complex(wp), allocatable, intent(out) :: weights(:)
     real(wp), allocatable, intent(out) :: residuals(:)
     integer, intent(out) :: status
+    complex(wp), intent(in), optional :: derivatives(:,:,:,:)
+    real(wp), intent(out), optional :: condition
     complex(wp), allocatable :: data(:,:), compressed(:,:), approximation(:,:), loewner(:,:), vt(:,:), work(:)
     complex(wp), allocatable :: support_values(:,:,:), support_nodes(:)
+    complex(wp), allocatable :: jets(:,:,:,:), best_weights(:)
     complex(wp) :: unused(1,1), query(1)
-    real(wp), allocatable :: sigma(:), rwork(:)
-    real(wp) :: largest
-    integer :: n, entries, rank, m, i, j, best, row, info
-    logical :: on_support(size(t))
+    real(wp), allocatable :: sigma(:), rwork(:), best_residuals(:)
+    integer, allocatable :: best_support(:)
+    real(wp) :: largest, current_condition, best_condition, best_gap, gap
+    integer :: n, entries, rank, m, i, j, best, row, info, multiplicity, limit
+    logical :: on_support(size(t)), confluent
 
     n = size(t); entries = size(samples,1)*size(samples,2); rank = min(entries, n)
     allocate(support(0), weights(0), residuals(n))
     residuals = huge(1._wp)
     status = NEUTRAL_DEGENERATE
     if (cap < 1 .or. n < 2) return
+    confluent = present(derivatives)
+    if (present(condition)) condition = -1._wp
+    limit = min(cap, n-1)
     data = reshape(samples, [entries, n])
     largest = 0._wp
     do i = 1, n
       largest = max(largest, sqrt(sum(abs(data(:,i))**2)))
     end do
     if (.not. (largest > 0._wp .and. ieee_is_finite(largest))) return
-    data = data/largest
     status = NEUTRAL_LINEAR_FAILURE
-    allocate(sigma(rank), vt(rank,n), rwork(5*rank))
-    call zgesvd('N', 'S', entries, n, data, entries, sigma, unused, 1, vt, rank, query, -1, rwork, info)
-    if (info /= 0) return
-    allocate(work(max(1, int(real(query(1), wp)))))
-    call zgesvd('N', 'S', entries, n, data, entries, sigma, unused, 1, vt, rank, work, size(work), rwork, info)
-    if (info /= 0) return
-    allocate(compressed(rank,n), approximation(rank,n))
-    do i = 1, n
-      compressed(:,i) = sigma*vt(:,i)
-    end do
+    if (confluent) then
+      multiplicity = 1+size(derivatives,4)
+      if (limit < 2 .or. multiplicity < 2 .or. multiplicity > 3) return
+      if (any([(any(t(i) == t(:i-1)), i=2,n)])) return
+      if (.not. all(ieee_is_finite(real(derivatives,wp))) .or. .not. all(ieee_is_finite(aimag(derivatives)))) return
+      rank = entries
+      call move_alloc(data, compressed)
+      jets = reshape(derivatives, [rank, 1, n, multiplicity-1])
+      best_gap = huge(1._wp)
+    else
+      data = data/largest
+      allocate(sigma(rank), vt(rank,n), rwork(5*rank))
+      call zgesvd('N', 'S', entries, n, data, entries, sigma, unused, 1, vt, rank, query, -1, rwork, info)
+      if (info /= 0) return
+      allocate(work(max(1, int(real(query(1), wp)))))
+      call zgesvd('N', 'S', entries, n, data, entries, sigma, unused, 1, vt, rank, work, size(work), rwork, info)
+      if (info /= 0) return
+      allocate(compressed(rank,n))
+      do i = 1, n
+        compressed(:,i) = sigma*vt(:,i)
+      end do
+      deallocate(sigma, vt, rwork, work)
+    end if
     approximation = spread(sum(compressed, dim=2)/n, 2, n)
     on_support = .false.
     do
@@ -1625,36 +1912,146 @@ contains
         if (.not. on_support(i)) residuals(i) = sqrt(sum(abs(compressed(:,i)-approximation(:,i))**2))
       end do
       m = size(support)
-      if (m > 0 .and. (maxval(residuals) <= tolerance .or. m >= min(cap, n-1))) exit
-      best = maxloc(residuals, dim=1)
-      support = [support, best]; on_support(best) = .true.
-      m = m+1
-      deallocate(sigma, vt, rwork, work)
-      allocate(loewner((n-m)*rank,m), sigma(min((n-m)*rank,m)), vt(m,m), rwork(5*min((n-m)*rank,m)))
-      row = 0
-      do i = 1, n
-        if (on_support(i)) cycle
-        do j = 1, m
-          loewner(row+1:row+rank,j) = (compressed(:,i)-compressed(:,support(j)))/(t(i)-t(support(j)))
+      if (confluent .and. m > 0) then
+        residuals = residuals/largest
+        gap = maxval(residuals)
+        if (.not. all(ieee_is_finite(residuals))) exit
+        if (gap < best_gap) then
+          best_gap = gap; best_condition = current_condition
+          best_support = support; best_weights = weights; best_residuals = residuals
+        end if
+      end if
+      if (m > 0 .and. (maxval(residuals) <= tolerance .or. m >= limit)) exit
+      if (confluent .and. m == 0) then
+        support = [1, n]; on_support(support) = .true.
+      else
+        best = maxloc(residuals, dim=1)
+        support = [support, best]; on_support(best) = .true.
+      end if
+      m = size(support)
+      if (confluent) then
+        allocate(loewner(multiplicity*(n-m)*rank,multiplicity*m))
+        call confluent_loewner_rows(t, compressed, jets, support, on_support, loewner)
+        call loewner_weights(loewner, weights, info, current_condition)
+      else
+        allocate(loewner((n-m)*rank,m))
+        row = 0
+        do i = 1, n
+          if (on_support(i)) cycle
+          do j = 1, m
+            loewner(row+1:row+rank,j) = (compressed(:,i)-compressed(:,support(j)))/(t(i)-t(support(j)))
+          end do
+          row = row+rank
         end do
-        row = row+rank
-      end do
-      call zgesvd('N', 'A', row, m, loewner, row, sigma, unused, 1, vt, m, query, -1, rwork, info)
-      if (info /= 0) return
-      allocate(work(max(1, int(real(query(1), wp)))))
-      call zgesvd('N', 'A', row, m, loewner, row, sigma, unused, 1, vt, m, work, size(work), rwork, info)
-      if (info /= 0) return
+        call loewner_weights(loewner, weights, info)
+      end if
       deallocate(loewner)
-      weights = conjg(vt(m,:))
+      if (info /= 0) then
+        if (confluent .and. allocated(best_support)) exit
+        return
+      end if
       support_values = reshape(compressed(:,support), [rank, 1, m])
       support_nodes = cmplx(t(support), 0._wp, wp)
       do i = 1, n
         if (on_support(i)) cycle
-        approximation(:,i:i) = barycentric_matrix_value(support_values, support_nodes, weights, cmplx(t(i), 0._wp, wp))
+        if (confluent) then
+          approximation(:,i:i) = hermite_matrix_value(support_values, support_nodes, weights, &
+            cmplx(t(i), 0._wp, wp), jets(:,:,support,:))
+        else
+          approximation(:,i:i) = barycentric_matrix_value(support_values, support_nodes, weights, cmplx(t(i), 0._wp, wp))
+        end if
       end do
     end do
+    if (confluent) then
+      if (.not. allocated(best_support)) return
+      call move_alloc(best_support, support)
+      call move_alloc(best_weights, weights)
+      call move_alloc(best_residuals, residuals)
+      if (present(condition)) condition = best_condition
+    end if
     status = NEUTRAL_OK
   end subroutine aaa_fit
+
+  ! The columns are those of N - F(t) D and its first two derivatives at each nonsupport node.
+  subroutine confluent_loewner_rows(t, values, jets, support, on_support, loewner)
+    real(wp), intent(in) :: t(:)
+    complex(wp), intent(in) :: values(:,:), jets(:,:,:,:)
+    integer, intent(in) :: support(:)
+    logical, intent(in) :: on_support(:)
+    complex(wp), intent(out) :: loewner(:,:)
+    complex(wp) :: gap(size(values,1)), at_first(size(values,1)), support_first(size(values,1))
+    complex(wp) :: at_second(size(values,1)), support_second(size(values,1))
+    real(wp) :: inv, inv2, inv3, inv4, inv5
+    integer :: i, j, k, m, row, n, multiplicity
+
+    m = size(support); n = size(values,1); multiplicity = 1+size(jets,4)
+    row = 0
+    do i = 1, size(t)
+      if (on_support(i)) cycle
+      at_first = jets(:,1,i,1)
+      if (multiplicity == 3) at_second = jets(:,1,i,2)
+      do j = 1, m
+        k = support(j)
+        inv = 1._wp/(t(i)-t(k))
+        inv2 = inv*inv; inv3 = inv*inv2
+        gap = values(:,k)-values(:,i)
+        support_first = jets(:,1,k,1)
+        loewner(row+1:row+n,j) = gap*inv
+        loewner(row+n+1:row+2*n,j) = -gap*inv2-at_first*inv
+        loewner(row+1:row+n,m+j) = gap*inv2+support_first*inv
+        loewner(row+n+1:row+2*n,m+j) = -2._wp*gap*inv3-(support_first+at_first)*inv2
+        if (multiplicity == 2) cycle
+        inv4 = inv2*inv2; inv5 = inv2*inv3
+        support_second = jets(:,1,k,2)
+        loewner(row+2*n+1:row+3*n,j) = 2._wp*gap*inv3+2._wp*at_first*inv2-at_second*inv
+        loewner(row+2*n+1:row+3*n,m+j) = &
+          6._wp*gap*inv4+2._wp*(support_first+2._wp*at_first)*inv3-at_second*inv2
+        loewner(row+1:row+n,2*m+j) = gap*inv3+support_first*inv2+0.5_wp*support_second*inv
+        loewner(row+n+1:row+2*n,2*m+j) = &
+          -3._wp*gap*inv4-(2._wp*support_first+at_first)*inv3-0.5_wp*support_second*inv2
+        loewner(row+2*n+1:row+3*n,2*m+j) = &
+          12._wp*gap*inv5+6._wp*(support_first+at_first)*inv4+(support_second-at_second)*inv3
+      end do
+      row = row+multiplicity*n
+    end do
+  end subroutine confluent_loewner_rows
+
+  subroutine loewner_weights(loewner, weights, info, condition)
+    complex(wp), intent(inout) :: loewner(:,:)
+    complex(wp), allocatable, intent(out) :: weights(:)
+    integer, intent(out) :: info
+    real(wp), intent(out), optional :: condition
+    complex(wp), allocatable :: vt(:,:), work(:)
+    complex(wp) :: unused(1,1), query(1)
+    real(wp), allocatable :: sigma(:), rwork(:)
+    real(wp) :: scales(size(loewner,2))
+    integer :: row, m, j
+
+    row = size(loewner,1); m = size(loewner,2)
+    if (present(condition)) then
+      condition = huge(1._wp)
+      info = -1
+      do j = 1, m
+        scales(j) = sqrt(sum(abs(loewner(:,j))**2))
+        if (.not. ieee_is_finite(scales(j))) return
+        if (scales(j) == 0._wp) scales(j) = 1._wp
+        loewner(:,j) = loewner(:,j)/scales(j)
+      end do
+    end if
+    allocate(sigma(min(row,m)), vt(m,m), rwork(5*min(row,m)))
+    call zgesvd('N', 'A', row, m, loewner, row, sigma, unused, 1, vt, m, query, -1, rwork, info)
+    if (info /= 0) return
+    allocate(work(max(1, int(real(query(1), wp)))))
+    call zgesvd('N', 'A', row, m, loewner, row, sigma, unused, 1, vt, m, work, size(work), rwork, info)
+    if (info /= 0) return
+    weights = conjg(vt(m,:))
+    if (present(condition)) then
+      weights = weights/scales
+      if (row >= m) then
+        if (sigma(m) > tiny(1._wp)) condition = sigma(1)/sigma(m)
+      end if
+    end if
+  end subroutine loewner_weights
 
   ! Survey window (1 to windows on [lower, upper]) whose interval holds Re omega; the outer windows take the overhang.
   elemental integer function window_index(omega, lower, upper, windows)

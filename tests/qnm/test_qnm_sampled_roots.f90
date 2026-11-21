@@ -14,13 +14,18 @@ program test_qnm_sampled_roots
   use sphere_mod, only: sphere
   use rotation_solver_mod, only: rotation_solver
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_DEGENERATE
-  use qnm_mode_mod, only: smallest_qnm_eigenvalue, sampled_qnm_roots, sampled_qnm_report
+  use qnm_mode_mod, only: smallest_qnm_eigenvalue, sampled_qnm_roots, sampled_qnm_report, &
+    survey_qnm_band, qnm_survey_settings, qnm_survey_result
   use potential_qnm_mod, only: potential_qnm_setup, potential_qnm_result, prepare_potential_qnm, &
     evaluate_potential_qnm, solve_potential_qnm
   use displacement_qnm_mod, only: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, &
     solve_displacement_qnm
   use test_utils, only: assert_true, test_summary
   implicit none
+  type known_survey_state
+    integer :: samples = 0
+    logical :: refuse = .false.
+  end type known_survey_state
   integer :: n_mu = 6, j_max = 8
   real(wp) :: background_energy = 2.0e15_wp, band(2) = [1.2_wp, 5.2_wp], root_bar = 1.e-9_wp
   real(wp) :: variant_bar = 1.e-6_wp, pole_radius = 0.5_wp, known_bar = 1.e-12_wp
@@ -34,6 +39,9 @@ program test_qnm_sampled_roots
   type(potential_qnm_result) :: il_result
   type(displacement_qnm_result) :: radial_result
   type(sampled_qnm_report) :: report
+  type(qnm_survey_settings) :: fallback_settings
+  type(qnm_survey_result) :: fallback_survey
+  type(known_survey_state) :: known_state
   complex(wp), allocatable :: roots(:)
   real(wp), allocatable :: estimates(:)
   real(wp) :: identity(2,2) = reshape([1._wp, 0._wp, 0._wp, 1._wp], [2, 2]), nan
@@ -56,6 +64,19 @@ program test_qnm_sampled_roots
   call known('window', [(1.5_wp, 0._wp)])
   call sampled_qnm_roots(known_pencil, identity, roots, estimates, status, radius=0.5_wp, report=report)
   call known('circle', [(0._wp, 0.2_wp), (0._wp, -0.2_wp)])
+  fallback_settings%windows = 1
+  call survey_qnm_band(known_state, prepare_known_trial, evaluate_known_trial, known_nodes, .false., &
+    fallback_settings, [1.2_wp, 2._wp], fallback_survey, split=known_split)
+  call assert_true('Hermite split with zero exact part', known_state%samples == fallback_settings%hermite_samples .and. &
+    size(fallback_survey%fallback_windows) == 0 .and. fallback_survey%status == NEUTRAL_OK .and. &
+    size(fallback_survey%roots) == 1 .and. any(abs(fallback_survey%roots-1.5_wp) <= known_bar))
+  known_state = known_survey_state(refuse=.true.)
+  call survey_qnm_band(known_state, prepare_known_trial, evaluate_known_trial, known_nodes, .false., &
+    fallback_settings, [1.2_wp, 2._wp], fallback_survey, split=known_split)
+  call assert_true('refused split uses the native window', known_state%samples == 1 .and. &
+    size(fallback_survey%fallback_windows) == 1 .and. fallback_survey%status == NEUTRAL_OK .and. &
+    size(fallback_survey%incomplete_windows,2) == 0 .and. size(fallback_survey%roots) == 1 .and. &
+    any(abs(fallback_survey%roots-1.5_wp) <= known_bar))
 
   active_theory = THEORY_GR; model_family = MODEL_NS; solver_type = 'uniform'
   angular_collocation = COLLOCATION_LEG; run_task = shoot; output = .false.; disk_present = .false.
@@ -135,6 +156,62 @@ program test_qnm_sampled_roots
   call test_summary('qnm_sampled_roots')
 
 contains
+
+  subroutine prepare_known_trial(state, orders, gram, gram_condition, status, trial_slot, trial_count)
+    class(*), intent(inout), target :: state
+    integer, intent(in) :: orders(2)
+    real(wp), allocatable, intent(out) :: gram(:,:)
+    real(wp), intent(out) :: gram_condition
+    integer, intent(out) :: status
+    integer, intent(in), optional :: trial_slot, trial_count
+
+    gram = identity; gram_condition = 1._wp; status = NEUTRAL_OK
+  end subroutine prepare_known_trial
+
+  subroutine evaluate_known_trial(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations)
+    class(*), intent(inout) :: state
+    complex(wp), intent(in) :: omega
+    complex(wp), intent(out) :: value
+    complex(wp), allocatable, intent(out) :: pencil(:,:)
+    integer, intent(out) :: status
+    logical, intent(in), optional :: skip_rcond
+    integer, intent(in), optional :: trial_slot
+    integer, intent(out), optional :: factorizations
+
+    if (present(factorizations)) factorizations = 0
+    call known_pencil(omega, value, pencil, status)
+  end subroutine evaluate_known_trial
+
+  subroutine known_nodes(state, vector, nodes)
+    class(*), intent(in) :: state
+    complex(wp), intent(in) :: vector(:)
+    integer, intent(out) :: nodes(2)
+
+    nodes = 0
+  end subroutine known_nodes
+
+  subroutine known_split(state, omega, status, factorizations, pencil, pencil_dlambda, pencil_dlambda2, &
+      exact, exact_dlambda, exact_dlambda2)
+    class(*), intent(inout) :: state
+    complex(wp), intent(in) :: omega
+    integer, intent(out) :: status, factorizations
+    complex(wp), allocatable, intent(out), optional :: pencil(:,:), pencil_dlambda(:,:), pencil_dlambda2(:,:)
+    complex(wp), allocatable, intent(out), optional :: exact(:,:), exact_dlambda(:,:), exact_dlambda2(:,:)
+    complex(wp) :: value
+
+    status = NEUTRAL_DEGENERATE; factorizations = 0
+    select type (state)
+    type is(known_survey_state)
+      if (.not. present(pencil)) return
+      state%samples = state%samples+1
+      if (state%refuse) return
+      call known_pencil(omega, value, pencil, status)
+      if (present(pencil_dlambda)) pencil_dlambda = &
+        reshape([(0._wp, -2._wp)*omega, (0._wp, 0._wp), (0._wp, 0._wp), (0._wp, -1._wp)], [2, 2])
+      if (present(pencil_dlambda2)) pencil_dlambda2 = &
+        reshape([(-2._wp, 0._wp), (0._wp, 0._wp), (0._wp, 0._wp), (0._wp, 0._wp)], [2, 2])
+    end select
+  end subroutine known_split
 
   subroutine known_pencil(omega, value, pencil, status)
     complex(wp), intent(in) :: omega

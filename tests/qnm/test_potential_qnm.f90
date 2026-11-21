@@ -48,6 +48,8 @@ program test_potential_qnm
   integer :: survey_rotating_trials(2,3) = potential_rotating_trials
   complex(wp) :: survey_reference_roots(4) = (0._wp, 0._wp)
   logical :: survey_reconverge = .false.
+  logical :: survey_measure = .false.
+  integer :: survey_hermite_samples = 9
   character(len=128) :: equation_of_state = 'neutral_N1_K100'
   character(len=256) :: parameter_file, argument
   character(len=16) :: mode = 'ci'
@@ -64,7 +66,7 @@ program test_potential_qnm
     axis_ratios, ci_axis_ratio, cut_bar, r3_bar, ci_re_bar, ci_im_bar, nonrotating_root, start_omega, &
     rotating_reference, baryon_mass_goal, root_driver, separate_m_setup, matched_admission, survey_band, &
     survey_spherical_trials, survey_reference_roots, survey_reconverge, m_mode, survey_axis, survey_rotating_trials, &
-    pointwise_search
+    pointwise_search, survey_measure, survey_hermite_samples
 
   nan = ieee_value(1._wp, ieee_quiet_nan)
   call get_command_argument(1, parameter_file)
@@ -158,6 +160,18 @@ program test_potential_qnm
     call band_report()
   case ('survey')
     call survey_report()
+  case ('form_second')
+    call prepare(2, SDIV)
+    call second_form_check(1.5_wp)
+    call second_form_check(7.5_wp)
+    do n = 1, 3
+      call equilibrium(1._wp-0.04_wp*n)
+    end do
+    call prepare(2, SDIV)
+    call second_form_check(1.5_wp)
+    call second_form_check(7.5_wp)
+    call second_form_check(-3._wp)
+    call second_form_check(-7.5_wp)
   case ('conjugate')
     call conjugate_symmetry()
   case ('rotating_ci')
@@ -223,6 +237,33 @@ contains
     call assert_true('coefficient form pencil derivative', gap <= 1.e-7_wp)
     call assert_true('coefficient form eigenvalue derivative', value_gap <= 1.e-6_wp)
   end subroutine route_check
+
+  subroutine second_form_check(frequency)
+    real(wp), intent(in) :: frequency
+    integer, parameter :: offsets(6) = [-3, -2, -1, 1, 2, 3], weights(6) = [-1, 9, -45, 45, -9, 1]
+    complex(wp), allocatable :: derivative(:,:), second(:,:), numerical(:,:)
+    complex(wp) :: value
+    real(wp) :: h, gap
+    integer :: k, status, factorizations
+
+    h = 1.e-3_wp*abs(frequency)
+    call evaluate_potential_qnm(setup, cmplx(frequency, 0._wp, wp), value, status, pencil_dlambda2=second, &
+      factorizations=factorizations)
+    call assert_true('second derivative uses one metric LU', status == NEUTRAL_OK .and. factorizations == 1)
+    if (status /= NEUTRAL_OK) return
+    allocate(numerical(size(second,1),size(second,2)))
+    numerical = 0._wp
+    do k = 1, size(offsets)
+      call evaluate_potential_qnm(setup, cmplx(frequency+offsets(k)*h, 0._wp, wp), value, status, pencil_dlambda=derivative)
+      call assert_true('first derivative stencil admitted', status == NEUTRAL_OK)
+      if (status /= NEUTRAL_OK) return
+      numerical = numerical+weights(k)*derivative
+    end do
+    numerical = numerical/cmplx(0._wp, 60._wp*h, wp)
+    gap = sqrt(sum(abs(second-numerical)**2)/sum(abs(second)**2))
+    write(*,'(A,F7.2,A,ES16.8)') 'PQNM_SECOND omega ', frequency, ' relative Frobenius gap ', gap
+    call assert_true('second lambda derivative against the first derivative stencil', gap <= 1.e-9_wp)
+  end subroutine second_form_check
 
   subroutine root_at(start, tolerance, stagnation, cowling, incoming, m, trial)
     complex(wp), intent(in) :: start
@@ -290,10 +331,17 @@ contains
     if (survey_reconverge .and. root_driver /= 'default') error stop 'test_potential_qnm: survey uses the default solver'
     settings%spherical_trials = survey_spherical_trials
     settings%rotating_trials = survey_rotating_trials
-    if (survey_axis == 1._wp) then
+    settings%hermite_samples = survey_hermite_samples ! Hermite measurement
+    if (survey_measure) then
+      do k = 1, nint((1._wp-survey_axis)/0.04_wp)
+        call equilibrium(1._wp-0.04_wp*k)
+      end do
+    end if
+    if (survey_axis == 1._wp .or. (survey_measure .and. survey_axis < 0.88_wp)) then
       call survey_potential_band(m_mode, SDIV, n_mu, settings, survey_band, survey(1), work(1), trial)
       call report_survey_branch(m_mode, survey_band, survey(1), work(1), trial)
       if (any(abs(survey_reference_roots) > 0._wp)) then
+        call split_cowling_check(trial, cmplx(survey_band(1), 0.013_wp, wp)) ! Hermite measurement
         invalid_bands = reshape([0._wp, 1._wp, 1._wp, 1._wp, nan, 1._wp], [2,3])
         do k = 1, size(invalid_bands,2)
           call survey_potential_band(m_mode, SDIV, n_mu, settings, invalid_bands(:,k), survey(2), work(2))
@@ -301,6 +349,12 @@ contains
             size(survey(2)%roots) == 0 .and. work(2)%setups == 0)
         end do
       end if
+      return
+    end if
+    if (survey_measure) then
+      call survey_potential_background(m_mode, survey_band(2), survey, bands, work, settings, n_mu=n_mu, n_s=SDIV)
+      if (allocated(survey(1)%roots)) call report_survey_branch(m_mode, bands(:,1), survey(1), work(1), trial)
+      if (allocated(survey(2)%roots)) call report_survey_branch(-m_mode, bands(:,2), survey(2), work(2), trial)
       return
     end if
     call equilibrium(survey_axis)
@@ -322,6 +376,22 @@ contains
     if (allocated(survey(2)%roots)) call report_survey_branch(-m_mode, bands(:,2), survey(2), work(2), reflection%setup)
     if (reflection%calls > 0) call assert_true('survey signed pencil identity', reflection%status == NEUTRAL_OK)
   end subroutine survey_report
+
+  subroutine split_cowling_check(trial, omega)
+    type(potential_qnm_setup), intent(inout) :: trial
+    complex(wp), intent(in) :: omega
+    complex(wp), allocatable :: quick(:,:), reference(:,:), first(:,:), second(:,:)
+    complex(wp) :: value
+    integer :: quick_status, reference_status, factorizations
+
+    call evaluate_potential_qnm(trial, omega, value, reference_status, cowling=.true., pencil=reference)
+    call evaluate_potential_qnm(trial, omega, value, quick_status, cowling=.true., pencil_only=.true., pencil=quick, &
+      pencil_dlambda=first, pencil_dlambda2=second, factorizations=factorizations)
+    call assert_true('exact Cowling pencil and derivative outputs', quick_status == NEUTRAL_OK .and. &
+      reference_status == NEUTRAL_OK .and. allocated(first) .and. allocated(second) .and. factorizations == 0)
+    if (allocated(quick) .and. allocated(reference)) call assert_true('exact Cowling coefficient identity', &
+      sqrt(sum(abs(quick-reference)**2)/sum(abs(reference)**2)) <= 1.e-9_wp)
+  end subroutine split_cowling_check
 
   subroutine report_survey_branch(m, band, survey, work, trial)
     integer, intent(in) :: m
@@ -345,6 +415,8 @@ contains
     write(*,'(A,F12.6)') 'PQNM_SURVEY_WALL s ', work%survey_wall
     call assert_true('survey evaluation tally', work%sample_calls+work%certification_calls == survey%survey_evaluations)
     write(*,'(A,8I4)') 'PQNM_SURVEY_FALLBACK ', survey%fallback_windows
+    write(*,'(A,3ES22.13)') 'PQNM_SURVEY_LOEWNER ', & ! Hermite measurement
+      survey%loewner_condition, survey%rational_gap, survey%loewner_held_out ! Hermite measurement
     do k = 1, size(survey%incomplete_windows,2)
       write(*,'(A,I4,4ES24.15)') 'PQNM_SURVEY_INCOMPLETE ', m, survey%incomplete_windows(:,k)
     end do

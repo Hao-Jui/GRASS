@@ -17,7 +17,7 @@ module potential_qnm_mod
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, helicity_field_jets, metric_jets_from_units, &
     classify_qnm_root, sampled_qnm_roots, sampled_qnm_report, newton_qnm_root, &
     survey_qnm_band, qnm_survey_settings, qnm_survey_result, sign_changes, qnm_gram_condition, survey_trial_request
-  use potential_closure_mod, only: potential_point, prepare_potential_point, evaluate_potential_closure
+  use potential_closure_mod, only: potential_point, prepare_potential_point, evaluate_potential_closure, rigid_admission
   implicit none
   private
   public :: potential_qnm_setup, potential_qnm_result, prepare_potential_qnm, evaluate_potential_qnm, &
@@ -58,6 +58,7 @@ module potential_qnm_mod
     integer, allocatable :: block_first(:), stencil_first(:,:)
     type(block_row), allocatable :: vacuum_terms(:,:)
     real(wp), allocatable :: grid_poles(:,:,:), quad_poles(:,:,:), stencil_weights(:,:,:)
+    real(wp), allocatable :: grid_admission(:,:,:), quad_admission(:,:,:)
     complex(wp), allocatable :: matter_terms(:,:,:,:,:,:), rhs_terms(:,:,:,:,:), weak_terms(:,:,:,:,:)
   end type potential_qnm_setup
 
@@ -116,7 +117,7 @@ contains
     state%m_mode = m_mode; state%n_s = n_s; state%n_mu = n_mu
     call system_clock(started, rate)
     call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
-      count_potential_survey_nodes, Omega_e /= 0._wp, settings, band, result)
+      count_potential_survey_nodes, Omega_e /= 0._wp, settings, band, result, split=evaluate_potential_survey_split)
     call system_clock(finished)
     work = state%work
     work%survey_wall = real(finished-started, wp)/real(rate, wp)
@@ -174,7 +175,7 @@ contains
       call system_clock(started, rate)
       call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
         count_potential_survey_nodes, rotating, preferences, bands(:,branch), results(branch), &
-        resolve_lower=resolve_potential_survey_lower)
+        resolve_lower=resolve_potential_survey_lower, split=evaluate_potential_survey_split)
       call system_clock(finished)
       bands(1,branch) = state%lower_edge
       work(branch) = state%work
@@ -354,6 +355,52 @@ contains
     end select
   end subroutine evaluate_potential_survey_trial
 
+  subroutine evaluate_potential_survey_split(state, omega, status, factorizations, pencil, pencil_dlambda, &
+      pencil_dlambda2, exact, exact_dlambda, exact_dlambda2)
+    class(*), intent(inout) :: state
+    complex(wp), intent(in) :: omega
+    integer, intent(out) :: status, factorizations
+    complex(wp), allocatable, intent(out), optional :: pencil(:,:), pencil_dlambda(:,:), pencil_dlambda2(:,:)
+    complex(wp), allocatable, intent(out), optional :: exact(:,:), exact_dlambda(:,:), exact_dlambda2(:,:)
+    complex(wp) :: native, unused
+    real(wp) :: margin
+
+    status = NEUTRAL_BAD_INPUT; factorizations = 0
+    select type(state)
+    type is(potential_qnm_survey_state)
+      if (present(pencil)) state%work%sample_calls = state%work%sample_calls+1
+      if (state%selected < 1) return
+      native = omega
+      if (state%reflected) native = -conjg(omega)
+      associate(setup => state%trials(state%selected)%setup)
+        if (.not. setup%coefficient_form) return
+        if (present(pencil)) then
+          call evaluate_potential_qnm(setup, native, unused, status, margin=margin, pencil=pencil, &
+            pencil_dlambda=pencil_dlambda, pencil_dlambda2=pencil_dlambda2, factorizations=factorizations, pencil_only=.true.)
+          if (ieee_is_finite(margin)) state%work%minimum_margin = min(state%work%minimum_margin, margin)
+          if (status == NEUTRAL_DEGENERATE .and. .not. ieee_is_finite(margin)) &
+            state%work%admission_refusals = state%work%admission_refusals+1
+          if (status /= NEUTRAL_OK) return
+          if (state%reflected) then
+            pencil = -conjg(pencil)
+            if (present(pencil_dlambda)) pencil_dlambda = -conjg(pencil_dlambda)
+            if (present(pencil_dlambda2)) pencil_dlambda2 = -conjg(pencil_dlambda2)
+          end if
+        end if
+        if (present(exact)) then
+          call evaluate_potential_qnm(setup, native, unused, status, cowling=.true., pencil=exact, &
+            pencil_dlambda=exact_dlambda, pencil_dlambda2=exact_dlambda2, pencil_only=.true.)
+          if (status /= NEUTRAL_OK) return
+          if (state%reflected) then
+            exact = -conjg(exact)
+            if (present(exact_dlambda)) exact_dlambda = -conjg(exact_dlambda)
+            if (present(exact_dlambda2)) exact_dlambda2 = -conjg(exact_dlambda2)
+          end if
+        end if
+      end associate
+    end select
+  end subroutine evaluate_potential_survey_split
+
   subroutine count_potential_survey_nodes(state, vector, nodes)
     class(*), intent(in) :: state
     complex(wp), intent(in) :: vector(:)
@@ -506,17 +553,18 @@ contains
   ! Refuses lambda = 0, non-finite omega and any fluid node failing rigid_admission, before assembly. pencil
   ! returns S(omega) once its eigenvalue is found. With the setup's coefficient form a metric evaluation with the
   ! outgoing phase takes evaluate_potential_form after the same admission, unless pointwise is true.
-  ! pencil_dlambda and value_domega are available on that route.
+  ! The pencil derivatives and value_domega are available on that route. pencil_only returns the coefficient pencil
+  ! and requested jets without solving its eigenproblem, also for the Cowling restriction.
   subroutine evaluate_potential_qnm(setup, omega, value, status, cowling, incoming_phase, coefficients, metric, &
       isolation, rcond, band_residual, reduced_residual, margin, lagrangian_ratio, pencil, pencil_dlambda, value_domega, &
-      factorizations, pointwise)
+      factorizations, pointwise, pencil_dlambda2, pencil_only)
     type(potential_qnm_setup), intent(inout) :: setup
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
     integer, intent(out) :: status
-    logical, intent(in), optional :: cowling, incoming_phase, pointwise
+    logical, intent(in), optional :: cowling, incoming_phase, pointwise, pencil_only
     complex(wp), allocatable, intent(out), optional :: coefficients(:), metric(:), pencil(:,:)
-    complex(wp), allocatable, intent(out), optional :: pencil_dlambda(:,:)
+    complex(wp), allocatable, intent(out), optional :: pencil_dlambda(:,:), pencil_dlambda2(:,:)
     complex(wp), intent(out), optional :: value_domega
     integer, intent(out), optional :: factorizations
     real(wp), intent(out), optional :: isolation, rcond, band_residual, reduced_residual, margin, lagrangian_ratio
@@ -524,15 +572,15 @@ contains
     complex(wp), allocatable :: matter(:,:,:,:,:), solutions(:,:), S(:,:), combined_metric(:), ratio_weights(:)
     complex(wp), allocatable :: vector(:), lagrangian(:,:,:), potential(:,:,:), rhs(:,:), sources(:,:)
     complex(wp), allocatable :: grid_s(:,:), quad_s(:,:)
-    complex(wp), allocatable :: grid_slope(:,:), quad_slope(:,:), dS(:,:)
+    complex(wp), allocatable :: grid_slope(:,:), quad_slope(:,:), dS(:,:), d2S(:,:)
     real(wp), allocatable :: matrix(:,:), row_scale(:)
     type(block_row), allocatable :: blocks(:)
     integer, allocatable :: block_first(:)
     complex(wp) :: lambda, phase_lambda, block(10,10,6), unit_jets(6,10,10,6), unit_gradient(4,4,4,10,6)
-    complex(wp) :: chi
-    real(wp) :: nan, min_margin, residual, lagrangian_max, potential_max, local_rcond, local_isolation
+    complex(wp) :: chi, shifted_lambda
+    real(wp) :: nan, min_margin, residual, lagrangian_max, potential_max, local_rcond, local_isolation, node_margin
     integer :: n_s, n_mu, nt, n, i, j, kk, jj, band, n_factorizations
-    logical :: drop_metric, form_route, with_derivative
+    logical :: drop_metric, form_route, with_derivative, only_pencil, form_cowling
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
     value = cmplx(nan, nan, wp)
@@ -552,14 +600,22 @@ contains
     if (lambda == (0._wp, 0._wp)) return
     drop_metric = .false.
     if (present(cowling)) drop_metric = cowling
+    only_pencil = .false.
+    if (present(pencil_only)) only_pencil = pencil_only
     phase_lambda = lambda
     if (present(incoming_phase)) then
       if (incoming_phase) phase_lambda = -lambda
     end if
-    form_route = setup%coefficient_form .and. .not. drop_metric .and. phase_lambda == lambda
+    form_route = setup%coefficient_form .and. phase_lambda == lambda .and. (.not. drop_metric .or. only_pencil)
     if (present(pointwise)) form_route = form_route .and. .not. pointwise
-    with_derivative = present(pencil_dlambda) .or. present(value_domega)
-    if (with_derivative .and. .not. form_route) then
+    form_cowling = form_route .and. drop_metric
+    with_derivative = present(pencil_dlambda) .or. present(value_domega) .or. present(pencil_dlambda2)
+    if ((with_derivative .or. only_pencil) .and. .not. form_route) then
+      status = NEUTRAL_BAD_INPUT
+      return
+    end if
+    if (only_pencil .and. (present(coefficients) .or. present(metric) .or. present(value_domega) .or. &
+        present(isolation) .or. present(reduced_residual) .or. present(lagrangian_ratio))) then
       status = NEUTRAL_BAD_INPUT
       return
     end if
@@ -569,34 +625,59 @@ contains
     if (form_route) allocate(grid_s(n_s,n_mu), quad_s(n_s,n_mu))
     if (with_derivative) allocate(grid_slope(n_s,n_mu), quad_slope(n_s,n_mu))
     min_margin = huge(1._wp)
+    shifted_lambda = lambda+ii*real(setup%m_mode,wp)*setup%Omega
     do j = 1, n_mu
       do i = 1, n_s
         if (setup%fluid(i,j)) then
-          call grid_point(i, j)
+          if (form_cowling) then
+            grid_s(i,j) = -ii*setup%grid_admission(1,i,j)*shifted_lambda
+            call rigid_admission(grid_s(i,j), setup%grid_admission(2,i,j), status, node_margin)
+          else
+            call grid_point(i, j)
+            if (status /= NEUTRAL_OK) return
+            node_margin = point%margin
+            if (form_route) grid_s(i,j) = point%s
+            if (with_derivative) grid_slope(i,j) = -ii*point%geometry%u(1)
+          end if
           if (status /= NEUTRAL_OK) return
-          min_margin = min(min_margin, point%margin)
-          if (form_route) grid_s(i,j) = point%s
-          if (with_derivative) grid_slope(i,j) = -ii*point%geometry%u(1)
+          min_margin = min(min_margin, node_margin)
         end if
         if (setup%quad_fluid(i,j)) then
-          call quadrature_point(i, j)
+          if (form_cowling) then
+            quad_s(i,j) = -ii*setup%quad_admission(1,i,j)*shifted_lambda
+            call rigid_admission(quad_s(i,j), setup%quad_admission(2,i,j), status, node_margin)
+            if (with_derivative) quad_slope(i,j) = -ii*setup%quad_admission(1,i,j)
+          else
+            call quadrature_point(i, j)
+            if (status /= NEUTRAL_OK) return
+            node_margin = point%margin
+            if (form_route) quad_s(i,j) = point%s
+            if (with_derivative) quad_slope(i,j) = -ii*point%geometry%u(1)
+          end if
           if (status /= NEUTRAL_OK) return
-          min_margin = min(min_margin, point%margin)
-          if (form_route) quad_s(i,j) = point%s
-          if (with_derivative) quad_slope(i,j) = -ii*point%geometry%u(1)
+          min_margin = min(min_margin, node_margin)
         end if
       end do
     end do
     if (present(margin)) margin = min_margin
     if (form_route) then
-      if (with_derivative) then
+      if (present(pencil_dlambda2)) then
         call evaluate_potential_form(setup, lambda, grid_s, quad_s, S, solutions, status, rcond, band_residual, &
-          grid_slope, quad_slope, dS, factorizations)
+          grid_slope, quad_slope, dS, factorizations, d2S, form_cowling)
+      else if (with_derivative) then
+        call evaluate_potential_form(setup, lambda, grid_s, quad_s, S, solutions, status, rcond, band_residual, &
+          grid_slope, quad_slope, dS, factorizations, cowling=form_cowling)
       else
         call evaluate_potential_form(setup, lambda, grid_s, quad_s, S, solutions, status, rcond, band_residual, &
-          metric_factorizations=factorizations)
+          metric_factorizations=factorizations, cowling=form_cowling)
       end if
       if (status /= NEUTRAL_OK) return
+      if (only_pencil) then
+        if (present(pencil)) call move_alloc(S, pencil)
+        if (present(pencil_dlambda)) call move_alloc(dS, pencil_dlambda)
+        if (present(pencil_dlambda2)) call move_alloc(d2S, pencil_dlambda2)
+        return
+      end if
       call finish_evaluation()
       return
     end if
@@ -749,6 +830,7 @@ contains
       if (status /= NEUTRAL_OK) return
       if (present(pencil)) pencil = S
       if (present(pencil_dlambda)) call move_alloc(dS, pencil_dlambda)
+      if (present(pencil_dlambda2)) call move_alloc(d2S, pencil_dlambda2)
       if (present(isolation)) isolation = local_isolation
       if (present(reduced_residual)) reduced_residual = norm2(abs(matmul(S, vector)))/ &
         (sqrt(sum(abs(S)**2))*norm2(abs(vector)))
@@ -920,6 +1002,7 @@ contains
     allocate(setup%grid_poles(3,n_s,n_mu), setup%quad_poles(3,n_s,n_mu), setup%matter_terms(10,10,3,4,n_s,n_mu), &
       setup%rhs_terms(10,nt,4,n_s,n_mu), setup%weak_terms(3,33,5,n_s,n_mu), setup%stencil_first(n_s,n_mu), &
       setup%stencil_weights(2*n_order+3,n_s,n_mu), sources(10,nt), free_sources(10,nt))
+    allocate(setup%grid_admission(2,n_s,n_mu), setup%quad_admission(2,n_s,n_mu))
     setup%grid_poles = 0._wp; setup%quad_poles = 0._wp; setup%matter_terms = 0._wp; setup%rhs_terms = 0._wp
     setup%weak_terms = 0._wp; setup%stencil_first = 1; setup%stencil_weights = 0._wp
     np = -1
@@ -1026,6 +1109,7 @@ contains
       call node_poles(pole_count)
       if (status /= NEUTRAL_OK) return
       setup%grid_poles(:,i,j) = poles
+      setup%grid_admission(:,i,j) = [point%geometry%u(1), point%kappa2]
       do k = 1, np
         lambda = node_lambda(cmplx(poles(k), 0._wp, wp))
         call matter_units(point, i, lambda)
@@ -1084,6 +1168,7 @@ contains
       call node_poles(pole_count)
       if (status /= NEUTRAL_OK) return
       setup%quad_poles(:,i,j) = poles
+      setup%quad_admission(:,i,j) = [point%geometry%u(1), point%kappa2]
       do k = 1, np
         lambda = node_lambda(cmplx(poles(k), 0._wp, wp))
         call unit_rows(point, i, j, lambda)
@@ -1164,178 +1249,269 @@ contains
   ! S(lambda) and the metric solutions of the coefficient form for an admitted lambda (outgoing phase); grid_s and
   ! quad_s are the node values of s from the admission of evaluate_potential_qnm.
   subroutine evaluate_potential_form(setup, lambda, grid_s, quad_s, S, solutions, status, rcond, band_residual, &
-      grid_slope, quad_slope, dS, metric_factorizations)
+      grid_slope, quad_slope, dS, metric_factorizations, d2S, cowling)
     type(potential_qnm_setup), intent(inout) :: setup
     complex(wp), intent(in) :: lambda, grid_s(:,:), quad_s(:,:)
     complex(wp), allocatable, intent(out) :: S(:,:), solutions(:,:)
     integer, intent(out) :: status
     real(wp), intent(out), optional :: rcond, band_residual
     complex(wp), intent(in), optional :: grid_slope(:,:), quad_slope(:,:)
-    complex(wp), allocatable, intent(out), optional :: dS(:,:)
+    complex(wp), allocatable, intent(out), optional :: dS(:,:), d2S(:,:)
     integer, intent(out), optional :: metric_factorizations
+    logical, intent(in), optional :: cowling
     type(block_row), allocatable :: vacuum(:), blocks(:)
     type(block_sample_factor) :: factor
     complex(wp), allocatable :: nodes(:,:,:,:,:), u_jets(:,:,:,:,:), field(:,:,:,:), y(:,:), outputs(:,:)
     complex(wp), allocatable :: sources(:,:)
     complex(wp), allocatable :: dsolution(:,:), du_jets(:,:,:,:,:), dy(:,:), doutputs(:,:), dsources(:,:)
-    complex(wp), allocatable :: df_grid(:,:,:), jet_columns(:,:)
+    complex(wp), allocatable :: d2solution(:,:), d2u_jets(:,:,:,:,:), d2y(:,:), d2outputs(:,:), d2sources(:,:)
+    complex(wp), allocatable :: df_grid(:,:,:), d2f_grid(:,:,:), jet_columns(:,:)
     real(wp), allocatable :: matrix(:,:), row_scale(:)
     complex(wp) :: f(3), chi, maps(3,33)
     complex(wp) :: df(3), dmaps(3,33), dnode(600), transform(6,6)
+    complex(wp) :: d2f(3), d2maps(3,33)
     real(wp) :: residual, local_rcond, phase, centre_slope
-    integer :: n_s, n_mu, nt, n, np, i, j, k, t, jj, first, last, row, band, factorizations, node
-    logical :: with_derivative
+    integer :: n_s, n_mu, nt, n, np, i, j, k, t, jj, first, last, row, band, factorizations, map_first
+    logical :: with_derivative, with_second, with_metric
 
     status = NEUTRAL_BAD_INPUT
     if (present(metric_factorizations)) metric_factorizations = 0
     n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt; np = setup%poles
     n = qnm_unknown_index(n_mu, setup%powers, 10, n_s, n_mu)
     with_derivative = present(dS)
-    ! Node blocks: vacuum rows at lambda plus the matter block; right-hand sides (rhs chi)/chi.
-    call quadratic_block_value(setup%vacuum_terms, lambda, vacuum)
-    nodes = reshape(vacuum(1)%diagonal, [10, 10, 6, n_s, n_mu])
-    deallocate(vacuum)
-    allocate(solutions(n,nt), sources(10,nt))
-    solutions = 0._wp
-    if (with_derivative) then
-      allocate(dsolution(n,nt), dsources(10,nt), df_grid(np,n_s,n_mu))
-      dsolution = 0._wp
-    end if
-    do j = 1, n_mu
-      do i = 2, n_s-1
-        if (.not. setup%fluid(i,j) .and. all(setup%density_rhs(:,:,i,j) == 0._wp)) cycle
-        sources = 0._wp
-        if (with_derivative) dsources = 0._wp
-        if (setup%fluid(i,j)) then
-          f(1:np) = 1._wp/(grid_s(i,j)-setup%grid_poles(1:np,i,j))
-          if (.not. all(ieee_is_finite(real(f(1:np), wp))) .or. .not. all(ieee_is_finite(aimag(f(1:np))))) return
-          nodes(:,:,1:3,i,j) = nodes(:,:,1:3,i,j)+setup%matter_terms(:,:,:,1,i,j)
-          sources = setup%rhs_terms(:,:,1,i,j)
-          do k = 1, np
-            nodes(:,:,1:3,i,j) = nodes(:,:,1:3,i,j)+f(k)*setup%matter_terms(:,:,:,1+k,i,j)
-            sources = sources+f(k)*setup%rhs_terms(:,:,1+k,i,j)
-          end do
-          if (with_derivative) then
-            df_grid(:,i,j) = -grid_slope(i,j)*f(1:np)**2
-            do k = 1, np
-              dsources = dsources+df_grid(k,i,j)*setup%rhs_terms(:,:,1+k,i,j)
-            end do
-          end if
-        end if
-        chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, lambda)
-        row = qnm_unknown_index(n_mu, setup%powers, 1, i, j)
-        solutions(row:row+9,:) = (sources+setup%density_rhs(:,:,i,j))/chi
-        if (with_derivative) then
-          phase = outgoing_phase_argument(setup%grid%s(i), setup%grid%r_e, setup%mass)
-          dsolution(row:row+9,:) = dsources/chi+phase*solutions(row:row+9,:)
-        end if
-      end do
-    end do
-    call assemble_qnm_metric_band(setup%grid, lambda, setup%m_mode, setup%mass, setup%powers, matrix, row_scale, &
-      band, status, matter_block=nodes, block_first=setup%block_first, blocks=blocks, node_blocks_given=.true.)
-    if (status /= NEUTRAL_OK) return
-    deallocate(nodes)
-    if (with_derivative) then
-      call solve_block_system(blocks, setup%block_first, row_scale, solutions, residual, status, factorizations, &
-        local_rcond, skip_rcond=.not. present(rcond), sample_factor=factor, skip_residual=.not. present(band_residual))
-    else
-      call solve_block_system(blocks, setup%block_first, row_scale, solutions, residual, status, factorizations, &
-        local_rcond, skip_rcond=.not. present(rcond), skip_residual=.not. present(band_residual))
-    end if
-    if (present(rcond)) rcond = local_rcond
-    if (present(band_residual)) band_residual = residual
-    if (present(metric_factorizations)) metric_factorizations = factorizations
-    if (status /= NEUTRAL_OK) return
-    if (.not. with_derivative) deallocate(blocks)
-    ! Projection: value, d_r, d_theta of the ten u_k interpolated with the stored weights, mapped per node.
-    allocate(u_jets(6,n_s,n_mu,10,nt), y(30,nt), outputs(3,nt), S(nt,nt))
-    do jj = 1, nt
-      call helicity_field_jets(setup%grid, setup%powers, solutions(:,jj), field, first_order_only=.not. with_derivative, &
-        radial_reach=setup%grid%radial_reach)
-      u_jets(:,:,:,:,jj) = field
-    end do
-    if (with_derivative) then
-      ! Subtract A' U in unscaled rows. The centre differentiates only the phase term and the outer row is constant.
-      call outgoing_phase(0._wp, setup%grid%r_e, setup%mass, lambda, transform, log_slope_dlambda=centre_slope)
-      do k = 1, 10
-        row = qnm_unknown_index(n_mu, setup%powers, k, 1, 1)
-        if (row > 0) dsolution(row,:) = -centre_slope*solutions(row,:)
-      end do
-      allocate(jet_columns(60,nt))
+    with_second = present(d2S)
+    if (with_second .and. .not. with_derivative) return
+    with_metric = .true.
+    if (present(cowling)) with_metric = .not. cowling
+    map_first = merge(1, 31, with_metric)
+    if (with_metric) then
+      ! Node blocks: vacuum rows at lambda plus the matter block, with unphased sources divided by chi.
+      call quadratic_block_value(setup%vacuum_terms, lambda, vacuum)
+      nodes = reshape(vacuum(1)%diagonal, [10, 10, 6, n_s, n_mu])
+      deallocate(vacuum)
+      allocate(solutions(n,nt), sources(10,nt))
+      solutions = 0._wp
+      if (with_derivative) then
+        allocate(dsolution(n,nt), dsources(10,nt), df_grid(np,n_s,n_mu))
+        dsolution = 0._wp
+      end if
+      if (with_second) then
+        allocate(d2solution(n,nt), d2sources(10,nt), d2f_grid(np,n_s,n_mu))
+        d2solution = 0._wp
+      end if
       do j = 1, n_mu
         do i = 2, n_s-1
-          node = i+(j-1)*n_s
-          dnode = setup%vacuum_terms(1,1)%diagonal(:,node)+2._wp*lambda*setup%vacuum_terms(1,2)%diagonal(:,node)
+          if (.not. setup%fluid(i,j) .and. all(setup%density_rhs(:,:,i,j) == 0._wp)) cycle
+          sources = 0._wp
+          if (with_derivative) dsources = 0._wp
+          if (with_second) d2sources = 0._wp
           if (setup%fluid(i,j)) then
+            f(1:np) = 1._wp/(grid_s(i,j)-setup%grid_poles(1:np,i,j))
+            if (.not. all(ieee_is_finite(real(f(1:np), wp))) .or. .not. all(ieee_is_finite(aimag(f(1:np))))) return
+            nodes(:,:,1:3,i,j) = nodes(:,:,1:3,i,j)+setup%matter_terms(:,:,:,1,i,j)
+            sources = setup%rhs_terms(:,:,1,i,j)
             do k = 1, np
-              dnode(1:300) = dnode(1:300)+df_grid(k,i,j)*reshape(setup%matter_terms(:,:,:,k+1,i,j), [300])
+              nodes(:,:,1:3,i,j) = nodes(:,:,1:3,i,j)+f(k)*setup%matter_terms(:,:,:,1+k,i,j)
+              sources = sources+f(k)*setup%rhs_terms(:,:,1+k,i,j)
             end do
+            if (with_derivative) then
+              df_grid(:,i,j) = -grid_slope(i,j)*f(1:np)**2
+              do k = 1, np
+                dsources = dsources+df_grid(k,i,j)*setup%rhs_terms(:,:,1+k,i,j)
+              end do
+            end if
+            if (with_second) then
+              d2f_grid(:,i,j) = 2._wp*grid_slope(i,j)**2*f(1:np)**3
+              do k = 1, np
+                d2sources = d2sources+d2f_grid(k,i,j)*setup%rhs_terms(:,:,1+k,i,j)
+              end do
+            end if
           end if
-          do t = 1, 6
-            do k = 1, 10
-              jet_columns((t-1)*10+k,:) = u_jets(t,i,j,k,:)
-            end do
-          end do
+          chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, lambda)
           row = qnm_unknown_index(n_mu, setup%powers, 1, i, j)
-          dsolution(row:row+9,:) = dsolution(row:row+9,:)-matmul(reshape(dnode, [10,60]), jet_columns)
+          solutions(row:row+9,:) = (sources+setup%density_rhs(:,:,i,j))/chi
+          if (with_derivative) then
+            phase = outgoing_phase_argument(setup%grid%s(i), setup%grid%r_e, setup%mass)
+            dsolution(row:row+9,:) = dsources/chi+phase*solutions(row:row+9,:)
+          end if
+          if (with_second) then
+            d2solution(row:row+9,:) = (d2sources+2._wp*phase*dsources)/chi+phase**2*solutions(row:row+9,:)
+          end if
         end do
       end do
-      call solve_block_system(blocks, setup%block_first, row_scale, dsolution, residual, status, factorizations, &
-        skip_rcond=.true., sample_factor=factor, skip_residual=.true.)
-      if (present(metric_factorizations)) metric_factorizations = metric_factorizations+factorizations
+      call assemble_qnm_metric_band(setup%grid, lambda, setup%m_mode, setup%mass, setup%powers, matrix, row_scale, &
+        band, status, matter_block=nodes, block_first=setup%block_first, blocks=blocks, node_blocks_given=.true.)
       if (status /= NEUTRAL_OK) return
-      deallocate(blocks)
-      allocate(du_jets(6,n_s,n_mu,10,nt), dy(30,nt), doutputs(3,nt), dS(nt,nt))
+      deallocate(nodes)
+      if (with_derivative) then
+        call solve_block_system(blocks, setup%block_first, row_scale, solutions, residual, status, factorizations, &
+          local_rcond, skip_rcond=.not. present(rcond), sample_factor=factor, skip_residual=.not. present(band_residual))
+      else
+        call solve_block_system(blocks, setup%block_first, row_scale, solutions, residual, status, factorizations, &
+          local_rcond, skip_rcond=.not. present(rcond), skip_residual=.not. present(band_residual))
+      end if
+      if (present(rcond)) rcond = local_rcond
+      if (present(band_residual)) band_residual = residual
+      if (present(metric_factorizations)) metric_factorizations = factorizations
+      if (status /= NEUTRAL_OK) return
+      if (.not. with_derivative) deallocate(blocks)
+      ! Projection: value, d_r, d_theta of the ten u_k interpolated with the stored weights, mapped per node.
+      allocate(u_jets(6,n_s,n_mu,10,nt), y(30,nt))
       do jj = 1, nt
-        call helicity_field_jets(setup%grid, setup%powers, dsolution(:,jj), field, first_order_only=.true., &
+        call helicity_field_jets(setup%grid, setup%powers, solutions(:,jj), field, first_order_only=.not. with_derivative, &
           radial_reach=setup%grid%radial_reach)
-        du_jets(:,:,:,:,jj) = field
+        u_jets(:,:,:,:,jj) = field
       end do
+      if (with_derivative) then
+        ! Subtract A' U in unscaled rows. The centre differentiates only the phase term and the outer row is constant.
+        call outgoing_phase(0._wp, setup%grid%r_e, setup%mass, lambda, transform, log_slope_dlambda=centre_slope)
+        do k = 1, 10
+          row = qnm_unknown_index(n_mu, setup%powers, k, 1, 1)
+          if (row > 0) dsolution(row,:) = -centre_slope*solutions(row,:)
+        end do
+        allocate(jet_columns(60,nt))
+        call subtract_metric_derivative(dsolution, u_jets, 1, 1._wp)
+        call solve_block_system(blocks, setup%block_first, row_scale, dsolution, residual, status, factorizations, &
+          skip_rcond=.true., sample_factor=factor, skip_residual=.true.)
+        if (present(metric_factorizations)) metric_factorizations = metric_factorizations+factorizations
+        if (status /= NEUTRAL_OK) return
+        allocate(du_jets(6,n_s,n_mu,10,nt), dy(30,nt))
+        do jj = 1, nt
+          call helicity_field_jets(setup%grid, setup%powers, dsolution(:,jj), field, first_order_only=.not. with_second, &
+            radial_reach=setup%grid%radial_reach)
+          du_jets(:,:,:,:,jj) = field
+        end do
+      end if
+      if (with_second) then
+        ! Unscaled second derivative RHS: b'' - 2 A' U' - A'' U. The centre row is affine in lambda.
+        do k = 1, 10
+          row = qnm_unknown_index(n_mu, setup%powers, k, 1, 1)
+          if (row > 0) d2solution(row,:) = -2._wp*centre_slope*dsolution(row,:)
+        end do
+        call subtract_metric_derivative(d2solution, du_jets, 1, 2._wp)
+        call subtract_metric_derivative(d2solution, u_jets, 2, 1._wp)
+        call solve_block_system(blocks, setup%block_first, row_scale, d2solution, residual, status, factorizations, &
+          skip_rcond=.true., sample_factor=factor, skip_residual=.true.)
+        if (present(metric_factorizations)) metric_factorizations = metric_factorizations+factorizations
+        if (status /= NEUTRAL_OK) return
+        allocate(d2u_jets(6,n_s,n_mu,10,nt), d2y(30,nt))
+        do jj = 1, nt
+          call helicity_field_jets(setup%grid, setup%powers, d2solution(:,jj), field, first_order_only=.true., &
+            radial_reach=setup%grid%radial_reach)
+          d2u_jets(:,:,:,:,jj) = field
+        end do
+      end if
+      if (allocated(blocks)) deallocate(blocks)
+    end if
+    allocate(outputs(3,nt), S(nt,nt))
+    S = 0._wp
+    if (with_derivative) then
+      allocate(doutputs(3,nt), dS(nt,nt))
       dS = 0._wp
     end if
-    S = 0._wp
+    if (with_second) then
+      allocate(d2outputs(3,nt), d2S(nt,nt))
+      d2S = 0._wp
+    end if
+    status = NEUTRAL_BAD_INPUT
     do j = 1, n_mu
       do i = 1, n_s
         if (.not. setup%quad_fluid(i,j)) cycle
         f(1:np) = 1._wp/(quad_s(i,j)-setup%quad_poles(1:np,i,j))
         if (.not. all(ieee_is_finite(real(f(1:np), wp))) .or. .not. all(ieee_is_finite(aimag(f(1:np))))) return
-        maps = setup%weak_terms(:,:,1,i,j)+lambda*setup%weak_terms(:,:,2,i,j)
+        maps(:,map_first:) = setup%weak_terms(:,map_first:,1,i,j)+lambda*setup%weak_terms(:,map_first:,2,i,j)
         do k = 1, np
-          maps = maps+f(k)*setup%weak_terms(:,:,2+k,i,j)
+          maps(:,map_first:) = maps(:,map_first:)+f(k)*setup%weak_terms(:,map_first:,2+k,i,j)
         end do
         if (with_derivative) then
           df(1:np) = -quad_slope(i,j)*f(1:np)**2
-          dmaps = setup%weak_terms(:,:,2,i,j)
+          dmaps(:,map_first:) = setup%weak_terms(:,map_first:,2,i,j)
           do k = 1, np
-            dmaps = dmaps+df(k)*setup%weak_terms(:,:,2+k,i,j)
+            dmaps(:,map_first:) = dmaps(:,map_first:)+df(k)*setup%weak_terms(:,map_first:,2+k,i,j)
           end do
         end if
-        first = setup%stencil_first(i,j); last = min(n_s, first+size(setup%stencil_weights,1)-1)
-        do jj = 1, nt
-          do t = 1, 3
-            do k = 1, 10
-              y((t-1)*10+k,jj) = sum(setup%stencil_weights(1:last-first+1,i,j)*u_jets(t,first:last,j,k,jj))
-              if (with_derivative) &
-                dy((t-1)*10+k,jj) = sum(setup%stencil_weights(1:last-first+1,i,j)*du_jets(t,first:last,j,k,jj))
+        if (with_second) then
+          d2f(1:np) = 2._wp*quad_slope(i,j)**2*f(1:np)**3
+          d2maps(:,map_first:) = 0._wp
+          do k = 1, np
+            d2maps(:,map_first:) = d2maps(:,map_first:)+d2f(k)*setup%weak_terms(:,map_first:,2+k,i,j)
+          end do
+        end if
+        outputs = matmul(maps(:,31:33), setup%quad_trials(:,i,j,:))
+        if (with_derivative) doutputs = matmul(dmaps(:,31:33), setup%quad_trials(:,i,j,:))
+        if (with_second) d2outputs = matmul(d2maps(:,31:33), setup%quad_trials(:,i,j,:))
+        if (with_metric) then
+          first = setup%stencil_first(i,j); last = min(n_s, first+size(setup%stencil_weights,1)-1)
+          do jj = 1, nt
+            do t = 1, 3
+              do k = 1, 10
+                y((t-1)*10+k,jj) = sum(setup%stencil_weights(1:last-first+1,i,j)*u_jets(t,first:last,j,k,jj))
+                if (with_derivative) &
+                  dy((t-1)*10+k,jj) = sum(setup%stencil_weights(1:last-first+1,i,j)*du_jets(t,first:last,j,k,jj))
+                if (with_second) &
+                  d2y((t-1)*10+k,jj) = sum(setup%stencil_weights(1:last-first+1,i,j)*d2u_jets(t,first:last,j,k,jj))
+              end do
             end do
           end do
-        end do
-        chi = outgoing_factor(setup%x(i,j), setup%grid%r_e, setup%mass, lambda)
-        outputs = chi*matmul(maps(:,1:30), y)+matmul(maps(:,31:33), setup%quad_trials(:,i,j,:))
-        if (with_derivative) then
-          phase = outgoing_phase_argument(setup%x(i,j), setup%grid%r_e, setup%mass)
-          doutputs = chi*(matmul(dmaps(:,1:30)-phase*maps(:,1:30), y)+matmul(maps(:,1:30), dy))+ &
-            matmul(dmaps(:,31:33), setup%quad_trials(:,i,j,:))
+          chi = outgoing_factor(setup%x(i,j), setup%grid%r_e, setup%mass, lambda)
+          outputs = chi*matmul(maps(:,1:30), y)+outputs
+          if (with_derivative) then
+            phase = outgoing_phase_argument(setup%x(i,j), setup%grid%r_e, setup%mass)
+            doutputs = chi*(matmul(dmaps(:,1:30)-phase*maps(:,1:30), y)+matmul(maps(:,1:30), dy))+doutputs
+          end if
+          if (with_second) then
+            d2outputs = chi*(matmul(d2maps(:,1:30)-2._wp*phase*dmaps(:,1:30)+phase**2*maps(:,1:30), y)+ &
+              2._wp*matmul(dmaps(:,1:30)-phase*maps(:,1:30), dy)+matmul(maps(:,1:30), d2y))+d2outputs
+          end if
         end if
         do jj = 1, nt
           S(:,jj) = S(:,jj)+setup%volume(i,j)*(setup%quad_trials(1,i,j,:)*outputs(1,jj)- &
             setup%quad_trials(2,i,j,:)*outputs(2,jj)-setup%quad_trials(3,i,j,:)*outputs(3,jj))
           if (with_derivative) dS(:,jj) = dS(:,jj)+setup%volume(i,j)*(setup%quad_trials(1,i,j,:)*doutputs(1,jj)- &
             setup%quad_trials(2,i,j,:)*doutputs(2,jj)-setup%quad_trials(3,i,j,:)*doutputs(3,jj))
+          if (with_second) d2S(:,jj) = d2S(:,jj)+setup%volume(i,j)*(setup%quad_trials(1,i,j,:)*d2outputs(1,jj)- &
+            setup%quad_trials(2,i,j,:)*d2outputs(2,jj)-setup%quad_trials(3,i,j,:)*d2outputs(3,jj))
         end do
       end do
     end do
     status = NEUTRAL_OK
+
+  contains
+
+    subroutine subtract_metric_derivative(rhs, jets, order, multiplier)
+      complex(wp), intent(inout) :: rhs(:,:)
+      complex(wp), intent(in) :: jets(:,:,:,:,:)
+      integer, intent(in) :: order
+      real(wp), intent(in) :: multiplier
+      integer :: i, j, k, t, node, row
+
+      do j = 1, n_mu
+        do i = 2, n_s-1
+          node = i+(j-1)*n_s
+          if (order == 1) then
+            dnode = setup%vacuum_terms(1,1)%diagonal(:,node)+2._wp*lambda*setup%vacuum_terms(1,2)%diagonal(:,node)
+          else
+            dnode = 2._wp*setup%vacuum_terms(1,2)%diagonal(:,node)
+          end if
+          if (setup%fluid(i,j)) then
+            do k = 1, np
+              if (order == 1) then
+                dnode(1:300) = dnode(1:300)+df_grid(k,i,j)*reshape(setup%matter_terms(:,:,:,k+1,i,j), [300])
+              else
+                dnode(1:300) = dnode(1:300)+d2f_grid(k,i,j)*reshape(setup%matter_terms(:,:,:,k+1,i,j), [300])
+              end if
+            end do
+          end if
+          do t = 1, 6
+            do k = 1, 10
+              jet_columns((t-1)*10+k,:) = jets(t,i,j,k,:)
+            end do
+          end do
+          row = qnm_unknown_index(n_mu, setup%powers, 1, i, j)
+          rhs(row:row+9,:) = rhs(row:row+9,:)-multiplier*matmul(reshape(dnode, [10,60]), jet_columns)
+        end do
+      end do
+    end subroutine subtract_metric_derivative
   end subroutine evaluate_potential_form
 
   ! Root of mu(omega), then certify it. Newton starts at start(1) and retries via Muller on failure.
