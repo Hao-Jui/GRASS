@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-21 — Full suite on the surface-moment landing: 55/55
+
+- [M] `git archive 214a538`, CI panel, Release, 1 thread, serialized: 55/55 passed, 349.29 s, peak RSS 2.44 GB
+  (other lanes were holding and releasing the same lock around it; time is not a clean timing).
+- Covers `214a538` only. Not covered: `e2da69c` (neutral mode-file header string lambda -> sigma), uncompiled.
+  Scratch suite tree deleted.
+
 ## 2026-11-21 — Rotating IL Im gap diagnosed: coarse-grid difference of the density-source rule, both rules converge together; OscillationTub f-mode agrees with the Wolfram 1-D reference
 
 - Record `records/qnm/il_rotating_im_gap.md`. N1_K100 e_c 2e15, m = +2 f-mode, old `86a47a3` vs new `214a538`,
