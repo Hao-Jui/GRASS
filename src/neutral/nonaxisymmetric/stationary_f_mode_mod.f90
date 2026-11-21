@@ -746,7 +746,7 @@ contains
       result%hc, result%rep, result%Omega, result%model_mass, result%model_baryon_mass, result%kinetic_binding
     write(unit,'(2A)') '# surface = RMS_mu(Delta ln h)/RMS_mu(sqrt(U**2+(H/2)**2+X**2)), X = V.ell/varpi; ', &
       'reported only'
-    write(unit,'(A,7ES24.15)') '# lambda, projected_null, linear, norm, continuity, surface, overlap: ', &
+    write(unit,'(A,7ES24.15)') '# sigma, projected_null, linear, norm, continuity, surface, overlap: ', &
       result%mode%residual, result%mode%null_residual, result%metric_residual, result%normalization_residual, &
       result%continuity_residual, result%surface_residual, result%mode%overlap
     write(unit,'(A,2I4,3ES24.15)') '# enriched j_max, k_max, scaled residual, enriched residual, ' // &

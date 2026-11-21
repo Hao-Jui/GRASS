@@ -792,7 +792,7 @@ contains
     write(unit,'(A)') M0_TRIAL_BASIS
     write(unit,'(A,*(ES24.15,1X))') '# trial coefficients: ', result%mode%coefficients
     write(unit,'(A,3ES24.15)') '# hc, r_ratio, Omega: ', result%hc, result%rep, result%Omega
-    write(unit,'(A,8ES24.15)') '# lambda, null, metric true, metric implicit, baryon, Delta j, Euler, surface: ', &
+    write(unit,'(A,8ES24.15)') '# sigma, null, metric true, metric implicit, baryon, Delta j, Euler, surface: ', &
       result%mode%residual, result%mode%null_residual, result%metric_residual, result%implicit_residual, &
       result%baryon_residual, result%angular_momentum_residual, result%continuity_residual, result%surface_residual
     write(unit,'(A,3ES24.15)') '# lowest three eigenvalues: ', result%lowest
