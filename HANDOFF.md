@@ -1,5 +1,13 @@
 # Development handoff
 
+## 2026-11-21 — IL phase 3a (band survey through `survey_qnm_band`) dispatched: Codex sol high, acceptance turn running
+
+Brief `~/.celephais/briefs/brief_il_phase3a_sol_20261121.md`, detached worktree `/Users/horay/ptmp/GRASS.wt/il_phase3a`
+at `9183322`, lane logs `~/.celephais/lanes/il_phase3a/`. IL callbacks for the landed survey (rules unchanged), lower
+band edge from the node-pole hull, prograde side from the same setup by reflection. Bars: the four known 201x6
+roots on [1.2, 5.2]; at 401x8 every survey root reconverged by Newton within 1e-9; m=0 survey sentinels identical.
+Phase 3b (projection model as search stage) follows after this is measured. No result yet.
+
 ## 2026-11-21 — IL phase 2 LANDED: exact dS/d lambda, Newton driver (default on the coefficient form, Muller fallback), both signs of m from one setup; 401x8 root 8.7-10.7 -> 7.3-8.5 s, rotating sequence 165 -> 117 s
 
 Squash of lane commits 3e5edba, dbd332f, b178502, ea5a3ef (Codex sol xhigh, worktree `GRASS.wt/il_phase2`, base
