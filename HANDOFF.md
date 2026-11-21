@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-21 — Full suite on the Hermite survey landing (default LOEWNER): 57/57
+
+- [M] `git archive` of dev at `5d1e87b` (`092ca49` + default flip), CI panel, Release, 1 thread, serialized: 57/57
+  passed (two new survey-route rows), 416.12 s, peak RSS 2.19 GB (shared lock; not a clean timing).
+- Worktree `GRASS.wt/disp_derivative` pruned (clean, landed `2fcd462`); suite build tree deleted. Gama lane gets G4 go.
+
+
 ## 2026-11-21 — Owner approved an MDIV floor measurement (MDIV 23 / 27 / 31 vs 41 / 101) after the gama fix
 
 - Owner: "Yes, measure" (one-time exception to the MDIV >= 41 floor). Theory: Gauss-Lobatto on MDIV nodes in [0,1] is
