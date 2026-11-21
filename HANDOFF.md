@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-20 — rational-surrogate landing verified on the merged tree
+
+Dev 36f5f2f, Release build, CI panel, under the suite lock: full ctest
+53/53 passed in 496.70 s (was 527.8 s before speed step 3 and the rational
+stage). Worktree GRASS.wt/qnm_speed3 removed (commits squashed into 2759707
+and 36f5f2f); scratch build trees of the lane and of the verification
+deleted. Scope limit: unoptimised build not run; 401x8 production band end
+11.537 not run with the rational stage; SLy_SRq extra roots still open.
+
+
 ## 2026-11-20 — rational-surrogate search stage landed (default on); SLy_SRq returns two extra roots — owner ruling open
 
 Landing 36f5f2f (squash of lane commits c623256..ff2504a, Opus; record
