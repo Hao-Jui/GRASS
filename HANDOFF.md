@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-21 — m=0 QNM: design lane dispatched for the constrained l=0 closure at Omega = 0 (astra xhigh, owner-approved spawn)
+
+Owner funded a design (no implementation) after the reproduction `c736a29`. Brief
+`~/.celephais/briefs/brief_qnm_l0_closure_design_astra_20261121.md`; read-only sandbox, no build or run, wall 2 h;
+logs in the session scratch `l0design/`. Five questions: (1) mechanism of the Lorenz-closure error at Omega = 0 and
+whether the production route can be fixed in place rather than adding a second closure (reuse rule); (2) discrete
+form and the 3.4e-5 stiffness asymmetry, overtone accuracy to 15 kHz; (3) continuity with rotation (jump of the
+Lorenz error, 0.4 % in F on SLy_SRq); (4) which unstable growth rate is right and the cheapest OscillationTub check;
+(5) implementation brief skeleton for a sol lane. Output goes to `records/qnm/qnm_l0_closure_design.md`.
+- Scope limit: nothing implemented; no verdict yet. Implementation needs a separate owner decision.
+
 ## 2026-11-21 — IL phases: status after the funded sequence; phase 4 items NOT triggered (conditions unmet); open decision on the certifying evaluation
 
 Landed today on dev: phase 0 `5d1411e`, phase 1 `5115c27`, phase 2 `9183322`, phase 3a `0eaf78f`; phase 3b measured
