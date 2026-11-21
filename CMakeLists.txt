@@ -53,6 +53,7 @@ set(NEUTRAL_SOURCES
   src/qnm/qnm_metric_rows_mod.f90
   src/qnm/qnm_tensor_grid_mod.f90
   src/qnm/qnm_mode_mod.f90
+  src/qnm/qnm_survey_route_mod.f90
   src/qnm/potential/potential_closure_mod.f90
   src/qnm/potential/potential_qnm_mod.f90
   src/qnm/quasiradial/displacement_qnm_mod.f90)

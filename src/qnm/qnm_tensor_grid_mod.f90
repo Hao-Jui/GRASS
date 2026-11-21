@@ -538,15 +538,27 @@ contains
     if (gap <= 1.e-12_wp) status = NEUTRAL_OK
   end subroutine quadratic_block_terms
 
-  ! Blocks of A(lambda) = terms(:,0) + lambda terms(:,1) + lambda^2 terms(:,2) (Horner).
-  subroutine quadratic_block_value(terms, lambda, blocks)
+  ! Blocks of A(lambda) = terms(:,0) + lambda terms(:,1) + lambda^2 terms(:,2) (Horner), or A'(lambda).
+  subroutine quadratic_block_value(terms, lambda, blocks, derivative)
     type(block_row), intent(in) :: terms(:,0:)
     complex(wp), intent(in) :: lambda
     type(block_row), allocatable, intent(out) :: blocks(:)
+    logical, intent(in), optional :: derivative
     integer :: nb, b
+    logical :: slope
 
+    slope = .false.
+    if (present(derivative)) slope = derivative
     nb = size(terms,1)
     allocate(blocks(nb))
+    if (slope) then
+      do b = 1, nb
+        blocks(b)%diagonal = terms(b,1)%diagonal+(2._wp*lambda)*terms(b,2)%diagonal
+        if (b > 1) blocks(b)%lower = terms(b,1)%lower+(2._wp*lambda)*terms(b,2)%lower
+        if (b < nb) blocks(b)%upper = terms(b,1)%upper+(2._wp*lambda)*terms(b,2)%upper
+      end do
+      return
+    end if
     do b = 1, nb
       blocks(b)%diagonal = terms(b,0)%diagonal+lambda*(terms(b,1)%diagonal+lambda*terms(b,2)%diagonal)
       if (b > 1) blocks(b)%lower = terms(b,0)%lower+lambda*(terms(b,1)%lower+lambda*terms(b,2)%lower)

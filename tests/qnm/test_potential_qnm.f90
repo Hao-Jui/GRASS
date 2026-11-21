@@ -14,7 +14,7 @@ program test_potential_qnm
     angular_collocation, COLLOCATION_LEG, shooting, SHOOT_2D, FIX2, run_task, shoot, output, timing, &
     disk_present, eos_file, r_ratio, r_e, h_center, e_center, p_center, C, G, KAPPA, KSCALE, n_PT, &
     neutral_equilibrium_tol, mass, r_circ, initialize_theory, Omega_e, Omega_K, T_kin, mass_p, mass_0, MSUN, &
-    FIX1, Mb_goal, SHOOT_FIX1_HC, ACCURACY
+    FIX1, Mb_goal, SHOOT_FIX1_HC, ACCURACY, surrogate, SURROGATE_RATIONAL, SURROGATE_LOEWNER
   use eos_mod, only: loadEos, p_at_e, h_at_p, e_at_h
   use shoot_mod, only: shoot_single
   use cheb_mod, only: cheb_std_base, cheb_get_val_point, cheb_get_deriv_point
@@ -66,9 +66,10 @@ program test_potential_qnm
     axis_ratios, ci_axis_ratio, cut_bar, r3_bar, ci_re_bar, ci_im_bar, nonrotating_root, start_omega, &
     rotating_reference, baryon_mass_goal, root_driver, separate_m_setup, matched_admission, survey_band, &
     survey_spherical_trials, survey_reference_roots, survey_reconverge, m_mode, survey_axis, survey_rotating_trials, &
-    pointwise_search, survey_measure, survey_hermite_samples
+    pointwise_search, survey_measure, survey_hermite_samples, surrogate
 
   nan = ieee_value(1._wp, ieee_quiet_nan)
+  surrogate = 0
   call get_command_argument(1, parameter_file)
   open(newunit=unit, file=trim(parameter_file), status='old', action='read', iostat=ios)
   if (ios /= 0) error stop 'test_potential_qnm: missing parameter file'
@@ -77,6 +78,8 @@ program test_potential_qnm
   if (root_driver /= 'default' .and. root_driver /= 'muller' .and. root_driver /= 'newton') &
     error stop 'test_potential_qnm: invalid root_driver'
   if (command_argument_count() >= 2) call get_command_argument(2, mode)
+  if (mode == 'survey' .and. surrogate /= SURROGATE_RATIONAL .and. surrogate /= SURROGATE_LOEWNER) &
+    error stop 'test_potential_qnm: select the survey surrogate in the namelist'
   if (command_argument_count() >= 3) call integer_argument(3, SDIV)
   if (command_argument_count() >= 4) call integer_argument(4, n_mu)
   if (command_argument_count() >= 5) call integer_argument(5, j_max)

@@ -11,7 +11,7 @@ module perturbation_grid_mod
   implicit none
   private
   public :: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, field_jets, &
-    solve_band_system, solve_block_system, block_row, block_sample_factor, surface_fitted_quadrature, &
+    solve_band_system, solve_block_system, subtract_block_product, block_row, block_sample_factor, surface_fitted_quadrature, &
     uniform_background_enthalpy, surface_density_moments, surface_power_moments
 
   type stationary_grid
@@ -513,7 +513,7 @@ contains
     real(wp), allocatable :: work(:), estimate_vector(:), column_sums(:)
     integer, allocatable :: signs(:)
     real(wp) :: rhs_norm, anorm, inverse_norm
-    integer :: n, nt, nb, b, first, last, row, kase, isave(3)
+    integer :: n, nb, b, first, last, row, kase, isave(3)
     logical :: estimate_condition, compute_residual
 
     factorizations = 0
@@ -528,7 +528,7 @@ contains
         if (present(rcond)) rcond = -1._wp
       end if
     end if
-    n = size(rhs,1); nt = size(rhs,2); nb = size(rows)
+    n = size(rhs,1); nb = size(rows)
     status = NEUTRAL_LINEAR_FAILURE
     factor => local_factor
     if (present(sample_factor)) then
@@ -615,18 +615,7 @@ contains
     if (.not. all(ieee_is_finite(real(rhs, wp))) .or. .not. all(ieee_is_finite(aimag(rhs)))) return
     status = NEUTRAL_OK
     if (.not. compute_residual) return
-    ! Residual b - A x block row by block row with the unfactored blocks.
-    do b = 1, nb
-      first = block_first(b); last = block_first(b+1)-1
-      call zgemm('N', 'N', last-first+1, nt, last-first+1, -one, factor%original(b)%diagonal, last-first+1, &
-        rhs(first:last,:), last-first+1, one, original_rhs(first:last,:), last-first+1)
-      if (b > 1) call zgemm('N', 'N', last-first+1, nt, first-block_first(b-1), -one, rows(b)%lower, &
-        last-first+1, rhs(block_first(b-1):first-1,:), first-block_first(b-1), one, original_rhs(first:last,:), &
-        last-first+1)
-      if (b < nb) call zgemm('N', 'N', last-first+1, nt, block_first(b+2)-last-1, -one, factor%original(b)%upper, &
-        last-first+1, rhs(last+1:block_first(b+2)-1,:), block_first(b+2)-last-1, one, original_rhs(first:last,:), &
-        last-first+1)
-    end do
+    call subtract_block_product(rows, block_first, rhs, original_rhs, one, unfactored=factor%original)
     metric_residual = norm2([norm2(real(original_rhs, wp)), norm2(aimag(original_rhs))])/max(rhs_norm, tiny(1._wp))
 
   contains
@@ -637,6 +626,31 @@ contains
       finite_block = all(ieee_is_finite(real(part, wp))) .and. all(ieee_is_finite(aimag(part)))
     end function finite_block
   end subroutine solve_block_system
+
+  ! rhs <- rhs - multiplier*A*x. After LU the original diagonal and upper blocks can be supplied separately.
+  subroutine subtract_block_product(rows, block_first, x, rhs, multiplier, unfactored)
+    type(block_row), intent(in), target :: rows(:)
+    integer, intent(in) :: block_first(:)
+    complex(wp), intent(in) :: x(:,:), multiplier
+    complex(wp), intent(inout) :: rhs(:,:)
+    type(block_row), intent(in), target, optional :: unfactored(:)
+    type(block_row), pointer :: original(:)
+    complex(wp), parameter :: one = (1._wp, 0._wp)
+    integer :: b, first, last, nb, nt
+
+    original => rows
+    if (present(unfactored)) original => unfactored
+    nb = size(rows); nt = size(rhs,2)
+    do b = 1, nb
+      first = block_first(b); last = block_first(b+1)-1
+      call zgemm('N', 'N', last-first+1, nt, last-first+1, -multiplier, original(b)%diagonal, last-first+1, &
+        x(first:last,:), last-first+1, one, rhs(first:last,:), last-first+1)
+      if (b > 1) call zgemm('N', 'N', last-first+1, nt, first-block_first(b-1), -multiplier, rows(b)%lower, &
+        last-first+1, x(block_first(b-1):first-1,:), first-block_first(b-1), one, rhs(first:last,:), last-first+1)
+      if (b < nb) call zgemm('N', 'N', last-first+1, nt, block_first(b+2)-last-1, -multiplier, original(b)%upper, &
+        last-first+1, x(last+1:block_first(b+2)-1,:), block_first(b+2)-last-1, one, rhs(first:last,:), last-first+1)
+    end do
+  end subroutine subtract_block_product
 
   ! Block LU (partial pivoting inside the diagonal blocks) of rows in place. info = -1: blocks inconsistent with
   ! the partition block_first; info > 0: a singular diagonal block.

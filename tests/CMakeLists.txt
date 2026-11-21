@@ -118,7 +118,11 @@ target_link_libraries(test_qnm_band_survey test_utils grass_ci_lib)
 add_test(NAME test_qnm_band_survey
   COMMAND test_qnm_band_survey ${CMAKE_SOURCE_DIR}/tests/qnm/qnm_band_survey.nml
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-set_tests_properties(test_qnm_band_survey PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
+add_test(NAME test_displacement_survey_loewner
+  COMMAND test_qnm_band_survey ${CMAKE_SOURCE_DIR}/tests/qnm/displacement_survey_loewner.nml
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_qnm_band_survey test_displacement_survey_loewner
+  PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
   RUN_SERIAL TRUE TIMEOUT 120
   PASS_REGULAR_EXPRESSION "qnm_band_survey: [0-9]+ passed, 0 failed"
   ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
@@ -134,7 +138,11 @@ set_tests_properties(test_potential_qnm PROPERTIES FIXTURES_REQUIRED "NeutralEOS
 add_test(NAME test_potential_qnm_survey
   COMMAND test_potential_qnm ${CMAKE_SOURCE_DIR}/tests/qnm/potential_qnm_survey.nml survey
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-set_tests_properties(test_potential_qnm_survey PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
+add_test(NAME test_potential_qnm_survey_rational
+  COMMAND test_potential_qnm ${CMAKE_SOURCE_DIR}/tests/qnm/potential_qnm_survey_rational.nml survey
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_potential_qnm_survey test_potential_qnm_survey_rational
+  PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
   RUN_SERIAL TRUE TIMEOUT 240
   PASS_REGULAR_EXPRESSION "potential_qnm: [0-9]+ passed, 0 failed"
   ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
@@ -219,6 +227,7 @@ add_test(NAME test_quasiradial_block
   COMMAND bash ${CMAKE_SOURCE_DIR}/tests/run_regression.sh
     $<TARGET_FILE:test_quasiradial_block> ${CMAKE_SOURCE_DIR}/Cont/properties.dat
     ${CMAKE_SOURCE_DIR}/tests/reference/test_quasiradial_block.ref
+    ${CMAKE_SOURCE_DIR}/tests/qnm/quasiradial_block.nml
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 set_tests_properties(test_quasiradial_block PROPERTIES
   FIXTURES_REQUIRED "NeutralEOS;OutputDirs" RUN_SERIAL TRUE TIMEOUT 120

@@ -3,7 +3,8 @@ program test_qnm_band_survey
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, active_theory, THEORY_GR, model_family, MODEL_NS, solver_type, &
     angular_collocation, COLLOCATION_LEG, shooting, SHOOT_2D, FIX2, run_task, shoot, output, timing, &
-    disk_present, eos_file, r_ratio, h_center, e_center, p_center, C, KSCALE, neutral_equilibrium_tol, initialize_theory
+    disk_present, eos_file, r_ratio, h_center, e_center, p_center, C, KSCALE, neutral_equilibrium_tol, initialize_theory, &
+    surrogate, SURROGATE_RATIONAL, SURROGATE_LOEWNER
   use eos_mod, only: loadEos, p_at_e, h_at_p
   use grid_mod, only: make_grid, GridTrig
   use sphere_mod, only: sphere
@@ -13,16 +14,17 @@ program test_qnm_band_survey
   use qnm_mode_mod, only: survey_qnm_band, qnm_survey_settings, qnm_survey_result, barycentric_spectrum
   use lapack_interfaces_mod, only: zggev
   use displacement_qnm_mod, only: displacement_qnm_survey_state, prepare_survey_trial, evaluate_survey_trial, &
-    survey_node_counts, displacement_qnm_setup, prepare_displacement_qnm, evaluate_displacement_qnm, &
-    displacement_qnm_result, solve_displacement_qnm
+    evaluate_displacement_survey_split, survey_node_counts, displacement_qnm_setup, prepare_displacement_qnm, &
+    evaluate_displacement_qnm, &
+    displacement_qnm_result, solve_displacement_qnm, survey_displacement_background
   use test_utils, only: assert_true, test_summary
   implicit none
 
   ! Independent 1D shooting, records/qnm/m0_radial_qnm.md:110–112.
   real(wp), parameter :: shooting_hz(3) = [1442.45_wp, 3953.87_wp, 5914.63_wp], time_unit = 1.2241e-4_wp
-  ! Pointwise (8,0) roots at the CI settings, records/qnm/qnm_surface_moments.md.
-  complex(wp), parameter :: scratch_omega(3) = [(1.1097123329424350_wp, -3.0370167825155603e-5_wp), &
-    (3.0414419002170661_wp, -4.6746443402533929e-6_wp), (4.5496390735554755_wp, -3.6063111499413236e-6_wp)]
+  ! Pointwise (8,0) roots at the CI settings, records/qnm/qnm_test_mdiv41.md.
+  complex(wp), parameter :: scratch_omega(3) = [(1.1097233770636092_wp, -2.9943815180144962e-5_wp), &
+    (3.0414570070203024_wp, -4.6647282234280388e-6_wp), (4.5496593337368436_wp, -3.6172757916747071e-6_wp)]
   character(len=2), parameter :: modes(3) = ['F ', 'H1', 'H2']
   integer, parameter :: parameter_unit = 21
   integer, parameter :: expected_degrees(2) = [6, 12]
@@ -45,16 +47,23 @@ program test_qnm_band_survey
   complex(wp), allocatable :: spectrum(:), spectrum_in(:), arrow_in(:)
   integer :: probe, certificate_status, singular_status, singular_factors, spectrum_status, arrow_info
   integer :: ios, j, k, window, checked_calls
-  logical :: degree_paths(2), polish_roots = .false.
+  logical :: degree_paths(2), polish_roots = .false., production_survey = .false., use_split = .false.
   namelist /qnm_band_survey/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, &
-    n_mu, band, shooting_bar, scratch_bar, forced_tolerance, polish_roots
+    n_mu, band, shooting_bar, scratch_bar, forced_tolerance, polish_roots, production_survey, surrogate, use_split
 
+  surrogate = 0
   call get_command_argument(1, parameter_file)
   open(unit=parameter_unit, file=trim(parameter_file), status='old', action='read', iostat=ios)
   if (ios /= 0) stop 1
   read(parameter_unit, nml=qnm_band_survey, iostat=ios)
   close(parameter_unit)
   if (ios /= 0) stop 2
+  if (production_survey) then
+    if (surrogate /= SURROGATE_RATIONAL .and. surrogate /= SURROGATE_LOEWNER) &
+      error stop 'test_qnm_band_survey: select the survey surrogate in the namelist'
+  else
+    if (.not. use_split) error stop 'test_qnm_band_survey: enable the split probes in the namelist'
+  end if
 
   active_theory = THEORY_GR; model_family = MODEL_NS; solver_type = 'uniform'
   angular_collocation = COLLOCATION_LEG; run_task = shoot; output = .false.; disk_present = .false.
@@ -68,6 +77,11 @@ program test_qnm_band_survey
   r_ratio = 1._wp
   call sphere
   call rotation_solver
+  if (production_survey) then
+    call check_displacement_background()
+    call test_summary('qnm_band_survey')
+    stop
+  end if
   state%n_s = SDIV; state%n_mu = n_mu
 
   write(*,'(A,1X,A,2I5,3ES17.8)') 'SURVEY_INPUT', trim(equation_of_state), SDIV, n_mu, background_energy, band
@@ -119,6 +133,8 @@ program test_qnm_band_survey
   window_width = (band(2)-band(1))/settings%windows
   window = floor((expected(1)-band(1))/window_width)
   forced_band = band(1)+window_width*[window, window+1]
+  if (size(result%roots) == size(expected)) call check_displacement_split(forced_band, result%roots(1), &
+    result%node_counts(:,1))
   refusal_settings = settings
   refusal_settings%windows = 1
   ! Use a shorter stencil and zero floor factor to keep the forced tolerance on retry.
@@ -293,9 +309,110 @@ program test_qnm_band_survey
     spectrum_gap
   call assert_true('barycentric spectrum equals the arrowhead pencil zeros to 1e-10', spectrum_status == 0 .and. &
     arrow_info == 0 .and. spectrum_gap <= 1.e-10_wp)
+  call check_confluent_spectrum()
   call test_summary('qnm_band_survey')
 
 contains
+
+  subroutine check_confluent_spectrum()
+    complex(wp), parameter :: nodes(2) = [(-1._wp, 0._wp), (1._wp, 0._wp)]
+    complex(wp), parameter :: expected_zeros(2) = [(0.17_wp, -0.012_wp), (0.17003_wp, -0.01199_wp)]
+    complex(wp) :: values(2,2,2), jets(2,2,2,2), exact(2,2,0:2), weights(6), difference, node
+    complex(wp), allocatable :: zeros(:), inside(:)
+    real(wp) :: gap
+    integer :: multiplicity, i, j, info
+
+    exact = 0._wp
+    exact(1,1,:) = [0.4_wp, 0.2_wp, 0.3_wp]
+    exact(2,2,:) = [0.6_wp, 0.3_wp, 0.1_wp]
+    do j = 1, 2
+      node = nodes(j)
+      values(:,:,j) = -exact(:,:,0)-node*(exact(:,:,1)+node*exact(:,:,2))
+      jets(:,:,j,1) = -exact(:,:,1)-2._wp*node*exact(:,:,2)
+      jets(:,:,j,2) = -2._wp*exact(:,:,2)
+      do i = 1, 2
+        values(i,i,j) = values(i,i,j)+node-expected_zeros(i)
+        jets(i,i,j,1) = jets(i,i,j,1)+1._wp
+      end do
+    end do
+    do multiplicity = 2, 3
+      ! Partial fractions of 1/[(t+1)(t-1)]**multiplicity.
+      do j = 1, 2
+        difference = 2._wp*nodes(j)
+        weights(2*multiplicity-2+j) = difference**(-multiplicity)
+        weights(2*multiplicity-4+j) = -multiplicity*difference**(-multiplicity-1)
+        if (multiplicity == 3) weights(j) = 6._wp*difference**(-5)
+      end do
+      call barycentric_spectrum(values, nodes, weights(:2*multiplicity), cmplx(0._wp,0._wp,wp), &
+        zeros, info, jets(:,:,:,:multiplicity-1), exact)
+      inside = pack(zeros, abs(zeros-1._wp)+abs(zeros+1._wp) <= 1.1_wp+1._wp/1.1_wp)
+      gap = huge(1._wp)
+      if (size(inside) == size(expected_zeros)) then
+        gap = maxval([(minval(abs(inside-expected_zeros(i)))/abs(expected_zeros(i)), i=1,2)])
+      end if
+      write(*,'(A,2I3,ES11.3)') 'SURVEY_CONFLUENT multiplicity, zeros, gap ', multiplicity, size(inside), gap
+      call assert_true('confluent spectrum resolves both members of a close pair to 1e-10', info == 0 .and. gap <= 1.e-10_wp)
+    end do
+  end subroutine check_confluent_spectrum
+
+  subroutine check_displacement_background()
+    complex(wp), allocatable :: roots(:)
+    integer, allocatable :: nodes(:,:)
+    integer :: grid(2), status, trials(2), counts(2), i
+    character(len=80) :: unavailable
+
+    call survey_displacement_background(band(2), grid, status, trials, counts, unavailable, roots, nodes)
+    call assert_true('displacement survey completed on its production grid', &
+      status == NEUTRAL_OK .and. all(grid == [SDIV, 8]) .and. all(trials == [8, 0]))
+    call assert_true('displacement survey found three roots and completed every window', all(counts == [3, 0]))
+    if (counts(1) /= size(shooting_hz)) return
+    expected = 2._wp*acos(-1._wp)*time_unit*shooting_hz
+    do i = 1, size(roots)
+      call assert_true(trim(modes(i))//' production frequency against independent shooting', &
+        abs(real(roots(i),wp)-expected(i)) <= shooting_bar*expected(i))
+      call assert_true(trim(modes(i))//' production pole and equator node counts', all(nodes(:,i) == i-1))
+    end do
+  end subroutine check_displacement_background
+
+  subroutine check_displacement_split(limits, native_root, native_nodes)
+    real(wp), intent(in) :: limits(2)
+    complex(wp), intent(in) :: native_root
+    integer, intent(in) :: native_nodes(2)
+    type(qnm_survey_settings) :: split_settings
+    type(qnm_survey_result) :: split_result
+    integer :: run
+
+    split_settings%windows = 1
+    do run = 1, 2
+      if (run == 2) then
+        split_settings%hermite_samples = 3
+        split_settings%rational_held_out = forced_tolerance
+      end if
+      call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, .false., &
+        split_settings, limits, split_result, split=evaluate_displacement_survey_split, quadratic_exact=.true., &
+        use_split=use_split)
+      write(*,'(A,4(1X,I0),2(1X,ES14.6))') 'SURVEY_DISPLACEMENT_SPLIT', run, split_result%status, &
+        split_result%rational_samples, size(split_result%fallback_windows), split_result%rational_gap, &
+        split_result%loewner_condition
+      call assert_true('displacement split completed with one certified root', &
+        split_result%status == NEUTRAL_OK .and. size(split_result%roots) == 1)
+      if (size(split_result%roots) == 1) then
+        call assert_true('displacement split retains the native root and node counts', &
+          abs(split_result%roots(1)-native_root) <= 1.e-8_wp*abs(native_root) .and. &
+          all(split_result%node_counts(:,1) == native_nodes) .and. &
+          split_result%estimates(1) <= split_result%tolerances(1))
+      end if
+      if (run == 1) then
+        call assert_true('displacement model supplies its root without fallback', &
+          split_result%hermite_samples >= split_settings%hermite_samples .and. .not. split_result%hermite_refused .and. &
+          size(split_result%fallback_windows) == 0 .and. size(split_result%incomplete_windows,2) == 0)
+      else
+        call assert_true('displacement fit refusal sends the band to the native solver', &
+          split_result%hermite_samples == split_settings%hermite_samples .and. split_result%hermite_refused .and. &
+          split_result%hermite_training_gap > split_settings%rational_held_out)
+      end if
+    end do
+  end subroutine check_displacement_split
 
   subroutine polish_pointwise_roots()
     type(displacement_qnm_setup) :: pointwise

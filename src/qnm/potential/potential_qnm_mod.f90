@@ -17,6 +17,7 @@ module potential_qnm_mod
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, helicity_field_jets, metric_jets_from_units, &
     classify_qnm_root, sampled_qnm_roots, sampled_qnm_report, newton_qnm_root, &
     survey_qnm_band, qnm_survey_settings, qnm_survey_result, sign_changes, qnm_gram_condition, survey_trial_request
+  use qnm_survey_route_mod, only: qnm_survey_route
   use potential_closure_mod, only: potential_point, prepare_potential_point, evaluate_potential_closure, rigid_admission
   implicit none
   private
@@ -104,7 +105,7 @@ module potential_qnm_mod
 contains
 
   subroutine survey_potential_band(m_mode, n_s, n_mu, settings, band, result, work, selected_setup)
-    use para_mod, only: Omega_e
+    use para_mod, only: Omega_e, surrogate
     integer, intent(in) :: m_mode, n_s, n_mu
     type(qnm_survey_settings), intent(in) :: settings
     real(wp), intent(in) :: band(2)
@@ -113,11 +114,14 @@ contains
     type(potential_qnm_setup), allocatable, intent(out), optional :: selected_setup
     type(potential_qnm_survey_state) :: state
     integer(clock_kind) :: started, finished, rate
+    logical :: loewner
 
+    if (.not. qnm_survey_route(surrogate, loewner)) return
     state%m_mode = m_mode; state%n_s = n_s; state%n_mu = n_mu
     call system_clock(started, rate)
     call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
-      count_potential_survey_nodes, Omega_e /= 0._wp, settings, band, result, split=evaluate_potential_survey_split)
+      count_potential_survey_nodes, Omega_e /= 0._wp, settings, band, result, &
+      split=evaluate_potential_survey_split, use_split=loewner)
     call system_clock(finished)
     work = state%work
     work%survey_wall = real(finished-started, wp)/real(rate, wp)
@@ -130,7 +134,7 @@ contains
   ! signed check certifies the pencil map before searching the reflected band and also returns its setup.
   subroutine survey_potential_background(m_mode, upper_edge, results, bands, work, settings, n_mu, n_s, &
       selected_setup, reflection)
-    use para_mod, only: SDIV, Omega_e, solver_type
+    use para_mod, only: SDIV, Omega_e, solver_type, surrogate
     integer, intent(in) :: m_mode
     real(wp), intent(in) :: upper_edge
     type(qnm_survey_result), intent(out) :: results(2)
@@ -142,13 +146,14 @@ contains
     type(potential_qnm_reflection_check), intent(out), optional :: reflection
     type(potential_qnm_survey_state) :: state
     type(qnm_survey_settings) :: preferences
-    logical :: rotating
+    logical :: rotating, loewner
     integer :: branch, edge_status
     integer(clock_kind) :: started, finished, rate
 
     bands(1,:) = usual_lower_edge
     bands(2,:) = upper_edge
     if (.not. ieee_is_finite(Omega_e) .or. trim(solver_type) /= 'uniform') return
+    if (.not. qnm_survey_route(surrogate, loewner)) return
     rotating = Omega_e /= 0._wp
     state%m_mode = m_mode; state%n_s = SDIV; state%n_mu = 8
     if (present(n_s)) state%n_s = n_s
@@ -175,7 +180,7 @@ contains
       call system_clock(started, rate)
       call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
         count_potential_survey_nodes, rotating, preferences, bands(:,branch), results(branch), &
-        resolve_lower=resolve_potential_survey_lower, split=evaluate_potential_survey_split)
+        resolve_lower=resolve_potential_survey_lower, split=evaluate_potential_survey_split, use_split=loewner)
       call system_clock(finished)
       bands(1,branch) = state%lower_edge
       work(branch) = state%work
@@ -356,27 +361,55 @@ contains
   end subroutine evaluate_potential_survey_trial
 
   subroutine evaluate_potential_survey_split(state, omega, status, factorizations, pencil, pencil_dlambda, &
-      pencil_dlambda2, exact, exact_dlambda, exact_dlambda2)
+      pencil_dlambda2, exact, exact_dlambda, exact_dlambda2, skip_rcond, pole_distance)
     class(*), intent(inout) :: state
     complex(wp), intent(in) :: omega
     integer, intent(out) :: status, factorizations
     complex(wp), allocatable, intent(out), optional :: pencil(:,:), pencil_dlambda(:,:), pencil_dlambda2(:,:)
     complex(wp), allocatable, intent(out), optional :: exact(:,:), exact_dlambda(:,:), exact_dlambda2(:,:)
+    logical, intent(in), optional :: skip_rcond
+    real(wp), intent(out), optional :: pole_distance
     complex(wp) :: native, unused
-    real(wp) :: margin
+    real(wp) :: margin, rcond, slope
+    integer :: i, j, k
+    logical :: check_condition
 
     status = NEUTRAL_BAD_INPUT; factorizations = 0
+    if (present(pole_distance)) pole_distance = huge(1._wp)
+    check_condition = .false.
+    if (present(skip_rcond)) check_condition = .not. skip_rcond
     select type(state)
     type is(potential_qnm_survey_state)
-      if (present(pencil)) state%work%sample_calls = state%work%sample_calls+1
       if (state%selected < 1) return
       native = omega
       if (state%reflected) native = -conjg(omega)
       associate(setup => state%trials(state%selected)%setup)
         if (.not. setup%coefficient_form) return
+        if (present(pole_distance)) then
+          do j = 1, setup%grid%n_mu
+            do i = 1, setup%grid%n_s
+              if (.not. setup%quad_fluid(i,j)) cycle
+              slope = setup%quad_admission(1,i,j)
+              if (slope == 0._wp) cycle
+              do k = 1, setup%poles
+                if (all(setup%weak_terms(:,31:33,2+k,i,j) == 0._wp)) cycle
+                pole_distance = min(pole_distance, &
+                  abs(native+real(setup%m_mode,wp)*setup%Omega-setup%quad_poles(k,i,j)/slope))
+              end do
+            end do
+          end do
+          status = NEUTRAL_OK
+        end if
         if (present(pencil)) then
-          call evaluate_potential_qnm(setup, native, unused, status, margin=margin, pencil=pencil, &
-            pencil_dlambda=pencil_dlambda, pencil_dlambda2=pencil_dlambda2, factorizations=factorizations, pencil_only=.true.)
+          if (check_condition) then
+            state%work%certification_calls = state%work%certification_calls+1
+            call evaluate_potential_qnm(setup, native, unused, status, rcond=rcond, margin=margin, pencil=pencil, &
+              pencil_dlambda=pencil_dlambda, pencil_dlambda2=pencil_dlambda2, factorizations=factorizations, pencil_only=.true.)
+          else
+            state%work%sample_calls = state%work%sample_calls+1
+            call evaluate_potential_qnm(setup, native, unused, status, margin=margin, pencil=pencil, &
+              pencil_dlambda=pencil_dlambda, pencil_dlambda2=pencil_dlambda2, factorizations=factorizations, pencil_only=.true.)
+          end if
           if (ieee_is_finite(margin)) state%work%minimum_margin = min(state%work%minimum_margin, margin)
           if (status == NEUTRAL_DEGENERATE .and. .not. ieee_is_finite(margin)) &
             state%work%admission_refusals = state%work%admission_refusals+1

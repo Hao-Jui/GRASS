@@ -47,8 +47,9 @@ program test_qnm_sampled_roots
   real(wp) :: identity(2,2) = reshape([1._wp, 0._wp, 0._wp, 1._wp], [2, 2]), nan
   complex(wp) :: muller_root, il_muller
   integer :: unit, ios, status, k, muller_evaluations
+  logical :: use_split = .false.
   namelist /qnm_sampled_roots/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, n_mu, &
-    j_max, il_seed, radial_seed, band, band_roots, band_resolved, root_bar, variant_bar, pole_radius, known_bar
+    j_max, il_seed, radial_seed, band, band_roots, band_resolved, root_bar, variant_bar, pole_radius, known_bar, use_split
 
   nan = ieee_value(1._wp, ieee_quiet_nan)
   call get_command_argument(1, parameter_file)
@@ -56,6 +57,7 @@ program test_qnm_sampled_roots
   if (ios /= 0) error stop 'test_qnm_sampled_roots: missing parameter file'
   read(unit, nml=qnm_sampled_roots, iostat=ios); close(unit)
   if (ios /= 0) error stop 'test_qnm_sampled_roots: invalid parameters'
+  if (.not. use_split) error stop 'test_qnm_sampled_roots: enable the split probes in the namelist'
 
   ! Known answers: S = diag(omega^2 + 0.04, omega - 1.5), G = I (roots 1.5, +-0.2 i, the latter lambda = -+0.2).
   call sampled_qnm_roots(known_pencil, identity, roots, estimates, status, seed=(1.49_wp, 0._wp), report=report)
@@ -66,15 +68,15 @@ program test_qnm_sampled_roots
   call known('circle', [(0._wp, 0.2_wp), (0._wp, -0.2_wp)])
   fallback_settings%windows = 1
   call survey_qnm_band(known_state, prepare_known_trial, evaluate_known_trial, known_nodes, .false., &
-    fallback_settings, [1.2_wp, 2._wp], fallback_survey, split=known_split)
+    fallback_settings, [1.2_wp, 2._wp], fallback_survey, split=known_split, use_split=use_split)
   call assert_true('Hermite split with zero exact part', known_state%samples == fallback_settings%hermite_samples .and. &
     size(fallback_survey%fallback_windows) == 0 .and. fallback_survey%status == NEUTRAL_OK .and. &
     size(fallback_survey%roots) == 1 .and. any(abs(fallback_survey%roots-1.5_wp) <= known_bar))
   known_state = known_survey_state(refuse=.true.)
   call survey_qnm_band(known_state, prepare_known_trial, evaluate_known_trial, known_nodes, .false., &
-    fallback_settings, [1.2_wp, 2._wp], fallback_survey, split=known_split)
-  call assert_true('refused split uses the native window', known_state%samples == 1 .and. &
-    size(fallback_survey%fallback_windows) == 1 .and. fallback_survey%status == NEUTRAL_OK .and. &
+    fallback_settings, [1.2_wp, 2._wp], fallback_survey, split=known_split, use_split=use_split)
+  call assert_true('refused split uses the native band solver', known_state%samples == 1 .and. &
+    fallback_survey%hermite_refused .and. fallback_survey%status == NEUTRAL_OK .and. &
     size(fallback_survey%incomplete_windows,2) == 0 .and. size(fallback_survey%roots) == 1 .and. &
     any(abs(fallback_survey%roots-1.5_wp) <= known_bar))
 
@@ -191,19 +193,24 @@ contains
   end subroutine known_nodes
 
   subroutine known_split(state, omega, status, factorizations, pencil, pencil_dlambda, pencil_dlambda2, &
-      exact, exact_dlambda, exact_dlambda2)
+      exact, exact_dlambda, exact_dlambda2, skip_rcond, pole_distance)
     class(*), intent(inout) :: state
     complex(wp), intent(in) :: omega
     integer, intent(out) :: status, factorizations
     complex(wp), allocatable, intent(out), optional :: pencil(:,:), pencil_dlambda(:,:), pencil_dlambda2(:,:)
     complex(wp), allocatable, intent(out), optional :: exact(:,:), exact_dlambda(:,:), exact_dlambda2(:,:)
+    logical, intent(in), optional :: skip_rcond
+    real(wp), intent(out), optional :: pole_distance
     complex(wp) :: value
 
     status = NEUTRAL_DEGENERATE; factorizations = 0
+    if (present(pole_distance)) pole_distance = huge(1._wp)
     select type (state)
     type is(known_survey_state)
       if (.not. present(pencil)) return
-      state%samples = state%samples+1
+      if (present(skip_rcond)) then
+        if (skip_rcond) state%samples = state%samples+1
+      end if
       if (state%refuse) return
       call known_pencil(omega, value, pencil, status)
       if (present(pencil_dlambda)) pencil_dlambda = &

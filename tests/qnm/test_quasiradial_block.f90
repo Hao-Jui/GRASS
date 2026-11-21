@@ -1,17 +1,31 @@
 program test_quasiradial_block
   use para_mod, only: wp, initialize_theory, active_theory, THEORY_GR, solver_type, eos_file, &
     SDIV, MDIV, r_ratio, e_center_default, shooting, SHOOT_FIX1_HC, run_mode, MODE_DEFAULT, &
-    run_task, OneModel, angular_collocation, COLLOCATION_LEG, quasi_radial_modes
+    run_task, OneModel, angular_collocation, COLLOCATION_LEG, quasi_radial_modes, &
+    surrogate, SURROGATE_RATIONAL, SURROGATE_LOEWNER
   use eos_mod, only: loadEos
   use grid_mod, only: make_grid, GridTrig
   use starting_model_mod, only: initialize_starting_model
   implicit none
+  integer, parameter :: parameter_unit = 21
+  integer :: ios
+  character(len=256) :: parameter_file
+  namelist /quasiradial_block/ surrogate
+
+  call get_command_argument(1, parameter_file)
+  open(unit=parameter_unit, file=trim(parameter_file), status='old', action='read', iostat=ios)
+  if (ios /= 0) error stop 'test_quasiradial_block: missing parameter file'
+  surrogate = 0
+  read(parameter_unit, nml=quasiradial_block, iostat=ios)
+  close(parameter_unit)
+  if (ios /= 0 .or. (surrogate /= SURROGATE_RATIONAL .and. surrogate /= SURROGATE_LOEWNER)) &
+    error stop 'test_quasiradial_block: select the survey surrogate in the namelist'
 
   active_theory = THEORY_GR
   solver_type = 'uniform'
   eos_file = 'neutral_N1_K100'
   SDIV = 201
-  MDIV = 21
+  MDIV = 41
   r_ratio = 1._wp
   shooting = SHOOT_FIX1_HC
   run_mode = MODE_DEFAULT
