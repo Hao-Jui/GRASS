@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-21 — Owner approved an MDIV floor measurement (MDIV 23 / 27 / 31 vs 41 / 101) after the gama fix
+
+- Owner: "Yes, measure" (one-time exception to the MDIV >= 41 floor). Theory: Gauss-Lobatto on MDIV nodes in [0,1] is
+  exact to degree 2 MDIV - 3 (confirmed at MDIV 9: exact through l = 14); LMAX 10 (rho l <= 20, omega degree <= 20,
+  gama sin 19 theta) needs MDIV >= 22 for alias-free projection of l <= 20 sources, MDIV >= 12 for basis consistency.
+- Queued as gama-lane turn 9 after the full suite on `5d1e87b`: (A) G4 re-pin wave, (B) N1_K100 spherical / axis 0.99
+  / 0.80 and SLy_SRq axis 0.80 equilibria at MDIV 23 / 27 / 31 / 41 / 101 x SDIV 401 / 801, static tide k2 at
+  23 / 31 / 41, one IL rotating f-mode at 23 / 31 / 41 / 101. Candidate floor = smallest MDIV within 1 ppm of MDIV 101
+  in every equilibrium channel at SDIV 801, k2 within 1e-6, f-mode within 1e-7. Floor stays 41 until the owner rules.
+
+
 ## 2026-11-21 — Landed: complete Hermite survey + `surrogate` knob + QNM tests at MDIV 41 (`092ca49`); default LOEWNER (`5d1e87b`)
 
 - Lane `GRASS.wt/disp_derivative` (`2fcd462`, 16 commits on `b312a18`), 34 files checked out onto dev, no overlap with
