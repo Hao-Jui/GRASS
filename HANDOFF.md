@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-21 — Rotating IL Im gap diagnosed: coarse-grid difference of the density-source rule, both rules converge together; OscillationTub f-mode agrees with the Wolfram 1-D reference
+
+- Record `records/qnm/il_rotating_im_gap.md`. N1_K100 e_c 2e15, m = +2 f-mode, old `86a47a3` vs new `214a538`,
+  20 pointwise roots at step 1e-12 on (201,6), (401,6), (201,8), (401,8), (801,8), axis 0.99 and Omega = 0.
+- [M] cause isolated: with only the IL `density_rhs` swapped back to the two-node rule at fixed donor, the old
+  roots return to 3e-14 (Re) and 2e-15 (Im) at 201x6 and 401x8. The moment source adds +1.652e-7 to the signed
+  201x6 - 401x8 Im gap = the whole increase (3.61e-4 -> 8.39e-4 relative).
+- [M] new minus old Im at 8 rays: 2.06e-7 / 3.96e-8 / 4.9e-9 at 201 / 401 / 801 (order 2.3): one limit, the new
+  rule is further from it in Im at 201 (1.72x) and closer in Re. No defect found. Rays 6 vs 8: 3e-9 in Im.
+  Tolerance 1e-10 vs 1e-12 and form vs pointwise: identical to 4e-16.
+- [M] the rotating Im ladder is not asymptotic for EITHER rule (fitted order -0.32 old, 0.62 new; Re differences
+  change sign): the rotating damping time at 201-801 has no supported error estimate. Not caused by the surface
+  rule; equilibrium donor resolution is the unmeasured candidate.
+- [M] spherical: both rules second order (Re 2.01, Im 1.95-1.97); 801x8 against the reference: Re 3.0e-6 abs
+  (1.8e-6 relative), Im 2.2e-7 abs (2.7e-4 relative); old slightly closer in Im, new in Re (differences 1e-8).
+- [M] OscillationTub l = 2 f-mode, converted N1 table, e_c 2e15 (M 2.39848 km, R 11.9643 km reproduced):
+  2160.241528 Hz, 149.396239 ms after one refinement (refinement moved Im 1.7e-5 relative); against Wolfram 1-D
+  2160.241319 Hz, 149.396104 ms: Re +9.7e-8, Im -9.0e-7 relative. Two independent references agree.
+- Reading: the `ci_im_bar` re-pin to 1.7e-3 reflects coarse-grid behaviour of the new source on this model, not
+  a bug. For IL on N1 the moments bring continuity, not accuracy. Untested: continuity of the IL dry-endpoint
+  rows across a node crossing (no surface override in the IL setup; cuts are 8e-3 h from a node here) — one
+  pair of fixed-frequency pencil evaluations straddling a node would decide it.
+
 ## 2026-11-21 — Neutral solvers vs the surface mask: stationary m >= 2 is discontinuous at a node crossing (1.7e-6 in axis ratio on the one informative sample); m = 0 insensitive
 
 - Record `records/neutral/neutral_surface_sensitivity.md` (scratch export `232211a`, N=1 K=100 fixtures, sigma =
