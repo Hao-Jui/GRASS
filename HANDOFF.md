@@ -1,5 +1,34 @@
 # Development handoff
 
+## 2026-11-20 — speed step 3 landed (floors on demand); rational-surrogate implementation dispatched
+
+Landing 2759707 (squash of lane commit eab4ec5; record
+`records/qnm/qnm_survey_speed3.md`; blob scan empty; 5 files).
+- [M] true calls / wall (401x8, loaded host): sphere 116 -> 76, 99.8 ->
+  80.5 s; axis 0.80 209 -> 149, 251.1 -> 216.3 s; low-density sphere 98 ->
+  60 (set (5,0) -> (8,0), 6 -> 8 roots, equal to forced-(8,0) dev); unstable
+  sphere 173 -> 129; unstable axis 0.80 243 -> 173; SLy_SRq 146 -> 94.
+  Stable sphere and axis 0.80 roots byte-identical.
+- [M] certification census: 9 / 56 calls; every second check already
+  passes; secant slope predicted saving 0 -> not implemented. Four duplicate
+  paths account for 8 of the 56 rotating calls (not addressed).
+- 201x6 F/H1/H2 pins re-pinned (5,0) -> (8,0), max gap to shooting 2.61e-4.
+- Floor as now defined (`qnm_mode_mod.f90:742-785`, `:951-999`): no floor is
+  measured unless a candidate exhausts its three certification evaluations at
+  tolerance_min = 1e-10. Then the smallest eigenvalue mu of S is evaluated at
+  five points omega(1 + k 1e-9), k = -2..2; floor = max |residual of mu about
+  its least-squares affine fit| / |slope * omega|, i.e. the eigenvalue
+  scatter converted to a relative frequency error. Tolerance becomes
+  max(1e-10, 4 * floor) and the last evaluated frequency is rechecked once.
+- Merged-tree Release rows (qnm|quasiradial) were running at time of
+  writing; result in the next entry. Idle-host walls not measured.
+- Dispatch: rational-surrogate implementation, Opus (new numerical
+  algorithm), worktree GRASS.wt/qnm_speed3 reset to 2759707, brief
+  ~/.celephais/briefs/brief_qnm_rational_impl_opus_20261120.md; implements
+  records/qnm/qnm_rational_design.md with bars A1-A3 and a pre-registered
+  default rule.
+
+
 ## 2026-11-20 — rational-surrogate search stage: design record (not implemented)
 
 Record `records/qnm/qnm_rational_design.md` (Opus design lane, no source
