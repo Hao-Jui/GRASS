@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched: displacement pencil derivatives for the shared Hermite survey model (owner: "Fund displacement S' lane")
+
+- Owner ruling same day: the Loewner fit/scan/refusal/fallback/guard are a SHARED body in `qnm_mode_mod.f90` behind
+  an optional derivative/split callback (sent to the Loewner lane as its turn-2 ruling); IL supplies an adapter only.
+- Lane: Codex sol xhigh, worktree `/Users/horay/ptmp/GRASS.wt/disp_derivative` at `2b5200d`, brief
+  `~/.celephais/briefs/brief_m0_displacement_derivative_sol_20261121.md`; acceptance turn running.
+- Order: step 0 (payoff measurement on the unmodified tree: sample vs certification LUs and wall split of the
+  displacement survey, SLy_SRq nonrotating + one rotating case) runs now; pre-registered stop if the gain bound
+  is below 1.3x on both. Steps 1-2 (dS, d2S, Cowling split) wait for the surface-moment landing (same rows of
+  `displacement_qnm_mod.f90`); step 3 (adapter + survey gates) waits for the Loewner landing.
+- Scope: cost only; Lorenz-route accuracy (-0.4 % F on SLy_SRq) untouched.
+
 ## 2026-11-21 — Dispatched: Hermite Loewner + exact Cowling in the IL band survey (owner: "Fund Loewner + Cowling")
 
 - Lane: Codex sol xhigh, detached worktree `/Users/horay/ptmp/GRASS.wt/il_loewner` at `8043f3c`, brief
