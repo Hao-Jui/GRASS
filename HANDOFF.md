@@ -1,5 +1,35 @@
 # Development handoff
 
+## 2026-11-21 — Quasi-radial block: nonrotating roots repeating a node count listed separately; certification + projection lane dispatched
+
+- Owner ruling 2026-11-21: nonrotating roots whose node count repeats an
+  earlier one are listed separately, unlabelled. `miscellaneous_mod.f90`
+  (labelled mask before the Converged block; second line group "Further
+  roots repeating a node count:"). Rule applies only for Omega_e == 0;
+  unknown node count (-1) stays labelled.
+- [M] 201x8 N1_K100 e_c 2.616e15 (unstable): decaying partner
+  (0,0) Im +195.78 Hz now in the separate group; before it took the H1
+  label and shifted every overtone label by one. `test_quasiradial_block`
+  passes (25.7 s), labelled lines unchanged.
+- [M] 401x8 SLy_SRq e_c 2e15 through the block (OneModel, CI panel, MDIV
+  21): 4 roots, F 1845.91, H1 6795.06, H2 10302.4, H3 13508.4 Hz, 46.8 s,
+  2.34 GiB. The two extra roots of `records/qnm/qnm_srq_extra_roots.md`
+  did NOT appear. Not attributed (candidates: driver equilibrium tolerance
+  1e-12 vs block background; band end 11.537 vs 11.6). Scope: one model;
+  the separate group is so far exercised only by the unstable pair.
+- External optimisation write-up (unreproduced; kept outside the repo)
+  assessed: funded only matter-block cleanup, affine RHS/projection and
+  factorization reuse in certification. Brief
+  `~/.celephais/briefs/brief_qnm_cert_projection_sol_20261121.md`, detached
+  worktree `GRASS.wt/qnm_cert_proj` at d7cd8db. Deferred, reopening
+  conditions: faster block factorization — rerun the BLAS microbenchmark
+  on the CI BLAS (claimed 4.2x rests on Accelerate; portable part
+  1.3-1.6x), needed if axis 0.80 stays above 60 s after this lane;
+  spherical l=0 collapse — only if the block must run at SDIV 1201 or on
+  nonrotating sequences; Hermite fit, one-RHS certification with cached
+  factorizations, sequence continuation — not funded (5-6 s each after the
+  exact savings, change the certification rule or have no caller).
+
 ## 2026-11-20 — SLy_SRq extra m=0 roots: discretisation artefact of the metric-coupled closure (not a radial mode)
 
 Record `records/qnm/qnm_srq_extra_roots.md` (Codex sol, scratch only, dev

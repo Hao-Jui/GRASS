@@ -116,6 +116,7 @@ contains
   character(len=32) :: gh_fit_bounds(2)
   character(len=32) :: mode_label
   character(len=32), allocatable :: node_pairs(:)
+  logical, allocatable :: labelled(:)
   character(len=*), parameter :: gh_spread_note = &
     '[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]'
 
@@ -144,7 +145,17 @@ contains
       write(node_pairs(n),"(A,I0,A,I0,A)") '(', quasiradial_mode_nodes(2,n), ',', quasiradial_mode_nodes(1,n), ')'
     end do
     node_width = max(5, maxval(len_trim(node_pairs)))
-    write(mode_label,"(A,I0)") 'H', size(node_pairs)-1
+    allocate(labelled(size(node_pairs)))
+    labelled = .true.
+    ! Without rotation overtone n has n radial nodes: a root repeating an earlier node count is not a radial mode.
+    if (Omega_e == 0._wp) then
+      j = -1
+      do n = 1, size(node_pairs)
+        labelled(n) = quasiradial_mode_nodes(1,n) > j .or. quasiradial_mode_nodes(1,n) < 0
+        j = max(j, quasiradial_mode_nodes(1,n))
+      end do
+    end if
+    write(mode_label,"(A,I0)") 'H', count(labelled)-1
     label_width = max(3, len_trim(mode_label))
   end if
 
@@ -219,11 +230,22 @@ contains
           ' status: ', quasiradial_status, ' | grid ', quasiradial_grid(1), 'x', quasiradial_grid(2), &
           ', trials (', quasiradial_trials(1), ',', quasiradial_trials(2), '), ', &
           quasiradial_root_counts(1), ' roots, ', quasiradial_root_counts(2), ' incomplete windows'
+        j = 0
         do n = 1, size(quasiradial_mode_omega)
+          if (.not. labelled(n)) cycle
           mode_label = 'F'
-          if (n > 1) write(mode_label,"(A,I0)") 'H', n-1
+          if (j > 0) write(mode_label,"(A,I0)") 'H', j
+          j = j + 1
           write(out_unit,"(6X,A,1X,A,1X,A,ES18.9,A,ES18.9,A)") &
             repeat(' ',label_width-len_trim(mode_label))//trim(mode_label), node_pairs(n)(:node_width), &
+            'f =', real(quasiradial_mode_omega(n),wp)/quasiradial_omega_per_hz, &
+            ' Hz   Im =', aimag(quasiradial_mode_omega(n))/quasiradial_omega_per_hz, ' Hz'
+        end do
+        if (.not. all(labelled)) write(out_unit,"(A)") ' Further roots repeating a node count:'
+        do n = 1, size(quasiradial_mode_omega)
+          if (labelled(n)) cycle
+          write(out_unit,"(6X,A,1X,A,1X,A,ES18.9,A,ES18.9,A)") &
+            repeat(' ',label_width), node_pairs(n)(:node_width), &
             'f =', real(quasiradial_mode_omega(n),wp)/quasiradial_omega_per_hz, &
             ' Hz   Im =', aimag(quasiradial_mode_omega(n))/quasiradial_omega_per_hz, ' Hz'
         end do
