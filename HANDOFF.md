@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched: diagnosis of the rotating IL Im 201-401 gap (owner: "Diagnose the rotating IL Im gap")
+
+- Lane: Codex sol high, measurement only, brief `~/.celephais/briefs/brief_il_rotating_im_gap_sol_20261121.md`;
+  acceptance turn running. Old (`86a47a3`) vs new (`214a538`) exports.
+- Candidates: cancellation in the old rule; coarse-grid accuracy loss of the moments in Im; angular (6 vs 8
+  rays) effect; IL adapter defect; anchor/tolerance artefact. Measurements: five-grid convergence table for both
+  rules at axis 0.99 and at Omega = 0 (external reference), frozen surface shift or legacy-source swap on the IL
+  route, tolerance check. No fix in this lane.
+
 ## 2026-11-21 — LANDED `214a538`: QNM density response by surface moments on fixed native cells (owner: "Land, re-pin bar")
 
 - `surface_density_moments` (`src/perturbation/perturbation_grid_mod.f90:127`) replaces `surface_cell_weights` /
