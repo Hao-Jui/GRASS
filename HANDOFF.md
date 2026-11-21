@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched: surface moments for the stationary m >= 2 neutral solver (owner: "Fund adapter")
+
+- Lane: Codex sol xhigh, worktree `/Users/horay/ptmp/GRASS.wt/neutral_moments` at `0002657`, brief
+  `~/.celephais/briefs/brief_neutral_surface_moments_sol_20261121.md`; acceptance turn running.
+- Scope: adapter of `surface_density_moments` in the stationary neutral setup, no second body. Gates: the three
+  equatorward crossing brackets continuous to 1e-5 in c_s,c^2 sigma (before 9.8e-2 / 1.3e-2 / 1.5e-2), neutral
+  points m = 2, 4, 5 re-found at two radial grids and reported against the SF98 references (no bar: decides
+  whether the 2026-11-14 gap-closure verdict survives), static tide / m = 0 neutral / radial neutral / QNM /
+  equilibrium bitwise.
+- Five lanes now share the suite lock (Loewner, displacement derivative, solver audit, this one).
+
 ## 2026-11-21 — Stationary neutral solver: an equatorward node crossing moves the m = 2 neutral point by 5.7e-4 in axis ratio (1.1e-4 in T/|W|)
 
 - Record `records/neutral/neutral_surface_sensitivity.md`, section "M5-M6" (N=1 K=100 fixtures, strict donors,
