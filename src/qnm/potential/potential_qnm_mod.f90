@@ -489,23 +489,23 @@ contains
   ! cowling drops the metric perturbation (no matter block, no band solve); incoming_phase is the wrong variant.
   ! Refuses lambda = 0, non-finite omega and any fluid node failing rigid_admission, before assembly. pencil
   ! returns S(omega) once its eigenvalue is found. With the setup's coefficient form a metric evaluation with the
-  ! outgoing phase that does not ask for lagrangian_ratio takes evaluate_potential_form after the same admission.
+  ! outgoing phase takes evaluate_potential_form after the same admission, unless pointwise is true.
   ! pencil_dlambda and value_domega are available on that route.
   subroutine evaluate_potential_qnm(setup, omega, value, status, cowling, incoming_phase, coefficients, metric, &
       isolation, rcond, band_residual, reduced_residual, margin, lagrangian_ratio, pencil, pencil_dlambda, value_domega, &
-      factorizations)
+      factorizations, pointwise)
     type(potential_qnm_setup), intent(inout) :: setup
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
     integer, intent(out) :: status
-    logical, intent(in), optional :: cowling, incoming_phase
+    logical, intent(in), optional :: cowling, incoming_phase, pointwise
     complex(wp), allocatable, intent(out), optional :: coefficients(:), metric(:), pencil(:,:)
     complex(wp), allocatable, intent(out), optional :: pencil_dlambda(:,:)
     complex(wp), intent(out), optional :: value_domega
     integer, intent(out), optional :: factorizations
     real(wp), intent(out), optional :: isolation, rcond, band_residual, reduced_residual, margin, lagrangian_ratio
     type(potential_point) :: point
-    complex(wp), allocatable :: matter(:,:,:,:,:), solutions(:,:), u_jets(:,:,:,:,:), field(:,:,:,:), S(:,:)
+    complex(wp), allocatable :: matter(:,:,:,:,:), solutions(:,:), S(:,:), combined_metric(:), ratio_weights(:)
     complex(wp), allocatable :: vector(:), lagrangian(:,:,:), potential(:,:,:), rhs(:,:), sources(:,:)
     complex(wp), allocatable :: grid_s(:,:), quad_s(:,:)
     complex(wp), allocatable :: grid_slope(:,:), quad_slope(:,:), dS(:,:)
@@ -513,11 +513,9 @@ contains
     type(block_row), allocatable :: blocks(:)
     integer, allocatable :: block_first(:)
     complex(wp) :: lambda, phase_lambda, block(10,10,6), unit_jets(6,10,10,6), unit_gradient(4,4,4,10,6)
-    complex(wp) :: force(4), velocity(4), density, pressure, stress(4,4), flux(4), source(2)
-    complex(wp) :: jets(6,10), gradient(4,4,4), rows(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4)
-    complex(wp) :: chi, u_point(6,10), v_jets(3), term
+    complex(wp) :: chi
     real(wp) :: nan, min_margin, residual, lagrangian_max, potential_max, local_rcond, local_isolation
-    integer :: n_s, n_mu, nt, n, i, j, k, t, kk, jj, b, band, n_factorizations
+    integer :: n_s, n_mu, nt, n, i, j, kk, jj, band, n_factorizations
     logical :: drop_metric, form_route, with_derivative
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
@@ -542,8 +540,8 @@ contains
     if (present(incoming_phase)) then
       if (incoming_phase) phase_lambda = -lambda
     end if
-    form_route = setup%coefficient_form .and. .not. drop_metric .and. .not. present(lagrangian_ratio) .and. &
-      phase_lambda == lambda
+    form_route = setup%coefficient_form .and. .not. drop_metric .and. phase_lambda == lambda
+    if (present(pointwise)) form_route = form_route .and. .not. pointwise
     with_derivative = present(pencil_dlambda) .or. present(value_domega)
     if (with_derivative .and. .not. form_route) then
       status = NEUTRAL_BAD_INPUT
@@ -624,61 +622,91 @@ contains
       if (status /= NEUTRAL_OK) return
       deallocate(blocks)
       call move_alloc(rhs, solutions)
-      allocate(u_jets(6,n_s,n_mu,10,nt))
-      u_point(4:6,:) = 0._wp
-      do jj = 1, nt
-        call helicity_field_jets(setup%grid, setup%powers, solutions(:,jj), field, first_order_only=.true.)
-        u_jets(:,:,:,:,jj) = field
-      end do
     end if
-    ! Weak form of R30 on the trials (bilinear, surface flux zero since H = 0 there), and Delta p/H per trial.
-    allocate(S(nt,nt), lagrangian(n_s,n_mu,nt), potential(n_s,n_mu,nt))
-    S = 0._wp; lagrangian = 0._wp; potential = 0._wp
-    do j = 1, n_mu
-      do i = 1, n_s
-        if (.not. setup%quad_fluid(i,j)) cycle
-        call quadrature_point(i, j)
-        if (status /= NEUTRAL_OK) return
-        if (.not. drop_metric) then
-          call qnm_node_block(point%geometry, setup%x(i,j), setup%grid%r_e, setup%mass, lambda, setup%m_mode, &
-            block, status, unit_jets=unit_jets, incoming_phase=incoming_phase, skip_rows=.true.)
-          if (status /= NEUTRAL_OK) return
-          chi = outgoing_factor(setup%x(i,j), setup%grid%r_e, setup%mass, phase_lambda)
-        end if
-        do jj = 1, nt
-          jets = 0._wp; gradient = 0._wp
-          if (.not. drop_metric) then
-            do k = 1, 10
-              do t = 1, 3
-                call interpolate_complex(u_jets(t,:,j,k,jj), setup%x(i,j), u_point(t,k))
-              end do
-            end do
-            jets = chi*metric_jets_from_units(unit_jets, u_point)
-            jets(4:6,:) = 0._wp
-            call evaluate_qnm_metric_rows(point%geometry, lambda, setup%m_mode, jets, rows, ricci, lorenz, &
-              lorenz_gradient, gradient, status, gradient_only=.true.)
-            if (status /= NEUTRAL_OK) return
-          end if
-          v_jets = cmplx(setup%quad_trials(:,i,j,jj), 0._wp, wp)
-          call evaluate_potential_closure(point, jets, gradient, v_jets, force, velocity, density, pressure, stress, &
-            flux, source, status)
-          if (status /= NEUTRAL_OK) return
-          term = lambda*flux(1)+ii*real(setup%m_mode, wp)*flux(4)+source(1)+source(2)
-          do b = 1, nt
-            S(b,jj) = S(b,jj)+setup%volume(i,j)*(setup%quad_trials(1,i,j,b)*term- &
-              setup%quad_trials(2,i,j,b)*flux(2)-setup%quad_trials(3,i,j,b)*flux(3))
-          end do
-          ! Delta p/H = V + xi.grad log u^t, xi = Q W/s (gauge invariant; zero for pure gauge).
-          potential(i,j,jj) = v_jets(1)
-          lagrangian(i,j,jj) = v_jets(1)+sum(flux*point%geometry%grad_log_ut)/(point%enthalpy*point%s)
-        end do
-      end do
-    end do
+    call project_pointwise(solutions, .true.)
+    if (status /= NEUTRAL_OK) return
     call finish_evaluation()
 
   contains
 
-    ! Eigenvalue of the pencil and the requested outputs (lagrangian_ratio from the pointwise quadrature only).
+    ! Pointwise R30 and Delta p/H use the trial columns, or just the combined eigenmode after a form solve.
+    subroutine project_pointwise(metric_columns, project_pencil)
+      complex(wp), intent(in) :: metric_columns(:,:)
+      logical, intent(in) :: project_pencil
+      complex(wp), allocatable :: u_jets(:,:,:,:,:), field(:,:,:,:)
+      complex(wp) :: force(4), velocity(4), density, pressure, stress(4,4), flux(4), source(2)
+      complex(wp) :: jets(6,10), gradient(4,4,4), rows(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4)
+      complex(wp) :: chi, u_point(6,10), v_jets(3), term
+      integer :: n_columns, i, j, k, t, jj, b
+
+      n_columns = size(metric_columns,2)
+      status = NEUTRAL_OK
+      if (.not. drop_metric) then
+        allocate(u_jets(6,n_s,n_mu,10,n_columns))
+        u_point(4:6,:) = 0._wp
+        do jj = 1, n_columns
+          call helicity_field_jets(setup%grid, setup%powers, metric_columns(:,jj), field, first_order_only=.true.)
+          u_jets(:,:,:,:,jj) = field
+        end do
+      end if
+      ! Weak form of R30 on the trials (bilinear, surface flux zero since H = 0 there), and Delta p/H per trial.
+      if (project_pencil) then
+        allocate(S(nt,nt))
+        S = 0._wp
+      end if
+      allocate(lagrangian(n_s,n_mu,n_columns), potential(n_s,n_mu,n_columns))
+      lagrangian = 0._wp; potential = 0._wp
+      do j = 1, n_mu
+        do i = 1, n_s
+          if (.not. setup%quad_fluid(i,j)) cycle
+          call quadrature_point(i, j)
+          if (status /= NEUTRAL_OK) return
+          if (.not. drop_metric) then
+            call qnm_node_block(point%geometry, setup%x(i,j), setup%grid%r_e, setup%mass, lambda, setup%m_mode, &
+              block, status, unit_jets=unit_jets, incoming_phase=incoming_phase, skip_rows=.true.)
+            if (status /= NEUTRAL_OK) return
+            chi = outgoing_factor(setup%x(i,j), setup%grid%r_e, setup%mass, phase_lambda)
+          end if
+          do jj = 1, n_columns
+            jets = 0._wp; gradient = 0._wp
+            if (.not. drop_metric) then
+              do k = 1, 10
+                do t = 1, 3
+                  call interpolate_complex(u_jets(t,:,j,k,jj), setup%x(i,j), u_point(t,k))
+                end do
+              end do
+              jets = chi*metric_jets_from_units(unit_jets, u_point)
+              jets(4:6,:) = 0._wp
+              call evaluate_qnm_metric_rows(point%geometry, lambda, setup%m_mode, jets, rows, ricci, lorenz, &
+                lorenz_gradient, gradient, status, gradient_only=.true.)
+              if (status /= NEUTRAL_OK) return
+            end if
+            if (project_pencil) then
+              v_jets = cmplx(setup%quad_trials(:,i,j,jj), 0._wp, wp)
+            else
+              do t = 1, 3
+                v_jets(t) = sum(setup%quad_trials(t,i,j,:)*vector)
+              end do
+            end if
+            call evaluate_potential_closure(point, jets, gradient, v_jets, force, velocity, density, pressure, stress, &
+              flux, source, status)
+            if (status /= NEUTRAL_OK) return
+            if (project_pencil) then
+              term = lambda*flux(1)+ii*real(setup%m_mode, wp)*flux(4)+source(1)+source(2)
+              do b = 1, nt
+                S(b,jj) = S(b,jj)+setup%volume(i,j)*(setup%quad_trials(1,i,j,b)*term- &
+                  setup%quad_trials(2,i,j,b)*flux(2)-setup%quad_trials(3,i,j,b)*flux(3))
+              end do
+            end if
+            ! Delta p/H = V + xi.grad log u^t, xi = Q W/s (gauge invariant; zero for pure gauge).
+            potential(i,j,jj) = v_jets(1)
+            lagrangian(i,j,jj) = v_jets(1)+sum(flux*point%geometry%grad_log_ut)/(point%enthalpy*point%s)
+          end do
+        end do
+      end do
+    end subroutine project_pointwise
+
+    ! Eigenvalue of the pencil and the requested diagnostics.
     subroutine finish_evaluation()
       complex(wp), allocatable :: left(:)
       complex(wp) :: denominator, slope
@@ -706,17 +734,31 @@ contains
       if (present(reduced_residual)) reduced_residual = norm2(abs(matmul(S, vector)))/ &
         (sqrt(sum(abs(S)**2))*norm2(abs(vector)))
       if (present(lagrangian_ratio)) then
+        if (form_route) then
+          combined_metric = matmul(solutions, vector)
+          call project_pointwise(reshape(combined_metric, [n,1]), .false.)
+          if (status /= NEUTRAL_OK) return
+          ratio_weights = [(1._wp, 0._wp)]
+        else
+          ratio_weights = vector
+        end if
         lagrangian_max = 0._wp; potential_max = 0._wp
         do j = 1, n_mu
           do i = 1, n_s
-            lagrangian_max = max(lagrangian_max, abs(sum(lagrangian(i,j,:)*vector)))
-            potential_max = max(potential_max, abs(sum(potential(i,j,:)*vector)))
+            lagrangian_max = max(lagrangian_max, abs(sum(lagrangian(i,j,:)*ratio_weights)))
+            potential_max = max(potential_max, abs(sum(potential(i,j,:)*ratio_weights)))
           end do
         end do
         lagrangian_ratio = lagrangian_max/max(potential_max, tiny(1._wp))
       end if
       if (present(coefficients)) coefficients = vector
-      if (present(metric)) metric = matmul(solutions, vector)
+      if (present(metric)) then
+        if (allocated(combined_metric)) then
+          call move_alloc(combined_metric, metric)
+        else
+          metric = matmul(solutions, vector)
+        end if
+      end if
       status = NEUTRAL_OK
     end subroutine finish_evaluation
 
@@ -1275,14 +1317,17 @@ contains
     status = NEUTRAL_OK
   end subroutine evaluate_potential_form
 
-  ! Root of mu(omega), then the pointwise diagnostics. Newton starts at start(1) and retries via Muller on failure.
+  ! Root of mu(omega), then certify it. Newton starts at start(1) and retries via Muller on failure.
   ! sampled selects the seeded model instead: iterations is its true evaluation count and last_step its estimate.
-  subroutine solve_potential_qnm(setup, start, result, tolerance, cowling, incoming_phase, stagnation, sampled, newton)
+  ! pointwise_certification selects the independent final evaluation without changing the search route.
+  subroutine solve_potential_qnm(setup, start, result, tolerance, cowling, incoming_phase, stagnation, sampled, newton, &
+      pointwise_certification)
     type(potential_qnm_setup), intent(inout) :: setup
     complex(wp), intent(in) :: start(3)
     type(potential_qnm_result), intent(out) :: result
     real(wp), intent(in), optional :: tolerance
     logical, intent(in), optional :: cowling, incoming_phase, stagnation, sampled, newton
+    logical, intent(in), optional :: pointwise_certification
     type(sampled_qnm_report) :: report
     type(potential_qnm_result) :: empty_result
     complex(wp), allocatable :: roots(:)
@@ -1290,7 +1335,7 @@ contains
     real(wp), allocatable :: estimates(:)
     real(wp) :: stop_tolerance
     integer :: newton_failure, trace_size, evaluations, form_factors, pointwise_factors
-    logical :: drop_metric, model_driver, form_search, newton_driver
+    logical :: drop_metric, model_driver, form_search, form_certification, newton_driver
 
     stop_tolerance = 1.e-10_wp
     if (present(tolerance)) stop_tolerance = tolerance
@@ -1300,6 +1345,8 @@ contains
     if (present(sampled)) model_driver = sampled
     form_search = setup%coefficient_form .and. .not. drop_metric
     if (present(incoming_phase)) form_search = form_search .and. .not. incoming_phase
+    form_certification = form_search
+    if (present(pointwise_certification)) form_certification = form_certification .and. .not. pointwise_certification
     newton_driver = form_search
     if (present(newton)) newton_driver = newton
     newton_failure = NEUTRAL_OK; trace_size = 0
@@ -1336,9 +1383,9 @@ contains
 
       call evaluate_potential_qnm(setup, result%omega, result%value, result%status, cowling, incoming_phase, &
         result%coefficients, result%metric, result%isolation, result%rcond, result%band_residual, &
-        result%reduced_residual, result%margin, result%lagrangian_ratio, factorizations=count)
-      evaluations = evaluations+1
-      pointwise_factors = pointwise_factors+count
+        result%reduced_residual, result%margin, result%lagrangian_ratio, factorizations=count, &
+        pointwise=.not. form_certification)
+      call tally_evaluation(count, form_certification)
       if (result%status /= NEUTRAL_OK .or. drop_metric) return
       call classify_qnm_root(setup%grid, setup%powers, ii*result%omega, setup%m_mode, setup%mass, result%metric, &
         result%lorenz_ratio, result%tt_ratio, status, incoming_phase)
@@ -1354,16 +1401,17 @@ contains
       if (trace_size > 0) result%newton_trace = trace(:,:trace_size)
     end subroutine report_work
 
-    subroutine tally_search(count)
+    subroutine tally_evaluation(count, used_form)
       integer, intent(in) :: count
+      logical, intent(in) :: used_form
 
       evaluations = evaluations+1
-      if (form_search) then
+      if (used_form) then
         form_factors = form_factors+count
       else
         pointwise_factors = pointwise_factors+count
       end if
-    end subroutine tally_search
+    end subroutine tally_evaluation
 
     subroutine mu_of_omega(omega, value, status)
       complex(wp), intent(in) :: omega
@@ -1372,7 +1420,7 @@ contains
       integer :: count
 
       call evaluate_potential_qnm(setup, omega, value, status, cowling, incoming_phase, factorizations=count)
-      call tally_search(count)
+      call tally_evaluation(count, form_search)
     end subroutine mu_of_omega
 
     subroutine mu_with_slope(omega, value, slope, status)
@@ -1383,7 +1431,7 @@ contains
 
       call evaluate_potential_qnm(setup, omega, value, status, cowling, incoming_phase, value_domega=slope, &
         factorizations=count)
-      call tally_search(count)
+      call tally_evaluation(count, form_search)
       trace_size = trace_size+1
       trace(:,trace_size) = [omega, value, slope]
     end subroutine mu_with_slope
@@ -1396,7 +1444,7 @@ contains
       integer :: count
 
       call evaluate_potential_qnm(setup, omega, value, status, cowling, incoming_phase, pencil=pencil, factorizations=count)
-      call tally_search(count)
+      call tally_evaluation(count, form_search)
     end subroutine pencil_of_omega
   end subroutine solve_potential_qnm
 

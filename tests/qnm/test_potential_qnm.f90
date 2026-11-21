@@ -21,7 +21,7 @@ program test_potential_qnm
   use grid_mod, only: make_grid, GridTrig
   use sphere_mod, only: sphere
   use rotation_solver_mod, only: rotation_solver
-  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_LINEAR_FAILURE
   use qnm_tensor_grid_mod, only: helicity_powers, qnm_unknown_index
   use qnm_mode_mod, only: qnm_survey_settings, qnm_survey_result
   use potential_qnm_mod, only: potential_qnm_setup, potential_qnm_result, prepare_potential_qnm, &
@@ -179,7 +179,7 @@ contains
     call assert_true('setup accepted', setup%status == NEUTRAL_OK)
   end subroutine prepare
 
-  ! Coefficient form against the pointwise route (forced by the lagrangian_ratio request) at four frequencies
+  ! Coefficient form against the pointwise route at four frequencies
   ! around omega: relative Frobenius gap of the pencil, statuses and admission margins.
   subroutine route_check(omega)
     complex(wp), intent(in) :: omega
@@ -194,7 +194,7 @@ contains
     do k = 1, 4
       call evaluate_potential_qnm(setup, omega*factors(k), value, status_form, pencil=s_form, margin=margin_form)
       call evaluate_potential_qnm(setup, omega*factors(k), value, status_point, pencil=s_point, margin=margin_point, &
-        lagrangian_ratio=ratio)
+        lagrangian_ratio=ratio, pointwise=.true.)
       gap = huge(1._wp)
       if (status_form == NEUTRAL_OK .and. status_point == NEUTRAL_OK) &
         gap = sqrt(sum(abs(s_form-s_point)**2)/sum(abs(s_point)**2))
@@ -202,6 +202,10 @@ contains
         '  margin difference ', abs(margin_form-margin_point)
       call assert_true('coefficient form reproduces the pencil', gap <= 1.e-12_wp)
       call assert_true('both routes give one admission margin', abs(margin_form-margin_point) <= 1.e-14_wp*margin_point)
+      if (k == 1) call assert_true('form root reproduces the pointwise Lagrangian ratio with no pointwise LU', &
+        result%status == NEUTRAL_OK .and. result%pointwise_factorizations == 0 .and. &
+        all(ieee_is_finite([ratio, result%lagrangian_ratio])) .and. &
+        abs(result%lagrangian_ratio-ratio) <= 1.e-11_wp*abs(ratio))
     end do
     h = 1.e-5_wp*abs(omega)
     call evaluate_potential_qnm(setup, omega, value, status_form, pencil_dlambda=slope, value_domega=value_slope)
@@ -1007,9 +1011,9 @@ contains
   ! CI (rotating): cut-cell check; m = +2 root at ci_axis_ratio from the measured Omega = 0 root; residual,
   ! admission and its real projection, retrograde direction, pinned bars against the 401 x 8 root there; R7 refusals.
   subroutine rotating_ci()
-    complex(wp) :: value
-    real(wp) :: gap_re, gap_im, band_margin
-    integer :: status
+    complex(wp) :: value, refusal_omega
+    real(wp) :: gap_re, gap_im, band_margin, refusal_rcond, refusal_residual, refusal_ratio
+    integer :: status, factorizations
     logical :: admitted
     call cut_cell_check()
     call equilibrium(ci_axis_ratio)
@@ -1031,6 +1035,16 @@ contains
     call evaluate_potential_qnm(setup, cmplx(-1.9_wp*setup%Omega, 0._wp, wp), value, status, margin=band_margin)
     call refusal('real omega inside the excluded band (rotating)', status, value)
     call assert_true('band frequency refused by admission', .not. ieee_is_finite(band_margin))
+    ! The imaginary offset admits corotation and exposes the metric conditioning check.
+    refusal_omega = cmplx(-real(setup%m_mode, wp)*setup%Omega, 1.e-9_wp/r_e, wp)
+    call evaluate_potential_qnm(setup, refusal_omega, value, status, rcond=refusal_rcond, band_residual=refusal_residual, &
+      margin=band_margin, lagrangian_ratio=refusal_ratio, factorizations=factorizations)
+    write(*,'(A,2I4,4ES24.15)') 'PQNM_CONDITION status, LU, omega, rcond, margin ', &
+      status, factorizations, refusal_omega, refusal_rcond, band_margin
+    call assert_true('form certificate refuses an admitted frequency by rcond', &
+      status == NEUTRAL_LINEAR_FAILURE .and. factorizations == 1 .and. &
+      refusal_rcond >= 0._wp .and. refusal_rcond < 64._wp*epsilon(1._wp) .and. &
+      ieee_is_finite(band_margin) .and. band_margin > 0._wp .and. .not. ieee_is_finite(refusal_ratio))
     call evaluate_potential_qnm(setup, (0._wp, 0._wp), value, status)
     call refusal('lambda = 0 (rotating)', status, value)
   end subroutine rotating_ci

@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-21 — IL roots certified on the coefficient form; pointwise final evaluation now optional (landed)
+
+- `evaluate_potential_qnm(..., pointwise=.true.)` and `solve_potential_qnm(..., pointwise_certification=.true.)`
+  select the independent check; default certificate (rcond, band and reduced residual, margin, Lagrangian ratio)
+  comes from the form route. One private `project_pointwise` (extracted from the old quadrature loop,
+  `potential_qnm_mod.f90:633`) serves trial columns and the combined mode; no second quadrature body. No panel entry.
+- [M] N1_K100 e_c 2e15, 401x8, m=+2, trials (8,1), 1 thread, lane build: 11 sphere + 15 axis-0.88 roots, frequencies
+  identical to base at ES25.17; Lagrangian ratio gap max 1.20e-13 / 6.22e-13 (bar 1e-11); Lorenz ratio gap 1.4e-11 /
+  1.4e-10; TT ratio gap 3.6e-11 / 2.0e-8 (reported, not barred); nodes and statuses identical.
+- [M] root wall (seeded f-mode, excl. setup) 8.05 -> 6.15 s sphere, 7.93 -> 6.08 s axis 0.88; LU form 3 -> 4,
+  pointwise 1 -> 0. Survey + reconvergence 129.3 -> 108.2 s (11 roots), 165.7 -> 139.5 s (15 roots); survey
+  counts unchanged. Peak RSS 0.99 GB.
+- [M] explicit pointwise certification byte-identical to base on one sphere root (651 bytes, five line classes).
+- [M] refusal: recorded probe omega r_e = 0.9 + 1i is NOT refused on the IL stellar setup (status 0, rcond 5.5e-10).
+  Refused frequency found on axis 0.99, 201x6: omega = -m Omega + i 1e-9/r_e, status 4 on base and final,
+  rcond 6.54e-15 against cutoff 64 eps = 1.42e-14 — MARGINAL (factor 2.2); new CI assertion
+  `test_potential_qnm.f90:1038-1047` depends on it.
+- [M] four IL CTests pass on the lane tree (`test_potential_qnm`, `_survey`, `_rotating`, `test_qnm_sampled_roots`);
+  landed src/tests are byte-identical to that tree. Record `records/qnm/il_form_certification.md`.
+- Not run: full suite; any table EOS; reflected sector; CI BLAS (the marginal rcond row may flip there — if it
+  does, move the probe closer to corotation rather than loosen the cutoff). Worktree and 37 MB scratch pruned.
+
 ## 2026-11-21 — Surface-treatment design for the QNM metric matter source returned (design only, nothing run)
 
 - Record `records/qnm/qnm_surface_weights_design.md` (sol xhigh, read-only). All bars in it are proposals.
