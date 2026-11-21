@@ -1,0 +1,72 @@
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode survey
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+S0_CERT start, call, attempt, estimate, accepted    1.661502057628971E+00   8.201097450451582E-04  1  1  1.0526E-09 F
+S0_CERT start, call, attempt, estimate, accepted    1.661502057628971E+00   8.201097450451582E-04  2  1  2.7358E-14 T
+S0_CERT start, call, attempt, estimate, accepted    2.486026882588786E+00   1.012833281535458E-07  1  1  4.6247E-08 F
+S0_CERT start, call, attempt, estimate, accepted    2.486026882588786E+00   1.012833281535458E-07  2  1  8.0746E-15 T
+S0_CERT start, call, attempt, estimate, accepted    3.573278926097801E+00   2.150884107493218E-04  1  1  8.1963E-09 F
+S0_CERT start, call, attempt, estimate, accepted    3.573278926097801E+00   2.150884107493218E-04  2  1  6.0400E-15 T
+S0_CERT start, call, attempt, estimate, accepted    5.379514285301471E+00   3.800924165828875E-06  1  1  6.4628E-10 F
+S0_CERT start, call, attempt, estimate, accepted    5.379514285301471E+00   3.800924165828875E-06  2  1  2.7858E-15 T
+S0_CERT start, call, attempt, estimate, accepted    4.857373568073042E+00   3.312232432430618E-07  1  1  8.0467E-09 F
+S0_CERT start, call, attempt, estimate, accepted    4.857373568073042E+00   3.312232432430618E-07  2  1  1.4106E-15 T
+S0_CERT start, call, attempt, estimate, accepted    6.788878966463994E+00   3.115857439830751E-07  1  1  2.7860E-09 F
+S0_CERT start, call, attempt, estimate, accepted    6.788878966463994E+00   3.115857439830751E-07  2  1  9.6968E-16 T
+S0_CERT start, call, attempt, estimate, accepted    7.128496213206344E+00  -6.793954140494152E-06  1  1  2.5088E-09 F
+S0_CERT start, call, attempt, estimate, accepted    7.128496213206344E+00  -6.793954140494152E-06  2  1  2.6888E-15 T
+S0_CERT start, call, attempt, estimate, accepted    8.583759669204264E+00   7.897627438551458E-07  1  1  8.6438E-10 F
+S0_CERT start, call, attempt, estimate, accepted    8.583759669204264E+00   7.897627438551458E-07  2  1  1.7410E-16 T
+S0_CERT start, call, attempt, estimate, accepted    8.839196905565228E+00   2.835335331826127E-05  1  1  7.2098E-10 F
+S0_CERT start, call, attempt, estimate, accepted    8.839196905565228E+00   2.835335331826127E-05  2  1  3.3047E-16 T
+S0_CERT start, call, attempt, estimate, accepted    1.052669074839692E+01  -9.297286238124314E-06  1  1  9.2098E-11 T
+S0_CERT start, call, attempt, estimate, accepted    1.031854825201811E+01  -5.593853808423943E-06  1  1  1.3906E-10 F
+S0_CERT start, call, attempt, estimate, accepted    1.031854825201811E+01  -5.593853808423943E-06  2  1  4.6138E-17 T
+PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin    2   3.000000000000000E-01   1.150000000000000E+01    0   11    0    0   4.44220E-02
+PQNM_SURVEY_TRIAL selected orders, Gram condition, setups    8   1   1.23332E+01   1
+PQNM_SURVEY_SETUP wall s     3.410444
+PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU     33    21     0    54     0
+PQNM_SURVEY_WALL s    59.602779
+PQNM_SURVEY_FALLBACK 
+PQNM_SURVEY_ROOT    2   1.661502057103641E+00   8.201080769971673E-04   0   0   2.73580E-14   1.00000E-10
+PQNM_SURVEY_ROOT    2   2.486026767999053E+00   9.192385044320574E-08   0   0   8.07457E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   3.573278896818702E+00   2.150877016969778E-04   1   1   6.04005E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   4.857373590942928E+00   2.995269539236454E-07   1   1   1.41057E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   5.379514283643084E+00   3.803979790332258E-06   2   2   2.78584E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   6.788878969690094E+00   2.929493741541507E-07   2   2   9.69678E-16   1.00000E-10
+PQNM_SURVEY_ROOT    2   7.128496201339967E+00  -6.780573985800032E-06   3   3   2.68878E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   8.583759670021525E+00   7.823882236732798E-07   3   3   1.74097E-16   1.00000E-10
+PQNM_SURVEY_ROOT    2   8.839196900537694E+00   2.834943697450093E-05   4   4   3.30473E-16   1.00000E-10
+PQNM_SURVEY_ROOT    2   1.031854825076736E+01  -5.593150561081146E-06   4   4   4.61384E-17   1.00000E-10
+PQNM_SURVEY_ROOT    2   1.052669074839692E+01  -9.297286238124314E-06   5   5   9.20983E-11   1.00000E-10
+  potential_qnm: 1 passed, 0 failed
+       60.02 real        54.25 user         5.52 sys
+           679903232  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2072120  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 533  involuntary context switches
+       1308389955391  instructions retired
+        237611502352  cycles elapsed
+           648348656  peak memory footprint

@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-21 — IL phase 3b: projection model REFUTED as a survey speed-up (measured NO-GO, nothing built); exact-slope certification saves no call
+
+Opus lane, worktree `GRASS.wt/il_phase3b`, base `0eaf78f`; only commit is the record `records/qnm/il_phase3b.md`
+(squashed here); scratch patch, namelist and two logs kept in `records/qnm/il_phase3b_evidence/`. No `src/` change.
+- [M] 401x8 nonrotating m=2, band [0.3, 11.5], Galerkin with the row scale fixed at omega 5.9, 20 held-out true
+  points, greedy Hermite snapshots by residual: largest relative error of S 9.25e-4, 1.36e-6, 4.91e-7, 9.40e-7 at
+  K = 3, 4, 5, 6 (pre-registered bar 1e-9 at K <= 6). The error stalls for omega in 9.6-10.7 (below 9.1: < 6e-8);
+  cause not tested (candidates: fixed row scale, zeros of det A beside the upper band). The residual is a weak
+  proxy of the S error (ratio 6e-4..9e-3). Model evaluation measured 0.38-0.57 s (straightforward), counted 0.1 s
+  with precomputed terms.
+- [M] certification census, same survey: 1 root took one true call, 10 took two, none three; first calls were
+  rejected with candidates 1.4e-10..4.6e-8 off. So the slope's origin cannot save a call under the landed rule
+  (same verdict as the m=0 census). Exact-slope certification not built.
+- Projected survey wall against 59.6 s baseline: 51.1 s (0.86x) with the measured model cost, 37.5 s (0.63x) with
+  the counted cost and no guard, at an accuracy 940x short of the bar. Bar was 0.65x. Rotating bands not run.
+- Verdict: phase 3 ends with 3a as landed. The research figure "3.4-5x fewer factorizations" holds only for bands
+  of width 3-4 at 201x8 and does not convert into survey wall; `il_algorithm_research_2.md` sections 5 and 9
+  qualified.
+- Reopen only if: a model accuracy of about 1e-6 with true certification as the sole guarantee is accepted AND the
+  precomputed evaluation is built and measured <= 0.1 s AND a guard costs <= 3 s per survey; payoff then at most
+  0.59-0.63x of the survey wall.
+- What bounds a survey now: 2 true calls per root (21 of 54 calls nonrotating) and 33 sample calls at 1.05 s.
+
 ## 2026-11-21 — IL phase 3b (fewer factorizations per survey) dispatched: Opus lane, acceptance turn running; expectation revised to about 2x
 
 Brief `~/.celephais/briefs/brief_il_phase3b_opus_20261121.md`, detached worktree `/Users/horay/ptmp/GRASS.wt/il_phase3b`

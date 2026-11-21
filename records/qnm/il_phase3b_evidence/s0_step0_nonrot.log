@@ -1,0 +1,137 @@
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   21    8   8   1  mode step0
+PQNM_BACKGROUND M, areal R (code):   6.536073538318E-02  3.260288228370E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   1.4866E-05 -1.5260E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0323E-05
+S0_BAND lo hi reflected kmax bar     0.3000000000   11.5000000000 F   6  1.00E-09  nt   18  Omega   0.00000000E+00
+S0_WALL true evaluation (mean of 20) s    0.909
+S0_SNAPSHOT K, omega   1    0.3000000000  wall with derivative s    1.058
+S0_SNAPSHOT K, omega   2    5.9000000000  wall with derivative s    1.058
+S0_SNAPSHOT K, omega   3   11.5000000000  wall with derivative s    1.061
+S0_BASIS K, n, columns, rank(1e-13), rank(1e-12)   3 32001   108   108   108  rank(1e-10, 1e-8, 1e-6, 1e-4)   108  108  104   80  sigma_min/max   2.95E-07  svd s    0.229
+S0_KNOWN snapshot omega, model S gap, residual     0.3000000000  1.4862E-14  1.0378E-11
+S0_KNOWN snapshot omega, model S gap, residual     5.9000000000  8.1266E-15  1.6274E-11
+S0_KNOWN snapshot omega, model S gap, residual    11.5000000000  1.2155E-13  9.0625E-11
+S0_POINT K, omega, S error, residual   3    0.6528000000  6.8849E-06  1.4227E-04
+S0_POINT K, omega, S error, residual   3    1.2128000000  2.2883E-05  8.0559E-04
+S0_POINT K, omega, S error, residual   3    1.7728000000  3.7029E-05  1.7383E-03
+S0_POINT K, omega, S error, residual   3    2.3328000000  4.7861E-05  2.7004E-03
+S0_POINT K, omega, S error, residual   3    2.8928000000  5.4619E-05  3.5250E-03
+S0_POINT K, omega, S error, residual   3    3.4528000000  5.6278E-05  4.0705E-03
+S0_POINT K, omega, S error, residual   3    4.0128000000  5.1545E-05  4.1381E-03
+S0_POINT K, omega, S error, residual   3    4.5728000000  3.9264E-05  3.4522E-03
+S0_POINT K, omega, S error, residual   3    5.1328000000  2.0090E-05  1.8847E-03
+S0_POINT K, omega, S error, residual   3    5.6928000000  2.1936E-06  2.0674E-04
+S0_POINT K, omega, S error, residual   3    6.2528000000  9.1127E-06  7.9345E-04
+S0_POINT K, omega, S error, residual   3    6.8128000000  8.1674E-05  6.2992E-03
+S0_POINT K, omega, S error, residual   3    7.3728000000  2.6223E-04  1.7532E-02
+S0_POINT K, omega, S error, residual   3    7.9328000000  5.3862E-04  3.0521E-02
+S0_POINT K, omega, S error, residual   3    8.4928000000  7.9812E-04  3.8443E-02
+S0_POINT K, omega, S error, residual   3    9.0528000000  9.2545E-04  3.8750E-02
+S0_POINT K, omega, S error, residual   3    9.6128000000  8.3834E-04  3.1187E-02
+S0_POINT K, omega, S error, residual   3   10.1728000000  5.3449E-04  1.8096E-02
+S0_POINT K, omega, S error, residual   3   10.7328000000  2.1012E-04  6.6625E-03
+S0_POINT K, omega, S error, residual   3   11.2928000000  1.9152E-05  5.6839E-04
+S0_LEVEL K, rank, max S error, max residual   3  108  9.2545E-04  3.8750E-02  model evaluation s    0.383
+S0_GREEDY K, next snapshot, its residual   3    8.7937822174  3.9576E-02  candidate pass s    17.55
+S0_SNAPSHOT K, omega   4    8.7937822174  wall with derivative s    1.064
+S0_BASIS K, n, columns, rank(1e-13), rank(1e-12)   4 32001   144   144   144  rank(1e-10, 1e-8, 1e-6, 1e-4)   144  137  115   83  sigma_min/max   1.06E-09  svd s    0.349
+S0_POINT K, omega, S error, residual   4    0.6528000000  3.6499E-07  4.6676E-05
+S0_POINT K, omega, S error, residual   4    1.2128000000  9.6964E-07  2.3841E-04
+S0_POINT K, omega, S error, residual   4    1.7728000000  1.2868E-06  4.4688E-04
+S0_POINT K, omega, S error, residual   4    2.3328000000  1.3614E-06  5.7951E-04
+S0_POINT K, omega, S error, residual   4    2.8928000000  1.2504E-06  6.0183E-04
+S0_POINT K, omega, S error, residual   4    3.4528000000  1.0158E-06  5.2312E-04
+S0_POINT K, omega, S error, residual   4    4.0128000000  7.2018E-07  3.7863E-04
+S0_POINT K, omega, S error, residual   4    4.5728000000  4.1824E-07  2.1397E-04
+S0_POINT K, omega, S error, residual   4    5.1328000000  1.5900E-07  7.5696E-05
+S0_POINT K, omega, S error, residual   4    5.6928000000  1.1467E-08  5.1583E-06
+S0_POINT K, omega, S error, residual   4    6.2528000000  3.6018E-08  1.1668E-05
+S0_POINT K, omega, S error, residual   4    6.8128000000  1.6867E-07  5.0012E-05
+S0_POINT K, omega, S error, residual   4    7.3728000000  2.7439E-07  6.6270E-05
+S0_POINT K, omega, S error, residual   4    7.9328000000  1.9687E-07  4.3798E-05
+S0_POINT K, omega, S error, residual   4    8.4928000000  4.4962E-08  8.1084E-06
+S0_POINT K, omega, S error, residual   4    9.0528000000  7.1976E-08  7.5881E-06
+S0_POINT K, omega, S error, residual   4    9.6128000000  8.1744E-07  5.1355E-05
+S0_POINT K, omega, S error, residual   4   10.1728000000  1.2536E-06  7.4959E-05
+S0_POINT K, omega, S error, residual   4   10.7328000000  1.0179E-06  5.4705E-05
+S0_POINT K, omega, S error, residual   4   11.2928000000  1.4210E-07  7.9570E-06
+S0_LEVEL K, rank, max S error, max residual   4  144  1.3614E-06  6.0183E-04  model evaluation s    0.432
+S0_GREEDY K, next snapshot, its residual   4    2.7500000000  6.0670E-04  candidate pass s    19.42
+S0_SNAPSHOT K, omega   5    2.7500000000  wall with derivative s    1.059
+S0_BASIS K, n, columns, rank(1e-13), rank(1e-12)   5 32001   180   180   180  rank(1e-10, 1e-8, 1e-6, 1e-4)   175  153  122   86  sigma_min/max   1.48E-11  svd s    0.478
+S0_POINT K, omega, S error, residual   5    0.6528000000  1.3350E-08  4.7389E-06
+S0_POINT K, omega, S error, residual   5    1.2128000000  1.4669E-08  9.9123E-06
+S0_POINT K, omega, S error, residual   5    1.7728000000  7.0943E-09  6.6003E-06
+S0_POINT K, omega, S error, residual   5    2.3328000000  1.3390E-09  1.4712E-06
+S0_POINT K, omega, S error, residual   5    2.8928000000  1.5273E-10  1.7561E-07
+S0_POINT K, omega, S error, residual   5    3.4528000000  3.2488E-09  3.7425E-06
+S0_POINT K, omega, S error, residual   5    4.0128000000  8.8110E-09  9.1905E-06
+S0_POINT K, omega, S error, residual   5    4.5728000000  1.3606E-08  1.2062E-05
+S0_POINT K, omega, S error, residual   5    5.1328000000  1.1322E-08  8.9814E-06
+S0_POINT K, omega, S error, residual   5    5.6928000000  2.9024E-09  1.3525E-06
+S0_POINT K, omega, S error, residual   5    6.2528000000  1.5064E-08  7.5812E-06
+S0_POINT K, omega, S error, residual   5    6.8128000000  1.3240E-07  6.0661E-05
+S0_POINT K, omega, S error, residual   5    7.3728000000  1.9992E-07  7.8067E-05
+S0_POINT K, omega, S error, residual   5    7.9328000000  1.3244E-07  4.7005E-05
+S0_POINT K, omega, S error, residual   5    8.4928000000  4.3702E-08  9.1772E-06
+S0_POINT K, omega, S error, residual   5    9.0528000000  9.4789E-08  1.1494E-05
+S0_POINT K, omega, S error, residual   5    9.6128000000  4.6793E-07  5.4925E-05
+S0_POINT K, omega, S error, residual   5   10.1728000000  4.9108E-07  6.4452E-05
+S0_POINT K, omega, S error, residual   5   10.7328000000  4.8953E-07  5.0483E-05
+S0_POINT K, omega, S error, residual   5   11.2928000000  7.3269E-08  7.0959E-06
+S0_LEVEL K, rank, max S error, max residual   5  180  4.9108E-07  7.8067E-05  model evaluation s    0.511
+S0_GREEDY K, next snapshot, its residual   5    7.2062177826  8.1265E-05  candidate pass s    22.47
+S0_SNAPSHOT K, omega   6    7.2062177826  wall with derivative s    1.067
+S0_BASIS K, n, columns, rank(1e-13), rank(1e-12)   6 32001   216   214   209  rank(1e-10, 1e-8, 1e-6, 1e-4)   196  162  123   87  sigma_min/max   1.21E-14  svd s    0.635
+S0_POINT K, omega, S error, residual   6    0.6528000000  1.7800E-08  4.9756E-06
+S0_POINT K, omega, S error, residual   6    1.2128000000  1.7582E-08  1.0105E-05
+S0_POINT K, omega, S error, residual   6    1.7728000000  7.1396E-09  6.4453E-06
+S0_POINT K, omega, S error, residual   6    2.3328000000  1.1211E-09  1.3635E-06
+S0_POINT K, omega, S error, residual   6    2.8928000000  1.0506E-10  1.5442E-07
+S0_POINT K, omega, S error, residual   6    3.4528000000  1.9384E-09  3.1431E-06
+S0_POINT K, omega, S error, residual   6    4.0128000000  4.6190E-09  7.4758E-06
+S0_POINT K, omega, S error, residual   6    4.5728000000  6.4828E-09  9.7533E-06
+S0_POINT K, omega, S error, residual   6    5.1328000000  5.3051E-09  7.6147E-06
+S0_POINT K, omega, S error, residual   6    5.6928000000  1.6535E-09  1.3982E-06
+S0_POINT K, omega, S error, residual   6    6.2528000000  6.4275E-09  4.2996E-06
+S0_POINT K, omega, S error, residual   6    6.8128000000  7.5584E-09  4.8460E-06
+S0_POINT K, omega, S error, residual   6    7.3728000000  1.3281E-09  1.7398E-06
+S0_POINT K, omega, S error, residual   6    7.9328000000  4.9659E-08  1.3161E-05
+S0_POINT K, omega, S error, residual   6    8.4928000000  3.2706E-08  9.2562E-06
+S0_POINT K, omega, S error, residual   6    9.0528000000  5.9445E-08  8.5263E-06
+S0_POINT K, omega, S error, residual   6    9.6128000000  3.3325E-07  6.3427E-05
+S0_POINT K, omega, S error, residual   6   10.1728000000  9.3979E-07  1.5732E-04
+S0_POINT K, omega, S error, residual   6   10.7328000000  6.5273E-07  7.2662E-05
+S0_POINT K, omega, S error, residual   6   11.2928000000  7.5945E-08  8.2415E-06
+S0_LEVEL K, rank, max S error, max residual   6  214  9.3979E-07  1.5732E-04  model evaluation s    0.571
+S0_RESULT K, max S error, max residual, bar met   6  9.3979E-07  1.5732E-04 F
+  potential_qnm: 1 passed, 0 failed
+      128.51 real       111.07 user        17.42 sys
+          1275428864  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            15669797  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+                1071  involuntary context switches
+       2301143458365  instructions retired
+        518977076469  cycles elapsed
+           898008504  peak memory footprint

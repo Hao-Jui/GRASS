@@ -1,0 +1,323 @@
+--- scratch/base_src/src/qnm/potential/potential_qnm_mod.f90	2026-11-21 05:42:51
++++ scratch/s0_src/src/qnm/potential/potential_qnm_mod.f90	2026-11-21 06:03:05
+@@ -25,6 +25,12 @@
+   public :: survey_potential_band, potential_qnm_survey_work, potential_qnm_node_counts
+   public :: survey_potential_background, potential_frequency_hull, potential_qnm_reflection_check
+   public :: potential_spherical_trials, potential_rotating_trials
++  ! Scratch step 0 (disposable): capture U, U' of a derivative evaluation; Galerkin model on s0_basis with the fixed
++  ! row scale s0_row_scale in place of the factorised solve; s0_residual = |R0(A U_m - b)|_F/|R0 b|_F.
++  logical, public :: s0_capture = .false., s0_model = .false., s0_take_scale = .false.
++  complex(wp), allocatable, public :: s0_U(:,:), s0_dU(:,:), s0_basis(:,:)
++  real(wp), allocatable, public :: s0_row_scale(:)
++  real(wp), public :: s0_residual = -1._wp
+ 
+   complex(wp), parameter :: ii = (0._wp, 1._wp)
+   integer, parameter :: root_max_iterations = 30
+@@ -1172,7 +1178,11 @@
+       band, status, matter_block=nodes, block_first=setup%block_first, blocks=blocks, node_blocks_given=.true.)
+     if (status /= NEUTRAL_OK) return
+     deallocate(nodes)
+-    if (with_derivative) then
++    if (s0_take_scale) s0_row_scale = row_scale
++    if (s0_model .and. .not. with_derivative) then
++      call s0_galerkin()
++      factorizations = 0; local_rcond = -1._wp; residual = s0_residual
++    else if (with_derivative) then
+       call solve_block_system(blocks, setup%block_first, row_scale, solutions, residual, status, factorizations, &
+         local_rcond, skip_rcond=.not. present(rcond), sample_factor=factor, skip_residual=.not. present(band_residual))
+     else
+@@ -1221,6 +1231,9 @@
+         skip_rcond=.true., sample_factor=factor, skip_residual=.true.)
+       if (present(metric_factorizations)) metric_factorizations = metric_factorizations+factorizations
+       if (status /= NEUTRAL_OK) return
++      if (s0_capture) then
++        s0_U = solutions; s0_dU = dsolution
++      end if
+       deallocate(blocks)
+       allocate(du_jets(6,n_s,n_mu,10,nt), dy(30,nt), doutputs(3,nt), dS(nt,nt))
+       do jj = 1, nt
+@@ -1273,6 +1286,47 @@
+       end do
+     end do
+     status = NEUTRAL_OK
++
++  contains
++
++    ! Scratch step 0: Galerkin V^H R0 A V y = V^H R0 b on the unfactored blocks; solutions <- V y.
++    subroutine s0_galerkin()
++      use lapack_interfaces_mod, only: zgemm, zgetrf, zgetrs
++      complex(wp), parameter :: one = (1._wp, 0._wp), zero = (0._wp, 0._wp)
++      complex(wp), allocatable :: av(:,:), reduced(:,:), reduced_rhs(:,:), scaled_rhs(:,:), misfit(:,:)
++      integer, allocatable :: pivots(:)
++      integer :: r, nb, b, f0, l0, sb, info, q
++
++      status = NEUTRAL_BAD_INPUT
++      if (.not. allocated(s0_basis) .or. .not. allocated(s0_row_scale)) return
++      if (size(s0_basis,1) /= n .or. size(s0_row_scale) /= n) return
++      r = size(s0_basis,2); nb = size(blocks)
++      allocate(av(n,r), reduced(r,r), reduced_rhs(r,nt), scaled_rhs(n,nt), pivots(r))
++      av = zero
++      do b = 1, nb
++        f0 = setup%block_first(b); l0 = setup%block_first(b+1)-1; sb = l0-f0+1
++        call zgemm('N', 'N', sb, r, sb, one, blocks(b)%diagonal, sb, s0_basis(f0,1), n, one, av(f0,1), n)
++        if (b > 1) call zgemm('N', 'N', sb, r, f0-setup%block_first(b-1), one, blocks(b)%lower, sb, &
++          s0_basis(setup%block_first(b-1),1), n, one, av(f0,1), n)
++        if (b < nb) call zgemm('N', 'N', sb, r, setup%block_first(b+2)-l0-1, one, blocks(b)%upper, sb, &
++          s0_basis(l0+1,1), n, one, av(f0,1), n)
++      end do
++      do q = 1, n
++        av(q,:) = av(q,:)/s0_row_scale(q)
++        scaled_rhs(q,:) = solutions(q,:)/s0_row_scale(q)
++      end do
++      call zgemm('C', 'N', r, r, n, one, s0_basis, n, av, n, zero, reduced, r)
++      call zgemm('C', 'N', r, nt, n, one, s0_basis, n, scaled_rhs, n, zero, reduced_rhs, r)
++      call zgetrf(r, r, reduced, r, pivots, info)
++      if (info /= 0) return
++      call zgetrs('N', r, nt, reduced, r, pivots, reduced_rhs, r, info)
++      if (info /= 0) return
++      misfit = -scaled_rhs
++      call zgemm('N', 'N', n, nt, r, one, av, n, reduced_rhs, r, one, misfit, n)
++      s0_residual = sqrt(sum(abs(misfit)**2)/sum(abs(scaled_rhs)**2))
++      call zgemm('N', 'N', n, nt, r, one, s0_basis, n, reduced_rhs, r, zero, solutions, n)
++      status = NEUTRAL_OK
++    end subroutine s0_galerkin
+   end subroutine evaluate_potential_form
+ 
+   ! Root of mu(omega), then the pointwise diagnostics. Newton starts at start(1) and retries via Muller on failure.
+--- scratch/base_src/src/qnm/qnm_mode_mod.f90	2026-11-21 05:42:51
++++ scratch/s0_src/src/qnm/qnm_mode_mod.f90	2026-11-21 06:03:15
+@@ -960,6 +960,8 @@
+           step = mu*2.e-6_wp*info%half/(plus-minus)
+           estimate = abs(step)/abs(omega)
+           call update_step_history(estimate, least, rises)
++          write(*,'(A,2ES24.15,2I3,ES12.4,L2)') 'S0_CERT start, call, attempt, estimate, accepted ', start, k, attempt, &
++            estimate, estimate <= cert_tolerance .or. mu == (0._wp, 0._wp) .or. (floor_rule .and. rises >= 2)
+           if (estimate <= cert_tolerance .or. mu == (0._wp, 0._wp) .or. (floor_rule .and. rises >= 2)) then
+             at_floor = estimate > stop_tolerance .and. mu /= (0._wp, 0._wp)
+             call smallest_qnm_eigenvalue(pencil, gram, mu, vector, isolation, st)
+--- scratch/base_src/tests/qnm/test_potential_qnm.f90	2026-11-21 05:42:51
++++ scratch/s0_src/tests/qnm/test_potential_qnm.f90	2026-11-21 06:06:47
+@@ -60,7 +60,18 @@
+   integer :: unit, ios, n
+   logical :: seeded
+   logical :: separate_m_setup = .false., matched_admission = .false.
+-  namelist /potential_qnm/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, n_mu, &
++  ! Scratch step 0.
++  logical :: step0_reflected = .false.
++  integer :: step0_kmax = 6
++  real(wp) :: step0_bar = 1.e-9_wp
++  complex(wp) :: step0_roots(16) = (0._wp, 0._wp)
++  integer, parameter :: s0_n_test = 20
++  complex(wp), allocatable :: s0_true_S(:,:,:), s0_snap_S(:,:,:), s0_snapshots(:,:), s0_pencil(:,:)
++  real(wp) :: s0_tests(s0_n_test), s0_snap(32), s0_err(s0_n_test), s0_res(s0_n_test), s0_sgn
++  integer :: s0_k, s0_ncol, s0_rank, s0_nt
++  integer(clock_kind) :: s0_rate
++  namelist /potential_qnm/ step0_reflected, step0_kmax, step0_bar, step0_roots, &
++    SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, n_mu, &
+     j_max, k_max, reference_omega, reference_mass, reference_radius, re_bar, im_bar, residual_bar, scan_low, &
+     scan_high, scan_points, cowling_points, axis_ratios, ci_axis_ratio, cut_bar, naive_miss, r3_bar, ci_re_bar, &
+     ci_im_bar, nonrotating_root, start_omega, rotating_reference, predictor_spins, predictor_roots, baryon_mass_goal, &
+@@ -159,6 +170,8 @@
+     call conjugate_symmetry()
+   case ('rotating_ci')
+     call rotating_ci()
++  case ('step0')
++    call step0_report()
+   case default
+     error stop 'test_potential_qnm: unknown mode'
+   end select
+@@ -1104,4 +1117,194 @@
+     call get_command_argument(position, argument)
+     read(argument, *) real_argument
+   end function real_argument
++
++  ! Scratch step 0 (disposable): greedy Hermite reduced-basis model of the metric response on survey_band
++  ! (step0_reflected: the reflected band, frequencies -conjg(omega) of the m_mode setup).
++  subroutine step0_report()
++    use potential_qnm_mod, only: s0_model
++    use spectral_hub_mod, only: chebyshev_lobatto_points
++    use qnm_mode_mod, only: muller_qnm_root
++    integer, parameter :: windows = 8, d = 6
++    complex(wp) :: value, root, root_value
++    real(wp) :: x(d+1), candidates(windows*d+1), cres(windows*d+1), lo, hi, step
++    integer(clock_kind) :: c0, c1
++    integer :: i, k, j, status, best, iterations
++
++    if (survey_axis < 1._wp) call equilibrium(survey_axis)
++    call prepare(m_mode, SDIV)
++    s0_nt = setup%nt
++    s0_sgn = merge(-1._wp, 1._wp, step0_reflected)
++    lo = survey_band(1); hi = survey_band(2)
++    write(*,'(A,2F16.10,L2,I4,ES10.2,A,I4,A,ES16.8)') 'S0_BAND lo hi reflected kmax bar ', lo, hi, step0_reflected, &
++      step0_kmax, step0_bar, '  nt ', s0_nt, '  Omega ', setup%Omega
++    allocate(s0_true_S(s0_nt,s0_nt,s0_n_test), s0_snap_S(s0_nt,s0_nt,32))
++    call system_clock(c0, s0_rate)
++    do i = 1, s0_n_test
++      s0_tests(i) = lo+(hi-lo)*(real(i, wp)-0.37_wp)/real(s0_n_test, wp)
++      call evaluate_potential_qnm(setup, cmplx(s0_sgn*s0_tests(i), 0._wp, wp), value, status, pencil=s0_pencil)
++      if (status /= NEUTRAL_OK) error stop 'step0: held-out evaluation refused'
++      s0_true_S(:,:,i) = s0_pencil
++    end do
++    call system_clock(c1)
++    write(*,'(A,F8.3)') 'S0_WALL true evaluation (mean of 20) s ', real(c1-c0, wp)/real(s0_rate, wp)/s0_n_test
++    call chebyshev_lobatto_points(d+1, x)
++    do k = 1, windows
++      do j = 0, d
++        candidates((k-1)*d+j+1) = lo+(hi-lo)*(real(k-1, wp)+x(j+1))/real(windows, wp)
++      end do
++    end do
++    s0_k = 0; s0_ncol = 0
++    call s0_add_snapshot(lo, .false.)
++    call s0_add_snapshot(0.5_wp*(lo+hi), .true.)
++    call s0_add_snapshot(hi, .false.)
++    do
++      call s0_build_basis()
++      if (s0_k == 3) call s0_known_answer()
++      call s0_held_out()
++      if (maxval(s0_err) <= step0_bar .or. s0_k >= step0_kmax) exit
++      cres = -1._wp
++      call system_clock(c0)
++      do i = 1, size(candidates)
++        if (any(abs(candidates(i)-s0_snap(1:s0_k)) <= 1.e-12_wp*max(1._wp, abs(candidates(i))))) cycle
++        s0_model = .true.
++        call evaluate_potential_qnm(setup, cmplx(s0_sgn*candidates(i), 0._wp, wp), value, status, pencil=s0_pencil)
++        s0_model = .false.
++        if (status /= NEUTRAL_OK) error stop 'step0: candidate refused'
++        cres(i) = s0_last_residual()
++      end do
++      call system_clock(c1)
++      best = maxloc(cres, dim=1)
++      write(*,'(A,I3,F16.10,ES12.4,A,F8.2)') 'S0_GREEDY K, next snapshot, its residual ', s0_k, candidates(best), &
++        cres(best), '  candidate pass s ', real(c1-c0, wp)/real(s0_rate, wp)
++      call s0_add_snapshot(candidates(best), .false.)
++    end do
++    write(*,'(A,I3,2ES12.4,L2)') 'S0_RESULT K, max S error, max residual, bar met ', s0_k, maxval(s0_err), &
++      maxval(s0_res), maxval(s0_err) <= step0_bar
++    if (maxval(s0_err) > step0_bar) return
++    do k = 1, size(step0_roots)
++      if (step0_roots(k) == (0._wp, 0._wp)) cycle
++      step = 1.e-6_wp*abs(step0_roots(k))
++      call muller_qnm_root(s0_model_mu, [step0_roots(k), step0_roots(k)+step, step0_roots(k)-step], 1.e-12_wp, 30, &
++        root, root_value, iterations, status, stagnation=.true.)
++      write(*,'(A,2ES24.15,I3,I3,ES12.4)') 'S0_ROOT model root, status, iterations, gap to reference ', root, &
++        status, iterations, abs(root-step0_roots(k))/abs(step0_roots(k))
++    end do
++  end subroutine step0_report
++
++  real(wp) function s0_last_residual()
++    use potential_qnm_mod, only: s0_residual
++    s0_last_residual = s0_residual
++  end function s0_last_residual
++
++  subroutine s0_add_snapshot(omega, take_scale)
++    use potential_qnm_mod, only: s0_capture, s0_take_scale, s0_U, s0_dU
++    real(wp), intent(in) :: omega
++    logical, intent(in) :: take_scale
++    complex(wp) :: value, slope
++    integer(clock_kind) :: c0, c1
++    integer :: status, nt
++
++    nt = s0_nt
++    s0_capture = .true.; s0_take_scale = take_scale
++    call system_clock(c0)
++    call evaluate_potential_qnm(setup, cmplx(s0_sgn*omega, 0._wp, wp), value, status, value_domega=slope, &
++      pencil=s0_pencil)
++    call system_clock(c1)
++    s0_capture = .false.; s0_take_scale = .false.
++    if (status /= NEUTRAL_OK) error stop 'step0: snapshot refused'
++    s0_k = s0_k+1; s0_snap(s0_k) = omega; s0_snap_S(:,:,s0_k) = s0_pencil
++    if (.not. allocated(s0_snapshots)) allocate(s0_snapshots(size(s0_U,1),2*nt*(step0_kmax+1)))
++    s0_snapshots(:,s0_ncol+1:s0_ncol+nt) = s0_U
++    s0_snapshots(:,s0_ncol+nt+1:s0_ncol+2*nt) = s0_dU
++    s0_ncol = s0_ncol+2*nt
++    write(*,'(A,I3,F16.10,A,F8.3)') 'S0_SNAPSHOT K, omega ', s0_k, omega, '  wall with derivative s ', &
++      real(c1-c0, wp)/real(s0_rate, wp)
++  end subroutine s0_add_snapshot
++
++  subroutine s0_build_basis()
++    use potential_qnm_mod, only: s0_basis
++    use lapack_interfaces_mod, only: zgesvd
++    complex(wp), allocatable :: a(:,:), u_svd(:,:), work(:)
++    complex(wp) :: vt(1,1), query(1)
++    real(wp), allocatable :: sigma(:), rwork(:)
++    integer(clock_kind) :: c0, c1
++    integer :: m, j, info, ncol
++
++    call system_clock(c0)
++    ncol = s0_ncol
++    a = s0_snapshots(:,1:ncol)
++    do j = 1, ncol
++      a(:,j) = a(:,j)/sqrt(sum(abs(a(:,j))**2))
++    end do
++    m = size(a,1)
++    allocate(sigma(ncol), rwork(5*ncol), u_svd(m,ncol))
++    call zgesvd('S', 'N', m, ncol, a, m, sigma, u_svd, m, vt, 1, query, -1, rwork, info)
++    allocate(work(max(1, int(real(query(1), wp)))))
++    call zgesvd('S', 'N', m, ncol, a, m, sigma, u_svd, m, vt, 1, work, size(work), rwork, info)
++    if (info /= 0) error stop 'step0: zgesvd failed'
++    s0_rank = count(sigma > 1.e-13_wp*sigma(1))
++    s0_basis = u_svd(:,1:s0_rank)
++    call system_clock(c1)
++    write(*,'(A,I3,4I6,A,4I5,A,ES10.2,A,F8.3)') 'S0_BASIS K, n, columns, rank(1e-13), rank(1e-12) ', s0_k, m, &
++      ncol, s0_rank, count(sigma > 1.e-12_wp*sigma(1)), '  rank(1e-10, 1e-8, 1e-6, 1e-4) ', &
++      count(sigma > 1.e-10_wp*sigma(1)), count(sigma > 1.e-8_wp*sigma(1)), count(sigma > 1.e-6_wp*sigma(1)), &
++      count(sigma > 1.e-4_wp*sigma(1)), '  sigma_min/max ', sigma(ncol)/sigma(1), '  svd s ', &
++      real(c1-c0, wp)/real(s0_rate, wp)
++  end subroutine s0_build_basis
++
++  subroutine s0_known_answer()
++    use potential_qnm_mod, only: s0_model
++    complex(wp) :: value
++    real(wp) :: gap
++    integer :: k, status
++
++    do k = 1, s0_k
++      s0_model = .true.
++      call evaluate_potential_qnm(setup, cmplx(s0_sgn*s0_snap(k), 0._wp, wp), value, status, pencil=s0_pencil)
++      s0_model = .false.
++      if (status /= NEUTRAL_OK) error stop 'step0: model refused at a snapshot'
++      gap = sqrt(sum(abs(s0_pencil-s0_snap_S(:,:,k))**2)/sum(abs(s0_snap_S(:,:,k))**2))
++      write(*,'(A,F16.10,2ES12.4)') 'S0_KNOWN snapshot omega, model S gap, residual ', s0_snap(k), gap, &
++        s0_last_residual()
++    end do
++  end subroutine s0_known_answer
++
++  subroutine s0_held_out()
++    use potential_qnm_mod, only: s0_model
++    complex(wp) :: value
++    integer(clock_kind) :: c0, c1
++    integer :: i, status
++
++    call system_clock(c0)
++    do i = 1, s0_n_test
++      s0_model = .true.
++      call evaluate_potential_qnm(setup, cmplx(s0_sgn*s0_tests(i), 0._wp, wp), value, status, pencil=s0_pencil)
++      s0_model = .false.
++      if (status /= NEUTRAL_OK) error stop 'step0: model refused at a held-out point'
++      s0_err(i) = sqrt(sum(abs(s0_pencil-s0_true_S(:,:,i))**2)/sum(abs(s0_true_S(:,:,i))**2))
++      s0_res(i) = s0_last_residual()
++    end do
++    call system_clock(c1)
++    do i = 1, s0_n_test
++      write(*,'(A,I3,F16.10,2ES12.4)') 'S0_POINT K, omega, S error, residual ', s0_k, s0_tests(i), s0_err(i), s0_res(i)
++    end do
++    write(*,'(A,I3,I5,2ES12.4,A,F8.3)') 'S0_LEVEL K, rank, max S error, max residual ', s0_k, s0_rank, &
++      maxval(s0_err), maxval(s0_res), '  model evaluation s ', real(c1-c0, wp)/real(s0_rate, wp)/s0_n_test
++  end subroutine s0_held_out
++
++  subroutine s0_model_mu(omega, mu, mu_status)
++    use potential_qnm_mod, only: s0_model
++    complex(wp), intent(in) :: omega
++    complex(wp), intent(out) :: mu
++    integer, intent(out) :: mu_status
++
++    s0_model = .true.
++    if (step0_reflected) then
++      call evaluate_potential_qnm(setup, -conjg(omega), mu, mu_status)
++      mu = -conjg(mu)
++    else
++      call evaluate_potential_qnm(setup, omega, mu, mu_status)
++    end if
++    s0_model = .false.
++  end subroutine s0_model_mu
+ end program test_potential_qnm

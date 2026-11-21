@@ -28,6 +28,11 @@ solves, 0.085 s at 401x8, and sparse products), then S' by the same quadrature m
 
 ## 5. Band surveys: projection model of the metric response [M]
 
+SUPERSEDED IN PART 2026-11-21 (`il_phase3b.md`): on the full survey band [0.3, 11.5] at 401x8 the model with 6
+Hermite snapshots reaches only 9.4e-7 (fixed row scale, Galerkin), certification stays at two true calls per root,
+and the projected survey wall is 0.86x baseline (0.63x only with a counted, unbuilt evaluation and no guard):
+NO-GO as a survey speed-up. The tables below stand for what they measure (bands of width 3-4, 201x8).
+
 Idea: S = D + C U. D, C, B and A are exact and cheap at any frequency (section 2); only U(lambda) = A^-1 B
 needs factorizations. Sample U and U' at K frequencies, span V, and at any other frequency solve the projected
 system (row-scaled; least squares or Galerkin) and form S with the exact closure.
@@ -99,6 +104,7 @@ factorized. Worth at most one factorization per root; ranked last.
 1. Exact coefficient form of the IL evaluation: 4.8-5.3x per evaluation [M], [P] 6.5x with sparse terms; pencil
    equal to production to <= 9e-16 (<= 9e-13 beside the band). Needs a setup of [P] 3 s ([M] 12-18 s untuned).
 2. Projection model for bands: 3.4-5x fewer factorizations than sampling S [M, 201x8, one window per case].
+   Not a survey speed-up at 401x8 on the full band (NO-GO 2026-11-21, `il_phase3b.md`).
 3. Exact derivative and Newton: 3-4 factorizations per root against 5-7 evaluations [M].
 4. Dead and duplicated work in the pointwise route (section 1): [P] 5.5 -> about 2.9 s per evaluation with
    byte-identical output (sum of the measured phases: estimate and residual 0.39, quadrature node block 0.85,
