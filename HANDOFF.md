@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-21 — Deferred by owner: split the surface pieces into `src/perturbation/surface_quadrature_mod.f90`
+
+- Owner: "later split surface pieces into src/perturbation/surface_quadrature_mod.f90". Not to `src/tool` (the body
+  depends on `eos_mod`, `para_mod`, `neutral_result_mod`, `spin_updates_mod`; adapters stay with their solvers).
+- Scope when done: move `surface_fitted_quadrature`, `uniform_background_enthalpy`, `surface_density_moments` and
+  its helpers (`surface_power_moments`, `tail_prefactor`, `add_crust_panel`, `knot_residual`, `smoothstep`) out of
+  `perturbation_grid_mod.f90`; pure move, callers re-pointed (`stationary_f_mode_mod`, `displacement_qnm_mod`,
+  `potential_qnm_mod`, others by `rg`); gate = full suite bitwise against the pre-move tree. Architecture change
+  (module boundary): Opus lane by the model rule.
+- Start condition: after the Loewner, displacement-derivative and neutral-adapter lanes have landed (all three
+  edit `perturbation_grid_mod.f90` or its callers). Do not start earlier.
+
 ## 2026-11-21 — IL Loewner lane rebased on surface moments: roots and gain hold (1.24-1.58x); one roundoff-level sentinel line still differs; NOT LANDED
 
 - Lane tree `GRASS.wt/il_loewner` at `9663907` (five commits on `214a538`).
