@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-21 — Displacement survey cost split measured: sampling-only gain ceiling 2.00x (SLy_SRq) and 1.43x (axis 0.80)
+
+- [M] production m=0 displacement survey to 15 kHz, 401x8, unmodified `2b5200d`, 1 thread, lane build
+  (`GRASS.wt/disp_derivative`, step 0 of `brief_m0_displacement_derivative_sol_20261121.md`), single runs:
+  SLy_SRq e_c 2e15 nonrotating (8,0): 41 samples, LU 41 sample / 11 certification, wall 4.43 setup / 29.37
+  sampling / 12.02 certification / 45.88 s total, 6 roots (extra pair recovered).
+  N1_K100 axis 0.80: 49 samples, LU 49 / 53, wall 4.52 / 37.50 / 57.60 / 101.17 s, 32 roots. No fallback or
+  floor LUs. Peak RSS 2.29 GiB.
+- Ceiling T/(T - T_s + 9 t_s) = 1.999x and 1.434x: both above the pre-registered 1.3x stop, lane continues.
+  The ceiling ignores the two extra backsolves per Hermite sample and any growth of certification LUs (IL: +5);
+  the rotating case is certification-dominated (57 %), so its realistic gain is MARGINAL against the 1.3x bar.
+- Rotating case is 101 s against the 60 s goal; Hermite sampling alone cannot reach 60 s there (floor 4.5 + 57.6
+  = 62 s with zero sampling cost). Certification cost per root (1.8 s, 53 LU for 32 roots) is the larger lever.
+- Lane is parked: steps 1-2 wait for the surface-moment landing, step 3 for the Loewner landing.
+
 ## 2026-11-21 — Dispatched: displacement pencil derivatives for the shared Hermite survey model (owner: "Fund displacement S' lane")
 
 - Owner ruling same day: the Loewner fit/scan/refusal/fallback/guard are a SHARED body in `qnm_mode_mod.f90` behind
