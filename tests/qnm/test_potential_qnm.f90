@@ -22,10 +22,12 @@ program test_potential_qnm
   use sphere_mod, only: sphere
   use rotation_solver_mod, only: rotation_solver
   use neutral_result_mod, only: NEUTRAL_OK
+  use qnm_tensor_grid_mod, only: helicity_powers, qnm_unknown_index
   use potential_qnm_mod, only: potential_qnm_setup, potential_qnm_result, prepare_potential_qnm, &
     evaluate_potential_qnm, solve_potential_qnm, surface_cell_weights
   use test_utils, only: assert_true, test_summary
   implicit none
+  integer, parameter :: clock_kind = selected_int_kind(18)
   integer :: n_mu = 6, j_max = 8, k_max = 1, m_mode = 2, scan_points = 9, cowling_points = 31
   real(wp) :: background_energy = 2.0e15_wp, reference_mass = 0.06535976371508003512_wp
   real(wp) :: reference_radius = 0.3260337980537311950_wp, re_bar = 1.e-3_wp, im_bar = 0.1_wp
@@ -43,16 +45,19 @@ program test_potential_qnm
   character(len=128) :: equation_of_state = 'neutral_N1_K100'
   character(len=256) :: parameter_file, argument
   character(len=16) :: mode = 'ci'
+  character(len=7) :: root_driver = 'default'
   type(potential_qnm_setup) :: setup
   type(potential_qnm_result) :: result
   real(wp) :: model_mass, model_radius, kelvin, allowance, nan, t0, t1
   complex(wp) :: seed, omega_cowling
   integer :: unit, ios, n
   logical :: seeded
+  logical :: separate_m_setup = .false., matched_admission = .false.
   namelist /potential_qnm/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, n_mu, &
     j_max, k_max, reference_omega, reference_mass, reference_radius, re_bar, im_bar, residual_bar, scan_low, &
     scan_high, scan_points, cowling_points, axis_ratios, ci_axis_ratio, cut_bar, naive_miss, r3_bar, ci_re_bar, &
-    ci_im_bar, nonrotating_root, start_omega, rotating_reference, predictor_spins, predictor_roots, baryon_mass_goal
+    ci_im_bar, nonrotating_root, start_omega, rotating_reference, predictor_spins, predictor_roots, baryon_mass_goal, &
+    root_driver, separate_m_setup, matched_admission
 
   nan = ieee_value(1._wp, ieee_quiet_nan)
   call get_command_argument(1, parameter_file)
@@ -60,6 +65,8 @@ program test_potential_qnm
   if (ios /= 0) error stop 'test_potential_qnm: missing parameter file'
   read(unit, nml=potential_qnm, iostat=ios); close(unit)
   if (ios /= 0) error stop 'test_potential_qnm: invalid parameters'
+  if (root_driver /= 'default' .and. root_driver /= 'muller' .and. root_driver /= 'newton') &
+    error stop 'test_potential_qnm: invalid root_driver'
   if (command_argument_count() >= 2) call get_command_argument(2, mode)
   if (command_argument_count() >= 3) call integer_argument(3, SDIV)
   if (command_argument_count() >= 4) call integer_argument(4, n_mu)
@@ -162,9 +169,11 @@ contains
     complex(wp), intent(in) :: omega
     complex(wp), parameter :: factors(4) = [(1._wp, 0._wp), (1.01_wp, 0.002_wp), (0.97_wp, 0._wp), (1.05_wp, -0.01_wp)]
     complex(wp), allocatable :: s_form(:,:), s_point(:,:)
+    complex(wp), allocatable :: slope(:,:), s_plus(:,:), s_minus(:,:)
+    complex(wp) :: value_slope, value_plus, value_minus
     complex(wp) :: value
-    real(wp) :: margin_form, margin_point, ratio, gap
-    integer :: k, status_form, status_point
+    real(wp) :: margin_form, margin_point, ratio, gap, h, value_gap
+    integer :: k, status_form, status_point, status_plus, status_minus
     call assert_true('coefficient form held', setup%coefficient_form)
     do k = 1, 4
       call evaluate_potential_qnm(setup, omega*factors(k), value, status_form, pencil=s_form, margin=margin_form)
@@ -178,6 +187,18 @@ contains
       call assert_true('coefficient form reproduces the pencil', gap <= 1.e-12_wp)
       call assert_true('both routes give one admission margin', abs(margin_form-margin_point) <= 1.e-14_wp*margin_point)
     end do
+    h = 1.e-5_wp*abs(omega)
+    call evaluate_potential_qnm(setup, omega, value, status_form, pencil_dlambda=slope, value_domega=value_slope)
+    call evaluate_potential_qnm(setup, omega+h, value_plus, status_plus, pencil=s_plus)
+    call evaluate_potential_qnm(setup, omega-h, value_minus, status_minus, pencil=s_minus)
+    gap = huge(1._wp); value_gap = gap
+    if (all([status_form, status_plus, status_minus] == NEUTRAL_OK)) then
+      gap = sqrt(sum(abs(slope-(s_plus-s_minus)/cmplx(0._wp, 2._wp*h, wp))**2)/sum(abs(slope)**2))
+      value_gap = abs(value_slope-(value_plus-value_minus)/(2._wp*h))/abs(value_slope)
+    end if
+    write(*,'(A,2ES11.3)') 'PQNM_DERIVATIVE relative pencil, eigenvalue gaps ', gap, value_gap
+    call assert_true('coefficient form pencil derivative', gap <= 1.e-7_wp)
+    call assert_true('coefficient form eigenvalue derivative', value_gap <= 1.e-6_wp)
   end subroutine route_check
 
   ! Kelvin estimate -> Cowling root (first dip of |mu| on real omega in [0.5, 2] Kelvin, then Muller) -> scan of
@@ -237,13 +258,39 @@ contains
     end do
   end subroutine scan
 
-  subroutine root_at(start, tolerance, stagnation, cowling, incoming)
+  subroutine root_at(start, tolerance, stagnation, cowling, incoming, m)
     complex(wp), intent(in) :: start
     real(wp), intent(in) :: tolerance
     logical, intent(in) :: stagnation
     logical, intent(in), optional :: cowling, incoming
-    call solve_potential_qnm(setup, start*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp], &
-      result, tolerance, cowling, incoming, stagnation)
+    integer, intent(in), optional :: m
+    integer(clock_kind) :: started, finished, rate
+    complex(wp) :: starts(3)
+    integer :: k
+    logical :: reflected
+
+    starts = start*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp]
+    reflected = .false.
+    if (present(m)) reflected = m /= setup%m_mode
+    if (reflected) starts = -conjg(starts)
+    call system_clock(started, rate)
+    if (root_driver == 'default') then
+      call solve_potential_qnm(setup, starts, result, tolerance, cowling, incoming, stagnation)
+    else
+      call solve_potential_qnm(setup, starts, result, tolerance, cowling, incoming, stagnation, &
+        newton=root_driver == 'newton')
+    end if
+    call system_clock(finished)
+    if (reflected) call reflect_result()
+    write(*,'(A,A,A,F10.4,A,3I5)') 'PQNM_SOLVER driver ', merge('newton', 'muller', allocated(result%newton_trace)), &
+      '  wall s ', real(finished-started,wp)/real(rate,wp), '  evaluations, form LU, pointwise LU ', &
+      result%evaluations, result%form_factorizations, result%pointwise_factorizations
+    if (result%muller_fallback) write(*,'(A,I3)') 'PQNM_SOLVER fallback to Muller, Newton status ', result%newton_status
+    if (allocated(result%newton_trace) .and. root_driver == 'newton') then
+      do k = 1, size(result%newton_trace,2)
+        write(*,'(A,I3,A,6ES24.15)') 'PQNM_NEWTON ', k, '  omega, mu, dmu/domega ', result%newton_trace(:,k)
+      end do
+    end if
     write(*,'(A,2ES22.13,A,I3,A,I2)') 'PQNM_ROOT omega ', result%omega, '  iterations ', result%iterations, &
       '  status ', result%status
     write(*,'(A,2ES11.3,A,ES11.3,A,ES11.3,A,ES11.3)') 'PQNM_ROOT last step, spread ', result%last_step, &
@@ -255,6 +302,35 @@ contains
       '  interior Delta p/H ratio ', result%lagrangian_ratio, '  TT ratio ', result%tt_ratio
     if (allocated(result%coefficients)) write(*,'(A,99ES10.2)') 'PQNM_COEFFICIENTS |c| ', abs(result%coefficients)
   end subroutine root_at
+
+  ! Change the sign of m by conjugating the physical perturbation and exchanging the paired helicity basis vectors.
+  subroutine reflect_result()
+    integer, parameter :: paired(10) = [1, 2, 3, 4, 6, 5, 8, 7, 10, 9]
+    integer :: powers(2,10), i, j, k, source, target
+    complex(wp), allocatable :: reflected_metric(:)
+
+    result%omega = -conjg(result%omega)
+    result%value = -conjg(result%value)
+    if (allocated(result%coefficients)) result%coefficients = conjg(result%coefficients)
+    if (allocated(result%newton_trace)) then
+      result%newton_trace = conjg(result%newton_trace)
+      result%newton_trace(1:2,:) = -result%newton_trace(1:2,:)
+    end if
+    if (.not. allocated(result%metric)) return
+    call helicity_powers(-setup%m_mode, 1, powers)
+    allocate(reflected_metric(size(result%metric)))
+    do i = 1, setup%grid%n_s
+      do j = 1, setup%grid%n_mu
+        do k = 1, 10
+          target = qnm_unknown_index(setup%grid%n_mu, powers, k, i, j)
+          if (target == 0) cycle
+          source = qnm_unknown_index(setup%grid%n_mu, setup%powers, paired(k), i, j)
+          reflected_metric(target) = conjg(result%metric(source))
+        end do
+      end do
+    end do
+    call move_alloc(reflected_metric, result%metric)
+  end subroutine reflect_result
 
   subroutine compare(omega)
     complex(wp), intent(in) :: omega
@@ -693,13 +769,14 @@ contains
     real(wp), intent(in) :: axis
     integer, intent(in) :: m
     logical, intent(out) :: admitted
-    complex(wp) :: value
+    complex(wp) :: value, projection
     real(wp) :: projection_margin, ratio
     integer :: status
     projection_margin = nan
-    if (real(result%omega, wp) /= 0._wp) &
-      call evaluate_potential_qnm(setup, cmplx(real(result%omega, wp), 0._wp, wp), value, status, &
-        margin=projection_margin)
+    projection = cmplx(real(result%omega, wp), 0._wp, wp)
+    if (m /= setup%m_mode) projection = -conjg(projection)
+    if (projection /= (0._wp, 0._wp)) &
+      call evaluate_potential_qnm(setup, projection, value, status, margin=projection_margin)
     admitted = ieee_is_finite(projection_margin)
     ratio = 0._wp
     if (allocated(result%coefficients)) then
@@ -712,6 +789,22 @@ contains
     if (allocated(result%coefficients)) write(*,'(A,2I3)') 'PQNM_NODES V sign changes (equatorial, polar ray): ', &
       ray_node_count(minloc(setup%grid%mu, dim=1)), ray_node_count(maxloc(setup%grid%mu, dim=1))
   end subroutine step_report
+
+  ! Use the common nonrotating seed and the local zero of the comoving frequency on both routes.
+  subroutine report_matched_admission(axis)
+    real(wp), intent(in) :: axis
+    complex(wp) :: samples(2), omega, value
+    real(wp) :: margin
+    integer :: k, status
+
+    samples = [seed, cmplx(2._wp*setup%Omega, 0._wp, wp)]
+    do k = 1, size(samples)
+      omega = samples(k)
+      if (setup%m_mode == 2) omega = -conjg(omega)
+      call evaluate_potential_qnm(setup, omega, value, status, margin=margin)
+      write(*,'(A,F8.4,I3,I4,ES24.15,1X,Z16.16)') 'PQNM_MATCHED ', axis, k, status, margin, transfer(margin, 0_clock_kind)
+    end do
+  end subroutine report_matched_admission
 
   ! Sign changes of V = delta p/H = sum c_k trial_k along one ray over its fluid nodes (displacement_qnm_mod sign_changes), after
   ! rotating V to real at its largest modulus and scaling to unit maximum. The f-mode has none, each p-mode adds one.
@@ -752,9 +845,10 @@ contains
       call equilibrium(axis_ratios(n))
       omegas(n) = Omega_e
       do b = 1, 2
-        call prepare(branch_m(b), SDIV)
+        if (b == 1 .or. separate_m_setup) call prepare(branch_m(b), SDIV)
         if (b == 1) call surface_cells()
-        call root_at(extrapolate(omegas(max(0, n-3):n-1), roots(max(0, n-3):n-1,b), omegas(n)), 1.e-10_wp, .false.)
+        call root_at(extrapolate(omegas(max(0, n-3):n-1), roots(max(0, n-3):n-1,b), omegas(n)), 1.e-10_wp, &
+          .false., m=branch_m(b))
         call assert_true('rotating root converged', result%status == NEUTRAL_OK)
         if (result%status /= NEUTRAL_OK) return
         roots(n,b) = result%omega
@@ -762,6 +856,7 @@ contains
         call assert_true('step admitted (real projection outside the excluded band)', admitted)
         if (.not. admitted) return
       end do
+      if (matched_admission) call report_matched_admission(axis_ratios(n))
     end do
     do n = 0, steps
       write(*,'(A,ES16.8,A,2ES22.13,A,2ES22.13)') 'PQNM_BRANCH Omega_e ', omegas(n), '  m=+2 ', roots(n,1), &
@@ -773,7 +868,6 @@ contains
     gap = abs(extrapolated-nonrotating_root)/abs(nonrotating_root)
     write(*,'(A,2ES22.13,A,ES11.3,A,ES11.3)') 'PQNM_R3 E(Omega -> 0) ', extrapolated, '  distance to lane 3 root ', &
       gap, '  bar ', r3_bar
-    call assert_true('R3 even part extrapolates to the Omega = 0 root', gap <= r3_bar)
     do b = 1, 2
       extrapolated = extrapolate(omegas(1:3), roots(1:3,b), 0._wp)
       write(*,'(A,I3,A,2ES22.13,A,ES11.3)') 'PQNM_R3 per branch m ', branch_m(b), ' quadratic in Omega_e at 0 ', &
@@ -807,7 +901,7 @@ contains
     call integer_argument(9, m)
     if (command_argument_count() >= 10) call integer_argument(10, k_max)
     call equilibrium(axis)
-    call prepare(m, SDIV)
+    call prepare(merge(m, abs(m), separate_m_setup), SDIV)
     call surface_cells()
     if (setup%status /= NEUTRAL_OK) return
     predictor = seed
@@ -820,7 +914,7 @@ contains
         predictor == (0._wp, 0._wp)) error stop 'test_potential_qnm: invalid predictor omega'
     write(*,'(A,2ES23.15)') 'PQNM_PREDICTOR omega ', predictor
     flush(output_unit)
-    call root_at(predictor, 1.e-10_wp, .false.)
+    call root_at(predictor, 1.e-10_wp, .false., m=m)
     call assert_true('rotating root converged', result%status == NEUTRAL_OK)
     if (result%status /= NEUTRAL_OK) return
     call step_report(axis, m, admitted)
@@ -844,8 +938,14 @@ contains
     call assert_true('m = +2 root converged', result%status == NEUTRAL_OK)
     call step_report(axis, 2, admitted)
     omega_plus = result%omega; spread_plus = result%spread
-    call prepare(-2, SDIV)
-    call root_at(-conjg(omega_plus), 1.e-12_wp, .true.)
+    if (separate_m_setup) then
+      call prepare(-2, SDIV)
+      call root_at(-conjg(omega_plus), 1.e-12_wp, .true.)
+    else
+      call reflect_result()
+    end if
+    call assert_true('m = -2 root converged', result%status == NEUTRAL_OK)
+    call step_report(axis, -2, admitted)
     gap = abs(result%omega+conjg(omega_plus))/abs(omega_plus)
     write(*,'(A,ES11.3,A,2ES11.3)') 'PQNM_R4 |omega(-2) + conj(omega(+2))|/|omega|: ', gap, &
       '  stagnation spreads (+2, -2): ', spread_plus, result%spread

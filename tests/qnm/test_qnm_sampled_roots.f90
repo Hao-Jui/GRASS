@@ -75,7 +75,7 @@ program test_qnm_sampled_roots
   call assert_true('setups accepted', il%status == NEUTRAL_OK .and. radial%status == NEUTRAL_OK)
 
   ! B1: the seeded model against Muller from the same start (the CI harness seeds).
-  call solve_potential_qnm(il, il_seed*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp], il_result)
+  call solve_potential_qnm(il, il_seed*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp], il_result, newton=.false.)
   muller_root = il_result%omega; muller_evaluations = il_result%iterations+3; il_muller = muller_root
   call solve_potential_qnm(il, il_seed*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp], il_result, sampled=.true.)
   call compare('IL l = 2 f-mode', il_result%status, il_result%omega, il_result%iterations, il_result%last_step)

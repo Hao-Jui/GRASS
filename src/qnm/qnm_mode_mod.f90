@@ -13,7 +13,7 @@ module qnm_mode_mod
   use qnm_tensor_grid_mod, only: qnm_grid, qnm_node_block, qnm_unknown_index, outgoing_factor
   implicit none
   private
-  public :: smallest_qnm_eigenvalue, muller_qnm_step, muller_qnm_root, helicity_field_jets, &
+  public :: smallest_qnm_eigenvalue, muller_qnm_step, muller_qnm_root, newton_qnm_root, helicity_field_jets, &
     metric_jets_from_units, classify_qnm_root, sampled_qnm_roots, sampled_qnm_report, polynomial_matrix_value, &
     barycentric_spectrum
   public :: survey_qnm_band, qnm_survey_settings, qnm_survey_result, qnm_survey_floor_attempt
@@ -139,13 +139,15 @@ contains
 
   ! Eigenvalue of smallest modulus of the pencil S c = mu G c (zggev), its right eigenvector scaled so that
   ! its largest component is 1, and isolation = |mu_2|/|mu_1| (huge for one finite eigenvalue).
-  subroutine smallest_qnm_eigenvalue(S, G, value, vector, isolation, status)
+  ! Optionally return the corresponding left eigenvector with LAPACK's normalization.
+  subroutine smallest_qnm_eigenvalue(S, G, value, vector, isolation, status, left_vector)
     complex(wp), intent(in) :: S(:,:)
     real(wp), intent(in) :: G(:,:)
     complex(wp), intent(out) :: value, vector(:)
     real(wp), intent(out) :: isolation
     integer, intent(out) :: status
-    complex(wp), allocatable :: a(:,:), b(:,:), alpha(:), beta(:), vr(:,:), work(:)
+    complex(wp), intent(out), optional :: left_vector(:)
+    complex(wp), allocatable :: a(:,:), b(:,:), alpha(:), beta(:), vl(:,:), vr(:,:), work(:)
     real(wp), allocatable :: rwork(:), modulus(:)
     complex(wp) :: unused(1,1)
     real(wp) :: nan
@@ -153,14 +155,23 @@ contains
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
     value = cmplx(nan, nan, wp); vector = value; isolation = nan
+    if (present(left_vector)) left_vector = value
     status = NEUTRAL_BAD_INPUT
     n = size(S,1)
     if (n == 0 .or. size(S,2) /= n .or. any(shape(G) /= [n, n]) .or. size(vector) /= n) return
+    if (present(left_vector)) then
+      if (size(left_vector) /= n) return
+    end if
     if (.not. all(ieee_is_finite(real(S, wp))) .or. .not. all(ieee_is_finite(aimag(S)))) return
     if (.not. all(ieee_is_finite(G))) return
     allocate(a(n,n), b(n,n), alpha(n), beta(n), vr(n,n), work(8*n), rwork(8*n), modulus(n))
     a = S; b = cmplx(G, 0._wp, wp)
-    call zggev('N', 'V', n, a, n, b, n, alpha, beta, unused, 1, vr, n, work, size(work), rwork, info)
+    if (present(left_vector)) then
+      allocate(vl(n,n))
+      call zggev('V', 'V', n, a, n, b, n, alpha, beta, vl, n, vr, n, work, size(work), rwork, info)
+    else
+      call zggev('N', 'V', n, a, n, b, n, alpha, beta, unused, 1, vr, n, work, size(work), rwork, info)
+    end if
     status = NEUTRAL_LINEAR_FAILURE
     if (info /= 0) return
     modulus = huge(1._wp)
@@ -171,6 +182,11 @@ contains
     status = NEUTRAL_DEGENERATE
     best = minloc(modulus, dim=1)
     if (modulus(best) == huge(1._wp) .or. .not. all(ieee_is_finite(real(vr(:,best), wp)))) return
+    if (present(left_vector)) then
+      if (count(modulus == modulus(best)) > 1) return
+      if (.not. all(ieee_is_finite(real(vl(:,best), wp))) .or. .not. all(ieee_is_finite(aimag(vl(:,best))))) return
+      left_vector = vl(:,best)
+    end if
     value = alpha(best)/beta(best)
     vector = vr(:,best)/vr(maxloc(abs(vr(:,best)), dim=1),best)
     isolation = huge(1._wp)
@@ -249,12 +265,7 @@ contains
       x = [x(2), x(3), next]; f(1:2) = f(2:3)
       call evaluate(next, f(3), status)
       if (status /= NEUTRAL_OK) return
-      if (step < 1.e-9_wp .and. step >= previous) then
-        rises = rises+1
-      else
-        rises = 0
-      end if
-      previous = min(previous, step)
+      call update_step_history(step, previous, rises)
       if (step <= tolerance .or. f(3) == 0._wp .or. (stop_at_floor .and. rises >= 2)) then
         root = x(3); value = f(3)
         if (present(last_step)) last_step = step
@@ -266,6 +277,77 @@ contains
     iterations = max_iterations
     status = NEUTRAL_BRANCH_LOST
   end subroutine muller_qnm_root
+
+  ! One evaluation per Newton step. Return the updated root, leaving its evaluation to the caller.
+  subroutine newton_qnm_root(evaluate, start, tolerance, max_iterations, root, iterations, status, &
+      last_step, spread, stagnation)
+    interface
+      subroutine evaluate(omega, value, slope, status)
+        import :: wp
+        complex(wp), intent(in) :: omega
+        complex(wp), intent(out) :: value, slope
+        integer, intent(out) :: status
+      end subroutine evaluate
+    end interface
+    complex(wp), intent(in) :: start
+    real(wp), intent(in) :: tolerance
+    integer, intent(in) :: max_iterations
+    complex(wp), intent(out) :: root
+    integer, intent(out) :: iterations, status
+    real(wp), intent(out), optional :: last_step, spread
+    logical, intent(in), optional :: stagnation
+    complex(wp) :: x(3), value, slope, next
+    real(wp) :: step, previous, nan
+    integer :: rises
+    logical :: stop_at_floor
+
+    nan = ieee_value(1._wp, ieee_quiet_nan)
+    root = cmplx(nan, nan, wp); iterations = 0
+    if (present(last_step)) last_step = nan
+    if (present(spread)) spread = nan
+    stop_at_floor = .false.
+    if (present(stagnation)) stop_at_floor = stagnation
+    status = NEUTRAL_BAD_INPUT
+    if (.not. ieee_is_finite(real(start, wp)) .or. .not. ieee_is_finite(aimag(start))) return
+    if (.not. ieee_is_finite(tolerance) .or. tolerance <= 0._wp .or. max_iterations < 1) return
+    x = start
+    previous = huge(1._wp); rises = 0
+    do iterations = 1, max_iterations
+      call evaluate(x(3), value, slope, status)
+      if (status /= NEUTRAL_OK) return
+      status = NEUTRAL_DEGENERATE
+      if (.not. ieee_is_finite(real(slope, wp)) .or. .not. ieee_is_finite(aimag(slope))) return
+      if (slope == 0._wp) return
+      next = x(3)-value/slope
+      if (.not. ieee_is_finite(real(next, wp)) .or. .not. ieee_is_finite(aimag(next))) return
+      if (next == 0._wp) return
+      step = abs(next-x(3))/abs(next)
+      x = [x(2), x(3), next]
+      call update_step_history(step, previous, rises)
+      if (step <= tolerance .or. (stop_at_floor .and. rises >= 2)) then
+        root = next
+        if (present(last_step)) last_step = step
+        if (present(spread)) spread = max(abs(x(3)-x(2)), abs(x(3)-x(1)), abs(x(2)-x(1)))/abs(x(3))
+        status = NEUTRAL_OK
+        return
+      end if
+    end do
+    iterations = max_iterations
+    status = NEUTRAL_BRANCH_LOST
+  end subroutine newton_qnm_root
+
+  pure subroutine update_step_history(step, previous, rises)
+    real(wp), intent(in) :: step
+    real(wp), intent(inout) :: previous
+    integer, intent(inout) :: rises
+
+    if (step < 1.e-9_wp .and. step >= previous) then
+      rises = rises+1
+    else
+      rises = 0
+    end if
+    previous = min(previous, step)
+  end subroutine update_step_history
 
   ! Roots of det S(omega) = 0 from a matrix model of the projected pencil (S(omega), G), G = gram constant, sampled
   ! through sample (the closure's evaluation with its pencil output); every returned root is certified by true
@@ -817,12 +899,7 @@ contains
           if (plus == minus) return
           step = mu*2.e-6_wp*info%half/(plus-minus)
           estimate = abs(step)/abs(omega)
-          if (estimate < 1.e-9_wp .and. estimate >= least) then
-            rises = rises+1
-          else
-            rises = 0
-          end if
-          least = min(least, estimate)
+          call update_step_history(estimate, least, rises)
           if (estimate <= cert_tolerance .or. mu == (0._wp, 0._wp) .or. (floor_rule .and. rises >= 2)) then
             at_floor = estimate > stop_tolerance .and. mu /= (0._wp, 0._wp)
             call smallest_qnm_eigenvalue(pencil, gram, mu, vector, isolation, st)

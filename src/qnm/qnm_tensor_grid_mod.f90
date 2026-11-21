@@ -8,7 +8,7 @@ module qnm_tensor_grid_mod
   implicit none
   private
   public :: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, helicity_components, &
-    outgoing_phase, outgoing_factor, qnm_node_block, qnm_unknown_index, qnm_radial_blocks, &
+    outgoing_phase, outgoing_factor, outgoing_phase_argument, qnm_node_block, qnm_unknown_index, qnm_radial_blocks, &
     assemble_qnm_metric_band, block_row_scale, quadratic_block_terms, quadratic_block_value, &
     HELICITY_SPIN, HELICITY_Z_INDICES, SIXTH_DIFFERENCE
 
@@ -132,14 +132,18 @@ contains
 
   ! C = chi u, chi = (1-s) exp(-lambda phi), phi = r_e s/(1-s)-2M log(1-s) (plan P4): transform(:,t) holds
   ! the jets of C/chi for the unit jet t of u. M is the background mass in the length unit of r_e.
-  pure subroutine outgoing_phase(s, r_e, mass, lambda, transform)
+  pure subroutine outgoing_phase(s, r_e, mass, lambda, transform, log_slope_dlambda)
     real(wp), intent(in) :: s, r_e, mass
     complex(wp), intent(in) :: lambda
     complex(wp), intent(out) :: transform(6,6)
+    real(wp), intent(out), optional :: log_slope_dlambda
     complex(wp) :: log_slope, slope_derivative
+    real(wp) :: frequency_factor
     integer :: t
 
-    log_slope = -(1._wp-s)/r_e-lambda*(1._wp+2._wp*mass*(1._wp-s)/r_e)
+    frequency_factor = 1._wp+2._wp*mass*(1._wp-s)/r_e
+    log_slope = -(1._wp-s)/r_e-lambda*frequency_factor
+    if (present(log_slope_dlambda)) log_slope_dlambda = -frequency_factor
     slope_derivative = (1._wp-s)**2*(1._wp+2._wp*lambda*mass)/r_e**2
     transform = 0._wp
     do t = 1, 6
@@ -156,8 +160,14 @@ contains
     real(wp), intent(in) :: s, r_e, mass
     complex(wp), intent(in) :: lambda
 
-    chi = (1._wp-s)*exp(-lambda*(r_e*s/(1._wp-s)-2._wp*mass*log(1._wp-s)))
+    chi = (1._wp-s)*exp(-lambda*outgoing_phase_argument(s, r_e, mass))
   end function outgoing_factor
+
+  pure real(wp) function outgoing_phase_argument(s, r_e, mass) result(phase)
+    real(wp), intent(in) :: s, r_e, mass
+
+    phase = r_e*s/(1._wp-s)-2._wp*mass*log(1._wp-s)
+  end function outgoing_phase_argument
 
   ! block(k',k,t): helicity row k' of the reduced metric rows (dR-grad_(a C_b), no matter) for the unit
   ! jet t of u_k at a node of the grid; the rows are divided by chi. unit_jets(:,:,k,t) and

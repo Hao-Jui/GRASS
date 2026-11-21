@@ -1,5 +1,37 @@
 # Development handoff
 
+## 2026-11-21 — IL phase 2 LANDED: exact dS/d lambda, Newton driver (default on the coefficient form, Muller fallback), both signs of m from one setup; 401x8 root 8.7-10.7 -> 7.3-8.5 s, rotating sequence 165 -> 117 s
+
+Squash of lane commits 3e5edba, dbd332f, b178502, ea5a3ef (Codex sol xhigh, worktree `GRASS.wt/il_phase2`, base
+`5115c27`; staged tree identical to the lane tip). Record `records/qnm/il_phase2.md`; identities
+`wolfram/verify_il_qnm_derivative.wls` (six true, rerun by the dispatcher under the watchdog).
+- Built: derivative of the form pencil from the kept factorization (A'U applied on the jets at the nodes, no second
+  assembly; 18 re-solves); `smallest_qnm_eigenvalue` optional left vector; `newton_qnm_root` in `qnm_mode_mod`;
+  `solve_potential_qnm(newton=)` with fallback to Muller; harness obtains m < 0 roots as -conj of the m > 0 setup's
+  root (`separate_m_setup` keeps the old path).
+- [M] lane, 401x8, 1 thread, loaded host: derivative costs 0.14-0.16 s per evaluation (bar 0.35); S' against
+  central differences 1.3e-10..3.7e-10 at step 1e-5 (bar 1e-7); form factorizations per root 5, 5, 6, 7 -> 3, 3, 4, 4
+  for predictor offsets 1e-4..3e-2 on three models, plus one pointwise each; solver wall per root 8.7-10.8 ->
+  7.3-8.6 s; all 15 sequence roots (11 stage-4 at 401x8, four stage-5 steps incl. 0.72 and 0.68 either side of
+  Re omega = 0) within 6.1e-14 of the Muller roots, no fallback: Newton is the default for outgoing
+  coefficient-form searches. m=-2 roots from the m=+2 setup within 5.1e-14, margins equal in all 64 bits.
+  tests/qnm 14/14; m=0 and static-tide sentinels identical; pointwise pencil byte-identical at the 12 points.
+- [M] dispatcher, own scratch build: 401x8 `rotating` sequence with the defaults (Newton, shared setup), 11 roots:
+  117.2 s, 30 passed, 0 fallbacks, peak 0.99 GB, against 165.4 s on `5115c27` (lane; lane-4 record of the same job:
+  1113 s); axis 0.99 m=+2 root 1.6e-11 from the lane-4 pin; CI rows 23 and 36 passed.
+- RULED by the dispatcher (owner to overrule if wanted): the brief's bar "explicit Muller CI roots identical to
+  every printed digit" was MISSED — Im omega moved in the 12th-13th digit (1.3e-15 and 3.2e-15 absolute). Lane
+  attributed it to different vectorised code for one unchanged sum in the form route's weak maps (inputs binary
+  equal); two isolation builds did not recover the bits. Accepted: the certifying pointwise pencil is byte-identical,
+  the form route is defined to rounding (phase-1 bar 1e-12), no row pins those digits. The lane had proposed to hold
+  the landing and chase the rounding; not funded: no decision depends on it.
+- Four of twelve finite-difference ratio checks missed (axis 0.84: ratio 4 instead of 50-200); the step ladder
+  shows h^2 scaling down to 1e-4 and roundoff below: an artefact of the check, the 1e-7 bar itself passes.
+- What limits a root now: the final pointwise evaluation (3.1 s) plus classification, about half of the 7.3 s.
+- Cumulative, 401x8: evaluation 5.6 -> 1.0 s; seeded root about 34 -> 7.3 s.
+- Not run: full suite; MPA1 rows. Worktree and scratch pruned.
+- Next: phase 3 (IL callbacks for `survey_qnm_band`, then the projection model).
+
 ## 2026-11-21 — IL phase 2 (exact derivative, Newton driver, one setup for +-m) dispatched: Codex sol xhigh, acceptance turn running
 
 Brief `~/.celephais/briefs/brief_il_phase2_sol_20261121.md`, detached worktree `/Users/horay/ptmp/GRASS.wt/il_phase2`
