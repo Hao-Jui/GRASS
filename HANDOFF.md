@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-21 — IL phase 2 (exact derivative, Newton driver, one setup for +-m) dispatched: Codex sol xhigh, acceptance turn running
+
+Brief `~/.celephais/briefs/brief_il_phase2_sol_20261121.md`, detached worktree `/Users/horay/ptmp/GRASS.wt/il_phase2`
+at `5115c27`, lane logs `~/.celephais/lanes/il_phase2/`. Bars: pointwise pencil and Muller roots unchanged bit for
+bit; S' against central differences <= 1e-7 with second-order ratio; Newton roots within 1e-10 of Muller on three
+401x8 models and within 1e-9 on the stage-4 sequence and four stage-5 steps; m=-2 roots from the m=+2 setup within
+1e-9; derivative overhead <= 0.35 s per evaluation; m=0 sentinels identical. Newton becomes the default only if the
+sequence gate passes on every root (Muller stays as fallback). No result yet.
+
 ## 2026-11-21 — IL phase 1 LANDED: exact coefficient form of the IL metric evaluation, default on; 401x8 evaluation 3.1 -> 1.0 s, setup 3.8-4.5 s, certifying route unchanged bit for bit
 
 Squash of lane commits a94e3c1, ea91c30, e48e6ab, a43553f, 7667a50 (Opus lane, worktree `GRASS.wt/il_phase1`, base
