@@ -118,6 +118,24 @@ module lapack_interfaces_mod
       double precision, intent(out) :: rwork(*)
     end subroutine zggev
 
+    subroutine zgesvd(jobu, jobvt, m, n, a, lda, s, u, ldu, vt, ldvt, work, lwork, rwork, info)
+      character(len=1), intent(in) :: jobu, jobvt
+      integer, intent(in) :: m, n, lda, ldu, ldvt, lwork
+      integer, intent(out) :: info
+      complex(kind(1.d0)), intent(inout) :: a(lda, *)
+      double precision, intent(out) :: s(*), rwork(*)
+      complex(kind(1.d0)), intent(out) :: u(ldu, *), vt(ldvt, *), work(*)
+    end subroutine zgesvd
+
+    subroutine zgeev(jobvl, jobvr, n, a, lda, w, vl, ldvl, vr, ldvr, work, lwork, rwork, info)
+      character(len=1), intent(in) :: jobvl, jobvr
+      integer, intent(in) :: n, lda, ldvl, ldvr, lwork
+      integer, intent(out) :: info
+      complex(kind(1.d0)), intent(inout) :: a(lda, *)
+      complex(kind(1.d0)), intent(out) :: w(*), vl(ldvl, *), vr(ldvr, *), work(*)
+      double precision, intent(out) :: rwork(*)
+    end subroutine zgeev
+
     subroutine zgetrf(m, n, a, lda, ipiv, info)
       integer, intent(in) :: m, n, lda
       complex(kind(1.d0)), intent(inout) :: a(lda, *)

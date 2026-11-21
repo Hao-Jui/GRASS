@@ -4,7 +4,7 @@ module qnm_mode_mod
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE, NEUTRAL_BRANCH_LOST, &
     NEUTRAL_DEGENERATE
-  use lapack_interfaces_mod, only: zggev
+  use lapack_interfaces_mod, only: zggev, zgesvd, zgeev, zgetrf, zgetrs
   use cheb_mod, only: cheb_coeffs_dct1
   use spectral_hub_mod, only: chebyshev_lobatto_points
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry
@@ -14,7 +14,8 @@ module qnm_mode_mod
   implicit none
   private
   public :: smallest_qnm_eigenvalue, muller_qnm_step, muller_qnm_root, helicity_field_jets, &
-    metric_jets_from_units, classify_qnm_root, sampled_qnm_roots, sampled_qnm_report, polynomial_matrix_value
+    metric_jets_from_units, classify_qnm_root, sampled_qnm_roots, sampled_qnm_report, polynomial_matrix_value, &
+    barycentric_spectrum
   public :: survey_qnm_band, qnm_survey_settings, qnm_survey_result, qnm_survey_floor_attempt
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
@@ -31,6 +32,9 @@ module qnm_mode_mod
     real(wp) :: held_out_limit = 0.02_wp, match_fraction = 0.02_wp, locality_fraction = 1.e-3_wp
     real(wp) :: window_ellipse = 1.1_wp, duplicate_tolerance = 1.e-8_wp, cache_ulps = 8._wp
     real(wp) :: tail_limit = 1.e-4_wp
+    logical :: rational_search = .true.
+    integer :: rational_max_level = 2
+    real(wp) :: rational_tolerances(2) = [1.e-7_wp, 1.e-9_wp], rational_held_out = 1.e-5_wp
   end type qnm_survey_settings
 
   type qnm_survey_floor_attempt
@@ -51,6 +55,11 @@ module qnm_mode_mod
     complex(wp), allocatable :: roots(:), incomplete_windows(:,:)
     real(wp), allocatable :: estimates(:), tolerances(:)
     integer, allocatable :: node_counts(:,:)
+    ! Rational search stage: samples, passes, final support size and residual, last level per window, and the
+    ! windows surveyed by the landed window rule instead.
+    integer :: rational_samples = 0, rational_passes = 0, rational_degree = 0
+    real(wp) :: rational_gap = huge(1._wp)
+    integer, allocatable :: rational_levels(:), fallback_windows(:)
   end type qnm_survey_result
 
   abstract interface
@@ -110,16 +119,20 @@ module qnm_mode_mod
   ! the largest coefficient), Laurent ratio and its bar (rule 3), the model of the scaled pencil diag(G)^-1/2 S
   ! diag(G)^-1/2 in the variable t = (omega-centre)/half (Chebyshev or monomial basis), the model roots of the
   ! previous nested degree (polished, not certified), whether the stopping rule of rules 2, 3 was met before the
-  ! largest degree, and, per returned root, acceptance at the rounding floor.
+  ! largest degree, and, per returned root, acceptance at the rounding floor. Rule 4 (rational): degree is the
+  ! support size of the final fit, held_out its largest relative residual off the support, model(:,:,1:degree) its
+  ! support pencils at the nodes support(:) with barycentric weights(:); passes, last level per window and the
+  ! windows left to the landed window rule.
   type sampled_qnm_report
-    integer :: evaluations = 0, samples = 0, degree = 0
+    integer :: evaluations = 0, samples = 0, degree = 0, passes = 0
     real(wp) :: held_out = huge(1._wp), laurent_ratio = huge(1._wp), laurent_bar = huge(1._wp)
-    logical :: chebyshev = .true., converged = .false.
+    logical :: chebyshev = .true., converged = .false., rational = .false.
     complex(wp) :: centre = (0._wp, 0._wp), half = (0._wp, 0._wp)
     real(wp), allocatable :: scale(:)
     real(wp), allocatable :: tolerances(:)
-    complex(wp), allocatable :: model(:,:,:), coarse_roots(:)
+    complex(wp), allocatable :: model(:,:,:), coarse_roots(:), support(:), weights(:)
     logical, allocatable :: at_floor(:)
+    integer, allocatable :: levels(:), fallback(:)
   end type sampled_qnm_report
 
 contains
@@ -264,7 +277,9 @@ contains
   !   radius = R (rule 3): Taylor model of S about lambda = 0 from N = 16 samples on |lambda| = R (direct DFT: the
   !     only FFT binding, cheb_mod's, is the real DCT-I), doubled by nesting at most twice until the coefficients agree
   !     to 1e-10; refused (NEUTRAL_DEGENERATE) at any N where the Laurent part max |c_-m| exceeds
-  !     max(2 |c_N/2|, 1e-13 max |c_k|), a pole of S inside the disk; model roots with |lambda| < 0.9 R.
+  !     max(2 |c_N/2|, 1e-13 max |c_k|), a pole of S inside the disk; model roots with |lambda| < 0.9 R;
+  !   band = [a, b] with survey (rule 4): set-valued AAA rational model on the band survey's windows, the windows
+  !     that fail its checks listed in report%fallback (rational_band).
   ! degree replaces 4, 12 or N/2; below 2 it is refused. Model roots: polynomial_pencil of the model of the scaled
   ! pencil (G^-1 S is never formed), zggev, then muller_qnm_root on the smallest eigenvalue of the model pencil.
   ! Certification: a true evaluation gives mu and the estimate |mu/mu'|/|omega| (mu' by central difference on the
@@ -275,7 +290,7 @@ contains
   ! call with its status; a refused certification rejects the candidate. The band survey can retry after a local floor
   ! measurement when the certification budget is exhausted.
   subroutine sampled_qnm_roots(sample, gram, roots, estimates, status, seed, window, radius, tolerance, &
-      stagnation, degree, vectors, report, survey)
+      stagnation, degree, vectors, report, survey, band)
     interface
       subroutine sample(omega, value, pencil, status)
         import :: wp
@@ -297,14 +312,15 @@ contains
     complex(wp), allocatable, intent(out), optional :: vectors(:,:)
     type(sampled_qnm_report), intent(out), optional :: report
     type(qnm_survey_context), intent(inout), optional :: survey
+    real(wp), intent(in), optional :: band(2)
     real(wp), parameter :: ELLIPSE = 1.1_wp, DISK = 0.9_wp, MOVE = 1.e-8_wp, AGREE = 1.e-10_wp
     type(sampled_qnm_report) :: info
     complex(wp), allocatable :: samples(:,:,:), candidates(:), previous(:), vector_list(:,:)
-    real(wp), allocatable :: scaled_gram(:,:)
+    real(wp), allocatable :: scaled_gram(:,:), window_limits(:,:)
     logical, allocatable :: floor_list(:)
     complex(wp) :: root, t, vector(size(gram,1))
     real(wp) :: stop_tolerance, estimate, cert_tolerance, locality, ellipse_radius, duplicate_tolerance
-    real(wp) :: model_norms(0:6), largest_model_norm
+    real(wp) :: model_norms(0:6), largest_model_norm, window_half
     integer :: nt, d, level, i, j, refusal, cert_calls
     logical :: floor_rule, at_floor, accepted, matched
 
@@ -316,9 +332,10 @@ contains
     if (present(tolerance)) stop_tolerance = tolerance
     floor_rule = .false.
     if (present(stagnation)) floor_rule = stagnation
-    locality = 1.e-3_wp; ellipse_radius = ELLIPSE; duplicate_tolerance = MOVE; cert_calls = 3
+    locality = 1.e-3_wp; ellipse_radius = ELLIPSE; duplicate_tolerance = MOVE; cert_calls = 3; window_half = 0._wp
+    if (present(band) .and. .not. present(survey)) return
     if (present(survey)) then
-      if (.not. present(window)) return
+      if (.not. (present(window) .or. present(band))) return
       stop_tolerance = survey%settings%tolerance_min
       locality = survey%settings%locality_fraction
       ellipse_radius = survey%settings%window_ellipse
@@ -327,7 +344,7 @@ contains
       floor_rule = .false.
       allocate(info%tolerances(0))
     end if
-    if (count([present(seed), present(window), present(radius)]) /= 1) return
+    if (count([present(seed), present(window), present(radius), present(band)]) /= 1) return
     if (nt == 0 .or. size(gram,2) /= nt .or. .not. all(ieee_is_finite(gram))) return
     if (any([(gram(i,i), i = 1, nt)] <= 0._wp)) return
     if (.not. ieee_is_finite(stop_tolerance) .or. stop_tolerance <= 0._wp) return
@@ -405,11 +422,7 @@ contains
           matched = size(candidates) == size(previous)
           if (present(survey)) then
             matched = matched .and. info%held_out <= survey%settings%held_out_limit
-            do i = 1, size(candidates)
-              if (.not. matched) exit
-              matched = any(abs(previous-candidates(i)) <= survey%settings%match_fraction*abs(info%half)) .and. &
-                any(abs(candidates-previous(i)) <= survey%settings%match_fraction*abs(info%half))
-            end do
+            if (matched) matched = roots_match(candidates, previous, survey%settings%match_fraction*abs(info%half))
             info%converged = matched
             if (matched .or. d >= survey%settings%degrees(2)) exit
             cycle
@@ -423,6 +436,15 @@ contains
       end do
       if (allocated(previous)) info%coarse_roots = previous
       if (status == NEUTRAL_OK) call certify_all()
+    else if (present(band)) then
+      d = survey%settings%degrees(1)
+      if (.not. all(ieee_is_finite(band)) .or. mod(d, 6) /= 0) return
+      if (band(1) <= 0._wp .or. band(2) <= band(1) .or. survey%settings%degrees(2) /= 2*d) return
+      info%rational = .true.
+      info%centre = 0.5_wp*(band(1)+band(2)); info%half = 0.5_wp*(band(2)-band(1))
+      info%centre = info%centre*survey%direction
+      info%half = info%half*survey%direction
+      call rational_band()
     else
       d = 8
       if (present(degree)) d = degree
@@ -643,14 +665,33 @@ contains
     end subroutine circle_model
 
     ! Eigenvalues t of the linearised model (zggev), kept by rule: all finite (1), inside the Bernstein ellipse (2),
-    ! |t| < DISK (3); candidates holds omega = centre + half t.
+    ! |t| < DISK (3); candidates holds omega = centre + half t. Rule 4: zeros of the barycentric model (second shift
+    ! after a failed reduction) inside the Bernstein ellipse of any survey window.
     subroutine model_roots(rule)
       integer, intent(in) :: rule
-      complex(wp), allocatable :: a(:,:), b(:,:), alpha(:), beta(:), work(:)
+      complex(wp), allocatable :: a(:,:), b(:,:), alpha(:), beta(:), work(:), zeros(:)
       real(wp), allocatable :: rwork(:)
       complex(wp) :: unused(1,1), value
       integer :: m, k, lapack_info
 
+      if (rule == 4) then
+        call barycentric_spectrum(info%model, info%support, info%weights, (0.11_wp, 0.23_wp), zeros, lapack_info)
+        if (lapack_info /= 0) call barycentric_spectrum(info%model, info%support, info%weights, (-0.27_wp, -0.19_wp), &
+          zeros, lapack_info)
+        status = NEUTRAL_LINEAR_FAILURE
+        if (lapack_info /= 0) return
+        if (allocated(candidates)) deallocate(candidates)
+        allocate(candidates(0))
+        do k = 1, size(zeros)
+          value = info%centre+info%half*zeros(k)
+          if (.not. ieee_is_finite(real(value, wp)) .or. .not. ieee_is_finite(aimag(value))) cycle
+          if (all(abs(value-window_limits(1,:))+abs(value-window_limits(2,:)) > &
+            0.5_wp*(window_limits(2,:)-window_limits(1,:))*(ellipse_radius+1._wp/ellipse_radius))) cycle
+          candidates = [candidates, value]
+        end do
+        status = NEUTRAL_OK
+        return
+      end if
       m = nt*info%degree
       allocate(a(m,m), b(m,m), alpha(m), beta(m), work(8*m), rwork(8*m))
       call polynomial_pencil(info%model, info%chebyshev, a, b)
@@ -682,17 +723,35 @@ contains
         info%chebyshev), scaled_gram, value, model_vector, isolation, status)
     end subroutine model_mu
 
-    ! Muller on the model; ok when it converges within 1e-3 |half| of the start.
+    ! model_mu of the rational model (rule 4). Kept apart so that model_mu compiles as before: with both models in
+    ! one body, -O3 vectorises the inlined Clenshaw recurrence differently and rules 1-3 move in the last bits.
+    subroutine rational_mu(omega, value, status)
+      complex(wp), intent(in) :: omega
+      complex(wp), intent(out) :: value
+      integer, intent(out) :: status
+      complex(wp) :: model_vector(nt)
+      real(wp) :: isolation
+
+      call smallest_qnm_eigenvalue(barycentric_matrix_value(info%model, info%support, info%weights, &
+        (omega-info%centre)/info%half), scaled_gram, value, model_vector, isolation, status)
+    end subroutine rational_mu
+
+    ! Muller on the model; ok when it converges within 1e-3 |half| (rule 4: of the window half-width) of the start.
     subroutine polish(omega, ok)
       complex(wp), intent(inout) :: omega
       logical, intent(out) :: ok
       complex(wp) :: polished, value
       integer :: iterations, polish_status
 
-      call muller_qnm_root(model_mu, [omega, omega+1.e-6_wp*info%half, omega-1.e-6_wp*info%half], 1.e-13_wp, 20, &
-        polished, value, iterations, polish_status, stagnation=.true.)
+      if (info%rational) then
+        call muller_qnm_root(rational_mu, [omega, omega+1.e-6_wp*info%half, omega-1.e-6_wp*info%half], 1.e-13_wp, &
+          20, polished, value, iterations, polish_status, stagnation=.true.)
+      else
+        call muller_qnm_root(model_mu, [omega, omega+1.e-6_wp*info%half, omega-1.e-6_wp*info%half], 1.e-13_wp, 20, &
+          polished, value, iterations, polish_status, stagnation=.true.)
+      end if
       ok = polish_status == NEUTRAL_OK
-      if (ok) ok = abs(polished-omega) <= locality*abs(info%half)
+      if (ok) ok = abs(polished-omega) <= locality*merge(window_half, abs(info%half), info%rational)
       if (ok) omega = polished
     end subroutine polish
 
@@ -747,10 +806,15 @@ contains
           refusal = NEUTRAL_BAD_INPUT
           if (.not. valid_pencil(pencil)) return
           refusal = NEUTRAL_OK
-          call model_mu(omega+1.e-6_wp*info%half, plus, st)
+          if (info%rational) then
+            call rational_mu(omega+1.e-6_wp*info%half, plus, st)
+            if (st == NEUTRAL_OK) call rational_mu(omega-1.e-6_wp*info%half, minus, st)
+          else
+            call model_mu(omega+1.e-6_wp*info%half, plus, st)
+            if (st == NEUTRAL_OK) call model_mu(omega-1.e-6_wp*info%half, minus, st)
+          end if
           if (st /= NEUTRAL_OK) return
-          call model_mu(omega-1.e-6_wp*info%half, minus, st)
-          if (st /= NEUTRAL_OK .or. plus == minus) return
+          if (plus == minus) return
           step = mu*2.e-6_wp*info%half/(plus-minus)
           estimate = abs(step)/abs(omega)
           if (estimate < 1.e-9_wp .and. estimate >= least) then
@@ -767,7 +831,7 @@ contains
           end if
           next = omega-step
           ! A step leaving the model root neighbourhood refuses the candidate.
-          if (abs(next-start) > locality*abs(info%half)) return
+          if (abs(next-start) > locality*merge(window_half, abs(info%half), info%rational)) return
           if (k < cert_calls .or. .not. present(survey)) omega = next
         end do
         if (.not. present(survey) .or. attempt == 2) return
@@ -797,11 +861,222 @@ contains
       grown(:,size(roots)) = vector
       call move_alloc(grown, vector_list)
     end subroutine keep
+
+    ! Equal counts, and every root of each set within radius of a root of the other.
+    pure logical function roots_match(first, second, radius)
+      complex(wp), intent(in) :: first(:), second(:)
+      real(wp), intent(in) :: radius
+      integer :: k
+
+      roots_match = size(first) == size(second)
+      do k = 1, size(first)
+        if (.not. roots_match) exit
+        roots_match = any(abs(second-first(k)) <= radius) .and. any(abs(first-second(k)) <= radius)
+      end do
+    end function roots_match
+
+    ! Rule 4 (records/qnm/qnm_rational_design.md). Window k of the band survey contributes its degree-d Lobatto nodes
+    ! (expression and cache of segment_samples) by level: 0 has j = 0, d/2, d; 1 adds d/3, 2d/3; 2 has all. Each pass
+    ! splits the samples, sorted by frequency, into interleaved halves fitted by aaa_fit to rational_tolerances(1).
+    ! Window k is flagged when the held-out error of one half at the other's samples in k, or the halves'
+    ! disagreement at k's unsampled next-level nodes (degrees(2) nodes at level 2; surrogate values, no evaluation),
+    ! exceeds rational_held_out, or their polished roots in k do not match. Without a flag, the fit of all samples to
+    ! rational_tolerances(2) flags the windows holding a sample off its tolerance or roots unmatched by either half.
+    ! A flagged window rises one level, or at rational_max_level falls back to the landed window rule. Every pass
+    ! that does not stop flags a window, so windows (max level - start + 1) + 1 passes bound the loop. Certification
+    ! per window; a rejected candidate drops the window's roots and sends it to fallback. A refused sample, a failed
+    ! factorisation or the pass bound refuses the call, and the band survey then falls back on every window.
+    subroutine rational_band()
+      complex(wp), allocatable :: omega_x(:), samples_x(:,:,:), values_a(:,:,:), values_b(:,:,:), nodes_a(:), &
+        nodes_b(:), weights_a(:), weights_b(:), roots_a(:), roots_b(:), roots_f(:), centres(:), halves(:)
+      complex(wp) :: node
+      real(wp), allocatable :: t_x(:), residuals(:), x_coarse(:), x_fine(:), held_out(:), disagreement(:)
+      real(wp) :: match_radius, error, scale, near
+      integer, allocatable :: order(:), support(:), window_level(:)
+      logical, allocatable :: fallback(:), flagged(:), remaining(:)
+      integer :: windows, max_level, start, pass, n_x, k, j, i, fit_status, first_kept
+      logical :: accepted_fit
+
+      windows = survey%settings%windows
+      max_level = survey%settings%rational_max_level
+      start = min(1, max_level)
+      allocate(window_limits(2,windows), centres(windows), halves(windows), window_level(windows), fallback(windows), &
+        flagged(windows), held_out(windows), disagreement(windows), x_coarse(d+1), x_fine(2*d+1), &
+        omega_x(windows*d+1), t_x(windows*d+1), samples_x(nt,nt,windows*d+1))
+      do k = 1, windows
+        window_limits(1,k) = band(1)+(band(2)-band(1))*real(k-1,wp)/windows
+        window_limits(2,k) = band(1)+(band(2)-band(1))*real(k,wp)/windows
+        centres(k) = 0.5_wp*(window_limits(1,k)+window_limits(2,k))
+        halves(k) = 0.5_wp*(window_limits(2,k)-window_limits(1,k))
+        centres(k) = centres(k)*survey%direction
+        halves(k) = halves(k)*survey%direction
+      end do
+      window_half = 0.5_wp*(band(2)-band(1))/windows
+      match_radius = survey%settings%match_fraction*window_half
+      call chebyshev_lobatto_points(d+1, x_coarse)
+      call chebyshev_lobatto_points(2*d+1, x_fine)
+      window_level = start; fallback = .false.; n_x = 0; accepted_fit = .false.
+      status = NEUTRAL_OK
+      do pass = 1, windows*(max_level-start+1)+1
+        info%passes = pass
+        do k = 1, windows
+          do j = 0, d
+            if (window_level(k) < 2 .and. mod(j, d/2) /= 0 .and. (window_level(k) == 0 .or. mod(j, d/3) /= 0)) cycle
+            node = centres(k)+halves(k)*(2._wp*x_coarse(d+1-j)-1._wp)
+            near = survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(node))
+            if (any(abs(omega_x(:n_x)-node) <= near)) cycle
+            n_x = n_x+1
+            omega_x(n_x) = node
+            t_x(n_x) = real((node-info%centre)/info%half, wp)
+            call take_sample(node, samples_x(:,:,n_x))
+            if (status /= NEUTRAL_OK) return
+          end do
+        end do
+        if (allocated(order)) deallocate(order, remaining)
+        allocate(order(n_x), remaining(n_x))
+        remaining = .true.
+        do i = 1, n_x
+          order(i) = minloc(real(omega_x(:n_x), wp), dim=1, mask=remaining)
+          remaining(order(i)) = .false.
+        end do
+        scale = 0._wp
+        do i = 1, n_x
+          scale = max(scale, sqrt(sum(abs(samples_x(:,:,i))**2)))
+        end do
+        flagged = .false.
+        call aaa_fit(t_x(order(1:n_x:2)), samples_x(:,:,order(1:n_x:2)), survey%settings%rational_tolerances(1), &
+          (n_x+1)/2-1, support, weights_a, residuals, fit_status)
+        if (fit_status == NEUTRAL_OK) then
+          values_a = samples_x(:,:,order(2*support-1)); nodes_a = cmplx(t_x(order(2*support-1)), 0._wp, wp)
+          call aaa_fit(t_x(order(2:n_x:2)), samples_x(:,:,order(2:n_x:2)), survey%settings%rational_tolerances(1), &
+            n_x/2-1, support, weights_b, residuals, fit_status)
+        end if
+        if (fit_status == NEUTRAL_LINEAR_FAILURE) then
+          status = fit_status
+          return
+        end if
+        if (fit_status /= NEUTRAL_OK) then
+          flagged = .not. fallback
+        else
+          values_b = samples_x(:,:,order(2*support)); nodes_b = cmplx(t_x(order(2*support)), 0._wp, wp)
+          held_out = 0._wp
+          do i = 1, n_x
+            j = order(i)
+            if (mod(i, 2) == 1) then
+              error = sqrt(sum(abs(barycentric_matrix_value(values_b, nodes_b, weights_b, cmplx(t_x(j), 0._wp, wp))- &
+                samples_x(:,:,j))**2))/scale
+            else
+              error = sqrt(sum(abs(barycentric_matrix_value(values_a, nodes_a, weights_a, cmplx(t_x(j), 0._wp, wp))- &
+                samples_x(:,:,j))**2))/scale
+            end if
+            near = survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega_x(j)))
+            where (real(omega_x(j), wp) >= window_limits(1,:)-near .and. real(omega_x(j), wp) <= window_limits(2,:)+near) &
+              held_out = max(held_out, error)
+          end do
+          disagreement = 0._wp
+          do k = 1, windows
+            do j = 1, 2*d-1
+              if (window_level(k) >= 2) then
+                if (mod(j, 2) == 0) cycle
+                node = centres(k)+halves(k)*(2._wp*x_fine(2*d+1-j)-1._wp)
+              else
+                if (j > d .or. mod(j, d/2) == 0 .or. ((mod(j, d/3) == 0) .eqv. (window_level(k) == 1))) cycle
+                node = centres(k)+halves(k)*(2._wp*x_coarse(d+1-j)-1._wp)
+              end if
+              disagreement(k) = max(disagreement(k), sqrt(sum(abs(barycentric_matrix_value(values_a, nodes_a, &
+                weights_a, (node-info%centre)/info%half)-barycentric_matrix_value(values_b, nodes_b, weights_b, &
+                (node-info%centre)/info%half))**2))/scale)
+            end do
+          end do
+          info%model = values_a; info%support = nodes_a; info%weights = weights_a
+          call model_roots(4)
+          if (status /= NEUTRAL_OK) return
+          call polish_all()
+          roots_a = candidates
+          info%model = values_b; info%support = nodes_b; info%weights = weights_b
+          call model_roots(4)
+          if (status /= NEUTRAL_OK) return
+          call polish_all()
+          roots_b = candidates
+          do k = 1, windows
+            flagged(k) = max(held_out(k), disagreement(k)) > survey%settings%rational_held_out .or. .not. &
+              roots_match(pack(roots_a, window_index(roots_a, band(1), band(2), windows) == k), &
+              pack(roots_b, window_index(roots_b, band(1), band(2), windows) == k), match_radius)
+          end do
+          flagged = flagged .and. .not. fallback
+          if (.not. any(flagged)) then
+            call aaa_fit(t_x(order), samples_x(:,:,order), survey%settings%rational_tolerances(2), n_x-2, support, &
+              info%weights, residuals, fit_status)
+            if (fit_status == NEUTRAL_LINEAR_FAILURE) then
+              status = fit_status
+              return
+            end if
+            if (fit_status /= NEUTRAL_OK) then
+              flagged = .not. fallback
+            else
+              info%model = samples_x(:,:,order(support)); info%support = cmplx(t_x(order(support)), 0._wp, wp)
+              info%degree = size(support); info%held_out = maxval(residuals)
+              call model_roots(4)
+              if (status /= NEUTRAL_OK) return
+              call polish_all()
+              roots_f = candidates
+              do i = 1, n_x
+                if (residuals(i) <= survey%settings%rational_tolerances(2)) cycle
+                j = order(i)
+                near = survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega_x(j)))
+                where (real(omega_x(j), wp) >= window_limits(1,:)-near .and. &
+                  real(omega_x(j), wp) <= window_limits(2,:)+near) flagged = .true.
+              end do
+              do k = 1, windows
+                flagged(k) = flagged(k) .or. .not. &
+                  roots_match(pack(roots_f, window_index(roots_f, band(1), band(2), windows) == k), &
+                  pack(roots_a, window_index(roots_a, band(1), band(2), windows) == k), match_radius) .or. .not. &
+                  roots_match(pack(roots_f, window_index(roots_f, band(1), band(2), windows) == k), &
+                  pack(roots_b, window_index(roots_b, band(1), band(2), windows) == k), match_radius)
+              end do
+              flagged = flagged .and. .not. fallback
+              accepted_fit = .not. any(flagged)
+              if (accepted_fit) exit
+            end if
+          end if
+        end if
+        where (flagged .and. window_level < max_level)
+          window_level = window_level+1
+        elsewhere (flagged)
+          fallback = .true.
+        end where
+        if (all(fallback)) exit
+      end do
+      info%levels = window_level
+      if (.not. (accepted_fit .or. all(fallback))) then
+        status = NEUTRAL_BRANCH_LOST
+        return
+      end if
+      do k = 1, windows
+        if (fallback(k) .or. .not. accepted_fit) cycle
+        first_kept = size(roots)+1
+        do i = 1, size(roots_f)
+          if (window_index(roots_f(i), band(1), band(2), windows) /= k) cycle
+          root = roots_f(i)
+          call certify(root, estimate, at_floor, accepted, refusal)
+          if (.not. accepted) then
+            fallback(k) = .true.
+            roots = roots(:first_kept-1); estimates = estimates(:first_kept-1); floor_list = floor_list(:first_kept-1)
+            info%tolerances = info%tolerances(:first_kept-1); vector_list = vector_list(:,:first_kept-1)
+            exit
+          end if
+          call keep()
+        end do
+      end do
+      info%fallback = pack([(k, k = 1, windows)], fallback)
+    end subroutine rational_band
   end subroutine sampled_qnm_roots
 
   ! Select the first admissible closure trial set, then survey the real band and optional ±i rays.
   ! The ray limits are positive magnitudes. A failed leaf contributes its endpoints and any certified roots.
   ! With rays_if_no_nodeless, the rays are skipped when the real band yields a certified 0/0 root.
+  ! With rational_search, the rational stage (sampled_qnm_roots rule 4) searches the real band first; each window it
+  ! returns to fallback, or every window when it is refused, is surveyed by the window rule, its samples cached.
   ! prepare installs a trial set in state. evaluate returns its unscaled eigenvalue and pencil on success.
   ! Counts record actual closure calls, including failed calls and excluding cache hits.
   subroutine survey_qnm_band(state, prepare, evaluate, count_nodes, rotating, settings, band, result, ray_limits, &
@@ -817,14 +1092,17 @@ contains
     real(wp), intent(in), optional :: ray_limits(2)
     logical, intent(in), optional :: rays_if_no_nodeless
     type(qnm_survey_context) :: context
+    type(sampled_qnm_report) :: band_report
     integer, allocatable :: trial_sets(:,:)
-    real(wp), allocatable :: gram(:,:)
+    real(wp), allocatable :: gram(:,:), band_estimates(:)
+    complex(wp), allocatable :: band_roots(:), band_vectors(:,:)
+    logical, allocatable :: remaining(:)
     real(wp) :: condition, lo, hi
-    integer :: k, j, trial_status, first_root, selected, candidates, ray
+    integer :: k, j, trial_status, first_root, selected, candidates, ray, band_status
     logical :: search_rays
 
     allocate(result%roots(0), result%estimates(0), result%tolerances(0), result%node_counts(2,0), &
-      result%incomplete_windows(2,0), result%floor_attempts(0))
+      result%incomplete_windows(2,0), result%floor_attempts(0), result%rational_levels(0), result%fallback_windows(0))
     if (.not. all(ieee_is_finite(band))) return
     if (band(1) <= 0._wp .or. band(2) <= band(1)) return
     if (present(ray_limits)) then
@@ -834,7 +1112,10 @@ contains
     if (.not. all(ieee_is_finite([settings%gram_cutoff, settings%stencil_shift, &
         settings%tolerance_min, settings%floor_factor, settings%held_out_limit, settings%match_fraction, &
         settings%locality_fraction, settings%window_ellipse, settings%duplicate_tolerance, settings%cache_ulps, &
-        settings%tail_limit]))) return
+        settings%tail_limit, settings%rational_tolerances, settings%rational_held_out]))) return
+    if (any(settings%rational_tolerances <= 0._wp) .or. settings%rational_held_out <= 0._wp .or. &
+        settings%rational_max_level < 0 .or. settings%rational_max_level > 2) return
+    if (settings%rational_search .and. mod(settings%degrees(1),6) /= 0) return
     if (settings%gram_cutoff <= 0._wp .or. settings%stencil_shift <= 0._wp .or. settings%tolerance_min <= 0._wp .or. &
         settings%floor_factor < 0._wp .or. settings%held_out_limit < 0._wp .or. settings%match_fraction < 0._wp .or. &
         settings%locality_fraction <= 0._wp .or. settings%window_ellipse <= 1._wp .or. &
@@ -875,10 +1156,30 @@ contains
     if (result%status /= NEUTRAL_OK) return
     allocate(context%cache(settings%degrees(2)+1), context%floor_attempts(0))
     first_root = 1
+    if (settings%rational_search) then
+      call sampled_qnm_roots(gram=gram, roots=band_roots, estimates=band_estimates, status=band_status, &
+        vectors=band_vectors, report=band_report, survey=context, band=band)
+      result%rational_samples = band_report%samples
+      result%rational_passes = band_report%passes
+      result%rational_degree = band_report%degree
+      result%rational_gap = band_report%held_out
+      if (allocated(band_report%levels)) result%rational_levels = band_report%levels
+      result%fallback_windows = [(k, k = 1, settings%windows)]
+      if (band_status == NEUTRAL_OK) result%fallback_windows = band_report%fallback
+    end if
     do k = 1, settings%windows
       lo = band(1)+(band(2)-band(1))*real(k-1,wp)/settings%windows
       hi = band(1)+(band(2)-band(1))*real(k,wp)/settings%windows
-      call survey_window([lo, hi], 0)
+      if (.not. settings%rational_search .or. any(result%fallback_windows == k)) then
+        call survey_window([lo, hi], 0)
+        cycle
+      end if
+      remaining = window_index(band_roots, band(1), band(2), settings%windows) == k
+      do while (any(remaining))
+        j = minloc(real(band_roots,wp), dim=1, mask=remaining)
+        remaining(j) = .false.
+        call append_roots(band_roots(j:j), band_estimates(j:j), band_report%tolerances(j:j), band_vectors(:,j:j))
+      end do
     end do
     search_rays = present(ray_limits)
     if (present(rays_if_no_nodeless)) then
@@ -922,7 +1223,7 @@ contains
       complex(wp), allocatable :: roots(:), vectors(:,:)
       real(wp), allocatable :: estimates(:)
       real(wp) :: midpoint
-      integer :: status, root, nodes(2)
+      integer :: status
 
       call sampled_qnm_roots(gram=gram, roots=roots, estimates=estimates, status=status, window=limits, &
         vectors=vectors, report=segment, survey=context)
@@ -936,15 +1237,24 @@ contains
         result%incomplete_windows = reshape([result%incomplete_windows, context%direction*limits], &
           [2, size(result%incomplete_windows,2)+1])
       end if
+      if (size(roots) > 0) call append_roots(roots, estimates, segment%tolerances, vectors)
+    end subroutine survey_window
+
+    ! Append certified roots and their node counts, dropping duplicates of a root of this direction.
+    subroutine append_roots(roots, estimates, tolerances, vectors)
+      complex(wp), intent(in) :: roots(:), vectors(:,:)
+      real(wp), intent(in) :: estimates(:), tolerances(:)
+      integer :: root, nodes(2)
+
       do root = 1, size(roots)
         if (any(abs(result%roots(first_root:)-roots(root)) <= settings%duplicate_tolerance*abs(roots(root)))) cycle
         call count_nodes(state, vectors(:,root), nodes)
         result%roots = [result%roots, roots(root)]
         result%estimates = [result%estimates, estimates(root)]
-        result%tolerances = [result%tolerances, segment%tolerances(root)]
+        result%tolerances = [result%tolerances, tolerances(root)]
         result%node_counts = reshape([result%node_counts, nodes], [2, size(result%roots)])
       end do
-    end subroutine survey_window
+    end subroutine append_roots
   end subroutine survey_qnm_band
 
   ! The A1 stencil uses the scatter of the true (unscaled) smallest eigenvalue about its affine fit.
@@ -1041,6 +1351,168 @@ contains
     if (chebyshev) a(last+1:,last-n+1:last) = a(last+1:,last-n+1:last)+coefficients(:,:,d)
     b(last+1:,last+1:) = merge(2._wp, 1._wp, chebyshev)*coefficients(:,:,d)
   end subroutine polynomial_pencil
+
+  ! Value at t of the barycentric form sum_j weights(j) values(:,:,j)/(t-nodes(j)) over sum_j weights(j)/(t-nodes(j));
+  ! values(:,:,j) at nodes(j).
+  pure function barycentric_matrix_value(values, nodes, weights, t) result(value)
+    complex(wp), intent(in) :: values(:,:,:), nodes(:), weights(:), t
+    complex(wp) :: value(size(values,1),size(values,2))
+    complex(wp) :: kernel, denominator
+    integer :: j
+
+    value = (0._wp, 0._wp); denominator = (0._wp, 0._wp)
+    do j = 1, size(nodes)
+      if (t == nodes(j)) then
+        value = values(:,:,j)
+        return
+      end if
+      kernel = weights(j)/(t-nodes(j))
+      value = value+kernel*values(:,:,j)
+      denominator = denominator+kernel
+    end do
+    value = value/denominator
+  end function barycentric_matrix_value
+
+  ! Finite zeros t of det N(t), N(t) = sum_j weights(j) values(:,:,j)/(t-nodes(j)), by the shift-invert reduction of
+  ! order n(m-1): with d_j = 1/(nodes(j)-shift), K_j = weights(j) d_j values(:,:,j) and C = sum_j K_j = -N(shift),
+  ! the matrix of blocks d_i delta_ij I - (d_i-d_m) C^-1 K_j (zgetrf, zgetrs) has the eigenvalues theta = 1/(t-shift)
+  ! (zgeev); |theta| <= 128 eps (t at infinity) is dropped. status: 0, a LAPACK info, or -1 for a non-finite reduction.
+  subroutine barycentric_spectrum(values, nodes, weights, shift, t, status)
+    complex(wp), intent(in) :: values(:,:,:), nodes(:), weights(:), shift
+    complex(wp), allocatable, intent(out) :: t(:)
+    integer, intent(out) :: status
+    complex(wp), allocatable :: kernels(:,:), reduced(:,:), theta(:), work(:)
+    complex(wp) :: common(size(values,1),size(values,1)), delta(size(nodes)), unused(1,1), query(1)
+    real(wp), allocatable :: rwork(:)
+    integer :: n, m, order, i, j, pivots(size(values,1))
+
+    n = size(values,1); m = size(nodes); order = n*(m-1)
+    allocate(t(0))
+    status = 0
+    if (order <= 0) return
+    delta = 1._wp/(nodes-shift)
+    allocate(kernels(n,n*m))
+    common = (0._wp, 0._wp)
+    do j = 1, m
+      kernels(:,(j-1)*n+1:j*n) = weights(j)*delta(j)*values(:,:,j)
+      common = common+kernels(:,(j-1)*n+1:j*n)
+    end do
+    call zgetrf(n, n, common, n, pivots, status)
+    if (status /= 0) return
+    call zgetrs('N', n, order, common, n, pivots, kernels, n, status)
+    if (status /= 0) return
+    status = -1
+    if (.not. all(ieee_is_finite(real(kernels(:,:order), wp))) .or. .not. all(ieee_is_finite(aimag(kernels(:,:order))))) &
+      return
+    allocate(reduced(order,order), theta(order), rwork(2*order))
+    do i = 1, m-1
+      reduced((i-1)*n+1:i*n,:) = -(delta(i)-delta(m))*kernels(:,:order)
+      do j = (i-1)*n+1, i*n
+        reduced(j,j) = reduced(j,j)+delta(i)
+      end do
+    end do
+    call zgeev('N', 'N', order, reduced, order, theta, unused, 1, unused, 1, query, -1, rwork, status)
+    if (status /= 0) return
+    allocate(work(max(2*order, int(real(query(1), wp)))))
+    call zgeev('N', 'N', order, reduced, order, theta, unused, 1, unused, 1, work, size(work), rwork, status)
+    if (status /= 0) return
+    do i = 1, order
+      if (abs(theta(i)) > 128._wp*epsilon(1._wp)) t = [t, shift+1._wp/theta(i)]
+    end do
+  end subroutine barycentric_spectrum
+
+  ! Set-valued AAA on samples(:,:,i) at real nodes t(i), one weight vector for every entry: the samples, divided by
+  ! their largest Frobenius norm, are compressed to min(n^2, N) rows (zgesvd; unitary across entries). From their mean,
+  ! the sample of largest residual joins the support while a residual exceeds tolerance and the support has fewer
+  ! than cap nodes (at most N-1); the weights are the smallest right singular vector of the Loewner matrix (zgesvd).
+  ! residuals: relative residual per sample, zero on the support. status: NEUTRAL_DEGENERATE when cap < 1 or the
+  ! samples vanish, NEUTRAL_LINEAR_FAILURE on a zgesvd failure.
+  subroutine aaa_fit(t, samples, tolerance, cap, support, weights, residuals, status)
+    real(wp), intent(in) :: t(:), tolerance
+    complex(wp), intent(in) :: samples(:,:,:)
+    integer, intent(in) :: cap
+    integer, allocatable, intent(out) :: support(:)
+    complex(wp), allocatable, intent(out) :: weights(:)
+    real(wp), allocatable, intent(out) :: residuals(:)
+    integer, intent(out) :: status
+    complex(wp), allocatable :: data(:,:), compressed(:,:), approximation(:,:), loewner(:,:), vt(:,:), work(:)
+    complex(wp), allocatable :: support_values(:,:,:), support_nodes(:)
+    complex(wp) :: unused(1,1), query(1)
+    real(wp), allocatable :: sigma(:), rwork(:)
+    real(wp) :: largest
+    integer :: n, entries, rank, m, i, j, best, row, info
+    logical :: on_support(size(t))
+
+    n = size(t); entries = size(samples,1)*size(samples,2); rank = min(entries, n)
+    allocate(support(0), weights(0), residuals(n))
+    residuals = huge(1._wp)
+    status = NEUTRAL_DEGENERATE
+    if (cap < 1 .or. n < 2) return
+    data = reshape(samples, [entries, n])
+    largest = 0._wp
+    do i = 1, n
+      largest = max(largest, sqrt(sum(abs(data(:,i))**2)))
+    end do
+    if (.not. (largest > 0._wp .and. ieee_is_finite(largest))) return
+    data = data/largest
+    status = NEUTRAL_LINEAR_FAILURE
+    allocate(sigma(rank), vt(rank,n), rwork(5*rank))
+    call zgesvd('N', 'S', entries, n, data, entries, sigma, unused, 1, vt, rank, query, -1, rwork, info)
+    if (info /= 0) return
+    allocate(work(max(1, int(real(query(1), wp)))))
+    call zgesvd('N', 'S', entries, n, data, entries, sigma, unused, 1, vt, rank, work, size(work), rwork, info)
+    if (info /= 0) return
+    allocate(compressed(rank,n), approximation(rank,n))
+    do i = 1, n
+      compressed(:,i) = sigma*vt(:,i)
+    end do
+    approximation = spread(sum(compressed, dim=2)/n, 2, n)
+    on_support = .false.
+    do
+      residuals = 0._wp
+      do i = 1, n
+        if (.not. on_support(i)) residuals(i) = sqrt(sum(abs(compressed(:,i)-approximation(:,i))**2))
+      end do
+      m = size(support)
+      if (m > 0 .and. (maxval(residuals) <= tolerance .or. m >= min(cap, n-1))) exit
+      best = maxloc(residuals, dim=1)
+      support = [support, best]; on_support(best) = .true.
+      m = m+1
+      deallocate(sigma, vt, rwork, work)
+      allocate(loewner((n-m)*rank,m), sigma(min((n-m)*rank,m)), vt(m,m), rwork(5*min((n-m)*rank,m)))
+      row = 0
+      do i = 1, n
+        if (on_support(i)) cycle
+        do j = 1, m
+          loewner(row+1:row+rank,j) = (compressed(:,i)-compressed(:,support(j)))/(t(i)-t(support(j)))
+        end do
+        row = row+rank
+      end do
+      call zgesvd('N', 'A', row, m, loewner, row, sigma, unused, 1, vt, m, query, -1, rwork, info)
+      if (info /= 0) return
+      allocate(work(max(1, int(real(query(1), wp)))))
+      call zgesvd('N', 'A', row, m, loewner, row, sigma, unused, 1, vt, m, work, size(work), rwork, info)
+      if (info /= 0) return
+      deallocate(loewner)
+      weights = conjg(vt(m,:))
+      support_values = reshape(compressed(:,support), [rank, 1, m])
+      support_nodes = cmplx(t(support), 0._wp, wp)
+      do i = 1, n
+        if (on_support(i)) cycle
+        approximation(:,i:i) = barycentric_matrix_value(support_values, support_nodes, weights, cmplx(t(i), 0._wp, wp))
+      end do
+    end do
+    status = NEUTRAL_OK
+  end subroutine aaa_fit
+
+  ! Survey window (1 to windows on [lower, upper]) whose interval holds Re omega; the outer windows take the overhang.
+  elemental integer function window_index(omega, lower, upper, windows)
+    complex(wp), intent(in) :: omega
+    real(wp), intent(in) :: lower, upper
+    integer, intent(in) :: windows
+
+    window_index = min(max(floor((real(omega, wp)-lower)/(upper-lower)*windows)+1, 1), windows)
+  end function window_index
 
   ! Jets (value, d_r, d_theta, d_rr, d_rtheta, d_thetatheta) of the ten helicity coefficients u_k on the grid
   ! from a solution vector in the layout of qnm_unknown_index (dropped centre values are zero).

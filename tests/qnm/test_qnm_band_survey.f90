@@ -10,7 +10,8 @@ program test_qnm_band_survey
   use rotation_solver_mod, only: rotation_solver
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_BRANCH_LOST, NEUTRAL_LINEAR_FAILURE
   use perturbation_grid_mod, only: block_row, solve_block_system
-  use qnm_mode_mod, only: survey_qnm_band, qnm_survey_settings, qnm_survey_result
+  use qnm_mode_mod, only: survey_qnm_band, qnm_survey_settings, qnm_survey_result, barycentric_spectrum
+  use lapack_interfaces_mod, only: zggev
   use displacement_qnm_mod, only: displacement_qnm_survey_state, prepare_survey_trial, evaluate_survey_trial, &
     survey_node_counts, displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, solve_displacement_qnm
   use test_utils, only: assert_true, test_summary
@@ -25,6 +26,9 @@ program test_qnm_band_survey
   integer, parameter :: parameter_unit = 21
   integer, parameter :: expected_degrees(2) = [6, 12]
   real(wp), parameter :: probe_window(2) = [1._wp, 2._wp]
+  ! Zeros and common pole of the 2x2 rational probe diag((omega-z_k)/(omega-p)).
+  complex(wp), parameter :: probe_zeros(2) = [(1.2_wp, -1.e-4_wp), (1.7_wp, -1.e-5_wp)], probe_pole = (1.5_wp, 0.2_wp)
+  complex(wp), parameter :: bary_nodes(3) = [(-0.8_wp, 0._wp), (0.1_wp, 0._wp), (0.9_wp, 0._wp)]
   real(wp) :: background_energy = 0.89164e15_wp, band(2) = [0.3_wp, 5._wp]
   real(wp) :: shooting_bar = 2.e-3_wp, scratch_bar = 1.e-9_wp, forced_tolerance = 1.e-30_wp
   real(wp) :: variant_weight = 1._wp, variant_seed_shift = 1.e-3_wp
@@ -32,15 +36,17 @@ program test_qnm_band_survey
   character(len=128) :: equation_of_state = 'neutral_N1_K100'
   character(len=256) :: parameter_file
   type(displacement_qnm_survey_state) :: state
-  type(qnm_survey_settings) :: settings, refusal_settings, probe_settings
+  type(qnm_survey_settings) :: settings, refusal_settings, probe_settings, rational_settings
   type(qnm_survey_result) :: result, refusal
   type(displacement_qnm_setup) :: variant_setup
   type(displacement_qnm_result) :: variant_root
   real(wp) :: expected(3), shooting_gap, scratch_gap, window_width, forced_band(2), nan, variant_gap
-  real(wp) :: certificate_rcond, singular_rcond
-  complex(wp) :: checked_omega(3)
-  integer :: probe, certificate_status, singular_status, singular_factors
-  integer :: ios, j, window, checked_calls
+  real(wp) :: certificate_rcond, singular_rcond, probe_gap, spectrum_gap, arrow_rwork(64)
+  complex(wp) :: checked_omega(3), pole_t, bary_weights(3), bary_values(2,2,3), arrow_a(8,8), arrow_b(8,8)
+  complex(wp) :: alpha(8), beta(8), arrow_work(64), unused(1,1)
+  complex(wp), allocatable :: spectrum(:), spectrum_in(:), arrow_in(:)
+  integer :: probe, certificate_status, singular_status, singular_factors, spectrum_status, arrow_info
+  integer :: ios, j, k, window, checked_calls
   logical :: degree_paths(2)
   namelist /qnm_band_survey/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, &
     n_mu, band, shooting_bar, scratch_bar, forced_tolerance, variant_weight, variant_seed_shift
@@ -72,6 +78,8 @@ program test_qnm_band_survey
   write(*,'(A,5I6,ES17.8)') 'SURVEY_STATUS status, trial, floor calls, survey calls, Gram ', &
     result%status, result%selected_set, result%floor_evaluations, result%survey_evaluations, result%gram_condition
   write(*,'(A,4ES18.9)') 'SURVEY_FLOORS ', result%floors
+  write(*,'(A,4I6)') 'SURVEY_RATIONAL samples, passes, support, fallback windows ', result%rational_samples, &
+    result%rational_passes, result%rational_degree, size(result%fallback_windows)
   call assert_true('spherical band completed', result%status == NEUTRAL_OK)
   call assert_true('spherical band has no incomplete window', size(result%incomplete_windows,2) == 0)
   call assert_true('spherical band has three roots', size(result%roots) == size(expected))
@@ -149,6 +157,8 @@ program test_qnm_band_survey
   end if
 
   ! Put a scalar root on a sample node. A successful unchecked pencil must still be checked at certification.
+  ! The probes pin call counts of the window rule.
+  probe_settings%rational_search = .false.
   probe_settings%windows = 1
   probe_settings%bisections = 0
   probe_settings%degrees = [2, 4]
@@ -231,6 +241,70 @@ program test_qnm_band_survey
     checked_omega(1) /= checked_omega(2) .and. all(refusal%roots == checked_omega(2)) .and. &
     abs(checked_omega(2)-checked_omega(1)) <= probe_settings%cache_ulps*epsilon(1._wp)*abs(checked_omega(2)) .and. &
     refusal%floor_evaluations == 0)
+
+  ! Rational stage on the 2x2 probe over one window of [1, 2]: level 2 (7 samples) fits it exactly; level 0 (3
+  ! samples) cannot fit both halves, so the window falls back to the window rule.
+  probe = 9
+  rational_settings%windows = 1
+  do j = 1, 2
+    if (j == 2) rational_settings%rational_max_level = 0
+    call survey_qnm_band(probe, prepare_probe, evaluate_probe, survey_node_counts, .false., rational_settings, &
+      probe_window, refusal)
+    probe_gap = huge(1._wp)
+    if (size(refusal%roots) == 2) probe_gap = max(minval(abs(refusal%roots-probe_zeros(1))), &
+      minval(abs(refusal%roots-probe_zeros(2))))
+    write(*,'(A,I2,5I4,ES11.3)') 'SURVEY_RATIONAL_PROBE level, status, roots, samples, passes, fallbacks, gap ', &
+      rational_settings%rational_max_level, refusal%status, size(refusal%roots), refusal%rational_samples, &
+      refusal%rational_passes, size(refusal%fallback_windows), probe_gap
+    if (j == 1) call assert_true('rational stage returns both probe zeros within 1e-12, no fallback, <= 49 samples', &
+      refusal%status == NEUTRAL_OK .and. size(refusal%roots) == 2 .and. size(refusal%fallback_windows) == 0 .and. &
+      refusal%rational_samples <= 49 .and. probe_gap <= 1.e-12_wp)
+    if (j == 2) call assert_true('rational level 0 falls back and the window rule returns both probe zeros', &
+      refusal%status == NEUTRAL_OK .and. size(refusal%roots) == 2 .and. size(refusal%fallback_windows) == 1 .and. &
+      count(refusal%fallback_windows == 1) == 1 .and. probe_gap <= 1.e-9_wp)
+  end do
+
+  ! The probe's exact barycentric form in t = 2 omega - 3 on three nodes (weights (t_j-t_p)/l'(t_j)): its
+  ! shift-invert zeros against the arrowhead pencil [0, w_j Y_j; I, t_j I] - t diag(0, I) (zggev).
+  pole_t = 2._wp*probe_pole-3._wp
+  do j = 1, 3
+    bary_weights(j) = (bary_nodes(j)-pole_t)/product(bary_nodes(j)-bary_nodes, mask=[(k /= j, k = 1, 3)])
+    bary_values(:,:,j) = 0._wp
+    do k = 1, 2
+      bary_values(k,k,j) = (0.5_wp*(bary_nodes(j)+3._wp)-probe_zeros(k))/(0.5_wp*(bary_nodes(j)+3._wp)-probe_pole)
+    end do
+  end do
+  call barycentric_spectrum(bary_values, bary_nodes, bary_weights, (0.11_wp, 0.23_wp), spectrum, spectrum_status)
+  arrow_a = 0._wp; arrow_b = 0._wp
+  do j = 1, 3
+    arrow_a(1:2,2*j+1:2*j+2) = bary_weights(j)*bary_values(:,:,j)
+    do k = 1, 2
+      arrow_a(2*j+k,k) = 1._wp
+      arrow_a(2*j+k,2*j+k) = bary_nodes(j)
+      arrow_b(2*j+k,2*j+k) = 1._wp
+    end do
+  end do
+  call zggev('N', 'N', 8, arrow_a, 8, arrow_b, 8, alpha, beta, unused, 1, unused, 1, arrow_work, size(arrow_work), &
+    arrow_rwork, arrow_info)
+  allocate(spectrum_in(0), arrow_in(0))
+  do j = 1, size(spectrum)
+    if (abs(spectrum(j)-1._wp)+abs(spectrum(j)+1._wp) <= 1.1_wp+1._wp/1.1_wp) spectrum_in = [spectrum_in, spectrum(j)]
+  end do
+  do j = 1, size(beta)
+    if (abs(beta(j)) <= tiny(1._wp)) cycle
+    if (abs(alpha(j)/beta(j)-1._wp)+abs(alpha(j)/beta(j)+1._wp) <= 1.1_wp+1._wp/1.1_wp) arrow_in = [arrow_in, alpha(j)/beta(j)]
+  end do
+  spectrum_gap = huge(1._wp)
+  if (size(spectrum_in) == 2 .and. size(arrow_in) == 2) then
+    spectrum_gap = 0._wp
+    do j = 1, 2
+      spectrum_gap = max(spectrum_gap, minval(abs(arrow_in-spectrum_in(j))), minval(abs(spectrum_in-arrow_in(j))))
+    end do
+  end if
+  write(*,'(A,2I3,ES11.3)') 'SURVEY_SPECTRUM in-ellipse zeros, arrowhead, gap ', size(spectrum_in), size(arrow_in), &
+    spectrum_gap
+  call assert_true('barycentric spectrum equals the arrowhead pencil zeros to 1e-10', spectrum_status == 0 .and. &
+    arrow_info == 0 .and. spectrum_gap <= 1.e-10_wp)
   call test_summary('qnm_band_survey')
 
 contains
@@ -245,8 +319,10 @@ contains
 
     status = NEUTRAL_BAD_INPUT
     if (any(orders < 0)) return
-    allocate(gram(1,1))
-    gram = 1._wp
+    allocate(gram(merge(2, 1, probe == 9),merge(2, 1, probe == 9)))
+    gram = 0._wp
+    gram(1,1) = 1._wp
+    gram(size(gram,1),size(gram,1)) = 1._wp
     condition = 1._wp
     if (probe == 7 .and. orders(1) == 8) condition = 2._wp
     status = NEUTRAL_OK
@@ -290,6 +366,14 @@ contains
       end if
     end if
     if (status /= NEUTRAL_OK) return
+    if (probe == 9) then
+      allocate(pencil(2,2))
+      pencil = 0._wp
+      pencil(1,1) = (omega-probe_zeros(1))/(omega-probe_pole)
+      pencil(2,2) = (omega-probe_zeros(2))/(omega-probe_pole)
+      value = merge(pencil(1,1), pencil(2,2), abs(pencil(1,1)) <= abs(pencil(2,2)))
+      return
+    end if
     value = omega-1.5_wp
     if (probe == 4) value = value*(1._wp+value**4)
     if (probe == 5 .or. probe == 6) then
