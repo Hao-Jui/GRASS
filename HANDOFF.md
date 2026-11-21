@@ -1,5 +1,40 @@
 # Development handoff
 
+## 2026-11-20 — rational-surrogate search stage landed (default on); SLy_SRq returns two extra roots — owner ruling open
+
+Landing 36f5f2f (squash of lane commits c623256..ff2504a, Opus; record
+`records/qnm/qnm_rational_impl.md`; blob scan empty; 5 files). Setting
+`rational_search` (default .true.), `rational_max_level`,
+`rational_tolerances`, `rational_held_out` in `qnm_survey_settings`.
+- [M] 401x8, band [0.3, 11.6], true survey calls and wall (reference walls
+  from the step-3 session except the sphere; load 3.6-4.4):
+  sphere 76 -> 44, 78.8 -> 49.9 s, 33 samples, 6/0/0;
+  axis 0.80 149 -> 107, 216.3 -> 151.8 s, 49 samples, 32/0/0;
+  unstable sphere + rays 124 -> 60, 130.2 -> 63.0 s, 7/0/0, ray roots
+  byte-identical, incomplete leaf [5.24375, 5.95] cleared;
+  SLy_SRq 84 -> 54, 96.0 -> 57.9 s, 4 reference roots + 2 extra.
+  Max gap / certification tolerance 0.85 (marginal on the unstable model:
+  held-out 9.69e-6 against 1e-5 in one window).
+- OPEN (owner): SLy_SRq extra certified roots 3.43803+0.05477i and
+  3.61521-0.05688i, nodes 0/0, simple zeros of the true smallest eigenvalue
+  (Newton steps 8.0e-13, 6.1e-13). The window rule found candidates there
+  and discarded them when certification failed. |Im/Re| ~ 1.6 %; whether
+  they are physical is not established. They would enter the Quasi-radial
+  block's frequency-ordered labels on SR tables. Pre-registered branch
+  applied: default stays on because no reference root is missing.
+- Identity: rational_max_level = 0 byte-identical to rational_search =
+  .false. and to 2759707. One codegen fix: the barycentric model value
+  lives in a separate `rational_mu` because inlining it into `model_mu`
+  changed -O3 code of the window rule (roots 2.6e-14, estimates 6e-2
+  relative); dispatcher accepts the extra routine on that measurement.
+- Wrong variant (final tolerance 1e-4, axis 0.80): one window falls back,
+  32/0/0. Probe with fallback disabled fails as required.
+- Not exercised: pass-bound refusal, LAPACK failure paths, production band
+  end 11.537 at 401x8. Full Release suite on the merged tree running at
+  time of writing.
+- Deleted: six empty *.ops files the lane left in the main checkout.
+
+
 ## 2026-11-20 — speed step 3 landing verified on the merged tree
 
 Dev 2759707, Release build, CI panel, under the suite lock:
