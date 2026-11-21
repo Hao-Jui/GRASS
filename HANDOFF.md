@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-21 — m=0 QNM: repair test dispatched (sol high) — phase reconstruction order at fluid quadrature points
+
+Owner funded the one decision measurement of `records/qnm/qnm_l0_closure_design.md` Q1. Brief
+`~/.celephais/briefs/brief_qnm_phase_reconstruction_sol_20261121.md`; scratch export only, no tracked edit.
+SLy_SRq 2e15, 401x8, (8,0): metric at quadrature points as sum_i I_qi chi_i u_i instead of chi_q sum_i I_qi u_i,
+both routes (`displacement_qnm_mod.f90:~540-549,~719-730`). Pass = F error <= 5e-5 against 1.405192439512 and
+|Im|/|w| <= 1e-8, then loose-donor drift <= 1e-6 and H1-H3, E1/E2 polishes; fail = report the F move, nothing else.
+- Scope limit: no result yet.
+
 ## 2026-11-21 — m=0 QNM: Omega = 0 closure design delivered (astra); recommends ONE in-place repair test before any second closure
 
 Record `records/qnm/qnm_l0_closure_design.md` (design only, nothing run, thresholds are proposals).
