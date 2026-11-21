@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-20 — dispatch: rational-surrogate design lane (Opus, design only)
+
+Owner: "Fund design". Brief
+~/.celephais/briefs/brief_qnm_rational_design_opus_20261120.md. Deliverable:
+design record (fit, adaptive sampling, root extraction, completeness check,
+fallback to the landed windowed search, integration into survey_qnm_band,
+predicted calls, acceptance bars) for a later Codex sol implementation lane.
+No source edits. Not yet accepted at time of writing.
+
+
 ## 2026-11-20 — rational surrogate for S(omega): scratch test passes on sample economy; not implemented
 
 Record `records/qnm/qnm_rational_surrogate.md` (Codex sol, scratch only, no
