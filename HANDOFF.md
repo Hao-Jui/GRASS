@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-21 — Full suite on the Loewner landing: 55/55
+
+- [M] `git archive` of dev at the Loewner landing (`3d3d6b3` + docs; includes the sigma header rename `e2da69c`),
+  CI panel, Release, 1 thread, serialized: 55/55 passed, 345.26 s, peak RSS 2.02 GB (shared lock, not a clean
+  timing). Scratch tree deleted.
+- Still owed for `3d3d6b3`: IL survey timing repeated >= 3 times on a quiet machine (lanes still active).
+
 ## 2026-11-21 — Displacement pencil derivatives verified in a lane (not landed); adapter step started
 
 - Lane tree `GRASS.wt/disp_derivative` at `b986b03` (two commits on `214a538`).
