@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-21 — Verdict: no product weights for rho / omega; remaining angular error is the masked source, below the radial error
+
+- rho basis P_2n and omega basis sin(theta) P1_{2n-1} = -(1-mu^2) dP_{2n-1}/dmu are polynomial in mu; Gauss-Lobatto on
+  MDIV nodes is exact for weight x source to degree 2 MDIV - 3 (source degree >= 59 at MDIV 41 with LMAX 10), a
+  product rule only to MDIV - 1 (40). Product weights would lower accuracy there. Measured: monopole-only rho
+  changes nothing at MDIV 41 / 61 (`records/neutral/equilibrium_mdiv_sweep.md`).
+- [M] after the gama fix (lane record), N1_K100 axis 0.80 SDIV 801, Omega at MDIV 41 / 61 / 81 / 101: 4230.391902 /
+  4230.387008 / 4230.389781 / 4230.386770 Hz: oscillates at ~1 ppm, no decay; T/|W| same pattern. SDIV 401 -> 801
+  moves Omega by ~17 ppm: radial error dominates by ~15x.
+- Reading (unproven): the oscillation fits the hard matter mask in mu at radii between R_p and R_e
+  (`src/theory/spin_integration_mod.f90:141`, donor-audit E1). Reopen (angular cut-cell / surface moments for
+  equilibrium matter sources) when the radial error at the working SDIV falls below ~1 ppm or a ~1 ppm MDIV effect
+  matters.
+
+
 ## 2026-11-21 — Gama product weights: G1-G3 pass in the lane; MDIV dependence of rotating equilibria collapses
 
 - Lane `GRASS.wt/gamma_weight` at `9e7d3e7` (fix `6a8248c`: `spin_workspace_mod.f90`, `spectral_hub_mod.f90`,
