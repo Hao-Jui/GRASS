@@ -1,5 +1,24 @@
 # Development handoff
 
+## 2026-11-20 — paper §qr band-survey paragraph reconciled with dev 36f5f2f
+
+Owner: "draft §qr for the paper with the floor paragraph. One sentence is
+enough". The section was already written; only the survey paragraph was
+stale. Edited ~/ptmp/Manuscript/GRASS/main.tex (uncommitted there; draft
+compile has no errors; no comment lines added or removed, 36 before and
+after): item list (i)-(v) now states ordered trial preferences
+((8,0),(5,0); (5,2),(5,3),(7,2)), the AAA rational fit with two
+cross-validating half fits (1e-7, held-out 1e-5, final 1e-9), certification
+at 1e-10 with the on-demand floor in one clause, per-window Chebyshev
+fallback, rays; "windowed Chebyshev surrogate" -> "rational surrogate" in
+the Schur paragraph. Provenance: qnm_mode_mod.f90 settings :23-37,
+certify, measure_survey_floor; records/qnm/qnm_rational_design.md Q2.
+Not changed, reported to owner: validation bullets still carry
+pre-landing numbers (1.4 Msun polytrope now selects (8,0) and returns 8
+roots; rotating bullet cites trial orders (5,3)); limitation paragraph says
+~1e-3 Im/Re for the tabulated EOS while SLy_SRq extras have 1.6e-2 (open).
+
+
 ## 2026-11-20 — rational-surrogate landing verified on the merged tree
 
 Dev 36f5f2f, Release build, CI panel, under the suite lock: full ctest
