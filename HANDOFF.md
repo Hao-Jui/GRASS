@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-21 — k2 offset audit: the -0.065 % comes from the equilibrium angular projection at MDIV 9 (and a coarse 1-D TOV reference)
+
+- Record `records/neutral/static_tide_k2_offset_audit.md` (measurement only; N1_K100 eps 0.144384, MDIV 9 = 8 rays,
+  SDIV 401/801). Landed 801 error -6.1278e-4 reproduced byte for byte.
+- [M] cause: the spherical equilibrium is not exactly spherical. (1) Spurious even multipoles of the rho source: the
+  Gauss-Lobatto rule at MDIV 9 integrates nonmonopole P_2n below 1.4e-16 through l = 14 but 3.7e-6 / 4.8e-4 / 9.1e-3
+  at l = 16 / 18 / 20 (LMAX = 10, `tests/CI/para_panel.f90:94`); projection `src/theory/spin_integration_mod.f90:217-224`,
+  basis `src/theory/spin_workspace_mod.f90:86`. (2) Opposite sign: first gama weight, the rule integrates
+  sqrt(1-mu^2) as 0.784470644 vs pi/4 (`spin_workspace_mod.f90:91`, `src/core/grid_mod.f90:22-24`).
+- [M] scratch fix of both (monopole-only rho, exact gama weight): k2 error 401 / 801 / extrapolated
+  -4.930e-4 / -6.128e-4 / -6.527e-4 -> +1.626e-4 / +4.006e-5 / -7.9e-7 (99.88 % of the offset). Landed background
+  M +2.55e-4, R -1.52e-4 relative vs fine 1-D TOV; compactness excess alone predicts -3.3e-4 in k2.
+- [M] excluded: outer boundary s 0.7 -> 0.9 changes k2 <= 1.1e-13; full_model shifts <= 3.8e-13; match-node mass
+  variants <= 8.5e-6.
+- [M] 1-D TOV reference under-resolved: `src/core/sphere_mod.f90:135` step R/10000 gives k2 -1.19e-4 vs Wolfram;
+  R/640000 gives -1.89e-6 (also explains the dropped SLy_SRq row: two "fine" 1-D references differed by 1.0e-5).
+- Scope not measured: production MDIV 41 exactness covers l = 20, so the rho aliasing likely vanishes there; the
+  gama-weight error decays algebraically and is unmeasured at MDIV 21/41. The paper k2 table (sec:love) uses
+  MDIV 9 and carries this offset. Wolfram M, R run (lane script) skipped: fine 1-D M/R agrees with the fixture to
+  3e-7, decision unchanged. Worktree `GRASS.wt/static_tide` pruned; lane logs `/tmp/grass-tide-offset.cmfTLmzV`.
+
+
 ## 2026-11-21 — Hermite spectrum Wolfram identity FAILED (dispatcher run); lane turn 7 launched
 
 - [M] `bash wolfram/run_qnm_hermite_spectrum.sh` (lane tree `99b34d4`, watchdog cap 4 GiB): exit 1 in 2.0 s,
