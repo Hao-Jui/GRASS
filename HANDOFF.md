@@ -1,5 +1,30 @@
 # Development handoff
 
+## 2026-11-21 — Surface-treatment design for the QNM metric matter source returned (design only, nothing run)
+
+- Record `records/qnm/qnm_surface_weights_design.md` (sol xhigh, read-only). All bars in it are proposals.
+- Mechanism [from code]: weight multiplies only the density response delta e in the metric matter source
+  (`displacement_qnm_mod.f90:227-250,988-993`, `potential_qnm_mod.f90:432-462`). At a node crossing the limiting
+  weights on (j-2,j-1,j) are (1/2,2,0) from below, (1,1,1/2) from above: order-one row redistribution; smooth-source
+  difference -h^3 f''/2, but the EOS factor (e+p)/c_s^2 ~ d^(q-1), q = 1/(Gamma-1), so the cut term is O(h^q) and
+  the Taylor estimate does not bound the measured F move. Also a 1e-4 h snap interval (`potential_qnm_mod.f90:1407-1451`).
+- Recommended [P]: replace the two nested weight routines by one shared `surface_density_moments` body in
+  `perturbation_grid_mod.f90`: EOS-weighted moments of the density response on clipped fixed native cells against the
+  two linear endpoint functions, analytic tail power, splits at EOS knots; C^1 across crossings, cut-cell error
+  O(h^(q+2)). Both QNM callers (displacement + IL) in one commit. Ranked below it: full-stress transfer from the
+  fitted quadrature (wider coupling, IL poles enter metric assembly); smoothstep blend of the two legacy stencils
+  (keeps O(h^q) tail error).
+- Strict-donor Lorenz bias test [P]: ONE replacement solve on the saved strict SLy_SRq donor; F within 1.94e-3 of
+  1.405192439512 and real part closer => density-source error explains at least half of the bias; else refuted.
+- Proposed gates: frozen 7-root crossing sweep (gap <= 1e-7), donor tolerance 1e-7 vs 1e-12 (<= 1e-6), accuracy
+  ladder 201/401/801 SLy + N1, legacy wrong variant must fail (>= 1e-3), rotating displacement 4+1, IL 1+1 CI roots
+  + one four-root band. Pins expected to move: `potential_qnm_rotating.nml:8`, `potential_qnm_survey.nml:5-6`,
+  `qnm_sampled_roots.nml:4-6`, `test_qnm_band_survey.f90:29-41`.
+- Supersedes, if landed, the snap tolerance borrowed from the static tide and `test_potential_qnm.f90:704-745`
+  (asserts the jump). Stationary neutral and static-tide masks stay untouched (own contracts).
+- Scope limit: no run, no build; rotating-star response to crossings unmeasured; conflicts with the in-flight IL
+  form-certification lane on `potential_qnm_mod.f90` — land that first. Implementation not funded.
+
 ## 2026-11-21 — IL: two lanes dispatched — form-route certification (landing) and an IL-specific reproduction of two survey surrogates; correction of the dispatcher's "refuted" label
 
 - Owner funded option (ii) of the open IL item: final evaluation and `lagrangian_ratio` on the coefficient-form
