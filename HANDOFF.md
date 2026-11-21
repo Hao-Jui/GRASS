@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-21 — Owner ruling: no trust in solutions at MDIV < 41; MDIV sweeps only go up; sweep dispatched
+
+- Owner: "I don't believe solution at MDIV<41. only goes up" (reply to a proposed MDIV 9/17/21/41 sweep).
+- Consequence (not yet acted on): existing perturbation references sit on MDIV < 41 equilibria: static tide test MDIV 9
+  (rays tied to MDIV-1, `tests/neutral/test_static_tide.f90:65,84`), every QNM test namelist MDIV 21
+  (`tests/qnm/*.nml`), the m=0 / IL QNM comparisons with OscillationTub, and the paper k2 table (MDIV 9).
+- Dispatched (static-tide session turn 6, measurement only, brief
+  `~/.celephais/briefs/brief_equilibrium_mdiv_sweep_sol_20261121.md`): spherical M, R vs fine 1-D TOV at MDIV 41 / 81 /
+  161 x SDIV 401 / 801 / 1601 (N1_K100) and 41 / 81 x 401 / 801 (SLy_SRq); static tide k2 at MDIV 41 / 81; scratch
+  probes split rho aliasing vs gama weight. Reading pre-registered: MDIV 41 extrapolated M, R <= 1e-6 and k2 <= 1e-5
+  means the defects are confined to MDIV < 41.
+
+
 ## 2026-11-21 — k2 offset audit: the -0.065 % comes from the equilibrium angular projection at MDIV 9 (and a coarse 1-D TOV reference)
 
 - Record `records/neutral/static_tide_k2_offset_audit.md` (measurement only; N1_K100 eps 0.144384, MDIV 9 = 8 rays,
