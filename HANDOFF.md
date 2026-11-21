@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-21 — Displacement pencil derivatives verified in a lane (not landed); adapter step started
+
+- Lane tree `GRASS.wt/disp_derivative` at `b986b03` (two commits on `214a538`).
+- [M] cost split repeated on the surface-moment operator: SLy_SRq 45.48 s (sampling 30.38, certification 10.48; LU
+  43/10; 6 roots), N1_K100 axis 0.80 100.24 s (36.86 / 57.24; LU 49/54; 32 roots). Sampling-only ceilings 2.12x
+  and 1.43x. SLy extra pair now at 3.512256538 - 0.039543710 i and 3.550732085 + 0.020627950 i.
+- [M] dS/dlambda and d2S/dlambda2 from one factorization: 24 comparisons (6 frequencies x 4 steps) against
+  fourth-order centred differences, worst 7.1e-9 (first, bar 1e-8) and 6.0e-9 (second, bar 1e-7); without the
+  outgoing-phase slopes the error is 0.05-0.08 (falsifier 1e-3). Default outputs bitwise.
+- [M] Cowling split S - D against the metric-only contribution, 3 frequencies: 2.7e-14 or better (bar 1e-12).
+- Lane resumed on base `3d3d6b3`: adapter to the shared callback, survey gates on SLy_SRq, axis 0.80 and the
+  unstable polytrope, IL sentinels bitwise. No speed bar (owner policy).
+
 ## 2026-11-21 — Solver audit after surface moments: no defect in the moments or adapters; three other error sources located
 
 - Record `records/qnm/qnm_surface_solver_audit.md` (measurement only; fixed-mode per-term errors against refined
