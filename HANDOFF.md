@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-21 — m=0 QNM: Omega = 0 closure design delivered (astra); recommends ONE in-place repair test before any second closure
+
+Record `records/qnm/qnm_l0_closure_design.md` (design only, nothing run, thresholds are proposals).
+- Q1: cause of the Lorenz F bias NOT identified from code. Evidence against "Lorenz gauge itself": a separate
+  spectral outgoing Lorenz solve gives F 1.40518950 + 3.65e-9 i (repro scratch `diag4_exact_sources.out:114`);
+  full-minus-Cowling refinement shift +4.777e-3 is ~90 % of the 401 deficit (`records/qnm/m0_grid_error.md:173-192`).
+  Proposed first measurement (one seeded F polish, SLy_SRq 2e15, 401x8, (8,0), + one loose-donor polish on a pass):
+  reconstruct the metric at fluid quadrature points as sum_i I_qi chi_i u_i instead of chi_q sum_i I_qi u_i
+  (`src/qnm/quasiradial/displacement_qnm_mod.f90:540-549,719-730`). Proposed pass: error <= 5e-5, |Im|/|w| <= 1e-8,
+  strict-to-loose drift <= 1e-6 -> fix in place, valid at rotation too. Fail -> constrained monopole response
+  parameterised inside the displacement module (one new routine); a separate radial solver has no demonstrated need.
+- Q2: ship the unsymmetrised pencil through the existing ZGGEV body (`qnm_mode_mod.f90:203-254`); asymmetry
+  1.335e-4 / 3.361e-5 / 8.433e-6 at 201/401/801 (second order), source not apportioned; trial order by nested
+  Jacobi columns j = 8, 11, 14, 16. H2/H3 still 2.36e-4 / 7.42e-4 off at j = 11.
+- Q3: constrained branch leaves a closure switch at Omega = 0: 0.374 % in Re F on SLy_SRq [P, one-sided jump
+  unmeasured]. The in-place repair would remove it.
+- Q4: neither unstable growth rate certified. Stock OscillationTub `radial_modes` cannot reach omega^2 < 0
+  (`mod_qnm.f90:179,189-210`); a scratch signed nodeless shoot decides (midpoint 0.152824710).
+- Found in passing: `starting_model_mod.f90:68-79` and `shoot_mod.f90:117-130` request properties (and so the QNM
+  block) before a final model is accepted; label predicate at `miscellaneous_mod.f90:154` accepts unknown counts.
+- Scope limit: no claim verified by a run. Open owner decision: fund the one-polish repair test.
+
 ## 2026-11-21 — m=0 QNM: astra design lane extended to the rotating unified formulation (owner)
 
 Owner goal, verbatim: Im omega must vanish to machine precision in the nonrotating limit while only genuine
