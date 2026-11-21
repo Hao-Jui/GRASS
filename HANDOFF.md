@@ -1,5 +1,34 @@
 # Development handoff
 
+## 2026-11-21 — Surface density moments implemented in a lane: Lorenz F error on SLy_SRq -3.9e-3 -> +6.3e-4 at 401, drift removed; NOT LANDED (one IL bar)
+
+- Lane tree `GRASS.wt/surface_moments` at `f5c8f03` (three commits on `86a47a3`), record there:
+  `records/qnm/qnm_surface_moments.md`. `surface_density_moments` in `perturbation_grid_mod.f90:127` replaces both
+  weight routines; both QNM callers. Nothing on dev yet.
+- [M] manufactured moments, 40 checks: max scaled error 2.85e-15 (bar 5e-13).
+- [M] frozen crossing, strict SLy_SRq 401x8 (8,0), 7 roots at s_201 + h(0, +-1e-3, +-1e-5, +-1e-7): one-sided
+  intercept gap 2.2e-13 (bar 1e-7), overlap 0.99999999997. Legacy rule at +-1e-7 h: 1.436e-2 (must exceed 1e-3).
+- [M] donor tolerance 1e-7 vs 1e-12: F gap 1.36e-7 (was 1.46e-2; bar 1e-6).
+- [M] strict 401 F = 1.4060623811 - 1.8347e-4 i: signed real error +8.70e-4, complex error 6.33e-4 against
+  1.405192439512 (was real -5.24e-3, complex 3.87e-3). Pre-registered reading met: the surface density source
+  carried at least half of the Lorenz bias (measured: 84 % of the complex error at 401).
+- [M] ladder, complex error vs OscillationTub: SLy_SRq 201/401/801 = 1.49e-3 / 6.33e-4 / 3.27e-5 (Im 801: -2.7e-6);
+  N1_K100 = 5.61e-4 / 1.35e-4 / 2.44e-5 (new N1 reference 942.90877 Hz, mass and radius within 2.6e-5). All six
+  accuracy bars pass; SLy step-contraction proposal missed (ratio 0.70 against 0.6).
+- [M] rotating displacement 4 + 1 roots pass; IL spherical, four-root band, form-vs-pointwise pass; 14 sentinels
+  bitwise (Cowling, vacuum rows, neutral, tides, equilibrium).
+- FAIL: rotating IL CI row, 201x6 vs fresh 401x8 anchor: Re gap 3.19e-4 (bar 7.2e-4, old measured 3.6e-4), Im gap
+  8.39e-4 (bar 7.3e-4, old measured 3.61e-4). The bars are "twice the measured 201-401 gap" of the old rule
+  (`records/qnm/fullgr_qnm_lane4_2.md:79`), a same-route resolution gap, not an independent reference; absolute
+  Im difference 2.9e-7. Im 201-401 gap grew 2.3x, Re gap shrank. Cause not investigated.
+- Targeted CTests 19/23: three fail only on unrefreshed same-route pins, one on the Im bar above. Pins withheld.
+- Deviation: the lane ran `wolfram/qnm_surface_density_moments.wl` itself through the Formosa watchdog (rule:
+  dispatcher-side). Lane added 34 files incl. shell runners under `tests/qnm/` — review at harvest.
+- Remaining Lorenz error at 401 (6e-4, Im/Re 1.3e-4) is unassigned; equals the constrained closures' class
+  (areal +2.2e-5, Dirac +2.9e-5) only at 801.
+- Owner decision pending: land with the IL Im bar re-pinned by the same "twice measured" convention (1.7e-3), or
+  diagnose the Im gap first. Derivative lane steps 1-2 wait on this landing.
+
 ## 2026-11-21 — Displacement survey cost split measured: sampling-only gain ceiling 2.00x (SLy_SRq) and 1.43x (axis 0.80)
 
 - [M] production m=0 displacement survey to 15 kHz, 401x8, unmodified `2b5200d`, 1 thread, lane build
