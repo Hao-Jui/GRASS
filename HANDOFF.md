@@ -1,5 +1,32 @@
 # Development handoff
 
+## 2026-11-21 — Solver audit after surface moments: no defect in the moments or adapters; three other error sources located
+
+- Record `records/qnm/qnm_surface_solver_audit.md` (measurement only; fixed-mode per-term errors against refined
+  Gauss references, frequency-equivalent units).
+- [M] A1 IL adapter across a node crossing (spherical N1 201x6, 7 pencils): one-sided intercepts agree to 1.7e-15.
+  Continuous; the untested item of the Im-gap diagnosis is closed.
+- [M] A2 IL fixed mode, 201/401/801: density metric-source error NEW vs OLD at 201: Re -8.8e-5 vs -1.37e-4
+  (rotating), Im -1.202e-5 vs -1.231e-5; all second order. The moments ARE more accurate per term. The
+  opposite-sign Im error is the regular pressure/velocity stress in the IL metric RHS (+9.35e-6 rotating, +1.26e-5
+  spherical at 201, second order; `potential_qnm_mod.f90:842-870`, `potential_closure_mod.f90:185-194`) plus an
+  unattributed positive remainder of the same size (+1.0e-5). The old density error cancelled slightly more of
+  it: the owner's premise holds. The remaining density error is dominated by trial, tensor and phase factors
+  taken at nodes (Gauss-integrated scalar alone leaves -1.156e-5 of -1.202e-5); taper effect 1.8e-8.
+- [M] A3 rotating IL ladder with the 801 equilibrium donor interpolated to 201/401: orders 2.18 (Re), 2.24 (Im);
+  with own donors Re reverses sign and Im fits 0.62. The irregular rotating ladder is the EQUILIBRIUM donor, not
+  the QNM pencil; at 201 own-minus-frozen is -4.1e-4 in Re, the largest single error in the rotating root.
+- [M] A4 m = 0 Lorenz F, SLy_SRq, fixed 801 mode: the displacement density-response moment error is 1.30e-3 /
+  7.85e-4 / -8.8e-5 (Re) and -3.9e-4 / -2.2e-4 / +6.4e-6 (Im) at 201/401/801: rates 0.7-0.8 then a sign change —
+  NOT in its asymptotic range on this EOS (N1 is regular). It accounts for the irregular SLy ladder. Other terms
+  are second order. The Lorenz-condition violation of the local metric is FIRST order: 1.32e-2 / 6.5e-3 / 3.2e-3.
+- Leads, none funded: (L1) integrate the full phased density stress (and the regular pressure/velocity stress)
+  near the surface instead of node-evaluated factors — IL coarse-grid Im; (L2) equilibrium solver convergence in
+  the rotating donor (surface treatment of the equilibrium fields is O(h^2), `surface_truncated_quadrature`
+  memory; which ingredient — geometry, enthalpy, mass, spin — is unresolved); (L3) SLy crust: the moment body
+  resolves EOS knots only in the cut and adjacent cell, the bulk uses nodal values; (L4) first-order Lorenz
+  violation on the m = 0 route — source unknown (outer rows, surface rows or the reduced operator).
+
 ## 2026-11-21 — LANDED `3d3d6b3`: shared Hermite Loewner candidate model in the band survey, IL adapter (owner: "Accept the roundoff difference, land Loewner")
 
 - `survey_qnm_band` (`src/qnm/qnm_mode_mod.f90`) takes an optional derivative/split callback; with it a
