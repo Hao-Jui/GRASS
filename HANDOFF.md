@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-21 — IL Loewner survey lane: roots 38/0/0 + 17/0/0, 1.21-1.34x wall; NOT LANDED (displacement sentinel changed in last digits)
+
+- Lane tree `GRASS.wt/il_loewner` at `a68c804` (three commits on `8043f3c`, pre surface moments).
+- [M] N1_K100 401x8 m=2, same build base vs new, single runs, loaded host: A spherical 54 -> 29 LU, 62.94 -> 46.85 s
+  (1.34x); B axis 0.88 direct 67 -> 38, 77.96 -> 61.26 s (1.27x); C reflected 61 -> 30, 68.23 -> 51.50 s (1.33x);
+  D axis 0.80 66 -> 42, 79.14 -> 65.49 s (1.21x). Scratch estimate was 1.55-1.83x: the production evaluator route
+  costs more per sample than the scratch packing. Zero fallback windows; max frequency gap to base 9.8e-11.
+- [M] second derivative identity 7.07e-10 (bar 1e-9, 6 frequencies); starved K = 5 on C: 12/0/0 through eight
+  native windows (76 LU, 84.5 s); withheld proposal reported incomplete (11/1/0), zero guard LUs; MPA1_SR band
+  7 roots, 21 LU, 33 s. Peak RSS 0.84 GiB.
+- STOP: `test_qnm_band_survey` (displacement, no callback) changed four lines at 1e-14..1e-10 relative (e.g. F Im
+  -3.01061518065512e-5 -> -3.01061518057653e-5); the native path must be bitwise. Cause not isolated (suspect:
+  `loewner_weights` extracted from `aaa_fit`). Lane resumed: isolate and restore bytes, rebase onto `214a538`,
+  re-gate once, drop harness files.
+- Owner policy applies: the 1.4x bar is withdrawn; landing depends on the sentinel fix, the rebase gates and the
+  dispatcher's repeated quiet-machine timing.
+
 ## 2026-11-21 — Dispatched: diagnosis of the rotating IL Im 201-401 gap (owner: "Diagnose the rotating IL Im gap")
 
 - Lane: Codex sol high, measurement only, brief `~/.celephais/briefs/brief_il_rotating_im_gap_sol_20261121.md`;
