@@ -1,5 +1,13 @@
 # Development handoff
 
+## 2026-11-21 — Owner ruling: `surrogate` default becomes LOEWNER once Loewner finds the known roots
+
+- Owner: "Set default to Loewner after the known roots can be found by it." Condition = surrogate-fix completeness
+  gates (displacement SLy_SRq 6/0/0, N1_K100 axis 0.80 32/0/0, unstable 7/0/0; IL bands 38/0/0 + 17/0/0; zero
+  incomplete windows). Then the dispatcher flips `surrogate = SURROGATE_LOEWNER` in both panels (CI and the owner's
+  local one). Until then the default stays RATIONAL. Lane turn 7 makes every survey test set its route explicitly.
+
+
 ## 2026-11-21 — Panel knob `surrogate` added; static tide on moments dispatched (owner request)
 
 - Both panels now carry `integer, parameter :: SURROGATE_RATIONAL = 1, SURROGATE_LOEWNER = 2` and
