@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-21 — Owner: QNM test equilibria move to MDIV 41; MDIV ladder is 41 / 61 / 81 / 101
+
+- Owner: "move QNM test equilibria to MDIV 41. also, replace (41,81,161) to (41,61,81,101)".
+- MDIV sweep lane stopped before its first run (probe build kept) and relaunched with MDIV 41 / 61 / 81 / 101 (S1 x
+  SDIV 401 / 801 / 1601, S2 tide and S3 SLy_SRq x 401 / 801); brief amended.
+- QNM MDIV move queued as surrogate-lane turn 8 (after turn 7; same test files): MDIV 21 -> 41 in nine
+  `tests/qnm/*.nml` and `tests/qnm/test_quasiradial_block.f90:14`; per-pin old -> new table, root sets one-to-one,
+  derived bars re-derived by their recorded rule; report-only SLy_SRq m = 0 Lorenz F error at MDIV 41 (MDIV 21: 6.33e-4).
+
+
 ## 2026-11-21 — Owner ruling: no trust in solutions at MDIV < 41; MDIV sweeps only go up; sweep dispatched
 
 - Owner: "I don't believe solution at MDIV<41. only goes up" (reply to a proposed MDIV 9/17/21/41 sweep).
