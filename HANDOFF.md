@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched: shared Hermite survey made complete by itself (owner: "Fund surrogate fix")
+
+- Lane: continuation of the displacement session (sol xhigh), worktree `GRASS.wt/disp_derivative` (`2327e94`, to
+  rebase on dev). Brief appended to `~/.celephais/briefs/brief_m0_displacement_derivative_sol_20261121.md` (turn 5);
+  acceptance turn read-only first.
+- Hypotheses (from code, not measured): SLy silent miss = real-axis |mu| minimum scan with one Muller seed per dip
+  (`src/qnm/qnm_mode_mod.f90:1165-1207`), guard uses the same scan; rotating misses = fixed nine samples, support cap
+  `min(samples-1,14)` (`:1111-1139`), held-out 1.76e-5 > 1e-5. Step 0 discriminates (model evaluated at the missed
+  roots, zero LUs).
+- Plan: all model zeros from a linearization (extend `barycentric_spectrum`, `:1797`, to nodes with derivative data);
+  adaptive Hermite training from the full-order evaluations already paid for; guard-flagged windows get up to two
+  new samples before "incomplete"; displacement production switches to the model if complete.
+- Gates: displacement 6/0/0, 32/0/0, 7/0/0; IL four bands 38/0/0 + 17/0/0; withheld-proposal attacks recovered or
+  flagged, never silent; linearization identity (Wolfram, dispatcher-side) and a manufactured close-pair check; no
+  speed threshold, IL wall change reported.
+
+
 ## 2026-11-21 — Landed: surface density moments in the stationary neutral solver (`963b418`)
 
 - Lane `GRASS.wt/neutral_moments` (`67b26b4`, 3 commits on `0002657`), files checked out onto dev, no conflicts.
