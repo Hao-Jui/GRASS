@@ -2,6 +2,8 @@
 
 Dispatcher header: design only, read-only lane; no run, no edit. Brief `~/.celephais/briefs/brief_qnm_l0_closure_design_astra_20261121.md`. Thresholds below are the lane's proposals, not owner rulings. Nothing here is implemented.
 
+Update 2026-11-21: the Q1 in-place repair test was run and FAILED (`records/qnm/qnm_phase_reconstruction.md`: F moved 1.7e-8, error stays 3.87e-3); Q1 therefore ends at branch (b).
+
 **Q1 — Try one in-place repair first.** The complex response enters through the outgoing reduced metric solve. The record localises most of the SLy_SRq F bias to metric-dependent arithmetic, but does not identify a particular outer row, gauge mode, or omitted constraint as its cause. If the repair below fails, select **(b)**, a constrained monopole response inside the production displacement solver.
 
 **Q2 — Retain the production fluid projection and Gram matrix.** Replace only the map from a displacement trial to its metric. Solve the resulting unsymmetrised \(S_0c=\sigma Gc\), \(\sigma=\omega^2\), with the existing complex QZ implementation. Select trial order by convergence of every node-labelled mode through 15 kHz.

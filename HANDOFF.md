@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-21 — m=0 QNM: phase reconstruction repair REFUTED as the cause of the Lorenz F bias (SLy_SRq, 401x8)
+
+Record `records/qnm/qnm_phase_reconstruction.md` (scratch-only; patch embedded). Interpolating the phased metric
+(sum_i I_qi chi_i u_i) instead of phasing the interpolated one, in both routes of
+`src/qnm/quasiradial/displacement_qnm_mod.f90` (`:540-545`, `:595-601,719-728,790-796`):
+- [M] base gate F 1.399947831144 + 0.001452534528 i reproduced to 2.3e-13; pointwise vs affine S gap 2.4e-15,
+  3.0e-15, 1.5e-14 at omega 0.6, 1.4+1e-3 i, 10.5 (bar 1e-11).
+- [M] intervention F 1.399947814108 + 0.001452522491 i: moved -1.70e-8 (Re), -1.20e-8 (Im). Error to same-table
+  OscillationTub F 1.405192439512 stays 3.8728e-3; |Im|/|w| stays 1.0376e-3. Bars 5e-5 and 1e-8 missed by 77x and
+  1e5x. One model, one root, strict donor (1e-12); loose-donor and overtone polishes skipped per the fail branch.
+- Consequence for the design (`qnm_l0_closure_design.md` Q1): the in-place repair is not sufficient; the remaining
+  option is the constrained monopole response inside the displacement module (branch b). The cause of the bias in
+  the Lorenz metric solve is still NOT identified. Do not retry the reconstruction order.
+- Resources: runs 12.6-14.3 s wall, peak RSS 3.09 GB (identity), 0.69 GB (polish); builds 33-34 s.
+- Open owner decision: fund branch (b) implementation (sol), and whether its 0.374 % closure switch at Omega = 0
+  is acceptable until a rotating unified formulation exists.
+
 ## 2026-11-21 — m=0 QNM: rotating unified (constrained + TT) design delivered (astra); design only, references unverified
 
 Record `records/qnm/qnm_unified_tt_design.md`. Nothing run, no identity certified; bars are proposals.
