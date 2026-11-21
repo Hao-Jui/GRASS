@@ -115,6 +115,7 @@ program test_displacement_qnm
     sigma_ci_bar*reference_sigma2)
   call assert_true('radial F: Im omega', abs(aimag(omega_radial)) <= radial_im_bar*real(omega_radial, wp))
   call assert_true('radial F: no sign change of xi^r', result%radial_nodes == 0)
+  call coefficient_self_check()
 
   ! Check 5: Gamma1 = 5/3 in row 7 (no entropy force) must move sigma_F^2 by 10x the check-3 bar.
   call adiabatic_variant()
@@ -259,6 +260,23 @@ contains
     call assert_true('Cowling pencil is lambda^2 T + constant', all(status == NEUTRAL_OK) .and. &
       abs(value(2)+omegas(2)**2-value(1)-omegas(1)**2) <= 1.e-9_wp*abs(omegas(1)**2))
   end subroutine cowling_self_check
+
+  subroutine coefficient_self_check()
+    type(displacement_qnm_setup) :: polynomial, pointwise
+    complex(wp), allocatable :: a(:,:), b(:,:)
+    complex(wp), parameter :: omega = (3.6456_wp, 1.e-4_wp)
+    complex(wp) :: value
+    integer :: status(2)
+    real(wp) :: gap
+
+    call prepare_displacement_qnm(SDIV, n_mu, j_max, 0, polynomial, coefficient_form=.true.)
+    call prepare_displacement_qnm(SDIV, n_mu, j_max, 0, pointwise)
+    call evaluate_displacement_qnm(polynomial, omega, value, status(1), pencil=a)
+    call evaluate_displacement_qnm(pointwise, omega, value, status(2), pencil=b)
+    gap = huge(1._wp)
+    if (all(status == NEUTRAL_OK)) gap = sqrt(sum(abs(a-b)**2)/sum(abs(b)**2))
+    call assert_true('coefficient and pointwise matter pencils agree', gap <= 1.e-12_wp)
+  end subroutine coefficient_self_check
 
   ! Gamma1 = 5/3 in row 7: Muller from the F root; the root may lie on the imaginary axis (sigma^2 < 0). If Muller
   ! fails, one evaluation at the F root: |mu|/omega_F^2 (= the sigma^2 shift with G = T) must exceed 10x the bar.

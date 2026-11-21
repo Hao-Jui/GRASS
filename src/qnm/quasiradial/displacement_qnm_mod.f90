@@ -8,8 +8,8 @@ module displacement_qnm_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_LINEAR_FAILURE
-  use lapack_interfaces_mod, only: dgesvd
-  use toolkit_mod, only: interp
+  use lapack_interfaces_mod, only: dgesvd, zgemm
+  use toolkit_mod, only: interp, n_order
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
     angular_derivative_matrices, solve_block_system, block_row, block_sample_factor
@@ -20,7 +20,7 @@ module displacement_qnm_mod
   use potential_qnm_mod, only: surface_density_weights
   use qnm_metric_rows_mod, only: PAIR_FIRST, PAIR_SECOND
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
-    helicity_components, outgoing_factor, qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_metric_band, &
+    helicity_components, outgoing_factor, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_metric_band, &
     block_row_scale, quadratic_block_terms, quadratic_block_value
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, classify_qnm_root, sampled_qnm_roots, &
     sampled_qnm_report, survey_qnm_band, qnm_survey_settings, qnm_survey_result
@@ -68,9 +68,17 @@ module displacement_qnm_mod
     type(block_sample_factor) :: factor
   end type displacement_qnm_stencil
 
+  type displacement_projection
+    integer :: last_column
+    integer, allocatable :: first(:,:)
+    real(wp), allocatable :: weights(:,:,:)
+    complex(wp), allocatable :: rhs0(:,:), rhs1(:,:), d0(:,:), c0(:,:,:,:), c1(:,:,:,:)
+  end type displacement_projection
+
   type displacement_qnm_trial
     type(displacement_qnm_setup), allocatable :: setup
     real(wp), allocatable :: ray_basis(:,:,:)
+    type(displacement_projection), allocatable :: projection
   end type displacement_qnm_trial
 
   ! Input grid and closure options for survey_qnm_band, with one metric operator per survey.
@@ -184,6 +192,7 @@ contains
     integer :: i, j, k, b, first, status, info
     integer, allocatable :: block_first(:)
     type(block_row), allocatable :: operator_terms(:,:)
+    complex(wp), allocatable :: matter(:,:,:,:,:)
     logical :: assemble_operator
 
     setup%status = NEUTRAL_BAD_INPUT
@@ -285,6 +294,11 @@ contains
     if (present(shared_operator)) assemble_operator = .not. allocated(shared_operator%block_first)
     if (assemble_operator) then
       call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first)
+      call displacement_matter_block(setup, matter, status)
+      if (status /= NEUTRAL_OK) then
+        setup%status = status
+        return
+      end if
       call quadratic_block_terms(operator_at, operator_terms, setup%coefficient_gap, status)
       if (present(shared_operator)) then
         call move_alloc(block_first, shared_operator%block_first)
@@ -309,12 +323,9 @@ contains
       complex(wp), intent(in) :: lambda
       type(block_row), allocatable, intent(out) :: blocks(:)
       integer, intent(out) :: status
-      complex(wp), allocatable :: matter(:,:,:,:,:)
       real(wp), allocatable :: matrix(:,:), row_scale(:)
       integer :: band
 
-      call displacement_matter_block(setup, lambda, .false., matter, status)
-      if (status /= NEUTRAL_OK) return
       call assemble_qnm_metric_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, status, &
         matter_block=matter, block_first=block_first, blocks=blocks)
     end subroutine operator_at
@@ -335,19 +346,17 @@ contains
     density_weight = setup%density_weight(i,j)
   end subroutine displacement_grid_point
 
-  ! Matter block of the metric rows at every fluid grid node (h part of the stress; metric values only, so only unit
-  ! jets with a value enter), in the layout of assemble_qnm_metric_band's matter_block.
-  subroutine displacement_matter_block(setup, lambda, incoming_phase, matter, status)
+  ! At zero displacement, rows 3, 4 and 7 and the velocity carry no lambda. Only the value jet of the
+  ! metric enters the stress divided by chi, so the matter block uses the frame alone.
+  subroutine displacement_matter_block(setup, matter, status)
     type(displacement_qnm_setup), intent(in) :: setup
-    complex(wp), intent(in) :: lambda
-    logical, intent(in), optional :: incoming_phase
     complex(wp), allocatable, intent(out) :: matter(:,:,:,:,:)
     integer, intent(out) :: status
     real(wp), parameter :: zero_xi(4) = 0._wp
     type(stationary_point) :: point
-    complex(wp) :: block(10,10,6), unit_jets(6,10,10,6), h(4,4), stress(4,4)
+    complex(wp) :: frame(6,4,4,10), h(4,4), stress(4,4)
     real(wp) :: eight_pi, density_weight
-    integer :: i, j, k, t, kk
+    integer :: i, j, k, kk
 
     eight_pi = 8._wp*acos(-1._wp)
     allocate(matter(10,10,6,setup%grid%n_s,setup%grid%n_mu))
@@ -357,25 +366,223 @@ contains
       do i = 2, setup%grid%n_s-1
         if (.not. setup%fluid(i,j)) cycle
         call displacement_grid_point(setup, i, j, point, density_weight)
-        call qnm_node_block(point, setup%grid%s(i), setup%grid%r_e, setup%mass, lambda, 0, block, status, &
-          unit_jets=unit_jets, incoming_phase=incoming_phase)
-        if (status /= NEUTRAL_OK) return
-        do t = 1, 6
-          do k = 1, 10
-            if (all(unit_jets(1,:,k,t) == (0._wp, 0._wp))) cycle
-            do kk = 1, 10
-              h(PAIR_FIRST(kk),PAIR_SECOND(kk)) = unit_jets(1,kk,k,t)
-              h(PAIR_SECOND(kk),PAIR_FIRST(kk)) = unit_jets(1,kk,k,t)
-            end do
-            call displacement_point(point, setup%maps(i,j), lambda, zero_xi, h, density_weight, status, stress, &
-              fixed_rotation=setup%fixed_rotation)
-            if (status /= NEUTRAL_OK) return
-            call helicity_components(setup%grid%r(i), setup%grid%mu(j), -eight_pi*stress, matter(:,k,t,i,j))
+        call helicity_frame_jets(setup%grid%r(i), setup%grid%mu(j), frame)
+        do k = 1, 10
+          do kk = 1, 10
+            h(PAIR_FIRST(kk),PAIR_SECOND(kk)) = frame(1,PAIR_FIRST(kk),PAIR_SECOND(kk),k)
+            h(PAIR_SECOND(kk),PAIR_FIRST(kk)) = h(PAIR_FIRST(kk),PAIR_SECOND(kk))
           end do
+          if (all(h == (0._wp, 0._wp))) cycle
+          call displacement_point(point, setup%maps(i,j), (0._wp, 0._wp), zero_xi, h, density_weight, status, stress, &
+            fixed_rotation=setup%fixed_rotation)
+          if (status /= NEUTRAL_OK) return
+          call helicity_components(setup%grid%r(i), setup%grid%mu(j), -eight_pi*stress, matter(:,k,1,i,j))
         end do
       end do
     end do
   end subroutine displacement_matter_block
+
+  ! The unphased grid source is affine in lambda. Omitting phase_lambda gives the unphased source
+  ! for trial preparation; the pointwise evaluation divides the stress before taking its components.
+  subroutine displacement_grid_rhs(setup, lambda, rhs, status, phase_lambda)
+    type(displacement_qnm_setup), intent(in) :: setup
+    complex(wp), intent(in) :: lambda
+    complex(wp), intent(out) :: rhs(:,:)
+    integer, intent(out) :: status
+    complex(wp), intent(in), optional :: phase_lambda
+    type(stationary_point) :: point
+    complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp)
+    complex(wp) :: chi, stress(4,4), components(10)
+    real(wp) :: density_weight, eight_pi
+    integer :: i, j, k, trial, index
+
+    eight_pi = 8._wp*acos(-1._wp)
+    rhs = 0._wp
+    status = NEUTRAL_OK
+    do j = 1, setup%grid%n_mu
+      do i = 2, setup%grid%n_s-1
+        if (.not. setup%fluid(i,j)) cycle
+        call displacement_grid_point(setup, i, j, point, density_weight)
+        chi = 1._wp
+        if (present(phase_lambda)) chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, phase_lambda)
+        do trial = 1, setup%nt
+          call displacement_point(point, setup%maps(i,j), lambda, setup%xi(:,i,j,trial), zero_h, density_weight, &
+            status, stress, fixed_rotation=setup%fixed_rotation)
+          if (status /= NEUTRAL_OK) return
+          call helicity_components(setup%grid%r(i), setup%grid%mu(j), eight_pi*stress/chi, components)
+          do k = 1, 10
+            index = qnm_unknown_index(setup%grid%n_mu, setup%powers, k, i, j)
+            rhs(index,trial) = components(k)
+          end do
+        end do
+      end do
+    end do
+  end subroutine displacement_grid_rhs
+
+  subroutine displacement_quadrature_point(setup, i, j, point, radius)
+    type(displacement_qnm_setup), intent(in) :: setup
+    integer, intent(in) :: i, j
+    type(stationary_point), intent(out) :: point
+    real(wp), intent(out) :: radius
+    real(wp) :: norm_u
+
+    radius = setup%grid%r_e*setup%x(i,j)/(1._wp-setup%x(i,j))
+    call prepare_point_geometry(radius, setup%grid%mu(j), setup%q(:,:,i,j), point)
+    call circular_velocity(point%g, point%dg, setup%Omega, norm_u, point%u, point%uc, point%grad_log_ut)
+    point%e = setup%quad_maps(i,j)%e; point%p = setup%quad_maps(i,j)%p
+  end subroutine displacement_quadrature_point
+
+  ! Weighted weak form of rows 5:6. The surface term vanishes with beta.
+  subroutine displacement_projection_column(setup, i, j, point, lambda, xi, h, b_test, dj_test, column, status)
+    type(displacement_qnm_setup), intent(in) :: setup
+    integer, intent(in) :: i, j
+    type(stationary_point), intent(in) :: point
+    complex(wp), intent(in) :: lambda, h(4,4)
+    real(wp), intent(in) :: xi(4), b_test(:), dj_test(:)
+    complex(wp), intent(out) :: column(:)
+    integer, intent(out) :: status
+    complex(wp) :: energy, momentum(2), delta_omega
+
+    associate(maps => setup%quad_maps(i,j))
+      call displacement_point(point, maps, lambda, xi, h, 1._wp, status, energy=energy, momentum=momentum, &
+        delta_omega=delta_omega, fixed_rotation=setup%fixed_rotation)
+      if (status /= NEUTRAL_OK) return
+      column = setup%weight(i,j)*(setup%quad_xi(1,i,j,:)*momentum(1)+setup%quad_xi(2,i,j,:)*momentum(2)+ &
+        b_test*(energy+maps%j*delta_omega)+dj_test*delta_omega)
+    end associate
+  end subroutine displacement_projection_column
+
+  ! Read the weights of the existing interpolator by applying it to unit columns near the target.
+  ! A one-node margin on either side covers either choice of nearest point at a midpoint.
+  subroutine displacement_projection_stencil(setup, i, j, first, weights)
+    type(displacement_qnm_setup), intent(in) :: setup
+    integer, intent(in) :: i, j
+    integer, intent(out) :: first
+    real(wp), intent(out) :: weights(:)
+    real(wp) :: basis(setup%grid%n_s)
+    integer :: nearest, offset, node
+
+    nearest = minloc(abs(setup%x(i,j)-setup%grid%s), dim=1)
+    first = max(1, min(setup%grid%n_s-2*n_order, nearest-n_order-2))
+    weights = 0._wp
+    basis = 0._wp
+    do offset = 1, min(size(weights), setup%grid%n_s-first+1)
+      node = first+offset-1
+      basis(node) = 1._wp
+      call interp(setup%grid%s, basis, setup%grid%n_s, setup%x(i,j), weights(offset))
+      basis(node) = 0._wp
+    end do
+  end subroutine displacement_projection_stencil
+
+  subroutine prepare_displacement_projection(setup, projection, status)
+    type(displacement_qnm_setup), intent(in) :: setup
+    type(displacement_projection), intent(out) :: projection
+    integer, intent(out) :: status
+    type(stationary_point) :: point
+    complex(wp), parameter :: zero = (0._wp, 0._wp), one = (1._wp, 0._wp), zero_h(4,4) = zero
+    real(wp), parameter :: zero_xi(4) = 0._wp
+    real(wp) :: radius, b_test(setup%nt), dj_test(setup%nt)
+    complex(wp) :: frame(6,4,4,10), column(setup%nt)
+    integer :: i, j, k, n, nt, n_s, n_mu, first, last
+
+    n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt
+    n = qnm_unknown_index(n_mu, setup%powers, 10, n_s, n_mu)
+    allocate(projection%rhs0(n,nt), projection%rhs1(n,nt), projection%d0(nt,nt))
+    allocate(projection%c0(nt,10,n_s,n_mu), projection%c1(nt,10,n_s,n_mu))
+    allocate(projection%weights(2*n_order+3,n_s,n_mu), projection%first(n_s,n_mu))
+    call displacement_grid_rhs(setup, zero, projection%rhs0, status)
+    if (status /= NEUTRAL_OK) return
+    call displacement_grid_rhs(setup, one, projection%rhs1, status)
+    if (status /= NEUTRAL_OK) return
+    projection%rhs1 = projection%rhs1-projection%rhs0
+    projection%d0 = zero
+    last = 1
+    do j = 1, n_mu
+      do i = 1, n_s
+        call displacement_projection_stencil(setup, i, j, first, projection%weights(:,i,j))
+        projection%first(i,j) = first
+        do k = 1, size(projection%weights,1)
+          if (projection%weights(k,i,j) /= 0._wp) last = max(last, first+k-1)
+        end do
+        call displacement_quadrature_point(setup, i, j, point, radius)
+        call helicity_frame_jets(radius, setup%grid%mu(j), frame)
+        associate(maps => setup%quad_maps(i,j))
+          b_test = -matmul(maps%displacement(1,:), setup%quad_xi(:,i,j,:))/maps%n
+          dj_test = -matmul(maps%displacement(2,:), setup%quad_xi(:,i,j,:))
+        end associate
+        do k = 1, nt
+          call displacement_projection_column(setup, i, j, point, zero, setup%quad_xi(:,i,j,k), zero_h, &
+            b_test, dj_test, column, status)
+          if (status /= NEUTRAL_OK) return
+          projection%d0(:,k) = projection%d0(:,k)+column
+        end do
+        do k = 1, 10
+          call displacement_projection_column(setup, i, j, point, zero, zero_xi, frame(1,:,:,k), &
+            b_test, dj_test, projection%c0(:,k,i,j), status)
+          if (status /= NEUTRAL_OK) return
+          call displacement_projection_column(setup, i, j, point, one, zero_xi, frame(1,:,:,k), &
+            b_test, dj_test, column, status)
+          if (status /= NEUTRAL_OK) return
+          projection%c1(:,k,i,j) = column-projection%c0(:,k,i,j)
+        end do
+      end do
+    end do
+    projection%last_column = qnm_unknown_index(n_mu, setup%powers, 10, last, n_mu)
+  end subroutine prepare_displacement_projection
+
+  subroutine apply_displacement_grid_phase(setup, projection, lambda, rhs)
+    type(displacement_qnm_setup), intent(in) :: setup
+    type(displacement_projection), intent(in) :: projection
+    complex(wp), intent(in) :: lambda
+    complex(wp), intent(out) :: rhs(:,:)
+    complex(wp) :: chi
+    integer :: i, j, first, last, n_mu
+
+    n_mu = setup%grid%n_mu
+    rhs = 0._wp
+    do i = 2, setup%grid%n_s-1
+      if (.not. any(setup%fluid(i,:))) cycle
+      chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, lambda)
+      do j = 1, n_mu
+        if (.not. setup%fluid(i,j)) cycle
+        first = qnm_unknown_index(n_mu, setup%powers, 1, i, j)
+        last = first+9
+        rhs(first:last,:) = (projection%rhs0(first:last,:)+lambda*projection%rhs1(first:last,:))/chi
+      end do
+    end do
+  end subroutine apply_displacement_grid_phase
+
+  subroutine displacement_projection_matrix(setup, projection, lambda, matrix)
+    type(displacement_qnm_setup), intent(in) :: setup
+    type(displacement_projection), intent(in) :: projection
+    complex(wp), intent(in) :: lambda
+    complex(wp), intent(out) :: matrix(:,:)
+    complex(wp) :: chi, column(setup%nt,10), scale
+    integer :: i, j, k, offset, node, index, n_mu
+
+    n_mu = setup%grid%n_mu
+    matrix = 0._wp
+    do j = 1, n_mu
+      do i = 1, setup%grid%n_s
+        chi = outgoing_factor(setup%x(i,j), setup%grid%r_e, setup%mass, lambda)
+        column = projection%c0(:,:,i,j)+lambda*projection%c1(:,:,i,j)
+        do offset = 1, size(projection%weights,1)
+          if (projection%weights(offset,i,j) == 0._wp) cycle
+          scale = projection%weights(offset,i,j)*chi
+          node = projection%first(i,j)+offset-1
+          if (node == 1) then
+            do k = 1, 10
+              index = qnm_unknown_index(n_mu, setup%powers, k, node, j)
+              if (index > 0) matrix(:,index) = matrix(:,index)+scale*column(:,k)
+            end do
+          else
+            index = qnm_unknown_index(n_mu, setup%powers, 1, node, j)
+            matrix(:,index:index+9) = matrix(:,index:index+9)+scale*column
+          end if
+        end do
+      end do
+    end do
+  end subroutine displacement_projection_matrix
 
   ! mu(omega): smallest-modulus eigenvalue of the projected pencil (S(omega), T) at time factor lambda = i omega.
   ! cowling drops the metric perturbation (no matter block, no band solve); incoming_phase is the wrong variant.
@@ -387,7 +594,8 @@ contains
   ! largest count over all rays (ray_nodes). pencil returns S(omega) once its eigenvalue is found.
   subroutine evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, coefficients, metric, &
       isolation, rcond, band_residual, reduced_residual, baryon_ratio, euler_interior, euler_band, radial_nodes, &
-      local_rows, ray_nodes, diagnostic_status, pencil, skip_rcond, shared_operator, stencil, factorizations, skip_residual)
+      local_rows, ray_nodes, diagnostic_status, pencil, skip_rcond, shared_operator, stencil, factorizations, skip_residual, &
+      projection)
     type(displacement_qnm_setup), intent(inout), target :: setup
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
@@ -400,10 +608,11 @@ contains
     logical, intent(in), optional :: skip_rcond, skip_residual
     type(displacement_qnm_operator), intent(in), target, optional :: shared_operator
     type(displacement_qnm_stencil), intent(inout), target, optional :: stencil
+    type(displacement_projection), intent(in), optional :: projection
     integer, intent(out), optional :: factorizations
     type(stationary_point) :: point
     complex(wp), allocatable :: matter(:,:,:,:,:), solutions(:,:), u_values(:,:,:,:), S(:,:)
-    complex(wp), allocatable :: vector(:), rhs(:,:)
+    complex(wp), allocatable :: vector(:), rhs(:,:), projection_matrix(:,:)
     real(wp), allocatable :: matrix(:,:)
     type(displacement_qnm_stencil), target :: local_work
     type(displacement_qnm_stencil), pointer :: work
@@ -411,12 +620,13 @@ contains
     integer, allocatable, target :: local_first(:)
     integer, pointer :: block_first(:)
     complex(wp) :: lambda, phase_lambda, frame(6,4,4,10), h(4,4), chi
-    complex(wp) :: stress(4,4), components(10), energy, momentum(2), delta_omega, u_point(10)
     complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp)
-    real(wp) :: eight_pi, nan, residual, local_rcond, local_isolation, density_weight, rr, re_part, im_part
+    complex(wp) :: u_point(10)
+    complex(wp) :: projection_column(setup%nt)
+    real(wp) :: nan, residual, local_rcond, local_isolation, density_weight, rr, re_part, im_part
     real(wp) :: b_test(setup%nt), dj_test(setup%nt)
-    integer :: n_s, n_mu, nt, n, i, j, k, kk, jj, index, band, n_factorizations
-    logical :: drop_metric, coefficient_path, finite
+    integer :: n_s, n_mu, nt, n, i, j, k, jj, index, band, n_factorizations
+    logical :: drop_metric, coefficient_path, finite, affine
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
     if (present(factorizations)) factorizations = 0
@@ -444,7 +654,7 @@ contains
     if (present(incoming_phase)) then
       if (incoming_phase) phase_lambda = -lambda
     end if
-    eight_pi = 8._wp*acos(-1._wp)
+    affine = present(projection) .and. .not. drop_metric .and. phase_lambda == lambda
     n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt
     n = qnm_unknown_index(n_mu, setup%powers, 10, n_s, n_mu)
     allocate(solutions(n,nt))
@@ -457,27 +667,16 @@ contains
       coefficient_path = setup%coefficient_form
       if (present(incoming_phase)) coefficient_path = coefficient_path .and. .not. incoming_phase
       if (.not. coefficient_path) then
-        call displacement_matter_block(setup, lambda, incoming_phase, matter, status)
+        call displacement_matter_block(setup, matter, status)
         if (status /= NEUTRAL_OK) return
       end if
       allocate(rhs(n,nt))
-      rhs = 0._wp
-      do j = 1, n_mu
-        do i = 2, n_s-1
-          if (.not. setup%fluid(i,j)) cycle
-          call grid_point(i, j)
-          chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, phase_lambda)
-          do jj = 1, nt
-            call displacement_point(point, setup%maps(i,j), lambda, setup%xi(:,i,j,jj), zero_h, density_weight, &
-              status, stress, fixed_rotation=setup%fixed_rotation)
-            if (status /= NEUTRAL_OK) return
-            call helicity_components(setup%grid%r(i), setup%grid%mu(j), eight_pi*stress/chi, components)
-            do kk = 1, 10
-              rhs(qnm_unknown_index(n_mu, setup%powers, kk, i, j),jj) = components(kk)
-            end do
-          end do
-        end do
-      end do
+      if (affine) then
+        call apply_displacement_grid_phase(setup, projection, lambda, rhs)
+      else
+        call displacement_grid_rhs(setup, lambda, rhs, status, phase_lambda)
+        if (status /= NEUTRAL_OK) return
+      end if
       if (present(shared_operator)) then
         block_first => shared_operator%block_first
       else
@@ -513,47 +712,56 @@ contains
       if (status /= NEUTRAL_OK) return
       if (.not. present(stencil)) deallocate(work%rows)
       call move_alloc(rhs, solutions)
-      allocate(u_values(n_s,n_mu,10,nt))
-      u_values = 0._wp
-      do k = 1, 10
-        do j = 1, n_mu
-          do i = 1, n_s
-            index = qnm_unknown_index(n_mu, setup%powers, k, i, j)
-            if (index > 0) u_values(i,j,k,:) = solutions(index,:)
+      if (.not. affine) then
+        allocate(u_values(n_s,n_mu,10,nt))
+        u_values = 0._wp
+        do k = 1, 10
+          do j = 1, n_mu
+            do i = 1, n_s
+              index = qnm_unknown_index(n_mu, setup%powers, k, i, j)
+              if (index > 0) u_values(i,j,k,:) = solutions(index,:)
+            end do
           end do
         end do
-      end do
+      end if
     end if
     ! Weak form of rows 5:6 against the trials, weight beta: psi^A lambda delta q_A + b (delta E + j delta Omega)
     ! + dj delta Omega, b = -(row-3 displacement part)/n, dj = -(row-4 displacement part) (energy form of
     ! axisymmetric_neutral_mod.f90:298-299, :474-475); the boundary term carries beta = 0 at the surface.
     allocate(S(nt,nt))
-    S = 0._wp
-    do j = 1, n_mu
-      do i = 1, n_s
-        call quadrature_point(i, j)
-        associate(maps => setup%quad_maps(i,j))
-          b_test = -matmul(maps%displacement(1,:), setup%quad_xi(:,i,j,:))/maps%n
-          dj_test = -matmul(maps%displacement(2,:), setup%quad_xi(:,i,j,:))
-          do jj = 1, nt
-            h = 0._wp
-            if (.not. drop_metric) then
-              do k = 1, 10
-                call interp(setup%grid%s, real(u_values(:,j,k,jj), wp), n_s, setup%x(i,j), re_part)
-                call interp(setup%grid%s, aimag(u_values(:,j,k,jj)), n_s, setup%x(i,j), im_part)
-                h = h+cmplx(re_part, im_part, wp)*frame(1,:,:,k)
-              end do
-              h = chi*h
-            end if
-            call displacement_point(point, maps, lambda, setup%quad_xi(:,i,j,jj), h, 1._wp, status, &
-              energy=energy, momentum=momentum, delta_omega=delta_omega, fixed_rotation=setup%fixed_rotation)
-            if (status /= NEUTRAL_OK) return
-            S(:,jj) = S(:,jj)+setup%weight(i,j)*(setup%quad_xi(1,i,j,:)*momentum(1)+ &
-              setup%quad_xi(2,i,j,:)*momentum(2)+b_test*(energy+maps%j*delta_omega)+dj_test*delta_omega)
-          end do
-        end associate
+    if (affine) then
+      allocate(projection_matrix(nt,projection%last_column))
+      call displacement_projection_matrix(setup, projection, lambda, projection_matrix)
+      S = projection%d0+lambda**2*setup%gram
+      call zgemm('N', 'N', nt, nt, projection%last_column, (1._wp, 0._wp), projection_matrix, nt, &
+        solutions, n, (1._wp, 0._wp), S, nt)
+    else
+      S = 0._wp
+      do j = 1, n_mu
+        do i = 1, n_s
+          call quadrature_point(i, j)
+          associate(maps => setup%quad_maps(i,j))
+            b_test = -matmul(maps%displacement(1,:), setup%quad_xi(:,i,j,:))/maps%n
+            dj_test = -matmul(maps%displacement(2,:), setup%quad_xi(:,i,j,:))
+            do jj = 1, nt
+              h = 0._wp
+              if (.not. drop_metric) then
+                do k = 1, 10
+                  call interp(setup%grid%s, real(u_values(:,j,k,jj), wp), n_s, setup%x(i,j), re_part)
+                  call interp(setup%grid%s, aimag(u_values(:,j,k,jj)), n_s, setup%x(i,j), im_part)
+                  h = h+cmplx(re_part, im_part, wp)*frame(1,:,:,k)
+                end do
+                h = chi*h
+              end if
+              call displacement_projection_column(setup, i, j, point, lambda, setup%quad_xi(:,i,j,jj), h, &
+                b_test, dj_test, projection_column, status)
+              if (status /= NEUTRAL_OK) return
+              S(:,jj) = S(:,jj)+projection_column
+            end do
+          end associate
+        end do
       end do
-    end do
+    end if
     allocate(vector(nt))
     call smallest_qnm_eigenvalue(S, setup%gram, value, vector, local_isolation, status)
     ! The spherical Cowling pencil has a definite kinetic Gram and a real spectrum at real omega.
@@ -609,12 +817,7 @@ contains
     ! Geometry and state at quadrature node (i,j), with chi and the helicity frame there.
     subroutine quadrature_point(i, j)
       integer, intent(in) :: i, j
-      real(wp) :: norm_u
-
-      rr = setup%grid%r_e*setup%x(i,j)/(1._wp-setup%x(i,j))
-      call prepare_point_geometry(rr, setup%grid%mu(j), setup%q(:,:,i,j), point)
-      call circular_velocity(point%g, point%dg, setup%Omega, norm_u, point%u, point%uc, point%grad_log_ut)
-      point%e = setup%quad_maps(i,j)%e; point%p = setup%quad_maps(i,j)%p
+      call displacement_quadrature_point(setup, i, j, point, rr)
       if (drop_metric) return
       chi = outgoing_factor(setup%x(i,j), setup%grid%r_e, setup%mass, phase_lambda)
       call helicity_frame_jets(rr, setup%grid%mu(j), frame)
@@ -928,6 +1131,7 @@ contains
         if (allocated(state%operator)) deallocate(state%operator)
         if (allocated(state%selected%setup)) deallocate(state%selected%setup)
         if (allocated(state%selected%ray_basis)) deallocate(state%selected%ray_basis)
+        if (allocated(state%selected%projection)) deallocate(state%selected%projection)
         allocate(state%operator)
         if (present(trial_count)) allocate(state%floor_trials(trial_count))
       end if
@@ -945,6 +1149,7 @@ contains
         if (trial_slot < 1 .or. trial_slot > size(state%floor_trials)) return
         call move_alloc(state%floor_trials(trial_slot)%setup, state%selected%setup)
         call move_alloc(state%floor_trials(trial_slot)%ray_basis, state%selected%ray_basis)
+        call move_alloc(state%floor_trials(trial_slot)%projection, state%selected%projection)
         deallocate(state%floor_trials)
         if (.not. allocated(state%selected%ray_basis)) return
         gram = state%selected%setup%gram
@@ -960,6 +1165,10 @@ contains
       call prepare_displacement_qnm(state%n_s, state%n_mu, orders(1), orders(2), trial%setup, &
         surface_source_weight=state%surface_source_weight, coefficient_form=.true., shared_operator=state%operator)
       status = trial%setup%status
+      if (status /= NEUTRAL_OK) return
+      if (allocated(trial%projection)) deallocate(trial%projection)
+      allocate(trial%projection)
+      call prepare_displacement_projection(trial%setup, trial%projection, status)
       if (status /= NEUTRAL_OK) return
       ! Trial profiles on the pole and equator, from the centre through the surface of each ray.
       allocate(trial%ray_basis(state%n_s,trial%setup%nt,2))
@@ -999,6 +1208,7 @@ contains
         if (.not. allocated(state%floor_trials)) return
         if (slot > size(state%floor_trials)) return
         if (.not. allocated(state%floor_trials(slot)%setup)) return
+        if (.not. allocated(state%floor_trials(slot)%projection)) return
         if (allocated(state%stencil)) then
           if (state%stencil%omega /= omega) deallocate(state%stencil)
         end if
@@ -1008,11 +1218,13 @@ contains
         end if
         call evaluate_displacement_qnm(state%floor_trials(slot)%setup, omega, value, status, pencil=pencil, &
           skip_rcond=skip_rcond, shared_operator=state%operator, stencil=state%stencil, factorizations=factorizations, &
-          skip_residual=.true.)
+          skip_residual=.true., projection=state%floor_trials(slot)%projection)
       else
         if (.not. allocated(state%selected%setup)) return
+        if (.not. allocated(state%selected%projection)) return
         call evaluate_displacement_qnm(state%selected%setup, omega, value, status, pencil=pencil, &
-          skip_rcond=skip_rcond, shared_operator=state%operator, factorizations=factorizations, skip_residual=.true.)
+          skip_rcond=skip_rcond, shared_operator=state%operator, factorizations=factorizations, skip_residual=.true., &
+          projection=state%selected%projection)
       end if
     end select
   end subroutine evaluate_survey_trial

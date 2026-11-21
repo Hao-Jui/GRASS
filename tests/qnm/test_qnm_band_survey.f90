@@ -13,7 +13,8 @@ program test_qnm_band_survey
   use qnm_mode_mod, only: survey_qnm_band, qnm_survey_settings, qnm_survey_result, barycentric_spectrum
   use lapack_interfaces_mod, only: zggev
   use displacement_qnm_mod, only: displacement_qnm_survey_state, prepare_survey_trial, evaluate_survey_trial, &
-    survey_node_counts, displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, solve_displacement_qnm
+    survey_node_counts, displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, &
+    evaluate_displacement_qnm, solve_displacement_qnm
   use test_utils, only: assert_true, test_summary
   implicit none
 
@@ -86,6 +87,7 @@ program test_qnm_band_survey
   call assert_true('first admissible trial needs no floor in this band', all(result%selected_set == [8, 0]) .and. &
     result%floor_evaluations == 0 .and. size(result%floor_attempts) == 0 .and. &
     all(result%floors == 0._wp) .and. all(result%ray_floors == 0._wp))
+  if (result%status == NEUTRAL_OK) call check_affine_projection()
   expected = 2._wp*acos(-1._wp)*time_unit*shooting_hz
   if (size(result%roots) == size(expected)) then
     do j = 1, size(expected)
@@ -308,6 +310,25 @@ program test_qnm_band_survey
   call test_summary('qnm_band_survey')
 
 contains
+
+  subroutine check_affine_projection()
+    type(displacement_qnm_setup) :: pointwise
+    complex(wp), allocatable :: affine_pencil(:,:), pointwise_pencil(:,:)
+    complex(wp), parameter :: omega = (3.6456_wp, 1.e-4_wp)
+    complex(wp) :: value
+    integer :: affine_status, pointwise_status
+    real(wp) :: gap
+
+    call prepare_displacement_qnm(SDIV, n_mu, result%selected_set(1), result%selected_set(2), pointwise, &
+      coefficient_form=.true.)
+    call evaluate_displacement_qnm(pointwise, omega, value, pointwise_status, pencil=pointwise_pencil)
+    call evaluate_survey_trial(state, omega, value, affine_pencil, affine_status)
+    gap = huge(1._wp)
+    if (affine_status == NEUTRAL_OK .and. pointwise_status == NEUTRAL_OK) then
+      gap = sqrt(sum(abs(affine_pencil-pointwise_pencil)**2)/sum(abs(pointwise_pencil)**2))
+    end if
+    call assert_true('affine and pointwise survey pencils agree', gap <= 1.e-12_wp)
+  end subroutine check_affine_projection
 
   subroutine prepare_probe(state, orders, gram, condition, status, trial_slot, trial_count)
     class(*), intent(inout), target :: state

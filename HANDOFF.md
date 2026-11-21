@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-21 — m=0 survey: matter block once + precomputed affine RHS/projection landed; certification reuse dropped
+
+Lane Codex sol high, brief `~/.celephais/briefs/brief_qnm_cert_projection_sol_20261121.md`, record
+`records/qnm/qnm_cert_projection.md` (its header states what is landed).
+- Landed (lane `8757f37` + `3808211`, `displacement_qnm_mod.f90`): `displacement_matter_block` takes the frame
+  from `helicity_frame_jets` and is assembled once ([M] A0, A1, A2 identical, gap 0); B = X_grid^-1 (B0 + lambda
+  B1), D = D0 + lambda^2 G, C = (C0 + lambda C1) X_quad I_quad cached per trial set in `prepare_survey_trial`,
+  one ZGEMM per evaluation ([M] S gap <= 3.7e-13, four frequencies, sphere and axis 0.80).
+- [M] dispatcher, back to back, 401x8, band 0.3-11.6, 1 thread, loaded host: axis 0.80 142.24 -> 102.38 s
+  (sample 53.4 -> 37.2, certification 81.3 -> 58.8, calls 49/58 -> 49/55, roots 32/0/0, max gap 9.40e-11 of
+  1e-10: marginal pass); unstable sphere + rays 59.72 -> 51.49 s (7/0/0, gap 1.36e-11). QNM CTests 12/12.
+  Lane G1 on four models with the unlanded step on top: 51/51 roots, nodes and refusal equal.
+- Dropped (owner): factorization reuse in certification (lane `6b5de59`, unreachable after worktree prune).
+  [M] all 38 reuse attempts at 401x8 fell back: refinement stalls at 4e-13..1.4e-12 against my 1e-13 bar (a
+  fresh solve reaches the same level), and the rigorous inverse-norm bound costs 1.43 s CPU, more than a fresh
+  factorization. With it axis 0.80 was 136.3 s, i.e. 34 s worse than without. Reopen only with a rule change:
+  condition estimate of the first check accepted for later checks 1e-8 away, residual bar tied to the fresh
+  residual; estimated gain ~20 s on axis 0.80 [P].
+- The external write-up's projection claim held per evaluation (0.33 s saved per call); its certification
+  strategy did not survive at 401x8. 60 s still unmet on axis 0.80 (102 s).
+- Not run: sphere and SLy_SRq walls on the landed tree alone; full suite; block-level wall at the production
+  equilibrium tolerance. Worktree `GRASS.wt/qnm_cert_proj` pruned with its build trees and scratch (2.2 GB deleted).
+
 ## 2026-11-21 — Deferred (owner): equilibrium tolerance for the block and the SLy_SRq extra pair
 
 Owner ruling: defer both; optimisation first. No code changed
