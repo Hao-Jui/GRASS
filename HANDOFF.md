@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-21 — Landed: complete Hermite survey + `surrogate` knob + QNM tests at MDIV 41 (`092ca49`); default LOEWNER (`5d1e87b`)
+
+- Lane `GRASS.wt/disp_derivative` (`2fcd462`, 16 commits on `b312a18`), 34 files checked out onto dev, no overlap with
+  dev changes. Contents: displacement S', S'' and Cowling split; confluent linearization replaces the real-axis scan
+  (`enumerate_hermite_model`, `confluent_spectrum`); certificate-derivative refits; guard-flagged windows resampled;
+  refusal -> callback-free rational stage; `surrogate` selects the route at every production survey entry
+  (`src/qnm/qnm_survey_route_mod.f90`); unstable stars keep the model's real-band roots and sample only the imaginary
+  rays; Wolfram identity `wolfram/verify_qnm_hermite_spectrum.wls` (dispatcher run 5/5 True, wrong tail 5/5 False).
+- [M] completeness Loewner vs native: SLy_SRq 6/0/0, axis 0.80 32/0/0, unstable 7/0/0, IL 11/15/12/17 found, 0 missed.
+- [M] survey wall Rational -> Loewner (single loaded runs): SLy 47.16 -> 39.17 s, axis 0.80 106.99 -> 84.52 s, unstable
+  56.06 -> 38.72 s (LU 61 -> 35), IL 67.15 / 82.79 / 69.17 / 81.50 -> 50.89 / 63.99 / 49.65 / 65.30 s. Spectrum wall on
+  axis 0.80 12.71 -> 3.33 s.
+- [M] QNM tests MDIV 21 -> 41 (ten rows, two manual inputs; manufactured MDIV 5 grids kept): largest pin move ~1e-5
+  relative; derived `ci_re_bar` moved 8.3 %, `im_floor` 10.7 % (re-derived by recorded rule); walls unchanged; no root
+  lost or gained. SLy_SRq m = 0 Lorenz F error vs OscillationTub 6.327e-4 -> 6.092e-4 (MDIV is not the cause).
+- Default flipped to SURROGATE_LOEWNER in both panels (owner ruling: after Loewner finds the known roots); every
+  survey CTest selects its route explicitly, so no pin moves with the flip. Full suite: running.
+- Records `records/qnm/{qnm_hermite_roots,qnm_survey_routes,qnm_test_mdiv41,m0_displacement_derivative}.md`.
+
+
 ## 2026-11-21 — Verdict: no product weights for rho / omega; remaining angular error is the masked source, below the radial error
 
 - rho basis P_2n and omega basis sin(theta) P1_{2n-1} = -(1-mu^2) dP_{2n-1}/dmu are polynomial in mu; Gauss-Lobatto on
