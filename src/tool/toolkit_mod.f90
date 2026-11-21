@@ -220,6 +220,27 @@ contains
     yb = num / den
   end subroutine interp
 
+  ! Weights of interp at xb on the nodes first, first+1, ... of xp, read by applying interp to unit columns near
+  ! the target. A one-node margin on either side covers either choice of nearest point at a midpoint.
+  pure subroutine interp_stencil(xp, xb, first, weights)
+    real(wp), intent(in) :: xp(:), xb
+    integer, intent(out) :: first
+    real(wp), intent(out) :: weights(:)
+    real(wp) :: basis(size(xp))
+    integer :: nearest, offset, node
+
+    nearest = minloc(abs(xb-xp), dim=1)
+    first = max(1, min(size(xp)-2*n_order, nearest-n_order-2))
+    weights = 0._wp
+    basis = 0._wp
+    do offset = 1, min(size(weights), size(xp)-first+1)
+      node = first+offset-1
+      basis(node) = 1._wp
+      call interp(xp, basis, size(xp), xb, weights(offset))
+      basis(node) = 0._wp
+    end do
+  end subroutine interp_stencil
+
   pure subroutine interp_dual(xp, yp, np, xb, yb)
     use ad_mod, only: dual, dual_const, operator(+), operator(-), operator(*), operator(/)
     integer, intent(in)     :: np

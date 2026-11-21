@@ -112,6 +112,7 @@ program test_potential_qnm
       ray_node_count(minloc(setup%grid%mu, dim=1)), ray_node_count(maxloc(setup%grid%mu, dim=1))
     call assert_true('reduced-system residual', result%reduced_residual <= residual_bar)
     if (trim(mode) == 'root') call pole_proximity()
+    if (trim(mode) == 'ci') call route_check(result%omega)
     if (trim(mode) == 'ci') call refusals()
   case ('mirror')
     call mirror()
@@ -154,6 +155,30 @@ contains
     call prepare_potential_qnm(m, n_s, n_mu, j_max, k_max, setup)
     call assert_true('setup accepted', setup%status == NEUTRAL_OK)
   end subroutine prepare
+
+  ! Coefficient form against the pointwise route (forced by the lagrangian_ratio request) at four frequencies
+  ! around omega: relative Frobenius gap of the pencil, statuses and admission margins.
+  subroutine route_check(omega)
+    complex(wp), intent(in) :: omega
+    complex(wp), parameter :: factors(4) = [(1._wp, 0._wp), (1.01_wp, 0.002_wp), (0.97_wp, 0._wp), (1.05_wp, -0.01_wp)]
+    complex(wp), allocatable :: s_form(:,:), s_point(:,:)
+    complex(wp) :: value
+    real(wp) :: margin_form, margin_point, ratio, gap
+    integer :: k, status_form, status_point
+    call assert_true('coefficient form held', setup%coefficient_form)
+    do k = 1, 4
+      call evaluate_potential_qnm(setup, omega*factors(k), value, status_form, pencil=s_form, margin=margin_form)
+      call evaluate_potential_qnm(setup, omega*factors(k), value, status_point, pencil=s_point, margin=margin_point, &
+        lagrangian_ratio=ratio)
+      gap = huge(1._wp)
+      if (status_form == NEUTRAL_OK .and. status_point == NEUTRAL_OK) &
+        gap = sqrt(sum(abs(s_form-s_point)**2)/sum(abs(s_point)**2))
+      write(*,'(A,2ES12.4,A,ES10.2,A,ES10.2)') 'PQNM_FORM omega ', omega*factors(k), '  pencil gap ', gap, &
+        '  margin difference ', abs(margin_form-margin_point)
+      call assert_true('coefficient form reproduces the pencil', gap <= 1.e-12_wp)
+      call assert_true('both routes give one admission margin', abs(margin_form-margin_point) <= 1.e-14_wp*margin_point)
+    end do
+  end subroutine route_check
 
   ! Kelvin estimate -> Cowling root (first dip of |mu| on real omega in [0.5, 2] Kelvin, then Muller) -> scan of
   ! the full problem on real omega in [scan_low, scan_high] omega_C (extended once at an end) -> seed.
@@ -850,6 +875,7 @@ contains
       gap_im, '  bars ', ci_re_bar, ci_im_bar
     call assert_true('Re omega against the 401 x 8 root', gap_re <= ci_re_bar)
     call assert_true('Im omega against the 401 x 8 root', gap_im <= ci_im_bar)
+    call route_check(result%omega)
     call evaluate_potential_qnm(setup, cmplx(-1.9_wp*setup%Omega, 0._wp, wp), value, status, margin=band_margin)
     call refusal('real omega inside the excluded band (rotating)', status, value)
     call assert_true('band frequency refused by admission', .not. ieee_is_finite(band_margin))

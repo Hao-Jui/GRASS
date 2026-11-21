@@ -527,14 +527,25 @@ contains
     end if
   end subroutine apply_block_inverse
 
-  subroutine field_jets(f, Dr, Drr, Dt, Dtt, jets, first_order_only)
+  ! radial_reach: Dr and Drr vanish beyond |i-ii| > radial_reach (prepare_stationary_grid), so the radial products
+  ! run over the band only.
+  subroutine field_jets(f, Dr, Drr, Dt, Dtt, jets, first_order_only, radial_reach)
     real(wp), intent(in) :: f(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:)
     real(wp), allocatable, intent(out) :: jets(:,:,:)
     logical, intent(in), optional :: first_order_only
+    integer, intent(in), optional :: radial_reach
+    integer :: i, lo, hi
 
     allocate(jets(6,size(f,1),size(f,2)))
     jets(1,:,:) = f
-    jets(2,:,:) = matmul(Dr, f)
+    if (present(radial_reach)) then
+      do i = 1, size(f,1)
+        lo = max(1, i-radial_reach); hi = min(size(f,1), i+radial_reach)
+        jets(2,i,:) = matmul(Dr(i,lo:hi), f(lo:hi,:))
+      end do
+    else
+      jets(2,:,:) = matmul(Dr, f)
+    end if
     jets(3,:,:) = matmul(f, transpose(Dt))
     if (present(first_order_only)) then
       if (first_order_only) then
@@ -542,8 +553,16 @@ contains
         return
       end if
     end if
-    jets(4,:,:) = matmul(Drr, f)
-    jets(5,:,:) = matmul(Dr, jets(3,:,:))
+    if (present(radial_reach)) then
+      do i = 1, size(f,1)
+        lo = max(1, i-radial_reach); hi = min(size(f,1), i+radial_reach)
+        jets(4,i,:) = matmul(Drr(i,lo:hi), f(lo:hi,:))
+        jets(5,i,:) = matmul(Dr(i,lo:hi), jets(3,lo:hi,:))
+      end do
+    else
+      jets(4,:,:) = matmul(Drr, f)
+      jets(5,:,:) = matmul(Dr, jets(3,:,:))
+    end if
     jets(6,:,:) = matmul(f, transpose(Dtt))
   end subroutine field_jets
 end module perturbation_grid_mod

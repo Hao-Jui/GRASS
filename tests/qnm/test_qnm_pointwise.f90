@@ -22,6 +22,7 @@ program test_qnm_pointwise
   call check_admission()
   call check_parity()
   call check_refusals()
+  call check_projectors()
   call test_summary('qnm_pointwise')
 
 contains
@@ -301,6 +302,69 @@ contains
     call assert_true('window point refused by admission', status == NEUTRAL_DEGENERATE)
     call assert_true('refused point has no finite Q', all(ieee_is_nan(real(point%inverse,wp))))
   end subroutine check_admission
+
+  ! Gate 8: partial fractions of the coded Q (poles and projectors of prepare_potential_point) reproduce Q at
+  ! admitted complex and real s, sum to q, and are orthogonal projectors (P_j g P_k = delta_jk P_k) to rounding,
+  ! since r = v/2 holds to rounding only; Omega = 0 without dragging has the one pole q at s = 0.
+  subroutine check_projectors()
+    type(potential_point) :: point
+    real(wp) :: q(4,6), r, mu, Omega, poles(3), kappa, scale, gap(4), real_s(2)
+    complex(wp) :: projectors(4,4,3), lambdas(4), model(4,4), upper(4,4)
+    integer :: background, il, j, k, a, poles_found, status
+
+    r = 1.3_wp; mu = 0.37_wp
+    do background = 1, 2
+      call sample_potentials(r, acos(mu), q)
+      Omega = 0.21_wp
+      if (background == 2) then
+        q(4,:) = 0._wp; Omega = 0._wp
+      end if
+      call prepare_potential_point(r, mu, q, Omega, 2, (0.13_wp, 0.41_wp), 0.02_wp, 0.001_wp, 0.1_wp, point, status, &
+        poles, projectors, poles_found)
+      call assert_true('projector point accepted', status == NEUTRAL_OK)
+      call assert_true('pole count (3 rotating, 1 static)', poles_found == merge(3, 1, background == 1))
+      kappa = sqrt(point%kappa2)
+      real_s = [1.5_wp, -2._wp]*max(kappa, 0.1_wp)
+      lambdas(1:2) = [(0.13_wp, 0.41_wp), (-0.21_wp, 1.7_wp)]
+      lambdas(3:4) = ii*(real_s/point%geometry%u(1)-2._wp*Omega)
+      gap(1) = 0._wp
+      do il = 1, 4
+        call prepare_potential_point(r, mu, q, Omega, 2, lambdas(il), 0.02_wp, 0.001_wp, 0.1_wp, point, status, &
+          poles, projectors, poles_found)
+        call assert_true('projector lambda admitted', status == NEUTRAL_OK)
+        model = 0._wp
+        do k = 1, poles_found
+          model = model+projectors(:,:,k)/(point%s-poles(k))
+        end do
+        gap(1) = max(gap(1), maxval(abs(model-point%inverse))/maxval(abs(point%inverse)))
+      end do
+      do a = 1, 4
+        upper(:,a) = point%geometry%gi(:,a)+point%geometry%u*point%geometry%u(a)
+      end do
+      gap(2) = maxval(abs(sum(projectors(:,:,1:poles_found), dim=3)-upper))/maxval(abs(upper))
+      scale = maxval(abs(projectors(:,:,1:poles_found)))
+      gap(3) = 0._wp
+      do j = 1, poles_found
+        do k = 1, poles_found
+          model = matmul(projectors(:,:,j), matmul(point%geometry%g, projectors(:,:,k)))
+          if (j == k) model = model-projectors(:,:,k)
+          gap(3) = max(gap(3), maxval(abs(model))/scale)
+        end do
+      end do
+      gap(4) = 0._wp
+      if (poles_found == 3) gap(4) = abs(poles(2)**2-point%kappa2)/point%kappa2
+      write(*,'(A,I0,A,I0,A,4ES10.2)') '  gate 8 background ', background, ' poles ', poles_found, &
+        ' gaps Q, sum, P g P, sigma^2-kappa^2 ', gap
+      call assert_true('sum_k P_k/(s-sigma_k) = Q', gap(1) <= identity_bar)
+      call assert_true('sum_k P_k = q', gap(2) <= identity_bar)
+      call assert_true('P_j g P_k = delta_jk P_k', gap(3) <= identity_bar)
+      call assert_true('poles at the admission kappa to rounding', gap(4) <= identity_bar)
+    end do
+    call sample_potentials(r, acos(mu), q)
+    call prepare_potential_point(r, mu, q, 0.21_wp, 2, cmplx(0._wp, -0.42_wp, wp), 0.02_wp, 0.001_wp, 0.1_wp, point, &
+      status, poles, projectors, poles_found)
+    call assert_true('corotation refused with projectors returned', status == NEUTRAL_DEGENERATE .and. poles_found == 3)
+  end subroutine check_projectors
 
   ! Gate 6 (G-PAR): reflection theta -> pi-theta of the point and of every jet. Predicted, sector
   ! epsilon = -1: a tensor component changes by epsilon reflect(a)reflect(b)..., Q^ab and kappa^2,

@@ -9,7 +9,7 @@ module displacement_qnm_mod
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_LINEAR_FAILURE
   use lapack_interfaces_mod, only: dgesvd, zgemm
-  use toolkit_mod, only: interp, n_order
+  use toolkit_mod, only: interp, interp_stencil, n_order
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
     angular_derivative_matrices, solve_block_system, block_row, block_sample_factor
@@ -452,28 +452,6 @@ contains
     end associate
   end subroutine displacement_projection_column
 
-  ! Read the weights of the existing interpolator by applying it to unit columns near the target.
-  ! A one-node margin on either side covers either choice of nearest point at a midpoint.
-  subroutine displacement_projection_stencil(setup, i, j, first, weights)
-    type(displacement_qnm_setup), intent(in) :: setup
-    integer, intent(in) :: i, j
-    integer, intent(out) :: first
-    real(wp), intent(out) :: weights(:)
-    real(wp) :: basis(setup%grid%n_s)
-    integer :: nearest, offset, node
-
-    nearest = minloc(abs(setup%x(i,j)-setup%grid%s), dim=1)
-    first = max(1, min(setup%grid%n_s-2*n_order, nearest-n_order-2))
-    weights = 0._wp
-    basis = 0._wp
-    do offset = 1, min(size(weights), setup%grid%n_s-first+1)
-      node = first+offset-1
-      basis(node) = 1._wp
-      call interp(setup%grid%s, basis, setup%grid%n_s, setup%x(i,j), weights(offset))
-      basis(node) = 0._wp
-    end do
-  end subroutine displacement_projection_stencil
-
   subroutine prepare_displacement_projection(setup, projection, status)
     type(displacement_qnm_setup), intent(in) :: setup
     type(displacement_projection), intent(out) :: projection
@@ -499,7 +477,7 @@ contains
     last = 1
     do j = 1, n_mu
       do i = 1, n_s
-        call displacement_projection_stencil(setup, i, j, first, projection%weights(:,i,j))
+        call interp_stencil(setup%grid%s, setup%x(i,j), first, projection%weights(:,i,j))
         projection%first(i,j) = first
         do k = 1, size(projection%weights,1)
           if (projection%weights(k,i,j) /= 0._wp) last = max(last, first+k-1)

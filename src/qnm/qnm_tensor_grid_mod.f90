@@ -162,9 +162,10 @@ contains
   ! block(k',k,t): helicity row k' of the reduced metric rows (dR-grad_(a C_b), no matter) for the unit
   ! jet t of u_k at a node of the grid; the rows are divided by chi. unit_jets(:,:,k,t) and
   ! unit_gradient(:,:,:,k,t) are the metric jets (jets of C over chi) and grad h of that unit jet.
-  ! skip_rows leaves block undefined and computes the metric gradient only if requested.
+  ! skip_rows leaves block undefined and computes the metric gradient only if requested. max_jet limits the unit
+  ! jets to t = 1..max_jet; the entries of the other jets in block, unit_jets and unit_gradient are left undefined.
   subroutine qnm_node_block(point, s, r_e, mass, lambda, m_mode, block, status, unit_jets, unit_gradient, &
-      incoming_phase, skip_rows)
+      incoming_phase, skip_rows, max_jet)
     type(stationary_point), intent(in) :: point
     real(wp), intent(in) :: s, r_e, mass
     complex(wp), intent(in) :: lambda
@@ -175,13 +176,16 @@ contains
     ! Wrong variant only: the incoming factor exp(+lambda phi) replaces the outgoing one.
     logical, intent(in), optional :: incoming_phase
     logical, intent(in), optional :: skip_rows
+    integer, intent(in), optional :: max_jet
     complex(wp) :: frame(6,4,4,10), transform(6,6), scalar(6,4,4), h(6,4,4), jets(6,10)
     complex(wp) :: rows(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4), metric_gradient(4,4,4)
     complex(wp) :: phase_lambda
     real(wp) :: r
-    integer :: k, t, d, pair
+    integer :: k, t, d, pair, last_jet
     logical :: compute_rows
 
+    last_jet = 6
+    if (present(max_jet)) last_jet = max_jet
     compute_rows = .true.
     if (present(skip_rows)) compute_rows = .not. skip_rows
     phase_lambda = lambda
@@ -193,7 +197,7 @@ contains
     call outgoing_phase(s, r_e, mass, phase_lambda, transform)
     status = NEUTRAL_OK
     do k = 1, 10
-      do t = 1, 6
+      do t = 1, last_jet
         scalar = 0._wp
         do d = 1, 4
           scalar(:,d,d) = transform(:,t)
@@ -253,8 +257,9 @@ contains
   ! and blocks the same entries go straight into the complex blocks of the block-tridiagonal partition
   ! block_first (qnm_radial_blocks) for solve_block_system: matrix is not allocated, row_scale is per complex
   ! row, and a nonzero entry outside the pattern or a partition not covering the unknowns is refused.
+  ! node_blocks_given: matter_block holds the complete node blocks (vacuum rows included), which are not evaluated.
   subroutine assemble_qnm_metric_band(grid, lambda, m_mode, mass, powers, matrix, row_scale, band, status, &
-      reduced_outer_rows, matter_block, incoming_phase, block_first, blocks)
+      reduced_outer_rows, matter_block, incoming_phase, block_first, blocks, node_blocks_given)
     type(qnm_grid), intent(inout) :: grid
     complex(wp), intent(in) :: lambda
     integer, intent(in) :: m_mode, powers(2,10)
@@ -267,13 +272,14 @@ contains
     logical, intent(in), optional :: incoming_phase
     integer, intent(in), optional :: block_first(:)
     type(block_row), allocatable, intent(out), optional :: blocks(:)
+    logical, intent(in), optional :: node_blocks_given
     type(stationary_point) :: point
     real(wp), allocatable :: Dt(:,:,:), Dtt(:,:,:), Dt0(:,:), Dtt0(:,:)
     integer, allocatable :: block_of(:)
     complex(wp) :: block(10,10,6), transform(6,6), phase_lambda
     real(wp) :: jet_map(6), same, delta
     integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i, nb, b
-    logical :: reduced_outer, to_blocks, outside, finite
+    logical :: reduced_outer, to_blocks, outside, finite, given
 
     status = NEUTRAL_BAD_INPUT
     to_blocks = present(block_first) .and. present(blocks)
@@ -291,6 +297,9 @@ contains
     if (present(matter_block)) then
       if (any(shape(matter_block) /= [10, 10, 6, n_s, n_mu])) return
     end if
+    given = .false.
+    if (present(node_blocks_given)) given = node_blocks_given
+    if (given .and. .not. present(matter_block)) return
     allocate(Dt(n_mu,n_mu,10), Dtt(n_mu,n_mu,10), Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu))
     do k = 1, 10
       call angular_derivative_matrices(grid, powers(1,k), powers(2,k), Dt0, Dtt0, Dt(:,:,k), Dtt(:,:,k))
@@ -346,11 +355,15 @@ contains
     end if
     do i = 2, last_i
       do j = 1, n_mu
-        call prepare_point_geometry(grid%r(i), grid%mu(j), grid%potentials(:,:,i,j), point)
-        call qnm_node_block(point, grid%s(i), grid%r_e, mass, lambda, m_mode, block, status, &
-          incoming_phase=incoming_phase)
-        if (status /= NEUTRAL_OK) return
-        if (present(matter_block)) block = block+matter_block(:,:,:,i,j)
+        if (given) then
+          block = matter_block(:,:,:,i,j)
+        else
+          call prepare_point_geometry(grid%r(i), grid%mu(j), grid%potentials(:,:,i,j), point)
+          call qnm_node_block(point, grid%s(i), grid%r_e, mass, lambda, m_mode, block, status, &
+            incoming_phase=incoming_phase)
+          if (status /= NEUTRAL_OK) return
+          if (present(matter_block)) block = block+matter_block(:,:,:,i,j)
+        end if
         status = NEUTRAL_BAD_INPUT
         do jj = 1, n_mu
           same = merge(1._wp, 0._wp, jj == j)

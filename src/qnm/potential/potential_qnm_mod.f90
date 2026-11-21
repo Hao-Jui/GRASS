@@ -5,12 +5,15 @@ module potential_qnm_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE
+  use toolkit_mod, only: interp_stencil, n_order
+  use stationary_metric_mod, only: stationary_point, prepare_point_geometry
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
     angular_derivative_matrices, solve_block_system, block_row
   use trial_functions_mod, only: make_trial_functions
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_components, outgoing_factor, &
-    qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_metric_band
+    qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_metric_band, quadratic_block_terms, &
+    quadratic_block_value
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, helicity_field_jets, metric_jets_from_units, &
     classify_qnm_root, sampled_qnm_roots, sampled_qnm_report
   use potential_closure_mod, only: potential_point, prepare_potential_point, evaluate_potential_closure
@@ -23,6 +26,11 @@ module potential_qnm_mod
 
   ! omega-independent data: grid, fluid state on the grid, trial jets, surface-fitted quadrature and Gram matrix.
   ! density_weight multiplies the density response at grid nodes (surface_cell_weights; 1 away from the surface).
+  ! With coefficient_form (prepare_potential_form): vacuum_terms, the vacuum node blocks A0 + l A1 + l^2 A2 packed as
+  ! one block row (600, n_s n_mu); per fluid grid node matter_terms(:,:,:,c,i,j) (unit jets t = 1..3) and
+  ! rhs_terms(:,:,c,i,j) (right-hand sides times chi), c = 1 constant, 1+k residue of pole grid_poles(k,i,j); per
+  ! quadrature node weak_terms(3,33,c,i,j) (term, flux_r, flux_theta of the unit u jets (t-1)*10+k and of the unit V
+  ! jets 31..33), c = 1 constant, 2 lambda, 2+k residue of quad_poles(k,i,j); interp_stencil weights of x(i,j).
   type potential_qnm_setup
     integer :: status = NEUTRAL_BAD_INPUT
     type(qnm_grid) :: grid
@@ -32,6 +40,13 @@ module potential_qnm_mod
     real(wp), allocatable :: e(:,:), p(:,:), cs2(:,:), trial_jets(:,:,:,:), density_weight(:,:)
     real(wp), allocatable :: x(:,:), q(:,:,:,:), qe(:,:), qp(:,:), qcs2(:,:), volume(:,:), quad_trials(:,:,:,:)
     real(wp), allocatable :: gram(:,:)
+    logical :: coefficient_form = .false.
+    integer :: poles = 0
+    real(wp) :: coefficient_gap = huge(1._wp)
+    integer, allocatable :: block_first(:), stencil_first(:,:)
+    type(block_row), allocatable :: vacuum_terms(:,:)
+    real(wp), allocatable :: grid_poles(:,:,:), quad_poles(:,:,:), stencil_weights(:,:,:)
+    complex(wp), allocatable :: matter_terms(:,:,:,:,:,:), rhs_terms(:,:,:,:,:), weak_terms(:,:,:,:,:)
   end type potential_qnm_setup
 
   type potential_qnm_result
@@ -49,8 +64,9 @@ contains
   ! (n_s = SDIV reaches SMAX), n_mu angular nodes, trials make_trial_functions(|m|, j_max, k_max).
   ! surface_source_weight (default 1/2) is the weight of the finite density-response jump at a fluid node aligned
   ! with the surface, as solve_static_tide (stationary_f_mode_mod.f90:413-419, :471-473); a surface between nodes
-  ! adds the cut cell of surface_cell_weights on each ray.
-  subroutine prepare_potential_qnm(m_mode, n_s, n_mu, j_max, k_max, setup, surface_source_weight)
+  ! adds the cut cell of surface_cell_weights on each ray. coefficient_form (default on) adds the exact coefficient
+  ! form of the metric evaluation (prepare_potential_form); its degree guard failing refuses the setup.
+  subroutine prepare_potential_qnm(m_mode, n_s, n_mu, j_max, k_max, setup, surface_source_weight, coefficient_form)
     use para_mod, only: SDIV, r_e, Omega_e, enthalpy_min, mass, G, C, KAPPA, active_theory, THEORY_GR, n_PT
     use eos_mod, only: pe_at_h, p_at_e_dual
     use ad_mod, only: dual, dual_var
@@ -58,6 +74,7 @@ contains
     integer, intent(in) :: m_mode, n_s, n_mu, j_max, k_max
     type(potential_qnm_setup), intent(out) :: setup
     real(wp), intent(in), optional :: surface_source_weight
+    logical, intent(in), optional :: coefficient_form
     type(dual) :: p_dual
     real(wp), allocatable :: trial(:,:,:), jets(:,:,:), Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:)
     real(wp) :: q(4,6), sn, norm_u, log_h
@@ -127,12 +144,18 @@ contains
     end do
     if (.not. all(ieee_is_finite(setup%gram)) .or. .not. all(ieee_is_finite(setup%trial_jets))) return
     setup%status = NEUTRAL_OK
+    if (present(coefficient_form)) then
+      if (.not. coefficient_form) return
+    end if
+    call prepare_potential_form(setup, status)
+    if (status /= NEUTRAL_OK) setup%status = status
   end subroutine prepare_potential_qnm
 
   ! mu(omega): smallest-modulus eigenvalue of the projected pencil (S(omega), G) at time factor lambda = i omega.
   ! cowling drops the metric perturbation (no matter block, no band solve); incoming_phase is the wrong variant.
   ! Refuses lambda = 0, non-finite omega and any fluid node failing rigid_admission, before assembly. pencil
-  ! returns S(omega) once its eigenvalue is found.
+  ! returns S(omega) once its eigenvalue is found. With the setup's coefficient form a metric evaluation with the
+  ! outgoing phase that does not ask for lagrangian_ratio takes evaluate_potential_form after the same admission.
   subroutine evaluate_potential_qnm(setup, omega, value, status, cowling, incoming_phase, coefficients, metric, &
       isolation, rcond, band_residual, reduced_residual, margin, lagrangian_ratio, pencil)
     type(potential_qnm_setup), intent(inout) :: setup
@@ -144,19 +167,18 @@ contains
     real(wp), intent(out), optional :: isolation, rcond, band_residual, reduced_residual, margin, lagrangian_ratio
     type(potential_point) :: point
     complex(wp), allocatable :: matter(:,:,:,:,:), solutions(:,:), u_jets(:,:,:,:,:), field(:,:,:,:), S(:,:)
-    complex(wp), allocatable :: vector(:), lagrangian(:,:,:), potential(:,:,:), rhs(:,:)
+    complex(wp), allocatable :: vector(:), lagrangian(:,:,:), potential(:,:,:), rhs(:,:), sources(:,:)
+    complex(wp), allocatable :: grid_s(:,:), quad_s(:,:)
     real(wp), allocatable :: matrix(:,:), row_scale(:)
     type(block_row), allocatable :: blocks(:)
     integer, allocatable :: block_first(:)
     complex(wp) :: lambda, phase_lambda, block(10,10,6), unit_jets(6,10,10,6), unit_gradient(4,4,4,10,6)
-    complex(wp) :: force(4), velocity(4), density, pressure, stress(4,4), flux(4), source(2), components(10)
+    complex(wp) :: force(4), velocity(4), density, pressure, stress(4,4), flux(4), source(2)
     complex(wp) :: jets(6,10), gradient(4,4,4), rows(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4)
     complex(wp) :: chi, u_point(6,10), v_jets(3), term
-    complex(wp), parameter :: zero_jets(6,10) = (0._wp, 0._wp), zero_gradient(4,4,4) = (0._wp, 0._wp)
-    complex(wp), parameter :: zero_potential(3) = (0._wp, 0._wp)
-    real(wp) :: eight_pi, nan, min_margin, residual, lagrangian_max, potential_max, local_rcond, local_isolation
+    real(wp) :: nan, min_margin, residual, lagrangian_max, potential_max, local_rcond, local_isolation
     integer :: n_s, n_mu, nt, n, i, j, k, t, kk, jj, b, band, factorizations
-    logical :: drop_metric
+    logical :: drop_metric, form_route
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
     value = cmplx(nan, nan, wp)
@@ -178,10 +200,12 @@ contains
     if (present(incoming_phase)) then
       if (incoming_phase) phase_lambda = -lambda
     end if
-    eight_pi = 8._wp*acos(-1._wp)
+    form_route = setup%coefficient_form .and. .not. drop_metric .and. .not. present(lagrangian_ratio) .and. &
+      phase_lambda == lambda
     n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt
     n = qnm_unknown_index(n_mu, setup%powers, 10, n_s, n_mu)
     ! Admission at every fluid grid and quadrature node before any assembly.
+    if (form_route) allocate(grid_s(n_s,n_mu), quad_s(n_s,n_mu))
     min_margin = huge(1._wp)
     do j = 1, n_mu
       do i = 1, n_s
@@ -189,20 +213,28 @@ contains
           call grid_point(i, j)
           if (status /= NEUTRAL_OK) return
           min_margin = min(min_margin, point%margin)
+          if (form_route) grid_s(i,j) = point%s
         end if
         if (setup%quad_fluid(i,j)) then
           call quadrature_point(i, j)
           if (status /= NEUTRAL_OK) return
           min_margin = min(min_margin, point%margin)
+          if (form_route) quad_s(i,j) = point%s
         end if
       end do
     end do
     if (present(margin)) margin = min_margin
+    if (form_route) then
+      call evaluate_potential_form(setup, lambda, grid_s, quad_s, S, solutions, status, rcond, band_residual)
+      if (status /= NEUTRAL_OK) return
+      call finish_evaluation()
+      return
+    end if
     allocate(solutions(n,nt))
     solutions = 0._wp
     if (.not. drop_metric) then
       ! Matter block (h part of the stress) and right-hand sides (V part), both over chi.
-      allocate(matter(10,10,6,n_s,n_mu), rhs(n,nt))
+      allocate(matter(10,10,6,n_s,n_mu), rhs(n,nt), sources(10,nt))
       matter = 0._wp; rhs = 0._wp
       do j = 1, n_mu
         do i = 2, n_s-1
@@ -212,23 +244,13 @@ contains
           call qnm_node_block(point%geometry, setup%grid%s(i), setup%grid%r_e, setup%mass, lambda, setup%m_mode, &
             block, status, unit_jets=unit_jets, unit_gradient=unit_gradient, incoming_phase=incoming_phase, skip_rows=.true.)
           if (status /= NEUTRAL_OK) return
-          do t = 1, 6
-            do k = 1, 10
-              call evaluate_potential_closure(point, unit_jets(:,:,k,t), unit_gradient(:,:,:,k,t), zero_potential, &
-                force, velocity, density, pressure, stress, flux, source, status)
-              if (status /= NEUTRAL_OK) return
-              call helicity_components(setup%grid%r(i), setup%grid%mu(j), -eight_pi*stress, matter(:,k,t,i,j))
-            end do
-          end do
           chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, phase_lambda)
+          call potential_node_sources(setup, i, j, point, unit_jets, unit_gradient, chi, matter(:,:,:,i,j), sources, &
+            status)
+          if (status /= NEUTRAL_OK) return
           do jj = 1, nt
-            v_jets = cmplx(setup%trial_jets(1:3,i,j,jj), 0._wp, wp)
-            call evaluate_potential_closure(point, zero_jets, zero_gradient, v_jets, force, velocity, density, &
-              pressure, stress, flux, source, status)
-            if (status /= NEUTRAL_OK) return
-            call helicity_components(setup%grid%r(i), setup%grid%mu(j), eight_pi*stress/chi, components)
             do kk = 1, 10
-              rhs(qnm_unknown_index(n_mu, setup%powers, kk, i, j),jj) = components(kk)
+              rhs(qnm_unknown_index(n_mu, setup%powers, kk, i, j),jj) = sources(kk,jj)
             end do
           end do
         end do
@@ -295,45 +317,44 @@ contains
         end do
       end do
     end do
-    allocate(vector(nt))
-    call smallest_qnm_eigenvalue(S, setup%gram, value, vector, local_isolation, status)
-    if (status /= NEUTRAL_OK) return
-    if (present(pencil)) pencil = S
-    if (present(isolation)) isolation = local_isolation
-    if (present(reduced_residual)) reduced_residual = norm2(abs(matmul(S, vector)))/ &
-      (sqrt(sum(abs(S)**2))*norm2(abs(vector)))
-    if (present(lagrangian_ratio)) then
-      lagrangian_max = 0._wp; potential_max = 0._wp
-      do j = 1, n_mu
-        do i = 1, n_s
-          lagrangian_max = max(lagrangian_max, abs(sum(lagrangian(i,j,:)*vector)))
-          potential_max = max(potential_max, abs(sum(potential(i,j,:)*vector)))
-        end do
-      end do
-      lagrangian_ratio = lagrangian_max/max(potential_max, tiny(1._wp))
-    end if
-    if (present(coefficients)) coefficients = vector
-    if (present(metric)) metric = matmul(solutions, vector)
-    status = NEUTRAL_OK
+    call finish_evaluation()
 
   contains
+
+    ! Eigenvalue of the pencil and the requested outputs (lagrangian_ratio from the pointwise quadrature only).
+    subroutine finish_evaluation()
+      allocate(vector(nt))
+      call smallest_qnm_eigenvalue(S, setup%gram, value, vector, local_isolation, status)
+      if (status /= NEUTRAL_OK) return
+      if (present(pencil)) pencil = S
+      if (present(isolation)) isolation = local_isolation
+      if (present(reduced_residual)) reduced_residual = norm2(abs(matmul(S, vector)))/ &
+        (sqrt(sum(abs(S)**2))*norm2(abs(vector)))
+      if (present(lagrangian_ratio)) then
+        lagrangian_max = 0._wp; potential_max = 0._wp
+        do j = 1, n_mu
+          do i = 1, n_s
+            lagrangian_max = max(lagrangian_max, abs(sum(lagrangian(i,j,:)*vector)))
+            potential_max = max(potential_max, abs(sum(potential(i,j,:)*vector)))
+          end do
+        end do
+        lagrangian_ratio = lagrangian_max/max(potential_max, tiny(1._wp))
+      end if
+      if (present(coefficients)) coefficients = vector
+      if (present(metric)) metric = matmul(solutions, vector)
+      status = NEUTRAL_OK
+    end subroutine finish_evaluation
 
     subroutine grid_point(i, j)
       integer, intent(in) :: i, j
 
-      call prepare_potential_point(setup%grid%r(i), setup%grid%mu(j), setup%grid%potentials(:,:,i,j), setup%Omega, &
-        setup%m_mode, lambda, setup%e(i,j), setup%p(i,j), setup%cs2(i,j), point, status)
-      ! Surface-cell weight of the finite density-response jump (surface_cell_weights; the aligned case is the
-      ! static-tide half weight, stationary_f_mode_mod.f90:471-473); the closure reads density_response only.
-      point%geometry%density_response = setup%density_weight(i,j)*point%geometry%density_response
+      call potential_grid_point(setup, i, j, lambda, point, status)
     end subroutine grid_point
 
     subroutine quadrature_point(i, j)
       integer, intent(in) :: i, j
 
-      call prepare_potential_point(setup%grid%r_e*setup%x(i,j)/(1._wp-setup%x(i,j)), setup%grid%mu(j), &
-        setup%q(:,:,i,j), setup%Omega, setup%m_mode, lambda, setup%qe(i,j), setup%qp(i,j), setup%qcs2(i,j), point, &
-        status)
+      call potential_quadrature_point(setup, i, j, lambda, point, status)
     end subroutine quadrature_point
 
     subroutine interpolate_complex(values, x, result)
@@ -348,6 +369,440 @@ contains
       result = cmplx(re_part, im_part, wp)
     end subroutine interpolate_complex
   end subroutine evaluate_potential_qnm
+
+  ! Potential point at fluid grid node (i,j) with the surface-cell weight of the finite density-response jump
+  ! (surface_cell_weights; the aligned case is the static-tide half weight, stationary_f_mode_mod.f90:471-473); the
+  ! closure reads density_response only. poles, projectors and pole_count as in prepare_potential_point.
+  subroutine potential_grid_point(setup, i, j, lambda, point, status, poles, projectors, pole_count)
+    type(potential_qnm_setup), intent(in) :: setup
+    integer, intent(in) :: i, j
+    complex(wp), intent(in) :: lambda
+    type(potential_point), intent(out) :: point
+    integer, intent(out) :: status
+    real(wp), intent(out), optional :: poles(3)
+    complex(wp), intent(out), optional :: projectors(4,4,3)
+    integer, intent(out), optional :: pole_count
+
+    call prepare_potential_point(setup%grid%r(i), setup%grid%mu(j), setup%grid%potentials(:,:,i,j), setup%Omega, &
+      setup%m_mode, lambda, setup%e(i,j), setup%p(i,j), setup%cs2(i,j), point, status, poles, projectors, pole_count)
+    point%geometry%density_response = setup%density_weight(i,j)*point%geometry%density_response
+  end subroutine potential_grid_point
+
+  ! Potential point at quadrature node (i,j).
+  subroutine potential_quadrature_point(setup, i, j, lambda, point, status, poles, projectors, pole_count)
+    type(potential_qnm_setup), intent(in) :: setup
+    integer, intent(in) :: i, j
+    complex(wp), intent(in) :: lambda
+    type(potential_point), intent(out) :: point
+    integer, intent(out) :: status
+    real(wp), intent(out), optional :: poles(3)
+    complex(wp), intent(out), optional :: projectors(4,4,3)
+    integer, intent(out), optional :: pole_count
+
+    call prepare_potential_point(setup%grid%r_e*setup%x(i,j)/(1._wp-setup%x(i,j)), setup%grid%mu(j), &
+      setup%q(:,:,i,j), setup%Omega, setup%m_mode, lambda, setup%qe(i,j), setup%qp(i,j), setup%qcs2(i,j), point, &
+      status, poles, projectors, pole_count)
+  end subroutine potential_quadrature_point
+
+  ! Matter block (h part of the stress, layout of qnm_node_block's block) and V part of the right-hand sides over
+  ! chi (sources(:,trial)) at fluid grid node (i,j), from the unit metric jets and gradients of qnm_node_block.
+  subroutine potential_node_sources(setup, i, j, point, unit_jets, unit_gradient, chi, matter, sources, status)
+    type(potential_qnm_setup), intent(in) :: setup
+    integer, intent(in) :: i, j
+    type(potential_point), intent(in) :: point
+    complex(wp), intent(in) :: unit_jets(6,10,10,6), unit_gradient(4,4,4,10,6), chi
+    complex(wp), intent(out) :: matter(10,10,6), sources(:,:)
+    integer, intent(out) :: status
+    complex(wp), parameter :: zero_jets(6,10) = (0._wp, 0._wp), zero_gradient(4,4,4) = (0._wp, 0._wp)
+    complex(wp), parameter :: zero_potential(3) = (0._wp, 0._wp)
+    complex(wp) :: force(4), velocity(4), density, pressure, stress(4,4), flux(4), source(2), v_jets(3)
+    real(wp) :: eight_pi
+    integer :: k, t, jj
+
+    eight_pi = 8._wp*acos(-1._wp)
+    do t = 1, 6
+      do k = 1, 10
+        call evaluate_potential_closure(point, unit_jets(:,:,k,t), unit_gradient(:,:,:,k,t), zero_potential, &
+          force, velocity, density, pressure, stress, flux, source, status)
+        if (status /= NEUTRAL_OK) return
+        call helicity_components(setup%grid%r(i), setup%grid%mu(j), -eight_pi*stress, matter(:,k,t))
+      end do
+    end do
+    do jj = 1, setup%nt
+      v_jets = cmplx(setup%trial_jets(1:3,i,j,jj), 0._wp, wp)
+      call evaluate_potential_closure(point, zero_jets, zero_gradient, v_jets, force, velocity, density, &
+        pressure, stress, flux, source, status)
+      if (status /= NEUTRAL_OK) return
+      call helicity_components(setup%grid%r(i), setup%grid%mu(j), eight_pi*stress/chi, sources(:,jj))
+    end do
+  end subroutine potential_node_sources
+
+  ! Weak-form integrand of R30 at a quadrature point from the metric jets (chi included), their gradient and the
+  ! V jets: term = lambda F_t + i m F_phi + source(1) + source(2) and the flux F = H Q W. The pointwise quadrature of
+  ! evaluate_potential_qnm keeps the same lines in place: moved here they change its rounding.
+  subroutine potential_weak_terms(point, jets, gradient, v_jets, term, flux, status)
+    type(potential_point), intent(in) :: point
+    complex(wp), intent(in) :: jets(6,10), gradient(4,4,4), v_jets(3)
+    complex(wp), intent(out) :: term, flux(4)
+    integer, intent(out) :: status
+    complex(wp) :: force(4), velocity(4), density, pressure, stress(4,4), source(2)
+
+    call evaluate_potential_closure(point, jets, gradient, v_jets, force, velocity, density, pressure, stress, &
+      flux, source, status)
+    if (status /= NEUTRAL_OK) return
+    term = point%lambda*flux(1)+ii*real(point%m_mode, wp)*flux(4)+source(1)+source(2)
+  end subroutine potential_weak_terms
+
+  ! Exact coefficient form of the metric evaluation (records/qnm/il_phase1.md). Vacuum node blocks A0 + l A1 + l^2 A2
+  ! by quadratic_block_terms on the node blocks packed as one block row, each unit jet sampled by its degree in
+  ! lambda (t = 4..6 constant, t = 2, 3 linear, t = 1 quadratic; the held-out sample is complete); at every fluid
+  ! grid node the matter block and the right-hand sides times chi, at every quadrature node the weak-form maps of
+  ! the unit u jets t = 1..3 and of the unit V jets, each as polynomial part + sum_k residue_k/(s-pole_k). A residue
+  ! is the map at the pole frequency with Q = P_k minus the same with Q = 0 (the closure is affine in Q); the
+  ! polynomial part (constant, plus lambda for the weak-form maps) comes from s = i c and -i c, c = max(1, kappa),
+  ! and must reproduce the map at s = 2 i c (and the constant ones at -i c) to 1e-12 of its largest entry at every
+  ! node; coefficient_gap is the largest gap, vacuum guard included. Refused (NEUTRAL_DEGENERATE) above it or
+  ! without the pole form at a node.
+  subroutine prepare_potential_form(setup, status)
+    type(potential_qnm_setup), intent(inout) :: setup
+    integer, intent(out) :: status
+    complex(wp), parameter :: probe = (1._wp, 0._wp), one = (1._wp, 0._wp), zero_inverse(4,4) = (0._wp, 0._wp)
+    complex(wp), parameter :: zero_jets(6,10) = (0._wp, 0._wp), zero_gradient(4,4,4) = (0._wp, 0._wp)
+    complex(wp), parameter :: zero_potential(3) = (0._wp, 0._wp)
+    complex(wp), parameter :: sample_s(3) = [(0._wp, 1._wp), (0._wp, -1._wp), (0._wp, 2._wp)]
+    type(potential_point) :: point, sample
+    complex(wp), allocatable :: sources(:,:), free_sources(:,:), vacuum_one(:,:), vacuum_minus(:,:)
+    complex(wp) :: projectors(4,4,3), lambda, lambdas(3), block(10,10,6), unit_jets(6,10,10,6)
+    complex(wp) :: unit_gradient(4,4,4,10,6), matter(10,10,6), free_matter(10,10,6), units(6,10,30)
+    complex(wp) :: gradients(4,4,4,30), maps(3,33), free_maps(3,33), residues(3,33,3), poly(3,33,3), slope(3,33)
+    real(wp) :: poles(3), c, scale(2), gap
+    integer :: n_s, n_mu, nt, i, j, np, pole_count
+
+    status = NEUTRAL_BAD_INPUT
+    setup%coefficient_form = .false.
+    n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt
+    call qnm_radial_blocks(n_s, n_mu, setup%powers, setup%block_first)
+    call quadratic_block_terms(vacuum_nodes, setup%vacuum_terms, gap, status)
+    if (status /= NEUTRAL_OK) return
+    allocate(setup%grid_poles(3,n_s,n_mu), setup%quad_poles(3,n_s,n_mu), setup%matter_terms(10,10,3,4,n_s,n_mu), &
+      setup%rhs_terms(10,nt,4,n_s,n_mu), setup%weak_terms(3,33,5,n_s,n_mu), setup%stencil_first(n_s,n_mu), &
+      setup%stencil_weights(2*n_order+3,n_s,n_mu), sources(10,nt), free_sources(10,nt))
+    setup%grid_poles = 0._wp; setup%quad_poles = 0._wp; setup%matter_terms = 0._wp; setup%rhs_terms = 0._wp
+    setup%weak_terms = 0._wp; setup%stencil_first = 1; setup%stencil_weights = 0._wp
+    np = -1
+    do j = 1, n_mu
+      do i = 2, n_s-1
+        if (.not. setup%fluid(i,j)) cycle
+        call grid_node(i, j)
+        if (status /= NEUTRAL_OK) return
+      end do
+    end do
+    do j = 1, n_mu
+      do i = 1, n_s
+        if (.not. setup%quad_fluid(i,j)) cycle
+        call quadrature_node(i, j)
+        if (status /= NEUTRAL_OK) return
+        call interp_stencil(setup%grid%s, setup%x(i,j), setup%stencil_first(i,j), setup%stencil_weights(:,i,j))
+      end do
+    end do
+    setup%poles = max(np, 0)
+    setup%coefficient_gap = gap
+    status = NEUTRAL_DEGENERATE
+    if (np < 1 .or. .not. (gap <= 1.e-12_wp)) return
+    setup%coefficient_form = .true.
+    status = NEUTRAL_OK
+
+  contains
+
+    ! Node blocks of the vacuum rows at lambda at the nodes of the assembly (i = 2..n_s-1), column i+(j-1) n_s,
+    ! rows 1:100, 101:300, 301:600 the unit jets t = 1, 2..3, 4..6. After lambda = 1 the samples of
+    ! quadratic_block_terms at lambda = -1 and 2 evaluate t <= 3 and t = 1 only: t = 4..6 repeat lambda = 1 and
+    ! t = 2, 3 at lambda = 2 are the line through lambda = 1, -1.
+    subroutine vacuum_nodes(lambda, blocks, status)
+      complex(wp), intent(in) :: lambda
+      type(block_row), allocatable, intent(out) :: blocks(:)
+      integer, intent(out) :: status
+      type(stationary_point) :: geometry
+      complex(wp) :: node_block(10,10,6)
+      integer :: i, j, max_jet
+
+      max_jet = 6
+      if (lambda == (-1._wp, 0._wp) .and. allocated(vacuum_one)) max_jet = 3
+      if (lambda == (2._wp, 0._wp) .and. allocated(vacuum_minus)) max_jet = 1
+      allocate(blocks(1))
+      allocate(blocks(1)%diagonal(600,n_s*n_mu))
+      blocks(1)%diagonal = 0._wp
+      status = NEUTRAL_OK
+      do j = 1, n_mu
+        do i = 2, n_s-1
+          call prepare_point_geometry(setup%grid%r(i), setup%grid%mu(j), setup%grid%potentials(:,:,i,j), geometry)
+          call qnm_node_block(geometry, setup%grid%s(i), setup%grid%r_e, setup%mass, lambda, setup%m_mode, &
+            node_block, status, max_jet=max_jet)
+          if (status /= NEUTRAL_OK) return
+          blocks(1)%diagonal(1:100*max_jet,i+(j-1)*n_s) = reshape(node_block(:,:,1:max_jet), [100*max_jet])
+        end do
+      end do
+      select case (max_jet)
+      case (3)
+        blocks(1)%diagonal(301:600,:) = vacuum_one(301:600,:)
+        vacuum_minus = blocks(1)%diagonal
+      case (1)
+        blocks(1)%diagonal(101:300,:) = 1.5_wp*vacuum_one(101:300,:)-0.5_wp*vacuum_minus(101:300,:)
+        blocks(1)%diagonal(301:600,:) = vacuum_one(301:600,:)
+        deallocate(vacuum_one, vacuum_minus)
+      case default
+        if (lambda == (1._wp, 0._wp)) vacuum_one = blocks(1)%diagonal
+      end select
+    end subroutine vacuum_nodes
+
+    ! Poles and projectors at a node (probe lambda = 1 is admitted at every node); the pole count is uniform.
+    subroutine node_poles(found)
+      integer, intent(in) :: found
+
+      status = NEUTRAL_DEGENERATE
+      if (found == 0) return
+      if (np < 0) np = found
+      if (found /= np) return
+      c = max(1._wp, sqrt(point%kappa2))
+      status = NEUTRAL_OK
+    end subroutine node_poles
+
+    complex(wp) function node_lambda(s)
+      complex(wp), intent(in) :: s
+
+      node_lambda = ii*s/point%geometry%u(1)-ii*real(setup%m_mode, wp)*setup%Omega
+    end function node_lambda
+
+    subroutine grid_node(i, j)
+      integer, intent(in) :: i, j
+      integer :: k, x
+
+      call potential_grid_point(setup, i, j, probe, point, status, poles, projectors, pole_count)
+      if (status /= NEUTRAL_OK) return
+      call node_poles(pole_count)
+      if (status /= NEUTRAL_OK) return
+      setup%grid_poles(:,i,j) = poles
+      do k = 1, np
+        lambda = node_lambda(cmplx(poles(k), 0._wp, wp))
+        call matter_units(point, i, lambda)
+        if (status /= NEUTRAL_OK) return
+        sample = point
+        sample%lambda = lambda; sample%s = poles(k); sample%inverse = projectors(:,:,k)
+        call potential_node_sources(setup, i, j, sample, unit_jets, unit_gradient, one, matter, sources, status)
+        if (status /= NEUTRAL_OK) return
+        sample%inverse = zero_inverse
+        call potential_node_sources(setup, i, j, sample, unit_jets, unit_gradient, one, free_matter, free_sources, &
+          status)
+        if (status /= NEUTRAL_OK) return
+        setup%matter_terms(:,:,:,1+k,i,j) = matter(:,:,1:3)-free_matter(:,:,1:3)
+        setup%rhs_terms(:,:,1+k,i,j) = sources-free_sources
+      end do
+      do x = 1, 3
+        lambda = node_lambda(c*sample_s(x))
+        call potential_grid_point(setup, i, j, lambda, sample, status)
+        if (status /= NEUTRAL_OK) return
+        call matter_units(sample, i, lambda)
+        if (status /= NEUTRAL_OK) return
+        call potential_node_sources(setup, i, j, sample, unit_jets, unit_gradient, one, matter, sources, status)
+        if (status /= NEUTRAL_OK) return
+        scale = [maxval(abs(matter(:,:,1:3))), maxval(abs(sources))]
+        do k = 1, np
+          matter(:,:,1:3) = matter(:,:,1:3)-setup%matter_terms(:,:,:,1+k,i,j)/(sample%s-poles(k))
+          sources = sources-setup%rhs_terms(:,:,1+k,i,j)/(sample%s-poles(k))
+        end do
+        if (x == 1) then
+          setup%matter_terms(:,:,:,1,i,j) = matter(:,:,1:3)
+          setup%rhs_terms(:,:,1,i,j) = sources
+        else
+          gap = max(gap, maxval(abs(matter(:,:,1:3)-setup%matter_terms(:,:,:,1,i,j)))/max(scale(1), tiny(1._wp)), &
+            maxval(abs(sources-setup%rhs_terms(:,:,1,i,j)))/max(scale(2), tiny(1._wp)))
+        end if
+      end do
+    end subroutine grid_node
+
+    ! Unit metric jets and gradients t = 1..3 at grid node i; t = 4..6 carry no matter (second jets only).
+    subroutine matter_units(at, i, lambda)
+      type(potential_point), intent(in) :: at
+      integer, intent(in) :: i
+      complex(wp), intent(in) :: lambda
+
+      call qnm_node_block(at%geometry, setup%grid%s(i), setup%grid%r_e, setup%mass, lambda, setup%m_mode, block, &
+        status, unit_jets=unit_jets, unit_gradient=unit_gradient, skip_rows=.true., max_jet=3)
+      unit_jets(:,:,:,4:6) = 0._wp; unit_gradient(:,:,:,:,4:6) = 0._wp
+    end subroutine matter_units
+
+    subroutine quadrature_node(i, j)
+      integer, intent(in) :: i, j
+      integer :: k, x
+
+      call potential_quadrature_point(setup, i, j, probe, point, status, poles, projectors, pole_count)
+      if (status /= NEUTRAL_OK) return
+      call node_poles(pole_count)
+      if (status /= NEUTRAL_OK) return
+      setup%quad_poles(:,i,j) = poles
+      do k = 1, np
+        lambda = node_lambda(cmplx(poles(k), 0._wp, wp))
+        call unit_rows(point, i, j, lambda)
+        if (status /= NEUTRAL_OK) return
+        sample = point
+        sample%lambda = lambda; sample%s = poles(k); sample%inverse = projectors(:,:,k)
+        call weak_maps(sample, maps)
+        if (status /= NEUTRAL_OK) return
+        sample%inverse = zero_inverse
+        call weak_maps(sample, free_maps)
+        if (status /= NEUTRAL_OK) return
+        residues(:,:,k) = maps-free_maps
+      end do
+      do x = 1, 3
+        lambdas(x) = node_lambda(c*sample_s(x))
+        call potential_quadrature_point(setup, i, j, lambdas(x), sample, status)
+        if (status /= NEUTRAL_OK) return
+        call unit_rows(sample, i, j, lambdas(x))
+        if (status /= NEUTRAL_OK) return
+        call weak_maps(sample, maps)
+        if (status /= NEUTRAL_OK) return
+        scale(1) = maxval(abs(maps))
+        do k = 1, np
+          maps = maps-residues(:,:,k)/(sample%s-poles(k))
+        end do
+        poly(:,:,x) = maps
+      end do
+      slope = (poly(:,:,2)-poly(:,:,1))/(lambdas(2)-lambdas(1))
+      setup%weak_terms(:,:,1,i,j) = poly(:,:,1)-slope*lambdas(1)
+      setup%weak_terms(:,:,2,i,j) = slope
+      setup%weak_terms(:,:,3:2+np,i,j) = residues(:,:,1:np)
+      gap = max(gap, maxval(abs(poly(:,:,1)+slope*(lambdas(3)-lambdas(1))-poly(:,:,3)))/max(scale(1), tiny(1._wp)))
+    end subroutine quadrature_node
+
+    ! Metric jets (t = 1..3, second jets dropped as in the pointwise quadrature) and gradients of the unit u jets.
+    subroutine unit_rows(at, i, j, lambda)
+      type(potential_point), intent(in) :: at
+      integer, intent(in) :: i, j
+      complex(wp), intent(in) :: lambda
+      complex(wp) :: rows(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4)
+      integer :: k, t
+
+      call qnm_node_block(at%geometry, setup%x(i,j), setup%grid%r_e, setup%mass, lambda, setup%m_mode, block, &
+        status, unit_jets=unit_jets, skip_rows=.true., max_jet=3)
+      if (status /= NEUTRAL_OK) return
+      do t = 1, 3
+        do k = 1, 10
+          units(:,:,(t-1)*10+k) = unit_jets(:,:,k,t)
+          units(4:6,:,(t-1)*10+k) = 0._wp
+          call evaluate_qnm_metric_rows(at%geometry, lambda, setup%m_mode, units(:,:,(t-1)*10+k), rows, ricci, &
+            lorenz, lorenz_gradient, gradients(:,:,:,(t-1)*10+k), status, gradient_only=.true.)
+          if (status /= NEUTRAL_OK) return
+        end do
+      end do
+    end subroutine unit_rows
+
+    ! (term, flux_r, flux_theta) of the 30 unit u jets of unit_rows and of the 3 unit V jets.
+    subroutine weak_maps(at, outputs)
+      type(potential_point), intent(in) :: at
+      complex(wp), intent(out) :: outputs(3,33)
+      complex(wp) :: term, flux(4), v_jets(3)
+      integer :: o, b
+
+      do o = 1, 30
+        call potential_weak_terms(at, units(:,:,o), gradients(:,:,:,o), zero_potential, term, flux, status)
+        if (status /= NEUTRAL_OK) return
+        outputs(:,o) = [term, flux(2), flux(3)]
+      end do
+      do b = 1, 3
+        v_jets = 0._wp; v_jets(b) = 1._wp
+        call potential_weak_terms(at, zero_jets, zero_gradient, v_jets, term, flux, status)
+        if (status /= NEUTRAL_OK) return
+        outputs(:,30+b) = [term, flux(2), flux(3)]
+      end do
+    end subroutine weak_maps
+  end subroutine prepare_potential_form
+
+  ! S(lambda) and the metric solutions of the coefficient form for an admitted lambda (outgoing phase); grid_s and
+  ! quad_s are the node values of s from the admission of evaluate_potential_qnm.
+  subroutine evaluate_potential_form(setup, lambda, grid_s, quad_s, S, solutions, status, rcond, band_residual)
+    type(potential_qnm_setup), intent(inout) :: setup
+    complex(wp), intent(in) :: lambda, grid_s(:,:), quad_s(:,:)
+    complex(wp), allocatable, intent(out) :: S(:,:), solutions(:,:)
+    integer, intent(out) :: status
+    real(wp), intent(out), optional :: rcond, band_residual
+    type(block_row), allocatable :: vacuum(:), blocks(:)
+    complex(wp), allocatable :: nodes(:,:,:,:,:), u_jets(:,:,:,:,:), field(:,:,:,:), y(:,:), outputs(:,:)
+    complex(wp), allocatable :: sources(:,:)
+    real(wp), allocatable :: matrix(:,:), row_scale(:)
+    complex(wp) :: f(3), chi, maps(3,33)
+    real(wp) :: residual, local_rcond
+    integer :: n_s, n_mu, nt, n, np, i, j, k, t, jj, first, last, row, band, factorizations
+
+    status = NEUTRAL_BAD_INPUT
+    n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt; np = setup%poles
+    n = qnm_unknown_index(n_mu, setup%powers, 10, n_s, n_mu)
+    ! Node blocks: vacuum rows at lambda plus the matter block; right-hand sides (rhs chi)/chi.
+    call quadratic_block_value(setup%vacuum_terms, lambda, vacuum)
+    nodes = reshape(vacuum(1)%diagonal, [10, 10, 6, n_s, n_mu])
+    deallocate(vacuum)
+    allocate(solutions(n,nt), sources(10,nt))
+    solutions = 0._wp
+    do j = 1, n_mu
+      do i = 2, n_s-1
+        if (.not. setup%fluid(i,j)) cycle
+        f(1:np) = 1._wp/(grid_s(i,j)-setup%grid_poles(1:np,i,j))
+        if (.not. all(ieee_is_finite(real(f(1:np), wp))) .or. .not. all(ieee_is_finite(aimag(f(1:np))))) return
+        nodes(:,:,1:3,i,j) = nodes(:,:,1:3,i,j)+setup%matter_terms(:,:,:,1,i,j)
+        sources = setup%rhs_terms(:,:,1,i,j)
+        do k = 1, np
+          nodes(:,:,1:3,i,j) = nodes(:,:,1:3,i,j)+f(k)*setup%matter_terms(:,:,:,1+k,i,j)
+          sources = sources+f(k)*setup%rhs_terms(:,:,1+k,i,j)
+        end do
+        chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, lambda)
+        row = qnm_unknown_index(n_mu, setup%powers, 1, i, j)
+        solutions(row:row+9,:) = sources/chi
+      end do
+    end do
+    call assemble_qnm_metric_band(setup%grid, lambda, setup%m_mode, setup%mass, setup%powers, matrix, row_scale, &
+      band, status, matter_block=nodes, block_first=setup%block_first, blocks=blocks, node_blocks_given=.true.)
+    if (status /= NEUTRAL_OK) return
+    deallocate(nodes)
+    call solve_block_system(blocks, setup%block_first, row_scale, solutions, residual, status, factorizations, &
+      local_rcond, skip_rcond=.not. present(rcond), skip_residual=.not. present(band_residual))
+    if (present(rcond)) rcond = local_rcond
+    if (present(band_residual)) band_residual = residual
+    if (status /= NEUTRAL_OK) return
+    deallocate(blocks)
+    ! Projection: value, d_r, d_theta of the ten u_k interpolated with the stored weights, mapped per node.
+    allocate(u_jets(6,n_s,n_mu,10,nt), y(30,nt), outputs(3,nt), S(nt,nt))
+    do jj = 1, nt
+      call helicity_field_jets(setup%grid, setup%powers, solutions(:,jj), field, first_order_only=.true., &
+        radial_reach=setup%grid%radial_reach)
+      u_jets(:,:,:,:,jj) = field
+    end do
+    S = 0._wp
+    do j = 1, n_mu
+      do i = 1, n_s
+        if (.not. setup%quad_fluid(i,j)) cycle
+        f(1:np) = 1._wp/(quad_s(i,j)-setup%quad_poles(1:np,i,j))
+        if (.not. all(ieee_is_finite(real(f(1:np), wp))) .or. .not. all(ieee_is_finite(aimag(f(1:np))))) return
+        maps = setup%weak_terms(:,:,1,i,j)+lambda*setup%weak_terms(:,:,2,i,j)
+        do k = 1, np
+          maps = maps+f(k)*setup%weak_terms(:,:,2+k,i,j)
+        end do
+        first = setup%stencil_first(i,j); last = min(n_s, first+size(setup%stencil_weights,1)-1)
+        do jj = 1, nt
+          do t = 1, 3
+            do k = 1, 10
+              y((t-1)*10+k,jj) = sum(setup%stencil_weights(1:last-first+1,i,j)*u_jets(t,first:last,j,k,jj))
+            end do
+          end do
+        end do
+        chi = outgoing_factor(setup%x(i,j), setup%grid%r_e, setup%mass, lambda)
+        outputs = chi*matmul(maps(:,1:30), y)+matmul(maps(:,31:33), setup%quad_trials(:,i,j,:))
+        do jj = 1, nt
+          S(:,jj) = S(:,jj)+setup%volume(i,j)*(setup%quad_trials(1,i,j,:)*outputs(1,jj)- &
+            setup%quad_trials(2,i,j,:)*outputs(2,jj)-setup%quad_trials(3,i,j,:)*outputs(3,jj))
+        end do
+      end do
+    end do
+    status = NEUTRAL_OK
+  end subroutine evaluate_potential_form
 
   ! Muller root of mu(omega) from three starting points (qnm_mode_mod), then the diagnostics at the root:
   ! eigenvector, metric solution, residuals, admission margin, Delta p/H and the Lorenz and TT ratios. sampled

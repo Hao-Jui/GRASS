@@ -28,19 +28,30 @@ contains
 
   ! Background point, rest-space inverse Q^ab (IL24) and admission. velocity_gradient(a,b) =
   ! grad_b u_a; vorticity IL22 and rotation_vector IL23 with epsilon^{t r theta phi} = +1/sqrt(-g).
-  subroutine prepare_potential_point(r, mu, potentials, Omega, m_mode, lambda, e, p, cs2, point, status)
+  ! poles, projectors and pole_count (pass all three) give the exact partial fractions of the coded inverse,
+  ! Q = sum_k projectors(:,:,k)/(s-poles(k)), independent of lambda and returned also when lambda is refused:
+  ! with N(s) = s^2 q-2 v r^T-i s X (the numerator below) and det = s(s^2-c), c = 2 r.v, the poles are 0, +-sqrt(c)
+  ! and the residues N(0)/(-c), N(+-sqrt(c))/(2c); one pole (q at s = 0) when v = r = 0. pole_count = 0: no such form.
+  subroutine prepare_potential_point(r, mu, potentials, Omega, m_mode, lambda, e, p, cs2, point, status, poles, &
+      projectors, pole_count)
     real(wp), intent(in) :: r, mu, potentials(4,6), Omega, e, p, cs2
     integer, intent(in) :: m_mode
     complex(wp), intent(in) :: lambda
     type(potential_point), intent(out) :: point
     integer, intent(out) :: status
+    real(wp), intent(out), optional :: poles(3)
+    complex(wp), intent(out), optional :: projectors(4,4,3)
+    integer, intent(out), optional :: pole_count
     real(wp) :: norm_u, partial_u(4,4), root, varpi, unit_phi(4), unit_phi_low(4), rest_epsilon(4,4)
-    real(wp) :: vorticity_low(4), rotation_low(4), restricted(4,4), rotation_dot, nan, sign
+    real(wp) :: vorticity_low(4), rotation_low(4), restricted(4,4), rotation_dot, nan, sign, pole, linear_term
     integer :: a, b, c, d
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
     point%inverse = cmplx(nan, nan, wp)
     point%determinant = cmplx(nan, nan, wp)
+    if (present(pole_count)) then
+      pole_count = 0; poles = nan; projectors = cmplx(nan, nan, wp)
+    end if
     status = NEUTRAL_BAD_INPUT
     if (.not. all(ieee_is_finite(potentials))) return
     if (.not. all(ieee_is_finite([r, mu, Omega, e, p, cs2, real(lambda,wp), aimag(lambda)]))) return
@@ -89,6 +100,26 @@ contains
       rotation_low = matmul(geo%g, point%rotation_vector)
       point%kappa2 = dot_product(point%vorticity, vorticity_low)
       rotation_dot = dot_product(point%rotation_vector, vorticity_low)
+      if (present(pole_count)) then
+        if (all(point%vorticity == 0._wp) .and. all(point%rotation_vector == 0._wp)) then
+          pole_count = 1
+          poles = 0._wp; projectors = 0._wp
+          projectors(:,:,1) = restricted
+        else if (rotation_dot > 0._wp) then
+          pole_count = 3
+          pole = sqrt(2._wp*rotation_dot)
+          poles = [0._wp, pole, -pole]
+          do a = 1, 4
+            do b = 1, 4
+              linear_term = unit_phi(a)*sum(rest_epsilon(b,:)*vorticity_low)- &
+                2._wp*unit_phi(b)*sum(rest_epsilon(a,:)*rotation_low)
+              projectors(a,b,1) = point%vorticity(a)*point%rotation_vector(b)/rotation_dot
+              projectors(a,b,2) = 0.5_wp*(restricted(a,b)-projectors(a,b,1)-ii*linear_term/pole)
+              projectors(a,b,3) = 0.5_wp*(restricted(a,b)-projectors(a,b,1)+ii*linear_term/pole)
+            end do
+          end do
+        end if
+      end if
       call rigid_admission(point%s, point%kappa2, status, point%margin)
       if (status /= NEUTRAL_OK) return
       associate(s => point%s)

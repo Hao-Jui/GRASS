@@ -1,5 +1,41 @@
 # Development handoff
 
+## 2026-11-21 — IL phase 1 LANDED: exact coefficient form of the IL metric evaluation, default on; 401x8 evaluation 3.1 -> 1.0 s, setup 3.8-4.5 s, certifying route unchanged bit for bit
+
+Squash of lane commits a94e3c1, ea91c30, e48e6ab, a43553f, 7667a50 (Opus lane, worktree `GRASS.wt/il_phase1`, base
+`5d1411e`; staged src and tests identical to the lane tip). Record `records/qnm/il_phase1.md`; brief and rulings
+`~/.celephais/briefs/brief_il_phase1_opus_20261121.md`.
+- Built: `prepare_potential_point` returns poles and projectors of Q (closed form, optional outputs; poles at
+  +-sqrt(2 rotation_dot), since rotation_vector = vorticity/2 holds only to rounding); `prepare_potential_form`
+  (vacuum node blocks A0, A1, A2 through the existing `quadratic_block_terms`, sampled by lambda degree of each
+  unit jet; matter, rhs and weak-form maps as constant (+lambda) + residues, residue = closure at the pole with
+  Q -> P_k; degree guard 1e-12 refuses the setup); `evaluate_potential_form`; `interp_stencil` moved to
+  `toolkit_mod` and shared with the m=0 closure; `field_jets(radial_reach=)`; `assemble_qnm_metric_band` with the
+  vacuum node block skippable. Route: form for metric evaluations, pointwise for Cowling, incoming phase,
+  `lagrangian_ratio`, hence for every root's final evaluation.
+- [M] lane, 401x8, 1 thread, loaded host, base -> new: evaluation 2.99-3.23 -> 1.05-1.25 s (nonrotating),
+  3.01-3.33 -> 1.01-1.03 s (axis 0.84), 3.11-3.13 -> 0.99-1.05 s (axis 0.88 m=-2); split operator+rhs 1.25 -> 0.20,
+  factor+solve 0.8 -> 0.8, projection 1.07 -> 0.04 s; seeded root solver wall 20.74 -> 9.42 s and 20.43 -> 9.58 s
+  (2 iterations both; a third of the new wall is the pointwise final evaluation); setup 3.79 s nonrotating, 4.47 s
+  rotating (vacuum 2.3 s); peak RSS 0.46 -> 0.68 GB.
+- [M] lane gates: pointwise pencil byte-identical to `5d1411e` at the 12 phase-0 points; form vs pointwise pencil
+  2.3e-16..8.9e-16 on five models, 3.1e-13 and 1.1e-13 at 1e-5 off the real axis beside the band; refusals and
+  margins identical; roots move <= 2e-14; tests/qnm 14/14; m=0 and static-tide sentinels identical to base.
+  Degree claim checked on every node of four backgrounds (jets 4..6 lambda-independent bitwise, 2-3 linear, 1
+  quadratic to 3.2e-15).
+- [M] dispatcher, own scratch build of the lane tip against the phase-0 build: evaluation 3.02-3.31 -> 0.99-1.02 s
+  (three models), setup 3.79 / 4.51 s, smallest eigenvalue equal to 1.7e-12 (nonrotating), 6e-14, 1e-13 relative;
+  `test_potential_qnm` 21 passed (16.7 -> 12.4 s), `test_potential_qnm_rotating` 34 passed (9.7 -> 10.2 s: at CI
+  size one root does not repay the setup).
+- Deviations ruled: setup bar raised to 8 s at acceptance (my 3 s prediction left out the vacuum Ricci work),
+  measured 4.5 s after the degree-aware step (target 5 s: marginal pass). The pointwise weak-form lines could not
+  be shared without moving last bits of the certifying route, so the one-line `term` exists twice
+  (`potential_weak_terms` and the pointwise loop): accepted to keep the certifying bytes; cause (FMA suspected)
+  not established.
+- Cumulative against the pre-phase-0 tree, 401x8: evaluation 5.6 -> 1.0 s; seeded root about 34 -> 9.5 s.
+- Not run: full suite; MPA1 rows; Makefile route. Worktree scratch (70 MB) deleted with the worktree.
+- Next: phase 2 (exact derivative, Newton driver, one setup for both signs of m).
+
 ## 2026-11-21 — IL phase 1 (coefficient form) dispatched: Opus lane, acceptance turn running
 
 Brief `~/.celephais/briefs/brief_il_phase1_opus_20261121.md`, detached worktree `/Users/horay/ptmp/GRASS.wt/il_phase1`
