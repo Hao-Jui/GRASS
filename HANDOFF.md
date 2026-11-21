@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-21 — Full suite on the static-tide landing: 55/55
+
+- [M] `git archive` of dev at `3ea0619` (includes the `surrogate` panel lines `b312a18`, so the CI schema compiles),
+  CI panel, Release, 1 thread, serialized: 55/55 passed, 376.21 s, peak RSS 1.80 GB (shared lock; not a clean
+  timing). Suite build tree deleted. Worktree `GRASS.wt/static_tide` kept for the running k2 offset audit.
+
+
 ## 2026-11-21 — Surrogate fix (lane turn 6): Loewner now finds every known root; not landed yet
 
 - Lane tree `GRASS.wt/disp_derivative` at `99b34d4` (7 commits on `35e0414`). Step 0: all misses (SLy 3.512257 -
