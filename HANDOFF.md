@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-21 — IL phases: status after the funded sequence; phase 4 items NOT triggered (conditions unmet); open decision on the certifying evaluation
+
+Landed today on dev: phase 0 `5d1411e`, phase 1 `5115c27`, phase 2 `9183322`, phase 3a `0eaf78f`; phase 3b measured
+NO-GO `d449c95`. Cumulative [M], 401x8, N=1 K=100, 1 thread, loaded host: IL evaluation 5.6 -> 1.0 s; one root from
+a predictor about 34 -> 7.3 s; rotating sequence of 11 roots (m = +-2) 165 s at `5115c27` -> 117 s (lane-4 record of
+the same job before the block sweep: 1113 s); seed-free band survey to 11.5 now exists: 60 s nonrotating (11
+roots), 140 s for both signs at axis 0.88 (27 roots).
+- Phase 4a (narrower factorization blocks) NOT dispatched: its registered condition (factorization > 90 % of the
+  evaluation) is unmet (0.67 of 1.0 s). Recount [P]: one radial node per block, bandwidth 3, needs (1/3 + 2p + p^2)
+  m^3 = 15.3 x 80^3 multiply-adds per node against 2.33 x 240^3 per three nodes today, i.e. 1.34x fewer (the 1.7x of
+  the research record overcounted today's blocks), with smaller BLAS blocks; a sparse product for the ray-diagonal
+  sub-diagonal block would remove at most the ZGEMM share (about 0.15 s of 0.67 s). Either changes the bits of
+  every solve of both closures while the m=0 survey parity sits at 9.4e-11 of its 1e-10 bar. Reopen if a use needs
+  the evaluation below 0.8 s, with an m=0 re-parity budgeted.
+- Phase 4b (stale-factor iterates) NOT dispatched: needs the rule change named in the m=0 survey entry of this date.
+- OPEN (owner): every root's final evaluation is still the pointwise route with all diagnostics (3.1 s) plus
+  `classify_qnm_root`; together about half of a 7.3 s root. Options: (i) keep (independent certifying route);
+  (ii) certify on the form route (rcond, residual, margin exist there) and keep the pointwise evaluation only for
+  `lagrangian_ratio` on request; (iii) as (ii) plus Lorenz/TT classification on request. [P] (ii) about 7.3 -> 4.5 s
+  per root. Not funded, not started.
+- Not run in the whole sequence: full CTest label set on the merged tree; any table EOS (MPA1_SR, SLy_SRq);
+  n_mu > 8; k_max > 1; Makefile route.
+
 ## 2026-11-21 — IL phase 3b: projection model REFUTED as a survey speed-up (measured NO-GO, nothing built); exact-slope certification saves no call
 
 Opus lane, worktree `GRASS.wt/il_phase3b`, base `0eaf78f`; only commit is the record `records/qnm/il_phase3b.md`
