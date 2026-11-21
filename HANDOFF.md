@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-21 — LANDED `3d3d6b3`: shared Hermite Loewner candidate model in the band survey, IL adapter (owner: "Accept the roundoff difference, land Loewner")
+
+- `survey_qnm_band` (`src/qnm/qnm_mode_mod.f90`) takes an optional derivative/split callback; with it a
+  nine-sample Hermite-2 Loewner model of S - D proposes candidates, `certify` unchanged (dispatcher check: the
+  `certify` body is textually identical to `214a538`). IL adapter `evaluate_potential_survey_split`; second
+  lambda-derivative from the existing factorization. Refusal (fit failure or training residual > 1e-5) and
+  per-window fallback to native sampling; staggered Hermite-1 guard marks a window incomplete. Second-caller
+  interface: `records/qnm/il_loewner_survey.md`.
+- Numbers: entry "IL Loewner lane rebased on surface moments" below (1.24-1.58x, 38/0/0 + 17/0/0). Two
+  independent single-run measurements on two operators (1.21-1.34x before the rebase) both positive; repeated
+  quiet-machine timing still OWED (three lanes active at landing).
+- Owner ruling: the `SURVEY_SPECTRUM` line of `test_qnm_band_survey` (5.746e-16 -> 5.768e-16, a machine-epsilon
+  consistency number asserted against 1e-10) is accepted as roundoff; cause not isolated; all root, count and
+  status lines of the displacement sentinel are bitwise.
+- Targeted CTests 8/8 on the lane tree. Full suite on `git archive 3d3d6b3` (also covers the sigma header rename
+  `e2da69c`): RUNNING — result in the next entry. Blob scan clean. Worktree `GRASS.wt/il_loewner` pruned.
+- Limits: guard and main fit share the nine samples (one constructed test only); models do not meet a 1e-9
+  pencil bar — correctness rests on full-order certification; N1 + one MPA1 band only.
+- Next: displacement derivative lane's adapter step (step 3) is unblocked once its turn 3 returns.
+
 ## 2026-11-21 — Deferred by owner: split the surface pieces into `src/perturbation/surface_quadrature_mod.f90`
 
 - Owner: "later split surface pieces into src/perturbation/surface_quadrature_mod.f90". Not to `src/tool` (the body
