@@ -1,5 +1,42 @@
 # Development handoff
 
+## 2026-11-20 — SLy_SRq extra m=0 roots: discretisation artefact of the metric-coupled closure (not a radial mode)
+
+Record `records/qnm/qnm_srq_extra_roots.md` (Codex sol, scratch only, dev
+36f5f2f; no tracked edit). E1 = 3.43803+0.05477i, E2 = 3.61521-0.05688i at
+401x8 (8,0).
+- [M] Radial grid: 201: 3.3195+0.1426i, 3.7018-0.0943i; 401: as above;
+  801: 3.4997+0.0124i, 3.5613-0.0275i (801 run 249 s, 3.52 GiB). The pair
+  closes in on the real axis and on each other with refinement; reference
+  roots move <= 3.4e-3. Limit of the pair not determined (still 0.06 apart
+  at 801).
+- [M] Trial set: (5,0), (8,0), (11,0) move the pair by <= 2e-4: not a
+  trial-space artefact.
+- [M] Cowling closure: no extras; both seeds land on the real Cowling
+  fundamental 3.502828. The pair needs the metric feedback and straddles
+  that Cowling root.
+- [M] EOS: present on legacy SLy_SR (3.3973+0.0840i, 3.6476-0.0719i);
+  MPA1_SRq has (0,0) roots far off the axis (3.27+0.67i, 3.46+0.60i,
+  outside the box); N=1 polytrope has none.
+- [M] Not poles: nearest fitted pole 0.43 away; det A winding 0 on
+  radius-0.1 contours. -conj(E1), -conj(E2) are roots; conj(E1), conj(E2)
+  are not.
+- Dispatcher check: OscillationTub radial spectrum for this model is F
+  1827.03, H1 6766.7, H2 10273.1, H3 13521.1 Hz (scratch
+  ot_mpa1sr/Dat/SLy_SRc_radial.dat); the pair sits at ~4470-4700 Hz where
+  the 1D problem has no mode. Verdict: not physical radial modes.
+- Separation: |Im/Re| 1.6 % (pair) against <= 0.13 % (references) at 401 —
+  only a factor ~12 and shrinking with resolution, so not a safe filter
+  (dispatcher's judgement). Node count is: both are (0,0), a duplicate of
+  F; for a nonrotating star overtone n must have n nodes.
+- OPEN (owner): how the block treats them; no filter implemented.
+- Also seen: uncommitted edit in src/core/miscellaneous_mod.f90 (status
+  fields removed from the GH and Quasi-radial lines) not made by this
+  session or its lanes; left untouched.
+- Deleted: lane scratch source tree (build products), logs kept in
+  scratchpad/extras.
+
+
 ## 2026-11-20 — paper §qr band-survey paragraph reconciled with dev 36f5f2f
 
 Owner: "draft §qr for the paper with the floor paragraph. One sentence is
