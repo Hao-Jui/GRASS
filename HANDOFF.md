@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-21 — m=0 QNM: step 1 of the unified route dispatched — Omega = 0 monopole in maximal slicing + Dirac gauge (sol xhigh)
+
+Owner chose to go to the rotating unified design directly, first step only. Brief
+`~/.celephais/briefs/brief_qnm_dirac_monopole_sol_20261121.md`; scratch prototype and measurement, no tracked edit
+(dispatcher's reading: a landing in the block is a later decision on the result). l = 0 ansatz (lapse, radial
+shift, conformal factor), equations formed from the PRODUCTION raw linearised Ricci rows
+(`src/qnm/qnm_metric_rows_mod.f90:44-82`), real decay conditions, no outgoing phase; same fluid projection, trials
+and Gram. Decides: (D1) whether the Lorenz F bias (3.87e-3 on SLy_SRq) sits in the raw rows or in the Lorenz
+gauge / outer treatment; (D2) whether this sector can become the block's nonrotating closure. Gates: F error
+<= 5e-5 to 1.405192439512; |Im|/|w| <= 16 eps; lapse-sign wrong variant; tolerance drift <= 1e-6; no root in
+[3.15, 3.95]. Unchecked dispatcher assumption written into the brief for the lane to confirm: the isotropic
+spherical background satisfies maximal slicing and Dirac gauge exactly.
+- Scope limit: no result yet.
+
 ## 2026-11-21 — m=0 QNM: phase reconstruction repair REFUTED as the cause of the Lorenz F bias (SLy_SRq, 401x8)
 
 Record `records/qnm/qnm_phase_reconstruction.md` (scratch-only; patch embedded). Interpolating the phased metric
