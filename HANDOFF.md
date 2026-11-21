@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-21 — Hermite spectrum Wolfram identity FAILED (dispatcher run); lane turn 7 launched
+
+- [M] `bash wolfram/run_qnm_hermite_spectrum.sh` (lane tree `99b34d4`, watchdog cap 4 GiB): exit 1 in 2.0 s,
+  `{False, False, False, False}` for H1/H2 random and H1/H2 close pair. Fortran close-pair checks pass (1.6e-15 /
+  3.3e-16): script error likely, unverified. Landing waits on a passing identity.
+- Lane turn 7 (sol xhigh): step 0 decides script vs linearization and fixes the one at fault (new versioned script;
+  Fortran fix re-runs completeness gates); then `surrogate` knob wiring (RATIONAL must reproduce `214a538` IL survey
+  output byte for byte; LOEWNER must reproduce turn 6); then cost step (unstable rays only, cheaper spectrum,
+  certification-wall attribution).
+
+
 ## 2026-11-21 — Full suite on the static-tide landing: 55/55
 
 - [M] `git archive` of dev at `3ea0619` (includes the `surrogate` panel lines `b312a18`, so the CI schema compiles),
