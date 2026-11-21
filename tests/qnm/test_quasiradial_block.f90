@@ -1,7 +1,7 @@
 program test_quasiradial_block
   use para_mod, only: wp, initialize_theory, active_theory, THEORY_GR, solver_type, eos_file, &
     SDIV, MDIV, r_ratio, e_center_default, shooting, SHOOT_FIX1_HC, run_mode, MODE_DEFAULT, &
-    run_task, OneModel, angular_collocation, COLLOCATION_LEG
+    run_task, OneModel, angular_collocation, COLLOCATION_LEG, quasi_radial_modes
   use eos_mod, only: loadEos
   use grid_mod, only: make_grid, GridTrig
   use starting_model_mod, only: initialize_starting_model
@@ -17,6 +17,7 @@ program test_quasiradial_block
   run_mode = MODE_DEFAULT
   run_task = OneModel
   angular_collocation = COLLOCATION_LEG
+  quasi_radial_modes = .true.
 
   call initialize_theory()
   e_center_default = 0.89164e15_wp
