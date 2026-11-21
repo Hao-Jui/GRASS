@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched: equilibrium donor audit; Lorenz-violation audit queued behind it (owner: "Fund equilibrium donor audit first, then Lorenz violation")
+
+- Lane: continuation of the audit session (sol high, measurement only), brief
+  `~/.celephais/briefs/brief_equilibrium_donor_audit_sol_20261121.md`. Candidates: hard surface mask inside the
+  equilibrium iteration; Omega drifting at fixed axis ratio; MDIV 21 floor; stopping tolerance; interpolation
+  artefact of the frozen-donor test. Measurements: equilibrium ladder 201-1601 and MDIV 21/41/81; nine closely
+  spaced axis ratios for steps at node crossings; one-ingredient donor swaps on the IL f-mode; error profiles.
+- QUEUED, not started: audit of the first-order Lorenz-condition violation on the m = 0 route (1.32e-2 / 6.5e-3 /
+  3.2e-3 at 201/401/801, SLy_SRq); dispatch when the donor audit returns.
+
 ## 2026-11-21 — Full suite on the Loewner landing: 55/55
 
 - [M] `git archive` of dev at the Loewner landing (`3d3d6b3` + docs; includes the sigma header rename `e2da69c`),
