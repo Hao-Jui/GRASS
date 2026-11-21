@@ -117,3 +117,14 @@ The remaining runs use their named `inputs/dirac-*.nml` files in the same invoca
 - `run_dirac_monopole` supplies the three-field rows to the parameterised `assemble_qnm_metric_band` (`qnm_tensor_grid_mod.f90:279–471`) and calls `solve_block_system` (`perturbation_grid_mod.f90:288–431`). The earlier `s1a_cases.f90:152–167` integrates a first-order areal lapse and is specific to that scalar equation.
 - `form_dirac_pencil` reuses `interp` (`toolkit_mod.f90:188–221`) and the production weak projection (`displacement_qnm_mod.f90:432–449,715–719`) with three separately projected metric responses. `print_dirac_spectrum` uses the existing QZ body for all eigenpairs and `sign_changes` for node counts. The nearest node-counting body consumes one polished vector (`displacement_qnm_mod.f90:816–828`). `require` is a scratch driver assertion.
 - Validation covers one interior mask and the listed spherical cases. The unused row is far below the proposed $\mathcal O(10^{-1})$ field-level blocker, with exterior, surface and rotating checks still open. Production landing and symbolic dispatch were outside the completed experiment. The checkout gained no edits, branch, worktree or commit.
+
+## Kinematic-shift variant
+
+**G5 FAIL.** On SLy_SRq at 401 radial nodes, the relative F drift was $9.89955\times10^{-5}$ against the $10^{-6}$ bar, about 99 times the limit. The registered stop took effect at item 1.
+
+| Equilibrium tolerance | F (code units) | Evidence |
+|---|---:|---|
+| $10^{-12}$ | 1.405232849315347 | [Saved strict result](logs/dirac-trace.log#L30) |
+| $10^{-7}$ | 1.405093737557070 | [One loose run](logs/dirac-trace-loose.log#L30) |
+
+The loose case used the existing executable and the kinematic shift selector. Wall 0.34 s, CPU 0.33 s, peak RSS 24,854,528 bytes. [Input](inputs/dirac-trace-loose.nml), [locked run](logs/dirac-trace-loose.log).

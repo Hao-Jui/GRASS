@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-21 — m=0 QNM: Dirac-gauge monopole with delta K = 0 enforced still drifts with donor tolerance (9.9e-5)
+
+Appended to `records/qnm/qnm_dirac_monopole.md` ("Kinematic-shift variant"). SLy_SRq e_c 2e15, 401x8, (8,0):
+- [M] F 1.405232849315 at donor tolerance 1e-12, 1.405093737557 at 1e-7: drift 9.90e-5 relative (bar 1e-6, FAIL by
+  99x). Error to OscillationTub +2.88e-5 (strict) and -7.02e-5 (loose). For comparison the drift is 1.91e-2 with
+  the unenforced elliptic shift row, 1.46e-2 on the Lorenz route, 4.7e-8 on the areal-gauge scratch closure.
+- Enforcing delta K = 0 cut the tolerance drift 190x but did not remove it: the [P] single-mechanism reading of the
+  previous entry is only partly supported. Where the remaining 1e-4 enters (Hamiltonian / lapse rows carrying the
+  background-residual terms delta P Q_0, or the outer rows) is NOT measured.
+- The lane stopped at this item under the dispatcher's pre-registered rule; NOT run on this variant: overtones
+  H2-H3, wrong-variant, extra-pair band, outer decay of the shift, 201/801, MPA1, polytropes.
+- Standing comparison at Omega = 0 [M]: areal-gauge closure F +2.2e-5, drift 4.7e-8, real; Dirac + enforced
+  delta K F +2.9e-5, drift 9.9e-5, real; both scratch only.
+- Open owner decision: which Omega = 0 closure goes forward (areal: best numbers, different gauge from the rotating
+  design; Dirac: same formulation as the rotating design, tolerance drift unexplained).
+
 ## 2026-11-21 — m=0 QNM: Dirac-gauge Omega = 0 monopole prototype — real spectrum, but accurate ONLY when delta K = 0 is imposed as an equation
 
 Record `records/qnm/qnm_dirac_monopole.md`, scratch patch `records/qnm/qnm_dirac_monopole.patch` (not applied).
