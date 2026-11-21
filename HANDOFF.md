@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched: solver audit after the surface-moment landing (owner: "Fund audit")
+
+- Owner premise: cut-cell moments are the sound surface quadrature; where a result got worse an opposite-sign
+  error sits elsewhere in the solver. Lane: continuation of the Im-gap diagnosis session (sol high, measurement
+  only), brief `~/.celephais/briefs/brief_qnm_surface_solver_audit_sol_20261121.md`.
+- Items: A1 IL adapter continuity across a node crossing (disposable surface override, 7 pencil evaluations);
+  A2 matter-term error per term against a refined fitted quadrature at a fixed mode, old vs new, 201/401/801,
+  IL rotating and spherical; A3 rotating Im ladder with the 801 donor frozen; A4 same per-term table plus
+  constraint residuals on the m = 0 Lorenz SLy_SRq ladder. No fix in this lane.
+
 ## 2026-11-21 — Full suite on the surface-moment landing: 55/55
 
 - [M] `git archive 214a538`, CI panel, Release, 1 thread, serialized: 55/55 passed, 349.29 s, peak RSS 2.44 GB
