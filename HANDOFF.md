@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-21 — IL phase 1 (coefficient form) dispatched: Opus lane, acceptance turn running
+
+Brief `~/.celephais/briefs/brief_il_phase1_opus_20261121.md`, detached worktree `/Users/horay/ptmp/GRASS.wt/il_phase1`
+at `5d1411e`. Design fixed by the dispatcher: projectors from the closed form in `prepare_potential_point` (split
+into background and frequency parts, no sampling), residues = closure at the pole with Q -> P_k, vacuum terms by
+the existing `quadratic_block_terms`, matter through the existing jet map, shared interpolation-weight helper with
+the m=0 closure, final (certifying) evaluation stays pointwise. Bars: pencil gap <= 1e-12 (1e-11 beside the band)
+at 8 frequencies on four 401x8 models, roots within 1e-10, same refusals and margins, operator+rhs <= 0.35 s,
+projection <= 0.15 s, setup <= 6 s, peak <= 3.5 GB; m=0 sentinels byte-identical. No result yet.
+
 ## 2026-11-21 — IL phase 0 LANDED: dead and repeated work removed from the pointwise IL evaluation, pencil byte-identical; 401x8 evaluation 5.6 -> 3.1 s
 
 Squash of lane commits f8f9180, ceb74fd, e4051cb, 39bf80c (Codex sol high, worktree `GRASS.wt/il_phase0`, base
