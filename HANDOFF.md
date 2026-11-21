@@ -1,5 +1,35 @@
 # Development handoff
 
+## 2026-11-20 — dispatch: speed step 3 (floors on demand, certification census) and rational-surrogate scratch test
+
+Owner: "Fund floor reuse and rotating certification speedup. also try Rational
+surrogate for S(omega) in scratch".
+- Speed step 3, Codex sol session 01a1fbdf-5c4a-77d0, new detached worktree
+  GRASS.wt/qnm_speed3 at a45e41b, brief
+  ~/.celephais/briefs/brief_qnm_survey_speed3_sol_20261120.md. Design
+  (dispatcher): since the Jacobi basis the floors (~2e-14, <= 5e-12 rotating)
+  sit below tolerance_min 1e-10 and tie between candidate sets, so the floor
+  phase (30 % of calls) decides nothing. Candidate lists become ordered
+  preferences — nonrotating (8,0), (5,0); rotating (5,2), (5,3), (7,2) — first
+  set with cond(G) <= cutoff; tolerance_min to start; the five-point floor
+  stencil only at a candidate that fails certification. This CHANGES the
+  nonrotating choice where dev picked (5,0) (1.4 Msun, SLy_SRq) to (8,0), the
+  more accurate set (roots move 2e-6 to 1.5e-3); the 201x6 CI pins may be
+  re-pinned under two conditions. Lane also asked for, and got, exact
+  frequency equality on certification cache hits.
+  Certification part: census first; the dispatcher's earlier suggestion
+  ("use the model derivative for the Newton step") is ALREADY what the code
+  does, so the expected gain is small; one pre-registered option (secant slope
+  after the second true evaluation), implemented only if the census predicts
+  >= 20 % fewer calls.
+- Rational surrogate, Codex sol session 01a1fbdf-5c4a-75d0, scratch only,
+  brief ~/.celephais/briefs/brief_qnm_rational_surrogate_sol_20261120.md: 300
+  true samples of S over the band for the nonrotating and axis-0.80 models;
+  set-valued AAA offline (disposable Python); samples needed against the
+  landed 67 / 93 search samples; false and missed roots; spurious poles;
+  det A winding check of the pole at 5.2155 + 0.4218 i. Dispatcher bound [P]:
+  search samples are 58 % / 44 % of the calls, so at most ~20-30 % gain.
+
 ## 2026-11-20 — panel switch `quasi_radial_modes` (owner: "Use panel route; you insert the line"); full suite 53/53 in 527.8 s on the final merged tree
 
 Owner chose a switch over a 44-minute suite. `logical :: quasi_radial_modes`:
