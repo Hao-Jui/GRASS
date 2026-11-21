@@ -1,5 +1,32 @@
 # Development handoff
 
+## 2026-11-21 — IL survey surrogates reproduced under production acceptance: both improve end-to-end (scratch only)
+
+- Record `records/qnm/il_surrogate_repro.md`, evidence tarball beside it (103 KB). Export `8c56ca6`, N1_K100,
+  401x8, m = 2, 18 trials, 1 thread. Bands: A nonrotating [0.3,11.5], B axis 0.88 direct, C axis 0.88 reflected
+  [2.1636,11.5] (corotation-adjacent). Candidates from the model; every root certified by the unmodified
+  production `certify` (`qnm_mode_mod.f90:929`), one-to-one matching with node counts, no reference roots read.
+- [M] two-sided Hermite Petrov-Galerkin + Q-DEIM (3+3 snapshots per band): 38/0/0 found/missed/extra; LUs 77 vs
+  182; wall 100.42 vs 192.81 s = 1.92x (A 1.95x, B 1.80x, C 2.04x); 0/24 fallback windows.
+- [M] Hermite-2 Loewner + exact Cowling split (K = 9): 38/0/0; LUs 97 vs 182; wall 114.18 vs 192.81 s = 1.69x
+  (A 1.83x, B 1.55x, C 1.74x); certification LUs 70 vs baseline 65 (saving is in sampling only).
+- [M] external numbers reproduced exactly at printed precision (R numerical lines, H dumps byte for byte). Audit
+  items (nearest-candidate matching, early-exit LU count vs fixed three Halley steps, held-out point 9.59e-5
+  from a C root, 25-node Cowling fit) do not enter the production-acceptance comparison.
+- [M] attacks: starvation on C (R 2+2, H 5) loses no root but costs ~55 s (no gain); R's Q-DEIM residual did NOT
+  flag the bad window (4.6e-15 while the candidate was outside the locality radius) — production certify caught
+  it. At the nearest grid-node pole full S is finite (removable, residue 5e-11); H tracks it to 8e-5; R
+  extrapolates with error > 260x ||S|| there (spurious singular part). R dual pairing cond up to 8.9e4; H Loewner
+  cond 2.9e12 at K = 9 on A, error non-monotone in K (best 1.15e-10 at K = 17, 6.5e-9 at K = 49). Second
+  background axis 0.80: 17/0/0 for both.
+- Verdict: V3 for both (label "refuted" of the earlier entry is superseded; the one-sided Galerkin NO-GO of
+  `il_phase3b.md` stands for that variant and its 1e-9 pencil bar). Neither meets a 1e-9 pencil-error bar over a
+  band; the gain rests on full-order certification catching model errors.
+- Scope limit: one EOS (N1), single loaded-host walls, three bands + one extra background; detection of a root
+  the model never proposes is UNVERIFIED (no attack produced one); peak RSS 5.9 GiB for R; scratch reimplements
+  operator packing and the 2M real factorization — a production version must reuse `evaluate_potential_form`.
+  Not funded for implementation; H is the lower-risk candidate (tracks the pole, smaller state), R the faster.
+
 ## 2026-11-21 — Dispatched: surface density moments implementation (owner: "Fund surface-moment implementation")
 
 - Lane: Codex sol xhigh, detached worktree `/Users/horay/ptmp/GRASS.wt/surface_moments` at `86a47a3`, brief
