@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched: Hermite Loewner + exact Cowling in the IL band survey (owner: "Fund Loewner + Cowling")
+
+- Lane: Codex sol xhigh, detached worktree `/Users/horay/ptmp/GRASS.wt/il_loewner` at `8043f3c`, brief
+  `~/.celephais/briefs/brief_il_loewner_cowling_sol_20261121.md`; acceptance turn running.
+- Constraints: samples from `evaluate_potential_form` (no port of the scratch packing/factorization), Cowling
+  part from the production Cowling path, fit in the `aaa_fit` owner module, `certify` byte-identical, native
+  sampling kept as per-window fallback, completeness guard required (budget 15 % of saved LUs). Fortran only.
+- Gates: 38/0/0 + 17/0/0 against the same-build base survey, >= 1.4x wall per band (scratch 1.55-1.83x),
+  starved and withheld-candidate cases never silent, displacement survey callers bitwise.
+- Runs concurrently with the surface-moment lane (same module, different regions, shared suite lock): expect a
+  hand merge at the second harvest and re-run of the IL rows on the merged tree.
+
 ## 2026-11-21 — IL survey surrogates reproduced under production acceptance: both improve end-to-end (scratch only)
 
 - Record `records/qnm/il_surrogate_repro.md`, evidence tarball beside it (103 KB). Export `8c56ca6`, N1_K100,
