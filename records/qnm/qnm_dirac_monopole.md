@@ -128,3 +128,54 @@ The remaining runs use their named `inputs/dirac-*.nml` files in the same invoca
 | $10^{-7}$ | 1.405093737557070 | [One loose run](logs/dirac-trace-loose.log#L30) |
 
 The loose case used the existing executable and the kinematic shift selector. Wall 0.34 s, CPU 0.33 s, peak RSS 24,854,528 bytes. [Input](inputs/dirac-trace-loose.nml), [locked run](logs/dirac-trace-loose.log).
+
+## Kinematic-shift variant: gates
+
+- **G1 PASS.** Strict SLy_SRq F was 1.405232849315, with relative error $2.87575\times10^{-5}$ against $5\times10^{-5}$.
+- **G2 PASS.** Zero imaginary fraction for F–H3 and all nine finite roots against $16\epsilon_{\rm wp}=3.55271\times10^{-15}$.
+- **G3 REPORTED.** On the strict F vector and the 1,400-point mask, the unused Einstein row RMS was $1.70555\times10^{-4}$ and the $\delta K$ RMS was $4.97987\times10^{-15}$.
+- **G4 PASS.** The wrong lapse sign moved nodeless F to 4.448541397902, a relative shift of 2.16570 against the $10^{-3}$ bar.
+- **G5 FAIL.** The saved $10^{-7}$ donor shifted F by $9.89955\times10^{-5}$ relative, against $10^{-6}$. The signed overtone drifts are below.
+- **G6 PASS.** Zero roots in $[3.15,3.95]$. No barred result was marginal. [Strict log](logs/kinematic-strict.log), [saved loose log](logs/dirac-trace-loose.log), [code-unit references](tree/records/qnm/qnm_l0_closure_repro.md#L69).
+
+| Variant case | Nodes | Strict frequency or growth | OscillationTub / signed relative error | $10^{-7}$ frequency / signed relative drift |
+|---|---:|---:|---:|---:|
+| SLy_SRq 401 F | 0 | 1.405232849315 | 1.405192439512 / +2.87575e-5 | 1.405093737557 / −9.89955e-5 |
+| SLy_SRq 401 H1 | 1 | 5.204592363035 | 5.204285182861 / +5.90245e-5 | 5.204485192475 / −2.05915e-5 |
+| SLy_SRq 401 H2 | 2 | 7.903201212999 | 7.901065824117 / +2.70266e-4 | 7.903102304482 / −1.25150e-5 |
+| SLy_SRq 401 H3 | 3 | 10.408896489311 | 10.399110406252 / +9.41050e-4 | 10.408876310496 / −1.93861e-6 |
+| SLy_SRq 201 F | 0 | 1.405776729179 | 1.405192439512 / +4.15808e-4 | — |
+| SLy_SRq 801 F | 0 | 1.405104537539 | 1.405192439512 / −6.25551e-5 | — |
+| MPA1_SRq $10^{15}$ F / H1 | 0 / 1 | 2.208699565178 / 5.520216413204 | — | — |
+| N1_K100 $2\times10^{15}$ F / H1 | 0 / 1 | 0.725245459699 / 3.573500249058 | — | — |
+| Unstable N1_K100 growth | 0 | 0.152993153118 | — | — |
+
+Growth is $-\Im\omega$ at $2.616481053\times10^{15}\ {\rm g\,cm^{-3}}$, beside 0.152985668 (areal) and 0.152663752 (Lorenz). [Unstable case](logs/kinematic-unstable.log).
+
+At radial nodes 399, 400 and 401, $r/r_e=(199.0,399.0,1.00000014\times10^9)$ and $|r^2b|/\max_{\rm grid}|r^2b|=(3.99824\times10^{-14},1.59909\times10^{-13},1)$. The raw orthonormal momentum residual was $0.999464$ term-relative RMS on 1,600 vacuum points, including the outer node. These exterior measurements do not establish the intended decay or field-level agreement. [Exterior diagnostic](logs/kinematic-strict.log#L36), [monitor](tree/tests/qnm/dirac_monopole_scratch_mod.f90#L581).
+
+## Donor-tolerance drift
+
+**No tested change removed 90% of the drift.** The fractions below are $1-d/d_{\rm base}$, where $d=|F_{\rm loose}-F_{\rm strict}|/|F_{\rm strict}|$. The scalar and exterior substitutions leave the strict control and each donor's metric RHS in place. The scalar substitution also keeps the loose $\delta P Q_0$ terms and interior kinematic row. [Registered tests](plan.md), [row transfer](tree/tests/qnm/dirac_monopole_scratch_mod.f90#L306), [reductions](logs/kinematic-reductions.log).
+
+| Metric-row change | Strict F / signed reference error | Loose F / signed reference error | Relative drift | Drift removed |
+|---|---:|---:|---:|---:|
+| Baseline | 1.405232849315 / +2.87575e-5 | 1.405093737557 / −7.02409e-5 | 9.89955e-5 | 0% |
+| Omit $\delta P Q_0$ in H and lapse, both donors | 1.405336583399 / +1.02579e-4 | 1.405195529549 / +2.19901e-6 | 1.00370e-4 | −1.38858% |
+| Strict interior scalar coefficients on loose donor | 1.405232849315 / +2.87575e-5 | 1.405093385806 / −7.04912e-5 | 9.92458e-5 | −0.252855% |
+| Strict exterior rows on loose donor | 1.405232849315 / +2.87575e-5 | 1.405093737557 / −7.02409e-5 | 9.89955e-5 | −4.77e-8% |
+
+Background $Q_0$ on the 1,400-point mask, in the order (term-relative RMS, maximum pointwise relative, maximum absolute):
+- **Hamiltonian** — strict $(3.76655{\times}10^{-5},5.93488{\times}10^{-4},8.16105{\times}10^{-3})$, loose $(3.76989{\times}10^{-5},5.93573{\times}10^{-4},8.16684{\times}10^{-3})$.
+- **Momentum** — zero everywhere on both donors. Both terms in the normalising scale vanish, so the relative RMS and maximum are undefined.
+- **Lapse** — strict $(4.42261{\times}10^{-5},5.37604{\times}10^{-4},9.31140{\times}10^{-3})$, loose $(4.42523{\times}10^{-5},5.37694{\times}10^{-4},9.31595{\times}10^{-3})$. [Strict background](logs/kinematic-omit-strict.log), [loose background](logs/kinematic-omit-loose.log).
+
+**Landing condition unmet.** No change reached $10^{-6}$ drift with strict F error at or below $5\times10^{-5}$.
+
+The new `monopole_grid_point` shares the vacuum branch between assembly and monitoring. `displacement_grid_point` needs a fluid map, and vacuum calls `prepare_point_geometry`. `monitor_background_residual` extends the scratch normal projection to the background Ricci and source terms. The production background Hamiltonian diagnostic has a different equation and norm. `transfer_metric_rows` saves and substitutes only the chosen radial jet coefficients before the existing band assembly. [Grid point](tree/src/qnm/quasiradial/displacement_qnm_mod.f90#L332), [background constraint](tree/src/core/constraint_mod.f90#L58), [band assembly](tree/src/qnm/qnm_tensor_grid_mod.f90#L358).
+
+The driver was relinked against the same library (matching SHA-256) and reused production geometry, raw curvature, fluid projection and block solver. The strict run used 1.75 s wall, 0.38 s CPU and 24,821,760 bytes peak RSS. The maximum run RSS was 44,171,264 bytes at 801 nodes. The single updated patch passed forward and reverse checks. [Patch](dirac_monopole.patch), [run inputs](inputs), [run logs](logs).
+
+## Dispatcher note on convergence (2026-11-21)
+
+F error to the same-table OscillationTub value on SLy_SRq is +4.16e-4 / +2.88e-5 / -6.26e-5 at 201 / 401 / 801 radial nodes for this variant: the 401 value passes the 5e-5 bar at a sign crossing and the 801 value misses it. The areal-gauge scratch closure shows the same pattern (`qnm_l0_closure_repro.md:84-94`; 801: 1.405076940, -8.2e-5 against the same reference). The two constrained closures agree with each other to 2.0e-5 at 801. Whether the common ~1e-4 offset is trial order (8,0), the GRASS background, or the reference is not measured.

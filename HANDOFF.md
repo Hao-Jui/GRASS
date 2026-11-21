@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-21 — m=0 QNM: Dirac monopole (delta K = 0 enforced) — remaining gates pass except donor tolerance; drift NOT located; 401 accuracy is a sign crossing
+
+Appended to `records/qnm/qnm_dirac_monopole.md`; patch updated. SLy_SRq e_c 2e15, (8,0), strict donor unless said.
+- [M] gates: F +2.88e-5 (pass), H1 +5.90e-5, H2 +2.70e-4, H3 +9.41e-4 (node counts 0-3); Im exactly 0 on all 9
+  roots; unused Einstein row 1.71e-4, delta K 5.0e-15; wrong lapse sign F -> 4.4485; no root in [3.15, 3.95];
+  donor drift 9.90e-5 (FAIL, bar 1e-6); overtone drifts 2.1e-5, 1.3e-5, 1.9e-6.
+- [M] resolution, F error: 201 +4.16e-4, 401 +2.88e-5, 801 -6.26e-5 — crosses zero; 801 misses the 5e-5 bar. The
+  areal scratch closure does the same (801: -8.2e-5); the two closures agree to 2.0e-5 at 801. A common ~1e-4
+  offset to the OscillationTub reference remains, origin unmeasured (trial order, background, or reference).
+- [M] drift location, four single changes, none removes >= 90 %: omitting the delta P Q_0 terms in the Hamiltonian
+  and lapse rows -1.4 % (and moves strict F to +1.03e-4); strict interior scalar coefficients on the loose donor
+  -0.25 %; strict exterior rows 0 %. Background residual Q_0 is the same on both donors (Hamiltonian 3.767e-5 vs
+  3.770e-5, lapse 4.423e-5 vs 4.425e-5 RMS). Excluded: metric-row coefficients, exterior rows, background-residual
+  products. NOT tested: the matter source, the kinematic shift row, the projection of the extra metric components
+  (h_thth, h_phph, h_tr) that the areal closure does not use (its drift is 4.7e-8).
+- [M] exterior: momentum-row residual 0.999 term-relative RMS over 1,600 exterior points — the variant does not
+  solve the exterior momentum row (shift from delta K = 0 with a centre condition only). r^2 b ratios at the last
+  three nodes (4e-14, 1.6e-13, 1) are dominated by the compactified end node; not a decay measurement.
+- Other models (no reference in this run): MPA1_SRq F 2.208699565, H1 5.520216413; N1_K100 F 0.725245460,
+  H1 3.573500249; unstable N1_K100 growth 0.152993153 (areal 0.152985668, Lorenz 0.152663752).
+- Verdict: the Dirac Omega = 0 block matches the areal closure in class (real, ~1e-4 at convergence, 0.5 s) but
+  carries an unexplained 1e-4 sensitivity to a 1e-7 change of the donor. Nothing landed.
+
 ## 2026-11-21 — m=0 QNM: Dirac-gauge monopole with delta K = 0 enforced still drifts with donor tolerance (9.9e-5)
 
 Appended to `records/qnm/qnm_dirac_monopole.md` ("Kinematic-shift variant"). SLy_SRq e_c 2e15, 401x8, (8,0):

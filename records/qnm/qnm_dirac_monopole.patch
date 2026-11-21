@@ -357,7 +357,7 @@ diff --git a/tests/qnm/dirac_monopole_cases.f90 b/tests/qnm/dirac_monopole_cases
 new file mode 100644
 --- /dev/null
 +++ b/tests/qnm/dirac_monopole_cases.f90
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,56 @@
 +program dirac_monopole_cases
 +  use precision_mod, only: wp
 +  use para_mod, only: eos_file, C, KSCALE, SDIV, MDIV, e_center, p_center, h_center, r_ratio, &
@@ -375,11 +375,15 @@ new file mode 100644
 +  type(displacement_qnm_setup) :: setup
 +  character(len=128) :: model
 +  character(len=512) :: input_name, lorenz_vector = ''
++  character(len=512) :: row_reference = ''
++  character(len=24) :: metric_test = 'full'
 +  integer, parameter :: input_unit = 30
 +  integer :: radial = 401, angular = 8, trial = 8
 +  real(wp) :: energy, equilibrium_tolerance = 1.e-12_wp
 +  logical :: lapse_test = .false., trace_test = .false.
-+  namelist /dirac_case/ model, radial, angular, trial, energy, equilibrium_tolerance, lorenz_vector, lapse_test, trace_test
++  logical :: field_test = .true., outer_test = .false.
++  namelist /dirac_case/ model, radial, angular, trial, energy, equilibrium_tolerance, lorenz_vector, &
++    lapse_test, trace_test, field_test, outer_test, metric_test, row_reference
 +
 +  call get_command_argument(1, input_name)
 +  open(unit=input_unit, file=trim(input_name), status='old', action='read')
@@ -407,14 +411,14 @@ new file mode 100644
 +  if (len_trim(lorenz_vector) > 0) then
 +    call monitor_lorenz_projections(setup, trim(lorenz_vector))
 +  else
-+    call run_dirac_monopole(setup, lapse_test, trace_test)
++    call run_dirac_monopole(setup, lapse_test, trace_test, field_test, outer_test, metric_test, trim(row_reference))
 +  end if
 +end program dirac_monopole_cases
 diff --git a/tests/qnm/dirac_monopole_scratch_mod.f90 b/tests/qnm/dirac_monopole_scratch_mod.f90
 new file mode 100644
 --- /dev/null
 +++ b/tests/qnm/dirac_monopole_scratch_mod.f90
-@@ -0,0 +1,490 @@
+@@ -0,0 +1,660 @@
 +module dirac_monopole_scratch_mod
 +  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 +  use, intrinsic :: iso_fortran_env, only: error_unit
@@ -438,6 +442,7 @@ new file mode 100644
 +  complex(wp), parameter :: zero = (0._wp,0._wp), one = (1._wp,0._wp), ii = (0._wp,1._wp)
 +  real(wp), parameter :: zero_xi(4) = 0._wp
 +  complex(wp), parameter :: zero_h(4,4) = zero, zero_dh(4,4,4) = zero, zero_ddh(4,4,4,4) = zero
++  complex(wp), parameter :: zero_jets(6,10) = zero
 +  real(wp), parameter :: eight_pi = 8._wp*acos(-1._wp)
 +
 +contains
@@ -523,15 +528,37 @@ new file mode 100644
 +    end do
 +  end function tensor_value
 +
-+  subroutine project_monopole_rows(point, lambda, jets, stress, background, projected, scale)
++  subroutine monopole_grid_point(setup, i, j, point, density_weight)
++    type(displacement_qnm_setup), intent(in) :: setup
++    integer, intent(in) :: i, j
++    type(stationary_point), intent(out) :: point
++    real(wp), intent(out) :: density_weight
++
++    if (setup%fluid(i,j)) then
++      call displacement_grid_point(setup, i, j, point, density_weight)
++    else
++      call prepare_point_geometry(setup%grid%r(i), setup%grid%mu(j), setup%grid%potentials(:,:,i,j), point)
++      point%e = 0._wp
++      point%p = 0._wp
++      point%uc = 0._wp
++      density_weight = 0._wp
++    end if
++  end subroutine monopole_grid_point
++
++  subroutine project_monopole_rows(point, lambda, jets, stress, background, projected, scale, &
++      omit_scalar_projector, projector_part, background_projection, background_scale)
 +    type(stationary_point), intent(in) :: point
 +    complex(wp), intent(in) :: lambda, jets(6,10), stress(4,4), background(4,4)
 +    complex(wp), intent(out) :: projected(4)
 +    real(wp), intent(out) :: scale(4)
++    logical, intent(in), optional :: omit_scalar_projector
++    complex(wp), intent(out), optional :: projector_part(4), background_projection(4)
++    real(wp), intent(out), optional :: background_scale(4)
 +    complex(wp) :: h(4,4), reduced(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4), gradient(4,4,4)
 +    complex(wp) :: dn(4), dinv(3,3), dp(4,4,4), term(4,4,4), matter(4,4)
 +    real(wp) :: n(4), lapse0, inv(3,3), p(4,4,4), w(3)
 +    integer :: a, k, status
++    logical :: omit
 +
 +    call evaluate_qnm_metric_rows(point, lambda, 0, jets, reduced, ricci, lorenz, lorenz_gradient, gradient, status)
 +    call require(status == NEUTRAL_OK, 'Raw metric rows refused')
@@ -562,22 +589,31 @@ new file mode 100644
 +
 +    matter = 0.5_wp*(point%e-point%p)*point%g+ &
 +      (point%e+point%p)*spread(point%uc,2,4)*spread(point%uc,1,4)
++    omit = .false.
++    if (present(omit_scalar_projector)) omit = omit_scalar_projector
 +    do k = 1, 4
 +      term(:,:,1) = p(:,:,k)*ricci
 +      term(:,:,2) = -eight_pi*p(:,:,k)*stress
 +      term(:,:,3) = dp(:,:,k)*background
 +      term(:,:,4) = -eight_pi*dp(:,:,k)*matter
++      if (present(projector_part)) projector_part(k) = sum(term(:,:,3:4))
++      if (omit .and. (k == HAMILTONIAN .or. k == LAPSE)) term(:,:,3:4) = zero
 +      projected(k) = sum(term)
 +      scale(k) = sum(abs(term))
++      if (present(background_projection)) background_projection(k) = sum(p(:,:,k)*background)- &
++        eight_pi*sum(p(:,:,k)*matter)
++      if (present(background_scale)) background_scale(k) = &
++        sum(abs(p(:,:,k)*background))+eight_pi*sum(abs(p(:,:,k)*matter))
 +    end do
 +  end subroutine project_monopole_rows
 +
-+  subroutine run_dirac_monopole(setup, lapse_test, trace_test)
++  subroutine run_dirac_monopole(setup, lapse_test, trace_test, field_test, outer_test, metric_test, row_reference)
 +    type(displacement_qnm_setup), intent(inout) :: setup
-+    logical, intent(in) :: lapse_test, trace_test
-+    complex(wp), allocatable :: coeff(:,:), rhs(:,:), radial_block(:,:,:,:)
++    logical, intent(in) :: lapse_test, trace_test, field_test, outer_test
++    character(len=*), intent(in) :: metric_test, row_reference
++    complex(wp), allocatable :: coeff(:,:), rhs(:,:), radial_block(:,:,:,:), projector_block(:,:,:,:)
 +    complex(wp) :: jets(6,10), h(4,4), background(4,4), stress(4,4), projected(4), k, k_prime
-+    complex(wp) :: omega(setup%nt), matrix_terms(setup%nt,setup%nt,4)
++    complex(wp) :: omega(setup%nt), matrix_terms(setup%nt,setup%nt,4), projector_part(4)
 +    real(wp), allocatable :: row_scale(:), unused(:,:), profiles(:,:,:)
 +    real(wp) :: density_weight, norm(4), defect, radial_jet(FIELD_COUNT,3), outer_radius
 +    integer, allocatable :: block_first(:)
@@ -585,13 +621,21 @@ new file mode 100644
 +    type(stationary_point) :: point
 +    integer :: i, field, jet, trial, n_s, n_mu, nt, first, band, status, factors, fundamental
 +    integer :: node_count(setup%nt)
++    logical :: omit_projector
 +
 +    n_s = setup%grid%n_s
 +    n_mu = setup%grid%n_mu
 +    nt = setup%nt
 +    call require(setup%Omega == 0._wp, 'Dirac monopole requires exact zero rotation')
 +    call require(n_s >= 15 .and. nt > 0, 'Dirac monopole grid too small for native radial blocks')
++    call require(trace_test .or. (metric_test == 'full' .and. .not. outer_test .and. len(row_reference) == 0), &
++      'Kinematic shift required for donor tests')
++    omit_projector = metric_test == 'omit_projector'
 +    allocate(radial_block(FIELD_COUNT,FIELD_COUNT,3,n_s), rhs(FIELD_COUNT*n_s,nt))
++    if (len(row_reference) > 0) then
++      allocate(projector_block(FIELD_COUNT,FIELD_COUNT,3,n_s))
++      projector_block = zero
++    end if
 +    radial_block = zero
 +    rhs = zero
 +    radial_block(HAMILTONIAN,CONFORMAL,2,1) = one
@@ -604,14 +648,7 @@ new file mode 100644
 +    end do
 +
 +    do i = 2, n_s-1
-+      if (setup%fluid(i,1)) then
-+        call displacement_grid_point(setup, i, 1, point, density_weight)
-+      else
-+        call prepare_point_geometry(setup%grid%r(i), setup%grid%mu(1), setup%grid%potentials(:,:,i,1), point)
-+        point%e = 0._wp
-+        point%p = 0._wp
-+        point%uc = 0._wp
-+      end if
++      call monopole_grid_point(setup, i, 1, point, density_weight)
 +      call linearized_ricci(point, zero_h, zero_dh, zero_ddh, background, background_only=.true.)
 +      do jet = 1, 3
 +        do field = 1, FIELD_COUNT
@@ -625,7 +662,8 @@ new file mode 100644
 +            call require(status == NEUTRAL_OK, 'Dirac metric-source column refused')
 +          end if
 +          ! Even rows are static; the odd row is written for b=h_tr/lambda.
-+          call project_monopole_rows(point, zero, jets, stress, background, projected, norm)
++          call project_monopole_rows(point, zero, jets, stress, background, projected, norm, &
++            omit_scalar_projector=omit_projector, projector_part=projector_part)
 +          if (field == SHIFT) then
 +            call monopole_trace(point, zero, jets, k, k_prime)
 +            radial_block(MOMENTUM,field,jet,i) = projected(MOMENTUM) - &
@@ -633,6 +671,7 @@ new file mode 100644
 +          else
 +            radial_block(HAMILTONIAN,field,jet,i) = projected(HAMILTONIAN)
 +            radial_block(LAPSE,field,jet,i) = projected(LAPSE)
++            if (allocated(projector_block)) projector_block(:,field,jet,i) = projector_part(:FIELD_COUNT)
 +          end if
 +        end do
 +      end do
@@ -648,6 +687,20 @@ new file mode 100644
 +      end do
 +    end do
 +    if (trace_test) call impose_kinematic_trace(setup, radial_block, rhs)
++    select case (metric_test)
++    case ('full')
++      if (allocated(projector_block)) call transfer_metric_rows(setup, radial_block, projector_block, &
++        metric_test, row_reference)
++    case ('omit_projector')
++      call require(len(row_reference) == 0, 'Projector omission requires an unmodified row reference')
++      call monitor_background_residual(setup)
++    case ('freeze_scalar','freeze_exterior')
++      call require(allocated(projector_block), 'Frozen metric rows require a strict donor reference')
++      call transfer_metric_rows(setup, radial_block, projector_block, metric_test, row_reference)
++    case default
++      call require(.false., 'Unknown metric donor test')
++    end select
++    if (metric_test /= 'full') write(*,'(A,1X,A)') 'DIRAC_METRIC_TEST', metric_test
 +    call require(all(aimag(radial_block) == 0._wp) .and. all(aimag(rhs) == 0._wp), 'Expected real radial operator')
 +    call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first, radial_fields=FIELD_COUNT)
 +    call assemble_qnm_metric_band(setup%grid, zero, 0, setup%mass, setup%powers, unused, row_scale, band, status, &
@@ -665,12 +718,103 @@ new file mode 100644
 +    call form_dirac_pencil(setup, profiles, matrix_terms)
 +    call print_dirac_spectrum(setup, matrix_terms, .false., omega, coeff, node_count, fundamental)
 +    call require(fundamental > 0, 'Dirac spectrum has no nodeless mode')
-+    if (lapse_test .or. trace_test) then
-+      call monitor_dirac_eigenvector(setup, profiles, omega(fundamental), coeff(:,fundamental))
++    if (lapse_test .or. (trace_test .and. field_test) .or. outer_test) then
++      call monitor_dirac_eigenvector(setup, profiles, omega(fundamental), coeff(:,fundamental), outer_test)
 +    end if
 +    if (lapse_test) call print_dirac_spectrum(setup, matrix_terms, .true., omega, coeff, node_count, fundamental)
 +  end subroutine run_dirac_monopole
 +
++  subroutine transfer_metric_rows(setup, radial_block, projector_block, metric_test, path)
++    type(displacement_qnm_setup), intent(in) :: setup
++    complex(wp), intent(inout) :: radial_block(:,:,:,:)
++    complex(wp), intent(in) :: projector_block(:,:,:,:)
++    character(len=*), intent(in) :: metric_test, path
++    integer, parameter :: unit = 32, scalar_rows(2) = [HAMILTONIAN,LAPSE]
++    real(wp) :: radius, ratio, compact_radius(setup%grid%n_s)
++    complex(wp) :: reference(FIELD_COUNT,FIELD_COUNT,3,setup%grid%n_s)
++    integer :: ios, i, jet, n_s, n_mu, nt, changed
++
++    if (metric_test == 'full') then
++      open(unit=unit, file=path, status='new', action='write', access='stream', form='unformatted')
++      write(unit) setup%grid%n_s, setup%grid%n_mu, setup%nt, setup%grid%r_e, setup%grid%s
++      write(unit) radial_block, radial_block-projector_block
++      close(unit)
++      return
++    end if
++
++    open(unit=unit, file=path, status='old', action='read', access='stream', form='unformatted')
++    read(unit,iostat=ios) n_s, n_mu, nt, radius
++    call require(ios == 0, 'Cannot read strict metric grid')
++    call require(n_s == setup%grid%n_s .and. n_mu == setup%grid%n_mu .and. nt == setup%nt, &
++      'Strict metric grid dimensions differ')
++    call require(ieee_is_finite(radius) .and. radius > 0._wp, 'Invalid strict metric radius')
++    read(unit) compact_radius
++    call require(all(compact_radius == setup%grid%s), 'Strict and loose compact nodes differ')
++    read(unit) reference
++    if (metric_test == 'freeze_scalar') read(unit) reference
++    close(unit)
++
++    ratio = setup%grid%r_e/radius
++    changed = 0
++    do i = 2, n_s
++      if (metric_test == 'freeze_scalar') then
++        if (compact_radius(i) > 0.5_wp) cycle
++        do jet = 1, 3
++          radial_block(scalar_rows,:,jet,i) = ratio**(jet-1)*reference(scalar_rows,:,jet,i)+ &
++            projector_block(scalar_rows,:,jet,i)
++        end do
++      else
++        if (compact_radius(i) <= 0.5_wp) cycle
++        do jet = 1, 3
++          radial_block(:,:,jet,i) = ratio**(jet-1)*reference(:,:,jet,i)
++        end do
++      end if
++      changed = changed+1
++    end do
++    write(*,'(A,I6,ES25.16)') 'DIRAC_FROZEN_NODES ', changed, ratio
++  end subroutine transfer_metric_rows
++
++  subroutine monitor_background_residual(setup)
++    type(displacement_qnm_setup), intent(in) :: setup
++    type(stationary_point) :: point
++    complex(wp) :: background(4,4), projected(4), raw(4)
++    real(wp) :: scale(4), background_scale(4), weight, density_weight
++    real(wp) :: norm(4), denom(4), max_absolute(4), max_relative(4)
++    integer :: i, j, k, nodes
++
++    norm = 0._wp
++    denom = 0._wp
++    max_absolute = 0._wp
++    max_relative = 0._wp
++    nodes = 0
++    do j = 1, setup%grid%n_mu
++      do i = 2, setup%grid%n_s-1
++        if (.not. in_identity_mask(setup,i,j)) cycle
++        call displacement_grid_point(setup,i,j,point,density_weight)
++        call linearized_ricci(point, zero_h, zero_dh, zero_ddh, background, background_only=.true.)
++        call project_monopole_rows(point, zero, zero_jets, zero_h, background, projected, scale, &
++          background_projection=raw, background_scale=background_scale)
++        nodes = nodes+1
++        weight = setup%grid%wm(j)*setup%grid%ws(i)
++        norm = norm+weight*abs(raw)**2
++        denom = denom+weight*background_scale**2
++        max_absolute = max(max_absolute,abs(raw))
++        do k = 1, FIELD_COUNT
++          if (background_scale(k) > tiny(1._wp)) max_relative(k) = max(max_relative(k),abs(raw(k))/background_scale(k))
++        end do
++      end do
++    end do
++    call require(nodes == 1400, 'Background identity mask mismatch')
++    write(*,'(A,I6)') 'DIRAC_Q0_NODES ', nodes
++    do k = 1, FIELD_COUNT
++      if (denom(k) > tiny(1._wp)) then
++        write(*,'(A,I4,3ES25.16)') 'DIRAC_Q0_RMS_MAX_ABS_MAX_REL ', k, sqrt(norm(k)/denom(k)), &
++          max_absolute(k), max_relative(k)
++      else
++        write(*,'(A,I4,ES25.16)') 'DIRAC_Q0_ZERO_SCALE_ABS_MAX ', k, max_absolute(k)
++      end if
++    end do
++  end subroutine monitor_background_residual
 +
 +  subroutine impose_kinematic_trace(setup, radial_block, rhs)
 +    type(displacement_qnm_setup), intent(in) :: setup
@@ -855,46 +999,72 @@ new file mode 100644
 +      sqrt(sum((inertia-transpose(inertia))**2)/sum(inertia**2))
 +  end subroutine print_dirac_spectrum
 +
-+  subroutine monitor_dirac_eigenvector(setup, profiles, omega, coeff)
++  subroutine monitor_dirac_eigenvector(setup, profiles, omega, coeff, outer_test)
 +    type(displacement_qnm_setup), intent(in) :: setup
 +    real(wp), intent(in) :: profiles(:,:,:)
 +    complex(wp), intent(in) :: omega, coeff(:)
++    logical, intent(in) :: outer_test
 +    complex(wp) :: fields(setup%grid%n_s,FIELD_COUNT), radial(FIELD_COUNT,3), lambda, xi(4)
 +    complex(wp) :: jets(6,10), jets_imag(6,10), h(4,4), stress(4,4), stress_imag(4,4), background(4,4)
 +    complex(wp) :: projected(4), k, k_prime
 +    type(stationary_point) :: point
 +    real(wp) :: weight, density_weight, scale(4), scale_k, norm(5), denom(5)
-+    integer :: i, j, field, status, nodes
++    real(wp) :: r2b(setup%grid%n_s), shift_max, outer_norm, outer_denom
++    integer :: i, j, field, status, nodes, outer_nodes
++    logical :: exterior
 +
 +    lambda = ii*omega
 +    do field = 1, FIELD_COUNT
 +      fields(:,field) = matmul(profiles(:,field,:),coeff)
 +    end do
++    if (outer_test) then
++      r2b = setup%grid%r**2*abs(fields(:,SHIFT))
++      shift_max = maxval(r2b)
++      call require(shift_max > tiny(1._wp), 'Cannot normalise a zero exterior shift')
++      do i = setup%grid%n_s-2, setup%grid%n_s
++        write(*,'(A,I6,2ES25.16)') 'DIRAC_OUTER_SHIFT ', i, setup%grid%r(i)/setup%grid%r_e, r2b(i)/shift_max
++      end do
++    end if
 +    fields(:,SHIFT) = lambda*fields(:,SHIFT)
 +    norm = 0._wp
 +    denom = 0._wp
 +    nodes = 0
++    outer_norm = 0._wp
++    outer_denom = 0._wp
++    outer_nodes = 0
 +    do j = 1, setup%grid%n_mu
-+      do i = 2, setup%grid%n_s-1
-+        if (.not. in_identity_mask(setup,i,j)) cycle
-+        nodes = nodes+1
++      do i = 2, setup%grid%n_s
++        exterior = outer_test .and. setup%grid%s(i) > 0.5_wp
++        if (.not. exterior .and. .not. in_identity_mask(setup,i,j)) cycle
 +        weight = setup%grid%wm(j)*setup%grid%ws(i)
 +        radial(:,1) = fields(i,:)
 +        radial(:,2) = matmul(setup%grid%Dr(i,:),fields)
 +        radial(:,3) = matmul(setup%grid%Drr(i,:),fields)
-+        call displacement_grid_point(setup,i,j,point,density_weight)
++        call monopole_grid_point(setup,i,j,point,density_weight)
 +        call monopole_metric_jets(point,real(radial,wp),jets)
 +        call monopole_metric_jets(point,aimag(radial),jets_imag)
 +        jets = jets+ii*jets_imag
-+        h = tensor_value(jets)
-+        xi = matmul(setup%xi(:,i,j,:),coeff)
-+        call displacement_point(point, setup%maps(i,j), lambda, real(xi,wp), h, density_weight, status, stress)
-+        call require(status == NEUTRAL_OK, 'Dirac F real displacement stress refused')
-+        call displacement_point(point, setup%maps(i,j), lambda, aimag(xi), zero_h, density_weight, status, stress_imag)
-+        call require(status == NEUTRAL_OK, 'Dirac F imaginary displacement stress refused')
-+        stress = stress+ii*stress_imag
++        stress = zero
++        if (.not. exterior) then
++          h = tensor_value(jets)
++          xi = matmul(setup%xi(:,i,j,:),coeff)
++          call displacement_point(point, setup%maps(i,j), lambda, real(xi,wp), h, density_weight, status, stress)
++          call require(status == NEUTRAL_OK, 'Dirac F real displacement stress refused')
++          call displacement_point(point, setup%maps(i,j), lambda, aimag(xi), zero_h, density_weight, status, stress_imag)
++          call require(status == NEUTRAL_OK, 'Dirac F imaginary displacement stress refused')
++          stress = stress+ii*stress_imag
++        else
++          call require(.not. setup%fluid(i,j), 'Exterior diagnostic entered fluid')
++        end if
 +        call linearized_ricci(point, zero_h, zero_dh, zero_ddh, background, background_only=.true.)
 +        call project_monopole_rows(point,lambda,jets,stress,background,projected,scale)
++        if (exterior) then
++          outer_nodes = outer_nodes+1
++          outer_norm = outer_norm+weight*abs(projected(MOMENTUM))**2
++          outer_denom = outer_denom+weight*scale(MOMENTUM)**2
++          cycle
++        end if
++        nodes = nodes+1
 +        call monopole_trace(point,lambda,jets,k,k_prime,scale_k)
 +        norm = norm+weight*[abs(projected)**2,abs(k)**2]
 +        denom = denom+weight*[scale**2,scale_k**2]
@@ -902,6 +1072,10 @@ new file mode 100644
 +    end do
 +    call require(nodes == 1400 .and. all(denom > tiny(1._wp)), 'Dirac identity mask or normalisation mismatch')
 +    write(*,'(A,I6,5ES25.16)') 'DIRAC_RAW_H_M_L_TF_K ', nodes, sqrt(norm/denom)
++    if (outer_test) then
++      call require(outer_nodes > 0 .and. outer_denom > tiny(1._wp), 'Invalid exterior momentum norm')
++      write(*,'(A,I6,ES25.16)') 'DIRAC_OUTER_MOMENTUM ', outer_nodes, sqrt(outer_norm/outer_denom)
++    end if
 +  end subroutine monitor_dirac_eigenvector
 +
 +end module dirac_monopole_scratch_mod
