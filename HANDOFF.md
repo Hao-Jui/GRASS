@@ -33,14 +33,14 @@ e_c 2.0e15, j_max 8, k_max 1 (nt 18), Release, 1 thread, loaded host.
 - [M] mu_{-m}(omega) = -conj(mu_m(-conj omega)) to 5e-13 on production evaluations: the prograde branch is the
   Re omega < 0 part of the m > 0 pencil; one setup per |m|.
 - [M] A stale factorization gives S equal to the fresh one (1e-15) after 2-4 corrections for shifts <= 1e-2 at
-  401x8. Does NOT overturn the entry below (certification reuse dropped): different measure; usable only for
+  401x8. Does NOT overturn the m=0 survey entry of this date (certification reuse dropped): different measure; usable only for
   uncertified Newton iterates.
 - Proposal (record part 2, section 10; needs owner approval per phase): 0 byte-identical removal of dead work
   ([P] 5.5 -> 2.9 s); 1 coefficient form; 2 derivative + Newton, one setup for +-m; 3 IL callbacks for
   `survey_qnm_band`, then the projection model; 4 conditional (narrower LU blocks, stale-factor iterates).
 - Deferred, with reopening conditions: narrower block-banded LU ([P] 1.7x by flops) — when the factorization
-  exceeds 90 % of the wall after phase 1; stale-factor iterates — only with the rule change named in the entry
-  below; reduced-evaluation cost and near-band behaviour of the projection model — falsifiers in section 11,
+  exceeds 90 % of the wall after phase 1; stale-factor iterates — only with the rule change named in the m=0
+  survey entry of this date; reduced-evaluation cost and near-band behaviour of the projection model — falsifiers in section 11,
   to run before phase 3 is funded.
 - Scope limit: one EOS, no Gamma < 2 surface, nt 18, loaded host, prototype timings; whole-root and survey walls
   in the record are sums of measured pieces. Scratch copy and build are in the session scratchpad only.
