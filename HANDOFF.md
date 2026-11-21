@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-21 — Displacement Hermite survey: NOT landed, root completeness failed (silent miss on SLy_SRq)
+
+- Lane tree `GRASS.wt/disp_derivative` at `2327e94` (4 commits rebased on `3d3d6b3`: derivatives, Cowling split,
+  `evaluate_displacement_survey_split` at `displacement_qnm_mod.f90:1362`, test `check_displacement_split`).
+  Production entry unchanged (native survey). Worktree kept for the fix lane; record
+  `records/qnm/m0_displacement_derivative.md` lives in the lane tree only.
+- [M] SLy_SRq 401x8 spherical, model vs native: found/missed/extra 5/1/0; missed `3.512256538407 - 0.039543710280 i`
+  (0/0 nodes, damped member of the extra pair), zero incomplete windows, zero fallback: SILENT miss, H1 guard saw
+  nothing. Survey 46.08 -> 29.47 s (LU 43/10 -> 9/12 + 5 floor), single loaded run.
+- [M] N1_K100 axis 0.80 401x8: 24/8/0; all 8 misses in window [0.3, 1.7046], which the guard flagged incomplete
+  (status NEUTRAL_BRANCH_LOST). Survey 102.29 -> 67.80 s (LU 49/54 -> 9/47), single loaded run.
+- [M] fit quality: training residual 1.19e-6 / 2.99e-7, held-out S gap 2.82e-6 / 1.76e-5 (rotating held-out above
+  the 1e-5 training bar), equilibrated Loewner condition 2.6e9 / 2.1e9, 8 support nodes each.
+- Unstable N1_K100 native replay bitwise 7/7; IL sentinels bitwise; 6 targeted CTests pass.
+- Shared-body facts (dev, affects landed IL Loewner too): a guard flag only marks the window and sets
+  NEUTRAL_BRANCH_LOST (`qnm_mode_mod.f90:1560-1565,1598`); no native re-survey of the flagged window, although
+  `survey_window` (`:1602`) exists. The SLy miss shows the guard can miss a root of a close complex pair; the logs
+  do not separate interpolation, candidate scan and polish/dedup. IL G2 (38/0/0) did not hit this case.
+- Reopen: diagnose the SLy silent miss to `file:line` (model vs scan vs polish), make guard flags re-survey natively;
+  land if completeness is one-to-one on both cases and gain stays positive.
+
+
 ## 2026-11-21 — Dispatched: equilibrium donor audit; Lorenz-violation audit queued behind it (owner: "Fund equilibrium donor audit first, then Lorenz violation")
 
 - Lane: continuation of the audit session (sol high, measurement only), brief
