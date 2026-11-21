@@ -179,3 +179,32 @@ The driver was relinked against the same library (matching SHA-256) and reused p
 ## Dispatcher note on convergence (2026-11-21)
 
 F error to the same-table OscillationTub value on SLy_SRq is +4.16e-4 / +2.88e-5 / -6.26e-5 at 201 / 401 / 801 radial nodes for this variant: the 401 value passes the 5e-5 bar at a sign crossing and the 801 value misses it. The areal-gauge scratch closure shows the same pattern (`qnm_l0_closure_repro.md:84-94`; 801: 1.405076940, -8.2e-5 against the same reference). The two constrained closures agree with each other to 2.0e-5 at 801. Whether the common ~1e-4 offset is trial order (8,0), the GRASS background, or the reference is not measured.
+
+## Donor-tolerance drift: ingredients
+
+**Drift follows the displacement matter source.** Replacing that source alone recovered 99.84073% of the F drift, reducing it from $9.899552\times10^{-5}$ to $1.576728\times10^{-7}$ relative. The other seven swaps each recovered less than 0.07% in magnitude. This attribution is for SLy_SRq 401×8 with trials (8,0) and the kinematic shift.
+
+The strict and loose control roots were 1.405232849315 and 1.405093737557. Each row with a frequency replaces one ingredient on the loose donor. Relative drift uses strict F as the denominator. The recovered percentage uses the signed displacement toward strict F. Frobenius changes compare whole blocks from the two unmodified donors, divided by the strict block norm.
+
+| Strict ingredient or baseline block | Hybrid F | Relative drift left | Drift recovered | Relative Frobenius change |
+|---|---:|---:|---:|---:|
+| S · displacement matter source | 1.405232627748 | 1.576728e-7 | +99.84073% | — |
+| K · kinematic shift row | 1.405093730042 | 9.900087e-5 | −0.005402% | — |
+| P · lapse projection | 1.405093641549 | 9.906384e-5 | −0.069015% | 5.290905e-3 |
+| P · radial conformal projection | 1.405093728816 | 9.900174e-5 | −0.006283% | — |
+| P · angular conformal projection | 1.405093720076 | 9.900796e-5 | −0.012566% | — |
+| P · shift projection into $M_\beta$ | 1.405093733688 | 9.899827e-5 | −0.002781% | 5.382884e-2 |
+| F · Cowling stiffness $K_C$ | 1.405093640275 | 9.906475e-5 | −0.069931% | 2.973461e-8 |
+| F · Gram $G$ | 1.405093759631 | 9.897981e-5 | +0.015868% | 2.794878e-8 |
+| Conformal stiffness, radial plus angular | — | — | — | 6.402686e-3 |
+| Total metric-response stiffness | — | — | — | 1.574909e-3 |
+
+The signed shares total 99.69062%, leaving 0.30938 percentage points in the first-order additivity check. Cowling-only F rose from 3.502828004833 to 3.502828018084, a relative drift of $3.783027\times10^{-9}$. All returned F roots were real and nodeless. [Strict log](logs/ingredient-strict.log), [loose log](logs/ingredient-loose.log).
+
+Native compact and angular nodes matched exactly. The maximum relative fitted-abscissa difference was $8.174650\times10^{-9}$ and the weight norm changed by $1.372592\times10^{-8}$. The radial-normalised trial map differed by $2.966085\times10^{-15}$ on native nodes and by $1.833902\times10^{-6}$ in quadrature. The fractional Gauss abscissae matched exactly. The strict weak projection interpolated the same loose metric profiles at the strict fitted nodes and used strict test maps and weights. The source swap matched native compact nodes and retained the loose metric projectors. The kinematic row was transferred in loose radius units. [Preregistered plan](plan.md).
+
+The single spatial follow-up used the same loose F vector to contract the two saved displacement-source tensors. The fitted surface moved from $s=0.499999999997981$ to $0.499999995910657$, crossing native node 201 at $s=0.499999999500000$. The last supported source node moved from 201 to 200. The production density weights on the last two supported nodes changed from $(1,0.5)$ at 200–201 to $(0.500001436,1.999997129)$ at 199–200. Nodes 199–201 contained 99.99999999997% of the squared diagonal source difference, with its peak at node 200 ($r/r_e=0.9900497493$). The support and weight changes were measured together. [Location log](logs/ingredient-source-location.log), [support](tree/src/qnm/quasiradial/displacement_qnm_mod.f90#L232), [source weighting](tree/src/qnm/quasiradial/displacement_qnm_mod.f90#L988), [surface weights](tree/src/qnm/potential/potential_qnm_mod.f90#L1407).
+
+`solve_dirac_profiles` calls `assemble_qnm_metric_band` and `solve_block_system`. `project_ingredient_source` applies the existing scratch row projection to saved tensors, retaining the production fluid source. `ingredient_root` calls `smallest_qnm_eigenvalue`. The split projection helpers call `displacement_projection_column` and the shared interpolator. The nearest production setup, `prepare_displacement_projection`, bundles metric components into phased helicity maps and cannot isolate these swaps. `compare_source_support` calls `surface_cell_weights` and adds the two-donor reduction. The remaining new helpers orchestrate substitutions, packet I/O and difference norms. [Scratch solve](tree/tests/qnm/dirac_monopole_scratch_mod.f90#L314), [band assembly](tree/src/qnm/qnm_tensor_grid_mod.f90#L279), [block solve](tree/src/perturbation/perturbation_grid_mod.f90#L288), [root solver](tree/src/qnm/qnm_mode_mod.f90#L203), [production projection](tree/src/qnm/quasiradial/displacement_qnm_mod.f90#L432).
+
+One locked Release rebuild at `-j 2` took 35.56 s wall, 45.60 s CPU and 337,559,552 bytes peak RSS. A scratch wrapper intent mismatch required one relink and was corrected before any measurement. The strict and loose runs took 0.46 and 0.30 s wall, with peak RSS 34,111,488 and 44,449,792 bytes. The follow-up took 0.21 s wall without another solve. The updated patch passed forward and reverse checks against the archived export. [Build](logs/ingredient-build.log), [relink](logs/ingredient-relink.log), [patch](dirac_monopole.patch).

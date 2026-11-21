@@ -1,5 +1,29 @@
 # Development handoff
 
+## 2026-11-21 — m=0 QNM: donor-tolerance drift LOCATED — surface-cell weights of the metric matter source flip when the fitted surface crosses native node 201
+
+Appended to `records/qnm/qnm_dirac_monopole.md` ("Donor-tolerance drift: ingredients"); patch updated. Dirac
+monopole, delta K = 0 enforced, SLy_SRq e_c 2e15, 401x8, (8,0).
+- [M] swapping ONE ingredient of the loose-donor (1e-7) pencil for its strict (1e-12) counterpart: displacement
+  matter source of the metric rows removes 99.84 % of the F drift (9.900e-5 -> 1.58e-7). Shift row, four projection
+  pieces, Cowling stiffness, Gram: each < 0.07 %. Shares sum to 99.69 %. Cowling-only F drift 3.8e-9.
+- [M] where: fitted surface s = 0.499999999997981 (strict) vs 0.499999995910657 (loose); native node 201 at
+  s = 0.4999999995. The surface crosses the node, the last supported source node goes 201 -> 200 and the surface-cell
+  weights go from (1, 0.5) on nodes 200-201 to (0.500001, 1.999997) on nodes 199-200. Nodes 199-201 hold
+  99.99999999997 % of the squared source difference.
+- Code (production, shared): support test `src/qnm/quasiradial/displacement_qnm_mod.f90:228-236`
+  (`grid%r(i) > r_e` cycle), weights `surface_cell_weights` `src/qnm/potential/potential_qnm_mod.f90:1403-1412`
+  (w(k) = sigma + t + t^2/2, w(k-1) = 1 - t^2/2, linear extrapolation from nodes k-1, k), applied through
+  `surface_density_weights` (`displacement_qnm_mod.f90:249-250`). Dispatcher reading of the formula [P]: the rule
+  is exact for a linear source but not continuous across a node crossing (t -> 1 gives (0.5, 2.0, 0), t = 0 on the
+  next node gives (1, 1, 0.5)); on a spherical star the grid puts the surface ON node (SDIV+1)/2, so the choice
+  is made by a 5e-10 margin and any donor change beyond that flips it.
+- NOT measured: whether the same flip carries the production Lorenz route's donor-tolerance sensitivity (F moves
+  1.46e-2 between 1e-12 and 1e-7; the "deferred" equilibrium-tolerance issue of f9fee16) and the IL potential
+  route, which share these weights. One hybrid run on the Lorenz route (loose donor, strict surface support and
+  weights) decides it. No fix proposed.
+- Scope limit: one model, one grid, spherical; attribution is for the Dirac scratch variant only.
+
 ## 2026-11-21 — m=0 QNM: Dirac monopole (delta K = 0 enforced) — remaining gates pass except donor tolerance; drift NOT located; 401 accuracy is a sign crossing
 
 Appended to `records/qnm/qnm_dirac_monopole.md`; patch updated. SLy_SRq e_c 2e15, (8,0), strict donor unless said.

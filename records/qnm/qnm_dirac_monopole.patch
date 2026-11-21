@@ -357,7 +357,7 @@ diff --git a/tests/qnm/dirac_monopole_cases.f90 b/tests/qnm/dirac_monopole_cases
 new file mode 100644
 --- /dev/null
 +++ b/tests/qnm/dirac_monopole_cases.f90
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,60 @@
 +program dirac_monopole_cases
 +  use precision_mod, only: wp
 +  use para_mod, only: eos_file, C, KSCALE, SDIV, MDIV, e_center, p_center, h_center, r_ratio, &
@@ -369,7 +369,7 @@ new file mode 100644
 +  use rotation_solver_mod, only: rotation_solver
 +  use displacement_qnm_mod, only: displacement_qnm_setup, prepare_displacement_qnm
 +  use neutral_result_mod, only: NEUTRAL_OK
-+  use dirac_monopole_scratch_mod, only: require, monitor_lorenz_projections, run_dirac_monopole
++  use dirac_monopole_scratch_mod, only: require, monitor_lorenz_projections, run_dirac_monopole, compare_source_support
 +  implicit none
 +
 +  type(displacement_qnm_setup) :: setup
@@ -389,6 +389,10 @@ new file mode 100644
 +  open(unit=input_unit, file=trim(input_name), status='old', action='read')
 +  read(input_unit, nml=dirac_case)
 +  close(input_unit)
++  if (metric_test == 'ingredients_source') then
++    call compare_source_support(trim(row_reference), radial, angular, trial+1)
++    stop
++  end if
 +  SDIV = radial; MDIV = 21
 +  active_theory = THEORY_GR; model_family = MODEL_NS; solver_type = 'uniform'
 +  angular_collocation = COLLOCATION_LEG; run_task = shoot; output = .false.; disk_present = .false.
@@ -418,7 +422,7 @@ diff --git a/tests/qnm/dirac_monopole_scratch_mod.f90 b/tests/qnm/dirac_monopole
 new file mode 100644
 --- /dev/null
 +++ b/tests/qnm/dirac_monopole_scratch_mod.f90
-@@ -0,0 +1,660 @@
+@@ -0,0 +1,996 @@
 +module dirac_monopole_scratch_mod
 +  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 +  use, intrinsic :: iso_fortran_env, only: error_unit
@@ -431,19 +435,31 @@ new file mode 100644
 +  use qnm_tensor_grid_mod, only: qnm_node_block, outgoing_factor, qnm_radial_blocks, assemble_qnm_metric_band
 +  use qnm_mode_mod, only: helicity_field_jets, metric_jets_from_units, smallest_qnm_eigenvalue, sign_changes
 +  use perturbation_grid_mod, only: block_row, solve_block_system
++  use potential_qnm_mod, only: surface_cell_weights
 +  use axisymmetric_fluid_rows_mod, only: potential_variation_metric
 +  use toolkit_mod, only: interp
 +  implicit none
 +  private
-+  public :: require, monitor_lorenz_projections, run_dirac_monopole
++  public :: require, monitor_lorenz_projections, run_dirac_monopole, compare_source_support
 +
 +  integer, parameter :: HAMILTONIAN = 1, MOMENTUM = 2, LAPSE = 3, SPATIAL_TRACEFREE = 4
 +  integer, parameter :: CONFORMAL = 1, SHIFT = 2, LAPSE_FIELD = 3, FIELD_COUNT = 3
++  integer, parameter :: TT_PART = 1, RR_PART = 2, ANGULAR_PART = 3, TR_PART = 4, PROJECTION_PARTS = 4
++  integer, parameter :: profile_field(PROJECTION_PARTS) = [LAPSE_FIELD,CONFORMAL,CONFORMAL,SHIFT]
 +  complex(wp), parameter :: zero = (0._wp,0._wp), one = (1._wp,0._wp), ii = (0._wp,1._wp)
 +  real(wp), parameter :: zero_xi(4) = 0._wp
 +  complex(wp), parameter :: zero_h(4,4) = zero, zero_dh(4,4,4) = zero, zero_ddh(4,4,4,4) = zero
 +  complex(wp), parameter :: zero_jets(6,10) = zero
 +  real(wp), parameter :: eight_pi = 8._wp*acos(-1._wp)
++
++  type donor_ingredients
++    real(wp) :: radius
++    complex(wp) :: full_f, cowling_f
++    real(wp), allocatable :: s(:), mu(:), x(:,:), weight(:,:), trial(:,:,:,:), quad_trial(:,:,:,:)
++    real(wp), allocatable :: gram(:,:), profiles(:,:,:), gram_weight(:,:,:), energy(:,:)
++    complex(wp), allocatable :: source(:,:,:,:), shift_row(:,:,:), projection(:,:,:,:), response(:,:,:)
++    complex(wp), allocatable :: cowling(:,:), node_cowling(:,:,:,:), f_vector(:)
++  end type donor_ingredients
 +
 +contains
 +
@@ -611,28 +627,30 @@ new file mode 100644
 +    type(displacement_qnm_setup), intent(inout) :: setup
 +    logical, intent(in) :: lapse_test, trace_test, field_test, outer_test
 +    character(len=*), intent(in) :: metric_test, row_reference
-+    complex(wp), allocatable :: coeff(:,:), rhs(:,:), radial_block(:,:,:,:), projector_block(:,:,:,:)
++    complex(wp), allocatable :: coeff(:,:), rhs(:,:), radial_block(:,:,:,:), projector_block(:,:,:,:), source(:,:,:,:)
 +    complex(wp) :: jets(6,10), h(4,4), background(4,4), stress(4,4), projected(4), k, k_prime
 +    complex(wp) :: omega(setup%nt), matrix_terms(setup%nt,setup%nt,4), projector_part(4)
-+    real(wp), allocatable :: row_scale(:), unused(:,:), profiles(:,:,:)
-+    real(wp) :: density_weight, norm(4), defect, radial_jet(FIELD_COUNT,3), outer_radius
-+    integer, allocatable :: block_first(:)
-+    type(block_row), allocatable :: blocks(:)
++    real(wp), allocatable :: profiles(:,:,:)
++    real(wp) :: density_weight, norm(4), radial_jet(FIELD_COUNT,3), outer_radius
 +    type(stationary_point) :: point
-+    integer :: i, field, jet, trial, n_s, n_mu, nt, first, band, status, factors, fundamental
++    integer :: i, field, jet, trial, n_s, nt, first, status, fundamental
 +    integer :: node_count(setup%nt)
-+    logical :: omit_projector
++    logical :: omit_projector, ingredients
 +
 +    n_s = setup%grid%n_s
-+    n_mu = setup%grid%n_mu
 +    nt = setup%nt
 +    call require(setup%Omega == 0._wp, 'Dirac monopole requires exact zero rotation')
 +    call require(n_s >= 15 .and. nt > 0, 'Dirac monopole grid too small for native radial blocks')
 +    call require(trace_test .or. (metric_test == 'full' .and. .not. outer_test .and. len(row_reference) == 0), &
 +      'Kinematic shift required for donor tests')
 +    omit_projector = metric_test == 'omit_projector'
++    ingredients = metric_test == 'ingredients_strict' .or. metric_test == 'ingredients_loose'
 +    allocate(radial_block(FIELD_COUNT,FIELD_COUNT,3,n_s), rhs(FIELD_COUNT*n_s,nt))
-+    if (len(row_reference) > 0) then
++    if (ingredients) then
++      call require(len(row_reference) > 0, 'Donor ingredients require a snapshot path')
++      allocate(source(4,4,n_s,nt))
++      source = zero
++    else if (len(row_reference) > 0) then
 +      allocate(projector_block(FIELD_COUNT,FIELD_COUNT,3,n_s))
 +      projector_block = zero
 +    end if
@@ -682,11 +700,16 @@ new file mode 100644
 +        call displacement_point(point, setup%maps(i,1), one, setup%xi(:,i,1,trial), zero_h, density_weight, &
 +          status, stress)
 +        call require(status == NEUTRAL_OK, 'Dirac displacement-source column refused')
++        if (ingredients) source(:,:,i,trial) = stress
 +        call project_monopole_rows(point, one, 0._wp*jets, stress, background, projected, norm)
 +        rhs(first:first+FIELD_COUNT-1,trial) = -projected(:FIELD_COUNT)
 +      end do
 +    end do
 +    if (trace_test) call impose_kinematic_trace(setup, radial_block, rhs)
++    if (ingredients) then
++      call measure_donor_ingredients(setup, radial_block, rhs, source, metric_test, row_reference)
++      return
++    end if
 +    select case (metric_test)
 +    case ('full')
 +      if (allocated(projector_block)) call transfer_metric_rows(setup, radial_block, projector_block, &
@@ -701,19 +724,8 @@ new file mode 100644
 +      call require(.false., 'Unknown metric donor test')
 +    end select
 +    if (metric_test /= 'full') write(*,'(A,1X,A)') 'DIRAC_METRIC_TEST', metric_test
-+    call require(all(aimag(radial_block) == 0._wp) .and. all(aimag(rhs) == 0._wp), 'Expected real radial operator')
-+    call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first, radial_fields=FIELD_COUNT)
-+    call assemble_qnm_metric_band(setup%grid, zero, 0, setup%mass, setup%powers, unused, row_scale, band, status, &
-+      block_first=block_first, blocks=blocks, radial_block=radial_block)
-+    call require(status == NEUTRAL_OK, 'Dirac radial band assembly refused')
-+    call solve_block_system(blocks, block_first, row_scale, rhs, defect, status, factors)
-+    call require(status == NEUTRAL_OK .and. factors == 1, 'Dirac radial factorisation failed')
-+    call require(all(aimag(rhs) == 0._wp), 'Expected real radial fields')
-+    write(*,'(A,2I6,ES25.16)') 'DIRAC_RADIAL ', FIELD_COUNT*n_s, factors, defect
 +    allocate(profiles(n_s,FIELD_COUNT,nt), coeff(nt,nt))
-+    do field = 1, FIELD_COUNT
-+      profiles(:,field,:) = real(rhs(field:FIELD_COUNT*n_s:FIELD_COUNT,:),wp)
-+    end do
++    call solve_dirac_profiles(setup, radial_block, rhs, profiles)
 +
 +    call form_dirac_pencil(setup, profiles, matrix_terms)
 +    call print_dirac_spectrum(setup, matrix_terms, .false., omega, coeff, node_count, fundamental)
@@ -723,6 +735,283 @@ new file mode 100644
 +    end if
 +    if (lapse_test) call print_dirac_spectrum(setup, matrix_terms, .true., omega, coeff, node_count, fundamental)
 +  end subroutine run_dirac_monopole
++
++  subroutine solve_dirac_profiles(setup, radial_block, rhs, profiles)
++    type(displacement_qnm_setup), intent(inout) :: setup
++    complex(wp), intent(in) :: radial_block(:,:,:,:), rhs(:,:)
++    real(wp), intent(out) :: profiles(:,:,:)
++    complex(wp), allocatable :: solved(:,:)
++    real(wp), allocatable :: row_scale(:), unused(:,:)
++    integer, allocatable :: block_first(:)
++    type(block_row), allocatable :: blocks(:)
++    real(wp) :: defect
++    integer :: n_s, field, band, status, factors
++
++    n_s = setup%grid%n_s
++    call require(all(aimag(radial_block) == 0._wp) .and. all(aimag(rhs) == 0._wp), 'Expected real radial operator')
++    call qnm_radial_blocks(n_s, setup%grid%n_mu, setup%powers, block_first, radial_fields=FIELD_COUNT)
++    call assemble_qnm_metric_band(setup%grid, zero, 0, setup%mass, setup%powers, unused, row_scale, band, status, &
++      block_first=block_first, blocks=blocks, radial_block=radial_block)
++    call require(status == NEUTRAL_OK, 'Dirac radial band assembly refused')
++    solved = rhs
++    call solve_block_system(blocks, block_first, row_scale, solved, defect, status, factors)
++    call require(status == NEUTRAL_OK .and. factors == 1, 'Dirac radial factorisation failed')
++    call require(all(aimag(solved) == 0._wp), 'Expected real radial fields')
++    write(*,'(A,2I6,ES25.16)') 'DIRAC_RADIAL ', FIELD_COUNT*n_s, factors, defect
++    do field = 1, FIELD_COUNT
++      profiles(:,field,:) = real(solved(field::FIELD_COUNT,:),wp)
++    end do
++  end subroutine solve_dirac_profiles
++
++  subroutine measure_donor_ingredients(setup, radial_block, rhs, source, metric_test, path)
++    type(displacement_qnm_setup), intent(inout) :: setup
++    complex(wp), intent(in) :: radial_block(:,:,:,:), rhs(:,:), source(:,:,:,:)
++    character(len=*), intent(in) :: metric_test, path
++    type(donor_ingredients) :: local, strict
++    complex(wp) :: terms(setup%nt,setup%nt,4), swapped(setup%nt,setup%nt,PROJECTION_PARTS)
++    complex(wp) :: strict_projection(setup%nt,setup%nt,PROJECTION_PARTS), roots(8)
++    complex(wp), allocatable :: combined_rhs(:,:), frozen_row(:,:,:,:)
++    real(wp), allocatable :: combined_profiles(:,:,:)
++    real(wp) :: ratio, drift, recovered(8), removed(8)
++    integer :: n_s, n_mu, nt, part, jet
++    character(len=9), parameter :: labels(8) = ['S        ', 'K        ', 'P_tt     ', 'P_rr     ', &
++      'P_angles ', 'P_tr     ', 'F_Cowling', 'F_Gram   ']
++
++    n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt
++    call allocate_ingredients(local, n_s, n_mu, nt)
++    local%radius = setup%grid%r_e
++    local%s = setup%grid%s; local%mu = setup%grid%mu
++    local%x = setup%x; local%weight = setup%weight
++    local%trial = setup%xi; local%quad_trial = setup%quad_xi
++    local%gram = setup%gram
++    local%source = source
++    local%shift_row = radial_block(MOMENTUM,:,:,:)
++    call build_dirac_projection(setup, local%projection, local%cowling, local%node_cowling, local%gram_weight, local%energy)
++
++    if (metric_test == 'ingredients_strict') then
++      call solve_dirac_profiles(setup, radial_block, rhs, local%profiles)
++    else
++      call allocate_ingredients(strict, n_s, n_mu, nt)
++      call ingredient_snapshot(path, strict, save=.false.)
++      call check_ingredient_alignment(local, strict)
++      allocate(combined_rhs(FIELD_COUNT*n_s,2*nt), combined_profiles(n_s,FIELD_COUNT,2*nt))
++      combined_rhs(:,:nt) = rhs
++      call project_ingredient_source(setup, strict%source, combined_rhs(:,nt+1:))
++      call solve_dirac_profiles(setup, radial_block, combined_rhs, combined_profiles)
++      local%profiles = combined_profiles(:,:,:nt)
++    end if
++    call apply_dirac_projection(local%s, local%x, local%projection, local%profiles, local%response)
++    call combine_dirac_terms(local%cowling, local%response, terms)
++    call ingredient_root(setup, terms, local%gram, 'baseline', local%full_f, local%f_vector)
++    terms(:,:,2:) = zero
++    call ingredient_root(setup, terms, local%gram, 'Cowling_only', local%cowling_f)
++    if (metric_test == 'ingredients_strict') then
++      call ingredient_snapshot(path, local, save=.true.)
++      return
++    end if
++    call ingredient_snapshot(path//'.loose', local, save=.true.)
++    call print_ingredient_frobenius(local, strict)
++
++    call apply_dirac_projection(local%s, local%x, local%projection, combined_profiles(:,:,nt+1:), swapped)
++    call combine_dirac_terms(local%cowling, swapped, terms)
++    call ingredient_root(setup, terms, local%gram, labels(1), roots(1))
++
++    frozen_row = radial_block
++    ratio = local%radius/strict%radius
++    do jet = 1, 3
++      frozen_row(MOMENTUM,:,jet,:) = ratio**(jet-1)*strict%shift_row(:,jet,:)
++    end do
++    call solve_dirac_profiles(setup, frozen_row, rhs, combined_profiles(:,:,:nt))
++    call apply_dirac_projection(local%s, local%x, local%projection, combined_profiles(:,:,:nt), swapped)
++    call combine_dirac_terms(local%cowling, swapped, terms)
++    call ingredient_root(setup, terms, local%gram, labels(2), roots(2))
++
++    call apply_dirac_projection(local%s, strict%x, strict%projection, local%profiles, strict_projection)
++    do part = 1, PROJECTION_PARTS
++      swapped = local%response
++      swapped(:,:,part) = strict_projection(:,:,part)
++      call combine_dirac_terms(local%cowling, swapped, terms)
++      call ingredient_root(setup, terms, local%gram, labels(part+2), roots(part+2))
++    end do
++
++    call combine_dirac_terms(strict%cowling, local%response, terms)
++    call ingredient_root(setup, terms, local%gram, labels(7), roots(7))
++    call combine_dirac_terms(local%cowling, local%response, terms)
++    call ingredient_root(setup, terms, strict%gram, labels(8), roots(8))
++
++    drift = abs(local%full_f-strict%full_f)
++    call require(drift > tiny(1._wp), 'There is no donor drift to decompose')
++    recovered = real((roots-local%full_f)/(strict%full_f-local%full_f),wp)
++    removed = 1._wp-abs(roots-strict%full_f)/drift
++    do part = 1, size(roots)
++      write(*,'(A,1X,A,3ES25.16)') 'DIRAC_INGREDIENT_DRIFT', trim(labels(part)), &
++        abs(roots(part)-strict%full_f)/abs(strict%full_f), recovered(part), removed(part)
++    end do
++    write(*,'(A,3ES25.16)') 'DIRAC_DRIFT_TOTALS ', drift/abs(strict%full_f), sum(recovered), &
++      abs(local%cowling_f-strict%cowling_f)/abs(strict%cowling_f)
++  end subroutine measure_donor_ingredients
++
++  subroutine allocate_ingredients(data, n_s, n_mu, nt)
++    type(donor_ingredients), intent(out) :: data
++    integer, intent(in) :: n_s, n_mu, nt
++
++    allocate(data%s(n_s), data%mu(n_mu), data%x(n_s+1,n_mu), data%weight(n_s,n_mu), &
++      data%trial(4,n_s,n_mu,nt), data%quad_trial(4,n_s,n_mu,nt), data%gram(nt,nt), &
++      data%profiles(n_s,FIELD_COUNT,nt), data%gram_weight(2,n_s,n_mu), data%energy(n_s,n_mu), &
++      data%source(4,4,n_s,nt), data%shift_row(FIELD_COUNT,3,n_s), &
++      data%projection(nt,n_s,n_mu,PROJECTION_PARTS), data%response(nt,nt,PROJECTION_PARTS), &
++      data%cowling(nt,nt), data%node_cowling(nt,nt,n_s,n_mu), data%f_vector(nt))
++  end subroutine allocate_ingredients
++
++  subroutine ingredient_snapshot(path, data, save)
++    character(len=*), intent(in) :: path
++    type(donor_ingredients), intent(inout) :: data
++    logical, intent(in) :: save
++    integer, parameter :: unit = 33
++    integer :: n_s, n_mu, nt
++
++    if (save) then
++      open(unit=unit, file=path, status='new', action='write', access='stream', form='unformatted')
++      write(unit) size(data%s), size(data%mu), size(data%gram,1)
++      write(unit) data%radius, data%full_f, data%cowling_f, data%s, data%mu, data%x, data%weight, data%trial, &
++        data%quad_trial, data%gram, data%profiles, data%gram_weight, data%energy, data%source, data%shift_row, &
++        data%projection, data%response, data%cowling, data%node_cowling, data%f_vector
++    else
++      open(unit=unit, file=path, status='old', action='read', access='stream', form='unformatted')
++      read(unit) n_s, n_mu, nt
++      call require(n_s == size(data%s) .and. n_mu == size(data%mu) .and. nt == size(data%gram,1), &
++        'Ingredient snapshot dimensions differ')
++      read(unit) data%radius, data%full_f, data%cowling_f, data%s, data%mu, data%x, data%weight, data%trial, &
++        data%quad_trial, data%gram, data%profiles, data%gram_weight, data%energy, data%source, data%shift_row, &
++        data%projection, data%response, data%cowling, data%node_cowling, data%f_vector
++    end if
++    close(unit)
++  end subroutine ingredient_snapshot
++
++  subroutine compare_source_support(path, n_s, n_mu, nt)
++    character(len=*), intent(in) :: path
++    integer, intent(in) :: n_s, n_mu, nt
++    type(donor_ingredients) :: strict, loose
++    complex(wp) :: diagonal_change(4)
++    real(wp) :: delta_sq(n_s), strict_weight(2), loose_weight(2), s_peak
++    logical :: strict_support(n_s), loose_support(n_s), surface_cells(n_s)
++    integer :: i, a, strict_last, loose_last, peak, status
++
++    call allocate_ingredients(strict, n_s, n_mu, nt)
++    call allocate_ingredients(loose, n_s, n_mu, nt)
++    call ingredient_snapshot(path, strict, save=.false.)
++    call ingredient_snapshot(path//'.loose', loose, save=.false.)
++    call require(all(strict%s == loose%s) .and. all(strict%mu == loose%mu), 'Source support grid mismatch')
++    strict_last = 0
++    loose_last = 0
++    do i = 1, n_s
++      strict_support(i) = any(strict%source(:,:,i,:) /= zero)
++      loose_support(i) = any(loose%source(:,:,i,:) /= zero)
++      if (strict_support(i)) strict_last = i
++      if (loose_support(i)) loose_last = i
++      do a = 1, 4
++        diagonal_change(a) = sum((strict%source(a,a,i,:)-loose%source(a,a,i,:))*loose%f_vector)
++      end do
++      delta_sq(i) = sum(abs(diagonal_change)**2)
++    end do
++    call require(sum(delta_sq) > tiny(1._wp) .and. min(strict_last,loose_last) >= 3, 'No comparable source support')
++    peak = maxloc(delta_sq,dim=1)
++    s_peak = loose%s(peak)
++    surface_cells = .false.
++    surface_cells(strict_last-1:strict_last) = .true.
++    surface_cells(loose_last-1:loose_last) = .true.
++    call surface_cell_weights(strict%s, strict_last, strict%x(n_s+1,1), 0.5_wp, strict_weight, status)
++    call require(status == NEUTRAL_OK, 'Cannot recover strict surface weights')
++    call surface_cell_weights(loose%s, loose_last, loose%x(n_s+1,1), 0.5_wp, loose_weight, status)
++    call require(status == NEUTRAL_OK, 'Cannot recover loose surface weights')
++    write(*,'(A,3I6)') 'DIRAC_SOURCE_SUPPORT ', strict_last, loose_last, count(strict_support .neqv. loose_support)
++    write(*,'(A,4ES25.16)') 'DIRAC_SOURCE_SURFACE ', strict%x(n_s+1,1), loose%x(n_s+1,1), &
++      strict%s(strict_last), loose%s(loose_last)
++    write(*,'(A,4ES25.16)') 'DIRAC_SOURCE_WEIGHTS ', strict_weight, loose_weight
++    write(*,'(A,I6,4ES25.16)') 'DIRAC_SOURCE_LOCALIZATION ', peak, s_peak, s_peak/(1._wp-s_peak), &
++      sum(delta_sq,mask=surface_cells)/sum(delta_sq), sqrt(delta_sq(peak))
++  end subroutine compare_source_support
++
++  subroutine check_ingredient_alignment(loose, strict)
++    type(donor_ingredients), intent(in) :: loose, strict
++    real(wp) :: native_drift, quadrature_drift, radius_factor, node_drift, fractional_drift, weight_drift
++    integer :: n_s
++
++    call require(all(strict%s == loose%s) .and. all(strict%mu == loose%mu), 'Ingredient native grid mismatch')
++    n_s = size(loose%s)
++    radius_factor = strict%radius/loose%radius
++    native_drift = maxval(abs(loose%trial(1,:,:,:)*radius_factor-strict%trial(1,:,:,:)))/ &
++      maxval(abs(strict%trial(1,:,:,:)))
++    native_drift = max(native_drift, maxval(abs(loose%trial(2:,:,:,:)-strict%trial(2:,:,:,:)))/ &
++      max(maxval(abs(strict%trial(2:,:,:,:))),tiny(1._wp)))
++    quadrature_drift = maxval(abs(loose%quad_trial(1,:,:,:)*radius_factor-strict%quad_trial(1,:,:,:)))/ &
++      maxval(abs(strict%quad_trial(1,:,:,:)))
++    quadrature_drift = max(quadrature_drift, maxval(abs(loose%quad_trial(2:,:,:,:)-strict%quad_trial(2:,:,:,:)))/ &
++      max(maxval(abs(strict%quad_trial(2:,:,:,:))),tiny(1._wp)))
++    node_drift = maxval(abs(loose%x-strict%x)/strict%x)
++    fractional_drift = maxval(abs(loose%x/spread(loose%x(n_s+1,:),1,n_s+1)- &
++      strict%x/spread(strict%x(n_s+1,:),1,n_s+1)))
++    weight_drift = frobenius_change(cmplx(loose%weight,0._wp,wp), cmplx(strict%weight,0._wp,wp))
++    write(*,'(A,7ES25.16)') 'DIRAC_INGREDIENT_ALIGNMENT ', maxval(abs(loose%x-strict%x)), node_drift, &
++      fractional_drift, native_drift, quadrature_drift, weight_drift, radius_factor-1._wp
++  end subroutine check_ingredient_alignment
++
++  subroutine project_ingredient_source(setup, source, rhs)
++    type(displacement_qnm_setup), intent(in) :: setup
++    complex(wp), intent(in) :: source(:,:,:,:)
++    complex(wp), intent(out) :: rhs(:,:)
++    type(stationary_point) :: point
++    complex(wp) :: projected(4)
++    real(wp) :: density_weight, scale(4)
++    integer :: i, trial, first
++
++    rhs = zero
++    do i = 2, setup%grid%n_s-1
++      if (all(source(:,:,i,:) == zero)) cycle
++      call monopole_grid_point(setup, i, 1, point, density_weight)
++      first = FIELD_COUNT*(i-1)
++      do trial = 1, setup%nt
++        call project_monopole_rows(point, one, zero_jets, source(:,:,i,trial), zero_h, projected, scale)
++        rhs(first+HAMILTONIAN,trial) = -projected(HAMILTONIAN)
++        rhs(first+LAPSE,trial) = -projected(LAPSE)
++      end do
++    end do
++  end subroutine project_ingredient_source
++
++  subroutine ingredient_root(setup, terms, gram, label, frequency, vector)
++    type(displacement_qnm_setup), intent(in) :: setup
++    complex(wp), intent(in) :: terms(:,:,:)
++    real(wp), intent(in) :: gram(:,:)
++    character(len=*), intent(in) :: label
++    complex(wp), intent(out) :: frequency
++    complex(wp), intent(out), optional :: vector(:)
++    complex(wp) :: roots(setup%nt), coeff(setup%nt,setup%nt)
++    integer :: nodes(setup%nt), fundamental
++
++    call print_dirac_spectrum(setup, terms, .false., roots, coeff, nodes, fundamental, gram=gram, root_label=label)
++    frequency = roots(fundamental)
++    if (present(vector)) vector = coeff(:,fundamental)
++  end subroutine ingredient_root
++
++  subroutine print_ingredient_frobenius(loose, strict)
++    type(donor_ingredients), intent(in) :: loose, strict
++
++    write(*,'(A,6ES25.16)') 'DIRAC_INGREDIENT_FROBENIUS ', &
++      frobenius_change(loose%cowling,strict%cowling), &
++      frobenius_change(cmplx(loose%gram,0._wp,wp),cmplx(strict%gram,0._wp,wp)), &
++      frobenius_change(loose%response(:,:,TR_PART),strict%response(:,:,TR_PART)), &
++      frobenius_change(loose%response(:,:,TT_PART),strict%response(:,:,TT_PART)), &
++      frobenius_change(sum(loose%response(:,:,RR_PART:ANGULAR_PART),dim=3), &
++        sum(strict%response(:,:,RR_PART:ANGULAR_PART),dim=3)), &
++      frobenius_change(sum(loose%response(:,:,TT_PART:ANGULAR_PART),dim=3), &
++        sum(strict%response(:,:,TT_PART:ANGULAR_PART),dim=3))
++  end subroutine print_ingredient_frobenius
++
++  pure real(wp) function frobenius_change(loose, strict) result(change)
++    complex(wp), intent(in) :: loose(:,:), strict(:,:)
++
++    change = sqrt(sum(abs(loose-strict)**2)/sum(abs(strict)**2))
++  end function frobenius_change
 +
 +  subroutine transfer_metric_rows(setup, radial_block, projector_block, metric_test, path)
 +    type(displacement_qnm_setup), intent(in) :: setup
@@ -898,54 +1187,97 @@ new file mode 100644
 +    type(displacement_qnm_setup), intent(in) :: setup
 +    real(wp), intent(in) :: profiles(:,:,:)
 +    complex(wp), intent(out) :: terms(:,:,:)
-+    type(stationary_point) :: point
-+    complex(wp) :: variation(4,4,3), column(setup%nt)
-+    real(wp) :: b_test(setup%nt), dj_test(setup%nt), radius, value(3)
-+    integer, parameter :: term_field(3) = [CONFORMAL, LAPSE_FIELD, SHIFT]
-+    integer :: i, j, t, field, trial, status, n_s
++    complex(wp) :: projection(setup%nt,setup%grid%n_s,setup%grid%n_mu,PROJECTION_PARTS)
++    complex(wp) :: cowling(setup%nt,setup%nt), response(setup%nt,setup%nt,PROJECTION_PARTS)
 +
-+    terms = zero
-+    n_s = setup%grid%n_s
++    call build_dirac_projection(setup, projection, cowling)
++    call apply_dirac_projection(setup%grid%s, setup%x, projection, profiles, response)
++    call combine_dirac_terms(cowling, response, terms)
++  end subroutine form_dirac_pencil
++
++  subroutine build_dirac_projection(setup, projection, cowling, node_cowling, gram_weight, energy)
++    type(displacement_qnm_setup), intent(in) :: setup
++    complex(wp), intent(out) :: projection(:,:,:,:), cowling(:,:)
++    complex(wp), intent(out), optional :: node_cowling(:,:,:,:)
++    real(wp), intent(out), optional :: gram_weight(:,:,:), energy(:,:)
++    type(stationary_point) :: point
++    complex(wp) :: variation(4,4,PROJECTION_PARTS), column(setup%nt)
++    real(wp) :: b_test(setup%nt), dj_test(setup%nt), radius
++    integer :: i, j, part, trial, status
++
++    cowling = zero
 +    do j = 1, setup%grid%n_mu
-+      do i = 1, n_s
++      do i = 1, setup%grid%n_s
 +        call displacement_quadrature_point(setup, i, j, point, radius)
 +        associate(maps => setup%quad_maps(i,j))
 +          b_test = -matmul(maps%displacement(1,:), setup%quad_xi(:,i,j,:))/maps%n
 +          dj_test = -matmul(maps%displacement(2,:), setup%quad_xi(:,i,j,:))
++          if (present(gram_weight)) gram_weight(:,i,j) = setup%weight(i,j)*maps%h*maps%ut*[point%g(2,2),point%g(3,3)]
++          if (present(energy)) energy(i,j) = maps%e
 +        end associate
++        variation = zero
++        variation(1,1,TT_PART) = point%g(1,1)
++        variation(2,2,RR_PART) = point%g(2,2)
++        variation(3,3,ANGULAR_PART) = point%g(3,3)
++        variation(4,4,ANGULAR_PART) = point%g(4,4)
++        variation(1,2,TR_PART) = one
++        variation(2,1,TR_PART) = one
++        do part = 1, PROJECTION_PARTS
++          call displacement_projection_column(setup, i, j, point, merge(one,zero,part == TR_PART), &
++            zero_xi, variation(:,:,part), b_test, dj_test, projection(:,i,j,part), status)
++          call require(status == NEUTRAL_OK, 'Dirac metric projection refused')
++        end do
 +        do trial = 1, setup%nt
-+          do field = 1, FIELD_COUNT
-+            call interp(setup%grid%s, profiles(:,field,trial), n_s, setup%x(i,j), value(field))
-+          end do
-+          variation = zero
-+          do field = 2, 4
-+            variation(field,field,CONFORMAL) = value(CONFORMAL)*point%g(field,field)
-+          end do
-+          variation(1,2,SHIFT) = value(SHIFT)
-+          variation(2,1,SHIFT) = value(SHIFT)
-+          variation(1,1,LAPSE_FIELD) = value(LAPSE_FIELD)*point%g(1,1)
 +          call displacement_projection_column(setup, i, j, point, zero, setup%quad_xi(:,i,j,trial), zero_h, &
 +            b_test, dj_test, column, status)
 +          call require(status == NEUTRAL_OK, 'Dirac Cowling projection refused')
-+          terms(:,trial,1) = terms(:,trial,1)+column
-+          do t = 1, size(term_field)
-+            field = term_field(t)
-+            call displacement_projection_column(setup, i, j, point, merge(one,zero,field == SHIFT), &
-+              zero_xi, variation(:,:,field), b_test, dj_test, column, status)
-+            call require(status == NEUTRAL_OK, 'Dirac metric projection refused')
-+            terms(:,trial,t+1) = terms(:,trial,t+1)+column
++          cowling(:,trial) = cowling(:,trial)+column
++          if (present(node_cowling)) node_cowling(:,trial,i,j) = column
++        end do
++      end do
++    end do
++  end subroutine build_dirac_projection
++
++  subroutine apply_dirac_projection(s, x, projection, profiles, response)
++    real(wp), intent(in) :: s(:), x(:,:), profiles(:,:,:)
++    complex(wp), intent(in) :: projection(:,:,:,:)
++    complex(wp), intent(out) :: response(:,:,:)
++    real(wp) :: value(FIELD_COUNT)
++    integer :: i, j, trial, field, part
++
++    response = zero
++    do j = 1, size(projection,3)
++      do i = 1, size(s)
++        do trial = 1, size(profiles,3)
++          do field = 1, FIELD_COUNT
++            call interp(s, profiles(:,field,trial), size(s), x(i,j), value(field))
++          end do
++          do part = 1, PROJECTION_PARTS
++            response(:,trial,part) = response(:,trial,part)+projection(:,i,j,part)*value(profile_field(part))
 +          end do
 +        end do
 +      end do
 +    end do
-+  end subroutine form_dirac_pencil
++  end subroutine apply_dirac_projection
 +
-+  subroutine print_dirac_spectrum(setup, terms, wrong_lapse, omega, coeff, nodes, fundamental)
++  subroutine combine_dirac_terms(cowling, response, terms)
++    complex(wp), intent(in) :: cowling(:,:), response(:,:,:)
++    complex(wp), intent(out) :: terms(:,:,:)
++
++    terms(:,:,1) = cowling
++    terms(:,:,2) = response(:,:,RR_PART)+response(:,:,ANGULAR_PART)
++    terms(:,:,3) = response(:,:,TT_PART)
++    terms(:,:,4) = response(:,:,TR_PART)
++  end subroutine combine_dirac_terms
++
++  subroutine print_dirac_spectrum(setup, terms, wrong_lapse, omega, coeff, nodes, fundamental, gram, root_label)
 +    type(displacement_qnm_setup), intent(in) :: setup
 +    complex(wp), intent(in) :: terms(:,:,:)
 +    logical, intent(in) :: wrong_lapse
 +    complex(wp), intent(out) :: omega(:), coeff(:,:)
 +    integer, intent(out) :: nodes(:), fundamental
++    real(wp), intent(in), optional :: gram(:,:)
++    character(len=*), intent(in), optional :: root_label
 +    complex(wp) :: stiffness(setup%nt,setup%nt), value, vector(setup%nt), values(setup%nt), profile(setup%grid%n_s)
 +    real(wp) :: inertia(setup%nt,setup%nt), isolation, max_leak, physical_leak, amplitude, asym(4)
 +    integer :: i, mode, selected, status, extras, finite, printed_reg
@@ -954,6 +1286,7 @@ new file mode 100644
 +    call require(all(aimag(terms) == 0._wp), 'Unrounded Dirac pencil has an imaginary entry')
 +    stiffness = terms(:,:,1)+terms(:,:,2)+merge(-1._wp,1._wp,wrong_lapse)*terms(:,:,3)
 +    inertia = setup%gram+real(terms(:,:,4),wp)
++    if (present(gram)) inertia = gram+real(terms(:,:,4),wp)
 +    call smallest_qnm_eigenvalue(stiffness, inertia, value, vector, isolation, status, all_values=values, &
 +      all_vectors=coeff)
 +    call require(status == NEUTRAL_OK, 'Dirac QZ failed')
@@ -973,9 +1306,16 @@ new file mode 100644
 +      nodes(i) = sign_changes(real(profile,wp)/amplitude)
 +      max_leak = max(max_leak,abs(aimag(omega(i)))/max(abs(omega(i)),tiny(1._wp)))
 +      if (real(omega(i),wp) >= 3.15_wp .and. real(omega(i),wp) <= 3.95_wp) extras = extras+1
-+      if (.not. wrong_lapse) write(*,'(A,2I5,4ES25.16)') 'EIGEN ', i, nodes(i), omega(i), values(i)
++      if (.not. wrong_lapse .and. .not. present(root_label)) &
++        write(*,'(A,2I5,4ES25.16)') 'EIGEN ', i, nodes(i), omega(i), values(i)
 +    end do
 +    fundamental = 0
++    if (present(root_label)) then
++      call require(any(nodes == 0), 'Dirac ingredient test has no nodeless mode')
++      fundamental = minloc(real(values,wp),dim=1,mask=nodes == 0)
++      write(*,'(A,1X,A,1X,I2,2ES25.16)') 'DIRAC_INGREDIENT_ROOT', trim(root_label), nodes(fundamental), omega(fundamental)
++      return
++    end if
 +    printed_reg = 0
 +    physical_leak = 0._wp
 +    do mode = 0, 3
