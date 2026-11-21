@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-21 — Panel knob `surrogate` added; static tide on moments dispatched (owner request)
+
+- Both panels now carry `integer, parameter :: SURROGATE_RATIONAL = 1, SURROGATE_LOEWNER = 2` and
+  `integer :: surrogate = SURROGATE_RATIONAL` in the QNM block: tracked CI schema `tests/CI/para_panel.f90` (`b312a18`)
+  and the owner's ignored local `src/para_panel.f90` (edited on explicit owner request). Not yet read by any code.
+  Default RATIONAL (robust); LOEWNER = faster Hermite survey. Wiring queued as turn 7 of the surrogate-fix lane
+  (same files): RATIONAL must reproduce the pre-Loewner tree `214a538` IL survey output byte for byte.
+  Until wired, IL production still always uses Loewner and displacement always rational.
+- Static tide on moments: brief `~/.celephais/briefs/brief_static_tide_moments_sol_20261121.md`, continuation of the
+  neutral surface-moment session (sol high), worktree `GRASS.wt/static_tide` at `b312a18`; acceptance turn read-only.
+  Gates: k2 vs Wolfram TOV+Hinderer at four compactness values x 201/401/801 (no case worse at 401/801), the
+  unattributed -0.065 % converged offset reported, sentinels bitwise.
+
+
 ## 2026-11-21 — Surrogate fix accepted with rulings; executing
 
 - Lane concerns answered (brief turn 6): IL proposals from linearized zeros of a full-S Hermite fit, polished on the
