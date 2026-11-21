@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-21 — Deferred (owner): equilibrium tolerance for the block and the SLy_SRq extra pair
+
+Owner ruling: defer both; optimisation first. No code changed
+(`rotation_solver_mod.f90:49` stays 1e-7). Payoff known: F error against
+OscillationTub +1.03 % at 1e-7 vs -0.37 % from 1e-8 on, ~9 s extra wall
+(one model). Reopen when: block accuracy numbers go into the paper, the
+block is compared with a 1e-12 lane record, or a rotating model shows the
+same step. Unchecked at deferral: where the pair sits at 1e-7 (box
+search), cause of the premature 1e-7 exit, literature beyond three
+searches (no match found).
+
 ## 2026-11-21 — Equilibrium tolerance scan for the Quasi-radial block (SLy_SRq e_c 2e15, 401x8)
 
 [M] Scratch tree, only `rotation_solver_mod.f90:49` changed, OneModel
