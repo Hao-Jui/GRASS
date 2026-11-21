@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-21 — IL phase 3b (fewer factorizations per survey) dispatched: Opus lane, acceptance turn running; expectation revised to about 2x
+
+Brief `~/.celephais/briefs/brief_il_phase3b_opus_20261121.md`, detached worktree `/Users/horay/ptmp/GRASS.wt/il_phase3b`
+at `0eaf78f`. Dispatcher's reading of the 3a cost table: certification is 21 of 54 calls and is bounded below by
+one true evaluation per root; a projected model costs something per evaluation (node-dependent pole terms). So
+the research figure "3.4-5x fewer factorizations for the model" translates into at most about 2x of the survey
+wall. The lane therefore starts with a scratch go/no-go (greedy Hermite sampling by residual, model accuracy,
+model evaluation cost, projected wall; GO at <= 0.65 x baseline) before any production edit. Independent of that:
+certification with the exact slope (one call per root instead of two). No result yet.
+
 ## 2026-11-21 — IL phase 3a LANDED: seed-free IL band survey through the landed `survey_qnm_band`; 401x8 nonrotating m=2 band to 11.5: 11 roots, 54 calls, 60 s; axis 0.88 both signs 15 + 12 roots, 140 s
 
 Squash of lane commits aac82a0, b170d01, 8c4912d (Codex sol high, worktree `GRASS.wt/il_phase3a`, base `9183322`;
