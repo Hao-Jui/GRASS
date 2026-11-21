@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched: product-quadrature weights for the gama projection (owner: "Fund γ fix")
+
+- Defect: `weighted_gama_basis = w_mu * sin_2n_1_theta` (`src/theory/spin_workspace_mod.f90:91`): sin((2n-1)theta) =
+  sin(theta) U_{2n-2}(mu) carries sqrt(1-mu^2), so the Gauss-Lobatto rule in mu converges as MDIV^-3 (measured
+  -1.08e-5 at 41 vs -1.38e-6 at 81, ratio 7.8 vs (81/41)^3 = 7.7). The audit probe (rescale column 1 to pi/4) is exact
+  only for a mu-independent source; not the fix.
+- Fix: product weights on the same nodes, w~_j = int_0^1 sqrt(1-mu^2) l_j(mu) dmu, basis w~_j U_{2n-2}(mu_j); exact
+  for U * S polynomial of degree <= MDIV-1, spectral otherwise.
+- Lane: static-tide session turn 7 (sol xhigh), brief `~/.celephais/briefs/brief_gamma_product_weights_sol_20261121.md`,
+  worktree `GRASS.wt/gamma_weight` at `88c6369`; acceptance read-only. Gates: Beta-moment identity <= 1e-14 at MDIV
+  41-101 with wrong-variant failure; spherical N1 |dM|, |dR| <= 1e-6 at every MDIV incl. 41; rotating MDIV spread
+  report; re-pin wave only after the QNM MDIV-41 landing.
+
+
 ## 2026-11-21 — MDIV sweep (41 / 61 / 81 / 101): rho aliasing gone at MDIV >= 41; first gama weight still biases M by 2e-6 at MDIV 41
 
 - Record `records/neutral/equilibrium_mdiv_sweep.md` (measurement only, no run below MDIV 41).
