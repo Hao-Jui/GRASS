@@ -1,5 +1,31 @@
 # Development handoff
 
+## 2026-11-20 — rational-surrogate search stage: design record (not implemented)
+
+Record `records/qnm/qnm_rational_design.md` (Opus design lane, no source
+edits; code read at dev d19b867; offline replays on the archived 300-sample
+dumps, nodes rounded to the dump grid <= 0.019, band end 11.6 vs production
+11.537).
+- Design: set-valued AAA on the Gram-scaled pencils, nodes restricted to the
+  landed degree-6 Lobatto sets (33 start, cap 49); two fits on disjoint
+  halves validate each other (held-out bar 1e-5, tolerance 1e-7), final fit
+  1e-9 must match both; a window failing a check falls back to landed
+  survey_window with cache hits. Rays and certification unchanged. Enters as
+  rule 4 in sampled_qnm_roots behind setting rational_search.
+- [M, replay] sphere 35 samples 6/0/0, gap before certification 5.6e-8;
+  axis 0.80 49 samples 32/0/0, gap 5.3e-9; under-sampled and loose-tolerance
+  variants lose no root silently (fallback). Noise floor 7e-12 / 1.6e-11.
+  Held-out bar is a narrow pass (6.8e-6 against 1e-5).
+- [P] wall: sphere 90.9 -> 65.9 s, axis 0.80 232.1 -> 184.9 s (about 47 and
+  140 s if speed step 3 removes up-front floors). Validation costs half the
+  scratch-test economy (17 -> 35/49 samples).
+- [P] axis 0.80 cannot reach 60 s by search savings: 32 checked calls x
+  1.386 s + 5.9 s setup = 50.3 s.
+- Scope limit: unstable model and SLy_SRq not replayed; shift-invert root
+  extraction checked against ZGGEV on two fits only; all costs projected.
+- Reopening condition: implement only after speed step 3 lands (same file).
+
+
 ## 2026-11-20 — dispatch: rational-surrogate design lane (Opus, design only)
 
 Owner: "Fund design". Brief
