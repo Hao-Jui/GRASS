@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-21 — m=0 QNM: rotating unified (constrained + TT) design delivered (astra); design only, references unverified
+
+Record `records/qnm/qnm_unified_tt_design.md`. Nothing run, no identity certified; bars are proposals.
+- Gauge: maximal slicing + Dirac ranked first (5 elliptic + 2 wave potentials); 2+1+1 maximal-isothermal second;
+  Lorenz bulk with TT-only outer rows third (all ten components stay hyperbolic inside; comparison route only).
+  GRASS's quasi-isotropic slice is maximal but NOT Dirac: a gauge map of the same star is required first.
+- Corrections to the dispatcher's proposal: (1) reality of the m=0 conservative interior needs the t-phi parity
+  rephasing of four odd components and does not give an affine S_c(omega^2); "only the outer row is complex" needs
+  an unfactored interior (today's outgoing factor makes bulk jets complex, `qnm_tensor_grid_mod.f90:133-155`).
+  (2) Im omega ~ Omega^4 holds, but a bare TT solve on frozen matter gets the exponent and misses the coefficient:
+  the forced l = 2 fluid response must be included. (3) Sign: with e^{i omega t}, Im omega = +P/(2 E_c).
+  (4) The Omega = 0 in-place repair's 1e-8 leakage bar does not meet "machine zero"; that needs the forbidden
+  blocks absent in assembly (proposed gates <= 128 eps on blocks, <= 16 eps on |Im|/|w|).
+- Stages: I conservative modes (5 elliptic rows, frozen wave perturbations); II one forced outgoing solve per
+  reported mode with flux = feedback check; III coupled roots where II fails. Cost against 60 s: no basis yet
+  (landed Lorenz survey 102.38 s on axis 0.80).
+- Falsifier ladder already available: N1_K100 Omega_e 0.07674, 0.12157, 0.17180 (`records/qnm/m0_rotating_qnm.md:
+  35-63`); archived Lorenz Im/Re there 6.4, 4.7, 2.9 e-6 — decreased twice with spin, opposite to Omega^4.
+- Six-field pause (2026-11-15): Dirac gauge is a candidate for its gauge condition only; this design does not
+  certify the stationary operator. 12 identities listed for a later Wolfram lane.
+- Scope limit: design text only. Reopen for implementation only on owner decision after the repair test result.
+
 ## 2026-11-21 — m=0 QNM: repair test dispatched (sol high) — phase reconstruction order at fluid quadrature points
 
 Owner funded the one decision measurement of `records/qnm/qnm_l0_closure_design.md` Q1. Brief
