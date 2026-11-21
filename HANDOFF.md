@@ -1,5 +1,23 @@
 # Development handoff
 
+## 2026-11-21 — MDIV sweep (41 / 61 / 81 / 101): rho aliasing gone at MDIV >= 41; first gama weight still biases M by 2e-6 at MDIV 41
+
+- Record `records/neutral/equilibrium_mdiv_sweep.md` (measurement only, no run below MDIV 41).
+- [M] N1_K100 eps 0.144384 spherical, SDIV 401/801/1601 extrapolated, vs fine 1-D TOV: dM / dR = +2.05e-6 / +5.65e-7
+  (MDIV 41), +4.17e-7 / +2.03e-7 (61), +1.35e-8 / +1.14e-7 (81), -1.31e-7 / +8.25e-8 (101). Pre-registered bar
+  (1e-6) fails at 41 for M, passes from 61.
+- [M] first gama weight relative defect (`src/theory/spin_workspace_mod.f90:91`): -1.08e-5 / -3.24e-6 / -1.38e-6 /
+  -7.07e-7 at MDIV 41 / 61 / 81 / 101. Exact weight at 41 moves dM +2.05e-6 -> -2.84e-7. Monopole-only rho changes
+  nothing at 41 and 61: the rho multipole aliasing was a MDIV < 41 effect.
+- [M] static tide k2 extrapolated relative error: +4.59e-7 / -4.14e-7 / -6.29e-7 / -7.06e-7 (MDIV 41 / 61 / 81 / 101)
+  vs -6.53e-4 at MDIV 9. Tide peak RSS 6.12 GiB (801 x 100 rays).
+- [M] SLy_SRq spherical dM / dR at SDIV 401: ~+2.6e-5..+3.2e-5 / -1.5e-5; at 801: +2.8e-6 / -1.5e-6 (41) to -2.9e-6 /
+  -2.9e-6 (101): SDIV-limited. Two fine 1-D TOV references agree in M to 1.5e-13, in R to 1.54e-6 (fails 1e-7).
+- Reading: equilibrium bias at MDIV >= 41 is the first gama weight only (2e-6 in M at 41, below 1e-6 from 61). The
+  static-tide test (MDIV 9) and the paper k2 table carry the MDIV 9 aliasing; at MDIV >= 41 k2 matches the reference
+  to < 1e-6. Open owner decisions: exact gama weight (moves every equilibrium pin), 1-D TOV step, tide test MDIV.
+
+
 ## 2026-11-21 — Surrogate lane turn 7: knob wired; Rational roundoff accepted; Hermite spectrum identity PASSES
 
 - Lane `0a3f911`: `surrogate` selects the route at every production survey entry (both IL wrappers, displacement via
