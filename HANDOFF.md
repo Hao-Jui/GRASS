@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched: static tide k2 converged-offset audit (owner: "Fund k2 audit")
+
+- Continuation of the static-tide session (sol high, measurement only), brief
+  `~/.celephais/briefs/brief_static_tide_k2_offset_audit_sol_20261121.md`, worktree `GRASS.wt/static_tide` kept.
+- Offset: N1_K100 two-amplitude k2 converges to about -0.065 % below Wolfram TOV + Hinderer at four compactness
+  values; surface treatment ruled out (`3ea0619`). Candidates: outer truncation at s = 0.7 (`i_out`,
+  `tests/neutral/test_static_tide.f90:86-87`), exterior matching / areal radius, two-amplitude model, background /
+  units / EOS tail, reference script. First split: 2-D k2 vs the 1-D TOV k2 the test prints vs Wolfram.
+
+
 ## 2026-11-21 — Landed: static tide on shared surface density moments (`3ea0619`)
 
 - Lane `GRASS.wt/static_tide` (`bdd0d41`, 3 commits on `b312a18`). `solve_static_tide` deposits
