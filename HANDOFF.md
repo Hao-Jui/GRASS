@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-21 — Owner funds all IL phases ("fund all; implement them one by one and measure the speedup"); phase 0 dispatched
+
+Phases of `records/qnm/il_algorithm_research_2.md` section 10, in order, one lane at a time, speedup measured at each
+harvest before the next is dispatched. Phase 0 (dead and repeated work in the pointwise route, byte-identical):
+Codex sol high, `~/.celephais/briefs/brief_il_phase0_sol_20261121.md`, detached worktree
+`/Users/horay/ptmp/GRASS.wt/il_phase0` at `d241d2e`, lane logs `~/.celephais/lanes/il_phase0/`. Bars: pencil dumps
+identical to base at 12 points (three models, 401x8), IL CTest rows and two sentinels identical except time lines;
+wall reported ([P] 5.5 -> 2.9 s per evaluation). Pre-registered: a gradient-only path that changes bits is kept only
+at <= 1e-14 gap of S. No result yet.
+
 ## 2026-11-21 — IL potential QNM solver: structure research done (read-only); exact coefficient form measured 5x per evaluation, projection model 3.4-5x fewer factorizations per band. NOTHING implemented
 
 Owner brief (independent first-principles study of the IL solver; research and benchmark only). Record
