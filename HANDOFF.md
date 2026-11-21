@@ -2,7 +2,7 @@
 
 ## 2026-11-21 — Full suite on the neutral surface-moment landing: 55/55
 
-- [M] `git archive` of dev at `51ca3c5` (neutral landing `963b418` + docs), CI panel, Release, 1 thread, serialized:
+- [M] `git archive` of dev at the neutral landing `963b418`, CI panel, Release, 1 thread, serialized:
   55/55 passed, 379.30 s, peak RSS 2.13 GB (shared lock, Lorenz audit active; not a clean timing).
 - Worktree `GRASS.wt/neutral_moments` pruned (clean, landed); suite build tree (114 MB) deleted.
 
