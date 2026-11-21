@@ -210,7 +210,7 @@ contains
           call grid_point(i, j)
           if (status /= NEUTRAL_OK) return
           call qnm_node_block(point%geometry, setup%grid%s(i), setup%grid%r_e, setup%mass, lambda, setup%m_mode, &
-            block, status, unit_jets=unit_jets, unit_gradient=unit_gradient, incoming_phase=incoming_phase)
+            block, status, unit_jets=unit_jets, unit_gradient=unit_gradient, incoming_phase=incoming_phase, skip_rows=.true.)
           if (status /= NEUTRAL_OK) return
           do t = 1, 6
             do k = 1, 10
@@ -238,15 +238,17 @@ contains
         band, status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=blocks)
       if (status /= NEUTRAL_OK) return
       deallocate(matter)
-      call solve_block_system(blocks, block_first, row_scale, rhs, residual, status, factorizations, local_rcond)
+      call solve_block_system(blocks, block_first, row_scale, rhs, residual, status, factorizations, local_rcond, &
+        skip_rcond=.not. present(rcond), skip_residual=.not. present(band_residual))
       if (present(rcond)) rcond = local_rcond
       if (present(band_residual)) band_residual = residual
       if (status /= NEUTRAL_OK) return
       deallocate(blocks)
       call move_alloc(rhs, solutions)
       allocate(u_jets(6,n_s,n_mu,10,nt))
+      u_point(4:6,:) = 0._wp
       do jj = 1, nt
-        call helicity_field_jets(setup%grid, setup%powers, solutions(:,jj), field)
+        call helicity_field_jets(setup%grid, setup%powers, solutions(:,jj), field, first_order_only=.true.)
         u_jets(:,:,:,:,jj) = field
       end do
     end if
@@ -260,7 +262,7 @@ contains
         if (status /= NEUTRAL_OK) return
         if (.not. drop_metric) then
           call qnm_node_block(point%geometry, setup%x(i,j), setup%grid%r_e, setup%mass, lambda, setup%m_mode, &
-            block, status, unit_jets=unit_jets, incoming_phase=incoming_phase)
+            block, status, unit_jets=unit_jets, incoming_phase=incoming_phase, skip_rows=.true.)
           if (status /= NEUTRAL_OK) return
           chi = outgoing_factor(setup%x(i,j), setup%grid%r_e, setup%mass, phase_lambda)
         end if
@@ -268,13 +270,14 @@ contains
           jets = 0._wp; gradient = 0._wp
           if (.not. drop_metric) then
             do k = 1, 10
-              do t = 1, 6
+              do t = 1, 3
                 call interpolate_complex(u_jets(t,:,j,k,jj), setup%x(i,j), u_point(t,k))
               end do
             end do
             jets = chi*metric_jets_from_units(unit_jets, u_point)
+            jets(4:6,:) = 0._wp
             call evaluate_qnm_metric_rows(point%geometry, lambda, setup%m_mode, jets, rows, ricci, lorenz, &
-              lorenz_gradient, gradient, status)
+              lorenz_gradient, gradient, status, gradient_only=.true.)
             if (status /= NEUTRAL_OK) return
           end if
           v_jets = cmplx(setup%quad_trials(:,i,j,jj), 0._wp, wp)

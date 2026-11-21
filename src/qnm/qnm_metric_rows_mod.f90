@@ -17,17 +17,20 @@ contains
   ! Reduced metric rows dR_ab-grad_(a C_b) of h exp(lambda t+i m phi), C_b=grad^a(h_ab-g_ab h/2).
   ! jets(:,k) of component k: value, d_r, d_theta, d_rr, d_rtheta, d_thetatheta; d_t -> lambda,
   ! d_phi -> i m. metric_gradient(a,b,c)=grad_c h_ab. The matter source is the caller's.
+  ! gradient_only computes metric_gradient and status.
   subroutine evaluate_qnm_metric_rows(point, lambda, m_mode, jets, rows, ricci, lorenz, lorenz_gradient, &
-      metric_gradient, status)
+      metric_gradient, status, gradient_only)
     type(stationary_point), intent(in) :: point
     complex(wp), intent(in) :: lambda, jets(6,10)
     integer, intent(in) :: m_mode
     complex(wp), intent(out) :: rows(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4), metric_gradient(4,4,4)
     integer, intent(out) :: status
+    logical, intent(in), optional :: gradient_only
     complex(wp) :: h(4,4), dh(4,4,4), ddh(4,4,4,4), change(4,4,4), change_gradient(4,4,4,4)
     complex(wp) :: traced(4), traced_gradient(4,4), lorenz_partial(4,4), lowered(4,4,4)
     real(wp) :: nan
     integer :: a, b, c, k
+    logical :: compute_rows
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
     rows = cmplx(nan, nan, wp); ricci = rows; lorenz = rows(:,1); lorenz_gradient = rows
@@ -36,28 +39,40 @@ contains
     if (.not. geometry_finite(point)) return
     if (.not. all(ieee_is_finite([real(lambda,wp), aimag(lambda)]))) return
     if (.not. all(ieee_is_finite(real(jets,wp))) .or. .not. all(ieee_is_finite(aimag(jets)))) return
+    compute_rows = .true.
+    if (present(gradient_only)) compute_rows = .not. gradient_only
     do k = 1, 10
       a = PAIR_FIRST(k); b = PAIR_SECOND(k)
-      call complete_jets(lambda, m_mode, jets(:,k), h(a,b), dh(a,b,:), ddh(a,b,:,:))
-      h(b,a) = h(a,b); dh(b,a,:) = dh(a,b,:); ddh(b,a,:,:) = ddh(a,b,:,:)
+      if (compute_rows) then
+        call complete_jets(lambda, m_mode, jets(:,k), h(a,b), dh(a,b,:), ddh(a,b,:,:))
+        ddh(b,a,:,:) = ddh(a,b,:,:)
+      else
+        call complete_jets(lambda, m_mode, jets(:,k), h(a,b), dh(a,b,:))
+      end if
+      h(b,a) = h(a,b); dh(b,a,:) = dh(a,b,:)
     end do
-    call linearized_ricci(point, h, dh, ddh, ricci, change, change_gradient)
-    ! C_b = g_bd g^ac dGamma^d_ac and its partial derivatives.
-    do c = 1, 4
-      traced(c) = sum(point%gi*change(c,:,:))
+    if (compute_rows) then
+      call linearized_ricci(point, h, dh, ddh, ricci, change, change_gradient)
+      ! C_b = g_bd g^ac dGamma^d_ac and its partial derivatives.
+      do c = 1, 4
+        traced(c) = sum(point%gi*change(c,:,:))
+        do k = 1, 4
+          traced_gradient(c,k) = sum(point%dgi(:,:,k)*change(c,:,:)+point%gi*change_gradient(c,:,:,k))
+        end do
+      end do
+      lorenz = matmul(point%g, traced)
       do k = 1, 4
-        traced_gradient(c,k) = sum(point%dgi(:,:,k)*change(c,:,:)+point%gi*change_gradient(c,:,:,k))
+        lorenz_partial(:,k) = matmul(point%dg(:,:,k), traced)+matmul(point%g, traced_gradient(:,k))
       end do
-    end do
-    lorenz = matmul(point%g, traced)
-    do k = 1, 4
-      lorenz_partial(:,k) = matmul(point%dg(:,:,k), traced)+matmul(point%g, traced_gradient(:,k))
-    end do
-    do a = 1, 4
-      do b = 1, 4
-        lorenz_gradient(a,b) = 0.5_wp*(lorenz_partial(b,a)+lorenz_partial(a,b))-sum(point%connection(:,a,b)*lorenz)
+      do a = 1, 4
+        do b = 1, 4
+          lorenz_gradient(a,b) = 0.5_wp*(lorenz_partial(b,a)+lorenz_partial(a,b))-sum(point%connection(:,a,b)*lorenz)
+        end do
       end do
-    end do
+      rows = ricci-lorenz_gradient
+    else
+      call linearized_ricci(point, h, dh, ddh, ricci, change, connection_only=.true.)
+    end if
     ! grad_c h_ab = dGamma_acb+dGamma_bca with the first index lowered.
     do c = 1, 4
       lowered(:,:,c) = matmul(point%g, change(:,:,c))
@@ -65,7 +80,6 @@ contains
     do c = 1, 4
       metric_gradient(:,:,c) = lowered(:,c,:)+transpose(lowered(:,c,:))
     end do
-    rows = ricci-lorenz_gradient
     status = NEUTRAL_OK
   end subroutine evaluate_qnm_metric_rows
 
@@ -111,12 +125,14 @@ contains
   pure subroutine complete_jets(lambda, m_mode, jet, value, gradient, hessian)
     complex(wp), intent(in) :: lambda, jet(6)
     integer, intent(in) :: m_mode
-    complex(wp), intent(out) :: value, gradient(4), hessian(4,4)
+    complex(wp), intent(out) :: value, gradient(4)
+    complex(wp), intent(out), optional :: hessian(4,4)
     complex(wp) :: azimuth
 
     azimuth = ii*real(m_mode, wp)
     value = jet(1)
     gradient = [lambda*jet(1), jet(2), jet(3), azimuth*jet(1)]
+    if (.not. present(hessian)) return
     hessian(2,2) = jet(4); hessian(2,3) = jet(5); hessian(3,2) = jet(5); hessian(3,3) = jet(6)
     hessian(:,1) = lambda*gradient
     hessian(1,:) = hessian(:,1)

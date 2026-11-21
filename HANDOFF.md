@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-21 — IL phase 0 LANDED: dead and repeated work removed from the pointwise IL evaluation, pencil byte-identical; 401x8 evaluation 5.6 -> 3.1 s
+
+Squash of lane commits f8f9180, ceb74fd, e4051cb, 39bf80c (Codex sol high, worktree `GRASS.wt/il_phase0`, base
+`d241d2e`; staged src tree identical to the lane tip). Record `records/qnm/il_phase0.md`.
+- Changes, optional arguments only, no routine added: condition estimate and residual only when the caller asks
+  (`potential_qnm_mod.f90:241`; a search evaluation is no longer refused by the estimate, the final one is, as
+  m=0 `1457f5b`); `qnm_node_block(skip_rows=)`; `evaluate_qnm_metric_rows(gradient_only=)` on
+  `linearized_ricci(connection_only=)`; `helicity_field_jets`/`field_jets(first_order_only=)`; quadrature
+  interpolates jets 1..3.
+- [M] lane: S and mu identical bit for bit at 12 points (three models, 401x8) after each of the four steps,
+  including the gradient-only step; seven CTest rows pass; sentinels `test_static_tide`, `test_displacement_qnm`
+  identical to base except time lines; refusals and pole-proximity rcond as base.
+- [M] lane, loaded host, 1 thread, median wall per evaluation: nonrotating 5.578 -> 3.140 s, axis 0.84 5.929 ->
+  2.976 s; seeded 401x8 root 33.97 -> 19.73 s, same root bits, 2 iterations both.
+- [M] dispatcher, own scratch build of the lane tip: mu equal to base to all 16 printed digits, walls 5.65 -> 3.15,
+  3.17, 3.19 s (nonrotating) and 5.43 -> 2.96, 3.13, 3.11 s (axis 0.84); `test_potential_qnm` 12 passed,
+  `test_potential_qnm_rotating` 25 passed. Prediction was 2.9 s: met within 8 %.
+- Not run: full suite (merge wave); Makefile route; MPA1 rows. Worktree and its scratch/build to be pruned.
+- Next: phase 1 (coefficient form), brief in preparation.
+
 ## 2026-11-21 — Constrained l=0 metric closure (external claim): reproduced and attacked; no code change
 
 Lane Codex sol xhigh, scratch only, archive of `62cb587`; record `records/qnm/qnm_l0_closure_repro.md`; brief

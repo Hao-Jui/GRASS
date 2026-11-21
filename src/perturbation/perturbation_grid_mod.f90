@@ -527,14 +527,21 @@ contains
     end if
   end subroutine apply_block_inverse
 
-  subroutine field_jets(f, Dr, Drr, Dt, Dtt, jets)
+  subroutine field_jets(f, Dr, Drr, Dt, Dtt, jets, first_order_only)
     real(wp), intent(in) :: f(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:)
     real(wp), allocatable, intent(out) :: jets(:,:,:)
+    logical, intent(in), optional :: first_order_only
 
     allocate(jets(6,size(f,1),size(f,2)))
     jets(1,:,:) = f
     jets(2,:,:) = matmul(Dr, f)
     jets(3,:,:) = matmul(f, transpose(Dt))
+    if (present(first_order_only)) then
+      if (first_order_only) then
+        jets(4:6,:,:) = 0._wp
+        return
+      end if
+    end if
     jets(4,:,:) = matmul(Drr, f)
     jets(5,:,:) = matmul(Dr, jets(3,:,:))
     jets(6,:,:) = matmul(f, transpose(Dtt))

@@ -1516,11 +1516,12 @@ contains
 
   ! Jets (value, d_r, d_theta, d_rr, d_rtheta, d_thetatheta) of the ten helicity coefficients u_k on the grid
   ! from a solution vector in the layout of qnm_unknown_index (dropped centre values are zero).
-  subroutine helicity_field_jets(grid, powers, solution, jets)
+  subroutine helicity_field_jets(grid, powers, solution, jets, first_order_only)
     type(qnm_grid), intent(inout) :: grid
     integer, intent(in) :: powers(2,10)
     complex(wp), intent(in) :: solution(:)
     complex(wp), allocatable, intent(out) :: jets(:,:,:,:)
+    logical, intent(in), optional :: first_order_only
     real(wp), allocatable :: Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:), field(:,:), re_jets(:,:,:), im_jets(:,:,:)
     complex(wp), allocatable :: values(:,:)
     integer :: n_s, n_mu, k, i, j, index
@@ -1538,9 +1539,9 @@ contains
         end do
       end do
       field = real(values, wp)
-      call field_jets(field, grid%Dr, grid%Drr, Dt, Dtt, re_jets)
+      call field_jets(field, grid%Dr, grid%Drr, Dt, Dtt, re_jets, first_order_only)
       field = aimag(values)
-      call field_jets(field, grid%Dr, grid%Drr, Dt, Dtt, im_jets)
+      call field_jets(field, grid%Dr, grid%Drr, Dt, Dtt, im_jets, first_order_only)
       jets(:,:,:,k) = cmplx(re_jets, im_jets, wp)
     end do
   end subroutine helicity_field_jets

@@ -162,8 +162,9 @@ contains
   ! block(k',k,t): helicity row k' of the reduced metric rows (dR-grad_(a C_b), no matter) for the unit
   ! jet t of u_k at a node of the grid; the rows are divided by chi. unit_jets(:,:,k,t) and
   ! unit_gradient(:,:,:,k,t) are the metric jets (jets of C over chi) and grad h of that unit jet.
+  ! skip_rows leaves block undefined and computes the metric gradient only if requested.
   subroutine qnm_node_block(point, s, r_e, mass, lambda, m_mode, block, status, unit_jets, unit_gradient, &
-      incoming_phase)
+      incoming_phase, skip_rows)
     type(stationary_point), intent(in) :: point
     real(wp), intent(in) :: s, r_e, mass
     complex(wp), intent(in) :: lambda
@@ -173,12 +174,16 @@ contains
     complex(wp), intent(out), optional :: unit_jets(6,10,10,6), unit_gradient(4,4,4,10,6)
     ! Wrong variant only: the incoming factor exp(+lambda phi) replaces the outgoing one.
     logical, intent(in), optional :: incoming_phase
+    logical, intent(in), optional :: skip_rows
     complex(wp) :: frame(6,4,4,10), transform(6,6), scalar(6,4,4), h(6,4,4), jets(6,10)
     complex(wp) :: rows(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4), metric_gradient(4,4,4)
     complex(wp) :: phase_lambda
     real(wp) :: r
     integer :: k, t, d, pair
+    logical :: compute_rows
 
+    compute_rows = .true.
+    if (present(skip_rows)) compute_rows = .not. skip_rows
     phase_lambda = lambda
     if (present(incoming_phase)) then
       if (incoming_phase) phase_lambda = -lambda
@@ -186,6 +191,7 @@ contains
     r = r_e*s/(1._wp-s)
     call helicity_frame_jets(r, point%mu, frame)
     call outgoing_phase(s, r_e, mass, phase_lambda, transform)
+    status = NEUTRAL_OK
     do k = 1, 10
       do t = 1, 6
         scalar = 0._wp
@@ -197,11 +203,12 @@ contains
           jets(:,pair) = h(:,PAIR_FIRST(pair),PAIR_SECOND(pair))
         end do
         if (present(unit_jets)) unit_jets(:,:,k,t) = jets
+        if (.not. compute_rows .and. .not. present(unit_gradient)) cycle
         call evaluate_qnm_metric_rows(point, lambda, m_mode, jets, rows, ricci, lorenz, lorenz_gradient, &
-          metric_gradient, status)
+          metric_gradient, status, gradient_only=.not. compute_rows)
         if (status /= NEUTRAL_OK) return
         if (present(unit_gradient)) unit_gradient(:,:,:,k,t) = metric_gradient
-        call helicity_components(r, point%mu, rows, block(:,k,t))
+        if (compute_rows) call helicity_components(r, point%mu, rows, block(:,k,t))
       end do
     end do
   end subroutine qnm_node_block
