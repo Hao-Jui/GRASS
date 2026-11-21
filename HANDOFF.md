@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-21 — Notation: neutral stationary eigenvalue is sigma (owner)
+
+- Owner: write the neutral-point indicator (`mode%residual`, zero at the neutral point) as sigma, not lambda;
+  lambda = i omega stays for the QNM solvers. Applies to replies, records, briefs from here on; older entries keep
+  lambda. Mode-file headers renamed in `e2da69c` (`stationary_f_mode_mod.f90:749`,
+  `axisymmetric_neutral_mod.f90:795`): string literals only, no variable renamed; the reference-file reader
+  (`neutral_constraint_mod.f90:147-166`) does not parse that line, so old files still load. Not compiled or run
+  (the full suite in flight is on `214a538`).
+
 ## 2026-11-21 — IL Loewner survey lane: roots 38/0/0 + 17/0/0, 1.21-1.34x wall; NOT LANDED (displacement sentinel changed in last digits)
 
 - Lane tree `GRASS.wt/il_loewner` at `a68c804` (three commits on `8043f3c`, pre surface moments).
