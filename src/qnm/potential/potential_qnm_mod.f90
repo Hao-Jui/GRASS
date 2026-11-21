@@ -6,9 +6,9 @@ module potential_qnm_mod
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE
   use toolkit_mod, only: interp_stencil, n_order
-  use stationary_metric_mod, only: stationary_point, prepare_point_geometry
+  use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
-    angular_derivative_matrices, solve_block_system, block_row, block_sample_factor
+    angular_derivative_matrices, solve_block_system, block_row, block_sample_factor, surface_density_moments
   use trial_functions_mod, only: make_trial_functions
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_components, outgoing_factor, &
@@ -21,7 +21,7 @@ module potential_qnm_mod
   implicit none
   private
   public :: potential_qnm_setup, potential_qnm_result, prepare_potential_qnm, evaluate_potential_qnm, &
-    solve_potential_qnm, surface_cell_weights, surface_density_weights
+    solve_potential_qnm
   public :: survey_potential_band, potential_qnm_survey_work, potential_qnm_node_counts
   public :: survey_potential_background, potential_frequency_hull, potential_qnm_reflection_check
   public :: potential_spherical_trials, potential_rotating_trials
@@ -34,7 +34,7 @@ module potential_qnm_mod
   real(wp), parameter :: usual_lower_edge = 0.3_wp, node_clearance = 0.02_wp
 
   ! omega-independent data: grid, fluid state on the grid, trial jets, surface-fitted quadrature and Gram matrix.
-  ! density_weight multiplies the density response at grid nodes (surface_cell_weights; 1 away from the surface).
+  ! density_rhs is the unphased EOS density moment times the trial potential and density-only stress components.
   ! With coefficient_form (prepare_potential_form): vacuum_terms, the vacuum node blocks A0 + l A1 + l^2 A2 packed as
   ! one block row (600, n_s n_mu); per fluid grid node matter_terms(:,:,:,c,i,j) (unit jets t = 1..3) and
   ! rhs_terms(:,:,c,i,j) (right-hand sides times chi), c = 1 constant, 1+k residue of pole grid_poles(k,i,j); per
@@ -44,9 +44,10 @@ module potential_qnm_mod
     integer :: status = NEUTRAL_BAD_INPUT
     type(qnm_grid) :: grid
     integer :: m_mode = 0, nt = 0, powers(2,10) = 0
-    real(wp) :: mass = 0._wp, Omega = 0._wp, surface_weight = 0.5_wp
+    real(wp) :: mass = 0._wp, Omega = 0._wp
     logical, allocatable :: fluid(:,:), quad_fluid(:,:)
-    real(wp), allocatable :: e(:,:), p(:,:), cs2(:,:), trial_jets(:,:,:,:), density_weight(:,:)
+    real(wp), allocatable :: e(:,:), p(:,:), cs2(:,:), trial_jets(:,:,:,:)
+    complex(wp), allocatable :: density_rhs(:,:,:,:)
     real(wp), allocatable :: x(:,:), q(:,:,:,:), qe(:,:), qp(:,:), qcs2(:,:), volume(:,:), quad_trials(:,:,:,:)
     real(wp), allocatable :: gram(:,:)
     logical :: coefficient_form = .false.
@@ -232,8 +233,7 @@ contains
 
     call system_clock(started, rate)
     allocate(check%setup)
-    call prepare_potential_qnm(-setup%m_mode, setup%grid%n_s, setup%grid%n_mu, orders(1), orders(2), check%setup, &
-      surface_source_weight=setup%surface_weight)
+    call prepare_potential_qnm(-setup%m_mode, setup%grid%n_s, setup%grid%n_mu, orders(1), orders(2), check%setup)
     call system_clock(finished)
     check%setup_wall = real(finished-started, wp)/real(rate, wp)
     check%status = check%setup%status
@@ -396,30 +396,29 @@ contains
 
   ! Even reflection sector, m = +-2..+-5, on the GRASS background held in para_mod: n_s radial nodes of s_gp
   ! (n_s = SDIV reaches SMAX), n_mu angular nodes, trials make_trial_functions(|m|, j_max, k_max).
-  ! surface_source_weight (default 1/2) is the weight of the finite density-response jump at a fluid node aligned
-  ! with the surface, as solve_static_tide (stationary_f_mode_mod.f90:413-419, :471-473); a surface between nodes
-  ! adds the cut cell of surface_cell_weights on each ray. coefficient_form (default on) adds the exact coefficient
+  ! coefficient_form (default on) adds the exact coefficient
   ! form of the metric evaluation (prepare_potential_form); its degree guard failing refuses the setup.
-  subroutine prepare_potential_qnm(m_mode, n_s, n_mu, j_max, k_max, setup, surface_source_weight, coefficient_form)
+  subroutine prepare_potential_qnm(m_mode, n_s, n_mu, j_max, k_max, setup, coefficient_form)
     use para_mod, only: SDIV, r_e, Omega_e, enthalpy_min, mass, G, C, KAPPA, active_theory, THEORY_GR, n_PT
     use eos_mod, only: pe_at_h, p_at_e_dual
     use ad_mod, only: dual, dual_var
     use toolkit_mod, only: interp
     integer, intent(in) :: m_mode, n_s, n_mu, j_max, k_max
     type(potential_qnm_setup), intent(out) :: setup
-    real(wp), intent(in), optional :: surface_source_weight
     logical, intent(in), optional :: coefficient_form
     type(dual) :: p_dual
+    type(stationary_point) :: geometry
+    complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), zero_velocity(4) = (0._wp, 0._wp)
+    complex(wp) :: stress(4,4), density_components(10)
     real(wp), allocatable :: trial(:,:,:), jets(:,:,:), Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:)
+    real(wp), allocatable :: density_moment(:,:)
+    real(wp) :: nodal_response(n_s,n_mu)
     real(wp) :: q(4,6), sn, norm_u, log_h
     integer :: i, j, k, b, status
 
     setup%status = NEUTRAL_BAD_INPUT
     if (active_theory /= THEORY_GR .or. n_PT > 0) return
     if (n_s < 8 .or. n_s > SDIV .or. n_mu < 1 .or. r_e <= 0._wp) return
-    if (present(surface_source_weight)) setup%surface_weight = surface_source_weight
-    if (.not. ieee_is_finite(setup%surface_weight)) return
-    if (setup%surface_weight <= 0._wp .or. setup%surface_weight > 1._wp) return
     setup%m_mode = m_mode
     setup%Omega = Omega_e
     setup%mass = mass*G/(C*C*sqrt(KAPPA))
@@ -427,6 +426,7 @@ contains
     call helicity_powers(m_mode, 1, setup%powers)
     allocate(setup%fluid(n_s,n_mu), setup%e(n_s,n_mu), setup%p(n_s,n_mu), setup%cs2(n_s,n_mu))
     setup%fluid = .false.; setup%e = 0._wp; setup%p = 0._wp; setup%cs2 = 0._wp
+    nodal_response = 0._wp
     associate(grid => setup%grid)
       ! Fluid state at grid nodes, as solve_stationary_f_mode (stationary_f_mode_mod.f90:118-133).
       do j = 1, n_mu
@@ -441,6 +441,7 @@ contains
           p_dual = p_at_e_dual(dual_var(setup%e(i,j)))
           setup%cs2(i,j) = p_dual%der
           setup%fluid(i,j) = setup%e(i,j)+setup%p(i,j) > 0._wp .and. setup%cs2(i,j) > 0._wp
+          if (setup%fluid(i,j)) nodal_response(i,j) = (setup%e(i,j)+setup%p(i,j))/setup%cs2(i,j)
         end do
       end do
       ! Trials are used within the fluid and its stencils only; r/r_e is capped to keep r^degree finite at SMAX.
@@ -457,10 +458,25 @@ contains
         setup%qp, setup%qcs2, setup%volume)
       allocate(setup%quad_fluid(n_s,n_mu), setup%quad_trials(3,n_s,n_mu,setup%nt), setup%gram(setup%nt,setup%nt))
       setup%quad_fluid = setup%qe(1:n_s,:)+setup%qp(1:n_s,:) > 0._wp .and. setup%qcs2(1:n_s,:) > 0._wp
-      ! Surface cell of each ray: last fluid node and the quadrature's surface x(n_s+1,j); fluid contiguous from i = 2.
-      call surface_density_weights(grid%s, setup%fluid, setup%x(n_s+1,:), setup%surface_weight, &
-        setup%density_weight, status)
+      call surface_density_moments(grid%s, grid%mu, grid%potentials(:,1,:,:), setup%x(n_s+1,:), nodal_response, &
+        density_moment, status)
       if (status /= NEUTRAL_OK) return
+      allocate(setup%density_rhs(10,setup%nt,n_s,n_mu))
+      setup%density_rhs = 0._wp
+      do j = 1, n_mu
+        do i = 2, n_s-1
+          if (density_moment(i,j) == 0._wp) cycle
+          call prepare_point_geometry(grid%r(i), grid%mu(j), grid%potentials(:,:,i,j), geometry)
+          call circular_velocity(geometry%g, geometry%dg, setup%Omega, norm_u, geometry%u, geometry%uc, geometry%grad_log_ut)
+          if (norm_u <= 0._wp) return
+          geometry%e = 0._wp; geometry%p = 0._wp
+          call trace_reversed_stress(geometry, density_moment(i,j), 0._wp, zero_velocity, zero_h, stress)
+          call helicity_components(grid%r(i), grid%mu(j), 8._wp*acos(-1._wp)*stress, density_components)
+          do k = 1, setup%nt
+            setup%density_rhs(:,k,i,j) = density_components*setup%trial_jets(1,i,j,k)
+          end do
+        end do
+      end do
       do k = 1, setup%nt
         do j = 1, n_mu
           do i = 1, n_s
@@ -592,16 +608,19 @@ contains
       matter = 0._wp; rhs = 0._wp
       do j = 1, n_mu
         do i = 2, n_s-1
-          if (.not. setup%fluid(i,j)) cycle
-          call grid_point(i, j)
-          if (status /= NEUTRAL_OK) return
-          call qnm_node_block(point%geometry, setup%grid%s(i), setup%grid%r_e, setup%mass, lambda, setup%m_mode, &
-            block, status, unit_jets=unit_jets, unit_gradient=unit_gradient, incoming_phase=incoming_phase, skip_rows=.true.)
-          if (status /= NEUTRAL_OK) return
+          if (.not. setup%fluid(i,j) .and. all(setup%density_rhs(:,:,i,j) == 0._wp)) cycle
+          sources = 0._wp
+          if (setup%fluid(i,j)) then
+            call grid_point(i, j)
+            if (status /= NEUTRAL_OK) return
+            call qnm_node_block(point%geometry, setup%grid%s(i), setup%grid%r_e, setup%mass, lambda, setup%m_mode, &
+              block, status, unit_jets=unit_jets, unit_gradient=unit_gradient, incoming_phase=incoming_phase, skip_rows=.true.)
+            if (status /= NEUTRAL_OK) return
+            call potential_node_sources(setup, i, j, point, unit_jets, unit_gradient, matter(:,:,:,i,j), sources, status)
+            if (status /= NEUTRAL_OK) return
+          end if
           chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, phase_lambda)
-          call potential_node_sources(setup, i, j, point, unit_jets, unit_gradient, chi, matter(:,:,:,i,j), sources, &
-            status)
-          if (status /= NEUTRAL_OK) return
+          sources = (sources+setup%density_rhs(:,:,i,j))/chi
           do jj = 1, nt
             do kk = 1, 10
               rhs(qnm_unknown_index(n_mu, setup%powers, kk, i, j),jj) = sources(kk,jj)
@@ -787,9 +806,7 @@ contains
     end subroutine interpolate_complex
   end subroutine evaluate_potential_qnm
 
-  ! Potential point at fluid grid node (i,j) with the surface-cell weight of the finite density-response jump
-  ! (surface_cell_weights; the aligned case is the static-tide half weight, stationary_f_mode_mod.f90:471-473); the
-  ! closure reads density_response only. poles, projectors and pole_count as in prepare_potential_point.
+  ! Native fluid point for admission and regular stress. The density source is assembled from density_rhs.
   subroutine potential_grid_point(setup, i, j, lambda, point, status, poles, projectors, pole_count)
     type(potential_qnm_setup), intent(in) :: setup
     integer, intent(in) :: i, j
@@ -802,7 +819,7 @@ contains
 
     call prepare_potential_point(setup%grid%r(i), setup%grid%mu(j), setup%grid%potentials(:,:,i,j), setup%Omega, &
       setup%m_mode, lambda, setup%e(i,j), setup%p(i,j), setup%cs2(i,j), point, status, poles, projectors, pole_count)
-    point%geometry%density_response = setup%density_weight(i,j)*point%geometry%density_response
+    point%geometry%density_response = 0._wp
   end subroutine potential_grid_point
 
   ! Potential point at quadrature node (i,j).
@@ -821,13 +838,12 @@ contains
       status, poles, projectors, pole_count)
   end subroutine potential_quadrature_point
 
-  ! Matter block (h part of the stress, layout of qnm_node_block's block) and V part of the right-hand sides over
-  ! chi (sources(:,trial)) at fluid grid node (i,j), from the unit metric jets and gradients of qnm_node_block.
-  subroutine potential_node_sources(setup, i, j, point, unit_jets, unit_gradient, chi, matter, sources, status)
+  ! Matter block and the regular, unphased V source from the unit metric jets and gradients of qnm_node_block.
+  subroutine potential_node_sources(setup, i, j, point, unit_jets, unit_gradient, matter, sources, status)
     type(potential_qnm_setup), intent(in) :: setup
     integer, intent(in) :: i, j
     type(potential_point), intent(in) :: point
-    complex(wp), intent(in) :: unit_jets(6,10,10,6), unit_gradient(4,4,4,10,6), chi
+    complex(wp), intent(in) :: unit_jets(6,10,10,6), unit_gradient(4,4,4,10,6)
     complex(wp), intent(out) :: matter(10,10,6), sources(:,:)
     integer, intent(out) :: status
     complex(wp), parameter :: zero_jets(6,10) = (0._wp, 0._wp), zero_gradient(4,4,4) = (0._wp, 0._wp)
@@ -850,7 +866,7 @@ contains
       call evaluate_potential_closure(point, zero_jets, zero_gradient, v_jets, force, velocity, density, &
         pressure, stress, flux, source, status)
       if (status /= NEUTRAL_OK) return
-      call helicity_components(setup%grid%r(i), setup%grid%mu(j), eight_pi*stress/chi, sources(:,jj))
+      call helicity_components(setup%grid%r(i), setup%grid%mu(j), eight_pi*stress, sources(:,jj))
     end do
   end subroutine potential_node_sources
 
@@ -883,7 +899,7 @@ contains
   subroutine prepare_potential_form(setup, status)
     type(potential_qnm_setup), intent(inout) :: setup
     integer, intent(out) :: status
-    complex(wp), parameter :: probe = (1._wp, 0._wp), one = (1._wp, 0._wp), zero_inverse(4,4) = (0._wp, 0._wp)
+    complex(wp), parameter :: probe = (1._wp, 0._wp), zero_inverse(4,4) = (0._wp, 0._wp)
     complex(wp), parameter :: zero_jets(6,10) = (0._wp, 0._wp), zero_gradient(4,4,4) = (0._wp, 0._wp)
     complex(wp), parameter :: zero_potential(3) = (0._wp, 0._wp)
     complex(wp), parameter :: sample_s(3) = [(0._wp, 1._wp), (0._wp, -1._wp), (0._wp, 2._wp)]
@@ -1016,10 +1032,10 @@ contains
         if (status /= NEUTRAL_OK) return
         sample = point
         sample%lambda = lambda; sample%s = poles(k); sample%inverse = projectors(:,:,k)
-        call potential_node_sources(setup, i, j, sample, unit_jets, unit_gradient, one, matter, sources, status)
+        call potential_node_sources(setup, i, j, sample, unit_jets, unit_gradient, matter, sources, status)
         if (status /= NEUTRAL_OK) return
         sample%inverse = zero_inverse
-        call potential_node_sources(setup, i, j, sample, unit_jets, unit_gradient, one, free_matter, free_sources, &
+        call potential_node_sources(setup, i, j, sample, unit_jets, unit_gradient, free_matter, free_sources, &
           status)
         if (status /= NEUTRAL_OK) return
         setup%matter_terms(:,:,:,1+k,i,j) = matter(:,:,1:3)-free_matter(:,:,1:3)
@@ -1031,7 +1047,7 @@ contains
         if (status /= NEUTRAL_OK) return
         call matter_units(sample, i, lambda)
         if (status /= NEUTRAL_OK) return
-        call potential_node_sources(setup, i, j, sample, unit_jets, unit_gradient, one, matter, sources, status)
+        call potential_node_sources(setup, i, j, sample, unit_jets, unit_gradient, matter, sources, status)
         if (status /= NEUTRAL_OK) return
         scale = [maxval(abs(matter(:,:,1:3))), maxval(abs(sources))]
         do k = 1, np
@@ -1187,24 +1203,29 @@ contains
     end if
     do j = 1, n_mu
       do i = 2, n_s-1
-        if (.not. setup%fluid(i,j)) cycle
-        f(1:np) = 1._wp/(grid_s(i,j)-setup%grid_poles(1:np,i,j))
-        if (.not. all(ieee_is_finite(real(f(1:np), wp))) .or. .not. all(ieee_is_finite(aimag(f(1:np))))) return
-        nodes(:,:,1:3,i,j) = nodes(:,:,1:3,i,j)+setup%matter_terms(:,:,:,1,i,j)
-        sources = setup%rhs_terms(:,:,1,i,j)
-        do k = 1, np
-          nodes(:,:,1:3,i,j) = nodes(:,:,1:3,i,j)+f(k)*setup%matter_terms(:,:,:,1+k,i,j)
-          sources = sources+f(k)*setup%rhs_terms(:,:,1+k,i,j)
-        end do
+        if (.not. setup%fluid(i,j) .and. all(setup%density_rhs(:,:,i,j) == 0._wp)) cycle
+        sources = 0._wp
+        if (with_derivative) dsources = 0._wp
+        if (setup%fluid(i,j)) then
+          f(1:np) = 1._wp/(grid_s(i,j)-setup%grid_poles(1:np,i,j))
+          if (.not. all(ieee_is_finite(real(f(1:np), wp))) .or. .not. all(ieee_is_finite(aimag(f(1:np))))) return
+          nodes(:,:,1:3,i,j) = nodes(:,:,1:3,i,j)+setup%matter_terms(:,:,:,1,i,j)
+          sources = setup%rhs_terms(:,:,1,i,j)
+          do k = 1, np
+            nodes(:,:,1:3,i,j) = nodes(:,:,1:3,i,j)+f(k)*setup%matter_terms(:,:,:,1+k,i,j)
+            sources = sources+f(k)*setup%rhs_terms(:,:,1+k,i,j)
+          end do
+          if (with_derivative) then
+            df_grid(:,i,j) = -grid_slope(i,j)*f(1:np)**2
+            do k = 1, np
+              dsources = dsources+df_grid(k,i,j)*setup%rhs_terms(:,:,1+k,i,j)
+            end do
+          end if
+        end if
         chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, lambda)
         row = qnm_unknown_index(n_mu, setup%powers, 1, i, j)
-        solutions(row:row+9,:) = sources/chi
+        solutions(row:row+9,:) = (sources+setup%density_rhs(:,:,i,j))/chi
         if (with_derivative) then
-          df_grid(:,i,j) = -grid_slope(i,j)*f(1:np)**2
-          dsources = 0._wp
-          do k = 1, np
-            dsources = dsources+df_grid(k,i,j)*setup%rhs_terms(:,:,1+k,i,j)
-          end do
           phase = outgoing_phase_argument(setup%grid%s(i), setup%grid%r_e, setup%mass)
           dsolution(row:row+9,:) = dsources/chi+phase*solutions(row:row+9,:)
         end if
@@ -1448,53 +1469,4 @@ contains
     end subroutine pencil_of_omega
   end subroutine solve_potential_qnm
 
-  ! Density-response weights (w(k-1), w(k)) at the surface cell of one ray on the uniform s grid, k the last fluid
-  ! node: the trapezoid end weight sigma at s(k) plus the exact integral over [s(k), s_surface] of the source
-  ! extrapolated linearly from s(k-1), s(k): w(k) = sigma+t+t^2/2, w(k-1) = 1-t^2/2, t = (s_surface-s(k))/h.
-  ! Exactly (1, sigma) when the surface is aligned with s(k) (static-tide tolerance, stationary_f_mode_mod.f90:471).
-  subroutine surface_cell_weights(s, k, s_surface, sigma, weights, status)
-    real(wp), intent(in) :: s(:), s_surface, sigma
-    integer, intent(in) :: k
-    real(wp), intent(out) :: weights(2)
-    integer, intent(out) :: status
-    real(wp) :: t
-
-    weights = 1._wp
-    status = NEUTRAL_BAD_INPUT
-    if (k < 3 .or. k >= size(s)) return
-    if (.not. ieee_is_finite(s_surface) .or. .not. ieee_is_finite(sigma)) return
-    if (abs(s_surface-s(k)) < 1.e-4_wp*(s(2)-s(1))) then
-      weights(2) = sigma
-    else
-      t = (s_surface-s(k))/(s(k+1)-s(k))
-      if (t < 0._wp .or. t >= 1._wp) return
-      weights = [1._wp-0.5_wp*t*t, sigma+t+0.5_wp*t*t]
-    end if
-    status = NEUTRAL_OK
-  end subroutine surface_cell_weights
-
-  ! Density-response weights of all rays (1 away from the surface): on each ray the last fluid node k (fluid
-  ! contiguous from i = 2, k >= 3) and the surface s_surface(j) give the surface cell of surface_cell_weights.
-  subroutine surface_density_weights(s, fluid, s_surface, sigma, weights, status)
-    real(wp), intent(in) :: s(:), s_surface(:), sigma
-    logical, intent(in) :: fluid(:,:)
-    real(wp), allocatable, intent(out) :: weights(:,:)
-    integer, intent(out) :: status
-    integer :: i, j, last
-
-    status = NEUTRAL_BAD_INPUT
-    allocate(weights(size(fluid,1),size(fluid,2)))
-    weights = 1._wp
-    do j = 1, size(fluid,2)
-      last = 0
-      do i = 1, size(fluid,1)
-        if (fluid(i,j)) last = i
-      end do
-      if (last < 3) return
-      if (.not. all(fluid(2:last,j))) return
-      call surface_cell_weights(s, last, s_surface(j), sigma, weights(last-1:last,j), status)
-      if (status /= NEUTRAL_OK) return
-    end do
-    status = NEUTRAL_OK
-  end subroutine surface_density_weights
 end module potential_qnm_mod

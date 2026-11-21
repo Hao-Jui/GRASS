@@ -85,6 +85,13 @@ target_link_libraries(test_qnm_pointwise test_utils grass_ci_lib)
 add_test(NAME test_qnm_pointwise COMMAND test_qnm_pointwise WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 set_tests_properties(test_qnm_pointwise PROPERTIES
   PASS_REGULAR_EXPRESSION "qnm_pointwise: [0-9]+ passed, 0 failed")
+add_executable(test_qnm_surface_moments qnm/test_qnm_surface_moments.f90)
+target_link_libraries(test_qnm_surface_moments test_utils grass_ci_lib)
+add_test(NAME test_qnm_surface_moments
+  COMMAND test_qnm_surface_moments ${CMAKE_SOURCE_DIR}/tests/qnm/surface_moments/manufactured.nml
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_qnm_surface_moments PROPERTIES FIXTURES_REQUIRED NeutralEOS
+  PASS_REGULAR_EXPRESSION "qnm_surface_moments: [0-9]+ passed, 0 failed")
 add_executable(test_qnm_tensor_grid qnm/test_qnm_tensor_grid.f90)
 target_link_libraries(test_qnm_tensor_grid test_utils grass_ci_lib)
 add_test(NAME test_qnm_tensor_grid COMMAND test_qnm_tensor_grid WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})

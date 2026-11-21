@@ -2,7 +2,7 @@ module perturbation_grid_mod
   ! Grid, derivative matrices, field jets, band solve and surface-fitted quadrature shared by the neutral and QNM solvers.
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use precision_mod, only: wp
-  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_LINEAR_FAILURE
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
   use spectral_hub_mod, only: gauss_legendre, barycentric_diff_matrices
   use ope_eq_mod, only: deriv_s_and_ss_1d
   use regrid_mod, only: regrid_fields
@@ -12,7 +12,7 @@ module perturbation_grid_mod
   private
   public :: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, field_jets, &
     solve_band_system, solve_block_system, block_row, block_sample_factor, surface_fitted_quadrature, &
-    uniform_background_enthalpy
+    uniform_background_enthalpy, surface_density_moments, surface_power_moments
 
   type stationary_grid
     real(wp), allocatable :: r(:), mu(:)
@@ -110,15 +110,223 @@ contains
     end subroutine surface_enthalpy
   end subroutine surface_fitted_quadrature
 
-  real(wp) function uniform_background_enthalpy(r, mu, potential) result(h)
+  real(wp) function uniform_background_enthalpy(r, mu, potential, velocity_squared) result(h)
     use para_mod, only: h_center, gama, rho, Omega_e
     use spin_updates_mod, only: barotropic_enthalpy
     real(wp), intent(in) :: r, mu, potential(4)
+    real(wp), intent(out), optional :: velocity_squared
     real(wp) :: velocity_sq
 
     velocity_sq = (Omega_e-potential(4))**2*r*r*(1._wp-mu*mu)*exp(-2._wp*potential(2))
+    if (present(velocity_squared)) velocity_squared = velocity_sq
     h = barotropic_enthalpy(h_center, gama(1,1)+rho(1,1)-potential(1)-potential(2), velocity_sq)
   end function uniform_background_enthalpy
+
+  ! Deposit the EOS density response on native linear endpoint functions. The displacement closure uses h*n/cs2
+  ! and IL uses (e+p)/cs2. They coincide in the analytic tail and use their own nodal values in the bulk.
+  subroutine surface_density_moments(s, mu, potentials, cutoff, nodal_response, moments, status, number_form)
+    use para_mod, only: r_e, enthalpy_min, log_h, MB, C, KSCALE
+    use eos_mod, only: pe_at_h, tail_gamma, pchip_slopes, hermite_eval, hermite_eval_dual, find_cell
+    use ad_mod, only: dual, dual_var
+    use toolkit_mod, only: expm1_safe
+    use brent_mod, only: brent_core
+    real(wp), intent(in) :: s(:), mu(:), potentials(:,:,:), cutoff(:), nodal_response(:,:)
+    real(wp), allocatable, intent(out) :: moments(:,:)
+    integer, intent(out) :: status
+    logical, intent(in), optional :: number_form
+    integer, parameter :: quadrature_order = 4
+    real(wp) :: gx(quadrature_order), gw(quadrature_order), spacing_s, surface, join_response, power
+    real(wp) :: h(size(s)), slopes(size(s)), fit_floor, slope_at_surface, knot
+    real(wp) :: left, right, panel_left, panel_right, left_h, right_h, width, scaled_cut
+    real(wp) :: radial_weight, eos_weight, blend, cell(2), sample(2), taper_at, prefactor(2), panel_prefactor(2)
+    real(wp) :: x, value, response, p, e, velocity_squared
+    real(wp), allocatable :: knots(:)
+
+    type(dual) :: h_at_surface
+    logical :: number_density
+    integer :: ns, nm, ray, i, last, guard, k, node
+
+    status = NEUTRAL_BAD_INPUT
+    ns = size(s); nm = size(mu)
+    if (ns < 5 .or. nm < 1 .or. size(cutoff) /= nm) return
+    if (any(shape(nodal_response) /= [ns,nm]) .or. any(shape(potentials) /= [4,ns,nm])) return
+    if (.not. all(ieee_is_finite(s)) .or. .not. all(ieee_is_finite(cutoff))) return
+    if (.not. all(ieee_is_finite(potentials))) return
+    if (.not. all(ieee_is_finite(mu)) .or. any(abs(mu) >= 1._wp)) return
+    if (.not. all(ieee_is_finite(nodal_response)) .or. any(nodal_response < 0._wp)) return
+    if (.not. ieee_is_finite(r_e) .or. r_e <= 0._wp) return
+    if (s(1) < 0._wp .or. s(ns) > 1._wp .or. any(s(2:) <= s(:ns-1))) return
+    spacing_s = (s(ns)-s(1))/real(ns-1,wp)
+    if (maxval(abs(s(2:)-s(:ns-1)-spacing_s)) > 16._wp*epsilon(spacing_s)) return
+    if (any(cutoff <= s(3)) .or. any(cutoff >= s(ns-1))) return
+    if (.not. allocated(log_h)) return
+
+    if (size(log_h) < 2 .or. tail_gamma <= 1._wp .or. tail_gamma > 2._wp) return
+    knots = exp(log_h)-enthalpy_min
+    if (knots(1) <= 0._wp .or. knots(2) <= knots(1)) return
+    call pe_at_h(exp(log_h(1)), p, e, density_response=join_response)
+    if (.not. ieee_is_finite(join_response) .or. join_response <= 0._wp) return
+    power = 1._wp/(tail_gamma-1._wp)
+    number_density = .false.
+    if (present(number_form)) number_density = number_form
+    call gauss_legendre(quadrature_order, gx, gw)
+    allocate(moments(ns,nm))
+    moments = 0._wp
+
+    do ray = 1, nm
+      surface = cutoff(ray)
+      last = find_cell(s, surface)
+      guard = last+2
+      if (s(guard) >= 1._wp) return
+      do i = 1, guard
+        x = r_e*s(i)/(1._wp-s(i))
+        h(i) = uniform_background_enthalpy(x, mu(ray), potentials(:,i,ray), velocity_squared)
+        if (.not. ieee_is_finite(velocity_squared) .or. velocity_squared >= 1._wp) return
+      end do
+      if (.not. all(ieee_is_finite(h(:guard)))) return
+      call pchip_slopes(s(:guard), h(:guard), guard, slopes(:guard))
+      call hermite_eval_dual(s(:guard), h(:guard), slopes(:guard), last, dual_var(surface), h_at_surface)
+      fit_floor = h_at_surface%val
+      slope_at_surface = -h_at_surface%der
+      if (.not. ieee_is_finite(slope_at_surface) .or. slope_at_surface <= 0._wp) return
+      h(:guard) = h(:guard)-fit_floor
+      do i = 1, last
+        left = s(i)
+        right = min(s(i+1),surface)
+        if (right <= left) exit
+        width = s(i+1)-left
+        left_h = h(i)
+        right_h = 0._wp
+        if (right < surface) right_h = h(i+1)
+        radial_weight = smoothstep((2._wp*spacing_s-(surface-s(i+1)))/spacing_s)
+        taper_at = (knots(2)-right_h)/(knots(2)-knots(1))
+        eos_weight = smoothstep(taper_at)
+        blend = radial_weight+eos_weight*(1._wp-radial_weight)
+        cell = 0.5_wp*nodal_response(i:i+1,ray)
+        if (blend > 0._wp) then
+          if (right_h < 0._wp .or. left_h <= right_h) return
+          sample = 0._wp
+          panel_left = left
+          ! Above the tail, each EOS knot in the cell starts a new Gauss panel.
+          k = find_cell(knots, left_h)
+          if (left_h > knots(size(knots))) k = size(knots)
+          if (knots(k) >= left_h) k = k-1
+          do while (k >= 1)
+            knot = knots(k)
+            if (knot <= right_h) exit
+            call brent_core(sqrt(2._wp), sqrt(2._wp), sqrt(2._wp), 0._wp, scaled_cut, knot_residual, &
+              relative_tol=8._wp*epsilon(1._wp))
+            panel_right = max(panel_left, min(right, left+(scaled_cut-1._wp)*width))
+            call add_crust_panel(panel_left, panel_right)
+            panel_left = panel_right
+            k = k-1
+          end do
+          if (right_h < knots(1)) then
+            prefactor = [tail_prefactor(left),tail_prefactor(s(i+1))]
+            panel_prefactor = prefactor(1)+(prefactor(2)-prefactor(1))*([panel_left,right]-left)/width
+            call surface_power_moments([left,s(i+1)], [panel_left,right], surface, power, panel_prefactor, cell)
+            sample = sample+cell
+          else
+            call add_crust_panel(panel_left, right)
+          end if
+          cell = (1._wp-blend)*0.5_wp*nodal_response(i:i+1,ray)+blend*sample
+        end if
+        moments(i:i+1,ray) = moments(i:i+1,ray)+cell
+      end do
+    end do
+    if (.not. all(ieee_is_finite(moments))) return
+    status = NEUTRAL_OK
+
+  contains
+
+    pure real(wp) function smoothstep(t) result(weight)
+      real(wp), intent(in) :: t
+      real(wp) :: z
+      z = min(1._wp,max(0._wp,t))
+      weight = z*z*(3._wp-2._wp*z)
+    end function smoothstep
+
+    subroutine knot_residual(t, residual)
+      real(wp), intent(in) :: t
+      real(wp), intent(out) :: residual
+      ! Work in the local cell coordinate to keep Brent's abscissas distinct as the bracket shrinks.
+      residual = (hermite_eval([1._wp,2._wp],h(i:i+1),width*slopes(i:i+1),1,t)-knot)/(left_h-right_h)
+    end subroutine knot_residual
+
+    subroutine add_crust_panel(a, b)
+      real(wp), intent(in) :: a, b
+      real(wp) :: t
+
+      if (b <= a) return
+      do node = 1, quadrature_order
+        x = a+(b-a)*gx(node)
+        value = enthalpy_min+hermite_eval(s,h,slopes,i,x)
+        if (number_density) then
+          call pe_at_h(value, p, e, number_response=response)
+          response = response*(MB*C*C*KSCALE)*exp(value)
+        else
+          call pe_at_h(value, p, e, density_response=response)
+        end if
+        t = (x-left)/width
+        sample = sample+(b-a)/width*gw(node)*response*[1._wp-t,t]
+      end do
+    end subroutine add_crust_panel
+
+    real(wp) function tail_prefactor(x_tail) result(prefactor)
+      real(wp), intent(in) :: x_tail
+      real(wp) :: depth, response_scale
+
+      depth = 0._wp
+      response_scale = slope_at_surface
+      if (abs(surface-x_tail) > 8._wp*spacing(surface)) then
+        depth = hermite_eval(s,h,slopes,i,x_tail)
+        response_scale = expm1_safe(depth)/(surface-x_tail)
+      end if
+      ! The regular quotient extends to the dry endpoint. Normalize by the EOS response at the join.
+      prefactor = join_response*exp(2._wp*(depth-knots(1)))*(response_scale/expm1_safe(knots(1)))**(power-1._wp)
+    end function tail_prefactor
+  end subroutine surface_density_moments
+
+  ! On a clipped interval integrate d**(q-1) times the two native hats and a linear prefactor, divided by native h.
+  pure subroutine surface_power_moments(cell, wet, surface, q, prefactor, moment)
+    real(wp), intent(in) :: cell(2), wet(2), surface, q, prefactor(2)
+    real(wp), intent(out) :: moment(2)
+    real(wp) :: width, depth, fraction, ratio, integral(0:2), primitive(0:2), coefficient, terms(0:2)
+    real(wp) :: hat(2), change(2), prefactor_change
+    integer :: j, k
+
+    moment = 0._wp
+    if (wet(2) <= wet(1)) return
+    width = cell(2)-cell(1)
+    depth = surface-wet(1)
+    fraction = (wet(2)-wet(1))/depth
+    ratio = 1._wp-fraction
+    ! t runs inward-to-outward on the wet interval. A local binomial series avoids subtracting nearly equal
+    ! primitive values for a thin panel far from the surface.
+    if (fraction < 0.25_wp) then
+      integral = [1._wp,0.5_wp,1._wp/3._wp]
+      coefficient = 1._wp
+      do k = 1, 48
+        coefficient = coefficient*fraction*(real(k,wp)-q)/real(k,wp)
+        terms = coefficient/[real(k+1,wp),real(k+2,wp),real(k+3,wp)]
+        integral = integral+terms
+        if (maxval(abs(terms)) <= epsilon(1._wp)*maxval(abs(integral))) exit
+      end do
+    else
+      do j = 0, 2
+        primitive(j) = (1._wp-ratio**(q+real(j,wp)))/(q+real(j,wp))
+      end do
+      integral(0) = primitive(0)/fraction
+      integral(1) = (primitive(0)-primitive(1))/fraction**2
+      integral(2) = (primitive(0)-2._wp*primitive(1)+primitive(2))/fraction**3
+    end if
+    hat = [cell(2)-wet(1),wet(1)-cell(1)]/width
+    change = (wet(2)-wet(1))/width*[-1._wp,1._wp]
+    prefactor_change = prefactor(2)-prefactor(1)
+    moment = (wet(2)-wet(1))/width*depth**(q-1._wp)* &
+      (hat*(prefactor(1)*integral(0)+prefactor_change*integral(1))+ &
+      change*(prefactor(1)*integral(1)+prefactor_change*integral(2)))
+  end subroutine surface_power_moments
 
   subroutine prepare_stationary_grid(m_mode, n_s, n_mu, s, result, wm, ws, identity, &
       Dr, Drr, Dt, Dtt, Dt0, Dtt0, radial_scale, potentials, radial_reach, band, static_boundary)

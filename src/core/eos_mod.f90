@@ -31,6 +31,7 @@ module eos_mod
   public :: e_at_p, p_at_e, p_at_e_dual, n0_at_e, n0_at_h, e_at_h, p_at_h, h_at_p
   public :: loadEos, pressure_derivative_n, pe_at_h
   public :: eos_tail_state
+  public :: pchip_slopes, hermite_eval, hermite_eval_dual, find_cell
 
 contains
 

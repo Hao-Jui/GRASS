@@ -1,0 +1,4 @@
+&surface_manufactured
+ offsets=0.,-1.e-3,1.e-3,-1.e-5,1.e-5,-1.e-7,1.e-7,
+ sly_gamma=1.33333345527851166, moment_bar=5.e-13, eos_file='neutral_N1_K100'
+/

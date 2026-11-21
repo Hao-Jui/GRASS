@@ -13,16 +13,16 @@ program test_qnm_band_survey
   use qnm_mode_mod, only: survey_qnm_band, qnm_survey_settings, qnm_survey_result, barycentric_spectrum
   use lapack_interfaces_mod, only: zggev
   use displacement_qnm_mod, only: displacement_qnm_survey_state, prepare_survey_trial, evaluate_survey_trial, &
-    survey_node_counts, displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, &
-    evaluate_displacement_qnm, solve_displacement_qnm
+    survey_node_counts, displacement_qnm_setup, prepare_displacement_qnm, evaluate_displacement_qnm, &
+    displacement_qnm_result, solve_displacement_qnm
   use test_utils, only: assert_true, test_summary
   implicit none
 
   ! Independent 1D shooting, records/qnm/m0_radial_qnm.md:110–112.
   real(wp), parameter :: shooting_hz(3) = [1442.45_wp, 3953.87_wp, 5914.63_wp], time_unit = 1.2241e-4_wp
-  ! Pinned dev survey forced to (8,0) at the CI settings, records/qnm/qnm_survey_speed3.md.
-  complex(wp), parameter :: scratch_omega(3) = [(1.10971299928268108_wp, -3.01061518048952765e-5_wp), &
-    (3.04144319512819550_wp, -4.61707128146124726e-6_wp), (4.54964074448359845_wp, -3.56823354723722579e-6_wp)]
+  ! Pointwise (8,0) roots at the CI settings, records/qnm/qnm_surface_moments.md.
+  complex(wp), parameter :: scratch_omega(3) = [(1.1097123329424350_wp, -3.0370167825155603e-5_wp), &
+    (3.0414419002170661_wp, -4.6746443402533929e-6_wp), (4.5496390735554755_wp, -3.6063111499413236e-6_wp)]
   character(len=2), parameter :: modes(3) = ['F ', 'H1', 'H2']
   integer, parameter :: parameter_unit = 21
   integer, parameter :: expected_degrees(2) = [6, 12]
@@ -32,25 +32,22 @@ program test_qnm_band_survey
   complex(wp), parameter :: bary_nodes(3) = [(-0.8_wp, 0._wp), (0.1_wp, 0._wp), (0.9_wp, 0._wp)]
   real(wp) :: background_energy = 0.89164e15_wp, band(2) = [0.3_wp, 5._wp]
   real(wp) :: shooting_bar = 2.e-3_wp, scratch_bar = 1.e-9_wp, forced_tolerance = 1.e-30_wp
-  real(wp) :: variant_weight = 1._wp, variant_seed_shift = 1.e-3_wp
   integer :: n_mu = 6
   character(len=128) :: equation_of_state = 'neutral_N1_K100'
   character(len=256) :: parameter_file
   type(displacement_qnm_survey_state) :: state
   type(qnm_survey_settings) :: settings, refusal_settings, probe_settings, rational_settings
   type(qnm_survey_result) :: result, refusal
-  type(displacement_qnm_setup) :: variant_setup
-  type(displacement_qnm_result) :: variant_root
-  real(wp) :: expected(3), shooting_gap, scratch_gap, window_width, forced_band(2), nan, variant_gap
+  real(wp) :: expected(3), shooting_gap, scratch_gap, window_width, forced_band(2), nan
   real(wp) :: certificate_rcond, singular_rcond, probe_gap, spectrum_gap, arrow_rwork(64)
   complex(wp) :: checked_omega(3), pole_t, bary_weights(3), bary_values(2,2,3), arrow_a(8,8), arrow_b(8,8)
   complex(wp) :: alpha(8), beta(8), arrow_work(64), unused(1,1)
   complex(wp), allocatable :: spectrum(:), spectrum_in(:), arrow_in(:)
   integer :: probe, certificate_status, singular_status, singular_factors, spectrum_status, arrow_info
   integer :: ios, j, k, window, checked_calls
-  logical :: degree_paths(2)
+  logical :: degree_paths(2), polish_roots = .false.
   namelist /qnm_band_survey/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, &
-    n_mu, band, shooting_bar, scratch_bar, forced_tolerance, variant_weight, variant_seed_shift
+    n_mu, band, shooting_bar, scratch_bar, forced_tolerance, polish_roots
 
   call get_command_argument(1, parameter_file)
   open(unit=parameter_unit, file=trim(parameter_file), status='old', action='read', iostat=ios)
@@ -96,10 +93,11 @@ program test_qnm_band_survey
       write(*,'(A,1X,A,2ES23.14,4ES13.5,2I5)') 'SURVEY_ROOT', trim(modes(j)), result%roots(j), shooting_gap, &
         scratch_gap, result%estimates(j), result%tolerances(j), result%node_counts(:,j)
       call assert_true(trim(modes(j))//' frequency against independent shooting', shooting_gap <= shooting_bar)
-      call assert_true(trim(modes(j))//' complex root against dev forced to (8,0)', scratch_gap <= scratch_bar)
+      call assert_true(trim(modes(j))//' complex root against pointwise (8,0)', scratch_gap <= scratch_bar)
       call assert_true(trim(modes(j))//' pole and equator node counts', all(result%node_counts(:,j) == j-1))
     end do
   end if
+  if (polish_roots .and. result%status == NEUTRAL_OK) call polish_pointwise_roots()
 
   call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, &
     .false., settings, [band(1), band(1)], refusal)
@@ -145,18 +143,6 @@ program test_qnm_band_survey
         <= epsilon(window_width))
   end do
 
-  if (size(result%roots) == size(expected)) then
-    call prepare_displacement_qnm(SDIV, n_mu, result%selected_set(1), result%selected_set(2), variant_setup, &
-      surface_source_weight=variant_weight, coefficient_form=.true.)
-    call assert_true('unit surface weight closure accepted', variant_setup%status == NEUTRAL_OK)
-    call solve_displacement_qnm(variant_setup, result%roots(1)*[1._wp, 1._wp+variant_seed_shift, &
-      1._wp-variant_seed_shift], variant_root, stagnation=.true.)
-    variant_gap = abs(real(variant_root%omega-result%roots(1),wp))/abs(real(result%roots(1),wp))
-    write(*,'(A,I5,3ES20.11,I5)') 'SURVEY_SURFACE_WEIGHT status, omega, relative shift, nodes ', &
-      variant_root%status, variant_root%omega, variant_gap, variant_root%radial_nodes
-    call assert_true('unit surface weight moves the F frequency', variant_root%status == NEUTRAL_OK .and. &
-      variant_root%radial_nodes == 0 .and. variant_gap > shooting_bar)
-  end if
 
   ! Put a scalar root on a sample node. A successful unchecked pencil must still be checked at certification.
   ! The probes pin call counts of the window rule.
@@ -310,6 +296,25 @@ program test_qnm_band_survey
   call test_summary('qnm_band_survey')
 
 contains
+
+  subroutine polish_pointwise_roots()
+    type(displacement_qnm_setup) :: pointwise
+    type(displacement_qnm_result) :: root
+    complex(wp) :: starts(3)
+    integer :: k
+
+    write(*, nml=qnm_band_survey)
+    call prepare_displacement_qnm(SDIV, n_mu, result%selected_set(1), result%selected_set(2), pointwise, &
+      coefficient_form=.false.)
+    do k = 1, size(result%roots)
+      starts = result%roots(k)*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp]
+      call solve_displacement_qnm(pointwise, starts, root, tolerance=1.e-12_wp)
+      write(*,'(A,I4,4ES25.16,2I5)') 'SURVEY_POINTWISE ', k, root%omega, &
+        abs(root%omega-result%roots(k)), root%reduced_residual, root%status, root%ray_nodes
+      call assert_true('pointwise survey root converged', root%status == NEUTRAL_OK .and. &
+        root%reduced_residual <= 1.e-8_wp .and. root%ray_nodes == k-1)
+    end do
+  end subroutine polish_pointwise_roots
 
   subroutine check_affine_projection()
     type(displacement_qnm_setup) :: pointwise

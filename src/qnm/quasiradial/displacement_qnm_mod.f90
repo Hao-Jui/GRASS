@@ -12,12 +12,11 @@ module displacement_qnm_mod
   use toolkit_mod, only: interp, interp_stencil, n_order
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
-    angular_derivative_matrices, solve_block_system, block_row, block_sample_factor
+    angular_derivative_matrices, solve_block_system, block_row, block_sample_factor, surface_density_moments
   use trial_functions_mod, only: make_trial_functions
   use f_mode_continuation_mod, only: real_generalized_eigenpairs
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, local_maps, prepare_local_maps, &
     background_of
-  use potential_qnm_mod, only: surface_density_weights
   use qnm_metric_rows_mod, only: PAIR_FIRST, PAIR_SECOND
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
     helicity_components, outgoing_factor, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_metric_band, &
@@ -43,12 +42,12 @@ module displacement_qnm_mod
     integer :: status = NEUTRAL_BAD_INPUT
     type(qnm_grid) :: grid
     integer :: nt = 0, powers(2,10) = 0
-    real(wp) :: mass = 0._wp, Omega = 0._wp, surface_weight = 0.5_wp, gram_condition = huge(1._wp)
+    real(wp) :: mass = 0._wp, Omega = 0._wp, gram_condition = huge(1._wp)
     logical :: fixed_rotation = .false.
     logical, allocatable :: fluid(:,:)
     type(local_maps), allocatable :: maps(:,:), quad_maps(:,:)
     real(wp), allocatable :: xi(:,:,:,:), x(:,:), q(:,:,:,:), weight(:,:), quad_xi(:,:,:,:), gram(:,:)
-    real(wp), allocatable :: density_weight(:,:)
+    real(wp), allocatable :: density_moment(:,:)
     logical :: coefficient_form = .false.
     real(wp) :: coefficient_gap = huge(1._wp)
     integer, allocatable :: block_first(:)
@@ -85,7 +84,6 @@ module displacement_qnm_mod
   ! Input grid and closure options for survey_qnm_band, with one metric operator per survey.
   type displacement_qnm_survey_state
     integer :: n_s = 0, n_mu = 0
-    real(wp) :: surface_source_weight = 0.5_wp
     type(displacement_qnm_trial), private :: selected
     type(displacement_qnm_trial), allocatable, private :: floor_trials(:)
     type(displacement_qnm_operator), allocatable, private :: operator
@@ -172,23 +170,22 @@ contains
   ! Uniformly rotating (or nonrotating) GR background held in para_mod, m = 0, even reflection sector: n_s radial
   ! nodes of s_gp, n_mu angular nodes, trials make_trial_functions(0, j_max, k_max, polar=). exclude_monopole drops
   ! the k = 0 (l = 0) family, which decouples from l >= 2 only at Omega = 0 (refused with rotation).
-  ! surface_source_weight (default 1/2) weights the density jump at a node aligned with the surface (static-tide
-  ! convention, stationary_f_mode_mod.f90:413-419); a surface between nodes takes the cut cell of
-  ! surface_cell_weights (potential_qnm_mod). adiabatic_index replaces dp/de in row 7 and fixed_rotation sets
+  ! adiabatic_index replaces dp/de in row 7 and fixed_rotation sets
   ! delta Omega = 0 in place of row 4 (wrong variants only). coefficient_form holds the metric operator as A0 + lambda A1
   ! + lambda^2 A2 (quadratic_block_terms on this closure's assembly); its degree guard failing refuses the setup.
-  subroutine prepare_displacement_qnm(n_s, n_mu, j_max, k_max, setup, exclude_monopole, surface_source_weight, &
+  subroutine prepare_displacement_qnm(n_s, n_mu, j_max, k_max, setup, exclude_monopole, &
       adiabatic_index, fixed_rotation, coefficient_form, shared_operator)
     use para_mod, only: SDIV, r_e, r_ratio, Omega_e, enthalpy_min, mass, G, C, KAPPA, &
       rho, gama, alpha, ww, enthalpy, omg
     integer, intent(in) :: n_s, n_mu, j_max, k_max
     type(displacement_qnm_setup), intent(out) :: setup
     logical, intent(in), optional :: exclude_monopole, fixed_rotation, coefficient_form
-    real(wp), intent(in), optional :: surface_source_weight, adiabatic_index
+    real(wp), intent(in), optional :: adiabatic_index
     type(displacement_qnm_operator), intent(inout), optional :: shared_operator
     type(stationary_point) :: point
     real(wp), allocatable :: zr(:,:,:), zt(:,:,:), dzr(:,:,:), dzt(:,:,:), qe(:,:), qp(:,:), qcs2(:,:)
     real(wp), allocatable :: volume(:,:), log_h(:,:)
+    real(wp) :: nodal_response(n_s,n_mu)
     real(wp) :: q(4,6), sn, norm_u, rr
     integer :: i, j, k, b, first, status
     integer, allocatable :: block_first(:)
@@ -212,15 +209,13 @@ contains
     end if
     if (first > 1 .and. (k_max == 0 .or. Omega_e > 0._wp)) return
     if (present(fixed_rotation)) setup%fixed_rotation = fixed_rotation
-    if (present(surface_source_weight)) setup%surface_weight = surface_source_weight
-    if (.not. ieee_is_finite(setup%surface_weight)) return
-    if (setup%surface_weight <= 0._wp .or. setup%surface_weight > 1._wp) return
     setup%Omega = Omega_e
     setup%mass = mass*G/(C*C*sqrt(KAPPA))
     call prepare_qnm_grid(n_s, n_mu, setup%grid)
     call helicity_powers(0, 1, setup%powers)
     allocate(setup%fluid(n_s,n_mu), setup%maps(n_s,n_mu))
     setup%fluid = .false.
+    nodal_response = 0._wp
     associate(grid => setup%grid)
       ! Fluid grid nodes as solve_stationary_f_mode (stationary_f_mode_mod.f90:118-133); EOS state in the maps.
       do j = 1, n_mu
@@ -235,6 +230,9 @@ contains
             setup%maps(i,j), status, adiabatic_index)
           if (status /= NEUTRAL_OK) return
           setup%fluid(i,j) = .true.
+          associate(maps => setup%maps(i,j))
+            nodal_response(i,j) = maps%h*maps%n/maps%cs2
+          end associate
         end do
       end do
       ! Trials are used within the fluid only; r/r_e is capped to keep r^degree finite at SMAX.
@@ -246,8 +244,8 @@ contains
       setup%xi(3,:,:,:) = dzr(:,:,first:); setup%xi(4,:,:,:) = dzt(:,:,first:)
       call surface_fitted_quadrature(grid%s, grid%mu, grid%wm, grid%potentials, setup%x, setup%q, qe, qp, qcs2, &
         volume, log_h)
-      call surface_density_weights(grid%s, setup%fluid, setup%x(n_s+1,:), setup%surface_weight, &
-        setup%density_weight, status)
+      call surface_density_moments(grid%s, grid%mu, grid%potentials(:,1,:,:), setup%x(n_s+1,:), nodal_response, &
+        setup%density_moment, status, number_form=.true.)
       if (status /= NEUTRAL_OK) return
       allocate(setup%quad_maps(n_s,n_mu), setup%weight(n_s,n_mu), setup%quad_xi(4,n_s,n_mu,setup%nt), &
         setup%gram(setup%nt,setup%nt))
@@ -326,19 +324,19 @@ contains
     end subroutine operator_at
   end subroutine prepare_displacement_qnm
 
-  ! Geometry, circular velocity and EOS state at grid node (i,j) and the surface weight of the density jump there
-  ! (surface_density_weights at prepare; the ray's surface is the quadrature's surface node).
-  subroutine displacement_grid_point(setup, i, j, point, density_weight)
+  ! Geometry and circular velocity on each receiving row, with EOS state on the fluid rows.
+  subroutine displacement_grid_point(setup, i, j, point)
     type(displacement_qnm_setup), intent(in) :: setup
     integer, intent(in) :: i, j
     type(stationary_point), intent(out) :: point
-    real(wp), intent(out) :: density_weight
     real(wp) :: norm_u
 
     call prepare_point_geometry(setup%grid%r(i), setup%grid%mu(j), setup%grid%potentials(:,:,i,j), point)
     call circular_velocity(point%g, point%dg, setup%Omega, norm_u, point%u, point%uc, point%grad_log_ut)
-    point%e = setup%maps(i,j)%e; point%p = setup%maps(i,j)%p
-    density_weight = setup%density_weight(i,j)
+    point%e = 0._wp; point%p = 0._wp
+    if (setup%fluid(i,j)) then
+      point%e = setup%maps(i,j)%e; point%p = setup%maps(i,j)%p
+    end if
   end subroutine displacement_grid_point
 
   ! At zero displacement, rows 3, 4 and 7 and the velocity carry no lambda. Only the value jet of the
@@ -350,7 +348,7 @@ contains
     real(wp), parameter :: zero_xi(4) = 0._wp
     type(stationary_point) :: point
     complex(wp) :: frame(6,4,4,10), h(4,4), stress(4,4)
-    real(wp) :: eight_pi, density_weight
+    real(wp) :: eight_pi
     integer :: i, j, k, kk
 
     eight_pi = 8._wp*acos(-1._wp)
@@ -360,7 +358,7 @@ contains
     do j = 1, setup%grid%n_mu
       do i = 2, setup%grid%n_s-1
         if (.not. setup%fluid(i,j)) cycle
-        call displacement_grid_point(setup, i, j, point, density_weight)
+        call displacement_grid_point(setup, i, j, point)
         call helicity_frame_jets(setup%grid%r(i), setup%grid%mu(j), frame)
         do k = 1, 10
           do kk = 1, 10
@@ -368,7 +366,7 @@ contains
             h(PAIR_SECOND(kk),PAIR_FIRST(kk)) = h(PAIR_FIRST(kk),PAIR_SECOND(kk))
           end do
           if (all(h == (0._wp, 0._wp))) cycle
-          call displacement_point(point, setup%maps(i,j), (0._wp, 0._wp), zero_xi, h, density_weight, status, stress, &
+          call displacement_point(point, setup%maps(i,j), (0._wp, 0._wp), zero_xi, h, status, stress, &
             fixed_rotation=setup%fixed_rotation)
           if (status /= NEUTRAL_OK) return
           call helicity_components(setup%grid%r(i), setup%grid%mu(j), -eight_pi*stress, matter(:,k,1,i,j))
@@ -386,9 +384,9 @@ contains
     integer, intent(out) :: status
     complex(wp), intent(in), optional :: phase_lambda
     type(stationary_point) :: point
-    complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp)
+    complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), zero_velocity(4) = (0._wp, 0._wp)
     complex(wp) :: chi, stress(4,4), components(10)
-    real(wp) :: density_weight, eight_pi
+    real(wp) :: density_moment, de, eight_pi
     integer :: i, j, k, trial, index
 
     eight_pi = 8._wp*acos(-1._wp)
@@ -396,14 +394,24 @@ contains
     status = NEUTRAL_OK
     do j = 1, setup%grid%n_mu
       do i = 2, setup%grid%n_s-1
-        if (.not. setup%fluid(i,j)) cycle
-        call displacement_grid_point(setup, i, j, point, density_weight)
+        density_moment = setup%density_moment(i,j)
+        if (.not. setup%fluid(i,j) .and. density_moment == 0._wp) cycle
+        call displacement_grid_point(setup, i, j, point)
+        if (.not. (point%u(1) > 0._wp)) then
+          status = NEUTRAL_BAD_INPUT
+          return
+        end if
         chi = 1._wp
         if (present(phase_lambda)) chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, phase_lambda)
         do trial = 1, setup%nt
-          call displacement_point(point, setup%maps(i,j), lambda, setup%xi(:,i,j,trial), zero_h, density_weight, &
-            status, stress, fixed_rotation=setup%fixed_rotation)
-          if (status /= NEUTRAL_OK) return
+          if (setup%fluid(i,j)) then
+            call displacement_point(point, setup%maps(i,j), lambda, setup%xi(:,i,j,trial), zero_h, status, &
+              stress, fixed_rotation=setup%fixed_rotation, density_moment=density_moment)
+            if (status /= NEUTRAL_OK) return
+          else
+            de = -density_moment*dot_product(point%grad_log_ut(2:3), setup%xi(1:2,i,j,trial))
+            call trace_reversed_stress(point, de, 0._wp, zero_velocity, zero_h, stress)
+          end if
           call helicity_components(setup%grid%r(i), setup%grid%mu(j), eight_pi*stress/chi, components)
           do k = 1, 10
             index = qnm_unknown_index(setup%grid%n_mu, setup%powers, k, i, j)
@@ -439,7 +447,7 @@ contains
     complex(wp) :: energy, momentum(2), delta_omega
 
     associate(maps => setup%quad_maps(i,j))
-      call displacement_point(point, maps, lambda, xi, h, 1._wp, status, energy=energy, momentum=momentum, &
+      call displacement_point(point, maps, lambda, xi, h, status, energy=energy, momentum=momentum, &
         delta_omega=delta_omega, fixed_rotation=setup%fixed_rotation)
       if (status /= NEUTRAL_OK) return
       column = setup%weight(i,j)*(setup%quad_xi(1,i,j,:)*momentum(1)+setup%quad_xi(2,i,j,:)*momentum(2)+ &
@@ -514,10 +522,10 @@ contains
     n_mu = setup%grid%n_mu
     rhs = 0._wp
     do i = 2, setup%grid%n_s-1
-      if (.not. any(setup%fluid(i,:))) cycle
+      if (.not. any(setup%fluid(i,:)) .and. all(setup%density_moment(i,:) == 0._wp)) cycle
       chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, lambda)
       do j = 1, n_mu
-        if (.not. setup%fluid(i,j)) cycle
+        if (.not. setup%fluid(i,j) .and. setup%density_moment(i,j) == 0._wp) cycle
         first = qnm_unknown_index(n_mu, setup%powers, 1, i, j)
         last = first+9
         rhs(first:last,:) = (projection%rhs0(first:last,:)+lambda*projection%rhs1(first:last,:))/chi
@@ -596,7 +604,7 @@ contains
     complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp)
     complex(wp) :: u_point(10)
     complex(wp) :: projection_column(setup%nt)
-    real(wp) :: nan, residual, local_rcond, local_isolation, density_weight, rr, re_part, im_part
+    real(wp) :: nan, residual, local_rcond, local_isolation, rr, re_part, im_part
     real(wp) :: b_test(setup%nt), dj_test(setup%nt)
     integer :: n_s, n_mu, nt, n, i, j, k, jj, index, band, n_factorizations
     logical :: drop_metric, coefficient_path, finite, affine
@@ -784,7 +792,7 @@ contains
     subroutine grid_point(i, j)
       integer, intent(in) :: i, j
 
-      call displacement_grid_point(setup, i, j, point, density_weight)
+      call displacement_grid_point(setup, i, j, point)
     end subroutine grid_point
 
     ! Geometry and state at quadrature node (i,j), with chi and the helicity frame there.
@@ -918,11 +926,11 @@ contains
       complex(wp) :: e_part(2), m_part(2,2), d_part(2)
       real(wp) :: residuals(2,2)
 
-      call displacement_point(point, setup%maps(i,j), lambda, real(xi_mode, wp), h_mode, density_weight, row_status, &
+      call displacement_point(point, setup%maps(i,j), lambda, real(xi_mode, wp), h_mode, row_status, &
         energy=e_part(1), momentum=m_part(:,1), delta_omega=d_part(1), fixed_rotation=setup%fixed_rotation, &
         row_defects=residuals(:,1))
       if (row_status /= NEUTRAL_OK) return
-      call displacement_point(point, setup%maps(i,j), lambda, aimag(xi_mode), zero_h, density_weight, row_status, &
+      call displacement_point(point, setup%maps(i,j), lambda, aimag(xi_mode), zero_h, row_status, &
         energy=e_part(2), momentum=m_part(:,2), delta_omega=d_part(2), fixed_rotation=setup%fixed_rotation, &
         row_defects=residuals(:,2))
       if (row_status /= NEUTRAL_OK) return
@@ -935,21 +943,22 @@ contains
 
   ! Pointwise closure at one fluid point for a real displacement xi = (xi^r, xi^theta, d_r xi^r, d_theta xi^theta)
   ! and metric values h: v^A = lambda xi^A; (delta n, delta h, delta Omega) = -maps%inverse (rows 3, 4, 7 at zero
-  ! fluid unknowns), rows that contain no s. Outputs: the trace-reversed stress delta(T - g T/2) with delta e = h
-  ! delta n weighted by density_weight and delta p = n delta h; delta E; lambda delta q_A = rows 5:6 at s = lambda
+  ! fluid unknowns), rows that contain no s. The stress uses delta e = h delta n and
+  ! delta p = n delta h; delta E; lambda delta q_A = rows 5:6 at s = lambda
   ! minus s = 0 (rows linear in s); delta Omega. fixed_rotation
   ! (wrong variant) keeps delta Omega = 0 and solves rows 3, 7 only (maps%inverse_fixed). row_defects returns
   ! |row 3| and |row 4| after the solve over the sum of the moduli of their parts before and from the solve.
-  subroutine displacement_point(point, maps, lambda, xi, h, density_weight, status, stress, energy, momentum, &
-      delta_omega, fixed_rotation, row_defects)
+  subroutine displacement_point(point, maps, lambda, xi, h, status, stress, energy, momentum, &
+      delta_omega, fixed_rotation, row_defects, density_moment)
     type(stationary_point), intent(in) :: point
     type(local_maps), intent(in) :: maps
     complex(wp), intent(in) :: lambda, h(4,4)
-    real(wp), intent(in) :: xi(4), density_weight
+    real(wp), intent(in) :: xi(4)
     integer, intent(out) :: status
     complex(wp), intent(out), optional :: stress(4,4), energy, momentum(2), delta_omega
     logical, intent(in), optional :: fixed_rotation
     real(wp), intent(out), optional :: row_defects(2)
+    real(wp), intent(in), optional :: density_moment
     complex(wp), parameter :: zero_dh(4,4,4) = (0._wp, 0._wp), zero4(4) = (0._wp, 0._wp)
     complex(wp), parameter :: zero44(4,4) = (0._wp, 0._wp)
     complex(wp) :: fluid(7,3), rows(7), static_rows(7), local(3), velocity(4), de, dp, stress_imaginary(4,4)
@@ -986,7 +995,11 @@ contains
       momentum = rows(5:6)-static_rows(5:6)
     end if
     if (present(stress)) then
-      de = maps%h*local(1)*density_weight
+      de = maps%h*local(1)
+      if (present(density_moment)) then
+        ! Row 3 contributes -h*n/cs2 times grad(log u^t) dot xi. Deposit only this term as a moment.
+        de = de+(maps%h*maps%n/maps%cs2-density_moment)*dot_product(maps%ell,xi(1:2))
+      end if
       dp = maps%n*local(2)
       call trace_reversed_stress(point, real(de, wp), real(dp, wp), velocity, h, stress)
       call trace_reversed_stress(point, aimag(de), aimag(dp), zero4, zero44, stress_imaginary)
@@ -1132,7 +1145,7 @@ contains
       if (.not. allocated(trial%setup)) allocate(trial%setup)
       if (allocated(trial%ray_basis)) deallocate(trial%ray_basis)
       call prepare_displacement_qnm(state%n_s, state%n_mu, orders(1), orders(2), trial%setup, &
-        surface_source_weight=state%surface_source_weight, coefficient_form=.true., shared_operator=state%operator)
+        coefficient_form=.true., shared_operator=state%operator)
       status = trial%setup%status
       if (status /= NEUTRAL_OK) return
       if (allocated(trial%projection)) deallocate(trial%projection)
