@@ -1,5 +1,29 @@
 # Development handoff
 
+## 2026-11-21 — IL: two lanes dispatched — form-route certification (landing) and an IL-specific reproduction of two survey surrogates; correction of the dispatcher's "refuted" label
+
+- Owner funded option (ii) of the open IL item: final evaluation and `lagrangian_ratio` on the coefficient-form
+  route, pointwise route kept byte-identical as the independent check. Lane sol high, detached worktree
+  `/Users/horay/ptmp/GRASS.wt/il_form_cert` at `8a04130`, brief
+  `~/.celephais/briefs/brief_il_form_certification_sol_20261121.md`. First step is the identity (form ratio vs
+  pointwise <= 1e-11 on all roots of the nonrotating and axis-0.88 bands). Code today: ratio "from the pointwise
+  quadrature only" (`src/qnm/potential/potential_qnm_mod.f90:545,681-716`); no precomputed Lagrangian terms exist.
+- Correction (owner challenge): `d449c95` / `records/qnm/il_phase3b.md` IS an IL measurement (not the quasi-radial
+  solver), but it covers only a ONE-SIDED Galerkin model, one global nonrotating band, K <= 6, bar 1e-9. It does not
+  cover a two-sided Petrov-Galerkin model with row equilibration, dual snapshots and sub-bands, nor any
+  Hermite-Loewner surrogate; the external study's own one-sided numbers (1.4e-4 .. 4.5e-3) agree with ours. The
+  memory note "not analytic at node poles" argued against pole DEFLATION, not against rational approximation.
+  Standing classification until measured: both methods "sound in principle, end-to-end gain not demonstrated";
+  neither is refuted for IL. The dispatcher's earlier "do not fund / refuted" wording for them is withdrawn.
+- Reproduction lane sol xhigh, scratch only, brief `~/.celephais/briefs/brief_il_surrogate_repro_sol_20261121.md`:
+  rerun the external `il_exp4_rom` / `il_exp4_dump` unchanged on our tree, audit what forces the answer, then
+  compare each surrogate with the production survey under IDENTICAL full-order certification on bands A
+  (nonrotating), B (axis 0.88 direct), C (reflected, 0.0151 from the corotation pole endpoint): found / missed /
+  extra, sample and certification factorizations, fallbacks, wall including offline construction, conditioning,
+  starvation (silent misses), behaviour around a node pole. Three-way verdict per method.
+- Both IL lanes share the suite lock; walls are loaded-host, compared back to back.
+- Scope limit: no result yet from either lane.
+
 ## 2026-11-21 — m=0 QNM: design lane dispatched for a surface treatment of the metric matter source continuous across node crossings (sol xhigh)
 
 Owner funded a design after the swap result `d3213a1`. Brief
