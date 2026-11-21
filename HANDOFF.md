@@ -1,5 +1,50 @@
 # Development handoff
 
+## 2026-11-21 — IL potential QNM solver: structure research done (read-only); exact coefficient form measured 5x per evaluation, projection model 3.4-5x fewer factorizations per band. NOTHING implemented
+
+Owner brief (independent first-principles study of the IL solver; research and benchmark only). Record
+`records/qnm/il_algorithm_research.md`, `_2.md`; disposable driver and 34 logs in
+`records/qnm/il_algorithm_evidence/`; identities `wolfram/egal_il_rational_structure.wl` (10 PASS). Base `f9fee16`
+(IL sources and shared QNM bodies identical at `5bfc755`). No `src/`, no `tests/` change. All [M] on N=1 K=100,
+e_c 2.0e15, j_max 8, k_max 1 (nt 18), Release, 1 thread, loaded host.
+- [M] Profile, 401x8, 5.5-5.7 s per evaluation (replica bitwise equal to production): factorization 0.67 s (12 %),
+  condition estimate + residual 0.39 s, quadrature interpolation 1.27 s, assembly 1.10 s, `qnm_node_block` at
+  quadrature nodes 0.88 s (only its unit jets are read, `potential_qnm_mod.f90:262`), the same at fluid grid nodes
+  0.43 s (repeated inside the assembly), field jets 0.36 s, Ricci for a gradient 0.32 s (:276). Same shares at
+  axis 0.84.
+- [M] Exact structure, every fluid grid and quadrature node, three backgrounds, held-out <= 2e-14: Q(s) =
+  P_0/s + P_+/(s-kappa) + P_-/(s+kappa), rank-one orthogonal projectors; s = 0 is corotation (one pole for all
+  nodes), s = +-kappa the node-dependent inertial band. Matter block and rhs*chi = constant + node residues;
+  weak-form outputs = constant + lambda + residues; vacuum rows quadratic. So A = A0 + l A1 + l^2 A2 + sum_k
+  diag(f_k) R_k exactly. Operator fill of block storage 4.2 % (nonrotating), 10.5 % (axis 0.84).
+- [M] Fast evaluation from that form against the production pencil, 401x8: relative gap of S 7e-16..9e-16
+  (nonrotating), 4e-16..8e-16 (axis 0.84, m=+2), 3e-15..9e-13 (axis 0.88, m=-2, real omega beside the band);
+  0.98-1.13 s against 5.1-5.3 s (4.8-5.3x); [P] 0.8 s with sparse terms. Also axis 0.998, m=3, m=-4, n_mu 6 at
+  201: <= 3e-15. Prototype setup 12-18 s, [P] 3 s without the unneeded Ricci work.
+- [M] Refuted: coefficients from a black-box fit (2.6e-9; 6.7e-9 beside the band); residues must come from the
+  projectors. Refuted (symbolic): the metric response is not analytic at node poles (pole shifts by g = b.A^-1 a),
+  so S cannot be deflated by the known poles.
+- [M] Exact dS/d lambda from the same factorization (central-difference check 1.2e-10): Newton takes 3, 3, 4, 4
+  factorizations for predictor errors 1e-4, 1e-3, 1e-2, 3e-2 where Muller takes 5, 5, 6, 7 evaluations (four
+  cases, same roots to 8e-14).
+- [M] Band model, 201x8: projection of the metric response on K samples with first derivatives, closure exact,
+  reaches 2.0e-9 / 9.9e-10 at K = 4 / 5 (nonrotating [1.2, 5.2]; axis 0.84 [0.35, 3.35]) where entrywise
+  Chebyshev sampling of S needs 20 samples; Galerkin as accurate as least squares.
+- [M] mu_{-m}(omega) = -conj(mu_m(-conj omega)) to 5e-13 on production evaluations: the prograde branch is the
+  Re omega < 0 part of the m > 0 pencil; one setup per |m|.
+- [M] A stale factorization gives S equal to the fresh one (1e-15) after 2-4 corrections for shifts <= 1e-2 at
+  401x8. Does NOT overturn the entry below (certification reuse dropped): different measure; usable only for
+  uncertified Newton iterates.
+- Proposal (record part 2, section 10; needs owner approval per phase): 0 byte-identical removal of dead work
+  ([P] 5.5 -> 2.9 s); 1 coefficient form; 2 derivative + Newton, one setup for +-m; 3 IL callbacks for
+  `survey_qnm_band`, then the projection model; 4 conditional (narrower LU blocks, stale-factor iterates).
+- Deferred, with reopening conditions: narrower block-banded LU ([P] 1.7x by flops) — when the factorization
+  exceeds 90 % of the wall after phase 1; stale-factor iterates — only with the rule change named in the entry
+  below; reduced-evaluation cost and near-band behaviour of the projection model — falsifiers in section 11,
+  to run before phase 3 is funded.
+- Scope limit: one EOS, no Gamma < 2 surface, nt 18, loaded host, prototype timings; whole-root and survey walls
+  in the record are sums of measured pieces. Scratch copy and build are in the session scratchpad only.
+
 ## 2026-11-21 — Merged-tree verification of 5bfc755 (affine projection + single matter block)
 
 [M] `git archive 5bfc755`, CI panel, Release, 1 thread: full suite 53/53 passed, 480.65 s (496.70 s before the

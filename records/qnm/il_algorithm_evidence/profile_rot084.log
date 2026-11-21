@@ -1,0 +1,49 @@
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+ILB_INPUT neutral_N1_K100  401   21    8    8  axis   0.8400  m   2  Omega_e   6.68414477E-01  Omega_e/Omega_K   5.3905E-01
+ILB_PREPARE status   0  wall s     0.071  nt       18
+ILB_PROD rep   1  status   0  mu   -5.079343646310358E-04  -1.383257645040340E-05  wall s     5.427
+ILB_REPLICA status   0  mu   -5.079343646310358E-04  -1.383257645040340E-05  |diff|   0.00E+00
+ILB_PHASE admission                   0.0074 s     0.1 %
+ILB_PHASE matter node_block           0.4150 s     7.5 %
+ILB_PHASE matter closure units        0.0392 s     0.7 %
+ILB_PHASE rhs closure                 0.0135 s     0.2 %
+ILB_PHASE assembly                    1.0372 s    18.8 %
+ILB_PHASE block solve                 1.1623 s    21.1 %
+ILB_PHASE field jets                  0.3647 s     6.6 %
+ILB_PHASE quad point                  0.0048 s     0.1 %
+ILB_PHASE quad node_block             0.8602 s    15.6 %
+ILB_PHASE quad interp                 1.2660 s    23.0 %
+ILB_PHASE quad jets+rows              0.3095 s     5.6 %
+ILB_PHASE quad closure+acc            0.0249 s     0.5 %
+ILB_PHASE zggev                       0.0001 s     0.0 %
+ILB_PHASE other                       0.0000 s     0.0 %
+ILB_PHASE total s     5.5048
+       11.23 real        10.72 user         0.49 sys
+           703217664  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              117357  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                1893  involuntary context switches
+        210850711450  instructions retired
+         42736038583  cycles elapsed
+           679150576  peak memory footprint

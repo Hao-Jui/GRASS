@@ -1,0 +1,48 @@
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+ILB_INPUT neutral_N1_K100  201   21    8    8  axis   0.8400  m   2  Omega_e   6.68478526E-01  Omega_e/Omega_K   5.3906E-01
+ILB_PREPARE status   0  wall s     0.021  nt       18
+ILB_MODEL node poles span omega in    -2.444672   -0.229243  corotation    -1.336957
+ILB_MODEL factorizations   2  least squares, values:   7.83E-04  values + derivatives:   3.08E-05  Galerkin, values:   9.29E-04  values + derivatives:   3.18E-05   sampling s    1.61
+ILB_MODEL factorizations   3  least squares, values:   9.59E-05  values + derivatives:   5.35E-07  Galerkin, values:   8.43E-05  values + derivatives:   4.52E-07   sampling s    2.41
+ILB_MODEL factorizations   4  least squares, values:   1.95E-05  values + derivatives:   1.97E-08  Galerkin, values:   1.84E-05  values + derivatives:   1.03E-08   sampling s    3.25
+ILB_MODEL factorizations   5  least squares, values:   2.91E-06  values + derivatives:   9.95E-10  Galerkin, values:   2.00E-06  values + derivatives:   8.19E-10   sampling s    4.04
+ILB_MODEL factorizations   6  least squares, values:   6.96E-07  values + derivatives:   1.82E-10  Galerkin, values:   5.61E-07  values + derivatives:   5.29E-10   sampling s    4.88
+ILB_MODEL factorizations   7  least squares, values:   1.43E-07  values + derivatives:   1.62E-11  Galerkin, values:   9.64E-08  values + derivatives:   2.45E-11   sampling s    5.49
+ILB_MODEL factorizations   8  least squares, values:   2.26E-08  values + derivatives:   2.57E-12  Galerkin, values:   1.07E-08  values + derivatives:   2.26E-12   sampling s    6.39
+ILB_MODEL Chebyshev interpolation of S, true samples   4  error:   1.45E-02
+ILB_MODEL Chebyshev interpolation of S, true samples   8  error:   1.62E-04
+ILB_MODEL Chebyshev interpolation of S, true samples  12  error:   1.98E-06
+ILB_MODEL Chebyshev interpolation of S, true samples  16  error:   3.45E-08
+ILB_MODEL Chebyshev interpolation of S, true samples  20  error:   5.20E-10
+ILB_MODEL Chebyshev interpolation of S, true samples  24  error:   1.11E-11
+ILB_MODEL Chebyshev interpolation of S, true samples  28  error:   2.52E-13
+ILB_MODEL Chebyshev interpolation of S, true samples  32  error:   5.91E-15
+      245.30 real       225.81 user        21.35 sys
+          1917075456  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            10847615  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+               46859  involuntary context switches
+       3661167337282  instructions retired
+        956798633458  cycles elapsed
+          1190578144  peak memory footprint

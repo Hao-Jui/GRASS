@@ -1,0 +1,38 @@
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+ILB_INPUT neutral_N1_K100  401   21    8    8  axis   1.0000  m   2  Omega_e   0.00000000E+00  Omega_e/Omega_K   0.0000E+00
+ILB_PREPARE status   0  wall s     0.074  nt       18
+ILB_SPLIT variant  1  status   0  assembly s    1.0280  solve_block_system s    1.1338  rcond   5.819E-07  residual   5.455E-13
+ILB_SPLIT variant  2  status   0  assembly s    1.0208  solve_block_system s    0.8218  rcond  -1.000E+00  residual   5.455E-13
+ILB_SPLIT variant  3  status   0  assembly s    1.0168  solve_block_system s    0.7422  rcond  -1.000E+00  residual   1.798+308
+ILB_SPLIT factor+solve s    0.7510  solve only s    0.0835
+ILB_SPLIT variant  4  status   0  assembly s    1.0142  solve_block_system s    0.0835  rcond  -1.000E+00  residual   1.798+308
+ILB_SPLIT vacuum assembly s    1.0166  N    32001
+        9.52 real         8.84 user         0.51 sys
+           722714624  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              150910  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+                1322  involuntary context switches
+        202228444421  instructions retired
+         35946341352  cycles elapsed
+           710378504  peak memory footprint

@@ -1,0 +1,31 @@
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+ILB_INPUT neutral_N1_K100  201   21    8    8  axis   0.8800  m  -2  Omega_e   5.84655915E-01  Omega_e/Omega_K   4.5954E-01
+ILB_PREPARE status   0  wall s     0.023  nt       18
+ILB_PROD rep   1  status   0  mu   -7.397748750857230E-01   3.674337886313775E-01  wall s     2.521
+ILB_REPLICA status   0  mu   -7.397748750857230E-01   3.674337886313775E-01  |diff|   0.00E+00
+ILB_PHASE admission                   0.0036 s     0.1 %
+ILB_PHASE matter node_block           0.2049 s     8.2 %
+ILB_PHASE matter closure units        0.0190 s     0.8 %
+ILB_PHASE rhs closure                 0.0067 s     0.3 %
+ILB_PHASE assembly                    0.5293 s    21.1 %
+ILB_PHASE block solve                 0.7224 s    28.8 %
+ILB_PHASE field jets                  0.1026 s     4.1 %
+ILB_PHASE quad point                  0.0023 s     0.1 %
+ILB_PHASE quad node_block             0.4257 s    17.0 %
+ILB_PHASE quad interp                 0.3251 s    13.0 %
+ILB_PHASE quad jets+rows              0.1533 s     6.1 %
+ILB_PHASE quad closure+acc            0.0122 s     0.5 %
+ILB_PHASE zggev                       0.0001 s     0.0 %
+ILB_PHASE other                       0.0000 s     0.0 %
+ILB_PHASE total s     2.5073

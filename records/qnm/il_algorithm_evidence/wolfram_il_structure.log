@@ -1,0 +1,30 @@
+1a inverse closed form: PASS
+1b determinant: PASS
+2a partial fractions: PASS
+2b idempotent: PASS
+2c orthogonal: PASS
+2d complete: PASS
+2e rank one: PASS
+3a linear numerator: PASS
+3b quadratic numerator: PASS
+4 shifted pole of the metric response: PASS
+DONE
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         0.86 user         0.10 sys
+           190447616  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23300  page reclaims
+                 287  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  14  messages sent
+                   8  messages received
+                   8  signals received
+                 564  voluntary context switches
+                1163  involuntary context switches
+            25318824  instructions retired
+            14701587  cycles elapsed
+             1933720  peak memory footprint

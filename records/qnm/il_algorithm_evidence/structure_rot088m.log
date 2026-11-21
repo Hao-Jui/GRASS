@@ -1,0 +1,39 @@
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+ILB_INPUT neutral_N1_K100  401   21    8    8  axis   0.8800  m  -2  Omega_e   5.84591771E-01  Omega_e/Omega_K   4.5953E-01
+ILB_PREPARE status   0  wall s     0.068  nt       18
+ILB_STRUCT fluid grid nodes, quadrature nodes:    1543   3208  poles in s:  3
+ILB_STRUCT Q partial fractions: reconstruction, |c-kappa^2|/kappa^2, projector PgP=P, sum P = q :   4.588E-15  8.805E-16  9.077E-12  5.549E-15
+ILB_STRUCT vacuum node block on [1, l, l^2], held-out:   1.611E-15
+ILB_STRUCT matter block on [1, poles], held-out:   1.909E-14
+ILB_STRUCT rhs*chi on [1, poles], held-out:   1.336E-14
+ILB_STRUCT quadrature outputs on [1, lambda, poles], held-out:   1.473E-14
+ILB_STRUCT quadrature fluxes on [1, poles], held-out:   1.558E-14
+       14.04 real        13.94 user         0.06 sys
+            26607616  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1862  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                3917  involuntary context switches
+        321849336058  instructions retired
+         55146105030  cycles elapsed
+            21250576  peak memory footprint

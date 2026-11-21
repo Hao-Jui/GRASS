@@ -1,0 +1,58 @@
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+ILB_INPUT neutral_N1_K100  201   21    8    8  axis   0.8800  m  -2  Omega_e   5.84655915E-01  Omega_e/Omega_K   4.5954E-01
+ILB_PREPARE status   0  wall s     0.020  nt       18
+ILB_NEWTON reference root    2.288984212248451E+00   6.057988515324865E-03  Newton steps   5
+ILB_NEWTON times (operator+rhs, LU+solve, A'U, dU solve, S and dS)   0.1845  0.4002  0.1623  0.0411  0.0266  total   0.8147
+ILB_NEWTON |dS - central difference|_F/|dS|_F:   2.122E-09
+ILB_NEWTON predictor offset   1.0E-04  Newton LUs   3  |root gap|   1.45E-14  s    2.45  Muller evaluations   5 status   0  |root gap|   3.00E-14  s    2.81
+ILB_NEWTON predictor offset   1.0E-03  Newton LUs   3  |root gap|   7.40E-15  s    2.43  Muller evaluations   5 status   0  |root gap|   3.86E-14  s    2.83
+ILB_NEWTON predictor offset   1.0E-02  Newton LUs   4  |root gap|   1.32E-14  s    3.26  Muller evaluations   6 status   0  |root gap|   2.57E-14  s    3.37
+ILB_NEWTON predictor offset   3.0E-02  Newton LUs   4  |root gap|   3.89E-16  s    3.22  Muller evaluations   7 status   0  |root gap|   2.71E-14  s    3.89
+ILB_FROZEN delta   1.0E-04  iteration   1  relative residual before the correction   1.22E-07
+ILB_FROZEN delta   1.0E-04  iteration   2  relative residual before the correction   1.34E-12
+ILB_FROZEN delta   1.0E-04  corrections   2  final residual   3.76E-14  |S-S_fresh|_F/|S|_F   9.91E-16  s   0.182
+ILB_FROZEN delta   1.0E-03  iteration   1  relative residual before the correction   1.21E-05
+ILB_FROZEN delta   1.0E-03  iteration   2  relative residual before the correction   1.34E-09
+ILB_FROZEN delta   1.0E-03  iteration   3  relative residual before the correction   2.24E-13
+ILB_FROZEN delta   1.0E-03  corrections   3  final residual   3.29E-14  |S-S_fresh|_F/|S|_F   1.14E-15  s   0.251
+ILB_FROZEN delta   1.0E-02  iteration   1  relative residual before the correction   1.19E-03
+ILB_FROZEN delta   1.0E-02  iteration   2  relative residual before the correction   1.27E-06
+ILB_FROZEN delta   1.0E-02  iteration   3  relative residual before the correction   2.05E-09
+ILB_FROZEN delta   1.0E-02  corrections   5  final residual   2.67E-14  |S-S_fresh|_F/|S|_F   8.24E-16  s   0.406
+ILB_FROZEN delta   5.0E-02  iteration   1  relative residual before the correction   2.76E-02
+ILB_FROZEN delta   5.0E-02  iteration   2  relative residual before the correction   1.33E-04
+ILB_FROZEN delta   5.0E-02  iteration   3  relative residual before the correction   1.03E-06
+ILB_FROZEN delta   5.0E-02  corrections   8  final residual   3.21E-14  |S-S_fresh|_F/|S|_F   9.54E-16  s   0.602
+ILB_FROZEN delta   2.0E-01  iteration   1  relative residual before the correction   3.68E-01
+ILB_FROZEN delta   2.0E-01  iteration   2  relative residual before the correction   5.75E-03
+ILB_FROZEN delta   2.0E-01  iteration   3  relative residual before the correction   1.76E-04
+ILB_FROZEN delta   2.0E-01  corrections  22  final residual   6.69E-14  |S-S_fresh|_F/|S|_F   6.65E-16  s   1.637
+       47.15 real        43.81 user         3.32 sys
+          1634942976  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1087442  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                1053  involuntary context switches
+        801770694755  instructions retired
+        179865598082  cycles elapsed
+          1267992304  peak memory footprint

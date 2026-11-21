@@ -1,0 +1,47 @@
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+ILB_INPUT neutral_N1_K100  201   21    8    8  axis   1.0000  m   2  Omega_e   0.00000000E+00  Omega_e/Omega_K   0.0000E+00
+ILB_PREPARE status   0  wall s     0.020  nt       18
+ILB_MODEL factorizations   2  values only:   6.95E-04   values + first derivatives:   2.56E-05   sampling s    1.51
+ILB_MODEL factorizations   3  values only:   9.05E-05   values + first derivatives:   6.07E-08   sampling s    2.30
+ILB_MODEL factorizations   4  values only:   1.16E-05   values + first derivatives:   1.97E-09   sampling s    3.09
+ILB_MODEL factorizations   5  values only:   6.34E-07   values + first derivatives:   4.91E-10   sampling s    3.81
+ILB_MODEL factorizations   6  values only:   3.65E-08   values + first derivatives:   9.12E-11   sampling s    4.52
+ILB_MODEL factorizations   7  values only:   2.92E-09   values + first derivatives:   4.38E-12   sampling s    5.31
+ILB_MODEL factorizations   8  values only:   1.13E-09   values + first derivatives:   1.60E-13   sampling s    6.23
+ILB_MODEL Chebyshev interpolation of S, true samples   4  error:   3.39E-02
+ILB_MODEL Chebyshev interpolation of S, true samples   8  error:   5.01E-04
+ILB_MODEL Chebyshev interpolation of S, true samples  12  error:   7.29E-06
+ILB_MODEL Chebyshev interpolation of S, true samples  16  error:   1.17E-07
+ILB_MODEL Chebyshev interpolation of S, true samples  20  error:   1.87E-09
+ILB_MODEL Chebyshev interpolation of S, true samples  24  error:   2.53E-11
+ILB_MODEL Chebyshev interpolation of S, true samples  28  error:   4.03E-13
+ILB_MODEL Chebyshev interpolation of S, true samples  32  error:   7.33E-15
+      201.64 real       182.51 user        20.69 sys
+          1461321728  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             9712596  page reclaims
+                   4  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+               60462  involuntary context switches
+       2827115378882  instructions retired
+        777372120994  cycles elapsed
+          1202964064  peak memory footprint

@@ -1,0 +1,43 @@
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+ILB_INPUT neutral_N1_K100  201   21    8    8  axis   0.8400  m   2  Omega_e   6.68478526E-01  Omega_e/Omega_K   5.3906E-01
+ILB_PREPARE status   0  wall s     0.022  nt       18
+ILB_FAST setup s (matter+rhs+scatter, quadrature maps, weights, vacuum terms):     1.289    5.694    0.000    2.257  total     9.240  poles  3  L  6
+ILB_FAST held-out gaps of the structural form (matter, rhs, quadrature):   6.394E-13  1.421E-13  1.476E-15
+ILB_FAST block-storage entries above 1e-14 per term [1, l, l^2, poles]:     1189465     187641      15920     441012     582665     582621
+ILB_FAST omega   5.1580E-01  1.0000E-06  |S-S_prod|_F/|S_prod|_F  2.054E-16  mu  -6.0004E-04 -1.4778E-05  mu_prod  -6.0004E-04 -1.4778E-05
+ILB_FAST times (operator, LU+solve, jets, quadrature, zggev)   0.1550  0.3644  0.0035  0.0067  0.0001  total   0.5297  production    2.242
+ILB_FAST omega   5.2096E-01  1.0326E-03  |S-S_prod|_F/|S_prod|_F  3.974E-16  mu   7.2701E-02  1.4593E-02  mu_prod   7.2701E-02  1.4593E-02
+ILB_FAST times (operator, LU+solve, jets, quadrature, zggev)   0.1575  0.3734  0.0038  0.0066  0.0001  total   0.5414  production    2.262
+ILB_FAST omega   5.0033E-01  9.7000E-07  |S-S_prod|_F/|S_prod|_F  2.800E-16  mu  -2.2336E-01  1.8875E-06  mu_prod  -2.2336E-01  1.8875E-06
+ILB_FAST times (operator, LU+solve, jets, quadrature, zggev)   0.1576  0.3718  0.0037  0.0065  0.0001  total   0.5397  production    2.263
+ILB_FAST omega   5.4159E-01 -5.1570E-03  |S-S_prod|_F/|S_prod|_F  3.713E-16  mu   3.6147E-01 -7.1257E-02  mu_prod   3.6147E-01 -7.1257E-02
+ILB_FAST times (operator, LU+solve, jets, quadrature, zggev)   0.1571  0.3708  0.0038  0.0064  0.0001  total   0.5382  production    2.210
+       20.73 real        20.04 user         0.68 sys
+          1551695872  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              253039  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                 556  involuntary context switches
+        440294391246  instructions retired
+         80456773661  cycles elapsed
+          1050052192  peak memory footprint
