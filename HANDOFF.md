@@ -1,5 +1,24 @@
 # Development handoff
 
+## 2026-11-21 — IL harness: Kelvin/Cowling start search and namelist predictor removed (owner ruling)
+
+Owner: with the band survey landed (`0eaf78f`), remove the start-finding code of `tests/qnm/test_potential_qnm.f90`.
+Lane sol high (brief `~/.celephais/briefs/brief_il_harness_start_sol_20261121.md`), harness and docs only, no `src/`.
+- Removed: `start_from_kelvin`, `scan`, namelist fields `scan_low/high`, `scan_points`, `cowling_points`,
+  `predictor_spins`, `predictor_roots` (33 lines added, 89 removed). `ci`/`root` start from arguments 6-7 or the
+  namelist `start_omega`; neither -> error stop naming the `survey` mode. `single` starts from the seed only.
+- Kept: the quadratic extrapolation in Omega_e of `rotating_sequence` (the survey lower edge is >= 0.3 and above the
+  refused band, so it cannot follow the retrograde branch to its zero crossing; one mode along a sequence costs
+  7.3 s seeded against 60-76 s per survey at 401x8). One Cowling root check stays in the `ci` row (namelist
+  `cowling_start`): the removed search was the only CTest coverage of the Cowling route.
+- [M] lane, CI size: with the pinned starts (17 digits) the `ci` row's 18 `PQNM_` lines and the Cowling root are
+  byte-identical to `58755ee`; survey and rotating rows' root lines byte-identical; 3/3 rows pass; `ci` CPU
+  12.3 -> 9.5 s. Seedless `ci` stops with the new message.
+- Scope limit: manual modes not run. `tests/qnm/test_displacement_qnm.f90` holds its own copy of the Kelvin start
+  (`records/qnm/m0_displacement_qnm.md:91`), untouched: not part of the ruling. The archived
+  `records/qnm/fullgr_qnm_mpa1_evidence/gamma18_polytrope.nml` still lists the retired fields (historical; it no
+  longer reads with the current harness).
+
 ## 2026-11-21 — m=0 QNM: design lane dispatched for the constrained l=0 closure at Omega = 0 (astra xhigh, owner-approved spawn)
 
 Owner funded a design (no implementation) after the reproduction `c736a29`. Brief

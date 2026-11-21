@@ -2,9 +2,10 @@ program test_potential_qnm
   ! IL potential QNM solver on the N=1 K=100 polytrope, m = +-2, even sector, l = 2 f-mode, nonrotating
   ! (records/qnm/fullgr_qnm_lane3.md) and rigidly rotating at fixed central energy density
   ! (records/qnm/fullgr_qnm_lane4.md). Arguments: parameter file, mode (ci | root | mirror | variants | damping |
-  ! surface | cutcell | limitcell | rotating | single | conjugate | rotating_ci | equilibrium | naive),
+  ! surface | cutcell | limitcell | rotating | single | conjugate | rotating_ci | equilibrium | naive | band | survey),
   ! then optional SDIV, n_mu, j_max and
-  ! a seed omega (real, imaginary) for the ladder modes; single, conjugate and naive take the axis ratio (8).
+  ! a seed omega (real, imaginary). CI and root use start_omega if arguments 6-7 are absent; survey finds roots
+  ! without a seed. Single, conjugate and naive take the axis ratio (8).
   ! Single also takes m (9); equilibrium takes the axis ratios from the namelist.
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use, intrinsic :: iso_fortran_env, only: output_unit
@@ -30,10 +31,10 @@ program test_potential_qnm
   use test_utils, only: assert_true, test_summary
   implicit none
   integer, parameter :: clock_kind = selected_int_kind(18)
-  integer :: n_mu = 6, j_max = 8, k_max = 1, m_mode = 2, scan_points = 9, cowling_points = 31
+  integer :: n_mu = 6, j_max = 8, k_max = 1, m_mode = 2
   real(wp) :: background_energy = 2.0e15_wp, reference_mass = 0.06535976371508003512_wp
   real(wp) :: reference_radius = 0.3260337980537311950_wp, re_bar = 1.e-3_wp, im_bar = 0.1_wp
-  real(wp) :: residual_bar = 1.e-8_wp, scan_low = 0.60_wp, scan_high = 1.00_wp
+  real(wp) :: residual_bar = 1.e-8_wp, cowling_start = 0._wp
   ! Baryon mass goal [Msun]: > 0 solves every equilibrium at that baryon mass (shoot_single, FIX1 Mb_goal); 0 keeps
   ! the central energy density fixed. reference_omega = 0 makes the reference comparison report-only.
   real(wp) :: baryon_mass_goal = 0._wp
@@ -41,8 +42,6 @@ program test_potential_qnm
   ! Rotating modes (parameter file potential_qnm_rotating.nml).
   real(wp) :: axis_ratios(8) = 0._wp, ci_axis_ratio = 0._wp, cut_bar = 0._wp, naive_miss = 0._wp, r3_bar = 0._wp
   real(wp) :: ci_re_bar = 0._wp, ci_im_bar = 0._wp
-  real(wp) :: predictor_spins(3) = 0._wp
-  complex(wp) :: predictor_roots(3) = (0._wp, 0._wp)
   complex(wp) :: nonrotating_root = (0._wp, 0._wp), start_omega = (0._wp, 0._wp), rotating_reference = (0._wp, 0._wp)
   real(wp) :: survey_band(2) = [0.3_wp, 11.5_wp], survey_axis = 1._wp
   integer :: survey_spherical_trials(2,2) = potential_spherical_trials
@@ -55,17 +54,16 @@ program test_potential_qnm
   character(len=7) :: root_driver = 'default'
   type(potential_qnm_setup), target :: setup
   type(potential_qnm_result) :: result
-  real(wp) :: model_mass, model_radius, kelvin, allowance, nan, t0, t1
-  complex(wp) :: seed, omega_cowling
+  real(wp) :: model_mass, model_radius, allowance, nan, t0, t1
+  complex(wp) :: seed
   integer :: unit, ios, n
   logical :: seeded
   logical :: separate_m_setup = .false., matched_admission = .false.
   namelist /potential_qnm/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, n_mu, &
-    j_max, k_max, reference_omega, reference_mass, reference_radius, re_bar, im_bar, residual_bar, scan_low, &
-    scan_high, scan_points, cowling_points, axis_ratios, ci_axis_ratio, cut_bar, naive_miss, r3_bar, ci_re_bar, &
-    ci_im_bar, nonrotating_root, start_omega, rotating_reference, predictor_spins, predictor_roots, baryon_mass_goal, &
-    root_driver, separate_m_setup, matched_admission, survey_band, survey_spherical_trials, survey_reference_roots, &
-    survey_reconverge, m_mode, survey_axis, survey_rotating_trials
+    j_max, k_max, reference_omega, reference_mass, reference_radius, re_bar, im_bar, residual_bar, cowling_start, &
+    axis_ratios, ci_axis_ratio, cut_bar, naive_miss, r3_bar, ci_re_bar, ci_im_bar, nonrotating_root, start_omega, &
+    rotating_reference, baryon_mass_goal, root_driver, separate_m_setup, matched_admission, survey_band, &
+    survey_spherical_trials, survey_reference_roots, survey_reconverge, m_mode, survey_axis, survey_rotating_trials
 
   nan = ieee_value(1._wp, ieee_quiet_nan)
   call get_command_argument(1, parameter_file)
@@ -81,6 +79,11 @@ program test_potential_qnm
   if (command_argument_count() >= 5) call integer_argument(5, j_max)
   seeded = command_argument_count() >= 7
   if (seeded) seed = cmplx(real_argument(6), real_argument(7), wp)
+  if ((mode == 'ci' .or. mode == 'root') .and. .not. seeded) then
+    if (start_omega == (0._wp, 0._wp)) &
+      error stop 'test_potential_qnm: ci and root need a seed. Use survey mode to find roots.'
+    seed = start_omega
+  end if
 
   active_theory = THEORY_GR; model_family = MODEL_NS; solver_type = 'uniform'
   angular_collocation = COLLOCATION_LEG; run_task = shoot; output = .false.; disk_present = .false.
@@ -100,7 +103,6 @@ program test_potential_qnm
   allowance = 0._wp
   if (reference_mass > 0._wp .and. reference_radius > 0._wp) allowance = &
     0.5_wp*(model_mass-reference_mass)/reference_mass-1.5_wp*(model_radius-reference_radius)/reference_radius
-  kelvin = sqrt(0.8_wp*model_mass/model_radius**3)
   write(*,'(A,A,3I5,2I4,A,A)') 'PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: ', trim(equation_of_state), SDIV, MDIV, &
     n_mu, j_max, k_max, '  mode ', trim(mode)
   write(*,'(A,2ES20.12,A,ES12.4)') 'PQNM_BACKGROUND M, areal R (code): ', model_mass, model_radius, '  r_e ', r_e
@@ -117,10 +119,15 @@ program test_potential_qnm
   case ('ci', 'root')
     call cpu_time(t0)
     call prepare(m_mode, SDIV)
-    if (.not. seeded) call start_from_kelvin()
+    if (mode == 'ci' .and. cowling_start /= 0._wp) then
+      call solve_potential_qnm(setup, cowling_start*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp]*(1._wp, 0._wp), &
+        result, cowling=.true.)
+      write(*,'(A,2ES20.12,A,I3)') 'PQNM_START Cowling root ', result%omega, '  iterations ', result%iterations
+      call assert_true('Cowling root converged', result%status == NEUTRAL_OK)
+    end if
     call root_at(seed, 1.e-10_wp, .false.)
     call cpu_time(t1)
-    write(*,'(A,F9.1)') 'PQNM_COST cpu s (setup, start, root): ', t1-t0
+    write(*,'(A,F9.1)') 'PQNM_COST cpu s (setup and solves): ', t1-t0
     call assert_true('f-mode root converged', result%status == NEUTRAL_OK)
     call compare(result%omega)
     call report_nodes()
@@ -209,63 +216,6 @@ contains
     call assert_true('coefficient form pencil derivative', gap <= 1.e-7_wp)
     call assert_true('coefficient form eigenvalue derivative', value_gap <= 1.e-6_wp)
   end subroutine route_check
-
-  ! Kelvin estimate -> Cowling root (first dip of |mu| on real omega in [0.5, 2] Kelvin, then Muller) -> scan of
-  ! the full problem on real omega in [scan_low, scan_high] omega_C (extended once at an end) -> seed.
-  subroutine start_from_kelvin()
-    real(wp), allocatable :: grid_omega(:), modulus(:)
-    complex(wp) :: value
-    integer :: k, best, status, n
-    allocate(grid_omega(cowling_points), modulus(cowling_points))
-    do k = 1, cowling_points
-      grid_omega(k) = kelvin*(0.5_wp+1.5_wp*real(k-1, wp)/real(cowling_points-1, wp))
-      call evaluate_potential_qnm(setup, cmplx(grid_omega(k), 0._wp, wp), value, status, cowling=.true.)
-      modulus(k) = merge(abs(value), huge(1._wp), status == NEUTRAL_OK)
-      write(*,'(A,2ES14.6,A,I2)') 'PQNM_COWLING omega/Kelvin, omega, |mu|: ', grid_omega(k)/kelvin, modulus(k), '  status ', status
-    end do
-    best = minloc(modulus, dim=1)
-    do k = 2, cowling_points-1
-      if (modulus(k) < modulus(k-1) .and. modulus(k) <= modulus(k+1)) then
-        best = k
-        exit
-      end if
-    end do
-    call solve_potential_qnm(setup, grid_omega(best)*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp]*(1._wp, 0._wp), &
-      result, cowling=.true.)
-    omega_cowling = result%omega
-    write(*,'(A,ES14.6,A,2ES20.12,A,I3)') 'PQNM_START Kelvin ', kelvin, '  Cowling root ', omega_cowling, &
-      '  iterations ', result%iterations
-    call assert_true('Cowling root converged', result%status == NEUTRAL_OK)
-    n = scan_points
-    deallocate(grid_omega, modulus)
-    allocate(grid_omega(n+4), modulus(n+4))
-    do k = 1, n
-      grid_omega(k) = real(omega_cowling, wp)*(scan_low+(scan_high-scan_low)*real(k-1, wp)/real(n-1, wp))
-    end do
-    call scan(grid_omega(1:n), modulus(1:n))
-    best = minloc(modulus(1:n), dim=1)
-    if (best == 1 .or. best == n) then
-      do k = 1, 4
-        grid_omega(n+k) = grid_omega(best)+real(merge(-k, k, best == 1), wp)*(grid_omega(2)-grid_omega(1))
-      end do
-      call scan(grid_omega(n+1:n+4), modulus(n+1:n+4))
-      n = n+4
-      best = minloc(modulus(1:n), dim=1)
-    end if
-    seed = cmplx(grid_omega(best), 0._wp, wp)
-  end subroutine start_from_kelvin
-
-  subroutine scan(omegas, modulus)
-    real(wp), intent(in) :: omegas(:)
-    real(wp), intent(out) :: modulus(:)
-    complex(wp) :: value
-    integer :: k, status
-    do k = 1, size(omegas)
-      call evaluate_potential_qnm(setup, cmplx(omegas(k), 0._wp, wp), value, status)
-      modulus(k) = merge(abs(value), huge(1._wp), status == NEUTRAL_OK)
-      write(*,'(A,ES14.6,A,ES12.4,A,I2)') 'PQNM_SCAN omega ', omegas(k), '  |mu| ', modulus(k), '  status ', status
-    end do
-  end subroutine scan
 
   subroutine root_at(start, tolerance, stagnation, cowling, incoming, m, trial)
     complex(wp), intent(in) :: start
@@ -998,10 +948,9 @@ contains
     call assert_true('R5 difference exponent 1 +- 0.2', abs(difference_exponent-1._wp) <= 0.2_wp)
   end subroutine rotating_sequence
 
-  ! One rotating model (axis ratio argument 8, m argument 9, optional k_max argument 10), seeded near its root.
+  ! One rotating model from the command-line seed (axis ratio argument 8, m argument 9, optional k_max argument 10).
   subroutine single_model()
     real(wp) :: axis
-    complex(wp) :: predictor
     integer :: m
     logical :: admitted
     if (.not. seeded .or. command_argument_count() < 9) error stop 'test_potential_qnm: single needs seed, axis, m'
@@ -1013,17 +962,11 @@ contains
     call prepare(merge(m, abs(m), separate_m_setup), SDIV)
     call surface_cells()
     if (setup%status /= NEUTRAL_OK) return
-    predictor = seed
-    if (any(predictor_spins /= 0._wp)) then
-      if (.not. all(ieee_is_finite(predictor_spins)) .or. any(predictor_spins(2:3) <= predictor_spins(1:2))) &
-        error stop 'test_potential_qnm: invalid predictor spins'
-      predictor = extrapolate(predictor_spins, predictor_roots, Omega_e)
-    end if
-    if (.not. ieee_is_finite(real(predictor, wp)) .or. .not. ieee_is_finite(aimag(predictor)) .or. &
-        predictor == (0._wp, 0._wp)) error stop 'test_potential_qnm: invalid predictor omega'
-    write(*,'(A,2ES23.15)') 'PQNM_PREDICTOR omega ', predictor
+    if (.not. ieee_is_finite(real(seed, wp)) .or. .not. ieee_is_finite(aimag(seed)) .or. &
+        seed == (0._wp, 0._wp)) error stop 'test_potential_qnm: invalid seed omega'
+    write(*,'(A,2ES23.15)') 'PQNM_START omega ', seed
     flush(output_unit)
-    call root_at(predictor, 1.e-10_wp, .false., m=m)
+    call root_at(seed, 1.e-10_wp, .false., m=m)
     call assert_true('rotating root converged', result%status == NEUTRAL_OK)
     if (result%status /= NEUTRAL_OK) return
     call step_report(axis, m, admitted)
