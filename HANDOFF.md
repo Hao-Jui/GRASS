@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-21 — Landed: surface density moments in the stationary neutral solver (`963b418`)
+
+- Lane `GRASS.wt/neutral_moments` (`67b26b4`, 3 commits on `0002657`), files checked out onto dev, no conflicts.
+  New `prepare_stationary_density_response` (`src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:265`) deposits
+  `surface_density_moments` into the stationary metric rows; dry endpoints get the density stress with the fluid flag
+  false (`src/perturbation/stationary_metric_mod.f90:447`); one surface fit shared by setup and projection.
+- [M] node-crossing jumps (absolute, scaled sigma), m = 2 / 4 / 5: 0.09835 / 0.01305 / 0.01521 -> 7.92e-9 / 3.29e-9 /
+  4.05e-9 (bar 1e-5); largest slope mismatch 0.038 %.
+- [M] neutral points old -> new at eps_bar 0.34 (T/|W|): m=2 401x12 0.068474883 -> 0.068563814, 801x12 0.068476992 ->
+  0.068563334; m=4 801x12 0.033456033 -> 0.033445793, 1201x12 0.033454777 -> 0.033445756; m=5 801x12 0.026335159 ->
+  0.026319394, 1201x12 0.026324875 -> 0.026319336. Max shift 0.13 %. New m=4/m=5 grid pairs agree to 1e-6 (old: 4e-6
+  and 1e-5). SF98 (0.0649 / 0.0353 / 0.0287) differences unchanged in size: the 2026-11-14 ruling stands.
+- [M] pins: Newtonian axis 0.6845131 -> 0.6846483015, relativistic 0.8113479243 -> 0.8114126842.
+- Six sentinels bitwise (static tide profiles, equilibrium properties.dat); targeted CTests 23/23; manufactured
+  moment test on the stationary grid worst 2.90e-15. Full suite: running.
+
+
 ## 2026-11-21 — Equilibrium donor audit: rotating QNM ladder irregularity is spin drift at fixed axis ratio
 
 - Record `records/qnm/equilibrium_donor_audit.md` (measurement only, scratch `214a538`, N1_K100 e_c 2e15, axis 0.99).
