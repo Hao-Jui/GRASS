@@ -1,5 +1,26 @@
 # Development handoff
 
+## 2026-11-21 — Surrogate fix (lane turn 6): Loewner now finds every known root; not landed yet
+
+- Lane tree `GRASS.wt/disp_derivative` at `99b34d4` (7 commits on `35e0414`). Step 0: all misses (SLy 3.512257 -
+  0.039544 i; rotating Re 0.4816 ... 1.3243, eight roots) were FINDER defects: seeded Muller converges on both models.
+  Fix: `confluent_spectrum` extends `barycentric_spectrum` (Jordan-chain linearization), `enumerate_hermite_model`
+  replaces the real-axis scan, adaptive training from certification evaluations, guard-flagged windows resampled,
+  refusal -> callback-free `rational_band`. Record `records/qnm/qnm_hermite_roots.md` (lane tree).
+- [M] completeness (found/missed/extra, both node counts, rel. gap <= 1e-10, all certified, zero incomplete windows):
+  displacement SLy_SRq 6/0/0, N1_K100 axis 0.80 32/0/0, unstable 7/0/0 (native replay bitwise); IL spherical 11/0/0,
+  0.88 direct 15/0/0, 0.88 reflected 12/0/0, 0.80 direct 17/0/0. Withheld proposals recovered; K=3 refusal returns
+  the six native SLy roots bitwise.
+- [M] survey wall native -> model, single loaded runs: SLy 46.20 -> 37.97 s (LU 43/10 -> 9/15 + 5 floor); axis 0.80
+  103.07 -> 107.11 s (49/54 -> 9/49; QZ 12.7 s = 16.5 LU-equivalents, certification wall 58.95 -> 74.40 s); unstable
+  53.18 -> 89.94 s (61 -> 96 LUs, model attempt + native replay); IL 63.64 -> 49.06, 78.50 -> 57.99, 67.65 -> 47.63,
+  76.80 -> 62.91 s. IL is 3-15 % slower than the old (incomplete-scan) Loewner landing numbers (43.3/56.1/41.4/60.2).
+- Close-pair Fortran check: H1 1.6e-15, H2 3.3e-16. Targeted CTests 6/6; one count re-pin
+  (`SURVEY_DISPLACEMENT_SPLIT 2`: `0 3 1 -> 0 10 1`). Peak RSS 3.87 GiB. Wolfram identity: running dispatcher-side.
+- Next lane turn (queued): knob wiring (`surrogate`), then cost step (unstable: native rays only; cheaper spectrum;
+  certification-wall attribution). Default flips to LOEWNER at landing per owner ruling (completeness met).
+
+
 ## 2026-11-21 — Dispatched: static tide k2 converged-offset audit (owner: "Fund k2 audit")
 
 - Continuation of the static-tide session (sol high, measurement only), brief
