@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-21 — m=0 QNM: astra design lane extended to the rotating unified formulation (owner)
+
+Owner goal, verbatim: Im omega must vanish to machine precision in the nonrotating limit while only genuine
+gravitational-wave damping remains for rotating stars; not Im omega = 0 forced everywhere. Turn 3 of the same
+astra session (queued behind the Omega = 0 design, read-only, 2 h wall; appended to
+`~/.celephais/briefs/brief_qnm_l0_closure_design_astra_20261121.md`) attacks the dispatcher's UNVERIFIED proposal:
+elliptic gauge (maximal slicing + Dirac, fully constrained formulation) so that only the TT part is hyperbolic;
+pencil S_c(omega^2) + C_TT A_TT(omega)^-1 B_TT with B_TT = 0 structurally at Omega = 0, Im omega ~ Omega^4;
+stages: constrained sector alone, perturbative flux damping, full coupling last. Questions: gauge choice on the
+quasi-isotropic background, discrete machine-zero conditions and gate, damping scaling and references, staging and
+cost, continuity at Omega -> 0 and relation to the paused six-field route (2026-11-15). Output:
+`records/qnm/qnm_unified_tt_design.md`.
+- Scope limit: design only; no equation checked against code or Wolfram; nothing implemented.
+
 ## 2026-11-21 — IL harness: Kelvin/Cowling start search and namelist predictor removed (owner ruling)
 
 Owner: with the band survey landed (`0eaf78f`), remove the start-finding code of `tests/qnm/test_potential_qnm.f90`.
