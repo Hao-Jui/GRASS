@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-21 — m=0 QNM: design lane dispatched for a surface treatment of the metric matter source continuous across node crossings (sol xhigh)
+
+Owner funded a design after the swap result `d3213a1`. Brief
+`~/.celephais/briefs/brief_qnm_surface_weights_design_sol_20261121.md`; read-only, no run, 2 h. Questions: mechanism
+from code (what the weights multiply, why the Lorenz route responds 1.5e-2 and the constrained closure 1e-4);
+at most three candidate rules ranked (higher-order one-sided cell rule, source on the surface-fitted quadrature,
+one-cell blend); one cheapest test of "the Lorenz strict-donor bias is the same surface error amplified"; gates
+(continuity sweep, tolerance, accuracy 201/401/801, wrong variant, rotating and IL controls, pins that move);
+reach and landing order. Callers found by the dispatcher: `surface_density_weights` at
+`displacement_qnm_mod.f90:249` and `potential_qnm_mod.f90:461`; unit test `tests/qnm/test_potential_qnm.f90:704-744`.
+Output: `records/qnm/qnm_surface_weights_design.md`.
+- Scope limit: design only; nothing implemented.
+
 ## 2026-11-21 — m=0 QNM: the production equilibrium-tolerance sensitivity IS the surface support / surface-cell weight flip (99.999 %)
 
 Appended to `records/qnm/qnm_dirac_monopole.md` ("Production Lorenz route: surface-weight swap"). Production
