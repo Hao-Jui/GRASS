@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-21 — IL Loewner lane rebased on surface moments: roots and gain hold (1.24-1.58x); one roundoff-level sentinel line still differs; NOT LANDED
+
+- Lane tree `GRASS.wt/il_loewner` at `9663907` (five commits on `214a538`).
+- [M] cause of the first sentinel change: the repeated-pole branch added to `barycentric_matrix_value` changed
+  gfortran's instruction sequence on the native value-only path; fixed by preparing the derivative terms
+  separately and sharing one barycentric sum (`qnm_mode_mod.f90:1745`). The four displacement root lines are
+  bitwise again.
+- [M] rebased gates, same build vs `214a538`: derivative identity 5.70e-10 (6 frequencies); roots 38/0/0 (A-C) and
+  17/0/0 (axis 0.80), node counts one-to-one, max frequency gap 9.98e-11, zero fallback windows; withheld
+  proposal reported incomplete; eight targeted CTests pass.
+- [M] single runs, loaded host: A 54 -> 29 LU, 62.67 -> 43.27 s (1.45x); B 67 -> 38, 76.98 -> 56.10 s (1.37x);
+  C 61 -> 30, 65.50 -> 41.40 s (1.58x); D 66 -> 42, 74.94 -> 60.23 s (1.24x).
+- REMAINING sentinel difference: `test_qnm_band_survey` line `SURVEY_SPECTRUM` 5.746e-16 -> 5.768e-16 (a
+  machine-epsilon-level diagnostic; every root, count and status line identical; the spectrum routine's source
+  and address-normalised instructions match base; cause not isolated). Strict bitwise gate fails on this one
+  line. Owner ruling requested: accept the line as roundoff (land) or isolate first.
+- Rebase conflicts (3 hunks in `potential_qnm_mod.f90`, namelist in `test_potential_qnm.f90`) resolved keeping
+  dev's density moments and pins. Harness scripts removed. The lane ran `wolfram/verify_qnm_hermite.wls` itself
+  (rule: dispatcher-side). Quiet-machine timing (>= 3 repeats) and full suite still owed before landing.
+
 ## 2026-11-21 — Dispatched: surface moments for the stationary m >= 2 neutral solver (owner: "Fund adapter")
 
 - Lane: Codex sol xhigh, worktree `/Users/horay/ptmp/GRASS.wt/neutral_moments` at `0002657`, brief
