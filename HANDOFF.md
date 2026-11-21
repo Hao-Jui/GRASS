@@ -1,5 +1,30 @@
 # Development handoff
 
+## 2026-11-21 — Neutral solvers vs the surface mask: stationary m >= 2 is discontinuous at a node crossing (1.7e-6 in axis ratio on the one informative sample); m = 0 insensitive
+
+- Record `records/neutral/neutral_surface_sensitivity.md` (scratch export `232211a`, N=1 K=100 fixtures, sigma =
+  neutral eigenvalue, bar 1e-5 on c_s,c^2 sigma for m >= 2 and on sigma for m = 0).
+- [M] tolerance pair 1e-7 vs 1e-12: masks identical for m = 2, 4, 5 (the stationary grid has no equatorial ray), so
+  the pair is blind to the mask; shifts 0.73 / 0.16 / 0.11 of the bar are donor error only (axis-ratio equivalent
+  4e-8 or less).
+- [M] natural node crossing, 4-model bracket each: m = 2 (ray 12, node 167) jump 2.1e-7 in sigma = 4.4e-10 in axis
+  ratio; m = 4 (ray 11, node 372) 8.5e-9 = 1.7e-11; m = 5 (ray 6, node 390) 1.13e-3 = 1.69e-6 in axis ratio, 39x
+  the bar. The m = 2, 4 crossings are on near-polar rays; [P] an equatorward crossing is larger — not measured.
+- [M] control, one interior fluid node (enthalpy excess 8e-4..1e-3) removed on the ray nearest the equator at fixed
+  donor: sigma moves 0.57 / 0.072 / 0.062, axis-ratio equivalent 1.2e-3 / 1.4e-4 / 9.3e-5. Shows the weight of an
+  equatorward near-surface node; not a state the solver reaches.
+- [M] axisymmetric m = 0 (axis 0.99): tolerance pair 3e-3 of the bar, vacuum-to-pinned crossing 1.5e-4 of the bar.
+  A pinned-to-active crossing was not sampled.
+- Finding: archived neutral fixture values no longer reproduce (sigma abs differences 5e-10..2e-9; T/|W| differs at
+  1e-6..1e-7 relative and the old value is recovered to 8e-13 by the pre-2026-11-15 full-grid quadrature). The
+  sigma part is unattributed (EOS surface rule and trial basis also changed).
+- Reading: the stationary m >= 2 neutral eigenvalue is NOT continuous across node crossings (same defect class as
+  the QNM source before `214a538`); measured size on a neutral point is 1e-6 in axis ratio or below, i.e. small
+  against O(h^2) field errors unless six digits are quoted. An adapter of `surface_density_moments` would buy
+  smoothness of sequences (root finding, derivatives), not a visible accuracy gain on these fixtures. Decision
+  with the owner. Reopening observation: one m = 2 crossing on an equatorward ray (rays 1-3).
+- Not run: static tide, radial neutral, new neutral-root solves, table EOS (SLy tail exponent q = 3 vs N=1 q = 1).
+
 ## 2026-11-21 — Notation: neutral stationary eigenvalue is sigma (owner)
 
 - Owner: write the neutral-point indicator (`mode%residual`, zero at the neutral point) as sigma, not lambda;
