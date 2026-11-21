@@ -41,10 +41,10 @@ file(GLOB UTILITIES_SOURCES src/utilities/*.f90)
 set(NEUTRAL_SOURCES
   src/neutral/neutral_result_mod.f90
   src/perturbation/perturbation_grid_mod.f90
-  src/neutral/nonaxisymmetric/trial_functions_mod.f90
+  src/perturbation/trial_functions_mod.f90
   src/neutral/nonaxisymmetric/energy_projection_mod.f90
-  src/neutral/nonaxisymmetric/f_mode_continuation_mod.f90
-  src/neutral/nonaxisymmetric/stationary_metric_mod.f90
+  src/perturbation/f_mode_continuation_mod.f90
+  src/perturbation/stationary_metric_mod.f90
   src/neutral/axisymmetric/axisymmetric_fluid_rows_mod.f90
   src/neutral/axisymmetric/radial_neutral_mod.f90
   src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90

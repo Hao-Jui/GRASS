@@ -87,10 +87,10 @@ SOURCES := \
   $(SRC_UTIL)/scalar_burning_mod.f90 \
   $(SRC_NEUTRAL)/neutral_result_mod.f90 \
   $(SRC_PERTURBATION)/perturbation_grid_mod.f90 \
-  $(SRC_NEUTRAL)/nonaxisymmetric/trial_functions_mod.f90 \
+  $(SRC_PERTURBATION)/trial_functions_mod.f90 \
   $(SRC_NEUTRAL)/nonaxisymmetric/energy_projection_mod.f90 \
-  $(SRC_NEUTRAL)/nonaxisymmetric/f_mode_continuation_mod.f90 \
-  $(SRC_NEUTRAL)/nonaxisymmetric/stationary_metric_mod.f90 \
+  $(SRC_PERTURBATION)/f_mode_continuation_mod.f90 \
+  $(SRC_PERTURBATION)/stationary_metric_mod.f90 \
   $(SRC_NEUTRAL)/axisymmetric/axisymmetric_fluid_rows_mod.f90 \
   $(SRC_NEUTRAL)/axisymmetric/radial_neutral_mod.f90 \
   $(SRC_NEUTRAL)/nonaxisymmetric/stationary_f_mode_mod.f90 \

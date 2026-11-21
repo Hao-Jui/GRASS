@@ -5,7 +5,7 @@ module stationary_f_mode_mod
   use stationary_metric_mod, only: stationary_point, prepare_stationary_point, stationary_response
   use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, &
     field_jets, solve_band_system, surface_fitted_quadrature, uniform_background_enthalpy
-  use trial_functions_mod, only: make_trial_functions
+  use trial_functions_mod, only: make_trial_functions, NONAXISYMMETRIC_TRIAL_BASIS
   use energy_projection_mod, only: project_energy_conservation
   use f_mode_continuation_mod, only: find_projected_mode
   implicit none
@@ -740,6 +740,7 @@ contains
     write(unit,'(2A)') '# EOS: ', trim(result%eos_name)
     write(unit,'(A,5I8)') '# m, n_s, n_mu, j_max, k_max: ', result%m_mode, result%n_s, result%n_mu, &
       result%j_max, result%k_max
+    write(unit,'(A)') NONAXISYMMETRIC_TRIAL_BASIS
     write(unit,'(A,*(ES24.15,1X))') '# trial coefficients: ', result%mode%coefficients
     write(unit,'(A,6ES24.15)') '# hc, r_ratio, Omega, mass, baryon_mass, T/|W|: ', &
       result%hc, result%rep, result%Omega, result%model_mass, result%model_baryon_mass, result%kinetic_binding

@@ -7,9 +7,12 @@ module trial_functions_mod
   private
   public :: make_trial_functions
   character(len=*), parameter, public :: M0_TRIAL_BASIS = '# trial basis: m=0 shifted Jacobi v1'
+  character(len=*), parameter, public :: NONAXISYMMETRIC_TRIAL_BASIS = '# trial basis: m>=2 shifted Jacobi v1'
 
 contains
 
+  ! For m_mode = 2..5, delta_U returns the scalar potential trials r^l q_j(r^2) P_l^m(mu)/P_m^m(0), l = m+2k,
+  ! for k = 0..k_max (outer) and j = 0..j_max (inner), the span of SF Eq. 94.
   ! With polar present and m_mode = 0, delta_U and polar return the radial and polar coordinate
   ! components (zeta^r/r_e, zeta^theta) of the regular even-parity axisymmetric displacements:
   ! (r^{2k+1} q_j(r^2) P_2k, 0) for k = 0..k_max, (0, r^{2k} q_j(r^2) P^1_2k) and the gradient leads
@@ -23,7 +26,8 @@ contains
     integer, intent(out) :: status
     real(wp), allocatable, intent(out), optional :: polar(:,:,:), radial_slope(:,:,:), polar_slope(:,:,:)
     real(wp) :: harmonic(size(mu)), normalization
-    integer :: i, j, k, n, l, degree, ios
+    real(wp), allocatable :: factor(:,:), factor_slope(:,:)
+    integer :: i, j, k, n, l, ios
 
     status = NEUTRAL_BAD_INPUT
     if (m_mode == 0 .and. present(polar)) then
@@ -43,21 +47,22 @@ contains
     if (any(r_bar < 0._wp) .or. any(abs(mu) > 1._wp)) return
 
     n = (j_max + 1)*(k_max + 1)
-    allocate(delta_U(size(r_bar),size(mu),n), stat=ios)
+    allocate(delta_U(size(r_bar),size(mu),n), factor(size(r_bar),0:j_max), factor_slope(size(r_bar),0:j_max), &
+      stat=ios)
     if (ios /= 0) return
     normalization = plgndr(m_mode, m_mode, 0._wp)
     n = 0
-    ! SF Eq. 94; r_bar=r/r_e and a common harmonic normalization rescale columns.
+    ! r_bar=r/r_e and a common harmonic normalization rescale columns.
     do k = 0, k_max
       l = m_mode + 2*k
       do i = 1, size(mu)
         harmonic(i) = plgndr(l, m_mode, mu(i))/normalization
       end do
+      call radial_family(r_bar, l, factor, factor_slope)
       do j = 0, j_max
-        degree = m_mode + 2*(j + k)
         n = n + 1
         do i = 1, size(r_bar)
-          delta_U(i,:,n) = r_bar(i)**degree * harmonic
+          delta_U(i,:,n) = factor(i,j) * harmonic
         end do
       end do
     end do
@@ -72,7 +77,7 @@ contains
     subroutine make_displacement_trials()
       real(wp), allocatable :: zonal(:,:), polar_basis(:,:), slope(:,:), dr(:,:,:), dt(:,:,:)
       real(wp), allocatable :: jacobi(:,:), jacobi_slope(:,:)
-      real(wp) :: derivative, radial_factor
+      real(wp) :: derivative
 
       if (min(j_max, k_max) < 0 .or. max(j_max, k_max) > huge(1)/8) return
       if (size(r_bar) == 0 .or. size(mu) == 0) return
@@ -101,28 +106,22 @@ contains
       end do
       n = 0
       do k = 0, k_max
-        degree = 2*k+1
-        call shifted_jacobi_sequence(r_bar, real(degree,wp)+0.5_wp, jacobi, jacobi_slope)
+        call radial_family(r_bar, 2*k+1, jacobi, jacobi_slope)
         do j = 0, j_max
           n = n+1
           do i = 1, size(r_bar)
-            radial_factor = r_bar(i)**degree*jacobi(i,j)
-            derivative = degree*r_bar(i)**(degree-1)*jacobi(i,j)
-            if (j > 0) derivative = derivative+4._wp*r_bar(i)**(degree+1)*jacobi_slope(i,j)
-            delta_U(i,:,n) = radial_factor*zonal(:,k)
-            dr(i,:,n) = derivative*zonal(:,k)
+            delta_U(i,:,n) = jacobi(i,j)*zonal(:,k)
+            dr(i,:,n) = jacobi_slope(i,j)*zonal(:,k)
           end do
         end do
       end do
       do k = 1, k_max
-        degree = 2*k
-        call shifted_jacobi_sequence(r_bar, real(degree,wp)+0.5_wp, jacobi, jacobi_slope)
+        call radial_family(r_bar, 2*k, jacobi, jacobi_slope)
         do j = 0, j_max
           n = n+1
           do i = 1, size(r_bar)
-            radial_factor = r_bar(i)**degree*jacobi(i,j)
-            polar(i,:,n) = radial_factor*polar_basis(:,k)
-            dt(i,:,n) = radial_factor*slope(:,k)
+            polar(i,:,n) = jacobi(i,j)*polar_basis(:,k)
+            dt(i,:,n) = jacobi(i,j)*slope(:,k)
           end do
         end do
       end do
@@ -145,6 +144,26 @@ contains
       status = NEUTRAL_OK
     end subroutine make_displacement_trials
   end subroutine make_trial_functions
+
+  ! Radial factors r^p q_j(r^2), j = 0..ubound(factor,2), of unit norm under r^2 dr on [0,1] (q_j: shifted
+  ! Jacobi with beta = p+1/2), and slope = their derivatives in r; shared by every trial family.
+  pure subroutine radial_family(r_bar, power, factor, slope)
+    real(wp), intent(in) :: r_bar(:)
+    integer, intent(in) :: power
+    real(wp), intent(out) :: factor(:,0:), slope(:,0:)
+    real(wp) :: derivative
+    integer :: i, j
+
+    call shifted_jacobi_sequence(r_bar, real(power,wp)+0.5_wp, factor, slope)
+    do j = 0, ubound(factor,2)
+      do i = 1, size(r_bar)
+        derivative = power*r_bar(i)**(power-1)*factor(i,j)
+        if (j > 0) derivative = derivative+4._wp*r_bar(i)**(power+1)*slope(i,j)
+        slope(i,j) = derivative
+        factor(i,j) = r_bar(i)**power*factor(i,j)
+      end do
+    end do
+  end subroutine radial_family
 
   ! With z = 2*r^2-1, return the shifted P_j^(0,beta) and dP_j/dz in the same recurrence.
   ! If the radial prefactor is r^p, beta=p+1/2 and the squared norm in r^2 dr is 1/[2(2j+beta+1)].

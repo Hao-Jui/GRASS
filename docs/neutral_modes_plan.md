@@ -30,18 +30,22 @@ ruling. The general-frequency m=0 operator remains outside this plan's scope.
 Place new neutral physics under `src/neutral/`. Reuse existing infrastructure
 through ordinary `use ..., only:` module interfaces. Do not create parallel
 `neutral_background_mod`, `neutral_eos_mod`, `neutral_grid_mod` or
-`neutral_linear_algebra_mod` services.
+`neutral_linear_algebra_mod` services. Bodies shared with `src/qnm/` (grid and
+quadrature, trial basis, stationary metric, projected-mode continuation) live in
+`src/perturbation/`, which both `src/neutral/` and `src/qnm/` use.
 
 ```text
+src/perturbation/
+  perturbation_grid_mod.f90
+  trial_functions_mod.f90
+  stationary_metric_mod.f90
+  f_mode_continuation_mod.f90
 src/neutral/
   neutral_constraint_mod.f90
   neutral_result_mod.f90
   nonaxisymmetric/
-    trial_functions_mod.f90
-    stationary_metric_mod.f90
     stationary_f_mode_mod.f90
     energy_projection_mod.f90
-    f_mode_continuation_mod.f90
   axisymmetric/
     axisymmetric_fluid_rows_mod.f90
     radial_neutral_mod.f90

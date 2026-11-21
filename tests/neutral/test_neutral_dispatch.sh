@@ -28,19 +28,24 @@ for choice in rotation derivative; do
     exit 1
   fi
 done
-for choice in valid wrong_m wrong_eos zero_coefficients nonfinite_coefficients; do
+for choice in valid wrong_m wrong_eos zero_coefficients nonfinite_coefficients untagged m0_basis; do
   m=2
   eos=MPA1
   coefficients='1 0 0 0 0 0 0 0'
+  tag='# trial basis: m>=2 shifted Jacobi v1'
+  expected='neutral: incompatible or malformed continuation reference'
   case "$choice" in
     wrong_m) m=3 ;;
     wrong_eos) eos=other ;;
     zero_coefficients) coefficients='0 0 0 0 0 0 0 0' ;;
     nonfinite_coefficients) coefficients='NaN 0 0 0 0 0 0 0' ;;
+    untagged) tag=''; expected='m>=2 continuation now requires shifted Jacobi coefficients' ;;
+    m0_basis) tag='# trial basis: m=0 shifted Jacobi v1'; expected='m>=2 continuation now requires shifted Jacobi coefficients' ;;
   esac
   cat > "$work/reference" <<EOF
 # EOS: $eos
 # m, n_s, n_mu, j_max, k_max: $m 201 8 3 1
+$tag
 # trial coefficients: $coefficients
 # r mu log_enthalpy delta_U
 EOF
@@ -50,7 +55,7 @@ EOF
       exit 1
     fi
   else
-    if [ "$choice" = valid ] || ! grep -Fq 'neutral: incompatible or malformed continuation reference' "$output"; then
+    if [ "$choice" = valid ] || ! grep -Fq "$expected" "$output"; then
       cat "$output"
       echo "FAIL: incorrect continuation reference handling: $choice"
       exit 1

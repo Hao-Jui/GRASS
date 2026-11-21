@@ -18,12 +18,14 @@ program test_neutral_trial_functions
     call assert_true('trial status', status == NEUTRAL_OK)
     call assert_true('trial shape', all(shape(delta_U) == [3,5,4]))
     call assert_true('finite trial functions', all(ieee_is_finite(delta_U)))
+    ! q_0 = sqrt(2 beta+2), q_1(t) = sqrt(2 beta+6)((beta+2)t-(beta+1)), beta = m+1/2 (k = 0) and m+5/2 (k = 1).
     do j = 1, 5
       do i = 1, 3
         seed = r(i)**m * (1._wp - mu(j)**2)**(0.5_wp*real(m,wp))
-        call assert_near('sectoral seed', seed, delta_U(i,j,1), 1.e-13_wp)
-        call assert_near('radial extension', seed*r(i)**2, delta_U(i,j,2), 1.e-13_wp)
-        expected = seed*r(i)**2 * real(2*m+1,wp)/2._wp * (real(2*m+3,wp)*mu(j)**2 - 1._wp)
+        call assert_near('sectoral seed', sqrt(real(2*m+3,wp))*seed, delta_U(i,j,1), 1.e-13_wp)
+        expected = sqrt(real(2*m+7,wp))*((m+2.5_wp)*r(i)**2-(m+1.5_wp))*seed
+        call assert_near('radial extension', expected, delta_U(i,j,2), 1.e-13_wp)
+        expected = sqrt(real(2*m+7,wp))*seed*r(i)**2 * real(2*m+1,wp)/2._wp * (real(2*m+3,wp)*mu(j)**2 - 1._wp)
         call assert_near('angular extension', expected, delta_U(i,j,3), 1.e-13_wp)
       end do
     end do
@@ -33,7 +35,7 @@ program test_neutral_trial_functions
   end do
   call make_trial_functions(2, 0, 0, r(3:3), mu(3:3), delta_U, status)
   call assert_true('scalar grid', status == NEUTRAL_OK .and. size(delta_U) == 1)
-  call assert_near('unit equatorial seed', 1._wp, delta_U(1,1,1), 1.e-14_wp)
+  call assert_near('normalised equatorial seed', sqrt(7._wp), delta_U(1,1,1), 1.e-14_wp)
   call make_trial_functions(0, 0, 0, r, mu, delta_U, status)
   call assert_true('m=0 deferred and stale output cleared', status == NEUTRAL_M0_DEFERRED .and. .not. allocated(delta_U))
   call make_trial_functions(1, 0, 0, r, mu, delta_U, status)
@@ -60,9 +62,88 @@ program test_neutral_trial_functions
   call make_trial_functions(2, 0, 0, r, mu, delta_U, status)
   call assert_true('outside angular domain', status == NEUTRAL_BAD_INPUT)
   call check_displacement_trials()
+  call check_scalar_trials()
+  call report_finite_range()
   call test_summary('test_neutral_trial_functions')
 
 contains
+
+  ! m = 2..5: each k family r^(m+2k) q_j(r^2) P^m_(m+2k) spans the monomials r^(m+2k+2j) P^m_(m+2k) both ways,
+  ! with unit flat radial norm, and stays finite at r = 4 (the potential caller's cap) with orders (16,16).
+  subroutine check_scalar_trials()
+    integer, parameter :: j_max = 16, k_max = 3, n_radial = 48, block_size = j_max+1
+    real(wp) :: radius(n_radial), weights(n_radial), angular(5), harmonics(5), span_error(2), gram_error
+    real(wp), allocatable :: values(:,:,:)
+    integer :: k, angle
+
+    call gauss_legendre(n_radial, radius, weights)
+    angular = cos([0.4_wp, 0.8_wp, 1.3_wp, 1.8_wp, 2.5_wp])
+    span_error = 0._wp; gram_error = 0._wp
+    do m = 2, 5
+      call make_trial_functions(m, j_max, k_max, radius, angular, values, status)
+      call assert_true('scalar trials accepted', status == NEUTRAL_OK)
+      if (status /= NEUTRAL_OK) cycle
+      do k = 0, k_max
+        harmonics = [(plgndr(m+2*k,m,angular(angle))/plgndr(m,m,0._wp), angle=1,5)]
+        call check_family(values(:,:,k*block_size+1:(k+1)*block_size), radius, weights, harmonics, m+2*k, &
+          span_error, gram_error)
+      end do
+      call make_trial_functions(m, 16, 16, [0._wp,4._wp], [-1._wp,0._wp,1._wp], values, status)
+      call assert_true('scalar trials finite at r=4 with orders (16,16)', status == NEUTRAL_OK)
+      if (status == NEUTRAL_OK) call assert_true('scalar trials finite values', all(ieee_is_finite(values)))
+    end do
+    write(*,'(A,3ES14.6)') 'SCALAR_BASIS span errors (both ways), flat Gram error ', span_error, gram_error
+    call assert_true('each scalar trial lies in the monomial span', span_error(1) <= 1.e-12_wp)
+    call assert_true('each scalar monomial lies in the trial span', span_error(2) <= 1.e-12_wp)
+    call assert_true('scalar radial factors orthonormal under flat volume weight', gram_error <= 1.e-12_wp)
+  end subroutine check_scalar_trials
+
+  ! Reported only. At the last stationary grid node r_bar = SMAX/(1-SMAX) (SMAX = 1-1e-9, uncapped callers
+  ! stationary_f_mode_mod and axisymmetric_neutral_mod) and the 20 angular nodes of MDIV = 41: the largest D with
+  ! every (j_max, k_max) split finite, D = m+2(j_max+k_max) (m = 0: 2(j_max+k_max)+1), for monomials (values;
+  ! m = 0 radial family) and the Jacobi trials (m = 0 with slopes), and the first split finite only in monomials.
+  subroutine report_finite_range()
+    real(wp) :: gx(40), gw(40), mu_grid(20), smax, r_far
+    real(wp), allocatable :: values(:,:,:), zt(:,:,:), dzr(:,:,:), dzt(:,:,:)
+    integer :: total, j_max, k_max, k, degree, limit(2), refused(2)
+    logical :: monomial_ok, all_ok(2)
+
+    call gauss_legendre(40, gx, gw)
+    mu_grid = 2._wp*gx(21:)-1._wp
+    smax = 1._wp-(1.e-1_wp)**9._wp
+    r_far = smax/(1._wp-smax)
+    do m = 0, 5
+      if (m == 1) cycle
+      limit = -1; refused = -1
+      do total = 0, 32
+        all_ok = .true.
+        do j_max = max(0, total-16), min(16, total)
+          k_max = total-j_max
+          monomial_ok = .true.
+          do k = 0, k_max
+            if (m == 0) then
+              degree = 2*(k+j_max)+1
+              monomial_ok = monomial_ok .and. all(ieee_is_finite(r_far**degree*[(plgndr(2*k,0,mu_grid(i)), i=1,20)]))
+            else
+              degree = m+2*(k+j_max)
+              monomial_ok = monomial_ok .and. all(ieee_is_finite(r_far**degree* &
+                [(plgndr(m+2*k,m,mu_grid(i))/plgndr(m,m,0._wp), i=1,20)]))
+            end if
+          end do
+          if (m == 0) then
+            call make_trial_functions(0, j_max, k_max, [r_far], mu_grid, values, status, zt, dzr, dzt)
+          else
+            call make_trial_functions(m, j_max, k_max, [r_far], mu_grid, values, status)
+          end if
+          if (monomial_ok .and. status /= NEUTRAL_OK .and. refused(1) < 0) refused = [j_max, k_max]
+          all_ok = all_ok .and. [monomial_ok, status == NEUTRAL_OK]
+        end do
+        where (all_ok .and. limit == total-1) limit = total
+      end do
+      write(*,'(A,ES10.3,A,I2,A,2I4,A,2I3)') 'FINITE_RANGE r_bar ', r_far, ' m ', m, ' largest D (monomial, Jacobi) ', &
+        merge(2*limit+1, m+2*limit, m == 0), '  first split refused only by Jacobi (j_max, k_max) ', refused
+    end do
+  end subroutine report_finite_range
 
   subroutine check_displacement_trials()
     integer, parameter :: j_max = 16, k_max = 3, n_radial = 48, n_angular = 5, block_size = j_max+1
