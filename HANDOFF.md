@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched: surface density moments implementation (owner: "Fund surface-moment implementation")
+
+- Lane: Codex sol xhigh, detached worktree `/Users/horay/ptmp/GRASS.wt/surface_moments` at `86a47a3`, brief
+  `~/.celephais/briefs/brief_qnm_surface_moments_sol_20261121.md`; acceptance turn running, no result yet.
+- Scope: design choice 1 of `records/qnm/qnm_surface_weights_design.md` — one shared `surface_density_moments`
+  in `perturbation_grid_mod.f90`, both QNM callers, three commits. Gates G0-G7 (moments 5e-13, crossing 1e-7,
+  donor tolerance 1e-6, ladder, legacy variant must fail, rotating + IL rows, bitwise sentinels).
+- Pre-registered: the strict-donor Lorenz bias (-3.87e-3) is REPORTED (complex error <= 1.94e-3 => source error
+  explains at least half; else refuted); a missed accuracy bar with continuity gates passing comes back to the
+  dispatcher as a landing decision, not a stop.
+- Dispatcher duty at harvest: full suite, blob scan, squash, prune.
+
 ## 2026-11-21 — IL roots certified on the coefficient form; pointwise final evaluation now optional (landed)
 
 - `evaluate_potential_qnm(..., pointwise=.true.)` and `solve_potential_qnm(..., pointwise_certification=.true.)`
