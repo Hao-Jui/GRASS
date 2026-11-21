@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-21 — Surrogate fix accepted with rulings; executing
+
+- Lane concerns answered (brief turn 6): IL proposals from linearized zeros of a full-S Hermite fit, polished on the
+  split model (M + exact D), fallbacks pre-registered; 18 metric LUs authorized to regenerate training data for the
+  step-0 discriminator; Hermite refusal now runs the callback-free `rational_band` stage + native windows (current
+  production route); linearization as Jordan chains (length 3 / 2 per support) with affine tail for quadratic D,
+  eigenvalues only; QZ order 25n (800 at n = 32) to be measured in LU-equivalents (risk: may eat the gain); support
+  cap `min(K-1,16)`; guard-flagged windows get up to two new samples.
+
+
 ## 2026-11-21 — Full suite on the neutral surface-moment landing: 55/55
 
 - [M] `git archive` of dev at the neutral landing `963b418`, CI panel, Release, 1 thread, serialized:
