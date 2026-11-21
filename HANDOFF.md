@@ -1,5 +1,36 @@
 # Development handoff
 
+## 2026-11-20 — rational surrogate for S(omega): scratch test passes on sample economy; not implemented
+
+Record `records/qnm/qnm_rational_surrogate.md` (Codex sol, scratch only, no
+source change; disposable Python AAA stored with scratch logs). Dev a45e41b,
+401x8, band [0.3, 11.6], 300 true samples of S per model.
+- [M] One global set-valued AAA fit per model, no windows. Tolerance 1e-6,
+  17 true samples: sphere (8,0) 6/6 archived roots, 0 missed, 0 false; axis
+  0.80 (5,2) 32/32, 0 missed, 0 false. Landed search stage: 67 and 93
+  samples -> 74.6 % and 81.7 % fewer search samples. Root gaps before
+  certification <= 1.5e-4 relative (1e-6 fit), 1.3e-6 (1e-8 fit, 300
+  samples).
+- [M] Fragile points: 9 samples find nothing; tolerance 1e-4 misses roots at
+  every sample count; axis 0.80 with 17 samples at tolerance 1e-8 gives
+  22 found / 10 missed / 10 false (33 samples: 32/0/0). So the sample count
+  must be chosen adaptively with a held-out check, not fixed.
+- [M] Poles: one stable pole per model within 1.0 of the band (sphere
+  5.21548606+0.42177650i; axis 4.85895585+0.25902274i); no low-residue
+  spurious poles, none within 0.05 of the band. 1e-12 relative noise keeps
+  6 roots and 22 poles (root shift 1.5e-10).
+- [M] The sphere pole is a zero of det A: 32-factorisation contour, winding
+  +1, zero at 5.21548669+0.42177955i, 3.1e-6 from the surrogate pole. This
+  confirms the Taylor-moment refutation cause (qnm_taylor_moment.md).
+- [P] Total certified cost not measured; certification (9 and 56 calls) is
+  unchanged, so the rotating case would stay certification-bound.
+  Production would need adaptive sampling with held-out error, shared-weight
+  fit, rational root extraction, pole-aware fallback. New numerical
+  algorithm -> Opus design lane if funded.
+- Scope limit: two models, one EOS (polytrope), one band; unstable model and
+  SRq tables not tried.
+
+
 ## 2026-11-20 — dispatch: speed step 3 (floors on demand, certification census) and rational-surrogate scratch test
 
 Owner: "Fund floor reuse and rotating certification speedup. also try Rational
