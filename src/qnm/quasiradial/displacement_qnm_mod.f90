@@ -23,13 +23,14 @@ module displacement_qnm_mod
     helicity_components, outgoing_factor, qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_metric_band, &
     block_row_scale, quadratic_block_terms, quadratic_block_value
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, classify_qnm_root, sampled_qnm_roots, &
-    sampled_qnm_report
+    sampled_qnm_report, survey_qnm_band, qnm_survey_settings, qnm_survey_result
   implicit none
   private
   public :: sign_changes
   public :: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, evaluate_displacement_qnm, &
     solve_displacement_qnm
   public :: displacement_qnm_survey_state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts
+  public :: survey_displacement_background
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
 
@@ -95,6 +96,70 @@ module displacement_qnm_mod
 
 contains
 
+  function displacement_background_refusal() result(reason)
+    use para_mod, only: active_theory, THEORY_GR, has_scalar, n_PT, solver_type
+    character(len=80) :: reason
+
+    reason = ''
+    if (active_theory /= THEORY_GR .or. has_scalar) then
+      reason = 'requires GR without a scalar field'
+    else if (trim(solver_type) /= 'uniform') then
+      reason = 'differential rotation'
+    else if (n_PT > 0) then
+      reason = 'EOS has phase transitions'
+    end if
+  end function displacement_background_refusal
+
+  subroutine survey_displacement_background(upper_edge, grid, status, trials, root_counts, unavailable, &
+      mode_omega, mode_nodes)
+    use para_mod, only: SDIV, Omega_e
+    real(wp), intent(in) :: upper_edge
+    integer, intent(out) :: grid(2), status, trials(2), root_counts(2)
+    character(len=*), intent(out) :: unavailable
+    complex(wp), allocatable, intent(out) :: mode_omega(:)
+    integer, allocatable, intent(out) :: mode_nodes(:,:)
+    real(wp), parameter :: lower_edge = 0.3_wp
+    type(displacement_qnm_survey_state) :: state
+    type(qnm_survey_settings) :: settings
+    type(qnm_survey_result) :: result
+    real(wp), allocatable :: frequency(:)
+    logical, allocatable :: remaining(:)
+    logical :: rotating
+    integer :: n, root
+
+    grid = [SDIV, 8]
+    status = NEUTRAL_BAD_INPUT
+    trials = -1
+    root_counts = 0
+    unavailable = displacement_background_refusal()
+    if (len_trim(unavailable) > 0) return
+    state%n_s = grid(1)
+    state%n_mu = grid(2)
+    rotating = Omega_e > 0._wp
+    call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, rotating, &
+      settings, [lower_edge, upper_edge], result, [0.02_wp, 0.6_wp], rays_if_no_nodeless=.true.)
+    status = result%status
+    trials = result%selected_set
+    root_counts(2) = size(result%incomplete_windows,2)
+
+    frequency = real(result%roots,wp)
+    ! The ray roots are near the imaginary axis, separated from the real band by the lower edge.
+    where (abs(frequency) < 0.5_wp*lower_edge) frequency = 0._wp
+    remaining = (frequency == 0._wp .or. frequency >= lower_edge) .and. frequency < upper_edge
+    root_counts(1) = count(remaining)
+    allocate(mode_omega(root_counts(1)), mode_nodes(2,root_counts(1)))
+    do n = 1, size(mode_omega)
+      root = minloc(frequency, dim=1, mask=remaining)
+      ! On the imaginary axis, the growing root (negative imaginary part) comes first.
+      if (frequency(root) == 0._wp) then
+        root = minloc(aimag(result%roots), dim=1, mask=remaining .and. frequency == 0._wp)
+      end if
+      mode_omega(n) = cmplx(frequency(root), aimag(result%roots(root)), wp)
+      mode_nodes(:,n) = result%node_counts(:,root)
+      remaining(root) = .false.
+    end do
+  end subroutine survey_displacement_background
+
   ! Uniformly rotating (or nonrotating) GR background held in para_mod, m = 0, even reflection sector: n_s radial
   ! nodes of s_gp, n_mu angular nodes, trials make_trial_functions(0, j_max, k_max, polar=). exclude_monopole drops
   ! the k = 0 (l = 0) family, which decouples from l >= 2 only at Omega = 0 (refused with rotation).
@@ -105,8 +170,8 @@ contains
   ! + lambda^2 A2 (quadratic_block_terms on this closure's assembly); its degree guard failing refuses the setup.
   subroutine prepare_displacement_qnm(n_s, n_mu, j_max, k_max, setup, exclude_monopole, surface_source_weight, &
       adiabatic_index, fixed_rotation, coefficient_form, shared_operator)
-    use para_mod, only: SDIV, r_e, r_ratio, Omega_e, enthalpy_min, mass, G, C, KAPPA, active_theory, THEORY_GR, n_PT, &
-      solver_type, rho, gama, alpha, ww, enthalpy, omg
+    use para_mod, only: SDIV, r_e, r_ratio, Omega_e, enthalpy_min, mass, G, C, KAPPA, &
+      rho, gama, alpha, ww, enthalpy, omg
     integer, intent(in) :: n_s, n_mu, j_max, k_max
     type(displacement_qnm_setup), intent(out) :: setup
     logical, intent(in), optional :: exclude_monopole, fixed_rotation, coefficient_form
@@ -122,7 +187,7 @@ contains
     logical :: assemble_operator
 
     setup%status = NEUTRAL_BAD_INPUT
-    if (active_theory /= THEORY_GR .or. n_PT > 0 .or. trim(solver_type) /= 'uniform') return
+    if (len_trim(displacement_background_refusal()) > 0) return
     if (.not. ieee_is_finite(Omega_e) .or. Omega_e < 0._wp .or. r_ratio <= 0._wp .or. r_ratio > 1._wp) return
     ! A rotating background is oblate and an unflattened one does not rotate; any other pair is inconsistent.
     if ((Omega_e > 0._wp) .neqv. (r_ratio < 1._wp)) return

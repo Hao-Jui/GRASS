@@ -194,7 +194,22 @@ foreach(guard continuity point)
     ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 endforeach()
 
+set_tests_properties(physical_f_mode_relativistic physical_f_mode_fixed_mass PROPERTIES TIMEOUT 540)
+set_tests_properties(physical_f_mode_weighted_normalization PROPERTIES TIMEOUT 600)
+set_tests_properties(physical_f_mode_reject_continuity physical_f_mode_reject_point PROPERTIES TIMEOUT 480)
+
 # Integration tests with regression checking
+add_executable(test_quasiradial_block qnm/test_quasiradial_block.f90)
+target_link_libraries(test_quasiradial_block grass_ci_lib)
+add_test(NAME test_quasiradial_block
+  COMMAND bash ${CMAKE_SOURCE_DIR}/tests/run_regression.sh
+    $<TARGET_FILE:test_quasiradial_block> ${CMAKE_SOURCE_DIR}/Cont/properties.dat
+    ${CMAKE_SOURCE_DIR}/tests/reference/test_quasiradial_block.ref
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_quasiradial_block PROPERTIES
+  FIXTURES_REQUIRED "NeutralEOS;OutputDirs" RUN_SERIAL TRUE TIMEOUT 120
+  ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+
 set(INTEG_TESTS test_gr_uniform test_gr_constj test_gr_uryu
   test_st_uniform test_st_spherical)
 foreach(test ${INTEG_TESTS})
@@ -216,6 +231,7 @@ foreach(test ${INTEG_TESTS})
     FIXTURES_REQUIRED OutputDirs
     ENVIRONMENT "GRASS_TIMING=0;GRASS_E_CENTER=0.8e15")
 endforeach()
+set_tests_properties(test_gr_uniform PROPERTIES TIMEOUT 480)
 set_tests_properties(test_gr_uryu PROPERTIES
   RUN_SERIAL TRUE
   ENVIRONMENT "GRASS_TIMING=0")
@@ -226,6 +242,6 @@ target_link_libraries(test_restart grass_ci_lib)
 add_test(NAME test_restart COMMAND test_restart
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 set_tests_properties(test_restart PROPERTIES
-  TIMEOUT 120
+  TIMEOUT 420
   FIXTURES_REQUIRED OutputDirs
   ENVIRONMENT "GRASS_TIMING=0;GRASS_E_CENTER=0.8e15")

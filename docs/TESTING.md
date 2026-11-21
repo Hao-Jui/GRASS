@@ -126,6 +126,7 @@ tolerance** against `tests/reference/test_<name>.ref`.
 | `test_st_uniform` | Scalar–tensor + uniform rotation, r_ratio = 0.7, B = 30, mphi = 0.2 (scalarized, near-GR mass) |
 | `test_st_spherical` | Scalar–tensor, non-rotating, B = 500, mphi = 0.2 (strong-coupling branch) |
 | `test_restart` | round-trip of `Res/res.rst` (writer ↔ reader unit consistency) |
+| `test_quasiradial_block` | Nonrotating N=1, K=100 polytrope in OneModel, 201×8 survey. F (0,0), H1 (1,1) and H2 (2,2) within 2e-3 of shooting references, 120 s timeout. |
 
 Scalar–tensor tests compare `Cont/properties_st.dat`; their references omit
 the GH moments (undefined with a scalar field) and the slow-rotation moment of

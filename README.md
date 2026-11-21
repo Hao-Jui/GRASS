@@ -156,6 +156,17 @@ An invalid fit or nonzero scalar field produces NaNs and an explicit status;
 the vacuum-GR conversion is not applied to scalarised solutions.
 `Cont/moment_tail.dat` retains its existing raw-coefficient format.
 
+The **Quasi-radial modes** block follows the Geroch–Hansen diagnostics on
+stdout and in the properties file. For uniform GR models without EOS phase
+transitions, it lists every certified axisymmetric root below 15 kHz. F, H1,
+H2, … name the roots in ascending frequency for both rotating and nonrotating
+stars. Each entry gives the radial displacement node counts `(N_e, N_p)` on
+the equatorial and polar rays. Frequencies and imaginary parts are in Hz.
+The imaginary parts are dominated by discretisation and have yet to converge.
+An unstable root appears first, with zero real frequency and a negative
+imaginary part whose magnitude gives the growth rate. MRcurve points on dev
+bypass the block because they run with `output = .false.`.
+
 ---
 
 ## Configuration

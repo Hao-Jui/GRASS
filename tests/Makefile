@@ -90,7 +90,18 @@ test_gh_binding: unit/test_gh_binding.f90 $(LIBGRASS)
 	$(FC) $(FFLAGS) -o $(BINDIR)/$@ $< $(LIBGRASS) $(LIBS)
 	@$(BINDIR)/$@
 
-integration: $(INTEG_TESTS) $(RESTART_TEST)
+.PHONY: test_quasiradial_block
+test_quasiradial_block: $(BINDIR)/test_quasiradial_block $(BINDIR)/neutral_polytrope_table
+	@cd ../eos/Polytrope && ../../tests/$(BINDIR)/neutral_polytrope_table ../../tests/neutral/N1_polytrope.nml
+	@cd .. && mkdir -p Cont Res && MallocLargeCache=0 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
+	  OPENBLAS_NUM_THREADS=1 timeout 120 bash tests/run_regression.sh tests/$(BINDIR)/$@ \
+	  Cont/properties.dat tests/reference/$@.ref
+
+$(BINDIR)/test_quasiradial_block: qnm/test_quasiradial_block.f90 $(LIBGRASS)
+	@mkdir -p $(BINDIR)
+	$(FC) $(FFLAGS) -o $@ $< $(LIBGRASS) $(LIBS)
+
+integration: $(INTEG_TESTS) $(RESTART_TEST) test_quasiradial_block
 
 sanitizer: test_gr_uniform
 	@echo "Sanitizer build passed."

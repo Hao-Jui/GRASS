@@ -80,28 +80,28 @@ SOURCES := \
   $(SRC_CORE)/sphere_mod.f90 \
   $(SRC_CORE)/restart_format_mod.f90 \
   $(SRC_CORE)/regrid_mod.f90 \
-  $(SRC_CORE)/analysis_mod.f90 \
-  $(SRC_THEORY)/spin_integration_mod.f90 \
-  $(SRC_THEORY)/spin_relaxation_mod.f90 \
-  $(SRC_THEORY)/rotation_solver_mod.f90 \
-  $(SRC_UTIL)/scalar_burning_mod.f90 \
   $(SRC_NEUTRAL)/neutral_result_mod.f90 \
   $(SRC_PERTURBATION)/perturbation_grid_mod.f90 \
   $(SRC_PERTURBATION)/trial_functions_mod.f90 \
-  $(SRC_NEUTRAL)/nonaxisymmetric/energy_projection_mod.f90 \
   $(SRC_PERTURBATION)/f_mode_continuation_mod.f90 \
   $(SRC_PERTURBATION)/stationary_metric_mod.f90 \
   $(SRC_NEUTRAL)/axisymmetric/axisymmetric_fluid_rows_mod.f90 \
-  $(SRC_NEUTRAL)/axisymmetric/radial_neutral_mod.f90 \
-  $(SRC_NEUTRAL)/nonaxisymmetric/stationary_f_mode_mod.f90 \
-  $(SRC_NEUTRAL)/axisymmetric/axisymmetric_neutral_mod.f90 \
-  $(SRC_NEUTRAL)/neutral_constraint_mod.f90 \
   $(SRC_QNM)/qnm_metric_rows_mod.f90 \
   $(SRC_QNM)/qnm_tensor_grid_mod.f90 \
   $(SRC_QNM)/qnm_mode_mod.f90 \
   $(SRC_QNM)/potential/potential_closure_mod.f90 \
   $(SRC_QNM)/potential/potential_qnm_mod.f90 \
   $(SRC_QNM)/quasiradial/displacement_qnm_mod.f90 \
+  $(SRC_CORE)/analysis_mod.f90 \
+  $(SRC_THEORY)/spin_integration_mod.f90 \
+  $(SRC_THEORY)/spin_relaxation_mod.f90 \
+  $(SRC_THEORY)/rotation_solver_mod.f90 \
+  $(SRC_UTIL)/scalar_burning_mod.f90 \
+  $(SRC_NEUTRAL)/nonaxisymmetric/energy_projection_mod.f90 \
+  $(SRC_NEUTRAL)/axisymmetric/radial_neutral_mod.f90 \
+  $(SRC_NEUTRAL)/nonaxisymmetric/stationary_f_mode_mod.f90 \
+  $(SRC_NEUTRAL)/axisymmetric/axisymmetric_neutral_mod.f90 \
+  $(SRC_NEUTRAL)/neutral_constraint_mod.f90 \
   $(SRC_CORE)/shoot_solver_2d_mod.f90 \
   $(SRC_CORE)/shoot_solver_1d_hc_mod.f90 \
   $(SRC_CORE)/shoot_solver_1d_r_ratio_mod.f90 \

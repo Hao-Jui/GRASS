@@ -786,9 +786,11 @@ contains
 
   ! Select a closure trial set by its measured floor, then survey the real band and optional ±i rays.
   ! The ray limits are positive magnitudes. A failed leaf contributes its endpoints and any certified roots.
+  ! With rays_if_no_nodeless, the rays are skipped when the real band yields a certified 0/0 root.
   ! prepare installs a trial set in state. evaluate returns its unscaled eigenvalue and pencil on success.
   ! Counts record actual closure calls, including failed calls and excluding cache hits.
-  subroutine survey_qnm_band(state, prepare, evaluate, count_nodes, rotating, settings, band, result, ray_limits)
+  subroutine survey_qnm_band(state, prepare, evaluate, count_nodes, rotating, settings, band, result, ray_limits, &
+      rays_if_no_nodeless)
     class(*), target, intent(inout) :: state
     procedure(survey_prepare) :: prepare
     procedure(survey_evaluate) :: evaluate
@@ -798,6 +800,7 @@ contains
     real(wp), intent(in) :: band(2)
     type(qnm_survey_result), intent(out) :: result
     real(wp), intent(in), optional :: ray_limits(2)
+    logical, intent(in), optional :: rays_if_no_nodeless
     type(qnm_survey_context) :: context
     integer, allocatable :: trial_sets(:,:)
     real(wp), allocatable :: gram(:,:)
@@ -805,7 +808,7 @@ contains
     logical, allocatable :: admitted(:)
     real(wp) :: condition, floor(n_floor_frequencies), median, best, lo, hi
     integer :: k, j, trial_status, first_root, selected, candidates
-    logical :: middle(n_floor_frequencies)
+    logical :: middle(n_floor_frequencies), search_rays
 
     allocate(result%roots(0), result%estimates(0), result%tolerances(0), result%node_counts(2,0), &
       result%incomplete_windows(2,0))
@@ -887,7 +890,12 @@ contains
       hi = band(1)+(band(2)-band(1))*real(k,wp)/settings%windows
       call survey_window([lo, hi], 0)
     end do
-    if (present(ray_limits)) then
+    search_rays = present(ray_limits)
+    if (present(rays_if_no_nodeless)) then
+      if (rays_if_no_nodeless) search_rays = search_rays .and. .not. any(all(result%node_counts == 0, dim=1) .and. &
+        real(result%roots,wp) >= band(1) .and. real(result%roots,wp) < band(2))
+    end if
+    if (search_rays) then
       do k = 1, size(result%ray_floors)
         context%direction = merge(ii, -ii, k == 1)
         context%cached = 0

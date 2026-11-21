@@ -7,6 +7,12 @@ module miscellaneous_mod
                       r_e, mass, Mb_goal, sphi_c
   implicit none
 
+  real(wp), parameter :: quasiradial_omega_per_hz = 2._wp*pi*sqrt(KAPPA)/C
+  integer :: quasiradial_status = -1, quasiradial_grid(2) = 0, quasiradial_trials(2) = -1, quasiradial_root_counts(2) = 0
+  character(len=80) :: quasiradial_unavailable = 'survey has not run'
+  complex(wp), allocatable :: quasiradial_mode_omega(:)
+  integer, allocatable :: quasiradial_mode_nodes(:,:)
+
 contains
   subroutine write_eq_profile(file_name, s_max, column1, column2, column3, column4, &
                             column5, column6, column7, column8, column9, column10, &
@@ -106,8 +112,10 @@ contains
                       r_e, r_circ, Fmax_h, h_center, donut
   implicit none
   real(wp), intent(in) :: rho0, ee
-  integer :: i, j, last, prop_unit, out_unit, ios
+  integer :: i, j, n, last, prop_unit, out_unit, ios, label_width, node_width
   character(len=32) :: gh_fit_bounds(2)
+  character(len=32) :: mode_label
+  character(len=32), allocatable :: node_pairs(:)
   character(len=*), parameter :: gh_spread_note = &
     '[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]'
 
@@ -129,6 +137,16 @@ contains
     if (gh_fit_bounds(j)(last:last) == '.') last = last - 1
     gh_fit_bounds(j) = gh_fit_bounds(j)(:last)
   end do
+
+  if (len_trim(quasiradial_unavailable) == 0) then
+    allocate(node_pairs(size(quasiradial_mode_omega)))
+    do n = 1, size(node_pairs)
+      write(node_pairs(n),"(A,I0,A,I0,A)") '(', quasiradial_mode_nodes(2,n), ',', quasiradial_mode_nodes(1,n), ')'
+    end do
+    node_width = max(5, maxval(len_trim(node_pairs)))
+    write(mode_label,"(A,I0)") 'H', size(node_pairs)-1
+    label_width = max(3, len_trim(mode_label))
+  end if
 
   write(*,*) " ===================================="
   write(*,*) "              Converged              "
@@ -193,6 +211,24 @@ contains
       end if
 !      write(out_unit,"(A18,F18.9)")             "        S5/M^6 =", S5
 !      write(out_unit,"(A18,F18.9)")             "        M6/M^7 =", M6
+      write(out_unit,"(/,A)") '           Quasi-radial modes'
+      if (len_trim(quasiradial_unavailable) > 0) then
+        write(out_unit,"(A,A)") ' unavailable = ', trim(quasiradial_unavailable)
+      else
+        write(out_unit,"(A,I0,A,I0,A,I0,A,I0,A,I0,A,I0,A,I0,A)") &
+          ' status: ', quasiradial_status, ' | grid ', quasiradial_grid(1), 'x', quasiradial_grid(2), &
+          ', trials (', quasiradial_trials(1), ',', quasiradial_trials(2), '), ', &
+          quasiradial_root_counts(1), ' roots, ', quasiradial_root_counts(2), ' incomplete windows'
+        do n = 1, size(quasiradial_mode_omega)
+          mode_label = 'F'
+          if (n > 1) write(mode_label,"(A,I0)") 'H', n-1
+          write(out_unit,"(6X,A,1X,A,1X,A,ES18.9,A,ES18.9,A)") &
+            repeat(' ',label_width-len_trim(mode_label))//trim(mode_label), node_pairs(n)(:node_width), &
+            'f =', real(quasiradial_mode_omega(n),wp)/quasiradial_omega_per_hz, &
+            ' Hz   Im =', aimag(quasiradial_mode_omega(n))/quasiradial_omega_per_hz, ' Hz'
+        end do
+        write(out_unit,"(A)") ' [Note: Imaginary parts are dominated by discretisation and are not converged.]'
+      end if
   end do
 
   write(*,*) " "
