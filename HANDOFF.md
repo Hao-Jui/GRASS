@@ -1,5 +1,23 @@
 # Development handoff
 
+## 2026-11-21 — LANDED `214a538`: QNM density response by surface moments on fixed native cells (owner: "Land, re-pin bar")
+
+- `surface_density_moments` (`src/perturbation/perturbation_grid_mod.f90:127`) replaces `surface_cell_weights` /
+  `surface_density_weights` and the 1e-4 h snap in both QNM callers; `prepare_displacement_qnm` lost its
+  `surface_source_weight` argument. Numbers: entry "Surface density moments implemented in a lane" below and
+  `records/qnm/qnm_surface_moments.md` (SLy_SRq 401 F error 3.87e-3 -> 6.33e-4; tolerance drift 1.46e-2 ->
+  1.36e-7; crossing 2.2e-13; sentinels bitwise).
+- Pins: 12 same-route pins refreshed from pointwise roots; rotating IL anchor 1.4172886048920 + 3.4570931328961e-4 i;
+  `ci_im_bar` 7.3e-4 -> 1.7e-3 by owner ruling (twice the measured 201-401 Im gap 8.39e-4; old rule 3.61e-4). The
+  2.3x growth of that Im gap is NOT explained (reopen if the rotating IL damping time is ever a paper number).
+- Targeted CTests 23/23 on the lane tree (byte-identical src/tests landed). Full suite on a `git archive` of
+  `214a538`: RUNNING at the time of this entry — result in the next entry.
+- New CTest `test_qnm_surface_moments` (40 checks, zero eigen-solves). 20 lane-only harness files not landed.
+  Worktree `GRASS.wt/surface_moments` (195M) pruned; blob scan clean.
+- Follow-ups in flight: displacement derivative lane resumed on `214a538` (re-measures the cost split, then dS,
+  d2S); Loewner lane (base `8043f3c`) needs a rebase onto this at harvest; neutral-solver sensitivity lane running.
+- Open: remaining 401 Lorenz error 6.3e-4 (Im/Re 1.3e-4) unassigned; SLy 201-401-801 steps contract by 0.70 only.
+
 ## 2026-11-21 — Dispatched: neutral-solver sensitivity to the surface mask (owner: "Fund the neutral tolerance test")
 
 - Lane: Codex sol high, measurement only on a scratch export, brief
