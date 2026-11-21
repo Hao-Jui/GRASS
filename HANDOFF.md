@@ -1,5 +1,33 @@
 # Development handoff
 
+## 2026-11-21 — IL phase 3a LANDED: seed-free IL band survey through the landed `survey_qnm_band`; 401x8 nonrotating m=2 band to 11.5: 11 roots, 54 calls, 60 s; axis 0.88 both signs 15 + 12 roots, 140 s
+
+Squash of lane commits aac82a0, b170d01, 8c4912d (Codex sol high, worktree `GRASS.wt/il_phase3a`, base `9183322`;
+staged tree identical to the lane tip). Record `records/qnm/il_phase3a.md` (root lists with node counts and
+diagnostics).
+- Built: `prepare_potential_survey_trial`, `evaluate_potential_survey_trial`, `count_potential_survey_nodes`,
+  `survey_potential_background` in `potential_qnm_mod` (mirror the m=0 callbacks and entry); sign-change count,
+  Gram condition and trial-slot routing moved from `displacement_qnm_mod` to the common owner; optional lower-edge
+  resolver on `survey_qnm_band`; harness mode `survey`, CTest row `test_potential_qnm_survey` (201x6, 11.8 s).
+  Survey rules, certification and fallback unchanged.
+- Lower edge for rotation: first frequency past the node-pole hull with |s| - kappa >= 0.02 at every node. Prograde
+  side from the same setup by reflection; pencil identity S_{-m}(omega) = -conj(S_m(-conj omega)) against an
+  independent -m setup: 2.4e-15.
+- [M] lane, 401x8, 1 thread, loaded host: nonrotating m=2, [0.3, 11.5]: 11 roots, 33 sample + 21 certification
+  calls, 60.3 s (setup 3.6 s), trial set (8,1), Gram condition 12.3; the shifted band [0.31, 11.4] returns the same
+  11 roots to 9.2e-11. Axis 0.88: direct side [0.3, 11.5] 15 roots, 67 calls, 75.8 s; reflected side (lower edge
+  2.1636) 12 roots, 61 calls, 64.4 s; one fallback window each, no incomplete window, no refusal; smallest coded
+  margins 0.039 and 0.048. All 49 roots reconverge by the default Newton driver (no Muller fallback) within
+  9.2e-11, reduced residuals <= 2.2e-16. Lane-3 f-mode recovered to 2.8e-12, stage-5 retrograde root to 4.3e-11,
+  prograde root 1.1e-4 from the 201x8 pin. About 1.05 s per survey call. Peak 0.99-1.22 GB.
+- [M] dispatcher, own build: CTest survey row 4 roots, 40 calls, 11.4 s, gaps to the archived roots 2.5e-14,
+  3.8e-10, 1.3e-11, 6.7e-9 (bar 1e-8: the last is a marginal pass; the archived value is the older Muller root).
+  m=0 sentinels (`test_qnm_band_survey`, `test_displacement_qnm`, `test_qnm_sampled_roots`) byte-identical per lane.
+- Observed, not attributed: several overtones have Im omega of order 1e-6..1e-5 with either sign (e.g. 7.1285 -
+  6.8e-6 i); the damping of weakly damped overtones is not resolved at 401x8 (known for stage 5).
+- Not run: full suite; a table EOS; n_mu > 8; no hook in `solution_properties` (not in scope).
+- Next: phase 3b, projection model of the metric response as the survey's search stage.
+
 ## 2026-11-21 — IL phase 3a (band survey through `survey_qnm_band`) dispatched: Codex sol high, acceptance turn running
 
 Brief `~/.celephais/briefs/brief_il_phase3a_sol_20261121.md`, detached worktree `/Users/horay/ptmp/GRASS.wt/il_phase3a`

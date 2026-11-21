@@ -16,15 +16,17 @@ program test_potential_qnm
     FIX1, Mb_goal, SHOOT_FIX1_HC, ACCURACY
   use eos_mod, only: loadEos, p_at_e, h_at_p, e_at_h
   use shoot_mod, only: shoot_single
-  use displacement_qnm_mod, only: sign_changes
   use cheb_mod, only: cheb_std_base, cheb_get_val_point, cheb_get_deriv_point
   use grid_mod, only: make_grid, GridTrig
   use sphere_mod, only: sphere
   use rotation_solver_mod, only: rotation_solver
-  use neutral_result_mod, only: NEUTRAL_OK
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE
   use qnm_tensor_grid_mod, only: helicity_powers, qnm_unknown_index
+  use qnm_mode_mod, only: qnm_survey_settings, qnm_survey_result
   use potential_qnm_mod, only: potential_qnm_setup, potential_qnm_result, prepare_potential_qnm, &
-    evaluate_potential_qnm, solve_potential_qnm, surface_cell_weights
+    evaluate_potential_qnm, solve_potential_qnm, surface_cell_weights, potential_qnm_node_counts, &
+    survey_potential_band, potential_qnm_survey_work, survey_potential_background, potential_frequency_hull, &
+    potential_qnm_reflection_check, potential_spherical_trials, potential_rotating_trials
   use test_utils, only: assert_true, test_summary
   implicit none
   integer, parameter :: clock_kind = selected_int_kind(18)
@@ -42,11 +44,16 @@ program test_potential_qnm
   real(wp) :: predictor_spins(3) = 0._wp
   complex(wp) :: predictor_roots(3) = (0._wp, 0._wp)
   complex(wp) :: nonrotating_root = (0._wp, 0._wp), start_omega = (0._wp, 0._wp), rotating_reference = (0._wp, 0._wp)
+  real(wp) :: survey_band(2) = [0.3_wp, 11.5_wp], survey_axis = 1._wp
+  integer :: survey_spherical_trials(2,2) = potential_spherical_trials
+  integer :: survey_rotating_trials(2,3) = potential_rotating_trials
+  complex(wp) :: survey_reference_roots(4) = (0._wp, 0._wp)
+  logical :: survey_reconverge = .false.
   character(len=128) :: equation_of_state = 'neutral_N1_K100'
   character(len=256) :: parameter_file, argument
   character(len=16) :: mode = 'ci'
   character(len=7) :: root_driver = 'default'
-  type(potential_qnm_setup) :: setup
+  type(potential_qnm_setup), target :: setup
   type(potential_qnm_result) :: result
   real(wp) :: model_mass, model_radius, kelvin, allowance, nan, t0, t1
   complex(wp) :: seed, omega_cowling
@@ -57,7 +64,8 @@ program test_potential_qnm
     j_max, k_max, reference_omega, reference_mass, reference_radius, re_bar, im_bar, residual_bar, scan_low, &
     scan_high, scan_points, cowling_points, axis_ratios, ci_axis_ratio, cut_bar, naive_miss, r3_bar, ci_re_bar, &
     ci_im_bar, nonrotating_root, start_omega, rotating_reference, predictor_spins, predictor_roots, baryon_mass_goal, &
-    root_driver, separate_m_setup, matched_admission
+    root_driver, separate_m_setup, matched_admission, survey_band, survey_spherical_trials, survey_reference_roots, &
+    survey_reconverge, m_mode, survey_axis, survey_rotating_trials
 
   nan = ieee_value(1._wp, ieee_quiet_nan)
   call get_command_argument(1, parameter_file)
@@ -115,8 +123,7 @@ program test_potential_qnm
     write(*,'(A,F9.1)') 'PQNM_COST cpu s (setup, start, root): ', t1-t0
     call assert_true('f-mode root converged', result%status == NEUTRAL_OK)
     call compare(result%omega)
-    if (allocated(result%coefficients)) write(*,'(A,2I3)') 'PQNM_NODES V sign changes (equatorial, polar ray): ', &
-      ray_node_count(minloc(setup%grid%mu, dim=1)), ray_node_count(maxloc(setup%grid%mu, dim=1))
+    call report_nodes()
     call assert_true('reduced-system residual', result%reduced_residual <= residual_bar)
     if (trim(mode) == 'root') call pole_proximity()
     if (trim(mode) == 'ci') call route_check(result%omega)
@@ -146,6 +153,8 @@ program test_potential_qnm
     call cut_cell_roots()
   case ('band')
     call band_report()
+  case ('survey')
+    call survey_report()
   case ('conjugate')
     call conjugate_symmetry()
   case ('rotating_ci')
@@ -258,26 +267,30 @@ contains
     end do
   end subroutine scan
 
-  subroutine root_at(start, tolerance, stagnation, cowling, incoming, m)
+  subroutine root_at(start, tolerance, stagnation, cowling, incoming, m, trial)
     complex(wp), intent(in) :: start
     real(wp), intent(in) :: tolerance
     logical, intent(in) :: stagnation
     logical, intent(in), optional :: cowling, incoming
     integer, intent(in), optional :: m
+    type(potential_qnm_setup), target, intent(inout), optional :: trial
+    type(potential_qnm_setup), pointer :: active_setup
     integer(clock_kind) :: started, finished, rate
     complex(wp) :: starts(3)
     integer :: k
     logical :: reflected
 
+    active_setup => setup
+    if (present(trial)) active_setup => trial
     starts = start*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp]
     reflected = .false.
     if (present(m)) reflected = m /= setup%m_mode
     if (reflected) starts = -conjg(starts)
     call system_clock(started, rate)
     if (root_driver == 'default') then
-      call solve_potential_qnm(setup, starts, result, tolerance, cowling, incoming, stagnation)
+      call solve_potential_qnm(active_setup, starts, result, tolerance, cowling, incoming, stagnation)
     else
-      call solve_potential_qnm(setup, starts, result, tolerance, cowling, incoming, stagnation, &
+      call solve_potential_qnm(active_setup, starts, result, tolerance, cowling, incoming, stagnation, &
         newton=root_driver == 'newton')
     end if
     call system_clock(finished)
@@ -302,6 +315,110 @@ contains
       '  interior Delta p/H ratio ', result%lagrangian_ratio, '  TT ratio ', result%tt_ratio
     if (allocated(result%coefficients)) write(*,'(A,99ES10.2)') 'PQNM_COEFFICIENTS |c| ', abs(result%coefficients)
   end subroutine root_at
+
+  subroutine survey_report()
+    type(qnm_survey_settings) :: settings
+    type(qnm_survey_result) :: survey(2)
+    type(potential_qnm_survey_work) :: work(2)
+    type(potential_qnm_setup), allocatable :: trial
+    type(potential_qnm_reflection_check) :: reflection
+    real(wp) :: bands(2,2), hull(2), clearance(2)
+    real(wp) :: invalid_bands(2,3), margin
+    complex(wp) :: value
+    complex(wp), allocatable :: refused_pencil(:,:)
+    integer :: status, k, factorizations
+
+    if (.not. ieee_is_finite(survey_axis)) error stop 'test_potential_qnm: invalid survey axis'
+    if (survey_axis <= 0._wp .or. survey_axis > 1._wp) error stop 'test_potential_qnm: invalid survey axis'
+    if (survey_reconverge .and. root_driver /= 'default') error stop 'test_potential_qnm: survey uses the default solver'
+    settings%spherical_trials = survey_spherical_trials
+    settings%rotating_trials = survey_rotating_trials
+    if (survey_axis == 1._wp) then
+      call survey_potential_band(m_mode, SDIV, n_mu, settings, survey_band, survey(1), work(1), trial)
+      call report_survey_branch(m_mode, survey_band, survey(1), work(1), trial)
+      if (any(abs(survey_reference_roots) > 0._wp)) then
+        invalid_bands = reshape([0._wp, 1._wp, 1._wp, 1._wp, nan, 1._wp], [2,3])
+        do k = 1, size(invalid_bands,2)
+          call survey_potential_band(m_mode, SDIV, n_mu, settings, invalid_bands(:,k), survey(2), work(2))
+          call assert_true('invalid survey band refused before setup', survey(2)%status == NEUTRAL_BAD_INPUT .and. &
+            size(survey(2)%roots) == 0 .and. work(2)%setups == 0)
+        end do
+      end if
+      return
+    end if
+    call equilibrium(survey_axis)
+    call survey_potential_background(m_mode, survey_band(2), survey, bands, work, settings, n_mu=n_mu, &
+      selected_setup=trial, reflection=reflection)
+    if (allocated(trial)) then
+      call potential_frequency_hull(trial, hull, status, clearance)
+      write(*,'(A,I4,4ES24.15)') 'PQNM_SURVEY_HULL status, poles, clearance edges ', status, hull, clearance
+      call evaluate_potential_qnm(trial, cmplx(-real(trial%m_mode, wp)*trial%Omega, 0._wp, wp), value, status, &
+        margin=margin, pencil=refused_pencil, factorizations=factorizations)
+      write(*,'(A,2I5)') 'PQNM_SURVEY_POLE_REFUSAL status, LU ', status, factorizations
+      call assert_true('real pole refused before assembly', status == NEUTRAL_DEGENERATE .and. factorizations == 0 &
+        .and. .not. allocated(refused_pencil) .and. .not. ieee_is_finite(margin))
+    end if
+    write(*,'(A,3I5,3ES24.15)') 'PQNM_SURVEY_REFLECTION status, calls, LU, pencil and Gram gaps, setup wall ', &
+      reflection%status, reflection%calls, reflection%factorizations, reflection%pencil_gap, reflection%gram_gap, &
+      reflection%setup_wall
+    if (allocated(survey(1)%roots)) call report_survey_branch(m_mode, bands(:,1), survey(1), work(1), trial)
+    if (allocated(survey(2)%roots)) call report_survey_branch(-m_mode, bands(:,2), survey(2), work(2), reflection%setup)
+    if (reflection%calls > 0) call assert_true('survey signed pencil identity', reflection%status == NEUTRAL_OK)
+  end subroutine survey_report
+
+  subroutine report_survey_branch(m, band, survey, work, trial)
+    integer, intent(in) :: m
+    real(wp), intent(in) :: band(2)
+    type(qnm_survey_result), intent(in) :: survey
+    type(potential_qnm_survey_work), intent(in) :: work
+    type(potential_qnm_setup), allocatable, intent(inout) :: trial
+    logical, allocatable :: unused(:)
+    integer :: k, nearest_root
+    real(wp) :: gap
+
+    write(*,'(A,I4,2ES24.15,4I5,ES14.5)') 'PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin ', &
+      m, band, survey%status, size(survey%roots), size(survey%incomplete_windows,2), work%admission_refusals, &
+      work%minimum_margin
+    write(*,'(A,2I4,ES14.5,I4)') 'PQNM_SURVEY_TRIAL selected orders, Gram condition, setups ', &
+      survey%selected_set, survey%gram_condition, work%setups
+    if (work%setups > 0) write(*,'(A,3F12.6)') 'PQNM_SURVEY_SETUP wall s ', work%setup_wall(:work%setups)
+    write(*,'(A,5I6)') 'PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU ', &
+      work%sample_calls, work%certification_calls, survey%floor_evaluations, &
+      survey%survey_factorizations, survey%floor_factorizations
+    write(*,'(A,F12.6)') 'PQNM_SURVEY_WALL s ', work%survey_wall
+    call assert_true('survey evaluation tally', work%sample_calls+work%certification_calls == survey%survey_evaluations)
+    write(*,'(A,8I4)') 'PQNM_SURVEY_FALLBACK ', survey%fallback_windows
+    do k = 1, size(survey%incomplete_windows,2)
+      write(*,'(A,I4,4ES24.15)') 'PQNM_SURVEY_INCOMPLETE ', m, survey%incomplete_windows(:,k)
+    end do
+    do k = 1, size(survey%roots)
+      write(*,'(A,I4,2ES24.15,2I4,2ES14.5)') 'PQNM_SURVEY_ROOT ', m, survey%roots(k), survey%node_counts(:,k), &
+        survey%estimates(k), survey%tolerances(k)
+    end do
+    if (any(abs(survey_reference_roots) > 0._wp)) then
+      call assert_true('survey completed every window', survey%status == NEUTRAL_OK .and. &
+        size(survey%incomplete_windows,2) == 0)
+      call assert_true('survey root count', size(survey%roots) == size(survey_reference_roots))
+      if (size(survey%roots) == size(survey_reference_roots)) then
+        allocate(unused(size(survey%roots)))
+        unused = .true.
+        do k = 1, size(survey_reference_roots)
+          nearest_root = minloc(abs(survey%roots-survey_reference_roots(k)), dim=1, mask=unused)
+          unused(nearest_root) = .false.
+          gap = abs(survey%roots(nearest_root)-survey_reference_roots(k))/abs(survey_reference_roots(k))
+          write(*,'(A,I4,ES16.8)') 'PQNM_SURVEY_REFERENCE relative gap ', k, gap
+          call assert_true('survey archived root', gap <= 1.e-8_wp)
+        end do
+      end if
+    end if
+    if (.not. survey_reconverge .or. .not. allocated(trial)) return
+    do k = 1, size(survey%roots)
+      call root_at(survey%roots(k), 1.e-10_wp, .false., trial=trial)
+      gap = abs(result%omega-survey%roots(k))/abs(survey%roots(k))
+      write(*,'(A,2I4,I4,L3,5ES24.15)') 'PQNM_SURVEY_RECONVERGE ', m, k, result%status, result%muller_fallback, &
+        gap, result%reduced_residual, result%lorenz_ratio, result%tt_ratio, result%margin
+    end do
+  end subroutine report_survey_branch
 
   ! Change the sign of m by conjugating the physical perturbation and exchanging the paired helicity basis vectors.
   subroutine reflect_result()
@@ -786,8 +903,7 @@ contains
     write(*,'(A,F8.4,A,I3,A,2ES22.13,A,ES11.3,A,ES11.3,A,L2,A,ES11.3)') 'PQNM_STEP axis ', axis, ' m ', m, &
       ' omega ', result%omega, '  margin ', result%margin, '  real projection margin ', projection_margin, &
       ' admitted', admitted, '  trial ratio l4/l2 ', ratio
-    if (allocated(result%coefficients)) write(*,'(A,2I3)') 'PQNM_NODES V sign changes (equatorial, polar ray): ', &
-      ray_node_count(minloc(setup%grid%mu, dim=1)), ray_node_count(maxloc(setup%grid%mu, dim=1))
+    call report_nodes()
   end subroutine step_report
 
   ! Use the common nonrotating seed and the local zero of the comoving frequency on both routes.
@@ -806,20 +922,13 @@ contains
     end do
   end subroutine report_matched_admission
 
-  ! Sign changes of V = delta p/H = sum c_k trial_k along one ray over its fluid nodes (displacement_qnm_mod sign_changes), after
-  ! rotating V to real at its largest modulus and scaling to unit maximum. The f-mode has none, each p-mode adds one.
-  integer function ray_node_count(j)
-    integer, intent(in) :: j
-    complex(wp), allocatable :: v(:)
-    integer :: i
-    allocate(v(setup%grid%n_s))
-    do i = 1, setup%grid%n_s
-      v(i) = sum(result%coefficients*setup%trial_jets(1,i,j,:))
-    end do
-    v = pack(v, setup%fluid(:,j))
-    i = maxloc(abs(v), dim=1)
-    ray_node_count = sign_changes(real(v*conjg(v(i))/abs(v(i)), wp)/abs(v(i)))
-  end function ray_node_count
+  subroutine report_nodes()
+    integer :: nodes(2)
+
+    if (.not. allocated(result%coefficients)) return
+    call potential_qnm_node_counts(setup, result%coefficients, nodes)
+    write(*,'(A,2I3)') 'PQNM_NODES V sign changes (equatorial, polar ray): ', nodes(2), nodes(1)
+  end subroutine report_nodes
 
   ! Continuation in rotation at fixed central energy density: the Omega = 0 root (R1), then at each axis ratio the
   ! m = +2 (retrograde) and m = -2 (prograde) f-branches with Re omega > 0, each from a quadratic predictor in

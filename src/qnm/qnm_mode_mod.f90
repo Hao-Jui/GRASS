@@ -4,7 +4,7 @@ module qnm_mode_mod
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE, NEUTRAL_BRANCH_LOST, &
     NEUTRAL_DEGENERATE
-  use lapack_interfaces_mod, only: zggev, zgesvd, zgeev, zgetrf, zgetrs
+  use lapack_interfaces_mod, only: dgesvd, zggev, zgesvd, zgeev, zgetrf, zgetrs
   use cheb_mod, only: cheb_coeffs_dct1
   use spectral_hub_mod, only: chebyshev_lobatto_points
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry
@@ -17,6 +17,7 @@ module qnm_mode_mod
     metric_jets_from_units, classify_qnm_root, sampled_qnm_roots, sampled_qnm_report, polynomial_matrix_value, &
     barycentric_spectrum
   public :: survey_qnm_band, qnm_survey_settings, qnm_survey_result, qnm_survey_floor_attempt
+  public :: sign_changes, qnm_gram_condition, survey_trial_request
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
   integer, parameter :: n_reported_floors = 4, max_certification_calls = 3
@@ -94,6 +95,13 @@ module qnm_mode_mod
       complex(wp), intent(in) :: vector(:)
       integer, intent(out) :: nodes(2)
     end subroutine survey_nodes
+
+    subroutine survey_band_lower(state, lower, status)
+      import :: wp
+      class(*), intent(inout) :: state
+      real(wp), intent(out) :: lower
+      integer, intent(out) :: status
+    end subroutine survey_band_lower
   end interface
 
   type qnm_survey_sample
@@ -136,6 +144,58 @@ module qnm_mode_mod
   end type sampled_qnm_report
 
 contains
+
+  ! Sign changes along a profile scaled to unit maximum.
+  pure integer function sign_changes(values) result(changes)
+    real(wp), intent(in) :: values(:)
+    real(wp) :: last
+    integer :: i
+
+    changes = 0; last = 0._wp
+    do i = 1, size(values)
+      if (abs(values(i)) <= 1.e-12_wp) cycle
+      if (last*values(i) < 0._wp) changes = changes+1
+      last = values(i)
+    end do
+  end function sign_changes
+
+  subroutine qnm_gram_condition(gram, condition, status)
+    real(wp), intent(in) :: gram(:,:)
+    real(wp), intent(out) :: condition
+    integer, intent(out) :: status
+    real(wp), allocatable :: copy(:,:), sigma(:), work(:)
+    real(wp) :: unused_u(1,1), unused_vt(1,1)
+    integer :: n, k, info
+
+    condition = huge(1._wp)
+    status = NEUTRAL_BAD_INPUT
+    n = size(gram,1)
+    if (n == 0 .or. size(gram,2) /= n .or. .not. all(ieee_is_finite(gram))) return
+    copy = gram
+    allocate(sigma(n), work(1))
+    call dgesvd('N', 'N', n, n, copy, n, sigma, unused_u, 1, unused_vt, 1, work, -1, info)
+    if (info /= 0) return
+    k = int(work(1)); deallocate(work); allocate(work(k))
+    call dgesvd('N', 'N', n, n, copy, n, sigma, unused_u, 1, unused_vt, 1, work, size(work), info)
+    if (info /= 0 .or. sigma(n) <= 0._wp) return
+    condition = sigma(1)/sigma(n)
+    status = NEUTRAL_OK
+  end subroutine qnm_gram_condition
+
+  ! Decode the shared callback slot protocol. Each closure owns its trial storage.
+  pure subroutine survey_trial_request(trial_slot, slot, trial_count, reset, valid)
+    integer, intent(in), optional :: trial_slot, trial_count
+    integer, intent(out) :: slot
+    logical, intent(out), optional :: reset, valid
+
+    slot = 0
+    if (present(trial_slot)) slot = trial_slot
+    if (present(reset)) reset = .not. present(trial_slot)
+    if (present(valid)) valid = .true.
+    if (.not. present(trial_count)) return
+    if (present(reset)) reset = slot == 1
+    if (present(valid)) valid = slot >= 1 .and. slot <= trial_count
+  end subroutine survey_trial_request
 
   ! Eigenvalue of smallest modulus of the pencil S c = mu G c (zggev), its right eigenvector scaled so that
   ! its largest component is 1, and isolation = |mu_2|/|mu_1| (huge for one finite eigenvalue).
@@ -1157,7 +1217,7 @@ contains
   ! prepare installs a trial set in state. evaluate returns its unscaled eigenvalue and pencil on success.
   ! Counts record actual closure calls, including failed calls and excluding cache hits.
   subroutine survey_qnm_band(state, prepare, evaluate, count_nodes, rotating, settings, band, result, ray_limits, &
-      rays_if_no_nodeless)
+      rays_if_no_nodeless, resolve_lower)
     class(*), target, intent(inout) :: state
     procedure(survey_prepare) :: prepare
     procedure(survey_evaluate) :: evaluate
@@ -1168,20 +1228,26 @@ contains
     type(qnm_survey_result), intent(out) :: result
     real(wp), intent(in), optional :: ray_limits(2)
     logical, intent(in), optional :: rays_if_no_nodeless
+    procedure(survey_band_lower), optional :: resolve_lower
     type(qnm_survey_context) :: context
     type(sampled_qnm_report) :: band_report
     integer, allocatable :: trial_sets(:,:)
     real(wp), allocatable :: gram(:,:), band_estimates(:)
     complex(wp), allocatable :: band_roots(:), band_vectors(:,:)
     logical, allocatable :: remaining(:)
-    real(wp) :: condition, lo, hi
+    real(wp) :: condition, lo, hi, active_band(2)
     integer :: k, j, trial_status, first_root, selected, candidates, ray, band_status
     logical :: search_rays
 
     allocate(result%roots(0), result%estimates(0), result%tolerances(0), result%node_counts(2,0), &
       result%incomplete_windows(2,0), result%floor_attempts(0), result%rational_levels(0), result%fallback_windows(0))
-    if (.not. all(ieee_is_finite(band))) return
-    if (band(1) <= 0._wp .or. band(2) <= band(1)) return
+    active_band = band
+    if (present(resolve_lower)) then
+      if (.not. ieee_is_finite(band(2)) .or. band(2) <= 0._wp) return
+    else
+      if (.not. all(ieee_is_finite(band))) return
+      if (band(1) <= 0._wp .or. band(2) <= band(1)) return
+    end if
     if (present(ray_limits)) then
       if (.not. all(ieee_is_finite(ray_limits))) return
       if (ray_limits(1) <= 0._wp .or. ray_limits(2) <= ray_limits(1)) return
@@ -1231,11 +1297,19 @@ contains
 
     call prepare(state, result%selected_set, gram, condition, result%status, trial_slot=selected)
     if (result%status /= NEUTRAL_OK) return
+    if (present(resolve_lower)) then
+      call resolve_lower(state, active_band(1), result%status)
+      if (result%status /= NEUTRAL_OK) return
+      if (.not. ieee_is_finite(active_band(1)) .or. active_band(1) <= 0._wp .or. active_band(2) <= active_band(1)) then
+        result%status = NEUTRAL_BAD_INPUT
+        return
+      end if
+    end if
     allocate(context%cache(settings%degrees(2)+1), context%floor_attempts(0))
     first_root = 1
     if (settings%rational_search) then
       call sampled_qnm_roots(gram=gram, roots=band_roots, estimates=band_estimates, status=band_status, &
-        vectors=band_vectors, report=band_report, survey=context, band=band)
+        vectors=band_vectors, report=band_report, survey=context, band=active_band)
       result%rational_samples = band_report%samples
       result%rational_passes = band_report%passes
       result%rational_degree = band_report%degree
@@ -1245,13 +1319,13 @@ contains
       if (band_status == NEUTRAL_OK) result%fallback_windows = band_report%fallback
     end if
     do k = 1, settings%windows
-      lo = band(1)+(band(2)-band(1))*real(k-1,wp)/settings%windows
-      hi = band(1)+(band(2)-band(1))*real(k,wp)/settings%windows
+      lo = active_band(1)+(active_band(2)-active_band(1))*real(k-1,wp)/settings%windows
+      hi = active_band(1)+(active_band(2)-active_band(1))*real(k,wp)/settings%windows
       if (.not. settings%rational_search .or. any(result%fallback_windows == k)) then
         call survey_window([lo, hi], 0)
         cycle
       end if
-      remaining = window_index(band_roots, band(1), band(2), settings%windows) == k
+      remaining = window_index(band_roots, active_band(1), active_band(2), settings%windows) == k
       do while (any(remaining))
         j = minloc(real(band_roots,wp), dim=1, mask=remaining)
         remaining(j) = .false.
@@ -1261,7 +1335,7 @@ contains
     search_rays = present(ray_limits)
     if (present(rays_if_no_nodeless)) then
       if (rays_if_no_nodeless) search_rays = search_rays .and. .not. any(all(result%node_counts == 0, dim=1) .and. &
-        real(result%roots,wp) >= band(1) .and. real(result%roots,wp) < band(2))
+        real(result%roots,wp) >= active_band(1) .and. real(result%roots,wp) < active_band(2))
     end if
     if (search_rays) then
       do k = 1, size(result%ray_floors)

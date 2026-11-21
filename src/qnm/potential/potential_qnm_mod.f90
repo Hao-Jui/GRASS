@@ -15,15 +15,23 @@ module potential_qnm_mod
     qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_metric_band, quadratic_block_terms, &
     quadratic_block_value, outgoing_phase, outgoing_phase_argument
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, helicity_field_jets, metric_jets_from_units, &
-    classify_qnm_root, sampled_qnm_roots, sampled_qnm_report, newton_qnm_root
+    classify_qnm_root, sampled_qnm_roots, sampled_qnm_report, newton_qnm_root, &
+    survey_qnm_band, qnm_survey_settings, qnm_survey_result, sign_changes, qnm_gram_condition, survey_trial_request
   use potential_closure_mod, only: potential_point, prepare_potential_point, evaluate_potential_closure
   implicit none
   private
   public :: potential_qnm_setup, potential_qnm_result, prepare_potential_qnm, evaluate_potential_qnm, &
     solve_potential_qnm, surface_cell_weights, surface_density_weights
+  public :: survey_potential_band, potential_qnm_survey_work, potential_qnm_node_counts
+  public :: survey_potential_background, potential_frequency_hull, potential_qnm_reflection_check
+  public :: potential_spherical_trials, potential_rotating_trials
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
   integer, parameter :: root_max_iterations = 30
+  integer, parameter :: clock_kind = selected_int_kind(18)
+  integer, parameter :: potential_spherical_trials(2,2) = reshape([8, 1, 6, 1], [2, 2])
+  integer, parameter :: potential_rotating_trials(2,3) = reshape([8, 1, 6, 1, 8, 2], [2, 3])
+  real(wp), parameter :: usual_lower_edge = 0.3_wp, node_clearance = 0.02_wp
 
   ! omega-independent data: grid, fluid state on the grid, trial jets, surface-fitted quadrature and Gram matrix.
   ! density_weight multiplies the density response at grid nodes (surface_cell_weights; 1 away from the surface).
@@ -44,6 +52,8 @@ module potential_qnm_mod
     logical :: coefficient_form = .false.
     integer :: poles = 0
     real(wp) :: coefficient_gap = huge(1._wp)
+    real(wp) :: pole_hull(2) = [huge(1._wp), -huge(1._wp)]
+    real(wp) :: clearance_edges(2) = [huge(1._wp), -huge(1._wp)]
     integer, allocatable :: block_first(:), stencil_first(:,:)
     type(block_row), allocatable :: vacuum_terms(:,:)
     real(wp), allocatable :: grid_poles(:,:,:), quad_poles(:,:,:), stencil_weights(:,:,:)
@@ -63,7 +73,326 @@ module potential_qnm_mod
     complex(wp), allocatable :: newton_trace(:,:)
   end type potential_qnm_result
 
+  type potential_qnm_survey_work
+    integer :: setups = 0, sample_calls = 0, certification_calls = 0, admission_refusals = 0
+    real(wp) :: minimum_margin = huge(1._wp), survey_wall = 0._wp
+    real(wp), allocatable :: setup_wall(:)
+  end type potential_qnm_survey_work
+
+  type potential_qnm_reflection_check
+    type(potential_qnm_setup), allocatable :: setup
+    integer :: status = NEUTRAL_BAD_INPUT, calls = 0, factorizations = 0
+    real(wp) :: pencil_gap = huge(1._wp), gram_gap = huge(1._wp), setup_wall = 0._wp
+  end type potential_qnm_reflection_check
+
+  type potential_qnm_survey_trial
+    type(potential_qnm_setup), allocatable :: setup
+    real(wp) :: gram_condition = huge(1._wp)
+    integer :: status = NEUTRAL_BAD_INPUT
+  end type potential_qnm_survey_trial
+
+  type potential_qnm_survey_state
+    integer :: n_s = 0, n_mu = 0, m_mode = 0, selected = 0
+    logical :: reflected = .false.
+    real(wp) :: lower_edge = usual_lower_edge
+    type(potential_qnm_survey_trial), allocatable :: trials(:)
+    type(potential_qnm_survey_work) :: work
+  end type potential_qnm_survey_state
+
 contains
+
+  subroutine survey_potential_band(m_mode, n_s, n_mu, settings, band, result, work, selected_setup)
+    use para_mod, only: Omega_e
+    integer, intent(in) :: m_mode, n_s, n_mu
+    type(qnm_survey_settings), intent(in) :: settings
+    real(wp), intent(in) :: band(2)
+    type(qnm_survey_result), intent(out) :: result
+    type(potential_qnm_survey_work), intent(out) :: work
+    type(potential_qnm_setup), allocatable, intent(out), optional :: selected_setup
+    type(potential_qnm_survey_state) :: state
+    integer(clock_kind) :: started, finished, rate
+
+    state%m_mode = m_mode; state%n_s = n_s; state%n_mu = n_mu
+    call system_clock(started, rate)
+    call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
+      count_potential_survey_nodes, Omega_e /= 0._wp, settings, band, result)
+    call system_clock(finished)
+    work = state%work
+    work%survey_wall = real(finished-started, wp)/real(rate, wp)
+    if (present(selected_setup) .and. state%selected > 0) then
+      call move_alloc(state%trials(state%selected)%setup, selected_setup)
+    end if
+  end subroutine survey_potential_band
+
+  ! Roots are in positive-frequency coordinates for m_mode, then -m_mode. The optional independent
+  ! signed check certifies the pencil map before searching the reflected band and also returns its setup.
+  subroutine survey_potential_background(m_mode, upper_edge, results, bands, work, settings, n_mu, n_s, &
+      selected_setup, reflection)
+    use para_mod, only: SDIV, Omega_e, solver_type
+    integer, intent(in) :: m_mode
+    real(wp), intent(in) :: upper_edge
+    type(qnm_survey_result), intent(out) :: results(2)
+    real(wp), intent(out) :: bands(2,2)
+    type(potential_qnm_survey_work), intent(out) :: work(2)
+    type(qnm_survey_settings), intent(in), optional :: settings
+    integer, intent(in), optional :: n_mu, n_s
+    type(potential_qnm_setup), allocatable, intent(out), optional :: selected_setup
+    type(potential_qnm_reflection_check), intent(out), optional :: reflection
+    type(potential_qnm_survey_state) :: state
+    type(qnm_survey_settings) :: preferences
+    logical :: rotating
+    integer :: branch, edge_status
+    integer(clock_kind) :: started, finished, rate
+
+    bands(1,:) = usual_lower_edge
+    bands(2,:) = upper_edge
+    if (.not. ieee_is_finite(Omega_e) .or. trim(solver_type) /= 'uniform') return
+    rotating = Omega_e /= 0._wp
+    state%m_mode = m_mode; state%n_s = SDIV; state%n_mu = 8
+    if (present(n_s)) state%n_s = n_s
+    if (present(n_mu)) state%n_mu = n_mu
+    preferences%spherical_trials = potential_spherical_trials
+    preferences%rotating_trials = potential_rotating_trials
+    if (present(settings)) preferences = settings
+
+    do branch = 1, 2
+      state%reflected = branch == 2
+      state%lower_edge = usual_lower_edge
+      state%work = potential_qnm_survey_work()
+      if (state%reflected .and. present(reflection) .and. state%selected > 0) then
+        call resolve_potential_survey_lower(state, bands(1,branch), edge_status)
+        if (edge_status == NEUTRAL_OK .and. bands(1,branch) < upper_edge) then
+          call check_potential_pencil_reflection(state%trials(state%selected)%setup, results(1)%selected_set, &
+            bands(:,branch), reflection)
+          if (reflection%status /= NEUTRAL_OK) then
+            results(2)%status = reflection%status
+            exit
+          end if
+        end if
+      end if
+      call system_clock(started, rate)
+      call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
+        count_potential_survey_nodes, rotating, preferences, bands(:,branch), results(branch), &
+        resolve_lower=resolve_potential_survey_lower)
+      call system_clock(finished)
+      bands(1,branch) = state%lower_edge
+      work(branch) = state%work
+      work(branch)%survey_wall = real(finished-started, wp)/real(rate, wp)
+    end do
+    if (present(selected_setup) .and. state%selected > 0) &
+      call move_alloc(state%trials(state%selected)%setup, selected_setup)
+  end subroutine survey_potential_background
+
+  subroutine potential_frequency_hull(setup, hull, status, clearance_edges)
+    type(potential_qnm_setup), intent(in) :: setup
+    real(wp), intent(out) :: hull(2)
+    integer, intent(out) :: status
+    real(wp), intent(out), optional :: clearance_edges(2)
+
+    hull = ieee_value(1._wp, ieee_quiet_nan)
+    if (present(clearance_edges)) clearance_edges = hull
+    status = NEUTRAL_BAD_INPUT
+    if (setup%status /= NEUTRAL_OK .or. .not. setup%coefficient_form) return
+    hull = setup%pole_hull
+    if (present(clearance_edges)) clearance_edges = setup%clearance_edges
+    status = NEUTRAL_OK
+  end subroutine potential_frequency_hull
+
+  subroutine resolve_potential_survey_lower(state, lower, status)
+    class(*), intent(inout) :: state
+    real(wp), intent(out) :: lower
+    integer, intent(out) :: status
+    real(wp) :: hull(2), clearance_edges(2)
+
+    lower = usual_lower_edge
+    status = NEUTRAL_BAD_INPUT
+    select type(state)
+    type is(potential_qnm_survey_state)
+      if (state%selected < 1) return
+      call potential_frequency_hull(state%trials(state%selected)%setup, hull, status, clearance_edges)
+      if (status /= NEUTRAL_OK) return
+      if (state%trials(state%selected)%setup%Omega /= 0._wp) then
+        lower = merge(-clearance_edges(1), clearance_edges(2), state%reflected)
+        if (lower <= 0._wp) lower = usual_lower_edge
+      end if
+      state%lower_edge = lower
+    end select
+  end subroutine resolve_potential_survey_lower
+
+  subroutine check_potential_pencil_reflection(setup, orders, band, check)
+    type(potential_qnm_setup), intent(inout) :: setup
+    integer, intent(in) :: orders(2)
+    real(wp), intent(in) :: band(2)
+    type(potential_qnm_reflection_check), intent(out) :: check
+    complex(wp), allocatable :: pencil(:,:), opposite(:,:)
+    complex(wp) :: omega, value
+    real(wp) :: probe, scale
+    integer(clock_kind) :: started, finished, rate
+    integer :: k, count
+
+    call system_clock(started, rate)
+    allocate(check%setup)
+    call prepare_potential_qnm(-setup%m_mode, setup%grid%n_s, setup%grid%n_mu, orders(1), orders(2), check%setup, &
+      surface_source_weight=setup%surface_weight)
+    call system_clock(finished)
+    check%setup_wall = real(finished-started, wp)/real(rate, wp)
+    check%status = check%setup%status
+    if (check%status /= NEUTRAL_OK) return
+    check%status = NEUTRAL_DEGENERATE
+    if (setup%nt /= check%setup%nt) return
+    check%gram_gap = maxval(abs(setup%gram-check%setup%gram))/max(maxval(abs(setup%gram)), tiny(1._wp))
+    check%pencil_gap = 0._wp
+    probe = band(1)+min(0.25_wp, 0.5_wp*(band(2)-band(1)))
+    do k = 0, 1
+      omega = cmplx(probe, 0.05_wp*k, wp)
+      call evaluate_potential_qnm(setup, -conjg(omega), value, check%status, pencil=pencil, factorizations=count)
+      check%calls = check%calls+1
+      check%factorizations = check%factorizations+count
+      if (check%status /= NEUTRAL_OK) return
+      call evaluate_potential_qnm(check%setup, omega, value, check%status, pencil=opposite, factorizations=count)
+      check%calls = check%calls+1
+      check%factorizations = check%factorizations+count
+      if (check%status /= NEUTRAL_OK) return
+      scale = max(sqrt(sum(abs(pencil)**2)), sqrt(sum(abs(opposite)**2)), tiny(1._wp))
+      check%pencil_gap = max(check%pencil_gap, sqrt(sum(abs(opposite+conjg(pencil))**2))/scale)
+    end do
+    if (.not. (max(check%gram_gap, check%pencil_gap) <= 1.e-12_wp)) check%status = NEUTRAL_DEGENERATE
+  end subroutine check_potential_pencil_reflection
+
+  subroutine prepare_potential_survey_trial(state, orders, gram, gram_condition, status, trial_slot, trial_count)
+    class(*), intent(inout), target :: state
+    integer, intent(in) :: orders(2)
+    real(wp), allocatable, intent(out) :: gram(:,:)
+    real(wp), intent(out) :: gram_condition
+    integer, intent(out) :: status
+    integer, intent(in), optional :: trial_slot, trial_count
+    integer(clock_kind) :: started, finished, rate
+    integer :: slot
+    logical :: reset, valid
+
+    status = NEUTRAL_BAD_INPUT
+    gram_condition = huge(1._wp)
+    call survey_trial_request(trial_slot, slot, trial_count, reset, valid)
+    if (.not. valid) return
+    select type(state)
+    type is(potential_qnm_survey_state)
+      if (reset .and. present(trial_count)) then
+        if (.not. allocated(state%trials)) allocate(state%trials(trial_count))
+        allocate(state%work%setup_wall(trial_count))
+        state%work%setup_wall = 0._wp
+      end if
+      if (.not. allocated(state%trials)) return
+      if (.not. present(trial_count)) state%selected = slot
+      if (slot < 1 .or. slot > size(state%trials)) return
+      associate(trial => state%trials(slot))
+        if (present(trial_count) .and. .not. allocated(trial%setup)) then
+          if (state%m_mode < -5 .or. state%m_mode > 5) return
+          if (abs(state%m_mode) < 2) return
+          call system_clock(started, rate)
+          allocate(trial%setup)
+          call prepare_potential_qnm(state%m_mode, state%n_s, state%n_mu, orders(1), orders(2), trial%setup)
+          trial%status = trial%setup%status
+          if (trial%status == NEUTRAL_OK) call qnm_gram_condition(trial%setup%gram, trial%gram_condition, trial%status)
+          call system_clock(finished)
+          state%work%setups = state%work%setups+1
+          state%work%setup_wall(slot) = real(finished-started, wp)/real(rate, wp)
+        end if
+        status = trial%status
+        if (status /= NEUTRAL_OK) return
+        gram = trial%setup%gram
+        gram_condition = trial%gram_condition
+      end associate
+    end select
+  end subroutine prepare_potential_survey_trial
+
+  subroutine evaluate_potential_survey_trial(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations)
+    class(*), intent(inout) :: state
+    complex(wp), intent(in) :: omega
+    complex(wp), intent(out) :: value
+    complex(wp), allocatable, intent(out) :: pencil(:,:)
+    integer, intent(out) :: status
+    logical, intent(in), optional :: skip_rcond
+    integer, intent(in), optional :: trial_slot
+    integer, intent(out), optional :: factorizations
+    real(wp) :: margin, rcond
+    complex(wp) :: sample_omega
+    integer :: slot
+    logical :: check_condition
+
+    status = NEUTRAL_BAD_INPUT
+    value = (0._wp, 0._wp)
+    if (present(factorizations)) factorizations = 0
+    call survey_trial_request(trial_slot, slot)
+    check_condition = .true.
+    if (present(skip_rcond)) check_condition = .not. skip_rcond
+    select type(state)
+    type is(potential_qnm_survey_state)
+      if (slot <= 0) slot = state%selected
+      if (.not. allocated(state%trials)) return
+      if (slot < 1 .or. slot > size(state%trials)) return
+      sample_omega = omega
+      if (state%reflected) sample_omega = -conjg(omega)
+      associate(trial => state%trials(slot))
+        if (trial%status /= NEUTRAL_OK) return
+        if (check_condition) then
+          state%work%certification_calls = state%work%certification_calls+1
+          call evaluate_potential_qnm(trial%setup, sample_omega, value, status, rcond=rcond, margin=margin, pencil=pencil, &
+            factorizations=factorizations)
+        else
+          if (.not. present(trial_slot)) state%work%sample_calls = state%work%sample_calls+1
+          call evaluate_potential_qnm(trial%setup, sample_omega, value, status, margin=margin, pencil=pencil, &
+            factorizations=factorizations)
+        end if
+      end associate
+      if (state%reflected .and. status == NEUTRAL_OK) then
+        value = -conjg(value)
+        pencil = -conjg(pencil)
+      end if
+      if (ieee_is_finite(margin)) state%work%minimum_margin = min(state%work%minimum_margin, margin)
+      if (status == NEUTRAL_DEGENERATE .and. .not. ieee_is_finite(margin)) &
+        state%work%admission_refusals = state%work%admission_refusals+1
+    end select
+  end subroutine evaluate_potential_survey_trial
+
+  subroutine count_potential_survey_nodes(state, vector, nodes)
+    class(*), intent(in) :: state
+    complex(wp), intent(in) :: vector(:)
+    integer, intent(out) :: nodes(2)
+
+    nodes = -1
+    select type(state)
+    type is(potential_qnm_survey_state)
+      if (state%selected > 0) call potential_qnm_node_counts(state%trials(state%selected)%setup, vector, nodes)
+    end select
+  end subroutine count_potential_survey_nodes
+
+  ! Use the pole-most and equator-most fluid rays. Remove the arbitrary complex phase at peak |V|.
+  subroutine potential_qnm_node_counts(setup, vector, nodes)
+    type(potential_qnm_setup), intent(in) :: setup
+    complex(wp), intent(in) :: vector(:)
+    integer, intent(out) :: nodes(2)
+    complex(wp), allocatable :: v(:)
+    integer :: rays(2), ray, i, j
+    real(wp) :: amplitude
+
+    nodes = -1
+    if (setup%status /= NEUTRAL_OK .or. size(vector) /= setup%nt) return
+    if (.not. all(ieee_is_finite(real(vector, wp))) .or. .not. all(ieee_is_finite(aimag(vector)))) return
+    rays = [maxloc(setup%grid%mu, dim=1), minloc(setup%grid%mu, dim=1)]
+    do ray = 1, size(nodes)
+      j = rays(ray)
+      if (.not. any(setup%fluid(:,j))) cycle
+      allocate(v(setup%grid%n_s))
+      do i = 1, setup%grid%n_s
+        v(i) = sum(vector*setup%trial_jets(1,i,j,:))
+      end do
+      v = pack(v, setup%fluid(:,j))
+      i = maxloc(abs(v), dim=1)
+      amplitude = abs(v(i))
+      if (amplitude > tiny(1._wp)) nodes(ray) = sign_changes(real(v*conjg(v(i))/amplitude, wp)/amplitude)
+      deallocate(v)
+    end do
+  end subroutine potential_qnm_node_counts
 
   ! Even reflection sector, m = +-2..+-5, on the GRASS background held in para_mod: n_s radial nodes of s_gp
   ! (n_s = SDIV reaches SMAX), n_mu angular nodes, trials make_trial_functions(|m|, j_max, k_max).
@@ -604,12 +933,23 @@ contains
     ! Poles and projectors at a node (probe lambda = 1 is admitted at every node); the pole count is uniform.
     subroutine node_poles(found)
       integer, intent(in) :: found
+      real(wp) :: left, right, limit, roundoff
 
       status = NEUTRAL_DEGENERATE
       if (found == 0) return
       if (np < 0) np = found
       if (found /= np) return
       c = max(1._wp, sqrt(point%kappa2))
+      left = aimag(node_lambda(cmplx(minval(poles(:np)), 0._wp, wp)))
+      right = aimag(node_lambda(cmplx(maxval(poles(:np)), 0._wp, wp)))
+      setup%pole_hull(1) = min(setup%pole_hull(1), left)
+      setup%pole_hull(2) = max(setup%pole_hull(2), right)
+      limit = max(maxval(abs(poles(:np))), sqrt(point%kappa2)+node_clearance)
+      left = aimag(node_lambda(cmplx(-limit, 0._wp, wp)))
+      right = aimag(node_lambda(cmplx(limit, 0._wp, wp)))
+      roundoff = 8._wp*spacing(max(1._wp, abs(left), abs(right)))
+      setup%clearance_edges(1) = min(setup%clearance_edges(1), left-roundoff)
+      setup%clearance_edges(2) = max(setup%clearance_edges(2), right+roundoff)
       status = NEUTRAL_OK
     end subroutine node_poles
 

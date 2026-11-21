@@ -1,0 +1,7 @@
+&potential_qnm
+  SDIV=201, MDIV=21, n_mu=6, equation_of_state='neutral_N1_K100',
+  neutral_equilibrium_tol=1e-12, background_energy=2.0e15, m_mode=2,
+  survey_band=1.2,5.2, survey_spherical_trials=8,1,6,1,
+  survey_reference_roots=(1.6617129003081,8.2220572897410e-4),(2.486314207772,1.010624e-7),
+    (3.573783054050,1.982827e-4),(4.857828117403,2.282184e-8)
+/

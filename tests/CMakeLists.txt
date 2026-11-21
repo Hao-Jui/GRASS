@@ -124,6 +124,13 @@ set_tests_properties(test_potential_qnm PROPERTIES FIXTURES_REQUIRED "NeutralEOS
   RUN_SERIAL TRUE TIMEOUT 240
   PASS_REGULAR_EXPRESSION "potential_qnm: [0-9]+ passed, 0 failed"
   ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+add_test(NAME test_potential_qnm_survey
+  COMMAND test_potential_qnm ${CMAKE_SOURCE_DIR}/tests/qnm/potential_qnm_survey.nml survey
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_potential_qnm_survey PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
+  RUN_SERIAL TRUE TIMEOUT 240
+  PASS_REGULAR_EXPRESSION "potential_qnm: [0-9]+ passed, 0 failed"
+  ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 add_test(NAME test_potential_qnm_rotating
   COMMAND test_potential_qnm ${CMAKE_SOURCE_DIR}/tests/qnm/potential_qnm_rotating.nml rotating_ci
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})

@@ -8,7 +8,7 @@ module displacement_qnm_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_LINEAR_FAILURE
-  use lapack_interfaces_mod, only: dgesvd, zgemm
+  use lapack_interfaces_mod, only: zgemm
   use toolkit_mod, only: interp, interp_stencil, n_order
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
@@ -23,7 +23,8 @@ module displacement_qnm_mod
     helicity_components, outgoing_factor, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_metric_band, &
     block_row_scale, quadratic_block_terms, quadratic_block_value
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, classify_qnm_root, sampled_qnm_roots, &
-    sampled_qnm_report, survey_qnm_band, qnm_survey_settings, qnm_survey_result
+    sampled_qnm_report, survey_qnm_band, qnm_survey_settings, qnm_survey_result, &
+    sign_changes, qnm_gram_condition, survey_trial_request
   implicit none
   private
   public :: sign_changes
@@ -187,9 +188,9 @@ contains
     type(displacement_qnm_operator), intent(inout), optional :: shared_operator
     type(stationary_point) :: point
     real(wp), allocatable :: zr(:,:,:), zt(:,:,:), dzr(:,:,:), dzt(:,:,:), qe(:,:), qp(:,:), qcs2(:,:)
-    real(wp), allocatable :: volume(:,:), log_h(:,:), sigma(:), work(:), copy(:,:)
-    real(wp) :: q(4,6), sn, norm_u, rr, unused_u(1,1), unused_vt(1,1)
-    integer :: i, j, k, b, first, status, info
+    real(wp), allocatable :: volume(:,:), log_h(:,:)
+    real(wp) :: q(4,6), sn, norm_u, rr
+    integer :: i, j, k, b, first, status
     integer, allocatable :: block_first(:)
     type(block_row), allocatable :: operator_terms(:,:)
     complex(wp), allocatable :: matter(:,:,:,:,:)
@@ -279,14 +280,8 @@ contains
     end associate
     if (.not. all(ieee_is_finite(setup%gram)) .or. .not. all(ieee_is_finite(setup%xi))) return
     if (.not. all(ieee_is_finite(setup%quad_xi))) return
-    ! Condition number of the Gram matrix (singular values; report only).
-    copy = setup%gram
-    allocate(sigma(setup%nt), work(1))
-    call dgesvd('N', 'N', setup%nt, setup%nt, copy, setup%nt, sigma, unused_u, 1, unused_vt, 1, work, -1, info)
-    k = int(work(1)); deallocate(work); allocate(work(k))
-    call dgesvd('N', 'N', setup%nt, setup%nt, copy, setup%nt, sigma, unused_u, 1, unused_vt, 1, work, size(work), info)
-    if (info /= 0 .or. sigma(setup%nt) <= 0._wp) return
-    setup%gram_condition = sigma(1)/sigma(setup%nt)
+    call qnm_gram_condition(setup%gram, setup%gram_condition, status)
+    if (status /= NEUTRAL_OK) return
     setup%status = NEUTRAL_OK
     if (.not. present(coefficient_form)) return
     if (.not. coefficient_form) return
@@ -1090,19 +1085,15 @@ contains
     type(displacement_qnm_trial), pointer :: trial
     real(wp), allocatable :: radius(:), zr(:,:,:), zt(:,:,:)
     real(wp) :: mu
-    integer :: ray, k
-    logical :: reset
+    integer :: ray, k, slot
+    logical :: reset, valid
 
     gram_condition = huge(1._wp)
     status = NEUTRAL_BAD_INPUT
     select type(state)
     type is(displacement_qnm_survey_state)
-      reset = .not. present(trial_slot)
-      if (present(trial_count)) then
-        if (.not. present(trial_slot)) return
-        if (trial_slot < 1 .or. trial_slot > trial_count) return
-        reset = trial_slot == 1
-      end if
+      call survey_trial_request(trial_slot, slot, trial_count, reset, valid)
+      if (.not. valid) return
       if (reset) then
         if (allocated(state%floor_trials)) deallocate(state%floor_trials)
         if (allocated(state%stencil)) deallocate(state%stencil)
@@ -1115,19 +1106,19 @@ contains
       end if
       if (present(trial_count)) then
         if (.not. allocated(state%floor_trials)) return
-        if (trial_slot > size(state%floor_trials)) return
-        trial => state%floor_trials(trial_slot)
+        if (slot > size(state%floor_trials)) return
+        trial => state%floor_trials(slot)
       else if (present(trial_slot)) then
         if (allocated(state%stencil)) deallocate(state%stencil)
         if (.not. allocated(state%floor_trials)) return
-        if (trial_slot == 0) then
+        if (slot == 0) then
           deallocate(state%floor_trials, state%operator)
           return
         end if
-        if (trial_slot < 1 .or. trial_slot > size(state%floor_trials)) return
-        call move_alloc(state%floor_trials(trial_slot)%setup, state%selected%setup)
-        call move_alloc(state%floor_trials(trial_slot)%ray_basis, state%selected%ray_basis)
-        call move_alloc(state%floor_trials(trial_slot)%projection, state%selected%projection)
+        if (slot < 1 .or. slot > size(state%floor_trials)) return
+        call move_alloc(state%floor_trials(slot)%setup, state%selected%setup)
+        call move_alloc(state%floor_trials(slot)%ray_basis, state%selected%ray_basis)
+        call move_alloc(state%floor_trials(slot)%projection, state%selected%projection)
         deallocate(state%floor_trials)
         if (.not. allocated(state%selected%ray_basis)) return
         gram = state%selected%setup%gram
@@ -1176,8 +1167,7 @@ contains
     status = NEUTRAL_BAD_INPUT
     value = (0._wp, 0._wp)
     if (present(factorizations)) factorizations = 0
-    slot = 0
-    if (present(trial_slot)) slot = trial_slot
+    call survey_trial_request(trial_slot, slot)
     select type(state)
     type is(displacement_qnm_survey_state)
       if (.not. allocated(state%operator)) return
@@ -1227,17 +1217,4 @@ contains
     end select
   end subroutine survey_node_counts
 
-  ! Sign changes along a displacement profile scaled to unit maximum; values at or below 1e-12 are skipped.
-  pure integer function sign_changes(values) result(changes)
-    real(wp), intent(in) :: values(:)
-    real(wp) :: last
-    integer :: i
-
-    changes = 0; last = 0._wp
-    do i = 1, size(values)
-      if (abs(values(i)) <= 1.e-12_wp) cycle
-      if (last*values(i) < 0._wp) changes = changes+1
-      last = values(i)
-    end do
-  end function sign_changes
 end module displacement_qnm_mod
