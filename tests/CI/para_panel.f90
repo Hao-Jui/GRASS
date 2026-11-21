@@ -52,6 +52,8 @@ module para_mod
   integer :: shooting = SHOOT_2D
   character(len=20) :: FIX1 = "M_goal"
   character(len=20) :: FIX2 = "chi_goal"
+  integer, parameter :: SURROGATE_RATIONAL = 1, SURROGATE_LOEWNER = 2
+  integer :: surrogate = SURROGATE_RATIONAL
   integer :: neutral_m = 2
   integer :: neutral_j_max = 3, neutral_k_max = 1
   real(wp) :: neutral_min_overlap = 0.7_wp
