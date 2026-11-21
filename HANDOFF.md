@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-21 — Surrogate lane turn 7: knob wired; Rational roundoff accepted; Hermite spectrum identity PASSES
+
+- Lane `0a3f911`: `surrogate` selects the route at every production survey entry (both IL wrappers, displacement via
+  `analysis_mod`), echoed once per survey; every survey CTest selects its route explicitly; 13/13 targeted rows, no
+  re-pins. Record `records/qnm/qnm_survey_routes.md` (lane tree).
+- [M] RATIONAL vs `214a538` IL survey: 4/4 roots, node counts and all 40 LUs equal; four root rows differ, max relative
+  gap 7.89e-15. Cause located: imaginary cross-product order in the phased contraction
+  (`214a538:src/qnm/potential/potential_qnm_mod.f90:1324` vs `:1490`); restoring it moves Loewner S by 4.3e-15.
+  Ruled roundoff (dispatcher, same class as the owner-accepted SURVEY_SPECTRUM drift). LOEWNER vs turn 6: byte-identical.
+- [M] Wolfram identity (dispatcher runs, watchdog): v1 and lane v2 all False; v2 fails only because `Cancel[a - b]`
+  does not combine terms (probe: determinant / (factors det full) = 1). With `Together` (scratch v3): H1/H2 random,
+  H1/H2 close pair, H2 scalar all True in 2.0 s; wrong-tail negative control all False. Lane told to keep v3 as the
+  single tracked script.
+- Lane resumed (turn 7b, xhigh): cost step (unstable rays only, cheaper spectrum, certification wall) + seven-case
+  rerun, then turn 8 QNM test equilibria MDIV 21 -> 41.
+
+
 ## 2026-11-21 — Owner: QNM test equilibria move to MDIV 41; MDIV ladder is 41 / 61 / 81 / 101
 
 - Owner: "move QNM test equilibria to MDIV 41. also, replace (41,81,161) to (41,61,81,101)".
