@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched: neutral-solver sensitivity to the surface mask (owner: "Fund the neutral tolerance test")
+
+- Lane: Codex sol high, measurement only on a scratch export, brief
+  `~/.celephais/briefs/brief_neutral_surface_sensitivity_sol_20261121.md`; acceptance turn running.
+- Scope: stationary m = 2 neutral (hard mask, full-weight density response,
+  `stationary_f_mode_mod.f90:118-135`) — tolerance pair 1e-7/1e-12, one bracketed node crossing on a
+  non-equatorial ray, one forced flip of the equatorial s = 0.5 node; axisymmetric m = 0 neutral (pinned surface
+  margin) — tolerance pair. Static tide and radial neutral out of scope (surface required on a node).
+- Decision it feeds: fund an adapter of `surface_density_moments` for a neutral solver only if its reported
+  result moves by more than its own stated accuracy.
+
 ## 2026-11-21 — Owner policy: harvest any reproducible end-to-end speedup; speed thresholds withdrawn
 
 - Owner: a surrogate with a reproducible end-to-end gain, even 10 %, is landed if the existing accuracy,
