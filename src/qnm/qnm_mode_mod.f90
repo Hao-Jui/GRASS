@@ -15,16 +15,15 @@ module qnm_mode_mod
   private
   public :: smallest_qnm_eigenvalue, muller_qnm_step, muller_qnm_root, helicity_field_jets, &
     metric_jets_from_units, classify_qnm_root, sampled_qnm_roots, sampled_qnm_report, polynomial_matrix_value
-  public :: survey_qnm_band, qnm_survey_settings, qnm_survey_result
+  public :: survey_qnm_band, qnm_survey_settings, qnm_survey_result, qnm_survey_floor_attempt
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
-  integer, parameter :: n_floor_frequencies = 4, max_certification_calls = 3
+  integer, parameter :: n_reported_floors = 4, max_certification_calls = 3
 
   type qnm_survey_settings
     integer :: spherical_trials(2,2) = reshape([8, 0, 5, 0], [2, 2])
-    integer :: rotating_trials(2,3) = reshape([7, 2, 5, 3, 5, 2], [2, 3])
+    integer :: rotating_trials(2,3) = reshape([5, 2, 5, 3, 7, 2], [2, 3])
     real(wp) :: gram_cutoff = 1.e15_wp
-    real(wp) :: floor_frequencies(n_floor_frequencies) = [0.6_wp, 3._wp, 7.1_wp, 10.5_wp]
     integer :: stencil_radius = 2
     real(wp) :: stencil_shift = 1.e-9_wp, tolerance_min = 1.e-10_wp, floor_factor = 4._wp
     integer :: windows = 8, degrees(2) = [6, 12], bisections = 1
@@ -34,12 +33,21 @@ module qnm_mode_mod
     real(wp) :: tail_limit = 1.e-4_wp
   end type qnm_survey_settings
 
+  type qnm_survey_floor_attempt
+    complex(wp) :: omega = (0._wp, 0._wp)
+    real(wp) :: value = 0._wp
+    integer :: ray = 0  ! 0 for the real band, +1 and -1 for the imaginary rays.
+    logical :: measured = .false.
+  end type qnm_survey_floor_attempt
+
   ! Incomplete endpoints are frequencies in the complex plane. Node rows are pole then equator.
   type qnm_survey_result
     integer :: status = NEUTRAL_BAD_INPUT, selected_set(2) = -1
     integer :: floor_evaluations = 0, survey_evaluations = 0
     integer :: floor_factorizations = 0, survey_factorizations = 0
-    real(wp) :: gram_condition = huge(1._wp), floors(n_floor_frequencies) = 0._wp, ray_floors(2) = 0._wp
+    ! First four measured real-band floors and last measured floor on each of the +i, -i rays.
+    real(wp) :: gram_condition = huge(1._wp), floors(n_reported_floors) = 0._wp, ray_floors(2) = 0._wp
+    type(qnm_survey_floor_attempt), allocatable :: floor_attempts(:)
     complex(wp), allocatable :: roots(:), incomplete_windows(:,:)
     real(wp), allocatable :: estimates(:), tolerances(:)
     integer, allocatable :: node_counts(:,:)
@@ -90,7 +98,8 @@ module qnm_mode_mod
     class(*), pointer :: closure => null()
     procedure(survey_evaluate), nopass, pointer :: evaluate => null()
     complex(wp) :: direction = (1._wp, 0._wp)
-    real(wp) :: floors(n_floor_frequencies), ray_floor = 0._wp
+    type(qnm_survey_floor_attempt), allocatable :: floor_attempts(:)
+    integer :: floor_evaluations = 0, floor_factorizations = 0
     integer :: cached = 0, evaluations = 0, factorizations = 0
     type(qnm_survey_sample), allocatable :: cache(:)
   end type qnm_survey_context
@@ -263,7 +272,8 @@ contains
   ! evaluations; with stagnation an estimate below 1e-9 that fails to decrease twice is accepted at the rounding floor
   ! and flagged (the rule of muller_qnm_root); a step leaving 1e-3 |half| of the model root rejects it. The last true
   ! evaluation of a returned root is at that root; vectors are its true eigenvectors. A refused sample refuses the
-  ! call with its status; a refused certification rejects the candidate.
+  ! call with its status; a refused certification rejects the candidate. The band survey can retry after a local floor
+  ! measurement when the certification budget is exhausted.
   subroutine sampled_qnm_roots(sample, gram, roots, estimates, status, seed, window, radius, tolerance, &
       stagnation, degree, vectors, report, survey)
     interface
@@ -456,8 +466,11 @@ contains
         return
       end if
       do k = 1, survey%cached
-        if (.not. skip_rcond .and. .not. survey%cache(k)%condition_checked) cycle
-        if (abs(survey%cache(k)%omega-omega) > survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega))) cycle
+        if (skip_rcond) then
+          if (abs(survey%cache(k)%omega-omega) > survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega))) cycle
+        else
+          if (.not. survey%cache(k)%condition_checked .or. survey%cache(k)%omega /= omega) cycle
+        end if
         value = survey%cache(k)%value
         pencil = survey%cache(k)%pencil
         sample_status = NEUTRAL_OK
@@ -711,62 +724,64 @@ contains
       status = NEUTRAL_OK
     end subroutine certify_all
 
-    ! At most three true evaluations from omega (the certification rule above); vector is the true eigenvector.
+    ! A survey retries once at its local floor after exhausting the first certification budget.
     subroutine certify(omega, estimate, at_floor, accepted, refusal)
       complex(wp), intent(inout) :: omega
       real(wp), intent(out) :: estimate
       logical, intent(out) :: at_floor, accepted
       integer, intent(out) :: refusal
       complex(wp), allocatable :: pencil(:,:)
-      complex(wp) :: mu, plus, minus, step, start
-      real(wp) :: least, isolation, w, f, floor, left, right
-      integer :: k, rises, st, anchor
+      complex(wp) :: mu, plus, minus, step, start, next
+      real(wp) :: least, isolation, floor(1)
+      integer :: k, rises, st, attempt
+      type(qnm_survey_floor_attempt) :: measurement
 
       accepted = .false.; at_floor = .false.; refusal = NEUTRAL_OK; estimate = huge(1._wp); start = omega
       least = huge(1._wp); rises = 0
       cert_tolerance = stop_tolerance
-      if (present(survey)) then
-        floor = survey%ray_floor
-        if (aimag(survey%direction) == 0._wp) then
-          associate(frequency => survey%settings%floor_frequencies)
-            w = min(frequency(n_floor_frequencies), max(frequency(1), real(start,wp)))
-            anchor = min(n_floor_frequencies-1, count(frequency <= w))
-            f = (w-frequency(anchor))/(frequency(anchor+1)-frequency(anchor))
-          end associate
-          left = max(survey%floors(anchor), tiny(1._wp))
-          right = max(survey%floors(anchor+1), tiny(1._wp))
-          floor = exp((1._wp-f)*log(left)+f*log(right))
-        end if
-        cert_tolerance = max(stop_tolerance, survey%settings%floor_factor*floor)
-      end if
-      do k = 1, cert_calls
-        info%evaluations = info%evaluations+1
-        call sample_survey_pencil(omega, mu, pencil, refusal, skip_rcond=.false.)
-        if (refusal /= NEUTRAL_OK) return
-        refusal = NEUTRAL_BAD_INPUT
-        if (.not. valid_pencil(pencil)) return
-        refusal = NEUTRAL_OK
-        call model_mu(omega+1.e-6_wp*info%half, plus, st)
-        if (st /= NEUTRAL_OK) return
-        call model_mu(omega-1.e-6_wp*info%half, minus, st)
-        if (st /= NEUTRAL_OK .or. plus == minus) return
-        step = mu*2.e-6_wp*info%half/(plus-minus)
-        estimate = abs(step)/abs(omega)
-        if (estimate < 1.e-9_wp .and. estimate >= least) then
-          rises = rises+1
-        else
-          rises = 0
-        end if
-        least = min(least, estimate)
-        if (estimate <= cert_tolerance .or. mu == (0._wp, 0._wp) .or. (floor_rule .and. rises >= 2)) then
-          at_floor = estimate > stop_tolerance .and. mu /= (0._wp, 0._wp)
-          call smallest_qnm_eigenvalue(pencil, gram, mu, vector, isolation, st)
-          accepted = st == NEUTRAL_OK
-          return
-        end if
-        omega = omega-step
-        ! A Newton step leaving the neighbourhood of the model root rejects it (not a root the model resolves).
-        if (abs(omega-start) > locality*abs(info%half)) return
+      do attempt = 1, 2
+        do k = 1, cert_calls
+          info%evaluations = info%evaluations+1
+          call sample_survey_pencil(omega, mu, pencil, refusal, skip_rcond=.false.)
+          if (refusal /= NEUTRAL_OK) return
+          refusal = NEUTRAL_BAD_INPUT
+          if (.not. valid_pencil(pencil)) return
+          refusal = NEUTRAL_OK
+          call model_mu(omega+1.e-6_wp*info%half, plus, st)
+          if (st /= NEUTRAL_OK) return
+          call model_mu(omega-1.e-6_wp*info%half, minus, st)
+          if (st /= NEUTRAL_OK .or. plus == minus) return
+          step = mu*2.e-6_wp*info%half/(plus-minus)
+          estimate = abs(step)/abs(omega)
+          if (estimate < 1.e-9_wp .and. estimate >= least) then
+            rises = rises+1
+          else
+            rises = 0
+          end if
+          least = min(least, estimate)
+          if (estimate <= cert_tolerance .or. mu == (0._wp, 0._wp) .or. (floor_rule .and. rises >= 2)) then
+            at_floor = estimate > stop_tolerance .and. mu /= (0._wp, 0._wp)
+            call smallest_qnm_eigenvalue(pencil, gram, mu, vector, isolation, st)
+            accepted = st == NEUTRAL_OK
+            return
+          end if
+          next = omega-step
+          ! A step leaving the model root neighbourhood refuses the candidate.
+          if (abs(next-start) > locality*abs(info%half)) return
+          if (k < cert_calls .or. .not. present(survey)) omega = next
+        end do
+        if (.not. present(survey) .or. attempt == 2) return
+        if (.not. ieee_is_finite(estimate)) return
+        call measure_survey_floor(survey, omega, floor)
+        measurement%omega = omega
+        measurement%ray = int(aimag(survey%direction))
+        measurement%measured = ieee_is_finite(floor(1)) .and. floor(1) >= 0._wp
+        measurement%value = merge(floor(1), 0._wp, measurement%measured)
+        survey%floor_attempts = [survey%floor_attempts, measurement]
+        if (.not. measurement%measured) return
+        cert_tolerance = max(stop_tolerance, survey%settings%floor_factor*measurement%value)
+        if (.not. ieee_is_finite(cert_tolerance)) return
+        ! Recheck the last evaluated frequency at the new tolerance using its exact cache entry.
       end do
     end subroutine certify
 
@@ -784,7 +799,7 @@ contains
     end subroutine keep
   end subroutine sampled_qnm_roots
 
-  ! Select a closure trial set by its measured floor, then survey the real band and optional ±i rays.
+  ! Select the first admissible closure trial set, then survey the real band and optional ±i rays.
   ! The ray limits are positive magnitudes. A failed leaf contributes its endpoints and any certified roots.
   ! With rays_if_no_nodeless, the rays are skipped when the real band yields a certified 0/0 root.
   ! prepare installs a trial set in state. evaluate returns its unscaled eigenvalue and pencil on success.
@@ -804,21 +819,19 @@ contains
     type(qnm_survey_context) :: context
     integer, allocatable :: trial_sets(:,:)
     real(wp), allocatable :: gram(:,:)
-    real(wp), allocatable :: conditions(:), floors(:,:)
-    logical, allocatable :: admitted(:)
-    real(wp) :: condition, floor(n_floor_frequencies), median, best, lo, hi
-    integer :: k, j, trial_status, first_root, selected, candidates
-    logical :: middle(n_floor_frequencies), search_rays
+    real(wp) :: condition, lo, hi
+    integer :: k, j, trial_status, first_root, selected, candidates, ray
+    logical :: search_rays
 
     allocate(result%roots(0), result%estimates(0), result%tolerances(0), result%node_counts(2,0), &
-      result%incomplete_windows(2,0))
+      result%incomplete_windows(2,0), result%floor_attempts(0))
     if (.not. all(ieee_is_finite(band))) return
     if (band(1) <= 0._wp .or. band(2) <= band(1)) return
     if (present(ray_limits)) then
       if (.not. all(ieee_is_finite(ray_limits))) return
       if (ray_limits(1) <= 0._wp .or. ray_limits(2) <= ray_limits(1)) return
     end if
-    if (.not. all(ieee_is_finite([settings%gram_cutoff, settings%floor_frequencies, settings%stencil_shift, &
+    if (.not. all(ieee_is_finite([settings%gram_cutoff, settings%stencil_shift, &
         settings%tolerance_min, settings%floor_factor, settings%held_out_limit, settings%match_fraction, &
         settings%locality_fraction, settings%window_ellipse, settings%duplicate_tolerance, settings%cache_ulps, &
         settings%tail_limit]))) return
@@ -826,8 +839,6 @@ contains
         settings%floor_factor < 0._wp .or. settings%held_out_limit < 0._wp .or. settings%match_fraction < 0._wp .or. &
         settings%locality_fraction <= 0._wp .or. settings%window_ellipse <= 1._wp .or. &
         settings%duplicate_tolerance < 0._wp .or. settings%cache_ulps < 0._wp .or. settings%tail_limit < 0._wp) return
-    if (settings%floor_frequencies(1) <= 0._wp .or. &
-        any(settings%floor_frequencies(2:) <= settings%floor_frequencies(:n_floor_frequencies-1))) return
     if (settings%windows < 1 .or. settings%stencil_radius < 1 .or. settings%bisections < 0 .or. &
         settings%degrees(1) < 2 .or. settings%degrees(2)/2 /= settings%degrees(1) .or. &
         mod(settings%degrees(2),2) /= 0 .or. settings%certification_calls < 1 .or. &
@@ -841,39 +852,19 @@ contains
     context%closure => state
     context%evaluate => evaluate
     context%settings = settings
-    best = huge(1._wp)
     selected = 0
     result%status = NEUTRAL_DEGENERATE
     candidates = size(trial_sets,2)
-    allocate(conditions(candidates), admitted(candidates), floors(candidates,n_floor_frequencies))
-    admitted = .false.
     do k = 1, candidates
       call prepare(state, trial_sets(:,k), gram, condition, trial_status, trial_slot=k, trial_count=candidates)
       if (trial_status /= NEUTRAL_OK) cycle
       if (.not. ieee_is_finite(condition)) cycle
       if (condition > settings%gram_cutoff .or. .not. allocated(gram)) cycle
       if (size(gram,1) == 0 .or. size(gram,1) /= size(gram,2) .or. .not. all(ieee_is_finite(gram))) cycle
-      admitted(k) = .true.
-      conditions(k) = condition
-    end do
-    do j = 1, n_floor_frequencies
-      call measure_survey_floor(context, cmplx(settings%floor_frequencies(j), 0._wp, wp), floors(:,j), &
-        result%floor_evaluations, result%floor_factorizations, admitted)
-    end do
-    do k = 1, candidates
-      if (.not. admitted(k)) cycle
-      floor = floors(k,:)
-      if (.not. all(ieee_is_finite(floor)) .or. any(floor < 0._wp)) cycle
-      middle = .true.
-      middle(minloc(floor,dim=1)) = .false.
-      middle(maxloc(floor,dim=1,mask=middle)) = .false.
-      median = 0.5_wp*minval(floor,mask=middle)+0.5_wp*maxval(floor,mask=middle)
-      if (median >= best) cycle
-      best = median
       selected = k
       result%selected_set = trial_sets(:,k)
-      result%gram_condition = conditions(k)
-      result%floors = floor
+      result%gram_condition = condition
+      exit
     end do
     if (selected == 0) then
       call prepare(state, result%selected_set, gram, condition, trial_status, trial_slot=0)
@@ -882,8 +873,7 @@ contains
 
     call prepare(state, result%selected_set, gram, condition, result%status, trial_slot=selected)
     if (result%status /= NEUTRAL_OK) return
-    context%floors = result%floors
-    allocate(context%cache(settings%degrees(2)+1))
+    allocate(context%cache(settings%degrees(2)+1), context%floor_attempts(0))
     first_root = 1
     do k = 1, settings%windows
       lo = band(1)+(band(2)-band(1))*real(k-1,wp)/settings%windows
@@ -900,12 +890,25 @@ contains
         context%direction = merge(ii, -ii, k == 1)
         context%cached = 0
         first_root = size(result%roots)+1
-        call measure_survey_floor(context, context%direction*(ray_limits(1)+0.5_wp*(ray_limits(2)-ray_limits(1))), &
-          result%ray_floors(k:k), result%floor_evaluations, result%floor_factorizations)
-        context%ray_floor = result%ray_floors(k)
         call survey_window(ray_limits, 0)
       end do
     end if
+    result%floor_evaluations = context%floor_evaluations
+    result%floor_factorizations = context%floor_factorizations
+    call move_alloc(context%floor_attempts, result%floor_attempts)
+    j = 0
+    do k = 1, size(result%floor_attempts)
+      associate(measurement => result%floor_attempts(k))
+        if (.not. measurement%measured) cycle
+        if (measurement%ray == 0) then
+          j = j+1
+          if (j <= size(result%floors)) result%floors(j) = measurement%value
+        else
+          ray = merge(1, 2, measurement%ray > 0)
+          result%ray_floors(ray) = measurement%value
+        end if
+      end associate
+    end do
     result%survey_evaluations = context%evaluations
     result%survey_factorizations = context%factorizations
     if (size(result%incomplete_windows,2) > 0) result%status = NEUTRAL_BRANCH_LOST
@@ -921,16 +924,11 @@ contains
       real(wp) :: midpoint
       integer :: status, root, nodes(2)
 
-      allocate(roots(0))
-      status = NEUTRAL_BAD_INPUT
-      if (context%ray_floor >= 0._wp .and. ieee_is_finite(context%ray_floor)) then
-        call sampled_qnm_roots(gram=gram, roots=roots, estimates=estimates, status=status, window=limits, &
-          vectors=vectors, report=segment, survey=context)
-      end if
+      call sampled_qnm_roots(gram=gram, roots=roots, estimates=estimates, status=status, window=limits, &
+        vectors=vectors, report=segment, survey=context)
       if (status /= NEUTRAL_OK .or. .not. segment%converged) then
         midpoint = 0.5_wp*(limits(1)+limits(2))
-        if (depth < settings%bisections .and. midpoint > limits(1) .and. midpoint < limits(2) .and. &
-            context%ray_floor >= 0._wp .and. ieee_is_finite(context%ray_floor)) then
+        if (depth < settings%bisections .and. midpoint > limits(1) .and. midpoint < limits(2)) then
           call survey_window([limits(1), midpoint], depth+1)
           call survey_window([midpoint, limits(2)], depth+1)
           return
@@ -950,11 +948,10 @@ contains
   end subroutine survey_qnm_band
 
   ! The A1 stencil uses the scatter of the true (unscaled) smallest eigenvalue about its affine fit.
-  subroutine measure_survey_floor(context, omega, floor, evaluations, factorizations, admitted)
+  subroutine measure_survey_floor(context, omega, floor, admitted)
     type(qnm_survey_context), intent(inout) :: context
     complex(wp), intent(in) :: omega
     real(wp), intent(out) :: floor(:)
-    integer, intent(inout) :: evaluations, factorizations
     logical, intent(in), optional :: admitted(:)
     complex(wp), allocatable :: pencil(:,:), stencil_values(:,:)
     real(wp), allocatable :: offsets(:)
@@ -978,10 +975,10 @@ contains
         if (.not. active(trial)) cycle
         slot = 0
         if (present(admitted)) slot = trial
-        evaluations = evaluations+1
+        context%floor_evaluations = context%floor_evaluations+1
         call context%evaluate(context%closure, x, stencil_values(k,trial), pencil, status, skip_rcond=.true., &
           trial_slot=slot, factorizations=n_factorizations)
-        factorizations = factorizations+n_factorizations
+        context%floor_factorizations = context%floor_factorizations+n_factorizations
         active(trial) = status == NEUTRAL_OK
         if (active(trial)) active(trial) = all(ieee_is_finite([real(stencil_values(k,trial),wp), &
           aimag(stencil_values(k,trial))]))

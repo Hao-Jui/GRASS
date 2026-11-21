@@ -4,6 +4,7 @@
 The sampled model, coefficient form and archived records were replayed from
 `ca6fbde`, `b70dbed` and the record commits through `72298d2` in `b3ef727`.
 Rule F is `fc1d1b1`, the CI row is `3bb124a`, and the production-grid result is `2171d95`.
+For current trial selection and certification floors, see [speed step 3](qnm_survey_speed3.md).
 
 ## Interface and Rule F
 

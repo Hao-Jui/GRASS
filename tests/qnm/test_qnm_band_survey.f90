@@ -18,9 +18,9 @@ program test_qnm_band_survey
 
   ! Independent 1D shooting, records/qnm/m0_radial_qnm.md:110–112.
   real(wp), parameter :: shooting_hz(3) = [1442.45_wp, 3953.87_wp, 5914.63_wp], time_unit = 1.2241e-4_wp
-  ! Original Rule F scratch sampler at the CI settings, records/qnm/qnm_band_survey.md.
-  complex(wp), parameter :: scratch_omega(3) = [(1.10971212539676_wp, -2.97170035358947e-5_wp), &
-    (3.04144320663554_wp, -4.60962171133056e-6_wp), (4.54964178461566_wp, -3.54840399149419e-6_wp)]
+  ! Pinned dev survey forced to (8,0) at the CI settings, records/qnm/qnm_survey_speed3.md.
+  complex(wp), parameter :: scratch_omega(3) = [(1.10971299928268108_wp, -3.01061518048952765e-5_wp), &
+    (3.04144319512819550_wp, -4.61707128146124726e-6_wp), (4.54964074448359845_wp, -3.56823354723722579e-6_wp)]
   character(len=2), parameter :: modes(3) = ['F ', 'H1', 'H2']
   integer, parameter :: parameter_unit = 21
   integer, parameter :: expected_degrees(2) = [6, 12]
@@ -38,8 +38,9 @@ program test_qnm_band_survey
   type(displacement_qnm_result) :: variant_root
   real(wp) :: expected(3), shooting_gap, scratch_gap, window_width, forced_band(2), nan, variant_gap
   real(wp) :: certificate_rcond, singular_rcond
+  complex(wp) :: checked_omega(3)
   integer :: probe, certificate_status, singular_status, singular_factors
-  integer :: ios, j, window
+  integer :: ios, j, window, checked_calls
   logical :: degree_paths(2)
   namelist /qnm_band_survey/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, &
     n_mu, band, shooting_bar, scratch_bar, forced_tolerance, variant_weight, variant_seed_shift
@@ -74,6 +75,9 @@ program test_qnm_band_survey
   call assert_true('spherical band completed', result%status == NEUTRAL_OK)
   call assert_true('spherical band has no incomplete window', size(result%incomplete_windows,2) == 0)
   call assert_true('spherical band has three roots', size(result%roots) == size(expected))
+  call assert_true('first admissible trial needs no floor in this band', all(result%selected_set == [8, 0]) .and. &
+    result%floor_evaluations == 0 .and. size(result%floor_attempts) == 0 .and. &
+    all(result%floors == 0._wp) .and. all(result%ray_floors == 0._wp))
   expected = 2._wp*acos(-1._wp)*time_unit*shooting_hz
   if (size(result%roots) == size(expected)) then
     do j = 1, size(expected)
@@ -82,7 +86,7 @@ program test_qnm_band_survey
       write(*,'(A,1X,A,2ES23.14,4ES13.5,2I5)') 'SURVEY_ROOT', trim(modes(j)), result%roots(j), shooting_gap, &
         scratch_gap, result%estimates(j), result%tolerances(j), result%node_counts(:,j)
       call assert_true(trim(modes(j))//' frequency against independent shooting', shooting_gap <= shooting_bar)
-      call assert_true(trim(modes(j))//' complex root against the scratch sampler', scratch_gap <= scratch_bar)
+      call assert_true(trim(modes(j))//' complex root against dev forced to (8,0)', scratch_gap <= scratch_bar)
       call assert_true(trim(modes(j))//' pole and equator node counts', all(result%node_counts(:,j) == j-1))
     end do
   end if
@@ -109,8 +113,7 @@ program test_qnm_band_survey
   forced_band = band(1)+window_width*[window, window+1]
   refusal_settings = settings
   refusal_settings%windows = 1
-  ! At the forced tolerance the floor does not enter certification. Use a shorter stencil and admit
-  ! the low-condition set from the full band to keep this negative check within the CI budget.
+  ! Use a shorter stencil and zero floor factor to keep the forced tolerance on retry.
   if (result%status == NEUTRAL_OK) refusal_settings%gram_cutoff = &
     result%gram_condition*(1._wp+8._wp*epsilon(1._wp))
   refusal_settings%stencil_radius = 1
@@ -159,7 +162,7 @@ program test_qnm_band_survey
   write(*,'(A,I3,ES25.16)') 'SURVEY_CONDITION certificate status and rcond ', certificate_status, certificate_rcond
   call assert_true('certification checks a sampled root and refuses rcond below 64 eps', &
     certificate_status == NEUTRAL_LINEAR_FAILURE .and. certificate_rcond >= 0._wp .and. &
-    certificate_rcond < 64._wp*epsilon(1._wp) .and. size(refusal%roots) == 0)
+    certificate_rcond < 64._wp*epsilon(1._wp) .and. size(refusal%roots) == 0 .and. refusal%floor_evaluations == 0)
 
   probe = 2
   singular_status = NEUTRAL_OK; singular_rcond = 0._wp; singular_factors = 0
@@ -181,6 +184,53 @@ program test_qnm_band_survey
       refusal%survey_evaluations == expected_degrees(j)+2
   end do
   call assert_true('coefficient tail selects the degree-6 and degree-12 paths', all(degree_paths))
+
+  probe_settings%stencil_radius = 2
+  probe = 5
+  checked_calls = 0
+  checked_omega = 0._wp
+  call survey_qnm_band(probe, prepare_probe, evaluate_probe, survey_node_counts, &
+    .false., probe_settings, probe_window, result=refusal, ray_limits=probe_window)
+  call assert_true('local floors certify the real root and both rays after one checked call each', &
+    refusal%status == NEUTRAL_OK .and. size(refusal%roots) == 3 .and. checked_calls == 3 .and. &
+    refusal%floor_evaluations == 15 .and. size(refusal%floor_attempts) == 3)
+  if (size(refusal%roots) == 3 .and. size(refusal%floor_attempts) == 3) then
+    call assert_true('each valid stencil is centred on the exact checked root', all(refusal%floor_attempts%measured) .and. &
+      all(refusal%floor_attempts%ray == [0, 1, -1]) .and. all(refusal%floor_attempts%omega == refusal%roots) .and. &
+      all(checked_omega == refusal%roots))
+    call assert_true('local floor raises the tolerance enough to certify', &
+      all(refusal%estimates > probe_settings%tolerance_min) .and. all(refusal%estimates <= refusal%tolerances) .and. &
+      all(refusal%tolerances == probe_settings%floor_factor*refusal%floor_attempts%value))
+  end if
+
+  probe = 6
+  checked_calls = 0
+  checked_omega = 0._wp
+  call survey_qnm_band(probe, prepare_probe, evaluate_probe, survey_node_counts, .false., probe_settings, probe_window, refusal)
+  call assert_true('failed stencil leaves the window incomplete and records the attempted frequency', &
+    refusal%status == NEUTRAL_BRANCH_LOST .and. size(refusal%roots) == 0 .and. checked_calls == 1 .and. &
+    refusal%floor_evaluations == 1 .and. &
+    size(refusal%floor_attempts) == 1 .and. all(.not. refusal%floor_attempts%measured) .and. &
+    all(refusal%floor_attempts%omega == checked_omega(1)) .and. all(refusal%floors == 0._wp))
+
+  probe = 7
+  probe_settings%spherical_trials = settings%spherical_trials
+  probe_settings%gram_cutoff = 1._wp
+  call survey_qnm_band(probe, prepare_probe, evaluate_probe, survey_node_counts, .false., probe_settings, probe_window, refusal)
+  call assert_true('Gram cutoff admits the second trial at equality', refusal%status == NEUTRAL_OK .and. &
+    all(refusal%selected_set == [5, 0]) .and. refusal%gram_condition == 1._wp .and. refusal%floor_evaluations == 0)
+
+  probe = 8
+  checked_calls = 0
+  checked_omega = 0._wp
+  probe_settings%certification_calls = 2
+  probe_settings%tolerance_min = 1.e-18_wp
+  call survey_qnm_band(probe, prepare_probe, evaluate_probe, survey_node_counts, .false., probe_settings, probe_window, refusal)
+  call assert_true('certification checks a distinct frequency inside the sampling cache tolerance', &
+    refusal%status == NEUTRAL_OK .and. size(refusal%roots) == 1 .and. checked_calls == 2 .and. &
+    checked_omega(1) /= checked_omega(2) .and. all(refusal%roots == checked_omega(2)) .and. &
+    abs(checked_omega(2)-checked_omega(1)) <= probe_settings%cache_ulps*epsilon(1._wp)*abs(checked_omega(2)) .and. &
+    refusal%floor_evaluations == 0)
   call test_summary('qnm_band_survey')
 
 contains
@@ -198,6 +248,7 @@ contains
     allocate(gram(1,1))
     gram = 1._wp
     condition = 1._wp
+    if (probe == 7 .and. orders(1) == 8) condition = 2._wp
     status = NEUTRAL_OK
   end subroutine prepare_probe
 
@@ -211,11 +262,16 @@ contains
     integer, intent(in), optional :: trial_slot
     integer, intent(out), optional :: factorizations
     type(block_row) :: rows(1)
-    complex(wp) :: rhs(2,1)
+    complex(wp) :: rhs(2,1), target
     real(wp) :: delta, residual, rcond
     integer :: n_factorizations
     logical :: singular
 
+    if (probe == 6 .and. present(trial_slot)) then
+      status = NEUTRAL_LINEAR_FAILURE
+      if (present(factorizations)) factorizations = 0
+      return
+    end if
     singular = probe == 2 .and. omega == (1.5_wp, 0._wp)
     delta = 8._wp*epsilon(1._wp)
     if (singular) delta = 0._wp
@@ -236,6 +292,25 @@ contains
     if (status /= NEUTRAL_OK) return
     value = omega-1.5_wp
     if (probe == 4) value = value*(1._wp+value**4)
+    if (probe == 5 .or. probe == 6) then
+      target = (1.5_wp, 0._wp)
+      if (abs(aimag(omega)) > 0.5_wp) target = cmplx(0._wp, sign(1.5_wp, aimag(omega)), wp)
+      value = omega-target
+      if (present(trial_slot) .and. abs(value) < 1.e-12_wp) value = value+6.e-10_wp
+    end if
+    if (probe >= 5 .and. probe /= 7) then
+      if (present(skip_rcond)) then
+        if (.not. skip_rcond) then
+          checked_calls = checked_calls+1
+          if (checked_calls <= size(checked_omega)) checked_omega(checked_calls) = omega
+          if (probe == 8) then
+            value = merge(4._wp*epsilon(1._wp), 0._wp, checked_calls == 1)
+          else
+            value = value+6.e-10_wp
+          end if
+        end if
+      end if
+    end if
     allocate(pencil(1,1))
     pencil(1,1) = value
   end subroutine evaluate_probe
