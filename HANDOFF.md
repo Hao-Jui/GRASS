@@ -1,5 +1,33 @@
 # Development handoff
 
+## 2026-11-21 — Block vs driver on SLy_SRq: cause is the equilibrium convergence tolerance (1e-7 vs 1e-12)
+
+- Cause: `src/theory/rotation_solver_mod.f90:49` sets `convergence_tol =
+  1e-7` for OneModel (the block's path); every 401x8 driver of the QNM
+  lanes ran `shooting = SHOOT_2D`, `FIX2 = 'neutral'`,
+  `neutral_equilibrium_tol = 1e-12` (`:50`).
+- [M] Discriminating run (scratch tree, only `:49` changed to 1e-12,
+  SLy_SRq e_c 2e15, 401x8, OneModel block): F 1820.24, H1 6756.83, H2
+  10266.05, H3 13543.15 Hz plus the pair 4470.18 (+71.2 Hz Im) and 4700.56
+  (-74.0 Hz Im), listed in the separate group; equals the driver roots
+  (1820.2, 6756.6, 10265.7, 13542.7; pair 3.43803, 3.61521). 54.3 s
+  against 46.8 s.
+- [M] Same run at the production 1e-7: F 1845.91, H1 6795.06, H2 10302.40,
+  H3 13508.43 Hz, no pair. Against OscillationTub (1827.03, 6766.7,
+  10273.1, 13521.1): F +1.03 %, H1 +0.42 %, H2 +0.29 %, H3 -0.09 % at 1e-7;
+  -0.37 %, -0.15 %, -0.07 %, +0.16 % at 1e-12. ADM mass differs 3.3e-6
+  relative, areal radius 1.1e-6 between the two backgrounds.
+- Meaning: the block's frequencies on a production-converged model carry
+  an error from the background of the same size as the discretisation
+  error (larger for F here). All 401x8 parity, speed and artefact results
+  of the QNM lanes hold for 1e-12 backgrounds only. The earlier line "the
+  two extra roots did NOT appear" is explained by this, not by the band
+  end. Corrects the risk line of the entry below: the pair does appear in
+  the block once the background is converged.
+- Scope: one model, one EOS; intermediate tolerances and rotating models
+  not run. No code changed. Open (owner): tighten the equilibrium before
+  the block, or state the tolerance dependence.
+
 ## 2026-11-21 — Quasi-radial block: nonrotating roots repeating a node count listed separately; certification + projection lane dispatched
 
 - Owner ruling 2026-11-21: nonrotating roots whose node count repeats an
