@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-20 — speed step 3 landing verified on the merged tree
+
+Dev 2759707, Release build, CI panel, under the suite lock:
+`ctest -R 'qnm|quasiradial'` 12/12 passed in 355.66 s (test_quasiradial_block
+32.62 s, was 39.8 s; test_qnm_band_survey 32.08 s). Scope limit: full suite
+and unoptimised build not run; idle-host 401x8 walls not measured. Worktree
+GRASS.wt/qnm_speed3 kept (rational implementation lane uses it).
+
+
 ## 2026-11-20 — speed step 3 landed (floors on demand); rational-surrogate implementation dispatched
 
 Landing 2759707 (squash of lane commit eab4ec5; record
