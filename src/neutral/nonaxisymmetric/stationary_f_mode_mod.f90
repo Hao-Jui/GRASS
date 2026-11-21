@@ -271,7 +271,10 @@ contains
 
     status = NEUTRAL_BAD_INPUT
     if (any(shape(points) /= shape(moments)) .or. size(points,1) < 3 .or. size(points,2) < 1) return
-    if (.not. ieee_is_finite(Omega) .or. Omega <= 0._wp) return
+    if (.not. ieee_is_finite(Omega) .or. Omega < 0._wp) return
+    if (Omega == 0._wp) then
+      if (.not. all(points(2:size(points,1)-1,:)%static_tide)) return
+    end if
     if (.not. all(ieee_is_finite(moments)) .or. any(moments < 0._wp)) return
     do j = 1, size(points,2)
       do i = 2, size(points,1)-1
@@ -416,8 +419,8 @@ contains
       sqrt(sum(weight*combined_phi**2)), tiny(1._wp))
   end subroutine project_stationary_trials
 
-  subroutine solve_static_tide(i_out, i_match, tied, result, equation_pair, surface_source_weight, full_model)
-    use para_mod, only: SDIV, MDIV, s_pwr, s_gp, r_e, Omega_e, r_ratio, active_theory, THEORY_GR, n_PT, &
+  subroutine solve_static_tide(i_out, i_match, tied, result, equation_pair, full_model)
+    use para_mod, only: SDIV, MDIV, s_pwr, r_e, Omega_e, r_ratio, active_theory, THEORY_GR, n_PT, &
       enthalpy_min, mass, G, C, KAPPA
     use eos_mod, only: pe_at_h, p_at_e_dual
     use ad_mod, only: dual, dual_var
@@ -426,38 +429,27 @@ contains
     logical, intent(in) :: tied
     type(static_tide_result), intent(out) :: result
     integer, intent(in), optional :: equation_pair
-    real(wp), intent(in), optional :: surface_source_weight
     logical, intent(in), optional :: full_model
     type(stationary_point), allocatable :: points(:,:)
     type(dual) :: p_dual
     real(wp), allocatable :: s(:), wm(:), ws(:), identity(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:)
     real(wp), allocatable :: Dt0(:,:), Dtt0(:,:), radial_scale(:), potentials(:,:,:,:), trial_jets(:,:,:,:)
     real(wp), allocatable :: rhs(:,:), h_jets(:,:,:), K_jets(:,:,:), y(:), areal_r(:)
-    real(wp), allocatable :: radial_jets(:,:,:)
+    real(wp), allocatable :: radial_jets(:,:,:), nodal_response(:,:), density_moments(:,:)
     real(wp) :: zero(6), ep, pres, c2, log_h, hh, tt, gscale(4), volume, volume_sum, sn, stellar_mass, radius
-    real(wp) :: sum_eq(4,4), amp, factor, estimated_bytes, source_weight, response
+    real(wp) :: sum_eq(4,4), amp, factor, estimated_bytes, response
     real(wp) :: full_jets(6,6)
     complex(wp) :: equations(4,4), velocity(4)
-    integer :: n_s, n_mu, n, nf, kind, pair, radial_reach, band, status, i, j, k, idx, interior_end, surface_node
+    integer :: n_s, n_mu, n, nf, kind, pair, radial_reach, band, status, i, j, k, idx, interior_end
     logical :: independent_fields
 
     if (active_theory /= THEORY_GR .or. Omega_e /= 0._wp .or. r_ratio /= 1._wp) return
     if (n_PT /= 0 .or. s_pwr /= 1 .or. r_e <= 0._wp) return
     if (SDIV < 9 .or. MDIV < 3 .or. i_out < 9 .or. i_out >= SDIV) return
     if (any(i_match < 4) .or. any(i_match > i_out-3)) return
-    source_weight = 0.5_wp
     independent_fields = .false.
     if (present(full_model)) independent_fields = full_model
     if (independent_fields .and. tied) return
-    if (present(surface_source_weight)) source_weight = surface_source_weight
-    if (.not. ieee_is_finite(source_weight)) return
-    if (source_weight <= 0._wp .or. source_weight > 1._wp) return
-    ! Half weight assumes the surface lies on a radial node.
-    surface_node = minloc(abs(s_gp(:i_out)-0.5_wp),dim=1)
-    if (abs(s_gp(surface_node)-0.5_wp) > 1.e-4_wp*(s_gp(2)-s_gp(1))) then
-      result%message = 'Static tide half weight requires the surface on a radial node'
-      return
-    end if
     pair = 1
     if (present(equation_pair)) pair = equation_pair
     if (pair < 1 .or. pair > 2) return
@@ -478,8 +470,8 @@ contains
     call prepare_stationary_grid(2, n_s, n_mu, s, result, wm, ws, identity, &
       Dr, Drr, Dt, Dtt, Dt0, Dtt0, radial_scale, potentials, radial_reach, band, .true.)
     if (any(result%r(i_match) <= r_e) .or. result%r(n_s) <= r_e) return
-    allocate(points(n_s,n_mu), trial_jets(6,n_s,n_mu,1), result%h(n_s,n_mu), result%K(n_s,n_mu))
-    zero = 0._wp; trial_jets = 0._wp
+    allocate(points(n_s,n_mu), trial_jets(6,n_s,n_mu,1), result%h(n_s,n_mu), result%K(n_s,n_mu), nodal_response(n_s,n_mu))
+    zero = 0._wp; trial_jets = 0._wp; nodal_response = 0._wp
     do j = 1, n_mu
       do i = 2, n_s
         ep = 0._wp; pres = 0._wp; c2 = 0._wp; response = 0._wp
@@ -491,23 +483,24 @@ contains
             c2 = p_dual%der
           end if
         end if
-        ! The aligned endpoint carries the shared one-sided fluid response, even at zero density.
-        if (abs(s(i)-0.5_wp) < 1.e-4_wp*(s(2)-s(1))) then
-          call pe_at_h(enthalpy_min, pres, ep, density_response=response)
-          c2 = 0._wp
-        end if
+        nodal_response(i,j) = response
         call prepare_stationary_point(result%r(i), result%mu(j), potentials(:,:,i,j), 0._wp, 2, ep, pres, &
-          c2, points(i,j), status, static_tide=.true., &
-          surface=abs(s(i)-0.5_wp) < 1.e-4_wp*(s(2)-s(1)), density_response=response)
+          c2, points(i,j), status, static_tide=.true., density_response=response)
         if (status /= NEUTRAL_OK) then
           result%status = status
           return
         end if
-        ! The finite density-response jump has half weight at an aligned surface.
-        if (abs(s(i)-0.5_wp) < 1.e-4_wp*(s(2)-s(1))) &
-          points(i,j)%density_response_weight = source_weight
       end do
     end do
+    ! Spherical equilibrium fixes the surface at s = 1/2 on every ray.
+    call surface_density_moments(s, result%mu, potentials(:,1,:,:), [(0.5_wp,j=1,n_mu)], &
+      nodal_response, density_moments, status)
+    if (status == NEUTRAL_OK) call prepare_stationary_density_response(points, density_moments, 0._wp, status)
+    if (status /= NEUTRAL_OK) then
+      result%status = status
+      result%message = 'Invalid static tide surface density moments'
+      return
+    end if
     call solve_stationary_metric(points, 2, identity, Dr, Drr, Dt, Dtt, radial_reach, trial_jets, kind, &
       1._wp-result%mu**2, rhs, result%band_residual, result%status, result%factorizations, result%rcond)
     if (result%status /= NEUTRAL_OK) return

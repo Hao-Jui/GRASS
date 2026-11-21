@@ -24,8 +24,6 @@ program test_static_tide
   integer :: resolution, n_res, grids(3), i_out, i_match(2), status, i, b
   real(wp) :: nested_y(141,3), nested_r(141), y_minus(3), y_plus(3), vacuum_defect(3)
   logical :: diagnose, independent_fields
-  real(wp) :: source_weight
-  character(len=32) :: source_argument
   character(len=32) :: argument
 
   grids = [201,401,801]; n_res = 2
@@ -45,14 +43,7 @@ program test_static_tide
   end if
   if (len_trim(argument) > 0 .and. trim(argument) /= '801' .and. .not. diagnose .and. .not. independent_fields) &
     error stop 'test_static_tide: invalid finest grid'
-  source_weight = 0.5_wp
-  call get_command_argument(2,source_argument)
-  if (trim(source_argument) == 'surface-average') source_weight = 0.5_wp
-  if (trim(source_argument) == 'surface-full') source_weight = 1._wp
-  if (len_trim(source_argument) > 0 .and. trim(source_argument) /= 'surface-average' .and. &
-      trim(source_argument) /= 'surface-full') &
-    error stop 'test_static_tide: invalid source weight'
-  write(*,'(A,ES24.15)') 'STATIC_SOURCE_WEIGHT ',source_weight
+  if (command_argument_count() > 1) error stop 'test_static_tide: expected at most one argument'
   nan = ieee_value(0._wp,ieee_quiet_nan)
   call match_static_tide_exterior(0._wp,1._wp,1._wp,2._wp,matched,status)
   call assert_true('zero mass refused',status == NEUTRAL_BAD_INPUT)
@@ -98,13 +89,13 @@ program test_static_tide
       SDIV,MDIV,MDIV-1,i_out,i_match,1,epsilon_bar,r_ratio
     write(*,'(A,2ES24.15)') 'STATIC_TOV k2 y: ',tov_k2,tov_y
     if (independent_fields) then
-      call solve_static_tide(i_out,i_match,.false.,tide,surface_source_weight=source_weight,full_model=.true.)
+      call solve_static_tide(i_out,i_match,.false.,tide,full_model=.true.)
     else
-      call solve_static_tide(i_out,i_match,.false.,tide,surface_source_weight=source_weight)
+      call solve_static_tide(i_out,i_match,.false.,tide)
     end if
     write(*,'(A,I0,ES24.15)') 'STATIC_BAND status rcond: ',tide%status,tide%rcond
     if (tide%status == NEUTRAL_LINEAR_FAILURE .and. .not. independent_fields) then
-      call solve_static_tide(i_out,i_match,.false.,tide,equation_pair=2,surface_source_weight=source_weight)
+      call solve_static_tide(i_out,i_match,.false.,tide,equation_pair=2)
       write(*,'(A,I0,ES24.15)') 'STATIC_ALTERNATIVE status rcond: ',tide%status,tide%rcond
     end if
     if (tide%status /= NEUTRAL_OK) error stop 'static tide solve failed'
@@ -126,7 +117,7 @@ program test_static_tide
       call diagnose_static_tide(tide,i_match(2),resolution)
       cycle
     end if
-    call solve_static_tide(i_out,i_match,.true.,tied,surface_source_weight=source_weight)
+    call solve_static_tide(i_out,i_match,.true.,tied)
     if (tied%status /= NEUTRAL_OK) error stop 'tied static solve failed'
     write(*,'(A,I5,3ES24.15)') 'STATIC_TIED SDIV y k2(2): ',SDIV,tied%y_surface,tied%k2
     error(resolution) = abs(tide%k2(1)/k2_ref-1._wp)
@@ -152,15 +143,11 @@ program test_static_tide
     call assert_true('invalid outer node refused',invalid%status == NEUTRAL_BAD_INPUT)
     call solve_static_tide(i_out,[2,i_out],.false.,invalid)
     call assert_true('invalid matching nodes refused',invalid%status == NEUTRAL_BAD_INPUT)
-    call solve_static_tide(i_out,i_match,.false.,invalid,surface_source_weight=0._wp)
-    call assert_true('zero source weight refused',invalid%status == NEUTRAL_BAD_INPUT)
-    call solve_static_tide(i_out,i_match,.false.,invalid,surface_source_weight=nan)
-    call assert_true('NaN source weight refused',invalid%status == NEUTRAL_BAD_INPUT)
     i = (SDIV+1)/2
     saved_surface_s = s_gp(i); s_gp(i) = s_gp(i)+0.25_wp*DS
     call solve_static_tide(i_out,i_match,.false.,invalid)
-    call assert_true('off-node surface refused with message',invalid%status == NEUTRAL_BAD_INPUT .and. &
-      index(invalid%message,'radial node') > 0)
+    call assert_true('nonuniform grid refused with message',invalid%status == NEUTRAL_BAD_INPUT .and. &
+      index(invalid%message,'density moments') > 0)
     s_gp(i) = saved_surface_s
     Omega_e = 1._wp
     call solve_static_tide(i_out,i_match,.false.,invalid)

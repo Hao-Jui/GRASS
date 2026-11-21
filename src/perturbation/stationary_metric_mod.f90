@@ -12,7 +12,6 @@ module stationary_metric_mod
     real(wp) :: g(4,4), gi(4,4), dg(4,4,4), ddg(4,4,4,4)
     real(wp) :: dgi(4,4,4), connection(4,4,4)
     real(wp) :: u(4), uc(4), grad_log_ut(4), e, p, cs2, sigma_ut
-    real(wp) :: density_response_weight = 1._wp
     real(wp) :: density_response = 0._wp
     real(wp) :: mu
     real(wp) :: euler_lu(4,4)
@@ -440,13 +439,16 @@ contains
       end if
       dp = (point%e+point%p)*f
       de = point%density_response*f
-      if (point%static_tide) de = de*point%density_response_weight
       call trace_reversed_stress(point, de, dp, velocity, h, stress)
     end if
     call linearized_ricci(point, h, dh, ddh, ricci)
-    if (.not. point%fluid .and. .not. point%static_tide .and. point%density_response > 0._wp) then
+    if (.not. point%fluid .and. point%density_response > 0._wp) then
       ! A dry endpoint can receive a density moment without a fluid pressure or velocity response.
-      de = point%density_response*(delta_U(1)+0.5_wp*h_uu)
+      if (point%static_tide) then
+        de = point%density_response*(0.5_wp*h_uu)
+      else
+        de = point%density_response*(delta_U(1)+0.5_wp*h_uu)
+      end if
       call trace_reversed_stress(point, de, 0._wp, velocity, h, stress)
     end if
     equations = ricci-8._wp*acos(-1._wp)*stress
