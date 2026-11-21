@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-21 — Owner policy: harvest any reproducible end-to-end speedup; speed thresholds withdrawn
+
+- Owner: a surrogate with a reproducible end-to-end gain, even 10 %, is landed if the existing accuracy,
+  root-completeness and certification gates pass; missing the 60 s goal is not a reason to reject; certification
+  efficiency is a separate objective. "Do not impose an arbitrary 1.3x threshold."
+- Withdrawn: the 1.4x per-band bar of the IL Loewner brief and the 1.3x bar + stop rule of the displacement
+  derivative brief (both briefs amended). Speed criterion now: positive beyond run-to-run scatter, timing repeated
+  >= 3 times on a quiet machine at harvest (dispatcher).
+- Displacement surrogate: implementation parked, not dropped. After the surface-moment landing: resume, repeat
+  the cost split on the updated operator, implement if the gain stays positive and gates pass.
+- IL Loewner lane NOT paused for the surface moments: different code regions (survey engine, form evaluator
+  derivative, adapter vs matter-source weights), gates are same-build base-vs-new. At its harvest: rebase on the
+  landed dev, refresh its pins on the merged operator, repeat the timing there.
+
 ## 2026-11-21 — Surface density moments implemented in a lane: Lorenz F error on SLy_SRq -3.9e-3 -> +6.3e-4 at 401, drift removed; NOT LANDED (one IL bar)
 
 - Lane tree `GRASS.wt/surface_moments` at `f5c8f03` (three commits on `86a47a3`), record there:
