@@ -2,9 +2,9 @@ module stationary_f_mode_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use precision_mod, only: wp
   use neutral_result_mod, only: projected_mode, NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
-  use stationary_metric_mod, only: stationary_point, prepare_stationary_point, stationary_response
+  use stationary_metric_mod, only: stationary_point, prepare_stationary_point, stationary_response, circular_velocity
   use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, &
-    field_jets, solve_band_system, surface_fitted_quadrature, uniform_background_enthalpy
+    field_jets, solve_band_system, surface_fitted_quadrature, surface_density_moments, uniform_background_enthalpy
   use trial_functions_mod, only: make_trial_functions, NONAXISYMMETRIC_TRIAL_BASIS
   use energy_projection_mod, only: project_energy_conservation
   use f_mode_continuation_mod, only: find_projected_mode
@@ -13,7 +13,7 @@ module stationary_f_mode_mod
   public :: physical_mode, solve_stationary_f_mode, write_stationary_f_mode, &
     static_tide_result, solve_static_tide, match_static_tide_exterior, static_tide_exterior_pair, &
     field_jets, solve_band_system, prepare_stationary_grid, surface_fitted_quadrature, &
-    stationary_grid, angular_derivative_matrices
+    stationary_grid, angular_derivative_matrices, prepare_stationary_density_response
 
   type, extends(stationary_grid) :: static_tide_result
     integer :: status = NEUTRAL_BAD_INPUT, equation_pair = 1, factorizations = 0
@@ -64,6 +64,8 @@ contains
     real(wp), allocatable :: trial(:,:,:), trial_jets(:,:,:,:), h_trial(:,:,:), L_trial(:,:,:)
     real(wp), allocatable :: matrix(:,:), factors(:,:), rhs(:,:), row_scale(:), jet_map(:), radial_scale(:)
     real(wp), allocatable :: e(:,:), p(:,:), cs2(:,:), ut(:,:), uphi(:,:), volume(:,:), rootg(:,:)
+    real(wp), allocatable :: nodal_response(:,:), density_moments(:,:), nodes(:,:), node_jets(:,:,:,:), &
+      node_e(:,:), node_p(:,:), node_cs2(:,:), node_volume(:,:), node_response(:,:)
     real(wp), allocatable :: vr(:,:), vtheta(:,:), vphi(:,:), huu(:,:), trace_h(:,:), U(:,:)
     real(wp), allocatable :: hc_jets(:,:,:), L_jets(:,:,:)
     real(wp), allocatable :: norm_error(:,:)
@@ -111,9 +113,9 @@ contains
     estimated_bytes = 8._wp*n*(5*band+2)+6000._wp*np+256._wp*np*nt+24._wp*real(n_s,wp)**2
     if (estimated_bytes > 8._wp*1024._wp**3) return
     allocate(points(n_s,n_mu), e(n_s,n_mu), p(n_s,n_mu), cs2(n_s,n_mu), &
-      ut(n_s,n_mu), uphi(n_s,n_mu), volume(n_s,n_mu), rootg(n_s,n_mu))
+      ut(n_s,n_mu), uphi(n_s,n_mu), volume(n_s,n_mu), rootg(n_s,n_mu), nodal_response(n_s,n_mu))
     e = 0._wp; p = 0._wp; cs2 = 0._wp; ut = 1._wp; uphi = 0._wp; volume = 0._wp
-    rootg = 0._wp; zero = 0._wp; result%support = 0._wp
+    rootg = 0._wp; zero = 0._wp; result%support = 0._wp; nodal_response = 0._wp
     result%message = 'Invalid fluid or metric background'
     do j = 1, n_mu
       sn = sqrt(1._wp-result%mu(j)**2)
@@ -131,6 +133,7 @@ contains
             result%support(i,j) = log_h
           end if
         end if
+        nodal_response(i,j) = response
         call prepare_stationary_point(result%r(i), result%mu(j), q, Omega_e, m_mode, e(i,j), p(i,j), &
           cs2(i,j), points(i,j), status, density_response=response)
         if (status /= NEUTRAL_OK) then
@@ -145,6 +148,15 @@ contains
         volume(i,j) = 2._wp*acos(-1._wp)*rootg(i,j)/sn/radial_scale(i)*ws(i)*wm(j)
       end do
     end do
+    call surface_fitted_quadrature(s, result%mu, wm, potentials, nodes, node_jets, node_e, node_p, node_cs2, &
+      node_volume, density_response=node_response)
+    call surface_density_moments(s, result%mu, potentials(:,1,:,:), nodes(n_s+1,:), nodal_response, density_moments, status)
+    if (status == NEUTRAL_OK) call prepare_stationary_density_response(points, density_moments, Omega_e, status)
+    if (status /= NEUTRAL_OK) then
+      result%status = status
+      result%message = 'Invalid stationary surface density moments'
+      return
+    end if
     call make_trial_functions(m_mode, j_max, k_max, result%r/r_e, result%mu, trial, status)
     if (status /= NEUTRAL_OK) return
     allocate(trial_jets(6,n_s,n_mu,nt))
@@ -188,7 +200,8 @@ contains
     end do
     ! Integrate to the actual surface. E/cs² need not vanish there (N=1),
     ! so zero-padding a global quadrature loses first-order surface terms.
-    call project_stationary_trials(m_mode, k_max, s, result%mu, wm, potentials, trial_jets, h_trial, L_trial, &
+    call project_stationary_trials(m_mode, k_max, s, result%mu, wm, nodes, node_jets, node_e, node_p, node_cs2, &
+      node_volume, node_response, trial_jets, h_trial, L_trial, &
       Dr, Drr, Dt, Dtt, reference_coefficients, min_overlap, result%mode, projected_surface, &
       result%continuity_residual, result%euler_residual)
     result%status = result%mode%status
@@ -249,13 +262,39 @@ contains
     result%status = NEUTRAL_OK
   end subroutine solve_stationary_f_mode
 
-  subroutine project_stationary_trials(m_mode, k_max, s, mu, wm, potentials, trial_jets, h_trial, L_trial, &
+  subroutine prepare_stationary_density_response(points, moments, Omega, status)
+    type(stationary_point), intent(inout) :: points(:,:)
+    real(wp), intent(in) :: moments(:,:), Omega
+    integer, intent(out) :: status
+    real(wp) :: norm_u
+    integer :: i, j
+
+    status = NEUTRAL_BAD_INPUT
+    if (any(shape(points) /= shape(moments)) .or. size(points,1) < 3 .or. size(points,2) < 1) return
+    if (.not. ieee_is_finite(Omega) .or. Omega <= 0._wp) return
+    if (.not. all(ieee_is_finite(moments)) .or. any(moments < 0._wp)) return
+    do j = 1, size(points,2)
+      do i = 2, size(points,1)-1
+        associate (point => points(i,j))
+          point%density_response = moments(i,j)
+          if (point%fluid .or. moments(i,j) == 0._wp) cycle
+          call circular_velocity(point%g, point%dg, Omega, norm_u, point%u, point%uc, point%grad_log_ut)
+          if (.not. ieee_is_finite(norm_u) .or. norm_u <= 0._wp) return
+        end associate
+      end do
+    end do
+    status = NEUTRAL_OK
+  end subroutine prepare_stationary_density_response
+
+  subroutine project_stationary_trials(m_mode, k_max, s, mu, wm, nodes, node_jets, node_e, node_p, node_cs2, &
+      node_volume, node_response, trial_jets, h_trial, L_trial, &
       Dr, Drr, Dt, Dtt, reference_coefficients, min_overlap, mode, surface_residual, continuity_residual, &
       euler_residual)
     use para_mod, only: r_e, Omega_e
     use toolkit_mod, only: interp
     integer, intent(in) :: m_mode, k_max
-    real(wp), intent(in) :: s(:), mu(:), wm(:), potentials(:,:,:,:), trial_jets(:,:,:,:)
+    real(wp), intent(in) :: s(:), mu(:), wm(:), nodes(:,:), node_jets(:,:,:,:), node_e(:,:), node_p(:,:), &
+      node_cs2(:,:), node_volume(:,:), node_response(:,:), trial_jets(:,:,:,:)
     real(wp), intent(in) :: h_trial(:,:,:), L_trial(:,:,:)
     real(wp), intent(in) :: Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:), reference_coefficients(:), min_overlap
     type(projected_mode), intent(out) :: mode
@@ -268,8 +307,6 @@ contains
       surface_trials(:,:,:), surface_rows(:,:), &
       equation_r(:,:), equation_theta(:,:), equation_phi(:,:), &
       combined_r(:), combined_theta(:), combined_phi(:)
-    real(wp), allocatable :: nodes(:,:), node_jets(:,:,:,:), node_e(:,:), node_p(:,:), node_cs2(:,:), &
-      node_volume(:,:), node_response(:,:)
     real(wp) :: q(4,6), hj(6), lj(6), uj(6), x, rr, hh, tt, sn
     real(wp) :: ep, pres, c2, local_euler
     complex(wp) :: equations(4,4), velocity(4)
@@ -292,8 +329,6 @@ contains
       call field_jets(L_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
       L_jets(:,:,:,k) = jets
     end do
-    call surface_fitted_quadrature(s, mu, wm, potentials, nodes, node_jets, node_e, node_p, node_cs2, node_volume, &
-      density_response=node_response)
     do j = 1, nm
       sn = sqrt(1._wp-mu(j)**2)
       do i = 1, ns+1

@@ -444,6 +444,11 @@ contains
       call trace_reversed_stress(point, de, dp, velocity, h, stress)
     end if
     call linearized_ricci(point, h, dh, ddh, ricci)
+    if (.not. point%fluid .and. .not. point%static_tide .and. point%density_response > 0._wp) then
+      ! A dry endpoint can receive a density moment without a fluid pressure or velocity response.
+      de = point%density_response*(delta_U(1)+0.5_wp*h_uu)
+      call trace_reversed_stress(point, de, 0._wp, velocity, h, stress)
+    end if
     equations = ricci-8._wp*acos(-1._wp)*stress
     status = NEUTRAL_OK
   end subroutine stationary_response
