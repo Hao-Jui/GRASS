@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-20 — panel switch `quasi_radial_modes` (owner: "Use panel route; you insert the line"); full suite 53/53 in 527.8 s on the final merged tree
+
+Owner chose a switch over a 44-minute suite. `logical :: quasi_radial_modes`:
+`.true.` inserted by the dispatcher into the owner's local, untracked
+src/para_panel.f90 after `logical :: timing` (one line, with explicit owner
+permission; nothing else changed), `.false.` in tests/CI/para_panel.f90.
+analysis_mod.f90: survey only when `output .and. quasi_radial_modes`, else
+the block prints "unavailable = switched off (quasi_radial_modes)".
+test_quasiradial_block sets it true. Dispatcher [M], Release builds: local
+panel compiles; CI panel full CTest 53/53, 527.80 s (2615.64 s always-on,
+470.98 s before the block); first full-suite run on the merged tree
+(layout + block + switch). CTest timeouts raised by the block lane left as
+they are.
+Notes: the block uses grid [SDIV, 8] (displacement_qnm_mod.f90:130); the
+owner's panel has res = 600 (SDIV 1201), a size at which the block has never
+been run (extrapolated ~4-5 min nonrotating, ~7-8 GB). A panel parameter for
+the block's radial node count is possible (prepare_displacement_qnm accepts
+n_s <= SDIV) and not built.
+Optimisation campaign status: all funded steps landed; 401x8 nonrotating
+443 s -> ~80-91 s, axis 0.80 845 s -> ~232-246 s; 60 s budget not met;
+remaining levers unfunded (floor reuse, no floors for unselected sets,
+projection cost, concurrency).
+
 ## 2026-11-20 — LANDED on dev fd8f2d0: shared perturbation layer + Jacobi m >= 2 trials. DEFECT found: test_displacement_qnm fails in unoptimised builds (Cowling start NaN) since the m=0 Jacobi landing. Quasi-radial block LANDED 015d22a
 
 LAYOUT (Opus lane, commits bacc903..004097a, base be28649; record
