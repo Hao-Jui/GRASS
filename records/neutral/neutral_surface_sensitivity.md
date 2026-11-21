@@ -120,3 +120,13 @@ Crossing at axis 0.9900058144791. The two fitted σ values are +2.88232984021e�
 All timed jobs ran serially under the shared lock and `/usr/bin/time -l`, with zero swaps and a 10 GiB RSS watchdog. Wall excludes lock waits. No loose donor refused. No adapter, static-tide or radial-neutral sensitivity test, new root solve, or additional crossing ran. The m=0 radial reference setup is reused from the fixture.
 
 [Disposable stationary runner](measure/run-stationary-first.sh), [bracket runner](measure/stationary-brackets.py), [disposable m=0 runner](measure/run-axisymmetric-first.sh), [m=0 bracket runner](measure/axisymmetric-bracket.py), [timing launcher](run-locked.sh). The drivers reuse both original fixture paths, the stationary support loop, and the axisymmetric pin loop. No Fortran procedures added and no main-checkout files changed. Checkout HEAD was `977e3ec27ea69aa5ca57789515e08811e0ad9143` at restart and advanced independently to `c3947116f35e8ec937679cc85d9ade743c92794b`.
+
+## M5–M6 · equatorward crossings
+
+Same strict export and fixtures. Checkout HEAD at follow-up was `ac725223b108f2d90ad04a3d948b9ef8bc1264cd`. Each two-sided linear fit uses four donors with the M2 spacing rule. The offsets use the mean side slopes, with $\sigma$ denoting the stationary eigenvalue. M5’s curvature estimate was 7.845e-06 in raw σ. The equivalent offsets extrapolate the local fits beyond the sampled spacing. m=2 beyond accuracy. m=4 beyond accuracy. m=5 beyond accuracy. m=2 5 scouts/4 neutral, m=4 5 scouts/4 neutral, m=5 5 scouts/4 neutral, 41.52 s wall/41.27 s CPU, peak 0.230 GiB, zero swaps. ¹Signed $c_{s,c}^2\Delta\sigma$ and its absolute ratio to 1e−5. [Scout, four-point data, and fit logs](logs/equatorward-results.txt).
+
+| Test, mode | Crossed (ray, node) | Axis ratio | $\sigma_L$ / $\sigma_R$ | Slopes $d\sigma/d$(axis), L / R | $\Delta\sigma$ (fractional) | Scaled jump / bar¹ | Equivalent Δ(axis) / Δ(T/\|W\|) |
+|---|---|---:|---|---|---:|---:|---|
+| M5, m=2 | (3, 194) | 0.7063279567226 | +6.90233403153e-01 / +9.71992464899e-01 | -4.94191864e+02 / -5.00920811e+02 | +2.817590617e-01 (+4.0820838e-01) | +9.834953486e-02 / 9834.95 | +5.662857456e-04 / -1.125078689e-04 |
+| M6, m=4 | (3, 397) | 0.8561646638030 | +2.00161787393e+00 / +2.03899913803e+00 | -5.08588990e+02 / -5.09246724e+02 | +3.738126410e-02 (+1.8675525e-02) | +1.304813380e-02 / 1304.81 | +7.345245133e-05 / -1.790314758e-05 |
+| M6, m=5 | (2, 400) | 0.8935977479665 | -2.81728708286e+00 / -2.77369972302e+00 | -6.75607697e+02 / -6.76622813e+02 | +4.358735984e-02 (+1.5471394e-02) | +1.521440531e-02 / 1521.44 | +6.446735155e-05 / -1.570453998e-05 |

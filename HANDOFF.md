@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-21 — Stationary neutral solver: an equatorward node crossing moves the m = 2 neutral point by 5.7e-4 in axis ratio (1.1e-4 in T/|W|)
+
+- Record `records/neutral/neutral_surface_sensitivity.md`, section "M5-M6" (N=1 K=100 fixtures, strict donors,
+  4-model bracket each, isolated single-ray crossings, sigma = neutral eigenvalue).
+- [M] m = 2, ray 3 node 194 (401x12), axis ratio 0.70633: sigma 0.6902 -> 0.9720 across the crossing (jump +0.282,
+  slopes -494 / -501 per unit axis ratio): equivalent neutral-point shift +5.66e-4 in axis ratio, -1.13e-4 in
+  T/|W| (1.6e-3 relative of T/|W| = 0.0685); 9.8e3 x the solver's 1e-5 bar.
+- [M] m = 4, ray 3 node 397 (801x12): jump +0.0374 = +7.3e-5 axis ratio, -1.8e-5 T/|W|. m = 5, ray 2 node 400:
+  +0.0436 = +6.4e-5, -1.6e-5.
+- This supersedes the reading of the previous entry: the near-polar samples (4e-10, 2e-11) understated it by six
+  orders. The stationary m >= 2 neutral eigenvalue is a sawtooth in the sequence parameter with steps of this
+  size at each equatorward crossing; a neutral point found by root-finding carries that uncertainty, and the
+  401 -> 801 reduction is roughly 8x for these three samples (different m, not a ladder).
+- Cause in code: hard mask with full-weight density response at the last supported node, no cut-cell weight
+  (`src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90:118-135`) — the QNM defect of before `214a538`, larger
+  because the neutral source had no surface weighting at all.
+- Consequence [P]: published/archived neutral points (m = 2, 4, 5 "SF98 gap closed" 2026-11-14) carry an
+  unquantified node-position error of this class; whether the closure verdict survives needs the adapter and a
+  re-run. Adapter to `surface_density_moments` not built; owner decision.
+
 ## 2026-11-21 — Dispatched: solver audit after the surface-moment landing (owner: "Fund audit")
 
 - Owner premise: cut-cell moments are the sound surface quadrature; where a result got worse an opposite-sign
