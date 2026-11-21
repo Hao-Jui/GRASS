@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-21 — Owner goal SDIV < 100; dispatched: radial-error audit
+
+- Owner: "Audit where the radial error lives and we need to go down to SDIV <100 since the main reason to use clever
+  basis is to resolve the solution with much smaller grid" (after my advice against a wholesale multi-domain
+  Chebyshev switch: the grid is uniform in s with finite differences, d01gaf-type weights and a hard surface mask,
+  and a rotating surface cuts any fixed-s domain).
+- Fresh lane (sol high, measurement only), brief `~/.celephais/briefs/brief_radial_error_audit_sol_20261121.md`,
+  worktree `GRASS.wt/radial_audit` at `607776c`, gama fix `6a8248c` applied in scratch, MDIV 41; acceptance read-only.
+  R1 global errors vs SDIV 49 ... 1601 and SDIV needed for 1e-4/1e-5/1e-6; R2 field errors by region (centre,
+  interior, surface band, exterior, tail); R3 region-swap error budget at SDIV 65/97; R4 probes (cut-cell matter
+  moments, centre treatment, quadrature order); R5 Chebyshev representability per domain (N = 8 ... 48) and surface
+  shape Legendre decay. Reading: >= 50 % region at SDIV 97 is the target; <= 1e-8 at <= 40 points per domain on
+  spherical cases justifies a multi-domain prototype.
+
+
 ## 2026-11-21 — Full suite on the Hermite survey landing (default LOEWNER): 57/57
 
 - [M] `git archive` of dev at `5d1e87b` (`092ca49` + default flip), CI panel, Release, 1 thread, serialized: 57/57
