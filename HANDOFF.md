@@ -1,5 +1,38 @@
 # Development handoff
 
+## 2026-11-21 — Constrained l=0 metric closure (external claim): reproduced and attacked; no code change
+
+Lane Codex sol xhigh, scratch only, archive of `62cb587`; record `records/qnm/qnm_l0_closure_repro.md`; brief
+`~/.celephais/briefs/brief_qnm_l0_closure_repro_sol_20261121.md`. The closure ("S1a": h_tr = h_thth = 0, h_rr
+from the (t,r) equation, h_tt by quadrature of (r,r), delta nu(r_e) = 0) replaces the outgoing Lorenz metric solve
+inside the same Galerkin projection on the production 401x21 background, trials (8,0); linear pencil in omega^2.
+- [M] Reproduces: five stable quoted roots to <= 1.65e-8; n_mu 2 and 8 agree to 1e-13. SLy_SRq 401: F
+  1.405204622, H1 5.204613082, H2 7.903235220, H3 10.408739027; 0.46 s against 52 s for the Lorenz path.
+- [M] Real: max |Im w|/|w| 4.8e-16 from the unsymmetrised complex solve. The quoted symmetry (1e-12) is refuted
+  on this background: stiffness asymmetry 3.4e-5 at 401 (1.3e-4 / 8.4e-6 at 201 / 801).
+- [M] Accuracy against OscillationTub, SLy_SRq 401, code-constant conversion: F +2.2e-5, H1 +6.3e-5, H2 +2.7e-4,
+  H3 +9.3e-4. Production Lorenz closure on the same background: -3.7e-3, -1.5e-3, -7e-4, +1.6e-3. H2/H3 errors do
+  not fall with the grid (801: 2.5e-4, 9.0e-4); they fall with trial order ((11,0): 2.4e-4, 7.4e-4). The claimed
+  "0.001 %" holds for F only; the 5e-5 bar on H1 is marginal (fails with the code factor, passes with the archived
+  one). Reference spread from unit conventions is 4.0e-5 (code factor 7.6910240e-4 per Hz vs the rounded
+  7.6913e-4 used in CLAUDE.md and earlier entries).
+- [M] Equilibrium tolerance, SLy_SRq 401: constrained F moves 4.7e-8 between 1e-12 and 1e-7; Lorenz F moves
+  1.46e-2 (1.39995+1.45e-3i -> 1.41970-3.61e-3i). The tolerance sensitivity of the block (entries below) belongs
+  to the Lorenz closure, not to the background.
+- [M] Stable N1_K100 2e15 at 401: constrained F +8.7e-5, production +1.36e-4; overtones equal (3e-5..4e-5). No
+  gain on the polytrope.
+- [M] Unstable N1_K100: constrained +-0.152985668i, production -0.152663752i: 2.1e-3 apart, no independent
+  reference to decide.
+- [M] Wrong variant (lapse term sign flipped) moves F to 4.379: the test is sensitive.
+- [M] Incoming phase conjugates F, H1, H2, H3, E1, E2 exactly (17 digits): the imaginary parts and the pair's
+  imaginary parts are set by the outgoing condition.
+- Not established: the gauge-resonance origin of the extra pair (the vector eigenvalue 3.531184848-0.008466045i
+  reproduces, but on a spectral grid, own TOV background and different outer rows; no production-operator
+  identification); discrete gauge equivalence of the two closures (constrained metric leaves a 9.6e-2 combined
+  Einstein-row residual on the production F vector).
+- Scope: nonrotating only; three models. Nothing implemented. Decision open (owner): adopt the constrained
+  closure for Omega = 0 in the block.
+
 ## 2026-11-21 — Owner funds all IL phases ("fund all; implement them one by one and measure the speedup"); phase 0 dispatched
 
 Phases of `records/qnm/il_algorithm_research_2.md` section 10, in order, one lane at a time, speedup measured at each
