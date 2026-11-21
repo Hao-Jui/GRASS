@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-21 — Landed: static tide on shared surface density moments (`3ea0619`)
+
+- Lane `GRASS.wt/static_tide` (`bdd0d41`, 3 commits on `b312a18`). `solve_static_tide` deposits
+  `surface_density_moments` at s = 1/2 through `prepare_stationary_density_response` (now admits Omega = 0 for static
+  points); dry receivers get `moment * h_uu/2` (`src/perturbation/stationary_metric_mod.f90:446`). Removed: half
+  weight, surface-on-node guard, 2026-11-15 enthalpy clamp, `surface_source_weight` option, `density_response_weight`.
+  Removal supported by unclamped low-compactness runs and a uniform off-node 400-node grid. No functions added.
+- [M] k2 relative error x1e-4, N1_K100 two-amplitude, primary match, old -> new (ref Wolfram TOV + Hinderer):
+  eps 0.0309: 201 +1.2033 -> +1.2749, 401 -4.3537 -> -4.3446, 801 -5.7324 -> -5.7312;
+  eps 0.0636: +0.6488 -> +0.7686, -4.4931 -> -4.4778, -5.7700 -> -5.7679;
+  eps 0.144384: -0.2214 -> -0.0361, -4.9539 -> -4.9303, -6.1309 -> -6.1278;
+  eps 0.24: -0.2702 -> -0.0460, -4.9105 -> -4.8817, -6.0661 -> -6.0623. Orders 2.01-2.03 toward a limit.
+- [M] converged offset (three-grid extrapolation, eps 0.144384): -0.0652 % unchanged. Moments change k2 by ~3e-6
+  relative: the offset is NOT a surface-quadrature effect; still unattributed (open since 2026-11-15).
+- Secondary match eps 0.24 / 401 worsened +5.61e-5 -> +5.90e-5 (reported, not barred). Tied and pair-2 variants move
+  ~2e-7 relative. Pins unchanged; sentinels bitwise (Newtonian m=2, m=0 neutral, displacement survey, 1-D TOV Love);
+  targeted CTests 20/20. Archived 2026-11-15 401 errors differ from the current baseline (tree changed since).
+- SLy_SRq row dropped: two fine 1-D TOV k2 references (`sphere_mod.f90`) differ by 1.03e-5 relative (> 1e-6 cut);
+  no converged table-EOS k2 reference in the tree.
+- Full suite: running.
+
+
 ## 2026-11-21 — Owner ruling: `surrogate` default becomes LOEWNER once Loewner finds the known roots
 
 - Owner: "Set default to Loewner after the known roots can be found by it." Condition = surrogate-fix completeness
