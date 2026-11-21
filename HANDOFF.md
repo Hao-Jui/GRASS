@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-21 — m=0 QNM: the production equilibrium-tolerance sensitivity IS the surface support / surface-cell weight flip (99.999 %)
+
+Appended to `records/qnm/qnm_dirac_monopole.md` ("Production Lorenz route: surface-weight swap"). Production
+pointwise Lorenz route, SLy_SRq e_c 2e15, 401x8, (8,0), outgoing; both controls reproduced to 1e-9.
+- [M] strict donor (1e-12): F 1.399947831144 + 0.001452534528 i (1820.24 Hz). Loose donor (1e-7): 1.419695023033
+  - 0.003605510867 i (1845.91 Hz). Drift 1.4561e-2 complex-relative.
+- [M] hybrid A, loose donor with the strict surface support and density weights: F 1.399948076475 + 0.001452516819 i;
+  drift left 1.76e-7; 99.9988 % removed. Hybrid B, strict donor with the loose support and weights:
+  1.419694795170 - 0.003605499691 i; reproduces 99.9989 % of the move. Both directions pass the 90 % rule.
+- [M] all eight rays: strict surface s = 0.49999999999798, last node 201, weights (1, 0.5); loose
+  s = 0.49999999591066, last node 200, weights (0.500001, 1.999997). Node 201 at s = 0.4999999995.
+- This closes the CAUSE of the tolerance question deferred in `f9fee16` (and the "block vs driver" disagreement of
+  `a76e006`, same two tolerances): it is not the background's accuracy but which side of node (SDIV+1)/2 the
+  fitted surface lands. Code: support `displacement_qnm_mod.f90:227-236`, weights `potential_qnm_mod.f90:1403-1430`
+  via `displacement_qnm_mod.f90:249-250`. No fix designed.
+- [M] comparison of the response to the same flip: Lorenz route 1.46e-2, Dirac monopole 9.9e-5, areal closure
+  4.7e-8 (its drift; it does not use these weights), Cowling-only 3.8e-9. [P] the Lorenz route's ~150x larger
+  response suggests its 0.39 % strict-donor F bias may also be a surface-source error amplified by that route;
+  NOT measured. Neither side is accurate: 1820.24 Hz (-0.37 %) and 1845.91 Hz (+1.03 %) against 1827.03 Hz.
+- Hybrid A needed a one-sided vacuum-limit map at the newly supported node 201 (enthalpy floor); recorded.
+- Scope limit: one model, one grid, nonrotating; IL potential route (same weights) not tested; rotating stars not
+  tested (surface is not grid-aligned there, but per-ray crossings occur along a sequence).
+
 ## 2026-11-21 — m=0 QNM: donor-tolerance drift LOCATED — surface-cell weights of the metric matter source flip when the fitted surface crosses native node 201
 
 Appended to `records/qnm/qnm_dirac_monopole.md` ("Donor-tolerance drift: ingredients"); patch updated. Dirac

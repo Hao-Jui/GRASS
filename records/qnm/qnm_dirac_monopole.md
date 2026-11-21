@@ -208,3 +208,35 @@ The single spatial follow-up used the same loose F vector to contract the two sa
 `solve_dirac_profiles` calls `assemble_qnm_metric_band` and `solve_block_system`. `project_ingredient_source` applies the existing scratch row projection to saved tensors, retaining the production fluid source. `ingredient_root` calls `smallest_qnm_eigenvalue`. The split projection helpers call `displacement_projection_column` and the shared interpolator. The nearest production setup, `prepare_displacement_projection`, bundles metric components into phased helicity maps and cannot isolate these swaps. `compare_source_support` calls `surface_cell_weights` and adds the two-donor reduction. The remaining new helpers orchestrate substitutions, packet I/O and difference norms. [Scratch solve](tree/tests/qnm/dirac_monopole_scratch_mod.f90#L314), [band assembly](tree/src/qnm/qnm_tensor_grid_mod.f90#L279), [block solve](tree/src/perturbation/perturbation_grid_mod.f90#L288), [root solver](tree/src/qnm/qnm_mode_mod.f90#L203), [production projection](tree/src/qnm/quasiradial/displacement_qnm_mod.f90#L432).
 
 One locked Release rebuild at `-j 2` took 35.56 s wall, 45.60 s CPU and 337,559,552 bytes peak RSS. A scratch wrapper intent mismatch required one relink and was corrected before any measurement. The strict and loose runs took 0.46 and 0.30 s wall, with peak RSS 34,111,488 and 44,449,792 bytes. The follow-up took 0.21 s wall without another solve. The updated patch passed forward and reverse checks against the archived export. [Build](logs/ingredient-build.log), [relink](logs/ingredient-relink.log), [patch](dirac_monopole.patch).
+
+## Production Lorenz route: surface-weight swap
+
+**Production drift follows the surface weights.** Swapping native support and weights together removed 99.99879% of the complex drift in A. The reverse swap reproduced 99.99888% by agreement with the loose endpoint and 99.99890% by drift amplitude. Both exceed 90%, so the additional swap was unnecessary.
+
+SLy_SRq at $e_c=2\times10^{15}$, 401×8, trials (8,0), outgoing production pointwise solver. Both controls passed the $10^{-9}$ reproduction bar. The strict relative gap to the quoted reference was $2.321\times10^{-13}$ and the loose gap to the archived full-precision root was zero. The control drift was $1.45610245\times10^{-2}$ complex relative. Each case used the recorded seed for its receiving donor and returned a nodeless root. [Reproduction record](tree/records/qnm/qnm_l0_closure_repro.md#L96), [strict log](logs/production-surface-strict.log), [loose log](logs/production-surface-loose.log).
+
+| Case | Re F | Im F | Relative drift left, complex / Re / Im | Drift removed, complex / Re / Im |
+|---|---:|---:|---:|---:|
+| Strict control | 1.399947831144 | +0.001452534528 | 0 / 0 / 0 | — |
+| Loose control | 1.419695023033 | −0.003605510867 | 1.45610245e-2 / — / — | — |
+| A · loose with strict support and weights | 1.399948076475 | +0.001452516819 | 1.75698810e-7 / 1.75242934e-7 / 1.21918980e-5 | 99.998793% / 99.998758% / 99.999650% |
+| B · strict with loose support and weights | 1.419694795170 | −0.003605499691 | 1.45608649e-2 / 1.41054999e-2 / 3.48221273 | 0.001096% / 0.001154% / 0.000221% |
+
+Relative drift divides the absolute change from strict F by the strict root magnitude or the corresponding strict component magnitude. Removal is the complement of the residual fraction of the control drift, signed componentwise. Reverse endpoint agreement is $1-|F_B-F_{\rm loose}|/|F_{\rm loose}-F_{\rm strict}|$. B reproduced 99.998846% of the real change and 99.999779% of the imaginary change. [A log](logs/production-surface-a.log), [B log](logs/production-surface-b.log).
+
+| QNM ray | Strict fitted $s$ | Strict last node | Strict weights | Loose fitted $s$ | Loose last node | Loose weights |
+|---:|---:|---:|---|---:|---:|---|
+| 1 | 0.49999999999798139 | 201 | (1, 0.5) | 0.49999999591065669 | 200 | (0.500001435736, 1.999997128526) |
+| 2 | 0.49999999999798145 | 201 | (1, 0.5) | 0.49999999591065669 | 200 | (0.500001435736, 1.999997128526) |
+| 3 | 0.49999999999798139 | 201 | (1, 0.5) | 0.49999999591065669 | 200 | (0.500001435736, 1.999997128526) |
+| 4 | 0.49999999999798139 | 201 | (1, 0.5) | 0.49999999591065669 | 200 | (0.500001435736, 1.999997128526) |
+| 5 | 0.49999999999798139 | 201 | (1, 0.5) | 0.49999999591065669 | 200 | (0.500001435736, 1.999997128526) |
+| 6 | 0.49999999999798139 | 201 | (1, 0.5) | 0.49999999591065669 | 200 | (0.500001435736, 1.999997128526) |
+| 7 | 0.49999999999798145 | 201 | (1, 0.5) | 0.49999999591065669 | 200 | (0.500001435736, 1.999997128526) |
+| 8 | 0.49999999999798139 | 201 | (1, 0.5) | 0.49999999591065669 | 200 | (0.500001435736, 1.999997128526) |
+
+Support and both weights were identical across the eight rays for each donor. Strict fitted $s$ differed by up to $5.5511\times10^{-17}$ and loose fitted $s$ agreed exactly. The ray measurements came from setup, before any solve. [Support](tree/src/qnm/quasiradial/displacement_qnm_mod.f90#L227), [weight call](tree/src/qnm/quasiradial/displacement_qnm_mod.f90#L250), [weight calculation](tree/src/qnm/potential/potential_qnm_mod.f90#L1430).
+
+Both hybrids matched native compact and angular nodes exactly. A's initial setup was refused before solving because the loose node 201 was vacuum. A used the next representable log enthalpy above the EOS floor at the eight newly activated points, with the loose metric and enthalpy gradient. The receiving log enthalpy there was $-6.12224\times10^{-9}$ before applying the floor, and the resulting production maps had $n=6.55347\times10^{-89}$ and $c_s^2=8.21730\times10^{-33}$. B deactivated those points and needed no map initialisation. The joint swap tests support and weights together. [Vacuum refusal](logs/production-surface-a-vacuum-refusal.log), [EOS floor](tree/src/core/eos_mod.f90#L479), [map checks](tree/src/neutral/axisymmetric/axisymmetric_fluid_rows_mod.f90#L207).
+
+Only the scratch `production_root` gained the switch and diagnostics. Its wrapper reuses `prepare_point_geometry`, `uniform_background_enthalpy` and `prepare_local_maps` from the nearest production setup body, which only initialises nodes in its own support. The production matter block, RHS and root solver were called directly. One root solve per case used 13.93–16.64 s wall and at most 690,601,984 bytes RSS. The scratch library hash was unchanged. The updated patch passed forward and reverse checks. [Driver](tree/tests/qnm/production_root.f90#L130), [pointwise calls](tree/src/qnm/quasiradial/displacement_qnm_mod.f90#L639), [plan](plan.md), [patch](dirac_monopole.patch).

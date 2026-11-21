@@ -1419,3 +1419,198 @@ new file mode 100644
 +  end subroutine monitor_dirac_eigenvector
 +
 +end module dirac_monopole_scratch_mod
+diff --git a/tests/qnm/production_root.f90 b/tests/qnm/production_root.f90
+new file mode 100644
+index 0000000..10d4bbd
+--- /dev/null
++++ b/tests/qnm/production_root.f90
+@@ -0,0 +1,189 @@
++program production_root
++  use precision_mod, only: wp
++  use para_mod, only: SDIV, MDIV, active_theory, THEORY_GR, model_family, MODEL_NS, solver_type, &
++    angular_collocation, COLLOCATION_LEG, shooting, SHOOT_2D, FIX2, run_task, shoot, output, timing, &
++    disk_present, eos_file, r_ratio, r_e, h_center, e_center, p_center, C, G, KAPPA, KSCALE, &
++    neutral_equilibrium_tol, initialize_theory, mass, enthalpy_min
++  use eos_mod, only: loadEos, p_at_e, h_at_p
++  use grid_mod, only: make_grid, GridTrig
++  use sphere_mod, only: sphere
++  use rotation_solver_mod, only: rotation_solver
++  use neutral_result_mod, only: NEUTRAL_OK
++  use displacement_qnm_mod, only: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, &
++    solve_displacement_qnm
++  use stationary_metric_mod, only: stationary_point, prepare_point_geometry
++  use axisymmetric_fluid_rows_mod, only: prepare_local_maps
++  use perturbation_grid_mod, only: uniform_background_enthalpy
++  implicit none
++
++  type(displacement_qnm_setup) :: setup
++  type(displacement_qnm_result) :: result
++  character(len=512) :: input_name, vector_prefix
++  character(len=512) :: surface_snapshot = '', surface_partner = ''
++  character(len=128) :: equation_of_state = 'SLy_SRq'
++  character(len=8) :: labels(6) = ['F       ', 'H1      ', 'H2      ', 'H3      ', 'E1      ', 'E2      ']
++  integer :: n_mu = 8, j_max = 8, mode_count = 4, mode, unit
++  integer, parameter :: packet_unit = 47
++  real(wp), parameter :: hz_factor = 2._wp*acos(-1._wp)*sqrt(KAPPA)/C
++  real(wp) :: energy = 2.e15_wp, relative_gap
++  complex(wp), parameter :: base_target = (1.399947831144_wp, 0.001452534528_wp)
++  complex(wp), parameter :: loose_target = (1.4196950230325307_wp, -0.0036055108666279184_wp)
++  real(wp), parameter :: f_reference = 1.405192439512_wp
++  real(wp) :: base_error, f_error, imaginary_fraction
++  logical :: incoming = .false., gate = .false., save_vector = .false., failed
++  complex(wp) :: references(6), own_root, partner_root, strict_root, loose_root, archived_root
++  namelist /root_case/ equation_of_state, energy, SDIV, MDIV, n_mu, j_max, neutral_equilibrium_tol, mode_count, &
++    labels, references, incoming, gate, save_vector, surface_snapshot, surface_partner
++
++  call get_command_argument(1, input_name)
++  call get_command_argument(2, vector_prefix)
++  open(newunit=unit, file=trim(input_name), status='old', action='read')
++  read(unit, nml=root_case)
++  close(unit)
++  if (mode_count < 1 .or. mode_count > size(references)) error stop 'invalid mode count'
++  if (len_trim(surface_partner) > 0) then
++    if (len_trim(surface_snapshot) == 0 .or. surface_snapshot == surface_partner) call refuse('invalid surface packets')
++  end if
++  if (len_trim(surface_snapshot) > 0 .and. mode_count /= 1) call refuse('surface swap requires one F seed')
++
++  active_theory = THEORY_GR; model_family = MODEL_NS; solver_type = 'uniform'
++  angular_collocation = COLLOCATION_LEG; run_task = shoot; output = .false.; disk_present = .false.
++  eos_file = equation_of_state
++  call initialize_theory()
++  timing = .false.; shooting = SHOOT_2D; FIX2 = 'neutral'
++  call loadEos
++  call make_grid
++  call GridTrig
++  e_center = energy*C*C*KSCALE; p_center = p_at_e(e_center); h_center = h_at_p(p_center)
++  r_ratio = 1._wp
++  call sphere
++  call rotation_solver
++  write(*,'(A,1X,A,4I5,4ES25.16)') 'BACKGROUND', trim(equation_of_state), SDIV, MDIV, n_mu, j_max, &
++    energy, neutral_equilibrium_tol, r_e, mass*G/(C*C*sqrt(KAPPA))
++  write(*,'(A,4ES25.16)') 'UNITS', C, G, KAPPA, hz_factor
++  call prepare_displacement_qnm(SDIV, n_mu, j_max, 0, setup, coefficient_form=.false.)
++  if (setup%status /= NEUTRAL_OK) error stop 'production setup refused'
++  if (len_trim(surface_snapshot) > 0) call report_surface()
++  if (len_trim(surface_partner) > 0) call swap_surface()
++  failed = .false.
++  do mode = 1, mode_count
++    call solve_displacement_qnm(setup, references(mode)*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp], result, &
++      incoming_phase=incoming)
++    relative_gap = abs(result%omega-references(mode))/abs(references(mode))
++    write(*,'(A,1X,A,2I5,8ES25.16)') 'ROOT', trim(labels(mode)), result%status, result%radial_nodes, &
++      result%omega, relative_gap, abs(result%value), result%reduced_residual, result%band_residual, &
++      result%lorenz_ratio, result%last_step
++    base_error = abs(result%omega-base_target)/abs(base_target)
++    f_error = abs(result%omega-f_reference)/f_reference
++    imaginary_fraction = abs(aimag(result%omega))/max(abs(result%omega), tiny(1._wp))
++    write(*,'(A,1X,A,3I5,7ES25.16)') 'METRICS', trim(labels(mode)), result%status, result%radial_nodes, &
++      result%iterations, result%omega, base_error, f_error, imaginary_fraction, result%omega-base_target
++    if (len_trim(surface_snapshot) > 0 .and. result%status == NEUTRAL_OK) then
++      if (len_trim(surface_partner) > 0) then
++        call report_drift(result%omega, strict_root, loose_root)
++      else
++        archived_root = merge(base_target, loose_target, neutral_equilibrium_tol < 1.e-9_wp)
++        write(*,'(A,1X,ES25.16,1X,L1)') 'CONTROL_ARCHIVE_GAP', abs(result%omega-archived_root)/abs(archived_root), &
++          abs(result%omega-archived_root) <= 1.e-9_wp*abs(archived_root)
++        open(unit=packet_unit, file=surface_snapshot, form='unformatted', access='stream', status='replace')
++        write(packet_unit) result%omega, neutral_equilibrium_tol, SDIV, n_mu
++        write(packet_unit) setup%grid%s, setup%grid%mu, setup%fluid, setup%density_weight
++        close(packet_unit)
++      end if
++    end if
++    if (mode == 1 .and. save_vector .and. result%status == NEUTRAL_OK) then
++      open(newunit=unit, file=trim(vector_prefix), form='unformatted', access='stream', status='replace')
++      write(unit) result%omega, size(result%coefficients), size(result%metric), result%coefficients, result%metric
++      close(unit)
++    end if
++    if (result%status /= NEUTRAL_OK) failed = .true.
++    if (gate .and. (.not. (base_error <= 1.e-9_wp) .or. result%radial_nodes /= 0)) failed = .true.
++  end do
++  if (failed) error stop 'production root gate failed'
++
++contains
++
++  subroutine refuse(message)
++    character(len=*), intent(in) :: message
++
++    write(*,'(A)') message
++    stop 1
++  end subroutine refuse
++
++  subroutine report_surface()
++    integer :: i, j, last(n_mu)
++    real(wp) :: weights(2,n_mu)
++
++    do j = 1, n_mu
++      last(j) = 0
++      do i = 1, SDIV
++        if (setup%fluid(i,j)) last(j) = i
++      end do
++      if (last(j) < 3) call refuse('invalid last supported node')
++      weights(:,j) = setup%density_weight(last(j)-1:last(j),j)
++      write(*,'(A,2I5,3ES25.16)') 'SURFACE_RAY', j, last(j), setup%x(SDIV+1,j), weights(:,j)
++    end do
++    write(*,'(A,2I5,3ES25.16)') 'SURFACE_RAY_SPREAD', minval(last), maxval(last), &
++      maxval(setup%x(SDIV+1,:))-minval(setup%x(SDIV+1,:)), maxval(weights,dim=2)-minval(weights,dim=2)
++  end subroutine report_surface
++
++  subroutine swap_surface()
++    type(stationary_point) :: point
++    real(wp) :: own_tol, partner_tol, s(SDIV), mu(n_mu), weights(SDIV,n_mu), q(4,6), log_h, map_h
++    logical :: fluid(SDIV,n_mu)
++    integer :: i, j, nr, nang, status
++
++    open(unit=packet_unit, file=surface_snapshot, form='unformatted', access='stream', status='old', action='read')
++    read(packet_unit) own_root, own_tol, nr, nang
++    close(packet_unit)
++    if (own_tol /= neutral_equilibrium_tol .or. nr /= SDIV .or. nang /= n_mu) call refuse('recipient packet mismatch')
++    open(unit=packet_unit, file=surface_partner, form='unformatted', access='stream', status='old', action='read')
++    read(packet_unit) partner_root, partner_tol, nr, nang
++    if (partner_tol == own_tol .or. nr /= SDIV .or. nang /= n_mu) call refuse('partner packet mismatch')
++    read(packet_unit) s, mu, fluid, weights
++    close(packet_unit)
++    if (any(s /= setup%grid%s) .or. any(mu /= setup%grid%mu)) call refuse('surface packet misaligned')
++    strict_root = merge(own_root, partner_root, own_tol < partner_tol)
++    loose_root = merge(partner_root, own_root, own_tol < partner_tol)
++
++    ! Only newly active nodes need the recipient's local maps initialised.
++    do j = 1, n_mu
++      do i = 2, SDIV-1
++        if (.not. fluid(i,j) .or. setup%fluid(i,j)) cycle
++        q = setup%grid%potentials(:,:,i,j)
++        call prepare_point_geometry(setup%grid%r(i), mu(j), q, point)
++        log_h = uniform_background_enthalpy(setup%grid%r(i), mu(j), q(:,1))
++        ! The positive-state initializer needs the one-sided limit at a recipient vacuum node.
++        map_h = max(log_h, nearest(enthalpy_min, 1._wp))
++        call prepare_local_maps(point, map_h, setup%maps(i,j), status)
++        if (status /= NEUTRAL_OK) call refuse('recipient surface map refused')
++        write(*,'(A,2I5,5ES25.16)') 'SURFACE_ADDED_MAP', i, j, log_h, enthalpy_min, map_h, &
++          setup%maps(i,j)%n, setup%maps(i,j)%cs2
++      end do
++    end do
++    write(*,'(A,2ES25.16,3I5)') 'SURFACE_SWAP', own_tol, partner_tol, count(fluid .and. .not. setup%fluid), &
++      count(setup%fluid .and. .not. fluid), count(weights /= setup%density_weight)
++    setup%fluid = fluid
++    setup%density_weight = weights
++  end subroutine swap_surface
++
++  subroutine report_drift(root, strict, loose)
++    complex(wp), intent(in) :: root, strict, loose
++    complex(wp) :: drift, remaining
++
++    drift = loose-strict
++    remaining = root-strict
++    write(*,'(A,ES25.16)') 'CONTROL_RELATIVE_MOVE', abs(drift)/abs(strict)
++    if (abs(drift) > 0._wp) then
++      write(*,'(A,4ES25.16)') 'COMPLEX_DRIFT', abs(remaining)/abs(strict), 1._wp-abs(remaining)/abs(drift), &
++        abs(remaining)/abs(drift), 1._wp-abs(root-loose)/abs(drift)
++    end if
++    if (real(strict,wp) /= 0._wp .and. real(drift,wp) /= 0._wp) then
++      write(*,'(A,2ES25.16)') 'REAL_DRIFT', abs(real(remaining,wp)/real(strict,wp)), &
++        1._wp-real(remaining,wp)/real(drift,wp)
++    end if
++    if (aimag(strict) /= 0._wp .and. aimag(drift) /= 0._wp) then
++      write(*,'(A,2ES25.16)') 'IMAG_DRIFT', abs(aimag(remaining)/aimag(strict)), 1._wp-aimag(remaining)/aimag(drift)
++    end if
++  end subroutine report_drift
++end program production_root
