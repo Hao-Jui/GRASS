@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-21 — Equilibrium tolerance scan for the Quasi-radial block (SLy_SRq e_c 2e15, 401x8)
+
+[M] Scratch tree, only `rotation_solver_mod.f90:49` changed, OneModel
+block, 1 thread, loaded host:
+
+| tol | F Hz | H1 Hz | H3 Hz | extra pair | ADM mass | wall s |
+|---|---:|---:|---:|---|---:|---:|
+| 1e-7 | 1845.914423 | 6795.060199 | 13508.42966 | absent | 1.988833132 | 46.8 |
+| 1e-8 | 1820.236006 | 6756.826493 | 13543.15413 | present | 1.988826391 | 55.9 |
+| 1e-9 | 1820.235941 | 6756.826380 | 13543.15387 | present | 1.988826467 | 56.2 |
+| 1e-10 | 1820.235949 | 6756.826379 | 13543.15385 | present | 1.988826475 | 55.6 |
+| 1e-11 | same as 1e-10 to all printed digits | | | present | 1.988826475 | 57.4 |
+| 1e-12 | same as 1e-10 to all printed digits | | | present | 1.988826475 | 54.3 |
+
+- F is within 3.1e-8 relative of the converged value from 1e-8 on; the
+  1.4 % shift sits entirely between 1e-7 and 1e-8. The change is a step,
+  not a smooth trend (one point above it): the 1e-7 exit is taken at a
+  state far from the converged one. Not attributed (candidate: the
+  iteration difference dips below 1e-7 before the relaxation has
+  settled).
+- Scope: one nonrotating model; rotating models and other EOS not run.
+  No code changed.
+
 ## 2026-11-21 — Block vs driver on SLy_SRq: cause is the equilibrium convergence tolerance (1e-7 vs 1e-12)
 
 - Cause: `src/theory/rotation_solver_mod.f90:49` sets `convergence_tol =
