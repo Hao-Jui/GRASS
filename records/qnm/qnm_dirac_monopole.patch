@@ -1,0 +1,907 @@
+diff --git a/src/perturbation/stationary_metric_mod.f90 b/src/perturbation/stationary_metric_mod.f90
+--- a/src/perturbation/stationary_metric_mod.f90
++++ b/src/perturbation/stationary_metric_mod.f90
+@@ -468,37 +468,53 @@
+ 
+   ! With connection_only, only connection_change is computed and ddh is unused.
+   pure subroutine linearized_ricci(point, h, dh, ddh, ricci, connection_change, connection_change_gradient, &
+-      connection_only)
++      connection_only, background_only)
+     type(stationary_point), intent(in) :: point
+     complex(wp), intent(in) :: h(4,4), dh(4,4,4), ddh(4,4,4,4)
+     complex(wp), intent(out) :: ricci(4,4)
+     complex(wp), intent(out), optional :: connection_change(4,4,4), connection_change_gradient(4,4,4,4)
+-    logical, intent(in), optional :: connection_only
++    logical, intent(in), optional :: connection_only, background_only
+     complex(wp) :: change_gi(4,4), dchange_gi(4,4,4), change_connection(4,4,4)
+     complex(wp) :: dchange_connection(4,4,4,4), v, dv
+-    real(wp) :: vg, dvg
++    complex(wp) :: quadratic_connection(4,4,4), metric_first(4,4,4), metric_second(4,4,4,4)
++    real(wp) :: vg, dvg, quadratic_weight
+     integer :: a, b, c, d, k, derivative_count
++    logical :: use_background
+ 
+     derivative_count = 4
+     if (present(connection_only)) then
+       if (connection_only) derivative_count = 0
+     end if
+-    change_gi = -matmul(point%gi, matmul(h, point%gi))
+-    do k = 1, derivative_count
+-      dchange_gi(:,:,k) = -matmul(point%dgi(:,:,k), matmul(h, point%gi))- &
+-        matmul(point%gi, matmul(dh(:,:,k), point%gi))-matmul(point%gi, matmul(h, point%dgi(:,:,k)))
+-    end do
++    use_background = .false.
++    if (present(background_only)) use_background = background_only
++    quadratic_weight = 1._wp
++    if (use_background) then
++      ! The same connection terms give Gamma and dGamma. The two quadratic products coincide.
++      change_gi = point%gi
++      dchange_gi = point%dgi
++      metric_first = 0._wp
++      metric_second = 0._wp
++      quadratic_weight = 0.5_wp
++    else
++      metric_first = dh
++      if (derivative_count > 0) metric_second = ddh
++      change_gi = -matmul(point%gi, matmul(h, point%gi))
++      do k = 1, derivative_count
++        dchange_gi(:,:,k) = -matmul(point%dgi(:,:,k), matmul(h, point%gi))- &
++          matmul(point%gi, matmul(dh(:,:,k), point%gi))-matmul(point%gi, matmul(h, point%dgi(:,:,k)))
++      end do
++    end if
+     change_connection = 0._wp
+     if (derivative_count > 0) dchange_connection = 0._wp
+     do b = 1, 4
+       do c = 1, 4
+         do d = 1, 4
+-          v = dh(d,c,b)+dh(d,b,c)-dh(b,c,d)
++          v = metric_first(d,c,b)+metric_first(d,b,c)-metric_first(b,c,d)
+           vg = point%dg(d,c,b)+point%dg(d,b,c)-point%dg(b,c,d)
+           change_connection(:,b,c) = change_connection(:,b,c)+ &
+             0.5_wp*(point%gi(:,d)*v+change_gi(:,d)*vg)
+           do k = 1, derivative_count
+-            dv = ddh(d,c,b,k)+ddh(d,b,c,k)-ddh(b,c,d,k)
++            dv = metric_second(d,c,b,k)+metric_second(d,b,c,k)-metric_second(b,c,d,k)
+             dvg = point%ddg(d,c,b,k)+point%ddg(d,b,c,k)-point%ddg(b,c,d,k)
+             dchange_connection(:,b,c,k) = dchange_connection(:,b,c,k)+ &
+               0.5_wp*(point%dgi(:,d,k)*v+point%gi(:,d)*dv+dchange_gi(:,d,k)*vg+change_gi(:,d)*dvg)
+@@ -508,15 +524,16 @@
+     end do
+     if (present(connection_change)) connection_change = change_connection
+     if (derivative_count == 0) return
++    quadratic_connection = quadratic_weight*change_connection
+     ricci = 0._wp
+     do a = 1, 4
+       do b = 1, 4
+         do c = 1, 4
+           ricci(a,b) = ricci(a,b)+dchange_connection(c,a,b,c)-dchange_connection(c,a,c,b)
+           do d = 1, 4
+-            ricci(a,b) = ricci(a,b)+change_connection(c,c,d)*point%connection(d,a,b)+ &
+-              point%connection(c,c,d)*change_connection(d,a,b)- &
+-              change_connection(c,b,d)*point%connection(d,a,c)-point%connection(c,b,d)*change_connection(d,a,c)
++            ricci(a,b) = ricci(a,b)+quadratic_connection(c,c,d)*point%connection(d,a,b)+ &
++              point%connection(c,c,d)*quadratic_connection(d,a,b)- &
++              quadratic_connection(c,b,d)*point%connection(d,a,c)-point%connection(c,b,d)*quadratic_connection(d,a,c)
+           end do
+         end do
+       end do
+diff --git a/src/qnm/qnm_mode_mod.f90 b/src/qnm/qnm_mode_mod.f90
+--- a/src/qnm/qnm_mode_mod.f90
++++ b/src/qnm/qnm_mode_mod.f90
+@@ -200,13 +200,14 @@
+   ! Eigenvalue of smallest modulus of the pencil S c = mu G c (zggev), its right eigenvector scaled so that
+   ! its largest component is 1, and isolation = |mu_2|/|mu_1| (huge for one finite eigenvalue).
+   ! Optionally return the corresponding left eigenvector with LAPACK's normalization.
+-  subroutine smallest_qnm_eigenvalue(S, G, value, vector, isolation, status, left_vector)
++  subroutine smallest_qnm_eigenvalue(S, G, value, vector, isolation, status, left_vector, all_values, all_vectors)
+     complex(wp), intent(in) :: S(:,:)
+     real(wp), intent(in) :: G(:,:)
+     complex(wp), intent(out) :: value, vector(:)
+     real(wp), intent(out) :: isolation
+     integer, intent(out) :: status
+     complex(wp), intent(out), optional :: left_vector(:)
++    complex(wp), intent(out), optional :: all_values(:), all_vectors(:,:)
+     complex(wp), allocatable :: a(:,:), b(:,:), alpha(:), beta(:), vl(:,:), vr(:,:), work(:)
+     real(wp), allocatable :: rwork(:), modulus(:)
+     complex(wp) :: unused(1,1)
+@@ -216,9 +217,17 @@
+     nan = ieee_value(1._wp, ieee_quiet_nan)
+     value = cmplx(nan, nan, wp); vector = value; isolation = nan
+     if (present(left_vector)) left_vector = value
++    if (present(all_values)) all_values = value
++    if (present(all_vectors)) all_vectors = value
+     status = NEUTRAL_BAD_INPUT
+     n = size(S,1)
+     if (n == 0 .or. size(S,2) /= n .or. any(shape(G) /= [n, n]) .or. size(vector) /= n) return
++    if (present(all_values)) then
++      if (size(all_values) /= n) return
++    end if
++    if (present(all_vectors)) then
++      if (any(shape(all_vectors) /= [n,n])) return
++    end if
+     if (present(left_vector)) then
+       if (size(left_vector) /= n) return
+     end if
+@@ -238,6 +247,8 @@
+     do i = 1, n
+       if (abs(beta(i)) <= tiny(1._wp)) cycle
+       modulus(i) = abs(alpha(i)/beta(i))
++      if (present(all_values)) all_values(i) = alpha(i)/beta(i)
++      if (present(all_vectors)) all_vectors(:,i) = vr(:,i)/vr(maxloc(abs(vr(:,i)),dim=1),i)
+     end do
+     status = NEUTRAL_DEGENERATE
+     best = minloc(modulus, dim=1)
+diff --git a/src/qnm/qnm_tensor_grid_mod.f90 b/src/qnm/qnm_tensor_grid_mod.f90
+--- a/src/qnm/qnm_tensor_grid_mod.f90
++++ b/src/qnm/qnm_tensor_grid_mod.f90
+@@ -244,18 +244,26 @@
+   ! complex unknown of block b and the last entry is N+1. Block 1 holds the centre values and nodes 2..7 (the
+   ! centre rows and the one-sided rows of nodes 2, 3 reach node 7), then three nodes per block (centred reach 3),
+   ! and the last block the final 7..9 nodes (the outer rows reach node n_s-6).
+-  pure subroutine qnm_radial_blocks(n_s, n_mu, powers, first)
++  pure subroutine qnm_radial_blocks(n_s, n_mu, powers, first, radial_fields)
+     integer, intent(in) :: n_s, n_mu, powers(2,10)
+     integer, allocatable, intent(out) :: first(:)
++    integer, intent(in), optional :: radial_fields
+     integer :: middle, b
+ 
+     middle = max(0, (n_s-14)/3)
+     allocate(first(middle+3))
+     first(1) = 1
+-    do b = 0, middle
+-      first(2+b) = qnm_unknown_index(n_mu, powers, 1, 8+3*b, 1)
+-    end do
+-    first(middle+3) = qnm_unknown_index(n_mu, powers, 10, n_s, n_mu)+1
++    if (present(radial_fields)) then
++      do b = 0, middle
++        first(2+b) = radial_fields*(7+3*b)+1
++      end do
++      first(middle+3) = radial_fields*n_s+1
++    else
++      do b = 0, middle
++        first(2+b) = qnm_unknown_index(n_mu, powers, 1, 8+3*b, 1)
++      end do
++      first(middle+3) = qnm_unknown_index(n_mu, powers, 10, n_s, n_mu)+1
++    end if
+   end subroutine qnm_radial_blocks
+ 
+   ! Real 2N band of the complex system (2x2 blocks [Re,-Im;Im,Re]) in the layout of solve_band_system.
+@@ -269,7 +277,7 @@
+   ! row, and a nonzero entry outside the pattern or a partition not covering the unknowns is refused.
+   ! node_blocks_given: matter_block holds the complete node blocks (vacuum rows included), which are not evaluated.
+   subroutine assemble_qnm_metric_band(grid, lambda, m_mode, mass, powers, matrix, row_scale, band, status, &
+-      reduced_outer_rows, matter_block, incoming_phase, block_first, blocks, node_blocks_given)
++      reduced_outer_rows, matter_block, incoming_phase, block_first, blocks, node_blocks_given, radial_block)
+     type(qnm_grid), intent(inout) :: grid
+     complex(wp), intent(in) :: lambda
+     integer, intent(in) :: m_mode, powers(2,10)
+@@ -283,12 +291,13 @@
+     integer, intent(in), optional :: block_first(:)
+     type(block_row), allocatable, intent(out), optional :: blocks(:)
+     logical, intent(in), optional :: node_blocks_given
++    complex(wp), intent(in), optional :: radial_block(:,:,:,:)
+     type(stationary_point) :: point
+     real(wp), allocatable :: Dt(:,:,:), Dtt(:,:,:), Dt0(:,:), Dtt0(:,:)
+     integer, allocatable :: block_of(:)
+     complex(wp) :: block(10,10,6), transform(6,6), phase_lambda
+     real(wp) :: jet_map(6), same, delta
+-    integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i, nb, b
++    integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i, nb, b, fields
+     logical :: reduced_outer, to_blocks, outside, finite, given
+ 
+     status = NEUTRAL_BAD_INPUT
+@@ -310,12 +319,20 @@
+     given = .false.
+     if (present(node_blocks_given)) given = node_blocks_given
+     if (given .and. .not. present(matter_block)) return
+-    allocate(Dt(n_mu,n_mu,10), Dtt(n_mu,n_mu,10), Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu))
+-    do k = 1, 10
+-      call angular_derivative_matrices(grid, powers(1,k), powers(2,k), Dt0, Dtt0, Dt(:,:,k), Dtt(:,:,k))
+-    end do
+-    n = qnm_unknown_index(n_mu, powers, 10, n_s, n_mu)
+-    band = 2*(10*((reach+1)*n_mu-1)+9)+1
++    if (present(radial_block)) then
++      fields = size(radial_block,1)
++      if (.not. to_blocks .or. fields < 1) return
++      if (any(shape(radial_block) /= [fields, fields, 3, n_s])) return
++      n = fields*n_s
++      band = 2*(fields*(reach+1)-1)+1
++    else
++      allocate(Dt(n_mu,n_mu,10), Dtt(n_mu,n_mu,10), Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu))
++      do k = 1, 10
++        call angular_derivative_matrices(grid, powers(1,k), powers(2,k), Dt0, Dtt0, Dt(:,:,k), Dtt(:,:,k))
++      end do
++      n = qnm_unknown_index(n_mu, powers, 10, n_s, n_mu)
++      band = 2*(10*((reach+1)*n_mu-1)+9)+1
++    end if
+     if (to_blocks) then
+       nb = size(block_first)-1
+       if (nb < 1) return
+@@ -338,62 +355,78 @@
+       allocate(matrix(2*band+1,2*n), row_scale(2*n))
+       matrix = 0._wp; row_scale = 0._wp
+     end if
+-    call outgoing_phase(0._wp, grid%r_e, mass, phase_lambda, transform)
+-    do k = 1, 10
+-      row = qnm_unknown_index(n_mu, powers, k, 1, 1)
+-      if (row == 0) cycle
+-      call add_entry(row, row, transform(2,1))
+-      do jj = 1, n_mu
+-        do ii = 1, min(n_s, reach+1)
+-          col = qnm_unknown_index(n_mu, powers, k, ii, jj)
+-          call add_entry(row, col, cmplx(grid%wm(jj)*grid%Dr(1,ii)/sum(grid%wm), 0._wp, wp))
++    if (present(radial_block)) then
++      ! The caller supplies unphased value, radial derivative and second derivative rows at every node.
++      do i = 1, n_s
++        do ii = max(1, i-reach), min(n_s, i+reach)
++          jet_map(1:3) = [merge(1._wp, 0._wp, i == ii), grid%Dr(i,ii), grid%Drr(i,ii)]
++          do k = 1, fields
++            col = fields*(ii-1)+k
++            do kk = 1, fields
++              row = fields*(i-1)+kk
++              call add_entry(row, col, sum(radial_block(kk,k,:,i)*jet_map(1:3)))
++            end do
++          end do
+         end do
+       end do
+-    end do
+-    last_i = n_s
+-    if (.not. reduced_outer) then
+-      last_i = n_s-1
+-      do j = 1, n_mu
+-        do k = 1, 10
+-          row = qnm_unknown_index(n_mu, powers, k, n_s, j)
+-          do d = 0, 6
+-            call add_entry(row, qnm_unknown_index(n_mu, powers, k, n_s-d, j), &
+-              cmplx(SIXTH_DIFFERENCE(d), 0._wp, wp))
++    else
++      call outgoing_phase(0._wp, grid%r_e, mass, phase_lambda, transform)
++      do k = 1, 10
++        row = qnm_unknown_index(n_mu, powers, k, 1, 1)
++        if (row == 0) cycle
++        call add_entry(row, row, transform(2,1))
++        do jj = 1, n_mu
++          do ii = 1, min(n_s, reach+1)
++            col = qnm_unknown_index(n_mu, powers, k, ii, jj)
++            call add_entry(row, col, cmplx(grid%wm(jj)*grid%Dr(1,ii)/sum(grid%wm), 0._wp, wp))
+           end do
+         end do
+       end do
+-    end if
+-    do i = 2, last_i
+-      do j = 1, n_mu
+-        if (given) then
+-          block = matter_block(:,:,:,i,j)
+-        else
+-          call prepare_point_geometry(grid%r(i), grid%mu(j), grid%potentials(:,:,i,j), point)
+-          call qnm_node_block(point, grid%s(i), grid%r_e, mass, lambda, m_mode, block, status, &
+-            incoming_phase=incoming_phase)
+-          if (status /= NEUTRAL_OK) return
+-          if (present(matter_block)) block = block+matter_block(:,:,:,i,j)
+-        end if
+-        status = NEUTRAL_BAD_INPUT
+-        do jj = 1, n_mu
+-          same = merge(1._wp, 0._wp, jj == j)
+-          do ii = max(1, i-reach), min(n_s, i+reach)
+-            delta = merge(1._wp, 0._wp, ii == i)
+-            do k = 1, 10
+-              col = qnm_unknown_index(n_mu, powers, k, ii, jj)
+-              if (col == 0) cycle
+-              jet_map = [delta*same, grid%Dr(i,ii)*same, delta*Dt(j,jj,k), grid%Drr(i,ii)*same, &
+-                grid%Dr(i,ii)*Dt(j,jj,k), delta*Dtt(j,jj,k)]
+-              if (all(jet_map == 0._wp)) cycle
+-              do kk = 1, 10
+-                row = qnm_unknown_index(n_mu, powers, kk, i, j)
+-                call add_entry(row, col, sum(block(kk,k,:)*jet_map))
++      last_i = n_s
++      if (.not. reduced_outer) then
++        last_i = n_s-1
++        do j = 1, n_mu
++          do k = 1, 10
++            row = qnm_unknown_index(n_mu, powers, k, n_s, j)
++            do d = 0, 6
++              call add_entry(row, qnm_unknown_index(n_mu, powers, k, n_s-d, j), &
++                cmplx(SIXTH_DIFFERENCE(d), 0._wp, wp))
++            end do
++          end do
++        end do
++      end if
++      do i = 2, last_i
++        do j = 1, n_mu
++          if (given) then
++            block = matter_block(:,:,:,i,j)
++          else
++            call prepare_point_geometry(grid%r(i), grid%mu(j), grid%potentials(:,:,i,j), point)
++            call qnm_node_block(point, grid%s(i), grid%r_e, mass, lambda, m_mode, block, status, &
++              incoming_phase=incoming_phase)
++            if (status /= NEUTRAL_OK) return
++            if (present(matter_block)) block = block+matter_block(:,:,:,i,j)
++          end if
++          status = NEUTRAL_BAD_INPUT
++          do jj = 1, n_mu
++            same = merge(1._wp, 0._wp, jj == j)
++            do ii = max(1, i-reach), min(n_s, i+reach)
++              delta = merge(1._wp, 0._wp, ii == i)
++              do k = 1, 10
++                col = qnm_unknown_index(n_mu, powers, k, ii, jj)
++                if (col == 0) cycle
++                jet_map = [delta*same, grid%Dr(i,ii)*same, delta*Dt(j,jj,k), grid%Drr(i,ii)*same, &
++                  grid%Dr(i,ii)*Dt(j,jj,k), delta*Dtt(j,jj,k)]
++                if (all(jet_map == 0._wp)) cycle
++                do kk = 1, 10
++                  row = qnm_unknown_index(n_mu, powers, kk, i, j)
++                  call add_entry(row, col, sum(block(kk,k,:)*jet_map))
++                end do
+               end do
+             end do
+           end do
+         end do
+       end do
+-    end do
++    end if
+     if (to_blocks) then
+       if (outside) return
+       call block_row_scale(blocks, block_first, row_scale, finite)
+diff --git a/src/qnm/quasiradial/displacement_qnm_mod.f90 b/src/qnm/quasiradial/displacement_qnm_mod.f90
+--- a/src/qnm/quasiradial/displacement_qnm_mod.f90
++++ b/src/qnm/quasiradial/displacement_qnm_mod.f90
+@@ -32,6 +32,7 @@
+     solve_displacement_qnm
+   public :: displacement_qnm_survey_state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts
+   public :: survey_displacement_background
++  public :: displacement_grid_point, displacement_quadrature_point, displacement_point, displacement_projection_column
+ 
+   complex(wp), parameter :: ii = (0._wp, 1._wp)
+ 
+diff --git a/tests/qnm/dirac_monopole_cases.f90 b/tests/qnm/dirac_monopole_cases.f90
+new file mode 100644
+--- /dev/null
++++ b/tests/qnm/dirac_monopole_cases.f90
+@@ -0,0 +1,52 @@
++program dirac_monopole_cases
++  use precision_mod, only: wp
++  use para_mod, only: eos_file, C, KSCALE, SDIV, MDIV, e_center, p_center, h_center, r_ratio, &
++    active_theory, THEORY_GR, model_family, MODEL_NS, solver_type, angular_collocation, COLLOCATION_LEG, &
++    shooting, SHOOT_2D, FIX2, run_task, shoot, output, timing, disk_present, neutral_equilibrium_tol, initialize_theory
++  use eos_mod, only: loadEos, p_at_e, h_at_p
++  use grid_mod, only: make_grid, GridTrig
++  use sphere_mod, only: sphere
++  use rotation_solver_mod, only: rotation_solver
++  use displacement_qnm_mod, only: displacement_qnm_setup, prepare_displacement_qnm
++  use neutral_result_mod, only: NEUTRAL_OK
++  use dirac_monopole_scratch_mod, only: require, monitor_lorenz_projections, run_dirac_monopole
++  implicit none
++
++  type(displacement_qnm_setup) :: setup
++  character(len=128) :: model
++  character(len=512) :: input_name, lorenz_vector = ''
++  integer, parameter :: input_unit = 30
++  integer :: radial = 401, angular = 8, trial = 8
++  real(wp) :: energy, equilibrium_tolerance = 1.e-12_wp
++  logical :: lapse_test = .false., trace_test = .false.
++  namelist /dirac_case/ model, radial, angular, trial, energy, equilibrium_tolerance, lorenz_vector, lapse_test, trace_test
++
++  call get_command_argument(1, input_name)
++  open(unit=input_unit, file=trim(input_name), status='old', action='read')
++  read(input_unit, nml=dirac_case)
++  close(input_unit)
++  SDIV = radial; MDIV = 21
++  active_theory = THEORY_GR; model_family = MODEL_NS; solver_type = 'uniform'
++  angular_collocation = COLLOCATION_LEG; run_task = shoot; output = .false.; disk_present = .false.
++  eos_file = trim(model); neutral_equilibrium_tol = equilibrium_tolerance
++  call initialize_theory()
++  timing = .false.; shooting = SHOOT_2D; FIX2 = 'neutral'
++  call loadEos
++  call make_grid
++  call GridTrig
++  e_center = energy*C*C*KSCALE
++  p_center = p_at_e(e_center)
++  h_center = h_at_p(p_center)
++  r_ratio = 1._wp
++  call sphere
++  call rotation_solver
++  call prepare_displacement_qnm(SDIV, angular, trial, 0, setup, coefficient_form=.false.)
++  call require(setup%status == NEUTRAL_OK, 'Displacement QNM setup refused')
++  write(*,'(A,1X,A,4I5,4ES25.16)') 'BACKGROUND', trim(model), SDIV, MDIV, angular, trial, &
++    energy, neutral_equilibrium_tol, setup%grid%r_e, setup%mass
++  if (len_trim(lorenz_vector) > 0) then
++    call monitor_lorenz_projections(setup, trim(lorenz_vector))
++  else
++    call run_dirac_monopole(setup, lapse_test, trace_test)
++  end if
++end program dirac_monopole_cases
+diff --git a/tests/qnm/dirac_monopole_scratch_mod.f90 b/tests/qnm/dirac_monopole_scratch_mod.f90
+new file mode 100644
+--- /dev/null
++++ b/tests/qnm/dirac_monopole_scratch_mod.f90
+@@ -0,0 +1,490 @@
++module dirac_monopole_scratch_mod
++  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
++  use, intrinsic :: iso_fortran_env, only: error_unit
++  use precision_mod, only: wp
++  use neutral_result_mod, only: NEUTRAL_OK
++  use stationary_metric_mod, only: stationary_point, linearized_ricci, prepare_point_geometry
++  use displacement_qnm_mod, only: displacement_qnm_setup, displacement_grid_point, displacement_point, &
++    displacement_quadrature_point, displacement_projection_column
++  use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows, PAIR_FIRST, PAIR_SECOND
++  use qnm_tensor_grid_mod, only: qnm_node_block, outgoing_factor, qnm_radial_blocks, assemble_qnm_metric_band
++  use qnm_mode_mod, only: helicity_field_jets, metric_jets_from_units, smallest_qnm_eigenvalue, sign_changes
++  use perturbation_grid_mod, only: block_row, solve_block_system
++  use axisymmetric_fluid_rows_mod, only: potential_variation_metric
++  use toolkit_mod, only: interp
++  implicit none
++  private
++  public :: require, monitor_lorenz_projections, run_dirac_monopole
++
++  integer, parameter :: HAMILTONIAN = 1, MOMENTUM = 2, LAPSE = 3, SPATIAL_TRACEFREE = 4
++  integer, parameter :: CONFORMAL = 1, SHIFT = 2, LAPSE_FIELD = 3, FIELD_COUNT = 3
++  complex(wp), parameter :: zero = (0._wp,0._wp), one = (1._wp,0._wp), ii = (0._wp,1._wp)
++  real(wp), parameter :: zero_xi(4) = 0._wp
++  complex(wp), parameter :: zero_h(4,4) = zero, zero_dh(4,4,4) = zero, zero_ddh(4,4,4,4) = zero
++  real(wp), parameter :: eight_pi = 8._wp*acos(-1._wp)
++
++contains
++
++  subroutine require(ok, message)
++    logical, intent(in) :: ok
++    character(len=*), intent(in) :: message
++
++    if (ok) return
++    write(error_unit,'(A)') message
++    stop 1
++  end subroutine require
++
++  subroutine monitor_lorenz_projections(setup, vector_path)
++    type(displacement_qnm_setup), intent(inout) :: setup
++    character(len=*), intent(in) :: vector_path
++    complex(wp), allocatable :: coeff(:), metric(:), u_jets(:,:,:,:)
++    complex(wp) :: omega, lambda, chi, raw_block(10,10,6), unit_jets(6,10,10,6), jets(6,10)
++    complex(wp) :: xi(4), h(4,4), stress(4,4), stress_imag(4,4), background(4,4), projected(4)
++    type(stationary_point) :: point
++    real(wp) :: weight, density_weight, scale(4), norm(4), denom(4)
++    integer :: unit, nt, unknowns, i, j, status, nodes
++
++    unit = 31
++    open(unit=unit, file=vector_path, form='unformatted', access='stream', status='old', action='read')
++    read(unit) omega, nt, unknowns
++    call require(nt == setup%nt .and. unknowns > 0, 'Lorenz vector size mismatch')
++    allocate(coeff(nt), metric(unknowns))
++    read(unit) coeff, metric
++    close(unit)
++    lambda = ii*omega
++    call helicity_field_jets(setup%grid, setup%powers, metric, u_jets)
++    norm = 0._wp
++    denom = 0._wp
++    nodes = 0
++    do j = 1, setup%grid%n_mu
++      do i = 2, setup%grid%n_s-1
++        if (.not. in_identity_mask(setup, i, j)) cycle
++        nodes = nodes+1
++        weight = setup%grid%wm(j)*setup%grid%ws(i)
++        call displacement_grid_point(setup, i, j, point, density_weight)
++        call qnm_node_block(point, setup%grid%s(i), setup%grid%r_e, setup%mass, lambda, 0, raw_block, status, &
++          unit_jets=unit_jets, skip_rows=.true.)
++        call require(status == NEUTRAL_OK, 'Lorenz node jets refused')
++        chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, lambda)
++        jets = chi*metric_jets_from_units(unit_jets, u_jets(:,i,j,:))
++        h = tensor_value(jets)
++        xi = matmul(setup%xi(:,i,j,:), coeff)
++        call displacement_point(point, setup%maps(i,j), lambda, real(xi,wp), h, density_weight, status, stress)
++        call require(status == NEUTRAL_OK, 'Lorenz real displacement stress refused')
++        call displacement_point(point, setup%maps(i,j), lambda, aimag(xi), zero_h, density_weight, status, stress_imag)
++        call require(status == NEUTRAL_OK, 'Lorenz imaginary displacement stress refused')
++        stress = stress+ii*stress_imag
++        call linearized_ricci(point, zero_h, zero_dh, zero_ddh, background, background_only=.true.)
++        call project_monopole_rows(point, lambda, jets, stress, background, projected, scale)
++        norm = norm+weight*abs(projected)**2
++        denom = denom+weight*scale**2
++      end do
++    end do
++    call require(nodes == 1400 .and. all(denom(:3) > tiny(1._wp)), 'Lorenz identity mask or normalisation mismatch')
++    write(*,'(A,I6,2ES25.16)') 'IDENTITY_NODES ', nodes, omega
++    write(*,'(A,3ES25.16)') 'LORENZ_RAW_H_M_L ', sqrt(norm(:3)/denom(:3))
++  end subroutine monitor_lorenz_projections
++
++  logical function in_identity_mask(setup, i, j) result(inside)
++    type(displacement_qnm_setup), intent(in) :: setup
++    integer, intent(in) :: i, j
++    real(wp) :: radius
++    radius = setup%grid%r(i)/setup%grid%r_e
++    inside = setup%fluid(i,j) .and. radius > 0.05_wp .and. radius < 0.95_wp
++  end function in_identity_mask
++
++  pure function tensor_value(jets) result(h)
++    complex(wp), intent(in) :: jets(6,10)
++    complex(wp) :: h(4,4)
++    integer :: k, a, b
++
++    do k = 1, 10
++      a = PAIR_FIRST(k)
++      b = PAIR_SECOND(k)
++      h(a,b) = jets(1,k)
++      h(b,a) = h(a,b)
++    end do
++  end function tensor_value
++
++  subroutine project_monopole_rows(point, lambda, jets, stress, background, projected, scale)
++    type(stationary_point), intent(in) :: point
++    complex(wp), intent(in) :: lambda, jets(6,10), stress(4,4), background(4,4)
++    complex(wp), intent(out) :: projected(4)
++    real(wp), intent(out) :: scale(4)
++    complex(wp) :: h(4,4), reduced(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4), gradient(4,4,4)
++    complex(wp) :: dn(4), dinv(3,3), dp(4,4,4), term(4,4,4), matter(4,4)
++    real(wp) :: n(4), lapse0, inv(3,3), p(4,4,4), w(3)
++    integer :: a, k, status
++
++    call evaluate_qnm_metric_rows(point, lambda, 0, jets, reduced, ricci, lorenz, lorenz_gradient, gradient, status)
++    call require(status == NEUTRAL_OK, 'Raw metric rows refused')
++    h = tensor_value(jets)
++    lapse0 = sqrt(-point%g(1,1))
++    n = [1._wp/lapse0, 0._wp, 0._wp, 0._wp]
++    inv = point%gi(2:4,2:4)
++    dn(1) = h(1,1)/(2._wp*lapse0**3)
++    dn(2:4) = -matmul(inv,h(2:4,1))/lapse0
++    dinv = -matmul(inv,matmul(h(2:4,2:4),inv))
++
++    p = 0._wp
++    dp = zero
++    p(:,1,LAPSE) = n*n(1)
++    dp(:,1,LAPSE) = dn*n(1)
++    dp(1,:,LAPSE) = dp(1,:,LAPSE)+n(1)*dn
++    p(:,2,MOMENTUM) = n/sqrt(point%g(2,2))
++    dp(:,2,MOMENTUM) = dn/sqrt(point%g(2,2))-0.5_wp*p(:,2,MOMENTUM)*h(2,2)/point%g(2,2)
++    p(:,:,HAMILTONIAN) = 0.5_wp*p(:,:,LAPSE)
++    dp(:,:,HAMILTONIAN) = 0.5_wp*dp(:,:,LAPSE)
++    p(2:4,2:4,HAMILTONIAN) = 0.5_wp*inv
++    dp(2:4,2:4,HAMILTONIAN) = 0.5_wp*dinv
++    w = [1._wp, -0.5_wp, -0.5_wp]
++    do a = 1, 3
++      p(2:4,a+1,SPATIAL_TRACEFREE) = w(a)*inv(:,a)
++      dp(2:4,a+1,SPATIAL_TRACEFREE) = w(a)*dinv(:,a)
++    end do
++
++    matter = 0.5_wp*(point%e-point%p)*point%g+ &
++      (point%e+point%p)*spread(point%uc,2,4)*spread(point%uc,1,4)
++    do k = 1, 4
++      term(:,:,1) = p(:,:,k)*ricci
++      term(:,:,2) = -eight_pi*p(:,:,k)*stress
++      term(:,:,3) = dp(:,:,k)*background
++      term(:,:,4) = -eight_pi*dp(:,:,k)*matter
++      projected(k) = sum(term)
++      scale(k) = sum(abs(term))
++    end do
++  end subroutine project_monopole_rows
++
++  subroutine run_dirac_monopole(setup, lapse_test, trace_test)
++    type(displacement_qnm_setup), intent(inout) :: setup
++    logical, intent(in) :: lapse_test, trace_test
++    complex(wp), allocatable :: coeff(:,:), rhs(:,:), radial_block(:,:,:,:)
++    complex(wp) :: jets(6,10), h(4,4), background(4,4), stress(4,4), projected(4), k, k_prime
++    complex(wp) :: omega(setup%nt), matrix_terms(setup%nt,setup%nt,4)
++    real(wp), allocatable :: row_scale(:), unused(:,:), profiles(:,:,:)
++    real(wp) :: density_weight, norm(4), defect, radial_jet(FIELD_COUNT,3), outer_radius
++    integer, allocatable :: block_first(:)
++    type(block_row), allocatable :: blocks(:)
++    type(stationary_point) :: point
++    integer :: i, field, jet, trial, n_s, n_mu, nt, first, band, status, factors, fundamental
++    integer :: node_count(setup%nt)
++
++    n_s = setup%grid%n_s
++    n_mu = setup%grid%n_mu
++    nt = setup%nt
++    call require(setup%Omega == 0._wp, 'Dirac monopole requires exact zero rotation')
++    call require(n_s >= 15 .and. nt > 0, 'Dirac monopole grid too small for native radial blocks')
++    allocate(radial_block(FIELD_COUNT,FIELD_COUNT,3,n_s), rhs(FIELD_COUNT*n_s,nt))
++    radial_block = zero
++    rhs = zero
++    radial_block(HAMILTONIAN,CONFORMAL,2,1) = one
++    radial_block(MOMENTUM,SHIFT,1,1) = one
++    radial_block(LAPSE,LAPSE_FIELD,2,1) = one
++    outer_radius = setup%grid%r(n_s)
++    do field = 1, FIELD_COUNT
++      radial_block(field,field,1,n_s) = one
++      radial_block(field,field,2,n_s) = outer_radius/real(merge(2,1,field == SHIFT),wp)
++    end do
++
++    do i = 2, n_s-1
++      if (setup%fluid(i,1)) then
++        call displacement_grid_point(setup, i, 1, point, density_weight)
++      else
++        call prepare_point_geometry(setup%grid%r(i), setup%grid%mu(1), setup%grid%potentials(:,:,i,1), point)
++        point%e = 0._wp
++        point%p = 0._wp
++        point%uc = 0._wp
++      end if
++      call linearized_ricci(point, zero_h, zero_dh, zero_ddh, background, background_only=.true.)
++      do jet = 1, 3
++        do field = 1, FIELD_COUNT
++          radial_jet = 0._wp
++          radial_jet(field,jet) = 1._wp
++          call monopole_metric_jets(point, radial_jet, jets)
++          stress = zero
++          if (setup%fluid(i,1) .and. jet == 1) then
++            h = tensor_value(jets)
++            call displacement_point(point, setup%maps(i,1), zero, zero_xi, h, density_weight, status, stress)
++            call require(status == NEUTRAL_OK, 'Dirac metric-source column refused')
++          end if
++          ! Even rows are static; the odd row is written for b=h_tr/lambda.
++          call project_monopole_rows(point, zero, jets, stress, background, projected, norm)
++          if (field == SHIFT) then
++            call monopole_trace(point, zero, jets, k, k_prime)
++            radial_block(MOMENTUM,field,jet,i) = projected(MOMENTUM) - &
++              (2._wp/3._wp)*k_prime/sqrt(point%g(2,2))
++          else
++            radial_block(HAMILTONIAN,field,jet,i) = projected(HAMILTONIAN)
++            radial_block(LAPSE,field,jet,i) = projected(LAPSE)
++          end if
++        end do
++      end do
++
++      if (.not. setup%fluid(i,1)) cycle
++      first = FIELD_COUNT*(i-1)+1
++      do trial = 1, nt
++        call displacement_point(point, setup%maps(i,1), one, setup%xi(:,i,1,trial), zero_h, density_weight, &
++          status, stress)
++        call require(status == NEUTRAL_OK, 'Dirac displacement-source column refused')
++        call project_monopole_rows(point, one, 0._wp*jets, stress, background, projected, norm)
++        rhs(first:first+FIELD_COUNT-1,trial) = -projected(:FIELD_COUNT)
++      end do
++    end do
++    if (trace_test) call impose_kinematic_trace(setup, radial_block, rhs)
++    call require(all(aimag(radial_block) == 0._wp) .and. all(aimag(rhs) == 0._wp), 'Expected real radial operator')
++    call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first, radial_fields=FIELD_COUNT)
++    call assemble_qnm_metric_band(setup%grid, zero, 0, setup%mass, setup%powers, unused, row_scale, band, status, &
++      block_first=block_first, blocks=blocks, radial_block=radial_block)
++    call require(status == NEUTRAL_OK, 'Dirac radial band assembly refused')
++    call solve_block_system(blocks, block_first, row_scale, rhs, defect, status, factors)
++    call require(status == NEUTRAL_OK .and. factors == 1, 'Dirac radial factorisation failed')
++    call require(all(aimag(rhs) == 0._wp), 'Expected real radial fields')
++    write(*,'(A,2I6,ES25.16)') 'DIRAC_RADIAL ', FIELD_COUNT*n_s, factors, defect
++    allocate(profiles(n_s,FIELD_COUNT,nt), coeff(nt,nt))
++    do field = 1, FIELD_COUNT
++      profiles(:,field,:) = real(rhs(field:FIELD_COUNT*n_s:FIELD_COUNT,:),wp)
++    end do
++
++    call form_dirac_pencil(setup, profiles, matrix_terms)
++    call print_dirac_spectrum(setup, matrix_terms, .false., omega, coeff, node_count, fundamental)
++    call require(fundamental > 0, 'Dirac spectrum has no nodeless mode')
++    if (lapse_test .or. trace_test) then
++      call monitor_dirac_eigenvector(setup, profiles, omega(fundamental), coeff(:,fundamental))
++    end if
++    if (lapse_test) call print_dirac_spectrum(setup, matrix_terms, .true., omega, coeff, node_count, fundamental)
++  end subroutine run_dirac_monopole
++
++
++  subroutine impose_kinematic_trace(setup, radial_block, rhs)
++    type(displacement_qnm_setup), intent(in) :: setup
++    complex(wp), intent(inout) :: radial_block(:,:,:,:), rhs(:,:)
++    real(wp) :: radial_jet(FIELD_COUNT,3)
++    complex(wp) :: jets(6,10), k, k_prime
++    type(stationary_point) :: point
++    integer :: i, field, jet
++
++    radial_block(MOMENTUM,:,:,2:) = zero
++    rhs(MOMENTUM::FIELD_COUNT,:) = zero
++    do i = 2, setup%grid%n_s
++      call prepare_point_geometry(setup%grid%r(i), setup%grid%mu(1), setup%grid%potentials(:,:,i,1), point)
++      do jet = 1, 2
++        do field = 1, FIELD_COUNT
++          radial_jet = 0._wp
++          radial_jet(field,jet) = 1._wp
++          call monopole_metric_jets(point, radial_jet, jets)
++          call monopole_trace(point, one, jets, k, k_prime)
++          radial_block(MOMENTUM,field,jet,i) = k
++        end do
++      end do
++    end do
++    write(*,'(A)') 'TRACE_TEST KINEMATIC_SHIFT'
++  end subroutine impose_kinematic_trace
++
++  subroutine monopole_metric_jets(point, radial, jets)
++    type(stationary_point), intent(in) :: point
++    real(wp), intent(in) :: radial(FIELD_COUNT,3)
++    complex(wp), intent(out) :: jets(6,10)
++    real(wp) :: potentials(4,3), second(4,3)
++    complex(wp) :: h(4,4), dh(4,4,4), ddh(4,4,4,4)
++    integer :: k, a, b
++
++    potentials = 0._wp
++    potentials(1,:) = 0.5_wp*(radial(LAPSE_FIELD,:)+radial(CONFORMAL,:))
++    potentials(2,:) = 0.5_wp*(radial(LAPSE_FIELD,:)-radial(CONFORMAL,:))
++    potentials(3,:) = 0.5_wp*radial(CONFORMAL,:)
++    second = 0._wp
++    second(:,1) = potentials(:,3)
++    potentials(:,3) = 0._wp
++    call potential_variation_metric(point, potentials, h, dh, second, ddh)
++    do k = 1, 10
++      a = PAIR_FIRST(k)
++      b = PAIR_SECOND(k)
++      jets(:,k) = [h(a,b), dh(a,b,2), dh(a,b,3), ddh(a,b,2,2), ddh(a,b,2,3), ddh(a,b,3,3)]
++    end do
++    jets([1,2,4],2) = radial(SHIFT,:)
++  end subroutine monopole_metric_jets
++
++  subroutine monopole_trace(point, lambda, jets, k, k_prime, scale)
++    type(stationary_point), intent(in) :: point
++    complex(wp), intent(in) :: lambda, jets(6,10)
++    complex(wp), intent(out) :: k, k_prime
++    real(wp), intent(out), optional :: scale
++    complex(wp) :: shift_div, shift_div_prime, c, c_prime, dilation
++    real(wp) :: lapse0, lapse_slope, g_rr, log_slope(3), log_curvature(3), measure_slope, measure_curvature
++    integer :: a
++
++    lapse0 = sqrt(-point%g(1,1))
++    lapse_slope = point%dg(1,1,2)/(2._wp*point%g(1,1))
++    g_rr = point%g(2,2)
++    do a = 1, 3
++      log_slope(a) = point%dg(a+1,a+1,2)/point%g(a+1,a+1)
++      log_curvature(a) = point%ddg(a+1,a+1,2,2)/point%g(a+1,a+1)-log_slope(a)**2
++    end do
++    measure_slope = 0.5_wp*sum(log_slope)-log_slope(1)
++    measure_curvature = 0.5_wp*sum(log_curvature)-log_curvature(1)
++    shift_div = (jets(2,2)+measure_slope*jets(1,2))/g_rr
++    shift_div_prime = (jets(4,2)+measure_slope*jets(2,2)+measure_curvature*jets(1,2))/g_rr- &
++      log_slope(1)*shift_div
++    c = jets(1,5)/g_rr
++    c_prime = jets(2,5)/g_rr-log_slope(1)*c
++    dilation = 1.5_wp*lambda*c
++    k = (shift_div-dilation)/lapse0
++    k_prime = (shift_div_prime-1.5_wp*lambda*c_prime)/lapse0-lapse_slope*k
++    if (present(scale)) scale = (abs(shift_div)+abs(dilation))/lapse0
++  end subroutine monopole_trace
++
++  subroutine form_dirac_pencil(setup, profiles, terms)
++    type(displacement_qnm_setup), intent(in) :: setup
++    real(wp), intent(in) :: profiles(:,:,:)
++    complex(wp), intent(out) :: terms(:,:,:)
++    type(stationary_point) :: point
++    complex(wp) :: variation(4,4,3), column(setup%nt)
++    real(wp) :: b_test(setup%nt), dj_test(setup%nt), radius, value(3)
++    integer, parameter :: term_field(3) = [CONFORMAL, LAPSE_FIELD, SHIFT]
++    integer :: i, j, t, field, trial, status, n_s
++
++    terms = zero
++    n_s = setup%grid%n_s
++    do j = 1, setup%grid%n_mu
++      do i = 1, n_s
++        call displacement_quadrature_point(setup, i, j, point, radius)
++        associate(maps => setup%quad_maps(i,j))
++          b_test = -matmul(maps%displacement(1,:), setup%quad_xi(:,i,j,:))/maps%n
++          dj_test = -matmul(maps%displacement(2,:), setup%quad_xi(:,i,j,:))
++        end associate
++        do trial = 1, setup%nt
++          do field = 1, FIELD_COUNT
++            call interp(setup%grid%s, profiles(:,field,trial), n_s, setup%x(i,j), value(field))
++          end do
++          variation = zero
++          do field = 2, 4
++            variation(field,field,CONFORMAL) = value(CONFORMAL)*point%g(field,field)
++          end do
++          variation(1,2,SHIFT) = value(SHIFT)
++          variation(2,1,SHIFT) = value(SHIFT)
++          variation(1,1,LAPSE_FIELD) = value(LAPSE_FIELD)*point%g(1,1)
++          call displacement_projection_column(setup, i, j, point, zero, setup%quad_xi(:,i,j,trial), zero_h, &
++            b_test, dj_test, column, status)
++          call require(status == NEUTRAL_OK, 'Dirac Cowling projection refused')
++          terms(:,trial,1) = terms(:,trial,1)+column
++          do t = 1, size(term_field)
++            field = term_field(t)
++            call displacement_projection_column(setup, i, j, point, merge(one,zero,field == SHIFT), &
++              zero_xi, variation(:,:,field), b_test, dj_test, column, status)
++            call require(status == NEUTRAL_OK, 'Dirac metric projection refused')
++            terms(:,trial,t+1) = terms(:,trial,t+1)+column
++          end do
++        end do
++      end do
++    end do
++  end subroutine form_dirac_pencil
++
++  subroutine print_dirac_spectrum(setup, terms, wrong_lapse, omega, coeff, nodes, fundamental)
++    type(displacement_qnm_setup), intent(in) :: setup
++    complex(wp), intent(in) :: terms(:,:,:)
++    logical, intent(in) :: wrong_lapse
++    complex(wp), intent(out) :: omega(:), coeff(:,:)
++    integer, intent(out) :: nodes(:), fundamental
++    complex(wp) :: stiffness(setup%nt,setup%nt), value, vector(setup%nt), values(setup%nt), profile(setup%grid%n_s)
++    real(wp) :: inertia(setup%nt,setup%nt), isolation, max_leak, physical_leak, amplitude, asym(4)
++    integer :: i, mode, selected, status, extras, finite, printed_reg
++    character(len=2), parameter :: label(4) = ['F ', 'H1','H2','H3']
++
++    call require(all(aimag(terms) == 0._wp), 'Unrounded Dirac pencil has an imaginary entry')
++    stiffness = terms(:,:,1)+terms(:,:,2)+merge(-1._wp,1._wp,wrong_lapse)*terms(:,:,3)
++    inertia = setup%gram+real(terms(:,:,4),wp)
++    call smallest_qnm_eigenvalue(stiffness, inertia, value, vector, isolation, status, all_values=values, &
++      all_vectors=coeff)
++    call require(status == NEUTRAL_OK, 'Dirac QZ failed')
++    finite = 0
++    extras = 0
++    max_leak = 0._wp
++    nodes = -1
++    omega = values
++    do i = 1, setup%nt
++      if (.not. ieee_is_finite(real(values(i),wp)) .or. .not. ieee_is_finite(aimag(values(i)))) cycle
++      finite = finite+1
++      omega(i) = sqrt(values(i))
++      if (real(values(i),wp) < 0._wp .and. aimag(omega(i)) > 0._wp) omega(i) = -omega(i)
++      profile = matmul(setup%quad_xi(1,:,1,:), coeff(:,i))
++      amplitude = maxval(abs(profile))
++      call require(amplitude > tiny(1._wp), 'Dirac QZ returned a zero displacement profile')
++      nodes(i) = sign_changes(real(profile,wp)/amplitude)
++      max_leak = max(max_leak,abs(aimag(omega(i)))/max(abs(omega(i)),tiny(1._wp)))
++      if (real(omega(i),wp) >= 3.15_wp .and. real(omega(i),wp) <= 3.95_wp) extras = extras+1
++      if (.not. wrong_lapse) write(*,'(A,2I5,4ES25.16)') 'EIGEN ', i, nodes(i), omega(i), values(i)
++    end do
++    fundamental = 0
++    printed_reg = 0
++    physical_leak = 0._wp
++    do mode = 0, 3
++      if (.not. any(nodes == mode)) cycle
++      selected = minloc(real(values,wp),dim=1,mask=nodes == mode)
++      if (mode == 0) fundamental = selected
++      physical_leak = max(physical_leak,abs(aimag(omega(selected)))/max(abs(omega(selected)),tiny(1._wp)))
++      printed_reg = printed_reg+1
++      if (.not. wrong_lapse .or. mode == 0) then
++        write(*,'(A,1X,A,2I5,2ES25.16)') merge('WRONG_LAPSE','DIRAC_ROOT ',wrong_lapse), trim(label(mode+1)), &
++          nodes(selected), selected, omega(selected)
++      end if
++    end do
++    if (wrong_lapse) return
++    write(*,'(A,3I5,2ES25.16)') 'DIRAC_SPECTRUM ', finite, printed_reg, extras, physical_leak, max_leak
++    do i = 1, size(asym)
++      asym(i) = sqrt(sum(abs(terms(:,:,i)-transpose(terms(:,:,i)))**2))
++    end do
++    write(*,'(A,6ES25.16)') 'DIRAC_ASYMMETRY ', asym, &
++      sqrt(sum(abs(stiffness-transpose(stiffness))**2)/sum(abs(stiffness)**2)), &
++      sqrt(sum((inertia-transpose(inertia))**2)/sum(inertia**2))
++  end subroutine print_dirac_spectrum
++
++  subroutine monitor_dirac_eigenvector(setup, profiles, omega, coeff)
++    type(displacement_qnm_setup), intent(in) :: setup
++    real(wp), intent(in) :: profiles(:,:,:)
++    complex(wp), intent(in) :: omega, coeff(:)
++    complex(wp) :: fields(setup%grid%n_s,FIELD_COUNT), radial(FIELD_COUNT,3), lambda, xi(4)
++    complex(wp) :: jets(6,10), jets_imag(6,10), h(4,4), stress(4,4), stress_imag(4,4), background(4,4)
++    complex(wp) :: projected(4), k, k_prime
++    type(stationary_point) :: point
++    real(wp) :: weight, density_weight, scale(4), scale_k, norm(5), denom(5)
++    integer :: i, j, field, status, nodes
++
++    lambda = ii*omega
++    do field = 1, FIELD_COUNT
++      fields(:,field) = matmul(profiles(:,field,:),coeff)
++    end do
++    fields(:,SHIFT) = lambda*fields(:,SHIFT)
++    norm = 0._wp
++    denom = 0._wp
++    nodes = 0
++    do j = 1, setup%grid%n_mu
++      do i = 2, setup%grid%n_s-1
++        if (.not. in_identity_mask(setup,i,j)) cycle
++        nodes = nodes+1
++        weight = setup%grid%wm(j)*setup%grid%ws(i)
++        radial(:,1) = fields(i,:)
++        radial(:,2) = matmul(setup%grid%Dr(i,:),fields)
++        radial(:,3) = matmul(setup%grid%Drr(i,:),fields)
++        call displacement_grid_point(setup,i,j,point,density_weight)
++        call monopole_metric_jets(point,real(radial,wp),jets)
++        call monopole_metric_jets(point,aimag(radial),jets_imag)
++        jets = jets+ii*jets_imag
++        h = tensor_value(jets)
++        xi = matmul(setup%xi(:,i,j,:),coeff)
++        call displacement_point(point, setup%maps(i,j), lambda, real(xi,wp), h, density_weight, status, stress)
++        call require(status == NEUTRAL_OK, 'Dirac F real displacement stress refused')
++        call displacement_point(point, setup%maps(i,j), lambda, aimag(xi), zero_h, density_weight, status, stress_imag)
++        call require(status == NEUTRAL_OK, 'Dirac F imaginary displacement stress refused')
++        stress = stress+ii*stress_imag
++        call linearized_ricci(point, zero_h, zero_dh, zero_ddh, background, background_only=.true.)
++        call project_monopole_rows(point,lambda,jets,stress,background,projected,scale)
++        call monopole_trace(point,lambda,jets,k,k_prime,scale_k)
++        norm = norm+weight*[abs(projected)**2,abs(k)**2]
++        denom = denom+weight*[scale**2,scale_k**2]
++      end do
++    end do
++    call require(nodes == 1400 .and. all(denom > tiny(1._wp)), 'Dirac identity mask or normalisation mismatch')
++    write(*,'(A,I6,5ES25.16)') 'DIRAC_RAW_H_M_L_TF_K ', nodes, sqrt(norm/denom)
++  end subroutine monitor_dirac_eigenvector
++
++end module dirac_monopole_scratch_mod

@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-21 — m=0 QNM: Dirac-gauge Omega = 0 monopole prototype — real spectrum, but accurate ONLY when delta K = 0 is imposed as an equation
+
+Record `records/qnm/qnm_dirac_monopole.md`, scratch patch `records/qnm/qnm_dirac_monopole.patch` (not applied).
+SLy_SRq e_c 2e15, 401x8, (8,0), strict donor; three radial fields from the production raw Ricci rows
+(`src/qnm/qnm_metric_rows_mod.f90:44-72`, no interface change), real decay rows, pencil K0 - w^2 (G + M_beta).
+- [M] registered closure (second-order elliptic shift row, delta K terms subtracted but delta K = 0 not enforced):
+  F 1.398014064781, error -5.108e-3 (bar 5e-5, FAIL); Im exactly 0 on all 9 roots (PASS); loose donor (1e-7)
+  F 1.424656642, drift 1.906e-2 (bar 1e-6, FAIL); delta K residual 4.55e-3; no root in [3.15, 3.95]; wrong lapse
+  sign F -> 4.4108. Resolution F error: 201 -2.26e-2, 401 -5.11e-3, 801 -7.1e-4.
+- [M] one diagnostic, same donor and scalar rows: shift from the first-order discrete delta K = 0 relation:
+  F 1.405232849315 (error +2.88e-5), H1 5.204592363 (+5.9e-5), delta K residual 5e-15, lapse row 1.4e-12, unused
+  Einstein row 1.7e-4. Recovers 99.44 % of the F error. Its outer decay and donor-tolerance drift NOT yet measured.
+- [M] on the production Lorenz F vector the raw Hamiltonian / momentum / lapse projections are 1.04e-3 / 1.37e-3 /
+  2.4e-4 (term-relative RMS, 1,400 interior points): the Lorenz solution violates the constraints at 1e-3.
+- Interpretation [P], not established: the unenforced gauge/constraint condition, fed by the background residual,
+  is the common mechanism of the 0.4-0.5 % real bias and the 1e-2 donor-tolerance drift in both the Lorenz route
+  and the unenforced elliptic variant. Falsifier: a kinematic-shift variant that still drifts with donor tolerance.
+- Unstable N1_K100 growth 0.152993023 (registered variant) beside 0.152985668 (areal) and 0.152663752 (Lorenz).
+- Cost: 0.34-0.58 s per case, peak RSS 25-44 MB (production polish 13.9 s, 684 MB).
+- Scope limit: spherical, one interior mask, prototype only; nothing landed. Gates on the kinematic-shift variant
+  are being run next in the same lane.
+
 ## 2026-11-21 — m=0 QNM: step 1 of the unified route dispatched — Omega = 0 monopole in maximal slicing + Dirac gauge (sol xhigh)
 
 Owner chose to go to the rotating unified design directly, first step only. Brief

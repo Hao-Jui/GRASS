@@ -1,0 +1,119 @@
+# Record: Omega = 0 monopole in maximal slicing + Dirac gauge — scratch prototype (sol xhigh, 2026-11-21)
+
+Dispatcher header: scratch-only prototype, no tracked source change; scratch patch stored beside this record as `qnm_dirac_monopole.patch` (not applied). Strict, loose and kinematic-shift result lines checked by the dispatcher against the logs. Relative links point into the session scratch `dirac0/`, which is not kept.
+
+
+- **D1** — The elliptic prototype’s bias follows the raw rows or their discretisation. Replacing only the shift row recovered 99.44% of its F error at fixed donor and raw scalar rows. This locates the prototype’s error in its discrete shift treatment. The cause of the original Lorenz bias remains open.
+- **D2** — The registered closure is ineligible. It missed accuracy and donor-tolerance bars despite returning a real spectrum.
+- **G1 FAIL** — $F=1.398014064781$, $|\Delta F/F_{\rm ref}|=5.10846\times10^{-3}>5\times10^{-5}$.
+- **G2 PASS** — $\max |\Im\omega|/|\omega|=0$ for F–H3 and all 9 finite roots. The bar is $3.55271\times10^{-15}$.
+- **G3 REPORTED** — The unused spatial trace-free Einstein row has term-relative RMS $1.70788\times10^{-4}$ on the 1,400 interior points. The separately measured $\delta K$ residual is $4.54656\times10^{-3}$.
+- **G4 PASS** — Reversing the lapse contribution to the fluid projection moved the nodeless F to $4.410752559838$, a $2.15501$ relative shift versus the $10^{-3}$ bar.
+- **G5 FAIL** — Equilibrium tolerance $10^{-7}$ gave $F=1.424656642105$, a $1.90574\times10^{-2}$ drift versus the $10^{-6}$ bar.
+- **G6 PASS** — 0 roots in $[3.15,3.95]$. No barred result was marginal.
+
+## Background and equations
+
+The nonrotating `SHOOT_2D` donor used `FIX2='neutral'`, strict tolerance $10^{-12}$, and a $401\times21$ equilibrium. The QNM grid was $401\times8$ with trials $(8,0)$. Spherical assignment sets $2\alpha=\gamma-\rho$ and zero dragging. In the stored metric this makes the determinant-normalised spatial metric the flat spherical reference metric and gives $K_{ij}=0$. [Sphere initialisation](tree/src/core/sphere_mod.f90#L77), [spherical integration](tree/src/theory/spin_integration_mod.f90#L402), [spherical copy](tree/src/theory/rotation_solver_mod.f90#L225), [metric components](tree/src/perturbation/stationary_metric_mod.f90#L140).
+
+Let $N=\sqrt{-g_{tt}}$, $\lambda=i\omega$, $h_{tt}=a\,g_{tt}$, $h_{tr}=\lambda b$ and $h_{ij}=c\,\gamma_{ij}$. Define $Q_{ab}=R_{ab}-8\pi S_{ab}$, $S_{ab}=T_{ab}-g_{ab}T/2$, and
+$$
+k=\delta K=\frac{D_i\delta\beta^i-\tfrac32\lambda c}{N},
+\qquad \delta\beta^r=\frac{h_{tr}}{g_{rr}}.
+$$
+The sign convention is $K_{ij}=(\mathcal L_\beta\gamma_{ij}-\partial_t\gamma_{ij})/(2N)$. Set the following three reduced combinations to zero.
+
+| Row | Combination formed from the production raw rows |
+|---|---|
+| Hamiltonian | $\tfrac12\delta(Q_{nn}+\gamma^{ij}Q_{ij})$ |
+| Radial momentum | $(\delta Q_{nr}-\tfrac23\,\partial_r k)/\sqrt{g_{rr}}$, divided by $\lambda$ |
+| Lapse | $\delta Q_{nn}-\lambda k/N$ |
+| Unused row | $\delta(Q^r{}_r-\tfrac12 Q^\theta{}_\theta-\tfrac12 Q^\phi{}_\phi)$ |
+
+The projector is varied with the row. The normal contributes $\delta n^t=h_{tt}/(2N^3)$ and $\delta n^i=-\gamma^{ij}h_{tj}/N$, the spatial inverse contributes $\delta\gamma^{ij}=-h^{ij}$, and the momentum row varies the $g_{rr}^{-1/2}$ factor. The code retains $\delta P\,Q_0$ using the same Ricci contractions for $R_0$. The row routine accepts the monopole jets directly and returns raw $\delta R_{ab}$ before Lorenz-gradient subtraction. [Raw rows](tree/src/qnm/qnm_metric_rows_mod.f90#L44), [displacement matter source](tree/src/qnm/quasiradial/displacement_qnm_mod.f90#L944), [shared curvature](tree/src/perturbation/stationary_metric_mod.f90#L470), [projectors](tree/tests/qnm/dirac_monopole_scratch_mod.f90#L109).
+
+Removing the trace derivatives leaves second-order elliptic radial rows. The scalar rows use static metric columns. The momentum source and $h_{tr}$ share $\lambda$, leaving a real radial matrix for $b$. Production $D_r,D_{rr}$ act on a single spherical ray. At the centre $c'=a'=b=0$. At the outer node $ru'+p u=0$ with $p=1$ for the scalars and $p=2$ for shift. The solve uses unphased jets and real boundary rows. The $1{,}203$-unknown batch used one block factorisation with $3.046\times10^{-13}$ reported solve residual. [Assembly and solve](tree/tests/qnm/dirac_monopole_scratch_mod.f90#L172), [native derivatives](tree/src/qnm/qnm_tensor_grid_mod.f90#L32), [block solver](tree/src/perturbation/perturbation_grid_mod.f90#L288).
+
+The original Gram and quadrature maps enter the affine pencil $K_0-\omega^2(G+M_\beta)$. $K_0$ contains the Cowling, conformal and lapse terms. The odd shift feeds back at $\lambda^2$. Complex `ZGGEV` took the unsymmetrised pencil, with real entries checked before the call. The relative Frobenius antisymmetric parts of stiffness and inertia were $1.46512\times10^{-4}$ and $3.27366\times10^{-6}$. [Projection and pencil](tree/tests/qnm/dirac_monopole_scratch_mod.f90#L336), [production QZ](tree/src/qnm/qnm_mode_mod.f90#L203), [strict log](logs/dirac-strict.log).
+
+## SLy_SRq at $e_c=2\times10^{15}$
+
+The unpatched production F was $1.399947831144323+0.001452534527968i$, a $2.32\times10^{-13}$ relative gap to the registered production value. It is $3.87281\times10^{-3}$ from the same-table F reference. The saved vector drove the raw-row identity. Each residual below is $\sqrt{\sum w\,|{\rm row}|^2/\sum w\,s^2}$ with $w=w_r w_\mu$, $s$ the sum of component magnitudes of $P\delta R,\ -8\pi P\delta S,\ \delta P R_0,\ -8\pi\delta P S_0$, and $s=(|D_i\delta\beta^i|+|\tfrac32\lambda c|)/N$ for $k$. The mask is the 1,400 fluid nodes with $0.05<r/r_e<0.95$ on eight rays. [Base log](logs/base-f.log), [registered mask](tree/records/qnm/qnm_l0_closure_repro.md#L54), [identity log](logs/identity.log).
+
+| F vector | Raw H | Raw radial momentum | Raw lapse | Unused Einstein row | $\delta K$ |
+|---|---:|---:|---:|---:|---:|
+| Saved production Lorenz | 1.03949e-3 | 1.37293e-3 | 2.43742e-4 | — | — |
+| Elliptic prototype | 1.54596e-12 | 9.87140e-6 | 5.96388e-4 | 1.70788e-4 | 4.54656e-3 |
+| First-order shift diagnostic | 1.31270e-12 | 9.94418e-6 | 1.40357e-12 | 1.70555e-4 | 4.97987e-15 |
+
+F uses the exact same-table reference. H1–H3 use the archived OscillationTub frequencies converted by $2\pi\sqrt{\mathrm{KAPPA}}/C=7.6910239597752347\times10^{-4}\ {\rm Hz}^{-1}$. All frequencies below are in GRASS code units. [References and conversion](tree/records/qnm/qnm_l0_closure_repro.md#L69).
+
+| Mode | Nodes | Elliptic prototype | OscillationTub | Signed relative error | Areal scratch |
+|---|---:|---:|---:|---:|---:|
+| F | 0 | 1.398014064781 | 1.405192439512 | −5.10846e-3 | 1.405204621841 |
+| H1 | 1 | 5.196636579798 | 5.204285182861 | −1.46967e-3 | 5.204613081710 |
+| H2 | 2 | 7.902855374261 | 7.901065824117 | +2.26495e-4 | 7.903235220380 |
+| H3 | 3 | 10.410004636168 | 10.399110406252 | +1.04761e-3 | 10.408739027257 |
+
+The two 401-point F errors were comparable on the preregistered $10^{-3}$ scale (strict $5.11\times10^{-3}$, Lorenz $3.87\times10^{-3}$). The single follow-up kept the strict donor, both scalar rows, and the fluid projection fixed and imposed discrete $k=0$ in place of the elliptic shift equation. With $\delta K$ RMS below $10^{-6}$, the announced discriminator was a reduction of at least half the absolute F error. The run returned $F=1.405232849315$, a $2.87575\times10^{-5}$ reference error and 99.44% error reduction. The first-order shift row uses centre regularity as its sole boundary condition. Its exterior decay and donor-tolerance sensitivity remain unverified. [Declared test](plan.md), [trace log](logs/dirac-trace.log).
+
+## Additional cases
+
+| Model | $e_c$ (g cm$^{-3}$) | Radial nodes | F or growth | H1 |
+|---|---:|---:|---:|---:|
+| SLy_SRq strict | $2.0\times10^{15}$ | 201 | 1.373439579665 | — |
+| SLy_SRq strict | $2.0\times10^{15}$ | 801 | 1.404189261104 | — |
+| MPA1_SRq | $1.0\times10^{15}$ | 401 | 2.197638375674 | 5.514657219192 |
+| N1_K100 | $2.0\times10^{15}$ | 401 | 0.725245988772 | 3.573540204303 |
+| N1_K100 unstable | $2.616481053\times10^{15}$ | 401 | 0.152993023358 | — |
+
+For unstable N1_K100 the positive growth rate is $-\Im\omega$, against 0.152985668 (areal) and 0.152663752 (Lorenz). SLy resolution varied the radial count in both donor and QNM grids at fixed angular counts. Each reported case used the elliptic shift row. [Case logs](logs).
+
+## Reproduction and resources
+
+The export used current dev HEAD `cb58665bb4d257a6d846b5712fbc84fe45fc81bd`. The difference from brief HEAD `cbd34b0` is `HANDOFF.md`. Commands ran from the export with `OMP_NUM_THREADS=1`, `VECLIB_MAXIMUM_THREADS=1`, a single lock, a 20-minute cap per command and 10 GiB RSS watchdog. The logs show the exact commands and pre/post swap. Peak measured RSS was 683,687,936 bytes.
+
+```sh
+git archive "$revision" | tar -x -C dirac0/tree
+cd dirac0/tree
+mkdir -p Cont Res
+cp tests/CI/para_panel.f90 src/para_panel.f90
+cp ../../l0repro/tree/eos/{SLy_SRq,MPA1_SRq,neutral_N1_K100}.dat eos/
+shasum -a 256 -c ../logs/eos.sha256
+/bin/zsh ../locked.zsh /bin/zsh -ec 'cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --target grass_lib -j 2'
+/bin/zsh ../locked.zsh /bin/zsh ../link.zsh ../inputs/production_root.f90 ../production_root
+/bin/zsh ../locked.zsh ../production_root ../inputs/base-one.nml ../logs/production-base-F.bin
+git apply ../dirac_monopole.patch
+/bin/zsh ../locked.zsh cmake --build build --target grass_lib -j 2
+/bin/zsh ../locked.zsh /bin/zsh ../link-dirac.zsh
+/bin/zsh ../locked.zsh ../dirac_monopole_cases ../inputs/identity.nml
+/bin/zsh ../locked.zsh ../dirac_monopole_cases ../inputs/dirac-strict.nml
+```
+
+The remaining runs use their named `inputs/dirac-*.nml` files in the same invocation. EOS fixtures matched the archived hashes. The identity link was repaired by matching the grid’s `intent(inout)`. Prototype compilation was repaired by restoring the existing Lorenz centre phase call and common row-scaling guard in the parameterised assembler. Both failures preceded numerical runs. The patch applied to the baseline files, reproduced all six changed files byte-for-byte, and passed reverse-apply checking. [Patch](dirac_monopole.patch), [fixtures](logs/eos.sha256), [harness diagnoses](plan.md).
+
+| Timed command | Wall s | CPU s (user + sys) | Peak RSS bytes |
+|---|---:|---:|---:|
+| Base build | 35.09 | 44.66 | 330088448 |
+| Identity build | 29.84 | 32.31 | 337592320 |
+| Prototype rebuild | 18.69 | 18.35 | 341852160 |
+| Production F and vector | 13.86 | 13.55 | 683687936 |
+| Lorenz row identity | 0.51 | 0.34 | 26935296 |
+| Strict SLy and wrong lapse | 0.48 | 0.38 | 24805376 |
+| Loose SLy | 0.34 | 0.33 | 24690688 |
+| MPA1 | 0.35 | 0.33 | 25116672 |
+| Stable N1 | 0.35 | 0.34 | 24592384 |
+| Unstable N1 | 0.34 | 0.33 | 24592384 |
+| SLy 201 | 0.25 | 0.24 | 16941056 |
+| SLy 801 | 0.58 | 0.57 | 44204032 |
+| First-order shift | 0.74 | 0.36 | 24887296 |
+
+## Reuse and scope
+
+- Search used `rg -n 'potential_variation_metric|assemble_qnm_metric_band|solve_block_system|call zggev|delta_K' src` and the existing raw-row callers. The driver adapts `l0repro/inputs/s1a_cases.f90:36–61` for saved-vector input, case control and the Dirac solve. `prepare_displacement_qnm` supplies the production fields and Gram. The production base driver was reused unchanged.
+- `monitor_lorenz_projections`, `in_identity_mask` and `monitor_dirac_eigenvector` adapt `l0repro/inputs/metric_identity.f90:51–58,94–116,172–210`. That driver binds its mask and norms to coordinate-component monitoring. The new monitors use the same Lorenz reconstruction via `qnm_mode_mod.f90:1682–1725`, and a direct unphased reconstruction for the monopole. Complex displacement stress calls the production real-displacement body twice (`displacement_qnm_mod.f90:944–999`).
+- `tensor_value` unpacks symmetric pair values for the source. The unpacking in `qnm_metric_rows_mod.f90:44–53` is local and also completes spacetime derivatives. `monopole_metric_jets` calls `potential_variation_metric` (`axisymmetric_fluid_rows_mod.f90:102–173`) for diagonal jets and sets the independent $tr$ jet. The nearest pair packer works on outgoing, frame-weighted helicities (`qnm_tensor_grid_mod.f90:215–225`).
+- `project_monopole_rows` implements the varied normal projections, distinct from the stationary Hamiltonian diagnostic at `constraint_mod.f90:58–67`. Its background source uses the two equilibrium terms of $S$. The nearest source routine takes first variations (`stationary_metric_mod.f90:451–467`). Background curvature extends the existing contraction in place. `monopole_trace` and `impose_kinematic_trace` supply the first variation and discrete trace equation, whereas `constraint_mod.f90:58–67` uses background $K_{ij}K^{ij}$.
+- `run_dirac_monopole` supplies the three-field rows to the parameterised `assemble_qnm_metric_band` (`qnm_tensor_grid_mod.f90:279–471`) and calls `solve_block_system` (`perturbation_grid_mod.f90:288–431`). The earlier `s1a_cases.f90:152–167` integrates a first-order areal lapse and is specific to that scalar equation.
+- `form_dirac_pencil` reuses `interp` (`toolkit_mod.f90:188–221`) and the production weak projection (`displacement_qnm_mod.f90:432–449,715–719`) with three separately projected metric responses. `print_dirac_spectrum` uses the existing QZ body for all eigenpairs and `sign_changes` for node counts. The nearest node-counting body consumes one polished vector (`displacement_qnm_mod.f90:816–828`). `require` is a scratch driver assertion.
+- Validation covers one interior mask and the listed spherical cases. The unused row is far below the proposed $\mathcal O(10^{-1})$ field-level blocker, with exterior, surface and rotating checks still open. Production landing and symbolic dispatch were outside the completed experiment. The checkout gained no edits, branch, worktree or commit.
