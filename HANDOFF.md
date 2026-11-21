@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-21 — Gama product weights: G1-G3 pass in the lane; MDIV dependence of rotating equilibria collapses
+
+- Lane `GRASS.wt/gamma_weight` at `9e7d3e7` (fix `6a8248c`: `spin_workspace_mod.f90`, `spectral_hub_mod.f90`,
+  `toolkit_mod.f90`, test in `tests/unit/test_spectral.f90`). Record `records/core/gamma_product_weights.md` (lane tree).
+- [M] G1 per-column weights vs Beta moments / all columns: worst 7.2e-15 / 7.9e-15 at MDIV 41-101 (LEG and CHEB); old
+  rule missed the constant moment by 1.96e-7 .. 1.08e-5.
+- [M] G2 spherical N1_K100 vs fine 1-D TOV, SDIV-extrapolated dM / dR (ppm), old -> new: MDIV 41 +2.053 -> -0.284 /
+  +0.565 -> +0.049; 61 +0.417 -> -0.284 / +0.203 -> +0.049; 81 +0.0135 -> -0.284; 101 -0.131 -> -0.284. Now
+  MDIV-independent; the -0.284 / +0.049 ppm residual is radial.
+- [M] G3 rotating N1_K100, spread over MDIV 41/61/81/101 (ppm), old -> new: axis 0.99 SDIV 401 Omega 617.6 -> 0.38, J 588.9
+  -> 0.39, T/|W| 1231 -> 0.76, M 18.4 -> 0.004; axis 0.80 SDIV 801 Omega 18.1 -> 1.2, J 6.2 -> 1.0, T/|W| 36.1 -> 3.9, R_e
+  0.185 -> 0.533 (the only one of 20 comparisons that grew). The gama weight drove most of the MDIV sensitivity of
+  near-spherical rotating equilibria at fixed axis ratio.
+- G4 (re-pin wave incl. physical fixtures to MDIV >= 41, full suite, ~10-13 min) waits for the QNM MDIV-41 landing.
+  Tide CI plan: SDIV 201/401 by default, 801 opt-in (40 rays: 2.9 s / 0.54 GiB at 401, 4.5 s / 1.08 GiB at 801).
+
+
 ## 2026-11-21 — Gama product weights accepted with rulings; executing
 
 - Weights: per-column W_jn = int_0^1 sin((2n-1)theta) l_j(mu) dmu (exact for S of degree <= MDIV-1 for every n),
