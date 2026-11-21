@@ -1,5 +1,11 @@
 # Development handoff
 
+## 2026-11-21 — Merged-tree verification of 5bfc755 (affine projection + single matter block)
+
+[M] `git archive 5bfc755`, CI panel, Release, 1 thread: full suite 53/53 passed, 480.65 s (496.70 s before the
+landing, both loaded host). Scope: committed tree; the uncommitted `miscellaneous_mod.f90` / `AGENTS.md` edits in
+the checkout are not in it.
+
 ## 2026-11-21 — m=0 survey: matter block once + precomputed affine RHS/projection landed; certification reuse dropped
 
 Lane Codex sol high, brief `~/.celephais/briefs/brief_qnm_cert_projection_sol_20261121.md`, record
