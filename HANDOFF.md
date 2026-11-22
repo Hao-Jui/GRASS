@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-22 — R2 stage-II identities, batch3 (dispatcher run): R2-R5 pass; R1 count check False (harness suspected)
+
+- [M] `run.zsh batch3` in `GRASS.wt/rd_wolfram`: 26 s, peak 236 MiB, no kernel left.
+- R2 (constraint and gauge symbol rank 8 on nonphysical amplitudes for radial, angular, generic and static covectors;
+  auxiliaries injective; exactly two null TT polarisations; old tangential momenta leave a free radial shift), R3 (W5
+  polar and axial shears each violate an imposed Dirac row for both signs; h_r-phi survives; restoring the old rows
+  readmits W5), R4 (spherical limit, delta omega_1 = 0 path, centre regularity, reciprocal quadrupole feedback
+  nonzero), R5 (Killing currents, weighted L_gamma identity, W4 off-shell witness, flat exterior ranks 4/2/7/3, signed
+  flux, controls): all True.
+- R1: Dirac rows, TT seeds, trace recovery, pointwise determinant True; radial orders print {8, 4, 14, 6} as in the
+  record; `R1_harmonics_and_counts` False after `Part::pkspec1` errors (index `j` used as a part spec): harness
+  suspected, unverified; lane diagnosing in a v2 copy. R5 also prints a true-infinity mass-column radial shift of 3/4,
+  the limitation the lane reported separately; its meaning for the boundary statement is being written up.
+
 ## 2026-11-21 — Dispatched (owner: "Fund revision"): one IL surface package revision, unified phase form
 
 - Same Opus lane and worktree (`GRASS.wt/il_surface`), continuation 3 of `brief_il_surface_package_opus_20261121.md`.
