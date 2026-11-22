@@ -1,5 +1,35 @@
 # Development handoff
 
+## 2026-11-22 — LANDED (owner: "Land stage I"): rotating Dirac stage I, R1 closure (f7292c6); L2 launched
+
+- [M] Squash of `GRASS.wt/rd_stage1` 49184fc..3535d4b onto e775996. Omega = 0 five-field vs single-ray roots N1 5.69e-13,
+  SLy 2.00e-13; parity 7.1e-15; block residual <= 7.3e-13; 1.68-1.73 s per solve at 401 x 8. No production routing.
+- [M] Recorded missed, by the owner's ruling: zero-spin intercept 4.610e-6 (bar 1e-6); radial-momentum slope 1.18e-3
+  (slow ladder), 1.615 / 1.203 (fast ladder; bar 1.8-2.2). No assertion or bar was edited: `dirac_qnm_spectrum.nml`
+  still exits 1 on both. The new CTest uses `dirac_qnm_five_field.nml` (0.998, 0.80), which runs every other assertion
+  (19 passed) and cannot evaluate those two.
+- [M] Harvest defect found and fixed before landing: changed signatures of `qnm_radial_blocks` and
+  `assemble_qnm_metric_band` altered the machine code of untouched `potential_qnm_mod` and moved the IL Loewner surveys
+  in their last digits (both binaries deterministic). Fixed-shape wrappers restore identical caller code; 24 rows,
+  30 of 31 outputs bitwise, the other only 16 -> 14 assertions (two retired refusals). Lesson: compare caller object
+  code whenever a shared signature changes.
+- Corrections to the diagnosis entries below. (i) The round-1 and slow-ladder runs already used the field-change
+  tolerance 1e-12 (`FIX2='neutral'`), not 1e-7; round 1's "leading candidate" was therefore moot. (ii) The axis-1 jump
+  has a concrete untested candidate at `src/theory/rotation_solver_mod.f90:106`: exact sphericity calls
+  `impose_rigid_rotation`, any other axis `update_alpha_potential`.
+- `GRASS.wt/rd_stage1` stays while the near-sphere session reads it. L2 (Opus) starts read-only in
+  `GRASS.wt/rd_stage2` at f7292c6, brief `brief_rotdirac_stage2_opus_20261122.md`.
+
+## 2026-11-22 — Correction: the "Non-radial modes" block does not list every IL root of the star
+
+- Owner saw two roots per node pair. Trials (8,1) span l = |m|+2k, k = 0, 1 (`trial_functions_mod.f90:20,85`): for
+  m = 2 the l = 2 and l = 4 families of the equatorially symmetric sector. The node pair counts radial sign changes on
+  two rays (`potential_qnm_mod.f90:520-545`) and cannot separate l. N1 confirms the assignment: second (0,0) 3232.41 Hz
+  and second (1,1) 6315.65 Hz vs OscillationTub l = 4 f 3232.26 and p1 6315.38 Hz.
+- "Every IL root to 15 kHz" (dispatcher wording, earlier entries and the scope question) was wrong: l >= 6 and the
+  equatorially antisymmetric sector are absent; the list is every root of that trial space in the band. An l column is
+  an open owner decision. At Omega = 0 m = +2 and -2 are degenerate and print identically.
+
 ## 2026-11-22 — LANDED (owner request): "Non-radial modes" block from the IL solver on the final model (1396017, fix 7fbfb0c)
 
 - Switch `non_radial_modes` (CI panel .false.; owner's local panel .true., added at harvest). IL survey for m = +2 and
