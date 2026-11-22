@@ -145,8 +145,9 @@ Kept: no. 1 (K[g_QI] = 0), no. 7 (frozen boundary symbol), no. 11 (Ω² quadrupo
 - The current Lorenz CI pin at axis 0.95 is 1411.79 Hz (tests/reference/test_quasiradial_block_rotating.ref).
 
 ## Owner ruling on the root list (2026-11-21)
-- Option B: all band roots are kept for rotating stars (est. 110-140 s at axis 0.80 / 401, over the 60 s target; the
-  survey-driven variant ~85 s is the first cost lever). Option A is not adopted.
+- Option B: all band roots are kept for rotating stars (est. 110-140 s at axis 0.80 / 401). The 60 s target stands:
+  the implementation must reach it by optimisation (survey-driven selection that still returns every root, factor
+  reuse, cheaper assembly), never by dropping roots. Option A is not adopted.
 
 ## Errata from the Wolfram lane's acceptance (2026-11-21, dispatcher)
 - W2 holds only in the spherical, nonrotating limit (omega = 0 and gamma - rho = 2 alpha); with radial potentials alone
