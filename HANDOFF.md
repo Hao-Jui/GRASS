@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-21 — Recommendation (unmeasured beyond Omega = 0): where Dirac gauge should replace Lorenz
+
+- m = 0, Omega = 0: yes (landing lane running). Measured: real spectrum (l = 0 does not radiate, so the pencil is real),
+  perturbation part 21-30x below Lorenz, drift 1e-7, 0.3-0.6 s.
+- m = 0, Omega > 0: yes as the next target, staged as in `records/qnm/qnm_unified_tt_design.md` (conservative real
+  Dirac solve, then one forced outgoing TT solve per mode for Im ~ Omega^4), after the gauge map of the maximal but
+  non-Dirac equilibrium and the 12 Wolfram identities. Removes the Omega -> 0+ jump (~4.6e-4 on SLy). Decisive check:
+  N1_K100 Omega_e 0.077 / 0.122 / 0.172, where Lorenz Im/Re (6.4, 4.7, 2.9e-6) falls with spin, opposite to Omega^4.
+- IL (m /= 0): not now. Its measured errors are not gauge-caused: Re is background-limited (perturbation part
+  -3.5e-6 at 401), Im is the node-evaluated surface stress (lead L1, 9.7e-4 of Im). Radiation is essential at l >= 2,
+  so Dirac loses the real-pencil advantage there. Revisit once rotating m = 0 Dirac works (same elliptic rows + TT
+  part; IL is then the m /= 0 case of the same code).
+
 ## 2026-11-21 — Dispatched (owner: "Adopt Dirac + knob", "fund the Decisive first test"): three lanes
 
 - Dirac Omega = 0 m = 0 landing: Opus, brief `~/.celephais/briefs/brief_dirac_m0_landing_opus_20261121.md`,
