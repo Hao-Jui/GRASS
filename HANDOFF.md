@@ -1,5 +1,26 @@
 # Development handoff
 
+## 2026-11-21 — Design note (unmeasured): fixing the centre discretisation; Jacobi only if a mode-space closure fails
+
+- Equilibrium centre: the Green part is already solved in principle by product (exact power-weight) panels —
+  Wolfram centre order 6 for d = 3, 4, 5, kernel orders >= 3.8 (`records/core/green_split_product.md`). No Jacobi
+  domain needed there (the Green solve is already per angular mode). Landing it alone changes nothing measurable
+  (equilibrium is second order everywhere through split + surface); it goes in with surface-aware panels later.
+- Perturbation centre (the real defect: Lorenz peak at node 2, order 1.01): rays mix angular modes, so regularity is
+  imposed only as one shared centre value for zero-power helicity components plus an angular-averaged radial
+  derivative row (`src/qnm/qnm_tensor_grid_mod.f90:341-352`); nodes 2-3 use parity-blind one-sided 7-point stencils
+  (`src/core/ope_eq_mod.f90:244-249,258-263`), and so do the background jets. Inferred mechanism (same as the gama /
+  omega Green centre): local defect times the operator's 1/r, 1/r^2 factors; consistent with the nine-point stencil
+  making the peak 1.47x worse.
+- Ranked fix: (1) mode-space regular rows inside block 1 (which already holds the centre and nodes 2..7,
+  `qnm_tensor_grid_mod.f90:243-246`): per angular mode, rows exact for r^l x (even polynomial) at nodes 2-3 and
+  per-mode centre conditions, same for the background jets — the leading terms of the Jacobi expansion, no interface,
+  block structure and cost unchanged; (2) a Jacobi centre domain per mode only if (1) fails — exact regularity but
+  interface rows, per-mode bases, and no gain past the sixth-order FD outside; (3) per-ray parity ghosts: invalid
+  (parity is per mode).
+- Decisive first test (proposed): residual of the operator's centre rows on exact regular fields r^l g(r^2) per mode
+  at 201 / 401 / 801 (no eigen-solve), native vs mode-space rows; then the Lorenz-ratio ladder on the fixed root.
+
 ## 2026-11-21 — Dispatched (owner: "Re-run Dirac gates"): Dirac Omega = 0 monopole gates on current dev
 
 - Continuation 7 of the Dirac lane (sol xhigh, session of `brief_qnm_dirac_monopole_sol_20261121.md`): fresh scratch
