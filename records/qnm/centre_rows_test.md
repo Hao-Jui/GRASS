@@ -86,3 +86,61 @@ The scratch candidate uses all seven radii in block 1 for the monopole and six p
 From the scratch path above run `node instrument.mjs <dispatch-worktree>/src/qnm/qnm_tensor_grid_mod.f90`, then `bash locked-run.sh centre-candidate-build bash build-candidate.sh`. The matching `centre-candidate-n1` and `centre-candidate-sly` commands reuse the native donor arguments with `./measure_candidate`. `node reduce.mjs native candidate` reproduces the TSV. [M] Candidate peak RSS 198.2 MiB and `HOST_SWAPOUT_DELTA 0` on both EOSs.
 
 Scratch functions added in this step are `regular_radial_weights` (nearest `barycentric_diff_matrices`, `spectral_hub_mod.f90:188`, with power-weighting and chain rule added), `regular_maps` (nearest `angular_derivative_matrices`, `perturbation_grid_mod.f90:395`, which differentiates but does not project and apply mode-specific radial weights), and `regular_background_jets` (nearest `field_jets`, `perturbation_grid_mod.f90:754`, whose radial stencil is ray-diagonal). Search `rg -n 'plgndr|barycentric_(weights|diff_matrices)|angular_derivative_matrices|field_jets|dgesv' src`. The angular check calls existing functions from a scratch program.
+
+## Centre-only equilibrium check, 2026-11-21
+
+### C1. Green rows
+
+The scratch overlay applies the archived power-weight treatment on six panels ending at node 7, the reach of the one-sided stencil. The first seven outputs splice those panels to the existing Gill–Miller quadrature restricted to the exterior interval. The native split supplies all later outputs. The archived forward cubic stencil on the sixth panel reads through node 9. The same cardinal quadrature uses the native Bessel kernels on the massive scalar route. Source derivatives and reconstruction are native in C1.
+
+| Gaussian SDIV | [M] Max abs. error, nodes 1–7, native → product | [M] Node 1, native → product | [M] Identical exterior samples |
+|---:|---:|---:|---:|
+| 65 | 3.20e-5 → 1.06e-10 | 1.41e-11 → 1.06e-10 | 348 |
+| 129 | 7.90e-6 → 2.65e-12 | 5.65e-14 → 2.65e-12 | 732 |
+| 257 | 1.96e-6 → 4.50e-14 | 1.67e-16 → 4.50e-14 | 1,500 |
+| 513 | 4.88e-7 → 5.00e-16 | 2.22e-16 → 5.00e-16 | 3,036 |
+
+[M] Gaussian errors fall at each of nodes 2–7. Node 1 misses the pointwise improvement check on all four grids. The native monopole centre is the unsplit whole-domain outer integral, which already evaluates this Gaussian accurately. All six checked kernel/mode columns are bitwise native beyond node 7, using 17-significant-digit output round-tripped to binary64. No swapouts.
+
+Scratch `/private/tmp/grass-centre-rows.dUXUOCMV/green-centre`. Run `bash ../locked-run.sh green-centre-build ./build.sh`, `bash ../locked-run.sh green-centre-c1 ./kernel.sh`, then `ruby check-kernel.rb`. The Gaussian reference and kernel driver are from the archived product probe. TSV C1 rows contain pointwise errors and exterior sample counts.
+
+Search `rg -n 'checked_product_panel|cumulative_green_integrals|barycentric_terms|bessel_even_tables|compute_effective_d01gaf_weights' src records/core/green_split_product.patch`. Scratch `compute_centre_product_weights` cuts the archived `compute_radial_product_weights` (patch line 288) at the seam and reuses `spin_workspace_mod.f90:142` for the exterior. `centre_product_power` uses the archived `green_product` recurrence (patch line 137) with an exterior seam value. `centre_product_bessel` extends the raw-nodal Bessel body (`spin_integration_mod.f90:362`) using the archived `checked_product_panel` (patch line 339) and `toolkit_mod.f90:641`.
+
+### C2. Spherical backgrounds
+
+Each sequence has MDIV 41, Legendre collocation, $e_c=2\times10^{15}$ g cm$^{-3}$ and equilibrium tolerance $10^{-12}$. Reused strict native snapshots at 401/801/1601/3201 and ran native 97. Product + parity applies the audit's reflected ghost at node 2 and sets source derivatives to zero at node 1 (`spin_integration_mod.f90:66–69`, `spin_derivatives_mod.f90:42–43`). Both variants leave the reconstruction at `spin_integration_mod.f90:390–411` in place.
+
+| EOS | [M] Max centre abs. `rho_r`, 801 / 1601 / 3201, native | [M] Product | [M] Product + parity |
+|---|---|---|---|
+| N1_K100 | 1.001e-1 / 4.989e-2 / 2.490e-2 | 5.883e-4 / 2.901e-4 / 1.440e-4 | 5.881e-4 / 2.900e-4 / 1.440e-4 |
+| SLy_SRq | 1.367e-1 / 6.812e-2 / 3.400e-2 | 1.332e-3 / 6.565e-4 / 3.259e-4 | 1.331e-3 / 6.564e-4 / 3.259e-4 |
+
+[M] Both native orders are 1.005 and 1.002. Product orders are 1.020–1.021 and 1.010, nearly identical with parity. The 3201 reductions are 173× for N1 and 104× for SLy (marginal for SLy).
+
+| EOS | [M] Native node-2 max abs. $\Delta rr$, 201 / 401 / 801 | [M] Product | [M] Product + parity |
+|---|---|---|---|
+| N1_K100 | 1.50e-2 / 7.62e-2 / 9.84 | 3.80e-2 / 2.15 / 1.70 | 3.81e-2 / 2.15 / 1.70 |
+| SLy_SRq | 3.88e-2 / 1.56e-1 / 15.90 | 5.23e-2 / 3.26 / 5.19 | 5.23e-2 / 3.26 / 5.19 |
+
+[M] Node-2 first-derivative errors with parity are 1.20e-5 / 1.77e-4 / 5.50e-4 for N1 and 1.41e-5 / 2.04e-4 / 8.04e-4 for SLy. The growth condition fails for (i) despite its large effect on the centre derivative. Parity (ii) changes the derivative by at most 0.011% at 3201 and leaves the jet growth. Reconstruction (iii) remains untested. The centred donor row for coarse node 2 at 801 uses donor nodes 2–8 and crosses the product seam. The TSV gives all six jet differences at nodes 1–3, with coarse/fine magnitudes for the radial rho jets in `lower/upper`.
+
+| EOS / SDIV | [M] Native $M/M_\odot$, $R$ (km) | [M] Product $M$, $R$ | [M] Product + parity $M$, $R$ |
+|---|---|---|---|
+| N1 / 97 | 1.6238717813, 11.9599804282 | 1.6239881188, 11.9591386207 | 1.6239881227, 11.9591385670 |
+| SLy / 97 | 1.9908943248, 10.4255933156 | 1.9910883416, 10.4252664739 | 1.9910883540, 10.4252664353 |
+| N1 / 401 | 1.6242765521, 11.9640586860 | 1.6242793840, 11.9640089833 | 1.6242793840, 11.9640089821 |
+| SLy / 401 | 1.9887321990, 10.4285768319 | 1.9887389046, 10.4285516252 | 1.9887389047, 10.4285516246 |
+
+Reproduce from the C1 scratch directory with `bash ../locked-run.sh green-centre-c2 ./c2.sh` and `bash ../locked-run.sh green-centre-c2-parity ./c2-parity.sh`, then `ruby reduce-c2.rb native product parity`. T2 calls the previous `prepare_qnm_grid` / `field_jets` and exact nested restriction. Search `rg -n 'deriv_s_sub|field_jets|impose_centre_parity' src /tmp/grass-radial-audit.VCDb3zxh/measure/variant_patch.rb`. The only additional subroutine is the unchanged archive `impose_centre_parity` at line 23 of that variant script. [M] Peak process-tree RSS 98 MiB and zero swapouts.
+
+### C3. Fixed SLy_SRq Lorenz replay
+
+Ported the archive's A4 location pass, `scan.f90`, `checks.inc` and private-symbol access script to dispatch `33bbd16` (identical `src` and `tests` to the worktree base). The driver uses MDIV 41 and eight perturbation rays. Dropped unused imports from the replay, kept the archived 801 vector and $\omega=1.4052383153480703-2.6573730147280124\times10^{-6}i$. The fixed variant is product + parity. The refined Gauss–Legendre entry preserves the native three-argument interface around the archived quadrature body (`spectral_hub_mod.f90:55`). [M] Gaussian errors and the exterior bitwise checks reproduced after this harness correction. All 20 product/parity snapshots and their jet logs were byte-identical.
+
+| Background | [M] Lorenz ratio, 201 / 401 / 801 | [M] Peak node | [M] Pairwise orders |
+|---|---|---|---|
+| Native | 1.315585e-2 / 6.520794e-3 / 3.246191e-3 | 2 / 2 / 2 | 1.013 / 1.006 |
+| Product + parity | 2.689136e-3 / 1.306766e-3 / 6.331271e-4 | 8 / 8 / 8 | 1.041 / 1.045 |
+
+[M] The peak leaves node 2 and moves to the first native row after the product interval. The ratio is 4.89–5.13× smaller. Both order pairs miss 1.8, so the perturbation bar fails. Peak RSS 1.23 GiB and zero swapouts. No reconstruction change, standalone parity ladder, product-only ladder, or frequency solve.
+Run `bash ../locked-run.sh green-centre-c3-build ./build-replay.sh parity` and `./ladder.sh parity` in the scratch directory, then `ruby reduce-c3.rb native parity`. TSV ratio rows carry peak constraint, solve residual, peak ray and vector norm in the last four columns. The replay adds no solver functions. The scratch entry `gauss_legendre_refined` reuses the patch's optional-refinement implementation (line 388, same search as C1 plus `rg -n 'subroutine gauss_legendre|call gauss_legendre' src`).

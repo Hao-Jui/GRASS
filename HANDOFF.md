@@ -1,5 +1,24 @@
 # Development handoff
 
+## 2026-11-21 — Centre-only check: the Green-split duplication IS the centre-derivative cause, but a local fix moves the first-order Lorenz peak to the scheme junction (not landed)
+
+- Appended to `records/qnm/centre_rows_test.md` (+ TSV); lane commits `d766891..b232967` in `GRASS.wt/centre_rows`.
+- [M] C1: product panels on the first six Green panels (through node 7), native beyond: Gaussian errors at nodes 2-7
+  fall on all four grids, node 1 worsens on all four, every exterior sample bitwise native.
+- [M] C2: 3201 `rho` centre derivative N1 2.49e-2 -> 1.44e-4 (173x), SLy 3.40e-2 -> 3.26e-4 (104x): cause (i) confirmed.
+  Source-derivative parity (ii) changes it by <= 0.011 % (excluded). Near-centre coarse-vs-fine jet growth remains
+  (node-2 rr N1 0.038 / 2.15 / 1.70 at 201/401/801): jet bar missed.
+- [M] C3 SLy fixed-mode Lorenz ratio 201/401/801: native 1.316e-2 / 6.521e-3 / 3.246e-3 (peak node 2, orders 1.01);
+  fixed 2.689e-3 / 1.307e-3 / 6.331e-4 (5x lower, peak node 8, orders 1.04). Order bar (>= 1.8) missed.
+- [M] Global change from the fix (ppm, M / R): at 97 N1 +71.6 / -70.4, SLy +97.5 / -31.4; at 401 N1 +1.74 / -4.15,
+  SLy +3.37 / -2.42.
+- Reading [P]: any localised O(h^2) jump in the background's error pattern (the duplication at nodes 1-2, now the
+  product/native junction at node 7-8) becomes an O(h) error in the perturbation grid's background jets, hence a
+  first-order Lorenz peak where it sits. A first-order Lorenz ratio does not spoil eigenvalue order (m = 0 ladders are
+  second order; the Dirac route has no Lorenz condition). Removing it needs ONE uniform Green scheme (product
+  everywhere) together with surface-aware panels — the held surface-aware split design — not a centre patch.
+- Not landed; not run: reconstruction rule (iii), parity-only / product-only ladders, a frequency solve.
+
 ## 2026-11-21 — Dispatched (owner: "Fund trial-jet fix"): analytic IL trial jets and node counts, then the realistic-EOS IL baseline
 
 - Codex sol high, brief `~/.celephais/briefs/brief_il_trial_jets_sol_20261121.md`, worktree `GRASS.wt/il_trials`.
