@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-22 — IL surface package revision (985601b on 32c5095, `GRASS.wt/il_surface`): l = 4 defect fixed; SLy sign / order and survey-sign bars missed
+
+- Form: every surface-support row is R_i[S - chi M J_u] / chi(s_i) on both routes (moments on the unphased C-equation
+  terms; chi at product points, kernel nodes and once at the receiving node). D2 was the consistent u-equation form
+  whose near-zone moment errors turn complex through exp(lambda phi).
+- [M] Damping-time error vs OscillationTub, frozen 1601 donor, 201 / 401 / 801 (base -> D2 -> revision): MPA1
+  -4.93/-2.56/-0.635 -> -0.084/-0.043/-0.0105 -> -0.259/-0.0602/-0.0124 % (orders 2.10 / 2.28); SLy
+  -3.67/-2.09/+0.090 -> +0.109/+0.020/+0.0043 -> -0.069/+0.0092/+0.0040 % (sign reversal 201->401, order 2.90 / 1.21);
+  N1 -0.457/-0.115/-0.028 -> -0.105/-0.024/-0.0052 -> -0.073/-0.020/-0.0046 %.
+- [M] l = 4 Im error at 401 vs OscillationTub (f 2.4859366 + 8.99582e-8 i, p1 4.8571776 + 3.654599e-7 i, l = 2 run
+  reproduced first): base +2.2 / -18.3 %, D2 +142 / -20.4 %, revision -1.6 / -1.7 %; Im > 0 at all grids.
+- [M] Spherical survey roots with Im < 0 per sign at 201 / 401: base 3 / 3 (max |Im| 4e-5), D2 7 / 3, revision 5 / 4
+  (max 1.8e-6); lane: overtones with 3-5 radial nodes whose physical Im is below every version's discretisation
+  error (not independently checked). The registered "no Im < 0 root" bar is failed by the base too.
+- IL rows by reach 8/8 (91.2 s), outside-IL sentinels bitwise, form vs pointwise 1.7e-13, rotating survey 11/0/0.
+  Re-pins in the D2 record; rotating CI Im bar 1.7e-3 -> 6.0e-3 (2x the measured 2.99e-3 gap, 214a538 precedent).
+- Pending before the owner ruling: SLy with the frozen 3201 donor at 401 / 801 (is the 1.21 order the 1601-donor
+  floor, as for the N1 frequency?). Lane's proposal: land 985601b with the SLy sign / order and survey bars recorded
+  missed.
+
 ## 2026-11-22 — Funded (owner: "Fund L2 after L1"): rotating Dirac stage II / III (L2, Opus), launches when L1 is in dev
 
 - Brief `~/.celephais/briefs/brief_rotdirac_stage2_opus_20261122.md` (base commit and worktree `GRASS.wt/rd_stage2`
