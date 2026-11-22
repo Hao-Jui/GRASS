@@ -34,6 +34,12 @@
   1.5-3.6x in all eight, so the MPA1 rise is confined to 101. M moves <= 2.2 ppm, J <= 8.7 ppm. Total alpha error rises
   on mpa1_070 (9.2e-6 -> 1.66e-5) and st_zero_070 (2.4e-6 -> 7.2e-6). Report's Ham L2 column reproduced; its mpa1_070
   delta errors (1.22e-5 / 7.55e-7 / 7.11e-7) were not. Not converged to 1e-10: n1_099 M0, n1_065 M3/M5, uryu_070 all.
+- Timing M0 vs M3, 401x41 LEG, 15 repetitions, single thread, machine NOT idle (load average 5), prototype binary:
+  alpha step 0.073 -> 0.020 ms/iteration (3.6x); precompute 0.144 -> 0.123; source build 0.122 -> 0.142; the four
+  timed stages sum 0.418 -> 0.370 ms/iteration, about 40 % of the ~1 ms wall per iteration. Minimum wall at equal
+  iteration count: n1_080 (tol 1e-10, 46) 45.2 -> 42.3 ms; mpa1_070 (1e-7, 26) 25.2 -> 23.9; sly_080 (1e-7, 26)
+  28.9 -> 27.1; constj_070 (1e-7, 23) 84.4 -> 83.2. Larger changes are iteration counts: n1_065 1e-7 37 -> 26
+  (38.5 -> 25.9 ms); st_zero_070 1e-7 33 -> 42 (35.8 -> 40.1 ms) where M0 stops at final change 3.1e-6.
 - Standing: M5 only together with a radial upgrade of rho/gama/omega (see 2026-11-21 Green split attempts). M3 remains
   a candidate on its 401+ and near-sphere numbers, which are the prototype report's and were not rerun here.
 
