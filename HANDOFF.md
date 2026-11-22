@@ -15,6 +15,10 @@
   401/801/1601, fine-grid jets vs coarse-FD jets; cases m = 0 F/H1 (N1, SLy_SRq), IL f-mode axis 0.99, static
   tide k2, neutral sigma m = 2; T = 1e-5; outputs SDIV_p*, SDIV_eq*, decoupled vs coupled wall, survey completeness.
 - Both lanes light (< 2 GiB); solver runs serialized on `/tmp/GRASS-suite.lock.d`.
+- Attempt-2 acceptance (4 concerns accepted): last two outer panels keep the production nodal closure (decay
+  preserved; a linear-S exact-kernel tail gave ~500 vs ~5e-5 exact for S = (1-s)^4); panel weights by checked
+  Gauss-Legendre (n vs 2n <= 1e-14, n <= 128); raw-integrand control expects 7 - d at l = 0 and 4 at l = 2;
+  replay reference error bounded by the new scheme's own 401/801/1601 injected ladder, not native/new disagreement.
 
 ## 2026-11-21 — Green split probe: native split confirmed second order on every route; directional cubic fails at the centre for gama / omega (not landed)
 
