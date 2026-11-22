@@ -7,7 +7,7 @@
    W5: 25 min / 6 GiB / 1440 s.
    R1-R4: 15 min / 4 GiB / 780 s.
    R5: 30 min / 6 GiB / 1500 s.
-   R6-R7: 15 min / 4 GiB / 780 s.
+   R6-R8: 15 min / 4 GiB / 780 s.
    W5 v1: the witness reduction left Abs[kth]^2 - kth^2 unresolved for real kth.
    W8 v1: a newline without explicit multiplication dropped the quadrupole tensor from its assignment.
    W10 v1: Simplify left the positive norm unproved, and the wrong-weight control depended on it.
@@ -16,8 +16,8 @@ $HistoryLength = 0;
 ClearAll["Global`*"];
 identity = Last[$ScriptCommandLine];
 If[! MemberQ[{"W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10",
-    "R1", "R2", "R3", "R4", "R5", "R6", "R7"}, identity],
-  Print["USAGE: egal_rotating_dirac.wl W1|W2|W3|W4|W5|W6|W7|W8|W9|W10|R1|R2|R3|R4|R5|R6|R7"]; Exit[2]];
+    "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"}, identity],
+  Print["USAGE: egal_rotating_dirac.wl W1|W2|W3|W4|W5|W6|W7|W8|W9|W10|R1|R2|R3|R4|R5|R6|R7|R8"]; Exit[2]];
 
 (* Shared stage-I tensors for records/qnm/qnm_rotating_dirac_design.md:19-28,96.
    Import the existing six-field geometry bodies without executing their driver.
@@ -436,10 +436,12 @@ r2PolarWKernel[ell_, m_] := With[{l2 = ell (ell + 1)},
    h^TF = -U in flat space; P_h,C_h here are radial entries of h^TF.
    The finite auxiliary endpoint replaces its asymptotic condition.
    Its growing companions and their driven metric response are kept. *)
-r2ExteriorData[ell_, frequency_, endpoint_] := Module[
-  {l2, amplitudes, c, a, v, w, u, f, p, m, growing, wP, growingWeights},
+r2ExteriorData[ell_, frequency_, endpoint_, radialBranch_:"MatchedExterior"] := Module[
+  {l2, amplitudes, c, a, v, w, u, f, p, m, growing, wP, growingWeights, regular, matched},
   l2 = ell (ell + 1);
-  m = -ell - 1;
+  regular = radialBranch === "Regular";
+  matched = radialBranch === "MatchedExterior";
+  m = If[regular, ell, -ell - 1];
   If[EvenQ[ell],
     If[ell == 0,
       amplitudes = {clockData, conformalData, shiftData, longitudinalData};
@@ -451,20 +453,23 @@ r2ExteriorData[ell_, frequency_, endpoint_] := Module[
       amplitudes = {clockData, conformalData, shiftData, scalarData,
         longitudinalData, angularData, waveData};
       {a, c} = {clockData, conformalData} r^m;
-      u = scalarData (r^m - endpoint^(m - ell) r^ell);
+      u = scalarData r^m;
       v = r2PolarShift[ell, m, conformalData, scalarData, frequency] +
-        r2PolarShift[ell, ell, 0, -scalarData endpoint^(m - ell), frequency] +
         shiftData First[r2PolarWKernel[ell, m]];
-      wP = frequency scalarData
-        (3 r^(m + 1)/(m + 9) - 3 endpoint^(m - ell) r^(ell + 1)/(ell + 9)) {1, 0} +
+      w = 3 frequency scalarData r^(m + 1)/(m + 9) {1, 0} +
         {longitudinalData, angularData}.r2PolarWKernel[ell, m];
-      growing = r2PolarWKernel[ell, ell];
-      growingWeights = LinearSolve[Transpose[growing /. r -> endpoint], wP /. r -> endpoint];
-      w = wP - growingWeights.growing];
+      If[matched,
+        u -= scalarData endpoint^(m - ell) r^ell;
+        v += r2PolarShift[ell, ell, 0, -scalarData endpoint^(m - ell), frequency];
+        wP = w - 3 frequency scalarData endpoint^(m - ell) r^(ell + 1)/(ell + 9) {1, 0};
+        growing = r2PolarWKernel[ell, ell];
+        growingWeights = LinearSolve[Transpose[growing /. r -> endpoint], wP /. r -> endpoint];
+        w = wP - growingWeights.growing]];
     f = D[a + c, {r, 2}] + frequency (2 D[v[[1]], r] - 2 r2RadialVectorDiv[v, l2]/3) +
       2 (2 D[w[[1]], r] - 2 r2RadialVectorDiv[w, l2]/3);
     p = Expand[f/frequency^2 + r2MasterLap[f, l2, 2]/frequency^4];
-    If[ell >= 2, p += waveData r2RadialWave[ell, frequency]/r^2];
+    If[ell >= 2, p += waveData (r2RadialWave[ell, frequency] -
+      If[regular, r2RadialWave[ell, -frequency], 0])/r^2];
     {amplitudes, {c, a, v[[1]], v[[2]], 0, p, 0, u, w[[1]], w[[2]], 0}},
     amplitudes = If[ell == 1, {shiftData, longitudinalData}, {shiftData, longitudinalData, waveData}];
     v = shiftData r^m;
@@ -478,7 +483,7 @@ r2ExteriorData[ell_, frequency_, endpoint_] := Module[
 (* The unconstrained raw check uses the original connection and Ricci
    assignments (egal_six_field.wl:188-194,31-37), as in rdBuildStage.
    Apply them once per sector to an entire symbolic linear combination. *)
-r2FlatRicci[h_, frequency_] := Block[{gBackground, gInverse, hPerturbation, gPerturbed,
+r2FlatRicci[h_, frequency_, connectionOnly_:False] := Block[{gBackground, gInverse, hPerturbation, gPerturbed,
     inversePerturbed, connectionSeries, connectionBackground, connectionVariation, ricciVariation,
     coordinates = {t, r, theta, phi}, firstIndex, secondIndex, eps, components},
   gBackground = DiagonalMatrix[{-1, 1, r^2, r^2 Sin[theta]^2}];
@@ -486,6 +491,7 @@ r2FlatRicci[h_, frequency_] := Block[{gBackground, gInverse, hPerturbation, gPer
   hPerturbation = h Exp[frequency t];
   Scan[rdUseDonor, {"gPerturbed", "inversePerturbed", "connectionSeries",
     "connectionBackground", "connectionVariation"}];
+  If[connectionOnly, Return[connectionBackground]];
   components = ConstantArray[0, {4, 4}];
   Do[Block[{firstIndex = i, secondIndex = j},
     rdUseDonor["ricciVariation"];
@@ -496,17 +502,20 @@ r2FlatRicci[h_, frequency_] := Block[{gBackground, gInverse, hPerturbation, gPer
 
 (* Implement the spherical TT reconstruction from R1. Check the
    uneliminated vacuum Q and each imposed residual equation. *)
-r2ExteriorRows[ell_, frequency_, data_] := Module[
+r2ExteriorRows[ell_, frequency_, data_, polarTangential_:Automatic, angularBasis_:Automatic] := Module[
   {l2, c, a, vr, ve, vb, p, axial, u, wr, we, wb, y, grad, curl, harmonics,
     b, g, j, tt, shift, w, h, ricci, flatInverse, k},
   {c, a, vr, ve, vb, p, axial, u, wr, we, wb} = data;
   l2 = ell (ell + 1);
   y = LegendreP[ell, Cos[theta]];
+  If[angularBasis =!= Automatic, {y, l2} = angularBasis];
   harmonics = r2Harmonics[y, l2];
   grad = harmonics[[2]];
   curl = harmonics[[3]];
-  b = If[ell >= 2, (r D[p, r] + 3 p)/l2, 0];
-  g = If[ell >= 2, 2 (r D[b, r] + 3 b - p/2)/(l2 - 2), 0];
+  If[polarTangential === Automatic,
+    b = If[ell >= 2, (r D[p, r] + 3 p)/l2, 0];
+    g = If[ell >= 2, 2 (r D[b, r] + 3 b - p/2)/(l2 - 2), 0],
+    {b, g} = polarTangential];
   j = If[ell >= 2, 2 (r D[axial, r] + 3 axial)/(l2 - 2), 0];
   tt = r2Synthesize[harmonics, {p, b, axial, -p/2, g, j}];
   shift = Prepend[(ve grad + vb curl)/r, vr y];
@@ -522,6 +531,56 @@ r2ExteriorRows[ell_, frequency_, data_] := Module[
     rdTF[ricci[[2 ;; 4, 2 ;; 4]], rdFlatSpatial, flatInverse] -
       r2Longitudinal[w, rdFlatSpatial, r2FlatConnection],
     r2Divergence[tt, r2FlatConnection]}
+];
+
+(* Independent polar Cauchy columns, with the held R1 TT reconstruction. *)
+r8PolarColumns[ell_, frequency_, branch_] := Module[{amplitudes, data, tensor},
+  {amplitudes, data} = r2ExteriorData[ell, frequency, 1, branch];
+  tensor = Block[{p, c, bT, gT, l2 = ell (ell + 1),
+      polarSeed = Function[radialArgument, Evaluate[data[[6]] /. r -> radialArgument]]},
+    r2Reuse["R1_counts", "p", "gT"];
+    {p, bT, gT}];
+  {amplitudes, Join[data[[1 ;; 4]], tensor, data[[8 ;; 10]]]}
+];
+
+(* Lift a diagonal-block eigenvector through the derived lower triangular
+   envelope system. The shape multiplies r^exponent in the scaled fields. *)
+r8EnvelopeModes[generator_, blocks_] := Module[{diagonal, start, target, exponent, vector,
+    shape, forcing, powers = Range[-1, 1], lifted},
+  diagonal = (generator[[#, #]] &) /@ blocks;
+  Flatten[Table[
+    Table[
+      {exponent, vector} = eigenpair;
+      shape = ConstantArray[0, {3, 2}];
+      shape[[start]] = vector;
+      Do[
+        forcing = Expand[r Total[Table[generator[[blocks[[target]], blocks[[source]]]].shape[[source]],
+          {source, start, target - 1}]]];
+        lifted = Table[
+          With[{coefficient = Map[Coefficient[#, r, power + 1] &, forcing]},
+            If[rdZero[coefficient], {0, 0},
+              r^power LinearSolve[(exponent + power) IdentityMatrix[2] - diagonal[[target]],
+                coefficient]]], {power, powers}];
+        shape[[target]] = Map[Factor, Total[lifted]],
+        {target, start + 1, 3}];
+      {exponent, Flatten[shape]},
+      {eigenpair, SortBy[Transpose[Eigensystem[diagonal[[start]]]], N[First[#], 30] &]}],
+    {start, 3}], 1]
+];
+
+(* Equilibrate downward only, preserving small determinants as small.
+   The 80/110-digit agreement guards the reported precision margin. *)
+r8RankWitness[matrix_] := Module[{determinants, raw, scaled, lo, hi, error, floor = 10^-55},
+  determinants = Table[
+    raw = N[matrix, digits];
+    scaled = Map[#/Max[1, Max[Abs[#]]] &, raw];
+    scaled = Transpose[Map[#/Max[1, Max[Abs[#]]] &, Transpose[scaled]]];
+    Det[scaled], {digits, {80, 110}}];
+  {lo, hi} = determinants;
+  error = Max[floor, Abs[hi - lo]];
+  {Which[Abs[hi] > 10^-45 && Abs[hi] > 10^10 error, True,
+     Abs[hi] < 10^-50 && Abs[lo] < 10^-50, False, True, $Failed],
+    N[Abs[hi], 8], If[Abs[hi] > 10^-45, N[Log[10, Abs[hi]/error], 5], 0]}
 ];
 
 (* Keep the W assignments held for the R sections that reuse them. *)
@@ -1982,7 +2041,285 @@ rdSections = <|
       {"R7_full_sphere_work_normalization", fullEnergyCheck},
       {"R7_full_sphere_isaacson_balance", fullBalanceCheck},
       {"CONTROL_R7_use_factor_one", factorControl}}],
-    780, (Print["R7 internal time limit"]; Exit[124])]]
+    780, (Print["R7 internal time limit"]; Exit[124])]],
+
+  "R8" -> HoldComplete[TimeConstrained[
+    Print["DETAIL R8 part 1 raw rows, order and centre"];
+    rdHeld = ReadList[rdDonor, HoldComplete[Expression]];
+    r2FlatConnection = r2FlatRicci[ConstantArray[0, {4, 4}], 0, True][[2 ;; 4, 2 ;; 4, 2 ;; 4]];
+    r2Reuse["R1_counts", "angular", "angularJets"];
+    jetFields = (#[r] &) /@ {r8C, r8A, r8VR, r8VE, r8TensorA, r8B, r8G, r8U, r8WR, r8WE};
+    {c, a, vr, ve, tensorA, b, g, u, wr, we} = jetFields;
+    raw = r2ExteriorRows[0, edgeFrequency, {c, a, vr, ve, 0, tensorA, 0, u, wr, we, 0},
+      {b, g}, {angular, l2}];
+    projection = {
+      raw[[1]]/angular, raw[[2]]/angular, raw[[3]]/angular,
+      raw[[4, 1]]/angular, raw[[4, 2]]/(r D[angular, theta]),
+      raw[[6, 1]]/angular, r raw[[6, 2]]/D[angular, theta],
+      raw[[5, 1, 1]]/angular, raw[[5, 1, 2]]/(r D[angular, theta]),
+      (raw[[5, 2, 2]]/r^2 + raw[[5, 1, 1]]/2)/(D[angular, {theta, 2}] + l2 angular/2)};
+    projection = (rdReduce[# //. angularJets] &) /@ projection;
+    projectedRows = Block[{r2Hamilton = projection[[1]], r2K = projection[[2]],
+        r2Lapse = projection[[3]], r2MomentumRows = Join[projection[[4 ;; 5]], {0}],
+        r2H = Join[projection[[6 ;; 7]], {0}], rowSets,
+        r2SpatialRows = {{projection[[8]], projection[[9]], 0}, {projection[[9]], projection[[10]], 0},
+          {0, 0, 0}}},
+      r2Reuse["R1_counts", "rowSets", "rowSets"];
+      rowSets[[3]]];
+    jets = Table[Array[Unique["edgeJet"] &, 10], {3}];
+    jetRules = Thread[Flatten[Table[D[jetFields, {r, order}], {order, 0, 2}]] -> Flatten[jets]];
+    projectedRows = Expand[projectedRows /. jetRules];
+    {valueRows, firstRows, secondRows} = (Outer[Coefficient, projectedRows, #] &) /@ jets;
+    coordinates = IdentityMatrix[10];
+    stiffRows = {1, 2, 5, 10};
+    stiffFields = {1, 2, 4, 7};
+    envelopeRows = Complement[Range[10], stiffRows];
+    envelopeFields = {5, 6, 3, 8, 9, 10};
+    stiff = secondRows[[stiffRows, stiffFields]];
+    kernel = Transpose[coordinates[[envelopeFields]] -
+      Transpose[LinearSolve[stiff, secondRows[[stiffRows, envelopeFields]]]].coordinates[[stiffFields]]];
+    elimination = coordinates[[envelopeRows]] -
+      secondRows[[envelopeRows, stiffFields]].Inverse[stiff].coordinates[[stiffRows]];
+    envelopeDerivative = Map[rdReduce, elimination.firstRows.kernel, {2}];
+    envelopeValue = Map[rdReduce, elimination.valueRows.kernel, {2}];
+    closures = {{3, 6, 7}, {3, 6, 9}, {4, 6, 9}};
+    valueSlots = {1, 2, 4, 7, 8, 9, 10};
+    degrees = {2, 4, 6};
+    orderCheck = Length[projectedRows] === 10 && Length[valueSlots] === 7 &&
+      rdZero[{elimination.secondRows, secondRows.kernel,
+        projectedRows - Total[MapThread[Dot, {{valueRows, firstRows, secondRows}, jets}]]}] &&
+      And @@ (TrueQ[Simplify[# != 0, r > 0]] & /@ {Det[stiff], Det[envelopeDerivative]}) &&
+      And @@ (Length[#] === 3 && Sort[Join[#, Complement[Range[10], #]]] === Range[10] & /@ closures);
+    Print["DETAIL R8 radial order ", 2 Length[stiffRows] + Length[envelopeRows], ", edge conditions ", Length[valueSlots]];
+    regularColumns = Table[r8PolarColumns[ell, edgeFrequency, "Regular"], {ell, degrees}];
+    centreChecks = Table[
+      Module[{ell = degrees[[index]], regular, singular, regularRows, singularRows,
+          powers, poleOrders, witnesses, regularMatrix, poleMatrix, localRows, residuals},
+        regular = regularColumns[[index]];
+        singular = r8PolarColumns[ell, edgeFrequency, "Singular"];
+        regularRows = regular[[2]];
+        singularRows = singular[[2]];
+        If[ell === 2,
+          regularRows = ReplacePart[regularRows, {5 -> D[regular[[2, 5]], r],
+            6 -> regular[[2, 6]] - regular[[2, 5]]/2, 7 -> regular[[2, 7]] - regular[[2, 5]]/2}];
+          singularRows[[5]] = D[singular[[2, 5]], r]];
+        witnesses = {1, 2, 4, 8, 10, 10, 5};
+        powers = {ell, ell, ell - 1, ell, ell - 1, ell + 1, ell - 2};
+        poleOrders = {-ell - 1, -ell - 1, -ell - 2, -ell - 1, -ell - 2, -ell,
+          -ell - If[ell === 2, 4, 3]};
+        regularMatrix = Outer[Coefficient, Expand[MapThread[SeriesCoefficient[#1, {r, 0, #2}] &,
+          {regular[[2, witnesses]], powers}]], regular[[1]]];
+        poleMatrix = Outer[Coefficient, Expand[MapThread[SeriesCoefficient[#1, {r, 0, #2}] &,
+          {singularRows[[witnesses]], poleOrders}]], singular[[1]]];
+        localRows = {valueRows, firstRows, secondRows} /. l2 -> ell (ell + 1);
+        residuals = Table[
+          Together[Expand[Total[MapThread[#1[[row]].#2 &,
+            {localRows, Table[D[data[[2]], {r, order}], {order, 0, 2}]}]]]],
+          {data, {regular, singular}}, {row, 10}];
+        Print["DETAIL R8 centre ell ", ell, " regular and singular witness determinants ",
+          InputForm[Factor /@ (Det /@ {regularMatrix, poleMatrix})]];
+        Length[regular[[1]]] === 7 && rdZero[residuals] &&
+          rdZero[Normal[Series[#, {r, 0, 0}]] & /@ regularRows] &&
+          And @@ (TrueQ[Simplify[# != 0, edgeFrequency != 0]] & /@ (Det /@ {regularMatrix, poleMatrix}))
+      ], {index, 2}];
+    Print["DETAIL R8 part 1 complete ", InputForm[{orderCheck, centreChecks}]];
+    ClearSystemCache[];
+
+    Print["DETAIL R8 part 2 continuum edge jets and stencil"];
+    equatorRadius = 25650976149782345/10^17;
+    fixtureFrequency = I 72532622350237363/10^17;
+    provisionalValues = DiagonalMatrix[{degree + 1, degree + 1, degree,
+      edgeFrequency + 1/(r + equatorRadius), 1, 1, 1}].coordinates[[valueSlots]];
+    provisionalJets = DiagonalMatrix[{r, r, r, 1, 0, 0, 0}].coordinates[[valueSlots]];
+    continuumCheck = And @@ Table[
+      Module[{collocated, derivatives, minorD1, minorD2},
+        collocated = closures[[index]];
+        derivatives = {If[index === 2, 3, 8], 5, 10};
+        minorD1 = Join[Join[coordinates[[valueSlots]], ConstantArray[0, {7, 10}], 2],
+          Join[valueRows[[collocated]], firstRows[[collocated]], 2]][[All,
+            Join[valueSlots, 10 + derivatives]]];
+        minorD2 = Join[Join[provisionalValues, provisionalJets, 2],
+          Join[valueRows[[collocated]], firstRows[[collocated]], 2]][[All,
+            Join[valueSlots[[5 ;; 7]], 10 + valueSlots[[1 ;; 4]], 10 + derivatives]]];
+        rdZero[secondRows[[collocated]]] &&
+          And @@ (TrueQ[Simplify[# != 0, r > 0]] & /@
+            {Det[firstRows[[collocated, derivatives]]], Det[minorD1], Det[minorD2]})
+      ], {index, 2, 3}];
+    (* ope_eq_mod.f90:250-255,273-276; the right rows are indexed by inward distance. *)
+    offsets = Range[-3, 3];
+    centered = {-1, 9, -45, 0, 45, -9, 1}/60;
+    centeredSecond = {2, -27, 270, -490, 270, -27, 2}/180;
+    rightRows = {{-2, 24, 35, -80, 30, -8, 1}, {10, 77, -150, 100, -50, 15, -2},
+      {147, -360, 450, -400, 225, -72, 10}}/60;
+    alternating = (-1)^offsets;
+    nyquist = centered.(offsets alternating);
+    quartic = root^4 - 9 root^3 + 46 root^2 - 9 root + 1;
+    rootSumFactor = 22 + 3 Sqrt[55];
+    layerProduct = (rootSumFactor - Sqrt[rootSumFactor^2 - 4])/2;
+    layerSum = 9 layerProduct/(1 + layerProduct);
+    inwardQuadratic = root^2 - layerSum root + layerProduct;
+    layerBasis = NestList[{#[[2]], layerSum #[[2]] - layerProduct #[[1]]} &, {1, 0}, 6][[All, 1]];
+    layerBasis = Transpose[{layerBasis,
+      NestList[{#[[2]], layerSum #[[2]] - layerProduct #[[1]]} &, {0, 1}, 6][[All, 1]]}];
+    collarFit = Map[RootReduce, rightRows[[1 ;; 2]].layerBasis, {2}];
+    initialLayer = RootReduce /@ LinearSolve[collarFit, -rightRows[[1 ;; 2]].((-1)^Range[0, 6])];
+    fitted = RootReduce /@ (((-1)^Range[0, 6]) + layerBasis.initialLayer);
+    edgeSigma = RootReduce[rightRows[[3]].fitted];
+    edgeValue = First[fitted];
+    stencilCheck = rdZero[{centered.alternating, nyquist + 11/5,
+      60 centered.(root^Range[0, 6]) - (root^2 - 1) quartic,
+      RootReduce /@ CoefficientList[PolynomialRemainder[quartic, inwardQuadratic, root], root],
+      RootReduce /@ (rightRows[[1 ;; 2]].fitted)}] &&
+      centeredSecond.alternating != 0 &&
+      TrueQ[0 < layerProduct < 1 && layerSum^2 < 4 layerProduct] &&
+      RootReduce[Det[collarFit]] != 0 && edgeSigma != 0;
+    wrongStencil = ReplacePart[centered, 7 -> centered[[7]] + 1/60];
+    stencilControl = ! rdZero[{wrongStencil.alternating, wrongStencil.(offsets alternating) + 11/5}];
+    Print["DETAIL R8 stencil Nyquist slope, sigma (D_s), endpoint value ",
+      InputForm[{nyquist, edgeSigma, edgeValue}]];
+    Print["DETAIL R8 part 2 complete ", InputForm[{continuumCheck, stencilCheck, stencilControl}]];
+    ClearSystemCache[];
+
+    Print["DETAIL R8 part 3 envelope elimination and modes"];
+    generator = Map[rdReduce, -Inverse[envelopeDerivative].envelopeValue/nyquist, {2}];
+    (* (A,B,vR,r(u+lambda A/2),WR,WE); W and shift still have driven terms. *)
+    scaling = ReplacePart[IdentityMatrix[6], {{4, 4} -> r, {4, 1} -> r edgeFrequency/2}];
+    inverseScaling = Inverse[scaling];
+    euler = Map[rdReduce, r (D[scaling, r] + scaling.generator).inverseScaling, {2}];
+    blocks = {{1, 2}, {3, 4}, {5, 6}};
+    expectedBlocks = {{{3, -l2}, {-1/2, 3}}, {{2, 0}, {-l2/2, 11/5}}, {{-1, l2/2}, {1, -1}}};
+    identitySix = IdentityMatrix[6];
+    firstTraces = firstRows.kernel;
+    blockCheck = rdZero[{((euler[[#, #]] &) /@ blocks) - (5/11) expectedBlocks,
+      euler[[1 ;; 2, 3 ;; 6]], euler[[3 ;; 4, 5 ;; 6]],
+      kernel[[1]] - identitySix[[1]]/2, kernel[[{2, 4, 7}]],
+      firstTraces[[{3, 4, 6, 7, 9}]] - {
+        identitySix[[3]], -identitySix[[4]], identitySix[[1]], identitySix[[2]], -identitySix[[6]]}}];
+    modes = Table[r8EnvelopeModes[euler /. l2 -> ell (ell + 1), blocks], {ell, degrees}];
+    shapes = Table[kernel.inverseScaling.Transpose[modes[[index, All, 2]]], {index, Length[degrees]}];
+    modeCheck = And @@ Table[rdZero[Table[
+      r D[mode[[2]], r] + mode[[1]] mode[[2]] -
+        (euler /. l2 -> degrees[[index]] (degrees[[index]] + 1)).mode[[2]],
+      {mode, modes[[index]]}]], {index, Length[degrees]}];
+    names = {"tensor-", "tensor+", "shift-radial", "shift-u", "W-", "W+"};
+    Print["DETAIL R8 scaled Euler generator ", InputForm[euler]];
+    Do[Print["DETAIL R8 ell ", degrees[[index]], " exponents and raw shapes (shape times r^exponent) ",
+      InputForm[Transpose[{names, modes[[index, All, 1]], Transpose[shapes[[index]]]}]]],
+      {index, Length[degrees]}];
+    Print["DETAIL R8 retention OPEN"];
+    triples = Subsets[Range[6], {3}];
+    Print["DETAIL R8 candidate triples ", InputForm[(names[[#]] &) /@ triples]];
+    landedControl = rdZero[(firstRows.shapes[[1]])[[closures[[1]], 5 ;; 6]]] &&
+      rdZero[Det[(firstRows.shapes[[1]])[[closures[[1]], {1, 3, 5}]]]];
+    zeroRadialControl = rdZero[shapes[[1, 3, 4]]] &&
+      rdZero[Det[(firstRows.shapes[[1]])[[closures[[2]], {1, 4, 5}]]]];
+    Print["DETAIL R8 part 3 complete ", InputForm[{blockCheck, modeCheck, landedControl, zeroRadialControl}]];
+    ClearSystemCache[];
+
+    Print["DETAIL R8 part 4 measured discriminator at ell=2"];
+    Print["DETAIL R8 edge amplitudes absorb the nonzero r^exponent factors; rank witnesses use 80 and 110 digits"];
+    replacementSets = {{}, {1}, {2}, {3}, {1, 2, 3}};
+    known = {False, False, True, True, True};
+    labels = {"landed", "exact vR", "exact A", "exact B", "all ten values"};
+    offsetsInRadius = {9, 19};
+    matches = Table[
+      Module[{at, columns, amplitudes, regularAt, envelopeAt, derivativeAt, base, smoothRank,
+          mask, bottom, fits, candidates = {}},
+        at = {l2 -> 6, degree -> 2, r -> multiple equatorRadius, edgeFrequency -> fixtureFrequency};
+        {amplitudes, columns} = First[regularColumns];
+        regularAt = Outer[Coefficient, Expand[columns], amplitudes] /. at;
+        envelopeAt = edgeValue First[shapes] /. at;
+        derivativeAt = (edgeSigma equatorRadius/(r + equatorRadius)^2 firstRows.First[shapes]) /. at;
+        smoothRank = r8RankWitness[regularAt[[valueSlots]]];
+        Print["DETAIL R8 D1 smooth det at ", multiple, " r_e (state, scaled magnitude, margin digits) ",
+          InputForm[smoothRank]];
+        If[smoothRank[[1]] =!= True, Exit[1]];
+        Do[
+          base = Join[regularAt[[valueSlots]], envelopeAt[[valueSlots, triple]], 2];
+          fits = Table[
+            bottom = Table[If[MemberQ[mask, slot],
+              Join[regularAt[[{3, 5, 6}[[slot]]]], envelopeAt[[{3, 5, 6}[[slot]], triple]]],
+              Join[ConstantArray[0, 7], derivativeAt[[closures[[1, slot]], triple]]]], {slot, 3}];
+            r8RankWitness[Join[base, bottom]], {mask, replacementSets}];
+          Print["DETAIL R8 D1 at ", multiple, " r_e ", InputForm[names[[triple]]],
+            " (state, scaled magnitude, margin digits) ", InputForm[Transpose[{labels, fits}]]];
+          If[MemberQ[fits[[All, 1]], $Failed], Exit[1]];
+          If[fits[[All, 1]] === known, AppendTo[candidates, triple]], {triple, triples}];
+        candidates
+      ], {multiple, offsetsInRadius}];
+    retained = Intersection @@ matches;
+    patternCheck = Length[retained] > 0;
+    Print["DETAIL R8 qualifying triples at each radius ", InputForm[Map[names[[#]] &, matches, {2}]]];
+    Print["DETAIL R8 part 4 complete ", patternCheck];
+    ClearSystemCache[];
+
+    Print["DETAIL R8 part 5 exact A1/A2 conditions and D2 power"];
+    exactConditions = Table[
+      Module[{ell = degrees[[index]], shape = shapes[[index]], traces, minors, wColumns, formulation},
+        traces = (firstRows.shape) /. l2 -> ell (ell + 1);
+        minors = Table[Factor[Det[traces[[closure, triple]]]], {closure, closures[[2 ;; 3]]}];
+        wColumns = Intersection[triple, {5, 6}];
+        formulation = If[Length[wColumns] === 1,
+          With[{w = First[wColumns], other = Complement[triple, wColumns]},
+            {-shape[[10, w]] Det[shape[[{3, 5}, other]]],
+              shape[[10, w]] Det[shape[[{8, 5}, other]]]}],
+          minors];
+        Print["DETAIL R8 exact D1 A1/A2 minors (multiply by det(C_p) and (sigma ds/dr)^3) ell ",
+          ell, " ", InputForm[names[[triple]]], " ", InputForm[minors]];
+        Print["DETAIL R8 condition ",
+          If[Length[wColumns] === 1,
+            If[MemberQ[triple, 3], "one tensor, radial shift and W: vR A WE / u A WE",
+              "two-column (vR,A) / (u,A) minor times WE"],
+            "full three-column trace minor"]];
+        rdZero[minors - formulation] &&
+          And @@ (TrueQ[Simplify[# != 0, r > 0 && edgeFrequency != 0]] & /@ minors)
+      ], {index, Length[degrees]}, {triple, retained}];
+    Print["DETAIL R8 exact nonvanishing for lambda != 0 at ell 2,4,6 ", InputForm[exactConditions]];
+    edgeChecks = Table[
+      Module[{ell = degrees[[degreeIndex]], at, amplitudes, columns, columnMatrix, cpD1, cpD2, smooth,
+          rough, strength, leadingD2, lower, d1, d2, d2Matrix, d2Coefficient},
+        at = {l2 -> ell (ell + 1), degree -> ell, r -> multiple equatorRadius, edgeFrequency -> fixtureFrequency};
+        {amplitudes, columns} = regularColumns[[degreeIndex]];
+        columnMatrix = Outer[Coefficient, Expand[columns], amplitudes];
+        cpD1 = columnMatrix[[valueSlots]] /. at;
+        cpD2 = (provisionalValues.columnMatrix + provisionalJets.D[columnMatrix, r]) /. at;
+        rough = shapes[[degreeIndex]];
+        strength = edgeSigma equatorRadius/(r + equatorRadius)^2;
+        leadingD2 = strength provisionalJets.rough /. at;
+        lower = strength firstRows.rough /. at;
+        smooth = r8RankWitness /@ {cpD1, cpD2};
+        Print["DETAIL R8 D2 c,a,vE,G,u,WR,WE envelope derivative rows / (sigma ds/dr) ",
+          InputForm[Map[Factor, provisionalJets.rough, {2}]]];
+        Print["DETAIL R8 ell ", ell, " D1/D2 smooth det at ", multiple,
+          " r_e (state, scaled magnitude, margin digits) ", InputForm[smooth]];
+        Table[
+          d1 = r8RankWitness[Join[Join[cpD1, ConstantArray[0, {7, 3}], 2],
+            Join[ConstantArray[0, {3, 7}], lower[[closures[[index]], triple]], 2]]];
+          d2Matrix = Join[Join[cpD2, leadingD2[[All, triple]], 2],
+            Join[ConstantArray[0, {3, 7}], lower[[closures[[index]], triple]], 2]];
+          d2 = r8RankWitness[d2Matrix];
+          d2Coefficient = N[Det[N[d2Matrix, 110]], 45];
+          Print["DETAIL R8 ell ", ell, " A", index - 1, " at ", multiple, " r_e ", InputForm[names[[triple]]],
+            " D1 and D2 (state, scaled magnitude, margin digits) ", InputForm[{d1, d2}],
+            " D2 ", If[d2[[1]] === True, "power -3 coefficient ", "power -3 coefficient unresolved or zero "],
+            InputForm[d2Coefficient]];
+          smooth[[All, 1]] === {True, True} && d1[[1]] === True && d2[[1]] === True,
+          {triple, retained}, {index, 2, 3}]
+      ], {degreeIndex, Length[degrees]}, {multiple, offsetsInRadius}];
+    alternativesCheck = patternCheck && And @@ Flatten[exactConditions] && And @@ Flatten[edgeChecks];
+    Print["DETAIL R8 part 5 complete ", alternativesCheck];
+    ClearSystemCache[];
+    rdFinish["R8", {{"R8_radial_order_and_boundary_count", orderCheck},
+      {"R8_centre_regular_and_singular", And @@ Flatten[centreChecks]},
+      {"R8_continuum_edge_rank", continuumCheck},
+      {"R8_stencil_and_fitted_outer_transfer", stencilCheck},
+      {"R8_raw_envelope_blocks_and_modes", blockCheck && modeCheck},
+      {"R8_two_scale_measured_pattern", patternCheck},
+      {"R8_alternative_edge_determinants", alternativesCheck},
+      {"CONTROL_R8_landed_W_invisible", landedControl},
+      {"CONTROL_R8_A1_zero_radial_shift", zeroRadialControl},
+      {"CONTROL_R8_wrong_stencil_coefficient", stencilControl}}],
+    780, (Print["R8 internal time limit"]; Exit[124])]]
 |>;
 
 ReleaseHold[rdSections[identity]];

@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-22 — Identity R8 passed: both stage-II edge closures keep full leading rank; centre retention stays OPEN
+
+- [M] `wolfram/egal_rotating_dirac.wl` R8 (Codex sol, dispatcher run): 10/10 checks, 3 of them controls; 6.1 s,
+  245 MiB. Order 14, seven conditions per end, centre ranks at l = 2, 4, sigma nonzero, envelope blocks from raw rows.
+  R5 rerun because shared helpers changed: 16 selected lines identical to the stored output (161.9 s, 589 MiB).
+- [M] Six candidate retained envelope triples reproduce the five stored replacement answers at both radii. A1 and A2
+  keep full leading edge rank on all six (l = 2, 4, 6; D1 and D2; 9 and 19 r_e at the test frequency).
+- Refuted: "the stored replacements support one envelope per block" (acceptance entry below). Two of the six hold
+  both tensor envelopes and no shift. The W mechanism survives; which modes the centre keeps is not known.
+- Scope: flat vacuum, leading order in h, pure eigenvectors. No convergence or star result. On the two tensor-tensor-W
+  triples both determinants are proportional to lambda, so the static limit is not covered.
+
 ## 2026-11-22 — LANDED (owner: "Yes, fix it"): a non-finite 2D shooting residual exits nonzero
 
 - `src/core/shoot_solver_2d_mod.f90:245`: `error stop` instead of a bare `stop`. Closes the "Still open" of the
