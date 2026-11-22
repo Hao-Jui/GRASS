@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-22 — Stage I diagnosis round 3 (3535d4b): slope bar missed on the fast ladder; the near-sphere cutoff found
+
+- [M] R1 closure, 401 x 8, default tolerance: F radial-momentum RMS at Omega_e 0.382 / 0.536 / 0.649 / 0.738 (axis
+  0.95 / 0.90 / 0.85 / 0.80): 4.95 / 8.54 / 10.74 / 13.3e-6; log slopes 1.615 and 1.203 (bar [1.8, 2.2], missed).
+  Dispatcher arithmetic: subtracting the ~3.65e-6 slow-ladder floor gives slopes 3.9 / 1.9 / 2.4 (linear) or
+  2.5 / 1.4 / 1.8 (in quadrature), so at 401 the bar cannot separate the Omega^2 part from the floor; the design's
+  [1.8, 2.2] prediction [A] is not confirmed.
+- [M] Production near-sphere cutoff: `src/theory/spin_updates_mod.f90:107` sets Omega_c = Omega_e = Omg = 0 when
+  |r_ratio - 1| < 1e-3 (TOLERANCE_SPHERICAL), so axis ratios in (0.999, 1) silently give nonrotating stars; outside it
+  Omega_e comes from sqrt(1 - exp(r_e^2 * metric_diff)) of pole-equator surface differences.
+- [M] Axis-1 jump vs background refinement at default tolerance 1e-7 (M -6.0 / -6.6 / -6.7e-6 Msun, F -9.4e-7 /
+  -4.6e-5 / -1.7e-4): contaminated by the 1e-7 iteration error (at 1e-11 the refinement-1 M jump is 7.2e-7), and the F
+  jumps at refinement 2 / 4 disagree with the round-1 intercepts there (7.1e-6, 2.6e-6). Unresolved; not stage I.
+- Stage I status: T1 identity, parity, block residual, sentinels pass; continuity (equilibrium sphere limit) and
+  slope missed. Landing decision with the owner.
+
 ## 2026-11-22 — Stage I diagnosis round 2 (da7460c): equilibrium iteration tolerance is NOT the cause; the axis-1 equilibrium is off the rotating family
 
 - [M] N1, R1 closure, 401 x 8, `convergence_tol` 1e-7 vs 1e-11 (scratch, not committed): intercept error 3.87e-5 ->
