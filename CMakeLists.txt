@@ -56,7 +56,8 @@ set(NEUTRAL_SOURCES
   src/qnm/qnm_survey_route_mod.f90
   src/qnm/potential/potential_closure_mod.f90
   src/qnm/potential/potential_qnm_mod.f90
-  src/qnm/quasiradial/displacement_qnm_mod.f90)
+  src/qnm/quasiradial/displacement_qnm_mod.f90
+  src/qnm/quasiradial/dirac_qnm_mod.f90)
 set(GRASS_COMMON_SOURCES ${CORE_SOURCES} ${TOOL_SOURCES} ${THEORY_SOURCES}
   ${BH_TOROID_SOURCES} ${UTILITIES_SOURCES} ${NEUTRAL_SOURCES})
 set(LIB_SOURCES ${GRASS_COMMON_SOURCES} "${GRASS_PARAMETER_PANEL}")

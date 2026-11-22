@@ -93,6 +93,7 @@ SOURCES := \
   $(SRC_QNM)/potential/potential_closure_mod.f90 \
   $(SRC_QNM)/potential/potential_qnm_mod.f90 \
   $(SRC_QNM)/quasiradial/displacement_qnm_mod.f90 \
+  $(SRC_QNM)/quasiradial/dirac_qnm_mod.f90 \
   $(SRC_CORE)/analysis_mod.f90 \
   $(SRC_THEORY)/spin_integration_mod.f90 \
   $(SRC_THEORY)/spin_relaxation_mod.f90 \

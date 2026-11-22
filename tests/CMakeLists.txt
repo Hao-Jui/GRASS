@@ -183,6 +183,21 @@ set_tests_properties(test_m0_rotating_qnm PROPERTIES FIXTURES_REQUIRED "NeutralE
   RUN_SERIAL TRUE TIMEOUT 600
   PASS_REGULAR_EXPRESSION "m0_rotating_qnm: [0-9]+ passed, 0 failed"
   ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+add_executable(test_dirac_qnm qnm/test_dirac_qnm.f90)
+target_link_libraries(test_dirac_qnm test_utils grass_ci_lib)
+foreach(case strict loose unstable)
+  set(name test_dirac_qnm_${case})
+  if(case STREQUAL "strict")
+    set(name test_dirac_qnm)
+  endif()
+  add_test(NAME ${name}
+    COMMAND test_dirac_qnm ${CMAKE_SOURCE_DIR}/tests/qnm/dirac_qnm.nml ${case}
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(${name} PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
+    RUN_SERIAL TRUE TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "dirac_qnm: [0-9]+ passed, 0 failed"
+    ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+endforeach()
 add_executable(test_m0_rotating neutral/test_m0_rotating.f90)
 target_link_libraries(test_m0_rotating test_utils grass_ci_lib)
 add_test(NAME test_m0_rotating
@@ -241,7 +256,13 @@ add_test(NAME test_quasiradial_block
     ${CMAKE_SOURCE_DIR}/tests/reference/test_quasiradial_block.ref
     ${CMAKE_SOURCE_DIR}/tests/qnm/quasiradial_block.nml
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-set_tests_properties(test_quasiradial_block PROPERTIES
+add_test(NAME test_quasiradial_block_rotating
+  COMMAND bash ${CMAKE_SOURCE_DIR}/tests/run_regression.sh
+    $<TARGET_FILE:test_quasiradial_block> ${CMAKE_SOURCE_DIR}/Cont/properties.dat
+    ${CMAKE_SOURCE_DIR}/tests/reference/test_quasiradial_block_rotating.ref
+    ${CMAKE_SOURCE_DIR}/tests/qnm/quasiradial_block_rotating.nml
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_quasiradial_block test_quasiradial_block_rotating PROPERTIES
   FIXTURES_REQUIRED "NeutralEOS;OutputDirs" RUN_SERIAL TRUE TIMEOUT 120
   ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 

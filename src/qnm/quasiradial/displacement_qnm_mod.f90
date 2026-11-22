@@ -34,7 +34,9 @@ module displacement_qnm_mod
     solve_displacement_qnm
   public :: displacement_qnm_survey_state, prepare_survey_trial, evaluate_survey_trial, evaluate_displacement_survey_split, &
     survey_node_counts
-  public :: survey_displacement_background
+  public :: survey_displacement_background, quasiradial_grid_nodes, displacement_background_refusal
+  public :: displacement_grid_point, displacement_grid_stress, displacement_quadrature_point, displacement_point, &
+    displacement_projection_column, displacement_projection, prepare_displacement_projection
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
 
@@ -121,9 +123,16 @@ contains
     end if
   end function displacement_background_refusal
 
+  ! Radial and angular node counts of the quasi-radial mode grid of solution_properties.
+  function quasiradial_grid_nodes() result(grid)
+    integer :: grid(2)
+
+    grid = [perturbation_radial_nodes(), 8]
+  end function quasiradial_grid_nodes
+
   subroutine survey_displacement_background(upper_edge, grid, status, trials, root_counts, unavailable, &
       mode_omega, mode_nodes)
-    use para_mod, only: SDIV, Omega_e, surrogate
+    use para_mod, only: Omega_e, surrogate
     real(wp), intent(in) :: upper_edge
     integer, intent(out) :: grid(2), status, trials(2), root_counts(2)
     character(len=*), intent(out) :: unavailable
@@ -138,7 +147,7 @@ contains
     logical :: rotating, loewner
     integer :: n, root
 
-    grid = [perturbation_radial_nodes(), 8]
+    grid = quasiradial_grid_nodes()
     status = NEUTRAL_BAD_INPUT
     trials = -1
     root_counts = 0
@@ -384,6 +393,29 @@ contains
     end do
   end subroutine displacement_matter_block
 
+  ! Displacement-only stress on one receiving row, including the vacuum-side density moment.
+  subroutine displacement_grid_stress(setup, i, j, point, lambda, xi, stress, status)
+    type(displacement_qnm_setup), intent(in) :: setup
+    integer, intent(in) :: i, j
+    type(stationary_point), intent(in) :: point
+    complex(wp), intent(in) :: lambda
+    real(wp), intent(in) :: xi(4)
+    complex(wp), intent(out) :: stress(4,4)
+    integer, intent(out) :: status
+    complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), zero_velocity(4) = (0._wp, 0._wp)
+    real(wp) :: density_moment, de
+
+    density_moment = setup%density_moment(i,j)
+    if (setup%fluid(i,j)) then
+      call displacement_point(point, setup%maps(i,j), lambda, xi, zero_h, status, &
+        stress, fixed_rotation=setup%fixed_rotation, density_moment=density_moment)
+    else
+      de = -density_moment*dot_product(point%grad_log_ut(2:3), xi(1:2))
+      call trace_reversed_stress(point, de, 0._wp, zero_velocity, zero_h, stress)
+      status = NEUTRAL_OK
+    end if
+  end subroutine displacement_grid_stress
+
   ! The unphased grid source is affine in lambda. Omitting phase_lambda gives the unphased source
   ! for trial preparation; the pointwise evaluation divides the stress before taking its components.
   subroutine displacement_grid_rhs(setup, lambda, rhs, status, phase_lambda)
@@ -393,9 +425,8 @@ contains
     integer, intent(out) :: status
     complex(wp), intent(in), optional :: phase_lambda
     type(stationary_point) :: point
-    complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), zero_velocity(4) = (0._wp, 0._wp)
     complex(wp) :: chi, stress(4,4), components(10)
-    real(wp) :: density_moment, de, eight_pi
+    real(wp) :: eight_pi
     integer :: i, j, k, trial, index
 
     eight_pi = 8._wp*acos(-1._wp)
@@ -403,8 +434,7 @@ contains
     status = NEUTRAL_OK
     do j = 1, setup%grid%n_mu
       do i = 2, setup%grid%n_s-1
-        density_moment = setup%density_moment(i,j)
-        if (.not. setup%fluid(i,j) .and. density_moment == 0._wp) cycle
+        if (.not. setup%fluid(i,j) .and. setup%density_moment(i,j) == 0._wp) cycle
         call displacement_grid_point(setup, i, j, point)
         if (.not. (point%u(1) > 0._wp)) then
           status = NEUTRAL_BAD_INPUT
@@ -413,14 +443,8 @@ contains
         chi = 1._wp
         if (present(phase_lambda)) chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, phase_lambda)
         do trial = 1, setup%nt
-          if (setup%fluid(i,j)) then
-            call displacement_point(point, setup%maps(i,j), lambda, setup%xi(:,i,j,trial), zero_h, status, &
-              stress, fixed_rotation=setup%fixed_rotation, density_moment=density_moment)
-            if (status /= NEUTRAL_OK) return
-          else
-            de = -density_moment*dot_product(point%grad_log_ut(2:3), setup%xi(1:2,i,j,trial))
-            call trace_reversed_stress(point, de, 0._wp, zero_velocity, zero_h, stress)
-          end if
+          call displacement_grid_stress(setup, i, j, point, lambda, setup%xi(:,i,j,trial), stress, status)
+          if (status /= NEUTRAL_OK) return
           call helicity_components(setup%grid%r(i), setup%grid%mu(j), eight_pi*stress/chi, components)
           do k = 1, 10
             index = qnm_unknown_index(setup%grid%n_mu, setup%powers, k, i, j)

@@ -288,3 +288,47 @@ N1 OscillationTub references are 0.725193396368 and 3.573388975851 in code units
 The fresh archive stayed pinned at `d5f7863f797252415b3db127c867503878e59e3a`. Checkout HEAD moved from `5cc9ce4` to `dfe147f` independently. All builds and runs held the suite lock and recorded zero host swapouts. Lorenz used 16.52 s wall and 693,878,784 bytes peak RSS. Dirac native cases took 0.47–0.76 s wall and the frozen case 0.45 s. Attribution swaps were untriggered. The frozen comparison used only 1601→401. `Build`, `inputs`, `logs`.
 
 Port diff against `d5f7863`: `records/qnm/qnm_dirac_monopole_port.patch`.
+
+## Landing (2026-11-21, base `6d15c70`)
+
+**Landed.** `src/qnm/quasiradial/dirac_qnm_mod.f90` is the kinematic-shift closure with production surface moments, and `solution_properties` calls it whenever `Omega_e == 0` (`src/core/analysis_mod.f90:362`). Rotating stars keep the survey. Roots come from one real generalised eigen-solve of K u = ω²(G + M_β) u (`real_generalized_eigenpairs`, DGGEV). A complex pair or an infinite ω² refuses the spectrum. ω = √μ for μ ≥ 0, and ω = −i√(−μ) for μ < 0. Stable roots therefore have Im ω = 0 and unstable roots Re ω = 0, both by construction. The Cowling term is `prepare_displacement_projection`'s `d0`. The trial set comes from `select_qnm_trial_set`, which the survey also calls. The radial count comes from `quasiradial_grid_nodes()` (the survey's former `grid = [SDIV, 8]`).
+
+| Gate (401×8, trials (8,0), MDIV 41) | Landed value | Result |
+|---|---|---|
+| SLy_SRq F / H1, relative to the port pins | −1.61e-13 / −5.0e-15 | pass (≤ 1e-10) |
+| SLy_SRq H2 / H3, nodes | 7.9033773542203 (2) / 10.409111280794 (3), +4.0e-14 / −4.2e-14 | pass |
+| SLy_SRq drift, tolerance 1e-12 → 1e-7 | 9.99675e-8 | pass (≤ 1e-6) |
+| SLy_SRq wrong lapse sign, relative F move | 2.16085 | pass (> 1e-3) |
+| SLy_SRq roots in [3.15, 3.95] | none | pass |
+| N1_K100 2e15 F / H1 | −5.4e-14 / −1.0e-13 | pass |
+| N1_K100 drift / wrong lapse | 8.96e-8 / 3.237 | pass |
+| N1_K100 2.616481053e15 growth | 0.152525840673321, −3.05e-3 against 0.152993153118 | **fails the 1e-3 bar**; pinned at 1e-10 pending the ruling |
+| Complex pairs, Im ω on stable roots, Re ω on unstable roots | none; 0; 0 | pass |
+
+The SLy_SRq runs used a sha256-checked copy of the main checkout's untracked table (7b3478…df48) in the worktree's ignored `eos/`. CTest `test_dirac_qnm{,_loose,_unstable}` holds the N1 rows and the refusals: rotation, non-monopole trials, a refused setup and a scalar-tensor background. It also checks that the `solution_properties` entry returns exactly the roots of the direct solve.
+
+**Growth bar.** MDIV 21 and 41 give the same growth to 3.7e-12 (0.15252584067388 and 0.15252584067332), so MDIV is not the cause. Two inputs changed between the recorded 0.152993153118 and the landed code: MDIV and the switch from surface weights to production surface moments. The shift in ω² is δμ = +1.43e-4 at the unstable star and +1.17e-4 at the stable 2e15 star, which also moved under the port (F 0.725245459699 → 0.725326223502). Near the turning point a relative growth change is δμ/(2|μ|) = 21.5 times an ω² change, so the 1e-3 growth bar tolerates only δμ ≤ 4.7e-5. Attribution to the moments port is inferred from the matching sign and size of δμ; it was not isolated by a swap. For comparison, the current Lorenz survey at the same unstable star gives growth 0.15271834, +1.26e-3 from Dirac.
+
+**Shared-code edits, all bitwise on existing paths.** `linearized_ricci` gains `background_only` (`stationary_metric_mod.f90:479`). `qnm_radial_blocks` gains `radial_fields`, and `assemble_qnm_metric_band` gains `radial_block` (`qnm_tensor_grid_mod.f90:248,282`). `displacement_grid_stress` is extracted from `displacement_grid_rhs`. `select_qnm_trial_set` is extracted from `survey_qnm_band` (`qnm_mode_mod.f90:1614`). `quasiradial_grid_nodes` is added, plus public names in `displacement_qnm_mod`. The unchanged-output rows were run once each with the base and the landed binaries; their stdout is byte-identical apart from timing lines: `test_static_tide`, `test_potential_qnm`, `test_displacement_qnm`, `test_qnm_band_survey` with the Loewner namelist (13 lines, fully identical) and `test_m0_rotating_qnm`.
+
+**Changed pins.** None. `test_quasiradial_block` (N1, 201 nodes, Omega = 0) now takes the Dirac route and stays within its 2e-3 tolerance. Old (Lorenz) and new (Dirac) frequencies against the reference:
+
+| Mode | Reference | Old (Lorenz) | New (Dirac) |
+|---|---:|---:|---:|
+| F | 1442.45 | 1442.883297 | 1442.867732 (+2.9e-4) |
+| H1 | 3953.87 | 3954.556984 | 3954.551864 (+1.7e-4) |
+| H2 | 5914.63 | 5915.548269 | 5915.552924 (+1.6e-4) |
+
+The row's wall time fell from 23.5 s to 1.2 s and its peak RSS from 993 MB to 27 MB. Survey coverage through `solution_properties` moves to the new `test_quasiradial_block_rotating` (r_ratio 0.95, surrogate 1, 42.5 s): it pins the (0,0) root 1411.79 Hz at 2e-3 and the equator Omega 347.659 Hz.
+
+**Cost and jump (SLy_SRq 2e15, 401, F + H to 15 kHz, one process per route).** The Dirac route took 0.418 s and peaked at 45.7 MB for the whole process. The Loewner survey took 40.8 s and peaked at 1.96 GB. Dirac minus Lorenz, relative to Lorenz: F Re −4.66e-4 (Lorenz Im/|ω| = −1.25e-4), H1 −2.08e-4, H2 −1.57e-4, H3 +8.67e-5. The survey also returns the two 0-node roots at 3.512 and 3.551; Dirac has none there. Zero host swapouts in every job.
+
+**Exterior momentum row.** It does not enter ω. The Hamiltonian and lapse rows carry coefficients only on the c and a columns (`dirac_qnm_mod.f90:194-207`); the shift column appears only in the δK rows (`:182-189`, centre row b = 0 at `:177`). b reaches the pencil only through the h_tr response on fluid quadrature nodes (`:269-295`). Continuum consistency is to be confirmed by a Codex-written `.wls` (dispatcher-run) on the identities below. Setting: the isotropic Schwarzschild slice γ_ij = ψ⁴ diag(1, r², r² sin²θ), ψ = 1 + M/(2r), lapse N = (1 − M/(2r))/(1 + M/(2r)), background K_ij = 0. Perturbation: vacuum, h_ij = 0 (c = 0, no mass change), δβ^r = β(r), δβ^θ = δβ^φ = 0, δK_ij = (D_iβ_j + D_jβ_i)/(2N) with the record's sign convention (∂_tγ_ij = 0). Each of the following must reduce to zero, computed from the Christoffel symbols of γ:
+- (E0) 1 + 2rψ'/ψ − N.
+- (E1) D_iβ^i for β = B/(ψ⁶r²), with B constant.
+- (E2) δK^r_r + 2B/(ψ⁶r³) and δK^θ_θ + δK^r_r/2 for that β, i.e. the 1/N cancels through (E0).
+- (E3) the momentum constraint D_jδK^j_i − D_iδK for i = r, θ, φ for that β.
+
+The interior statement (∂_r(√γ N² δM^r) = 0 from Hamiltonian-constraint propagation, given H = 0, δK = 0, fluid energy conservation and regularity at the centre) is an assumption, not checked symbolically. It is also not established that the measured 0.999 exterior residual is a discrete 1/r tail of c; that remains an interpretation.
+
+The Omega = 0 mode list now covers every real root below 15 kHz plus every unstable root. The output note in `miscellaneous_mod.f90:252` about discretisation-dominated imaginary parts is now wrong at Omega = 0; it is left for the owner. A disposable measurement driver (`route_cost.f90`) and the logs stay in the lane scratch.

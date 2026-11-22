@@ -10,12 +10,14 @@ program test_quasiradial_block
   integer, parameter :: parameter_unit = 21
   integer :: ios
   character(len=256) :: parameter_file
-  namelist /quasiradial_block/ surrogate
+  ! r_ratio = 1 runs the nonrotating (Dirac) route; r_ratio < 1 runs the survey with the selected surrogate.
+  namelist /quasiradial_block/ surrogate, r_ratio
 
   call get_command_argument(1, parameter_file)
   open(unit=parameter_unit, file=trim(parameter_file), status='old', action='read', iostat=ios)
   if (ios /= 0) error stop 'test_quasiradial_block: missing parameter file'
   surrogate = 0
+  r_ratio = 1._wp
   read(parameter_unit, nml=quasiradial_block, iostat=ios)
   close(parameter_unit)
   if (ios /= 0 .or. (surrogate /= SURROGATE_RATIONAL .and. surrogate /= SURROGATE_LOEWNER)) &
@@ -26,7 +28,6 @@ program test_quasiradial_block
   eos_file = 'neutral_N1_K100'
   SDIV = 201
   MDIV = 41
-  r_ratio = 1._wp
   shooting = SHOOT_FIX1_HC
   run_mode = MODE_DEFAULT
   run_task = OneModel

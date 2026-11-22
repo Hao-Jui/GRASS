@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-21 — LANDED: Dirac-gauge m = 0 route for nonrotating stars (maximal slicing + Dirac, delta K = 0, kinematic shift)
+
+- Squash of lane commits `91daea1` + `920c0e1` (Opus lane, rebased onto the knob landing; record section in
+  `records/qnm/qnm_dirac_monopole.md`; numbers in the "Dirac lane result" entry below). `solution_properties` takes
+  `dirac_background_modes` when Omega_e == 0 (`analysis_mod.f90`), rotating stars keep the Lorenz survey; all roots
+  from one real DGGEV solve; Im = 0 exactly on stable roots, Re = 0 on unstable ones.
+- Merge: `quasiradial_grid_nodes()` returns `[perturbation_radial_nodes(), 8]`, so the knob covers the Dirac route.
+- [M] Dirac at refine 4 (1601 -> 401, SLy_SRq, MDIV 41): F 1.4052144780978693, H1 5.2045974232925314, -9e-14 vs the
+  frozen-donor reference; refine 1 reproduces the pins; 0.99 s / 114 MB (refine 4) vs 0.62 s / 46 MB.
+- [M] Exterior identity `wolfram/verify_dirac_exterior_shift.wls` (Codex-written, dispatcher-run under the watchdog):
+  E0-E3 True, both wrong-variant controls nonzero, 2.0 s, 190 MB.
+- [M] Merge wave: full CTest on the merged Dirac + knob tree (CI panel, Release, 1 thread, serialized): 63/63, 516.88 s,
+  peak RSS 2.39 GB.
+- Owner item: `miscellaneous_mod.f90:252` output note on discretisation-dominated Im is now wrong at Omega = 0.
+  Not built: the plain Makefile route.
+
 ## 2026-11-21 — Dirac Omega = 0 route implemented in its lane (`e11520c`, not yet landed): all gates pass but one; awaiting the exterior .wls
 
 - `src/qnm/quasiradial/dirac_qnm_mod.f90` (`solve_dirac_qnm`, `dirac_background_modes`), route switch

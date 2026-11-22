@@ -474,27 +474,37 @@ contains
   end subroutine trace_reversed_stress
 
   ! With connection_only, only connection_change is computed and ddh is unused.
+  ! With background_only and zero h, dh, ddh, ricci is the background Ricci tensor: the inverse metric replaces
+  ! its change, so the connection terms become Gamma and dGamma and the two quadratic products coincide.
   pure subroutine linearized_ricci(point, h, dh, ddh, ricci, connection_change, connection_change_gradient, &
-      connection_only)
+      connection_only, background_only)
     type(stationary_point), intent(in) :: point
     complex(wp), intent(in) :: h(4,4), dh(4,4,4), ddh(4,4,4,4)
     complex(wp), intent(out) :: ricci(4,4)
     complex(wp), intent(out), optional :: connection_change(4,4,4), connection_change_gradient(4,4,4,4)
-    logical, intent(in), optional :: connection_only
+    logical, intent(in), optional :: connection_only, background_only
     complex(wp) :: change_gi(4,4), dchange_gi(4,4,4), change_connection(4,4,4)
     complex(wp) :: dchange_connection(4,4,4,4), v, dv
     real(wp) :: vg, dvg
     integer :: a, b, c, d, k, derivative_count
+    logical :: background
 
     derivative_count = 4
     if (present(connection_only)) then
       if (connection_only) derivative_count = 0
     end if
-    change_gi = -matmul(point%gi, matmul(h, point%gi))
-    do k = 1, derivative_count
-      dchange_gi(:,:,k) = -matmul(point%dgi(:,:,k), matmul(h, point%gi))- &
-        matmul(point%gi, matmul(dh(:,:,k), point%gi))-matmul(point%gi, matmul(h, point%dgi(:,:,k)))
-    end do
+    background = .false.
+    if (present(background_only)) background = background_only
+    if (background) then
+      change_gi = point%gi
+      dchange_gi = point%dgi
+    else
+      change_gi = -matmul(point%gi, matmul(h, point%gi))
+      do k = 1, derivative_count
+        dchange_gi(:,:,k) = -matmul(point%dgi(:,:,k), matmul(h, point%gi))- &
+          matmul(point%gi, matmul(dh(:,:,k), point%gi))-matmul(point%gi, matmul(h, point%dgi(:,:,k)))
+      end do
+    end if
     change_connection = 0._wp
     if (derivative_count > 0) dchange_connection = 0._wp
     do b = 1, 4
@@ -515,6 +525,7 @@ contains
     end do
     if (present(connection_change)) connection_change = change_connection
     if (derivative_count == 0) return
+    if (background) change_connection = 0.5_wp*change_connection
     ricci = 0._wp
     do a = 1, 4
       do b = 1, 4

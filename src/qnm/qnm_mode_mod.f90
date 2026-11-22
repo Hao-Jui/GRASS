@@ -16,7 +16,7 @@ module qnm_mode_mod
   public :: smallest_qnm_eigenvalue, muller_qnm_step, muller_qnm_root, newton_qnm_root, helicity_field_jets, &
     metric_jets_from_units, classify_qnm_root, sampled_qnm_roots, sampled_qnm_report, polynomial_matrix_value, &
     barycentric_spectrum
-  public :: survey_qnm_band, qnm_survey_settings, qnm_survey_result, qnm_survey_floor_attempt
+  public :: survey_qnm_band, qnm_survey_settings, qnm_survey_result, qnm_survey_floor_attempt, select_qnm_trial_set
   public :: sign_changes, qnm_gram_condition, survey_trial_request
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
@@ -1609,6 +1609,31 @@ contains
     end subroutine rational_band
   end subroutine sampled_qnm_roots
 
+  ! First admissible closure trial set (selected = 0 if none): prepare succeeds with a finite, square Gram matrix
+  ! whose condition is finite and within gram_cutoff. Each candidate k is prepared in floor slot k.
+  subroutine select_qnm_trial_set(state, prepare, trial_sets, gram_cutoff, selected, gram, condition)
+    class(*), target, intent(inout) :: state
+    procedure(survey_prepare) :: prepare
+    integer, intent(in) :: trial_sets(:,:)
+    real(wp), intent(in) :: gram_cutoff
+    integer, intent(out) :: selected
+    real(wp), allocatable, intent(out) :: gram(:,:)
+    real(wp), intent(out) :: condition
+    integer :: k, candidates, trial_status
+
+    selected = 0
+    candidates = size(trial_sets,2)
+    do k = 1, candidates
+      call prepare(state, trial_sets(:,k), gram, condition, trial_status, trial_slot=k, trial_count=candidates)
+      if (trial_status /= NEUTRAL_OK) cycle
+      if (.not. ieee_is_finite(condition)) cycle
+      if (condition > gram_cutoff .or. .not. allocated(gram)) cycle
+      if (size(gram,1) == 0 .or. size(gram,1) /= size(gram,2) .or. .not. all(ieee_is_finite(gram))) cycle
+      selected = k
+      exit
+    end do
+  end subroutine select_qnm_trial_set
+
   ! Select the first admissible closure trial set, then survey the real band and optional ±i rays.
   ! The ray limits are positive magnitudes. A failed leaf contributes its endpoints and any certified roots.
   ! With rays_if_no_nodeless, the rays are skipped when the real band yields a certified 0/0 root.
@@ -1638,7 +1663,7 @@ contains
     complex(wp), allocatable :: band_roots(:), band_vectors(:,:)
     logical, allocatable :: remaining(:)
     real(wp) :: condition, lo, hi, active_band(2)
-    integer :: k, j, trial_status, first_root, selected, candidates, ray, band_status
+    integer :: k, j, trial_status, first_root, selected, ray, band_status
     logical :: search_rays, fit_hermite
 
     allocate(result%roots(0), result%estimates(0), result%tolerances(0), result%node_counts(2,0), &
@@ -1685,20 +1710,12 @@ contains
     if (fit_hermite) context%split => split
     if (present(quadratic_exact)) context%quadratic_exact = quadratic_exact
     context%settings = settings
-    selected = 0
     result%status = NEUTRAL_DEGENERATE
-    candidates = size(trial_sets,2)
-    do k = 1, candidates
-      call prepare(state, trial_sets(:,k), gram, condition, trial_status, trial_slot=k, trial_count=candidates)
-      if (trial_status /= NEUTRAL_OK) cycle
-      if (.not. ieee_is_finite(condition)) cycle
-      if (condition > settings%gram_cutoff .or. .not. allocated(gram)) cycle
-      if (size(gram,1) == 0 .or. size(gram,1) /= size(gram,2) .or. .not. all(ieee_is_finite(gram))) cycle
-      selected = k
-      result%selected_set = trial_sets(:,k)
+    call select_qnm_trial_set(state, prepare, trial_sets, settings%gram_cutoff, selected, gram, condition)
+    if (selected > 0) then
+      result%selected_set = trial_sets(:,selected)
       result%gram_condition = condition
-      exit
-    end do
+    end if
     if (selected == 0) then
       call prepare(state, result%selected_set, gram, condition, trial_status, trial_slot=0)
       return

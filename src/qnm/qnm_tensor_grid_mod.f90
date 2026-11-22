@@ -243,15 +243,24 @@ contains
   ! Block-tridiagonal partition of the unknowns of qnm_unknown_index for solve_block_system: first(b) is the first
   ! complex unknown of block b and the last entry is N+1. Block 1 holds the centre values and nodes 2..7 (the
   ! centre rows and the one-sided rows of nodes 2, 3 reach node 7), then three nodes per block (centred reach 3),
-  ! and the last block the final 7..9 nodes (the outer rows reach node n_s-6).
-  pure subroutine qnm_radial_blocks(n_s, n_mu, powers, first)
+  ! and the last block the final 7..9 nodes (the outer rows reach node n_s-6). radial_fields: the same node
+  ! partition for radial_fields unknowns per node (radial_block of assemble_qnm_metric_band).
+  pure subroutine qnm_radial_blocks(n_s, n_mu, powers, first, radial_fields)
     integer, intent(in) :: n_s, n_mu, powers(2,10)
     integer, allocatable, intent(out) :: first(:)
+    integer, intent(in), optional :: radial_fields
     integer :: middle, b
 
     middle = max(0, (n_s-14)/3)
     allocate(first(middle+3))
     first(1) = 1
+    if (present(radial_fields)) then
+      do b = 0, middle
+        first(2+b) = radial_fields*(7+3*b)+1
+      end do
+      first(middle+3) = radial_fields*n_s+1
+      return
+    end if
     do b = 0, middle
       first(2+b) = qnm_unknown_index(n_mu, powers, 1, 8+3*b, 1)
     end do
@@ -268,8 +277,10 @@ contains
   ! block_first (qnm_radial_blocks) for solve_block_system: matrix is not allocated, row_scale is per complex
   ! row, and a nonzero entry outside the pattern or a partition not covering the unknowns is refused.
   ! node_blocks_given: matter_block holds the complete node blocks (vacuum rows included), which are not evaluated.
+  ! radial_block(row,field,jet,i) (blocks only): a single-ray system of size(radial_block,1) fields per node whose
+  ! row at node i is the sum over jets (value, d_r, d_rr) of these coefficients, for every node including both ends.
   subroutine assemble_qnm_metric_band(grid, lambda, m_mode, mass, powers, matrix, row_scale, band, status, &
-      reduced_outer_rows, matter_block, incoming_phase, block_first, blocks, node_blocks_given)
+      reduced_outer_rows, matter_block, incoming_phase, block_first, blocks, node_blocks_given, radial_block)
     type(qnm_grid), intent(inout) :: grid
     complex(wp), intent(in) :: lambda
     integer, intent(in) :: m_mode, powers(2,10)
@@ -283,12 +294,13 @@ contains
     integer, intent(in), optional :: block_first(:)
     type(block_row), allocatable, intent(out), optional :: blocks(:)
     logical, intent(in), optional :: node_blocks_given
+    complex(wp), intent(in), optional :: radial_block(:,:,:,:)
     type(stationary_point) :: point
     real(wp), allocatable :: Dt(:,:,:), Dtt(:,:,:), Dt0(:,:), Dtt0(:,:)
     integer, allocatable :: block_of(:)
     complex(wp) :: block(10,10,6), transform(6,6), phase_lambda
     real(wp) :: jet_map(6), same, delta
-    integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i, nb, b
+    integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i, nb, b, fields
     logical :: reduced_outer, to_blocks, outside, finite, given
 
     status = NEUTRAL_BAD_INPUT
@@ -310,12 +322,20 @@ contains
     given = .false.
     if (present(node_blocks_given)) given = node_blocks_given
     if (given .and. .not. present(matter_block)) return
-    allocate(Dt(n_mu,n_mu,10), Dtt(n_mu,n_mu,10), Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu))
-    do k = 1, 10
-      call angular_derivative_matrices(grid, powers(1,k), powers(2,k), Dt0, Dtt0, Dt(:,:,k), Dtt(:,:,k))
-    end do
-    n = qnm_unknown_index(n_mu, powers, 10, n_s, n_mu)
-    band = 2*(10*((reach+1)*n_mu-1)+9)+1
+    if (present(radial_block)) then
+      fields = size(radial_block,1)
+      if (.not. to_blocks .or. fields < 1) return
+      if (any(shape(radial_block) /= [fields, fields, 3, n_s])) return
+      n = fields*n_s
+      band = 2*(fields*(reach+1)-1)+1
+    else
+      allocate(Dt(n_mu,n_mu,10), Dtt(n_mu,n_mu,10), Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu))
+      do k = 1, 10
+        call angular_derivative_matrices(grid, powers(1,k), powers(2,k), Dt0, Dtt0, Dt(:,:,k), Dtt(:,:,k))
+      end do
+      n = qnm_unknown_index(n_mu, powers, 10, n_s, n_mu)
+      band = 2*(10*((reach+1)*n_mu-1)+9)+1
+    end if
     if (to_blocks) then
       nb = size(block_first)-1
       if (nb < 1) return
@@ -337,6 +357,23 @@ contains
     else
       allocate(matrix(2*band+1,2*n), row_scale(2*n))
       matrix = 0._wp; row_scale = 0._wp
+    end if
+    if (present(radial_block)) then
+      do i = 1, n_s
+        do ii = max(1, i-reach), min(n_s, i+reach)
+          jet_map(1:3) = [merge(1._wp, 0._wp, ii == i), grid%Dr(i,ii), grid%Drr(i,ii)]
+          do k = 1, fields
+            col = fields*(ii-1)+k
+            do kk = 1, fields
+              call add_entry(fields*(i-1)+kk, col, sum(radial_block(kk,k,:,i)*jet_map(1:3)))
+            end do
+          end do
+        end do
+      end do
+      if (outside) return
+      call block_row_scale(blocks, block_first, row_scale, finite)
+      if (finite) status = NEUTRAL_OK
+      return
     end if
     call outgoing_phase(0._wp, grid%r_e, mass, phase_lambda, transform)
     do k = 1, 10
