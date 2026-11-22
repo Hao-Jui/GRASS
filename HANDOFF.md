@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-21 — Dirac and knob landing lanes accepted (design rulings)
+
+- Dirac: new `src/qnm/quasiradial/dirac_qnm_mod.f90` (explicit CMake / Makefile lists); route switch in
+  `analysis_mod.f90:361-364` on `Omega_e == 0`; all roots from one real DGGEV solve via the existing
+  `real_generalized_eigenpairs` (`f_mode_continuation_mod.f90:148`); exterior momentum row ruled out of omega
+  (Hamiltonian / lapse rows have no shift columns; shift fixed by delta K = 0 and entering only through M_beta on fluid
+  nodes) — the continuum identity will be checked by a dispatcher-commissioned Wolfram run before landing. Rulings:
+  Cowling term from `projection%d0` (duplicate refused), trial-set rule extracted to one helper, N1-only CTest pins,
+  SLy gates once from a checked copy, Im gate restated (no complex pair; Im = 0 stable, Re = 0 unstable).
+- Knob: `background_refinement` (default 1) in the CI panel; `para_mod` stays the fine background; the coarse grid,
+  restricted fine-grid jets and injected values are built inside `prepare_stationary_grid`;
+  `perturbation_radial_nodes()` replaces SDIV as the perturbation count at the route entries (incl. a three-line edit
+  in `displacement_qnm_mod.f90` applied after the Dirac landing); SDIV transform in `main.f90`; axisymmetric, radial
+  and m = 0 neutral shooting refuse at refine /= 1 (open items). Harvest order: Dirac, then knob.
+
 ## 2026-11-21 — Centre-row residual test: perturbation centre rows are NOT the first-order source; the background is not even at the centre; mode-space candidate amplifies roundoff
 
 - Record `records/qnm/centre_rows_test.md` (+ TSV); lane commits `109cac0`, `1db1f28` in `GRASS.wt/centre_rows`
