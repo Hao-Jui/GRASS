@@ -1,5 +1,33 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched: fourth-order cumulative Green split, scratch probe (owner: "fund a scratch probe of a fourth-order cumulative Green split")
+
+- Lane: Codex sol xhigh, brief `~/.celephais/briefs/brief_green_split_probe_sol_20261121.md`, detached worktree
+  `GRASS.wt/green_split` at `fa74c4d`; scratch only, no landing. Reach: all five split sites in
+  `src/theory/spin_integration_mod.f90` (`green_rho` n = 0 / n >= 1, `green_multipole` gama / omega, and
+  `green_bessel` `:362-386`, which has the same `lp(s-1)` / `rs(s)` split). Reuse route: per-interval weights from
+  the Gill-Miller interval term (`src/tool/nag_compat_mod.f90:68,74,100`), d01gaf callers untouched.
+- S1 kernel self-convergence on nested SDIV 65/129/257/513 (native must be <= 2.5 to confirm the inference; new
+  >= 3.5); S2 the audit's R1 globals at SDIV 65/97/129, MDIV 41; landing recommended if the SDIV 97 max error over
+  the 9 channels falls >= 3x with no channel rising; else S3 = split + audit cut cells.
+
+## 2026-11-21 — Lorenz-violation audit (SLy_SRq, fixed m = 0 mode): the first-order peak sits at the first off-centre node
+
+- Record `records/qnm/lorenz_violation_audit.md` (measurement only, scratch `214a538`, MDIV 21, fixed A4 801 mode);
+  evidence archive `~/.celephais/archive/grass_lorenz_violation_audit_20261121.tar.zst` (3.57 MB, md5 round trip ok).
+- [M] Lorenz ratio 1.31552e-2 / 6.52069e-3 / 3.24594e-3 at SDIV 201/401/801 (known values reproduced), order 1.01;
+  peak at i = 2 (r/R_e 0.0050 / 0.0025 / 0.0013), > 99.9 % radial component. At 401 the centre peak is 14.0x the
+  surface peak.
+- [M] Same metric, nine-point radial derivative instead of the native one: centre peak grows 1.47x on all grids, so
+  the diagnostic stencil (K4) is excluded. Outer boundary excluded (1.3e-4 / 3.7e-5 / 5.7e-7 at n_s - 1).
+- [M] Stress divergence: centre peak one node further out (i = 3), falls 1.99x / 2.00x, unchanged by the nodal EOS
+  response (<= 1.1e-4 relative); at the surface the native density moments cut the divergence peak 9.5x / 13.1x /
+  25.2x vs nodal EOS.
+- Reading: centre (K2) best supported: the centre regularity rows meeting the first off-centre metric jets
+  (`src/qnm/qnm_tensor_grid_mod.f90:341-352,366-390`, `src/core/ope_eq_mod.f90:243-249`); the data do not separate
+  regularity rows, one-sided jets and the donor's central jets. The peak is far from the surface density-response
+  term behind the 6.3e-4 F error, so it is a distinct defect. Not run: alternative centre closure, surface-off solve.
+- Possible link (unmeasured): the equilibrium donor's centre also carries the Green-split artefact (entry below).
 ## 2026-11-21 — Code reading: the centre artefact is the visible end of a second-order Green split (inference, unmeasured)
 
 - All Green routines in `src/theory/spin_integration_mod.f90` share one split: `lp(1) = 0`, `rs(1) = rs(2)`
