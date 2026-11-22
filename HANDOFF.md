@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-22 — R6 / R7 acceptance (Codex sol xhigh): two corrections to the stage-II step statement
+
+- R6 as stated in the L2 acceptance entry was incomplete (the lane gave exact 2x2 counterexamples): the mixing
+  denominators are the full complementary block S_cc(omega0), not stage-I gaps, because Delta_cc can be O(1) there,
+  and the general second-order difference also has a slope term. The ruling stands (eigenvalue step on the full
+  pencil); R6 is amended, not yet run.
+- R7: the hemisphere factor 2 checks out only conditional on W9 physical-work normalisation; identifying the pencil
+  with physical quadratic work stays open, so T3 cannot certify it by itself.
+
 ## 2026-11-22 — L2 acceptance (Opus): three defects in the R2 stage-II design; S1 accepted, S2 awaits the owner
 
 - Frozen-pair Newton step (design :54; R2 :90-95): omits second-order mixing sum_k (y Delta x_k)(y_k Delta x)/gap_k,
