@@ -68,7 +68,6 @@ program test_d02pcf
 
   call integrate(decay, 1._wp, 0._wp, 5._wp)
   call assert_true('finite forward: success', flag == 2)
-  ! assert_rel_near passes a NaN, so values are compared through assert_true
   call assert_true('finite forward: exp(-5)', abs(y(1)/exp(-5._wp) - 1._wp) < 1.e-6_wp)
   call integrate(decay, exp(-5._wp), 5._wp, 0._wp)
   call assert_true('finite backward: success', flag == 2)

@@ -1,7 +1,7 @@
 # d02pcf: the NaN guard that never fired
 
-_2026-11-22, detached worktree `GRASS.wt/d02pcf_nan`, base dev 2ba29dd. Fix and test are committed on that head only;
-bringing them to dev needs the owner's approval. Line numbers of the defect are those of the unfixed source._
+_2026-11-22, detached worktree `GRASS.wt/d02pcf_nan`, base dev 2ba29dd. Landed on dev 2026-11-22 as 38da782 and dd018cf
+(lanes 96a1d73, 48f3367), owner's approval. Line numbers of the defect are those of the unfixed source._
 
 ## Cause
 
@@ -51,8 +51,8 @@ Does any run rely on the silent pass-through? None found:
 ## Found, not fixed
 
 1. `tests/unit/test_utils.f90`: `assert_near` and `assert_rel_near` pass when given a NaN ([M] 2 of 2); 182 calls in 19
-   files (corrected 2026-11-22 from 190 in 21, which counted imports and definitions; fixed on the detached head of
-   `GRASS.wt/nan_assertions`). The new test compares through `assert_true`. The two assertions of the proposed inertia patch use that helper.
+   files (corrected 2026-11-22 from 190 in 21, which counted imports and definitions; since fixed on dev as 42e75da,
+   lane `GRASS.wt/nan_assertions`). The new test compares through `assert_true`. The two assertions of the proposed inertia patch use that helper.
 2. `~/ptmp/OscillationTub/src/common/nag_compat_mod.f90:212-215` has the same dead guard, under its radial and axial
    mode solvers (`mod_qnm.f90:290`, `mod_aks.f90:198`), which are GRASS's 1-D references.
 3. A NaN `relerr` / `abserr` is still replaced by the floor (`max`, :146-147). Reopen if a caller computes its tolerances.

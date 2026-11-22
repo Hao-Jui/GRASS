@@ -1,6 +1,20 @@
 # Development handoff
 
-## 2026-11-22 — d02pcf NaN guard fixed on a detached head (`GRASS.wt/d02pcf_nan`), awaiting the owner for dev
+## 2026-11-22 — d02pcf NaN fix landed on local dev (owner "Land d02pcf fix"); not pushed
+
+- 96a1d73, 48f3367 are 38da782, dd018cf on dev. One source file changed, `src/tool/nag_compat_mod.f90`; no pin or tolerance
+  change. The test comment that assert_rel_near passes a NaN is deleted (false since 42e75da).
+- [M] On the merged tree over eb8afbc, Release, T1: 33 selected rows (28 reach the integrator or test it, 5 controls)
+  and 2 fixtures pass, 0 unexpected FAIL lines, 307 s, peak RSS 1.03 GB. `test_d02pcf` 22 of 22; 17 fail on dev's library.
+- [M] No value moves: printed output equals dev in all 32 common rows apart from backtrace addresses and timers; the
+  five reference property files, five restart files and 15 exports are byte-identical. `Slow rot. I` stays 12.211214603
+  (uniform), 8.811292154 (const-j), 9.373078859 (Uryu): still 5-9 % wrong, the inertia patch ec48f5d is not landed.
+- Not verified: rows outside the reach (full set not rerun), Linux, sanitizers, MR sequences. Open: OscillationTub's copy
+  has the same dead guard; a NaN relerr / abserr is still replaced by the floor.
+- Log `GRASS.wt/nan_landing/scratch/d02pcf_landing_logs.tar.zst`, untracked, md5 f9756727a839195fb98168689aa6a1a0.
+- Rollback, newest first: `git revert --no-edit` of the commit that adds this entry, then dd018cf, 38da782.
+
+## 2026-11-22 — d02pcf NaN guard fixed (`GRASS.wt/d02pcf_nan`), since landed
 
 - Cause: `max` at `src/tool/nag_compat_mod.f90:212` drops a NaN, so the guard at :215 never fired; separately a NaN
   `t` / `tout` skipped the loop and returned success. Record `records/core/d02pcf_nan_guard.md`.
@@ -8,7 +22,7 @@
 - [M] `test_d02pcf`: 17 of 22 checks fail before, 22 pass after. 18 reachable rows pass with byte-identical properties;
   84-model sweep (also with the inertia patch ec48f5d) identical, none relied on the NaN pass-through.
   `moment_inertia` fed NaN energy or radius now exits 1.
-- Found, not fixed: `assert_near` / `assert_rel_near` pass a NaN (182 calls in 19 test files, corrected from 190 in 21); OscillationTub's copy of
+- Found, since fixed by 42e75da: `assert_near` / `assert_rel_near` pass a NaN (182 calls in 19 test files, corrected from 190 in 21). Still open: OscillationTub's copy of
   the integrator has the same dead guard under its radial and axial solvers.
 - Not verified: sanitizers, Linux, full ctest, MR sequences. Rollback: revert the commit that adds this entry.
 ## 2026-11-22 — NaN-blind test fixes landed on local dev (owner "Land on dev"); not pushed
@@ -20,7 +34,7 @@
 - This replaces "full ctest" and "rows not rerun" under Not verified in the two entries below. Still not verified:
   Linux, other awks, sanitizers, other compilers, Debug beyond 14 rows, the whole Makefile physical target.
 - Still open: three rows pass on a NaN that production drops (`records/core/nan_gates.md`; lane `GRASS.wt/nan_production`,
-  not landed). The d02pcf, inertia and traceT lanes are not part of this landing.
+  not landed). The d02pcf (landed later, see above), inertia and traceT lanes are not part of this landing.
 - Rollback, newest first: `git revert --no-edit` of the commit that adds this entry, then c95e40e, 4499544, 42e75da.
 
 ## 2026-11-22 — NaN-blind test gates fixed, three rows remain blind through production (`GRASS.wt/nan_gates`), since landed
