@@ -1,5 +1,33 @@
 # Development handoff
 
+## 2026-11-22 — Elliptic alpha (zeta Poisson) prototype: 101x41 coupled row measured; no landing
+
+- Prototype is NOT in the repository: `~/.gemini/antigravity/brain/733a7187-5568-4e40-a523-61a632744e3a/scratch/bench/`
+  (`bench_alpha`, binary of 03:12, linked to the pre-185c257 library). Modes: M0 production KEH + trapezoid in mu
+  (`spin_integration_mod.f90:547`), M3 zeta = alpha + (gama+rho)/2 Poisson with the native radial split, M5 same with a
+  local-cubic radial kernel. Run: `bench_alpha <case> 101 41 LEG <mode> 10 1e-10 1 cmp ref_<case>_{1601,3201}_m1.bin`;
+  log `records/core/alpha_elliptic_row101.log`. Known answer first: n1_080 401x41 M3 Ham L2 7.87e-5 (report 7.88e-5),
+  delta error 2.48e-7 (report 2.08e-7, not reproduced exactly).
+- 101x41 LEG, tol 1e-10, vs 1601x81 (N1 0.80: 3201x81) M1 references. delta error = max |alpha - (gama-rho)/2 - ref|:
+
+  | case | Ham L2 M0 / M3 / M5 | delta error M0 / M3 / M5 | M ppm M0 / M3 / M5 |
+  |---|---|---|---|
+  | n1_080 | 5.89e-3 / 4.17e-3 / 4.20e-3 | 1.05e-4 / 3.64e-6 / 8.11e-6 | -424 / -434 / -437 |
+  | n1_099 | 6.88e-3 / 3.14e-3 / 3.14e-3 | 7.96e-5 / 2.25e-6 / 2.28e-6 | -242 / -249 / -249 |
+  | n1_065 | 9.01e-3 / 6.36e-3 / 6.39e-3 | 1.47e-4 / 4.54e-6 / 1.68e-5 | -582 / -594 / -599 |
+  | sly_080 | 1.17e-2 / 6.52e-3 / 7.52e-3 | 1.56e-4 / 1.98e-5 / 1.42e-5 | -35 / -52 / -59 |
+  | mpa1_070 | 6.39e-3 / 8.27e-3 / 9.26e-3 | 3.49e-5 / 1.56e-5 / 8.61e-6 | +196 / +190 / +189 |
+  | constj_070 | 5.43e-3 / 9.06e-3 / 9.68e-3 | 6.59e-5 / 4.97e-6 / 1.72e-5 | -240 / -249 / -256 |
+  | uryu_070 | 6.65e-3 / 9.63e-3 / 1.00e-2 | 6.41e-5 / 1.42e-5 / 2.81e-5 | -611 / -618 / -629 |
+
+- Reading: at 101 the rho error (1.5e-4 to 5.9e-4) dominates every mode; modes move M by <= 24 ppm. M5 is never better
+  than M3 on Ham L2 or globals and better on delta error only for sly_080 and mpa1_070, so the coarse-grid case for M5
+  over M3 is not supported. Both elliptic modes RAISE Ham L2 on the three MPA1 cases (1.3-1.8x); cause not examined.
+- Not converged to 1e-10: uryu_070 M3/M5 (final change 3.7e-10), n1_099 M0 (4.6e-10). st_zero_070 at 101x41 stops in
+  every mode, M0 included: `ERROR STOP brent_core: failed to bracket root` (not examined).
+- Standing: M5 only together with a radial upgrade of rho/gama/omega (see 2026-11-21 Green split attempts). M3 remains
+  a candidate on its 401+ and near-sphere numbers, which are the prototype report's and were not rerun here.
+
 ## 2026-11-22 — Massive-scalar harmonic weight fixed: 2n+1 -> 4n+1 (owner "Yes, fix it")
 
 - Cause: `src/theory/spin_workspace_mod.f90:91` weighted the even Legendre reconstruction of the massive (Yukawa)
