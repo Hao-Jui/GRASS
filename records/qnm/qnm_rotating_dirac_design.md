@@ -44,7 +44,7 @@ Pre-registered bound: the measured Re δω₁/|ω| for every band root on the N1
 
 Branch: a root may be reported from stage I alone only if |Re δω₁|/|ω| < ε_L and |δω₁| < 1e-2·gap. ε_L is the Lorenz route's own perturbation error on the same star at 401 (N1 F 7.3e-6, H1 2.0e-6; SLy F 4.73e-4, H1 2.13e-4; HANDOFF.md:262-263), and gap is the distance to the nearest other stage-I root. Otherwise stage II is applied, followed by stage III when |δω₁| ≥ 1e-2·gap. Prediction [A]: the ladder passes (δω₁ ≲ 1e-7); N1 at axis 0.80 fails against ε_L = 7.3e-6; l ≥ 2 roots fail everywhere. **Production therefore applies stage II to every reported root and has no "conservative" label.** Stage I alone stays a diagnostic.
 
-## 3. Stage II / III: damping and the full correction (decision 3)
+## 3. Stage II / III: damping and the full correction (decision 3) — SUPERSEDED, see end of record
 Full system at λ = iω0:
 - Unknowns: the stage-I fields plus five trace-free δγ̃ components, as helicity spatial coefficients carrying the outgoing factor χ of `outgoing_phase` (qnm_tensor_grid_mod.f90:135). The elliptic fields are unphased.
 - Rows: the stage-I rows, now including the δγ̃ terms, plus the Dirac-reduced trace-free rows E'_ij = [δR_ij − 8π δS_ij − G_ij(δH)]^TF, where G is a gauge-gradient subtraction analogous to the Lorenz one (qnm_metric_rows_mod.f90:56-72).
@@ -158,3 +158,9 @@ Kept: no. 1 (K[g_QI] = 0), no. 7 (frozen boundary symbol), no. 11 (Ω² quadrupo
 - W5 has a candidate counterexample (flat-space h_r-theta wave with k_r = 0, omega = |k_theta| satisfying the imposed
   principal rows with delta H^r and the radial momentum nonzero); it is tested explicitly; a failure triggers the
   fallback of section 9.
+
+## Superseded: section 3 and stage-II rows of sections 7-8 (2026-11-21, dispatcher)
+- W5 failed with a realised counterexample (HANDOFF 2026-11-21): the section-3 stage II admits gauge-violating l >= 2
+  waves. Stage II is replaced by `records/qnm/qnm_rotating_dirac_stage2_r2.md` (Codex astra design; TT potentials,
+  explicit Dirac rows, both transverse momenta, auxiliary residual fields u and W, coupled vacuum matching), which
+  also restates T1-T5. Stage I (sections 2, 4, 5 rows 1-8) and its identities W1-W3, W10 stand.

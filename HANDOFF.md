@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-21 — Rotating Dirac stage II redesign (R2, Codex astra xhigh) delivered: design only, recommended for Wolfram checks
+
+- Record `records/qnm/qnm_rotating_dirac_stage2_r2.md` (152 lines); the original design's section 3 is marked superseded.
+  Formulation [D]: conformal perturbation U^ij as tensor harmonics on the existing 8 rays; three explicit Dirac rows
+  (radial, gradient, curl); both transverse momentum equations imposed; radial momentum as M_r - d_r u = 0 and the
+  spatial equations as E_ij = (L_gamma W)_ij with auxiliary residual fields u, W, shown to vanish on an Einstein donor
+  by the axial and stationary Killing currents and a weighted L_gamma identity; coupled retarded / algebraic vacuum
+  matching at a resolved exterior shell. Frozen symbol [D]: all eight nonphysical metric amplitudes and the four
+  auxiliaries fixed for every k != 0 including k_r = 0; exactly two TT polarisations on the null cone. The W5 polar
+  shear and its axial analogue violate an explicit Dirac row; h_r-phi survives as the positive control.
+- Every band root gets delta omega_1 = -y^T S x / y^T S_omega x (one LU, two single-column solves); stage III and the
+  2x2 cluster step on the full pencil. Angular cutoff chosen by accuracy (two successive increments under the T1-T5
+  budgets, l_max <= 15 on 8 rays); undecided at the 8-ray ceiling -> "unresolved", denser grid is an owner decision.
+- Cost [A], linear algebra only, axis 0.80 / 401, Option B: width 79 (cutoff 11) 19.7 s for 32 roots / 28.9 s for 47;
+  width 107 (cutoff 15) 48.8 / 71.6 s. 60 s end to end unverified; levers listed (LU reuse, cached harmonic blocks,
+  parity zeros, survey-shared stage III), no root dropping.
+- New bodies proposed with stated reasons: `dirac_tensor_harmonics`, `dirac_transverse_rows`, `dirac_vacuum_matching`,
+  `dirac_mode_work`; complex eigenslope moved from `potential_qnm_mod.f90:847-853` to `qnm_mode_mod.f90:235`.
+- Open before L2: five Wolfram identities with controls (count and reconstruction; constraint and physical kernels;
+  W5 and axial controls; spherical limit delta omega_1 = 0; Bianchi currents and boundary rank). Unmeasured: the
+  rotating matching map, the pencil energy normalization (W9 C = 1 in physical units only).
+
 ## 2026-11-21 — IL surface package identities W3, W4 (dispatcher run): pass; mu_k primitives lose digits above the cutoffs
 
 - [M] `wolfram_run.sh -m 4 wolfram/egal_il_surface_moments.wl W3|W4` in `GRASS.wt/il_wolfram` (1b9781e): 2 s + 12 s,
