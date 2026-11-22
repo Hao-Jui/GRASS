@@ -1,5 +1,31 @@
 # Development handoff
 
+## 2026-11-22 — Outer-treatment design delivered (Opus, lane eddb31b): two recommendations, owner decision open
+
+- Record `records/qnm/qnm_rotating_dirac_stage2_outer.md` (243 lines; design only, tests specified and not run).
+- With the 2026-11-20 closure standing: exact flat outgoing-plus-decaying edge rows with the Schwarzschild tortoise
+  phase at a real edge whose radius is chosen per frequency window (about 23 r_e at the F frequency, 45 r_e at omega
+  0.3; 15 kHz is resolved only to about 10 r_e at 401); if that misses its bar, inward real-axis transport of the
+  spherical exterior to a fixed 9 r_e edge. Expected [A] 0.1-0.5 % in damping time; 37-67 s per 40-root call at
+  cutoff 11, 82-112 s at 15 [A].
+- If the closure is reopened: a fixed complex ray from 6-9 r_e carrying the closed-form Schwarzschild metric
+  (36-38 / 79-83 s [A]); pencil stays quadratic; needs complex radius in the shared vacuum metric path and a second
+  radial grid. No accuracy gap expected for band roots [A]: both treat the exterior as spherical at Omega != 0, and
+  that error is not sized.
+- [M] Scratch measurement (OscillationTub copy, original tree untouched; gauge-invariant Zerilli wave, l = 2 only):
+  reflection of the tortoise-phase-times-flat-envelope edge 4.8 % at 9 r_e and 0.37 % at 19 r_e at omega 0.725; l = 2
+  f-mode damping error +1.10 % / -0.045 %; the analogue of today's row -17 % at 9 r_e. Known answers: M and the flat
+  impedance reproduced; the exact-exterior f-mode only to 3.5e-4 in f and 2.0e-3 in tau against the stored baseline,
+  cause not isolated. Lane numbers; the dispatcher read the log lines, did not rerun.
+- [P] The Hermite-Loewner survey does not need a polynomial pencil (`qnm_mode_mod.f90:1282-1384`); the block closure
+  does (`qnm_tensor_grid_mod.f90:580-647`).
+- Registered tests for either route: flat known answer <= 1e-8 at order >= 4; N1 Omega = 0 degree-2 trial Im spread
+  <= 0.4 % across radius at omega 0.725 and 0.3; l = 2 f-mode within 2 % of OscillationTub in damping time.
+- Unverified: the Dirac elliptic-field part of the edge error; every cost; the Omega != 0 exterior error.
+- Found, not fixed: OscillationTub `tov_tab` (`mod_tov_tab.f90:95-97`) steps past the converted N1 table (M = NaN).
+- `GRASS.wt/d10_outer` kept for now: its ignored `build-test/m1_otub` holds the measurement (log md5
+  bfae820d0275d05fe12af5c46ad426eb, 3.4 MB); prune after the owner's decision.
+
 ## 2026-11-22 — Truncation radius sets Im on the ten-row probe; the outer-design brief conflicted with a standing closure
 
 - [M] Ten-row degree-2 trial response at 801 (probe logs, read by the lane, confirmed by the dispatcher): Im
