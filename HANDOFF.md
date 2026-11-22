@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-22 — Stage II DESIGN STOP: R2:59's edge closure is ill-conditioned at degree 2 (lane 201d327)
+
+- [M] Manufactured regular solutions on exact flat vacuum, production rows and stencils, 201 / 401 / 801 at 9 and
+  19 r_e: known answer 2.6e-15, wrong coefficient fails; truncation converges at order 3.3-7.0 in every judged channel,
+  so the interior rows are consistent there. D1 (exact edge data) is still no pass by the registered refinement
+  clause: one refinement step moves six channels of the gauge + wave field by 18-22 % at 801 / 9 r_e. D3 not run.
+- [M] Amplifier: both Dirac rows H_R, H_E collocated at the last node (`dirac_harmonic_mod.f90:507-508` in the lane, as
+  R2:59 prescribes). Error / residual 1.0e3-2.3e4, growing 1.9-2.5x per halving of h. Replacing either row there cuts
+  the A error 455-4446x (locates it; not a fix, since it adds an eighth condition); replacing K changes nothing.
+- [A] That amplification would explain the star's non-convergence: 2.1e3 / 1.1e4 times the 1.1e-5 donor change gives
+  0.02 / 0.12 at 19 / 9 r_e, against 0.045 / 0.23 measured. Untested on the curved star.
+- On hold behind the repair: S1 landing, the exterior pilot, astra's map, S3-S5. Owner decision open: a bounded
+  closure repair or a pause of stage II. Stage I has no Dirac rows; that it is unaffected is an inference, not a test.
+
 ## 2026-11-22 — Stage II: degree 2 does not converge on truncated domains either; earlier divergence evidence withdrawn
 
 - Withdrawn: 20.04 / 19.13 / 59.52 was |(A^-1)_jj| times the row scale for a unit nodal source (checked,
