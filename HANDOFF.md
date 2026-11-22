@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-21 — Status note: Dirac-gauge Omega = 0 monopole vs the error-split result (no new measurement)
+
+- The SLy_SRq m = 0 perturbation-side error in the error-split ladder (F 4.7e-4 at 401, non-asymptotic) is the
+  production Lorenz route. The scratch Dirac monopole (delta K = 0 enforced, `records/qnm/qnm_dirac_monopole.md`) had
+  F +2.9e-5 at 401, Im exactly 0 on 9 roots, 0.3-0.6 s; its only failed gate (donor drift 9.9e-5) was traced to the
+  OLD surface-cell weights, replaced in production by surface moments (`214a538`). It was never re-run on surface
+  moments. Reopen: re-run its gates on dev; it would decide the open areal-vs-Dirac Omega = 0 closure choice and
+  whether the SLy m = 0 perturbation error is a Lorenz-route property.
+
 ## 2026-11-21 — Assessment (unmeasured): spectral radial basis for the perturbation solvers
 
 - Perturbation interior derivatives are already sixth order (`deriv_s_and_ss_1d`, `src/core/ope_eq_mod.f90:198`, used by
