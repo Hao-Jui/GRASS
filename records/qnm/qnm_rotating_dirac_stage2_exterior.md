@@ -114,5 +114,5 @@
 ## Status (dispatcher, 2026-11-22): delivered, NOT adopted; owner decision open
 
 - [P] Both rule-outs are exact counterexamples on admissible flat solutions; their error in a frequency or damping time is unmeasured. An earlier note here cited the IL route as evidence for reuse: withdrawn. IL is Lorenz-reduced (every metric component a wave), while this gauge has elliptic fields with algebraic tails.
-- [M] S1's placeholder (a slope on G, J at the last node only, unphased unknowns) fails: response 20.04 / 19.13 / 59.52 at 201 / 401 / 801. It tests neither variant rejected above.
+- [M] S1 applies a slope on G, J at the last node only, to unphased unknowns, and tests neither variant rejected above. Its 20.04 / 19.13 / 59.52 "response", quoted here earlier as a failure, is withdrawn (a unit nodal source times a row scale, 1/h by construction). Degree 2 also fails to converge on truncated domains with a well-posed measure, so interior rows are not excluded: no exterior pilot or build precedes that verdict.
 - [A] Proposed before any build of this map: measure on OscillationTub spherical l = 2 and l = 4 complex modes (i) the factored unknowns on the degree >= 2 sector, design R3's fallback, and (ii) plain flat matching with the regular columns at a resolved radius, each with radius drift and an incoming control.

@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-22 — Stage II: degree 2 does not converge on truncated domains either; earlier divergence evidence withdrawn
+
+- Withdrawn: 20.04 / 19.13 / 59.52 was |(A^-1)_jj| times the row scale for a unit nodal source (checked,
+  `tests/qnm/dirac_harmonic_checks.f90:610-619` in the lane), 1/h by construction: a solved known problem gives
+  24.05 / 48.11 / 96.62. The 4.5 % "endpoint shift" also moved the equilibrium. The dispatcher relayed both unchecked.
+- [M] Lane bbc5495, N1 sphere, degree 5, smooth source (known problem solved to 1.9e-9 at 401), degree-2 order
+  201 / 401 / 801 at 19 / 9 r_e: own equilibria 0.45 / 0.16, frozen 801 donor -2.81 / -3.08 (bar 1.5). Degrees 3-5
+  reach 1.9-6.0. A 1.1e-5 donor mass change moves degree 2 by up to 23 %. Degree-2 rcond passes truncated (1.61e-14
+  at 801, 19 r_e; bar 1.42e-14) but falls 7.8-15x per doubling.
+- Verdict by the pre-registered branches: interior rows NOT excluded. The exterior choice (pilot or astra's map) is
+  premature: no exterior map repairs an interior defect. Running: a manufactured flat degree-2 solution on the same
+  rows and prefixes (exact edge data, then provisional rows; curved donor only if both pass).
+
 ## 2026-11-22 — Stage II S1 committed in the lane (2a40f9c), NOT certified and not harvested: five measures missed
 
 - Lane numbers (`GRASS.wt/rd_stage2` records/qnm/qnm_rotating_dirac_stage2.md + TSV, degree 15, 401 x 8): restricted
@@ -9,8 +22,8 @@
   forbidden operator entries 1.14e-11 / 1.75e-11; N1 forbidden sources 1.90e-7; N1 cross-degree pencil 3.01e-12; N1
   unrestricted raw F step 1.258e-12 (bar 1e-12). None of the lane's re-measure proposals is adopted as the gate;
   landing with any miss is the owner's decision.
-- The provisional boundary's quadrupole response does not converge (20.04 / 19.13 / 59.52 at 201 / 401 / 801; 4.5 %
-  endpoint shift). Checked in code: it applies the outgoing slope at the last node only
+- WITHDRAWN (entry above): the quoted quadrupole response 20.04 / 19.13 / 59.52 and its 4.5 % endpoint shift were no
+  convergence evidence. Checked in code: it applies the outgoing slope at the last node only
   (`dirac_harmonic_mod.f90:503`), so this is not a test of the outgoing-factored production variants.
 - Correction to the exterior entry below: the IL known answer is no evidence for reusing that boundary here (IL is
   Lorenz-reduced; Dirac gauge has elliptic algebraic tails), and "S1's reuse boundary" is no longer a test candidate.
