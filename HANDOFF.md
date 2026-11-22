@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-22 — d02pcf NaN guard fixed on a detached head (`GRASS.wt/d02pcf_nan`), awaiting the owner for dev
+
+- Cause: `max` at `src/tool/nag_compat_mod.f90:212` drops a NaN, so the guard at :215 never fired; separately a NaN
+  `t` / `tout` skipped the loop and returned success. Record `records/core/d02pcf_nan_guard.md`.
+- Fix: the guard tests the stages and the step; non-finite y or interval is flag 8; a non-finite final slope is flag 6.
+- [M] `test_d02pcf`: 17 of 22 checks fail before, 22 pass after. 18 reachable rows pass with byte-identical properties;
+  84-model sweep (also with the inertia patch ec48f5d) identical, none relied on the NaN pass-through.
+  `moment_inertia` fed NaN energy or radius now exits 1.
+- Found, not fixed: `assert_near` / `assert_rel_near` pass a NaN (190 uses in 21 test files); OscillationTub's copy of
+  the integrator has the same dead guard under its radial and axial solvers.
+- Not verified: sanitizers, Linux, full ctest, MR sequences. Rollback: revert the commit that adds this entry.
 ## 2026-11-22 — NaN-blind test fixes landed on local dev (owner "Land on dev"); not pushed
 
 - 84f8b51, e4d6f36, ff6af8e are 42e75da, 4499544, c95e40e on dev. Tests and docs only: no src, pin or tolerance change.

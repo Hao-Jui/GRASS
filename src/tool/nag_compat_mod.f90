@@ -107,8 +107,9 @@ contains
   subroutine d02pcf(f, neqn, y, yp, t, tout, relerr, abserr, flag, step_count, out, max_step)
     !! Runge-Kutta-Fehlberg 4(5) adaptive integrator.
     !! Integrates dy/dt = f(t,y) from t to tout.
-    !! flag: in=1 (first call) or 2 (continuation); out=2 (success), 4 (eval limit), 6 (h<hmin), 8 (bad input).
-    use ieee_arithmetic, only: ieee_is_nan
+    !! flag: in=1 (first call) or 2 (continuation); out=2 (success), 4 (eval limit),
+    !!   6 (h<hmin or non-finite slope), 8 (bad input).
+    use ieee_arithmetic, only: ieee_is_finite
     procedure(nag_ode_rhs) :: f
     integer,  intent(in)    :: neqn
     real(wp), intent(inout) :: y(neqn), yp(neqn), t, relerr, abserr
@@ -140,7 +141,11 @@ contains
       errc(6)= [1.0_wp/360, 0.0_wp, -128.0_wp/4275, -2197.0_wp/75240, 1.0_wp/50, 2.0_wp/55]
 
     ! --- Input validation ---
+    step_count = 0
     if (neqn <= 0 .or. flag == 0 .or. abs(flag) > 2) then
+      flag = 8; return
+    end if
+    if (.not. ieee_is_finite(tout - t) .or. .not. all(ieee_is_finite(y))) then
       flag = 8; return
     end if
     relerr = max(relerr, 1.0e-12_wp)
@@ -148,7 +153,8 @@ contains
 
     dist = tout - t
     if (abs(dist) < epsilon(dist)) then
-      call f(t, y, yp); flag = 2; return
+      call f(t, y, yp)
+      flag = merge(2, 6, all(ieee_is_finite(yp))); return
     end if
 
     ! --- Initial step size ---
@@ -158,7 +164,6 @@ contains
       if (max_step > 0.0_wp) hmax = min(hmax, max_step)
     end if
     h = dir * max(1.0e-6_wp, min(abs(dist) * 0.1_wp, hmax))
-    step_count = 0
     err_prev = 1.0e-4_wp
     err = 0.0_wp
     inv_sqrt_neqn = 1.0_wp / sqrt(real(neqn, wp))
@@ -203,7 +208,7 @@ contains
       end do
       call f(t + a(5)*h, w, k(:,5))
 
-      ! Error estimate (NaN-aware)
+      ! Error estimate
       err = 0.0_wp
       do i = 1, neqn
         y5(i) = y(i) + h * (c5th(1) * yp(i) + c5th(3) * k(i,2) + c5th(4) * k(i,3) + c5th(5) * k(i,4) + c5th(6) * k(i,5))
@@ -212,9 +217,9 @@ contains
         err = max(err, abs(err_i) / scale)
       end do
       err = err * inv_sqrt_neqn
-      if (ieee_is_nan(err)) then
-        ! NaN detected: shrink step and retry
-        if (out) call write_step_failure("d02pcf: NaN error estimate, retrying with smaller step", t, h, err, step_count, y, yp)
+      if (.not. (all(ieee_is_finite(k)) .and. all(ieee_is_finite(y5)))) then
+        ! max() drops a NaN, so test the stages and the step rather than err: shrink and retry
+        if (out) call write_step_failure("d02pcf: non-finite step, retrying with smaller step", t, h, err, step_count, y, yp)
         h = dir * abs(h) * FAC_MIN
         rejected = .true.
         cycle
@@ -239,7 +244,7 @@ contains
       h = dir * min(abs(h) * fac, hmax)
     end do
 
-    flag = 2
+    flag = merge(2, 6, all(ieee_is_finite(yp)))
   contains
     subroutine write_step_failure(msg, t_now, h_now, err_now, nstep, y_now, yp_now)
       character(len=*), intent(in) :: msg
