@@ -1,0 +1,22 @@
+--- ot-l2/src/modes/mod_qnm.f90	2026-11-21 23:54:12
++++ ot-l4/src/modes/mod_qnm.f90	2026-11-21 23:54:33
+@@ -155,7 +155,7 @@
+     real(wp) :: Clm
+     complex(wp) :: Qnl
+ 
+-    cxin = [cmplx(0.0142_wp, 2.763e-6_wp, kind=wp), cmplx(0.0152_wp, 1.143e-4_wp, kind=wp), cmplx(0.0524_wp, 4.e-3_wp, kind=wp)]
++    cxin = [cmplx(0.0675_wp, 2.e-9_wp, kind=wp), cmplx(0.0678_wp, 3.e-9_wp, kind=wp), cmplx(0.0681_wp, 2.e-9_wp, kind=wp)]
+     call muller_root(cxin, muller_tol, ccx, converged)
+ 
+     if (.not. converged) error stop "fmode: Muller not converged"
+--- ot-l2/src/common/mod_const.f90	2026-11-21 23:54:12
++++ ot-l4/src/common/mod_const.f90	2026-11-21 23:54:33
+@@ -6,7 +6,7 @@
+ 
+ !!!! Adjustable parameters
+ 
+-  integer, parameter :: L = 2                ! harmonic number l
++  integer, parameter :: L = 4                ! harmonic number l
+   integer, parameter :: axial_m = L          ! harmonic number m
+   integer, parameter :: guard_efunc = 0
+   integer, parameter :: guard_radial = 1

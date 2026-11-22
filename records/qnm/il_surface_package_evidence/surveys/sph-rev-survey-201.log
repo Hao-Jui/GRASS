@@ -1,0 +1,55 @@
+LOCKED sph-rev-survey-201 2026-11-22T00:10:25-06:00
+ 0:10  up 5 days, 11:25, 4 users, load averages: 10.38 6.23 5.79
+vm.swapusage: total = 3072.00M  used = 1754.06M  free = 1317.94M  (encrypted)
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+TIME transfer       0.094946       0.094826
+TIME survey      36.997042      36.785076
+SURVEY     2     0    11     0     8     1   2.99999999999999989E-001   1.15000000000000000E+001
+SURVEY_ROOT     2     0     0   1.66145293637161018E+000   8.19938221619242145E-004
+SURVEY_ROOT     2     0     0   2.48594249448543758E+000   6.85884118618379190E-008
+SURVEY_ROOT     2     1     1   3.57314220149087269E+000   2.21000987862539334E-004
+SURVEY_ROOT     2     1     1   4.85718100265250463E+000   2.69788570813825004E-007
+SURVEY_ROOT     2     2     2   5.37937810626021395E+000   3.38977738354369091E-006
+SURVEY_ROOT     2     2     2   6.78867303620477713E+000  -2.35980265502933470E-007
+SURVEY_ROOT     2     3     3   7.12825472383208325E+000   3.78340511158858858E-008
+SURVEY_ROOT     2     3     3   8.58348227999431046E+000  -6.67682482619721026E-007
+SURVEY_ROOT     2     4     4   8.83892761684649031E+000  -5.89370985356529842E-007
+SURVEY_ROOT     2     4     4   1.03182143325661304E+001  -1.05603789072968833E-006
+SURVEY_ROOT     2     5     5   1.05263990163018377E+001  -1.79954219480822512E-006
+SURVEY    -2     0    11     0     8     1   2.99999999999999989E-001   1.15000000000000000E+001
+SURVEY_ROOT    -2     0     0   1.66145293637161018E+000   8.19938221619242145E-004
+SURVEY_ROOT    -2     0     0   2.48594249448543758E+000   6.85884118618379190E-008
+SURVEY_ROOT    -2     1     1   3.57314220149087269E+000   2.21000987862539334E-004
+SURVEY_ROOT    -2     1     1   4.85718100265250463E+000   2.69788570813825004E-007
+SURVEY_ROOT    -2     2     2   5.37937810626021395E+000   3.38977738354369091E-006
+SURVEY_ROOT    -2     2     2   6.78867303620477713E+000  -2.35980265502933470E-007
+SURVEY_ROOT    -2     3     3   7.12825472383208325E+000   3.78340511158858858E-008
+SURVEY_ROOT    -2     3     3   8.58348227999431046E+000  -6.67682482619721026E-007
+SURVEY_ROOT    -2     4     4   8.83892761684649031E+000  -5.89370985356529842E-007
+SURVEY_ROOT    -2     4     4   1.03182143325661304E+001  -1.05603789072968833E-006
+SURVEY_ROOT    -2     5     5   1.05263990163018377E+001  -1.79954219480822512E-006
+       37.12 real        32.71 user         4.18 sys
+           450445312  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1131054  page reclaims
+                  69  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                2452  involuntary context switches
+        739373812676  instructions retired
+        143012243476  cycles elapsed
+           428540720  peak memory footprint
+WATCHDOG peak KiB 436272
+HOST_SWAPOUT_DELTA 0

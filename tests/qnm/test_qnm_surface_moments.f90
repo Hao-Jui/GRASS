@@ -4,7 +4,8 @@ program test_qnm_surface_moments
   use para_mod, only: eos_file, r_e, Omega_e, h_center, gama, rho, enthalpy_min, SMAX
   use eos_mod, only: loadEos
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
-  use perturbation_grid_mod, only: surface_density_moments, surface_power_moments
+  use perturbation_grid_mod, only: surface_density_moments, surface_power_moments, surface_product_set
+  use toolkit_mod, only: interp_stencil
   use stationary_f_mode_mod, only: prepare_stationary_density_response
   use stationary_metric_mod, only: stationary_point, prepare_stationary_point, stationary_response
   use spectral_hub_mod, only: gauss_legendre
@@ -20,7 +21,11 @@ program test_qnm_surface_moments
   real(wp) :: nodes(ns), nodal(ns,1), potential(4,ns,1), cut, offsets(7), sly_gamma, moment_bar
   real(wp) :: q, b, max_error(3), got(ns), expected(ns), cell(2), wet(2), pref(2), m(2), nan, inf
   real(wp) :: depth(2), dmax, dmin, integral(0:2), gx(3), gw(3), x, t, delta
-  real(wp), allocatable :: density_moment(:,:)
+  real(wp) :: powers(0:7), beta, exact_power, power_error, gx12(12), gw12(12), kernel_error, slope_error
+  real(wp) :: grid17(17), weights(11), slopes(11), plain(11), values(17), polynomial_slope, hat_moment
+  real(wp), allocatable :: density_moment(:,:), other_moment(:,:)
+  type(surface_product_set) :: products
+  integer :: first, first_plain
   integer :: i, j, k, n, unit, status
   character(256) :: input
   namelist /surface_manufactured/ offsets, sly_gamma, moment_bar, eos_file
@@ -120,6 +125,48 @@ program test_qnm_surface_moments
   call surface_power_moments(cell, [wet(1),wet(1)], cut, 1._wp, pref, m)
   call assert_true('zero width gives no deposition', all(m == 0._wp))
 
+  ! Product-rule integrals: the cut cell (f = 1) against Beta(k+1,q) = k!/(q(q+1)..(q+k)), a thin panel (series)
+  ! and a deep panel (primitives) against 12-point Gauss of the smooth integrand.
+  call gauss_legendre(12, gx12, gw12)
+  power_error = 0._wp
+  do n = 1, 3
+    q = 1._wp
+    if (n == 2) q = 1.25_wp
+    if (n == 3) q = 3._wp
+    call surface_power_moments([0._wp,1._wp], [0.2_wp,0.5_wp], 0.5_wp, q, [1._wp,1._wp], m, integrals=powers)
+    do k = 0, 7
+      beta = 1._wp/q
+      do i = 1, k
+        beta = beta*real(i,wp)/(q+real(i,wp))
+      end do
+      power_error = max(power_error, abs(powers(k)-beta)/beta)
+    end do
+    do j = 1, 2
+      wet = [0.2_wp, merge(0.21_wp, 0.35_wp, j == 1)]
+      call surface_power_moments([0._wp,1._wp], wet, 0.5_wp, q, [1._wp,1._wp], m, integrals=powers)
+      do k = 0, 7
+        exact_power = 0._wp
+        do i = 1, 12
+          exact_power = exact_power+gw12(i)*gx12(i)**k*(1._wp-(wet(2)-wet(1))/(0.5_wp-wet(1))*gx12(i))**(q-1._wp)
+        end do
+        power_error = max(power_error, abs(powers(k)-exact_power)/exact_power)
+      end do
+    end do
+  end do
+  write(*,'(A,ES24.15)') 'SURFACE_POWER_INTEGRALS max relative error ', power_error
+  call assert_true('product-rule power integrals match Beta and Gauss references', power_error <= 1.e-12_wp)
+
+  ! interp_stencil: the default weights are unchanged by the slope option, which differentiates degree 8 exactly.
+  grid17 = [(0.05_wp*real(i,wp), i = 0, 16)]
+  values = 1._wp+grid17*(0.3_wp-grid17**2*(2._wp-grid17**5))
+  call interp_stencil(grid17(1:12), 0.523_wp, first_plain, plain)
+  call interp_stencil(grid17(1:12), 0.523_wp, first, weights, derivative_weights=slopes)
+  polynomial_slope = 0.3_wp-6._wp*0.523_wp**2+8._wp*0.523_wp**7
+  slope_error = abs(sum(slopes*values(first:first+10))-polynomial_slope)/abs(polynomial_slope)
+  write(*,'(A,ES24.15)') 'ONE_SIDED_SLOPE relative error ', slope_error
+  call assert_true('slope option leaves the weights bitwise', first == first_plain .and. all(weights == plain))
+  call assert_true('one-sided slope weights differentiate degree 8', slope_error <= 1.e-10_wp)
+
   allocate(gama(1,1), rho(1,1))
   gama = 0._wp; rho = 0._wp; r_e = 1._wp; Omega_e = 0._wp
   call loadEos
@@ -133,6 +180,27 @@ program test_qnm_surface_moments
     call assert_true('nodal bulk value is exact', density_moment(2,1) == nodal(2,1))
     call assert_true('dry receiving node carries density only', density_moment(aligned+1,1) > 0._wp)
     call assert_true('rows beyond the cut cell are zero', all(density_moment(aligned+2:,1) == 0._wp))
+    ! Products leave the moments bitwise; the kernel integrates the hat exactly through degree 8.
+    call surface_density_moments(nodes, [0.5_wp], potential, [cut], nodal, other_moment, status, products=products)
+    call assert_true('products option keeps the moments bitwise', status == NEUTRAL_OK .and. &
+      all(other_moment == density_moment))
+    kernel_error = 0._wp
+    do k = 0, 9
+      hat_moment = 0._wp
+      if (mod(k,2) == 0) hat_moment = 2._wp/real((k+1)*(k+2),wp)
+      x = sum(products%kernel*real([(i, i = -6, 4)],wp)**k)
+      ! Relative to the sum of absolute terms (rounding of the large powers of the far nodes).
+      t = sum(abs(products%kernel*real([(i, i = -6, 4)],wp)**k))
+      if (k <= 8) kernel_error = max(kernel_error, abs(x-hat_moment)/t)
+      if (k == 9) delta = abs(x-hat_moment)/t
+    end do
+    write(*,'(A,2ES24.15)') 'SURFACE_KERNEL degree <= 8 error, degree 9 gap ', kernel_error, delta
+    call assert_true('corrected-moment kernel exact through degree 8 only', kernel_error <= 1.e-13_wp .and. &
+      delta > 1.e-6_wp)
+    call assert_true('support spans the cut cell', products%first(1) >= 2 .and. products%first(1) <= aligned .and. &
+      products%last(1) >= aligned+1 .and. any(products%w(:,:,:,:,aligned,1) /= 0._wp))
+    call assert_true('product nodes lie on the wet cell', all(products%x(:,2,aligned,1) > nodes(aligned) .and. &
+      products%x(:,2,aligned,1) < cut) .or. all(products%x(:,1,aligned,1) > nodes(aligned)))
   end if
   nan = ieee_value(0._wp, ieee_quiet_nan); inf = ieee_value(0._wp, ieee_positive_inf)
   do j = 1, 5
