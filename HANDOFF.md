@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched (owner: "Adopt Dirac + knob", "fund the Decisive first test"): three lanes
+
+- Dirac Omega = 0 m = 0 landing: Opus, brief `~/.celephais/briefs/brief_dirac_m0_landing_opus_20261121.md`,
+  worktree `GRASS.wt/dirac_land`. Gates: the port's SLy F / H1 (1.405370380817 / 5.204728069777) and N1 values to
+  1e-10, Im <= 16 eps, drift <= 1e-6, wrong-lapse and empty-window checks, rotating routes bitwise; exterior momentum
+  row resolved (solved or shown irrelevant) before landing; direct generalised eigen-solve proposed for the real pencil.
+- Refinement-factor knob landing: Opus, brief `~/.celephais/briefs/brief_refine_knob_landing_opus_20261121.md`,
+  worktree `GRASS.wt/refine_knob`. refine = 1 bitwise; refine > 1 reproduces the error-split frozen-J values
+  (N1 1601 -> 201, IL 801 -> 401, k2 1601 -> 401) to 1e-10; fine-grid jets injected; harvest order Dirac then knob.
+- Centre-row residual test: Codex sol xhigh, brief `~/.celephais/briefs/brief_centre_rows_test_sol_20261121.md`,
+  worktree `GRASS.wt/centre_rows`, scratch. T1 operator-row truncation on exact regular fields (fine-grid centred rows
+  as reference), T2 background jets, candidate mode-space regular rows, then the Lorenz ladder if it passes.
+- All three in their read-only acceptance turn. Light jobs; runs serialized on `/tmp/GRASS-suite.lock.d`.
+
 ## 2026-11-21 — Dirac Omega = 0 monopole on surface moments: drift gate passes; perturbation error 21-30x below Lorenz; SLy m = 0 becomes background-limited
 
 - Appended to `records/qnm/qnm_dirac_monopole.md` ("Kinematic shift with production surface moments"); port diff
