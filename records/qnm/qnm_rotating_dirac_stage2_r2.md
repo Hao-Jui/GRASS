@@ -153,7 +153,8 @@
 
 ## Corrections at L2 acceptance (2026-11-22, dispatcher)
 
-- Lines 90-97: the frozen-pair step is withdrawn. Every band root takes one eigenvalue Newton step on the full 47-column pencil. The difference has a mixing term through the full complementary block \(S_{cc}(\omega_0)\) (not stage-I gaps) and in general a slope term (identity R6, not yet run). The per-root costs at lines 145-150 are for the withdrawn step.
-- Line 99: \(G+M_\beta\) integrates one hemisphere, so \(2E_c=2\omega_0^2x^T(G+M_\beta)x\), conditional on W9's physical-work premise (identity R7, not yet run).
+- Lines 90-97: the frozen-pair step is withdrawn. Every band root takes one eigenvalue Newton step on the full 47-column pencil. The difference has a mixing term through the full complementary block \(S_{cc}(\omega_0)\) (not stage-I gaps) and in general a slope term (identity R6, passed 2026-11-22; on an affine biorthogonal stage-I seed with O(eps^2) couplings and O(eps^4) feedback the slope term enters the step at O(eps^8)). The per-root costs at lines 145-150 are for the withdrawn step.
+- Line 99: \(G+M_\beta\) integrates one hemisphere, so \(2E_c=2\omega_0^2x^T(G+M_\beta)x\), conditional on W9 physical-work premise (identity R7, passed 2026-11-22 under that premise; the pencil identification stays open).
 - Lines 59-65: the matching algorithm is withdrawn as written (no series overlap at the priced cutoffs at a resolved shell). The amendment is `records/qnm/qnm_rotating_dirac_stage2_exterior.md` (Codex astra, owner: "Send to astra", in preparation).
 - Lines 127-133: T1 and T3 are applied as ruled in continuation 1 of `brief_rotdirac_stage2_opus_20261122.md` (HANDOFF 2026-11-22).
+- Identity R5 is verified for flat exterior columns at l <= 3 only: the polar column divides by m + 9 with m = -l - 1 and is singular at l = 8. The amendment supplies the regular column.

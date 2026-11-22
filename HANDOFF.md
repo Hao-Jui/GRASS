@@ -1,5 +1,13 @@
 # Development handoff
 
+## 2026-11-22 — R6 and R7 pass (Wolfram, dispatcher run): the two stage-II corrections are verified in their stated scope
+
+- [M] `wolfram/egal_rotating_dirac.wl` R6 6/6 and R7 4/4 True with their wrong-variant controls; 4 s, peak 197 MB; W9
+  sentinel identical. R6: the step difference on quasi-radial roots is O(eps^4) mixing through the full complementary
+  block (exact examples -1-2i and -1/2+i/2); the slope term enters only at O(eps^8) for that seed.
+- R7 is conditional: the hemisphere factor 2 is proved under W9 physical-work normalisation, whose identification with
+  the rotating pencil stays open.
+
 ## 2026-11-22 — R5 scope correction (astra exterior acceptance): the flat exterior columns are singular at polar l = 8
 
 - Checked in code: `wolfram/egal_rotating_dirac.wl:454` divides by m + 9 with m = -l - 1 (:431), a pole at l = 8, which
