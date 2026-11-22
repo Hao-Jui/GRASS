@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-22 — LANDED (owner request): "Non-radial modes" block from the IL solver on the final model (1396017, fix 7fbfb0c)
+
+- Switch `non_radial_modes` (CI panel .false.; owner's local panel .true., added at harvest). IL survey for m = +2 and
+  m = -2 to 15 kHz; per root the node pair, f and Im in Hz; refusals as "unavailable".
+- 7fbfb0c: the call sits in `print_converged_block`, the final-model point of OneModel and shoot. In c5d75ff it sat in
+  `solution_properties`, which also runs on each neutral-shooting certification retry (`shoot_mod.f90:117`). The
+  quasi-radial survey still repeats there (pre-existing, not changed). Neutral shooting was not run end to end.
+- [M] Extra wall at 401 x 8, N1 e_c 2e15, 1 thread: spherical 83.61 s (11 / 11 roots), axis 0.80 97.60 s (17 / 13);
+  peak 1.30 GiB. Lane gates 14/14; after the fix the five block rows plus fixtures 7/7, references unchanged. The
+  owner's tree copy (local panel, uncommitted edits) compiles; the binary was not run.
+- [M] Negative Im printed: spherical 201, 2 of 11 roots per sign (13.4, 13.7 kHz, worst -3.4e-3 Hz); spherical 401,
+  none; axis 0.80 at 401, 6 of 17 for m = +2 (9.4-14.2 kHz, worst -1.5e-3 Hz) and 2 of 13 for m = -2 (13.0, 14.2 kHz,
+  worst -3.1e-4 Hz). In the spherical star these are discretisation errors (they vanish at 401). At axis 0.80 their
+  origin is unverified: no resolution ladder was run. The block has no caveat line; owner decision open.
+- Stage I harvest must rebase over this too (`qnm_mode_mod`, `displacement_qnm_mod`, `potential_qnm_mod` changed).
+- Process defect (dispatcher): the near-sphere session card used `use_worktree: true`, which created branch
+  `claude/zen-chatterjee-d8bba3` from origin/main 8ab4661 (764 commits behind dev) without owner permission. The session
+  is running and works detached in `GRASS.wt/sphere_limit`; it was told not to commit on the branch. Branch and
+  worktree removal await the owner. `GRASS.wt/rd_stage1` holds that session's evidence: do not prune while it runs.
+- Pruned: `GRASS.wt/nonradial_block` (27 MB), the scratch compile copy (13 MB) and the lane's build tree in
+  `/tmp/grass-nonradial.R42e3g`; its outprints there are transient, their numbers are above.
+
 ## 2026-11-22 — Stage I diagnosis round 3 (3535d4b): slope bar missed on the fast ladder; the near-sphere cutoff found
 
 - [M] R1 closure, 401 x 8, default tolerance: F radial-momentum RMS at Omega_e 0.382 / 0.536 / 0.649 / 0.738 (axis
