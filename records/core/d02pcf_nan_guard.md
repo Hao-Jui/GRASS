@@ -50,8 +50,9 @@ Does any run rely on the silent pass-through? None found:
 
 ## Found, not fixed
 
-1. `tests/unit/test_utils.f90`: `assert_near` and `assert_rel_near` pass when given a NaN ([M] 2 of 2); 190 uses in 21
-   files. The new test compares through `assert_true`. The two assertions of the proposed inertia patch use that helper.
+1. `tests/unit/test_utils.f90`: `assert_near` and `assert_rel_near` pass when given a NaN ([M] 2 of 2); 182 calls in 19
+   files (corrected 2026-11-22 from 190 in 21, which counted imports and definitions; fixed on the detached head of
+   `GRASS.wt/nan_assertions`). The new test compares through `assert_true`. The two assertions of the proposed inertia patch use that helper.
 2. `~/ptmp/OscillationTub/src/common/nag_compat_mod.f90:212-215` has the same dead guard, under its radial and axial
    mode solvers (`mod_qnm.f90:290`, `mod_aks.f90:198`), which are GRASS's 1-D references.
 3. A NaN `relerr` / `abserr` is still replaced by the floor (`max`, :146-147). Reopen if a caller computes its tolerances.

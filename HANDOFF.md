@@ -8,7 +8,7 @@
 - [M] `test_d02pcf`: 17 of 22 checks fail before, 22 pass after. 18 reachable rows pass with byte-identical properties;
   84-model sweep (also with the inertia patch ec48f5d) identical, none relied on the NaN pass-through.
   `moment_inertia` fed NaN energy or radius now exits 1.
-- Found, not fixed: `assert_near` / `assert_rel_near` pass a NaN (190 uses in 21 test files); OscillationTub's copy of
+- Found, not fixed: `assert_near` / `assert_rel_near` pass a NaN (182 calls in 19 test files, corrected from 190 in 21); OscillationTub's copy of
   the integrator has the same dead guard under its radial and axial solvers.
 - Not verified: sanitizers, Linux, full ctest, MR sequences. Rollback: revert the commit that adds this entry.
 ## 2026-11-22 — NaN-blind test fixes landed on local dev (owner "Land on dev"); not pushed
