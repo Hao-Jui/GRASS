@@ -47,6 +47,7 @@ test_neutral_dispatch: neutral/test_neutral_dispatch.f90 $(LIBGRASS)
 	@mkdir -p $(BINDIR)
 	$(FC) $(FFLAGS) -o $(BINDIR)/$@ $< $(LIBGRASS) $(LIBS)
 	@bash neutral/test_neutral_dispatch.sh "$(CURDIR)/$(BINDIR)/$@"
+	@cd .. && mkdir -p Cont Res && tests/$(BINDIR)/$@ near-sphere | grep -E 'near_sphere: [0-9]+ starts passed'
 
 .PHONY: neutral-physical
 neutral-physical: $(BINDIR)/physical_f_mode_driver $(BINDIR)/neutral_polytrope_table

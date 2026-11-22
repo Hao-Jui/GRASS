@@ -12,19 +12,22 @@ cd "$work"
 for choice in 2d rp m0-trials; do
   "$executable" "$choice" > "$output" 2>&1
 done
-for choice in rotation derivative; do
+for choice in rotation derivative shoot-stall shoot-nonfinite no-omega; do
   if "$executable" "$choice" > "$output" 2>&1; then
     cat "$output"
-    echo "FAIL: neutral refusal returned success: $choice"
+    echo "FAIL: refusal returned success: $choice"
     exit 1
   fi
   case "$choice" in
     rotation) expected='neutral: requires GR, uniform NS, m=0 or 2..5 and SHOOT_2D' ;;
     derivative) expected='deriv_m_field: MDIV must be at least 2' ;;
+    shoot-stall) expected='no converged model' ;;
+    shoot-nonfinite) expected='evaluate_solution: non-finite residual' ;;
+    no-omega) expected="Omega can't be found" ;;
   esac
   if ! grep -Fq -- "$expected" "$output"; then
     cat "$output"
-    echo "FAIL: incorrect neutral refusal: $choice"
+    echo "FAIL: incorrect refusal: $choice"
     exit 1
   fi
 done
@@ -101,5 +104,11 @@ for choice in hc-baseline hc; do
     exit 1
   fi
 done
+if ! "$executable" shoot-from-sphere > "$output" 2>&1 ||
+  ! grep -Fq 'test_neutral_dispatch: background shooting completed' "$output"; then
+  cat "$output"
+  echo 'FAIL: shooting from the sphere did not reach a near-spherical model'
+  exit 1
+fi
 test ! -e Cont/neutral_mode.dat
-echo 'test_neutral_dispatch: 1D outputs identical; 2D checks and reference refusals passed'
+echo 'test_neutral_dispatch: 1D outputs identical; 2D checks, near-sphere shooting and refusals passed'

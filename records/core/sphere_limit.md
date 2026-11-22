@@ -122,6 +122,32 @@ finite-difference probe.
   passes a node, so its intercept does not measure the jump alone (1.115e-5 at refinement 2 with the jump removed).
 - Whether the Green split or the surface kink supplies the isotropy error is not separated.
 
+## Regression tests (2026-11-22, owner "Yes, add tests")
+
+| Row | Holds |
+|---|---|
+| `test_gr_near_sphere` (`test_neutral_dispatch near-sphere`, MPA1 0.8e15, 401 x 41) | For uniform, const_j and uryu, cold and warm from axis 0.7: Omega at delta 1e-4 equals sqrt(delta/1.001e-3) times the cold Omega at delta 1.001e-3 within 1e-2. [M] largest gap 8.04e-4. |
+| `test_neutral_dispatch` (existing row, extended) | 1D shooting from the sphere reaches axis 0.9999 (chi 0.01: 0.9999012); a stalled shoot, a non-finite 2D residual and a model that never has a real Omega exit nonzero with their message. |
+
+Function added: `check_near_sphere`, internal to `tests/neutral/test_neutral_dispatch.f90`. Search: sqrt-of-delta,
+near-sphere and Omega-scaling checks under `tests/`: none. The nearest body, the axis ladder of
+`test_m0_rotating.f90:86-90`, is tied to the m = 0 neutral solve and its 1e-3 admissibility bound. Equilibrium setup
+and exit checks reuse the existing dispatch driver and script. The new cases set `run_task = MRbuild`, whose one
+effect in the library is to skip the SACRA export to a developer path ([M] 0 files written).
+
+[M] Red and green: `e3db8b1` fails the near-sphere row (Omega 0), `873e639` fails the stall check, `2a0f0c4` the
+non-finite check, dev passes. Reverting one hunk at a time, 11 of 13 are caught: cutoff, skipped iterate, missing
+root, uryu scaling, settled fields, last iterate skipped, Omega cap exit, shooter clamp, spherical start, stall exit,
+non-finite exit.
+
+Not guarded: the exits at the 2000-step relaxation cap and the 1000-step shooting cap. The one usable recorded input
+of the first (uryu, MPA1, delta 0.1) takes 20 s at 201 nodes and times out (30 s) at 101 and 401, and any repair of
+that solver failure would break such a test; no recorded input reaches the second. Reopen with a deterministic input
+or an injectable iteration cap (production change, needs approval).
+
+Not verified: Linux, and the sanitizer job, which will run the extended dispatch row (this Mac cannot link libasan,
+also for the untouched `test_ad`).
+
 ## Found, not fixed
 
 - "Slow rot. I" (`analysis_mod.f90`, `moment_inertia`) is wrong: at N1 2e15 J/Omega exceeds it by 5.4 % (1601 nodes)

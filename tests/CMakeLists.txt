@@ -215,6 +215,14 @@ set_tests_properties(test_m0_rotating PROPERTIES FIXTURES_REQUIRED "NeutralEOS;O
 add_test(NAME test_neutral_dispatch
   COMMAND bash ${CMAKE_SOURCE_DIR}/tests/neutral/test_neutral_dispatch.sh
     $<TARGET_FILE:test_neutral_dispatch>)
+# The dispatch driver also owns the near-sphere check. It is a row of its own in the GR group: its laws pass
+# internal procedures to brent, which the sanitizer CI job (that runs test_neutral_*) excludes.
+add_test(NAME test_gr_near_sphere COMMAND test_neutral_dispatch near-sphere
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_gr_near_sphere PROPERTIES FIXTURES_REQUIRED OutputDirs
+  RUN_SERIAL TRUE TIMEOUT 120
+  PASS_REGULAR_EXPRESSION "near_sphere: [0-9]+ starts passed"
+  ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 
 # Ensure output directories exist for integration/restart tests
 add_test(NAME create_output_dirs

@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-22 — Near-sphere and failed-shoot regression tests (owner "Yes, add tests"); tests only
+
+- New row `test_gr_near_sphere`: three laws, cold and warm, Omega at axis 0.9999 within 1e-2 of the sqrt(1-axis)
+  continuation from delta 1.001e-3 ([M] largest gap 8.04e-4, 2.6 s). `test_neutral_dispatch` now also holds shooting
+  from the sphere to axis 0.9999 and the nonzero exits for stall, non-finite 2D residual and no real Omega ([M] 3.5 s).
+  Both reuse `tests/neutral/test_neutral_dispatch.{f90,sh}`; CI picks them up by its existing name filters.
+- [M] Pre-fix trees fail, dev passes; 11 of 13 singly reverted hunks of 873e639 / 2a0f0c4 / eae6b33 are caught.
+  Release, Debug and Make route pass. Not guarded: the two iteration-cap exits. Not verified: Linux, sanitizer.
+- Found, not fixed: every production solve with output on replaces a file of the same name in the developer folder
+  hard-coded at `src/theory/spin_integration_mod.f90:677`, so test runs overwrite files there. The new cases opt out
+  (`run_task = MRbuild`); older rows do not. Record: `records/core/sphere_limit.md`, "Regression tests".
+
 ## 2026-11-22 — Elliptic alpha (zeta Poisson) prototype: 101x41 coupled row measured; no landing
 
 - Prototype is NOT in the repository: `~/.gemini/antigravity/brain/733a7187-5568-4e40-a523-61a632744e3a/scratch/bench/`
