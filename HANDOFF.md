@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-22 — Stage II refinement clause amended (owner: "Exempt them"), before any new closure data
+
+- Rule, per solve (channel, edge, resolution): the 10 % refinement void does not apply when that solve's plain,
+  working-refined and quad-refined errors are all <= 1e-9. The order test is unchanged and never exempted.
+- [M] Stored 201d327 logs, failing channels of 44: D1ten 0, D1 6, D2 6, wrong variant 38. The other reading (all three
+  resolutions <= 1e-9 before any exemption) still fails D1ten in 6 and is not the rule.
+- Supersedes "bar unchanged" and branch R in the entry below: pass = P, anything else = F (brief Continuation 4,
+  amendment 1). The design stop of 201d327 stands.
+- `.claude/worktrees/zen-chatterjee-d8bba3` (deletion authorised) is the cwd of two running sessions: not removed yet.
+
 ## 2026-11-22 — Stage II closure repair FUNDED (owner: "Fund repair"); the discriminator's refinement clause is defective
 
 - Scope: lane `rd_stage2` at 201d327, at most two closures (which existing row sits at each end node), scratch until a
