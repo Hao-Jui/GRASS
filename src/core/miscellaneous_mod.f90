@@ -249,7 +249,11 @@ contains
             'f =', real(quasiradial_mode_omega(n),wp)/quasiradial_omega_per_hz, &
             ' Hz   Im =', aimag(quasiradial_mode_omega(n))/quasiradial_omega_per_hz, ' Hz'
         end do
-        write(out_unit,"(A)") ' [Note: Imaginary parts are dominated by discretisation and are not converged.]'
+        if (Omega_e == 0._wp) then
+          write(out_unit,"(A)") ' [Note: Omega = 0, Dirac gauge: real spectrum; Im is nonzero only for unstable modes.]'
+        else
+          write(out_unit,"(A)") ' [Note: Imaginary parts are dominated by discretisation and are not converged.]'
+        end if
       end if
   end do
 

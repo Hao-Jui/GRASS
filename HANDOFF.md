@@ -1,5 +1,11 @@
 # Development handoff
 
+## 2026-11-21 — Quasi-radial output note at Omega = 0 (owner request)
+
+- `src/core/miscellaneous_mod.f90:250`: at Omega_e == 0 the properties output now says `Omega = 0, Dirac gauge: real
+  spectrum; Im is nonzero only for unstable modes.`; rotating stars keep the discretisation note. Only this hunk
+  committed; the owner's other uncommitted edits in that file stay unstaged. Compile-checked (scratch CI build).
+
 ## 2026-11-21 — LANDED: analytic IL trial jets and Gauss-node node counts; IL survey complete at 101 / 201 -> IL qualifies for the refinement knob
 
 - From lane commits `a7fef06..df9dce1` (Codex sol high, worktree `GRASS.wt/il_trials`, pruned); lane HANDOFF edits dropped.
