@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched (owner: "Fund identities"): Wolfram W1-W10 for the rotating Dirac design (Codex sol xhigh)
+
+- Brief `~/.celephais/briefs/brief_rotdirac_wolfram_sol_20261121.md`, worktree `GRASS.wt/rd_wolfram`. One identity per
+  file under `wolfram/rotating_dirac/`, wrong-variant control each, watchdog caps and walls per file; batch1 (W1, W2,
+  W3, W10) gates stage I, batch2 (W4-W9) gates stage II; the dispatcher runs every batch. Root-list decision (A vs B)
+  still open with the owner.
+
 ## 2026-11-21 — Rotating m = 0 Dirac design delivered (design only; nothing implemented)
 
 - Record `records/qnm/qnm_rotating_dirac_design.md` (lane commit `80f951a`, Opus; worktree `GRASS.wt/rot_dirac` pruned,
