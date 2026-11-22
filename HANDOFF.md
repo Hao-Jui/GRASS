@@ -1,6 +1,18 @@
 # Development handoff
 
-## 2026-11-22 — NaN-blind test gates fixed, three rows remain blind through production (detached `GRASS.wt/nan_gates`), awaiting the owner for dev
+## 2026-11-22 — NaN-blind test fixes landed on local dev (owner "Land on dev"); not pushed
+
+- 84f8b51, e4d6f36, ff6af8e are 42e75da, 4499544, c95e40e on dev. Tests and docs only: no src, pin or tolerance change.
+- [M] Merged tree, full ctest set, Release, T1: 71 of 71 pass, 0 unexpected FAIL lines, 650.7 s, peak RSS 2.04 GB, no
+  swap growth. Run on the stack over 371cb34; dev then gained two commits that touch HANDOFF.md only. Four hard-coded
+  export paths were redirected in the test copy. Log `GRASS.wt/nan_landing/scratch/nan_landing_ctest.log.zst`, untracked, md5 c868cee27b0e5c65e4235cc6e9a459c0.
+- This replaces "full ctest" and "rows not rerun" under Not verified in the two entries below. Still not verified:
+  Linux, other awks, sanitizers, other compilers, Debug beyond 14 rows, the whole Makefile physical target.
+- Still open: three rows pass on a NaN that production drops (`records/core/nan_gates.md`; lane `GRASS.wt/nan_production`,
+  not landed). The d02pcf, inertia and traceT lanes are not part of this landing.
+- Rollback, newest first: `git revert --no-edit` of the commit that adds this entry, then c95e40e, 4499544, 42e75da.
+
+## 2026-11-22 — NaN-blind test gates fixed, three rows remain blind through production (`GRASS.wt/nan_gates`), since landed
 
 - Regression gate, physical f-mode driver and script, and 104 test maxima now fail on NaN (`max_or_nan` in
   `tests/unit/test_utils.f90`). Record `records/core/nan_gates.md` (+ `.tsv`). Builds on 84f8b51, not yet on dev.
@@ -13,7 +25,7 @@
 - Open: later regression fields are not value-pinned (needs tolerances); `test_dirac_qnm.f90:99-100` passes a NaN root.
   Not verified: full ctest, Linux, sanitizers, the merge with dev 371cb34 (conflicts in HANDOFF only; rows not rerun).
 
-## 2026-11-22 — test assertions now fail on NaN (detached `GRASS.wt/nan_assertions`), awaiting the owner for dev
+## 2026-11-22 — test assertions now fail on NaN (`GRASS.wt/nan_assertions`), since landed
 
 - Cause: `assert_near` / `assert_rel_near` (`tests/unit/test_utils.f90:9,26`) failed on `x > tol`, false for a NaN.
   Both now fail on a NaN or infinite expected value, actual value or tolerance, equal infinities included.

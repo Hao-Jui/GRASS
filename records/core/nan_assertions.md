@@ -1,7 +1,7 @@
 # Test assertions that passed on NaN
 
 _2026-11-22, detached worktree `GRASS.wt/nan_assertions`, base dev 2ba29dd. Test code only: no production source, pin or
-tolerance changed. Committed on that head only; bringing it to dev needs the owner's approval._
+tolerance changed. Landed on dev 2026-11-22 as 42e75da (lane 84f8b51), owner's approval._
 
 ## Cause and fix
 

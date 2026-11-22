@@ -1,7 +1,7 @@
 # NaN-blind test gates: fixed in the tests, three rows still blind through production
 
-_2026-11-22, detached worktree `GRASS.wt/nan_gates`, base 84f8b51 (not on dev; parent dev 2ba29dd). Tests and docs only:
-no production source, pin or tolerance changed. Bringing it to dev needs the owner's approval, and 84f8b51 goes first._
+_2026-11-22, detached worktree `GRASS.wt/nan_gates`, base 84f8b51 (parent dev 2ba29dd). Tests and docs only:
+no production source, pin or tolerance changed. Landed on dev 2026-11-22 as 4499544 and c95e40e (lanes e4d6f36, ff6af8e), after 42e75da (84f8b51)._
 
 ## What changed
 
@@ -64,10 +64,11 @@ Also open, outside the three gates:
 
 ## Not verified
 
-The merged tree: dev moved to 371cb34 during the work. [M] The merge conflicts in HANDOFF.md only, and the new
-`test_st_uniform` reference passes both the old and new parser against its own values; no row was rerun on that tree.
+Checked at landing: [M] the full ctest set on the merged tree (over dev 371cb34, later commits docs only), Release,
+1 thread: 71 of 71 pass, 0 unexpected FAIL lines, 650.7 s. Log `GRASS.wt/nan_landing/scratch/nan_landing_ctest.log.zst`,
+untracked, md5 c868cee27b0e5c65e4235cc6e9a459c0.
 
-Full ctest set, Linux and other awks, sanitizers, other compilers, the whole `make test-neutral-physical` target (its new
+Linux and other awks, sanitizers, other compilers, the whole `make test-neutral-physical` target (its new
 line was run on the CMake-built driver), opt-in modes other than `ladder` and the forced branches.
 
 ## Evidence and resources
