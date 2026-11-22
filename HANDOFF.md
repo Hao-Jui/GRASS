@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-21 — Code reading: the centre artefact is the visible end of a second-order Green split (inference, unmeasured)
+
+- All Green routines in `src/theory/spin_integration_mod.f90` share one split: `lp(1) = 0`, `rs(1) = rs(2)`
+  (`:291,301` rho monopole, `:315` rho multipoles, `:332,350` `green_multipole` for gama / omega), and
+  `out(k) = ratio(k) lp(k-1) + rs(k)`. Partial sums of the global 4-point radial weights end the inner integral half a
+  cell before r_k and start the outer one there, so the kernel switches mid-cell: an O(h^2) term at every node, not
+  only at the centre. This would cap the Green integrals at second order whatever the weights; it fits the audit's
+  higher-order-quadrature probe being mixed (it changed the weights, kept the split).
+- Test (not run): a fourth-order cumulative (indefinite) integration for lp and rs in all four routines, scratch
+  only, then the audit's R1 at SDIV 65 / 97 / 401 for N1, SLy and the rotating case. If the global order rises and
+  the SDIV 97 errors fall several-fold, land it (equilibrium pins move again).
+
+
 ## 2026-11-21 — Radial-error audit: second-order error spread over the whole star; spectral domains look feasible; centre Green-split artefact found
 
 - Record `records/core/radial_error_audit.md` (scratch `/tmp/grass-radial-audit.VCDb3zxh`, gama-fixed, MDIV 41,
