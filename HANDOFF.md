@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-22 — test assertions now fail on NaN (detached `GRASS.wt/nan_assertions`), awaiting the owner for dev
+
+- Cause: `assert_near` / `assert_rel_near` (`tests/unit/test_utils.f90:9,26`) failed on `x > tol`, false for a NaN.
+  Both now fail on a NaN or infinite expected value, actual value or tolerance, equal infinities included.
+  Record `records/core/nan_assertions.md` (+ `.tsv`); self-check `test_assertions` (16 of 34 fail before).
+- [M] No check newly fails: 22 registered rows using the helpers (182 calls, 19 files), Release and Debug. The combined
+  export of the four 2026-11-22 lanes builds, and fails only the three known `Slow rot. I` pins in the rows run.
+- Still NaN-blind, reported only: 84 assertions on max / maxval (20 files; proven in `test_eos`), the physical
+  f-mode driver and script, secondary fields in `check_regression.sh` (also three-digit exponents), two never-judged paths.
+- Corrects the d02pcf entry's "190 uses in 21 files" to 182 calls in 19. Not verified: Linux, sanitizers, full ctest.
 ## 2026-11-22 — Dispatched (owner: "Fund symbol checks"): identities D1-D4 for the ten-row stage II (Codex sol xhigh)
 
 - Brief `~/.celephais/briefs/brief_rotdirac_d10_wolfram_sol_20261122.md`, worktree `GRASS.wt/rd_wolfram` at bec9849,

@@ -1,0 +1,91 @@
+# Assertions judged through max / maxval / minval with no finiteness guard on the same statement (lexical scan, 2026-11-22, dev 2ba29dd).
+# Candidates, not proven hidden failures: some maxima are only scales, some are guarded on another line. Mechanism: records/core/nan_assertions.md.
+file	assert_line	guard	variable(set_at_lines)
+tests/neutral/test_axisymmetric_fluid_rows.f90	63	BLIND	 row_gap(117)
+tests/neutral/test_axisymmetric_fluid_rows.f90	64	BLIND	 row_gap(117)
+tests/neutral/test_axisymmetric_fluid_rows.f90	86	BLIND	 row_gap(117)
+tests/neutral/test_m0_radial.f90	113	BLIND	 baryon_gap(228)
+tests/neutral/test_m0_radial.f90	129	BLIND	 baryon_gap(228)
+tests/neutral/test_m0_rotating.f90	231	BLIND	 max(232) direct
+tests/neutral/test_m0_tangent.f90	79	BLIND	 wrong_defect(205)
+tests/neutral/test_m0_tangent.f90	150	BLIND	 relative(146) max(151) direct
+tests/neutral/test_m0_tangent.f90	199	BLIND	 defect(194)
+tests/neutral/test_neutral_continuation.f90	33	BLIND	 direct
+tests/neutral/test_neutral_continuation.f90	106	BLIND	 direct
+tests/neutral/test_neutral_continuation.f90	113	BLIND	 direct
+tests/neutral/test_neutral_derivatives.f90	33	BLIND	 direct
+tests/neutral/test_neutral_energy_projection.f90	54	BLIND	 direct
+tests/neutral/test_neutral_energy_projection.f90	65	BLIND	 direct
+tests/neutral/test_neutral_energy_projection.f90	66	BLIND	 direct
+tests/neutral/test_neutral_trial_functions.f90	96	BLIND	 span_error(260,261)
+tests/neutral/test_neutral_trial_functions.f90	97	BLIND	 span_error(260,261)
+tests/neutral/test_neutral_trial_functions.f90	98	BLIND	 gram_error(269)
+tests/neutral/test_neutral_trial_functions.f90	180	BLIND	 direct
+tests/neutral/test_neutral_trial_functions.f90	183	BLIND	 direct
+tests/neutral/test_neutral_trial_functions.f90	187	BLIND	 span_error(260,261)
+tests/neutral/test_neutral_trial_functions.f90	188	BLIND	 span_error(260,261)
+tests/neutral/test_neutral_trial_functions.f90	189	BLIND	 gram_error(269)
+tests/neutral/test_neutral_trial_functions.f90	206	BLIND	 slope_error(197,204)
+tests/neutral/test_neutral_trial_functions.f90	213	BLIND	 direct
+tests/neutral/test_stationary_metric.f90	23	BLIND	 direct
+tests/neutral/test_stationary_metric.f90	31	BLIND	 direct
+tests/neutral/test_stationary_metric.f90	150	BLIND	 direct
+tests/neutral/test_stationary_metric.f90	155	BLIND	 worst(147)
+tests/neutral/test_stationary_metric.f90	191	BLIND	 direct
+tests/qnm/test_dirac_qnm.f90	334	BLIND	 largest(325)
+tests/qnm/test_m0_rotating_qnm.f90	108	BLIND	 direct
+tests/qnm/test_potential_qnm.f90	223	BLIND	 gap(564)
+tests/qnm/test_potential_qnm.f90	225	guarded	 ratio(850)
+tests/qnm/test_potential_qnm.f90	240	BLIND	 gap(564)
+tests/qnm/test_potential_qnm.f90	268	BLIND	 gap(564)
+tests/qnm/test_potential_qnm.f90	442	BLIND	 gap(564)
+tests/qnm/test_potential_qnm.f90	563	BLIND	 gap(564) direct
+tests/qnm/test_potential_qnm.f90	804	BLIND	 gap(564)
+tests/qnm/test_potential_qnm.f90	901	BLIND	 gap(564)
+tests/qnm/test_potential_qnm.f90	1003	BLIND	 gap(564)
+tests/qnm/test_qnm_band_survey.f90	154	BLIND	 direct
+tests/qnm/test_qnm_band_survey.f90	310	BLIND	 spectrum_gap(305)
+tests/qnm/test_qnm_band_survey.f90	354	BLIND	 gap(351)
+tests/qnm/test_qnm_band_survey.f90	452	BLIND	 gap(351)
+tests/qnm/test_qnm_block_sweep.f90	69	BLIND	 gap(64)
+tests/qnm/test_qnm_block_sweep.f90	73	BLIND	 maxval(74) direct
+tests/qnm/test_qnm_block_sweep.f90	106	BLIND	 gap(64)
+tests/qnm/test_qnm_block_sweep.f90	107	BLIND	 form_gap(99,100,101,103)
+tests/qnm/test_qnm_pointwise.f90	81	BLIND	 gap(71,72,73,76,204,215,339,344,351) maxval(94) direct
+tests/qnm/test_qnm_pointwise.f90	93	BLIND	 maxval(94) direct
+tests/qnm/test_qnm_pointwise.f90	100	BLIND	 worst(98,417,429,440)
+tests/qnm/test_qnm_pointwise.f90	167	BLIND	 metric_gap(144)
+tests/qnm/test_qnm_pointwise.f90	169	BLIND	 closure_gap(159)
+tests/qnm/test_qnm_pointwise.f90	179	BLIND	 wrong(173)
+tests/qnm/test_qnm_pointwise.f90	206	BLIND	 gap(71,72,73,76,204,215,339,344,351)
+tests/qnm/test_qnm_pointwise.f90	217	BLIND	 gap(71,72,73,76,204,215,339,344,351)
+tests/qnm/test_qnm_pointwise.f90	236	BLIND	 phase_gap(232)
+tests/qnm/test_qnm_pointwise.f90	237	BLIND	 raw_gap(233)
+tests/qnm/test_qnm_pointwise.f90	358	BLIND	 gap(71,72,73,76,204,215,339,344,351)
+tests/qnm/test_qnm_pointwise.f90	359	BLIND	 gap(71,72,73,76,204,215,339,344,351)
+tests/qnm/test_qnm_pointwise.f90	360	BLIND	 gap(71,72,73,76,204,215,339,344,351)
+tests/qnm/test_qnm_pointwise.f90	361	BLIND	 gap(71,72,73,76,204,215,339,344,351)
+tests/qnm/test_qnm_pointwise.f90	449	BLIND	 maxval(94) worst(98,417,429,440) direct
+tests/qnm/test_qnm_sampled_roots.f90	127	BLIND	 minval(128) direct
+tests/qnm/test_qnm_surface_moments.f90	120	BLIND	 max_error(71) direct
+tests/qnm/test_qnm_surface_moments.f90	122	BLIND	 source_error(102) max(123) matrix_error(98) direct
+tests/qnm/test_qnm_surface_moments.f90	124	BLIND	 direct
+tests/qnm/test_qnm_surface_moments.f90	157	BLIND	 power_error(142,152)
+tests/qnm/test_qnm_tensor_grid.f90	57	BLIND	 maxval(611) direct
+tests/qnm/test_qnm_tensor_grid.f90	67	BLIND	 local(296)
+tests/qnm/test_qnm_tensor_grid.f90	82	BLIND	 local(296)
+tests/qnm/test_qnm_tensor_grid.f90	212	BLIND	 error(206)
+tests/qnm/test_qnm_tensor_grid.f90	476	BLIND	 maxval(611) direct
+tests/qnm/test_qnm_tensor_grid.f90	518	BLIND	 wrong_gap(517)
+tests/qnm/test_qnm_tensor_grid.f90	533	BLIND	 worst(294,514)
+tests/qnm/test_qnm_tensor_grid.f90	582	BLIND	 gap(512,574,578,610)
+tests/qnm/test_qnm_tensor_grid.f90	593	BLIND	 inverse_gap(590)
+tests/qnm/test_qnm_tensor_grid.f90	615	BLIND	 gap(512,574,578,610)
+tests/unit/test_eos.f90	163	BLIND	 direct
+tests/unit/test_eos.f90	205	guarded	 inverse_error(180,182,184) direct
+tests/unit/test_eos.f90	206	guarded	 join_inverse_bar(171) join_inverse_error(178)
+tests/unit/test_eos.f90	208	BLIND	 derivative_error(190,193) direct
+tests/unit/test_eos.f90	209	BLIND	 firstlaw_error(196,197,198) direct
+tests/unit/test_eos.f90	277	guarded	 errors(267,268,270,272,274) direct
+tests/unit/test_spectral.f90	104	BLIND	 beta_error(92)
+tests/unit/test_spectral.f90	105	BLIND	 column_error(98)

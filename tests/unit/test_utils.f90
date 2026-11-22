@@ -4,9 +4,11 @@ module test_utils
   integer :: n_pass = 0, n_fail = 0
 contains
   subroutine assert_near(label, expected, actual, tol)
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
     character(*), intent(in) :: label
     real(wp), intent(in) :: expected, actual, tol
-    if (abs(expected - actual) > tol) then
+    ! Negated, because every comparison with a NaN is false: a NaN or an infinity fails.
+    if (.not. (abs(expected - actual) <= tol .and. ieee_is_finite(tol))) then
       write(*,'(A,A,A,es15.7,A,es15.7)') "  FAIL: ", label, &
         " expected=", expected, " got=", actual
       n_fail = n_fail + 1
@@ -15,6 +17,7 @@ contains
     end if
   end subroutine
   subroutine assert_rel_near(label, expected, actual, rtol)
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
     character(*), intent(in) :: label
     real(wp), intent(in) :: expected, actual, rtol
     real(wp) :: rel_err
@@ -23,7 +26,7 @@ contains
     else
       rel_err = abs((expected - actual) / expected)
     end if
-    if (rel_err > rtol) then
+    if (.not. (rel_err <= rtol .and. ieee_is_finite(rtol))) then
       write(*,'(A,A,A,es15.7,A,es15.7,A,es10.2)') "  FAIL: ", label, &
         " expected=", expected, " got=", actual, " rel_err=", rel_err
       n_fail = n_fail + 1
