@@ -45,6 +45,11 @@
 - Pre-registered tests: Omega -> 0 reproduces `dirac_qnm_mod`; N1_K100 Omega_e 0.077 / 0.122 / 0.172 Im/Re rising like
   Omega^4 (Lorenz falls); constraint and gauge residual convergence; 2 E_c Im w = P_inf. Deliverable
   `records/qnm/qnm_rotating_dirac_design.md`.
+- Rotating Dirac design acceptance: perturbation-only linearised maximal + Dirac gauge (no equilibrium remap);
+  stage I = 5 real fields (c, a, delta omega, h_t-varpi/lambda, h_tz/lambda), one real DGGEV, exact Omega = 0 reduction;
+  stage II = one complex Newton step adding Dirac-reduced trace-free rows and the outgoing factor; stage III Newton.
+  Dispatcher requirements: bound the CFC-like stage I error (unimposed radial momentum row) by the measured stage II
+  Re correction; root-list restriction is an owner decision; in-place generalisation of `dirac_qnm_mod`.
 
 ## 2026-11-21 — LANDED: Dirac-gauge m = 0 route for nonrotating stars (maximal slicing + Dirac, delta K = 0, kinematic shift)
 
