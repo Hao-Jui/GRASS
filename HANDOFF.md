@@ -1,5 +1,13 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched (owner: "Fund R2 identities"): Wolfram batch3 R1-R5 for the R2 stage II (Codex sol xhigh)
+
+- Same Wolfram lane and worktree as W1-W10 (`GRASS.wt/rd_wolfram`, continuation 4 of
+  `brief_rotdirac_wolfram_sol_20261121.md`). Five files `R1_count_reconstruction` ... `R5_bianchi_boundary`, statements
+  from `records/qnm/qnm_rotating_dirac_stage2_r2.md:101-109`, wrong-variant control each, dispatcher runs
+  `run.zsh batch3`. Acceptance turn first; the lane proposes the smallest deciding scope per identity. L2 (stage II
+  implementation) waits for these.
+
 ## 2026-11-21 — Rotating Dirac stage II redesign (R2, Codex astra xhigh) delivered: design only, recommended for Wolfram checks
 
 - Record `records/qnm/qnm_rotating_dirac_stage2_r2.md` (152 lines); the original design's section 3 is marked superseded.
