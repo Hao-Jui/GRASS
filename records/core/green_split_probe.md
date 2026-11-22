@@ -1,6 +1,8 @@
 # Directional cumulative Green split probe
 
 2026-11-21. Detached `fa74c4d`, MDIV 41, `s_pwr=1`. B1 failed for gama and omega. Keep the patch as scratch evidence. Reopen the equilibrium probe when a centre-regular rule clears 3.5 in all five routes and the archived replay clears 1% in every column.
+[Last attempt with product integration](green_split_product.md).
+
 
 ## Kernel order
 

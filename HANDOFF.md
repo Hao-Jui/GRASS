@@ -1,5 +1,26 @@
 # Development handoff
 
+## 2026-11-21 — Green split attempt 2 (product integration): kernel 4th order, but equilibrium globals WORSE; surface error was cancelling the split error (not landed; 2 attempts used)
+
+- Records `records/core/green_split_product.md` (+ patch, TSV, `wolfram/green_product_centre.wls`) and
+  `records/core/jacobi_centre_fit.md`; lane commits `d16fc00..1651be5` in `GRASS.wt/green_split` (worktree kept).
+- [M] Synthetic kernel orders (65/129/257/513): product rho 4.10 / 4.01, rho higher 4.05 / 3.93, gama 4.04 / 3.86,
+  omega 3.87 / 3.80, Bessel 4.00 / 4.02; Gaussian exact error at 513 1.43e-6 -> 1.37e-9. Wolfram: product centre
+  order 6 for d = 3, 4, 5 at l = 0 and 2; raw control 4/3/2 (l = 0) and 4/4/4 (l = 2). The centre fix works.
+- [M] Real-source replay (axis 0.80 SDIV 1601 sources injected at 101, own-ladder reference bound <= 1.7e-6):
+  product better in 10 of 31 columns, worse in 21; rho monopole full-grid max 1.04e-4 -> 4.95e-5.
+- [M] Equilibrium globals, SDIV 65 / 97 / 129, ppm, native -> product: N1 M -85.9 -> +115.8 (at 97), N1 R
+  -326 -> +811, SLy M +1113 -> -1594, SLy R -300 -> +2150; product orders still 1.6-1.9 (sign flipped). B2 refuted:
+  the native split's O(h^2) error partly CANCELLED another O(h^2) error, almost certainly the surface (source kink
+  and hard mask cut by the grid); removing one exposes the other.
+- [M] Rotating SDIV 65 and N1 SDIV 1601 with the product split stop in `brent_core` <- `surface_truncated_integrals`
+  (surface root not bracketed); rotating ladder, S3 cut cells and the Jacobi fit did not run (no fine snapshots).
+- Verdict: the split fix is necessary but not sufficient; on real sources the surface is the limiting error, and
+  4-point panels straddling the surface make it worse. Reopen only as one design with surface-aware panels (no
+  stencil crosses the per-ray surface; the cut panel integrated with the shared surface moments, extended to energy
+  and pressure as in audit R4) — a third design, owner decision. The error-split ladder decides first whether
+  equilibrium accuracy at moderate SDIV matters once the perturbation grid is decoupled.
+
 ## 2026-11-21 — Dispatched (owner: "Fund both"): Green split attempt 2 and the background error-split ladder
 
 - Green split attempt 2 (last): continuation of the probe lane (sol xhigh, `GRASS.wt/green_split`, brief appended).

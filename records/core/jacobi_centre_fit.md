@@ -1,0 +1,12 @@
+# Jacobi versus Chebyshev centre fit
+
+2026-11-21. The product Green split passed its synthetic order requirement, so the separate fine-grid queue started with the same scratch build, uniform GR and MDIV 41.
+
+[M] `bash measure/run_fine.sh` stopped at N1_K100 spherical SDIV 1601, exit 1, `ERROR STOP brent_core: failed to bracket root`. `atos -o equilibrium_new -arch arm64 -l 0x104e14000 0x104e38973 0x104e17363 0x104e1a387 0x104e54a1b` maps the stack to `brent_core ← surface_truncated_integrals ← mass_radius ← rotation_solver`. The iteration had reached the unchanged diagnostic that brackets the extrapolated enthalpy surface (`rotation_solver_mod.f90:186`, `analysis_mod.f90:255–258`, `brent_mod.f90:81`). The snapshot write follows the solver return in `measure/equilibrium.f90`, so this run supplied no fine fields.
+[M] Peak solver RSS 54.63 MiB, zero additional host swapouts. Raw log `/tmp/grass-green-split.HTRtl38x/product/logs/fine_n1_1601.log`.
+
+The fit would take the projected sources at the production DGEMM calls (`spin_integration_mod.f90:218–219,250–251,261–262` in the patch), including the even, gama-product and omega angular weights (`spin_workspace_mod.f90:98,116,118`). At `s_pwr=1`, `s2_geom=(s/(1−s))²` there at line 81 and `source=src/s2_geom` in `green_product` at line 282 give the requested `src=r² S` with radius scaled by the equatorial radius. Nominal ℓ is 2n for rho and 2n−2 for gama and omega. Leading powers on the fine fields remain unverified.
+
+Reuse search `rg -n -i 'gauss.?jacobi|gaujac|golub.?welsch' /Users/horay/ptmp/OscillationTub /Users/horay/ptmp/Celephais/developer -g '*.f' -g '*.f90' -g '*.cpp' -g '*.hpp' -g '*.h' -g '!**/build/**'` found Celephais `developer/egal_puncture_carrier_witness.hpp:155`, `gauss_jacobi_keyed`. Its Golub–Welsch nodes cover α=0 and the requested β. GRASS `gauss_legendre` (`src/tool/spectral_hub_mod.f90:55`) uses Legendre-specific root/weight recurrences. The Chebyshev fit can call `cheb_std_base` (`src/tool/cheb_mod.f90:48`) and use the odd-train/even-holdout rule from the audit's `measure/analyze.f90:306`. No fit routines were added.
+
+The missing fine snapshot stops the basis comparison. SLy_SRq spherical and N1_K100 rotating at 1601, all held-out errors, the first N at 1e−8, and all condition numbers remain unmeasured. There is no basis winner. Reopen when the three product-scheme fine solves return usable snapshots with their unchanged diagnostics. [Run status TSV](jacobi_centre_fit.tsv) · [Green probe](green_split_product.md)

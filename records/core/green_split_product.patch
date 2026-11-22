@@ -1,0 +1,1784 @@
+diff --git a/src/theory/spin_integration_mod.f90 b/src/theory/spin_integration_mod.f90
+index 188479d..179a1d4 100644
+--- a/src/theory/spin_integration_mod.f90
++++ b/src/theory/spin_integration_mod.f90
+@@ -208 +208 @@ contains
+-    real(wp) :: f2n(SDIV), lp(SDIV), rs(SDIV), mscale(SDIV)
++    real(wp) :: lp(SDIV), rs(SDIV), mscale(SDIV)
+@@ -214 +214 @@ contains
+-    if (is_massive_scalar()) mscale = radial_quad_weights * wfac_cache * root_mphi_re
++    if (is_massive_scalar()) mscale = wfac_cache * root_mphi_re
+@@ -216 +215,0 @@ contains
+-    f2n = 1.0_wp
+@@ -223,2 +222 @@ contains
+-        call green_rho(n, f2n, proj_work(:,ic), radial_quad_weights, D2_metric_rho(:,c1+ic-1), lp, rs)
+-        f2n(2:) = f2n(2:) * rad_ratio_g(2:)
++        call green_product(n, 3, proj_work(:,ic), radial_quad_weights, D2_metric_rho(:,c1+ic-1), lp, rs)
+@@ -238 +235,0 @@ contains
+-      f2n = 1.0_wp
+@@ -245,2 +242 @@ contains
+-          call green_rho(n, f2n, proj_work(:,ic), radial_quad_weights, D2_metric_sphi(:,c1+ic-1), lp, rs)
+-          f2n(2:) = f2n(2:) * rad_ratio_g(2:)
++          call green_product(n, 3, proj_work(:,ic), radial_quad_weights, D2_metric_sphi(:,c1+ic-1), lp, rs)
+@@ -252,2 +247,0 @@ contains
+-      f2n(1) = 1.0_wp
+-      f2n(2:) = rad_ratio_g(2:)
+@@ -260,3 +254,2 @@ contains
+-          call green_multipole(n, f2n, proj_work(:,ic), radial_quad_weights, &
+-                               rad_inv_s1, .false., D2_metric_gama(:,n+1), lp, rs)
+-          f2n(2:) = f2n(2:) * rad_ratio_g(2:)
++          call green_product(n-1, 4, proj_work(:,ic), radial_quad_weights, &
++                             D2_metric_gama(:,n+1), lp, rs)
+@@ -266,2 +258,0 @@ contains
+-      f2n(1) = 1.0_wp
+-      f2n(2:) = rad_ratio_g(2:)
+@@ -274,3 +265,2 @@ contains
+-          call green_multipole(n, f2n, proj_work(:,ic), radial_quad_weights, &
+-                               rad_left_rho, .true., D2_metric_omega(:,n+1), lp, rs)
+-          f2n(2:) = f2n(2:) * rad_ratio_g(2:)
++          call green_product(n-1, 5, proj_work(:,ic), radial_quad_weights, &
++                             D2_metric_omega(:,n+1), lp, rs)
+@@ -281,94 +271 @@ contains
+-  contains
+-
+-    subroutine green_rho(n_phys, f2n, src, wgt, out, lp, rs)
+-      integer, intent(in) :: n_phys
+-      real(wp), intent(in) :: f2n(SDIV), src(SDIV), wgt(SDIV)
+-      real(wp), intent(out) :: out(SDIV)
+-      real(wp), intent(inout) :: lp(SDIV), rs(SDIV)
+-      integer :: k
+-      real(wp) :: wv
+-
+-      lp(1) = 0.0_wp
+-      if (n_phys == 0) then
+-        do k = 2, SDIV
+-          wv = wgt(k) * src(k)
+-          lp(k) = lp(k-1) + rad_left_rho(k) * wv
+-        end do
+-        rs(SDIV) = rad_inv_s1(SDIV) * wgt(SDIV) * src(SDIV)
+-        do k = SDIV-1, 2, -1
+-          rs(k) = rs(k+1) + rad_inv_s1(k) * wgt(k) * src(k)
+-        end do
+-        rs(1) = rs(2)
+-        out(1) = rs(1)
+-        do k = 2, SDIV
+-          out(k) = rad_ratio_s(k) * lp(k-1) + rs(k)
+-        end do
+-      else
+-        do k = 2, SDIV
+-          wv = wgt(k) * src(k)
+-          lp(k) = lp(k-1) + rad_left_rho(k) * wv / f2n(k)
+-        end do
+-        rs(SDIV) = rad_inv_s1(SDIV) * f2n(SDIV) * wgt(SDIV) * src(SDIV)
+-        do k = SDIV-1, 2, -1
+-          rs(k) = rs(k+1) + rad_inv_s1(k) * f2n(k) * wgt(k) * src(k)
+-        end do
+-        rs(1) = rs(2)
+-        out(1) = 0.0_wp
+-        do k = 2, SDIV
+-          out(k) = f2n(k) * rad_ratio_s(k) * lp(k-1) + rs(k) / f2n(k)
+-        end do
+-      end if
+-    end subroutine green_rho
+-
+-    subroutine green_multipole(n_phys, f2n, src, wgt, lp_coeff, use_ratio_s, out, lp, rs)
+-      integer, intent(in) :: n_phys
+-      real(wp), intent(in) :: f2n(SDIV), src(SDIV), wgt(SDIV), lp_coeff(SDIV)
+-      logical, intent(in) :: use_ratio_s
+-      real(wp), intent(out) :: out(SDIV)
+-      real(wp), intent(inout) :: lp(SDIV), rs(SDIV)
+-      integer :: k
+-      real(wp) :: boundary_sum, wv
+-
+-      lp(1) = 0.0_wp
+-      if (n_phys == 1) then
+-        boundary_sum = 0.0_wp
+-        do k = 2, SDIV
+-          wv = wgt(k) * src(k)
+-          lp(k) = lp(k-1) + lp_coeff(k) * wv / f2n(k)
+-          boundary_sum = boundary_sum + rad_inv_s1(k) * wv
+-        end do
+-      else
+-        do k = 2, SDIV
+-          wv = wgt(k) * src(k)
+-          lp(k) = lp(k-1) + lp_coeff(k) * wv / f2n(k)
+-        end do
+-      end if
+-      rs(SDIV) = rad_right_gama(SDIV) * f2n(SDIV) * wgt(SDIV) * src(SDIV)
+-      do k = SDIV-1, 2, -1
+-        rs(k) = rs(k+1) + rad_right_gama(k) * f2n(k) * wgt(k) * src(k)
+-      end do
+-      rs(1) = rs(2)
+-
+-      out(1) = merge(boundary_sum, 0.0_wp, n_phys == 1)
+-      do k = 2, SDIV
+-        if (use_ratio_s) then
+-          out(k) = f2n(k) * rad_ratio_s(k) * lp(k-1) + rad_ratio_g(k) * rs(k) / f2n(k)
+-        else
+-          out(k) = real(s_pwr, wp) * f2n(k) * lp(k-1) + rad_ratio_g(k) * rs(k) / f2n(k)
+-        end if
+-      end do
+-    end subroutine green_multipole
+-
+-    subroutine green_bessel(n_idx, src, wgt, out, lp, rs)
+-      integer, intent(in) :: n_idx
+-      real(wp), intent(in) :: src(SDIV), wgt(SDIV)
+-      real(wp), intent(out) :: out(SDIV)
+-      real(wp), intent(inout) :: lp(SDIV), rs(SDIV)
+-      integer :: s
+-      real(wp) :: wv
+-
+-      lp(1) = wgt(1) * src(1) * besseli_cache(n_idx,1)
+-      do s = 2, SDIV
+-        wv = wgt(s) * src(s)
+-        lp(s) = lp(s-1) + wv * besseli_cache(n_idx,s)
+-      end do
++  end subroutine project_integrate
+@@ -376,5 +273,22 @@ contains
+-      rs(SDIV) = wgt(SDIV) * src(SDIV) * besselk_cache(n_idx,SDIV)
+-      do s = SDIV-1, 1, -1
+-        wv = wgt(s) * src(s)
+-        rs(s) = rs(s+1) + wv * besselk_cache(n_idx,s)
+-      end do
++  subroutine green_product(harmonic, dimension, src, wgt, out, lp, rs)
++    integer, intent(in) :: harmonic, dimension
++    real(wp), intent(in) :: src(SDIV), wgt(SDIV)
++    real(wp), intent(out) :: out(SDIV), lp(SDIV), rs(SDIV)
++    real(wp) :: source(SDIV), nodal(SDIV)
++    integer :: ell, exponent, k, first
++
++    ell = 2*harmonic
++    exponent = ell + dimension - 2
++    source(2:) = src(2:) / s2_geom(2:)
++    source(1) = 0.0_wp
++    if (ell == 0) source(1) = dot_product(product_centre_weights,source(2:5))
++    nodal(1) = 0.0_wp
++    nodal(2:) = wgt(2:) * rad_inv_s1(2:) * src(2:)
++
++    lp(1) = 0.0_wp
++    do k = 2, SDIV-1
++      first = radial_inner_first(k-1)
++      lp(k) = green_radius_ratio(k)**exponent * lp(k-1) &
++              + dot_product(radial_product_inner(:,k-1,exponent),source(first:first+3))
++    end do
++    lp(SDIV) = dot_product(nodal(:SDIV-1), (green_radius(:SDIV-1)/green_radius(SDIV))**exponent)
+@@ -382,5 +296,41 @@ contains
+-      out(1) = besseli_cache(n_idx,1) * rs(1)
+-      do s = 2, SDIV
+-        out(s) = besselk_cache(n_idx,s) * lp(s-1) + besseli_cache(n_idx,s) * rs(s)
+-      end do
+-    end subroutine green_bessel
++    rs(SDIV) = nodal(SDIV)
++    do k = SDIV-1, SDIV-2, -1
++      rs(k) = nodal(k) + green_radius_ratio(k+1)**ell * rs(k+1)
++    end do
++    do k = SDIV-3, 2, -1
++      rs(k) = green_radius_ratio(k+1)**ell * rs(k+1) &
++              + dot_product(radial_product_outer(:,k,harmonic),source(k:k+3))
++    end do
++    rs(1) = 0.0_wp
++    if (ell == 0) rs(1) = rs(2) + dot_product(radial_product_outer(:,1,0),source(:4))
++    out = lp + rs
++  end subroutine green_product
++
++  subroutine green_bessel(n_idx, src, scale, out, lp, rs)
++    integer, intent(in) :: n_idx
++    real(wp), intent(in) :: src(SDIV), scale(SDIV)
++    real(wp), intent(out) :: out(SDIV), lp(SDIV), rs(SDIV)
++    real(wp) :: inner(SDIV), outer(SDIV)
++
++    inner(1) = 0.0_wp
++    outer(1) = 0.0_wp
++    inner(2:) = scale(2:) * src(2:) * besseli_cache(n_idx,2:)
++    outer(2:) = scale(2:) * src(2:) * besselk_cache(n_idx,2:)
++    call cumulative_green_integrals(inner, outer, radial_quad_weights, lp, rs)
++
++    out(1) = besseli_cache(n_idx,1) * rs(1)
++    out(2:) = besselk_cache(n_idx,2:) * lp(2:) + besseli_cache(n_idx,2:) * rs(2:)
++  end subroutine green_bessel
++
++  subroutine cumulative_green_integrals(inner, outer, wgt, lp, rs)
++    real(wp), intent(in) :: inner(SDIV), outer(SDIV), wgt(SDIV)
++    real(wp), intent(out) :: lp(SDIV), rs(SDIV)
++    integer :: cell, first
++    real(wp) :: suffix
++
++    ! Every regular outer integrand vanishes at s=0 after including the projected source.
++    lp(1) = 0.0_wp
++    do cell = 1, SDIV-2
++      first = radial_inner_first(cell)
++      lp(cell+1) = lp(cell) + dot_product(radial_inner_weights(:,cell), inner(first:first+3))
++    end do
+@@ -388 +338,14 @@ contains
+-  end subroutine project_integrate
++    ! Preserve the native weighted split at the last evaluation node.
++    lp(SDIV) = dot_product(wgt(:SDIV-1), inner(:SDIV-1))
++    rs(SDIV) = wgt(SDIV) * outer(SDIV)
++    suffix = rs(SDIV)
++    do cell = SDIV-1, SDIV-2, -1
++      suffix = suffix + wgt(cell) * outer(cell)
++      rs(cell) = suffix
++    end do
++    do cell = SDIV-3, 1, -1
++      first = radial_outer_first(cell)
++      suffix = suffix + dot_product(radial_outer_weights(:,cell), outer(first:first+3))
++      rs(cell) = suffix
++    end do
++  end subroutine cumulative_green_integrals
+diff --git a/src/theory/spin_workspace_mod.f90 b/src/theory/spin_workspace_mod.f90
+index 674e79b..5cf4d05 100644
+--- a/src/theory/spin_workspace_mod.f90
++++ b/src/theory/spin_workspace_mod.f90
+@@ -7 +7,3 @@ module spin_workspace_mod
+-  use toolkit_mod, only: gama_projection_weights
++  use toolkit_mod, only: gama_projection_weights, barycentric_terms
++  use spectral_hub_mod, only: barycentric_weights, gauss_legendre
++  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+@@ -22,0 +25,5 @@ module spin_workspace_mod
++  real(wp), allocatable :: radial_inner_weights(:,:), radial_outer_weights(:,:)
++  integer, allocatable :: radial_inner_first(:), radial_outer_first(:)
++  real(wp), allocatable :: green_radius(:), green_radius_ratio(:)
++  real(wp), allocatable :: radial_product_inner(:,:,:), radial_product_outer(:,:,:)
++  real(wp) :: product_centre_weights(4)
+@@ -63,0 +71 @@ contains
++    call compute_radial_interval_weights
+@@ -73,0 +82 @@ contains
++    call compute_radial_product_weights
+@@ -131,0 +141,2 @@ contains
++    deallocate(radial_inner_weights, radial_outer_weights, radial_inner_first, radial_outer_first)
++    deallocate(green_radius, green_radius_ratio, radial_product_inner, radial_product_outer)
+@@ -165,0 +177,134 @@ contains
++  subroutine compute_radial_interval_weights
++    real(wp), parameter :: unit_nodes(4) = [0.0_wp, 1.0_wp/3.0_wp, 2.0_wp/3.0_wp, 1.0_wp]
++    real(wp) :: unit_weights(4), cardinal_weights(4), terms(4), width, den
++    real(wp) :: panel_weights(4,3,SDIV-3)
++    integer :: first, cell, local_cell, sample, node
++
++    if (SDIV < 4) error stop 'compute_radial_interval_weights: need four radial nodes'
++    allocate(radial_inner_weights(4,SDIV-1), radial_outer_weights(4,SDIV-1))
++    allocate(radial_inner_first(SDIV-1), radial_outer_first(SDIV-1))
++    ! Apply the four-point Gill–Miller rule to each stencil cardinal mapped to the cell.
++    ! For cubic polynomials this equals the corresponding individual Gill–Miller term.
++    call compute_effective_d01gaf_weights(unit_nodes, unit_weights)
++    do first = 1, SDIV-3
++      call barycentric_weights(s_gp(first:first+3), cardinal_weights)
++      do local_cell = 1, 3
++        cell = first + local_cell - 1
++        width = s_gp(cell+1) - s_gp(cell)
++        panel_weights(:,local_cell,first) = 0.0_wp
++        do sample = 1, 4
++          call barycentric_terms(s_gp(first:first+3), cardinal_weights, &
++                                 s_gp(cell) + width*unit_nodes(sample), terms, den, node)
++          panel_weights(:,local_cell,first) = panel_weights(:,local_cell,first) + &
++                                             width * unit_weights(sample) * terms / den
++        end do
++      end do
++    end do
++    do cell = 1, SDIV-1
++      first = max(1, cell-2)
++      radial_inner_first(cell) = first
++      radial_inner_weights(:,cell) = panel_weights(:,cell-first+1,first)
++      if (cell <= SDIV-3) then
++        radial_outer_first(cell) = cell
++        radial_outer_weights(:,cell) = panel_weights(:,1,cell)
++      end if
++    end do
++  end subroutine compute_radial_interval_weights
++
++  subroutine compute_radial_product_weights
++    integer, parameter :: max_points = 128, num_rules = 5
++    real(wp) :: gx(max_points,num_rules), gw(max_points,num_rules), cardinals(4), den, residual, worst
++    integer :: rule, count, exponent, cell, first, points, max_used, worst_cell, hit
++
++    if (SDIV < 5) error stop 'compute_radial_product_weights: need five radial nodes'
++    allocate(green_radius(SDIV), green_radius_ratio(SDIV))
++    green_radius = s_gp / (1.0_wp - s_gp)
++    green_radius_ratio(1) = 0.0_wp
++    green_radius_ratio(2:) = green_radius(:SDIV-1) / green_radius(2:)
++    call barycentric_weights(s2_geom(2:5), cardinals)
++    call barycentric_terms(s2_geom(2:5), cardinals, 0.0_wp, product_centre_weights, den, hit)
++    product_centre_weights = product_centre_weights / den
++
++    do rule = 1, num_rules
++      count = 2**(rule+2)
++      call gauss_legendre(count, gx(:count,rule), gw(:count,rule), refine=.true.)
++    end do
++    allocate(radial_product_inner(4,SDIV-2,2*LMAX+1), radial_product_outer(4,SDIV-3,0:LMAX))
++    do exponent = 1, 2*LMAX+1
++      max_used = 0
++      worst = -1.0_wp
++      do cell = 1, SDIV-2
++        first = radial_inner_first(cell)
++        call checked_product_panel(cell, first, green_radius(cell+1), exponent, .true., gx, gw, &
++                                   radial_product_inner(:,cell,exponent), points, residual)
++        max_used = max(max_used,points)
++        if (residual > worst) then
++          worst = residual
++          worst_cell = cell
++        end if
++      end do
++      write(*,'(A,3(1X,I0),1X,ES24.16)') 'GREEN_PRODUCT_INNER',exponent,max_used,worst_cell,worst
++    end do
++    radial_product_outer(:,1,1:) = 0.0_wp
++    do exponent = 0, LMAX
++      max_used = 0
++      worst = -1.0_wp
++      do cell = merge(1,2,exponent==0), SDIV-3
++        call checked_product_panel(cell, cell, green_radius(cell), 2*exponent, .false., gx, gw, &
++                                   radial_product_outer(:,cell,exponent), points, residual)
++        max_used = max(max_used,points)
++        if (residual > worst) then
++          worst = residual
++          worst_cell = cell
++        end if
++      end do
++      write(*,'(A,3(1X,I0),1X,ES24.16)') 'GREEN_PRODUCT_OUTER',2*exponent,max_used,worst_cell,worst
++    end do
++  end subroutine compute_radial_product_weights
++
++  subroutine checked_product_panel(cell, first, radius_node, exponent, inner, gx, gw, weights, points, residual)
++    integer, intent(in) :: cell, first, exponent
++    logical, intent(in) :: inner
++    real(wp), intent(in) :: radius_node, gx(:,:), gw(:,:)
++    real(wp), intent(out) :: weights(4), residual
++    integer, intent(out) :: points
++    real(wp) :: stencil(4), cardinal_weights(4), terms(4), previous(4), correction(4), increment(4), updated(4)
++    real(wp) :: width, left, complement_left, den, x, complement, radius, ratio, measure
++    integer :: rule, q, hit
++
++    left = s_gp(cell)
++    width = s_gp(cell+1) - left
++    complement_left = 1.0_wp - left
++    stencil = (s_gp(first:first+3) - left) / width
++    call barycentric_weights(stencil, cardinal_weights)
++    do rule = 1, size(gx,2)
++      points = 2**(rule+2)
++      weights = 0.0_wp
++      correction = 0.0_wp
++      do q = 1, points
++        x = gx(q,rule)
++        complement = complement_left - width*x
++        radius = (left + width*x) / complement
++        if (inner) then
++          ratio = radius / radius_node
++        else
++          ratio = radius_node / radius
++        end if
++        measure = (width * gw(q,rule) * radius / complement**2) * ratio**exponent
++        call barycentric_terms(stencil, cardinal_weights, x, terms, den, hit)
++        increment = measure * terms / den - correction
++        updated = weights + increment
++        correction = (updated - weights) - increment
++        weights = updated
++      end do
++      if (.not. all(ieee_is_finite(weights))) error stop 'nonfinite Green panel weights'
++      if (rule > 1) then
++        residual = maxval(abs(weights-previous)) / maxval(abs(weights))
++        if (residual <= 1.0e-14_wp) return
++      end if
++      previous = weights
++    end do
++    write(*,'(A,1X,L1,4(1X,I0),1X,ES24.16)') 'GREEN_PRODUCT_PANEL_FAILURE',inner,exponent,cell,first,points,residual
++    error stop 'Green panel weights missed the quadrature tolerance'
++  end subroutine checked_product_panel
++
+diff --git a/src/tool/spectral_hub_mod.f90 b/src/tool/spectral_hub_mod.f90
+index 3b3f4a2..e606977 100644
+--- a/src/tool/spectral_hub_mod.f90
++++ b/src/tool/spectral_hub_mod.f90
+@@ -55 +55 @@ contains
+-  subroutine gauss_legendre(n, x, w)
++  subroutine gauss_legendre(n, x, w, refine)
+@@ -57,0 +58 @@ contains
++    logical, intent(in), optional :: refine
+@@ -59 +60,2 @@ contains
+-    real(wp) :: z, z1, pn, pnm1, dp, ddp, pi, scale
++    real(wp) :: z, z1, pn, pnm1, dp, ddp, pi, scale, tolerance
++    logical :: refined
+@@ -64,0 +67,4 @@ contains
++    refined = .false.
++    if (present(refine)) refined = refine
++    tolerance = NEWTON_TOL
++    if (refined) tolerance = epsilon(1.0_wp)
+@@ -75 +81 @@ contains
+-        if (abs(z - z1) <= newton_tol * scale) exit
++        if (abs(z - z1) <= tolerance * scale) exit
+@@ -79 +85,8 @@ contains
+-      w(i) = 2.0_wp / ((1.0_wp - z*z) * dp*dp);  w(n+1-i) = w(i)
++      if (refined) then
++        call legendre_sequence(n, z, pn, pnm1)
++        call legendre_derivatives(n, z, pn, pnm1, dp, ddp)
++        w(i) = 2.0_wp / ((1.0_wp - z)*(1.0_wp + z) * dp*dp)
++      else
++        w(i) = 2.0_wp / ((1.0_wp - z*z) * dp*dp)
++      end if
++      w(n+1-i) = w(i)
+diff --git a/src/tool/toolkit_mod.f90 b/src/tool/toolkit_mod.f90
+index e826ab4..a315269 100644
+--- a/src/tool/toolkit_mod.f90
++++ b/src/tool/toolkit_mod.f90
+@@ -18 +17,0 @@ module toolkit_mod
+-  private :: barycentric_terms
+diff --git a/scratch/green_product/PLAN.md b/scratch/green_product/PLAN.md
+new file mode 100644
+index 0000000..5c517d8
+--- /dev/null
++++ b/scratch/green_product/PLAN.md
+@@ -0,0 +1,9 @@
++# Product Green scratch probe
++
++1. Implement scaled product weights in the spin workspace using cached Gauss–Legendre rules, normalized panel coordinates and reused cubic cardinal terms. Recover S from src/r² and use the regular centre limit. Reuse the previous directional raw-integrand cubic rule for Bessel. Use the native suffix over the final three nodes and the native final evaluation. Stop on a checked-weight miss at 128 points.
++2. Save one Wolfram identity script with both centre control families, run once under watchdog. Then run the product B1 synthetic kernels and reuse the native B1 samples for the comparisons. Stop on a substantive failure or B1 bar miss.
++3. If B1 passes, replay exact injected SDIV 1601 sources on nested 101/401/801/1601 nodes. Save errors, reference estimates and native/new sensitivity by column, the surface band errors and tail shares. R' misses are report-only.
++4. Run S2 nine equilibria, conditional S3 nine and conditional new rotating reference pair, reusing the audit driver, EOS and reference TSV. Evaluate all nine signed channels and their orders. Commit the probe and patch in the detached tree.
++5. With B1 pass, collect projected fine source profiles from the three 1601 equilibria using the same build, then preserve the audit holdouts and compare the two bases on the specified N ladder. Commit the Jacobi record and TSV.
++
++Estimate ~500 MiB build, <100 MiB probe and 1601 equilibria including ~2 MiB panel weights, <500 MiB short polynomial Wolfram script. Time and serialize with the audit lock, retain zero additional swapouts and cap RSS at 10 GiB. Validate legacy weights against the prior native build. Preserve the first attempt artifacts.
+diff --git a/scratch/green_product/measure/expose_green.rb b/scratch/green_product/measure/expose_green.rb
+new file mode 100644
+index 0000000..38938eb
+--- /dev/null
++++ b/scratch/green_product/measure/expose_green.rb
+@@ -0,0 +1,34 @@
++kind, input, stats = ARGV
++src = File.read(input)
++access = '  public :: precompute, build_source_terms, project_integrate, green_rho, green_multipole, green_bessel'
++if kind == 'native'
++  from = src.index("\n  contains\n\n    subroutine green_rho") or abort 'missing native Green procedures'
++  to = src.index("\n  end subroutine project_integrate",from) or abort 'missing project_integrate end'
++  routines = src[from...to].delete_prefix("\n  contains\n").gsub(/^  /,'')
++  src[from...to] = ''
++  src.sub!("  end subroutine project_integrate\n", "  end subroutine project_integrate\n"+routines+"\n") or abort
++else
++  access += "\n  logical, public :: green_probe_stats = .false."
++  markers = {
++    green_rho: <<~'FORTRAN',
++      if (green_probe_stats) call record_green_stats(merge('rho0','rho ',n_phys==0), n_phys, inner, &
++        f2n(2:) * rad_ratio_s(2:), [merge(1._wp,0._wp,n_phys==0),1._wp/f2n(2:)], out)
++    FORTRAN
++    green_multipole: <<~'FORTRAN',
++      if (green_probe_stats) call record_green_stats(merge('omega','gama ',use_ratio_s), n_phys, inner, &
++        f2n(2:) * merge(rad_ratio_s(2:),real(s_pwr,wp),use_ratio_s), &
++        [merge(1._wp,0._wp,n_phys==1),rad_ratio_g(2:)/f2n(2:)], out)
++    FORTRAN
++    green_bessel: <<~'FORTRAN'
++      if (green_probe_stats) call record_green_stats('bessel', n_idx-1, inner, &
++        besselk_cache(n_idx,2:), besseli_cache(n_idx,:), out)
++    FORTRAN
++  }
++  markers.each do |routine, body|
++    end_line = "  end subroutine #{routine}"
++    src.sub!(end_line, body.lines.map{|line| '    ' + line}.join + end_line) or abort "missing #{routine}"
++  end
++  src.sub!("  subroutine cumulative_green_integrals", File.read(stats)+"\n  subroutine cumulative_green_integrals") or abort
++end
++src.sub!("\ncontains\n", "\n#{access}\n\ncontains\n") or abort
++print src
+diff --git a/scratch/green_product/measure/green_probe.f90 b/scratch/green_product/measure/green_probe.f90
+new file mode 100644
+index 0000000..e34aadd
+--- /dev/null
++++ b/scratch/green_product/measure/green_probe.f90
+@@ -0,0 +1,127 @@
++program green_probe
++  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
++  use para_mod
++  use grid_mod, only: make_grid, GridTrig
++  use spin_workspace_mod
++  use spin_integration_mod, only: precompute, build_source_terms, project_integrate, green_product, green_bessel
++  use toolkit_mod, only: bessel_even_tables
++  implicit none
++  character(len=512) :: mode, argument
++  integer :: status
++
++  if (command_argument_count() /= 2) error stop 'usage: green_probe kernel SDIV | replay SNAPSHOT'
++  call get_command_argument(1,mode)
++  call get_command_argument(2,argument)
++  MDIV = 41
++  active_theory = THEORY_GR
++  angular_collocation = COLLOCATION_LEG
++  solver_type = 'uniform'
++  output = .false.
++  timing = .false.
++  select case (trim(mode))
++  case ('kernel')
++    read(argument,*,iostat=status) SDIV
++    if (status /= 0) error stop 'invalid SDIV'
++    if (.not. any(SDIV == [65,129,257,513])) error stop 'unexpected kernel SDIV'
++    SMAX = 0.875_wp
++    call initialize_grid
++    call kernel_probe
++  case ('replay')
++    SDIV = 97
++    call initialize_grid
++    call replay_snapshot(trim(argument))
++  case default
++    error stop 'unexpected probe mode'
++  end select
++  write(*,*) 'GREEN_PROBE_DONE ',trim(mode),SDIV,MDIV
++
++contains
++
++  subroutine initialize_grid
++    call initialize_theory()
++    call make_grid
++    call GridTrig
++    call allocate_workspace
++  end subroutine initialize_grid
++
++  subroutine kernel_probe
++    real(wp) :: radius(SDIV), source(SDIV), out(SDIV), lp(SDIV), rs(SDIV), exact(SDIV), scale(SDIV)
++    integer :: i
++
++    radius = s_gp / (1.0_wp - s_gp)
++    source = radius**2 * exp(-radius**2)
++    call green_product(0, 3, source, radial_quad_weights, out, lp, rs)
++    exact(1) = 0.5_wp
++    exact(2:) = sqrt(pi) * erf(radius(2:)) / (4.0_wp * radius(2:))
++    exact = exact - 0.5_wp * exp(-radius(SDIV)**2)
++    call write_column('rho0',0,out,exact)
++
++    call green_product(1, 3, radius**2 * source, radial_quad_weights, out, lp, rs)
++    call write_column('rho',1,out)
++    call green_product(0, 4, source, radial_quad_weights, out, lp, rs)
++    call write_column('gama',1,out)
++    call green_product(0, 5, source, radial_quad_weights, out, lp, rs)
++    call write_column('omega',1,out)
++    do i = 1, SDIV
++      call bessel_even_tables(radius(i), LMAX, besseli_cache(:,i), besselk_cache(:,i))
++    end do
++    scale = wfac_cache
++    call green_bessel(1, source, scale, out, lp, rs)
++    call write_column('bessel',0,out)
++    call green_bessel(2, radius**2 * source, scale, out, lp, rs)
++    call write_column('bessel',1,out)
++    write(*,'(A,*(1X,ES25.16E3))') 'NATIVE_WEIGHTS', radial_quad_weights
++  end subroutine kernel_probe
++
++  subroutine replay_snapshot(path)
++    character(len=*), intent(in) :: path
++    real(wp) :: radial(SDIV), angular(MDIV), globals(7), root
++    integer :: n, nodes, angles, unit
++
++    open(newunit=unit,file=path,access='stream',form='unformatted',status='old',action='read')
++    read(unit) nodes,angles
++    if (nodes /= SDIV .or. angles /= MDIV) error stop 'snapshot shape mismatch'
++    read(unit) radial,angular,globals,h_center,enthalpy_min,r_ratio
++    if (any(radial /= s_gp) .or. any(angular /= mu)) error stop 'snapshot grid mismatch'
++    read(unit) rho,gama,alpha,ww,enthalpy,energy,pressure,velocity_sq,omg
++    close(unit)
++    r_e = globals(6)
++    Omega_e = globals(7) * r_e
++    ww = ww * r_e
++    omg = omg * r_e
++    sphi = 0.0_wp
++
++    ! A GR snapshot has zero scalar source. Activate its massive Green route using a safe dimensionless mass.
++    root = 1.0e-7_wp
++    mphi_r = (root/r_e)**2
++    call precompute(r_e,root)
++    call build_source_terms(r_e)
++    if (any(S_metric_sphi /= 0.0_wp)) error stop 'GR replay unexpectedly sourced the scalar'
++    call project_integrate(root)
++    do n = 0, LMAX
++      if (n == 0) then
++        call write_column('rho0',n,D2_metric_rho(:,n+1))
++      else
++        call write_column('rho',n,D2_metric_rho(:,n+1))
++        call write_column('gama',n,D2_metric_gama(:,n+1))
++        call write_column('omega',n,D2_metric_omega(:,n+1))
++      end if
++      call write_column('bessel',n,D2_metric_sphi(:,n+1))
++    end do
++    write(*,'(A,*(1X,ES25.16E3))') 'NATIVE_WEIGHTS', radial_quad_weights
++  end subroutine replay_snapshot
++
++  subroutine write_column(route,order,values,exact)
++    character(len=*), intent(in) :: route
++    integer, intent(in) :: order
++    real(wp), intent(in) :: values(:)
++    real(wp), intent(in), optional :: exact(:)
++    integer :: k
++
++    if (.not.all(ieee_is_finite(values))) error stop 'nonfinite Green output'
++    do k = 1, size(values)
++      write(*,'(A,1X,A,2(1X,I0),2(1X,ES25.16E3))') 'VALUE',route,order,k,s_gp(k),values(k)
++      if (present(exact)) write(*,'(A,1X,I0,1X,ES25.16E3)') 'EXACT',k,exact(k)
++    end do
++  end subroutine write_column
++end program green_probe
+diff --git a/scratch/green_product/measure/link_probe.sh b/scratch/green_product/measure/link_probe.sh
+new file mode 100644
+index 0000000..9bfd003
+--- /dev/null
++++ b/scratch/green_product/measure/link_probe.sh
+@@ -0,0 +1,15 @@
++#!/bin/bash
++set -euo pipefail
++cd "$(dirname "$0")/.."
++kind=$1
++flavor=(-DPROBE_NATIVE)
++lib=native_build
++if [[ "$kind" == new ]]; then
++  lib=build
++  flavor=(-DACCUMULATED)
++fi
++/bin/zsh measure/locked.zsh /opt/homebrew/bin/gfortran -cpp -O3 -march=native -ffree-line-length-none \
++  -J"$kind"_mod -I"$lib/ci_mod" -c "$kind"_mod/spin_integration_mod.f90 -o "$kind"_mod/integration.o
++/bin/zsh measure/locked.zsh /opt/homebrew/bin/gfortran -cpp "${flavor[@]}" -O3 -march=native -ffree-line-length-none \
++  -I"$kind"_mod -I"$lib/ci_mod" measure/green_probe.f90 "$kind"_mod/integration.o \
++  "$lib/libgrass_ci.a" -framework Accelerate -L/opt/homebrew/opt/fftw/lib -lfftw3 -o "green_$kind"
+diff --git a/scratch/green_product/measure/native_driver_original.f90 b/scratch/green_product/measure/native_driver_original.f90
+new file mode 100644
+index 0000000..e0398d7
+--- /dev/null
++++ b/scratch/green_product/measure/native_driver_original.f90
+@@ -0,0 +1,138 @@
++program green_probe
++  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
++  use para_mod
++  use grid_mod, only: make_grid, GridTrig
++  use spin_workspace_mod
++  use spin_integration_mod, only: precompute, build_source_terms, project_integrate, green_rho, green_multipole, green_bessel
++#ifdef ACCUMULATED
++  use spin_integration_mod, only: green_probe_stats
++#endif
++  use toolkit_mod, only: bessel_even_tables
++  implicit none
++  character(len=512) :: mode, argument
++  integer :: status
++
++  if (command_argument_count() /= 2) error stop 'usage: green_probe kernel SDIV | replay SNAPSHOT'
++  call get_command_argument(1,mode)
++  call get_command_argument(2,argument)
++  MDIV = 41
++  active_theory = THEORY_GR
++  angular_collocation = COLLOCATION_LEG
++  solver_type = 'uniform'
++  output = .false.
++  timing = .false.
++#ifdef ACCUMULATED
++  green_probe_stats = .true.
++#endif
++  select case (trim(mode))
++  case ('kernel')
++    read(argument,*,iostat=status) SDIV
++    if (status /= 0) error stop 'invalid SDIV'
++    if (.not. any(SDIV == [65,129,257,513])) error stop 'unexpected kernel SDIV'
++    SMAX = 0.875_wp
++    call initialize_grid
++    call kernel_probe
++  case ('replay')
++    SDIV = 97
++    call initialize_grid
++    call replay_snapshot(trim(argument))
++  case default
++    error stop 'unexpected probe mode'
++  end select
++  write(*,*) 'GREEN_PROBE_DONE ',trim(mode),SDIV,MDIV
++
++contains
++
++  subroutine initialize_grid
++    call initialize_theory()
++    call make_grid
++    call GridTrig
++    call allocate_workspace
++  end subroutine initialize_grid
++
++  subroutine kernel_probe
++    real(wp) :: radius(SDIV), source(SDIV), f2n(SDIV), out(SDIV), lp(SDIV), rs(SDIV), exact(SDIV), scale(SDIV)
++    integer :: i
++
++    radius = s_gp / (1.0_wp - s_gp)
++    source = radius**2 * exp(-radius**2)
++    f2n = 1.0_wp
++    call green_rho(0, f2n, source, radial_quad_weights, out, lp, rs)
++    exact(1) = 0.5_wp
++    exact(2:) = sqrt(pi) * erf(radius(2:)) / (4.0_wp * radius(2:))
++    exact = exact - 0.5_wp * exp(-radius(SDIV)**2)
++    call write_column('rho0',0,out,exact)
++
++    f2n(2:) = rad_ratio_g(2:)
++    call green_rho(1, f2n, radius**2 * source, radial_quad_weights, out, lp, rs)
++    call write_column('rho',1,out)
++    call green_multipole(1, f2n, source, radial_quad_weights, rad_inv_s1, .false., out, lp, rs)
++    call write_column('gama',1,out)
++    call green_multipole(1, f2n, source, radial_quad_weights, rad_left_rho, .true., out, lp, rs)
++    call write_column('omega',1,out)
++    do i = 1, SDIV
++      call bessel_even_tables(radius(i), LMAX, besseli_cache(:,i), besselk_cache(:,i))
++    end do
++    scale = wfac_cache
++#ifndef ACCUMULATED
++    scale = radial_quad_weights * scale
++#endif
++    call green_bessel(1, source, scale, out, lp, rs)
++    call write_column('bessel',0,out)
++    call green_bessel(2, radius**2 * source, scale, out, lp, rs)
++    call write_column('bessel',1,out)
++    write(*,'(A,*(1X,ES25.16E3))') 'NATIVE_WEIGHTS', radial_quad_weights
++  end subroutine kernel_probe
++
++  subroutine replay_snapshot(path)
++    character(len=*), intent(in) :: path
++    real(wp) :: radial(SDIV), angular(MDIV), globals(7), root
++    integer :: n, nodes, angles, unit
++
++    open(newunit=unit,file=path,access='stream',form='unformatted',status='old',action='read')
++    read(unit) nodes,angles
++    if (nodes /= SDIV .or. angles /= MDIV) error stop 'snapshot shape mismatch'
++    read(unit) radial,angular,globals,h_center,enthalpy_min,r_ratio
++    if (any(radial /= s_gp) .or. any(angular /= mu)) error stop 'snapshot grid mismatch'
++    read(unit) rho,gama,alpha,ww,enthalpy,energy,pressure,velocity_sq,omg
++    close(unit)
++    r_e = globals(6)
++    Omega_e = globals(7) * r_e
++    ww = ww * r_e
++    omg = omg * r_e
++    sphi = 0.0_wp
++
++    ! A GR snapshot has zero scalar source. Activate its massive Green route using a safe dimensionless mass.
++    root = 1.0e-7_wp
++    mphi_r = (root/r_e)**2
++    call precompute(r_e,root)
++    call build_source_terms(r_e)
++    if (any(S_metric_sphi /= 0.0_wp)) error stop 'GR replay unexpectedly sourced the scalar'
++    call project_integrate(root)
++    do n = 0, LMAX
++      if (n == 0) then
++        call write_column('rho0',n,D2_metric_rho(:,n+1))
++      else
++        call write_column('rho',n,D2_metric_rho(:,n+1))
++        call write_column('gama',n,D2_metric_gama(:,n+1))
++        call write_column('omega',n,D2_metric_omega(:,n+1))
++      end if
++      call write_column('bessel',n,D2_metric_sphi(:,n+1))
++    end do
++    write(*,'(A,*(1X,ES25.16E3))') 'NATIVE_WEIGHTS', radial_quad_weights
++  end subroutine replay_snapshot
++
++  subroutine write_column(route,order,values,exact)
++    character(len=*), intent(in) :: route
++    integer, intent(in) :: order
++    real(wp), intent(in) :: values(:)
++    real(wp), intent(in), optional :: exact(:)
++    integer :: k
++
++    if (.not.all(ieee_is_finite(values))) error stop 'nonfinite Green output'
++    do k = 1, size(values)
++      write(*,'(A,1X,A,2(1X,I0),2(1X,ES25.16E3))') 'VALUE',route,order,k,s_gp(k),values(k)
++      if (present(exact)) write(*,'(A,1X,I0,1X,ES25.16E3)') 'EXACT',k,exact(k)
++    end do
++  end subroutine write_column
++end program green_probe
+diff --git a/scratch/green_product/measure/reduce_equilibrium.cpp b/scratch/green_product/measure/reduce_equilibrium.cpp
+new file mode 100644
+index 0000000..7f3335d
+--- /dev/null
++++ b/scratch/green_product/measure/reduce_equilibrium.cpp
+@@ -0,0 +1,100 @@
++#include <algorithm>
++#include <array>
++#include <cmath>
++#include <fstream>
++#include <iomanip>
++#include <iostream>
++#include <limits>
++#include <map>
++#include <sstream>
++#include <stdexcept>
++#include <string>
++#include <tuple>
++#include <vector>
++
++using Metrics = std::array<double, 5>;
++const std::array<int, 10> ladder{49, 65, 81, 97, 129, 193, 257, 401, 801, 1601};
++const std::array<int, 3> probe_nodes{65, 97, 401};
++const std::array<std::string, 5> columns{"M", "R", "Omega", "J", "T/W"};
++const double unavailable = std::numeric_limits<double>::quiet_NaN();
++
++std::istream& open_log(std::ifstream& stream, const std::string& path) {
++  stream.open(path);
++  if (!stream) throw std::runtime_error("cannot open " + path);
++  return stream;
++}
++
++Metrics equilibrium(const std::string& model, int nodes, const std::string& probe = "") {
++  std::ifstream stream;
++  open_log(stream, "logs/" + probe + model + "_" + std::to_string(nodes) + ".log");
++  std::string line;
++  Metrics metrics{};
++  bool complete = false;
++  bool swap_free = false;
++  while (std::getline(stream, line)) {
++    if (line == "HOST_SWAPOUT_DELTA 0") swap_free = true;
++    if (line.rfind("EQUILIBRIUM ", 0) != 0) continue;
++    std::istringstream data(line);
++    std::string label, actual_model;
++    int nr, nm, iterations;
++    data >> label >> actual_model >> nr >> nm >> iterations;
++    if (actual_model != model || nr != nodes || nm != 41 || iterations < 2)
++      throw std::runtime_error("wrong equilibrium setup");
++    for (double& metric : metrics) data >> metric;
++    complete = bool(data);
++  }
++  if (!complete || !swap_free) throw std::runtime_error("incomplete equilibrium " + probe + model + std::to_string(nodes));
++  return metrics;
++}
++
++double order(double previous, double next, int n_previous, int n_next) {
++  if (previous == 0 || next == 0) return unavailable;
++  return std::log(std::abs(previous / next)) / std::log(double(n_next - 1) / (n_previous - 1));
++}
++
++int main() try {
++  const std::array<int,3> sizes{65,97,129};
++  using Key = std::tuple<std::string,int,std::string>;
++  std::map<Key,double> archived;
++  std::ifstream native("results/r1_globals.tsv");
++  std::string line;
++  std::getline(native,line);
++  while (std::getline(native,line)) {
++    std::istringstream fields(line);
++    std::string model, quantity;
++    int n;
++    double q, ref, err;
++    if (!(fields >> model >> n >> quantity >> q >> ref >> err))
++      throw std::runtime_error("invalid R1 row");
++    archived.emplace(Key{model,n,quantity},err);
++  }
++  std::cout << std::scientific << std::setprecision(16);
++  for (const std::string model : {"n1","sly","rot"}) {
++    const int count = model=="rot" ? 5 : 2;
++    const Metrics reference = model=="n1" ? Metrics{0.05634322543802326,0.38573091144491267}
++                                         : Metrics{0.08002225463888531,0.28418869127301560};
++    for (const std::string scheme : {"native","new"}) {
++      if (model=="rot" && scheme=="new") continue;
++      Metrics previous{};
++      for (std::size_t i=0; i<sizes.size(); ++i) {
++        const int n=sizes[i];
++        Metrics measured{};
++        if (scheme=="new") measured=equilibrium(model,n,"new_");
++        for (int field=0; field<count; ++field) {
++          const auto& quantity=columns[field];
++          const double error=scheme=="native" ? archived.at({model,n,quantity}) : measured[field]/reference[field]-1;
++          const std::string status=model!="rot" && std::abs(error)<3e-6 ? "reference-limited" : "-";
++          std::cout << "global_error\t" << scheme << '\t' << model << "\t0\t" << n
++                    << "\t0\t0\t0\t0\t" << quantity << '\t' << error << '\t' << status << '\n';
++          if (i) std::cout << "global_order\t" << scheme << '\t' << model << "\t0\t" << sizes[i-1] << '\t' << n
++                           << "\t0\t0\t0\t" << quantity << '\t'
++                           << order(previous[field],error,sizes[i-1],n) << "\t-\n";
++          previous[field]=error;
++        }
++      }
++    }
++  }
++} catch (const std::exception& e) {
++  std::cerr << e.what() << '\n';
++  return 1;
++}
+diff --git a/scratch/green_product/measure/reduce_kernel.cpp b/scratch/green_product/measure/reduce_kernel.cpp
+new file mode 100644
+index 0000000..316a8f6
+--- /dev/null
++++ b/scratch/green_product/measure/reduce_kernel.cpp
+@@ -0,0 +1,135 @@
++#include <algorithm>
++#include <array>
++#include <cmath>
++#include <fstream>
++#include <iomanip>
++#include <iostream>
++#include <limits>
++#include <map>
++#include <sstream>
++#include <stdexcept>
++#include <string>
++#include <vector>
++
++using Column = std::pair<std::string, int>;
++struct Maximum {
++  double value = 0.0;
++  int node = 1;
++  void add(double candidate, int at) {
++    if (candidate > value) { value = candidate; node = at; }
++  }
++};
++struct PanelStats {
++  std::string side;
++  int cell, sample, node;
++  double weight;
++  std::array<int, 2> share_nodes;
++  std::array<double, 2> shares;
++};
++struct GreenLog {
++  std::map<Column, std::vector<double>> values;
++  std::map<Column, PanelStats> stats;
++  std::vector<double> grid, exact;
++  std::string weights;
++};
++
++GreenLog read_green_log(const std::string& path, int count) {
++  std::ifstream file(path);
++  if (!file) throw std::runtime_error("cannot open " + path);
++  GreenLog log;
++  log.grid.resize(count);
++  bool finished = false, safe = false;
++  for (std::string line; std::getline(file, line);) {
++    std::istringstream fields(line);
++    std::string tag, route;
++    if (!(fields >> tag)) continue;
++    if (tag == "VALUE") {
++      int harmonic, node;
++      double s, value;
++      if (!(fields >> route >> harmonic >> node >> s >> value) || node < 1 || node > count || !std::isfinite(value))
++        throw std::runtime_error("invalid value in " + path);
++      auto& column = log.values[{route,harmonic}];
++      if (node != static_cast<int>(column.size()) + 1) throw std::runtime_error("invalid node in " + path);
++      log.grid.at(node-1) = s;
++      column.push_back(value);
++    } else if (tag == "EXACT") {
++      int node;
++      double value;
++      if (!(fields >> node >> value) || node != static_cast<int>(log.exact.size()) + 1)
++        throw std::runtime_error("invalid exact value in " + path);
++      log.exact.push_back(value);
++    } else if (tag == "STATS") {
++      int harmonic;
++      PanelStats row;
++      if (!(fields >> route >> harmonic >> row.side >> row.cell >> row.sample >> row.node >> row.weight
++                   >> row.share_nodes[0] >> row.shares[0] >> row.share_nodes[1] >> row.shares[1]))
++        throw std::runtime_error("invalid panel statistic in " + path);
++      log.stats.emplace(Column{route,harmonic},row);
++    } else if (tag == "GREEN_PROBE_DONE") {
++      int radial, angular;
++      finished = (fields >> route >> radial >> angular) && radial == count && angular == 41;
++    } else if (tag == "HOST_SWAPOUT_DELTA") {
++      int delta;
++      safe = (fields >> delta) && delta == 0;
++    } else if (tag == "NATIVE_WEIGHTS") {
++      log.weights = line;
++    }
++  }
++  if (!finished || !safe || log.values.empty() || log.weights.empty()) throw std::runtime_error("incomplete " + path);
++  for (const auto& [label,column] : log.values) {
++    if (static_cast<int>(column.size()) != count) throw std::runtime_error("incomplete column in " + path);
++  }
++  return log;
++}
++
++void row(const std::string& measurement, const std::string& scheme, const Column& column, int n, int next,
++         Maximum result, int cell = 0, int sample = 0, const std::string& side = "-") {
++  std::cout << measurement << '\t' << scheme << '\t' << column.first << '\t' << column.second << '\t'
++            << n << '\t' << next << '\t' << result.node << '\t' << cell << '\t' << sample << '\t'
++            << side << '\t' << result.value << '\n';
++}
++
++int main() try {
++  constexpr std::array<int,4> sizes{65,129,257,513};
++  std::array<std::string,4> legacy_weights;
++  std::cout << std::scientific << std::setprecision(16)
++            << "measurement\tscheme\troute_or_model\tharmonic\tSDIV\tnext_SDIV\tnode\tcell\tsample\tside\tvalue\n";
++  for (const std::string scheme : {"native", "new"}) {
++    std::vector<GreenLog> logs;
++    for (int n : sizes) logs.push_back(read_green_log("logs/" + scheme + "_kernel_" + std::to_string(n) + ".log",n));
++    if (logs.front().values.size() != 6) throw std::runtime_error("missing synthetic route");
++    for (std::size_t i = 0; i < sizes.size(); ++i) {
++      if (scheme == "native") legacy_weights[i] = logs[i].weights;
++      if (logs[i].weights != legacy_weights[i]) throw std::runtime_error("legacy global weights changed");
++    }
++    for (const auto& [label, unused] : logs.front().values) {
++      std::vector<Maximum> differences;
++      for (std::size_t i = 0; i+1 < sizes.size(); ++i) {
++        Maximum result;
++        for (int k = 0; k < sizes[i]; ++k) {
++          if (logs[i].grid.at(k) != logs[i+1].grid.at(2*k)) throw std::runtime_error("synthetic grid is not nested");
++          result.add(std::abs(logs[i].values.at(label).at(k) - logs[i+1].values.at(label).at(2*k)),k+1);
++        }
++        row("nested_difference",scheme,label,sizes[i],sizes[i+1],result);
++        differences.push_back(result);
++      }
++      for (std::size_t i = 0; i+1 < differences.size(); ++i)
++        row("nested_order",scheme,label,sizes[i],sizes[i+2],{std::log2(differences[i].value/differences[i+1].value),0});
++    }
++    std::vector<Maximum> errors;
++    const Column gaussian{"rho0",0};
++    for (std::size_t i = 0; i < sizes.size(); ++i) {
++      Maximum error;
++      for (int k = 0; k < sizes[i]; ++k)
++        error.add(std::abs(logs[i].values.at(gaussian).at(k)-logs[i].exact.at(k)),k+1);
++      row("gaussian_error",scheme,gaussian,sizes[i],0,error);
++      errors.push_back(error);
++    }
++    for (std::size_t i = 0; i+1 < errors.size(); ++i)
++      row("gaussian_order",scheme,gaussian,sizes[i],sizes[i+1],{std::log2(errors[i].value/errors[i+1].value),0});
++  }
++
++} catch (const std::exception& e) {
++  std::cerr << e.what() << '\n';
++  return 1;
++}
+diff --git a/scratch/green_product/measure/reduce_replay.cpp b/scratch/green_product/measure/reduce_replay.cpp
+new file mode 100644
+index 0000000..756a920
+--- /dev/null
++++ b/scratch/green_product/measure/reduce_replay.cpp
+@@ -0,0 +1,181 @@
++#include <algorithm>
++#include <array>
++#include <cmath>
++#include <fstream>
++#include <iomanip>
++#include <iostream>
++#include <limits>
++#include <map>
++#include <sstream>
++#include <stdexcept>
++#include <string>
++#include <vector>
++
++using Column = std::pair<std::string, int>;
++struct Maximum {
++  double value = 0.0;
++  int node = 1;
++  void add(double candidate, int at) {
++    if (candidate > value) { value = candidate; node = at; }
++  }
++};
++struct PanelStats {
++  std::string side;
++  int cell, sample, node;
++  double weight;
++  std::array<int, 2> share_nodes;
++  std::array<double, 2> shares;
++};
++struct GreenLog {
++  std::map<Column, std::vector<double>> values;
++  std::map<Column, PanelStats> stats;
++  std::vector<double> grid, exact;
++  std::string weights;
++};
++
++GreenLog read_green_log(const std::string& path, int count) {
++  std::ifstream file(path);
++  if (!file) throw std::runtime_error("cannot open " + path);
++  GreenLog log;
++  log.grid.resize(count);
++  bool finished = false, safe = false;
++  for (std::string line; std::getline(file, line);) {
++    std::istringstream fields(line);
++    std::string tag, route;
++    if (!(fields >> tag)) continue;
++    if (tag == "VALUE") {
++      int harmonic, node;
++      double s, value;
++      if (!(fields >> route >> harmonic >> node >> s >> value) || node < 1 || node > count || !std::isfinite(value))
++        throw std::runtime_error("invalid value in " + path);
++      auto& column = log.values[{route,harmonic}];
++      if (node != static_cast<int>(column.size()) + 1) throw std::runtime_error("invalid node in " + path);
++      log.grid.at(node-1) = s;
++      column.push_back(value);
++    } else if (tag == "EXACT") {
++      int node;
++      double value;
++      if (!(fields >> node >> value) || node != static_cast<int>(log.exact.size()) + 1)
++        throw std::runtime_error("invalid exact value in " + path);
++      log.exact.push_back(value);
++    } else if (tag == "STATS") {
++      int harmonic;
++      PanelStats row;
++      if (!(fields >> route >> harmonic >> row.side >> row.cell >> row.sample >> row.node >> row.weight
++                   >> row.share_nodes[0] >> row.shares[0] >> row.share_nodes[1] >> row.shares[1]))
++        throw std::runtime_error("invalid panel statistic in " + path);
++      log.stats.emplace(Column{route,harmonic},row);
++    } else if (tag == "GREEN_PROBE_DONE") {
++      int radial, angular;
++      finished = (fields >> route >> radial >> angular) && radial == count && angular == 41;
++    } else if (tag == "HOST_SWAPOUT_DELTA") {
++      int delta;
++      safe = (fields >> delta) && delta == 0;
++    } else if (tag == "NATIVE_WEIGHTS") {
++      log.weights = line;
++    }
++  }
++  if (!finished || !safe || log.values.empty() || log.weights.empty()) throw std::runtime_error("incomplete " + path);
++  for (const auto& [label,column] : log.values) {
++    if (static_cast<int>(column.size()) != count) throw std::runtime_error("incomplete column in " + path);
++  }
++  return log;
++}
++
++void row(const std::string& measurement, const std::string& scheme, const Column& column, int n, int next,
++         Maximum result, int cell = 0, int sample = 0, const std::string& side = "-") {
++  std::cout << measurement << '\t' << scheme << '\t' << column.first << '\t' << column.second << '\t'
++            << n << '\t' << next << '\t' << result.node << '\t' << cell << '\t' << sample << '\t'
++            << side << '\t' << result.value << '\n';
++}
++
++int main() try {
++  constexpr int coarse = 101;
++  const auto native = read_green_log("logs/native_truth_101.log",coarse);
++  const auto candidate = read_green_log("logs/new_truth_101.log",coarse);
++  const auto ref401 = read_green_log("logs/new_truth_401.log",401);
++  const auto ref801 = read_green_log("logs/new_truth_801.log",801);
++  const auto ref1601 = read_green_log("logs/new_truth_1601.log",1601);
++  const auto old1601 = read_green_log("logs/native_truth_1601.log",1601);
++  if (native.grid != candidate.grid || ref1601.grid != old1601.grid ||
++      native.weights != candidate.weights || ref1601.weights != old1601.weights ||
++      native.values.size()!=42 || candidate.values.size()!=42) throw std::runtime_error("replay mismatch");
++
++  double equator = 0, pole = 0, ds = 0;
++  std::ifstream metadata("logs/new_truth_101.log");
++  std::map<Column,std::array<double,2>> tail;
++  std::string tag;
++  for (std::string line; std::getline(metadata,line);) {
++    std::istringstream fields(line);
++    fields >> tag;
++    if (tag == "SURFACE_BRACKETS") {
++      fields >> equator >> pole >> ds;
++    } else if (tag == "TAIL") {
++      Column column;
++      int location, node;
++      double deposit, suffix, share;
++      if (!(fields >> column.first >> column.second >> location >> node >> deposit >> suffix >> share) ||
++          location < 1 || location > 2 || !std::isfinite(share)) throw std::runtime_error("invalid tail");
++      tail[column][location-1]=share;
++    }
++  }
++  if (!(0 < pole && pole <= equator && equator < 1 && ds>0) || tail.size()!=42)
++    throw std::runtime_error("missing surface or tail metadata");
++  const auto& monopole = ref1601.values.at({"rho0",0});
++  double norm0 = 0;
++  for (int i = 0; i < coarse; ++i) norm0=std::max(norm0,std::abs(monopole[i*16]));
++  std::cout << std::scientific << std::setprecision(16);
++  for (const auto& [column, base] : native.values) {
++    const auto& next = candidate.values.at(column);
++    const auto& f401 = ref401.values.at(column);
++    const auto& f801 = ref801.values.at(column);
++    const auto& f1601 = ref1601.values.at(column);
++    const auto& n1601 = old1601.values.at(column);
++    Maximum native_error, new_error, native_surface, new_surface, diff1, diff2, norm, sensitivity;
++    for (int i=0; i<coarse; ++i) {
++      const double s=native.grid[i];
++      if (std::max({std::abs(s-ref401.grid[i*4]),std::abs(s-ref801.grid[i*8]),
++                    std::abs(s-ref1601.grid[i*16])}) > std::numeric_limits<double>::epsilon())
++        throw std::runtime_error("Green replays do not share nodes");
++      const double truth=f1601[i*16], e_native=std::abs(base[i]-truth), e_new=std::abs(next[i]-truth);
++      native_error.add(e_native,i+1);
++      new_error.add(e_new,i+1);
++      norm.add(std::abs(truth),i+1);
++      diff1.add(std::abs(f401[i*4]-f801[i*8]),i+1);
++      diff2.add(std::abs(f801[i*8]-truth),i+1);
++      sensitivity.add(std::abs(n1601[i*16]-truth),i+1);
++      if (s>=pole-3*ds && s<=equator+3*ds) {
++        native_surface.add(e_native,i+1);
++        new_surface.add(e_new,i+1);
++      }
++    }
++    const double p=(diff1.value>0 && diff2.value>0) ? std::log2(diff1.value/diff2.value)
++                                                    : std::numeric_limits<double>::quiet_NaN();
++    const double bound=p>0 ? diff2.value/std::expm1(p*std::log(2.0)) : std::numeric_limits<double>::infinity();
++    std::string verdict="smaller";
++    if (norm.value>=1e-8*norm0) {
++      verdict="reference-limited";
++      if (bound<=std::min(native_error.value,new_error.value)/3)
++        verdict=new_error.value<=native_error.value ? "pass" : "fail";
++    }
++    row("truth_ref_norm","new",column,1601,101,norm);
++    row("truth_error","native",column,101,1601,native_error);
++    row("truth_error","new",column,101,1601,new_error);
++    row("truth_surface_error","native",column,101,1601,native_surface);
++    row("truth_surface_error","new",column,101,1601,new_surface);
++    row("truth_ref_difference","new",column,401,801,diff1);
++    row("truth_ref_difference","new",column,801,1601,diff2);
++    row("truth_ref_order","new",column,401,1601,{p,0});
++    row("truth_ref_error_estimate","new",column,1601,101,{bound,0});
++    row("truth_ref_sensitivity","native/new",column,1601,101,sensitivity);
++    row("truth_out_at_end_delta","native/new",column,101,101,{next.back()-base.back(),101});
++    if (column.first=="rho0") std::cerr << "norm0 " << norm0 << " surface " << pole << " " << equator << " " << ds << '\n';
++    std::cerr << column.first << ' ' << column.second << ' ' << verdict << ' ' << native_error.value
++              << ' ' << new_error.value << ' ' << bound << ' ' << p << '\n';
++    row("truth_verdict",verdict,column,101,1601,{norm.value/norm0,0});
++    for (int j=0;j<2;++j) row("truth_tail_share", "new",column,101,0,{tail.at(column)[j],j==0?51:50});
++  }
++} catch (const std::exception& e) {
++  std::cerr << e.what() << '\n';
++  return 1;
++}
+diff --git a/scratch/green_product/measure/reduce_replay.original.cpp b/scratch/green_product/measure/reduce_replay.original.cpp
+new file mode 100644
+index 0000000..4b5cc6f
+--- /dev/null
++++ b/scratch/green_product/measure/reduce_replay.original.cpp
+@@ -0,0 +1,181 @@
++#include <algorithm>
++#include <array>
++#include <cmath>
++#include <fstream>
++#include <iomanip>
++#include <iostream>
++#include <limits>
++#include <map>
++#include <sstream>
++#include <stdexcept>
++#include <string>
++#include <vector>
++
++using Column = std::pair<std::string, int>;
++struct Maximum {
++  double value = 0.0;
++  int node = 1;
++  void add(double candidate, int at) {
++    if (candidate > value) { value = candidate; node = at; }
++  }
++};
++struct PanelStats {
++  std::string side;
++  int cell, sample, node;
++  double weight;
++  std::array<int, 2> share_nodes;
++  std::array<double, 2> shares;
++};
++struct GreenLog {
++  std::map<Column, std::vector<double>> values;
++  std::map<Column, PanelStats> stats;
++  std::vector<double> grid, exact;
++  std::string weights;
++};
++
++GreenLog read_green_log(const std::string& path, int count) {
++  std::ifstream file(path);
++  if (!file) throw std::runtime_error("cannot open " + path);
++  GreenLog log;
++  log.grid.resize(count);
++  bool finished = false, safe = false;
++  for (std::string line; std::getline(file, line);) {
++    std::istringstream fields(line);
++    std::string tag, route;
++    if (!(fields >> tag)) continue;
++    if (tag == "VALUE") {
++      int harmonic, node;
++      double s, value;
++      if (!(fields >> route >> harmonic >> node >> s >> value) || node < 1 || node > count || !std::isfinite(value))
++        throw std::runtime_error("invalid value in " + path);
++      auto& column = log.values[{route,harmonic}];
++      if (node != static_cast<int>(column.size()) + 1) throw std::runtime_error("invalid node in " + path);
++      log.grid.at(node-1) = s;
++      column.push_back(value);
++    } else if (tag == "EXACT") {
++      int node;
++      double value;
++      if (!(fields >> node >> value) || node != static_cast<int>(log.exact.size()) + 1)
++        throw std::runtime_error("invalid exact value in " + path);
++      log.exact.push_back(value);
++    } else if (tag == "STATS") {
++      int harmonic;
++      PanelStats row;
++      if (!(fields >> route >> harmonic >> row.side >> row.cell >> row.sample >> row.node >> row.weight
++                   >> row.share_nodes[0] >> row.shares[0] >> row.share_nodes[1] >> row.shares[1]))
++        throw std::runtime_error("invalid panel statistic in " + path);
++      log.stats.emplace(Column{route,harmonic},row);
++    } else if (tag == "GREEN_PROBE_DONE") {
++      int radial, angular;
++      finished = (fields >> route >> radial >> angular) && radial == count && angular == 41;
++    } else if (tag == "HOST_SWAPOUT_DELTA") {
++      int delta;
++      safe = (fields >> delta) && delta == 0;
++    } else if (tag == "NATIVE_WEIGHTS") {
++      log.weights = line;
++    }
++  }
++  if (!finished || !safe || log.values.empty() || log.weights.empty()) throw std::runtime_error("incomplete " + path);
++  for (const auto& [label,column] : log.values) {
++    if (static_cast<int>(column.size()) != count) throw std::runtime_error("incomplete column in " + path);
++  }
++  return log;
++}
++
++void row(const std::string& measurement, const std::string& scheme, const Column& column, int n, int next,
++         Maximum result, int cell = 0, int sample = 0, const std::string& side = "-") {
++  std::cout << measurement << '\t' << scheme << '\t' << column.first << '\t' << column.second << '\t'
++            << n << '\t' << next << '\t' << result.node << '\t' << cell << '\t' << sample << '\t'
++            << side << '\t' << result.value << '\n';
++}
++
++int main() try {
++  constexpr int coarse = 101;
++  const auto native = read_green_log("logs/native_truth_101.log",coarse);
++  const auto candidate = read_green_log("logs/new_truth_101.log",coarse);
++  const auto ref401 = read_green_log("logs/new_truth_401.log",401);
++  const auto ref801 = read_green_log("logs/new_truth_801.log",801);
++  const auto ref1601 = read_green_log("logs/new_truth_1601.log",1601);
++  const auto old1601 = read_green_log("logs/native_truth_1601.log",1601);
++  if (native.grid != candidate.grid || ref1601.grid != old1601.grid ||
++      native.weights != candidate.weights || ref1601.weights != old1601.weights ||
++      native.values.size()!=42 || candidate.values.size()!=42) throw std::runtime_error("replay mismatch");
++
++  double equator = 0, pole = 0, ds = 0;
++  std::ifstream metadata("logs/new_truth_101.log");
++  std::map<Column,std::array<double,2>> tail;
++  std::string tag;
++  for (std::string line; std::getline(metadata,line);) {
++    std::istringstream fields(line);
++    fields >> tag;
++    if (tag == "SURFACE_BRACKETS") {
++      fields >> equator >> pole >> ds;
++    } else if (tag == "TAIL") {
++      Column column;
++      int location, node;
++      double deposit, suffix, share;
++      if (!(fields >> column.first >> column.second >> location >> node >> deposit >> suffix >> share) ||
++          location < 1 || location > 2 || !std::isfinite(share)) throw std::runtime_error("invalid tail");
++      tail[column][location-1]=share;
++    }
++  }
++  if (!(0 < pole && pole <= equator && equator <= 0.5 && ds>0) || tail.size()!=42)
++    throw std::runtime_error("missing surface or tail metadata");
++  const auto& monopole = ref1601.values.at({"rho0",0});
++  double norm0 = 0;
++  for (int i = 0; i < coarse; ++i) norm0=std::max(norm0,std::abs(monopole[i*16]));
++  std::cout << std::scientific << std::setprecision(16);
++  for (const auto& [column, base] : native.values) {
++    const auto& next = candidate.values.at(column);
++    const auto& f401 = ref401.values.at(column);
++    const auto& f801 = ref801.values.at(column);
++    const auto& f1601 = ref1601.values.at(column);
++    const auto& n1601 = old1601.values.at(column);
++    Maximum native_error, new_error, native_surface, new_surface, diff1, diff2, norm, sensitivity;
++    for (int i=0; i<coarse; ++i) {
++      const double s=native.grid[i];
++      if (std::max({std::abs(s-ref401.grid[i*4]),std::abs(s-ref801.grid[i*8]),
++                    std::abs(s-ref1601.grid[i*16])}) > std::numeric_limits<double>::epsilon())
++        throw std::runtime_error("Green replays do not share nodes");
++      const double truth=f1601[i*16], e_native=std::abs(base[i]-truth), e_new=std::abs(next[i]-truth);
++      native_error.add(e_native,i+1);
++      new_error.add(e_new,i+1);
++      norm.add(std::abs(truth),i+1);
++      diff1.add(std::abs(f401[i*4]-f801[i*8]),i+1);
++      diff2.add(std::abs(f801[i*8]-truth),i+1);
++      sensitivity.add(std::abs(n1601[i*16]-truth),i+1);
++      if (s>=pole-3*ds && s<=equator+3*ds) {
++        native_surface.add(e_native,i+1);
++        new_surface.add(e_new,i+1);
++      }
++    }
++    const double p=(diff1.value>0 && diff2.value>0) ? std::log2(diff1.value/diff2.value)
++                                                    : std::numeric_limits<double>::quiet_NaN();
++    const double bound=p>0 ? diff2.value/std::expm1(p*std::log(2.0)) : std::numeric_limits<double>::infinity();
++    std::string verdict="smaller";
++    if (norm.value>=1e-8*norm0) {
++      verdict="reference-limited";
++      if (bound<=std::min(native_error.value,new_error.value)/3)
++        verdict=new_error.value<=native_error.value ? "pass" : "fail";
++    }
++    row("truth_ref_norm","new",column,1601,101,norm);
++    row("truth_error","native",column,101,1601,native_error);
++    row("truth_error","new",column,101,1601,new_error);
++    row("truth_surface_error","native",column,101,1601,native_surface);
++    row("truth_surface_error","new",column,101,1601,new_surface);
++    row("truth_ref_difference","new",column,401,801,diff1);
++    row("truth_ref_difference","new",column,801,1601,diff2);
++    row("truth_ref_order","new",column,401,1601,{p,0});
++    row("truth_ref_error_estimate","new",column,1601,101,{bound,0});
++    row("truth_ref_sensitivity","native/new",column,1601,101,sensitivity);
++    row("truth_out_at_end_delta","native/new",column,101,101,{next.back()-base.back(),101});
++    if (column.first=="rho0") std::cerr << "norm0 " << norm0 << " surface " << pole << " " << equator << " " << ds << '\n';
++    std::cerr << column.first << ' ' << column.second << ' ' << verdict << ' ' << native_error.value
++              << ' ' << new_error.value << ' ' << bound << ' ' << p << '\n';
++    row("truth_verdict",verdict,column,101,1601,{norm.value/norm0,0});
++    for (int j=0;j<2;++j) row("truth_tail_share", "new",column,101,0,{tail.at(column)[j],j==0?51:50});
++  }
++} catch (const std::exception& e) {
++  std::cerr << e.what() << '\n';
++  return 1;
++}
+diff --git a/scratch/green_product/measure/replay_product.F90 b/scratch/green_product/measure/replay_product.F90
+new file mode 100644
+index 0000000..11fb955
+--- /dev/null
++++ b/scratch/green_product/measure/replay_product.F90
+@@ -0,0 +1,182 @@
++program replay_product
++  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
++  use para_mod
++  use grid_mod, only: make_grid, GridTrig
++  use spin_workspace_mod
++  use spin_integration_mod, only: precompute, build_source_terms
++#ifdef PROBE_NATIVE
++  use spin_integration_mod, only: green_rho, green_multipole, green_bessel
++#else
++  use spin_integration_mod, only: green_product, green_bessel
++#endif
++  use lapack_interfaces_mod, only: dgemm
++  use toolkit_mod, only: bessel_even_tables
++  implicit none
++  real(wp), parameter :: root = 1.0e-7_wp
++  character(len=512) :: mode, input, arg
++  integer :: n, status
++
++  if (command_argument_count() /= 3) error stop 'usage: replay_product capture SNAPSHOT SOURCES | apply SOURCES SDIV'
++  call get_command_argument(1,mode)
++  call get_command_argument(2,input)
++  call get_command_argument(3,arg)
++  MDIV = 41
++  active_theory = THEORY_GR
++  angular_collocation = COLLOCATION_LEG
++  solver_type = 'uniform'
++  output = .false.
++  timing = .false.
++  select case (trim(mode))
++  case ('capture')
++    open(newunit=n,file=trim(input),access='stream',form='unformatted',status='old',action='read')
++    read(n) SDIV, status
++    if (status /= MDIV .or. SDIV /= 1601) error stop 'unexpected snapshot shape'
++    call initialize_grid
++    call capture(n,trim(arg))
++  case ('apply')
++    read(arg,*,iostat=status) SDIV
++    if (status /= 0) error stop 'invalid SDIV'
++    if (.not. any(SDIV == [101,401,801,1601])) error stop 'unexpected replay SDIV'
++    call initialize_grid
++    call apply_sources(trim(input))
++  case default
++    error stop 'unexpected replay mode'
++  end select
++  write(*,*) 'GREEN_PROBE_DONE ',trim(mode),SDIV,MDIV
++
++contains
++
++  subroutine initialize_grid
++    call initialize_theory()
++    call make_grid
++    call GridTrig
++    call allocate_workspace
++  end subroutine initialize_grid
++
++  subroutine capture(input_unit,path)
++    integer, intent(in) :: input_unit
++    character(len=*), intent(in) :: path
++    real(wp) :: radial(SDIV), angular(MDIV), globals(7), projected(SDIV,0:LMAX,4), surface(2)
++    integer :: unit, ray, j, wet
++
++    read(input_unit) radial,angular,globals,h_center,enthalpy_min,r_ratio
++    if (any(radial /= s_gp) .or. any(angular /= mu)) error stop 'snapshot grid mismatch'
++    read(input_unit) rho,gama,alpha,ww,enthalpy,energy,pressure,velocity_sq,omg
++    close(input_unit)
++    r_e = globals(6)
++    Omega_e = globals(7) * r_e
++    ww = ww * r_e
++    omg = omg * r_e
++    sphi = 0.0_wp
++    mphi_r = (root/r_e)**2
++    call precompute(r_e,root)
++    call build_source_terms(r_e)
++    if (any(S_metric_sphi /= 0.0_wp)) error stop 'GR replay unexpectedly sourced the scalar'
++    projected = 0.0_wp
++    call project(S_metric_rho,weighted_even_basis,projected(:,:,1),LMAX+1)
++    call project(S_metric_gama,weighted_gama_basis,projected(:,1:,2),LMAX)
++    call project(S_metric_omega,weighted_omega_basis,projected(:,1:,3),LMAX)
++    call project(S_metric_sphi,weighted_even_basis,projected(:,:,4),LMAX+1)
++    do j=1,2
++      ray = merge(1,MDIV,j==1)
++      wet = findloc(energy(:,ray)>0.0_wp,.true.,dim=1,back=.true.)
++      if (wet <= 1 .or. wet >= SDIV) error stop 'invalid surface bracket'
++      surface(j) = (s_gp(wet)+s_gp(wet+1))/2
++    end do
++    open(newunit=unit,file=path,access='stream',form='unformatted',status='replace')
++    write(unit) SDIV,LMAX,s_gp,surface,projected
++    close(unit)
++    write(*,'(A,3(1X,ES25.16E3))') 'SURFACE_BRACKETS',surface,DS
++  end subroutine capture
++
++  subroutine project(field,basis,projected,columns)
++    integer, parameter :: tile = 8
++    integer, intent(in) :: columns
++    real(wp), intent(in) :: field(SDIV,MDIV), basis(MDIV,columns)
++    real(wp), intent(out) :: projected(SDIV,columns)
++    integer :: first, last
++    do first=1,columns,tile
++      last=min(columns,first+tile-1)
++      call dgemm('N','N',SDIV,last-first+1,MDIV,1.0_wp,field,SDIV, &
++                 basis(:,first:last),MDIV,0.0_wp,projected(:,first:last),SDIV)
++    end do
++  end subroutine project
++
++  subroutine apply_sources(path)
++    character(len=*), intent(in) :: path
++    real(wp), allocatable :: fine(:,:,:), radial(:)
++    real(wp) :: src(SDIV), out(SDIV), lp(SDIV), rs(SDIV), f2n(SDIV), scale(SDIV), surface(2), tail, share
++    integer :: nodes, harmonics, unit, stride, route, n, k, mode_offset, ell, j, probes(2)
++    character(len=6), parameter :: routes(4) = ['rho   ','gama  ','omega ','bessel']
++    character(len=6) :: label
++
++    open(newunit=unit,file=path,access='stream',form='unformatted',status='old',action='read')
++    read(unit) nodes,harmonics
++    if (mod(nodes-1,SDIV-1) /= 0 .or. harmonics /= LMAX) error stop 'non-nested replay shapes'
++    stride = (nodes-1)/(SDIV-1)
++    allocate(radial(nodes),fine(nodes,0:LMAX,4))
++    read(unit) radial,surface,fine
++    close(unit)
++    if (maxval(abs(radial(::stride)-s_gp)) > epsilon(0.0_wp)) error stop 'non-nested replay nodes'
++    if (.not.all(ieee_is_finite(fine))) error stop 'nonfinite archived sources'
++    write(*,'(A,3(1X,ES25.16E3))') 'SURFACE_BRACKETS',surface,DS
++    do k=1,SDIV
++      call bessel_even_tables(root*s_gp(k)/(1.0_wp-s_gp(k)),LMAX,besseli_cache(:,k),besselk_cache(:,k))
++    end do
++    scale = root*wfac_cache
++#ifdef PROBE_NATIVE
++    scale = radial_quad_weights*wfac_cache*root
++#endif
++    probes = [minloc(abs(s_gp-0.5_wp),dim=1),SDIV/2]
++    do route=1,4
++      mode_offset = merge(1,0,route==2 .or. route==3)
++      f2n = 1.0_wp
++      if (mode_offset == 1) f2n(2:) = rad_ratio_g(2:)
++      do n=mode_offset,LMAX
++        label = routes(route)
++        if (route==1 .and. n==0) label = 'rho0'
++        src = fine(::stride,n,route)
++        select case (route)
++        case (4)
++          call green_bessel(n+1,src,scale,out,lp,rs)
++        case default
++#ifdef PROBE_NATIVE
++          select case (route)
++          case (1)
++            call green_rho(n,f2n,src,radial_quad_weights,out,lp,rs)
++          case (2)
++            call green_multipole(n,f2n,src,radial_quad_weights,rad_inv_s1,.false.,out,lp,rs)
++          case (3)
++            call green_multipole(n,f2n,src,radial_quad_weights,rad_left_rho,.true.,out,lp,rs)
++          end select
++#else
++          call green_product(n-mode_offset,route+2,src,radial_quad_weights,out,lp,rs)
++#endif
++        end select
++        if (.not.all(ieee_is_finite(out))) error stop 'nonfinite Green replay'
++        do k=1,SDIV
++          write(*,'(A,1X,A,2(1X,I0),2(1X,ES25.16E3))') 'VALUE',trim(label),n,k,s_gp(k),out(k)
++        end do
++#ifndef PROBE_NATIVE
++        if (SDIV==101) then
++          ell=2*(n-mode_offset)
++          do j=1,2
++            k=probes(j)
++            if (route==4) then
++              tail = sum(radial_quad_weights(SDIV-2:)*scale(SDIV-2:)*src(SDIV-2:)*besselk_cache(n+1,SDIV-2:))
++            else
++              tail = sum(radial_quad_weights(SDIV-2:)*rad_inv_s1(SDIV-2:)*src(SDIV-2:) &
++                         *(green_radius(k)/green_radius(SDIV-2:))**ell)
++            end if
++            share=0.0_wp
++            if (rs(k)/=0.0_wp) share=abs(tail/rs(k))
++            write(*,'(A,1X,A,3(1X,I0),3(1X,ES25.16E3))') 'TAIL',trim(label),n,j,k,tail,rs(k),share
++          end do
++        end if
++#endif
++        f2n(2:) = f2n(2:)*rad_ratio_g(2:)
++      end do
++    end do
++    write(*,'(A,*(1X,ES25.16E3))') 'NATIVE_WEIGHTS', radial_quad_weights
++  end subroutine apply_sources
++end program replay_product
+diff --git a/scratch/green_product/measure/reproduce_product.sh b/scratch/green_product/measure/reproduce_product.sh
+new file mode 100644
+index 0000000..e3ef55c
+--- /dev/null
++++ b/scratch/green_product/measure/reproduce_product.sh
+@@ -0,0 +1,57 @@
++#!/bin/bash
++set -euo pipefail
++repo=$(cd "${1:?pass the GRASS worktree}" && pwd)
++audit=${2:-/tmp/grass-radial-audit.VCDb3zxh}
++stage=${3:-kernel}
++case "$stage" in kernel|replay|equilibrium|fine) ;; *) exit 2;; esac
++patch="$repo/records/core/green_split_product.patch"
++probe=$(mktemp -d /tmp/grass-green-product-replay.XXXXXXXX)
++printf 'Scratch evidence directory %s\n' "$probe"
++mkdir -p "$probe"/{source,measure,logs,native_build,native_mod,product/{measure,logs,results,new_mod,run/eos}}
++git -C "$repo" archive fa74c4d | tar -x -C "$probe/source"
++cd "$probe"
++cp "$audit/measure/"{locked.zsh,mdiv_watch.zsh} measure/
++cp source/src/theory/spin_integration_mod.f90 measure/spin_integration_native_original.f90
++lock=(/bin/zsh measure/locked.zsh)
++"${lock[@]}" cmake -S source -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
++  -DCMAKE_Fortran_COMPILER=/opt/homebrew/bin/gfortran -DGRASS_PARAMETER_PANEL="$probe/source/tests/CI/para_panel.f90" > logs/configure.log 2>&1
++"${lock[@]}" cmake --build build --target grass_ci_lib --parallel 1 > logs/build_native.log 2>&1
++cp -R build/ci_mod native_build/
++cp build/libgrass_ci.a native_build/
++git -C source apply --unidiff-zero "$patch"
++cp source/scratch/green_product/measure/* product/measure/
++cp product/measure/{expose_green.rb,link_probe.sh} measure/
++cp product/measure/native_driver_original.f90 measure/green_probe.f90
++ruby measure/expose_green.rb native measure/spin_integration_native_original.f90 > native_mod/spin_integration_mod.f90
++bash measure/link_probe.sh native > logs/link_native.log 2>&1
++"${lock[@]}" cmake --build build --target grass_ci_lib --parallel 1 > logs/build_new.log 2>&1
++cd product
++ln -s ../build build
++ln -s ../native_build native_build
++cp "$audit/measure/"{locked.zsh,mdiv_watch.zsh,equilibrium.f90,link.sh} measure/
++cp "$audit/results/"{rot_1601.bin,r1_globals.tsv} results/
++cp "$audit/measure/inputs/"*.dat run/eos/
++awk '/^contains$/ {print "  public :: precompute, build_source_terms, project_integrate, green_product, green_bessel"; print ""} {print}' \
++  ../source/src/theory/spin_integration_mod.f90 > new_mod/spin_integration_mod.f90
++bash measure/link_probe.sh new > logs/link_new.log 2>&1
++for n in 65 129 257 513; do
++  /bin/zsh measure/locked.zsh ../green_native kernel "$n" > "logs/native_kernel_$n.log" 2>&1
++  /bin/zsh measure/locked.zsh ./green_new kernel "$n" > "logs/new_kernel_$n.log" 2>&1
++done
++c++ -std=c++17 -O2 measure/reduce_kernel.cpp -o reduce_kernel
++./reduce_kernel > kernel.tsv
++[[ "$stage" != kernel ]] || exit 0
++bash measure/run_replay.sh
++c++ -std=c++17 -O2 measure/reduce_replay.cpp -o reduce_replay
++./reduce_replay > replay.tsv 2> logs/reduce_replay.log
++[[ "$stage" != replay ]] || exit 0
++if bash measure/run_equilibrium.sh new; then
++  printf 'The historical rotating diagnostic stop did not recur. Inspect the new results.\n'
++  exit 3
++fi
++rg -q '^ERROR STOP brent_core: failed to bracket root$' logs/new_rot_65.log
++rg -q '^HOST_SWAPOUT_DELTA 0$' logs/new_rot_65.log
++c++ -std=c++17 -O2 measure/reduce_equilibrium.cpp -o reduce_equilibrium
++./reduce_equilibrium > equilibrium.tsv
++[[ "$stage" == fine ]] || exit 0
++bash measure/run_fine.sh
+diff --git a/scratch/green_product/measure/run_equilibrium.original.sh b/scratch/green_product/measure/run_equilibrium.original.sh
+new file mode 100644
+index 0000000..e3ede12
+--- /dev/null
++++ b/scratch/green_product/measure/run_equilibrium.original.sh
+@@ -0,0 +1,28 @@
++#!/bin/bash
++set -euo pipefail
++cd "$(dirname "$0")/.."
++root=$PWD
++variant=${1:?new or cut}
++target="$root/equilibrium_$variant"
++locked=(/bin/zsh "$root/measure/locked.zsh")
++watch=(/bin/zsh "$root/measure/mdiv_watch.zsh")
++# Audit equilibrium peak 472 MiB including build. Product cache at 1601 adds under 2 MiB.
++if [[ "$variant" == new ]]; then
++  bash measure/link.sh build measure/equilibrium.f90 "$target" > logs/equilibrium_link_new.log 2>&1
++fi
++shift
++cd run
++if [[ "$#" != 0 ]]; then
++  models=(rot)
++  sizes=("$@")
++else
++  models=(n1 sly rot)
++  sizes=(65 97 129)
++fi
++for model in "${models[@]}"; do
++  for n in "${sizes[@]}"; do
++    log="$root/logs/${variant}_${model}_$n.log"
++    "${locked[@]}" "${watch[@]}" "$target" "$model" "$n" "$root/results/${variant}_${model}_$n.bin" > "$log" 2>&1
++    rg '^EQUILIBRIUM |^HOST_SWAPOUT_DELTA |^WATCH_PEAK_KIB ' "$log"
++  done
++done
+diff --git a/scratch/green_product/measure/run_equilibrium.sh b/scratch/green_product/measure/run_equilibrium.sh
+new file mode 100644
+index 0000000..3babe42
+--- /dev/null
++++ b/scratch/green_product/measure/run_equilibrium.sh
+@@ -0,0 +1,29 @@
++#!/bin/bash
++set -euo pipefail
++cd "$(dirname "$0")/.."
++root=$PWD
++variant=${1:?new or cut}
++target="$root/equilibrium_$variant"
++locked=(/bin/zsh "$root/measure/locked.zsh")
++watch=(/bin/zsh "$root/measure/mdiv_watch.zsh")
++# Audit equilibrium peak 472 MiB including build. Product cache at 1601 adds under 2 MiB.
++if [[ "$variant" == new ]]; then
++  bash measure/link.sh build measure/equilibrium.f90 "$target" > logs/equilibrium_link_new.log 2>&1
++fi
++shift
++cd run
++mkdir -p Cont Res
++if [[ "$#" != 0 ]]; then
++  models=(rot)
++  sizes=("$@")
++else
++  models=(n1 sly rot)
++  sizes=(65 97 129)
++fi
++for model in "${models[@]}"; do
++  for n in "${sizes[@]}"; do
++    log="$root/logs/${variant}_${model}_$n.log"
++    "${locked[@]}" "${watch[@]}" "$target" "$model" "$n" "$root/results/${variant}_${model}_$n.bin" > "$log" 2>&1
++    rg '^EQUILIBRIUM |^HOST_SWAPOUT_DELTA |^WATCH_PEAK_KIB ' "$log"
++  done
++done
+diff --git a/scratch/green_product/measure/run_fine.sh b/scratch/green_product/measure/run_fine.sh
+new file mode 100644
+index 0000000..bad215e
+--- /dev/null
++++ b/scratch/green_product/measure/run_fine.sh
+@@ -0,0 +1,28 @@
++#!/bin/bash
++set -euo pipefail
++cd "$(dirname "$0")/.."
++root=$PWD
++variant=fine
++target="$root/equilibrium_new"
++locked=(/bin/zsh "$root/measure/locked.zsh")
++watch=(/bin/zsh "$root/measure/mdiv_watch.zsh")
++# Audit equilibrium peak 472 MiB including build. Product cache at 1601 adds under 2 MiB.
++if [[ "$variant" == new ]]; then
++  bash measure/link.sh build measure/equilibrium.f90 "$target" > logs/equilibrium_link_new.log 2>&1
++fi
++cd run
++mkdir -p Cont Res
++if [[ "$#" != 0 ]]; then
++  models=(rot)
++  sizes=("$@")
++else
++  models=(n1 sly rot)
++  sizes=(1601)
++fi
++for model in "${models[@]}"; do
++  for n in "${sizes[@]}"; do
++    log="$root/logs/${variant}_${model}_$n.log"
++    "${locked[@]}" "${watch[@]}" "$target" "$model" "$n" "$root/results/${variant}_${model}_$n.bin" > "$log" 2>&1
++    rg '^EQUILIBRIUM |^HOST_SWAPOUT_DELTA |^WATCH_PEAK_KIB ' "$log"
++  done
++done
+diff --git a/scratch/green_product/measure/run_replay.sh b/scratch/green_product/measure/run_replay.sh
+new file mode 100644
+index 0000000..e877590
+--- /dev/null
++++ b/scratch/green_product/measure/run_replay.sh
+@@ -0,0 +1,29 @@
++#!/bin/bash
++set -euo pipefail
++cd "$(dirname "$0")/.."
++# Source/Green arrays are below 15 MiB at 1601x41. Allow the audit's 472 MiB class.
++locked=(/bin/zsh measure/locked.zsh)
++for kind in native new; do
++  lib=build
++  flavor=()
++  mod="$kind"_mod
++  if [[ "$kind" == native ]]; then
++    lib=native_build
++    flavor=(-DPROBE_NATIVE)
++    mod=../native_mod
++  fi
++  "${locked[@]}" /opt/homebrew/bin/gfortran -cpp ${flavor[@]+"${flavor[@]}"} -O3 -march=native -ffree-line-length-none \
++    -I"$mod" -I"$lib/ci_mod" measure/replay_product.F90 "$mod/integration.o" "$lib/libgrass_ci.a" \
++    -framework Accelerate -L/opt/homebrew/opt/fftw/lib -lfftw3 -o "replay_$kind" >"logs/replay_link_$kind.log" 2>&1
++done
++# Capture on the native workspace. Projection and source derivatives are shared.
++"${locked[@]}" ./replay_native capture results/rot_1601.bin results/rot_1601_sources.bin > logs/replay_capture.log 2>&1
++for kind in native new; do
++  sizes=(101 1601)
++  if [[ "$kind" == new ]]; then sizes=(101 401 801 1601); fi
++  for n in "${sizes[@]}"; do
++    log="logs/${kind}_truth_$n.log"
++    "${locked[@]}" ./replay_"$kind" apply results/rot_1601_sources.bin "$n" > "$log" 2>&1
++    rg 'GREEN_PROBE_DONE|HOST_SWAPOUT_DELTA' "$log"
++  done
++done

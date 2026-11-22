@@ -1,0 +1,4 @@
+model	SDIV	MDIV	status	exit_code	rss_bytes	swapouts_added
+N1_K100_spherical	1601	41	surface-bracket-failed	1	57278464	0
+SLy_SRq_spherical	1601	41	skipped-after-stop	NA	NA	NA
+N1_K100_axis_0.80	1601	41	skipped-after-stop	NA	NA	NA
