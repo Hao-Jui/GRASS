@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched (owner: "Fund both"): Green split attempt 2 and the background error-split ladder
+
+- Green split attempt 2 (last): continuation of the probe lane (sol xhigh, `GRASS.wt/green_split`, brief appended).
+  Design: product integration, i.e. interpolate only S (directional 4-point in s) and integrate the kernel power
+  r^(l+d-1) / r^(1-l) exactly per panel (Gauss-Legendre weights once per grid and l), expected centre defect h^6 for
+  every d; scaled recurrences Lhat_k = (r_{k-1}/r_k)^(l+d-2) Lhat_{k-1} + ..., Rhat_k = (r_k/r_{k+1})^l Rhat_{k+1} + ...
+  so no singular prefactor multiplies an accumulated sum and no f2n division; S is NOT divided by r^l (roundoff
+  amplification up to r^-20). Bars: B1' all five routes >= 3.5; R' truth replay = 1601 sources injected at SDIV 101
+  vs the 1601 Green output (replaces new-vs-native); then S2 / S3 as registered; then the queued Jacobi fit
+  (kernel-specific beta) if B1' passes.
+- Error-split ladder: new lane, Codex sol high, brief `~/.celephais/briefs/brief_background_error_split_sol_20261121.md`,
+  worktree `GRASS.wt/error_split`. Frozen-donor route (reused from the donor audit), SDIV_p 101/201/401, donors
+  401/801/1601, fine-grid jets vs coarse-FD jets; cases m = 0 F/H1 (N1, SLy_SRq), IL f-mode axis 0.99, static
+  tide k2, neutral sigma m = 2; T = 1e-5; outputs SDIV_p*, SDIV_eq*, decoupled vs coupled wall, survey completeness.
+- Both lanes light (< 2 GiB); solver runs serialized on `/tmp/GRASS-suite.lock.d`.
+
 ## 2026-11-21 — Green split probe: native split confirmed second order on every route; directional cubic fails at the centre for gama / omega (not landed)
 
 - Record `records/core/green_split_probe.md` (+ patch, TSV, `wolfram/green_split_probe.wls`), lane commit `bc3091d`
@@ -16,9 +32,8 @@
   against native, not truth, so it does not say which scheme is more accurate there.
 - [M] Spherical rho monopole out(1) - out(2) at 97: native 0 (the duplication), new +9.79e-5 (N1) / +1.49e-4 (SLy).
 - S2 / S3 gated off; the queued Jacobi fit (condition: S1 passes) is HELD for the owner.
-- Proposed second attempt (not funded): centre panels in the regular form S = r^l g(r^2) with the kernel-specific
-  weight t^(l+d/2-1) (owner's beta), g interpolated in t, so no raw-sample amplification; replay judged against the
-  SDIV 1601 archived output restricted to 97 (native vs new error), not new vs native.
+- Order loss explained by one formula: raw-integrand panel defect h^5 divided by r_k^(l+d-2) gives centre order
+  7 - d (rho 4, gama 3, omega 2; measured 3.98 / 3.16 / 2.32).
 
 ## 2026-11-21 — Assessment: decouple background accuracy from the perturbation grid (owner: no surface fitting now; keep the surface moments)
 
