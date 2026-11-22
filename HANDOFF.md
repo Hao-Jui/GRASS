@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-22 — Stage I diagnosis round 2 (da7460c): equilibrium iteration tolerance is NOT the cause; the axis-1 equilibrium is off the rotating family
+
+- [M] N1, R1 closure, 401 x 8, `convergence_tol` 1e-7 vs 1e-11 (scratch, not committed): intercept error 3.87e-5 ->
+  4.49e-6 (bar 1e-6); axis-1 jump vs extrapolation from 0.9999 / 0.9995 at 1e-11: M +7.2e-7 Msun, R_e -1.77e-6 km,
+  F +1.36e-6, RMS -8.5e-8 (unchanged from the earlier runs). Equilibrium wall 0.141 / 0.229 s for the six models.
+- The production solver sets Omega_e = 0 at axis 0.9999 / 0.9995 (a near-sphere cutoff; the lane removed it in
+  scratch to measure there; file:line being reported).
+- Running: fast-ladder slope (0.95 / 0.90 / 0.85, 0.80 reported) and the jump at background_refinement 1 / 2 / 4
+  (falls ~4x per refinement -> discretisation singular at exact sphericity; constant -> an Omega = 0 code path).
+
 ## 2026-11-22 — Stage I diagnosis round 1 (`GRASS.wt/rd_stage1` 7e046ac): sentinels restored; continuity failure is not background discretisation
 
 - [M] Sentinels: restoring `qnm_unknown_index`'s `powers(2,10)` interface (wrapper over the shared
