@@ -1,5 +1,31 @@
 # Development handoff
 
+## 2026-11-21 — Centre-row residual test: perturbation centre rows are NOT the first-order source; the background is not even at the centre; mode-space candidate amplifies roundoff
+
+- Record `records/qnm/centre_rows_test.md` (+ TSV); lane commits `109cac0`, `1db1f28` in `GRASS.wt/centre_rows`
+  (kept). Frozen 3201 donors (N1_K100, SLy_SRq spherical), m = 0, eight rays, MDIV 41, lambda = i omega_F,
+  manufactured regular fields, reference = centred 3201 rows (checked against analytic jets).
+- [M] T1 native operator-row residual, node 2: 6.11e-4 / 6.16e-5 / 2.90e-6 (N1) at 201/401/801; node 3:
+  1.65e-4 / 1.05e-5 / 4.08e-7; orders 201 -> 401: node 2 3.28-3.34, node 3 3.86-4.08, node 4 (interior) 6.12-6.32;
+  node 2 / node 4 at 401 = 5.8. Centre rows lose order but stay third order or better: they cannot make the
+  first-order Lorenz peak.
+- [M] T2 background jets: the 3201 equilibrium `rho` has a centre radial derivative of 2.49e-2 (N1) / 3.40e-2 (SLy)
+  where evenness requires zero; coarse-vs-fine second radial jets near the centre GROW with resolution (node 2:
+  1.5e-2 / 7.6e-2 / 9.8 for N1 at 201/401/801): a defect in the background's centre values amplified by the
+  derivative stencils. Candidate causes (not separated): the Green-split duplication out(1) = out(2)
+  (`src/theory/spin_integration_mod.f90:301-305`), the equilibrium's one-sided centre source derivatives, the
+  centre value rule of the reconstruction.
+- [M] Mode-space candidate rows: node 2 residual 1.1e-7 / 2.6e-8 / 5.7e-8 (floor), node 3 9.9e-7 / 5.3e-6 / 1.4e-5
+  (grows with refinement; radius-ratio power weights up to 6.7e4, roundoff indicators 7e-4 to 1e-3); candidate jets
+  enforce zero centre derivative but differ more from the fine jets. Not viable as built; Lorenz ladder skipped.
+- Verdict for the owner's question: no Jacobi for the perturbation centre (native rows are already >= 3rd order; a
+  power-weighted per-mode basis showed the conditioning risk). The target moves to the EQUILIBRIUM centre values.
+  Decisive next check (proposed): equilibrium with product centre panels only (native split elsewhere), then T2 and
+  the fixed-mode Lorenz ratio ladder on that background.
+- Shared code: IL uses the same tensor rows and jets (`potential_qnm_mod.f90:505,746,1375`); stationary neutral,
+  static tide and axisymmetric neutral share the jets (`stationary_f_mode_mod.f90:111,470`,
+  `axisymmetric_neutral_mod.f90:158-161`).
+
 ## 2026-11-21 — Recommendation (unmeasured beyond Omega = 0): where Dirac gauge should replace Lorenz
 
 - m = 0, Omega = 0: yes (landing lane running). Measured: real spectrum (l = 0 does not radiate, so the pencil is real),
