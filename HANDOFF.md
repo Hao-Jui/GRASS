@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: "Fund outer design"): outer treatment for the ten-row stage II (Opus, design only)
+
+- Brief `~/.celephais/briefs/brief_d10_outer_design_opus_20261122.md`, worktree `GRASS.wt/d10_outer` (detached at
+  7ec7802). Deliverable `records/qnm/qnm_rotating_dirac_stage2_outer.md`: ranking of a truncated edge with improved
+  radiation rows, a fixed complex-scaled ray (with the background continuation), the transport map as cost reference.
+- First observation asked for: dependence of the converged response on the truncation radius (9 vs 19 r_e) from the
+  stored logs; it decides whether a plain truncated edge can meet a 2 % damping bar.
+- No src change, no numerics by default; a second radial grid is flagged as an owner decision. Stage II stays paused.
+
 ## 2026-11-22 — Ten-row stage II PASSES the degree-2 star probe (scratch, Omega = 0, truncated grids); not adopted
 
 - [M] Opus lane, scratch `GRASS.wt/rd_stage2/build-test/d10_probe/` (a176a78 untouched, nothing in src). Orders
