@@ -1,5 +1,11 @@
 # Development handoff
 
+## 2026-11-22 — R5 scope correction (astra exterior acceptance): the flat exterior columns are singular at polar l = 8
+
+- Checked in code: `wolfram/egal_rotating_dirac.wl:454` divides by m + 9 with m = -l - 1 (:431), a pole at l = 8, which
+  both priced cutoffs (11, 15) contain. The R5 pass (ranks 4/2/7/3) holds for l <= 3 only and does not validate the
+  exterior columns the design needs. A regular column is an obligation of the exterior amendment (accepted, 2 h wall).
+
 ## 2026-11-22 — Dispatched (owner: "Send to astra"): stage-II exterior amendment (Codex astra xhigh, design only)
 
 - Brief `brief_rotdirac_exterior_astra_20261122.md`, worktree `GRASS.wt/rd_exterior`, 2 h hard wall after acceptance.
