@@ -8,16 +8,21 @@
    R1-R4: 15 min / 4 GiB / 780 s.
    R5: 30 min / 6 GiB / 1500 s.
    R6-R8: 15 min / 4 GiB / 780 s.
+   D1-D4: 15 min / 4 GiB / 780 s.
+   D3 non-frozen check: locally flat, with lapse and shift gradients.
+   Curvature terms are covered by covariance of the Bianchi identity.
    W5 v1: the witness reduction left Abs[kth]^2 - kth^2 unresolved for real kth.
    W8 v1: a newline without explicit multiplication dropped the quadrupole tensor from its assignment.
    W10 v1: Simplify left the positive norm unproved, and the wrong-weight control depended on it.
-   R1 v1: the pure-function map over harmonic families left j unbound. *)
+   R1 v1: the pure-function map over harmonic families left j unbound.
+   D1 v1: the cone-rank check failed with the default nonzero-minor guard.
+   D4 v1: the boundary-work check failed with the default cylindrical-weight guard. *)
 $HistoryLength = 0;
 ClearAll["Global`*"];
 identity = Last[$ScriptCommandLine];
 If[! MemberQ[{"W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10",
-    "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"}, identity],
-  Print["USAGE: egal_rotating_dirac.wl W1|W2|W3|W4|W5|W6|W7|W8|W9|W10|R1|R2|R3|R4|R5|R6|R7|R8"]; Exit[2]];
+    "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "D1", "D2", "D3", "D4"}, identity],
+  Print["USAGE: egal_rotating_dirac.wl W1|W2|W3|W4|W5|W6|W7|W8|W9|W10|R1|R2|R3|R4|R5|R6|R7|R8|D1|D2|D3|D4"]; Exit[2]];
 
 (* Shared stage-I tensors for records/qnm/qnm_rotating_dirac_design.md:19-28,96.
    Import the existing six-field geometry bodies without executing their driver.
@@ -2320,6 +2325,439 @@ rdSections = <|
       {"CONTROL_R8_A1_zero_radial_shift", zeroRadialControl},
       {"CONTROL_R8_wrong_stencil_coefficient", stencilControl}}],
     780, (Print["R8 internal time limit"]; Exit[124])]]
+
+  , "D1" -> HoldComplete[TimeConstrained[
+    Print["DETAIL D1 part 1 frozen rows, determinant and polarizations"];
+    frozenWave = {kr, kth, kph};
+    frozenSquared = frozenWave.frozenWave;
+    frozenH = Block[{rdNormalToCoordinate = IdentityMatrix[4]},
+      rdResidualCoordinates[-aMode, r2Shift, cMode r2Eye + r2STF]];
+    frozenRicci = rdFrozenRicci[frozenH, Prepend[I frozenWave, sNormal], r2Eta];
+    frozenTrace = I frozenWave.r2Shift - sNormal Tr[frozenH[[2 ;; 4, 2 ;; 4]]]/2;
+    flatToPhysical = DiagonalMatrix[Sqrt[sigma {dScale, dScale, eScale}]];
+    frozenU = -sigma Inverse[flatToPhysical].r2STF.Inverse[flatToPhysical];
+    flatGauge = frozenU.(I flatToPhysical.frozenWave);
+    frozenGauge = flatToPhysical.flatGauge;
+    frozenW = -frozenGauge/(2 sigma);
+    frozenScalarRows = Block[{r2NormalRicci = frozenRicci, r2K = frozenTrace},
+      {r2Hamilton, r2Lapse}];
+    frozenMomentum = Block[{r2Wave = frozenWave, r2NormalRicci = frozenRicci},
+      r2MomentumRows /. uMode -> frozenTrace/2];
+    frozenSpatialTemplate = Block[{r2Wave = frozenWave, r2NormalRicci = frozenRicci}, r2SpatialRows];
+    frozenSpatial = frozenSpatialTemplate /. Thread[{wR, wT, wP} -> frozenW];
+    stfSlots = {{1, 1}, {1, 2}, {1, 3}, {2, 2}, {2, 3}};
+    frozenRows = Join[frozenScalarRows, frozenMomentum, Extract[frozenSpatial, stfSlots]];
+
+    waveFactor = sNormal^2 + frozenSquared;
+    offDiagonal = Map[rdReduce, frozenSpatial - waveFactor r2STF/2, {2}];
+    expectedOffDiagonal = rdTF[(aMode + cMode) Outer[Times, frozenWave, frozenWave] -
+      I sNormal (Outer[Times, frozenWave, r2Shift] + Outer[Times, r2Shift, frozenWave]), r2Eye, r2Eye]/2;
+    diagonalClaim = rdZero[offDiagonal];
+    Print["D1_Eprime_is_the_diagonal_wave_operator ", diagonalClaim];
+    Print["DETAIL D1 Eprime scalar/shift block ", InputForm[offDiagonal]];
+    (* These tensor identities permit aligning any nonzero real k by a
+       spatial rotation. The vector and STF representations of SO(3) have
+       determinant one, so the rotation preserves the normalized determinant. *)
+    covariantRows = Block[{rdAssumptions = sigma > 0 && dScale > 0 && eScale > 0},
+      rdZero[{frozenGauge + I sigma r2STF.frozenWave,
+        frozenScalarRows - {frozenSquared cMode - frozenWave.r2STF.frozenWave/2, -frozenSquared aMode/2},
+        2 frozenMomentum - frozenSquared r2Shift - I sNormal (r2STF.frozenWave - cMode frozenWave/2),
+        offDiagonal - expectedOffDiagonal}]];
+    frozenMatrix = Outer[Coefficient, Expand[frozenRows], r2MetricVariables];
+    alongWave = {kr -> waveNumber, kth -> 0, kph -> 0};
+    alignedMatrix = Map[rdReduce, frozenMatrix /. alongWave, {2}];
+    qSquared = waveNumber^2;
+    alignedWaveFactor = sNormal^2 + qSquared;
+    (* The normal-frame U columns are normalized by sigma, so U/sigma = -h^TF. *)
+    normalizedMatrix = alignedMatrix.DiagonalMatrix[Join[ConstantArray[1, 5], ConstantArray[-1, 5]]];
+    frozenDet = Factor[Det[normalizedMatrix]];
+    constraintBlock = alignedMatrix[[1 ;; 5, 1 ;; 5]];
+    schur = Map[rdReduce, alignedMatrix[[6 ;; 10, 6 ;; 10]] - alignedMatrix[[6 ;; 10, 1 ;; 5]].
+      LinearSolve[constraintBlock, alignedMatrix[[1 ;; 5, 6 ;; 10]]], {2}];
+    expectedSchur = DiagonalMatrix[{2 qSquared/3, qSquared/2, qSquared/2,
+      alignedWaveFactor/2, alignedWaveFactor/2}];
+    expectedSchur[[4, 1]] = alignedWaveFactor/4 - qSquared/3;
+    coneRules = {sNormal -> # I waveNumber} & /@ {-1, 1};
+    ttTraceGauge = Outer[Coefficient, Expand[Prepend[frozenGauge, frozenTrace]], r2MetricVariables];
+    schurDifference = Map[rdReduce, schur - expectedSchur, {2}];
+    schurCheck = rdZero[schurDifference];
+    ttRowsCheck = Table[rdZero[(alignedMatrix /. rule)[[All, 9 ;; 10]]], {rule, coneRules}];
+    ttTraceCheck = Table[rdZero[((ttTraceGauge /. alongWave) /. rule)[[1, 9 ;; 10]]], {rule, coneRules}];
+    ttGaugeCheck = Table[rdZero[((ttTraceGauge /. alongWave) /. rule)[[2 ;; 4, 9 ;; 10]]], {rule, coneRules}];
+    coneMinors = Factor /@ {Det[constraintBlock], Det[schur[[1 ;; 3, 1 ;; 3]]]};
+    legacyMinorCheck = Block[{rdAssumptions = waveNumber > 0}, TrueQ[rdReduce[(Times @@ coneMinors) != 0]]];
+    minorChecks = (TrueQ[Simplify[# != 0, waveNumber > 0]] &) /@ coneMinors;
+    Print["DETAIL D1 cone covariance ", covariantRows];
+    Print["DETAIL D1 cone Schur equality ", schurCheck, " difference ", InputForm[schurDifference]];
+    Print["DETAIL D1 cone TT metric rows (minus, plus) ", ttRowsCheck];
+    Print["DETAIL D1 cone TT trace K (minus, plus) ", ttTraceCheck];
+    Print["DETAIL D1 cone TT flat divergence (minus, plus) ", ttGaugeCheck];
+    Print["DETAIL D1 cone minors (constraint, longitudinal) ", InputForm[coneMinors],
+      " nonzero ", minorChecks, " default guard ", legacyMinorCheck];
+    coneRank = covariantRows && schurCheck && And @@ Join[ttRowsCheck, ttTraceCheck, ttGaugeCheck, minorChecks];
+    radialStatic = MatrixRank[frozenMatrix /. {kr -> 1, kth -> 0, kph -> 0, sNormal -> 0, sigma -> 1,
+      dScale -> 1, eScale -> 1}];
+    angularStatic = MatrixRank[frozenMatrix /. {kr -> 0, kth -> 1, kph -> 0, sNormal -> 0, sigma -> 1,
+      dScale -> 1, eScale -> 1}];
+    zeroWave = frozenMatrix /. {kr -> 0, kth -> 0, kph -> 0};
+    zeroWaveRank = MatrixRank[zeroWave /. sNormal -> 1];
+    monopoleRows = frozenRows[[{1, 2, 3, 6}]] /. {kth -> 0, kph -> 0,
+      tRT -> 0, tRP -> 0, tTT -> -tRR/2, tTP -> 0, vT -> 0, vP -> 0};
+    monopoleMatrix = Outer[Coefficient, Expand[monopoleRows], {cMode, aMode, vR, tRR}].DiagonalMatrix[{1, 1, 1, -1}];
+    monopoleDet = Factor[rdReduce[Det[monopoleMatrix]]];
+    Print["DETAIL D1 normalized determinant ", InputForm[frozenDet]];
+    Print["DETAIL D1 k=0, s!=0 rank ", zeroWaveRank];
+    Print["DETAIL D1 monopole frozen determinant ", InputForm[monopoleDet]];
+    Print["DETAIL D1 part 1 symbol and controls"];
+    controlPoint = {kr -> 0, kth -> 1, kph -> 0, sNormal -> 0, sigma -> 3, dScale -> 2, eScale -> 1/4};
+    controlFields = Thread[r2MetricVariables -> UnitVector[10, 7]];
+    wrongVectors = {-frozenW, sigma frozenW, DiagonalMatrix[1/{dScale, dScale, eScale}].frozenW};
+    controlValues = Map[rdReduce, Join[{frozenSpatial[[1, 2]]}, Table[
+      frozenSpatialTemplate[[1, 2]] /. Thread[{wR, wT, wP} -> vector], {vector, wrongVectors}]] /.
+      controlFields /. controlPoint];
+    Print["DETAIL D1 Eprime_rtheta correct, sign, sigma, anisotropy ", InputForm[controlValues]];
+    ClearSystemCache[];
+
+    Print["DETAIL D1 part 2 R2 comparison and flat harmonic matrices"];
+    r2LoadStage[];
+    r2Comparison = Block[{rdAssumptions = sigma > 0 && dScale > 0 && eScale > 0}, rdZero[
+      ({frozenRicci - r2NormalRicci, frozenTrace - r2K, frozenGauge - r2H} /. kph -> 0)]];
+    r2Reuse["R1_counts", "angular", "angularJets"];
+    sectorSlots = {{1, 2, 3, 6}, {5, 8}, {1, 2, 3, 4, 6, 7, 9}, {5, 8, 10}};
+    orbitalDegrees = {{0, 0, 1, 2}, {1, 2}, {ell - 2, ell - 1, ell, ell, ell, ell + 1, ell + 2},
+      {ell - 1, ell, ell + 1}};
+    expectedLeading = {1/6, -1/4, -1/48, -1/8};
+    harmonicDeterminants = {};
+    harmonicChecks = {};
+    flatInverse = Inverse[rdFlatSpatial];
+    flatRules = rdFieldRules[{lapseF, radialScaleF, azimuthScaleF, dragF}, {1, 1, 1, 0}];
+    Do[
+      slots = sectorSlots[[sector]];
+      radialFields = (#[r] &) /@ {d10C, d10A, d10VR, d10VE, d10VB, d10TensorA, d10B, d10AxialC,
+        d10G, d10J}[[slots]];
+      {c, a, vr, ve, vb, tensorA, tensorB, axialC, tensorG, axialJ} =
+        ReplacePart[ConstantArray[0, 10], Thread[slots -> radialFields]];
+      {harmonicY, harmonicL} = {{1, 0}, {Cos[theta], 2}, {angular, l2}, {angular, l2}}[[sector]];
+      harmonics = r2Harmonics[harmonicY, harmonicL];
+      gradient = harmonics[[2]];
+      curlGradient = harmonics[[3]];
+      upperU = r2Synthesize[harmonics, {tensorA, tensorB, axialC, -tensorA/2, tensorG, axialJ}];
+      shift = Prepend[(ve gradient + vb curlGradient)/r, vr harmonicY];
+      loweredShift = rdFlatSpatial.shift;
+      h = Block[{rdNormalToCoordinate = IdentityMatrix[4]}, rdResidualCoordinates[-a harmonicY,
+        loweredShift, c harmonicY rdFlatSpatial - rdFlatSpatial.upperU.rdFlatSpatial]];
+      ricci = r2FlatRicci[h, rdLambda];
+      projections = Block[{gInverse = DiagonalMatrix[Prepend[Diagonal[flatInverse], -1]],
+          rdNormal = {1, 0, 0, 0}, rdInverseSpatial = DiagonalMatrix[Prepend[Diagonal[flatInverse], 0]]},
+        rdProject[ConstantArray[0, {4, 4}], ricci, h]];
+      (* The stage-I trace expression takes covariant shift amplitudes before
+         its overall lambda; substitute N v_i and lambda c to unscale it. *)
+      trace = (rdTrace /. flatRules) /. rdFieldRules[{conformalF, radialShiftF, thetaShiftF},
+        {rdLambda c harmonicY, loweredShift[[1]], loweredShift[[2]]}];
+      momentum = ricci[[1, 2 ;; 4]] - (D[trace, #] & /@ rdSpatialCoordinates)/2;
+      spatial = rdTF[ricci[[2 ;; 4, 2 ;; 4]], rdFlatSpatial, flatInverse] -
+        r2Longitudinal[-r2Divergence[upperU, r2FlatConnection]/2, rdFlatSpatial, r2FlatConnection];
+      scalarRows = {projections[[1]], projections[[2]] - rdLambda trace}/harmonicY;
+      projection = Switch[sector,
+        1, Join[scalarRows, {momentum[[1]], spatial[[1, 1]]}/harmonicY],
+        2, {momentum[[3]], spatial[[1, 3]]}/(r Sin[theta]^2 curlGradient[[2]]),
+        3, Join[scalarRows, {momentum[[1]]/harmonicY, momentum[[2]]/(r gradient[[1]]),
+          spatial[[1, 1]]/harmonicY, spatial[[1, 2]]/(r gradient[[1]]),
+          (spatial[[2, 2]]/r^2 + spatial[[1, 1]]/2)/(D[harmonicY, {theta, 2}] + harmonicL harmonicY/2)}],
+        4, Join[{momentum[[3]], spatial[[1, 3]]}/(r Sin[theta]^2 curlGradient[[2]]),
+          {spatial[[2, 3]]/(r^2 Sin[theta]^2 harmonics[[5, 1, 2]])}]];
+      projection = (rdReduce[# //. angularJets] &) /@ projection;
+      radialJets = Table[Table[Unique["d10Jet"], {Length[slots]}], {3}];
+      jetRules = Thread[Flatten[Table[D[radialFields, {r, order}], {order, 0, 2}]] -> Flatten[radialJets]];
+      coefficientRows = Expand[projection /. jetRules];
+      leadingMatrix = Outer[Coefficient, coefficientRows, Last[radialJets]];
+      leading = rdReduce[Det[leadingMatrix]];
+      amplitudes = Table[Unique["d10Power"], {Length[slots]}];
+      powerRules = Thread[Flatten[radialJets] -> Flatten[Table[
+        D[amplitudes r^power, {r, order}], {order, 0, 2}]]];
+      powerRows = Map[rdReduce, coefficientRows /. powerRules /. {r -> 1, rdLambda -> 0, l2 -> ell (ell + 1)}];
+      indicialMatrix = Outer[Coefficient, Expand[powerRows], amplitudes];
+      indicial = Factor[Det[indicialMatrix]];
+      expectedIndicial = expectedLeading[[sector]] (Times @@ ((power - #) (power + # + 1) & /@ orbitalDegrees[[sector]]));
+      componentCheck = FreeQ[coefficientRows, Alternatives @@ radialFields] &&
+        FreeQ[coefficientRows, HoldPattern[Derivative[_][_][r]]] &&
+        FreeQ[{coefficientRows, indicial}, theta | y[_] | Derivative[_][y][_]];
+      AppendTo[harmonicDeterminants, leading];
+      AppendTo[harmonicChecks, componentCheck && rdZero[{leading - expectedLeading[[sector]], indicial - expectedIndicial}]];
+      Print["DETAIL D1 harmonic sector ", sector, " radial order ", 2 Length[slots],
+        " leading determinant ", InputForm[leading], " static determinant ", InputForm[indicial],
+        " check ", Last[harmonicChecks]];
+      If[sector == 3,
+        regularPowers = {0, 1, 2, 2, 2, 3, 4};
+        decayingPowers = {-5, -4, -3, -3, -3, -2, -1};
+        ell2Powers = Join[regularPowers, decayingPowers];
+        ell2Check = rdZero[(indicial /. ell -> 2) - leading (Times @@ (power - ell2Powers))] &&
+          And @@ Table[Length[NullSpace[indicialMatrix /. {ell -> 2, power -> exponent}]] ==
+            Count[ell2Powers, exponent], {exponent, DeleteDuplicates[ell2Powers]}];
+        Print["DETAIL D1 polar ell=2 regular and decaying powers ", InputForm[{regularPowers, decayingPowers}],
+          " check ", ell2Check]];
+      ClearSystemCache[],
+      {sector, Length[sectorSlots]}];
+    rdFinish["D1", {{"D1_raw_symbol_and_R2_overlap", covariantRows && r2Comparison},
+      {"D1_determinant_and_off_cone_rank", covariantRows && rdZero[frozenDet - qSquared^8 alignedWaveFactor^2/384] &&
+        radialStatic == 10 && angularStatic == 10},
+      {"D1_cone_rank_and_TT_kernel", coneRank},
+      {"D1_zero_wave_rank", zeroWaveRank == 5 && rdZero[zeroWave - sNormal^2 (zeroWave /. sNormal -> 1)]},
+      {"D1_Eprime_off_diagonal_block", ! diagonalClaim && rdZero[offDiagonal - expectedOffDiagonal]},
+      {"D1_harmonic_leading_matrices_and_static_exponents", And @@ harmonicChecks && ell2Check},
+      {"D1_monopole_lambda_free_determinant", FreeQ[monopoleDet, sNormal] &&
+        rdZero[{monopoleDet - kr^8/6, monopoleDet - First[harmonicDeterminants] kr^8}]},
+      {"CONTROL_D1_reverse_W_sign", controlValues[[1 ;; 2]] === {1/2, -1/2}},
+      {"CONTROL_D1_omit_sigma_at_row_level", controlValues[[{1, 3}]] === {1/2, 3/2}},
+      {"CONTROL_D1_omit_anisotropy_at_row_level", controlValues[[{1, 4}]] === {1/2, 1/4}}}],
+    780, (Print["D1 internal time limit"]; Exit[124])]],
+
+  "D2" -> HoldComplete[TimeConstrained[
+    Print["DETAIL D2 part 1 two shears and the axial TT mode"];
+    r2Reuse["D1_frozen", "frozenWave", "frozenRows"];
+    r2Reuse["R3_witnesses", "variables", "axialTT"];
+    branches = Tuples[{-1, 1}, 2];
+    nullRules = ({kr -> 0, kth -> #[[1]] waveMagnitude, kph -> 0, sNormal -> I #[[2]] waveMagnitude,
+      sigma -> 1, dScale -> 1, eScale -> 1} &) /@ branches;
+    polarRows = (frozenRows /. polar /. # &) /@ nullRules;
+    axialRows = (frozenRows /. axialLong /. # &) /@ nullRules;
+    expectedShear = (-(Times @@ #) waveMagnitude^2 shearAmplitude/2 &) /@ branches;
+    witnessCheck = rdZero[{polarRows - Outer[Times, expectedShear, UnitVector[10, 3]],
+      axialRows - Outer[Times, expectedShear, UnitVector[10, 5]]}] &&
+      And @@ ((! rdZero[#]) & /@ (expectedShear /. {waveMagnitude -> 1, shearAmplitude -> 1}));
+    ttRows = (Join[frozenRows, {frozenTrace}, frozenGauge] /. axialTT /. # &) /@ nullRules;
+    Print["DETAIL D2 Mt_r and Mt_phi at the two signed angular and frequency branches ",
+      InputForm[{polarRows[[All, 3]], axialRows[[All, 5]]}]];
+    ClearSystemCache[];
+
+    Print["DETAIL D2 part 2 original W5 rows"];
+    spaceMetric = r2Eye;
+    spacetimeInverse = r2Eta;
+    r2Reuse["W5_subsidiary_symbol_v2.wls", "shear", "witnessVector"];
+    oldRows = (witnessImposed /. {Abs[kth] -> waveMagnitude, kth -> # waveMagnitude} &) /@ {-1, 1};
+    oldMomentum = (witnessMomentum /. {Abs[kth] -> waveMagnitude, kth -> # waveMagnitude} &) /@ {-1, 1};
+    oldCheck = rdZero[{oldRows, oldMomentum - {1, -1} waveMagnitude^2 shearAmplitude/2}];
+    Print["DETAIL D2 original W5 untested radial momentum ", InputForm[oldMomentum]];
+    ClearSystemCache[];
+    rdFinish["D2", {{"D2_longitudinal_shears_violate_named_momenta", witnessCheck},
+      {"D2_axial_TT_kernel_and_zero_gauge", rdZero[ttRows]},
+      {"CONTROL_D2_restore_W5_rows", oldCheck && ! rdZero[oldMomentum /. {waveMagnitude -> 1, shearAmplitude -> 1}]}}],
+    780, (Print["D2 internal time limit"]; Exit[124])]],
+
+  "D3" -> HoldComplete[TimeConstrained[
+    Print["DETAIL D3 part 1 trace reversal and frozen subsidiary symbol"];
+    rdHeld = ReadList[rdDonor, HoldComplete[Expression]];
+    wave = {kr, kth, kph};
+    qSquared = wave.wave;
+    spatialPhase = Exp[I wave.rdSpatialCoordinates];
+    zeroSliceConnection = ConstantArray[0, {3, 3, 3}];
+    scalar = traceAmplitude spatialPhase;
+    vector = {wrAmplitude, wtAmplitude, wpAmplitude} spatialPhase;
+    scalarGradient = (D[scalar, #] &) /@ rdSpatialCoordinates;
+    eTensor = r2Longitudinal[vector, r2Eye, zeroSliceConnection];
+    frozenQ = Block[{rdNormalToCoordinate = IdentityMatrix[4]}, rdResidualCoordinates[
+      sNormal scalar, scalarGradient/2, eTensor - r2Eye sNormal scalar/3]];
+    frozenG = frozenQ - r2Eta rdContract[r2Eta, frozenQ]/2;
+    frozenProjections = Block[{gInverse = r2Eta, rdNormal = {1, 0, 0, 0},
+        rdInverseSpatial = DiagonalMatrix[{0, 1, 1, 1}]},
+      rdProject[ConstantArray[0, {4, 4}], frozenQ, ConstantArray[0, {4, 4}]]];
+    residualCheck = rdZero[{frozenProjections[[1]], frozenProjections[[2]] - sNormal scalar,
+      frozenQ[[1, 2 ;; 4]] - scalarGradient/2,
+      rdTF[frozenQ[[2 ;; 4, 2 ;; 4]], r2Eye, r2Eye] - eTensor,
+      frozenG[[1, 1]], frozenG[[1, 2 ;; 4]] - scalarGradient/2,
+      frozenG[[2 ;; 4, 2 ;; 4]] - eTensor - r2Eye 2 sNormal scalar/3}];
+    frozenDivergence = Block[{gBackground = r2Eta, gInverse = r2Eta, rdLambda = sNormal,
+        connectionBackground = ConstantArray[0, {4, 4, 4}]}, rdTraceReversedDivergence[frozenQ]];
+    frozenDivergence = Map[rdReduce, frozenDivergence/spatialPhase];
+    frozenSymbol = Outer[Coefficient, Expand[frozenDivergence], {traceAmplitude, wrAmplitude, wtAmplitude, wpAmplitude}];
+    expectedFrozen = ArrayFlatten[{{{{-qSquared/2}}, {{0, 0, 0}}},
+      {Transpose[{I sNormal wave/6}], -qSquared r2Eye - Outer[Times, wave, wave]/3}}];
+    frozenDet = Factor[Det[frozenSymbol]];
+    frozenCheck = rdZero[{frozenSymbol - expectedFrozen, frozenDet - 2 qSquared^4/3}] && FreeQ[frozenDet, sNormal];
+    Print["DETAIL D3 frozen symbol and determinant ", InputForm[{frozenSymbol, frozenDet}], " check ", frozenCheck];
+    ClearSystemCache[];
+
+    Print["DETAIL D3 part 2 non-frozen Bianchi rows in twisted Minkowski coordinates"];
+    (* Here r is cylindrical rho and theta is z. Locally dT = dt + dphi.
+       The t slices are spacelike for r > 1. This chart tests the shift
+       and lapse gradients in vacuum without requiring curvature jets. *)
+    localAssumptions = r > 1;
+    localPhiMetric = r^2 - 1;
+    localLapse = r/Sqrt[localPhiMetric];
+    localShift = -1/localPhiMetric;
+    localVolume = Sqrt[localPhiMetric];
+    localMetric = {{-1, 0, 0, -1}, {0, 1, 0, 0}, {0, 0, 1, 0}, {-1, 0, 0, localPhiMetric}};
+    localInverse = Simplify[Inverse[localMetric], localAssumptions];
+    localSpatial = localMetric[[2 ;; 4, 2 ;; 4]];
+    localSpatialInverse = Inverse[localSpatial];
+    localFrame = rdNormalToCoordinate /. {rdN -> localLapse, rdDrag -> -localShift};
+    localSpacetimeConnection = Block[{gBackground = localMetric, gInverse = localInverse,
+        hPerturbation = ConstantArray[0, {4, 4}], coordinates = {t, r, theta, phi},
+        gPerturbed, inversePerturbed, connectionSeries, connectionBackground, eps},
+      Scan[rdUseDonor, {"gPerturbed", "inversePerturbed", "connectionSeries", "connectionBackground"}];
+      connectionBackground];
+    localSliceConnection = Simplify[localSpacetimeConnection[[2 ;; 4, 2 ;; 4, 2 ;; 4]] +
+      Outer[Times, {0, 0, localShift}, localSpacetimeConnection[[1, 2 ;; 4, 2 ;; 4]]], localAssumptions];
+    localScalar = d10Trace[r, theta];
+    localVector = {d10Wr[r, theta], d10Wt[r, theta], d10Wp[r, theta]};
+    localGradient = (D[localScalar, #] &) /@ rdSpatialCoordinates;
+    localLongitudinal = r2Longitudinal[localVector, localSpatial, localSliceConnection];
+    localQ = Block[{rdNormalToCoordinate = localFrame}, rdResidualCoordinates[rdLambda localScalar/localLapse,
+      localGradient/2, localLongitudinal - localSpatial rdLambda localScalar/(3 localLapse)]];
+    localDivergence = Block[{gBackground = localMetric, gInverse = localInverse,
+        connectionBackground = localSpacetimeConnection, rdAssumptions = localAssumptions},
+      rdTraceReversedDivergence[localQ]];
+
+    (* For any stationary circular donor, the two Killing columns have
+       Z^t_t = Z^t_phi = 0 and meridional currents N D^i K/2 + beta^phi Z^i_phi
+       and Z^i_phi = gamma_phiphi D^i W^phi. In the spatial divergence,
+       Z^ti = -D^i K/(2N). The shift derivative contracts with D_phi K = 0.
+       The isotropic stress contributes 2 lambda D_i K/(3N) and the time
+       derivative contributes -lambda D_i K/(2N). *)
+    localAxialCurrent = localLapse localVolume localPhiMetric localSpatialInverse.
+      ((D[localVector[[3]], #] &) /@ rdSpatialCoordinates);
+    localScalarCurrent = localLapse^2 localVolume localSpatialInverse.localGradient/2;
+    localAxialOperator = Sum[D[localAxialCurrent[[j]], rdSpatialCoordinates[[j]]], {j, 3}]/(localLapse localVolume);
+    localScalarOperator = Sum[D[localScalarCurrent[[j]], rdSpatialCoordinates[[j]]], {j, 3}]/(localLapse localVolume);
+    localShiftCoupling = ((D[localShift, #] &) /@ rdSpatialCoordinates).localAxialCurrent/(localLapse localVolume);
+    localVectorOperator = localSpatial.r2Divergence[
+      localLapse localSpatialInverse.localLongitudinal.localSpatialInverse, localSliceConnection];
+    localPredicted = Join[{localScalarOperator + localShift localAxialOperator + localShiftCoupling},
+      (localVectorOperator[[1 ;; 2]] + rdLambda localGradient[[1 ;; 2]]/6)/localLapse, {localAxialOperator}];
+
+    rdUseDonor["jets[value_]"];
+    noTrace = rdFieldRules[{d10Trace}, {0}];
+    noAxial = rdFieldRules[{d10Wp}, {0}];
+    onlyAxial = rdFieldRules[{d10Trace, d10Wr, d10Wt}, {0, 0, 0}];
+    nonFrozenCheck = Block[{rdAssumptions = localAssumptions}, rdZero[localDivergence - localPredicted]];
+    scalarEquation = localDivergence[[1]] - localShift localDivergence[[4]];
+    axialCoupling = Block[{rdAssumptions = localAssumptions}, rdReduce[scalarEquation - (scalarEquation /. noAxial)]];
+    meridionalRows = localLapse localDivergence[[2 ;; 3]];
+    lambdaCoupling = Block[{rdAssumptions = localAssumptions},
+      Map[rdReduce, meridionalRows - (meridionalRows /. rdLambda -> 0)]];
+    phiFreeClaim = rdZero[axialCoupling];
+    lambdaFreeClaim = rdZero[lambdaCoupling];
+    couplingWitnesses = {(axialCoupling /. rdFieldRules[{d10Wp}, {r}]) /. r -> 2,
+      (lambdaCoupling /. rdFieldRules[{d10Trace}, {r + theta}]) /. rdLambda -> 1};
+    Print["D3_K_equation_is_free_of_W_phi ", phiFreeClaim];
+    Print["D3_meridional_rows_are_lambda_free ", lambdaFreeClaim];
+    Print["DETAIL D3 K and meridional couplings ", InputForm[{axialCoupling, lambdaCoupling}]];
+    triangular = Block[{rdAssumptions = localAssumptions}, rdZero[{
+      localDivergence[[4]] - (localDivergence[[4]] /. onlyAxial),
+      (scalarEquation /. noAxial) - localScalarOperator,
+      axialCoupling - localShiftCoupling,
+      (meridionalRows /. noTrace) - localVectorOperator[[1 ;; 2]],
+      meridionalRows - (meridionalRows /. noAxial),
+      lambdaCoupling - rdLambda localGradient[[1 ;; 2]]/6}]];
+    Print["DETAIL D3 non-frozen divergence and triangular order ", {nonFrozenCheck, triangular}];
+    ClearSystemCache[];
+
+    Print["DETAIL D3 part 3 varied ADM trace and off-shell projection controls"];
+    localExtrinsic = Simplify[-localLapse localSpacetimeConnection[[1, 2 ;; 4, 2 ;; 4]], localAssumptions];
+    Print["DETAIL D3 background slice K_rphi and trace ",
+      InputForm[{localExtrinsic[[1, 3]], rdContract[localSpatialInverse, localExtrinsic]}]];
+    spatialChange = {{0, 0, 1}, {0, 0, 0}, {1, 0, 0}};
+    localMetricChange = Block[{rdNormalToCoordinate = localFrame}, rdResidualCoordinates[0, {1, 0, 0}, spatialChange]];
+    localConnectionChange = Block[{gBackground = localMetric, gInverse = localInverse,
+        hPerturbation = localMetricChange Exp[rdLambda t], coordinates = {t, r, theta, phi},
+        gPerturbed, inversePerturbed, connectionSeries, connectionVariation, eps},
+      Scan[rdUseDonor, {"gPerturbed", "inversePerturbed", "connectionSeries", "connectionVariation"}];
+      connectionVariation[[1, 2 ;; 4, 2 ;; 4]] Exp[-rdLambda t]];
+    fullTrace = rdContract[localSpatialInverse, -localLapse localConnectionChange] -
+      rdContract[localSpatialInverse.spatialChange.localSpatialInverse, localExtrinsic];
+    traceWithoutLapseGradient = Tr[r2Gradient[{1, 0, 0}, localSliceConnection]];
+    lapseGradient = D[localLapse, r]/localLapse;
+    lapseCheck = Block[{rdAssumptions = localAssumptions},
+      rdZero[{localExtrinsic[[1, 3]] - 1/Sqrt[localPhiMetric], rdContract[localSpatialInverse, localExtrinsic],
+        fullTrace - 1/r, fullTrace - traceWithoutLapseGradient - lapseGradient,
+        lapseGradient + 1/(r localPhiMetric)}] && ! rdZero[lapseGradient /. r -> 2]];
+    Print["DETAIL D3 K with and without lapse gradient ",
+      InputForm[Simplify[{fullTrace, traceWithoutLapseGradient}, localAssumptions]]];
+    r2Reuse["W4_gauge_subtraction_bianchi.wls", "flatMetric", "offShellWitness"];
+    rawOffShellMomentum = (flatNormal.qChange)[[2]];
+    offShellDifference = normalProjection[[2]] - rawOffShellMomentum;
+    projectionControl = offShellWitness && rdZero[offShellDifference - 4 Pi (energy - pressure)/r^2] &&
+      ! rdZero[offShellDifference /. {energy -> 2, pressure -> 1, r -> 1}];
+    Print["DETAIL D3 W4 omitted delta n . Q0 contribution ", InputForm[rdReduce[offShellDifference]]];
+    ClearSystemCache[];
+    rdFinish["D3", {{"D3_trace_reversed_residual_components", residualCheck},
+      {"D3_frozen_subsidiary_determinant", frozenCheck},
+      {"D3_nonfrozen_divergence_and_triangular_order", nonFrozenCheck && triangular},
+      {"D3_proposed_decoupled_rows_refuted", ! phiFreeClaim && ! lambdaFreeClaim &&
+        rdZero[{couplingWitnesses[[1]] - 4/3, couplingWitnesses[[2]] - {1/6, 1/6}}]},
+      {"CONTROL_D3_omit_delta_n_Q0_off_shell", projectionControl},
+      {"CONTROL_D3_omit_lapse_gradient_from_K", lapseCheck}}],
+    780, (Print["D3 internal time limit"]; Exit[124])]],
+
+  "D4" -> HoldComplete[TimeConstrained[
+    Print["DETAIL D4 part 1 forced Bianchi coefficients"];
+    rdHeld = ReadList[rdDonor, HoldComplete[Expression]];
+    rdUseDonor["jets[value_]"];
+    r2Reuse["D3_nonfrozen", "localAssumptions", "localPredicted"];
+    (* Take the source term from R5's held off-shell identity. Q0 = 0
+       removes the connection and varied-projection corrections. *)
+    sourceAssignments = Cases[rdSections["R5"], HoldPattern[Set[reconstructedForcing, expression_]] :>
+      HoldComplete[expression], Infinity];
+    If[Length[sourceAssignments] =!= 1, Print["Cannot isolate the R5 conservation forcing"]; Exit[2]];
+    j = {sourceTime, sourceRadial, sourceTheta, sourcePhi};
+    forcing = ReleaseHold[First[sourceAssignments] /. {HoldPattern[backgroundCorrection] -> 0,
+      HoldPattern[rdTraceReversedDivergence[_]] -> 0}] /. Thread[Array[deltaMatterDivergence, 4] -> j];
+    forcedTransform = {{0, 0, 0, 1}, {1, 0, 0, -localShift}, {0, localLapse, 0, 0}, {0, 0, localLapse, 0}};
+    forcedRows = forcedTransform.(localDivergence - forcing);
+    predictedForced = Join[{localAxialOperator + 8 Pi sourcePhi,
+      localScalarOperator + localShiftCoupling + 8 Pi (sourceTime - localShift sourcePhi)},
+      localVectorOperator[[1 ;; 2]] + rdLambda localGradient[[1 ;; 2]]/6 + 8 Pi localLapse j[[2 ;; 3]]];
+    forcedChecks = Block[{rdAssumptions = localAssumptions}, rdZero /@ (forcedRows - predictedForced)];
+    sourceMatrix = Outer[Coefficient, Expand[forcedRows], j];
+    sourceCheck = Block[{rdAssumptions = localAssumptions},
+      rdZero[sourceMatrix - 8 Pi forcedTransform] &&
+      TrueQ[rdReduce[Det[sourceMatrix] != 0]]];
+    sourceControl = sourceCheck && rdZero[(sourceMatrix[[2, 4]] + 8 Pi localShift)] &&
+      ! rdZero[sourceMatrix[[2, 4]] /. r -> 2];
+    Print["DETAIL D4 N^(-1) D_i(N gamma_phiphi D^i W^phi) = -8 Pi J_phi ", forcedChecks[[1]]];
+    Print["DETAIL D4 (2 N)^(-1) D_i(N^2 D^i K) = -8 Pi (J_t - beta^phi J_phi) - gamma_phiphi D_i beta^phi D^i W^phi ",
+      forcedChecks[[2]]];
+    Print["DETAIL D4 D^j(N (L W)_jr) + (lambda/6) D_r K = -8 Pi N J_r ", forcedChecks[[3]]];
+    Print["DETAIL D4 D^j(N (L W)_jtheta) + (lambda/6) D_theta K = -8 Pi N J_theta ", forcedChecks[[4]]];
+    ClearSystemCache[];
+
+    Print["DETAIL D4 part 2 homogeneous boundary identities and reverse implication"];
+    zeroTrace = rdFieldRules[{d10Trace}, {0}];
+    zeroGauge = rdFieldRules[{d10Trace, d10Wr, d10Wt, d10Wp}, {0, 0, 0, 0}];
+    onlyLongitudinal = localDivergence /. zeroTrace;
+    workChecks = Block[{rdAssumptions = localAssumptions, rdN = localLapse, rdSpatialMetric = localSpatial,
+        rdSpatialInverse = localSpatialInverse, volume = localVolume, connection = localSliceConnection,
+        eTensor = localLongitudinal, actualDivergence = onlyLongitudinal,
+        axialCurrent = localAxialCurrent, scalarCurrent = localScalarCurrent},
+      r2Reuse["R5_auxiliaries", "secondVector", "weightedIdentity"];
+      r2Reuse["R5_auxiliaries", "currentTests", "scalarWork"];
+      {spatialBianchi, weightedIdentity, scalarWork}];
+    legacyWeightCheck = Block[{rdAssumptions = localAssumptions},
+      TrueQ[rdReduce[localLapse > 0 && localVolume > 0 && localPhiMetric > 0]]];
+    weightChecks = (TrueQ[Simplify[# > 0, localAssumptions]] &) /@
+      {localLapse, localVolume, localPhiMetric};
+    Print["DETAIL D4 spatial Bianchi at K=0 ", workChecks[[1]]];
+    Print["DETAIL D4 weighted longitudinal work identity ", workChecks[[2]]];
+    Print["DETAIL D4 scalar current work identities ", workChecks[[3]]];
+    Print["DETAIL D4 positive lapse ", weightChecks[[1]]];
+    Print["DETAIL D4 positive volume ", weightChecks[[2]]];
+    Print["DETAIL D4 positive axial metric ", weightChecks[[3]]];
+    Print["DETAIL D4 default weight guard ", legacyWeightCheck];
+    boundaryCheck = And @@ Join[workChecks, weightChecks];
+    (* Apply the two scalar work identities in order, then the tensor
+       identity. Regularity and homogeneous Dirichlet data remove the
+       surface work, constant fields and conformal Killing kernel. The
+       recovery W = 0 is equivalent to deltaH = 0 for sigma > 0. *)
+    reverseCheck = Block[{rdAssumptions = localAssumptions},
+      rdZero[(forcedRows /. zeroGauge) - sourceMatrix.j] && sourceCheck];
+    Print["DETAIL D4 weighted work and zero-defect converse ", {boundaryCheck, reverseCheck}];
+    ClearSystemCache[];
+    rdFinish["D4", {{"D4_axial_J_phi", forcedChecks[[1]]},
+      {"D4_scalar_J_t_and_J_phi", forcedChecks[[2]]},
+      {"D4_meridional_J_r_and_J_theta", And @@ forcedChecks[[3 ;; 4]]},
+      {"D4_homogeneous_Dirichlet_zero_defect_iff_J_zero", And @@ forcedChecks && boundaryCheck && reverseCheck},
+      {"CONTROL_D4_omit_shift_from_scalar_source", sourceControl}}],
+    780, (Print["D4 internal time limit"]; Exit[124])]]
 |>;
 
 ReleaseHold[rdSections[identity]];

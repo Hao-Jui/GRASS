@@ -1,5 +1,29 @@
 # Development handoff
 
+## 2026-11-22 — Identities D1-D4 pass: the ten-row second-order stage II is well posed at symbol level (design only)
+
+- [M] `wolfram/egal_rotating_dirac.wl` D1-D4 (Codex sol xhigh, dispatcher run, no suite lock by the owner's
+  instruction): 24/24 checks, 7 of them controls; D1 174 s, 371 MiB; D2-D4 seconds. No existing section or helper
+  changed (selector and header only), so nothing was rerun.
+- D1: determinant |k|^16 (s^2 + |k|^2)^2 / 384 for U columns normalised by sigma; rank 10 off the cone including
+  s = 0 and k_r = 0; rank 8 on the cone, kernel = two TT modes with K = deltaH = 0; rank 5 at k = 0, s != 0. Flat
+  harmonic rows have invertible leading radial matrices (orders 8 / 4 / 14 / 6, determinants 1/6, -1/4, -1/48, -1/8):
+  no first-order field. Polar l = 2 static powers {0,1,2,2,2,3,4} and {-5,-4,-3,-3,-3,-2,-1}; monopole k_r^8 / 6.
+- D2: the W5 shear and its axial twin violate Mt_r and Mt_phi (-+ k^2 b / 2); the axial TT wave satisfies all ten rows.
+- D3: residual G_nn = 0, G_ni = d_i K / 2, G_ij = (L W)_ij + (2/3)(lambda/N) K gamma_ij holds; subsidiary symbol
+  determinant 2 |k|^8 / 3 at every lambda (no k_r = 0 zero); triangular order W_phi -> K -> meridional W.
+- D4: with a weak-Euler defect J: W_phi driven by J_phi, K by J_t - beta J_phi and by W_phi, meridional W by J_r,
+  J_theta and (lambda/6) dK. K = deltaH = 0 iff J = 0 for homogeneous Dirichlet data.
+- REFUTED wording of the proposal: E' is not a diagonal wave operator (off-diagonal block
+  (1/2) TF[(a+c) k k - i s (k v + v k)]); the K equation is not free of W_phi; the meridional rows are not lambda-free.
+- Scope: frozen symbols, flat harmonics, and a non-frozen check on locally flat space with lapse and shift gradients
+  (slice K_rphi nonzero, trace 0); curvature terms rest on covariance of the Bianchi identity, not on a run. Nothing
+  numerical: gauge violation driven by the actual Euler defect is not sized, and no closure or convergence is shown.
+- Harness: v1 exited at once (a semicolon before each time limit, dispatcher fix); v2 had two False from unstated
+  assumptions (k > 0 on the minors, r > 1 on the weights), fixed by the lane with the sub-conditions printed.
+- Not covered and not funded: complex-scaled exterior, background continuation, flux, canonical energy, the l = 0
+  auxiliary variant, cost. Stage II implementation stays paused.
+
 ## 2026-11-22 — d02pcf NaN fix landed on local dev (owner "Land d02pcf fix"); not pushed
 
 - 96a1d73, 48f3367 are 38da782, dd018cf on dev. One source file changed, `src/tool/nag_compat_mod.f90`; no pin or tolerance
