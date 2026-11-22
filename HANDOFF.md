@@ -40,6 +40,38 @@
 - Approved for the lane: one scratch measurement (exact Zerilli impedance against the flat-exact degree-2 impedance at
   9 and 19 r_e, OscillationTub scratch copy), which decides the with-closure recommendation.
 
+## 2026-11-22 — IL mathematical optimisation study DONE (Fable, research only; nothing implemented, nothing funded)
+
+- Record `records/qnm/il_math_study.md`, `_2.md`, evidence `records/qnm/il_math_study_evidence/` (48 files, 376 kB).
+  401x8, MDIV 41, m = 2, trials (8,1), one thread; every wall is a single run on a loaded host (load 4-58), so
+  shares and factorization counts are the primary numbers. No Wolfram run: identities rest on exact numerical checks.
+- [M] Cost map: evaluation with S, S', S'' about 1.5 s (block LU 40 %, assembly 25 %, solves 17 %); certification
+  call adds a 0.3-0.4 s condition estimate. N1 sphere survey 55.2 s, 27 factorizations (9 samples + 18
+  certification, 64 % of wall). MPA1 axis 0.88 both signs 157 s, 100 factorizations.
+- Proposals, ranked (saving [P] unless marked):
+  1. Skip the reflected branch at Omega = 0: reflected pencil bitwise equal to the direct one at 5 frequencies
+     (S_m(conj lambda) = -conj S_m(lambda) with the landed m -> -m relation; fails at first order in Omega, gap 0.20
+     at Omega_e 0.055). Half of the spherical non-radial block (83.6 s HANDOFF figure, not rerun).
+  2. Refine a refused Hermite fit instead of discarding it: MPA1 direct band 9-sample residual 1.28e-5 vs bar 1e-5
+     drops 9 factorizations and takes 43 native samples. [M] with 13 samples: 157 -> 98 s, 100 -> 49
+     factorizations, same 10 + 8 roots to 6e-11. Nested 9 -> 17 rule, SLy_SRq, other axis ratios not tested.
+  3. Second certification call from the Taylor-2 pencil of the first: gap <= 2.9e-13 on 17 roots for offsets
+     <= 1e-6 (weak l = 4 roots 5.9e-15 / 2.4e-15 absolute in Im; first order fails beside the pole hull, 7.5e-11).
+     24 % of the N1 survey. Gives up the second independent factorization: owner decision.
+  4. Skip mixed-derivative products off the surface support (`qnm_tensor_grid_mod.f90:486-491`): coefficient at
+     roundoff on 96-98 % of nodes, pencil unchanged <= 1.4e-13, assembly 0.34 -> 0.17 s [M, threshold toggle].
+     8-10 %. Shared assembly; m = 0 parity row sits at 9.4e-11 of 1e-10, may need a re-pin. Identity not proven.
+  5. ACCURACY: `certify` returns the evaluated point, the last Newton step is not applied
+     (`qnm_mode_mod.f90:1093-1097`, read on dev). [M] one-call roots carry an Im error of 1.4e-5 .. 4.8e-4 relative
+     (N1 sphere: 4.857381, 7.128529, 10.526808); two-call roots <= 5.7e-8. Fix costs no evaluation. Not implemented.
+  6. Degree guards on a node subsample: about 35 % of setup (2.6 % of a survey). Weaker runtime guard.
+  7. (6,1) pencil is bitwise the principal submatrix of (8,1): trial fallback needs no second setup or survey.
+  8. One-node LU blocks: kernel 1.40x (predicted 2.6x), about 10 % of an evaluation; reopening condition unmet.
+- Rejected [M]: symmetry of S or of the Cowling pencil (defects 2-9 %); exterior substitution skip (< 3 %);
+  off-diagonal sparsity inside the LU; reuse across |m| or neighbouring backgrounds; extra precision (Im rounding
+  floor <= 6e-15 below omega = 9).
+- Reopen / next: each proposal needs the owner's funding; 1, 5, 7 touch no accuracy trade; 3 and 6 remove a guard.
+
 ## 2026-11-22 — Dispatched (owner: "Fund Fable"): independent mathematical optimisation study of the IL QNM solver (Fable, read-only research)
 
 - Brief `~/.celephais/briefs/brief_il_math_study_fable_20261122.md`; worktree `GRASS.wt/il_math_study`, detached at
