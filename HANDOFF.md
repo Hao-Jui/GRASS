@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-22 — External stage-II proposal (D10 + exterior complex scaling) read; nothing run, stage II stays paused
+
+- Proposal (owner's paste, not in the repo): drop the auxiliaries u, W and the first-order rows; subtract the gauge
+  violation (K, delta H) inside ten second-order rows; attach a fixed complex-rotated vacuum tail at 3 r_e so the
+  operator stays quadratic in lambda. Its symbol, Bianchi and count claims are unverified here: no Wolfram run, and its
+  NumPy probes are not stored. Its quotes of lane a176a78 data (W ratio, rcond, growth 1.5-2.0, orders) match the logs.
+- [M] Qualifies "the trial with production forcing and readout converges at 1.98-2.17" (A1 entry below): from
+  `closure/A1/n*_r*.log` TRUNC_TRIAL, Im alone has order 1.95-2.17 on the four ladders, but its 401 value is 14-25 %
+  from the 801 value (9 r_e frozen ladder: 6.06e-6 / 3.90e-5 / 4.63e-5). The proposal's reading "order holds only
+  because Re masks Im" is refuted; its numbers are right. A second-order Im cannot meet a 2 % damping bar at 401.
+- Open with the owner: whether to fund symbolic checks of the ten-row system (symbol determinant, W5 exclusion,
+  subsidiary system with non-conserved matter) as the reopening step.
+
 ## 2026-11-22 — Near-sphere and failed-shoot regression tests (owner "Yes, add tests"); tests only
 
 - New row `test_gr_near_sphere`: three laws, cold and warm, Omega at axis 0.9999 within 1e-2 of the sqrt(1-axis)
