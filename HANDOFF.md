@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-22 — Stage II closure A1 passes D1 / D2 / D3 and FAILS the degree-2 star ladder; stopped for the owner
+
+- [M] Lane `rd_stage2` a176a78 (record and evidence only; src still the landed closure; not harvested), tallies and
+  orders recomputed by the dispatcher from the raw logs. D1 / D2 / D3 0 of 44 failing each, controls 40 and 44. Star
+  degree-2 smooth order 0.30 / 0.88 / 0.84 / -1.62 (19 own / 19 frozen / 9 own / 9 frozen; bar 1.5): 4 of 26 judged
+  measures MISSED. Last change 5.7e-4 to 8.5e-4 (landed 9.4e-3 to 1.9e-1). At 19 r_e Re converges at 2.60 / 3.06 and
+  Im at -0.76 / 0.80; at 9 r_e both parts fail. Degrees 3-5 pass on the complex value (1.99-5.96).
+- [M] A1 is only part of a repair: error / residual growth falls to 1.11-1.20 per halving with exact edge data, but is
+  still 1.45-1.96 with the provisional rows and on the curved donor. On the full compactified grid it changes nothing
+  (degree-2 rcond 2.47e-16 at 801, order 1.07), so S1 miss 1 would stand [D].
+- Cause OPEN: solve rounding (the probe does not refine; residual 5e-12 with rcond 1.4e-12 cannot exclude it),
+  node-coefficient error, or the non-smooth surface response. The C3 label "forcing or readout" for this branch is
+  wrong (dispatcher's branch): the failing probe uses neither body, and the trial that uses both has order 1.98-2.17.
+- A2 not spent (registered selector; A1 passed D1 / D2). No further closure under this funding.
+- Deferral proposed to the owner, decision open: pause stage II. Payoff arithmetic: the one offered diagnostic (quad
+  refinement of five star cases, about 5 min, 1.75e9 B, plus a lane resume) can at best certify A1 on truncated grids;
+  a usable stage II still needs the unadopted exterior map, estimated [A] 1001 / 2012 s per 40-root call at cutoff
+  11 / 15 against the 60 s target. Reopen when an exterior route and its cost are accepted; that diagnostic is then
+  the first step, with A1.patch from the a176a78 evidence bundle. Stage I is unchanged.
+
 ## 2026-11-22 — Identity R8 passed: both stage-II edge closures keep full leading rank; centre retention stays OPEN
 
 - [M] `wolfram/egal_rotating_dirac.wl` R8 (Codex sol, dispatcher run): 10/10 checks, 3 of them controls; 6.1 s,

@@ -159,3 +159,4 @@
 - Lines 127-133: T1 and T3 are applied as ruled in continuation 1 of `brief_rotdirac_stage2_opus_20261122.md` (HANDOFF 2026-11-22).
 - Identity R5 is verified for flat exterior columns at l <= 3 only: the polar column divides by m + 9 with m = -l - 1 and is singular at l = 8. The amendment supplies the regular column.
 - Line 59's "Retain K and Dirac" at the outer node is a design defect at degree 2 (lane `201d327`, manufactured flat test): collocating both Dirac rows there amplifies truncation and rounding by 1e3-2e4, growing about linearly in N. Stage II is at a design stop; the repaired closure must recheck the R1 / R5 counts.
+- Closure A1 (last node collocates K, H_R, E_rtheta for polar degree >= 2; identity R8 for the counts and leading edge rank) passes the flat and curved manufactured tests but misses the degree-2 star ladder (lane `a176a78`). It is not adopted: this design has no certified degree-2 edge closure, and the static limit of A1 is not covered.
