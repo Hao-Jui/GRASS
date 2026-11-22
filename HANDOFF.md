@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-21 — Rotating m = 0 Dirac design delivered (design only; nothing implemented)
+
+- Record `records/qnm/qnm_rotating_dirac_design.md` (lane commit `80f951a`, Opus; worktree `GRASS.wt/rot_dirac` pruned,
+  10 MB scratch deleted). Gauge: linearised maximal + Dirac on the perturbation only (no equilibrium remap).
+- Stage I = CFC-like perturbation system: five fields (c, a, delta omega, b_varpi, b_z), five rows (Hamiltonian, lapse,
+  delta K, theta-momentum with d_theta k removed, phi-momentum); radial momentum and trace-free rows only reported;
+  predicted lambda-independent -> one real factorisation + one DGGEV. Stage II = one complex Newton step adding the five
+  trace-free fields (Dirac-reduced rows, outgoing factor); stage III = iterated Newton when |delta omega_1| >= 1e-2 gap.
+  Error bound of stage I = the measured stage II step (pre-registered on the N1 ladder and axis 0.80); the lane
+  predicts every reported root needs stage II (no "conservative" label).
+- In-place generalisation of `dirac_qnm_mod` (Omega = 0 pins bitwise); three new bodies (angular-projection rows,
+  flux / canonical energy, stage II adapter for `newton_qnm_root`).
+- [M] Gram probe, trial set (8,2) (47 trials, contains (8,0)): condition 2.6e7 at Omega = 0, 9.2e8 at axis 0.80 (N1),
+  2.2e7 SLy at Omega = 0 (cutoff 1e15); 11.6 s, 84 MB.
+- Benchmark (read from the ar5iv text of Font et al. 2002, gr-qc/0110047, Table IV, not the journal PDF): full-GR F of
+  the BU star (the CI star, e_c 0.89164e15) 1.411 / 1.350 / 1.287 kHz at axis 0.95 / 0.85 / 0.775, ~2 % stated accuracy
+  -> test T4 at a 2 % bar.
+- Wolfram W1-W10 written in the record (W1-W3, W10 before stage I lands; W4-W9 before stage II); main risk W5 (Dirac
+  condition propagation in stage II), fallback in the record.
+- OPEN owner decision (root list): A = F + H only (~6 roots, est. 15-20 s at axis 0.80 / 401) or B = all band roots
+  (up to 47, est. 110-140 s; survey-driven ~85 s). Estimates from recorded timings, unmeasured.
+
 ## 2026-11-21 — Dispatched (owner: "fund the surface package for realistic EOS IL"): single-domain IL surface package (Opus)
 
 - Brief `~/.celephais/briefs/brief_il_surface_package_opus_20261121.md`, worktree `GRASS.wt/il_surface` at `2187a79`.
