@@ -45,6 +45,10 @@
   selected pair <= T; neutral sigma (~ -5.75e-6) report-only in absolute units, neutral decision on k2; matched
   workloads (native-equilibrium survey for coupled rows, jet preparation in the decoupled wall); k2 stop check =
   recorded own-401 value 0.0739027549368403.
+- Owner ruling: if the ladder qualifies (a coarser perturbation grid meets T with a complete survey), land the decoupling
+  behind ONE integer refinement-factor knob in the grid block of the CI panel (equilibrium at refine*(SDIV-1)+1,
+  perturbation on SDIV; default 1 = today, bitwise); no knob otherwise. IL stop reference corrected to the post-`230ce69`
+  root 1.4149583987104 + 3.4340627138670e-4 i (old MDIV 41 root reproduced exactly by reverting only the gama weights).
 
 ## 2026-11-21 — Green split probe: native split confirmed second order on every route; directional cubic fails at the centre for gama / omega (not landed)
 
