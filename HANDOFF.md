@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-21 — External IL accuracy analysis reviewed: one verified code defect (FD-differentiated trials), one valid warning, two items superseded
+
+- VERIFIED in code: the IL route differentiates its trials numerically and interpolates them, unlike the displacement
+  route. `make_trial_functions` computes `factor_slope` for m >= 2 and discards it (`src/perturbation/trial_functions_mod.f90:61,65`);
+  `prepare_potential_qnm` builds `trial_jets` with the 7-point `grid%Dr/Drr` (`src/qnm/potential/potential_qnm_mod.f90:534`)
+  and interpolates them onto the quadrature nodes (`:560-568`), used in the flux projections (`:831,1502-1506`); the
+  displacement route evaluates trials and analytic slopes at the grid and directly at `setup%x`
+  (`displacement_qnm_mod.f90:248-267`). Node counts use the coarse wet nodes only (`potential_qnm_mod.f90:461-472`).
+  The analysis's error table (trial r-derivative error up to 116 % at 101, 1.4 % at 201 for l = 4, j = 8) and its
+  reading of the 201 survey miss as a node-count flip are NOT yet reproduced here.
+- Valid warning: fixing one of the five O(h^2) surface terms behind the IL Im floor (lead L1 alone) can un-cancel
+  the total, as the Green split did for the equilibrium (`records/core/green_split_product.md`); the in-scope route is
+  one single-domain surface package (jump-corrected rows straddling s*, one-sided interpolation of u jets inside the
+  fluid, phased stress moments) judged together. Its two-domain surface-fitted grid is out of scope (owner).
+- Superseded: mode-space centre rows (the centre test found native rows >= 3rd order and the candidate amplifying
+  roundoff; the defect is the equilibrium centre values, check running); Richardson on frozen-donor IL ladders (the
+  error-split lane's Richardson test did not clear its bars for IL).
+- Agreed: refine knob for rotating Re (landing); realistic-EOS IL baseline (MPA1_SR, SLy_SRq vs OscillationTub) as a
+  cheap measurement before any surface package; Dirac for IL only after rotating m = 0 Dirac.
+
 ## 2026-11-21 — Dispatched (owner: "Fund centre-only check"): equilibrium centre-only fix, discriminating the centre-derivative cause
 
 - Continuation 2 of the centre-rows lane (Codex sol xhigh, `GRASS.wt/centre_rows`, scratch). C1: product panels at the
