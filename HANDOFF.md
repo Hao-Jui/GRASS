@@ -1,5 +1,32 @@
 # Development handoff
 
+## 2026-11-21 — Radial-error audit: second-order error spread over the whole star; spectral domains look feasible; centre Green-split artefact found
+
+- Record `records/core/radial_error_audit.md` (scratch `/tmp/grass-radial-audit.VCDb3zxh`, gama-fixed, MDIV 41,
+  SDIV 49 ... 1601). Known answer reproduced (gama-fixed N1 dM at 401 within 3.8e-12 relative).
+- [M] R1 SDIV 97 signed errors (ppm): N1 M -86, R -326; SLy M +1113, R -300; rotating M -227, R_e -387, Omega +535,
+  J -297, T/|W| +429. SDIV the current scheme needs for 1e-5: N1 M 283, R 551; SLy R 731; rotating 548-775; 1e-6 mostly
+  > 1000. Only spherical N1 M reaches 1e-4 below SDIV 100 (89).
+- [M] R2 field errors at SDIV 97 are of one size in every region (N1 ~2e-4, SLy ~1e-3 in centre, interior, surface,
+  exterior), orders ~2: no localized defect carries the error. R3 region swaps: opposing shares, no clean >= 50 % region
+  (SLy surface band 194 % of the R correction; rotating interior 153 % of T/|W|).
+- [M] R4 probes at 97 (% of global error removed): cut-cell matter source R +39 / +63 % (N1 / SLy), rotating Omega
+  +91 % but J -168 %; centre parity and higher-order quadrature mixed (quadrature: N1 M -114 %). No local fix improves
+  all channels.
+- [M] R5 Chebyshev-Lobatto fits of the 1601 solution (max over five fields, both rays): N1 three domains
+  (centre / interior / exterior) at N = 40: 5.3e-7 / 3.4e-13 / 1.1e-9; SLy 1.4e-6 / 1.7e-8 (2.4e-9 at 48) / 6.3e-9;
+  rotating 7.0e-7 / 1.2e-7 / 6.6e-6 (polar-ray exterior omega near the equatorial surface radius: fixed-s domains do
+  not follow a rotating surface). Rotating surface shape |a_20/a_0| = 4.3e-7 (smooth; a surface-fitted map is feasible
+  at the ppm scale).
+- [M] Centre artefact: the rho monopole Green split sets `lp(1) = 0`, `rs(1) = rs(2)`
+  (`src/theory/spin_integration_mod.f90:291-305`), so the first two transformed rho values are equal to rounding
+  (1601: first increment <= 7.4e-14, second 1.4e-6 / 2.4e-6); the continuum has a quadratic increment (Wolfram-checked
+  in the lane). It is what limits the centre-domain fits (5e-7). Not yet fixed.
+- Reading: the current scheme is uniformly second order; SDIV < 100 at 1e-5 or better needs a high-order radial basis,
+  not a local fix. Spherical: ~80-90 points over interior + exterior would reach 1e-8 once the centre artefact is
+  removed (SLy may want a crust interface). Rotating: needs a surface-fitted map. Worktree `GRASS.wt/radial_audit` pruned.
+
+
 ## 2026-11-21 — Landed: gama product-quadrature weights + physical fixtures at MDIV 41 (`230ce69`); MDIV floor measured
 
 - Lane `95c606e` (4 commits on `607776c`), 25 files checked out; code tree identical to the lane's tested tree (only
