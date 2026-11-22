@@ -1,5 +1,13 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched (owner: "Fund revision"): one IL surface package revision, unified phase form
+
+- Same Opus lane and worktree (`GRASS.wt/il_surface`), continuation 3 of `brief_il_surface_package_opus_20261121.md`.
+  One phase form for sources, Pi-subtraction and matter blocks on both routes, designed in writing before any run.
+  D2 bars and rulings unchanged; new bars: spherical N1 l = 4 f / p1 Im > 0 at 201 / 401 / 801 and no Im < 0 root in
+  the spherical m = +/-2 survey at 201 and 401 (plus an l = 4 Im error bar vs OscillationTub if it supports l = 4).
+  Last design revision for this defect: a failing bar ends with the measurements and a proposed ruling.
+
 ## 2026-11-21 — IL surface package D2 committed in the worktree (32c5095, 859bf5d); harvest HELD: weakly damped l = 4 Im error, l = 4 p1 turns growing at 201
 
 - D2: part switches removed (MPA1 401 root moves 4e-14 / 7e-14 relative, statement order); IL rows by reach
