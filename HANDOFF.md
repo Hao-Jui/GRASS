@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-21 — Assessment (unmeasured): spectral radial basis for the perturbation solvers
+
+- Perturbation interior derivatives are already sixth order (`deriv_s_and_ss_1d`, `src/core/ope_eq_mod.f90:198`, used by
+  `prepare_stationary_grid`, `src/perturbation/perturbation_grid_mod.f90:361`), yet the measured perturbation parts
+  are second order or irregular, so their sources are local closures, not interior resolution: SLy m = 0 surface
+  density-response moment (non-asymptotic, L3), IL Im node-evaluated surface stresses (L1), m = 0 centre Lorenz rows
+  (first order, K2); tide (2.07 / 2.06) and N1 H1 Im (second order) unattributed.
+- Verdict: a Chebyshev interior would not reduce these; a regular Jacobi centre domain could remove the centre-row
+  defect (K2) by construction. Cheapest decisive step: region attribution (centre / interior / surface) of the tide
+  and N1 H1 Im perturbation errors, as the Lorenz audit did for the gauge.
+
 ## 2026-11-21 — Background error-split ladder: decoupling pays only for regular-EOS m = 0; SLy m = 0, IL and static tide are perturbation-limited
 
 - Record `records/qnm/background_error_split.md` (+ TSV); lane commits `8f5a55f..33091e9` in `GRASS.wt/error_split`
