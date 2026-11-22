@@ -1,5 +1,32 @@
 # Development handoff
 
+## 2026-11-22 — L2 acceptance (Opus): three defects in the R2 stage-II design; S1 accepted, S2 awaits the owner
+
+- Frozen-pair Newton step (design :54; R2 :90-95): omits second-order mixing sum_k (y Delta x_k)(y_k Delta x)/gap_k,
+  which is O(Omega^4), the order of the step itself on quasi-radial roots; mu/mu' and y^T S x / y^T S' x were wrongly
+  equated. Lane desk toy [D]: 7.5 % error in Im, invisible to T2 and T3. Ruled: one eigenvalue Newton step on the full
+  47-column pencil for every band root. Cost [A] for 40 roots at axis 0.80, linear algebra only: 40.8 / 90.6 s at width
+  79 / 107 (frozen step 24.6 / 60.9 s); the 60 s target is later optimisation, never fewer roots.
+- Work normalisation (R2 :99, W9 "C = 1"): the pencil integrates one hemisphere (code checked: 2 pi volume weight in
+  `surface_fitted_quadrature`, sum wm = 1 on mu in (0,1), `perturbation_grid_mod.f90:548-550`) while the flux integrates
+  4 pi. Ruled before any T3 run: 2 E_c = 2 omega0^2 x^T (G + M_beta) x. Both corrections go to Wolfram (R6, R7).
+- Exterior matching (R2 :63) is not executable as written: [D] at the last resolved shell the series parameter
+  l(l+1)/(2 omega r) is 1.3-16 at the priced cutoffs, so the asymptotic series has no overlap. S2 is not started; its
+  amendment is an owner decision.
+- Gates set before any run. T1: root identity 1e-12 and bitwise pins; 1e-14 on the step of S - S_I with the identical
+  monopole block, raw step <= 1e-12 |omega|, forbidden blocks <= 1e-12 with a nonzero reciprocal control. T2 unchanged
+  (never axis 1). T3 flux / feedback 10 % and Dirac order >= 1.8; raw M_r keeps its bar, a miss is the owner's ruling
+  at landing. Roots: every root in [0.3, 15 kHz) plus every growing root; the others counted and listed.
+- Brief continuation 1 holds the ten rulings. The lane stops after S1.
+
+## 2026-11-22 — LANDED (owner: "Add l column"): dominant-l column in the Non-radial modes block (22a09d4)
+
+- Each row starts `l=2` / `l=4`: l = |m|+2k of the trial family with the largest Gram norm in the root's eigenvector
+  (exact label without rotation, dominant one with rotation). `qnm_survey_result` now keeps the eigenvectors.
+- [M] Known answers: N1 2160.65 Hz l=2, 3232.84 and 6316.45 Hz l=4 (OscillationTub). References gained labels only; a
+  swapped label is rejected. 24 reach rows vs f7292c6: 31/31 outputs identical apart from the label and timings.
+  The owner's build was not rebuilt, the owner's star not rerun.
+
 ## 2026-11-22 — LANDED (owner: "Land stage I"): rotating Dirac stage I, R1 closure (f7292c6); L2 launched
 
 - [M] Squash of `GRASS.wt/rd_stage1` 49184fc..3535d4b onto e775996. Omega = 0 five-field vs single-ray roots N1 5.69e-13,
