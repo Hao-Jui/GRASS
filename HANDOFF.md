@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-22 — Stage I diagnosis round 1 (`GRASS.wt/rd_stage1` 7e046ac): sentinels restored; continuity failure is not background discretisation
+
+- [M] Sentinels: restoring `qnm_unknown_index`'s `powers(2,10)` interface (wrapper over the shared
+  `qnm_field_unknown_index`) makes all 16 compared outputs bitwise (cfb8662); the first divergent instruction stays
+  unidentified.
+- [M] Near-spherical points (R1 closure, 401 x 8): axis 1 / 0.9999 / 0.9995: M 1.624276552 / 1.624334742 / 1.624564623,
+  F 0.725326224 / 0.725264258 / 0.725010968, RMS 3.733e-6 / 3.649e-6 / 3.649e-6, iterations 37 / 45 / 42. Dispatcher
+  extrapolation to delta = 0 misses the axis-1 state by ~4.4e-7 in M (relative), ~1.9e-6 in F, 8.4e-8 in RMS.
+- [M] Background refinement 1 / 2 / 4 at 401 perturbation nodes: intercept error 4.61 / 7.13 / 2.62e-6 (801/3201:
+  1.38e-5), not monotone, so background discretisation is not the cause. Rotating RMS floor 3.65 / 7.11 / 1.00e-6, also
+  irregular; slope on the slow ladder -0.017 at refinement 4. Dispatcher estimate: the Omega^2 part on that ladder is
+  ~7e-7 (scaled from axis 0.80), under the floor, so that ladder cannot measure the slope.
+- Next (running): equilibrium `convergence_tol` 1e-7 -> 1e-11 as a scratch diagnostic (leading candidate: iteration
+  error ~1e-6 in the converged state, `rotation_solver_mod.f90:49`); slope bar on a fast ladder 0.95 / 0.90 / 0.85
+  (0.80 reported). No bar redefined.
+
 ## 2026-11-22 — Dispatched (owner: IL solver on the final model, "Non-radial modes" block): Codex sol high
 
 - Owner rulings: every IL root for m = +2 and m = -2 up to 15 kHz (like the quasi-radial block); new panel switch
