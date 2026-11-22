@@ -1,6 +1,7 @@
 module stationary_metric_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use precision_mod, only: wp
+  use toolkit_mod, only: max_or_nan
   use lapack_interfaces_mod, only: dgetrf, dgetrs
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
   implicit none
@@ -96,7 +97,7 @@ contains
         point%euler_lu(a,:) = point%euler_lu(a,:)/(point%euler_scale(a)*point%euler_scale)
       end do
       scaled_matrix = point%euler_lu
-      scale = maxval(abs(scaled_matrix))
+      scale = max_or_nan([abs(scaled_matrix)])
       if (.not. ieee_is_finite(scale) .or. scale <= tiny(1._wp)) return
       call dgetrf(4, 4, point%euler_lu, 4, point%euler_piv, info)
       status = NEUTRAL_LINEAR_FAILURE

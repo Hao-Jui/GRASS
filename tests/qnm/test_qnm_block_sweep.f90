@@ -3,6 +3,7 @@ program test_qnm_block_sweep
   ! route on the vacuum QNM operator (flat background, 201 x 6, m = 2): agreement for three, one and zero
   ! right-hand sides, the structure guard of the entry writer, and the coefficient form A0 + lambda A1 + lambda^2 A2
   ! (quadratic_block_terms) with its degree guard.
+  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_positive_inf
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, SMAX, DS, DM, r_e, allocate_fields
   use grid_mod, only: make_grid
@@ -23,6 +24,12 @@ program test_qnm_block_sweep
   integer, allocatable :: first(:), pairs(:), short_first(:)
   real(wp) :: residual(2), rcond(2), gap, form_gap
   logical :: cubic = .false.
+  ! Planted non-finite entry: 1, 2 NaN and 3, 4 infinity at the held-out sample (1, 3) or a fitted node (2, 4).
+  complex(wp), parameter :: planted_at(4) = [(0.5_wp, 0.5_wp), (2._wp, 0._wp), (0.5_wp, 0.5_wp), (2._wp, 0._wp)]
+  character(len=*), parameter :: planted_label(4) = [character(len=36) :: 'NaN in the held-out assembly', &
+    'NaN in a fitted assembly', 'infinity in the held-out assembly', 'infinity in a fitted assembly']
+  complex(wp) :: planted_value(4)
+  integer :: plant = 0
   integer :: powers(2,10), band, status(2), factorizations, n, k, i, columns, b
 
   SDIV = n_s; MDIV = 5
@@ -109,6 +116,16 @@ program test_qnm_block_sweep
   call quadratic_block_terms(vacuum_operator, terms, gap, status(1))
   write(*,'(A,I3,A,ES11.3)') 'SWEEP cubic matter block: status ', status(1), '  guard gap ', gap
   call assert_true('degree guard refuses a cubic operator', status(1) == NEUTRAL_DEGENERATE)
+  ! One non-finite entry in any of the four assemblies must fail the degree guard.
+  cubic = .false.
+  planted_value(1:2) = ieee_value(1._wp, ieee_quiet_nan)
+  planted_value(3:4) = ieee_value(1._wp, ieee_positive_inf)
+  do plant = 1, 4
+    call quadratic_block_terms(vacuum_operator, terms, gap, status(1))
+    write(*,'(A,A,A,I3,A,ES11.3)') 'SWEEP planted ', trim(planted_label(plant)), ': status ', status(1), '  guard gap ', gap
+    call assert_true('degree guard refuses '//trim(planted_label(plant)), status(1) == NEUTRAL_DEGENERATE)
+  end do
+  plant = 0
   call test_summary('qnm_block_sweep')
 
 contains
@@ -130,6 +147,9 @@ contains
     else
       call assemble_qnm_metric_band(grid, lambda, 2, 0._wp, powers, no_matrix, scale, no_band, operator_status, &
         block_first=first, blocks=operator_blocks)
+    end if
+    if (plant > 0 .and. operator_status == NEUTRAL_OK) then
+      if (lambda == planted_at(plant)) operator_blocks(size(operator_blocks)/2)%diagonal(1,1) = planted_value(plant)
     end if
   end subroutine vacuum_operator
 end program test_qnm_block_sweep

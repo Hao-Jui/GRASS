@@ -6,7 +6,7 @@ module axisymmetric_neutral_mod
     h_center, enthalpy_min, rho, gama, alpha, ww, enthalpy, omg, background_refinement
   use neutral_result_mod, only: projected_mode, NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE, &
     NEUTRAL_DEGENERATE
-  use toolkit_mod, only: interp
+  use toolkit_mod, only: interp, max_or_nan
   use regrid_mod, only: regrid_fields
   use lapack_interfaces_mod, only: dgesvd, dggev
   use JFNK_mod, only: apply_jacobian_fd, solve_gmres, pack_relaxation_fields, relaxation_vector_size
@@ -152,8 +152,6 @@ contains
     base_fields(:,:,4) = ww; base_fields(:,:,5) = enthalpy; base_fields(:,:,6) = omg
     call pack_relaxation_fields(base_fields, x(1:size(x)-1))
     x(size(x)) = r_e
-    own_workspace = .not. allocated(target_rho)
-    if (own_workspace) call allocate_workspace
     call evaluate_axisymmetric_equilibrium_residual(x, fx)
     result%background_residual = maxval(abs(fx))/maxval(abs(x(1:4*nb)))
     n_s = SDIV; n_mu = MDIV-1
@@ -222,7 +220,10 @@ contains
     call angular_momentum_guard()
     result%status = NEUTRAL_BAD_INPUT
     result%message = 'm=0 neutral: angular-momentum gradient vanishes or turns over off the axis'
-    if (result%gradient_minimum <= GRADIENT_TOL .or. result%cylindrical_minimum <= 0._wp) return
+    if (.not. (result%gradient_minimum > GRADIENT_TOL .and. result%cylindrical_minimum > 0._wp)) return
+    ! Allocated after the refusals above, which return without release().
+    own_workspace = .not. allocated(target_rho)
+    if (own_workspace) call allocate_workspace
 
     ! Columns: displacement trials, plus the uniform delta Omega column in the variants.
     nc = nt
@@ -261,7 +262,8 @@ contains
         end if
         call metric_operator(response(:,k), jv)
         true_residual = norm2(jv-rhs)/norm2(rhs)
-        result%metric_residual = max(result%metric_residual, true_residual)
+        ! NaN when the tangent refused the response.
+        result%metric_residual = max_or_nan([result%metric_residual, true_residual])
       end if
     end do
     call release()
@@ -615,8 +617,9 @@ contains
             rr = r_e*nodes(ii,jj)/(1._wp-nodes(ii,jj))
             call prepare_point_geometry(rr, result%mu(jj), node_jets(:,:,ii,jj), point)
             call scaled_angular_momentum_gradient(point, maps%j, maps%displacement(2,1:2), scaled, cylindrical)
-            result%gradient_minimum = min(result%gradient_minimum, scaled)
-            result%cylindrical_minimum = min(result%cylindrical_minimum, cylindrical)
+            ! min drops a NaN as max does: the minimum is minus the maximum of the negatives.
+            result%gradient_minimum = -max_or_nan([-result%gradient_minimum, -scaled])
+            result%cylindrical_minimum = -max_or_nan([-result%cylindrical_minimum, -cylindrical])
           end associate
         end do
       end do
@@ -693,11 +696,12 @@ contains
             fluid(7,2:3) = maps%h*(fj(1,2:3,ii,jj)+fq*maps%ell)
             call evaluate_axisymmetric_fluid_rows(point, background_of(maps), maps%cs2, (0._wp, 0._wp), hm, dhm, &
               fluid, rows, row_status)
-            if (row_status /= NEUTRAL_OK) cycle
+            ! A refused point is not skipped: its rows are NaN and fail both residuals.
             terms = abs(cx)+abs(matmul(maps%metric, dp))+abs(matmul(maps%fluid, u))
-            result%baryon_residual = max(result%baryon_residual, abs(real(rows(3),wp))/max(terms(1), tiny(1._wp)))
-            result%angular_momentum_residual = max(result%angular_momentum_residual, &
-              abs(real(rows(4),wp))/max(terms(2), tiny(1._wp)))
+            result%baryon_residual = max_or_nan([result%baryon_residual, &
+              abs(real(rows(3),wp))/max(terms(1), tiny(1._wp))])
+            result%angular_momentum_residual = max_or_nan([result%angular_momentum_residual, &
+              abs(real(rows(4),wp))/max(terms(2), tiny(1._wp))])
             if (ii > n_s) then
               surf_num = surf_num+wm(jj)*(fq+dot_product(xi(1:2,idx), maps%ell))**2
               surf_den = surf_den+wm(jj)*(fq**2+dot_product(xi(1:2,idx), maps%ell)**2)
@@ -728,7 +732,7 @@ contains
       end do
       result%continuity_residual = sqrt(sum_d(1))/max(sqrt(sum_e(1))+sqrt(sum_o(1))+sqrt(sum_f(1)), tiny(1._wp))
       result%euler_band_residual = sqrt(sum_d(2))/max(sqrt(sum_e(2))+sqrt(sum_o(2))+sqrt(sum_f(2)), tiny(1._wp))
-      result%euler_residual = max(result%baryon_residual, result%angular_momentum_residual)
+      result%euler_residual = max_or_nan([result%baryon_residual, result%angular_momentum_residual])
       result%surface_residual = sqrt(surf_num/max(surf_den, tiny(1._wp)))
       result%normalization_residual = 0._wp
     end subroutine physical_defects

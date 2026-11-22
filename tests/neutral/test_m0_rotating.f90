@@ -339,16 +339,18 @@ contains
     call refusal('non-finite background', nonfinite=.true.)
     call refusal('lost branch', overlap=.true.)
     call refusal('metric response does not converge', linear=.true.)
+    call refusal('angular-momentum gradient 0/0', no_momentum=.true.)
     call load_state(x0); r_ratio = 1._wp; call rotation_solver
     call refusal('nonrotating background')
     r_ratio = variant_axis
     call load_state(seed); call rotation_solver
   end subroutine check_refusals
 
-  subroutine refusal(label, theory, law, transition, nonfinite, overlap, linear)
+  subroutine refusal(label, theory, law, transition, nonfinite, overlap, linear, no_momentum)
     character(len=*), intent(in) :: label
-    logical, intent(in), optional :: theory, law, transition, nonfinite, overlap, linear
-    real(wp) :: saved, tolerance, threshold, polar_reference(size(reference))
+    logical, intent(in), optional :: theory, law, transition, nonfinite, overlap, linear, no_momentum
+    real(wp) :: saved, tolerance, threshold, polar_reference(size(reference)), saved_omega
+    real(wp), allocatable :: saved_ww(:,:)
     tolerance = linear_tol; threshold = min_overlap
     if (present(theory)) active_theory = THEORY_ST
     if (present(law)) solver_type = 'const_j'
@@ -357,6 +359,11 @@ contains
     if (present(nonfinite)) enthalpy(5,5) = ieee_value(1._wp, ieee_quiet_nan)
     if (present(overlap)) threshold = 0.99_wp
     if (present(linear)) tolerance = 1.e-30_wp
+    saved_omega = Omega_e; saved_ww = ww
+    if (present(no_momentum)) then
+      ! Admitted finite inputs (Omega > 0 denormal, no dragging) with j = 0, so the gradient guard reads 0/0.
+      Omega_e = tiny(1._wp)*epsilon(1._wp); ww = 0._wp
+    end if
     if (present(overlap)) then
       ! Reference = one polar displacement trial: no candidate overlaps it at 0.99.
       polar_reference = 0._wp
@@ -366,7 +373,7 @@ contains
       call solve_axisymmetric_neutral(j_trial, k_trial, fd_eps, tolerance, reference, threshold, res)
     end if
     active_theory = THEORY_GR; solver_type = 'uniform'; eos_file = equation_of_state; n_PT = 0
-    enthalpy(5,5) = saved
+    enthalpy(5,5) = saved; Omega_e = saved_omega; ww = saved_ww
     write(*,'(A,A,A,2I3,2A)') 'ROTATING_REFUSAL ', label, ' status ', res%status, res%mode%status, '; ', &
       trim(res%message)
     if (present(linear) .and. allocated(res%ritz)) write(*,'(A,*(ES11.3))') '  Ritz magnitudes: ', res%ritz

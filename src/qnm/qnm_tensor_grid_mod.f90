@@ -1,6 +1,7 @@
 module qnm_tensor_grid_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use precision_mod, only: wp
+  use toolkit_mod, only: max_or_nan
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry
   use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, block_row
@@ -579,7 +580,7 @@ contains
   ! Coefficient form A(lambda) = terms(:,0) + lambda terms(:,1) + lambda^2 terms(:,2) of the block operator that
   ! assemble(lambda) writes, from assemblies at lambda = 1, -1, 2 (exact Lagrange combination). Degree guard: a fourth
   ! assembly at lambda = (1+i)/2 must agree with the form to gap <= 1e-12 of its largest entry (max-entry measure),
-  ! otherwise NEUTRAL_DEGENERATE: the operator is not quadratic in lambda.
+  ! otherwise NEUTRAL_DEGENERATE: the operator is not quadratic in lambda, or an entry of it is not finite.
   subroutine quadratic_block_terms(assemble, terms, gap, status)
     interface
       subroutine assemble(lambda, blocks, status)
@@ -629,14 +630,14 @@ contains
     call quadratic_block_value(terms, held_out, form)
     difference = 0._wp; largest = 0._wp
     do b = 1, nb
-      difference = max(difference, maxval(abs(form(b)%diagonal-blocks(b)%diagonal)))
+      difference = max_or_nan([difference, abs(form(b)%diagonal-blocks(b)%diagonal)])
       largest = max(largest, maxval(abs(blocks(b)%diagonal)))
       if (b > 1) then
-        difference = max(difference, maxval(abs(form(b)%lower-blocks(b)%lower)))
+        difference = max_or_nan([difference, abs(form(b)%lower-blocks(b)%lower)])
         largest = max(largest, maxval(abs(blocks(b)%lower)))
       end if
       if (b < nb) then
-        difference = max(difference, maxval(abs(form(b)%upper-blocks(b)%upper)))
+        difference = max_or_nan([difference, abs(form(b)%upper-blocks(b)%upper)])
         largest = max(largest, maxval(abs(blocks(b)%upper)))
       end if
     end do

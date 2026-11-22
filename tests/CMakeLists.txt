@@ -216,6 +216,29 @@ set_tests_properties(test_m0_rotating PROPERTIES FIXTURES_REQUIRED "NeutralEOS;O
   RUN_SERIAL TRUE TIMEOUT 600
   PASS_REGULAR_EXPRESSION "m0_rotating: [0-9]+ passed, 0 failed"
   ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+# The rotating m=0 solve with a planted non-finite row, point or tangent must refuse (plant_neutral_nan.cmake).
+set(planted_neutral "${CMAKE_CURRENT_BINARY_DIR}/axisymmetric_neutral_planted.f90")
+set(neutral_source "${CMAKE_SOURCE_DIR}/src/neutral/axisymmetric/axisymmetric_neutral_mod.f90")
+set(plant_script "${CMAKE_CURRENT_SOURCE_DIR}/neutral/plant_neutral_nan.cmake")
+add_custom_command(OUTPUT "${planted_neutral}"
+  COMMAND ${CMAKE_COMMAND} "-DSOURCE=${neutral_source}" "-DOUTPUT=${planted_neutral}" -P "${plant_script}"
+  DEPENDS "${neutral_source}" "${plant_script}" VERBATIM)
+add_executable(test_m0_rotating_planted "${planted_neutral}" neutral/test_m0_rotating.f90)
+set_target_properties(test_m0_rotating_planted PROPERTIES
+  Fortran_MODULE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/planted_mod")
+# Its own module directory hides the one of test_utils: name it, behind the CI library's.
+target_include_directories(test_m0_rotating_planted PRIVATE
+  "${CMAKE_BINARY_DIR}/ci_mod" "${CMAKE_Fortran_MODULE_DIRECTORY}")
+target_link_libraries(test_m0_rotating_planted test_utils grass_ci_lib)
+foreach(plant baryon delta_j refused tangent)
+  add_test(NAME test_m0_rotating_nan_${plant}
+    COMMAND test_m0_rotating_planted ${CMAKE_SOURCE_DIR}/tests/neutral/m0_rotating.nml ${plant}
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(test_m0_rotating_nan_${plant} PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
+    RUN_SERIAL TRUE TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ROTATING_FAILURE status +4 +[0-9]+ m=0 neutral: non-finite residual or defect"
+    ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+endforeach()
 add_test(NAME test_neutral_dispatch
   COMMAND bash ${CMAKE_SOURCE_DIR}/tests/neutral/test_neutral_dispatch.sh
     $<TARGET_FILE:test_neutral_dispatch>)

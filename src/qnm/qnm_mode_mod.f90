@@ -7,6 +7,7 @@ module qnm_mode_mod
   use lapack_interfaces_mod, only: dgesvd, zggev, zgesvd, zgeev, zgetrf, zgetrs
   use cheb_mod, only: cheb_coeffs_dct1
   use spectral_hub_mod, only: chebyshev_lobatto_points
+  use toolkit_mod, only: max_or_nan
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry
   use perturbation_grid_mod, only: angular_derivative_matrices, field_jets
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
@@ -1508,8 +1509,10 @@ contains
                   samples_x(:,:,j))**2))/scale
               end if
               near = survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega_x(j)))
-              where (real(omega_x(j), wp) >= window_limits(1,:)-near .and. real(omega_x(j), wp) <= window_limits(2,:)+near) &
-                held_out = max(held_out, error)
+              do k = 1, windows
+                if (real(omega_x(j), wp) >= window_limits(1,k)-near .and. real(omega_x(j), wp) <= window_limits(2,k)+near) &
+                  held_out(k) = max_or_nan([held_out(k), error])
+              end do
             end do
             disagreement = 0._wp
             do k = 1, windows
@@ -1521,9 +1524,9 @@ contains
                   if (j > d .or. mod(j, d/2) == 0 .or. ((mod(j, d/3) == 0) .eqv. (window_level(k) == 1))) cycle
                   node = centres(k)+halves(k)*(2._wp*x_coarse(d+1-j)-1._wp)
                 end if
-                disagreement(k) = max(disagreement(k), sqrt(sum(abs(barycentric_matrix_value(values_a, nodes_a, &
+                disagreement(k) = max_or_nan([disagreement(k), sqrt(sum(abs(barycentric_matrix_value(values_a, nodes_a, &
                   weights_a, (node-info%centre)/info%half)-barycentric_matrix_value(values_b, nodes_b, weights_b, &
-                  (node-info%centre)/info%half))**2))/scale)
+                  (node-info%centre)/info%half))**2))/scale])
               end do
             end do
             info%model = values_a; info%support = nodes_a; info%weights = weights_a
@@ -1537,7 +1540,7 @@ contains
             call polish_all()
             roots_b = candidates
             do k = 1, windows
-              flagged(k) = max(held_out(k), disagreement(k)) > survey%settings%rational_held_out .or. .not. &
+              flagged(k) = .not. (max_or_nan([held_out(k), disagreement(k)]) <= survey%settings%rational_held_out) .or. .not. &
                 roots_match(pack(roots_a, window_index(roots_a, band(1), band(2), windows) == k), &
                 pack(roots_b, window_index(roots_b, band(1), band(2), windows) == k), match_radius)
             end do
@@ -2293,6 +2296,11 @@ contains
           best_support = support; best_weights = weights; best_residuals = residuals
         end if
       end if
+      ! The barycentric value can be 0/0 at a sample. That is no admissible fit, not a fit without that sample.
+      if (.not. confluent .and. .not. all(ieee_is_finite(residuals))) then
+        status = NEUTRAL_DEGENERATE
+        return
+      end if
       if (m > 0 .and. (maxval(residuals) <= tolerance .or. m >= limit)) exit
       if (confluent .and. m == 0) then
         support = [maxloc(t, dim=1), minloc(t, dim=1)]
@@ -2538,11 +2546,11 @@ contains
           metric_gradient, status)
         if (status /= NEUTRAL_OK) return
         scale = sqrt(abs([point%g(1,1), point%g(2,2), point%g(3,3), point%g(4,4)]))
-        c_max = max(c_max, abs(chi)*norm2(abs(lorenz/scale)))
+        c_max = max_or_nan([c_max, abs(chi)*norm2(abs(lorenz/scale))])
         do c = 1, 4
           do b = 1, 4
             do a = 1, 4
-              g_max = max(g_max, abs(chi*metric_gradient(a,b,c))/(scale(a)*scale(b)*scale(c)))
+              g_max = max_or_nan([g_max, abs(chi*metric_gradient(a,b,c))/(scale(a)*scale(b)*scale(c))])
             end do
           end do
         end do

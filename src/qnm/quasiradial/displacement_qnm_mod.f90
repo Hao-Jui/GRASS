@@ -9,7 +9,7 @@ module displacement_qnm_mod
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_LINEAR_FAILURE
   use lapack_interfaces_mod, only: zgemm
-  use toolkit_mod, only: interp, interp_stencil, n_order
+  use toolkit_mod, only: interp, interp_stencil, n_order, max_or_nan
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
     angular_derivative_matrices, solve_block_system, subtract_block_product, block_row, block_sample_factor, &
@@ -1044,7 +1044,8 @@ contains
           call complex_displacement_point(xi_mode, h, energy_field(i,j), momentum_field(:,i,j), row_status, &
             rotation_field(i,j), node_rows)
           if (row_status /= NEUTRAL_OK) return
-          if (present(local_rows)) local_rows = max(local_rows, node_rows)
+          if (present(local_rows)) local_rows = [max_or_nan([local_rows(1), node_rows(1)]), &
+            max_or_nan([local_rows(2), node_rows(2)])]
         end do
       end do
       call angular_derivative_matrices(setup%grid, 0, 0, Dt0, Dtt0, Dt, Dtt)
@@ -1105,7 +1106,7 @@ contains
       energy_mode = e_part(1)+ii*e_part(2)
       momentum_mode = m_part(:,1)+ii*m_part(:,2)
       rotation_mode = d_part(1)+ii*d_part(2)
-      node_rows = maxval(residuals, dim=2)
+      node_rows = [max_or_nan(residuals(1,:)), max_or_nan(residuals(2,:))]
     end subroutine complex_displacement_point
   end subroutine evaluate_displacement_qnm
 

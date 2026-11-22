@@ -9,6 +9,7 @@ program test_qnm_tensor_grid
     solve_band_system
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
     helicity_components, qnm_node_block, qnm_unknown_index, assemble_qnm_metric_band, HELICITY_Z_INDICES
+  use qnm_mode_mod, only: classify_qnm_root
   use lapack_interfaces_mod, only: dgbmv
   use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
@@ -94,6 +95,7 @@ program test_qnm_tensor_grid
     call solve_case(201, 4, omega_main, rcond, solve_error)
     call solve_case(201, 4, omega_damped, rcond, solve_error)
   end if
+  call classifier_overflow()
   call test_summary('qnm_tensor_grid')
 
 contains
@@ -109,6 +111,26 @@ contains
     r_e = 1._wp
     call prepare_qnm_grid(n_s, n_mu, grid)
   end subroutine setup_flat
+
+  ! exp(-lambda r_*) overflows on the outer nodes at Im omega = 4 (r_* to 195): those nodes make the Lorenz
+  ! ratio non-finite, they do not drop out of its maxima. At omega_main the ratio stays finite.
+  subroutine classifier_overflow()
+    complex(wp), parameter :: omega_overflow = (0.9_wp, 4._wp)
+    type(qnm_grid) :: grid
+    complex(wp), allocatable :: solution(:)
+    real(wp) :: lorenz(2), tt
+    integer :: powers(2,10), status(2), i
+
+    call setup_flat(201, 4, grid)
+    call helicity_powers(2, 1, powers)
+    solution = [(cmplx(sin(0.011_wp*i), cos(0.007_wp*i), wp), &
+      i = 1, qnm_unknown_index(4, powers, 10, 201, 4))]
+    call classify_qnm_root(grid, powers, ii*omega_main, 2, 0._wp, solution, lorenz(1), tt, status(1))
+    call classify_qnm_root(grid, powers, ii*omega_overflow, 2, 0._wp, solution, lorenz(2), tt, status(2))
+    write(*,'(A,2I3,2ES12.4)') 'CLASSIFIER finite, overflowing: status, Lorenz ratio ', status, lorenz
+    call assert_true('classifier ratio finite without overflow', status(1) == NEUTRAL_OK .and. ieee_is_finite(lorenz(1)))
+    call assert_true('classifier ratio non-finite with overflowing nodes', .not. ieee_is_finite(lorenz(2)))
+  end subroutine classifier_overflow
 
   ! Flat background, h = 2 grad grad chi with chi = exp(lambda t) R(omega r) Y_2m: E of the outgoing
   ! (r > r_e/4), incoming (WV2, r > r_e/4) and regular (r < r_e/4 and centre rows) vectors.

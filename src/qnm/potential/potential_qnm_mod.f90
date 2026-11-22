@@ -5,7 +5,7 @@ module potential_qnm_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_BRANCH_LOST
-  use toolkit_mod, only: interp_stencil, n_order
+  use toolkit_mod, only: interp_stencil, n_order, max_or_nan
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, &
     solve_block_system, block_row, block_sample_factor, surface_density_moments, perturbation_radial_nodes, &
@@ -359,9 +359,9 @@ contains
       check%factorizations = check%factorizations+count
       if (check%status /= NEUTRAL_OK) return
       scale = max(sqrt(sum(abs(pencil)**2)), sqrt(sum(abs(opposite)**2)), tiny(1._wp))
-      check%pencil_gap = max(check%pencil_gap, sqrt(sum(abs(opposite+conjg(pencil))**2))/scale)
+      check%pencil_gap = max_or_nan([check%pencil_gap, sqrt(sum(abs(opposite+conjg(pencil))**2))/scale])
     end do
-    if (.not. (max(check%gram_gap, check%pencil_gap) <= 1.e-12_wp)) check%status = NEUTRAL_DEGENERATE
+    if (.not. (max_or_nan([check%gram_gap, check%pencil_gap]) <= 1.e-12_wp)) check%status = NEUTRAL_DEGENERATE
   end subroutine check_potential_pencil_reflection
 
   subroutine prepare_potential_survey_trial(state, orders, gram, gram_condition, status, trial_slot, trial_count)
@@ -1178,7 +1178,7 @@ contains
         lagrangian_max = 0._wp; potential_max = 0._wp
         do j = 1, n_mu
           do i = 1, n_s
-            lagrangian_max = max(lagrangian_max, abs(sum(lagrangian(i,j,:)*ratio_weights)))
+            lagrangian_max = max_or_nan([lagrangian_max, abs(sum(lagrangian(i,j,:)*ratio_weights))])
             potential_max = max(potential_max, abs(sum(potential(i,j,:)*ratio_weights)))
           end do
         end do
@@ -1527,8 +1527,8 @@ contains
           matter_terms(:,:,:,1) = matter(:,:,1:3)
           rhs_terms(:,:,1) = sources
         else
-          gap = max(gap, maxval(abs(matter(:,:,1:3)-matter_terms(:,:,:,1)))/max(scale(1), tiny(1._wp)), &
-            maxval(abs(sources-rhs_terms(:,:,1)))/max(scale(2), tiny(1._wp)))
+          gap = max_or_nan([gap, abs(matter(:,:,1:3)-matter_terms(:,:,:,1))/max(scale(1), tiny(1._wp)), &
+            abs(sources-rhs_terms(:,:,1))/max(scale(2), tiny(1._wp))])
         end if
       end do
     end subroutine source_node
@@ -1600,7 +1600,7 @@ contains
       setup%weak_terms(:,:,1,i,j) = poly(:,:,1)-slope*lambdas(1)
       setup%weak_terms(:,:,2,i,j) = slope
       setup%weak_terms(:,:,3:2+np,i,j) = residues(:,:,1:np)
-      gap = max(gap, maxval(abs(poly(:,:,1)+slope*(lambdas(3)-lambdas(1))-poly(:,:,3)))/max(scale(1), tiny(1._wp)))
+      gap = max_or_nan([gap, abs(poly(:,:,1)+slope*(lambdas(3)-lambdas(1))-poly(:,:,3))/max(scale(1), tiny(1._wp))])
     end subroutine quadrature_node
 
     ! Metric jets (t = 1..3, second jets dropped as in the pointwise quadrature) and gradients of the unit u jets.

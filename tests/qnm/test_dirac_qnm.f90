@@ -96,7 +96,7 @@ program test_dirac_qnm
       if (mode <= 1) call assert_true('pinned F and H1', abs(frequency/references(mode+1)-1._wp) <= pin_bar)
     end do
     if (empty_band(2) > empty_band(1)) then
-      call assert_true('no root in the empty band', &
+      call assert_true('no root in the empty band', all(ieee_is_finite([real(omega,wp), aimag(omega)])) .and. &
         .not. any(real(omega,wp) >= empty_band(1) .and. real(omega,wp) <= empty_band(2)))
     end if
 

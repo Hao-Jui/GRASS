@@ -98,6 +98,11 @@ program test_stationary_metric
   call assert_true('zero fluid sound speed refused',status==NEUTRAL_BAD_INPUT)
   call prepare_stationary_point(r,mu,potentials,Omega,3,0.02_wp,0.001_wp,-0.1_wp,point,status)
   call assert_true('negative sound speed refused',status==NEUTRAL_BAD_INPUT)
+  ! Finite potentials whose geometry overflows give a partly NaN Euler matrix, which maxval would not see.
+  potentials(3,1)=400._wp
+  call prepare_stationary_point(0.6_wp,0.3_wp,potentials,Omega,3,0.02_wp,0.001_wp,0.1_wp,point,status)
+  call assert_true('overflowed Euler matrix refused',status/=NEUTRAL_OK)
+  potentials=0._wp
   call prepare_stationary_point(r,mu,potentials,Omega,3,0.02_wp,0.001_wp,0.1_wp,point,status)
   call stationary_response(point,4,zero(1:3),zero,zero,equations,velocity,huu,tr,status)
   call assert_true('mismatched Fourier mode refused',status==NEUTRAL_BAD_INPUT)

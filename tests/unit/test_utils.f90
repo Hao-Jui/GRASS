@@ -1,5 +1,6 @@
 module test_utils
   use precision_mod, only: wp
+  use toolkit_mod, only: max_or_nan
   implicit none
   integer :: n_pass = 0, n_fail = 0
 contains
@@ -34,17 +35,6 @@ contains
       n_pass = n_pass + 1
     end if
   end subroutine
-  ! For every maximum a check judges: max and maxval drop a NaN at run time. This returns NaN, which fails an upper
-  ! and a lower bar alike, unless all values are finite and there is at least one. Flatten with [ ].
-  pure real(wp) function max_or_nan(values)
-    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
-    real(wp), intent(in) :: values(:)
-    if (size(values) > 0 .and. all(ieee_is_finite(values))) then
-      max_or_nan = maxval(values)
-    else
-      max_or_nan = ieee_value(max_or_nan, ieee_quiet_nan)
-    end if
-  end function
   subroutine assert_true(label, condition)
     character(*), intent(in) :: label
     logical, intent(in) :: condition

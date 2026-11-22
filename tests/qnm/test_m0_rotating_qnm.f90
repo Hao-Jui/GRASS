@@ -16,7 +16,8 @@ program test_m0_rotating_qnm
   use rotation_solver_mod, only: rotation_solver
   use neutral_result_mod, only: NEUTRAL_OK
   use displacement_qnm_mod, only: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, &
-    evaluate_displacement_qnm, solve_displacement_qnm
+    evaluate_displacement_qnm, solve_displacement_qnm, displacement_point, displacement_grid_point
+  use stationary_metric_mod, only: stationary_point
   use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
   integer, parameter :: N_DELTAS = 3
@@ -106,6 +107,7 @@ program test_m0_rotating_qnm
   write(*,'(A,2ES11.3,A,ES11.3)') 'RQNM_CHECK4 rows 3, 4 after the local solve (term-scaled) ', result%local_rows, &
     '  global baryon ratio ', result%baryon_ratio
   call assert_true('rows 3 and 4 hold pointwise', max_or_nan(result%local_rows) <= local_bar)
+  call overflowing_rows()
   call assert_true('reduced-system residual', result%reduced_residual <= residual_bar)
   call radiation()
   call cpu_time(t1)
@@ -195,6 +197,42 @@ contains
       write(*,'(A)') 'RQNM_CHECK5 below three times the nonrotating floor: sign reported, not barred'
     end if
   end subroutine radiation
+
+  ! A node whose row 4 overflows after the local solve must leave local_rows non-finite. The inputs stay finite, so
+  ! the node is not refused: its trial carries only the eigenvector's unit component and its local inverse sends
+  ! row 3 = 2 to delta Omega = 0.95 huge. Cowling, where the grid nodes feed only the Euler and row diagnostics.
+  subroutine overflowing_rows()
+    type(displacement_qnm_setup) :: planted
+    type(stationary_point) :: point
+    complex(wp), allocatable :: coefficients(:)
+    complex(wp), parameter :: no_h(4,4) = (0._wp, 0._wp)
+    complex(wp) :: value
+    real(wp) :: rows(2), defects(2), xi(4)
+    integer :: i, j, peak, status
+    planted = setup
+    call evaluate_displacement_qnm(planted, omega_rotating, value, status, cowling=.true., coefficients=coefficients)
+    call assert_true('Cowling eigenvector at the rotating root', status == NEUTRAL_OK)
+    if (status /= NEUTRAL_OK) return
+    peak = maxloc(abs(coefficients), dim=1)
+    j = 1
+    i = count(planted%fluid(:,j))/2
+    xi = [2._wp/planted%maps(i,j)%displacement(1,1), 0._wp, 0._wp, 0._wp]
+    planted%xi(:,i,j,:) = 0._wp
+    planted%xi(:,i,j,peak) = xi
+    planted%maps(i,j)%inverse = 0._wp
+    planted%maps(i,j)%inverse(3,1) = -0.475_wp*huge(1._wp)
+    call displacement_grid_point(planted, i, j, point)
+    call displacement_point(point, planted%maps(i,j), (0._wp, 1._wp)*omega_rotating, &
+      xi*real(coefficients(peak), wp), no_h, status, row_defects=defects)
+    call assert_true('planted node: unit component, status OK, row 4 overflows', planted%fluid(i,j) .and. &
+      abs(coefficients(peak)-1._wp) <= 4._wp*epsilon(1._wp) .and. status == NEUTRAL_OK .and. &
+      .not. all(ieee_is_finite(defects)))
+    call evaluate_displacement_qnm(planted, omega_rotating, value, status, cowling=.true., local_rows=rows)
+    write(*,'(A,2I5,2(A,2ES11.3),A,I0)') 'RQNM_OVERFLOW node', i, j, '  row defects ', defects, '  local_rows ', &
+      rows, '  status ', status
+    call assert_true('an overflowing node leaves local_rows non-finite', status == NEUTRAL_OK .and. &
+      .not. all(ieee_is_finite(rows)))
+  end subroutine overflowing_rows
 
   ! lambda = 0, differential rotation, non-GR theory, non-finite background, the l-sector subset with rotation and
   ! a rotating Omega on an unflattened background, each refused without a finite value.
