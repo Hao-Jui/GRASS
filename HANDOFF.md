@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-21 — IL surface package identities W3, W4 (dispatcher run): pass; mu_k primitives lose digits above the cutoffs
+
+- [M] `wolfram_run.sh -m 4 wolfram/egal_il_surface_moments.wl W3|W4` in `GRASS.wt/il_wolfram` (1b9781e): 2 s + 12 s,
+  peak 196 MiB. Not yet in dev (harvested with the IL D2 landing).
+- W3 (tail-polytrope w_1, w_2 closed forms and surface limits): all True, wrong-exponent control True.
+- W4: kernel W(delta) rational and equal to the Fortran construction, moments exact for degree 0-8 and not 9; corrected
+  moments R_i on the coded support exact for m = 0, 1 and O(h^3) for m = 2; residual outside the support 1e-8..1e-12 with
+  h-halving ratios 400-14000 (smooth high-order part); control True.
+- Finding: mu_k exact transcriptions of both branches equal 2F1, but the machine-precision primitives branch misses the
+  1e-14 bar just above each cutoff: internal moments worst 1.14e-14 (f = 0.251, Q = 4, k = 2), returned mu_k worst
+  6.7e-12 (f = 0.501, Q = 2.25, k = 7), cancellation in the primitives form (`perturbation_grid_mod.f90:460,485` in
+  the package tree). Not fixed. Effect on roots: assumption, unmeasured (tail-part weights only; expected far below the
+  1e-4 % discretisation level). Reopen if an IL pin or root comparison needs better than 1e-10 relative.
+
 ## 2026-11-21 — Dispatched (owner: "Fund both"; "R2 stage-II redesign to astra"): rotating Dirac L1 stage I and R2 design
 
 - L1 stage I: Codex sol high, `GRASS.wt/rd_stage1` at 1e13ffd, brief `brief_rotdirac_stage1_sol_20261121.md`. In-place
