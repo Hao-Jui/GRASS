@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-22 — Correction: `mod_aks` is not an axial solver; the GRASS d02pcf fix is unsafe to copy alone
+
+- OscillationTub `mod_aks.f90:198` is the exterior (Zerilli) integration inside every nonradial `func` call, so its
+  d02pcf copy sits under every f, p and g reference, not "radial and axial solvers".
+- [M] Its fix is `1d32cd3` (detached `OscillationTub.wt/d02pcf_nan`, not on main): GRASS 38da782 plus a caller edit,
+  flag 8 in `cql` returns NaN to the root searches. With 38da782 alone four archived runs that succeed abort,
+  including the source of the DD2 p1 / p2 references. With both, 47 replayed cases are identical (186 of 186 files),
+  the GRASS N1, SLy_SRq and MPA1_SRq references among them.
+- Rollback: revert the commit that adds this entry (docs only).
 ## 2026-11-22 — Identities D1-D4 pass: the ten-row second-order stage II is well posed at symbol level (design only)
 
 - [M] `wolfram/egal_rotating_dirac.wl` D1-D4 (Codex sol xhigh, dispatcher run, no suite lock by the owner's
@@ -47,7 +56,7 @@
   84-model sweep (also with the inertia patch ec48f5d) identical, none relied on the NaN pass-through.
   `moment_inertia` fed NaN energy or radius now exits 1.
 - Found, since fixed by 42e75da: `assert_near` / `assert_rel_near` pass a NaN (182 calls in 19 test files, corrected from 190 in 21). Still open: OscillationTub's copy of
-  the integrator has the same dead guard under its radial and axial solvers.
+  the integrator has the same dead guard under its radial and nonradial (f, p, g) solvers (corrected: not axial).
 - Not verified: sanitizers, Linux, full ctest, MR sequences. Rollback: revert the commit that adds this entry.
 ## 2026-11-22 — NaN-blind test fixes landed on local dev (owner "Land on dev"); not pushed
 
