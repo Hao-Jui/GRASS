@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-21 — Green split probe: native split confirmed second order on every route; directional cubic fails at the centre for gama / omega (not landed)
+
+- Record `records/core/green_split_probe.md` (+ patch, TSV, `wolfram/green_split_probe.wls`), lane commit `bc3091d`
+  in `GRASS.wt/green_split` (worktree kept for a second attempt). Synthetic nested grids SMAX 0.875, MDIV 41.
+- [M] Kernel self-convergence 65/129/257/513: native 1.999-2.000 on all five routes (the mid-cell split inference is
+  confirmed). Directional cubic: rho mode 0 4.41 / 4.30, rho mode 1 3.98 / 4.02, Bessel 4.00 / 4.02 and 3.86 / 3.95,
+  gama mode 1 3.16 / 3.08, omega mode 1 2.32 / 2.17 (peaks at node 2). Gaussian monopole exact error at 513:
+  1.43e-6 -> 3.52e-10.
+- Cause (Wolfram-checked): the two shifted centre panels (allowed by my acceptance answer) leave an h^5 quartic
+  defect, multiplied by the singular inner evaluation factor h^-2 (gama) / h^-3 (omega) -> h^3 / h^2. At high
+  modes the shifted panels carry 437-1770x the output at node 2 (cancellation).
+- [M] Archived rotating SDIV 97 replay, new vs native: 24/42 columns differ > 1 % by column norm; largest omega
+  n = 10 (1.24 at node 2); modes >= 4 differ 13-98 % near s = 0.46-0.49 (just inside the surface). The bar compared
+  against native, not truth, so it does not say which scheme is more accurate there.
+- [M] Spherical rho monopole out(1) - out(2) at 97: native 0 (the duplication), new +9.79e-5 (N1) / +1.49e-4 (SLy).
+- S2 / S3 gated off; the queued Jacobi fit (condition: S1 passes) is HELD for the owner.
+- Proposed second attempt (not funded): centre panels in the regular form S = r^l g(r^2) with the kernel-specific
+  weight t^(l+d/2-1) (owner's beta), g interpolated in t, so no raw-sample amplification; replay judged against the
+  SDIV 1601 archived output restricted to 97 (native vs new error), not new vs native.
+
 ## 2026-11-21 — Assessment: decouple background accuracy from the perturbation grid (owner: no surface fitting now; keep the surface moments)
 
 - Code facts: perturbation radial nodes ARE the first n_s equilibrium nodes (`s = s_gp(:n_s)`,
@@ -31,8 +51,12 @@
 
 - Owner proposal: Jacobi radial basis with built-in centre regularity plus analytic Green moments instead of plain
   Chebyshev-Lobatto. Assessment: worth it for the CENTRE domain only. A multipole-l source regular at r = 0 has the
-  form r^l g(r^2); expanding g in P_n^(a, l+1/2)(2 r^2/R*^2 - 1) makes the kernel weight r'^(2l+2) dr' the Jacobi weight,
-  so inner and outer moments are closed-form indefinite integrals (banded maps between Jacobi families), parity halves
+  form r^l g(r^2). CORRECTED (owner): with G_{l,d}[S] = r^(-l-d+2) int_0^r r'^(l+d-1) S + r^l int_r^inf r'^(1-l) S, the
+  inner weight in t = r^2/R*^2 is t^(l+d/2-1) dt, so g expands in P_k^(a, beta)(2t - 1) with beta = l + d/2 - 1,
+  kernel-specific: rho d = 3, l = 2n, beta = 2n + 1/2; gama d = 4, l = 2n - 2, beta = 2n - 1; omega d = 5,
+  l = 2n - 2, beta = 2n - 1/2 (matches the code kernels with s_pwr = 1 and src = r^2 S,
+  `spin_integration_mod.f90:304,318,355,357`, `spin_workspace_mod.f90:76-80`; earlier text used the d = 3 weight for all).
+  Then inner and outer moments are closed-form indefinite integrals (banded maps between Jacobi families), parity halves
   the degree, and the outer integrand r'^(1-l) S needs no division by r^(l-1), which plain Chebyshev needs for
   l up to 20 (LMAX = 10). The Bessel (massive-scalar) kernel is not power-law and gets no closed form.
 - Limits: the basis is in r, not s (own centre-domain map); exterior and the surface shell still need their own bases

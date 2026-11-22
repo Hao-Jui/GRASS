@@ -1,0 +1,22 @@
+$HistoryLength = 0;
+Clear[x, s, t, h, extent];
+cardinals = Table[Times @@ Table[If[j == i, 1, (x-j)/(i-j)], {j,0,3}], {i,0,3}];
+weights = Table[Integrate[cardinals, {x, cell, cell+1}], {cell,0,2}];
+checks = {weights === {{9,19,-5,1},{-1,13,13,-1},{1,-5,19,9}}/24};
+quarticDefects = Table[weights[[cell+1]].(Range[0,3]^4) - Integrate[x^4, {x,cell,cell+1}], {cell,0,2}];
+AppendTo[checks, quarticDefects[[1]] === 19/30 && quarticDefects[[2]] === -11/30];
+AppendTo[checks, quarticDefects[[1]] - Total[quarticDefects[[;;2]]]/32 === 5/8];
+radius = s/(1-s);
+gamaInner = radius^3 Exp[-radius^2]/(1-s)^2;
+omegaInner = radius^4 Exp[-radius^2]/(1-s)^2;
+AppendTo[checks, Normal@Series[gamaInner,{s,0,4}] === s^3 + 5 s^4];
+AppendTo[checks, Normal@Series[omegaInner,{s,0,4}] === s^4];
+(* Adapt the rho monopole check in the audit's radial_error_probe.wls to the Gaussian. *)
+left = Sqrt[Pi] Erf[t]/4 - t Exp[-t^2]/2;
+right = (Exp[-t^2]-Exp[-extent^2])/2;
+exact = Sqrt[Pi] Erf[t]/(4 t) - Exp[-extent^2]/2;
+AppendTo[checks, FullSimplify[D[left,t] == t^2 Exp[-t^2] && D[right,t] == -t Exp[-t^2]]];
+AppendTo[checks, Together[left/t + right - exact] === 0];
+AppendTo[checks, Together[Limit[exact,t->0] - (1-Exp[-extent^2])/2] === 0];
+Print["GREEN_SPLIT_SYMBOLIC ", checks, " quartic defects ", quarticDefects];
+Exit[If[And@@checks,0,1]];
