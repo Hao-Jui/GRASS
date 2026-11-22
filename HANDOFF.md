@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-21 — Rotating Dirac identities, batch 1 (dispatcher run): W1, W3 pass; W2 passes in the spherical limit; W10 two checks False (diagnosis running)
+
+- [M] `wolfram/rotating_dirac/run.zsh batch1` in `GRASS.wt/rd_wolfram` under `wolfram_run.sh` (15 min / 4 GiB each): 174 s,
+  peak 456 MiB, no kernel left.
+- W1 (stage I independent of lambda; R_H, R_L, R_phi free of b; R_K, R_theta free of w): 16/16 True, control True.
+- W2: spherical limit reduces exactly to the landed Omega = 0 rows (all True); the general c column of R_phi at
+  omega = 0 is nonzero with a rotating fluid (False; the predicted -8 pi matter witness True) and zero for static
+  matter (True): the design's general-column claim holds only for Omega_fluid = 0.
+- W3 (kappa removing second derivatives of b_r; block-triangular principal symbols): all True, kappa = 2/3 control
+  fails as expected.
+- W10: symbol, determinant and meridional condition True; `positive_covector_norm` False and its control False —
+  harness or genuine, being diagnosed; batch 2 (W4-W9) being written.
+
 ## 2026-11-21 — Owner ruling: rotating m = 0 Dirac route keeps ALL band roots (Option B)
 
 - `solution_properties` for rotating stars will report every band root with stage II applied (design est. 110-140 s at
