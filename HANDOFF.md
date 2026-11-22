@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-22 — Massive-scalar harmonic weight fixed: 2n+1 -> 4n+1 (owner "Yes, fix it")
+
+- Cause: `src/theory/spin_workspace_mod.f90:91` weighted the even Legendre reconstruction of the massive (Yukawa)
+  scalar by 2n+1. The projection is the half-range integral of S P_2n (`spin_integration_mod.f90:231`) and the tables
+  are spherical Bessel of order 2n (`toolkit_mod.f90:667`), so the weight is 2l+1 with l = 2n, i.e. 4n+1. n = 0 is
+  unchanged; every n >= 1 harmonic was 3/5, 5/9, ... of its value. In place since 962adf5. Single call site
+  (`spin_integration_mod.f90:396`).
+- Evidence, massless-limit continuity (MPA1, 401x41 LEG, B 30, axis ratio 0.7, e_c 0.8e15; massless branch gives
+  M 0.630505, J 0.618668, Ham L2 4.40e-3): scalar mass 1e-4 on the massive branch gives M 0.630650, J 0.618686,
+  Ham L2 4.41e-3 with 4n+1, and M 0.656446, J 0.733942, Ham L2 7.37e-2 with 2n+1.
+- `test_st_uniform` (scalar mass 0.2) re-pinned: M 1.585900 -> 1.578869, J 1.638144 -> 1.611619, Omega 991.08 ->
+  978.52 Hz, Ham L2 4.75e-3 -> 2.46e-3, 74 iterations both. `test_st_spherical` passes unchanged (n = 0 only).
+- Scope: only these two tests were run. Every stored rotating massive-scalar result predating this commit is wrong at
+  the percent level; none was regenerated. The new pins are still not validated against an independent code.
+
 ## 2026-11-22 — Stage II PAUSED (owner: "Pause stage II")
 
 - Stopped: closure work, the refinement diagnostic, attempt A2, S1 landing, the exterior pilot and map, S2-S5. No src

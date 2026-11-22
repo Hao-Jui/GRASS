@@ -88,7 +88,7 @@ contains
     deallocate(sgp_term_1d)
     weighted_even_basis = spread(angular_quad_weights, 2, LMAX+1) * P_2n
     do n = 0, LMAX
-      recon_even_massive_basis(:,n+1) = real(2*n+1, wp) * P_2n(:,n+1)
+      recon_even_massive_basis(:,n+1) = real(4*n+1, wp) * P_2n(:,n+1)
     end do
     if (LMAX > 0) then
       if (angular_collocation == COLLOCATION_UNI) then
