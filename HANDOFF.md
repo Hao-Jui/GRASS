@@ -2,6 +2,8 @@
 
 ## 2026-11-22 — Five-hunk cutoff patch HELD (not landed here): the owner asked the near-sphere session for a root-cause fix
 
+- Owner ruling later the same day ("Use root-cause fix"): the five-hunk patch is dropped; the near-sphere session owns
+  the landing. Reopen the patch only if that fix fails its gates and the owner asks.
 - In that session the owner asked to remove the 1e-3 safeguard entirely rather than patch it, with near-sphere
   convergence verified and regressions preserved, and approved landing on local dev if green (08:12 and 08:16 UTC,
   read from its transcript). The session's candidate cause is the seed `src/core/sphere_mod.f90:71`
