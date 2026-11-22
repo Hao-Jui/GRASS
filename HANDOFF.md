@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched (owner: "Fund both"; "R2 stage-II redesign to astra"): rotating Dirac L1 stage I and R2 design
+
+- L1 stage I: Codex sol high, `GRASS.wt/rd_stage1` at 1e13ffd, brief `brief_rotdirac_stage1_sol_20261121.md`. In-place
+  generalisation of `dirac_qnm_mod` (first eight rows of the design's section-5 table), kappa = +1/2 (W3, Ricci
+  normalisation), R_phi keeps the rotating-fluid c column (W2), W1 assertion as a test. Gates: T1 (Omega = 0 roots
+  <= 1e-12 vs the single-ray path, pins bitwise, ladder continuity <= 1e-6), radial-momentum residual slope in
+  [1.8, 2.2] with the R1 fallback pre-authorised, IL / displacement / m0 rotating sentinels bitwise. No production
+  routing (L3).
+- R2 stage-II redesign: Codex astra xhigh (owner permission for this spawn), `GRASS.wt/rd_r2` at 1e13ffd, brief
+  `brief_rotdirac_r2_astra_20261121.md`, design only, 3 h hard wall. Deliverable
+  `records/qnm/qnm_rotating_dirac_stage2_r2.md`: per-l TT potentials with explicit Dirac rows, proof obligations (symbol
+  invertible including k_r = 0, W5 witness excluded) for a later Wolfram lane, Option B cost, l cutoff as a converged
+  discretisation parameter, never a speed knob.
+
 ## 2026-11-21 — IL surface package D1 (Opus lane, `GRASS.wt/il_surface`): realistic-EOS damping error 2.6 % -> 0.04 % at 401; one order bar missed; D2 started
 
 - [M] Frozen 1601 donor, spherical m = +2, 8 rays, trials (8,1), vs OscillationTub; damping-time error base -> package
