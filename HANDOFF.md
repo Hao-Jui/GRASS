@@ -1,5 +1,11 @@
 # Development handoff
 
+## 2026-11-21 — Owner ruling: rotating m = 0 Dirac route keeps ALL band roots (Option B)
+
+- `solution_properties` for rotating stars will report every band root with stage II applied (design est. 110-140 s at
+  axis 0.80 / 401, above the 60 s target; survey-driven variant ~85 s is the first cost lever for the implementation).
+  Recorded in `records/qnm/qnm_rotating_dirac_design.md`. Implementation lanes L1 / L2 target this list.
+
 ## 2026-11-21 — Dispatched (owner: "Fund identities"): Wolfram W1-W10 for the rotating Dirac design (Codex sol xhigh)
 
 - Brief `~/.celephais/briefs/brief_rotdirac_wolfram_sol_20261121.md`, worktree `GRASS.wt/rd_wolfram`. One identity per

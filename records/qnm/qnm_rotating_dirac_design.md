@@ -144,6 +144,10 @@ Kept: no. 1 (K[g_QI] = 0), no. 7 (frozen boundary symbol), no. 11 (Ω² quadrupo
 - Dimmelmeier, Stergioulas & Font, MNRAS 368, 1609 (2006), astro-ph/0511394, Table 5: CFC values for the same sequence (BU0 1.458 kHz, BU4 at axis 0.80 1.304 kHz), nominal FFT resolution 0.05 kHz. These are CFC, so they are not used as a bar.
 - The current Lorenz CI pin at axis 0.95 is 1411.79 Hz (tests/reference/test_quasiradial_block_rotating.ref).
 
+## Owner ruling on the root list (2026-11-21)
+- Option B: all band roots are kept for rotating stars (est. 110-140 s at axis 0.80 / 401, over the 60 s target; the
+  survey-driven variant ~85 s is the first cost lever). Option A is not adopted.
+
 ## Errata from the Wolfram lane's acceptance (2026-11-21, dispatcher)
 - W2 holds only in the spherical, nonrotating limit (omega = 0 and gamma - rho = 2 alpha); with radial potentials alone
   R_theta keeps a term proportional to b^r cot(theta) d_r(gamma - rho - 2 alpha). The column statements at omega = 0 for
