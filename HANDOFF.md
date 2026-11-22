@@ -1,5 +1,23 @@
 # Development handoff
 
+## 2026-11-22 — Rotating Dirac stage I (L1, `GRASS.wt/rd_stage1` dc84c40): T1 Omega = 0 identity passes; continuity, slope and two sentinels fail; diagnosis running
+
+- [M] Five-field multi-ray path at Omega = 0: SLy / N1 l = 0 roots vs the single-ray route 1.85e-13 / 5.33e-13
+  (maximal closure) and 2.00e-13 / 5.69e-13 (R1 fallback); W1 parity defect 7.11e-15; block residual <= 1.1e-12.
+  Stage-I wall 1.66-1.70 s per call at 401 x 8 (design est. 1.5-3 s); band roots: 18 on the N1 ladder, 40 at axis 0.80;
+  all real. Record `records/qnm/qnm_rotating_dirac_stage1.md` + TSV (188 rows) in the worktree.
+- [M] Failed gates: N1 continuity intercept error 4.61e-6 (bar 1e-6; Lorenz route 1.1e-5) in both closures; radial-
+  momentum RMS slope vs Omega_e 0.021 (maximal) / 0.0012 (R1), bar [1.8, 2.2]: an Omega = 0 floor dominates (spherical
+  RMS 3.73e-6 N1, 7.67e-6 SLy; ladder 3.65e-6). The slope failure triggered the R1 fallback (radial momentum on l >= 2),
+  which leaves the ladder unchanged but cuts the axis-0.80 F residual 7.86e-5 -> 1.33e-5 and moves F there by 1.7e-5.
+- [M] Dispatcher arithmetic: intercepts with abscissa 1 - axis and Omega_e^2 agree to 2.0e-7, so the fit form is not
+  the cause; the RMS steps at axis 1 (3.733e-6 vs a ladder trend of ~3.649e-6). Candidates under test: background
+  discretisation varying non-smoothly with axis, a non-continuous axis-1 equilibrium, stage-I discretisation; tests:
+  axis 0.9999 / 0.9995 jump, background_refinement 2 / 4 ladder.
+- [M] Sentinels: `test_qnm_band_survey` (displacement H2 Im -3.61890677076559e-06 -> ...132636e-06) and
+  `test_potential_qnm_rotating` (Im last digits) not bitwise after the shared-assembly refactor 49184fc; cause hunk
+  not yet found (restoring the stencil stride did not fix it).
+
 ## 2026-11-22 — Rotating Dirac identities harvested: `wolfram/egal_rotating_dirac.wl` (cf3fad0)
 
 - One file, 1,829 lines, sections W1-W10 and R1-R5 (`wolfram_run.sh -m <GiB> wolfram/egal_rotating_dirac.wl <ID>`;
