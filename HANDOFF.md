@@ -25,6 +25,15 @@
   over M3 is not supported. Both elliptic modes RAISE Ham L2 on the three MPA1 cases (1.3-1.8x); cause not examined.
 - Not converged to 1e-10: uryu_070 M3/M5 (final change 3.7e-10), n1_099 M0 (4.6e-10). st_zero_070 at 101x41 stops in
   every mode, M0 included: `ERROR STOP brent_core: failed to bracket root` (not examined).
+- 401x41 rerun, same command and references (`records/core/alpha_elliptic_row401.log`), Ham L2 M0 / M3 / M5 and
+  delta error M0 / M3 / M5: n1_080 1.30e-4 / 7.87e-5 / 7.89e-5, 6.63e-6 / 2.48e-7 / 5.32e-7; n1_099 1.65e-4 / 4.62e-5 /
+  4.62e-5, 5.01e-6 / 1.94e-7 / 1.94e-7; n1_065 3.09e-4 / 2.09e-4 / 2.09e-4, 9.27e-6 / 5.59e-7 / 1.00e-6; sly_080
+  2.07e-3 / 7.70e-4 / 7.77e-4, 9.82e-6 / 2.18e-6 / 2.16e-6; mpa1_070 3.35e-3 / 1.84e-3 / 1.85e-3, 1.07e-5 / 2.48e-6 /
+  2.33e-6; constj_070 4.15e-3 / 2.36e-3 / 2.36e-3, 8.76e-6 / 3.55e-6 / 3.84e-6; uryu_070 5.11e-3 / 3.19e-3 / 3.20e-3,
+  1.65e-5 / 4.76e-6 / 4.77e-6; st_zero_070 4.40e-3 / 2.11e-3 / 2.11e-3, 6.34e-6 / 2.25e-6 / 2.26e-6. Ham L2 falls
+  1.5-3.6x in all eight, so the MPA1 rise is confined to 101. M moves <= 2.2 ppm, J <= 8.7 ppm. Total alpha error rises
+  on mpa1_070 (9.2e-6 -> 1.66e-5) and st_zero_070 (2.4e-6 -> 7.2e-6). Report's Ham L2 column reproduced; its mpa1_070
+  delta errors (1.22e-5 / 7.55e-7 / 7.11e-7) were not. Not converged to 1e-10: n1_099 M0, n1_065 M3/M5, uryu_070 all.
 - Standing: M5 only together with a radial upgrade of rho/gama/omega (see 2026-11-21 Green split attempts). M3 remains
   a candidate on its 401+ and near-sphere numbers, which are the prototype report's and were not rerun here.
 
