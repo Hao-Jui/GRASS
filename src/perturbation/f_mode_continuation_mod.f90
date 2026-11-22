@@ -142,21 +142,25 @@ contains
     end if
   end subroutine find_projected_mode
 
-  ! Right eigenpairs of the real pencil a v = lambda b v by dggev (workspace 8n); a and b are
+  ! Eigenpairs of the real pencil a v = lambda b v by dggev (workspace 8n); optional left vectors. a and b are
   ! overwritten. values(i) = alphar/beta for a real finite eigenvalue, huge for a packed complex
   ! pair or a zero beta.
-  subroutine real_generalized_eigenpairs(a, b, values, vr, info)
+  subroutine real_generalized_eigenpairs(a, b, values, vr, info, vl)
     real(wp), intent(inout) :: a(:,:), b(:,:)
     real(wp), intent(out) :: values(:), vr(:,:)
     integer, intent(out) :: info
+    real(wp), intent(out), optional :: vl(:,:)
     real(wp), allocatable :: alphar(:), alphai(:), beta(:), work(:)
     real(wp) :: unused(1,1)
     integer :: n, i
 
     n = size(a,1)
     allocate(alphar(n), alphai(n), beta(n), work(8*n))
-    call dggev('N', 'V', n, a, n, b, n, alphar, alphai, beta, unused, 1, vr, n, &
-      work, size(work), info)
+    if (present(vl)) then
+      call dggev('V', 'V', n, a, n, b, n, alphar, alphai, beta, vl, n, vr, n, work, size(work), info)
+    else
+      call dggev('N', 'V', n, a, n, b, n, alphar, alphai, beta, unused, 1, vr, n, work, size(work), info)
+    end if
     values = huge(1._wp)
     if (info /= 0) return
     do i = 1, n

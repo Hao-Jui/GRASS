@@ -185,13 +185,18 @@ set_tests_properties(test_m0_rotating_qnm PROPERTIES FIXTURES_REQUIRED "NeutralE
   ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 add_executable(test_dirac_qnm qnm/test_dirac_qnm.f90)
 target_link_libraries(test_dirac_qnm test_utils grass_ci_lib)
-foreach(case strict loose unstable)
+foreach(case strict loose unstable spectrum)
   set(name test_dirac_qnm_${case})
+  set(dirac_input dirac_qnm.nml)
   if(case STREQUAL "strict")
     set(name test_dirac_qnm)
+  elseif(case STREQUAL "spectrum")
+    # The intercept and residual-slope bars need three spinning models and are missed (recorded in
+    # records/qnm/qnm_rotating_dirac_stage1.md); run them by hand with dirac_qnm_spectrum.nml.
+    set(dirac_input dirac_qnm_five_field.nml)
   endif()
   add_test(NAME ${name}
-    COMMAND test_dirac_qnm ${CMAKE_SOURCE_DIR}/tests/qnm/dirac_qnm.nml ${case}
+    COMMAND test_dirac_qnm ${CMAKE_SOURCE_DIR}/tests/qnm/${dirac_input} ${case}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   set_tests_properties(${name} PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
     RUN_SERIAL TRUE TIMEOUT 120

@@ -8,9 +8,10 @@ module qnm_tensor_grid_mod
   implicit none
   private
   public :: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, helicity_components, &
-    outgoing_phase, outgoing_factor, outgoing_phase_argument, qnm_node_block, qnm_unknown_index, qnm_radial_blocks, &
-    assemble_qnm_metric_band, block_row_scale, quadratic_block_terms, quadratic_block_value, &
-    HELICITY_SPIN, HELICITY_Z_INDICES, SIXTH_DIFFERENCE
+    outgoing_phase, outgoing_factor, outgoing_phase_argument, qnm_node_block, qnm_unknown_index, &
+    qnm_field_unknown_index, qnm_radial_blocks, qnm_field_radial_blocks, &
+    assemble_qnm_metric_band, assemble_qnm_field_band, block_row_scale, quadratic_block_terms, quadratic_block_value, &
+    HELICITY_SPIN, HELICITY_Z_INDICES, SIXTH_DIFFERENCE, jet_matmul
 
   ! Ten helicity coefficients of h_ab exp(lambda t+i m phi) in the flat cylindrical frame
   ! (records/qnm/fullgr_boundary_3.md:17-35): tt, tz, zz, C0, t+, t-, z+, z-, ++, --.
@@ -227,26 +228,42 @@ contains
     end do
   end subroutine qnm_node_block
 
-  ! Complex unknown and row index: centre unknowns of the q+p=0 coefficients first, then radial-major
-  ! nodes i=2..n_s, angular nodes inside, the ten coefficients innermost. Zero for a dropped centre value.
+  ! Keep the explicit helicity shape: passing a descriptor changes floating-point code generation in callers.
   pure integer function qnm_unknown_index(n_mu, powers, k, i, j) result(index)
     integer, intent(in) :: n_mu, powers(2,10), k, i, j
+
+    index = qnm_field_unknown_index(n_mu, powers, k, i, j)
+  end function qnm_unknown_index
+
+  ! Complex unknown and row index: centre unknowns of the q+p=0 coefficients first, then radial-major
+  ! nodes i=2..n_s, angular nodes inside, the field coefficients innermost. Zero for a dropped centre value.
+  pure integer function qnm_field_unknown_index(n_mu, powers, k, i, j) result(index)
+    integer, intent(in) :: n_mu, powers(:,:), k, i, j
 
     if (i == 1) then
       index = 0
       if (sum(powers(:,k)) == 0) index = count(sum(powers(:,1:k), dim=1) == 0)
     else
-      index = count(sum(powers, dim=1) == 0)+10*((i-2)*n_mu+j-1)+k
+      index = count(sum(powers, dim=1) == 0)+size(powers,2)*((i-2)*n_mu+j-1)+k
     end if
-  end function qnm_unknown_index
+  end function qnm_field_unknown_index
 
-  ! Block-tridiagonal partition of the unknowns of qnm_unknown_index for solve_block_system: first(b) is the first
+  ! Block-tridiagonal partition of the unknowns of qnm_field_unknown_index for solve_block_system: first(b) is the first
   ! complex unknown of block b and the last entry is N+1. Block 1 holds the centre values and nodes 2..7 (the
   ! centre rows and the one-sided rows of nodes 2, 3 reach node 7), then three nodes per block (centred reach 3),
   ! and the last block the final 7..9 nodes (the outer rows reach node n_s-6). radial_fields: the same node
   ! partition for radial_fields unknowns per node (radial_block of assemble_qnm_metric_band).
   pure subroutine qnm_radial_blocks(n_s, n_mu, powers, first, radial_fields)
     integer, intent(in) :: n_s, n_mu, powers(2,10)
+    integer, allocatable, intent(out) :: first(:)
+    integer, intent(in), optional :: radial_fields
+
+    call qnm_field_radial_blocks(n_s, n_mu, powers, first, radial_fields)
+  end subroutine qnm_radial_blocks
+
+  ! The partition of qnm_radial_blocks for any field count, size(powers,2).
+  pure subroutine qnm_field_radial_blocks(n_s, n_mu, powers, first, radial_fields)
+    integer, intent(in) :: n_s, n_mu, powers(:,:)
     integer, allocatable, intent(out) :: first(:)
     integer, intent(in), optional :: radial_fields
     integer :: middle, b
@@ -262,10 +279,10 @@ contains
       return
     end if
     do b = 0, middle
-      first(2+b) = qnm_unknown_index(n_mu, powers, 1, 8+3*b, 1)
+      first(2+b) = qnm_field_unknown_index(n_mu, powers, 1, 8+3*b, 1)
     end do
-    first(middle+3) = qnm_unknown_index(n_mu, powers, 10, n_s, n_mu)+1
-  end subroutine qnm_radial_blocks
+    first(middle+3) = qnm_field_unknown_index(n_mu, powers, size(powers,2), n_s, n_mu)+1
+  end subroutine qnm_field_radial_blocks
 
   ! Real 2N band of the complex system (2x2 blocks [Re,-Im;Im,Re]) in the layout of solve_band_system.
   ! Centre rows: d_r(chi u) = 0 at r = 0 for q+p=0 coefficients (C even in r), mean over angular nodes.
@@ -277,6 +294,10 @@ contains
   ! block_first (qnm_radial_blocks) for solve_block_system: matrix is not allocated, row_scale is per complex
   ! row, and a nonzero entry outside the pattern or a partition not covering the unknowns is refused.
   ! node_blocks_given: matter_block holds the complete node blocks (vacuum rows included), which are not evaluated.
+  ! unphased: omit the outgoing phase in the centre rows. For supplied node blocks the field count and centre
+  ! regularity come from powers, and reduced_outer_rows uses the supplied outer rows.
+  ! With projected_row and angular_mean, the chosen interior row uses its mean-free part and the angular mean
+  ! of the supplied alternate coefficients. The outer rows are used as given.
   ! radial_block(row,field,jet,i) (blocks only): a single-ray system of size(radial_block,1) fields per node whose
   ! row at node i is the sum over jets (value, d_r, d_rr) of these coefficients, for every node including both ends.
   subroutine assemble_qnm_metric_band(grid, lambda, m_mode, mass, powers, matrix, row_scale, band, status, &
@@ -295,13 +316,41 @@ contains
     type(block_row), allocatable, intent(out), optional :: blocks(:)
     logical, intent(in), optional :: node_blocks_given
     complex(wp), intent(in), optional :: radial_block(:,:,:,:)
+
+    ! Ten-field signature: a descriptor or further optional arguments change the callers' floating-point code.
+    call assemble_qnm_field_band(grid, lambda, m_mode, mass, powers, matrix, row_scale, band, status, &
+      reduced_outer_rows, matter_block, incoming_phase, block_first, blocks, node_blocks_given, radial_block)
+  end subroutine assemble_qnm_metric_band
+
+  ! The assembly of assemble_qnm_metric_band for any field count, size(powers,2).
+  subroutine assemble_qnm_field_band(grid, lambda, m_mode, mass, powers, matrix, row_scale, band, status, &
+      reduced_outer_rows, matter_block, incoming_phase, block_first, blocks, node_blocks_given, radial_block, unphased, &
+      projected_row, angular_mean)
+    type(qnm_grid), intent(inout) :: grid
+    complex(wp), intent(in) :: lambda
+    integer, intent(in) :: m_mode, powers(:,:)
+    real(wp), intent(in) :: mass
+    real(wp), allocatable, intent(out) :: matrix(:,:), row_scale(:)
+    integer, intent(out) :: band, status
+    logical, intent(in), optional :: reduced_outer_rows
+    complex(wp), intent(in), optional :: matter_block(:,:,:,:,:)
+    ! Wrong variant only: the incoming factor exp(+lambda phi) replaces the outgoing one.
+    logical, intent(in), optional :: incoming_phase
+    integer, intent(in), optional :: block_first(:)
+    type(block_row), allocatable, intent(out), optional :: blocks(:)
+    logical, intent(in), optional :: node_blocks_given
+    complex(wp), intent(in), optional :: radial_block(:,:,:,:)
+    logical, intent(in), optional :: unphased
+    integer, intent(in), optional :: projected_row
+    complex(wp), intent(in), optional :: angular_mean(:,:,:,:)
     type(stationary_point) :: point
     real(wp), allocatable :: Dt(:,:,:), Dtt(:,:,:), Dt0(:,:), Dtt0(:,:)
     integer, allocatable :: block_of(:)
-    complex(wp) :: block(10,10,6), transform(6,6), phase_lambda
+    complex(wp) :: block(size(powers,2),size(powers,2),6), transform(6,6), phase_lambda, mean_entry
+    real(wp) :: angular_weights(grid%n_mu)
     real(wp) :: jet_map(6), same, delta
-    integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i, nb, b, fields
-    logical :: reduced_outer, to_blocks, outside, finite, given
+    integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i, nb, b, fields, mix_row, ray
+    logical :: reduced_outer, to_blocks, outside, finite, given, use_phase
 
     status = NEUTRAL_BAD_INPUT
     to_blocks = present(block_first) .and. present(blocks)
@@ -309,19 +358,32 @@ contains
     n_s = grid%n_s; n_mu = grid%n_mu; reach = grid%radial_reach
     reduced_outer = .false.
     if (present(reduced_outer_rows)) reduced_outer = reduced_outer_rows
+    use_phase = .true.
+    if (present(unphased)) use_phase = .not. unphased
     phase_lambda = lambda
     if (present(incoming_phase)) then
       if (incoming_phase) phase_lambda = -lambda
     end if
     band = 0
-    if (n_s < 8 .or. n_mu < 1 .or. any(powers < 0) .or. any(powers(2,:) > 1)) return
+    fields = size(powers,2)
+    if (n_s < 8 .or. n_mu < 1 .or. fields < 1 .or. size(powers,1) /= 2) return
+    if (any(powers < 0) .or. any(powers(2,:) > 1)) return
     if (.not. ieee_is_finite(real(lambda, wp)) .or. .not. ieee_is_finite(aimag(lambda))) return
     if (present(matter_block)) then
-      if (any(shape(matter_block) /= [10, 10, 6, n_s, n_mu])) return
+      if (any(shape(matter_block) /= [fields, fields, 6, n_s, n_mu])) return
     end if
     given = .false.
     if (present(node_blocks_given)) given = node_blocks_given
     if (given .and. .not. present(matter_block)) return
+    mix_row = 0
+    if (present(projected_row) .neqv. present(angular_mean)) return
+    if (present(projected_row)) then
+      if (.not. given .or. .not. to_blocks .or. present(radial_block)) return
+      if (projected_row < 1 .or. projected_row > fields) return
+      if (any(shape(angular_mean) /= [fields,6,n_s,n_mu])) return
+      mix_row = projected_row
+      angular_weights = grid%wm/sum(grid%wm)
+    end if
     if (present(radial_block)) then
       fields = size(radial_block,1)
       if (.not. to_blocks .or. fields < 1) return
@@ -329,12 +391,13 @@ contains
       n = fields*n_s
       band = 2*(fields*(reach+1)-1)+1
     else
-      allocate(Dt(n_mu,n_mu,10), Dtt(n_mu,n_mu,10), Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu))
-      do k = 1, 10
+      if (.not. given .and. fields /= 10) return
+      allocate(Dt(n_mu,n_mu,fields), Dtt(n_mu,n_mu,fields), Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu))
+      do k = 1, fields
         call angular_derivative_matrices(grid, powers(1,k), powers(2,k), Dt0, Dtt0, Dt(:,:,k), Dtt(:,:,k))
       end do
-      n = qnm_unknown_index(n_mu, powers, 10, n_s, n_mu)
-      band = 2*(10*((reach+1)*n_mu-1)+9)+1
+      n = qnm_field_unknown_index(n_mu, powers, fields, n_s, n_mu)
+      band = 2*(fields*((reach+1)*n_mu-1)+fields-1)+1
     end if
     if (to_blocks) then
       nb = size(block_first)-1
@@ -375,14 +438,14 @@ contains
       if (finite) status = NEUTRAL_OK
       return
     end if
-    call outgoing_phase(0._wp, grid%r_e, mass, phase_lambda, transform)
-    do k = 1, 10
-      row = qnm_unknown_index(n_mu, powers, k, 1, 1)
+    if (use_phase) call outgoing_phase(0._wp, grid%r_e, mass, phase_lambda, transform)
+    do k = 1, fields
+      row = qnm_field_unknown_index(n_mu, powers, k, 1, 1)
       if (row == 0) cycle
-      call add_entry(row, row, transform(2,1))
+      if (use_phase) call add_entry(row, row, transform(2,1))
       do jj = 1, n_mu
         do ii = 1, min(n_s, reach+1)
-          col = qnm_unknown_index(n_mu, powers, k, ii, jj)
+          col = qnm_field_unknown_index(n_mu, powers, k, ii, jj)
           call add_entry(row, col, cmplx(grid%wm(jj)*grid%Dr(1,ii)/sum(grid%wm), 0._wp, wp))
         end do
       end do
@@ -391,10 +454,10 @@ contains
     if (.not. reduced_outer) then
       last_i = n_s-1
       do j = 1, n_mu
-        do k = 1, 10
-          row = qnm_unknown_index(n_mu, powers, k, n_s, j)
+        do k = 1, fields
+          row = qnm_field_unknown_index(n_mu, powers, k, n_s, j)
           do d = 0, 6
-            call add_entry(row, qnm_unknown_index(n_mu, powers, k, n_s-d, j), &
+            call add_entry(row, qnm_field_unknown_index(n_mu, powers, k, n_s-d, j), &
               cmplx(SIXTH_DIFFERENCE(d), 0._wp, wp))
           end do
         end do
@@ -416,15 +479,22 @@ contains
           same = merge(1._wp, 0._wp, jj == j)
           do ii = max(1, i-reach), min(n_s, i+reach)
             delta = merge(1._wp, 0._wp, ii == i)
-            do k = 1, 10
-              col = qnm_unknown_index(n_mu, powers, k, ii, jj)
+            do k = 1, fields
+              col = qnm_field_unknown_index(n_mu, powers, k, ii, jj)
               if (col == 0) cycle
               jet_map = [delta*same, grid%Dr(i,ii)*same, delta*Dt(j,jj,k), grid%Drr(i,ii)*same, &
                 grid%Dr(i,ii)*Dt(j,jj,k), delta*Dtt(j,jj,k)]
               if (all(jet_map == 0._wp)) cycle
-              do kk = 1, 10
-                row = qnm_unknown_index(n_mu, powers, kk, i, j)
+              do kk = 1, fields
+                row = qnm_field_unknown_index(n_mu, powers, kk, i, j)
                 call add_entry(row, col, sum(block(kk,k,:)*jet_map))
+              end do
+              if (mix_row == 0 .or. i == n_s) cycle
+              mean_entry = angular_weights(j)*sum((angular_mean(k,:,i,j)-block(mix_row,k,:))*jet_map)
+              if (mean_entry == (0._wp, 0._wp)) cycle
+              do ray = 1, n_mu
+                row = qnm_field_unknown_index(n_mu, powers, mix_row, i, ray)
+                call add_entry(row, col, mean_entry)
               end do
             end do
           end do
@@ -472,7 +542,7 @@ contains
       matrix(band+2+r-c,c) = matrix(band+2+r-c,c)+aimag(value)
       matrix(band+1+r-c,c+1) = matrix(band+1+r-c,c+1)+real(value, wp)
     end subroutine add_entry
-  end subroutine assemble_qnm_metric_band
+  end subroutine assemble_qnm_field_band
 
   ! Row scale of the real embedding (largest |Re| or |Im| of each row) of block-tridiagonal blocks with partition
   ! block_first; finite is false when an entry is not finite.
