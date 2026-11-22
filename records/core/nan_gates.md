@@ -31,6 +31,9 @@ Verdict per candidate and per site: [nan_gates.tsv](nan_gates.tsv).
 
 ## Still NaN-blind, because production drops the NaN first (found, not changed)
 
+_Since fixed on the detached head of `GRASS.wt/nan_production` (not on dev), with a check per site and an audit of the
+other leads below: `nan_production.md`._
+
 Each was run on a scratch copy with a NaN planted at one point. The planted copies never entered `src/`.
 
 | Production | Test that still passes | [M] observation |

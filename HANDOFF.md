@@ -1,5 +1,30 @@
 # Development handoff
 
+## 2026-11-22 — Production maxima no longer drop a NaN (detached `GRASS.wt/nan_production`), awaiting the owner for dev
+
+- Fixed, each with a check that fails on dev: the degree guard (`qnm_tensor_grid_mod.f90:632-640`), `local_rows`
+  (`displacement_qnm_mod.f90:1047,1108`), the m=0 baryon and Delta j residuals (`axisymmetric_neutral_mod.f90:696-700`;
+  the `cycle` on a refused row could hide that very point and is gone). `max_or_nan` moved from `test_utils` to
+  `toolkit_mod`, one body for tests and production. Record `records/core/nan_production.md`.
+- Audit: a site changed only where a non-finite value was shown to reach it past the upstream checks. With admitted
+  finite input: the m=0 gradient guard (`:618`, denormal Omega gives 0/0 everywhere, solve returned status 0), the Euler
+  matrix scale (`stationary_metric_mod.f90:99`), the Lorenz ratio (`qnm_mode_mod.f90:2541,2545`, omega 0.9+4i) and the
+  rational fit (`:2296`, 0/0 on 156 of 19545 small-integer fits; `:1512-1540` held-out guard). Refusal or overflow
+  paths: `:264`, `potential_qnm_mod.f90:362,364,1181,1530,1603`. Left unchanged, proven or checked: `:255`,
+  `stationary_f_mode_mod.f90:385`, `potential_qnm_mod.f90:348`, `qnm_mode_mod.f90:797,1379,2289`.
+- Second defect: refusals at `axisymmetric_neutral_mod.f90:190-225` returned without releasing the workspace allocated at
+  :156, so the next solve aborted ([M] on dev with a finite refusal). The allocation now follows them.
+- [M] 63 reach rows + 2 fixtures pass, Release T1, 680 s, peak 1.74 GB; touched rows pass in Debug. Against dev 3 rows
+  move at rounding level (Im omega 2e-12, nonradial Im at most 4.4e-6 relative, one reported fit gap); shown to be
+  codegen: identical without FMA contraction or at -O0, and the new fit refusal never fires there. No pin or tolerance
+  changed; speed unchanged (3 alternating pairs).
+- Found, not fixed: `rotation_solver_mod.f90:132` and the loop at :78 (convergence on a NaN change), `regrid_mod.f90:62`
+  (a NaN restart grid is accepted), `qnm_mode_mod.f90:758` (scaled samples unchecked; zggev at :936 does not return on
+  overflow), `dirac_qnm_mod.f90:167` (`== huge` lets NaN or Inf omega^2 pass); dev's root Makefile builds
+  `constraint_mod` before `spin_derivatives_mod`. Not verified: Linux, sanitizers, full ctest, rows outside the reach.
+- Logs `GRASS.wt/nan_production/scratch/nan_production_logs.tar.zst`, md5 696cbbf86052c6b660463a00584ab905.
+  Rollback: `git revert` of the docs commit, then of the fix commit.
+
 ## 2026-11-22 — Dispatched (owner: "Fund probe"): scratch degree-2 star probe of the ten-row stage II (Opus)
 
 - Brief `~/.celephais/briefs/brief_d10_probe_opus_20261122.md`; lane works in `GRASS.wt/rd_stage2/build-test/d10_probe/`
