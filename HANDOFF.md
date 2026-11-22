@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: IL solver on the final model, "Non-radial modes" block): Codex sol high
+
+- Owner rulings: every IL root for m = +2 and m = -2 up to 15 kHz (like the quasi-radial block); new panel switch
+  `non_radial_modes` (CI panel .false., owner's local panel .true., added by the dispatcher at harvest).
+- Worktree `GRASS.wt/nonradial_block` at 475f809, brief `brief_nonradial_block_sol_20261122.md`: call
+  `survey_potential_background` from `analysis_mod` beside the m = 0 call, storage and block in `miscellaneous_mod`
+  (header in the owner's uncommitted quasi-radial style), refusals as "unavailable", a `test_nonradial_block` with a
+  reference, extra wall measured at 401 x 8 (N1 spherical and axis 0.80). Harvest applies only the lane's hunks over
+  the owner's uncommitted `miscellaneous_mod.f90` edit.
+
 ## 2026-11-22 — LANDED (owner: "Land revision"): IL surface package 4dfcf27; identities W3/W4 95a2e3d
 
 - Squash of `GRASS.wt/il_surface` c88e953..8fe9499 onto dev; src/tests tree byte-identical to the lane's tested tree
