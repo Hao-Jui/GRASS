@@ -1,5 +1,24 @@
 # Development handoff
 
+## 2026-11-21 — Dirac Omega = 0 monopole on surface moments: drift gate passes; perturbation error 21-30x below Lorenz; SLy m = 0 becomes background-limited
+
+- Appended to `records/qnm/qnm_dirac_monopole.md` ("Kinematic shift with production surface moments"); port diff
+  `records/qnm/qnm_dirac_monopole_port.patch` (against `d5f7863`). Scratch only; Lorenz control pin reproduced exactly.
+- [M] SLy_SRq e_c 2e15, MDIV 41, (8,0), 401x8: donor drift 1e-12 vs 1e-7 = 1.00e-7 (bar 1e-6, PASS; was 9.9e-5 on
+  the old weights, attribution confirmed); Im exactly 0 on all 9 roots; wrong lapse sign F -> 4.442; no root in
+  [3.15, 3.95]; F error +1.27e-4 (bar 5e-5, FAIL with its own background).
+- [M] Native ladder F / H1 error: 201 +6.05e-4 / +1.83e-4, 401 +1.27e-4 / +3.51e-5, 801 +2.93e-5 / +1.27e-5;
+  F orders 2.26 / 2.11 (clean, same sign). The earlier +2.88e-5 at 401 was a sign crossing of the old weights.
+- [M] Frozen 1601 donor at SDIV_p 401 (perturbation part = total error with the fine background): F +1.57e-5,
+  H1 +1.00e-5 vs the Lorenz route's +4.73e-4 / +2.13e-4 (30x / 21x). With a fine background the Dirac closure
+  passes the 5e-5 F gate; its native 401 error is ~88 % background.
+- [M] N1_K100 401: F +1.83e-4, H1 +4.29e-5 (background-dominated per the error split).
+- Still open in the prototype: exterior momentum row not solved (RMS 0.999), unused Einstein row 1.7e-4.
+- Consequences: the SLy m = 0 perturbation-side error of the error split is a Lorenz-route property; with the Dirac
+  closure m = 0 is background-limited on both EOS, so decoupling (refinement knob) would pay there too. Open owner
+  decisions: Omega = 0 closure (Dirac now passes every gate but G1-with-own-background); knob landing.
+- `/tmp/grass-error-split.rBvpNg` (198 MB) still kept for the knob decision.
+
 ## 2026-11-21 — Design note (unmeasured): fixing the centre discretisation; Jacobi only if a mode-space closure fails
 
 - Equilibrium centre: the Green part is already solved in principle by product (exact power-weight) panels —

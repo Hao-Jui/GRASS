@@ -240,3 +240,51 @@ Support and both weights were identical across the eight rays for each donor. St
 Both hybrids matched native compact and angular nodes exactly. A's initial setup was refused before solving because the loose node 201 was vacuum. A used the next representable log enthalpy above the EOS floor at the eight newly activated points, with the loose metric and enthalpy gradient. The receiving log enthalpy there was $-6.12224\times10^{-9}$ before applying the floor, and the resulting production maps had $n=6.55347\times10^{-89}$ and $c_s^2=8.21730\times10^{-33}$. B deactivated those points and needed no map initialisation. The joint swap tests support and weights together. [Vacuum refusal](logs/production-surface-a-vacuum-refusal.log), [EOS floor](tree/src/core/eos_mod.f90#L479), [map checks](tree/src/neutral/axisymmetric/axisymmetric_fluid_rows_mod.f90#L207).
 
 Only the scratch `production_root` gained the switch and diagnostics. Its wrapper reuses `prepare_point_geometry`, `uniform_background_enthalpy` and `prepare_local_maps` from the nearest production setup body, which only initialises nodes in its own support. The production matter block, RHS and root solver were called directly. One root solve per case used 13.93–16.64 s wall and at most 690,601,984 bytes RSS. The scratch library hash was unchanged. The updated patch passed forward and reverse checks. [Driver](tree/tests/qnm/production_root.f90#L130), [pointwise calls](tree/src/qnm/quasiradial/displacement_qnm_mod.f90#L639), [plan](plan.md), [patch](dirac_monopole.patch).
+
+## Kinematic shift with production surface moments
+
+**D2.** The donor-tolerance gate now passes. Native SLy_SRq 401 still fails the registered F accuracy gate. With the frozen 1601 donor the F and H1 perturbation errors at 401 are about 30.2 and 21.4 times smaller than the recorded Lorenz errors on the same pair.
+
+**Known answer.** The outgoing pointwise Lorenz control ran first and reproduced $1.4060253213606528-0.00017516827938831735i$ exactly at printed precision. The MDIV 41 SLy control comes from the current `root_own` record for 401×8 and (8,0). The strict SLy background was $e_c=2\times10^{15}$ at tolerance $10^{-12}$. Every equilibrium used MDIV 41. `Pin`, `control log`.
+
+| Gate | SLy_SRq strict at 401 unless indicated | Result |
+|---|---|---|
+| G1 | F = 1.405370380817, relative error $+1.26631\times10^{-4}$ versus $5\times10^{-5}$ | Fail |
+| G2 | $\max \lvert\operatorname{Im}\omega\rvert/\lvert\omega\rvert$ was zero on all nine finite roots versus $3.55271\times10^{-15}$ | Pass |
+| G3 | Unused Einstein row RMS $1.72337\times10^{-4}$ and $\delta K$ RMS $4.58746\times10^{-15}$, 1,400 interior points | Reported |
+| G4 | Wrong lapse sign gave nodeless F = 4.442165644156, relative move 2.16085 versus $10^{-3}$ | Pass |
+| G5 | F at $10^{-7}$ = 1.405370521308, relative drift $9.99677\times10^{-8}$ versus $10^{-6}$ | Pass |
+| G6 | Zero roots in [3.15, 3.95] | Pass |
+
+| Strict mode | Nodes | Frequency | Signed relative error |
+|---|---:|---:|---:|
+| F | 0 | 1.405370380817 | +1.26631e-4 |
+| H1 | 1 | 5.204728069777 | +3.50706e-5 |
+| H2 | 2 | 7.903377354220 | +2.92559e-4 |
+| H3 | 3 | 10.409111280794 | +9.61705e-4 |
+
+| Native SDIV | F | H1 | Signed F error | Signed H1 error | Order from previous grid, F / H1 |
+|---:|---:|---:|---:|---:|---:|
+| 201 | 1.406043245011 | 5.205498598947 | +6.05473e-4 | +1.83120e-4 | — |
+| 401 | 1.405370380817 | 5.204728069777 | +1.26631e-4 | +3.50706e-5 | 2.257 / 2.384 |
+| 801 | 1.405233667018 | 5.204611676745 | +2.93394e-5 | +1.27068e-5 | 2.110 / 1.465 |
+
+Use the requested F reference 1.405192439512 and the same-table H1 reference 5.204545543452 from 6767.038525263218 Hz. H2 and H3 retain the earlier brief references. Orders use $\log_2$ of the absolute relative-error ratio. `Same-table H1`, `higher references`, `numerical reduction`.
+
+| Report-only case | F | H1 | Signed relative error, F / H1 |
+|---|---:|---:|---:|
+| N1_K100 native 401 | 0.725326223502 | 3.573542198247 | +1.83161e-4 / +4.28787e-5 |
+| SLy frozen 1601→401 | 1.405214478098 | 5.204597423293 | +1.56837e-5 / +9.96818e-6 |
+| SLy frozen Lorenz 1601→401, recorded | — | — | +4.73e-4 / +2.13e-4 |
+
+N1 OscillationTub references are 0.725193396368 and 3.573388975851 in code units. Both reported F/H1 pairs have 0/1 nodes. The frozen case reused the native snapshot with nested restriction and donor jets. Its perturbation-side error is $J_{1601}/R-1$. The native-minus-frozen SLy contributions are $+1.10948\times10^{-4}$ and $+2.51024\times10^{-5}$ relative to reference. The strict 401 exterior momentum term-relative RMS is 0.999370 on 1,600 points. `N1 log`, `frozen log`, `error split`, `exterior log`.
+
+### Port and reproduction
+
+- `displacement_qnm_mod.f90:38,390–410,439` exposes the archived scratch call surfaces and extracts the existing displacement-only row stress into a shared body called by the production RHS. The production setup still computes number-form moments at :258. The metric-induced matter block stays on the production path at :355–387.
+- `dirac_monopole_scratch_mod.f90:81–88,123–136,250–276,493–498,948–973` replaces the deleted weights API with that shared body, including vacuum-side deposits, and updates the monitors. `dirac_monopole_cases.f90:36` sets MDIV 41. The kinematic equation, scalar rows, radial stencil, weak fluid projection and QZ selection are as archived.
+- `perturbation_grid_mod.f90:17,389–395` reuses the archived frozen-jet hook. `dirac_error_split.f90:156,170,234` reuses snapshot load and native nested restriction, then runs the existing Dirac body. `dirac_gate_summary.f90` reduces the logs with Fortran 2003. The full patch and port diff pass forward checks and byte comparison with the export. `Port diff`, `full scratch patch`.
+
+The fresh archive stayed pinned at `d5f7863f797252415b3db127c867503878e59e3a`. Checkout HEAD moved from `5cc9ce4` to `dfe147f` independently. All builds and runs held the suite lock and recorded zero host swapouts. Lorenz used 16.52 s wall and 693,878,784 bytes peak RSS. Dirac native cases took 0.47–0.76 s wall and the frozen case 0.45 s. Attribution swaps were untriggered. The frozen comparison used only 1601→401. `Build`, `inputs`, `logs`.
+
+Port diff against `d5f7863`: `records/qnm/qnm_dirac_monopole_port.patch`.

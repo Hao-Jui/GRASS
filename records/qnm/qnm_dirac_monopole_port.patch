@@ -1,0 +1,313 @@
+diff --git a/src/qnm/quasiradial/displacement_qnm_mod.f90 b/src/qnm/quasiradial/displacement_qnm_mod.f90
+--- a/src/qnm/quasiradial/displacement_qnm_mod.f90
++++ b/src/qnm/quasiradial/displacement_qnm_mod.f90
+@@ -35,6 +35,8 @@
+   public :: displacement_qnm_survey_state, prepare_survey_trial, evaluate_survey_trial, evaluate_displacement_survey_split, &
+     survey_node_counts
+   public :: survey_displacement_background
++  public :: displacement_grid_point, displacement_grid_stress, displacement_quadrature_point, displacement_point, &
++    displacement_projection_column
+ 
+   complex(wp), parameter :: ii = (0._wp, 1._wp)
+ 
+@@ -384,6 +386,29 @@
+     end do
+   end subroutine displacement_matter_block
+ 
++  ! Displacement-only stress on one receiving row, including the vacuum-side density moment.
++  subroutine displacement_grid_stress(setup, i, j, point, lambda, xi, stress, status)
++    type(displacement_qnm_setup), intent(in) :: setup
++    integer, intent(in) :: i, j
++    type(stationary_point), intent(in) :: point
++    complex(wp), intent(in) :: lambda
++    real(wp), intent(in) :: xi(4)
++    complex(wp), intent(out) :: stress(4,4)
++    integer, intent(out) :: status
++    complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), zero_velocity(4) = (0._wp, 0._wp)
++    real(wp) :: density_moment, de
++
++    density_moment = setup%density_moment(i,j)
++    if (setup%fluid(i,j)) then
++      call displacement_point(point, setup%maps(i,j), lambda, xi, zero_h, status, &
++        stress, fixed_rotation=setup%fixed_rotation, density_moment=density_moment)
++    else
++      de = -density_moment*dot_product(point%grad_log_ut(2:3), xi(1:2))
++      call trace_reversed_stress(point, de, 0._wp, zero_velocity, zero_h, stress)
++      status = NEUTRAL_OK
++    end if
++  end subroutine displacement_grid_stress
++
+   ! The unphased grid source is affine in lambda. Omitting phase_lambda gives the unphased source
+   ! for trial preparation; the pointwise evaluation divides the stress before taking its components.
+   subroutine displacement_grid_rhs(setup, lambda, rhs, status, phase_lambda)
+@@ -393,9 +418,8 @@
+     integer, intent(out) :: status
+     complex(wp), intent(in), optional :: phase_lambda
+     type(stationary_point) :: point
+-    complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), zero_velocity(4) = (0._wp, 0._wp)
+     complex(wp) :: chi, stress(4,4), components(10)
+-    real(wp) :: density_moment, de, eight_pi
++    real(wp) :: eight_pi
+     integer :: i, j, k, trial, index
+ 
+     eight_pi = 8._wp*acos(-1._wp)
+@@ -403,8 +427,7 @@
+     status = NEUTRAL_OK
+     do j = 1, setup%grid%n_mu
+       do i = 2, setup%grid%n_s-1
+-        density_moment = setup%density_moment(i,j)
+-        if (.not. setup%fluid(i,j) .and. density_moment == 0._wp) cycle
++        if (.not. setup%fluid(i,j) .and. setup%density_moment(i,j) == 0._wp) cycle
+         call displacement_grid_point(setup, i, j, point)
+         if (.not. (point%u(1) > 0._wp)) then
+           status = NEUTRAL_BAD_INPUT
+@@ -413,14 +436,8 @@
+         chi = 1._wp
+         if (present(phase_lambda)) chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, phase_lambda)
+         do trial = 1, setup%nt
+-          if (setup%fluid(i,j)) then
+-            call displacement_point(point, setup%maps(i,j), lambda, setup%xi(:,i,j,trial), zero_h, status, &
+-              stress, fixed_rotation=setup%fixed_rotation, density_moment=density_moment)
+-            if (status /= NEUTRAL_OK) return
+-          else
+-            de = -density_moment*dot_product(point%grad_log_ut(2:3), setup%xi(1:2,i,j,trial))
+-            call trace_reversed_stress(point, de, 0._wp, zero_velocity, zero_h, stress)
+-          end if
++          call displacement_grid_stress(setup, i, j, point, lambda, setup%xi(:,i,j,trial), stress, status)
++          if (status /= NEUTRAL_OK) return
+           call helicity_components(setup%grid%r(i), setup%grid%mu(j), eight_pi*stress/chi, components)
+           do k = 1, 10
+             index = qnm_unknown_index(setup%grid%n_mu, setup%powers, k, i, j)
+diff --git a/tests/qnm/dirac_monopole_cases.f90 b/tests/qnm/dirac_monopole_cases.f90
+--- a/tests/qnm/dirac_monopole_cases.f90
++++ b/tests/qnm/dirac_monopole_cases.f90
+@@ -33,7 +33,7 @@
+     call compare_source_support(trim(row_reference), radial, angular, trial+1)
+     stop
+   end if
+-  SDIV = radial; MDIV = 21
++  SDIV = radial; MDIV = 41
+   active_theory = THEORY_GR; model_family = MODEL_NS; solver_type = 'uniform'
+   angular_collocation = COLLOCATION_LEG; run_task = shoot; output = .false.; disk_present = .false.
+   eos_file = trim(model); neutral_equilibrium_tol = equilibrium_tolerance
+diff --git a/tests/qnm/dirac_monopole_scratch_mod.f90 b/tests/qnm/dirac_monopole_scratch_mod.f90
+--- a/tests/qnm/dirac_monopole_scratch_mod.f90
++++ b/tests/qnm/dirac_monopole_scratch_mod.f90
+@@ -4,13 +4,12 @@
+   use precision_mod, only: wp
+   use neutral_result_mod, only: NEUTRAL_OK
+   use stationary_metric_mod, only: stationary_point, linearized_ricci, prepare_point_geometry
+-  use displacement_qnm_mod, only: displacement_qnm_setup, displacement_grid_point, displacement_point, &
++  use displacement_qnm_mod, only: displacement_qnm_setup, displacement_grid_point, displacement_grid_stress, displacement_point, &
+     displacement_quadrature_point, displacement_projection_column
+   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows, PAIR_FIRST, PAIR_SECOND
+   use qnm_tensor_grid_mod, only: qnm_node_block, outgoing_factor, qnm_radial_blocks, assemble_qnm_metric_band
+   use qnm_mode_mod, only: helicity_field_jets, metric_jets_from_units, smallest_qnm_eigenvalue, sign_changes
+   use perturbation_grid_mod, only: block_row, solve_block_system
+-  use potential_qnm_mod, only: surface_cell_weights
+   use axisymmetric_fluid_rows_mod, only: potential_variation_metric
+   use toolkit_mod, only: interp
+   implicit none
+@@ -54,7 +53,7 @@
+     complex(wp) :: omega, lambda, chi, raw_block(10,10,6), unit_jets(6,10,10,6), jets(6,10)
+     complex(wp) :: xi(4), h(4,4), stress(4,4), stress_imag(4,4), background(4,4), projected(4)
+     type(stationary_point) :: point
+-    real(wp) :: weight, density_weight, scale(4), norm(4), denom(4)
++    real(wp) :: weight, scale(4), norm(4), denom(4)
+     integer :: unit, nt, unknowns, i, j, status, nodes
+ 
+     unit = 31
+@@ -74,7 +73,7 @@
+         if (.not. in_identity_mask(setup, i, j)) cycle
+         nodes = nodes+1
+         weight = setup%grid%wm(j)*setup%grid%ws(i)
+-        call displacement_grid_point(setup, i, j, point, density_weight)
++        call displacement_grid_point(setup, i, j, point)
+         call qnm_node_block(point, setup%grid%s(i), setup%grid%r_e, setup%mass, lambda, 0, raw_block, status, &
+           unit_jets=unit_jets, skip_rows=.true.)
+         call require(status == NEUTRAL_OK, 'Lorenz node jets refused')
+@@ -82,9 +81,11 @@
+         jets = chi*metric_jets_from_units(unit_jets, u_jets(:,i,j,:))
+         h = tensor_value(jets)
+         xi = matmul(setup%xi(:,i,j,:), coeff)
+-        call displacement_point(point, setup%maps(i,j), lambda, real(xi,wp), h, density_weight, status, stress)
++        call displacement_point(point, setup%maps(i,j), lambda, real(xi,wp), h, status, stress, &
++          density_moment=setup%density_moment(i,j))
+         call require(status == NEUTRAL_OK, 'Lorenz real displacement stress refused')
+-        call displacement_point(point, setup%maps(i,j), lambda, aimag(xi), zero_h, density_weight, status, stress_imag)
++        call displacement_point(point, setup%maps(i,j), lambda, aimag(xi), zero_h, status, stress_imag, &
++          density_moment=setup%density_moment(i,j))
+         call require(status == NEUTRAL_OK, 'Lorenz imaginary displacement stress refused')
+         stress = stress+ii*stress_imag
+         call linearized_ricci(point, zero_h, zero_dh, zero_ddh, background, background_only=.true.)
+@@ -119,20 +120,18 @@
+     end do
+   end function tensor_value
+ 
+-  subroutine monopole_grid_point(setup, i, j, point, density_weight)
++  subroutine monopole_grid_point(setup, i, j, point)
+     type(displacement_qnm_setup), intent(in) :: setup
+     integer, intent(in) :: i, j
+     type(stationary_point), intent(out) :: point
+-    real(wp), intent(out) :: density_weight
+ 
+-    if (setup%fluid(i,j)) then
+-      call displacement_grid_point(setup, i, j, point, density_weight)
++    if (setup%fluid(i,j) .or. setup%density_moment(i,j) /= 0._wp) then
++      call displacement_grid_point(setup, i, j, point)
+     else
+       call prepare_point_geometry(setup%grid%r(i), setup%grid%mu(j), setup%grid%potentials(:,:,i,j), point)
+       point%e = 0._wp
+       point%p = 0._wp
+       point%uc = 0._wp
+-      density_weight = 0._wp
+     end if
+   end subroutine monopole_grid_point
+ 
+@@ -206,7 +205,7 @@
+     complex(wp) :: jets(6,10), h(4,4), background(4,4), stress(4,4), projected(4), k, k_prime
+     complex(wp) :: omega(setup%nt), matrix_terms(setup%nt,setup%nt,4), projector_part(4)
+     real(wp), allocatable :: profiles(:,:,:)
+-    real(wp) :: density_weight, norm(4), radial_jet(FIELD_COUNT,3), outer_radius
++    real(wp) :: norm(4), radial_jet(FIELD_COUNT,3), outer_radius
+     type(stationary_point) :: point
+     integer :: i, field, jet, trial, n_s, nt, first, status, fundamental
+     integer :: node_count(setup%nt)
+@@ -241,7 +240,7 @@
+     end do
+ 
+     do i = 2, n_s-1
+-      call monopole_grid_point(setup, i, 1, point, density_weight)
++      call monopole_grid_point(setup, i, 1, point)
+       call linearized_ricci(point, zero_h, zero_dh, zero_ddh, background, background_only=.true.)
+       do jet = 1, 3
+         do field = 1, FIELD_COUNT
+@@ -251,7 +250,7 @@
+           stress = zero
+           if (setup%fluid(i,1) .and. jet == 1) then
+             h = tensor_value(jets)
+-            call displacement_point(point, setup%maps(i,1), zero, zero_xi, h, density_weight, status, stress)
++            call displacement_point(point, setup%maps(i,1), zero, zero_xi, h, status, stress)
+             call require(status == NEUTRAL_OK, 'Dirac metric-source column refused')
+           end if
+           ! Even rows are static; the odd row is written for b=h_tr/lambda.
+@@ -269,11 +268,10 @@
+         end do
+       end do
+ 
+-      if (.not. setup%fluid(i,1)) cycle
++      if (.not. setup%fluid(i,1) .and. setup%density_moment(i,1) == 0._wp) cycle
+       first = FIELD_COUNT*(i-1)+1
+       do trial = 1, nt
+-        call displacement_point(point, setup%maps(i,1), one, setup%xi(:,i,1,trial), zero_h, density_weight, &
+-          status, stress)
++        call displacement_grid_stress(setup, i, 1, point, one, setup%xi(:,i,1,trial), stress, status)
+         call require(status == NEUTRAL_OK, 'Dirac displacement-source column refused')
+         if (ingredients) source(:,:,i,trial) = stress
+         call project_monopole_rows(point, one, 0._wp*jets, stress, background, projected, norm)
+@@ -468,9 +466,9 @@
+     integer, intent(in) :: n_s, n_mu, nt
+     type(donor_ingredients) :: strict, loose
+     complex(wp) :: diagonal_change(4)
+-    real(wp) :: delta_sq(n_s), strict_weight(2), loose_weight(2), s_peak
++    real(wp) :: delta_sq(n_s), s_peak
+     logical :: strict_support(n_s), loose_support(n_s), surface_cells(n_s)
+-    integer :: i, a, strict_last, loose_last, peak, status
++    integer :: i, a, strict_last, loose_last, peak
+ 
+     call allocate_ingredients(strict, n_s, n_mu, nt)
+     call allocate_ingredients(loose, n_s, n_mu, nt)
+@@ -495,14 +493,9 @@
+     surface_cells = .false.
+     surface_cells(strict_last-1:strict_last) = .true.
+     surface_cells(loose_last-1:loose_last) = .true.
+-    call surface_cell_weights(strict%s, strict_last, strict%x(n_s+1,1), 0.5_wp, strict_weight, status)
+-    call require(status == NEUTRAL_OK, 'Cannot recover strict surface weights')
+-    call surface_cell_weights(loose%s, loose_last, loose%x(n_s+1,1), 0.5_wp, loose_weight, status)
+-    call require(status == NEUTRAL_OK, 'Cannot recover loose surface weights')
+     write(*,'(A,3I6)') 'DIRAC_SOURCE_SUPPORT ', strict_last, loose_last, count(strict_support .neqv. loose_support)
+     write(*,'(A,4ES25.16)') 'DIRAC_SOURCE_SURFACE ', strict%x(n_s+1,1), loose%x(n_s+1,1), &
+       strict%s(strict_last), loose%s(loose_last)
+-    write(*,'(A,4ES25.16)') 'DIRAC_SOURCE_WEIGHTS ', strict_weight, loose_weight
+     write(*,'(A,I6,4ES25.16)') 'DIRAC_SOURCE_LOCALIZATION ', peak, s_peak, s_peak/(1._wp-s_peak), &
+       sum(delta_sq,mask=surface_cells)/sum(delta_sq), sqrt(delta_sq(peak))
+   end subroutine compare_source_support
+@@ -537,13 +530,13 @@
+     complex(wp), intent(out) :: rhs(:,:)
+     type(stationary_point) :: point
+     complex(wp) :: projected(4)
+-    real(wp) :: density_weight, scale(4)
++    real(wp) :: scale(4)
+     integer :: i, trial, first
+ 
+     rhs = zero
+     do i = 2, setup%grid%n_s-1
+       if (all(source(:,:,i,:) == zero)) cycle
+-      call monopole_grid_point(setup, i, 1, point, density_weight)
++      call monopole_grid_point(setup, i, 1, point)
+       first = FIELD_COUNT*(i-1)
+       do trial = 1, setup%nt
+         call project_monopole_rows(point, one, zero_jets, source(:,:,i,trial), zero_h, projected, scale)
+@@ -642,7 +635,7 @@
+     type(displacement_qnm_setup), intent(in) :: setup
+     type(stationary_point) :: point
+     complex(wp) :: background(4,4), projected(4), raw(4)
+-    real(wp) :: scale(4), background_scale(4), weight, density_weight
++    real(wp) :: scale(4), background_scale(4), weight
+     real(wp) :: norm(4), denom(4), max_absolute(4), max_relative(4)
+     integer :: i, j, k, nodes
+ 
+@@ -654,7 +647,7 @@
+     do j = 1, setup%grid%n_mu
+       do i = 2, setup%grid%n_s-1
+         if (.not. in_identity_mask(setup,i,j)) cycle
+-        call displacement_grid_point(setup,i,j,point,density_weight)
++        call displacement_grid_point(setup,i,j,point)
+         call linearized_ricci(point, zero_h, zero_dh, zero_ddh, background, background_only=.true.)
+         call project_monopole_rows(point, zero, zero_jets, zero_h, background, projected, scale, &
+           background_projection=raw, background_scale=background_scale)
+@@ -923,7 +916,7 @@
+     complex(wp) :: jets(6,10), jets_imag(6,10), h(4,4), stress(4,4), stress_imag(4,4), background(4,4)
+     complex(wp) :: projected(4), k, k_prime
+     type(stationary_point) :: point
+-    real(wp) :: weight, density_weight, scale(4), scale_k, norm(5), denom(5)
++    real(wp) :: weight, scale(4), scale_k, norm(5), denom(5)
+     real(wp) :: r2b(setup%grid%n_s), shift_max, outer_norm, outer_denom
+     integer :: i, j, field, status, nodes, outer_nodes
+     logical :: exterior
+@@ -955,21 +948,29 @@
+         radial(:,1) = fields(i,:)
+         radial(:,2) = matmul(setup%grid%Dr(i,:),fields)
+         radial(:,3) = matmul(setup%grid%Drr(i,:),fields)
+-        call monopole_grid_point(setup,i,j,point,density_weight)
++        call monopole_grid_point(setup,i,j,point)
+         call monopole_metric_jets(point,real(radial,wp),jets)
+         call monopole_metric_jets(point,aimag(radial),jets_imag)
+         jets = jets+ii*jets_imag
+         stress = zero
+-        if (.not. exterior) then
++        if (setup%fluid(i,j)) then
++          call require(.not. exterior, 'Exterior diagnostic entered fluid')
+           h = tensor_value(jets)
+           xi = matmul(setup%xi(:,i,j,:),coeff)
+-          call displacement_point(point, setup%maps(i,j), lambda, real(xi,wp), h, density_weight, status, stress)
++          call displacement_point(point, setup%maps(i,j), lambda, real(xi,wp), h, status, stress, &
++          density_moment=setup%density_moment(i,j))
+           call require(status == NEUTRAL_OK, 'Dirac F real displacement stress refused')
+-          call displacement_point(point, setup%maps(i,j), lambda, aimag(xi), zero_h, density_weight, status, stress_imag)
++          call displacement_point(point, setup%maps(i,j), lambda, aimag(xi), zero_h, status, stress_imag, &
++          density_moment=setup%density_moment(i,j))
+           call require(status == NEUTRAL_OK, 'Dirac F imaginary displacement stress refused')
+           stress = stress+ii*stress_imag
+-        else
+-          call require(.not. setup%fluid(i,j), 'Exterior diagnostic entered fluid')
++        else if (setup%density_moment(i,j) /= 0._wp) then
++          xi = matmul(setup%xi(:,i,j,:),coeff)
++          call displacement_grid_stress(setup, i, j, point, lambda, real(xi,wp), stress, status)
++          call require(status == NEUTRAL_OK, 'Dirac exterior real displacement stress refused')
++          call displacement_grid_stress(setup, i, j, point, lambda, aimag(xi), stress_imag, status)
++          call require(status == NEUTRAL_OK, 'Dirac exterior imaginary displacement stress refused')
++          stress = stress+ii*stress_imag
+         end if
+         call linearized_ricci(point, zero_h, zero_dh, zero_ddh, background, background_only=.true.)
+         call project_monopole_rows(point,lambda,jets,stress,background,projected,scale)
