@@ -132,8 +132,9 @@ finite-difference probe.
 Function added: `check_near_sphere`, internal to `tests/neutral/test_neutral_dispatch.f90`. Search: sqrt-of-delta,
 near-sphere and Omega-scaling checks under `tests/`: none. The nearest body, the axis ladder of
 `test_m0_rotating.f90:86-90`, is tied to the m = 0 neutral solve and its 1e-3 admissibility bound. Equilibrium setup
-and exit checks reuse the existing dispatch driver and script. The new cases set `run_task = MRbuild`, whose one
-effect in the library is to skip the SACRA export to a developer path ([M] 0 files written).
+and exit checks reuse the existing dispatch driver and script. The new cases set `run_task = MRbuild`, which skips
+both the SACRA export and `Res/res.rst` (`output_helper` returns before either; corrected 2026-11-22, the first
+version of this paragraph named the export only). These cases read neither file.
 
 [M] Red and green: `e3db8b1` fails the near-sphere row (Omega 0), `873e639` fails the stall check, `2a0f0c4` the
 non-finite check, dev passes. Reverting one hunk at a time, 11 of 13 are caught: cutoff, skipped iterate, missing
@@ -147,6 +148,37 @@ or an injectable iteration cap (production change, needs approval).
 
 Not verified: Linux, and the sanitizer job, which will run the extended dispatch row (this Mac cannot link libasan,
 also for the untouched `test_ad`).
+
+## Test export path (2026-11-22, owner "Yes, fix it")
+
+Test libraries compiled the production SACRA folder (`spin_integration_mod.f90:677`), so every test solve with output
+on and `run_task /= MRbuild` replaced the same-named file there; 18 rows can reach the writer. The folder now comes from
+`export_paths_mod`: `src/export_paths.f90` keeps the production path, `tests/CI/export_paths.f90` gives `./Res/`, and
+`grass_ci_lib` (CMake) and `CI_SOURCES` (Make) substitute the second exactly as they substitute `para_panel`.
+`test_restart_format` asserts that the test path is not absolute.
+
+Reuse: the `para_panel` substitution (`CMakeLists.txt` `grass_ci_lib`, `Makefile` `CI_PARA_FILE`). No function added.
+Rejected: a panel variable (needs the owner's ignored local panel), a production flag or environment variable
+(parameter rule; a direct test run would stay unsafe), `MRbuild` per test (OneModel rows and `test_restart` need output).
+
+- [M] At 371cb34, 20 rows (18 writers, `test_restart_format`, `test_gr_near_sphere`), every path redirected vs this
+  change: exit codes, property files, `res.rst` and printed lines equal apart from timers and the assertion count;
+  15 of 15 exports byte-identical; 0 files changed in the production folder. Production objects differ only in 43
+  source line numbers (+1) in `spin_integration_mod`; the production binary holds the same path. With the production
+  path wired into the test library `test_restart_format` fails (exit 1). Debug: `test_restart`, `test_restart_format` and `test_neutral_dispatch` pass.
+- [M] At 0b0523c: 13 rows and 2 fixtures pass (48.7 s, peak RSS 0.81 GB), 9 exports in the working `Res/`, 0 files
+  changed in the folder; none of 49 test binaries holds the production path.
+- [M] Make: `bin/libgrass_ci.a` holds `./Res/` and not the folder; `bin/libgrass.a` holds the folder (scratch
+  Makefile with `spin_derivatives_mod` moved ahead of `constraint_mod`). Top-level `make` fails before and after this
+  change: `constraint_mod` precedes its dependency `spin_derivatives_mod` in `SOURCES` (since 4be32a2; also
+  `records/qnm/quasiradial_block.md:149`), and past that `main.f90` needs `src/utilities/constantJ_mod.f90`, missing
+  from `SOURCES` since b05936c. Not fixed here.
+- Effects: a full suite writes its exports (23 files, 86 MB in a recorded clean run) to the working directory's ignored
+  `Res/`. On Linux CI the open used to fail softly (`exporter_mod.f90:64`, folder absent), so the writer body now runs
+  there and under the sanitizer for the first time: not verified. Trees at older commits still write to the folder.
+- Not changed: the other absolute literals, unreachable from tests (`analysis_mod.f90:380`, `MRcurve_mod.f90:86`,
+  `shoot_mod.f90` `output_seq`), and test runs still replace the repository's `Cont/properties.dat`, `Res/res.rst`
+  and `Res/1dprofile.dat`.
 
 ## Found, not fixed
 

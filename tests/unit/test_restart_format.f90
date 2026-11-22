@@ -8,6 +8,7 @@ program test_restart_format
       pack_header_ints, unpack_header_ints, &
       pack_header_meta, unpack_header_meta, &
       validate_magic, validate_version, validate_storage_size, validate_field_count
+  use export_paths_mod, only: SACRA_EXPORT_DIR
   use test_utils
   implicit none
 
@@ -17,6 +18,8 @@ program test_restart_format
   call test_validate_storage_size()
   call test_validate_field_count()
   call test_golden_binary()
+  ! The SACRA export is written with the restart file; in a test build it must stay in the working directory.
+  call assert_true("test export is not an absolute path", SACRA_EXPORT_DIR(1:1) /= "/")
 
   call test_summary("test_restart_format")
 

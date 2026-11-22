@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-22 — Test exports kept out of the production SACRA folder (owner "Yes, fix it", landed on local dev by "Land it"); not pushed
+
+- Test libraries compiled the production folder of `spin_integration_mod.f90:677`, so test solves with output on replaced
+  files there. `export_paths_mod` now supplies it: `src/export_paths.f90` keeps the production path,
+  `tests/CI/export_paths.f90` gives `./Res/`, substituted in `grass_ci_lib` and Make `CI_SOURCES` like `para_panel`.
+  `test_restart_format` asserts the test path is not absolute. No function added.
+- [M] At 371cb34, 20 writer and control rows, all paths redirected vs the change: outputs and 15 of 15 exports
+  byte-identical, 0 files changed in the folder. Production machine code differs only in 43 line numbers.
+- [M] At ecc8ccf (this commit): 13 rows and 2 fixtures pass (49.1 s, peak RSS 0.80 GB; build 60 s, 0.56 GB at -j 2),
+  9 exports in the working `Res/`, 0 files changed in the folder; none of 49 test binaries holds its path. Make libraries
+  carry the right path each (scratch Makefile, see below).
+- Found, not fixed: top-level `make` fails before and after: `constraint_mod` precedes `spin_derivatives_mod` in
+  `SOURCES` (4be32a2), and `src/utilities/constantJ_mod.f90` is missing from it (b05936c). CI builds with CMake only.
+- Corrected: `run_task = MRbuild` also skips `Res/res.rst` (the 371cb34 comment and record named the export only).
+- Not verified: Linux CI and sanitizer, where the export body now runs for the first time (the open used to fail softly).
+  Record: `records/core/sphere_limit.md`, "Test export path". Rollback: `git revert` of this commit.
+
 ## 2026-11-22 — GRV2 printed after Ham L2 for the final model (owner request)
 
 - `virial_grv2` reuses the psi source and weights; it is the zero mode that the alpha update leaves unimposed.
@@ -148,8 +165,10 @@
   from the sphere to axis 0.9999 and the nonzero exits for stall, non-finite 2D residual and no real Omega ([M] 3.5 s).
   Both reuse `tests/neutral/test_neutral_dispatch.{f90,sh}`; CI picks them up by its existing name filters.
 - [M] Pre-fix trees fail, dev passes; 11 of 13 singly reverted hunks of 873e639 / 2a0f0c4 / eae6b33 are caught.
-  Release, Debug and Make route pass. Not guarded: the two iteration-cap exits. Not verified: Linux, sanitizer.
-- Found, not fixed: every production solve with output on replaces a file of the same name in the developer folder
+  Release, Debug and the `tests/Makefile` recipe against a CMake-built library pass (corrected 2026-11-22: top-level
+  `make` was not built and fails, see the test-export entry). Not guarded: the two iteration-cap exits. Not verified:
+  Linux, sanitizer.
+- Found, since fixed for test builds (test-export entry): every production solve with output on replaces a file of the same name in the developer folder
   hard-coded at `src/theory/spin_integration_mod.f90:677`, so test runs overwrite files there. The new cases opt out
   (`run_task = MRbuild`); older rows do not. Record: `records/core/sphere_limit.md`, "Regression tests".
 

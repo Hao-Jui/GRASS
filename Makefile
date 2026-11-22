@@ -59,6 +59,7 @@ SOURCES := \
   $(SRC_TOOL)/spline_mod.f90 \
   $(SRC_TOOL)/spectral_hub_mod.f90 \
   src/para_panel.f90 \
+  src/export_paths.f90 \
   $(SRC_BH_TOROID)/core_mod.f90 \
   $(SRC_BH_TOROID)/updates_mod.f90 \
   $(SRC_BH_TOROID)/solver_mod.f90 \
@@ -114,9 +115,11 @@ SOURCES := \
 
 OBJECTS := $(patsubst %.f90,$(OBJDIR)/%.o,$(SOURCES))
 CI_PARA_FILE := tests/CI/para_panel.f90
+CI_EXPORT_PATHS_FILE := tests/CI/export_paths.f90
 CI_OBJDIR := $(BUILDDIR)/make_ci_obj
 CI_MODDIR := $(BUILDDIR)/make_ci_mod
-CI_SOURCES := $(patsubst src/para_panel.f90,$(CI_PARA_FILE),$(filter-out src/main.f90,$(SOURCES)))
+CI_SOURCES := $(patsubst src/export_paths.f90,$(CI_EXPORT_PATHS_FILE),\
+  $(patsubst src/para_panel.f90,$(CI_PARA_FILE),$(filter-out src/main.f90,$(SOURCES))))
 CI_OBJECTS := $(patsubst %.f90,$(CI_OBJDIR)/%.o,$(CI_SOURCES))
 CI_FFLAGS := $(filter-out -I$(MODDIR) -J$(MODDIR),$(FFLAGS)) -I$(CI_MODDIR) -J$(CI_MODDIR)
 

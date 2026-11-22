@@ -61,7 +61,7 @@ program test_neutral_dispatch
     neutral_reference_file = 'missing-neutral-reference'
     neutral_equilibrium_tol = 0.1_wp
     if (trim(choice) /= 'hc') FIX2 = 'chi_goal'
-    ! MRbuild only switches off the SACRA export, which writes to a developer path; the solves do not read it.
+    ! MRbuild skips the SACRA export and the restart file, which these cases do not read.
     if (index(choice, 'hc') /= 1) run_task = MRbuild
     select case (trim(choice))
     case ('near-sphere')

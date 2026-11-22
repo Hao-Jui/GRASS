@@ -60,7 +60,7 @@ set(NEUTRAL_SOURCES
   src/qnm/quasiradial/dirac_qnm_mod.f90)
 set(GRASS_COMMON_SOURCES ${CORE_SOURCES} ${TOOL_SOURCES} ${THEORY_SOURCES}
   ${BH_TOROID_SOURCES} ${UTILITIES_SOURCES} ${NEUTRAL_SOURCES})
-set(LIB_SOURCES ${GRASS_COMMON_SOURCES} "${GRASS_PARAMETER_PANEL}")
+set(LIB_SOURCES ${GRASS_COMMON_SOURCES} "${GRASS_PARAMETER_PANEL}" src/export_paths.f90)
 
 # Library target
 add_library(grass_lib STATIC ${LIB_SOURCES})
@@ -74,11 +74,12 @@ target_link_directories(grass_lib PUBLIC ${FFTW3_LIBRARY_DIRS})
 target_link_libraries(grass_lib PUBLIC
   ${LAPACK_LIBRARIES} ${BLAS_LIBRARIES} ${FFTW3_LIBRARIES})
 
-# Tests compile against a frozen parameter panel so production run settings do
-# not alter regression fixtures.
+# Tests compile against a frozen parameter panel and their own export paths, so production run settings do
+# not alter regression fixtures and test runs do not write to production folders.
 add_library(grass_ci_lib STATIC
   ${GRASS_COMMON_SOURCES}
-  tests/CI/para_panel.f90)
+  tests/CI/para_panel.f90
+  tests/CI/export_paths.f90)
 set_target_properties(grass_ci_lib PROPERTIES
   OUTPUT_NAME grass_ci
   Fortran_MODULE_DIRECTORY "${CMAKE_BINARY_DIR}/ci_mod")

@@ -246,5 +246,7 @@ Cost of the 4' rows: <= 62 s wall, peak RSS 795 MB, 0 swaps.
   integrand with full-grid d01gaf cell weights: untouched (ruling 6). radial_neutral_mod.f90:209
   keeps its node truncation (identical node set on nonrotating rays). Integration rows write sacra
   initial data to an absolute path outside the repo (spin_integration_mod.f90:672-694).
+  (2026-11-22: test libraries now substitute `./Res/` through tests/CI/export_paths.f90; production
+  keeps its path. See records/core/sphere_limit.md, "Test export path".)
 - Deleted at the end: build-surface/ (ref, new, instr build trees and logs, 29 MB); driver, logs
   and run directories stayed in the session scratchpad (disposable, not tracked).

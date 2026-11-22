@@ -12,6 +12,7 @@ module spin_integration_mod
   use cheb_mod, only: cheb_fit_stats, cheb_std_base, cheb_get_deriv_point
   use eos_mod, only: n0_at_e
   use exporter_mod, only: initial_data_for_sacra_aei
+  use export_paths_mod, only: SACRA_EXPORT_DIR
   use toolkit_mod, only: bessel_even_tables
   use spin_derivatives_mod, only: deriv_s_sub, deriv_m_sub
   use spin_workspace_mod
@@ -676,7 +677,7 @@ contains
 
     rho_0 = n0_at_e(energy(1,1)) * MB
     write(fname,"(A, A, A, f0.2, A, f0.3, A, es0.2e2, A,es0.2e2, A, es0.3e2, A, f0.3)") &
-      "/Users/horay/ptmp/sacra_aei_lite/initial/", trim(eos_file), &
+      SACRA_EXPORT_DIR, trim(eos_file), &
       "_J",    ang_mom, &
       "_Mb",   mass_0/MSUN, &
       "_B",    B_coup, &
