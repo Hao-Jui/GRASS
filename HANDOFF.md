@@ -10,8 +10,10 @@
   amendment 1). The design stop of 201d327 stands.
 - `.claude/worktrees/zen-chatterjee-d8bba3` REMOVED 2026-11-22 10:19 CST on the owner's repeated order, while it was the
   start folder of two running sessions (both warned; their jobs run in `GRASS.wt/sphere_limit` and `slow_rot_inertia`
-  and survived). Clean at 8ab4661 (origin/main); no commit was held only there. Their shells may refuse until reopened
-  on their lane folder. Restore: `git worktree add --detach .claude/worktrees/zen-chatterjee-d8bba3 8ab4661`.
+  and survived). Clean at 8ab4661 (origin/main); no commit was held only there. Seen 10:26: the near-sphere shell works
+  from its lane; the slow-rotation session ran commands afterwards, then was interrupted by the user (resume untested,
+  its recorded cwd is the deleted folder, work uncommitted in `GRASS.wt/slow_rot_inertia/scratch`).
+  Restore: `git worktree add --detach .claude/worktrees/zen-chatterjee-d8bba3 8ab4661`.
 
 ## 2026-11-22 — Stage II closure repair FUNDED (owner: "Fund repair"); the discriminator's refinement clause is defective
 
@@ -24,7 +26,10 @@
 - The design stop below stands (six channels above 1e-9 move 18-22 %). The bar is unchanged until the owner rules; a
   closure missing only on such rounding voids is reported MISSED and does not use up the second attempt.
 - 873e639 checked by the dispatcher: src diff read, tested src + tests equal the landed tree, last suite log has no
-  nonzero exit, no blob above 1 MB. Not rerun.
+  nonzero exit, no blob above 1 MB. Not rerun. QUALIFIED 10:26 CST: that check missed a regression. The near-sphere
+  session reports (detached fbd2035, not landed) 11 of 54 failing-target shoots going from a nonzero exit to exit 0;
+  the bare stops are at `src/utilities/shoot_mod.f90:145,154` [P], the counts are that session's. Until fixed, trust
+  the "converged rho0" line, not a shoot's exit status. Keep `GRASS.wt/sphere_limit`: two sessions use it.
 
 ## 2026-11-22 — LANDED (owner: "Land it"): the 1e-3 near-sphere Omega cutoff is removed; the crash was the fatal intermediate iterate, NOT the seed
 
