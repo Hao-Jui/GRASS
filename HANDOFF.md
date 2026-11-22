@@ -1,5 +1,32 @@
 # Development handoff
 
+## 2026-11-21 — Assessment: decouple background accuracy from the perturbation grid (owner: no surface fitting now; keep the surface moments)
+
+- Code facts: perturbation radial nodes ARE the first n_s equilibrium nodes (`s = s_gp(:n_s)`,
+  `src/perturbation/perturbation_grid_mod.f90:348`); radial matrices use the module DS (`deriv_s_and_ss_1d`,
+  `src/core/ope_eq_mod.f90:198`, 7-point, sixth order in the interior); background jets are recomputed on the
+  perturbation grid from node values (`field_jets`, `:388`); angular transfer is 3-point quadratic
+  (`regrid_fields(...,2)`, `:384`) but MDIV 41 -> 101 moves the IL f-mode by only 2.7e-8 (Re) / 1.2e-7 (Im)
+  (`records/core/mdiv_floor.md`). Displacement grid = [SDIV, 8], stationary n_s = SDIV: no radial decoupling exists.
+- Owner premise ("background is the bottleneck") checked against existing measurements: holds for rotating IL Re
+  (own-minus-frozen donor at 201: -4.1e-4, the largest single error; with an 801 donor the ladder is clean second
+  order 2.18 / 2.24); does NOT hold for m = 0 SLy_SRq (perturbation-side density-response moment 1.30e-3 / 7.85e-4 /
+  -8.8e-5 at 201/401/801, non-asymptotic; lead L3) nor fully for IL Im (regular stress +9.35e-6 at 201, second order;
+  lead L1); m = 0 Lorenz violation is first order at the centre (perturbation side).
+- Verdict (unmeasured strategy, measured premises): main cost lever = nested-grid decoupling: equilibrium on
+  SDIV_eq = k (SDIV_p - 1) + 1, values injected exactly, background jets computed on the fine grid and injected
+  (not recomputed by coarse FD), perturbation operator unchanged apart from its own DS. Equilibrium-side gains (the
+  fourth-order Green split probe, then cut-cell matter moments reusing `surface_density_moments`) lower SDIV_eq.
+  Rejected: Richardson on the equilibrium (SLy M order 0.97 with two sign reversals, rotating J order 0.53, a spin
+  step at a wet-node crossing); defect correction as a separate method (in a Green fixed-point solver it is the same
+  as the higher-order quadrature); spectral transfer of the background without surface fitting (rotating exterior
+  fixed-s fit 6.6e-6, audit R5). Richardson on omega over perturbation grids with a fixed donor: only where measured
+  asymptotic (IL with 801 donor yes; m = 0 SLy no until L3).
+- Decisive test proposed (not funded): error-split ladder, SDIV_p 101 / 201 / 401 with own donor vs SDIV 1601 donor
+  (nested), fine-grid jets vs coarse-FD jets, classes IL f-mode rotating, m = 0 F / H1 (N1 and SLy_SRq vs
+  OscillationTub), static tide k2 (vs Wolfram); report background and perturbation parts, three-grid orders, survey
+  root completeness at coarse SDIV_p vs 401, and measured wall (equilibrium + survey) at fixed target vs coupled.
+
 ## 2026-11-21 — Design note (unmeasured): regular Jacobi basis for the centre domain of the rho / gama / omega Green solves
 
 - Owner proposal: Jacobi radial basis with built-in centre regularity plus analytic Green moments instead of plain
