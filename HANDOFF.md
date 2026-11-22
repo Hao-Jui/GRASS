@@ -1,5 +1,29 @@
 # Development handoff
 
+## 2026-11-22 — Stage II PAUSED (owner: "Pause stage II")
+
+- Stopped: closure work, the refinement diagnostic, attempt A2, S1 landing, the exterior pilot and map, S2-S5. No src
+  change. No lane agent task, process or suite lock was present at the pause.
+- Consequence: L3 (Dirac production routing at Omega /= 0) is blocked as designed. `qnm_rotating_dirac_design.md:45`
+  requires stage II for every reported root and keeps stage I as a diagnostic; its error bound is the unmeasured
+  stage II step. Routing stage I alone needs a new owner ruling. Rotating output stays on the Lorenz displacement route
+  (`src/core/analysis_mod.f90:367`), whose printed note calls Im unconverged (`src/core/miscellaneous_mod.f90:260`
+  at 2ba29dd).
+  Option B (all band roots) and the 60 s target both stand.
+- Payoff at the pause: the diagnostic (quad refinement of five star cases, about 5 min, 1.75e9 B, plus a lane resume)
+  can at best certify A1 on truncated domains. The only admissible exterior route designed so far is estimated [A]
+  at 1001 / 2012 s per 40-root call at cutoff 11 / 15 (17-34x the target).
+- Correction to "still needs the unadopted exterior map" (entry below): the need is not measured. Both existing outer
+  variants fail exact flat counterexamples [D], but their error in frequency or damping is unknown
+  (`qnm_rotating_dirac_stage2_exterior.md:116`), and no cheaper admissible condition has been designed.
+- Reopen when the owner accepts an exterior route and its cost. First step then: working and quad refinement of the
+  same five A1 star cases, scratch only. All four degree-2 orders >= 1.5 implicates solve rounding; otherwise stop
+  again for the owner.
+- Keep `GRASS.wt/rd_stage2`: detached a176a78 is on no ref and holds the only copy of the lane code, record and bundle
+  `records/qnm/qnm_rotating_dirac_stage2_evidence.tar.zst` (md5 7f6337baf01757d2a2d68b0ad07cc44a). [M] 75/75 manifest
+  hashes match and `closure/A1.patch` applies at a176a78. Rerunning also needs `build-test/s1` and two ignored tables,
+  `eos/SLy_SRq.dat` and `eos/neutral_N1_K100.dat` (same md5 in the main tree). Nothing was rebuilt or rerun.
+
 ## 2026-11-22 — Stage II closure A1 passes D1 / D2 / D3 and FAILS the degree-2 star ladder; stopped for the owner
 
 - [M] Lane `rd_stage2` a176a78 (record and evidence only; src still the landed closure; not harvested), tallies and
@@ -14,7 +38,7 @@
   node-coefficient error, or the non-smooth surface response. The C3 label "forcing or readout" for this branch is
   wrong (dispatcher's branch): the failing probe uses neither body, and the trial that uses both has order 1.98-2.17.
 - A2 not spent (registered selector; A1 passed D1 / D2). No further closure under this funding.
-- Deferral proposed to the owner, decision open: pause stage II. Payoff arithmetic: the one offered diagnostic (quad
+- Deferral proposed (since accepted, entry above): pause stage II. Payoff arithmetic: the one offered diagnostic (quad
   refinement of five star cases, about 5 min, 1.75e9 B, plus a lane resume) can at best certify A1 on truncated grids;
   a usable stage II still needs the unadopted exterior map, estimated [A] 1001 / 2012 s per 40-root call at cutoff
   11 / 15 against the 60 s target. Reopen when an exterior route and its cost are accepted; that diagnostic is then
