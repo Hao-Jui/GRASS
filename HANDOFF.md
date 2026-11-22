@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-22 — Stage II closure repair accepted: cause revised to a W sawtooth that no edge row sees (hypothesis)
+
+- [M] From the stored 201d327 logs: D1's edge error has W_R/W_E = 1.746 / 1.734 at 801 (19 / 9 r_e) against sqrt(L/2)
+  = 1.732, and the A error peaks at nodes 1-5. This replaces "ill-conditioned local Dirac pair" as the explanation; the
+  measured locus (H_R, H_E both at the last node) stands.
+- [A] Cause: the last node collocates two Dirac rows on one tensor envelope and none on W. A1 collocates
+  (K, H_R, E_rtheta) there, A2 (M_r - du, H_R, E_rtheta) and runs only by the registered selector. Seven conditions,
+  centre, stencils, degrees 0 / 1 and the axial sector unchanged.
+- Open: "the centre keeps one envelope per block" does not follow from exponents at l = 2 (both tensor exponents
+  positive). Codex identity R8 attacks it; src waits for R8 and the registered D1 / D2 / D3 and star ladders.
+- Standing verdict checked: "every set with a collocated rr row fails" (six-field lane, 2026-11-15) concerns another
+  system, and neither closure puts E_rr at the edge.
+
 ## 2026-11-22 — LANDED (owner: "Yes, land it"): a failed shoot exits nonzero again (fixes the regression of 873e639)
 
 - `src/utilities/shoot_mod.f90:145,154`: the stall and 1000-iteration exits are `error stop`; the stall message at
