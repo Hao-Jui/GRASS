@@ -141,8 +141,8 @@ contains
       end if
       if (n_stall >= STALL_LIMIT) then
         if (neutral_active) error stop 'neutral: shooting stalled without a certified neutral model'
-        write(*,"(A,ES10.3,A)") "  Shooting stalled (er=", er, "), accepting solution."
-        stop
+        write(*,"(A,ES10.3,A)") "  Shooting stalled (er=", er, "), no converged model."
+        error stop "Shooting stalled"
       end if
 
       call apply_newton_step
@@ -151,7 +151,7 @@ contains
       it = it + 1
       if (it == 1000) then
         if (neutral_active) error stop 'neutral: shooting iteration limit reached'
-        stop "Required bulk properties cannot be reached."
+        error stop "Required bulk properties cannot be reached."
       end if
     end do
 

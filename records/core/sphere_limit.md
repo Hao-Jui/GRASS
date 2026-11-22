@@ -25,7 +25,7 @@ and field change 1e-12; "default" = radius change 1e-7._
 
 | File | Change |
 |---|---|
-| `spin_updates_mod.f90` | Threshold deleted; the remaining test is the exact-sphere predicate of the other five branches. An iterate without Omega or without a law root is skipped as in RNS. The uryu start, step and root tolerance scale with min(1, v/0.1), v = sqrt(1 - exp(re^2 dPhi)). |
+| `spin_updates_mod.f90` | Threshold deleted; the remaining test is the exact-sphere predicate of the other five branches. An iterate without Omega is skipped as in RNS; the same rule is extended here to an iterate without a differential-law root (RNS v2.0 has uniform rotation only, and no check of the final iterate). The uryu start, step and root tolerance scale with min(1, v/0.1), v = sqrt(1 - exp(re^2 dPhi)). |
 | `rotation_solver_mod.f90` | A skipped iterate cannot end the iteration; a solve that skipped one also needs settled fields (the existing neutral field test). Without this, a warm start returned Omega 8 % and M 1.5e-3 off. No solution by the 2000-iteration cap is `error stop`, with the former diagnostics. |
 | `brent_mod.f90` | Optional `found` on `brent_core` and `find_omega_e`; absent, behaviour is unchanged. |
 | `shoot_solver_1d_r_ratio_mod.f90` | The shooter's copy of the cutoff (`min(rr, 1 - 1e-3)`) removed; a spherical start still maps to 0.999. |
@@ -50,7 +50,15 @@ finite-difference probe.
   at 1.60e-5 from strict, Omega 2.01e-4 -> 2.00e-4).
 - [M] Shooting grid (84 cases: 1D and 2D, starts 1 / 0.95 / 0.7, chi 0.002-0.5): 22 dev successes identical, 60
   failures now converge, 0 crashes left, 2 former crashes (2D from 0.7, chi 0.002 and 0.004, delta < 2e-5) stall at
-  9.2e-4 and 2.9e-5 and leave through the existing stall exit (status 0).
+  9.2e-4 and 2.9e-5 (exit status 0 at `873e639`, 1 since the fix below).
+- [M] **Regression found after landing: failure exit status.** The grid above had no unreachable or invalid target.
+  54 cases with such targets (chi and J, 1D and 2D, three starts), dev `e3db8b1` -> `873e639`: converged 3 -> 16,
+  nonzero exit 32 -> 9, exit 0 without a model 19 -> 29. Eleven inputs that failed loudly exited 0: the old crash
+  was their only refusal, and `shoot_mod.f90:142-146` accepted a stall. A scratch candidate (`error stop` at `:145`
+  and `:154`) gives 16 / 34 / 4 and passes 67/67 with identical outputs; the 4 left are the older bare `stop` at
+  `shoot_solver_2d_mod.f90:245` (non-finite residual). Landed (owner "Yes, land it") in the commit that adds
+  this sentence; on that tree all 11 are nonzero again, no converged case is lost and the 82 converged models of the
+  84-case grid print identically. The stall message no longer says "accepting solution".
 
 ## Near-sphere verification
 
@@ -104,7 +112,8 @@ finite-difference probe.
 
 - "Slow rot. I" (`analysis_mod.f90`, `moment_inertia`) is wrong: at N1 2e15 J/Omega exceeds it by 5.4 % (1601 nodes)
   to 8.7 % (101), and J/Omega agrees with the independent integration to 1e-4. Cause not investigated.
-- `shoot_mod.f90`, stall branch: accepts any stalled shoot with exit status 0 (seen at error 11.3 on dev).
+- `shoot_solver_2d_mod.f90:245`: a non-finite shooting residual still ends in a bare `stop`, exit status 0 (2D
+  targets chi = 0 and NaN).
 - uryu at some moderate axis ratios fails before and after (for example MPA1 0.8e15 at delta 0.1).
 
 ## Not verified

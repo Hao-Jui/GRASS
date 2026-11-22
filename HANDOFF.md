@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-22 — LANDED (owner: "Yes, land it"): a failed shoot exits nonzero again (fixes the regression of 873e639)
+
+- `src/utilities/shoot_mod.f90:145,154`: the stall and 1000-iteration exits are `error stop`; the stall message at
+  `:144` now reads "no converged model" instead of "accepting solution". Supersedes detached fbd2035 (its record
+  correction is in this commit) and the caution "trust converged rho0, not the exit status" below, except as noted.
+- Corrects the 873e639 entry's "2 former crashes now stall with exit 0": that grid had no unreachable or invalid target.
+  [M] 54 such cases (MPA1 201 x 41): converged / nonzero / exit 0 without a model = 3 / 32 / 19 at e3db8b1,
+  16 / 9 / 29 at 873e639 (11 loud failures silenced), 16 / 34 / 4 with this fix (0 silenced, 0 successes lost).
+- [M] 84-case shooting grid: the 82 converged models identical to 873e639. ctest 67/67 with identical outputs on the
+  byte-identical scratch tree; the shooting sentinel rows rerun on this tree (7/7).
+- Behaviour change: a stall that exited 0 before 873e639 now exits 1, so a script under `set -e` stops there.
+- Still open: `shoot_solver_2d_mod.f90:245` is a bare `stop` on a non-finite residual (exit 0; the 4 cases left; 2D
+  targets chi = 0 and NaN). `sweep_b_goal.sh` is dead (edits `src/core/para_mod.f90`, which no longer exists).
+- Wording: RNS v2.0 covers only the negative square-root argument (uniform rotation, no check of the final iterate).
+  Skipping an iterate without a differential-law root, and refusing a final one, are GRASS's extensions.
+
 ## 2026-11-22 — Stage II refinement clause amended (owner: "Exempt them"), before any new closure data
 
 - Rule, per solve (channel, edge, resolution): the 10 % refinement void does not apply when that solve's plain,
