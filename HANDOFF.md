@@ -10,6 +10,11 @@
 - S1 kernel self-convergence on nested SDIV 65/129/257/513 (native must be <= 2.5 to confirm the inference; new
   >= 3.5); S2 the audit's R1 globals at SDIV 65/97/129, MDIV 41; landing recommended if the SDIV 97 max error over
   the 9 channels falls >= 3x with no channel rising; else S3 = split + audit cut cells.
+- Acceptance (2 concerns, both accepted): B1 applies to both self-convergence orders; one-sided stencils by design (inner
+  interval integrals use samples <= upper node, outer >= lower node), because a centred cubic would pull the
+  s = SMAX sample into the penultimate inner integral, amplified ~1e153 at SDIV 97, rho mode 10
+  (`spin_workspace_mod.f90:77`, SMAX = 1 - 1e-9); plus a report-only native-vs-new Green evaluation on the archived
+  rotating SDIV 97 snapshot.
 
 ## 2026-11-21 — Lorenz-violation audit (SLy_SRq, fixed m = 0 mode): the first-order peak sits at the first off-centre node
 
