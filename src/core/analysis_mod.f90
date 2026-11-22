@@ -284,14 +284,13 @@ subroutine solution_properties()
                       energy, pressure, sound_speed, velocity_sq, &
                       r_e, r_circ, mass, MSUN, l_uni, I_inertia, Love2, &
                       pi, mphi_r, B_goal, mphi_goal, h_center, sphi_m, &
-                      B_coup, KAPPA, C, n_sat, KSCALE, output, quasi_radial_modes, non_radial_modes, Omega_e
+                      B_coup, KAPPA, C, n_sat, KSCALE, output, quasi_radial_modes, Omega_e
   use cheb_mod, only: cheb_diff_matrix, cheb_std_base, cheb_get_val_point
   use miscellaneous_mod, only: write_eq_profile, quasiradial_omega_per_hz, quasiradial_status, &
     quasiradial_grid, quasiradial_trials, quasiradial_root_counts, quasiradial_unavailable, &
-    quasiradial_mode_omega, quasiradial_mode_nodes, nonradial_modes
+    quasiradial_mode_omega, quasiradial_mode_nodes
   use displacement_qnm_mod, only: survey_displacement_background
   use dirac_qnm_mod, only: dirac_background_modes
-  use potential_qnm_mod, only: survey_nonradial_background
   use exporter_mod, only: initial_data_for_spec
   use toolkit_mod, only: interp, interp_dual, deriv_s_1d, integrate_profiles
   use ad_mod, only: dual, dual_var
@@ -370,9 +369,6 @@ subroutine solution_properties()
       quasiradial_mode_omega, quasiradial_mode_nodes)
   else if (output) then
     quasiradial_unavailable = "switched off (quasi_radial_modes)"
-  end if
-  if (output .and. non_radial_modes) then
-    call survey_nonradial_background(15000._wp*quasiradial_omega_per_hz, nonradial_modes)
   end if
 contains
   subroutine radial_configuration()

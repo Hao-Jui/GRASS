@@ -5,7 +5,8 @@ module miscellaneous_mod
                       Omega_c, Omega_e, Omega_K, &
                       s_gp, s_pwr, SDIV, &
                       r_e, mass, Mb_goal, sphi_c
-  use potential_qnm_mod, only: nonradial_mode_branch, nonradial_azimuthal_orders
+  use potential_qnm_mod, only: nonradial_mode_branch, nonradial_azimuthal_orders, &
+    survey_nonradial_background
   implicit none
 
   real(wp), parameter :: quasiradial_omega_per_hz = 2._wp*pi*sqrt(KAPPA)/C
@@ -122,6 +123,8 @@ contains
   character(len=*), parameter :: gh_spread_note = &
     '[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]'
 
+  ! Surveyed here, not in solution_properties, which also runs on every neutral-shooting retry.
+  if (non_radial_modes) call survey_nonradial_background(15000._wp*quasiradial_omega_per_hz, nonradial_modes)
   if (has_scalar) then
     open(newunit=prop_unit, file="./Cont/properties_st.dat", status="replace", action="write", iostat=ios)
   else
