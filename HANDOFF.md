@@ -19,6 +19,11 @@
   preserved; a linear-S exact-kernel tail gave ~500 vs ~5e-5 exact for S = (1-s)^4); panel weights by checked
   Gauss-Legendre (n vs 2n <= 1e-14, n <= 128); raw-integrand control expects 7 - d at l = 0 and 4 at l = 2;
   replay reference error bounded by the new scheme's own 401/801/1601 injected ladder, not native/new disagreement.
+- Ladder acceptance (4 concerns accepted): IL stop check = MDIV 41 fixture own-201 root (`qnm_test_mdiv41.md:45`,
+  six rays), survey edge 11.5; donor error measured as J(d,p) - J(1601,p), and a saving needs the MEASURED total of the
+  selected pair <= T; neutral sigma (~ -5.75e-6) report-only in absolute units, neutral decision on k2; matched
+  workloads (native-equilibrium survey for coupled rows, jet preparation in the decoupled wall); k2 stop check =
+  recorded own-401 value 0.0739027549368403.
 
 ## 2026-11-21 — Green split probe: native split confirmed second order on every route; directional cubic fails at the centre for gama / omega (not landed)
 
