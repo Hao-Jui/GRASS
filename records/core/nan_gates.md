@@ -64,6 +64,9 @@ Also open, outside the three gates:
 
 ## Not verified
 
+The merged tree: dev moved to 371cb34 during the work. [M] The merge conflicts in HANDOFF.md only, and the new
+`test_st_uniform` reference passes both the old and new parser against its own values; no row was rerun on that tree.
+
 Full ctest set, Linux and other awks, sanitizers, other compilers, the whole `make test-neutral-physical` target (its new
 line was run on the CMake-built driver), opt-in modes other than `ladder` and the forced branches.
 

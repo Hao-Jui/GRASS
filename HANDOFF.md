@@ -11,7 +11,7 @@
   `qnm_tensor_grid_mod.f90:632-644` (degree guard returns OK), `displacement_qnm_mod.f90:1047,1108`,
   `axisymmetric_neutral_mod.f90:698-699`. Not shown: that a real run creates a NaN there.
 - Open: later regression fields are not value-pinned (needs tolerances); `test_dirac_qnm.f90:99-100` passes a NaN root.
-  Not verified: full ctest, Linux, sanitizers.
+  Not verified: full ctest, Linux, sanitizers, the merge with dev 371cb34 (conflicts in HANDOFF only; rows not rerun).
 
 ## 2026-11-22 — test assertions now fail on NaN (detached `GRASS.wt/nan_assertions`), awaiting the owner for dev
 
