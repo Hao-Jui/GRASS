@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-22 — Stage II closure repair FUNDED (owner: "Fund repair"); the discriminator's refinement clause is defective
+
+- Scope: lane `rd_stage2` at 201d327, at most two closures (which existing row sits at each end node), scratch until a
+  verdict, counts rechecked in Wolfram, then D1 / D2 / D3 and the degree 2-5 star ladder. Branches P / R / F are
+  "Continuation 4" of `brief_rotdirac_stage2_opus_20261122.md`. No third closure; exterior and S2-S5 stay on hold.
+- [M] From the stored 201d327 logs (no new run): the 10 % refinement clause voids PAIR `a` (exact zero, error 4e-15 to
+  7e-14) in every closure and grid, and fails the known-good D1ten reference in 8 of 44 channels, as many as the
+  defective D1. With channels at error <= 1e-9 (plain and refined) exempt: D1ten 0, D1 6, D2 6, wrong variant 38.
+- The design stop below stands (six channels above 1e-9 move 18-22 %). The bar is unchanged until the owner rules; a
+  closure missing only on such rounding voids is reported MISSED and does not use up the second attempt.
+- 873e639 checked by the dispatcher: src diff read, tested src + tests equal the landed tree, last suite log has no
+  nonzero exit, no blob above 1 MB. Not rerun.
+
 ## 2026-11-22 — LANDED (owner: "Land it"): the 1e-3 near-sphere Omega cutoff is removed; the crash was the fatal intermediate iterate, NOT the seed
 
 - Supersedes the two near-sphere entries below ("HELD", "finished its diagnosis"). The seed `sphere_mod.f90:71` is only
