@@ -10,16 +10,8 @@ contains
     integer, intent(in) :: choice
     logical, intent(out) :: loewner
 
-    valid = .true.
+    valid = choice == SURROGATE_RATIONAL .or. choice == SURROGATE_LOEWNER
     loewner = choice == SURROGATE_LOEWNER
-    select case (choice)
-    case (SURROGATE_RATIONAL)
-      write(*,'(A)') 'QNM_SURROGATE rational'
-    case (SURROGATE_LOEWNER)
-      write(*,'(A)') 'QNM_SURROGATE Loewner'
-    case default
-      write(*,'(A,I0)') 'QNM_SURROGATE invalid choice ', choice
-      valid = .false.
-    end select
+    if (.not. valid) write(*,'(A,I0)') 'QNM_SURROGATE invalid choice ', choice
   end function qnm_survey_route
 end module qnm_survey_route_mod

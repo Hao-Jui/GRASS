@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-21 — QNM surrogate printed once in the run banner (owner request)
+
+- `src/main.f90:30` prints `QNM surrogate: Loewner` (or `rational`) after `Relaxation scheme: Anderson`;
+  `qnm_survey_route` (`src/qnm/qnm_survey_route_mod.f90`) no longer prints per call; the invalid-choice message stays.
+- Checked in a scratch CI-panel build: banner line present; `test_potential_qnm_survey` passed (7.99 s) with zero
+  `QNM_SURROGATE` lines. Output-only change; no test or record matched the old string.
+
 ## 2026-11-21 — Green split attempt 2 (product integration): kernel 4th order, but equilibrium globals WORSE; surface error was cancelling the split error (not landed; 2 attempts used)
 
 - Records `records/core/green_split_product.md` (+ patch, TSV, `wolfram/green_product_centre.wls`) and

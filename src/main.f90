@@ -7,7 +7,8 @@ program grass
   use para_mod, only: wp, initialize_theory, angular_collocation, run_task, &
                       has_scalar, mphi_goal, scalarton, B_goal, &
                       solver_type, A_diff, lambda1, lambda2, &
-                      s_gp, SDIV, MDIV, s_pwr, C, KSCALE
+                      s_gp, SDIV, MDIV, s_pwr, C, KSCALE, &
+                      surrogate, SURROGATE_RATIONAL, SURROGATE_LOEWNER
   use constrain_mod, only: hamiltonian
   use starting_model_mod, only: initialize_starting_model
   use MRcurve_mod, only: MRcurve
@@ -27,6 +28,12 @@ program grass
     write(*,*) "Theory: General Relativity"
   end if
   write(*,*) "Relaxation scheme: Anderson"
+  select case (surrogate)
+  case (SURROGATE_RATIONAL)
+    write(*,*) "QNM surrogate: rational"
+  case (SURROGATE_LOEWNER)
+    write(*,*) "QNM surrogate: Loewner"
+  end select
   block
     character(len=10), parameter :: mu_names(3) = ["Uniform   ", "Legendre  ", "Chebyshev "]
   write(*,*) "          mu-grid: ", trim(mu_names(angular_collocation))
