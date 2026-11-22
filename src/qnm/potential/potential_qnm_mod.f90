@@ -7,9 +7,8 @@ module potential_qnm_mod
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE
   use toolkit_mod, only: interp_stencil, n_order
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
-  use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
-    angular_derivative_matrices, solve_block_system, block_row, block_sample_factor, surface_density_moments, &
-    perturbation_radial_nodes
+  use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, &
+    solve_block_system, block_row, block_sample_factor, surface_density_moments, perturbation_radial_nodes
   use trial_functions_mod, only: make_trial_functions
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_components, outgoing_factor, &
@@ -462,12 +461,12 @@ contains
     rays = [maxloc(setup%grid%mu, dim=1), minloc(setup%grid%mu, dim=1)]
     do ray = 1, size(nodes)
       j = rays(ray)
-      if (.not. any(setup%fluid(:,j))) cycle
+      if (.not. any(setup%quad_fluid(:,j))) cycle
       allocate(v(setup%grid%n_s))
       do i = 1, setup%grid%n_s
-        v(i) = sum(vector*setup%trial_jets(1,i,j,:))
+        v(i) = sum(vector*setup%quad_trials(1,i,j,:))
       end do
-      v = pack(v, setup%fluid(:,j))
+      v = pack(v, setup%quad_fluid(:,j))
       i = maxloc(abs(v), dim=1)
       amplitude = abs(v(i))
       if (amplitude > tiny(1._wp)) nodes(ray) = sign_changes(real(v*conjg(v(i))/amplitude, wp)/amplitude)
@@ -483,7 +482,6 @@ contains
     use para_mod, only: r_e, Omega_e, enthalpy_min, mass, G, C, KAPPA, active_theory, THEORY_GR, n_PT
     use eos_mod, only: pe_at_h, p_at_e_dual
     use ad_mod, only: dual, dual_var
-    use toolkit_mod, only: interp
     integer, intent(in) :: m_mode, n_s, n_mu, j_max, k_max
     type(potential_qnm_setup), intent(out) :: setup
     logical, intent(in), optional :: coefficient_form
@@ -491,7 +489,7 @@ contains
     type(stationary_point) :: geometry
     complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), zero_velocity(4) = (0._wp, 0._wp)
     complex(wp) :: stress(4,4), density_components(10)
-    real(wp), allocatable :: trial(:,:,:), jets(:,:,:), Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:)
+    real(wp), allocatable :: trial(:,:,:), radial_slope(:,:,:), polar_slope(:,:,:)
     real(wp), allocatable :: density_moment(:,:)
     real(wp) :: nodal_response(n_s,n_mu)
     real(wp) :: q(4,6), sn, norm_u, log_h
@@ -526,15 +524,14 @@ contains
         end do
       end do
       ! Trials are used within the fluid and its stencils only; r/r_e is capped to keep r^degree finite at SMAX.
-      call make_trial_functions(abs(m_mode), j_max, k_max, min(grid%r/r_e, 4._wp), grid%mu, trial, status)
+      call make_trial_functions(abs(m_mode), j_max, k_max, min(grid%r/r_e, 4._wp), grid%mu, trial, status, &
+        radial_slope=radial_slope, polar_slope=polar_slope)
       if (status /= NEUTRAL_OK) return
       setup%nt = size(trial,3)
-      allocate(Dt(n_mu,n_mu), Dtt(n_mu,n_mu), Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu), setup%trial_jets(6,n_s,n_mu,setup%nt))
-      call angular_derivative_matrices(grid, abs(m_mode), 0, Dt0, Dtt0, Dt, Dtt)
-      do k = 1, setup%nt
-        call field_jets(trial(:,:,k), grid%Dr, grid%Drr, Dt, Dtt, jets)
-        setup%trial_jets(:,:,:,k) = jets
-      end do
+      allocate(setup%trial_jets(3,n_s,n_mu,setup%nt))
+      setup%trial_jets(1,:,:,:) = trial
+      setup%trial_jets(2,:,:,:) = radial_slope/r_e
+      setup%trial_jets(3,:,:,:) = polar_slope
       call surface_fitted_quadrature(grid%s, grid%mu, grid%wm, grid%potentials, setup%x, setup%q, setup%qe, &
         setup%qp, setup%qcs2, setup%volume)
       allocate(setup%quad_fluid(n_s,n_mu), setup%quad_trials(3,n_s,n_mu,setup%nt), setup%gram(setup%nt,setup%nt))
@@ -558,14 +555,13 @@ contains
           end do
         end do
       end do
-      do k = 1, setup%nt
-        do j = 1, n_mu
-          do i = 1, n_s
-            do b = 1, 3
-              call interp(grid%s, setup%trial_jets(b,:,j,k), n_s, setup%x(i,j), setup%quad_trials(b,i,j,k))
-            end do
-          end do
-        end do
+      do j = 1, n_mu
+        call make_trial_functions(abs(m_mode), j_max, k_max, setup%x(1:n_s,j)/(1._wp-setup%x(1:n_s,j)), grid%mu(j:j), &
+          trial, status, radial_slope=radial_slope, polar_slope=polar_slope)
+        if (status /= NEUTRAL_OK) return
+        setup%quad_trials(1,:,j,:) = trial(:,1,:)
+        setup%quad_trials(2,:,j,:) = radial_slope(:,1,:)/r_e
+        setup%quad_trials(3,:,j,:) = polar_slope(:,1,:)
       end do
     end associate
     do k = 1, setup%nt
@@ -978,7 +974,7 @@ contains
       end do
     end do
     do jj = 1, setup%nt
-      v_jets = cmplx(setup%trial_jets(1:3,i,j,jj), 0._wp, wp)
+      v_jets = cmplx(setup%trial_jets(:,i,j,jj), 0._wp, wp)
       call evaluate_potential_closure(point, zero_jets, zero_gradient, v_jets, force, velocity, density, &
         pressure, stress, flux, source, status)
       if (status /= NEUTRAL_OK) return

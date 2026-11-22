@@ -1,5 +1,37 @@
 # Development handoff
 
+## 2026-11-21 — LANDED: analytic IL trial jets and Gauss-node node counts; IL survey complete at 101 / 201 -> IL qualifies for the refinement knob
+
+- From lane commits `a7fef06..df9dce1` (Codex sol high, worktree `GRASS.wt/il_trials`, pruned); lane HANDOFF edits dropped.
+  `trial_functions_mod.f90` returns the analytic slopes for m >= 2; `prepare_potential_qnm` evaluates trial jets and
+  quadrature trials directly (no FD, no interpolation) and counts nodes on the Gauss profile. No new functions.
+  Record `records/qnm/il_trial_jets.md` (+ TSV, `wolfram/verify_il_trial_jets.wls`, run by the lane under the watchdog).
+- [M] S0 old route trial errors on Gauss nodes (value / radial / theta), l = 4, j = 8: 0.535 / 1.408 / 0.538 at 101,
+  1.40e-3 / 1.76e-2 / 1.40e-3 at 201, 3.6e-6 / 2.6e-4 / 3.8e-6 at 401 (the analysis's 116 % / 1.4 % not reproduced
+  exactly under peak normalisation; same size). The 201 survey "miss" was a node-count flip: (5,4) on wet nodes,
+  (5,5) on Gauss nodes for the same vector.
+- [M] Fixed route, frozen 1601 background, N1 axis 0.99, edge 11.5: 11/11 roots per sign at 101 and 201 (was 1 and 10);
+  1601 -> 201 transfer + survey 23.90 s vs own 401 56.56 s.
+- [M] Accuracy unchanged: f-mode perturbation Im error at 201 +0.52 -> +0.54 %, at 401 +0.0967 -> +0.0968 %; spherical
+  N1 errors unchanged to 1e-5 relative.
+- [M] Realistic EOS (spherical f-mode vs OscillationTub, frozen 1601 background), damping-time error at 201 / 401 / 801:
+  MPA1_SR -4.93 / -2.56 / -0.64 %, SLy_SRq -3.67 / -2.09 / +0.09 % (orders 0.68-0.95 then ~2-4 with a sign reversal);
+  frequency errors <= 0.17 %. This is the target of the IL surface package.
+- [M] Batch merge wave (Dirac + knob + trial fix, CI panel, Release, 1 thread, serialized): 63/63, 527.28 s, peak
+  2.02 GB. IL survey CTest pins re-pinned (four roots retained per survey).
+- Lane breach noted: it wrote a line into the dispatcher's memory file; content accurate, kept; future briefs forbid it.
+
+## 2026-11-21 — Dispatched (owner: "fund the rotating Dirac design"): rotating m = 0 Dirac-gauge design (Opus, design only)
+
+- Brief `~/.celephais/briefs/brief_rotating_dirac_design_opus_20261121.md`, worktree `GRASS.wt/rot_dirac` at `4c20c7f`.
+  Inputs: `records/qnm/qnm_unified_tt_design.md` (stages, 12 identities), the landed Omega = 0 route. Decisions:
+  perturbation gauge about the maximal non-Dirac equilibrium (remap vs linearised Dirac on the perturbation only),
+  rows and boundary conditions with an exact Omega = 0 limit, damping by forced outgoing TT solve vs coupled complex
+  solve, discretisation and cost (<= 60 s on axis 0.80 at 401), reuse list.
+- Pre-registered tests: Omega -> 0 reproduces `dirac_qnm_mod`; N1_K100 Omega_e 0.077 / 0.122 / 0.172 Im/Re rising like
+  Omega^4 (Lorenz falls); constraint and gauge residual convergence; 2 E_c Im w = P_inf. Deliverable
+  `records/qnm/qnm_rotating_dirac_design.md`.
+
 ## 2026-11-21 — LANDED: Dirac-gauge m = 0 route for nonrotating stars (maximal slicing + Dirac, delta K = 0, kinematic shift)
 
 - Squash of lane commits `91daea1` + `920c0e1` (Opus lane, rebased onto the knob landing; record section in

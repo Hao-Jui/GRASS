@@ -13,6 +13,7 @@ contains
 
   ! For m_mode = 2..5, delta_U returns the scalar potential trials r^l q_j(r^2) P_l^m(mu)/P_m^m(0), l = m+2k,
   ! for k = 0..k_max (outer) and j = 0..j_max (inner), the span of SF Eq. 94.
+  ! radial_slope and polar_slope optionally return its derivatives in r/r_e and theta.
   ! With polar present and m_mode = 0, delta_U and polar return the radial and polar coordinate
   ! components (zeta^r/r_e, zeta^theta) of the regular even-parity axisymmetric displacements:
   ! (r^{2k+1} q_j(r^2) P_2k, 0) for k = 0..k_max, (0, r^{2k} q_j(r^2) P^1_2k) and the gradient leads
@@ -25,8 +26,8 @@ contains
     real(wp), allocatable, intent(out) :: delta_U(:,:,:)
     integer, intent(out) :: status
     real(wp), allocatable, intent(out), optional :: polar(:,:,:), radial_slope(:,:,:), polar_slope(:,:,:)
-    real(wp) :: harmonic(size(mu)), normalization
-    real(wp), allocatable :: factor(:,:), factor_slope(:,:)
+    real(wp) :: harmonic(size(mu)), harmonic_slope(size(mu)), normalization, sine
+    real(wp), allocatable :: factor(:,:), factor_slope(:,:), dr(:,:,:), dt(:,:,:)
     integer :: i, j, k, n, l, ios
 
     status = NEUTRAL_BAD_INPUT
@@ -50,6 +51,20 @@ contains
     allocate(delta_U(size(r_bar),size(mu),n), factor(size(r_bar),0:j_max), factor_slope(size(r_bar),0:j_max), &
       stat=ios)
     if (ios /= 0) return
+    if (present(radial_slope)) then
+      allocate(dr(size(r_bar),size(mu),n), stat=ios)
+      if (ios /= 0) then
+        deallocate(delta_U)
+        return
+      end if
+    end if
+    if (present(polar_slope)) then
+      allocate(dt(size(r_bar),size(mu),n), stat=ios)
+      if (ios /= 0) then
+        deallocate(delta_U)
+        return
+      end if
+    end if
     normalization = plgndr(m_mode, m_mode, 0._wp)
     n = 0
     ! r_bar=r/r_e and a common harmonic normalization rescale columns.
@@ -58,11 +73,23 @@ contains
       do i = 1, size(mu)
         harmonic(i) = plgndr(l, m_mode, mu(i))/normalization
       end do
+      if (present(polar_slope)) then
+        harmonic_slope = 0._wp
+        do i = 1, size(mu)
+          sine = sqrt((1._wp-mu(i))*(1._wp+mu(i)))
+          if (sine == 0._wp) cycle
+          ! d_theta P_l^m = m cot(theta) P_l^m + P_l^(m+1) in the plgndr convention.
+          harmonic_slope(i) = m_mode*mu(i)*harmonic(i)/sine
+          if (l > m_mode) harmonic_slope(i) = harmonic_slope(i)+plgndr(l, m_mode+1, mu(i))/normalization
+        end do
+      end if
       call radial_family(r_bar, l, factor, factor_slope)
       do j = 0, j_max
         n = n + 1
         do i = 1, size(r_bar)
           delta_U(i,:,n) = factor(i,j) * harmonic
+          if (present(radial_slope)) dr(i,:,n) = factor_slope(i,j)*harmonic
+          if (present(polar_slope)) dt(i,:,n) = factor(i,j)*harmonic_slope
         end do
       end do
     end do
@@ -70,6 +97,20 @@ contains
       deallocate(delta_U)
       return
     end if
+    if (present(radial_slope)) then
+      if (.not. all(ieee_is_finite(dr))) then
+        deallocate(delta_U)
+        return
+      end if
+    end if
+    if (present(polar_slope)) then
+      if (.not. all(ieee_is_finite(dt))) then
+        deallocate(delta_U)
+        return
+      end if
+    end if
+    if (present(radial_slope)) call move_alloc(dr, radial_slope)
+    if (present(polar_slope)) call move_alloc(dt, polar_slope)
     status = NEUTRAL_OK
 
   contains

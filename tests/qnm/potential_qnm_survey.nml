@@ -2,6 +2,6 @@
   SDIV=201, MDIV=41, n_mu=6, equation_of_state='neutral_N1_K100',
   neutral_equilibrium_tol=1e-12, background_energy=2.0e15, m_mode=2,
   surrogate=2, survey_band=1.2,5.2, survey_spherical_trials=8,1,6,1,
-  survey_reference_roots=(1.6617263946849,8.2221708029277e-4),(2.4863255841022,1.0055758855678e-7),
-    (3.5738218965131,1.9762945829215e-4),(4.8578635438193,1.4040986225684e-8)
+  survey_reference_roots=(1.6617239655478,8.2228914687261e-4),(2.4863472506778,1.0401718585582e-7),
+    (3.5738425603564,1.9707572491833e-4),(4.8580899212022,1.2290729140402e-8)
 /
