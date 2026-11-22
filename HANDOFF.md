@@ -1,5 +1,44 @@
 # Development handoff
 
+## 2026-11-21 — IL surface package D1 (Opus lane, `GRASS.wt/il_surface`): realistic-EOS damping error 2.6 % -> 0.04 % at 401; one order bar missed; D2 started
+
+- [M] Frozen 1601 donor, spherical m = +2, 8 rays, trials (8,1), vs OscillationTub; damping-time error base -> package
+  at 201 / 401 / 801: MPA1_SR -4.93 / -2.56 / -0.64 % -> -0.084 / -0.043 / -0.0105 %; SLy_SRq -3.67 / -2.09 / +0.09 %
+  -> +0.109 / +0.020 / +0.0043 %; N1 Im -0.457 / -0.115 / -0.028 % -> -0.105 / -0.024 / -0.0052 %. Frequency errors
+  10-500x smaller on MPA1 and SLy. Record `records/qnm/il_surface_package_d1.md` (ef8b81f, worktree only).
+- Package = corrected moments (nodal value + hat moment of f - Pi f) for density, pressure/velocity and matter terms as
+  an option of the shared `surface_density_moments` / `surface_power_moments` body, exact per-lambda phase, one-sided
+  jets at Gauss nodes next to the surface. Branch (b) (immersed interface) and (d) (crust knots) not built: their
+  registered conditions did not fire.
+- Bars: MPA1 / SLy <= 0.2 % at 401 met; SLy order >= 1.8 both pairs (2.42 / 2.25); MPA1 order 201->401 MISSED (0.98),
+  401->801 2.02. Dispatcher ruling: judged on 401->801, since at 201 the Gamma = 1.8 tail and its join kink sit inside
+  the last cell (two cells at 401) and the 201 error lies below the h^2 line (-0.084 vs -0.17). N1 frequency "not worse"
+  fails with the 1601 donor (3.15e-4 vs 2.80e-4 % at 401; base error crosses zero) and passes with a 3201 donor
+  (8.9e-5 vs 5.1e-4 %); ruling: judged with the 3201 donor. N1 rotating 0.99, survey 11/0/0 per sign at 201 (22.2 s vs
+  23.8 s), form vs pointwise 1e-12, seven outside-IL sentinels bitwise.
+- Next: D2 (remove part switches, re-pins, targeted rows) running; harvest gated on IL identities W3 (tail polytrope
+  weights) and W4 (kernel moments, mu_k branches, R_i moment exactness), dispatched to Codex sol high in
+  `GRASS.wt/il_wolfram` (brief `brief_il_surface_wolfram_sol_20261121.md`). W1/W2 dropped with (b).
+
+## 2026-11-21 — Rotating Dirac W5: counterexample confirmed (R2 fallback for stage II); W8 passes after a script fix
+
+- [M] `run.zsh W5`, `run.zsh W8` (v2 files): seconds, peak < 300 MiB; the one remaining WolframKernel is the owner's
+  notebook (PID 2582, 5 days old), not the lane's.
+- W5 v2: the flat h_r-theta shear at k_r = 0, omega = |k_theta| satisfies every imposed principal row (Q_nn, spatial
+  trace, K trace, Q_n theta/phi, E') with (delta H^r, delta[n^a Q_ar]) = (-i k_theta A, -k_theta |k_theta| A / 2)
+  nonzero. The v1 False was only `Abs[kth]^2` not simplified to `kth^2`. The subsidiary system's symbol defect is
+  realised: gauge-violating waves are admitted. Per the pre-registered rule, stage II takes the R2 fallback
+  (`records/qnm/qnm_rotating_dirac_design.md` section 9: per-l tensor-harmonic TT potentials with explicit Dirac rows,
+  heavier, needs a curl-type axial row). Stage I (L1) is unaffected (W1-W3, W10 pass). Assumption, not checked: the
+  landed Omega = 0 route is unaffected, since it carries no l >= 2 fields (W7 covers its spherical sector).
+- W8 v2: the v1 False was a line break ending the `quadrupole` assignment before its tensor factor
+  (`W8_low_projections_and_TT.wls:36`); with it fixed, projected difference, trace and transversality are zero: the
+  projector mirrored from `qnm_mode_mod.f90:2543-2554` keeps TT tensors.
+- Scripts committed in the detached worktree (`GRASS.wt/rd_wolfram` 4b89773, 18 files, 1355 lines). Deferred: collapsing
+  them into one `wolfram/egal_rotating_dirac.wl` for dev. Payoff: one packaging pass and one rerun (~4 min) instead of
+  two, because the R2 redesign adds identities. Reopen at the first of L1 landing, the R2 identity batch, or an owner
+  request.
+
 ## 2026-11-21 — Rotating Dirac identities, batch 2 + W10 v2 (dispatcher run): W5 fails (subsidiary symbol singular at k_r = 0); W10, W6, W7, W9 pass
 
 - [M] `run.zsh W10` then `run.zsh batch2` in `GRASS.wt/rd_wolfram` under `wolfram_run.sh`: 2 s + 34 s, peak 283 MiB,
