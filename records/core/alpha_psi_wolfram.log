@@ -1,0 +1,25 @@
+PASS (a) projected Einstein equation and GRASS source
+PASS (b) frame-dragging and scalar-gradient mutations
+PASS (c) cosine projection and Green kernel
+PASS (d) elementary flatness and axis elimination
+PASS (e) exterior isotropic Schwarzschild
+wolfram_run: exit=0 peak tree RSS 831 MiB (cap 10 GiB)
+       22.30 real         0.11 user         0.30 sys
+            93896704  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               30928  page reclaims
+                 260  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   7  messages sent
+                   4  messages received
+                  47  signals received
+                 896  voluntary context switches
+                2960  involuntary context switches
+            63348641  instructions retired
+            45384403  cycles elapsed
+             1819032  peak memory footprint
+exit=0

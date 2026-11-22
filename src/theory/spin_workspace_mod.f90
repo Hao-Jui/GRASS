@@ -2,7 +2,7 @@ module spin_workspace_mod
   use para_mod, only: wp, SDIV, MDIV, LMAX, s_pwr, &
                       s_gp, mu, sin_theta, &
                       P_2n, P1_2n_1, sin_2n_1_theta, &
-                      angular_collocation, COLLOCATION_UNI, w_mu
+                      angular_collocation, COLLOCATION_UNI, w_mu, pi
   use nag_compat_mod, only: d01gaf
   use toolkit_mod, only: gama_projection_weights
   implicit none
@@ -21,11 +21,14 @@ module spin_workspace_mod
   real(wp), allocatable :: sgp_term_2d_cache(:,:), sin_theta_2d_cache(:,:), sgp_2d_cache(:,:)
   real(wp), allocatable :: radial_quad_weights(:)
   real(wp), allocatable :: angular_quad_weights(:)
-  real(wp), allocatable, private :: gama_weight_nodes(:), gama_product_weights(:,:)
+  real(wp), allocatable, private :: projection_weight_nodes(:), gama_product_weights(:,:), psi_product_weights(:,:)
+  integer, private :: projection_weight_collocation
   real(wp), allocatable :: weighted_even_basis(:,:), weighted_gama_basis(:,:), weighted_omega_basis(:,:)
+  real(wp), allocatable :: weighted_psi_basis(:,:), recon_psi_basis(:,:)
   real(wp), allocatable :: recon_even_massive_basis(:,:), recon_gama_basis(:,:), recon_omega_basis(:,:)
   real(wp), allocatable :: proj_work(:,:)
   real(wp), allocatable, target :: S_metric_rho(:,:), S_metric_gama(:,:), S_metric_omega(:,:), S_metric_sphi(:,:)
+  real(wp), allocatable, target :: S_metric_psi(:,:), D2_metric_psi(:,:)
   real(wp), allocatable, target :: D2_metric_rho(:,:), D2_metric_gama(:,:), D2_metric_omega(:,:), D2_metric_sphi(:,:)
   real(wp), allocatable, target :: target_rho(:,:), target_gama(:,:), target_ww(:,:), target_sphi(:,:)
   character(len=10) :: metric_method = 'Picard'
@@ -36,7 +39,7 @@ contains
   subroutine allocate_workspace
     real(wp), allocatable :: sgp_term_1d(:)
     integer :: n
-    logical :: rebuild_gama_weights
+    logical :: rebuild_projection_weights
     allocate(e_gsm_cache(SDIV,MDIV), e_rsm_cache(SDIV,MDIV), e2alpha_r2_cache(SDIV,MDIV))
     allocate(Acoup4_cache(SDIV,MDIV))
     allocate(dg_s_cache(SDIV,MDIV), dg_m_cache(SDIV,MDIV), d2g_ss_cache(SDIV,MDIV), d2g_mm_cache(SDIV,MDIV))
@@ -55,6 +58,8 @@ contains
     allocate(recon_even_massive_basis(MDIV,LMAX+1))
     allocate(recon_gama_basis(MDIV,LMAX))
     allocate(recon_omega_basis(MDIV,LMAX))
+    allocate(weighted_psi_basis(MDIV,LMAX), recon_psi_basis(MDIV,LMAX))
+    allocate(S_metric_psi(SDIV,MDIV), D2_metric_psi(SDIV,LMAX))
     allocate(proj_work(SDIV, max(1, LMAX+1)))
     allocate(target_rho(SDIV,MDIV), target_gama(SDIV,MDIV), target_ww(SDIV,MDIV), target_sphi(SDIV,MDIV))
     allocate(S_metric_rho(SDIV,MDIV), S_metric_gama(SDIV,MDIV), S_metric_omega(SDIV,MDIV), S_metric_sphi(SDIV,MDIV))
@@ -91,21 +96,31 @@ contains
       recon_even_massive_basis(:,n+1) = real(4*n+1, wp) * P_2n(:,n+1)
     end do
     if (LMAX > 0) then
-      if (angular_collocation == COLLOCATION_UNI) then
-        weighted_gama_basis = spread(angular_quad_weights, 2, LMAX) * sin_2n_1_theta
-      else
-        rebuild_gama_weights = .true.
-        if (allocated(gama_weight_nodes)) then
-          if (size(gama_weight_nodes) == MDIV) rebuild_gama_weights = any(gama_weight_nodes /= mu)
-        end if
-        if (rebuild_gama_weights) then
-          if (allocated(gama_product_weights)) deallocate(gama_product_weights)
-          allocate(gama_product_weights(MDIV,LMAX))
-          call gama_projection_weights(mu, LMAX, gama_product_weights)
-          gama_weight_nodes = mu
-        end if
-        weighted_gama_basis = gama_product_weights
+      rebuild_projection_weights = .true.
+      if (allocated(projection_weight_nodes)) then
+        if (size(projection_weight_nodes) == MDIV .and. projection_weight_collocation == angular_collocation) &
+          rebuild_projection_weights = any(projection_weight_nodes /= mu)
       end if
+      if (rebuild_projection_weights) then
+        if (allocated(gama_product_weights)) deallocate(gama_product_weights, psi_product_weights)
+        allocate(gama_product_weights(MDIV,LMAX), psi_product_weights(MDIV,LMAX))
+        if (angular_collocation == COLLOCATION_UNI) then
+          gama_product_weights = spread(angular_quad_weights, 2, LMAX) * sin_2n_1_theta
+          ! dtheta is singular in mu at the pole, and the global interpolant is unstable on uniform nodes.
+          call gama_projection_weights(mu, LMAX, psi_product_weights, cosine=.true., stencil=4)
+        else
+          call gama_projection_weights(mu, LMAX, gama_product_weights)
+          call gama_projection_weights(mu, LMAX, psi_product_weights, cosine=.true.)
+        end if
+        projection_weight_nodes = mu
+        projection_weight_collocation = angular_collocation
+      end if
+      weighted_gama_basis = gama_product_weights
+      weighted_psi_basis = psi_product_weights
+      ! (4/pi) of the cosine projection times -1/(4n) of the Green kernel; -1 removes the axis value.
+      do n = 1, LMAX
+        recon_psi_basis(:,n) = -(cos(real(2*n, wp) * acos(mu)) - 1._wp) / (pi * real(n, wp))
+      end do
       weighted_omega_basis = spread(angular_quad_weights * sin_theta, 2, LMAX) * P1_2n_1(:,2:LMAX+1)
       recon_gama_basis = 0._wp
       recon_gama_basis(:,1) = 1._wp
@@ -133,6 +148,7 @@ contains
     deallocate(sgp_term_2d_cache, sin_theta_2d_cache, sgp_2d_cache)
     deallocate(weighted_even_basis, weighted_gama_basis, weighted_omega_basis)
     deallocate(recon_even_massive_basis, recon_gama_basis, recon_omega_basis)
+    deallocate(weighted_psi_basis, recon_psi_basis, S_metric_psi, D2_metric_psi)
     deallocate(proj_work)
     deallocate(target_rho, target_gama, target_ww, target_sphi)
     deallocate(S_metric_rho, S_metric_gama, S_metric_omega, S_metric_sphi)

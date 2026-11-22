@@ -1,5 +1,7 @@
 # GH vacuum-GR moments; native coefficients fitted on r/r_e from 10 to 80,
 # degree 3, with fitted asymptotic M,J in the nonlinear identities.
+# S3/M^4 and M4/M^5 re-pinned 2026-11-22 with alpha from the psi Poisson equation: the move is the
+# removed second-order angular error (records/core/alpha_psi.md).
      Central rho =   7.325401986E+14  g/cm^3   5.439781605E-04
   Central energy =   8.000000000E+14    g/cm^3
      Axial ratio =   7.000000000E-01
@@ -11,8 +13,8 @@
    Ang. Momentum =       1.715364292   ( chi = 0.4315 )
      Slow rot. I =       8.811292154
        GH M2/M^3 =  -5.702909367E-01
-       GH S3/M^4 =  -5.354328904E-02
-       GH M4/M^5 =  -3.170248955E-01
+       GH S3/M^4 =  -5.353149296E-02
+       GH M4/M^5 =  -3.170574375E-01
              T/W =       0.063062166
          Coord R =       9.946212823  km
          Areal R =      13.189865416  km

@@ -1,4 +1,6 @@
-(* KEH alpha equation, GR (with frame dragging) and DEF scalar terms, against a literal
+(* 2026-11-22: production no longer integrates this first-order equation; update_alpha_potential solves
+   the psi Poisson equation of verify_psi_equation.wls. The transcription below is of the code up to 371cb34.
+   KEH alpha equation, GR (with frame dragging) and DEF scalar terms, against a literal
    transcription of spin_integration_mod update_alpha_potential (temp1..temp9), s_pwr = 1,
    r = re s/(1-s), ww = re omega (scaled during the update).
    Metric: ds^2 = -e^(ga+rho) dt^2 + e^(2 al) (dr^2 + r^2 dth^2) + e^(ga-rho) r^2 sin^2 th (dph - om dt)^2,

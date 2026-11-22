@@ -1,5 +1,23 @@
 # Development handoff
 
+## 2026-11-22 — alpha now solves the psi Poisson equation (owner "land M3 as the production alpha scheme")
+
+- `update_alpha_potential` no longer integrates the first-order equation in mu. psi = alpha + (gama+rho)/2 is solved
+  by the scalar Green sweep for n = 1..LMAX; elementary flatness replaces the logarithmic zero mode. Record:
+  `records/core/alpha_psi.md`; identity: `wolfram/verify_psi_equation.wls` (independent audit, 5/5 pass).
+- Supersedes "no landing" and "M3 remains a candidate" of the elliptic-alpha entry below. M5 still waits for a radial
+  upgrade of rho/gama/omega.
+- [M] 401x41 LEG, nine cases: Ham L2 1.5-3.6x lower, delta error 2.5-27x lower, M moves <= 2.2 ppm; 1-6 % less wall
+  time at equal iteration count (load 8-9). Spherical output byte-identical.
+- Costs: total alpha error up on mpa1_070 and st_zero_070; Ham L2 up 1.3-1.7x on four MPA1 cases at 101 nodes; on
+  UNI grids alpha's own error up 3.5x.
+- Three GH-moment pins moved (1.03-2.20e-4 against 1e-4), attributed to the removed O(Dmu^2) trapezoid.
+  Stored rotating outputs and perturbation numbers predating this commit are not regenerated.
+- The m = 0 neutral tangent (`evaluate_axisymmetric_equilibrium_residual`) now linearises the psi equation.
+- Seen, not fixed: `green_multipole` multiplies gama's inner integral by s_pwr a second time
+  (`spin_integration_mod.f90:357` at d4909a1) and the sources omit 1/s_pwr in r d/dr; harmless at s_pwr = 1, read
+  from code only.
+
 ## 2026-11-22 — Correction: `mod_aks` is not an axial solver; the GRASS d02pcf fix is unsafe to copy alone
 
 - OscillationTub `mod_aks.f90:198` is the exterior (Zerilli) integration inside every nonradial `func` call, so its

@@ -49,6 +49,7 @@ program test_spectral
   call assert_near("Lobatto weights sum = 1", 1.0_wp, wsum, tol_sum)
 
   call check_gama_weights()
+  call check_psi_weights()
   call test_summary("spectral_hub_mod")
 
 contains
@@ -107,4 +108,49 @@ contains
       end do
     end do
   end subroutine check_gama_weights
+
+  ! I_n(k) = integral cos(theta)^k cos(2n theta) dtheta on [0,pi/2], by recurrence from the Wallis integral.
+  subroutine check_psi_weights()
+    use para_mod, only: LMAX
+    integer, parameter :: max_nodes = 81
+    integer, parameter :: ladder(2) = [41,max_nodes]
+    real(wp) :: x(max_nodes), w(max_nodes), weights(max_nodes,LMAX), integrals(LMAX), scales(LMAX)
+    real(wp) :: cosine_integral, wallis(0:max_nodes-1), error
+    integer :: m, grid, family, j, k, n, degree
+
+    wallis(0:1) = [acos(-1.0_wp)/2.0_wp, 1.0_wp]
+    do k = 2, max_nodes-1
+      wallis(k) = wallis(k-2) * real(k-1,wp)/real(k,wp)
+    end do
+    do family = 1, 3
+      do grid = 1, size(ladder)
+        m = ladder(grid)
+        degree = m-1
+        select case (family)
+        case (1)
+          call gauss_lobatto(m, x(:m), w(:m))
+          call gama_projection_weights(x(:m), LMAX, weights(:m,:), cosine=.true.)
+        case (2)
+          call chebyshev_lobatto_points(m, x(:m))
+          call gama_projection_weights(x(:m), LMAX, weights(:m,:), cosine=.true.)
+        case (3)
+          x(:m) = [(real(j,wp)/real(m-1,wp), j=0, m-1)]
+          call gama_projection_weights(x(:m), LMAX, weights(:m,:), cosine=.true., stencil=4)
+          degree = 3 ! the local cubic
+        end select
+        error = 0.0_wp
+        do k = 0, degree
+          integrals = matmul(x(:m)**k, weights(:m,:))
+          scales = matmul(x(:m)**k, abs(weights(:m,:)))
+          cosine_integral = wallis(k)
+          do n = 1, LMAX
+            cosine_integral = cosine_integral * real(k-2*(n-1),wp)/real(k+2*n,wp)
+            error = max_or_nan([error, abs(integrals(n)-cosine_integral)/scales(n)])
+          end do
+        end do
+        write(*,'(A,2I5,ES15.6)') 'PSI_MOMENTS', family, m, error
+        call assert_true('psi cosine product weights', error <= tol_int)
+      end do
+    end do
+  end subroutine check_psi_weights
 end program test_spectral

@@ -1,0 +1,144 @@
+## base n1_080 401 41 CHEB
+RESULT case=n1_080 sdiv=401 mdiv=41 colloc=CHEB mode=3 lzeta=10 nit=46
+  DIAG hamL2 grv2 sph_def final_dif:     1.318281E-04   1.964779E-05   4.435204E-03   9.705111E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    6.0064E-06   1.1383E-06   6.0064E-06   1.6694E-06   7.2364E-07   1.5361E-05   4.7414E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         6.6298E-06   4.9844E-07   6.6298E-06   1.8968E-06   1.2477E-07
+  GLOB_PPM  M Mb Re Omega J T/W:                        -27.438    -30.823    -22.854     19.499    -60.247     -7.687
+## base mpa1_070 401 41 CHEB
+RESULT case=mpa1_070 sdiv=401 mdiv=41 colloc=CHEB mode=3 lzeta=10 nit=50
+  DIAG hamL2 grv2 sph_def final_dif:     3.322013E-03   2.684958E-05   6.784629E-03   8.320571E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    9.1635E-06   5.1948E-06   9.1635E-06   7.1008E-06   5.5368E-06   3.1311E-05   4.5786E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         1.0701E-05   1.9931E-06   1.0701E-05   1.0219E-05   1.5933E-06
+  GLOB_PPM  M Mb Re Omega J T/W:                          4.226      6.614    -18.383      3.694     18.801     -3.251
+## new n1_080 401 41 CHEB
+RESULT case=n1_080 sdiv=401 mdiv=41 colloc=CHEB mode=3 lzeta=10 nit=46
+  DIAG hamL2 grv2 sph_def final_dif:     7.968420E-05   1.983373E-05   4.434969E-03   8.418383E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    5.2506E-06   1.1569E-06   5.2506E-06   1.3990E-06   7.4405E-07   1.5253E-05   4.7605E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         2.6920E-07   4.1844E-08   9.5400E-08   2.6920E-07   1.1390E-07
+  GLOB_PPM  M Mb Re Omega J T/W:                        -27.786    -31.183    -23.146     19.399    -60.952     -8.013
+## new mpa1_070 401 41 CHEB
+RESULT case=mpa1_070 sdiv=401 mdiv=41 colloc=CHEB mode=3 lzeta=10 nit=48
+  DIAG hamL2 grv2 sph_def final_dif:     1.854903E-03   3.074468E-05   6.776973E-03   7.501779E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    1.7546E-05   7.4276E-06   1.7546E-05   1.6782E-05   7.9309E-06   3.5436E-05   4.9040E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         2.4116E-06   2.1827E-07   2.4116E-06   1.8645E-06   3.2226E-08
+  GLOB_PPM  M Mb Re Omega J T/W:                          6.002      9.409    -21.018      4.672     23.776     -5.576
+## base n1_080 401 41 UNI
+RESULT case=n1_080 sdiv=401 mdiv=41 colloc=UNI mode=3 lzeta=10 nit=46
+  DIAG hamL2 grv2 sph_def final_dif:     5.514236E-02   3.651724E-05   4.335331E-03   9.818628E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    9.5616E-04   3.2927E-04   9.5616E-04   4.5360E-04   2.9120E-04   2.6774E-03   8.5212E-04
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         3.0825E-04   1.0938E-04   3.0825E-04   4.7692E-05   2.5217E-05
+  GLOB_PPM  M Mb Re Omega J T/W:                       2396.871   2604.164    106.884  -1999.514   1809.917  -4018.196
+## base mpa1_070 401 41 UNI
+RESULT case=mpa1_070 sdiv=401 mdiv=41 colloc=UNI mode=3 lzeta=10 nit=50
+  DIAG hamL2 grv2 sph_def final_dif:     3.652870E-02   4.517493E-05   6.762476E-03   8.256141E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    4.8303E-04   2.1146E-04   4.8303E-04   3.5998E-04   2.3474E-04   1.0069E-03   4.8778E-04
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         1.6858E-04   5.4573E-05   1.6858E-04   1.5354E-05   8.0525E-06
+  GLOB_PPM  M Mb Re Omega J T/W:                       1634.782   1794.614     49.688  -1170.879   1613.049  -2200.696
+## new n1_080 401 41 UNI
+RESULT case=n1_080 sdiv=401 mdiv=41 colloc=UNI mode=3 lzeta=10 nit=46
+  DIAG hamL2 grv2 sph_def final_dif:     1.586179E-02   9.837345E-06   4.151872E-03   8.508678E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    1.4764E-03   5.4460E-04   1.4764E-03   3.9917E-04   2.3824E-04   2.7944E-03   8.4455E-04
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         1.0712E-03   4.2572E-04   1.0712E-03   8.6677E-05   3.4354E-05
+  GLOB_PPM  M Mb Re Omega J T/W:                       1598.948   1708.980   -454.586  -1449.845    -26.828  -4136.735
+## new mpa1_070 401 41 UNI
+RESULT case=mpa1_070 sdiv=401 mdiv=41 colloc=UNI mode=3 lzeta=10 nit=48
+  DIAG hamL2 grv2 sph_def final_dif:     8.773641E-03   1.437123E-04   6.707772E-03   7.485094E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    8.5261E-04   3.2423E-04   8.5261E-04   3.1197E-04   1.9498E-04   1.0937E-03   4.8672E-04
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         6.0641E-04   2.2948E-04   6.0641E-04   3.6393E-05   1.3514E-05
+  GLOB_PPM  M Mb Re Omega J T/W:                       1183.314   1290.559   -229.382   -854.230    615.889  -2118.016
+## base n1_080 401 21 LEG
+RESULT case=n1_080 sdiv=401 mdiv=21 colloc=LEG mode=3 lzeta=10 nit=46
+  DIAG hamL2 grv2 sph_def final_dif:     1.627704E-04   1.941886E-05   4.438297E-03   9.692032E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    7.5694E-06   1.7504E-06   7.1210E-06   7.5694E-06   1.8666E-06   1.7413E-05   4.6392E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         8.6938E-06   1.7439E-06   8.4524E-06   8.6938E-06   1.7939E-06
+  GLOB_PPM  M Mb Re Omega J T/W:                        -29.061    -31.853    -22.389     23.437    -59.010     -4.605
+## base mpa1_070 401 21 LEG
+RESULT case=mpa1_070 sdiv=401 mdiv=21 colloc=LEG mode=3 lzeta=10 nit=50
+  DIAG hamL2 grv2 sph_def final_dif:     6.466970E-03   1.302363E-05   6.809896E-03   8.335359E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    3.3141E-05   6.1174E-06   3.3141E-05   2.9789E-05   3.2633E-06   1.7707E-05   3.5643E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         4.0974E-05   7.2158E-06   4.0974E-05   3.7193E-05   5.8761E-06
+  GLOB_PPM  M Mb Re Omega J T/W:                          0.365      0.113     -6.647     21.617     12.479     26.754
+## new n1_080 401 21 LEG
+RESULT case=n1_080 sdiv=401 mdiv=21 colloc=LEG mode=3 lzeta=10 nit=46
+  DIAG hamL2 grv2 sph_def final_dif:     7.698992E-05   2.117063E-05   4.435006E-03   8.420165E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    6.8174E-06   1.8291E-06   6.8174E-06   2.0578E-06   5.5230E-07   1.8391E-05   4.7711E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         2.1858E-07   3.5077E-08   1.0612E-07   2.1858E-07   6.8610E-08
+  GLOB_PPM  M Mb Re Omega J T/W:                        -28.629    -30.861    -23.814     23.575    -57.099     -5.679
+## new mpa1_070 401 21 LEG
+RESULT case=mpa1_070 sdiv=401 mdiv=21 colloc=LEG mode=3 lzeta=10 nit=48
+  DIAG hamL2 grv2 sph_def final_dif:     1.730372E-03   2.702064E-05   6.777349E-03   7.518107E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    1.6043E-05   7.9038E-06   1.6043E-05   1.5090E-05   6.8171E-06   3.3392E-05   4.5332E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         2.8097E-06   2.6068E-07   2.8097E-06   1.5526E-06   2.1102E-07
+  GLOB_PPM  M Mb Re Omega J T/W:                          9.330     13.149    -14.500     23.290     36.723     18.094
+## base n1_080 401 61 LEG
+RESULT case=n1_080 sdiv=401 mdiv=61 colloc=LEG mode=3 lzeta=10 nit=46
+  DIAG hamL2 grv2 sph_def final_dif:     1.281791E-04   2.012147E-05   4.434462E-03   9.693143E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    6.5621E-06   1.3690E-06   6.5621E-06   7.5041E-07   2.6900E-07   1.6803E-05   4.7788E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         6.6298E-06   4.0738E-07   6.6298E-06   4.7285E-07   1.6600E-07
+  GLOB_PPM  M Mb Re Omega J T/W:                        -27.086    -30.115    -23.094     23.557    -55.175     -1.100
+## base mpa1_070 401 61 LEG
+RESULT case=mpa1_070 sdiv=401 mdiv=61 colloc=LEG mode=3 lzeta=10 nit=50
+  DIAG hamL2 grv2 sph_def final_dif:     2.695893E-03   2.237573E-05   6.781144E-03   8.333737E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    9.4660E-06   5.2112E-06   9.4660E-06   7.0880E-06   4.6021E-06   2.7175E-05   4.3874E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         4.7516E-06   9.5012E-07   4.7516E-06   4.4698E-06   5.6604E-07
+  GLOB_PPM  M Mb Re Omega J T/W:                          2.423      4.002    -14.750     16.183     13.115      9.170
+## new n1_080 401 61 LEG
+RESULT case=n1_080 sdiv=401 mdiv=61 colloc=LEG mode=3 lzeta=10 nit=46
+  DIAG hamL2 grv2 sph_def final_dif:     7.950883E-05   1.991968E-05   4.434979E-03   8.409729E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    5.8343E-06   1.2655E-06   5.8343E-06   9.4099E-07   3.9104E-07   1.6431E-05   4.7625E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         2.5280E-07   3.8649E-08   7.9066E-08   2.5280E-07   9.6172E-08
+  GLOB_PPM  M Mb Re Omega J T/W:                        -27.601    -30.778    -23.090     23.357    -56.452     -1.248
+## new mpa1_070 401 61 LEG
+RESULT case=mpa1_070 sdiv=401 mdiv=61 colloc=LEG mode=3 lzeta=10 nit=48
+  DIAG hamL2 grv2 sph_def final_dif:     1.828578E-03   2.410112E-05   6.777099E-03   7.632061E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    1.4109E-05   6.2062E-06   1.4109E-05   1.3292E-05   5.5716E-06   2.8873E-05   4.5430E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         2.5251E-06   2.2639E-07   2.5251E-06   1.7545E-06   6.2573E-08
+  GLOB_PPM  M Mb Re Omega J T/W:                          2.843      4.812    -16.122     16.749     14.430      8.118
+## base n1_080 401 81 LEG
+RESULT case=n1_080 sdiv=401 mdiv=81 colloc=LEG mode=3 lzeta=10 nit=46
+  DIAG hamL2 grv2 sph_def final_dif:     1.263430E-04   2.050727E-05   4.434264E-03   9.681310E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    6.7115E-06   1.4956E-06   6.7115E-06   1.4712E-06   1.3959E-07   1.7107E-05   4.7869E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         6.6298E-06   4.1683E-07   6.6298E-06   2.4026E-07   2.1515E-07
+  GLOB_PPM  M Mb Re Omega J T/W:                        -27.292    -30.109    -23.265     22.907    -55.921     -3.345
+## base mpa1_070 401 81 LEG
+RESULT case=mpa1_070 sdiv=401 mdiv=81 colloc=LEG mode=3 lzeta=10 nit=50
+  DIAG hamL2 grv2 sph_def final_dif:     2.656363E-03   2.624935E-05   6.779592E-03   8.338938E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    1.2531E-05   6.9204E-06   1.2531E-05   1.0663E-05   6.1505E-06   3.1512E-05   4.4704E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         3.1143E-06   6.7431E-07   3.1143E-06   2.9657E-06   4.7385E-07
+  GLOB_PPM  M Mb Re Omega J T/W:                          6.171      9.673    -16.968     19.357     21.700      5.166
+## new n1_080 401 81 LEG
+RESULT case=n1_080 sdiv=401 mdiv=81 colloc=LEG mode=3 lzeta=10 nit=46
+  DIAG hamL2 grv2 sph_def final_dif:     7.921643E-05   2.020192E-05   4.434985E-03   8.406045E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    5.9516E-06   1.3276E-06   5.9516E-06   1.1481E-06   2.8915E-07   1.6664E-05   4.7610E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         2.4532E-07   3.8054E-08   8.5136E-08   2.4532E-07   9.3218E-08
+  GLOB_PPM  M Mb Re Omega J T/W:                        -27.859    -30.861    -23.186     22.695    -57.372     -3.441
+## new mpa1_070 401 81 LEG
+RESULT case=mpa1_070 sdiv=401 mdiv=81 colloc=LEG mode=3 lzeta=10 nit=48
+  DIAG hamL2 grv2 sph_def final_dif:     1.851362E-03   2.726941E-05   6.777187E-03   7.517281E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    1.5824E-05   7.5426E-06   1.5824E-05   1.4927E-05   6.7639E-06   3.2434E-05   4.5700E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         2.6141E-06   2.3761E-07   2.6141E-06   1.7396E-06   1.1184E-07
+  GLOB_PPM  M Mb Re Omega J T/W:                          6.200      9.900    -17.909     19.786     21.972      4.544
+## base n1_080 801 41 LEG
+RESULT case=n1_080 sdiv=801 mdiv=41 colloc=LEG mode=3 lzeta=10 nit=46
+  DIAG hamL2 grv2 sph_def final_dif:     4.855511E-05   4.658740E-06   4.435892E-03   9.681601E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    2.1668E-06   4.6016E-07   2.0079E-06   2.1668E-06   6.3116E-07   4.0644E-06   1.1229E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         2.2182E-06   4.4168E-07   2.1168E-06   2.2182E-06   4.5191E-07
+  GLOB_PPM  M Mb Re Omega J T/W:                         -6.737     -7.552     -5.140      5.806    -13.669      0.089
+## base mpa1_070 801 41 LEG
+RESULT case=mpa1_070 sdiv=801 mdiv=41 colloc=LEG mode=3 lzeta=10 nit=50
+  DIAG hamL2 grv2 sph_def final_dif:     3.343917E-03   1.286827E-06   6.784765E-03   8.495880E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    1.0378E-05   1.9045E-06   1.0378E-05   9.5109E-06   1.9256E-06   1.8153E-06   6.8722E-07
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         1.0127E-05   1.7482E-06   1.0127E-05   9.0995E-06   1.3561E-06
+  GLOB_PPM  M Mb Re Omega J T/W:                         -4.014     -5.333     -1.997      2.882    -11.463      2.218
+## new n1_080 801 41 LEG
+RESULT case=n1_080 sdiv=801 mdiv=41 colloc=LEG mode=3 lzeta=10 nit=46
+  DIAG hamL2 grv2 sph_def final_dif:     2.597097E-05   5.110092E-06   4.435058E-03   8.402019E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    1.6473E-06   3.4521E-07   1.6473E-06   3.3114E-07   2.7612E-08   4.3194E-06   1.1532E-06
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         1.7559E-07   1.6080E-08   6.4217E-08   1.7559E-07   2.0404E-08
+  GLOB_PPM  M Mb Re Omega J T/W:                         -6.621     -7.291     -5.506      5.845    -13.166     -0.183
+## new mpa1_070 801 41 LEG
+RESULT case=mpa1_070 sdiv=801 mdiv=41 colloc=LEG mode=3 lzeta=10 nit=48
+  DIAG hamL2 grv2 sph_def final_dif:     1.789413E-03   4.776012E-06   6.776677E-03   7.708730E-11
+  ALPHA_ERR max rms int surf ext | rho_max gam_max:    3.4267E-06   7.4784E-07   3.4267E-06   3.0557E-06   6.1103E-07   3.9712E-06   9.1021E-07
+  DELTA_ERR max rms int surf ext (al-(g-r)/2):         2.4249E-06   2.0875E-07   2.4249E-06   1.7710E-06   4.7267E-08
+  GLOB_PPM  M Mb Re Omega J T/W:                         -1.759     -2.058     -3.947      3.306     -5.363      0.069

@@ -75,16 +75,21 @@ contains
     call deriv_m_sub(sphi, ds_m_cache)
     if (timing) then; call cpu_time(t1); dt_dm = t1 - t0; call cpu_time(t0); end if
 
-    call deriv_s_sub(dg_s_cache, d2g_ss_cache)
-    do m = 1, MDIV
-      d2g_ss_cache(:,m) = s1_geom * d2g_ss_cache(:,m) + (1.0_wp - 2.0_wp * s_gp) * dg_s_cache(:,m)
-    end do
+    ! Only the massive-scalar source reads second derivatives.
+    if (is_massive_scalar()) then
+      call deriv_s_sub(dg_s_cache, d2g_ss_cache)
+      do m = 1, MDIV
+        d2g_ss_cache(:,m) = s1_geom * d2g_ss_cache(:,m) + (1.0_wp - 2.0_wp * s_gp) * dg_s_cache(:,m)
+      end do
+    end if
     if (timing) then; call cpu_time(t1); dt_d2s = t1 - t0; call cpu_time(t0); end if
 
-    call deriv_m_sub(dg_m_cache, d2g_mm_cache)
-    do m = 1, MDIV
-      d2g_mm_cache(:,m) = m1_geom(m) * d2g_mm_cache(:,m) - 2.0_wp * mu(m) * dg_m_cache(:,m)
-    end do
+    if (is_massive_scalar()) then
+      call deriv_m_sub(dg_m_cache, d2g_mm_cache)
+      do m = 1, MDIV
+        d2g_mm_cache(:,m) = m1_geom(m) * d2g_mm_cache(:,m) - 2.0_wp * mu(m) * dg_m_cache(:,m)
+      end do
+    end if
     if (timing) then; call cpu_time(t1); dt_d2m = t1 - t0; call cpu_time(t0); end if
 
     r2 = r_e_new * r_e_new
@@ -122,7 +127,7 @@ contains
     real(wp), dimension(SDIV) :: e2alpha_s2, src_common, e_rsm2
     real(wp), dimension(SDIV) :: dg_s_sc, dg_m_sc, rho_bracket
     real(wp), dimension(SDIV) :: omega_matter, omega_bracket, sphi_src
-    real(wp), dimension(SDIV) :: vsq, one_plus_vsq
+    real(wp), dimension(SDIV) :: vsq, one_plus_vsq, twist_rho
 
     do m = 1, MDIV
       mum = mu(m)
@@ -157,9 +162,10 @@ contains
         - dg_s_sc * (0.5_wp * dg_s_sc + 1.0_wp) &
         - gm * (0.5_wp * dg_m_sc - mum)
 
+      twist_rho = s2_geom * m1 * e_rsm2 * (s1_sq_geom * wws**2 + m1 * wwm**2)
       S_metric_rho(:,m) = egsm * ( &
           8.0_wp * pi * e2alpha_s2 * matter_sum * one_plus_vsq * vel_fac &
-        + s2_geom * m1 * e_rsm2 * (s1_sq_geom * wws**2 + m1 * wwm**2) &
+        + twist_rho &
         + dg_s_sc - mum * gm &
         + rho_col * 0.5_wp * rho_bracket )
 
@@ -170,6 +176,13 @@ contains
       if (is_spherical()) then
         S_metric_omega(:,m) = 0.0_wp
       else
+        ! r^2 Lap_2 psi, psi = alpha + (gama + rho)/2: the (phi)(phi) Einstein equation
+        ! (wolfram/verify_psi_equation.wls).
+        S_metric_psi(:,m) = 0.5_wp * src_common &
+          + 8.0_wp * pi * e2alpha_s2 * matter_sum * vsq * vel_fac &
+          + 0.75_wp * twist_rho &
+          - 0.25_wp * (s1_sq_geom * (gs + rs)**2 + m1 * (gm + rm)**2) &
+          - (s1_sq_geom * ss**2 + m1 * sm**2)
         omega_matter = (one_plus_vsq * esm + 2.0_wp * vsq * psm) * vel_fac
         omega_bracket = -8.0_wp * pi * e2alpha_s2 * omega_matter &
           - s1_geom * (2.0_wp * rs + 0.5_wp * gs) &
@@ -205,7 +218,7 @@ contains
     real(wp), intent(in) :: root_mphi_re
     integer, parameter :: TILE = 8
     integer :: ncols, c1, c2, ic, n
-    real(wp) :: f2n(SDIV), lp(SDIV), rs(SDIV), mscale(SDIV)
+    real(wp) :: f2n(SDIV), lp(SDIV), rs(SDIV), mscale(SDIV), unit_ratio(SDIV)
 
     ncols = min(TILE, max(1, LMAX+1))
 
@@ -220,7 +233,8 @@ contains
                  weighted_even_basis(:,c1:c2), MDIV, 0.0_wp, proj_work(:,1:c2-c1+1), SDIV)
       do ic = 1, c2 - c1 + 1
         n = c1 + ic - 2
-        call green_rho(n, f2n, proj_work(:,ic), radial_quad_weights, D2_metric_rho(:,c1+ic-1), lp, rs)
+        call green_rho(n, f2n, proj_work(:,ic), radial_quad_weights, rad_left_rho, rad_ratio_s, &
+                       D2_metric_rho(:,c1+ic-1), lp, rs)
         f2n(2:) = f2n(2:) * rad_ratio_g(2:)
       end do
     end do
@@ -242,7 +256,8 @@ contains
                    weighted_even_basis(:,c1:c2), MDIV, 0.0_wp, proj_work(:,1:c2-c1+1), SDIV)
         do ic = 1, c2 - c1 + 1
           n = c1 + ic - 2
-          call green_rho(n, f2n, proj_work(:,ic), radial_quad_weights, D2_metric_sphi(:,c1+ic-1), lp, rs)
+          call green_rho(n, f2n, proj_work(:,ic), radial_quad_weights, rad_left_rho, rad_ratio_s, &
+                         D2_metric_sphi(:,c1+ic-1), lp, rs)
           f2n(2:) = f2n(2:) * rad_ratio_g(2:)
         end do
       end do
@@ -276,13 +291,28 @@ contains
           f2n(2:) = f2n(2:) * rad_ratio_g(2:)
         end do
       end do
+
+      ! psi has the scalar kernel without the 1/r of three dimensions; n = 0 is fixed on the axis instead.
+      if (.not. is_spherical()) then
+        unit_ratio = 1.0_wp
+        f2n(1) = 1.0_wp
+        f2n(2:) = rad_ratio_g(2:)
+        call dgemm('N', 'N', SDIV, LMAX, MDIV, 1.0_wp, S_metric_psi, SDIV, &
+                   weighted_psi_basis, MDIV, 0.0_wp, proj_work(:,1:LMAX), SDIV)
+        do n = 1, LMAX
+          call green_rho(n, f2n, proj_work(:,n), radial_quad_weights, rad_inv_s1, unit_ratio, &
+                         D2_metric_psi(:,n), lp, rs)
+          f2n(2:) = f2n(2:) * rad_ratio_g(2:)
+        end do
+        D2_metric_psi(SDIV,:) = 0.0_wp
+      end if
     end if
 
   contains
 
-    subroutine green_rho(n_phys, f2n, src, wgt, out, lp, rs)
+    subroutine green_rho(n_phys, f2n, src, wgt, lp_coeff, lp_ratio, out, lp, rs)
       integer, intent(in) :: n_phys
-      real(wp), intent(in) :: f2n(SDIV), src(SDIV), wgt(SDIV)
+      real(wp), intent(in) :: f2n(SDIV), src(SDIV), wgt(SDIV), lp_coeff(SDIV), lp_ratio(SDIV)
       real(wp), intent(out) :: out(SDIV)
       real(wp), intent(inout) :: lp(SDIV), rs(SDIV)
       integer :: k
@@ -292,7 +322,7 @@ contains
       if (n_phys == 0) then
         do k = 2, SDIV
           wv = wgt(k) * src(k)
-          lp(k) = lp(k-1) + rad_left_rho(k) * wv
+          lp(k) = lp(k-1) + lp_coeff(k) * wv
         end do
         rs(SDIV) = rad_inv_s1(SDIV) * wgt(SDIV) * src(SDIV)
         do k = SDIV-1, 2, -1
@@ -301,12 +331,12 @@ contains
         rs(1) = rs(2)
         out(1) = rs(1)
         do k = 2, SDIV
-          out(k) = rad_ratio_s(k) * lp(k-1) + rs(k)
+          out(k) = lp_ratio(k) * lp(k-1) + rs(k)
         end do
       else
         do k = 2, SDIV
           wv = wgt(k) * src(k)
-          lp(k) = lp(k-1) + rad_left_rho(k) * wv / f2n(k)
+          lp(k) = lp(k-1) + lp_coeff(k) * wv / f2n(k)
         end do
         rs(SDIV) = rad_inv_s1(SDIV) * f2n(SDIV) * wgt(SDIV) * src(SDIV)
         do k = SDIV-1, 2, -1
@@ -315,7 +345,7 @@ contains
         rs(1) = rs(2)
         out(1) = 0.0_wp
         do k = 2, SDIV
-          out(k) = f2n(k) * rad_ratio_s(k) * lp(k-1) + rs(k) / f2n(k)
+          out(k) = f2n(k) * lp_ratio(k) * lp(k-1) + rs(k) / f2n(k)
         end do
       end if
     end subroutine green_rho
@@ -471,18 +501,14 @@ contains
     end if
   end subroutine get_all_targets
 
+  ! alpha = psi - (gama + rho)/2. The zero mode of psi, the only logarithmic one, is not solved:
+  ! elementary flatness gives psi = gama on the axis. Uses the psi modes of the last get_all_targets.
   subroutine update_alpha_potential(r_e_new)
     real(wp), intent(in) :: r_e_new
-    integer :: m, s
-    real(wp) :: m1, mu_m
-    real(wp) :: t0, t1, dt(4)
+    integer :: m
+    real(wp) :: t0, t1, dt(2)
     integer, save :: nc = 0
-    real(wp), save :: st(4) = 0.0_wp
-    real(wp), dimension(SDIV,MDIV) :: da_dm, d_gama_sm
-    real(wp) :: adj_const(SDIV)
-    real(wp) :: gs, gm, rs, rm, ss, sm, gsm, wws, wwm, gss, gmm, e_cache
-    real(wp) :: sg, s1, sg_ratio, sg4, numer_m, one_plus_s1dgs, inv_denom
-    real(wp) :: temp1, temp3, temp4, temp5, temp6, temp7, temp8, temp9
+    real(wp), save :: st(2) = 0.0_wp
 
     if (timing) then
       nc = nc + 1
@@ -491,77 +517,27 @@ contains
       call cpu_time(t0)
     end if
 
-    alpha(:,:) = 0.0_wp
-    if (is_spherical()) return
+    if (is_spherical()) then
+      alpha(:,:) = 0.0_wp
+      return
+    end if
 
-    da_dm(1,:) = 0.0_wp
-    call deriv_m_sub(dg_s_cache, d_gama_sm)
+    call dgemm('N', 'T', SDIV, MDIV, LMAX, 1.0_wp, D2_metric_psi, SDIV, &
+               recon_psi_basis, MDIV, 0.0_wp, alpha, SDIV)
     if (timing) then; call cpu_time(t1); dt(1) = t1 - t0; call cpu_time(t0); end if
 
     do m = 1, MDIV
-      mu_m = mu(m)
-      m1   = m1_geom(m)
-      da_dm(1,m) = 0.0_wp
-      do s = 2, SDIV
-        gs = dg_s_cache(s,m)
-        gm = dg_m_cache(s,m)
-        rs = dr_s_cache(s,m)
-        rm = dr_m_cache(s,m)
-        ss = ds_s_cache(s,m)
-        sm = ds_m_cache(s,m)
-        gsm = d_gama_sm(s,m)
-        wws = dww_s_cache(s,m)
-        wwm = dww_m_cache(s,m)
-        gss = d2g_ss_cache(s,m)
-        gmm = d2g_mm_cache(s,m)
-        e_cache = e_rsm_cache(s,m)
-        sg = s_gp(s)
-        s1 = s1_geom(s)
-        sg_ratio = sgp_term_2d_cache(s,1)
-        sg4 = sgp4_geom(s)
-
-        numer_m = -mu_m + m1 * gm
-        one_plus_s1dgs = 1.0_wp + s1 * gs
-        inv_denom = 1.0_wp / (m1 * one_plus_s1dgs**2 + numer_m**2)
-
-        temp1 = 2.0_wp * sg**2 * sg_ratio * m1 * wws * wwm * one_plus_s1dgs &
-          - (sg4 * wws**2 - (wwm * sg_ratio)**2 * m1) * numer_m
-        temp3 = s1 * gss + (s1 * gs)**2
-        temp4 = gm * numer_m
-        temp5 = ((s1 * (rs + gs))**2 - m1 * (rm + gm)**2) * numer_m
-        temp6 = s1 * m1 * ((rs + gs) * (rm + gm) / 2.0_wp + gsm + gs * gm) * one_plus_s1dgs
-        temp7 = s1 * mu_m * gs * one_plus_s1dgs
-        temp8 = m1 * e_cache * e_cache
-        ! Scalar terms from R_mn ~ 2 f_m f_n (wolfram/verify_st_alpha_equation.wls).
-        temp9 = -inv_denom * (numer_m * ((s1 * ss)**2 - m1 * sm**2) &
-          - 2.0_wp * m1 * s1 * one_plus_s1dgs * sm * ss)
-
-        da_dm(s,m) = -(rm + gm) / 2.0_wp &
-          - inv_denom * ((temp3 - gmm - temp4) * numer_m / 2.0_wp &
-          + temp5 / 4.0_wp - temp6 + temp7 + temp8 * temp1 / 4.0_wp) + temp9
-      end do
+      alpha(:,m) = gama(:,MDIV) - 0.5_wp * (gama(:,m) + rho(:,m)) + alpha(:,m)
     end do
-    if (timing) then; call cpu_time(t1); dt(2) = t1 - t0; call cpu_time(t0); end if
-
-    do m = 1, MDIV-1
-      alpha(:,m+1) = alpha(:,m) + (mu(m+1) - mu(m)) * ( da_dm(:,m+1) + da_dm(:,m) ) * 0.5_wp
-    enddo
-    if (timing) then; call cpu_time(t1); dt(3) = t1 - t0; call cpu_time(t0); end if
-
-    alpha(SDIV,:) = 0.0_wp
-    adj_const = alpha(:,MDIV) - ( gama(:,MDIV) - rho(:,MDIV) )/2.0_wp
-    alpha = alpha - spread(adj_const, dim=2, ncopies=MDIV)
-    if (timing) then; call cpu_time(t1); dt(4) = t1 - t0; end if
+    if (timing) then; call cpu_time(t1); dt(2) = t1 - t0; end if
 
     if (timing) then
       st = st + dt
       if (nc >= 4) then
-        write(*,'(A,I0,A,5(1X,ES12.5))') 'update_alpha_potential call ', nc, ':', dt, sum(dt)
+        write(*,'(A,I0,A,3(1X,ES12.5))') 'update_alpha_potential call ', nc, ':', dt, sum(dt)
         write(*,'(A,I0,A)') 'update_alpha_potential running avg over ', nc, ':'
-        write(*,'(A,1X,ES12.5)') '  deriv_m_sub',       st(1)/nc
-        write(*,'(A,1X,ES12.5)') '  column_loop',       st(2)/nc
-        write(*,'(A,1X,ES12.5)') '  integrate_mu',      st(3)/nc
-        write(*,'(A,1X,ES12.5)') '  adjust_boundary',   st(4)/nc
+        write(*,'(A,1X,ES12.5)') '  reconstruct_psi',   st(1)/nc
+        write(*,'(A,1X,ES12.5)') '  axis_flatness',     st(2)/nc
         write(*,'(A,1X,ES12.5)') '  total',             sum(st)/nc
       end if
     end if

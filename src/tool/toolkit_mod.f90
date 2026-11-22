@@ -242,23 +242,33 @@ contains
     yb = num / den
   end subroutine interp
 
-  subroutine gama_projection_weights(x, n_columns, weights)
+  ! Product weights on sin((2n-1) theta) dmu (gama) or, with cosine, on cos(2n theta) dtheta (psi). The fields are
+  ! interpolated on all nodes, or on stencil nodes around each panel (uniform grids).
+  subroutine gama_projection_weights(x, n_columns, weights, cosine, stencil)
     use spectral_hub_mod, only: gauss_legendre, barycentric_weights
     integer, intent(in) :: n_columns
     real(wp), intent(in) :: x(:)
     real(wp), intent(out) :: weights(size(x),n_columns)
-    integer, parameter :: gauss_order = 8
-    real(wp) :: x_gauss(gauss_order), w_gauss(gauss_order)
+    logical, intent(in), optional :: cosine
+    integer, intent(in), optional :: stencil
+    integer, parameter :: max_gauss_order = 12
+    real(wp) :: x_gauss(max_gauss_order), w_gauss(max_gauss_order)
     real(wp) :: coefficients(size(x)), cardinals(size(x)), theta(size(x))
     real(wp) :: correction(size(x),n_columns), increment(size(x)), updated(size(x))
-    real(wp) :: width, angle, den, measure
-    integer :: panel, q, n, node
+    real(wp) :: width, angle, den, measure, harmonic
+    integer :: panel, q, n, node, gauss_order, n_local, first, last
+    logical :: cosine_kernel
 
     if (size(x) < 2) error stop 'gama_projection_weights: at least two Lobatto nodes required'
     if (x(1) /= 0.0_wp .or. x(size(x)) /= 1.0_wp .or. any(.not. (x(2:) > x(:size(x)-1)))) &
       error stop 'gama_projection_weights: expected ascending Lobatto nodes on [0,1]'
+    cosine_kernel = .false.
+    if (present(cosine)) cosine_kernel = cosine
+    n_local = size(x)
+    if (present(stencil)) n_local = min(stencil, n_local)
     theta = acos(x)
-    call barycentric_weights(x, coefficients)
+    ! The wide polar panel of a uniform grid needs 12 points for cos(20 theta); gama keeps its 8.
+    gauss_order = merge(max_gauss_order, 8, cosine_kernel)
     call gauss_legendre(gauss_order, x_gauss, w_gauss)
 
     ! The theta substitution smooths the measure. Panel boundaries follow the
@@ -267,14 +277,24 @@ contains
     correction = 0.0_wp
     do panel = 1, size(x)-1
       width = theta(panel) - theta(panel+1)
+      first = min(max(panel + 1 - n_local/2, 1), size(x) - n_local + 1)
+      last = first + n_local - 1
+      call barycentric_weights(x(first:last), coefficients(first:last))
+      cardinals = 0.0_wp
       do q = 1, gauss_order
         angle = theta(panel+1) + width*x_gauss(q)
-        call barycentric_terms(x, coefficients, cos(angle), cardinals, den, node)
+        call barycentric_terms(x(first:last), coefficients(first:last), cos(angle), cardinals(first:last), den, node)
         cardinals = cardinals / den
-        measure = width * w_gauss(q) * sin(angle)
+        measure = width * w_gauss(q)
+        if (.not. cosine_kernel) measure = measure * sin(angle)
         do n = 1, n_columns
+          if (cosine_kernel) then
+            harmonic = cos(real(2*n,wp)*angle)
+          else
+            harmonic = sin(real(2*n-1,wp)*angle)
+          end if
           ! Compensate the sum as individual cardinals and harmonics change sign.
-          increment = (measure * sin(real(2*n-1,wp)*angle)) * cardinals - correction(:,n)
+          increment = (measure * harmonic) * cardinals - correction(:,n)
           updated = weights(:,n) + increment
           correction(:,n) = (updated - weights(:,n)) - increment
           weights(:,n) = updated
