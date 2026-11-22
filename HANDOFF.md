@@ -1,5 +1,13 @@
 # Development handoff
 
+## 2026-11-22 — IL revision, SLy on a frozen 3201 donor (8fe9499): order 2.26, so the 1.21 was the 1601-donor floor; the 201->401 sign change is genuine
+
+- [M] SLy_SRq damping-time error %, 3201 donor (mass 1.5e-6 from the 1601 donor's), 201 / 401 / 801: base -3.669 /
+  -2.089 / +0.0867 (orders 0.81, 4.59; sign change 401->801); revision -0.0698 / +0.0057 / +0.0012 (orders 3.61, 2.26;
+  sign change 201->401). The 1601 donor raises the revision's 401 / 801 errors by about +0.003 %.
+- Bars on the revision with the same donor rule as N1: SLy order met (2.26); SLy "no sign reversal" missed (201 -> 401,
+  -0.070 -> +0.006 %); survey "no Im < 0 root" missed by base, D2 and revision. Landing awaits the owner.
+
 ## 2026-11-22 — IL surface package revision (985601b on 32c5095, `GRASS.wt/il_surface`): l = 4 defect fixed; SLy sign / order and survey-sign bars missed
 
 - Form: every surface-support row is R_i[S - chi M J_u] / chi(s_i) on both routes (moments on the unphased C-equation
