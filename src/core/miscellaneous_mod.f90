@@ -5,6 +5,7 @@ module miscellaneous_mod
                       Omega_c, Omega_e, Omega_K, &
                       s_gp, s_pwr, SDIV, &
                       r_e, mass, Mb_goal, sphi_c
+  use potential_qnm_mod, only: nonradial_mode_branch, nonradial_azimuthal_orders
   implicit none
 
   real(wp), parameter :: quasiradial_omega_per_hz = 2._wp*pi*sqrt(KAPPA)/C
@@ -12,6 +13,7 @@ module miscellaneous_mod
   character(len=80) :: quasiradial_unavailable = 'survey has not run'
   complex(wp), allocatable :: quasiradial_mode_omega(:)
   integer, allocatable :: quasiradial_mode_nodes(:,:)
+  type(nonradial_mode_branch) :: nonradial_modes(2)
 
 contains
   subroutine write_eq_profile(file_name, s_max, column1, column2, column3, column4, &
@@ -109,10 +111,10 @@ contains
                       I_inertia, M2, S3, M4, S5, M6, T_kin, mass_p, &
                       gh_status, gh_nodes, gh_spread, gh_coefficients, &
                       gh_fit_rmin, gh_fit_rmax, gh_fit_degree, &
-                      r_e, r_circ, Fmax_h, h_center, donut
+                      r_e, r_circ, Fmax_h, h_center, donut, non_radial_modes
   implicit none
   real(wp), intent(in) :: rho0, ee
-  integer :: i, j, n, last, prop_unit, out_unit, ios, label_width, node_width
+  integer :: i, j, n, last, prop_unit, out_unit, ios, label_width, node_width, branch
   character(len=32) :: gh_fit_bounds(2)
   character(len=32) :: mode_label
   character(len=32), allocatable :: node_pairs(:)
@@ -254,6 +256,28 @@ contains
         else
           write(out_unit,"(A)") ' [Note: Imaginary parts are dominated by discretisation and are not converged.]'
         end if
+      end if
+      write(out_unit,"(/,A)") '           Non-radial modes'
+      if (.not. non_radial_modes) then
+        write(out_unit,"(A)") ' unavailable = switched off (non_radial_modes)'
+      else
+        do branch = 1, size(nonradial_modes)
+          associate(modes => nonradial_modes(branch))
+            write(out_unit,"(A,SP,I0,SS)") ' m = ', nonradial_azimuthal_orders(branch)
+            if (len_trim(modes%unavailable) > 0) then
+              write(out_unit,"(A,A)") '  unavailable = ', trim(modes%unavailable)
+              cycle
+            end if
+            write(out_unit,"(A,I0,A,I0,A,I0,A)") '  trials (', modes%trials(1), ',', modes%trials(2), &
+              '), ', modes%incomplete_windows, ' incomplete windows'
+            do n = 1, size(modes%omega)
+              write(out_unit,"(6X,A,I0,A,I0,A,1X,A,ES18.9,A,ES18.9,A)") &
+                '(', modes%nodes(2,n), ',', modes%nodes(1,n), ')', &
+                'f =', real(modes%omega(n),wp)/quasiradial_omega_per_hz, &
+                ' Hz   Im =', aimag(modes%omega(n))/quasiradial_omega_per_hz, ' Hz'
+            end do
+          end associate
+        end do
       end if
   end do
 

@@ -17,6 +17,7 @@ module qnm_mode_mod
     metric_jets_from_units, classify_qnm_root, sampled_qnm_roots, sampled_qnm_report, polynomial_matrix_value, &
     barycentric_spectrum
   public :: survey_qnm_band, qnm_survey_settings, qnm_survey_result, qnm_survey_floor_attempt, select_qnm_trial_set
+  public :: survey_result_modes
   public :: sign_changes, qnm_gram_condition, survey_trial_request
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
@@ -1608,6 +1609,29 @@ contains
       info%fallback = pack([(k, k = 1, windows)], fallback)
     end subroutine rational_band
   end subroutine sampled_qnm_roots
+
+  ! Order admitted roots by the caller's real frequency and optional tie-break key.
+  subroutine survey_result_modes(result, frequency, admitted, mode_omega, mode_nodes, tie_break)
+    type(qnm_survey_result), intent(in) :: result
+    real(wp), intent(in) :: frequency(:)
+    logical, intent(in) :: admitted(:)
+    complex(wp), allocatable, intent(out) :: mode_omega(:)
+    integer, allocatable, intent(out) :: mode_nodes(:,:)
+    real(wp), intent(in), optional :: tie_break(:)
+    logical, allocatable :: remaining(:)
+    integer :: n, root, n_modes
+
+    remaining = admitted
+    n_modes = count(remaining)
+    allocate(mode_omega(n_modes), mode_nodes(2,n_modes))
+    do n = 1, n_modes
+      root = minloc(frequency, dim=1, mask=remaining)
+      if (present(tie_break)) root = minloc(tie_break, dim=1, mask=remaining .and. frequency == frequency(root))
+      mode_omega(n) = cmplx(frequency(root), aimag(result%roots(root)), wp)
+      mode_nodes(:,n) = result%node_counts(:,root)
+      remaining(root) = .false.
+    end do
+  end subroutine survey_result_modes
 
   ! First admissible closure trial set (selected = 0 if none): prepare succeeds with a finite, square Gram matrix
   ! whose condition is finite and within gram_cutoff. Each candidate k is prepared in floor slot k.

@@ -49,6 +49,7 @@ module para_mod
   logical :: output = .false.
   logical :: timing = .false.
   logical :: quasi_radial_modes = .false.
+  logical :: non_radial_modes = .false.
   integer, parameter :: SHOOT_FIX1_HC = 1, SHOOT_FIX2_RP = 2, SHOOT_2D = 3
   integer :: shooting = SHOOT_2D
   character(len=20) :: FIX1 = "M_goal"

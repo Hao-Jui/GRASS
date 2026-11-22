@@ -266,6 +266,19 @@ set_tests_properties(test_quasiradial_block test_quasiradial_block_rotating PROP
   FIXTURES_REQUIRED "NeutralEOS;OutputDirs" RUN_SERIAL TRUE TIMEOUT 120
   ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 
+add_executable(test_nonradial_block qnm/test_nonradial_block.f90)
+target_link_libraries(test_nonradial_block grass_ci_lib)
+foreach(case nonradial_block nonradial_block_rotating nonradial_block_off)
+  add_test(NAME test_${case}
+    COMMAND bash ${CMAKE_SOURCE_DIR}/tests/qnm/check_nonradial_block.sh
+      $<TARGET_FILE:test_nonradial_block> ${CMAKE_SOURCE_DIR}/Cont/properties.dat
+      ${CMAKE_SOURCE_DIR}/tests/reference/test_${case}.ref
+      ${CMAKE_SOURCE_DIR}/tests/qnm/${case}.nml
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  set_tests_properties(test_${case} PROPERTIES
+    FIXTURES_REQUIRED "NeutralEOS;OutputDirs" RUN_SERIAL TRUE TIMEOUT 240)
+endforeach()
+
 set(INTEG_TESTS test_gr_uniform test_gr_constj test_gr_uryu
   test_st_uniform test_st_spherical)
 foreach(test ${INTEG_TESTS})

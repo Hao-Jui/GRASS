@@ -4,7 +4,7 @@ module potential_qnm_mod
   ! on trial functions; the metric is eliminated by one band solve and the weak form of R30 is projected on the trials.
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
-  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_BRANCH_LOST
   use toolkit_mod, only: interp_stencil, n_order
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, &
@@ -17,7 +17,8 @@ module potential_qnm_mod
     quadratic_block_value, outgoing_phase, outgoing_phase_argument
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, helicity_field_jets, metric_jets_from_units, &
     classify_qnm_root, sampled_qnm_roots, sampled_qnm_report, newton_qnm_root, &
-    survey_qnm_band, qnm_survey_settings, qnm_survey_result, sign_changes, qnm_gram_condition, survey_trial_request
+    survey_qnm_band, qnm_survey_settings, qnm_survey_result, survey_result_modes, &
+    sign_changes, qnm_gram_condition, survey_trial_request
   use qnm_survey_route_mod, only: qnm_survey_route
   use potential_closure_mod, only: potential_point, prepare_potential_point, evaluate_potential_closure, rigid_admission
   implicit none
@@ -26,11 +27,13 @@ module potential_qnm_mod
     solve_potential_qnm
   public :: survey_potential_band, potential_qnm_survey_work, potential_qnm_node_counts
   public :: survey_potential_background, potential_frequency_hull, potential_qnm_reflection_check
+  public :: survey_nonradial_background, nonradial_mode_branch, nonradial_azimuthal_orders
   public :: potential_spherical_trials, potential_rotating_trials
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
   integer, parameter :: root_max_iterations = 30
   integer, parameter :: clock_kind = selected_int_kind(18)
+  integer, parameter :: nonradial_azimuthal_orders(2) = [2, -2]
   integer, parameter :: potential_spherical_trials(2,2) = reshape([8, 1, 6, 1], [2, 2])
   integer, parameter :: potential_rotating_trials(2,3) = reshape([8, 1, 6, 1, 8, 2], [2, 3])
   real(wp), parameter :: usual_lower_edge = 0.3_wp, node_clearance = 0.02_wp
@@ -94,6 +97,13 @@ module potential_qnm_mod
     real(wp) :: minimum_margin = huge(1._wp), survey_wall = 0._wp
     real(wp), allocatable :: setup_wall(:)
   end type potential_qnm_survey_work
+
+  type nonradial_mode_branch
+    integer :: trials(2) = -1, incomplete_windows = 0
+    character(len=80) :: unavailable = 'survey has not run'
+    complex(wp), allocatable :: omega(:)
+    integer, allocatable :: nodes(:,:)
+  end type nonradial_mode_branch
 
   type potential_qnm_reflection_check
     type(potential_qnm_setup), allocatable :: setup
@@ -202,6 +212,53 @@ contains
     if (present(selected_setup) .and. state%selected > 0) &
       call move_alloc(state%trials(state%selected)%setup, selected_setup)
   end subroutine survey_potential_background
+
+  subroutine survey_nonradial_background(upper_edge, modes)
+    use para_mod, only: Omega_e, solver_type, active_theory, THEORY_GR, n_PT, r_e
+    real(wp), intent(in) :: upper_edge
+    type(nonradial_mode_branch), intent(out) :: modes(2)
+    type(qnm_survey_result) :: results(2)
+    type(potential_qnm_survey_work) :: work(2)
+    real(wp) :: bands(2,2)
+    real(wp), allocatable :: frequency(:)
+    character(len=80) :: unavailable
+    integer :: branch
+
+    call survey_potential_background(nonradial_azimuthal_orders(1), upper_edge, results, bands, work)
+    unavailable = ''
+    if (.not. ieee_is_finite(Omega_e)) then
+      unavailable = 'non-finite Omega'
+    else if (trim(solver_type) /= 'uniform') then
+      unavailable = 'differential rotation'
+    else if (.not. allocated(results(1)%roots)) then
+      unavailable = 'invalid QNM surrogate'
+    else if (active_theory /= THEORY_GR) then
+      unavailable = 'requires GR'
+    else if (n_PT > 0) then
+      unavailable = 'EOS has phase transitions'
+    else if (perturbation_radial_nodes() < 8 .or. r_e <= 0._wp) then
+      unavailable = 'invalid IL background grid or radius'
+    end if
+    modes%unavailable = unavailable
+    if (len_trim(unavailable) > 0) return
+
+    do branch = 1, size(modes)
+      select case (results(branch)%status)
+      case (NEUTRAL_OK, NEUTRAL_BRANCH_LOST)
+        modes(branch)%trials = results(branch)%selected_set
+        modes(branch)%incomplete_windows = size(results(branch)%incomplete_windows,2)
+        frequency = real(results(branch)%roots,wp)
+        call survey_result_modes(results(branch), frequency, &
+          frequency >= bands(1,branch) .and. frequency < bands(2,branch), modes(branch)%omega, modes(branch)%nodes)
+      case (NEUTRAL_BAD_INPUT)
+        modes(branch)%unavailable = 'invalid IL survey band or frequency hull'
+      case (NEUTRAL_DEGENERATE)
+        modes(branch)%unavailable = 'no admissible IL trial set'
+      case default
+        write(modes(branch)%unavailable,'(A,I0,A)') 'IL survey failed (status ', results(branch)%status, ')'
+      end select
+    end do
+  end subroutine survey_nonradial_background
 
   subroutine potential_frequency_hull(setup, hull, status, clearance_edges)
     type(potential_qnm_setup), intent(in) :: setup

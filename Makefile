@@ -67,7 +67,6 @@ SOURCES := \
   $(SRC_CORE)/ope_eq_mod.f90 \
   $(SRC_CORE)/constraint_mod.f90 \
   $(SRC_CORE)/eos_mod.f90 \
-  $(SRC_CORE)/miscellaneous_mod.f90 \
   $(SRC_CORE)/set_disk.f90 \
   $(SRC_TOOL)/exporter_mod.f90 \
   $(SRC_CORE)/grid_mod.f90 \
@@ -94,6 +93,7 @@ SOURCES := \
   $(SRC_QNM)/potential/potential_qnm_mod.f90 \
   $(SRC_QNM)/quasiradial/displacement_qnm_mod.f90 \
   $(SRC_QNM)/quasiradial/dirac_qnm_mod.f90 \
+  $(SRC_CORE)/miscellaneous_mod.f90 \
   $(SRC_CORE)/analysis_mod.f90 \
   $(SRC_THEORY)/spin_integration_mod.f90 \
   $(SRC_THEORY)/spin_relaxation_mod.f90 \

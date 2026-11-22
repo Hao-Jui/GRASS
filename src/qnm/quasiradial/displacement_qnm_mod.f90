@@ -24,7 +24,7 @@ module displacement_qnm_mod
     assemble_qnm_metric_band, &
     block_row_scale, quadratic_block_terms, quadratic_block_value
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, classify_qnm_root, sampled_qnm_roots, &
-    sampled_qnm_report, survey_qnm_band, qnm_survey_settings, qnm_survey_result, &
+    sampled_qnm_report, survey_qnm_band, qnm_survey_settings, qnm_survey_result, survey_result_modes, &
     sign_changes, qnm_gram_condition, survey_trial_request
   use qnm_survey_route_mod, only: qnm_survey_route
   implicit none
@@ -143,9 +143,7 @@ contains
     type(qnm_survey_settings) :: settings
     type(qnm_survey_result) :: result
     real(wp), allocatable :: frequency(:)
-    logical, allocatable :: remaining(:)
     logical :: rotating, loewner
-    integer :: n, root
 
     grid = quasiradial_grid_nodes()
     status = NEUTRAL_BAD_INPUT
@@ -170,19 +168,10 @@ contains
     frequency = real(result%roots,wp)
     ! The ray roots are near the imaginary axis, separated from the real band by the lower edge.
     where (abs(frequency) < 0.5_wp*lower_edge) frequency = 0._wp
-    remaining = (frequency == 0._wp .or. frequency >= lower_edge) .and. frequency < upper_edge
-    root_counts(1) = count(remaining)
-    allocate(mode_omega(root_counts(1)), mode_nodes(2,root_counts(1)))
-    do n = 1, size(mode_omega)
-      root = minloc(frequency, dim=1, mask=remaining)
-      ! On the imaginary axis, the growing root (negative imaginary part) comes first.
-      if (frequency(root) == 0._wp) then
-        root = minloc(aimag(result%roots), dim=1, mask=remaining .and. frequency == 0._wp)
-      end if
-      mode_omega(n) = cmplx(frequency(root), aimag(result%roots(root)), wp)
-      mode_nodes(:,n) = result%node_counts(:,root)
-      remaining(root) = .false.
-    end do
+    ! On the imaginary axis, the growing root (negative imaginary part) comes first.
+    call survey_result_modes(result, frequency, (frequency == 0._wp .or. frequency >= lower_edge) .and. &
+      frequency < upper_edge, mode_omega, mode_nodes, tie_break=merge(aimag(result%roots), 0._wp, frequency == 0._wp))
+    root_counts(1) = size(mode_omega)
   end subroutine survey_displacement_background
 
   ! Uniformly rotating (or nonrotating) GR background held in para_mod, m = 0, even reflection sector: n_s radial
