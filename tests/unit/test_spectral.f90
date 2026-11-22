@@ -114,7 +114,7 @@ contains
     use para_mod, only: LMAX
     integer, parameter :: max_nodes = 81
     integer, parameter :: ladder(2) = [41,max_nodes]
-    real(wp) :: x(max_nodes), w(max_nodes), weights(max_nodes,LMAX), integrals(LMAX), scales(LMAX)
+    real(wp) :: x(max_nodes), w(max_nodes), weights(max_nodes,LMAX+1), integrals(LMAX+1), scales(LMAX+1)
     real(wp) :: cosine_integral, wallis(0:max_nodes-1), error
     integer :: m, grid, family, j, k, n, degree
 
@@ -129,13 +129,13 @@ contains
         select case (family)
         case (1)
           call gauss_lobatto(m, x(:m), w(:m))
-          call gama_projection_weights(x(:m), LMAX, weights(:m,:), cosine=.true.)
+          call gama_projection_weights(x(:m), LMAX+1, weights(:m,:), cosine=.true.)
         case (2)
           call chebyshev_lobatto_points(m, x(:m))
-          call gama_projection_weights(x(:m), LMAX, weights(:m,:), cosine=.true.)
+          call gama_projection_weights(x(:m), LMAX+1, weights(:m,:), cosine=.true.)
         case (3)
           x(:m) = [(real(j,wp)/real(m-1,wp), j=0, m-1)]
-          call gama_projection_weights(x(:m), LMAX, weights(:m,:), cosine=.true., stencil=4)
+          call gama_projection_weights(x(:m), LMAX+1, weights(:m,:), cosine=.true., stencil=4)
           degree = 3 ! the local cubic
         end select
         error = 0.0_wp
@@ -143,9 +143,9 @@ contains
           integrals = matmul(x(:m)**k, weights(:m,:))
           scales = matmul(x(:m)**k, abs(weights(:m,:)))
           cosine_integral = wallis(k)
-          do n = 1, LMAX
-            cosine_integral = cosine_integral * real(k-2*(n-1),wp)/real(k+2*n,wp)
+          do n = 1, LMAX+1
             error = max_or_nan([error, abs(integrals(n)-cosine_integral)/scales(n)])
+            cosine_integral = cosine_integral * real(k-2*(n-1),wp)/real(k+2*n,wp)
           end do
         end do
         write(*,'(A,2I5,ES15.6)') 'PSI_MOMENTS', family, m, error

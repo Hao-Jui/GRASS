@@ -62,6 +62,7 @@ contains
     subroutine single_model()
       use para_mod, only: run_task, OneModel
       use constrain_mod, only: hamiltonian
+      use spin_integration_mod, only: virial_grv2
       real(wp) :: ee, rho0, hamL2, t0, t1
       !r_ratio = 0.8_wp
 
@@ -75,7 +76,8 @@ contains
 
       write(*,*) " "; write(*,"(A, f10.4)") "Elapsed time [s]: ", t1-t0
       call hamiltonian(hamL2)
-      write(*,"(A18,es27.16)") "Ham L2:", hamL2; write(*,*) " "
+      write(*,"(A18,es27.16)") "Ham L2:", hamL2
+      write(*,"(A18,es27.16)") "GRV2:", virial_grv2(); write(*,*) " "
       if (run_task == OneModel) stop "One model solved!"
     end subroutine single_model
   end subroutine initialize_starting_model

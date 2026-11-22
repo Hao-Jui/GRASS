@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-22 — GRV2 printed after Ham L2 for the final model (owner request)
+
+- `virial_grv2` reuses the psi source and weights; it is the zero mode that the alpha update leaves unimposed.
+- [M] TOV N1 converges to zero at second order (8.13e-7 at 401 nodes); rotating models at 401 nodes 2e-6 to 4e-5;
+  matches the prototype's separate diagnostic. Not monotone in resolution for every case, so not an error bound.
+  Record: `records/core/alpha_psi.md`, last section. No stored output or `properties.dat` line changes.
+
 ## 2026-11-22 — alpha now solves the psi Poisson equation (owner "land M3 as the production alpha scheme")
 
 - `update_alpha_potential` no longer integrates the first-order equation in mu. psi = alpha + (gama+rho)/2 is solved

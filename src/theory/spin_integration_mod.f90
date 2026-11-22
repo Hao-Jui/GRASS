@@ -18,7 +18,7 @@ module spin_integration_mod
   use lapack_interfaces_mod, only: dgemm, dpbsv
   implicit none
   private
-  public :: get_all_targets, update_alpha_potential, output_helper, write_restart_file
+  public :: get_all_targets, update_alpha_potential, virial_grv2, output_helper, write_restart_file
 
 contains
 
@@ -118,8 +118,9 @@ contains
     end if
   end subroutine precompute
 
-  subroutine build_source_terms(r_e_new)
+  subroutine build_source_terms(r_e_new, psi_fluid)
     real(wp), intent(in) :: r_e_new
+    real(wp), intent(out), optional :: psi_fluid(SDIV,MDIV) ! fluid part of S_metric_psi, for GRV2
     integer :: m
     real(wp) :: mum, m1
     real(wp), dimension(SDIV) :: esm, psm, vphi, scal_p
@@ -173,9 +174,8 @@ contains
         + gama_col * 0.5_wp * (src_common - 0.5_wp * dg_s_sc**2 &
         - 0.5_wp * dg_m_sc * gm) )
 
-      if (is_spherical()) then
-        S_metric_omega(:,m) = 0.0_wp
-      else
+      if (present(psi_fluid)) psi_fluid(:,m) = 8.0_wp * pi * e2alpha_s2 * (psm + matter_sum * vsq * vel_fac)
+      if (present(psi_fluid) .or. .not. is_spherical()) then
         ! r^2 Lap_2 psi, psi = alpha + (gama + rho)/2: the (phi)(phi) Einstein equation
         ! (wolfram/verify_psi_equation.wls).
         S_metric_psi(:,m) = 0.5_wp * src_common &
@@ -183,6 +183,11 @@ contains
           + 0.75_wp * twist_rho &
           - 0.25_wp * (s1_sq_geom * (gs + rs)**2 + m1 * (gm + rm)**2) &
           - (s1_sq_geom * ss**2 + m1 * sm**2)
+      end if
+
+      if (is_spherical()) then
+        S_metric_omega(:,m) = 0.0_wp
+      else
         omega_matter = (one_plus_vsq * esm + 2.0_wp * vsq * psm) * vel_fac
         omega_bracket = -8.0_wp * pi * e2alpha_s2 * omega_matter &
           - s1_geom * (2.0_wp * rs + 0.5_wp * gs) &
@@ -546,6 +551,27 @@ contains
       error stop "alpha fails"
     end if
   end subroutine update_alpha_potential
+
+  ! GRV2 = |1 - lambda_2| of the fields rotation_solver returns: the meridional integral of S_metric_psi, which the
+  ! axis condition does not impose, over its field part (Bonazzola & Gourgoulhon 1994). Not finite without a field.
+  real(wp) function virial_grv2() result(grv2)
+    real(wp) :: psi_fluid(SDIV,MDIV), ww_saved(SDIV,MDIV), radial(SDIV), total, fluid
+    logical :: own_workspace
+
+    own_workspace = .not. allocated(target_rho)
+    if (own_workspace) call allocate_workspace
+    ww_saved = ww
+    ww = ww * r_e ! the sources take r_e omega
+    call precompute(r_e, sqrt(mphi_r * r_e**2))
+    call build_source_terms(r_e, psi_fluid)
+    ww = ww_saved
+    radial(1) = 0.0_wp ! the integrand vanishes at the centre
+    radial(2:) = radial_quad_weights(2:) * rad_inv_s1(2:)
+    total = dot_product(radial, matmul(S_metric_psi, weighted_psi_mean))
+    fluid = dot_product(radial, matmul(psi_fluid, weighted_psi_mean))
+    grv2 = abs(total / (total - fluid))
+    if (own_workspace) call deallocate_workspace
+  end function virial_grv2
 
   function cheb_r_coeff(D2_col, n_pow) result(coeff)
     real(wp), intent(in) :: D2_col(SDIV)

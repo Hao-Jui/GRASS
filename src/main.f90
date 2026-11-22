@@ -11,6 +11,7 @@ program grass
                       s_gp, SDIV, MDIV, s_pwr, C, KSCALE, &
                       surrogate, SURROGATE_RATIONAL, SURROGATE_LOEWNER, background_refinement
   use constrain_mod, only: hamiltonian
+  use spin_integration_mod, only: virial_grv2
   use starting_model_mod, only: initialize_starting_model
   use MRcurve_mod, only: MRcurve
   use constantJ_mod, only: constantJ
@@ -81,6 +82,7 @@ program grass
 
   call hamiltonian(hamL2)
   write(*,"(A18,es27.16)") "Ham L2:", hamL2
+  write(*,"(A18,es27.16)") "GRV2:", virial_grv2()
   write(*,*) " "
   write(*,*) "Completed!"
 

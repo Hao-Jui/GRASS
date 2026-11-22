@@ -242,7 +242,7 @@ contains
     yb = num / den
   end subroutine interp
 
-  ! Product weights on sin((2n-1) theta) dmu (gama) or, with cosine, on cos(2n theta) dtheta (psi). The fields are
+  ! Product weights on sin((2n-1) theta) dmu (gama) or, with cosine, on cos(2(n-1) theta) dtheta (psi, mean first). The fields are
   ! interpolated on all nodes, or on stencil nodes around each panel (uniform grids).
   subroutine gama_projection_weights(x, n_columns, weights, cosine, stencil)
     use spectral_hub_mod, only: gauss_legendre, barycentric_weights
@@ -289,7 +289,7 @@ contains
         if (.not. cosine_kernel) measure = measure * sin(angle)
         do n = 1, n_columns
           if (cosine_kernel) then
-            harmonic = cos(real(2*n,wp)*angle)
+            harmonic = cos(real(2*(n-1),wp)*angle)
           else
             harmonic = sin(real(2*n-1,wp)*angle)
           end if

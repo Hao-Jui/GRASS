@@ -92,3 +92,27 @@ At 1e-7 the old st_zero_070 stops with fields changing by 3.1e-6, so its count i
 
 Linux, sanitizer, s_pwr /= 1, MODE_REGRID starts, sequences, SDIV above 1601 except the two moment cases, the
 near-sphere ladder of the prototype report. Stored outputs older than this commit are not regenerated.
+
+## GRV2 output (owner 2026-11-22: "compute GRV2 alongside Ham L2 and print it ... for final model")
+
+`virial_grv2` (`spin_integration_mod.f90`) reuses the psi source and the n = 0 column of the same product weights:
+GRV2 = |I / (I - I_fluid)| = |1 - lambda_2|, I the meridional integral of S. The scalar potential counts as field.
+Printed on the line after Ham L2 at both print sites (`main.f90`, `starting_model_mod.f90`).
+
+[M] against the prototype's separately written diagnostic (401x41 LEG, tol 1e-10), which normalises by the fluid
+part, so equal up to a relative O(GRV2):
+
+| case | prototype | production |
+|---|---|---|
+| n1_080 | 2.049259e-5 | 2.049217e-5 |
+| mpa1_070 | 2.876866e-5 | 2.876783e-5 |
+| uryu_070 | 1.875285e-5 | 1.875249e-5 |
+| n1_080 UNI | 9.837345e-6 | 9.837247e-6 |
+| st_mass_070 (potential counted as fluid there) | 1.492738e-5 | 1.336578e-5 |
+
+- Known answer (exact 0), TOV N1 at 201 / 401 / 801 / 1601 nodes: 3.245e-6 / 8.132e-7 / 2.045e-7 / 5.228e-8, second
+  order. N1 axis 0.8 over the same nodes: 7.94e-5 / 2.05e-5 / 5.11e-6 / 1.29e-6.
+- Not monotone in every case (constj_070: 8.6e-5 / 1.8e-6 / 4.3e-6 / 2.0e-7): one value is not an error bound.
+  Strongly scalarised static test star at 201 / 401 / 801: 6.1e-4 / 2.2e-4 / 5.0e-5.
+- Fields bitwise unchanged by the call, with or without a caller workspace; NaN and Inf give NaN; a field without
+  fluid gives 1; flat vacuum gives NaN. test_gr_uryu bars GRV2 at 1e-4 and requires a 1 % pressure error to exceed it.
