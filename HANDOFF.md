@@ -4,7 +4,7 @@
 
 - OscillationTub `mod_aks.f90:198` is the exterior (Zerilli) integration inside every nonradial `func` call, so its
   d02pcf copy sits under every f, p and g reference, not "radial and axial solvers".
-- [M] Its fix is `1d32cd3` (detached `OscillationTub.wt/d02pcf_nan`, not on main): GRASS 38da782 plus a caller edit,
+- [M] Its fix is `1d32cd3`, landed on OscillationTub main (40ae071, not pushed): GRASS 38da782 plus a caller edit,
   flag 8 in `cql` returns NaN to the root searches. With 38da782 alone four archived runs that succeed abort,
   including the source of the DD2 p1 / p2 references. With both, 47 replayed cases are identical (186 of 186 files),
   the GRASS N1, SLy_SRq and MPA1_SRq references among them.
