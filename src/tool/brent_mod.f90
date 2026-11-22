@@ -17,7 +17,7 @@ module brent_mod
 
 contains
 
-subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value, f, small_guess, logfile, relative_tol)
+subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value, f, small_guess, logfile, relative_tol, found)
   use, intrinsic :: ieee_arithmetic, only: ieee_is_nan
   implicit none
 
@@ -27,6 +27,7 @@ subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value, f, small
   real(wp), intent(in), optional :: small_guess
   character(*), intent(in), optional :: logfile
   real(wp), intent(in), optional :: relative_tol
+  logical, intent(out), optional :: found ! with it present, a missing bracket is returned instead of fatal
 
   real(wp) :: a, b, c, d, e, fa, fb, fc, p, q, r, s, xm, tol1, x0
   integer  :: iter
@@ -40,6 +41,7 @@ subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value, f, small
   a = x0
   b = x0
   bracketed = .false.
+  if (present(found)) found = .true.
 
   ! ====================================================================
   ! PHASE 1: Adaptive geometric bracketing — scale outward until
@@ -76,7 +78,12 @@ subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value, f, small
     if (present(logfile)) then
       call write_bracket_log(logfile, x_guess, f, a, b, bracketed)
     end if
+    if (present(found)) found = bracketed
     if (.not. bracketed) then
+      if (present(found)) then
+        return_value = x0
+        return
+      end if
       if (present(logfile)) write(*,*) "check  ", logfile
       error stop "brent_core: failed to bracket root"
     end if
@@ -176,10 +183,11 @@ contains
 
 end subroutine brent_core
 
-subroutine find_omega_e(x_guess, re, rho_h, g_h, w_h, rho_p, g_p, tol, return_value, f)
+subroutine find_omega_e(x_guess, re, rho_h, g_h, w_h, rho_p, g_p, tol, return_value, f, found)
   implicit none
   real(wp), intent(in)  :: x_guess, re, rho_h, g_h, w_h, rho_p, g_p, tol
   real(wp), intent(out) :: return_value
+  logical, intent(out), optional :: found
   interface
     subroutine f(x, fx, re, rho_h, g_h, w_h, rho_p, g_p)
       import :: wp
@@ -189,7 +197,7 @@ subroutine find_omega_e(x_guess, re, rho_h, g_h, w_h, rho_p, g_p, tol, return_va
   end interface
 
   call brent_core(x_guess, 1.2_wp, 1.1_wp, tol, return_value, wrapped, &
-                  logfile="./Cont/diff_rotation.dat")
+                  logfile="./Cont/diff_rotation.dat", found=found)
 
 contains
   subroutine wrapped(x, fx)

@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-22 — LANDED (owner: "Land it"): the 1e-3 near-sphere Omega cutoff is removed; the crash was the fatal intermediate iterate, NOT the seed
+
+- Supersedes the two near-sphere entries below ("HELD", "finished its diagnosis"). The seed `sphere_mod.f90:71` is only
+  a trigger: corrected alone it passes 64/67 rows and warm starts still crash at axis 0.9999 (10 cases), so the owner
+  reopened the dropped patch's RNS handling. Seed left unchanged (known bug; correcting it needs re-pins).
+- Change (record `records/core/sphere_limit.md`): threshold deleted; an iterate without a real Omega or law root is
+  skipped as in public RNS, cannot end the iteration, and the solve then needs settled fields; uryu start, step and
+  root tolerance scale with equatorial speed below 0.1; the 1D shooter's copy of the cutoff and its inconsistent
+  spherical start fixed. The 2000-iteration cap now exits 1.
+- [M] ctest 67/67, outputs identical to dev apart from timers and addresses. 144-model sweep: 130 identical, 5 gained,
+  0 lost, 1 moved by 1e-6 in Omega (uryu, v < 0.1). Near sphere: 0 of 146 cases fail; J/Omega vs independent TOV +
+  Hartle <= 1.6e-4 at 801 nodes. Shooting grid: 22 identical, 60 gained, 2 former crashes now stall with exit 0
+  (delta < 2e-5).
+- [M] Limits: verified to delta 1e-4. Omega there converges at first order in h (401 nodes: 0.2 % N1, 1.2 % MPA1); the
+  default stop adds <= 1.24e-3 in Omega. The axis-1 jump is untouched (alpha branch, O(h^2); M 7.425e-7 Msun and
+  F 1.35e-6 at 401).
+- The m = 0 neutral solver keeps its own |r_ratio-1| >= 1e-3 bound: without it the root at delta 1e-4 is wrong
+  (+9.0e-4 gap, about -2e-5 expected).
+- Found, not fixed: "Slow rot. I" is wrong (J/Omega exceeds it by 5-9 % at N1 2e15; `analysis_mod.f90`
+  `moment_inertia`); a stalled shoot exits 0 (`shoot_mod.f90`); some moderate-axis uryu models still fail to bracket.
+- Rollback: `git revert` of this commit. Owner to remove `GRASS.wt/sphere_limit` scratch and build trees.
+
 ## 2026-11-22 — Stage II DESIGN STOP: R2:59's edge closure is ill-conditioned at degree 2 (lane 201d327)
 
 - [M] Manufactured regular solutions on exact flat vacuum, production rows and stencils, 201 / 401 / 801 at 9 and

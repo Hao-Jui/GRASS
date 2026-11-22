@@ -96,15 +96,15 @@ contains
     real(wp), intent(in) :: r_e_new, gama_pole_h, rho_pole_h, gama_equator_h, rho_equator_h
     real(wp), intent(in) :: sphi_pole_h, sphi_equator_h, ww_equator_h
     real(wp) :: metric_diff, term_in_Omega_h
-    real(wp), parameter :: TOLERANCE_SPHERICAL = 1.0e-3_wp
     real(wp), parameter :: GUESS_FACTOR = 0.8_wp
     real(wp), parameter :: TOLERANCE_ROOT = 1.e-5_wp
     real(wp), parameter :: TOLERANCE_FMAX = 1.e-7_wp
     real(wp), parameter :: FMAX_INITIAL = 1.0e-2_wp
     real(wp), parameter :: FMAX_STEP = 1.e-2_wp
+    real(wp), parameter :: SPEED_LINEAR = 0.1_wp
     integer :: s, m
 
-    if (abs(r_ratio - 1.0_wp) < TOLERANCE_SPHERICAL) then
+    if (abs(r_ratio - 1.0_wp) < epsilon(r_ratio)) then
       Omega_c = 0.0_wp; Omega_e = 0.0_wp; Omg = 0.0_wp
       return
     end if
@@ -115,6 +115,9 @@ contains
       term_in_Omega_h = 1.0_wp - exp( re2_val * metric_diff )
       if (term_in_Omega_h >= 0.0_wp) then
         Omega_e = ww_equator_h + exp(re2_val * rho_equator_h) * sqrt(term_in_Omega_h)
+      else if (term_in_Omega_h < 0.0_wp) then
+        call skip_iterate_without_omega()
+        return
       else
         write(*,"('Solving for axis ratio: ', f12.5)") r_ratio
         write(*,"(10A15)") "gama_pole", "rho_pole", "gama_equator", "rho_equator", "sphi_pole", "sphi_equator"
@@ -134,13 +137,22 @@ contains
       end select
     end associate
   contains
+    ! As in RNS equil.c, an iterate without a real Omega is not fatal; rotation_solver checks the converged one.
+    subroutine skip_iterate_without_omega()
+      Omega_c = 0.0_wp; Omega_e = 0.0_wp; Omg = 0.0_wp; F_j = 0.0_wp
+    end subroutine skip_iterate_without_omega
     subroutine const_j_rotation(re2_val)
       real(wp), intent(in) :: re2_val
       real(wp) :: guess, term_omega_diff
+      logical :: found
 
       guess = Omega_e * GUESS_FACTOR
       call find_omega_e(guess, r_e_new, rho_equator_h, gama_equator_h, &
-                      ww_equator_h, rho_pole_h, gama_pole_h, TOLERANCE_ROOT, Omega_e, diff_rotation_const_j)
+                      ww_equator_h, rho_pole_h, gama_pole_h, TOLERANCE_ROOT, Omega_e, diff_rotation_const_j, found)
+      if (.not. found) then
+        call skip_iterate_without_omega()
+        return
+      end if
 
       term_omega_diff = abs(Omega_e - ww_equator_h)
       term_in_Omega_h = term_omega_diff * exp(-2.0_wp * re2_val * rho_equator_h)
@@ -163,18 +175,27 @@ contains
     subroutine uryu_rotation(re2_val)
       real(wp), intent(in) :: re2_val
       real(wp) :: diff_Fmax, guess, Fa, omg_max_h, exp_term_eq, mum, e2rr
+      real(wp) :: rotation_scale, root_tolerance
       integer :: s_lo, s_hi, s_peak
       integer, parameter :: DELTA_PEAK = 3
+      logical :: found
 
       if (.not. allocated(omg_mu_0_saved)) allocate(omg_mu_0_saved(SDIV), source=0.0_wp)
       exp_term_eq = exp(2.0_wp * re2_val * rho_equator_h)
 
       diff_Fmax = 1.0_wp
-      Fmax_h = FMAX_INITIAL
+      ! Omega and F are linear in the equatorial speed as it tends to zero, so their start, step and tolerance follow it.
+      rotation_scale = min(1.0_wp, sqrt(term_in_Omega_h) / SPEED_LINEAR)
+      root_tolerance = TOLERANCE_ROOT * rotation_scale
+      Fmax_h = FMAX_INITIAL * rotation_scale
       do while(abs(diff_Fmax) > TOLERANCE_FMAX)
         guess = Omega_e
         call find_omega_e(guess, r_e_new, rho_equator_h, gama_equator_h, ww_equator_h, &
-                        rho_pole_h, gama_pole_h, TOLERANCE_ROOT, Fa, diff_rotation_uryu)
+                        rho_pole_h, gama_pole_h, root_tolerance, Fa, diff_rotation_uryu, found)
+        if (.not. found) then
+          call skip_iterate_without_omega()
+          return
+        end if
         Omega_e = Fa
         F_equator_h = (Omega_e - ww_equator_h) / ( exp_term_eq - (Omega_e - ww_equator_h)**2 )
         if ( F_equator_h < 0.0_wp ) stop "negative F_equator_h; L120 in uryu"
@@ -191,7 +212,7 @@ contains
                       rsm_loc => rho(s,1), wwsm_loc => ww(s,1))
               guess = o_prev
               ctx_exp2re2rho = exp(2.0_wp * re2_val * rsm_loc)
-              call zbrent_rot(guess, r_e_new, rsm_loc, wwsm_loc, sg, mum, TOLERANCE_ROOT, o, rotation_law_uryu)
+              call zbrent_rot(guess, r_e_new, rsm_loc, wwsm_loc, sg, mum, root_tolerance, o, rotation_law_uryu)
               if (o > omg_max_h) then
                 omg_max_h = o
                 s_peak = s
@@ -211,7 +232,7 @@ contains
                       rsm_loc => rho(s,1), wwsm_loc => ww(s,1))
               guess = o
               ctx_exp2re2rho = exp(2.0_wp * re2_val * rsm_loc)
-              call zbrent_rot(guess, r_e_new, rsm_loc, wwsm_loc, sg, mum, TOLERANCE_ROOT, o, rotation_law_uryu)
+              call zbrent_rot(guess, r_e_new, rsm_loc, wwsm_loc, sg, mum, root_tolerance, o, rotation_law_uryu)
               if (o > omg_max_h) then
                 omg_max_h = o
                 s_peak = s
@@ -221,7 +242,7 @@ contains
           s_peak_prev = s_peak
         end if
         diff_Fmax = ( lambda1 - omg_max_h / Omega_c )
-        Fmax_h = Fmax_h - diff_Fmax * FMAX_STEP
+        Fmax_h = Fmax_h - diff_Fmax * FMAX_STEP * rotation_scale
       end do
 
       Omg(1,:) = Omega_c
@@ -233,7 +254,7 @@ contains
                     rsm_loc => rho(s,m), wwsm_loc => ww(s,m), o => omg(s,m))
             guess = Omg(s-1,m)
             ctx_exp2re2rho = exp(2.0_wp * re2_val * rsm_loc)
-            call zbrent_rot(guess, r_e_new, rsm_loc, wwsm_loc, sg, mum_loc, TOLERANCE_ROOT, o, rotation_law_uryu)
+            call zbrent_rot(guess, r_e_new, rsm_loc, wwsm_loc, sg, mum_loc, root_tolerance, o, rotation_law_uryu)
             F_j(s,m) = (o - wwsm_loc) * sg**2 * (1.0_wp - mum_loc**2) &
                   / (ctx_exp2re2rho * (1.0_wp - sg)**2 - (o - wwsm_loc)**2 * sg**2 * (1.0_wp - mum_loc**2))
           end associate

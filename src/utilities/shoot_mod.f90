@@ -326,8 +326,9 @@ contains
       call commit_state_1d(solver_state_1d, x1d, F1d)
 
     case (SHOOT_FIX2_RP)
-      call evaluate_solution_rp(r_ratio, h_center, F_rp, rho0, ee)
       call to_solver_coord_rp(r_ratio, x_rp)
+      if (r_ratio >= 1._wp) call from_solver_coord_rp(x_rp, r_ratio) ! residual and coordinate belong to one model
+      call evaluate_solution_rp(r_ratio, h_center, F_rp, rho0, ee)
       er = abs(F_rp)
       if (solver_state_rp%has_jacobian .and. er > prev_er_rp) &
         call reset_newton_state_1d(solver_state_rp)

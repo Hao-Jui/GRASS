@@ -1,0 +1,119 @@
+# The sphere limit of the rotating equilibrium and the removal of the near-sphere Omega cutoff
+
+_2026-11-22. Diagnosis (detached `bcead47`), then the owner-approved fix landed in the commit that adds this file.
+Data of the diagnosis: [sphere_limit.tsv](sphere_limit.tsv). Every run was single-threaded unless stated. Fixture
+unless stated: N1 K100, e_c = 2e15 g/cm^3, uniform rotation, 401 x 41 Legendre, delta = 1 - rp/re. "Strict" = radius
+and field change 1e-12; "default" = radius change 1e-7._
+
+## What was wrong
+
+1. **The crash.** `update_angular_velocity` (`src/theory/spin_updates_mod.f90`) ended the run whenever an
+   *intermediate* iterate had no real Omega (1 - exp(re^2 dPhi) < 0), or the differential law had no root on it.
+   Public RNS v2.0 `equil.c` sets Omega = 0 for such an iterate and continues
+   (https://github.com/cgca/rns/blob/main/source/rns.v2.0/equil.c, read through a fetch summary).
+2. **The cutoff** `TOLERANCE_SPHERICAL = 1e-3` entered GRASS in `2c41960` (2025-11-27); it is not from RNS, which tests
+   exact equality. It hid that crash for delta < 1e-3 by returning a nonrotating star labelled with the requested axis
+   ratio (at 9.99e-4: M -3.2e-4 to -3.6e-4, R_circ +3e-4, R_e +6e-4 to +8e-4 relative, Omega 0). It did not protect:
+   MPA1 1.9e15 stopped at 1.001e-3, and warm starts from axis 0.65-0.75 stopped at every delta from 1e-3 to 5e-2 tested.
+3. **Uryu near the sphere.** FMAX_INITIAL, FMAX_STEP and TOLERANCE_ROOT are absolute while F and Omega vanish linearly
+   with the equatorial speed. A lower start and step alone, or a tighter root alone, left failures; both cure them.
+4. **A trigger, not the cause:** `src/core/sphere_mod.f90:71` seeds alpha = (lambda - nu)/2; RNS seeds
+   (gama - rho)/2 = lambda. The error moves r_e by 2.6 % on the first iteration and makes one iterate overshoot from
+   a cold start. Correcting it alone is NOT a fix, and it is NOT landed (see "Rejected").
+
+## The change
+
+| File | Change |
+|---|---|
+| `spin_updates_mod.f90` | Threshold deleted; the remaining test is the exact-sphere predicate of the other five branches. An iterate without Omega or without a law root is skipped as in RNS. The uryu start, step and root tolerance scale with min(1, v/0.1), v = sqrt(1 - exp(re^2 dPhi)). |
+| `rotation_solver_mod.f90` | A skipped iterate cannot end the iteration; a solve that skipped one also needs settled fields (the existing neutral field test). Without this, a warm start returned Omega 8 % and M 1.5e-3 off. No solution by the 2000-iteration cap is `error stop`, with the former diagnostics. |
+| `brent_mod.f90` | Optional `found` on `brent_core` and `find_omega_e`; absent, behaviour is unchanged. |
+| `shoot_solver_1d_r_ratio_mod.f90` | The shooter's copy of the cutoff (`min(rr, 1 - 1e-3)`) removed; a spherical start still maps to 0.999. |
+| `shoot_mod.f90` | 1D shooting from a sphere evaluates its residual at the same model as its coordinate. |
+
+Function added: `skip_iterate_without_omega` (internal). Search: every assignment `Omega_e = 0` and every `r_ratio`
+test in `src/`. Nearest body: the exact-sphere branch two screens above, which cannot serve because it must not clear
+F_j (that would change the printed Fmax of spherical models).
+
+Two copies of "1e-3" stay on purpose. The m = 0 rotating neutral solver keeps its own admissibility bound
+(`axisymmetric_neutral_mod.f90:136-137`): with it removed the root at delta 1e-4 lands +9.0e-4 from the radial root,
+where linear scaling of the delta 1e-2 gap (-1.97e-3) gives -2e-5. `RR_MAX` in the shooter only places the
+finite-difference probe.
+
+## Regressions
+
+- [M] Full ctest, 67 rows: dev `e3db8b1` 67/67, this change 67/67 (`f8ab145` has the same src and tests). Every output
+  file and every log line identical except the wall-time column (row 47), backtrace addresses (row 28) and one stale
+  probe file copied in rows 1-24, which those rows do not write.
+- [M] Sweep outside the old window (144 models: N1 and MPA1, three laws, delta 1.001e-3 to 0.4): 130 bitwise
+  identical, 5 dev failures now converge, 0 lost, 8 fail in both, 1 moved (uryu at delta 1e-2, v < 0.1: M unchanged
+  at 1.60e-5 from strict, Omega 2.01e-4 -> 2.00e-4).
+- [M] Shooting grid (84 cases: 1D and 2D, starts 1 / 0.95 / 0.7, chi 0.002-0.5): 22 dev successes identical, 60
+  failures now converge, 0 crashes left, 2 former crashes (2D from 0.7, chi 0.002 and 0.004, delta < 2e-5) stall at
+  9.2e-4 and 2.9e-5 and leave through the existing stall exit (status 0).
+
+## Near-sphere verification
+
+| Check | Result |
+|---|---|
+| [M] Cold and warm starts, delta 2e-3 to 1e-4, 26 models (N1, MPA1; 101-1601 nodes; uniform, const_j, uryu) and 8 warm seeds | 0 of 146 fail |
+| [M] Default against strict, cold, 26 models | delta 9.99e-4: M <= 1.03e-5, Omega <= 1.11e-4; delta 1e-4: M <= 1.17e-5, Omega <= 1.24e-3 |
+| [M] Default against strict, warm, delta 1e-4, 8 seeds | M <= 6.8e-7, Omega <= 3.0e-5 |
+| [M] Cold against warm at strict tolerance | equal to the printed digits for uniform and const_j; uryu warm does not reach 1e-12 |
+| [M] J/Omega at delta -> 0 against an independent TOV + Hartle RK4 integration, 801 nodes, e_c 5e14 / 1.2e15 / 2e15 / 2.8e15 | +1.60e-4 / +1.17e-4 / +9.3e-5 / +7.9e-5 |
+| [M] Continuity at the old edge, strict, Omega/sqrt(delta) at 1.001e-3 and 9.99e-4 | N1 1.725175 / 1.725176, MPA1 1.486291 / 1.486287, const_j 0.564171 / 0.564170, uryu 0.650821 / 0.650820 |
+| [M] OneModel path at 1e-4: GR three laws, MDIV 41 and 61, scalar-tensor (B, mphi) = (30, 0.2), (12, 0.01) | all converge, nonzero Omega and J |
+| [M] Threads 1 / 2 / 4 (uryu, 1e-4); Debug `-fcheck=all` (four near-sphere cases) | bitwise; no runtime error |
+| [M] delta 2.2e-16, prolate, NaN, rp/re 0.5 / 0.2 / 0 | exit 1 |
+
+## Limits
+
+- Omega at delta = 1e-4 converges at first order in h, because the pole surface lies within a cell of a node:
+  Omega/sqrt(delta) at 201 / 401 / 801 / 1601 is 1.727875 / 1.725163 / 1.723375 / 1.722371 (N1) and
+  1.465854 / 1.485247 / 1.494714 / 1.499381 (MPA1 0.8e15). Linear extrapolation puts 401 nodes 0.2 % (N1) and
+  1.2 % (MPA1) from the limit.
+- Verified down to delta = 1e-4. Below about 1e-5 the O(h^2) alpha defect below dominates Omega.
+- The Hamiltonian L2 diagnostic is large near the sphere, on dev outside the old window as well: scalar-tensor
+  B 12 at delta 1.001e-3 gives 2.24e3 on both binaries, 6.3e3 at 1e-4, while M, J and phi_0 are smooth.
+- The default r_e-only stop can still end early on solves that skip no iterate; in the sweep dev itself is up to
+  3e-3 in M from strict (N1 2.8e15, delta 0.4).
+
+## Rejected
+
+- **Seed correction (`sphere_mod.f90:71`) alone.** [M] Strict fixed points unchanged (<= 7e-12), but default stopping
+  points move: 64/67 rows (`test_static_tide_refined` 1.93e-10 against a 1e-10 pin, `test_nonradial_block` Im,
+  `test_gr_uryu` GH M4 2.22e-4 against 1e-4); worst sweep error 3.0e-3 -> 4.8e-3 in M; warm starts still crash (10
+  cases). Reopen only with approval to re-pin, together with the stopping criterion.
+- **Threshold replaced without the settled-field condition.** [M] The 8 % warm-start Omega error above.
+- **Subtracting a spherical reference's alpha defect** (for the jump below): [M] F jump 1.346e-6 -> 2.9e-9, but no
+  accuracy gain (M, M_b, J errors 2-3 % larger), one sphere solve per h_c, `m0_tangent` fails, rotating pins move.
+
+## The axis-1 jump (not changed by this commit)
+
+- Axis 1 sets alpha = (gama - rho)/2 (`rotation_solver_mod.f90`, `impose_rigid_rotation`); every other axis integrates
+  `update_alpha_potential`, and the solved spherical fields satisfy isotropy only to O(h^2). Algebraic alpha removes
+  99.5 % of the jump; a surface-on-node singularity (equal jump at 400 / 401 / 402 nodes) and the conditioning of the
+  square root (expm1 form equal) are refuted.
+- [M] M jump at 101 / 201 / 401 / 801 / 1601 / 3201 nodes: 1.174e-5 / 2.960e-6 / 7.425e-7 / 1.853e-7 / 4.634e-8 /
+  1.158e-8 Msun. Dirac F: 1.346e-6 and 1.458e-6 at refinement 1 and 2, erratic at 4; 1 % of F's own error at 401.
+- The stage-I continuity ladder 0.998 / 0.995 / 0.99 crosses the kink at delta = 0.01/refinement where the surface
+  passes a node, so its intercept does not measure the jump alone (1.115e-5 at refinement 2 with the jump removed).
+- Whether the Green split or the surface kink supplies the isotropy error is not separated.
+
+## Found, not fixed
+
+- "Slow rot. I" (`analysis_mod.f90`, `moment_inertia`) is wrong: at N1 2e15 J/Omega exceeds it by 5.4 % (1601 nodes)
+  to 8.7 % (101), and J/Omega agrees with the independent integration to 1e-4. Cause not investigated.
+- `shoot_mod.f90`, stall branch: accepts any stalled shoot with exit status 0 (seen at error 11.3 on dev).
+- uryu at some moderate axis ratios fails before and after (for example MPA1 0.8e15 at delta 0.1).
+
+## Not verified
+
+Realistic SR tables, other uryu exponents, MDIV above 61, MODE_REGRID, the sequence tasks, the F jump on realistic
+equations of state. No Wolfram script was run: no new identity is used.
+
+## Resources and procedure
+
+[M] Peak RSS 2.03 GB (`test_qnm_block_sweep`), builds 0.58 GB at `-j 2`. Diagnosis runs between 01:23 and 02:06 on
+2026-11-22 did not hold the suite lock (timings void); every run of the landing held it. Scratch drivers and logs:
+`GRASS.wt/sphere_limit/scratch*`, untracked, left for the owner to remove.

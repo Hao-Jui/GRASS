@@ -28,7 +28,8 @@ contains
     real(wp), intent(in)  :: rr
     real(wp), intent(out) :: x
     real(wp) :: rc
-    rc = max(1.e-3_wp, min(rr, 1._wp - 1.e-3_wp))
+    ! A spherical start has no finite logit, so it starts from 0.999; rotating models are not clamped from above.
+    rc = max(1.e-3_wp, merge(rr, 1._wp - 1.e-3_wp, rr < 1._wp))
     x  = log(rc / (1._wp - rc))
   end subroutine to_solver_coord_rp
 
