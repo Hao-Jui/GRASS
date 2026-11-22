@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: "Fund symbol checks"): identities D1-D4 for the ten-row stage II (Codex sol xhigh)
+
+- Brief `~/.celephais/briefs/brief_rotdirac_d10_wolfram_sol_20261122.md`, worktree `GRASS.wt/rd_wolfram` at bec9849,
+  sections D1-D4 in `wolfram/egal_rotating_dirac.wl`; acceptance turn read-only, the dispatcher runs every section.
+- D1 frozen symbol determinant and kernel; D2 W5 and axial witnesses; D3 subsidiary system for (K, W) with conserved
+  matter, including its full 4 x 4 symbol; D4 the same forced by a weak-Euler defect. Flat radial orders 8/4/14/6 and
+  static exponents ride in D1. A false claim is a result, not a stop.
+- Not funded: complex-scaled exterior, flux, canonical energy, l = 0 auxiliary variant, any numerics. Stage II
+  implementation stays paused; this is the reopening step only.
+
 ## 2026-11-22 — External stage-II proposal (D10 + exterior complex scaling) read; nothing run, stage II stays paused
 
 - Proposal (owner's paste, not in the repo): drop the auxiliaries u, W and the first-order rows; subtract the gauge
