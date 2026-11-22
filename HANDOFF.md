@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: "Fund probe"): scratch degree-2 star probe of the ten-row stage II (Opus)
+
+- Brief `~/.celephais/briefs/brief_d10_probe_opus_20261122.md`; lane works in `GRASS.wt/rd_stage2/build-test/d10_probe/`
+  (a176a78 untouched, no src edit, no commit). Acceptance turn read-only.
+- Test: the five A1 truncation cases (N1, Omega = 0, 9 and 19 r_e, own and fixed equilibrium, 201 / 401 / 801) with
+  the degree-2 block replaced by the seven-field ten-row system; flat manufactured ladder first; wrong-sign W control.
+- Registered bar: complex degree-2 response order >= 1.5 on all four ladders (A1: 0.30 / 0.88 / 0.84 / -1.62), judge
+  unchanged. Miss -> FAIL, no second closure. Reported only: Re / Im orders, rcond, alternating sums, |K|, |dH|.
+- Why degree 2 for a quasi-radial solver: the monopole cannot radiate (D1: k_r^8/6, lambda-free); the damping of a
+  rotating quasi-radial mode is carried by its degree-2 content, the block where R2 and A1 failed at Omega = 0.
+- Not funded: complex-scaled exterior, rotation, production code. Stage II implementation stays paused.
+
 ## 2026-11-22 — Test exports kept out of the production SACRA folder (owner "Yes, fix it", landed on local dev by "Land it"); not pushed
 
 - Test libraries compiled the production folder of `spin_integration_mod.f90:677`, so test solves with output on replaced
