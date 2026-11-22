@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched (owner: "Fund trial-jet fix"): analytic IL trial jets and node counts, then the realistic-EOS IL baseline
+
+- Codex sol high, brief `~/.celephais/briefs/brief_il_trial_jets_sol_20261121.md`, worktree `GRASS.wt/il_trials`.
+  S0 reproduce the external analysis's trial-error table and 201 node-flip reading; S1 analytic trial jets and
+  quadrature trials for m >= 2 reusing the displacement pattern, node counts on the quadrature sample (m = 0 bitwise);
+  S2 survey completeness at 101 / 201 with a frozen 1601 donor and IL accuracy before/after; S3 MPA1_SR and SLy_SRq IL
+  f-mode vs OscillationTub (frozen 1601 donor, 201 / 401 / 801).
+- Decision it feeds: whether IL qualifies for the refinement knob (survey complete at 201) and how much the Gamma < 2
+  surface singularity limits realistic-EOS IL before any surface package is designed.
+
 ## 2026-11-21 — External IL accuracy analysis reviewed: one verified code defect (FD-differentiated trials), one valid warning, two items superseded
 
 - VERIFIED in code: the IL route differentiates its trials numerically and interpolates them, unlike the displacement
