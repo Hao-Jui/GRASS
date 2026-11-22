@@ -1,0 +1,37 @@
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+STUDY_INPUT eos SDIV MDIV n_mu axis Omega_e r_e Mb: neutral_N1_K100  201   41    8  1.0000  0.000000000000E+00  2.564978401079E-01  1.781519481299E+00
+STUDY_CLOCK setup  20 setup pre-form                    1      0.3009  3.0088E-01
+STUDY_CLOCK setup  21 setup vacuum terms                1      1.2306  1.2306E+00
+STUDY_CLOCK setup  22 setup grid nodes                  1      0.2891  2.8914E-01
+STUDY_CLOCK setup  23 setup surface points              1      0.1734  1.7341E-01
+STUDY_CLOCK setup  24 setup quadrature nodes            1      0.3901  3.9007E-01
+STUDY_CLOCK setup  25 setup prepare_surface_pts         1      0.0027  2.7340E-03
+STUDY_SYMMETRY omega  1.2000E+00  |S-S^T|, |S-S^H|, |D-D^T|, |D-D^H|, |Im D| (rel. Frobenius)  3.864E-02  3.864E-02  3.034E-02  3.034E-02  7.954E-20
+STUDY_SYMMETRY omega  1.6615E+00  |S-S^T|, |S-S^H|, |D-D^T|, |D-D^H|, |Im D| (rel. Frobenius)  3.897E-02  3.897E-02  3.055E-02  3.055E-02  1.109E-19
+STUDY_SYMMETRY omega  3.5000E+00  |S-S^T|, |S-S^H|, |D-D^T|, |D-D^H|, |Im D| (rel. Frobenius)  4.148E-02  4.148E-02  3.216E-02  3.216E-02  2.459E-19
+STUDY_SYMMETRY omega  7.0000E+00  |S-S^T|, |S-S^H|, |D-D^T|, |D-D^H|, |Im D| (rel. Frobenius)  5.447E-02  5.553E-02  3.981E-02  3.981E-02  6.088E-19
+STUDY_SYMMETRY omega  1.0500E+01  |S-S^T|, |S-S^H|, |D-D^T|, |D-D^H|, |Im D| (rel. Frobenius)  9.194E-02  1.093E-01  5.655E-02  5.655E-02  1.297E-18
+STUDY_CLOCK end   1 eval admission+form              10      3.2833  3.2833E-01
+STUDY_CLOCK end   2 eval admission                   10      0.0159  1.5915E-03
+STUDY_CLOCK end   3 form node blocks+rhs              5      0.0276  5.5260E-03
+STUDY_CLOCK end   4 form surface rows                 5      0.0156  3.1134E-03
+STUDY_CLOCK end   5 form assemble                     5      0.9894  1.9788E-01
+STUDY_CLOCK end   6 solve scale+copy                  5      0.0854  1.7079E-02
+STUDY_CLOCK end   7 solve factor                      5      1.6589  3.3178E-01
+STUDY_CLOCK end   9 solve apply                       5      0.2799  5.5975E-02
+STUDY_CLOCK end  11 form jets U                       5      0.0784  1.5672E-02
+STUDY_CLOCK end  13 form projection                  10      0.0651  6.5082E-03
+STUDY_CLOCK end  17 factor zgemm                    315      0.2274  7.2191E-04
+STUDY_CLOCK end  18 factor zgetrf                   320      0.4102  1.2819E-03
+STUDY_CLOCK end  19 factor zgetrs                   320      1.0211  3.1908E-03

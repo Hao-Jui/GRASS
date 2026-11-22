@@ -1,0 +1,3 @@
+BENCH tridiagonal 3-node blocks: factor s    0.1602  residual   2.78E-15
+BENCH banded 1-node blocks:     factor s    0.1146  residual   2.78E-15  solution gap   2.45E-15
+BENCH ratio tridiagonal/banded   1.398

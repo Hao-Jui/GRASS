@@ -1,0 +1,6 @@
+&potential_qnm
+ SDIV=401, MDIV=41, equation_of_state='MPA1_SR', neutral_equilibrium_tol=1e-12, background_energy=1.0e15,
+ baryon_mass_goal=2.0, n_mu=8, j_max=8, k_max=1, residual_bar=1e-8, m_mode=2,
+ reference_omega=(0.0,0.0), reference_mass=0.0, reference_radius=0.0,
+ surrogate=2, survey_band=0.3,11.5, survey_axis=0.88
+/

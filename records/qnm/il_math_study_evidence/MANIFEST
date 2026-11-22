@@ -1,0 +1,17 @@
+IL math study evidence (records/qnm/il_math_study.md, _2.md), base b0487f1. All tooling here is disposable.
+instrument.py, study_clock_mod.f90   timer insertion into a scratch copy of the tree (never applied to the worktree)
+il_study.f90                         driver: taylor | reflect | symmetry | nested | jet5
+block_kernel_bench.f90, .log         3-node tridiagonal vs 1-node banded block LU on a random operator
+*.nml                                inputs (potential_qnm for the harness, il_study_input for the driver)
+*.roots                              survey roots fed to the taylor mode (Re, Im per line; m = -2 roots as -conj)
+n1_sphere_survey.log, .time          N1 sphere survey, 9 Hermite samples, stage clocks (section 1.1)
+n1_sphere_h13_survey.log             the same with 13 samples (section 2.2)
+mpa1_axis088_survey.log, .time       MPA1 axis 0.88 both signs, 9 samples, stage clocks (sections 1.1, 2.2)
+mpa1_axis088_survey_trace.log        repeat with the Hermite fit trace (training residual 1.2754e-5)
+mpa1_axis088_h13_survey.log          13 samples
+n1_sphere_root.log, .time            seeded root with stage clocks (section 1.2; first assembly carries the fill count)
+taylor_*.log, .time                  Taylor pencil and root checks (sections 2.3, 2.5)
+reflect_201_axis*.log                reflection identity at Omega = 0 and its failure with rotation (section 2.1)
+symmetry_201_sphere.log, .time       symmetry defects of S and D (section 3)
+nested_201_*.log                     sub-pencil identity (section 2.7)
+assemble_*.log, fill_*.log, jet5_*.log   assembly split, block fill, mixed-jet skip (section 2.4)

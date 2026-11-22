@@ -1,0 +1,128 @@
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   41    8   8   1  mode root
+PQNM_BACKGROUND M, areal R (code):   6.535879271532E-02  3.260269759993E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:  -1.4856E-05 -2.0924E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   2.3958E-05
+STUDY_JET5 node i, j, max |jet 5|/max |block|   198    1  5.328E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   198    2  4.667E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   198    3  3.572E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   198    4  2.364E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   198    5  1.310E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   198    6  5.644E-10
+STUDY_JET5 node i, j, max |jet 5|/max |block|   198    7  2.233E-10
+STUDY_JET5 node i, j, max |jet 5|/max |block|   198    8  4.515E-11
+STUDY_JET5 node i, j, max |jet 5|/max |block|   199    1  4.167E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   199    2  3.651E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   199    3  2.795E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   199    4  1.850E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   199    5  1.026E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   199    6  4.422E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   199    7  1.750E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   199    8  3.539E-10
+STUDY_JET5 node i, j, max |jet 5|/max |block|   200    1  1.580E-07
+STUDY_JET5 node i, j, max |jet 5|/max |block|   200    2  1.384E-07
+STUDY_JET5 node i, j, max |jet 5|/max |block|   200    3  1.060E-07
+STUDY_JET5 node i, j, max |jet 5|/max |block|   200    4  7.020E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   200    5  3.895E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   200    6  1.679E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   200    7  6.649E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   200    8  1.345E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   201    1  1.289E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   201    2  1.129E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   201    3  8.651E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   201    4  5.730E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   201    5  3.181E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   201    6  1.372E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   201    7  5.434E-10
+STUDY_JET5 node i, j, max |jet 5|/max |block|   201    8  1.099E-10
+STUDY_JET5 node i, j, max |jet 5|/max |block|   202    1  2.010E-07
+STUDY_JET5 node i, j, max |jet 5|/max |block|   202    2  1.761E-07
+STUDY_JET5 node i, j, max |jet 5|/max |block|   202    3  1.350E-07
+STUDY_JET5 node i, j, max |jet 5|/max |block|   202    4  8.946E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   202    5  4.969E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   202    6  2.144E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   202    7  8.495E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   202    8  1.719E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   203    1  1.696E-07
+STUDY_JET5 node i, j, max |jet 5|/max |block|   203    2  1.487E-07
+STUDY_JET5 node i, j, max |jet 5|/max |block|   203    3  1.140E-07
+STUDY_JET5 node i, j, max |jet 5|/max |block|   203    4  7.557E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   203    5  4.199E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   203    6  1.812E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   203    7  7.184E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   203    8  1.454E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   204    1  1.252E-07
+STUDY_JET5 node i, j, max |jet 5|/max |block|   204    2  1.098E-07
+STUDY_JET5 node i, j, max |jet 5|/max |block|   204    3  8.424E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   204    4  5.588E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   204    5  3.107E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   204    6  1.341E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   204    7  5.318E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   204    8  1.076E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   205    1  5.240E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   205    2  4.597E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   205    3  3.527E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   205    4  2.341E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   205    5  1.302E-08
+STUDY_JET5 node i, j, max |jet 5|/max |block|   205    6  5.624E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   205    7  2.230E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   205    8  4.515E-10
+STUDY_JET5 node i, j, max |jet 5|/max |block|   206    1  9.135E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   206    2  8.015E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   206    3  6.153E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   206    4  4.085E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   206    5  2.273E-09
+STUDY_JET5 node i, j, max |jet 5|/max |block|   206    6  9.822E-10
+STUDY_JET5 node i, j, max |jet 5|/max |block|   206    7  3.896E-10
+STUDY_JET5 node i, j, max |jet 5|/max |block|   206    8  7.889E-11
+STUDY_FILL nnz diagonal, lower, upper, stored, max upper row nnz   4611226   2239250   2238639    23220641  177
+STUDY_FILL above 1e-13 of the block diagonal max: diagonal, lower, upper, max upper row; max |jet 5 block|/max |block| last node    938309     74994     75090   27  3.273E-19
+STUDY_JET5 nodes above 1e-14, largest ratio among the others     72  7.395E-15
+PQNM_SOLVER driver newton  wall s    11.1549  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    1.6615261911495E+00   8.1929542149361E-04  iterations   3  status  0
+PQNM_ROOT last step, spread   1.632E-14  1.151E-10  |mu|   1.073E-13  isolation |mu2/mu1|   8.385E+13  admission margin   3.075E-01
+PQNM_RESIDUAL reduced   5.220E-17  band   5.441E-13  rcond   5.819E-07
+PQNM_CLASSIFY Lorenz ratio   6.128E-04  interior Delta p/H ratio   1.460E-01  TT ratio   7.321E-01
+PQNM_COEFFICIENTS |c|   1.00E+00  1.27E-01  3.86E-02  1.24E-02  4.26E-03  1.49E-03  5.33E-04  1.91E-04  7.94E-05  5.87E-15  2.03E-15  8.24E-16  2.21E-16  1.84E-16  1.54E-16  1.14E-16  1.66E-16  1.02E-16
+PQNM_COST cpu s (setup and solves):      15.4
+PQNM_F1 |Re d omega|/|omega|, |Im d omega|/|Im omega|:   4.7800E-05  5.6400E-05  bars (Re incl. allowance, Im):   1.0240E-03  1.0000E-01
+PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+PQNM_POLE rcond at omega (1-1e-3), omega, omega (1+1e-3):   5.820E-07  5.819E-07  5.818E-07
+STUDY_CLOCK end   1 eval admission+form               7     14.5037  2.0720E+00
+STUDY_CLOCK end   2 eval admission                    7      0.0381  5.4393E-03
+STUDY_CLOCK end   3 form node blocks+rhs              7      0.0596  8.5100E-03
+STUDY_CLOCK end   4 form surface rows                 7      0.0201  2.8663E-03
+STUDY_CLOCK end   5 form assemble                     7      6.8619  9.8028E-01
+STUDY_CLOCK end   6 solve scale+copy                  7      0.2837  4.0533E-02
+STUDY_CLOCK end   7 solve factor                      7      4.4214  6.3163E-01
+STUDY_CLOCK end   8 solve rcond                       4      1.2194  3.0485E-01
+STUDY_CLOCK end   9 solve apply                      10      0.8690  8.6900E-02
+STUDY_CLOCK end  10 solve residual                    1      0.0636  6.3594E-02
+STUDY_CLOCK end  11 form jets U                       7      0.2038  2.9119E-02
+STUDY_CLOCK end  13 form projection                   7      0.1553  2.2187E-02
+STUDY_CLOCK end  14 finish (zggev etc)                7      0.1644  2.3490E-02
+STUDY_CLOCK end  15 form dU (rhs+solve+jets)          3      0.3977  1.3256E-01
+STUDY_CLOCK end  17 factor zgemm                    910      0.6187  6.7990E-04
+STUDY_CLOCK end  18 factor zgetrf                   917      0.9707  1.0586E-03
+STUDY_CLOCK end  19 factor zgetrs                   917      2.8315  3.0878E-03
+STUDY_CLOCK end  20 setup pre-form                    1      0.3145  3.1454E-01
+STUDY_CLOCK end  21 setup vacuum terms                1      2.4334  2.4334E+00
+STUDY_CLOCK end  22 setup grid nodes                  1      0.5653  5.6525E-01
+STUDY_CLOCK end  23 setup surface points              1      0.1715  1.7147E-01
+STUDY_CLOCK end  24 setup quadrature nodes            1      0.7695  7.6949E-01
+STUDY_CLOCK end  25 setup prepare_surface_pts         1      0.0030  3.0110E-03
+STUDY_CLOCK end  33 assemble allocate+zero            7      0.1804  2.5777E-02
+STUDY_CLOCK end  34 assemble jet-map loop             7      1.8124  2.5892E-01
+STUDY_CLOCK end  35 assemble row scale                7      0.2636  3.7662E-02
+STUDY_CLOCK end  36 rcond block solves               28      1.2171  4.3466E-02
+  potential_qnm: 5 passed, 0 failed

@@ -1,0 +1,43 @@
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+STUDY_INPUT eos SDIV MDIV n_mu axis Omega_e r_e Mb: neutral_N1_K100  201   41    8  0.9900  1.724321714934E-01  2.575913001981E-01  1.787936140811E+00
+STUDY_CLOCK setup  20 setup pre-form                    1      0.2998  2.9984E-01
+STUDY_CLOCK setup  21 setup vacuum terms                1      1.2376  1.2376E+00
+STUDY_CLOCK setup  22 setup grid nodes                  1      0.4598  4.5983E-01
+STUDY_CLOCK setup  23 setup surface points              1      0.2792  2.7919E-01
+STUDY_CLOCK setup  24 setup quadrature nodes            1      0.6061  6.0608E-01
+STUDY_CLOCK setup  25 setup prepare_surface_pts         1      0.0019  1.8770E-03
+STUDY_REFLECT Omega_e, omega  1.7243E-01  1.2000E+00  gaps: -conj(S_m(-conj w)) vs S_m(w); S_-m(w) vs S_m(w); S_-m(w) vs -conj(S_m(-conj w))  8.410E-01  8.410E-01  4.818E-16
+STUDY_REFLECT Omega_e, omega  1.7243E-01  1.6615E+00  gaps: -conj(S_m(-conj w)) vs S_m(w); S_-m(w) vs S_m(w); S_-m(w) vs -conj(S_m(-conj w))  5.430E-01  5.430E-01  2.763E-16
+STUDY_REFLECT Omega_e, omega  1.7243E-01  3.5000E+00  gaps: -conj(S_m(-conj w)) vs S_m(w); S_-m(w) vs S_m(w); S_-m(w) vs -conj(S_m(-conj w))  2.483E-01  2.483E-01  3.947E-16
+STUDY_REFLECT Omega_e, omega  1.7243E-01  7.0000E+00  gaps: -conj(S_m(-conj w)) vs S_m(w); S_-m(w) vs S_m(w); S_-m(w) vs -conj(S_m(-conj w))  1.750E-01  1.750E-01  4.902E-15
+STUDY_REFLECT Omega_e, omega  1.7243E-01  1.0500E+01  gaps: -conj(S_m(-conj w)) vs S_m(w); S_-m(w) vs S_m(w); S_-m(w) vs -conj(S_m(-conj w))  1.998E-01  1.998E-01  7.010E-15
+STUDY_CLOCK end   1 eval admission+form              15     10.1381  6.7588E-01
+STUDY_CLOCK end   2 eval admission                   15      0.0447  2.9786E-03
+STUDY_CLOCK end   3 form node blocks+rhs             15      0.0721  4.8089E-03
+STUDY_CLOCK end   4 form surface rows                15      0.0535  3.5683E-03
+STUDY_CLOCK end   5 form assemble                    15      3.0910  2.0607E-01
+STUDY_CLOCK end   6 solve scale+copy                 15      0.2677  1.7848E-02
+STUDY_CLOCK end   7 solve factor                     15      5.2147  3.4764E-01
+STUDY_CLOCK end   9 solve apply                      15      0.8262  5.5083E-02
+STUDY_CLOCK end  11 form jets U                      15      0.2075  1.3831E-02
+STUDY_CLOCK end  13 form projection                  15      0.1577  1.0511E-02
+STUDY_CLOCK end  17 factor zgemm                    945      0.7178  7.5960E-04
+STUDY_CLOCK end  18 factor zgetrf                   960      1.2505  1.3026E-03
+STUDY_CLOCK end  19 factor zgetrs                   960      3.2458  3.3811E-03
+STUDY_CLOCK end  20 setup pre-form                    1      0.3050  3.0498E-01
+STUDY_CLOCK end  21 setup vacuum terms                1      1.2206  1.2206E+00
+STUDY_CLOCK end  22 setup grid nodes                  1      0.4606  4.6056E-01
+STUDY_CLOCK end  23 setup surface points              1      0.2807  2.8069E-01
+STUDY_CLOCK end  24 setup quadrature nodes            1      0.6088  6.0877E-01
+STUDY_CLOCK end  25 setup prepare_surface_pts         1      0.0019  1.8790E-03

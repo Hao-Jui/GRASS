@@ -1,0 +1,318 @@
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+  
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       15.15000       11.97676        2.00289        0.05581
+    |         2       15.28484       12.05254        2.00416        0.06074
+    |         3        8.84564       12.05254        2.00416        0.06074
+Error:    1.620949E-01     Iterations:     8     Elapsed Time [s]:    0.035
+Error:    1.303745E-02     Iterations:    17     Elapsed Time [s]:    0.030
+Error:    3.117843E-04     Iterations:    12     Elapsed Time [s]:    0.024
+Error:    4.861270E-06     Iterations:    12     Elapsed Time [s]:    0.026
+  
+ Off-loading data ...   took     0.064139 [s]
+  
+converged rho0, ee:   4.675244808E+38   8.662242905E-01
+  ====================================
+               Converged              
+     Central rho =   7.830701240E+14  g/cm^3   5.815012561E-04
+  Central energy =   8.662242905E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.033878131  Hz
+        ADM Mass =       1.763096273 M_o
+   Baryonic Mass =       2.000009280 M_o ( binding =  -2.369130072E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721872858
+             T/W =       0.000000000
+         Coord R =       9.230816858  km
+         Areal R =      12.017528914  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =   5.447159709E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =   3.117791512E-06
+    GH M2 spread =   1.149887847E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.559313467E-08
+     GH asym M/M =   9.999227976E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.500022571E-01
+       GH B2/M^4 =  -2.837643215E-17
+     GH nu20/M^3 =  -4.832428379E-15
+     GH nu40/M^5 =  -2.681227720E-10
+  GH omega30/M^4 =   0.000000000E+00
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+  
+ In code unit:
+   h_c   2.846357467E-01   r_e   2.515446794E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   1.000000  relative Mb error   4.5547E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   41    8   8   1  mode survey
+PQNM_BACKGROUND M, areal R (code):   7.094471370148E-02  3.274840591424E-01  r_e   2.5154E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662242905342641E+14   2.000009109318731E+00   1.763096137093640E+00   1.201752858120732E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846357467466173E-01   1.848033914645860E+03
+Error:    2.031623E-02     Iterations:    27     Elapsed Time [s]:    0.060
+Error:    2.266965E-04     Iterations:    12     Elapsed Time [s]:    0.026
+Error:    5.652906E-06     Iterations:    11     Elapsed Time [s]:    0.026
+  
+ Off-loading data ...   took     0.070457 [s]
+  
+converged rho0, ee:   4.611820811E+38   8.521586576E-01
+  ====================================
+               Converged              
+     Central rho =   7.724470575E+14  g/cm^3   5.736126566E-04
+  Central energy =   8.521586576E+14    g/cm^3
+     Axial ratio =   9.600000000E-01
+   Central Omega =     417.673645349  Hz
+   Equator Omega =     417.673645349  Hz
+    Kepler Omega =    1786.621092684  Hz
+        ADM Mass =       1.767429523 M_o
+   Baryonic Mass =       1.999989225 M_o ( binding =  -2.325597013E-01 )
+   Ang. Momentum =       0.668512380   ( chi = 0.2140 )
+     Slow rot. I =       9.188554716
+             T/W =       0.012534445
+         Coord R =       9.405559122  km
+         Areal R =      12.217411677  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -1.692739313E-01
+       GH S3/M^4 =  -6.768555109E-02
+       GH M4/M^5 =   6.302141966E-02
+    GH M2 spread =   5.695025473E-06
+    GH S3 spread =   4.548334187E-06
+    GH M4 spread =   4.242671583E-06
+     GH asym M/M =   9.999994897E-01
+   GH asym J/M^2 =   2.140185329E-01
+       GH B0/M^2 =  -2.445696811E-01
+       GH B2/M^4 =   2.034390280E-02
+     GH nu20/M^3 =   1.620338499E-01
+     GH nu40/M^5 =  -5.908116222E-02
+  GH omega30/M^4 =  -4.326428586E-02
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+  
+ In code unit:
+   h_c   2.767837388E-01   r_e   2.563064992E-01   Fmax   0.000000000E+00   Omega_e   8.233431106E-02
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.960000  relative Mb error  -5.2809E-06  bar   1.0000E-05  pass  1
+Error:    2.208184E-02     Iterations:    25     Elapsed Time [s]:    0.053
+Error:    3.560905E-04     Iterations:    12     Elapsed Time [s]:    0.027
+Error:    3.844324E-06     Iterations:    12     Elapsed Time [s]:    0.027
+  
+ Off-loading data ...   took     0.084875 [s]
+  
+converged rho0, ee:   4.545262025E+38   8.375155734E-01
+  ====================================
+               Converged              
+     Central rho =   7.612989359E+14  g/cm^3   5.653341558E-04
+  Central energy =   8.375155734E+14    g/cm^3
+     Axial ratio =   9.200000000E-01
+   Central Omega =     583.422346058  Hz
+   Equator Omega =     583.422346058  Hz
+    Kepler Omega =    1745.471596215  Hz
+        ADM Mass =       1.772004799 M_o
+   Baryonic Mass =       1.999992710 M_o ( binding =  -2.279879106E-01 )
+   Ang. Momentum =       0.962995295   ( chi = 0.3067 )
+     Slow rot. I =       9.707954100
+             T/W =       0.025417896
+         Coord R =       9.597756966  km
+         Areal R =      12.434935306  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -3.443700980E-01
+       GH S3/M^4 =  -1.977131521E-01
+       GH M4/M^5 =   2.633998474E-01
+    GH M2 spread =   1.024691287E-05
+    GH S3 spread =   1.239894931E-05
+    GH M4 spread =   1.455595770E-05
+     GH asym M/M =   1.000000980E+00
+   GH asym J/M^2 =   3.067063867E-01
+       GH B0/M^2 =  -2.388830968E-01
+       GH B2/M^4 =   4.030239387E-02
+     GH nu20/M^3 =   3.295468923E-01
+     GH nu40/M^5 =  -2.469556506E-01
+  GH omega30/M^4 =  -1.263531272E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+  
+ In code unit:
+   h_c   2.686180710E-01   r_e   2.615439929E-01   Fmax   0.000000000E+00   Omega_e   1.173578037E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.920000  relative Mb error  -3.5717E-06  bar   1.0000E-05  pass  1
+Error:    2.400308E-02     Iterations:    25     Elapsed Time [s]:    0.060
+Error:    2.974606E-04     Iterations:    13     Elapsed Time [s]:    0.032
+Error:    8.548928E-08     Iterations:    11     Elapsed Time [s]:    0.029
+  
+ Off-loading data ...   took     0.080309 [s]
+  
+converged rho0, ee:   4.475552104E+38   8.223062478E-01
+  ====================================
+               Converged              
+     Central rho =   7.496230219E+14  g/cm^3   5.566637207E-04
+  Central energy =   8.223062478E+14    g/cm^3
+     Axial ratio =   8.800000000E-01
+   Central Omega =     704.726258360  Hz
+   Equator Omega =     704.726258360  Hz
+    Kepler Omega =    1705.365378578  Hz
+        ADM Mass =       1.776774770 M_o
+   Baryonic Mass =       2.000000685 M_o ( binding =  -2.232259144E-01 )
+   Ang. Momentum =       1.201700066   ( chi = 0.3807 )
+     Slow rot. I =      10.289761656
+             T/W =       0.038641659
+         Coord R =       9.809771275  km
+         Areal R =      12.672515372  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -5.261049038E-01
+       GH S3/M^4 =  -3.756587112E-01
+       GH M4/M^5 =   6.154914191E-01
+    GH M2 spread =   1.478821658E-05
+    GH S3 spread =   2.268208923E-05
+    GH M4 spread =   3.118749133E-05
+     GH asym M/M =   1.000003502E+00
+   GH asym J/M^2 =   3.806813781E-01
+       GH B0/M^2 =  -2.329448980E-01
+       GH B2/M^4 =   5.985598659E-02
+     GH nu20/M^3 =   5.033623536E-01
+     GH nu40/M^5 =  -5.768987853E-01
+  GH omega30/M^4 =  -2.400499788E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+  
+ In code unit:
+   h_c   2.601525293E-01   r_e   2.673214958E-01   Fmax   0.000000000E+00   Omega_e   1.448900294E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.880000  relative Mb error   4.3418E-07  bar   1.0000E-05  pass  1
+PQNM_EQUILIBRIUM axis   0.8800  Omega_e   5.42006630E-01  Omega_e/Omega_K   4.1324E-01  T/|W|   3.8642E-02  M, areal R (code)   7.149513014E-02  3.453328083E-01  r_e   2.673215E-01
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223062477768216E+14   2.000000868359883E+00   1.776774916557096E+00   1.267251573770800E+01   7.047262268375891E+02   4.132406172556264E-01   3.864165567767317E-02   2.601525292892009E-01   1.705365342636812E+03
+STUDY_HERMITE  13  1.5957E-08  1.5716E+12
+STUDY_CERT  1   6.2606455048963223E+00   1.4022812362785972E-06  -3.1317095753798901E-08  -1.5402525218884593E-08   4.4397534193015790E-10
+STUDY_CERT  2   6.2606455073890892E+00   1.4035109247319436E-06   1.3265555128729927E-11  -1.7577098734889659E-11   2.8013975919703668E-13
+STUDY_CERT  1   8.1951801122110020E+00   1.2221635727961080E-05  -8.2935874348682640E-09  -1.2081465107160094E-08   1.5052577591565889E-10
+STUDY_CERT  2   8.1951801129104194E+00   1.2222651871996003E-05  -5.3426592607630907E-13  -1.3653427300641283E-13   5.6642717537087133E-15
+STUDY_CERT  1   3.6944629653386172E+00   4.6281825170640569E-06   2.4010026110228444E-08   1.1466253153505022E-09   5.4907462475293632E-10
+STUDY_CERT  2   3.6944629633121631E+00   4.6280906415984373E-06   6.6459550039524293E-13  -6.9337877829993691E-13   2.1939066755740287E-14
+STUDY_CERT  1   9.8554624252908916E+00  -3.5728890952856115E-06   8.5896968469833689E-13  -2.2172458188892170E-13   8.3789720976410599E-15
+STUDY_CERT  1   1.0115147235533104E+01  -6.5089262907107622E-06   1.6786636792739462E-10   1.1475454366021534E-09   1.0594805318760274E-11
+STUDY_CERT  1   1.2832838001269951E+00   1.0640160953237432E-07  -5.4443478315603078E-11   6.7435935670457029E-11   2.4734025440525159E-12
+STUDY_HERMITE  22  2.4806E-10  9.4657E+11
+STUDY_CERT  1   5.9418910566983705E+00   7.8067162598380967E-06   6.2999600351085669E-13   1.2752341036663015E-12   1.8099613967140990E-14
+STUDY_CERT  1   6.2606455073890892E+00   1.4035109247319436E-06   1.3265555128729927E-11  -1.7577098734889659E-11   2.8013976905204373E-13
+STUDY_CERT  1   7.7872241776397582E+00  -1.0334327296761027E-06  -3.0477608544601721E-11  -5.1888476332260364E-11   5.8495838051978939E-13
+STUDY_CERT  1   8.1951801129104194E+00   1.2222651871996003E-05  -5.3426592607630907E-13  -1.3653427300641283E-13   5.6642717788234381E-15
+STUDY_CERT  1   4.3015011307543114E+00   3.1890181137817820E-06  -6.0691781675477862E-13  -6.0321423876039812E-13   9.9895513930758102E-15
+STUDY_CERT  1   3.6944629633121631E+00   4.6280906415984373E-06   6.6459550039524293E-13  -6.9337877829993691E-13   2.1939066447863302E-14
+STUDY_CERT  1   9.8554624252908916E+00  -3.5728890952856115E-06   8.5896968469833689E-13  -2.2172458188892170E-13   8.3789721076903369E-15
+STUDY_CERT  1   1.0115147235533104E+01  -6.5089262907107622E-06   1.6786636792739462E-10   1.1475454366021534E-09   1.0594805316979773E-11
+STUDY_CERT  1   1.2832838001269951E+00   1.0640160953237432E-07  -5.4443478315603078E-11   6.7435935670457029E-11   2.4734025456941269E-12
+STUDY_CERT  1   5.2716929795100043E-01   4.4203771808407927E-06  -2.1167558189504657E-11   3.1409912831320786E-11   2.3158486152563783E-12
+STUDY_HERMITE  13  3.2432E-10  1.0914E+11
+STUDY_CERT  1   7.9011240725537499E+00   8.7500535246334484E-06  -9.3674562118613992E-12   7.1861359577194521E-11   6.9644562734531485E-13
+STUDY_CERT  1   6.3489083594588918E+00   5.4507474969461050E-06   5.7932678201186634E-10  -5.4790235794113940E-10   6.4624949340817059E-12
+STUDY_CERT  1   8.2278833202874662E+00   8.9760379172048104E-06  -5.4149076461040099E-10   7.8507585053420623E-10   8.6870613766516458E-12
+STUDY_CERT  1   9.7767643292441644E+00   2.2161557554919111E-05   2.4874872689770421E-11   1.4870250879134995E-11   2.2121678545594200E-13
+STUDY_CERT  1   3.1260088844208571E+00   7.2432068824298833E-06   2.5823257160189132E-10  -6.5040022295747271E-10   9.2987661220729800E-12
+STUDY_HERMITE  18  5.5505E-12  5.0862E+13
+STUDY_CERT  1   7.9011240725537499E+00   8.7500535246334484E-06  -9.3674562118613992E-12   7.1861359577194521E-11   6.9644562746136621E-13
+STUDY_CERT  1   8.2278833202874662E+00   8.9760379172048104E-06  -5.4149076461040099E-10   7.8507585053420623E-10   8.6870613791101526E-12
+STUDY_CERT  1   6.3489083594588918E+00   5.4507474969461050E-06   5.7932678201186634E-10  -5.4790235794113940E-10   6.4624949419644746E-12
+STUDY_CERT  1   5.5715628580021015E+00   8.2468453357228668E-05   1.8231125673446615E-11   1.9780280566544284E-12   2.5445946175037338E-13
+STUDY_CERT  1   9.7767643292441644E+00   2.2161557554919111E-05   2.4874872689770421E-11   1.4870250879134995E-11   2.2121678597798162E-13
+STUDY_CERT  1   1.0146140419202222E+01   4.2919131975878699E-05   1.4198423776884416E-13   6.2935245598562102E-13   5.0612604012532409E-15
+STUDY_CERT  1   3.1260088844208571E+00   7.2432068824298833E-06   2.5823257160189132E-10  -6.5040022295747271E-10   9.2987661203024031E-12
+STUDY_CERT  1   1.9642275192851371E+00   5.3993300483074318E-03   5.8055749248566544E-06  -2.9712820326323240E-05   9.7258290961030053E-07
+STUDY_CERT  2   1.9642271707790278E+00   5.4012083721161463E-03   1.6307800777407549E-08   1.5228613062665680E-08   7.1680057211682653E-10
+STUDY_CERT  3   1.9642271697408951E+00   5.4012074209880898E-03  -1.4571654394171627E-11   3.7444108061572868E-12   4.8332779543998882E-13
+PQNM_SURVEY_HULL status, poles, clearance edges    0  -1.940052171386054E+00  -2.279743468899041E-01  -1.954959355302448E+00  -2.130671629735105E-01
+PQNM_SURVEY_POLE_REFUSAL status, LU     6    0
+PQNM_SURVEY_REFLECTION status, calls, LU, pencil and Gram gaps, setup wall     0    4    4   8.189582727912442E-16   0.000000000000000E+00   5.135287000000000E+00
+PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin    2   3.000000000000000E-01   1.150000000000000E+01    0   10    0    0   4.63075E-02
+PQNM_SURVEY_TRIAL selected orders, Gram condition, setups    8   1   8.83656E+02   1
+PQNM_SURVEY_SETUP wall s     5.136347
+PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU     13    13     0    26     0
+PQNM_SURVEY_WALL s    53.690039
+PQNM_SURVEY_FALLBACK 
+PQNM_SURVEY_LOEWNER    9.4656713995508E+11   2.4806149889759E-10   1.4626584854472E-07
+PQNM_SURVEY_ROOT    2   5.271692979510004E-01   4.420377180840793E-06   0   0   2.31585E-12   1.00000E-10
+PQNM_SURVEY_ROOT    2   1.283283800126995E+00   1.064016095323743E-07   0   1   2.47340E-12   1.00000E-10
+PQNM_SURVEY_ROOT    2   3.694462963312163E+00   4.628090641598437E-06   1   1   2.19391E-14   1.00000E-10
+PQNM_SURVEY_ROOT    2   4.301501130754311E+00   3.189018113781782E-06   0   2   9.98955E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   5.941891056698370E+00   7.806716259838097E-06   1   1   1.80996E-14   1.00000E-10
+PQNM_SURVEY_ROOT    2   6.260645507389089E+00   1.403510924731944E-06   2   2   2.80140E-13   1.00000E-10
+PQNM_SURVEY_ROOT    2   7.787224177639758E+00  -1.033432729676103E-06   1   4   5.84958E-13   1.00000E-10
+PQNM_SURVEY_ROOT    2   8.195180112910419E+00   1.222265187199600E-05   2   3   5.66427E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   9.855462425290892E+00  -3.572889095285612E-06   2   5   8.37897E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   1.011514723553310E+01  -6.508926290710762E-06   3   4   1.05948E-11   1.00000E-10
+PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin   -2   1.954959355302448E+00   1.150000000000000E+01    0    8    0    0   5.59461E-02
+PQNM_SURVEY_TRIAL selected orders, Gram condition, setups    8   1   8.83656E+02   0
+PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU     13    10     0    23     0
+PQNM_SURVEY_WALL s    44.095666
+PQNM_SURVEY_FALLBACK 
+PQNM_SURVEY_LOEWNER    5.0862321539137E+13   5.5504577757342E-12   2.1698371844469E-08
+PQNM_SURVEY_ROOT   -2   1.964227169740895E+00   5.401207420988090E-03   0   0   4.83328E-13   1.00000E-10
+PQNM_SURVEY_ROOT   -2   3.126008884420857E+00   7.243206882429883E-06   0   1   9.29877E-12   1.00000E-10
+PQNM_SURVEY_ROOT   -2   5.571562858002101E+00   8.246845335722867E-05   1   1   2.54459E-13   1.00000E-10
+PQNM_SURVEY_ROOT   -2   6.348908359458892E+00   5.450747496946105E-06   0   2   6.46249E-12   1.00000E-10
+PQNM_SURVEY_ROOT   -2   7.901124072553750E+00   8.750053524633448E-06   1   2   6.96446E-13   1.00000E-10
+PQNM_SURVEY_ROOT   -2   8.227883320287466E+00   8.976037917204810E-06   2   2   8.68706E-12   1.00000E-10
+PQNM_SURVEY_ROOT   -2   9.776764329244164E+00   2.216155755491911E-05   1   4   2.21217E-13   1.00000E-10
+PQNM_SURVEY_ROOT   -2   1.014614041920222E+01   4.291913197587870E-05   2   3   5.06126E-15   1.00000E-10
+STUDY_CLOCK end   1 eval admission+form            1377     94.8688  6.8895E-02
+STUDY_CLOCK end   2 eval admission                 1377      0.3380  2.4547E-04
+STUDY_CLOCK end   3 form node blocks+rhs             53      0.6008  1.1336E-02
+STUDY_CLOCK end   4 form surface rows                53      0.4162  7.8532E-03
+STUDY_CLOCK end   5 form assemble                    53     18.4807  3.4869E-01
+STUDY_CLOCK end   6 solve scale+copy                 53      1.9592  3.6966E-02
+STUDY_CLOCK end   7 solve factor                     53     35.6231  6.7213E-01
+STUDY_CLOCK end   8 solve rcond                      23      8.5506  3.7177E-01
+STUDY_CLOCK end   9 solve apply                     151     13.5923  9.0015E-02
+STUDY_CLOCK end  11 form jets U                      53      2.0411  3.8511E-02
+STUDY_CLOCK end  13 form projection                1377      5.1346  3.7288E-03
+STUDY_CLOCK end  14 finish (zggev etc)                4      0.0005  1.1275E-04
+STUDY_CLOCK end  15 form dU (rhs+solve+jets)         49      7.6985  1.5711E-01
+STUDY_CLOCK end  16 form d2U (rhs+solve+jets)        49      7.9991  1.6325E-01
+STUDY_CLOCK end  17 factor zgemm                   6890      4.9786  7.2258E-04
+STUDY_CLOCK end  18 factor zgetrf                  6943      7.7993  1.1233E-03
+STUDY_CLOCK end  19 factor zgetrs                  6943     22.8415  3.2899E-03
+STUDY_CLOCK end  20 setup pre-form                    2      0.2115  1.0577E-01
+STUDY_CLOCK end  21 setup vacuum terms                2      5.0014  2.5007E+00
+STUDY_CLOCK end  22 setup grid nodes                  2      1.8573  9.2863E-01
+STUDY_CLOCK end  23 setup surface points              2      0.7401  3.7004E-01
+STUDY_CLOCK end  24 setup quadrature nodes            2      2.4404  1.2202E+00
+STUDY_CLOCK end  25 setup prepare_surface_pts         2      0.0075  3.7480E-03
+STUDY_CLOCK end  27 survey cowling split           1324      2.6341  1.9895E-03
+STUDY_CLOCK end  30 survey hermite models             4      5.2832  1.3208E+00
+STUDY_CLOCK end  31 survey certify                   29     46.7260  1.6112E+00
+  potential_qnm: 4 passed, 0 failed
