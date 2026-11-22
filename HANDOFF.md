@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: "Fund Fable"): independent mathematical optimisation study of the IL QNM solver (Fable, read-only research)
+
+- Brief `~/.celephais/briefs/brief_il_math_study_fable_20261122.md`; worktree `GRASS.wt/il_math_study`, detached at
+  b0487f1. Deliverable `records/qnm/il_math_study.md` + `records/qnm/il_math_study_evidence/`: present cost map,
+  ranked proposals (derivation, correctness conditions, saving against measured end-to-end wall, decisive test),
+  each claim labelled proven / measured / projected / hypothesis.
+- Scope: no production edit, no relaxed accuracy, no dropped modes; landed and refuted IL items listed in the brief
+  so they are not re-derived. Budget about 6 h wall, 4 CPU-h. No result yet.
+
 ## 2026-11-22 — Dispatched (owner: "Fund outer design"): outer treatment for the ten-row stage II (Opus, design only)
 
 - Brief `~/.celephais/briefs/brief_d10_outer_design_opus_20261122.md`, worktree `GRASS.wt/d10_outer` (detached at
