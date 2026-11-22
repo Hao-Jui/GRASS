@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-21 — Design note (unmeasured): regular Jacobi basis for the centre domain of the rho / gama / omega Green solves
+
+- Owner proposal: Jacobi radial basis with built-in centre regularity plus analytic Green moments instead of plain
+  Chebyshev-Lobatto. Assessment: worth it for the CENTRE domain only. A multipole-l source regular at r = 0 has the
+  form r^l g(r^2); expanding g in P_n^(a, l+1/2)(2 r^2/R*^2 - 1) makes the kernel weight r'^(2l+2) dr' the Jacobi weight,
+  so inner and outer moments are closed-form indefinite integrals (banded maps between Jacobi families), parity halves
+  the degree, and the outer integrand r'^(1-l) S needs no division by r^(l-1), which plain Chebyshev needs for
+  l up to 20 (LMAX = 10). The Bessel (massive-scalar) kernel is not power-law and gets no closed form.
+- Limits: the basis is in r, not s (own centre-domain map); exterior and the surface shell still need their own bases
+  and, when rotating, a surface-fitted map; the audit's centre-split Chebyshev fits already reach 1.7e-8 (SLy) /
+  3.4e-13 (N1) interior at 40 points, so the gain over Chebyshev is conditioning at high l and about 2x fewer points,
+  not SDIV < 100 by itself. The R5 fine fields carry the centre Green artefact, so they cannot rank the bases.
+- Reopen when: the Green-split probe gives artefact-free fine fields; then one disposable fit (Jacobi vs Chebyshev,
+  centre domain, l = 0..20, held-out error vs N) decides the centre basis of any multi-domain prototype.
 ## 2026-11-21 — Dispatched: fourth-order cumulative Green split, scratch probe (owner: "fund a scratch probe of a fourth-order cumulative Green split")
 
 - Lane: Codex sol xhigh, brief `~/.celephais/briefs/brief_green_split_probe_sol_20261121.md`, detached worktree
