@@ -7,6 +7,7 @@
    W5: 25 min / 6 GiB / 1440 s.
    R1-R4: 15 min / 4 GiB / 780 s.
    R5: 30 min / 6 GiB / 1500 s.
+   R6-R7: 15 min / 4 GiB / 780 s.
    W5 v1: the witness reduction left Abs[kth]^2 - kth^2 unresolved for real kth.
    W8 v1: a newline without explicit multiplication dropped the quadrupole tensor from its assignment.
    W10 v1: Simplify left the positive norm unproved, and the wrong-weight control depended on it.
@@ -15,8 +16,8 @@ $HistoryLength = 0;
 ClearAll["Global`*"];
 identity = Last[$ScriptCommandLine];
 If[! MemberQ[{"W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10",
-    "R1", "R2", "R3", "R4", "R5"}, identity],
-  Print["USAGE: egal_rotating_dirac.wl W1|W2|W3|W4|W5|W6|W7|W8|W9|W10|R1|R2|R3|R4|R5"]; Exit[2]];
+    "R1", "R2", "R3", "R4", "R5", "R6", "R7"}, identity],
+  Print["USAGE: egal_rotating_dirac.wl W1|W2|W3|W4|W5|W6|W7|W8|W9|W10|R1|R2|R3|R4|R5|R6|R7"]; Exit[2]];
 
 (* Shared stage-I tensors for records/qnm/qnm_rotating_dirac_design.md:19-28,96.
    Import the existing six-field geometry bodies without executing their driver.
@@ -1823,7 +1824,165 @@ rdSections = <|
       {"CONTROL_R5_incoming_reverses_flux", rdZero[Total[signedFlux]] && nonzeroFlux},
       {"CONTROL_R5_double_cycle_average", ! rdZero[(2 fluxDensity - First[signedFlux]) /. unitAmplitude]},
       {"CONTROL_R5_oscillatory_ADM_charges_and_decaying_gauge", physicalChargeControl}}],
-    1500, (Print["R5 internal time limit"]; Exit[124])]]
+    1500, (Print["R5 internal time limit"]; Exit[124])]],
+
+  "R6" -> HoldComplete[TimeConstrained[
+
+    (* Use dual seed coordinates with identity overlap for the eigenvalue
+       problem. In these coordinates a = y^T S x, b = y^T S X_c,
+       c = Y_c^T S x, C = Y_c^T S X_c. For overlap y^T H x = n, divide
+       the seed left row by n, and normalize the complementary duals
+       against H in the same way. Eliminating the complement gives
+       F(mu,w) = a - mu - b (C - mu I)^(-1) c. Thus with R = C^(-1),
+       q = b R c and n_c = b R^2 c, F = a - q - mu (1 + n_c) + O(mu^2 b c).
+       The slope is -F_w/F_mu, with -F_mu = 1 + b (C - mu I)^(-2) c.
+       At fixed mu = 0, q' = b' R c + b R c' - b R C' R c. In the
+       diagonal stage-I complement the convention is gap_k = mu_k - mu_0.
+       With unnormalized left vectors the kth term of q is
+       (y^T Delta x_k)(y_k^T Delta x)/(n n_k gap_k), n_k = y_k^T H x_k.
+       It contributes +q/a' to the step difference, with a' = y^T S' x/n.
+       Use the full C in q. *)
+    schurEigenvalue = (seedValue - couplingOrder^2 mixing)/(1 + couplingOrder^2 overlapChange);
+    schurSlope = (seedSlope - mixingSlope)/(1 + couplingOrder^2 overlapChange);
+    frozenStep = -seedValue/seedSlope;
+    stepDifference = -schurEigenvalue/schurSlope - frozenStep;
+    generalOrders = {seedValue -> couplingOrder diagonalFeedback,
+      mixingSlope -> couplingOrder crossSlope + couplingOrder^2 innerSlope};
+    generalDifference = Normal[Series[stepDifference /. generalOrders, {couplingOrder, 0, 2}]];
+    generalCheck = rdZero[generalDifference -
+      couplingOrder^2 (mixing/seedSlope - diagonalFeedback crossSlope/seedSlope^2)];
+
+    (* K X = M X diag(nu), M = G + M_beta, Y^T M X = I. Therefore
+       Y^T S_I X = diag(nu - w^2), and Y^T S_I' X = -2 w I.
+       Check both in a real basis with a nonidentity inertia and rescaled
+       trial vectors. This is the eigenvalue convention in these seed
+       coordinates, with M as the overlap in the original coordinates. *)
+    stageIRight = {{1, 2}, {3, 1}};
+    stageIInertia = {{2, 1}, {1, 3}};
+    stageILeft = Inverse[stageIInertia.stageIRight];
+    stageISpectrum = DiagonalMatrix[{seedFrequency^2, otherFrequency^2}];
+    stageIStiffness = stageIInertia.stageIRight.stageISpectrum.Inverse[stageIRight];
+    stageIPencil = stageIStiffness - frequency^2 stageIInertia;
+    stageIBasisCheck = rdZero[{stageILeft.stageIInertia.stageIRight - IdentityMatrix[2],
+      stageILeft.stageIPencil.stageIRight - stageISpectrum + frequency^2 IdentityMatrix[2],
+      stageILeft.D[stageIPencil, frequency].stageIRight + 2 frequency IdentityMatrix[2]}];
+
+    (* couplingOrder = eps^2. Take bounded C^(-1), C', and a' with
+       nonzero limiting slope. Now b,c,b',c' are O(eps^2). Both q' and n_c are
+       O(eps^4), as are a and mu. Evaluating the resolvent at mu instead
+       of zero changes q and q' at O(eps^8). The slope changes at O(eps^4),
+       including the overlap change, and changes the Newton step at O(eps^8). *)
+    stageIOrders = {seedValue -> couplingOrder^2 diagonalFeedback,
+      mixingSlope -> couplingOrder^2 innerSlope};
+    stageIDifference = Normal[Series[stepDifference /. stageIOrders, {couplingOrder, 0, 3}]];
+    stageISlopeChange = Normal[Series[(schurSlope - seedSlope) /. stageIOrders, {couplingOrder, 0, 3}]];
+    stageISlopeEffect = Normal[Series[(-schurEigenvalue/schurSlope + schurEigenvalue/seedSlope) /.
+      stageIOrders, {couplingOrder, 0, 4}]];
+    stageIOrderCheck = rdZero[{stageIDifference - couplingOrder^2 mixing/seedSlope,
+      stageISlopeChange + couplingOrder^2 (innerSlope + seedSlope overlapChange),
+      stageISlopeEffect + couplingOrder^4 (diagonalFeedback - mixing) *
+        (innerSlope + seedSlope overlapChange)/seedSlope^2}];
+
+    (* Exact branches for the two symmetric radiating examples, with
+       offset = w - w0 in the first and an affine frequency coordinate
+       in the second. The square root is normalized at zero coupling.
+       The second example also tests the stage-I gaps and zero coupling. *)
+    exampleStageI = {{-offset, 0}, {0, 1}};
+    examplePencils = {
+      {{-offset + I eps, offset + eps}, {offset + eps, 1 + I eps}},
+      exampleStageI + {{I eps^4, eps^2}, {eps^2, I}},
+      exampleStageI + DiagonalMatrix[{I eps^4, I}]};
+    exampleResults = Table[
+      gap = pencil[[2, 2]] - pencil[[1, 1]];
+      exactEigenvalue = pencil[[1, 1]] +
+        gap (1 - Sqrt[1 + 4 pencil[[1, 2]] pencil[[2, 1]]/gap^2])/2;
+      exactSlope = D[exactEigenvalue, offset] /. offset -> 0;
+      exactStep = -(exactEigenvalue /. offset -> 0)/exactSlope;
+      projectedSlope = D[pencil[[1, 1]], offset] /. offset -> 0;
+      projectedStep = -(pencil[[1, 1]] /. offset -> 0)/projectedSlope;
+      {Normal[Series[exactStep - projectedStep, {eps, 0, 4}]],
+        Normal[Series[exactSlope - projectedSlope, {eps, 0, 4}]],
+        rdZero[(Det[pencil - exactEigenvalue IdentityMatrix[2]] /. offset -> 0)]},
+      {pencil, examplePencils}];
+    generalExampleCheck = rdZero[Normal[Series[exampleResults[[1, 1]], {eps, 0, 2}]] + (1 + 2 I) eps^2] &&
+      rdZero[Coefficient[exampleResults[[1, 2]], eps, 1] + 2] && exampleResults[[1, 3]];
+    complementCoefficient = Coefficient[exampleResults[[2, 1]], eps, 4];
+    fullComplement = examplePencils[[2, 2, 2]];
+    stageIGap = exampleStageI[[2, 2]] - (exampleStageI[[1, 1]] /. offset -> 0);
+    complementCheck = rdZero[{exampleResults[[2, 1]] + eps^4/fullComplement,
+      exampleResults[[2, 2]] - eps^4/fullComplement^2}] && exampleResults[[2, 3]];
+    Print["DETAIL R6 stage-I slope change O(eps^4), effect on Newton step O(eps^8)"];
+    Print["DETAIL R6 leading step differences ", InputForm[
+      {Coefficient[exampleResults[[1, 1]], eps, 2], complementCoefficient}]];
+    rdFinish["R6", {{"R6_schur_mixing_and_slope", generalCheck && generalExampleCheck},
+      {"R6_stage_I_basis_and_orders", stageIBasisCheck && stageIOrderCheck},
+      {"R6_full_complement_and_exact_slope", complementCheck},
+      {"CONTROL_R6_equate_steps_through_eps4",
+        ! rdZero[Re[complementCoefficient]] && ! rdZero[Im[complementCoefficient]]},
+      {"CONTROL_R6_stage_I_gap", rdZero[complementCoefficient + 1/fullComplement] &&
+        ! rdZero[complementCoefficient + 1/stageIGap]},
+      {"CONTROL_R6_zero_couplings", rdZero[exampleResults[[3, 1 ;; 2]]] && exampleResults[[3, 3]]}}],
+    780, (Print["R6 internal time limit"]; Exit[124])]],
+
+  "R7" -> HoldComplete[TimeConstrained[
+
+    (* spectral_hub_mod.f90:48-52,78-81 gives paired, equal weights on
+       (0,1) of total one. perturbation_grid_mod.f90:548-550 retains
+       the upper half and maps it to 0 < mu < 1 with Jacobian two.
+       surface_fitted_quadrature at :105-106 supplies 2 Pi from azimuth.
+       displacement_qnm_mod.f90:252-253,273-279 uses this volume in G.
+       The odd shift response uses the same weight in the projection
+       column at :475-476, summed in dirac_qnm_mod.f90:435-475,488-491. *)
+    mappedMu = 2 unitNode - 1;
+    halfRule = First[Solve[2 upperWeight == 1, upperWeight]];
+    halfWeight = D[mappedMu, unitNode] upperWeight /. halfRule;
+    hemisphereSolidAngle = Integrate[2 Pi, {mu, 0, 1}];
+    fullSolidAngle = Integrate[2 Pi, {mu, -1, 1}];
+    reflectionFactor = fullSolidAngle/hemisphereSolidAngle;
+    hemisphereCheck = rdZero[{mappedMu /. unitNode -> 1/2, (mappedMu /. unitNode -> 1) - 1,
+      mappedMu + (mappedMu /. unitNode -> 1 - unitNode), halfWeight - 1,
+      hemisphereSolidAngle halfWeight - 2 Pi, reflectionFactor - 2}];
+    testDisplacement = {testRadial, testPolar};
+    trialDisplacement = {trialRadial, trialPolar};
+    angularReflection = DiagonalMatrix[{1, -1}];
+    meridionalMetric = DiagonalMatrix[{radialMetric, polarMetric}];
+    gramWork = testDisplacement.meridionalMetric.trialDisplacement;
+    shiftWork = testDisplacement.{shiftRadial, shiftPolar} +
+      densityTest (shiftEnergy + angularMomentum shiftAngularVelocity) + angularMomentumTest shiftAngularVelocity;
+    reflectionCheck = rdZero[{gramWork -
+      (gramWork /. {testPolar -> -testPolar, trialPolar -> -trialPolar}),
+      shiftWork - (shiftWork /. {testPolar -> -testPolar, shiftPolar -> -shiftPolar}),
+      angularReflection.meridionalMetric.angularReflection - meridionalMetric}];
+
+    r2Reuse["W9_flux_energy_damping.wls", "screenPlus", "fluxCheck"];
+    r2Reuse["W9_flux_energy_damping.wls", "modalInertia", "energyCheck"];
+    r2Reuse["W9_flux_energy_damping.wls", "dampedEnvelope", "dampingSign"];
+    Print["DETAIL R7 W9 premise: the reduced conservative residual supplies the physical quadratic work. This identification remains open for the rotating pencil."];
+    (* In W9, gramNorm and shiftNorm are x^T G x and x^T M_beta x. Its
+       noetherEnergy is the hemisphere energy for peak real amplitude.
+       Reflect the even work integrand and even TT flux. northFluxIntegral
+       is the integral of W9's flux density over 0 < mu < 1. The azimuth
+       and reflection complete the Isaacson integral over the sphere. *)
+    fullEnergy = reflectionFactor noetherEnergy;
+    fullFlux = reflectionFactor hemisphereSolidAngle northFluxIntegral;
+    fullDamping = fullFlux/(2 fullEnergy);
+    hemisphereDamping = fullFlux/(omega0^2 modalInertia);
+    energyLoss = -D[fullEnergy Exp[dampedEnvelope], t] /. {t -> 0, shiftImaginary -> fullDamping};
+    fullEnergyCheck = energyCheck && rdZero[2 fullEnergy - 2 omega0^2 modalInertia];
+    fullBalanceCheck = fluxCheck && dampingSign && rdZero[{fullFlux - 4 Pi northFluxIntegral,
+      energyLoss - fullFlux, fullDamping - fullFlux/(2 omega0^2 modalInertia)}];
+    (* A constant flux density from the unit plus-polarization witness. *)
+    unitMode = {omega -> 1, omega0 -> 1, gramNorm -> 3/4, shiftNorm -> 1/4,
+      plusR -> 1, plusI -> 0, crossR -> 0, crossI -> 0};
+    unitDamping = {fullDamping, hemisphereDamping} /. northFluxIntegral -> fluxDensity;
+    factorControl = rdZero[hemisphereDamping - 2 fullDamping] &&
+      rdZero[(unitDamping /. unitMode) - {1/16, 1/8}] &&
+      ! rdZero[(Subtract @@ unitDamping) /. unitMode];
+    rdFinish["R7", {{"R7_hemisphere_gram_and_shift_weights", hemisphereCheck && reflectionCheck},
+      {"R7_full_sphere_work_normalization", fullEnergyCheck},
+      {"R7_full_sphere_isaacson_balance", fullBalanceCheck},
+      {"CONTROL_R7_use_factor_one", factorControl}}],
+    780, (Print["R7 internal time limit"]; Exit[124])]]
 |>;
 
 ReleaseHold[rdSections[identity]];
