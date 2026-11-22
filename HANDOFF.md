@@ -11,8 +11,8 @@
   so it stands (lane reading; finite-shell matching ranks 4/2/7/3 measured).
 - With R1-R5 passing, the identity prerequisite for L2 (stage II implementation) is met; L2 also needs L1 landed.
   Scripts committed in the worktree (`GRASS.wt/rd_wolfram` eef039a). The deferred egal collapse reopened (its
-  condition, the R2 identity batch, fired): Codex terra xhigh packaging lane, brief
-  `brief_rotdirac_egal_terra_20261122.md`, deliverable `wolfram/egal_rotating_dirac.wl`, checked by the dispatcher
+  condition, the R2 identity batch, fired): Codex sol high packaging lane (terra unavailable on this account), brief
+  `brief_rotdirac_egal_sol_20261122.md`, deliverable `wolfram/egal_rotating_dirac.wl`, checked by the dispatcher
   rerunning every section and diffing the check lines against the logs.
 
 ## 2026-11-22 — R2 stage-II identities, batch3 (dispatcher run): R2-R5 pass; R1 count check False (harness suspected)
