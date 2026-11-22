@@ -274,8 +274,8 @@ contains
             write(out_unit,"(A,I0,A,I0,A,I0,A)") '  trials (', modes%trials(1), ',', modes%trials(2), &
               '), ', modes%incomplete_windows, ' incomplete windows'
             do n = 1, size(modes%omega)
-              write(out_unit,"(6X,A,I0,A,I0,A,1X,A,ES18.9,A,ES18.9,A)") &
-                '(', modes%nodes(2,n), ',', modes%nodes(1,n), ')', &
+              write(out_unit,"(6X,A,I0,1X,A,I0,A,I0,A,1X,A,ES18.9,A,ES18.9,A)") &
+                'l=', modes%degrees(n), '(', modes%nodes(2,n), ',', modes%nodes(1,n), ')', &
                 'f =', real(modes%omega(n),wp)/quasiradial_omega_per_hz, &
                 ' Hz   Im =', aimag(modes%omega(n))/quasiradial_omega_per_hz, ' Hz'
             end do

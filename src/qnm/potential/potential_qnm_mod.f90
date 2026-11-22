@@ -102,7 +102,7 @@ module potential_qnm_mod
     integer :: trials(2) = -1, incomplete_windows = 0
     character(len=80) :: unavailable = 'survey has not run'
     complex(wp), allocatable :: omega(:)
-    integer, allocatable :: nodes(:,:)
+    integer, allocatable :: nodes(:,:), degrees(:)
   end type nonradial_mode_branch
 
   type potential_qnm_reflection_check
@@ -222,9 +222,11 @@ contains
     real(wp) :: bands(2,2)
     real(wp), allocatable :: frequency(:)
     character(len=80) :: unavailable
-    integer :: branch
+    type(potential_qnm_setup), allocatable :: selected
+    integer :: branch, n, root
 
-    call survey_potential_background(nonradial_azimuthal_orders(1), upper_edge, results, bands, work)
+    call survey_potential_background(nonradial_azimuthal_orders(1), upper_edge, results, bands, work, &
+      selected_setup=selected)
     unavailable = ''
     if (.not. ieee_is_finite(Omega_e)) then
       unavailable = 'non-finite Omega'
@@ -250,6 +252,14 @@ contains
         frequency = real(results(branch)%roots,wp)
         call survey_result_modes(results(branch), frequency, &
           frequency >= bands(1,branch) .and. frequency < bands(2,branch), modes(branch)%omega, modes(branch)%nodes)
+        allocate(modes(branch)%degrees(size(modes(branch)%omega)))
+        modes(branch)%degrees = -1
+        if (.not. allocated(selected)) cycle
+        do n = 1, size(modes(branch)%omega)
+          root = minloc(abs(results(branch)%roots-modes(branch)%omega(n)), dim=1)
+          modes(branch)%degrees(n) = dominant_trial_degree(selected, modes(branch)%trials, &
+            results(branch)%vectors(:,root))
+        end do
       case (NEUTRAL_BAD_INPUT)
         modes(branch)%unavailable = 'invalid IL survey band or frequency hull'
       case (NEUTRAL_DEGENERATE)
@@ -259,6 +269,25 @@ contains
       end select
     end do
   end subroutine survey_nonradial_background
+
+  ! l = |m|+2k of the trial family of largest Gram norm in an eigenvector: the degree itself without rotation,
+  ! the dominant one with rotation; -1 if undetermined.
+  integer function dominant_trial_degree(setup, trials, vector) result(degree)
+    type(potential_qnm_setup), intent(in) :: setup
+    integer, intent(in) :: trials(2)
+    complex(wp), intent(in) :: vector(:)
+    real(wp) :: norms(0:trials(2))
+    integer :: k, first, last
+
+    degree = -1
+    if (any(trials < 0) .or. size(vector) /= setup%nt .or. setup%nt /= product(trials+1)) return
+    do k = 0, trials(2)
+      first = k*(trials(1)+1)+1; last = first+trials(1)
+      norms(k) = real(dot_product(vector(first:last), matmul(setup%gram(first:last,first:last), vector(first:last))), wp)
+    end do
+    if (.not. all(ieee_is_finite(norms))) return
+    if (maxval(norms) > 0._wp) degree = abs(setup%m_mode)+2*(maxloc(norms, dim=1)-1)
+  end function dominant_trial_degree
 
   subroutine potential_frequency_hull(setup, hull, status, clearance_edges)
     type(potential_qnm_setup), intent(in) :: setup

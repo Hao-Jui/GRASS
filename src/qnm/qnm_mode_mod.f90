@@ -69,6 +69,7 @@ module qnm_mode_mod
     logical :: hermite_refused = .false.
     real(wp) :: hermite_training_gap = -1._wp
     integer, allocatable :: rational_levels(:), fallback_windows(:)
+    complex(wp), allocatable :: vectors(:,:)  ! (:,n): the eigenvector of roots(n)
   end type qnm_survey_result
 
   abstract interface
@@ -1692,6 +1693,7 @@ contains
 
     allocate(result%roots(0), result%estimates(0), result%tolerances(0), result%node_counts(2,0), &
       result%incomplete_windows(2,0), result%floor_attempts(0), result%rational_levels(0), result%fallback_windows(0))
+    allocate(result%vectors(0,0))
     active_band = band
     if (present(resolve_lower)) then
       if (.not. ieee_is_finite(band(2)) .or. band(2) <= 0._wp) return
@@ -1881,6 +1883,7 @@ contains
         result%estimates = [result%estimates, estimates(root)]
         result%tolerances = [result%tolerances, tolerances(root)]
         result%node_counts = reshape([result%node_counts, nodes], [2, size(result%roots)])
+        result%vectors = reshape([result%vectors, vectors(:,root)], [size(vectors,1), size(result%roots)])
       end do
     end subroutine append_roots
   end subroutine survey_qnm_band
