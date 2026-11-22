@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-22 — Funded (owner: "Fund L2 after L1"): rotating Dirac stage II / III (L2, Opus), launches when L1 is in dev
+
+- Brief `~/.celephais/briefs/brief_rotdirac_stage2_opus_20261122.md` (base commit and worktree `GRASS.wt/rd_stage2`
+  filled in at launch). Steps S1 harmonics + rows (T1 at Omega = 0), S2 vacuum matching, S3 Newton step on every band
+  root + stage III / cluster (T2, T5), S4 flux and work (T3, T4), S5 cost report at axis 0.80 / 401. The complex
+  eigenslope move touches `potential_qnm_mod.f90`, so L2 S3 waits for the IL revision's harvest.
+
 ## 2026-11-22 — Rotating Dirac stage I (L1, `GRASS.wt/rd_stage1` dc84c40): T1 Omega = 0 identity passes; continuity, slope and two sentinels fail; diagnosis running
 
 - [M] Five-field multi-ray path at Omega = 0: SLy / N1 l = 0 roots vs the single-ray route 1.85e-13 / 5.33e-13
