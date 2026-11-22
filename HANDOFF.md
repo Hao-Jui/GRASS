@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched (owner: "Re-run Dirac gates"): Dirac Omega = 0 monopole gates on current dev
+
+- Continuation 7 of the Dirac lane (sol xhigh, session of `brief_qnm_dirac_monopole_sol_20261121.md`): fresh scratch
+  export of dev, patch ported onto `surface_density_moments` (nothing else changed), MDIV 41, SLy_SRq e_c 2e15.
+  Registered gates unchanged (F <= 5e-5, |Im|/|w| <= 16 eps, wrong lapse sign, drift <= 1e-6, empty [3.15, 3.95],
+  H1-H3, 201/401/801). Report-only: N1_K100 vs OscillationTub; exterior momentum residual; frozen 1601 donor at
+  SDIV_p 401 to compare the Dirac perturbation part with the Lorenz 4.73e-4 / 2.13e-4 (SLy F / H1).
+- Decides: whether the old-weight drift is gone (predicted by the 99.84 % attribution) and the areal-vs-Dirac choice.
+  The error-split scratch `/tmp/grass-error-split.rBvpNg` stays until this lane returns.
+
 ## 2026-11-21 — Status note: Dirac-gauge Omega = 0 monopole vs the error-split result (no new measurement)
 
 - The SLy_SRq m = 0 perturbation-side error in the error-split ladder (F 4.7e-4 at 401, non-asymptotic) is the
