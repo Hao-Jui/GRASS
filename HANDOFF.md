@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-22 — Truncation radius sets Im on the ten-row probe; the outer-design brief conflicted with a standing closure
+
+- [M] Ten-row degree-2 trial response at 801 (probe logs, read by the lane, confirmed by the dispatcher): Im
+  1.1754e-5 at 19 r_e and 4.6472e-5 at 9 r_e (ratio 3.95; A1 3.42); 401 -> 801 moves Im by <= 1.2e-4 relative. Unlike
+  A1 (14-25 % from 801 at 401), Im is now converged in resolution and wrong by the edge: a plain truncated edge with
+  the landed rows cannot give damping. Full grid: Im ~ 1e-19, nothing radiates.
+- Dispatcher error: the outer-design brief and the earlier proposal review listed a complex-scaled exterior as a
+  candidate without citing the owner's closure of 2026-11-20 ("no reimplementation of the Celephais qnm solver":
+  complex-scaled exterior CLOSED for GRASS, reopen only on an owner request). The lane found it. Ruling sent: rank it
+  under "needs the owner to reopen", and give the recommendation both with the closure standing and reopened.
+  Owner asked whether to reopen; no answer yet.
+- Approved for the lane: one scratch measurement (exact Zerilli impedance against the flat-exact degree-2 impedance at
+  9 and 19 r_e, OscillationTub scratch copy), which decides the with-closure recommendation.
+
 ## 2026-11-22 — Dispatched (owner: "Fund Fable"): independent mathematical optimisation study of the IL QNM solver (Fable, read-only research)
 
 - Brief `~/.celephais/briefs/brief_il_math_study_fable_20261122.md`; worktree `GRASS.wt/il_math_study`, detached at
