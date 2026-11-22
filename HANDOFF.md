@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-21 — IL surface package D2 committed in the worktree (32c5095, 859bf5d); harvest HELD: weakly damped l = 4 Im error, l = 4 p1 turns growing at 201
+
+- D2: part switches removed (MPA1 401 root moves 4e-14 / 7e-14 relative, statement order); IL rows by reach
+  `100% tests passed, 0 tests failed out of 8` (94.7 s); seven outside-IL sentinels bitwise. Re-pins in
+  `records/qnm/il_surface_package_d2.md` (worktree); roots in `records/qnm/il_surface_package_roots.tsv` (87 rows).
+- [M] Finding (no registered bar covered it): spherical N1, frozen 1601 donor, Im at 201 / 401 / 801. l = 4 f: base
+  1.04e-7 / 9.19e-8 / 9.02e-8, package 1.09e-6 / 2.17e-7 / 1.06e-7 (excess over ~9.0e-8 shrinks ~7.9x per halving but
+  is 12x the mode's Im at 201). l = 4 p1: base 1.25e-8 / 2.99e-7 / 3.49e-7, package -3.35e-7 / 2.91e-7 / 3.57e-7: a
+  spurious growing mode at 201; the pinned survey root 4 carries it (4.8579819582997 - 3.3469e-7 i).
+- Lane's attribution (one discriminating run): the outgoing phase evaluated at each product point. Phase at the
+  receiving node (sources only, pointwise route, patch `il_surface_package_evidence/revision_node_phase.patch`, not
+  landed) restores l = 4 (f 6.85e-8 / 8.85e-8 / 8.99e-8, p1 positive), N1 -0.073 / -0.020 / -0.0046 %, MPA1 order
+  2.12 (-0.060 % at 401), but breaks SLy (sign change 201->401, order 1.21 on 401->801). Neither variant passes every
+  bar and the l = 4 check. Unverified: whether the SLy break comes from the inconsistent phase form between sources
+  and matter blocks.
+- Rotating CI Im bar: lane re-set 1.7e-3 -> 7.4e-3 (2x the 201x6 vs 401x8 gap, 214a538 precedent); not ruled, moot
+  while the harvest is held. Lane proposal: one revision (same per-node phase form for sources and matter blocks, both
+  routes) with the l = 4 f / p1 Im ladders registered as a bar; alternative: harvest 32c5095 with the sign flip
+  recorded. Owner decision pending.
+
 ## 2026-11-21 — Dispatched (owner: "Fund R2 identities"): Wolfram batch3 R1-R5 for the R2 stage II (Codex sol xhigh)
 
 - Same Wolfram lane and worktree as W1-W10 (`GRASS.wt/rd_wolfram`, continuation 4 of
