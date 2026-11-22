@@ -4,6 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **For physics, features, and how to use GRASS, see [README.md](README.md).**
 
+## Papers in preparation
+- Code paper (~/ptmp/Manuscript/GRASS)
+
 ## Code Style
 
 - **2-space indentation** everywhere (strictly enforced)

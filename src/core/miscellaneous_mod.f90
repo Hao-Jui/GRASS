@@ -200,8 +200,7 @@ contains
       write(out_unit,"(A18,F18.9,A4)")          "       Areal R =", r_circ/1.e5_wp,"km"
       write(out_unit,"(A)") ""
       write(out_unit,"(A)") '         Geroch-Hansen moments'
-      write(out_unit,"(A,I0,A,I0,A,A,A,A,A,I0)") &
-        ' status: ', gh_status, ' | ', gh_nodes, &
+      write(out_unit,"(A,I0,A,A,A,A,A,I0)")  '  ', gh_nodes, &
         ' nodes, fit r/r_e=[', trim(gh_fit_bounds(1)), ', ', trim(gh_fit_bounds(2)), &
         '], degree=', gh_fit_degree
       write(out_unit,"(A18,ES18.9)")            "     GH M2/M^3 =", M2
@@ -231,10 +230,9 @@ contains
       if (len_trim(quasiradial_unavailable) > 0) then
         write(out_unit,"(A,A)") ' unavailable = ', trim(quasiradial_unavailable)
       else
-        write(out_unit,"(A,I0,A,I0,A,I0,A,I0,A,I0,A,I0,A,I0,A)") &
-          ' status: ', quasiradial_status, ' | grid ', quasiradial_grid(1), 'x', quasiradial_grid(2), &
-          ', trials (', quasiradial_trials(1), ',', quasiradial_trials(2), '), ', &
-          quasiradial_root_counts(1), ' roots, ', quasiradial_root_counts(2), ' incomplete windows'
+        write(out_unit,"(A,I0,A,I0,A,I0,A,I0,A)") &
+          '  trials (', quasiradial_trials(1), ',', quasiradial_trials(2), '), ', &
+          quasiradial_root_counts(2), ' incomplete windows'
         j = 0
         do n = 1, size(quasiradial_mode_omega)
           if (.not. labelled(n)) cycle

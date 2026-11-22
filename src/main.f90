@@ -40,7 +40,7 @@ program grass
   end select
   block
     character(len=10), parameter :: mu_names(3) = ["Uniform   ", "Legendre  ", "Chebyshev "]
-  write(*,*) "          mu-grid: ", trim(mu_names(angular_collocation))
+  write(*,*) "mu-grid: ", trim(mu_names(angular_collocation))
   end block
 
   call loadEos

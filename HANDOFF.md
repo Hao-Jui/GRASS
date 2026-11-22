@@ -1,5 +1,29 @@
 # Development handoff
 
+## 2026-11-22 — Ten-row stage II PASSES the degree-2 star probe (scratch, Omega = 0, truncated grids); not adopted
+
+- [M] Opus lane, scratch `GRASS.wt/rd_stage2/build-test/d10_probe/` (a176a78 untouched, nothing in src). Orders
+  recomputed by the dispatcher from the raw logs with its own script: complex degree-2 response 3.81 / 4.68 / 2.25 /
+  5.25 (19 own / 19 fixed / 9 own / 9 fixed; bar 1.5; A1 0.30 / 0.88 / 0.84 / -1.62 by the same script). Re / Im
+  3.42/4.82, 4.95/4.29, 2.22/2.75, 5.11/5.60. Last relative change 1.9e-5 / 1.4e-5 / 1.6e-5 / 4.1e-7 (A1 6e-4 to
+  8.5e-4). `judge_star.awk` byte-identical to the bundle's: STAR judged 26, missed 0.
+- [M] Lane numbers, not recomputed: flat ladder 0 of 32 live channels failing in D1 / D2 / D7, orders 4.49-6.83
+  (12 zero auxiliary slots not counted); exact-jet node identity 7.2e-16; wrong-sign W 0.556 / 0.877 on the two
+  gauge-violating columns; second-derivative 7 x 7 matrix rcond 0.528; stored A1 rank lines and axial responses
+  reproduced exactly; d_r K check order 4.08 / 4.83. Star jobs <= 100 s, peak 1.74 GiB; flat <= 53 s, 0.92 GiB.
+- Scope and limits. The comparison with A1 changes edge and interior together (edge here: K, H_R, H_E collocated plus
+  the landed c, a, vE, G rows). The forcing is not conserved matter, so max|dH| / max|field| = 1.64 / 1.86 at 801,
+  flat in resolution (max|K| 8e-6): this is a convergence test of the discrete system, not a physical response.
+  The substitution is exact only at Omega = 0 (ray spread of 1/sigma 1.2e-15). Degree 4 own ladders 1.99 / 1.99.
+- [M] Still failing, as before: the full compactified grid. Degree-2 column+row rcond 3.9e-17 at 801, complex order
+  4.06 but Im order -2.0 / -2.7 and last change 3.5e-3; degree 4 own order 0.36. Error / residual ratio still grows
+  1.85-1.96 per halving on the flat ladder (errors converge at order >= 4.5). Column+row rcond at 801 on the
+  truncated grids is 5.2e-12 / 1.7e-11, no better than A1.
+- Evidence: `records/qnm/qnm_d10_probe_evidence.tar.zst` (md5 740dfb2ebf33cf38703ef23129bdd1ef; logs, sources,
+  patch +186/-26 against a176a78; the patch was not re-applied by the dispatcher). Rebuild needs `build-test/s1`.
+- Not run: rotation, the exterior, a conserved-matter (fluid-coupled) case, D3. Stage II stays paused: the bulk
+  defect is cured in this probe; the outer treatment is the remaining blocker.
+
 ## 2026-11-22 — Production maxima no longer drop a NaN (detached `GRASS.wt/nan_production`), awaiting the owner for dev
 
 - Fixed, each with a check that fails on dev: the degree guard (`qnm_tensor_grid_mod.f90:632-640`), `local_rows`
