@@ -143,3 +143,13 @@ Kept: no. 1 (K[g_QI] = 0), no. 7 (frozen boundary symbol), no. 11 (Ω² quadrupo
 - Font et al., PRD 65, 084024 (2002), arXiv gr-qc/0110047, Table IV: coupled spacetime evolution of a sequence at fixed central rest-mass density ρ_c = 1.28e-3. F: 1.450 (axis 1), 1.411 (0.95), 1.350 (0.85), 1.329 (0.825), 1.287 (0.775) and 1.265 kHz (0.75). The nonrotating value is 1.450 against 1.442 kHz from linear theory, and the authors state F "agrees to within 2%". Read from the ar5iv text, not the journal PDF.
 - Dimmelmeier, Stergioulas & Font, MNRAS 368, 1609 (2006), astro-ph/0511394, Table 5: CFC values for the same sequence (BU0 1.458 kHz, BU4 at axis 0.80 1.304 kHz), nominal FFT resolution 0.05 kHz. These are CFC, so they are not used as a bar.
 - The current Lorenz CI pin at axis 0.95 is 1411.79 Hz (tests/reference/test_quasiradial_block_rotating.ref).
+
+## Errata from the Wolfram lane's acceptance (2026-11-21, dispatcher)
+- W2 holds only in the spherical, nonrotating limit (omega = 0 and gamma - rho = 2 alpha); with radial potentials alone
+  R_theta keeps a term proportional to b^r cot(theta) d_r(gamma - rho - 2 alpha). The column statements at omega = 0 for
+  arbitrary (r, theta) are kept as written.
+- W9: for delta gamma^TT = Re[A e^{i omega (t - r*)}]/r the cycle-averaged flux is P_inf = (omega^2/64 pi) oint A^TT A-bar^TT
+  dOmega (Isaacson), not omega^2/32 pi; T3's flux check uses the corrected factor.
+- W5 has a candidate counterexample (flat-space h_r-theta wave with k_r = 0, omega = |k_theta| satisfying the imposed
+  principal rows with delta H^r and the radial momentum nonzero); it is tested explicitly; a failure triggers the
+  fallback of section 9.
