@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched (owner: "Fund centre-only check"): equilibrium centre-only fix, discriminating the centre-derivative cause
+
+- Continuation 2 of the centre-rows lane (Codex sol xhigh, `GRASS.wt/centre_rows`, scratch). C1: product panels at the
+  centre only (first P <= 7 panels of every Green route; native split elsewhere, bulk bitwise); C2: `rho` centre
+  derivative and T2 on N1 / SLy at 801 / 1601 / 3201; C3: fixed-mode Lorenz ladder on the fixed background.
+- Bars: Green duplication confirmed if the 3201 centre derivative drops >= 100x and the T2 growth disappears; else add
+  the audit's source-derivative centre parity once; perturbation centre fixed if the Lorenz peak leaves node 2 with
+  order >= 1.8. Report-only: M, R at 97 / 401.
+
 ## 2026-11-21 — Dirac and knob landing lanes accepted (design rulings)
 
 - Dirac: new `src/qnm/quasiradial/dirac_qnm_mod.f90` (explicit CMake / Makefile lists); route switch in
