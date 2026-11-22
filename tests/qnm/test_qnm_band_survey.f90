@@ -23,8 +23,8 @@ program test_qnm_band_survey
   ! Independent 1D shooting, records/qnm/m0_radial_qnm.md:110–112.
   real(wp), parameter :: shooting_hz(3) = [1442.45_wp, 3953.87_wp, 5914.63_wp], time_unit = 1.2241e-4_wp
   ! Pointwise (8,0) roots at the CI settings, records/qnm/qnm_test_mdiv41.md.
-  complex(wp), parameter :: scratch_omega(3) = [(1.1097233770636092_wp, -2.9943815180144962e-5_wp), &
-    (3.0414570070203024_wp, -4.6647282234280388e-6_wp), (4.5496593337368436_wp, -3.6172757916747071e-6_wp)]
+  complex(wp), parameter :: scratch_omega(3) = [(1.1097250201327831_wp, -2.9880381198938997e-5_wp), &
+    (3.0414592545117527_wp, -4.6632516669965306e-6_wp), (4.5496623479156559_wp, -3.6189067485226529e-6_wp)]
   character(len=2), parameter :: modes(3) = ['F ', 'H1', 'H2']
   integer, parameter :: parameter_unit = 21
   integer, parameter :: expected_degrees(2) = [6, 12]

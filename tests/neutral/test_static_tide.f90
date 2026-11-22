@@ -28,6 +28,16 @@ program test_static_tide
 
   grids = [201,401,801]; n_res = 2
   call get_command_argument(1,argument)
+  ! The low-compactness fixture uses a second point on the same TOV sequence.
+  if (trim(argument) == 'low-compactness') then
+    epsilon_bar = 0.0636_wp; k2_ref = 0.129053956689404406_wp
+    y_ref = 0.5787317745679741796_wp; y_tied_ref = 0.564024001150000144_wp
+    call get_command_argument(2,argument)
+    if (command_argument_count() > 2 .or. (command_argument_count() == 2 .and. trim(argument) /= '801')) &
+      error stop 'test_static_tide: expected low-compactness with optional 801'
+  else if (command_argument_count() > 1) then
+    error stop 'test_static_tide: expected at most one argument'
+  end if
   diagnose = trim(argument) == 'diagnose'
   independent_fields = trim(argument) == 'six-field'
   if (independent_fields) then
@@ -35,15 +45,8 @@ program test_static_tide
   end if
   if (trim(argument) == '801') n_res = 3
   if (diagnose) n_res = 3
-  ! Low compactness: the converged background leaves the surface-node enthalpy slightly negative.
-  if (trim(argument) == 'low-compactness') then
-    epsilon_bar = 0.0636_wp; k2_ref = 0.129053956689404406_wp
-    y_ref = 0.5787317745679741796_wp; y_tied_ref = 0.564024001150000144_wp
-    argument = ''
-  end if
   if (len_trim(argument) > 0 .and. trim(argument) /= '801' .and. .not. diagnose .and. .not. independent_fields) &
     error stop 'test_static_tide: invalid finest grid'
-  if (command_argument_count() > 1) error stop 'test_static_tide: expected at most one argument'
   nan = ieee_value(0._wp,ieee_quiet_nan)
   call match_static_tide_exterior(0._wp,1._wp,1._wp,2._wp,matched,status)
   call assert_true('zero mass refused',status == NEUTRAL_BAD_INPUT)
@@ -62,7 +65,7 @@ program test_static_tide
   end do
   do resolution = 1, n_res
     call cpu_time(t0)
-    SDIV = grids(resolution); MDIV = 9
+    SDIV = grids(resolution); MDIV = 41
     if (allocated(radial_quad_weights)) then
       write(*,'(A,2I6)') 'STATIC_RESET_QUADRATURE old new sizes: ',size(radial_quad_weights),SDIV
       deallocate(radial_quad_weights)
@@ -81,7 +84,7 @@ program test_static_tide
     call sphere(tov_k2,tov_y)
     call rotation_solver
     call assert_true('GR spherical static input',active_theory == THEORY_GR .and. r_ratio == 1._wp .and. &
-      Omega_e == 0._wp .and. all(ww == 0._wp) .and. MDIV-1 == 8)
+      Omega_e == 0._wp .and. all(ww == 0._wp) .and. MDIV-1 == 40)
     call assert_rel_near('fixed central density',epsilon_bar,e_center*density_unit*100._wp/(C*C*KSCALE),1.e-14_wp)
     i_out = 1+7*(SDIV-1)/10
     i_match = [1+6*(SDIV-1)/10,1+13*(SDIV-1)/20]

@@ -21,7 +21,7 @@ program test_restart
   solver_type        = "uniform"
   eos_file           = "MPA1"
   SDIV               = 201
-  MDIV               = 21
+  MDIV               = 41
   shooting           = SHOOT_FIX1_HC
   run_mode           = MODE_DEFAULT
   run_task           = shoot

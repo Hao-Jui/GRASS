@@ -14,6 +14,7 @@ program test_displacement_qnm
   use sphere_mod, only: sphere
   use rotation_solver_mod, only: rotation_solver
   use neutral_result_mod, only: NEUTRAL_OK
+  use f_mode_continuation_mod, only: real_generalized_eigenpairs
   use displacement_qnm_mod, only: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, &
     evaluate_displacement_qnm, solve_displacement_qnm
   use test_utils, only: assert_true, test_summary
@@ -138,13 +139,15 @@ contains
     call assert_true('setup accepted', setup%status == NEUTRAL_OK)
   end subroutine prepare
 
-  ! Kelvin estimate -> Cowling root (first dip of |mu| on real omega in [0.5, 2] Kelvin, then Muller) -> scan of
+  ! Kelvin estimate -> Cowling root (first dip of |mu| on real omega in [0.5, 2] Kelvin, then real QZ) -> scan of
   ! the full problem on real omega in [scan_low, scan_high] omega_C (extended once at an end) -> seed.
   ! Second copy of the harness of test_potential_qnm.f90:108-162 (owner ruling 2026-11-16; hosting proposed).
   subroutine start_from_kelvin()
-    real(wp), allocatable :: grid_omega(:), modulus(:)
+    real(wp), allocatable :: grid_omega(:), modulus(:), stiffness(:,:), kinetic(:,:), values(:), vectors(:,:)
+    complex(wp), allocatable :: pencil(:,:)
     complex(wp) :: value
-    integer :: k, best, status, n
+    real(wp) :: squared_frequency
+    integer :: k, best, status, n, info
     allocate(grid_omega(cowling_points), modulus(cowling_points))
     do k = 1, cowling_points
       grid_omega(k) = kelvin*(0.5_wp+1.5_wp*real(k-1, wp)/real(cowling_points-1, wp))
@@ -152,12 +155,26 @@ contains
       modulus(k) = merge(abs(value), huge(1._wp), status == NEUTRAL_OK)
     end do
     best = first_dip(modulus)
-    call solve_displacement_qnm(setup, grid_omega(best)*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp]*(1._wp, 0._wp), &
-      result, cowling=.true.)
-    omega_cowling = result%omega
-    write(*,'(A,ES14.6,A,2ES20.12,A,I3)') 'DQNM_START Kelvin ', kelvin, '  Cowling root ', omega_cowling, &
-      '  iterations ', result%iterations
-    call assert_true('Cowling root converged', result%status == NEUTRAL_OK)
+    ! S(omega) = K - omega**2 G. Shift the real pencil at the first dip to its nearest eigenfrequency.
+    call evaluate_displacement_qnm(setup, cmplx(grid_omega(best), 0._wp, wp), value, status, &
+      cowling=.true., pencil=pencil, pencil_only=.true.)
+    if (status /= NEUTRAL_OK) error stop 'test_displacement_qnm: Cowling pencil failed'
+    if (any(aimag(pencil) /= 0._wp)) error stop 'test_displacement_qnm: Cowling pencil must be real'
+    n = size(pencil, 1)
+    allocate(values(n), vectors(n,n))
+    stiffness = real(pencil, wp); kinetic = setup%gram
+    call real_generalized_eigenpairs(stiffness, kinetic, values, vectors, info)
+    if (info /= 0) error stop 'test_displacement_qnm: Cowling eigensolve failed'
+    k = minloc(abs(values), dim=1)
+    if (.not. ieee_is_finite(values(k)) .or. abs(values(k)) == huge(1._wp)) &
+      error stop 'test_displacement_qnm: no finite real Cowling eigenvalue'
+    squared_frequency = grid_omega(best)**2 + values(k)
+    if (squared_frequency <= 0._wp) error stop 'test_displacement_qnm: nonpositive Cowling frequency squared'
+    omega_cowling = cmplx(sqrt(squared_frequency), 0._wp, wp)
+    call evaluate_displacement_qnm(setup, omega_cowling, value, status, cowling=.true.)
+    write(*,'(A,ES14.6,A,2ES20.12,A,ES12.4)') 'DQNM_START Kelvin ', kelvin, '  Cowling root ', omega_cowling, &
+      '  |mu| ', abs(value)
+    call assert_true('Cowling root converged', status == NEUTRAL_OK .and. abs(value) <= 1.e-10_wp*squared_frequency)
     n = scan_points
     deallocate(grid_omega, modulus)
     allocate(grid_omega(n+4), modulus(n+4))

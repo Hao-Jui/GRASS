@@ -4,6 +4,7 @@ module spin_workspace_mod
                       P_2n, P1_2n_1, sin_2n_1_theta, &
                       angular_collocation, COLLOCATION_UNI, w_mu
   use nag_compat_mod, only: d01gaf
+  use toolkit_mod, only: gama_projection_weights
   implicit none
 
   real(wp) :: mphi_tran = 1.e-11_wp ! threshold to swift to massless solver
@@ -20,6 +21,7 @@ module spin_workspace_mod
   real(wp), allocatable :: sgp_term_2d_cache(:,:), sin_theta_2d_cache(:,:), sgp_2d_cache(:,:)
   real(wp), allocatable :: radial_quad_weights(:)
   real(wp), allocatable :: angular_quad_weights(:)
+  real(wp), allocatable, private :: gama_weight_nodes(:), gama_product_weights(:,:)
   real(wp), allocatable :: weighted_even_basis(:,:), weighted_gama_basis(:,:), weighted_omega_basis(:,:)
   real(wp), allocatable :: recon_even_massive_basis(:,:), recon_gama_basis(:,:), recon_omega_basis(:,:)
   real(wp), allocatable :: proj_work(:,:)
@@ -34,6 +36,7 @@ contains
   subroutine allocate_workspace
     real(wp), allocatable :: sgp_term_1d(:)
     integer :: n
+    logical :: rebuild_gama_weights
     allocate(e_gsm_cache(SDIV,MDIV), e_rsm_cache(SDIV,MDIV), e2alpha_r2_cache(SDIV,MDIV))
     allocate(Acoup4_cache(SDIV,MDIV))
     allocate(dg_s_cache(SDIV,MDIV), dg_m_cache(SDIV,MDIV), d2g_ss_cache(SDIV,MDIV), d2g_mm_cache(SDIV,MDIV))
@@ -88,7 +91,21 @@ contains
       recon_even_massive_basis(:,n+1) = real(2*n+1, wp) * P_2n(:,n+1)
     end do
     if (LMAX > 0) then
-      weighted_gama_basis = spread(angular_quad_weights, 2, LMAX) * sin_2n_1_theta
+      if (angular_collocation == COLLOCATION_UNI) then
+        weighted_gama_basis = spread(angular_quad_weights, 2, LMAX) * sin_2n_1_theta
+      else
+        rebuild_gama_weights = .true.
+        if (allocated(gama_weight_nodes)) then
+          if (size(gama_weight_nodes) == MDIV) rebuild_gama_weights = any(gama_weight_nodes /= mu)
+        end if
+        if (rebuild_gama_weights) then
+          if (allocated(gama_product_weights)) deallocate(gama_product_weights)
+          allocate(gama_product_weights(MDIV,LMAX))
+          call gama_projection_weights(mu, LMAX, gama_product_weights)
+          gama_weight_nodes = mu
+        end if
+        weighted_gama_basis = gama_product_weights
+      end if
       weighted_omega_basis = spread(angular_quad_weights * sin_theta, 2, LMAX) * P1_2n_1(:,2:LMAX+1)
       recon_gama_basis = 0._wp
       recon_gama_basis(:,1) = 1._wp

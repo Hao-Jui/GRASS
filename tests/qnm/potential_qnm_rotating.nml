@@ -5,5 +5,5 @@
  re_bar=1e-3, im_bar=0.1, residual_bar=1e-8,
  axis_ratios=0.998,0.995,0.99,0.98,0.96, ci_axis_ratio=0.99, cut_bar=5e-4, r3_bar=1e-4,
  nonrotating_root=(1.6615020571,8.2010808e-4), start_omega=(1.6617129003,8.2220573e-4),
- rotating_reference=(1.4156535154903,3.4344692076869e-4), ci_re_bar=6.6e-4, ci_im_bar=1.7e-3
+ rotating_reference=(1.4154196516676,3.4312717111824e-4), ci_re_bar=6.6e-4, ci_im_bar=1.7e-3
 /

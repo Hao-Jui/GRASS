@@ -5,7 +5,7 @@ module spectral_hub_mod
   private
   public :: legendre_sequence, gauss_legendre, gauss_lobatto, &
             chebyshev_lobatto_points, clenshaw_curtis_weights, barycentric_diff_matrices, &
-            integrate_tabulated, integrate_at_gauss_nodes
+            barycentric_weights, integrate_tabulated, integrate_at_gauss_nodes
 
   integer, parameter :: max_newton_iter = 50
   real(wp), parameter :: NEWTON_TOL = 64.0_wp * epsilon(1.0_wp)
@@ -172,6 +172,19 @@ contains
     w = w * 0.5_wp  ! [-1,1] -> [0,1]
   end subroutine clenshaw_curtis_weights
 
+  pure subroutine barycentric_weights(x, bary_w)
+    real(wp), intent(in) :: x(:)
+    real(wp), intent(out) :: bary_w(size(x))
+    integer :: i, j
+
+    do i = 1, size(x)
+      bary_w(i) = 1.0_wp
+      do j = 1, size(x)
+        if (j /= i) bary_w(i) = bary_w(i) / (x(i) - x(j))
+      end do
+    end do
+  end subroutine barycentric_weights
+
   subroutine barycentric_diff_matrices(x, d1, d2)
     real(wp), intent(in) :: x(:)
     real(wp), intent(out) :: d1(:,:), d2(:,:)
@@ -186,14 +199,7 @@ contains
       d1 = 0.0_wp;  d2 = 0.0_wp;  return
     end if
 
-    ! General barycentric weights: w_j = 1 / prod_{k/=j} (x_j - x_k)
-    do i = 1, n
-      bary_w(i) = 1.0_wp
-      do j = 1, n
-        if (j /= i) bary_w(i) = bary_w(i) / (x(i) - x(j))
-      end do
-    end do
-
+    call barycentric_weights(x, bary_w)
     d1 = 0.0_wp
     do i = 1, n
       do j = 1, n

@@ -51,7 +51,7 @@ program test_neutral_dispatch
   case ('hc', 'hc-baseline')
     shooting = SHOOT_FIX1_HC
     FIX1 = 'M_goal'; M_goal = 1.8_wp; r_ratio = 0.7_wp
-    eos_file = 'MPA1'; SDIV = 201; MDIV = 21
+    eos_file = 'MPA1'; SDIV = 201; MDIV = 41
     run_task = shoot; run_mode = MODE_DEFAULT
     ! Deliberately unusable neutral options must have no effect on 1D shooting.
     neutral_m = 0

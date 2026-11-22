@@ -15,6 +15,7 @@ module toolkit_mod
   use precision_mod, only: wp
   use spectral_hub_mod, only: legendre_sequence
   implicit none
+  private :: barycentric_terms
 
   integer, parameter :: n_order = 4
   integer, parameter :: pt_window = n_order + 1
@@ -185,12 +186,35 @@ contains
     end if
   end subroutine pt_interp_action
 
+  pure subroutine barycentric_terms(xp, coefficients, xb, terms, den, node)
+    real(wp), intent(in) :: xp(:), coefficients(size(xp)), xb
+    real(wp), intent(out) :: terms(size(xp)), den
+    integer, intent(out) :: node
+    integer :: j
+    real(wp) :: dx
+
+    node = 0
+    den = 0.0_wp
+    do j = 1, size(xp)
+      dx = xb - xp(j)
+      if (abs(dx) < epsilon(dx)) then
+        node = j
+        terms = 0.0_wp
+        terms(j) = 1.0_wp
+        den = 1.0_wp
+        return
+      end if
+      terms(j) = coefficients(j) / dx
+      den = den + terms(j)
+    end do
+  end subroutine barycentric_terms
+
   pure subroutine interp(xp, yp, np, xb, yb)
     integer, intent(in)  :: np
     real(wp), intent(in)  :: xp(np), yp(np), xb
     real(wp), intent(out) :: yb
-    integer :: n_nearest_pt, ir, ii
-    real(wp) :: dx, wi, num, den, ds_uniform
+    integer :: n_nearest_pt, ir, ii, node
+    real(wp) :: terms(-n_order:n_order), num, den, ds_uniform
 
     if (np >= 3) then
       ds_uniform = xp(2) - xp(1)
@@ -206,19 +230,58 @@ contains
     end if
 
     ir = min(np - n_order, max(1 + n_order, n_nearest_pt - 1))
+    call barycentric_terms(xp(ir-n_order:ir+n_order), bary_w, xb, terms, den, node)
+    if (node /= 0) then
+      yb = yp(ir-n_order+node-1)
+      return
+    end if
     num = 0.0_wp
-    den = 0.0_wp
     do ii = -n_order, n_order
-      dx = xb - xp(ir + ii)
-      if (abs(dx) < epsilon(dx)) then
-        yb = yp(ir + ii); return
-      end if
-      wi  = bary_w(ii) / dx
-      num = num + wi * yp(ir + ii)
-      den = den + wi
+      num = num + terms(ii) * yp(ir + ii)
     end do
     yb = num / den
   end subroutine interp
+
+  subroutine gama_projection_weights(x, n_columns, weights)
+    use spectral_hub_mod, only: gauss_legendre, barycentric_weights
+    integer, intent(in) :: n_columns
+    real(wp), intent(in) :: x(:)
+    real(wp), intent(out) :: weights(size(x),n_columns)
+    integer, parameter :: gauss_order = 8
+    real(wp) :: x_gauss(gauss_order), w_gauss(gauss_order)
+    real(wp) :: coefficients(size(x)), cardinals(size(x)), theta(size(x))
+    real(wp) :: correction(size(x),n_columns), increment(size(x)), updated(size(x))
+    real(wp) :: width, angle, den, measure
+    integer :: panel, q, n, node
+
+    if (size(x) < 2) error stop 'gama_projection_weights: at least two Lobatto nodes required'
+    if (x(1) /= 0.0_wp .or. x(size(x)) /= 1.0_wp .or. any(.not. (x(2:) > x(:size(x)-1)))) &
+      error stop 'gama_projection_weights: expected ascending Lobatto nodes on [0,1]'
+    theta = acos(x)
+    call barycentric_weights(x, coefficients)
+    call gauss_legendre(gauss_order, x_gauss, w_gauss)
+
+    ! The theta substitution smooths the measure. Panel boundaries follow the
+    ! Lobatto nodes to resolve the narrow cardinals near the endpoints.
+    weights = 0.0_wp
+    correction = 0.0_wp
+    do panel = 1, size(x)-1
+      width = theta(panel) - theta(panel+1)
+      do q = 1, gauss_order
+        angle = theta(panel+1) + width*x_gauss(q)
+        call barycentric_terms(x, coefficients, cos(angle), cardinals, den, node)
+        cardinals = cardinals / den
+        measure = width * w_gauss(q) * sin(angle)
+        do n = 1, n_columns
+          ! Compensate the sum as individual cardinals and harmonics change sign.
+          increment = (measure * sin(real(2*n-1,wp)*angle)) * cardinals - correction(:,n)
+          updated = weights(:,n) + increment
+          correction(:,n) = (updated - weights(:,n)) - increment
+          weights(:,n) = updated
+        end do
+      end do
+    end do
+  end subroutine gama_projection_weights
 
   ! Weights of interp at xb on the nodes first, first+1, ... of xp, read by applying interp to unit columns near
   ! the target. A one-node margin on either side covers either choice of nearest point at a midpoint.
