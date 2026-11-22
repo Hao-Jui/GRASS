@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-21 — Dirac Omega = 0 route implemented in its lane (`e11520c`, not yet landed): all gates pass but one; awaiting the exterior .wls
+
+- `src/qnm/quasiradial/dirac_qnm_mod.f90` (`solve_dirac_qnm`, `dirac_background_modes`), route switch
+  `analysis_mod.f90:362` on Omega_e == 0; shared edits bitwise (`linearized_ricci` option, tensor-grid options,
+  `displacement_grid_stress` and `select_qnm_trial_set` extracted, `quasiradial_grid_nodes()` holds the survey count).
+- [M] SLy_SRq 401x8, MDIV 41: F / H1 vs pins -1.6e-13 / -5e-15; H2, H3 node counts 2, 3; drift 9.997e-8; wrong lapse
+  F moves 2.16; no root in [3.15, 3.95]. N1 F / H1 -5.4e-14 / -1.0e-13, drift 8.96e-8. No complex pairs; Im = 0 on
+  stable, Re = 0 on unstable roots. Cost: Dirac route 0.418 s / 45.7 MB vs Loewner survey 40.8 s / 1.96 GB.
+  Jump Dirac - Lorenz (same star): F Re -4.66e-4, H1 -2.1e-4, H2 -1.6e-4, H3 +8.7e-5; the survey's two spurious
+  0-node roots at 3.51 / 3.55 are absent in Dirac.
+- Ruling (dispatcher): unstable N1 growth 0.152525840673321 vs prototype 0.152993153118 (-3.05e-3, bar 1e-3) is
+  accepted and pinned: near the turning point the growth change is 21.5x the omega^2 change; the omega^2 shift
+  (+1.43e-4) matches the stable star's shift under the surface-moments port (+1.17e-4); MDIV 21 vs 41 agree to
+  3.7e-12. Attribution to the port is inferred, not isolated.
+- `test_quasiradial_block` (Omega = 0) now runs Dirac, inside its 2e-3 tolerance (F +2.9e-4 vs ref), 23.5 s -> 1.2 s;
+  survey coverage through `solution_properties` moves to new `test_quasiradial_block_rotating` (r_ratio 0.95, 42.5 s).
+- Landing waits on `wolfram/verify_dirac_exterior_shift.wls` (identities E0-E3 of the record, written by a Codex sol
+  high turn, run dispatcher-side). Merge note: the knob landed first; `quasiradial_grid_nodes()` must return
+  `perturbation_radial_nodes()` at harvest.
+- Owner item: the output note `miscellaneous_mod.f90:252` ("Imaginary parts are dominated by discretisation") is now
+  wrong at Omega = 0; left for the owner (uncommitted edits in that file).
+
 ## 2026-11-21 — LANDED: `background_refinement` knob (equilibrium on refine*(SDIV-1)+1 nodes, perturbation solvers on SDIV)
 
 - Squash of lane commits `c403746` (knob) and `33c6334` (displacement count), Opus lane, worktree `GRASS.wt/refine_knob`
