@@ -1,5 +1,30 @@
 # Development handoff
 
+## 2026-11-21 — Background error-split ladder: decoupling pays only for regular-EOS m = 0; SLy m = 0, IL and static tide are perturbation-limited
+
+- Record `records/qnm/background_error_split.md` (+ TSV); lane commits `8f5a55f..33091e9` in `GRASS.wt/error_split`
+  (pruned). Frozen-donor route, nested strides, MDIV 41, T = 1e-5 (Re, k2 relative; spherical Im, sigma absolute).
+- [M] SDIV_p 401, perturbation part vs background part (Re, relative): N1 F 7.3e-6 vs 1.41e-4; N1 H1 2.0e-6 vs
+  4.1e-5; SLy_SRq F 4.73e-4 vs 1.20e-4; SLy_SRq H1 2.13e-4 vs 2.9e-5; IL f -3.5e-6 vs 1.37e-5 (IL Im 9.7e-4 vs
+  5.1e-4 of |Im|); k2 1.41e-4 vs 2.2e-5. Owner premise holds for N1 and IL Re only; SLy m = 0 (orders 0.3-0.9,
+  non-asymptotic: surface density-response moment, lead L3), IL Im (lead L1) and the tide solver (clean second order,
+  2.07 / 2.06) are limited by their own discretization.
+- [M] Qualifying pairs (measured total <= T, complete survey): N1 F/H1 1601 -> 201 (total -5.8 / -2.5 ppm), decoupled
+  wall 16.8 s vs coupled 72.6 / 46.3 s (coupled extrapolated to SDIV 1595 / 847): 4.3x / 2.75x; IL f 801 -> 401
+  (total -0.24 ppm), 52.5 s vs 49.6 s coupled (extrapolated across a sign change): no saving. SLy and k2: none <= 401.
+- [M] Survey completeness with the fine donor: spherical 6/0/0 at 101 and 201; IL 1/10/11 at 101, 10/1/1 at 201,
+  11/0/0 at 401 (per sign) -> the IL survey itself needs 401.
+- [M] Jets: coarse-FD jets cost 2.35 ppm for N1 F at 201 (above T/10), < 1 ppm for N1 H1 and IL; 4.1e-5 for k2 at 401.
+- [M] Spherical N1 H1 Im (should be 0): perturbation part -8.8e-4 / -2.16e-4 / -5.3e-5 absolute at 101/201/401,
+  second order: the m = 0 route's own Im floor on a regular EOS.
+- [M] Richardson over perturbation grids with the fine donor clears only N1 F Im, N1 H1 Im and k2 (k2 extrapolated
+  error 1.48e-7); not SLy (non-asymptotic) nor N1 Re (sign change). 3201 donor floor check: N1 F/H1 within 6e-8.
+- Knob ruling applied: the ladder qualifies only for regular-EOS m = 0 (and IL at refine 2 with no saving), so the
+  refinement-factor landing is held for the owner. Larger lever at production SDIV 401: perturbation-side errors
+  (SLy surface density-response moment L3, IL Im stresses L1, tide solver second-order term).
+- Deleted at harvest: none yet; lane scratch `/tmp/grass-error-split.rBvpNg` (198 MB) kept until the owner rules on
+  the knob landing (its frozen-donor hooks are the reference for an implementation).
+
 ## 2026-11-21 — QNM surrogate printed once in the run banner (owner request)
 
 - `src/main.f90:30` prints `QNM surrogate: Loewner` (or `rational`) after `Relaxation scheme: Anderson`;
