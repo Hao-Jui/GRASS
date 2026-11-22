@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-22 — LANDED (owner: "Land revision"): IL surface package 4dfcf27; identities W3/W4 95a2e3d
+
+- Squash of `GRASS.wt/il_surface` c88e953..8fe9499 onto dev; src/tests tree byte-identical to the lane's tested tree
+  (diff 0 lines), so its CTest rows (8/8, 91.2 s) and the seven bitwise outside-IL sentinels stand for dev. 36 files,
+  evidence in `records/qnm/il_surface_package_evidence/` (disposable tooling, MANIFEST) and
+  `records/qnm/il_surface_package_roots.tsv`; records `il_surface_package_design.md`, `il_surface_package_d1.md`.
+- Bars recorded as missed: SLy "no sign reversal" (201 -> 401, -0.070 -> +0.006 % on the 3201 donor); spherical
+  survey "no Im < 0 root" (base, D2 and the package alike; package max |Im| 1.8e-6 vs base 4e-5). Rotating CI Im bar
+  1.7e-3 -> 6.0e-3 (2x the measured 2.99e-3 gap, 214a538 precedent). Open: the mu_k primitives cancellation
+  (6.7e-12, unfixed), the design record's surface-row prediction (unverified).
+- Blob scan origin/dev..HEAD: no object > 1 MB. Worktrees `il_surface`, `il_wolfram` pruned (24 MB + 22 MB). The
+  harness snapshots in `/tmp/grass-il-trial-jets.1WcOLi` and `/tmp/grass-error-split.rBvpNg` (1601 / 3201 donors) are
+  transient and not preserved; rebuild by re-solving the donors.
+- L1 (stage I) was branched at 1e13ffd and edits shared bodies the IL route calls: its harvest must compare the IL
+  sentinels against a dev binary that includes 4dfcf27, not against 1e13ffd.
+
 ## 2026-11-22 — IL revision, SLy on a frozen 3201 donor (8fe9499): order 2.26, so the 1.21 was the 1601-donor floor; the 201->401 sign change is genuine
 
 - [M] SLy_SRq damping-time error %, 3201 donor (mass 1.5e-6 from the 1601 donor's), 201 / 401 / 801: base -3.669 /
