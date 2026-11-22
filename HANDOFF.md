@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-22 — Stage II S1 committed in the lane (2a40f9c), NOT certified and not harvested: five measures missed
+
+- Lane numbers (`GRASS.wt/rd_stage2` records/qnm/qnm_rotating_dirac_stage2.md + TSV, degree 15, 401 x 8): restricted
+  zero-spin steps 5.8e-13 (N1), 1.9e-13 (SLy), bar 1e-12; counts, flat columns (l <= 3), derivative, 70 caller objects
+  and the sentinels pass. No independent answer tests the curved rotating rows. Peak 3.69 GB.
+- MISSED, all bars kept: degree-2 scaled rank rcond 9.7e-16 / 5.8e-16 (bar 1.42e-14; a soft linear-gauge vector);
+  forbidden operator entries 1.14e-11 / 1.75e-11; N1 forbidden sources 1.90e-7; N1 cross-degree pencil 3.01e-12; N1
+  unrestricted raw F step 1.258e-12 (bar 1e-12). None of the lane's re-measure proposals is adopted as the gate;
+  landing with any miss is the owner's decision.
+- The provisional boundary's quadrupole response does not converge (20.04 / 19.13 / 59.52 at 201 / 401 / 801; 4.5 %
+  endpoint shift). Checked in code: it applies the outgoing slope at the last node only
+  (`dirac_harmonic_mod.f90:503`), so this is not a test of the outgoing-factored production variants.
+- Correction to the exterior entry below: the IL known answer is no evidence for reusing that boundary here (IL is
+  Lorenz-reduced; Dirac gauge has elliptic algebraic tails), and "S1's reuse boundary" is no longer a test candidate.
+- Running, needed by either owner choice: a truncated-domain discriminator (r = 9 and 19 r_e; 201 / 401 / 801) of far
+  zone versus interior / rank as the cause of the divergence.
+
 ## 2026-11-22 — Stage-II exterior amendment delivered (astra), NOT adopted: 17-34x over the 60 s target by its own estimate
 
 - Record `records/qnm/qnm_rotating_dirac_stage2_exterior.md`. Both production outer variants are rejected by exact flat

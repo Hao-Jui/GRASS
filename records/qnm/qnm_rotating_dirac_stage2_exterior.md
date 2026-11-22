@@ -113,5 +113,6 @@
 
 ## Status (dispatcher, 2026-11-22): delivered, NOT adopted; owner decision open
 
-- [P] Both rule-outs are exact counterexamples on admissible flat solutions. Their error in a frequency or damping time is unmeasured (first section), and the production compactified outgoing route does reproduce spherical IL known answers (N1 l = 2: 2160.34 Hz, 149.40 ms vs 2160.24 Hz, 149.396 ms, 401x8).
-- [A] Proposed before any implementation: S1's reuse boundary against OscillationTub spherical l = 2 and l = 4 complex modes, radius drift and an incoming control. Build this map only on a measured failure.
+- [P] Both rule-outs are exact counterexamples on admissible flat solutions; their error in a frequency or damping time is unmeasured. An earlier note here cited the IL route as evidence for reuse: withdrawn. IL is Lorenz-reduced (every metric component a wave), while this gauge has elliptic fields with algebraic tails.
+- [M] S1's placeholder (a slope on G, J at the last node only, unphased unknowns) fails: response 20.04 / 19.13 / 59.52 at 201 / 401 / 801. It tests neither variant rejected above.
+- [A] Proposed before any build of this map: measure on OscillationTub spherical l = 2 and l = 4 complex modes (i) the factored unknowns on the degree >= 2 sector, design R3's fallback, and (ii) plain flat matching with the regular columns at a resolved radius, each with radius drift and an incoming control.
