@@ -1,5 +1,13 @@
 # Development handoff
 
+## 2026-11-21 — Dispatched (owner: "fund the surface package for realistic EOS IL"): single-domain IL surface package (Opus)
+
+- Brief `~/.celephais/briefs/brief_il_surface_package_opus_20261121.md`, worktree `GRASS.wt/il_surface` at `2187a79`.
+  Components judged together: stress moments with the Gamma tail across surface cells, immersed-interface corrections
+  for radial rows crossing s*, one-sided u-jet values at Gauss nodes, crust knots only if SLy needs them. Bars:
+  MPA1_SR and SLy_SRq damping-time error <= 0.2 % at 401 with order >= 1.8, N1 / rotating / survey not worse,
+  other routes bitwise or re-pinned with reasons. No surface fitting, no memory or HANDOFF writes, Wolfram via Codex.
+
 ## 2026-11-21 — Quasi-radial output note at Omega = 0 (owner request)
 
 - `src/core/miscellaneous_mod.f90:250`: at Omega_e == 0 the properties output now says `Omega = 0, Dirac gauge: real
