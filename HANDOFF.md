@@ -8,7 +8,10 @@
   resolutions <= 1e-9 before any exemption) still fails D1ten in 6 and is not the rule.
 - Supersedes "bar unchanged" and branch R in the entry below: pass = P, anything else = F (brief Continuation 4,
   amendment 1). The design stop of 201d327 stands.
-- `.claude/worktrees/zen-chatterjee-d8bba3` (deletion authorised) is the cwd of two running sessions: not removed yet.
+- `.claude/worktrees/zen-chatterjee-d8bba3` REMOVED 2026-11-22 10:19 CST on the owner's repeated order, while it was the
+  start folder of two running sessions (both warned; their jobs run in `GRASS.wt/sphere_limit` and `slow_rot_inertia`
+  and survived). Clean at 8ab4661 (origin/main); no commit was held only there. Their shells may refuse until reopened
+  on their lane folder. Restore: `git worktree add --detach .claude/worktrees/zen-chatterjee-d8bba3 8ab4661`.
 
 ## 2026-11-22 — Stage II closure repair FUNDED (owner: "Fund repair"); the discriminator's refinement clause is defective
 
