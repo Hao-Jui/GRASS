@@ -1,5 +1,26 @@
 # Development handoff
 
+## 2026-11-21 — Rotating Dirac identities, batch 2 + W10 v2 (dispatcher run): W5 fails (subsidiary symbol singular at k_r = 0); W10, W6, W7, W9 pass
+
+- [M] `run.zsh W10` then `run.zsh batch2` in `GRASS.wt/rd_wolfram` under `wolfram_run.sh`: 2 s + 34 s, peak 283 MiB,
+  no kernel left.
+- W10 v2 (`W10_gauge_symbol_v2.wls`, positivity by clearing positive denominators): 5/5 True, control True. Batch 1
+  False lines were harness. With W1-W3, stage I (L1) has all its identities.
+- W5 FALSE (exact): subsidiary (delta H, delta[n^a Q_ar]) frozen symbol determinant -(i/6) k_r |k|^6 / sigma^3,
+  zero for every purely angular covector (k_r = 0). Frozen system matches the staged operator (True). The design's
+  pre-registered rule makes this the R2 fallback (`records/qnm/qnm_rotating_dirac_design.md` section 9: per-l
+  tensor-harmonic TT potentials with explicit Dirac rows). The explicit flat h_r-theta witness check printed False
+  although its (H, M) vector is as predicted; whether the singular symbol is realised by a solution of all imposed
+  rows is under diagnosis (lane continuation 3). L2 (stage II) is blocked until that verdict.
+- W4: on the Einstein background the projection equivalence and radial Bianchi hold (True); off shell they fail
+  (flat space + uniform fluid pullback: lambda * 8 pi (e+p)/r^2 in the radial momentum). Design W4 holds on shell
+  only, so the discrete background residual enters the implied radial-momentum row.
+- W6 (two null polarisations), W7 (regular-gauge spherical sources zero), W9 (flux omega^2/(64 pi); 32 pi control
+  fails; C = 1 in physical work normalization, pencil identification open): all True.
+- W8: selectivity and spherical / low-axial TT zero True, wrong-helicity control True; `quadrupole_TT_retained`
+  False although the witness is TT analytically. Unverified: harness or the projector it mirrors
+  (`qnm_mode_mod.f90:2543-2554`); under diagnosis.
+
 ## 2026-11-21 — Rotating Dirac identities, batch 1 (dispatcher run): W1, W3 pass; W2 passes in the spherical limit; W10 two checks False (diagnosis running)
 
 - [M] `wolfram/rotating_dirac/run.zsh batch1` in `GRASS.wt/rd_wolfram` under `wolfram_run.sh` (15 min / 4 GiB each): 174 s,
