@@ -1,5 +1,24 @@
 # Development handoff
 
+## 2026-11-21 — Landed: gama product-quadrature weights + physical fixtures at MDIV 41 (`230ce69`); MDIV floor measured
+
+- Lane `95c606e` (4 commits on `607776c`), 25 files checked out; code tree identical to the lane's tested tree (only
+  the owner's uncommitted `miscellaneous_mod.f90` differs), so the lane's full suite stands: 57/57, 456.84 s, peak
+  2.27 GiB. Refreshed 56 equilibrium pins (`tests/reference/*.ref` etc.) and 32 QNM frequency pins; derived `im_floor`
+  5.0e-6 -> 4.9e-6; no bar widened. Fixtures moved to MDIV 41: static tide (SDIV 201/401 default, 801 opt-in), fixed
+  mass, both neutral rejection fixtures, dispatch shooting, restart. Displacement fixture now seeds Cowling with the
+  existing real QZ (`real_generalized_eigenpairs`): complex QZ returned status 4 at Im omega ~5e-25.
+  Records `records/core/{gamma_product_weights,gamma_g4_pins,mdiv_floor}.md`. Worktree pruned.
+- [M] MDIV floor (vs MDIV 101; gama-fixed): max equilibrium channel error (ppm) at SDIV 401 / 801: MDIV 23 8.00 / 7.12,
+  27 14.66 / 5.89, 31 5.37 / 3.45, 41 12.52 / 3.92. Not monotone: 31 beats 41. IL rotating f-mode (SDIV 401) relative
+  Re / Im: 23 -1.7e-7 / -1.0e-6, 31 +7.8e-9 / +2.1e-9, 41 +2.7e-8 / +1.2e-7.
+- [M] static tide k2 vs Wolfram: +1.201e-5 (401) / +2.960e-6 (801) at MDIV 23, 31 and 41 alike (angular spread
+  < 2.4e-14); radial 401 -> 801 change -9.1e-6. Tide wall 401 / 801: 1.30 / 1.90 s (MDIV 23), 2.71 / 4.34 s (41).
+- Pre-registered reading: no tested MDIV met all three bars (B1 1 ppm at 801 fails even at 41). Angular error at MDIV
+  23-41 is a few ppm and oscillates, consistent with the surface-cut matter source; radial error is larger (spherical
+  401 -> 801: M 3.6 ppm, R 14.1 ppm). Floor stays 41 pending owner ruling.
+
+
 ## 2026-11-21 — Owner goal SDIV < 100; dispatched: radial-error audit
 
 - Owner: "Audit where the radial error lives and we need to go down to SDIV <100 since the main reason to use clever
