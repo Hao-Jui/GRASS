@@ -4,7 +4,8 @@ module stationary_f_mode_mod
   use neutral_result_mod, only: projected_mode, NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
   use stationary_metric_mod, only: stationary_point, prepare_stationary_point, stationary_response, circular_velocity
   use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, &
-    field_jets, solve_band_system, surface_fitted_quadrature, surface_density_moments, uniform_background_enthalpy
+    field_jets, solve_band_system, surface_fitted_quadrature, surface_density_moments, uniform_background_enthalpy, &
+    perturbation_radial_nodes
   use trial_functions_mod, only: make_trial_functions, NONAXISYMMETRIC_TRIAL_BASIS
   use energy_projection_mod, only: project_energy_conservation
   use f_mode_continuation_mod, only: find_projected_mode
@@ -48,7 +49,7 @@ module stationary_f_mode_mod
 contains
 
   subroutine solve_stationary_f_mode(m_mode, j_max, k_max, reference_coefficients, min_overlap, result)
-    use para_mod, only: SDIV, MDIV, s_pwr, s_gp, background_mu => mu, r_e, Omega_e, &
+    use para_mod, only: MDIV, s_pwr, s_gp, background_mu => mu, r_e, Omega_e, &
       gama, rho, alpha, ww, h_center, r_ratio, enthalpy_min, mass, mass_0, T_kin, mass_p, eos_file, &
       neutral_surface_density_tol, n_PT
     use eos_mod, only: pe_at_h, p_at_e_dual
@@ -78,7 +79,7 @@ contains
     integer :: i, j, k, b, c, ii, jj, row, col, idx, n, nt, np, status, info, field, term, band
     integer :: radial_reach, n_s, n_mu
 
-    n_s = SDIV
+    n_s = perturbation_radial_nodes()
     n_mu = MDIV-1
     result%m_mode = m_mode
     result%n_s = n_s
@@ -420,7 +421,7 @@ contains
   end subroutine project_stationary_trials
 
   subroutine solve_static_tide(i_out, i_match, tied, result, equation_pair, full_model)
-    use para_mod, only: SDIV, MDIV, s_pwr, r_e, Omega_e, r_ratio, active_theory, THEORY_GR, n_PT, &
+    use para_mod, only: MDIV, s_pwr, r_e, Omega_e, r_ratio, active_theory, THEORY_GR, n_PT, &
       enthalpy_min, mass, G, C, KAPPA
     use eos_mod, only: pe_at_h, p_at_e_dual
     use ad_mod, only: dual, dual_var
@@ -445,7 +446,8 @@ contains
 
     if (active_theory /= THEORY_GR .or. Omega_e /= 0._wp .or. r_ratio /= 1._wp) return
     if (n_PT /= 0 .or. s_pwr /= 1 .or. r_e <= 0._wp) return
-    if (SDIV < 9 .or. MDIV < 3 .or. i_out < 9 .or. i_out >= SDIV) return
+    if (perturbation_radial_nodes() < 9 .or. MDIV < 3 .or. i_out < 9 .or. i_out >= perturbation_radial_nodes()) &
+      return
     if (any(i_match < 4) .or. any(i_match > i_out-3)) return
     independent_fields = .false.
     if (present(full_model)) independent_fields = full_model

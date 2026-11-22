@@ -63,6 +63,18 @@ set_tests_properties(test_static_tide_low_compactness PROPERTIES FIXTURES_REQUIR
   RUN_SERIAL TRUE TIMEOUT 240
   PASS_REGULAR_EXPRESSION "static_tide: [0-9]+ passed, 0 failed"
   ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+add_test(NAME test_static_tide_refined COMMAND test_static_tide refined
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_static_tide_refined PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
+  RUN_SERIAL TRUE TIMEOUT 120
+  PASS_REGULAR_EXPRESSION "static_tide: [0-9]+ passed, 0 failed"
+  ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+add_test(NAME test_static_tide_refinement_refused COMMAND test_static_tide refinement-refused
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_static_tide_refinement_refused PROPERTIES FIXTURES_REQUIRED "NeutralEOS;OutputDirs"
+  RUN_SERIAL TRUE TIMEOUT 120
+  PASS_REGULAR_EXPRESSION "background_refinement must be at least 1"
+  ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 add_executable(test_m0_tangent neutral/test_m0_tangent.f90)
 target_link_libraries(test_m0_tangent test_utils grass_ci_lib)
 add_test(NAME test_m0_tangent

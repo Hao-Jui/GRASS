@@ -10,6 +10,8 @@ program test_static_tide
   use spin_workspace_mod, only: radial_quad_weights, angular_quad_weights
   use analysis_mod, only: moment_inertia
   use stationary_f_mode_mod, only: static_tide_result, solve_static_tide, match_static_tide_exterior, static_tide_exterior_pair
+  use axisymmetric_neutral_mod, only: axisymmetric_mode, solve_axisymmetric_neutral
+  use perturbation_grid_mod, only: perturbation_radial_nodes
   use ope_eq_mod, only: deriv_s_and_ss_1d
   use toolkit_mod, only: interp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
@@ -19,11 +21,12 @@ program test_static_tide
   real(wp) :: epsilon_bar = 0.144384_wp, k2_ref = 0.0738907404656207_wp, y_ref = 0.8659280276021700_wp
   real(wp) :: y_tied_ref = 0.8134693704969433_wp
   type(static_tide_result) :: tide, tied, invalid
+  type(axisymmetric_mode) :: axisymmetric
   type(dual) :: dp
   real(wp) :: error(3), tov_k2, tov_y, moi(2), t0, t1, matched, cc, yy, nan, saved_surface_s
   integer :: resolution, n_res, grids(3), i_out, i_match(2), status, i, b
   real(wp) :: nested_y(141,3), nested_r(141), y_minus(3), y_plus(3), vacuum_defect(3)
-  logical :: diagnose, independent_fields
+  logical :: diagnose, independent_fields, refined, refused
   character(len=32) :: argument
 
   grids = [201,401,801]; n_res = 2
@@ -43,9 +46,19 @@ program test_static_tide
   if (independent_fields) then
     grids(1) = 401; n_res = 1
   end if
+  ! Equilibrium on 1601 nodes, perturbations on 401: the frozen-donor setting of records/qnm/background_error_split.md.
+  refined = trim(argument) == 'refined'
+  refused = trim(argument) == 'refinement-refused'
+  if (refined) then
+    grids(1) = 1601; n_res = 1; background_refinement = 4
+  end if
+  if (refused) then
+    grids(1) = 201; n_res = 1
+  end if
   if (trim(argument) == '801') n_res = 3
   if (diagnose) n_res = 3
-  if (len_trim(argument) > 0 .and. trim(argument) /= '801' .and. .not. diagnose .and. .not. independent_fields) &
+  if (len_trim(argument) > 0 .and. trim(argument) /= '801' .and. .not. diagnose .and. .not. independent_fields .and. &
+    .not. refined .and. .not. refused) &
     error stop 'test_static_tide: invalid finest grid'
   nan = ieee_value(0._wp,ieee_quiet_nan)
   call match_static_tide_exterior(0._wp,1._wp,1._wp,2._wp,matched,status)
@@ -75,6 +88,9 @@ program test_static_tide
     angular_collocation = COLLOCATION_LEG; shooting = SHOOT_FIX2_RP
     run_task = shoot; output = .false.; timing = .false.; disk_present = .false.
     eos_file = 'neutral_N1_K100'; r_ratio = 1._wp
+    if (refined) then
+      shooting = SHOOT_2D; FIX2 = 'neutral'; neutral_equilibrium_tol = 1.e-12_wp
+    end if
     call initialize_theory()
     call loadEos
     e_center = epsilon_bar*C*C*KSCALE/(density_unit*100._wp)
@@ -86,8 +102,9 @@ program test_static_tide
     call assert_true('GR spherical static input',active_theory == THEORY_GR .and. r_ratio == 1._wp .and. &
       Omega_e == 0._wp .and. all(ww == 0._wp) .and. MDIV-1 == 40)
     call assert_rel_near('fixed central density',epsilon_bar,e_center*density_unit*100._wp/(C*C*KSCALE),1.e-14_wp)
-    i_out = 1+7*(SDIV-1)/10
-    i_match = [1+6*(SDIV-1)/10,1+13*(SDIV-1)/20]
+    i_out = 1+7*(perturbation_radial_nodes()-1)/10
+    i_match = [1+6*(perturbation_radial_nodes()-1)/10,1+13*(perturbation_radial_nodes()-1)/20]
+    if (refused) background_refinement = 0
     write(*,'(A,7I6,2ES24.15)') 'STATIC_INPUT GR Omega=0 m=2 fields=h,K; SDIV MDIV rays out match pair: ', &
       SDIV,MDIV,MDIV-1,i_out,i_match,1,epsilon_bar,r_ratio
     write(*,'(A,2ES24.15)') 'STATIC_TOV k2 y: ',tov_k2,tov_y
@@ -113,6 +130,14 @@ program test_static_tide
       write(*,'(A,ES24.15)') 'STATIC_RADIAL_CONSTRAINT ', &
         maxval(abs(tide%radial_metric+tide%h))/maxval(abs(tide%h))
       call assert_rel_near('six-field static known answer',k2_ref,tide%k2(1),1.e-3_wp)
+      call test_summary('static_tide')
+      stop
+    end if
+    if (refined) then
+      call assert_rel_near('refined k2 equals the frozen 1601 donor value',0.073901191399010968_wp,tide%k2(1),1.e-10_wp)
+      call solve_axisymmetric_neutral(1,1,1.e-6_wp,1.e-8_wp,[real(wp)::],0.7_wp,axisymmetric)
+      call assert_true('m=0 neutral refused with refinement',axisymmetric%status == NEUTRAL_BAD_INPUT .and. &
+        index(axisymmetric%message,'background_refinement') > 0)
       call test_summary('static_tide')
       stop
     end if

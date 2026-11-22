@@ -13,7 +13,7 @@ module displacement_qnm_mod
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
     angular_derivative_matrices, solve_block_system, subtract_block_product, block_row, block_sample_factor, &
-    surface_density_moments
+    surface_density_moments, perturbation_radial_nodes
   use trial_functions_mod, only: make_trial_functions
   use f_mode_continuation_mod, only: real_generalized_eigenpairs
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, local_maps, prepare_local_maps, &
@@ -138,7 +138,7 @@ contains
     logical :: rotating, loewner
     integer :: n, root
 
-    grid = [SDIV, 8]
+    grid = [perturbation_radial_nodes(), 8]
     status = NEUTRAL_BAD_INPUT
     trials = -1
     root_counts = 0
@@ -210,7 +210,7 @@ contains
     if (.not. all(ieee_is_finite(rho)) .or. .not. all(ieee_is_finite(gama)) .or. .not. all(ieee_is_finite(alpha)) &
       .or. .not. all(ieee_is_finite(ww)) .or. .not. all(ieee_is_finite(enthalpy)) .or. &
       .not. all(ieee_is_finite(omg))) return
-    if (n_s < 8 .or. n_s > SDIV .or. n_mu < 1 .or. r_e <= 0._wp) return
+    if (n_s < 8 .or. n_s > perturbation_radial_nodes() .or. n_mu < 1 .or. r_e <= 0._wp) return
     if (min(j_max, k_max) < 0 .or. max(j_max, k_max) > 16) return
     first = 1
     if (present(exclude_monopole)) then

@@ -1,5 +1,26 @@
 # Development handoff
 
+## 2026-11-21 — LANDED: `background_refinement` knob (equilibrium on refine*(SDIV-1)+1 nodes, perturbation solvers on SDIV)
+
+- Squash of lane commits `c403746` (knob) and `33c6334` (displacement count), Opus lane, worktree `GRASS.wt/refine_knob`
+  (pruned). Panel line `integer :: background_refinement = 1` in `tests/CI/para_panel.f90:35` and added to the owner's
+  local `src/para_panel.f90` (ignored file). `src/main.f90` refuses r < 1, sets SDIV = r*(SDIV-1)+1 before
+  `initialize_theory`, prints `Refinement: r (perturbation radial nodes N)`; owner's uncommitted mu-grid edit kept
+  unstaged. `perturbation_radial_nodes()` (`perturbation_grid_mod`) replaces SDIV as the perturbation count in
+  `potential_qnm_mod`, `stationary_f_mode_mod`, `neutral_constraint_mod`, `displacement_qnm_mod`; `prepare_stationary_grid`
+  takes every r-th node, divides the radial matrices by r (exact for powers of 2), restricts fine-grid jets, injects values.
+- [M] refine = 1: stdout byte-identical (timing lines excepted) on 9 rows incl. sentinels, properties.dat identical.
+- [M] refine > 1 vs the error-split frozen-J values, all to 17 digits: N1 F 7.25189173958193822e-1 - 4.643e-6 i and H1
+  3.57338018196845741 at r = 8 (1601 -> 201); IL f 1.41540493041928772 + 3.43261348540430437e-4 i at r = 2; k2
+  7.39011913990109681e-2 at r = 4; N1 survey 6/6 roots equal.
+- [M] N1 equilibrium + survey, median of 3, 1 thread: r = 8 (1601 -> 201) 16.41 s vs r = 1 at 201 17.46 s (record
+  coupled extrapolation for 10 ppm: 72.6 s); peak 378 MB roots / 1.025 GB survey (MallocLargeCache=0).
+- New CTests `test_static_tide_refined` (k2 pin 1e-10, axisymmetric refusal) and `test_static_tide_refinement_refused`.
+  Dispatcher check on a `git write-tree` archive (CI panel): 7/7 static-tide + tensor-grid rows pass.
+- Open items: axisymmetric neutral (message), radial neutral (status only) and m = 0 neutral shooting refuse at r /= 1
+  (they linearise the equilibrium on its own grid; fine-grid cost est. 64x for radial at 1601). Full label set: at the
+  merge wave with the Dirac landing.
+
 ## 2026-11-21 — Centre-only check: the Green-split duplication IS the centre-derivative cause, but a local fix moves the first-order Lorenz peak to the scheme junction (not landed)
 
 - Appended to `records/qnm/centre_rows_test.md` (+ TSV); lane commits `d766891..b232967` in `GRASS.wt/centre_rows`.

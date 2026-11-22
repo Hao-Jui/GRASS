@@ -2,13 +2,14 @@ program grass
   use iso_fortran_env, only: error_unit
   use eos_mod, only: loadEos, eos_energy_surface
   use grid_mod, only: make_grid, GridTrig
+  use perturbation_grid_mod, only: perturbation_radial_nodes
   use shoot_mod, only: shoot_v2
   use toolkit_mod, only: debug_mod_bessel
   use para_mod, only: wp, initialize_theory, angular_collocation, run_task, &
                       has_scalar, mphi_goal, scalarton, B_goal, &
                       solver_type, A_diff, lambda1, lambda2, &
                       s_gp, SDIV, MDIV, s_pwr, C, KSCALE, &
-                      surrogate, SURROGATE_RATIONAL, SURROGATE_LOEWNER
+                      surrogate, SURROGATE_RATIONAL, SURROGATE_LOEWNER, background_refinement
   use constrain_mod, only: hamiltonian
   use starting_model_mod, only: initialize_starting_model
   use MRcurve_mod, only: MRcurve
@@ -17,6 +18,8 @@ program grass
   real(wp) :: hamL2
   character(len=10) :: mu_grid_name
 
+  if (background_refinement < 1) error stop "background_refinement must be at least 1"
+  SDIV = background_refinement*(SDIV-1)+1
   call initialize_theory()
   
   print *, " "
@@ -57,6 +60,8 @@ program grass
 
   write(*,fmt="(A18,es18.9)",Advance='NO') " Outer boundary:", (s_gp(SDIV-1) / ( 1._wp - s_gp(SDIV-1) ))**s_pwr
   write(*,"(A18,i0,A,i0)") "Resolution: ", SDIV, " x ", MDIV
+  write(*,"(A18,i0,A,i0,A)") "Refinement: ", background_refinement, " (perturbation radial nodes ", &
+    perturbation_radial_nodes(), ")"
   write(*,"(A18,es18.9)") "Surface eps:", eos_energy_surface / (C*C*KSCALE)
   
   !call debug_mod_bessel; stop "debug_mod_bessel output written"

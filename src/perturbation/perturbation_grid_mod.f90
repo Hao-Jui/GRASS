@@ -12,7 +12,7 @@ module perturbation_grid_mod
   private
   public :: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, field_jets, &
     solve_band_system, solve_block_system, subtract_block_product, block_row, block_sample_factor, surface_fitted_quadrature, &
-    uniform_background_enthalpy, surface_density_moments, surface_power_moments
+    uniform_background_enthalpy, surface_density_moments, surface_power_moments, perturbation_radial_nodes
 
   type stationary_grid
     real(wp), allocatable :: r(:), mu(:)
@@ -328,9 +328,20 @@ contains
       change*(prefactor(1)*integral(1)+prefactor_change*integral(2)))
   end subroutine surface_power_moments
 
+  ! Radial nodes of the perturbation solvers: every background_refinement-th node of the background s_gp.
+  integer function perturbation_radial_nodes() result(n_s)
+    use para_mod, only: SDIV, background_refinement
+
+    if (background_refinement < 1) error stop 'background_refinement must be at least 1'
+    if (mod(SDIV-1, background_refinement) /= 0) error stop 'SDIV-1 must be a multiple of background_refinement'
+    n_s = (SDIV-1)/background_refinement+1
+  end function perturbation_radial_nodes
+
+  ! n_s perturbation nodes s = s_gp(1::background_refinement); with refinement the background jets are taken on
+  ! the background nodes and injected, the derivative matrices act on the perturbation nodes.
   subroutine prepare_stationary_grid(m_mode, n_s, n_mu, s, result, wm, ws, identity, &
       Dr, Drr, Dt, Dtt, Dt0, Dtt0, radial_scale, potentials, radial_reach, band, static_boundary)
-    use para_mod, only: SDIV, MDIV, s_gp, background_mu => mu, r_e, gama, rho, alpha, ww
+    use para_mod, only: SDIV, MDIV, s_gp, background_mu => mu, r_e, gama, rho, alpha, ww, background_refinement
     integer, intent(in) :: m_mode, n_s, n_mu
     ! Keep the base fused 1-mu**2 evaluation; reusing its rounded square changes mode bytes.
     class(stationary_grid), volatile, intent(inout) :: result
@@ -339,32 +350,26 @@ contains
     real(wp), allocatable, intent(out) :: radial_scale(:), potentials(:,:,:,:)
     integer, intent(out) :: radial_reach, band
     real(wp), allocatable :: gx(:), gw(:), old_fields(:,:,:), background(:,:,:), jets(:,:,:)
+    real(wp), allocatable :: fine_identity(:,:), fine_Dr(:,:), fine_Drr(:,:), fine_scale(:), fine_background(:,:,:)
     logical, intent(in), optional :: static_boundary
-    integer :: i, ii, field, last_i
+    integer :: i, ii, field, last_i, stride, n_fine
 
+    stride = background_refinement
+    if (stride < 1) error stop 'background_refinement must be at least 1'
+    n_fine = 1+(n_s-1)*stride
+    if (n_fine > SDIV) error stop 'prepare_stationary_grid: perturbation grid exceeds the background grid'
     allocate(s(n_s), gx(2*n_mu), gw(2*n_mu), wm(n_mu), ws(n_s), identity(n_s,n_s), &
       Dr(n_s,n_s), Drr(n_s,n_s), Dt(n_mu,n_mu), Dtt(n_mu,n_mu), &
       Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu), radial_scale(n_s))
-    s = s_gp(:n_s)
+    s = s_gp(1:n_fine:stride)
     allocate(result%r(n_s), result%mu(n_mu))
     result%r = r_e*s/(1._wp-s)
     call gauss_legendre(2*n_mu, gx, gw)
     result%mu = 2._wp*gx(n_mu+1:)-1._wp
     wm = 2._wp*gw(n_mu+1:)
     call angular_derivative_matrices(result, m_mode, 0, Dt0, Dtt0, Dt, Dtt)
-    identity = 0._wp
-    do i = 1, n_s
-      identity(i,i) = 1._wp
-    end do
+    call radial_derivative_matrices(s, stride, identity, Dr, Drr, radial_scale)
     call integrate_profiles(s, identity, ws)
-    do i = 1, n_s
-      call deriv_s_and_ss_1d(identity(:,i), Dr(:,i), Drr(:,i))
-    end do
-    do i = 1, n_s
-      radial_scale(i) = (1._wp-s(i))**2/r_e
-      Drr(i,:) = radial_scale(i)**2*Drr(i,:)-2._wp*(1._wp-s(i))**3/r_e**2*Dr(i,:)
-      Dr(i,:) = radial_scale(i)*Dr(i,:)
-    end do
     radial_reach = 0
     last_i = n_s-1
     if (present(static_boundary)) then
@@ -382,13 +387,53 @@ contains
     old_fields(3,:,:) = alpha
     old_fields(4,:,:) = ww
     call regrid_fields(old_fields, s_gp, background_mu, s, result%mu, 2, background)
-    deallocate(old_fields)
     allocate(potentials(4,6,n_s,n_mu))
-    do field = 1, 4
-      call field_jets(background(field,:,:), Dr, Drr, Dt0, Dtt0, jets)
-      potentials(field,:,:,:) = jets
-    end do
+    if (stride == 1) then
+      do field = 1, 4
+        call field_jets(background(field,:,:), Dr, Drr, Dt0, Dtt0, jets)
+        potentials(field,:,:,:) = jets
+      end do
+    else
+      allocate(fine_identity(n_fine,n_fine), fine_Dr(n_fine,n_fine), fine_Drr(n_fine,n_fine), fine_scale(n_fine))
+      call radial_derivative_matrices(s_gp(:n_fine), 1, fine_identity, fine_Dr, fine_Drr, fine_scale)
+      deallocate(fine_identity)
+      call regrid_fields(old_fields, s_gp, background_mu, s_gp(:n_fine), result%mu, 2, fine_background)
+      do field = 1, 4
+        call field_jets(fine_background(field,:,:), fine_Dr, fine_Drr, Dt0, Dtt0, jets)
+        potentials(field,:,:,:) = jets(:,1:n_fine:stride,:)
+        potentials(field,1,:,:) = background(field,:,:)
+      end do
+    end if
+    deallocate(old_fields)
   end subroutine prepare_stationary_grid
+
+  ! Matrices of d/dr and d2/dr2 on node values at the uniform nodes s, spaced stride*DS, and ds/dr.
+  subroutine radial_derivative_matrices(s, stride, identity, Dr, Drr, radial_scale)
+    use para_mod, only: r_e
+    real(wp), intent(in) :: s(:)
+    integer, intent(in) :: stride
+    real(wp), intent(out) :: identity(:,:), Dr(:,:), Drr(:,:), radial_scale(:)
+    integer :: i, n_s
+
+    n_s = size(s)
+    identity = 0._wp
+    do i = 1, n_s
+      identity(i,i) = 1._wp
+    end do
+    do i = 1, n_s
+      call deriv_s_and_ss_1d(identity(:,i), Dr(:,i), Drr(:,i))
+    end do
+    ! deriv_s_and_ss_1d differences on the background spacing DS.
+    if (stride > 1) then
+      Dr = Dr/real(stride, wp)
+      Drr = Drr/real(stride, wp)**2
+    end if
+    do i = 1, n_s
+      radial_scale(i) = (1._wp-s(i))**2/r_e
+      Drr(i,:) = radial_scale(i)**2*Drr(i,:)-2._wp*(1._wp-s(i))**3/r_e**2*Dr(i,:)
+      Dr(i,:) = radial_scale(i)*Dr(i,:)
+    end do
+  end subroutine radial_derivative_matrices
 
   ! theta-derivative matrices on the grid's mu nodes for sin^exponent(theta) mu^parity G(mu^2) (Dt, Dtt)
   ! and for G(mu^2) (Dt0, Dtt0).

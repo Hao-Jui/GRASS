@@ -8,7 +8,8 @@ module potential_qnm_mod
   use toolkit_mod, only: interp_stencil, n_order
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
-    angular_derivative_matrices, solve_block_system, block_row, block_sample_factor, surface_density_moments
+    angular_derivative_matrices, solve_block_system, block_row, block_sample_factor, surface_density_moments, &
+    perturbation_radial_nodes
   use trial_functions_mod, only: make_trial_functions
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_components, outgoing_factor, &
@@ -134,7 +135,7 @@ contains
   ! signed check certifies the pencil map before searching the reflected band and also returns its setup.
   subroutine survey_potential_background(m_mode, upper_edge, results, bands, work, settings, n_mu, n_s, &
       selected_setup, reflection)
-    use para_mod, only: SDIV, Omega_e, solver_type, surrogate
+    use para_mod, only: Omega_e, solver_type, surrogate
     integer, intent(in) :: m_mode
     real(wp), intent(in) :: upper_edge
     type(qnm_survey_result), intent(out) :: results(2)
@@ -155,7 +156,7 @@ contains
     if (.not. ieee_is_finite(Omega_e) .or. trim(solver_type) /= 'uniform') return
     if (.not. qnm_survey_route(surrogate, loewner)) return
     rotating = Omega_e /= 0._wp
-    state%m_mode = m_mode; state%n_s = SDIV; state%n_mu = 8
+    state%m_mode = m_mode; state%n_s = perturbation_radial_nodes(); state%n_mu = 8
     if (present(n_s)) state%n_s = n_s
     if (present(n_mu)) state%n_mu = n_mu
     preferences%spherical_trials = potential_spherical_trials
@@ -474,12 +475,12 @@ contains
     end do
   end subroutine potential_qnm_node_counts
 
-  ! Even reflection sector, m = +-2..+-5, on the GRASS background held in para_mod: n_s radial nodes of s_gp
-  ! (n_s = SDIV reaches SMAX), n_mu angular nodes, trials make_trial_functions(|m|, j_max, k_max).
-  ! coefficient_form (default on) adds the exact coefficient
+  ! Even reflection sector, m = +-2..+-5, on the GRASS background held in para_mod: n_s perturbation radial nodes
+  ! (n_s = perturbation_radial_nodes() reaches SMAX), n_mu angular nodes,
+  ! trials make_trial_functions(|m|, j_max, k_max). coefficient_form (default on) adds the exact coefficient
   ! form of the metric evaluation (prepare_potential_form); its degree guard failing refuses the setup.
   subroutine prepare_potential_qnm(m_mode, n_s, n_mu, j_max, k_max, setup, coefficient_form)
-    use para_mod, only: SDIV, r_e, Omega_e, enthalpy_min, mass, G, C, KAPPA, active_theory, THEORY_GR, n_PT
+    use para_mod, only: r_e, Omega_e, enthalpy_min, mass, G, C, KAPPA, active_theory, THEORY_GR, n_PT
     use eos_mod, only: pe_at_h, p_at_e_dual
     use ad_mod, only: dual, dual_var
     use toolkit_mod, only: interp
@@ -498,7 +499,7 @@ contains
 
     setup%status = NEUTRAL_BAD_INPUT
     if (active_theory /= THEORY_GR .or. n_PT > 0) return
-    if (n_s < 8 .or. n_s > SDIV .or. n_mu < 1 .or. r_e <= 0._wp) return
+    if (n_s < 8 .or. n_s > perturbation_radial_nodes() .or. n_mu < 1 .or. r_e <= 0._wp) return
     setup%m_mode = m_mode
     setup%Omega = Omega_e
     setup%mass = mass*G/(C*C*sqrt(KAPPA))

@@ -3,7 +3,7 @@ module axisymmetric_neutral_mod
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, DS, s_gp, background_mu => mu, D_mu, D2_mu, angular_collocation, &
     COLLOCATION_UNI, active_theory, THEORY_GR, n_PT, s_pwr, solver_type, eos_file, r_ratio, r_e, Omega_e, &
-    h_center, enthalpy_min, rho, gama, alpha, ww, enthalpy, omg
+    h_center, enthalpy_min, rho, gama, alpha, ww, enthalpy, omg, background_refinement
   use neutral_result_mod, only: projected_mode, NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE, &
     NEUTRAL_DEGENERATE
   use toolkit_mod, only: interp
@@ -121,6 +121,8 @@ contains
     result%eos_name = eos_file
     result%mode%residual = ieee_value(1._wp, ieee_quiet_nan)
     result%status = NEUTRAL_BAD_INPUT
+    result%message = 'm=0 neutral: differentiates the equilibrium on its own grid; requires background_refinement = 1'
+    if (background_refinement /= 1) return
     result%message = 'Rotating m=0 neutral point requires GR, uniform rotation and a converged background'
     if (active_theory /= THEORY_GR .or. trim(solver_type) /= 'uniform') return
     if (n_PT /= 0 .or. s_pwr /= 1 .or. angular_collocation == COLLOCATION_UNI) return

@@ -2,7 +2,7 @@ module radial_neutral_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, DS, S_E, s_gp, s_pwr, r_ratio, Omega_e, active_theory, THEORY_GR, &
-    n_PT, enthalpy_min, MB, KSCALE, C, KAPPA, G, PI
+    n_PT, enthalpy_min, MB, KSCALE, C, KAPPA, G, PI, background_refinement
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
   use ad_mod, only: dual, dual_var
   use eos_mod, only: pe_at_h, p_at_e_dual, n0_at_e
@@ -59,6 +59,8 @@ contains
     psi = ieee_value(1._wp, ieee_quiet_nan)
     R_d = psi(1)
     status = NEUTRAL_BAD_INPUT
+    ! The tangent of the frozen-state map exists on the equilibrium grid only.
+    if (background_refinement /= 1) return
     if (.not. radial_background(x, n_fluid)) return
     if (.not. ieee_is_finite(fd_eps) .or. fd_eps <= 0._wp) return
     if (present(normalization)) then

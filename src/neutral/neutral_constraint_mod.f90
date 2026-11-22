@@ -3,6 +3,7 @@ module neutral_constraint_mod
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, smooth_eos_table
   use trial_functions_mod, only: M0_TRIAL_BASIS, NONAXISYMMETRIC_TRIAL_BASIS
+  use perturbation_grid_mod, only: perturbation_radial_nodes
   use stationary_f_mode_mod, only: physical_mode, solve_stationary_f_mode, write_stationary_f_mode
   use axisymmetric_neutral_mod, only: axisymmetric_mode, solve_axisymmetric_neutral, displacement_trial_count, &
     embed_displacement_coefficients, write_axisymmetric_mode, M0_FD_EPS, M0_TRUE_RESIDUAL_TOL
@@ -20,13 +21,13 @@ contains
 
   integer function neutral_request_status() result(status)
     use para_mod, only: neutral_m, active_theory, THEORY_GR, model_family, MODEL_NS, &
-      solver_type, shooting, SHOOT_2D, SDIV, MDIV, neutral_j_max, neutral_k_max, s_pwr, &
+      solver_type, shooting, SHOOT_2D, MDIV, neutral_j_max, neutral_k_max, s_pwr, &
       neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol, neutral_surface_density_tol, &
-      neutral_equilibrium_tol, neutral_point_tol, FIX1, angular_collocation, COLLOCATION_UNI
+      neutral_equilibrium_tol, neutral_point_tol, FIX1, angular_collocation, COLLOCATION_UNI, background_refinement
 
     status = NEUTRAL_BAD_INPUT
     if (neutral_m == 0) then
-      if (angular_collocation == COLLOCATION_UNI .or. MDIV < 5) return
+      if (angular_collocation == COLLOCATION_UNI .or. MDIV < 5 .or. background_refinement /= 1) return
     else if (neutral_m < 2 .or. neutral_m > 5) then
       return
     end if
@@ -34,7 +35,7 @@ contains
     if (trim(solver_type) /= 'uniform') return
     if (shooting /= SHOOT_2D) return
     if (trim(FIX1) /= 'M_goal' .and. trim(FIX1) /= 'Mb_goal') return
-    if (s_pwr /= 1 .or. SDIV < 9 .or. MDIV < 3) return
+    if (s_pwr /= 1 .or. perturbation_radial_nodes() < 9 .or. MDIV < 3) return
     if (.not. trial_sizes_admitted()) return
     if (.not. all(ieee_is_finite([neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol, &
       neutral_point_tol]))) return
@@ -48,6 +49,7 @@ contains
 
   subroutine require_neutral_solver()
     use, intrinsic :: iso_fortran_env, only: error_unit
+    use para_mod, only: neutral_m, background_refinement
     integer :: status
 
     status = neutral_request_status()
@@ -58,6 +60,8 @@ contains
       write(error_unit,'(A)') 'neutral: requires GR, uniform NS, m=0 or 2..5 and SHOOT_2D'
       if (.not. trial_sizes_admitted()) write(error_unit,'(A)') &
         'neutral: trial sizes need 0 <= j_max, k_max <= 15'
+      if (neutral_m == 0 .and. background_refinement /= 1) write(error_unit,'(A)') &
+        'neutral: m=0 differentiates the equilibrium on its own grid and requires background_refinement = 1'
     end select
     error stop 'Neutral constraint unavailable'
   end subroutine require_neutral_solver
@@ -109,7 +113,7 @@ contains
   end subroutine evaluate_neutral_constraint
 
   subroutine reset_neutral_reference()
-    use para_mod, only: neutral_reference_file, neutral_m, SDIV, MDIV, neutral_j_max, &
+    use para_mod, only: neutral_reference_file, neutral_m, MDIV, neutral_j_max, &
       neutral_k_max, neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol, &
       neutral_surface_density_tol, neutral_equilibrium_tol, neutral_point_tol, eos_file
     character(len=8192) :: line
@@ -120,7 +124,7 @@ contains
     allocate(reference_coefficients(0))
     minimum_overlap = 1._wp
     write(*,'(A,5I6)') 'neutral: m, radial, angular, j_max, k_max: ', &
-      neutral_m, SDIV, MDIV-1, neutral_j_max, neutral_k_max
+      neutral_m, perturbation_radial_nodes(), MDIV-1, neutral_j_max, neutral_k_max
     write(*,'(A,3ES14.5)') 'neutral: overlap, linear tolerance, conservation tolerance: ', &
       neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol
     write(*,'(2A)') 'neutral: continuation reference: ', trim(neutral_reference_file)

@@ -32,6 +32,7 @@ module para_mod
   integer, parameter :: s_pwr = 1
   integer :: SDIV = 2 * res + 1
   integer :: MDIV = 41
+  integer :: background_refinement = 1
 
   ! -- Target quantities -----------------------------------------------------
   real(wp) :: e_center_default = 0.80e15_wp
