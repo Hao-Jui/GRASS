@@ -5,7 +5,7 @@ program test_neutral_trial_functions
   use toolkit_mod, only: plgndr
   use trial_functions_mod, only: make_trial_functions
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_M0_DEFERRED
-  use test_utils, only: assert_true, assert_near, test_summary
+  use test_utils, only: assert_true, assert_near, max_or_nan, test_summary
   implicit none
   real(wp) :: r(3), mu(5), seed, expected
   real(wp), allocatable :: delta_U(:,:,:)
@@ -178,10 +178,10 @@ contains
       call assert_true('polar family has zero radial component', all(radial(:,:,start:start+j_max) == 0._wp))
       index = (2*k_max+1)*block_size+k
       call assert_true('gradient lead has its original polar factor', &
-        maxval(abs(polar(:,:,index)-spread(radius**(2*k-2),2,n_angular)*spread(harmonics,1,n_radial))) < 1.e-14_wp)
+        max_or_nan([abs(polar(:,:,index)-spread(radius**(2*k-2),2,n_angular)*spread(harmonics,1,n_radial))]) < 1.e-14_wp)
       harmonics = [(plgndr(2*k,0,angular(angle)), angle=1,n_angular)]
       call assert_true('gradient lead has its original radial factor', &
-        maxval(abs(radial(:,:,index)-spread(2*k*radius**(2*k-1),2,n_angular)*spread(harmonics,1,n_radial))) < 1.e-14_wp)
+        max_or_nan([abs(radial(:,:,index)-spread(2*k*radius**(2*k-1),2,n_angular)*spread(harmonics,1,n_radial))]) < 1.e-14_wp)
     end do
     write(*,'(A,3ES14.6)') 'DISPLACEMENT_BASIS span errors (both ways), flat Gram error ', span_error, gram_error
     call assert_true('each new trial lies in the monomial span', span_error(1) <= 1.e-12_wp)
@@ -194,14 +194,14 @@ contains
     call assert_true('negative radial difference accepted', status == NEUTRAL_OK)
     if (.not. allocated(radial_hi) .or. .not. allocated(radial_lo)) return
     radial = (radial_hi-radial_lo)/(2*step)-dr
-    slope_error(1) = maxval(maxval(maxval(abs(radial),dim=1),dim=1)/max(1._wp,maxval(maxval(abs(dr),dim=1),dim=1)))
+    slope_error(1) = max_or_nan([(abs(radial(:,:,index))/max(1._wp,maxval(abs(dr(:,:,index)))), index=1,size(radial,3))])
     call make_trial_functions(0, j_max, k_max, radius, cos(angles+step), radial_hi, status, polar_hi)
     call assert_true('positive polar difference accepted', status == NEUTRAL_OK)
     call make_trial_functions(0, j_max, k_max, radius, cos(angles-step), radial_lo, status, polar_lo)
     call assert_true('negative polar difference accepted', status == NEUTRAL_OK)
     if (.not. allocated(polar_hi) .or. .not. allocated(polar_lo)) return
     polar = (polar_hi-polar_lo)/(2*step)-dt
-    slope_error(2) = maxval(maxval(maxval(abs(polar),dim=1),dim=1)/max(1._wp,maxval(maxval(abs(dt),dim=1),dim=1)))
+    slope_error(2) = max_or_nan([(abs(polar(:,:,index))/max(1._wp,maxval(abs(dt(:,:,index)))), index=1,size(polar,3))])
     write(*,'(A,2ES14.6)') 'DISPLACEMENT_BASIS centred radial and polar slope errors ', slope_error
     call assert_true('radial and polar slopes match centred differences', all(slope_error <= 1.e-7_wp))
 
@@ -210,7 +210,7 @@ contains
     if (status == NEUTRAL_OK) then
       call assert_true('extreme-grid trials and slopes finite', all(ieee_is_finite(radial)) .and. &
         all(ieee_is_finite(polar)) .and. all(ieee_is_finite(dr)) .and. all(ieee_is_finite(dt)))
-      call assert_true('radial centre derivative retains its regular limit', maxval(abs(dr(1,:,1)-sqrt(5._wp))) < 1.e-14_wp)
+      call assert_true('radial centre derivative retains its regular limit', max_or_nan([abs(dr(1,:,1)-sqrt(5._wp))]) < 1.e-14_wp)
     end if
     call make_trial_functions(0, -1, 0, radius, angular, radial, status, polar)
     call assert_true('displacement negative order refused and output cleared', status == NEUTRAL_BAD_INPUT .and. &
@@ -257,8 +257,10 @@ contains
     jacobi = reshape(real(values,real128), [nr*na,n])
     new_from_old = matmul(monomials,transform)
     old_from_new = matmul(jacobi,inverse)
-    span_error(1) = max(span_error(1),real(maxval(maxval(abs(jacobi-new_from_old),dim=1)/maxval(abs(jacobi),dim=1)),wp))
-    span_error(2) = max(span_error(2),real(maxval(maxval(abs(monomials-old_from_new),dim=1)/maxval(abs(monomials),dim=1)),wp))
+    span_error(1) = max_or_nan([span_error(1), &
+      (real(abs(jacobi(:,order)-new_from_old(:,order))/maxval(abs(jacobi(:,order))),wp), order=1,n)])
+    span_error(2) = max_or_nan([span_error(2), &
+      (real(abs(monomials(:,order)-old_from_new(:,order))/maxval(abs(monomials(:,order))),wp), order=1,n)])
 
     angle = maxloc(abs(harmonics),dim=1)
     factors = values(:,angle,:)/harmonics(angle)
@@ -266,7 +268,7 @@ contains
     do order = 1, n
       gram(order,order) = gram(order,order)-1._wp
     end do
-    gram_error = max(gram_error,maxval(abs(gram)))
+    gram_error = max_or_nan([gram_error,abs(gram)])
   end subroutine check_family
 
   ! Columns express the normalised shifted Jacobi polynomials in monomials of r^2.

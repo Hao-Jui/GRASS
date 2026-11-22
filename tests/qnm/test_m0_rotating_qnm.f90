@@ -17,7 +17,7 @@ program test_m0_rotating_qnm
   use neutral_result_mod, only: NEUTRAL_OK
   use displacement_qnm_mod, only: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, &
     evaluate_displacement_qnm, solve_displacement_qnm
-  use test_utils, only: assert_true, test_summary
+  use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
   integer, parameter :: N_DELTAS = 3
   integer :: n_mu = 6, j_max = 5, k_max = 3
@@ -105,7 +105,7 @@ program test_m0_rotating_qnm
   ! Checks 4-5 at the largest delta: row defects and radiation.
   write(*,'(A,2ES11.3,A,ES11.3)') 'RQNM_CHECK4 rows 3, 4 after the local solve (term-scaled) ', result%local_rows, &
     '  global baryon ratio ', result%baryon_ratio
-  call assert_true('rows 3 and 4 hold pointwise', maxval(result%local_rows) <= local_bar)
+  call assert_true('rows 3 and 4 hold pointwise', max_or_nan(result%local_rows) <= local_bar)
   call assert_true('reduced-system residual', result%reduced_residual <= residual_bar)
   call radiation()
   call cpu_time(t1)

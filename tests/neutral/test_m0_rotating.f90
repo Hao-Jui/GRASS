@@ -21,7 +21,7 @@ program test_m0_rotating
   use axisymmetric_neutral_mod, only: axisymmetric_mode, solve_axisymmetric_neutral, &
     scaled_angular_momentum_gradient, VARIANT_DROPPED_ANGULAR_MOMENTUM, VARIANT_UNIFORM_ROTATION, M0_FD_EPS
   use neutral_constraint_mod, only: evaluate_neutral_constraint
-  use test_utils, only: assert_true, test_summary
+  use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
   integer, parameter :: MAX_DELTAS = 4
   real(wp) :: radial_root_energy = 2.590575300e15_wp, axis_deltas(MAX_DELTAS) = 0._wp
@@ -229,7 +229,7 @@ contains
       res%crossing_nodes
     write(*,'(A,ES12.4)') 'ROTATING_DEFECT background frozen-map residual ', res%background_residual
     call assert_true('baryon and Delta j hold pointwise', &
-      max(res%baryon_residual, res%angular_momentum_residual) <= local_bar)
+      max_or_nan([res%baryon_residual, res%angular_momentum_residual]) <= local_bar)
     call assert_true('metric response true residual within its bar', res%metric_residual <= true_residual_bar)
     call assert_true('metric response implicit residual within the GMRES stop', res%implicit_residual <= linear_tol)
     call assert_true('projected Euler rows within the conservation bar', res%continuity_residual <= euler_bar)

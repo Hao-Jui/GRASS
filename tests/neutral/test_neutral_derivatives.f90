@@ -5,7 +5,7 @@ program test_neutral_derivatives
     initialize_theory, allocate_fields, deallocate_fields
   use grid_mod, only: make_grid
   use spin_derivatives_mod, only: deriv_m_sub, deriv_m_field
-  use test_utils, only: assert_true, assert_near, test_summary
+  use test_utils, only: assert_true, assert_near, max_or_nan, test_summary
   implicit none
   real(wp), allocatable :: f(:,:), df(:,:), expected(:,:), legacy(:,:)
   integer :: n, collocation, i, degree
@@ -30,7 +30,7 @@ program test_neutral_derivatives
       call assert_true('equilibrium spherical shortcut preserved', all(legacy == 0._wp))
       call deriv_m_field(f,df)
       call assert_true('finite perturbation derivative', all(ieee_is_finite(df)))
-      call assert_near('nonradial field on spherical star', 0._wp, maxval(abs(df-expected)), 2.e-12_wp)
+      call assert_near('nonradial field on spherical star', 0._wp, max_or_nan([abs(df-expected)]), 2.e-12_wp)
       r_ratio = 0.7_wp
       call deriv_m_sub(f,legacy)
       call assert_true('rotating equilibrium uses identical stencil', all(legacy == df))

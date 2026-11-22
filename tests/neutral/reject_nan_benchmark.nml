@@ -1,0 +1,5 @@
+&f_mode_test
+ epsilon_bar=0.34, axis_ratio=0.8114126842, SDIV=201, MDIV=41, j_max=3, k_max=1,
+ do_shoot=.false.,target_mass=0,mode_file='Cont/neutral_rejected_nan_benchmark.dat',
+ expected_tw=0.0455,expected_omega=-1,benchmark_tol=NaN
+/

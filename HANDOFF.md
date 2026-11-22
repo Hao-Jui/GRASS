@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-22 — NaN-blind test gates fixed, three rows remain blind through production (detached `GRASS.wt/nan_gates`), awaiting the owner for dev
+
+- Regression gate, physical f-mode driver and script, and 104 test maxima now fail on NaN (`max_or_nan` in
+  `tests/unit/test_utils.f90`). Record `records/core/nan_gates.md` (+ `.tsv`). Builds on 84f8b51, not yet on dev.
+- [M] Of the 84 candidates 69 are real and 15 false; 68 are fixed in the tests. A planted NaN makes all 104 converted sites fail.
+  Corrects the previous entry: 84 was a scan count, and three `test_eos` rows it called guarded were blind.
+- [M] No check newly fails: 43 base / 45 fix Release rows, 14 Debug. No src, pin or tolerance change.
+- [M] Found, unchanged: production maxima drop a planted NaN, so three rows still pass with one:
+  `qnm_tensor_grid_mod.f90:632-644` (degree guard returns OK), `displacement_qnm_mod.f90:1047,1108`,
+  `axisymmetric_neutral_mod.f90:698-699`. Not shown: that a real run creates a NaN there.
+- Open: later regression fields are not value-pinned (needs tolerances); `test_dirac_qnm.f90:99-100` passes a NaN root.
+  Not verified: full ctest, Linux, sanitizers.
+
 ## 2026-11-22 — test assertions now fail on NaN (detached `GRASS.wt/nan_assertions`), awaiting the owner for dev
 
 - Cause: `assert_near` / `assert_rel_near` (`tests/unit/test_utils.f90:9,26`) failed on `x > tol`, false for a NaN.

@@ -7,7 +7,7 @@ program test_qnm_pointwise
   use potential_closure_mod, only: potential_point, prepare_potential_point, evaluate_potential_closure, &
     rigid_admission
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE
-  use test_utils, only: assert_true, test_summary
+  use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
   complex(wp), parameter :: ii = (0._wp, 1._wp)
   integer, parameter :: modes(3) = [0, 2, 3]
@@ -68,17 +68,17 @@ contains
         call evaluate_qnm_metric_rows(point, lambda, m, jets, rows, ricci, lorenz, lorenz_gradient, &
           metric_gradient, status)
         call assert_true('conformal rows accepted', status == NEUTRAL_OK)
-        gap(1) = maxval(abs(ricci-expected))
-        gap(2) = maxval(abs(lorenz+2._wp*grad))
-        gap(3) = maxval(abs(lorenz_gradient+2._wp*covariant))
+        gap(1) = max_or_nan([abs(ricci-expected)])
+        gap(2) = max_or_nan([abs(lorenz+2._wp*grad)])
+        gap(3) = max_or_nan([abs(lorenz_gradient+2._wp*covariant)])
         gap(4) = 0._wp
         do c = 1, 4
-          gap(4) = max(gap(4), maxval(abs(metric_gradient(:,:,c)-2._wp*grad(c)*point%g)))
+          gap(4) = max_or_nan([gap(4), abs(metric_gradient(:,:,c)-2._wp*grad(c)*point%g)])
         end do
         gap = gap/f(1)
         write(*,'(A,I0,A,I0,A,4ES10.3)') '  K1 background ', background, ' m ', m, &
           ' dR, C, grad C, grad h gaps/f ', gap
-        call assert_true('K1 conformal dR, C, grad C, grad h', maxval(gap) <= conformal_bar)
+        call assert_true('K1 conformal dR, C, grad C, grad h', max_or_nan(gap) <= conformal_bar)
         call assert_true('rows are dR-grad C', all(rows == ricci-lorenz_gradient))
         ! Wrong variant at the linearized_ricci level: drop the t-phi mixed second jet.
         h = 2._wp*f(1)*point%g
@@ -91,11 +91,11 @@ contains
         end do
         call linearized_ricci(point, h, dh, ddh, direct)
         call assert_true('K1 harness jets reproduce the identity', &
-          maxval(abs(direct-expected))/f(1) <= conformal_bar)
+          max_or_nan([abs(direct-expected)])/f(1) <= conformal_bar)
         if (m /= 0) then
           ddh(:,:,1,4) = 0._wp; ddh(:,:,4,1) = 0._wp
           call linearized_ricci(point, h, dh, ddh, direct)
-          worst = maxval(abs(direct-expected))/f(1)
+          worst = max_or_nan([abs(direct-expected)])/f(1)
           write(*,'(A,ES10.3)') '    dropped t-phi jet gap/f ', worst
           call assert_true('dropped t-phi mixed jet fails K1', worst > conformal_bar)
         end if
@@ -141,9 +141,9 @@ contains
       call evaluate_qnm_metric_rows(point, lambda, m, jets, rows, ricci, lorenz, lorenz_gradient, &
         metric_gradient, status)
       call assert_true('K2 metric rows accepted', status == NEUTRAL_OK)
-      metric_gap = max(entry_gap(pairs(ricci), ricci_ref), entry_gap(lorenz, lorenz_ref), &
+      metric_gap = max_or_nan([entry_gap(pairs(ricci), ricci_ref), entry_gap(lorenz, lorenz_ref), &
         entry_gap(pairs(lorenz_gradient), lorenz_gradient_ref), &
-        entry_gap(gradient_pairs(metric_gradient), reshape(metric_gradient_ref, [2,40])))
+        entry_gap(gradient_pairs(metric_gradient), reshape(metric_gradient_ref, [2,40]))])
       call pure_gauge_metric(point, lambda, m, cmplx(z_parts(1,:,:), z_parts(2,:,:), wp), gauge_jets, status)
       call assert_true('K2 pure gauge accepted', status == NEUTRAL_OK)
       full = 0._wp; full(1:3,:) = gauge_jets
@@ -156,12 +156,12 @@ contains
       call evaluate_potential_closure(fluid_point, jets, metric_gradient, potential, force, velocity, density, &
         pressure, stress, flux, source, status)
       call assert_true('K2 closure accepted', status == NEUTRAL_OK)
-      closure_gap = max(entry_gap(reshape(fluid_point%inverse, [16]), reshape(inverse_ref, [2,16])), &
+      closure_gap = max_or_nan([entry_gap(reshape(fluid_point%inverse, [16]), reshape(inverse_ref, [2,16])), &
         entry_gap(force, force_ref), entry_gap(velocity, velocity_ref), entry_gap(flux, flux_ref), &
         entry_gap(source, source_ref), entry_gap([density], reshape(density_ref, [2,1])), &
         entry_gap([pressure], reshape(pressure_ref, [2,1])), entry_gap(pairs(stress), stress_ref), &
         entry_gap([cmplx(fluid_point%kappa2, 0._wp, wp)], reshape([kappa_ref, 0._wp], [2,1])), &
-        entry_gap([fluid_point%s], reshape(s_ref, [2,1])))
+        entry_gap([fluid_point%s], reshape(s_ref, [2,1]))])
       write(*,'(A,I0,A,I0,A,3ES10.3)') '  K2 case ', cases, ' m ', m, ' metric, gauge, closure gaps ', &
         metric_gap, gauge_gap, closure_gap
       call assert_true('K2 metric rows match Wolfram', metric_gap <= reference_bar)
@@ -170,9 +170,9 @@ contains
       ! Wrong variants.
       call evaluate_qnm_metric_rows(point, -lambda, m, jets, rows, ricci, lorenz, lorenz_gradient, &
         metric_gradient, status)
-      wrong = max(entry_gap(pairs(ricci), ricci_ref), entry_gap(lorenz, lorenz_ref), &
+      wrong = max_or_nan([entry_gap(pairs(ricci), ricci_ref), entry_gap(lorenz, lorenz_ref), &
         entry_gap(pairs(lorenz_gradient), lorenz_gradient_ref), &
-        entry_gap(gradient_pairs(metric_gradient), reshape(metric_gradient_ref, [2,40])))
+        entry_gap(gradient_pairs(metric_gradient), reshape(metric_gradient_ref, [2,40]))])
       w = [lambda*potential(1), potential(2), potential(3), ii*m*potential(1)]-force
       swapped = entry_gap(fluid_point%enthalpy*matmul(transpose(fluid_point%inverse), w), flux_ref)
       write(*,'(A,2ES10.3)') '    wrong variants: -lambda, Q^ba flux ', wrong, swapped
@@ -201,7 +201,7 @@ contains
         call prepare_potential_point(r, mu, q, 0.21_wp, m, lambdas(il), 0.02_wp, 0.001_wp, 0.1_wp, point, status)
         call assert_true('gate 4 point accepted', status == NEUTRAL_OK)
         call il20_matrix(point, euler_operator, mixed)
-        gap = maxval(abs(matmul(point%inverse, euler_operator)-mixed))/maxval(abs(mixed))
+        gap = max_or_nan([abs(matmul(point%inverse, euler_operator)-mixed)])/maxval(abs(mixed))
         write(*,'(A,I0,A,I0,A,ES10.3)') '  gate 4 Q.M-q m ', m, ' lambda ', il, ' gap ', gap
         call assert_true('Q.M = q on u-perp', gap <= identity_bar)
       end do
@@ -212,7 +212,7 @@ contains
     do a = 1, 4
       upper(:,a) = point%geometry%gi(:,a)+point%geometry%u*point%geometry%u(a)
     end do
-    gap = maxval(abs(point%inverse-upper/point%s))*abs(point%s)/maxval(abs(upper))
+    gap = max_or_nan([abs(point%inverse-upper/point%s)])*abs(point%s)/maxval(abs(upper))
     write(*,'(A,ES10.3,A,ES10.3)') '  gate 4 Omega=0 Q-q/s gap ', gap, ' kappa^2 ', point%kappa2
     call assert_true('Omega = 0 gives Q = q/s', gap <= identity_bar)
     call sample_potentials(r, acos(mu), q)
@@ -229,8 +229,8 @@ contains
         end do
       end do
       scale = maxval(abs(mixed))
-      phase_gap = maxval(abs(matmul(point%inverse, euler_operator)-mixed))/scale
-      raw_gap = maxval(abs(matmul(point%inverse, cmplx(euler%euler_matrix, 0._wp, wp))-mixed))/scale
+      phase_gap = max_or_nan([abs(matmul(point%inverse, euler_operator)-mixed)])/scale
+      raw_gap = max_or_nan([abs(matmul(point%inverse, cmplx(euler%euler_matrix, 0._wp, wp))-mixed)])/scale
       write(*,'(A,I0,A,2ES10.3,A,2ES10.3)') '  gate 4 Euler m ', m, ' s, sigma u^t ', real(point%s,wp), &
         euler%sigma_ut, ' gap with D M D^-1, without ', phase_gap, raw_gap
       call assert_true('closed-form Q inverts the phased Euler matrix', phase_gap <= identity_bar)
@@ -336,19 +336,19 @@ contains
         do k = 1, poles_found
           model = model+projectors(:,:,k)/(point%s-poles(k))
         end do
-        gap(1) = max(gap(1), maxval(abs(model-point%inverse))/maxval(abs(point%inverse)))
+        gap(1) = max_or_nan([gap(1), abs(model-point%inverse)/maxval(abs(point%inverse))])
       end do
       do a = 1, 4
         upper(:,a) = point%geometry%gi(:,a)+point%geometry%u*point%geometry%u(a)
       end do
-      gap(2) = maxval(abs(sum(projectors(:,:,1:poles_found), dim=3)-upper))/maxval(abs(upper))
+      gap(2) = max_or_nan([abs(sum(projectors(:,:,1:poles_found), dim=3)-upper)])/maxval(abs(upper))
       scale = maxval(abs(projectors(:,:,1:poles_found)))
       gap(3) = 0._wp
       do j = 1, poles_found
         do k = 1, poles_found
           model = matmul(projectors(:,:,j), matmul(point%geometry%g, projectors(:,:,k)))
           if (j == k) model = model-projectors(:,:,k)
-          gap(3) = max(gap(3), maxval(abs(model))/scale)
+          gap(3) = max_or_nan([gap(3), abs(model)/scale])
         end do
       end do
       gap(4) = 0._wp
@@ -414,11 +414,11 @@ contains
           end do
         end do
       end do
-      worst(1) = max(maxval(abs(m_ricci-epsilon*tensor_reflection(ricci)))/maxval(abs(ricci)), &
-        maxval(abs(m_rows-epsilon*tensor_reflection(rows)))/maxval(abs(rows)), &
-        maxval(abs(m_lorenz-epsilon*reflect*lorenz))/maxval(abs(lorenz)), &
-        maxval(abs(m_lgrad-epsilon*tensor_reflection(lgrad)))/maxval(abs(lgrad)), &
-        maxval(abs(m_mgrad-predicted))/maxval(abs(mgrad)))
+      worst(1) = max_or_nan([abs(m_ricci-epsilon*tensor_reflection(ricci))/maxval(abs(ricci)), &
+        abs(m_rows-epsilon*tensor_reflection(rows))/maxval(abs(rows)), &
+        abs(m_lorenz-epsilon*reflect*lorenz)/maxval(abs(lorenz)), &
+        abs(m_lgrad-epsilon*tensor_reflection(lgrad))/maxval(abs(lgrad)), &
+        abs(m_mgrad-predicted)/maxval(abs(mgrad))])
       call pure_gauge_metric(point, lambda, m, z, gauge, status)
       full = 0._wp; full(1:3,:) = gauge
       call evaluate_qnm_metric_rows(point, lambda, m, full, rows, ricci, gauge_lorenz, lgrad, mgrad, status)
@@ -426,7 +426,7 @@ contains
       full = 0._wp; full(1:3,:) = gauge
       call evaluate_qnm_metric_rows(mirror_point, lambda, m, full, m_rows, m_ricci, m_gauge_lorenz, m_lgrad, &
         m_mgrad, status)
-      worst(2) = maxval(abs(m_gauge_lorenz-epsilon*reflect*gauge_lorenz))/maxval(abs(gauge_lorenz))
+      worst(2) = max_or_nan([abs(m_gauge_lorenz-epsilon*reflect*gauge_lorenz)])/maxval(abs(gauge_lorenz))
       call prepare_potential_point(r, mu, q, 0.21_wp, m, lambda, 0.02_wp, 0.001_wp, 0.1_wp, fluid, status)
       call prepare_potential_point(r, -mu, mq, 0.21_wp, m, lambda, 0.02_wp, 0.001_wp, 0.1_wp, mirror_fluid, status)
       call evaluate_qnm_metric_rows(point, lambda, m, jets, rows, ricci, lorenz, lgrad, mgrad, status)
@@ -437,16 +437,16 @@ contains
       call evaluate_potential_closure(mirror_fluid, mjets, m_mgrad, mv, m_force, m_velocity, m_density, &
         m_pressure, m_stress, m_flux, m_source, status)
       call assert_true('mirrored closure accepted', status == NEUTRAL_OK)
-      worst(3) = max(maxval(abs(mirror_fluid%inverse-tensor_reflection(fluid%inverse)))/maxval(abs(fluid%inverse)), &
+      worst(3) = max_or_nan([abs(mirror_fluid%inverse-tensor_reflection(fluid%inverse))/maxval(abs(fluid%inverse)), &
         abs(mirror_fluid%kappa2-fluid%kappa2)/fluid%kappa2, abs(mirror_fluid%s-fluid%s)/abs(fluid%s), &
-        maxval(abs(m_force-epsilon*reflect*force))/maxval(abs(force)), &
-        maxval(abs(m_velocity-epsilon*reflect*velocity))/maxval(abs(velocity)), &
-        maxval(abs(m_flux-epsilon*reflect*flux))/maxval(abs(flux)), &
-        maxval(abs(m_source-epsilon*source))/maxval(abs(source)), &
+        abs(m_force-epsilon*reflect*force)/maxval(abs(force)), &
+        abs(m_velocity-epsilon*reflect*velocity)/maxval(abs(velocity)), &
+        abs(m_flux-epsilon*reflect*flux)/maxval(abs(flux)), &
+        abs(m_source-epsilon*source)/maxval(abs(source)), &
         abs(m_density-epsilon*density)/abs(density), abs(m_pressure-epsilon*pressure)/abs(pressure), &
-        maxval(abs(m_stress-epsilon*tensor_reflection(stress)))/maxval(abs(stress)))
+        abs(m_stress-epsilon*tensor_reflection(stress))/maxval(abs(stress))])
       write(*,'(A,I0,A,3ES10.3)') '  G-PAR m ', m, ' metric rows, pure gauge, closure gaps ', worst
-      call assert_true('G-PAR predicted reflection parity', maxval(worst) <= identity_bar)
+      call assert_true('G-PAR predicted reflection parity', max_or_nan(worst) <= identity_bar)
     end do
   end subroutine check_parity
 
@@ -559,9 +559,9 @@ contains
     do k = 1, size(actual)
       reference = cmplx(parts(1,k), parts(2,k), wp)
       if (abs(reference) < floor) then
-        entry_gap = max(entry_gap, abs(actual(k)-reference))
+        entry_gap = max_or_nan([entry_gap, abs(actual(k)-reference)])
       else
-        entry_gap = max(entry_gap, abs(actual(k)-reference)/abs(reference))
+        entry_gap = max_or_nan([entry_gap, abs(actual(k)-reference)/abs(reference)])
       end if
     end do
   end function entry_gap

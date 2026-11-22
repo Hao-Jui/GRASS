@@ -28,7 +28,7 @@ program test_potential_qnm
     evaluate_potential_qnm, solve_potential_qnm, potential_qnm_node_counts, &
     survey_potential_band, potential_qnm_survey_work, survey_potential_background, potential_frequency_hull, &
     potential_qnm_reflection_check, potential_spherical_trials, potential_rotating_trials
-  use test_utils, only: assert_true, test_summary
+  use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
   integer, parameter :: clock_kind = selected_int_kind(18)
   integer :: n_mu = 6, j_max = 8, k_max = 1, m_mode = 2
@@ -561,7 +561,7 @@ contains
     write(*,'(A,ES11.3,A,2ES11.3)') 'PQNM_F3 |omega(-2) - omega(+2)|/|omega|: ', gap, &
       '  stagnation spreads (+2, -2): ', spread_plus, result%spread
     call assert_true('F3 m = -2 equals m = +2 (or rounding-limited)', gap <= 1.e-10_wp .or. &
-      gap <= 3._wp*max(spread_plus, result%spread))
+      gap <= 3._wp*max_or_nan([spread_plus, result%spread]))
   end subroutine mirror
 
   ! F4: incoming phase and matter off (Cowling) from the seed; each must miss the F1 bars by 10x or not converge.

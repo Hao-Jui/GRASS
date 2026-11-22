@@ -40,6 +40,8 @@ pass/fail per assertion via `tests/unit/test_utils.f90`.
 | `test_spline` | `spline_mod` | knot-by-knot interpolation, end-condition handling |
 | `test_interp` | `toolkit_mod` `interp` | TOV-like non-uniform nodes, offset uniform grid, uniform grid from zero |
 | `test_gh_moments` | `gh_moments_mod` | Kerr/Schwarzschild, GH signs and units, nonzero B2, QR fit sensitivity, invalid inputs and rank failure |
+| `test_assertions` | `test_utils` | the near helpers and `max_or_nan` fail on NaN and infinity; judge a maximum of errors through `max_or_nan([ ... ])`, because `max` and `maxval` drop a NaN |
+| `test_regression_gate`, `test_physical_f_mode_gate` | the two shell gates | NaN, infinity and overflow in their fields, three-digit exponents, refusal paths |
 | `test_gh_binding` | GH parameter wrapper | scalar-field refusal and clearing stale outputs; retained test name after the pure Fortran port |
 
 Run individually: `./build/tests/test_<name>`.
@@ -99,7 +101,10 @@ backgrounds, central mass-plus-neutral SHOOT_2D, a large-trial normalization
 regression and surface rejection. The latter uses the passing 2D m=3 model
 with test-only `neutral_conservation_tol=0.019`; the wrapper asserts that
 continuity passes while the surface residual exceeds this tolerance. The
-ordinary model keeps the production tolerance of 0.05. Fixtures create
+ordinary model keeps the production tolerance of 0.05. A further row,
+`physical_f_mode_reject_nan_benchmark`, requires the driver to fail on a NaN
+benchmark tolerance. The wrapper rejects non-finite result and residual lines,
+on completed runs and on expected refusals. Fixtures create
 the EOS and output directories. Tests use one BLAS thread and serial execution.
 
 Only the m=3 reduced branch is benchmarked to the selected acceptance standard;
@@ -145,7 +150,10 @@ silently from a production run configuration.
 
 Reads each numeric line from a reference `.ref` file, finds the corresponding
 label in `Cont/properties.dat`, and fails if relative error exceeds **1e-4**
-(4 significant digits). A trailing `tol=<value>` documents a field-specific
+(4 significant digits). Only the first field after `=` is compared with the
+reference. NaN, infinity or overflow in any field of a referenced line fails,
+and three-digit exponents (`1.0+150`) are read in full; lines without a
+reference are not checked. A trailing `tol=<value>` documents a field-specific
 override. Constant-J `M4/M^5` uses `2e-4`, bounded from same-case observations
 of `1.18e-4` on macOS, `1.20e-4` on Linux CI, and `1.91e-4` from the historical
 hard-coded fixture on macOS. All other constant-J fields retain `1e-4`.

@@ -9,7 +9,7 @@ program test_qnm_surface_moments
   use stationary_f_mode_mod, only: prepare_stationary_density_response
   use stationary_metric_mod, only: stationary_point, prepare_stationary_point, stationary_response
   use spectral_hub_mod, only: gauss_legendre
-  use test_utils, only: assert_true, test_summary
+  use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
 
   integer, parameter :: ns = 9, aligned = 5
@@ -68,7 +68,7 @@ program test_qnm_surface_moments
         m(1) = delta-m(2)
         expected(i:i+1) = expected(i:i+1)+m
       end do
-      max_error(n) = max(max_error(n),maxval(abs(got-expected))/maxval(abs(expected)))
+      max_error(n) = max_or_nan([max_error(n),abs(got-expected)/maxval(abs(expected))])
       call assert_true('fully dry rows have zero moment', all(pack(got,nodes > cut+h) == 0._wp))
       do i = 2, ns-1
         call prepare_stationary_point(nodes(i)/(1._wp-nodes(i)), ray, flat, rotation, 2, &
@@ -95,11 +95,11 @@ program test_qnm_surface_moments
             error stop 'dry density entered tr matrix'
           expected_metric(i) = 0.5_wp*h_uu*expected(i)
           recovered(i) = recovered(i)-expected(i)
-          matrix_error = max(matrix_error, abs(real(equations(1,1)-vacuum_equations(1,1),wp)/stress_factor &
-            -expected_metric(i))/maxval(abs(expected(2:ns-1))))
+          matrix_error = max_or_nan([matrix_error, abs(real(equations(1,1)-vacuum_equations(1,1),wp)/stress_factor &
+            -expected_metric(i))/maxval(abs(expected(2:ns-1)))])
         end associate
       end do
-      source_error(n) = max(source_error(n),maxval(abs(recovered(2:ns-1)))/maxval(abs(expected(2:ns-1))))
+      source_error(n) = max_or_nan([source_error(n),abs(recovered(2:ns-1))/maxval(abs(expected(2:ns-1)))])
     end do
   end do
 
@@ -117,11 +117,11 @@ program test_qnm_surface_moments
   expected(:2) = expected(:2)*(wet(2)-wet(1))/(cell(2)-cell(1))
   write(*,'(A,5ES24.15)') 'SURFACE_MANUFACTURED constant, affine, SLy, thin, q ', max_error, &
     maxval(abs(m-expected(:2)))/maxval(abs(expected(:2))), q
-  call assert_true('manufactured moments match analytic integrals', maxval(max_error) <= moment_bar)
+  call assert_true('manufactured moments match analytic integrals', max_or_nan([max_error]) <= moment_bar)
   write(*,'(A,4ES24.15)') 'STATIONARY_MANUFACTURED constant, affine, power, matrix ', source_error, matrix_error
   call assert_true('stationary tt RHS and matrix recover manufactured density moments', &
-    max(maxval(source_error),matrix_error) <= moment_bar)
-  call assert_true('thin tail panel matches quartic quadrature', maxval(abs(m-expected(:2))) <= moment_bar*maxval(abs(m)))
+    max_or_nan([source_error,matrix_error]) <= moment_bar)
+  call assert_true('thin tail panel matches quartic quadrature', max_or_nan([abs(m-expected(:2))]) <= moment_bar*maxval(abs(m)))
   call surface_power_moments(cell, [wet(1),wet(1)], cut, 1._wp, pref, m)
   call assert_true('zero width gives no deposition', all(m == 0._wp))
 
@@ -139,7 +139,7 @@ program test_qnm_surface_moments
       do i = 1, k
         beta = beta*real(i,wp)/(q+real(i,wp))
       end do
-      power_error = max(power_error, abs(powers(k)-beta)/beta)
+      power_error = max_or_nan([power_error, abs(powers(k)-beta)/beta])
     end do
     do j = 1, 2
       wet = [0.2_wp, merge(0.21_wp, 0.35_wp, j == 1)]
@@ -149,7 +149,7 @@ program test_qnm_surface_moments
         do i = 1, 12
           exact_power = exact_power+gw12(i)*gx12(i)**k*(1._wp-(wet(2)-wet(1))/(0.5_wp-wet(1))*gx12(i))**(q-1._wp)
         end do
-        power_error = max(power_error, abs(powers(k)-exact_power)/exact_power)
+        power_error = max_or_nan([power_error, abs(powers(k)-exact_power)/exact_power])
       end do
     end do
   end do
@@ -191,7 +191,7 @@ program test_qnm_surface_moments
       x = sum(products%kernel*real([(i, i = -6, 4)],wp)**k)
       ! Relative to the sum of absolute terms (rounding of the large powers of the far nodes).
       t = sum(abs(products%kernel*real([(i, i = -6, 4)],wp)**k))
-      if (k <= 8) kernel_error = max(kernel_error, abs(x-hat_moment)/t)
+      if (k <= 8) kernel_error = max_or_nan([kernel_error, abs(x-hat_moment)/t])
       if (k == 9) delta = abs(x-hat_moment)/t
     end do
     write(*,'(A,2ES24.15)') 'SURFACE_KERNEL degree <= 8 error, degree 9 gap ', kernel_error, delta

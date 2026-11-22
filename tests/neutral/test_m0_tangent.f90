@@ -12,7 +12,7 @@ program test_m0_tangent
   use spin_workspace_mod, only: target_rho
   use JFNK_mod, only: apply_jacobian_fd, pack_relaxation_fields, unpack_relaxation_fields, &
     relaxation_vector_size
-  use test_utils, only: assert_true, test_summary
+  use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
   integer, parameter :: CENTRAL_ENTHALPY = 1, AXIS_RATIO_PARAMETER = 2
   character(len=4), parameter :: BLOCK_NAME(4) = ['rho ', 'gama', 'alph', 'ww  ']
@@ -148,7 +148,7 @@ contains
     write(*,'(A,A,A,5ES12.4)') 'TANGENT_FIXED_POINT ', label, &
       ' rms rho gama alpha ww, packed max: ', relative, maxval(abs(fx))/maxval(abs(x))
     call assert_true('fixed point in the solver norm: '//label, &
-      max(relative(1), relative(2), relative(4)) <= fixed_point_factor*neutral_equilibrium_tol)
+      max_or_nan([relative(1), relative(2), relative(4)]) <= fixed_point_factor*neutral_equilibrium_tol)
   end subroutine check_fixed_point
 
   subroutine set_parameter(parameter, value)
@@ -191,7 +191,7 @@ contains
     do k = 1, 4
       block_defect(k) = maxval(abs(d((k-1)*nb+1:k*nb)))/maxval(abs(v))
     end do
-    defect = maxval(abs(d))/maxval(abs(v))
+    defect = max_or_nan([abs(d)])/maxval(abs(v))
     write(*,'(A,A,A,6ES12.4)') 'TANGENT_DEFECT ', label, ' dp, D_rel, per block rho gama alpha ww: ', &
       dp, defect, block_defect
     if (defect > tangent_bar .and. defect <= marginal_factor*tangent_bar) &
@@ -202,7 +202,7 @@ contains
       v(5*nb+1:6*nb) = 0._wp
       call apply_jacobian_fd(x, f_base, v, evaluate_axisymmetric_equilibrium_residual, fd_eps, jv, status, &
         central=central_difference)
-      wrong_defect = maxval(abs(jv+dr_dp))/maxval(abs((x_plus-x_minus)/(2._wp*dp)))
+      wrong_defect = max_or_nan([abs(jv+dr_dp)])/maxval(abs((x_plus-x_minus)/(2._wp*dp)))
       write(*,'(A,A,A,ES12.4)') 'TANGENT_FROZEN_OMEGA ', label, ' D_rel: ', wrong_defect
     end if
   end subroutine check_tangent

@@ -11,7 +11,7 @@ UNIT_TESTS := test_ad test_spline test_spectral test_brent test_eos \
   test_bh_toroid_updates test_bh_toroid_solver
 INTEG_TESTS := test_gr_uniform test_gr_constj test_gr_uryu test_st_uniform test_st_spherical
 RESTART_TEST := test_restart
-SHELL_TESTS := test_regression_gate
+SHELL_TESTS := test_regression_gate test_physical_f_mode_gate
 NEUTRAL_TESTS := test_neutral_trial_functions test_neutral_energy_projection \
   test_neutral_continuation test_neutral_derivatives test_stationary_metric \
   test_axisymmetric_fluid_rows
@@ -62,6 +62,8 @@ neutral-physical: $(BINDIR)/physical_f_mode_driver $(BINDIR)/neutral_polytrope_t
 	@cd .. && OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
 	  bash tests/neutral/test_physical_f_mode.sh tests/$(BINDIR)/physical_f_mode_driver tests/neutral/reject_point.nml \
 	  'neutral: trial enrichment shifts the neutral axis ratio'
+	@cd .. && tests/$(BINDIR)/physical_f_mode_driver tests/neutral/reject_nan_benchmark.nml 2>&1 \
+	  | grep -Fq 'physical_f_mode_driver: T/|W| benchmark'
 
 $(BINDIR)/physical_f_mode_driver: neutral/physical_f_mode_driver.f90 $(LIBGRASS)
 	@mkdir -p $(BINDIR)
@@ -110,6 +112,9 @@ sanitizer: test_gr_uniform
 
 test_regression_gate:
 	@bash unit/test_regression_gate.sh
+
+test_physical_f_mode_gate:
+	@bash unit/test_physical_f_mode_gate.sh
 
 $(filter-out test_spline,$(UNIT_TESTS)): %: unit/%.f90 unit/test_utils.f90 $(LIBGRASS)
 	@mkdir -p $(BINDIR)

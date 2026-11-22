@@ -1,4 +1,5 @@
 # Assertions judged through max / maxval / minval with no finiteness guard on the same statement (lexical scan, 2026-11-22, dev 2ba29dd).
+# Superseded 2026-11-22 by records/core/nan_gates.tsv (69 real, 15 false; three 'guarded' labels in test_eos are wrong).
 # Candidates, not proven hidden failures: some maxima are only scales, some are guarded on another line. Mechanism: records/core/nan_assertions.md.
 file	assert_line	guard	variable(set_at_lines)
 tests/neutral/test_axisymmetric_fluid_rows.f90	63	BLIND	 row_gap(117)

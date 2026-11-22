@@ -175,27 +175,27 @@ contains
       n = n0_at_h(h)
       round_trip_error = abs(p_at_e(e_at_p(p))/p-1._wp)
       if (h >= h1 .and. h <= exp(log_h(2))) then
-        join_inverse_error = max(join_inverse_error,round_trip_error)
+        join_inverse_error = max_or_nan([join_inverse_error,round_trip_error])
       else
-        inverse_error(1) = max(inverse_error(1),round_trip_error)
+        inverse_error(1) = max_or_nan([inverse_error(1),round_trip_error])
       end if
-      inverse_error(2) = max(inverse_error(2),abs(p_at_h(h_at_p(p))/p-1._wp))
+      inverse_error(2) = max_or_nan([inverse_error(2),abs(p_at_h(h_at_p(p))/p-1._wp)])
       call eos_tail_state(n,'n',pt,em,nt,h_back,cs)
-      inverse_error(3) = max(inverse_error(3),abs(h_back-h)/abs(h))
+      inverse_error(3) = max_or_nan([inverse_error(3),abs(h_back-h)/abs(h)])
       step = e*1.e-5_wp
       dp = (p_at_e(e+step)-p_at_e(e-step))/(2._wp*step)
       ! Printed table energy has its reported jump; differentiate each side, not across that jump.
       if (factors(i) == 1._wp) dp = (3._wp*p_at_e(e)-4._wp*p_at_e(e-step)+p_at_e(e-2._wp*step))/(2._wp*step)
       pd = p_at_e_dual(dual(e,1._wp))
-      derivative_error(1) = max(derivative_error(1),abs(pd%der/dp-1._wp))
+      derivative_error(1) = max_or_nan([derivative_error(1),abs(pd%der/dp-1._wp)])
       call pressure_derivative_n(e,1,cs,status)
       call assert_true('tail derivative status', status == 0)
-      derivative_error(2) = max(derivative_error(2),abs(cs/dp-1._wp))
+      derivative_error(2) = max_or_nan([derivative_error(2),abs(cs/dp-1._wp)])
       if (h < h1) then
         nt = n0_at_e(e,dn)
-        firstlaw_error(1) = max(firstlaw_error(1),abs(exp(h)*scale*dn-1._wp))
-        firstlaw_error(2) = max(firstlaw_error(2),abs(pd%der*exp(h)/(tail_gamma*p/(n*scale))-1._wp))
-        firstlaw_error(3) = max(firstlaw_error(3),abs((e+p)/(n*scale*exp(h))-1._wp))
+        firstlaw_error(1) = max_or_nan([firstlaw_error(1),abs(exp(h)*scale*dn-1._wp)])
+        firstlaw_error(2) = max_or_nan([firstlaw_error(2),abs(pd%der*exp(h)/(tail_gamma*p/(n*scale))-1._wp)])
+        firstlaw_error(3) = max_or_nan([firstlaw_error(3),abs((e+p)/(n*scale*exp(h))-1._wp)])
       end if
     end do
     write(*,'(A,A,3ES24.15)') 'TAIL_INVERSES pep,php,hnh ',trim(table),inverse_error
@@ -205,8 +205,8 @@ contains
     call assert_true('tail inverses', all(ieee_is_finite(inverse_error)) .and. maxval(inverse_error) <= 1.e-12_wp)
     call assert_true('tail join-cell inverse', ieee_is_finite(join_inverse_error) .and. &
       join_inverse_error <= join_inverse_bar)
-    call assert_true('tail derivative comparisons', maxval(derivative_error) <= 1.e-8_wp)
-    call assert_true('tail first law', maxval(firstlaw_error) <= 1.e-10_wp)
+    call assert_true('tail derivative comparisons', max_or_nan(derivative_error) <= 1.e-8_wp)
+    call assert_true('tail first law', max_or_nan(firstlaw_error) <= 1.e-10_wp)
 
     h_small = enthalpy_min+(h1-enthalpy_min)*[1.e-3_wp,1.e-4_wp,1.e-5_wp]
     do i = 1, 3
@@ -264,14 +264,14 @@ contains
     do i = 1, 5
       density = 10._wp**(-12-i)
       call eos_tail_state(density/(MB*C*C*KSCALE),'n',p,e,n,h,cs,[2._wp,100._wp,1._wp])
-      errors(1) = max(errors(1),abs(p/(100._wp*density**2)-1._wp))
-      errors(2) = max(errors(2),abs(e/(density+100._wp*density**2)-1._wp))
+      errors(1) = max_or_nan([errors(1),abs(p/(100._wp*density**2)-1._wp)])
+      errors(2) = max_or_nan([errors(2),abs(e/(density+100._wp*density**2)-1._wp)])
       call eos_tail_state(h,'h',pt,et,nt,ht,ct,[2._wp,100._wp,1._wp])
-      errors(3) = max(errors(3),abs(pt/p-1._wp))
+      errors(3) = max_or_nan([errors(3),abs(pt/p-1._wp)])
       call eos_tail_state(p,'p',pt,et,nt,ht,ct,[2._wp,100._wp,1._wp])
-      errors(4) = max(errors(4),abs(et/e-1._wp))
+      errors(4) = max_or_nan([errors(4),abs(et/e-1._wp)])
       call eos_tail_state(e,'e',pt,et,nt,ht,ct,[2._wp,100._wp,1._wp])
-      errors(5) = max(errors(5),abs(pt/p-1._wp))
+      errors(5) = max_or_nan([errors(5),abs(pt/p-1._wp)])
     end do
     write(*,'(A,5ES24.15)') 'N1_EXACT p,e,h_state,p_state,e_state ',errors
     call assert_true('exact N1 known answer', all(ieee_is_finite(errors)) .and. maxval(errors) <= 1.e-12_wp)

@@ -3,12 +3,20 @@
 # Compares Cont/properties.dat against tests/reference/*.ref
 # with default relative tolerance 1e-4. A reference line may override this
 # with a trailing `tol=<positive value>` annotation.
+# Only the first field after "=" is compared, but NaN, infinity or overflow in any field of that line fails.
 # Usage: bash tests/check_regression.sh <properties_file> <reference_file>
 set -u
 
 PROPS="${1:-Cont/properties.dat}"
 REF="${2:-tests/reference/gr_uryu.ref}"
 DEFAULT_TOL="1e-4"
+NUMERIC_FIELDS=$(cat "$(dirname "${BASH_SOURCE[0]}")/numeric_fields.awk") || exit 1
+
+# The first field as a number awk can read, or nothing.
+finite_value() {
+  printf '%s\n' "$1" | awk "$NUMERIC_FIELDS"'
+    { value = finite_number($1); if (value == "" || nonfinite($0)) exit 1; print value }'
+}
 
 if [ ! -f "$PROPS" ]; then
   echo "FAIL: $PROPS not found"
@@ -28,18 +36,19 @@ while IFS= read -r ref_line || [ -n "$ref_line" ]; do
     *"="*) ;;
     *) continue ;;
   esac
-  # Extract the label (everything before =) and value (first number after =)
+  # Extract the label (everything before =) and value (first field after =)
   label=$(echo "$ref_line" | sed 's/=.*//' | xargs)
-  ref_val=$(echo "${ref_line#*=}" | grep -oE '[-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?' | head -1)
+  ref_val=$(finite_value "${ref_line#*=}")
   if [ -z "$label" ] || [ -z "$ref_val" ]; then
-    echo "FAIL: malformed numeric reference line: $ref_line"
+    echo "FAIL: malformed or non-finite numeric reference line: $ref_line"
     FAIL=1
     continue
   fi
 
   line_tol="$DEFAULT_TOL"
   if [[ "$ref_line" == *"tol="* ]]; then
-    line_tol=$(echo "$ref_line" | sed -nE 's/.*[[:space:]]tol=([-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?).*/\1/p')
+    line_tol=$(echo "$ref_line" | sed -nE 's/.*[[:space:]]tol=([^[:space:]]+).*/\1/p')
+    line_tol=$(finite_value "$line_tol")
     if [ -z "$line_tol" ] || ! awk -v tol="$line_tol" 'BEGIN { exit !(tol > 0) }'; then
       echo "FAIL: malformed tolerance annotation: $ref_line"
       FAIL=1
@@ -55,9 +64,9 @@ while IFS= read -r ref_line || [ -n "$ref_line" ]; do
     FAIL=1
     continue
   fi
-  prop_val=$(echo "${prop_line#*=}" | grep -oE '[-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?' | head -1)
+  prop_val=$(finite_value "${prop_line#*=}")
   if [ -z "$prop_val" ]; then
-    echo "FAIL: reference label has no numeric property value: $label"
+    echo "FAIL: reference label has no finite numeric property value: $label: $prop_line"
     FAIL=1
     continue
   fi

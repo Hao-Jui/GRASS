@@ -89,13 +89,13 @@ contains
           power(:m) = x(:m)**k
           integrals = matmul(power(:m), weights(:m,:))
           scales = matmul(power(:m), abs(weights(:m,:)))
-          beta_error = max(beta_error, abs(integrals(1)/beta(k)-1.0_wp))
+          beta_error = max_or_nan([beta_error, abs(integrals(1)/beta(k)-1.0_wp)])
           ! I_u = integral cos(theta)^k cos(2u*theta) dtheta on [0,pi/2].
           ! The column moment is (I_(n-1)-I_n)/2 by product to sum.
           cosine_integral = cos_power(k)
           do n = 1, LMAX
             exact = cosine_integral * real(2*n-1,wp)/real(k+2*n,wp)
-            column_error = max(column_error, abs(integrals(n)-exact)/scales(n))
+            column_error = max_or_nan([column_error, abs(integrals(n)-exact)/scales(n)])
             cosine_integral = cosine_integral * real(k-2*(n-1),wp)/real(k+2*n,wp)
           end do
         end do

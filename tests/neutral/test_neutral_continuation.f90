@@ -4,7 +4,7 @@ program test_neutral_continuation
   use neutral_result_mod, only: projected_mode, NEUTRAL_OK, NEUTRAL_BAD_INPUT, &
     NEUTRAL_BRANCH_LOST, NEUTRAL_DEGENERATE, NEUTRAL_COMPLEX_BRANCH
   use f_mode_continuation_mod, only: find_projected_mode
-  use test_utils, only: assert_true, assert_near, test_summary
+  use test_utils, only: assert_true, assert_near, max_or_nan, test_summary
   implicit none
   real(wp) :: A(2,2), gram(2,2), U(3,2), weights(3), reference(3), b(2,2), root
   real(wp) :: A3(3,3), U3(3,3), b3(3,3), rows(2,3), no_rows(0,3)
@@ -30,7 +30,7 @@ program test_neutral_continuation
       matmul(U,b), weights, reference, 0.95_wp, transformed)
     call assert_true('transformed mode status', transformed%status == NEUTRAL_OK)
     call assert_near('basis invariant signed eigenvalue', mode%residual, transformed%residual, 1.e-13_wp)
-    call assert_near('basis invariant physical field', 0._wp, maxval(abs(mode%delta_U-transformed%delta_U)), 1.e-13_wp)
+    call assert_near('basis invariant physical field', 0._wp, max_or_nan([abs(mode%delta_U-transformed%delta_U)]), 1.e-13_wp)
     if (i == 0) then
       call assert_near('null equation', 0._wp, mode%null_residual, 1.e-13_wp)
       call assert_near('rank diagnostic', 0._wp, mode%singular_ratio, 1.e-13_wp)
@@ -104,14 +104,14 @@ program test_neutral_continuation
     (norm2(rows(1:1,:))*norm2(constrained%coefficients)) <= 1.e-10_wp)
   call assert_true('full coefficient length kept', size(constrained%coefficients) == 3)
   call assert_near('constrained physical field', 0._wp, &
-    maxval(abs(matmul(U3, constrained%coefficients)-constrained%delta_U)), 1.e-13_wp)
+    max_or_nan([abs(matmul(U3, constrained%coefficients)-constrained%delta_U)]), 1.e-13_wp)
   b3 = reshape([2._wp,0._wp,0._wp,1._wp,3._wp,0._wp,0._wp,1._wp,1._wp],[3,3])
   call find_projected_mode(matmul(transpose(b3),matmul(A3,b3)), matmul(transpose(b3),b3), b3, weights, &
     reference, 0.5_wp, transformed, matmul(rows(1:1,:),b3))
   call assert_true('transformed constrained status', transformed%status == NEUTRAL_OK)
   call assert_near('basis invariant constrained eigenvalue', 0.1_wp, transformed%residual, 1.e-13_wp)
   call assert_near('basis invariant constrained field', 0._wp, &
-    maxval(abs(transformed%delta_U-constrained%delta_U)), 1.e-13_wp)
+    max_or_nan([abs(transformed%delta_U-constrained%delta_U)]), 1.e-13_wp)
   call find_projected_mode(A3, U3, U3, weights, reference, 0.5_wp, constrained, no_rows)
   call assert_true('zero rows reproduce the unconstrained mode bitwise', constrained%status == NEUTRAL_OK .and. &
     constrained%residual == unconstrained%residual .and. &

@@ -35,6 +35,10 @@ tolerance changed. Committed on that head only; bringing it to dev needs the own
 
 ## Other comparisons that pass on NaN (reported, not changed)
 
+> Update 2026-11-22, [nan_gates.md](nan_gates.md): items 1-4 are fixed in the tests, except where production drops the
+> NaN first. Of the 84 candidates 69 are real and 15 false. The scan also missed some: test_eos :205, :206, :277 are
+> not guarded (their finiteness check runs after the maximum has lost the NaN). Item 5 is unchanged.
+
 1. **max / maxval of errors.** [M] gfortran 15.2 at run time, -O0 to -O3: `max` drops a NaN in either argument order,
    an accumulated maximum of only NaNs stays 0, `maxval` drops it unless every element is NaN. (With constants folded at
    compile time -O3 can differ, so test this only with run-time values.) [M] Proven in a real test: a NaN planted in

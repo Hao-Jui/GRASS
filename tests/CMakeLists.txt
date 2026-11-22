@@ -29,6 +29,9 @@ add_test(NAME test_tov_love COMMAND test_tov_love WORKING_DIRECTORY ${CMAKE_SOUR
 add_test(NAME test_regression_gate
   COMMAND bash ${CMAKE_SOURCE_DIR}/tests/unit/test_regression_gate.sh
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME test_physical_f_mode_gate
+  COMMAND bash ${CMAKE_SOURCE_DIR}/tests/unit/test_physical_f_mode_gate.sh
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
 set(NEUTRAL_TESTS test_neutral_trial_functions test_neutral_energy_projection
   test_neutral_continuation test_neutral_derivatives test_stationary_metric
@@ -260,6 +263,14 @@ endforeach()
 set_tests_properties(physical_f_mode_relativistic physical_f_mode_fixed_mass PROPERTIES TIMEOUT 540)
 set_tests_properties(physical_f_mode_weighted_normalization PROPERTIES TIMEOUT 600)
 set_tests_properties(physical_f_mode_reject_continuity physical_f_mode_reject_point PROPERTIES TIMEOUT 480)
+# A NaN benchmark tolerance must fail that benchmark, not switch it off.
+add_test(NAME physical_f_mode_reject_nan_benchmark
+  COMMAND physical_f_mode_driver ${CMAKE_SOURCE_DIR}/tests/neutral/reject_nan_benchmark.nml
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(physical_f_mode_reject_nan_benchmark PROPERTIES
+  FIXTURES_REQUIRED "NeutralEOS;OutputDirs" RUN_SERIAL TRUE TIMEOUT 120
+  PASS_REGULAR_EXPRESSION "physical_f_mode_driver: T/.W. benchmark"
+  ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 
 # Integration tests with regression checking
 add_executable(test_quasiradial_block qnm/test_quasiradial_block.f90)

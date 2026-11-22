@@ -77,7 +77,8 @@ program physical_f_mode_driver
   end if
   write(*,'(A,I0,1X,A)') 'PHYSICAL_STATUS ',result%status,trim(result%message)
   if (result%status/=NEUTRAL_OK) error stop 'physical f-mode candidate failed'
-  if (result%normalization_residual>1.e-8_wp) error stop 'physical_f_mode_driver: velocity normalization'
+  ! Every comparison with a NaN is false, so these judgements are negated: a NaN fails, or switches its benchmark on.
+  if (.not. (result%normalization_residual<=1.e-8_wp)) error stop 'physical_f_mode_driver: velocity normalization'
   write(*,'(A,9ES24.15)') 'PHYSICAL_RESULT ',e_at_h(h_center)*K_code**N_poly,r_ratio,Omega_e*K_code**(N_poly/2._wp), &
     result%kinetic_binding,result%mode%residual,result%mode%null_residual,result%metric_residual, &
     result%continuity_residual,result%surface_residual
@@ -87,11 +88,12 @@ program physical_f_mode_driver
   write(*,'(A,*(ES18.9,1X))') 'CANDIDATE_VALUES ',result%mode%candidate_values
   write(*,'(A,*(ES18.9,1X))') 'CANDIDATE_OVERLAPS ',result%mode%candidate_overlaps
   if (result%factorizations/=1) error stop 'physical_f_mode_driver: fixed-background factorization count'
-  if (expected_tw>0._wp) then
-    if (abs(result%kinetic_binding/expected_tw-1._wp)>benchmark_tol) error stop 'physical_f_mode_driver: T/|W| benchmark'
+  if (.not. (expected_tw<=0._wp)) then
+    if (.not. (abs(result%kinetic_binding/expected_tw-1._wp)<=benchmark_tol)) &
+      error stop 'physical_f_mode_driver: T/|W| benchmark'
   end if
-  if (expected_omega>0._wp) then
-    if (abs(Omega_e*K_code**(N_poly/2._wp)/expected_omega-1._wp)>benchmark_tol) &
+  if (.not. (expected_omega<=0._wp)) then
+    if (.not. (abs(Omega_e*K_code**(N_poly/2._wp)/expected_omega-1._wp)<=benchmark_tol)) &
       error stop 'physical_f_mode_driver: Omega benchmark'
   end if
   call write_stationary_f_mode(result,trim(mode_file))

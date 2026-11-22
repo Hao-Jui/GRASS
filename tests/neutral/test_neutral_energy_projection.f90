@@ -3,7 +3,7 @@ program test_neutral_energy_projection
   use precision_mod, only: wp
   use energy_projection_mod, only: project_energy_conservation
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_M0_DEFERRED
-  use test_utils, only: assert_true, assert_near, test_summary
+  use test_utils, only: assert_true, assert_near, max_or_nan, test_summary
   implicit none
   real(wp) :: e(3), p(3), cs2(3), ut(3), uphi(3), dV(3)
   real(wp) :: U(3,2), Ur(3,2), Utheta(3,2), vr(3,2), vtheta(3,2), vphi(3,2), H(3,2), tr(3,2)
@@ -51,7 +51,7 @@ program test_neutral_energy_projection
         end do
       end do
     end do
-    call assert_near('direct Fourier integral', 0._wp, maxval(abs(A-expected)), 2.e-13_wp)
+    call assert_near('direct Fourier integral', 0._wp, max_or_nan([abs(A-expected)]), 2.e-13_wp)
     call assert_true('nonsymmetry retained', abs(A(1,2)-A(2,1)) > 1.e-4_wp)
   end do
   original = A
@@ -62,8 +62,8 @@ program test_neutral_energy_projection
   H = matmul(H,b); tr = matmul(tr,b)
   call project(5,Omega)
   call assert_true('changed basis status', status == NEUTRAL_OK)
-  call assert_near('both matrix indices transform', 0._wp, maxval(abs(A-matmul(transpose(b),matmul(original,b)))), 2.e-13_wp)
-  call assert_near('physical Gram transforms', 0._wp, maxval(abs(gram-matmul(transpose(b),matmul(original_gram,b)))), 2.e-13_wp)
+  call assert_near('both matrix indices transform', 0._wp, max_or_nan([abs(A-matmul(transpose(b),matmul(original,b)))]), 2.e-13_wp)
+  call assert_near('physical Gram transforms', 0._wp, max_or_nan([abs(gram-matmul(transpose(b),matmul(original_gram,b)))]), 2.e-13_wp)
   call project(0,Omega)
   call assert_true('m=0 deferred', status == NEUTRAL_M0_DEFERRED .and. .not. allocated(A))
   call project(2,0._wp)

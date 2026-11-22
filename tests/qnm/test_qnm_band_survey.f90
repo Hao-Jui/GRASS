@@ -17,7 +17,7 @@ program test_qnm_band_survey
     evaluate_displacement_survey_split, survey_node_counts, displacement_qnm_setup, prepare_displacement_qnm, &
     evaluate_displacement_qnm, &
     displacement_qnm_result, solve_displacement_qnm, survey_displacement_background
-  use test_utils, only: assert_true, test_summary
+  use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
 
   ! Independent 1D shooting, records/qnm/m0_radial_qnm.md:110–112.
@@ -255,8 +255,8 @@ program test_qnm_band_survey
     call survey_qnm_band(probe, prepare_probe, evaluate_probe, survey_node_counts, .false., rational_settings, &
       probe_window, refusal)
     probe_gap = huge(1._wp)
-    if (size(refusal%roots) == 2) probe_gap = max(minval(abs(refusal%roots-probe_zeros(1))), &
-      minval(abs(refusal%roots-probe_zeros(2))))
+    if (size(refusal%roots) == 2) probe_gap = max_or_nan([minval(abs(refusal%roots-probe_zeros(1))), &
+      minval(abs(refusal%roots-probe_zeros(2)))])
     write(*,'(A,I2,5I4,ES11.3)') 'SURVEY_RATIONAL_PROBE level, status, roots, samples, passes, fallbacks, gap ', &
       rational_settings%rational_max_level, refusal%status, size(refusal%roots), refusal%rational_samples, &
       refusal%rational_passes, size(refusal%fallback_windows), probe_gap
@@ -302,7 +302,7 @@ program test_qnm_band_survey
   if (size(spectrum_in) == 2 .and. size(arrow_in) == 2) then
     spectrum_gap = 0._wp
     do j = 1, 2
-      spectrum_gap = max(spectrum_gap, minval(abs(arrow_in-spectrum_in(j))), minval(abs(spectrum_in-arrow_in(j))))
+      spectrum_gap = max_or_nan([spectrum_gap, minval(abs(arrow_in-spectrum_in(j))), minval(abs(spectrum_in-arrow_in(j)))])
     end do
   end if
   write(*,'(A,2I3,ES11.3)') 'SURVEY_SPECTRUM in-ellipse zeros, arrowhead, gap ', size(spectrum_in), size(arrow_in), &
@@ -348,7 +348,7 @@ contains
       inside = pack(zeros, abs(zeros-1._wp)+abs(zeros+1._wp) <= 1.1_wp+1._wp/1.1_wp)
       gap = huge(1._wp)
       if (size(inside) == size(expected_zeros)) then
-        gap = maxval([(minval(abs(inside-expected_zeros(i)))/abs(expected_zeros(i)), i=1,2)])
+        gap = max_or_nan([(minval(abs(inside-expected_zeros(i)))/abs(expected_zeros(i)), i=1,2)])
       end if
       write(*,'(A,2I3,ES11.3)') 'SURVEY_CONFLUENT multiplicity, zeros, gap ', multiplicity, size(inside), gap
       call assert_true('confluent spectrum resolves both members of a close pair to 1e-10', info == 0 .and. gap <= 1.e-10_wp)

@@ -5,7 +5,7 @@ program test_axisymmetric_fluid_rows
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, potential_variation_metric
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
-  use test_utils, only: assert_true, test_summary
+  use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
   real(wp), parameter :: bar = 1.e-12_wp
   character(len=16384) :: line
@@ -114,7 +114,7 @@ contains
     complex(wp), intent(in) :: actual(:), reference(:)
     integer, intent(in) :: first, last
 
-    row_gap = maxval(max(abs(real(actual(first:last)-reference(first:last),wp)), &
-      abs(aimag(actual(first:last)-reference(first:last)))))
+    row_gap = max_or_nan([abs(real(actual(first:last)-reference(first:last),wp)), &
+      abs(aimag(actual(first:last)-reference(first:last)))])
   end function row_gap
 end program test_axisymmetric_fluid_rows

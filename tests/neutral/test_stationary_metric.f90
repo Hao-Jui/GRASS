@@ -3,7 +3,7 @@ program test_stationary_metric
   use precision_mod, only: wp
   use stationary_metric_mod, only: stationary_point, prepare_stationary_point, stationary_response, linearized_ricci
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT,NEUTRAL_LINEAR_FAILURE
-  use test_utils, only: assert_true, assert_near, test_summary
+  use test_utils, only: assert_true, assert_near, max_or_nan, test_summary
   implicit none
   type(stationary_point) :: point
   real(wp) :: r, mu, sn, cot, potentials(4,6), field(6), zero(6), huu, tr, f, Omega,eta,euler_residual
@@ -20,15 +20,15 @@ program test_stationary_metric
   do m=2,5
     call prepare_stationary_point(r,mu,potentials,Omega,m,0._wp,0._wp,0._wp,point,status)
     call assert_true('flat vacuum metric accepted',status==NEUTRAL_OK)
-    call assert_near('inverse metric',0._wp,maxval(abs(matmul(point%g,point%gi)- &
+    call assert_near('inverse metric',0._wp,max_or_nan([abs(matmul(point%g,point%gi)- &
       reshape([1._wp,0._wp,0._wp,0._wp,0._wp,1._wp,0._wp,0._wp, &
-      0._wp,0._wp,1._wp,0._wp,0._wp,0._wp,0._wp,1._wp],[4,4]))),1.e-14_wp)
+      0._wp,0._wp,1._wp,0._wp,0._wp,0._wp,0._wp,1._wp],[4,4]))]),1.e-14_wp)
     f=r**m*sn**m
     field=[f,m*f/r,m*cot*f,m*(m-1)*f/r**2,m*m*cot*f/r,(m*m*cot**2-m/sn**2)*f]
     ! A harmonic Newtonian potential is vacuum in all components, not just tt.
     call stationary_response(point,m,[0._wp,0._wp,0._wp],field,zero,equations,velocity,huu,tr,status)
     call assert_true('vacuum response accepted',status==NEUTRAL_OK)
-    call assert_near('harmonic Newtonian perturbation',0._wp,maxval(abs(equations))/f,1.e-11_wp)
+    call assert_near('harmonic Newtonian perturbation',0._wp,max_or_nan([abs(equations)])/f,1.e-11_wp)
     call check_conformal_identity()
     ! Fluid normalization and gauge73+88 contractions on a rotating background.
     potentials(4,1)=0.01_wp
@@ -144,7 +144,7 @@ contains
         ref=cmplx(reference(1,component),reference(2,component),wp)
         ! Relative1e-10 with absolute1e-12 floor for O(1) field amplitudes.
         error=abs(eq(first(component),second(component))-ref)/max(abs(ref),0.01_wp)
-        worst=max(worst,error)
+        worst=max_or_nan([worst,error])
       end do
       if (header(5)+header(6)>0._wp) then
         call assert_near('six-field normalization',0._wp,abs(sum(sample%uc*v)+0.5_wp*hh)/max(1._wp,abs(hh)),1.e-12_wp)
@@ -188,7 +188,7 @@ contains
         end do
       end do
     end do
-    call assert_near('conformal Ricci identity',0._wp,maxval(abs(ricci-expected))/f,2.e-11_wp)
+    call assert_near('conformal Ricci identity',0._wp,max_or_nan([abs(ricci-expected)])/f,2.e-11_wp)
   end subroutine check_conformal_identity
 
   subroutine sample_velocity(rr,theta,m,v,varying,six_field)

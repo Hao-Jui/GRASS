@@ -10,7 +10,7 @@ program test_qnm_tensor_grid
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
     helicity_components, qnm_node_block, qnm_unknown_index, assemble_qnm_metric_band, HELICITY_Z_INDICES
   use lapack_interfaces_mod, only: dgbmv
-  use test_utils, only: assert_true, test_summary
+  use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
   complex(wp), parameter :: ii = (0._wp, 1._wp)
   ! Generic damped frequency of the flat gates, the strongly damped G-INC one and the centre
@@ -54,7 +54,7 @@ program test_qnm_tensor_grid
   call assert_true('G-CENTRE decreases 201 to 401 at omega r_e = 2.7+0.3i', e_centre_fast(2) < e_centre_fast(1))
   if (n_levels == 3) then
     write(*,'(A,4ES12.4)') 'G-CENTRE node-2 floor at 801, m = 0, 1, 2 and the fast frequency ', node2_floor(3,:)
-    call assert_true('G-CENTRE node-2 floor at 801', maxval(node2_floor(3,:)) <= 1.e-8_wp)
+    call assert_true('G-CENTRE node-2 floor at 801', max_or_nan(node2_floor(3,:)) <= 1.e-8_wp)
   end if
   do m = 0, 2
     write(*,'(A,I0,A,2F7.2)') 'slopes m ', m, ' E_out ', log(e_out(1:n_levels-1,m)/e_out(2:n_levels,m))/log(2._wp)
@@ -203,7 +203,7 @@ contains
     expected(1::2) = real(x, wp); expected(2::2) = aimag(x)
     call dgbmv('N', 2*n, 2*n, band, band, 1._wp, matrix, 2*band+1, expected, 1, 0._wp, rhs(:,1), 1)
     call solve_band_system(matrix, row_scale, band, rhs, residual, status, factorizations, rcond)
-    error = maxval(abs(rhs(:,1)-expected))/maxval(abs(expected))
+    error = max_or_nan([abs(rhs(:,1)-expected)])/maxval(abs(expected))
     write(*,'(A,I0,A,I0,A,2F6.2,A,I0,3ES12.4)') 'G-SOLVE n_s ', n_s, ' n_mu ', n_mu, ' omega ', omega, &
       ' status residual rcond error ', status, residual, rcond, error
     if (abs(omega-omega_main) > 0._wp) return
@@ -276,24 +276,24 @@ contains
         inside(c) = node(c) >= grid%n_s-6
       end select
     end do
-    size_x = maxval(abs(x), mask=inside)
+    size_x = max_or_nan(pack(abs(x), inside))
     allocate(node_size(grid%n_s))
     node_size = 0._wp
     do c = 1, n
-      node_size(node(c)) = max(node_size(node(c)), abs(x(c)))
+      node_size(node(c)) = max_or_nan([node_size(node(c)), abs(x(c))])
     end do
     worst = 0._wp; local_residual = 0._wp; worst_node = 0; worst_local_node = 0; node_profile = 0._wp
     do c = 1, n
       if (.not. inside(c)) cycle
       residual = abs(cmplx(y(2*c-1), y(2*c), wp))
       if (window == ROWS_OUTER) then
-        if (node(c) == grid%n_s) worst = max(worst, residual/row_scale(2*c-1))
+        if (node(c) == grid%n_s) worst = max_or_nan([worst, residual/row_scale(2*c-1)])
         cycle
       end if
       if (residual > worst) worst_node = node(c)
-      worst = max(worst, residual)
+      worst = max_or_nan([worst, residual])
       i = node(c)
-      local = maxval(node_size(max(1, i-grid%radial_reach):min(grid%n_s, i+grid%radial_reach)))
+      local = max_or_nan(node_size(max(1, i-grid%radial_reach):min(grid%n_s, i+grid%radial_reach)))
       ! Rows whose whole stencil underflowed to zero (incoming tail far out) have no local scale.
       if (local < 1.e-200_wp) cycle
       local = residual/(abs(lambda)**2*local)
@@ -301,8 +301,8 @@ contains
         worst_local_node = i
         worst_cancellation = residual/(row_magnitude(matrix, band, xr, 2*c-1)+row_magnitude(matrix, band, xr, 2*c))
       end if
-      local_residual = max(local_residual, local)
-      if (i <= 12) node_profile(i) = max(node_profile(i), local)
+      local_residual = max_or_nan([local_residual, local])
+      if (i <= 12) node_profile(i) = max_or_nan([node_profile(i), local])
     end do
     e = worst/size_x
     if (window /= ROWS_OUTER) e = e/abs(lambda)**2
@@ -473,7 +473,7 @@ contains
     closed = 0.5_wp*ii*(exp(ii*omega_main*r)*f_in-exp(-ii*omega_main*r)*f_out)
     write(*,'(A,ES12.4)') 'series vs closed j_2 jets at |omega r| = 2: ', &
       maxval(abs(f_series-closed))/maxval(abs(closed))
-    call assert_true('j_2 series matches closed form', maxval(abs(f_series-closed)) <= 1.e-12_wp*maxval(abs(closed)))
+    call assert_true('j_2 series matches closed form', max_or_nan([abs(f_series-closed)]) <= 1.e-12_wp*maxval(abs(closed)))
   end subroutine check_series
 
   ! G-ANG0: (q,p) matrices exact on sin^q mu^p G(mu^2), G of degree n_mu-1; (m,0) equals the grid's.
@@ -509,12 +509,12 @@ contains
               sn**q*mu**p*(g2*4._wp*mu*mu*sn*sn+g1*2._wp*(sn*sn-mu*mu))
           end do
           call angular_derivative_matrices(grid, q, p, Dt0, Dtt0, Dt, Dtt)
-          gap = [maxval(abs(matmul(Dt, f)-exact1))/maxval(abs(exact1)), &
-            maxval(abs(matmul(Dtt, f)-exact2))/maxval(abs(exact2))]
-          worst = max(worst, maxval(gap))
+          gap = [max_or_nan([abs(matmul(Dt, f)-exact1)])/maxval(abs(exact1)), &
+            max_or_nan([abs(matmul(Dtt, f)-exact2)])/maxval(abs(exact2))]
+          worst = max_or_nan([worst, gap])
           if (p == 1 .and. q == 2) then
             call angular_derivative_matrices(grid, q, 0, Dt0, Dtt0, Dt, Dtt)
-            wrong_gap = maxval(abs(matmul(Dtt, f)-exact2))/maxval(abs(exact2))
+            wrong_gap = max_or_nan([abs(matmul(Dtt, f)-exact2)])/maxval(abs(exact2))
             call assert_true('G-ANG0 swapped parity misses', wrong_gap > wrong_bar)
           end if
         end do
@@ -571,7 +571,7 @@ contains
         do k = 1, 10
           do kk = 1, 10
             predicted = sigma(kk)*sigma(k)*(-1)**THETA_ORDER(t)
-            gap = max(gap, abs(mirrored(kk,k,t)-predicted*block(kk,k,t)))
+            gap = max_or_nan([gap, abs(mirrored(kk,k,t)-predicted*block(kk,k,t))])
           end do
         end do
       end do
@@ -587,7 +587,7 @@ contains
     do k = 1, 10
       call helicity_components(r, 0.43_wp, frame(1,:,:,k), components)
       components(k) = components(k)-1._wp
-      inverse_gap = max(inverse_gap, maxval(abs(components)))
+      inverse_gap = max_or_nan([inverse_gap, abs(components)])
     end do
     write(*,'(A,ES12.4)') 'G-PAR2 frame inverse gap ', inverse_gap
     call assert_true('G-PAR2 rows decompose like the unknowns', inverse_gap <= identity_bar)
@@ -607,8 +607,8 @@ contains
       call series_radial(omega_main, -r, f)
       minus = coefficients(f, ii*omega_main, m_mode, -r, 0.6_wp)
       do k = 1, 10
-        gap = max(gap, abs(minus(k)/(-r)**sum(powers(:,k))-plus(k)/r**sum(powers(:,k)))/ &
-          maxval(abs(plus/r**sum(powers, dim=1))))
+        gap = max_or_nan([gap, abs(minus(k)/(-r)**sum(powers(:,k))-plus(k)/r**sum(powers(:,k)))/ &
+          maxval(abs(plus/r**sum(powers, dim=1)))])
       end do
     end do
     write(*,'(A,ES12.4)') 'G-CENTRE evenness of C/r^(q+p) at +-r ', gap

@@ -11,7 +11,7 @@ program test_qnm_block_sweep
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, qnm_unknown_index, qnm_radial_blocks, &
     assemble_qnm_metric_band, quadratic_block_terms, quadratic_block_value
   use lapack_interfaces_mod, only: dgbmv
-  use test_utils, only: assert_true, test_summary
+  use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
   integer, parameter :: n_s = 201, n_mu = 6
   complex(wp), parameter :: omega = (0.9_wp, 0.1_wp)
@@ -61,7 +61,7 @@ program test_qnm_block_sweep
       rcond(2))
     rhs(1::2,:) = real(block_rhs, wp); rhs(2::2,:) = aimag(block_rhs)
     gap = 0._wp
-    if (columns > 0) gap = maxval(abs(rhs-band_solution))/maxval(abs(band_solution))
+    if (columns > 0) gap = max_or_nan([abs(rhs-band_solution)])/maxval(abs(band_solution))
     write(*,'(A,I2,A,2I3,A,2ES11.3,A,2ES11.3,A,ES11.3)') 'SWEEP columns ', columns, ' status band, sweep ', status, &
       ' residual ', residual, ' rcond ', rcond, ' solution gap ', gap
     call assert_true('same status as the band route', status(2) == status(1) .and. status(1) == NEUTRAL_OK)
@@ -71,7 +71,7 @@ program test_qnm_block_sweep
     call assert_true('rcond estimated and within 10x of the band route', all(rcond >= 0._wp) .and. &
       rcond(2) <= 10._wp*rcond(1) .and. rcond(1) <= 10._wp*rcond(2))
     if (columns > 0) call assert_true('recovers the manufactured vectors', &
-      maxval(abs(rhs-expected(:,:columns)))/maxval(abs(expected)) <= 1.e-8_wp)
+      max_or_nan([abs(rhs-expected(:,:columns))])/maxval(abs(expected)) <= 1.e-8_wp)
     deallocate(rhs)
   end do
   ! Wrong partition: two radial nodes per middle block leaves the centred reach 3 outside the pattern.
@@ -96,9 +96,9 @@ program test_qnm_block_sweep
   call quadratic_block_value(terms, (0._wp, 1._wp)*omega, work_blocks)
   form_gap = 0._wp
   do b = 1, size(blocks)
-    form_gap = max(form_gap, maxval(abs(work_blocks(b)%diagonal-blocks(b)%diagonal)))
-    if (b > 1) form_gap = max(form_gap, maxval(abs(work_blocks(b)%lower-blocks(b)%lower)))
-    if (b < size(blocks)) form_gap = max(form_gap, maxval(abs(work_blocks(b)%upper-blocks(b)%upper)))
+    form_gap = max_or_nan([form_gap, abs(work_blocks(b)%diagonal-blocks(b)%diagonal)])
+    if (b > 1) form_gap = max_or_nan([form_gap, abs(work_blocks(b)%lower-blocks(b)%lower)])
+    if (b < size(blocks)) form_gap = max_or_nan([form_gap, abs(work_blocks(b)%upper-blocks(b)%upper)])
   end do
   form_gap = form_gap/maxval([(maxval(abs(blocks(b)%diagonal)), b = 1, size(blocks))])
   write(*,'(A,I3,A,ES11.3,A,ES11.3)') 'SWEEP coefficient form: status ', status(1), '  guard gap ', gap, '  gap at i omega ', &

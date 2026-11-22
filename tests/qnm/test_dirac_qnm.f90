@@ -24,7 +24,7 @@ program test_dirac_qnm
   use stationary_metric_mod, only: stationary_point, linearized_ricci
   use lapack_interfaces_mod, only: dposv
   use cheb_mod, only: cheb_std_base, cheb_get_deriv_point, cheb_get_val_point
-  use test_utils, only: assert_true, test_summary
+  use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
   integer :: n_mu = 8, j_max = 8
   integer :: spherical_overtones = 1
@@ -322,12 +322,12 @@ contains
           rows(2,n) = lambda*rows(2,n)
         end do
         row_scale = max(1._wp, maxval(abs(rows),dim=2))
-        largest = max(largest, maxval(abs(rows(odd,0))/row_scale(odd)), &
-          maxval(abs(rows(even,1)-rows(even,-1))/row_scale(even)), &
-          maxval(abs(rows(even,2)-rows(even,0))/row_scale(even)), &
-          maxval(abs(rows(odd,2)-2._wp*rows(odd,1))/row_scale(odd)))
-        if (f == 2 .or. f == 4) largest = max(largest, maxval(abs(rows(even,1))/row_scale(even)))
-        if (f == 5) largest = max(largest, maxval(abs(rows(odd,1))/row_scale(odd)))
+        largest = max_or_nan([largest, abs(rows(odd,0))/row_scale(odd), &
+          abs(rows(even,1)-rows(even,-1))/row_scale(even), &
+          abs(rows(even,2)-rows(even,0))/row_scale(even), &
+          abs(rows(odd,2)-2._wp*rows(odd,1))/row_scale(odd)])
+        if (f == 2 .or. f == 4) largest = max_or_nan([largest, abs(rows(even,1))/row_scale(even)])
+        if (f == 5) largest = max_or_nan([largest, abs(rows(odd,1))/row_scale(odd)])
       end do
     end do
     write(*,'(A,ES25.16)') 'DIRAC_PARITY ', largest
