@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-22 — Stage-II exterior amendment delivered (astra), NOT adopted: 17-34x over the 60 s target by its own estimate
+
+- Record `records/qnm/qnm_rotating_dirac_stage2_exterior.md`. Both production outer variants are rejected by exact flat
+  counterexamples [D]; the replacement transports the coupled Cauchy subspace with an enclosed analytic tail, contour
+  continuation and a dual radiation row. Nothing was run. Regular polar l = 8 column supplied, awaiting Wolfram.
+- Its cost [A], axis 0.80 / 401, 40 roots, cutoff 11 / 15: 22.0 / 47.3 s per root, 1001 / 2012 s per call before
+  promotions (the interior algebra alone is 40.8 / 90.6 s); peak 3.08 / 4.54 GiB (801: 5.49 / 8.40).
+- Necessity is unmeasured (the record says so for the series ratios; the counterexamples give no error size). Proposed
+  to the owner: after S1, test the reuse boundary on OscillationTub spherical l = 2 / l = 4 complex modes, with radius
+  drift and an incoming control, and build the map only on a measured failure. Scope of that test: spherical known
+  answers cannot by themselves clear rotational l-coupling; T3 flux / feedback still has to.
+
 ## 2026-11-22 — Five-hunk cutoff patch HELD (not landed here): the owner asked the near-sphere session for a root-cause fix
 
 - Owner ruling later the same day ("Use root-cause fix"): the five-hunk patch is dropped; the near-sphere session owns
