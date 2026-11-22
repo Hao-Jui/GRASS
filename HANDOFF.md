@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-22 — Rotating Dirac identities harvested: `wolfram/egal_rotating_dirac.wl` (cf3fad0)
+
+- One file, 1,829 lines, sections W1-W10 and R1-R5 (`wolfram_run.sh -m <GiB> wolfram/egal_rotating_dirac.wl <ID>`;
+  walls and caps in its header; v2 bodies for W5, W8, W10, R1 with each v1 harness defect named). Packaged by a Codex
+  sol high lane (terra unavailable on this account).
+- [M] Every section rerun once, fresh kernel each: `NAME True|False` / `CONTROL_` / summary lines identical to the
+  per-file logs (batch1-3, v2 runs); peak 575 MiB; no kernel left. Blob scan of origin/dev..HEAD: no object > 1 MB.
+- The per-file scripts stay in the detached worktree `GRASS.wt/rd_wolfram` (4b89773, eef039a), which the egal header
+  and the records cite; prune it after L2 lands (records then point at the egal file).
+
 ## 2026-11-22 — R2 stage-II identities complete: R1 passes after a harness fix; all five pass; egal collapse dispatched
 
 - [M] `run.zsh R1` (v2): `R1_harmonics_and_counts` True; rows/columns/end conditions per sector 6/6/4 (polar 0),
