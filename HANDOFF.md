@@ -14,6 +14,10 @@
   not SDIV < 100 by itself. The R5 fine fields carry the centre Green artefact, so they cannot rank the bases.
 - Reopen when: the Green-split probe gives artefact-free fine fields; then one disposable fit (Jacobi vs Chebyshev,
   centre domain, l = 0..20, held-out error vs N) decides the centre basis of any multi-domain prototype.
+- QUEUED by owner ("Queue after probe"): runs as the probe lane's next turn (same tree and build) only if probe S1
+  passes; 1601 new-scheme fields, R* = half the polar surface radius, N = 8..40, per-column winner = basis reaching
+  1e-8 at the smaller N (ties to Chebyshev). If S1 fails, held for the owner.
+
 ## 2026-11-21 — Dispatched: fourth-order cumulative Green split, scratch probe (owner: "fund a scratch probe of a fourth-order cumulative Green split")
 
 - Lane: Codex sol xhigh, brief `~/.celephais/briefs/brief_green_split_probe_sol_20261121.md`, detached worktree
