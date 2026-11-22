@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-22 — Near-sphere session finished its diagnosis (detached bcead47, not merged); a timing window is void
+
+- Reported by that session (`records/core/sphere_limit.md` at bcead47; read here, numbers not rerun): the axis-1 jump is
+  the alpha branch at `rotation_solver_mod.f90:106`, an O(h^2) truncation difference (surface-on-node and square-root
+  conditioning refuted). The 1e-3 cutoff (`spin_updates_mod.f90:107`) is GRASS's own (2c41960), not RNS, and gives
+  wrong models: delta 9.99e-4, M -3.2e-4 to -3.6e-4, R_e +5.9e-4 to +8.1e-4, zero spin. A patch replacing the cutoff is
+  proposed (pins reported byte-identical); landing awaits the owner. An alpha correction is not recommended there.
+- Timings taken on this machine 01:23-02:06 are void (that session ran without the suite lock). This voids the wall
+  "1.68-1.73 s per call" in f7292c6 and its HANDOFF entry (measured 01:32); the lane's earlier 1.66-1.70 s stands.
+  The Non-radial block's 83.6 / 97.6 s (00:50) is outside the window. Bitwise and numerical results are unaffected.
+- The registered continuity ladder touches a pole-surface node-crossing kink at delta = 0.010 (401 nodes).
+
 ## 2026-11-22 — R6 and R7 pass (Wolfram, dispatcher run): the two stage-II corrections are verified in their stated scope
 
 - [M] `wolfram/egal_rotating_dirac.wl` R6 6/6 and R7 4/4 True with their wrong-variant controls; 4 s, peak 197 MB; W9
