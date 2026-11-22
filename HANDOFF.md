@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-22 — R2 stage-II identities complete: R1 passes after a harness fix; all five pass; egal collapse dispatched
+
+- [M] `run.zsh R1` (v2): `R1_harmonics_and_counts` True; rows/columns/end conditions per sector 6/6/4 (polar 0),
+  3/3/2 (axial 1), 10/10/7 (polar 2), 4/4/3 (axial 3), radial orders {8, 4, 14, 6}, all as the record states. The v1
+  False was an unbound `j` in a `Part` (`R1_count_reconstruction.wls:69`).
+- R5's "true-infinity mass column radial shift 3/4" is the non-decaying radial shift of the formal monopole mass
+  branch, which carries a nonzero ADM mass variation and is excluded from completed physical modes; the record's
+  boundary prescription (`records/qnm/qnm_rotating_dirac_stage2_r2.md:59`) already requires zero ADM mass variation,
+  so it stands (lane reading; finite-shell matching ranks 4/2/7/3 measured).
+- With R1-R5 passing, the identity prerequisite for L2 (stage II implementation) is met; L2 also needs L1 landed.
+  Scripts committed in the worktree (`GRASS.wt/rd_wolfram` eef039a). The deferred egal collapse reopened (its
+  condition, the R2 identity batch, fired): Codex terra xhigh packaging lane, brief
+  `brief_rotdirac_egal_terra_20261122.md`, deliverable `wolfram/egal_rotating_dirac.wl`, checked by the dispatcher
+  rerunning every section and diffing the check lines against the logs.
+
 ## 2026-11-22 — R2 stage-II identities, batch3 (dispatcher run): R2-R5 pass; R1 count check False (harness suspected)
 
 - [M] `run.zsh batch3` in `GRASS.wt/rd_wolfram`: 26 s, peak 236 MiB, no kernel left.
