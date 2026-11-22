@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-22 — LANDED (owner: "Yes, fix it"): a non-finite 2D shooting residual exits nonzero
+
+- `src/core/shoot_solver_2d_mod.f90:245`: `error stop` instead of a bare `stop`. Closes the "Still open" of the
+  exit-status entry below; exit status can now be trusted for every failing shoot that was tested.
+- [M] The 54 failing-target cases (MPA1 201 x 41): converged / nonzero / exit 0 without a model 16 / 34 / 4 -> 16 / 38 / 0.
+  Three more non-finite 2D targets (M NaN, M 0, M_b NaN): 0 -> 1. 84-case grid: 82 converged models identical.
+  The 15 ctest rows that can shoot pass; the full suite was not rerun.
+- Other bare stops remain in `src/` (for example `spin_updates_mod.f90:201` negative F_equator, `rotation_solver_mod.f90:56`
+  NaN scalar); none was hit by the recorded runs of this lane. Not changed.
+- Clarification of the skipped iterate: Omega = 0 is not v = 0. The iterate keeps its omega, so v is proportional to
+  |omega| r sin(theta); the next iterate recomputes Omega from the metric (trace in `records/core/sphere_limit.md`).
+
 ## 2026-11-22 — Stage II closure repair accepted: cause revised to a W sawtooth that no edge row sees (hypothesis)
 
 - [M] From the stored 201d327 logs: D1's edge error has W_R/W_E = 1.746 / 1.734 at 801 (19 / 9 r_e) against sqrt(L/2)

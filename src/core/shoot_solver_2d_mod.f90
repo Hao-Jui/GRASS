@@ -242,7 +242,7 @@ contains
       write(*,*) "  Mass =", Mass, " Mass_0 =", Mass_0, " ang_mom =", ang_mom
       write(*,*) "  chi =", chi, " Omega_c =", Omega_c, " Omega_e =", Omega_e, " Omega_K =", Omega_K
       write(*,*) "  goals: M =", M_goal, " Mb =", Mb_goal, " J =", J_goal, " chi =", chi_goal, " omc =", omc_goal
-      stop
+      error stop "evaluate_solution: non-finite residual"
     end if
   end subroutine evaluate_solution
 

@@ -35,6 +35,18 @@ Function added: `skip_iterate_without_omega` (internal). Search: every assignmen
 test in `src/`. Nearest body: the exact-sphere branch two screens above, which cannot serve because it must not clear
 F_j (that would change the printed Fmax of spherical models).
 
+A skipped iterate, traced on `2a0f0c4` (MPA1 1.9e15, delta 9.99e-4, cold, code units; v over the radii inside r_e):
+
+| Iteration | 3 | 4 (skipped) | 5 | 6 | 48 (converged) |
+|---|---:|---:|---:|---:|---:|
+| [M] x = re^2 dPhi | -7.05e-4 | +3.25e-4 | -3.48e-4 | -6.75e-4 | -6.82e-4 |
+| [M] Omega | 0.0725 | 0 | 0.0431 | 0.0644 | 0.0741 |
+| [M] omega at the equator | 0.0179 | 0.0195 | 0.0067 | 0.0139 | 0.0234 |
+| [M] largest v | 0.0265 | 0.0200 | 0.0187 | 0.0260 | 0.0261 |
+
+Omega = 0 is therefore not a static fluid: the dragging omega is kept, gives v proportional to |omega| r sin(theta), and
+relaxes toward zero for one step before it recovers.
+
 Two copies of "1e-3" stay on purpose. The m = 0 rotating neutral solver keeps its own admissibility bound
 (`axisymmetric_neutral_mod.f90:136-137`): with it removed the root at delta 1e-4 lands +9.0e-4 from the radial root,
 where linear scaling of the delta 1e-2 gap (-1.97e-3) gives -2e-5. `RR_MAX` in the shooter only places the
@@ -59,6 +71,8 @@ finite-difference probe.
   `shoot_solver_2d_mod.f90:245` (non-finite residual). Landed (owner "Yes, land it") in the commit that adds
   this sentence; on that tree all 11 are nonzero again, no converged case is lost and the 82 converged models of the
   84-case grid print identically. The stall message no longer says "accepting solution".
+- [M] `shoot_solver_2d_mod.f90:245` is `error stop` since the owner's "Yes, fix it": 16 / 38 / 0 on the same 54 cases,
+  82 converged models identical, the 15 ctest rows that can shoot pass.
 
 ## Near-sphere verification
 
@@ -112,8 +126,8 @@ finite-difference probe.
 
 - "Slow rot. I" (`analysis_mod.f90`, `moment_inertia`) is wrong: at N1 2e15 J/Omega exceeds it by 5.4 % (1601 nodes)
   to 8.7 % (101), and J/Omega agrees with the independent integration to 1e-4. Cause not investigated.
-- `shoot_solver_2d_mod.f90:245`: a non-finite shooting residual still ends in a bare `stop`, exit status 0 (2D
-  targets chi = 0 and NaN).
+- Bare stops outside the shooting exits, for example `spin_updates_mod.f90:201` (negative F_equator) and
+  `rotation_solver_mod.f90:56` (NaN scalar): exit status 0, none hit by the recorded runs.
 - uryu at some moderate axis ratios fails before and after (for example MPA1 0.8e15 at delta 0.1).
 
 ## Not verified
