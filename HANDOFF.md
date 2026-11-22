@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-22 — Five-hunk cutoff patch HELD (not landed here): the owner asked the near-sphere session for a root-cause fix
+
+- In that session the owner asked to remove the 1e-3 safeguard entirely rather than patch it, with near-sphere
+  convergence verified and regressions preserved, and approved landing on local dev if green (08:12 and 08:16 UTC,
+  read from its transcript). The session's candidate cause is the seed `src/core/sphere_mod.f90:71`
+  (alpha = (lambda - nu)/2 instead of (gama - rho)/2 = lambda); it calls `sphere_limit_cutoff.patch` (bcead47)
+  superseded. That fix is in progress in `GRASS.wt/sphere_limit`, unverified here: do not land a second one in parallel.
+- Branch `claude/zen-chatterjee-d8bba3` deleted (owner request; tip 8ab4661 = origin/main, no unique commit). Its
+  worktree under `.claude/worktrees/` is detached and still present, as the running session's working directory; the
+  owner asked for its removal, due when that turn ends.
+
 ## 2026-11-22 — Near-sphere session finished its diagnosis (detached bcead47, not merged); a timing window is void
 
 - Reported by that session (`records/core/sphere_limit.md` at bcead47; read here, numbers not rerun): the axis-1 jump is
