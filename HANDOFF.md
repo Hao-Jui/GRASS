@@ -7,6 +7,11 @@
   for radial rows crossing s*, one-sided u-jet values at Gauss nodes, crust knots only if SLy needs them. Bars:
   MPA1_SR and SLy_SRq damping-time error <= 0.2 % at 401 with order >= 1.8, N1 / rotating / survey not worse,
   other routes bitwise or re-pinned with reasons. No surface fitting, no memory or HANDOFF writes, Wolfram via Codex.
+- IL surface package acceptance (rulings): T3 matter block added via Taylor moments; corrected moments (nodal +
+  hat moment of f - Pi f) as an option of the shared moment body for IL only; singular tail correction only where the
+  tail spans >= 3 cells (N1, MPA1; SLy tail thinner than a cell at 801), gated on Wolfram W1-W4; decisions on root
+  errors vs OscillationTub per cumulative component. Measured in the acceptance: A2 spherical Im at 201 (1e-6): T1
+  -14.26, T2 +12.57, T3 -5.80, T4 -1.84, T5 +12.07, total +2.75 — removing all but T3 would be 2.1x worse.
 
 ## 2026-11-21 — Quasi-radial output note at Omega = 0 (owner request)
 
