@@ -164,3 +164,5 @@ Kept: no. 1 (K[g_QI] = 0), no. 7 (frozen boundary symbol), no. 11 (Ω² quadrupo
   waves. Stage II is replaced by `records/qnm/qnm_rotating_dirac_stage2_r2.md` (Codex astra design; TT potentials,
   explicit Dirac rows, both transverse momenta, auxiliary residual fields u and W, coupled vacuum matching), which
   also restates T1-T5. Stage I (sections 2, 4, 5 rows 1-8) and its identities W1-W3, W10 stand.
+- Line 54 also errs independently of W5: the eigenvalue step and the frozen-pair step are not equal at the order of the
+  step on quasi-radial roots (L2 acceptance, 2026-11-22; corrections at the end of the R2 record).

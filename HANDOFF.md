@@ -1,5 +1,13 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: "Send to astra"): stage-II exterior amendment (Codex astra xhigh, design only)
+
+- Brief `brief_rotdirac_exterior_astra_20261122.md`, worktree `GRASS.wt/rd_exterior`, 2 h hard wall after acceptance.
+  Deliverable `records/qnm/qnm_rotating_dirac_stage2_exterior.md` replacing R2 :59-65. It must first rule the production
+  compactified outgoing-phase route in or out (reuse first; design R3's pre-registered fallback), then at most one new
+  algorithm (candidate: inward transport of the admissible Cauchy subspace, the L2 lane's proposal).
+- The L2 lane reviews the amendment before S2. The R2 and design records now carry the L2 corrections.
+
 ## 2026-11-22 — R6 / R7 acceptance (Codex sol xhigh): two corrections to the stage-II step statement
 
 - R6 as stated in the L2 acceptance entry was incomplete (the lane gave exact 2x2 counterexamples): the mixing
