@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-23 — Dispatched (owner: "Fund root-search step"): surface root search confined to the cut cell, on top of stage A
+
+- One bounded step past the registered stop (fourth action on this defect, reopened by the owner); stage B stays
+  closed. Same Opus lane, `GRASS.wt/centre_green`, brief Continuation 2, budget 4 h.
+- Decision: does stage A's gain survive on rotating stars once the search cannot lose a root known to lie in the cut
+  cell, or is near-surface roughness the real blocker (design dead for rotating stars).
+- Bars registered before data: R0 the root-search change alone on the unmodified split keeps 9 / 9 equilibrium rows
+  and moves no ray's surface by more than 1e-10; R1 with stage A the 8 CI rows and both 1601 spheres converge, no
+  surface flip, fallback count 0; R2 full suite with zero bracket stops; R3 stage A's G4 numbers reproduce to 1e-10,
+  G3 to 1 %. R1 or R2 failing: one discriminating observation, then STOP.
+
 ## 2026-11-23 — LANDED: QNM architecture steps E1 + E3 + E5 and E2 + E4 (owner funded; byte-identical)
 - Squash of `GRASS.wt/qnm_arch_steps` a920ec4 (Part 1 6b24a1c, Part 2 a920ec4, both on b78db87); dev had no `src/` or `tests/` change since b78db87. Record `records/qnm/qnm_arch_steps.md`, evidence 532 kB.
 - E1: `helicity_field_jets`, `metric_jets_from_units`, `classify_qnm_root` moved verbatim (SHA-256 equal) to `qnm_tensor_grid_mod.f90:682-816`; `qnm_mode_mod` imports no physics module; no cycle. Archived `il_bench_mod.f90` not compiled by any target, left as is.
