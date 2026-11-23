@@ -25,7 +25,7 @@ module displacement_qnm_mod
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, sampled_qnm_roots, &
     sampled_qnm_report, survey_qnm_band, qnm_survey_settings, qnm_survey_result, survey_result_modes, &
     sign_changes, qnm_gram_condition, survey_trial_request
-  use qnm_survey_route_mod, only: qnm_survey_route
+  use qnm_survey_route_mod, only: qnm_survey_route, quasiradial_omega_per_hz
   implicit none
   private
   public :: sign_changes
@@ -124,7 +124,7 @@ contains
 
   subroutine survey_displacement_background(upper_edge, grid, status, trials, root_counts, unavailable, &
       mode_omega, mode_nodes)
-    use para_mod, only: Omega_e, surrogate, lower_edge => qnm_lower_edge
+    use para_mod, only: Omega_e, surrogate, qnm_lower_edge_hz
     real(wp), intent(in) :: upper_edge
     integer, intent(out) :: grid(2), status, trials(2), root_counts(2)
     character(len=*), intent(out) :: unavailable
@@ -134,6 +134,7 @@ contains
     type(qnm_survey_settings) :: settings
     type(qnm_survey_result) :: result
     real(wp), allocatable :: frequency(:)
+    real(wp) :: lower_edge
     logical :: rotating, loewner
 
     grid = quasiradial_grid_nodes()
@@ -149,6 +150,7 @@ contains
     state%n_s = grid(1)
     state%n_mu = grid(2)
     rotating = Omega_e > 0._wp
+    lower_edge = qnm_lower_edge_hz*quasiradial_omega_per_hz
     call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, rotating, &
       settings, [lower_edge, upper_edge], result, [0.02_wp, 0.6_wp], rays_if_no_nodeless=.true., &
       split=evaluate_displacement_survey_split, quadratic_exact=.true., use_split=loewner, correct_model_step=.true.)

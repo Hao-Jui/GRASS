@@ -1,0 +1,40 @@
+$ cmp /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_gr_uniform.properties /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_gr_uniform.properties
+MATCH test_gr_uniform.properties (1400 bytes)
+45d6150548d3f3ba736c8eb393ca360667b2f6da999573cce7aa6be47762cfd8  /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_gr_uniform.properties
+45d6150548d3f3ba736c8eb393ca360667b2f6da999573cce7aa6be47762cfd8  /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_gr_uniform.properties
+$ cmp /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/m0_rotating.rows /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/m0_rotating.rows
+MATCH m0_rotating.rows (7767 bytes)
+e8d6cde39c27827b31f357f0b3f93ac802b2b3fc1776a8ee1976a0d833e3f947  /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/m0_rotating.rows
+e8d6cde39c27827b31f357f0b3f93ac802b2b3fc1776a8ee1976a0d833e3f947  /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/m0_rotating.rows
+$ cmp /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_nonradial_block.Quasi-radial /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_nonradial_block.Quasi-radial
+MATCH test_nonradial_block.Quasi-radial (79 bytes)
+91e1c0462e14c66958e58f4d7d7c079789d560f5aeb22399744a21bdd1e87686  /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_nonradial_block.Quasi-radial
+91e1c0462e14c66958e58f4d7d7c079789d560f5aeb22399744a21bdd1e87686  /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_nonradial_block.Quasi-radial
+$ cmp /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_nonradial_block.Non-radial /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_nonradial_block.Non-radial
+MATCH test_nonradial_block.Non-radial (2890 bytes)
+12ddfbf749cdaf3543ca80b9c3a130ddd36843b2650d2ac236005d9ab451cfb2  /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_nonradial_block.Non-radial
+12ddfbf749cdaf3543ca80b9c3a130ddd36843b2650d2ac236005d9ab451cfb2  /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_nonradial_block.Non-radial
+$ cmp /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_nonradial_block_rotating.Quasi-radial /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_nonradial_block_rotating.Quasi-radial
+MATCH test_nonradial_block_rotating.Quasi-radial (79 bytes)
+91e1c0462e14c66958e58f4d7d7c079789d560f5aeb22399744a21bdd1e87686  /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_nonradial_block_rotating.Quasi-radial
+91e1c0462e14c66958e58f4d7d7c079789d560f5aeb22399744a21bdd1e87686  /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_nonradial_block_rotating.Quasi-radial
+$ cmp /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_nonradial_block_rotating.Non-radial /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_nonradial_block_rotating.Non-radial
+MATCH test_nonradial_block_rotating.Non-radial (2890 bytes)
+20bb891330312d223a49f853dfb04eb7b9a1582d9bbe28b6d334040d3a617e2c  /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_nonradial_block_rotating.Non-radial
+20bb891330312d223a49f853dfb04eb7b9a1582d9bbe28b6d334040d3a617e2c  /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_nonradial_block_rotating.Non-radial
+$ cmp /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_quasiradial_block.Quasi-radial /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_quasiradial_block.Quasi-radial
+MATCH test_quasiradial_block.Quasi-radial (706 bytes)
+672466d37201a954b2e6f132683cab6eb72d60c828668af79f80d5ec698e27dd  /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_quasiradial_block.Quasi-radial
+672466d37201a954b2e6f132683cab6eb72d60c828668af79f80d5ec698e27dd  /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_quasiradial_block.Quasi-radial
+$ cmp /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_quasiradial_block.Non-radial /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_quasiradial_block.Non-radial
+MATCH test_quasiradial_block.Non-radial (75 bytes)
+0e11517deb74a1532ad61687dbeb3c81840ad55ea41c25cba2b91a535deefc26  /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_quasiradial_block.Non-radial
+0e11517deb74a1532ad61687dbeb3c81840ad55ea41c25cba2b91a535deefc26  /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_quasiradial_block.Non-radial
+$ cmp /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_quasiradial_block_rotating.Quasi-radial /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_quasiradial_block_rotating.Quasi-radial
+MATCH test_quasiradial_block_rotating.Quasi-radial (1941 bytes)
+2c2917c16d61753ba1672f4617aed6b5be8ff32b825d4e806cd08cf78f726d79  /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_quasiradial_block_rotating.Quasi-radial
+2c2917c16d61753ba1672f4617aed6b5be8ff32b825d4e806cd08cf78f726d79  /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_quasiradial_block_rotating.Quasi-radial
+$ cmp /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_quasiradial_block_rotating.Non-radial /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_quasiradial_block_rotating.Non-radial
+MATCH test_quasiradial_block_rotating.Non-radial (75 bytes)
+0e11517deb74a1532ad61687dbeb3c81840ad55ea41c25cba2b91a535deefc26  /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest/test_quasiradial_block_rotating.Non-radial
+0e11517deb74a1532ad61687dbeb3c81840ad55ea41c25cba2b91a535deefc26  /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest/test_quasiradial_block_rotating.Non-radial

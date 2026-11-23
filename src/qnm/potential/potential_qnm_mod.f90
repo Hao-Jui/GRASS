@@ -18,7 +18,7 @@ module potential_qnm_mod
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, sampled_qnm_roots, sampled_qnm_report, newton_qnm_root, &
     survey_qnm_band, qnm_survey_settings, qnm_survey_result, survey_result_modes, &
     sign_changes, qnm_gram_condition, survey_trial_request
-  use qnm_survey_route_mod, only: qnm_survey_route
+  use qnm_survey_route_mod, only: qnm_survey_route, quasiradial_omega_per_hz
   use potential_closure_mod, only: potential_point, prepare_potential_point, evaluate_potential_closure, rigid_admission
   implicit none
   private
@@ -160,7 +160,7 @@ contains
   ! signed check certifies the pencil map before searching the reflected band and also returns its setup.
   subroutine survey_potential_background(m_mode, upper_edge, results, bands, work, settings, n_mu, n_s, &
       selected_setup, reflection)
-    use para_mod, only: Omega_e, solver_type, surrogate, qnm_n_mu, qnm_lower_edge
+    use para_mod, only: Omega_e, solver_type, surrogate, qnm_n_mu, qnm_lower_edge_hz
     integer, intent(in) :: m_mode
     real(wp), intent(in) :: upper_edge
     type(qnm_survey_result), intent(out) :: results(2)
@@ -176,7 +176,7 @@ contains
     integer :: branch, edge_status
     integer(clock_kind) :: started, finished, rate
 
-    bands(1,:) = qnm_lower_edge
+    bands(1,:) = qnm_lower_edge_hz*quasiradial_omega_per_hz
     bands(2,:) = upper_edge
     if (.not. ieee_is_finite(Omega_e) .or. trim(solver_type) /= 'uniform') return
     if (.not. qnm_survey_route(surrogate, loewner)) return
@@ -190,7 +190,7 @@ contains
 
     do branch = 1, 2
       state%reflected = branch == 2
-      state%lower_edge = qnm_lower_edge
+      state%lower_edge = bands(1,branch)
       state%work = potential_qnm_survey_work()
       if (state%reflected .and. present(reflection) .and. state%selected > 0) then
         call resolve_potential_survey_lower(state, bands(1,branch), edge_status)
@@ -318,13 +318,14 @@ contains
   end subroutine potential_frequency_hull
 
   subroutine resolve_potential_survey_lower(state, lower, status)
-    use para_mod, only: qnm_lower_edge
+    use para_mod, only: qnm_lower_edge_hz
     class(*), intent(inout) :: state
     real(wp), intent(out) :: lower
     integer, intent(out) :: status
-    real(wp) :: hull(2), clearance_edges(2)
+    real(wp) :: hull(2), clearance_edges(2), fallback_lower_edge
 
-    lower = qnm_lower_edge
+    fallback_lower_edge = qnm_lower_edge_hz*quasiradial_omega_per_hz
+    lower = fallback_lower_edge
     status = NEUTRAL_BAD_INPUT
     select type(state)
     type is(potential_qnm_survey_state)
@@ -333,7 +334,7 @@ contains
       if (status /= NEUTRAL_OK) return
       if (state%trials(state%selected)%setup%Omega /= 0._wp) then
         lower = merge(-clearance_edges(1), clearance_edges(2), state%reflected)
-        if (lower <= 0._wp) lower = qnm_lower_edge
+        if (lower <= 0._wp) lower = fallback_lower_edge
       end if
       state%lower_edge = lower
     end select

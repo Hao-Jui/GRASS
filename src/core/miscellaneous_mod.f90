@@ -7,9 +7,9 @@ module miscellaneous_mod
                       r_e, mass, Mb_goal, sphi_c
   use potential_qnm_mod, only: nonradial_mode_branch, nonradial_azimuthal_orders, &
     survey_nonradial_background
+  use qnm_survey_route_mod, only: quasiradial_omega_per_hz
   implicit none
 
-  real(wp), parameter :: quasiradial_omega_per_hz = 2._wp*pi*sqrt(KAPPA)/C
   integer :: quasiradial_status = -1, quasiradial_grid(2) = 0, quasiradial_trials(2) = -1, quasiradial_root_counts(2) = 0
   character(len=80) :: quasiradial_unavailable = 'survey has not run'
   complex(wp), allocatable :: quasiradial_mode_omega(:)

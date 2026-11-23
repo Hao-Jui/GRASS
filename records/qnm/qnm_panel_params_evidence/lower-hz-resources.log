@@ -1,0 +1,446 @@
+# Suite lock and watchdog measurements
+# Initial standalone probe picked up the base para_mod.mod next to its source.
+# The first scratch smoke configure lacked the EOS generator source. No model ran then.
+
+# base-build.log.time
+label=qnm-panel-base-build estimated_peak_GiB=1.2 loaded_host=yes
+command=cmake --build /private/tmp/grass-qnm-panel-hz.ESvC24/build-base -j 1 --target test_gr_uniform test_m0_rotating test_nonradial_block test_quasiradial_block
+vm.swapusage: total = 3072.00M  used = 2413.75M  free = 658.25M  (encrypted)
+Pageins:                                   246956460.
+Pageouts:                                     136856.
+Swapins:                                       43966.
+Swapouts:                                     213752.
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+       53.63 real        42.94 user        10.01 sys
+           528695296  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1052878  page reclaims
+               19063  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 469  signals received
+                1445  voluntary context switches
+               20766  involuntary context switches
+            60961794  instructions retired
+            19890422  cycles elapsed
+             2736584  peak memory footprint
+sampled_tree_peak_kib=531840 exit=0
+
+# base-configure.log.time
+label=qnm-panel-base-configure estimated_peak_GiB=0.5 loaded_host=yes
+command=cmake -S /private/tmp/grass-qnm-panel-hz.ESvC24/base -B /private/tmp/grass-qnm-panel-hz.ESvC24/build-base -DCMAKE_BUILD_TYPE=Release -DCMAKE_Fortran_COMPILER=/opt/homebrew/bin/gfortran
+vm.swapusage: total = 3072.00M  used = 2413.75M  free = 658.25M  (encrypted)
+Pageins:                                   246945791.
+Pageouts:                                     136856.
+Swapins:                                       43966.
+Swapouts:                                     213752.
+        1.04 real         0.58 user         0.45 sys
+            67715072  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              132602  page reclaims
+                3149  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  35  signals received
+                 518  voluntary context switches
+                4807  involuntary context switches
+          2597324238  instructions retired
+           745926407  cycles elapsed
+             8602080  peak memory footprint
+sampled_tree_peak_kib=21984 exit=0
+
+# base-ctest.log.time
+label=qnm-panel-base-ctest estimated_peak_GiB=2.4 loaded_host=yes
+command=ctest --test-dir /private/tmp/grass-qnm-panel-hz.ESvC24/run-base/ctest -j 1 -V --stop-on-failure -FA \^NeutralEOS\$ -R \^\(test_gr_uniform\|test_m0_rotating\|test_nonradial_block\(_rotating\)\?\|test_quasiradial_block\(_rotating\)\?\)\$
+vm.swapusage: total = 3072.00M  used = 2413.75M  free = 658.25M  (encrypted)
+Pageins:                                   247367447.
+Pageouts:                                     136874.
+Swapins:                                       43966.
+Swapouts:                                     213752.
+      138.75 real       121.91 user        15.87 sys
+           657440768  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1863252  page reclaims
+                 640  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 104  signals received
+                 704  voluntary context switches
+               25654  involuntary context switches
+           153620467  instructions retired
+            79456145  cycles elapsed
+             3801544  peak memory footprint
+sampled_tree_peak_kib=653744 exit=0
+
+# candidate-build.log.time
+label=qnm-panel-candidate-build estimated_peak_GiB=1.2 loaded_host=yes
+command=cmake --build /private/tmp/grass-qnm-panel-hz.ESvC24/build-candidate -j 1 --target test_gr_uniform test_m0_rotating test_nonradial_block test_quasiradial_block grass test_potential_qnm test_qnm_sampled_roots test_qnm_band_survey test_displacement_qnm test_m0_rotating_qnm test_dirac_qnm test_qnm_tensor_grid test_qnm_block_sweep
+vm.swapusage: total = 3072.00M  used = 2413.75M  free = 658.25M  (encrypted)
+Pageins:                                   248433598.
+Pageouts:                                     136891.
+Swapins:                                       43966.
+Swapouts:                                     213752.
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(export_paths.f90.o)' has no symbols
+      127.38 real        99.31 user        24.02 sys
+           526303232  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2292103  page reclaims
+               41072  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                1054  signals received
+                2883  voluntary context switches
+               78864  involuntary context switches
+            61676810  instructions retired
+            22666013  cycles elapsed
+             2703816  peak memory footprint
+sampled_tree_peak_kib=526416 exit=0
+
+# candidate-configure.log.time
+label=qnm-panel-candidate-configure estimated_peak_GiB=0.5 loaded_host=yes
+command=cmake -S /Users/horay/ptmp/GRASS.wt/qnm_panel_params -B /private/tmp/grass-qnm-panel-hz.ESvC24/build-candidate -DCMAKE_BUILD_TYPE=Release -DCMAKE_Fortran_COMPILER=/opt/homebrew/bin/gfortran
+vm.swapusage: total = 3072.00M  used = 2413.75M  free = 658.25M  (encrypted)
+Pageins:                                   248415829.
+Pageouts:                                     136889.
+Swapins:                                       43966.
+Swapouts:                                     213752.
+        1.50 real         0.65 user         0.53 sys
+            67829760  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              131246  page reclaims
+                4418  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  35  signals received
+                 266  voluntary context switches
+                5740  involuntary context switches
+          2603505778  instructions retired
+           761181665  cycles elapsed
+             8602080  peak memory footprint
+sampled_tree_peak_kib=24336 exit=0
+
+# candidate-ctest.log.time
+label=qnm-panel-candidate-ctest estimated_peak_GiB=2.4 loaded_host=yes
+command=ctest --test-dir /private/tmp/grass-qnm-panel-hz.ESvC24/run-candidate/ctest -j 1 -V --stop-on-failure -FA \^NeutralEOS\$ -R \^\(test_potential_qnm\(_survey\|_survey_rational\|_rotating\)\?\|test_qnm_sampled_roots\|test_qnm_band_survey\|test_displacement_survey_loewner\|test_displacement_qnm\|test_m0_rotating_qnm\|test_dirac_qnm\(_loose\|_unstable\|_spectrum\)\?\|test_quasiradial_block\(_rotating\)\?\|test_nonradial_block\(_rotating\|_off\)\?\|test_gr_uniform\|test_m0_rotating\|test_qnm_tensor_grid\|test_qnm_block_sweep\)\$
+vm.swapusage: total = 3072.00M  used = 2413.75M  free = 658.25M  (encrypted)
+Pageins:                                   249879287.
+Pageouts:                                     136970.
+Swapins:                                       43974.
+Swapouts:                                     213752.
+      368.69 real       333.89 user        32.47 sys
+          1389330432  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             3313612  page reclaims
+                1151  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 103  signals received
+                 745  voluntary context switches
+               53869  involuntary context switches
+           242272791  instructions retired
+           160227324  cycles elapsed
+             4129224  peak memory footprint
+sampled_tree_peak_kib=1367696 exit=0
+
+# probe-link-initial.log.time
+label=qnm-lower-hz-probe-link estimated_peak_GiB=0.25 loaded_host=yes
+command=/opt/homebrew/bin/gfortran -O3 -march=native -I/private/tmp/grass-qnm-panel-hz.ESvC24/build-candidate/ci_mod /private/tmp/grass-qnm-panel-hz.ESvC24/probe/linked_probe.f90 /private/tmp/grass-qnm-panel-hz.ESvC24/build-candidate/libgrass_ci.a -o /private/tmp/grass-qnm-panel-hz.ESvC24/probe/linked_probe
+vm.swapusage: total = 3072.00M  used = 2413.75M  free = 658.25M  (encrypted)
+Pageins:                                   249652848.
+Pageouts:                                     136968.
+Swapins:                                       43974.
+Swapouts:                                     213752.
+/private/tmp/grass-qnm-panel-hz.ESvC24/probe/linked_probe.f90:2:25:
+
+    2 |   use para_mod, only: wp, qnm_lower_edge_hz
+      |                         1
+Error: Symbol 'qnm_lower_edge_hz' referenced at (1) not found in module 'para_mod'
+/private/tmp/grass-qnm-panel-hz.ESvC24/probe/linked_probe.f90:7:32:
+
+    7 |   lower_edge = qnm_lower_edge_hz*quasiradial_omega_per_hz
+      |                                1
+Error: Symbol 'qnm_lower_edge_hz' at (1) has no IMPLICIT type; did you mean 'lower_edge'?
+        0.02 real         0.01 user         0.00 sys
+            17760256  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3810  page reclaims
+                  83  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                  15  involuntary context switches
+            54200475  instructions retired
+            19140752  cycles elapsed
+             9732528  peak memory footprint
+sampled_tree_peak_kib=1776 exit=1
+
+# probe-link.log.time
+label=qnm-lower-hz-probe-link estimated_peak_GiB=0.25 loaded_host=yes
+command=/opt/homebrew/bin/gfortran -O3 -march=native -I/private/tmp/grass-qnm-panel-hz.ESvC24/build-candidate/ci_mod linked_probe.f90 /private/tmp/grass-qnm-panel-hz.ESvC24/build-candidate/libgrass_ci.a -o linked_probe
+vm.swapusage: total = 3072.00M  used = 2413.75M  free = 658.25M  (encrypted)
+Pageins:                                   249862291.
+Pageouts:                                     136970.
+Swapins:                                       43974.
+Swapouts:                                     213752.
+        0.20 real         0.06 user         0.06 sys
+            48103424  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               11752  page reclaims
+                2056  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   2  signals received
+                  18  voluntary context switches
+                1669  involuntary context switches
+            69543340  instructions retired
+            32557085  cycles elapsed
+             9732528  peak memory footprint
+sampled_tree_peak_kib=1376 exit=0
+
+# probe-linked.log.time
+label=qnm-lower-hz-probe-run estimated_peak_GiB=0.25 loaded_host=yes
+command=/private/tmp/grass-qnm-panel-hz.ESvC24/linked-probe/linked_probe
+vm.swapusage: total = 3072.00M  used = 2413.75M  free = 658.25M  (encrypted)
+Pageins:                                   249871863.
+Pageouts:                                     136970.
+Swapins:                                       43974.
+Swapouts:                                     213752.
+        0.15 real         0.00 user         0.00 sys
+             2179072  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 323  page reclaims
+                  21  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                  28  involuntary context switches
+            32002760  instructions retired
+            10812350  cycles elapsed
+             1409360  peak memory footprint
+sampled_tree_peak_kib=1200 exit=0
+
+# probe.log.time
+label=qnm-lower-hz-probe estimated_peak_GiB=0.25 loaded_host=yes
+command=/bin/zsh check.zsh
+vm.swapusage: total = 3072.00M  used = 2413.75M  free = 658.25M  (encrypted)
+Pageins:                                   246938329.
+Pageouts:                                     136856.
+Swapins:                                       43966.
+Swapouts:                                     213752.
+        0.58 real         0.22 user         0.10 sys
+            45056000  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               28558  page reclaims
+                2981  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  12  signals received
+                 229  voluntary context switches
+                2290  involuntary context switches
+            30001096  instructions retired
+            13001425  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=1280 exit=0
+
+# smoke-build.log.time
+label=qnm-lower-hz-smoke-build estimated_peak_GiB=1.2 loaded_host=yes
+command=cmake --build /private/tmp/grass-qnm-panel-hz.ESvC24/build-smoke -j 1 --target grass
+vm.swapusage: total = 3072.00M  used = 2413.75M  free = 658.25M  (encrypted)
+Pageins:                                   252213325.
+Pageouts:                                     137150.
+Swapins:                                       43974.
+Swapouts:                                     213752.
+ranlib: warning: 'libgrass.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(export_paths.f90.o)' has no symbols
+       62.59 real        49.69 user        12.09 sys
+           525844480  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              939757  page reclaims
+               19383  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 402  signals received
+                1080  voluntary context switches
+               11746  involuntary context switches
+            60417460  instructions retired
+            22208061  cycles elapsed
+             2818528  peak memory footprint
+sampled_tree_peak_kib=538240 exit=0
+
+# smoke-configure-initial.log.time
+label=qnm-lower-hz-smoke-configure estimated_peak_GiB=0.5 loaded_host=yes
+command=cmake -S /private/tmp/grass-qnm-panel-hz.ESvC24/smoke-source -B /private/tmp/grass-qnm-panel-hz.ESvC24/build-smoke -DCMAKE_BUILD_TYPE=Release -DCMAKE_Fortran_COMPILER=/opt/homebrew/bin/gfortran
+vm.swapusage: total = 3072.00M  used = 2413.75M  free = 658.25M  (encrypted)
+Pageins:                                   251694095.
+Pageouts:                                     137135.
+Swapins:                                       43974.
+Swapouts:                                     213752.
+CMake Error at tests/CMakeLists.txt:50 (add_executable):
+  Cannot find source file:
+
+    /private/tmp/grass-qnm-panel-hz.ESvC24/smoke-source/eos/Polytrope/make_gamma_tab.f90
+
+
+CMake Error at tests/CMakeLists.txt:50 (add_executable):
+  No SOURCES given to target: neutral_polytrope_table
+
+
+CMake Generate step failed.  Build files cannot be regenerated correctly.
+        1.21 real         0.60 user         0.49 sys
+            68059136  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              130145  page reclaims
+                4655  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  35  signals received
+                 508  voluntary context switches
+                5968  involuntary context switches
+          1292113603  instructions retired
+           459736862  cycles elapsed
+             7487944  peak memory footprint
+sampled_tree_peak_kib=20256 exit=1
+
+# smoke-configure.log.time
+label=qnm-lower-hz-smoke-configure estimated_peak_GiB=0.5 loaded_host=yes
+command=cmake -S /private/tmp/grass-qnm-panel-hz.ESvC24/smoke-source -B /private/tmp/grass-qnm-panel-hz.ESvC24/build-smoke -DCMAKE_BUILD_TYPE=Release -DCMAKE_Fortran_COMPILER=/opt/homebrew/bin/gfortran
+vm.swapusage: total = 3072.00M  used = 2413.75M  free = 658.25M  (encrypted)
+Pageins:                                   252204975.
+Pageouts:                                     137150.
+Swapins:                                       43974.
+Swapouts:                                     213752.
+        0.18 real         0.05 user         0.09 sys
+            16662528  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                4771  page reclaims
+                 378  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                  77  voluntary context switches
+                 459  involuntary context switches
+          1690140590  instructions retired
+           468709796  cycles elapsed
+             7291336  peak memory footprint
+sampled_tree_peak_kib=1872 exit=0
+
+# smoke-run.log.time
+label=qnm-lower-hz-smoke-run estimated_peak_GiB=2.4 loaded_host=yes
+command=/private/tmp/grass-qnm-panel-hz.ESvC24/build-smoke/grass
+vm.swapusage: total = 3072.00M  used = 2413.75M  free = 658.25M  (encrypted)
+Pageins:                                   252428715.
+Pageouts:                                     137162.
+Swapins:                                       43974.
+Swapouts:                                     213752.
+Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+STOP One model solved!
+       15.81 real        13.68 user         1.93 sys
+           400048128  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              207404  page reclaims
+                  35  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  18  voluntary context switches
+                1728  involuntary context switches
+        281952496523  instructions retired
+         58232731348  cycles elapsed
+           380060440  peak memory footprint
+sampled_tree_peak_kib=387072 exit=0
+
+# Post-run vm_stat | tail -2
+Swapins:                                       43974.
+Swapouts:                                     213752.

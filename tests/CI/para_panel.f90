@@ -57,7 +57,7 @@ module para_mod
   integer, parameter :: SURROGATE_RATIONAL = 1, SURROGATE_LOEWNER = 2
   integer :: surrogate = SURROGATE_LOEWNER
   integer :: qnm_n_mu = 8
-  real(wp) :: qnm_lower_edge = 0.3_wp
+  real(wp) :: qnm_lower_edge_hz = 390.06509610297365_wp
   real(wp) :: qnm_upper_edge_hz = 15000._wp
   integer :: neutral_m = 2
   integer :: neutral_j_max = 3, neutral_k_max = 1

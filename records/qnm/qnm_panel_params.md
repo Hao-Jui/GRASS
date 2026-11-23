@@ -80,3 +80,50 @@ frequency and an upper edge of 2,500 Hz. It printed one 2,160.654123 Hz root for
 
 The test scope was the reach selector. Full-suite CTest and Wolfram were unrun. Dirac stage II
 remains paused.
+
+## Lower survey edge in Hz
+
+2026-11-23. Base `55adffea018f562832e4ddb5df50da474f048c61`. Replace the
+lower-edge declaration in the local panel with the CI line at `tests/CI/para_panel.f90:60`.
+
+```fortran
+  real(wp) :: qnm_lower_edge_hz = 390.06509610297365_wp
+```
+
+`main.f90:43` echoes Hz. The single existing factor moved to
+`qnm_survey_route_mod.f90:6`, already used by both QNM solvers. Its definition is unchanged,
+and `miscellaneous_mod.f90:10` re-exports it for the existing upper-edge callers and test
+drivers. This keeps the survey interfaces and direct-solve fixtures intact and avoids a
+dependency from the QNM solvers back to `miscellaneous_mod`. Zero procedures added or removed.
+[Call sites](qnm_panel_params_evidence/lower-hz-call-sites.log).
+
+IL converts at `potential_qnm_mod.f90:179,327`. The rotating pole-clearance edge retains
+precedence where positive. The displacement survey converts at `displacement_qnm_mod.f90:153`,
+then uses the code-unit edge for its band, ray classification and filtering. Dirac retains its
+upper-only cut. Explicit-band test inputs retain their code units.
+
+The base factor has binary64 bits `3F4933B2D1A9F10B`. Dividing the rounding interval for
+`0.3_wp` by that factor leaves exactly one representable binary64 Hz value. No decimal with
+16 or fewer significant digits rounds to it. Six 17-digit decimals do, and the chosen one is
+closest to the exact quotient. A probe linked to the candidate CI panel multiplied the stored
+value by the moved factor and returned `3FD3333333333333`, the same bits as `0.3_wp`.
+[Exact search and linked probe](qnm_panel_params_evidence/lower-hz-probe.log).
+
+Baseline **7/7** in 138.73 s. Candidate **23/23** in 368.67 s, with the same 23 row names
+as the first run. All ten default comparisons matched byte for byte, with the byte counts
+listed above. Both sentinels also matched the earlier captures.
+[Baseline CTest](qnm_panel_params_evidence/lower-hz-base-ctest.log) ·
+[Candidate CTest](qnm_panel_params_evidence/lower-hz-candidate-ctest.log) ·
+[Byte comparison](qnm_panel_params_evidence/lower-hz-byte-comparison.log).
+
+The one non-default N1 sphere (201 × 41) echoed 100 and 15,000 Hz. A print in the scratch
+build captured the actual IL band after the survey. Both signed branches used
+`[0.07691023959775235, 11.536535939662851]` in code angular frequency, with 11 roots and
+zero incomplete windows per branch.
+[Echo and bands](qnm_panel_params_evidence/lower-hz-smoke-summary.log) ·
+[Run output](qnm_panel_params_evidence/lower-hz-smoke-run.log).
+
+All builds and runs used the suite lock and one thread. Peak sampled tree RSS was 1,367,696 KiB,
+with host swapouts unchanged at 213,752. Full-suite CTest, Dirac stage II and Wolfram were unrun.
+[Commands](qnm_panel_params_evidence/lower-hz-commands.log) ·
+[Resources](qnm_panel_params_evidence/lower-hz-resources.log).

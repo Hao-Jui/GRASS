@@ -1,0 +1,199 @@
+# QNM lower edge in Hz, 2026-11-23
+# Run in detached lane worktree.
+root=/Users/horay/ptmp/GRASS.wt/qnm_panel_params
+scratch=/private/tmp/grass-qnm-panel-hz.ESvC24
+prior=/private/tmp/grass-qnm-panel.1meL2E
+git rev-parse HEAD
+mkdir -p "$scratch"/{base,logs,probe}
+git archive 55adffea018f562832e4ddb5df50da474f048c61 CMakeLists.txt src tests eos | tar -x -C "$scratch/base"
+cp "$prior"/{N1.dat,validate.zsh,compare.sh} "$scratch/"
+# validate.zsh and compare.sh are the scripts in commands.log in this directory.
+# The N1 file is the same previously verified fixture described there.
+shasum -a 256 "$scratch/N1.dat" "$scratch/base/eos/MPA1.dat" eos/MPA1.dat
+/bin/zsh "$scratch/run-base.zsh" "$root" "$scratch"
+# Apply the source changes for the Hz convention, then seed and check the ignored lane panel.
+cp tests/CI/para_panel.f90 src/para_panel.f90
+cmp tests/CI/para_panel.f90 src/para_panel.f90
+/bin/zsh "$scratch/validate.zsh" "$root" "$scratch" candidate build
+# Isolate the linked probe from the old para_mod.mod in probe/.
+mkdir -p "$scratch/linked-probe"
+cp "$scratch/probe/linked_probe.f90" "$scratch/linked-probe/linked_probe.f90"
+/bin/zsh "$scratch/run-candidate-checks.zsh" "$root" "$scratch"
+bash "$scratch/compare.sh" "$scratch"
+/bin/zsh "$scratch/smoke.zsh" "$root" "$scratch"
+GNU Fortran (Homebrew GCC 15.2.0_1) 15.2.0
+cmake version 4.2.1
+656d23e5aee0f695ce027c976977343bc2097f63923131e13c1486469790a351  /private/tmp/grass-qnm-panel-hz.ESvC24/N1.dat
+e35bc322576cb57c14eb93f13f978e9c7909e7f70a77efc64d86772445d9fced  /private/tmp/grass-qnm-panel-hz.ESvC24/base/eos/MPA1.dat
+e35bc322576cb57c14eb93f13f978e9c7909e7f70a77efc64d86772445d9fced  eos/MPA1.dat
+
+# plan.txt
+1. Check the clean detached HEAD and audit all lower-edge, upper-edge and background survey sites.
+2. Build a disposable Fortran probe from the base precision and panel sources and the exact old definition of the factor. Search the decimal rounding interval exactly, then check the shortest literal by multiplying in wp.
+3. Move the single factor to the existing common survey route module, keep the miscellaneous re-export, and convert the lower edge at the IL and displacement consumers. Rename the variable and echo, seed the local panel from CI. Leave existing interfaces and Dirac alone.
+4. Compare base 55adffe and candidate defaults. Reuse the same locked build, selector and capture recipe as the previous run. Re-run the 23 unique candidate rows once.
+5. Run one scratch N1 sphere with a 100 Hz lower edge. Print both returned IL band edges from the scratch build, with the only instrumentation at the existing background-survey return.
+6. Append the record with the results and cited logs, update HANDOFF, and commit once.
+
+# run-base.zsh
+#!/bin/zsh
+set -eu
+root=$1
+scratch=$2
+/usr/sbin/sysctl vm.swapusage
+/usr/bin/vm_stat | tail -4
+find /Library/Logs/DiagnosticReports -maxdepth 1 -name 'JetsamEvent-*.ips' -mmin -60 -print
+cd "$scratch/probe"
+/bin/zsh "$root/records/qnm/il_block_lu_impl_evidence/locked.zsh" qnm-lower-hz-probe 0.25 "$scratch/logs/probe.log" /bin/zsh check.zsh
+cat "$scratch/logs/probe.log"
+/bin/zsh "$scratch/validate.zsh" "$root" "$scratch" base build
+/bin/zsh "$scratch/validate.zsh" "$root" "$scratch" base ctest
+
+# run-candidate-checks.zsh
+#!/bin/zsh
+set -eu
+root=$1
+scratch=$2
+lock=$root/records/qnm/il_block_lu_impl_evidence/locked.zsh
+ci=$scratch/build-candidate
+probe=$scratch/linked-probe
+cd "$probe"
+/bin/zsh "$lock" qnm-lower-hz-probe-link 0.25 "$scratch/logs/probe-link.log" \
+  /opt/homebrew/bin/gfortran -O3 -march=native -I"$ci/ci_mod" linked_probe.f90 "$ci/libgrass_ci.a" -o linked_probe
+/bin/zsh "$lock" qnm-lower-hz-probe-run 0.25 "$scratch/logs/probe-linked.log" "$probe/linked_probe"
+cat "$scratch/logs/probe-linked.log"
+/bin/zsh "$scratch/validate.zsh" "$root" "$scratch" candidate ctest
+
+# probe/check.zsh
+#!/bin/zsh
+set -eu
+setopt PIPE_FAIL
+/opt/homebrew/bin/gfortran -O3 -march=native -ffree-line-length-none \
+  ../base/src/core/precision_mod.f90 ../base/tests/CI/para_panel.f90 edge_probe.f90 -o edge_probe
+./edge_probe | python3 shortest.py | tee shortest.log
+tail -1 shortest.log | ./edge_probe check
+
+# probe/edge_probe.f90
+program qnm_lower_edge_probe
+  use para_mod, only: wp, pi, KAPPA, C
+  implicit none
+  real(wp), parameter :: quasiradial_omega_per_hz = 2._wp*pi*sqrt(KAPPA)/C
+  real(wp) :: hz, lower_edge
+
+  if (command_argument_count() == 0) then
+    write(*,'(Z16.16,1X,Z16.16)') transfer(quasiradial_omega_per_hz, 0_8), transfer(0.3_wp, 0_8)
+  else
+    read(*,*) hz
+    lower_edge = hz*quasiradial_omega_per_hz
+    write(*,'(A,ES25.17)') 'Hz ', hz
+    write(*,'(A,Z16.16)') 'lower edge bits ', transfer(lower_edge, 0_8)
+    write(*,'(A,Z16.16)') 'target bits     ', transfer(0.3_wp, 0_8)
+    if (transfer(lower_edge, 0_8) /= transfer(0.3_wp, 0_8)) stop 1
+  end if
+end program qnm_lower_edge_probe
+
+# probe/shortest.py
+# Disposable exact arithmetic for finding the shortest panel literal.
+from fractions import Fraction
+from math import ceil, floor, inf, nextafter
+import struct
+import sys
+
+def decode(hex_bits):
+    return struct.unpack('>d', bytes.fromhex(hex_bits))[0]
+
+def midpoint(a, b):
+    return (Fraction(a) + Fraction(b)) / 2
+
+factor_bits, target_bits = sys.stdin.read().split()
+factor, target = map(decode, (factor_bits, target_bits))
+quotient = Fraction(target) / Fraction(factor)
+lo = midpoint(target, nextafter(target, -inf)) / Fraction(factor)
+hi = midpoint(target, nextafter(target, inf)) / Fraction(factor)
+nearest = float(quotient)
+previous, following = nextafter(nearest, -inf), nextafter(nearest, inf)
+assert Fraction(previous) < lo < Fraction(nearest) < hi < Fraction(following)
+assert 100 < previous < following < 1000
+decimal_lo, decimal_hi = midpoint(nearest, previous), midpoint(nearest, following)
+print(f'factor {factor:.17g} bits {factor_bits}')
+print(f'target {target:.17g} bits {target_bits}')
+print(f'exact inverse bracket {(previous, nearest, following)}')
+print(f'accepted double {nearest.hex()}')
+for digits in range(1, 18):
+    step = Fraction(10) ** (3 - digits)
+    hits = [index * step for index in range(ceil(decimal_lo / step), floor(decimal_hi / step) + 1)
+            if float(index * step) == nearest]
+    print(f'{digits} significant digits: {len(hits)} literals')
+    if hits:
+        literal = min(hits, key=lambda x: abs(x - quotient))
+        print(f'{float(literal):.{max(digits - 3, 0)}f}')
+        break
+else:
+    raise RuntimeError('No decimal literal found')
+
+# probe/linked_probe.f90
+program qnm_lower_edge_linked_probe
+  use para_mod, only: wp, qnm_lower_edge_hz
+  use qnm_survey_route_mod, only: quasiradial_omega_per_hz
+  implicit none
+  real(wp) :: lower_edge
+
+  lower_edge = qnm_lower_edge_hz*quasiradial_omega_per_hz
+  write(*,'(A,Z16.16)') 'factor bits     ', transfer(quasiradial_omega_per_hz, 0_8)
+  write(*,'(A,ES25.17)') 'panel Hz ', qnm_lower_edge_hz
+  write(*,'(A,Z16.16)') 'lower edge bits ', transfer(lower_edge, 0_8)
+  write(*,'(A,Z16.16)') 'target bits     ', transfer(0.3_wp, 0_8)
+  if (transfer(lower_edge, 0_8) /= transfer(0.3_wp, 0_8)) stop 1
+end program qnm_lower_edge_linked_probe
+
+# smoke.zsh
+#!/bin/zsh
+set -eu
+setopt PIPE_FAIL
+root=$1
+scratch=$2
+build=$scratch/build-smoke
+tree=$scratch/smoke-source
+run=$scratch/run-smoke
+logs=$scratch/logs
+lock=$root/records/qnm/il_block_lu_impl_evidence/locked.zsh
+mkdir -p "$tree" "$run"/{Cont,Res,eos}
+git -C "$root" archive 55adffe CMakeLists.txt src tests eos/Polytrope | tar -x -C "$tree"
+git -C "$root" diff 55adffe -- src tests/CI/para_panel.f90 | patch -d "$tree" -p1
+ln -sf "$scratch/N1.dat" "$run/eos/neutral_N1_K100.dat"
+sed -e 's/eos_file = "MPA1"/eos_file = "neutral_N1_K100"/' \
+  -e 's/solver_type = "uryu"/solver_type = "uniform"/' \
+  -e 's/SDIV = 2 \* res + 1/SDIV = 201/' \
+  -e 's/e_center_default = 0.80e15_wp/e_center_default = 2.0e15_wp/' \
+  -e 's/non_radial_modes = .false./non_radial_modes = .true./' \
+  -e 's/shooting = SHOOT_2D/shooting = SHOOT_FIX1_HC/' \
+  -e 's/r_ratio = 0.7_wp/r_ratio = 1._wp/' \
+  -e 's/qnm_lower_edge_hz = 390.06509610297365_wp/qnm_lower_edge_hz = 100._wp/' \
+  "$root/src/para_panel.f90" > "$tree/src/para_panel.f90"
+target=$tree/src/qnm/potential/potential_qnm_mod.f90
+awk '{
+  print
+  if ($0 == "      selected_setup=selected)") {
+    print "    write(*,\"(A,2(1X,ES25.17))\") \"IL band +m (code angular frequency)\", bands(:,1)"
+    print "    write(*,\"(A,2(1X,ES25.17))\") \"IL band -m (code angular frequency)\", bands(:,2)"
+    print "    write(*,\"(A,2(1X,ES25.17))\") \"IL band +m (Hz)\", bands(:,1)/quasiradial_omega_per_hz"
+    print "    write(*,\"(A,2(1X,ES25.17))\") \"IL band -m (Hz)\", bands(:,2)/quasiradial_omega_per_hz"
+    edits++
+  }
+} END {exit edits != 1}' "$target" > "$scratch/potential-instrumented.f90"
+cp "$scratch/potential-instrumented.f90" "$target"
+/bin/zsh "$lock" qnm-lower-hz-smoke-configure 0.5 "$logs/smoke-configure.log" \
+  cmake -S "$tree" -B "$build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_Fortran_COMPILER=/opt/homebrew/bin/gfortran
+/bin/zsh "$lock" qnm-lower-hz-smoke-build 1.2 "$logs/smoke-build.log" \
+  cmake --build "$build" -j 1 --target grass
+cd "$run"
+/bin/zsh "$lock" qnm-lower-hz-smoke-run 2.4 "$logs/smoke-run.log" "$build/grass"
+rg 'QNM (surrogate|angular nodes|lower survey edge|upper survey edge)|IL band|Axial ratio|Resolution:|Equator Omega|incomplete windows' "$logs/smoke-run.log" > "$logs/smoke-summary.log"
+awk '/^[[:blank:]]+Non-radial modes$/ {active=1}
+  active && /^[[:blank:]]+m = / {branch=$3; count[branch]=0}
+  active && /^[[:blank:]]+l=/ {count[branch]++}
+  END {
+    print "root count +2", count["+2"]
+    print "root count -2", count["-2"]
+  }' Cont/properties.dat >> "$logs/smoke-summary.log"
+cat "$logs/smoke-summary.log"

@@ -1,5 +1,10 @@
 # Development handoff
 
+## 2026-11-23 — LANDED (owner: lower edge in Hz): `qnm_lower_edge_hz`, default bitwise equal to 0.3 code
+- Squash of `GRASS.wt/qnm_panel_params` 2534d94 on 55adffe (no `src/`/`tests/` change on dev since). Record `records/qnm/qnm_panel_params.md:84`.
+- Default `390.06509610297365_wp` Hz: shortest decimal whose product with `quasiradial_omega_per_hz` is 0.3_wp bitwise. Conversion factor moved to `qnm_survey_route_mod.f90:6` (one definition, no cycle); IL (`potential_qnm_mod.f90:179`) and displacement (`displacement_qnm_mod.f90:153`) convert at their readers. Echo in Hz (`main.f90:43`). Owner's local `src/para_panel.f90:62` updated by the dispatcher.
+- CTest by reach 23/23; two sentinels and eight properties blocks bitwise. Smoke, report only: N1 sphere at 100 Hz (0.07691023959775235 code): 11 roots per signed branch, zero incomplete windows. Full suite NOT run. 100 Hz as default: unvalidated (rotating IL, displacement, turning point not run).
+
 ## 2026-11-23 — Owner: lower survey edge in Hz (`qnm_lower_edge_hz`), like the upper edge; lane resumed
 - Same lane/session (`GRASS.wt/qnm_panel_params` at 55adffe, turn 3). One conversion factor (`quasiradial_omega_per_hz`), no new cycle. Default must reproduce 0.3 code bitwise if a Hz literal does; otherwise nearest double with byte and root gaps reported. Default not lowered: 100 Hz measurement proposed, not funded.
 

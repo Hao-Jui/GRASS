@@ -10,7 +10,7 @@ program grass
                       solver_type, A_diff, lambda1, lambda2, &
                       s_gp, SDIV, MDIV, s_pwr, C, KSCALE, &
                       surrogate, SURROGATE_RATIONAL, SURROGATE_LOEWNER, background_refinement, &
-                      qnm_n_mu, qnm_lower_edge, qnm_upper_edge_hz
+                      qnm_n_mu, qnm_lower_edge_hz, qnm_upper_edge_hz
   use constrain_mod, only: hamiltonian
   use spin_integration_mod, only: virial_grv2
   use starting_model_mod, only: initialize_starting_model
@@ -40,7 +40,7 @@ program grass
     write(*,*) "QNM surrogate: Loewner"
   end select
   write(*,*) "QNM angular nodes: ", qnm_n_mu
-  write(*,*) "QNM lower survey edge (code angular frequency): ", qnm_lower_edge
+  write(*,*) "QNM lower survey edge (Hz): ", qnm_lower_edge_hz
   write(*,*) "QNM upper survey edge (Hz): ", qnm_upper_edge_hz
   block
     character(len=10), parameter :: mu_names(3) = ["Uniform   ", "Legendre  ", "Chebyshev "]

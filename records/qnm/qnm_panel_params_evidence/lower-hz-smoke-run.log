@@ -1,0 +1,104 @@
+
+
+ Theory: General Relativity
+ Relaxation scheme: Anderson
+ QNM surrogate: Loewner
+ QNM angular nodes:            8
+ QNM lower survey edge (Hz):    100.00000000000000
+ QNM upper survey edge (Hz):    15000.000000000000
+ mu-grid: Legendre
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+ ------------------------------------
+ Rotation Law: Uniform
+ ------------------------------------
+   Outer boundary:   1.989999602E+02      Resolution: 201 x 41
+      Refinement: 1 (perturbation radial nodes 201)
+      Surface eps:   0.000000000E+00
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+
+ Off-loading data ...   took     0.033273 [s]
+IL band +m (code angular frequency)   7.69102395977523529E-02   1.15365359396628513E+01
+IL band -m (code angular frequency)   7.69102395977523529E-02   1.15365359396628513E+01
+IL band +m (Hz)   1.00000000000000014E+02   1.49999999999999982E+04
+IL band -m (Hz)   1.00000000000000014E+02   1.49999999999999982E+04
+  ====================================
+               Converged
+     Central rho =   1.590411807E+15  g/cm^3   1.181026367E-03
+  Central energy =   2.000000000E+15    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1785.790736093  Hz
+        ADM Mass =       1.624210144 M_o
+   Baryonic Mass =       1.781527834 M_o ( binding =  -1.573176892E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       7.690008509
+             T/W =       0.000000000
+         Coord R =       9.412590670  km
+         Areal R =      11.963325044  km
+
+         Geroch-Hansen moments
+  16 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =   9.937589529E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =   5.695459815E-06
+    GH M2 spread =   1.152181514E-05
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.616576630E-07
+     GH asym M/M =   9.998966773E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.500228809E-01
+       GH B2/M^4 =  -3.073989353E-17
+     GH nu20/M^3 =  -7.628792298E-15
+     GH nu40/M^5 =  -2.327704026E-10
+  GH omega30/M^4 =   0.000000000E+00
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ m = +2
+  trials (8,1), 0 incomplete windows
+      l=2 (0,0) f =   2.160654123E+03 Hz   Im =   1.065144746E+00 Hz   df =  -3.535431397E-04 Hz   dIm =   4.915872875E-06 Hz
+      l=4 (0,0) f =   3.232842425E+03 Hz   Im =   2.373866411E-04 Hz   df =  -4.162353682E-06 Hz   dIm =  -6.319903159E-08 Hz
+      l=2 (1,1) f =   4.646606437E+03 Hz   Im =   2.870314026E-01 Hz   df =  -3.046953352E-03 Hz   dIm =   1.839935283E-05 Hz
+      l=4 (1,1) f =   6.316447492E+03 Hz   Im =   1.018810475E-03 Hz   df =  -1.400915268E-04 Hz   dIm =   2.659705419E-06 Hz
+      l=2 (2,2) f =   6.995452038E+03 Hz   Im =   5.789452159E-03 Hz   df =  -5.057679176E-03 Hz   dIm =  -1.136519460E-04 Hz
+      l=4 (2,2) f =   8.828160845E+03 Hz   Im =   1.128616943E-03 Hz   df =   1.290759859E-03 Hz   dIm =  -3.283113759E-05 Hz
+      l=2 (3,3) f =   9.269712534E+03 Hz   Im =   7.604638855E-04 Hz   df =   2.817136662E-01 Hz   dIm =  -5.145790445E-04 Hz
+      l=4 (3,3) f =   1.116213789E+04 Hz   Im =   8.534602547E-04 Hz   df =   1.500665200E-01 Hz   dIm =   2.681821520E-04 Hz
+      l=2 (4,4) f =   1.149429330E+04 Hz   Im =   9.703160794E-05 Hz   df =   4.912727802E+00 Hz   dIm =  -2.226405481E-03 Hz
+      l=4 (4,4) f =   1.341799496E+04 Hz   Im =  -3.403218662E-03 Hz   df =   3.095651919E+00 Hz   dIm =  -1.618474976E-03 Hz
+      l=2 (5,5) f =   1.368870982E+04 Hz   Im =  -2.029795335E-03 Hz   df =   5.078611360E+01 Hz   dIm =  -5.619110086E-04 Hz
+ m = -2
+  trials (8,1), 0 incomplete windows
+      l=2 (0,0) f =   2.160654123E+03 Hz   Im =   1.065144746E+00 Hz   df =  -3.535431397E-04 Hz   dIm =   4.915872875E-06 Hz
+      l=4 (0,0) f =   3.232842425E+03 Hz   Im =   2.373866411E-04 Hz   df =  -4.162353682E-06 Hz   dIm =  -6.319903159E-08 Hz
+      l=2 (1,1) f =   4.646606437E+03 Hz   Im =   2.870314026E-01 Hz   df =  -3.046953352E-03 Hz   dIm =   1.839935283E-05 Hz
+      l=4 (1,1) f =   6.316447492E+03 Hz   Im =   1.018810475E-03 Hz   df =  -1.400915268E-04 Hz   dIm =   2.659705419E-06 Hz
+      l=2 (2,2) f =   6.995452038E+03 Hz   Im =   5.789452159E-03 Hz   df =  -5.057679176E-03 Hz   dIm =  -1.136519460E-04 Hz
+      l=4 (2,2) f =   8.828160845E+03 Hz   Im =   1.128616943E-03 Hz   df =   1.290759859E-03 Hz   dIm =  -3.283113759E-05 Hz
+      l=2 (3,3) f =   9.269712534E+03 Hz   Im =   7.604638855E-04 Hz   df =   2.817136662E-01 Hz   dIm =  -5.145790445E-04 Hz
+      l=4 (3,3) f =   1.116213789E+04 Hz   Im =   8.534602547E-04 Hz   df =   1.500665200E-01 Hz   dIm =   2.681821520E-04 Hz
+      l=2 (4,4) f =   1.149429330E+04 Hz   Im =   9.703160794E-05 Hz   df =   4.912727802E+00 Hz   dIm =  -2.226405481E-03 Hz
+      l=4 (4,4) f =   1.341799496E+04 Hz   Im =  -3.403218662E-03 Hz   df =   3.095651919E+00 Hz   dIm =  -1.618474976E-03 Hz
+      l=2 (5,5) f =   1.368870982E+04 Hz   Im =  -2.029795335E-03 Hz   df =   5.078611360E+01 Hz   dIm =  -5.619110086E-04 Hz
+
+ In code unit:
+   h_c   4.154628778E-01   r_e   2.564981126E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+
+Elapsed time [s]:    15.4675
+           Ham L2:     3.8124004013578128E-04
+             GRV2:     2.5361260473148018E-06
