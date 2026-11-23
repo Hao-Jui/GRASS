@@ -21,6 +21,8 @@
   one lane) -> 8 -> 6. Before briefing 3, re-count factorizations per survey on the tree with 2 landed: its 24 % was
   measured against today's count. 8 starts with a real-pencil measurement (the 1.40x is a synthetic kernel).
   None of wave 3 is dispatched.
+- Owner (2026-11-22): the truncation estimate is printed in the properties block (the "Non-radial modes" block,
+  one value per certified root); the proposal-3 brief carries this as a requirement.
 
 ## 2026-11-22 — Identity D5: the seven flat exterior columns of the ten-row degree-2 block; only five decay at lambda != 0
 
