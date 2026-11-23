@@ -1,5 +1,11 @@
 # Development handoff
 
+## 2026-11-23 — Owner funded IL wave 4 ("fund 1--4"); two lanes dispatched (acceptance turns)
+- Basis: LU census after Taylor-2 (sample / certify / floor): N1 sphere 9/11/0 = 20; MPA1 0.88 m=+2 17/10/0 = 27; m=-2 9/11/5 = 25 (`records/qnm/il_taylor_cert_evidence/landing-surveys.log`). Survey wall ~ LU count x 1 s.
+- Items: (1) noise-floor calls (5 of 25 LU on MPA1 -2) from data the certifying evaluation already holds; (2) why m=+2 needs 17 samples; (3) condition estimate per certifying call (~0.3 s, 7 sequential solves, b0487f1-era measurement): which decision it feeds; (4) order-K pencil jets to cut samples, decided by falsifier F4 (`records/qnm/qnm_algorithm_research.md:376`).
+- Lane `GRASS.wt/il_survey_calls` (items 1-3, sol xhigh; census and proposals, stop for rulings, then one commit per ruled item), brief `~/.celephais/briefs/brief_il_survey_calls_sol_20261123.md`. Lane `GRASS.wt/il_jet_order` (item 4, sol xhigh, scratch only: F4, accuracy map K = 2..6, sample projection), brief `brief_il_jet_order_sol_20261123.md`. Both at 72a9020, sharing the suite lock.
+- Not funded (reasons): assembly 13 % < 15 % reopen bar; setup geometry hoist small (setup ~9 % of a survey); trial-set adaptivity for overtones above ~9 kHz (accuracy item 5) waits.
+
 ## 2026-11-23 — Dispatched (owner: "Fund stage 1"): rotating constrained operator, stage 1 = the 2-D assembly and the physical exterior verified on the sphere (Opus, scratch)
 
 - Brief `~/.celephais/briefs/brief_rotconstrained_stage1_opus_20261123.md`, scratch worktree `GRASS.wt/lorenz_im`,
