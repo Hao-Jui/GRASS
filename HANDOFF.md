@@ -1,5 +1,40 @@
 # Development handoff
 
+## 2026-11-23 — Lorenz-repair design (astra): impose the constraints + reciprocal coupling in the native variables; GO only for a 1-D exterior test; every check short of an independent reference is necessary-only
+
+- Record `records/qnm/qnm_lorenz_repair_design.md` (design; nothing run by the lane this turn). Evidence bundle
+  replaced, md5 8f9ff1714e80097911be51a4391c54c8 (adds the six repair scripts, stage 1b scripts and partial sources, dispatcher logs).
+- Candidates ruled, all [H] with [P] reasons: R1 sector-selective edge REJECTED (a genuine outgoing quadrupole has
+  l = 0 COMPONENT coefficients, zz mean 4/15, so a scalar low-pass reflector reflects physical radiation; reflecting
+  residual-vector waves can create gauge resonances and leaves the interior work untouched). R3 free conserving
+  stress REJECTED (two holding stresses with the same divergence radiate differently). R5 hybrid REJECTED (at finite
+  spin it needs exactly the interface left open in 1b). ADOPTED together: R4 exact restriction to C_b = 0 and the
+  four normal Einstein constraints on the total perturbation, with its dual reaction, and R2 source / return as two
+  variations of one discrete Einstein-barotrope work, carrier applied by congruence. Ten Lorenz fields, trials,
+  cut cells and the native outgoing exterior are kept; the interior discretisation of the displacement route
+  changes for l >= 2 as well; the IL route is not touched.
+- Falsifiers in decision order, each labelled by the lane with "would a repair that cannot give the right rotating
+  damping also pass this?": (1) native Schwarzschild exterior with its actual end rows: column counts per
+  harmonic (polar l = 2: 7 reduced = 3 subsidiary-violating + 3 gauge + 1 physical), gauge null work, unit outgoing
+  masters, incoming admixture <= 1e-6, then the frame-dragging term linear in J; 4-10 lane-hours; YES necessary only.
+  (2) closed 1-D stellar f and independently forced radiation, 5-12 h; YES. (3) deliberately non-conserved source,
+  excess power <= (eps^2 + 1e-6); 1-3 h; YES. (4) weakest N1 spin: |Im omega_pole - gamma_flux| / Re omega <
+  min(2.27e-7, 0.1 gamma / Re omega); first coupled scratch implementation 25-60 lane-hours; YES for the coefficient.
+  (5) three spins: slopes and intercept; YES. (6) an independent rotating damping reference: the only NO, and no such
+  reference exists in the records.
+- Background limit [H]: a perfect work identity still returns gamma = omega^2 ||a||^2 / (128 pi E) with
+  a = a_0h + Omega^2 (a_2 + ...); a_0h (axis-1 step, off-shell stress, centre error, if anisotropic) is a constant
+  floor whose size at 401 is unknown.
+- Abandon conditions stated by the lane: an extra non-gauge exterior column, a gauge direction carrying current, or
+  failure of the independent Cauchy / flux comparison in (1); failure of (2) or (3); a non-flux discrepancy at (4).
+- [P] Six identities replayed by the dispatcher (gauge null work, restricted flux rank 2 of 6, quadrupole zz mean,
+  longitudinal source pairing, conserved-stress ambiguity, Schur with the total trace): gaps 0, wrong variants
+  nonzero.
+- Dispatcher's note: step 1 is exterior-first and can fail, as the retrospective required. It is still
+  necessary-only, and the lane says so; the cost to a first rotating number is 35-85 lane-hours beyond it.
+- Correction: the brief's "Euler defect 0.118 -> 0.019 for 9 -> 12 trials" was the 9 -> 15 pair of the centre note's
+  table (9 / 12 / 15: 0.1177 / 0.0234 / 0.0187); the conclusion (Im does not track it) is unchanged.
+
 ## 2026-11-23 — LANDED (owner: "Land both"): traceT units fix (435aeb2) and slow-rotation inertia / Love number fix (0567759)
 
 - traceT (435aeb2, records 6b9bad0): `MRcurve_mod.f90`, `shoot_mod.f90`, `eos_mod.f90` + unit test; the exported
