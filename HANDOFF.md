@@ -1,5 +1,26 @@
 # Development handoff
 
+## 2026-11-23: IL closure at m = 0 on a sphere: radial Im 30-340x below the displacement closure on an accurate background
+
+- Record `records/qnm/qnm_il_m0_sphere.md`, evidence `records/qnm/qnm_il_m0_sphere_evidence.tar.zst`
+  (47,443 B, md5 9b1439bd894128af032a5807448e8302). Scratch only, worktree `GRASS.wt/il_m0` (1bfb722 +
+  `build-test/il_m0/scratch.patch`), no production change. Table rows checked against raw `IL_POLE` lines.
+- Known answers: landed m = 2 test passes; m = 0 trials (8,1) reproduce the N1 l = 2 f pole to 1.5e-14 (Re),
+  3.9e-14 (Im) relative at 201 x 8. Incoming phase flips Im to 1e-13; Cowling gives Im = 0.
+- [M] IL radial Im at own 201 / 401 / 801, MDIV 41, 8 rays: N1 F +1.28e-6 / +2.80e-7 / +5.27e-8; N1 H1 +5.09e-6 /
+  +1.15e-6 / +2.28e-7; SLy_SRq F -1.62e-5 / -3.19e-6 / -7.34e-7; SLy_SRq H1 -8.67e-5 / -1.79e-5 / -3.31e-6
+  (orders 2.1-2.4). Re within +150 / +44 / +134 / +29 ppm of OscillationTub at 401.
+- [M] Frozen 1601 -> 401 donor: IL Im +3.70e-8, +1.80e-7, -6.60e-7, +3.94e-7 against displacement -1.142e-6,
+  -5.341e-5, -1.733e-4, +1.331e-4 (ratios 31, 297, 263, 338).
+- Registered classes: H1 modes C (IL / displacement at 401: 0.022, 0.157); F modes "not established" (extra sign
+  change of xi^r in the first two shells on own donors, absent on the frozen donor; magnitudes 0.31, 0.018).
+  Neither A nor B occurred.
+- Reading [P]: the bulk of the displacement closure's spurious Im is closure-specific; the IL remainder is a
+  second-order discretisation error with a large background share (seed spread R <= 8e-14). Not shown: convergence
+  to zero beyond three grids; anything rotating. IL at m = 0 on a rotating star is untested: the band survey refuses
+  |m| < 2 (`src/qnm/potential/potential_qnm_mod.f90:191-216`) and admission needs s^2 > kappa^2.
+- Lorenz-repair steps 2-3 stay held.
+
 ## 2026-11-23: IL m = 0 sphere test accepted and started (no data yet)
 
 - Lane: Codex sol xhigh, session `01a20abd-aebf-7892-b8d6-b196638834d8`, worktree `GRASS.wt/il_m0` at 1bfb722.
