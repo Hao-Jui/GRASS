@@ -21,6 +21,7 @@ program test_potential_qnm
   use grid_mod, only: make_grid, GridTrig
   use sphere_mod, only: sphere
   use rotation_solver_mod, only: rotation_solver
+  use miscellaneous_mod, only: quasiradial_omega_per_hz
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_LINEAR_FAILURE
   use qnm_tensor_grid_mod, only: helicity_powers, qnm_unknown_index
   use qnm_mode_mod, only: qnm_survey_settings, qnm_survey_result
@@ -322,12 +323,15 @@ contains
     type(qnm_survey_result) :: survey(2)
     type(potential_qnm_survey_work) :: work(2)
     type(potential_qnm_setup), allocatable :: trial
+    type(potential_qnm_setup) :: small_trial
+    type(potential_qnm_result) :: small_root
     type(potential_qnm_reflection_check) :: reflection
     real(wp) :: bands(2,2), hull(2), clearance(2)
-    real(wp) :: invalid_bands(2,3), margin
-    complex(wp) :: value
+    real(wp) :: invalid_bands(2,3), margin, frequency_shift, damping_shift
+    complex(wp) :: value, omega, direct_shift, printed_shift
     complex(wp), allocatable :: refused_pencil(:,:)
     integer :: status, k, factorizations
+    character(len=36) :: printed
 
     if (.not. ieee_is_finite(survey_axis)) error stop 'test_potential_qnm: invalid survey axis'
     if (survey_axis <= 0._wp .or. survey_axis > 1._wp) error stop 'test_potential_qnm: invalid survey axis'
@@ -344,6 +348,23 @@ contains
       call survey_potential_band(m_mode, SDIV, n_mu, settings, survey_band, survey(1), work(1), trial)
       call report_survey_branch(m_mode, survey_band, survey(1), work(1), trial)
       if (any(abs(survey_reference_roots) > 0._wp)) then
+        if (surrogate == SURROGATE_LOEWNER .and. size(survey(1)%roots) > 0) then
+          call assert_true('one trial truncation estimate per (8,1) root', &
+            size(survey(1)%truncation_shifts) == size(survey(1)%roots))
+          if (size(survey(1)%truncation_shifts) > 0) then
+            omega = survey(1)%roots(1)
+            call prepare_potential_qnm(m_mode, SDIV, n_mu, 6, 1, small_trial)
+            call solve_potential_qnm(small_trial, [omega, 0.999_wp*omega, 1.001_wp*omega], small_root, &
+              newton=.true., tolerance=1.e-13_wp)
+            write(printed,'(2ES18.9)') survey(1)%truncation_shifts(1)/quasiradial_omega_per_hz
+            read(printed,'(2ES18.9)') frequency_shift, damping_shift
+            printed_shift = cmplx(frequency_shift, damping_shift, wp)*quasiradial_omega_per_hz
+            direct_shift = small_root%omega-omega
+            call assert_true('printed trial truncation shift against a direct (6,1) root', &
+              small_root%status == NEUTRAL_OK .and. &
+              abs(printed_shift-direct_shift) <= max(1.e-3_wp*abs(direct_shift), 1.e-12_wp))
+          end if
+        end if
         call split_cowling_check(trial, cmplx(survey_band(1), 0.013_wp, wp)) ! Hermite measurement
         invalid_bands = reshape([0._wp, 1._wp, 1._wp, 1._wp, nan, 1._wp], [2,3])
         do k = 1, size(invalid_bands,2)

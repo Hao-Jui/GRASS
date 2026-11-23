@@ -36,6 +36,7 @@ module potential_qnm_mod
   integer, parameter :: nonradial_azimuthal_orders(2) = [2, -2]
   integer, parameter :: potential_spherical_trials(2,2) = reshape([8, 1, 6, 1], [2, 2])
   integer, parameter :: potential_rotating_trials(2,3) = reshape([8, 1, 6, 1, 8, 2], [2, 3])
+  integer, parameter :: nested_columns(14) = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16]
   real(wp), parameter :: usual_lower_edge = 0.3_wp, node_clearance = 0.02_wp
 
   ! omega-independent data: grid, fluid state on the grid, trial jets, surface-fitted quadrature and Gram matrix.
@@ -101,7 +102,7 @@ module potential_qnm_mod
   type nonradial_mode_branch
     integer :: trials(2) = -1, incomplete_windows = 0
     character(len=80) :: unavailable = 'survey has not run'
-    complex(wp), allocatable :: omega(:)
+    complex(wp), allocatable :: omega(:), truncation_shifts(:)
     integer, allocatable :: nodes(:,:), degrees(:)
   end type nonradial_mode_branch
 
@@ -146,7 +147,8 @@ contains
     call system_clock(started, rate)
     call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
       count_potential_survey_nodes, Omega_e /= 0._wp, settings, band, result, &
-      split=evaluate_potential_survey_split, use_split=loewner, exact_certification=.true.)
+      split=evaluate_potential_survey_split, use_split=loewner, exact_certification=.true., &
+      truncation_set=[8, 1], truncation_columns=nested_columns)
     call system_clock(finished)
     work = state%work
     work%survey_wall = real(finished-started, wp)/real(rate, wp)
@@ -212,7 +214,7 @@ contains
       call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
         count_potential_survey_nodes, rotating, preferences, bands(:,branch), results(branch), &
         resolve_lower=resolve_potential_survey_lower, split=evaluate_potential_survey_split, use_split=loewner, &
-        exact_certification=.true.)
+        exact_certification=.true., truncation_set=[8, 1], truncation_columns=nested_columns)
       call system_clock(finished)
       bands(1,branch) = state%lower_edge
       work(branch) = state%work
@@ -263,10 +265,13 @@ contains
           frequency >= bands(1,branch) .and. frequency < bands(2,branch), modes(branch)%omega, modes(branch)%nodes)
         allocate(modes(branch)%degrees(size(modes(branch)%omega)))
         modes(branch)%degrees = -1
-        if (.not. allocated(selected)) cycle
+        if (size(results(branch)%truncation_shifts) == size(results(branch)%roots)) &
+          allocate(modes(branch)%truncation_shifts(size(modes(branch)%omega)))
         do n = 1, size(modes(branch)%omega)
           root = minloc(abs(results(branch)%roots-modes(branch)%omega(n)), dim=1)
-          modes(branch)%degrees(n) = dominant_trial_degree(selected, modes(branch)%trials, &
+          if (allocated(modes(branch)%truncation_shifts)) &
+            modes(branch)%truncation_shifts(n) = results(branch)%truncation_shifts(root)
+          if (allocated(selected)) modes(branch)%degrees(n) = dominant_trial_degree(selected, modes(branch)%trials, &
             results(branch)%vectors(:,root))
         end do
       case (NEUTRAL_BAD_INPUT)
@@ -382,7 +387,6 @@ contains
     integer, intent(in), optional :: trial_slot, trial_count
     integer(clock_kind) :: started, finished, rate
     integer :: slot
-    integer, parameter :: nested_columns(14) = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16]
     logical :: reset, valid, nested
 
     status = NEUTRAL_BAD_INPUT

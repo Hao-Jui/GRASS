@@ -1,0 +1,24 @@
+test_gr_uniform:3 Central rho old 732540198600000 new 732540198600000 bar 0.0001 fraction 0
+test_gr_uniform:4 Central energy old 800000000000000 new 800000000000000 bar 0.0001 fraction 0
+test_gr_uniform:5 Axial ratio old 0.7 new 0.7 bar 0.0001 fraction 0
+test_gr_uniform:6 Central Omega old 1020.888609342 new 1020.886374728 bar 0.0001 fraction 0.021888911087676627
+test_gr_uniform:7 Equator Omega old 1020.888609342 new 1020.886374728 bar 0.0001 fraction 0.021888911087676627
+test_gr_uniform:8 Kepler Omega old 1403.084831994 new 1403.088100072 bar 0.0001 fraction 0.023292091294114525
+test_gr_uniform:9 ADM Mass old 1.88607119 new 1.886095097 bar 0.0001 fraction 0.1267555547577221
+test_gr_uniform:10 Baryonic Mass old 2.111707069 new 2.111738299 bar 0.0001 fraction 0.14788983026447766
+test_gr_uniform:11 Ang. Momentum old 2.143255567 new 2.143299648 bar 0.0001 fraction 0.20567309227464428
+test_gr_uniform:12 Slow rot. I old 12.211214603 new 12.211199722 bar 0.0001 fraction 0.012186338938460935
+test_gr_uniform:13 GH M2/M^3 old -1.177446716 new -1.177432539 bar 0.0001 fraction 0.12040459926807076
+test_gr_uniform:14 GH S3/M^4 old -1.32430505 new -1.324277386 bar 0.0001 fraction 0.20889446883928922
+test_gr_uniform:15 GH M4/M^5 old 3.076032269 new 3.075949429 bar 0.0001 fraction 0.26930796804374957
+test_gr_uniform:16 T/W old 0.093160629 new 0.093159916 bar 0.0001 fraction 0.07653447681202416
+test_gr_uniform:17 Coord R old 11.748023573 new 11.748013389 bar 0.0001 fraction 0.00866869217241265
+test_gr_uniform:18 Areal R old 14.827038743 new 14.827056667 bar 0.0001 fraction 0.012088725410540195
+test_gr_uniform maximum fraction 0.26930796804374957
+test_quasiradial_block:1 F (0,0) f old 1442.45 new 1442.867732 bar 0.002 fraction 0.1447994731186132
+test_quasiradial_block:2 H1 (1,1) f old 3953.87 new 3954.551864 bar 0.002 fraction 0.08622741769457928
+test_quasiradial_block:3 H2 (2,2) f old 5914.63 new 5915.552924 bar 0.002 fraction 0.07802043407613929
+test_quasiradial_block maximum fraction 0.1447994731186132
+test_quasiradial_block_rotating:1 (0,0) f old 1411.79 new 1411.791865 bar 0.002 fraction 0.0006605089991969373
+test_quasiradial_block_rotating:2 Equator Omega old 347.659 new 347.659779433 bar 0.0001 fraction 0.022419468501924552
+test_quasiradial_block_rotating maximum fraction 0.022419468501924552

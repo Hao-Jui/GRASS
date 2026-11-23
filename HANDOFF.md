@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-22 — LANDED: trial-truncation shift printed per root in "Non-radial modes"; Taylor-2 certification HELD at a damping bar (SLy)
+
+- Lane `GRASS.wt/il_taylor_cert` (Codex sol xhigh, base 621f12c; worktree kept: the Taylor candidate is its
+  `scratch/candidate-ab.patch`). Record `records/qnm/il_taylor_cert.md`, logs `records/qnm/il_taylor_cert_evidence/`.
+  dev had no `src/` or `tests/` change since the base: CTest by reach 22/22, two sentinels bitwise. Full suite NOT run.
+- Landed (0302d03 squashed): `df = ... Hz   dIm = ... Hz` after each root of the block, the shift of the (6,1)
+  sub-pencil root from the reported root (one Newton step, no factorization; `unavailable` for other trial sets).
+  Root rows otherwise byte-identical; `tests/reference/test_nonradial_block{,_rotating}.ref` re-pinned for those
+  lines only; `check_nonradial_block.sh` extended. Bar MISSED on 1 of 11 roots: the highest N1 overtone prints
+  50.763 Hz against 50.888 Hz from a direct (6,1) survey (0.24 % of the shift; bar 0.1 %); ten roots meet it.
+- What the new column shows [M], N1 sphere 401x8 (8,1): frequency shifts 4e-6 .. 3e-3 Hz up to l=4 (1,1), but
+  0.28, 0.15, 4.9, 3.1, 50.8 Hz for the five highest overtones; damping shifts there (5e-4 .. 2e-3 Hz) are as large
+  as or larger than Im itself ((4,4): Im 9.8e-5, dIm -2.2e-3; the two highest roots have Im < 0). The damping of
+  the overtones above about 9 kHz is not converged in the trial set.
+- HELD, Taylor-2 certification (proposal 3): factorizations N1 27 -> 20 (48.8 -> 36.9 s), MPA1 0.88 m = -2 25 -> 18
+  (43.2 -> 28.6 s), SLy_SRq 23 -> 16 (51.1 -> 30.5 s), MPA1 m = +2 27 -> 27; zero extra solve sets on IL; one
+  send-back (MPA1 -2, step 2.5e-6 above the 1e-6 limit). Roots: counts and classes equal, Re bars met everywhere,
+  Im bar (1e-13 absolute) met on N1 and MPA1 and MISSED on two SLy_SRq roots: 1.92e-13 (Im 1.90e-5) and 8.38e-13
+  (Im 9.02e-6), i.e. 1e-8 and 9e-8 of Im. Cause not separated: Taylor remainder on SLy, or the base two-call root's
+  own distance from the true root. Discriminating check sent (exact-slope Newton reference for the SLy roots).
+  Wrong-variant gate and displacement run not done (displacement interrupted at the stop).
+
 ## 2026-11-22 — Dispatched (owner: option 1, implement for all callers, one layout): one-node blocks in the shared QNM block LU (Codex sol xhigh)
 
 - Brief `~/.celephais/briefs/brief_il_block_lu_impl_sol_20261122.md`; worktree `GRASS.wt/il_block_lu_impl` at

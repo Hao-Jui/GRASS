@@ -105,6 +105,7 @@ contains
   end subroutine write_eq_profile
 
   subroutine print_converged_block(rho0, ee)
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use para_mod, only: wp, has_scalar, rho_uni, MB, C, KSCALE, &
                       r_ratio, Omega_c, pi, KAPPA, Omega_e, Omega_K, &
                       mass, mass_0, ang_mom, chi, B_coup, &
@@ -118,6 +119,7 @@ contains
   integer :: i, j, n, last, prop_unit, out_unit, ios, label_width, node_width, branch
   character(len=32) :: gh_fit_bounds(2)
   character(len=32) :: mode_label
+  character(len=18) :: frequency_shift, damping_shift
   character(len=32), allocatable :: node_pairs(:)
   logical, allocatable :: labelled(:)
   character(len=*), parameter :: gh_spread_note = &
@@ -272,10 +274,20 @@ contains
             write(out_unit,"(A,I0,A,I0,A,I0,A)") '  trials (', modes%trials(1), ',', modes%trials(2), &
               '), ', modes%incomplete_windows, ' incomplete windows'
             do n = 1, size(modes%omega)
-              write(out_unit,"(6X,A,I0,1X,A,I0,A,I0,A,1X,A,ES18.9,A,ES18.9,A)") &
+              frequency_shift = '       unavailable'
+              damping_shift = frequency_shift
+              if (allocated(modes%truncation_shifts)) then
+                if (ieee_is_finite(real(modes%truncation_shifts(n),wp)) .and. &
+                    ieee_is_finite(aimag(modes%truncation_shifts(n)))) then
+                  write(frequency_shift,"(ES18.9)") real(modes%truncation_shifts(n),wp)/quasiradial_omega_per_hz
+                  write(damping_shift,"(ES18.9)") aimag(modes%truncation_shifts(n))/quasiradial_omega_per_hz
+                end if
+              end if
+              write(out_unit,"(6X,A,I0,1X,A,I0,A,I0,A,1X,A,ES18.9,A,ES18.9,5A)") &
                 'l=', modes%degrees(n), '(', modes%nodes(2,n), ',', modes%nodes(1,n), ')', &
                 'f =', real(modes%omega(n),wp)/quasiradial_omega_per_hz, &
-                ' Hz   Im =', aimag(modes%omega(n))/quasiradial_omega_per_hz, ' Hz'
+                ' Hz   Im =', aimag(modes%omega(n))/quasiradial_omega_per_hz, &
+                ' Hz   df =', frequency_shift, ' Hz   dIm =', damping_shift, ' Hz'
             end do
           end associate
         end do

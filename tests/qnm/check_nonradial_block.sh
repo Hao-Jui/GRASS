@@ -13,14 +13,19 @@ awk '
   function magnitude(x) { return x < 0 ? -x : x }
   function matches(actual, expected,    a, e, i, number) {
     if (expected !~ / f =/) return actual == expected
-    if (split(actual, a) != 10 || split(expected, e) != 10) return 0
-    for (i = 1; i <= 10; i++) {
-      if (i != 5 && i != 9 && a[i] != e[i]) return 0
+    if (split(actual, a) != 18 || split(expected, e) != 18) return 0
+    for (i = 1; i <= 18; i++) {
+      if (i != 5 && i != 9 && i != 13 && i != 17 && a[i] != e[i]) return 0
     }
     number = "^[-+]?[0-9][.][0-9]+E[-+][0-9]+$"
     return a[5] ~ number && a[9] ~ number &&
       magnitude(a[5]-e[5]) <= 1e-4*magnitude(e[5]) &&
-      magnitude(a[9]-e[9]) <= 1e-5 + 1e-3*magnitude(e[9])
+      magnitude(a[9]-e[9]) <= 1e-5 + 1e-3*magnitude(e[9]) &&
+      shift_matches(a[13], e[13], number) && shift_matches(a[17], e[17], number)
+  }
+  function shift_matches(actual, expected, number) {
+    if (expected == "unavailable") return actual == expected
+    return actual ~ number && magnitude(actual-expected) <= 1.3e-9 + 1e-3*magnitude(expected)
   }
   NR == FNR { reference[++lines] = $0; next }
   /^ +Non-radial modes$/ { active = 1; blocks++ }

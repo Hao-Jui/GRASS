@@ -57,6 +57,7 @@ module qnm_mode_mod
     real(wp) :: gram_condition = huge(1._wp), floors(n_reported_floors) = 0._wp, ray_floors(2) = 0._wp
     type(qnm_survey_floor_attempt), allocatable :: floor_attempts(:)
     complex(wp), allocatable :: roots(:), incomplete_windows(:,:)
+    complex(wp), allocatable :: truncation_shifts(:)
     real(wp), allocatable :: estimates(:), tolerances(:)
     integer, allocatable :: node_counts(:,:)
     ! Rational search stage: samples, passes, final support size and residual, last level per window, and the
@@ -132,7 +133,7 @@ module qnm_mode_mod
   type qnm_survey_sample
     complex(wp) :: omega, value
     complex(wp) :: exact_step = (0._wp, 0._wp)
-    complex(wp), allocatable :: pencil(:,:)
+    complex(wp), allocatable :: pencil(:,:), certification_derivative(:,:)
     complex(wp), allocatable :: derivatives(:,:,:), exact_jet(:,:,:)
     logical :: condition_checked
   end type qnm_survey_sample
@@ -145,6 +146,7 @@ module qnm_mode_mod
     procedure(survey_split), nopass, pointer :: certify_split => null()
     logical :: quadratic_exact = .false.
     logical :: keep_training_pencils = .false.
+    logical :: estimate_truncation = .false.
     complex(wp) :: direction = (1._wp, 0._wp)
     type(qnm_survey_floor_attempt), allocatable :: floor_attempts(:)
     integer :: floor_evaluations = 0, floor_factorizations = 0
@@ -176,7 +178,7 @@ module qnm_mode_mod
     complex(wp) :: centre = (0._wp, 0._wp), half = (0._wp, 0._wp)
     real(wp), allocatable :: scale(:)
     real(wp), allocatable :: tolerances(:)
-    complex(wp), allocatable :: model(:,:,:), coarse_roots(:), support(:), weights(:)
+    complex(wp), allocatable :: model(:,:,:), coarse_roots(:), support(:), weights(:), certification_points(:)
     logical, allocatable :: at_floor(:), incomplete(:)
     integer, allocatable :: levels(:), fallback(:)
   end type sampled_qnm_report
@@ -682,6 +684,7 @@ contains
     end if
     ! Refit passes reuse the evaluated points as cache keys. Apply the steps only to the returned roots.
     if (present(evaluated_root) .and. size(roots) == 1) evaluated_root = roots(1)
+    if (present(survey)) info%certification_points = roots
     where (root_steps /= (0._wp, 0._wp)) roots = roots-root_steps
     if (present(vectors)) vectors = vector_list
     info%at_floor = floor_list
@@ -784,6 +787,10 @@ contains
         if (train_hermite) then
           entry%derivatives = reshape([first, second], [nt,nt,2])
           if (allocated(exact)) entry%exact_jet = reshape([exact, exact_first, exact_second], [nt,nt,3])
+        end if
+        if (survey%estimate_truncation .and. entry%condition_checked) then
+          if (allocated(entry%certification_derivative)) deallocate(entry%certification_derivative)
+          if (valid_pencil(first)) call move_alloc(first, entry%certification_derivative)
         end if
       end associate
       if (associated(active_hermite) .and. .not. skip_rcond) then
@@ -1754,7 +1761,8 @@ contains
   ! prepare installs a trial set in state. evaluate returns its unscaled eigenvalue and pencil on success.
   ! Counts record actual closure calls, including failed calls and excluding cache hits.
   subroutine survey_qnm_band(state, prepare, evaluate, count_nodes, rotating, settings, band, result, ray_limits, &
-      rays_if_no_nodeless, resolve_lower, split, quadratic_exact, use_split, exact_certification, correct_model_step)
+      rays_if_no_nodeless, resolve_lower, split, quadratic_exact, use_split, exact_certification, correct_model_step, &
+      truncation_set, truncation_columns)
     class(*), target, intent(inout) :: state
     procedure(survey_prepare) :: prepare
     procedure(survey_evaluate) :: evaluate
@@ -1768,6 +1776,7 @@ contains
     procedure(survey_band_lower), optional :: resolve_lower
     procedure(survey_split), optional :: split
     logical, intent(in), optional :: quadratic_exact, use_split, exact_certification, correct_model_step
+    integer, intent(in), optional :: truncation_set(2), truncation_columns(:)
     type(qnm_survey_context) :: context
     type(sampled_qnm_report) :: band_report
     integer, allocatable :: trial_sets(:,:)
@@ -1780,7 +1789,7 @@ contains
 
     allocate(result%roots(0), result%estimates(0), result%tolerances(0), result%node_counts(2,0), &
       result%incomplete_windows(2,0), result%floor_attempts(0), result%rational_levels(0), result%fallback_windows(0))
-    allocate(result%vectors(0,0))
+    allocate(result%vectors(0,0), result%truncation_shifts(0))
     active_band = band
     if (present(resolve_lower)) then
       if (.not. ieee_is_finite(band(2)) .or. band(2) <= 0._wp) return
@@ -1839,6 +1848,10 @@ contains
 
     call prepare(state, result%selected_set, gram, condition, result%status, trial_slot=selected)
     if (result%status /= NEUTRAL_OK) return
+    if (present(truncation_set) .and. present(truncation_columns)) then
+      context%estimate_truncation = all(result%selected_set == truncation_set) .and. size(truncation_columns) > 0 .and. &
+        all(truncation_columns >= 1 .and. truncation_columns <= size(gram,1))
+    end if
     if (present(resolve_lower)) then
       call resolve_lower(state, active_band(1), result%status)
       if (result%status /= NEUTRAL_OK) return
@@ -1889,7 +1902,8 @@ contains
       do while (any(remaining))
         j = minloc(real(band_roots,wp), dim=1, mask=remaining)
         remaining(j) = .false.
-        call append_roots(band_roots(j:j), band_estimates(j:j), band_report%tolerances(j:j), band_vectors(:,j:j))
+        call append_roots(band_roots(j:j), band_estimates(j:j), band_report%tolerances(j:j), band_vectors(:,j:j), &
+          band_report%certification_points(j:j))
       end do
       if (allocated(band_report%incomplete)) then
         if (band_report%incomplete(k)) call mark_incomplete([lo, hi])
@@ -1950,7 +1964,7 @@ contains
         end if
         call mark_incomplete(limits)
       end if
-      if (size(roots) > 0) call append_roots(roots, estimates, segment%tolerances, vectors)
+      if (size(roots) > 0) call append_roots(roots, estimates, segment%tolerances, vectors, segment%certification_points)
     end subroutine survey_window
 
     subroutine mark_incomplete(limits)
@@ -1961,10 +1975,13 @@ contains
     end subroutine mark_incomplete
 
     ! Append certified roots and their node counts, dropping duplicates of a root of this direction.
-    subroutine append_roots(roots, estimates, tolerances, vectors)
-      complex(wp), intent(in) :: roots(:), vectors(:,:)
+    subroutine append_roots(roots, estimates, tolerances, vectors, certification_points)
+      complex(wp), intent(in) :: roots(:), vectors(:,:), certification_points(:)
       real(wp), intent(in) :: estimates(:), tolerances(:)
-      integer :: root, nodes(2)
+      complex(wp), allocatable :: smaller(:,:), derivative(:,:), smaller_vector(:)
+      complex(wp) :: dl, value, slope, shift
+      real(wp) :: isolation, nan
+      integer :: root, nodes(2), slot, status
 
       do root = 1, size(roots)
         if (any(abs(result%roots(first_root:)-roots(root)) <= settings%duplicate_tolerance*abs(roots(root)))) cycle
@@ -1974,6 +1991,24 @@ contains
         result%tolerances = [result%tolerances, tolerances(root)]
         result%node_counts = reshape([result%node_counts, nodes], [2, size(result%roots)])
         result%vectors = reshape([result%vectors, vectors(:,root)], [size(vectors,1), size(result%roots)])
+        if (.not. context%estimate_truncation) cycle
+        nan = ieee_value(1._wp, ieee_quiet_nan)
+        shift = cmplx(nan, nan, wp)
+        do slot = 1, context%cached
+          associate(entry => context%cache(slot), cols => truncation_columns)
+            if (.not. entry%condition_checked .or. entry%omega /= certification_points(root)) cycle
+            if (.not. allocated(entry%certification_derivative)) cycle
+            dl = ii*(roots(root)-entry%omega)
+            derivative = entry%certification_derivative(cols,cols)
+            smaller = entry%pencil(cols,cols)+dl*derivative
+            if (.not. allocated(smaller_vector)) allocate(smaller_vector(size(cols)))
+            call smallest_qnm_eigenvalue(smaller, gram(cols,cols), value, smaller_vector, isolation, status, &
+              pencil_dlambda=derivative, value_domega=slope)
+            if (status == NEUTRAL_OK .and. slope /= (0._wp, 0._wp)) shift = -value/slope
+          end associate
+          exit
+        end do
+        result%truncation_shifts = [result%truncation_shifts, shift]
       end do
     end subroutine append_roots
   end subroutine survey_qnm_band
