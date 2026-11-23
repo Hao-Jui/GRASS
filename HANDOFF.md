@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-23 — Dispatched (owner: "fund step 1"): 1-D probe of the existing Lorenz exterior, the first falsifier of the Lorenz repair (Opus, scratch)
+
+- Brief `~/.celephais/briefs/brief_lorenz_exterior1_opus_20261123.md`, scratch `GRASS.wt/lorenz_im/build-test/lorenz_im/exterior1/`,
+  first turn read-only, budget 10 h. Radial problem only: no star, no 2-D assembly, no production change. The repair
+  touches the m = 0 displacement route only; the IL route is not changed (the exterior it shares is only tested).
+- Bars registered from the design before data: E0 known answers (unit outgoing master power 3 omega^2 / (16 pi), 1-D
+  reference series, archived f pole); E1 column counts per harmonic and sign (polar l = 2: 7 = 3 + 3 + 1), admissible
+  dimension = interior count, no extra non-gauge bounded column, one physical outgoing column per l = 2 parity,
+  unresolved rank = miss; E2 gauge cross-work and incoming admixture < 1e-6 of the unit TT current at two cuts;
+  E3 native subspace = analytically continued outgoing Cauchy pair to 1e-6 at the complex f frequency; E4 four wrong
+  variants with known errors; E5 frame dragging linear in J leaves the news and gauge work unchanged.
+- A failure of E1-E3 ends the Lorenz-repair route ("the native exterior does not close for the repair"); a pass is
+  necessary-only by the designer's own label. The lane is asked first whether the native end rows' selected subspace
+  is measurable in a 1-D probe and whether 1e-6 is resolvable at the native 401 nodes.
+
 ## 2026-11-23 — Lorenz-repair design (astra): impose the constraints + reciprocal coupling in the native variables; GO only for a 1-D exterior test; every check short of an independent reference is necessary-only
 
 - Record `records/qnm/qnm_lorenz_repair_design.md` (design; nothing run by the lane this turn). Evidence bundle
