@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-22 — Block-split design (astra, read-only): NO-GO inside GRASS; the Im floor is not l = 0 -> l = 2 leakage
+
+- Record `records/qnm/qnm_block_split_design.md` (lane's note, nothing run). Verdict NO-GO for a GRASS block split as
+  the slow-rotation linewidth; preferred route a 1D slow-rotation expansion on the OscillationTub side.
+- Decisive fact, already measured and checked by the dispatcher in `records/qnm/background_error_split.md:29-34`:
+  spherical star, RADIAL-ONLY trials (8,0), 401, MDIV 41: Im = -8.913e-7 (N1 F), -5.235e-5 (N1 H1), -1.752e-4
+  (SLy_SRq F), +1.145e-4 (SLy_SRq H1), almost all from the perturbation side. No l >= 2 fluid trial exists in that
+  run, so the spurious Im is complex work inside the low (l = 0) sector itself, not monopole leakage into the
+  quadrupole. Rotating N1 F: Im/Re = (-2.27, -2.30, -2.28)e-6 at three spins, flat (`m0_rotating_qnm.md:56-60`).
+- Consequence: a split with zero cross blocks is not enough. It also needs a real low-sector problem: new Lorenz
+  boundary rows fixing delta M = delta J = 0 and the residual gauge for l = 0, 1 (rank and compatibility with the
+  Galerkin stress open), a spherical reference plus rotational increments carried through the whole assembly, a
+  forced-solve driver, and TT power extraction. Survey already 42 s over the 60 s target before any forced solve.
+- Corrections to the dispatcher's brief: 0.06 % is the MPA1 IL damping-time error, and the 1.8e-6 wrong-sign figure is
+  the IL two-sign survey; neither is an m = 0 displacement-route bar. The 3.65e-6 is the Dirac radial-momentum RMS.
+- Unmeasured, named by the lane as the cheapest first observation: both cross blocks and Im S_00 of the unrestricted
+  Lorenz evaluator on spherical N1 at omega 0.72530134, 401 x 8, trials (5,2), one factorisation. Its only decision
+  is whether native extraction deserves more work; given the radial-only result above it cannot rescue the split
+  alone, so it is NOT proposed. Reopen if the low-sector boundary rows are designed.
+- 1D route scope (unfunded, owner's call): Hartle dragging + O(Omega^2) deformation, induced l = 1 axial response,
+  driven l = 2 fluid-Einstein solve matched to Zerilli; gives kappa in Im = kappa Omega^4 for an isolated mode at
+  slow spin only; needs the compact-source reduction and perturbed surface matching verified first.
+
 ## 2026-11-22 — Dispatched (owner: "ask astra to design"): block split for Im of quasi-radial modes at slow rotation
 
 - Problem: on the Lorenz route Im is read off the complex root, absolute error ~1e-6 in omega (either sign), while
