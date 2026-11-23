@@ -1,5 +1,13 @@
 # Development handoff
 
+## 2026-11-23 — LANDED: QNM architecture steps E1 + E3 + E5 and E2 + E4 (owner funded; byte-identical)
+- Squash of `GRASS.wt/qnm_arch_steps` a920ec4 (Part 1 6b24a1c, Part 2 a920ec4, both on b78db87); dev had no `src/` or `tests/` change since b78db87. Record `records/qnm/qnm_arch_steps.md`, evidence 532 kB.
+- E1: `helicity_field_jets`, `metric_jets_from_units`, `classify_qnm_root` moved verbatim (SHA-256 equal) to `qnm_tensor_grid_mod.f90:682-816`; `qnm_mode_mod` imports no physics module; no cycle. Archived `il_bench_mod.f90` not compiled by any target, left as is.
+- E3: IL coefficient-route admission reads stored [u^t, kappa^2] (`potential_qnm_mod.f90:924-958`) instead of a closure point per node; 5.1 ms saved in one loaded N1 admission evaluation [M]. Test change: the synthetic-rotation refusal row (`test_potential_qnm.f90:684-706`) mutated `setup%Omega` after setup, which the stored values no longer see; it now plants the inertial window in the stored kappa^2 and also asserts zero factorizations. Production never mutates a prepared setup (not verified by search).
+- E5: route table and Schur stage comments in both evaluators.
+- E2: unused `admitted` floor path and cross-call displacement LU cache removed (within-call LU reuse kept). E4: one raw jet per survey cache entry; readers keep their scaling order.
+- Net src/tests: +259 / -302 lines; zero procedures added or removed. Each part: CTest by reach 23/23; 12 named outputs bytewise (934,783,744 IL coefficient bytes, 36 IL and 32 displacement root rows, displacement window flags, two sentinels). Full suite NOT run.
+
 ## 2026-11-23 — Centre Green stage A: centre defect gone and spherical M, R errors 1.7-3600x smaller, but every equilibrium CI row stops in the surface-root search; NOT landed, lane stopped
 
 - Lane `GRASS.wt/centre_green` at 528b3be (code ba68265, base 9b9d13d): uniform product panels + one-sided panels at

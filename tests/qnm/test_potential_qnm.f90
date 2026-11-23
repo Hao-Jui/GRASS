@@ -684,7 +684,8 @@ contains
   ! F5: lambda = 0, non-finite input, admission failure (Omega_e > 0 on the static fields), n_PT > 0, non-GR.
   subroutine refusals()
     complex(wp) :: value
-    integer :: status
+    real(wp), allocatable :: kappa2(:,:)
+    integer :: status, factorizations
     type(potential_qnm_setup) :: refused
     call evaluate_potential_qnm(setup, (0._wp, 0._wp), value, status)
     call refusal('lambda = 0', status, value)
@@ -693,9 +694,16 @@ contains
     call solve_potential_qnm(setup, [cmplx(nan, 0._wp, wp), (1._wp, 0._wp), (1.1_wp, 0._wp)], result)
     call refusal('non-finite start', result%status, result%omega)
     setup%Omega = 0.3_wp
-    call evaluate_potential_qnm(setup, (-0.59_wp, 0._wp), value, status)
+    ! Plant the inertial window of the synthetic rotation in the coefficient admission data.
+    if (allocated(setup%grid_admission)) then
+      kappa2 = setup%grid_admission(2,:,:)
+      setup%grid_admission(2,:,:) = (0.02_wp*setup%grid_admission(1,:,:))**2
+    end if
+    call evaluate_potential_qnm(setup, (-0.59_wp, 0._wp), value, status, factorizations=factorizations)
     setup%Omega = 0._wp
+    if (allocated(kappa2)) setup%grid_admission(2,:,:) = kappa2
     call refusal('admission (real s inside the inertial window)', status, value)
+    call assert_true('inertial window refused before factorization', status == NEUTRAL_DEGENERATE .and. factorizations == 0)
     n_PT = 1
     call prepare_potential_qnm(m_mode, SDIV, n_mu, j_max, k_max, refused)
     n_PT = 0

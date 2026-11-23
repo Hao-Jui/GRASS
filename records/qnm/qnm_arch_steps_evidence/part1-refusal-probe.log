@@ -1,0 +1,111 @@
+$ zsh "$scratch/diagnose-refusal.zsh" "$PWD" "$scratch"
+Diagnostic used the Part 1 implementation before correcting the existing fixture.
+label=mutation-link estimated_peak_GiB=0.5 loaded_host=yes
+command=gfortran -O3 -march=native -ffree-line-length-none -I/private/tmp/grass-qnm-arch.0HIJSu/build/ci_mod -I/private/tmp/grass-qnm-arch.0HIJSu/build/mod probe.f90 /private/tmp/grass-qnm-arch.0HIJSu/build/tests/CMakeFiles/test_utils.dir/unit/test_utils.f90.o /private/tmp/grass-qnm-arch.0HIJSu/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -o probe
+vm.swapusage: total = 3072.00M  used = 2421.75M  free = 650.25M  (encrypted)
+Pageins:                                   232924542.
+Pageouts:                                     130177.
+Swapins:                                       43347.
+Swapouts:                                     213752.
+        2.50 real         2.11 user         0.45 sys
+           184336384  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               25629  page reclaims
+                 264  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   2  signals received
+                  10  voluntary context switches
+                 539  involuntary context switches
+            63232661  instructions retired
+            27738138  cycles elapsed
+             9732528  peak memory footprint
+sampled_tree_peak_kib=170368 exit=0
+label=mutation-probe estimated_peak_GiB=0.5 loaded_host=yes
+command=/private/tmp/grass-qnm-arch.0HIJSu/mutation/probe /Users/horay/ptmp/GRASS.wt/qnm_arch_steps/records/qnm/il_math_study_evidence/n1_sphere.nml mutation_probe 101 6 8
+vm.swapusage: total = 3072.00M  used = 2421.75M  free = 650.25M  (encrypted)
+Pageins:                                   232924943.
+Pageouts:                                     130177.
+Swapins:                                       43347.
+Swapouts:                                     213752.
+        1.13 real         1.00 user         0.02 sys
+           122961920  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10239  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+                  14  involuntary context switches
+         16474479298  instructions retired
+          4023863603  cycles elapsed
+           107987496  peak memory footprint
+sampled_tree_peak_kib=115824 exit=0
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+  
+ # EOS: neutral_N1_K100                                                                                                                 
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  101   41    6   8   1  mode mutation_probe
+PQNM_BACKGROUND M, areal R (code):   6.534387879913E-02  3.259250626551E-01  r_e   2.5646E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:  -2.4304E-04 -3.3351E-04  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.7875E-04
+stored grid, quad max kappa2    0.00000000000E+00   0.00000000000E+00
+stored route status, LU     0    1
+pointwise route status, LU     6    0
+  potential_qnm: 1 passed, 0 failed
+--- diagnose-refusal.zsh ---
+#!/bin/zsh
+set -eu
+root=$1
+scratch=$2
+build=$scratch/build
+lock=$root/records/qnm/il_block_lu_impl_evidence/locked.zsh
+mkdir -p "$scratch/mutation"
+cd "$scratch/mutation"
+awk '
+  /^  namelist \/potential_qnm\// {
+    print "  complex(wp) :: probe_value"
+    print "  integer :: probe_status, probe_lu"
+  }
+  /^  case \(\047form_second\047\)/ {
+    print "  case (\047mutation_probe\047)"
+    print "    call prepare(m_mode, SDIV)"
+    print "    setup%Omega = 0.3_wp"
+    print "    write(*,\047(A,2ES20.11)\047) \047stored grid, quad max kappa2 \047, &"
+    print "      maxval(setup%grid_admission(2,:,:), mask=setup%fluid), &"
+    print "      maxval(setup%quad_admission(2,:,:), mask=setup%quad_fluid)"
+    print "    call evaluate_potential_qnm(setup, (-0.59_wp, 0._wp), probe_value, probe_status, factorizations=probe_lu)"
+    print "    write(*,\047(A,2I5)\047) \047stored route status, LU \047, probe_status, probe_lu"
+    print "    call evaluate_potential_qnm(setup, (-0.59_wp, 0._wp), probe_value, probe_status, &"
+    print "      factorizations=probe_lu, pointwise=.true.)"
+    print "    write(*,\047(A,2I5)\047) \047pointwise route status, LU \047, probe_status, probe_lu"
+    inserted=1
+  }
+  { print }
+  END {if (!inserted) exit 1}
+' "$root/tests/qnm/test_potential_qnm.f90" > probe.f90
+zsh "$lock" mutation-link 0.5 "$scratch/logs/mutation-link.log" \
+  gfortran -O3 -march=native -ffree-line-length-none -I"$build/ci_mod" -I"$build/mod" \
+  probe.f90 "$build/tests/CMakeFiles/test_utils.dir/unit/test_utils.f90.o" "$build/libgrass_ci.a" \
+  -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -o probe
+cd "$scratch/run-base"
+zsh "$lock" mutation-probe 0.5 "$scratch/logs/mutation-probe.log" "$scratch/mutation/probe" \
+  "$root/records/qnm/il_math_study_evidence/n1_sphere.nml" mutation_probe 101 6 8

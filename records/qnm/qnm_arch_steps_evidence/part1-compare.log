@@ -1,0 +1,37 @@
+$ zsh "$scratch/gates.zsh" "$PWD" "$scratch" part1 compare base
+MATCH n1.coeff 231665776 bytes
+76cc6c1a874cc00f92230ac0dcae45b7f0cf1186a1b4a5b24e926fe82f5a7243  /private/tmp/grass-qnm-arch.0HIJSu/run-base/n1.coeff
+76cc6c1a874cc00f92230ac0dcae45b7f0cf1186a1b4a5b24e926fe82f5a7243  /private/tmp/grass-qnm-arch.0HIJSu/run-part1/n1.coeff
+MATCH mpa1-plus.coeff 234987856 bytes
+333712f40a28f5101a600d58a9a19d1366bce21d8cb69a31ce8c632a7b1d5760  /private/tmp/grass-qnm-arch.0HIJSu/run-base/mpa1-plus.coeff
+333712f40a28f5101a600d58a9a19d1366bce21d8cb69a31ce8c632a7b1d5760  /private/tmp/grass-qnm-arch.0HIJSu/run-part1/mpa1-plus.coeff
+MATCH mpa1-minus.coeff 234987856 bytes
+ada2a28bf0f143ebd53cd9281b3908ef03f99c5ebf54c61493b469398cbc04c2  /private/tmp/grass-qnm-arch.0HIJSu/run-base/mpa1-minus.coeff
+ada2a28bf0f143ebd53cd9281b3908ef03f99c5ebf54c61493b469398cbc04c2  /private/tmp/grass-qnm-arch.0HIJSu/run-part1/mpa1-minus.coeff
+MATCH sly.coeff 233142256 bytes
+9c0e2d3192ee1fc4975e7d697893c6e631f83aa61ca4718d4d04fbe9f1c54bf8  /private/tmp/grass-qnm-arch.0HIJSu/run-base/sly.coeff
+9c0e2d3192ee1fc4975e7d697893c6e631f83aa61ca4718d4d04fbe9f1c54bf8  /private/tmp/grass-qnm-arch.0HIJSu/run-part1/sly.coeff
+MATCH n1.roots 11 lines 1166 bytes
+d6caedf4cf0870f2effcab641c73cc6208f2b9cb8c6a591f1d62b3aa722797f9  /private/tmp/grass-qnm-arch.0HIJSu/logs/base-n1.roots
+d6caedf4cf0870f2effcab641c73cc6208f2b9cb8c6a591f1d62b3aa722797f9  /private/tmp/grass-qnm-arch.0HIJSu/logs/part1-n1.roots
+MATCH mpa1.roots 18 lines 1908 bytes
+86b232291a02ac41ba3dbe94b524835f3821bec8e95d45152ba2d5ff161bca6b  /private/tmp/grass-qnm-arch.0HIJSu/logs/base-mpa1.roots
+86b232291a02ac41ba3dbe94b524835f3821bec8e95d45152ba2d5ff161bca6b  /private/tmp/grass-qnm-arch.0HIJSu/logs/part1-mpa1.roots
+MATCH sly.roots 7 lines 742 bytes
+0ea3255ff06e219a92be52f4ba8069ff8c27dd37896d3cf9914025dc3065add9  /private/tmp/grass-qnm-arch.0HIJSu/logs/base-sly.roots
+0ea3255ff06e219a92be52f4ba8069ff8c27dd37896d3cf9914025dc3065add9  /private/tmp/grass-qnm-arch.0HIJSu/logs/part1-sly.roots
+MATCH disp.roots 32 lines 3616 bytes
+d206ccdce63c18b4a8f52b85768e74877a209baaf172132beb26d18f74058290  /private/tmp/grass-qnm-arch.0HIJSu/logs/base-disp.roots
+d206ccdce63c18b4a8f52b85768e74877a209baaf172132beb26d18f74058290  /private/tmp/grass-qnm-arch.0HIJSu/logs/part1-disp.roots
+MATCH disp.windows 1 lines 115 bytes
+fc28ea394b870dddf1c1cacceea4f08d828a7f940742a3c3e5d80c6aa1f4d438  /private/tmp/grass-qnm-arch.0HIJSu/logs/base-disp.windows
+fc28ea394b870dddf1c1cacceea4f08d828a7f940742a3c3e5d80c6aa1f4d438  /private/tmp/grass-qnm-arch.0HIJSu/logs/part1-disp.windows
+MATCH gr_uniform.properties 36 lines 1400 bytes
+45d6150548d3f3ba736c8eb393ca360667b2f6da999573cce7aa6be47762cfd8  /private/tmp/grass-qnm-arch.0HIJSu/logs/base-gr_uniform.properties
+45d6150548d3f3ba736c8eb393ca360667b2f6da999573cce7aa6be47762cfd8  /private/tmp/grass-qnm-arch.0HIJSu/logs/part1-gr_uniform.properties
+MATCH m0_rotating.rows 72 lines 7767 bytes
+e8d6cde39c27827b31f357f0b3f93ac802b2b3fc1776a8ee1976a0d833e3f947  /private/tmp/grass-qnm-arch.0HIJSu/logs/base-m0_rotating.rows
+e8d6cde39c27827b31f357f0b3f93ac802b2b3fc1776a8ee1976a0d833e3f947  /private/tmp/grass-qnm-arch.0HIJSu/logs/part1-m0_rotating.rows
+MATCH refusals.rows 8 lines 361 bytes
+fbfe03f85a73ed97bfcece7500e7d5dee2f890959428684c95fd6d98f202da91  /private/tmp/grass-qnm-arch.0HIJSu/logs/base-refusals.rows
+fbfe03f85a73ed97bfcece7500e7d5dee2f890959428684c95fd6d98f202da91  /private/tmp/grass-qnm-arch.0HIJSu/logs/part1-refusals.rows

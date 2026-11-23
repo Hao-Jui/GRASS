@@ -14,9 +14,8 @@ module potential_qnm_mod
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_components, outgoing_factor, &
     qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_field_band, quadratic_block_terms, &
-    quadratic_block_value, outgoing_phase, outgoing_phase_argument
-  use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, helicity_field_jets, metric_jets_from_units, &
-    classify_qnm_root, sampled_qnm_roots, sampled_qnm_report, newton_qnm_root, &
+    quadratic_block_value, outgoing_phase, outgoing_phase_argument, helicity_field_jets, metric_jets_from_units, classify_qnm_root
+  use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, sampled_qnm_roots, sampled_qnm_report, newton_qnm_root, &
     survey_qnm_band, qnm_survey_settings, qnm_survey_result, survey_result_modes, &
     sign_changes, qnm_gram_condition, survey_trial_request
   use qnm_survey_route_mod, only: qnm_survey_route
@@ -471,12 +470,11 @@ contains
     if (present(factorizations)) factorizations = 0
     if (present(margin)) margin = huge(1._wp)
     if (present(rcond)) rcond = -1._wp
-    call survey_trial_request(trial_slot, slot)
     check_condition = .true.
     if (present(skip_rcond)) check_condition = .not. skip_rcond
     select type(state)
     type is(potential_qnm_survey_state)
-      if (slot <= 0) slot = state%selected
+      slot = state%selected
       if (.not. allocated(state%trials)) return
       if (slot < 1 .or. slot > size(state%trials)) return
       sample_omega = omega
@@ -847,13 +845,13 @@ contains
     end associate
   end subroutine prepare_one_sided_stencils
 
-  ! mu(omega): smallest-modulus eigenvalue of the projected pencil (S(omega), G) at time factor lambda = i omega.
-  ! cowling drops the metric perturbation (no matter block, no band solve); incoming_phase is the wrong variant.
-  ! Refuses lambda = 0, non-finite omega and any fluid node failing rigid_admission, before assembly. pencil
-  ! returns S(omega) once its eigenvalue is found. With the setup's coefficient form a metric evaluation with the
-  ! outgoing phase takes evaluate_potential_form after the same admission, unless pointwise is true.
-  ! The pencil derivatives and value_domega are available on that route. pencil_only returns the coefficient pencil
-  ! and requested jets without solving its eigenproblem, also for the Cowling restriction.
+  ! mu(omega) is the smallest-modulus eigenvalue of (S(omega), G) at lambda = i omega.
+  ! Route                              Evaluation
+  ! Outgoing coefficient metric        evaluate_potential_form, with optional pencil jets and eigenvalue slope
+  ! Outgoing coefficient Cowling       evaluate_potential_form with pencil_only, fluid projection only
+  ! Pointwise reference or Cowling QZ   node closures and direct weak projection
+  ! Incoming phase control             pointwise evaluation with the phase reversed
+  ! Admission precedes assembly. pencil_only returns the coefficient pencil and requested jets without QZ.
   subroutine evaluate_potential_qnm(setup, omega, value, status, cowling, incoming_phase, coefficients, metric, &
       isolation, rcond, band_residual, reduced_residual, margin, lagrangian_ratio, pencil, pencil_dlambda, value_domega, &
       factorizations, pointwise, pencil_dlambda2, pencil_only)
@@ -929,21 +927,20 @@ contains
     do j = 1, n_mu
       do i = 1, n_s
         if (setup%fluid(i,j)) then
-          if (form_cowling) then
+          if (form_route) then
             grid_s(i,j) = -ii*setup%grid_admission(1,i,j)*shifted_lambda
             call rigid_admission(grid_s(i,j), setup%grid_admission(2,i,j), status, node_margin)
+            if (with_derivative) grid_slope(i,j) = -ii*setup%grid_admission(1,i,j)
           else
             call grid_point(i, j)
             if (status /= NEUTRAL_OK) return
             node_margin = point%margin
-            if (form_route) grid_s(i,j) = point%s
-            if (with_derivative) grid_slope(i,j) = -ii*point%geometry%u(1)
           end if
           if (status /= NEUTRAL_OK) return
           min_margin = min(min_margin, node_margin)
         end if
         if (setup%quad_fluid(i,j)) then
-          if (form_cowling) then
+          if (form_route) then
             quad_s(i,j) = -ii*setup%quad_admission(1,i,j)*shifted_lambda
             call rigid_admission(quad_s(i,j), setup%quad_admission(2,i,j), status, node_margin)
             if (with_derivative) quad_slope(i,j) = -ii*setup%quad_admission(1,i,j)
@@ -951,8 +948,6 @@ contains
             call quadrature_point(i, j)
             if (status /= NEUTRAL_OK) return
             node_margin = point%margin
-            if (form_route) quad_s(i,j) = point%s
-            if (with_derivative) quad_slope(i,j) = -ii*point%geometry%u(1)
           end if
           if (status /= NEUTRAL_OK) return
           min_margin = min(min_margin, node_margin)
@@ -1709,8 +1704,11 @@ contains
     end subroutine weak_maps
   end subroutine prepare_potential_form
 
-  ! S(lambda) and the metric solutions of the coefficient form for an admitted lambda (outgoing phase); grid_s and
-  ! quad_s are the node values of s from the admission of evaluate_potential_qnm.
+  ! At the admitted grid_s and quad_s, evaluate node blocks N and the metric sources B/chi.
+  ! Assemble and scale A = J N, including the boundary and surface rows, and factor once.
+  ! Solve for U, then U' and U'' as requested, subtracting operator-derivative products from each differentiated RHS.
+  ! Project S = D + chi C U and its jets using the quadrature maps and the product rule.
+  ! The Cowling restriction evaluates D and its jets alone.
   subroutine evaluate_potential_form(setup, lambda, grid_s, quad_s, S, solutions, status, rcond, band_residual, &
       grid_slope, quad_slope, dS, metric_factorizations, d2S, cowling)
     type(potential_qnm_setup), intent(inout) :: setup

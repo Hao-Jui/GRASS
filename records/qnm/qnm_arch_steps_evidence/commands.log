@@ -1,0 +1,240 @@
+# QNM architecture measurement commands
+# Run from the detached lane, at the revision corresponding to kind.
+# All commands that build or run GRASS go through locked.zsh (see gates.zsh).
+git rev-parse HEAD
+root=$PWD
+scratch=/private/tmp/grass-qnm-arch.0HIJSu
+mkdir -p "$scratch/eos" "$scratch/logs"
+cp "$root/eos/MPA1.dat" "$scratch/eos/MPA1.dat"
+cp /Users/horay/ptmp/GRASS/eos/MPA1_SR.dat "$scratch/eos/MPA1_SR.dat"
+cp /Users/horay/ptmp/GRASS/eos/SLy_SRq.dat "$scratch/eos/SLy_SRq.dat"
+# Confirm input hashes against the four lines below.
+# The base configure and build command was wrapped in locked.zsh as shown in part1-measurements.log.
+cmake -S "$root" -B "$scratch/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DGRASS_PARAMETER_PANEL="$root/tests/CI/para_panel.f90"
+cmake --build "$scratch/build" -j 2 --target test_potential_qnm test_gr_uniform test_m0_rotating neutral_polytrope_table
+zsh "$scratch/gates.zsh" "$root" "$scratch" base prepare
+zsh "$scratch/gates.zsh" "$root" "$scratch" base captures
+zsh "$scratch/gates.zsh" "$root" "$scratch" base ctest
+mkdir -p "$scratch/base-build"
+cp "$scratch/build/libgrass_ci.a" "$scratch/base-build/libgrass_ci.a"
+cp -R "$scratch/build/ci_mod" "$scratch/base-build/ci_mod"
+# For candidate kind=part1 or kind=part2.
+zsh "$scratch/gates.zsh" "$root" "$scratch" "$kind" build
+zsh "$scratch/gates.zsh" "$root" "$scratch" "$kind" prepare
+zsh "$scratch/gates.zsh" "$root" "$scratch" "$kind" captures
+zsh "$scratch/gates.zsh" "$root" "$scratch" "$kind" ctest
+# The comparator is base for part1 and part1 for part2.
+zsh "$scratch/gates.zsh" "$root" "$scratch" "$kind" compare "$baseline"
+# E3 admission timings additionally used both builds before proceeding to part2.
+zsh "$scratch/time-admission.zsh" "$root" "$scratch"
+--- gfortran --version ---
+GNU Fortran (Homebrew GCC 15.2.0_1) 15.2.0
+--- measured EOS hashes ---
+e35bc322576cb57c14eb93f13f978e9c7909e7f70a77efc64d86772445d9fced  /private/tmp/grass-qnm-arch.0HIJSu/eos/MPA1.dat
+5f850d4a4f1f1de0530798629e0f9259fb177919acf1c90bbab1408d91e54e92  /private/tmp/grass-qnm-arch.0HIJSu/eos/MPA1_SR.dat
+7b3478128ac365f4792a64cb7f9e7147c3cf6daeadaf6baf1f7e65fc2b93df48  /private/tmp/grass-qnm-arch.0HIJSu/eos/SLy_SRq.dat
+656d23e5aee0f695ce027c976977343bc2097f63923131e13c1486469790a351  /private/tmp/grass-qnm-arch.0HIJSu/eos/neutral_N1_K100.dat
+--- gates.zsh ---
+#!/bin/zsh
+set -eu
+setopt PIPE_FAIL
+root=$1
+scratch=$2
+kind=$3
+operation=$4
+build=$scratch/build
+driver=$root/records/qnm/il_block_lu_impl_evidence
+math=$root/records/qnm/il_math_study_evidence
+logs=$scratch/logs
+run=$scratch/run-$kind
+lock=$driver/locked.zsh
+reach='^(test_potential_qnm(_survey|_survey_rational|_rotating)?|test_qnm_sampled_roots|test_qnm_band_survey|test_displacement_survey_loewner|test_displacement_qnm|test_m0_rotating_qnm|test_dirac_qnm(_loose|_unstable|_spectrum)?|test_quasiradial_block(_rotating)?|test_nonradial_block(_rotating|_off)?|test_gr_uniform|test_m0_rotating|test_qnm_tensor_grid|test_qnm_block_sweep)$'
+sentinels='^(test_gr_uniform|test_m0_rotating)$'
+case $operation in
+  build)
+    targets=(test_qnm_tensor_grid test_qnm_block_sweep test_qnm_sampled_roots test_qnm_band_survey test_potential_qnm
+      test_displacement_qnm test_m0_rotating_qnm test_dirac_qnm test_m0_rotating test_quasiradial_block
+      test_nonradial_block test_gr_uniform neutral_polytrope_table)
+    zsh "$lock" "$kind-build" 1.2 "$logs/$kind-build.log" cmake --build "$build" -j 2 --target "${targets[@]}"
+    ;;
+  prepare)
+    mkdir -p "$scratch/eos/Polytrope" "$scratch/bin-$kind" "$run"/{eos,Cont,Res}
+    if [[ $kind == base ]]; then
+      cd "$scratch/eos/Polytrope"
+      zsh "$lock" neutral-polytrope 0.1 "$logs/eos.log" \
+        "$build/tests/neutral_polytrope_table" "$root/tests/neutral/N1_polytrope.nml"
+      shasum -a 256 "$scratch/eos/"*.dat > "$logs/eos-hashes.log"
+      sed -n '/^--- capture-setup.awk ---$/,/^--- link-capture.zsh ---$/p' \
+        "$root/records/qnm/il_setup_guards_evidence/setup-capture.log" | sed '1d;$d' > "$scratch/capture-setup.awk"
+      sed 's/if (survey_axis \/= 1._wp) call equilibrium(survey_axis)/do n = 1, nint((1._wp-survey_axis)\/0.04_wp)/' \
+        "$scratch/capture-setup.awk" | sed '/print "    do n = 1, nint/a\
+  print "      call equilibrium(1._wp-0.04_wp*n)"\
+  print "    end do"
+' > "$scratch/arch-capture.awk"
+      sed 's/m_mode=2/m_mode=-2/' "$driver/mpa1_axis088.nml" > "$scratch/mpa1-minus.nml"
+    fi
+    awk -f "$scratch/arch-capture.awk" "$root/tests/qnm/test_potential_qnm.f90" > "$scratch/potential.f90"
+    for table in "$scratch/eos/"*.dat; do
+      ln -sf "$table" "$run/eos/${table:t}"
+    done
+    zsh "$lock" "$kind-drivers" 0.5 "$logs/$kind-drivers.log" zsh -eu -c '
+      bin=$1
+      build=$2
+      src=$3
+      include=$4
+      fftw=/opt/homebrew/opt/fftw/lib
+      flags=(-O3 -march=native -ffree-line-length-none -I"$build/ci_mod" -I"$build/mod" -I"$include")
+      libs=("$build/libgrass_ci.a" -framework Accelerate -L"$fftw" -Wl,-rpath,"$fftw" -lfftw3)
+      gfortran "${flags[@]}" "$src" "$build/tests/CMakeFiles/test_utils.dir/unit/test_utils.f90.o" "${libs[@]}" -o "$bin/potential"
+      gfortran "${flags[@]}" "$include/displacement_survey.f90" "${libs[@]}" -o "$bin/displacement"
+    ' link "$scratch/bin-$kind" "$build" "$scratch/potential.f90" "$driver"
+    ;;
+  compare)
+    baseline=$5
+    comparison_status=0
+    for item in n1.coeff mpa1-plus.coeff mpa1-minus.coeff sly.coeff; do
+      before=$scratch/run-$baseline/$item
+      after=$run/$item
+      if cmp -s "$before" "$after"; then
+        print -r -- "MATCH $item $(wc -c < "$after" | tr -d ' ') bytes"
+      else
+        cmp "$before" "$after" || true
+        comparison_status=1
+      fi
+      shasum -a 256 "$before" "$after"
+    done
+    for item in n1.roots mpa1.roots sly.roots disp.roots disp.windows gr_uniform.properties m0_rotating.rows refusals.rows; do
+      before=$logs/$baseline-$item
+      after=$logs/$kind-$item
+      if cmp -s "$before" "$after"; then
+        print -r -- "MATCH $item $(wc -l < "$after" | tr -d ' ') lines $(wc -c < "$after" | tr -d ' ') bytes"
+      else
+        diff -u "$before" "$after" || true
+        comparison_status=1
+      fi
+      shasum -a 256 "$before" "$after"
+    done
+    exit "$comparison_status"
+    ;;
+  captures)
+    cd "$run"
+    binary=$scratch/bin-$kind
+    for model nml in n1 "$math/n1_sphere.nml" mpa1-plus "$driver/mpa1_axis088.nml" \
+        mpa1-minus "$scratch/mpa1-minus.nml" sly "$driver/sly_sphere.nml"; do
+      zsh "$lock" "$kind-$model-setup" 1.0 "$logs/$kind-$model-setup.log" \
+        "$binary/potential" "$nml" setup_dump 401 8 8 0 0 "$model.coeff"
+      rg -q '^SETUP wall, CPU s ' "$logs/$kind-$model-setup.log"
+      [[ -s "$model.coeff" ]]
+    done
+    for model in n1 mpa1-plus mpa1-minus; do
+      rg '^PQNM_(REFUSAL|SURVEY_POLE_REFUSAL)' "$logs/$kind-$model-setup.log"
+    done > "$logs/$kind-refusals.rows"
+    for model nml in n1 "$math/n1_sphere.nml" mpa1 "$driver/mpa1_axis088.nml" sly "$driver/sly_sphere.nml"; do
+      zsh "$lock" "$kind-$model-survey" 1.6 "$logs/$kind-$model-survey.log" "$binary/potential" "$nml" survey
+      rg '^PQNM_SURVEY_ROOT ' "$logs/$kind-$model-survey.log" > "$logs/$kind-$model.roots"
+    done
+    zsh "$lock" "$kind-disp-survey" 2.8 "$logs/$kind-disp-survey.log" "$binary/displacement" "$driver/disp_axis080.nml"
+    rg '^ROOT ' "$logs/$kind-disp-survey.log" > "$logs/$kind-disp.roots"
+    awk '/^INCOMPLETE /' "$logs/$kind-disp-survey.log" > "$logs/$kind-disp.windows"
+    ;;
+  ctest)
+    selected=$reach
+    ctest_options=()
+    [[ $kind != part2 ]] || ctest_options=(--stop-on-failure)
+
+    expected=23
+    if [[ $kind == base ]]; then
+      selected=$sentinels
+      expected=3
+    fi
+    cd "$run"
+    mkdir -p ctest/tests
+    cp "$build/CTestTestfile.cmake" ctest/
+    sed -e "s|WORKING_DIRECTORY \"$root\"|WORKING_DIRECTORY \"$run\"|g" \
+      -e "s|\"$root/Cont/|\"$run/Cont/|g" \
+      -e "s|\"$root/Cont\"|\"$run/Cont\"|g" \
+      -e "s|\"$root/Res\"|\"$run/Res\"|g" \
+      -e "s|\"$root/tests/run_regression.sh\"|\"$driver/capture_properties.sh\" \"$root/tests/run_regression.sh\"|g" \
+      -e "s|\"$root/tests/qnm/check_nonradial_block.sh\"|\"$driver/capture_properties.sh\" \"$root/tests/qnm/check_nonradial_block.sh\"|g" \
+      "$build/tests/CTestTestfile.cmake" > ctest/tests/CTestTestfile.cmake
+    selected_rows=$(ctest --test-dir "$run/ctest" -N -FA '^NeutralEOS$' -R "$selected" | awk '/^Total Tests:/ {print $3}')
+    [[ $selected_rows == "$expected" ]]
+    zsh "$lock" "$kind-ctest" 2.8 "$logs/$kind-ctest.log" \
+      ctest --test-dir "$run/ctest" -j 1 -V "${ctest_options[@]}" -FA '^NeutralEOS$' -R "$selected"
+    cp ctest/test_gr_uniform.properties "$logs/$kind-gr_uniform.properties"
+    awk '/: ROTATING_/ {
+      sub(/^[[:space:]]*[0-9]+: /, "")
+      sub(/[[:blank:]]+cpu s[[:blank:]]+[0-9.]+[[:blank:]]*$/, "")
+      print
+      rows++
+    } END {exit rows==0}' "$logs/$kind-ctest.log" > "$logs/$kind-m0_rotating.rows"
+    ;;
+  *) exit 2 ;;
+esac
+--- time-admission.zsh ---
+#!/bin/zsh
+set -eu
+setopt PIPE_FAIL
+root=$1
+scratch=$2
+build=$scratch/build
+driver=$root/records/qnm/il_block_lu_impl_evidence
+lock=$driver/locked.zsh
+for kind revision in base b78db87 part1 HEAD; do
+  timing=$scratch/timing-$kind
+  mkdir -p "$timing"
+  git -C "$root" show "${revision}:src/qnm/potential/potential_qnm_mod.f90" | awk '
+    /^    logical :: mixed_nodes/ && evaluator {
+      print "    integer(clock_kind) :: admission_start, admission_end, admission_rate"
+    }
+    /^  subroutine evaluate_potential_qnm\(/ { evaluator=1 }
+    /^    ! Admission at every fluid grid and quadrature node/ && evaluator {
+      print "    call system_clock(admission_start, admission_rate)"
+      starts++
+    }
+    /^    if \(present\(margin\)\) margin = min_margin/ && evaluator {
+      print "    call system_clock(admission_end)"
+      print "    write(*,\047(A,F13.9)\047) \047ADMISSION wall s \047, &"
+      print "      real(admission_end-admission_start,wp)/real(admission_rate,wp)"
+      ends++
+    }
+    /^  end subroutine evaluate_potential_qnm/ { evaluator=0 }
+    { print }
+    END {if (starts!=1 || ends!=1) exit 1}
+  ' > "$timing/potential_qnm_mod.f90"
+  awk '
+    /^  namelist \/potential_qnm\// {
+      print "  complex(wp) :: probe_value"
+      print "  complex(wp), allocatable :: probe_pencil(:,:), probe_first(:,:), probe_second(:,:)"
+      print "  integer :: probe_status, probe_lu"
+    }
+    /^  case \(\047form_second\047\)/ {
+      print "  case (\047admission_probe\047)"
+      print "    call prepare(m_mode, SDIV)"
+      print "    call evaluate_potential_qnm(setup, (1.5_wp, 0.013_wp), probe_value, probe_status, &"
+      print "      pencil=probe_pencil, pencil_dlambda=probe_first, pencil_dlambda2=probe_second, &"
+      print "      factorizations=probe_lu, pencil_only=.true.)"
+      print "    if (probe_status /= NEUTRAL_OK .or. probe_lu /= 1) error stop \047admission probe failed\047"
+      print "    write(*,\047(A,2I4,I7)\047) \047ADMISSION status, LU, fluid nodes \047, &"
+      print "      probe_status, probe_lu, count(setup%fluid)+count(setup%quad_fluid)"
+      inserted=1
+    }
+    { print }
+    END {if (!inserted) exit 1}
+  ' "$root/tests/qnm/test_potential_qnm.f90" > "$timing/probe.f90"
+  library=$build
+  [[ $kind != base ]] || library=$scratch/base-build
+  cd "$timing"
+  zsh "$lock" "$kind-admission-link" 0.5 "$scratch/logs/$kind-admission-link.log" zsh -eu -c '
+    library=$1
+    build=$2
+    fftw=/opt/homebrew/opt/fftw/lib
+    flags=(-O3 -march=native -ffree-line-length-none -J. -I"$library/ci_mod" -I"$build/mod")
+    gfortran "${flags[@]}" -c potential_qnm_mod.f90
+    gfortran "${flags[@]}" probe.f90 potential_qnm_mod.o "$build/tests/CMakeFiles/test_utils.dir/unit/test_utils.f90.o" \
+      "$library/libgrass_ci.a" -framework Accelerate -L"$fftw" -Wl,-rpath,"$fftw" -lfftw3 -o probe
+  ' link "$library" "$build"
+  cd "$scratch/run-$kind"
+  zsh "$lock" "$kind-admission" 1.0 "$scratch/logs/$kind-admission.log" \
+    "$timing/probe" "$root/records/qnm/il_math_study_evidence/n1_sphere.nml" admission_probe
+done

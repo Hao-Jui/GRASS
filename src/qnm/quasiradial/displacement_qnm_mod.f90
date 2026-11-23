@@ -21,9 +21,8 @@ module displacement_qnm_mod
   use qnm_metric_rows_mod, only: PAIR_FIRST, PAIR_SECOND
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
     helicity_components, outgoing_factor, outgoing_phase_argument, qnm_unknown_index, qnm_radial_blocks, &
-    assemble_qnm_field_band, &
-    block_row_scale, quadratic_block_terms, quadratic_block_value
-  use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, classify_qnm_root, sampled_qnm_roots, &
+    assemble_qnm_field_band, block_row_scale, quadratic_block_terms, quadratic_block_value, classify_qnm_root
+  use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, sampled_qnm_roots, &
     sampled_qnm_report, survey_qnm_band, qnm_survey_settings, qnm_survey_result, survey_result_modes, &
     sign_changes, qnm_gram_condition, survey_trial_request
   use qnm_survey_route_mod, only: qnm_survey_route
@@ -67,13 +66,6 @@ module displacement_qnm_mod
     type(block_row), allocatable :: terms(:,:)
   end type displacement_qnm_operator
 
-  type displacement_qnm_stencil
-    complex(wp) :: omega
-    type(block_row), allocatable :: rows(:)
-    real(wp), allocatable :: row_scale(:)
-    type(block_sample_factor) :: factor
-  end type displacement_qnm_stencil
-
   type displacement_projection
     integer :: last_column
     integer, allocatable :: first(:,:)
@@ -93,7 +85,6 @@ module displacement_qnm_mod
     type(displacement_qnm_trial), private :: selected
     type(displacement_qnm_trial), allocatable, private :: floor_trials(:)
     type(displacement_qnm_operator), allocatable, private :: operator
-    type(displacement_qnm_stencil), allocatable, private :: stencil
   end type displacement_qnm_survey_state
 
   type displacement_qnm_result
@@ -640,19 +631,25 @@ contains
     end do
   end subroutine displacement_projection_derivatives
 
-  ! mu(omega): smallest-modulus eigenvalue of the projected pencil (S(omega), T) at time factor lambda = i omega.
-  ! cowling drops the metric perturbation (no matter block, no band solve); incoming_phase is the wrong variant.
+  ! mu(omega) is the smallest-modulus eigenvalue of (S(omega), T) at lambda = i omega.
+  ! Route                                 Evaluation
+  ! Outgoing metric with projection       affine weak projection, optional pencil jets on the coefficient form
+  ! Cowling pencil_only with projection   cached stiffness and Gram terms, with optional jets
+  ! Direct reference or Cowling QZ        direct weak projection, with phased metric sources when present
+  ! Incoming phase control                direct metric evaluation with the phase reversed
+  ! For the outgoing affine route, evaluate node blocks N and metric sources B/chi.
+  ! Assemble and scale A = J N and factor once. Solve for U and, on the coefficient form, U' and U'' as requested.
+  ! Project S = D + chi C U, with chi included in the projection matrix, and apply the product rule for its jets.
   ! Refuses lambda = 0 and non-finite omega before assembly. Diagnostics of the selected eigenvector: baryon
   ! number |sum beta b| / sum |beta b|, the strong-form Euler rows 5:6 on the fluid grid nodes (lambda delta q_A +
   ! d_A delta E + j d_A delta Omega; RMS of the defect over the RMS of its terms; interior: stencils inside nodes
   ! 2..surface, band: the rest), local_rows = the largest term-scaled residual of rows 3 and 4 after the local
   ! solve on those nodes, the sign changes of Re xi^r along the ray nearest the equator (radial_nodes) and the
   ! largest count over all rays (ray_nodes). pencil returns S(omega) once its eigenvalue is found.
-  ! Lambda derivatives are available in Cowling and on the outgoing coefficient form. pencil_only skips the QZ
-  ! solve and uses the cached affine stiffness in Cowling when a projection is supplied.
+  ! Lambda derivatives are available in Cowling and on the outgoing coefficient form. pencil_only skips QZ.
   subroutine evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, coefficients, metric, &
       isolation, rcond, band_residual, reduced_residual, baryon_ratio, euler_interior, euler_band, radial_nodes, &
-      local_rows, ray_nodes, diagnostic_status, pencil, skip_rcond, shared_operator, stencil, factorizations, skip_residual, &
+      local_rows, ray_nodes, diagnostic_status, pencil, skip_rcond, shared_operator, factorizations, skip_residual, &
       projection, pencil_dlambda, pencil_dlambda2, pencil_only)
     type(displacement_qnm_setup), intent(inout), target :: setup
     complex(wp), intent(in) :: omega
@@ -666,7 +663,6 @@ contains
     integer, intent(out), optional :: radial_nodes, ray_nodes, diagnostic_status
     logical, intent(in), optional :: skip_rcond, skip_residual, pencil_only
     type(displacement_qnm_operator), intent(in), target, optional :: shared_operator
-    type(displacement_qnm_stencil), intent(inout), target, optional :: stencil
     type(displacement_projection), intent(in), target, optional :: projection
     integer, intent(out), optional :: factorizations
     type(stationary_point) :: point
@@ -674,13 +670,12 @@ contains
     complex(wp), allocatable :: vector(:), rhs(:,:), projection_matrix(:,:)
     complex(wp), allocatable :: solutions_dlambda(:,:), solutions_dlambda2(:,:), projection_dlambda(:,:), &
       projection_dlambda2(:,:), dS(:,:), d2S(:,:)
-    real(wp), allocatable :: matrix(:,:)
+    real(wp), allocatable :: matrix(:,:), row_scale(:)
     type(displacement_projection), target :: local_projection
     type(displacement_projection), pointer :: projection_cache
-    type(displacement_qnm_stencil), target :: local_work
-    type(displacement_qnm_stencil), pointer :: work
     type(block_row), pointer :: operator_terms(:,:)
-    type(block_row), allocatable :: operator_dlambda(:)
+    type(block_row), allocatable :: rows(:), operator_dlambda(:)
+    type(block_sample_factor) :: factor
     integer, allocatable, target :: local_first(:)
     integer, pointer :: block_first(:)
     complex(wp) :: lambda, phase_lambda, frame(6,4,4,10), h(4,4), chi
@@ -749,8 +744,6 @@ contains
       solutions = 0._wp
     end if
     if (.not. drop_metric) then
-      work => local_work
-      if (present(stencil)) work => stencil
       ! Matter block (per omega unless the coefficient form holds it) and right-hand sides (displacement part over
       ! chi, lambda through v^A = lambda xi^A).
       if (.not. coefficient_path) then
@@ -770,33 +763,26 @@ contains
         call qnm_radial_blocks(n_s, n_mu, setup%powers, local_first)
         block_first => local_first
       end if
-      if (coefficient_path .and. (with_derivative .or. .not. allocated(work%rows))) then
+      if (coefficient_path) then
         if (present(shared_operator)) then
           operator_terms => shared_operator%terms
         else
           operator_terms => setup%operator_terms
         end if
+        call quadratic_block_value(operator_terms, lambda, rows)
+        call block_row_scale(rows, block_first, row_scale, finite)
+        status = NEUTRAL_BAD_INPUT
+        if (.not. finite) return
+      else
+        mixed_nodes = .false.
+        call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, &
+          status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=rows, &
+          mixed_nodes=mixed_nodes)
+        if (status /= NEUTRAL_OK) return
+        deallocate(matter)
       end if
-      if (.not. allocated(work%rows)) then
-        if (coefficient_path) then
-          call quadratic_block_value(operator_terms, lambda, work%rows)
-          call block_row_scale(work%rows, block_first, work%row_scale, finite)
-          status = NEUTRAL_BAD_INPUT
-          if (.not. finite) then
-            deallocate(work%rows)
-            return
-          end if
-        else
-          mixed_nodes = .false.
-          call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, work%row_scale, band, &
-            status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=work%rows, &
-            mixed_nodes=mixed_nodes)
-          if (status /= NEUTRAL_OK) return
-          deallocate(matter)
-        end if
-      end if
-      call solve_block_system(work%rows, block_first, work%row_scale, rhs, residual, status, n_factorizations, &
-        local_rcond, skip_rcond=skip_rcond, sample_factor=work%factor, skip_residual=skip_residual)
+      call solve_block_system(rows, block_first, row_scale, rhs, residual, status, n_factorizations, &
+        local_rcond, skip_rcond=skip_rcond, sample_factor=factor, skip_residual=skip_residual)
       if (present(factorizations)) factorizations = n_factorizations
       if (present(rcond)) rcond = local_rcond
       if (present(band_residual)) band_residual = residual
@@ -808,8 +794,8 @@ contains
         allocate(solutions_dlambda(n,nt))
         call apply_displacement_grid_phase(setup, projection_cache, lambda, solutions_dlambda, derivative_order=1)
         call subtract_block_product(operator_dlambda, block_first, solutions, solutions_dlambda, one)
-        call solve_block_system(work%rows, block_first, work%row_scale, solutions_dlambda, residual, status, &
-          n_factorizations, skip_rcond=.true., sample_factor=work%factor, skip_residual=.true.)
+        call solve_block_system(rows, block_first, row_scale, solutions_dlambda, residual, status, &
+          n_factorizations, skip_rcond=.true., sample_factor=factor, skip_residual=.true.)
         if (present(factorizations)) factorizations = factorizations+n_factorizations
         if (status /= NEUTRAL_OK) return
         if (with_second) then
@@ -817,14 +803,14 @@ contains
           call apply_displacement_grid_phase(setup, projection_cache, lambda, solutions_dlambda2, derivative_order=2)
           call subtract_block_product(operator_dlambda, block_first, solutions_dlambda, solutions_dlambda2, two)
           call subtract_block_product(operator_terms(:,2), block_first, solutions, solutions_dlambda2, two)
-          call solve_block_system(work%rows, block_first, work%row_scale, solutions_dlambda2, residual, status, &
-            n_factorizations, skip_rcond=.true., sample_factor=work%factor, skip_residual=.true.)
+          call solve_block_system(rows, block_first, row_scale, solutions_dlambda2, residual, status, &
+            n_factorizations, skip_rcond=.true., sample_factor=factor, skip_residual=.true.)
           if (present(factorizations)) factorizations = factorizations+n_factorizations
           if (status /= NEUTRAL_OK) return
         end if
         deallocate(operator_dlambda)
       end if
-      if (.not. present(stencil)) deallocate(work%rows)
+      deallocate(rows)
       if (.not. affine) then
         allocate(u_values(n_s,n_mu,10,nt))
         u_values = 0._wp
@@ -1288,7 +1274,6 @@ contains
       if (.not. valid) return
       if (reset) then
         if (allocated(state%floor_trials)) deallocate(state%floor_trials)
-        if (allocated(state%stencil)) deallocate(state%stencil)
         if (allocated(state%operator)) deallocate(state%operator)
         if (allocated(state%selected%setup)) deallocate(state%selected%setup)
         if (allocated(state%selected%ray_basis)) deallocate(state%selected%ray_basis)
@@ -1301,7 +1286,6 @@ contains
         if (slot > size(state%floor_trials)) return
         trial => state%floor_trials(slot)
       else if (present(trial_slot)) then
-        if (allocated(state%stencil)) deallocate(state%stencil)
         if (.not. allocated(state%floor_trials)) return
         if (slot == 0) then
           deallocate(state%floor_trials, state%operator)
@@ -1355,40 +1339,21 @@ contains
     integer, intent(in), optional :: trial_slot
     integer, intent(out), optional :: factorizations
     real(wp), intent(out), optional :: margin, rcond
-    integer :: slot
 
     status = NEUTRAL_BAD_INPUT
     value = (0._wp, 0._wp)
     if (present(factorizations)) factorizations = 0
     if (present(margin)) margin = huge(1._wp)
     if (present(rcond)) rcond = -1._wp
-    call survey_trial_request(trial_slot, slot)
     select type(state)
     type is(displacement_qnm_survey_state)
       if (.not. allocated(state%operator)) return
       if (state%operator%status /= NEUTRAL_OK) return
-      if (slot > 0) then
-        if (.not. allocated(state%floor_trials)) return
-        if (slot > size(state%floor_trials)) return
-        if (.not. allocated(state%floor_trials(slot)%setup)) return
-        if (.not. allocated(state%floor_trials(slot)%projection)) return
-        if (allocated(state%stencil)) then
-          if (state%stencil%omega /= omega) deallocate(state%stencil)
-        end if
-        if (.not. allocated(state%stencil)) then
-          allocate(state%stencil)
-          state%stencil%omega = omega
-        end if
-        call evaluate_displacement_qnm(state%floor_trials(slot)%setup, omega, value, status, pencil=pencil, &
-          skip_rcond=skip_rcond, shared_operator=state%operator, stencil=state%stencil, factorizations=factorizations, &
-          skip_residual=.true., projection=state%floor_trials(slot)%projection, rcond=rcond)
-      else
-        if (.not. allocated(state%selected%setup)) return
-        if (.not. allocated(state%selected%projection)) return
-        call evaluate_displacement_qnm(state%selected%setup, omega, value, status, pencil=pencil, &
-          skip_rcond=skip_rcond, shared_operator=state%operator, factorizations=factorizations, skip_residual=.true., &
-          projection=state%selected%projection, rcond=rcond)
-      end if
+      if (.not. allocated(state%selected%setup)) return
+      if (.not. allocated(state%selected%projection)) return
+      call evaluate_displacement_qnm(state%selected%setup, omega, value, status, pencil=pencil, &
+        skip_rcond=skip_rcond, shared_operator=state%operator, factorizations=factorizations, skip_residual=.true., &
+        projection=state%selected%projection, rcond=rcond)
     end select
   end subroutine evaluate_survey_trial
 

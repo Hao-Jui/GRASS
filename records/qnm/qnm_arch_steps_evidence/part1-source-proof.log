@@ -1,0 +1,45 @@
+$ rg -n -w "helicity_field_jets|metric_jets_from_units|classify_qnm_root" -g "*.f90"
+records/qnm/il_algorithm_evidence/il_bench_mod.f90:11:  use qnm_mode_mod, only: smallest_qnm_eigenvalue, helicity_field_jets, metric_jets_from_units
+records/qnm/il_algorithm_evidence/il_bench_mod.f90:145:      call helicity_field_jets(setup%grid, setup%powers, solutions(:,jj), field)
+records/qnm/il_algorithm_evidence/il_bench_mod.f90:171:          jets = chi*metric_jets_from_units(unit_jets, u_point)
+src/qnm/potential/potential_qnm_mod.f90:17:    quadratic_block_value, outgoing_phase, outgoing_phase_argument, helicity_field_jets, metric_jets_from_units, classify_qnm_root
+src/qnm/potential/potential_qnm_mod.f90:1120:          call helicity_field_jets(setup%grid, setup%powers, metric_columns(:,jj), field, first_order_only=.true.)
+src/qnm/potential/potential_qnm_mod.f90:1160:              jets = chi*metric_jets_from_units(unit_jets, u_point)
+src/qnm/potential/potential_qnm_mod.f90:1830:        call helicity_field_jets(setup%grid, setup%powers, solutions(:,jj), field, first_order_only=.not. with_derivative, &
+src/qnm/potential/potential_qnm_mod.f90:1849:          call helicity_field_jets(setup%grid, setup%powers, dsolution(:,jj), field, first_order_only=.not. with_second, &
+src/qnm/potential/potential_qnm_mod.f90:1868:          call helicity_field_jets(setup%grid, setup%powers, d2solution(:,jj), field, first_order_only=.true., &
+src/qnm/potential/potential_qnm_mod.f90:2218:      call classify_qnm_root(setup%grid, setup%powers, ii*result%omega, setup%m_mode, setup%mass, result%metric, &
+src/qnm/qnm_tensor_grid_mod.f90:16:    helicity_field_jets, metric_jets_from_units, classify_qnm_root
+src/qnm/qnm_tensor_grid_mod.f90:682:  subroutine helicity_field_jets(grid, powers, solution, jets, first_order_only, radial_reach)
+src/qnm/qnm_tensor_grid_mod.f90:711:  end subroutine helicity_field_jets
+src/qnm/qnm_tensor_grid_mod.f90:714:  pure function metric_jets_from_units(unit_jets, u_jets) result(jets)
+src/qnm/qnm_tensor_grid_mod.f90:725:  end function metric_jets_from_units
+src/qnm/qnm_tensor_grid_mod.f90:731:  subroutine classify_qnm_root(grid, powers, lambda, m_mode, mass, solution, lorenz_ratio, tt_ratio, status, &
+src/qnm/qnm_tensor_grid_mod.f90:755:    call helicity_field_jets(grid, powers, solution, u_jets)
+src/qnm/qnm_tensor_grid_mod.f90:764:        jets = metric_jets_from_units(unit_jets, u_jets(:,i,j,:))
+src/qnm/qnm_tensor_grid_mod.f90:816:  end subroutine classify_qnm_root
+src/qnm/quasiradial/displacement_qnm_mod.f90:24:    assemble_qnm_field_band, block_row_scale, quadratic_block_terms, quadratic_block_value, classify_qnm_root
+src/qnm/quasiradial/displacement_qnm_mod.f90:1239:    call classify_qnm_root(setup%grid, setup%powers, ii*result%omega, 0, setup%mass, result%metric, &
+tests/qnm/test_qnm_tensor_grid.f90:12:    HELICITY_Z_INDICES, classify_qnm_root
+tests/qnm/test_qnm_tensor_grid.f90:128:    call classify_qnm_root(grid, powers, ii*omega_main, 2, 0._wp, solution, lorenz(1), tt, status(1))
+tests/qnm/test_qnm_tensor_grid.f90:129:    call classify_qnm_root(grid, powers, ii*omega_overflow, 2, 0._wp, solution, lorenz(2), tt, status(2))
+$ rg -n -F il_bench_mod.f90 "$scratch/build/compile_commands.json"
+No match (exit 1)
+$ sed -n 2709,2846p <(git show b78db87:src/qnm/qnm_mode_mod.f90) | shasum -a 256
+bc6e544174d63565ec8874efcc8baef04e72600ed644c5ce22617a9abef94c07  -
+$ sed -n 679,816p src/qnm/qnm_tensor_grid_mod.f90 | shasum -a 256
+bc6e544174d63565ec8874efcc8baef04e72600ed644c5ce22617a9abef94c07  -
+$ rg -n "^ *use " src/qnm/{qnm_mode_mod,qnm_tensor_grid_mod}.f90
+src/qnm/qnm_tensor_grid_mod.f90:3:  use precision_mod, only: wp
+src/qnm/qnm_tensor_grid_mod.f90:4:  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE
+src/qnm/qnm_tensor_grid_mod.f90:5:  use toolkit_mod, only: max_or_nan
+src/qnm/qnm_tensor_grid_mod.f90:6:  use stationary_metric_mod, only: stationary_point, prepare_point_geometry
+src/qnm/qnm_tensor_grid_mod.f90:7:  use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, block_row, field_jets
+src/qnm/qnm_tensor_grid_mod.f90:8:  use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows, PAIR_FIRST, PAIR_SECOND
+src/qnm/qnm_tensor_grid_mod.f90:36:    use para_mod, only: r_e
+src/qnm/qnm_mode_mod.f90:4:  use precision_mod, only: wp
+src/qnm/qnm_mode_mod.f90:5:  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE, NEUTRAL_BRANCH_LOST, &
+src/qnm/qnm_mode_mod.f90:7:  use lapack_interfaces_mod, only: dgesvd, zggev, zgesvd, zgeev, zgetrf, zgetrs
+src/qnm/qnm_mode_mod.f90:8:  use cheb_mod, only: cheb_coeffs_dct1
+src/qnm/qnm_mode_mod.f90:9:  use spectral_hub_mod, only: chebyshev_lobatto_points
+src/qnm/qnm_mode_mod.f90:10:  use toolkit_mod, only: max_or_nan

@@ -1,0 +1,159 @@
+Part 1 source before editing Part 2.
+6b24a1cb7535d3ccdb40d4e071a2e43e2ad9ae7f
++zsh:5> rg -n -w 'measure_survey_floor|displacement_qnm_stencil|certification_derivative' src tests -g '*.f90'
+src/qnm/qnm_mode_mod.f90:1286:        call measure_survey_floor(survey, omega, floor)
+src/qnm/qnm_mode_mod.f90:2141:  subroutine measure_survey_floor(context, omega, floor, admitted)
+src/qnm/qnm_mode_mod.f90:2189:  end subroutine measure_survey_floor
+src/qnm/quasiradial/displacement_qnm_mod.f90:69:  type displacement_qnm_stencil
+src/qnm/quasiradial/displacement_qnm_mod.f90:74:  end type displacement_qnm_stencil
+src/qnm/quasiradial/displacement_qnm_mod.f90:95:    type(displacement_qnm_stencil), allocatable, private :: stencil
+src/qnm/quasiradial/displacement_qnm_mod.f90:674:    type(displacement_qnm_stencil), intent(inout), target, optional :: stencil
+src/qnm/quasiradial/displacement_qnm_mod.f90:685:    type(displacement_qnm_stencil), target :: local_work
+src/qnm/quasiradial/displacement_qnm_mod.f90:686:    type(displacement_qnm_stencil), pointer :: work
++zsh:6> rg -n 'present\(admitted\)|context%evaluate\(|survey%evaluate\(|context%evaluate =>|call prepare\(.*trial_slot' src/qnm/qnm_mode_mod.f90
+797:        call survey%evaluate(survey%closure, omega, value, pencil, sample_status, skip_rcond, &
+1858:      call prepare(state, trial_sets(:,k), gram, condition, trial_status, trial_slot=k, trial_count=candidates)
+1944:    context%evaluate => evaluate
+1958:      call prepare(state, result%selected_set, gram, condition, trial_status, trial_slot=0)
+1962:    call prepare(state, result%selected_set, gram, condition, result%status, trial_slot=selected)
+2158:    if (present(admitted)) active = admitted
+2167:        if (present(admitted)) slot = trial
+2169:        call context%evaluate(context%closure, x, stencil_values(k,trial), pencil, status, skip_rcond=.true., &
++zsh:7> rg -n 'state%stencil|stencil=|present\(stencil\)|work%(rows|row_scale|factor)' src/qnm/quasiradial/displacement_qnm_mod.f90
+758:      if (present(stencil)) work => stencil
+778:      if (coefficient_path .and. (with_derivative .or. .not. allocated(work%rows))) then
+785:      if (.not. allocated(work%rows)) then
+787:          call quadratic_block_value(operator_terms, lambda, work%rows)
+788:          call block_row_scale(work%rows, block_first, work%row_scale, finite)
+791:            deallocate(work%rows)
+796:          call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, work%row_scale, band, &
+797:            status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=work%rows, &
+803:      call solve_block_system(work%rows, block_first, work%row_scale, rhs, residual, status, n_factorizations, &
+804:        local_rcond, skip_rcond=skip_rcond, sample_factor=work%factor, skip_residual=skip_residual)
+816:        call solve_block_system(work%rows, block_first, work%row_scale, solutions_dlambda, residual, status, &
+817:          n_factorizations, skip_rcond=.true., sample_factor=work%factor, skip_residual=.true.)
+825:          call solve_block_system(work%rows, block_first, work%row_scale, solutions_dlambda2, residual, status, &
+826:            n_factorizations, skip_rcond=.true., sample_factor=work%factor, skip_residual=.true.)
+832:      if (.not. present(stencil)) deallocate(work%rows)
+1296:        if (allocated(state%stencil)) deallocate(state%stencil)
+1309:        if (allocated(state%stencil)) deallocate(state%stencil)
+1380:        if (allocated(state%stencil)) then
+1381:          if (state%stencil%omega /= omega) deallocate(state%stencil)
+1383:        if (.not. allocated(state%stencil)) then
+1384:          allocate(state%stencil)
+1385:          state%stencil%omega = omega
+1388:          skip_rcond=skip_rcond, shared_operator=state%operator, stencil=state%stencil, factorizations=factorizations, &
++zsh:8> rg -n -w 'evaluate_survey_trial|evaluate_potential_survey_trial|evaluate_displacement_qnm' src tests records/qnm/il_block_lu_impl_evidence -g '*.f90'
+records/qnm/il_block_lu_impl_evidence/displacement_survey.f90:19:  use displacement_qnm_mod, only: displacement_qnm_survey_state, prepare_survey_trial, evaluate_survey_trial, &
+records/qnm/il_block_lu_impl_evidence/displacement_survey.f90:59:  call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, Omega_e > 0._wp, &
+tests/qnm/test_displacement_qnm.f90:19:    evaluate_displacement_qnm, solve_displacement_qnm
+tests/qnm/test_displacement_qnm.f90:154:      call evaluate_displacement_qnm(setup, cmplx(grid_omega(k), 0._wp, wp), value, status, cowling=.true.)
+tests/qnm/test_displacement_qnm.f90:159:    call evaluate_displacement_qnm(setup, cmplx(grid_omega(best), 0._wp, wp), value, status, &
+tests/qnm/test_displacement_qnm.f90:174:    call evaluate_displacement_qnm(setup, omega_cowling, value, status, cowling=.true.)
+tests/qnm/test_displacement_qnm.f90:237:      call evaluate_displacement_qnm(setup, cmplx(omegas(k), 0._wp, wp), value, status)
+tests/qnm/test_displacement_qnm.f90:273:      call evaluate_displacement_qnm(setup, omegas(k), value(k), status(k), cowling=.true.)
+tests/qnm/test_displacement_qnm.f90:291:    call evaluate_displacement_qnm(polynomial, omega, value, status(1), pencil=a)
+tests/qnm/test_displacement_qnm.f90:292:    call evaluate_displacement_qnm(pointwise, omega, value, status(2), pencil=b)
+tests/qnm/test_displacement_qnm.f90:311:      call evaluate_displacement_qnm(setup, omega_radial, value, status)
+tests/qnm/test_displacement_qnm.f90:325:    call evaluate_displacement_qnm(setup, (0._wp, 0._wp), value, status)
+tests/qnm/test_displacement_qnm.f90:327:    call evaluate_displacement_qnm(setup, cmplx(nan, 0._wp, wp), value, status)
+tests/qnm/test_displacement_qnm.f90:331:    call evaluate_displacement_qnm(setup, (1.e160_wp, 0._wp), value, status)
+tests/qnm/test_displacement_qnm.f90:336:    call evaluate_displacement_qnm(refused, omega_radial, value, status)
+tests/qnm/test_displacement_qnm.f90:341:    call evaluate_displacement_qnm(refused, omega_radial, value, status)
+tests/qnm/test_displacement_qnm.f90:346:    call evaluate_displacement_qnm(refused, omega_radial, value, status)
+tests/qnm/test_displacement_qnm.f90:349:    call evaluate_displacement_qnm(refused, omega_radial, value, status)
+tests/qnm/test_m0_rotating_qnm.f90:19:    evaluate_displacement_qnm, solve_displacement_qnm, displacement_point, displacement_grid_point
+tests/qnm/test_m0_rotating_qnm.f90:213:    call evaluate_displacement_qnm(planted, omega_rotating, value, status, cowling=.true., coefficients=coefficients)
+tests/qnm/test_m0_rotating_qnm.f90:230:    call evaluate_displacement_qnm(planted, omega_rotating, value, status, cowling=.true., local_rows=rows)
+tests/qnm/test_m0_rotating_qnm.f90:244:    call evaluate_displacement_qnm(setup, (0._wp, 0._wp), value, status)
+tests/qnm/test_m0_rotating_qnm.f90:249:    call evaluate_displacement_qnm(refused, omega_rotating, value, status)
+tests/qnm/test_m0_rotating_qnm.f90:254:    call evaluate_displacement_qnm(refused, omega_rotating, value, status)
+tests/qnm/test_m0_rotating_qnm.f90:260:    call evaluate_displacement_qnm(refused, omega_rotating, value, status)
+tests/qnm/test_m0_rotating_qnm.f90:263:    call evaluate_displacement_qnm(refused, omega_rotating, value, status)
+tests/qnm/test_m0_rotating_qnm.f90:269:    call evaluate_displacement_qnm(refused, omega_rotating, value, status)
+tests/qnm/test_qnm_band_survey.f90:16:  use displacement_qnm_mod, only: displacement_qnm_survey_state, prepare_survey_trial, evaluate_survey_trial, &
+tests/qnm/test_qnm_band_survey.f90:18:    evaluate_displacement_qnm, &
+tests/qnm/test_qnm_band_survey.f90:88:  call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, &
+tests/qnm/test_qnm_band_survey.f90:116:  call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, &
+tests/qnm/test_qnm_band_survey.f90:121:  call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, &
+tests/qnm/test_qnm_band_survey.f90:127:  call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, &
+tests/qnm/test_qnm_band_survey.f90:146:  call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, &
+tests/qnm/test_qnm_band_survey.f90:396:      call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, .false., &
+tests/qnm/test_qnm_band_survey.f90:464:    call evaluate_displacement_qnm(pointwise, omega, value, pointwise_status, pencil=pointwise_pencil)
+tests/qnm/test_qnm_band_survey.f90:465:    call evaluate_survey_trial(state, omega, value, affine_pencil, affine_status)
+src/qnm/potential/potential_qnm_mod.f90:147:    call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
+src/qnm/potential/potential_qnm_mod.f90:213:      call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
+src/qnm/potential/potential_qnm_mod.f90:452:  subroutine evaluate_potential_survey_trial(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations, &
+src/qnm/potential/potential_qnm_mod.f90:505:  end subroutine evaluate_potential_survey_trial
+src/qnm/quasiradial/displacement_qnm_mod.f90:32:  public :: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, evaluate_displacement_qnm, &
+src/qnm/quasiradial/displacement_qnm_mod.f90:34:  public :: displacement_qnm_survey_state, prepare_survey_trial, evaluate_survey_trial, evaluate_displacement_survey_split, &
+src/qnm/quasiradial/displacement_qnm_mod.f90:160:    call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, rotating, &
+src/qnm/quasiradial/displacement_qnm_mod.f90:658:  subroutine evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, coefficients, metric, &
+src/qnm/quasiradial/displacement_qnm_mod.f90:1121:  end subroutine evaluate_displacement_qnm
+src/qnm/quasiradial/displacement_qnm_mod.f90:1251:      call evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, &
+src/qnm/quasiradial/displacement_qnm_mod.f90:1265:      call evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, &
+src/qnm/quasiradial/displacement_qnm_mod.f90:1353:  subroutine evaluate_survey_trial(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations, margin, rcond)
+src/qnm/quasiradial/displacement_qnm_mod.f90:1387:        call evaluate_displacement_qnm(state%floor_trials(slot)%setup, omega, value, status, pencil=pencil, &
+src/qnm/quasiradial/displacement_qnm_mod.f90:1393:        call evaluate_displacement_qnm(state%selected%setup, omega, value, status, pencil=pencil, &
+src/qnm/quasiradial/displacement_qnm_mod.f90:1398:  end subroutine evaluate_survey_trial
+src/qnm/quasiradial/displacement_qnm_mod.f90:1427:          call evaluate_displacement_qnm(trial%setup, omega, unused, status, pencil=pencil, &
+src/qnm/quasiradial/displacement_qnm_mod.f90:1434:          call evaluate_displacement_qnm(trial%setup, omega, unused, status, cowling=.true., pencil=exact, &
++zsh:9> rg -n '%cache|entry%(pencil|derivatives|exact_jet)' src/qnm/qnm_mode_mod.f90
+755:      do k = 1, survey%cached
+757:          if (abs(survey%cache(k)%omega-omega) > survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega))) cycle
+759:          if (.not. survey%cache(k)%condition_checked .or. survey%cache(k)%omega /= omega) cycle
+761:        if (train_hermite .and. .not. survey%cache(k)%training) cycle
+762:        value = survey%cache(k)%value
+763:        pencil = survey%cache(k)%pencil
+764:        if (present(exact_step)) exact_step = survey%cache(k)%exact_step
+811:      if (survey%cached == size(survey%cache)) then
+812:        allocate(grown(2*size(survey%cache)))
+813:        grown(:survey%cached) = survey%cache
+814:        call move_alloc(grown, survey%cache)
+816:      survey%cached = survey%cached+1
+817:      if (present(sample_slot)) sample_slot = survey%cached
+821:      associate(entry => survey%cache(survey%cached))
+822:        entry%omega = omega; entry%value = value; entry%pencil = pencil
+828:        if (allocated(entry%derivatives)) deallocate(entry%derivatives)
+829:        if (allocated(entry%exact_jet)) deallocate(entry%exact_jet)
+832:            entry%derivatives = reshape([first, second], [nt,nt,2])
+834:            entry%derivatives = reshape(first, [nt,nt,1])
+837:        if (allocated(exact)) entry%exact_jet = reshape([exact, exact_first, exact_second], [nt,nt,3])
+1197:          if (slot > 0) certificate = survey%cache(slot)%certificate
+1258:            associate(entry => survey%cache(slot))
+1259:              if (.not. allocated(entry%derivatives)) exit
+1260:              if (size(entry%derivatives,3) /= 2) exit
+1261:              jet(:,:,0) = entry%pencil
+1262:              jet(:,:,1) = entry%derivatives(:,:,1)
+1263:              jet(:,:,2) = 0.5_wp*entry%derivatives(:,:,2)
+1443:          if (any(abs(survey%cache(:survey%cached)%omega-omega) <= 1.e-12_wp*abs(info%half))) &
+1491:      cached = survey%cached
+1492:      has_exact = allocated(survey%cache(1)%exact_jet)
+1498:        associate(entry => survey%cache(k))
+1503:          if (allocated(entry%exact_jet) .neqv. has_exact) return
+1506:          jet(:,:,1) = entry%pencil
+1507:          jet(:,:,2:) = entry%derivatives
+1509:          if (has_exact) exact = entry%exact_jet
+1666:              near = survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(node))
+1712:              near = survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega_x(j)))
+1768:                  near = survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega_x(j)))
+1919:        settings%locality_fraction, settings%window_ellipse, settings%duplicate_tolerance, settings%cache_ulps, &
+1932:        settings%duplicate_tolerance < 0._wp .or. settings%cache_ulps < 0._wp .or. settings%tail_limit < 0._wp) return
+1977:    allocate(context%cache(settings%degrees(2)+1), context%floor_attempts(0), context%taylor_attempts(0))
+1994:          if (.not. context%keep_training_pencils) context%cached = 0
+2034:        context%cached = 0
+2117:        do slot = 1, context%cached
+2118:          associate(entry => context%cache(slot), cols => truncation_columns)
+2120:            if (.not. allocated(entry%derivatives)) cycle
+2122:            smaller = entry%pencil(cols,cols)+dl*entry%derivatives(cols,cols,1)
+2123:            derivative = entry%derivatives(cols,cols,1)
+2124:            if (size(entry%derivatives,3) == 2) then
+2125:              smaller = smaller+(0.5_wp*dl**2)*entry%derivatives(cols,cols,2)
+2126:              derivative = derivative+dl*entry%derivatives(cols,cols,2)
+$ rg -n "%cached = 0|present\(trial_slot\)" src/qnm/qnm_mode_mod.f90 tests/qnm/test_qnm_band_survey.f90
+tests/qnm/test_qnm_band_survey.f90:510:    if (probe == 6 .and. present(trial_slot)) then
+tests/qnm/test_qnm_band_survey.f90:549:      if (present(trial_slot) .and. abs(value) < 1.e-12_wp) value = value+6.e-10_wp
+src/qnm/qnm_mode_mod.f90:252:    if (present(trial_slot)) slot = trial_slot
+src/qnm/qnm_mode_mod.f90:253:    if (present(reset)) reset = .not. present(trial_slot)
+src/qnm/qnm_mode_mod.f90:1994:          if (.not. context%keep_training_pencils) context%cached = 0
+src/qnm/qnm_mode_mod.f90:2034:        context%cached = 0

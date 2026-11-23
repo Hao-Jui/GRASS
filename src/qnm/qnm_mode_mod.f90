@@ -1,5 +1,5 @@
 module qnm_mode_mod
-  ! Shared eigen-driver of the QNM closures: projected pencil eigenvalue, Muller root, gauge diagnostics.
+  ! Projected pencil eigenvalues, root finding and survey certification for the QNM closures.
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE, NEUTRAL_BRANCH_LOST, &
@@ -8,14 +8,10 @@ module qnm_mode_mod
   use cheb_mod, only: cheb_coeffs_dct1
   use spectral_hub_mod, only: chebyshev_lobatto_points
   use toolkit_mod, only: max_or_nan
-  use stationary_metric_mod, only: stationary_point, prepare_point_geometry
-  use perturbation_grid_mod, only: angular_derivative_matrices, field_jets
-  use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
-  use qnm_tensor_grid_mod, only: qnm_grid, qnm_node_block, qnm_unknown_index, outgoing_factor
   implicit none
   private
-  public :: smallest_qnm_eigenvalue, muller_qnm_step, muller_qnm_root, newton_qnm_root, helicity_field_jets, &
-    metric_jets_from_units, classify_qnm_root, sampled_qnm_roots, sampled_qnm_report, polynomial_matrix_value, &
+  public :: smallest_qnm_eigenvalue, muller_qnm_step, muller_qnm_root, newton_qnm_root, &
+    sampled_qnm_roots, sampled_qnm_report, polynomial_matrix_value, &
     barycentric_spectrum
   public :: survey_qnm_band, qnm_survey_settings, qnm_survey_result, qnm_survey_floor_attempt, select_qnm_trial_set
   public :: survey_result_modes
@@ -154,8 +150,9 @@ module qnm_mode_mod
   type qnm_survey_sample
     complex(wp) :: omega, value
     complex(wp) :: exact_step = (0._wp, 0._wp)
-    complex(wp), allocatable :: pencil(:,:)
-    complex(wp), allocatable :: derivatives(:,:,:), exact_jet(:,:,:)
+    ! Full pencil and raw lambda derivatives in planes 0 through jet_order.
+    complex(wp), allocatable :: jet(:,:,:), exact_jet(:,:,:)
+    integer :: jet_order
     type(qnm_root_certificate) :: certificate
     logical :: condition_checked, training
   end type qnm_survey_sample
@@ -764,7 +761,7 @@ contains
         end if
         if (train_hermite .and. .not. survey%cache(k)%training) cycle
         value = survey%cache(k)%value
-        pencil = survey%cache(k)%pencil
+        pencil = survey%cache(k)%jet(:,:,0)
         if (present(exact_step)) exact_step = survey%cache(k)%exact_step
         if (present(sample_slot)) sample_slot = k
         sample_status = NEUTRAL_OK
@@ -823,19 +820,23 @@ contains
       evaluation%status = sample_status
       evaluation%factorizations = factorizations
       associate(entry => survey%cache(survey%cached))
-        entry%omega = omega; entry%value = value; entry%pencil = pencil
+        entry%omega = omega; entry%value = value
+        if (.not. allocated(entry%jet)) allocate(entry%jet(nt,nt,0:2))
+        entry%jet(:,:,0) = pencil
+        entry%jet(:,:,1:2) = (0._wp, 0._wp)
+        entry%jet_order = 0
         entry%condition_checked = .not. skip_rcond
         entry%certificate = evaluation
         entry%training = train_hermite
         entry%exact_step = (0._wp, 0._wp)
         if (present(exact_step)) entry%exact_step = exact_step
-        if (allocated(entry%derivatives)) deallocate(entry%derivatives)
         if (allocated(entry%exact_jet)) deallocate(entry%exact_jet)
         if (valid_pencil(first)) then
+          entry%jet(:,:,1) = first
+          entry%jet_order = 1
           if (valid_pencil(second)) then
-            entry%derivatives = reshape([first, second], [nt,nt,2])
-          else
-            entry%derivatives = reshape(first, [nt,nt,1])
+            entry%jet(:,:,2) = second
+            entry%jet_order = 2
           end if
         end if
         if (allocated(exact)) entry%exact_jet = reshape([exact, exact_first, exact_second], [nt,nt,3])
@@ -1178,7 +1179,7 @@ contains
       complex(wp), allocatable :: pencil(:,:)
       complex(wp) :: mu, plus, minus, step, start, next, exact_step, candidate, dl, slope, corrected
       complex(wp) :: jet(nt,nt,0:2)
-      real(wp) :: least, isolation, floor(1), trial_estimate
+      real(wp) :: least, isolation, floor, trial_estimate
       integer :: k, rises, st, attempt, probe, slot, factorizations
       logical :: tried_taylor
       type(qnm_survey_floor_attempt) :: measurement
@@ -1260,11 +1261,10 @@ contains
             if (abs(next-start) > locality*merge(window_half, abs(info%half), info%rational)) return
             if (slot == 0 .or. k == cert_calls .or. attempt /= 1) exit
             associate(entry => survey%cache(slot))
-              if (.not. allocated(entry%derivatives)) exit
-              if (size(entry%derivatives,3) /= 2) exit
-              jet(:,:,0) = entry%pencil
-              jet(:,:,1) = entry%derivatives(:,:,1)
-              jet(:,:,2) = 0.5_wp*entry%derivatives(:,:,2)
+              if (entry%jet_order /= 2) exit
+              jet(:,:,0) = entry%jet(:,:,0)
+              jet(:,:,1) = entry%jet(:,:,1)
+              jet(:,:,2) = 0.5_wp*entry%jet(:,:,2)
             end associate
             tried_taylor = .true.
             prediction = qnm_taylor_attempt(omega, step)
@@ -1290,8 +1290,8 @@ contains
         call measure_survey_floor(survey, omega, floor)
         measurement%omega = omega
         measurement%ray = int(aimag(survey%direction))
-        measurement%measured = ieee_is_finite(floor(1)) .and. floor(1) >= 0._wp
-        measurement%value = merge(floor(1), 0._wp, measurement%measured)
+        measurement%measured = ieee_is_finite(floor) .and. floor >= 0._wp
+        measurement%value = merge(floor, 0._wp, measurement%measured)
         survey%floor_attempts = [survey%floor_attempts, measurement]
         if (.not. measurement%measured) return
         cert_tolerance = max(stop_tolerance, survey%settings%floor_factor*measurement%value)
@@ -1507,8 +1507,7 @@ contains
           if (allocated(entry%exact_jet) .neqv. has_exact) return
           count = count+1
           nodes(count) = coordinate
-          jet(:,:,1) = entry%pencil
-          jet(:,:,2:) = entry%derivatives
+          jet = entry%jet
           exact = 0._wp
           if (has_exact) exact = entry%exact_jet
           do j = 1, nt
@@ -2121,13 +2120,13 @@ contains
         do slot = 1, context%cached
           associate(entry => context%cache(slot), cols => truncation_columns)
             if (.not. entry%condition_checked .or. entry%omega /= certificates(root)%omega) cycle
-            if (.not. allocated(entry%derivatives)) cycle
+            if (entry%jet_order == 0) cycle
             dl = ii*(roots(root)-entry%omega)
-            smaller = entry%pencil(cols,cols)+dl*entry%derivatives(cols,cols,1)
-            derivative = entry%derivatives(cols,cols,1)
-            if (size(entry%derivatives,3) == 2) then
-              smaller = smaller+(0.5_wp*dl**2)*entry%derivatives(cols,cols,2)
-              derivative = derivative+dl*entry%derivatives(cols,cols,2)
+            smaller = entry%jet(cols,cols,0)+dl*entry%jet(cols,cols,1)
+            derivative = entry%jet(cols,cols,1)
+            if (entry%jet_order == 2) then
+              smaller = smaller+(0.5_wp*dl**2)*entry%jet(cols,cols,2)
+              derivative = derivative+dl*entry%jet(cols,cols,2)
             end if
             if (.not. allocated(smaller_vector)) allocate(smaller_vector(size(cols)))
             call smallest_qnm_eigenvalue(smaller, gram(cols,cols), value, smaller_vector, isolation, status, &
@@ -2141,55 +2140,41 @@ contains
     end subroutine append_roots
   end subroutine survey_qnm_band
 
-  ! The A1 stencil uses the scatter of the true (unscaled) smallest eigenvalue about its affine fit.
-  subroutine measure_survey_floor(context, omega, floor, admitted)
+  ! The floor stencil uses the scatter of the true (unscaled) smallest eigenvalue about its affine fit.
+  subroutine measure_survey_floor(context, omega, floor)
     type(qnm_survey_context), intent(inout) :: context
     complex(wp), intent(in) :: omega
-    real(wp), intent(out) :: floor(:)
-    logical, intent(in), optional :: admitted(:)
-    complex(wp), allocatable :: pencil(:,:), stencil_values(:,:)
+    real(wp), intent(out) :: floor
+    complex(wp), allocatable :: pencil(:,:), stencil_values(:)
     real(wp), allocatable :: offsets(:)
     complex(wp) :: delta, x, slope
     real(wp) :: norm
-    integer :: k, radius, status, trial, slot, n_factorizations
-    logical :: active(size(floor))
+    integer :: k, radius, status, n_factorizations
 
     floor = -1._wp
     radius = context%settings%stencil_radius
     delta = context%settings%stencil_shift*omega
     if (abs(delta) <= tiny(1._wp)) return
-    active = .true.
-    if (present(admitted)) active = admitted
-    allocate(stencil_values(-radius:radius,size(floor)), offsets(-radius:radius))
+    allocate(stencil_values(-radius:radius), offsets(-radius:radius))
     do k = -radius, radius
       x = omega+k*delta
       if (.not. all(ieee_is_finite([real(x,wp), aimag(x)]))) return
       offsets(k) = real((x-omega)/delta,wp)
-      do trial = 1, size(floor)
-        if (.not. active(trial)) cycle
-        slot = 0
-        if (present(admitted)) slot = trial
-        context%floor_evaluations = context%floor_evaluations+1
-        call context%evaluate(context%closure, x, stencil_values(k,trial), pencil, status, skip_rcond=.true., &
-          trial_slot=slot, factorizations=n_factorizations)
-        context%floor_factorizations = context%floor_factorizations+n_factorizations
-        active(trial) = status == NEUTRAL_OK
-        if (active(trial)) active(trial) = all(ieee_is_finite([real(stencil_values(k,trial),wp), &
-          aimag(stencil_values(k,trial))]))
-      end do
-      if (.not. any(active)) return
+      context%floor_evaluations = context%floor_evaluations+1
+      call context%evaluate(context%closure, x, stencil_values(k), pencil, status, skip_rcond=.true., &
+        trial_slot=0, factorizations=n_factorizations)
+      context%floor_factorizations = context%floor_factorizations+n_factorizations
+      if (status /= NEUTRAL_OK) return
+      if (.not. all(ieee_is_finite([real(stencil_values(k),wp), aimag(stencil_values(k))]))) return
     end do
     offsets = offsets-sum(offsets)/size(offsets)
     norm = sum(offsets**2)
     if (norm <= tiny(1._wp)) return
-    do trial = 1, size(floor)
-      if (.not. active(trial)) cycle
-      associate(values => stencil_values(:,trial))
-        slope = sum(offsets*values)/norm/delta
-        floor(trial) = maxval(abs(values-sum(values)/size(values)-offsets*sum(offsets*values)/norm))/ &
-          max(abs(slope*omega), tiny(1._wp))
-      end associate
-    end do
+    associate(values => stencil_values)
+      slope = sum(offsets*values)/norm/delta
+      floor = maxval(abs(values-sum(values)/size(values)-offsets*sum(offsets*values)/norm))/ &
+        max(abs(slope*omega), tiny(1._wp))
+    end associate
   end subroutine measure_survey_floor
 
   ! Value at t of the matrix polynomial sum_k coefficients(:,:,k) p_k(t), p_k = T_k (chebyshev) or t^k, by the
@@ -2705,143 +2690,4 @@ contains
 
     window_index = min(max(floor((real(omega, wp)-lower)/(upper-lower)*windows)+1, 1), windows)
   end function window_index
-
-  ! Jets (value, d_r, d_theta, d_rr, d_rtheta, d_thetatheta) of the ten helicity coefficients u_k on the grid
-  ! from a solution vector in the layout of qnm_unknown_index (dropped centre values are zero). radial_reach is
-  ! passed to field_jets.
-  subroutine helicity_field_jets(grid, powers, solution, jets, first_order_only, radial_reach)
-    type(qnm_grid), intent(inout) :: grid
-    integer, intent(in) :: powers(2,10)
-    complex(wp), intent(in) :: solution(:)
-    complex(wp), allocatable, intent(out) :: jets(:,:,:,:)
-    logical, intent(in), optional :: first_order_only
-    integer, intent(in), optional :: radial_reach
-    real(wp), allocatable :: Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:), field(:,:), re_jets(:,:,:), im_jets(:,:,:)
-    complex(wp), allocatable :: values(:,:)
-    integer :: n_s, n_mu, k, i, j, index
-
-    n_s = grid%n_s; n_mu = grid%n_mu
-    allocate(jets(6,n_s,n_mu,10), Dt(n_mu,n_mu), Dtt(n_mu,n_mu), Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu), &
-      field(n_s,n_mu), values(n_s,n_mu))
-    do k = 1, 10
-      call angular_derivative_matrices(grid, powers(1,k), powers(2,k), Dt0, Dtt0, Dt, Dtt)
-      values = 0._wp
-      do j = 1, n_mu
-        do i = 1, n_s
-          index = qnm_unknown_index(n_mu, powers, k, i, j)
-          if (index > 0) values(i,j) = solution(index)
-        end do
-      end do
-      field = real(values, wp)
-      call field_jets(field, grid%Dr, grid%Drr, Dt, Dtt, re_jets, first_order_only, radial_reach)
-      field = aimag(values)
-      call field_jets(field, grid%Dr, grid%Drr, Dt, Dtt, im_jets, first_order_only, radial_reach)
-      jets(:,:,:,k) = cmplx(re_jets, im_jets, wp)
-    end do
-  end subroutine helicity_field_jets
-
-  ! Metric jets (jets of C over chi) at a point from the jets of the ten u_k and the unit jets of qnm_node_block.
-  pure function metric_jets_from_units(unit_jets, u_jets) result(jets)
-    complex(wp), intent(in) :: unit_jets(6,10,10,6), u_jets(6,10)
-    complex(wp) :: jets(6,10)
-    integer :: k, t
-
-    jets = 0._wp
-    do k = 1, 10
-      do t = 1, 6
-        jets = jets+u_jets(t,k)*unit_jets(:,:,k,t)
-      end do
-    end do
-  end function metric_jets_from_units
-
-  ! Gauge diagnostics of a converged root, necessary only (fullgr_solver_plan_2.md P5 steps 1 and 3):
-  ! lorenz_ratio = max ||C|| / max ||grad h|| over nodes 2..n_s-1 (g-scaled components, chi restored);
-  ! tt_ratio = max ||TT part of the spatial amplitude|| / max ||amplitude|| at the outer node, the amplitude
-  ! being u(SMAX) in the orthonormal cylindrical frame and TT transverse to the radial direction.
-  subroutine classify_qnm_root(grid, powers, lambda, m_mode, mass, solution, lorenz_ratio, tt_ratio, status, &
-      incoming_phase)
-    type(qnm_grid), intent(inout) :: grid
-    integer, intent(in) :: powers(2,10), m_mode
-    complex(wp), intent(in) :: lambda, solution(:)
-    real(wp), intent(in) :: mass
-    real(wp), intent(out) :: lorenz_ratio, tt_ratio
-    integer, intent(out) :: status
-    logical, intent(in), optional :: incoming_phase
-    type(stationary_point) :: point
-    complex(wp), allocatable :: u_jets(:,:,:,:)
-    complex(wp) :: unit_jets(6,10,10,6), block(10,10,6), jets(6,10), rows(4,4), ricci(4,4), lorenz(4)
-    complex(wp) :: lorenz_gradient(4,4), metric_gradient(4,4,4), chi, amplitude(4,4), spatial(3,3), tt(3,3)
-    complex(wp) :: phase_lambda
-    real(wp) :: scale(4), c_max, g_max, a_max, tt_max, projector(3,3), normal(3), sn
-    integer :: i, j, k, a, b, c
-
-    lorenz_ratio = huge(1._wp); tt_ratio = huge(1._wp)
-    status = NEUTRAL_BAD_INPUT
-    if (size(solution) /= qnm_unknown_index(grid%n_mu, powers, 10, grid%n_s, grid%n_mu)) return
-    phase_lambda = lambda
-    if (present(incoming_phase)) then
-      if (incoming_phase) phase_lambda = -lambda
-    end if
-    call helicity_field_jets(grid, powers, solution, u_jets)
-    c_max = 0._wp; g_max = 0._wp
-    do i = 2, grid%n_s-1
-      chi = outgoing_factor(grid%s(i), grid%r_e, mass, phase_lambda)
-      do j = 1, grid%n_mu
-        call prepare_point_geometry(grid%r(i), grid%mu(j), grid%potentials(:,:,i,j), point)
-        call qnm_node_block(point, grid%s(i), grid%r_e, mass, lambda, m_mode, block, status, &
-          unit_jets=unit_jets, incoming_phase=incoming_phase)
-        if (status /= NEUTRAL_OK) return
-        jets = metric_jets_from_units(unit_jets, u_jets(:,i,j,:))
-        call evaluate_qnm_metric_rows(point, lambda, m_mode, jets, rows, ricci, lorenz, lorenz_gradient, &
-          metric_gradient, status)
-        if (status /= NEUTRAL_OK) return
-        scale = sqrt(abs([point%g(1,1), point%g(2,2), point%g(3,3), point%g(4,4)]))
-        c_max = max_or_nan([c_max, abs(chi)*norm2(abs(lorenz/scale))])
-        do c = 1, 4
-          do b = 1, 4
-            do a = 1, 4
-              g_max = max_or_nan([g_max, abs(chi*metric_gradient(a,b,c))/(scale(a)*scale(b)*scale(c))])
-            end do
-          end do
-        end do
-      end do
-    end do
-    status = NEUTRAL_DEGENERATE
-    if (g_max <= tiny(1._wp)) return
-    lorenz_ratio = c_max/g_max
-    a_max = 0._wp; tt_max = 0._wp
-    do j = 1, grid%n_mu
-      jets(1,:) = 0._wp
-      do k = 1, 10
-        jets(1,k) = u_jets(1,grid%n_s,j,k)
-      end do
-      ! Orthonormal (t, rho, phi, z) components of the helicity basis (qnm_tensor_grid_mod frame).
-      amplitude = 0._wp
-      amplitude(1,1) = jets(1,1); amplitude(1,4) = jets(1,2); amplitude(4,4) = jets(1,3)
-      amplitude(2,2) = 2._wp*jets(1,4)+jets(1,9)+jets(1,10)
-      amplitude(3,3) = 2._wp*jets(1,4)-jets(1,9)-jets(1,10)
-      amplitude(1,2) = jets(1,5)+jets(1,6); amplitude(1,3) = ii*(jets(1,5)-jets(1,6))
-      amplitude(4,2) = jets(1,7)+jets(1,8); amplitude(4,3) = ii*(jets(1,7)-jets(1,8))
-      amplitude(2,3) = ii*(jets(1,9)-jets(1,10))
-      amplitude(2,1) = amplitude(1,2); amplitude(3,1) = amplitude(1,3); amplitude(4,1) = amplitude(1,4)
-      amplitude(2,4) = amplitude(4,2); amplitude(3,4) = amplitude(4,3); amplitude(3,2) = amplitude(2,3)
-      sn = sqrt(1._wp-grid%mu(j)**2)
-      normal = [sn, 0._wp, grid%mu(j)]
-      projector = 0._wp
-      do a = 1, 3
-        projector(a,a) = 1._wp
-        projector(a,:) = projector(a,:)-normal(a)*normal
-      end do
-      spatial = matmul(projector, matmul(amplitude(2:4,2:4), projector))
-      tt = spatial
-      do a = 1, 3
-        tt(a,:) = tt(a,:)-0.5_wp*projector(a,:)*(spatial(1,1)+spatial(2,2)+spatial(3,3))
-      end do
-      a_max = max(a_max, sqrt(sum(abs(amplitude)**2)))
-      tt_max = max(tt_max, sqrt(sum(abs(tt)**2)))
-    end do
-    if (a_max <= tiny(1._wp)) return
-    tt_ratio = tt_max/a_max
-    status = NEUTRAL_OK
-  end subroutine classify_qnm_root
 end module qnm_mode_mod

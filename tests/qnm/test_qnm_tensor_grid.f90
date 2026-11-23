@@ -9,8 +9,7 @@ program test_qnm_tensor_grid
     solve_band_system
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
     helicity_components, qnm_node_block, qnm_unknown_index, assemble_qnm_metric_band, assemble_qnm_field_band, &
-    HELICITY_Z_INDICES
-  use qnm_mode_mod, only: classify_qnm_root
+    HELICITY_Z_INDICES, classify_qnm_root
   use lapack_interfaces_mod, only: dgbmv
   use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
