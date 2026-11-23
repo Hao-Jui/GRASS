@@ -1,5 +1,35 @@
 # Development handoff
 
+## 2026-11-23 — Lorenz repair steps 2-3: lane's read-only turn: 45-70 h, not 6-15; most bars cannot kill the repair; "in place" probably means a new interior. HELD for the owner
+
+- Nothing built or run. Lane's analysis of the brief (Continuation 2), all reasoned [H], none measured:
+  (1) PA, the "can the Galerkin trials be admitted" test, cannot see the Galerkin Euler defect at all: the only
+  left-null vector of the constraint operator is the energy identity, which displacement-form matter satisfies
+  identically; PA tests discrete consistency only. The momentum defect appears only as the multiplier (reaction)
+  of the solved restricted problem, and that had no bar.
+  (2) PB (closed interior Hermitian to 1e-12): the native strong-form rows do not satisfy summation by parts, so
+  their weighted work should be anti-Hermitian at about 1e-9 to 1e-7; with native reuse the bar fails, with a new
+  variational interior (15-25 h, a new numerical algorithm) it holds by construction. So "repair in place" most
+  likely means rebuilding the interior discretisation.
+  (3) P3 as registered (compact longitudinal defect) lies exactly in the range the Lorenz multiplier absorbs: it can
+  fail only through a coding error. P2c is largely algebraic. P2a's 1e-12 sits below the native exterior's measured
+  gauge-null error (1.4e-9 of the unit current).
+  (4) Estimate: P0 1 h, (A) 6-8 h, PB measurement 3-4 h, variational interior 15-25 h, (C) 18-26 h, (D) 4-6 h; total 45-70 h
+  for the spherical steps alone; 15 h covers P0, (A), the PB measurement and a note.
+- Dispatcher's assessment: this is the retrospective's pattern again, caught before the build: the estimate
+  quadrupled and the tests offered as able to kill the repair mostly cannot. The lane is HELD (no ACCEPTED sent).
+- Observation the dispatcher named on 2026-11-22 and never ran ("l = 2 content of the Lorenz F eigenvector at
+  Omega = 0 and two small spins, existing code"): still the cheapest decisive rotating measurement. Since then three
+  facts make it sharper: the pole's spurious Im is constraint work (does not enter the TT flux); the sphere's
+  outer-screen TT amplitude ratio for radial modes is 1.3e-13 to 9.9e-13 (`qnm_lorenz_spurious_im.md` table), i.e. no
+  additive TT floor on the sphere; step 1 validated the exterior's physical readout to 1e-9. Proposal put to the
+  owner: on the EXISTING rotating Lorenz solver, read the F mode's spin-two amplitude and power at the three N1
+  spins with a proper flux normalisation; slope 2 / 4 and a small intercept would make Im = P / (2E) the
+  deliverable without any repair; a flat amplitude measures the background's additive floor, the one number
+  every route needs. Conflict to state: the block-split design verdict was NO-GO and the owner redirected away
+  from workarounds on 2026-11-22; what differs now is that the defect is understood and this is a measurement
+  answering the owner's own objection (is the O(Omega^2) amplitude resolved), not a build.
+
 ## 2026-11-23 — Owner ruling: E1b miss ACCEPTED; steps 2 and 3 of the Lorenz repair funded as one lane (read-only turn first)
 
 - Owner: "Accept, fund 2 and 3". The E1b near-zone miss stays on record as a miss; the native exterior is taken as
