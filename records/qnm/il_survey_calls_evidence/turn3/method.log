@@ -1,0 +1,54 @@
+2026-11-23. Turn 3, starting HEAD 75f2e384e68c804ebfcc875e1a34ae6c9fd9ae4d.
+The turn 2 reference logs are in the parent directory. The code at this HEAD
+matches 72a90208d809dcd711bb9a3a84f8b839341494df before the temporary edits.
+Reuse the turn 2 Release configuration, test panel, driver, EOS symlinks and
+tracing. See ../method.log. Each variant directory includes the scratch diff
+relative to that traced source, the raw driver outputs and timed commands.
+The scratch paths below are relative to the worktree.
+
+$ git rev-parse HEAD
+75f2e384e68c804ebfcc875e1a34ae6c9fd9ae4d
+$ git apply build/il-survey-calls/instrumentation.diff
+$ bash build/il-survey-calls/turn3/survey.sh balanced mpa1 n1 sly disp
+$ cp build/il-survey-calls/turn3/local/qnm.f90 src/qnm/qnm_mode_mod.f90
+$ bash build/il-survey-calls/turn3/survey.sh local mpa1 n1 sly disp
+$ python3 build/il-survey-calls/turn3/fit_census.py base balanced local
+$ python3 build/il-survey-calls/turn3/bypass.py balanced
+$ python3 build/il-survey-calls/turn3/bypass.py local
+
+SV_RETRY_BALANCED marks the second H2 fit on nine cached jets.
+SV_RETRY_LOCAL gives the number of selected interleaved nodes.
+SV_WHOLE_REFINEMENT_AFTER_LOCAL would mark the remaining interleaved samples.
+The fit census matches SV_FIT_NODE to its primary SV_TRAINING_GAP and uses
+window_index on the band's Re(omega) coordinate. It separates H2 primary fits
+from the model's guard and any companion fits. It checks role LU totals against
+SV_BAND_END. The bypass comparison strips only timers from the selected numeric
+trace rows and checks the printed roots, classes and displacement flag exactly.
+
+$ cp build/il-survey-calls/turn3/balanced/production.f90 src/qnm/qnm_mode_mod.f90
+$ cp build/il-survey-calls/turn3/perturbation-original.f90 src/perturbation/perturbation_grid_mod.f90
+$ git diff --check
+$ bash build/il-survey-calls/turn3/survey.sh landing mpa1 n1 sly disp
+
+survey.sh holds /tmp/GRASS-suite.lock.d via mkdir, records its PID and removes
+it at exit. It sets OMP_NUM_THREADS, VECLIB_MAXIMUM_THREADS, OPENBLAS_NUM_THREADS,
+BLIS_NUM_THREADS and MKL_NUM_THREADS to 1 in its own process environment. It runs
+the incremental Release test_potential_qnm build with -j 2, then links the
+displacement driver to that CI library. Survey invocations run serially. Each
+invocation validates count and class pairs against turn 2. The signed relative
+Re and absolute Im gaps are reduced across corresponding roots with the
+per-root bar max(sum of the two printed estimates, 2e-13). Timed commands, panel
+setting, EOS hashes, child wait4 RSS, CPU and wall are in each resources.log.
+
+$ bash build/il-survey-calls/turn3/reach.sh
+The same lock and thread limits cover the reach target build and CTest. The
+wrapper copies the generated CTest registration to the isolated reach run,
+redirects working and output directories there, uses the verified EOS
+symlinks, and inserts the existing capture_properties.sh wrapper. It checks
+the archived selector yields 23 rows and runs it once at -j 1 with
+--stop-on-failure. The exact commands appear in landing/reach-resources.log.
+The sentinel extraction copies the whole GR properties file and strips the
+CTest prefix and registered CPU-time suffix from the rotating rows. The byte
+comparisons use the archived sentinel files whose hashes agree with the
+Taylor landing record. The other survey and test outputs retain their data,
+with trailing horizontal whitespace removed in the archived log files.

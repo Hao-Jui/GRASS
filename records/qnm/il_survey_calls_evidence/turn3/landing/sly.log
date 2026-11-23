@@ -1,0 +1,30 @@
+loadEos: largest adjacent change of ln(dp/de):   4.3803E-03
+Tail Gamma, a, K, printed energy mismatch:    1.33333345527851166E+00   1.00000000000000022E+00   1.52865963862912845E-03   2.06388982611254289E-15
+
+ # EOS: SLy_SRq
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   2.1992588745829998E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       14.55000       10.38678        1.98841        0.02895
+    |         2       14.63730       10.42778        1.98869        0.03023
+    |         3        7.19146       10.42778        1.98869        0.03023
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: SLy_SRq  401   41    8   8   1  mode survey
+PQNM_BACKGROUND M, areal R (code):   8.002401770353E-02  2.841842770677E-01  r_e   1.9599E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   2.2436E-01 -1.2836E-01  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0472E-01
+PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin    2   3.000000000000000E-01   1.150000000000000E+01    0    7    0    0   3.30853E-02
+PQNM_SURVEY_TRIAL selected orders, Gram condition, setups    8   1   1.23540E+01   1
+PQNM_SURVEY_SETUP wall s     2.831555
+PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU      9     7     0    16     0
+PQNM_SURVEY_WALL s    22.033990
+PQNM_SURVEY_FALLBACK
+PQNM_SURVEY_LOEWNER    1.6259920917692E+13   1.4532834821231E-11   9.3527181237820E-07
+PQNM_SURVEY_ROOT    2   1.842366877903825E+00   9.463259225260717E-04   0   0   1.01673E-14   1.00000E-10
+PQNM_SURVEY_ROOT    2   2.876446568779781E+00   1.061640857425449E-07   0   0   1.53885E-14   1.00000E-10
+PQNM_SURVEY_ROOT    2   5.094968059066294E+00   1.899841763193091E-05   1   1   3.39544E-12   1.00000E-10
+PQNM_SURVEY_ROOT    2   7.157139788962036E+00   4.117121686196257E-07   1   1   5.66685E-12   1.00000E-10
+PQNM_SURVEY_ROOT    2   7.801004988517833E+00   9.017558547972275E-06   2   2   2.62521E-14   1.00000E-10
+PQNM_SURVEY_ROOT    2   9.986107621419508E+00   1.474542999208954E-06   2   2   2.86125E-16   1.00000E-10
+PQNM_SURVEY_ROOT    2   1.032565369120782E+01   1.269314148502316E-05   3   3   1.31974E-15   1.00000E-10
+  potential_qnm: 1 passed, 0 failed

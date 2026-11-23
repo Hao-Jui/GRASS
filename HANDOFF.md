@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-23 — LANDED: row-balanced retry of a refused first Hermite fit (IL wave 4 item 2); MPA1 m=+2 survey 27 -> 19 LU
+- Squash of `GRASS.wt/il_survey_calls` 495f671 on 72a9020 (dev had no `src/`/`tests/` change since). Record `records/qnm/il_survey_calls.md` (census, rulings, candidates), evidence 1.08 MB.
+- Change (`qnm_mode_mod.f90` near :1362, +16/-8, zero procedures): when the first H2 fit on the nine cached jets refuses the 1e-5 training gap, refit them with the existing row balancing (already applied to fits with > 9 nodes, `:2642`) before the whole-band refinement; on refusal the old refinement follows. Same gap bar, guard comparison, pole checks and full certification.
+- [M] 401x8, MDIV 41, 1 thread, loaded: MPA1 0.88 m=+2 27 -> 19 LU (samples 17 -> 9, 10 certifications kept), 39.38 -> 27.91 s instrumented (30.32 s uninstrumented replay); retry gap W1 1.19e-6, W8 1.52e-6. Roots 10/10, classes equal, max gap 0.024 (Re) / 0.109 (Im) of the bar max(step-estimate sum, 2e-13). N1, MPA1 m=-2, SLy_SRq and displacement do not enter the branch: root rows and traces bytewise, displacement status 5 and W1 flag unchanged. CTest by reach 23/23, two sentinels bitwise. Full suite NOT run.
+- Alternative measured, not landed: window-local refinement (2 W1 nodes) 21 LU, 30.02 s; its whole-band fallback was never exercised.
+- Scope limit: only one reference survey exercises the new branch; completeness there rests on the unchanged guard comparison and certification. Items 1 (floor) and 3 (condition estimate): kept, nothing landed. Item 4 closed (entry below).
+
 ## 2026-11-23 — IL item 4 (order-K pencil jets): F4 PASSED, but higher-order samples give no survey gain; closed, nothing implemented
 - Lane `il_jet_order` (scratch only, 61a6fd2), record `records/qnm/il_jet_order.md` + evidence (204 kB). Scratch reproduces production jets of order 0-2 within 1.81e-16.
 - [M] F4 (`records/qnm/qnm_algorithm_research.md:376`): order-4 Taylor from 1e-3 off a root, N1 sphere and MPA1 0.88 m=+2: pencil error <= 3.76e-15, relative root error <= 2.57e-14 (bar 1e-10). Passed.

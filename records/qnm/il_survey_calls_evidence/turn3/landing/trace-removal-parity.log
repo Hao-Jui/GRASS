@@ -1,0 +1,7 @@
+n1  count=11 classes=same bitwise=11 gap_re_relative=0 gap_im_absolute=0 bar_fraction_re=0 bar_fraction_im=0
+mpa1 +2 count=10 classes=same bitwise=10 gap_re_relative=0 gap_im_absolute=0 bar_fraction_re=0 bar_fraction_im=0
+mpa1 -2 count=8 classes=same bitwise=8 gap_re_relative=0 gap_im_absolute=0 bar_fraction_re=0 bar_fraction_im=0
+sly  count=7 classes=same bitwise=7 gap_re_relative=0 gap_im_absolute=0 bar_fraction_re=0 bar_fraction_im=0
+disp  count=32 classes=same bitwise=32 gap_re_relative=0 gap_im_absolute=0 bar_fraction_re=0 bar_fraction_im=0
+displacement RESULT bitwise=True rows=['RESULT status radial angular roots incomplete raw_roots 5 5 2 32 1 32']
+displacement INCOMPLETE bitwise=True rows=['INCOMPLETE   2.99999999999999989E-01   0.00000000000000000E+00   1.70456699245785637E+00   0.00000000000000000E+00']

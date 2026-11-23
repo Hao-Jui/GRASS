@@ -1,0 +1,134 @@
+
+base N1 n1.log:16
+fit=1 initial line=37 n=9 1.8068475e-08 0* 0* - 0* 0* 0* 0* max=1.8068475e-08
+fit=2 hermite_refit line=120 n=17 0* 2.1699427e-13 0* 0* 0* 0* 0* 0* max=2.1699427e-13
+roles 9 11 0 total 20 status 0
+certify model-candidate         11 14.659843 s
+sample  hermite-initial          9 8.564176 s
+survey-wall 27.965123 line=216
+
+base MPA1+2 mpa1.log:220
+fit=1 initial line=241 n=9 1.2753908e-05 0* 0* - 0* 0* 0* 8.8676751e-06 max=1.2753908e-05
+fit=2 whole-grid line=269 n=17 0* 0* 0* 0* 0* 0* 0* 4.0898100e-11 max=4.0898100e-11
+roles 17 10 0 total 27 status 0
+certify model-candidate         10 12.639175 s
+sample  hermite-gap-refinement   8 7.572433 s
+sample  hermite-initial          9 8.588961 s
+
+base MPA1-2 mpa1.log:787
+fit=1 initial line=808 n=9 0* 0* 0* - 0* 0* 0* 3.2294080e-07 max=3.2294080e-07
+fit=2 hermite_refit line=871 n=14 0* 0* 0* 0* 1.2273526e-11 1.2317830e-11 0* 0* max=1.2317830e-11
+roles 9 9 0 total 18 status 0
+certify correction               1 1.214820 s
+certify model-candidate          8 9.841603 s
+sample  hermite-initial          9 8.550146 s
+survey-wall 39.383185 line=941
+survey-wall 20.560468 line=957
+
+base SLy_SRq sly.log:16
+fit=1 initial line=37 n=9 1.7271198e-06 0* 0* - 0* 0* 0* 0* max=1.7271198e-06
+fit=2 hermite_refit line=121 n=15 0* 0* 0* 0* 0* 0* 1.4532835e-11 0* max=1.4532835e-11
+roles 9 7 0 total 16 status 0
+certify model-candidate          7 8.667563 s
+sample  hermite-initial          9 8.547013 s
+survey-wall 21.778905 line=215
+
+base Displacement disp.log:15
+fit=1 initial line=36 n=9 4.1983746e-07 0* 0* - 0* 0* 0* 0* max=4.1983746e-07
+fit=2 hermite_refit line=95 n=19 5.9212317e-13 0* 3.1307769e-11 0* 0* 0* 0* 0* max=3.1307769e-11
+roles 11 38 0 total 49 status 5
+certify correction               1 1.257574 s
+certify model-candidate         37 47.095241 s
+sample  hermite-cert-window      1 0.979054 s
+sample  hermite-guard-window     1 1.035642 s
+sample  hermite-initial          9 8.918134 s
+survey-wall 76.190711 line=469
+
+balanced N1 n1.log:16
+fit=1 initial line=37 n=9 1.8068475e-08 0* 0* - 0* 0* 0* 0* max=1.8068475e-08
+fit=2 hermite_refit line=120 n=17 0* 2.1699427e-13 0* 0* 0* 0* 0* 0* max=2.1699427e-13
+roles 9 11 0 total 20 status 0
+certify model-candidate         11 14.052181 s
+sample  hermite-initial          9 8.999675 s
+survey-wall 27.938516 line=216
+
+balanced MPA1+2 mpa1.log:220
+fit=1 initial line=241 n=9 1.2753908e-05 0* 0* - 0* 0* 0* 8.8676751e-06 max=1.2753908e-05
+fit=2 retry_balanced line=253 n=9 1.1940927e-06 0* 0* - 0* 0* 0* 1.5178127e-06 max=1.5178127e-06
+roles 9 10 0 total 19 status 0
+certify model-candidate         10 12.813491 s
+sample  hermite-initial          9 8.928290 s
+
+balanced MPA1-2 mpa1.log:499
+fit=1 initial line=520 n=9 0* 0* 0* - 0* 0* 0* 3.2294080e-07 max=3.2294080e-07
+fit=2 hermite_refit line=583 n=14 0* 0* 0* 0* 1.2273526e-11 1.2317830e-11 0* 0* max=1.2317830e-11
+roles 9 9 0 total 18 status 0
+certify correction               1 1.218356 s
+certify model-candidate          8 10.062279 s
+sample  hermite-initial          9 8.807284 s
+survey-wall 27.913001 line=653
+survey-wall 21.082595 line=669
+
+balanced SLy_SRq sly.log:16
+fit=1 initial line=37 n=9 1.7271198e-06 0* 0* - 0* 0* 0* 0* max=1.7271198e-06
+fit=2 hermite_refit line=121 n=15 0* 0* 0* 0* 0* 0* 1.4532835e-11 0* max=1.4532835e-11
+roles 9 7 0 total 16 status 0
+certify model-candidate          7 8.664589 s
+sample  hermite-initial          9 8.602241 s
+survey-wall 21.964865 line=215
+
+balanced Displacement disp.log:15
+fit=1 initial line=36 n=9 4.1983746e-07 0* 0* - 0* 0* 0* 0* max=4.1983746e-07
+fit=2 hermite_refit line=95 n=19 5.9212317e-13 0* 3.1307769e-11 0* 0* 0* 0* 0* max=3.1307769e-11
+roles 11 38 0 total 49 status 5
+certify correction               1 1.228408 s
+certify model-candidate         37 47.362670 s
+sample  hermite-cert-window      1 0.988715 s
+sample  hermite-guard-window     1 0.984885 s
+sample  hermite-initial          9 8.933178 s
+survey-wall 76.976908 line=469
+
+local N1 n1.log:16
+fit=1 initial line=37 n=9 1.8068475e-08 0* 0* - 0* 0* 0* 0* max=1.8068475e-08
+fit=2 hermite_refit line=120 n=17 0* 2.1699427e-13 0* 0* 0* 0* 0* 0* max=2.1699427e-13
+roles 9 11 0 total 20 status 0
+certify model-candidate         11 14.876832 s
+sample  hermite-initial          9 9.064896 s
+survey-wall 28.538583 line=216
+
+local MPA1+2 mpa1.log:220
+fit=1 initial line=241 n=9 1.2753908e-05 0* 0* - 0* 0* 0* 8.8676751e-06 max=1.2753908e-05
+fit=2 retry_local line=258 n=11 5.1429804e-10 0* 0* - 0* 0* 0* 0* max=5.1429804e-10
+roles 11 10 0 total 21 status 0
+certify model-candidate         10 12.794531 s
+sample  hermite-gap-local        2 1.985750 s
+sample  hermite-initial          9 8.713415 s
+
+local MPA1-2 mpa1.log:524
+fit=1 initial line=545 n=9 0* 0* 0* - 0* 0* 0* 3.2294080e-07 max=3.2294080e-07
+fit=2 hermite_refit line=608 n=14 0* 0* 0* 0* 1.2273526e-11 1.2317830e-11 0* 0* max=1.2317830e-11
+roles 9 9 0 total 18 status 0
+certify correction               1 1.221088 s
+certify model-candidate          8 10.166661 s
+sample  hermite-initial          9 8.862828 s
+survey-wall 30.018432 line=678
+survey-wall 21.252135 line=694
+
+local SLy_SRq sly.log:16
+fit=1 initial line=37 n=9 1.7271198e-06 0* 0* - 0* 0* 0* 0* max=1.7271198e-06
+fit=2 hermite_refit line=121 n=15 0* 0* 0* 0* 0* 0* 1.4532835e-11 0* max=1.4532835e-11
+roles 9 7 0 total 16 status 0
+certify model-candidate          7 9.658859 s
+sample  hermite-initial          9 9.536649 s
+survey-wall 24.549655 line=215
+
+local Displacement disp.log:15
+fit=1 initial line=36 n=9 4.1983746e-07 0* 0* - 0* 0* 0* 0* max=4.1983746e-07
+fit=2 hermite_refit line=95 n=19 5.9212317e-13 0* 3.1307769e-11 0* 0* 0* 0* 0* max=3.1307769e-11
+roles 11 38 0 total 49 status 5
+certify correction               1 1.250621 s
+certify model-candidate         37 48.944033 s
+sample  hermite-cert-window      1 1.003525 s
+sample  hermite-guard-window     1 1.011544 s
+sample  hermite-initial          9 9.802884 s
+survey-wall 79.855771 line=469

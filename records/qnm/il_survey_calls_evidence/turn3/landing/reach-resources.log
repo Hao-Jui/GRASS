@@ -1,0 +1,25 @@
+sysctl: sysctl fmt -1 1024 1: Operation not permitted
+/Library/Logs/DiagnosticReports/JetsamEvent-2026-11-23-024431.ips
+50:  logical :: sacra_export = .false.
+cwd=/Users/horay/ptmp/GRASS.wt/il_survey_calls
+label=reach-build estimated_peak_GiB=1.2
+command= cmake --build /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release -j 2 --target test_qnm_tensor_grid test_qnm_block_sweep test_qnm_sampled_roots test_qnm_band_survey test_potential_qnm test_displacement_qnm test_m0_rotating_qnm test_dirac_qnm test_m0_rotating test_quasiradial_block test_nonradial_block test_gr_uniform neutral_polytrope_table
+Swapins:                                       45168.
+Swapouts:                                     233160.
+7.815256 real 6.628686 user 1.473861 sys
+163266560 maximum resident set size (bytes)
+0 swaps
+exit 0
+Swapins:                                       45168.
+Swapouts:                                     233160.
+cwd=/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+label=reach-ctest estimated_peak_GiB=2.4
+command= ctest --test-dir /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run/ctest -j 1 -V --stop-on-failure -FA \^NeutralEOS\$ -R \^\(test_potential_qnm\(_survey\|_survey_rational\|_rotating\)\?\|test_qnm_sampled_roots\|test_qnm_band_survey\|test_displacement_survey_loewner\|test_displacement_qnm\|test_m0_rotating_qnm\|test_dirac_qnm\(_loose\|_unstable\|_spectrum\)\?\|test_quasiradial_block\(_rotating\)\?\|test_nonradial_block\(_rotating\|_off\)\?\|test_gr_uniform\|test_m0_rotating\|test_qnm_tensor_grid\|test_qnm_block_sweep\)\$
+Swapins:                                       45168.
+Swapouts:                                     233160.
+368.237072 real 341.565274 user 22.761665 sys
+1670397952 maximum resident set size (bytes)
+0 swaps
+exit 0
+Swapins:                                       45180.
+Swapouts:                                     233160.

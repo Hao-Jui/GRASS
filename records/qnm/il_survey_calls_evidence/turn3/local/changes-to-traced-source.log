@@ -1,0 +1,99 @@
+--- src/qnm/qnm_mode_mod.f90
++++ src/qnm/qnm_mode_mod.f90
+@@ -1384,2 +1384,2 @@
+-      real(wp), allocatable :: nodes(:)
+-      logical, allocatable :: used(:), paired(:), changed(:), unresolved(:)
++      real(wp), allocatable :: nodes(:), window_gap(:)
++      logical, allocatable :: used(:), paired(:), changed(:), unresolved(:), local_nodes(:)
+@@ -1386,0 +1387 @@
++      type(qnm_survey_sample) :: saved_entry
+@@ -1389,0 +1391 @@
++      integer :: fit_stage, fit_stages, sample_slot, first_cached, next_slot, local_count
+@@ -1391,0 +1394 @@
++      character(23) :: trace_reason
+@@ -1394,0 +1398 @@
++      allocate(window_gap(windows))
+@@ -1402 +1406 @@
+-        allocate(nodes(node_count))
++        allocate(nodes(node_count), local_nodes(node_count))
+@@ -1403,0 +1408,11 @@
++        local_nodes = .false.
++        fit_stages = 1
++        if (fit == 2) then
++          do k = 2, node_count, 2
++            omega = info%centre+info%half*(1._wp-2._wp*nodes(k))
++            window = window_index(omega, band(1), band(2), windows)
++            local_nodes(k) = window_gap(window) > survey%settings%rational_held_out
++          end do
++          local_count = count(local_nodes)
++          if (local_count > 0 .and. local_count < node_count/2) fit_stages = 2
++        end if
+@@ -1405,6 +1420,29 @@
+-        do k = fit, node_count, fit
+-          omega = info%centre+info%half*(1._wp-2._wp*nodes(k))
+-          info%samples = info%samples+1
+-          call sample_survey_pencil(omega, value, pencil, status, skip_rcond=.true., &
+-            trace_reason=merge('hermite-gap-refinement', 'hermite-initial       ', fit == 2))
+-          if (status /= NEUTRAL_OK) return
++        first_cached = survey%cached
++        do fit_stage = 1, fit_stages
++          trace_reason = merge('hermite-gap-refinement', 'hermite-initial       ', fit == 2)
++          if (fit_stages == 2 .and. fit_stage == 1) then
++            trace_reason = 'hermite-gap-local'
++            write(*,'(A,1X,I0)') 'SV_RETRY_LOCAL', local_count
++          end if
++          if (fit_stage == 2) write(*,'(A)') 'SV_WHOLE_REFINEMENT_AFTER_LOCAL'
++          next_slot = first_cached+1
++          do k = fit, node_count, fit
++            if (fit_stages == 2 .and. fit_stage == 1 .and. .not. local_nodes(k)) cycle
++            omega = info%centre+info%half*(1._wp-2._wp*nodes(k))
++            if (fit_stage == 1 .or. .not. local_nodes(k)) info%samples = info%samples+1
++            call sample_survey_pencil(omega, value, pencil, status, skip_rcond=.true., sample_slot=sample_slot, &
++              trace_reason=trace_reason)
++            if (status /= NEUTRAL_OK) return
++            if (fit_stage == 2 .and. sample_slot >= next_slot) then
++              ! Restore the insertion order of the whole-band grid.
++              if (sample_slot > next_slot) then
++                saved_entry = survey%cache(next_slot)
++                survey%cache(next_slot) = survey%cache(sample_slot)
++                survey%cache(sample_slot) = saved_entry
++              end if
++              next_slot = next_slot+1
++            end if
++          end do
++          info%passes = 1
++          call solve_hermite_models(proposals, guard, training_refused, window_gap)
++          if (status == NEUTRAL_OK) exit
+@@ -1412,3 +1450 @@
+-        deallocate(nodes)
+-        info%passes = 1
+-        call solve_hermite_models(proposals, guard, training_refused)
++        deallocate(nodes, local_nodes)
+@@ -1541 +1577 @@
+-    subroutine solve_hermite_models(proposals, guard_roots, training_refused)
++    subroutine solve_hermite_models(proposals, guard_roots, training_refused, window_gap)
+@@ -1543,0 +1580 @@
++      real(wp), intent(out), optional :: window_gap(:)
+@@ -1549 +1586,2 @@
+-      integer :: k, j, count, cached, multiplicity
++      real(wp), allocatable :: residuals(:)
++      integer :: k, j, count, cached, multiplicity, window
+@@ -1551,0 +1590 @@
++      if (present(window_gap)) window_gap = 0._wp
+@@ -1601 +1640 @@
+-          active_hermite, gap, guard_condition)
++          active_hermite, gap, guard_condition, residuals)
+@@ -1609,0 +1649,6 @@
++            if (present(window_gap)) then
++              do k = 1, count
++                window = window_index(info%centre+info%half*nodes(k), band(1), band(2), size(window_gap))
++                window_gap(window) = max(window_gap(window), residuals(k))
++              end do
++            end if
+@@ -1631 +1676 @@
+-    subroutine fit_hermite(nodes, matrices, derivatives, model, gap, condition)
++    subroutine fit_hermite(nodes, matrices, derivatives, model, gap, condition, fit_residuals)
+@@ -1635,0 +1681 @@
++      real(wp), allocatable, intent(out), optional :: fit_residuals(:)
+@@ -1653,0 +1700 @@
++      if (present(fit_residuals)) call move_alloc(residuals, fit_residuals)

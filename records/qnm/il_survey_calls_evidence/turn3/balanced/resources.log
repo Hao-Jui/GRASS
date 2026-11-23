@@ -1,0 +1,73 @@
+e35bc322576cb57c14eb93f13f978e9c7909e7f70a77efc64d86772445d9fced  eos/MPA1.dat
+5f850d4a4f1f1de0530798629e0f9259fb177919acf1c90bbab1408d91e54e92  eos/MPA1_SR.dat
+7b3478128ac365f4792a64cb7f9e7147c3cf6daeadaf6baf1f7e65fc2b93df48  eos/SLy_SRq.dat
+656d23e5aee0f695ce027c976977343bc2097f63923131e13c1486469790a351  eos/neutral_N1_K100.dat
+sysctl: sysctl fmt -1 1024 1: Operation not permitted
+/Library/Logs/DiagnosticReports/JetsamEvent-2026-11-23-024431.ips
+50:  logical :: sacra_export = .false.
+cwd=/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/run
+label=release-build estimated_peak_GiB=1.2
+command= cmake --build /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release --target test_potential_qnm -j 2
+Swapins:                                       44114.
+Swapouts:                                     233160.
+6.880064 real 8.660596 user 0.372774 sys
+439713792 maximum resident set size (bytes)
+0 swaps
+exit 0
+Swapins:                                       44114.
+Swapouts:                                     233160.
+cwd=/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/run
+label=disp-link estimated_peak_GiB=0.4
+command= gfortran -O3 -march=native -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_block_lu_impl_evidence /Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_block_lu_impl_evidence/displacement_survey.f90 /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/libgrass_ci.a -framework Accelerate -L/opt/homebrew/Cellar/fftw/3.3.10_3/lib -lfftw3 -Wl\,-stack_size\,0x4000000 -o /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/balanced/displacement
+Swapins:                                       44114.
+Swapouts:                                     233160.
+0.297137 real 0.291005 user 0.060569 sys
+73498624 maximum resident set size (bytes)
+0 swaps
+exit 0
+Swapins:                                       44114.
+Swapouts:                                     233160.
+cwd=/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/run
+label=mpa1 estimated_peak_GiB=1.55
+command= /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/balanced/potential /Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_math_study_evidence/mpa1_axis088.nml survey
+Swapins:                                       44114.
+Swapouts:                                     233160.
+56.833321 real 55.799661 user 0.314182 sys
+1486422016 maximum resident set size (bytes)
+0 swaps
+exit 0
+Swapins:                                       44114.
+Swapouts:                                     233160.
+cwd=/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/run
+label=n1 estimated_peak_GiB=1.45
+command= /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/balanced/potential /Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_math_study_evidence/n1_sphere.nml survey
+Swapins:                                       44114.
+Swapouts:                                     233160.
+28.151613 real 27.790706 user 0.159020 sys
+1186742272 maximum resident set size (bytes)
+0 swaps
+exit 0
+Swapins:                                       44114.
+Swapouts:                                     233160.
+cwd=/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/run
+label=sly estimated_peak_GiB=1.45
+command= /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/balanced/potential /Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_block_lu_impl_evidence/sly_sphere.nml survey
+Swapins:                                       44114.
+Swapouts:                                     233160.
+22.186760 real 21.920819 user 0.114766 sys
+1249837056 maximum resident set size (bytes)
+0 swaps
+exit 0
+Swapins:                                       44114.
+Swapouts:                                     233160.
+cwd=/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/run
+label=disp estimated_peak_GiB=3.2
+command= /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/balanced/displacement /Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_block_lu_impl_evidence/disp_axis080.nml
+Swapins:                                       44114.
+Swapouts:                                     233160.
+77.406329 real 76.291509 user 0.642256 sys
+2847358976 maximum resident set size (bytes)
+0 swaps
+exit 0
+Swapins:                                       44114.
+Swapouts:                                     233160.

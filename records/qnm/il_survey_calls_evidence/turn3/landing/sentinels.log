@@ -1,0 +1,12 @@
++ cmp /Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_hermite_refine_evidence/final-gr_uniform.properties /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/gr_uniform.properties
++ shasum -a 256 /Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_hermite_refine_evidence/final-gr_uniform.properties /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/gr_uniform.properties
+45d6150548d3f3ba736c8eb393ca360667b2f6da999573cce7aa6be47762cfd8  /Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_hermite_refine_evidence/final-gr_uniform.properties
+45d6150548d3f3ba736c8eb393ca360667b2f6da999573cce7aa6be47762cfd8  /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/gr_uniform.properties
++ wc -l /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/gr_uniform.properties
+      36 /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/gr_uniform.properties
++ cmp /Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_hermite_refine_evidence/final-m0_rotating.rows /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/m0_rotating.rows
++ shasum -a 256 /Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_hermite_refine_evidence/final-m0_rotating.rows /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/m0_rotating.rows
+e8d6cde39c27827b31f357f0b3f93ac802b2b3fc1776a8ee1976a0d833e3f947  /Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_hermite_refine_evidence/final-m0_rotating.rows
+e8d6cde39c27827b31f357f0b3f93ac802b2b3fc1776a8ee1976a0d833e3f947  /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/m0_rotating.rows
++ wc -l /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/m0_rotating.rows
+      72 /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/m0_rotating.rows

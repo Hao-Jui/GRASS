@@ -1,0 +1,14 @@
+e35bc322576cb57c14eb93f13f978e9c7909e7f70a77efc64d86772445d9fced  eos/MPA1.dat
+5f850d4a4f1f1de0530798629e0f9259fb177919acf1c90bbab1408d91e54e92  eos/MPA1_SR.dat
+7b3478128ac365f4792a64cb7f9e7147c3cf6daeadaf6baf1f7e65fc2b93df48  eos/SLy_SRq.dat
+656d23e5aee0f695ce027c976977343bc2097f63923131e13c1486469790a351  eos/neutral_N1_K100.dat
+one thread per run, recent Jetsam logs at dispatch
+/Library/Logs/DiagnosticReports/JetsamEvent-2026-11-23-024431.ips
+50:  logical :: sacra_export = .false.
+GNU Fortran (Homebrew GCC 15.2.0_1) 15.2.0
+cwd=/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/run
+label=configure estimated_peak_GiB=0.2
+command= cmake -S /Users/horay/ptmp/GRASS.wt/il_survey_calls -B /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release -DCMAKE_BUILD_TYPE=Release -DGRASS_PARAMETER_PANEL=/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/CI/para_panel.f90
+sysctl: sysctl fmt -1 1024 1: Operation not permitted
+Swapins:                                       44098.
+Swapouts:                                     231648.

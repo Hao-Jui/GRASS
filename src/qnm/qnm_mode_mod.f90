@@ -1339,7 +1339,7 @@ contains
       complex(wp) :: omega, value
       integer :: k, j, windows, sample_status, window, pass, fit, node_count
       integer, allocatable :: proposal_windows(:)
-      logical :: training_refused
+      logical :: training_refused, balance_rows
 
       windows = size(window_limits,2)
       allocate(changed(windows), unresolved(windows), added(windows), previous(0), deferred(0), seeds(windows))
@@ -1347,6 +1347,7 @@ contains
       collect_hermite = .true.
       train_hermite = .true.
       node_count = survey%settings%hermite_samples
+      balance_rows = .false.
       do fit = 1, 2
         allocate(nodes(node_count))
         call chebyshev_lobatto_points(node_count, nodes)
@@ -1359,8 +1360,13 @@ contains
         end do
         deallocate(nodes)
         info%passes = 1
-        call solve_hermite_models(proposals, guard, training_refused)
+        call solve_hermite_models(proposals, guard, balance_rows, training_refused)
         if (.not. training_refused .or. fit == 2) exit
+        ! Balance the confluent equations on the cached jets before sampling finer nodes.
+        balance_rows = .true.
+        call solve_hermite_models(proposals, guard, balance_rows, training_refused)
+        if (status == NEUTRAL_OK) exit
+        balance_rows = .false.
         node_count = 2*node_count-1
       end do
       if (training_refused) survey%keep_training_pencils = .true.
@@ -1370,7 +1376,7 @@ contains
       do pass = 1, max_hermite_passes
         info%passes = pass
         if (pass > 1) then
-          call solve_hermite_models(proposals, guard)
+          call solve_hermite_models(proposals, guard, balance_rows)
           if (status /= NEUTRAL_OK) return
         end if
         ! A refit cannot retire an outstanding candidate before a full-order check accepts it.
@@ -1481,8 +1487,9 @@ contains
       end do
     end subroutine match_hermite_roots
 
-    subroutine solve_hermite_models(proposals, guard_roots, training_refused)
+    subroutine solve_hermite_models(proposals, guard_roots, balance_rows, training_refused)
       complex(wp), allocatable, intent(out) :: proposals(:), guard_roots(:)
+      logical, intent(in) :: balance_rows
       logical, intent(out), optional :: training_refused
       type(hermite_model), target :: guard, full_model
       complex(wp), allocatable :: matrices(:,:,:), derivatives(:,:,:,:), full(:,:,:), full_jets(:,:,:,:)
@@ -1541,7 +1548,7 @@ contains
           active_hermite => guard
         end if
         call fit_hermite(nodes(:count), matrices(:,:,:count), derivatives(:,:,:count,:multiplicity-1), &
-          active_hermite, gap, guard_condition)
+          active_hermite, gap, guard_condition, balance_rows)
         if (status /= NEUTRAL_OK) return
         if (multiplicity == 3) then
           info%loewner_condition = guard_condition
@@ -1555,7 +1562,7 @@ contains
         end if
         if (allocated(full)) then
           call fit_hermite(nodes(:count), full(:,:,:count), full_jets(:,:,:count,:multiplicity-1), &
-            full_model, gap, guard_condition)
+            full_model, gap, guard_condition, balance_rows)
           if (status /= NEUTRAL_OK) return
           call enumerate_hermite_model(full_model, guard_roots)
         else if (allocated(exact_polynomial)) then
@@ -1570,16 +1577,17 @@ contains
     end subroutine solve_hermite_models
 
 
-    subroutine fit_hermite(nodes, matrices, derivatives, model, gap, condition)
+    subroutine fit_hermite(nodes, matrices, derivatives, model, gap, condition, balance_rows)
       complex(wp), intent(in) :: nodes(:)
       complex(wp), intent(in) :: matrices(:,:,:), derivatives(:,:,:,:)
       type(hermite_model), intent(out) :: model
       real(wp), intent(out) :: gap, condition
+      logical, intent(in) :: balance_rows
       real(wp), allocatable :: residuals(:)
       integer, allocatable :: support(:)
 
       call aaa_fit(real(nodes,wp), matrices, 1.e-13_wp, min(size(nodes)-1,16), support, model%weights, residuals, &
-        status, derivatives, condition, nodes, balance_rows=size(nodes) > survey%settings%hermite_samples)
+        status, derivatives, condition, nodes, balance_rows=balance_rows .or. size(nodes) > survey%settings%hermite_samples)
       if (status /= NEUTRAL_OK) return
       gap = maxval(residuals)
       model%nodes = nodes(support)

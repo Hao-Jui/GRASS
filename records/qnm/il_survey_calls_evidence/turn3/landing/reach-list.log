@@ -1,0 +1,26 @@
+Test project /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run/ctest
+  Test #36: test_qnm_tensor_grid
+  Test #37: test_qnm_block_sweep
+  Test #38: test_qnm_sampled_roots
+  Test #39: test_qnm_band_survey
+  Test #40: test_displacement_survey_loewner
+  Test #41: test_potential_qnm
+  Test #42: test_potential_qnm_survey
+  Test #43: test_potential_qnm_survey_rational
+  Test #44: test_potential_qnm_rotating
+  Test #45: test_displacement_qnm
+  Test #46: test_m0_rotating_qnm
+  Test #47: test_dirac_qnm
+  Test #48: test_dirac_qnm_loose
+  Test #49: test_dirac_qnm_unstable
+  Test #50: test_dirac_qnm_spectrum
+  Test #51: test_m0_rotating
+  Test #58: create_output_dirs
+  Test #66: test_quasiradial_block
+  Test #67: test_quasiradial_block_rotating
+  Test #68: test_nonradial_block
+  Test #69: test_nonradial_block_rotating
+  Test #70: test_nonradial_block_off
+  Test #71: test_gr_uniform
+
+Total Tests: 23

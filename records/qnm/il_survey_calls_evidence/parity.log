@@ -1,0 +1,7 @@
+n1 rows: 11 byte-identical: 11 max gap / bar: 0.0
+mpa1 rows: 18 byte-identical: 0 max gap / bar: 0.450986412792306
+sly rows: 7 byte-identical: 7 max gap / bar: 0.0
+RESULT archive: ['RESULT status radial angular roots incomplete raw_roots 5 5 2 32 1 32'] instrumented: ['RESULT status radial angular roots incomplete raw_roots 5 5 2 32 1 32']
+INCOMPLETE archive: ['INCOMPLETE   2.99999999999999989E-01   0.00000000000000000E+00   1.70456699245785637E+00   0.00000000000000000E+00'] instrumented: ['INCOMPLETE   2.99999999999999989E-01   0.00000000000000000E+00   1.70456699245785637E+00   0.00000000000000000E+00']
+LUS archive: ['LUS survey floor total 49 0 49'] instrumented: ['LUS survey floor total 49 0 49']
+disp rows: 32 byte-identical: 32 max gap / bar: 0.0

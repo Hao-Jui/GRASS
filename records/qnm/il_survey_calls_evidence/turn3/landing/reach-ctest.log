@@ -1,0 +1,1426 @@
+UpdateCTestConfiguration  from :/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run/ctest/DartConfiguration.tcl
+Test project /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run/ctest
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added setup test create_output_dirs required by fixture OutputDirs
+Added 1 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 36
+      Start 36: test_qnm_tensor_grid
+
+36: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_qnm_tensor_grid
+36: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+36: Environment variables:
+36:  OMP_NUM_THREADS=1
+36:  VECLIB_MAXIMUM_THREADS=1
+36:  OPENBLAS_NUM_THREADS=1
+36: Test timeout computed to be: 120
+36: series vs closed j_2 jets at |omega r| = 2:   1.5411E-15
+36: G-ANG0 n_mu 4 worst gap   5.1981E-15 swapped parity   1.4313E+00
+36: G-ANG0 n_mu 8 worst gap   3.5125E-14 swapped parity   2.5038E+00
+36: mixed stencil band gaps (surface mask, empty mask)    2.084846055094296E-17   5.742001079572047E-04
+36: G-PAR2 m 0 odd nonzeros at mu=0 0 mirror gap   0.0000E+00 wrong-prediction nonzeros 29
+36: G-PAR2 m 2 odd nonzeros at mu=0 0 mirror gap   0.0000E+00 wrong-prediction nonzeros 30
+36: G-PAR2 m 3 odd nonzeros at mu=0 0 mirror gap   0.0000E+00 wrong-prediction nonzeros 31
+36: G-PAR2 frame inverse gap   5.5511E-17
+36: G-CENTRE evenness of C/r^(q+p) at +-r   0.0000E+00
+36:   centre local residual, nodes 1-12   9.31E-11  1.49E-09  1.70E-10  5.12E-10  3.94E-10  3.24E-10  2.78E-10  2.44E-10  2.20E-10  2.00E-10  1.87E-10  1.73E-10
+36: G-FLAT m 0 n_s 201 n_mu 4 E out, in(WV2), centre   4.4765E-05  4.4765E-05  1.2649E-09  local   1.7422E-05  5.0366E-01  1.4899E-09  worst nodes    42   42   42  201    2    2
+36:   cancellation ratio of the worst rows   6.8357E-10  1.0513E-01  2.4018E-13
+36:   centre local residual, nodes 1-12   9.31E-11  1.60E-09  1.83E-10  5.51E-10  4.25E-10  3.49E-10  3.00E-10  2.63E-10  2.38E-10  2.17E-10  2.01E-10  1.87E-10
+36: G-FLAT m 1 n_s 201 n_mu 4 E out, in(WV2), centre   4.4685E-05  4.4685E-05  1.3672E-09  local   1.7402E-05  5.0366E-01  1.6029E-09  worst nodes    42   42   42  201    2    2
+36:   cancellation ratio of the worst rows   6.7754E-10  1.0513E-01  3.5911E-13
+36:   centre local residual, nodes 1-12   9.34E-11  1.56E-09  1.78E-10  5.36E-10  4.13E-10  3.40E-10  2.91E-10  2.56E-10  2.31E-10  2.10E-10  1.96E-10  1.82E-10
+36: G-FLAT m 2 n_s 201 n_mu 4 E out, in(WV2), centre   4.4629E-05  4.4629E-05  1.3261E-09  local   1.7388E-05  5.0366E-01  1.5595E-09  worst nodes    42   42   42  201    2    2
+36:   cancellation ratio of the worst rows   6.8129E-10  1.0513E-01  3.4942E-13
+36:   centre local residual, nodes 1-12   1.86E-10  4.40E-09  4.96E-10  1.54E-09  1.21E-09  1.01E-09  8.74E-10  7.81E-10  7.13E-10  6.62E-10  6.22E-10  5.91E-10
+36: G-FLAT m 2 n_s 201 n_mu 4 E out, in(WV2), centre   6.7406E-06  8.8850E-06  4.0379E-09  local   2.6283E-06  2.3561E-01  4.4044E-09  worst nodes    42   42  181  183    2    2
+36:   cancellation ratio of the worst rows   7.7679E-10  4.9049E-01  2.8424E-10
+36: ROWS_OUTER n_s 201 rho_last sixth-difference, reduced   4.7185E-10  4.5276E-02  reduced rows E_out   4.4629E-05
+36:   centre local residual, nodes 1-12   1.80E-12  4.29E-10  1.58E-10  1.49E-10  4.69E-11  1.20E-10  5.74E-11  4.81E-11  6.14E-11  1.15E-10  1.11E-10  1.35E-10
+36: G-FLAT m 0 n_s 401 n_mu 4 E out, in(WV2), centre   7.6005E-07  7.5994E-07  3.5863E-10  local   4.7906E-07  1.0858E+00  4.2928E-10  worst nodes    82   82   82  401    2    2
+36:   cancellation ratio of the worst rows   2.8878E-12  4.4996E-01  7.9564E-17
+36:   centre local residual, nodes 1-12   1.79E-12  1.39E-09  1.69E-10  7.95E-11  1.15E-10  4.66E-11  5.62E-11  6.52E-11  6.94E-11  9.89E-11  1.51E-10  1.59E-10
+36: G-FLAT m 1 n_s 401 n_mu 4 E out, in(WV2), centre   7.5863E-07  7.5858E-07  1.1634E-09  local   4.7832E-07  1.0858E+00  1.3859E-09  worst nodes    82   82   82  401    2    2
+36:   cancellation ratio of the worst rows   2.8778E-12  4.4996E-01  1.6545E-09
+36:   centre local residual, nodes 1-12   1.87E-12  1.25E-09  2.09E-10  1.24E-10  8.71E-11  6.26E-11  4.29E-11  5.29E-11  2.13E-11  1.26E-10  1.16E-10  1.53E-10
+36: G-FLAT m 2 n_s 401 n_mu 4 E out, in(WV2), centre   7.5768E-07  7.5773E-07  1.0428E-09  local   4.7783E-07  1.0858E+00  1.2461E-09  worst nodes    82   82   82  401    2    2
+36:   cancellation ratio of the worst rows   2.8798E-12  4.4996E-01  9.9175E-10
+36:   centre local residual, nodes 1-12   2.83E-12  1.57E-10  2.88E-11  4.59E-11  3.51E-11  2.86E-11  2.44E-11  2.13E-11  1.90E-11  1.73E-11  1.59E-11  1.47E-11
+36: G-FLAT m 2 n_s 401 n_mu 4 E out, in(WV2), centre   1.1368E-07  7.7417E-07  1.4204E-10  local   7.1730E-08  2.1902E-01  1.5678E-10  worst nodes    82   82  370  375    2    2
+36:   cancellation ratio of the worst rows   3.2974E-12  3.8427E-01  1.2391E-10
+36: ROWS_OUTER n_s 401 rho_last sixth-difference, reduced   6.6846E-12  2.2886E-02  reduced rows E_out   7.5768E-07
+36: slopes m 0 E_out    5.88
+36: slopes m 0 E_centre    1.82
+36: slopes m 1 E_out    5.88
+36: slopes m 1 E_centre    0.23
+36: slopes m 2 E_out    5.88
+36: slopes m 2 E_centre    0.35
+36: WV3 component 9 n_s 201 E_out, local E_out, E_centre   4.4629E-05  1.7388E-05  8.4527E+03
+36: WV3 component 9 n_s 401 E_out, local E_out, E_centre   7.5768E-07  4.7783E-07  3.4092E+04
+36: WV3 component 1 n_s 201 E_out, local E_out, E_centre   3.5528E-01  4.0320E-01  1.4448E+00
+36: WV3 component 1 n_s 401 E_out, local E_out, E_centre   3.5522E-01  5.0274E-01  1.4448E+00
+36: G-SOLVE n_s 201 n_mu 3 omega   0.90  0.10 status residual rcond error 0  2.5921E-14  5.5489E-06  6.0990E-14
+36: CLASSIFIER finite, overflowing: status, Lorenz ratio   0  0  1.5213E+00         NaN
+36:   qnm_tensor_grid: 91 passed, 0 failed
+ 1/23 Test #36: test_qnm_tensor_grid .................   Passed    8.03 sec
+test 37
+      Start 37: test_qnm_block_sweep
+
+37: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_qnm_block_sweep
+37: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+37: Environment variables:
+37:  OMP_NUM_THREADS=1
+37:  VECLIB_MAXIMUM_THREADS=1
+37:  OPENBLAS_NUM_THREADS=1
+37: Test timeout computed to be: 120
+37: SWEEP columns  3 status band, sweep   0  0 residual   6.760E-16  4.245E-16 rcond   2.883E-06  2.883E-06 solution gap   4.527E-13
+37: SWEEP columns  1 status band, sweep   0  0 residual   9.652E-16  5.988E-16 rcond   2.883E-06  2.883E-06 solution gap   1.175E-13
+37: SWEEP columns  0 status band, sweep   0  0 residual   0.000E+00  0.000E+00 rcond   2.883E-06  2.883E-06 solution gap   0.000E+00
+37: SWEEP two-node partition: status   1
+37: SWEEP short first block: status   1
+37: SWEEP coefficient form: status   0  guard gap   4.218E-16  gap at i omega   6.560E-16
+37:   qnm_block_sweep: 37 passed, 0 failed
+ 2/23 Test #37: test_qnm_block_sweep .................   Passed   15.25 sec
+test 58
+      Start 58: create_output_dirs
+
+58: Test command: /opt/homebrew/bin/cmake "-E" "make_directory" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run/Cont" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run/Res"
+58: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run/ctest/tests
+58: Test timeout computed to be: 10000000
+ 3/23 Test #58: create_output_dirs ...................   Passed    0.02 sec
+test 38
+      Start 38: test_qnm_sampled_roots
+
+38: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_qnm_sampled_roots "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/qnm_sampled_roots.nml"
+38: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+38: Environment variables:
+38:  MallocLargeCache=0
+38:  OMP_NUM_THREADS=1
+38:  VECLIB_MAXIMUM_THREADS=1
+38:  OPENBLAS_NUM_THREADS=1
+38: Test timeout computed to be: 600
+38: SAMPLED_KNOWN seeded: status  0  roots   1  evaluations   6  held-out   1.80+308
+38: SAMPLED_KNOWN window: status  0  roots   1  evaluations  26  held-out   2.22E-16
+38: SAMPLED_KNOWN circle: status  0  roots   2  evaluations  34  held-out   7.82E-17
+38: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+38: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+38:
+38:  # EOS: neutral_N1_K100
+38:  # Low-density EOS: tail
+38:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+38:
+38:  Configurating spherical guess ...
+38:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+38:     |         1       16.20000       11.92138        1.62418        0.03657
+38:     |         2       16.27452       11.96361        1.62430        0.03702
+38:     |         3        9.41233       11.96361        1.62430        0.03702
+38: SAMPLED_SEEDED IL l = 2 f-mode: Muller    1.6617638088645E+00   8.1912774728729E-04 evaluations   7  model    1.6617638088646E+00   8.1912774728596E-04 evaluations  11  estimate   2.92E-14  shift   6.55E-14  status  0
+38: SAMPLED_SEEDED displacement radial F: Muller    7.2560995986824E-01  -3.5519635552817E-06 evaluations   7  model    7.2560995986826E-01  -3.5519635559715E-06 evaluations  11  estimate   2.42E-13  shift   2.73E-14  status  0
+38: SAMPLED_BAND window   1.20  5.20  samples  49  evaluations  53  degree  48  held-out   1.06E-11  status  0
+38: SAMPLED_BAND root    1.6617638088645E+00   8.1912774728635E-04  estimate   3.00E-15  nearest Muller root   2.20E-14
+38: SAMPLED_BAND root    3.5737103574670E+00   2.2087108116460E-04  estimate   1.55E-15  nearest Muller root   2.61E-15
+38: SAMPLED_BAND root    2.4863857194332E+00   6.8476194520775E-08  estimate   4.61E-15  nearest Muller root   4.19E-15
+38: SAMPLED_BAND root    4.8579819410940E+00   2.6972015181882E-07  estimate   1.54E-15  nearest Muller root   8.61E-15
+38: SAMPLED_BAND half-degree model root    4.8579819410676E+00   2.6972015474116E-07  nearest returned root   5.43E-12
+38: SAMPLED_BAND half-degree model root    3.5737103575007E+00   2.2087114493305E-04  nearest returned root   2.02E-11
+38: SAMPLED_BAND half-degree model root    1.6617638092443E+00   8.1912771155995E-04  nearest returned root   2.30E-10
+38: SAMPLED_BAND half-degree model root    2.4863857194191E+00   6.8476225122400E-08  nearest returned root   5.69E-12
+38: SAMPLED_VARIANT incoming phase: status  0  root    1.6617638088645E+00  -8.1912774728780E-04  shift from the outgoing root   9.86E-04
+38: SAMPLED_REFUSAL window containing lambda = 0: status  1  roots   0  evaluations   0
+38: SAMPLED_REFUSAL window crossing a refused band: status  6  roots   0  evaluations   7
+38: SAMPLED_REFUSAL fewer samples than the model needs: status  1  roots   0  evaluations   0
+38: SAMPLED_REFUSAL non-finite samples: status  1  roots   0  evaluations   1
+38: SAMPLED_REFUSAL disk around the IL pole at lambda = 0: Laurent ratio   5.31E+02  bar   1.65E-03
+38: SAMPLED_REFUSAL disk containing a pole of S: status  6  roots   0  evaluations   4
+38:   qnm_sampled_roots: 33 passed, 0 failed
+ 4/23 Test #38: test_qnm_sampled_roots ...............   Passed   49.89 sec
+test 39
+      Start 39: test_qnm_band_survey
+
+39: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_qnm_band_survey "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/qnm_band_survey.nml"
+39: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+39: Environment variables:
+39:  MallocLargeCache=0
+39:  OMP_NUM_THREADS=1
+39:  VECLIB_MAXIMUM_THREADS=1
+39:  OPENBLAS_NUM_THREADS=1
+39: Test timeout computed to be: 120
+39: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+39: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+39:
+39:  # EOS: neutral_N1_K100
+39:  # Low-density EOS: tail
+39:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+39:
+39:  Configurating spherical guess ...
+39:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+39:     |         1       16.95000       14.04875        1.39987        0.07275
+39:     |         2       17.10255       14.15486        1.40022        0.07388
+39:     |         3       11.99819       14.15486        1.40022        0.07388
+39: SURVEY_INPUT neutral_N1_K100  201    6   8.91640000E+14   3.00000000E-01   5.00000000E+00
+39: SURVEY_STATUS status, trial, floor calls, survey calls, Gram      0     8     0     0    39   6.14597014E+02
+39: SURVEY_FLOORS    0.000000000E+00   0.000000000E+00   0.000000000E+00   0.000000000E+00
+39: SURVEY_RATIONAL samples, passes, support, fallback windows     33     1    14     0
+39: SURVEY_ROOT F   1.10972502013280E+00  -2.98803811913924E-05  2.71382E-04  1.29365E-14  6.65480E-14  1.00000E-10    0    0
+39: SURVEY_ROOT H1   3.04145925451176E+00  -4.66325167264554E-06  1.44729E-04  3.96607E-15  3.07602E-15  1.00000E-10    1    1
+39: SURVEY_ROOT H2   4.54966234791567E+00  -3.61890676718108E-06  1.26233E-04  5.79873E-15  4.03627E-15  1.00000E-10    2    2
+39: SURVEY_DISPLACEMENT_SPLIT 1 0 9 0   7.687347E-14   5.678166E+11
+39: SURVEY_DISPLACEMENT_TRAINING 9 10 F    7.687347135820638E-14    1.000000000000000E-05
+39: SURVEY_DISPLACEMENT_SPLIT_ROOT 1    1.109725020132651E+00   -2.988038119510809E-05 0 0
+39: SURVEY_DISPLACEMENT_SPLIT 2 0 12 1   1.797693+308   4.103401E+12
+39: SURVEY_DISPLACEMENT_TRAINING 5 11 T    9.598158196210382E-14    1.000000000000000E-30
+39: SURVEY_DISPLACEMENT_SPLIT_ROOT 2    1.109725020132939E+00   -2.988038119584625E-05 0 0
+39: SURVEY_DISPLACEMENT_SPLIT 3 0 5 0   4.701631E-14   3.708401E+12
+39: SURVEY_DISPLACEMENT_TRAINING 5 6 F    4.701631112847618E-14    7.678526556968306E-13
+39: SURVEY_DISPLACEMENT_SPLIT_ROOT 3    1.109725020132772E+00   -2.988038118880287E-05 0 0
+39: SURVEY_FORCED status, leaves, roots, floor calls, survey calls      5     1     0     6    25
+39: SURVEY_FAILED_LEAF    8.87500000000E-01   0.00000000000E+00   1.18125000000E+00   0.00000000000E+00
+39: SURVEY_CONDITION certificate status and rcond   4   4.4408920985006183E-16
+39: SURVEY_CONDITION singular sample status, LU count and rcond   4  1  -1.0000000000000000E+00
+39: SURVEY_DEGREE window   1.00  2.00 expected degree   6 search calls   8
+39: SURVEY_DEGREE window   1.00  2.00 expected degree  12 search calls  14
+39: SURVEY_RATIONAL_PROBE level, status, roots, samples, passes, fallbacks, gap  2   0   2   7   2   0  2.055E-17
+39: SURVEY_RATIONAL_PROBE level, status, roots, samples, passes, fallbacks, gap  0   0   2   3   1   1  2.835E-13
+39: SURVEY_SPECTRUM in-ellipse zeros, arrowhead, gap   2  2  4.116E-16
+39: SURVEY_CONFLUENT multiplicity, zeros, gap   2  2  2.281E-15
+39: SURVEY_CONFLUENT multiplicity, zeros, gap   3  2  9.774E-16
+39:   qnm_band_survey: 42 passed, 0 failed
+ 5/23 Test #39: test_qnm_band_survey .................   Passed   33.38 sec
+test 40
+      Start 40: test_displacement_survey_loewner
+
+40: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_qnm_band_survey "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/displacement_survey_loewner.nml"
+40: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+40: Environment variables:
+40:  MallocLargeCache=0
+40:  OMP_NUM_THREADS=1
+40:  VECLIB_MAXIMUM_THREADS=1
+40:  OPENBLAS_NUM_THREADS=1
+40: Test timeout computed to be: 120
+40: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+40: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+40:
+40:  # EOS: neutral_N1_K100
+40:  # Low-density EOS: tail
+40:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+40:
+40:  Configurating spherical guess ...
+40:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+40:     |         1       16.95000       14.04875        1.39987        0.07275
+40:     |         2       17.10255       14.15486        1.40022        0.07388
+40:     |         3       11.99819       14.15486        1.40022        0.07388
+40:   qnm_band_survey: 8 passed, 0 failed
+40: Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+ 6/23 Test #40: test_displacement_survey_loewner .....   Passed    9.60 sec
+test 41
+      Start 41: test_potential_qnm
+
+41: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_potential_qnm "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/potential_qnm.nml"
+41: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+41: Environment variables:
+41:  MallocLargeCache=0
+41:  OMP_NUM_THREADS=1
+41:  VECLIB_MAXIMUM_THREADS=1
+41:  OPENBLAS_NUM_THREADS=1
+41: Test timeout computed to be: 240
+41: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+41: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+41:
+41:  # EOS: neutral_N1_K100
+41:  # Low-density EOS: tail
+41:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+41:
+41:  Configurating spherical guess ...
+41:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+41:     |         1       16.20000       11.92138        1.62418        0.03657
+41:     |         2       16.27452       11.96361        1.62430        0.03702
+41:     |         3        9.41233       11.96361        1.62430        0.03702
+41: PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  201   41    6   8   1  mode ci
+41: PQNM_BACKGROUND M, areal R (code):   6.535585144670E-02  3.260065412947E-01  r_e   2.5650E-01
+41: PQNM_BACKGROUND dM/M, dR/R vs reference:  -5.9857E-05 -8.3601E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   9.5473E-05
+41: PQNM_START Cowling root   1.883403605949E+00  0.000000000000E+00  iterations   3
+41: PQNM_SOLVER driver newton  wall s     1.9021  evaluations, form LU, pointwise LU     5    5    0
+41: PQNM_ROOT omega    1.6617638088645E+00   8.1912774728775E-04  iterations   4  status  0
+41: PQNM_ROOT last step, spread   4.129E-14  1.520E-08  |mu|   9.466E-13  isolation |mu2/mu1|   9.505E+12  admission margin   3.074E-01
+41: PQNM_RESIDUAL reduced   1.089E-16  band   7.487E-14  rcond   2.931E-06
+41: PQNM_CLASSIFY Lorenz ratio   6.031E-04  interior Delta p/H ratio   1.460E-01  TT ratio   7.277E-01
+41: PQNM_COEFFICIENTS |c|   1.00E+00  1.27E-01  3.86E-02  1.24E-02  4.26E-03  1.49E-03  5.36E-04  1.89E-04  8.09E-05  1.39E-15  5.70E-17  2.85E-16  1.20E-16  2.28E-17  5.15E-17  6.44E-17  1.43E-16  1.99E-16
+41: PQNM_COST cpu s (setup and solves):       3.3
+41: PQNM_F1 |Re d omega|/|omega|, |Im d omega|/|Im omega|:   1.9082E-04  2.6105E-04  bars (Re incl. allowance, Im):   1.0955E-03  1.0000E-01
+41: PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+41: PQNM_FORM omega   1.6618E+00  8.1913E-04  pencil gap   2.12E-16  margin difference   0.00E+00
+41: PQNM_FORM omega   1.6784E+00  4.1508E-03  pencil gap   2.24E-16  margin difference   0.00E+00
+41: PQNM_FORM omega   1.6119E+00  7.9455E-04  pencil gap   1.23E-16  margin difference   0.00E+00
+41: PQNM_FORM omega   1.7449E+00 -1.5758E-02  pencil gap   1.97E-16  margin difference   0.00E+00
+41: PQNM_DERIVATIVE relative pencil, eigenvalue gaps   1.066E-10  1.258E-09
+41: PQNM_SETUP_FORM nodes and gaps (vacuum, grid, product, weak), corrupt gap    1194    600    360   1206   3.3801E-16   6.9868E-16   7.3320E-16   9.4876E-16   1.0000E-02
+41: PQNM_REFUSAL lambda = 0 status: 6
+41: PQNM_REFUSAL non-finite omega status: 1
+41: PQNM_REFUSAL non-finite start status: 1
+41: PQNM_REFUSAL admission (real s inside the inertial window) status: 6
+41: PQNM_REFUSAL phase transition status: 1
+41: PQNM_REFUSAL scalar-tensor theory status: 1
+41:   potential_qnm: 139433 passed, 0 failed
+ 7/23 Test #41: test_potential_qnm ...................   Passed    9.80 sec
+test 42
+      Start 42: test_potential_qnm_survey
+
+42: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_potential_qnm "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/potential_qnm_survey.nml" "survey"
+42: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+42: Environment variables:
+42:  MallocLargeCache=0
+42:  OMP_NUM_THREADS=1
+42:  VECLIB_MAXIMUM_THREADS=1
+42:  OPENBLAS_NUM_THREADS=1
+42: Test timeout computed to be: 240
+42: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+42: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+42:
+42:  # EOS: neutral_N1_K100
+42:  # Low-density EOS: tail
+42:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+42:
+42:  Configurating spherical guess ...
+42:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+42:     |         1       16.20000       11.92138        1.62418        0.03657
+42:     |         2       16.27452       11.96361        1.62430        0.03702
+42:     |         3        9.41233       11.96361        1.62430        0.03702
+42: PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  201   41    6   8   1  mode survey
+42: PQNM_BACKGROUND M, areal R (code):   6.535585144670E-02  3.260065412947E-01  r_e   2.5650E-01
+42: PQNM_BACKGROUND dM/M, dR/R vs reference:  -5.9857E-05 -8.3601E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   9.5473E-05
+42: PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin    2   1.200000000000000E+00   5.200000000000000E+00    0    4    0    0   9.82373E-02
+42: PQNM_SURVEY_TRIAL selected orders, Gram condition, setups    8   1   1.23331E+01   1
+42: PQNM_SURVEY_SETUP wall s     1.198572
+42: PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU      9     4     0    13     0
+42: PQNM_SURVEY_WALL s     6.517863
+42: PQNM_SURVEY_FALLBACK
+42: PQNM_SURVEY_LOEWNER    6.8662287006710E+13   9.9282838020070E-14   8.4605959672322E-14
+42: PQNM_SURVEY_ROOT    2   1.661763808864465E+00   8.191277472863097E-04   0   0   5.09554E-13   1.00000E-10
+42: PQNM_SURVEY_ROOT    2   2.486385719433219E+00   6.847619877927627E-08   0   0   8.91608E-16   1.00000E-10
+42: PQNM_SURVEY_ROOT    2   3.573710357466894E+00   2.208710811643124E-04   1   1   2.00287E-14   1.00000E-10
+42: PQNM_SURVEY_ROOT    2   4.857981941093950E+00   2.697201523678165E-07   1   1   6.50586E-14   1.00000E-10
+42: PQNM_SURVEY_REFERENCE gap    1  3.52089304E-14
+42: PQNM_SURVEY_REFERENCE gap    2  1.91076662E-14
+42: PQNM_SURVEY_REFERENCE gap    3  1.06581417E-13
+42: PQNM_SURVEY_REFERENCE gap    4  4.97847556E-14
+42:   potential_qnm: 14 passed, 0 failed
+ 8/23 Test #42: test_potential_qnm_survey ............   Passed    9.13 sec
+test 43
+      Start 43: test_potential_qnm_survey_rational
+
+43: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_potential_qnm "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/potential_qnm_survey_rational.nml" "survey"
+43: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+43: Environment variables:
+43:  MallocLargeCache=0
+43:  OMP_NUM_THREADS=1
+43:  VECLIB_MAXIMUM_THREADS=1
+43:  OPENBLAS_NUM_THREADS=1
+43: Test timeout computed to be: 240
+43: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+43: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+43:
+43:  # EOS: neutral_N1_K100
+43:  # Low-density EOS: tail
+43:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+43:
+43:  Configurating spherical guess ...
+43:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+43:     |         1       16.20000       11.92138        1.62418        0.03657
+43:     |         2       16.27452       11.96361        1.62430        0.03702
+43:     |         3        9.41233       11.96361        1.62430        0.03702
+43: PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  201   41    6   8   1  mode survey
+43: PQNM_BACKGROUND M, areal R (code):   6.535585144670E-02  3.260065412947E-01  r_e   2.5650E-01
+43: PQNM_BACKGROUND dM/M, dR/R vs reference:  -5.9857E-05 -8.3601E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   9.5473E-05
+43: PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin    2   1.200000000000000E+00   5.200000000000000E+00    0    4    0    0   9.82373E-02
+43: PQNM_SURVEY_TRIAL selected orders, Gram condition, setups    8   1   1.23331E+01   1
+43: PQNM_SURVEY_SETUP wall s     1.194863
+43: PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU     33     4     0    37     0
+43: PQNM_SURVEY_WALL s    10.290093
+43: PQNM_SURVEY_FALLBACK
+43: PQNM_SURVEY_LOEWNER   -1.0000000000000E+00   4.4055304134319E-10  -1.0000000000000E+00
+43: PQNM_SURVEY_ROOT    2   1.661763808864559E+00   8.191277472858076E-04   0   0   2.67661E-14   1.00000E-10
+43: PQNM_SURVEY_ROOT    2   2.486385719433221E+00   6.847620042206506E-08   0   0   3.24200E-15   1.00000E-10
+43: PQNM_SURVEY_ROOT    2   3.573710357466939E+00   2.208710811651328E-04   1   1   1.16923E-11   1.00000E-10
+43: PQNM_SURVEY_ROOT    2   4.857981941093950E+00   2.697201524980872E-07   1   1   4.23770E-16   1.00000E-10
+43: PQNM_SURVEY_REFERENCE gap    1  5.91277195E-14
+43: PQNM_SURVEY_REFERENCE gap    2  2.14416279E-14
+43: PQNM_SURVEY_REFERENCE gap    3  6.12893108E-14
+43: PQNM_SURVEY_REFERENCE gap    4  4.97792807E-14
+43:   potential_qnm: 12 passed, 0 failed
+ 9/23 Test #43: test_potential_qnm_survey_rational ...   Passed   10.49 sec
+test 44
+      Start 44: test_potential_qnm_rotating
+
+44: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_potential_qnm "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/potential_qnm_rotating.nml" "rotating_ci"
+44: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+44: Environment variables:
+44:  MallocLargeCache=0
+44:  OMP_NUM_THREADS=1
+44:  VECLIB_MAXIMUM_THREADS=1
+44:  OPENBLAS_NUM_THREADS=1
+44: Test timeout computed to be: 240
+44: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+44: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+44:
+44:  # EOS: neutral_N1_K100
+44:  # Low-density EOS: tail
+44:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+44:
+44:  Configurating spherical guess ...
+44:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+44:     |         1       16.20000       11.92138        1.62418        0.03657
+44:     |         2       16.27452       11.96361        1.62430        0.03702
+44:     |         3        9.41233       11.96361        1.62430        0.03702
+44: PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  201   41    6   8   1  mode rotating_ci
+44: PQNM_BACKGROUND M, areal R (code):   6.535585144670E-02  3.260065412947E-01  r_e   2.5650E-01
+44: PQNM_BACKGROUND dM/M, dR/R vs reference:  -5.9857E-05 -8.3601E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   9.5473E-05
+44: PQNM_EQUILIBRIUM axis   0.9900  Omega_e   1.72432171E-01  Omega_e/Omega_K   1.2700E-01  T/|W|   2.3597E-03  M, areal R (code)   6.558854965E-02  3.274295460E-01  r_e   2.575913E-01
+44: PQNM_SOLVER driver newton  wall s     2.0544  evaluations, form LU, pointwise LU     6    6    0
+44: PQNM_ROOT omega    1.4149844063614E+00   3.4172637827569E-04  iterations   5  status  0
+44: PQNM_ROOT last step, spread   5.179E-14  1.700E-09  |mu|   5.567E-13  isolation |mu2/mu1|   1.547E+13  admission margin   2.897E-01
+44: PQNM_RESIDUAL reduced   1.616E-16  band   6.510E-14  rcond   2.988E-06
+44: PQNM_CLASSIFY Lorenz ratio   6.219E-04  interior Delta p/H ratio   1.362E-01  TT ratio   7.278E-01
+44: PQNM_COEFFICIENTS |c|   1.00E+00  1.23E-01  3.81E-02  1.23E-02  4.24E-03  1.49E-03  5.39E-04  1.91E-04  8.28E-05  8.20E-04  9.19E-05  2.51E-05  9.42E-06  2.00E-06  2.02E-06  4.51E-07  9.38E-07  4.70E-07
+44: PQNM_STEP axis   0.9900 m   2 omega    1.4149844063614E+00   3.4172637827569E-04  margin   2.897E-01  real projection margin   2.897E-01 admitted T  trial ratio l4/l2   8.204E-04
+44: PQNM_NODES V sign changes (equatorial, polar ray):   0  0
+44: PQNM_CI |Re d omega|/|omega|, |Im d omega|/|Im omega| vs 401 x 8:   3.1211E-04  3.0315E-03  bars   6.6000E-04  6.0000E-03
+44: PQNM_FORM omega   1.4150E+00  3.4173E-04  pencil gap   4.70E-16  margin difference   0.00E+00
+44: PQNM_FORM omega   1.4291E+00  3.1751E-03  pencil gap   2.50E-16  margin difference   0.00E+00
+44: PQNM_FORM omega   1.3725E+00  3.3147E-04  pencil gap   2.63E-16  margin difference   0.00E+00
+44: PQNM_FORM omega   1.4857E+00 -1.3791E-02  pencil gap   2.84E-16  margin difference   0.00E+00
+44: PQNM_DERIVATIVE relative pencil, eigenvalue gaps   1.079E-10  1.009E-09
+44: PQNM_SETUP_FORM nodes and gaps (vacuum, grid, product, weak), corrupt gap    1194    594    360   1206   1.8644E-16   1.4722E-15   1.5767E-15   2.4579E-15   1.0000E-02
+44: PQNM_REFUSAL real omega inside the excluded band (rotating) status: 6
+44: PQNM_CONDITION status, LU, omega, rcond, margin    4   1  -3.448643429868499E-01   3.882118686581972E-09   8.538654242107332E-15   3.430574870299616E-08
+44: PQNM_REFUSAL lambda = 0 (rotating) status: 6
+44:   potential_qnm: 138832 passed, 0 failed
+10/23 Test #44: test_potential_qnm_rotating ..........   Passed    9.88 sec
+test 45
+      Start 45: test_displacement_qnm
+
+45: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_displacement_qnm "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/displacement_qnm.nml"
+45: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+45: Environment variables:
+45:  MallocLargeCache=0
+45:  OMP_NUM_THREADS=1
+45:  VECLIB_MAXIMUM_THREADS=1
+45:  OPENBLAS_NUM_THREADS=1
+45: Test timeout computed to be: 360
+45: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+45: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+45:
+45:  # EOS: neutral_N1_K100
+45:  # Low-density EOS: tail
+45:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+45:
+45:  Configurating spherical guess ...
+45:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+45:     |         1       16.20000       11.92138        1.62418        0.03657
+45:     |         2       16.27452       11.96361        1.62430        0.03702
+45:     |         3        9.41233       11.96361        1.62430        0.03702
+45: DQNM_INPUT eos SDIV MDIV n_mu j_max: neutral_N1_K100  201   41    6   8
+45: DQNM_BACKGROUND M, areal R (code):   6.535585144670E-02  3.260065412947E-01  r_e   2.5650E-01
+45: DQNM_BACKGROUND dM/M, dR/R vs reference:  -5.9857E-05 -8.3601E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   9.5473E-05
+45: DQNM_SETUP j_max k_max exclude l=0:    8   1 T  trials  19  Gram condition   1.498E+04
+45: DQNM_START Kelvin   1.228422E+00  Cowling root   1.883393878760E+00  0.000000000000E+00  |mu|   1.0531E-14
+45: DQNM_SCAN omega   1.130036E+00  |mu|   1.0968E+00  status  0
+45: DQNM_SCAN omega   1.224206E+00  |mu|   1.0439E+00  status  0
+45: DQNM_SCAN omega   1.318376E+00  |mu|   8.4470E-01  status  0
+45: DQNM_SCAN omega   1.412545E+00  |mu|   6.3140E-01  status  0
+45: DQNM_SCAN omega   1.506715E+00  |mu|   4.0413E-01  status  0
+45: DQNM_SCAN omega   1.600885E+00  |mu|   1.6304E-01  status  0
+45: DQNM_SCAN omega   1.695054E+00  |mu|   9.1773E-02  status  0
+45: DQNM_SCAN omega   1.789224E+00  |mu|   3.6004E-01  status  0
+45: DQNM_SCAN omega   1.883394E+00  |mu|   6.4165E-01  status  0
+45: DQNM_ROOT omega    1.6617178811676E+00   8.2227286758519E-04  iterations   3  status  0
+45: DQNM_ROOT last step, spread   3.909E-12  2.811E-07  |mu|   3.729E-14  isolation |mu2/mu1|   6.363E+13
+45: DQNM_RESIDUAL reduced   1.804E-16  band   3.649E-13  rcond   1.353E-06  baryon number ratio   7.617E-15
+45: DQNM_DEFECTS Euler rows 5:6 interior, band   1.688E-04  9.379E-01  Lorenz ratio   5.529E-04  TT ratio   5.608E-01  xi^r sign changes   0
+45: DQNM_COEFFICIENTS |c|   1.00E+00  2.65E-03  3.85E-05  2.89E-04  2.36E-05  4.45E-05  1.28E-05  1.08E-05  2.81E-06  4.91E-01  1.55E-02  8.90E-04  6.80E-05  1.93E-05  8.85E-07  6.05E-06  2.17E-06  3.63E-06  8.81E-01
+45: DQNM_COST cpu s (l = 2 setup, start, root):      11.5
+45: DQNM_CHECK1 |Re d omega|/|omega|, |Im d omega|/|Im omega|:   1.6318E-04  3.5775E-03  bars (Re incl. allowance, Im):   1.0955E-03  1.0000E-01
+45: DQNM_CHECK5 matter off: Re, Im gaps   1.3359E-01  1.0000E+00
+45: DQNM_ROOT omega    1.6617178811676E+00  -8.2227286758595E-04  iterations   2  status  0
+45: DQNM_ROOT last step, spread   6.716E-11  1.407E-03  |mu|   4.260E-15  isolation |mu2/mu1|   5.569E+14
+45: DQNM_RESIDUAL reduced   1.183E-16  band   2.672E-13  rcond   1.353E-06  baryon number ratio   7.289E-15
+45: DQNM_DEFECTS Euler rows 5:6 interior, band   1.688E-04  9.379E-01  Lorenz ratio   5.529E-04  TT ratio   5.608E-01  xi^r sign changes   0
+45: DQNM_COEFFICIENTS |c|   1.00E+00  2.65E-03  3.85E-05  2.89E-04  2.36E-05  4.45E-05  1.28E-05  1.08E-05  2.81E-06  4.91E-01  1.55E-02  8.90E-04  6.80E-05  1.93E-05  8.85E-07  6.05E-06  2.17E-06  3.63E-06  8.81E-01
+45: DQNM_CHECK5 incoming phase: Re, Im gaps   1.6318E-04  2.0036E+00  status  0
+45: DQNM_SELF Cowling |(mu + omega^2) change| / omega^2:   6.260E-15
+45: DQNM_SETUP j_max k_max exclude l=0:    8   0 F  trials   9  Gram condition   1.788E+03
+45: DQNM_SCAN omega   2.456845E-01  |mu|   3.2612E-01  status  0
+45: DQNM_SCAN omega   4.466991E-01  |mu|   2.2811E-01  status  0
+45: DQNM_SCAN omega   6.477137E-01  |mu|   7.4296E-02  status  0
+45: DQNM_SCAN omega   8.487283E-01  |mu|   1.3376E-01  status  0
+45: DQNM_SCAN omega   1.049743E+00  |mu|   3.9377E-01  status  0
+45: DQNM_SCAN omega   1.250757E+00  |mu|   7.0253E-01  status  0
+45: DQNM_SCAN omega   1.451772E+00  |mu|   1.0557E+00  status  0
+45: DQNM_SCAN omega   1.652787E+00  |mu|   1.4474E+00  status  0
+45: DQNM_SCAN omega   1.853801E+00  |mu|   1.8701E+00  status  0
+45: DQNM_SCAN omega   2.054816E+00  |mu|   2.3138E+00  status  0
+45: DQNM_SCAN omega   2.255830E+00  |mu|   2.7663E+00  status  0
+45: DQNM_SCAN omega   2.456845E+00  |mu|   3.2129E+00  status  0
+45: DQNM_ROOT omega    7.2560995986824E-01  -3.5519635561075E-06  iterations   4  status  0
+45: DQNM_ROOT last step, spread   1.038E-13  6.575E-09  |mu|   1.194E-14  isolation |mu2/mu1|   9.576E+14
+45: DQNM_RESIDUAL reduced   2.208E-17  band   2.827E-13  rcond   1.868E-06  baryon number ratio   1.581E-06
+45: DQNM_DEFECTS Euler rows 5:6 interior, band   5.340E-03  9.971E-01  Lorenz ratio   1.066E-02  TT ratio   1.275E-12  xi^r sign changes   0
+45: DQNM_COEFFICIENTS |c|   1.00E+00  7.84E-02  1.49E-02  3.02E-03  7.95E-04  1.99E-04  8.21E-05  9.72E-06  1.41E-05
+45: DQNM_COST cpu s (l = 0 setup, scan, root):      12.8
+45: DQNM_CHECK3 sigma_F^2    5.2650981384737E-01  relative gap   1.1496E-03  |Im omega|/Re omega   4.8951E-06  xi^r sign changes   0
+45: DQNM_SETUP j_max k_max exclude l=0:    8   0 F  trials   9  Gram condition   1.788E+03
+45: DQNM_ROOT omega    9.8772969909419E-20  -5.8883241172973E-01  iterations   5  status  0
+45: DQNM_ROOT last step, spread   1.750E-12  1.573E-06  |mu|   1.450E-13  isolation |mu2/mu1|   6.754E+13
+45: DQNM_RESIDUAL reduced   2.057E-16  band   2.553E-13  rcond   3.242E-06  baryon number ratio   1.432E-06
+45: DQNM_DEFECTS Euler rows 5:6 interior, band   8.383E-03  9.942E-01  Lorenz ratio   1.045E-02  TT ratio   2.305E-13  xi^r sign changes   0
+45: DQNM_COEFFICIENTS |c|   1.00E+00  1.12E-01  1.97E-02  4.20E-03  1.11E-03  2.87E-04  1.11E-04  1.61E-05  1.88E-05
+45: DQNM_CHECK5 Gamma1 = 5/3 sigma_F^2   -3.4672360910345E-01  relative shift   1.6585E+00
+45: DQNM_SETUP j_max k_max exclude l=0:    8   0 F  trials   9  Gram condition   1.788E+03
+45: DQNM_REFUSAL lambda = 0 status: 6
+45: DQNM_REFUSAL non-finite omega status: 1
+45: DQNM_REFUSAL non-finite start status: 1
+45: DQNM_REFUSAL no finite output status: 1
+45: DQNM_REFUSAL rotating background status: 1
+45: DQNM_REFUSAL scalar-tensor theory status: 1
+45: DQNM_REFUSAL phase transition status: 1
+45: DQNM_REFUSAL trial size beyond the shared limit status: 1
+45:   displacement_qnm: 26 passed, 0 failed
+11/23 Test #45: test_displacement_qnm ................   Passed   37.30 sec
+test 46
+      Start 46: test_m0_rotating_qnm
+
+46: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_m0_rotating_qnm "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/m0_rotating_qnm.nml"
+46: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+46: Environment variables:
+46:  MallocLargeCache=0
+46:  OMP_NUM_THREADS=1
+46:  VECLIB_MAXIMUM_THREADS=1
+46:  OPENBLAS_NUM_THREADS=1
+46: Test timeout computed to be: 600
+46: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+46: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+46:
+46:  # EOS: neutral_N1_K100
+46:  # Low-density EOS: tail
+46:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+46:
+46:  Configurating spherical guess ...
+46:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+46:     |         1       16.20000       11.92138        1.62418        0.03657
+46:     |         2       16.27452       11.96361        1.62430        0.03702
+46:     |         3        9.41233       11.96361        1.62430        0.03702
+46: RQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  201   41    6   5   3
+46: RQNM_BACKGROUND axis ratio   1.00000  Omega_e   0.000000E+00  T/|W|   0.0000E+00
+46: RQNM_SETUP trials   45  Gram condition   6.726E+07
+46: RQNM_SURFACE cut indices   101  101  101  101  101  101
+46: RQNM_ROOT omega    7.2560990449516E-01  -3.1679886504471E-06  iterations   2  status  0
+46: RQNM_RESIDUAL reduced   3.022E-16  band   3.811E-13  rcond   1.868E-06  isolation |mu2/mu1|   6.503E+12
+46: RQNM_DEFECTS Euler rows 5:6 interior, band   6.496E-02  9.971E-01  Lorenz ratio   1.064E-02  TT ratio   2.449E-13  xi^r sign changes (equatorial ray, all rays)   0  0
+46: RQNM_BACKGROUND axis ratio   0.99800  Omega_e   7.733285E-02  T/|W|   4.7274E-04
+46: RQNM_SETUP trials   45  Gram condition   6.806E+07
+46: RQNM_SURFACE cut indices   100  100  100  100  100  100
+46: RQNM_ROOT omega    7.2433640286751E-01  -2.5712947790080E-06  iterations   2  status  0
+46: RQNM_RESIDUAL reduced   5.364E-16  band   3.327E-13  rcond   1.867E-06  isolation |mu2/mu1|   2.080E+12
+46: RQNM_DEFECTS Euler rows 5:6 interior, band   6.593E-02  9.942E-01  Lorenz ratio   1.066E-02  TT ratio   6.349E-04  xi^r sign changes (equatorial ray, all rays)   0  0
+46: RQNM_CHECK1 delta   2.000E-03  Re(omega)^2    5.2466322451904E-01  overlap with the previous root   1.0000E+00
+46: RQNM_BACKGROUND axis ratio   0.99500  Omega_e   1.221460E-01  T/|W|   1.1811E-03
+46: RQNM_SETUP trials   45  Gram condition   6.921E+07
+46: RQNM_SURFACE cut indices   100  100  100  100  100  100
+46: RQNM_ROOT omega    7.2242829637157E-01  -1.8195360338389E-06  iterations   3  status  0
+46: RQNM_RESIDUAL reduced   4.660E-16  band   3.394E-13  rcond   1.867E-06  isolation |mu2/mu1|   1.052E+13
+46: RQNM_DEFECTS Euler rows 5:6 interior, band   6.633E-02  9.898E-01  Lorenz ratio   1.068E-02  TT ratio   1.550E-03  xi^r sign changes (equatorial ray, all rays)   0  0
+46: RQNM_CHECK1 delta   5.000E-03  Re(omega)^2    5.2190264339833E-01  overlap with the previous root   1.0000E+00
+46: RQNM_BACKGROUND axis ratio   0.99000  Omega_e   1.724322E-01  T/|W|   2.3597E-03
+46: RQNM_SETUP trials   45  Gram condition   7.098E+07
+46: RQNM_SURFACE cut indices   100  100  100  100  100  100
+46: RQNM_ROOT omega    7.1925593383709E-01  -9.4644089787934E-07  iterations   3  status  0
+46: RQNM_RESIDUAL reduced   3.800E-16  band   3.295E-13  rcond   1.866E-06  isolation |mu2/mu1|   9.697E+12
+46: RQNM_DEFECTS Euler rows 5:6 interior, band   6.703E-02  9.827E-01  Lorenz ratio   1.072E-02  TT ratio   2.976E-03  xi^r sign changes (equatorial ray, all rays)   0  0
+46: RQNM_CHECK1 delta   1.000E-02  Re(omega)^2    5.1732909835987E-01  overlap with the previous root   1.0000E+00
+46: RQNM_CHECK1 axis-1 Re(omega)^2    5.2650973350148E-01  linear extrapolant    5.2650361193285E-01  relative gap   1.1627E-05  middle point off the line (relative)  -1.9532E-05
+46: RQNM_CHECK4 rows 3, 4 after the local solve (term-scaled)   3.274E-15  1.665E-15  global baryon ratio   9.306E-07
+46: RQNM_OVERFLOW node   49    1  row defects   1.000E+00        NaN  local_rows   1.000E+00        NaN  status 0
+46: RQNM_ROOT omega    7.1925593383720E-01   9.4644089955429E-07  iterations   2  status  0
+46: RQNM_RESIDUAL reduced   5.549E-16  band   3.304E-13  rcond   1.866E-06  isolation |mu2/mu1|   2.604E+12
+46: RQNM_DEFECTS Euler rows 5:6 interior, band   6.703E-02  9.827E-01  Lorenz ratio   1.072E-02  TT ratio   2.976E-03  xi^r sign changes (equatorial ray, all rays)   0  0
+46: RQNM_CHECK5 Im omega/Re omega outgoing  -1.3159E-06  incoming   1.3159E-06  3x floor   1.4700E-05  incoming status  0
+46: RQNM_CHECK5 below three times the nonrotating floor: sign reported, not barred
+46: RQNM_COST cpu s (backgrounds, setups, roots):      25.3
+46: RQNM_REFUSAL lambda = 0 status: 6
+46: RQNM_REFUSAL differential rotation law status: 1
+46: RQNM_REFUSAL scalar-tensor theory status: 1
+46: RQNM_REFUSAL non-finite background status: 1
+46: RQNM_REFUSAL l-sector subset with rotation status: 1
+46: RQNM_REFUSAL rotation on an unflattened background status: 1
+46:   m0_rotating_qnm: 27 passed, 0 failed
+12/23 Test #46: test_m0_rotating_qnm .................   Passed   25.86 sec
+test 47
+      Start 47: test_dirac_qnm
+
+47: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_dirac_qnm "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/dirac_qnm.nml" "strict"
+47: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+47: Environment variables:
+47:  MallocLargeCache=0
+47:  OMP_NUM_THREADS=1
+47:  VECLIB_MAXIMUM_THREADS=1
+47:  OPENBLAS_NUM_THREADS=1
+47: Test timeout computed to be: 120
+47: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+47: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+47:
+47:  # EOS: neutral_N1_K100
+47:  # Low-density EOS: tail
+47:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+47:
+47:  Configurating spherical guess ...
+47:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+47:     |         1       16.20000       11.92138        1.62418        0.03657
+47:     |         2       16.27452       11.96361        1.62430        0.03702
+47:     |         3        9.41233       11.96361        1.62430        0.03702
+47: DIRAC_BACKGROUND case eos SDIV MDIV e_c tolerance: strict neutral_N1_K100  401   41  2.000000E+15  1.000000E-12
+47: DIRAC_ROOT     1    0    0   7.2532622350202014E-01   0.0000000000000000E+00
+47: DIRAC_ROOT     2    1    1   3.5735421982466367E+00   0.0000000000000000E+00
+47: DIRAC_ROOT     3    2    2   5.4486665088616784E+00   0.0000000000000000E+00
+47: DIRAC_ROOT     4    3    3   7.2056419124634008E+00   0.0000000000000000E+00
+47: DIRAC_ROOT     5    4    4   8.9123442678873932E+00   0.0000000000000000E+00
+47: DIRAC_ROOT     6    5    5   1.0592606376473119E+01   0.0000000000000000E+00
+47: DIRAC_ROOT     7    6    6   1.2259048805334722E+01   0.0000000000000000E+00
+47: DIRAC_ROOT     8    7    7   1.3942999506646730E+01   0.0000000000000000E+00
+47: DIRAC_ROOT     9    8    8   1.5631423030989906E+01   0.0000000000000000E+00
+47: DIRAC_MODE nodes, frequency, relative error:  0   7.2532622350202014E-01   2.7755575615628914E-14
+47: DIRAC_MODE nodes, frequency, relative error:  1   3.5735421982466367E+00  -1.0169642905566434E-13
+47: DIRAC_WRONG_LAPSE relative F move:    3.2372769386894253E+00
+47:   dirac_qnm: 14 passed, 0 failed
+13/23 Test #47: test_dirac_qnm .......................   Passed    1.45 sec
+test 48
+      Start 48: test_dirac_qnm_loose
+
+48: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_dirac_qnm "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/dirac_qnm.nml" "loose"
+48: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+48: Environment variables:
+48:  MallocLargeCache=0
+48:  OMP_NUM_THREADS=1
+48:  VECLIB_MAXIMUM_THREADS=1
+48:  OPENBLAS_NUM_THREADS=1
+48: Test timeout computed to be: 120
+48: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+48: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+48:
+48:  # EOS: neutral_N1_K100
+48:  # Low-density EOS: tail
+48:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+48:
+48:  Configurating spherical guess ...
+48:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+48:     |         1       16.20000       11.92138        1.62418        0.03657
+48:     |         2       16.27452       11.96361        1.62430        0.03702
+48:     |         3        9.41233       11.96361        1.62430        0.03702
+48: DIRAC_BACKGROUND case eos SDIV MDIV e_c tolerance: loose neutral_N1_K100  401   41  2.000000E+15  1.000000E-07
+48: DIRAC_ROOT     1    0    0   7.2532628848761427E-01   0.0000000000000000E+00
+48: DIRAC_ROOT     2    1    1   3.5735422307823104E+00   0.0000000000000000E+00
+48: DIRAC_ROOT     3    2    2   5.4486665497267834E+00   0.0000000000000000E+00
+48: DIRAC_ROOT     4    3    3   7.2056419615897846E+00   0.0000000000000000E+00
+48: DIRAC_ROOT     5    4    4   8.9123443253062735E+00   0.0000000000000000E+00
+48: DIRAC_ROOT     6    5    5   1.0592606442280417E+01   0.0000000000000000E+00
+48: DIRAC_ROOT     7    6    6   1.2259048881220728E+01   0.0000000000000000E+00
+48: DIRAC_ROOT     8    7    7   1.3942999597519860E+01   0.0000000000000000E+00
+48: DIRAC_ROOT     9    8    8   1.5631423176543811E+01   0.0000000000000000E+00
+48: DIRAC_DRIFT relative F drift:    8.9595015406729317E-08
+48:   dirac_qnm: 6 passed, 0 failed
+14/23 Test #48: test_dirac_qnm_loose .................   Passed    0.69 sec
+test 49
+      Start 49: test_dirac_qnm_unstable
+
+49: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_dirac_qnm "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/dirac_qnm.nml" "unstable"
+49: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+49: Environment variables:
+49:  MallocLargeCache=0
+49:  OMP_NUM_THREADS=1
+49:  VECLIB_MAXIMUM_THREADS=1
+49:  OPENBLAS_NUM_THREADS=1
+49: Test timeout computed to be: 120
+49: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+49: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+49:
+49:  # EOS: neutral_N1_K100
+49:  # Low-density EOS: tail
+49:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+49:
+49:  Configurating spherical guess ...
+49:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+49:     |         1       15.90000       11.19388        1.63719        0.02915
+49:     |         2       16.00335       11.24852        1.63733        0.02931
+49:     |         3        8.66209       11.24852        1.63733        0.02931
+49: DIRAC_BACKGROUND case eos SDIV MDIV e_c tolerance: unstable neutral_N1_K100  401   41  2.616481E+15  1.000000E-12
+49: DIRAC_ROOT     1    0    0   0.0000000000000000E+00  -1.5252584067609912E-01
+49: DIRAC_ROOT     2    1    1   3.7021727837615779E+00   0.0000000000000000E+00
+49: DIRAC_ROOT     3    2    2   5.6917169888028978E+00   0.0000000000000000E+00
+49: DIRAC_ROOT     4    3    3   7.5469284543814386E+00   0.0000000000000000E+00
+49: DIRAC_ROOT     5    4    4   9.3457571494149168E+00   0.0000000000000000E+00
+49: DIRAC_ROOT     6    5    5   1.1115955241202240E+01   0.0000000000000000E+00
+49: DIRAC_ROOT     7    6    6   1.2877696281550682E+01   0.0000000000000000E+00
+49: DIRAC_ROOT     8    7    7   1.4687291437417711E+01   0.0000000000000000E+00
+49: DIRAC_ROOT     9    8    8   1.6566015779483866E+01   0.0000000000000000E+00
+49: DIRAC_GROWTH growth, relative error:    1.5252584067609912E-01   1.8214096897395393E-11
+49:   dirac_qnm: 6 passed, 0 failed
+15/23 Test #49: test_dirac_qnm_unstable ..............   Passed    0.71 sec
+test 50
+      Start 50: test_dirac_qnm_spectrum
+
+50: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_dirac_qnm "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/dirac_qnm_five_field.nml" "spectrum"
+50: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+50: Environment variables:
+50:  MallocLargeCache=0
+50:  OMP_NUM_THREADS=1
+50:  VECLIB_MAXIMUM_THREADS=1
+50:  OPENBLAS_NUM_THREADS=1
+50: Test timeout computed to be: 120
+50: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+50: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+50:
+50:  # EOS: neutral_N1_K100
+50:  # Low-density EOS: tail
+50:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+50:
+50:  Configurating spherical guess ...
+50:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+50:     |         1       16.20000       11.92138        1.62418        0.03657
+50:     |         2       16.27452       11.96361        1.62430        0.03702
+50:     |         3        9.41233       11.96361        1.62430        0.03702
+50: DIRAC_BACKGROUND case eos SDIV MDIV e_c tolerance: spectrum neutral_N1_K100  401   41  2.000000E+15  1.000000E-12
+50: DIRAC_ROOT     1    0    0   7.2532622350202014E-01   0.0000000000000000E+00
+50: DIRAC_ROOT     2    1    1   3.5735421982466367E+00   0.0000000000000000E+00
+50: DIRAC_ROOT     3    2    2   5.4486665088616784E+00   0.0000000000000000E+00
+50: DIRAC_ROOT     4    3    3   7.2056419124634008E+00   0.0000000000000000E+00
+50: DIRAC_ROOT     5    4    4   8.9123442678873932E+00   0.0000000000000000E+00
+50: DIRAC_ROOT     6    5    5   1.0592606376473119E+01   0.0000000000000000E+00
+50: DIRAC_ROOT     7    6    6   1.2259048805334722E+01   0.0000000000000000E+00
+50: DIRAC_ROOT     8    7    7   1.3942999506646730E+01   0.0000000000000000E+00
+50: DIRAC_ROOT     9    8    8   1.5631423030989906E+01   0.0000000000000000E+00
+50: DIRAC_RADIAL_GRID refinement, equilibrium nodes, perturbation nodes       1    401    401
+50: DIRAC_EQUILIBRIUM axis, M/Msun, R_e km, R_circ km, Omega_e, iterations    1.0000000000000000E+00   1.6242765521101952E+00   9.4129302839235223E+00   1.1964058686020637E+01   0.0000000000000000E+00      37
+50: DIRAC_AXIS   1.0000 spin   0.0000000E+00 status     0 block residual   2.98339E-13 wall s     1.670
+50: DIRAC_SPHERICAL   0   7.2532622350202014E-01   7.2532622350227594E-01   3.5260683262094972E-13
+50: DIRAC_SPHERICAL_MOMENTUM    3.7332690660391928E-06
+50: DIRAC_SPECTRUM	   1.0000000000000000E+00	   0.0000000000000000E+00	  19	   7.2532622350227594E-01	   0.0000000000000000E+00	   9.9999999999999978E-01	   1.0863254168408428E-25	   6.3058685722015493E-26	   3.7332690660391928E-06	   2.9833908509985038E-13	   1.6699999999999999E+00
+50: DIRAC_SPHERICAL   1   3.5735421982466367E+00   3.5735421982466176E+00   5.3290705182007514E-15
+50: DIRAC_EQUILIBRIUM axis, M/Msun, R_e km, R_circ km, Omega_e, iterations    9.9800000000000000E-01   1.6254270318451571E+00   9.4208935557034224E+00   1.1974411094768373E+01   7.7129136277093904E-02      42
+50: DIRAC_PARITY    7.1054273576010019E-15
+50: DIRAC_AXIS   0.9980 spin   7.7129136E-02 status     0 block residual   3.95200E-13 wall s     1.689
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  18	   3.2041860608184020E-01	   0.0000000000000000E+00	   1.4029636290269528E-10	   4.5129403305107065E-05	   9.9958136030984623E-01	   2.0661765774949103E-10	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  19	   7.2406046151020942E-01	   0.0000000000000000E+00	   9.9999974932316060E-01	   1.2724417211219991E-05	   5.2762609335790355E-09	   3.7367224908518172E-06	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  20	   1.6652939279103200E+00	   0.0000000000000000E+00	   1.3059550305585802E-05	   9.9999655452850333E-01	   2.5942984870796933E-05	   7.8631143177711854E-08	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  21	   2.4858604879808897E+00	   0.0000000000000000E+00	   1.6650157926143029E-08	   7.1323062735816984E-05	   9.9998510964688170E-01	   3.7769129225838018E-09	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  22	   3.5677328507078445E+00	   0.0000000000000000E+00	   6.9713891459163291E-01	   3.0665394498756571E-01	   2.2016849031928276E-05	   2.2781885194080205E-06	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  23	   3.5743606918945496E+00	   0.0000000000000000E+00	   3.0632221869507237E-01	   6.8999766733269852E-01	   4.5890459736444127E-05	   2.0429552166861153E-06	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  24	   4.8548561575995590E+00	   0.0000000000000000E+00	   1.0273373293995518E-07	   2.2692967016619354E-04	   9.9995381269650530E-01	   1.6163865058666296E-09	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  25	   5.3765866171582797E+00	   0.0000000000000000E+00	   5.0321795188007891E-03	   9.9587815813157454E-01	   1.7956998962632937E-04	   2.7928712678244257E-07	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  26	   5.4431590859189898E+00	   0.0000000000000000E+00	   9.9518214596322996E-01	   4.1332904000518488E-03	   4.0698795179261129E-07	   1.7388468804979372E-06	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  27	   6.7848661085450566E+00	   0.0000000000000000E+00	   3.4828064755225247E-07	   5.5533174883870572E-04	   9.9983474376185488E-01	   2.3339302980667417E-09	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  28	   7.1242624159691319E+00	   0.0000000000000000E+00	   6.8358186252606085E-03	   9.9438862149037421E-01	   3.8777709916226072E-04	   2.5409161080067508E-07	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  29	   7.1984200099686486E+00	   0.0000000000000000E+00	   9.9344536534507277E-01	   5.4952349931912305E-03	   1.1789875942934768E-06	   1.3215100974410842E-06	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  30	   8.5783252514027843E+00	   0.0000000000000000E+00	   9.9891296160569969E-07	   1.1051909968953764E-03	   9.9956154247345730E-01	   1.6763510211906205E-09	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  31	   8.8336625503642789E+00	   0.0000000000000000E+00	   1.1262190852639182E-02	   9.9034713876540836E-01	   7.3676565693366926E-04	   2.3100129962534165E-07	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  32	   8.9035754320447520E+00	   0.0000000000000000E+00	   9.8905711962925968E-01	   9.1321619009238093E-03	   3.9982893233832289E-06	   9.9368034444253275E-07	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  33	   1.0311613578401248E+01	   0.0000000000000000E+00	   2.6083707104768683E-06	   1.9430620836023136E-03	   9.9905614834833467E-01	   5.9422864194980622E-09	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  34	   1.0518604610934325E+01	   0.0000000000000000E+00	   1.8436738649419405E-02	   9.8349719346055908E-01	   1.2757472171919322E-03	   2.5051074319704409E-07	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_SPECTRUM	   9.9800000000000000E-01	   7.7129136277093904E-02	  35	   1.0582428178351979E+01	   0.0000000000000000E+00	   9.8184708099394091E-01	   1.5175023635487344E-02	   1.2025885147765931E-05	   8.1021620004979060E-07	   3.9520004209385804E-13	   1.6890000000000001E+00
+50: DIRAC_F   0.9980   19   7.2406046151020942E-01   3.7367224908518172E-06   9.9999986888764802E-01
+50: DIRAC_EQUILIBRIUM axis, M/Msun, R_e km, R_circ km, Omega_e, iterations    8.0000000000000004E-01   1.7582270785764331E+00   1.0497277669932794E+01   1.3313943011882291E+01   7.3830398098746519E-01      56
+50: DIRAC_AXIS   0.8000 spin   7.3830398E-01 status     0 block residual   3.90441E-13 wall s     1.650
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	   1	   3.2367816632114060E-01	   0.0000000000000000E+00	   1.8556754733479230E-04	   8.1434401057446271E-01	   9.7574859007121695E-01	   1.7136858188079529E-04	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	   2	   3.4121911169006264E-01	   0.0000000000000000E+00	   1.7238162026252936E-05	   5.8719003367481770E-01	   4.0848809532398483E-01	   2.5812651034376339E-06	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	   3	   4.0434617996549677E-01	   0.0000000000000000E+00	   8.8823439031952272E-05	   5.9709866777135501E-01	   4.1879851146099439E-01	   1.1013126411604989E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	   4	   4.6687117359568814E-01	   0.0000000000000000E+00	   3.6110472533709399E-04	   6.0942496011863523E-01	   4.4232096594192838E-01	   1.2925818367989119E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	   5	   5.1417439686155486E-01	   0.0000000000000000E+00	   5.0744825320372185E-04	   7.0377347064425211E-01	   6.2004053087196842E-01	   5.9158290489027355E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	   6	   5.3609606430288803E-01	   0.0000000000000000E+00	   1.3119805208385989E-03	   7.6182382088512246E-01	   6.4702107604540660E-01	   8.5362526361937543E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	   7	   5.5558875161838206E-01	   0.0000000000000000E+00	   7.1315286413499597E-04	   1.7550603630281258E-01	   6.8743117662113506E-01	   3.9057779950396744E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	   8	   5.7316661170034011E-01	   0.0000000000000000E+00	   6.1680897455026430E-03	   5.2940587430130603E-01	   5.9209374493461142E-01	   6.8229026040721097E-06	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	   9	   5.8004500262927661E-01	   0.0000000000000000E+00	   1.4258006452850653E-02	   6.6811657301102090E-01	   5.6970812541046700E-01	   2.6769619761561631E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  10	   6.0152303320681411E-01	   0.0000000000000000E+00	   9.7339183404656815E-01	   1.0003627133331047E-01	   2.3168818913836285E-02	   1.0193139315299770E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  11	   6.4666476482039303E-01	   0.0000000000000000E+00	   1.9311966892081450E-02	   6.9041529881320340E-01	   4.8154610059515018E-01	   3.4149161701485868E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  12	   6.8319740683299524E-01	   0.0000000000000000E+00	   1.3326502500258738E-03	   6.0839020879594596E-01	   4.9634742067502385E-01	   2.9845581717394283E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  13	   7.4784214822334671E-01	   0.0000000000000000E+00	   2.6726565925730026E-03	   7.1604973239485181E-01	   5.8366971588924188E-01	   5.2066938494667782E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  14	   7.9542039549111310E-01	   0.0000000000000000E+00	   1.0771222777226622E-03	   5.4139142406781482E-01	   4.3274571147884378E-01	   2.5712793793472729E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  15	   8.8648352846778811E-01	   0.0000000000000000E+00	   1.9464680772727293E-04	   3.2682956916394601E-01	   4.5340454934970637E-01	   2.5176175377285164E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  16	   9.8836622539638008E-01	   0.0000000000000000E+00	   1.0929143374514806E-04	   1.9721255584977546E-01	   4.1416071843203894E-01	   6.2826675070137158E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  17	   1.1858963863367520E+00	   0.0000000000000000E+00	   3.5640400683802060E-05	   9.0806263271632492E-02	   2.5932096144385769E-01	   2.0167925639556593E-04	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  18	   1.4153435549791320E+00	   0.0000000000000000E+00	   5.5894242928248618E-04	   1.1366524932363782E-01	   1.6456827695199971E-01	   6.1836404608905287E-04	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  19	   1.5961962161566881E+00	   0.0000000000000000E+00	   2.6452373063311292E-03	   1.2770821576324684E-01	   2.1500205104884210E-01	   1.0964192157254815E-03	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  20	   1.7198434586414266E+00	   0.0000000000000000E+00	   6.6632034495068687E-02	   9.6531005222577937E-01	   1.4443091758425369E-01	   3.4392514255629757E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  21	   2.3585186418509245E+00	   0.0000000000000000E+00	   6.2389834338932797E-02	   2.9211976708282461E-01	   8.2295425886820539E-01	   8.3017475519373655E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  22	   2.9570380013483990E+00	   0.0000000000000000E+00	   7.8138503549500837E-01	   4.9782227845124893E-01	   1.7758689043857953E-01	   1.6825173470398191E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  23	   3.6460220581000140E+00	   0.0000000000000000E+00	   2.9718895521437133E-01	   4.4081149177101575E-01	   1.0996502717415040E-01	   3.6587258799810521E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  24	   4.0253009784238891E+00	   0.0000000000000000E+00	   2.7442214542818050E-01	   5.3712876939684262E-01	   6.7862137424474511E-01	   8.2139188755929202E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  25	   4.5308350973297840E+00	   0.0000000000000000E+00	   5.9292661164300298E-01	   2.7788162382412906E-01	   1.6029664723756831E-01	   3.4993417509005702E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  26	   5.1059647446786149E+00	   0.0000000000000000E+00	   1.4105424459512156E-01	   2.9439119757277044E-01	   6.1348167593502345E-01	   2.7318215272805136E-04	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  27	   5.4745091000439272E+00	   0.0000000000000000E+00	   3.7406908620455254E-01	   2.7119255047790441E-01	   1.5801137300597198E-01	   5.1731419774594354E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  28	   5.7554050697096919E+00	   0.0000000000000000E+00	   4.7835456729220033E-01	   6.4328731760766311E-01	   9.5387716192825406E-02	   6.0129421759697757E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  29	   6.2823566318097228E+00	   0.0000000000000000E+00	   1.7940252967745898E-01	   8.5325487857764240E-02	   6.5357472239681436E-01	   1.3576970158634042E-04	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  30	   6.9563499732937641E+00	   0.0000000000000000E+00	   7.8698511581472042E-01	   3.4175385155255045E-01	   2.9356604638009631E-01	   6.1354436232077543E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  31	   7.1081949750038662E+00	   0.0000000000000000E+00	   8.6964419687584088E-02	   6.3287949877935279E-01	   4.2017303991176327E-02	   1.0763163106077707E-04	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  32	   7.5955471588109678E+00	   0.0000000000000000E+00	   9.0426923309579660E-02	   1.1504146011611438E-01	   6.8529559528149631E-01	   1.0063276176793989E-04	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  33	   8.1258858447481526E+00	   0.0000000000000000E+00	   7.2531392400101535E-01	   2.5679322910574565E-01	   2.0196416778859488E-01	   8.9608876791753391E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  34	   8.4260565600539952E+00	   0.0000000000000000E+00	   1.1358608501228311E-01	   6.3995104981426254E-01	   1.8695035962565035E-01	   1.6643909423028058E-04	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  35	   9.0174331588369210E+00	   0.0000000000000000E+00	   6.9810845997329382E-02	   1.0943888732992178E-01	   6.5617341804346729E-01	   1.1669731770319180E-04	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  36	   9.2393182392122046E+00	   0.0000000000000000E+00	   6.1089585415917125E-01	   1.8311533081350123E-01	   1.0994197434877027E-01	   6.4415935584358411E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  37	   9.7115230274189628E+00	   0.0000000000000000E+00	   2.6250063933058565E-01	   7.4160878387952622E-01	   2.3005976340946596E-01	   8.7431193425162819E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  38	   1.0376837565928192E+01	   0.0000000000000000E+00	   2.7068950938014931E-02	   1.3272665766149339E-01	   7.9191270392721824E-01	   8.5266300234108469E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  39	   1.0490296661224692E+01	   0.0000000000000000E+00	   6.3282356800681105E-01	   1.2629615636142749E-01	   4.2635569807364444E-02	   3.8948648340681239E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_SPECTRUM	   8.0000000000000004E-01	   7.3830398098746519E-01	  40	   1.1025672694163921E+01	   0.0000000000000000E+00	   2.8826678407832801E-01	   7.5377048611677333E-01	   1.9416421050009183E-01	   3.4072034147799275E-05	   3.9044132331049128E-13	   1.6499999999999999E+00
+50: DIRAC_F   0.8000   10   6.0152303320681411E-01   1.0193139315299770E-05   9.8657132464216302E-01
+50:   dirac_qnm: 19 passed, 0 failed
+16/23 Test #50: test_dirac_qnm_spectrum ..............   Passed   12.00 sec
+test 51
+      Start 51: test_m0_rotating
+
+51: Test command: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_m0_rotating "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/neutral/m0_rotating.nml"
+51: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+51: Environment variables:
+51:  OMP_NUM_THREADS=1
+51:  VECLIB_MAXIMUM_THREADS=1
+51:  OPENBLAS_NUM_THREADS=1
+51: Test timeout computed to be: 600
+51: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+51: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+51:
+51:  # EOS: neutral_N1_K100
+51:  # Low-density EOS: tail
+51:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+51: ROTATING_INPUT eos SDIV MDIV J K tol fd_eps linear overlap: neutral_N1_K100   401    41  3  1  1.000E-12  1.000E-06  1.000E-08  7.000E-01
+51:
+51:  Configurating spherical guess ...
+51:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+51:     |         1       15.90000       11.21450        1.63719        0.02939
+51:     |         2       16.01289       11.27436        1.63735        0.02956
+51:     |         3        8.68841       11.27436        1.63735        0.02956
+51: ROTATING_RADIAL_REFERENCE e_c   2.590575300000E+15 R_d [mass_0 units]  -2.6617E+28
+51: ROTATING_START delta   1.000E-02 lambda  -4.03259302E-04 overlap with the radial b(r)   9.9891E-01 cpu s    1.06
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9499236310680E-01 lambda   -1.75540038811E-03 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9007931794441E-01 lambda    9.47631830689E-04 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9180173839841E-01 lambda   -2.50025161258E-06 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9179720588699E-01 lambda   -3.14168986612E-09 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9179719555104E-01 lambda    2.47363902876E-09 overlap   1.000E+00
+51: ROTATING_ROOT delta   1.000E-02 e_c   2.584522609915E+15 gap to the 2b root  -2.3364E-03
+51: ROTATING_MODEL h_c   4.917971955510E-01 rho0_c [Msun units]   3.17596859E-03  T/|W|, M, M_b [Msun], J   2.31737967E-03  1.64278168E+00  1.80462960E+00  2.48328410E-01
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9179719555104E-01 lambda    2.47363902876E-09 overlap   1.000E+00
+51: ROTATING_DEFECT lambda   2.4736E-09  projected null   7.8878E-10  rank 13 of 13
+51: ROTATING_DEFECT metric response true, implicit   3.7261E-08  7.9419E-09  max GMRES matvecs per trial 12
+51: ROTATING_DEFECT baryon, Delta j (pointwise, term-scaled)   4.0756E-16  4.8775E-16
+51: ROTATING_DEFECT Euler rows 5:6 interior, four-node surface band   7.1375E-03  9.9254E-01
+51: ROTATING_DEFECT surface Delta ln h (reported)   0.0000E+00
+51: ROTATING_DEFECT symmetry |A-A^T|/|A|, metric part, local identity   1.7954E-02  4.6153E-02  1.7468E-15
+51: ROTATING_DEFECT lowest three eigenvalues   2.473639E-09  5.150196E-01  6.426563E-01
+51: ROTATING_GUARD scaled |grad j| min, cylindrical slope min   6.6253E-01  6.6250E-01  pinned, crossing nodes      1     0
+51: ROTATING_DEFECT background frozen-map residual   2.0323E-13
+51: ROTATING_VARIANT_DJ e_c   2.000E+15 production lambda   4.499457E-02 null defect   1.4317E-02  Delta j dropped null defect   8.2067E-17
+51: ROTATING_VARIANT_DJ e_c   3.200E+15 production lambda  -3.625884E-02 null defect   1.1582E-02  Delta j dropped null defect   1.7699E-16
+51: ROTATING_VARIANT axis   8.000E-01 production overlap with the delta-1 coefficients   9.9969E-01
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9499236310680E-01 lambda   -1.00091933238E-02 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9007931794441E-01 lambda   -7.39938528331E-03 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9746732492234E-01 lambda   -1.13156002826E-02 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.8764111238250E-01 lambda   -6.09597662574E-03 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9995466154695E-01 lambda   -1.26230142580E-02 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.8521503719651E-01 lambda   -4.80153281783E-03 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    5.0245443485468E-01 lambda   -1.39314417260E-02 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.8280103203633E-01 lambda   -3.49980139892E-03 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    5.0496670702896E-01 lambda   -1.52408864948E-02 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.8039903685207E-01 lambda   -2.19905291975E-03 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    5.0749154056410E-01 lambda   -1.65513557498E-02 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.7800899189261E-01 lambda   -8.99284236427E-04 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    5.1002899826692E-01 lambda   -1.78628527292E-02 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.7563083770409E-01 lambda    3.99508025815E-04 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.7638333303602E-01 lambda   -1.20516679751E-05 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.7636129777836E-01 lambda   -8.34844233514E-09 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.7636128250381E-01 lambda    1.95311053219E-10 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  2 h_c    4.9499236310680E-01 lambda   -1.12523153409E-02 overlap   9.685E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.9007931794441E-01 lambda   -8.32220289185E-03 overlap   9.683E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.9746732492234E-01 lambda   -1.27179845365E-02 overlap   9.686E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.8764111238250E-01 lambda   -6.85774873034E-03 overlap   9.682E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.9995466154695E-01 lambda   -1.41840699911E-02 overlap   9.687E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.8521503719651E-01 lambda   -5.40282598612E-03 overlap   9.681E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    5.0245443485468E-01 lambda   -1.56505790565E-02 overlap   9.688E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.8280103203633E-01 lambda   -3.93892960995E-03 overlap   9.679E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    5.0496670702896E-01 lambda   -1.71175194563E-02 overlap   9.689E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.8039903685207E-01 lambda   -2.47526851910E-03 overlap   9.678E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    5.0749154056410E-01 lambda   -1.85848982911E-02 overlap   9.690E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.7800899189261E-01 lambda   -1.01198567360E-03 overlap   9.677E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    5.1002899826692E-01 lambda   -2.00527221751E-02 overlap   9.691E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.7563083770409E-01 lambda    4.50923719856E-04 overlap   9.676E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.7638733469963E-01 lambda   -1.51840012637E-05 overlap   9.677E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.7636269092993E-01 lambda   -1.05652165441E-08 overlap   9.677E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.7636267377095E-01 lambda    2.63233893336E-11 overlap   9.677E-01
+51: ROTATING_MODEL h_c   4.763612825038E-01 rho0_c [Msun units]   3.05074117E-03  T/|W|, M, M_b [Msun], J   4.75456959E-02  1.76423402E+00  1.93804859E+00  1.31661519E+00
+51: ROTATING_MODEL h_c   4.763626737709E-01 rho0_c [Msun units]   3.05075237E-03  T/|W|, M, M_b [Msun], J   4.75456772E-02  1.76423395E+00  1.93804852E+00  1.31661478E+00
+51: ROTATING_VARIANT_UNIFORM axis   8.000E-01 production e_c   2.459018712852E+15 uniform delta Omega e_c   2.459029851052E+15 relative   4.5295E-06
+51: ROTATING_VARIANT_UNIFORM separation   4.5295E-06 registered trial-space uncertainty   1.0000E-03
+51: ROTATING_GUARD rigid point scaled, cylindrical   9.3075E-01  9.3070E-01
+51: ROTATING_GUARD manufactured j-constant point scaled, cylindrical   5.4177E-17  5.0605E-17
+51: ROTATING_REFUSAL scalar-tensor theory status   1  3; Rotating m=0 neutral point requires GR, uniform rotation and a converged background
+51: ROTATING_REFUSAL differential rotation law status   1  3; Rotating m=0 neutral point requires GR, uniform rotation and a converged background
+51: ROTATING_REFUSAL phase transition status   1  3; Rotating m=0 neutral point requires GR, uniform rotation and a converged background
+51: ROTATING_REFUSAL non-finite background status   1  3; m=0 neutral: non-finite background
+51: ROTATING_REFUSAL lost branch status   5  5; m=0 neutral: projected mode not identified (branch lost, degenerate or complex)
+51: ROTATING_REFUSAL metric response does not converge status   4  3; m=0 neutral: metric response did not converge (Ritz values recorded)
+51:   Ritz magnitudes:   1.387E+00  1.387E+00  5.149E-15  5.815E-01  1.042E+00  1.042E+00  9.968E-01  9.968E-01  8.207E-01  9.954E-01  9.954E-01  9.841E-01  9.841E-01  9.824E-01  9.824E-01  9.783E-01  9.783E-01  9.029E-01  9.161E-01  9.269E-01  9.648E-01  9.648E-01  9.477E-01  1.008E+00  1.008E+00  1.002E+00  1.002E+00  1.005E+00  9.910E-01  9.910E-01
+51: ROTATING_REFUSAL angular-momentum gradient 0/0 status   1  3; m=0 neutral: angular-momentum gradient vanishes or turns over off the axis
+51: ROTATING_REFUSAL nonrotating background status   1  3; m=0 neutral: background must rotate (Omega_e > 0, |r_ratio-1| >= 1e-3)
+51: ROTATING_DISPATCH direct, entry   -8.703789857034405E-03  -8.703789857034405E-03
+51:   m0_rotating: 23 passed, 0 failed
+17/23 Test #51: test_m0_rotating .....................   Passed   57.28 sec
+test 66
+      Start 66: test_quasiradial_block
+
+66: Test command: /bin/bash "/Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_block_lu_impl_evidence/capture_properties.sh" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/run_regression.sh" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_quasiradial_block" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run/Cont/properties.dat" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/reference/test_quasiradial_block.ref" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/quasiradial_block.nml"
+66: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+66: Environment variables:
+66:  MallocLargeCache=0
+66:  OMP_NUM_THREADS=1
+66:  VECLIB_MAXIMUM_THREADS=1
+66:  OPENBLAS_NUM_THREADS=1
+66: Test timeout computed to be: 120
+66: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+66: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+66:
+66:  # EOS: neutral_N1_K100
+66:  # Low-density EOS: tail
+66:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+66:
+66:  Configurating spherical guess ...
+66:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+66:     |         1       16.95000       14.04875        1.39987        0.07275
+66:     |         2       17.10255       14.15486        1.40022        0.07388
+66:     |         3       11.99819       14.15486        1.40022        0.07388
+66:
+66:  Off-loading data ...   took     0.000376 [s]
+66:   ====================================
+66:                Converged
+66:      Central rho =   7.904612302E+14  g/cm^3   5.869898291E-04
+66:   Central energy =   8.916400000E+14    g/cm^3
+66:      Axial ratio =   1.000000000E+00
+66:    Central Omega =       0.000000000  Hz
+66:    Equator Omega =       0.000000000  Hz
+66:     Kepler Omega =    1288.438074943  Hz
+66:         ADM Mass =       1.400195690 M_o
+66:    Baryonic Mass =       1.506161720 M_o ( binding =  -1.059660304E-01 )
+66:    Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+66:      Slow rot. I =      13.864362090
+66:              T/W =       0.000000000
+66:          Coord R =      11.997750670  km
+66:          Areal R =      14.153929281  km
+66:
+66:          Geroch-Hansen moments
+66:   16 nodes, fit r/r_e=[10, 80], degree=3
+66:        GH M2/M^3 =   1.430487816E-04
+66:        GH S3/M^4 =   0.000000000E+00
+66:        GH M4/M^5 =   8.208866253E-06
+66:     GH M2 spread =   7.782376923E-06
+66:     GH S3 spread =   0.000000000E+00
+66:     GH M4 spread =   4.476793751E-07
+66:      GH asym M/M =   9.998284798E-01
+66:    GH asym J/M^2 =   0.000000000E+00
+66:        GH B0/M^2 =  -2.500215522E-01
+66:        GH B2/M^4 =  -7.107136050E-17
+66:      GH nu20/M^3 =  -5.497203716E-15
+66:      GH nu40/M^5 =  -6.143772425E-10
+66:   GH omega30/M^4 =   0.000000000E+00
+66:
+66:            Quasi-radial modes
+66:   trials (8,0), 0 incomplete windows
+66:         F (0,0) f =   1.442867732E+03 Hz   Im =   0.000000000E+00 Hz
+66:        H1 (1,1) f =   3.954551864E+03 Hz   Im =   0.000000000E+00 Hz
+66:        H2 (2,2) f =   5.915552924E+03 Hz   Im =   0.000000000E+00 Hz
+66:        H3 (3,3) f =   7.774554373E+03 Hz   Im =   0.000000000E+00 Hz
+66:        H4 (4,4) f =   9.588544353E+03 Hz   Im =   0.000000000E+00 Hz
+66:        H5 (5,5) f =   1.137823773E+04 Hz   Im =   0.000000000E+00 Hz
+66:        H6 (6,6) f =   1.315362725E+04 Hz   Im =   0.000000000E+00 Hz
+66:        H7 (7,7) f =   1.493892573E+04 Hz   Im =   0.000000000E+00 Hz
+66:  [Note: Omega = 0, Dirac gauge: real spectrum; Im is nonzero only for unstable modes.]
+66:
+66:            Non-radial modes
+66:  unavailable = switched off (non_radial_modes)
+66:
+66:  In code unit:
+66:    h_c   2.279315287E-01   r_e   3.269451005E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+66:   ====================================
+66: [Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+66:
+66: Elapsed time [s]:     0.4156
+66:            Ham L2:     1.6076311016990818E-04
+66:              GRV2:     5.6452255566999733E-05
+66:
+66: Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+66: STOP One model solved!
+66:   regression: PASS (3 values; default tol=1e-4, overrides=3)
+18/23 Test #66: test_quasiradial_block ...............   Passed    0.76 sec
+test 67
+      Start 67: test_quasiradial_block_rotating
+
+67: Test command: /bin/bash "/Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_block_lu_impl_evidence/capture_properties.sh" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/run_regression.sh" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_quasiradial_block" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run/Cont/properties.dat" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/reference/test_quasiradial_block_rotating.ref" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/quasiradial_block_rotating.nml"
+67: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+67: Environment variables:
+67:  MallocLargeCache=0
+67:  OMP_NUM_THREADS=1
+67:  VECLIB_MAXIMUM_THREADS=1
+67:  OPENBLAS_NUM_THREADS=1
+67: Test timeout computed to be: 120
+67: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+67: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+67:
+67:  # EOS: neutral_N1_K100
+67:  # Low-density EOS: tail
+67:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+67:
+67:  Configurating spherical guess ...
+67:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+67:     |         1       16.95000       14.04875        1.39987        0.07275
+67:     |         2       17.10255       14.15486        1.40022        0.07388
+67:     |         3       11.99819       14.15486        1.40022        0.07388
+67:
+67:  Off-loading data ...   took     0.000349 [s]
+67:   ====================================
+67:                Converged
+67:      Central rho =   7.904612302E+14  g/cm^3   5.869898291E-04
+67:   Central energy =   8.916400000E+14    g/cm^3
+67:      Axial ratio =   9.500000000E-01
+67:    Central Omega =     347.659779433  Hz
+67:    Equator Omega =     347.659779433  Hz
+67:     Kepler Omega =    1248.790427622  Hz
+67:         ADM Mass =       1.431676937 M_o
+67:    Baryonic Mass =       1.540737507 M_o ( binding =  -1.090605707E-01 )
+67:    Ang. Momentum =       0.456163913   ( chi = 0.2226 )
+67:      Slow rot. I =      14.298965042
+67:              T/W =       0.012026802
+67:          Coord R =      12.297868697  km
+67:          Areal R =      14.515092171  km
+67:
+67:          Geroch-Hansen moments
+67:   16 nodes, fit r/r_e=[10, 80], degree=3
+67:        GH M2/M^3 =  -3.206646658E-01
+67:        GH S3/M^4 =  -1.586528912E-01
+67:        GH M4/M^5 =   2.910102215E-01
+67:     GH M2 spread =   7.100085030E-05
+67:     GH S3 spread =   9.799842935E-05
+67:     GH M4 spread =   9.953095170E-05
+67:      GH asym M/M =   9.999969749E-01
+67:    GH asym J/M^2 =   2.225865754E-01
+67:        GH B0/M^2 =  -2.451399678E-01
+67:        GH B2/M^4 =   4.331806322E-02
+67:      GH nu20/M^3 =   3.141866592E-01
+67:      GH nu40/M^5 =  -2.840074269E-01
+67:   GH omega30/M^4 =  -1.040382881E-01
+67:
+67:            Quasi-radial modes
+67:   trials (5,2), 0 incomplete windows
+67:         F (1,1) f =   3.941785765E+02 Hz   Im =  -8.185750240E-06 Hz
+67:        H1 (5,4) f =   4.324026148E+02 Hz   Im =   1.070886496E-05 Hz
+67:        H2 (5,5) f =   4.435590527E+02 Hz   Im =  -7.773729864E-06 Hz
+67:        H3 (3,5) f =   4.808958427E+02 Hz   Im =   1.141205320E-07 Hz
+67:        H4 (3,5) f =   5.266963983E+02 Hz   Im =  -2.457645045E-07 Hz
+67:        H5 (3,3) f =   6.989560913E+02 Hz   Im =   5.706351063E-06 Hz
+67:        H6 (0,0) f =   1.411791865E+03 Hz   Im =  -8.056219891E-03 Hz
+67:        H7 (0,0) f =   1.607078892E+03 Hz   Im =   5.730122930E-01 Hz
+67:        H8 (1,0) f =   2.426212174E+03 Hz   Im =   1.015087618E-03 Hz
+67:        H9 (1,1) f =   3.644848890E+03 Hz   Im =   8.784596795E-02 Hz
+67:       H10 (1,1) f =   3.893392353E+03 Hz   Im =   1.200080980E-02 Hz
+67:       H11 (2,1) f =   4.820577953E+03 Hz   Im =   1.311022283E-03 Hz
+67:       H12 (2,2) f =   5.558771905E+03 Hz   Im =   1.907189313E-02 Hz
+67:       H13 (2,2) f =   5.841591318E+03 Hz   Im =   2.665962845E-03 Hz
+67:       H14 (3,2) f =   6.802127200E+03 Hz   Im =  -1.274549583E-03 Hz
+67:       H15 (3,3) f =   7.380400977E+03 Hz   Im =  -2.008152409E-02 Hz
+67:       H16 (3,3) f =   7.704732439E+03 Hz   Im =  -1.557658140E-02 Hz
+67:       H17 (4,3) f =   8.603400755E+03 Hz   Im =   1.926942477E-03 Hz
+67:       H18 (4,4) f =   9.144866251E+03 Hz   Im =   3.663866963E-02 Hz
+67:       H19 (4,4) f =   9.529990313E+03 Hz   Im =   3.181478162E-02 Hz
+67:       H20 (5,4) f =   1.030670830E+04 Hz   Im =  -1.905210368E-03 Hz
+67:       H21 (5,4) f =   1.091499434E+04 Hz   Im =  -2.934622652E-02 Hz
+67:       H22 (5,5) f =   1.139515495E+04 Hz   Im =  -2.076975522E-02 Hz
+67:       H23 (6,5) f =   1.205031758E+04 Hz   Im =  -1.559928263E-04 Hz
+67:       H24 (6,6) f =   1.288844018E+04 Hz   Im =   5.743702833E-03 Hz
+67:       H25 (7,5) f =   1.406167995E+04 Hz   Im =   7.882705246E-04 Hz
+67:  [Note: Imaginary parts are dominated by discretisation and are not converged.]
+67:
+67:            Non-radial modes
+67:  unavailable = switched off (non_radial_modes)
+67:
+67:  In code unit:
+67:    h_c   2.279315287E-01   r_e   3.351234767E-01   Fmax   0.000000000E+00   Omega_e   8.960731567E-02
+67:   ====================================
+67: [Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+67:
+67: Elapsed time [s]:    33.5245
+67:            Ham L2:     1.6042547555237909E-04
+67:              GRV2:     4.9950823914197733E-05
+67:
+67: Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+67: STOP One model solved!
+67:   regression: PASS (2 values; default tol=1e-4, overrides=1)
+19/23 Test #67: test_quasiradial_block_rotating ......   Passed   34.37 sec
+test 68
+      Start 68: test_nonradial_block
+
+68: Test command: /bin/bash "/Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_block_lu_impl_evidence/capture_properties.sh" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/check_nonradial_block.sh" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_nonradial_block" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run/Cont/properties.dat" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/reference/test_nonradial_block.ref" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/nonradial_block.nml"
+68: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+68: Test timeout computed to be: 240
+68: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+68: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+68:
+68:  # EOS: neutral_N1_K100
+68:  # Low-density EOS: tail
+68:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+68:
+68:  Configurating spherical guess ...
+68:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+68:     |         1       16.20000       11.92138        1.62418        0.03657
+68:     |         2       16.27452       11.96361        1.62430        0.03702
+68:     |         3        9.41233       11.96361        1.62430        0.03702
+68:
+68:  Off-loading data ...   took     0.000373 [s]
+68:   ====================================
+68:                Converged
+68:      Central rho =   1.590411807E+15  g/cm^3   1.181026367E-03
+68:   Central energy =   2.000000000E+15    g/cm^3
+68:      Axial ratio =   1.000000000E+00
+68:    Central Omega =       0.000000000  Hz
+68:    Equator Omega =       0.000000000  Hz
+68:     Kepler Omega =    1785.790736093  Hz
+68:         ADM Mass =       1.624210144 M_o
+68:    Baryonic Mass =       1.781527834 M_o ( binding =  -1.573176892E-01 )
+68:    Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+68:      Slow rot. I =       7.690008509
+68:              T/W =       0.000000000
+68:          Coord R =       9.412590670  km
+68:          Areal R =      11.963325044  km
+68:
+68:          Geroch-Hansen moments
+68:   16 nodes, fit r/r_e=[10, 80], degree=3
+68:        GH M2/M^3 =   9.937589529E-05
+68:        GH S3/M^4 =   0.000000000E+00
+68:        GH M4/M^5 =   5.695459815E-06
+68:     GH M2 spread =   1.152181514E-05
+68:     GH S3 spread =   0.000000000E+00
+68:     GH M4 spread =   6.616576630E-07
+68:      GH asym M/M =   9.998966773E-01
+68:    GH asym J/M^2 =   0.000000000E+00
+68:        GH B0/M^2 =  -2.500228809E-01
+68:        GH B2/M^4 =  -3.073989353E-17
+68:      GH nu20/M^3 =  -7.628792298E-15
+68:      GH nu40/M^5 =  -2.327704026E-10
+68:   GH omega30/M^4 =   0.000000000E+00
+68:
+68:            Quasi-radial modes
+68:  unavailable = switched off (quasi_radial_modes)
+68:
+68:            Non-radial modes
+68:  m = +2
+68:   trials (8,1), 0 incomplete windows
+68:       l=2 (0,0) f =   2.160654123E+03 Hz   Im =   1.065144746E+00 Hz   df =  -3.535432523E-04 Hz   dIm =   4.915874566E-06 Hz
+68:       l=4 (0,0) f =   3.232842425E+03 Hz   Im =   2.373866594E-04 Hz   df =  -4.162341926E-06 Hz   dIm =  -6.321419782E-08 Hz
+68:       l=2 (1,1) f =   4.646606437E+03 Hz   Im =   2.870314026E-01 Hz   df =  -3.046953361E-03 Hz   dIm =   1.839935556E-05 Hz
+68:       l=4 (1,1) f =   6.316447492E+03 Hz   Im =   1.018810473E-03 Hz   df =  -1.400915269E-04 Hz   dIm =   2.659705832E-06 Hz
+68:       l=2 (2,2) f =   6.995452038E+03 Hz   Im =   5.789452152E-03 Hz   df =  -5.057679186E-03 Hz   dIm =  -1.136519370E-04 Hz
+68:       l=4 (2,2) f =   8.828160845E+03 Hz   Im =   1.128616942E-03 Hz   df =   1.290759859E-03 Hz   dIm =  -3.283113650E-05 Hz
+68:       l=2 (3,3) f =   9.269712534E+03 Hz   Im =   7.604638772E-04 Hz   df =   2.817136661E-01 Hz   dIm =  -5.145790354E-04 Hz
+68:       l=4 (3,3) f =   1.116213789E+04 Hz   Im =   8.534602544E-04 Hz   df =   1.500665200E-01 Hz   dIm =   2.681821518E-04 Hz
+68:       l=2 (4,4) f =   1.149429330E+04 Hz   Im =   9.703159284E-05 Hz   df =   4.912727802E+00 Hz   dIm =  -2.226405472E-03 Hz
+68:       l=4 (4,4) f =   1.341799496E+04 Hz   Im =  -3.403218662E-03 Hz   df =   3.095651919E+00 Hz   dIm =  -1.618474976E-03 Hz
+68:       l=2 (5,5) f =   1.368870982E+04 Hz   Im =  -2.029795339E-03 Hz   df =   5.078611360E+01 Hz   dIm =  -5.619110049E-04 Hz
+68:  m = -2
+68:   trials (8,1), 0 incomplete windows
+68:       l=2 (0,0) f =   2.160654123E+03 Hz   Im =   1.065144746E+00 Hz   df =  -3.535432523E-04 Hz   dIm =   4.915874566E-06 Hz
+68:       l=4 (0,0) f =   3.232842425E+03 Hz   Im =   2.373866594E-04 Hz   df =  -4.162341926E-06 Hz   dIm =  -6.321419782E-08 Hz
+68:       l=2 (1,1) f =   4.646606437E+03 Hz   Im =   2.870314026E-01 Hz   df =  -3.046953361E-03 Hz   dIm =   1.839935556E-05 Hz
+68:       l=4 (1,1) f =   6.316447492E+03 Hz   Im =   1.018810473E-03 Hz   df =  -1.400915269E-04 Hz   dIm =   2.659705832E-06 Hz
+68:       l=2 (2,2) f =   6.995452038E+03 Hz   Im =   5.789452152E-03 Hz   df =  -5.057679186E-03 Hz   dIm =  -1.136519370E-04 Hz
+68:       l=4 (2,2) f =   8.828160845E+03 Hz   Im =   1.128616942E-03 Hz   df =   1.290759859E-03 Hz   dIm =  -3.283113650E-05 Hz
+68:       l=2 (3,3) f =   9.269712534E+03 Hz   Im =   7.604638772E-04 Hz   df =   2.817136661E-01 Hz   dIm =  -5.145790354E-04 Hz
+68:       l=4 (3,3) f =   1.116213789E+04 Hz   Im =   8.534602544E-04 Hz   df =   1.500665200E-01 Hz   dIm =   2.681821518E-04 Hz
+68:       l=2 (4,4) f =   1.149429330E+04 Hz   Im =   9.703159284E-05 Hz   df =   4.912727802E+00 Hz   dIm =  -2.226405472E-03 Hz
+68:       l=4 (4,4) f =   1.341799496E+04 Hz   Im =  -3.403218662E-03 Hz   df =   3.095651919E+00 Hz   dIm =  -1.618474976E-03 Hz
+68:       l=2 (5,5) f =   1.368870982E+04 Hz   Im =  -2.029795339E-03 Hz   df =   5.078611360E+01 Hz   dIm =  -5.619110049E-04 Hz
+68:
+68:  In code unit:
+68:    h_c   4.154628778E-01   r_e   2.564981126E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+68:   ====================================
+68: [Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+68:
+68: Elapsed time [s]:    13.6997
+68:            Ham L2:     3.8124004013578128E-04
+68:              GRV2:     2.5361260473148018E-06
+68:
+68: Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+68: STOP One model solved!
+68: non-radial block: PASS (27 lines)
+20/23 Test #68: test_nonradial_block .................   Passed   14.00 sec
+test 69
+      Start 69: test_nonradial_block_rotating
+
+69: Test command: /bin/bash "/Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_block_lu_impl_evidence/capture_properties.sh" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/check_nonradial_block.sh" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_nonradial_block" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run/Cont/properties.dat" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/reference/test_nonradial_block_rotating.ref" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/nonradial_block_rotating.nml"
+69: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+69: Test timeout computed to be: 240
+69: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+69: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+69:
+69:  # EOS: neutral_N1_K100
+69:  # Low-density EOS: tail
+69:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+69:
+69:  Configurating spherical guess ...
+69:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+69:     |         1       16.20000       11.92138        1.62418        0.03657
+69:     |         2       16.27452       11.96361        1.62430        0.03702
+69:     |         3        9.41233       11.96361        1.62430        0.03702
+69:
+69:  Off-loading data ...   took     0.000277 [s]
+69:   ====================================
+69:                Converged
+69:      Central rho =   1.590411807E+15  g/cm^3   1.181026367E-03
+69:   Central energy =   2.000000000E+15    g/cm^3
+69:      Axial ratio =   9.900000000E-01
+69:    Central Omega =     224.199139657  Hz
+69:    Equator Omega =     224.199139657  Hz
+69:     Kepler Omega =    1765.309105489  Hz
+69:         ADM Mass =       1.629990383 M_o
+69:    Baryonic Mass =       1.787941114 M_o ( binding =  -1.579507314E-01 )
+69:    Ang. Momentum =       0.247098527   ( chi = 0.0930 )
+69:      Slow rot. I =       7.729175064
+69:              T/W =       0.002359689
+69:          Coord R =       9.452712959  km
+69:          Areal R =      12.015537942  km
+69:
+69:          Geroch-Hansen moments
+69:   16 nodes, fit r/r_e=[10, 80], degree=3
+69:        GH M2/M^3 =  -2.826485198E-02
+69:        GH S3/M^4 =  -5.217948479E-03
+69:        GH M4/M^5 =   8.875620444E-04
+69:     GH M2 spread =   2.447354863E-05
+69:     GH S3 spread =   6.739344839E-06
+69:     GH M4 spread =   4.406808625E-06
+69:      GH asym M/M =   9.999933987E-01
+69:    GH asym J/M^2 =   9.302076976E-02
+69:        GH B0/M^2 =  -2.488388375E-01
+69:        GH B2/M^4 =   3.370265204E-03
+69:      GH nu20/M^3 =   2.672104638E-02
+69:      GH nu40/M^5 =  -8.769951245E-04
+69:   GH omega30/M^4 =  -3.306304000E-03
+69:
+69:            Quasi-radial modes
+69:  unavailable = switched off (quasi_radial_modes)
+69:
+69:            Non-radial modes
+69:  m = +2
+69:   trials (8,1), 0 incomplete windows
+69:       l=2 (0,0) f =   1.839787027E+03 Hz   Im =   4.443163097E-01 Hz   df =  -3.418840307E-04 Hz   dIm =   2.850146546E-06 Hz
+69:       l=4 (1,0) f =   2.848394233E+03 Hz   Im =   1.384663732E-04 Hz   df =  -4.695148532E-06 Hz   dIm =  -3.006024958E-08 Hz
+69:       l=2 (1,1) f =   4.224245296E+03 Hz   Im =   1.802750434E-01 Hz   df =  -3.006175987E-03 Hz   dIm =   1.320234685E-05 Hz
+69:       l=4 (2,1) f =   5.879392272E+03 Hz   Im =   6.391679010E-04 Hz   df =   9.520130446E-04 Hz   dIm =   2.976490954E-06 Hz
+69:       l=2 (2,2) f =   6.538443629E+03 Hz   Im =   3.044913897E-03 Hz   df =  -5.157181010E-03 Hz   dIm =  -1.036360845E-04 Hz
+69:       l=4 (3,2) f =   8.370824139E+03 Hz   Im =   8.140726902E-04 Hz   df =   6.095088210E-04 Hz   dIm =   9.798268359E-07 Hz
+69:       l=2 (3,3) f =   8.790208414E+03 Hz   Im =   7.454916284E-04 Hz   df =   2.665027733E-01 Hz   dIm =  -6.035761964E-04 Hz
+69:       l=4 (4,3) f =   1.068340504E+04 Hz   Im =   7.036339441E-04 Hz   df =   3.246934803E-01 Hz   dIm =   2.393375572E-04 Hz
+69:       l=2 (4,4) f =   1.099623157E+04 Hz   Im =   3.078425087E-04 Hz   df =   4.571828499E+00 Hz   dIm =  -2.246724596E-03 Hz
+69:       l=4 (5,4) f =   1.291214371E+04 Hz   Im =  -2.223650797E-03 Hz   df =   2.431185906E+00 Hz   dIm =  -3.753059922E-04 Hz
+69:       l=2 (5,5) f =   1.317363994E+04 Hz   Im =  -1.261996232E-03 Hz   df =   4.835818166E+01 Hz   dIm =  -1.769588252E-03 Hz
+69:  m = -2
+69:   trials (8,1), 0 incomplete windows
+69:       l=2 (0,0) f =   2.446306699E+03 Hz   Im =   2.160462895E+00 Hz   df =  -4.030484565E-04 Hz   dIm =   8.571227283E-06 Hz
+69:       l=4 (1,0) f =   3.598283212E+03 Hz   Im =   5.541667133E-04 Hz   df =  -5.476135129E-06 Hz   dIm =  -4.101974111E-08 Hz
+69:       l=2 (1,1) f =   4.998224357E+03 Hz   Im =   4.428748374E-01 Hz   df =  -3.278488568E-03 Hz   dIm =   2.584750431E-05 Hz
+69:       l=4 (2,1) f =   6.696003920E+03 Hz   Im =   1.390974771E-03 Hz   df =   9.198006295E-04 Hz   dIm =   3.353867338E-06 Hz
+69:       l=2 (2,2) f =   7.343407297E+03 Hz   Im =   1.119255846E-02 Hz   df =  -5.654328905E-03 Hz   dIm =  -1.058927683E-04 Hz
+69:       l=4 (3,2) f =   9.193878161E+03 Hz   Im =   1.016764709E-03 Hz   df =   1.605078232E-04 Hz   dIm =  -2.953160393E-07 Hz
+69:       l=2 (3,3) f =   9.605794871E+03 Hz   Im =   6.505733039E-04 Hz   df =   2.881297218E-01 Hz   dIm =  -4.738962506E-04 Hz
+69:       l=4 (4,3) f =   1.150863019E+04 Hz   Im =   8.007494401E-04 Hz   df =   3.401525373E-01 Hz   dIm =   2.600525258E-04 Hz
+69:       l=2 (4,4) f =   1.181664442E+04 Hz   Im =   1.428835024E-04 Hz   df =   4.966983619E+00 Hz   dIm =  -1.888026893E-03 Hz
+69:       l=4 (5,4) f =   1.373868369E+04 Hz   Im =  -1.963984615E-03 Hz   df =   2.703835189E+00 Hz   dIm =  -4.477285148E-04 Hz
+69:       l=2 (5,5) f =   1.399677360E+04 Hz   Im =  -9.800652893E-04 Hz   df =   5.082402191E+01 Hz   dIm =  -3.457055968E-04 Hz
+69:
+69:  In code unit:
+69:    h_c   4.154628778E-01   r_e   2.575914664E-01   Fmax   0.000000000E+00   Omega_e   4.441703633E-02
+69:   ====================================
+69: [Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+69:
+69: Elapsed time [s]:    27.1825
+69:            Ham L2:     3.7706144939104075E-04
+69:              GRV2:     4.3651198647363681E-05
+69:
+69: Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+69: STOP One model solved!
+69: non-radial block: PASS (27 lines)
+21/23 Test #69: test_nonradial_block_rotating ........   Passed   27.59 sec
+test 70
+      Start 70: test_nonradial_block_off
+
+70: Test command: /bin/bash "/Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_block_lu_impl_evidence/capture_properties.sh" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/check_nonradial_block.sh" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_nonradial_block" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run/Cont/properties.dat" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/reference/test_nonradial_block_off.ref" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/qnm/nonradial_block_off.nml"
+70: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+70: Test timeout computed to be: 240
+70: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+70: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+70:
+70:  # EOS: neutral_N1_K100
+70:  # Low-density EOS: tail
+70:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+70:
+70:  Configurating spherical guess ...
+70:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+70:     |         1       16.20000       11.92138        1.62418        0.03657
+70:     |         2       16.27452       11.96361        1.62430        0.03702
+70:     |         3        9.41233       11.96361        1.62430        0.03702
+70:
+70:  Off-loading data ...   took     0.000393 [s]
+70:   ====================================
+70:                Converged
+70:      Central rho =   1.590411807E+15  g/cm^3   1.181026367E-03
+70:   Central energy =   2.000000000E+15    g/cm^3
+70:      Axial ratio =   1.000000000E+00
+70:    Central Omega =       0.000000000  Hz
+70:    Equator Omega =       0.000000000  Hz
+70:     Kepler Omega =    1785.790736093  Hz
+70:         ADM Mass =       1.624210144 M_o
+70:    Baryonic Mass =       1.781527834 M_o ( binding =  -1.573176892E-01 )
+70:    Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+70:      Slow rot. I =       7.690008509
+70:              T/W =       0.000000000
+70:          Coord R =       9.412590670  km
+70:          Areal R =      11.963325044  km
+70:
+70:          Geroch-Hansen moments
+70:   16 nodes, fit r/r_e=[10, 80], degree=3
+70:        GH M2/M^3 =   9.937589529E-05
+70:        GH S3/M^4 =   0.000000000E+00
+70:        GH M4/M^5 =   5.695459815E-06
+70:     GH M2 spread =   1.152181514E-05
+70:     GH S3 spread =   0.000000000E+00
+70:     GH M4 spread =   6.616576630E-07
+70:      GH asym M/M =   9.998966773E-01
+70:    GH asym J/M^2 =   0.000000000E+00
+70:        GH B0/M^2 =  -2.500228809E-01
+70:        GH B2/M^4 =  -3.073989353E-17
+70:      GH nu20/M^3 =  -7.628792298E-15
+70:      GH nu40/M^5 =  -2.327704026E-10
+70:   GH omega30/M^4 =   0.000000000E+00
+70:
+70:            Quasi-radial modes
+70:  unavailable = switched off (quasi_radial_modes)
+70:
+70:            Non-radial modes
+70:  unavailable = switched off (non_radial_modes)
+70:
+70:  In code unit:
+70:    h_c   4.154628778E-01   r_e   2.564981126E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+70:   ====================================
+70: [Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+70:
+70: Elapsed time [s]:     0.0199
+70:            Ham L2:     3.8124004013578128E-04
+70:              GRV2:     2.5361260473148018E-06
+70:
+70: Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+70: STOP One model solved!
+70: non-radial block: PASS (2 lines)
+22/23 Test #70: test_nonradial_block_off .............   Passed    0.19 sec
+test 71
+      Start 71: test_gr_uniform
+
+71: Test command: /bin/bash "/Users/horay/ptmp/GRASS.wt/il_survey_calls/records/qnm/il_block_lu_impl_evidence/capture_properties.sh" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/run_regression.sh" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/release/tests/test_gr_uniform" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run/Cont/properties.dat" "/Users/horay/ptmp/GRASS.wt/il_survey_calls/tests/reference/test_gr_uniform.ref"
+71: Working Directory: /Users/horay/ptmp/GRASS.wt/il_survey_calls/build/il-survey-calls/turn3/landing/reach-run
+71: Environment variables:
+71:  GRASS_TIMING=0
+71:  GRASS_E_CENTER=0.8e15
+71: Test timeout computed to be: 480
+71: loadEos: largest adjacent change of ln(dp/de):   7.4452E-01
+71: Tail Gamma, a, K, printed energy mismatch:    1.58424997285763380E+00   1.00000000000189737E+00   3.94756013671502481E+00   6.66348474410295804E-12
+71:
+71:  # EOS: MPA1
+71:  # Low-density EOS: tail
+71:  EOS data is in with log(h_min) =   1.8973184960340835E-012
+71:
+71:  Configurating spherical guess ...
+71:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+71:     |         1       14.85000       12.32938        1.58052        0.08108
+71:     |         2       15.05642       12.46445        1.58056        0.07977
+71:     |         3        9.99432       12.46445        1.58056        0.07977
+71:
+71:  Off-loading data ...   took     0.000599 [s]
+71:   ====================================
+71:                Converged
+71:      Central rho =   7.325401986E+14  g/cm^3   5.439781605E-04
+71:   Central energy =   8.000000000E+14    g/cm^3
+71:      Axial ratio =   7.000000000E-01
+71:    Central Omega =    1020.886374728  Hz
+71:    Equator Omega =    1020.886374728  Hz
+71:     Kepler Omega =    1403.088100072  Hz
+71:         ADM Mass =       1.886095097 M_o
+71:    Baryonic Mass =       2.111738299 M_o ( binding =  -2.256432012E-01 )
+71:    Ang. Momentum =       2.143299648   ( chi = 0.6025 )
+71:      Slow rot. I =      12.211199722
+71:              T/W =       0.093159916
+71:          Coord R =      11.748013389  km
+71:          Areal R =      14.827056667  km
+71:
+71:          Geroch-Hansen moments
+71:   32 nodes, fit r/r_e=[10, 80], degree=3
+71:        GH M2/M^3 =  -1.177432539E+00
+71:        GH S3/M^4 =  -1.324277386E+00
+71:        GH M4/M^5 =   3.075949429E+00
+71:     GH M2 spread =   2.976496894E-05
+71:     GH S3 spread =   6.946687549E-05
+71:     GH M4 spread =   1.379192195E-04
+71:      GH asym M/M =   1.000015286E+00
+71:    GH asym J/M^2 =   6.025541174E-01
+71:        GH B0/M^2 =  -2.061585077E-01
+71:        GH B2/M^4 =   1.131290016E-01
+71:      GH nu20/M^3 =   1.118966132E+00
+71:      GH nu40/M^5 =  -2.854307350E+00
+71:   GH omega30/M^4 =  -8.405772274E-01
+71:
+71:            Quasi-radial modes
+71:  unavailable = switched off (quasi_radial_modes)
+71:
+71:            Non-radial modes
+71:  unavailable = switched off (non_radial_modes)
+71:
+71:  In code unit:
+71:    h_c   2.439626372E-01   r_e   3.201396265E-01   Fmax   0.000000000E+00   Omega_e   2.513628002E-01
+71:   ====================================
+71: [Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+71:
+71: Elapsed time [s]:     0.0483
+71:            Ham L2:     1.8418834679449706E-03
+71:              GRV2:     3.2805710110463441E-05
+71:
+71: Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+71: STOP One model solved!
+71:   regression: PASS (16 values; default tol=1e-4, overrides=0)
+23/23 Test #71: test_gr_uniform ......................   Passed    0.54 sec
+
+The following tests passed:
+	test_qnm_tensor_grid
+	test_qnm_block_sweep
+	create_output_dirs
+	test_qnm_sampled_roots
+	test_qnm_band_survey
+	test_displacement_survey_loewner
+	test_potential_qnm
+	test_potential_qnm_survey
+	test_potential_qnm_survey_rational
+	test_potential_qnm_rotating
+	test_displacement_qnm
+	test_m0_rotating_qnm
+	test_dirac_qnm
+	test_dirac_qnm_loose
+	test_dirac_qnm_unstable
+	test_dirac_qnm_spectrum
+	test_m0_rotating
+	test_quasiradial_block
+	test_quasiradial_block_rotating
+	test_nonradial_block
+	test_nonradial_block_rotating
+	test_nonradial_block_off
+	test_gr_uniform
+
+100% tests passed, 0 tests failed out of 23
+
+Total Test time (real) = 368.23 sec

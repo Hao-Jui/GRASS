@@ -1,0 +1,39 @@
+Worktree /Users/horay/ptmp/GRASS.wt/il_survey_calls
+$ git rev-parse HEAD
+72a90208d809dcd711bb9a3a84f8b839341494df
+$ /bin/bash build/il-survey-calls/run.sh
+Running n1
+Running mpa1
+Running sly
+Running disp
+Exit 0. The underlying command lines, EOS SHA-256, timers, and RSS are in resources*.log.
+Release flags -O3, gfortran 15.2, Accelerate, CMake test_potential_qnm target -j 2.
+The displacement fixture is linked to the same libgrass_ci.a without a second CMake build.
+Lock /tmp/GRASS-suite.lock.d acquired by mkdir with a pid file; removed via EXIT trap.
+Process-only OMP_NUM_THREADS, VECLIB_MAXIMUM_THREADS, OPENBLAS_NUM_THREADS,
+BLIS_NUM_THREADS and MKL_NUM_THREADS are 1. GFORTRAN_UNBUFFERED_ALL=yes.
+A disposable Python posix_spawnp/wait4 wrapper recorded elapsed time, CPU, and ru_maxrss in bytes.
+Only trailing horizontal whitespace was stripped from archived stdout. Parity used raw files.
+
+Trace keys and the checked-out source bodies before instrumentation
+SV_BAND and SV_BAND_END: survey_qnm_band, around sampled_qnm_roots and result counts.
+SV_EVAL: sample_survey_pencil or measure_survey_floor, after callback and before return.
+Fields: role reason window status LUs Re(lambda) Im(lambda) Re(omega)_lo Re(omega)_hi seconds [rcond margin].
+Window is window_index on the band, or the active native window. Lambda is i*omega in search coordinates.
+SV_CACHE: role reason window Re(lambda) Im(lambda) lo hi slot, with zero fresh LUs.
+SV_RCOND: solve_block_system, before its conditioning guards. Fields:
+dimension solves decisive rcond threshold estimator_seconds factor_seconds anorm inverse_norm.
+SV_STEP: certify, after computing candidate correction and relative estimate. Fields:
+window attempt step_number probe_number cache_slot start_omega evaluated_omega mu model_step
+exact_step_at_checked_anchor relative_step tolerance least_checked_relative_step.
+Complex fields print Re and Im. Probe 1 is checked, probe 2 uses the Taylor pencil.
+SV_TAYLOR_REFUSAL: window outcome anchor_omega step nearest_pole_distance.
+SV_FIT_NODE: fit_hermite, after aaa_fit. Fields: node support_flag omega normalized_value_residual.
+SV_FIT_GAP and SV_TRAINING_GAP: max residual and condition after fitting, primary gap and guard before branching.
+SV_HERMITE_GRID/SV_HERMITE_REFIT: initial or interleaved grid and cache-only model refit transitions.
+SV_POLE: window status omega pole_distance of a candidate in enumerate_hermite_model.
+SV_CERT_REFUSED/SV_GUARD_UNMATCHED: pass window, then refusal code (certify only), omega and (certify only) step.
+SV_FLOOR_TRIGGER/SV_STENCIL/SV_STENCIL_FIT/SV_FLOOR_TOL had no records in these runs.
+No extra evaluations, RHS solves or fits were inserted. Snapshot restoration used a reversed local patch.
+$ git diff --exit-code HEAD -- src
+Exit 0.

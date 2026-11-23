@@ -1,0 +1,38 @@
+--- src/qnm/qnm_mode_mod.f90
++++ src/qnm/qnm_mode_mod.f90
+@@ -1391 +1391 @@
+-      logical :: training_refused, trace_unmatched
++      logical :: training_refused, trace_unmatched, balance_rows
+@@ -1398,0 +1399 @@
++      balance_rows = .false.
+@@ -1414 +1415 @@
+-        call solve_hermite_models(proposals, guard, training_refused)
++        call solve_hermite_models(proposals, guard, balance_rows, training_refused)
+@@ -1415,0 +1417,5 @@
++        balance_rows = .true.
++        write(*,'(A)') 'SV_RETRY_BALANCED'
++        call solve_hermite_models(proposals, guard, balance_rows, training_refused)
++        if (status == NEUTRAL_OK) exit
++        balance_rows = .false.
+@@ -1426 +1432 @@
+-          call solve_hermite_models(proposals, guard)
++          call solve_hermite_models(proposals, guard, balance_rows)
+@@ -1541 +1547 @@
+-    subroutine solve_hermite_models(proposals, guard_roots, training_refused)
++    subroutine solve_hermite_models(proposals, guard_roots, balance_rows, training_refused)
+@@ -1542,0 +1549 @@
++      logical, intent(in) :: balance_rows
+@@ -1601 +1608 @@
+-          active_hermite, gap, guard_condition)
++          active_hermite, gap, guard_condition, balance_rows)
+@@ -1616 +1623 @@
+-            full_model, gap, guard_condition)
++            full_model, gap, guard_condition, balance_rows)
+@@ -1631 +1638 @@
+-    subroutine fit_hermite(nodes, matrices, derivatives, model, gap, condition)
++    subroutine fit_hermite(nodes, matrices, derivatives, model, gap, condition, balance_rows)
+@@ -1635,0 +1643 @@
++      logical, intent(in) :: balance_rows
+@@ -1641 +1649 @@
+-        status, derivatives, condition, nodes, balance_rows=size(nodes) > survey%settings%hermite_samples)
++        status, derivatives, condition, nodes, balance_rows=balance_rows .or. size(nodes) > survey%settings%hermite_samples)

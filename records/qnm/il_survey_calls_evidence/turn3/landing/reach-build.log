@@ -1,0 +1,58 @@
+[ 93%] Built target grass_ci_lib
+[ 96%] Built target test_utils
+[ 96%] Building Fortran object tests/CMakeFiles/test_qnm_tensor_grid.dir/qnm/test_qnm_tensor_grid.f90.o
+[100%] Linking Fortran executable test_qnm_tensor_grid
+[100%] Built target test_qnm_tensor_grid
+[ 93%] Built target grass_ci_lib
+[ 96%] Built target test_utils
+[100%] Building Fortran object tests/CMakeFiles/test_qnm_block_sweep.dir/qnm/test_qnm_block_sweep.f90.o
+[100%] Linking Fortran executable test_qnm_block_sweep
+[100%] Built target test_qnm_block_sweep
+[ 93%] Built target grass_ci_lib
+[ 96%] Built target test_utils
+[ 96%] Building Fortran object tests/CMakeFiles/test_qnm_sampled_roots.dir/qnm/test_qnm_sampled_roots.f90.o
+[100%] Linking Fortran executable test_qnm_sampled_roots
+[100%] Built target test_qnm_sampled_roots
+[ 93%] Built target grass_ci_lib
+[ 96%] Built target test_utils
+[100%] Building Fortran object tests/CMakeFiles/test_qnm_band_survey.dir/qnm/test_qnm_band_survey.f90.o
+[100%] Linking Fortran executable test_qnm_band_survey
+[100%] Built target test_qnm_band_survey
+[ 93%] Built target grass_ci_lib
+[ 96%] Built target test_utils
+[100%] Built target test_potential_qnm
+[ 93%] Built target grass_ci_lib
+[ 96%] Built target test_utils
+[100%] Building Fortran object tests/CMakeFiles/test_displacement_qnm.dir/qnm/test_displacement_qnm.f90.o
+[100%] Linking Fortran executable test_displacement_qnm
+[100%] Built target test_displacement_qnm
+[ 96%] Built target grass_ci_lib
+[100%] Built target test_utils
+[100%] Building Fortran object tests/CMakeFiles/test_m0_rotating_qnm.dir/qnm/test_m0_rotating_qnm.f90.o
+[100%] Linking Fortran executable test_m0_rotating_qnm
+[100%] Built target test_m0_rotating_qnm
+[ 93%] Built target grass_ci_lib
+[ 96%] Built target test_utils
+[100%] Building Fortran object tests/CMakeFiles/test_dirac_qnm.dir/qnm/test_dirac_qnm.f90.o
+[100%] Linking Fortran executable test_dirac_qnm
+[100%] Built target test_dirac_qnm
+[ 93%] Built target grass_ci_lib
+[ 96%] Built target test_utils
+[ 96%] Building Fortran object tests/CMakeFiles/test_m0_rotating.dir/neutral/test_m0_rotating.f90.o
+[100%] Linking Fortran executable test_m0_rotating
+[100%] Built target test_m0_rotating
+[100%] Built target grass_ci_lib
+[100%] Building Fortran object tests/CMakeFiles/test_quasiradial_block.dir/qnm/test_quasiradial_block.f90.o
+[100%] Linking Fortran executable test_quasiradial_block
+[100%] Built target test_quasiradial_block
+[100%] Built target grass_ci_lib
+[100%] Building Fortran object tests/CMakeFiles/test_nonradial_block.dir/qnm/test_nonradial_block.f90.o
+[100%] Linking Fortran executable test_nonradial_block
+[100%] Built target test_nonradial_block
+[ 96%] Built target grass_ci_lib
+[100%] Building Fortran object tests/CMakeFiles/test_gr_uniform.dir/integration/test_gr_uniform.f90.o
+[100%] Linking Fortran executable test_gr_uniform
+[100%] Built target test_gr_uniform
+[  0%] Building Fortran object tests/CMakeFiles/neutral_polytrope_table.dir/__/eos/Polytrope/make_gamma_tab.f90.o
+[100%] Linking Fortran executable neutral_polytrope_table
+[100%] Built target neutral_polytrope_table
