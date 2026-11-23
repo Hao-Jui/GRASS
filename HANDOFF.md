@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-23: IL m = 0 rotating test dispatched (owner: "Fund rotating test"; no data yet)
+
+- Same sol lane (session `01a20abd-aebf-7892-b8d6-b196638834d8`, `GRASS.wt/il_m0`), brief Continuation 2;
+  read-only acceptance turn running.
+- Star N1 uniformly rotating, sphere + >= 4 spins incl. the recorded displacement rates, 201 / 401 / 801, trials
+  l = 0, 2, 4. Admission / axial-coupling check from code before any run.
+- Readings registered before data, per quasi-radial mode, dIm = Im(Omega) - Im(0) on the same grid (theory
+  dIm ~ Omega^4): "resolved" (damping sign, 401 -> 801 change < 30 %, exponent 4 +/- 0.5), "floor-limited",
+  "wrong". All checks necessary-only: no independent rotating damping reference exists.
+
 ## 2026-11-23: IL closure at m = 0 on a sphere: radial Im 30-340x below the displacement closure on an accurate background
 
 - Record `records/qnm/qnm_il_m0_sphere.md`, evidence `records/qnm/qnm_il_m0_sphere_evidence.tar.zst`
