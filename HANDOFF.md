@@ -1,5 +1,8 @@
 # Development handoff
 
+## 2026-11-22 — Owner queued E2 + E4 after E1 + E3 + E5
+- One lane, two commits, each with its own byte check; brief written, NOT dispatched: `~/.celephais/briefs/brief_qnm_arch_steps_sol_20261122.md`. Waits for the setup-guard landing (owner ruling on the MPA1 coefficient bytes still pending), same file.
+
 ## 2026-11-22 — IL setup guards: all gates pass except coefficient bytes on MPA1 0.88; candidate 8a3e1e5 lane-only, owner ruling pending
 - Lane tree `GRASS.wt/il_setup_guards` 8fe5cad (candidate 8a3e1e5 on c584c10); record `records/qnm/il_setup_guards.md` there. Removed: vacuum held-out comparison (`qnm_tensor_grid_mod.f90:631-641`), source comparisons (`potential_qnm_mod.f90:1555-1575`), weak comparison (`:1627-1645`), moved to tests. Kept: background and frequency admission, pole refusals, finiteness of stored coefficients. No procedure added.
 - Setup wall base -> candidate, loaded, single runs: N1 4.311 -> 2.803 s, MPA1 0.88 4.969 -> 3.501 s, SLy_SRq 4.124 -> 2.726 s.
