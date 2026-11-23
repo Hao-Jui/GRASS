@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-22 — Low-sector prototype: three of the dispatcher's bars were ill-posed; revised before any run
+
+- The lane stopped before building with three concerns, all accepted (brief Continuation 1a). No data existed.
+- B6: with c = 0 imposed, dropping induced compression changes nothing, and h_tR = 0 in the polar-areal
+  representative, so neither wrong variant could fail B1 / B3. Now tested on a manufactured gauge field with
+  h_tR != 0 (sign) and a manufactured nonzero c with known source (compression), each to exceed 100 x.
+- B2: a zero-source solve returns exactly zero and calibrates no floor; floor is now a nonzero manufactured
+  cancellation control in the same normalisation.
+- B4: at fixed trial order the Einstein residual of F / H1 need not converge with the grid (nine Euler moments
+  vanish, not the pointwise residual); the order bar moves to the manufactured analytic solution, F / H1 residuals
+  reported only. B1, B3 (1e-12 |Re omega|), B5 unchanged. Lane resumed.
+
 ## 2026-11-22 — Dispatched (owner: "Fund prototype"): forced constrained low-sector prototype on the sphere (astra, same scratch lane)
 
 - Continuation 1 of `~/.celephais/briefs/brief_lorenz_spurious_im_astra_20261122.md`, Codex session resumed in
