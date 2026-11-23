@@ -1,5 +1,23 @@
 # Development handoff
 
+## 2026-11-23 — Dispatched (owner: "Repair Lorenz route"): design of an in-place repair of the Lorenz operator, falsifiers exterior-first (astra)
+
+- Brief Continuation 5, same astra session and scratch worktree, 3 h, design + cheap measurements with existing
+  scratch instruments only; no 2-D assembly, no production change.
+- Question: can the spurious Im be removed inside the Lorenz displacement operator, keeping its working exterior,
+  and what is the earliest test at Omega != 0 that can fail on the additive floor (rotating N1 F Im / Re flat at
+  -2.3e-6 over three spins).
+- Facts any repair must explain (already measured): real outer load without phase gives rounding-level Im on three
+  modes but a false complex pair on the fourth (no reciprocity); interior rephasing flips the sign of Im; Im does
+  not track the interior Euler defect; constrained radial block + native l >= 2 block as a direct sum keeps the f
+  pole on the sphere.
+- Candidates to examine, not to accept: sector-selective exterior (lossless for l = 0, 1, outgoing for l >= 2);
+  reciprocal source / return from one discrete form; conserved-source correction; constraint terms in the reduced
+  rows; hybrid constrained low sector + Lorenz.
+- Required by the retrospective: falsifiers ordered hardest first; each check labelled with whether a repair that
+  cannot give the rotating damping would also pass it (necessary-only checks are not evidence); what today's
+  background still limits; an abandon condition for the Lorenz route.
+
 ## 2026-11-23 — Owner ruling: stage 1b-i STOPPED; no 2-D build of any formulation before the exterior-first tests
 
 - Owner: "Stop 1b-i", after the retrospective. The Opus lane was stopped by the dispatcher; no process, no suite
