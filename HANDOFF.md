@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-23 — Owner ruling: background centre fix PARKED; this line of work is the Im issue only
+
+- Owner: "this session is purely to resolve Im issue"; no side proposals. The background centre fix is parked
+  (stage A kept in `GRASS.wt/centre_green` e8ce778; reopening condition: a surface-cell treatment valid for a crust
+  EOS, and only on the owner's word).
+- Reason on record: the spurious Im is perturbation-side (frozen 1601 donor leaves it; constrained radial form gives
+  Im <= 2e-15 on today's backgrounds), so the background fix is not on the Im path.
+- Open on the Im path: owner's ruling on the prototype's sign-control margin at 201; then the first measurement at
+  Omega != 0 (candidate rotating operator, three N1 spins: amplitude slope 2, power slope 4, work = luminosity,
+  plus the size of the l = 0 <-> l >= 2 coupling at Omega = 0).
+
 ## 2026-11-23 — LANDED (owner: lower edge in Hz): `qnm_lower_edge_hz`, default bitwise equal to 0.3 code
 - Squash of `GRASS.wt/qnm_panel_params` 2534d94 on 55adffe (no `src/`/`tests/` change on dev since). Record `records/qnm/qnm_panel_params.md:84`.
 - Default `390.06509610297365_wp` Hz: shortest decimal whose product with `quasiradial_omega_per_hz` is 0.3_wp bitwise. Conversion factor moved to `qnm_survey_route_mod.f90:6` (one definition, no cycle); IL (`potential_qnm_mod.f90:179`) and displacement (`displacement_qnm_mod.f90:153`) convert at their readers. Echo in Hz (`main.f90:43`). Owner's local `src/para_panel.f90:62` updated by the dispatcher.
