@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: "Explain centre first"): cause of the growing centre residual of the low-sector prototype
+
+- Owner chose diagnosis over a ruling on the missed sign-control margin; that ruling stays OPEN and the rotating
+  design stays closed. Brief Continuation 2, same astra session and scratch worktree `GRASS.wt/lorenz_im`, 2 h wall,
+  diagnosis only (no fix, no redesign, no production change).
+- Question: why the raw tt Einstein residual of F / H1 peaks at the centre node and grows (N1 F 498 / 1751 / 9119)
+  while the manufactured solution converges at order 2; whether the flat surface angular maximum shares the cause.
+- Candidates registered: C1 diagnostic differentiates a piecewise-linear reconstruction and divides by R; C2 local
+  defect of the nine-trial shape; C3 central jets of the frozen donor; C4 the manufactured profiles never reached
+  the centre and surface nodes. Observations: per-term profiles at the first / last 10 nodes, a manufactured field
+  with support through the centre, analytic against grid derivatives, trial count 9 / 12 / 15.
+- Deliverable `records/qnm/qnm_low_sector_centre.md` (worktree): cause as file:line or the candidates left, and
+  whether it touches the forced return, the exterior charge, or only the pointwise diagnostic.
+
 ## 2026-11-22 — Taylor-2 certification re-based on 51cf2be: gates pass except two SLy_SRq damping rows; NOT landed, owner ruling pending
 - Lane tree `GRASS.wt/il_taylor_cert` 87d53ca (code e51c1a6 on 51cf2be); record `records/qnm/il_taylor_cert.md:215`, logs `il_taylor_cert_evidence/landing-*.log`. 401x8, MDIV 41, 1 thread, loaded host.
 - Factorizations base -> candidate: N1 sphere 27 -> 20 (11 roots), SLy_SRq sphere 23 -> 16 (7), MPA1 0.88 m=-2 25 -> 25 (8; five saved certifications offset by five floor factorizations), m=+2 27 -> 27 (10), N1 displacement axis 0.80 71 -> 49 (32). Counts and classes equal everywhere; no added solve set. No procedure added.
