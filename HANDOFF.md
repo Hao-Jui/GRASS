@@ -1,5 +1,29 @@
 # Development handoff
 
+## 2026-11-23 — Stage 1b design choices ruled (astra); seven identities pass; build lane given the 1b brief (read-only turn first)
+
+- Record `records/qnm/qnm_stage1b_rulings.md` (design only, no runs). Brief
+  `~/.celephais/briefs/brief_rotconstrained_stage1_opus_20261123.md` Continuation 2; Opus lane resumed, first reply
+  read-only, then 16 h, scratch `GRASS.wt/lorenz_im/build-test/lorenz_im/stage1b/`, sphere only.
+- U1: the lane's 60 helicity x Jacobi seeds are REJECTED (no definite l, do not satisfy the constraints, a basis
+  with zero physical trace radiates nothing). Wave trials = regular transverse-traceless tensor spherical harmonics,
+  one radial function per l and parity (six Jacobi profiles each), real interior basis with its momenta; outgoing
+  condition only on the vacuum master traces; fluid coupling through the mixed second variation of the same work.
+- U5: injected quadrupole = the leading l = 2 gradient column at omega_0 = 1.66144677455, peak fluid kinetic energy 1
+  (canonical energy of a steady outgoing field diverges, so the lane's normalisation was replaced); mechanical power
+  from an independently evaluated weak fluid force.
+- U6: explicit even (Zerilli-Moncrief) and odd (Cunningham-Price-Moncrief) masters from the total metric at the tube
+  in areal / Schwarzschild coordinates; exterior reaction p_ext = -w_l (d_* y_out / y_out) q, w_l = L mu / (64 pi); news by a
+  separate outward integration to R >= 400 M.
+- U7: the continuum allows a small exterior Rayleigh quotient for the axial frame but predicts no factor 176; the
+  old 1e3 margin "has no physical status". New rank bar: Riesz-whitened anchored elliptic / lift block at fixed
+  physical trace, zero singular values below n eps ||A||; the compactified tail is excised.
+- [P] Seven scripts replayed by the dispatcher (TT seeds, static lift, even / odd master, odd vacuum sign, flux
+  normalisation, annular axial scaling): all gaps 0, every wrong variant nonzero.
+- Bars T0-T6 registered in the brief before data (known answers, basis and rank, radial <-> wave blocks <= 1e-13, lift
+  <= 1e-9, f-mode within 5.15e-5 / 2e-3 and stable under 6 -> 12 profiles, work = news to 1e-6 with Lie-field
+  invariance and incoming reversal, three wrong variants). The lane is asked to challenge them first.
+
 ## 2026-11-23 — /private/tmp GRASS scratch cleared (owner: "delete them" / "and the old ones"); cited dirs archived
 - Deleted my lanes' scratch (6.4 GB: qnm-arch, il-taylor-base, il-setup, qnm-panel(-hz), il-jets, pointers); their cited logs were already tracked in `records/qnm/*_evidence/`.
 - Deleted 14 uncited older entries (132 MB: common-neutral, green-script, il-loewner, neutral-prose, six product-*, four *-current/.location pointer files).
