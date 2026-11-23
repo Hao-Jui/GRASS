@@ -1,5 +1,10 @@
 # Development handoff
 
+## 2026-11-23 — Owner rulings on the architecture review's open items; lane dispatched
+- Ruling: angular perturbation nodes (8, `potential_qnm_mod.f90:184`, `displacement_qnm_mod.f90:121`), lower survey edge (0.3, `potential_qnm_mod.f90:39`, `displacement_qnm_mod.f90:132`) and upper edge (15 kHz, `miscellaneous_mod.f90:129`, `analysis_mod.f90:363,367`) become panel parameters, defaults bitwise equal to today.
+- Question to sol (answer in its read-only turn): is the IL-only e+p > 0, cs^2 > 0 fluid-set test intended? No fix until the owner rules.
+- Lane `GRASS.wt/qnm_panel_params` at 9e0b8ce, Codex sol high; brief `~/.celephais/briefs/brief_qnm_panel_params_sol_20261123.md`. Local production panel lines added by the dispatcher at landing (panel ownership ruling 2026-11-13).
+
 ## 2026-11-23 — Dispatched (owner: "Fund root-search step"): surface root search confined to the cut cell, on top of stage A
 
 - One bounded step past the registered stop (fourth action on this defect, reopened by the owner); stage B stays
