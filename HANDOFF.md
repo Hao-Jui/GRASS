@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-23 — Owner ruling: E1b miss ACCEPTED; steps 2 and 3 of the Lorenz repair funded as one lane (read-only turn first)
+
+- Owner: "Accept, fund 2 and 3". The E1b near-zone miss stays on record as a miss; the native exterior is taken as
+  closing for the purposes of the repair, with rotation's effect on the exterior untested.
+- Brief `~/.celephais/briefs/brief_lorenz_exterior1_opus_20261123.md` Continuation 2; same Opus lane (it holds the
+  native operator and the readouts), scratch `GRASS.wt/lorenz_im/build-test/lorenz_im/repair23/`, spherical stars
+  only, 15 h, first reply read-only.
+- Order, hardest first: (A) can the Galerkin trial columns be ADMITTED by the restriction to C_b = 0 and the four
+  Einstein constraints (left-null compatibility of every trial, rank with enclosure) — if not, the repair is dead
+  and nothing else is built; (B) reciprocity of the closed interior; (C) radial modes real to 1e-12, unstable control,
+  f-mode within native error + 1e-5 and 2e-3 on the frozen 1601 donor, forced radiation: holding power = independently
+  integrated news to max(1e-6, 3 x collar departure); (D) a deliberately non-conserved source at eps = 1e-2, 1e-3:
+  excess power and its phase-odd part <= (eps^2 + 1e-6), conserved TT drive unchanged.
+- The lane is asked first which bars are ill-posed, what the design leaves undetermined, an hour estimate per item,
+  and whether (A) can be measured standalone before the coupling is rebuilt.
+
 ## 2026-11-23 — Lorenz repair step 1: the native exterior closes on every closure-sensitive bar; one registered bar (E1b angle) missed for a near-zone reason; owner ruling needed
 
 - Record `records/qnm/qnm_lorenz_exterior_step1.md` (lane's note); evidence bundle replaced, md5 25e272b884cdae43ccadf9611bdec608 (adds
