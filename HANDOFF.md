@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-23 — Retrospective (owner request, read-only): the Stage I -> II pattern is real; three formulations stopped at the same exterior / gauge closure
+
+- Record `records/qnm/qnm_im_retrospective.md`. Nothing run.
+- Attempts reviewed: A rotating Dirac R2 (stage II: soft gauge vector, ill-conditioned edge row, closure repair
+  orders 0.30 to -1.62, exterior refuted / 17-34x over cost; paused); B ten-row system (rank-deficient full grid, Im
+  set by truncation radius, D5 five of seven columns decay, real edge 2-3 % against 0.4 %); C energy balance / block
+  split (NO-GO by existing data); D constrained radial action and prototype (no exterior problem posed); E centre
+  fix (removed); F rotating constrained operator (1a real and symmetric; 1b interface NOT derived).
+- Recurring obstruction: joining a real, constraint-satisfying elliptic-gauge interior to outgoing radiation
+  (unphased long-range tails against a phased outgoing condition, coupled through the constraints), with two
+  companions: non-conserved Galerkin matter driving gauge content, and the off-shell background's additive floors.
+  Impossibility is NOT demonstrated; every stop was a missing derivation or a failed discretisation of one.
+- Audit: most stage I checks (reality, symmetry, Im = 0 for l = 0, Omega = 0 reduction, closed-domain rank, zero cross
+  blocks, total-divergence identities) pass for a formulation that cannot radiate. Informative results: cause of
+  the spurious Im, exclusion of l >= 2 leakage, donor-limited offsets, D5. Dispatcher's error: recommending D and F
+  on the first kind of evidence, and not demanding the exterior count (D5's analogue) for F before any build.
+- Earliest decisive test, exterior first, 1-D, sphere, l = 2: (1) exterior column count in the candidate gauge;
+  (2) closed f-mode eigenproblem against OscillationTub with work = flux; (3) response to a non-conserved source.
+  No 2-D build of any formulation before these pass.
+- Unexamined alternative [U]: repair the closure that already radiates (Lorenz) by imposing the constraints it
+  omits, instead of building a new elliptic-gauge route.
+- State: stage 1b-i lane is still running on its approved budget; whether to stop it is the owner's decision.
+
 ## 2026-11-23 — Stage 1b: lane's read-only turn doubles the estimate (28-35 h) and finds the interface undetermined; split into 1b-i (running, 14 h) and 1b-ii (NOT funded, owner's decision)
 
 - Brief Continuation 3. No 1b data existed; bars revised before data.
