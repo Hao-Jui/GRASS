@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-22 — IL setup guards: all gates pass except coefficient bytes on MPA1 0.88; candidate 8a3e1e5 lane-only, owner ruling pending
+- Lane tree `GRASS.wt/il_setup_guards` 8fe5cad (candidate 8a3e1e5 on c584c10); record `records/qnm/il_setup_guards.md` there. Removed: vacuum held-out comparison (`qnm_tensor_grid_mod.f90:631-641`), source comparisons (`potential_qnm_mod.f90:1555-1575`), weak comparison (`:1627-1645`), moved to tests. Kept: background and frequency admission, pole refusals, finiteness of stored coefficients. No procedure added.
+- Setup wall base -> candidate, loaded, single runs: N1 4.311 -> 2.803 s, MPA1 0.88 4.969 -> 3.501 s, SLy_SRq 4.124 -> 2.726 s.
+- N1 and SLy_SRq coefficients bytewise equal; 11 N1 survey root rows bytewise equal; CTest by reach 23/23; two sentinels bitwise; refusal statuses equal.
+- MPA1 0.88 (byte bar MISSED): `weak_terms` 3,391 of 1,587,960 values differ, max absolute gap 1.11e-16 against array magnitude 4.30e13; every other array equal. Pencil relative max-entry gap 6.0e-22, 1.05e-18, 1.38e-18 at omega 0.3, 5.9, 11.5. Surveys m=+2 10 -> 10 roots, m=-2 8 -> 8, classes equal, factorizations 27/0 and 18/0 in both; root gaps max relative Re 1.66e-14, absolute Im 3.43e-13 (m=-2), largest relative complex gap 4.65e-14.
+- Not explained: root gaps are ~1e4 larger than the pencil gap; not investigated.
+- Geometry and frame rebuilt at each of the three retained vacuum samples (`potential_qnm_mod.f90:1461`, `qnm_tensor_grid_mod.f90:207`): separate redundancy, open.
+- Full suite NOT run.
+
 ## 2026-11-22 — Centre residual of the low-sector prototype explained: the known Green-split duplication in the background, not the reconstruction; N1 surface peak is a transfer / differentiation error
 
 - Record `records/qnm/qnm_low_sector_centre.md` (lane's note); evidence bundle replaced, now
