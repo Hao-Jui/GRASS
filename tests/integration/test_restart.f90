@@ -12,7 +12,7 @@ program test_restart
                       run_mode, MODE_DEFAULT, MODE_REGRID, &
                       run_task, OneModel, shoot, &
                       angular_collocation, COLLOCATION_LEG, &
-                      eos_file, s_gp, s_pwr, output
+                      eos_file, s_gp, s_pwr, output, sacra_export
   use starting_model_mod, only: initialize_starting_model
   implicit none
 
@@ -26,6 +26,7 @@ program test_restart
   run_mode           = MODE_DEFAULT
   run_task           = shoot
   angular_collocation = COLLOCATION_LEG
+  sacra_export       = .true.  ! covers the SACRA writer, test path ./Res/
 
   call initialize_theory()
   call loadEos

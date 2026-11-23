@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-23 — Production SACRA folder write by a lane smoke run: cause found and closed (owner: "fix them")
+- Cause: the 10:39:10 file `neutral_N1_K100_J.00...dat` in `~/ptmp/sacra_aei_lite/initial/` was written by the qnm_panel_params lane's N1 smoke run (`/private/tmp/grass-qnm-panel-hz.ESvC24/run-smoke/Res/res.rst`, same second). It ran a production `grass` binary, which compiles `src/export_paths.f90` (absolute folder), with a panel seeded from the CI panel (export on). Moved out of the folder to the session scratchpad (not deleted); whether it replaced an older same-named file is unknown.
+- Fix: CI panel `sacra_export = .false.`, so every lane worktree's seeded local panel no longer exports; `test_restart` sets `sacra_export = .true.` to keep the writer covered (test path `./Res/`); `test_restart_format` comment updated. Owner's local panel unchanged (`.true.`).
+- Stale binaries: `build/tests/test_st_uniform_r07` (Nov 14, no CTest row) deleted; `build-debug/tests/test_gr_uryu` (Aug 9) rebuilt, no longer holds the folder. Exporter open-failure messages now name their own routines (`exporter_mod.f90:22,64`).
+- [M] Release + debug target rebuilt; CTest 5/5 (`test_restart_format`, `test_neutral_dispatch`, `test_gr_near_sphere`, `test_restart`); one export written, to the working `Res/` (test_restart); 0 files in the production folder after the run.
+- Residual: 10 parked worktrees predate e14146d (centre_rows, d02pcf_nan, green_split, nan_assertions, nan_gates, nan_landing, rd_stage1, rd_stage2, slow_rot_inertia, sphere_limit, tracet_units); their test binaries still write to the folder if rerun. Any tree's production binary with a seeded panel from before this commit also exports.
+
 ## 2026-11-23 — Rotating constrained design (astra): GO-WITH-CONDITIONS, 20-50 lane-hours; leakage into l >= 2 ruled out as the Im floor; nothing measured at Omega != 0
 
 - Record `records/qnm/qnm_rotating_constrained_design.md` (lane's note, design only); evidence bundle replaced, md5

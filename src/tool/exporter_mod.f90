@@ -20,7 +20,7 @@ contains
 
     open(newunit=unit, file=file_name, status="replace", action="write", iostat=ios)
     if (ios /= 0) then
-      write(*,*) "write_eq_profile: failed to open file ", trim(file_name)
+      write(*,*) "initial_data_for_spec: failed to open file ", trim(file_name)
       return
     end if
 
@@ -63,7 +63,7 @@ contains
 
     open(newunit=unit, file=filename, status='replace', action='write', iostat=ios)
     if (ios /= 0) then
-      write(*,*) "write_eq_profile: failed to open file ", trim(filename)
+      write(*,*) "initial_data_for_sacra_aei: failed to open file ", trim(filename)
       return
     end if
 

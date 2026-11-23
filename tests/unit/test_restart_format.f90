@@ -18,7 +18,7 @@ program test_restart_format
   call test_validate_storage_size()
   call test_validate_field_count()
   call test_golden_binary()
-  ! The SACRA export is written with the restart file; in a test build it must stay in the working directory.
+  ! test_restart turns the SACRA export on; in a test build it must stay in the working directory.
   call assert_true("test export is not an absolute path", SACRA_EXPORT_DIR(1:1) /= "/")
 
   call test_summary("test_restart_format")
