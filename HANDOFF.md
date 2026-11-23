@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-23 — Dispatched (owner: "Fund stage 1"): rotating constrained operator, stage 1 = the 2-D assembly and the physical exterior verified on the sphere (Opus, scratch)
+
+- Brief `~/.celephais/briefs/brief_rotconstrained_stage1_opus_20261123.md`, scratch worktree `GRASS.wt/lorenz_im`,
+  first turn read-only, budget 15 h. No rotating physics, no production change. Opus builds (new algorithm, new
+  scripts); astra stays the designer / verifier.
+- Builds in scratch: `assemble_constrained_work` (2-D weak constraint saddle system, source and return from one
+  action), `lift_physical_variation` (Lorenz trial -> constrained gauge), `physical_exterior_relation` (real-radius
+  master equations on a vacuum tube), a driver.
+- Bars registered before data, spherical N1 and SLy_SRq, 401 x 8: S0 prototype radial action and native f pole
+  reproduced; S1 radial K_0, N_0 equal the prototype to 1e-12, |Im omega| <= 1e-12 |omega|, unstable control kept;
+  S2 radial -> wave load and cross blocks <= 1e-13; S3 four constraint groups to 1e-10 backward residual, rank and
+  anchor control, lift round trip 1e-9; S4 l = 2 f-mode within 5e-5 (Re) and 2e-3 (Im) of the 1-D reference; S5 work =
+  news to 1e-6, Lie field invisible, incoming reverses; S6 four wrong variants must fail.
+- Stops: S1-S3 failing = conservative assembly not established, no second construction; S4 / S5 failing = one
+  discriminating observation then stop. All pass -> owner decides on the rotating stage.
+
 ## 2026-11-23 — Production SACRA folder write by a lane smoke run: cause found and closed (owner: "fix them")
 - Cause: the 10:39:10 file `neutral_N1_K100_J.00...dat` in `~/ptmp/sacra_aei_lite/initial/` was written by the qnm_panel_params lane's N1 smoke run (`/private/tmp/grass-qnm-panel-hz.ESvC24/run-smoke/Res/res.rst`, same second). It ran a production `grass` binary, which compiles `src/export_paths.f90` (absolute folder), with a panel seeded from the CI panel (export on). Moved out of the folder to the session scratchpad (not deleted); whether it replaced an older same-named file is unknown.
 - Fix: CI panel `sacra_export = .false.`, so every lane worktree's seeded local panel no longer exports; `test_restart` sets `sacra_export = .true.` to keep the writer covered (test path `./Res/`); `test_restart_format` comment updated. Owner's local panel unchanged (`.true.`).
