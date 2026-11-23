@@ -2,7 +2,7 @@
 
 ## 2026-11-22 — Dispatched (owner: option 1): IL setup guards — proof coverage first, then remove the proven ones from production (Codex sol xhigh)
 
-- Brief `~/.celephais/briefs/brief_il_setup_guards_sol_20261122.md`; worktree `GRASS.wt/il_setup_guards` at 51cf2be.
+- Brief `~/.celephais/briefs/brief_il_setup_guards_sol_20261122.md`; worktree `GRASS.wt/il_setup_guards` at 5b641b1 (source equal to 51cf2be).
   Replaces the study's proposal 6 (guards on every k-th node), which the owner did not fund: no stride, no setting.
 - Turn 1 is a read-only coverage table: each runtime guard of the coefficient-form setup, the statement it tests,
   the node sets, and whether `wolfram/egal_il_rational_structure.wl` proves it for the DISCRETE construction on
