@@ -381,36 +381,54 @@ contains
     type(qnm_survey_settings) :: split_settings
     type(qnm_survey_result) :: split_result
     integer :: run
+    logical :: window_samples
 
     split_settings%windows = 1
-    do run = 1, 2
-      if (run == 2) then
+    do run = 1, 3
+      select case (run)
+      case (2)
         split_settings%hermite_samples = 3
         split_settings%rational_held_out = forced_tolerance
-      end if
+      case (3)
+        ! Admit the refined training fit measured on the preceding call, within the default bar.
+        split_settings%rational_held_out = min(settings%rational_held_out, 8._wp*split_result%hermite_training_gap)
+      end select
       call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, .false., &
         split_settings, limits, split_result, split=evaluate_displacement_survey_split, quadratic_exact=.true., &
         use_split=use_split)
       write(*,'(A,4(1X,I0),2(1X,ES14.6))') 'SURVEY_DISPLACEMENT_SPLIT', run, split_result%status, &
         split_result%rational_samples, size(split_result%fallback_windows), split_result%rational_gap, &
         split_result%loewner_condition
+      write(*,'(A,2(1X,I0),1X,L1,2(1X,ES24.15))') 'SURVEY_DISPLACEMENT_TRAINING', split_result%hermite_samples, &
+        split_result%survey_factorizations+split_result%floor_factorizations, split_result%hermite_refused, &
+        split_result%hermite_training_gap, split_settings%rational_held_out
       call assert_true('displacement split completed with one certified root', &
         split_result%status == NEUTRAL_OK .and. size(split_result%roots) == 1)
       if (size(split_result%roots) == 1) then
+        write(*,'(A,1X,I0,2(1X,ES24.15),2(1X,I0))') 'SURVEY_DISPLACEMENT_SPLIT_ROOT', run, &
+          split_result%roots(1), split_result%node_counts(:,1)
         call assert_true('displacement split retains the native root and node counts', &
           abs(split_result%roots(1)-native_root) <= 1.e-8_wp*abs(native_root) .and. &
           all(split_result%node_counts(:,1) == native_nodes) .and. &
           split_result%estimates(1) <= split_result%tolerances(1))
       end if
-      if (run == 1) then
+      select case (run)
+      case (1)
         call assert_true('displacement model supplies its root without fallback', &
           split_result%hermite_samples >= split_settings%hermite_samples .and. .not. split_result%hermite_refused .and. &
           size(split_result%fallback_windows) == 0 .and. size(split_result%incomplete_windows,2) == 0)
-      else
-        call assert_true('displacement fit refusal sends the band to the native solver', &
-          split_result%hermite_samples == split_settings%hermite_samples .and. split_result%hermite_refused .and. &
-          split_result%hermite_training_gap > split_settings%rational_held_out)
-      end if
+      case (2)
+        call assert_true('two displacement fit refusals send the band to the native solver', &
+          split_result%hermite_samples == 5 .and. split_result%hermite_refused .and. &
+          split_result%hermite_training_gap > split_settings%rational_held_out .and. split_result%rational_samples > 5)
+      case (3)
+        window_samples = .true.
+        if (allocated(split_result%rational_levels)) window_samples = any(split_result%rational_levels /= 0)
+        call assert_true('displacement fit accepted after adding the two nested nodes', &
+          split_result%hermite_samples == 5 .and. .not. split_result%hermite_refused .and. .not. window_samples .and. &
+          split_result%hermite_training_gap <= split_settings%rational_held_out .and. &
+          size(split_result%fallback_windows) == 0 .and. size(split_result%incomplete_windows,2) == 0)
+      end select
     end do
   end subroutine check_displacement_split
 

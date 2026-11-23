@@ -1,0 +1,413 @@
+
+-- base-ctest.resources --
+Sun Nov 22 19:53:48 CST 2026
+19:53  up 6 days,  7:09, 5 users, load averages: 3.49 3.22 3.50
+Estimated peak RSS: 1.1 GiB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_ctest.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/base_src /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/base_src/build base \^\(test_gr_uniform\|test_m0_rotating\)\$
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41597.
+Swapouts:                                     206828.
+Sun Nov 22 19:54:43 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41597.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 201504 KiB
+       54.69 real        54.00 user         0.32 sys
+           187842560  maximum resident set size
+
+-- base-disp_axis080.resources --
+Sun Nov 22 19:48:45 CST 2026
+19:48  up 6 days,  7:04, 5 users, load averages: 2.58 3.03 3.60
+Estimated peak RSS: 2.3 GB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_direct.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/base_drivers/displacement_survey /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/disp_axis080.nml
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:51:02 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 3661120 KiB
+      136.45 real       135.38 user         0.79 sys
+          3763798016  maximum resident set size
+
+-- base-disp_refused.resources --
+Sun Nov 22 19:53:18 CST 2026
+19:53  up 6 days,  7:08, 5 users, load averages: 3.24 3.14 3.49
+Estimated peak RSS: 2.3 GB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_direct.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/base_drivers/displacement_survey /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/disp_refused.nml
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41597.
+Swapouts:                                     206828.
+Sun Nov 22 19:53:33 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41597.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 2680688 KiB
+       15.26 real        15.05 user         0.19 sys
+          2742976512  maximum resident set size
+
+-- base-g1.resources --
+Sun Nov 22 19:33:22 CST 2026
+19:33  up 6 days,  6:48, 5 users, load averages: 4.28 4.37 4.31
+Estimated peak RSS: 1.12 GB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_direct.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/base_drivers/potential_survey /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/mpa1_axis088.nml survey
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:35:45 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 1941264 KiB
+      142.52 real       141.59 user         0.68 sys
+          1984675840  maximum resident set size
+
+-- base-link.resources --
+Sun Nov 22 19:33:21 CST 2026
+19:33  up 6 days,  6:48, 5 users, load averages: 4.22 4.36 4.31
+Estimated peak RSS: 0.3 GiB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/link_drivers.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/base_src/build /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/base_drivers potential displacement
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:33:22 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 2016 KiB
+        1.53 real         1.41 user         0.15 sys
+           103120896  maximum resident set size
+
+-- base-n1_axis080.resources --
+Sun Nov 22 19:46:41 CST 2026
+19:46  up 6 days,  7:02, 5 users, load averages: 2.31 3.08 3.70
+Estimated peak RSS: 2.0 GB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_direct.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/base_drivers/potential_survey /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/n1_axis080.nml survey
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:47:43 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 1315488 KiB
+       62.10 real        61.82 user         0.27 sys
+          1343881216  maximum resident set size
+
+-- base-n1_sphere.resources --
+Sun Nov 22 19:43:41 CST 2026
+19:43  up 6 days,  6:59, 5 users, load averages: 2.73 3.51 3.97
+Estimated peak RSS: 2.0 GB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_direct.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/base_drivers/potential_survey /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/n1_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:44:28 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 1318608 KiB
+       47.22 real        47.00 user         0.20 sys
+          1348091904  maximum resident set size
+
+-- base-sly_sphere.resources --
+Sun Nov 22 19:45:15 CST 2026
+19:45  up 6 days, 7 hrs, 5 users, load averages: 2.92 3.36 3.86
+Estimated peak RSS: 2.0 GB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_direct.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/base_drivers/potential_survey /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/sly_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:45:58 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 1337792 KiB
+       42.56 real        42.33 user         0.21 sys
+          1366736896  maximum resident set size
+
+-- final-build.resources --
+Sun Nov 22 19:38:37 CST 2026
+19:38  up 6 days,  6:53, 5 users, load averages: 4.45 4.64 4.45
+Estimated peak RSS: 0.65 GiB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/build_final.zsh
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:38:57 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 616752 KiB
+       20.90 real        25.05 user         1.45 sys
+           566394880  maximum resident set size
+
+-- final-ci.resources --
+Sun Nov 22 19:42:41 CST 2026
+19:42  up 6 days,  6:58, 5 users, load averages: 3.11 3.70 4.06
+Estimated peak RSS: 1.0 GiB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_direct.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/final_probes/band_survey /Users/horay/ptmp/GRASS.wt/il_hermite_refine/tests/qnm/qnm_band_survey.nml
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:43:15 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 1418976 KiB
+       33.73 real        33.40 user         0.15 sys
+          1449852928  maximum resident set size
+
+-- final-ctest.resources --
+Sun Nov 22 19:54:43 CST 2026
+19:54  up 6 days,  7:10, 5 users, load averages: 3.31 3.23 3.49
+Estimated peak RSS: 1.2 GiB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_ctest.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine /Users/horay/ptmp/GRASS.wt/il_hermite_refine/build final \^\(test_potential_qnm\(_survey\|_survey_rational\|_rotating\)\?\|test_qnm_sampled_roots\|test_qnm_band_survey\|test_displacement_survey_loewner\|test_displacement_qnm\|test_m0_rotating_qnm\|test_dirac_qnm\(_loose\|_unstable\|_spectrum\)\?\|test_quasiradial_block\(_rotating\)\?\|test_nonradial_block\(_rotating\|_off\)\?\|test_gr_uniform\|test_m0_rotating\)\$
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41597.
+Swapouts:                                     206828.
+Sun Nov 22 20:01:18 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41601.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 1022816 KiB
+      394.80 real       371.55 user        21.19 sys
+          1041170432  maximum resident set size
+
+-- final-disp_axis080.resources --
+Sun Nov 22 19:51:02 CST 2026
+19:51  up 6 days,  7:06, 5 users, load averages: 3.01 3.04 3.52
+Estimated peak RSS: 2.3 GB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_direct.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/final_drivers/displacement_survey /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/disp_axis080.nml
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:53:18 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41597.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 3673584 KiB
+      136.34 real       135.37 user         0.75 sys
+          3776577536  maximum resident set size
+
+-- final-disp_refused.resources --
+Sun Nov 22 19:53:33 CST 2026
+19:53  up 6 days,  7:08, 5 users, load averages: 3.81 3.26 3.52
+Estimated peak RSS: 2.3 GB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_direct.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/final_drivers/displacement_survey /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/disp_refused.nml
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41597.
+Swapouts:                                     206828.
+Sun Nov 22 19:53:48 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41597.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 2681136 KiB
+       15.07 real        14.87 user         0.19 sys
+          2742403072  maximum resident set size
+
+-- final-g1.resources --
+Sun Nov 22 19:38:59 CST 2026
+19:38  up 6 days,  6:54, 5 users, load averages: 3.79 4.47 4.40
+Estimated peak RSS: 2.0 GB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_direct.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/final_drivers/potential_survey /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/mpa1_axis088.nml survey
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:40:35 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 1657824 KiB
+       96.29 real        95.62 user         0.41 sys
+          1697595392  maximum resident set size
+
+-- final-g4.resources --
+Sun Nov 22 19:40:59 CST 2026
+19:40  up 6 days,  6:56, 5 users, load averages: 2.94 3.88 4.16
+Estimated peak RSS: 2.0 GB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_direct.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/final_probes/potential_survey /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/mpa1_axis088_h5.nml survey
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:42:41 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 1618256 KiB
+      102.70 real       102.10 user         0.41 sys
+          1653932032  maximum resident set size
+
+-- final-link-probe.resources --
+Sun Nov 22 19:40:51 CST 2026
+19:40  up 6 days,  6:56, 5 users, load averages: 2.82 3.89 4.17
+Estimated peak RSS: 0.5 GiB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/link_cache_probe.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/build /Users/horay/ptmp/GRASS.wt/il_hermite_refine/src/qnm/qnm_mode_mod.f90 /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/final_probes
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:40:59 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 393920 KiB
+        7.11 real         7.01 user         0.20 sys
+           493223936  maximum resident set size
+
+-- final-link.resources --
+Sun Nov 22 19:38:58 CST 2026
+19:38  up 6 days,  6:54, 5 users, load averages: 3.79 4.47 4.40
+Estimated peak RSS: 0.3 GiB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/link_drivers.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/build /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/final_drivers potential displacement
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:38:59 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 3104 KiB
+        1.31 real         1.32 user         0.10 sys
+           102793216  maximum resident set size
+
+-- final-n1_axis080.resources --
+Sun Nov 22 19:47:43 CST 2026
+19:47  up 6 days,  7:03, 5 users, load averages: 3.07 3.19 3.70
+Estimated peak RSS: 2.0 GB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_direct.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/final_drivers/potential_survey /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/n1_axis080.nml survey
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:48:45 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 1317872 KiB
+       62.23 real        61.96 user         0.25 sys
+          1346322432  maximum resident set size
+
+-- final-n1_sphere.resources --
+Sun Nov 22 19:44:28 CST 2026
+19:44  up 6 days,  6:59, 5 users, load averages: 2.82 3.42 3.91
+Estimated peak RSS: 2.0 GB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_direct.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/final_drivers/potential_survey /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/n1_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:45:15 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 1321808 KiB
+       47.45 real        47.22 user         0.22 sys
+          1351401472  maximum resident set size
+
+-- final-sly_sphere.resources --
+Sun Nov 22 19:45:58 CST 2026
+19:45  up 6 days,  7:01, 5 users, load averages: 2.71 3.25 3.79
+Estimated peak RSS: 2.0 GB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_direct.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/final_drivers/potential_survey /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/sly_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:46:41 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 1338832 KiB
+       42.68 real        42.46 user         0.20 sys
+          1367785472  maximum resident set size
+
+-- refine-build.resources --
+Sun Nov 22 19:36:52 CST 2026
+19:36  up 6 days,  6:52, 5 users, load averages: 4.26 4.43 4.35
+Estimated peak RSS: 0.65 GiB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/build_refine.zsh
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:37:25 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 583856 KiB
+       33.45 real        46.54 user         2.95 sys
+           567541760  maximum resident set size
+
+-- refine-ci.resources --
+Sun Nov 22 19:37:33 CST 2026
+19:37  up 6 days,  6:52, 5 users, load averages: 5.57 4.80 4.49
+Estimated peak RSS: 1.0 GiB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/run_direct.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/refine_probes/band_survey /Users/horay/ptmp/GRASS.wt/il_hermite_refine/tests/qnm/qnm_band_survey.nml
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:38:09 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 1128944 KiB
+       35.78 real        35.41 user         0.15 sys
+          1152860160  maximum resident set size
+
+-- refine-link-probe.resources --
+Sun Nov 22 19:37:25 CST 2026
+19:37  up 6 days,  6:52, 5 users, load averages: 5.85 4.83 4.50
+Estimated peak RSS: 0.5 GiB
+Command /bin/zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/link_cache_probe.zsh /Users/horay/ptmp/GRASS.wt/il_hermite_refine/build /Users/horay/ptmp/GRASS.wt/il_hermite_refine/src/qnm/qnm_mode_mod.f90 /Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/refine_probes
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Sun Nov 22 19:37:33 CST 2026
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Swapins:                                       41578.
+Swapouts:                                     206828.
+Exit code 0
+Peak sampled aggregate RSS 393920 KiB
+        7.42 real         7.28 user         0.23 sys
+           494927872  maximum resident set size
+
+-- base-build --
+[100%] Linking Fortran executable test_gr_uniform
+[100%] Built target test_gr_uniform
+[ 93%] Built target grass_ci_lib
+[ 96%] Built target test_utils
+[ 96%] Building Fortran object tests/CMakeFiles/test_m0_rotating.dir/neutral/test_m0_rotating.f90.o
+[100%] Linking Fortran executable test_m0_rotating
+[100%] Built target test_m0_rotating
+       35.02 real        48.05 user         3.36 sys
+time: sysctl kern.clockrate: Operation not permitted
+
+-- initial base-link failure --
+/Users/horay/ptmp/GRASS.wt/il_hermite_refine/scratch/tools/potential_survey.f90:31:7:
+
+   31 |   use test_utils, only: assert_true, max_or_nan, test_summary
+      |       1
+Fatal Error: Cannot open module file 'test_utils.mod' for reading at (1): No such file or directory
+compilation terminated.
+        0.03 real         0.01 user         0.01 sys
+            19169280  maximum resident set size
+                   0  average shared memory size

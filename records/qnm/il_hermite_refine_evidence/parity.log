@@ -1,0 +1,61 @@
+
+-- disp_axis080-parity.log --
+sign or fixture 0, roots 32 -> 32
+class changes 0, Im sign changes 0, max complex relative 0, Re relative 0, Im absolute 0
+
+-- disp_refused-parity.log --
+sign or fixture 0, roots 1 -> 1
+class changes 0, Im sign changes 0, max complex relative 0, Re relative 0, Im absolute 0
+
+-- final-g1-parity.log --
+sign or fixture 2, roots 10 -> 10
+class changes 0, Im sign changes 0, max complex relative 3.01380858e-14, Re relative 2.99339176e-14, Im absolute 4.77329171e-14
+sign or fixture -2, roots 8 -> 8
+class changes 0, Im sign changes 0, max complex relative 0, Re relative 0, Im absolute 0
+
+-- final-g4-parity.log --
+sign or fixture 2, roots 10 -> 10
+class changes 0, Im sign changes 0, max complex relative 2.19789691e-13, Re relative 2.18333171e-13, Im absolute 1.58152199e-13
+sign or fixture -2, roots 8 -> 8
+class changes 0, Im sign changes 0, max complex relative 1.46059661e-14, Re relative 8.92893209e-15, Im absolute 1.17278332e-13
+
+-- n1_axis080-parity.log --
+sign or fixture 2, roots 17 -> 17
+class changes 0, Im sign changes 0, max complex relative 0, Re relative 0, Im absolute 0
+
+-- n1_sphere-parity.log --
+sign or fixture 2, roots 11 -> 11
+class changes 0, Im sign changes 0, max complex relative 0, Re relative 0, Im absolute 0
+
+-- retention-parity.log --
+sign or fixture 1, roots 1 -> 1
+class changes 0, Im sign changes 0, max complex relative 0, Re relative 0, Im absolute 0
+sign or fixture 2, roots 1 -> 1
+class changes 0, Im sign changes 0, max complex relative 0, Re relative 0, Im absolute 0
+sign or fixture 3, roots 1 -> 1
+class changes 0, Im sign changes 0, max complex relative 0, Re relative 0, Im absolute 0
+
+-- sly_sphere-parity.log --
+sign or fixture 2, roots 7 -> 7
+class changes 0, Im sign changes 0, max complex relative 0, Re relative 0, Im absolute 0
+
+-- n1_axis080-bytes.log --
+Named rows byte-identical
+
+-- n1_sphere-bytes.log --
+Named rows byte-identical
+
+-- sly_sphere-bytes.log --
+Named rows byte-identical
+
+-- retention-cost.log --
+refine-ci training cache hits 0
+SURVEY_DISPLACEMENT_TRAINING 9 10 F    5.265735145989626E-14    1.000000000000000E-05
+SURVEY_DISPLACEMENT_TRAINING 5 14 T    1.360681460387085E-13    1.000000000000000E-30
+SURVEY_DISPLACEMENT_TRAINING 5 6 F    1.776177099823723E-13    1.088545168309668E-12
+final-ci training cache hits 6
+SURVEY_DISPLACEMENT_TRAINING 9 10 F    5.265735145989626E-14    1.000000000000000E-05
+SURVEY_DISPLACEMENT_TRAINING 5 11 T    1.360681460387085E-13    1.000000000000000E-30
+SURVEY_DISPLACEMENT_TRAINING 5 6 F    1.776177099823723E-13    1.088545168309668E-12
+cmp base/final-gr_uniform.properties: identical
+cmp base/final-m0_rotating.rows: identical (CPU time stripped)

@@ -1,5 +1,23 @@
 # Development handoff
 
+## 2026-11-22 — LANDED: a refused Hermite fit is refined once (9 -> 17 samples) before the native route; training pencils kept on a second refusal
+
+- Lane `GRASS.wt/il_hermite_refine` (Codex sol high), squashed; record `records/qnm/il_hermite_refine.md`, logs
+  `records/qnm/il_hermite_refine_evidence/` (252 kB). dev had no `src/` or `tests/` change since the lane base
+  f8b2111, so the lane's rows stand: CTest by reach 21/21, two sentinels bitwise. Full suite NOT run. Walls are
+  single runs on a loaded host; 401x8, MDIV 41, one thread.
+- Rule (`hermite_band`, `qnm_mode_mod.f90`): only a training residual above `rational_held_out` triggers it; the
+  interleaving Chebyshev-Lobatto nodes are sampled, cached jets reused, one refit. Other refusal causes unchanged.
+  After a second refusal the cache is kept, so coincident native samples are cache hits (never certification).
+- [M] factorizations base -> new (survey wall, s): MPA1 axis 0.88 m = +2 69 -> 27 (89.1 -> 46.4), m = -2 25 -> 25;
+  N1 sphere 27 -> 27; SLy_SRq sphere 23 -> 23; N1 axis 0.80 IL 36 -> 36; N1 axis 0.80 displacement 93 -> 93;
+  displacement forced refusal 12 -> 11. Root counts and classes equal everywhere, largest relative move 3.0e-14.
+  So the refinement fired on one of the reference cases (MPA1 0.88 direct); the others never refuse the first fit.
+- Control: starting from 5 samples on MPA1 0.88 refines to 9 and keeps 10 + 8 roots (26 and 25 factorizations).
+  Twice-refused CI fixture: 6 cache hits, factorizations 14 -> 11, same root and class. Two CI checks added in
+  `tests/qnm/test_qnm_band_survey.f90`. Functions added: none.
+- The study's base count for the reflected MPA1 band (31) is 25 on this base; not investigated (reported only).
+
 ## 2026-11-22 — Dispatched (owner: "yes"): radius spread of the fluid-projected degree-2 block at the F frequency
 
 - Owner's objection accepted: the l = 2 f-mode (omega 1.66) is a weak proxy for a quasi-radial solver; edge reflection

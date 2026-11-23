@@ -144,6 +144,7 @@ module qnm_mode_mod
     procedure(survey_split), nopass, pointer :: split => null()
     procedure(survey_split), nopass, pointer :: certify_split => null()
     logical :: quadratic_exact = .false.
+    logical :: keep_training_pencils = .false.
     complex(wp) :: direction = (1._wp, 0._wp)
     type(qnm_survey_floor_attempt), allocatable :: floor_attempts(:)
     integer :: floor_evaluations = 0, floor_factorizations = 0
@@ -1214,28 +1215,42 @@ contains
       integer, allocatable :: added(:)
       real(wp) :: match_radius
       complex(wp) :: omega, value
-      integer :: k, j, windows, sample_status, window, pass
+      integer :: k, j, windows, sample_status, window, pass, fit, node_count
       integer, allocatable :: proposal_windows(:)
+      logical :: training_refused
 
       windows = size(window_limits,2)
-      allocate(nodes(survey%settings%hermite_samples), changed(windows), unresolved(windows), added(windows), &
-        previous(0), deferred(0), seeds(windows))
+      allocate(changed(windows), unresolved(windows), added(windows), previous(0), deferred(0), seeds(windows))
       added = 0
       collect_hermite = .true.
       train_hermite = .true.
-      call chebyshev_lobatto_points(size(nodes), nodes)
-      do k = 1, size(nodes)
-        omega = info%centre+info%half*(1._wp-2._wp*nodes(k))
-        info%samples = info%samples+1
-        call sample_survey_pencil(omega, value, pencil, status, skip_rcond=.true.)
-        if (status /= NEUTRAL_OK) return
+      node_count = survey%settings%hermite_samples
+      do fit = 1, 2
+        allocate(nodes(node_count))
+        call chebyshev_lobatto_points(node_count, nodes)
+        ! The coarse nodes occupy the odd slots of the refined grid and their jets are already cached.
+        do k = fit, node_count, fit
+          omega = info%centre+info%half*(1._wp-2._wp*nodes(k))
+          info%samples = info%samples+1
+          call sample_survey_pencil(omega, value, pencil, status, skip_rcond=.true.)
+          if (status /= NEUTRAL_OK) return
+        end do
+        deallocate(nodes)
+        info%passes = 1
+        call solve_hermite_models(proposals, guard, training_refused)
+        if (.not. training_refused .or. fit == 2) exit
+        node_count = 2*node_count-1
       end do
+      if (training_refused) survey%keep_training_pencils = .true.
+      if (status /= NEUTRAL_OK) return
 
       match_radius = survey%settings%match_fraction*window_half
       do pass = 1, max_hermite_passes
         info%passes = pass
-        call solve_hermite_models(proposals, guard)
-        if (status /= NEUTRAL_OK) return
+        if (pass > 1) then
+          call solve_hermite_models(proposals, guard)
+          if (status /= NEUTRAL_OK) return
+        end if
         ! A refit cannot retire an outstanding candidate before a full-order check accepts it.
         call match_hermite_roots(proposals, deferred, locality*window_half, paired)
         proposals = [proposals, pack(deferred, .not. paired)]
@@ -1344,8 +1359,9 @@ contains
       end do
     end subroutine match_hermite_roots
 
-    subroutine solve_hermite_models(proposals, guard_roots)
+    subroutine solve_hermite_models(proposals, guard_roots, training_refused)
       complex(wp), allocatable, intent(out) :: proposals(:), guard_roots(:)
+      logical, intent(out), optional :: training_refused
       type(hermite_model), target :: guard, full_model
       complex(wp), allocatable :: matrices(:,:,:), derivatives(:,:,:,:), full(:,:,:), full_jets(:,:,:,:)
       complex(wp), allocatable :: exact_polynomial(:,:,:), nodes(:)
@@ -1353,6 +1369,7 @@ contains
       real(wp) :: gap, guard_condition
       integer :: k, j, count, cached, multiplicity
 
+      if (present(training_refused)) training_refused = .false.
       cached = survey%cached
       has_exact = allocated(survey%cache(1)%exact_jet)
       allocate(nodes(cached), matrices(nt,nt,cached), derivatives(nt,nt,cached,2))
@@ -1410,6 +1427,7 @@ contains
           info%held_out = gap
           info%degree = size(primary_hermite%nodes)
           if (gap > survey%settings%rational_held_out) then
+            if (present(training_refused)) training_refused = .true.
             status = NEUTRAL_BRANCH_LOST
             return
           end if
@@ -1846,7 +1864,7 @@ contains
         if (band_status /= NEUTRAL_OK) then
           result%hermite_refused = .true.
           nullify(context%split)
-          context%cached = 0
+          if (.not. context%keep_training_pencils) context%cached = 0
           call sampled_qnm_roots(gram=gram, roots=band_roots, estimates=band_estimates, status=band_status, &
             vectors=band_vectors, report=band_report, survey=context, band=active_band, correct_model_step=correct_model_step)
         end if
