@@ -1,5 +1,23 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: "ask astra to design"): block split for Im of quasi-radial modes at slow rotation
+
+- Problem: on the Lorenz route Im is read off the complex root, absolute error ~1e-6 in omega (either sign), while
+  the quasi-radial value scales like Omega^4. Owner's objection to Im = P/(2E): the l = 2 admixture is
+  a2 = c Omega^2 + delta, and a correct energy does not make delta small.
+- Design under study (from an external report, read only): non-radiating block N (l = 0 polar + l = 1 axial) and
+  radiating block R (l >= 2), one forced solve L_RR u_R = -L_RN u_N at the real frequency, L_RN vanishing at
+  Omega = 0 by construction, so the error of a2 becomes multiplicative. Candidate floor mechanism, unproven:
+  non-conserved Galerkin matter drives outgoing Lorenz gauge waves, also in l = 0, 1.
+- Lane: Codex astra xhigh, read-only on the main checkout (no worktree, no runs); brief
+  `~/.celephais/briefs/brief_blocksplit_design_astra_20261122.md`; seven questions (discrete coupling at Omega = 0,
+  usable N / R definition, Im formula, error model, reuse, tests with wrong variants, GO / NO-GO against a 1D
+  slow-rotation expansion). Nothing measured yet.
+- Not in scope: surface-fitted domains, strong-form fluid on the grid, complex-scaled exterior (closed 2026-11-20),
+  Dirac radiation (stage II paused).
+- Cheapest observation named so far: size of the l = 0 <-> l >= 2 block of the Lorenz matrix at Omega = 0, 401 x 41;
+  rounding -> block split usable in GRASS; ~1e-6 -> only the 1D route reaches slow rotation.
+
 ## 2026-11-22 — Mixed-derivative skip: gates run, NOT landed, owner ruling needed on the m = 0 displacement caller
 
 - Lane `GRASS.wt/il_mixed_skip` at f2c0bff (base 2dba2f3), record `records/qnm/il_mixed_skip.md` there (not on dev).
