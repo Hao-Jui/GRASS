@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-22 — Mixed-derivative skip: gates run, NOT landed, owner ruling needed on the m = 0 displacement caller
+
+- Lane `GRASS.wt/il_mixed_skip` at f2c0bff (base 2dba2f3), record `records/qnm/il_mixed_skip.md` there (not on dev).
+  One optional `mixed_nodes` mask in `assemble_qnm_field_band`; IL passes its surface support, displacement
+  all-false, Dirac none. 401x8, MDIV 41, one thread; walls single runs on a loaded host.
+- [M] IL: pencil gap <= 6.2e-15 (N1), 1.1e-13 / 2.2e-13 at omega 10.5 on MPA1 0.88 (allowed exception 5e-13); roots
+  same counts and classes, largest move 2.0e-13. Assembly per factorization 0.338 -> 0.145 s (N1), 0.320 -> 0.149 s
+  (MPA1). Survey wall N1 55.7 -> 49.1 s; MPA1 both signs 99.6 -> 99.7 s (no gain seen; 52 factorizations x 0.17 s
+  = about 9 s was expected; unexplained, single loaded run).
+- Control bar MISSED as registered: wrong mask (support excluded) moves the pencil by 5.69e-11, bar was > 1e-9 (the
+  dispatcher's unmeasured guess). It is 263 times the correct-mask gap; at band level the wrong mask moves the
+  band by 5.74e-4 relative against 2.08e-17 for the correct mask. Dispatcher ruled to continue.
+- Displacement (N1 axis 0.80) FAILS its bar: 32 -> 32 roots, classes equal, but the root near 9.63086 moves
+  1.098e-10 relative (bar 1e-10; Im gap 5.17e-10 absolute) and incomplete windows go 1 -> 2 (new window
+  [3.109, 4.514]). The band itself changes only at rounding, so the survey's window flags react to a 1e-13-level
+  perturbation of the pencil; cause not isolated. Assembly gain there is small (0.053 -> 0.043 s).
+- Dirac row and both sentinels bitwise equal to base; CTest 22/22; no pin edited.
+- Open: land for IL only (displacement passes no mask), land for both, or hold. Reopening note for the
+  displacement survey: its completeness flags are sensitive to rounding-level changes of the pencil.
+
 ## 2026-11-22 — Real-edge stage 1 FAILS with fluid forcing at the F frequency too; nothing further built
 
 - [M] Same lane and scratch; verdict lines read by the dispatcher from `logs/s22_verdict.out`. S22 = the 19 x 19
