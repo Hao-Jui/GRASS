@@ -1,5 +1,8 @@
 # Development handoff
 
+## 2026-11-23 — Owner: lower survey edge in Hz (`qnm_lower_edge_hz`), like the upper edge; lane resumed
+- Same lane/session (`GRASS.wt/qnm_panel_params` at 55adffe, turn 3). One conversion factor (`quasiradial_omega_per_hz`), no new cycle. Default must reproduce 0.3 code bitwise if a Hz literal does; otherwise nearest double with byte and root gaps reported. Default not lowered: 100 Hz measurement proposed, not funded.
+
 ## 2026-11-23 — Owner ruling: fluid-node failure policies stay as they are (IL masks the node, displacement refuses the setup)
 - Closes the open item of the entry "e+p > 0, cs^2 > 0 fluid test: intent UNDETERMINED". Reopen only if a reachable interior zero is found.
 - Owner asked what `qnm_lower_edge = 0.3` (390 Hz) excludes. Answer from code: no survey below it on the real axis. IL nonrotating uses it directly; IL rotating uses the pole-clearance edge (|s| - kappa >= 0.02 at every node, `potential_qnm_mod.f90:320-338`) and 0.3 only as fallback. Displacement adds imaginary-axis rays 0.02-0.6 (unstable side) and classifies |Re omega| < 0.15 as ray roots, keeps only Re omega >= 0.3 otherwise (`displacement_qnm_mod.f90:152-164`). Gap: stable roots with 0 < Re omega < 0.3, i.e. m = 0 F within ~390 Hz of the turning point and the retrograde f-mode near its zero crossing (already noted at the survey landing: seeded `rotating_sequence` follows it). No recorded reason for the value 0.3 found (rg over HANDOFF and records). Every landed survey optimisation was gated only on bands starting at 0.3 or the rotating clearance edge; below that it is untested. IL closure term P_0/s puts a pole at omega = 0 for a nonrotating star.
