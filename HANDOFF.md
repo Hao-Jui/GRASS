@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: "2 then 4"): refine a refused Hermite fit instead of discarding it (Codex sol high)
+
+- Brief `~/.celephais/briefs/brief_il_hermite_refine_sol_20261122.md`; launcher
+  `~/.celephais/lanes/il_hermite_refine_launch.sh`; worktree `GRASS.wt/il_hermite_refine`, detached at f8b2111.
+- Rule: a first-pass training residual above the bar adds the interleaving Chebyshev-Lobatto points (9 -> 17,
+  cached evaluations reused) and refits once; a second refusal goes to the native route as today. No new knob, bar
+  and certification unchanged; applies to every caller of the shared body (IL and m = 0 displacement).
+- Bars: MPA1 axis 0.88 keeps 10 + 8 roots within 1e-10 with the direct band at most 32 factorizations (base 69);
+  N1 sphere byte-identical (refinement must not fire); SLy and a second axis ratio tested for the first time.
+- Harvest note for batch 1: its worktree was pruned with its scratch logs; the gate numbers survive only in
+  `records/qnm/il_batch1.md`. This lane keeps its cited logs under `records/qnm/il_hermite_refine_evidence/`.
+
 ## 2026-11-22 — LANDED: IL batch 1 — corrected certified root, spherical reflected branch reused, nested trial preparation
 
 - Lane `GRASS.wt/il_batch1` (Codex sol high), three commits squashed; record `records/qnm/il_batch1.md`. dev had no
