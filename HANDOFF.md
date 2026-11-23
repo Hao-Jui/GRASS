@@ -1,5 +1,26 @@
 # Development handoff
 
+## 2026-11-22 — Diagnosed: the displacement survey's extra incomplete window is a model-proposal timing effect, not a lost root
+
+- Record `records/qnm/qnm_window_flag_diagnosis.md`, evidence `records/qnm/qnm_window_flag_evidence/` (lane
+  `il_mixed_skip`, scratch trace of both builds; both traced runs reproduce their surveys byte for byte). N1 axis
+  0.80, 401x8, base 2dba2f3 vs the mixed-skip build.
+- Cause [M], `qnm_mode_mod.f90:1082` (polish locality, limit 0.001 x window half = 7.02e-4): on pass 4 the model
+  proposal for the already certified root near 4.03547 moves 2.93e-3 on base (refused) and 4.46e-4 on the new
+  build (accepted). The proposal count then changes 1 -> 2 on the last pass, which trips the refit cap flag at
+  `:1317`. The root itself was certified on pass 2 on both builds (estimates 1.0e-12, 5.1e-13); all 32 guard
+  comparisons match on every pass on both builds. The other incomplete window ([0.3, 1.70]) is flagged on both
+  builds by certification locality refusals near 1.379 - 0.011 i.
+- Where the difference is amplified: model enumeration and polish (the final fits pick different supports); not
+  attributed to one coefficient or QZ step.
+- Near-threshold census: no guard match, pass-set match, certification locality or dedup comparison lies within a
+  factor 2 of its threshold on either build. (The raw count of 8,150 / 7,883 is dominated by per-iteration
+  comparisons inside the model polish and ellipse admission; it does not count near-flips of flags.)
+- Consequence for gates on this survey (proposals 3 and 8, and any not-bitwise change): require the same 32
+  certified roots and node classes, each relative gap within the sum of the two certification estimates (worst
+  observed ratio 0.809); report window flags, do not bar them. The locality limit and the four-pass cap are
+  design constants; nothing was changed. Not done: no fix of the flag's sensitivity (none funded).
+
 ## 2026-11-22 — Dispatched (owner: redirect to the spurious Im itself): astra investigates why a spherical radial mode is complex on the Lorenz route
 
 - Owner ruling: stop designing workarounds for Im; find and remove the defect that gives a stable nonrotating

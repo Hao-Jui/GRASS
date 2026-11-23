@@ -1,0 +1,118 @@
+cwd=/Users/horay/ptmp/GRASS.wt/il_mixed_skip
+base=2dba2f3b8f94430bc88c0d0525924021c6974dcc final=0944e2fcdb0c78e8be4db9ebc67fd3c4ec72b83a
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+Lock /tmp/GRASS-suite.lock.d held for each link and survey; 10 GiB watchdog.
+$ /bin/zsh scratch/driver/locked.zsh window-diagnosis-link 0.5 scratch/driver/window_flags/link.log /bin/zsh scratch/driver/window_flags/link.zsh
+$ /bin/zsh scratch/driver/window_flags/run.zsh
+$ ruby scratch/driver/window_flags/summarize.rb
+$ shasum -a 256 scratch/driver/window_flags/{base,final}/run.log scratch/driver/window_flags/annotate.rb scratch/driver/window_flags/trace.f90 scratch/driver/{displacement_survey.f90,disp_axis080.nml}
+1a9b97070e92a1a9faa9d43b5ea2723c16f86ec5bec6b1bbc0d666f7e5360fec  scratch/driver/window_flags/base/run.log
+2d63aec37d7cec2ef7dd90eecca21c7137380c79d2e76c676925c3f3057c2cb4  scratch/driver/window_flags/final/run.log
+464b0679a4fecf8be53003a710eeb2b3e8a102d9b8ff4b282a4db241b3c365ae  scratch/driver/window_flags/annotate.rb
+3083422fbfd5e4ec4b96c57eaf369ccbdf2cdabaec320c7463a8dede36441922  scratch/driver/window_flags/trace.f90
+391e9a941b3f857c261b162ef161a34c320e9b05103014cadddb9285f6006592  scratch/driver/displacement_survey.f90
+d435abe2e76d59a42b1e1c173d1fb85a78fb32de5ac742db874f9257c48daccc  scratch/driver/disp_axis080.nml
+label=window-diagnosis-link estimated_peak_GiB=0.5 loaded_host=yes
+command=/bin/zsh scratch/driver/window_flags/link.zsh
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   225362519.
+Pageouts:                                     123232.
+Swapins:                                       41859.
+Swapouts:                                     206828.
++scratch/driver/window_flags/link.zsh:3> root=/Users/horay/ptmp/GRASS.wt/il_mixed_skip
++scratch/driver/window_flags/link.zsh:4> driver=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver
++scratch/driver/window_flags/link.zsh:5> diag=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags
++scratch/driver/window_flags/link.zsh:6> fftw=/opt/homebrew/opt/fftw/lib
++scratch/driver/window_flags/link.zsh:7> kind=base
++scratch/driver/window_flags/link.zsh:8> tree=/Users/horay/ptmp/GRASS.wt/il_mixed_skip
++scratch/driver/window_flags/link.zsh:9> [[ base == final ]]
++scratch/driver/window_flags/link.zsh:9> tree=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src
++scratch/driver/window_flags/link.zsh:10> build=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build
++scratch/driver/window_flags/link.zsh:11> mkdir -p /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/base
++scratch/driver/window_flags/link.zsh:12> ruby /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/annotate.rb /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/src/qnm/qnm_mode_mod.f90
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/universal-darwin26/rbconfig.rb:21: warning: Insecure world writable dir /Users/horay/.local in PATH, mode 040777
++scratch/driver/window_flags/link.zsh:13> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/ci_mod -J/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/base -c /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/trace.f90 -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/base/trace.o
++scratch/driver/window_flags/link.zsh:15> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/base -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/ci_mod -J/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/base -c /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/base/qnm_mode_mod.f90 -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/base/qnm_mode_mod.o
++scratch/driver/window_flags/link.zsh:17> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/base -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/mod -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/displacement_survey.f90 /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/base/qnm_mode_mod.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/base/trace.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-clock.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-assembler.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -lc++ -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/base/survey
++scratch/driver/window_flags/link.zsh:7> kind=final
++scratch/driver/window_flags/link.zsh:8> tree=/Users/horay/ptmp/GRASS.wt/il_mixed_skip
++scratch/driver/window_flags/link.zsh:9> [[ final == final ]]
++scratch/driver/window_flags/link.zsh:10> build=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build
++scratch/driver/window_flags/link.zsh:11> mkdir -p /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/final
++scratch/driver/window_flags/link.zsh:12> ruby /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/annotate.rb /Users/horay/ptmp/GRASS.wt/il_mixed_skip/src/qnm/qnm_mode_mod.f90
+/System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/lib/ruby/2.6.0/universal-darwin26/rbconfig.rb:21: warning: Insecure world writable dir /Users/horay/.local in PATH, mode 040777
++scratch/driver/window_flags/link.zsh:13> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/ci_mod -J/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/final -c /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/trace.f90 -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/final/trace.o
++scratch/driver/window_flags/link.zsh:15> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/final -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/ci_mod -J/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/final -c /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/final/qnm_mode_mod.f90 -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/final/qnm_mode_mod.o
++scratch/driver/window_flags/link.zsh:17> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/final -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/mod -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/displacement_survey.f90 /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/final/qnm_mode_mod.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/final/trace.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-clock.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-assembler.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -lc++ -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/final/survey
++scratch/driver/window_flags/link.zsh:22> cmp /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/base/qnm_mode_mod.f90 /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/final/qnm_mode_mod.f90
+       13.51 real        12.60 user         0.80 sys
+           456261632  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              137907  page reclaims
+                1758  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  31  signals received
+                 149  voluntary context switches
+                2264  involuntary context switches
+            43300773  instructions retired
+            23680968  cycles elapsed
+             1769856  peak memory footprint
+sampled_tree_peak_kib=444912 exit=0
+label=window-diagnosis-base estimated_peak_GiB=2.5 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/base/survey /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/disp_axis080.nml
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   225365179.
+Pageouts:                                     123232.
+Swapins:                                       41859.
+Swapouts:                                     206828.
+      163.23 real       136.83 user        25.23 sys
+          2155380736  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             5160316  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+               19903  involuntary context switches
+       2853506251111  instructions retired
+        612668603670  cycles elapsed
+          2041104448  peak memory footprint
+sampled_tree_peak_kib=2082752 exit=0
+label=window-diagnosis-final estimated_peak_GiB=2.5 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/window_flags/final/survey /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/disp_axis080.nml
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   225440648.
+Pageouts:                                     123244.
+Swapins:                                       41859.
+Swapouts:                                     206828.
+      176.73 real       146.18 user        28.46 sys
+          2146271232  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             5281096  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+               71890  involuntary context switches
+       2830698377189  instructions retired
+        627327869344  cycles elapsed
+          2038007872  peak memory footprint
+sampled_tree_peak_kib=2076368 exit=0
