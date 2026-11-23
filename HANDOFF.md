@@ -15,6 +15,12 @@
   It proves or refutes that the d_r d_theta coefficient vanishes off the surface support and gives the per-caller
   verdict (m = 0 displacement, Dirac). Implementation follows proposal 2.
 - Third wave, proposed order: 3, then 8, then 6 (see the session reply); not dispatched.
+- FUNDED by the owner (2026-11-22, "fund wave 3 in that order, add the truncation estimate"): 3, then 8, then 6,
+  plus the trial-truncation estimate of proposal 7 (Newton step of the (6,1) sub-pencil at each certified root, no
+  factorization, an output only). Queue: batch 1 -> 2 -> 4 -> 3 with the truncation estimate (same `certify` body,
+  one lane) -> 8 -> 6. Before briefing 3, re-count factorizations per survey on the tree with 2 landed: its 24 % was
+  measured against today's count. 8 starts with a real-pencil measurement (the 1.40x is a synthetic kernel).
+  None of wave 3 is dispatched.
 
 ## 2026-11-22 — Identity D5: the seven flat exterior columns of the ten-row degree-2 block; only five decay at lambda != 0
 
