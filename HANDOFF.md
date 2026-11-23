@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-23 — Stage 1 lane accepted with eight rulings; bars revised before any data; split into 1a (conservative assembly) and 1b (lift, exterior, flux)
+
+- The lane's read-only turn showed several of the dispatcher's bars were ill-posed (brief Continuation 1):
+  S1 demanded 1e-12 equality between two different discretisations (pointwise polar-areal elimination against a
+  discrete 2-D saddle solve); S3's residual bar could not fail (LU checked on its own matrix); S5 compared two
+  algebraically identical quantities; S4's Re bar sat at the native solver's own error (4.15e-5 against 5e-5).
+- Now: S1a structure to 1e-12 (symmetric, real, positive inertia, affine in omega^2, real roots from the
+  unsymmetrised pencil, unstable control); S1b frequency gap to the prototype on the pulled-back trials, frozen 801
+  donor, falling with order >= 1.0 and <= 5e-5 at 401; S3 residual by an independent matrix-free application and
+  rank by inverse iteration with two anchor releases; S5 news from a separate outward integration to r >= 400 M;
+  S4 Re within native error + 1e-5.
+- Discretisation choices accepted for 1a: nodal fields, first-derivative weak forms, cut-cell coupling through the
+  existing weights, return = literal adjoint; maximal slicing + transverse gauge relative to the actual metric;
+  tube at r >= 2 r_e. Registered branch: multipliers to cell midpoints once if a sawtooth kernel appears; discrete
+  rank reported at both radial ends (stage-II lesson, identity R8).
+- Funded now: stage 1a only (15 h). Stage 1b waits on 1a passing and on three design choices not yet ruled (the
+  wave-sector representation, the unit quadrupole, the master map at the tube; no Zerilli / Moncrief body exists
+  in GRASS). Lane's estimate for 1b: 12-16 h.
+- Base of all stage-1 numbers: worktree b2db74e, 49 commits behind dev.
+
 ## 2026-11-23 — Owner funded IL wave 4 ("fund 1--4"); two lanes dispatched (acceptance turns)
 - Basis: LU census after Taylor-2 (sample / certify / floor): N1 sphere 9/11/0 = 20; MPA1 0.88 m=+2 17/10/0 = 27; m=-2 9/11/5 = 25 (`records/qnm/il_taylor_cert_evidence/landing-surveys.log`). Survey wall ~ LU count x 1 s.
 - Items: (1) noise-floor calls (5 of 25 LU on MPA1 -2) from data the certifying evaluation already holds; (2) why m=+2 needs 17 samples; (3) condition estimate per certifying call (~0.3 s, 7 sequential solves, b0487f1-era measurement): which decision it feeds; (4) order-K pencil jets to cut samples, decided by falsifier F4 (`records/qnm/qnm_algorithm_research.md:376`).
