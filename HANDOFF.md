@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-23 — Owner ruling: prototype's sign-control miss at 201 ACCEPTED; rotating constrained design dispatched (astra, design turn)
+
+- Owner: "Accept, start design". The B6a miss (wrong-sign control short of its 100x margin at 201 only) is accepted;
+  the low-sector prototype stands as GO for a rotating design. Bars were not redefined: the miss stays on record.
+- Brief Continuation 3, same astra session, `GRASS.wt/lorenz_im`, 3 h wall, design only, on today's background.
+- Questions: D1 conservative block at Omega != 0 and whether the landed Dirac stage I already is it; D2 radiative
+  part and its coupling across the gauge difference, against the standing verdicts (stage II paused on non-decaying
+  gauge content, complex-scaled exterior / bordered eigen-solve / fluid grid unknowns closed); D3 one discrete work
+  form making Im the spin-two flux; D4 every additive floor and the exact Omega -> 0 limit; D5 minimal build for the
+  three-spin test with bars, reuse and cost; D6 verdict and the 60 s target.
+- One measurement allowed: both l = 0 <-> l >= 2 cross blocks and Im of the l = 0 block of the unrestricted Lorenz
+  evaluator, spherical N1 and the three rotating N1 backgrounds, 401 x 8.
+
 ## 2026-11-23 — Owner ruling: background centre fix PARKED; this line of work is the Im issue only
 
 - Owner: "this session is purely to resolve Im issue"; no side proposals. The background centre fix is parked
