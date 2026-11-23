@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-22 — Measured: one-node LU blocks on the real QNM operators; factorization 1.38-1.49x, not implemented, owner decision open
+
+- Record `records/qnm/il_block_lu.md`, evidence `records/qnm/il_block_lu_evidence/` (lane `il_block_lu`, scratch
+  driver, no source change). 401x8, MDIV 41, one thread; five interleaved repeats per layout in one process on a
+  loaded host, medians. Known answer: the driver's three-node path reproduces production S, S', S'' bitwise.
+- [M] 12 operators (IL N1 sphere, IL MPA1 0.88 incl. the root beside the pole hull, displacement N1 0.80,
+  meridional Dirac 0.80): factorization speed-up 1.38-1.49x, solves 0.98-1.10x (unchanged). The synthetic 1.40x
+  of the study holds on real operators.
+- [M] Accuracy: projected pencil gap between layouts <= 1.3e-13 (the level of the landed mixed-skip change);
+  solution gap <= 1.2e-11; condition estimate available on both layouts and equal to the printed digits.
+  Residuals differ either way: one-node 7.5x larger at N1 omega 10.5 (2.0e-10 vs 2.7e-11), 5x smaller at MPA1
+  omega 3.5 (2.2e-11 vs 1.1e-10); nine RHS sets exceed the `2 x reference + 1e-14` screen of
+  `test_qnm_block_sweep.f90:76-79`. The pivoting-off control did NOT discriminate (residual 1.9e-13 at the pole-hull
+  anchor), so these measures do not show what block-confined pivoting costs. The large "eigenvalue gaps" in the
+  table (up to 9.4e-7) are relative to a near-zero eigenvalue at a root; the pencil gap is the usable measure.
+- [P] Saving: N1 sphere survey 5.9 s (of about 49), MPA1 0.88 both signs 11.1 s (of about 100), displacement N1
+  0.80 18.4 s (of about 161), Dirac 0.04 s; seeded IL root 0.83 s. Roughly 11-12 % of survey wall.
+- Peak RSS 4.85 GB for the scratch driver (two layouts and captures in memory; above the 2.2 GB estimate, under the cap).
+- Lane's proposed ruling: keep deferred (residual screen, LU share below the old 90 % bar). Dispatcher's reading:
+  the 90 % bar was overridden by the owner; the pencil gap is at the level already accepted; the open risk is the
+  residual screen row and a pivoting weakness these measures cannot see. Not verified: radial Dirac, root parity.
+
 ## 2026-11-22 — Diagnosed: the displacement survey's extra incomplete window is a model-proposal timing effect, not a lost root
 
 - Record `records/qnm/qnm_window_flag_diagnosis.md`, evidence `records/qnm/qnm_window_flag_evidence/` (lane

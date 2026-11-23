@@ -1,0 +1,44 @@
+RUN build/il_block_lu/measure known
+At line 217 of file /Users/horay/ptmp/GRASS.wt/il_block_lu/src/core/sphere_mod.f90 (unit = 988)
+Fortran runtime error: Cannot open file './Cont/checkTOV.dat': No such file or directory
+
+Error termination. Backtrace:
+#0  0x1027ee103
+#1  0x1027eecd7
+#2  0x1027ef5a7
+#3  0x10290b3d3
+#4  0x10290b5ff
+#5  0x1021e8f2f
+#6  0x1021e9a8b
+#7  0x102195b23
+#8  0x10232211f
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+        0.32 real         0.13 user         0.00 sys
+            10616832  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 856  page reclaims
+                  84  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 260  voluntary context switches
+                  83  involuntary context switches
+           760694904  instructions retired
+           579864194  cycles elapsed
+             5407224  peak memory footprint
+TREE_PEAK_RSS_KiB 1232

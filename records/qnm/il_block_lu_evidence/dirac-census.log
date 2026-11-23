@@ -1,0 +1,36 @@
+RUN ../measure dirac-census
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+BACKGROUND eos SDIV MDIV n_mu axis e_c Omega r_e M Mb  neutral_N1_K100  401   41    8   8.000000000000000E-01   2.000000000000000E+15   7.383039809874652E-01   2.860564115212579E-01   1.758227078576433E+00   1.929648334083257E+00
+EQUILIBRIUM dif    7.565997508646910E-13
+CENSUS status/roots/incomplete/LUs/sets/checks/wall      0    40     0     1     1     0     1.680036
+ MEASUREMENT_COMPLETE dirac-census
+        2.43 real         2.30 user         0.01 sys
+           334839808  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               20671  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+                  50  involuntary context switches
+         43053394235  instructions retired
+          9058883201  cycles elapsed
+           329450216  peak memory footprint
+TREE_PEAK_RSS_KiB 233440

@@ -1,0 +1,29 @@
+RUN ../measure mpa1
+ERROR STOP loadEos: failed to open EOS table
+
+Error termination. Backtrace:
+#0  0x10514e103
+#1  0x10514ecd7
+#2  0x10514ff13
+#3  0x104a2245f
+#4  0x1049e5abf
+#5  0x104b7211f
+        0.00 real         0.00 user         0.00 sys
+             9076736  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 804  page reclaims
+                  42  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                  24  involuntary context switches
+            67786694  instructions retired
+            25025687  cycles elapsed
+             3998176  peak memory footprint
+TREE_PEAK_RSS_KiB 1312

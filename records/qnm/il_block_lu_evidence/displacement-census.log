@@ -1,0 +1,36 @@
+RUN ../measure displacement-census
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+BACKGROUND eos SDIV MDIV n_mu axis e_c Omega r_e M Mb  neutral_N1_K100  401   41    8   8.000000000000000E-01   2.000000000000000E+15   7.383039809874652E-01   2.860564115212579E-01   1.758227078576433E+00   1.929648334083257E+00
+EQUILIBRIUM dif    7.565997508646910E-13
+CENSUS status/roots/incomplete/LUs/sets/checks/wall      5    32     2    93   199    82   141.676969
+ MEASUREMENT_COMPLETE displacement-census
+      141.98 real       140.91 user         0.89 sys
+          4085415936  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              302313  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                8116  involuntary context switches
+       2621357458571  instructions retired
+        537425852734  cycles elapsed
+          3275639880  peak memory footprint
+TREE_PEAK_RSS_KiB 3983952

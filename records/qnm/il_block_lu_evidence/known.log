@@ -1,0 +1,37 @@
+RUN ../measure known
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+BACKGROUND eos SDIV MDIV n_mu axis e_c Omega r_e M Mb  neutral_N1_K100  401   41    8   1.000000000000000E+00   2.000000000000000E+15   0.000000000000000E+00   2.565073672987996E-01   1.624276552110195E+00   1.781658959449017E+00
+EQUILIBRIUM dif    9.080912041859787E-13
+KNOWN status/archive+scratch LU/archive+scratch rcond      0     0     1     1   6.293217565263174E-07   6.293217565263174E-07
+KNOWN bitwise S/dS/d2S and relative gaps   T  T  T   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00
+ MEASUREMENT_COMPLETE known
+        7.40 real         7.11 user         0.12 sys
+          1725677568  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              105563  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+                 301  involuntary context switches
+        146485118955  instructions retired
+         27739736426  cycles elapsed
+          1720960872  peak memory footprint
+TREE_PEAK_RSS_KiB 1686336

@@ -1,0 +1,308 @@
+RUN ../measure mpa1
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+
+ # EOS: MPA1_SR
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       15.15000       11.97676        2.00289        0.05581
+    |         2       15.28484       12.05254        2.00416        0.06074
+    |         3        8.84564       12.05254        2.00416        0.06074
+Error:    1.620949E-01     Iterations:     8     Elapsed Time [s]:    0.037
+Error:    1.303745E-02     Iterations:    17     Elapsed Time [s]:    0.031
+Error:    3.117843E-04     Iterations:    12     Elapsed Time [s]:    0.027
+Error:    4.861270E-06     Iterations:    12     Elapsed Time [s]:    0.027
+
+ Off-loading data ...   took     0.066992 [s]
+
+converged rho0, ee:   4.675244808E+38   8.662242905E-01
+  ====================================
+               Converged
+     Central rho =   7.830701240E+14  g/cm^3   5.815012561E-04
+  Central energy =   8.662242905E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.033878131  Hz
+        ADM Mass =       1.763096273 M_o
+   Baryonic Mass =       2.000009280 M_o ( binding =  -2.369130072E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721872858
+             T/W =       0.000000000
+         Coord R =       9.230816858  km
+         Areal R =      12.017528914  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =   5.447159709E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =   3.117791512E-06
+    GH M2 spread =   1.149887847E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.559313467E-08
+     GH asym M/M =   9.999227976E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.500022571E-01
+       GH B2/M^4 =  -2.837643215E-17
+     GH nu20/M^3 =  -4.832428379E-15
+     GH nu40/M^5 =  -2.681227720E-10
+  GH omega30/M^4 =   0.000000000E+00
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.846357467E-01   r_e   2.515446794E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+Error:    2.031623E-02     Iterations:    27     Elapsed Time [s]:    0.053
+Error:    2.266965E-04     Iterations:    12     Elapsed Time [s]:    0.024
+Error:    5.652906E-06     Iterations:    11     Elapsed Time [s]:    0.023
+
+ Off-loading data ...   took     0.070594 [s]
+
+converged rho0, ee:   4.611820811E+38   8.521586576E-01
+  ====================================
+               Converged
+     Central rho =   7.724470575E+14  g/cm^3   5.736126566E-04
+  Central energy =   8.521586576E+14    g/cm^3
+     Axial ratio =   9.600000000E-01
+   Central Omega =     417.673645349  Hz
+   Equator Omega =     417.673645349  Hz
+    Kepler Omega =    1786.621092684  Hz
+        ADM Mass =       1.767429523 M_o
+   Baryonic Mass =       1.999989225 M_o ( binding =  -2.325597013E-01 )
+   Ang. Momentum =       0.668512380   ( chi = 0.2140 )
+     Slow rot. I =       9.188554716
+             T/W =       0.012534445
+         Coord R =       9.405559122  km
+         Areal R =      12.217411677  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -1.692739313E-01
+       GH S3/M^4 =  -6.768555109E-02
+       GH M4/M^5 =   6.302141966E-02
+    GH M2 spread =   5.695025473E-06
+    GH S3 spread =   4.548334187E-06
+    GH M4 spread =   4.242671583E-06
+     GH asym M/M =   9.999994897E-01
+   GH asym J/M^2 =   2.140185329E-01
+       GH B0/M^2 =  -2.445696811E-01
+       GH B2/M^4 =   2.034390280E-02
+     GH nu20/M^3 =   1.620338499E-01
+     GH nu40/M^5 =  -5.908116222E-02
+  GH omega30/M^4 =  -4.326428586E-02
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.767837388E-01   r_e   2.563064992E-01   Fmax   0.000000000E+00   Omega_e   8.233431106E-02
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+Error:    2.208184E-02     Iterations:    25     Elapsed Time [s]:    0.054
+Error:    3.560905E-04     Iterations:    12     Elapsed Time [s]:    0.026
+Error:    3.844324E-06     Iterations:    12     Elapsed Time [s]:    0.026
+
+ Off-loading data ...   took     0.071912 [s]
+
+converged rho0, ee:   4.545262025E+38   8.375155734E-01
+  ====================================
+               Converged
+     Central rho =   7.612989359E+14  g/cm^3   5.653341558E-04
+  Central energy =   8.375155734E+14    g/cm^3
+     Axial ratio =   9.200000000E-01
+   Central Omega =     583.422346058  Hz
+   Equator Omega =     583.422346058  Hz
+    Kepler Omega =    1745.471596215  Hz
+        ADM Mass =       1.772004799 M_o
+   Baryonic Mass =       1.999992710 M_o ( binding =  -2.279879106E-01 )
+   Ang. Momentum =       0.962995295   ( chi = 0.3067 )
+     Slow rot. I =       9.707954100
+             T/W =       0.025417896
+         Coord R =       9.597756966  km
+         Areal R =      12.434935306  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -3.443700980E-01
+       GH S3/M^4 =  -1.977131521E-01
+       GH M4/M^5 =   2.633998474E-01
+    GH M2 spread =   1.024691287E-05
+    GH S3 spread =   1.239894931E-05
+    GH M4 spread =   1.455595770E-05
+     GH asym M/M =   1.000000980E+00
+   GH asym J/M^2 =   3.067063867E-01
+       GH B0/M^2 =  -2.388830968E-01
+       GH B2/M^4 =   4.030239387E-02
+     GH nu20/M^3 =   3.295468923E-01
+     GH nu40/M^5 =  -2.469556506E-01
+  GH omega30/M^4 =  -1.263531272E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.686180710E-01   r_e   2.615439929E-01   Fmax   0.000000000E+00   Omega_e   1.173578037E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+Error:    2.400308E-02     Iterations:    25     Elapsed Time [s]:    0.052
+Error:    2.974606E-04     Iterations:    13     Elapsed Time [s]:    0.027
+Error:    8.548928E-08     Iterations:    11     Elapsed Time [s]:    0.027
+
+ Off-loading data ...   took     0.079468 [s]
+
+converged rho0, ee:   4.475552104E+38   8.223062478E-01
+  ====================================
+               Converged
+     Central rho =   7.496230219E+14  g/cm^3   5.566637207E-04
+  Central energy =   8.223062478E+14    g/cm^3
+     Axial ratio =   8.800000000E-01
+   Central Omega =     704.726258360  Hz
+   Equator Omega =     704.726258360  Hz
+    Kepler Omega =    1705.365378578  Hz
+        ADM Mass =       1.776774770 M_o
+   Baryonic Mass =       2.000000685 M_o ( binding =  -2.232259144E-01 )
+   Ang. Momentum =       1.201700066   ( chi = 0.3807 )
+     Slow rot. I =      10.289761656
+             T/W =       0.038641659
+         Coord R =       9.809771275  km
+         Areal R =      12.672515372  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -5.261049038E-01
+       GH S3/M^4 =  -3.756587112E-01
+       GH M4/M^5 =   6.154914191E-01
+    GH M2 spread =   1.478821658E-05
+    GH S3 spread =   2.268208923E-05
+    GH M4 spread =   3.118749133E-05
+     GH asym M/M =   1.000003502E+00
+   GH asym J/M^2 =   3.806813781E-01
+       GH B0/M^2 =  -2.329448980E-01
+       GH B2/M^4 =   5.985598659E-02
+     GH nu20/M^3 =   5.033623536E-01
+     GH nu40/M^5 =  -5.768987853E-01
+  GH omega30/M^4 =  -2.400499788E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.601525293E-01   r_e   2.673214958E-01   Fmax   0.000000000E+00   Omega_e   1.448900294E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+BACKGROUND eos SDIV MDIV n_mu axis e_c Omega r_e M Mb  MPA1_SR  401   41    8   8.800000000000000E-01   9.999999999999999E+14   5.420066295689895E-01   2.673215022551453E-01   1.776774916557096E+00   2.000000868359883E+00
+EQUILIBRIUM dif    9.891062596157954E-13
+OMEGA    1.200000000000000E+00   1.200000000000000E-04
+OPERATOR n nodes centre width lower upper   32001    401      1     80      6      6
+TIMES set/layout/status/inverse_calls     1    1    0    7  5.8987427E-01  7.9635859E-02  2.6801395E-01  5.6988311E-01  7.7471018E-02  2.6268911E-01  5.7771993E-01  7.5236082E-02  2.5700092E-01  5.6051087E-01  7.9758167E-02  2.6788568E-01  5.8164310E-01  7.8946114E-02  2.6567316E-01
+TIMES set/layout/status/inverse_calls     1    2    0    7  4.0755415E-01  7.5480700E-02  2.4114084E-01  3.9524889E-01  7.4889898E-02  2.3943233E-01  4.0405369E-01  7.6297998E-02  2.3827505E-01  4.2017603E-01  7.4764013E-02  2.4275494E-01  4.0170407E-01  7.5028896E-02  2.4180198E-01
+SOLUTIONS set/res3/res1/gap    1   4.823131174373472E-13   4.708482181945297E-13   1.162050954615033E-13
+CONDITION norm/norm_s/rcond3/rcond1/failed_node    1.045380816087923E+01   1.120591163635254E-02   6.194124854093937E-07   6.194124854096306E-07      0
+TIMES set/layout/status/inverse_calls     2    1    0    0  0.0000000E+00  7.6951027E-02  0.0000000E+00  0.0000000E+00  7.9143047E-02  0.0000000E+00  0.0000000E+00  7.9298973E-02  0.0000000E+00  0.0000000E+00  7.6978922E-02  0.0000000E+00  0.0000000E+00  7.4932098E-02  0.0000000E+00
+TIMES set/layout/status/inverse_calls     2    2    0    0  0.0000000E+00  7.4186325E-02  0.0000000E+00  0.0000000E+00  7.5102806E-02  0.0000000E+00  0.0000000E+00  7.3539257E-02  0.0000000E+00  0.0000000E+00  7.4071169E-02  0.0000000E+00  0.0000000E+00  7.3287249E-02  0.0000000E+00
+SOLUTIONS set/res3/res1/gap    2   5.200902823932330E-13   1.453701892534278E-12   2.975445381570705E-13
+TIMES set/layout/status/inverse_calls     3    1    0    0  0.0000000E+00  7.6084852E-02  0.0000000E+00  0.0000000E+00  1.0183620E-01  0.0000000E+00  0.0000000E+00  7.5691938E-02  0.0000000E+00  0.0000000E+00  7.7005148E-02  0.0000000E+00  0.0000000E+00  7.7658892E-02  0.0000000E+00
+TIMES set/layout/status/inverse_calls     3    2    0    0  0.0000000E+00  7.4113131E-02  0.0000000E+00  0.0000000E+00  7.3812962E-02  0.0000000E+00  0.0000000E+00  7.3885918E-02  0.0000000E+00  0.0000000E+00  7.3996067E-02  0.0000000E+00  0.0000000E+00  7.4331760E-02  0.0000000E+00
+SOLUTIONS set/res3/res1/gap    3   5.474716037045890E-13   1.239145975153382E-12   2.346818647125131E-13
+EVALUATION status3/status1/LU3/LU1      0     0     1     1
+PENCIL gap S/dS/d2S    5.222186236237642E-16   5.224650410535293E-16   7.270131622887335E-16
+EIGEN status3/status1 eig3 eig1 abs/relative gap isolation3/isolation1     0    0  -2.325159929024918E+00   3.426879129556088E-03  -2.325159929025223E+00   3.426879129458084E-03   3.204436001830625E-13   1.378155748153394E-13   6.720632350581255E+00   6.720632350580471E+00
+OMEGA    3.500000000000000E+00   3.500000000000000E-04
+OPERATOR n nodes centre width lower upper   32001    401      1     80      6      6
+TIMES set/layout/status/inverse_calls     1    1    0    9  5.6179881E-01  7.5176954E-02  3.3279085E-01  5.6854820E-01  7.9655886E-02  3.4456396E-01  5.6588531E-01  7.8991890E-02  3.3564591E-01  5.7870507E-01  8.3034754E-02  3.5145807E-01  6.2491202E-01  8.4474087E-02  3.4505486E-01
+TIMES set/layout/status/inverse_calls     1    2    0    9  3.8753676E-01  7.6447964E-02  3.1727982E-01  3.8815188E-01  7.6796055E-02  3.1605506E-01  3.8004923E-01  7.4502707E-02  3.1001806E-01  3.8218117E-01  7.3881865E-02  3.0971169E-01  3.9880133E-01  7.3875904E-02  2.9788709E-01
+SOLUTIONS set/res3/res1/gap    1   1.630509744857224E-11   7.039103104153672E-12   1.069175051177617E-12
+CONDITION norm/norm_s/rcond3/rcond1/failed_node    1.006419978973133E+01   1.060485839843750E-02   3.691212063885571E-07   3.691212063889465E-07      0
+TIMES set/layout/status/inverse_calls     2    1    0    0  0.0000000E+00  7.8449011E-02  0.0000000E+00  0.0000000E+00  7.4922085E-02  0.0000000E+00  0.0000000E+00  7.4988127E-02  0.0000000E+00  0.0000000E+00  7.5443983E-02  0.0000000E+00  0.0000000E+00  7.5206995E-02  0.0000000E+00
+TIMES set/layout/status/inverse_calls     2    2    0    0  0.0000000E+00  7.2936296E-02  0.0000000E+00  0.0000000E+00  7.2944880E-02  0.0000000E+00  0.0000000E+00  7.3209047E-02  0.0000000E+00  0.0000000E+00  7.3233843E-02  0.0000000E+00  0.0000000E+00  7.3611975E-02  0.0000000E+00
+SOLUTIONS set/res3/res1/gap    2   5.936974836152576E-11   1.885560964017772E-11   4.732007505025248E-12
+TIMES set/layout/status/inverse_calls     3    1    0    0  0.0000000E+00  7.5681925E-02  0.0000000E+00  0.0000000E+00  7.5438023E-02  0.0000000E+00  0.0000000E+00  7.5145006E-02  0.0000000E+00  0.0000000E+00  7.5710297E-02  0.0000000E+00  0.0000000E+00  7.5753927E-02  0.0000000E+00
+TIMES set/layout/status/inverse_calls     3    2    0    0  0.0000000E+00  7.4645042E-02  0.0000000E+00  0.0000000E+00  7.4542999E-02  0.0000000E+00  0.0000000E+00  7.3707819E-02  0.0000000E+00  0.0000000E+00  7.4937105E-02  0.0000000E+00  0.0000000E+00  7.4769020E-02  0.0000000E+00
+SOLUTIONS set/res3/res1/gap    3   1.089592438828172E-10   2.184128408875140E-11   5.810147738362357E-12
+EVALUATION status3/status1/LU3/LU1      0     0     1     1
+PENCIL gap S/dS/d2S    2.229215616862567E-15   3.089175253581661E-14   3.268828713559311E-13
+EIGEN status3/status1 eig3 eig1 abs/relative gap isolation3/isolation1     0    0  -2.335297285162042E+00   5.759341585474451E-04  -2.335297285161649E+00   5.759341586450535E-04   4.049583980018672E-13   1.734076377597299E-13   6.941309656008477E+00   6.941309656009635E+00
+OMEGA    1.050000000000000E+01   1.050000000000000E-03
+OPERATOR n nodes centre width lower upper   32001    401      1     80      6      6
+TIMES set/layout/status/inverse_calls     1    1    0   11  5.5623603E-01  7.6406002E-02  4.1422296E-01  5.4636693E-01  7.5294971E-02  4.2327309E-01  5.8662391E-01  7.9431057E-02  4.2583919E-01  5.8906698E-01  7.5015783E-02  4.0237904E-01  5.4688907E-01  7.5242043E-02  4.0562105E-01
+TIMES set/layout/status/inverse_calls     1    2    0   11  4.6376014E-01  7.7515841E-02  3.6518025E-01  4.1059184E-01  7.4670076E-02  3.7945533E-01  3.9868379E-01  7.6633215E-02  3.7930989E-01  3.9376116E-01  7.5098991E-02  3.8125896E-01  3.9660096E-01  7.4122190E-02  3.7090421E-01
+SOLUTIONS set/res3/res1/gap    1   3.726850257781796E-11   7.465530716846318E-11   3.659518455563331E-12
+CONDITION norm/norm_s/rcond3/rcond1/failed_node    8.099422265413297E+00   1.070690155029297E-02   7.057618943027360E-07   7.057618943027223E-07      0
+TIMES set/layout/status/inverse_calls     2    1    0    0  0.0000000E+00  7.6345682E-02  0.0000000E+00  0.0000000E+00  7.5096130E-02  0.0000000E+00  0.0000000E+00  7.4826956E-02  0.0000000E+00  0.0000000E+00  7.4530125E-02  0.0000000E+00  0.0000000E+00  7.4276924E-02  0.0000000E+00
+TIMES set/layout/status/inverse_calls     2    2    0    0  0.0000000E+00  7.4239969E-02  0.0000000E+00  0.0000000E+00  7.2644234E-02  0.0000000E+00  0.0000000E+00  7.3175192E-02  0.0000000E+00  0.0000000E+00  7.3200226E-02  0.0000000E+00  0.0000000E+00  7.2987080E-02  0.0000000E+00
+SOLUTIONS set/res3/res1/gap    2   3.185906014907798E-11   4.689157857629909E-11   5.123159576008697E-12
+TIMES set/layout/status/inverse_calls     3    1    0    0  0.0000000E+00  7.7800989E-02  0.0000000E+00  0.0000000E+00  7.4451208E-02  0.0000000E+00  0.0000000E+00  7.8161716E-02  0.0000000E+00  0.0000000E+00  7.8611851E-02  0.0000000E+00  0.0000000E+00  7.9066753E-02  0.0000000E+00
+TIMES set/layout/status/inverse_calls     3    2    0    0  0.0000000E+00  7.5350046E-02  0.0000000E+00  0.0000000E+00  7.3167086E-02  0.0000000E+00  0.0000000E+00  7.5125933E-02  0.0000000E+00  0.0000000E+00  7.5005054E-02  0.0000000E+00  0.0000000E+00  7.3986053E-02  0.0000000E+00
+SOLUTIONS set/res3/res1/gap    3   2.641168962149143E-11   3.973374221441874E-11   7.896731630994980E-12
+EVALUATION status3/status1/LU3/LU1      0     0     1     1
+PENCIL gap S/dS/d2S    1.339490199238312E-13   1.546950149739622E-12   2.875401231988698E-11
+EIGEN status3/status1 eig3 eig1 abs/relative gap isolation3/isolation1     0    0   4.098891197939990E+00   2.612466547487304E-03   4.098891197940461E+00   2.612466547596665E-03   4.832708697396247E-13   1.179028054766904E-13   1.635810984201299E+00   1.635810984200411E+00
+OMEGA   -1.964230000000000E+00   5.400000000000000E-03
+OPERATOR n nodes centre width lower upper   32001    401      1     80      6      6
+TIMES set/layout/status/inverse_calls     1    1    0    7  5.8011603E-01  7.7210665E-02  2.5700474E-01  5.6865001E-01  7.9706907E-02  2.6811004E-01  5.6407928E-01  7.9001665E-02  2.7142286E-01  5.4463506E-01  7.5001001E-02  2.5803971E-01  5.4093289E-01  7.5248241E-02  2.6171303E-01
+TIMES set/layout/status/inverse_calls     1    2    0    7  4.0633798E-01  7.3688030E-02  2.3880100E-01  3.8290620E-01  7.5326920E-02  2.4512100E-01  3.8623405E-01  7.6527119E-02  2.4476790E-01  3.8723302E-01  7.4508905E-02  2.4117088E-01  4.2065382E-01  7.7320814E-02  2.4321508E-01
+SOLUTIONS set/res3/res1/gap    1   3.702267683390311E-13   1.844529606687707E-13   8.913477906700038E-14
+CONDITION norm/norm_s/rcond3/rcond1/failed_node    1.067340104832396E+01   1.088213920593262E-02   6.456209928240498E-07   6.456209928242968E-07      0
+NO_PIVOT info/node/res/gap      0     0   1.895116228587497E-13   7.442407878403238E-14
+TIMES set/layout/status/inverse_calls     2    1    0    0  0.0000000E+00  8.2660913E-02  0.0000000E+00  0.0000000E+00  7.4645042E-02  0.0000000E+00  0.0000000E+00  9.8320007E-02  0.0000000E+00  0.0000000E+00  8.4407091E-02  0.0000000E+00  0.0000000E+00  8.3808899E-02  0.0000000E+00
+TIMES set/layout/status/inverse_calls     2    2    0    0  0.0000000E+00  7.3101997E-02  0.0000000E+00  0.0000000E+00  7.2958946E-02  0.0000000E+00  0.0000000E+00  7.2803974E-02  0.0000000E+00  0.0000000E+00  7.3703766E-02  0.0000000E+00  0.0000000E+00  7.7463150E-02  0.0000000E+00
+SOLUTIONS set/res3/res1/gap    2   2.500721724157469E-13   1.291126571760706E-13   6.942017178993079E-14
+TIMES set/layout/status/inverse_calls     3    1    0    0  0.0000000E+00  8.8521957E-02  0.0000000E+00  0.0000000E+00  8.7059975E-02  0.0000000E+00  0.0000000E+00  8.3505154E-02  0.0000000E+00  0.0000000E+00  8.4247112E-02  0.0000000E+00  0.0000000E+00  8.3950281E-02  0.0000000E+00
+TIMES set/layout/status/inverse_calls     3    2    0    0  0.0000000E+00  7.5585127E-02  0.0000000E+00  0.0000000E+00  7.9657316E-02  0.0000000E+00  0.0000000E+00  7.6782942E-02  0.0000000E+00  0.0000000E+00  7.7221155E-02  0.0000000E+00  0.0000000E+00  7.6761961E-02  0.0000000E+00
+SOLUTIONS set/res3/res1/gap    3   2.571278984229523E-13   1.273350292214040E-13   3.740563482021703E-14
+EVALUATION status3/status1/LU3/LU1      0     0     1     1
+PENCIL gap S/dS/d2S    1.119010420114334E-15   2.529037602128946E-15   3.601357245484444E-15
+EIGEN status3/status1 eig3 eig1 abs/relative gap isolation3/isolation1     0    0  -4.503806965227435E-05  -1.874287398486489E-05  -4.503807126450733E-05  -1.874287535800163E-05   2.117734569966675E-12   4.341185243861726E-08   9.976403771376028E+05   9.976403359074561E+05
+OMEGA   -2.000000000000000E+00  -2.000000000000000E-04
+OPERATOR n nodes centre width lower upper   32001    401      1     80      6      6
+TIMES set/layout/status/inverse_calls     1    1    0    5  5.7139397E-01  7.5173140E-02  1.8372703E-01  5.4650688E-01  7.6394081E-02  1.8821812E-01  5.4882598E-01  7.5592995E-02  1.9075680E-01  5.5123806E-01  7.5838804E-02  1.8607998E-01  5.6688905E-01  7.9065084E-02  1.9649220E-01
+TIMES set/layout/status/inverse_calls     1    2    0    5  3.8160491E-01  7.3945999E-02  1.7420125E-01  3.8238502E-01  7.4097872E-02  1.7113686E-01  4.5384693E-01  7.7132940E-02  1.6599894E-01  4.4134998E-01  7.4693203E-02  1.6935420E-01  4.0030289E-01  7.6112032E-02  1.7339611E-01
+SOLUTIONS set/res3/res1/gap    1   3.824122647633208E-13   2.474253874061247E-13   9.205182418929274E-14
+CONDITION norm/norm_s/rcond3/rcond1/failed_node    1.066635727747811E+01   1.167511940002441E-02   6.501355885202184E-07   6.501355885200769E-07      0
+TIMES set/layout/status/inverse_calls     2    1    0    0  0.0000000E+00  7.9431295E-02  0.0000000E+00  0.0000000E+00  7.9530001E-02  0.0000000E+00  0.0000000E+00  7.9749107E-02  0.0000000E+00  0.0000000E+00  7.5238943E-02  0.0000000E+00  0.0000000E+00  7.5854063E-02  0.0000000E+00
+TIMES set/layout/status/inverse_calls     2    2    0    0  0.0000000E+00  7.5778961E-02  0.0000000E+00  0.0000000E+00  7.5406075E-02  0.0000000E+00  0.0000000E+00  7.5857162E-02  0.0000000E+00  0.0000000E+00  7.3353052E-02  0.0000000E+00  0.0000000E+00  7.3103905E-02  0.0000000E+00
+SOLUTIONS set/res3/res1/gap    2   2.580368353041002E-13   1.678087323326688E-13   7.878002829906760E-14
+TIMES set/layout/status/inverse_calls     3    1    0    0  0.0000000E+00  7.5530052E-02  0.0000000E+00  0.0000000E+00  7.6360941E-02  0.0000000E+00  0.0000000E+00  7.6387882E-02  0.0000000E+00  0.0000000E+00  7.6934814E-02  0.0000000E+00  0.0000000E+00  7.4982166E-02  0.0000000E+00
+TIMES set/layout/status/inverse_calls     3    2    0    0  0.0000000E+00  7.5653076E-02  0.0000000E+00  0.0000000E+00  7.4994087E-02  0.0000000E+00  0.0000000E+00  7.4828148E-02  0.0000000E+00  0.0000000E+00  7.4845076E-02  0.0000000E+00  0.0000000E+00  7.3370218E-02  0.0000000E+00
+SOLUTIONS set/res3/res1/gap    3   2.697001284203519E-13   1.644810922613174E-13   6.415426893271551E-14
+EVALUATION status3/status1/LU3/LU1      0     0     1     1
+PENCIL gap S/dS/d2S    1.031692506864773E-15   2.312495080789562E-15   3.820593407884723E-15
+EIGEN status3/status1 eig3 eig1 abs/relative gap isolation3/isolation1     0    0  -5.642459228258846E-01  -8.252330261082517E-02  -5.642459228263071E-01  -8.252330261096567E-02   4.452966878943553E-13   7.808815760727286E-13   7.964107138788270E+01   7.964107138782096E+01
+ MEASUREMENT_COMPLETE mpa1
+       64.56 real        64.06 user         0.41 sys
+          3673882624  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              230017  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  14  voluntary context switches
+                 892  involuntary context switches
+       1139198171184  instructions retired
+        235520056879  cycles elapsed
+          3293990296  peak memory footprint
+TREE_PEAK_RSS_KiB 3588752

@@ -1,0 +1,154 @@
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+/Library/Logs/DiagnosticReports/JetsamEvent-2026-11-22-210337.ips
+/Library/Logs/DiagnosticReports/JetsamEvent-2026-11-22-013444.ips
+The system has 38654705664 (2359296 pages with a page size of 16384).
+System-wide memory free percentage: 55%
+21:31  up 6 days,  8:47, 5 users, load averages: 5.75 6.88 6.37
+Estimated peak RSS 2.5 GB IL and 3.4 GB displacement (390 MB per native block copy, 290 MB per one-node copy, plus production setup)
+RUN zsh records/qnm/il_block_lu_evidence/link.zsh
++records/qnm/il_block_lu_evidence/link.zsh:3> src=/Users/horay/ptmp/GRASS.wt/il_block_lu/records/qnm/il_block_lu_evidence
++records/qnm/il_block_lu_evidence/link.zsh:4> build=/Users/horay/ptmp/GRASS.wt/il_block_lu/build
++records/qnm/il_block_lu_evidence/link.zsh:5> scratch=/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu
++records/qnm/il_block_lu_evidence/link.zsh:6> objects=/Users/horay/ptmp/GRASS.wt/il_block_lu/build/CMakeFiles/grass_ci_lib.dir/src/perturbation
++records/qnm/il_block_lu_evidence/link.zsh:7> objcopy=/opt/homebrew/opt/llvm/bin/llvm-objcopy
++records/qnm/il_block_lu_evidence/link.zsh:8> mkdir -p /Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu
++records/qnm/il_block_lu_evidence/link.zsh:9> cd /Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu
++records/qnm/il_block_lu_evidence/link.zsh:16> solve=___perturbation_grid_mod_MOD_solve_block_system
++records/qnm/il_block_lu_evidence/link.zsh:17> pairs=___f_mode_continuation_mod_MOD_real_generalized_eigenpairs
++records/qnm/il_block_lu_evidence/link.zsh:18> rename_object perturbation_grid_mod ___perturbation_grid_mod_MOD_solve_block_system _grass_solve_original_
++rename_object:1> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--redefine-sym=___perturbation_grid_mod_MOD_solve_block_system=_grass_solve_original_' '--dump-section=__TEXT,__text=perturbation_grid_mod.before' /Users/horay/ptmp/GRASS.wt/il_block_lu/build/CMakeFiles/grass_ci_lib.dir/src/perturbation/perturbation_grid_mod.f90.o perturbation_grid_mod.o
++rename_object:2> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--dump-section=__TEXT,__text=perturbation_grid_mod.after' perturbation_grid_mod.o perturbation_grid_mod.check.o
++rename_object:3> cmp perturbation_grid_mod.before perturbation_grid_mod.after
++records/qnm/il_block_lu_evidence/link.zsh:19> rename_object f_mode_continuation_mod ___f_mode_continuation_mod_MOD_real_generalized_eigenpairs _grass_pairs_original_
++rename_object:1> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--redefine-sym=___f_mode_continuation_mod_MOD_real_generalized_eigenpairs=_grass_pairs_original_' '--dump-section=__TEXT,__text=f_mode_continuation_mod.before' /Users/horay/ptmp/GRASS.wt/il_block_lu/build/CMakeFiles/grass_ci_lib.dir/src/perturbation/f_mode_continuation_mod.f90.o f_mode_continuation_mod.o
++rename_object:2> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--dump-section=__TEXT,__text=f_mode_continuation_mod.after' f_mode_continuation_mod.o f_mode_continuation_mod.check.o
++rename_object:3> cmp f_mode_continuation_mod.before f_mode_continuation_mod.after
++records/qnm/il_block_lu_evidence/link.zsh:22> print -r -- $'module landed_kernels_mod\n  use precision_mod, only: wp\n  use perturbation_grid_mod, only: block_row\n  use lapack_interfaces_mod, only: zgetrf, zgetrs, zgemm\n  implicit none\ncontains'
++records/qnm/il_block_lu_evidence/link.zsh:28> awk $'/^  subroutine factor_block_tridiagonal\\(/,/^  end subroutine apply_block_inverse$/ {\n    print; if (/^  end subroutine apply_block_inverse$/) done=1\n  } END {if (!done) exit 1}' /Users/horay/ptmp/GRASS.wt/il_block_lu/records/qnm/il_block_lu_evidence/../../../src/perturbation/perturbation_grid_mod.f90
++records/qnm/il_block_lu_evidence/link.zsh:31> print -r -- 'end module landed_kernels_mod'
++records/qnm/il_block_lu_evidence/link.zsh:34> flags=( -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu -J/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu )
++records/qnm/il_block_lu_evidence/link.zsh:35> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu -J/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu -c landed_kernels.f90 /Users/horay/ptmp/GRASS.wt/il_block_lu/records/qnm/il_block_lu_evidence/node_blocks.f90 /Users/horay/ptmp/GRASS.wt/il_block_lu/records/qnm/il_block_lu_evidence/observe.f90
++records/qnm/il_block_lu_evidence/link.zsh:36> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--redefine-sym=___observe_mod_MOD_observe_solve=___perturbation_grid_mod_MOD_solve_block_system' '--redefine-sym=___observe_mod_MOD_observe_eigen=___f_mode_continuation_mod_MOD_real_generalized_eigenpairs' observe.o interpose.o
++records/qnm/il_block_lu_evidence/link.zsh:38> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu -J/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu /Users/horay/ptmp/GRASS.wt/il_block_lu/records/qnm/il_block_lu_evidence/measure.f90 node_blocks.o landed_kernels.o interpose.o perturbation_grid_mod.o f_mode_continuation_mod.o /Users/horay/ptmp/GRASS.wt/il_block_lu/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -o measure
+        1.96 real         1.72 user         0.19 sys
+           121913344  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               59676  page reclaims
+                2974  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  19  signals received
+                  84  voluntary context switches
+                2060  involuntary context switches
+            45001951  instructions retired
+            26455764  cycles elapsed
+             2163120  peak memory footprint
+TREE_PEAK_RSS_KiB 57680
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+/Library/Logs/DiagnosticReports/JetsamEvent-2026-11-22-210337.ips
+/Library/Logs/DiagnosticReports/JetsamEvent-2026-11-22-013444.ips
+The system has 38654705664 (2359296 pages with a page size of 16384).
+System-wide memory free percentage: 59%
+21:36  up 6 days,  8:51, 5 users, load averages: 4.55 5.50 5.88
+Estimated peak RSS 2.5 GB IL and 3.4 GB displacement (390 MB per native block copy, 290 MB per one-node copy, plus production setup)
+RUN zsh records/qnm/il_block_lu_evidence/link.zsh
++records/qnm/il_block_lu_evidence/link.zsh:3> src=/Users/horay/ptmp/GRASS.wt/il_block_lu/records/qnm/il_block_lu_evidence
++records/qnm/il_block_lu_evidence/link.zsh:4> build=/Users/horay/ptmp/GRASS.wt/il_block_lu/build
++records/qnm/il_block_lu_evidence/link.zsh:5> scratch=/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu
++records/qnm/il_block_lu_evidence/link.zsh:6> objects=/Users/horay/ptmp/GRASS.wt/il_block_lu/build/CMakeFiles/grass_ci_lib.dir/src/perturbation
++records/qnm/il_block_lu_evidence/link.zsh:7> objcopy=/opt/homebrew/opt/llvm/bin/llvm-objcopy
++records/qnm/il_block_lu_evidence/link.zsh:8> mkdir -p /Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu
++records/qnm/il_block_lu_evidence/link.zsh:9> cd /Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu
++records/qnm/il_block_lu_evidence/link.zsh:16> solve=___perturbation_grid_mod_MOD_solve_block_system
++records/qnm/il_block_lu_evidence/link.zsh:17> pairs=___f_mode_continuation_mod_MOD_real_generalized_eigenpairs
++records/qnm/il_block_lu_evidence/link.zsh:18> rename_object perturbation_grid_mod ___perturbation_grid_mod_MOD_solve_block_system _grass_solve_original_
++rename_object:1> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--redefine-sym=___perturbation_grid_mod_MOD_solve_block_system=_grass_solve_original_' '--dump-section=__TEXT,__text=perturbation_grid_mod.before' /Users/horay/ptmp/GRASS.wt/il_block_lu/build/CMakeFiles/grass_ci_lib.dir/src/perturbation/perturbation_grid_mod.f90.o perturbation_grid_mod.o
++rename_object:2> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--dump-section=__TEXT,__text=perturbation_grid_mod.after' perturbation_grid_mod.o perturbation_grid_mod.check.o
++rename_object:3> cmp perturbation_grid_mod.before perturbation_grid_mod.after
++records/qnm/il_block_lu_evidence/link.zsh:19> rename_object f_mode_continuation_mod ___f_mode_continuation_mod_MOD_real_generalized_eigenpairs _grass_pairs_original_
++rename_object:1> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--redefine-sym=___f_mode_continuation_mod_MOD_real_generalized_eigenpairs=_grass_pairs_original_' '--dump-section=__TEXT,__text=f_mode_continuation_mod.before' /Users/horay/ptmp/GRASS.wt/il_block_lu/build/CMakeFiles/grass_ci_lib.dir/src/perturbation/f_mode_continuation_mod.f90.o f_mode_continuation_mod.o
++rename_object:2> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--dump-section=__TEXT,__text=f_mode_continuation_mod.after' f_mode_continuation_mod.o f_mode_continuation_mod.check.o
++rename_object:3> cmp f_mode_continuation_mod.before f_mode_continuation_mod.after
++records/qnm/il_block_lu_evidence/link.zsh:22> print -r -- $'module landed_kernels_mod\n  use precision_mod, only: wp\n  use perturbation_grid_mod, only: block_row\n  use lapack_interfaces_mod, only: zgetrf, zgetrs, zgemm\n  implicit none\ncontains'
++records/qnm/il_block_lu_evidence/link.zsh:28> awk $'/^  subroutine factor_block_tridiagonal\\(/,/^  end subroutine apply_block_inverse$/ {\n    print; if (/^  end subroutine apply_block_inverse$/) done=1\n  } END {if (!done) exit 1}' /Users/horay/ptmp/GRASS.wt/il_block_lu/records/qnm/il_block_lu_evidence/../../../src/perturbation/perturbation_grid_mod.f90
++records/qnm/il_block_lu_evidence/link.zsh:31> print -r -- 'end module landed_kernels_mod'
++records/qnm/il_block_lu_evidence/link.zsh:34> flags=( -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu -J/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu )
++records/qnm/il_block_lu_evidence/link.zsh:35> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu -J/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu -c landed_kernels.f90 /Users/horay/ptmp/GRASS.wt/il_block_lu/records/qnm/il_block_lu_evidence/node_blocks.f90 /Users/horay/ptmp/GRASS.wt/il_block_lu/records/qnm/il_block_lu_evidence/observe.f90
++records/qnm/il_block_lu_evidence/link.zsh:36> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--redefine-sym=___observe_mod_MOD_observe_solve=___perturbation_grid_mod_MOD_solve_block_system' '--redefine-sym=___observe_mod_MOD_observe_eigen=___f_mode_continuation_mod_MOD_real_generalized_eigenpairs' observe.o interpose.o
++records/qnm/il_block_lu_evidence/link.zsh:38> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu -J/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu /Users/horay/ptmp/GRASS.wt/il_block_lu/records/qnm/il_block_lu_evidence/measure.f90 node_blocks.o landed_kernels.o interpose.o perturbation_grid_mod.o f_mode_continuation_mod.o /Users/horay/ptmp/GRASS.wt/il_block_lu/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -o measure
+        1.92 real         1.62 user         0.17 sys
+           121896960  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               58217  page reclaims
+                4409  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  19  signals received
+                  85  voluntary context switches
+                2389  involuntary context switches
+            45028331  instructions retired
+            22286929  cycles elapsed
+             2179504  peak memory footprint
+TREE_PEAK_RSS_KiB 52992
+5f850d4a4f1f1de0530798629e0f9259fb177919acf1c90bbab1408d91e54e92  /Users/horay/ptmp/GRASS/eos/MPA1_SR.dat
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+/Library/Logs/DiagnosticReports/JetsamEvent-2026-11-22-210337.ips
+/Library/Logs/DiagnosticReports/JetsamEvent-2026-11-22-013444.ips
+The system has 38654705664 (2359296 pages with a page size of 16384).
+System-wide memory free percentage: 55%
+21:39  up 6 days,  8:54, 5 users, load averages: 5.40 5.27 5.71
+Estimated peak RSS 4 GB IL, 5 GB displacement comparisons and 3 GB production-only census (after measured high-water marks)
+RUN zsh records/qnm/il_block_lu_evidence/link.zsh
++records/qnm/il_block_lu_evidence/link.zsh:3> src=/Users/horay/ptmp/GRASS.wt/il_block_lu/records/qnm/il_block_lu_evidence
++records/qnm/il_block_lu_evidence/link.zsh:4> build=/Users/horay/ptmp/GRASS.wt/il_block_lu/build
++records/qnm/il_block_lu_evidence/link.zsh:5> scratch=/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu
++records/qnm/il_block_lu_evidence/link.zsh:6> objects=/Users/horay/ptmp/GRASS.wt/il_block_lu/build/CMakeFiles/grass_ci_lib.dir/src/perturbation
++records/qnm/il_block_lu_evidence/link.zsh:7> objcopy=/opt/homebrew/opt/llvm/bin/llvm-objcopy
++records/qnm/il_block_lu_evidence/link.zsh:8> mkdir -p /Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu
++records/qnm/il_block_lu_evidence/link.zsh:9> cd /Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu
++records/qnm/il_block_lu_evidence/link.zsh:16> solve=___perturbation_grid_mod_MOD_solve_block_system
++records/qnm/il_block_lu_evidence/link.zsh:17> pairs=___f_mode_continuation_mod_MOD_real_generalized_eigenpairs
++records/qnm/il_block_lu_evidence/link.zsh:18> rename_object perturbation_grid_mod ___perturbation_grid_mod_MOD_solve_block_system _grass_solve_original_
++rename_object:1> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--redefine-sym=___perturbation_grid_mod_MOD_solve_block_system=_grass_solve_original_' '--dump-section=__TEXT,__text=perturbation_grid_mod.before' /Users/horay/ptmp/GRASS.wt/il_block_lu/build/CMakeFiles/grass_ci_lib.dir/src/perturbation/perturbation_grid_mod.f90.o perturbation_grid_mod.o
++rename_object:2> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--dump-section=__TEXT,__text=perturbation_grid_mod.after' perturbation_grid_mod.o perturbation_grid_mod.check.o
++rename_object:3> cmp perturbation_grid_mod.before perturbation_grid_mod.after
++records/qnm/il_block_lu_evidence/link.zsh:19> rename_object f_mode_continuation_mod ___f_mode_continuation_mod_MOD_real_generalized_eigenpairs _grass_pairs_original_
++rename_object:1> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--redefine-sym=___f_mode_continuation_mod_MOD_real_generalized_eigenpairs=_grass_pairs_original_' '--dump-section=__TEXT,__text=f_mode_continuation_mod.before' /Users/horay/ptmp/GRASS.wt/il_block_lu/build/CMakeFiles/grass_ci_lib.dir/src/perturbation/f_mode_continuation_mod.f90.o f_mode_continuation_mod.o
++rename_object:2> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--dump-section=__TEXT,__text=f_mode_continuation_mod.after' f_mode_continuation_mod.o f_mode_continuation_mod.check.o
++rename_object:3> cmp f_mode_continuation_mod.before f_mode_continuation_mod.after
++records/qnm/il_block_lu_evidence/link.zsh:22> print -r -- $'module landed_kernels_mod\n  use precision_mod, only: wp\n  use perturbation_grid_mod, only: block_row\n  use lapack_interfaces_mod, only: zgetrf, zgetrs, zgemm\n  implicit none\ncontains'
++records/qnm/il_block_lu_evidence/link.zsh:28> awk $'/^  subroutine factor_block_tridiagonal\\(/,/^  end subroutine apply_block_inverse$/ {\n    print; if (/^  end subroutine apply_block_inverse$/) done=1\n  } END {if (!done) exit 1}' /Users/horay/ptmp/GRASS.wt/il_block_lu/records/qnm/il_block_lu_evidence/../../../src/perturbation/perturbation_grid_mod.f90
++records/qnm/il_block_lu_evidence/link.zsh:31> print -r -- 'end module landed_kernels_mod'
++records/qnm/il_block_lu_evidence/link.zsh:34> flags=( -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu -J/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu )
++records/qnm/il_block_lu_evidence/link.zsh:35> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu -J/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu -c landed_kernels.f90 /Users/horay/ptmp/GRASS.wt/il_block_lu/records/qnm/il_block_lu_evidence/node_blocks.f90 /Users/horay/ptmp/GRASS.wt/il_block_lu/records/qnm/il_block_lu_evidence/observe.f90
++records/qnm/il_block_lu_evidence/link.zsh:36> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--redefine-sym=___observe_mod_MOD_observe_solve=___perturbation_grid_mod_MOD_solve_block_system' '--redefine-sym=___observe_mod_MOD_observe_eigen=___f_mode_continuation_mod_MOD_real_generalized_eigenpairs' observe.o interpose.o
++records/qnm/il_block_lu_evidence/link.zsh:38> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu -J/Users/horay/ptmp/GRASS.wt/il_block_lu/build/il_block_lu /Users/horay/ptmp/GRASS.wt/il_block_lu/records/qnm/il_block_lu_evidence/measure.f90 node_blocks.o landed_kernels.o interpose.o perturbation_grid_mod.o f_mode_continuation_mod.o /Users/horay/ptmp/GRASS.wt/il_block_lu/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -o measure
+        2.08 real         1.76 user         0.20 sys
+           122109952  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               58510  page reclaims
+                4426  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  19  signals received
+                  95  voluntary context switches
+                2443  involuntary context switches
+            46010976  instructions retired
+            29471667  cycles elapsed
+             2179504  peak memory footprint
+TREE_PEAK_RSS_KiB 51152

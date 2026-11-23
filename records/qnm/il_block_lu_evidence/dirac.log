@@ -1,0 +1,44 @@
+RUN ../measure dirac
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+BACKGROUND eos SDIV MDIV n_mu axis e_c Omega r_e M Mb  neutral_N1_K100  401   41    8   8.000000000000000E-01   2.000000000000000E+15   7.383039809874652E-01   2.860564115212579E-01   1.758227078576433E+00   1.929648334083257E+00
+EQUILIBRIUM dif    7.565997508646910E-13
+ STATIC_DIRAC lambda 0
+OPERATOR n nodes centre width lower upper   16003    401      3     40      6      6
+TIMES set/layout/status/inverse_calls     1    1    0    5  1.3256192E-01  5.4713011E-02  4.7926903E-02  1.2911105E-01  5.0426006E-02  4.8213005E-02  1.2361383E-01  5.5182219E-02  4.8464775E-02  1.3081598E-01  5.4112911E-02  4.5392752E-02  1.3304186E-01  5.6599140E-02  4.8547029E-02
+TIMES set/layout/status/inverse_calls     1    2    0    5  8.9947224E-02  4.9479961E-02  2.9986143E-02  8.9023113E-02  5.2259922E-02  3.0385733E-02  9.3598843E-02  5.3278923E-02  3.0227900E-02  9.2219830E-02  5.4877281E-02  3.0189753E-02  9.1451883E-02  5.5300951E-02  3.1536818E-02
+SOLUTIONS set/res3/res1/gap    1   6.696444223107718E-13   4.055354738399123E-13   3.265587834987934E-14
+CONDITION norm/norm_s/rcond3/rcond1/failed_node    1.562523893867533E+01   2.533912658691406E-03   1.554012897339279E-10   1.554012897339310E-10      0
+DIRAC status3/status1      0     0
+DIRAC_PENCIL combined/stiffness/inertia gap    1.488003253084405E-15   1.488003253084405E-15   1.686394273118253E-14
+DIRAC_EIGEN eig3/eig1 abs/relative gap all_node_counts_equal    1.047675553177546E-01   1.047675553530160E-01   3.526139102927317E-11   3.365678517774630E-10  T
+ MEASUREMENT_COMPLETE dirac
+        5.86 real         5.81 user         0.04 sys
+           822198272  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               50417  page reclaims
+                   6  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+                 153  involuntary context switches
+        116238919028  instructions retired
+         22171365693  cycles elapsed
+           817071208  peak memory footprint
+TREE_PEAK_RSS_KiB 804048
