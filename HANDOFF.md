@@ -1,5 +1,11 @@
 # Development handoff
 
+## 2026-11-22 — IL setup guards: three discrete identities pass in Wolfram; lane resumed for the removal
+- Lane tree `GRASS.wt/il_setup_guards` 5923415: `wolfram/egal_il_vacuum_degree.wl`, `egal_il_source_pole_form.wl`, `egal_il_weak_pole_form.wl`, runner `run_il_setup_guards.zsh`. Dispatcher-side run under the watchdog, 2 s and < 0.2 GiB per proof.
+- Run 1: vacuum degree 5/5 PASS; source and weak pole forms FAILED three rows each (rotating inverse, pole frequency and scale, residue subtraction and fit). Cause: `Cancel[...] === 0` does not combine a sum of fractions. Scratch copy with `Together` passes every row (vacuum 5, source 7, weak 7); the wrong-cubic and wrong-numerator variants are still rejected. Script defect, not an identity failure; the tracked script is not yet corrected (lane turn 3).
+- Lane claim, unverified by me: the vacuum degree proof also covers the displacement caller's frequency-independent matter block; Dirac bypasses the comparison.
+- Nothing removed from production yet. Overlap with the unlanded Taylor-2 change in `potential_qnm_mod.f90` to be reported by the lane, not resolved.
+
 ## 2026-11-22 — Dispatched (owner: "Explain centre first"): cause of the growing centre residual of the low-sector prototype
 
 - Owner chose diagnosis over a ruling on the missed sign-control margin; that ruling stays OPEN and the rotating
