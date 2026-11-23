@@ -8,7 +8,7 @@
    R1-R4: 15 min / 4 GiB / 780 s.
    R5: 30 min / 6 GiB / 1500 s.
    R6-R8: 15 min / 4 GiB / 780 s.
-   D1-D4: 15 min / 4 GiB / 780 s.
+   D1-D5: 15 min / 4 GiB / 780 s.
    D3 non-frozen check: locally flat, with lapse and shift gradients.
    Curvature terms are covered by covariance of the Bianchi identity.
    W5 v1: the witness reduction left Abs[kth]^2 - kth^2 unresolved for real kth.
@@ -21,8 +21,8 @@ $HistoryLength = 0;
 ClearAll["Global`*"];
 identity = Last[$ScriptCommandLine];
 If[! MemberQ[{"W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10",
-    "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "D1", "D2", "D3", "D4"}, identity],
-  Print["USAGE: egal_rotating_dirac.wl W1|W2|W3|W4|W5|W6|W7|W8|W9|W10|R1|R2|R3|R4|R5|R6|R7|R8|D1|D2|D3|D4"]; Exit[2]];
+    "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "D1", "D2", "D3", "D4", "D5"}, identity],
+  Print["USAGE: egal_rotating_dirac.wl W1|W2|W3|W4|W5|W6|W7|W8|W9|W10|R1|R2|R3|R4|R5|R6|R7|R8|D1|D2|D3|D4|D5"]; Exit[2]];
 
 (* Shared stage-I tensors for records/qnm/qnm_rotating_dirac_design.md:19-28,96.
    Import the existing six-field geometry bodies without executing their driver.
@@ -2758,6 +2758,201 @@ rdSections = <|
       {"D4_homogeneous_Dirichlet_zero_defect_iff_J_zero", And @@ forcedChecks && boundaryCheck && reverseCheck},
       {"CONTROL_D4_omit_shift_from_scalar_source", sourceControl}}],
     780, (Print["D4 internal time limit"]; Exit[124])]]
+
+  , "D5" -> HoldComplete[TimeConstrained[
+    Print["DETAIL D5 part 1 D1 polar rows and flat subsidiary modes"];
+    flatDomain = r > 0;
+    frequencyDomain = flatDomain && rdLambda != 0;
+    degree = 2;
+    angularEigenvalue = degree (degree + 1);
+    r2LoadStage[];
+    r2Reuse["R1_counts", "angular", "angularJets"];
+    r2Reuse["D1_harmonics", "sectorSlots", "sectorSlots"];
+    r2Reuse["D1_harmonics", "flatInverse", "flatRules"];
+    (* Expose the held harmonic loop body to r2Reuse and run just the
+       sector-3 assignments through radial coefficient extraction. *)
+    polarBodies = Cases[rdSections["D1"],
+      HoldPattern[Do[body_, {sector, Length[sectorSlots]}]] :> HoldComplete[body], Infinity];
+    If[Length[polarBodies] =!= 1, Print["Cannot isolate the D1 harmonic loop"]; Exit[2]];
+    polarSection = First[polarBodies] /. HoldPattern[HoldComplete[body_]] :> HoldComplete[TimeConstrained[body]];
+    Block[{rdSections = Append[rdSections, "D5PolarRows" -> polarSection], sector = 3},
+      r2Reuse["D5PolarRows", "slots", "coefficientRows"]];
+    polarRows = coefficientRows /. l2 -> angularEigenvalue;
+    harmonicRules = Join[angularJets, {l2 -> angularEigenvalue}];
+    upperDivergence = r2Divergence[upperU, r2FlatConnection];
+    defectRows = {trace/harmonicY, upperDivergence[[1]]/harmonicY, r upperDivergence[[2]]/gradient[[1]]};
+    defectRows = Map[rdReduce[# //. harmonicRules, flatDomain] &, defectRows] /. jetRules;
+
+    (* D3 gives Delta K=0 and div L W=-(lambda/6) grad K. Obtain the
+       polar longitudinal pencil and vector Laplacian from the R2 geometry. *)
+    vectorFields = {d5VectorR[r], d5VectorE[r]};
+    vectorJets = Flatten[Table[D[vectorFields, {r, order}], {order, 0, 2}]];
+    vectorLongitudinal = r2Longitudinal[shift /. Thread[{vr, ve} -> vectorFields], rdFlatSpatial, r2FlatConnection];
+    vectorTensorRows = Block[{rdSections = Append[rdSections, "D5PolarRows" -> polarSection], sector = 3,
+        spatial = vectorLongitudinal, projection},
+      r2Reuse["D5PolarRows", "projection", "projection"];
+      Map[rdReduce[# //. harmonicRules, flatDomain] &, projection[[5 ;; 7]]]];
+    vectorDivTensor = r2Divergence[flatInverse.vectorLongitudinal.flatInverse, r2FlatConnection];
+    longitudinalRows = Map[rdReduce[# //. harmonicRules, flatDomain] &,
+      {vectorDivTensor[[1]]/harmonicY, r vectorDivTensor[[2]]/gradient[[1]]}];
+    divergenceRow = r2RadialVectorDiv[vectorFields, angularEigenvalue];
+    laplaceRows = longitudinalRows - {D[divergenceRow, r], divergenceRow/r}/3;
+    powerAmplitudes = {radialAmplitude, tangentialAmplitude};
+    vectorPowerRules = Thread[vectorJets -> Flatten[Table[D[r^vectorPower powerAmplitudes, {r, order}], {order, 0, 2}]]];
+    {longitudinalPencil, laplacePencil, divergencePencil} =
+      (Outer[Coefficient, Expand[(# /. vectorPowerRules) /. r -> 1], powerAmplitudes] &) /@
+      {longitudinalRows, laplaceRows, {divergenceRow}};
+    longitudinalDet = Factor[Det[longitudinalPencil]];
+    pencilCheck = rdZero[longitudinalDet - (4/3) (vectorPower - 3) (vectorPower - 1) *
+      (vectorPower + 2) (vectorPower + 4)];
+    scalarSeed = r^-3;
+    scalarGradient = {D[scalarSeed, r], scalarSeed/r};
+    {wFast, wSlow} = r2PolarWKernel[degree, -3];
+    (* The radial trial r^-2 e_R has divergence zero. The particular
+       coefficient is set by the radial subsidiary row and tested in both. *)
+    forcingPivot = (longitudinalPencil /. vectorPower -> -2)[[1, 1]];
+    laplaceZero = laplacePencil /. vectorPower -> 0;
+    shiftConstraint = {(laplacePencil /. vectorPower -> -2)[[2]],
+      First[divergencePencil /. vectorPower -> -2]};
+    conformalPivot = r2MasterLap[1/r, angularEigenvalue, 0] /. r -> 1;
+    If[!(And @@ (TrueQ[Simplify[# != 0, True]] & /@
+        {forcingPivot, conformalPivot, Det[laplaceZero], Det[shiftConstraint]})),
+      Print["D5 singular subsidiary lift pivots"]; Exit[1]];
+    wTrace = -((r^4 scalarGradient[[1]]) /. r -> 1) r^-2 {1, 0}/(6 forcingPivot);
+    conformalSlow = (r2RadialVectorDiv[wSlow, angularEigenvalue] /. r -> 1)/(r conformalPivot);
+    shiftFast = r^-2 LinearSolve[shiftConstraint, {2, 0}];
+    shiftSlow = LinearSolve[laplaceZero,
+      r^2 (2 wSlow - {D[conformalSlow, r], conformalSlow/r}/2) /. r -> 1];
+    shiftTrace = LinearSolve[laplaceZero, 2 wTrace /. r -> 1];
+    shiftStaticTrace = r^-2 LinearSolve[shiftConstraint, {0, 1}];
+    subsidiarySeeds = {wFast, wSlow, rdLambda wTrace};
+    subsidiaryChecks = MapThread[Function[{seed, kSeed},
+      With[{seedRules = Thread[vectorJets -> Flatten[Table[D[seed, {r, order}], {order, 0, 2}]]]},
+        rdZero[{r2MasterLap[kSeed, angularEigenvalue, 0],
+          (longitudinalRows /. seedRules) + rdLambda {D[kSeed, r], kSeed/r}/6}]]],
+      {subsidiarySeeds, {0, 0, scalarSeed}}];
+    metricTensorLifts = Table[With[{seedRules = Thread[vectorJets -> Flatten[Table[D[seed, {r, order}], {order, 0, 2}]]]},
+      Map[rdReduce[#, flatDomain] &, vectorTensorRows /. seedRules]], {seed, {shiftFast, shiftSlow, shiftTrace}}];
+    Print["DETAIL D5 polar div L determinant ", InputForm[longitudinalDet], " subsidiary checks ", subsidiaryChecks];
+    ClearSystemCache[];
+
+    Print["DETAIL D5 part 2 bounded exterior lifts, static limits and raw rows"];
+    (* r8PolarColumns maps R5's P_h to {P_h,B_h,G_h} via the held R1
+       reconstruction. Keep c,a,v_R,v_E and reverse the tensor signs for U. *)
+    {physicalAmplitudes, physicalFields} = r8PolarColumns[degree, rdLambda, "Singular"];
+    tensorSign = DiagonalMatrix[{1, 1, 1, 1, -1, -1, -1}];
+    {rawClock, conformalColumn, rawShift, rawWave} = Table[
+      tensorSign.(physicalFields[[1 ;; 7]] /. Thread[physicalAmplitudes -> UnitVector[7, index]]), {index, {1, 2, 3, 7}}];
+    waveColumn = rdLambda^2 rawWave/3;
+    clockColumn = rawClock - 12 waveColumn/rdLambda^2;
+    shiftColumn = rawShift - 2 rdLambda rawClock;
+    clockTensor = -clockColumn[[5 ;; 7]];
+    clockStatic = Map[Limit[#, rdLambda -> 0, Assumptions -> flatDomain] &, clockTensor];
+    (* Cancel the harmonic Hessian poles by adding the R5 clock made regular at lambda=0.
+       The first lift has t=L shiftFast, Delta t=4 TF Hess(r^-3 Y).
+       The other two require the common analytic TT clock remainder R:
+       (lambda^2-Delta) R=-t_clock(0). For the W_slow source, 2 L W_slow
+       equals -16 t_clock(0). For the K source, L(v_static+2 W_K/lambda)
+       equals (2/3) t_clock(0). The three metric lifts are elementary. *)
+    clockRemainder = (clockTensor - clockStatic)/rdLambda^2;
+    fastColumn = Join[{0, -4 scalarSeed}, rdLambda shiftFast, -metricTensorLifts[[1]]];
+    slowColumn = Join[{conformalSlow, 0}, rdLambda shiftSlow, -metricTensorLifts[[2]] - 16 clockRemainder];
+    traceColumn = Join[{0, 0}, shiftStaticTrace + rdLambda^2 shiftTrace,
+      -rdLambda (metricTensorLifts[[3]] - 2 clockRemainder/3)];
+    columnNames = {"clock", "conformal", "shift", "outgoing", "W_fast", "W_slow", "K"};
+    columns = Map[Expand, {clockColumn, conformalColumn, shiftColumn, waveColumn, fastColumn, slowColumn, traceColumn}, {2}];
+    staticColumns = Map[rdReduce[Limit[#, rdLambda -> 0, Assumptions -> flatDomain], flatDomain] &, columns, {2}];
+    MapThread[Print["DETAIL D5 column ", #1, " ", InputForm[#2]] &, {columnNames, columns}];
+    Print["DETAIL D5 lambda=0 values in column order ", InputForm[staticColumns]];
+    staticPowers = {-3, -3, -4, -5, -3, -1, -2};
+    staticChecks = MapThread[Function[{column, exponent},
+      rdZero[column - r^exponent (column /. r -> 1)] &&
+        (Or @@ (TrueQ[Simplify[# != 0, flatDomain]] & /@ column))], {staticColumns, staticPowers}];
+
+    {regularAmplitudes, regularFields} = r8PolarColumns[degree, rdLambda, "Regular"];
+    growingColumn = tensorSign.(regularFields[[1 ;; 7]] /. Thread[regularAmplitudes -> UnitVector[7, 1]]);
+    alteredColumn = ReplacePart[fastColumn, 5 -> 2 fastColumn[[5]]];
+    testedColumns = Join[columns, staticColumns, {alteredColumn, growingColumn}];
+    testedJetRules = Table[Thread[Flatten[radialJets] -> Flatten[Table[D[column, {r, order}], {order, 0, 2}]]],
+      {column, testedColumns}];
+    rowResiduals = Table[With[{at = If[8 <= index <= 14, {rdLambda -> 0}, {}],
+        domain = If[8 <= index <= 14, flatDomain, frequencyDomain]},
+      Map[rdReduce[#, domain] &, (polarRows /. testedJetRules[[index]]) /. at]], {index, Length[testedColumns]}];
+    zeroRowChecks = rdZero /@ rowResiduals;
+    defectValues = Table[With[{at = If[index <= 7, {}, {rdLambda -> 0}],
+        domain = If[index <= 7, frequencyDomain, flatDomain]},
+      Map[rdReduce[#, domain] &, (defectRows /. testedJetRules[[index]]) /. at]], {index, 14}];
+    defectTargets = Join[ConstantArray[{0, 0, 0}, 4], MapThread[Prepend[-2 #1, #2] &,
+      {subsidiarySeeds, {0, 0, scalarSeed}}]];
+    defectCheck = rdZero[{defectValues[[1 ;; 7]] - defectTargets,
+      defectValues[[8 ;; 14]] - (defectTargets /. rdLambda -> 0)}] &&
+      And @@ (Or @@ (TrueQ[Simplify[# != 0, flatDomain]] & /@ #) & /@ defectTargets[[5 ;; 7]]);
+    MapThread[Print["DETAIL D5 defects ", #1, " {K,deltaH_R,deltaH_E} ", InputForm[#2]] &,
+      {columnNames[[5 ;; 7]], defectValues[[5 ;; 7]]}];
+    Print["DETAIL D5 seven raw row checks by column, nonzero and zero lambda ", {zeroRowChecks[[1 ;; 7]], zeroRowChecks[[8 ;; 14]]}];
+    Print["DETAIL D5 static powers in column order ", staticPowers, " checks ", staticChecks];
+    ClearSystemCache[];
+
+    Print["DETAIL D5 part 3 decay obstruction and exact Cauchy rank"];
+    (* Split off the outgoing phase. Its modulus is at most one for
+       Re(lambda)>=0. Every term with a positive power of 1/r then decays. *)
+    inverseRadiusColumns = Map[Expand, (Join[columns, {growingColumn}] /.
+      Exp[-rdLambda r] -> outgoingPhase) /. r -> 1/inverseRadius, {2}];
+    boundedChecks = (AllTrue[#, PolynomialQ[#, {inverseRadius, outgoingPhase}] &] &) /@ inverseRadiusColumns;
+    tails = MapThread[If[#2, #1 /. inverseRadius -> 0, ConstantArray[Indeterminate, 7]] &,
+      {inverseRadiusColumns, boundedChecks}];
+    decayChecks = MapThread[#2 && rdZero[#1] &, {tails, boundedChecks}];
+    staticDecayChecks = Map[Function[column, rdZero[Map[Limit[#, r -> Infinity] &, column]]], staticColumns];
+    shiftTails = Transpose[tails[[{6, 7}, 3 ;; 4]]];
+    tailDet = Factor[Det[shiftTails]];
+    (* A growing harmonic K forces growth of v_R by integrating the trace
+       definition. Once K is bounded, a growing Euler mode of W forces
+       growth of a tensor amplitude by integrating its divergence definition.
+       The nonzero determinant excludes cancellation of the two constant
+       shift tails. The R5 columns span the outgoing-class K=W=0 complement. *)
+    obstructionCheck = decayChecks[[1 ;; 7]] === {True, True, True, True, True, False, False} &&
+      rdZero[tails[[{6, 7}, {1, 2, 5, 6, 7}]]] && FreeQ[shiftTails, outgoingPhase] &&
+      rdZero[tailDet - rdLambda^3/48] && TrueQ[Simplify[tailDet != 0, rdLambda != 0]];
+    Print["D5_all_seven_outgoing_class_columns_decay_at_nonzero_lambda ", And @@ decayChecks[[1 ;; 7]]];
+    Print["DETAIL D5 constant shifts {v_R,v_E}, columns W_slow and K ", InputForm[shiftTails],
+      " determinant ", InputForm[tailDet]];
+    Print["DETAIL D5 strictly decaying column flags, nonzero and zero lambda ", {decayChecks[[1 ;; 7]], staticDecayChecks}];
+    alteredRows = rowResiduals[[15]] /. {r -> 1, rdLambda -> 1};
+    Print["DETAIL D5 changed coefficient rows at r=lambda=1 ", InputForm[alteredRows]];
+    Print["DETAIL D5 growing control satisfies rows and decays ", {zeroRowChecks[[16]], decayChecks[[8]]}];
+
+    (* Form the full 14x7 traces. Project to {a,c,v_E,t_RR,K,W_R,W_E}
+       via D1's first jets. A nonzero projected determinant certifies the
+       full column rank with an exact margin and keeps the zeros explicit. *)
+    edgeProjection = Outer[Coefficient, Expand[Join[radialFields[[{2, 1, 4}]], {-radialFields[[5]]}] /. jetRules],
+      Flatten[radialJets[[1 ;; 2]]]];
+    edgeProjection = Join[edgeProjection, Outer[Coefficient, Expand[DiagonalMatrix[{1, -1/2, -1/2}].defectRows],
+      Flatten[radialJets[[1 ;; 2]]]]];
+    edgeTrace = Transpose[(Join[#, D[#, r]] &) /@ columns] /. r -> 1;
+    staticTrace = Transpose[(Join[#, D[#, r]] &) /@ staticColumns] /. r -> 1;
+    edgeWitness = Map[rdReduce[#, rdLambda != 0] &, (edgeProjection /. r -> 1).edgeTrace, {2}];
+    staticWitness = Map[rdReduce[#, True] &, (edgeProjection /. {r -> 1, rdLambda -> 0}).staticTrace, {2}];
+    edgeDet = rdReduce[Det[edgeWitness], rdLambda != 0];
+    staticDet = rdReduce[Det[staticWitness], True];
+    exactDetCheck = Dimensions[edgeTrace] === {14, 7} && Dimensions[staticTrace] === {14, 7} &&
+      rdZero[{edgeDet + 12 Exp[-rdLambda] (1 + rdLambda + rdLambda^2/3), staticDet + 12}];
+    rankChecks = Table[With[{det = If[frequency == 0, staticDet, edgeDet /. rdLambda -> I frequency],
+        marginSquared = 144 (1 + frequency^2/3 + frequency^4/9)},
+      With[{nonzero = rdZero[rdReduce[det Conjugate[det] - marginSquared, True]] &&
+          TrueQ[Simplify[marginSquared > 0, True]]},
+        Print["DETAIL D5 lambda ", InputForm[I frequency], " bounded rank ", If[nonzero, 7, $Failed],
+          " decaying rank ", If[nonzero && obstructionCheck && And @@ staticDecayChecks, If[frequency == 0, 7, 5], $Failed],
+          " exact projected determinant modulus ", InputForm[Sqrt[marginSquared]]];
+        nonzero]], {frequency, {29/40, 3/10, 0}}];
+    ClearSystemCache[];
+    rdFinish["D5", {{"D5_subsidiary_modes_and_raw_gauge_defects", pencilCheck && And @@ subsidiaryChecks && defectCheck},
+      {"D5_seven_bounded_columns_satisfy_all_raw_rows", And @@ zeroRowChecks[[1 ;; 14]] && And @@ boundedChecks[[1 ;; 7]]},
+      {"D5_five_decaying_outgoing_class_columns_at_nonzero_lambda", obstructionCheck},
+      {"D5_seven_static_decaying_columns_with_D1_powers", And @@ staticChecks && And @@ staticDecayChecks},
+      {"D5_exact_Cauchy_rank_at_three_frequencies", exactDetCheck && And @@ rankChecks},
+      {"CONTROL_D5_change_one_tensor_coefficient", ! rdZero[alteredRows]},
+      {"CONTROL_D5_replace_decaying_column_with_growing_solution", zeroRowChecks[[16]] && ! decayChecks[[8]]}}],
+    780, (Print["D5 internal time limit"]; Exit[124])]]
 |>;
 
 ReleaseHold[rdSections[identity]];

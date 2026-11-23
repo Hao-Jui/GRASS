@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-22 — Identity D5: the seven flat exterior columns of the ten-row degree-2 block; only five decay at lambda != 0
+
+- [M] `wolfram/egal_rotating_dirac.wl` D5 (Codex sol xhigh, dispatcher run): 7/7 checks, 2 controls; 382 MiB. Needed
+  by the real-edge scratch test: R5 supplies four columns (clock, conformal, shift, outgoing wave, K = deltaH = 0);
+  D5 adds the three gauge-violating ones in closed form (W_fast, W_slow, K) and prints all seven.
+- All seven satisfy the seven raw rows at symbolic lambda; the 14 x 7 Cauchy matrix has rank 7 at lambda = 0.725 i,
+  0.3 i and 0.
+- Finding: at lambda != 0 only five columns decay. W_slow and K carry constant shift tails
+  (v_R, v_E) -> (-19 lambda / 4, -25 lambda / 12) and (lambda^2 / 24, lambda^2 / 72), determinant lambda^3 / 48, and
+  W_slow has c ~ 2/r. At lambda = 0 all seven decay (static powers -3, -3, -4, -5, -3, -1, -2). So gauge-violating
+  content excited by a weak-Euler defect leaves a shift that does not vanish at infinity; the edge rows for the test
+  use the seven BOUNDED columns.
+- Correction to the dispatcher's brief text: the three gauge-violating static powers are -3, -1, -2, not -3, -4, -5.
+- Scope: flat space, polar l = 2. The lane wrote a HANDOFF edit in its worktree against the brief; discarded.
+
 ## 2026-11-22 — Dispatched (owner: "fund 5, 1, 7"): IL batch 1 — corrected root, Omega = 0 reflected branch, nested trial set (Codex sol high)
 
 - Brief `~/.celephais/briefs/brief_il_batch1_sol_20261122.md`; launcher `~/.celephais/lanes/il_batch1_launch.sh`;
