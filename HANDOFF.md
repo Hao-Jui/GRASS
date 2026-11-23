@@ -1,5 +1,36 @@
 # Development handoff
 
+## 2026-11-22 — Low-sector prototype: B1-B5 and the compression control pass; the sign control misses its 100x margin at 201 only; registered verdict NO-GO, owner ruling needed
+
+- Record `records/qnm/qnm_low_sector_prototype.md` (lane's note); evidence bundle replaced:
+  `records/qnm/qnm_lorenz_spurious_im_evidence.tar.zst` now 123,754 B, md5 bbfbad62152650bc7c6056dc1396626c (adds
+  `low/` sources, `logs/low-*`, two more Wolfram scripts and dispatcher logs). Scratch in `GRASS.wt/lorenz_im`,
+  nothing committed there, no production change. N1 and SLy_SRq spheres, MDIV 41, trials (8,0), one frozen 801
+  donor per star, receivers 201 / 401 / 801. Jobs 0.4-3 s, peak RSS 87 MiB.
+- [M] Known answer: radial-action F / H1 reproduced to 3.2e-16 relative.
+- [M] B1 PASS: exterior fixed-areal mass exactly 0 in all 18 responses (bar 100 x 4.9e-12 / 1.1e-11).
+- [M] B2 PASS: pure-gauge work Cg <= C0 x 0.66 in all 18 (bar 100 x C0); C0 2.6e-5 / 5.7e-7 / 1.7e-9 (N1) and
+  5.5e-5 / 1.2e-6 / 5.1e-10 (SLy_SRq) at 201 / 401 / 801.
+- [M] B3 PASS: |Im delta omega| <= 1.9e-15 absolute, 1.33e-15 relative, 12 mode widths (bar 1e-12).
+- [M] B4 PASS on the manufactured solution: orders 1.98-2.01 (N1), 1.98-2.01 (SLy_SRq), every row falls twice;
+  dispatcher read `logs/low-orders.txt`. Margin over 1.8 is 0.18.
+- [M] B5 PASS: rank 2n-1 anchored, 2n-2 released, every grid; anchored sigma_min / sigma_max 2.9e-3 -> 7.3e-4.
+- [M] B6b PASS: dropping induced compression gives error 1 against 5e-7 -> 3e-12 correct.
+- [M] B6a MISS at 201 only: reversed time-radial sign gives Cf = 0.017-0.52, grid independent; required
+  > 1e4 x C0. At 201 the ratio Cf / (100 C0) is 6.5 / 150 / 12.4 (N1 F, H1, M) and 7.5 / 93.7 / 3.8 (SLy_SRq): five of
+  six miss. All twelve at 401 and 801 pass. The wrong sign is above the B2 bar in every case; what is short is the
+  201 cancellation floor C0, i.e. the sensitivity of the control at the coarsest grid.
+- Verdict as registered: NO-GO (lane applied the bar literally). Dispatcher's reading, NOT a ruling: the
+  construction met every bar on the construction itself; the miss is a control that cannot discriminate by 100x at
+  201. Bars are not redefined after data without the owner.
+- Reported only, and not good: raw Einstein residuals of F / H1 on the reconstructed metric do not converge. The tt
+  maximum sits at the centre node and GROWS (N1 F 498 / 1751 / 9119, about 1.04 of its row scale at 801); the angular
+  maximum sits at the surface and is flat (N1 F 328 / 330 / 330). Lane's hypothesis: local Euler defect of the nine-trial
+  shape plus donor differentiation error; not attributed. The native weak stiffness has relative transpose skew
+  1.74e-5 (N1) / 3.27e-5 (SLy_SRq) at 801, so exact discrete reciprocity is unverified.
+- [P] `low_lorenz.wls`, `low_angular_euler.wls` replayed by the dispatcher: gaps 0, reversed witness nonzero.
+- Not tested here: anything at Omega != 0, radiative flux, the rotating additive floor.
+
 ## 2026-11-22 — LANDED (owner: "land"): one radial node per block in the shared QNM block LU, every caller
 
 - Squash of `GRASS.wt/il_block_lu_impl` c8da28f; record `records/qnm/il_block_lu_impl.md`, evidence 408 kB. dev had
