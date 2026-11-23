@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-23 — LANDED (owner: "Land both"): traceT units fix (435aeb2) and slow-rotation inertia / Love number fix (0567759)
+
+- traceT (435aeb2, records 6b9bad0): `MRcurve_mod.f90`, `shoot_mod.f90`, `eos_mod.f90` + unit test; the exported
+  3p - e column now uses one unit system. The lane's patch applied cleanly on 534a4fd. Stored data files written
+  since 2026-03 keep the wrong column until regenerated. Record `records/core/tracet_units.md` (+ TSV, logs
+  `tracet_units_logs.tar.zst` md5 a30a362d46c95bd520e75372b9c36f45).
+- Inertia / Love2 (0567759): `analysis_mod.f90`, `tests/CI/para_panel.f90` (PRS_UNI removed, no longer used),
+  `tests/neutral/test_static_tide.f90` (two new assertions). The lane's patch rebased by 3-way apply without
+  conflict. Record `records/core/slow_rot_inertia.md` (+ TSV, `wolfram/egal_slow_rot_inertia.wl`, logs
+  `slow_rot_inertia_logs.tar.zst` md5 486015d4516a3c5a9194c7c1a22a0f71, `slow_rot_inertia_run_trials.sh`).
+- [M] Landing tree (detached from 534a4fd, Release, CI panel, one thread, rows by reach, run once under the suite
+  lock): 22 rows; before the re-pin 19 pass and `test_gr_uniform`, `test_gr_constj`, `test_gr_uryu` fail on the
+  single line `Slow rot. I`; after it 22 / 22.
+- [M] Re-pins: 12.211214603 -> 12.700161901 (+4.00 %), 8.811292154 -> 9.279266162 (+5.31 %), 9.373078859 -> 9.849985879
+  (+5.09 %). The lane's record predicted 12.700181244 / 9.279914596 / 9.850397439 on its older base: the landed values
+  differ by 1.5e-6 / 7.0e-5 / 4.2e-5, attributed [A] to equilibrium changes on dev since (not isolated).
+- Not done: the lane's numbers against independent references were not re-run; `test_restart.ref:10` (read by no
+  test) left as is; the owner's local `src/para_panel.f90:198` still defines the now-unused PRS_UNI (harmless,
+  untouched); the main `build/` was not rebuilt; the full suite was not run (rows by reach only).
+- Worktrees `slow_rot_inertia`, `tracet_units` and the landing tree deleted (about 590 MB of scratch trees and
+  builds). Remaining: `lorenz_im` (active), `sphere_limit` (nothing unlanded, 3.9 GB scratch; owner's word needed).
+
 ## 2026-11-23 — Owner: rd_stage2 pruned; review of the three remaining side worktrees (nothing landed)
 
 - `GRASS.wt/rd_stage2` deleted on the owner's word (paused stage II code a176a78, 1,673 lines in
