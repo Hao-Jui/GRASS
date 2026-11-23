@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-23: IL m = 0 sphere test accepted and started (no data yet)
+
+- Lane: Codex sol xhigh, session `01a20abd-aebf-7892-b8d6-b196638834d8`, worktree `GRASS.wt/il_m0` at 1bfb722.
+  Acceptance had no concerns; lane estimates 30-90 min, peak 5 GiB.
+- Lane findings from code (unverified by me): only the trial refusal blocks m = 0
+  (`src/perturbation/trial_functions_mod.f90:38-42`); the l = 0 trial derivative at `:201` needs a zero-power
+  case; the band survey also refuses m = 0 (`potential_qnm_mod.f90:191-216`), so the direct root entry is used.
+- Reading corrected before data (my error, brief Continuation 1): class A floor 1e-12 |Re| was below the root
+  driver's 1e-10 step tolerance. Now: Im spread R from three seeds per mode at 401; class A is
+  |Im| <= max(1e-3 D, 10 R) and not growing; if 10 R > D / 3 the class is "not established".
+- Constant potential trial kept; if null, poles reported with and without it (no stop).
+- Scope limit: sphere only; decides closure-specific vs shared metric side, not the rotating damping.
+
 ## 2026-11-23 — Dispatched (owner: "Fund IL m=0 test"): IL potential closure at m = 0 on spherical stars, radial pole's Im (Codex sol xhigh, scratch)
 
 - Brief `~/.celephais/briefs/brief_il_m0_sphere_sol_20261123.md`, worktree `GRASS.wt/il_m0` (detached 1bfb722), first
