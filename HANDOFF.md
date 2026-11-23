@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: "Test real edge"): scratch test of the real-edge outer rows on the ten-row probe
+
+- Continuation 2 of `~/.celephais/briefs/brief_d10_probe_opus_20261122.md`, same Opus lane and scratch
+  (`GRASS.wt/rd_stage2/build-test/d10_probe/edge/`); acceptance turn read-only. The complex-scaling closure of
+  2026-11-20 stands.
+- Tests in order, bars from the design record section 7: flat outgoing degree-2 column <= 1e-8 at order >= 4; N1
+  Omega = 0 degree-2 trial Im spread <= 0.4 % across radius at omega 0.725 and 0.3 (today's row: 295 %); l = 2 f-mode
+  within 2 % of OscillationTub in damping time, if the scratch probe can produce it.
+- Stage 2 (inward transport) is not funded: a miss of the spread bar is reported as a stage-1 FAIL.
+
 ## 2026-11-22 — Outer-treatment design delivered (Opus, lane eddb31b): two recommendations, owner decision open
 
 - Record `records/qnm/qnm_rotating_dirac_stage2_outer.md` (243 lines; design only, tests specified and not run).
