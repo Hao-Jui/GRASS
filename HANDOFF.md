@@ -1,5 +1,10 @@
 # Development handoff
 
+## 2026-11-22 — IL setup guards: candidate stopped at the coefficient byte gate on MPA1 0.88; not committed, lane resumed
+- Lane tree `GRASS.wt/il_setup_guards` 071412e (record `records/qnm/il_setup_guards.md:103` there). Candidate moves the vacuum comparison (`qnm_tensor_grid_mod.f90:631-641`) and the source and weak comparisons (`potential_qnm_mod.f90:1545-1564,1617-1635`) into existing tests; no procedure added; sample admission kept.
+- Setup wall base -> candidate, loaded host, 51cf2be-era base: N1 sphere 4.210 -> 2.803 s (coefficients byte-identical); MPA1 0.88 4.931 -> 3.520 s (coefficients DIFFER, first at a stored matter constant, weak fit terms too); SLy_SRq not run.
+- Lane's diagnosis, unverified by me: fit operation order changed. Ruling: restore the base order, keep the byte gate, re-base on c584c10 first. N1 survey, 23 reach rows, sentinels not yet run.
+
 ## 2026-11-22 — QNM architecture review (Opus, read-only): shared layers sound, two closure modules fused by history; small plan, nothing implemented
 - Record `records/qnm/qnm_architecture_review.md`, `_2.md`, `_3.md` (305 lines; base 776296d, before Taylor-2 landed as c584c10: its line numbers in `certify` and the IL/displacement callbacks are stale). No build, no run. No wrong computation found.
 - Verdict: geometry and delta-Ricci, reduced Lorenz rows, helicity node block and jet-map assembly, block LU, survey/model/certification each exist once. `potential_qnm_mod` and `displacement_qnm_mod` mix setup, lambda structure, production and reference evaluators, survey state, test drivers and output. The Schur pencil S = D + C chi A^-1 chi^-1 B is named nowhere and coded twice; the lambda representations differ genuinely (IL rational, m = 0 quadratic), the chi-derivative algebra, cache layout and admission differ by accident.
