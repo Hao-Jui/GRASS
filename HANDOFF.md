@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner request): independent architectural review of the QNM solvers (Opus, research and design only)
+
+- Brief `~/.celephais/briefs/brief_qnm_arch_review_opus_20261122.md` (owner's text verbatim plus the standing
+  rulings); worktree `GRASS.wt/qnm_arch_review` at 776296d; deliverable `records/qnm/qnm_architecture_review.md`.
+  No production edit, no build, no run. Scope about 10,200 lines: `src/qnm/`, `src/perturbation/`, the properties
+  callers. Taylor-2 certification and the setup-guard removal are in flight and reviewed as planned, not as code.
+- Asked for: current map with the `use` graph and one traced flow per route, ranked weaknesses with code evidence,
+  what to preserve, a minimal target structure, a ranked refactoring plan (essential vs optional, byte-identity
+  expectation per step), the optimization opportunities the structure would expose, a validation strategy.
+
 ## 2026-11-22 — Dispatched (owner: option 1): IL setup guards — proof coverage first, then remove the proven ones from production (Codex sol xhigh)
 
 - Brief `~/.celephais/briefs/brief_il_setup_guards_sol_20261122.md`; worktree `GRASS.wt/il_setup_guards` at 5b641b1 (source equal to 51cf2be).
