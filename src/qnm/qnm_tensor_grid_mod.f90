@@ -249,11 +249,8 @@ contains
     end if
   end function qnm_field_unknown_index
 
-  ! Block-tridiagonal partition of the unknowns of qnm_field_unknown_index for solve_block_system: first(b) is the first
-  ! complex unknown of block b and the last entry is N+1. Block 1 holds the centre values and nodes 2..7 (the
-  ! centre rows and the one-sided rows of nodes 2, 3 reach node 7), then three nodes per block (centred reach 3),
-  ! and the last block the final 7..9 nodes (the outer rows reach node n_s-6). radial_fields: the same node
-  ! partition for radial_fields unknowns per node (radial_block of assemble_qnm_metric_band).
+  ! One block per radial node with unknowns. first(b) starts block b and the last entry is N+1.
+  ! radial_fields gives the width for the single-ray radial_block of assemble_qnm_metric_band.
   pure subroutine qnm_radial_blocks(n_s, n_mu, powers, first, radial_fields)
     integer, intent(in) :: n_s, n_mu, powers(2,10)
     integer, allocatable, intent(out) :: first(:)
@@ -267,22 +264,20 @@ contains
     integer, intent(in) :: n_s, n_mu, powers(:,:)
     integer, allocatable, intent(out) :: first(:)
     integer, intent(in), optional :: radial_fields
-    integer :: middle, b
+    integer :: centre, i, start
 
-    middle = max(0, (n_s-14)/3)
-    allocate(first(middle+3))
-    first(1) = 1
     if (present(radial_fields)) then
-      do b = 0, middle
-        first(2+b) = radial_fields*(7+3*b)+1
-      end do
-      first(middle+3) = radial_fields*n_s+1
+      allocate(first(n_s+1))
+      first = [(radial_fields*(i-1)+1, i=1,n_s+1)]
       return
     end if
-    do b = 0, middle
-      first(2+b) = qnm_field_unknown_index(n_mu, powers, 1, 8+3*b, 1)
+    centre = count(sum(powers, dim=1) == 0)
+    start = merge(1, 2, centre > 0)
+    allocate(first(n_s+2-start))
+    first(1) = 1
+    do i = start+1, n_s+1
+      first(i-start+1) = qnm_field_unknown_index(n_mu, powers, 1, i, 1)
     end do
-    first(middle+3) = qnm_field_unknown_index(n_mu, powers, size(powers,2), n_s, n_mu)+1
   end subroutine qnm_field_radial_blocks
 
   ! Real 2N band of the complex system (2x2 blocks [Re,-Im;Im,Re]) in the layout of solve_band_system.
@@ -291,7 +286,7 @@ contains
   ! equation; reduced_outer_rows keeps the reduced rows there (their u coefficient is lambda^2 rounding,
   ! fullgr_qnm_lane2.md). matter_block(:,:,:,i,j), in the layout of qnm_node_block's block, is the closure's
   ! matter part of the rows at node (i,j) (zero outside the fluid), added before the jet map. With block_first
-  ! and blocks the same entries go straight into the complex blocks of the block-tridiagonal partition
+  ! and blocks the same entries go straight into the complex blocks of the radial partition
   ! block_first (qnm_radial_blocks) for solve_block_system: matrix is not allocated, row_scale is per complex
   ! row, and a nonzero entry outside the pattern or a partition not covering the unknowns is refused.
   ! node_blocks_given: matter_block holds the complete node blocks (vacuum rows included), which are not evaluated.
@@ -348,11 +343,12 @@ contains
     logical, intent(in), optional :: mixed_nodes(:,:)
     type(stationary_point) :: point
     real(wp), allocatable :: Dt(:,:,:), Dtt(:,:,:), Dt0(:,:), Dtt0(:,:)
-    integer, allocatable :: block_of(:)
+    integer, allocatable :: block_of(:), radial_first(:)
     complex(wp) :: block(size(powers,2),size(powers,2),6), transform(6,6), phase_lambda, mean_entry
     real(wp) :: angular_weights(grid%n_mu)
     real(wp) :: jet_map(6), same, delta
     integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i, nb, b, fields, mix_row, ray
+    integer :: offset, low, high
     logical :: reduced_outer, to_blocks, outside, finite, given, use_phase, use_mixed
 
     status = NEUTRAL_BAD_INPUT
@@ -406,22 +402,26 @@ contains
       band = 2*(fields*((reach+1)*n_mu-1)+fields-1)+1
     end if
     if (to_blocks) then
+      if (present(radial_block)) then
+        call qnm_field_radial_blocks(n_s, n_mu, powers, radial_first, radial_fields=fields)
+      else
+        call qnm_field_radial_blocks(n_s, n_mu, powers, radial_first)
+      end if
+      if (size(block_first) /= size(radial_first)) return
+      if (any(block_first /= radial_first)) return
       nb = size(block_first)-1
-      if (nb < 1) return
-      if (block_first(1) /= 1 .or. block_first(nb+1) /= n+1 .or. any(block_first(2:) <= block_first(:nb))) return
+      offset = n_s-nb
       allocate(block_of(n), blocks(nb))
       do b = 1, nb
         block_of(block_first(b):block_first(b+1)-1) = b
-        allocate(blocks(b)%diagonal(block_first(b+1)-block_first(b),block_first(b+1)-block_first(b)))
+        ! The three rows at each end use seven one-sided nodes. The upper ends of the resulting
+        ! spans are nondecreasing, so each lower row already has storage for the pivot row's fill.
+        low = max(1,b-3); high = min(nb,b+3)
+        if (b+offset <= 3) high = 7-offset
+        if (b+offset > n_s-3) low = nb-6
+        blocks(b)%low = low; blocks(b)%high = high
+        allocate(blocks(b)%diagonal(block_first(b+1)-block_first(b),block_first(high+1)-block_first(low)))
         blocks(b)%diagonal = 0._wp
-        if (b > 1) then
-          allocate(blocks(b)%lower(block_first(b+1)-block_first(b),block_first(b)-block_first(b-1)))
-          blocks(b)%lower = 0._wp
-        end if
-        if (b < nb) then
-          allocate(blocks(b)%upper(block_first(b+1)-block_first(b),block_first(b+2)-block_first(b+1)))
-          blocks(b)%upper = 0._wp
-        end if
       end do
     else
       allocate(matrix(2*band+1,2*n), row_scale(2*n))
@@ -545,13 +545,9 @@ contains
 
       if (to_blocks) then
         br = block_of(complex_row); bc = block_of(complex_col)
-        r = complex_row-block_first(br)+1; c = complex_col-block_first(bc)+1
-        if (br == bc) then
+        if (bc >= blocks(br)%low .and. bc <= blocks(br)%high) then
+          r = complex_row-block_first(br)+1; c = complex_col-block_first(blocks(br)%low)+1
           blocks(br)%diagonal(r,c) = blocks(br)%diagonal(r,c)+value
-        else if (br == bc+1) then
-          blocks(br)%lower(r,c) = blocks(br)%lower(r,c)+value
-        else if (br == bc-1) then
-          blocks(br)%upper(r,c) = blocks(br)%upper(r,c)+value
         else if (value /= (0._wp, 0._wp)) then
           outside = .true.
         end if
@@ -565,36 +561,26 @@ contains
     end subroutine add_entry
   end subroutine assemble_qnm_field_band
 
-  ! Row scale of the real embedding (largest |Re| or |Im| of each row) of block-tridiagonal blocks with partition
+  ! Row scale of the real embedding (largest |Re| or |Im| of each row) of block-banded rows with partition
   ! block_first; finite is false when an entry is not finite.
   subroutine block_row_scale(blocks, block_first, row_scale, finite)
     type(block_row), intent(in) :: blocks(:)
     integer, intent(in) :: block_first(:)
     real(wp), allocatable, intent(out) :: row_scale(:)
     logical, intent(out) :: finite
-    integer :: nb, b
+    integer :: nb, b, r
 
     nb = size(blocks)
     allocate(row_scale(block_first(nb+1)-1))
     row_scale = 0._wp; finite = .true.
     do b = 1, nb
-      call add_row_scale(blocks(b)%diagonal)
-      if (b > 1) call add_row_scale(blocks(b)%lower)
-      if (b < nb) call add_row_scale(blocks(b)%upper)
-    end do
-
-  contains
-
-    subroutine add_row_scale(part)
-      complex(wp), intent(in) :: part(:,:)
-      integer :: r
-
-      finite = finite .and. all(ieee_is_finite(real(part, wp))) .and. all(ieee_is_finite(aimag(part)))
-      do r = 1, size(part,1)
-        row_scale(block_first(b)+r-1) = max(row_scale(block_first(b)+r-1), maxval(abs(real(part(r,:), wp))), &
-          maxval(abs(aimag(part(r,:)))))
+      finite = finite .and. all(ieee_is_finite(real(blocks(b)%diagonal, wp))) .and. &
+        all(ieee_is_finite(aimag(blocks(b)%diagonal)))
+      do r = 1, size(blocks(b)%diagonal,1)
+        row_scale(block_first(b)+r-1) = max(maxval(abs(real(blocks(b)%diagonal(r,:), wp))), &
+          maxval(abs(aimag(blocks(b)%diagonal(r,:)))))
       end do
-    end subroutine add_row_scale
+    end do
   end subroutine block_row_scale
 
   ! Coefficient form A(lambda) = terms(:,0) + lambda terms(:,1) + lambda^2 terms(:,2) of the block operator that
@@ -634,13 +620,10 @@ contains
       do b = 1, nb
         do k = 0, 2
           if (j == 1) then
+            terms(b,k)%low = blocks(b)%low; terms(b,k)%high = blocks(b)%high
             terms(b,k)%diagonal = weights(k,1)*blocks(b)%diagonal
-            if (b > 1) terms(b,k)%lower = weights(k,1)*blocks(b)%lower
-            if (b < nb) terms(b,k)%upper = weights(k,1)*blocks(b)%upper
           else
             terms(b,k)%diagonal = terms(b,k)%diagonal+weights(k,j)*blocks(b)%diagonal
-            if (b > 1) terms(b,k)%lower = terms(b,k)%lower+weights(k,j)*blocks(b)%lower
-            if (b < nb) terms(b,k)%upper = terms(b,k)%upper+weights(k,j)*blocks(b)%upper
           end if
         end do
       end do
@@ -652,14 +635,6 @@ contains
     do b = 1, nb
       difference = max_or_nan([difference, abs(form(b)%diagonal-blocks(b)%diagonal)])
       largest = max(largest, maxval(abs(blocks(b)%diagonal)))
-      if (b > 1) then
-        difference = max_or_nan([difference, abs(form(b)%lower-blocks(b)%lower)])
-        largest = max(largest, maxval(abs(blocks(b)%lower)))
-      end if
-      if (b < nb) then
-        difference = max_or_nan([difference, abs(form(b)%upper-blocks(b)%upper)])
-        largest = max(largest, maxval(abs(blocks(b)%upper)))
-      end if
     end do
     gap = difference/max(largest, tiny(1._wp))
     status = NEUTRAL_DEGENERATE
@@ -679,18 +654,13 @@ contains
     if (present(derivative)) slope = derivative
     nb = size(terms,1)
     allocate(blocks(nb))
-    if (slope) then
-      do b = 1, nb
-        blocks(b)%diagonal = terms(b,1)%diagonal+(2._wp*lambda)*terms(b,2)%diagonal
-        if (b > 1) blocks(b)%lower = terms(b,1)%lower+(2._wp*lambda)*terms(b,2)%lower
-        if (b < nb) blocks(b)%upper = terms(b,1)%upper+(2._wp*lambda)*terms(b,2)%upper
-      end do
-      return
-    end if
     do b = 1, nb
-      blocks(b)%diagonal = terms(b,0)%diagonal+lambda*(terms(b,1)%diagonal+lambda*terms(b,2)%diagonal)
-      if (b > 1) blocks(b)%lower = terms(b,0)%lower+lambda*(terms(b,1)%lower+lambda*terms(b,2)%lower)
-      if (b < nb) blocks(b)%upper = terms(b,0)%upper+lambda*(terms(b,1)%upper+lambda*terms(b,2)%upper)
+      blocks(b)%low = terms(b,0)%low; blocks(b)%high = terms(b,0)%high
+      if (slope) then
+        blocks(b)%diagonal = terms(b,1)%diagonal+(2._wp*lambda)*terms(b,2)%diagonal
+      else
+        blocks(b)%diagonal = terms(b,0)%diagonal+lambda*(terms(b,1)%diagonal+lambda*terms(b,2)%diagonal)
+      end if
     end do
   end subroutine quadratic_block_value
 

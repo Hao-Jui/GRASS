@@ -31,11 +31,11 @@ module perturbation_grid_mod
     real(wp), allocatable :: x(:,:,:,:), w(:,:,:,:,:,:)
   end type surface_product_set
 
-  ! One block row of a complex block-tridiagonal operator: diagonal, sub-diagonal and super-diagonal blocks;
-  ! after factor_block_tridiagonal the factored Schur diagonal block, the sub-diagonal block and
-  ! diagonal^-1 times the super-diagonal block.
+  ! Packed block row: diagonal stores all columns of blocks low through high in order.
+  ! After LU these are the updated lower blocks, the factored Schur diagonal, and the normalized upper blocks.
   type block_row
-    complex(wp), allocatable :: diagonal(:,:), lower(:,:), upper(:,:)
+    integer :: low = 1, high = 1
+    complex(wp), allocatable :: diagonal(:,:)
     integer, allocatable :: pivots(:)
   end type block_row
 
@@ -713,7 +713,7 @@ contains
     status = NEUTRAL_OK
   end subroutine solve_band_system
 
-  ! Row-scaled solve of the complex block-tridiagonal system rows (partition block_first: first unknown of each
+  ! Row-scaled solve of the complex block-banded system rows (partition block_first: first unknown of each
   ! block, last entry N+1; row_scale per complex row) for all right-hand sides, with the refusals, residual norm
   ! and meaning of rcond of solve_band_system on the real 2N embedding (1-norm from block column sums, LAPACK's
   ! estimator dlacn2 on block solves in place of dgbcon). rows is overwritten by its factors.
@@ -739,7 +739,7 @@ contains
     real(wp), allocatable :: work(:), estimate_vector(:), column_sums(:)
     integer, allocatable :: signs(:)
     real(wp) :: rhs_norm, anorm, inverse_norm
-    integer :: n, nb, b, first, last, row, kase, isave(3)
+    integer :: n, nb, b, first, last, col_first, col_last, row, kase, isave(3)
     logical :: estimate_condition, compute_residual
 
     factorizations = 0
@@ -767,23 +767,21 @@ contains
     if (nb < 1 .or. size(block_first) /= nb+1 .or. size(row_scale) /= n) return
     if (block_first(1) /= 1 .or. block_first(nb+1) /= n+1) return
     if (.not. all(ieee_is_finite(real(rhs, wp))) .or. .not. all(ieee_is_finite(aimag(rhs)))) return
-    if (any(row_scale <= tiny(1._wp))) return
+    if (.not. all(ieee_is_finite(row_scale)) .or. any(row_scale <= tiny(1._wp))) return
     if (factor%info == unfactored) then
       do b = 1, nb
+        if (block_first(b+1) <= block_first(b)) return
+        if (rows(b)%low < 1 .or. rows(b)%low > b .or. rows(b)%high < b .or. rows(b)%high > nb) return
+        if (.not. allocated(rows(b)%diagonal)) return
+        col_first = block_first(rows(b)%low); col_last = block_first(rows(b)%high+1)-1
+        if (any(shape(rows(b)%diagonal) /= [block_first(b+1)-block_first(b), col_last-col_first+1])) return
         if (.not. finite_block(rows(b)%diagonal)) return
-        if (b > 1) then
-          if (.not. finite_block(rows(b)%lower)) return
-        end if
-        if (b < nb) then
-          if (.not. finite_block(rows(b)%upper)) return
-        end if
       end do
     end if
     do row = 1, n
       rhs(row,:) = rhs(row,:)/row_scale(row)
     end do
     if (factor%info == unfactored) then
-      if (compute_residual) allocate(factor%original(nb))
       if (estimate_condition) then
         allocate(column_sums(n))
         column_sums = 0._wp
@@ -792,24 +790,15 @@ contains
         first = block_first(b); last = block_first(b+1)-1
         do row = first, last
           rows(b)%diagonal(row-first+1,:) = rows(b)%diagonal(row-first+1,:)/row_scale(row)
-          if (b > 1) rows(b)%lower(row-first+1,:) = rows(b)%lower(row-first+1,:)/row_scale(row)
-          if (b < nb) rows(b)%upper(row-first+1,:) = rows(b)%upper(row-first+1,:)/row_scale(row)
         end do
         if (estimate_condition) then
-          column_sums(first:last) = column_sums(first:last)+sum(abs(real(rows(b)%diagonal, wp))+ &
+          col_first = block_first(rows(b)%low); col_last = block_first(rows(b)%high+1)-1
+          column_sums(col_first:col_last) = column_sums(col_first:col_last)+sum(abs(real(rows(b)%diagonal, wp))+ &
             abs(aimag(rows(b)%diagonal)), dim=1)
-          if (b > 1) column_sums(block_first(b-1):first-1) = column_sums(block_first(b-1):first-1)+ &
-            sum(abs(real(rows(b)%lower, wp))+abs(aimag(rows(b)%lower)), dim=1)
-          if (b < nb) column_sums(last+1:block_first(b+2)-1) = column_sums(last+1:block_first(b+2)-1)+ &
-            sum(abs(real(rows(b)%upper, wp))+abs(aimag(rows(b)%upper)), dim=1)
-        end if
-        ! Unfactored copies for the residual; factorisation leaves the sub-diagonal blocks intact.
-        if (compute_residual) then
-          factor%original(b)%diagonal = rows(b)%diagonal
-          if (b < nb) factor%original(b)%upper = rows(b)%upper
         end if
       end do
-      call factor_block_tridiagonal(rows, block_first, factor%info)
+      if (compute_residual) factor%original = rows
+      call factor_block_banded(rows, block_first, factor%info)
       if (factor%info < 0) return
       factorizations = 1
     end if
@@ -841,7 +830,7 @@ contains
     if (.not. all(ieee_is_finite(real(rhs, wp))) .or. .not. all(ieee_is_finite(aimag(rhs)))) return
     status = NEUTRAL_OK
     if (.not. compute_residual) return
-    call subtract_block_product(rows, block_first, rhs, original_rhs, one, unfactored=factor%original)
+    call subtract_block_product(factor%original, block_first, rhs, original_rhs, one)
     metric_residual = norm2([norm2(real(original_rhs, wp)), norm2(aimag(original_rhs))])/max(rhs_norm, tiny(1._wp))
 
   contains
@@ -853,73 +842,69 @@ contains
     end function finite_block
   end subroutine solve_block_system
 
-  ! rhs <- rhs - multiplier*A*x. After LU the original diagonal and upper blocks can be supplied separately.
-  subroutine subtract_block_product(rows, block_first, x, rhs, multiplier, unfactored)
-    type(block_row), intent(in), target :: rows(:)
+  ! rhs <- rhs - multiplier*A*x for the unfactored operator.
+  subroutine subtract_block_product(rows, block_first, x, rhs, multiplier)
+    type(block_row), intent(in) :: rows(:)
     integer, intent(in) :: block_first(:)
     complex(wp), intent(in) :: x(:,:), multiplier
     complex(wp), intent(inout) :: rhs(:,:)
-    type(block_row), intent(in), target, optional :: unfactored(:)
-    type(block_row), pointer :: original(:)
     complex(wp), parameter :: one = (1._wp, 0._wp)
-    integer :: b, first, last, nb, nt
+    integer :: b, first, last, col_first, col_last, width, nt
 
-    original => rows
-    if (present(unfactored)) original => unfactored
-    nb = size(rows); nt = size(rhs,2)
-    do b = 1, nb
+    nt = size(rhs,2)
+    do b = 1, size(rows)
       first = block_first(b); last = block_first(b+1)-1
-      call zgemm('N', 'N', last-first+1, nt, last-first+1, -multiplier, original(b)%diagonal, last-first+1, &
-        x(first:last,:), last-first+1, one, rhs(first:last,:), last-first+1)
-      if (b > 1) call zgemm('N', 'N', last-first+1, nt, first-block_first(b-1), -multiplier, rows(b)%lower, &
-        last-first+1, x(block_first(b-1):first-1,:), first-block_first(b-1), one, rhs(first:last,:), last-first+1)
-      if (b < nb) call zgemm('N', 'N', last-first+1, nt, block_first(b+2)-last-1, -multiplier, original(b)%upper, &
-        last-first+1, x(last+1:block_first(b+2)-1,:), block_first(b+2)-last-1, one, rhs(first:last,:), last-first+1)
+      col_first = block_first(rows(b)%low); col_last = block_first(rows(b)%high+1)-1
+      width = col_last-col_first+1
+      call zgemm('N', 'N', last-first+1, nt, width, -multiplier, rows(b)%diagonal, last-first+1, &
+        x(col_first:col_last,:), width, one, rhs(first:last,:), last-first+1)
     end do
   end subroutine subtract_block_product
 
   ! Block LU (partial pivoting inside the diagonal blocks) of rows in place. info = -1: blocks inconsistent with
   ! the partition block_first; info > 0: a singular diagonal block.
-  subroutine factor_block_tridiagonal(rows, block_first, info)
+  subroutine factor_block_banded(rows, block_first, info)
     type(block_row), intent(inout) :: rows(:)
     integer, intent(in) :: block_first(:)
     integer, intent(out) :: info
     complex(wp), parameter :: one = (1._wp, 0._wp)
-    integer :: nb, b, size_b, size_previous
+    integer :: nb, b, j, size_b, size_other, d, lower, target, upper_width, lower_reach
 
-    info = -1
     nb = size(rows)
+    lower_reach = maxval([(b-rows(b)%low, b=1,nb)])
     do b = 1, nb
       size_b = block_first(b+1)-block_first(b)
-      if (size_b < 1 .or. any(shape(rows(b)%diagonal) /= [size_b, size_b])) return
-      if (b > 1) then
-        if (any(shape(rows(b)%lower) /= [size_b, block_first(b)-block_first(b-1)])) return
-      end if
-      if (b < nb) then
-        if (any(shape(rows(b)%upper) /= [size_b, block_first(b+2)-block_first(b+1)])) return
-      end if
-    end do
-    do b = 1, nb
-      size_b = block_first(b+1)-block_first(b)
+      d = block_first(b)-block_first(rows(b)%low)+1
       if (allocated(rows(b)%pivots)) deallocate(rows(b)%pivots)
       allocate(rows(b)%pivots(size_b))
-      if (b > 1) then
-        size_previous = block_first(b)-block_first(b-1)
-        call zgemm('N', 'N', size_b, size_b, size_previous, -one, rows(b)%lower, size_b, rows(b-1)%upper, &
-          size_previous, one, rows(b)%diagonal, size_b)
-      end if
-      call zgetrf(size_b, size_b, rows(b)%diagonal, size_b, rows(b)%pivots, info)
+      call zgetrf(size_b, size_b, rows(b)%diagonal(:,d:d+size_b-1), size_b, rows(b)%pivots, info)
       if (info /= 0) then
         info = abs(info)
         return
       end if
-      if (b < nb) call zgetrs('N', size_b, size(rows(b)%upper,2), rows(b)%diagonal, size_b, rows(b)%pivots, &
-        rows(b)%upper, size_b, info)
+      upper_width = block_first(rows(b)%high+1)-block_first(b+1)
+      if (upper_width == 0) cycle
+      call zgetrs('N', size_b, upper_width, rows(b)%diagonal(:,d:d+size_b-1), size_b, rows(b)%pivots, &
+        rows(b)%diagonal(:,d+size_b:d+size_b+upper_width-1), size_b, info)
+      if (info /= 0) return
+      do j = b+1, min(nb,b+lower_reach)
+        if (rows(j)%low > b) cycle
+        if (rows(j)%high < rows(b)%high) then
+          info = -1
+          return
+        end if
+        size_other = block_first(j+1)-block_first(j)
+        lower = block_first(b)-block_first(rows(j)%low)+1
+        target = lower+size_b
+        call zgemm('N', 'N', size_other, upper_width, size_b, -one, rows(j)%diagonal(:,lower:target-1), size_other, &
+          rows(b)%diagonal(:,d+size_b:d+size_b+upper_width-1), size_b, one, &
+          rows(j)%diagonal(:,target:target+upper_width-1), size_other)
+      end do
     end do
     info = 0
-  end subroutine factor_block_tridiagonal
+  end subroutine factor_block_banded
 
-  ! x <- A^-1 x, or A^-H x with adjoint (the transpose of the real embedding), from factor_block_tridiagonal.
+  ! x <- A^-1 x, or A^-H x with adjoint (the transpose of the real embedding).
   subroutine apply_block_inverse(rows, block_first, x, adjoint)
     type(block_row), intent(in) :: rows(:)
     integer, intent(in) :: block_first(:)
@@ -927,49 +912,66 @@ contains
     logical, intent(in) :: adjoint
     complex(wp), parameter :: one = (1._wp, 0._wp)
     complex(wp), allocatable :: part(:,:), neighbour(:,:)
-    integer :: nb, b, size_b, size_other, nt, info
+    integer :: nb, b, j, size_b, size_other, nt, info, d, c, reach
 
     nb = size(rows); nt = size(x,2)
+    if (nt == 0) return
     if (.not. adjoint) then
       do b = 1, nb
         size_b = block_first(b+1)-block_first(b)
         part = x(block_first(b):block_first(b+1)-1,:)
-        if (b > 1) then
-          size_other = block_first(b)-block_first(b-1)
-          neighbour = x(block_first(b-1):block_first(b)-1,:)
-          call zgemm('N', 'N', size_b, nt, size_other, -one, rows(b)%lower, size_b, neighbour, size_other, one, &
-            part, size_b)
-        end if
-        call zgetrs('N', size_b, nt, rows(b)%diagonal, size_b, rows(b)%pivots, part, size_b, info)
+        do j = rows(b)%low, b-1
+          size_other = block_first(j+1)-block_first(j)
+          c = block_first(j)-block_first(rows(b)%low)+1
+          neighbour = x(block_first(j):block_first(j+1)-1,:)
+          call zgemm('N', 'N', size_b, nt, size_other, -one, rows(b)%diagonal(:,c:c+size_other-1), size_b, &
+            neighbour, size_other, one, part, size_b)
+        end do
+        d = block_first(b)-block_first(rows(b)%low)+1
+        call zgetrs('N', size_b, nt, rows(b)%diagonal(:,d:d+size_b-1), size_b, rows(b)%pivots, part, size_b, info)
         x(block_first(b):block_first(b+1)-1,:) = part
       end do
       do b = nb-1, 1, -1
-        size_b = block_first(b+1)-block_first(b); size_other = block_first(b+2)-block_first(b+1)
+        size_b = block_first(b+1)-block_first(b)
         part = x(block_first(b):block_first(b+1)-1,:)
-        neighbour = x(block_first(b+1):block_first(b+2)-1,:)
-        call zgemm('N', 'N', size_b, nt, size_other, -one, rows(b)%upper, size_b, neighbour, size_other, one, &
-          part, size_b)
+        do j = b+1, rows(b)%high
+          size_other = block_first(j+1)-block_first(j)
+          c = block_first(j)-block_first(rows(b)%low)+1
+          neighbour = x(block_first(j):block_first(j+1)-1,:)
+          call zgemm('N', 'N', size_b, nt, size_other, -one, rows(b)%diagonal(:,c:c+size_other-1), size_b, &
+            neighbour, size_other, one, part, size_b)
+        end do
         x(block_first(b):block_first(b+1)-1,:) = part
       end do
     else
+      reach = maxval([(rows(b)%high-b, b=1,nb)])
       do b = 2, nb
-        size_b = block_first(b+1)-block_first(b); size_other = block_first(b)-block_first(b-1)
+        size_b = block_first(b+1)-block_first(b)
         part = x(block_first(b):block_first(b+1)-1,:)
-        neighbour = x(block_first(b-1):block_first(b)-1,:)
-        call zgemm('C', 'N', size_b, nt, size_other, -one, rows(b-1)%upper, size_other, neighbour, size_other, &
-          one, part, size_b)
+        do j = max(1,b-reach), b-1
+          if (rows(j)%high < b) cycle
+          size_other = block_first(j+1)-block_first(j)
+          c = block_first(b)-block_first(rows(j)%low)+1
+          neighbour = x(block_first(j):block_first(j+1)-1,:)
+          call zgemm('C', 'N', size_b, nt, size_other, -one, rows(j)%diagonal(:,c:c+size_b-1), size_other, &
+            neighbour, size_other, one, part, size_b)
+        end do
         x(block_first(b):block_first(b+1)-1,:) = part
       end do
+      reach = maxval([(b-rows(b)%low, b=1,nb)])
       do b = nb, 1, -1
         size_b = block_first(b+1)-block_first(b)
         part = x(block_first(b):block_first(b+1)-1,:)
-        if (b < nb) then
-          size_other = block_first(b+2)-block_first(b+1)
-          neighbour = x(block_first(b+1):block_first(b+2)-1,:)
-          call zgemm('C', 'N', size_b, nt, size_other, -one, rows(b+1)%lower, size_other, neighbour, size_other, &
-            one, part, size_b)
-        end if
-        call zgetrs('C', size_b, nt, rows(b)%diagonal, size_b, rows(b)%pivots, part, size_b, info)
+        do j = b+1, min(nb,b+reach)
+          if (rows(j)%low > b) cycle
+          size_other = block_first(j+1)-block_first(j)
+          c = block_first(b)-block_first(rows(j)%low)+1
+          neighbour = x(block_first(j):block_first(j+1)-1,:)
+          call zgemm('C', 'N', size_b, nt, size_other, -one, rows(j)%diagonal(:,c:c+size_b-1), size_other, &
+            neighbour, size_other, one, part, size_b)
+        end do
+        d = block_first(b)-block_first(rows(b)%low)+1
+        call zgetrs('C', size_b, nt, rows(b)%diagonal(:,d:d+size_b-1), size_b, rows(b)%pivots, part, size_b, info)
         x(block_first(b):block_first(b+1)-1,:) = part
       end do
     end if

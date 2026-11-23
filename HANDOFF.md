@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-22 — LANDED (owner: "land"): one radial node per block in the shared QNM block LU, every caller
+
+- Squash of `GRASS.wt/il_block_lu_impl` c8da28f; record `records/qnm/il_block_lu_impl.md`, evidence 408 kB. dev had
+  no `src/` or `tests/` change since the lane base 330547e: CTest by reach 23/23, two sentinels bitwise. Full suite
+  NOT run. Numbers in the entry "One-node LU blocks implemented in the lane" below.
+- Accepted by the owner with it: displacement N1 0.80 one root moves 6.19e-14 relative (estimate sum 1.91e-14),
+  flagged windows 2 -> 1; derivative pencils differ from the old layout by up to 2.07e-12 (S') and 8.76e-11 (S'');
+  meridional Dirac N1 0.80 eigenvalues move by up to 1.75e-9 in omega^2. QNM rows compared by bytes, or at these
+  levels, against a base older than this commit differ for that reason.
+- Standing caveat: no reachable case exercises block-confined pivoting (the pivoting-off control passes all 46 RHS
+  sets). Reopen with any operator whose one-node solution gap to the scalar band solver exceeds 1e-9.
+- Supersedes the standing verdict "narrower blocks deferred until the LU exceeds 90 % of an evaluation".
+- Next: the Taylor-2 certification candidate is re-based on this commit and its gates rerun in its lane (S'' moved
+  by up to 8.8e-11 under the new layout); it lands only on the owner's word.
+
 ## 2026-11-22 — One-node LU blocks implemented in the lane; gates run; NOT landed, three rows need the owner
 
 - Lane `GRASS.wt/il_block_lu_impl` at c8da28f (base 330547e = dev's source state), record

@@ -1,5 +1,5 @@
 program test_qnm_block_sweep
-  ! Block-tridiagonal assembly and solve (assemble_qnm_metric_band with blocks, solve_block_system) against the band
+  ! Block-banded assembly and solve (assemble_qnm_metric_band with blocks, solve_block_system) against the band
   ! route on the vacuum QNM operator (flat background, 201 x 6, m = 2): agreement for three, one and zero
   ! right-hand sides, the structure guard of the entry writer, and the coefficient form A0 + lambda A1 + lambda^2 A2
   ! (quadratic_block_terms) with its degree guard.
@@ -22,7 +22,7 @@ program test_qnm_block_sweep
     band_solution(:,:), unused(:,:)
   complex(wp), allocatable :: block_rhs(:,:)
   integer, allocatable :: first(:), pairs(:), short_first(:)
-  real(wp) :: residual(2), rcond(2), gap, form_gap
+  real(wp) :: residual(2), rcond(2), gap, form_gap, form_scale
   logical :: cubic = .false.
   ! Planted non-finite entry: 1, 2 NaN and 3, 4 infinity at the held-out sample (1, 3) or a fitted node (2, 4).
   complex(wp), parameter :: planted_at(4) = [(0.5_wp, 0.5_wp), (2._wp, 0._wp), (0.5_wp, 0.5_wp), (2._wp, 0._wp)]
@@ -30,7 +30,7 @@ program test_qnm_block_sweep
     'NaN in a fitted assembly', 'infinity in the held-out assembly', 'infinity in a fitted assembly']
   complex(wp) :: planted_value(4)
   integer :: plant = 0
-  integer :: powers(2,10), band, status(2), factorizations, n, k, i, columns, b
+  integer :: powers(2,10), band, status(2), factorizations, n, k, i, columns, b, diagonal_start
 
   SDIV = n_s; MDIV = 5
   DS = SMAX/(real(SDIV, wp)-1._wp); DM = 1._wp/(real(MDIV, wp)-1._wp)
@@ -81,7 +81,7 @@ program test_qnm_block_sweep
       max_or_nan([abs(rhs-expected(:,:columns))])/maxval(abs(expected)) <= 1.e-8_wp)
     deallocate(rhs)
   end do
-  ! Wrong partition: two radial nodes per middle block leaves the centred reach 3 outside the pattern.
+  ! Wrong partition: two radial nodes per middle block.
   allocate(pairs((n_s-14)/2+3))
   pairs(1) = 1
   do b = 0, (n_s-14)/2
@@ -92,8 +92,8 @@ program test_qnm_block_sweep
     block_first=pairs, blocks=work_blocks)
   write(*,'(A,I3)') 'SWEEP two-node partition: status ', status(2)
   call assert_true('two-node partition refused by the entry writer', status(2) /= NEUTRAL_OK)
-  ! Centre value alone in block 1, then nodes 2..4 and 5..7: the centre rows reach node 7, two blocks away.
-  short_first = [1, qnm_unknown_index(n_mu, powers, 1, 2, 1), qnm_unknown_index(n_mu, powers, 1, 5, 1), first(2:)]
+  ! Wrong partition: group only nodes 2..4, leaving the centre and the rest of the grid in separate blocks.
+  short_first = [first(:2), first(5:)]
   call assemble_qnm_metric_band(grid, (0._wp, 1._wp)*omega, 2, 0._wp, powers, unused, block_scale, band, status(2), &
     block_first=short_first, blocks=work_blocks)
   write(*,'(A,I3)') 'SWEEP short first block: status ', status(2)
@@ -101,13 +101,13 @@ program test_qnm_block_sweep
   ! Coefficient form of the vacuum operator against its assembly at lambda = i omega; a cubic matter block fails the guard.
   call quadratic_block_terms(vacuum_operator, terms, gap, status(1))
   call quadratic_block_value(terms, (0._wp, 1._wp)*omega, work_blocks)
-  form_gap = 0._wp
+  form_gap = 0._wp; form_scale = 0._wp
   do b = 1, size(blocks)
     form_gap = max_or_nan([form_gap, abs(work_blocks(b)%diagonal-blocks(b)%diagonal)])
-    if (b > 1) form_gap = max_or_nan([form_gap, abs(work_blocks(b)%lower-blocks(b)%lower)])
-    if (b < size(blocks)) form_gap = max_or_nan([form_gap, abs(work_blocks(b)%upper-blocks(b)%upper)])
+    diagonal_start = first(b)-first(blocks(b)%low)+1
+    form_scale = max(form_scale, maxval(abs(blocks(b)%diagonal(:,diagonal_start:diagonal_start+first(b+1)-first(b)-1))))
   end do
-  form_gap = form_gap/maxval([(maxval(abs(blocks(b)%diagonal)), b = 1, size(blocks))])
+  form_gap = form_gap/form_scale
   write(*,'(A,I3,A,ES11.3,A,ES11.3)') 'SWEEP coefficient form: status ', status(1), '  guard gap ', gap, '  gap at i omega ', &
     form_gap
   call assert_true('vacuum operator held as A0 + lambda A1 + lambda^2 A2', status(1) == NEUTRAL_OK .and. gap <= 1.e-12_wp)
@@ -137,7 +137,7 @@ contains
     integer, intent(out) :: operator_status
     real(wp), allocatable :: no_matrix(:,:), scale(:)
     complex(wp), allocatable :: matter(:,:,:,:,:)
-    integer :: no_band
+    integer :: no_band, row, diagonal_column
     if (cubic) then
       allocate(matter(10,10,6,n_s,n_mu))
       matter = (0._wp, 0._wp)
@@ -149,7 +149,11 @@ contains
         block_first=first, blocks=operator_blocks)
     end if
     if (plant > 0 .and. operator_status == NEUTRAL_OK) then
-      if (lambda == planted_at(plant)) operator_blocks(size(operator_blocks)/2)%diagonal(1,1) = planted_value(plant)
+      if (lambda == planted_at(plant)) then
+        row = size(operator_blocks)/2
+        diagonal_column = first(row)-first(operator_blocks(row)%low)+1
+        operator_blocks(row)%diagonal(1,diagonal_column) = planted_value(plant)
+      end if
     end if
   end subroutine vacuum_operator
 end program test_qnm_block_sweep

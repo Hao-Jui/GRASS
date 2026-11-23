@@ -1,0 +1,499 @@
+656d23e5aee0f695ce027c976977343bc2097f63923131e13c1486469790a351  scratch/run-base/eos/neutral_N1_K100.dat
+5f850d4a4f1f1de0530798629e0f9259fb177919acf1c90bbab1408d91e54e92  scratch/run-base/eos/MPA1_SR.dat
+7b3478128ac365f4792a64cb7f9e7147c3cf6daeadaf6baf1f7e65fc2b93df48  scratch/run-base/eos/SLy_SRq.dat
+e35bc322576cb57c14eb93f13f978e9c7909e7f70a77efc64d86772445d9fced  scratch/run-base/eos/MPA1.dat
+scratch/logs/base-build.log.time
+label=base-build estimated_peak_GiB=1.2 loaded_host=yes
+command=zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/build.zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/base_src test_qnm_block_sweep test_potential_qnm test_dirac_qnm test_m0_rotating test_gr_uniform neutral_polytrope_table
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       46.58 real        52.81 user        13.67 sys
+           529956864  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=546624 exit=0
+scratch/logs/base-ctest.log.time
+label=base-ctest estimated_peak_GiB=2.8 loaded_host=yes
+command=ctest --test-dir /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/run-base/ctest -j 1 -V -FA \^NeutralEOS\$ -R \^\(test_gr_uniform\|test_m0_rotating\|test_qnm_block_sweep\)\$
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       81.32 real        74.68 user         5.66 sys
+          1428258816  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1407840 exit=0
+scratch/logs/base-dirac-capture.log.time
+label=base-dirac-capture estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/base/capture dirac dirac-
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        2.28 real         2.21 user         0.05 sys
+           304873472  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=260608 exit=0
+scratch/logs/base-disp-survey.log.time
+label=base-disp-survey estimated_peak_GiB=2.8 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/base/timing/displacement /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/disp_axis080.nml
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+      161.67 real       137.02 user        23.93 sys
+          2187247616  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=2102160 exit=0
+scratch/logs/base-displacement-capture.log.time
+label=base-displacement-capture estimated_peak_GiB=3.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/base/capture displacement displacement-
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       10.79 real         9.34 user         1.20 sys
+          2082652160  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1977840 exit=0
+scratch/logs/base-mpa1-capture.log.time
+label=base-mpa1-capture estimated_peak_GiB=3.0 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/base/capture mpa1 mpa1-
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       15.39 real        13.28 user         1.38 sys
+           854966272  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=805424 exit=0
+scratch/logs/base-mpa1-survey.log.time
+label=base-mpa1-survey estimated_peak_GiB=2.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/base/timing/potential /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/mpa1_axis088.nml survey
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       99.75 real        86.67 user        11.90 sys
+           857587712  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=784272 exit=0
+scratch/logs/base-n1-survey.log.time
+label=base-n1-survey estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/base/timing/potential /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/records/qnm/il_math_study_evidence/n1_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       51.00 real        43.86 user         6.55 sys
+           847609856  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=774544 exit=0
+scratch/logs/base-rapid10-capture.log.time
+label=base-rapid10-capture estimated_peak_GiB=4.4 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/base/capture rapid10 rapid10-
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       11.25 real        10.12 user         0.83 sys
+          1170456576  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1118640 exit=0
+scratch/logs/base-rapid12-capture.log.time
+label=base-rapid12-capture estimated_peak_GiB=6.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/base/capture rapid12 rapid12-
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       15.15 real        13.49 user         1.31 sys
+          1538473984  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1424496 exit=0
+scratch/logs/base-sly-survey.log.time
+label=base-sly-survey estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/base/timing/potential /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/sly_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       43.78 real        39.02 user         4.62 sys
+           856539136  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=783168 exit=0
+scratch/logs/base-sphere-capture.log.time
+label=base-sphere-capture estimated_peak_GiB=3.0 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/base/capture sphere sphere-
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       10.09 real         8.63 user         0.80 sys
+           850214912  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=776304 exit=0
+scratch/logs/base-timing-build.log.time
+label=base-timing-build estimated_peak_GiB=0.6 loaded_host=yes
+command=zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/link-timing.zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/base_src /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/base/timing
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        3.80 real         3.64 user         0.25 sys
+           212074496  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=204016 exit=0
+scratch/logs/capture-build.log.time
+label=capture-build estimated_peak_GiB=0.4 loaded_host=yes
+command=zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/link-capture.zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/base_src/build /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/base -DBASE_LAYOUT
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        0.58 real         0.42 user         0.11 sys
+            73940992  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1312 exit=0
+scratch/logs/capture-dirac-build.log.time
+label=capture-build estimated_peak_GiB=0.4 loaded_host=yes
+command=zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/link-capture.zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/base_src/build /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/base -DBASE_LAYOUT
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        0.68 real         0.44 user         0.15 sys
+            74022912  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1280 exit=0
+scratch/logs/compare-dirac.log.time
+label=compare-dirac estimated_peak_GiB=0.2 loaded_host=yes
+command=node /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/compare.mjs dirac /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/logs/base-dirac-capture.log /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/logs/final-dirac-capture.log
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        0.03 real         0.02 user         0.00 sys
+            43008000  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1808 exit=0
+scratch/logs/compare-disp-survey.log.time
+label=compare-disp-survey estimated_peak_GiB=0.2 loaded_host=yes
+command=node /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/compare.mjs survey disp /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/logs
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        0.10 real         0.02 user         0.02 sys
+            43892736  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1824 exit=0
+scratch/logs/compare-mpa1-survey.log.time
+label=compare-mpa1-survey estimated_peak_GiB=0.2 loaded_host=yes
+command=node /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/compare.mjs survey mpa1 /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/logs
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        0.12 real         0.02 user         0.02 sys
+            48381952  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1856 exit=0
+scratch/logs/compare-n1-survey.log.time
+label=compare-n1-survey estimated_peak_GiB=0.2 loaded_host=yes
+command=node /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/compare.mjs survey n1 /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/logs
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        0.11 real         0.02 user         0.02 sys
+            42827776  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1808 exit=0
+scratch/logs/compare-pencils.log.time
+label=compare-pencils estimated_peak_GiB=0.2 loaded_host=yes
+command=node /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/compare.mjs pencil /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/run-base /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/run-final
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        0.05 real         0.04 user         0.01 sys
+            53657600  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1808 exit=0
+scratch/logs/compare-sly-survey.log.time
+label=compare-sly-survey estimated_peak_GiB=0.2 loaded_host=yes
+command=node /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/compare.mjs survey sly /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/logs
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        0.11 real         0.02 user         0.02 sys
+            42680320  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1776 exit=0
+scratch/logs/corrupt-build.log.time
+label=corrupt-build estimated_peak_GiB=0.3 loaded_host=yes
+command=gfortran -O3 -march=native -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/build/ci_mod /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/corrupt.f90 /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -o /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/corrupt
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        0.21 real         0.21 user         0.05 sys
+            72482816  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1808 exit=0
+scratch/logs/corrupt-probe.log.time
+label=corrupt-probe estimated_peak_GiB=1.0 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/corrupt /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/run-base/sphere-3.operator
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        0.91 real         0.68 user         0.14 sys
+           605962240  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1200 exit=0
+scratch/logs/dirac-1-replay.log.time
+label=G1-dirac-1 estimated_peak_GiB=1.0 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay dirac-1.operator
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        1.96 real         1.85 user         0.09 sys
+           830275584  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=800208 exit=0
+scratch/logs/displacement-1-replay.log.time
+label=G1-displacement-1 estimated_peak_GiB=3.5 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay displacement-1.operator
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       12.46 real        11.81 user         0.62 sys
+          3297558528  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=3221440 exit=0
+scratch/logs/displacement-2-replay.log.time
+label=G1-displacement-2 estimated_peak_GiB=3.5 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay displacement-2.operator
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       13.51 real        12.88 user         0.61 sys
+          3297574912  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=3221456 exit=0
+scratch/logs/displacement-3-replay.log.time
+label=G1-displacement-3 estimated_peak_GiB=3.5 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay displacement-3.operator
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       13.49 real        12.90 user         0.58 sys
+          3297574912  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=3221456 exit=0
+scratch/logs/final-build.log.time
+label=final-build estimated_peak_GiB=1.2 loaded_host=yes
+command=zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/build.zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl test_qnm_tensor_grid test_qnm_block_sweep test_qnm_sampled_roots test_qnm_band_survey test_potential_qnm test_displacement_qnm test_m0_rotating_qnm test_dirac_qnm test_m0_rotating test_quasiradial_block test_nonradial_block test_gr_uniform neutral_polytrope_table
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       50.00 real        55.69 user        13.49 sys
+           524926976  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=553872 exit=0
+scratch/logs/final-capture-build.log.time
+label=final-capture-build estimated_peak_GiB=0.4 loaded_host=yes
+command=zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/link-capture.zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/build /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/final
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        0.37 real         0.31 user         0.09 sys
+            73744384  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1344 exit=0
+scratch/logs/final-capture-dirac-build.log.time
+label=final-capture-build estimated_peak_GiB=0.4 loaded_host=yes
+command=zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/link-capture.zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/build /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/final
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        0.44 real         0.32 user         0.10 sys
+            74072064  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1328 exit=0
+scratch/logs/final-ctest.log.time
+label=final-ctest estimated_peak_GiB=2.8 loaded_host=yes
+command=ctest --test-dir /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/run-final/ctest -j 1 -V -FA \^NeutralEOS\$ -R \^\(test_potential_qnm\(_survey\|_survey_rational\|_rotating\)\?\|test_qnm_sampled_roots\|test_qnm_band_survey\|test_displacement_survey_loewner\|test_displacement_qnm\|test_m0_rotating_qnm\|test_dirac_qnm\(_loose\|_unstable\|_spectrum\)\?\|test_quasiradial_block\(_rotating\)\?\|test_nonradial_block\(_rotating\|_off\)\?\|test_gr_uniform\|test_m0_rotating\|test_qnm_tensor_grid\|test_qnm_block_sweep\)\$
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+      393.21 real       358.50 user        32.53 sys
+          1389215744  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1369968 exit=8
+scratch/logs/final-dirac-capture.log.time
+label=final-dirac-capture estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/final/capture dirac dirac-
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        2.24 real         2.18 user         0.06 sys
+           282181632  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=251328 exit=0
+scratch/logs/final-disp-survey.log.time
+label=final-disp-survey estimated_peak_GiB=2.8 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/final/timing/displacement /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/disp_axis080.nml
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+      127.23 real       103.65 user        22.55 sys
+          1757577216  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1688624 exit=0
+scratch/logs/final-displacement-capture.log.time
+label=final-displacement-capture estimated_peak_GiB=3.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/final/capture displacement displacement-
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        9.45 real         8.46 user         0.97 sys
+          1657831424  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1563664 exit=0
+scratch/logs/final-gr-sentinel.log.time
+label=final-gr-sentinel estimated_peak_GiB=1.2 loaded_host=yes
+command=ctest --test-dir /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/run-final/ctest -j 1 -V -R \^test_gr_uniform\$
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        0.49 real         0.32 user         0.15 sys
+            21479424  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1824 exit=0
+scratch/logs/final-mpa1-capture.log.time
+label=final-mpa1-capture estimated_peak_GiB=3.0 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/final/capture mpa1 mpa1-
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       13.34 real        12.13 user         1.19 sys
+           767000576  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=750192 exit=0
+scratch/logs/final-mpa1-survey.log.time
+label=final-mpa1-survey estimated_peak_GiB=2.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/final/timing/potential /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/mpa1_axis088.nml survey
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       91.23 real        76.03 user        11.74 sys
+           763379712  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=694000 exit=0
+scratch/logs/final-n1-survey.log.time
+label=final-n1-survey estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/final/timing/potential /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/records/qnm/il_math_study_evidence/n1_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       47.31 real        39.15 user         6.58 sys
+           709591040  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=691952 exit=0
+scratch/logs/final-sly-survey.log.time
+label=final-sly-survey estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/final/timing/potential /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/sly_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       40.47 real        35.82 user         4.59 sys
+           771162112  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=754256 exit=0
+scratch/logs/final-sphere-capture.log.time
+label=final-sphere-capture estimated_peak_GiB=3.0 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/final/capture sphere sphere-
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        8.65 real         7.78 user         0.68 sys
+           763445248  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=746720 exit=0
+scratch/logs/final-timing-build.log.time
+label=final-timing-build estimated_peak_GiB=0.6 loaded_host=yes
+command=zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/link-timing.zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl /Users/horay/ptmp/GRASS.wt/il_block_lu_impl /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/final/timing
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        3.58 real         3.43 user         0.24 sys
+           195837952  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=197040 exit=0
+scratch/logs/mpa1-1-replay.log.time
+label=G1-mpa1-1 estimated_peak_GiB=3.4 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay mpa1-1.operator
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       10.50 real         9.59 user         0.78 sys
+          3189702656  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=3116112 exit=0
+scratch/logs/mpa1-2-replay.log.time
+label=G1-mpa1-2 estimated_peak_GiB=3.4 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay mpa1-2.operator
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       11.42 real        10.35 user         0.91 sys
+          3162013696  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=3089072 exit=0
+scratch/logs/mpa1-3-replay.log.time
+label=G1-mpa1-3 estimated_peak_GiB=3.4 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay mpa1-3.operator
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       11.53 real        10.82 user         0.67 sys
+          3189719040  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=3116128 exit=0
+scratch/logs/mpa1-4-replay.log.time
+label=G1-mpa1-4 estimated_peak_GiB=3.4 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay mpa1-4.operator
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       10.65 real         9.81 user         0.79 sys
+          3189702656  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=3116112 exit=0
+scratch/logs/mpa1-5-replay.log.time
+label=G1-mpa1-5 estimated_peak_GiB=3.4 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay mpa1-5.operator
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        9.90 real         9.21 user         0.66 sys
+          3189686272  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=3116096 exit=0
+scratch/logs/rapid10-1-replay.log.time
+label=G1-rapid10-1 estimated_peak_GiB=4.8 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay rapid10-1.operator no-pivot
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       19.29 real        17.96 user         1.26 sys
+          5325963264  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=5076816 exit=0
+scratch/logs/rapid10-2-replay.log.time
+label=G1-rapid10-2 estimated_peak_GiB=4.8 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay rapid10-2.operator no-pivot
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       18.99 real        17.40 user         1.47 sys
+          5394186240  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=5268912 exit=0
+scratch/logs/rapid12-1-replay.log.time
+label=G1-rapid12-1 estimated_peak_GiB=6.8 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay rapid12-1.operator no-pivot
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       34.00 real        31.17 user         2.51 sys
+          5687263232  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=5554176 exit=0
+scratch/logs/rapid12-2-replay.log.time
+label=G1-rapid12-2 estimated_peak_GiB=6.8 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay rapid12-2.operator no-pivot
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       33.48 real        30.22 user         2.87 sys
+          6415024128  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=6054928 exit=0
+scratch/logs/replay-build.log.time
+label=replay-build estimated_peak_GiB=0.4 loaded_host=yes
+command=zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/link-replay.zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        0.68 real         0.65 user         0.08 sys
+            73236480  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=1856 exit=0
+scratch/logs/sphere-1-replay.log.time
+label=G1-sphere-1 estimated_peak_GiB=3.4 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/run-base/sphere-1.operator
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        9.74 real         9.08 user         0.49 sys
+          3189669888  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=3116080 exit=0
+scratch/logs/sphere-2-replay.log.time
+label=G1-sphere-2 estimated_peak_GiB=3.4 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/run-base/sphere-2.operator
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       10.11 real         9.57 user         0.53 sys
+          3189686272  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=3116096 exit=0
+scratch/logs/sphere-3-replay.log.time
+label=G1-sphere-3 estimated_peak_GiB=3.4 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/replay/replay /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/run-base/sphere-3.operator
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+       11.14 real        10.58 user         0.54 sys
+          3189702656  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=3116112 exit=0
+scratch/logs/timing-build-missing-module.log.time
+label=base-timing-build estimated_peak_GiB=0.6 loaded_host=yes
+command=zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/link-timing.zsh /Users/horay/ptmp/GRASS.wt/il_block_lu_impl /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/base_src /Users/horay/ptmp/GRASS.wt/il_block_lu_impl/scratch/driver/base/timing
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Swapouts:                                     210580.
+        2.31 real         2.16 user         0.12 sys
+           212434944  maximum resident set size
+                   0  swaps
+sampled_tree_peak_kib=210496 exit=1
