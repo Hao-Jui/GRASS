@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: "proceed to next optimisation in parallel"): Taylor-2 certification and the trial-truncation estimate (Codex sol xhigh)
+
+- Brief `~/.celephais/briefs/brief_il_taylor_cert_sol_20261122.md`; worktree `GRASS.wt/il_taylor_cert` at 621f12c;
+  runs beside the window-flag diagnosis (`GRASS.wt/il_mixed_skip`, scratch only), builds serialized by the suite lock.
+- Part A: second certification call replaced by the acceptance test on T2 = S + dl S' + dl^2 S''/2 when the step
+  is within 1e-6 |omega| and 1e-3 of the pole distance; one rule for every caller that has the derivatives;
+  seeded-root final evaluation not in scope. Part B: shift of the (6,1) sub-pencil root printed per root in the
+  "Non-radial modes" block; block pins re-pinned in the same commit.
+- Displacement gate uses the bar learned today: root gap within the sum of the two certification estimates;
+  incomplete-window count reported, not barred, until the diagnosis reports.
+
 ## 2026-11-22 — LANDED (owner: "land for both callers"): mixed-derivative products skipped where the coefficient vanishes; window-flag diagnosis funded
 
 - Squash of `GRASS.wt/il_mixed_skip` 0944e2f; record `records/qnm/il_mixed_skip.md`, evidence dir 328 kB. dev had
