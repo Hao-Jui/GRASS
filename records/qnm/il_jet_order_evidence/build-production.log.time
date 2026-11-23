@@ -1,0 +1,27 @@
+label=il-jet-production-build estimated_peak_GiB=2.0 loaded_host=yes
+command=zsh records/qnm/il_jet_order_evidence/build.zsh /Users/horay/ptmp/GRASS.wt/il_jet_order /tmp/grass-il-jets.wgnGE61j production
+vm.swapusage: total = 3072.00M  used = 2717.00M  free = 355.00M  (encrypted)
+Pageins:                                   265716954.
+Pageouts:                                     147866.
+Swapins:                                       44102.
+Swapouts:                                     233160.
+records/qnm/il_jet_order_evidence/build.zsh:34: command not found: ze,0x4000000
+       37.86 real        47.66 user        12.44 sys
+           535986176  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1231686  page reclaims
+               23792  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 244  signals received
+                1646  voluntary context switches
+               23680  involuntary context switches
+            49201485  instructions retired
+            26534458  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=555152 exit=127

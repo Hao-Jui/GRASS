@@ -1,5 +1,13 @@
 # Development handoff
 
+## 2026-11-23 — IL item 4 (order-K pencil jets): F4 PASSED, but higher-order samples give no survey gain; closed, nothing implemented
+- Lane `il_jet_order` (scratch only, 61a6fd2), record `records/qnm/il_jet_order.md` + evidence (204 kB). Scratch reproduces production jets of order 0-2 within 1.81e-16.
+- [M] F4 (`records/qnm/qnm_algorithm_research.md:376`): order-4 Taylor from 1e-3 off a root, N1 sphere and MPA1 0.88 m=+2: pencil error <= 3.76e-15, relative root error <= 2.57e-14 (bar 1e-10). Passed.
+- [M] Distance at which the order-K Taylor of S reaches 1e-9, mid-band (omega 5.9): K=2 0.0056-0.0066, K=4 0.060-0.082, K=6 0.16-0.19; at omega 0.3 K=6 only 0.016 (N1) / 0.042 (MPA1). The radius is far below the closure-pole distance (5.9 mid-band): it is not set by the node poles. Interpretation (not checked): singularities of S from the eliminated metric solve lie within O(1) of the real axis.
+- [P] A local Taylor cover would need 56 (N1) / 51 (MPA1) samples against 9 / 17 now. Global Hermite fits already reach beyond local Taylor range; no evidence that higher multiplicity cuts samples. Reopen only on evidence of a global fit meeting the held-out and completeness checks at fewer samples.
+- Side answer (architecture review question): the Taylor-2 guard's quadrature-only pole scan gave the true nearest active pole (grid, quadrature, surface) at both roots and both predictors. Two roots, not a proof.
+- Noted, not mine: uncommitted edit in the main tree `src/core/miscellaneous_mod.f90` (5 lines) from another session; left untouched.
+
 ## 2026-11-23 — IL survey factorization census (lane `il_survey_calls` 75f2e38, report only so far): floor 0 LU now, condition estimate kept, m=+2 extra samples from one marginal fit
 - [M] 401x8, MDIV 41, 1 thread, one instrumented Release build, base 72a9020 (record `records/qnm/il_survey_calls.md` in the lane tree). LU (initial samples / fit-gap samples / model candidates / corrections / floor), survey s: N1 sphere 9/0/11/0/0 = 20, 27.97 s; MPA1 0.88 m=+2 9/8/10/0/0 = 27, 39.38 s; m=-2 9/0/8/1/0 = 18, 20.56 s; SLy_SRq 9/0/7/0/0 = 16, 21.78 s; displacement N1 0.80 49 LU, 76.19 s (peak 2.98 GiB). Root counts and classes as archived; N1, SLy, displacement root rows bitwise.
 - Floor: the 5 archived floor LUs (MPA1 m=-2, landing run) do not recur on this base; the archived sequence was still contracting (ratio ~0.019) when the 3-check budget ended. Stencil retained (checked data cannot bound rounding scatter). Cause of the difference between the two executions not isolated.

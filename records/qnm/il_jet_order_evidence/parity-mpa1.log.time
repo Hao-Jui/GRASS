@@ -1,0 +1,26 @@
+label=il-jet-parity-mpa1 estimated_peak_GiB=2.0 loaded_host=yes
+command=/tmp/grass-il-jets.wgnGE61j/il_jet_order /Users/horay/ptmp/GRASS.wt/il_jet_order/records/qnm/il_jet_order_evidence/mpa1.nml parity
+vm.swapusage: total = 3072.00M  used = 2717.00M  free = 355.00M  (encrypted)
+Pageins:                                   266182114.
+Pageouts:                                     148375.
+Swapins:                                       44102.
+Swapouts:                                     233160.
+        7.77 real         7.32 user         0.44 sys
+           762429440  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              106888  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  16  voluntary context switches
+                 369  involuntary context switches
+        146722549366  instructions retired
+         29855633674  cycles elapsed
+           745849888  peak memory footprint
+sampled_tree_peak_kib=590464 exit=0

@@ -1,0 +1,216 @@
+MD5 (/tmp/grass-il-jets.6JKbS88w/eos/neutral_N1_K100.dat) = 672a8a1fbbd060f0ac746c7d63fa1c2d
+MD5 (/tmp/grass-il-jets.6JKbS88w/eos/MPA1_SR.dat) = 3f4045ae10275f3d3e6e3c17954d6672
+-- The Fortran compiler identification is GNU 15.2.0
+-- Checking whether Fortran compiler has -isysroot
+-- Checking whether Fortran compiler has -isysroot - yes
+-- Checking whether Fortran compiler supports OSX deployment target flag
+-- Checking whether Fortran compiler supports OSX deployment target flag - yes
+-- Detecting Fortran compiler ABI info
+-- Detecting Fortran compiler ABI info - done
+-- Check for working Fortran compiler: /opt/homebrew/bin/gfortran - skipped
+-- Looking for Fortran dgemm
+-- Looking for Fortran dgemm - found
+-- Found BLAS: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Accelerate.framework
+-- Looking for Fortran cheev
+-- Looking for Fortran cheev - found
+-- Found LAPACK: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Accelerate.framework;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Accelerate.framework
+-- Found PkgConfig: /opt/homebrew/bin/pkg-config (found version "2.5.1")
+-- Checking for module 'fftw3'
+--   Found fftw3, version 3.3.10
+-- Configuring done (1.5s)
+-- Generating done (0.1s)
+-- Build files have been written to: /tmp/grass-il-jets.6JKbS88w/build
+[1/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/core/constraint_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[2/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/core/analysis_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[3/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/core/grid_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[4/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/core/eos_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[5/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/core/ope_eq_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[6/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/core/miscellaneous_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[7/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/core/precision_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[8/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/core/regrid_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[9/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/core/restart_format_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[10/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/core/set_disk.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[11/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/core/shoot_solver_1d_hc_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[12/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/core/shoot_solver_1d_r_ratio_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[13/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/core/shoot_solver_2d_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[14/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/core/sphere_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[15/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/tool/ad_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[16/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/core/starting_model_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[17/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/tool/brent_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[18/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/tool/cheb_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[19/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/tool/donutization_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[20/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/tool/exporter_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[21/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/tool/lapack_interfaces_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[22/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/tool/nag_compat_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[23/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/tool/spectral_hub_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[24/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/tool/spline_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[25/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/theory/gh_moments_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[26/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/tool/toolkit_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[27/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/theory/relaxation_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[28/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/theory/rotation_solver_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[29/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/theory/spin_derivatives_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[30/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/theory/rotational_law_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[31/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/theory/spin_relaxation_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[32/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/theory/spin_integration_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[33/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/theory/spin_updates_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[34/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/theory/spin_workspace_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[35/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/bh_toroid/core_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[36/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/bh_toroid/solver_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[37/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/bh_toroid/updates_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[38/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/utilities/MRcurve_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[39/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/utilities/scalar_burning_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[40/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/utilities/constantJ_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[41/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/neutral/neutral_result_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[42/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/utilities/shoot_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[43/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/perturbation/trial_functions_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[44/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/perturbation/perturbation_grid_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[45/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/neutral/nonaxisymmetric/energy_projection_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[46/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/perturbation/f_mode_continuation_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[47/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/neutral/axisymmetric/axisymmetric_fluid_rows_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[48/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/perturbation/stationary_metric_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[49/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[50/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/neutral/axisymmetric/radial_neutral_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[51/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/neutral/neutral_constraint_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[52/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/neutral/axisymmetric/axisymmetric_neutral_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[53/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/qnm/qnm_metric_rows_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[54/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/qnm/qnm_tensor_grid_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[55/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/qnm/qnm_survey_route_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[56/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/qnm/qnm_mode_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[57/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/qnm/potential/potential_closure_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[58/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/qnm/potential/potential_qnm_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[59/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/qnm/quasiradial/dirac_qnm_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[60/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/qnm/quasiradial/displacement_qnm_mod.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[61/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/src/export_paths.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[62/126] Building Fortran preprocessed CMakeFiles/grass_lib.dir/para_panel.f90-pp.f90
+f951: Warning: command-line option '-F/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks' is valid for C/C++/ObjC/ObjC++ but not for Fortran
+[63/126] Generating Fortran dyndep file CMakeFiles/grass_lib.dir/Fortran.dd
+[64/126] Building Fortran object CMakeFiles/grass_lib.dir/src/core/precision_mod.f90.o
+[65/126] Building Fortran object CMakeFiles/grass_lib.dir/src/tool/lapack_interfaces_mod.f90.o
+[66/126] Building Fortran object CMakeFiles/grass_lib.dir/src/core/restart_format_mod.f90.o
+[67/126] Building Fortran object CMakeFiles/grass_lib.dir/src/tool/ad_mod.f90.o
+[68/126] Building Fortran object CMakeFiles/grass_lib.dir/src/tool/brent_mod.f90.o
+[69/126] Building Fortran object CMakeFiles/grass_lib.dir/src/tool/cheb_mod.f90.o
+[70/126] Building Fortran object CMakeFiles/grass_lib.dir/src/tool/nag_compat_mod.f90.o
+[71/126] Building Fortran object CMakeFiles/grass_lib.dir/src/tool/spectral_hub_mod.f90.o
+[72/126] Building Fortran object CMakeFiles/grass_lib.dir/src/tool/spline_mod.f90.o
+[73/126] Building Fortran object CMakeFiles/grass_lib.dir/src/bh_toroid/core_mod.f90.o
+[74/126] Building Fortran object CMakeFiles/grass_lib.dir/para_panel.f90.o
+[75/126] Building Fortran object CMakeFiles/grass_lib.dir/src/bh_toroid/updates_mod.f90.o
+[76/126] Building Fortran object CMakeFiles/grass_lib.dir/src/core/eos_mod.f90.o
+[77/126] Building Fortran object CMakeFiles/grass_lib.dir/src/core/ope_eq_mod.f90.o
+[78/126] Building Fortran object CMakeFiles/grass_lib.dir/src/tool/donutization_mod.f90.o
+[79/126] Building Fortran object CMakeFiles/grass_lib.dir/src/tool/exporter_mod.f90.o
+[80/126] Building Fortran object CMakeFiles/grass_lib.dir/src/theory/gh_moments_mod.f90.o
+[81/126] Building Fortran object CMakeFiles/grass_lib.dir/src/tool/toolkit_mod.f90.o
+[82/126] Building Fortran object CMakeFiles/grass_lib.dir/src/core/grid_mod.f90.o
+[83/126] Building Fortran object CMakeFiles/grass_lib.dir/src/theory/relaxation_mod.f90.o
+[84/126] Building Fortran object CMakeFiles/grass_lib.dir/src/core/set_disk.f90.o
+[85/126] Building Fortran object CMakeFiles/grass_lib.dir/src/core/regrid_mod.f90.o
+[86/126] Building Fortran object CMakeFiles/grass_lib.dir/src/theory/rotational_law_mod.f90.o
+[87/126] Building Fortran object CMakeFiles/grass_lib.dir/src/core/sphere_mod.f90.o
+[88/126] Building Fortran object CMakeFiles/grass_lib.dir/src/theory/spin_derivatives_mod.f90.o
+[89/126] Building Fortran object CMakeFiles/grass_lib.dir/src/theory/spin_updates_mod.f90.o
+[90/126] Building Fortran object CMakeFiles/grass_lib.dir/src/core/constraint_mod.f90.o
+[91/126] Building Fortran object CMakeFiles/grass_lib.dir/src/bh_toroid/solver_mod.f90.o
+[92/126] Building Fortran object CMakeFiles/grass_lib.dir/src/neutral/neutral_result_mod.f90.o
+[93/126] Building Fortran object CMakeFiles/grass_lib.dir/src/theory/spin_workspace_mod.f90.o
+[94/126] Building Fortran object CMakeFiles/grass_lib.dir/src/theory/spin_relaxation_mod.f90.o
+[95/126] Building Fortran object CMakeFiles/grass_lib.dir/src/perturbation/trial_functions_mod.f90.o
+[96/126] Building Fortran object CMakeFiles/grass_lib.dir/src/neutral/nonaxisymmetric/energy_projection_mod.f90.o
+[97/126] Building Fortran object CMakeFiles/grass_lib.dir/src/perturbation/perturbation_grid_mod.f90.o
+[98/126] Building Fortran object CMakeFiles/grass_lib.dir/src/perturbation/f_mode_continuation_mod.f90.o
+[99/126] Building Fortran object CMakeFiles/grass_lib.dir/src/perturbation/stationary_metric_mod.f90.o
+[100/126] Building Fortran object CMakeFiles/grass_lib.dir/src/qnm/qnm_mode_mod.f90.o
+[101/126] Building Fortran object CMakeFiles/grass_lib.dir/src/neutral/axisymmetric/axisymmetric_fluid_rows_mod.f90.o
+[102/126] Building Fortran object CMakeFiles/grass_lib.dir/src/qnm/qnm_metric_rows_mod.f90.o
+[103/126] Building Fortran object CMakeFiles/grass_lib.dir/src/neutral/nonaxisymmetric/stationary_f_mode_mod.f90.o
+[104/126] Building Fortran object CMakeFiles/grass_lib.dir/src/qnm/qnm_survey_route_mod.f90.o
+[105/126] Building Fortran object CMakeFiles/grass_lib.dir/src/qnm/potential/potential_closure_mod.f90.o
+[106/126] Building Fortran object CMakeFiles/grass_lib.dir/src/export_paths.f90.o
+[107/126] Building Fortran object CMakeFiles/grass_lib.dir/src/theory/spin_integration_mod.f90.o
+[108/126] Building Fortran object CMakeFiles/grass_lib.dir/src/qnm/qnm_tensor_grid_mod.f90.o
+[109/126] Building Fortran object CMakeFiles/grass_lib.dir/src/qnm/quasiradial/displacement_qnm_mod.f90.o
+[110/126] Building Fortran object CMakeFiles/grass_lib.dir/src/qnm/quasiradial/dirac_qnm_mod.f90.o
+[111/126] Building Fortran object CMakeFiles/grass_lib.dir/src/qnm/potential/potential_qnm_mod.f90.o
+[112/126] Building Fortran object CMakeFiles/grass_lib.dir/src/core/miscellaneous_mod.f90.o
+[113/126] Building Fortran object CMakeFiles/grass_lib.dir/src/core/analysis_mod.f90.o
+[114/126] Building Fortran object CMakeFiles/grass_lib.dir/src/theory/rotation_solver_mod.f90.o
+[115/126] Building Fortran object CMakeFiles/grass_lib.dir/src/utilities/scalar_burning_mod.f90.o
+[116/126] Building Fortran object CMakeFiles/grass_lib.dir/src/core/shoot_solver_1d_hc_mod.f90.o
+[117/126] Building Fortran object CMakeFiles/grass_lib.dir/src/core/starting_model_mod.f90.o
+[118/126] Building Fortran object CMakeFiles/grass_lib.dir/src/core/shoot_solver_1d_r_ratio_mod.f90.o
+[119/126] Building Fortran object CMakeFiles/grass_lib.dir/src/utilities/MRcurve_mod.f90.o
+[120/126] Building Fortran object CMakeFiles/grass_lib.dir/src/neutral/axisymmetric/radial_neutral_mod.f90.o
+[121/126] Building Fortran object CMakeFiles/grass_lib.dir/src/neutral/axisymmetric/axisymmetric_neutral_mod.f90.o
+[122/126] Building Fortran object CMakeFiles/grass_lib.dir/src/neutral/neutral_constraint_mod.f90.o
+[123/126] Building Fortran object CMakeFiles/grass_lib.dir/src/core/shoot_solver_2d_mod.f90.o
+[124/126] Building Fortran object CMakeFiles/grass_lib.dir/src/utilities/shoot_mod.f90.o
+[125/126] Building Fortran object CMakeFiles/grass_lib.dir/src/utilities/constantJ_mod.f90.o
+[126/126] Linking Fortran static library /tmp/grass-il-jets.6JKbS88w/bin/libgrass.a
+ranlib: warning: 'libgrass.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass.a(export_paths.f90.o)' has no symbols

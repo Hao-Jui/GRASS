@@ -1,0 +1,224 @@
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+  
+ # EOS: MPA1_SR                                                                                                                         
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+  
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       15.15000       11.97676        2.00289        0.05581
+    |         2       15.28484       12.05254        2.00416        0.06074
+    |         3        8.84564       12.05254        2.00416        0.06074
+Error:    1.620949E-01     Iterations:     8     Elapsed Time [s]:    0.037
+Error:    1.303745E-02     Iterations:    17     Elapsed Time [s]:    0.031
+Error:    3.117843E-04     Iterations:    12     Elapsed Time [s]:    0.026
+Error:    4.861270E-06     Iterations:    12     Elapsed Time [s]:    0.026
+  
+ Off-loading data ...   took     0.000617 [s]
+  
+converged rho0, ee:   4.675244808E+38   8.662242905E-01
+  ====================================
+               Converged              
+     Central rho =   7.830701240E+14  g/cm^3   5.815012561E-04
+  Central energy =   8.662242905E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.033878131  Hz
+        ADM Mass =       1.763096273 M_o
+   Baryonic Mass =       2.000009280 M_o ( binding =  -2.369130072E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721872858
+             T/W =       0.000000000
+         Coord R =       9.230816858  km
+         Areal R =      12.017528914  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =   5.447159709E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =   3.117791512E-06
+    GH M2 spread =   1.149887847E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.559313467E-08
+     GH asym M/M =   9.999227976E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.500022571E-01
+       GH B2/M^4 =  -2.837643215E-17
+     GH nu20/M^3 =  -4.832428379E-15
+     GH nu40/M^5 =  -2.681227720E-10
+  GH omega30/M^4 =   0.000000000E+00
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+  
+ In code unit:
+   h_c   2.846357467E-01   r_e   2.515446794E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+Error:    2.031623E-02     Iterations:    27     Elapsed Time [s]:    0.057
+Error:    2.266965E-04     Iterations:    12     Elapsed Time [s]:    0.027
+Error:    5.652906E-06     Iterations:    11     Elapsed Time [s]:    0.026
+  
+ Off-loading data ...   took     0.000604 [s]
+  
+converged rho0, ee:   4.611820811E+38   8.521586576E-01
+  ====================================
+               Converged              
+     Central rho =   7.724470575E+14  g/cm^3   5.736126566E-04
+  Central energy =   8.521586576E+14    g/cm^3
+     Axial ratio =   9.600000000E-01
+   Central Omega =     417.673645349  Hz
+   Equator Omega =     417.673645349  Hz
+    Kepler Omega =    1786.621092684  Hz
+        ADM Mass =       1.767429523 M_o
+   Baryonic Mass =       1.999989225 M_o ( binding =  -2.325597013E-01 )
+   Ang. Momentum =       0.668512380   ( chi = 0.2140 )
+     Slow rot. I =       9.188554716
+             T/W =       0.012534445
+         Coord R =       9.405559122  km
+         Areal R =      12.217411677  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -1.692739313E-01
+       GH S3/M^4 =  -6.768555109E-02
+       GH M4/M^5 =   6.302141966E-02
+    GH M2 spread =   5.695025473E-06
+    GH S3 spread =   4.548334187E-06
+    GH M4 spread =   4.242671583E-06
+     GH asym M/M =   9.999994897E-01
+   GH asym J/M^2 =   2.140185329E-01
+       GH B0/M^2 =  -2.445696811E-01
+       GH B2/M^4 =   2.034390280E-02
+     GH nu20/M^3 =   1.620338499E-01
+     GH nu40/M^5 =  -5.908116222E-02
+  GH omega30/M^4 =  -4.326428586E-02
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+  
+ In code unit:
+   h_c   2.767837388E-01   r_e   2.563064992E-01   Fmax   0.000000000E+00   Omega_e   8.233431106E-02
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+Error:    2.208184E-02     Iterations:    25     Elapsed Time [s]:    0.056
+Error:    3.560905E-04     Iterations:    12     Elapsed Time [s]:    0.027
+Error:    3.844324E-06     Iterations:    12     Elapsed Time [s]:    0.027
+  
+ Off-loading data ...   took     0.000588 [s]
+  
+converged rho0, ee:   4.545262025E+38   8.375155734E-01
+  ====================================
+               Converged              
+     Central rho =   7.612989359E+14  g/cm^3   5.653341558E-04
+  Central energy =   8.375155734E+14    g/cm^3
+     Axial ratio =   9.200000000E-01
+   Central Omega =     583.422346058  Hz
+   Equator Omega =     583.422346058  Hz
+    Kepler Omega =    1745.471596215  Hz
+        ADM Mass =       1.772004799 M_o
+   Baryonic Mass =       1.999992710 M_o ( binding =  -2.279879106E-01 )
+   Ang. Momentum =       0.962995295   ( chi = 0.3067 )
+     Slow rot. I =       9.707954100
+             T/W =       0.025417896
+         Coord R =       9.597756966  km
+         Areal R =      12.434935306  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -3.443700980E-01
+       GH S3/M^4 =  -1.977131521E-01
+       GH M4/M^5 =   2.633998474E-01
+    GH M2 spread =   1.024691287E-05
+    GH S3 spread =   1.239894931E-05
+    GH M4 spread =   1.455595770E-05
+     GH asym M/M =   1.000000980E+00
+   GH asym J/M^2 =   3.067063867E-01
+       GH B0/M^2 =  -2.388830968E-01
+       GH B2/M^4 =   4.030239387E-02
+     GH nu20/M^3 =   3.295468923E-01
+     GH nu40/M^5 =  -2.469556506E-01
+  GH omega30/M^4 =  -1.263531272E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+  
+ In code unit:
+   h_c   2.686180710E-01   r_e   2.615439929E-01   Fmax   0.000000000E+00   Omega_e   1.173578037E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+Error:    2.400308E-02     Iterations:    25     Elapsed Time [s]:    0.055
+Error:    2.974606E-04     Iterations:    13     Elapsed Time [s]:    0.028
+Error:    8.548928E-08     Iterations:    11     Elapsed Time [s]:    0.027
+  
+ Off-loading data ...   took     0.000575 [s]
+  
+converged rho0, ee:   4.475552104E+38   8.223062478E-01
+  ====================================
+               Converged              
+     Central rho =   7.496230219E+14  g/cm^3   5.566637207E-04
+  Central energy =   8.223062478E+14    g/cm^3
+     Axial ratio =   8.800000000E-01
+   Central Omega =     704.726258360  Hz
+   Equator Omega =     704.726258360  Hz
+    Kepler Omega =    1705.365378578  Hz
+        ADM Mass =       1.776774770 M_o
+   Baryonic Mass =       2.000000685 M_o ( binding =  -2.232259144E-01 )
+   Ang. Momentum =       1.201700066   ( chi = 0.3807 )
+     Slow rot. I =      10.289761656
+             T/W =       0.038641659
+         Coord R =       9.809771275  km
+         Areal R =      12.672515372  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -5.261049038E-01
+       GH S3/M^4 =  -3.756587112E-01
+       GH M4/M^5 =   6.154914191E-01
+    GH M2 spread =   1.478821658E-05
+    GH S3 spread =   2.268208923E-05
+    GH M4 spread =   3.118749133E-05
+     GH asym M/M =   1.000003502E+00
+   GH asym J/M^2 =   3.806813781E-01
+       GH B0/M^2 =  -2.329448980E-01
+       GH B2/M^4 =   5.985598659E-02
+     GH nu20/M^3 =   5.033623536E-01
+     GH nu40/M^5 =  -5.768987853E-01
+  GH omega30/M^4 =  -2.400499788E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+  
+ In code unit:
+   h_c   2.601525293E-01   r_e   2.673214958E-01   Fmax   0.000000000E+00   Omega_e   1.448900294E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+INPUT f4 MPA1_SR  401   41    8    8    1    2  0.8800   5.420066295689895E-01   2.673215022551453E-01   2.000000868359883E+00
+SETUP trials, pole count, hull, clearance      18       3  -1.940052171386054E+00  -2.279743468899041E-01  -1.954959355302448E+00  -2.130671629735105E-01
+F4_REFERENCE seed, root, relative last step, status, iterations   5.271693566806422E-01   4.420379642894710E-06   5.271692979515795E-01   4.420376176184190E-06   6.550841026311356E-14     0     2
+F4_FRESH small eigenvalue, isolation, normwise null residual   1.869038847777280E-13   1.252637124563292E-13   1.244478570474065E+14   9.278101751124301E-17
+POLE ROOT grid   5.271692979515795E-01   4.420376176184190E-06  -2.300565313861734E-01   7.572258293506551E-01
+POLE ROOT quadrature   5.271692979515795E-01   4.420376176184190E-06  -2.279743468899041E-01   7.551436448544214E-01
+POLE ROOT surface   5.271692979515795E-01   4.420376176184190E-06  -2.280371003206525E-01   7.552063982851687E-01
+POLE ROOT guard   5.271692979515795E-01   4.420376176184190E-06  -2.279743468899041E-01   7.551436448544214E-01
+POLE PREDICTOR grid   5.281692979515795E-01   4.420376176184190E-06  -2.300565313861734E-01   7.582258293506381E-01
+POLE PREDICTOR quadrature   5.281692979515795E-01   4.420376176184190E-06  -2.279743468899041E-01   7.561436448544043E-01
+POLE PREDICTOR surface   5.281692979515795E-01   4.420376176184190E-06  -2.280371003206525E-01   7.562063982851516E-01
+POLE PREDICTOR guard   5.281692979515795E-01   4.420376176184190E-06  -2.279743468899041E-01   7.561436448544043E-01
+F4_MODEL root, small eigenvalue, relative last step, status, iterations   5.271692979515681E-01   4.420376168893151E-06   9.875969157057627E-13   1.067785632580814E-13   1.560528027190848E-14     0     3
+F4_ERRORS offset, order-2 pencil, order-4 pencil, root, bar, scratch LU   1.000000000000001E-03   6.000269546872005E-10   1.468644116631236E-15   2.572590130897480E-14   1.000000000000000E-10     1
+F4 PASS

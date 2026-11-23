@@ -1,0 +1,26 @@
+label=il-jet-production-build-check estimated_peak_GiB=0.3 loaded_host=yes
+command=cmake --build /tmp/grass-il-jets.wgnGE61j/build --parallel 2 --target grass_lib
+vm.swapusage: total = 3072.00M  used = 2717.00M  free = 355.00M  (encrypted)
+Pageins:                                   266088847.
+Pageouts:                                     147881.
+Swapins:                                       44102.
+Swapouts:                                     233160.
+        0.02 real         0.00 user         0.00 sys
+            10878976  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                1246  page reclaims
+                  36  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  70  voluntary context switches
+                  33  involuntary context switches
+            65862521  instructions retired
+            26032346  cycles elapsed
+             2671072  peak memory footprint
+sampled_tree_peak_kib=1792 exit=0

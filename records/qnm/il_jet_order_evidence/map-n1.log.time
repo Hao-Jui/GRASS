@@ -1,0 +1,26 @@
+label=il-jet-map-n1 estimated_peak_GiB=2.0 loaded_host=yes
+command=/tmp/grass-il-jets.wgnGE61j/il_jet_order /Users/horay/ptmp/GRASS.wt/il_jet_order/records/qnm/il_jet_order_evidence/n1.nml map
+vm.swapusage: total = 3072.00M  used = 2717.00M  free = 355.00M  (encrypted)
+Pageins:                                   266346482.
+Pageouts:                                     148731.
+Swapins:                                       44102.
+Swapouts:                                     233160.
+       23.86 real        21.08 user         2.69 sys
+          1018986496  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              431806  page reclaims
+                 115  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+                4681  involuntary context switches
+        465707034056  instructions retired
+         89711202753  cycles elapsed
+          1008731360  peak memory footprint
+sampled_tree_peak_kib=996256 exit=0

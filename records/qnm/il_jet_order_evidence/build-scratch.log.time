@@ -1,0 +1,26 @@
+label=il-jet-scratch-build estimated_peak_GiB=1.0 loaded_host=yes
+command=zsh records/qnm/il_jet_order_evidence/build.zsh /Users/horay/ptmp/GRASS.wt/il_jet_order /tmp/grass-il-jets.wgnGE61j scratch
+vm.swapusage: total = 3072.00M  used = 2717.00M  free = 355.00M  (encrypted)
+Pageins:                                   266091246.
+Pageouts:                                     147881.
+Swapins:                                       44102.
+Swapouts:                                     233160.
+       10.00 real         4.99 user         4.80 sys
+           244170752  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               41452  page reclaims
+                2576  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   8  signals received
+                  52  voluntary context switches
+               17212  involuntary context switches
+            28597785  instructions retired
+            14892344  cycles elapsed
+             1769832  peak memory footprint
+sampled_tree_peak_kib=226224 exit=0
