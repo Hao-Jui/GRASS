@@ -1,5 +1,41 @@
 # Development handoff
 
+## 2026-11-22 — Spurious Im on the Lorenz route: mechanism measured on four spherical radial modes; a constrained radial action is real on the same trials (astra, scratch only)
+
+- Record `records/qnm/qnm_lorenz_spurious_im.md` (lane's note); evidence `records/qnm/qnm_lorenz_spurious_im_evidence.tar.zst`
+  (81,841 B, md5 be997711104c35d880c56abad80650b0: drivers, logs, `scratch.patch`, nine Wolfram scripts and the
+  dispatcher's Wolfram logs; executables left out). Worktree `GRASS.wt/lorenz_im` (detached b2db74e), nothing
+  committed there, NO production change. 401 nodes, MDIV 41, eight rays, trials (8,0), N1 and SLy_SRq, F and H1.
+- [M] Baseline reproduced: N1 F / H1 Re and Im within 1.8e-14 of the archive. Im = -8.91323e-7, -5.23501e-5 (N1 F, H1),
+  -1.75168e-4, +1.14518e-4 (SLy_SRq F, H1). Dispatcher read these from `logs/{n1,sly}-probe.log`, `baseline-check.txt`.
+- [M] Mechanism: the reduced Lorenz solve never imposes the physical time-radial and radial-radial Einstein
+  constraints (c, b in the note); on the computed modes they fail, and their signed work on the weak Euler equation
+  reproduces all four Im within 0.69 / 0.15 / 0.10 / 0.22 % (`logs/grouped-*.log` GROUP_WORK, GROUP_SUM, read by the
+  dispatcher). At real omega the direct fluid block is real; all of Im sits in the metric feedback C A^-1 B.
+- [M] Excluded as sole cause: background (frozen 1601 donor leaves Im), pure gauge (fixed-areal mass of the response
+  is 1e-5 to 2e-3 against a 5e-12 pure-gauge control), angular leakage (non-monopole metric fraction <= 1.1e-13),
+  trial count (9 -> 12 radial columns: Im moves by < 10 %). Both the outer load and the interior phase carrier move
+  the pole: smooth interior rephasing with identical outer data flips N1 F to +1.76e-7; a real reflecting load gives
+  Im ~ 1e-9 or below for three modes but a genuine complex pair 5.2568 +/- 0.1227 i at the SLy H1 seed, so making
+  the entries real is not a remedy. No unique initiating row identified.
+- [M] Constrained radial action (Chandrasekhar form, symmetric K and N on the same donors and trials): Im <= 2e-15
+  for all four; Re within -62 / +36 / -50 / +13 ppm of OscillationTub (Lorenz Re is +148 / +593 ppm off on F). Controls:
+  unstable N1 (e_c 2.6165e15) gives omega = +/- 0.1535 i, H1 real; direct sum with the native l = 2 block keeps the
+  outgoing f root 1.6615157 + 8.2007e-4 i (residual 8e-17); wrong sign of Q misses all four frequencies.
+- [P] Nine identities (monopole charge, radial work, compression grouping, spatial / temporal gauge, radial kinetic,
+  phase profile, phase split, Schur flux) replayed by the dispatcher under the watchdog: all gaps 0, wrong variants
+  nonzero, peak 181 MB. Scripts are in the evidence bundle, not yet collapsed into `wolfram/egal_*.wl`; their content
+  was not audited line by line.
+- Scope limit: Omega = 0 only. Production already uses the Dirac route there, which is real, so the spherical
+  correction alone changes no production number. The rotating extension (constrained low block + gyroscopic terms +
+  delta M = delta J = 0 + source / return pair from one discrete work form + dissipation only on spin-two
+  amplitudes) is a DESIGN, unbuilt and unmeasured.
+- Lane's proposed next falsifiers (unfunded; owner's call): (1) forced constrained low-sector prototype on the
+  401 sphere: zero charge and pure-gauge work at the solve floor, physical residual at truncation level, lapse-anchor
+  rank control (1-3 min runs after assembly); (2) on the candidate coupled operator, three N1 spins: amplitude slope
+  2, power slope 4, work = luminosity, incoming reverses the sign; then one full band timing against 60 s.
+- Costs: 31 s per baseline job, 0.5-32 s per probe, peak RSS 2.13 GiB.
+
 ## 2026-11-22 — LANDED: trial-truncation shift printed per root in "Non-radial modes"; Taylor-2 certification HELD at a damping bar (SLy)
 
 - Lane `GRASS.wt/il_taylor_cert` (Codex sol xhigh, base 621f12c; worktree kept: the Taylor candidate is its
