@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-23 — Owner ruling: Im is read off the pole; flux / energy-balance Im is not the deliverable
+
+- Owner: "I want to keep reading Im off the pole." The dispatcher's proposal of 2026-11-23 (measure the rotating F
+  mode's spin-two flux on the existing solver and report Im = P / (2E)) is WITHDRAWN as a route; a flux readout may
+  serve only as an independent check of a repaired pole.
+- Consequences on record: (1) the operator must be repaired so that its pole is right; the held Lorenz-repair
+  steps 2-3 (45-70 h, spherical) or an equivalent is the only kind of route left. (2) With a pole-read Im in Lorenz
+  gauge, the background's own share of the pole (2.5e-7 N1, 1.8e-6 SLy_SRq in omega at 401, 4x per doubling,
+  `records/qnm/background_error_split.md:29-34`) is the next floor after the perturbation side is fixed.
+- Untested discriminator on the pole path, cheap: the IL (potential) closure at m = 0 on a spherical star. IL and the
+  m = 0 displacement route share the metric rows and exterior and differ only in the fluid closure; IL refuses m = 0
+  only because its scalar trials are not built (`trial_functions_mod.f90:38`, status "deferred") and its admission
+  rule needs omega^2 > kappa^2. Im of the radial F pole at rounding -> the spurious Im belongs to the displacement
+  closure and IL is the m = 0 route; Im ~ -9e-7 again -> the shared metric side must be repaired. Not funded.
+- The steps 2-3 lane stays HELD; no ACCEPTED was sent.
+
 ## 2026-11-23 — LANDED (owner): the m = 0 mode block prints as "Axisymmetric modes" (b7d8c96)
 
 - `src/core/miscellaneous_mod.f90:231` header string and `README.md:159`; the owner confirmed "Axisymmetric" (the
