@@ -1,5 +1,39 @@
 # Development handoff
 
+## 2026-11-23 — Centre Green stage A: centre defect gone and spherical M, R errors 1.7-3600x smaller, but every equilibrium CI row stops in the surface-root search; NOT landed, lane stopped
+
+- Lane `GRASS.wt/centre_green` at 528b3be (code ba68265, base 9b9d13d): uniform product panels + one-sided panels at
+  the surface + shared locator + `tests/unit/test_green_surface_panels.f90` (14/14). Record copied to
+  `records/core/centre_green.md`. Stage B not built (branch rule). MDIV 41, one thread.
+- [M] G0 PASS: base build 9/9 equilibrium rows, SLy_SRq 401 M reproduced to 13 digits (dispatcher read
+  `build-test/logs/base-eq-rows.log`).
+- [M] G4 magnitudes PASS, all 12. Relative error vs OscillationTub, native -> new, at 101 / 201 / 401:
+  N1 M -2.43e-4 / -5.98e-5 / -1.48e-5 -> -8.12e-7 / -2.55e-7 / -4.05e-9; N1 R -3.34e-4 / -8.36e-5 / -2.09e-5 ->
+  +4.67e-7 / +4.58e-8 / +9.14e-9; SLy_SRq M +1.06e-3 / +3.10e-4 / +2.32e-5 -> +4.93e-4 / +1.78e-4 / +9.60e-6; SLy_SRq R
+  -2.80e-4 / -7.04e-5 / -1.71e-5 -> -1.88e-5 / -4.80e-7 / +6.93e-7. Order MISS: SLy_SRq M 101 -> 201 is 1.47 (native
+  1.77); N1 M 1.67 exempt as floor-limited, marginally. Straddling variant (attempt 2) is worse than native in N1 M
+  sign and R, so the surface panels are what repair the globals (G6 SLy pass, N1 miss by the registered inequality).
+- [M] G1 MISS on gama only: rho, alpha centre slopes fall at order 2.6-4.2 (native 1.0); gama rises at 801 to
+  1.52e-10 / 3.36e-10 (floor 1e-10). Registered observation: one more map application changes it by 26 % / 103 % with
+  map residual 3e-14 to 3e-13, i.e. arithmetic floor.
+- [M] G2: central Lambda_2 relative error at 401 2.1e-7 (N1), 2.7e-7 (SLy_SRq) against native 1.85, 2.17; MISS on one
+  order (SLy_SRq 401 -> 801 is 1.54).
+- [M] G3 (a), (b) PASS: centre Lorenz peak 3.25e-3 -> 7.5e-5 at 801, global order 2.25; (c) MISS: surface band 1.41x
+  native and shoulder 1.44x at 801.
+- [M] G5 MISS: rotating N1 axis 0.80 at 65 / 101 / 401 converge, but audit N1 at 1601 and all 8 CI equilibrium rows
+  stop with `brent_core: failed to bracket root`; full suite 56 / 77 (11 bracket stops, 10 moved results, e.g. Dirac
+  F at 401 -1.85e-4 N1, -2.77e-4 SLy_SRq). Dispatcher counted 10 "failed to bracket" lines in
+  `build-test/logs/new-full-suite.log`.
+- Lane's attribution: MPA1 rows, near-surface enthalpy fit coefficients 10-100x larger than base on rays where
+  the surface cuts a cell [M]; cause (cubic extrapolated across the cut cell misrepresents a depth^1.71 profile) NOT
+  tested. 1601 stops: the diagnostic bracket's first outer point is 8.5 spacings past the data on a degree-8 fit [M
+  new build only; native fit not printed]. SLy_SRq 1601: the lane's own locator fallback flips the surface between
+  nodes 801 / 802.
+- Verdict as registered: STOP, not landed. This was the third attempt on the defect. Open for the owner: drop, or
+  reopen with (i) the root search confined to the cut cell and (ii) stage B (EOS surface moments).
+- Not checked: constraint norms, own-scheme 1601 reference, the native fit at 1601; the dispatcher did not rerun
+  anything, only read logs and the record.
+
 ## 2026-11-23 — Dispatched architecture steps E1 + E3 + E5, then E2 + E4 (Codex sol xhigh, acceptance turn)
 - Worktree `GRASS.wt/qnm_arch_steps` at b78db87; brief `~/.celephais/briefs/brief_qnm_arch_steps_sol_20261122.md`; launcher `~/.celephais/lanes/qnm_arch_steps_launch.sh`. Two commits, each with its own byte bar; Part 2 failing does not hold Part 1.
 
