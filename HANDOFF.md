@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-23 — Owner ruling: stage 1b-i STOPPED; no 2-D build of any formulation before the exterior-first tests
+
+- Owner: "Stop 1b-i", after the retrospective. The Opus lane was stopped by the dispatcher; no process, no suite
+  lock left; `src/` in `GRASS.wt/lorenz_im` untouched. It had written two unbuilt, unmeasured scratch files
+  (`build-test/lorenz_im/stage1b/hyperdual.f90`, `wave_work.f90`) and two Wolfram identities that passed in replay
+  (`stage1b_tt_second_variation.wls`, `stage1b_tt_matter_det.wls`). No 1b-i bar was measured. 1b-ii was never funded.
+- Standing from here: no interior or 2-D work on the rotating constrained operator. The next admissible step on
+  any elliptic-gauge route is the exterior-first sequence of `records/qnm/qnm_im_retrospective.md` section 4
+  (exterior column count; closed 1-D f-mode eigenproblem with work = flux; non-conserved source response), or the
+  unexamined alternative of imposing the omitted constraints on the Lorenz route. Neither is funded.
+- Kept as evidence (scratch, outside dev): `GRASS.wt/lorenz_im` with the investigation, prototype, stage 1a and the
+  design notes; all its conclusions are in `records/qnm/` on dev.
+
 ## 2026-11-23 — Retrospective (owner request, read-only): the Stage I -> II pattern is real; three formulations stopped at the same exterior / gauge closure
 
 - Record `records/qnm/qnm_im_retrospective.md`. Nothing run.
