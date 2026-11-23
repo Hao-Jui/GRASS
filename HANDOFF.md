@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-22 — QNM architecture review (Opus, read-only): shared layers sound, two closure modules fused by history; small plan, nothing implemented
+- Record `records/qnm/qnm_architecture_review.md`, `_2.md`, `_3.md` (305 lines; base 776296d, before Taylor-2 landed as c584c10: its line numbers in `certify` and the IL/displacement callbacks are stale). No build, no run. No wrong computation found.
+- Verdict: geometry and delta-Ricci, reduced Lorenz rows, helicity node block and jet-map assembly, block LU, survey/model/certification each exist once. `potential_qnm_mod` and `displacement_qnm_mod` mix setup, lambda structure, production and reference evaluators, survey state, test drivers and output. The Schur pencil S = D + C chi A^-1 chi^-1 B is named nowhere and coded twice; the lambda representations differ genuinely (IL rational, m = 0 quadratic), the chi-derivative algebra, cache layout and admission differ by accident.
+- Essential steps: E1 move `helicity_field_jets`, `metric_jets_from_units`, `classify_qnm_root` (`qnm_mode_mod.f90:2581-2718` at the base) to `qnm_tensor_grid_mod`; E3 form-route admission from stored [u^t, kappa^2] (`potential_qnm_mod.f90:926-946`), removes one closure point per fluid node per evaluation, ~1 % of an evaluation [P]; E5 stage-map headers; E2 delete the unused `admitted` path of `measure_survey_floor` and the displacement stencil-LU cache (~45 lines); E4 one jet(0:2) per cache entry. Optional O1-O7 in the record; O4 is not bitwise.
+- Recommended against: merging the two Schur evaluators, splitting modules, restructuring `sampled_qnm_roots` (window flags flip under rounding-level changes).
+- All "byte-identical" labels are predictions. Checked by me: `measure_survey_floor` has one call site and it passes no `admitted` (rg on dev). Nothing else verified.
+- Open for the owner: n_mu = 8 and the 0.3 / 15 kHz band edges hard-coded (design constant or panel parameter); IL fluid set tests e+p > 0, cs^2 > 0, displacement does not (intent unknown). Taylor-2 pole distance scans quadrature-node poles only, not grid-node or surface-point poles (unchecked, expected immaterial).
+- Not funded. Reopening: owner picks steps.
+
 ## 2026-11-22 — LANDED (owner: "land it"): Taylor-2 pencil for the second certification call, both callers
 - Squash of `GRASS.wt/il_taylor_cert` 87d53ca (code e51c1a6 on 51cf2be); dev had no `src/` or `tests/` change since 51cf2be, so the lane's reach run stands: CTest 23/23, two sentinels bitwise. Full suite NOT run. Numbers in the entry "Taylor-2 certification re-based on 51cf2be" below.
 - Owner accepted the two SLy_SRq damping rows above their bar (Im error 6.161e-13 and 9.930e-13, bars 5.074e-13 and 2.000e-13; reference Im steps 3.5e-13 and 5.4e-13). Not resolved: whether the candidate is worse there; reopening observation = one extra-precision reference for Re omega 7.801005 and 10.325654.
