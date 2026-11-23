@@ -144,3 +144,70 @@ The suite lock protected every build and run, with one solver thread and a 10 Gi
 The loaded host's base IL peak was 859,389,952 B, and its completed displacement peak was 2,177,122,304 B.
 Logs cover the highest memory jobs and the terminated candidate displacement run.
 [Commands and resource measurements](il_taylor_cert_evidence/resources.log)
+
+## Follow-up. Reference, source remainder and interrupted gates
+
+SLy_SRq used the archived `621f12c` Release evaluator. The Newton loop follows `il_math_study_evidence/il_study.f90:150–159`
+with the seven recorded certification anchors as starts. It continued to the first non-decreasing exact-slope step,
+with the study's small-step exit omitted so stagnation is visible. All seven stopped in 3–8 evaluations.
+Re gaps use `|ω_ref|` and Im gaps are absolute. The last two steps are `|mu/mu_omega|/|ω|`.
+
+| Re ω_ref | Base Re gap | Base Im gap | Candidate Re gap | Candidate Im gap | Penultimate → last step |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 1.842366878 | 3.98e-15 | 4.70e-15 | 1.53e-14 | 5.63e-16 | 7.90e-15 → 1.51e-14 |
+| 2.876446569 | 1.54e-15 | 2.27e-15 | 1.54e-16 | 2.69e-15 | 1.54e-15 → 4.66e-15 |
+| 5.094968059 | 3.42e-14 | 3.37e-13 | 3.42e-14 | 1.45e-13 | 3.87e-14 → 4.11e-14 |
+| 7.157139789 | 3.72e-16 | 3.09e-15 | 1.99e-15 | 2.48e-15 | 4.42e-16 → 1.23e-15 |
+| 7.801004989 | 1.06e-14 | 6.56e-13 | 2.49e-14 | 1.82e-13 | 1.59e-14 → 3.97e-14 |
+| 9.986107621 | 7.12e-16 | 2.24e-14 | 3.38e-15 | 1.39e-14 | 1.56e-15 → 2.62e-15 |
+| 10.325653691 | 7.23e-15 | 6.99e-14 | 3.44e-16 | 3.37e-14 | 3.97e-15 → 1.26e-14 |
+
+The maximum candidate/base error ratio is **1.18 in Im**, meeting the registered cause 2 discriminator for damping.
+Re and complex-relative maxima are 5.33 and 3.53, between 2 and 10. Both builds exceed `1e-13` Im error on
+the two failed G2 rows, with the candidate closer at both. The comparison also covers the archived references
+for all 11 N1 roots and six MPA1 roots (three per sign) from the study. [Raw steps](il_taylor_cert_evidence/recheck-sly.log) ·
+[Root comparisons](il_taylor_cert_evidence/recheck-reference-comparison.log)
+
+At the returned candidate points, relative max-norm is `max |T−S_true| / max |S_true|` over entries.
+Distances to the nearest active pole are evaluated at the recorded anchor by the IL split callback.
+
+| Re ω | Absolute offset | Relative offset | Pole distance | T2 gap | T1 gap |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 5.094968059 | 2.235e-6 | 4.387e-7 | 5.094966 | 1.247e-14 | 2.004e-13 |
+| 7.157139789 | 3.517e-6 | 4.914e-7 | 7.157142 | 1.354e-14 | 2.646e-13 |
+| 7.801004989 | 1.289e-7 | 1.652e-8 | 7.801005 | 3.540e-14 | 3.534e-14 |
+
+**G3 passed by refusal.** The scratch T1 control injected one near-limit anchor at the MPA1 −2 hull root.
+Its tested step was `9.906e-7 |ω|` and `7.855e-5` of pole distance, inside both limits. The T1 acceptance
+test sent it back to a true evaluation. The eventual Im gap was `8.24e-15`. [Control](il_taylor_cert_evidence/recheck-g3.log)
+
+**G4 missed.** All 32 roots paired with the same classes, status 5 and the same two incomplete windows.
+At Re ω = 9.630859, class (4,6), the relative gap `1.1070e-10` exceeded the estimate sum `9.9603e-11` (1.111×). The Im gap was `2.7114e-10`.
+That root retained a true certificate. Three passes used 0.951, 0.982 and 0.99988 of their bars. Survey LUs fell `93 → 81`, wall `170.13 → 135.00 s`, before six pencil-probe LUs.
+At Re ω = 2.357737, 6.506072 and 5.225751 the three largest absolute Taylor offsets were `1.936e-7`, `1.274e-7`, `1.053e-7`.
+Their relative offsets were `8.213e-8`, `1.957e-8`, `2.015e-8`, with relative Frobenius pencil gaps `3.617e-14`, `1.585e-13`, `8.242e-13`.
+[G4 comparisons and flags](il_taylor_cert_evidence/recheck-g4.log) · [Commands and resources](il_taylor_cert_evidence/recheck-resources.log)
+Proposed ruling is to keep Part A held on the reference damping and displacement gaps. [Candidate patch, 69,293 B](il_taylor_cert_evidence/candidate-ab.patch)
+
+## Displacement Müller reference check
+
+N1 axis 0.80, (5,2) trial set. The four rows have the largest G4 gap/estimate-sum ratios.
+The Batch 1 G2 method uses `muller_qnm_root` (`src/qnm/qnm_mode_mod.f90:339–394`) on true projected eigenvalues
+from `evaluate_survey_trial`. Real seeds were centred on each rounded frequency. Steps are relative to |ω|.
+Root, status, flag and LU lines match the archives byte for byte. True-call counts include later
+recertification and exclude cache hits and reference solves. Base certificates were all true.
+
+| Re ω_ref | Complex relative base → cand. | Absolute Im base → cand. | Cert. estimate base → cand. | Cand. cert. | True calls base → cand. | Last two relative steps |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 9.630858784 | 9.424e-11 → 4.669e-11 | 1.571e-10 → 4.283e-10 | 6.138e-11 → 3.822e-11 | True | 3 → 3 | 2.762e-15 → 2.260e-15 |
+| 7.877566748 | 3.230e-12 → 3.159e-12 | 1.470e-11 → 2.026e-11 | 4.472e-12 → 5.446e-14 | T2 | 2 → 1 | 5.376e-23 → 5.376e-23 |
+| 6.506071579 | 9.872e-12 → 1.349e-11 | 5.167e-11 → 5.721e-11 | 4.175e-12 → 3.474e-13 | T2 | 2 → 1 | 1.492e-15 → 1.275e-15 |
+| 3.645721528 | 2.412e-14 → 2.768e-14 | 6.217e-14 → 4.062e-14 | 4.388e-14 → 1.122e-15 | T2 | 2 → 1 | 3.717e-21 → 0 |
+
+The 7.877567 reference is the last evaluated point. Three identical eigenvalues caused a degenerate Müller
+step (status 6) after continuation past the initial 30-iteration cap. The 3.645722 iterate rounded to itself.
+Candidate/base distance ratios in complex norm are 0.495, 0.978, 1.366 and 1.148. The registered 2× rule
+supports base scatter for the G4 overrun. The Im ratio at 9.630859 is 2.73, between the registered thresholds.
+There, the final eigenvalue residual divided by the seed secant slope and |ω| is 7.81e-11. The final steps show
+stagnation and leave reference accuracy at the G4 scale uncertain. Keep the original G4 miss recorded.
+[Commands, full reference steps and call traces](il_taylor_cert_evidence/displacement-reference.log)

@@ -1,0 +1,193 @@
+Base 621f12c archived Release objects. Single-thread suite lock and 10 GiB sampled-tree watchdog.
+Reference: use candidate certificate anchors as starts. Step = mu / exact slope. Stop before applying the first non-decreasing step.
+Remainder columns: root index, offset, relative offset, pole distance, offset/pole, T2 relative max norm, T1 relative max norm, true max norm.
+Input columns: base Re Im, candidate Re Im, anchor Re Im, measure remainder.
+1.842366877904113E+00 9.463259225140273E-04 1.842366877904092E+00 9.463259225098913E-04 1.84236687795587550E+00 9.46326584546256606E-04 0
+2.876446568779769E+00 1.061640830754147E-07 2.876446568779773E+00 1.061640834902905E-07 2.87644674133837519E+00 9.31294328000598799E-08 0
+5.094968059066162E+00 1.899841815321734E-05 5.094968059066162E+00 1.899841796096935E-05 5.09496587259724976E+00 1.85333771492814372E-05 1
+7.157139788962016E+00 4.117121644188220E-07 7.157139788962004E+00 4.117121699858233E-07 7.15714184053664315E+00 3.26830744766642490E-06 1
+7.801004988517363E+00 9.017559285802179E-06 7.801004988517640E+00 9.017558448193777E-06 7.80100497720301167E+00 9.14594830406620310E-06 1
+9.986107621419640E+00 1.474543106342559E-06 9.986107621419681E+00 1.474543114902339E-06 9.98610761997546703E+00 1.47544802229956317E-06 0
+1.032565369120787E+01 1.269314208605702E-05 1.032565369120780E+01 1.269314204978581E-05 1.03256536374257735E+01 1.27182526352541295E-05 0
+
+label=recheck-reference-build estimated_peak_GiB=0.7 loaded_host=yes
+command=/bin/zsh scratch/recheck/build-reference.zsh
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   226712143.
+Pageouts:                                     126095.
+Swapins:                                       41959.
+Swapouts:                                     210580.
+       11.01 real         9.60 user         1.41 sys
+           537133056  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               67253  page reclaims
+                 675  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   7  signals received
+                  50  voluntary context switches
+                1009  involuntary context switches
+            24793167  instructions retired
+            10571532  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=531152 exit=0
+
+label=recheck-sly estimated_peak_GiB=1.2 loaded_host=yes
+command=../recheck/reference ../driver/sly_sphere.nml reference ../recheck/sly-roots.dat
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   226720974.
+Pageouts:                                     126095.
+Swapins:                                       41959.
+Swapouts:                                     210580.
+       49.27 real        43.86 user         5.26 sys
+           853049344  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1789848  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   9  voluntary context switches
+                2679  involuntary context switches
+       1036722235595  instructions retired
+        190180801589  cycles elapsed
+           765576248  peak memory footprint
+sampled_tree_peak_kib=779408 exit=0
+
+label=recheck-control-build estimated_peak_GiB=1.2 loaded_host=yes
+command=/bin/zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/recheck/build-control.zsh
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   226781204.
+Pageouts:                                     126098.
+Swapins:                                       41979.
+Swapouts:                                     210580.
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+       42.81 real        50.73 user        10.97 sys
+           526761984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1000574  page reclaims
+               17032  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 425  signals received
+                1030  voluntary context switches
+                8454  involuntary context switches
+            36450201  instructions retired
+            18573057  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=674416 exit=0
+
+label=wrong-mpa1 estimated_peak_GiB=1.2 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/recheck/wrong-il /Users/horay/ptmp/GRASS.wt/il_taylor_cert/records/qnm/il_math_study_evidence/mpa1_axis088.nml survey
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   226800799.
+Pageouts:                                     126098.
+Swapins:                                       41979.
+Swapouts:                                     210580.
+       36.52 real        32.70 user         3.62 sys
+           857702400  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1038325  page reclaims
+                  35  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  51  voluntary context switches
+                 531  involuntary context switches
+        684514111280  instructions retired
+        139410190423  cycles elapsed
+           835339392  peak memory footprint
+sampled_tree_peak_kib=820800 exit=0
+
+label=recheck-disp estimated_peak_GiB=2.8 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/final-disp /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/disp_axis080.nml
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   226802382.
+Pageouts:                                     126098.
+Swapins:                                       41979.
+Swapouts:                                     210580.
+      141.90 real       120.68 user        21.10 sys
+          2190147584  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             4800808  page reclaims
+                  72  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+                5037  involuntary context switches
+       2588310067891  instructions retired
+        541622138716  cycles elapsed
+          1845823552  peak memory footprint
+sampled_tree_peak_kib=2096448 exit=0
+
+First G3 configure attempt stopped before a solver run. The scratch archive omitted the generator source.
+label=recheck-control-build estimated_peak_GiB=1.2 loaded_host=yes
+command=/bin/zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/recheck/build-control.zsh
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   226763438.
+Pageouts:                                     126098.
+Swapins:                                       41979.
+Swapouts:                                     210580.
+CMake Error at tests/CMakeLists.txt:50 (add_executable):
+  Cannot find source file:
+
+    /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/recheck/wrong-src/eos/Polytrope/make_gamma_tab.f90
+
+
+CMake Error at tests/CMakeLists.txt:50 (add_executable):
+  No SOURCES given to target: neutral_polytrope_table
+
+
+CMake Generate step failed.  Build files cannot be regenerated correctly.
+        1.49 real         0.69 user         0.62 sys
+            67895296  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              137163  page reclaims
+                6449  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  45  signals received
+                 392  voluntary context switches
+                5833  involuntary context switches
+            35146169  instructions retired
+            22564749  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=26752 exit=1
+
+ddf3579f88988603be6c2757a9e733ac794aff54aa868a64da8c231f552ad484  scratch/candidate-ab.patch

@@ -1,5 +1,32 @@
 # Development handoff
 
+## 2026-11-22 — Taylor-2 certification: the two missed bars are attributed to the references, not to the rule; NOT landed, owner ruling open
+
+- Records `records/qnm/il_taylor_cert.md` (follow-up sections), evidence incl. the candidate as
+  `records/qnm/il_taylor_cert_evidence/candidate-ab.patch` (applies to 621f12c + the truncation commit = dev src at
+  330547e). Lane worktree `GRASS.wt/il_taylor_cert` kept at 5999fee for the landing turn.
+- IL, SLy_SRq, 7 roots against exact-slope Newton roots run to stagnation [M]: Im error base -> candidate
+  3.37e-13 -> 1.45e-13 (Re omega 5.094968), 6.56e-13 -> 1.82e-13 (7.801005), others <= 7.0e-14 -> <= 3.4e-14; Re
+  errors both at 1e-14. The base two-call root itself misses 1e-13 on the two roots that failed G2, so the bar was
+  set against a reference that is not that accurate. T2 remainder at the source 1.2e-14 .. 3.5e-14 (first order
+  up to 2.6e-13), offsets up to 3.5e-6 absolute.
+- Wrong variant: a first-order pencil at the MPA1 m = -2 root beside the pole hull is sent back to a true
+  evaluation by the acceptance test (passes by refusal).
+- Displacement N1 axis 0.80 [M]: 32 roots, classes equal, same two incomplete windows; gate MISSED on one root
+  (Re omega 9.630859: gap 1.107e-10 vs estimate sum 9.96e-11). Against a Muller reference to stagnation, four worst
+  roots: complex distance base -> candidate 9.42e-11 -> 4.67e-11 (9.630859, true-certified with 3 calls on both
+  builds), 3.23e-12 -> 3.16e-12, 9.87e-12 -> 1.35e-11, 2.41e-14 -> 2.77e-14 (the last three Taylor-accepted, 2 -> 1
+  true calls). Candidate within 1.37x of base on all four: the miss is the scatter of a root certified near the
+  1e-10 tolerance (reference residual scale there 7.8e-11), not the Taylor rule. Im at that root 1.57e-10 -> 4.28e-10.
+  T2-versus-true pencil gaps on displacement 3.6e-14, 1.6e-13, 8.2e-13.
+- Saving if landed [M, loaded single runs]: IL factorizations N1 27 -> 20, SLy_SRq 23 -> 16, MPA1 m = -2 25 -> 18,
+  MPA1 m = +2 unchanged; walls -25 .. -40 % on the first three. Displacement cost of the candidate not recorded
+  (the first run was interrupted).
+- Lane's proposed ruling: keep held (bars missed as registered). Dispatcher's: the rule is as accurate as the
+  present route on every root with a reference; landing needs the owner's acceptance of the two recorded misses.
+- Lesson for bars: a root bar tighter than the reference route's own accuracy (1e-13 in Im here, 1e-10 relative on
+  displacement) measures the reference; set root bars against stagnated references or scale them by the estimates.
+
 ## 2026-11-22 — Low-sector prototype: three of the dispatcher's bars were ill-posed; revised before any run
 
 - The lane stopped before building with three concerns, all accepted (brief Continuation 1a). No data existed.
