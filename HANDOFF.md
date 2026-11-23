@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: option 1): IL setup guards — proof coverage first, then remove the proven ones from production (Codex sol xhigh)
+
+- Brief `~/.celephais/briefs/brief_il_setup_guards_sol_20261122.md`; worktree `GRASS.wt/il_setup_guards` at 51cf2be.
+  Replaces the study's proposal 6 (guards on every k-th node), which the owner did not fund: no stride, no setting.
+- Turn 1 is a read-only coverage table: each runtime guard of the coefficient-form setup, the statement it tests,
+  the node sets, and whether `wolfram/egal_il_rational_structure.wl` proves it for the DISCRETE construction on
+  those nodes (tail, surface support, cut cells are the open point). Proven guards leave production and become a
+  test over all nodes; unproven ones stay in full; input checks (admission, poles, NaN) stay.
+- Gate: setup output and one survey byte-identical to base (the guards are read-only). Study's count of the
+  guard cost: about 1.45 of 4.2 s setup on N1 (2.6 % of a survey, 13 % of a seeded root with setup).
+
 ## 2026-11-22 — Low-sector prototype: B1-B5 and the compression control pass; the sign control misses its 100x margin at 201 only; registered verdict NO-GO, owner ruling needed
 
 - Record `records/qnm/qnm_low_sector_prototype.md` (lane's note); evidence bundle replaced:
