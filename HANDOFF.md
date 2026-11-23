@@ -1,5 +1,11 @@
 # Development handoff
 
+## 2026-11-22 — IL setup guards on c584c10: byte gate still missed on MPA1 0.88 by one contraction choice; candidate not landed
+- Lane tree `GRASS.wt/il_setup_guards` 6a00b67, evidence `il_setup_guards_evidence/taylor-base-stop.log`. After restoring the fit order, matter coefficients and weak slopes match bytewise; first mismatch `aimag(weak_terms(3,10,1,1,1))` 4.850077034833628e-19 -> 4.850077034825740e-19. Lane's reading: base `potential_qnm_mod.f90:1642` rounds Re(slope)*Im(lambda1) first and fuses the other product, candidate `:1660` the reverse.
+- MPA1 0.88 setup wall 4.969 -> 3.501 s (loaded, single run). Sampled pole still status 6, zero factorizations.
+- Two repair attempts used; no third. Lane resumed to quantify (differing values, pencil gap, root gaps on both MPA1 surveys) and run N1, SLy, survey, 23 reach rows, sentinels. Owner to rule: byte identity or a measured bound.
+- Lane answer on the review's item: geometry and frame still rebuilt at each of the three retained vacuum samples (`potential_qnm_mod.f90:1461`, `qnm_tensor_grid_mod.f90:207`); not removed by this candidate.
+
 ## 2026-11-22 — Owner funded architecture steps E1 + E3 + E5 (dispatch after the setup-guard lane lands; same file)
 - Steps as in `records/qnm/qnm_architecture_review*.md`. E2 and E4 not funded yet: owner asked why they were left out; answer given = only ordering (review base predates Taylor-2 c584c10, their regions need re-reading on current code; E4 changes the cache read by the m = 0 survey). No technical objection.
 
