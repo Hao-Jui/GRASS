@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: "2 then 4"): mixed-derivative product skip in the shared QNM assembly (Codex sol high)
+
+- Brief `~/.celephais/briefs/brief_il_mixed_skip_sol_20261122.md`; worktree `GRASS.wt/il_mixed_skip` at 2dba2f3.
+  Optional node mask in `assemble_qnm_field_band`: IL passes its surface support, m = 0 displacement all-false,
+  meridional Dirac none. Bars: pencil gap 1e-13 at the study's seven points, wrong mask must exceed 1e-9, roots
+  1e-11 (IL) and 1e-10 (displacement), Dirac row byte-identical. No result yet.
+
 ## 2026-11-22 — LANDED: a refused Hermite fit is refined once (9 -> 17 samples) before the native route; training pencils kept on a second refusal
 
 - Lane `GRASS.wt/il_hermite_refine` (Codex sol high), squashed; record `records/qnm/il_hermite_refine.md`, logs
