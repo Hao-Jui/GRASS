@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-23 — Dispatched (owner: "Fund IL m=0 test"): IL potential closure at m = 0 on spherical stars, radial pole's Im (Codex sol xhigh, scratch)
+
+- Brief `~/.celephais/briefs/brief_il_m0_sphere_sol_20261123.md`, worktree `GRASS.wt/il_m0` (detached 1bfb722), first
+  turn read-only, then 6 h; scratch under `build-test/il_m0/`, no production change, nothing committed.
+- Decision: is the spurious radial Im a property of the m = 0 displacement closure (then IL is the m = 0 route) or
+  of the shared metric side (then the 45-70 h metric-side repair is needed). Both closures share the metric rows and
+  the outgoing exterior; IL refuses m = 0 only at its trial functions (`trial_functions_mod.f90:38`).
+- Order: K0 landed spherical IL m = 2 f-mode test; K1 new m = 0 path with l = 0, 2 trials reproduces that f pole (1e-6 in
+  Re, 1e-4 in Im; degenerate in m on a sphere); M1 radial F, H1 on N1 and SLy_SRq at 201 / 401 / 801 and on a frozen 1601
+  donor at 401; wrong variants (incoming phase flips a resolved Im; Cowling gives Im = 0).
+- Readings registered before data, per mode, against the displacement closure's |Im| = D (8.9e-7, 5.2e-5, 1.75e-4,
+  1.15e-4): class A |Im| <= max(1e-3 D, 1e-12 |Re|) and not growing; class B within a factor 3 of D; class C anything
+  else with its order and background split. A class only for a certified, tracked pole.
+- Scope: a sphere only; decides between repair routes; not evidence for rotating damping.
+
 ## 2026-11-23 — Owner ruling: Im is read off the pole; flux / energy-balance Im is not the deliverable
 
 - Owner: "I want to keep reading Im off the pole." The dispatcher's proposal of 2026-11-23 (measure the rotating F
