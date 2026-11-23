@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: option 1, implement for all callers, one layout): one-node blocks in the shared QNM block LU (Codex sol xhigh)
+
+- Brief `~/.celephais/briefs/brief_il_block_lu_impl_sol_20261122.md`; worktree `GRASS.wt/il_block_lu_impl` at
+  203a118; runs beside `il_taylor_cert` (disjoint files; the second of the two to land gets its reach rows rerun on
+  the merged tree).
+- One layout for every caller of the sweep (IL, displacement, radial and meridional Dirac); the three-node
+  partition is removed. Pivoting is tested against the scalar band solver with partial pivoting on the twelve
+  measured operators plus the IL case nearest shedding and the largest n_mu in use; the residual screen of
+  `test_qnm_block_sweep.f90:76-79` is not edited by the lane (it proposes a re-based screen for the owner's ruling).
+- Displacement survey gated as the window-flag diagnosis prescribes (roots within the estimates' sum, flags reported).
+
 ## 2026-11-22 — Measured: one-node LU blocks on the real QNM operators; factorization 1.38-1.49x, not implemented, owner decision open
 
 - Record `records/qnm/il_block_lu.md`, evidence `records/qnm/il_block_lu_evidence/` (lane `il_block_lu`, scratch
