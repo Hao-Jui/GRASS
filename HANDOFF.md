@@ -1,5 +1,44 @@
 # Development handoff
 
+## 2026-11-23 — Stage 1a of the constrained operator: structure passes (real, symmetric, Im omega = 0); two registered bars miss (prototype gap is donor-limited; axial rank margin at the outer edge); lane stopped
+
+- Record `records/qnm/qnm_rotating_constrained_stage1.md` (lane's note); evidence bundle replaced, md5 ef5e51bb41c2bad91f6be1619a44b12a
+  (adds `stage1/` sources, `logs/stage1-*`, four Wolfram scripts and dispatcher logs). Scratch in
+  `GRASS.wt/lorenz_im` on base b2db74e (49 commits behind dev), nothing committed, `src/` unchanged. Spherical N1 and
+  SLy_SRq, MDIV 41, eight rays. Peak 2.85 GB, longest job 43 s. The assembly is STATIC (Omega != 0 refused).
+- [M] S0 PASS (radial action to 3.2e-16, f pole identical). S1a PASS: skew of K, M <= 7e-16, Im omega = 0 exactly, M
+  Cholesky, affine in omega^2 to 6.4e-15, six radial columns of (5,2) too; unstable N1 omega^2 = -0.02324, Re omega = 0,
+  nodes 0 / 1 (dispatcher read `logs/stage1-ladder-n1.log`). S2 PASS: whitened radial <-> higher fluid cross blocks
+  1.2e-14 to 2.8e-14. S3a PASS (<= 1e-21; the bar barely tests anything, as the lane warned). S6b, S6d fail as
+  required (F moves by 2.07 relative; cross norm 1.5e-3 / 1.8e-3).
+- [M] S1b MISS: frequency gap to the prototype on the pulled-back trials, frozen 801 donor, receivers 201 / 401 / 801:
+  N1 F 5.64e-5 / 6.26e-5 / 6.39e-5 (bar <= 5e-5 at 401 and falling); SLy_SRq F 2.35e-5 / 4.53e-5 / 4.32e-5; SLy_SRq H1
+  1.70e-5 / 5.64e-6 / 5.08e-6 (order 0.15); unstable |omega| 1.56e-3 / 1.67e-3 / 1.70e-3. The assembly's own N1 F
+  converges at order 2.2 to 0.7252284; the prototype sits at 0.7251820.
+- [M] Registered discriminating observation, prediction stated first (donor-driven ~1.6e-5, otherwise ~6e-5): N1 F
+  gap at receiver 401 on 401 / 801 / 1601 donors = 2.54e-4 / 6.26e-5 / 1.50e-5 (dispatcher read
+  `logs/stage1-discriminate-n1-donor1601.log`), tracking the donor's own residual of R_3 = 16 pi e (3.9e-4 / 9.7e-5 /
+  2.4e-5). Quadrature 4 -> 12 Gauss points moves F by 3e-9; the pullback by <= 3e-7. Attribution: the off-shell
+  background, second order in donor spacing. The dispatcher's bar asked for a fall with RECEIVER refinement and
+  sat below the 801 donor's floor; not checked: an exactly on-shell donor.
+- [M] S3b MISS on margin: releasing the lapse anchor gives one null, next value 8.3e5 x tolerance (pass);
+  releasing the axial frame anchor gives one null (4.7e-18), next value only 176 x tolerance (bar 1e3); the anchored
+  kinetic block's own sigma_min is 151 x tolerance. Smallest modes are smooth and sit in the last 5 % of radial
+  nodes (compactified outer edge); a sawtooth is seen at both ends, so the midpoint branch did not apply. Scaling
+  with resolution not measured.
+- One harness defect fixed before any registered run and disclosed: fluid terms on the native cut-cell nodes did
+  not line up with the interpolation stencil's switch points (J = 0 violated at 9e-2); moved to Gauss points on
+  half-intervals; no density coefficient changed.
+- [P] `stage1_weak_constraint_adjoint_v2.wls`, `stage1_spherical_reduction_v2.wls` pass in the dispatcher's replay
+  (v1 of each failed: missing package; wrong statement J' = k H, the proven one is J' = k H + beta J, J(0) = 0). No
+  wrong variant in either.
+- Consequence for Im: the conservative block is real by construction, as designed. What today's background costs
+  it is a REAL frequency offset (2.5e-4 relative on a 401 donor against the pointwise-eliminated prototype), not
+  an imaginary part.
+- Open for the owner (bars not redefined after data): accept the S1b miss as donor-limited and the S3b margin as an
+  outer-edge item, and fund stage 1b (lift, physical exterior, flux; 12-16 h; three design choices still unruled),
+  or stop. Not checked: Omega != 0, the l >= 2 sector with TT data, SLy_SRq on the 1601 donor.
+
 ## 2026-11-23 — Owner funded the IL perturbation-grid ladder; lane dispatched (acceptance turn)
 - Question: is each IL root's perturbation error a clean c h^2 series in n_p? Clean -> measure Richardson from two coarse levels (101+201 ~0.75x the cost of 401) against plain 401; irregular -> locate it as input to a higher-order-stencil design.
 - Design: background fixed at 1601 radial nodes via `background_refinement` (16/8/4/2/1 for n_p 101/201/401/801/1601); reference n_p = 1601 on the same background (perturbation error only); N1 sphere, MPA1 0.88 both signs, SLy_SRq sphere; roots from the 401 survey, other levels by seeded polish, one 201 survey per background for completeness.
