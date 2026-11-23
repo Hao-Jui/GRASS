@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: redirect to the spurious Im itself): astra investigates why a spherical radial mode is complex on the Lorenz route
+
+- Owner ruling: stop designing workarounds for Im; find and remove the defect that gives a stable nonrotating
+  spherical star Im != 0 with radial-only trials (`records/qnm/background_error_split.md:29-34`). Research and
+  design only; no production change without the owner's approval. A separate slow-rotation solver is not the goal.
+- Lane: Codex astra xhigh, scratch worktree `GRASS.wt/lorenz_im` (detached b2db74e, workspace-write, no commits),
+  brief `~/.celephais/briefs/brief_lorenz_spurious_im_astra_20261122.md`. Five tasks: failing identity / gauge /
+  boundary / conservation property; l = 0 Lorenz sector, residual gauge, Einstein-Euler consistency, Galerkin
+  projection and Schur structure; decisive tests separating background, gauge, boundary and non-conservative
+  discretisation; a structural correction (no Im = 0 by hand, no dropped roots, no test-only switch); extension to
+  rotating quasi-radial modes.
+- Numerical probes allowed in `build-test/lorenz_im/` only, known answer first (N1 F at 401), one job at a time,
+  -j 2, 10 GiB stop, suite lock around runs; Wolfram scripts written by the lane, run by the dispatcher.
+- Deliverable: `records/qnm/qnm_lorenz_spurious_im.md` in the worktree (uncommitted) with proven / measured /
+  hypothesis labels and the cheapest falsifiers before any implementation. Nothing measured yet.
+
 ## 2026-11-22 — Dispatched (owner: "start 8 in parallel too, measure the real pencil first"): one-node LU blocks, measurement only (Codex sol xhigh)
 
 - Brief `~/.celephais/briefs/brief_il_block_lu_sol_20261122.md`; worktree `GRASS.wt/il_block_lu` at afcade7. Third
