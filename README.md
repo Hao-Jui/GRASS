@@ -156,7 +156,7 @@ An invalid fit or nonzero scalar field produces NaNs and an explicit status;
 the vacuum-GR conversion is not applied to scalarised solutions.
 `Cont/moment_tail.dat` retains its existing raw-coefficient format.
 
-The **Quasi-radial modes** block follows the Geroch–Hansen diagnostics on
+The **Axisymmetric modes** block follows the Geroch–Hansen diagnostics on
 stdout and in the properties file. For uniform GR models without EOS phase
 transitions, it lists every certified axisymmetric root below 15 kHz. F, H1,
 H2, … name the roots in ascending frequency for both rotating and nonrotating

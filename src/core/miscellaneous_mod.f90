@@ -228,7 +228,7 @@ contains
       end if
 !      write(out_unit,"(A18,F18.9)")             "        S5/M^6 =", S5
 !      write(out_unit,"(A18,F18.9)")             "        M6/M^7 =", M6
-      write(out_unit,"(/,A)") '           Quasi-radial modes'
+      write(out_unit,"(/,A)") '           Axisymmetric modes'
       if (len_trim(quasiradial_unavailable) > 0) then
         write(out_unit,"(A,A)") ' unavailable = ', trim(quasiradial_unavailable)
       else
