@@ -1,5 +1,29 @@
 # Development handoff
 
+## 2026-11-22 — Real-edge stage 1 FAILS its radius-spread bar on the trial response; the l = 2 f-mode passes
+
+- [M] Opus lane, scratch `GRASS.wt/rd_stage2/build-test/d10_probe/edge/` (a176a78 untouched). Edge rows = annihilator
+  of the seven bounded D5 columns, flat envelope in the grid radius, tortoise phase on every exp(-lambda r) [A].
+  Verdict lines read by the dispatcher from the raw logs.
+- [M] Test 2 (N1, Omega = 0, degree-2 trial Im, 801; bar spread <= 0.4 %, 401 -> 801 <= 1e-3): omega 0.725 at
+  27.6 / 32.3 / 39.0 r_e: 1.6075 / 1.5973 / 1.6315 e-5, spread 2.12 %, 401 -> 801 up to 3.16 % (39 r_e has 8.4 nodes
+  per wavelength at 401). omega 0.3 at 43.4 / 49.0 / 56.1 r_e: 7.292 / 7.241 / 7.169 e-6, spread 1.70 %, 0.80 %.
+  MISSED. Today's rows on the same runs: 15.3 % / 14.1 %. Re spread 7e-5 / 3e-6.
+- [M] Test 3 (l = 2 f-mode from the ten-row pencil, edge 19 r_e, against OscillationTub 2160.241528 Hz, 149.396239 ms):
+  401 f +7.5e-6, tau -0.24 %; 801 f +1.15e-5, tau -0.34 % (bars 5e-4, 2 %): PASS. The reference is itself reproduced
+  only to 2e-3 in tau (design record), and tau moves away from it with resolution.
+- [M] Test 1 (flat outgoing column, edge 9 r_e): errors <= 1.97e-9 at 801, orders 4.86-7.10: reproduction bar met.
+  Its wrong-variant control (phase without envelope) misses by 6.48 % on the whole-grid measure, below the registered
+  10 %; on r >= 6 r_e it misses by 29 % / 167 %. The lane's own verdict file says TEST1 FAIL and it continued,
+  calling the control's measure unregistered. Not ruled by the dispatcher: by the letter of the branch, test 1 failing
+  stops the sequence; the owner decides whether tests 2 and 3 count.
+- [M] Reported: W_slow (bounded, non-decaying gauge column) carries 94-99 % of the edge field values in test 2, K
+  0.6-2.9 %; max|dH| / max|field| 2.0-2.3; edge rank 3.8e-3 -> 3.2e-4 with radius at 0.725. The trial forcing is not
+  conserved matter, so test 2 measures mostly gauge content. Cause of the drift untested.
+- D5 columns gate: ten-row rows vanish on all seven to <= 4.1e-13 (nodes with |lambda| r >= 0.37).
+- Evidence `records/qnm/qnm_d10_edge_evidence.tar.zst` (md5 7a948524bd1d1dd314a7fbdb2c9d32f8). Stage 2 (inward
+  transport) not built. Peaks <= 1.90 GiB, jobs <= 241 s.
+
 ## 2026-11-22 — Dispatched (owner: "2 then 4"): refine a refused Hermite fit instead of discarding it (Codex sol high)
 
 - Brief `~/.celephais/briefs/brief_il_hermite_refine_sol_20261122.md`; launcher
