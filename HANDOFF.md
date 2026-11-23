@@ -1,5 +1,10 @@
 # Development handoff
 
+## 2026-11-23 — LANDED (owner ruling "become panel parameters"): QNM angular nodes and survey edges in the panel
+- Squash of `GRASS.wt/qnm_panel_params` 28d7be3 on 9e0b8ce (dev had no `src/`/`tests/` change since). Record `records/qnm/qnm_panel_params.md`, evidence 200 kB.
+- Panel: `qnm_n_mu = 8`, `qnm_lower_edge = 0.3_wp` (code angular frequency), `qnm_upper_edge_hz = 15000._wp`, beside `surrogate` in `tests/CI/para_panel.f90` and (dispatcher, at landing) the owner's untracked `src/para_panel.f90:61-63`; backup of the local panel before the edit in the session scratchpad only. Echoed at startup (`main.f90`). Users: IL grid and lower edge (`potential_qnm_mod.f90:184,327`), displacement grid and lower edge (`displacement_qnm_mod.f90:118`), Dirac default grid (`dirac_qnm_mod.f90:69`), upper edge at `miscellaneous_mod.f90:129`, `analysis_mod.f90:363,367`. Test-pinned grids and bands unchanged.
+- Defaults bitwise: two sentinels, non-radial blocks (spherical, rotating), enabled and switched-off quasi-radial blocks. CTest by reach 23/23. Non-default smoke (N1 sphere, upper edge 2500 Hz): values echoed, one root per signed branch at 2160.654123 Hz. Zero procedures added. Full suite NOT run; the main tree was not rebuilt with the local panel.
+
 ## 2026-11-23 — Cut-cell root search on stage A: R0 and R1 miss; the root is ABSENT from the cut cell, so near-surface roughness is the blocker; stage A is not a landing candidate even for spheres
 
 - Lane `GRASS.wt/centre_green` at e8ce778 (root search e23fa5b on stage A ba68265); record updated on dev

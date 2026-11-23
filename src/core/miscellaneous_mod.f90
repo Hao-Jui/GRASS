@@ -113,7 +113,7 @@ contains
                       I_inertia, M2, S3, M4, S5, M6, T_kin, mass_p, &
                       gh_status, gh_nodes, gh_spread, gh_coefficients, &
                       gh_fit_rmin, gh_fit_rmax, gh_fit_degree, &
-                      r_e, r_circ, Fmax_h, h_center, donut, non_radial_modes
+                      r_e, r_circ, Fmax_h, h_center, donut, non_radial_modes, qnm_upper_edge_hz
   implicit none
   real(wp), intent(in) :: rho0, ee
   integer :: i, j, n, last, prop_unit, out_unit, ios, label_width, node_width, branch
@@ -126,7 +126,7 @@ contains
     '[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]'
 
   ! Surveyed here, not in solution_properties, which also runs on every neutral-shooting retry.
-  if (non_radial_modes) call survey_nonradial_background(15000._wp*quasiradial_omega_per_hz, nonradial_modes)
+  if (non_radial_modes) call survey_nonradial_background(qnm_upper_edge_hz*quasiradial_omega_per_hz, nonradial_modes)
   if (has_scalar) then
     open(newunit=prop_unit, file="./Cont/properties_st.dat", status="replace", action="write", iostat=ios)
   else

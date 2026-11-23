@@ -1,0 +1,166 @@
+# QNM panel settings commands
+# Root is the detached qnm_panel_params worktree.
+root=/Users/horay/ptmp/GRASS.wt/qnm_panel_params
+scratch=/private/tmp/grass-qnm-panel.1meL2E
+git rev-parse HEAD
+mkdir -p "$scratch"/{base,logs}
+git archive 9e0b8ce04184b83678679cec19fa8589ee8eb762 CMakeLists.txt src tests eos | tar -x -C "$scratch/base"
+cp /private/tmp/grass-qnm-arch.0HIJSu/eos/neutral_N1_K100.dat "$scratch/N1.dat"
+zsh "$scratch/validate.zsh" "$root" "$scratch" base build
+zsh "$scratch/validate.zsh" "$root" "$scratch" base ctest
+cp tests/CI/para_panel.f90 src/para_panel.f90
+cmp tests/CI/para_panel.f90 src/para_panel.f90
+zsh "$scratch/validate.zsh" "$root" "$scratch" candidate build
+zsh "$scratch/validate.zsh" "$root" "$scratch" candidate ctest
+bash "$scratch/compare.sh" "$scratch"
+zsh "$scratch/smoke.zsh" "$root" "$scratch"
+# Rebuild the copied EOS fixture, if absent, by building neutral_polytrope_table under
+# the same lock and running it in a scratch eos/Polytrope directory with tests/neutral/N1_polytrope.nml.
+# The fixture writes ../neutral_N1_K100.dat. The compared runs use the same copied bytes.
+GNU Fortran (Homebrew GCC 15.2.0_1) 15.2.0
+cmake version 4.2.1
+656d23e5aee0f695ce027c976977343bc2097f63923131e13c1486469790a351  /private/tmp/grass-qnm-panel.1meL2E/N1.dat
+e35bc322576cb57c14eb93f13f978e9c7909e7f70a77efc64d86772445d9fced  /private/tmp/grass-qnm-panel.1meL2E/base/eos/MPA1.dat
+e35bc322576cb57c14eb93f13f978e9c7909e7f70a77efc64d86772445d9fced  eos/MPA1.dat
+
+# plan.txt
+1. Export the build inputs at 9e0b8ce without creating a Git worktree. Build the Release CI fixtures and capture the two sentinels and four properties fixtures.
+2. Add three panel declarations beside surrogate. Wire IL angular/default lower, the existing shared quasi-radial grid, displacement lower, and the three existing caller conversions. Echo values in main. Seed the lane-local panel from CI. No QNM mask, solver procedure or fixture edits.
+3. Build default local/CI binaries. Run the 23-row selector once under the lock and capture properties in the original CTest invocation. Compare sections bytewise. Check the selector against all call sites.
+4. Run one N1 sphere with a 2500 Hz upper edge using a separate scratch panel. Capture the native startup echo and printed root counts.
+5. Record exact commands, captures and tests, update HANDOFF.md, and commit only requested tracked changes once.
+
+# validate.zsh
+#!/bin/zsh
+set -eu
+setopt PIPE_FAIL
+
+root=$1
+scratch=$2
+kind=$3
+operation=$4
+tree=$root
+if [[ $kind == base ]]; then tree=$scratch/base; fi
+build=$scratch/build-$kind
+run=$scratch/run-$kind
+logs=$scratch/logs
+lock=$root/records/qnm/il_block_lu_impl_evidence/locked.zsh
+capture=$root/records/qnm/il_block_lu_impl_evidence/capture_properties.sh
+reach='^(test_potential_qnm(_survey|_survey_rational|_rotating)?|test_qnm_sampled_roots|test_qnm_band_survey|test_displacement_survey_loewner|test_displacement_qnm|test_m0_rotating_qnm|test_dirac_qnm(_loose|_unstable|_spectrum)?|test_quasiradial_block(_rotating)?|test_nonradial_block(_rotating|_off)?|test_gr_uniform|test_m0_rotating|test_qnm_tensor_grid|test_qnm_block_sweep)$'
+baseline='^(test_gr_uniform|test_m0_rotating|test_nonradial_block(_rotating)?|test_quasiradial_block(_rotating)?)$'
+
+case $operation in
+  build)
+    /bin/zsh "$lock" "qnm-panel-$kind-configure" 0.5 "$logs/$kind-configure.log" \
+      cmake -S "$tree" -B "$build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_Fortran_COMPILER=/opt/homebrew/bin/gfortran
+    targets=(test_gr_uniform test_m0_rotating test_nonradial_block test_quasiradial_block)
+    if [[ $kind == candidate ]]; then
+      targets+=(grass test_potential_qnm test_qnm_sampled_roots test_qnm_band_survey test_displacement_qnm
+        test_m0_rotating_qnm test_dirac_qnm test_qnm_tensor_grid test_qnm_block_sweep)
+    fi
+    /bin/zsh "$lock" "qnm-panel-$kind-build" 1.2 "$logs/$kind-build.log" \
+      cmake --build "$build" -j 1 --target "${targets[@]}"
+    ;;
+  ctest)
+    ctest_dir=$run/ctest
+    mkdir -p "$ctest_dir/tests" "$run/eos"
+    ln -sf "$tree/eos/MPA1.dat" "$run/eos/MPA1.dat"
+    ln -sf "$scratch/N1.dat" "$run/eos/neutral_N1_K100.dat"
+    cp "$build/CTestTestfile.cmake" "$ctest_dir/CTestTestfile.cmake"
+    sed -e "s|WORKING_DIRECTORY \"$tree\"|WORKING_DIRECTORY \"$run\"|g" \
+        -e "s|\"$tree/Cont/|\"$run/Cont/|g" \
+        -e "s|\"$tree/Cont\"|\"$run/Cont\"|g" \
+        -e "s|\"$tree/Res\"|\"$run/Res\"|g" \
+        -e "s|\"$tree/tests/run_regression.sh\"|\"$capture\" \"$tree/tests/run_regression.sh\"|g" \
+        -e "s|\"$tree/tests/qnm/check_nonradial_block.sh\"|\"$capture\" \"$tree/tests/qnm/check_nonradial_block.sh\"|g" \
+        "$build/tests/CTestTestfile.cmake" > "$ctest_dir/tests/CTestTestfile.cmake"
+    selected=$reach
+    if [[ $kind == base ]]; then selected=$baseline; fi
+    /bin/zsh "$lock" "qnm-panel-$kind-ctest" 2.4 "$logs/$kind-ctest.log" \
+      ctest --test-dir "$ctest_dir" -j 1 -V --stop-on-failure -FA '^NeutralEOS$' -R "$selected"
+    awk '/: ROTATING_/ {
+      sub(/^[[:space:]]*[0-9]+: /, "")
+      sub(/[[:blank:]]+cpu s[[:blank:]]+[0-9.]+[[:blank:]]*$/, "")
+      print
+      rows++
+    } END {exit rows==0}' "$logs/$kind-ctest.log" > "$ctest_dir/m0_rotating.rows"
+    ;;
+esac
+
+# compare.sh
+#!/bin/bash
+set -eu
+scratch=$1
+base=$scratch/run-base/ctest
+candidate=$scratch/run-candidate/ctest
+
+compare() {
+  printf '$ cmp %s %s\n' "$1" "$2"
+  cmp "$1" "$2"
+  printf 'MATCH %s (%s bytes)\n' "${2##*/}" "$(wc -c < "$2" | tr -d ' ')"
+  shasum -a 256 "$1" "$2"
+}
+
+extract_block() {
+  awk -v title="$1" '
+    $0 ~ ("^[[:blank:]]+" title "$") {active=1; blocks++}
+    /^[[:blank:]]*$/ || /^[[:blank:]]*\[Note: GH spread / {active=0}
+    active {print}
+    END {exit blocks != 1}
+  ' "$2"
+}
+
+compare "$base/test_gr_uniform.properties" "$candidate/test_gr_uniform.properties"
+compare "$base/m0_rotating.rows" "$candidate/m0_rotating.rows"
+for fixture in test_nonradial_block test_nonradial_block_rotating test_quasiradial_block test_quasiradial_block_rotating; do
+  for section in Quasi-radial Non-radial; do
+    for results in "$base" "$candidate"; do
+      extract_block "$section modes" "$results/$fixture.properties" > "$results/$fixture.$section"
+    done
+    compare "$base/$fixture.$section" "$candidate/$fixture.$section"
+  done
+done
+
+# smoke.zsh
+#!/bin/zsh
+set -eu
+setopt PIPE_FAIL
+
+root=$1
+scratch=$2
+build=$scratch/build-candidate
+run=$scratch/run-smoke
+logs=$scratch/logs
+lock=$root/records/qnm/il_block_lu_impl_evidence/locked.zsh
+panel=$scratch/nondefault_panel.f90
+mkdir -p "$run"/{Cont,Res,eos}
+ln -sf "$scratch/N1.dat" "$run/eos/neutral_N1_K100.dat"
+sed -e 's/eos_file = "MPA1"/eos_file = "neutral_N1_K100"/' \
+  -e 's/solver_type = "uryu"/solver_type = "uniform"/' \
+  -e 's/SDIV = 2 \* res + 1/SDIV = 201/' \
+  -e 's/e_center_default = 0.80e15_wp/e_center_default = 2.0e15_wp/' \
+  -e 's/non_radial_modes = .false./non_radial_modes = .true./' \
+  -e 's/shooting = SHOOT_2D/shooting = SHOOT_FIX1_HC/' \
+  -e 's/r_ratio = 0.7_wp/r_ratio = 1._wp/' \
+  -e 's/qnm_upper_edge_hz = 15000._wp/qnm_upper_edge_hz = 2500._wp/' \
+  "$root/src/para_panel.f90" > "$panel"
+/bin/zsh "$lock" qnm-panel-smoke-configure 0.5 "$logs/smoke-configure.log" \
+  cmake -S "$root" -B "$build" -DGRASS_PARAMETER_PANEL="$panel"
+/bin/zsh "$lock" qnm-panel-smoke-build 1.2 "$logs/smoke-build.log" \
+  cmake --build "$build" -j 1 --target grass
+cd "$run"
+/bin/zsh "$lock" qnm-panel-smoke-run 2.4 "$logs/smoke-run.log" "$build/grass"
+grep -E 'QNM (surrogate|angular nodes|lower survey edge|upper survey edge)|Axial ratio|Resolution:|Equator Omega|One model solved' "$logs/smoke-run.log" > "$logs/smoke-summary.log"
+awk '
+  /^[[:blank:]]+Non-radial modes$/ {active=1}
+  active && /^[[:blank:]]+m = / {branch=$3; count[branch]=0}
+  active && /^[[:blank:]]+l=/ {
+    count[branch]++
+    if ($5 >= 2500) failed=1
+    print "root", branch, $5, "Hz"
+  }
+  END {
+    for (branch in count) print "root count", branch, count[branch]
+    if (failed || count["+2"] == 0 || count["-2"] == 0) exit 1
+  }
+' Cont/properties.dat >> "$logs/smoke-summary.log"

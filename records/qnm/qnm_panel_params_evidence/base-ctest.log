@@ -1,0 +1,580 @@
+UpdateCTestConfiguration  from :/private/tmp/grass-qnm-panel.1meL2E/run-base/ctest/DartConfiguration.tcl
+Test project /private/tmp/grass-qnm-panel.1meL2E/run-base/ctest
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added setup test create_output_dirs required by fixture OutputDirs
+Added 1 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 58
+    Start 58: create_output_dirs
+
+58: Test command: /opt/homebrew/bin/cmake "-E" "make_directory" "/private/tmp/grass-qnm-panel.1meL2E/run-base/Cont" "/private/tmp/grass-qnm-panel.1meL2E/run-base/Res"
+58: Working Directory: /private/tmp/grass-qnm-panel.1meL2E/run-base/ctest/tests
+58: Test timeout computed to be: 10000000
+1/7 Test #58: create_output_dirs ................   Passed    0.01 sec
+test 51
+    Start 51: test_m0_rotating
+
+51: Test command: /private/tmp/grass-qnm-panel.1meL2E/build-base/tests/test_m0_rotating "/private/tmp/grass-qnm-panel.1meL2E/base/tests/neutral/m0_rotating.nml"
+51: Working Directory: /private/tmp/grass-qnm-panel.1meL2E/run-base
+51: Environment variables:
+51:  OMP_NUM_THREADS=1
+51:  VECLIB_MAXIMUM_THREADS=1
+51:  OPENBLAS_NUM_THREADS=1
+51: Test timeout computed to be: 600
+51: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+51: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+51:
+51:  # EOS: neutral_N1_K100
+51:  # Low-density EOS: tail
+51:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+51: ROTATING_INPUT eos SDIV MDIV J K tol fd_eps linear overlap: neutral_N1_K100   401    41  3  1  1.000E-12  1.000E-06  1.000E-08  7.000E-01
+51:
+51:  Configurating spherical guess ...
+51:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+51:     |         1       15.90000       11.21450        1.63719        0.02939
+51:     |         2       16.01289       11.27436        1.63735        0.02956
+51:     |         3        8.68841       11.27436        1.63735        0.02956
+51: ROTATING_RADIAL_REFERENCE e_c   2.590575300000E+15 R_d [mass_0 units]  -2.6617E+28
+51: ROTATING_START delta   1.000E-02 lambda  -4.03259302E-04 overlap with the radial b(r)   9.9891E-01 cpu s    1.26
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9499236310680E-01 lambda   -1.75540038811E-03 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9007931794441E-01 lambda    9.47631830689E-04 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9180173839841E-01 lambda   -2.50025161258E-06 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9179720588699E-01 lambda   -3.14168986612E-09 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9179719555104E-01 lambda    2.47363902876E-09 overlap   1.000E+00
+51: ROTATING_ROOT delta   1.000E-02 e_c   2.584522609915E+15 gap to the 2b root  -2.3364E-03
+51: ROTATING_MODEL h_c   4.917971955510E-01 rho0_c [Msun units]   3.17596859E-03  T/|W|, M, M_b [Msun], J   2.31737967E-03  1.64278168E+00  1.80462960E+00  2.48328410E-01
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9179719555104E-01 lambda    2.47363902876E-09 overlap   1.000E+00
+51: ROTATING_DEFECT lambda   2.4736E-09  projected null   7.8878E-10  rank 13 of 13
+51: ROTATING_DEFECT metric response true, implicit   3.7261E-08  7.9419E-09  max GMRES matvecs per trial 12
+51: ROTATING_DEFECT baryon, Delta j (pointwise, term-scaled)   4.0756E-16  4.8775E-16
+51: ROTATING_DEFECT Euler rows 5:6 interior, four-node surface band   7.1375E-03  9.9254E-01
+51: ROTATING_DEFECT surface Delta ln h (reported)   0.0000E+00
+51: ROTATING_DEFECT symmetry |A-A^T|/|A|, metric part, local identity   1.7954E-02  4.6153E-02  1.7468E-15
+51: ROTATING_DEFECT lowest three eigenvalues   2.473639E-09  5.150196E-01  6.426563E-01
+51: ROTATING_GUARD scaled |grad j| min, cylindrical slope min   6.6253E-01  6.6250E-01  pinned, crossing nodes      1     0
+51: ROTATING_DEFECT background frozen-map residual   2.0323E-13
+51: ROTATING_VARIANT_DJ e_c   2.000E+15 production lambda   4.499457E-02 null defect   1.4317E-02  Delta j dropped null defect   8.2067E-17
+51: ROTATING_VARIANT_DJ e_c   3.200E+15 production lambda  -3.625884E-02 null defect   1.1582E-02  Delta j dropped null defect   1.7699E-16
+51: ROTATING_VARIANT axis   8.000E-01 production overlap with the delta-1 coefficients   9.9969E-01
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9499236310680E-01 lambda   -1.00091933238E-02 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9007931794441E-01 lambda   -7.39938528331E-03 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9746732492234E-01 lambda   -1.13156002826E-02 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.8764111238250E-01 lambda   -6.09597662574E-03 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.9995466154695E-01 lambda   -1.26230142580E-02 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.8521503719651E-01 lambda   -4.80153281783E-03 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    5.0245443485468E-01 lambda   -1.39314417260E-02 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.8280103203633E-01 lambda   -3.49980139892E-03 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    5.0496670702896E-01 lambda   -1.52408864948E-02 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.8039903685207E-01 lambda   -2.19905291975E-03 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    5.0749154056410E-01 lambda   -1.65513557498E-02 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.7800899189261E-01 lambda   -8.99284236427E-04 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    5.1002899826692E-01 lambda   -1.78628527292E-02 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.7563083770409E-01 lambda    3.99508025815E-04 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.7638333303602E-01 lambda   -1.20516679751E-05 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.7636129777836E-01 lambda   -8.34844233514E-09 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  0 h_c    4.7636128250381E-01 lambda    1.95311053219E-10 overlap   1.000E+00
+51: ROTATING_ROOT_STEP variant  2 h_c    4.9499236310680E-01 lambda   -1.12523153409E-02 overlap   9.685E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.9007931794441E-01 lambda   -8.32220289185E-03 overlap   9.683E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.9746732492234E-01 lambda   -1.27179845365E-02 overlap   9.686E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.8764111238250E-01 lambda   -6.85774873034E-03 overlap   9.682E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.9995466154695E-01 lambda   -1.41840699911E-02 overlap   9.687E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.8521503719651E-01 lambda   -5.40282598612E-03 overlap   9.681E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    5.0245443485468E-01 lambda   -1.56505790565E-02 overlap   9.688E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.8280103203633E-01 lambda   -3.93892960995E-03 overlap   9.679E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    5.0496670702896E-01 lambda   -1.71175194563E-02 overlap   9.689E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.8039903685207E-01 lambda   -2.47526851910E-03 overlap   9.678E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    5.0749154056410E-01 lambda   -1.85848982911E-02 overlap   9.690E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.7800899189261E-01 lambda   -1.01198567360E-03 overlap   9.677E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    5.1002899826692E-01 lambda   -2.00527221751E-02 overlap   9.691E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.7563083770409E-01 lambda    4.50923719856E-04 overlap   9.676E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.7638733469963E-01 lambda   -1.51840012637E-05 overlap   9.677E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.7636269092993E-01 lambda   -1.05652165441E-08 overlap   9.677E-01
+51: ROTATING_ROOT_STEP variant  2 h_c    4.7636267377095E-01 lambda    2.63233893336E-11 overlap   9.677E-01
+51: ROTATING_MODEL h_c   4.763612825038E-01 rho0_c [Msun units]   3.05074117E-03  T/|W|, M, M_b [Msun], J   4.75456959E-02  1.76423402E+00  1.93804859E+00  1.31661519E+00
+51: ROTATING_MODEL h_c   4.763626737709E-01 rho0_c [Msun units]   3.05075237E-03  T/|W|, M, M_b [Msun], J   4.75456772E-02  1.76423395E+00  1.93804852E+00  1.31661478E+00
+51: ROTATING_VARIANT_UNIFORM axis   8.000E-01 production e_c   2.459018712852E+15 uniform delta Omega e_c   2.459029851052E+15 relative   4.5295E-06
+51: ROTATING_VARIANT_UNIFORM separation   4.5295E-06 registered trial-space uncertainty   1.0000E-03
+51: ROTATING_GUARD rigid point scaled, cylindrical   9.3075E-01  9.3070E-01
+51: ROTATING_GUARD manufactured j-constant point scaled, cylindrical   5.4177E-17  5.0605E-17
+51: ROTATING_REFUSAL scalar-tensor theory status   1  3; Rotating m=0 neutral point requires GR, uniform rotation and a converged background
+51: ROTATING_REFUSAL differential rotation law status   1  3; Rotating m=0 neutral point requires GR, uniform rotation and a converged background
+51: ROTATING_REFUSAL phase transition status   1  3; Rotating m=0 neutral point requires GR, uniform rotation and a converged background
+51: ROTATING_REFUSAL non-finite background status   1  3; m=0 neutral: non-finite background
+51: ROTATING_REFUSAL lost branch status   5  5; m=0 neutral: projected mode not identified (branch lost, degenerate or complex)
+51: ROTATING_REFUSAL metric response does not converge status   4  3; m=0 neutral: metric response did not converge (Ritz values recorded)
+51:   Ritz magnitudes:   1.387E+00  1.387E+00  5.149E-15  5.815E-01  1.042E+00  1.042E+00  9.968E-01  9.968E-01  8.207E-01  9.954E-01  9.954E-01  9.841E-01  9.841E-01  9.824E-01  9.824E-01  9.783E-01  9.783E-01  9.029E-01  9.161E-01  9.269E-01  9.648E-01  9.648E-01  9.477E-01  1.008E+00  1.008E+00  1.002E+00  1.002E+00  1.005E+00  9.910E-01  9.910E-01
+51: ROTATING_REFUSAL angular-momentum gradient 0/0 status   1  3; m=0 neutral: angular-momentum gradient vanishes or turns over off the axis
+51: ROTATING_REFUSAL nonrotating background status   1  3; m=0 neutral: background must rotate (Omega_e > 0, |r_ratio-1| >= 1e-3)
+51: ROTATING_DISPATCH direct, entry   -8.703789857034405E-03  -8.703789857034405E-03
+51:   m0_rotating: 23 passed, 0 failed
+2/7 Test #51: test_m0_rotating ..................   Passed   67.06 sec
+test 66
+    Start 66: test_quasiradial_block
+
+66: Test command: /bin/bash "/Users/horay/ptmp/GRASS.wt/qnm_panel_params/records/qnm/il_block_lu_impl_evidence/capture_properties.sh" "/private/tmp/grass-qnm-panel.1meL2E/base/tests/run_regression.sh" "/private/tmp/grass-qnm-panel.1meL2E/build-base/tests/test_quasiradial_block" "/private/tmp/grass-qnm-panel.1meL2E/run-base/Cont/properties.dat" "/private/tmp/grass-qnm-panel.1meL2E/base/tests/reference/test_quasiradial_block.ref" "/private/tmp/grass-qnm-panel.1meL2E/base/tests/qnm/quasiradial_block.nml"
+66: Working Directory: /private/tmp/grass-qnm-panel.1meL2E/run-base
+66: Environment variables:
+66:  MallocLargeCache=0
+66:  OMP_NUM_THREADS=1
+66:  VECLIB_MAXIMUM_THREADS=1
+66:  OPENBLAS_NUM_THREADS=1
+66: Test timeout computed to be: 120
+66: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+66: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+66:
+66:  # EOS: neutral_N1_K100
+66:  # Low-density EOS: tail
+66:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+66:
+66:  Configurating spherical guess ...
+66:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+66:     |         1       16.95000       14.04875        1.39987        0.07275
+66:     |         2       17.10255       14.15486        1.40022        0.07388
+66:     |         3       11.99819       14.15486        1.40022        0.07388
+66:
+66:  Off-loading data ...   took     0.033203 [s]
+66:   ====================================
+66:                Converged
+66:      Central rho =   7.904612302E+14  g/cm^3   5.869898291E-04
+66:   Central energy =   8.916400000E+14    g/cm^3
+66:      Axial ratio =   1.000000000E+00
+66:    Central Omega =       0.000000000  Hz
+66:    Equator Omega =       0.000000000  Hz
+66:     Kepler Omega =    1288.438074943  Hz
+66:         ADM Mass =       1.400195690 M_o
+66:    Baryonic Mass =       1.506161720 M_o ( binding =  -1.059660304E-01 )
+66:    Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+66:      Slow rot. I =      13.864362090
+66:              T/W =       0.000000000
+66:          Coord R =      11.997750670  km
+66:          Areal R =      14.153929281  km
+66:
+66:          Geroch-Hansen moments
+66:   16 nodes, fit r/r_e=[10, 80], degree=3
+66:        GH M2/M^3 =   1.430487816E-04
+66:        GH S3/M^4 =   0.000000000E+00
+66:        GH M4/M^5 =   8.208866253E-06
+66:     GH M2 spread =   7.782376923E-06
+66:     GH S3 spread =   0.000000000E+00
+66:     GH M4 spread =   4.476793751E-07
+66:      GH asym M/M =   9.998284798E-01
+66:    GH asym J/M^2 =   0.000000000E+00
+66:        GH B0/M^2 =  -2.500215522E-01
+66:        GH B2/M^4 =  -7.107136050E-17
+66:      GH nu20/M^3 =  -5.497203716E-15
+66:      GH nu40/M^5 =  -6.143772425E-10
+66:   GH omega30/M^4 =   0.000000000E+00
+66:
+66:            Quasi-radial modes
+66:   trials (8,0), 0 incomplete windows
+66:         F (0,0) f =   1.442867732E+03 Hz   Im =   0.000000000E+00 Hz
+66:        H1 (1,1) f =   3.954551864E+03 Hz   Im =   0.000000000E+00 Hz
+66:        H2 (2,2) f =   5.915552924E+03 Hz   Im =   0.000000000E+00 Hz
+66:        H3 (3,3) f =   7.774554373E+03 Hz   Im =   0.000000000E+00 Hz
+66:        H4 (4,4) f =   9.588544353E+03 Hz   Im =   0.000000000E+00 Hz
+66:        H5 (5,5) f =   1.137823773E+04 Hz   Im =   0.000000000E+00 Hz
+66:        H6 (6,6) f =   1.315362725E+04 Hz   Im =   0.000000000E+00 Hz
+66:        H7 (7,7) f =   1.493892573E+04 Hz   Im =   0.000000000E+00 Hz
+66:  [Note: Omega = 0, Dirac gauge: real spectrum; Im is nonzero only for unstable modes.]
+66:
+66:            Non-radial modes
+66:  unavailable = switched off (non_radial_modes)
+66:
+66:  In code unit:
+66:    h_c   2.279315287E-01   r_e   3.269451005E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+66:   ====================================
+66: [Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+66:
+66: Elapsed time [s]:     0.4628
+66:            Ham L2:     1.6076311016990818E-04
+66:              GRV2:     5.6452255566999733E-05
+66:
+66: Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+66: STOP One model solved!
+66:   regression: PASS (3 values; default tol=1e-4, overrides=3)
+3/7 Test #66: test_quasiradial_block ............   Passed    0.86 sec
+test 67
+    Start 67: test_quasiradial_block_rotating
+
+67: Test command: /bin/bash "/Users/horay/ptmp/GRASS.wt/qnm_panel_params/records/qnm/il_block_lu_impl_evidence/capture_properties.sh" "/private/tmp/grass-qnm-panel.1meL2E/base/tests/run_regression.sh" "/private/tmp/grass-qnm-panel.1meL2E/build-base/tests/test_quasiradial_block" "/private/tmp/grass-qnm-panel.1meL2E/run-base/Cont/properties.dat" "/private/tmp/grass-qnm-panel.1meL2E/base/tests/reference/test_quasiradial_block_rotating.ref" "/private/tmp/grass-qnm-panel.1meL2E/base/tests/qnm/quasiradial_block_rotating.nml"
+67: Working Directory: /private/tmp/grass-qnm-panel.1meL2E/run-base
+67: Environment variables:
+67:  MallocLargeCache=0
+67:  OMP_NUM_THREADS=1
+67:  VECLIB_MAXIMUM_THREADS=1
+67:  OPENBLAS_NUM_THREADS=1
+67: Test timeout computed to be: 120
+67: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+67: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+67:
+67:  # EOS: neutral_N1_K100
+67:  # Low-density EOS: tail
+67:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+67:
+67:  Configurating spherical guess ...
+67:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+67:     |         1       16.95000       14.04875        1.39987        0.07275
+67:     |         2       17.10255       14.15486        1.40022        0.07388
+67:     |         3       11.99819       14.15486        1.40022        0.07388
+67:
+67:  Off-loading data ...   took     0.036856 [s]
+67:   ====================================
+67:                Converged
+67:      Central rho =   7.904612302E+14  g/cm^3   5.869898291E-04
+67:   Central energy =   8.916400000E+14    g/cm^3
+67:      Axial ratio =   9.500000000E-01
+67:    Central Omega =     347.659779433  Hz
+67:    Equator Omega =     347.659779433  Hz
+67:     Kepler Omega =    1248.790427622  Hz
+67:         ADM Mass =       1.431676937 M_o
+67:    Baryonic Mass =       1.540737507 M_o ( binding =  -1.090605707E-01 )
+67:    Ang. Momentum =       0.456163913   ( chi = 0.2226 )
+67:      Slow rot. I =      14.298965042
+67:              T/W =       0.012026802
+67:          Coord R =      12.297868697  km
+67:          Areal R =      14.515092171  km
+67:
+67:          Geroch-Hansen moments
+67:   16 nodes, fit r/r_e=[10, 80], degree=3
+67:        GH M2/M^3 =  -3.206646658E-01
+67:        GH S3/M^4 =  -1.586528912E-01
+67:        GH M4/M^5 =   2.910102215E-01
+67:     GH M2 spread =   7.100085030E-05
+67:     GH S3 spread =   9.799842935E-05
+67:     GH M4 spread =   9.953095170E-05
+67:      GH asym M/M =   9.999969749E-01
+67:    GH asym J/M^2 =   2.225865754E-01
+67:        GH B0/M^2 =  -2.451399678E-01
+67:        GH B2/M^4 =   4.331806322E-02
+67:      GH nu20/M^3 =   3.141866592E-01
+67:      GH nu40/M^5 =  -2.840074269E-01
+67:   GH omega30/M^4 =  -1.040382881E-01
+67:
+67:            Quasi-radial modes
+67:   trials (5,2), 0 incomplete windows
+67:         F (1,1) f =   3.941785765E+02 Hz   Im =  -8.185750240E-06 Hz
+67:        H1 (5,4) f =   4.324026148E+02 Hz   Im =   1.070886496E-05 Hz
+67:        H2 (5,5) f =   4.435590527E+02 Hz   Im =  -7.773729864E-06 Hz
+67:        H3 (3,5) f =   4.808958427E+02 Hz   Im =   1.141205320E-07 Hz
+67:        H4 (3,5) f =   5.266963983E+02 Hz   Im =  -2.457645045E-07 Hz
+67:        H5 (3,3) f =   6.989560913E+02 Hz   Im =   5.706351063E-06 Hz
+67:        H6 (0,0) f =   1.411791865E+03 Hz   Im =  -8.056219891E-03 Hz
+67:        H7 (0,0) f =   1.607078892E+03 Hz   Im =   5.730122930E-01 Hz
+67:        H8 (1,0) f =   2.426212174E+03 Hz   Im =   1.015087618E-03 Hz
+67:        H9 (1,1) f =   3.644848890E+03 Hz   Im =   8.784596795E-02 Hz
+67:       H10 (1,1) f =   3.893392353E+03 Hz   Im =   1.200080980E-02 Hz
+67:       H11 (2,1) f =   4.820577953E+03 Hz   Im =   1.311022283E-03 Hz
+67:       H12 (2,2) f =   5.558771905E+03 Hz   Im =   1.907189313E-02 Hz
+67:       H13 (2,2) f =   5.841591318E+03 Hz   Im =   2.665962845E-03 Hz
+67:       H14 (3,2) f =   6.802127200E+03 Hz   Im =  -1.274549583E-03 Hz
+67:       H15 (3,3) f =   7.380400977E+03 Hz   Im =  -2.008152409E-02 Hz
+67:       H16 (3,3) f =   7.704732439E+03 Hz   Im =  -1.557658140E-02 Hz
+67:       H17 (4,3) f =   8.603400755E+03 Hz   Im =   1.926942477E-03 Hz
+67:       H18 (4,4) f =   9.144866251E+03 Hz   Im =   3.663866963E-02 Hz
+67:       H19 (4,4) f =   9.529990313E+03 Hz   Im =   3.181478162E-02 Hz
+67:       H20 (5,4) f =   1.030670830E+04 Hz   Im =  -1.905210368E-03 Hz
+67:       H21 (5,4) f =   1.091499434E+04 Hz   Im =  -2.934622652E-02 Hz
+67:       H22 (5,5) f =   1.139515495E+04 Hz   Im =  -2.076975522E-02 Hz
+67:       H23 (6,5) f =   1.205031758E+04 Hz   Im =  -1.559928263E-04 Hz
+67:       H24 (6,6) f =   1.288844018E+04 Hz   Im =   5.743702833E-03 Hz
+67:       H25 (7,5) f =   1.406167995E+04 Hz   Im =   7.882705246E-04 Hz
+67:  [Note: Imaginary parts are dominated by discretisation and are not converged.]
+67:
+67:            Non-radial modes
+67:  unavailable = switched off (non_radial_modes)
+67:
+67:  In code unit:
+67:    h_c   2.279315287E-01   r_e   3.351234767E-01   Fmax   0.000000000E+00   Omega_e   8.960731567E-02
+67:   ====================================
+67: [Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+67:
+67: Elapsed time [s]:    33.4475
+67:            Ham L2:     1.6042547555237909E-04
+67:              GRV2:     4.9950823914197733E-05
+67:
+67: Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+67: STOP One model solved!
+67:   regression: PASS (2 values; default tol=1e-4, overrides=1)
+4/7 Test #67: test_quasiradial_block_rotating ...   Passed   33.70 sec
+test 68
+    Start 68: test_nonradial_block
+
+68: Test command: /bin/bash "/Users/horay/ptmp/GRASS.wt/qnm_panel_params/records/qnm/il_block_lu_impl_evidence/capture_properties.sh" "/private/tmp/grass-qnm-panel.1meL2E/base/tests/qnm/check_nonradial_block.sh" "/private/tmp/grass-qnm-panel.1meL2E/build-base/tests/test_nonradial_block" "/private/tmp/grass-qnm-panel.1meL2E/run-base/Cont/properties.dat" "/private/tmp/grass-qnm-panel.1meL2E/base/tests/reference/test_nonradial_block.ref" "/private/tmp/grass-qnm-panel.1meL2E/base/tests/qnm/nonradial_block.nml"
+68: Working Directory: /private/tmp/grass-qnm-panel.1meL2E/run-base
+68: Test timeout computed to be: 240
+68: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+68: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+68:
+68:  # EOS: neutral_N1_K100
+68:  # Low-density EOS: tail
+68:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+68:
+68:  Configurating spherical guess ...
+68:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+68:     |         1       16.20000       11.92138        1.62418        0.03657
+68:     |         2       16.27452       11.96361        1.62430        0.03702
+68:     |         3        9.41233       11.96361        1.62430        0.03702
+68:
+68:  Off-loading data ...   took     0.032099 [s]
+68:   ====================================
+68:                Converged
+68:      Central rho =   1.590411807E+15  g/cm^3   1.181026367E-03
+68:   Central energy =   2.000000000E+15    g/cm^3
+68:      Axial ratio =   1.000000000E+00
+68:    Central Omega =       0.000000000  Hz
+68:    Equator Omega =       0.000000000  Hz
+68:     Kepler Omega =    1785.790736093  Hz
+68:         ADM Mass =       1.624210144 M_o
+68:    Baryonic Mass =       1.781527834 M_o ( binding =  -1.573176892E-01 )
+68:    Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+68:      Slow rot. I =       7.690008509
+68:              T/W =       0.000000000
+68:          Coord R =       9.412590670  km
+68:          Areal R =      11.963325044  km
+68:
+68:          Geroch-Hansen moments
+68:   16 nodes, fit r/r_e=[10, 80], degree=3
+68:        GH M2/M^3 =   9.937589529E-05
+68:        GH S3/M^4 =   0.000000000E+00
+68:        GH M4/M^5 =   5.695459815E-06
+68:     GH M2 spread =   1.152181514E-05
+68:     GH S3 spread =   0.000000000E+00
+68:     GH M4 spread =   6.616576630E-07
+68:      GH asym M/M =   9.998966773E-01
+68:    GH asym J/M^2 =   0.000000000E+00
+68:        GH B0/M^2 =  -2.500228809E-01
+68:        GH B2/M^4 =  -3.073989353E-17
+68:      GH nu20/M^3 =  -7.628792298E-15
+68:      GH nu40/M^5 =  -2.327704026E-10
+68:   GH omega30/M^4 =   0.000000000E+00
+68:
+68:            Quasi-radial modes
+68:  unavailable = switched off (quasi_radial_modes)
+68:
+68:            Non-radial modes
+68:  m = +2
+68:   trials (8,1), 0 incomplete windows
+68:       l=2 (0,0) f =   2.160654123E+03 Hz   Im =   1.065144746E+00 Hz   df =  -3.535432523E-04 Hz   dIm =   4.915874566E-06 Hz
+68:       l=4 (0,0) f =   3.232842425E+03 Hz   Im =   2.373866594E-04 Hz   df =  -4.162341926E-06 Hz   dIm =  -6.321419782E-08 Hz
+68:       l=2 (1,1) f =   4.646606437E+03 Hz   Im =   2.870314026E-01 Hz   df =  -3.046953361E-03 Hz   dIm =   1.839935556E-05 Hz
+68:       l=4 (1,1) f =   6.316447492E+03 Hz   Im =   1.018810473E-03 Hz   df =  -1.400915269E-04 Hz   dIm =   2.659705832E-06 Hz
+68:       l=2 (2,2) f =   6.995452038E+03 Hz   Im =   5.789452152E-03 Hz   df =  -5.057679186E-03 Hz   dIm =  -1.136519370E-04 Hz
+68:       l=4 (2,2) f =   8.828160845E+03 Hz   Im =   1.128616942E-03 Hz   df =   1.290759859E-03 Hz   dIm =  -3.283113650E-05 Hz
+68:       l=2 (3,3) f =   9.269712534E+03 Hz   Im =   7.604638772E-04 Hz   df =   2.817136661E-01 Hz   dIm =  -5.145790354E-04 Hz
+68:       l=4 (3,3) f =   1.116213789E+04 Hz   Im =   8.534602544E-04 Hz   df =   1.500665200E-01 Hz   dIm =   2.681821518E-04 Hz
+68:       l=2 (4,4) f =   1.149429330E+04 Hz   Im =   9.703159284E-05 Hz   df =   4.912727802E+00 Hz   dIm =  -2.226405472E-03 Hz
+68:       l=4 (4,4) f =   1.341799496E+04 Hz   Im =  -3.403218662E-03 Hz   df =   3.095651919E+00 Hz   dIm =  -1.618474976E-03 Hz
+68:       l=2 (5,5) f =   1.368870982E+04 Hz   Im =  -2.029795339E-03 Hz   df =   5.078611360E+01 Hz   dIm =  -5.619110049E-04 Hz
+68:  m = -2
+68:   trials (8,1), 0 incomplete windows
+68:       l=2 (0,0) f =   2.160654123E+03 Hz   Im =   1.065144746E+00 Hz   df =  -3.535432523E-04 Hz   dIm =   4.915874566E-06 Hz
+68:       l=4 (0,0) f =   3.232842425E+03 Hz   Im =   2.373866594E-04 Hz   df =  -4.162341926E-06 Hz   dIm =  -6.321419782E-08 Hz
+68:       l=2 (1,1) f =   4.646606437E+03 Hz   Im =   2.870314026E-01 Hz   df =  -3.046953361E-03 Hz   dIm =   1.839935556E-05 Hz
+68:       l=4 (1,1) f =   6.316447492E+03 Hz   Im =   1.018810473E-03 Hz   df =  -1.400915269E-04 Hz   dIm =   2.659705832E-06 Hz
+68:       l=2 (2,2) f =   6.995452038E+03 Hz   Im =   5.789452152E-03 Hz   df =  -5.057679186E-03 Hz   dIm =  -1.136519370E-04 Hz
+68:       l=4 (2,2) f =   8.828160845E+03 Hz   Im =   1.128616942E-03 Hz   df =   1.290759859E-03 Hz   dIm =  -3.283113650E-05 Hz
+68:       l=2 (3,3) f =   9.269712534E+03 Hz   Im =   7.604638772E-04 Hz   df =   2.817136661E-01 Hz   dIm =  -5.145790354E-04 Hz
+68:       l=4 (3,3) f =   1.116213789E+04 Hz   Im =   8.534602544E-04 Hz   df =   1.500665200E-01 Hz   dIm =   2.681821518E-04 Hz
+68:       l=2 (4,4) f =   1.149429330E+04 Hz   Im =   9.703159284E-05 Hz   df =   4.912727802E+00 Hz   dIm =  -2.226405472E-03 Hz
+68:       l=4 (4,4) f =   1.341799496E+04 Hz   Im =  -3.403218662E-03 Hz   df =   3.095651919E+00 Hz   dIm =  -1.618474976E-03 Hz
+68:       l=2 (5,5) f =   1.368870982E+04 Hz   Im =  -2.029795339E-03 Hz   df =   5.078611360E+01 Hz   dIm =  -5.619110049E-04 Hz
+68:
+68:  In code unit:
+68:    h_c   4.154628778E-01   r_e   2.564981126E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+68:   ====================================
+68: [Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+68:
+68: Elapsed time [s]:    15.9352
+68:            Ham L2:     3.8124004013578128E-04
+68:              GRV2:     2.5361260473148018E-06
+68:
+68: Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+68: STOP One model solved!
+68: non-radial block: PASS (27 lines)
+5/7 Test #68: test_nonradial_block ..............   Passed   16.23 sec
+test 69
+    Start 69: test_nonradial_block_rotating
+
+69: Test command: /bin/bash "/Users/horay/ptmp/GRASS.wt/qnm_panel_params/records/qnm/il_block_lu_impl_evidence/capture_properties.sh" "/private/tmp/grass-qnm-panel.1meL2E/base/tests/qnm/check_nonradial_block.sh" "/private/tmp/grass-qnm-panel.1meL2E/build-base/tests/test_nonradial_block" "/private/tmp/grass-qnm-panel.1meL2E/run-base/Cont/properties.dat" "/private/tmp/grass-qnm-panel.1meL2E/base/tests/reference/test_nonradial_block_rotating.ref" "/private/tmp/grass-qnm-panel.1meL2E/base/tests/qnm/nonradial_block_rotating.nml"
+69: Working Directory: /private/tmp/grass-qnm-panel.1meL2E/run-base
+69: Test timeout computed to be: 240
+69: loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+69: Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+69:
+69:  # EOS: neutral_N1_K100
+69:  # Low-density EOS: tail
+69:  EOS data is in with log(h_min) =   1.0238518539282724E-016
+69:
+69:  Configurating spherical guess ...
+69:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+69:     |         1       16.20000       11.92138        1.62418        0.03657
+69:     |         2       16.27452       11.96361        1.62430        0.03702
+69:     |         3        9.41233       11.96361        1.62430        0.03702
+69:
+69:  Off-loading data ...   took     0.036752 [s]
+69:   ====================================
+69:                Converged
+69:      Central rho =   1.590411807E+15  g/cm^3   1.181026367E-03
+69:   Central energy =   2.000000000E+15    g/cm^3
+69:      Axial ratio =   9.900000000E-01
+69:    Central Omega =     224.199139657  Hz
+69:    Equator Omega =     224.199139657  Hz
+69:     Kepler Omega =    1765.309105489  Hz
+69:         ADM Mass =       1.629990383 M_o
+69:    Baryonic Mass =       1.787941114 M_o ( binding =  -1.579507314E-01 )
+69:    Ang. Momentum =       0.247098527   ( chi = 0.0930 )
+69:      Slow rot. I =       7.729175064
+69:              T/W =       0.002359689
+69:          Coord R =       9.452712959  km
+69:          Areal R =      12.015537942  km
+69:
+69:          Geroch-Hansen moments
+69:   16 nodes, fit r/r_e=[10, 80], degree=3
+69:        GH M2/M^3 =  -2.826485198E-02
+69:        GH S3/M^4 =  -5.217948479E-03
+69:        GH M4/M^5 =   8.875620444E-04
+69:     GH M2 spread =   2.447354863E-05
+69:     GH S3 spread =   6.739344839E-06
+69:     GH M4 spread =   4.406808625E-06
+69:      GH asym M/M =   9.999933987E-01
+69:    GH asym J/M^2 =   9.302076976E-02
+69:        GH B0/M^2 =  -2.488388375E-01
+69:        GH B2/M^4 =   3.370265204E-03
+69:      GH nu20/M^3 =   2.672104638E-02
+69:      GH nu40/M^5 =  -8.769951245E-04
+69:   GH omega30/M^4 =  -3.306304000E-03
+69:
+69:            Quasi-radial modes
+69:  unavailable = switched off (quasi_radial_modes)
+69:
+69:            Non-radial modes
+69:  m = +2
+69:   trials (8,1), 0 incomplete windows
+69:       l=2 (0,0) f =   1.839787027E+03 Hz   Im =   4.443163097E-01 Hz   df =  -3.418840307E-04 Hz   dIm =   2.850146546E-06 Hz
+69:       l=4 (1,0) f =   2.848394233E+03 Hz   Im =   1.384663732E-04 Hz   df =  -4.695148532E-06 Hz   dIm =  -3.006024958E-08 Hz
+69:       l=2 (1,1) f =   4.224245296E+03 Hz   Im =   1.802750434E-01 Hz   df =  -3.006175987E-03 Hz   dIm =   1.320234685E-05 Hz
+69:       l=4 (2,1) f =   5.879392272E+03 Hz   Im =   6.391679010E-04 Hz   df =   9.520130446E-04 Hz   dIm =   2.976490954E-06 Hz
+69:       l=2 (2,2) f =   6.538443629E+03 Hz   Im =   3.044913897E-03 Hz   df =  -5.157181010E-03 Hz   dIm =  -1.036360845E-04 Hz
+69:       l=4 (3,2) f =   8.370824139E+03 Hz   Im =   8.140726902E-04 Hz   df =   6.095088210E-04 Hz   dIm =   9.798268359E-07 Hz
+69:       l=2 (3,3) f =   8.790208414E+03 Hz   Im =   7.454916284E-04 Hz   df =   2.665027733E-01 Hz   dIm =  -6.035761964E-04 Hz
+69:       l=4 (4,3) f =   1.068340504E+04 Hz   Im =   7.036339441E-04 Hz   df =   3.246934803E-01 Hz   dIm =   2.393375572E-04 Hz
+69:       l=2 (4,4) f =   1.099623157E+04 Hz   Im =   3.078425087E-04 Hz   df =   4.571828499E+00 Hz   dIm =  -2.246724596E-03 Hz
+69:       l=4 (5,4) f =   1.291214371E+04 Hz   Im =  -2.223650797E-03 Hz   df =   2.431185906E+00 Hz   dIm =  -3.753059922E-04 Hz
+69:       l=2 (5,5) f =   1.317363994E+04 Hz   Im =  -1.261996232E-03 Hz   df =   4.835818166E+01 Hz   dIm =  -1.769588252E-03 Hz
+69:  m = -2
+69:   trials (8,1), 0 incomplete windows
+69:       l=2 (0,0) f =   2.446306699E+03 Hz   Im =   2.160462895E+00 Hz   df =  -4.030484565E-04 Hz   dIm =   8.571227283E-06 Hz
+69:       l=4 (1,0) f =   3.598283212E+03 Hz   Im =   5.541667133E-04 Hz   df =  -5.476135129E-06 Hz   dIm =  -4.101974111E-08 Hz
+69:       l=2 (1,1) f =   4.998224357E+03 Hz   Im =   4.428748374E-01 Hz   df =  -3.278488568E-03 Hz   dIm =   2.584750431E-05 Hz
+69:       l=4 (2,1) f =   6.696003920E+03 Hz   Im =   1.390974771E-03 Hz   df =   9.198006295E-04 Hz   dIm =   3.353867338E-06 Hz
+69:       l=2 (2,2) f =   7.343407297E+03 Hz   Im =   1.119255846E-02 Hz   df =  -5.654328905E-03 Hz   dIm =  -1.058927683E-04 Hz
+69:       l=4 (3,2) f =   9.193878161E+03 Hz   Im =   1.016764709E-03 Hz   df =   1.605078232E-04 Hz   dIm =  -2.953160393E-07 Hz
+69:       l=2 (3,3) f =   9.605794871E+03 Hz   Im =   6.505733039E-04 Hz   df =   2.881297218E-01 Hz   dIm =  -4.738962506E-04 Hz
+69:       l=4 (4,3) f =   1.150863019E+04 Hz   Im =   8.007494401E-04 Hz   df =   3.401525373E-01 Hz   dIm =   2.600525258E-04 Hz
+69:       l=2 (4,4) f =   1.181664442E+04 Hz   Im =   1.428835024E-04 Hz   df =   4.966983619E+00 Hz   dIm =  -1.888026893E-03 Hz
+69:       l=4 (5,4) f =   1.373868369E+04 Hz   Im =  -1.963984615E-03 Hz   df =   2.703835189E+00 Hz   dIm =  -4.477285148E-04 Hz
+69:       l=2 (5,5) f =   1.399677360E+04 Hz   Im =  -9.800652893E-04 Hz   df =   5.082402191E+01 Hz   dIm =  -3.457055968E-04 Hz
+69:
+69:  In code unit:
+69:    h_c   4.154628778E-01   r_e   2.575914664E-01   Fmax   0.000000000E+00   Omega_e   4.441703633E-02
+69:   ====================================
+69: [Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+69:
+69: Elapsed time [s]:    31.3038
+69:            Ham L2:     3.7706144939104075E-04
+69:              GRV2:     4.3651198647363681E-05
+69:
+69: Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+69: STOP One model solved!
+69: non-radial block: PASS (27 lines)
+6/7 Test #69: test_nonradial_block_rotating .....   Passed   31.49 sec
+test 71
+    Start 71: test_gr_uniform
+
+71: Test command: /bin/bash "/Users/horay/ptmp/GRASS.wt/qnm_panel_params/records/qnm/il_block_lu_impl_evidence/capture_properties.sh" "/private/tmp/grass-qnm-panel.1meL2E/base/tests/run_regression.sh" "/private/tmp/grass-qnm-panel.1meL2E/build-base/tests/test_gr_uniform" "/private/tmp/grass-qnm-panel.1meL2E/run-base/Cont/properties.dat" "/private/tmp/grass-qnm-panel.1meL2E/base/tests/reference/test_gr_uniform.ref"
+71: Working Directory: /private/tmp/grass-qnm-panel.1meL2E/run-base
+71: Environment variables:
+71:  GRASS_TIMING=0
+71:  GRASS_E_CENTER=0.8e15
+71: Test timeout computed to be: 480
+71: loadEos: largest adjacent change of ln(dp/de):   7.4452E-01
+71: Tail Gamma, a, K, printed energy mismatch:    1.58424997285763380E+00   1.00000000000189737E+00   3.94756013671502481E+00   6.66348474410295804E-12
+71:
+71:  # EOS: MPA1
+71:  # Low-density EOS: tail
+71:  EOS data is in with log(h_min) =   1.8973184960340835E-012
+71:
+71:  Configurating spherical guess ...
+71:     |      runs      r_is (km)         r (km)        m (M_o)             k2
+71:     |         1       14.85000       12.32938        1.58052        0.08108
+71:     |         2       15.05642       12.46445        1.58056        0.07977
+71:     |         3        9.99432       12.46445        1.58056        0.07977
+71:
+71:  Off-loading data ...   took     0.074914 [s]
+71:   ====================================
+71:                Converged
+71:      Central rho =   7.325401986E+14  g/cm^3   5.439781605E-04
+71:   Central energy =   8.000000000E+14    g/cm^3
+71:      Axial ratio =   7.000000000E-01
+71:    Central Omega =    1020.886374728  Hz
+71:    Equator Omega =    1020.886374728  Hz
+71:     Kepler Omega =    1403.088100072  Hz
+71:         ADM Mass =       1.886095097 M_o
+71:    Baryonic Mass =       2.111738299 M_o ( binding =  -2.256432012E-01 )
+71:    Ang. Momentum =       2.143299648   ( chi = 0.6025 )
+71:      Slow rot. I =      12.211199722
+71:              T/W =       0.093159916
+71:          Coord R =      11.748013389  km
+71:          Areal R =      14.827056667  km
+71:
+71:          Geroch-Hansen moments
+71:   32 nodes, fit r/r_e=[10, 80], degree=3
+71:        GH M2/M^3 =  -1.177432539E+00
+71:        GH S3/M^4 =  -1.324277386E+00
+71:        GH M4/M^5 =   3.075949429E+00
+71:     GH M2 spread =   2.976496894E-05
+71:     GH S3 spread =   6.946687549E-05
+71:     GH M4 spread =   1.379192195E-04
+71:      GH asym M/M =   1.000015286E+00
+71:    GH asym J/M^2 =   6.025541174E-01
+71:        GH B0/M^2 =  -2.061585077E-01
+71:        GH B2/M^4 =   1.131290016E-01
+71:      GH nu20/M^3 =   1.118966132E+00
+71:      GH nu40/M^5 =  -2.854307350E+00
+71:   GH omega30/M^4 =  -8.405772274E-01
+71:
+71:            Quasi-radial modes
+71:  unavailable = switched off (quasi_radial_modes)
+71:
+71:            Non-radial modes
+71:  unavailable = switched off (non_radial_modes)
+71:
+71:  In code unit:
+71:    h_c   2.439626372E-01   r_e   3.201396265E-01   Fmax   0.000000000E+00   Omega_e   2.513628002E-01
+71:   ====================================
+71: [Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+71:
+71: Elapsed time [s]:     0.1241
+71:            Ham L2:     1.8418834679449706E-03
+71:              GRV2:     3.2805710110463441E-05
+71:
+71: Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DIVIDE_BY_ZERO IEEE_OVERFLOW_FLAG IEEE_UNDERFLOW_FLAG
+71: STOP One model solved!
+71:   regression: PASS (16 values; default tol=1e-4, overrides=0)
+7/7 Test #71: test_gr_uniform ...................   Passed    0.62 sec
+
+The following tests passed:
+	create_output_dirs
+	test_m0_rotating
+	test_quasiradial_block
+	test_quasiradial_block_rotating
+	test_nonradial_block
+	test_nonradial_block_rotating
+	test_gr_uniform
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) = 149.98 sec

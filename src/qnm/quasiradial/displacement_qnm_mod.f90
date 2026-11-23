@@ -116,20 +116,20 @@ contains
 
   ! Radial and angular node counts of the quasi-radial mode grid of solution_properties.
   function quasiradial_grid_nodes() result(grid)
+    use para_mod, only: qnm_n_mu
     integer :: grid(2)
 
-    grid = [perturbation_radial_nodes(), 8]
+    grid = [perturbation_radial_nodes(), qnm_n_mu]
   end function quasiradial_grid_nodes
 
   subroutine survey_displacement_background(upper_edge, grid, status, trials, root_counts, unavailable, &
       mode_omega, mode_nodes)
-    use para_mod, only: Omega_e, surrogate
+    use para_mod, only: Omega_e, surrogate, lower_edge => qnm_lower_edge
     real(wp), intent(in) :: upper_edge
     integer, intent(out) :: grid(2), status, trials(2), root_counts(2)
     character(len=*), intent(out) :: unavailable
     complex(wp), allocatable, intent(out) :: mode_omega(:)
     integer, allocatable, intent(out) :: mode_nodes(:,:)
-    real(wp), parameter :: lower_edge = 0.3_wp
     type(displacement_qnm_survey_state) :: state
     type(qnm_survey_settings) :: settings
     type(qnm_survey_result) :: result

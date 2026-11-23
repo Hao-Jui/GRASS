@@ -1,0 +1,97 @@
++zsh:5> git rev-parse HEAD
+9e0b8ce04184b83678679cec19fa8589ee8eb762
++zsh:6> rg -n 'quasiradial_grid_nodes|state%lower_edge|usual_lower_edge|quasiradial_omega_per_hz|survey_(potential|nonradial|displacement)_background\(|dirac_background_modes\(' src tests -g '*.f90'
+tests/qnm/test_qnm_band_survey.f90:364:    call survey_displacement_background(band(2), grid, status, trials, counts, unavailable, roots, nodes)
+tests/qnm/test_dirac_qnm.f90:13:  use miscellaneous_mod, only: quasiradial_omega_per_hz
+tests/qnm/test_dirac_qnm.f90:112:      call dirac_background_modes(huge(1._wp), grid, status, trials, root_counts, unavailable, mode_omega, mode_nodes)
+tests/qnm/test_dirac_qnm.f90:124:    call dirac_background_modes(huge(1._wp), grid, status, trials, root_counts, unavailable, mode_omega, mode_nodes)
+tests/qnm/test_dirac_qnm.f90:148:    real(wp), parameter :: lower = 0.3_wp, upper = 15000._wp*quasiradial_omega_per_hz
+tests/qnm/test_potential_qnm.f90:24:  use miscellaneous_mod, only: quasiradial_omega_per_hz
+tests/qnm/test_potential_qnm.f90:508:            write(printed,'(2ES18.9)') survey(1)%truncation_shifts(1)/quasiradial_omega_per_hz
+tests/qnm/test_potential_qnm.f90:510:            printed_shift = cmplx(frequency_shift, damping_shift, wp)*quasiradial_omega_per_hz
+tests/qnm/test_potential_qnm.f90:528:      call survey_potential_background(m_mode, survey_band(2), survey, bands, work, settings, n_mu=n_mu, n_s=SDIV)
+tests/qnm/test_potential_qnm.f90:534:    call survey_potential_background(m_mode, survey_band(2), survey, bands, work, settings, n_mu=n_mu, &
+src/qnm/quasiradial/dirac_qnm_mod.f90:20:    displacement_projection, prepare_displacement_projection, displacement_background_refusal, quasiradial_grid_nodes
+src/qnm/quasiradial/dirac_qnm_mod.f90:52:  subroutine dirac_background_modes(upper_edge, grid, status, trials, root_counts, unavailable, &
+src/qnm/quasiradial/dirac_qnm_mod.f90:69:    grid = quasiradial_grid_nodes()
+src/core/analysis_mod.f90:289:  use miscellaneous_mod, only: write_eq_profile, quasiradial_omega_per_hz, quasiradial_status, &
+src/core/analysis_mod.f90:363:    call dirac_background_modes(qnm_upper_edge_hz*quasiradial_omega_per_hz, quasiradial_grid, &
+src/core/analysis_mod.f90:367:    call survey_displacement_background(qnm_upper_edge_hz*quasiradial_omega_per_hz, quasiradial_grid, &
+src/qnm/quasiradial/displacement_qnm_mod.f90:36:  public :: survey_displacement_background, quasiradial_grid_nodes, displacement_background_refusal
+src/qnm/quasiradial/displacement_qnm_mod.f90:118:  function quasiradial_grid_nodes() result(grid)
+src/qnm/quasiradial/displacement_qnm_mod.f90:123:  end function quasiradial_grid_nodes
+src/qnm/quasiradial/displacement_qnm_mod.f90:125:  subroutine survey_displacement_background(upper_edge, grid, status, trials, root_counts, unavailable, &
+src/qnm/quasiradial/displacement_qnm_mod.f90:139:    grid = quasiradial_grid_nodes()
+src/core/miscellaneous_mod.f90:12:  real(wp), parameter :: quasiradial_omega_per_hz = 2._wp*pi*sqrt(KAPPA)/C
+src/core/miscellaneous_mod.f90:129:  if (non_radial_modes) call survey_nonradial_background(qnm_upper_edge_hz*quasiradial_omega_per_hz, nonradial_modes)
+src/core/miscellaneous_mod.f90:246:            'f =', real(quasiradial_mode_omega(n),wp)/quasiradial_omega_per_hz, &
+src/core/miscellaneous_mod.f90:247:            ' Hz   Im =', aimag(quasiradial_mode_omega(n))/quasiradial_omega_per_hz, ' Hz'
+src/core/miscellaneous_mod.f90:254:            'f =', real(quasiradial_mode_omega(n),wp)/quasiradial_omega_per_hz, &
+src/core/miscellaneous_mod.f90:255:            ' Hz   Im =', aimag(quasiradial_mode_omega(n))/quasiradial_omega_per_hz, ' Hz'
+src/core/miscellaneous_mod.f90:282:                  write(frequency_shift,"(ES18.9)") real(modes%truncation_shifts(n),wp)/quasiradial_omega_per_hz
+src/core/miscellaneous_mod.f90:283:                  write(damping_shift,"(ES18.9)") aimag(modes%truncation_shifts(n))/quasiradial_omega_per_hz
+src/core/miscellaneous_mod.f90:288:                'f =', real(modes%omega(n),wp)/quasiradial_omega_per_hz, &
+src/core/miscellaneous_mod.f90:289:                ' Hz   Im =', aimag(modes%omega(n))/quasiradial_omega_per_hz, &
+src/qnm/potential/potential_qnm_mod.f90:161:  subroutine survey_potential_background(m_mode, upper_edge, results, bands, work, settings, n_mu, n_s, &
+src/qnm/potential/potential_qnm_mod.f90:193:      state%lower_edge = qnm_lower_edge
+src/qnm/potential/potential_qnm_mod.f90:218:      bands(1,branch) = state%lower_edge
+src/qnm/potential/potential_qnm_mod.f90:226:  subroutine survey_nonradial_background(upper_edge, modes)
+src/qnm/potential/potential_qnm_mod.f90:238:    call survey_potential_background(nonradial_azimuthal_orders(1), upper_edge, results, bands, work, &
+src/qnm/potential/potential_qnm_mod.f90:338:      state%lower_edge = lower
++zsh:7> rg -n 'qnm_n_mu|qnm_lower_edge|qnm_upper_edge_hz' src tests/CI -g '*.f90'
+tests/CI/para_panel.f90:59:  integer :: qnm_n_mu = 8
+tests/CI/para_panel.f90:60:  real(wp) :: qnm_lower_edge = 0.3_wp
+tests/CI/para_panel.f90:61:  real(wp) :: qnm_upper_edge_hz = 15000._wp
+src/main.f90:13:                      qnm_n_mu, qnm_lower_edge, qnm_upper_edge_hz
+src/main.f90:42:  write(*,*) "QNM angular nodes: ", qnm_n_mu
+src/main.f90:43:  write(*,*) "QNM lower survey edge (code angular frequency): ", qnm_lower_edge
+src/main.f90:44:  write(*,*) "QNM upper survey edge (Hz): ", qnm_upper_edge_hz
+src/para_panel.f90:59:  integer :: qnm_n_mu = 8
+src/para_panel.f90:60:  real(wp) :: qnm_lower_edge = 0.3_wp
+src/para_panel.f90:61:  real(wp) :: qnm_upper_edge_hz = 15000._wp
+src/qnm/potential/potential_qnm_mod.f90:163:    use para_mod, only: Omega_e, solver_type, surrogate, qnm_n_mu, qnm_lower_edge
+src/qnm/potential/potential_qnm_mod.f90:179:    bands(1,:) = qnm_lower_edge
+src/qnm/potential/potential_qnm_mod.f90:184:    state%m_mode = m_mode; state%n_s = perturbation_radial_nodes(); state%n_mu = qnm_n_mu
+src/qnm/potential/potential_qnm_mod.f90:193:      state%lower_edge = qnm_lower_edge
+src/qnm/potential/potential_qnm_mod.f90:321:    use para_mod, only: qnm_lower_edge
+src/qnm/potential/potential_qnm_mod.f90:327:    lower = qnm_lower_edge
+src/qnm/potential/potential_qnm_mod.f90:336:        if (lower <= 0._wp) lower = qnm_lower_edge
+src/qnm/quasiradial/displacement_qnm_mod.f90:119:    use para_mod, only: qnm_n_mu
+src/qnm/quasiradial/displacement_qnm_mod.f90:122:    grid = [perturbation_radial_nodes(), qnm_n_mu]
+src/qnm/quasiradial/displacement_qnm_mod.f90:127:    use para_mod, only: Omega_e, surrogate, lower_edge => qnm_lower_edge
+src/core/miscellaneous_mod.f90:116:                      r_e, r_circ, Fmax_h, h_center, donut, non_radial_modes, qnm_upper_edge_hz
+src/core/miscellaneous_mod.f90:129:  if (non_radial_modes) call survey_nonradial_background(qnm_upper_edge_hz*quasiradial_omega_per_hz, nonradial_modes)
+src/core/analysis_mod.f90:287:                      B_coup, KAPPA, C, n_sat, KSCALE, output, quasi_radial_modes, Omega_e, qnm_upper_edge_hz
+src/core/analysis_mod.f90:363:    call dirac_background_modes(qnm_upper_edge_hz*quasiradial_omega_per_hz, quasiradial_grid, &
+src/core/analysis_mod.f90:367:    call survey_displacement_background(qnm_upper_edge_hz*quasiradial_omega_per_hz, quasiradial_grid, &
++zsh:8> rg -n 'n_mu\s*=\s*8|grid == \[(SDIV|n_s), 8\]|survey_band\(2\)|band\(2\) = \[0\.3_wp|15000\._wp' tests/qnm -g '*.f90' -g '*.nml'
+tests/qnm/test_dirac_qnm.f90:29:  integer :: n_mu = 8, j_max = 8
+tests/qnm/test_dirac_qnm.f90:114:        all(trials == [8, 0]) .and. all(grid == [n_s, 8]) .and. root_counts(1) == size(omega) .and. &
+tests/qnm/test_dirac_qnm.f90:148:    real(wp), parameter :: lower = 0.3_wp, upper = 15000._wp*quasiradial_omega_per_hz
+tests/qnm/test_potential_qnm.f90:47:  real(wp) :: survey_band(2) = [0.3_wp, 11.5_wp], survey_axis = 1._wp
+tests/qnm/test_potential_qnm.f90:528:      call survey_potential_background(m_mode, survey_band(2), survey, bands, work, settings, n_mu=n_mu, n_s=SDIV)
+tests/qnm/test_potential_qnm.f90:534:    call survey_potential_background(m_mode, survey_band(2), survey, bands, work, settings, n_mu=n_mu, &
+tests/qnm/dirac_qnm_spectrum.nml:2: SDIV=401, MDIV=41, equation_of_state='neutral_N1_K100', n_mu=8, j_max=8,
+tests/qnm/dirac_qnm_five_field.nml:2: SDIV=401, MDIV=41, equation_of_state='neutral_N1_K100', n_mu=8, j_max=8,
+tests/qnm/dirac_qnm.nml:2: SDIV=401, MDIV=41, equation_of_state='neutral_N1_K100', n_mu=8, j_max=8,
+tests/qnm/potential_qnm_rapid.nml:3: n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+tests/qnm/potential_qnm_mpa1.nml:3: baryon_mass_goal=2.0, n_mu=8, j_max=8, k_max=1, residual_bar=1e-8,
+tests/qnm/test_qnm_band_survey.f90:35:  real(wp) :: background_energy = 0.89164e15_wp, band(2) = [0.3_wp, 5._wp]
+tests/qnm/test_qnm_band_survey.f90:366:      status == NEUTRAL_OK .and. all(grid == [SDIV, 8]) .and. all(trials == [8, 0]))
+tests/qnm/dirac_qnm_sly.nml:2: SDIV=401, MDIV=41, equation_of_state='SLy_SRq', n_mu=8, j_max=8,
++zsh:9> rg -n '15000\._wp|state%n_mu = 8|n_rays = 8|lower_edge = 0\.3_wp' records/qnm -g '*.f90'
+records/qnm/il_block_lu_impl_evidence/displacement_survey.f90:24:  real(wp), parameter :: lower_edge = 0.3_wp
+records/qnm/il_block_lu_impl_evidence/displacement_survey.f90:52:  state%n_s = SDIV; state%n_mu = 8
+records/qnm/il_block_lu_impl_evidence/displacement_survey.f90:53:  band = [lower_edge, 15000._wp*quasiradial_omega_per_hz]
+records/qnm/il_block_lu_evidence/measure.f90:114:      roots = [count(real(omega,wp) >= 0.3_wp .and. real(omega,wp) < 15000._wp*quasiradial_omega_per_hz),0]
+records/qnm/il_block_lu_evidence/measure.f90:116:      call survey_displacement_background(15000._wp*quasiradial_omega_per_hz,grid,code,trials,roots,unavailable,omega,nodes)
+records/qnm/il_surface_package_evidence/split_driver.f90:65:  n_rays = 8; j_order = 8; k_order = 0
+records/qnm/il_surface_package_evidence/split_driver.f90:73:    n_rays = 8; k_order = 1
+records/qnm/il_surface_package_evidence/split_driver.f90:75:    eos_file = 'MPA1_SR'; central_density = 1.e15_wp; n_rays = 8; k_order = 1
+records/qnm/il_surface_package_evidence/split_driver.f90:77:    eos_file = 'SLy_SRq'; n_rays = 8; k_order = 1
+records/qnm/il_surface_package_evidence/split_driver.f90:309:    upper_edge = 15000._wp*2._wp*acos(-1._wp)*sqrt(KAPPA)/C
++zsh:10> rg -n '(quasi_radial_modes|non_radial_modes)\s*=\s*\.true\.' tests -g '*.f90' -g '*.nml'
+tests/qnm/test_nonradial_block.f90:34:  if (enabled) non_radial_modes = .true.
+tests/qnm/test_quasiradial_block.f90:35:  quasi_radial_modes = .true.
++zsh:11> git diff --check
++zsh:12> cmp tests/CI/para_panel.f90 src/para_panel.f90

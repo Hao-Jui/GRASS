@@ -1,0 +1,11 @@
+ QNM surrogate: Loewner
+ QNM angular nodes:            8
+ QNM lower survey edge (code angular frequency):   0.29999999999999999
+ QNM upper survey edge (Hz):    2500.0000000000000
+   Outer boundary:   1.989999602E+02      Resolution: 201 x 41
+     Axial ratio =   1.000000000E+00
+   Equator Omega =       0.000000000  Hz
+root +2 2.160654123E+03 Hz
+root -2 2.160654123E+03 Hz
+root count +2 1
+root count -2 1

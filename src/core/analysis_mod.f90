@@ -284,7 +284,7 @@ subroutine solution_properties()
                       energy, pressure, sound_speed, velocity_sq, &
                       r_e, r_circ, mass, MSUN, l_uni, I_inertia, Love2, &
                       pi, mphi_r, B_goal, mphi_goal, h_center, sphi_m, &
-                      B_coup, KAPPA, C, n_sat, KSCALE, output, quasi_radial_modes, Omega_e
+                      B_coup, KAPPA, C, n_sat, KSCALE, output, quasi_radial_modes, Omega_e, qnm_upper_edge_hz
   use cheb_mod, only: cheb_diff_matrix, cheb_std_base, cheb_get_val_point
   use miscellaneous_mod, only: write_eq_profile, quasiradial_omega_per_hz, quasiradial_status, &
     quasiradial_grid, quasiradial_trials, quasiradial_root_counts, quasiradial_unavailable, &
@@ -360,11 +360,11 @@ subroutine solution_properties()
   yy = moi_love(2)
   Love2 = k2_from_surface_y(cc, yy) * 2.0_wp / cc**(2*2+1) / real(2*2-1, wp)
   if (output .and. quasi_radial_modes .and. Omega_e == 0._wp) then
-    call dirac_background_modes(15000._wp*quasiradial_omega_per_hz, quasiradial_grid, &
+    call dirac_background_modes(qnm_upper_edge_hz*quasiradial_omega_per_hz, quasiradial_grid, &
       quasiradial_status, quasiradial_trials, quasiradial_root_counts, quasiradial_unavailable, &
       quasiradial_mode_omega, quasiradial_mode_nodes)
   else if (output .and. quasi_radial_modes) then
-    call survey_displacement_background(15000._wp*quasiradial_omega_per_hz, quasiradial_grid, &
+    call survey_displacement_background(qnm_upper_edge_hz*quasiradial_omega_per_hz, quasiradial_grid, &
       quasiradial_status, quasiradial_trials, quasiradial_root_counts, quasiradial_unavailable, &
       quasiradial_mode_omega, quasiradial_mode_nodes)
   else if (output) then

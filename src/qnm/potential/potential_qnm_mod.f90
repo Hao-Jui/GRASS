@@ -36,7 +36,7 @@ module potential_qnm_mod
   integer, parameter :: potential_spherical_trials(2,2) = reshape([8, 1, 6, 1], [2, 2])
   integer, parameter :: potential_rotating_trials(2,3) = reshape([8, 1, 6, 1, 8, 2], [2, 3])
   integer, parameter :: nested_columns(14) = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16]
-  real(wp), parameter :: usual_lower_edge = 0.3_wp, node_clearance = 0.02_wp
+  real(wp), parameter :: node_clearance = 0.02_wp
 
   ! omega-independent data: grid, fluid state on the grid, trial jets, surface-fitted quadrature and Gram matrix.
   ! density_rhs is the unphased EOS density moment times the trial potential and density-only stress components.
@@ -122,7 +122,7 @@ module potential_qnm_mod
   type potential_qnm_survey_state
     integer :: n_s = 0, n_mu = 0, m_mode = 0, selected = 0
     logical :: reflected = .false.
-    real(wp) :: lower_edge = usual_lower_edge
+    real(wp) :: lower_edge
     type(potential_qnm_survey_trial), allocatable :: trials(:)
     type(potential_qnm_survey_work) :: work
   end type potential_qnm_survey_state
@@ -160,7 +160,7 @@ contains
   ! signed check certifies the pencil map before searching the reflected band and also returns its setup.
   subroutine survey_potential_background(m_mode, upper_edge, results, bands, work, settings, n_mu, n_s, &
       selected_setup, reflection)
-    use para_mod, only: Omega_e, solver_type, surrogate
+    use para_mod, only: Omega_e, solver_type, surrogate, qnm_n_mu, qnm_lower_edge
     integer, intent(in) :: m_mode
     real(wp), intent(in) :: upper_edge
     type(qnm_survey_result), intent(out) :: results(2)
@@ -176,12 +176,12 @@ contains
     integer :: branch, edge_status
     integer(clock_kind) :: started, finished, rate
 
-    bands(1,:) = usual_lower_edge
+    bands(1,:) = qnm_lower_edge
     bands(2,:) = upper_edge
     if (.not. ieee_is_finite(Omega_e) .or. trim(solver_type) /= 'uniform') return
     if (.not. qnm_survey_route(surrogate, loewner)) return
     rotating = Omega_e /= 0._wp
-    state%m_mode = m_mode; state%n_s = perturbation_radial_nodes(); state%n_mu = 8
+    state%m_mode = m_mode; state%n_s = perturbation_radial_nodes(); state%n_mu = qnm_n_mu
     if (present(n_s)) state%n_s = n_s
     if (present(n_mu)) state%n_mu = n_mu
     preferences%spherical_trials = potential_spherical_trials
@@ -190,7 +190,7 @@ contains
 
     do branch = 1, 2
       state%reflected = branch == 2
-      state%lower_edge = usual_lower_edge
+      state%lower_edge = qnm_lower_edge
       state%work = potential_qnm_survey_work()
       if (state%reflected .and. present(reflection) .and. state%selected > 0) then
         call resolve_potential_survey_lower(state, bands(1,branch), edge_status)
@@ -318,12 +318,13 @@ contains
   end subroutine potential_frequency_hull
 
   subroutine resolve_potential_survey_lower(state, lower, status)
+    use para_mod, only: qnm_lower_edge
     class(*), intent(inout) :: state
     real(wp), intent(out) :: lower
     integer, intent(out) :: status
     real(wp) :: hull(2), clearance_edges(2)
 
-    lower = usual_lower_edge
+    lower = qnm_lower_edge
     status = NEUTRAL_BAD_INPUT
     select type(state)
     type is(potential_qnm_survey_state)
@@ -332,7 +333,7 @@ contains
       if (status /= NEUTRAL_OK) return
       if (state%trials(state%selected)%setup%Omega /= 0._wp) then
         lower = merge(-clearance_edges(1), clearance_edges(2), state%reflected)
-        if (lower <= 0._wp) lower = usual_lower_edge
+        if (lower <= 0._wp) lower = qnm_lower_edge
       end if
       state%lower_edge = lower
     end select

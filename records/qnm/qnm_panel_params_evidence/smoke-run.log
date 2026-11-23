@@ -1,0 +1,80 @@
+
+
+ Theory: General Relativity
+ Relaxation scheme: Anderson
+ QNM surrogate: Loewner
+ QNM angular nodes:            8
+ QNM lower survey edge (code angular frequency):   0.29999999999999999
+ QNM upper survey edge (Hz):    2500.0000000000000
+ mu-grid: Legendre
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+ ------------------------------------
+ Rotation Law: Uniform
+ ------------------------------------
+   Outer boundary:   1.989999602E+02      Resolution: 201 x 41
+      Refinement: 1 (perturbation radial nodes 201)
+      Surface eps:   0.000000000E+00
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+
+ Off-loading data ...   took     0.034282 [s]
+  ====================================
+               Converged
+     Central rho =   1.590411807E+15  g/cm^3   1.181026367E-03
+  Central energy =   2.000000000E+15    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1785.790736093  Hz
+        ADM Mass =       1.624210144 M_o
+   Baryonic Mass =       1.781527834 M_o ( binding =  -1.573176892E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       7.690008509
+             T/W =       0.000000000
+         Coord R =       9.412590670  km
+         Areal R =      11.963325044  km
+
+         Geroch-Hansen moments
+  16 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =   9.937589529E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =   5.695459815E-06
+    GH M2 spread =   1.152181514E-05
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.616576630E-07
+     GH asym M/M =   9.998966773E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.500228809E-01
+       GH B2/M^4 =  -3.073989353E-17
+     GH nu20/M^3 =  -7.628792298E-15
+     GH nu40/M^5 =  -2.327704026E-10
+  GH omega30/M^4 =   0.000000000E+00
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ m = +2
+  trials (8,1), 0 incomplete windows
+      l=2 (0,0) f =   2.160654123E+03 Hz   Im =   1.065144746E+00 Hz   df =  -3.535432857E-04 Hz   dIm =   4.915873513E-06 Hz
+ m = -2
+  trials (8,1), 0 incomplete windows
+      l=2 (0,0) f =   2.160654123E+03 Hz   Im =   1.065144746E+00 Hz   df =  -3.535432857E-04 Hz   dIm =   4.915873513E-06 Hz
+
+ In code unit:
+   h_c   4.154628778E-01   r_e   2.564981126E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+
+Elapsed time [s]:     8.6197
+           Ham L2:     3.8124004013578128E-04
+             GRV2:     2.5361260473148018E-06
