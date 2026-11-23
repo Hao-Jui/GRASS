@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-23 — Owner ruling: stage 1a misses ACCEPTED; stage 1b funded; astra first rules the open design choices
+
+- Owner: "Accept, fund 1b". Accepted, not redefined: S1b (prototype gap donor-limited, 6.26e-5 against 5e-5 on the 801
+  donor) and S3b (axial frame anchor margin 176 x against 1e3 at the compactified outer edge). The outer-edge rank
+  is to be re-measured in the tube geometry as a registered bar of 1b.
+- Step 1 (running): astra design turn, brief Continuation 4, same session and worktree, 2 h, no runs. Rules U1 (wave
+  sector representation), U5 (unit quadrupole normalisation), U6 (master map at the tube from maximal + transverse
+  gauge data; no Zerilli / Moncrief body exists in GRASS), U7 (is the thin outer-edge margin expected, and the
+  well-posed rank bar with a tube), and names any 1b bar that is ill-posed.
+- Step 2 (after the rulings): the Opus lane continues with stage 1b (lift, wave seeds, exterior, flux), 12-16 h.
+
 ## 2026-11-23 — IL perturbation-grid ladder: error NOT a clean h^2 series; Richardson closed; 401 default kept; irregularity tracks the surface
 - Lane `il_pert_ladder` 81fde72 (measurement only), record `records/qnm/il_pert_ladder.md` + `.tsv` + evidence 556 kB. Background fixed at 1601 radial nodes (bytewise equal across jobs) via `background_refinement` 16/8/4/2/1; n_p = 101/201/401/801, reference n_p = 1601 on the same background; N1 sphere, MPA1_SR 0.88 (both signs), SLy_SRq sphere; 36 roots, all followed 101 -> 1601 (one MPA1 class change at 101 only). Own-201 gate reproduced to printed digits.
 - [M] Only 1/72 root components passes the second-order test (adjacent-difference ratios 4 +- 30 % at the two finest pairs, sign stable): N1 f-mode Im (3.47, 3.14). N1 Re of roots 03-11: ratio ~8 (third order); N1 overtone Im: ~16 (fourth). MPA1_SR: no component passes; f-mode Re reverses on both signs (fine ratios -3.96, +13.5). SLy_SRq: all fail; f-mode Im reverses (-14.9, +2.11).
