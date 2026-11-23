@@ -1,5 +1,39 @@
 # Development handoff
 
+## 2026-11-23 — Lorenz repair step 1: the native exterior closes on every closure-sensitive bar; one registered bar (E1b angle) missed for a near-zone reason; owner ruling needed
+
+- Record `records/qnm/qnm_lorenz_exterior_step1.md` (lane's note); evidence bundle replaced, md5 25e272b884cdae43ccadf9611bdec608 (adds
+  `exterior1/` probe sources and logs, three Wolfram scripts with their versions, dispatcher logs). Scratch in
+  `GRASS.wt/lorenz_im`, base b2db74e, `src/` unedited, nothing committed. Largest job 100 s, 1.99 GiB.
+- As run: the NATIVE 2-D operator (`assemble_qnm_field_band`, displacement options, 401 x 8, sixth-difference end rows)
+  projected on total tensor harmonics; background analytic isotropic Schwarzschild with the N1 mass and r_e; cuts
+  s = 0.6, 0.75; master fits at R = 240, 120; frequencies 0.72530134, 1.66144677455, and the complex f frequency.
+- [M] E0 PASS: unit-master power 5.5e-12 / 2.9e-12; series against propagation 1.0e-14; M = 0 limit 2.2e-16; f pole 14
+  digits; native harmonic leakage <= 2.4e-14. Dispatcher's independent replays: Zerilli reference 3.6e-16 (control
+  2.0), Regge-Wheeler series v3 2.1e-16 (control 3.6e-4), flux normalisation ratios 1 and 1 (numerical).
+- [M] E1 PASS: all 30 cases (3 frequencies x 2 signs x 5 harmonics) give (4,2,2,0), (6,3,3,0), (2,1,1,0), (7,3,3,1),
+  (3,1,1,1); rank resolved (s_F / s_1 >= 2.8e-2 against s_F+1 / s_1 <= 5e-15); no near-null of the exterior block
+  (sigma_min / sigma_max >= 2.1e-5 against tau <= 2.9e-13); gauge columns fit pure gauge to <= 2.4e-10, the others
+  do not (>= 0.08). Dispatcher read the COUNTS, RANK and EXT lines of `exterior1/logs/n1-401-final.log`.
+- [M] E2 PASS (closure-sensitive part): unwanted incoming master amplitude <= 3.4e-9 with error bound 2.5e-8 (bar
+  1e-6). Instrument checks: gauge cross-work <= 2.3e-8, Gram conservation <= 1.6e-8.
+- [M] E3 PASS: complex f frequency, Cauchy-pair sine <= 5.8e-12, incoming admixture <= 7.7e-11 (bar 1e-6).
+- [M] E4: each wrong variant reproduces its known error (sign swap -1.000000; bare h_tt work 1/2 to 6e-10 with zero
+  TT; gauge cross terms to 4.9e-9; zz mean 16/225 to 5e-15).
+- [M] E1b MISS (bar added by the dispatcher: minimum principal angle between outgoing- and incoming-selected
+  subspaces >= 1e-3 at s = 0.6 and 0.75). Polar l = 2 never meets it: 1.85e-10 at omega 0.725, s = 0.6 (sigma_min of
+  [S_out S_in] 1.31e-10), 6.6e-8 at s = 0.75, up to 1.39e-4 at omega 1.661; other harmonics meet it only at the outer
+  cut or the higher frequency. Angles follow the near-zone estimate (omega R)^(2l'+1) / ((2l'+1)!! (2l'-1)!!) within
+  ~2.5x (exponents 9.5, 5.4, 5.4, 7.4, 7.4 against 9, 5, 5, 7, 7) and are resolution independent (201 / 401 / 801:
+  2.7e-10 / 1.85e-10 / 1.93e-10). At the far cut s = 0.95 (reported only) every angle is 0.23-0.52. rank([S_out S_in]) = 2F
+  is resolved everywhere except polar l = 2, omega 0.725, s = 0.6 (26x its numerical scale, under the 1e3 margin).
+  Lane's reading: outgoing and incoming solutions are nearly identical in the near zone; the bar was placed where
+  they cannot be told apart. Not redefined; owner's ruling.
+- Reported: on the real N1 donor the same operator leaks <= 1.9e-14 out of the harmonic; its exterior metric differs
+  from Schwarzschild by <= 4.9e-5 (a radial off-shell error, not mixing). No Lorenz log-term degradation at the cuts.
+- Scope limits: every bar is necessary-only (designer's label); E5 (frame dragging) not run, so rotational mixing
+  in the exterior is untested; n_mu = 8 only; the outgoing direction of non-physical columns is tested by E1b alone.
+
 ## 2026-11-23 — Exterior probe lane accepted with eight rulings; bars revised before any data; E5 (frame dragging) deferred
 
 - Brief Continuation 1. Lane's read-only findings: the sixth-difference end row selects nothing by itself; the
