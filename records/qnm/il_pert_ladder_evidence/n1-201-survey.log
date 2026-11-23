@@ -1,0 +1,45 @@
+cwd=/Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/run
+label=n1-201-survey estimated_peak_GiB=1.1
+command=/Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/potential /Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/inputs/n1-201-survey.nml survey
+sysctl: sysctl fmt -1 1024 1: Operation not permitted
+swapouts_before=233160
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100 1601   41    8   8   1  mode survey
+PQNM_BACKGROUND M, areal R (code):   6.535970336756E-02  3.260333713771E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:  -9.2331E-07 -1.3087E-06  expected relative shift 1/2 dM/M - 3/2 dR/R:   1.5014E-06
+LADDER_GRID 1601 201 8
+PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin    2   3.000000000000000E-01   1.150000000000000E+01    0   11    0    0   4.44227E-02
+PQNM_SURVEY_TRIAL selected orders, Gram condition, setups    8   1   1.23330E+01   1
+PQNM_SURVEY_SETUP wall s     1.655682
+PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU      9    11     0    20     0
+PQNM_SURVEY_WALL s    13.580703
+PQNM_SURVEY_FALLBACK
+PQNM_SURVEY_LOEWNER    2.6166684754445E+14   2.2475619958618E-13   1.5122345912972E-09
+PQNM_SURVEY_ROOT    2   1.661452936303523E+00   8.199381579793894E-04   0   0   5.68043E-11   1.00000E-10
+PQNM_SURVEY_ROOT    2   2.485942494503958E+00   6.859652643674106E-08   0   0   8.03050E-12   1.00000E-10
+PQNM_SURVEY_ROOT    2   3.573142201492096E+00   2.210009843289467E-04   1   1   1.04482E-12   1.00000E-10
+PQNM_SURVEY_ROOT    2   4.857181002652438E+00   2.697885106576133E-07   1   1   9.23705E-17   1.00000E-10
+PQNM_SURVEY_ROOT    2   5.379378106242645E+00   3.389803183427177E-06   2   2   5.78591E-12   1.00000E-10
+PQNM_SURVEY_ROOT    2   6.788673036101380E+00  -2.359048674510525E-07   2   2   1.86964E-11   1.00000E-10
+PQNM_SURVEY_ROOT    2   7.128254723832042E+00   3.783407367298974E-08   3   3   1.78729E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   8.583482280194026E+00  -6.674258317504749E-07   3   3   3.70072E-11   1.00000E-10
+PQNM_SURVEY_ROOT    2   8.838927617532038E+00  -5.893570078104466E-07   4   4   7.61280E-11   1.00000E-10
+PQNM_SURVEY_ROOT    2   1.031821433256614E+01  -1.056037894807853E-06   4   4   1.42059E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   1.052639901630184E+01  -1.799542195934390E-06   5   5   1.43208E-16   1.00000E-10
+  potential_qnm: 1 passed, 0 failed
+real_s=14.104542 user_s=13.843035 sys_s=0.056872
+maxrss_bytes=664535040 tree_peak_sample_bytes=664354816 swaps_process=0
+swapouts_after=233160 exit=0
+background_cmp=ladder.rst identical sha256=1442af40c6b550585a8c7ac318eff19a1443ce33200f28c5de8f4b1b6cf70239
+background_cmp=ladder-scalars.bin identical sha256=5207cef0333d01b9f762c09d4202b801575b9af01cc42909b6adfead2f3fd3ac

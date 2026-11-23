@@ -1,0 +1,32 @@
+cwd=/Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/run
+label=configure estimated_peak_GiB=0.3
+command=cmake -S /Users/horay/ptmp/GRASS.wt/il_pert_ladder -B /Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/release -DCMAKE_BUILD_TYPE=Release
+sysctl: sysctl fmt -1 1024 1: Operation not permitted
+swapouts_before=233160
+Traceback (most recent call last):
+  File "/Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/watch.py", line 55, in <module>
+    peak = max(peak, aggregate_kib(process.pid))
+                     ~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/watch.py", line 29, in aggregate_kib
+    data = subprocess.check_output(["/bin/ps", "-axo", "pid=,ppid=,rss="], text=True)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1990, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+PermissionError: [Errno 1] Operation not permitted: '/bin/ps'

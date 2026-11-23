@@ -1,0 +1,4 @@
++ set -euo pipefail
++ PYTHONPATH=build/il-pert-ladder
++ python3 - /tmp
+14 assertions passed: exact h^2, finite-reference bias, wrong factor, tolerance edges, sign change, zero/absent data, class change, nonfinite root, status failure, and wrong-root identity.

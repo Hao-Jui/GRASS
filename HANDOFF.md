@@ -1,5 +1,13 @@
 # Development handoff
 
+## 2026-11-23 — IL perturbation-grid ladder: error NOT a clean h^2 series; Richardson closed; 401 default kept; irregularity tracks the surface
+- Lane `il_pert_ladder` 81fde72 (measurement only), record `records/qnm/il_pert_ladder.md` + `.tsv` + evidence 556 kB. Background fixed at 1601 radial nodes (bytewise equal across jobs) via `background_refinement` 16/8/4/2/1; n_p = 101/201/401/801, reference n_p = 1601 on the same background; N1 sphere, MPA1_SR 0.88 (both signs), SLy_SRq sphere; 36 roots, all followed 101 -> 1601 (one MPA1 class change at 101 only). Own-201 gate reproduced to printed digits.
+- [M] Only 1/72 root components passes the second-order test (adjacent-difference ratios 4 +- 30 % at the two finest pairs, sign stable): N1 f-mode Im (3.47, 3.14). N1 Re of roots 03-11: ratio ~8 (third order); N1 overtone Im: ~16 (fourth). MPA1_SR: no component passes; f-mode Re reverses on both signs (fine ratios -3.96, +13.5). SLy_SRq: all fail; f-mode Im reverses (-14.9, +2.11).
+- [M] Richardson (4X_b - X_a)/3 beats plain 401 in both components for 1/35 roots; the 101+201 pair costs 1.08-1.15x one 401 polish. Factor-2 control 6.7-13x worse (reducer checked). Richardson CLOSED.
+- [M] 201 surveys recover all 36 classes in 50-53 % of the 401 survey wall. But f-mode Im perturbation error against the 1601 reference: MPA1_SR m=+2 1.11 % at 201, 1.02 % at 401, 0.076 % at 801; SLy_SRq 0.070 % / 0.0077 %. So 201 is not a default, and rotating MPA1 f-mode damping carries ~1 % perturbation error at production 401 (this background).
+- Located, not attributed: MPA1_SR near-equator ray cut fraction 0.931 -> 0.449 and tail span 1 -> 10 cells over 201 -> 1601, one-sided quadrature count 33 -> 88; SLy_SRq cut fraction < 8e-7, tail join one cell inside the cut. Cut geometry, one-sided stencils and bulk spacing vary together in this ladder.
+- Peak RSS 5.73 GiB (1601 polish), zero swapouts.
+
 ## 2026-11-23 — Stage 1a of the constrained operator: structure passes (real, symmetric, Im omega = 0); two registered bars miss (prototype gap is donor-limited; axial rank margin at the outer edge); lane stopped
 
 - Record `records/qnm/qnm_rotating_constrained_stage1.md` (lane's note); evidence bundle replaced, md5 ef5e51bb41c2bad91f6be1619a44b12a

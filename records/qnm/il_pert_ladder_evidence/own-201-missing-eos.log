@@ -1,0 +1,17 @@
+cwd=/Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/run
+label=own-201 estimated_peak_GiB=0.85
+command=/Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/release/tests/test_potential_qnm /Users/horay/ptmp/GRASS.wt/il_pert_ladder/tests/qnm/potential_qnm_rotating.nml rotating_ci
+sysctl: sysctl fmt -1 1024 1: Operation not permitted
+swapouts_before=233160
+ERROR STOP loadEos: failed to open EOS table
+
+Error termination. Backtrace:
+#0  0x1013b6103
+#1  0x1013b6cd7
+#2  0x1013b7f13
+#3  0x100cbe69f
+#4  0x100caba33
+#5  0x100e2c13f
+real_s=0.213168 user_s=0.003260 sys_s=0.003793
+maxrss_bytes=8404992 tree_peak_sample_bytes=32768 swaps_process=0
+swapouts_after=233160 exit=1

@@ -1,0 +1,45 @@
+src/para_panel.f90:50:  logical :: sacra_export = .false.
+tests/CI/para_panel.f90:50:  logical :: sacra_export = .false.
+archived own-201 control reproduced: 1.4149844063614 3.4172637827569e-04
+waiting for lock or running n1-401-survey
+completed n1-401-survey
+waiting for lock or running n1-401-ladder_polish
+completed n1-401-ladder_polish
+waiting for lock or running n1-101-ladder_polish
+completed n1-101-ladder_polish
+waiting for lock or running n1-201-ladder_polish
+completed n1-201-ladder_polish
+waiting for lock or running n1-201-survey
+completed n1-201-survey
+waiting for lock or running n1-801-ladder_polish
+completed n1-801-ladder_polish
+waiting for lock or running n1-1601-ladder_polish
+completed n1-1601-ladder_polish
+waiting for lock or running mpa1-401-survey
+completed mpa1-401-survey
+waiting for lock or running mpa1-401-ladder_polish
+completed mpa1-401-ladder_polish
+waiting for lock or running mpa1-101-ladder_polish
+completed mpa1-101-ladder_polish
+waiting for lock or running mpa1-201-ladder_polish
+completed mpa1-201-ladder_polish
+waiting for lock or running mpa1-201-survey
+completed mpa1-201-survey
+waiting for lock or running mpa1-801-ladder_polish
+completed mpa1-801-ladder_polish
+waiting for lock or running mpa1-1601-ladder_polish
+completed mpa1-1601-ladder_polish
+waiting for lock or running sly-401-survey
+completed sly-401-survey
+waiting for lock or running sly-401-ladder_polish
+completed sly-401-ladder_polish
+waiting for lock or running sly-101-ladder_polish
+completed sly-101-ladder_polish
+waiting for lock or running sly-201-ladder_polish
+completed sly-201-ladder_polish
+waiting for lock or running sly-201-survey
+completed sly-201-survey
+waiting for lock or running sly-801-ladder_polish
+completed sly-801-ladder_polish
+waiting for lock or running sly-1601-ladder_polish
+completed sly-1601-ladder_polish

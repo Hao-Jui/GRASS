@@ -1,0 +1,8 @@
++zsh:7> python3 records/qnm/il_pert_ladder_evidence/check-record.py
+360 root-component rows checked against raw solver output, arithmetic, verdicts and both-component Richardson wins
+201 versus 401 survey checks
+n1 m=+2: 11 unique edges and equal classes, lower edges 0.3 / 0.3, lowest Re 1.6614521524407, upper edge 11.5, both status 0, both zero incomplete
+mpa1 m=+2: 10 unique edges and equal classes, lower edges 0.3 / 0.3, lowest Re 0.52709909262567, upper edge 11.5, both status 0, both zero incomplete
+mpa1 m=-2: 8 unique edges and equal classes, lower edges 1.9549053106731 / 1.95488226402172, lowest Re 1.9641007854515, upper edge 11.5, both status 0, both zero incomplete
+sly m=+2: 7 unique edges and equal classes, lower edges 0.3 / 0.3, lowest Re 1.8422808149107, upper edge 11.5, both status 0, both zero incomplete
+27 job entries checked, including 21 ladder measurements and three byte-identical equilibrium groups

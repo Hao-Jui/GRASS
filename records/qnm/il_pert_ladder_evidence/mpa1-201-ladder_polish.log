@@ -1,0 +1,366 @@
+cwd=/Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/run
+label=mpa1-201-ladder_polish estimated_peak_GiB=1.1
+command=/Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/potential /Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/inputs/mpa1-201-ladder_polish.nml ladder_polish
+sysctl: sysctl fmt -1 1024 1: Operation not permitted
+swapouts_before=233160
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+
+ # EOS: MPA1_SR
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       15.15000       11.97676        2.00289        0.05581
+    |         2       15.28484       12.05254        2.00416        0.06074
+    |         3        8.84564       12.05254        2.00416        0.06074
+Error:    1.620973E-01     Iterations:     8     Elapsed Time [s]:    0.161
+Error:    1.302635E-02     Iterations:    17     Elapsed Time [s]:    0.118
+Error:    3.112473E-04     Iterations:    12     Elapsed Time [s]:    0.101
+Error:    4.856739E-06     Iterations:    12     Elapsed Time [s]:    0.106
+
+ Off-loading data ...   took     0.002015 [s]
+
+converged rho0, ee:   4.675268580E+38   8.662295833E-01
+  ====================================
+               Converged
+     Central rho =   7.830741057E+14  g/cm^3   5.815042128E-04
+  Central energy =   8.662295833E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1847.903382921  Hz
+        ADM Mass =       1.763062080 M_o
+   Baryonic Mass =       2.000009272 M_o ( binding =  -2.369471921E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.759016863
+             T/W =       0.000000000
+         Coord R =       9.230754605  km
+         Areal R =      12.017675012  km
+
+         Geroch-Hansen moments
+  126 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =   2.422076365E-06
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =   1.386023043E-07
+    GH M2 spread =   7.216662162E-08
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   3.877372896E-09
+     GH asym M/M =   9.999963319E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.499999825E-01
+       GH B2/M^4 =  -3.512617804E-17
+     GH nu20/M^3 =  -2.210233562E-15
+     GH nu40/M^5 =  -1.883969557E-10
+  GH omega30/M^4 =   0.000000000E+00
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.846387023E-01   r_e   2.515429830E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   1.000000  relative Mb error   4.5507E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR 1601   41    8   8   1  mode ladder_polish
+PQNM_BACKGROUND M, areal R (code):   7.094333782706E-02  3.274880404084E-01  r_e   2.5154E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662295832998084E+14   2.000009101423450E+00   1.763061944287006E+00   1.201767467985412E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846387022565342E-01   1.847903419358352E+03
+Error:    2.032103E-02     Iterations:    27     Elapsed Time [s]:    0.242
+Error:    2.267733E-04     Iterations:    12     Elapsed Time [s]:    0.113
+Error:    5.650636E-06     Iterations:    11     Elapsed Time [s]:    0.116
+
+ Off-loading data ...   took     0.001801 [s]
+
+converged rho0, ee:   4.611831708E+38   8.521610647E-01
+  ====================================
+               Converged
+     Central rho =   7.724488826E+14  g/cm^3   5.736140119E-04
+  Central energy =   8.521610647E+14    g/cm^3
+     Axial ratio =   9.600000000E-01
+   Central Omega =     417.646936032  Hz
+   Equator Omega =     417.646936032  Hz
+    Kepler Omega =    1786.497523532  Hz
+        ADM Mass =       1.767428642 M_o
+   Baryonic Mass =       1.999989229 M_o ( binding =  -2.325605875E-01 )
+   Ang. Momentum =       0.668476269   ( chi = 0.2140 )
+     Slow rot. I =       9.227150697
+             T/W =       0.012533008
+         Coord R =       9.405728216  km
+         Areal R =      12.217611101  km
+
+         Geroch-Hansen moments
+  126 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -1.692883812E-01
+       GH S3/M^4 =  -6.770955491E-02
+       GH M4/M^5 =   6.372489581E-02
+    GH M2 spread =   3.823145789E-07
+    GH S3 spread =   3.220298586E-07
+    GH M4 spread =   3.399762619E-07
+     GH asym M/M =   1.000000150E+00
+   GH asym J/M^2 =   2.139952414E-01
+       GH B0/M^2 =  -2.445654433E-01
+       GH B2/M^4 =   2.034316282E-02
+     GH nu20/M^3 =   1.620422044E-01
+     GH nu40/M^5 =  -5.977665448E-02
+  GH omega30/M^4 =  -4.327892673E-02
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.767850820E-01   r_e   2.563111071E-01   Fmax   0.000000000E+00   Omega_e   8.233052607E-02
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.960000  relative Mb error  -5.2786E-06  bar   1.0000E-05  pass  1
+Error:    2.207967E-02     Iterations:    25     Elapsed Time [s]:    0.234
+Error:    3.558513E-04     Iterations:    12     Elapsed Time [s]:    0.113
+Error:    3.842707E-06     Iterations:    12     Elapsed Time [s]:    0.115
+
+ Off-loading data ...   took     0.001751 [s]
+
+converged rho0, ee:   4.545281386E+38   8.375198157E-01
+  ====================================
+               Converged
+     Central rho =   7.613021789E+14  g/cm^3   5.653365640E-04
+  Central energy =   8.375198157E+14    g/cm^3
+     Axial ratio =   9.200000000E-01
+   Central Omega =     583.392792656  Hz
+   Equator Omega =     583.392792656  Hz
+    Kepler Omega =    1745.369952859  Hz
+        ADM Mass =       1.772004774 M_o
+   Baryonic Mass =       1.999992713 M_o ( binding =  -2.279879391E-01 )
+   Ang. Momentum =       0.962955348   ( chi = 0.3067 )
+     Slow rot. I =       9.748521370
+             T/W =       0.025415696
+         Coord R =       9.597910294  km
+         Areal R =      12.435108983  km
+
+         Geroch-Hansen moments
+  126 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -3.443540017E-01
+       GH S3/M^4 =  -1.976961849E-01
+       GH M4/M^5 =   2.636506600E-01
+    GH M2 spread =   6.948448313E-07
+    GH S3 spread =   8.821463813E-07
+    GH M4 spread =   1.214670081E-06
+     GH asym M/M =   1.000000443E+00
+   GH asym J/M^2 =   3.066752015E-01
+       GH B0/M^2 =  -2.388795910E-01
+       GH B2/M^4 =   4.029876403E-02
+     GH nu20/M^3 =   3.295264878E-01
+     GH nu40/M^5 =  -2.471995650E-01
+  GH omega30/M^4 =  -1.263407821E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.686204348E-01   r_e   2.615481712E-01   Fmax   0.000000000E+00   Omega_e   1.173537337E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.920000  relative Mb error  -3.5703E-06  bar   1.0000E-05  pass  1
+Error:    2.400189E-02     Iterations:    25     Elapsed Time [s]:    0.236
+Error:    2.973084E-04     Iterations:    13     Elapsed Time [s]:    0.121
+Error:    8.525167E-08     Iterations:    11     Elapsed Time [s]:    0.107
+
+ Off-loading data ...   took     0.001812 [s]
+
+converged rho0, ee:   4.475576293E+38   8.223115033E-01
+  ====================================
+               Converged
+     Central rho =   7.496270735E+14  g/cm^3   5.566667294E-04
+  Central energy =   8.223115033E+14    g/cm^3
+     Axial ratio =   8.800000000E-01
+   Central Omega =     704.703653108  Hz
+   Equator Omega =     704.703653108  Hz
+    Kepler Omega =    1705.258944711  Hz
+        ADM Mass =       1.776776734 M_o
+   Baryonic Mass =       2.000000684 M_o ( binding =  -2.232239498E-01 )
+   Ang. Momentum =       1.201671705   ( chi = 0.3806 )
+     Slow rot. I =      10.332555418
+             T/W =       0.038639911
+         Coord R =       9.809932676  km
+         Areal R =      12.672686913  km
+
+         Geroch-Hansen moments
+  126 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -5.260702723E-01
+       GH S3/M^4 =  -3.756050975E-01
+       GH M4/M^5 =   6.155740848E-01
+    GH M2 spread =   1.008306790E-06
+    GH S3 spread =   1.615843950E-06
+    GH M4 spread =   2.632878906E-06
+     GH asym M/M =   1.000000602E+00
+   GH asym J/M^2 =   3.806470211E-01
+       GH B0/M^2 =  -2.329419630E-01
+       GH B2/M^4 =   5.985168152E-02
+     GH nu20/M^3 =   5.033258078E-01
+     GH nu40/M^5 =  -5.769794977E-01
+  GH omega30/M^4 =  -2.400142694E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.601554509E-01   r_e   2.673258941E-01   Fmax   0.000000000E+00   Omega_e   1.448877657E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.880000  relative Mb error   4.3368E-07  bar   1.0000E-05  pass  1
+PQNM_EQUILIBRIUM axis   0.8800  Omega_e   5.41989244E-01  Omega_e/Omega_K   4.1325E-01  T/|W|   3.8640E-02  M, areal R (code)   7.149520915E-02  3.453374828E-01  r_e   2.673259E-01
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223115032708804E+14   2.000000867368822E+00   1.776776880211256E+00   1.267268727797587E+01   7.047036216173728E+02   4.132531535138783E-01   3.863990699767691E-02   2.601554509022257E-01   1.705258908795494E+03
+LADDER_GRID 1601 201 8
+LADDER_SURFACE 1 100 100 92 106 33   9.5012509837637538E-002   4.9965549318593944E-001   9.3109873711897284E-001
+LADDER_SURFACE 2 100 100 92 106 31   2.8160355077925892E-001   4.9701839932069825E-001   4.0367996354331587E-001
+LADDER_SURFACE 3 99 99 91 105 32   4.5801677765722726E-001   4.9232186050298710E-001   4.6437219906177912E-001
+LADDER_SURFACE 4 98 98 90 104 31   6.1787624440264377E-001   4.8648328629057513E-001   2.9665735541167265E-001
+LADDER_SURFACE 5 97 97 88 103 31   7.5540440835500311E-001   4.8047253683177188E-001   9.4507462448872592E-002
+LADDER_SURFACE 6 96 96 87 102 31   8.6563120238783187E-001   4.7512050378075554E-001   2.4100851175199573E-002
+LADDER_SURFACE 7 95 95 87 101 32   9.4457502307323260E-001   4.7104683159818683E-001   2.0936641384672380E-001
+LADDER_SURFACE 8 94 94 86 100 33   9.8940093499164994E-001   4.6865768064696472E-001   7.3153622312447286E-001
+PQNM_SOLVER driver newton  wall s     2.1954  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    5.2714852981710E-01   4.4481554459972E-06  iterations   3  status  0
+PQNM_ROOT last step, spread   2.671E-14  3.241E-09  |mu|   8.426E-13  isolation |mu2/mu1|   3.323E+13  admission margin   3.617E-01
+PQNM_RESIDUAL reduced   1.777E-16  band   5.551E-14  rcond   3.338E-06
+PQNM_CLASSIFY Lorenz ratio   5.462E-04  interior Delta p/H ratio   3.150E-02  TT ratio   7.304E-01
+PQNM_COEFFICIENTS |c|   1.00E+00  1.46E-01  4.04E-03  7.86E-03  1.61E-03  9.02E-04  2.52E-04  6.48E-05  9.86E-07  1.16E-02  1.16E-03  1.00E-03  2.89E-04  7.29E-05  1.26E-05  2.03E-05  1.02E-05  1.55E-06
+LADDER_ROOT 2 1 0 0 0 4   5.2714852981709570E-001   4.4481554459971840E-006   1.7766551219331255E-016   2.6714101062104069E-014   3.2409702337796569E-009   3.1499632512585848E-002   5.4616972722569285E-004   7.3044544865409533E-001
+PQNM_SOLVER driver newton  wall s     2.1376  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    1.2830879828253E+00  -4.3681049272439E-07  iterations   3  status  0
+PQNM_ROOT last step, spread   8.481E-15  1.105E-09  |mu|   9.218E-14  isolation |mu2/mu1|   1.867E+14  admission margin   2.462E-01
+PQNM_RESIDUAL reduced   1.868E-16  band   8.731E-14  rcond   2.495E-06
+PQNM_CLASSIFY Lorenz ratio   7.788E-03  interior Delta p/H ratio   1.259E-01  TT ratio   9.955E-01
+PQNM_COEFFICIENTS |c|   5.16E-01  5.05E-02  4.91E-03  2.24E-04  3.37E-03  2.54E-03  1.45E-03  5.34E-04  5.85E-05  1.00E+00  5.94E-02  2.04E-04  7.56E-04  7.95E-04  3.39E-04  5.89E-06  1.31E-04  8.35E-05
+LADDER_ROOT 2 2 0 1 0 4   1.2830879828252846E+000  -4.3681049272439411E-007   1.8684465690700546E-016   8.4809096134853145E-015   1.1046476586417405E-009   1.2590318642890311E-001   7.7881215983614336E-003   9.9551898294312291E-001
+PQNM_SOLVER driver newton  wall s     2.2007  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    3.6943553816162E+00   4.0417436172127E-06  iterations   3  status  0
+PQNM_ROOT last step, spread   7.817E-15  1.160E-10  |mu|   5.859E-14  isolation |mu2/mu1|   2.080E+14  admission margin   1.220E-01
+PQNM_RESIDUAL reduced   1.263E-16  band   7.180E-13  rcond   1.210E-06
+PQNM_CLASSIFY Lorenz ratio   3.733E-03  interior Delta p/H ratio   9.951E-01  TT ratio   5.223E-02
+PQNM_COEFFICIENTS |c|   2.44E-01  1.00E+00  5.00E-02  4.02E-02  6.25E-03  5.54E-03  2.32E-03  1.14E-03  4.40E-04  8.28E-02  4.18E-03  3.29E-03  1.13E-03  7.65E-04  3.53E-04  1.46E-04  3.24E-05  1.23E-05
+LADDER_ROOT 2 3 1 1 0 4   3.6943553816162202E+000   4.0417436172126907E-006   1.2627151714396669E-016   7.8167759726021933E-015   1.1603435802758406E-010   9.9512950756474883E-001   3.7330787158150231E-003   5.2233691732977698E-002
+PQNM_SOLVER driver newton  wall s     2.2612  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    4.3013051825659E+00  -3.2239346927065E-06  iterations   3  status  0
+PQNM_ROOT last step, spread   7.113E-16  5.907E-12  |mu|   1.827E-14  isolation |mu2/mu1|   3.878E+14  admission margin   1.082E-01
+PQNM_RESIDUAL reduced   1.348E-16  band   5.202E-12  rcond   8.477E-07
+PQNM_CLASSIFY Lorenz ratio   4.203E-01  interior Delta p/H ratio   6.463E-01  TT ratio   7.209E-02
+PQNM_COEFFICIENTS |c|   8.52E-01  1.00E+00  5.92E-01  4.26E-01  2.46E-01  1.24E-01  4.89E-02  1.26E-02  6.38E-04  4.88E-01  8.77E-01  3.60E-01  1.93E-01  8.11E-02  2.54E-02  2.80E-03  2.24E-03  1.08E-03
+LADDER_ROOT 2 4 0 2 0 4   4.3013051825658941E+000  -3.2239346927064825E-006   1.3476181683818597E-016   7.1129197363520260E-016   5.9070880405120935E-012   6.4634027731296817E-001   4.2029020849399928E-001   7.2085350089468259E-002
+PQNM_SOLVER driver newton  wall s     2.2017  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    5.9413031883455E+00  -2.4680609053655E-06  iterations   3  status  0
+PQNM_ROOT last step, spread   1.541E-14  2.283E-10  |mu|   9.891E-14  isolation |mu2/mu1|   4.153E+13  admission margin   8.295E-02
+PQNM_RESIDUAL reduced   1.150E-16  band   4.416E-12  rcond   1.087E-06
+PQNM_CLASSIFY Lorenz ratio   1.491E-01  interior Delta p/H ratio   5.250E-01  TT ratio   1.268E-02
+PQNM_COEFFICIENTS |c|   4.85E-01  3.58E-01  1.00E+00  4.10E-01  3.19E-01  1.84E-01  1.01E-01  4.58E-02  1.68E-02  3.22E-01  1.99E-01  2.92E-01  1.80E-01  1.08E-01  5.37E-02  2.19E-02  6.13E-03  2.67E-04
+LADDER_ROOT 2 5 1 1 0 4   5.9413031883454810E+000  -2.4680609053654965E-006   1.1498477414611881E-016   1.5412661463206894E-014   2.2830603140025435E-010   5.2497707605936916E-001   1.4905471439218640E-001   1.2677637610196054E-002
+PQNM_SOLVER driver newton  wall s     2.2501  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    6.2599105057582E+00  -2.3139290454878E-05  iterations   3  status  0
+PQNM_ROOT last step, spread   8.701E-15  1.065E-09  |mu|   3.433E-13  isolation |mu2/mu1|   1.237E+13  admission margin   7.935E-02
+PQNM_RESIDUAL reduced   3.368E-16  band   9.477E-12  rcond   1.118E-06
+PQNM_CLASSIFY Lorenz ratio   1.098E-01  interior Delta p/H ratio   6.076E-01  TT ratio   9.967E-03
+PQNM_COEFFICIENTS |c|   5.92E-01  1.00E+00  2.56E-01  8.19E-01  5.21E-01  3.82E-01  2.17E-01  1.06E-01  4.08E-02  4.21E-01  1.80E-01  6.52E-01  4.13E-01  2.69E-01  1.45E-01  6.50E-02  2.13E-02  2.92E-03
+LADDER_ROOT 2 6 2 2 0 4   6.2599105057581710E+000  -2.3139290454877702E-005   3.3682325854610408E-016   8.7012989192195150E-015   1.0645177539583407E-009   6.0764833452690004E-001   1.0983882949560543E-001   9.9669930916300234E-003
+PQNM_SOLVER driver newton  wall s     2.2654  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    7.7860016959550E+00  -1.8401128497760E-05  iterations   3  status  0
+PQNM_ROOT last step, spread   5.045E-15  3.194E-09  |mu|   1.367E-12  isolation |mu2/mu1|   3.641E+12  admission margin   6.570E-02
+PQNM_RESIDUAL reduced   5.315E-16  band   7.046E-12  rcond   1.384E-06
+PQNM_CLASSIFY Lorenz ratio   2.812E-01  interior Delta p/H ratio   4.931E-01  TT ratio   6.333E-02
+PQNM_COEFFICIENTS |c|   6.79E-01  7.50E-01  6.38E-01  1.00E+00  6.89E-01  5.27E-01  3.33E-01  1.84E-01  8.44E-02  3.59E-01  4.49E-01  2.27E-01  3.80E-01  2.85E-01  1.92E-01  1.04E-01  4.31E-02  9.81E-03
+LADDER_ROOT 2 7 1 4 0 4   7.7860016959550329E+000  -1.8401128497759700E-005   5.3145848443139807E-016   5.0452303759045348E-015   3.1938649961841831E-009   4.9314857015846048E-001   2.8124844842303315E-001   6.3325085056719160E-002
+PQNM_SOLVER driver newton  wall s     2.1784  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    8.1935888882425E+00  -5.7970538800429E-05  iterations   3  status  0
+PQNM_ROOT last step, spread   9.529E-17  7.460E-09  |mu|   1.039E-13  isolation |mu2/mu1|   5.096E+13  admission margin   6.281E-02
+PQNM_RESIDUAL reduced   1.665E-16  band   9.326E-12  rcond   1.566E-06
+PQNM_CLASSIFY Lorenz ratio   1.233E-01  interior Delta p/H ratio   6.077E-01  TT ratio   4.116E-02
+PQNM_COEFFICIENTS |c|   4.23E-02  2.00E-01  8.70E-01  1.00E+00  4.41E-01  3.18E-01  3.14E-01  1.93E-01  9.93E-02  8.07E-02  2.00E-01  9.67E-02  3.94E-01  3.55E-01  2.73E-01  1.65E-01  7.84E-02  2.41E-02
+LADDER_ROOT 2 8 2 3 0 4   8.1935888882425196E+000  -5.7970538800428877E-005   1.6650382038286375E-016   9.5285960161803326E-017   7.4595258144821885E-009   6.0768186126019597E-001   1.2334673975996685E-001   4.1162722064696802E-002
+PQNM_SOLVER driver newton  wall s     2.1260  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    9.8543840391485E+00  -1.9317766729316E-05  iterations   3  status  0
+PQNM_ROOT last step, spread   3.791E-14  2.183E-09  |mu|   4.863E-12  isolation |mu2/mu1|   5.827E+11  admission margin   5.327E-02
+PQNM_RESIDUAL reduced   3.082E-15  band   5.610E-11  rcond   2.646E-06
+PQNM_CLASSIFY Lorenz ratio   1.406E-01  interior Delta p/H ratio   6.493E-01  TT ratio   1.484E-01
+PQNM_COEFFICIENTS |c|   6.87E-01  8.18E-01  8.13E-01  6.20E-01  1.00E+00  7.10E-01  5.42E-01  3.26E-01  1.71E-01  3.50E-01  3.80E-01  5.04E-01  1.40E-01  3.49E-01  2.70E-01  1.85E-01  9.26E-02  3.01E-02
+LADDER_ROOT 2 9 2 5 0 4   9.8543840391484583E+000  -1.9317766729316418E-005   3.0822962750072610E-015   3.7914366734890402E-014   2.1827822748432444E-009   6.4929620222403650E-001   1.4058509617259562E-001   1.4839500080339543E-001
+PQNM_SOLVER driver newton  wall s     2.1976  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    1.0112817868797E+01  -1.3331747620366E-04  iterations   3  status  0
+PQNM_ROOT last step, spread   4.772E-16  1.418E-08  |mu|   1.194E-13  isolation |mu2/mu1|   2.293E+13  admission margin   5.205E-02
+PQNM_RESIDUAL reduced   1.998E-16  band   7.075E-12  rcond   2.721E-06
+PQNM_CLASSIFY Lorenz ratio   1.009E-01  interior Delta p/H ratio   7.263E-01  TT ratio   9.970E-02
+PQNM_COEFFICIENTS |c|   2.14E-01  2.94E-01  9.25E-02  6.60E-01  1.00E+00  7.21E-02  5.80E-02  1.27E-01  8.10E-02  5.51E-02  1.69E-02  8.84E-02  5.41E-02  2.00E-01  2.16E-01  1.81E-01  1.10E-01  4.84E-02
+LADDER_ROOT 2 10 3 4 0 4   1.0112817868796920E+001  -1.3331747620366313E-004   1.9980155019538719E-016   4.7715630754509387E-016   1.4180958593746106E-008   7.2633091433633601E-001   1.0092298332914477E-001   9.9701830834835622E-002
+PQNM_SOLVER driver newton  wall s     2.1086  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    1.9641483434892E+00   5.4027085183206E-03  iterations   3  status  0
+PQNM_ROOT last step, spread   3.519E-14  2.205E-10  |mu|   1.348E-12  isolation |mu2/mu1|   3.609E+13  admission margin   6.621E-01
+PQNM_RESIDUAL reduced   1.212E-16  band   4.562E-14  rcond   2.646E-06
+PQNM_CLASSIFY Lorenz ratio   1.398E-03  interior Delta p/H ratio   1.912E-01  TT ratio   7.333E-01
+PQNM_COEFFICIENTS |c|   1.00E+00  1.59E-01  5.69E-03  8.11E-03  1.57E-03  9.12E-04  2.55E-04  6.69E-05  1.57E-06  1.05E-02  1.24E-03  1.01E-03  2.96E-04  8.02E-05  8.20E-06  1.85E-05  9.88E-06  1.23E-06
+LADDER_ROOT -2 1 0 0 0 4   1.9641483434891989E+000   5.4027085183206321E-003   1.2118901969139853E-016   3.5190329086344584E-014   2.2051564555054062E-010   1.9124098849690835E-001   1.3984846530066346E-003   7.3330887978058068E-001
+PQNM_SOLVER driver newton  wall s     2.1545  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    3.1257577197291E+00   5.6040423862397E-06  iterations   3  status  0
+PQNM_ROOT last step, spread   1.854E-15  3.191E-10  |mu|   6.500E-14  isolation |mu2/mu1|   2.593E+14  admission margin   2.854E-01
+PQNM_RESIDUAL reduced   1.442E-16  band   1.713E-13  rcond   2.231E-06
+PQNM_CLASSIFY Lorenz ratio   7.957E-03  interior Delta p/H ratio   1.725E-01  TT ratio   4.569E-01
+PQNM_COEFFICIENTS |c|   4.97E-01  4.42E-02  5.59E-03  1.40E-04  3.39E-03  2.55E-03  1.45E-03  5.35E-04  5.92E-05  1.00E+00  6.98E-02  4.43E-04  8.99E-04  7.99E-04  3.31E-04  7.15E-06  1.31E-04  8.33E-05
+LADDER_ROOT -2 2 0 1 0 4   3.1257577197290902E+000   5.6040423862396877E-006   1.4420927761812012E-016   1.8543992263363194E-015   3.1905198217001267E-010   1.7248671658863968E-001   7.9572845336489881E-003   4.5685409060806664E-001
+PQNM_SOLVER driver newton  wall s     2.1433  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    5.5714103284695E+00   7.6334641245620E-05  iterations   3  status  0
+PQNM_ROOT last step, spread   3.189E-15  1.125E-10  |mu|   2.875E-13  isolation |mu2/mu1|   5.363E+13  admission margin   1.299E-01
+PQNM_RESIDUAL reduced   1.381E-16  band   1.127E-12  rcond   1.508E-06
+PQNM_CLASSIFY Lorenz ratio   1.756E-03  interior Delta p/H ratio   1.024E+00  TT ratio   5.371E-02
+PQNM_COEFFICIENTS |c|   2.25E-01  1.00E+00  9.82E-02  4.16E-02  3.06E-03  4.72E-03  1.76E-03  8.99E-04  3.36E-04  7.88E-02  5.19E-03  3.37E-03  9.69E-04  6.85E-04  2.94E-04  1.18E-04  2.42E-05  9.14E-06
+LADDER_ROOT -2 3 1 1 0 4   5.5714103284695122E+000   7.6334641245620288E-005   1.3805655064544661E-016   3.1887563251636836E-015   1.1246295307038337E-010   1.0240163594218552E+000   1.7561541747384123E-003   5.3710194689200602E-002
+PQNM_SOLVER driver newton  wall s     2.1863  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    6.3486646900311E+00  -2.8513125300048E-06  iterations   3  status  0
+PQNM_ROOT last step, spread   6.447E-16  1.297E-11  |mu|   7.000E-14  isolation |mu2/mu1|   1.381E+14  admission margin   1.107E-01
+PQNM_RESIDUAL reduced   1.356E-16  band   2.277E-12  rcond   1.508E-06
+PQNM_CLASSIFY Lorenz ratio   4.011E-01  interior Delta p/H ratio   6.633E-01  TT ratio   8.579E-02
+PQNM_COEFFICIENTS |c|   8.67E-01  1.00E+00  5.59E-01  4.17E-01  2.37E-01  1.18E-01  4.56E-02  1.10E-02  1.28E-03  4.94E-01  9.14E-01  3.42E-01  1.88E-01  7.73E-02  2.34E-02  1.90E-03  2.51E-03  1.08E-03
+LADDER_ROOT -2 4 0 2 0 4   6.3486646900310610E+000  -2.8513125300047760E-006   1.3562226627124480E-016   6.4472918471669005E-016   1.2971629803360548E-011   6.6334451709172437E-001   4.0110798980909673E-001   8.5785521646276536E-002
+PQNM_SOLVER driver newton  wall s     2.2472  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    7.9005782953649E+00  -7.4451301280465E-07  iterations   3  status  0
+PQNM_ROOT last step, spread   4.407E-15  9.045E-11  |mu|   1.324E-12  isolation |mu2/mu1|   3.389E+12  admission margin   8.549E-02
+PQNM_RESIDUAL reduced   3.548E-16  band   3.921E-12  rcond   1.853E-06
+PQNM_CLASSIFY Lorenz ratio   8.783E-02  interior Delta p/H ratio   5.886E-01  TT ratio   1.409E-02
+PQNM_COEFFICIENTS |c|   4.11E-01  3.12E-01  1.00E+00  2.97E-01  2.64E-01  1.42E-01  7.73E-02  3.40E-02  1.21E-02  2.84E-01  1.82E-01  2.41E-01  1.41E-01  8.20E-02  3.95E-02  1.54E-02  3.94E-03  1.18E-05
+LADDER_ROOT -2 5 1 2 0 4   7.9005782953649133E+000  -7.4451301280465060E-007   3.5477236516328199E-016   4.4068035486491513E-015   9.0449069970070513E-011   5.8861647781191118E-001   8.7830198882716454E-002   1.4086366330869788E-002
+PQNM_SOLVER driver newton  wall s     2.2302  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    8.2270996108390E+00  -2.4902913269101E-05  iterations   3  status  0
+PQNM_ROOT last step, spread   6.183E-15  9.756E-10  |mu|   1.113E-12  isolation |mu2/mu1|   3.878E+12  admission margin   8.158E-02
+PQNM_RESIDUAL reduced   6.743E-16  band   3.181E-12  rcond   1.962E-06
+PQNM_CLASSIFY Lorenz ratio   1.051E-01  interior Delta p/H ratio   5.768E-01  TT ratio   1.399E-02
+PQNM_COEFFICIENTS |c|   7.44E-01  1.00E+00  8.93E-02  9.30E-01  5.62E-01  3.96E-01  2.18E-01  1.04E-01  3.86E-02  5.01E-01  2.39E-01  7.22E-01  4.22E-01  2.70E-01  1.40E-01  6.05E-02  1.87E-02  2.03E-03
+LADDER_ROOT -2 6 2 2 0 4   8.2270996108389731E+000  -2.4902913269101304E-005   6.7433109781233040E-016   6.1831449872190212E-015   9.7555192172016559E-010   5.7677068465565917E-001   1.0506272019277710E-001   1.3992207894308346E-002
+PQNM_SOLVER driver newton  wall s     2.1450  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    9.7755648674103E+00  -1.2825384308587E-07  iterations   3  status  0
+PQNM_ROOT last step, spread   2.248E-15  1.372E-09  |mu|   8.607E-14  isolation |mu2/mu1|   5.523E+13  admission margin   6.705E-02
+PQNM_RESIDUAL reduced   1.841E-16  band   2.212E-12  rcond   2.890E-06
+PQNM_CLASSIFY Lorenz ratio   2.023E-01  interior Delta p/H ratio   4.740E-01  TT ratio   2.267E-02
+PQNM_COEFFICIENTS |c|   6.51E-01  6.98E-01  6.03E-01  1.00E+00  6.16E-01  4.78E-01  2.94E-01  1.60E-01  7.27E-02  3.47E-01  4.14E-01  2.15E-01  3.57E-01  2.54E-01  1.67E-01  8.86E-02  3.60E-02  7.74E-03
+LADDER_ROOT -2 7 1 4 0 4   9.7755648674103348E+000  -1.2825384308587103E-007   1.8414877688832873E-016   2.2481866588168962E-015   1.3715450717127921E-009   4.7395803288607513E-001   2.0225120445828801E-001   2.2673447796709663E-002
+PQNM_SOLVER driver newton  wall s     2.1142  evaluations, form LU, pointwise LU     4    4    0
+PQNM_ROOT omega    1.0144570516604E+01  -4.3454346742754E-05  iterations   3  status  0
+PQNM_ROOT last step, spread   1.077E-15  5.533E-09  |mu|   7.551E-14  isolation |mu2/mu1|   6.483E+13  admission margin   6.432E-02
+PQNM_RESIDUAL reduced   1.483E-16  band   3.614E-12  rcond   3.061E-06
+PQNM_CLASSIFY Lorenz ratio   1.108E-01  interior Delta p/H ratio   6.040E-01  TT ratio   2.482E-02
+PQNM_COEFFICIENTS |c|   1.60E-01  4.90E-01  1.00E+00  8.23E-01  7.64E-01  4.81E-01  4.26E-01  2.48E-01  1.24E-01  1.95E-01  3.30E-01  1.83E-01  5.48E-01  4.49E-01  3.32E-01  1.94E-01  8.86E-02  2.54E-02
+LADDER_ROOT -2 8 2 3 0 4   1.0144570516604192E+001  -4.3454346742753821E-005   1.4832659439133147E-016   1.0768780227328363E-015   5.5326441272848731E-009   6.0401864072517653E-001   1.1084462180610924E-001   2.4817219611309338E-002
+LADDER_WALL setup, polish, total      2.0172860     39.3454510     41.3627370
+  potential_qnm: 1 passed, 0 failed
+real_s=46.553013 user_s=45.853391 sys_s=0.581995
+maxrss_bytes=888864768 tree_peak_sample_bytes=888864768 swaps_process=0
+swapouts_after=233160 exit=0
+background_cmp=ladder.rst identical sha256=52427234def0f89051b338602cee3dc2bfbd1606f07813d6b5070f283603891c
+background_cmp=ladder-scalars.bin identical sha256=d5df99a4519cdb257a206b6bdc519ef9e9acf7899c92eef22fd2b321f7ca2438

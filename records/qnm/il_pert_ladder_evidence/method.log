@@ -1,0 +1,51 @@
+Worktree /Users/horay/ptmp/GRASS.wt/il_pert_ladder
+$ git rev-parse HEAD
+56f8416be821f97f58f8397bce2af863d83829d4
+
+Bash replay from the tested checkout with a fresh scratch directory. The EOS directory contains only read-only links
+to the archived byte-exact input tables. The reducer writes to scratch, leaving the recorded data in place.
+
+    repo=$PWD
+    lane="$repo/build/il-pert-ladder"
+    evidence="$repo/records/qnm/il_pert_ladder_evidence"
+    mkdir -p "$lane/run/eos" "$lane/run/Dat" "$lane/run/Res" "$lane/run/Cont" "$lane/inputs" "$lane/replay/il_pert_ladder_evidence"
+    for eos in neutral_N1_K100 MPA1_SR SLy_SRq; do
+      ln -s "/Users/horay/ptmp/GRASS/eos/$eos.dat" "$lane/run/eos/$eos.dat"
+    done
+    (cd "$lane/run" && shasum -a 256 -c "$evidence/eos.sha256")
+    cp "$evidence/"{control.sh,link.sh,ladder.sh,watch.py,dispatch.py,reduce.py,check-reduction.sh} "$lane/"
+    patch -o "$lane/driver.f90" tests/qnm/test_potential_qnm.f90 "$evidence/driver.patch"
+    /bin/bash "$lane/control.sh"
+    /bin/bash "$lane/link.sh"
+    /bin/bash "$lane/ladder.sh" > "$lane/dispatch.log" 2>&1
+    python3 "$lane/reduce.py" "$lane/replay"
+
+Checks of the existing record from the repository root:
+
+    python3 records/qnm/il_pert_ladder_evidence/check-record.py
+    bash build/il-pert-ladder/check-reduction.sh
+
+Each file in inputs/ is the exact Fortran namelist consumed by that job. The dispatch uses the original archived
+fixture and reads only the 401 survey log for its polish seeds. The 801 class stop filters the 1601 seed list.
+Float operations in Python only reduce or compare the evidence logs. The driver links the unchanged release library.
+Its two glue subroutines wrap write_restart_file (spin_integration_mod.f90:704) and prepare/root_at
+(test_potential_qnm.f90:197,421), with the existing last_fluid helper and production potential_qnm_node_counts.
+Reuse search: rg -n 'survey_potential|root_at|node_counts|write_restart_file|last_fluid' src tests.
+
+Lock and telemetry: atomic mkdir of /tmp/GRASS-suite.lock.d, PID file, unlink and rmdir in finally.
+Only two compile workers. Each runtime has thread limits of 1 for OMP, VECLIB, OPENBLAS, BLIS and MKL.
+sysctl vm.swapusage is sandbox-blocked. vm_stat Swapouts and wait4 ru_nswap check for new swap; libproc samples
+the live child tree every 0.2 s and stops it at 10 GiB. wait4 records the kernel's maximum RSS at completion.
+The first configure attempt was interrupted before its first sample because /bin/ps is sandbox-blocked. Its log
+is retained. The directly tested /usr/bin/time -l also returned 1 (sysctl kern.clockrate denied), so wait4 is used
+as in the survey-calls archive. The initial own-201 attempt from a worktree-local EOS link failed at
+src/core/eos_mod.f90:63-65 because the files were absent. The unchanged binary passed with the hash-checked EOS.
+Most recent pre-dispatch Jetsam event visible at setup: JetsamEvent-2026-11-23-024431.ips.
+
+Fingerprint: production restart format with 10 fields, both grids and the restart header. The extra stream
+has mass, h_center, enthalpy_min, e_center and p_center, all float64. cmp is bytewise against the first
+401-survey fingerprint on each background. In that first job the logged hash is the baseline for later cmp.
+The main-program size calculation is run with the requested refinement and only production perturbation
+calls see the stride, after the equilibrium and fingerprints. The surveys use archived Loewner settings and
+each selected trial set is checked against (8,1). Sphere surveys use [0.3,11.5]. The rotating test route
+uses the default lower bound or the native inertial-pole clearance, whichever is higher for that branch.

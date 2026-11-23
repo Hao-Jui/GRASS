@@ -1,0 +1,77 @@
+--- tests/qnm/test_potential_qnm.f90
++++ driver.f90
+@@ -32,0 +33,3 @@
++  use para_mod, only: background_refinement, enthalpy_min, sacra_export
++  use perturbation_grid_mod, only: perturbation_radial_nodes
++  use spin_integration_mod, only: write_restart_file
+@@ -64,0 +68,2 @@
++  integer :: stride, polish_count = 0, polish_branch(64) = 0, polish_id(64) = 0
++  complex(wp) :: polish_seed(64) = (0._wp, 0._wp)
+@@ -70 +75,2 @@
+-    pointwise_search, survey_measure, survey_hermite_samples, surrogate
++    pointwise_search, survey_measure, survey_hermite_samples, surrogate, background_refinement, &
++    polish_count, polish_branch, polish_id, polish_seed
+@@ -97,0 +104,4 @@
++  stride = background_refinement
++  if (stride < 1 .or. sacra_export) error stop 'ladder: invalid panel'
++  SDIV = stride*(SDIV-1)+1
++  background_refinement = 1
+@@ -166,0 +177,4 @@
++  case ('ladder_polish')
++    if (survey_axis /= 1._wp) call equilibrium(survey_axis)
++    call ladder_background()
++    call ladder_polish()
+@@ -196,0 +211,47 @@
++  subroutine ladder_background()
++    integer :: scalar_unit
++    if (SDIV /= 1601) error stop 'ladder: wrong background size'
++    call write_restart_file('ladder.rst')
++    open(newunit=scalar_unit, file='ladder-scalars.bin', status='replace', access='stream', form='unformatted')
++    write(scalar_unit) mass, h_center, enthalpy_min, e_center, p_center
++    close(scalar_unit)
++    background_refinement = stride
++    write(*,'(A,3(1X,I0))') 'LADDER_GRID', SDIV, perturbation_radial_nodes(), stride
++  end subroutine ladder_background
++
++  subroutine ladder_polish()
++    integer :: k, m, ns, ray, wet, cut
++    integer :: nodes(2)
++    integer(clock_kind) :: started, prepared, finished, rate
++    real(wp) :: surface, fraction, ds_pert
++    if (polish_count < 1 .or. polish_count > size(polish_seed)) error stop 'ladder: missing seeds'
++    if (any(abs(polish_branch(:polish_count))/=m_mode)) error stop 'ladder: invalid m'
++    if (any(abs(polish_seed(:polish_count))==0._wp)) error stop 'ladder: empty seed'
++    ns = perturbation_radial_nodes()
++    call system_clock(started, rate)
++    call prepare(m_mode, ns)
++    if (setup%status /= NEUTRAL_OK) error stop 'ladder: setup failed'
++    call system_clock(prepared)
++    ds_pert = setup%grid%s(2)-setup%grid%s(1)
++    do ray = 1, setup%grid%n_mu
++      surface = setup%x(ns+1,ray)
++      cut = count(setup%grid%s < surface)
++      fraction = (surface-setup%grid%s(cut))/ds_pert
++      wet = last_fluid(ray)
++      write(*,'(A,6(1X,I0),3(1X,ES25.16E3))') 'LADDER_SURFACE', ray, cut, wet, setup%surface_first(ray), &
++        setup%surface_last(ray), count(setup%one_sided(:,ray)), setup%grid%mu(ray), surface, fraction
++    end do
++    do k = 1, polish_count
++      m = polish_branch(k)
++      call root_at(polish_seed(k), 1.e-12_wp, .true., m=m)
++      nodes = -1
++      if (allocated(result%coefficients)) call potential_qnm_node_counts(setup, result%coefficients, nodes)
++      write(*,'(A,6(1X,I0),8(1X,ES25.16E3))') 'LADDER_ROOT', m, polish_id(k), nodes, result%status, &
++        result%evaluations, result%omega, result%reduced_residual, result%last_step, result%spread, &
++        result%lagrangian_ratio, result%lorenz_ratio, result%tt_ratio
++    end do
++    call system_clock(finished)
++    write(*,'(A,3(1X,F14.7))') 'LADDER_WALL setup, polish, total', real(prepared-started,wp)/real(rate,wp), &
++      real(finished-prepared,wp)/real(rate,wp), real(finished-started,wp)/real(rate,wp)
++  end subroutine ladder_polish
++
+@@ -497 +558,2 @@
+-      call survey_potential_band(m_mode, SDIV, n_mu, settings, survey_band, survey(1), work(1), trial)
++      call ladder_background()
++      call survey_potential_band(m_mode, perturbation_radial_nodes(), n_mu, settings, survey_band, survey(1), work(1), trial)
+@@ -533,0 +596 @@
++    call ladder_background()

@@ -1,0 +1,63 @@
+n1
+  both Richardson components smaller (2, 1, 1)
+  matches by level [11, 11, 11, 11, 11]
+  both wins {(0, 'comparable'): 11, (1, 'comparable'): 11, (1, 'both'): 1} max 401 survey-to-polish gap [3.68594044175552e-14, 4.353270775271905e-14]
+  max matched reduced residual 3.5788340914645895e-16 smallest |D|/last-step scale (652.6257255511689, 2, 9, 'Im', 801)
+  Im sign changes over grid [(2, 2), (2, 4), (2, 5), (2, 6), (2, 7), (2, 8), (2, 9), (2, 10)] negative fine ratios {'Re': 1, 'Im': 1}
+  marginal passes []
+  ray 1 surface 101 (51, 51, 43, 57, 22, 0.09501250983763754, 0.49999999950000007, 0.0, 1, 50)
+  ray 1 surface 201 (101, 101, 94, 107, 30, 0.09501250983763754, 0.5000000000001203, 1.0002405304021522e-07, 0, 101)
+  ray 1 surface 401 (201, 201, 194, 207, 42, 0.09501250983763754, 0.49999999999950884, 1.9980350884907239e-07, 0, 201)
+  ray 1 surface 801 (401, 401, 394, 407, 60, 0.09501250983763754, 0.499999999999, 3.9919996197568253e-07, 0, 401)
+  ray 1 surface 1601 (801, 801, 794, 807, 84, 0.09501250983763754, 0.4999999999986772, 7.978834446475958e-07, 0, 801)
+  perturbation time and peak
+    n1-401-survey 25.945705 s, 1.148941 GiB, wall 26.551627 s
+    n1-201-survey 13.580703 s, 0.618896 GiB, wall 14.104542 s
+    n1-101-ladder_polish 12.775309 s, 0.452545 GiB, wall 13.285127 s
+    n1-201-ladder_polish 24.268999 s, 0.814911 GiB, wall 24.677091 s
+    n1-401-ladder_polish 33.820811 s, 1.608719 GiB, wall 34.166478 s
+    n1-801-ladder_polish 85.612527 s, 2.991760 GiB, wall 86.201193 s
+    n1-1601-ladder_polish 176.596340 s, 5.732819 GiB, wall 177.160994 s
+mpa1
+  both Richardson components smaller (2, 2, 0)
+  matches by level [17, 18, 18, 18, 18]
+  both wins {(0, 'comparable'): 17, (1, 'comparable'): 18, (0, 'both'): 1} max 401 survey-to-polish gap [1.8740564655672642e-13, 5.236771032004345e-14]
+  max matched reduced residual 1.308322984786424e-14 smallest |D|/last-step scale (4148.472512731741, -2, 8, 'Im', 801)
+  Im sign changes over grid [(2, 2), (2, 3), (2, 4), (2, 5), (2, 6), (2, 8), (2, 10), (-2, 3), (-2, 4), (-2, 5), (-2, 6), (-2, 7), (-2, 8)] negative fine ratios {'Re': 11, 'Im': 20}
+  marginal passes []
+  ray 1 surface 101 (50, 50, 43, 56, 24, 0.09501250983763754, 0.49965580996754816, 0.9655810467203878, 0, 50)
+  ray 1 surface 201 (100, 100, 92, 106, 33, 0.09501250983763754, 0.49965549318593944, 0.9310987371189725, 1, 100)
+  ray 1 surface 401 (200, 200, 191, 206, 46, 0.09501250983763754, 0.49965543372019755, 0.8621736879411799, 2, 200)
+  ray 1 surface 801 (400, 400, 388, 406, 64, 0.09501250983763754, 0.4996554235599932, 0.7243392477188877, 5, 400)
+  ray 1 surface 1601 (800, 800, 783, 806, 88, 0.09501250983763754, 0.49965542226328913, 0.4486764207111946, 10, 800)
+  perturbation time and peak
+    mpa1-401-survey 47.761779 s, 1.457199 GiB, wall 58.867162 s
+    mpa1-201-survey 23.830118 s, 0.815445 GiB, wall 32.100703 s
+    mpa1-101-ladder_polish 20.610850 s, 0.453094 GiB, wall 25.453671 s
+    mpa1-201-ladder_polish 41.362737 s, 0.827820 GiB, wall 46.553013 s
+    mpa1-401-ladder_polish 54.004412 s, 1.597061 GiB, wall 58.989038 s
+    mpa1-801-ladder_polish 161.054808 s, 2.647324 GiB, wall 165.999718 s
+    mpa1-1601-ladder_polish 341.678311 s, 5.105164 GiB, wall 346.718542 s
+sly
+  matches by level [7, 7, 7, 7, 7]
+  both wins {(0, 'comparable'): 7, (1, 'comparable'): 7} max 401 survey-to-polish gap [5.266898028821743e-13, 5.683195003470219e-13]
+  max matched reduced residual 9.38885162251456e-15 smallest |D|/last-step scale (341.1164429057607, 2, 4, 'Im', 801)
+  Im sign changes over grid [(2, 3)] negative fine ratios {'Re': 3, 'Im': 4}
+  marginal passes []
+  ray 1 surface 101 (51, 51, 43, 57, 22, 0.09501250983763754, 0.49999999950000007, 0.0, 1, 50)
+  ray 1 surface 201 (101, 101, 93, 107, 30, 0.09501250983763754, 0.49999999999950495, 9.990097282752686e-08, 1, 101)
+  ray 1 surface 401 (201, 201, 193, 207, 42, 0.09501250983763754, 0.49999999999822736, 1.9929092331949505e-07, 1, 201)
+  ray 1 surface 801 (401, 401, 393, 407, 60, 0.09501250983763754, 0.4999999999973275, 3.9786198158253683e-07, 1, 401)
+  ray 1 surface 1601 (801, 801, 793, 807, 84, 0.09501250983763754, 0.4999999999968327, 7.949322480271803e-07, 1, 801)
+  perturbation time and peak
+    sly-401-survey 21.057345 s, 1.108261 GiB, wall 21.546238 s
+    sly-201-survey 11.174403 s, 0.639969 GiB, wall 11.620953 s
+    sly-101-ladder_polish 8.865655 s, 0.449875 GiB, wall 9.347652 s
+    sly-201-ladder_polish 15.806321 s, 0.815262 GiB, wall 16.249095 s
+    sly-401-ladder_polish 22.787006 s, 1.534897 GiB, wall 23.249899 s
+    sly-801-ladder_polish 60.835179 s, 2.358719 GiB, wall 61.292773 s
+    sly-1601-ladder_polish 130.315266 s, 4.605255 GiB, wall 130.784114 s
+Summary
+('n1', 11, 0, Counter({('Re', 'irregular'): 11, ('Im', 'irregular'): 10, ('Im', 'clean'): 1}), [(2, 11, 11, 11, 11, 0, 0, 9.417329909910106e-14, 0, 0)], [], Counter({('Re', 0, 'eligible'): 11, ('Re', 1, 'eligible'): 11, ('Im', 0, 'eligible'): 11, ('Im', 1, 'eligible'): 11, ('Im', 1, 'wins'): 2, ('Re', 1, 'wins'): 1, ('Im', 0, 'wins'): 1, ('Re', 0, 'wins'): 0}), (1.095311049755726, 1.7175759031916769, 1.951190418606856, 1.0158140624816323))
+('mpa1', 18, 0, Counter({('Re', 'irregular'): 18, ('Im', 'irregular'): 18}), [(2, 10, 10, 10, 10, 0, 0, 1.3336362365464017e-12, 0, 0), (-2, 8, 8, 8, 8, 0, 0, 4.7436844220568795e-14, 0, 0)], ['+2/9 101 node change (2, 4)'], Counter({('Re', 1, 'eligible'): 18, ('Im', 1, 'eligible'): 18, ('Re', 0, 'eligible'): 17, ('Im', 0, 'eligible'): 17, ('Re', 1, 'wins'): 6, ('Re', 0, 'wins'): 2, ('Im', 1, 'wins'): 2, ('Im', 0, 'wins'): 1}), (1.1475652581866829, 1.7659140330978886, 1.796493070327217, 0.930471371261108))
+('sly', 7, 0, Counter({('Re', 'irregular'): 7, ('Im', 'irregular'): 7}), [(2, 7, 7, 7, 7, 0, 0, 9.783352304232284e-14, 0, 0)], [], Counter({('Re', 0, 'eligible'): 7, ('Re', 1, 'eligible'): 7, ('Im', 0, 'eligible'): 7, ('Im', 1, 'eligible'): 7, ('Re', 1, 'wins'): 4, ('Im', 1, 'wins'): 1, ('Re', 0, 'wins'): 0, ('Im', 0, 'wins'): 0}), (1.0827212666727695, 1.6936550154943568, 1.7023218739114545, 0.9516896835759684))

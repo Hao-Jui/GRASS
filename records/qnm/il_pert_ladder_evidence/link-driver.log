@@ -1,0 +1,8 @@
+cwd=/Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/run
+label=link-driver estimated_peak_GiB=0.5
+command=gfortran -O3 -march=native -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/release/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/release/mod /Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/driver.f90 /Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/release/tests/CMakeFiles/test_utils.dir/unit/test_utils.f90.o /Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/release/libgrass_ci.a -framework Accelerate -L/opt/homebrew/Cellar/fftw/3.3.10_3/lib -lfftw3 -o /Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/potential
+sysctl: sysctl fmt -1 1024 1: Operation not permitted
+swapouts_before=233160
+real_s=2.283492 user_s=2.148341 sys_s=0.101022
+maxrss_bytes=196345856 tree_peak_sample_bytes=196050944 swaps_process=0
+swapouts_after=233160 exit=0

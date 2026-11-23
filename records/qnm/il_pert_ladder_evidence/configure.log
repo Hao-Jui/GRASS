@@ -1,0 +1,28 @@
+cwd=/Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/run
+label=configure estimated_peak_GiB=0.3
+command=cmake -S /Users/horay/ptmp/GRASS.wt/il_pert_ladder -B /Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/release -DCMAKE_BUILD_TYPE=Release
+sysctl: sysctl fmt -1 1024 1: Operation not permitted
+swapouts_before=233160
+-- The Fortran compiler identification is GNU 15.2.0
+-- Checking whether Fortran compiler has -isysroot
+-- Checking whether Fortran compiler has -isysroot - yes
+-- Checking whether Fortran compiler supports OSX deployment target flag
+-- Checking whether Fortran compiler supports OSX deployment target flag - yes
+-- Detecting Fortran compiler ABI info
+-- Detecting Fortran compiler ABI info - done
+-- Check for working Fortran compiler: /opt/homebrew/bin/gfortran - skipped
+-- Looking for Fortran dgemm
+-- Looking for Fortran dgemm - found
+-- Found BLAS: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Accelerate.framework
+-- Looking for Fortran cheev
+-- Looking for Fortran cheev - found
+-- Found LAPACK: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Accelerate.framework;/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Accelerate.framework
+-- Found PkgConfig: /opt/homebrew/bin/pkg-config (found version "2.5.1")
+-- Checking for module 'fftw3'
+--   Found fftw3, version 3.3.10
+-- Configuring done (1.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/horay/ptmp/GRASS.wt/il_pert_ladder/build/il-pert-ladder/release
+real_s=1.458412 user_s=0.638406 sys_s=0.578271
+maxrss_bytes=68173824 tree_peak_sample_bytes=38354944 swaps_process=0
+swapouts_after=233160 exit=0

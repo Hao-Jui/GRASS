@@ -1,0 +1,14 @@
+&potential_qnm
+  SDIV=201, MDIV=41, n_mu=8, equation_of_state='SLy_SRq',
+  neutral_equilibrium_tol=1e-12, background_energy=2.0e15, m_mode=2,
+  surrogate=2, survey_band=0.3,11.5, survey_spherical_trials=8,1,6,1,
+  background_refinement=8,
+  polish_count=7,
+  polish_branch(1)=2, polish_id(1)=1, polish_seed(1)=(1.84228139072643993e+00,9.46720225658566339e-04),
+  polish_branch(2)=2, polish_id(2)=2, polish_seed(2)=(2.87630825102381893e+00,1.06214260994054697e-07),
+  polish_branch(3)=2, polish_id(3)=3, polish_seed(3)=(5.09484542627505643e+00,2.28513086854798384e-05),
+  polish_branch(4)=2, polish_id(4)=4, polish_seed(4)=(7.15692037682476290e+00,4.30730042265305688e-07),
+  polish_branch(5)=2, polish_id(5)=5, polish_seed(5)=(7.80080634221957858e+00,9.43347360649180908e-06),
+  polish_branch(6)=2, polish_id(6)=6, polish_seed(6)=(9.98582544796761873e+00,1.06118191423287195e-06),
+  polish_branch(7)=2, polish_id(7)=7, polish_seed(7)=(1.03253761547814094e+01,1.24664453008399003e-05),
+/
