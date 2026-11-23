@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-23 — Centre Green lane accepted with seven rulings; gates revised before any data; surface treatment staged
+
+- Lane's read-only turn confirmed the defect at `spin_integration_mod.f90:326,336-340` and raised seven concerns, all
+  ruled (brief Continuation 1). Product patch must be ported (base fa74c4d; a psi route was added since).
+- G3 as written could not pass: the Lorenz-ratio maximum outside the centre is an instrument floor independent of
+  the background (8.46e-4 / 4.61e-4 / 9.6e-5, orders 0.88 / 2.26, lane read from the earlier C3 logs; not rechecked by
+  the dispatcher). Now: centre maximum <= outside maximum, global 401 -> 801 order >= 1.8, non-centre maxima
+  <= 1.05 x native, native ratios reproduced first.
+- G0 bitwise through a shared path is impossible (different floating-point recurrence); comparator is the
+  unmodified base build.
+- G4: six errors per star plus orders; reference rule OscillationTub vs GRASS TOV fixed; SLy_SRq M at 401 sits on a
+  zero crossing of the native error (+25.4 ppm between +157 and -3.35), so that row alone missing goes to the owner.
+- Staged (dispatcher's choice, smallest change first): stage A = uniform product panels + one-sided sub-panels at
+  the surface, no edit of the QNM-shared `perturbation_grid_mod.f90`, valid for every rotation law; all gates
+  measured there. Stage B (EOS surface moments, uniform rotation only as it stands) only if stage A fails G4 alone.
+- Lane's own warning: G4 is a real experiment; attempt 2 made every spherical global worse. Budget ~12 h.
+
 ## 2026-11-23 — Dispatched (owner: "Fix centre background"): one uniform Green scheme with surface-aware panels (Opus)
 
 - This reopens the held third design named on 2026-11-21 ("Removing it needs ONE uniform Green scheme (product
