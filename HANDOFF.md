@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: "Fund prototype"): forced constrained low-sector prototype on the sphere (astra, same scratch lane)
+
+- Continuation 1 of `~/.celephais/briefs/brief_lorenz_spurious_im_astra_20261122.md`, Codex session resumed in
+  `GRASS.wt/lorenz_im`; scratch only, no production change, 3 h wall. Decision: GO / NO-GO for designing rotating
+  couplings on the proposed source / return pair. No rotating assembly in this step.
+- Problem: N1 and SLy_SRq spheres, MDIV 41, trials (8,0), grids 201 / 401 / 801; l = 0 metric reconstructed from the
+  constraints; forcings = radial-action F, H1; one manufactured conserved off-shell source at omega 1.0; one pure gauge.
+- Bars (registered before data): B1 exterior fixed-areal mass <= 100 x the pure-gauge control; B2 pure-gauge Im work
+  <= 100 x the zero-source solve floor; B3 Im of the pole estimate <= 1e-12 |Re omega|, four modes, three grids;
+  B4 four monopole Einstein residuals fall at every refinement, N1 order >= 1.8 (SLy_SRq order reported only);
+  B5 releasing the lapse anchor lowers the rank by exactly one; B6 reversed time-radial sign and dropped induced
+  compression each fail by > 100 x. Known answer first: radial-action F, H1 at 401 to 1e-12. A miss is the result;
+  no second construction.
+
 ## 2026-11-22 — Spurious Im on the Lorenz route: mechanism measured on four spherical radial modes; a constrained radial action is real on the same trials (astra, scratch only)
 
 - Record `records/qnm/qnm_lorenz_spurious_im.md` (lane's note); evidence `records/qnm/qnm_lorenz_spurious_im_evidence.tar.zst`
