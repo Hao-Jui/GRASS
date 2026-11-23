@@ -1,7 +1,7 @@
 module eos_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_nan, ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
-  use para_mod, only: log_e, log_p, log_h, log_n0, num_tab, n_PT, phase_transition, MB, C, KSCALE
+  use para_mod, only: log_e, log_p, log_h, log_n0, num_tab, n_PT, phase_transition, MB, C, KSCALE, RHO_UNI
   use brent_mod, only: brent_core
   use ad_mod, only: dual, dual_const, operator(+), operator(-), operator(*), operator(/)
   implicit none
@@ -29,7 +29,7 @@ module eos_mod
   real(wp), parameter :: number_density_scale = MB*C*C*KSCALE
 
   public :: e_at_p, p_at_e, p_at_e_dual, n0_at_e, n0_at_h, e_at_h, p_at_h, h_at_p
-  public :: loadEos, pressure_derivative_n, pe_at_h
+  public :: loadEos, pressure_derivative_n, pe_at_h, trace_at_e
   public :: eos_tail_state
   public :: pchip_slopes, hermite_eval, hermite_eval_dual, find_cell
 
@@ -625,6 +625,12 @@ contains
     real(wp) :: e
     call pe_at_h(hh, p_at_h, e)
   end function p_at_h
+
+  ! 3p - e in km^-2: p and e share the code unit, so one factor converts both.
+  real(wp) function trace_at_e(ee)
+    real(wp), intent(in) :: ee
+    trace_at_e = (3.0_wp*p_at_e(ee) - ee) / (C*C*KSCALE) * RHO_UNI
+  end function trace_at_e
 
   real(wp) function h_at_p(pp)
     real(wp), intent(in) :: pp

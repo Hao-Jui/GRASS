@@ -2,15 +2,15 @@ program test_eos
   use precision_mod, only: wp
   use test_utils
   use para_mod, only: num_tab, eos_file, log_e, log_h, log_p, log_n0, enthalpy_min, &
-    MB, C, KSCALE
-  use eos_mod, only: loadEos, p_at_e, e_at_p, p_at_e_dual, &
+    MB, C, G, KSCALE
+  use eos_mod, only: loadEos, p_at_e, e_at_p, p_at_e_dual, trace_at_e, &
                      n0_at_e, n0_at_h, e_at_h, p_at_h, h_at_p, &
                      pe_at_h, pressure_derivative_n, eos_tail_state, tail_gamma, tail_a, tail_k
   use ad_mod, only: dual
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan, ieee_positive_inf
   implicit none
 
-  real(wp) :: e_mid, p_mid, h_mid, e_off
+  real(wp) :: e_mid, p_mid, h_mid, e_off, e_cgs, p_cgs, trace_ref
   real(wp) :: e_rt, p_rt, h_rt
   real(wp) :: e_from_h, p_from_h
   real(wp) :: pe_p, pe_e
@@ -43,6 +43,14 @@ program test_eos
 
   ! 3. p_at_e at midpoint is positive
   call assert_true("p_at_e midpoint is positive", p_mid > 0.0_wp)
+
+  ! 3p - e in km^-2 from cgs values; at 1e15 g/cm^3 the sign is negative, and positive if p is taken in Msun^-2.
+  e_cgs = 1.e15_wp
+  p_cgs = p_at_e(e_cgs*C*C*KSCALE)/KSCALE
+  trace_ref = (3.0_wp*p_cgs*G/C**4 - e_cgs*G/C**2)*1.e10_wp
+  call assert_true("trace reference is negative at 1e15", trace_ref < 0.0_wp)
+  call assert_true("trace_at_e uses one unit system", &
+    abs(trace_at_e(e_cgs*C*C*KSCALE) - trace_ref) < 1.e-12_wp*abs(trace_ref))
 
   ! --- Round-trip consistency tests (5 assertions) ---
 

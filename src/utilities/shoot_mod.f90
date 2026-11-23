@@ -169,17 +169,16 @@ contains
   end subroutine shoot_single
 
   subroutine output_seq()
-    use para_mod, only: rho_uni, ang_mom, h_center, r_ratio, &
+    use para_mod, only: ang_mom, h_center, r_ratio, &
                         mass, mass_0, mass_p, chi, T_kin, r_circ, &
                         Omega_e, KAPPA, C, KSCALE, MB, MSUN, pi, n_sat, &
                         I_inertia, Love2, M2, M4, S3, &
                         eos_file, sound_speed
-    use eos_mod, only: p_at_e
+    use eos_mod, only: trace_at_e
     character(len=1024) :: filename
-    real(wp) :: Q_bar, T_over_W, pp, traceT
+    real(wp) :: Q_bar, T_over_W, traceT
     integer  :: unit, ios
-    pp   = p_at_e(ee)
-    traceT  = 3.0_wp*pp*1.80171810e-39_wp/KSCALE - ee*rho_uni/(C * C * KSCALE)
+    traceT  = trace_at_e(ee)
     if (abs(chi) < epsilon(chi)) then
       Q_bar = -1._wp
     else

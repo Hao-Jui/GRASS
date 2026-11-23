@@ -4,17 +4,17 @@ contains
 
 subroutine MRcurve
   use analysis_mod, only: solution_properties
-  use eos_mod, only: p_at_e, n0_at_h, e_at_h
+  use eos_mod, only: trace_at_e, n0_at_h, e_at_h
   use para_mod, only: wp, SDIV, MDIV, h_center, mass, mass_0, mass_p, mass_s, r_ratio, r_circ, r_e, &
                       sphi, sphi_c, B_coup, Omega_e, KAPPA, s_gp, alpha, gama, rho, s_pwr, &
-                      MB, MSUN, C, KSCALE, rho_uni, n_sat, &
+                      MB, MSUN, C, KSCALE, n_sat, &
                       I_inertia, Love2, M2, M4, S3, chi, T_kin, donut, &
                       mphi_goal, B_goal, eos_file, sound_speed, output
   use rotation_solver_mod,  only: rotation_solver
   use starting_model_mod, only: initialize_starting_model
   implicit none
   integer :: it, unit, s_max_sphi
-  real(wp) :: rho0, ee, pp, sphi_max, mass_prev, r_sphi_max
+  real(wp) :: rho0, ee, sphi_max, mass_prev, r_sphi_max
   real(wp) :: Q_bar, T_over_W, traceT
   character(16) :: fil1, fil2
   logical :: ascending = .true.
@@ -38,7 +38,6 @@ subroutine MRcurve
 
     rho0 = n0_at_h(h_center)
     ee   = e_at_h (h_center)
-    pp   = p_at_e (ee)
 
     s_max_sphi = maxloc(sphi(:,1), dim=1)
     associate(sg => s_gp(s_max_sphi), sp => sphi(s_max_sphi, 1), &
@@ -65,7 +64,7 @@ contains
     character(len=1024) :: filename
     character(len=32)   :: suffix
     integer :: ios
-    traceT  = 3.0_wp*pp*1.80171810e-39_wp/KSCALE - ee*rho_uni/(C * C * KSCALE)
+    traceT  = trace_at_e(ee)
     if (abs(chi) < epsilon(chi)) then
       Q_bar = -1._wp
     else
