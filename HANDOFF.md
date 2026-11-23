@@ -1,5 +1,11 @@
 # Development handoff
 
+## 2026-11-23 — e+p > 0, cs^2 > 0 fluid test: intent UNDETERMINED (sol, read-only); owner to rule
+- Both routes require cs^2 > 0; they differ in failure policy. IL (`potential_qnm_mod.f90:655-671`, mask from 66a3b6f; point guard `potential_closure_mod.f90:55-63` from 8d0f976) marks such a native node non-fluid (zero nodal response, cut-cell matter can still deposit). Displacement (`axisymmetric_fluid_rows_mod.f90:175-181`, from b973915 via 425b36a, 1c7a138) refuses the whole setup with NEUTRAL_BAD_INPUT.
+- On a regular positive EOS the node sets agree for every successful setup: the fitted surface point (both zeros by construction) lies outside both fluid loops; analytic tail and join are positive. A difference needs a zero at an eligible interior point (rounding, underflow, table derivative); not shown reachable.
+- No recorded reason for the different policies (`records/qnm/m0_displacement_qnm.md:46-48` documents displacement refusal; `qnm_surface_weights_design.md:25` the IL mask). Deciding observation: a matched-node trace at the first such point, or an owner ruling on policy.
+- Lane continues with panel parameters `qnm_n_mu = 8`, `qnm_lower_edge = 0.3_wp` (code omega), `qnm_upper_edge_hz = 15000._wp`; Dirac's default grid follows `qnm_n_mu` (`dirac_qnm_mod.f90:69`).
+
 ## 2026-11-23 — Owner rulings on the architecture review's open items; lane dispatched
 - Ruling: angular perturbation nodes (8, `potential_qnm_mod.f90:184`, `displacement_qnm_mod.f90:121`), lower survey edge (0.3, `potential_qnm_mod.f90:39`, `displacement_qnm_mod.f90:132`) and upper edge (15 kHz, `miscellaneous_mod.f90:129`, `analysis_mod.f90:363,367`) become panel parameters, defaults bitwise equal to today.
 - Question to sol (answer in its read-only turn): is the IL-only e+p > 0, cs^2 > 0 fluid-set test intended? No fix until the owner rules.
