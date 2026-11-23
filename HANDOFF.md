@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-23 — LANDED (owner): the m = 0 mode block prints as "Axisymmetric modes" (b7d8c96)
+
+- `src/core/miscellaneous_mod.f90:231` header string and `README.md:159`; the owner confirmed "Axisymmetric" (the
+  request said "Asymmetric"). The block lists every certified m = 0 root (radial and l = 2, 4, ...), so the old name
+  "Quasi-radial modes" was too narrow. Variable, parameter, module and test names (`quasi_radial_modes`,
+  `quasiradial_*`, `test_quasiradial_block*`) are unchanged; older records keep the old name.
+- No test matches the header (the block tests read the mode lines; `check_nonradial_block.sh` matches "Non-radial
+  modes" only). Not built or run: one string literal changed. The owner's uncommitted edits in the same file
+  (lines 244, 252, 282-286) were left uncommitted; only the label hunk was staged.
+
 ## 2026-11-23 — Lorenz repair steps 2-3: lane's read-only turn: 45-70 h, not 6-15; most bars cannot kill the repair; "in place" probably means a new interior. HELD for the owner
 
 - Nothing built or run. Lane's analysis of the brief (Continuation 2), all reasoned [H], none measured:
