@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-23 — Stage 1b: lane's read-only turn doubles the estimate (28-35 h) and finds the interface undetermined; split into 1b-i (running, 14 h) and 1b-ii (NOT funded, owner's decision)
+
+- Brief Continuation 3. No 1b data existed; bars revised before data.
+- Lane's estimate for all of 1b: 28-35 h against the 12-16 h the owner approved. Largest item: interface and
+  exterior matching, 6-10 h, which is also UNDETERMINED by the design: no formula for the canonical boundary term
+  joining the interior ADM form to the master variables, no exterior constrained solution in maximal + transverse
+  gauge driven by the outgoing wave (the exterior TT wave sources the constraints through the slice curvature),
+  no statement of how the master value enters the discrete system. None of the seven replayed identities covers it.
+- Running now, inside the approved budget: 1b-i = TT tensor-harmonic wave basis, bulk second variation with the wave
+  and its momentum, regression with the exterior untouched, interior rank (Riesz-whitened), radial <-> wave blocks
+  <= 1e-13 (an exactness check of the angular structure, not physics), compact Lie field lifted to <= 1e-9.
+- Not funded: 1b-ii = exterior ODE and trace map, interface, f-mode pole, work = flux, wrong variants; needs the
+  interface identities from the designer first.
+- Re-registered for 1b-ii if it is funded: f-mode bar on the frozen 1601 donor (own-401 would fail on the accepted
+  donor offset: the assembly's F against OscillationTub is +1.9e-4 / +4.7e-5 / +1.1e-5 on 401 / 801 / 1601 donors); flux
+  balance <= max(1e-6, 3 x collar departure from Schwarzschild), since the lane expects 3e-6 to 3e-5 from the
+  background collar, not 1e-6; several 1b bars are algebraic on a real interior and are labelled instrument checks.
+- Running total on this route: 1a ~15 h spent; 1b-i 14 h; 1b-ii ~14-20 h plus a designer turn; then the rotating
+  stage (design estimate 20-50 h in all, now clearly on the high side). Still nothing measured at Omega != 0.
+
 ## 2026-11-23 — Stage 1b design choices ruled (astra); seven identities pass; build lane given the 1b brief (read-only turn first)
 
 - Record `records/qnm/qnm_stage1b_rulings.md` (design only, no runs). Brief
