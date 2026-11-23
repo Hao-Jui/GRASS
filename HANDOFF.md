@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-23 — Owner: rd_stage2 pruned; review of the three remaining side worktrees (nothing landed)
+
+- `GRASS.wt/rd_stage2` deleted on the owner's word (paused stage II code a176a78, 1,673 lines in
+  `dirac_harmonic_mod.f90` and its checks, now on no ref; not kept). Saved to dev first, since HANDOFF cites them:
+  `records/qnm/qnm_rotating_dirac_stage2.md`, `.tsv`, `_evidence.tar.zst` (md5 7f6337baf01757d2a2d68b0ad07cc44a). The
+  ten-row probe and edge evidence were already on dev. Entries below saying "keep rd_stage2" are superseded.
+- `sphere_limit` (f359335): NOTHING to land. Its one commit has the same subject and the same 11-file stat as
+  e14146d on dev (landed from there). What remains is 3.9 GB of untracked scratch and build logs. Prunable.
+- `slow_rot_inertia` (6e74f49): WORTH LANDING, not landed. Record, patch and `wolfram/egal_slow_rot_inertia.wl` exist
+  only there. Eight causes found in `moment_inertia` / Love2 (`analysis_mod.f90`, `tests/CI/para_panel.f90:191`):
+  production "Slow rot. I" is -8.06 % (101) to -5.16 % (1601) off on N1 2e15 and k2 +3.7 %; with all GR causes fixed
+  -0.062 % / -0.0002 % and -0.00003 %; MPA1 k2 production -0.09 to +14.7 %, fixed <= 4.6e-3 at 401; scalar-tensor I
+  +0.5 to +95 %, fixed <= 4.6e-4 (lane's numbers, not rechecked). Obstacles: the patch NO LONGER APPLIES to dev
+  (`analysis_mod.f90:282` context moved); three enforced pins move by +4.0 / +5.3 / +5.1 %; the same wrong constant
+  sits in the owner's local `src/para_panel.f90:193`, which the dispatcher does not touch.
+- `tracet_units` (144db48): WORTH LANDING, not landed. Exported traceT = 3p - e mixes Msun^-2 and km^-2 units
+  (`MRcurve_mod.f90:68`, `shoot_mod.f90:182`): on an MPA1 sequence 139 of 346 rows have the wrong sign, largest error
+  2.08 e; with the patch 2.2e-4 e and no wrong sign; every other column identical (lane's numbers). The patch
+  applies cleanly to dev today (4 files incl. a unit test). Stored data files written since 2026-03 stay wrong
+  until regenerated; no reader of that column exists in the tree.
+- Dispatcher did not build or run either patch.
+
 ## 2026-11-23 — Owner ruling ("Prune the four"): worktrees rd_stage1, d10_outer, centre_rows, green_split deleted
 
 - Removed with `git worktree remove --force` and pruned (about 330 MB): `rd_stage1` (stage I, landed as f7292c6; lane
