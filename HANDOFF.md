@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-23 — Owner ruling: failed centre Green code REMOVED (worktree deleted); no dead code kept
+
+- Owner: "if it failed, remove the code". The stage A + root-search code was never on dev (checked: no
+  `tests/unit/test_green_surface_panels.f90`, no `green_product` / `surface_crossing` under `src/`); it lived only in
+  the detached worktree `GRASS.wt/centre_green` (724 MB with builds). That worktree is deleted (`git worktree remove
+  --force`, pruned). Commits ba68265, 528b3be, e23fa5b, e8ce778 are on no ref and will be garbage-collected; no patch
+  was kept, by the owner's ruling. This supersedes "worktree kept" / "PARKED ... stage A kept" in the two entries
+  below.
+- Kept on dev: the record `records/core/centre_green.md` and the logs it cites,
+  `records/core/centre_green_logs.tar.zst` (149,757 B, 117 entries, md5 413f162d7ec8f99606ea52892bf26f37, round trip
+  checked on `logs/c2/full-suite.log`). Deleted: builds, scratch harness, instrumented copies (about 620 MB).
+- Standing verdict unchanged: uniform product panels + one-sided cubic surface panels are not landable (crust EOS
+  Hamiltonian norm 1e-6 -> 1e-3). A future attempt starts from the record, not from that code.
+
 ## 2026-11-23 — Owner ruling: prototype's sign-control miss at 201 ACCEPTED; rotating constrained design dispatched (astra, design turn)
 
 - Owner: "Accept, start design". The B6a miss (wrong-sign control short of its 100x margin at 201 only) is accepted;
