@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: "yes"): radius spread of the fluid-projected degree-2 block at the F frequency
+
+- Owner's objection accepted: the l = 2 f-mode (omega 1.66) is a weak proxy for a quasi-radial solver; edge reflection
+  grows toward low frequency, and F sits at 0.60-0.73. The f-mode radius repeat is withdrawn.
+- Continuation 3 of `brief_d10_probe_opus_20261122.md`, same lane and scratch. Quantity: Im of S22(omega), the degree-2
+  block of the projected pencil on the fluid trials, at omega 0.72533 and 0.6015, edges 27.6 / 32.3 / 39.0 r_e, 401
+  and 801, a2t rows unchanged. Bar: relative Frobenius difference across radii <= 0.4 %, 401 -> 801 <= 1e-3; today's
+  rows must exceed it. Pass means the trial-response miss was gauge content; fail ends stage 1.
+- Still unverified by any Omega = 0 test: the F-mode damping at rotation (needs a rotating ten-row interior). The
+  owner's ruling on the missed test-1 control is open.
+
 ## 2026-11-22 — Real-edge stage 1 FAILS its radius-spread bar on the trial response; the l = 2 f-mode passes
 
 - [M] Opus lane, scratch `GRASS.wt/rd_stage2/build-test/d10_probe/edge/` (a176a78 untouched). Edge rows = annihilator
