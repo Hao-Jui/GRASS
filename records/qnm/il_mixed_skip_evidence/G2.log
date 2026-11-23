@@ -1,0 +1,11 @@
+MPA1 axis 0.88, both IL surface-support assignments forced false in one scratch module.
+Initial probe evaluated coefficient 3.5. A second launch evaluated the remaining seven cases.
+The combined comparator exited 1.
+coefficient 3.5 1.571295078355904e-11 1e-09 FAIL
+coefficient 0.6 1.0818242623202e-11 1e-09 FAIL
+pointwise 0.6 1.081822401118872e-11 1e-09 FAIL
+pointwise 3.5 1.571319561942675e-11 1e-09 FAIL
+coefficient 10.5 5.693674828776866e-11 1e-09 FAIL
+pointwise 10.5 5.689455394325802e-11 1e-09 FAIL
+coefficient -2 3.935069619724081e-11 1e-09 FAIL
+pointwise -2 3.935070958914378e-11 1e-09 FAIL

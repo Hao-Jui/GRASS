@@ -3,12 +3,13 @@ program test_qnm_tensor_grid
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, SMAX, DS, DM, r_e, allocate_fields
   use grid_mod, only: make_grid
-  use neutral_result_mod, only: NEUTRAL_OK
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry
   use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, &
     solve_band_system
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
-    helicity_components, qnm_node_block, qnm_unknown_index, assemble_qnm_metric_band, HELICITY_Z_INDICES
+    helicity_components, qnm_node_block, qnm_unknown_index, assemble_qnm_metric_band, assemble_qnm_field_band, &
+    HELICITY_Z_INDICES
   use qnm_mode_mod, only: classify_qnm_root
   use lapack_interfaces_mod, only: dgbmv
   use test_utils, only: assert_true, max_or_nan, test_summary
@@ -500,13 +501,18 @@ contains
 
   ! G-ANG0: (q,p) matrices exact on sin^q mu^p G(mu^2), G of degree n_mu-1; (m,0) equals the grid's.
   subroutine check_angular()
+    integer, parameter :: mixed_n_s = 21, mixed_n_mu = 4
     type(qnm_grid) :: grid
     type(stationary_grid) :: plain
     real(wp), allocatable :: Dt0(:,:), Dtt0(:,:), Dt(:,:), Dtt(:,:), f(:), exact1(:), exact2(:)
     real(wp), allocatable :: s(:), wm(:), ws(:), identity(:,:), Dr(:,:), Drr(:,:), Dtr(:,:), Dttr(:,:), scale(:)
     real(wp), allocatable :: pot(:,:,:,:), Dt0r(:,:), Dtt0r(:,:)
+    complex(wp) :: matter(10,10,6,mixed_n_s,mixed_n_mu)
+    real(wp), allocatable :: full(:,:), masked(:,:), row_scale(:)
     real(wp) :: sn, mu, z, g, g1, g2, a, gap(2), worst, wrong_gap
-    integer :: sizes(2), is, n_mu, q, p, j, n, reach, band, m
+    real(wp) :: mixed_gap, matrix_scale
+    integer :: sizes(2), is, n_mu, q, p, j, n, reach, band, m, powers(2,10), status
+    logical :: mixed_nodes(mixed_n_s,mixed_n_mu), full_ok, masked_ok, wrong_ok
 
     sizes = [4, 8]
     worst = 0._wp
@@ -553,6 +559,37 @@ contains
       deallocate(Dt0, Dtt0, Dt, Dtt, f, exact1, exact2)
     end do
     call assert_true('G-ANG0 exact on polynomials', worst <= angular_bar)
+
+    call setup_flat(mixed_n_s, mixed_n_mu, grid)
+    call helicity_powers(2, 1, powers)
+    matter = 0._wp
+    ! Synthetic first moments on two rays with different surface receiving intervals.
+    matter(1,1,5,9:10,2) = (0.25_wp, 0.5_wp)
+    matter(1,1,5,10:11,3) = (0.5_wp, -0.25_wp)
+    mixed_nodes = .false.
+    mixed_nodes(9:10,2) = .true.
+    mixed_nodes(10:11,3) = .true.
+    call assemble_qnm_field_band(grid, ii*omega_main, 2, 0._wp, powers, full, row_scale, band, status, matter_block=matter)
+    full_ok = status == NEUTRAL_OK
+    call assemble_qnm_field_band(grid, ii*omega_main, 2, 0._wp, powers, masked, row_scale, band, status, &
+      matter_block=matter, mixed_nodes=mixed_nodes)
+    masked_ok = status == NEUTRAL_OK
+    mixed_gap = huge(1._wp)
+    wrong_gap = 0._wp
+    matrix_scale = 0._wp
+    if (full_ok) matrix_scale = maxval(abs(full))
+    if (masked_ok .and. matrix_scale > 0._wp) mixed_gap = maxval(abs(masked-full))/matrix_scale
+    mixed_nodes = .false.
+    call assemble_qnm_field_band(grid, ii*omega_main, 2, 0._wp, powers, masked, row_scale, band, status, &
+      matter_block=matter, mixed_nodes=mixed_nodes)
+    wrong_ok = status == NEUTRAL_OK
+    if (wrong_ok .and. matrix_scale > 0._wp) wrong_gap = maxval(abs(masked-full))/matrix_scale
+    write(*,'(A,2ES24.15)') 'mixed stencil band gaps (surface mask, empty mask) ', mixed_gap, wrong_gap
+    call assert_true('mixed stencil retains the surface band', full_ok .and. masked_ok .and. mixed_gap <= identity_bar)
+    call assert_true('mixed stencil loses the surface band with an empty mask', wrong_ok .and. wrong_gap > 1.e-9_wp)
+    call assemble_qnm_field_band(grid, ii*omega_main, 2, 0._wp, powers, masked, row_scale, band, status, &
+      matter_block=matter, mixed_nodes=mixed_nodes(:mixed_n_s-1,:))
+    call assert_true('mixed stencil rejects a mask of the wrong shape', status == NEUTRAL_BAD_INPUT)
   end subroutine check_angular
 
   ! G-PAR2 on the node block of a nonflat even background: (a) predicted-odd entries exactly zero at

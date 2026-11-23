@@ -1,0 +1,10 @@
+Compared the N1, axis 0.80, meridional DIRAC_F row on 401 x 8, MDIV 41.
+cmp scratch/logs/base-dirac-axis080.row scratch/logs/final-dirac-axis080.row
+cmp exit 0
+DIRAC_F   0.8000   10   6.0152303320606404E-01   1.0193139307949681E-05   9.8657171244214836E-01
+DIRAC_BACKGROUND case eos SDIV MDIV e_c tolerance: spectrum neutral_N1_K100  401   41  2.000000E+15  1.000000E-12
+DIRAC_RADIAL_GRID refinement, equilibrium nodes, perturbation nodes       1    401    401
+  dirac_qnm: 16 passed, 0 failed
+DIRAC_BACKGROUND case eos SDIV MDIV e_c tolerance: spectrum neutral_N1_K100  401   41  2.000000E+15  1.000000E-12
+DIRAC_RADIAL_GRID refinement, equilibrium nodes, perturbation nodes       1    401    401
+  dirac_qnm: 16 passed, 0 failed

@@ -1,0 +1,42 @@
+scratch/logs/wrong-remaining.log:210:STUDY_INPUT eos SDIV MDIV n_mu axis Omega_e r_e Mb: MPA1_SR  401   41    8  0.8800  5.420066295690E-01  2.673215022551E-01  2.000000868360E+00
+scratch/logs/wrong-remaining.log:211:PENCIL route, omega, dimensions, norm  0   6.0000000E-01    18    18   1.09897080350815E+03
+scratch/logs/wrong-remaining.log:212:PENCIL route, omega, dimensions, norm  1   6.0000000E-01    18    18   1.09897080350815E+03
+scratch/logs/wrong-remaining.log:213:PENCIL route, omega, dimensions, norm  1   3.5000000E+00    18    18   3.51928168801573E+02
+scratch/logs/wrong-remaining.log:214:PENCIL route, omega, dimensions, norm  0   1.0500000E+01    18    18   9.17872367429142E+01
+scratch/logs/wrong-remaining.log:215:PENCIL route, omega, dimensions, norm  1   1.0500000E+01    18    18   9.17872367429140E+01
+scratch/logs/wrong-remaining.log:216:PENCIL route, omega, dimensions, norm  0  -2.0000000E+00    18    18   2.91425555214585E+03
+scratch/logs/wrong-remaining.log:217:PENCIL route, omega, dimensions, norm  1  -2.0000000E+00    18    18   2.91425555214585E+03
+scratch/logs/final-n1_401_sphere_three-pencil.log:13:STUDY_INPUT eos SDIV MDIV n_mu axis Omega_e r_e Mb: neutral_N1_K100  401   41    8  1.0000  0.000000000000E+00  2.565073672988E-01  1.781658959449E+00
+scratch/logs/final-n1_401_sphere_three-pencil.log:14:PENCIL route, omega, dimensions, norm  0   1.2000000E+00    18    18   1.42967261656152E+03
+scratch/logs/final-n1_401_sphere_three-pencil.log:15:PENCIL route, omega, dimensions, norm  1   1.2000000E+00    18    18   1.42967261656152E+03
+scratch/logs/final-n1_401_sphere_three-pencil.log:16:PENCIL route, omega, dimensions, norm  0   3.5000000E+00    18    18   4.70603343553081E+02
+scratch/logs/final-n1_401_sphere_three-pencil.log:17:PENCIL route, omega, dimensions, norm  1   3.5000000E+00    18    18   4.70603343553081E+02
+scratch/logs/final-n1_401_sphere_three-pencil.log:18:PENCIL route, omega, dimensions, norm  0   1.0500000E+01    18    18   9.76161070730839E+01
+scratch/logs/final-n1_401_sphere_three-pencil.log:19:PENCIL route, omega, dimensions, norm  1   1.0500000E+01    18    18   9.76161070730839E+01
+scratch/logs/wrong-pencil.log:210:STUDY_INPUT eos SDIV MDIV n_mu axis Omega_e r_e Mb: MPA1_SR  401   41    8  0.8800  5.420066295690E-01  2.673215022551E-01  2.000000868360E+00
+scratch/logs/wrong-pencil.log:211:PENCIL route, omega, dimensions, norm  0   3.5000000E+00    18    18   3.51928168801573E+02
+scratch/logs/base-mpa1_401_axis088_four-pencil.log:210:STUDY_INPUT eos SDIV MDIV n_mu axis Omega_e r_e Mb: MPA1_SR  401   41    8  0.8800  5.420066295690E-01  2.673215022551E-01  2.000000868360E+00
+scratch/logs/base-mpa1_401_axis088_four-pencil.log:211:PENCIL route, omega, dimensions, norm  0   6.0000000E-01    18    18   1.09897080350793E+03
+scratch/logs/base-mpa1_401_axis088_four-pencil.log:212:PENCIL route, omega, dimensions, norm  1   6.0000000E-01    18    18   1.09897080350793E+03
+scratch/logs/base-mpa1_401_axis088_four-pencil.log:213:PENCIL route, omega, dimensions, norm  0   3.5000000E+00    18    18   3.51928168801701E+02
+scratch/logs/base-mpa1_401_axis088_four-pencil.log:214:PENCIL route, omega, dimensions, norm  1   3.5000000E+00    18    18   3.51928168801701E+02
+scratch/logs/base-mpa1_401_axis088_four-pencil.log:215:PENCIL route, omega, dimensions, norm  0   1.0500000E+01    18    18   9.17872367428039E+01
+scratch/logs/base-mpa1_401_axis088_four-pencil.log:216:PENCIL route, omega, dimensions, norm  1   1.0500000E+01    18    18   9.17872367428039E+01
+scratch/logs/base-mpa1_401_axis088_four-pencil.log:217:PENCIL route, omega, dimensions, norm  0  -2.0000000E+00    18    18   2.91425555212300E+03
+scratch/logs/base-mpa1_401_axis088_four-pencil.log:218:PENCIL route, omega, dimensions, norm  1  -2.0000000E+00    18    18   2.91425555212300E+03
+scratch/logs/base-n1_401_sphere_three-pencil.log:13:STUDY_INPUT eos SDIV MDIV n_mu axis Omega_e r_e Mb: neutral_N1_K100  401   41    8  1.0000  0.000000000000E+00  2.565073672988E-01  1.781658959449E+00
+scratch/logs/base-n1_401_sphere_three-pencil.log:14:PENCIL route, omega, dimensions, norm  0   1.2000000E+00    18    18   1.42967261656152E+03
+scratch/logs/base-n1_401_sphere_three-pencil.log:15:PENCIL route, omega, dimensions, norm  1   1.2000000E+00    18    18   1.42967261656152E+03
+scratch/logs/base-n1_401_sphere_three-pencil.log:16:PENCIL route, omega, dimensions, norm  0   3.5000000E+00    18    18   4.70603343553081E+02
+scratch/logs/base-n1_401_sphere_three-pencil.log:17:PENCIL route, omega, dimensions, norm  1   3.5000000E+00    18    18   4.70603343553081E+02
+scratch/logs/base-n1_401_sphere_three-pencil.log:18:PENCIL route, omega, dimensions, norm  0   1.0500000E+01    18    18   9.76161070730839E+01
+scratch/logs/base-n1_401_sphere_three-pencil.log:19:PENCIL route, omega, dimensions, norm  1   1.0500000E+01    18    18   9.76161070730839E+01
+scratch/logs/final-mpa1_401_axis088_four-pencil.log:210:STUDY_INPUT eos SDIV MDIV n_mu axis Omega_e r_e Mb: MPA1_SR  401   41    8  0.8800  5.420066295690E-01  2.673215022551E-01  2.000000868360E+00
+scratch/logs/final-mpa1_401_axis088_four-pencil.log:211:PENCIL route, omega, dimensions, norm  0   6.0000000E-01    18    18   1.09897080350793E+03
+scratch/logs/final-mpa1_401_axis088_four-pencil.log:212:PENCIL route, omega, dimensions, norm  1   6.0000000E-01    18    18   1.09897080350793E+03
+scratch/logs/final-mpa1_401_axis088_four-pencil.log:213:PENCIL route, omega, dimensions, norm  0   3.5000000E+00    18    18   3.51928168801701E+02
+scratch/logs/final-mpa1_401_axis088_four-pencil.log:214:PENCIL route, omega, dimensions, norm  1   3.5000000E+00    18    18   3.51928168801701E+02
+scratch/logs/final-mpa1_401_axis088_four-pencil.log:215:PENCIL route, omega, dimensions, norm  0   1.0500000E+01    18    18   9.17872367428038E+01
+scratch/logs/final-mpa1_401_axis088_four-pencil.log:216:PENCIL route, omega, dimensions, norm  1   1.0500000E+01    18    18   9.17872367428038E+01
+scratch/logs/final-mpa1_401_axis088_four-pencil.log:217:PENCIL route, omega, dimensions, norm  0  -2.0000000E+00    18    18   2.91425555212300E+03
+scratch/logs/final-mpa1_401_axis088_four-pencil.log:218:PENCIL route, omega, dimensions, norm  1  -2.0000000E+00    18    18   2.91425555212300E+03

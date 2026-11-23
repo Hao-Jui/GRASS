@@ -13,7 +13,7 @@ module potential_qnm_mod
   use trial_functions_mod, only: make_trial_functions
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_components, outgoing_factor, &
-    qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_metric_band, quadratic_block_terms, &
+    qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_field_band, quadratic_block_terms, &
     quadratic_block_value, outgoing_phase, outgoing_phase_argument
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, helicity_field_jets, metric_jets_from_units, &
     classify_qnm_root, sampled_qnm_roots, sampled_qnm_report, newton_qnm_root, &
@@ -866,6 +866,7 @@ contains
     real(wp) :: nan, min_margin, residual, lagrangian_max, potential_max, local_rcond, local_isolation, node_margin
     integer :: n_s, n_mu, nt, n, i, j, kk, jj, band, n_factorizations
     logical :: drop_metric, form_route, with_derivative, only_pencil, form_cowling
+    logical :: mixed_nodes(setup%grid%n_s,setup%grid%n_mu)
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
     value = cmplx(nan, nan, wp)
@@ -995,13 +996,15 @@ contains
           end do
         end do
       end do
+      mixed_nodes = .false.
       if (allocated(setup%point_x)) then
         call surface_rows()
         if (status /= NEUTRAL_OK) return
       end if
       call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first)
-      call assemble_qnm_metric_band(setup%grid, lambda, setup%m_mode, setup%mass, setup%powers, matrix, row_scale, &
-        band, status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=blocks)
+      call assemble_qnm_field_band(setup%grid, lambda, setup%m_mode, setup%mass, setup%powers, matrix, row_scale, &
+        band, status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=blocks, &
+        mixed_nodes=mixed_nodes)
       if (status /= NEUTRAL_OK) return
       deallocate(matter)
       call solve_block_system(blocks, block_first, row_scale, rhs, residual, status, n_factorizations, local_rcond, &
@@ -1032,6 +1035,7 @@ contains
       do j = 1, n_mu
         lo = setup%surface_first(j); hi = setup%surface_last(j)
         if (hi < lo) cycle
+        mixed_nodes(lo:hi,j) = .true.
         allocate(delta_rhs(10,nt,lo:hi), zeroth(10,10,3,lo:hi), first_moment(10,10,3,lo:hi))
         delta_rhs = 0._wp; zeroth = 0._wp; first_moment = 0._wp
         do index = 1, size(setup%point_x)
@@ -1697,6 +1701,7 @@ contains
     real(wp) :: residual, local_rcond, phase, centre_slope, stencil(2*n_order+3,3)
     integer :: n_s, n_mu, nt, n, np, i, j, k, t, jj, first, last, row, band, factorizations, map_first, jet_of(3)
     logical :: with_derivative, with_second, with_metric, one_sided
+    logical :: mixed_nodes(setup%grid%n_s,setup%grid%n_mu)
 
     status = NEUTRAL_BAD_INPUT
     if (present(metric_factorizations)) metric_factorizations = 0
@@ -1763,12 +1768,14 @@ contains
           end if
         end do
       end do
+      mixed_nodes = .false.
       if (allocated(setup%point_matter)) then
         call surface_rows_form()
         if (status /= NEUTRAL_OK) return
       end if
-      call assemble_qnm_metric_band(setup%grid, lambda, setup%m_mode, setup%mass, setup%powers, matrix, row_scale, &
-        band, status, matter_block=nodes, block_first=setup%block_first, blocks=blocks, node_blocks_given=.true.)
+      call assemble_qnm_field_band(setup%grid, lambda, setup%m_mode, setup%mass, setup%powers, matrix, row_scale, &
+        band, status, matter_block=nodes, block_first=setup%block_first, blocks=blocks, node_blocks_given=.true., &
+        mixed_nodes=mixed_nodes)
       if (status /= NEUTRAL_OK) return
       deallocate(nodes)
       if (with_derivative) then
@@ -1981,6 +1988,7 @@ contains
       do j = 1, n_mu
         lo = setup%surface_first(j); hi = setup%surface_last(j)
         if (hi < lo) cycle
+        mixed_nodes(lo:hi,j) = .true.
         allocate(delta(10,nt,lo:hi,0:order), zeroth(10,10,3,lo:hi,0:order), first_moment(10,10,3,lo:hi,0:order))
         delta = 0._wp; zeroth = 0._wp; first_moment = 0._wp
         do index = 1, size(setup%point_x)

@@ -1,0 +1,134 @@
+Property comparisons against registered references. Fraction is gap divided by bar.
+test_gr_uniform Central rho old=7.325401986e+14 new=7.325401986e+14 gap=0 bar=0.0001 fraction=0
+test_gr_uniform Central energy old=8e+14 new=8e+14 gap=0 bar=0.0001 fraction=0
+test_gr_uniform Axial ratio old=0.7 new=0.7 gap=0 bar=0.0001 fraction=0
+test_gr_uniform Central Omega old=1020.88860934 new=1020.88637473 gap=2.18889110877e-06 bar=0.0001 fraction=0.02188891
+test_gr_uniform Equator Omega old=1020.88860934 new=1020.88637473 gap=2.18889110877e-06 bar=0.0001 fraction=0.02188891
+test_gr_uniform Kepler Omega old=1403.08483199 new=1403.08810007 gap=2.32920912941e-06 bar=0.0001 fraction=0.02329209
+test_gr_uniform ADM Mass old=1.88607119 new=1.886095097 gap=1.26755554758e-05 bar=0.0001 fraction=0.1267556
+test_gr_uniform Baryonic Mass old=2.111707069 new=2.111738299 gap=1.47889830264e-05 bar=-0.2256460941 fraction=-6.554061e-05
+test_gr_uniform Ang. Momentum old=2.143255567 new=2.143299648 gap=2.05673092275e-05 bar=0.6025 fraction=3.413661e-05
+test_gr_uniform Slow rot. I old=12.211214603 new=12.211199722 gap=1.21863389385e-06 bar=0.0001 fraction=0.01218634
+test_gr_uniform T/W old=0.093160629 new=0.093159916 gap=7.6534476812e-06 bar=0.0001 fraction=0.07653448
+test_gr_uniform Coord R old=11.748023573 new=11.748013389 gap=8.66869217241e-07 bar=0.0001 fraction=0.008668692
+test_gr_uniform Areal R old=14.827038743 new=14.827056667 gap=1.20887254105e-06 bar=0.0001 fraction=0.01208873
+test_gr_uniform GH M2/M^3 old=-1.177446716 new=-1.177432539 gap=1.20404599268e-05 bar=0.0001 fraction=0.1204046
+test_gr_uniform GH S3/M^4 old=-1.32430505 new=-1.324277386 gap=2.08894468839e-05 bar=0.0001 fraction=0.2088945
+test_gr_uniform GH M4/M^5 old=3.076032269 new=3.075949429 gap=2.69307968044e-05 bar=0.0001 fraction=0.269308
+test_quasiradial_block F (0,0) f old=1442.45 new=1442.867732 gap=0.000289598946237 bar=0.002 fraction=0.1447995
+test_quasiradial_block H1 (1,1) f old=3953.87 new=3954.551864 gap=0.000172454835389 bar=0.002 fraction=0.08622742
+test_quasiradial_block H2 (2,2) f old=5914.63 new=5915.552924 gap=0.000156040868152 bar=0.002 fraction=0.07802043
+test_quasiradial_block_rotating Equator Omega old=347.659 new=347.659779433 gap=2.24194685019e-06 bar=0.0001 fraction=0.02241947
+test_quasiradial_block_rotating (0,0) f old=1411.79 new=1411.791865 gap=1.32101799839e-06 bar=0.002 fraction=0.000660509
+test_nonradial_block line 4 f old=2160.654123 new=2160.654123 gap=0 bar=0.2160654123 fraction=0
+test_nonradial_block line 4 tau old=1.065144746 new=1.065144746 gap=0 bar=0.001075144746 fraction=0
+test_nonradial_block line 5 f old=3232.842425 new=3232.842425 gap=0 bar=0.3232842425 fraction=0
+test_nonradial_block line 5 tau old=0.0002373866507 new=0.0002373866553 gap=4.59999998704e-12 bar=1.02373866507e-05 fraction=4.493334e-07
+test_nonradial_block line 6 f old=4646.606437 new=4646.606437 gap=0 bar=0.4646606437 fraction=0
+test_nonradial_block line 6 tau old=0.2870314026 new=0.2870314026 gap=0 bar=0.0002970314026 fraction=0
+test_nonradial_block line 7 f old=6316.447492 new=6316.447492 gap=0 bar=0.6316447492 fraction=0
+test_nonradial_block line 7 tau old=0.001018810091 new=0.001018810472 gap=3.80999999995e-10 bar=1.1018810091e-05 fraction=3.457724e-05
+test_nonradial_block line 8 f old=6995.452038 new=6995.452038 gap=0 bar=0.6995452038 fraction=0
+test_nonradial_block line 8 tau old=0.005789452154 new=0.005789452167 gap=1.30000003817e-11 bar=1.5789452154e-05 fraction=8.233345e-07
+test_nonradial_block line 9 f old=8828.160845 new=8828.160845 gap=0 bar=0.8828160845 fraction=0
+test_nonradial_block line 9 tau old=0.001128616941 new=0.001128616944 gap=2.99999998801e-12 bar=1.1128616941e-05 fraction=2.695753e-07
+test_nonradial_block line 10 f old=9269.712534 new=9269.712534 gap=0 bar=0.9269712534 fraction=0
+test_nonradial_block line 10 tau old=0.0007604635633 new=0.0007604638842 gap=3.20899999932e-10 bar=1.07604635633e-05 fraction=2.982214e-05
+test_nonradial_block line 11 f old=11162.13789 new=11162.13789 gap=0 bar=1.116213789 fraction=0
+test_nonradial_block line 11 tau old=0.000853505387 new=0.0008534602542 gap=4.51328e-08 bar=1.0853505387e-05 fraction=0.004158362
+test_nonradial_block line 12 f old=11494.2933 new=11494.2933 gap=0 bar=1.14942933 fraction=0
+test_nonradial_block line 12 tau old=9.754718967e-05 new=9.703160444e-05 gap=5.1558523e-07 bar=1.00975471897e-05 fraction=0.05106044
+test_nonradial_block line 13 f old=13417.99496 new=13417.99496 gap=0 bar=1.341799496 fraction=0
+test_nonradial_block line 13 tau old=-0.003403218624 new=-0.003403218662 gap=3.79999998482e-11 bar=1.3403218624e-05 fraction=2.83514e-06
+test_nonradial_block line 14 f old=13688.70982 new=13688.70982 gap=0 bar=1.368870982 fraction=0
+test_nonradial_block line 14 tau old=-0.002029783828 new=-0.002029795339 gap=1.1511e-08 bar=1.2029783828e-05 fraction=0.000956875
+test_nonradial_block line 17 f old=2160.654123 new=2160.654123 gap=0 bar=0.2160654123 fraction=0
+test_nonradial_block line 17 tau old=1.065144746 new=1.065144746 gap=0 bar=0.001075144746 fraction=0
+test_nonradial_block line 18 f old=3232.842425 new=3232.842425 gap=0 bar=0.3232842425 fraction=0
+test_nonradial_block line 18 tau old=0.0002373866507 new=0.0002373866553 gap=4.59999998704e-12 bar=1.02373866507e-05 fraction=4.493334e-07
+test_nonradial_block line 19 f old=4646.606437 new=4646.606437 gap=0 bar=0.4646606437 fraction=0
+test_nonradial_block line 19 tau old=0.2870314026 new=0.2870314026 gap=0 bar=0.0002970314026 fraction=0
+test_nonradial_block line 20 f old=6316.447492 new=6316.447492 gap=0 bar=0.6316447492 fraction=0
+test_nonradial_block line 20 tau old=0.001018810091 new=0.001018810472 gap=3.80999999995e-10 bar=1.1018810091e-05 fraction=3.457724e-05
+test_nonradial_block line 21 f old=6995.452038 new=6995.452038 gap=0 bar=0.6995452038 fraction=0
+test_nonradial_block line 21 tau old=0.005789452154 new=0.005789452167 gap=1.30000003817e-11 bar=1.5789452154e-05 fraction=8.233345e-07
+test_nonradial_block line 22 f old=8828.160845 new=8828.160845 gap=0 bar=0.8828160845 fraction=0
+test_nonradial_block line 22 tau old=0.001128616941 new=0.001128616944 gap=2.99999998801e-12 bar=1.1128616941e-05 fraction=2.695753e-07
+test_nonradial_block line 23 f old=9269.712534 new=9269.712534 gap=0 bar=0.9269712534 fraction=0
+test_nonradial_block line 23 tau old=0.0007604635633 new=0.0007604638842 gap=3.20899999932e-10 bar=1.07604635633e-05 fraction=2.982214e-05
+test_nonradial_block line 24 f old=11162.13789 new=11162.13789 gap=0 bar=1.116213789 fraction=0
+test_nonradial_block line 24 tau old=0.000853505387 new=0.0008534602542 gap=4.51328e-08 bar=1.0853505387e-05 fraction=0.004158362
+test_nonradial_block line 25 f old=11494.2933 new=11494.2933 gap=0 bar=1.14942933 fraction=0
+test_nonradial_block line 25 tau old=9.754718967e-05 new=9.703160444e-05 gap=5.1558523e-07 bar=1.00975471897e-05 fraction=0.05106044
+test_nonradial_block line 26 f old=13417.99496 new=13417.99496 gap=0 bar=1.341799496 fraction=0
+test_nonradial_block line 26 tau old=-0.003403218624 new=-0.003403218662 gap=3.79999998482e-11 bar=1.3403218624e-05 fraction=2.83514e-06
+test_nonradial_block line 27 f old=13688.70982 new=13688.70982 gap=0 bar=1.368870982 fraction=0
+test_nonradial_block line 27 tau old=-0.002029783828 new=-0.002029795339 gap=1.1511e-08 bar=1.2029783828e-05 fraction=0.000956875
+test_nonradial_block_rotating line 4 f old=1839.791266 new=1839.787027 gap=0.00423899999987 bar=0.1839791266 fraction=0.02304066
+test_nonradial_block_rotating line 4 tau old=0.4443362601 new=0.4443163097 gap=1.99504e-05 bar=0.0004543362601 fraction=0.04391109
+test_nonradial_block_rotating line 5 f old=2848.403327 new=2848.394233 gap=0.009094 bar=0.2848403327 fraction=0.03192666
+test_nonradial_block_rotating line 5 tau old=0.0001382060387 new=0.0001384663729 gap=2.603342e-07 bar=1.01382060387e-05 fraction=0.02567853
+test_nonradial_block_rotating line 6 f old=4224.250174 new=4224.245296 gap=0.00487799999974 bar=0.4224250174 fraction=0.01154761
+test_nonradial_block_rotating line 6 tau old=0.1802834439 new=0.1802750434 gap=8.40050000001e-06 bar=0.0001902834439 fraction=0.0441473
+test_nonradial_block_rotating line 7 f old=5879.39911 new=5879.392272 gap=0.00683800000024 bar=0.587939911 fraction=0.01163044
+test_nonradial_block_rotating line 7 tau old=0.0006392268157 new=0.0006391678998 gap=5.89159e-08 bar=1.06392268157e-05 fraction=0.005537611
+test_nonradial_block_rotating line 8 f old=6538.448771 new=6538.443629 gap=0.00514199999998 bar=0.6538448771 fraction=0.007864251
+test_nonradial_block_rotating line 8 tau old=0.003052743917 new=0.003044913893 gap=7.830024e-06 bar=1.3052743917e-05 fraction=0.5998757
+test_nonradial_block_rotating line 9 f old=8370.829854 new=8370.824139 gap=0.00571499999933 bar=0.8370829854 fraction=0.00682728
+test_nonradial_block_rotating line 9 tau old=0.000814094878 new=0.0008140726897 gap=2.21883e-08 bar=1.0814094878e-05 fraction=0.002051794
+test_nonradial_block_rotating line 10 f old=8790.211885 new=8790.208414 gap=0.00347099999999 bar=0.8790211885 fraction=0.00394871
+test_nonradial_block_rotating line 10 tau old=0.0007533378214 new=0.0007454916278 gap=7.8461936e-06 bar=1.07533378214e-05 fraction=0.7296519
+test_nonradial_block_rotating line 11 f old=10683.40981 new=10683.40504 gap=0.00476999999955 bar=1.068340981 fraction=0.004464867
+test_nonradial_block_rotating line 11 tau old=0.0007038464153 new=0.0007036339429 gap=2.124724e-07 bar=1.07038464153e-05 fraction=0.0198501
+test_nonradial_block_rotating line 12 f old=10996.23267 new=10996.23157 gap=0.0010999999995 bar=1.099623267 fraction=0.001000343
+test_nonradial_block_rotating line 12 tau old=0.0003115143053 new=0.0003078425109 gap=3.6717944e-06 bar=1.03115143053e-05 fraction=0.3560868
+test_nonradial_block_rotating line 13 f old=12912.14711 new=12912.14371 gap=0.0033999999996 bar=1.291214711 fraction=0.002633179
+test_nonradial_block_rotating line 13 tau old=-0.002223479143 new=-0.002223650797 gap=1.71654e-07 bar=1.2223479143e-05 fraction=0.01404297
+test_nonradial_block_rotating line 14 f old=13173.6388 new=13173.63994 gap=0.00113999999849 bar=1.31736388 fraction=0.0008653645
+test_nonradial_block_rotating line 14 tau old=-0.001260085285 new=-0.001261996234 gap=1.910949e-06 bar=1.1260085285e-05 fraction=0.16971
+test_nonradial_block_rotating line 17 f old=2446.292269 new=2446.306699 gap=0.0144300000002 bar=0.2446292269 fraction=0.05898723
+test_nonradial_block_rotating line 17 tau old=2.160389115 new=2.160462895 gap=7.37800000001e-05 bar=0.002170389115 fraction=0.0339939
+test_nonradial_block_rotating line 18 f old=3598.268066 new=3598.283212 gap=0.0151459999997 bar=0.3598268066 fraction=0.04209247
+test_nonradial_block_rotating line 18 tau old=0.0005541566125 new=0.0005541667179 gap=1.01054e-08 bar=1.05541566125e-05 fraction=0.0009574806
+test_nonradial_block_rotating line 19 f old=4998.204121 new=4998.224357 gap=0.0202360000003 bar=0.4998204121 fraction=0.04048654
+test_nonradial_block_rotating line 19 tau old=0.4428773119 new=0.4428748374 gap=2.47450000002e-06 bar=0.0004528773119 fraction=0.005463952
+test_nonradial_block_rotating line 20 f old=6695.98404 new=6696.00392 gap=0.0198799999998 bar=0.669598404 fraction=0.02968944
+test_nonradial_block_rotating line 20 tau old=0.001391532863 new=0.00139097477 gap=5.58093e-07 bar=1.1391532863e-05 fraction=0.04899191
+test_nonradial_block_rotating line 21 f old=7343.386226 new=7343.407297 gap=0.0210710000001 bar=0.7343386226 fraction=0.02869385
+test_nonradial_block_rotating line 21 tau old=0.01119743015 new=0.01119255846 gap=4.87169e-06 bar=2.119743015e-05 fraction=0.2298246
+test_nonradial_block_rotating line 22 f old=9193.856967 new=9193.878161 gap=0.0211940000008 bar=0.9193856967 fraction=0.02305235
+test_nonradial_block_rotating line 22 tau old=0.001016794299 new=0.001016764707 gap=2.95919999999e-08 bar=1.1016794299e-05 fraction=0.002686081
+test_nonradial_block_rotating line 23 f old=9605.771743 new=9605.794871 gap=0.0231280000007 bar=0.9605771743 fraction=0.02407719
+test_nonradial_block_rotating line 23 tau old=0.0006563978222 new=0.0006505733002 gap=5.824522e-06 bar=1.06563978222e-05 fraction=0.5465751
+test_nonradial_block_rotating line 24 f old=11508.60798 new=11508.63019 gap=0.0222099999992 bar=1.150860798 fraction=0.0192986
+test_nonradial_block_rotating line 24 tau old=0.0008006441795 new=0.0008007494392 gap=1.052597e-07 bar=1.08006441795e-05 fraction=0.009745687
+test_nonradial_block_rotating line 25 f old=11816.61876 new=11816.64442 gap=0.0256600000012 bar=1.181661876 fraction=0.02171518
+test_nonradial_block_rotating line 25 tau old=0.0001461710876 new=0.0001428835012 gap=3.2875864e-06 bar=1.01461710876e-05 fraction=0.3240224
+test_nonradial_block_rotating line 26 f old=13738.66006 new=13738.68369 gap=0.0236299999997 bar=1.373866006 fraction=0.01719964
+test_nonradial_block_rotating line 26 tau old=-0.001963729593 new=-0.001963984616 gap=2.55023e-07 bar=1.1963729593e-05 fraction=0.02131635
+test_nonradial_block_rotating line 27 f old=13996.74557 new=13996.7736 gap=0.0280300000013 bar=1.399674557 fraction=0.02002608
+test_nonradial_block_rotating line 27 tau old=-0.0009780232919 new=-0.000980065288 gap=2.0419961e-06 bar=1.09780232919e-05 fraction=0.1860076
+
+Selected printed unit-test pin measurements.
+149:39: SURVEY_ROOT F   1.10972502013286E+00  -2.98803811904611E-05  2.71382E-04  6.72652E-14  2.76245E-14  1.00000E-10    0    0
+150:39: SURVEY_ROOT H1   3.04145925451179E+00  -4.66325166307259E-06  1.44729E-04  1.23327E-14  1.05038E-14  1.00000E-10    1    1
+151:39: SURVEY_ROOT H2   4.54966234791563E+00  -3.61890675434751E-06  1.26233E-04  5.80430E-15  1.59050E-14  1.00000E-10    2    2
+234:41: PQNM_F1 |Re d omega|/|omega|, |Im d omega|/|Im omega|:   1.9082E-04  2.6105E-04  bars (Re incl. allowance, Im):   1.0955E-03  1.0000E-01
+286:42: PQNM_SURVEY_REFERENCE gap    1  7.43368144E-14
+287:42: PQNM_SURVEY_REFERENCE gap    2  9.77127427E-15
+288:42: PQNM_SURVEY_REFERENCE gap    3  3.81951343E-14
+289:42: PQNM_SURVEY_REFERENCE gap    4  4.53424734E-14
+329:43: PQNM_SURVEY_REFERENCE gap    1  1.00749681E-14
+330:43: PQNM_SURVEY_REFERENCE gap    2  1.91177876E-14
+331:43: PQNM_SURVEY_REFERENCE gap    3  3.95495865E-14
+332:43: PQNM_SURVEY_REFERENCE gap    4  4.70736618E-14
+370:44: PQNM_CI |Re d omega|/|omega|, |Im d omega|/|Im omega| vs 401 x 8:   3.1211E-04  3.0315E-03  bars   6.6000E-04  6.0000E-03
+424:45: DQNM_CHECK1 |Re d omega|/|omega|, |Im d omega|/|Im omega|:   1.6318E-04  3.5775E-03  bars (Re incl. allowance, Im):   1.0955E-03  1.0000E-01
+452:45: DQNM_CHECK3 sigma_F^2    5.2650981384733E-01  relative gap   1.1496E-03  |Im omega|/Re omega   4.8951E-06  xi^r sign changes   0
+522:46: RQNM_CHECK1 axis-1 Re(omega)^2    5.2650973350151E-01  linear extrapolant    5.2650361193410E-01  relative gap   1.1627E-05  middle point off the line (relative)  -1.9532E-05
+572:47: DIRAC_MODE nodes, frequency, relative error:  0   7.2532622350196085E-01  -5.4067861299245124E-14
+573:47: DIRAC_MODE nodes, frequency, relative error:  1   3.5735421982466327E+00  -1.0280665208028950E-13
+610:48: DIRAC_DRIFT relative F drift:    8.9595188157431949E-08
+646:49: DIRAC_GROWTH growth, relative error:    1.5252584067332081E-01  -1.2212453270876722E-15
+685:50: DIRAC_SPHERICAL   0   7.2532622350196085E-01   7.2532622350237363E-01   5.6910032242285524E-13
+688:50: DIRAC_SPHERICAL   1   3.5735421982466327E+00   3.5735421982466344E+00   4.4408920985006262E-16

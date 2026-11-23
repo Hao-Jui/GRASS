@@ -21,7 +21,7 @@ module displacement_qnm_mod
   use qnm_metric_rows_mod, only: PAIR_FIRST, PAIR_SECOND
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
     helicity_components, outgoing_factor, outgoing_phase_argument, qnm_unknown_index, qnm_radial_blocks, &
-    assemble_qnm_metric_band, &
+    assemble_qnm_field_band, &
     block_row_scale, quadratic_block_terms, quadratic_block_value
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, classify_qnm_root, sampled_qnm_roots, &
     sampled_qnm_report, survey_qnm_band, qnm_survey_settings, qnm_survey_result, survey_result_modes, &
@@ -325,9 +325,11 @@ contains
       integer, intent(out) :: status
       real(wp), allocatable :: matrix(:,:), row_scale(:)
       integer :: band
+      logical :: mixed_nodes(n_s,n_mu)
 
-      call assemble_qnm_metric_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, status, &
-        matter_block=matter, block_first=block_first, blocks=blocks)
+      mixed_nodes = .false.
+      call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, status, &
+        matter_block=matter, block_first=block_first, blocks=blocks, mixed_nodes=mixed_nodes)
     end subroutine operator_at
   end subroutine prepare_displacement_qnm
 
@@ -690,6 +692,7 @@ contains
     real(wp) :: b_test(setup%nt), dj_test(setup%nt)
     integer :: n_s, n_mu, nt, n, i, j, k, jj, index, band, n_factorizations, last_column
     logical :: drop_metric, coefficient_path, finite, affine, with_derivative, with_second, only_pencil, cached_cowling
+    logical :: mixed_nodes(setup%grid%n_s,setup%grid%n_mu)
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
     if (present(factorizations)) factorizations = 0
@@ -784,8 +787,10 @@ contains
             return
           end if
         else
-          call assemble_qnm_metric_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, work%row_scale, band, &
-            status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=work%rows)
+          mixed_nodes = .false.
+          call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, work%row_scale, band, &
+            status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=work%rows, &
+            mixed_nodes=mixed_nodes)
           if (status /= NEUTRAL_OK) return
           deallocate(matter)
         end if

@@ -1,0 +1,113 @@
+Loaded host; serial lock, same Release objects; one paired displacement run with no survey rerun.
+Link estimate 0.4 GiB. IL estimate 1.5 GiB. Displacement estimate 2.8 GiB.
+The Fortran forwarding attempt refused assembly before producing a pencil. Direct pointer forwarding fixed the probe.
+A strict literal-zero control assertion then detected finite precision outside support.
+The successful control logged the sizes on and off support and reproduced the G1 gap.
+Scratch setup/driver: scratch/driver/mixed_diagnosis/{forward.cpp,observe.f90,probe.f90,link.zsh,il.nml}.
+Lock, watchdog and one-thread setup: scratch/driver/locked.zsh.
+As implemented:
+c97dad9be8118d252eaf0db9e3fba7bdf7ba989d03d37480649c5cb59161f610  scratch/driver/mixed_diagnosis/forward.cpp
+1ace698e89c21f24e01f193348222f02dfba7bc23adfa5623b366b5d083c5ee6  scratch/driver/mixed_diagnosis/observe.f90
+824aeed46613c9e58e06ca8e85e16004d6b33bdff8b93eba2cdfab8a311108cf  scratch/driver/mixed_diagnosis/probe.f90
+b899a3bad42206b6b8714236ad1d1bceffbb50fcafc85e9bcce8c8ea2f11ee71  scratch/driver/mixed_diagnosis/link.zsh
+75c8c465d221231570a43a5f47652ea28329ad505607d8edc57603ffbce57834  scratch/driver/mixed_diagnosis/il.nml
+b3b682cdf174f2b17c35390ff303ac04228395c131dc53271053cac0f57932c7  scratch/driver/mixed_diagnosis/before.text
+b3b682cdf174f2b17c35390ff303ac04228395c131dc53271053cac0f57932c7  scratch/driver/mixed_diagnosis/after.text
+
+link
+label=mixed-diagnosis-link estimated_peak_GiB=0.4 loaded_host=yes
+command=/bin/zsh scratch/driver/mixed_diagnosis/link.zsh
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   224850465.
+Pageouts:                                     118217.
+Swapins:                                       41859.
+Swapouts:                                     206828.
++scratch/driver/mixed_diagnosis/link.zsh:3> root=/Users/horay/ptmp/GRASS.wt/il_mixed_skip
++scratch/driver/mixed_diagnosis/link.zsh:4> driver=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver
++scratch/driver/mixed_diagnosis/link.zsh:5> diag=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis
++scratch/driver/mixed_diagnosis/link.zsh:6> build=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build
++scratch/driver/mixed_diagnosis/link.zsh:7> fftw=/opt/homebrew/opt/fftw/lib
++scratch/driver/mixed_diagnosis/link.zsh:8> objcopy=/opt/homebrew/opt/llvm/bin/llvm-objcopy
++scratch/driver/mixed_diagnosis/link.zsh:9> before=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/CMakeFiles/grass_ci_lib.dir/src/qnm/qnm_tensor_grid_mod.f90.o
++scratch/driver/mixed_diagnosis/link.zsh:10> symbol=___qnm_tensor_grid_mod_MOD_assemble_qnm_field_band
++scratch/driver/mixed_diagnosis/link.zsh:11> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--redefine-sym=___qnm_tensor_grid_mod_MOD_assemble_qnm_field_band=_grass_assemble_original_' '--dump-section=__TEXT,__text=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/before.text' /Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/CMakeFiles/grass_ci_lib.dir/src/qnm/qnm_tensor_grid_mod.f90.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/original.o
++scratch/driver/mixed_diagnosis/link.zsh:13> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--dump-section=__TEXT,__text=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/after.text' /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/original.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/section-check.o
++scratch/driver/mixed_diagnosis/link.zsh:14> cmp /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/before.text /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/after.text
++scratch/driver/mixed_diagnosis/link.zsh:15> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/ci_mod -J/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis -c /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/observe.f90 -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/observe-unrenamed.o
++scratch/driver/mixed_diagnosis/link.zsh:17> clang++ '-std=c++17' -O2 -c /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/forward.cpp -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/forward.o
++scratch/driver/mixed_diagnosis/link.zsh:19> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/probe.f90 /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/observe-unrenamed.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/forward.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/original.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/probe
+        1.41 real         1.22 user         0.14 sys
+           109658112  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               41085  page reclaims
+                 981  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  10  signals received
+                  32  voluntary context switches
+                 982  involuntary context switches
+            33408284  instructions retired
+            18239917  cycles elapsed
+             1769856  peak memory footprint
+sampled_tree_peak_kib=52512 exit=0
+
+il
+label=mixed-diagnosis-il estimated_peak_GiB=1.5 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/probe il /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/il.nml /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/logs/base-n1_401_sphere_three-pencil.bin
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   224851605.
+Pageouts:                                     118217.
+Swapins:                                       41859.
+Swapouts:                                     206828.
+        6.71 real         6.28 user         0.30 sys
+           735707136  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              130986  page reclaims
+                   6  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+                 748  involuntary context switches
+        138084643510  instructions retired
+         25802638055  cycles elapsed
+           701285384  peak memory footprint
+sampled_tree_peak_kib=674816 exit=0
+
+displacement
+label=mixed-diagnosis-displacement estimated_peak_GiB=2.8 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/mixed_diagnosis/probe displacement /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/disp_axis080.nml
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   224855015.
+Pageouts:                                     118218.
+Swapins:                                       41859.
+Swapouts:                                     206828.
+       65.39 real        59.82 user         4.48 sys
+          2862186496  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1080229  page reclaims
+                  98  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                1467  voluntary context switches
+                6990  involuntary context switches
+       1381128413308  instructions retired
+        251243587719  cycles elapsed
+          2758118328  peak memory footprint
+sampled_tree_peak_kib=2795328 exit=0

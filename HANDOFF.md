@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-22 — LANDED (owner: "land for both callers"): mixed-derivative products skipped where the coefficient vanishes; window-flag diagnosis funded
+
+- Squash of `GRASS.wt/il_mixed_skip` 0944e2f; record `records/qnm/il_mixed_skip.md`, evidence dir 328 kB. dev had
+  no `src/` or `tests/` change since the lane base 2dba2f3: CTest by reach 22/22, Dirac row and two sentinels bitwise.
+  Full suite NOT run. Numbers and the missed control bar are in the entry "Mixed-derivative skip: gates run" below.
+- Accepted by the owner with it: m = 0 displacement, N1 axis 0.80: one root moves 1.098e-10 relative (inside the
+  two certification estimates), incomplete windows 1 -> 2 (window [3.109, 4.514], trigger not logged).
+  Displacement rows compared by bytes or at 1e-10 against a base older than this commit can differ for that reason.
+- Funded: diagnosis of why that window flag flips under a rounding-level pencil change (same lane, scratch
+  instrumentation only). It decides how proposals 3 and 8 are gated on the displacement survey.
+- Factorization counts after proposals 5, 1, 7, 2 (from the landed lanes' logs, no new run): N1 sphere 9 samples +
+  18 certification = 27; MPA1 0.88 m = +2 17 + 10, m = -2 9 + 16. Certification is still 18 of 27 on N1: the base
+  against which proposal 3 is judged.
+
 ## 2026-11-22 — Block-split design (astra, read-only): NO-GO inside GRASS; the Im floor is not l = 0 -> l = 2 leakage
 
 - Record `records/qnm/qnm_block_split_design.md` (lane's note, nothing run). Verdict NO-GO for a GRASS block split as

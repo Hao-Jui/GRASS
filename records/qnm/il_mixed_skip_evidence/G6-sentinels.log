@@ -1,0 +1,9 @@
+Base and final CTest sentinels, with only the m0 rotating CPU-time suffix stripped.
+cmp scratch/logs/base-gr_uniform.properties scratch/logs/final-gr_uniform.properties
+cmp exit 0
+MD5 (scratch/logs/base-gr_uniform.properties) = 9e9903b132753b50e2e848eecc89f06e
+MD5 (scratch/logs/final-gr_uniform.properties) = 9e9903b132753b50e2e848eecc89f06e
+cmp scratch/logs/base-m0_rotating.rows scratch/logs/final-m0_rotating.rows
+cmp exit 0
+MD5 (scratch/logs/base-m0_rotating.rows) = 6aea8ef30f5aeb3270250f6206e2fe66
+MD5 (scratch/logs/final-m0_rotating.rows) = 6aea8ef30f5aeb3270250f6206e2fe66

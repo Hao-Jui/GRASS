@@ -324,9 +324,10 @@ contains
   end subroutine assemble_qnm_metric_band
 
   ! The assembly of assemble_qnm_metric_band for any field count, size(powers,2).
+  ! A false mixed_nodes(i,j) requires the mixed coefficient to vanish, including in any projected row.
   subroutine assemble_qnm_field_band(grid, lambda, m_mode, mass, powers, matrix, row_scale, band, status, &
       reduced_outer_rows, matter_block, incoming_phase, block_first, blocks, node_blocks_given, radial_block, unphased, &
-      projected_row, angular_mean)
+      projected_row, angular_mean, mixed_nodes)
     type(qnm_grid), intent(inout) :: grid
     complex(wp), intent(in) :: lambda
     integer, intent(in) :: m_mode, powers(:,:)
@@ -344,6 +345,7 @@ contains
     logical, intent(in), optional :: unphased
     integer, intent(in), optional :: projected_row
     complex(wp), intent(in), optional :: angular_mean(:,:,:,:)
+    logical, intent(in), optional :: mixed_nodes(:,:)
     type(stationary_point) :: point
     real(wp), allocatable :: Dt(:,:,:), Dtt(:,:,:), Dt0(:,:), Dtt0(:,:)
     integer, allocatable :: block_of(:)
@@ -351,7 +353,7 @@ contains
     real(wp) :: angular_weights(grid%n_mu)
     real(wp) :: jet_map(6), same, delta
     integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i, nb, b, fields, mix_row, ray
-    logical :: reduced_outer, to_blocks, outside, finite, given, use_phase
+    logical :: reduced_outer, to_blocks, outside, finite, given, use_phase, use_mixed
 
     status = NEUTRAL_BAD_INPUT
     to_blocks = present(block_first) .and. present(blocks)
@@ -372,6 +374,9 @@ contains
     if (.not. ieee_is_finite(real(lambda, wp)) .or. .not. ieee_is_finite(aimag(lambda))) return
     if (present(matter_block)) then
       if (any(shape(matter_block) /= [fields, fields, 6, n_s, n_mu])) return
+    end if
+    if (present(mixed_nodes)) then
+      if (any(shape(mixed_nodes) /= [n_s, n_mu])) return
     end if
     given = .false.
     if (present(node_blocks_given)) given = node_blocks_given
@@ -466,6 +471,8 @@ contains
     end if
     do i = 2, last_i
       do j = 1, n_mu
+        use_mixed = .true.
+        if (present(mixed_nodes)) use_mixed = mixed_nodes(i,j)
         if (given) then
           block = matter_block(:,:,:,i,j)
         else
@@ -479,19 +486,32 @@ contains
         do jj = 1, n_mu
           same = merge(1._wp, 0._wp, jj == j)
           do ii = max(1, i-reach), min(n_s, i+reach)
+            if (.not. use_mixed .and. ii /= i .and. jj /= j) cycle
             delta = merge(1._wp, 0._wp, ii == i)
             do k = 1, fields
               col = qnm_field_unknown_index(n_mu, powers, k, ii, jj)
               if (col == 0) cycle
-              jet_map = [delta*same, grid%Dr(i,ii)*same, delta*Dt(j,jj,k), grid%Drr(i,ii)*same, &
-                grid%Dr(i,ii)*Dt(j,jj,k), delta*Dtt(j,jj,k)]
+              jet_map(1:4) = [delta*same, grid%Dr(i,ii)*same, delta*Dt(j,jj,k), grid%Drr(i,ii)*same]
+              jet_map(5) = 0._wp
+              if (use_mixed) jet_map(5) = grid%Dr(i,ii)*Dt(j,jj,k)
+              jet_map(6) = delta*Dtt(j,jj,k)
               if (all(jet_map == 0._wp)) cycle
               do kk = 1, fields
                 row = qnm_field_unknown_index(n_mu, powers, kk, i, j)
-                call add_entry(row, col, sum(block(kk,k,:)*jet_map))
+                if (use_mixed) then
+                  call add_entry(row, col, sum(block(kk,k,:)*jet_map))
+                else
+                  call add_entry(row, col, sum(block(kk,k,1:4)*jet_map(1:4))+block(kk,k,6)*jet_map(6))
+                end if
               end do
               if (mix_row == 0 .or. i == n_s) cycle
-              mean_entry = angular_weights(j)*sum((angular_mean(k,:,i,j)-block(mix_row,k,:))*jet_map)
+              if (use_mixed) then
+                mean_entry = angular_weights(j)*sum((angular_mean(k,:,i,j)-block(mix_row,k,:))*jet_map)
+              else
+                mean_entry = angular_weights(j)*( &
+                  sum((angular_mean(k,1:4,i,j)-block(mix_row,k,1:4))*jet_map(1:4)) + &
+                  (angular_mean(k,6,i,j)-block(mix_row,k,6))*jet_map(6))
+              end if
               if (mean_entry == (0._wp, 0._wp)) cycle
               do ray = 1, n_mu
                 row = qnm_field_unknown_index(n_mu, powers, mix_row, i, ray)

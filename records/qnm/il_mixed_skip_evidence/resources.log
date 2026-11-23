@@ -1,0 +1,753 @@
+
+scratch/logs/base-build.log.time
+label=base-build estimated_peak_GiB=1.25 loaded_host=yes
+command=/bin/zsh scratch/driver/build.zsh /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src test_dirac_qnm test_gr_uniform test_m0_rotating
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223322039.
+Pageouts:                                     117072.
+Swapins:                                       41617.
+Swapouts:                                     206828.
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+       42.36 real        48.64 user        12.26 sys
+           524926976  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1161279  page reclaims
+               22576  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 492  signals received
+                1159  voluntary context switches
+               20021  involuntary context switches
+            25140916  instructions retired
+            12649578  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=544512 exit=0
+
+scratch/logs/base-ctest.log.time
+label=base-ctest estimated_peak_GiB=2.8 loaded_host=yes
+command=ctest --test-dir /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/run-base/ctest -j 1 -V -FA \^NeutralEOS\$ -R \^\(test_gr_uniform\|test_m0_rotating\)\$
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   224051183.
+Pageouts:                                     117204.
+Swapins:                                       41660.
+Swapouts:                                     206828.
+       64.59 real        57.87 user         6.26 sys
+           114933760  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              997011  page reclaims
+                 690  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  72  signals received
+                 337  voluntary context switches
+               18585  involuntary context switches
+           119049623  instructions retired
+            64726530  cycles elapsed
+             3637704  peak memory footprint
+sampled_tree_peak_kib=122976 exit=0
+
+scratch/logs/base-dirac-axis080.log.time
+label=base-dirac-axis080 estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-dirac /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/dirac_axis080.nml spectrum
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   224050018.
+Pageouts:                                     117204.
+Swapins:                                       41660.
+Swapouts:                                     206828.
+        8.58 real         8.25 user         0.15 sys
+           308723712  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               31218  page reclaims
+                   4  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                1103  involuntary context switches
+        156317432872  instructions retired
+         32561750468  cycles elapsed
+           215777904  peak memory footprint
+sampled_tree_peak_kib=220688 exit=0
+
+scratch/logs/base-disp_axis080-survey.log.time
+label=base-disp_axis080-survey estimated_peak_GiB=2.8 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-displacement_survey /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/disp_axis080.nml
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223841343.
+Pageouts:                                     117152.
+Swapins:                                       41652.
+Swapouts:                                     206828.
+      170.85 real       141.92 user        28.01 sys
+          2150137856  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             5149715  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+               42520  involuntary context switches
+       2848202792772  instructions retired
+        615054181836  cycles elapsed
+          1962018856  peak memory footprint
+sampled_tree_peak_kib=2077904 exit=0
+
+scratch/logs/base-mpa1_401_axis088_four-pencil.log.time
+label=base-mpa1_401_axis088_four-pencil estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/pencil-base /Users/horay/ptmp/GRASS.wt/il_mixed_skip/records/qnm/il_math_study_evidence/mpa1_401_axis088_four.nml /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/logs/base-mpa1_401_axis088_four-pencil.bin
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223453397.
+Pageouts:                                     117080.
+Swapins:                                       41617.
+Swapouts:                                     206828.
+       23.60 real        22.66 user         0.90 sys
+           708935680  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              341385  page reclaims
+                   9  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  22  voluntary context switches
+                1485  involuntary context switches
+        494145224069  instructions retired
+         92498675974  cycles elapsed
+           675300336  peak memory footprint
+sampled_tree_peak_kib=693488 exit=0
+
+scratch/logs/base-mpa1_axis088-survey.log.time
+label=base-mpa1_axis088-survey estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-il_survey /Users/horay/ptmp/GRASS.wt/il_mixed_skip/records/qnm/il_math_study_evidence/mpa1_axis088.nml survey
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223617013.
+Pageouts:                                     117102.
+Swapins:                                       41629.
+Swapouts:                                     206828.
+      101.27 real        90.38 user        10.53 sys
+           859488256  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2963120  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  26  voluntary context switches
+               18224  involuntary context switches
+       2080038231929  instructions retired
+        385218406417  cycles elapsed
+           835404928  peak memory footprint
+sampled_tree_peak_kib=827744 exit=0
+
+scratch/logs/base-n1_401_sphere_three-pencil.log.time
+label=base-n1_401_sphere_three-pencil estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/pencil-base /Users/horay/ptmp/GRASS.wt/il_mixed_skip/records/qnm/il_math_study_evidence/n1_401_sphere_three.nml /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/logs/base-n1_401_sphere_three-pencil.bin
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223443232.
+Pageouts:                                     117080.
+Swapins:                                       41617.
+Swapouts:                                     206828.
+       17.41 real        16.57 user         0.66 sys
+           704299008  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              269331  page reclaims
+                  34  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+                 972  involuntary context switches
+        365900648256  instructions retired
+         67595814266  cycles elapsed
+           669991920  peak memory footprint
+sampled_tree_peak_kib=688960 exit=0
+
+scratch/logs/base-n1_sphere-survey.log.time
+label=base-n1_sphere-survey estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-il_survey /Users/horay/ptmp/GRASS.wt/il_mixed_skip/records/qnm/il_math_study_evidence/n1_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223589268.
+Pageouts:                                     117086.
+Swapins:                                       41629.
+Swapouts:                                     206828.
+       56.05 real        49.53 user         6.22 sys
+           853442560  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1547933  page reclaims
+                  35  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                8090  involuntary context switches
+       1112128292006  instructions retired
+        213103758531  cycles elapsed
+           829310056  peak memory footprint
+sampled_tree_peak_kib=821120 exit=0
+
+scratch/logs/dirac-link.log.time
+label=dirac-link estimated_peak_GiB=1.25 loaded_host=yes
+command=/bin/zsh scratch/driver/link_dirac.zsh
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   224043715.
+Pageouts:                                     117204.
+Swapins:                                       41660.
+Swapouts:                                     206828.
++scratch/driver/link_dirac.zsh:3> root=/Users/horay/ptmp/GRASS.wt/il_mixed_skip
++scratch/driver/link_dirac.zsh:4> driver=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver
++scratch/driver/link_dirac.zsh:5> fftw=/opt/homebrew/opt/fftw/lib
++scratch/driver/link_dirac.zsh:6> objcopy=/opt/homebrew/opt/llvm/bin/llvm-objcopy
++scratch/driver/link_dirac.zsh:7> sed $'s/defined(BASE_BUILD)/defined(BASE_DIRAC)/;s/_MOD_assemble_qnm_metric_band/_MOD_assemble_qnm_field_band/;\n  /#if defined(BASE_DIRAC)/,/#else/{\n    s/^#define EXTRA_PARAMETERS$/#define EXTRA_PARAMETERS , void* unphased, void* projected_row, void* angular_mean/\n    s/^#define EXTRA_ARGUMENTS$/#define EXTRA_ARGUMENTS , unphased, projected_row, angular_mean/\n  };s/  elapsed += Clock::now() - start;/  const std::chrono::duration<double> sample = Clock::now() - start;\\\n  std::printf("ASSEMBLY_SAMPLE radial=%d seconds=%.9f\\\\n", radial != nullptr, sample.count());\\\n  elapsed += sample;/' /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/assembly_clock.cpp
++scratch/driver/link_dirac.zsh:14> kind=base
++scratch/driver/link_dirac.zsh:15> tree=/Users/horay/ptmp/GRASS.wt/il_mixed_skip
++scratch/driver/link_dirac.zsh:16> defines=( )
++scratch/driver/link_dirac.zsh:17> [[ base == base ]]
++scratch/driver/link_dirac.zsh:18> tree=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src
++scratch/driver/link_dirac.zsh:19> defines=( -DBASE_DIRAC )
++scratch/driver/link_dirac.zsh:21> build=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build
++scratch/driver/link_dirac.zsh:22> before=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/CMakeFiles/grass_ci_lib.dir/src/qnm/qnm_tensor_grid_mod.f90.o
++scratch/driver/link_dirac.zsh:23> after=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-dirac-assembler.o
++scratch/driver/link_dirac.zsh:24> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--redefine-sym=___qnm_tensor_grid_mod_MOD_assemble_qnm_field_band=_grass_assemble_original' '--dump-section=__TEXT,__text=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-dirac-text-before' /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/CMakeFiles/grass_ci_lib.dir/src/qnm/qnm_tensor_grid_mod.f90.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-dirac-assembler.o
++scratch/driver/link_dirac.zsh:26> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--dump-section=__TEXT,__text=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-dirac-text-after' /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-dirac-assembler.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-dirac-section-check.o
++scratch/driver/link_dirac.zsh:27> cmp /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-dirac-text-before /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-dirac-text-after
++scratch/driver/link_dirac.zsh:28> clang++ '-std=c++17' -O2 -DBASE_DIRAC -c /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/dirac_clock.cpp -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-dirac-clock.o
++scratch/driver/link_dirac.zsh:29> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/mod /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/tests/qnm/test_dirac_qnm.f90 /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/tests/CMakeFiles/test_utils.dir/unit/test_utils.f90.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-dirac-clock.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-dirac-assembler.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -lc++ -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-dirac
++scratch/driver/link_dirac.zsh:14> kind=final
++scratch/driver/link_dirac.zsh:15> tree=/Users/horay/ptmp/GRASS.wt/il_mixed_skip
++scratch/driver/link_dirac.zsh:16> defines=( )
++scratch/driver/link_dirac.zsh:17> [[ final == base ]]
++scratch/driver/link_dirac.zsh:21> build=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build
++scratch/driver/link_dirac.zsh:22> before=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/CMakeFiles/grass_ci_lib.dir/src/qnm/qnm_tensor_grid_mod.f90.o
++scratch/driver/link_dirac.zsh:23> after=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-dirac-assembler.o
++scratch/driver/link_dirac.zsh:24> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--redefine-sym=___qnm_tensor_grid_mod_MOD_assemble_qnm_field_band=_grass_assemble_original' '--dump-section=__TEXT,__text=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-dirac-text-before' /Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/CMakeFiles/grass_ci_lib.dir/src/qnm/qnm_tensor_grid_mod.f90.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-dirac-assembler.o
++scratch/driver/link_dirac.zsh:26> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--dump-section=__TEXT,__text=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-dirac-text-after' /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-dirac-assembler.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-dirac-section-check.o
++scratch/driver/link_dirac.zsh:27> cmp /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-dirac-text-before /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-dirac-text-after
++scratch/driver/link_dirac.zsh:28> clang++ '-std=c++17' -O2 -c /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/dirac_clock.cpp -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-dirac-clock.o
++scratch/driver/link_dirac.zsh:29> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/mod /Users/horay/ptmp/GRASS.wt/il_mixed_skip/tests/qnm/test_dirac_qnm.f90 /Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/tests/CMakeFiles/test_utils.dir/unit/test_utils.f90.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-dirac-clock.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-dirac-assembler.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -lc++ -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-dirac
+        2.57 real         2.11 user         0.35 sys
+           109264896  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               64015  page reclaims
+                4420  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  15  signals received
+                 842  voluntary context switches
+                3177  involuntary context switches
+            43071490  instructions retired
+            26079116  cycles elapsed
+             1769856  peak memory footprint
+sampled_tree_peak_kib=86208 exit=0
+
+scratch/logs/final-build.log.time
+label=final-build estimated_peak_GiB=1.25 loaded_host=yes
+command=/bin/zsh scratch/driver/build.zsh /Users/horay/ptmp/GRASS.wt/il_mixed_skip test_potential_qnm test_qnm_sampled_roots test_qnm_band_survey test_displacement_qnm test_m0_rotating_qnm test_dirac_qnm test_quasiradial_block test_nonradial_block test_gr_uniform test_m0_rotating test_qnm_tensor_grid
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223363217.
+Pageouts:                                     117073.
+Swapins:                                       41617.
+Swapouts:                                     206828.
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+       47.53 real        54.00 user        12.73 sys
+           526958592  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1442240  page reclaims
+               23430  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 665  signals received
+                1691  voluntary context switches
+               24344  involuntary context switches
+            24707745  instructions retired
+            13362523  cycles elapsed
+             1769808  peak memory footprint
+sampled_tree_peak_kib=593824 exit=0
+
+scratch/logs/final-ctest.log.time
+label=final-ctest estimated_peak_GiB=2.8 loaded_host=yes
+command=ctest --test-dir /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/run-final/ctest -j 1 -V -FA \^NeutralEOS\$ -R \^\(test_potential_qnm\(_survey\|_survey_rational\|_rotating\)\?\|test_qnm_sampled_roots\|test_qnm_band_survey\|test_displacement_survey_loewner\|test_displacement_qnm\|test_m0_rotating_qnm\|test_dirac_qnm\(_loose\|_unstable\|_spectrum\)\?\|test_quasiradial_block\(_rotating\)\?\|test_nonradial_block\(_rotating\|_off\)\?\|test_gr_uniform\|test_m0_rotating\|test_qnm_tensor_grid\)\$
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   224085729.
+Pageouts:                                     117206.
+Swapins:                                       41668.
+Swapouts:                                     206828.
+      411.59 real       373.04 user        36.31 sys
+          1041186816  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             6709316  page reclaims
+                 634  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 114  signals received
+                 601  voluntary context switches
+               60697  involuntary context switches
+           211290685  instructions retired
+           146457877  cycles elapsed
+             4260320  peak memory footprint
+sampled_tree_peak_kib=1021888 exit=0
+
+scratch/logs/final-dirac-axis080.log.time
+label=final-dirac-axis080 estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-dirac /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/dirac_axis080.nml spectrum
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   224050403.
+Pageouts:                                     117204.
+Swapins:                                       41660.
+Swapouts:                                     206828.
+        8.42 real         8.17 user         0.15 sys
+           308674560  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               31216  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+                 977  involuntary context switches
+        156336532519  instructions retired
+         32549057644  cycles elapsed
+           215810696  peak memory footprint
+sampled_tree_peak_kib=220704 exit=0
+
+scratch/logs/final-disp_axis080-survey.log.time
+label=final-disp_axis080-survey estimated_peak_GiB=2.8 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-displacement_survey /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/disp_axis080.nml
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   224017498.
+Pageouts:                                     117204.
+Swapins:                                       41656.
+Swapouts:                                     206828.
+      161.41 real       134.32 user        26.64 sys
+          2193899520  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             5119776  page reclaims
+                   7  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+               23688  involuntary context switches
+       2822516595784  instructions retired
+        606837873217  cycles elapsed
+          1581565944  peak memory footprint
+sampled_tree_peak_kib=2117232 exit=0
+
+scratch/logs/final-mpa1_401_axis088_four-pencil.log.time
+label=final-mpa1_401_axis088_four-pencil estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/pencil-final /Users/horay/ptmp/GRASS.wt/il_mixed_skip/records/qnm/il_math_study_evidence/mpa1_401_axis088_four.nml /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/logs/final-mpa1_401_axis088_four-pencil.bin
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223485842.
+Pageouts:                                     117080.
+Swapins:                                       41617.
+Swapouts:                                     206828.
+       22.39 real        21.35 user         0.95 sys
+           708919296  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              341322  page reclaims
+                  70  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  18  voluntary context switches
+                2175  involuntary context switches
+        448419654167  instructions retired
+         87321535190  cycles elapsed
+           675333104  peak memory footprint
+sampled_tree_peak_kib=693472 exit=0
+
+scratch/logs/final-mpa1_axis088-survey.log.time
+label=final-mpa1_axis088-survey estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-il_survey /Users/horay/ptmp/GRASS.wt/il_mixed_skip/records/qnm/il_math_study_evidence/mpa1_axis088.nml survey
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223628550.
+Pageouts:                                     117102.
+Swapins:                                       41629.
+Swapouts:                                     206828.
+      101.31 real        87.66 user        11.93 sys
+           854687744  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             3102347  page reclaims
+                  86  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  46  voluntary context switches
+               28844  involuntary context switches
+       1894914546879  instructions retired
+        375884228365  cycles elapsed
+           835339392  peak memory footprint
+sampled_tree_peak_kib=822064 exit=0
+
+scratch/logs/final-n1_401_sphere_three-pencil.log.time
+label=final-n1_401_sphere_three-pencil estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/pencil-final /Users/horay/ptmp/GRASS.wt/il_mixed_skip/records/qnm/il_math_study_evidence/n1_401_sphere_three.nml /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/logs/final-n1_401_sphere_three-pencil.bin
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223448943.
+Pageouts:                                     117080.
+Swapins:                                       41617.
+Swapouts:                                     206828.
+       16.39 real        15.64 user         0.62 sys
+           704331776  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              269362  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 843  involuntary context switches
+        331873037205  instructions retired
+         63673815367  cycles elapsed
+           670073864  peak memory footprint
+sampled_tree_peak_kib=688992 exit=0
+
+scratch/logs/final-n1_sphere-survey.log.time
+label=final-n1_sphere-survey estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-il_survey /Users/horay/ptmp/GRASS.wt/il_mixed_skip/records/qnm/il_math_study_evidence/n1_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223612832.
+Pageouts:                                     117102.
+Swapins:                                       41629.
+Swapouts:                                     206828.
+       49.45 real        43.49 user         5.78 sys
+           853147648  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1547972  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                4993  involuntary context switches
+        951745044366  instructions retired
+        187205797412  cycles elapsed
+           829375592  peak memory footprint
+sampled_tree_peak_kib=820224 exit=0
+
+scratch/logs/final-tensor-rebuild.log.time
+label=final-tensor-rebuild estimated_peak_GiB=1.25 loaded_host=yes
+command=/bin/zsh scratch/driver/build.zsh /Users/horay/ptmp/GRASS.wt/il_mixed_skip test_qnm_tensor_grid
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223579822.
+Pageouts:                                     117086.
+Swapins:                                       41629.
+Swapouts:                                     206828.
+        1.89 real         1.50 user         0.31 sys
+           157646848  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               46783  page reclaims
+                2930  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  28  signals received
+                 342  voluntary context switches
+                2020  involuntary context switches
+            24641406  instructions retired
+            12311809  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=106848 exit=0
+
+scratch/logs/pencil-link.log.time
+label=pencil-link estimated_peak_GiB=0.8 loaded_host=yes
+command=/bin/zsh scratch/driver/link_pencils.zsh
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223434100.
+Pageouts:                                     117073.
+Swapins:                                       41617.
+Swapouts:                                     206828.
++scratch/driver/link_pencils.zsh:3> root=/Users/horay/ptmp/GRASS.wt/il_mixed_skip
++scratch/driver/link_pencils.zsh:4> driver=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver
++scratch/driver/link_pencils.zsh:5> fftw=/opt/homebrew/opt/fftw/lib
++scratch/driver/link_pencils.zsh:6> kind=base
++scratch/driver/link_pencils.zsh:7> compile_tree=/Users/horay/ptmp/GRASS.wt/il_mixed_skip
++scratch/driver/link_pencils.zsh:8> [[ base != base ]]
++scratch/driver/link_pencils.zsh:8> compile_tree=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src
++scratch/driver/link_pencils.zsh:9> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/ci_mod /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/pencil_probe.f90 /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/pencil-base
++scratch/driver/link_pencils.zsh:6> kind=final
++scratch/driver/link_pencils.zsh:7> compile_tree=/Users/horay/ptmp/GRASS.wt/il_mixed_skip
++scratch/driver/link_pencils.zsh:8> [[ final != base ]]
++scratch/driver/link_pencils.zsh:9> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/ci_mod /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/pencil_probe.f90 /Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/pencil-final
++scratch/driver/link_pencils.zsh:13> mkdir -p /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/wrong_mod
++scratch/driver/link_pencils.zsh:14> sed 's/mixed_nodes(lo:hi,j) = .true./mixed_nodes(lo:hi,j) = .false./' /Users/horay/ptmp/GRASS.wt/il_mixed_skip/src/qnm/potential/potential_qnm_mod.f90
++scratch/driver/link_pencils.zsh:16> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/ci_mod -J/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/wrong_mod -c /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/wrong_potential_qnm_mod.f90 -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/wrong_potential.o
++scratch/driver/link_pencils.zsh:18> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/ci_mod /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/pencil_probe.f90 /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/wrong_potential.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/pencil-wrong
++scratch/driver/link_pencils.zsh:21> clang++ '-std=c++17' -O2 /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/compare_pencils.cpp -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/compare_pencils
+       11.27 real         9.70 user         1.64 sys
+           527204352  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              104447  page reclaims
+                1712  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  15  signals received
+                 852  voluntary context switches
+                3143  involuntary context switches
+            34491247  instructions retired
+            19777313  cycles elapsed
+             1769856  peak memory footprint
+sampled_tree_peak_kib=521872 exit=0
+
+scratch/logs/survey-link.log.time
+label=survey-link estimated_peak_GiB=1.25 loaded_host=yes
+command=/bin/zsh scratch/driver/link_surveys.zsh
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223583793.
+Pageouts:                                     117086.
+Swapins:                                       41629.
+Swapouts:                                     206828.
++scratch/driver/link_surveys.zsh:3> root=/Users/horay/ptmp/GRASS.wt/il_mixed_skip
++scratch/driver/link_surveys.zsh:4> driver=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver
++scratch/driver/link_surveys.zsh:5> fftw=/opt/homebrew/opt/fftw/lib
++scratch/driver/link_surveys.zsh:6> objcopy=/opt/homebrew/opt/llvm/bin/llvm-objcopy
++scratch/driver/link_surveys.zsh:7> sed 's/selected_setup=trial, reflection=reflection)/selected_setup=trial)/' tests/qnm/test_potential_qnm.f90
++scratch/driver/link_surveys.zsh:9> kind=base
++scratch/driver/link_surveys.zsh:10> compile_tree=/Users/horay/ptmp/GRASS.wt/il_mixed_skip
++scratch/driver/link_surveys.zsh:11> routine=field
++scratch/driver/link_surveys.zsh:12> defines=( )
++scratch/driver/link_surveys.zsh:13> [[ base == base ]]
++scratch/driver/link_surveys.zsh:14> compile_tree=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src
++scratch/driver/link_surveys.zsh:15> routine=metric
++scratch/driver/link_surveys.zsh:16> defines=( -DBASE_BUILD )
++scratch/driver/link_surveys.zsh:18> build=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build
++scratch/driver/link_surveys.zsh:19> before=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/CMakeFiles/grass_ci_lib.dir/src/qnm/qnm_tensor_grid_mod.f90.o
++scratch/driver/link_surveys.zsh:20> after=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-assembler.o
++scratch/driver/link_surveys.zsh:21> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--redefine-sym=___qnm_tensor_grid_mod_MOD_assemble_qnm_metric_band=_grass_assemble_original' '--dump-section=__TEXT,__text=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-text-before' /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/CMakeFiles/grass_ci_lib.dir/src/qnm/qnm_tensor_grid_mod.f90.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-assembler.o
++scratch/driver/link_surveys.zsh:23> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--dump-section=__TEXT,__text=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-text-after' /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-assembler.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-section-check.o
++scratch/driver/link_surveys.zsh:24> cmp /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-text-before /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-text-after
++scratch/driver/link_surveys.zsh:25> clang++ '-std=c++17' -O2 -DBASE_BUILD -c /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/assembly_clock.cpp -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-clock.o
++scratch/driver/link_surveys.zsh:26> program=il_survey
++scratch/driver/link_surveys.zsh:27> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/mod -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/il_survey.f90 /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/tests/CMakeFiles/test_utils.dir/unit/test_utils.f90.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-clock.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-assembler.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -lc++ -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-il_survey
++scratch/driver/link_surveys.zsh:26> program=displacement_survey
++scratch/driver/link_surveys.zsh:27> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/mod -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/displacement_survey.f90 /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/tests/CMakeFiles/test_utils.dir/unit/test_utils.f90.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-clock.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-assembler.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/base_src/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -lc++ -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/base-displacement_survey
++scratch/driver/link_surveys.zsh:9> kind=final
++scratch/driver/link_surveys.zsh:10> compile_tree=/Users/horay/ptmp/GRASS.wt/il_mixed_skip
++scratch/driver/link_surveys.zsh:11> routine=field
++scratch/driver/link_surveys.zsh:12> defines=( )
++scratch/driver/link_surveys.zsh:13> [[ final == base ]]
++scratch/driver/link_surveys.zsh:18> build=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build
++scratch/driver/link_surveys.zsh:19> before=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/CMakeFiles/grass_ci_lib.dir/src/qnm/qnm_tensor_grid_mod.f90.o
++scratch/driver/link_surveys.zsh:20> after=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-assembler.o
++scratch/driver/link_surveys.zsh:21> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--redefine-sym=___qnm_tensor_grid_mod_MOD_assemble_qnm_field_band=_grass_assemble_original' '--dump-section=__TEXT,__text=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-text-before' /Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/CMakeFiles/grass_ci_lib.dir/src/qnm/qnm_tensor_grid_mod.f90.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-assembler.o
++scratch/driver/link_surveys.zsh:23> /opt/homebrew/opt/llvm/bin/llvm-objcopy '--dump-section=__TEXT,__text=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-text-after' /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-assembler.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-section-check.o
++scratch/driver/link_surveys.zsh:24> cmp /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-text-before /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-text-after
++scratch/driver/link_surveys.zsh:25> clang++ '-std=c++17' -O2 -c /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/assembly_clock.cpp -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-clock.o
++scratch/driver/link_surveys.zsh:26> program=il_survey
++scratch/driver/link_surveys.zsh:27> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/mod -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/il_survey.f90 /Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/tests/CMakeFiles/test_utils.dir/unit/test_utils.f90.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-clock.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-assembler.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -lc++ -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-il_survey
++scratch/driver/link_surveys.zsh:26> program=displacement_survey
++scratch/driver/link_surveys.zsh:27> gfortran -O3 '-march=native' -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/ci_mod -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/mod -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/displacement_survey.f90 /Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/tests/CMakeFiles/test_utils.dir/unit/test_utils.f90.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-clock.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-assembler.o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -lc++ -o /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/final-displacement_survey
+        3.33 real         3.02 user         0.37 sys
+           102940672  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               99060  page reclaims
+                2987  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  21  signals received
+                 846  voluntary context switches
+                3623  involuntary context switches
+            47151874  instructions retired
+            28557847  cycles elapsed
+             1786240  peak memory footprint
+sampled_tree_peak_kib=84624 exit=0
+
+scratch/logs/wrong-pencil.log.time
+label=wrong-pencil estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/pencil-wrong /Users/horay/ptmp/GRASS.wt/il_mixed_skip/records/qnm/il_math_study_evidence/mpa1_401_axis088_four.nml /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/logs/wrong-pencil.bin wrong
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223489876.
+Pageouts:                                     117080.
+Swapins:                                       41617.
+Swapouts:                                     206828.
+        7.67 real         7.25 user         0.24 sys
+           707067904  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               90825  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  29  voluntary context switches
+                2281  involuntary context switches
+        146448631790  instructions retired
+         29322333161  cycles elapsed
+           675349512  peak memory footprint
+sampled_tree_peak_kib=646512 exit=0
+
+scratch/logs/wrong-remaining-link.log.time
+label=wrong-remaining-link estimated_peak_GiB=0.25 loaded_host=yes
+command=gfortran -O3 -march=native -ffree-line-length-none -I/Users/horay/ptmp/GRASS.wt/il_mixed_skip/build/ci_mod scratch/driver/pencil_probe.f90 scratch/driver/wrong_potential.o build/libgrass_ci.a -framework Accelerate -L/opt/homebrew/opt/fftw/lib -Wl,-rpath,/opt/homebrew/opt/fftw/lib -lfftw3 -o scratch/driver/pencil-wrong-remaining
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223500049.
+Pageouts:                                     117080.
+Swapins:                                       41617.
+Swapouts:                                     206828.
+        0.26 real         0.18 user         0.07 sys
+            74153984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14240  page reclaims
+                2279  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   2  signals received
+                  26  voluntary context switches
+                1348  involuntary context switches
+            69506936  instructions retired
+            33665784  cycles elapsed
+             9732528  peak memory footprint
+sampled_tree_peak_kib=1872 exit=0
+
+scratch/logs/wrong-remaining.log.time
+label=wrong-remaining estimated_peak_GiB=1.6 loaded_host=yes
+command=/bin/zsh scratch/driver/wrong_remaining.zsh
+vm.swapusage: total = 3072.00M  used = 2345.62M  free = 726.38M  (encrypted)
+Pageins:                                   223502973.
+Pageouts:                                     117080.
+Swapins:                                       41617.
+Swapouts:                                     206828.
++scratch/driver/wrong_remaining.zsh:3> setopt PIPE_FAIL
++scratch/driver/wrong_remaining.zsh:4> root=/Users/horay/ptmp/GRASS.wt/il_mixed_skip
++scratch/driver/wrong_remaining.zsh:5> driver=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver
++scratch/driver/wrong_remaining.zsh:6> logs=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/logs
++scratch/driver/wrong_remaining.zsh:7> inputs=/Users/horay/ptmp/GRASS.wt/il_mixed_skip/records/qnm/il_math_study_evidence
++scratch/driver/wrong_remaining.zsh:8> cd /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/run-final
++scratch/driver/wrong_remaining.zsh:9> /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/pencil-wrong-remaining /Users/horay/ptmp/GRASS.wt/il_mixed_skip/records/qnm/il_math_study_evidence/mpa1_401_axis088_four.nml /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/logs/wrong-remaining-pencil.bin wrong_remaining
++scratch/driver/wrong_remaining.zsh:10> cat /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/logs/wrong-pencil.bin /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/logs/wrong-remaining-pencil.bin
++scratch/driver/wrong_remaining.zsh:11> /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/driver/compare_pencils /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/logs/base-mpa1_401_axis088_four-pencil.bin /Users/horay/ptmp/GRASS.wt/il_mixed_skip/scratch/logs/wrong-all-pencil.bin wrong
+       21.58 real        20.39 user         0.80 sys
+           709033984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              306163  page reclaims
+                  10  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  26  voluntary context switches
+                1066  involuntary context switches
+            26097909  instructions retired
+            12642896  cycles elapsed
+             1786240  peak memory footprint
+sampled_tree_peak_kib=696576 exit=1
