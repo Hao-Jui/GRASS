@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-22 — Identity proven: the d_r d_theta coefficient of the reduced IL rows vanishes (proposal 4 of the IL math study)
+
+- `wolfram/egal_il_mixed_coefficient.wl` (runner `wolfram/run_il_mixed_coefficient.zsh`), record
+  `records/qnm/il_mixed_identity.md`. Run on dev after the harvest: 38 PASS lines, 0 FAIL, `IL_MIXED=PASS`
+  (`~/.celephais/logs/il_mixed_identity_run4_dev.log`). Lane `GRASS.wt/il_mixed_identity` (Codex sol xhigh), three
+  harness rounds (import flag reset, a lookup in the wrong catalogue, exit status lost through the watchdog).
+- [D] On the W2 metric (g^{r theta} = 0) the coefficient of d_r d_theta is zero for every unknown in all ten
+  helicity rows, vacuum and matter, with the code's chart, outgoing phase and frame. Control: an off-diagonal
+  r-theta metric term gives a nonzero coefficient on all ten rows.
+- Scope limit: local probe of the second-order coefficient only. Surface-package rows keep their mixed products
+  (support rows max(2, b_j-7) .. min(n_s-1, c_j+6) per ray [lane's code reading]).
+- Per caller [lane's code reading, not re-checked]: IL both assembly paths and m = 0 displacement zero off the
+  support; meridional Dirac has a genuine mixed shift term on 2:n_s-1; radial Dirac bypasses the stencil.
+- Skip rule for the implementation lane: optional caller-supplied node mask in `assemble_qnm_field_band`, mixed
+  products on by default. Implementation queued after proposal 2. Kernel wall and peak RSS not captured.
+
 ## 2026-11-22 — Owner ruling: every proposal of the IL math study is accepted; order "2 then 4", third wave to follow
 
 - Owner (2026-11-22): "2 then 4. I accept every proposed optimisation." So proposals 3 (Taylor-2 pencil for the
