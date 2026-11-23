@@ -1,5 +1,10 @@
 # Development handoff
 
+## 2026-11-23 — /private/tmp GRASS scratch cleared (owner: "delete them" / "and the old ones"); cited dirs archived
+- Deleted my lanes' scratch (6.4 GB: qnm-arch, il-taylor-base, il-setup, qnm-panel(-hz), il-jets, pointers); their cited logs were already tracked in `records/qnm/*_evidence/`.
+- Deleted 14 uncited older entries (132 MB: common-neutral, green-script, il-loewner, neutral-prose, six product-*, four *-current/.location pointer files).
+- Archived, then deleted, the 27 older dirs that records or HANDOFF name as evidence or reproduction locations (about 4.5 GB on disk): `~/.celephais/archive/grass_tmp_20261123/<dir>.tar.zst`, one per dir, `MANIFEST.txt` with file count, size and md5; total 1.1 GB. Excluded as regenerable: build trees (`build*/`, `CMakeFiles/`, `bin/`), objects, modules, libraries, Mach-O executables. Each archive zstd-tested and its tar listing count equals the file list. To reproduce a record that cites `/tmp/grass-X` or `/private/tmp/grass-X`: `cd /private/tmp && zstd -dc ~/.celephais/archive/grass_tmp_20261123/grass-X.tar.zst | tar -xf -`, then rebuild. Records left unedited. Includes `grass-error-split.rBvpNg` ("kept for the knob decision", entry of 2026-11-21) and `grass-il-trial-jets.1WcOLi`.
+
 ## 2026-11-23 — Owner ruling: stage 1a misses ACCEPTED; stage 1b funded; astra first rules the open design choices
 
 - Owner: "Accept, fund 1b". Accepted, not redefined: S1b (prototype gap donor-limited, 6.26e-5 against 5e-5 on the 801
