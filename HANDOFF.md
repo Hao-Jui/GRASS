@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: "start 8 in parallel too, measure the real pencil first"): one-node LU blocks, measurement only (Codex sol xhigh)
+
+- Brief `~/.celephais/briefs/brief_il_block_lu_sol_20261122.md`; worktree `GRASS.wt/il_block_lu` at afcade7. Third
+  concurrent IL lane (with `il_taylor_cert` and the window-flag diagnosis); builds serialized by the suite lock.
+- Conflict with a standing verdict, stated: "narrower blocks deferred until the LU exceeds 90 % of an evaluation"
+  (HANDOFF 2026-11-21; share is about 40 %). The owner overrode the deferral for a measurement; nothing is
+  implemented by this lane.
+- Measures on the real assembled operators (IL N1, IL MPA1 0.88 incl. the root beside the pole hull, displacement
+  N1 0.80): factor and solve time ratio from interleaved repeats, residuals, solution and pencil gaps, whether the
+  certification condition estimate survives the layout. The lane ends with a proposed ruling.
+
 ## 2026-11-22 — Dispatched (owner: "proceed to next optimisation in parallel"): Taylor-2 certification and the trial-truncation estimate (Codex sol xhigh)
 
 - Brief `~/.celephais/briefs/brief_il_taylor_cert_sol_20261122.md`; worktree `GRASS.wt/il_taylor_cert` at 621f12c;
