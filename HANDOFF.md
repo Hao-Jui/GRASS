@@ -1,5 +1,30 @@
 # Development handoff
 
+## 2026-11-22 — One-node LU blocks implemented in the lane; gates run; NOT landed, three rows need the owner
+
+- Lane `GRASS.wt/il_block_lu_impl` at c8da28f (base 330547e = dev's source state), record
+  `records/qnm/il_block_lu_impl.md` there. One radial node per block for every caller (IL, displacement, radial and
+  meridional Dirac); the three-node partition and `factor_block_tridiagonal` are removed; net 155 insertions, 179
+  deletions in `perturbation_grid_mod.f90`, `qnm_tensor_grid_mod.f90`, `test_qnm_block_sweep.f90`. Factor storage
+  at 401x8 371.5 -> 286.4 MB (IL). CTest by reach 23/23, two sentinels bitwise; existing CI residual screen passes
+  unedited. 401x8, MDIV 41, one thread; walls single runs on a loaded host.
+- [M] Factorization seconds per call 0.632 -> 0.472 (N1), 0.635 -> 0.444 (MPA1 0.88), 0.616 -> 0.435 (SLy_SRq),
+  0.633 -> 0.434 (displacement). Survey wall N1 50.6 -> 47.0 s, MPA1 both signs 97.4 -> 88.9 s, SLy_SRq 43.6 ->
+  40.3 s, displacement N1 0.80 161.2 -> 126.8 s.
+- [M] Against the scalar band solver with partial pivoting, 46 RHS sets (12 measured operators + N1 axis 0.592
+  near shedding at n_mu 10 and 12): worst relative solution gap 1.0e-11 (bar 1e-9); worst ratio to the base
+  sweep's gap 7.49 (bar 10; marginal), all ratios above 3 at N1 sphere omega 10.5. The pivoting-off control also
+  passes: no reachable case exercises block-confined pivoting. The rapid cases used archived MDIV 21 f-mode
+  frequencies on MDIV 41 backgrounds.
+- IL roots (N1, MPA1 both signs, SLy_SRq): counts, classes and the 1e-11 bar met. Projected pencil S within 5e-13.
+- Rows for the owner: (1) displacement N1 0.80: 32 roots and classes equal, one (0,0) root moves 6.19e-14 relative
+  against a certification-estimate sum of 1.91e-14 (the gate has no rounding floor; the move is below the pencil
+  gap level); flagged windows 2 -> 1. (2) derivative pencils differ more than S: S' up to 2.07e-12, S'' up to
+  8.76e-11 (displacement, Re omega 9.63086). (3) meridional Dirac N1 0.80: 40 eigenvalues, classes equal, largest
+  relative move 1.75e-9 in omega^2 (8.8e-10 in omega); its test asserts residual and continuation only, no
+  per-eigenvalue bar; operator rcond there 1.55e-10.
+- Not verified: block-confined pivoting on a case that needs it; quiet-machine timing.
+
 ## 2026-11-22 — Taylor-2 certification: the two missed bars are attributed to the references, not to the rule; NOT landed, owner ruling open
 
 - Records `records/qnm/il_taylor_cert.md` (follow-up sections), evidence incl. the candidate as
