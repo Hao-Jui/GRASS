@@ -1,5 +1,36 @@
 # Development handoff
 
+## 2026-11-23 — Cut-cell root search on stage A: R0 and R1 miss; the root is ABSENT from the cut cell, so near-surface roughness is the blocker; stage A is not a landing candidate even for spheres
+
+- Lane `GRASS.wt/centre_green` at e8ce778 (root search e23fa5b on stage A ba68265); record updated on dev
+  (`records/core/centre_green.md`, "Root search"). Lane stopped as registered; nothing landed; worktree kept.
+- [M] R0 MISS: root-search change alone on the base split keeps 9 / 9 equilibrium rows, but a ray's surface moves up
+  to 1.3e-8 relative (bar 1e-10). Lane: the base Brent width is ~2e-8, so the dispatcher's bar was below the base
+  search's own precision (not rechecked with a tighter tolerance).
+- [M] R1 MISS: both 1601 spheres converge clean (34 / 43 iterations as base). Of the 8 CI rows: 4 stop at the new
+  fatal message (`test_gr_uryu`, `test_restart`, `test_neutral_dispatch`, `test_gr_near_sphere`), 2 converge with
+  surface fallbacks still active (`test_gr_uniform` 4 rays, `test_gr_constj` 8 rays), 2 clean (`test_st_*`).
+- [M] R2 by the letter only: 57 / 77, zero `failed to bracket`, but 7 rows stop at `no surface in the cut cell or its
+  neighbours` (dispatcher counted both in `build-test/logs/c2/full-suite.log`).
+- [M] R3 PASS: stage A's spherical M, R bitwise; G3 to 1.1e-8.
+- [M] Discriminating observation (`test_gr_uryu`): sampled at 1001 points per cell, the 9-node enthalpy fit has no
+  sign change in the cut cell or either neighbour; it turns back up inside the cut cell, while a line through the
+  last two wet nodes would cross there. Root absent, not missed.
+- [M] Hamiltonian L2 norm, base -> stage A + root search: `test_gr_uniform` 1.84e-3 -> 0.113; `test_st_spherical`
+  1.2e-6 -> 7.0e-2; `test_gr_near_sphere` 7.2e-5 -> 4.9; SLy_SRq 1601 8.2e-7 -> 1.3e-3; N1 1601 3.1e-7 -> 5.1e-8. So
+  the one-sided surface panels damage the field near the surface wherever the EOS has a crust or a non-integer tail
+  power, spherical stars included, even while M and R improve. Only the polytrope gains.
+- [M] Own-scheme 1601 references now exist and agree with OscillationTub to 6e-9 to 5.4e-7.
+- Deviation recorded: dry nodes are clamped to h_min (`spin_updates_mod.f90:341,347`), so the fit is evaluated up to
+  one cell past its data (was 8.5), not strictly inside it.
+- Verdict: the uniform product scheme with one-sided cubic surface panels is NOT landable. What survives as
+  knowledge: the centre defect and the N1 global error are both cured by product panels + no stencil across the
+  surface (N1 M 401: -1.5e-5 -> -4e-9). What is missing is a cut-cell treatment of the matter profile that is right
+  for a depth^p tail (stage B's EOS moments, uniform rotation only as it stands). Reopen only on the owner's word;
+  four actions have been spent on this defect.
+- Not checked: tighter Brent tolerance for R0, fit coefficients on other failing rays, momentum constraint (no
+  routine exists).
+
 ## 2026-11-23 — e+p > 0, cs^2 > 0 fluid test: intent UNDETERMINED (sol, read-only); owner to rule
 - Both routes require cs^2 > 0; they differ in failure policy. IL (`potential_qnm_mod.f90:655-671`, mask from 66a3b6f; point guard `potential_closure_mod.f90:55-63` from 8d0f976) marks such a native node non-fluid (zero nodal response, cut-cell matter can still deposit). Displacement (`axisymmetric_fluid_rows_mod.f90:175-181`, from b973915 via 425b36a, 1c7a138) refuses the whole setup with NEUTRAL_BAD_INPUT.
 - On a regular positive EOS the node sets agree for every successful setup: the fitted surface point (both zeros by construction) lies outside both fluid loops; analytic tail and join are positive. A difference needs a zero at an eligible interior point (rounding, underflow, table derivative); not shown reachable.

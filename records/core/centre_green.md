@@ -214,3 +214,82 @@ No swap growth attributable to the lane; one job at a time under `/tmp/GRASS-sui
 - Native fit coefficients at 1601 (not printed), so the 1601 stops are attributed to the bracket by inference only.
 - Constraint norms; own-scheme 1601 reference; Wolfram confirmation of the cut-cell exactness (asserted numerically).
 - Evidence: logs under `build-test/logs/` (ignored), drivers under `build-test/harness/`.
+
+## Root search (Continuation 2)
+
+2026-11-23, code `e23fa5b` on stage A. **STOP.** R0 misses its position bar (1.3e-8 against 1e-10, inside the base
+root's own brent tolerance); R1 misses on rotating MPA1 rows, where the root is absent from the fit in the cut cell,
+not missed. So stage A's near-surface roughness on rotating stars is the blocker, not the root search. R3 passes;
+R2 passes only on its letter (zero `failed to bracket`; 7 rows stop at the new fatal message instead).
+
+**Call sites.** `surface_crossing` (`toolkit_mod.f90`) is called by `surface_truncated_integrals`
+(`analysis_mod.f90:253`, also tries the two neighbouring cells, fatal if none has a root) and `prepare_surface_panels`
+(`spin_workspace_mod.f90:369`, cut cell only, `found`). Its `brent_core` call is the only search the locator feeds.
+Untouched searches with their own locators: `perturbation_grid_mod.f90:85,265`, `eos_mod.f90:384,506`,
+`brent_mod.f90:199,223`.
+
+**Rule.** Same degree-8 Chebyshev fit of the last nine wet nodes. The root is accepted only where the fit changes
+sign between the ends of [s_k, s_k+1], found by `brent_core` with that cell as its first bracket. Deviation from the
+brief: dry nodes hold h = h_min (`spin_updates_mod.f90:341,347`), so no datum exists past s_k. The fit is evaluated
+at most one cell past its data (two in the diagnostic's outer neighbour), against 8.5 cells before. Green-split
+fallback when the cell shows no sign change: s_* = s_k + DS (h_k - h_min)/(h_k-1 - h_k), clamped to the cell.
+It is deterministic and continuous in the nodal data. Snapping within 1e-4 DS is unchanged.
+
+**R0** (root search alone on the base Green split, separate build with a root print) [M]: 9/9 equilibrium rows pass
+with the existing references. Largest relative move of s_* per ray: gr_uniform 8.9e-9, constj 1.05e-8, uryu 8.7e-9,
+st_uniform 9.8e-9, st_spherical 1.0e-9, restart 1.33e-8, near_sphere 1.05e-8. **FAIL** against 1e-10. brent stops at width 2·1e-8·|s| + 5e-13 (about 2e-8 relative, `brent_mod.f90`), so the
+base root is only that precise and any change of bracket moves it within that width.
+
+**R1** (stage A + root search; instrumented copy prints flips, fallbacks and the Hamiltonian norm) [M]:
+
+| Case | Converges | Flips in last 20 calls | Fallbacks at end |
+|---|---|---:|---:|
+| audit N1 sph. 1601 | yes, 34 iterations (base 34), 0.209 s (base 0.164 s) | 0 | 0 |
+| SLy_SRq 1601 | yes, 43 iterations (base 43), 0.252 s (base 0.201 s) | 0 | 0 |
+| gr_uniform / gr_constj | yes, reference moved | 5 / 22 | 4 / 8 |
+| st_uniform / st_spherical | yes (st_spherical passes) | 0 / 0 | 0 / 0 |
+| gr_uryu, restart, neutral_dispatch, near_sphere | no: `no surface in the cut cell or its neighbours` | | |
+
+**R1 FAIL.** The one discriminating observation, at the gr_uryu stop: ray k = 197 (s_k = 0.49), nodal h - h_min =
+..., 5.34e-3, 2.51e-3, then the clamped 0, 0. The line through the last two wet nodes crosses at s_k + 0.86 DS. The
+fit, sampled at 1001 points per cell, has no sign change in cells 196-198 (minima 2.5e-3, 7.1e-4, 7.1e-4): it turns
+back up inside the cut cell. **Absent, not missed.**
+
+**R2** (full suite once, clean build) [M]: 57/77 pass, zero `failed to bracket`.
+- Stop at the new fatal message: gr_uryu, restart, neutral_dispatch, gr_near_sphere, m0_rotating_qnm,
+  nonradial_block_rotating, potential_qnm_rotating.
+- Moved results: gr_uniform (GH S3/M^4 -1.324305 -> -1.324544), gr_constj, st_uniform, static_tide_refined
+  (k2 7.39012e-2 -> 7.39025e-2 against the frozen 1601 donor), and the stage-A list (Dirac trio, nonradial_block,
+  potential_qnm_survey/_rational, qnm_band_survey, qnm_sampled_roots, quasiradial_block_rotating).
+- No re-pins.
+
+**R3** [M]: the G4 spherical M and R at 101/201/401 are bitwise equal to stage A; the G3 region maxima agree to
+1.1e-8. PASS.
+
+**Reported, not barred** [M]:
+- Ray-20 fit on gr_uniform (k = 189), c3..c8: base -8.1e-8, -1.9e-7, 1.1e-7, -4.4e-8, 8.2e-9, 3.2e-8; new
+  -1.0e-6, -1.3e-6, 1.8e-7, 3.2e-6, 2.2e-6, 3.3e-6 (same as stage A alone).
+- Own-scheme 1601 references: N1 M 1.6243006739 Msun, R 11.964309033 km; SLy M 1.9886871987, R 10.428757576 km.
+  Their difference from OscillationTub: +8.3e-8 / +6.4e-9 (N1), +5.4e-7 / +2.0e-7 (SLy).
+- G4 against them, 101 / 201 / 401: new N1 M -9.0e-7 / -3.4e-7 / -8.7e-8, R +4.6e-7 / +3.9e-8 / +2.8e-9; new SLy M
+  +4.92e-4 / +1.78e-4 / +9.1e-6, R -1.9e-5 / -6.8e-7 / +4.9e-7; native N1 M -2.43e-4 / -5.99e-5 / -1.49e-5, SLy M
+  +1.06e-3 / +3.10e-4 / +2.26e-5.
+- Hamiltonian L2 norm (`constrain_mod`), base -> new:
+
+  | Case | Base | New |
+  |---|---:|---:|
+  | gr_uniform | 1.84e-3 | 0.113 |
+  | gr_constj | 2.49e-3 | 0.295 |
+  | st_uniform | 1.43e-3 | 4.6e-2 |
+  | st_spherical | 1.20e-6 | 7.0e-2 |
+  | near_sphere | 7.2e-5 | 4.9 |
+  | audit N1 1601 | 3.1e-7 | 5.1e-8 |
+  | SLy 1601 | 8.2e-7 | 1.3e-3 |
+
+  gr_uryu and restart stop before the norm is computed. No momentum-constraint routine exists. [P] The norm
+  worsens wherever the EOS has a crust or a non-integer tail power, spherical stars included; it improves only for
+  N1, whose matter vanishes linearly.
+
+**Resources** [M]: scratch builds 35-47 s, 0.56 GiB; equilibrium 1601 0.25 s, 67 MiB; full suite 579 s, 2.0 GiB;
+one job at a time under the shared lock. **Not checked:** a tighter brent tolerance in both searches (the only route to the R0 bar); fit coefficients on the
+other failing rays. Branch: R0 and R1 fail -> STOP, no further fix.
