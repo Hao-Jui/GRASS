@@ -450,7 +450,8 @@ contains
     end select
   end subroutine prepare_potential_survey_trial
 
-  subroutine evaluate_potential_survey_trial(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations)
+  subroutine evaluate_potential_survey_trial(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations, &
+      margin, rcond)
     class(*), intent(inout) :: state
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
@@ -459,7 +460,8 @@ contains
     logical, intent(in), optional :: skip_rcond
     integer, intent(in), optional :: trial_slot
     integer, intent(out), optional :: factorizations
-    real(wp) :: margin, rcond
+    real(wp), intent(out), optional :: margin, rcond
+    real(wp) :: checked_margin, checked_rcond
     complex(wp) :: sample_omega
     integer :: slot
     logical :: check_condition
@@ -467,6 +469,8 @@ contains
     status = NEUTRAL_BAD_INPUT
     value = (0._wp, 0._wp)
     if (present(factorizations)) factorizations = 0
+    if (present(margin)) margin = huge(1._wp)
+    if (present(rcond)) rcond = -1._wp
     call survey_trial_request(trial_slot, slot)
     check_condition = .true.
     if (present(skip_rcond)) check_condition = .not. skip_rcond
@@ -481,11 +485,12 @@ contains
         if (trial%status /= NEUTRAL_OK) return
         if (check_condition) then
           state%work%certification_calls = state%work%certification_calls+1
-          call evaluate_potential_qnm(trial%setup, sample_omega, value, status, rcond=rcond, margin=margin, pencil=pencil, &
-            factorizations=factorizations)
+          call evaluate_potential_qnm(trial%setup, sample_omega, value, status, rcond=checked_rcond, &
+            margin=checked_margin, pencil=pencil, factorizations=factorizations)
+          if (present(rcond)) rcond = checked_rcond
         else
           if (.not. present(trial_slot)) state%work%sample_calls = state%work%sample_calls+1
-          call evaluate_potential_qnm(trial%setup, sample_omega, value, status, margin=margin, pencil=pencil, &
+          call evaluate_potential_qnm(trial%setup, sample_omega, value, status, margin=checked_margin, pencil=pencil, &
             factorizations=factorizations)
         end if
       end associate
@@ -493,28 +498,31 @@ contains
         value = -conjg(value)
         pencil = -conjg(pencil)
       end if
-      if (ieee_is_finite(margin)) state%work%minimum_margin = min(state%work%minimum_margin, margin)
-      if (status == NEUTRAL_DEGENERATE .and. .not. ieee_is_finite(margin)) &
+      if (present(margin)) margin = checked_margin
+      if (ieee_is_finite(checked_margin)) state%work%minimum_margin = min(state%work%minimum_margin, checked_margin)
+      if (status == NEUTRAL_DEGENERATE .and. .not. ieee_is_finite(checked_margin)) &
         state%work%admission_refusals = state%work%admission_refusals+1
     end select
   end subroutine evaluate_potential_survey_trial
 
   subroutine evaluate_potential_survey_split(state, omega, status, factorizations, pencil, pencil_dlambda, &
-      pencil_dlambda2, exact, exact_dlambda, exact_dlambda2, skip_rcond, pole_distance)
+      pencil_dlambda2, exact, exact_dlambda, exact_dlambda2, skip_rcond, pole_distance, margin, rcond)
     class(*), intent(inout) :: state
     complex(wp), intent(in) :: omega
     integer, intent(out) :: status, factorizations
     complex(wp), allocatable, intent(out), optional :: pencil(:,:), pencil_dlambda(:,:), pencil_dlambda2(:,:)
     complex(wp), allocatable, intent(out), optional :: exact(:,:), exact_dlambda(:,:), exact_dlambda2(:,:)
     logical, intent(in), optional :: skip_rcond
-    real(wp), intent(out), optional :: pole_distance
+    real(wp), intent(out), optional :: pole_distance, margin, rcond
     complex(wp) :: native, unused
-    real(wp) :: margin, rcond, slope
+    real(wp) :: checked_margin, checked_rcond, slope
     integer :: i, j, k
     logical :: check_condition
 
     status = NEUTRAL_BAD_INPUT; factorizations = 0
     if (present(pole_distance)) pole_distance = huge(1._wp)
+    if (present(margin)) margin = huge(1._wp)
+    if (present(rcond)) rcond = -1._wp
     check_condition = .false.
     if (present(skip_rcond)) check_condition = .not. skip_rcond
     select type(state)
@@ -542,15 +550,17 @@ contains
         if (present(pencil)) then
           if (check_condition) then
             state%work%certification_calls = state%work%certification_calls+1
-            call evaluate_potential_qnm(setup, native, unused, status, rcond=rcond, margin=margin, pencil=pencil, &
+            call evaluate_potential_qnm(setup, native, unused, status, rcond=checked_rcond, margin=checked_margin, pencil=pencil, &
               pencil_dlambda=pencil_dlambda, pencil_dlambda2=pencil_dlambda2, factorizations=factorizations, pencil_only=.true.)
+            if (present(rcond)) rcond = checked_rcond
           else
             state%work%sample_calls = state%work%sample_calls+1
-            call evaluate_potential_qnm(setup, native, unused, status, margin=margin, pencil=pencil, &
+            call evaluate_potential_qnm(setup, native, unused, status, margin=checked_margin, pencil=pencil, &
               pencil_dlambda=pencil_dlambda, pencil_dlambda2=pencil_dlambda2, factorizations=factorizations, pencil_only=.true.)
           end if
-          if (ieee_is_finite(margin)) state%work%minimum_margin = min(state%work%minimum_margin, margin)
-          if (status == NEUTRAL_DEGENERATE .and. .not. ieee_is_finite(margin)) &
+          if (present(margin)) margin = checked_margin
+          if (ieee_is_finite(checked_margin)) state%work%minimum_margin = min(state%work%minimum_margin, checked_margin)
+          if (status == NEUTRAL_DEGENERATE .and. .not. ieee_is_finite(checked_margin)) &
             state%work%admission_refusals = state%work%admission_refusals+1
           if (status /= NEUTRAL_OK) return
           if (state%reflected) then

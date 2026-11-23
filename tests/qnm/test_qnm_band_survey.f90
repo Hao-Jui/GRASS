@@ -489,7 +489,7 @@ contains
     status = NEUTRAL_OK
   end subroutine prepare_probe
 
-  subroutine evaluate_probe(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations)
+  subroutine evaluate_probe(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations, margin, rcond)
     class(*), intent(inout) :: state
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
@@ -498,12 +498,15 @@ contains
     logical, intent(in), optional :: skip_rcond
     integer, intent(in), optional :: trial_slot
     integer, intent(out), optional :: factorizations
+    real(wp), intent(out), optional :: margin, rcond
     type(block_row) :: rows(1)
     complex(wp) :: rhs(2,1), target
-    real(wp) :: delta, residual, rcond
+    real(wp) :: delta, residual, checked_rcond
     integer :: n_factorizations
     logical :: singular
 
+    if (present(margin)) margin = huge(1._wp)
+    if (present(rcond)) rcond = -1._wp
     if (probe == 6 .and. present(trial_slot)) then
       status = NEUTRAL_LINEAR_FAILURE
       if (present(factorizations)) factorizations = 0
@@ -516,14 +519,16 @@ contains
     rows(1)%diagonal = reshape([cmplx(1._wp, 0._wp, wp), cmplx(1._wp, 0._wp, wp), &
       cmplx(1._wp, 0._wp, wp), cmplx(1._wp+delta, 0._wp, wp)], [2,2])
     rhs = 0._wp
-    call solve_block_system(rows, [1,3], [1._wp,1._wp], rhs, residual, status, n_factorizations, rcond, skip_rcond=skip_rcond)
+    call solve_block_system(rows, [1,3], [1._wp,1._wp], rhs, residual, status, n_factorizations, checked_rcond, &
+      skip_rcond=skip_rcond)
+    if (present(rcond)) rcond = checked_rcond
     if (present(factorizations)) factorizations = n_factorizations
     if (singular) then
-      singular_status = status; singular_rcond = rcond; singular_factors = n_factorizations
+      singular_status = status; singular_rcond = checked_rcond; singular_factors = n_factorizations
     end if
     if (present(skip_rcond)) then
       if (.not. skip_rcond) then
-        certificate_status = status; certificate_rcond = rcond
+        certificate_status = status; certificate_rcond = checked_rcond
       end if
     end if
     if (status /= NEUTRAL_OK) return

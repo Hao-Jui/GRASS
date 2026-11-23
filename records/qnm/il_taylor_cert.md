@@ -211,3 +211,47 @@ supports base scatter for the G4 overrun. The Im ratio at 9.630859 is 2.73, betw
 There, the final eigenvalue residual divided by the seed secant slope and |ω| is 7.81e-11. The final steps show
 stagnation and leave reference accuracy at the G4 scale uncertain. Keep the original G4 miss recorded.
 [Commands, full reference steps and call traces](il_taylor_cert_evidence/displacement-reference.log)
+
+## Landing candidate on 51cf2be
+
+Part A is `e51c1a6` on `51cf2be`, with the Taylor acceptance and pole-limit return in `tests/qnm/test_qnm_sampled_roots.f90:84–100`.
+An `rg -w` search found the existing bodies in `qnm_mode_mod.f90` (`certify:1173`, `polynomial_matrix_value:2197`, `smallest_qnm_eigenvalue:267`). New procedures: zero.
+The one-node sweep and saved properties pins match base byte for byte. All 68 returned roots have a status-0, one-LU anchor within `1e-6 |ω|`, carrying its margin and condition estimate.
+The (8,1) IL pencil has 18 RHS columns. This corrects the earlier caller table (`trial_functions_mod.f90:50`, `potential_qnm_mod.f90:1837–1842`).
+
+The IL comparison uses relative Re and absolute Im errors, with a bar of `max(3 × base error, 2e-13)` per component.
+Ratios require both errors to reach the floor. The sweep drift check compares exact-slope Newton steps at each archived point with a `1e-13` absolute threshold.
+Retained/recomputed/new references were N1 9/2/0, MPA1 +2 2/1/7, MPA1 −2 3/0/5 and SLy_SRq 2/5/0. [Exact roots, steps and comparisons](il_taylor_cert_evidence/landing-references.log)
+
+| Survey | Roots | Max Re/Im ratio | Max Re/Im bar fraction | LU base → candidate | Loaded wall s | Added solve sets |
+| --- | ---: | --- | --- | --- | --- | ---: |
+| IL N1 sphere | 11 | — / — | 0.098 / 0.048 | 27 → 20 | 43.230 → 31.256 | 0 |
+| IL MPA1 axis 0.88, +2 | 10 | — / — | 0.153 / 0.258 | 27 → 27 | 45.174 → 45.622 | 0 |
+| IL MPA1 axis 0.88, −2 | 8 | — / — | 0.221 / 0.716 | 25 → 25 | 39.490 → 30.424 | 0 |
+| IL SLy_SRq sphere | 7 | — / — | 0.196 / 4.965 | 23 → 16 | 40.564 → 26.022 | 0 |
+| Displacement N1 axis 0.80 | 32 | see below | see below | 71 → 49 | 129.631 → 115.708 | 0 |
+
+SLy_SRq misses in Im at Re ω `7.801005` and `10.325654`. Base → candidate errors and bar were
+`1.691e-13 → 6.161e-13` (bar `5.074e-13`) and `3.983e-14 → 9.930e-13` (bar `2.000e-13`).
+The last two absolute Im Newton steps were `5.340e-13 → 3.539e-13` and `4.619e-13 → 5.391e-13`. Hold for the owner's ruling on both rows.
+
+Counts and classes matched throughout. IL had status 0 and zero incomplete windows. The MPA1 −2 frequency limit and T2 acceptance test each sent the pole-hull root back.
+Five floor LUs offset five saved certification LUs on −2. The +2 wall rose by 0.45 s. Survey walls include setup and floor work and exclude the independent reflection and pencil probes.
+Displacement had status 5 and one incomplete window in both builds, [0.3, 1.70456699245785637]. The true-certified root at Re ω ≈ 9.630859 used 66.8% of its bar.
+The T2 root at Re ω ≈ 0.627820 exceeded the direct bar (`1.53943e-12 / 1.24054e-12`). Its Müller check passed with base → candidate
+Re errors `1.338e-12 → 9.903e-15` and Im errors `2.964e-13 → 7.852e-13` (2.649×). The last two relative steps were
+`3.060e-13 → 5.833e-13`. [Root traces, flags and costs](il_taylor_cert_evidence/landing-surveys.log)
+
+| T2 probe | Absolute offsets, descending | Relative T2−true pencil gaps |
+| --- | --- | --- |
+| IL MPA1 (max entry) | 6.930e-8, 6.691e-8, 1.680e-8 | 2.065e-15, 1.577e-14, 3.230e-14 |
+| IL SLy_SRq (max entry) | 3.517e-6, 2.235e-6, 1.731e-7 | 2.141e-14, 4.903e-14, 1.648e-15 |
+| Displacement (Frobenius) | 2.201e-6, 1.935e-7, 1.260e-7 | 8.444e-13, 1.514e-14, 1.047e-12 |
+
+The largest observed displacement pencil remainder was `1.047e-12` at Re ω ≈ 6.506072. The earlier `8.764e-11` S″ sensitivity point was true-certified in this survey.
+Direct displacement marginal passes (gap / bar) at Re ω `5.225751`, `6.506072`, `7.877567` were
+`1.86572e-11 / 1.93398e-11`, `8.56202e-12 / 9.16044e-12`, `2.57655e-12 / 2.61944e-12`. Keep these passes.
+
+Serial CTest passed 23/23 in 415.85 s and the base sentinel reach passed 3/3 in 69.26 s. Both byte checks matched.
+The largest numerical properties-pin fraction was 0.730 (rotating non-radial block), with no failing or marginal properties pins. [CTest and hashes](il_taylor_cert_evidence/landing-ctest.log) · [Pin measurements](il_taylor_cert_evidence/landing-pins.log)
+Peak RSS was 1.622 GiB. Builds and runs held the suite lock, with one thread per run and the 401×8, MDIV 41 surveys on the loaded host. [Commands and resources](il_taylor_cert_evidence/landing-resources.log)

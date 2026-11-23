@@ -15,7 +15,7 @@ program test_qnm_sampled_roots
   use rotation_solver_mod, only: rotation_solver
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_DEGENERATE
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, sampled_qnm_roots, sampled_qnm_report, &
-    survey_qnm_band, qnm_survey_settings, qnm_survey_result
+    survey_qnm_band, qnm_survey_settings, qnm_survey_result, taylor_accepted, taylor_pole_limit
   use potential_qnm_mod, only: potential_qnm_setup, potential_qnm_result, prepare_potential_qnm, &
     evaluate_potential_qnm, solve_potential_qnm
   use displacement_qnm_mod, only: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, &
@@ -25,6 +25,7 @@ program test_qnm_sampled_roots
   type known_survey_state
     integer :: samples = 0
     logical :: refuse = .false.
+    real(wp) :: sample_shift = 0._wp, pole_distance = huge(1._wp)
   end type known_survey_state
   integer :: n_mu = 6, j_max = 8
   real(wp) :: background_energy = 2.0e15_wp, band(2) = [1.2_wp, 5.2_wp], root_bar = 1.e-9_wp
@@ -40,7 +41,7 @@ program test_qnm_sampled_roots
   type(displacement_qnm_result) :: radial_result
   type(sampled_qnm_report) :: report
   type(qnm_survey_settings) :: fallback_settings
-  type(qnm_survey_result) :: fallback_survey
+  type(qnm_survey_result) :: fallback_survey, taylor_survey
   type(known_survey_state) :: known_state
   complex(wp), allocatable :: roots(:)
   real(wp), allocatable :: estimates(:)
@@ -79,6 +80,25 @@ program test_qnm_sampled_roots
     fallback_survey%hermite_refused .and. fallback_survey%status == NEUTRAL_OK .and. &
     size(fallback_survey%incomplete_windows,2) == 0 .and. size(fallback_survey%roots) == 1 .and. &
     any(abs(fallback_survey%roots-1.5_wp) <= known_bar))
+
+  known_state = known_survey_state(sample_shift=1.e-7_wp)
+  call survey_qnm_band(known_state, prepare_known_trial, evaluate_known_trial, known_nodes, .false., &
+    fallback_settings, [1.2_wp, 2._wp], taylor_survey, split=known_split, exact_certification=.true.)
+  known_state = known_survey_state(sample_shift=1.e-7_wp, pole_distance=1.e-6_wp)
+  call survey_qnm_band(known_state, prepare_known_trial, evaluate_known_trial, known_nodes, .false., &
+    fallback_settings, [1.2_wp, 2._wp], fallback_survey, split=known_split, exact_certification=.true.)
+  call assert_true('Taylor certificate and pole send-back both reached', &
+    any(taylor_survey%taylor_attempts%outcome == taylor_accepted) .and. &
+    any(fallback_survey%taylor_attempts%outcome == taylor_pole_limit))
+  call assert_true('Taylor and two-call certificates found the known root', &
+    size(taylor_survey%roots) == 1 .and. size(fallback_survey%roots) == 1 .and. &
+    any(abs(fallback_survey%roots-1.5_wp) <= known_bar))
+  if (size(taylor_survey%roots) == 1 .and. size(fallback_survey%roots) == 1) then
+    call assert_true('Taylor and two-call certificate frequency and damping agree', &
+      abs(real(taylor_survey%roots(1)-fallback_survey%roots(1),wp)) <= known_bar*abs(fallback_survey%roots(1)) .and. &
+      abs(aimag(taylor_survey%roots(1)-fallback_survey%roots(1))) <= 1.e-13_wp .and. &
+      abs(taylor_survey%roots(1)-taylor_survey%certificates(1)%omega) <= 1.e-6_wp*abs(taylor_survey%roots(1)))
+  end if
 
   active_theory = THEORY_GR; model_family = MODEL_NS; solver_type = 'uniform'
   angular_collocation = COLLOCATION_LEG; run_task = shoot; output = .false.; disk_present = .false.
@@ -170,7 +190,7 @@ contains
     gram = identity; gram_condition = 1._wp; status = NEUTRAL_OK
   end subroutine prepare_known_trial
 
-  subroutine evaluate_known_trial(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations)
+  subroutine evaluate_known_trial(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations, margin, rcond)
     class(*), intent(inout) :: state
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
@@ -179,8 +199,11 @@ contains
     logical, intent(in), optional :: skip_rcond
     integer, intent(in), optional :: trial_slot
     integer, intent(out), optional :: factorizations
+    real(wp), intent(out), optional :: margin, rcond
 
     if (present(factorizations)) factorizations = 0
+    if (present(margin)) margin = huge(1._wp)
+    if (present(rcond)) rcond = -1._wp
     call known_pencil(omega, value, pencil, status)
   end subroutine evaluate_known_trial
 
@@ -193,28 +216,37 @@ contains
   end subroutine known_nodes
 
   subroutine known_split(state, omega, status, factorizations, pencil, pencil_dlambda, pencil_dlambda2, &
-      exact, exact_dlambda, exact_dlambda2, skip_rcond, pole_distance)
+      exact, exact_dlambda, exact_dlambda2, skip_rcond, pole_distance, margin, rcond)
     class(*), intent(inout) :: state
     complex(wp), intent(in) :: omega
     integer, intent(out) :: status, factorizations
     complex(wp), allocatable, intent(out), optional :: pencil(:,:), pencil_dlambda(:,:), pencil_dlambda2(:,:)
     complex(wp), allocatable, intent(out), optional :: exact(:,:), exact_dlambda(:,:), exact_dlambda2(:,:)
     logical, intent(in), optional :: skip_rcond
-    real(wp), intent(out), optional :: pole_distance
-    complex(wp) :: value
+    real(wp), intent(out), optional :: pole_distance, margin, rcond
+    complex(wp) :: value, sample_omega
 
     status = NEUTRAL_DEGENERATE; factorizations = 0
-    if (present(pole_distance)) pole_distance = huge(1._wp)
+    if (present(margin)) margin = huge(1._wp)
+    if (present(rcond)) rcond = -1._wp
     select type (state)
     type is(known_survey_state)
+      if (present(pole_distance)) then
+        pole_distance = state%pole_distance
+        status = NEUTRAL_OK
+      end if
       if (.not. present(pencil)) return
+      sample_omega = omega
       if (present(skip_rcond)) then
-        if (skip_rcond) state%samples = state%samples+1
+        if (skip_rcond) then
+          state%samples = state%samples+1
+          sample_omega = omega+state%sample_shift
+        end if
       end if
       if (state%refuse) return
-      call known_pencil(omega, value, pencil, status)
+      call known_pencil(sample_omega, value, pencil, status)
       if (present(pencil_dlambda)) pencil_dlambda = &
-        reshape([(0._wp, -2._wp)*omega, (0._wp, 0._wp), (0._wp, 0._wp), (0._wp, -1._wp)], [2, 2])
+        reshape([(0._wp, -2._wp)*sample_omega, (0._wp, 0._wp), (0._wp, 0._wp), (0._wp, -1._wp)], [2, 2])
       if (present(pencil_dlambda2)) pencil_dlambda2 = &
         reshape([(-2._wp, 0._wp), (0._wp, 0._wp), (0._wp, 0._wp), (0._wp, 0._wp)], [2, 2])
     end select

@@ -1345,7 +1345,7 @@ contains
     end select
   end subroutine prepare_survey_trial
 
-  subroutine evaluate_survey_trial(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations)
+  subroutine evaluate_survey_trial(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations, margin, rcond)
     class(*), intent(inout) :: state
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
@@ -1354,11 +1354,14 @@ contains
     logical, intent(in), optional :: skip_rcond
     integer, intent(in), optional :: trial_slot
     integer, intent(out), optional :: factorizations
+    real(wp), intent(out), optional :: margin, rcond
     integer :: slot
 
     status = NEUTRAL_BAD_INPUT
     value = (0._wp, 0._wp)
     if (present(factorizations)) factorizations = 0
+    if (present(margin)) margin = huge(1._wp)
+    if (present(rcond)) rcond = -1._wp
     call survey_trial_request(trial_slot, slot)
     select type(state)
     type is(displacement_qnm_survey_state)
@@ -1378,32 +1381,34 @@ contains
         end if
         call evaluate_displacement_qnm(state%floor_trials(slot)%setup, omega, value, status, pencil=pencil, &
           skip_rcond=skip_rcond, shared_operator=state%operator, stencil=state%stencil, factorizations=factorizations, &
-          skip_residual=.true., projection=state%floor_trials(slot)%projection)
+          skip_residual=.true., projection=state%floor_trials(slot)%projection, rcond=rcond)
       else
         if (.not. allocated(state%selected%setup)) return
         if (.not. allocated(state%selected%projection)) return
         call evaluate_displacement_qnm(state%selected%setup, omega, value, status, pencil=pencil, &
           skip_rcond=skip_rcond, shared_operator=state%operator, factorizations=factorizations, skip_residual=.true., &
-          projection=state%selected%projection)
+          projection=state%selected%projection, rcond=rcond)
       end if
     end select
   end subroutine evaluate_survey_trial
 
   subroutine evaluate_displacement_survey_split(state, omega, status, factorizations, pencil, pencil_dlambda, &
-      pencil_dlambda2, exact, exact_dlambda, exact_dlambda2, skip_rcond, pole_distance)
+      pencil_dlambda2, exact, exact_dlambda, exact_dlambda2, skip_rcond, pole_distance, margin, rcond)
     class(*), intent(inout) :: state
     complex(wp), intent(in) :: omega
     integer, intent(out) :: status, factorizations
     complex(wp), allocatable, intent(out), optional :: pencil(:,:), pencil_dlambda(:,:), pencil_dlambda2(:,:)
     complex(wp), allocatable, intent(out), optional :: exact(:,:), exact_dlambda(:,:), exact_dlambda2(:,:)
     logical, intent(in), optional :: skip_rcond
-    real(wp), intent(out), optional :: pole_distance
+    real(wp), intent(out), optional :: pole_distance, margin, rcond
     complex(wp) :: unused
     logical :: skip_condition
 
     status = NEUTRAL_BAD_INPUT
     factorizations = 0
     if (present(pole_distance)) pole_distance = huge(1._wp)
+    if (present(margin)) margin = huge(1._wp)
+    if (present(rcond)) rcond = -1._wp
     skip_condition = .true.
     if (present(skip_rcond)) skip_condition = skip_rcond
     select type(state)
@@ -1412,11 +1417,12 @@ contains
       if (state%operator%status /= NEUTRAL_OK) return
       associate(trial => state%selected)
         if (.not. allocated(trial%setup) .or. .not. allocated(trial%projection)) return
+        if (present(pole_distance)) status = NEUTRAL_OK
         if (present(pencil)) then
           call evaluate_displacement_qnm(trial%setup, omega, unused, status, pencil=pencil, &
             pencil_dlambda=pencil_dlambda, pencil_dlambda2=pencil_dlambda2, pencil_only=.true., &
             skip_rcond=skip_condition, shared_operator=state%operator, factorizations=factorizations, &
-            skip_residual=.true., projection=trial%projection)
+            skip_residual=.true., projection=trial%projection, rcond=rcond)
           if (status /= NEUTRAL_OK) return
         end if
         if (present(exact)) then

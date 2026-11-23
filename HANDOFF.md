@@ -1,5 +1,11 @@
 # Development handoff
 
+## 2026-11-22 — LANDED (owner: "land it"): Taylor-2 pencil for the second certification call, both callers
+- Squash of `GRASS.wt/il_taylor_cert` 87d53ca (code e51c1a6 on 51cf2be); dev had no `src/` or `tests/` change since 51cf2be, so the lane's reach run stands: CTest 23/23, two sentinels bitwise. Full suite NOT run. Numbers in the entry "Taylor-2 certification re-based on 51cf2be" below.
+- Owner accepted the two SLy_SRq damping rows above their bar (Im error 6.161e-13 and 9.930e-13, bars 5.074e-13 and 2.000e-13; reference Im steps 3.5e-13 and 5.4e-13). Not resolved: whether the candidate is worse there; reopening observation = one extra-precision reference for Re omega 7.801005 and 10.325654.
+- Standing caveats: rotating MPA1 0.88 gains no factorization; displacement root 0.627820 over the direct bar by 24 % (Muller check passed) and three passes at 96-98 % of bar; wall times single loaded runs.
+- Setup-guards lane (`GRASS.wt/il_setup_guards`, base 5b641b1) now trails dev in `potential_qnm_mod.f90`; it reruns its rows on the merged tree before landing.
+
 ## 2026-11-22 — IL setup guards: three discrete identities pass in Wolfram; lane resumed for the removal
 - Lane tree `GRASS.wt/il_setup_guards` 5923415: `wolfram/egal_il_vacuum_degree.wl`, `egal_il_source_pole_form.wl`, `egal_il_weak_pole_form.wl`, runner `run_il_setup_guards.zsh`. Dispatcher-side run under the watchdog, 2 s and < 0.2 GiB per proof.
 - Run 1: vacuum degree 5/5 PASS; source and weak pole forms FAILED three rows each (rotating inverse, pole frequency and scale, residue subtraction and fit). Cause: `Cancel[...] === 0` does not combine a sum of fractions. Scratch copy with `Together` passes every row (vacuum 5, source 7, weak 7); the wrong-cubic and wrong-numerator variants are still rejected. Script defect, not an identity failure; the tracked script is not yet corrected (lane turn 3).

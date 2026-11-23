@@ -20,9 +20,13 @@ module qnm_mode_mod
   public :: survey_qnm_band, qnm_survey_settings, qnm_survey_result, qnm_survey_floor_attempt, select_qnm_trial_set
   public :: survey_result_modes
   public :: sign_changes, qnm_gram_condition, survey_trial_request
+  public :: qnm_root_certificate, qnm_taylor_attempt
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
   integer, parameter :: n_reported_floors = 4, max_certification_calls = 3, max_hermite_passes = 4
+  real(wp), parameter :: certification_distance = 1.e-6_wp, pole_fraction = 1.e-3_wp
+  integer, parameter, public :: taylor_accepted = 0, taylor_frequency_limit = 1, taylor_pole_limit = 2, &
+    taylor_pencil_refused = 3
 
   type qnm_survey_settings
     integer :: spherical_trials(2,2) = reshape([8, 0, 5, 0], [2, 2])
@@ -48,11 +52,27 @@ module qnm_mode_mod
     logical :: measured = .false.
   end type qnm_survey_floor_attempt
 
+  type qnm_root_certificate
+    complex(wp) :: omega = (0._wp, 0._wp)
+    real(wp) :: margin = huge(1._wp), rcond = -1._wp
+    integer :: status = NEUTRAL_BAD_INPUT, factorizations = 0
+    logical :: taylor = .false.
+  end type qnm_root_certificate
+
+  type qnm_taylor_attempt
+    complex(wp) :: omega, step
+    real(wp) :: pole_distance = huge(1._wp)
+    integer :: outcome = taylor_pencil_refused
+  end type qnm_taylor_attempt
+
   ! Incomplete endpoints are frequencies in the complex plane. Node rows are pole then equator.
   type qnm_survey_result
     integer :: status = NEUTRAL_BAD_INPUT, selected_set(2) = -1
     integer :: floor_evaluations = 0, survey_evaluations = 0
     integer :: floor_factorizations = 0, survey_factorizations = 0
+    integer :: sample_evaluations = 0, certification_evaluations = 0, taylor_extra_solves = 0
+    type(qnm_root_certificate), allocatable :: certificates(:)
+    type(qnm_taylor_attempt), allocatable :: taylor_attempts(:)
     ! First four measured real-band floors and last measured floor on each of the +i, -i rays.
     real(wp) :: gram_condition = huge(1._wp), floors(n_reported_floors) = 0._wp, ray_floors(2) = 0._wp
     type(qnm_survey_floor_attempt), allocatable :: floor_attempts(:)
@@ -88,7 +108,7 @@ module qnm_mode_mod
     end subroutine survey_prepare
 
     ! A positive slot requests a floor trial. An absent or zero slot uses the selected trial.
-    subroutine survey_evaluate(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations)
+    subroutine survey_evaluate(state, omega, value, pencil, status, skip_rcond, trial_slot, factorizations, margin, rcond)
       import :: wp
       class(*), intent(inout) :: state
       complex(wp), intent(in) :: omega
@@ -98,13 +118,14 @@ module qnm_mode_mod
       logical, intent(in), optional :: skip_rcond
       integer, intent(in), optional :: trial_slot
       integer, intent(out), optional :: factorizations
+      real(wp), intent(out), optional :: margin, rcond
     end subroutine survey_evaluate
 
     ! Full and exact pencils use the survey's frequency convention. Derivatives are with respect to lambda = i omega.
     ! With no full-pencil request, evaluate only the exact part at zero metric LUs. Leave exact outputs unallocated
     ! when the pencil has no exact part. An allocated exact part must supply both of its requested derivatives.
     subroutine survey_split(state, omega, status, factorizations, pencil, pencil_dlambda, pencil_dlambda2, &
-        exact, exact_dlambda, exact_dlambda2, skip_rcond, pole_distance)
+        exact, exact_dlambda, exact_dlambda2, skip_rcond, pole_distance, margin, rcond)
       import :: wp
       class(*), intent(inout) :: state
       complex(wp), intent(in) :: omega
@@ -112,7 +133,7 @@ module qnm_mode_mod
       complex(wp), allocatable, intent(out), optional :: pencil(:,:), pencil_dlambda(:,:), pencil_dlambda2(:,:)
       complex(wp), allocatable, intent(out), optional :: exact(:,:), exact_dlambda(:,:), exact_dlambda2(:,:)
       logical, intent(in), optional :: skip_rcond
-      real(wp), intent(out), optional :: pole_distance
+      real(wp), intent(out), optional :: pole_distance, margin, rcond
     end subroutine survey_split
 
     subroutine survey_nodes(state, vector, nodes)
@@ -133,9 +154,10 @@ module qnm_mode_mod
   type qnm_survey_sample
     complex(wp) :: omega, value
     complex(wp) :: exact_step = (0._wp, 0._wp)
-    complex(wp), allocatable :: pencil(:,:), certification_derivative(:,:)
+    complex(wp), allocatable :: pencil(:,:)
     complex(wp), allocatable :: derivatives(:,:,:), exact_jet(:,:,:)
-    logical :: condition_checked
+    type(qnm_root_certificate) :: certificate
+    logical :: condition_checked, training
   end type qnm_survey_sample
 
   type qnm_survey_context
@@ -146,11 +168,12 @@ module qnm_mode_mod
     procedure(survey_split), nopass, pointer :: certify_split => null()
     logical :: quadratic_exact = .false.
     logical :: keep_training_pencils = .false.
-    logical :: estimate_truncation = .false.
     complex(wp) :: direction = (1._wp, 0._wp)
     type(qnm_survey_floor_attempt), allocatable :: floor_attempts(:)
     integer :: floor_evaluations = 0, floor_factorizations = 0
     integer :: cached = 0, evaluations = 0, factorizations = 0
+    integer :: certification_evaluations = 0, taylor_extra_solves = 0
+    type(qnm_taylor_attempt), allocatable :: taylor_attempts(:)
     type(qnm_survey_sample), allocatable :: cache(:)
   end type qnm_survey_context
 
@@ -178,7 +201,8 @@ module qnm_mode_mod
     complex(wp) :: centre = (0._wp, 0._wp), half = (0._wp, 0._wp)
     real(wp), allocatable :: scale(:)
     real(wp), allocatable :: tolerances(:)
-    complex(wp), allocatable :: model(:,:,:), coarse_roots(:), support(:), weights(:), certification_points(:)
+    type(qnm_root_certificate), allocatable :: certificates(:)
+    complex(wp), allocatable :: model(:,:,:), coarse_roots(:), support(:), weights(:)
     logical, allocatable :: at_floor(:), incomplete(:)
     integer, allocatable :: levels(:), fallback(:)
   end type sampled_qnm_report
@@ -521,6 +545,7 @@ contains
     complex(wp), intent(out), optional :: evaluated_root
     real(wp), parameter :: ELLIPSE = 1.1_wp, DISK = 0.9_wp, MOVE = 1.e-8_wp, AGREE = 1.e-10_wp
     type(sampled_qnm_report) :: info
+    type(qnm_root_certificate) :: certificate
     type(hermite_model), target :: primary_hermite
     type(hermite_model), pointer :: active_hermite
     complex(wp), allocatable :: samples(:,:,:), candidates(:), previous(:), vector_list(:,:), hermite_training_nodes(:)
@@ -557,7 +582,7 @@ contains
       duplicate_tolerance = survey%settings%duplicate_tolerance
       cert_calls = survey%settings%certification_calls
       floor_rule = .false.
-      allocate(info%tolerances(0))
+      allocate(info%tolerances(0), info%certificates(0))
     end if
     if (count([present(seed), present(window), present(radius), present(band)]) /= 1) return
     if (nt == 0 .or. size(gram,2) /= nt .or. .not. all(ieee_is_finite(gram))) return
@@ -684,7 +709,6 @@ contains
     end if
     ! Refit passes reuse the evaluated points as cache keys. Apply the steps only to the returned roots.
     if (present(evaluated_root) .and. size(roots) == 1) evaluated_root = roots(1)
-    if (present(survey)) info%certification_points = roots
     where (root_steps /= (0._wp, 0._wp)) roots = roots-root_steps
     if (present(vectors)) vectors = vector_list
     info%at_floor = floor_list
@@ -693,21 +717,25 @@ contains
   contains
 
     ! Turn a sampling slot into a closure call, reusing successful evaluations within this survey direction.
-    subroutine sample_survey_pencil(omega, value, pencil, sample_status, skip_rcond, exact_step)
+    subroutine sample_survey_pencil(omega, value, pencil, sample_status, skip_rcond, exact_step, sample_slot, request_second)
       complex(wp), intent(in) :: omega
       complex(wp), intent(out) :: value
       complex(wp), allocatable, intent(out) :: pencil(:,:)
       integer, intent(out) :: sample_status
       logical, intent(in) :: skip_rcond
       complex(wp), intent(out), optional :: exact_step
+      integer, intent(out), optional :: sample_slot
+      logical, intent(in), optional :: request_second
       complex(wp), allocatable :: first(:,:), second(:,:), exact(:,:), exact_first(:,:), exact_second(:,:)
       type(qnm_survey_sample), allocatable :: grown(:)
+      type(qnm_root_certificate) :: evaluation
       complex(wp) :: sample_vector(nt), approximation(nt,nt), scaled(nt,nt), slope, eigenvalue
       real(wp) :: isolation, scale, difference
       integer :: k, factorizations, model_status
-      logical :: valid_exact, with_slope
+      logical :: valid_exact, with_slope, with_second
 
       if (present(exact_step)) exact_step = (0._wp, 0._wp)
+      if (present(sample_slot)) sample_slot = 0
       if (.not. present(survey)) then
         if (present(sample_jet)) then
           if (present(exact_step)) then
@@ -726,29 +754,39 @@ contains
         return
       end if
       with_slope = present(exact_step) .and. associated(survey%certify_split)
+      with_second = .false.
+      if (present(request_second)) with_second = with_slope .and. request_second
       do k = 1, survey%cached
         if (skip_rcond) then
           if (abs(survey%cache(k)%omega-omega) > survey%settings%cache_ulps*epsilon(1._wp)*max(1._wp, abs(omega))) cycle
         else
           if (.not. survey%cache(k)%condition_checked .or. survey%cache(k)%omega /= omega) cycle
         end if
-        if (train_hermite .and. .not. allocated(survey%cache(k)%derivatives)) cycle
+        if (train_hermite .and. .not. survey%cache(k)%training) cycle
         value = survey%cache(k)%value
         pencil = survey%cache(k)%pencil
         if (present(exact_step)) exact_step = survey%cache(k)%exact_step
+        if (present(sample_slot)) sample_slot = k
         sample_status = NEUTRAL_OK
         return
       end do
       survey%evaluations = survey%evaluations+1
+      if (.not. skip_rcond) survey%certification_evaluations = survey%certification_evaluations+1
       if (collect_hermite .or. with_slope) then
         if (train_hermite) then
           call survey%split(survey%closure, omega, sample_status, factorizations, pencil, first, second, exact, &
-            exact_first, exact_second, skip_rcond=skip_rcond)
+            exact_first, exact_second, skip_rcond=skip_rcond, margin=evaluation%margin, rcond=evaluation%rcond)
+        else if (with_second) then
+          call survey%certify_split(survey%closure, omega, sample_status, factorizations, pencil=pencil, &
+            pencil_dlambda=first, pencil_dlambda2=second, skip_rcond=skip_rcond, &
+            margin=evaluation%margin, rcond=evaluation%rcond)
+          if (allocated(second)) survey%taylor_extra_solves = survey%taylor_extra_solves+1
         else if (with_slope) then
           call survey%certify_split(survey%closure, omega, sample_status, factorizations, pencil=pencil, &
-            pencil_dlambda=first, skip_rcond=skip_rcond)
+            pencil_dlambda=first, skip_rcond=skip_rcond, margin=evaluation%margin, rcond=evaluation%rcond)
         else
-          call survey%split(survey%closure, omega, sample_status, factorizations, pencil=pencil, skip_rcond=skip_rcond)
+          call survey%split(survey%closure, omega, sample_status, factorizations, pencil=pencil, skip_rcond=skip_rcond, &
+            margin=evaluation%margin, rcond=evaluation%rcond)
         end if
         if (sample_status == NEUTRAL_OK) then
           sample_status = NEUTRAL_BAD_INPUT
@@ -760,7 +798,8 @@ contains
           end if
         end if
       else
-        call survey%evaluate(survey%closure, omega, value, pencil, sample_status, skip_rcond, factorizations=factorizations)
+        call survey%evaluate(survey%closure, omega, value, pencil, sample_status, skip_rcond, &
+          factorizations=factorizations, margin=evaluation%margin, rcond=evaluation%rcond)
       end if
       survey%factorizations = survey%factorizations+factorizations
       if (sample_status /= NEUTRAL_OK) return
@@ -779,19 +818,27 @@ contains
         call move_alloc(grown, survey%cache)
       end if
       survey%cached = survey%cached+1
+      if (present(sample_slot)) sample_slot = survey%cached
+      evaluation%omega = omega
+      evaluation%status = sample_status
+      evaluation%factorizations = factorizations
       associate(entry => survey%cache(survey%cached))
         entry%omega = omega; entry%value = value; entry%pencil = pencil
         entry%condition_checked = .not. skip_rcond
+        entry%certificate = evaluation
+        entry%training = train_hermite
         entry%exact_step = (0._wp, 0._wp)
         if (present(exact_step)) entry%exact_step = exact_step
-        if (train_hermite) then
-          entry%derivatives = reshape([first, second], [nt,nt,2])
-          if (allocated(exact)) entry%exact_jet = reshape([exact, exact_first, exact_second], [nt,nt,3])
+        if (allocated(entry%derivatives)) deallocate(entry%derivatives)
+        if (allocated(entry%exact_jet)) deallocate(entry%exact_jet)
+        if (valid_pencil(first)) then
+          if (valid_pencil(second)) then
+            entry%derivatives = reshape([first, second], [nt,nt,2])
+          else
+            entry%derivatives = reshape(first, [nt,nt,1])
+          end if
         end if
-        if (survey%estimate_truncation .and. entry%condition_checked) then
-          if (allocated(entry%certification_derivative)) deallocate(entry%certification_derivative)
-          if (valid_pencil(first)) call move_alloc(first, entry%certification_derivative)
-        end if
+        if (allocated(exact)) entry%exact_jet = reshape([exact, exact_first, exact_second], [nt,nt,3])
       end associate
       if (associated(active_hermite) .and. .not. skip_rcond) then
         if (all(abs((omega-info%centre)/info%half-hermite_training_nodes) >= 1.e-12_wp)) then
@@ -1129,10 +1176,14 @@ contains
       logical, intent(out) :: at_floor, accepted
       integer, intent(out) :: refusal
       complex(wp), allocatable :: pencil(:,:)
-      complex(wp) :: mu, plus, minus, step, start, next, exact_step
-      real(wp) :: least, isolation, floor(1)
-      integer :: k, rises, st, attempt
+      complex(wp) :: mu, plus, minus, step, start, next, exact_step, candidate, dl, slope, corrected
+      complex(wp) :: jet(nt,nt,0:2)
+      real(wp) :: least, isolation, floor(1), trial_estimate
+      integer :: k, rises, st, attempt, probe, slot, factorizations
+      logical :: tried_taylor
       type(qnm_survey_floor_attempt) :: measurement
+      type(qnm_taylor_attempt) :: prediction
+      procedure(survey_split), pointer :: split
 
       accepted = .false.; at_floor = .false.; refusal = NEUTRAL_OK; estimate = huge(1._wp); start = omega
       accepted_step = (0._wp, 0._wp)
@@ -1141,36 +1192,97 @@ contains
       do attempt = 1, 2
         do k = 1, cert_calls
           info%evaluations = info%evaluations+1
-          call sample_survey_pencil(omega, mu, pencil, refusal, skip_rcond=.false., exact_step=exact_step)
+          call sample_survey_pencil(omega, mu, pencil, refusal, skip_rcond=.false., exact_step=exact_step, &
+            sample_slot=slot, request_second=k < cert_calls .and. attempt == 1)
           if (refusal /= NEUTRAL_OK) return
           refusal = NEUTRAL_BAD_INPUT
           if (.not. valid_pencil(pencil)) return
           refusal = NEUTRAL_OK
-          if (info%rational) then
-            call rational_mu(omega+1.e-6_wp*info%half, plus, st)
-            if (st == NEUTRAL_OK) call rational_mu(omega-1.e-6_wp*info%half, minus, st)
-          else
-            call model_mu(omega+1.e-6_wp*info%half, plus, st)
-            if (st == NEUTRAL_OK) call model_mu(omega-1.e-6_wp*info%half, minus, st)
-          end if
-          if (st /= NEUTRAL_OK) return
-          if (plus == minus) return
-          step = mu*2.e-6_wp*info%half/(plus-minus)
-          estimate = abs(step)/abs(omega)
-          call update_step_history(estimate, least, rises)
-          if (estimate <= cert_tolerance .or. mu == (0._wp, 0._wp) .or. (floor_rule .and. rises >= 2)) then
-            at_floor = estimate > stop_tolerance .and. mu /= (0._wp, 0._wp)
-            call smallest_qnm_eigenvalue(pencil, gram, mu, vector, isolation, st)
-            accepted = st == NEUTRAL_OK
-            if (accepted .and. .not. at_floor) then
-              if (model_correction) exact_step = step
-              if (abs(exact_step) <= stop_tolerance*abs(omega)) accepted_step = exact_step
+          if (slot > 0) certificate = survey%cache(slot)%certificate
+          candidate = omega
+          tried_taylor = .false.
+          do probe = 1, 2
+            if (probe == 2) then
+              candidate = next
+              dl = ii*(candidate-omega)
+              pencil = polynomial_matrix_value(jet, dl, .false.)
+              call smallest_qnm_eigenvalue(pencil, gram, mu, vector, isolation, st, &
+                pencil_dlambda=jet(:,:,1)+2._wp*dl*jet(:,:,2), value_domega=slope)
+              if (st /= NEUTRAL_OK .or. slope == 0._wp) exit
             end if
-            return
-          end if
-          next = omega-step
-          ! A step leaving the model root neighbourhood refuses the candidate.
-          if (abs(next-start) > locality*merge(window_half, abs(info%half), info%rational)) return
+            if (info%rational) then
+              call rational_mu(candidate+1.e-6_wp*info%half, plus, st)
+              if (st == NEUTRAL_OK) call rational_mu(candidate-1.e-6_wp*info%half, minus, st)
+            else
+              call model_mu(candidate+1.e-6_wp*info%half, plus, st)
+              if (st == NEUTRAL_OK) call model_mu(candidate-1.e-6_wp*info%half, minus, st)
+            end if
+            if (st /= NEUTRAL_OK .or. plus == minus .or. candidate == (0._wp, 0._wp)) then
+              if (probe == 1) return
+              exit
+            end if
+            step = mu*2.e-6_wp*info%half/(plus-minus)
+            trial_estimate = abs(step)/abs(candidate)
+            if (probe == 1) then
+              estimate = trial_estimate
+              call update_step_history(estimate, least, rises)
+            end if
+            if (trial_estimate <= cert_tolerance .or. mu == (0._wp, 0._wp) .or. (floor_rule .and. rises >= 2)) then
+              if (probe == 2) then
+                exact_step = mu/slope
+                if (.not. (abs(exact_step) <= stop_tolerance*abs(candidate))) exit
+                corrected = candidate-exact_step
+                if (.not. (abs(corrected-omega) <= certification_distance*abs(corrected))) exit
+                if (abs(corrected-omega) > pole_fraction*prediction%pole_distance) exit
+                if (abs(corrected-start) > locality*merge(window_half, abs(info%half), info%rational)) exit
+                estimate = trial_estimate
+                accepted = .true.
+                accepted_step = omega-corrected
+                certificate%taylor = .true.
+                prediction%outcome = taylor_accepted
+                survey%taylor_attempts = [survey%taylor_attempts, prediction]
+              else
+                at_floor = estimate > stop_tolerance .and. mu /= (0._wp, 0._wp)
+                call smallest_qnm_eigenvalue(pencil, gram, mu, vector, isolation, st)
+                accepted = st == NEUTRAL_OK
+                if (accepted .and. .not. at_floor) then
+                  if (model_correction) exact_step = step
+                  corrected = omega-exact_step
+                  if (abs(exact_step) <= stop_tolerance*abs(omega) .and. &
+                      abs(corrected-omega) <= certification_distance*abs(corrected)) accepted_step = exact_step
+                end if
+              end if
+              return
+            end if
+            if (probe == 2) exit
+            next = omega-step
+            ! A step leaving the model root neighbourhood refuses the candidate.
+            if (abs(next-start) > locality*merge(window_half, abs(info%half), info%rational)) return
+            if (slot == 0 .or. k == cert_calls .or. attempt /= 1) exit
+            associate(entry => survey%cache(slot))
+              if (.not. allocated(entry%derivatives)) exit
+              if (size(entry%derivatives,3) /= 2) exit
+              jet(:,:,0) = entry%pencil
+              jet(:,:,1) = entry%derivatives(:,:,1)
+              jet(:,:,2) = 0.5_wp*entry%derivatives(:,:,2)
+            end associate
+            tried_taylor = .true.
+            prediction = qnm_taylor_attempt(omega, step)
+            if (.not. (abs(step) <= certification_distance*abs(omega))) then
+              prediction%outcome = taylor_frequency_limit
+              exit
+            end if
+            split => survey%certify_split
+            if (associated(survey%split)) split => survey%split
+            if (.not. associated(split)) exit
+            call split(survey%closure, omega, st, factorizations, pole_distance=prediction%pole_distance)
+            if (st /= NEUTRAL_OK .or. factorizations /= 0 .or. &
+                .not. (abs(step) <= pole_fraction*prediction%pole_distance)) then
+              prediction%outcome = taylor_pole_limit
+              exit
+            end if
+          end do
+          if (tried_taylor) survey%taylor_attempts = [survey%taylor_attempts, prediction]
           if (k < cert_calls .or. .not. present(survey)) omega = next
         end do
         if (.not. present(survey) .or. attempt == 2) return
@@ -1195,7 +1307,10 @@ contains
       if (any(abs(roots-root) <= duplicate_tolerance*abs(root))) return
       roots = [roots, root]; estimates = [estimates, estimate]; floor_list = [floor_list, at_floor]
       root_steps = [root_steps, accepted_step]
-      if (present(survey)) info%tolerances = [info%tolerances, cert_tolerance]
+      if (present(survey)) then
+        info%tolerances = [info%tolerances, cert_tolerance]
+        info%certificates = [info%certificates, certificate]
+      end if
       allocate(grown(nt,size(roots)))
       grown(:,:size(roots)-1) = vector_list
       grown(:,size(roots)) = vector
@@ -1385,7 +1500,7 @@ contains
       count = 0
       do k = 1, cached
         associate(entry => survey%cache(k))
-          if (.not. allocated(entry%derivatives)) cycle
+          if (.not. entry%training) cycle
           coordinate = (entry%omega-info%centre)/info%half
           if (any(abs(nodes(:count)-coordinate) <= 1.e-12_wp)) cycle
           status = NEUTRAL_BAD_INPUT
@@ -1695,6 +1810,7 @@ contains
             fallback(k) = .true.
             roots = roots(:first_kept-1); estimates = estimates(:first_kept-1); floor_list = floor_list(:first_kept-1)
             root_steps = root_steps(:first_kept-1)
+            info%certificates = info%certificates(:first_kept-1)
             info%tolerances = info%tolerances(:first_kept-1); vector_list = vector_list(:,:first_kept-1)
             exit
           end if
@@ -1785,11 +1901,12 @@ contains
     logical, allocatable :: remaining(:)
     real(wp) :: condition, lo, hi, active_band(2)
     integer :: k, j, trial_status, first_root, selected, ray, band_status
-    logical :: search_rays, fit_hermite
+    logical :: search_rays, fit_hermite, estimate_truncation
 
     allocate(result%roots(0), result%estimates(0), result%tolerances(0), result%node_counts(2,0), &
       result%incomplete_windows(2,0), result%floor_attempts(0), result%rational_levels(0), result%fallback_windows(0))
-    allocate(result%vectors(0,0), result%truncation_shifts(0))
+    allocate(result%vectors(0,0), result%certificates(0), result%taylor_attempts(0))
+    allocate(result%truncation_shifts(0))
     active_band = band
     if (present(resolve_lower)) then
       if (.not. ieee_is_finite(band(2)) .or. band(2) <= 0._wp) return
@@ -1848,8 +1965,9 @@ contains
 
     call prepare(state, result%selected_set, gram, condition, result%status, trial_slot=selected)
     if (result%status /= NEUTRAL_OK) return
+    estimate_truncation = .false.
     if (present(truncation_set) .and. present(truncation_columns)) then
-      context%estimate_truncation = all(result%selected_set == truncation_set) .and. size(truncation_columns) > 0 .and. &
+      estimate_truncation = all(result%selected_set == truncation_set) .and. size(truncation_columns) > 0 .and. &
         all(truncation_columns >= 1 .and. truncation_columns <= size(gram,1))
     end if
     if (present(resolve_lower)) then
@@ -1860,7 +1978,7 @@ contains
         return
       end if
     end if
-    allocate(context%cache(settings%degrees(2)+1), context%floor_attempts(0))
+    allocate(context%cache(settings%degrees(2)+1), context%floor_attempts(0), context%taylor_attempts(0))
     first_root = 1
     if (settings%rational_search) then
       call sampled_qnm_roots(gram=gram, roots=band_roots, estimates=band_estimates, status=band_status, &
@@ -1903,7 +2021,7 @@ contains
         j = minloc(real(band_roots,wp), dim=1, mask=remaining)
         remaining(j) = .false.
         call append_roots(band_roots(j:j), band_estimates(j:j), band_report%tolerances(j:j), band_vectors(:,j:j), &
-          band_report%certification_points(j:j))
+          band_report%certificates(j:j))
       end do
       if (allocated(band_report%incomplete)) then
         if (band_report%incomplete(k)) call mark_incomplete([lo, hi])
@@ -1940,6 +2058,10 @@ contains
     end do
     result%survey_evaluations = context%evaluations
     result%survey_factorizations = context%factorizations
+    result%certification_evaluations = context%certification_evaluations
+    result%sample_evaluations = context%evaluations-context%certification_evaluations
+    result%taylor_extra_solves = context%taylor_extra_solves
+    call move_alloc(context%taylor_attempts, result%taylor_attempts)
     if (size(result%incomplete_windows,2) > 0) result%status = NEUTRAL_BRANCH_LOST
 
   contains
@@ -1964,7 +2086,7 @@ contains
         end if
         call mark_incomplete(limits)
       end if
-      if (size(roots) > 0) call append_roots(roots, estimates, segment%tolerances, vectors, segment%certification_points)
+      if (size(roots) > 0) call append_roots(roots, estimates, segment%tolerances, vectors, segment%certificates)
     end subroutine survey_window
 
     subroutine mark_incomplete(limits)
@@ -1975,9 +2097,10 @@ contains
     end subroutine mark_incomplete
 
     ! Append certified roots and their node counts, dropping duplicates of a root of this direction.
-    subroutine append_roots(roots, estimates, tolerances, vectors, certification_points)
-      complex(wp), intent(in) :: roots(:), vectors(:,:), certification_points(:)
+    subroutine append_roots(roots, estimates, tolerances, vectors, certificates)
+      complex(wp), intent(in) :: roots(:), vectors(:,:)
       real(wp), intent(in) :: estimates(:), tolerances(:)
+      type(qnm_root_certificate), intent(in) :: certificates(:)
       complex(wp), allocatable :: smaller(:,:), derivative(:,:), smaller_vector(:)
       complex(wp) :: dl, value, slope, shift
       real(wp) :: isolation, nan
@@ -1989,18 +2112,23 @@ contains
         result%roots = [result%roots, roots(root)]
         result%estimates = [result%estimates, estimates(root)]
         result%tolerances = [result%tolerances, tolerances(root)]
+        result%certificates = [result%certificates, certificates(root)]
         result%node_counts = reshape([result%node_counts, nodes], [2, size(result%roots)])
         result%vectors = reshape([result%vectors, vectors(:,root)], [size(vectors,1), size(result%roots)])
-        if (.not. context%estimate_truncation) cycle
+        if (.not. estimate_truncation) cycle
         nan = ieee_value(1._wp, ieee_quiet_nan)
         shift = cmplx(nan, nan, wp)
         do slot = 1, context%cached
           associate(entry => context%cache(slot), cols => truncation_columns)
-            if (.not. entry%condition_checked .or. entry%omega /= certification_points(root)) cycle
-            if (.not. allocated(entry%certification_derivative)) cycle
+            if (.not. entry%condition_checked .or. entry%omega /= certificates(root)%omega) cycle
+            if (.not. allocated(entry%derivatives)) cycle
             dl = ii*(roots(root)-entry%omega)
-            derivative = entry%certification_derivative(cols,cols)
-            smaller = entry%pencil(cols,cols)+dl*derivative
+            smaller = entry%pencil(cols,cols)+dl*entry%derivatives(cols,cols,1)
+            derivative = entry%derivatives(cols,cols,1)
+            if (size(entry%derivatives,3) == 2) then
+              smaller = smaller+(0.5_wp*dl**2)*entry%derivatives(cols,cols,2)
+              derivative = derivative+dl*entry%derivatives(cols,cols,2)
+            end if
             if (.not. allocated(smaller_vector)) allocate(smaller_vector(size(cols)))
             call smallest_qnm_eigenvalue(smaller, gram(cols,cols), value, smaller_vector, isolation, status, &
               pencil_dlambda=derivative, value_domega=slope)

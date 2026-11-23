@@ -1,0 +1,805 @@
+# Compared trees
+51cf2be479ee684126a933443e182b107e36aa5f
+e51c1a68b85d81271b7e0a70ba75e9eefe8bddc7
+$ git archive 51cf2be | tar -x -C scratch/landing/base
+$ /bin/zsh scratch/landing/build-both.zsh
+$ /bin/zsh scratch/landing/surveys.zsh
+$ /bin/zsh scratch/landing/references.zsh n1 mpa1 sly
+$ /bin/zsh scratch/landing/displacement.zsh
+$ /bin/zsh scratch/landing/ctest.zsh
+# Loaded host. OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+# base-build.log.time
+label=landing-base-build estimated_peak_GiB=1.2 loaded_host=yes
+command=/bin/zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/build.zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/base test_potential_qnm test_m0_rotating test_gr_uniform neutral_polytrope_table
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228203309.
+Pageouts:                                     127120.
+Swapins:                                       42123.
+Swapouts:                                     210580.
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+       44.94 real        50.87 user        13.09 sys
+           525238272  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1183011  page reclaims
+               22974  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 504  signals received
+                1455  voluntary context switches
+               28672  involuntary context switches
+            25149403  instructions retired
+            11841304  cycles elapsed
+             1769808  peak memory footprint
+sampled_tree_peak_kib=552560 exit=0
+# base-ctest.log.time
+label=landing-base-ctest estimated_peak_GiB=2.4 loaded_host=yes
+command=ctest --test-dir /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/run-base/ctest -j 1 -V -FA \^NeutralEOS\$ -R \^\(test_gr_uniform\|test_m0_rotating\)\$
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228676003.
+Pageouts:                                     128735.
+Swapins:                                       42143.
+Swapouts:                                     210580.
+       69.28 real        62.28 user         6.20 sys
+           115015680  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              997061  page reclaims
+                 686  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  12  signals received
+                 405  voluntary context switches
+                8244  involuntary context switches
+           120269109  instructions retired
+            64327970  cycles elapsed
+             3473888  peak memory footprint
+sampled_tree_peak_kib=123760 exit=0
+# base-disp-link.log.time
+label=landing-base-disp-link estimated_peak_GiB=0.4 loaded_host=yes
+command=/bin/zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/link.zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/base/build /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/displacement_survey.f90 /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/base-disp
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228273304.
+Pageouts:                                     127120.
+Swapins:                                       42123.
+Swapouts:                                     210580.
+        0.28 real         0.28 user         0.05 sys
+            73039872  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               17491  page reclaims
+                 267  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  19  voluntary context switches
+                 585  involuntary context switches
+            20866607  instructions retired
+            10190263  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=2528 exit=0
+# base-disp.log.time
+label=landing-base-disp estimated_peak_GiB=2.4 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/base-disp /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/disp_axis080.nml
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228461523.
+Pageouts:                                     127129.
+Swapins:                                       42127.
+Swapouts:                                     210580.
+      130.06 real       105.85 user        23.17 sys
+          1741668352  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2450035  page reclaims
+                   7  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+               32983  involuntary context switches
+       1922633160801  instructions retired
+        466575154673  cycles elapsed
+          1593165528  peak memory footprint
+sampled_tree_peak_kib=1670848 exit=0
+# base-il-link.log.time
+label=landing-base-il-link estimated_peak_GiB=0.4 loaded_host=yes
+command=/bin/zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/link.zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/base/build /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/base-il.f90 /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/base-il
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228272539.
+Pageouts:                                     127120.
+Swapins:                                       42123.
+Swapouts:                                     210580.
+        1.05 real         1.01 user         0.09 sys
+           101171200  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               20210  page reclaims
+                 628  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  31  voluntary context switches
+                 741  involuntary context switches
+            21233852  instructions retired
+             9112278  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=10240 exit=0
+# base-mpa1.log.time
+label=landing-base-mpa1 estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/base-il /Users/horay/ptmp/GRASS.wt/il_taylor_cert/records/qnm/il_math_study_evidence/mpa1_axis088.nml survey
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228293756.
+Pageouts:                                     127121.
+Swapins:                                       42127.
+Swapouts:                                     210580.
+       86.21 real        75.40 user        10.44 sys
+           771768320  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1673808  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  13  voluntary context switches
+               14461  involuntary context switches
+       1569348640704  instructions retired
+        319633238385  cycles elapsed
+           758006816  peak memory footprint
+sampled_tree_peak_kib=754720 exit=0
+# base-n1.log.time
+label=landing-base-n1 estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/base-il /Users/horay/ptmp/GRASS.wt/il_taylor_cert/records/qnm/il_math_study_evidence/n1_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228274495.
+Pageouts:                                     127120.
+Swapins:                                       42123.
+Swapouts:                                     210580.
+       43.57 real        38.14 user         5.25 sys
+           769294336  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              812456  page reclaims
+                  35  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+                2391  involuntary context switches
+        790839048754  instructions retired
+        160445798068  cycles elapsed
+           740525112  peak memory footprint
+sampled_tree_peak_kib=751904 exit=0
+# base-reference-link.log.time
+label=landing-base-reference-link estimated_peak_GiB=0.4 loaded_host=yes
+command=/bin/zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/link.zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/base/build /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/reference.f90 /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/base-reference
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228839402.
+Pageouts:                                     128777.
+Swapins:                                       42147.
+Swapouts:                                     210580.
+        1.30 real         1.18 user         0.09 sys
+           109445120  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               20940  page reclaims
+                 423  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  43  voluntary context switches
+                1207  involuntary context switches
+            22493296  instructions retired
+            10400460  cycles elapsed
+             1786216  peak memory footprint
+sampled_tree_peak_kib=110160 exit=0
+# base-sly.log.time
+label=landing-base-sly estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/base-il /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/sly_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228455736.
+Pageouts:                                     127129.
+Swapins:                                       42127.
+Swapouts:                                     210580.
+       40.78 real        35.86 user         4.87 sys
+           771309568  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              697423  page reclaims
+                  80  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                3469  involuntary context switches
+        740972100204  instructions retired
+        152950157960  cycles elapsed
+           742966304  peak memory footprint
+sampled_tree_peak_kib=753216 exit=0
+# candidate-build.log.time
+label=landing-candidate-build estimated_peak_GiB=1.2 loaded_host=yes
+command=/bin/zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/build.zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert test_qnm_tensor_grid test_qnm_block_sweep test_qnm_sampled_roots test_qnm_band_survey test_potential_qnm test_displacement_qnm test_m0_rotating_qnm test_dirac_qnm test_m0_rotating test_quasiradial_block test_nonradial_block test_gr_uniform neutral_polytrope_table
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228251810.
+Pageouts:                                     127120.
+Swapins:                                       42123.
+Swapouts:                                     210580.
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+       38.37 real        39.38 user         7.50 sys
+           536707072  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              818285  page reclaims
+               10679  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 433  signals received
+                1466  voluntary context switches
+               20836  involuntary context switches
+            25021755  instructions retired
+            11289230  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=603328 exit=0
+# candidate-ctest.log.time
+label=landing-candidate-ctest estimated_peak_GiB=2.4 loaded_host=yes
+command=ctest --test-dir /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/run-candidate/ctest -j 1 -V -FA \^NeutralEOS\$ -R \^\(test_potential_qnm\(_survey\|_survey_rational\|_rotating\)\?\|test_qnm_sampled_roots\|test_qnm_band_survey\|test_displacement_survey_loewner\|test_displacement_qnm\|test_m0_rotating_qnm\|test_dirac_qnm\(_loose\|_unstable\|_spectrum\)\?\|test_quasiradial_block\(_rotating\)\?\|test_nonradial_block\(_rotating\|_off\)\?\|test_gr_uniform\|test_m0_rotating\|test_qnm_tensor_grid\|test_qnm_block_sweep\)\$
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228703475.
+Pageouts:                                     128738.
+Swapins:                                       42143.
+Swapouts:                                     210580.
+      415.85 real       374.10 user        37.42 sys
+          1388363776  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             3387706  page reclaims
+                 647  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  24  signals received
+                 691  voluntary context switches
+               71535  involuntary context switches
+           232773515  instructions retired
+           165349956  cycles elapsed
+             4161992  peak memory footprint
+sampled_tree_peak_kib=1365136 exit=0
+# candidate-disp-link.log.time
+label=landing-candidate-disp-link estimated_peak_GiB=0.4 loaded_host=yes
+command=/bin/zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/link.zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/build /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/final-disp.f90 /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/candidate-disp
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228274173.
+Pageouts:                                     127120.
+Swapins:                                       42123.
+Swapouts:                                     210580.
+        0.35 real         0.36 user         0.06 sys
+            73056256  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               18162  page reclaims
+                 267  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  13  voluntary context switches
+                 560  involuntary context switches
+            20964012  instructions retired
+             9122011  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=2848 exit=0
+# candidate-disp.log.time
+label=landing-candidate-disp estimated_peak_GiB=2.4 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/candidate-disp /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/disp_axis080.nml
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228559911.
+Pageouts:                                     127300.
+Swapins:                                       42135.
+Swapouts:                                     210580.
+      124.92 real        97.83 user        23.02 sys
+          1731280896  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2210519  page reclaims
+                   8  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+               82919  involuntary context switches
+       1506955237480  instructions retired
+        406540311944  cycles elapsed
+          1348519664  peak memory footprint
+sampled_tree_peak_kib=1642880 exit=0
+# candidate-il-link.log.time
+label=landing-candidate-il-link estimated_peak_GiB=0.4 loaded_host=yes
+command=/bin/zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/link.zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/build /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/final-il.f90 /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/candidate-il
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228273588.
+Pageouts:                                     127120.
+Swapins:                                       42123.
+Swapouts:                                     210580.
+        1.15 real         1.12 user         0.09 sys
+           108429312  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               21047  page reclaims
+                 301  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  13  voluntary context switches
+                 849  involuntary context switches
+            21061495  instructions retired
+             9053936  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=9584 exit=0
+# candidate-mpa1.log.time
+label=landing-candidate-mpa1 estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/candidate-il /Users/horay/ptmp/GRASS.wt/il_taylor_cert/records/qnm/il_math_study_evidence/mpa1_axis088.nml survey
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228321265.
+Pageouts:                                     127121.
+Swapins:                                       42127.
+Swapouts:                                     210580.
+       77.65 real        67.92 user         9.48 sys
+           770375680  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1587848  page reclaims
+                  85  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  14  voluntary context switches
+               15904  involuntary context switches
+       1427852946661  instructions retired
+        287618294653  cycles elapsed
+           746341408  peak memory footprint
+sampled_tree_peak_kib=699344 exit=0
+# candidate-n1.log.time
+label=landing-candidate-n1 estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/candidate-il /Users/horay/ptmp/GRASS.wt/il_taylor_cert/records/qnm/il_math_study_evidence/n1_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228293067.
+Pageouts:                                     127121.
+Swapins:                                       42127.
+Swapouts:                                     210580.
+       31.54 real        27.93 user         3.50 sys
+           769146880  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              614975  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+                 645  involuntary context switches
+        582141686641  instructions retired
+        116796853979  cycles elapsed
+           740475936  peak memory footprint
+sampled_tree_peak_kib=698096 exit=0
+# candidate-reference-link.log.time
+label=landing-candidate-reference-link estimated_peak_GiB=0.4 loaded_host=yes
+command=/bin/zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/link.zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/build /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/reference.f90 /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/candidate-reference
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228840115.
+Pageouts:                                     128777.
+Swapins:                                       42147.
+Swapouts:                                     210580.
+        1.34 real         1.28 user         0.09 sys
+           107790336  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               20863  page reclaims
+                 421  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  42  voluntary context switches
+                 757  involuntary context switches
+            21217417  instructions retired
+            11134746  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=103888 exit=0
+# candidate-sly.log.time
+label=landing-candidate-sly estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/candidate-il /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/sly_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228460424.
+Pageouts:                                     127129.
+Swapins:                                       42127.
+Swapouts:                                     210580.
+       26.22 real        23.13 user         3.02 sys
+           771047424  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              500267  page reclaims
+                   9  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+                4466  involuntary context switches
+        488574260260  instructions retired
+         97788707578  cycles elapsed
+           743048224  peak memory footprint
+sampled_tree_peak_kib=750656 exit=0
+# displacement-reference-link.log.time
+label=landing-displacement-reference-link estimated_peak_GiB=0.4 loaded_host=yes
+command=/bin/zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/link.zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/base/build /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/displacement-reference.f90 /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/displacement-reference
+vm.swapusage: total = 3072.00M  used = 2453.81M  free = 618.19M  (encrypted)
+Pageins:                                   228937570.
+Pageouts:                                     128855.
+Swapins:                                       42151.
+Swapouts:                                     213752.
+        0.56 real         0.34 user         0.09 sys
+            73252864  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               16137  page reclaims
+                2298  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                 118  voluntary context switches
+                1501  involuntary context switches
+            21824592  instructions retired
+            11394933  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=2208 exit=0
+# displacement-reference.log.time
+label=landing-displacement-reference estimated_peak_GiB=2.4 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/displacement-reference /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/disp_axis080.nml /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/displacement-flagged.dat
+vm.swapusage: total = 3072.00M  used = 2453.81M  free = 618.19M  (encrypted)
+Pageins:                                   228940492.
+Pageouts:                                     128855.
+Swapins:                                       42151.
+Swapouts:                                     213752.
+       14.89 real        12.76 user         1.93 sys
+          1592573952  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              132065  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  17  voluntary context switches
+                2228  involuntary context switches
+        257157733334  instructions retired
+         54729139475  cycles elapsed
+          1206765200  peak memory footprint
+sampled_tree_peak_kib=1548032 exit=0
+# mpa1-drift-old.log.time
+label=landing-mpa1-drift-old estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/old-reference /Users/horay/ptmp/GRASS.wt/il_taylor_cert/records/qnm/il_math_study_evidence/mpa1_axis088.nml drift-old /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/mpa1-references-old.dat
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228852181.
+Pageouts:                                     128778.
+Swapins:                                       42147.
+Swapouts:                                     210580.
+       13.70 real        12.73 user         0.89 sys
+           786939904  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              319276  page reclaims
+                  79  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  55  voluntary context switches
+                1700  involuntary context switches
+        268091945146  instructions retired
+         51807509724  cycles elapsed
+           769147984  peak memory footprint
+sampled_tree_peak_kib=756880 exit=0
+# mpa1-reference.log.time
+label=landing-mpa1-reference estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/base-reference /Users/horay/ptmp/GRASS.wt/il_taylor_cert/records/qnm/il_math_study_evidence/mpa1_axis088.nml reference /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/mpa1-references.dat
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228854302.
+Pageouts:                                     128778.
+Swapins:                                       42147.
+Swapouts:                                     210580.
+       49.57 real        42.90 user         6.05 sys
+           643170304  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              872393  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  35  voluntary context switches
+               10501  involuntary context switches
+        901201040556  instructions retired
+        182157212773  cycles elapsed
+           688096240  peak memory footprint
+sampled_tree_peak_kib=628272 exit=0
+# mpa1-remainder.log.time
+label=landing-mpa1-remainder estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/candidate-reference /Users/horay/ptmp/GRASS.wt/il_taylor_cert/records/qnm/il_math_study_evidence/mpa1_axis088.nml remainder /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/mpa1-remainder.dat
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228859935.
+Pageouts:                                     128778.
+Swapins:                                       42147.
+Swapouts:                                     210580.
+       13.35 real        11.82 user         1.09 sys
+           753254400  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              177499  page reclaims
+                   8  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  30  voluntary context switches
+                2961  involuntary context switches
+        233392393051  instructions retired
+         47940374652  cycles elapsed
+           754041888  peak memory footprint
+sampled_tree_peak_kib=679824 exit=0
+# n1-drift-old.log.time
+label=landing-n1-drift-old estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/old-reference /Users/horay/ptmp/GRASS.wt/il_taylor_cert/records/qnm/il_math_study_evidence/n1_sphere.nml drift-old /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/n1-references-old.dat
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228844106.
+Pageouts:                                     128777.
+Swapins:                                       42147.
+Swapouts:                                     210580.
+       17.99 real        16.14 user         1.55 sys
+           723632128  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              540396  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                4029  involuntary context switches
+        349701855200  instructions retired
+         66385220339  cycles elapsed
+           772719696  peak memory footprint
+sampled_tree_peak_kib=693968 exit=0
+# n1-reference.log.time
+label=landing-n1-reference estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/base-reference /Users/horay/ptmp/GRASS.wt/il_taylor_cert/records/qnm/il_math_study_evidence/n1_sphere.nml reference /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/n1-references.dat
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228847835.
+Pageouts:                                     128777.
+Swapins:                                       42147.
+Swapouts:                                     210580.
+       19.74 real        17.39 user         2.09 sys
+           693960704  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              344800  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+                3287  involuntary context switches
+        370415256869  instructions retired
+         72668876893  cycles elapsed
+           675120112  peak memory footprint
+sampled_tree_peak_kib=629296 exit=0
+# old-reference-link.log.time
+label=landing-old-reference-link estimated_peak_GiB=0.4 loaded_host=yes
+command=/bin/zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/link.zsh /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/base_src/build /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/reference.f90 /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/old-reference
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228830927.
+Pageouts:                                     128777.
+Swapins:                                       42147.
+Swapouts:                                     210580.
+        1.69 real         1.20 user         0.25 sys
+           107724800  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               16805  page reclaims
+                4340  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                 906  voluntary context switches
+                1864  involuntary context switches
+            22241537  instructions retired
+            11700428  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=97056 exit=0
+# sly-drift-old.log.time
+label=landing-sly-drift-old estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/old-reference /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/sly_sphere.nml drift-old /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/sly-references-old.dat
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228866396.
+Pageouts:                                     128778.
+Swapins:                                       42147.
+Swapouts:                                     210580.
+       13.06 real        11.81 user         1.10 sys
+           724320256  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              367377  page reclaims
+                  72  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   8  voluntary context switches
+                3612  involuntary context switches
+        256037098185  instructions retired
+         48883888664  cycles elapsed
+           774652984  peak memory footprint
+sampled_tree_peak_kib=653408 exit=0
+# sly-reference.log.time
+label=landing-sly-reference estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/base-reference /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/sly_sphere.nml reference /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/sly-references.dat
+vm.swapusage: total = 3072.00M  used = 2404.25M  free = 667.75M  (encrypted)
+Pageins:                                   228902877.
+Pageouts:                                     128834.
+Swapins:                                       42147.
+Swapouts:                                     210580.
+       18.60 real        15.87 user         2.23 sys
+           639025152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              311663  page reclaims
+                  73  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+                6697  involuntary context switches
+        336190638077  instructions retired
+         67442269180  cycles elapsed
+           685065200  peak memory footprint
+sampled_tree_peak_kib=623136 exit=0
+# sly-remainder.log.time
+label=landing-sly-remainder estimated_peak_GiB=1.3 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/candidate-reference /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/driver/sly_sphere.nml remainder /Users/horay/ptmp/GRASS.wt/il_taylor_cert/scratch/landing/drivers/sly-remainder.dat
+vm.swapusage: total = 3072.00M  used = 2453.81M  free = 618.19M  (encrypted)
+Pageins:                                   228930762.
+Pageouts:                                     128855.
+Swapins:                                       42151.
+Swapouts:                                     213752.
+       10.36 real         9.38 user         0.87 sys
+           762675200  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              160297  page reclaims
+                  70  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  14  voluntary context switches
+                2149  involuntary context switches
+        196963404925  instructions retired
+         38925580902  cycles elapsed
+           742720544  peak memory footprint
+sampled_tree_peak_kib=637680 exit=0

@@ -1,0 +1,983 @@
+# base-n1.log
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   41    8   8   1  mode survey
+PQNM_BACKGROUND M, areal R (code):   6.535879271532E-02  3.260269759993E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:  -1.4856E-05 -2.0924E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   2.3958E-05
+PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin    2   3.000000000000000E-01   1.150000000000000E+01    0   11    0    0   4.44221E-02
+PQNM_SURVEY_TRIAL selected orders, Gram condition, setups    8   1   1.23330E+01   1
+PQNM_SURVEY_SETUP wall s     4.237236
+PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU      9    18     0    27     0
+PQNM_SURVEY_WALL s    43.229978
+PQNM_SURVEY_FALLBACK
+PQNM_SURVEY_LOEWNER    6.7899689000171E+13   3.2987675413036E-12   9.5876902818734E-07
+PQNM_SURVEY_ROOT    2   1.661526191149367E+00   8.192954215033014E-04   0   0   1.32787E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   2.486049357890569E+00   8.853010950628022E-08   0   0   2.44665E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   3.573282152858598E+00   2.208342770194264E-04   1   1   5.77444E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   4.857381266930020E+00   3.591841175872722E-07   1   1   1.17111E-12   1.00000E-10
+PQNM_SURVEY_ROOT    2   5.379585108966768E+00   3.735527749582300E-06   2   2   2.16230E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   6.788942892836993E+00   5.119546213749281E-08   2   2   2.95336E-16   1.00000E-10
+PQNM_SURVEY_ROOT    2   7.128528919532448E+00   5.398429519468825E-08   3   3   1.82449E-12   1.00000E-10
+PQNM_SURVEY_ROOT    2   8.583819404825567E+00  -3.351478727043955E-08   3   3   5.65046E-16   1.00000E-10
+PQNM_SURVEY_ROOT    2   8.839269569536128E+00  -3.634841713748219E-08   4   4   3.81528E-16   1.00000E-10
+PQNM_SURVEY_ROOT    2   1.031861888518288E+01  -7.036812796182919E-08   4   4   5.85664E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   1.052680769858894E+01  -3.011717367544403E-07   5   5   9.29533E-12   1.00000E-10
+  potential_qnm: 1 passed, 0 failed
+# candidate-n1.log
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   41    8   8   1  mode survey
+PQNM_BACKGROUND M, areal R (code):   6.535879271532E-02  3.260269759993E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:  -1.4856E-05 -2.0924E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   2.3958E-05
+PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin    2   3.000000000000000E-01   1.150000000000000E+01    0   11    0    0   4.44221E-02
+PQNM_SURVEY_TRIAL selected orders, Gram condition, setups    8   1   1.23330E+01   1
+PQNM_SURVEY_SETUP wall s     4.187659
+PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU      9    11     0    20     0
+PQNM_SURVEY_WALL s    31.255701
+TAYLOR_COUNT      2     0
+TAYLOR     2    0   6.78894289222572311E+00   3.97489880840124966E-08  -6.11271881872013019E-10  -1.14464732176790225E-08   6.78894289222572311E+00
+TAYLOR     2    0   5.37958510846797111E+00   3.73993294189453194E-06  -4.98805565626571168E-10   4.40518474373906389E-09   5.37958510846927140E+00
+TAYLOR     2    0   8.58381940359331708E+00  -3.39243832983730330E-08  -1.23224408434568688E-09  -4.09595534680546286E-10   8.58381940359331708E+00
+TAYLOR     2    0   8.83926956788168283E+00  -3.64262309597893895E-08  -1.65444109388108079E-09  -7.78148983615966257E-11   8.83926956788168283E+00
+TAYLOR     2    0   3.57328215238821745E+00   2.20834122082189701E-04  -4.70401257499932085E-10  -1.54937524327118269E-10   3.57328215921215531E+00
+TAYLOR     2    0   2.48604935063781696E+00   7.74422986449293858E-08  -7.25275774844154808E-09  -1.10878087850916395E-08   2.48604935063781829E+00
+TAYLOR     2    0   1.66152619362036824E+00   8.19280965231432789E-04   2.47100333831650737E-09  -1.44562705860534693E-08   1.66152639560973858E+00
+TAYLOR     2    0   6.78894289222572311E+00   3.97489880840124966E-08  -6.11271734530598551E-10  -1.14464735099988773E-08   6.78894289222572311E+00
+TAYLOR     2    0   5.37958510846797111E+00   3.73993294189453194E-06  -4.98805643899920400E-10   4.40518467656240037E-09   5.37958510846927140E+00
+TAYLOR     2    0   8.58381940359331708E+00  -3.39243832983730330E-08  -1.23224409043318156E-09  -4.09595534571009633E-10   8.58381940359331708E+00
+TAYLOR     2    0   8.83926956788168283E+00  -3.64262309597893895E-08  -1.65444109616595651E-09  -7.78148929982435090E-11   8.83926956788168283E+00
+TAYLOR     2    0   3.57328215238821745E+00   2.20834122082189701E-04  -4.70401254446749404E-10  -1.54937520798290787E-10   3.57328215921215531E+00
+TAYLOR     2    0   2.48604935063781696E+00   7.74422986449293858E-08  -7.25275766771217957E-09  -1.10878092996547946E-08   2.48604935063781829E+00
+TAYLOR     2    0   1.66152619362036824E+00   8.19280965231432789E-04   2.47100220395109119E-09  -1.44562712629137569E-08   1.66152639560973858E+00
+PQNM_SURVEY_FALLBACK
+PQNM_SURVEY_LOEWNER    1.0147927917698E+14   2.1699427213300E-13   9.5876897566002E-07
+PQNM_SURVEY_ROOT    2   1.661526191149357E+00   8.192954215026414E-04   0   0   4.90386E-15   1.00000E-10
+CERTIFICATE     2    1    0    1 T   1.66152619362036824E+00   8.19280965231432789E-04   3.07460712788719503E-01   5.81896545330436185E-07   8.82678478978876085E-09
+SHIFT_HZ     2    1 df =  -3.559472408E-04 Hz   dIm =   5.095772538E-06 Hz
+PQNM_SURVEY_ROOT    2   2.486049357890584E+00   8.853010748355845E-08   0   0   3.65613E-15   1.00000E-10
+CERTIFICATE     2    2    0    1 T   2.48604935063781696E+00   7.74422986449293858E-08   2.05488314131969274E-01   5.73557827657531680E-07   5.32943214304372593E-09
+SHIFT_HZ     2    2 df =  -4.430926209E-06 Hz   dIm =   1.603485405E-10 Hz
+PQNM_SURVEY_ROOT    2   3.573282152858609E+00   2.208342770193848E-04   1   1   2.78726E-15   1.00000E-10
+CERTIFICATE     2    3    0    1 T   3.57328215238821745E+00   2.20834122082189701E-04   1.42964945713684261E-01   4.88902836298225591E-07   1.38598329603686857E-10
+SHIFT_HZ     2    3 df =  -3.041012086E-03 Hz   dIm =   1.573547900E-05 Hz
+PQNM_SURVEY_ROOT    2   4.857381266930021E+00   3.591841164434766E-07   1   1   9.11043E-13   1.00000E-10
+CERTIFICATE     2    4    0    1 F   4.85738126693409633E+00   3.59182390688752723E-07   1.05170679804157924E-01   3.59495841164038105E-07   9.11052724388236927E-13
+SHIFT_HZ     2    4 df =  -1.401109591E-04 Hz   dIm =   1.223737773E-09 Hz
+PQNM_SURVEY_ROOT    2   5.379585108966782E+00   3.735527760653385E-06   2   2   1.12127E-15   1.00000E-10
+CERTIFICATE     2    5    0    1 T   5.37958510846797111E+00   3.73993294189453194E-06   9.49616149965146067E-02   3.06134478800262376E-07   8.24102985673410154E-10
+SHIFT_HZ     2    5 df =  -5.132914200E-03 Hz   dIm =  -9.494588086E-05 Hz
+PQNM_SURVEY_ROOT    2   6.788942892836996E+00   5.119546154294941E-08   2   2   9.22493E-17   1.00000E-10
+CERTIFICATE     2    6    0    1 T   6.78894289222572311E+00   3.97489880840124966E-08   7.52479580431352074E-02   2.97046774889137976E-07   1.68844897280355463E-09
+SHIFT_HZ     2    6 df =   1.286120310E-03 Hz   dIm =  -1.160067003E-08 Hz
+PQNM_SURVEY_ROOT    2   7.128528919532451E+00   5.398429121224965E-08   3   3   7.79800E-13   1.00000E-10
+CERTIFICATE     2    7    0    1 F   7.12852891953139878E+00   5.39897494204893616E-08   7.16633257265404666E-02   3.19052027082247252E-07   7.79790150765338298E-13
+SHIFT_HZ     2    7 df =   2.816265662E-01 Hz   dIm =  -6.330454585E-04 Hz
+PQNM_SURVEY_ROOT    2   8.583819404825562E+00  -3.351478818840975E-08   3   3   8.66965E-17   1.00000E-10
+CERTIFICATE     2    8    0    1 T   8.58381940359331708E+00  -3.39243832983730330E-08   5.95136111201956253E-02   3.32961036172133967E-07   1.51277135449682239E-10
+SHIFT_HZ     2    8 df =   1.498650128E-01 Hz   dIm =  -1.135810638E-06 Hz
+PQNM_SURVEY_ROOT    2   8.839269569536123E+00  -3.634841511511000E-08   4   4   1.66021E-16   1.00000E-10
+CERTIFICATE     2    9    0    1 T   8.83926956788168283E+00  -3.64262309597893895E-08   5.77936995798474865E-02   3.44570668477879428E-07   1.87376245624083914E-10
+SHIFT_HZ     2    9 df =   4.908292813E+00 Hz   dIm =  -1.662364182E-03 Hz
+PQNM_SURVEY_ROOT    2   1.031861888518288E+01  -7.036812832912859E-08   4   4   7.91462E-16   1.00000E-10
+CERTIFICATE     2   10    0    1 F   1.03186188851828700E+01  -7.03681273966204736E-08   4.95079909041905297E-02   4.86299751903403682E-07   8.65484290998528627E-16
+SHIFT_HZ     2   10 df =   3.092825729E+00 Hz   dIm =  -3.122286772E-05 Hz
+PQNM_SURVEY_ROOT    2   1.052680769858894E+01  -3.011717367544403E-07   5   5   9.29533E-12   1.00000E-10
+CERTIFICATE     2   11    0    1 F   1.05268076986461416E+01  -3.01092346802675570E-07   4.85288707209065098E-02   5.04002793512145799E-07   9.29533276143738605E-12
+SHIFT_HZ     2   11 df =   5.076337278E+01 Hz   dIm =  -2.717836980E-03 Hz
+  potential_qnm: 1 passed, 0 failed
+# base-mpa1.log
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+
+ # EOS: MPA1_SR
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       15.15000       11.97676        2.00289        0.05581
+    |         2       15.28484       12.05254        2.00416        0.06074
+    |         3        8.84564       12.05254        2.00416        0.06074
+Error:    1.620949E-01     Iterations:     8     Elapsed Time [s]:    0.033
+Error:    1.303745E-02     Iterations:    17     Elapsed Time [s]:    0.029
+Error:    3.117843E-04     Iterations:    12     Elapsed Time [s]:    0.023
+Error:    4.861270E-06     Iterations:    12     Elapsed Time [s]:    0.023
+
+ Off-loading data ...   took     0.060902 [s]
+
+converged rho0, ee:   4.675244808E+38   8.662242905E-01
+  ====================================
+               Converged
+     Central rho =   7.830701240E+14  g/cm^3   5.815012561E-04
+  Central energy =   8.662242905E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.033878131  Hz
+        ADM Mass =       1.763096273 M_o
+   Baryonic Mass =       2.000009280 M_o ( binding =  -2.369130072E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721872858
+             T/W =       0.000000000
+         Coord R =       9.230816858  km
+         Areal R =      12.017528914  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =   5.447159709E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =   3.117791512E-06
+    GH M2 spread =   1.149887847E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.559313467E-08
+     GH asym M/M =   9.999227976E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.500022571E-01
+       GH B2/M^4 =  -2.837643215E-17
+     GH nu20/M^3 =  -4.832428379E-15
+     GH nu40/M^5 =  -2.681227720E-10
+  GH omega30/M^4 =   0.000000000E+00
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.846357467E-01   r_e   2.515446794E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   1.000000  relative Mb error   4.5547E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   41    8   8   1  mode survey
+PQNM_BACKGROUND M, areal R (code):   7.094471370148E-02  3.274840591424E-01  r_e   2.5154E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662242905342641E+14   2.000009109318731E+00   1.763096137093640E+00   1.201752858120732E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846357467466173E-01   1.848033914645860E+03
+Error:    2.031623E-02     Iterations:    27     Elapsed Time [s]:    0.055
+Error:    2.266965E-04     Iterations:    12     Elapsed Time [s]:    0.025
+Error:    5.652906E-06     Iterations:    11     Elapsed Time [s]:    0.024
+
+ Off-loading data ...   took     0.071544 [s]
+
+converged rho0, ee:   4.611820811E+38   8.521586576E-01
+  ====================================
+               Converged
+     Central rho =   7.724470575E+14  g/cm^3   5.736126566E-04
+  Central energy =   8.521586576E+14    g/cm^3
+     Axial ratio =   9.600000000E-01
+   Central Omega =     417.673645349  Hz
+   Equator Omega =     417.673645349  Hz
+    Kepler Omega =    1786.621092684  Hz
+        ADM Mass =       1.767429523 M_o
+   Baryonic Mass =       1.999989225 M_o ( binding =  -2.325597013E-01 )
+   Ang. Momentum =       0.668512380   ( chi = 0.2140 )
+     Slow rot. I =       9.188554716
+             T/W =       0.012534445
+         Coord R =       9.405559122  km
+         Areal R =      12.217411677  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -1.692739313E-01
+       GH S3/M^4 =  -6.768555109E-02
+       GH M4/M^5 =   6.302141966E-02
+    GH M2 spread =   5.695025473E-06
+    GH S3 spread =   4.548334187E-06
+    GH M4 spread =   4.242671583E-06
+     GH asym M/M =   9.999994897E-01
+   GH asym J/M^2 =   2.140185329E-01
+       GH B0/M^2 =  -2.445696811E-01
+       GH B2/M^4 =   2.034390280E-02
+     GH nu20/M^3 =   1.620338499E-01
+     GH nu40/M^5 =  -5.908116222E-02
+  GH omega30/M^4 =  -4.326428586E-02
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.767837388E-01   r_e   2.563064992E-01   Fmax   0.000000000E+00   Omega_e   8.233431106E-02
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.960000  relative Mb error  -5.2809E-06  bar   1.0000E-05  pass  1
+Error:    2.208184E-02     Iterations:    25     Elapsed Time [s]:    0.052
+Error:    3.560905E-04     Iterations:    12     Elapsed Time [s]:    0.025
+Error:    3.844324E-06     Iterations:    12     Elapsed Time [s]:    0.026
+
+ Off-loading data ...   took     0.072919 [s]
+
+converged rho0, ee:   4.545262025E+38   8.375155734E-01
+  ====================================
+               Converged
+     Central rho =   7.612989359E+14  g/cm^3   5.653341558E-04
+  Central energy =   8.375155734E+14    g/cm^3
+     Axial ratio =   9.200000000E-01
+   Central Omega =     583.422346058  Hz
+   Equator Omega =     583.422346058  Hz
+    Kepler Omega =    1745.471596215  Hz
+        ADM Mass =       1.772004799 M_o
+   Baryonic Mass =       1.999992710 M_o ( binding =  -2.279879106E-01 )
+   Ang. Momentum =       0.962995295   ( chi = 0.3067 )
+     Slow rot. I =       9.707954100
+             T/W =       0.025417896
+         Coord R =       9.597756966  km
+         Areal R =      12.434935306  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -3.443700980E-01
+       GH S3/M^4 =  -1.977131521E-01
+       GH M4/M^5 =   2.633998474E-01
+    GH M2 spread =   1.024691287E-05
+    GH S3 spread =   1.239894931E-05
+    GH M4 spread =   1.455595770E-05
+     GH asym M/M =   1.000000980E+00
+   GH asym J/M^2 =   3.067063867E-01
+       GH B0/M^2 =  -2.388830968E-01
+       GH B2/M^4 =   4.030239387E-02
+     GH nu20/M^3 =   3.295468923E-01
+     GH nu40/M^5 =  -2.469556506E-01
+  GH omega30/M^4 =  -1.263531272E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.686180710E-01   r_e   2.615439929E-01   Fmax   0.000000000E+00   Omega_e   1.173578037E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.920000  relative Mb error  -3.5717E-06  bar   1.0000E-05  pass  1
+Error:    2.400308E-02     Iterations:    25     Elapsed Time [s]:    0.054
+Error:    2.974606E-04     Iterations:    13     Elapsed Time [s]:    0.027
+Error:    8.548928E-08     Iterations:    11     Elapsed Time [s]:    0.026
+
+ Off-loading data ...   took     0.070882 [s]
+
+converged rho0, ee:   4.475552104E+38   8.223062478E-01
+  ====================================
+               Converged
+     Central rho =   7.496230219E+14  g/cm^3   5.566637207E-04
+  Central energy =   8.223062478E+14    g/cm^3
+     Axial ratio =   8.800000000E-01
+   Central Omega =     704.726258360  Hz
+   Equator Omega =     704.726258360  Hz
+    Kepler Omega =    1705.365378578  Hz
+        ADM Mass =       1.776774770 M_o
+   Baryonic Mass =       2.000000685 M_o ( binding =  -2.232259144E-01 )
+   Ang. Momentum =       1.201700066   ( chi = 0.3807 )
+     Slow rot. I =      10.289761656
+             T/W =       0.038641659
+         Coord R =       9.809771275  km
+         Areal R =      12.672515372  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -5.261049038E-01
+       GH S3/M^4 =  -3.756587112E-01
+       GH M4/M^5 =   6.154914191E-01
+    GH M2 spread =   1.478821658E-05
+    GH S3 spread =   2.268208923E-05
+    GH M4 spread =   3.118749133E-05
+     GH asym M/M =   1.000003502E+00
+   GH asym J/M^2 =   3.806813781E-01
+       GH B0/M^2 =  -2.329448980E-01
+       GH B2/M^4 =   5.985598659E-02
+     GH nu20/M^3 =   5.033623536E-01
+     GH nu40/M^5 =  -5.768987853E-01
+  GH omega30/M^4 =  -2.400499788E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.601525293E-01   r_e   2.673214958E-01   Fmax   0.000000000E+00   Omega_e   1.448900294E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.880000  relative Mb error   4.3418E-07  bar   1.0000E-05  pass  1
+PQNM_EQUILIBRIUM axis   0.8800  Omega_e   5.42006630E-01  Omega_e/Omega_K   4.1324E-01  T/|W|   3.8642E-02  M, areal R (code)   7.149513014E-02  3.453328083E-01  r_e   2.673215E-01
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223062477768216E+14   2.000000868359883E+00   1.776774916557096E+00   1.267251573770800E+01   7.047262268375891E+02   4.132406172556264E-01   3.864165567767317E-02   2.601525292892009E-01   1.705365342636812E+03
+PQNM_SURVEY_HULL status, poles, clearance edges    0  -1.940052171386054E+00  -2.279743468899041E-01  -1.954959355302448E+00  -2.130671629735105E-01
+PQNM_SURVEY_POLE_REFUSAL status, LU     6    0
+PQNM_SURVEY_REFLECTION status, calls, LU, pencil and Gram gaps, setup wall     1    0    0   1.797693134862316+308   1.797693134862316+308   0.000000000000000E+00
+PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin    2   3.000000000000000E-01   1.150000000000000E+01    0   10    0    0   4.63075E-02
+PQNM_SURVEY_TRIAL selected orders, Gram condition, setups    8   1   8.83656E+02   1
+PQNM_SURVEY_SETUP wall s     4.873236
+PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU     17    10     0    27     0
+PQNM_SURVEY_WALL s    45.173702
+PQNM_SURVEY_FALLBACK
+PQNM_SURVEY_LOEWNER    1.9270661796272E+12   3.2226669059209E-10   2.5767903984751E-08
+PQNM_SURVEY_ROOT    2   5.271692979515481E-01   4.420376165541863E-06   0   0   1.73216E-11   1.00000E-10
+PQNM_SURVEY_ROOT    2   1.283283800128998E+00   1.063991394189471E-07   0   1   6.36270E-15   1.00000E-10
+PQNM_SURVEY_ROOT    2   3.694462963312114E+00   4.628090657139981E-06   1   1   9.64747E-12   1.00000E-10
+PQNM_SURVEY_ROOT    2   4.301501130754331E+00   3.189018140806333E-06   0   2   2.82292E-12   1.00000E-10
+PQNM_SURVEY_ROOT    2   5.941891056698294E+00   7.806716149472641E-06   1   1   1.18435E-13   1.00000E-10
+PQNM_SURVEY_ROOT    2   6.260645507388298E+00   1.403511431213774E-06   2   2   6.16029E-11   1.00000E-10
+PQNM_SURVEY_ROOT    2   7.787224177642152E+00  -1.033428759662998E-06   1   4   7.78480E-12   1.00000E-10
+PQNM_SURVEY_ROOT    2   8.195180112910359E+00   1.222265187171828E-05   2   3   1.22984E-13   1.00000E-10
+PQNM_SURVEY_ROOT    2   9.855462425290790E+00  -3.572889081404860E-06   2   5   1.82086E-14   1.00000E-10
+PQNM_SURVEY_ROOT    2   1.011514723551766E+01  -6.509032373594000E-06   3   4   8.24258E-15   1.00000E-10
+PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin   -2   1.954959355302448E+00   1.150000000000000E+01    0    8    0    0   5.59461E-02
+PQNM_SURVEY_TRIAL selected orders, Gram condition, setups    8   1   8.83656E+02   0
+PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU      9    16     0    25     0
+PQNM_SURVEY_WALL s    39.489712
+PQNM_SURVEY_FALLBACK
+PQNM_SURVEY_LOEWNER    7.5633626144078E+13   7.0657067354681E-13   4.6144247780080E-07
+PQNM_SURVEY_ROOT   -2   1.964227169741831E+00   5.401207420721354E-03   0   0   2.39151E-11   1.00000E-10
+PQNM_SURVEY_ROOT   -2   3.126008884410128E+00   7.243233898031144E-06   0   1   1.87373E-15   1.00000E-10
+PQNM_SURVEY_ROOT   -2   5.571562858000699E+00   8.246845313320785E-05   1   1   3.05651E-15   1.00000E-10
+PQNM_SURVEY_ROOT   -2   6.348908359429110E+00   5.450775681508318E-06   0   2   3.70077E-16   1.00000E-10
+PQNM_SURVEY_ROOT   -2   7.901124072554699E+00   8.750048086059886E-06   1   2   1.27489E-14   1.00000E-10
+PQNM_SURVEY_ROOT   -2   8.227883320328388E+00   8.975979418818972E-06   2   2   2.77729E-15   1.00000E-10
+PQNM_SURVEY_ROOT   -2   9.776764329242315E+00   2.216155645234034E-05   1   4   1.10403E-15   1.00000E-10
+PQNM_SURVEY_ROOT   -2   1.014614041920202E+01   4.291913183161535E-05   2   3   3.18823E-15   1.00000E-10
+  potential_qnm: 3 passed, 0 failed
+# candidate-mpa1.log
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+
+ # EOS: MPA1_SR
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       15.15000       11.97676        2.00289        0.05581
+    |         2       15.28484       12.05254        2.00416        0.06074
+    |         3        8.84564       12.05254        2.00416        0.06074
+Error:    1.620949E-01     Iterations:     8     Elapsed Time [s]:    0.038
+Error:    1.303745E-02     Iterations:    17     Elapsed Time [s]:    0.029
+Error:    3.117843E-04     Iterations:    12     Elapsed Time [s]:    0.025
+Error:    4.861270E-06     Iterations:    12     Elapsed Time [s]:    0.025
+
+ Off-loading data ...   took     0.063057 [s]
+
+converged rho0, ee:   4.675244808E+38   8.662242905E-01
+  ====================================
+               Converged
+     Central rho =   7.830701240E+14  g/cm^3   5.815012561E-04
+  Central energy =   8.662242905E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.033878131  Hz
+        ADM Mass =       1.763096273 M_o
+   Baryonic Mass =       2.000009280 M_o ( binding =  -2.369130072E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721872858
+             T/W =       0.000000000
+         Coord R =       9.230816858  km
+         Areal R =      12.017528914  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =   5.447159709E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =   3.117791512E-06
+    GH M2 spread =   1.149887847E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.559313467E-08
+     GH asym M/M =   9.999227976E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.500022571E-01
+       GH B2/M^4 =  -2.837643215E-17
+     GH nu20/M^3 =  -4.832428379E-15
+     GH nu40/M^5 =  -2.681227720E-10
+  GH omega30/M^4 =   0.000000000E+00
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.846357467E-01   r_e   2.515446794E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   1.000000  relative Mb error   4.5547E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   41    8   8   1  mode survey
+PQNM_BACKGROUND M, areal R (code):   7.094471370148E-02  3.274840591424E-01  r_e   2.5154E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662242905342641E+14   2.000009109318731E+00   1.763096137093640E+00   1.201752858120732E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846357467466173E-01   1.848033914645860E+03
+Error:    2.031623E-02     Iterations:    27     Elapsed Time [s]:    0.054
+Error:    2.266965E-04     Iterations:    12     Elapsed Time [s]:    0.027
+Error:    5.652906E-06     Iterations:    11     Elapsed Time [s]:    0.026
+
+ Off-loading data ...   took     0.072401 [s]
+
+converged rho0, ee:   4.611820811E+38   8.521586576E-01
+  ====================================
+               Converged
+     Central rho =   7.724470575E+14  g/cm^3   5.736126566E-04
+  Central energy =   8.521586576E+14    g/cm^3
+     Axial ratio =   9.600000000E-01
+   Central Omega =     417.673645349  Hz
+   Equator Omega =     417.673645349  Hz
+    Kepler Omega =    1786.621092684  Hz
+        ADM Mass =       1.767429523 M_o
+   Baryonic Mass =       1.999989225 M_o ( binding =  -2.325597013E-01 )
+   Ang. Momentum =       0.668512380   ( chi = 0.2140 )
+     Slow rot. I =       9.188554716
+             T/W =       0.012534445
+         Coord R =       9.405559122  km
+         Areal R =      12.217411677  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -1.692739313E-01
+       GH S3/M^4 =  -6.768555109E-02
+       GH M4/M^5 =   6.302141966E-02
+    GH M2 spread =   5.695025473E-06
+    GH S3 spread =   4.548334187E-06
+    GH M4 spread =   4.242671583E-06
+     GH asym M/M =   9.999994897E-01
+   GH asym J/M^2 =   2.140185329E-01
+       GH B0/M^2 =  -2.445696811E-01
+       GH B2/M^4 =   2.034390280E-02
+     GH nu20/M^3 =   1.620338499E-01
+     GH nu40/M^5 =  -5.908116222E-02
+  GH omega30/M^4 =  -4.326428586E-02
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.767837388E-01   r_e   2.563064992E-01   Fmax   0.000000000E+00   Omega_e   8.233431106E-02
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.960000  relative Mb error  -5.2809E-06  bar   1.0000E-05  pass  1
+Error:    2.208184E-02     Iterations:    25     Elapsed Time [s]:    0.054
+Error:    3.560905E-04     Iterations:    12     Elapsed Time [s]:    0.027
+Error:    3.844324E-06     Iterations:    12     Elapsed Time [s]:    0.027
+
+ Off-loading data ...   took     0.070524 [s]
+
+converged rho0, ee:   4.545262025E+38   8.375155734E-01
+  ====================================
+               Converged
+     Central rho =   7.612989359E+14  g/cm^3   5.653341558E-04
+  Central energy =   8.375155734E+14    g/cm^3
+     Axial ratio =   9.200000000E-01
+   Central Omega =     583.422346058  Hz
+   Equator Omega =     583.422346058  Hz
+    Kepler Omega =    1745.471596215  Hz
+        ADM Mass =       1.772004799 M_o
+   Baryonic Mass =       1.999992710 M_o ( binding =  -2.279879106E-01 )
+   Ang. Momentum =       0.962995295   ( chi = 0.3067 )
+     Slow rot. I =       9.707954100
+             T/W =       0.025417896
+         Coord R =       9.597756966  km
+         Areal R =      12.434935306  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -3.443700980E-01
+       GH S3/M^4 =  -1.977131521E-01
+       GH M4/M^5 =   2.633998474E-01
+    GH M2 spread =   1.024691287E-05
+    GH S3 spread =   1.239894931E-05
+    GH M4 spread =   1.455595770E-05
+     GH asym M/M =   1.000000980E+00
+   GH asym J/M^2 =   3.067063867E-01
+       GH B0/M^2 =  -2.388830968E-01
+       GH B2/M^4 =   4.030239387E-02
+     GH nu20/M^3 =   3.295468923E-01
+     GH nu40/M^5 =  -2.469556506E-01
+  GH omega30/M^4 =  -1.263531272E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.686180710E-01   r_e   2.615439929E-01   Fmax   0.000000000E+00   Omega_e   1.173578037E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.920000  relative Mb error  -3.5717E-06  bar   1.0000E-05  pass  1
+Error:    2.400308E-02     Iterations:    25     Elapsed Time [s]:    0.054
+Error:    2.974606E-04     Iterations:    13     Elapsed Time [s]:    0.028
+Error:    8.548928E-08     Iterations:    11     Elapsed Time [s]:    0.027
+
+ Off-loading data ...   took     0.072291 [s]
+
+converged rho0, ee:   4.475552104E+38   8.223062478E-01
+  ====================================
+               Converged
+     Central rho =   7.496230219E+14  g/cm^3   5.566637207E-04
+  Central energy =   8.223062478E+14    g/cm^3
+     Axial ratio =   8.800000000E-01
+   Central Omega =     704.726258360  Hz
+   Equator Omega =     704.726258360  Hz
+    Kepler Omega =    1705.365378578  Hz
+        ADM Mass =       1.776774770 M_o
+   Baryonic Mass =       2.000000685 M_o ( binding =  -2.232259144E-01 )
+   Ang. Momentum =       1.201700066   ( chi = 0.3807 )
+     Slow rot. I =      10.289761656
+             T/W =       0.038641659
+         Coord R =       9.809771275  km
+         Areal R =      12.672515372  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -5.261049038E-01
+       GH S3/M^4 =  -3.756587112E-01
+       GH M4/M^5 =   6.154914191E-01
+    GH M2 spread =   1.478821658E-05
+    GH S3 spread =   2.268208923E-05
+    GH M4 spread =   3.118749133E-05
+     GH asym M/M =   1.000003502E+00
+   GH asym J/M^2 =   3.806813781E-01
+       GH B0/M^2 =  -2.329448980E-01
+       GH B2/M^4 =   5.985598659E-02
+     GH nu20/M^3 =   5.033623536E-01
+     GH nu40/M^5 =  -5.768987853E-01
+  GH omega30/M^4 =  -2.400499788E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.601525293E-01   r_e   2.673214958E-01   Fmax   0.000000000E+00   Omega_e   1.448900294E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.880000  relative Mb error   4.3418E-07  bar   1.0000E-05  pass  1
+PQNM_EQUILIBRIUM axis   0.8800  Omega_e   5.42006630E-01  Omega_e/Omega_K   4.1324E-01  T/|W|   3.8642E-02  M, areal R (code)   7.149513014E-02  3.453328083E-01  r_e   2.673215E-01
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223062477768216E+14   2.000000868359883E+00   1.776774916557096E+00   1.267251573770800E+01   7.047262268375891E+02   4.132406172556264E-01   3.864165567767317E-02   2.601525292892009E-01   1.705365342636812E+03
+PQNM_SURVEY_HULL status, poles, clearance edges    0  -1.940052171386054E+00  -2.279743468899041E-01  -1.954959355302448E+00  -2.130671629735105E-01
+PQNM_SURVEY_POLE_REFUSAL status, LU     6    0
+PQNM_SURVEY_REFLECTION status, calls, LU, pencil and Gram gaps, setup wall     1    0    0   1.797693134862316+308   1.797693134862316+308   0.000000000000000E+00
+PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin    2   3.000000000000000E-01   1.150000000000000E+01    0   10    0    0   4.63075E-02
+PQNM_SURVEY_TRIAL selected orders, Gram condition, setups    8   1   8.83656E+02   1
+PQNM_SURVEY_SETUP wall s     4.889445
+PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU     17    10     0    27     0
+PQNM_SURVEY_WALL s    45.621819
+TAYLOR_COUNT      2     0
+PQNM_SURVEY_FALLBACK
+PQNM_SURVEY_LOEWNER    1.9270661796272E+12   3.2226669059209E-10   2.5767903984751E-08
+PQNM_SURVEY_ROOT    2   5.271692979515481E-01   4.420376165541863E-06   0   0   1.73216E-11   1.00000E-10
+CERTIFICATE     2    1    0    1 F   5.27169297949370841E-01   4.42038503357679416E-06   3.61680920944665751E-01   8.01440665523232566E-07   1.73215734789554897E-11
+SHIFT_HZ     2    1 df =   6.923156477E-06 Hz   dIm =  -2.390928269E-08 Hz
+PQNM_SURVEY_ROOT    2   1.283283800128998E+00   1.063991394189471E-07   0   1   6.36270E-15   1.00000E-10
+CERTIFICATE     2    2    0    1 F   1.28328380012898990E+00   1.06399138989858925E-07   2.46160062075170966E-01   6.08085599377344189E-07   6.41077833919084636E-15
+SHIFT_HZ     2    2 df =  -1.136706511E-04 Hz   dIm =  -3.010166474E-08 Hz
+PQNM_SURVEY_ROOT    2   3.694462963312114E+00   4.628090657139981E-06   1   1   9.64747E-12   1.00000E-10
+CERTIFICATE     2    3    0    1 F   3.69446296328705648E+00   4.62806530947553197E-06   1.21949752166710904E-01   3.30805027079998604E-07   9.64748505289582613E-12
+SHIFT_HZ     2    3 df =   4.188134488E-02 Hz   dIm =  -2.502744576E-05 Hz
+PQNM_SURVEY_ROOT    2   4.301501130754331E+00   3.189018140806333E-06   0   2   2.82292E-12   1.00000E-10
+CERTIFICATE     2    4    0    1 F   4.30150113076430252E+00   3.18902507038496078E-06   1.08203961380557878E-01   2.51017016542910700E-07   2.82295842744972630E-12
+SHIFT_HZ     2    4 df =   2.210586644E+00 Hz   dIm =   2.051126781E-05 Hz
+PQNM_SURVEY_ROOT    2   5.941891056698294E+00   7.806716149472641E-06   1   1   1.18435E-13   1.00000E-10
+CERTIFICATE     2    5    0    1 F   5.94189105669885098E+00   7.80671571956020313E-06   8.29407809818372421E-02   3.56806960511899452E-07   1.18401022895658142E-13
+SHIFT_HZ     2    5 df =   3.878127683E+01 Hz   dIm =  -1.224029619E-02 Hz
+PQNM_SURVEY_ROOT    2   6.260645507388298E+00   1.403511431213774E-06   2   2   6.16029E-11   1.00000E-10
+CERTIFICATE     2    6    0    1 F   6.26064550709615641E+00   1.40376321998981930E-06   7.93411933224918153E-02   3.64189077860868987E-07   6.16028640497998770E-11
+SHIFT_HZ     2    6 df =   3.759439394E+01 Hz   dIm =  -8.522439954E-03 Hz
+PQNM_SURVEY_ROOT    2   7.787224177642152E+00  -1.033428759662998E-06   1   4   7.78480E-12   1.00000E-10
+CERTIFICATE     2    7    0    1 F   7.78722417769030706E+00  -1.03339193404841460E-06   6.56880164925296994E-02   4.14040769478490822E-07   7.78483169404493960E-12
+SHIFT_HZ     2    7 df =   3.181767460E+02 Hz   dIm =   2.416638940E-02 Hz
+PQNM_SURVEY_ROOT    2   8.195180112910359E+00   1.222265187171828E-05   2   3   1.22984E-13   1.00000E-10
+CERTIFICATE     2    8    0    1 F   8.19518011290935178E+00   1.22226519095059538E-05   6.28000697576204525E-02   4.54094472663189086E-07   1.22987282659129951E-13
+SHIFT_HZ     2    8 df =   1.829386758E+02 Hz   dIm =  -1.931878381E-02 Hz
+PQNM_SURVEY_ROOT    2   9.855462425290790E+00  -3.572889081404860E-06   2   5   1.82086E-14   1.00000E-10
+CERTIFICATE     2    9    0    1 F   9.85546242529096972E+00  -3.57288909406635631E-06   5.32689141481386755E-02   6.92098616626396395E-07   1.82496013640495673E-14
+SHIFT_HZ     2    9 df =   4.061216034E+02 Hz   dIm =  -6.161944537E-02 Hz
+PQNM_SURVEY_ROOT    2   1.011514723551766E+01  -6.509032373594000E-06   3   4   8.24258E-15   1.00000E-10
+CERTIFICATE     2   10    0    1 F   1.01151472355176644E+01  -6.50903229021945426E-06   5.20337208612659530E-02   7.01779245052883115E-07   8.24254395210082268E-15
+SHIFT_HZ     2   10 df =   7.539695107E+01 Hz   dIm =  -2.702772019E-03 Hz
+PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin   -2   1.954959355302448E+00   1.150000000000000E+01    0    8    0    0   5.59461E-02
+PQNM_SURVEY_TRIAL selected orders, Gram condition, setups    8   1   8.83656E+02   0
+PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU      9    11     5    20     5
+PQNM_SURVEY_WALL s    30.424369
+TAYLOR_COUNT     -2     0
+TAYLOR    -2    0   7.90112403485127590E+00   8.80532024223216808E-06  -3.77034304087806100E-08   5.52722566113073399E-08   5.96107186347172480E+00
+TAYLOR    -2    0   6.34890837362486948E+00   5.45975238554787127E-06   1.41957610430214619E-08   8.97670268298583888E-09   4.40885620224219554E+00
+TAYLOR    -2    0   8.22788332534629951E+00   8.98138208038781859E-06   5.01788885273259195E-09   5.40266041110988654E-09   6.28783115396665959E+00
+TAYLOR    -2    0   9.77676432599094092E+00   2.21493284252588320E-05  -3.25136923418288795E-09  -1.22280173113536719E-08   7.83671215463618775E+00
+TAYLOR    -2    0   3.12600888260118648E+00   7.24757063338752727E-06  -1.80894767860097645E-09   4.33673420178424747E-09   1.18595671123727819E+00
+TAYLOR    -2    0   7.90112403485127590E+00   8.80532024223216808E-06  -3.77034123546933352E-08   5.52722451261216397E-08   5.96107186347172480E+00
+TAYLOR    -2    0   6.34890837362486948E+00   5.45975238554787127E-06   1.41957619088373979E-08   8.97670628564637052E-09   4.40885620224219554E+00
+TAYLOR    -2    0   8.22788332534629951E+00   8.98138208038781859E-06   5.01788858346196367E-09   5.40266076519694470E-09   6.28783115396665959E+00
+TAYLOR    -2    0   5.57156292189155078E+00   8.24953062691890349E-05   6.38909244430988051E-08   2.68531118199152979E-08   3.63151075144250024E+00
+TAYLOR    -2    0   9.77676432599094092E+00   2.21493284252588320E-05  -3.25137044641359700E-09  -1.22280172425697013E-08   7.83671215463618775E+00
+TAYLOR    -2    0   3.12600888260118648E+00   7.24757063338752727E-06  -1.80894787823101854E-09   4.33673396329358550E-09   1.18595671123727819E+00
+TAYLOR    -2    1   1.96423206596236199E+00   5.40156203233321808E-03   4.95692819430473061E-06   2.86643861745732208E-07   1.79769313486231571+308
+TAYLOR    -2    3   1.96422710903416764E+00   5.40127538847147252E-03  -6.03970673607231680E-08   6.96302790746071402E-08   2.47709787071948365E-02
+PQNM_SURVEY_FALLBACK
+PQNM_SURVEY_LOEWNER    1.6587438721363E+13   1.3997553077394E-11   4.6144235904958E-07
+PQNM_SURVEY_ROOT   -2   1.964227169741822E+00   5.401207420722818E-03   0   0   1.62057E-11   1.00000E-10
+CERTIFICATE    -2    1    0    1 F   1.96422716976987366E+00   5.40120743499023902E-03   6.62024325389492407E-01   6.45620250939022195E-07   1.60223241942851359E-11
+SHIFT_HZ    -2    1 df =   9.457120748E-06 Hz   dIm =  -2.553879446E-07 Hz
+PQNM_SURVEY_ROOT   -2   3.126008884410132E+00   7.243233898208772E-06   0   1   8.22842E-16   1.00000E-10
+CERTIFICATE    -2    2    0    1 T   3.12600888260118648E+00   7.24757063338752727E-06   2.85374750249241471E-01   5.72821944539200661E-07   1.50315911976856377E-09
+SHIFT_HZ    -2    2 df =  -1.030657571E-04 Hz   dIm =   4.233264657E-08 Hz
+PQNM_SURVEY_ROOT   -2   5.571562858000668E+00   8.246845314996681E-05   1   1   7.66440E-15   1.00000E-10
+CERTIFICATE    -2    3    0    1 T   5.57156292189155078E+00   8.24953062691890349E-05   1.29855719658709151E-01   4.96510548823315674E-07   1.24389968647686361E-08
+SHIFT_HZ    -2    3 df =   2.807367282E-02 Hz   dIm =  -3.009699404E-05 Hz
+PQNM_SURVEY_ROOT   -2   6.348908359429105E+00   5.450775677888168E-06   0   2   9.26510E-16   1.00000E-10
+CERTIFICATE    -2    4    0    1 T   6.34890837362486948E+00   5.45975238554787127E-06   1.10682924994224982E-01   4.89186464966509101E-07   2.64547257432993279E-09
+SHIFT_HZ    -2    4 df =   1.827143832E+00 Hz   dIm =   6.807190222E-05 Hz
+PQNM_SURVEY_ROOT   -2   7.901124072554684E+00   8.750047996183548E-06   1   2   3.14682E-15   1.00000E-10
+CERTIFICATE    -2    5    0    1 T   7.90112403485127590E+00   8.80532024223216808E-06   8.54810799224643286E-02   5.49237608985033373E-07   8.46805598124502935E-09
+SHIFT_HZ    -2    5 df =   2.277124089E+01 Hz   dIm =  -1.399345718E-02 Hz
+PQNM_SURVEY_ROOT   -2   8.227883320328424E+00   8.975979418286764E-06   2   2   1.42945E-15   1.00000E-10
+CERTIFICATE    -2    6    0    1 T   8.22788332534629951E+00   8.98138208038781859E-06   8.15711911972607645E-02   5.68015174156032988E-07   8.96154521298535552E-10
+SHIFT_HZ    -2    6 df =   3.997189185E+01 Hz   dIm =  -1.704645648E-02 Hz
+PQNM_SURVEY_ROOT   -2   9.776764329242315E+00   2.216155644032531E-05   1   4   5.23558E-16   1.00000E-10
+CERTIFICATE    -2    7    0    1 T   9.77676432599094092E+00   2.21493284252588320E-05   6.70367742704270214E-02   7.59409816234169686E-07   1.29418036159948722E-09
+SHIFT_HZ    -2    7 df =   2.487677193E+02 Hz   dIm =  -2.933196829E-01 Hz
+PQNM_SURVEY_ROOT   -2   1.014614041920198E+01   4.291913202390902E-05   2   3   1.19891E-14   1.00000E-10
+CERTIFICATE    -2    8    0    1 F   1.01461404192020623E+01   4.29191319383065667E-05   6.43043273130224774E-02   7.88353761627433011E-07   1.20323525414874677E-14
+SHIFT_HZ    -2    8 df =   2.026905034E+02 Hz   dIm =  -1.266071958E-01 Hz
+  potential_qnm: 3 passed, 0 failed
+# base-sly.log
+loadEos: largest adjacent change of ln(dp/de):   4.3803E-03
+Tail Gamma, a, K, printed energy mismatch:    1.33333345527851166E+00   1.00000000000000022E+00   1.52865963862912845E-03   2.06388982611254289E-15
+
+ # EOS: SLy_SRq
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   2.1992588745829998E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       14.55000       10.38678        1.98841        0.02895
+    |         2       14.63730       10.42778        1.98869        0.03023
+    |         3        7.19146       10.42778        1.98869        0.03023
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: SLy_SRq  401   41    8   8   1  mode survey
+PQNM_BACKGROUND M, areal R (code):   8.002401770353E-02  2.841842770677E-01  r_e   1.9599E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   2.2436E-01 -1.2836E-01  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0472E-01
+PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin    2   3.000000000000000E-01   1.150000000000000E+01    0    7    0    0   3.30853E-02
+PQNM_SURVEY_TRIAL selected orders, Gram condition, setups    8   1   1.23540E+01   1
+PQNM_SURVEY_SETUP wall s     4.240772
+PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU      9    14     0    23     0
+PQNM_SURVEY_WALL s    40.564164
+PQNM_SURVEY_FALLBACK
+PQNM_SURVEY_LOEWNER    1.5204399861310E+13   3.7163889725802E-12   9.3527181237820E-07
+PQNM_SURVEY_ROOT    2   1.842366877903831E+00   9.463259225281126E-04   0   0   2.33942E-14   1.00000E-10
+PQNM_SURVEY_ROOT    2   2.876446568779772E+00   1.061640829760675E-07   0   0   1.51502E-14   1.00000E-10
+PQNM_SURVEY_ROOT    2   5.094968059066534E+00   1.899841796053450E-05   1   1   3.33688E-12   1.00000E-10
+PQNM_SURVEY_ROOT    2   7.157139788962002E+00   4.117121704008768E-07   1   1   5.66230E-12   1.00000E-10
+PQNM_SURVEY_ROOT    2   7.801004988517479E+00   9.017558994989057E-06   2   2   7.19270E-14   1.00000E-10
+PQNM_SURVEY_ROOT    2   9.986107621419766E+00   1.474543102824311E-06   2   2   2.73917E-14   1.00000E-10
+PQNM_SURVEY_ROOT    2   1.032565369120786E+01   1.269314251782268E-05   3   3   9.87829E-14   1.00000E-10
+  potential_qnm: 1 passed, 0 failed
+# candidate-sly.log
+loadEos: largest adjacent change of ln(dp/de):   4.3803E-03
+Tail Gamma, a, K, printed energy mismatch:    1.33333345527851166E+00   1.00000000000000022E+00   1.52865963862912845E-03   2.06388982611254289E-15
+
+ # EOS: SLy_SRq
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   2.1992588745829998E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       14.55000       10.38678        1.98841        0.02895
+    |         2       14.63730       10.42778        1.98869        0.03023
+    |         3        7.19146       10.42778        1.98869        0.03023
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: SLy_SRq  401   41    8   8   1  mode survey
+PQNM_BACKGROUND M, areal R (code):   8.002401770353E-02  2.841842770677E-01  r_e   1.9599E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   2.2436E-01 -1.2836E-01  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0472E-01
+PQNM_SURVEY_BAND m, edges, status, roots, incomplete, refusals, margin    2   3.000000000000000E-01   1.150000000000000E+01    0    7    0    0   3.30853E-02
+PQNM_SURVEY_TRIAL selected orders, Gram condition, setups    8   1   1.23540E+01   1
+PQNM_SURVEY_SETUP wall s     4.149955
+PQNM_SURVEY_COST sample, certify, floor calls, survey and floor LU      9     7     0    16     0
+PQNM_SURVEY_WALL s    26.021970
+TAYLOR_COUNT      2     0
+TAYLOR     2    0   7.15714184076859450E+00   3.26823412282188179E-06   2.05184562929333579E-06   2.85653283506464882E-06   7.15714184076934057E+00
+TAYLOR     2    0   7.80100497720458463E+00   9.14594892963629952E-06  -1.13130629540111737E-08   1.28390469746445331E-07   7.80100497720994568E+00
+TAYLOR     2    0   5.09496587254723199E+00   1.85332721952742685E-05  -2.18651719028057547E-06  -4.65162634842883958E-07   5.09496587258094014E+00
+TAYLOR     2    0   2.87644674136504053E+00   9.31079858310253356E-08   1.72585280011459155E-07  -1.30561392150193724E-08   2.87644674136504186E+00
+TAYLOR     2    0   9.98610761997562513E+00   1.47544773766776747E-06  -1.44388681577505980E-09   9.04737497261380509E-10   9.98610761997573348E+00
+TAYLOR     2    0   1.03256536374222581E+01   1.27182508804035210E-05  -5.37855669569920612E-08   2.51093819126984278E-08   1.03256536374300900E+01
+TAYLOR     2    0   7.15714184076859450E+00   3.26823412282188179E-06   2.05180630203961846E-06   2.85652273396730726E-06   7.15714184076934057E+00
+TAYLOR     2    0   7.80100497720458463E+00   9.14594892963629952E-06  -1.13132281138312970E-08   1.28390372812542877E-07   7.80100497720994568E+00
+TAYLOR     2    0   5.09496587254723199E+00   1.85332721952742685E-05  -2.18651948870036381E-06  -4.65145769539895158E-07   5.09496587258094014E+00
+TAYLOR     2    0   2.87644674136504053E+00   9.31079858310253356E-08   1.72585260154644417E-07  -1.30560967871900302E-08   2.87644674136504186E+00
+TAYLOR     2    0   1.84236687742406757E+00   9.46326551484902821E-04  -4.79772549358287317E-10   6.28969725468997620E-10   1.84236712046303386E+00
+TAYLOR     2    0   9.98610761997562513E+00   1.47544773766776747E-06  -1.44388683438980451E-09   9.04737563923769294E-10   9.98610761997573348E+00
+TAYLOR     2    0   1.03256536374222581E+01   1.27182508804035210E-05  -5.37855601850921719E-08   2.51093962267230861E-08   1.03256536374300900E+01
+PQNM_SURVEY_FALLBACK
+PQNM_SURVEY_LOEWNER    1.6259920917692E+13   1.4532834821231E-11   9.3527181237820E-07
+PQNM_SURVEY_ROOT    2   1.842366877903825E+00   9.463259225260717E-04   0   0   1.01673E-14   1.00000E-10
+CERTIFICATE     2    1    0    1 T   1.84236687742406757E+00   9.46326551484902821E-04   2.06517403005802902E-01   5.77988595307880106E-07   4.29364737526275717E-10
+SHIFT_HZ     2    1 df =  -2.800218883E-04 Hz   dIm =   4.291768270E-06 Hz
+PQNM_SURVEY_ROOT    2   2.876446568779781E+00   1.061640857425449E-07   0   0   1.53885E-14   1.00000E-10
+CERTIFICATE     2    2    0    1 T   2.87644674136504053E+00   9.31079858310253356E-08   1.32274610765344663E-01   4.23330060792729955E-07   6.01709083249657126E-08
+SHIFT_HZ     2    2 df =  -6.678402145E-05 Hz   dIm =   1.303029447E-08 Hz
+PQNM_SURVEY_ROOT    2   5.094968059066294E+00   1.899841763193091E-05   1   1   3.39544E-12   1.00000E-10
+CERTIFICATE     2    3    0    1 T   5.09496587254723199E+00   1.85332721952742685E-05   7.46778060180736808E-02   4.15621162112761518E-08   4.38755955780054383E-07
+SHIFT_HZ     2    3 df =   7.400717931E-03 Hz   dIm =  -1.506778498E-03 Hz
+PQNM_SURVEY_ROOT    2   7.157139788962036E+00   4.117121686196257E-07   1   1   5.66685E-12   1.00000E-10
+CERTIFICATE     2    4    0    1 T   7.15714184076859450E+00   3.26823412282188179E-06   5.31610077830183200E-02   5.18756271489484055E-08   4.91404146546894311E-07
+SHIFT_HZ     2    4 df =   4.337475676E-02 Hz   dIm =   5.288622106E-07 Hz
+PQNM_SURVEY_ROOT    2   7.801004988517833E+00   9.017558547972275E-06   2   2   2.62521E-14   1.00000E-10
+CERTIFICATE     2    5    0    1 T   7.80100497720458463E+00   9.14594892963629952E-06   4.87733150040092767E-02   4.52739479818021743E-08   1.65219554670101956E-08
+SHIFT_HZ     2    5 df =  -1.804391507E-01 Hz   dIm =   1.089835277E-02 Hz
+PQNM_SURVEY_ROOT    2   9.986107621419508E+00   1.474542999208954E-06   2   2   2.86125E-16   1.00000E-10
+CERTIFICATE     2    6    0    1 T   9.98610761997562513E+00   1.47544773766776747E-06   3.81010186932303069E-02   1.52957124393139395E-07   1.70629253235336721E-10
+SHIFT_HZ     2    6 df =   1.670322402E-01 Hz   dIm =  -2.522018300E-03 Hz
+PQNM_SURVEY_ROOT    2   1.032565369120782E+01   1.269314148502316E-05   3   3   1.31974E-15   1.00000E-10
+CERTIFICATE     2    7    0    1 T   1.03256536374222581E+01   1.27182508804035210E-05   3.68481150405894561E-02   1.39527775320851192E-07   5.74859204280076726E-09
+SHIFT_HZ     2    7 df =   8.395188058E+00 Hz   dIm =   3.781811294E-01 Hz
+  potential_qnm: 1 passed, 0 failed
+# base-disp.log
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+INPUT neutral_N1_K100 401 41 8   2.0000000000000000E+15   8.0000000000000004E-01   2.9999999999999999E-01   1.1536535939662851E+01   9.9999999999999998E-13
+EQUILIBRIUM omega_e M/Msun r_e convergence   7.3830398098746519E-01   1.7582270785764331E+00   2.8605641152125794E-01   7.5659975086469100E-13
+RESULT status radial angular roots incomplete raw_roots 5 5 2 32 1 32
+LUS survey floor total 71 0 71
+WALL survey    129.630945
+ROOT   3.91749817577899839E-01   8.57839613443464280E-12   3.32189306631051558E-12   1.00000000000000004E-10 1 6
+ROOT   4.81767426243281893E-01   1.58604513728431417E-10   5.67235991879255015E-12   1.00000000000000004E-10 3 6
+ROOT   5.32671419073322938E-01   4.19029710743046505E-08   3.25789612928359861E-11   1.00000000000000004E-10 1 6
+ROOT   5.68849453334596022E-01  -2.70547149891432805E-07   8.04331949822865191E-13   1.00000000000000004E-10 1 2
+ROOT   5.99658595278145912E-01   1.14407027629336811E-06   7.86287734616989886E-11   1.00000000000000004E-10 0 0
+ROOT   6.27819625592950681E-01  -4.13249900844802107E-07   1.01464098342796854E-12   1.00000000000000004E-10 2 1
+ROOT   6.67987280780923398E-01   1.55092966681185670E-08   7.78664944299935600E-11   1.00000000000000004E-10 1 3
+ROOT   7.48614186723049913E-01   1.86553351371547765E-07   2.65648188766953136E-11   1.00000000000000004E-10 2 2
+ROOT   7.79404240140049720E-01  -1.43629813157740279E-07   1.15371803898205835E-11   1.00000000000000004E-10 4 6
+ROOT   8.16103708754013502E-01   4.05391221221905137E-08   2.92941937569411197E-13   1.00000000000000004E-10 4 3
+ROOT   9.75564619217059503E-01   4.34823789569788908E-09   5.15927596212957404E-12   1.00000000000000004E-10 3 5
+ROOT   1.32444639385739071E+00   2.63689306083580703E-10   5.71330534229948059E-11   1.00000000000000004E-10 2 3
+ROOT   1.65197010781059639E+00   4.27669643376437581E-07   9.81288837805229306E-11   1.00000000000000004E-10 3 3
+ROOT   1.71591570170160401E+00   8.98780222924423560E-04   1.04403051549766658E-14   1.00000000000000004E-10 0 0
+ROOT   2.35773662638595605E+00   5.35081614579518768E-05   9.69884146326636884E-14   1.00000000000000004E-10 0 1
+ROOT   2.95649548040391430E+00   7.66443388144367999E-05   1.10082706279967595E-14   1.00000000000000004E-10 0 1
+ROOT   3.64572152832447971E+00   1.11662387421345008E-04   5.22414118048789011E-14   1.00000000000000004E-10 1 2
+ROOT   4.03546844419408668E+00   1.58078850439393332E-05   9.32991900686078799E-13   1.00000000000000004E-10 1 2
+ROOT   4.54105160588805301E+00  -2.24608912513292596E-06   1.41150844077271382E-11   1.00000000000000004E-10 1 2
+ROOT   5.22575120888541811E+00  -6.30589933150992575E-07   1.85633502060588009E-11   1.00000000000000004E-10 2 3
+ROOT   5.47507083084893065E+00   1.57358283812756619E-06   4.59067479442235285E-13   1.00000000000000004E-10 2 3
+ROOT   5.83381997452065004E+00   1.08989854821850867E-05   1.73758391314726466E-11   1.00000000000000004E-10 2 3
+ROOT   6.50607157886627618E+00  -4.87162163971186193E-08   8.85824196882404776E-12   1.00000000000000004E-10 2 3
+ROOT   6.98137030563105387E+00  -6.98999588496249782E-06   1.05635177910475940E-11   1.00000000000000004E-10 3 4
+ROOT   7.22523881182139860E+00  -2.31550661120877758E-06   6.80376891791434925E-13   1.00000000000000004E-10 3 3
+ROOT   7.87756674822657743E+00   1.10277272689143400E-06   2.58051874357321223E-12   1.00000000000000004E-10 2 5
+ROOT   8.28315738167897031E+00   1.59879680409442132E-05   3.56100608780068766E-11   1.00000000000000004E-10 4 5
+ROOT   8.65552476198846321E+00   1.02719600964269251E-05   1.72728947687110591E-11   1.00000000000000004E-10 4 4
+ROOT   9.34671727793807605E+00   7.03756857775745732E-07   3.68371049686025256E-13   1.00000000000000004E-10 4 6
+ROOT   9.63085878366632464E+00  -1.21765840557252922E-05   8.11978890071737021E-11   1.00000000000000004E-10 4 6
+ROOT   1.01489820748752653E+01  -1.14326276913141647E-05   2.56616791033560172E-12   1.00000000000000004E-10 5 6
+ROOT   1.09591472625749393E+01  -5.90464574640719045E-07   1.09165160288036985E-11   1.00000000000000004E-10 4 7
+INCOMPLETE   2.99999999999999989E-01   0.00000000000000000E+00   1.70456699245785637E+00   0.00000000000000000E+00
+# candidate-disp.log
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+INPUT neutral_N1_K100 401 41 8   2.0000000000000000E+15   8.0000000000000004E-01   2.9999999999999999E-01   1.1536535939662851E+01   9.9999999999999998E-13
+EQUILIBRIUM omega_e M/Msun r_e convergence   7.3830398098746519E-01   1.7582270785764331E+00   2.8605641152125794E-01   7.5659975086469100E-13
+RESULT status radial angular roots incomplete raw_roots 5 5 2 32 1 32
+LUS survey floor total 49 0 49
+WALL survey    115.707964
+TAYLOR_COUNT     11    38     0
+TAYLOR     0   6.50607162990266197E+00  -1.63818673102121863E-07   5.10652821114042927E-08  -1.15152321777117151E-07   1.79769313486231571+308
+TAYLOR     0   5.22575121741007909E+00  -7.17321437782160433E-07   8.43151240755831892E-09  -8.67585929915263441E-08   1.79769313486231571+308
+TAYLOR     0   7.87756674751548758E+00   1.10087825022818538E-06  -7.07212988016752966E-10  -1.91443183831368882E-09   1.79769313486231571+308
+TAYLOR     0   9.34671726709737527E+00   7.04558936527603491E-07  -1.08378279371923686E-08   8.00179429837484824E-10   1.79769313486231571+308
+TAYLOR     0   3.64572152692034956E+00   1.11655432601712130E-04  -1.40413876321262053E-09  -6.95500989967387487E-09   1.79769313486231571+308
+TAYLOR     0   2.35773673027045749E+00   5.33448995388874386E-05   1.03884306593563080E-07  -1.63262038720978168E-07   1.79769313486231571+308
+TAYLOR     1   8.16104959116410122E-01   1.16127001759354785E-05   1.24999856633267260E-06   1.15723784030071676E-05   1.79769313486231571+308
+TAYLOR     0   8.16103709117843801E-01   4.03217729283108958E-08   3.63806325137044932E-10  -2.17587054170569024E-10   1.79769313486231571+308
+TAYLOR     0   6.50607162990266197E+00  -1.63818673102121863E-07   5.10652346981480432E-08  -1.15151359737463639E-07   1.79769313486231571+308
+TAYLOR     0   6.98137030511886891E+00  -6.98926036736650613E-06  -4.96587831788916306E-10   7.29264600088757556E-10   1.79769313486231571+308
+TAYLOR     0   5.22575121741007909E+00  -7.17321437782160433E-07   8.43053706262056263E-09  -8.67541588293600692E-08   1.79769313486231571+308
+TAYLOR     0   7.87756674751548758E+00   1.10087825022818538E-06  -7.07213288048821199E-10  -1.91443108443318002E-09   1.79769313486231571+308
+TAYLOR     0   8.28315738210643637E+00   1.59872464060945314E-05   4.78440701955096044E-10  -8.42878903973899791E-10   1.79769313486231571+308
+TAYLOR     0   4.03546844261086957E+00   1.58344710063135189E-05  -1.58242689619796081E-09   2.65834016147033434E-08   1.79769313486231571+308
+TAYLOR     0   9.34671726709737527E+00   7.04558936527603491E-07  -1.08378290004159454E-08   8.00181210802965867E-10   1.79769313486231571+308
+TAYLOR     0   3.64572152692034956E+00   1.11655432601712130E-04  -1.40413989291590823E-09  -6.95500955686225129E-09   1.79769313486231571+308
+TAYLOR     0   2.95649547582820382E+00   7.66428576909587581E-05  -4.57565132491373418E-09  -1.48113639459552862E-09   1.79769313486231571+308
+TAYLOR     0   2.35773673027045749E+00   5.33448995388874386E-05   1.03884451373790770E-07  -1.63261885905001609E-07   1.79769313486231571+308
+TAYLOR     0   1.71591570280923444E+00   8.98782418812808966E-04   1.10763762782889295E-09   2.19586839332088723E-09   1.79769313486231571+308
+TAYLOR     0   1.32444639380895635E+00   5.82988527696767114E-10  -9.99826724455959708E-11   3.16469010829211681E-10   1.79769313486231571+308
+TAYLOR     0   4.81767426404868637E-01   3.07024033212749288E-10   1.63472002106988792E-10   1.48678933942400870E-10   1.79769313486231571+308
+TAYLOR     0   5.32671418866980551E-01   4.19757603380031385E-08  -1.91672588529653017E-10   7.13672776349431854E-11   1.79769313486231571+308
+TAYLOR     0   5.68849453563293528E-01  -2.70777814320631251E-07   2.28368514597370546E-10  -2.30613399794193318E-10   1.79769313486231571+308
+TAYLOR     0   5.99658595213901080E-01   1.14405631697846357E-06  -6.41493993701375796E-11  -1.39459908269318780E-11   1.79769313486231571+308
+TAYLOR     0   6.27819625530914416E-01  -4.13066326823183774E-07  -6.10613665885213706E-11   1.84076838644523930E-10   1.79769313486231571+308
+TAYLOR     0   8.16103709117843801E-01   4.03217729283108958E-08   3.63790171156823382E-10  -2.17598085274132699E-10   1.79769313486231571+308
+TAYLOR     0   4.54105138379997442E+00  -4.43553778155794047E-06  -2.22091015904072571E-07  -2.18941739289499591E-06   1.79769313486231571+308
+TAYLOR     0   6.50607162990266197E+00  -1.63818673102121863E-07   5.10652282746287553E-08  -1.15150899662028869E-07   1.79769313486231571+308
+TAYLOR     0   6.98137030511886891E+00  -6.98926036736650613E-06  -4.96586269078401548E-10   7.29264045625906011E-10   1.79769313486231571+308
+TAYLOR     0   5.22575121741007909E+00  -7.17321437782160433E-07   8.43047569595899224E-09  -8.67541526829960364E-08   1.79769313486231571+308
+TAYLOR     0   7.87756674751548758E+00   1.10087825022818538E-06  -7.07213153340979860E-10  -1.91443128490637702E-09   1.79769313486231571+308
+TAYLOR     0   8.28315738210643637E+00   1.59872464060945314E-05   4.78442856324061445E-10  -8.42878151542562305E-10   1.79769313486231571+308
+TAYLOR     0   4.54105138379997442E+00  -4.43553778155794047E-06  -2.22086818148352841E-07  -2.18944493159381180E-06   1.79769313486231571+308
+TAYLOR     0   4.03546844261086957E+00   1.58344710063135189E-05  -1.58247837780640544E-09   2.65830935020257742E-08   1.79769313486231571+308
+TAYLOR     0   9.34671726709737527E+00   7.04558936527603491E-07  -1.08378289333397041E-08   8.00181349435485564E-10   1.79769313486231571+308
+TAYLOR     0   3.64572152692034956E+00   1.11655432601712130E-04  -1.40413989537445465E-09  -6.95500955710662692E-09   1.79769313486231571+308
+TAYLOR     0   2.95649547582820382E+00   7.66428576909587581E-05  -4.57565154646360900E-09  -1.48113606510000972E-09   1.79769313486231571+308
+TAYLOR     0   2.35773673027045749E+00   5.33448995388874386E-05   1.03884451369942898E-07  -1.63261885865884409E-07   1.79769313486231571+308
+TAYLOR     0   1.71591570280923444E+00   8.98782418812808966E-04   1.10763754528217078E-09   2.19586839558354136E-09   1.79769313486231571+308
+TAYLOR     0   6.50607162990266197E+00  -1.63818673102121863E-07   5.10652282746287553E-08  -1.15150899662028869E-07   1.79769313486231571+308
+TAYLOR     0   6.98137030511886891E+00  -6.98926036736650613E-06  -4.96586269078401548E-10   7.29264045625906011E-10   1.79769313486231571+308
+TAYLOR     0   5.22575121741007909E+00  -7.17321437782160433E-07   8.43047569595899224E-09  -8.67541526829960364E-08   1.79769313486231571+308
+TAYLOR     0   7.87756674751548758E+00   1.10087825022818538E-06  -7.07213153340979860E-10  -1.91443128490637702E-09   1.79769313486231571+308
+TAYLOR     0   8.28315738210643637E+00   1.59872464060945314E-05   4.78442856324061445E-10  -8.42878151542562305E-10   1.79769313486231571+308
+TAYLOR     0   4.54105138379997442E+00  -4.43553778155794047E-06  -2.22086818148352841E-07  -2.18944493159381180E-06   1.79769313486231571+308
+TAYLOR     0   4.03546844261086957E+00   1.58344710063135189E-05  -1.58247837780640544E-09   2.65830935020257742E-08   1.79769313486231571+308
+TAYLOR     0   9.34671726709737527E+00   7.04558936527603491E-07  -1.08378289333397041E-08   8.00181349435485564E-10   1.79769313486231571+308
+TAYLOR     0   3.64572152692034956E+00   1.11655432601712130E-04  -1.40413989537445465E-09  -6.95500955710662692E-09   1.79769313486231571+308
+TAYLOR     0   2.95649547582820382E+00   7.66428576909587581E-05  -4.57565154646360900E-09  -1.48113606510000972E-09   1.79769313486231571+308
+TAYLOR     0   2.35773673027045749E+00   5.33448995388874386E-05   1.03884451369942898E-07  -1.63261885865884409E-07   1.79769313486231571+308
+TAYLOR     0   1.71591570280923444E+00   8.98782418812808966E-04   1.10763754528217078E-09   2.19586839558354136E-09   1.79769313486231571+308
+ROOT   3.91749817578439408E-01   8.48929591422416251E-12   5.96937772046935978E-12   1.00000000000000004E-10 1 6
+CERTIFICATE     1    0    1 F   3.91749817577320469E-01   6.43587688384639741E-12   1.79769313486231571+308   4.88748756697319576E-07   5.96935480479548564E-12
+ROOT   4.81767426240521601E-01   1.58331141404981518E-10   1.81647775908059536E-12   1.00000000000000004E-10 3 6
+CERTIFICATE     2    0    1 T   4.81767426404868637E-01   3.07024033212749288E-10   1.79769313486231571+308   4.60618647112474825E-07   4.60033695927284130E-10
+ROOT   5.32671419052026418E-01   4.19043175539845426E-08   1.24413550223435391E-11   1.00000000000000004E-10 1 6
+CERTIFICATE     3    0    1 T   5.32671418866980551E-01   4.19757603380031385E-08   1.79769313486231571+308   4.45152733146790757E-07   3.72384112885858795E-10
+ROOT   5.68849453334439370E-01  -2.70547154884082430E-07   8.57528602741131937E-13   1.00000000000000004E-10 1 2
+CERTIFICATE     4    0    1 T   5.68849453563293528E-01  -2.70777814320631251E-07   1.79769313486231571+308   4.34420680172228030E-07   5.71201544194845975E-10
+ROOT   5.99658595278021456E-01   1.14407027099907952E-06   5.02244637932879081E-14   1.00000000000000004E-10 0 0
+CERTIFICATE     5    0    1 T   5.99658595213901080E-01   1.14405631697846357E-06   1.79769313486231571+308   4.25461252239517083E-07   1.09430875009037205E-10
+ROOT   6.27819625592116903E-01  -4.13250389628749757E-07   2.25897239263408583E-13   1.00000000000000004E-10 2 1
+CERTIFICATE     6    0    1 T   6.27819625530914416E-01  -4.13066326823183774E-07   1.79769313486231571+308   4.17434724451393741E-07   3.08960218628107186E-10
+ROOT   6.67987280781232706E-01   1.55093039333327311E-08   8.68064743631499461E-11   1.00000000000000004E-10 1 3
+CERTIFICATE     7    0    1 F   6.67987280762630586E-01   1.54543831412616403E-08   1.79769313486231571+308   4.06247648143117724E-07   8.68064749961058367E-11
+ROOT   7.48614186722780239E-01   1.86553252901184085E-07   3.48679240655474479E-11   1.00000000000000004E-10 2 2
+CERTIFICATE     8    0    1 F   7.48614186708625562E-01   1.86531321341501441E-07   1.79769313486231571+308   3.93145011437958072E-07   3.48679572212329977E-11
+ROOT   7.79404240141743476E-01  -1.43630424665058876E-07   4.53913310532782933E-11   1.00000000000000004E-10 4 6
+CERTIFICATE     9    0    1 F   7.79404240139872084E-01  -1.43665753333609791E-07   1.79769313486231571+308   3.90483089372178093E-07   4.53913344079851807E-11
+ROOT   8.16103708754248314E-01   4.05393751851933318E-08   2.59026321315629819E-13   1.00000000000000004E-10 4 3
+CERTIFICATE    10    0    1 T   8.16103709117843801E-01   4.03217729283108958E-08   1.79769313486231571+308   3.87259273580287871E-07   5.19218646167662064E-10
+ROOT   9.75564619216709672E-01   4.34842917904560988E-09   5.29603103024996367E-12   1.00000000000000004E-10 3 5
+CERTIFICATE    11    0    1 F   9.75564619211622408E-01   4.34933106514154218E-09   1.79769313486231571+308   3.79956799035549448E-07   5.29599984366084480E-12
+ROOT   1.32444639390903118E+00   2.66469398674318967E-10   7.91682087243797550E-14   1.00000000000000004E-10 2 3
+CERTIFICATE    12    0    1 T   1.32444639380895635E+00   5.82988527696767114E-10   1.79769313486231571+308   3.63261855698501899E-07   2.50642720607235297E-10
+ROOT   1.65197010778695152E+00   4.27675703508538417E-07   4.82929167424909004E-11   1.00000000000000004E-10 3 3
+CERTIFICATE    13    0    1 F   1.65197010779838505E+00   4.27596748608559556E-07   1.79769313486231571+308   3.42530475917507478E-07   4.82929158547653134E-11
+ROOT   1.71591570170158958E+00   8.98780222942667430E-04   4.42350170148487671E-15   1.00000000000000004E-10 0 0
+CERTIFICATE    14    0    1 T   1.71591570280923444E+00   8.98782418812808966E-04   1.79769313486231571+308   3.38345040304532872E-07   1.43329581922640807E-09
+ROOT   2.35773662638600667E+00   5.35081614340058353E-05   8.63460599494153187E-14   1.00000000000000004E-10 0 1
+CERTIFICATE    15    0    1 T   2.35773673027045749E+00   5.33448995388874386E-05   1.79769313486231571+308   2.99594649936319247E-07   8.20748114697605696E-08
+ROOT   2.95649548040385213E+00   7.66443388280762530E-05   1.07053526888741711E-15   1.00000000000000004E-10 0 1
+CERTIFICATE    16    0    1 T   2.95649547582820382E+00   7.66428576909587581E-05   1.79769313486231571+308   2.57945560319300443E-07   1.62672313762866599E-09
+ROOT   3.64572152832448593E+00   1.11662387612924887E-04   6.89062597849010331E-16   1.00000000000000004E-10 1 2
+CERTIFICATE    17    0    1 T   3.64572152692034956E+00   1.11655432601712130E-04   1.79769313486231571+308   1.89135355385421402E-07   1.94620873299094982E-09
+ROOT   4.03546844419331130E+00   1.58078879252092900E-05   7.95114779628924303E-14   1.00000000000000004E-10 1 2
+CERTIFICATE    18    0    1 T   4.03546844261086957E+00   1.58344710063135189E-05   1.79769313486231571+308   1.55938618522587110E-07   6.59902059387966502E-09
+ROOT   4.54105160588723944E+00  -2.24609284060341552E-06   6.12233278140442632E-12   1.00000000000000004E-10 1 2
+CERTIFICATE    19    0    1 T   4.54105138379997442E+00  -4.43553778155794047E-06   1.79769313486231571+308   9.57195173481072820E-08   4.84618996620581407E-07
+ROOT   5.22575120898008461E+00  -6.30566608231426069E-07   7.76481140120482523E-13   1.00000000000000004E-10 2 3
+CERTIFICATE    20    0    1 T   5.22575121741007909E+00  -7.17321437782160433E-07   1.79769313486231571+308   1.27230372145913239E-07   1.66796000089588849E-08
+ROOT   5.47507083084908963E+00   1.57358119164808811E-06   7.26901904965081539E-12   1.00000000000000004E-10 2 3
+CERTIFICATE    21    0    1 F   5.47507083085892621E+00   1.57354262802377060E-06   1.79769313486231571+308   1.79942572626071586E-07   7.26901714406171161E-12
+ROOT   5.83381997453220791E+00   1.08989887860245207E-05   8.37526565869293136E-13   1.00000000000000004E-10 2 3
+CERTIFICATE    22    0    1 F   5.83381997452846335E+00   1.08989856474338099E-05   1.79769313486231571+308   2.58129672331862662E-07   8.37521128694482645E-13
+ROOT   6.50607157883801701E+00  -4.86682113839461587E-08   3.02202927344721941E-13   1.00000000000000004E-10 2 3
+CERTIFICATE    23    0    1 T   6.50607162990266197E+00  -1.63818673102121863E-07   1.79769313486231571+308   4.08105552729083534E-07   1.93611735393479274E-08
+ROOT   6.98137030561509420E+00  -6.98999029153815437E-06   1.07802427284510376E-13   1.00000000000000004E-10 3 4
+CERTIFICATE    24    0    1 T   6.98137030511886891E+00  -6.98926036736650613E-06   1.79769313486231571+308   4.94442511142882840E-07   1.26425910506007630E-10
+ROOT   7.22523881182123517E+00  -2.31550502605384622E-06   5.48081421629521859E-11   1.00000000000000004E-10 3 3
+CERTIFICATE    25    0    1 F   7.22523881220555708E+00  -2.31560049459778186E-06   1.79769313486231571+308   5.24476654305842561E-07   5.48081516210373761E-11
+ROOT   7.87756674822240743E+00   1.10279259084893122E-06   3.89235720679745795E-14   1.00000000000000004E-10 2 5
+CERTIFICATE    26    0    1 T   7.87756674751548758E+00   1.10087825022818538E-06   1.79769313486231571+308   6.31350010526346732E-07   2.59051426685126853E-10
+ROOT   8.28315738160928206E+00   1.59880938748334879E-05   2.32616334639734426E-12   1.00000000000000004E-10 4 5
+CERTIFICATE    27    0    1 T   8.28315738210643637E+00   1.59872464060945314E-05   1.79769313486231571+308   6.58578869189983281E-07   1.18617840770000764E-10
+ROOT   8.65552476191212783E+00   1.02719388363684667E-05   6.51543557065095170E-11   1.00000000000000004E-10 4 4
+CERTIFICATE    28    0    1 F   8.65552476140751637E+00   1.02721906337631876E-05   1.79769313486231571+308   6.72288014827691733E-07   6.51544107461677733E-11
+ROOT   9.34671727793560869E+00   7.03758796117415254E-07   4.34479281705350176E-14   1.00000000000000004E-10 4 6
+CERTIFICATE    29    0    1 T   9.34671726709737527E+00   7.04558936527603491E-07   1.79769313486231571+308   7.26448999166476297E-07   1.16273215889480531E-09
+ROOT   9.63085878448203481E+00  -1.21764672168384295E-05   4.69528835295041533E-11   1.00000000000000004E-10 4 6
+CERTIFICATE    30    0    1 F   9.63085878460221423E+00  -1.21760312827773922E-05   1.79769313486231571+308   7.45110375443663592E-07   4.69528654250588710E-11
+ROOT   1.01489820748885116E+01  -1.14326444583950051E-05   3.86946448458790189E-12   1.00000000000000004E-10 5 6
+CERTIFICATE    31    0    1 F   1.01489820748679662E+01  -1.14326109898371527E-05   1.79769313486231571+308   8.06284864098873262E-07   3.86950736209032813E-12
+ROOT   1.09591472625749393E+01  -5.90464574640719045E-07   1.09165160288036985E-11   1.00000000000000004E-10 4 7
+CERTIFICATE    32    0    1 F   1.09591472626866562E+01  -5.90421771334663016E-07   1.79769313486231571+308   7.79096640408353812E-07   1.09165454075027565E-11
+PENCIL_GAP    19    1    1   4.54105160588723944E+00  -2.24609284060341552E-06   2.20067987284762311E-06   4.84618996620581407E-07   8.44420282946360848E-13
+PENCIL_GAP    15    1    1   2.35773662638600667E+00   5.35081614340058353E-05   1.93510789155814669E-07   8.20748114697605696E-08   1.51350574562960826E-14
+PENCIL_GAP    23    1    1   6.50607157883801701E+00  -4.86682113839461587E-08   1.25965180897302203E-07   1.93611735393479274E-08   1.04664835230082473E-12
+INCOMPLETE   2.99999999999999989E-01   0.00000000000000000E+00   1.70456699245785637E+00   0.00000000000000000E+00
+# Displacement comparisons
+D_COST 71 49 129.630945 115.707964 0
+D_FLAGS base 5,5,2,32,1,32 2.99999999999999989E-01, 0.00000000000000000E+00, 1.70456699245785637E+00, 0.00000000000000000E+00 candidate 5,5,2,32,1,32 2.99999999999999989E-01, 0.00000000000000000E+00, 1.70456699245785637E+00, 0.00000000000000000E+00
+D_ROW 1 3.91749817578e-1 1,6 1.39598170168e-12 3.32189306631e-12 5.96937772047e-12 9.29127078678e-12 1.50246584533e-1
+D_ROW 2 4.81767426243e-1 3,6 5.75754163201e-12 5.67235991879e-12 1.81647775908e-12 7.48883767787e-12 7.68816454525e-1
+D_ROW 3 5.32671419073e-1 1,6 4.00604250603e-11 3.25789612928e-11 1.24413550223e-11 4.50203163152e-11 8.89829933220e-1
+D_ROW 4 5.68849453335e-1 1,2 2.75524583337e-13 8.04331949823e-13 8.57528602741e-13 1.66186055256e-12 1.65792841591e-1
+D_ROW 5 5.99658595278e-1 0,0 2.07732465071e-13 7.86287734617e-11 5.02244637933e-14 7.86789979255e-11 2.64025306052e-3
+D_ROW 6 6.27819625593e-1 2,1 1.53943216112e-12 1.01464098343e-12 2.25897239263e-13 1.24053822269e-12 1.24093891906e+0
+D_ROW 7 6.67987280781e-1 1,3 4.63172663075e-13 7.78664944300e-11 8.68064743631e-11 1.64672968793e-10 2.81268180485e-3
+D_ROW 8 7.48614186723e-1 2,2 3.83493791958e-13 2.65648188767e-11 3.48679240655e-11 6.14327429422e-11 6.24249827684e-3
+D_ROW 9 7.79404240140e-1 4,6 2.31043665044e-12 1.15371803898e-11 4.53913310533e-11 5.69285114431e-11 4.05848772762e-2
+D_ROW 10 8.16103708754e-1 4,3 4.23011365527e-13 2.92941937569e-13 2.59026321316e-13 1.00000000000e-12 4.23011365527e-1
+D_ROW 11 9.75564619217e-1 3,5 4.08698684378e-13 5.15927596213e-12 5.29603103025e-12 1.04553069924e-11 3.90900702080e-2
+D_ROW 12 1.32444639386e+0 2,3 3.90466912574e-11 5.71330534230e-11 7.91682087244e-14 5.72122216317e-11 6.82488638683e-1
+D_ROW 13 1.65197010781e+0 3,3 1.47757593657e-11 9.81288837805e-11 4.82929167425e-11 1.46421800523e-10 1.00912291154e-1
+D_ROW 14 1.71591570170e+0 0,0 1.35569429873e-14 1.04403051550e-14 4.42350170148e-15 1.00000000000e-12 1.35569429873e-2
+D_ROW 15 2.35773662639e+0 0,1 2.37531906540e-14 9.69884146327e-14 8.63460599494e-14 1.00000000000e-12 2.37531906540e-2
+D_ROW 16 2.95649548040e+0 0,1 2.15292147196e-14 1.10082706280e-14 1.07053526889e-15 1.00000000000e-12 2.15292147196e-2
+D_ROW 17 3.64572152832e+0 1,2 5.25768997130e-14 5.22414118049e-14 6.89062597849e-16 1.00000000000e-12 5.25768997130e-2
+D_ROW 18 4.03546844419e+0 1,2 7.39388228256e-13 9.32991900686e-13 7.95114779629e-14 1.01250337865e-12 7.30257541701e-1
+D_ROW 19 4.54105160589e+0 1,2 8.37581528368e-13 1.41150844077e-11 6.12233278140e-12 2.02374171891e-11 4.13877680408e-2
+D_ROW 20 5.22575120889e+0 2,3 1.86571605820e-11 1.85633502061e-11 7.76481140120e-13 1.93398313462e-11 9.64701307269e-1
+D_ROW 21 5.47507083085e+0 2,3 3.02121645352e-13 4.59067479442e-13 7.26901904965e-12 7.72808652909e-12 3.90939780778e-2
+D_ROW 22 5.83381997452e+0 2,3 2.06053655623e-12 1.73758391315e-11 8.37526565869e-13 1.82133656973e-11 1.13133211646e-1
+D_ROW 23 6.50607157887e+0 2,3 8.56202317445e-12 8.85824196882e-12 3.02202927345e-13 9.16044489617e-12 9.34673290598e-1
+D_ROW 24 6.98137030563e+0 3,4 2.42237072823e-12 1.05635177910e-11 1.07802427285e-13 1.06713202183e-11 2.26998223150e-1
+D_ROW 25 7.22523881182e+0 3,3 2.20554228874e-13 6.80376891791e-13 5.48081421630e-11 5.54885190547e-11 3.97477230662e-3
+D_ROW 26 7.87756674823e+0 2,5 2.57654914880e-12 2.58051874357e-12 3.89235720680e-14 2.61944231564e-12 9.83625076763e-1
+D_ROW 27 8.28315738168e+0 4,5 1.73656420738e-11 3.56100608780e-11 2.32616334640e-12 3.79362242244e-11 4.57758842079e-1
+D_ROW 28 8.65552476199e+0 4,4 9.15492159484e-12 1.72728947687e-11 6.51543557065e-11 8.24272504752e-11 1.11066686588e-1
+D_ROW 29 9.34671727794e+0 4,6 3.35698546890e-13 3.68371049686e-13 4.34479281705e-14 1.00000000000e-12 3.35698546890e-1
+D_ROW 30 9.63085878367e+0 4,6 8.55619893264e-11 8.11978890072e-11 4.69528835295e-11 1.28150772537e-10 6.67666590163e-1
+D_ROW 31 1.01489820749e+1 5,6 2.10545093039e-12 2.56616791034e-12 3.86946448459e-12 6.43563239492e-12 3.27155250826e-1
+D_ROW 32 1.09591472626e+1 4,7 0.00000000000e+0 1.09165160288e-11 1.09165160288e-11 2.18330320576e-11 0.00000000000e+0
+D_GATE flagged 1 worst fraction 1.24093891906e+0
