@@ -1,5 +1,37 @@
 # Development handoff
 
+## 2026-11-23 — Rotating constrained design (astra): GO-WITH-CONDITIONS, 20-50 lane-hours; leakage into l >= 2 ruled out as the Im floor; nothing measured at Omega != 0
+
+- Record `records/qnm/qnm_rotating_constrained_design.md` (lane's note, design only); evidence bundle replaced, md5
+  739232e041f7530ba74e967a2c16be83 (adds `design3/`, `logs/design3-*`, two Wolfram scripts + dispatcher logs).
+- [M] The one allowed measurement, spherical N1, 401 x 8, MDIV 41, trials (5,2), real omega 0.72530134 (dispatcher read
+  `logs/design3-M.log`): whitened cross blocks between the 6 radial and 26 higher fluid trials are 1.3e-14 / 5.7e-15
+  of their diagonal blocks (rounding); eliminating the higher trials changes the radial block by 1.6e-26. The radial
+  block itself has |Im| = 3.9e-5 of its norm (anti-Hermitian part 6.2e-5). So on the sphere the spurious Im is NOT
+  l = 0 -> l >= 2 leakage; it is in the radial block. The three rotating backgrounds were NOT measured (no saved
+  donors at those spins).
+- Design, [H] throughout: (D1) conservative block = second variation of one ADM Einstein-barotrope action, maximal
+  slicing + transverse spatial gauge, all four constraints imposed as a saddle system, delta M = delta J = 0, local
+  delta Omega from the landed rows; Hermitian at real omega as K - omega^2 M + i omega G. The landed Dirac stage I is
+  NOT this block (delta gamma-tilde = 0, different mixed row, separate deposition and readout; spherical N1 F
+  0.725326 against 0.725149 for the action). (D2) radiation from physical Lorenz variations lifted into the
+  constrained gauge, exterior by real-radius master equations (Zerilli-Moncrief / Cunningham-Price-Moncrief) on a
+  vacuum tube; a Schwarzschild exterior may suffice at leading order, to be checked. (D3) source B and return
+  B-dagger from the same discrete action, Im S = U-dagger (Im A) U, Im A = spin-two flux form. (D4) on the sphere the
+  radial wave load is a structural zero; at positive spin the additive floor from today's background (axis-1 step,
+  centre duplication, wet-edge value error) is UNBOUNDED by any measurement. (D5) one forced calculation for F on
+  each of three oblate N1 donors, bars: sphere matrices to 1e-12 of the prototype, f pole replay, four constraint
+  rows to 1e-10, slopes in [1.75, 2.25] and [3.5, 4.5], |2 E gamma - P| <= 0.1 P, incoming reverses.
+- New bodies proposed: assemble_constrained_work, lift_physical_variation, physical_exterior_relation, a scratch
+  forced-mode driver. Cost 20-50 lane-hours; 5-30 s per prepared F on top of a survey already at 102-116 s.
+- [P] `rotating_gauge_pullback.wls`, `rotating_dipole_drive.wls` replayed by the dispatcher: gaps 0; dropping the
+  connection term / the dipole gives nonzero (10, 128/261).
+- Dispatcher's reading, not a verdict: this is a variational relative of the paused Dirac stage II (maximal
+  slicing, transverse gauge, TT data dynamical). It differs in imposing constraints as saddle rows of one action
+  and in a real-radius physical exterior, but its two unproven points are the same kind that stopped stage II:
+  the gauge identity on an off-shell background and the exterior matching.
+- Not checked: lane's file:line citations; anything at Omega != 0; survey cost.
+
 ## 2026-11-23 — SACRA and SpEC initial-data exports behind panel knobs, decoupled from the restart file (owner request)
 - `sacra_export` (panel, after `output`): wraps the SACRA filename build and `initial_data_for_sacra_aei` in `output_helper` (`spin_integration_mod.f90:677-698`); `write_restart_file` runs unconditionally under the existing guard (`output` and `run_task /= MRbuild`). Owner: MRcurve leaves no restart, by design (unchanged).
 - `spec_export` (panel): `to_sizeng` was never called (`!call to_sizeng()`); now `if (output .and. spec_export) call to_sizeng()` (`analysis_mod.f90:354`), file from `export_paths_mod` `SPEC_EXPORT_FILE` (`src/export_paths.f90` "./Cont/sizeng.dat" as before; `tests/CI/export_paths.f90` "./Res/sizeng.dat"). Call stays in `solution_properties`, where its arrays are prepared (`rho_0` from `prepare_common_data`).
