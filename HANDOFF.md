@@ -1,5 +1,23 @@
 # Development handoff
 
+## 2026-11-23 — Dispatched (owner: "Fix centre background"): one uniform Green scheme with surface-aware panels (Opus)
+
+- This reopens the held third design named on 2026-11-21 ("Removing it needs ONE uniform Green scheme (product
+  everywhere) together with surface-aware panels ... not a centre patch"); the two earlier attempts (directional
+  cubic; product split, globals worse and rotating `brent_core` stops) and the centre-only patch (peak moved to the
+  junction) are inputs, not to be repeated. Owner's decision reopens it; landing still needs the owner's approval.
+- Lane: Opus, worktree `GRASS.wt/centre_green` (detached 9b9d13d), brief
+  `~/.celephais/briefs/brief_centre_green_opus_20261122.md`; first turn read-only (acceptance + design).
+- Defect: `src/theory/spin_integration_mod.f90:327-340` duplicates node 2 onto node 1 and drops the first-cell inner
+  integral; measured consequence alpha'(0) = +0.038 / +0.044, central Lambda_2 23.8 / 26.5 against 8.38 at 801.
+- Gates registered before data: G0 native rule reproduced bitwise through the new path; G1 centre parity of the
+  potentials' first derivatives, order >= 1.8; G2 central Lambda_2 error <= 1e-3 at 401, order >= 1.8; G3 fixed-mode
+  Lorenz ratio with no first-order peak anywhere, order >= 1.8; G4 |error| of M and R at 101 / 201 / 401 not above
+  the native scheme's, order >= 1.8; G5 rotating N1 axis 0.80 at 65 / 101 / 401 and spherical 1601 converge, tests pass
+  with listed re-pins; G6 a stencil crossing the surface must fail G4. G4 or G5 failing = STOP, no further scheme.
+- Reuse: `records/core/green_split_product.patch`, the shared surface moments, `wolfram/green_product_centre.wls`.
+- Still open, untouched by this lane: owner's ruling on the prototype's sign-control margin; rotating design closed.
+
 ## 2026-11-22 — Owner queued E2 + E4 after E1 + E3 + E5
 - One lane, two commits, each with its own byte check; brief written, NOT dispatched: `~/.celephais/briefs/brief_qnm_arch_steps_sol_20261122.md`. Waits for the setup-guard landing (owner ruling on the MPA1 coefficient bytes still pending), same file.
 
