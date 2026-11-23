@@ -160,7 +160,7 @@ contains
     rotating = Omega_e > 0._wp
     call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, rotating, &
       settings, [lower_edge, upper_edge], result, [0.02_wp, 0.6_wp], rays_if_no_nodeless=.true., &
-      split=evaluate_displacement_survey_split, quadratic_exact=.true., use_split=loewner)
+      split=evaluate_displacement_survey_split, quadratic_exact=.true., use_split=loewner, correct_model_step=.true.)
     status = result%status
     trials = result%selected_set
     root_counts(2) = size(result%incomplete_windows,2)
@@ -1193,7 +1193,7 @@ contains
     type(sampled_qnm_report) :: report
     complex(wp), allocatable :: roots(:)
     real(wp), allocatable :: estimates(:)
-    complex(wp) :: last_value
+    complex(wp) :: last_value, evaluated
     real(wp) :: stop_tolerance
     integer :: status
     logical :: drop_metric, model_driver
@@ -1206,10 +1206,10 @@ contains
     if (present(sampled)) model_driver = sampled
     if (model_driver) then
       call sampled_qnm_roots(pencil_of_omega, setup%gram, roots, estimates, result%status, seed=start(1), &
-        tolerance=stop_tolerance, stagnation=stagnation, report=report)
+        tolerance=stop_tolerance, stagnation=stagnation, report=report, correct_model_step=.true., evaluated_root=evaluated)
       result%iterations = report%evaluations
       if (result%status /= NEUTRAL_OK) return
-      result%omega = roots(1); result%value = last_value; result%last_step = estimates(1)
+      result%omega = evaluated; result%value = last_value; result%last_step = estimates(1)
     else
       call muller_qnm_root(mu_of_omega, start, stop_tolerance, 30, result%omega, result%value, result%iterations, &
         result%status, result%last_step, result%spread, stagnation)
@@ -1221,10 +1221,15 @@ contains
     trial%last_step = result%last_step
     trial%spread = result%spread
     result = trial
-    if (result%status /= NEUTRAL_OK .or. drop_metric) return
+    if (result%status /= NEUTRAL_OK) return
+    if (drop_metric) then
+      if (model_driver) result%omega = roots(1)
+      return
+    end if
     call classify_qnm_root(setup%grid, setup%powers, ii*result%omega, 0, setup%mass, result%metric, &
       result%lorenz_ratio, result%tt_ratio, status, incoming_phase)
     if (status /= NEUTRAL_OK) result%status = status
+    if (model_driver .and. result%status == NEUTRAL_OK) result%omega = roots(1)
 
   contains
 

@@ -113,7 +113,9 @@ module potential_qnm_mod
 
   type potential_qnm_survey_trial
     type(potential_qnm_setup), allocatable :: setup
+    real(wp), allocatable :: retained_gram(:,:)
     real(wp) :: gram_condition = huge(1._wp)
+    integer :: orders(2) = -1
     integer :: status = NEUTRAL_BAD_INPUT
   end type potential_qnm_survey_trial
 
@@ -144,7 +146,7 @@ contains
     call system_clock(started, rate)
     call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
       count_potential_survey_nodes, Omega_e /= 0._wp, settings, band, result, &
-      split=evaluate_potential_survey_split, use_split=loewner)
+      split=evaluate_potential_survey_split, use_split=loewner, exact_certification=.true.)
     call system_clock(finished)
     work = state%work
     work%survey_wall = real(finished-started, wp)/real(rate, wp)
@@ -200,10 +202,17 @@ contains
           end if
         end if
       end if
+      if (state%reflected .and. .not. rotating) then
+        results(branch) = results(1)
+        bands(:,branch) = bands(:,1)
+        work(branch) = work(1)
+        exit
+      end if
       call system_clock(started, rate)
       call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
         count_potential_survey_nodes, rotating, preferences, bands(:,branch), results(branch), &
-        resolve_lower=resolve_potential_survey_lower, split=evaluate_potential_survey_split, use_split=loewner)
+        resolve_lower=resolve_potential_survey_lower, split=evaluate_potential_survey_split, use_split=loewner, &
+        exact_certification=.true.)
       call system_clock(finished)
       bands(1,branch) = state%lower_edge
       work(branch) = state%work
@@ -373,7 +382,8 @@ contains
     integer, intent(in), optional :: trial_slot, trial_count
     integer(clock_kind) :: started, finished, rate
     integer :: slot
-    logical :: reset, valid
+    integer, parameter :: nested_columns(14) = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16]
+    logical :: reset, valid, nested
 
     status = NEUTRAL_BAD_INPUT
     gram_condition = huge(1._wp)
@@ -390,21 +400,47 @@ contains
       if (.not. present(trial_count)) state%selected = slot
       if (slot < 1 .or. slot > size(state%trials)) return
       associate(trial => state%trials(slot))
-        if (present(trial_count) .and. .not. allocated(trial%setup)) then
+        if (present(trial_count) .and. .not. allocated(trial%setup) .and. .not. allocated(trial%retained_gram)) then
           if (state%m_mode < -5 .or. state%m_mode > 5) return
           if (abs(state%m_mode) < 2) return
           call system_clock(started, rate)
-          allocate(trial%setup)
-          call prepare_potential_qnm(state%m_mode, state%n_s, state%n_mu, orders(1), orders(2), trial%setup)
+          trial%orders = orders
+          nested = slot == 2 .and. all(orders == [6, 1]) .and. all(state%trials(1)%orders == [8, 1]) .and. &
+            allocated(state%trials(1)%setup)
+          if (nested) nested = state%trials(1)%setup%status == NEUTRAL_OK
+          if (nested) then
+            ! The reflected search repeats the same Gram test. Retain that matrix when moving the setup.
+            state%trials(1)%retained_gram = state%trials(1)%setup%gram
+            call move_alloc(state%trials(1)%setup, trial%setup)
+            associate(setup => trial%setup, cols => nested_columns)
+              ! Each angular family keeps radial orders 0 through 6 from its original nine columns.
+              setup%nt = size(cols)
+              setup%gram = setup%gram(cols,cols)
+              setup%trial_jets = setup%trial_jets(:,:,:,cols)
+              setup%quad_trials = setup%quad_trials(:,:,:,cols)
+              setup%density_rhs = setup%density_rhs(:,cols,:,:)
+              setup%point_trials = setup%point_trials(:,cols,:)
+              setup%point_density = setup%point_density(:,cols,:)
+              if (allocated(setup%rhs_terms)) setup%rhs_terms = setup%rhs_terms(:,cols,:,:,:)
+              if (allocated(setup%point_rhs)) setup%point_rhs = setup%point_rhs(:,cols,:,:)
+            end associate
+          else
+            allocate(trial%setup)
+            call prepare_potential_qnm(state%m_mode, state%n_s, state%n_mu, orders(1), orders(2), trial%setup)
+            state%work%setups = state%work%setups+1
+          end if
           trial%status = trial%setup%status
           if (trial%status == NEUTRAL_OK) call qnm_gram_condition(trial%setup%gram, trial%gram_condition, trial%status)
           call system_clock(finished)
-          state%work%setups = state%work%setups+1
           state%work%setup_wall(slot) = real(finished-started, wp)/real(rate, wp)
         end if
         status = trial%status
         if (status /= NEUTRAL_OK) return
-        gram = trial%setup%gram
+        if (allocated(trial%retained_gram)) then
+          gram = trial%retained_gram
+        else
+          gram = trial%setup%gram
+        end if
         gram_condition = trial%gram_condition
       end associate
     end select
@@ -1140,22 +1176,10 @@ contains
 
     ! Eigenvalue of the pencil and the requested diagnostics.
     subroutine finish_evaluation()
-      complex(wp), allocatable :: left(:)
-      complex(wp) :: denominator, slope
-
       allocate(vector(nt))
       if (present(value_domega)) then
-        allocate(left(nt))
-        call smallest_qnm_eigenvalue(S, setup%gram, value, vector, local_isolation, status, left_vector=left)
-        if (status /= NEUTRAL_OK) return
-        denominator = dot_product(left, matmul(setup%gram, vector))
-        status = NEUTRAL_DEGENERATE
-        if (.not. ieee_is_finite(real(denominator, wp)) .or. .not. ieee_is_finite(aimag(denominator))) return
-        if (denominator == 0._wp) return
-        slope = ii*dot_product(left, matmul(dS, vector))/denominator
-        if (.not. ieee_is_finite(real(slope, wp)) .or. .not. ieee_is_finite(aimag(slope))) return
-        value_domega = slope
-        status = NEUTRAL_OK
+        call smallest_qnm_eigenvalue(S, setup%gram, value, vector, local_isolation, status, &
+          pencil_dlambda=dS, value_domega=value_domega)
       else
         call smallest_qnm_eigenvalue(S, setup%gram, value, vector, local_isolation, status)
       end if
@@ -2092,7 +2116,7 @@ contains
     type(sampled_qnm_report) :: report
     type(potential_qnm_result) :: empty_result
     complex(wp), allocatable :: roots(:)
-    complex(wp) :: trace(3,root_max_iterations)
+    complex(wp) :: trace(3,root_max_iterations), evaluated_root
     real(wp), allocatable :: estimates(:)
     real(wp) :: stop_tolerance
     integer :: newton_failure, trace_size, evaluations, form_factors, pointwise_factors
@@ -2124,17 +2148,18 @@ contains
       result = empty_result
     end if
     if (model_driver) then
-      call sampled_qnm_roots(pencil_of_omega, setup%gram, roots, estimates, result%status, seed=start(1), &
-        tolerance=stop_tolerance, stagnation=stagnation, report=report)
+      call sampled_qnm_roots(gram=setup%gram, roots=roots, estimates=estimates, status=result%status, seed=start(1), &
+        tolerance=stop_tolerance, stagnation=stagnation, report=report, sample_jet=pencil_of_omega, evaluated_root=evaluated_root)
       result%iterations = report%evaluations
       if (result%status == NEUTRAL_OK) then
-        result%omega = roots(1); result%last_step = estimates(1)
+        result%omega = evaluated_root; result%last_step = estimates(1)
       end if
     else
       call muller_qnm_root(mu_of_omega, start, stop_tolerance, root_max_iterations, result%omega, result%value, &
         result%iterations, result%status, result%last_step, result%spread, stagnation)
     end if
     if (result%status == NEUTRAL_OK) call final_evaluation()
+    if (model_driver .and. result%status == NEUTRAL_OK) result%omega = roots(1)
     call report_work()
 
   contains
@@ -2197,14 +2222,20 @@ contains
       trace(:,trace_size) = [omega, value, slope]
     end subroutine mu_with_slope
 
-    subroutine pencil_of_omega(omega, value, pencil, status)
+    subroutine pencil_of_omega(omega, value, pencil, status, pencil_dlambda)
       complex(wp), intent(in) :: omega
       complex(wp), intent(out) :: value
       complex(wp), allocatable, intent(out) :: pencil(:,:)
       integer, intent(out) :: status
+      complex(wp), allocatable, intent(out), optional :: pencil_dlambda(:,:)
       integer :: count
 
-      call evaluate_potential_qnm(setup, omega, value, status, cowling, incoming_phase, pencil=pencil, factorizations=count)
+      if (present(pencil_dlambda) .and. form_search) then
+        call evaluate_potential_qnm(setup, omega, value, status, cowling, incoming_phase, pencil=pencil, &
+          pencil_dlambda=pencil_dlambda, factorizations=count)
+      else
+        call evaluate_potential_qnm(setup, omega, value, status, cowling, incoming_phase, pencil=pencil, factorizations=count)
+      end if
       call tally_evaluation(count, form_search)
     end subroutine pencil_of_omega
   end subroutine solve_potential_qnm

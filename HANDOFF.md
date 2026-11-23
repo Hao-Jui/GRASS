@@ -1,5 +1,30 @@
 # Development handoff
 
+## 2026-11-22 — LANDED: IL batch 1 — corrected certified root, spherical reflected branch reused, nested trial preparation
+
+- Lane `GRASS.wt/il_batch1` (Codex sol high), three commits squashed; record `records/qnm/il_batch1.md`. dev had no
+  `src/` or `tests/` change since the lane base df6ec45, so the lane's rows stand for dev: CTest by reach 21/21
+  (`test_potential_qnm*`, sampled roots, band survey, displacement, m0 rotating, Dirac, quasiradial and nonradial
+  blocks), two sentinels (`test_gr_uniform` properties, `test_m0_rotating` rows) bitwise equal to base. Full suite NOT run.
+  All walls single runs on a loaded host. 401x8, MDIV 41, one thread.
+- Corrected root (shared rule `qnm_mode_mod.f90:1153-1160`): a converged certified root is returned with its last
+  step applied; IL uses the exact slope (optional derivative through the existing split callback), m = 0
+  displacement the model step (opted in after one measured root: gap 3.7e-11 -> 1.8e-12); synthetic fixtures keep the
+  evaluated point. Diagnostics (vector, margin, rcond, status) remain those of the evaluated point; floor
+  certificates unchanged. [M] N1 sphere, 11 roots vs exact-slope Newton references: max Re gap 2.8e-14 relative, max
+  Im gap 6.0e-15 absolute (before: 5.1e-12, 2.6e-11, 7.9e-11 on the three one-call roots); 27 -> 27 factorizations.
+  The wrong-variant control did NOT discriminate: the model slope meets the same bar on IL too. Exact route kept
+  because proposal 3 needs the certification-time derivatives.
+- m = 0 displacement, N1 axis 0.80: 32 -> 32 roots, classes unchanged, max move 9.87e-11 relative against the 1e-10
+  move bar (marginal, 1.25 % margin; this is the size of the correction, not a test pin). No pin edited, none failed.
+- Reflected branch: at `Omega_e == 0` exactly, `survey_potential_background` copies the direct results. [M] spherical
+  "Non-radial modes" block: both lists byte-identical, factorizations 54 -> 27, wall 103.8 -> 53.5 s. MPA1 axis 0.88
+  byte-identical (98 -> 98). Control: forcing the copy at axis 0.999 changes all 11 reflected frequencies.
+- Nested trials: (6,1) preparation taken from a valid (8,1) one (columns 1:7, 10:16). Identity gap 0 at five
+  frequencies, sphere and axis 0.99 (201x8). The fallback was selected 0 of 5 times on the reference surveys, so no
+  gain there; forced fallback: same 11 roots, setups 2 -> 1, factorizations 27 -> 27.
+- Functions added: none. Next in queue: proposal 2, then 4 (identity proven, entry below), then wave 3.
+
 ## 2026-11-22 — Identity proven: the d_r d_theta coefficient of the reduced IL rows vanishes (proposal 4 of the IL math study)
 
 - `wolfram/egal_il_mixed_coefficient.wl` (runner `wolfram/run_il_mixed_coefficient.zsh`), record
