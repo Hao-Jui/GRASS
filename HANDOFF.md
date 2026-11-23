@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-23 — Owner ruling ("Prune the four"): worktrees rd_stage1, d10_outer, centre_rows, green_split deleted
+
+- Removed with `git worktree remove --force` and pruned (about 330 MB): `rd_stage1` (stage I, landed as f7292c6; lane
+  tip 3535d4b now on no ref), `d10_outer` (eddb31b; record on dev), `centre_rows` (b232967; record on dev),
+  `green_split` (1651be5; records and patch on dev). All were clean; none held source not on dev except the
+  superseded stage I lane commits. Entries below that say these worktrees are "kept" are superseded.
+- Saved first: the OscillationTub scratch log HANDOFF names for the truncation-radius measurement,
+  `records/qnm/qnm_d10_outer_m1_log.tar.zst` (md5 2dc951a487212b60c21db03941bc36d3; inner `m1.log` md5 bfae820d0275d05fe12af5c46ad426eb, round trip
+  checked). Deleted without copy: builds and the OscillationTub scratch tree.
+- Remaining under `GRASS.wt/`: `lorenz_im` (active, astra), `rd_stage2` (paused stage II code a176a78, only copy),
+  and three from other work with unlanded patches: `sphere_limit`, `slow_rot_inertia`, `tracet_units`.
+
 ## 2026-11-23 — Dispatched (owner: "Repair Lorenz route"): design of an in-place repair of the Lorenz operator, falsifiers exterior-first (astra)
 
 - Brief Continuation 5, same astra session and scratch worktree, 3 h, design + cheap measurements with existing
