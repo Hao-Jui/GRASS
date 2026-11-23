@@ -1,5 +1,13 @@
 # Development handoff
 
+## 2026-11-22 — Taylor-2 certification re-based on 51cf2be: gates pass except two SLy_SRq damping rows; NOT landed, owner ruling pending
+- Lane tree `GRASS.wt/il_taylor_cert` 87d53ca (code e51c1a6 on 51cf2be); record `records/qnm/il_taylor_cert.md:215`, logs `il_taylor_cert_evidence/landing-*.log`. 401x8, MDIV 41, 1 thread, loaded host.
+- Factorizations base -> candidate: N1 sphere 27 -> 20 (11 roots), SLy_SRq sphere 23 -> 16 (7), MPA1 0.88 m=-2 25 -> 25 (8; five saved certifications offset by five floor factorizations), m=+2 27 -> 27 (10), N1 displacement axis 0.80 71 -> 49 (32). Counts and classes equal everywhere; no added solve set. No procedure added.
+- Missed bar (Im absolute, bar max(3 x base error, 2e-13)), SLy_SRq: Re omega 7.801005 error 1.691e-13 -> 6.161e-13 (bar 5.074e-13); 10.325654 error 3.983e-14 -> 9.930e-13 (bar 2.000e-13). The reference's own last Im Newton steps there are 3.539e-13 and 5.391e-13, so the reference is not resolved below the candidate's error; the data do not say whether the candidate is worse. Certification tolerance is 1e-10.
+- Displacement: root 0.627820 exceeded the direct bar (1.539e-12 / 1.241e-12), passed the Muller check (Re error 1.338e-12 -> 9.9e-15, Im 2.964e-13 -> 7.852e-13). Three marginal passes (96-98 % of bar) at 5.225751, 6.506072, 7.877567. Status 5 and the same incomplete window in both builds.
+- T2 minus true pencil, largest: IL 4.9e-14, displacement 1.05e-12. CTest by reach 23/23, two sentinels bitwise, closest properties pin 73 % of tolerance. Full suite NOT run.
+- Scope limit: wall times single loaded runs; MPA1 rotating cases gain no factorization.
+
 ## 2026-11-22 — Dispatched (owner request): independent architectural review of the QNM solvers (Opus, research and design only)
 
 - Brief `~/.celephais/briefs/brief_qnm_arch_review_opus_20261122.md` (owner's text verbatim plus the standing
