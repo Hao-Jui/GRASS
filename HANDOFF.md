@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-22 — Owner ruling: every proposal of the IL math study is accepted; order "2 then 4", third wave to follow
+
+- Owner (2026-11-22): "2 then 4. I accept every proposed optimisation." So proposals 3 (Taylor-2 pencil for the
+  second certification call, drops the second independent factorization), 6 (degree guards on a node subsample) and
+  8 (one-node LU blocks) are accepted too; no further decision is needed for the removed cross-check or guard.
+- Batch 1 (5, 1, 7) accepted and implementing (`GRASS.wt/il_batch1`). Lane finding at acceptance [code reading]:
+  the trial fallback is decided before any sample exists (`qnm_mode_mod.f90:1655` vs `:1763`), so proposal 7 saves
+  one setup when the fallback fires and no factorization; every `certify` call site uses the model slope today.
+- Proposal 2 (refine a refused Hermite fit, nested 9 -> 17) waits for the batch 1 harvest: same file
+  (`qnm_mode_mod.f90`). Brief not yet written.
+- Proposal 4: identity lane dispatched now (Codex sol xhigh, Wolfram script only, dispatcher runs it):
+  `~/.celephais/briefs/brief_il_mixed_identity_sol_20261122.md`, worktree `GRASS.wt/il_mixed_identity` at f39f467.
+  It proves or refutes that the d_r d_theta coefficient vanishes off the surface support and gives the per-caller
+  verdict (m = 0 displacement, Dirac). Implementation follows proposal 2.
+- Third wave, proposed order: 3, then 8, then 6 (see the session reply); not dispatched.
+
 ## 2026-11-22 — Identity D5: the seven flat exterior columns of the ten-row degree-2 block; only five decay at lambda != 0
 
 - [M] `wolfram/egal_rotating_dirac.wl` D5 (Codex sol xhigh, dispatcher run): 7/7 checks, 2 controls; 382 MiB. Needed
