@@ -47,6 +47,8 @@ module para_mod
 
   ! -- Solver state ----------------------------------------------------------
   logical :: output = .false.
+  logical :: sacra_export = .true.
+  logical :: spec_export = .false.
   logical :: timing = .false.
   logical :: quasi_radial_modes = .false.
   logical :: non_radial_modes = .false.

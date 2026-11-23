@@ -284,7 +284,8 @@ subroutine solution_properties()
                       energy, pressure, sound_speed, velocity_sq, &
                       r_e, r_circ, mass, MSUN, l_uni, I_inertia, Love2, &
                       pi, mphi_r, B_goal, mphi_goal, h_center, sphi_m, &
-                      B_coup, KAPPA, C, n_sat, KSCALE, output, quasi_radial_modes, Omega_e, qnm_upper_edge_hz
+                      B_coup, KAPPA, C, n_sat, KSCALE, output, quasi_radial_modes, Omega_e, qnm_upper_edge_hz, &
+                      spec_export
   use cheb_mod, only: cheb_diff_matrix, cheb_std_base, cheb_get_val_point
   use miscellaneous_mod, only: write_eq_profile, quasiradial_omega_per_hz, quasiradial_status, &
     quasiradial_grid, quasiradial_trials, quasiradial_root_counts, quasiradial_unavailable, &
@@ -292,6 +293,7 @@ subroutine solution_properties()
   use displacement_qnm_mod, only: survey_displacement_background
   use dirac_qnm_mod, only: dirac_background_modes
   use exporter_mod, only: initial_data_for_spec
+  use export_paths_mod, only: SPEC_EXPORT_FILE
   use toolkit_mod, only: interp, interp_dual, deriv_s_1d, integrate_profiles
   use ad_mod, only: dual, dual_var
   implicit none
@@ -351,7 +353,7 @@ subroutine solution_properties()
 
   if (output) call radial_configuration()
   !call to_alexis()
-  !call to_sizeng()
+  if (output .and. spec_export) call to_sizeng()
   call mass_radius()
   moi_love = moment_inertia()
   I_inertia = moi_love(1) / (mass/MSUN*l_uni)**3
@@ -440,8 +442,7 @@ contains
   subroutine to_sizeng()
     real(wp), parameter :: RHO_TO_KM = 1.e12_wp * 6.67408e-20_wp / (2.99792458e5_wp)**2
     real(wp), parameter :: K_KM = 218.04217865726338_wp
-    profile_file = "./Cont/sizeng.dat"
-    call initial_data_for_spec( profile_file, rho_0 / (KSCALE*C**2) * rho_to_km * K_km, &
+    call initial_data_for_spec( SPEC_EXPORT_FILE, rho_0 / (KSCALE*C**2) * rho_to_km * K_km, &
         alpha, rho, gama, ww * ( sqrt(K_km) / sqrt(KAPPA) ), sqrt(velocity_sq) )
   end subroutine to_sizeng  
 

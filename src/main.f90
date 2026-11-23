@@ -10,7 +10,8 @@ program grass
                       solver_type, A_diff, lambda1, lambda2, &
                       s_gp, SDIV, MDIV, s_pwr, C, KSCALE, &
                       surrogate, SURROGATE_RATIONAL, SURROGATE_LOEWNER, background_refinement, &
-                      qnm_n_mu, qnm_lower_edge_hz, qnm_upper_edge_hz
+                      qnm_n_mu, qnm_lower_edge_hz, qnm_upper_edge_hz, sacra_export, &
+                      spec_export
   use constrain_mod, only: hamiltonian
   use spin_integration_mod, only: virial_grv2
   use starting_model_mod, only: initialize_starting_model
@@ -42,6 +43,8 @@ program grass
   write(*,*) "QNM angular nodes: ", qnm_n_mu
   write(*,*) "QNM lower survey edge (Hz): ", qnm_lower_edge_hz
   write(*,*) "QNM upper survey edge (Hz): ", qnm_upper_edge_hz
+  write(*,*) "SACRA initial-data export: ", sacra_export
+  write(*,*) "SpEC initial-data export: ", spec_export
   block
     character(len=10), parameter :: mu_names(3) = ["Uniform   ", "Legendre  ", "Chebyshev "]
   write(*,*) "mu-grid: ", trim(mu_names(angular_collocation))

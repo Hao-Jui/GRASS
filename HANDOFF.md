@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-23 — SACRA and SpEC initial-data exports behind panel knobs, decoupled from the restart file (owner request)
+- `sacra_export` (panel, after `output`): wraps the SACRA filename build and `initial_data_for_sacra_aei` in `output_helper` (`spin_integration_mod.f90:677-698`); `write_restart_file` runs unconditionally under the existing guard (`output` and `run_task /= MRbuild`). Owner: MRcurve leaves no restart, by design (unchanged).
+- `spec_export` (panel): `to_sizeng` was never called (`!call to_sizeng()`); now `if (output .and. spec_export) call to_sizeng()` (`analysis_mod.f90:354`), file from `export_paths_mod` `SPEC_EXPORT_FILE` (`src/export_paths.f90` "./Cont/sizeng.dat" as before; `tests/CI/export_paths.f90` "./Res/sizeng.dat"). Call stays in `solution_properties`, where its arrays are prepared (`rho_0` from `prepare_common_data`).
+- Defaults keep behaviour: `sacra_export = .true.`, `spec_export = .false.` in both panels (owner's local `src/para_panel.f90:50-51` edited directly). Both echoed at startup (`main.f90`).
+- [M] Release build -j 2 53.7 s, 0.57 GB. CTest 9/9 (`test_restart_format`, `test_neutral_dispatch`, `test_gr_near_sphere`, `test_restart`, nonradial block rows); SACRA exports written to the working `Res/`; no `sizeng.dat` written. Not exercised: the SpEC writer with the knob on (never ran before either). Full suite NOT run.
+- Found, not fixed: stale binary `build/tests/test_st_uniform_r07` (Nov 14, no CTest row) holds the production SACRA path; a file in the production folder was written 10:39 today, before this build (`neutral_N1_K100_J.00...dat`), source not identified (another tree?). `exporter_mod.f90:22` error message names `write_eq_profile` instead of the SpEC writer. `restart_binary_path` defined twice (`regrid_mod.f90:15`, `spin_integration_mod.f90:648`).
+
 ## 2026-11-23 — Owner ruling: failed centre Green code REMOVED (worktree deleted); no dead code kept
 
 - Owner: "if it failed, remove the code". The stage A + root-search code was never on dev (checked: no

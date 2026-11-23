@@ -639,7 +639,7 @@ contains
   end subroutine write_moment_tail
 
   subroutine output_helper(D2_rho, D2_omega, D2_gama)
-    use para_mod, only: run_task, MRbuild, donut
+    use para_mod, only: run_task, MRbuild, donut, sacra_export
     use donu_mod, only: donutization_number
     real(wp), intent(in) :: D2_rho(SDIV,LMAX+1), D2_omega(SDIV,LMAX+1), D2_gama(SDIV,LMAX+1)
     real(wp) :: radial_geom(SDIV), volume_density(SDIV,MDIV), baryon_dens(SDIV,MDIV)
@@ -674,27 +674,28 @@ contains
     if (.not. output .or. run_task == MRbuild) return
 
     call cpu_time(t0); write(*,*) " "
-
-    rho_0 = n0_at_e(energy(1,1)) * MB
-    write(fname,"(A, A, A, f0.2, A, f0.3, A, es0.2e2, A,es0.2e2, A, es0.3e2, A, f0.3)") &
-      SACRA_EXPORT_DIR, trim(eos_file), &
-      "_J",    ang_mom, &
-      "_Mb",   mass_0/MSUN, &
-      "_B",    B_coup, &
-      "_mphi", sqrt(mphi_r*1.e10_wp/KAPPA)*l_uni, &
-      "_rhoc", rho_0, &
-      "_sphim",sphi_m
-    fname = adjustl(fname)
-    select case(trim(solver_type))
-    case("uniform")
-    case("const_j");  write(fname,"(A,A,f5.2)") trim(fname), "_A",  A_diff
-    case("uryu");     write(fname,"(A,A,f5.2,A,f5.2)") trim(fname), "_L1", lambda1, "_L2", lambda2
-    case default;     stop "Unknown solver type"
-    end select
-    fname = trim(fname)//".dat"
-
     write(*,"(A)",advance='no') " Off-loading data ..."
-    call initial_data_for_sacra_aei(trim(fname))
+
+    if (sacra_export) then
+      rho_0 = n0_at_e(energy(1,1)) * MB
+      write(fname,"(A, A, A, f0.2, A, f0.3, A, es0.2e2, A,es0.2e2, A, es0.3e2, A, f0.3)") &
+        SACRA_EXPORT_DIR, trim(eos_file), &
+        "_J",    ang_mom, &
+        "_Mb",   mass_0/MSUN, &
+        "_B",    B_coup, &
+        "_mphi", sqrt(mphi_r*1.e10_wp/KAPPA)*l_uni, &
+        "_rhoc", rho_0, &
+        "_sphim",sphi_m
+      fname = adjustl(fname)
+      select case(trim(solver_type))
+      case("uniform")
+      case("const_j");  write(fname,"(A,A,f5.2)") trim(fname), "_A",  A_diff
+      case("uryu");     write(fname,"(A,A,f5.2,A,f5.2)") trim(fname), "_L1", lambda1, "_L2", lambda2
+      case default;     stop "Unknown solver type"
+      end select
+      fname = trim(fname)//".dat"
+      call initial_data_for_sacra_aei(trim(fname))
+    end if
     call write_restart_file(restart_binary_path)
 
     call cpu_time(t1); write(*,"(A, f12.6, A)") "   took ", t1-t0, " [s]"
