@@ -1,5 +1,23 @@
 # Development handoff
 
+## 2026-11-23 — Exterior probe lane accepted with eight rulings; bars revised before any data; E5 (frame dragging) deferred
+
+- Brief Continuation 1. Lane's read-only findings: the sixth-difference end row selects nothing by itself; the
+  selection is made by the phased discrete exterior as a whole (the incoming envelope's phase step passes pi in the
+  last 8-12 nodes), and can be measured as the rank of value-plus-derivative data of the exterior kernel at two
+  vacuum cuts. On exact isotropic Schwarzschild the native 2-D operator is block-diagonal per harmonic, so the probe
+  assembles the NATIVE operator and projects, rather than rebuilding it. The real donor exterior (off-shell at
+  1e-4 to 1e-5) mixes harmonics and is not reproduced; its leakage is now a reported quantity.
+- Bars that could not fail were relabelled instrument checks (restricted-flux Gram, gauge cross-work, the zz
+  monopole mean, the l = 2 quadrupole filter). Closure-sensitive bars: rank at the cuts, smallest singular value of
+  the exterior block, outgoing / incoming intersection, incoming admixture < 1e-6, complex-frequency agreement 1e-6.
+- Added E1b, missing from the design: nothing checked the propagation direction of the six non-physical l = 2
+  columns; now rank([S_out S_in]) = 2F and a resolved minimum principal angle >= 1e-3.
+- E5 (frame dragging linear in J) NOT run: at O(J) polar l = 2 couples to axial l = 1, 3 (a 12-field system), the
+  master is not gauge-invariant there, no vector-wave solver exists, and the wrong variant vanishes at infinity.
+  Deferred to the designer if E1-E4 pass; step 1 therefore does not test rotational mixing in the exterior.
+- Lane's stated risk: Lorenz-gauge log terms may degrade the gauge / subsidiary columns before the master.
+
 ## 2026-11-23 — Dispatched (owner: "fund step 1"): 1-D probe of the existing Lorenz exterior, the first falsifier of the Lorenz repair (Opus, scratch)
 
 - Brief `~/.celephais/briefs/brief_lorenz_exterior1_opus_20261123.md`, scratch `GRASS.wt/lorenz_im/build-test/lorenz_im/exterior1/`,
