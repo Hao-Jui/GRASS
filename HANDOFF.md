@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-22 — Real-edge stage 1 FAILS with fluid forcing at the F frequency too; nothing further built
+
+- [M] Same lane and scratch; verdict lines read by the dispatcher from `logs/s22_verdict.out`. S22 = the 19 x 19
+  degree-2 fluid-trial block of the projected pencil, N1, Omega = 0, a2t edge rows unchanged, edges 27.6 / 32.3 /
+  39.0 r_e. Relative Frobenius spread of Im S22 across radii at 801 (bar 0.4 %): 2.20 % at omega 0.72533, 2.86 % at
+  0.6015. Today's rows 16.7 % / 44.6 %. 401 -> 801 change (bar 1e-3): 1.04-3.41 % with the a2t rows and 1.04-1.60 %
+  with today's rows, at every radius: Im S22 is not converged in resolution with either edge. Cause not traced.
+- [M] ||Im S22|| / ||Re S22|| = 1.7-2.4e-5. Im of the eigenvalue of (S22, G22) nearest zero at 801, a2t: 2.672 /
+  2.655 / 2.714e-6 (0.72533), 1.079 / 1.058 / 1.049e-6 (0.6015).
+- [M] Finding: with FLUID forcing the bounded non-decaying gauge column W_slow still carries 93-99 % of the edge field
+  values (K 0.5-3.0 %, outgoing wave 2.5-24 %). So the earlier "the trial forcing is mostly gauge content" was not
+  special to the bump: the weak-Euler defect drives the ten-row system far from Dirac gauge (D4 made exact, D5's
+  non-decaying columns now sized). Interpretation, untested: this, not the edge, may set the drift.
+- Verdict by the registered branch: stage 1 fails for fluid forcing. Two failed measures of the same route; no third
+  attempt. Stage 2 (inward transport) not built and not recommended on this evidence: it changes the exterior, not
+  the gauge content. The complex ray would meet the same two non-decaying columns.
+- Evidence `records/qnm/qnm_d10_edge_evidence.tar.zst` replaced by the continuation-3 bundle (md5
+  00fb23c0d8d465b115b8ea3dcd10a036, 57 entries, includes the earlier tests). Jobs 31 / 60 s, peak 1.13 GiB.
+- Still open with the owner: ruling on the missed test-1 control. Stage II stays PAUSED. Reopening condition, revised:
+  a design that controls the gauge content of the ten-row system (conserved perturbed matter, or imposed gauge without
+  first-order rows) and then an outer treatment; the bulk result (degree-2 convergence) stands.
+
 ## 2026-11-22 — Dispatched (owner: "2 then 4"): mixed-derivative product skip in the shared QNM assembly (Codex sol high)
 
 - Brief `~/.celephais/briefs/brief_il_mixed_skip_sol_20261122.md`; worktree `GRASS.wt/il_mixed_skip` at 2dba2f3.
