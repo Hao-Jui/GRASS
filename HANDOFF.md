@@ -1,5 +1,10 @@
 # Development handoff
 
+## 2026-11-23 — Owner funded the IL perturbation-grid ladder; lane dispatched (acceptance turn)
+- Question: is each IL root's perturbation error a clean c h^2 series in n_p? Clean -> measure Richardson from two coarse levels (101+201 ~0.75x the cost of 401) against plain 401; irregular -> locate it as input to a higher-order-stencil design.
+- Design: background fixed at 1601 radial nodes via `background_refinement` (16/8/4/2/1 for n_p 101/201/401/801/1601); reference n_p = 1601 on the same background (perturbation error only); N1 sphere, MPA1 0.88 both signs, SLy_SRq sphere; roots from the 401 survey, other levels by seeded polish, one 201 survey per background for completeness.
+- Lane `GRASS.wt/il_pert_ladder` at 56f8416, Codex sol high, brief `~/.celephais/briefs/brief_il_pert_ladder_sol_20261123.md`. Measurement only.
+
 ## 2026-11-23 — LANDED: row-balanced retry of a refused first Hermite fit (IL wave 4 item 2); MPA1 m=+2 survey 27 -> 19 LU
 - Squash of `GRASS.wt/il_survey_calls` 495f671 on 72a9020 (dev had no `src/`/`tests/` change since). Record `records/qnm/il_survey_calls.md` (census, rulings, candidates), evidence 1.08 MB.
 - Change (`qnm_mode_mod.f90` near :1362, +16/-8, zero procedures): when the first H2 fit on the nine cached jets refuses the 1e-5 training gap, refit them with the existing row balancing (already applied to fits with > 9 nodes, `:2642`) before the whole-band refinement; on refusal the old refinement follows. Same gap bar, guard comparison, pole checks and full certification.
