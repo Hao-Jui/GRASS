@@ -282,7 +282,7 @@ subroutine solution_properties()
   use para_mod, only: wp, SDIV, MDIV, s_gp, s_e, &
                       gama, rho, alpha, ww, omg, sphi, enthalpy, &
                       energy, pressure, sound_speed, velocity_sq, &
-                      r_e, r_circ, mass, MSUN, l_uni, I_inertia, Love2, &
+                      r_e, r_circ, mass, MSUN, G, I_inertia, Love2, &
                       pi, mphi_r, B_goal, mphi_goal, h_center, sphi_m, &
                       B_coup, KAPPA, C, n_sat, KSCALE, output, quasi_radial_modes, Omega_e, qnm_upper_edge_hz, &
                       spec_export
@@ -306,7 +306,7 @@ subroutine solution_properties()
   real(wp), dimension(SDIV) :: susceptibility, suscep_slope
   real(wp), dimension(SDIV,MDIV) :: rho_0
   character(128) :: profile_file, mphi_str, B_str, M_str, sdiv_str, mdiv_str
-  real(wp) :: moi_love(2), cc, yy
+  real(wp) :: moi_love(2), cc, yy, mass_km
   logical :: use_scalar ! local snapshot of the flag
   real(wp), dimension(SDIV)  :: gamj, schwarz, gg, BV
   real(wp) :: delt = 0.005
@@ -356,9 +356,10 @@ subroutine solution_properties()
   if (output .and. spec_export) call to_sizeng()
   call mass_radius()
   moi_love = moment_inertia()
-  I_inertia = moi_love(1) / (mass/MSUN*l_uni)**3
+  mass_km = mass * G / (C*C*1.e5_wp)
+  I_inertia = moi_love(1) / mass_km**3
 
-  cc = (mass/MSUN*l_uni) / (r_circ/1.e5_wp)
+  cc = mass_km / (r_circ/1.e5_wp)
   yy = moi_love(2)
   Love2 = k2_from_surface_y(cc, yy) * 2.0_wp / cc**(2*2+1) / real(2*2-1, wp)
   if (output .and. quasi_radial_modes .and. Omega_e == 0._wp) then
@@ -479,36 +480,42 @@ end subroutine prepare_common_data
   
 function moment_inertia() result(val)
   use iso_fortran_env, only: error_unit
-  use para_mod, only: wp, SDIV, s_gp, r_e, KAPPA, energy, pressure, sound_speed, &
-                      C, KSCALE, rho_uni, prs_uni, pi
+  use para_mod, only: wp, SDIV, s_gp, r_e, KAPPA, energy, pressure, &
+                      gama, rho, alpha, sphi, B_coup, has_scalar, &
+                      C, KSCALE, rho_uni, pi
   use nag_compat_mod, only: d02pcf
   use toolkit_mod, only: interp
   implicit none
-  real(wp) :: r_in, r_surf, r_start ! in km
+  real(wp) :: r_in, r_surf, r_start, r_out ! in km
+  integer :: leg
   integer, parameter :: neqn = 4
   real(wp) :: relerr = 1.e-8_wp, abserr = 1.e-8_wp
-  real(wp) :: val(2), ec, pc, y(neqn), yp(neqn)
-  real(wp) :: s_fail, e_fail, p_fail, vs2_fail
+  integer, parameter :: exterior_doublings = 10 ! scalar tail followed out to 2**10 r_surf
+  real(wp) :: val(2), ec, pc, acoup4, y(neqn), yp(neqn)
+  real(wp) :: s_fail, e_fail, p_fail
   integer :: flag, step_count
   logical :: debug = .false.
 
   r_surf = r_e * sqrt(KAPPA) / 1.e5_wp
   r_in = r_surf * s_gp(2) / ( 1.0_wp - s_gp(2) )
   r_start = r_in
-  ec = energy(1,1) / (C*C*KSCALE) * rho_uni
-  pc = pressure(1,1) / KSCALE * prs_uni
+  acoup4 = exp(-sphi(1,1)**2 * B_coup) ! energy and pressure are Jordan frame
+  ec = energy(1,1) / (C*C*KSCALE) * rho_uni * acoup4
+  pc = pressure(1,1) / (C*C*KSCALE) * rho_uni * acoup4
 
-  y(1) = r_in - pi * ec * r_in**3
+  y(1) = r_in * exp((4.0_wp * alpha(2,1) + gama(2,1) - rho(2,1)) / 6.0_wp)
   y(2) = 8.0_wp * pi / 15.0_wp * y(1)**5 * (ec+pc)
-  y(3) = 4.0_wp * pi * ec * y(1)**2 * (1.0_wp + 4.0_wp * pi * ec * y(1)**2 / 3.0_wp)
+  y(3) = 4.0_wp * pi / 3.0_wp * ec * y(1)**3
   y(4) = 2.0_wp
-  yp(1)= 1 - 3.0_wp * pi * ec * r_in**2
-  yp(2)= 8.0_wp * pi / 3.0_wp * y(1)**4 * (ec+pc)
-  yp(3)= 8.0_wp * pi * ec * y(1) * (1.0_wp + 2.0_wp * pi * ec * y(1)**2)
-  yp(4)= 0.0_wp
 
-  flag = 1
-  call d02pcf(deriv, neqn, y, yp, r_in, r_surf, relerr, abserr, flag, step_count, debug)
+  ! y stops at the surface; with a scalar field I is reached only beyond it.
+  do leg = 0, merge(exterior_doublings, 0, has_scalar)
+    r_out = r_surf * 2.0_wp**leg
+    flag = 1
+    call d02pcf(deriv, neqn, y, yp, r_in, r_out, relerr, abserr, flag, step_count, debug)
+    if (abs(flag) /= 2) exit
+    if (leg == 0) val(2) = y(4)
+  end do
   if (abs(flag) /= 2) then
     write(error_unit,'(A,I0)') "d02pcf failed with flag = ", flag
     select case (abs(flag))
@@ -523,7 +530,7 @@ function moment_inertia() result(val)
     end select
     write(error_unit,'(A,1X,ES22.14)') "  t_start   :", r_start
     write(error_unit,'(A,1X,ES22.14)') "  t_fail    :", r_in
-    write(error_unit,'(A,1X,ES22.14)') "  t_out     :", r_surf
+    write(error_unit,'(A,1X,ES22.14)') "  t_out     :", r_out
     write(error_unit,'(A,1X,I0)')      "  steps     :", step_count
     write(error_unit,'(A,1X,ES22.14)') "  ec        :", ec
     write(error_unit,'(A,1X,ES22.14)') "  pc        :", pc
@@ -532,18 +539,14 @@ function moment_inertia() result(val)
     s_fail = r_in / (r_in + r_surf)
     call interp(s_gp, energy(:,1),   SDIV, s_fail, e_fail)
     call interp(s_gp, pressure(:,1), SDIV, s_fail, p_fail)
-    call interp(s_gp, sound_speed,   SDIV, s_fail, vs2_fail)
     e_fail = e_fail / (C*C*KSCALE) * rho_uni
-    p_fail = p_fail / KSCALE * prs_uni
+    p_fail = p_fail / (C*C*KSCALE) * rho_uni
     write(error_unit,'(A,1X,ES22.14)') "  s_fail    :", s_fail
     write(error_unit,'(A,1X,ES22.14)') "  e_local   :", e_fail
     write(error_unit,'(A,1X,ES22.14)') "  p_local   :", p_fail
-    write(error_unit,'(A,1X,ES22.14)') "  vs2_local :", vs2_fail
-    write(error_unit,'(A,1X,ES22.14)') "  (e+p)/vs2 :", (e_fail + p_fail) / vs2_fail
     error stop "moment_inertia: d02pcf failed"
   end if
   val(1) = y(2)
-  val(2) = y(4)
   !write(*,"('Double check Schwarzschild radius:',es18.9,'  ADM mass:',es18.9, '  RK45 steps :', i5)") &
   !  abs(1.0_wp-r_circ/1.e5_wp/y(1)), abs(1.0_wp-y(3)/l_uni/(mass/MSUN)), step_count
 
@@ -552,24 +555,27 @@ end function moment_inertia
 subroutine deriv(t, y, yp)
   use precision_mod, only: wp
   use para_mod, only: SDIV, KAPPA, r_e, s_gp, &
-                      gama, rho, alpha, sphi, energy, pressure, sound_speed, &
-                      C, KSCALE, rho_uni, prs_uni, pi, has_scalar
+                      gama, rho, alpha, sphi, energy, pressure, B_coup, &
+                      C, KSCALE, rho_uni, pi, has_scalar
   use ad_mod, only: dual, dual_var
+  use sphere_mod, only: dy_dr_is
   use toolkit_mod, only: interp, interp_dual
   implicit none
   real(wp), intent(in) :: t, y(:)
   real(wp), intent(out) :: yp(:)
-  real(wp) :: gama_val, rho_val, s_h, e, p, elm, dpdr, QQ
-  real(wp) :: dalphads, logP, dsphids, vs2, r_surf
+  real(wp) :: gama_val, rho_val, s_h, e, p, p_code, elm, acoup4, length
+  real(wp) :: dalphads, logP, dsphids, r_surf
+  logical :: exterior
   type(dual) :: s_d, alpha_d, sphi_d
 
-  r_surf = r_e * sqrt(KAPPA) / 1.e5_wp
+  length = sqrt(KAPPA) / 1.e5_wp ! code length in km
+  r_surf = r_e * length
+  exterior = has_scalar .and. t > r_surf
   s_h = t / ( t + r_surf )
   call interp(s_gp, gama(:,1)     , SDIV, s_h, gama_val)
   call interp(s_gp, rho(:,1)      , SDIV, s_h,  rho_val)
   call interp(s_gp, energy(:,1)   , SDIV, s_h,        e)
   call interp(s_gp, pressure(:,1) , SDIV, s_h,        p)
-  call interp(s_gp, sound_speed   , SDIV, s_h,      vs2)
   s_d = dual_var(s_h)
   call interp_dual(s_gp, alpha(:,1), SDIV, s_d, alpha_d)
   call interp_dual(s_gp, sphi(:,1),  SDIV, s_d,  sphi_d)
@@ -578,19 +584,20 @@ subroutine deriv(t, y, yp)
 
   logP = ( 4.0_wp * alpha_d%val + gama_val - rho_val ) / 12.0_wp
 
-  e = e / (C*C*KSCALE) * rho_uni
-  p = p / KSCALE * prs_uni
+  acoup4 = merge(0.0_wp, exp(-sphi_d%val**2 * B_coup), exterior)
+  e = e * acoup4 / (C*C*KSCALE) * rho_uni
+  p_code = p * acoup4
+  p = p_code / (C*C*KSCALE) * rho_uni
 
   elm = 1.0_wp / ( 1.0_wp + s_h * (1.0_wp - s_h) * dalphads )**2
-  dpdr= - (e+p) * (y(3) + 4.0_wp * pi * y(1)**3 * p) / (y(1) * (y(1) - 2.0_wp * y(3)))
 
   yp(1) = exp(2.0_wp * logP) * ( 1.0_wp + s_h * (1.0_wp - s_h) * dalphads )
   yp(2) = 8.0_wp / 3.0_wp * pi * y(1)**4 * (e+p) * ( 1.0_wp - 5.0_wp * y(2) / 2.0_wp / y(1)**3 + y(2)**2 / y(1)**6 ) * elm
   yp(3) = 4.0_wp * pi * y(1)**2 * e
 
-  QQ  = -real((1+1)*(1+2), wp) * elm / y(1)**2 - dpdr**2 &
-      + 4.0_wp * pi * elm * (5.0_wp * e + 9.0_wp * p + merge((e+p) / vs2, 0._wp, vs2 > 1.e-6_wp))
-  yp(4) = -y(4)**2 / y(1) - y(4) * elm / y(1) * (1.0_wp + 4.0_wp * pi * y(1)**2 * (p-e)) - QQ * y(1)
+  ! The EOS response at the local pressure: an interpolated sound speed rings at the surface.
+  yp(4) = 0.0_wp
+  if (.not. exterior) yp(4) = dy_dr_is(t/length, y(1)/length, y(3)/length, max(p_code, 0.0_wp), y(4)) / length
 
   if (has_scalar) then
     yp(2) = yp(2) + y(2) * y(1) * ( 1.0_wp - 2.0_wp * y(2) / y(1)**3 ) / yp(1)**2 &
@@ -599,7 +606,6 @@ subroutine deriv(t, y, yp)
 
   yp(2) = yp(2) * yp(1)
   yp(3) = yp(3) * yp(1)
-  yp(4) = yp(4) * yp(1)
 end subroutine deriv
 
 end module analysis_mod

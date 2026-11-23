@@ -19,6 +19,7 @@ program test_static_tide
   implicit none
   real(wp), parameter :: density_unit = 1.61930347e-18_wp
   real(wp) :: epsilon_bar = 0.144384_wp, k2_ref = 0.0738907404656207_wp, y_ref = 0.8659280276021700_wp
+  real(wp) :: i_ref = 39.753395_wp
   real(wp) :: y_tied_ref = 0.8134693704969433_wp
   type(static_tide_result) :: tide, tied, invalid
   type(axisymmetric_mode) :: axisymmetric
@@ -35,6 +36,7 @@ program test_static_tide
   if (trim(argument) == 'low-compactness') then
     epsilon_bar = 0.0636_wp; k2_ref = 0.129053956689404406_wp
     y_ref = 0.5787317745679741796_wp; y_tied_ref = 0.564024001150000144_wp
+    i_ref = 32.865610_wp
     call get_command_argument(2,argument)
     if (command_argument_count() > 2 .or. (command_argument_count() == 2 .and. trim(argument) /= '801')) &
       error stop 'test_static_tide: expected low-compactness with optional 801'
@@ -166,6 +168,9 @@ program test_static_tide
       end if
     end do
     moi = moment_inertia()
+    call assert_rel_near('slow-rotation I against TOV and Hartle',i_ref*(density_unit/RHO_UNI)**1.5_wp, &
+      moi(1),3.e-4_wp)
+    call assert_rel_near('moment_inertia surface y',y_ref,moi(2),3.e-4_wp)
     write(*,'(A,2ES24.15)') 'STATIC_MOMENT_INERTIA y relative_error: ',moi(2),moi(2)/y_ref-1._wp
     call solve_static_tide(0,i_match,.false.,invalid)
     call assert_true('invalid outer node refused',invalid%status == NEUTRAL_BAD_INPUT)

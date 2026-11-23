@@ -193,7 +193,6 @@ module para_mod
   real(wp), parameter :: E_SURFACE = 7.8_wp * C**2 * KSCALE
   real(wp), parameter :: P_SURFACE = 1.01e8_wp * KSCALE
   real(wp), parameter :: RHO_UNI   = 7.4259154861063358e-19_wp
-  real(wp), parameter :: PRS_UNI = rho_uni/(C*1.e5_wp)**2
   real(wp), parameter :: F_UNI     = 2.029739818539300e5_wp
   real(wp), parameter :: HBAR      = 6.582119569e-16_wp
   real(wp), parameter :: L_UNI     = 1.4769994423016508_wp
