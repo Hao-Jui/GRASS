@@ -58,6 +58,14 @@
   [3.109, 4.514]). The band itself changes only at rounding, so the survey's window flags react to a 1e-13-level
   perturbation of the pencil; cause not isolated. Assembly gain there is small (0.053 -> 0.043 s).
 - Dirac row and both sentinels bitwise equal to base; CTest 22/22; no pin edited.
+- 2026-11-22 follow-up (owner: "run the displacement band check"), lane commit 0944e2f, same binary, mask absent vs
+  all-false, six frequencies: [M] mixed block at its source 8.8e-21 global, <= 2.2e-16 node-local, so displacement
+  has NO genuine mixed coefficient (candidate "missed term" excluded). Band gap <= 5.9e-15 worst row. Projected
+  pencil gap 5e-16 .. 1.6e-13 global, up to 2.5e-12 worst row (omega 3.8); Gram gap 0. So the solve amplifies the
+  band rounding by 1e2-1e3; the pre-registered 1e-13 pencil bar is exceeded and the lane gives no reading.
+  The moved root is certified on both builds, not at floor, estimates 8.85e-11 and 6.14e-11: the 1.098e-10 move is
+  inside the sum of the two estimates. Why the window [3.109, 4.514] is flagged on the new build: NOT logged,
+  unknown. Both surveys return status 5 (branch lost) overall. IL control reproduced 6.04e-17.
 - Open: land for IL only (displacement passes no mask), land for both, or hold. Reopening note for the
   displacement survey: its completeness flags are sensitive to rounding-level changes of the pencil.
 
