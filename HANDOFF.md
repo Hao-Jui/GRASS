@@ -1,5 +1,8 @@
 # Development handoff
 
+## 2026-11-23 — Dispatched architecture steps E1 + E3 + E5, then E2 + E4 (Codex sol xhigh, acceptance turn)
+- Worktree `GRASS.wt/qnm_arch_steps` at b78db87; brief `~/.celephais/briefs/brief_qnm_arch_steps_sol_20261122.md`; launcher `~/.celephais/lanes/qnm_arch_steps_launch.sh`. Two commits, each with its own byte bar; Part 2 failing does not hold Part 1.
+
 ## 2026-11-23 — LANDED (owner: "land with measured bound on MPA1"): proven IL setup comparisons removed
 - Squash of `GRASS.wt/il_setup_guards` 8fe5cad (candidate 8a3e1e5 on c584c10); dev had no `src/` or `tests/` change since c584c10, so the lane's reach run stands: CTest 23/23, two sentinels bitwise. Full suite NOT run. Numbers in the entry "IL setup guards: all gates pass except coefficient bytes" below.
 - Owner replaced the MPA1 axis 0.88 coefficient byte bar by the measured bound: `weak_terms` 3,391 of 1,587,960 values differ by <= 1.11e-16 absolute (magnitude 4.30e13), pencil <= 1.38e-18 relative, roots <= 4.65e-14 relative, counts, classes, factorizations equal. N1 and SLy_SRq bytewise. Unexplained: root gap ~1e4 x pencil gap (reopening observation: polish one root from the same start on both builds).
