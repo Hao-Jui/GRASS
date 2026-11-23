@@ -130,7 +130,7 @@ Rows ran during a sibling lane's suite run (load average 6 to 11), so walls are 
 
 ## Evidence
 
-`GRASS.wt/nan_production/scratch/nan_production_logs.tar.zst`, untracked (scripts, probes, row logs, plants), 347 KB,
+`records/core/nan_production_logs.tar.zst` (scripts, probes, row logs, plants), 347 KB,
 md5 696cbbf86052c6b660463a00584ab905, round trip identical. Build trees remain in that scratch folder (714 MB in all).
 
 Rollback: `git revert` of the commit that adds this file and of the fix commit before it.

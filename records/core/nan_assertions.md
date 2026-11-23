@@ -68,7 +68,7 @@ Linux, sanitizers, other compilers, the full ctest label set (rows that never ca
 
 ## Evidence and resources
 
-- `GRASS.wt/nan_assertions/scratch/nan_assertions_logs.tar.zst`, untracked, md5 22ffd8fd5536817e81784c9bbe7afc8d,
+- `records/core/nan_assertions_logs.tar.zst`, md5 22ffd8fd5536817e81784c9bbe7afc8d,
   round trip identical.
 - [M] Peak RSS: builds 590 MB at `-j 2`, rows 996 MB.
 - Registration sits two lines from the d02pcf lane's, so the two merge without conflict ([M] three-way merge, 0 conflicts).

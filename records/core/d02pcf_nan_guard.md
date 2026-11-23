@@ -66,7 +66,7 @@ MR sequences. The CI workflow's unit-test regex does not select the new test (no
 
 ## Evidence and resources
 
-- Scripts and logs: `GRASS.wt/d02pcf_nan/scratch/d02pcf_nan_logs.tar.zst`, untracked, md5
+- Scripts and logs: `records/core/d02pcf_nan_logs.tar.zst`, md5
   d59426a28de9958db7a8f416567cbd22, round trip identical.
 - [M] Peak RSS: build 576 MB at `-j 2`, rows 1.04 GB. Single-file test compiles and runs did not hold the suite lock; no timing is claimed.
 

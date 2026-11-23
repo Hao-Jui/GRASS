@@ -68,15 +68,15 @@ Also open, outside the three gates:
 ## Not verified
 
 Checked at landing: [M] the full ctest set on the merged tree (over dev 371cb34, later commits docs only), Release,
-1 thread: 71 of 71 pass, 0 unexpected FAIL lines, 650.7 s. Log `GRASS.wt/nan_landing/scratch/nan_landing_ctest.log.zst`,
-untracked, md5 c868cee27b0e5c65e4235cc6e9a459c0.
+1 thread: 71 of 71 pass, 0 unexpected FAIL lines, 650.7 s. Log `records/core/nan_landing_ctest.log.zst`,
+md5 c868cee27b0e5c65e4235cc6e9a459c0.
 
 Linux and other awks, sanitizers, other compilers, the whole `make test-neutral-physical` target (its new
 line was run on the CMake-built driver), opt-in modes other than `ladder` and the forced branches.
 
 ## Evidence and resources
 
-- `GRASS.wt/nan_gates/scratch/nan_gates_logs.tar.zst`, untracked, 176 KB, md5 45890bac3548dff75e1648452e630e92, round
+- `records/core/nan_gates_logs.tar.zst`, 176 KB, md5 45890bac3548dff75e1648452e630e92, round
   trip identical. Rebuild: the scripts are in the archive.
 - [M] Peak RSS: builds 577 MB, rows 2.02 GB, opt-in ladder 2.88 GB, driver 367 MB. No swap growth.
 - Scratch build trees remain in that worktree; nothing was deleted.

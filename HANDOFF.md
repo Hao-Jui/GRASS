@@ -1,5 +1,10 @@
 # Development handoff
 
+## 2026-11-23 — Pruned six landed worktrees (owner: "prune the six"), about 2.4 GB
+- Removed `GRASS.wt/` nan_production (1.1 G), nan_gates (392 M), d02pcf_nan (366 M), nan_landing (361 M), nan_assertions (154 M), rd_wolfram (23 M); all HEADs on dev, no process in them. Deleted with them: lane scratch scripts, builds, and rd_wolfram's regenerable Wolfram stage cache (`wolfram/rotating_dirac/stage/*.mx`).
+- Kept, md5 and zstd round trip verified: five cited archives now tracked in `records/core/` (`nan_production_logs.tar.zst`, `nan_landing_ctest.log.zst`, `d02pcf_nan_logs.tar.zst`, `nan_assertions_logs.tar.zst`, `nan_gates_logs.tar.zst`; 31-347 KB each); `d02pcf_landing_logs.tar.zst` (3.25 MB, over the 1 MB commit cap) at `~/.celephais/archive/grass_d02pcf_landing_logs_20261122.tar.zst`, untracked. Citations in HANDOFF and `records/core/{d02pcf_nan_guard,nan_assertions,nan_gates,nan_production}.md` repointed.
+- Still open (owner's word needed): sphere_limit (3.9 G, one commit not on dev), rd_stage1 (265 M, squash-merged), centre_rows and green_split (lane commits exist only there). Kept: il_survey_calls, il_jet_order, lorenz_im, slow_rot_inertia, tracet_units, rd_stage2, d10_outer.
+
 ## 2026-11-23 — Stage 1 lane accepted with eight rulings; bars revised before any data; split into 1a (conservative assembly) and 1b (lift, exterior, flux)
 
 - The lane's read-only turn showed several of the dispatcher's bars were ill-posed (brief Continuation 1):
@@ -1097,7 +1102,7 @@
   (a NaN restart grid is accepted), `qnm_mode_mod.f90:758` (scaled samples unchecked; zggev at :936 does not return on
   overflow), `dirac_qnm_mod.f90:167` (`== huge` lets NaN or Inf omega^2 pass); dev's root Makefile builds
   `constraint_mod` before `spin_derivatives_mod`. Not verified: Linux, sanitizers, full ctest, rows outside the reach.
-- Logs `GRASS.wt/nan_production/scratch/nan_production_logs.tar.zst`, md5 696cbbf86052c6b660463a00584ab905.
+- Logs `records/core/nan_production_logs.tar.zst`, md5 696cbbf86052c6b660463a00584ab905.
   Rollback: `git revert` of the docs commit, then of the fix commit.
 
 ## 2026-11-22 — Dispatched (owner: "Fund probe"): scratch degree-2 star probe of the ten-row stage II (Opus)
@@ -1198,7 +1203,7 @@
   (uniform), 8.811292154 (const-j), 9.373078859 (Uryu): still 5-9 % wrong, the inertia patch ec48f5d is not landed.
 - Not verified: rows outside the reach (full set not rerun), Linux, sanitizers, MR sequences. Open: OscillationTub's copy
   has the same dead guard; a NaN relerr / abserr is still replaced by the floor.
-- Log `GRASS.wt/nan_landing/scratch/d02pcf_landing_logs.tar.zst`, untracked, md5 f9756727a839195fb98168689aa6a1a0.
+- Log `~/.celephais/archive/grass_d02pcf_landing_logs_20261122.tar.zst`, untracked, md5 f9756727a839195fb98168689aa6a1a0.
 - Rollback, newest first: `git revert --no-edit` of the commit that adds this entry, then dd018cf, 38da782.
 
 ## 2026-11-22 — d02pcf NaN guard fixed (`GRASS.wt/d02pcf_nan`), since landed
@@ -1217,7 +1222,7 @@
 - 84f8b51, e4d6f36, ff6af8e are 42e75da, 4499544, c95e40e on dev. Tests and docs only: no src, pin or tolerance change.
 - [M] Merged tree, full ctest set, Release, T1: 71 of 71 pass, 0 unexpected FAIL lines, 650.7 s, peak RSS 2.04 GB, no
   swap growth. Run on the stack over 371cb34; dev then gained two commits that touch HANDOFF.md only. Four hard-coded
-  export paths were redirected in the test copy. Log `GRASS.wt/nan_landing/scratch/nan_landing_ctest.log.zst`, untracked, md5 c868cee27b0e5c65e4235cc6e9a459c0.
+  export paths were redirected in the test copy. Log `records/core/nan_landing_ctest.log.zst`, md5 c868cee27b0e5c65e4235cc6e9a459c0.
 - This replaces "full ctest" and "rows not rerun" under Not verified in the two entries below. Still not verified:
   Linux, other awks, sanitizers, other compilers, Debug beyond 14 rows, the whole Makefile physical target.
 - Still open: three rows pass on a NaN that production drops (`records/core/nan_gates.md`; lane `GRASS.wt/nan_production`,
