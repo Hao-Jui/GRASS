@@ -1,5 +1,8 @@
 # Development handoff
 
+## 2026-11-22 — Owner funded architecture steps E1 + E3 + E5 (dispatch after the setup-guard lane lands; same file)
+- Steps as in `records/qnm/qnm_architecture_review*.md`. E2 and E4 not funded yet: owner asked why they were left out; answer given = only ordering (review base predates Taylor-2 c584c10, their regions need re-reading on current code; E4 changes the cache read by the m = 0 survey). No technical objection.
+
 ## 2026-11-22 — IL setup guards: candidate stopped at the coefficient byte gate on MPA1 0.88; not committed, lane resumed
 - Lane tree `GRASS.wt/il_setup_guards` 071412e (record `records/qnm/il_setup_guards.md:103` there). Candidate moves the vacuum comparison (`qnm_tensor_grid_mod.f90:631-641`) and the source and weak comparisons (`potential_qnm_mod.f90:1545-1564,1617-1635`) into existing tests; no procedure added; sample admission kept.
 - Setup wall base -> candidate, loaded host, 51cf2be-era base: N1 sphere 4.210 -> 2.803 s (coefficients byte-identical); MPA1 0.88 4.931 -> 3.520 s (coefficients DIFFER, first at a stored matter constant, weak fit terms too); SLy_SRq not run.
