@@ -1,5 +1,41 @@
 # Development handoff
 
+## 2026-11-22 — Centre residual of the low-sector prototype explained: the known Green-split duplication in the background, not the reconstruction; N1 surface peak is a transfer / differentiation error
+
+- Record `records/qnm/qnm_low_sector_centre.md` (lane's note); evidence bundle replaced, now
+  md5 0a7aa857aca1a420e23651d41e66573a (adds `centre/` sources, tables and `logs/centre-*`). Scratch, diagnosis only, no fix, no production
+  change. Jobs 0.4-2.9 s, peak RSS 124 MiB.
+- Correction to the previous entry: the N1 F tt maximum 498 / 1751 / 9119 is not one node. It sits at the last wet
+  node (201), the first off-centre node (401) and the origin (801); the origin value itself is 181.1 / 0.059 / 9119.
+- [M] Centre = candidate C3 (background). The tt row at the origin is (perturbation part) + 12 v0 (Lambda_2 - 4 pi e0 / 3).
+  The perturbation part is <= 0.033 at 801 for all four modes; the rest is the donor failing its own background
+  constraint: fitted Lambda_2 = 8.684 / 8.3776 / 23.84 (N1) and 8.699 / 9.386 / 26.49 (SLy_SRq) at 201 / 401 / 801 against
+  8.3776 from the density. Dispatcher read `centre/centre_terms.tsv` and the DONOR lines: nodes 1 and 2 carry
+  identical potentials, alpha'(0) = +0.0378 (N1) where parity needs 0.
+- Cause in production, already recorded 2026-11-21 ("Green-split duplication IS the centre-derivative cause"):
+  `src/theory/spin_integration_mod.f90:327-340` (`lp(1) = 0`, `rs(1) = rs(2)`, `out(1) = rs(1)`), read by one-sided
+  stencils in `src/perturbation/perturbation_grid_mod.f90:565-575,604-615`. So this is a re-discovery from a new side,
+  not a new defect; the earlier local fix was not landed (moved the first-order Lorenz peak to the scheme junction).
+- [M] N1 surface = candidate C1 (transfer). The reconstructed l is interpolated between the last wet midpoint and a
+  zero dry midpoint, an O(h) value error at the last wet node; the five-point derivative turns it into an O(1) slope
+  error (retains 0.48 of the analytic slope; predicted 23/48). With analytic constraint derivatives the angular
+  residual drops from 330.3 to -5.9e-11 (F) and 1049 to +4.1e-9 (H1). SLy_SRq surface: dominated by the sampled
+  enthalpy density in v'', falls on refinement; EOS versus donor profile not separated.
+- [M] C2 (nine-trial shape) excluded as the endpoint mechanism: 9 / 12 / 15 trials leave the centre and surface peaks
+  unchanged while the interior Euler defect falls (N1 H1 0.118 -> 0.019, SLy_SRq H1 52.2 -> 4.0).
+- [M] C4 confirmed: the manufactured field of the prototype vanished outside 0.16 < R/R* < 0.75, so B4 never tested
+  the endpoints. A boundary-active manufactured field gives at the origin tt order ~0 (0.00, 0.18), rr / angular
+  order 1.0, and irregular angular convergence at the fitted surface. The B4 PASS of the prototype is an interior
+  statement only.
+- What it touches: the forced return (B3) uses reconstructed VALUES, not the central curvature or surface second
+  derivative, so the large residuals are downstream of it; but the donor data and the O(h) N1 surface value do enter
+  the returned field. Exterior charge unaffected (zero in every modal replay).
+- Consequence: the constrained reconstruction is not shown singular at the centre. What blocks a clean pointwise
+  check, and any coupling that differentiates the background at the centre or the reconstructed field at the
+  surface, is (i) the background centre duplication and (ii) the midpoint surface transfer of the prototype.
+- Open, owner's: the B6a ruling; the rotating design stays closed. Not checked: dependence on donor resolution, the
+  change of the real weak work under a different surface transfer, anything at l >= 2 or Omega != 0.
+
 ## 2026-11-22 — IL setup guards on c584c10: byte gate still missed on MPA1 0.88 by one contraction choice; candidate not landed
 - Lane tree `GRASS.wt/il_setup_guards` 6a00b67, evidence `il_setup_guards_evidence/taylor-base-stop.log`. After restoring the fit order, matter coefficients and weak slopes match bytewise; first mismatch `aimag(weak_terms(3,10,1,1,1))` 4.850077034833628e-19 -> 4.850077034825740e-19. Lane's reading: base `potential_qnm_mod.f90:1642` rounds Re(slope)*Im(lambda1) first and fuses the other product, candidate `:1660` the reverse.
 - MPA1 0.88 setup wall 4.969 -> 3.501 s (loaded, single run). Sampled pole still status 6, zero factorizations.
