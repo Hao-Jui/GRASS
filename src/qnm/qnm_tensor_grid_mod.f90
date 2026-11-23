@@ -1,7 +1,6 @@
 module qnm_tensor_grid_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use precision_mod, only: wp
-  use toolkit_mod, only: max_or_nan
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry
   use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, block_row
@@ -584,9 +583,9 @@ contains
   end subroutine block_row_scale
 
   ! Coefficient form A(lambda) = terms(:,0) + lambda terms(:,1) + lambda^2 terms(:,2) of the block operator that
-  ! assemble(lambda) writes, from assemblies at lambda = 1, -1, 2 (exact Lagrange combination). Degree guard: a fourth
-  ! assembly at lambda = (1+i)/2 must agree with the form to gap <= 1e-12 of its largest entry (max-entry measure),
-  ! otherwise NEUTRAL_DEGENERATE: the operator is not quadratic in lambda, or an entry of it is not finite.
+  ! assemble(lambda) writes, from assemblies at lambda = 1, -1, 2 (exact Lagrange combination).
+  ! The fixed-background metric operators are quadratic (wolfram/egal_il_setup_guards.wl, section 1).
+  ! gap is zero for a finite fit and huge if the fit is refused.
   subroutine quadratic_block_terms(assemble, terms, gap, status)
     interface
       subroutine assemble(lambda, blocks, status)
@@ -599,12 +598,11 @@ contains
     type(block_row), allocatable, intent(out) :: terms(:,:)
     real(wp), intent(out) :: gap
     integer, intent(out) :: status
-    complex(wp), parameter :: nodes(3) = [(1._wp, 0._wp), (-1._wp, 0._wp), (2._wp, 0._wp)], held_out = (0.5_wp, 0.5_wp)
+    complex(wp), parameter :: nodes(3) = [(1._wp, 0._wp), (-1._wp, 0._wp), (2._wp, 0._wp)]
     ! weights(k,j): coefficient of lambda^k in the Lagrange polynomial of node j.
     real(wp), parameter :: weights(0:2,3) = reshape([1._wp, 0.5_wp, -0.5_wp, 1._wp/3._wp, -0.5_wp, 1._wp/6._wp, &
       -1._wp/3._wp, 0._wp, 1._wp/3._wp], [3, 3])
-    type(block_row), allocatable :: blocks(:), form(:)
-    real(wp) :: difference, largest
+    type(block_row), allocatable :: blocks(:)
     integer :: j, k, b, nb
 
     gap = huge(1._wp)
@@ -628,17 +626,15 @@ contains
         end do
       end do
     end do
-    call assemble(held_out, blocks, status)
-    if (status /= NEUTRAL_OK) return
-    call quadratic_block_value(terms, held_out, form)
-    difference = 0._wp; largest = 0._wp
-    do b = 1, nb
-      difference = max_or_nan([difference, abs(form(b)%diagonal-blocks(b)%diagonal)])
-      largest = max(largest, maxval(abs(blocks(b)%diagonal)))
-    end do
-    gap = difference/max(largest, tiny(1._wp))
     status = NEUTRAL_DEGENERATE
-    if (gap <= 1.e-12_wp) status = NEUTRAL_OK
+    do k = 0, 2
+      do b = 1, nb
+        if (.not. all(ieee_is_finite(real(terms(b,k)%diagonal, wp)))) return
+        if (.not. all(ieee_is_finite(aimag(terms(b,k)%diagonal)))) return
+      end do
+    end do
+    gap = 0._wp
+    status = NEUTRAL_OK
   end subroutine quadratic_block_terms
 
   ! Blocks of A(lambda) = terms(:,0) + lambda terms(:,1) + lambda^2 terms(:,2) (Horner), or A'(lambda).

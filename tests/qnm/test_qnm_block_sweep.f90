@@ -2,7 +2,7 @@ program test_qnm_block_sweep
   ! Block-banded assembly and solve (assemble_qnm_metric_band with blocks, solve_block_system) against the band
   ! route on the vacuum QNM operator (flat background, 201 x 6, m = 2): agreement for three, one and zero
   ! right-hand sides, the structure guard of the entry writer, and the coefficient form A0 + lambda A1 + lambda^2 A2
-  ! (quadratic_block_terms) with its degree guard.
+  ! (quadratic_block_terms) against the held-out assembly.
   use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_positive_inf
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, SMAX, DS, DM, r_e, allocate_fields
@@ -15,9 +15,9 @@ program test_qnm_block_sweep
   use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
   integer, parameter :: n_s = 201, n_mu = 6
-  complex(wp), parameter :: omega = (0.9_wp, 0.1_wp)
+  complex(wp), parameter :: omega = (0.9_wp, 0.1_wp), held_out = (0.5_wp, 0.5_wp)
   type(qnm_grid) :: grid
-  type(block_row), allocatable :: blocks(:), work_blocks(:), terms(:,:)
+  type(block_row), allocatable :: blocks(:), work_blocks(:), held_blocks(:), terms(:,:)
   real(wp), allocatable :: matrix(:,:), row_scale(:), block_scale(:), work(:,:), expected(:,:), rhs(:,:), &
     band_solution(:,:), unused(:,:)
   complex(wp), allocatable :: block_rhs(:,:)
@@ -30,7 +30,7 @@ program test_qnm_block_sweep
     'NaN in a fitted assembly', 'infinity in the held-out assembly', 'infinity in a fitted assembly']
   complex(wp) :: planted_value(4)
   integer :: plant = 0
-  integer :: powers(2,10), band, status(2), factorizations, n, k, i, columns, b, diagonal_start
+  integer :: powers(2,10), band, status(2), factorizations, n, k, i, columns, b, diagonal_start, comparison
 
   SDIV = n_s; MDIV = 5
   DS = SMAX/(real(SDIV, wp)-1._wp); DM = 1._wp/(real(MDIV, wp)-1._wp)
@@ -98,8 +98,36 @@ program test_qnm_block_sweep
     block_first=short_first, blocks=work_blocks)
   write(*,'(A,I3)') 'SWEEP short first block: status ', status(2)
   call assert_true('entry outside the pattern refused by the entry writer', status(2) /= NEUTRAL_OK)
-  ! Coefficient form of the vacuum operator against its assembly at lambda = i omega; a cubic matter block fails the guard.
-  call quadratic_block_terms(vacuum_operator, terms, gap, status(1))
+  ! The fit must refuse nonfinite stored terms. The direct comparison also rejects a cubic
+  ! operator and nonfinite entries from an otherwise unused assembly.
+  planted_value(1:2) = ieee_value(1._wp, ieee_quiet_nan)
+  planted_value(3:4) = ieee_value(1._wp, ieee_positive_inf)
+  do comparison = 5, 0, -1
+    cubic = comparison == 1
+    plant = max(0, comparison-1)
+    call quadratic_block_terms(vacuum_operator, terms, gap, status(1))
+    if (plant == 2 .or. plant == 4) then
+      call assert_true('fit refuses '//trim(planted_label(plant)), status(1) == NEUTRAL_DEGENERATE)
+      cycle
+    end if
+    call assert_true('quadratic fit accepted', status(1) == NEUTRAL_OK)
+    call vacuum_operator(held_out, held_blocks, status(2))
+    call assert_true('held-out assembly accepted', status(2) == NEUTRAL_OK)
+    call quadratic_block_value(terms, held_out, work_blocks)
+    gap = 0._wp; form_scale = 0._wp
+    do b = 1, size(held_blocks)
+      gap = max_or_nan([gap, abs(work_blocks(b)%diagonal-held_blocks(b)%diagonal)])
+      form_scale = max(form_scale, maxval(abs(held_blocks(b)%diagonal)))
+    end do
+    gap = gap/max(form_scale, tiny(1._wp))
+    if (comparison == 0) then
+      call assert_true('vacuum operator held as A0 + lambda A1 + lambda^2 A2', gap <= 1.e-12_wp)
+    else if (cubic) then
+      call assert_true('held-out comparison rejects a cubic operator', .not. (gap <= 1.e-12_wp))
+    else
+      call assert_true('held-out comparison rejects '//trim(planted_label(plant)), .not. (gap <= 1.e-12_wp))
+    end if
+  end do
   call quadratic_block_value(terms, (0._wp, 1._wp)*omega, work_blocks)
   form_gap = 0._wp; form_scale = 0._wp
   do b = 1, size(blocks)
@@ -110,22 +138,7 @@ program test_qnm_block_sweep
   form_gap = form_gap/form_scale
   write(*,'(A,I3,A,ES11.3,A,ES11.3)') 'SWEEP coefficient form: status ', status(1), '  guard gap ', gap, '  gap at i omega ', &
     form_gap
-  call assert_true('vacuum operator held as A0 + lambda A1 + lambda^2 A2', status(1) == NEUTRAL_OK .and. gap <= 1.e-12_wp)
   call assert_true('coefficient form equals the assembly at i omega', form_gap <= 1.e-12_wp)
-  cubic = .true.
-  call quadratic_block_terms(vacuum_operator, terms, gap, status(1))
-  write(*,'(A,I3,A,ES11.3)') 'SWEEP cubic matter block: status ', status(1), '  guard gap ', gap
-  call assert_true('degree guard refuses a cubic operator', status(1) == NEUTRAL_DEGENERATE)
-  ! One non-finite entry in any of the four assemblies must fail the degree guard.
-  cubic = .false.
-  planted_value(1:2) = ieee_value(1._wp, ieee_quiet_nan)
-  planted_value(3:4) = ieee_value(1._wp, ieee_positive_inf)
-  do plant = 1, 4
-    call quadratic_block_terms(vacuum_operator, terms, gap, status(1))
-    write(*,'(A,A,A,I3,A,ES11.3)') 'SWEEP planted ', trim(planted_label(plant)), ': status ', status(1), '  guard gap ', gap
-    call assert_true('degree guard refuses '//trim(planted_label(plant)), status(1) == NEUTRAL_DEGENERATE)
-  end do
-  plant = 0
   call test_summary('qnm_block_sweep')
 
 contains

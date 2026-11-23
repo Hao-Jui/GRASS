@@ -1,0 +1,345 @@
+Archived c584c10 vs 8a3e1e5. Release CI panel, 401x8, MDIV 41, one runtime thread, loaded timings.
+Candidate source/test diff SHA-256 matches taylor-base-stop.log (no repair after the second stop):
+c0a18489d9cdd52cba49c6aca3e7e442e0046451af9611c3f06b388916247bf7  -
+BYTE_IDENTICAL n1 setup
+BYTE_IDENTICAL sly setup
+REFUSALS_IDENTICAL
+
+$ wc -c "$scratch"/run-{base,final}/{n1,mpa1,mpa1-survey,sly}.coeff
+ 231665776 /private/tmp/grass-il-taylor-base.6zivzMzD/run-base/n1.coeff
+ 234987856 /private/tmp/grass-il-taylor-base.6zivzMzD/run-base/mpa1.coeff
+ 234987856 /private/tmp/grass-il-taylor-base.6zivzMzD/run-base/mpa1-survey.coeff
+ 233142256 /private/tmp/grass-il-taylor-base.6zivzMzD/run-base/sly.coeff
+ 231665776 /private/tmp/grass-il-taylor-base.6zivzMzD/run-final/n1.coeff
+ 234987856 /private/tmp/grass-il-taylor-base.6zivzMzD/run-final/mpa1.coeff
+ 234987856 /private/tmp/grass-il-taylor-base.6zivzMzD/run-final/mpa1-survey.coeff
+ 233142256 /private/tmp/grass-il-taylor-base.6zivzMzD/run-final/sly.coeff
+ 1869567488 total
+
+$ shasum -a 256 "$scratch"/run-{base,final}/{n1,mpa1,mpa1-survey,sly}.coeff
+76cc6c1a874cc00f92230ac0dcae45b7f0cf1186a1b4a5b24e926fe82f5a7243  /private/tmp/grass-il-taylor-base.6zivzMzD/run-base/n1.coeff
+f82bd2bf9fc07e6e2009dfcdf669b50706f7f27d24e86388f9363a36921650f2  /private/tmp/grass-il-taylor-base.6zivzMzD/run-base/mpa1.coeff
+2f4218ee3a0bea8c69daabcc896049866507884652689ca69376b4b8bf0e3243  /private/tmp/grass-il-taylor-base.6zivzMzD/run-base/mpa1-survey.coeff
+9c0e2d3192ee1fc4975e7d697893c6e631f83aa61ca4718d4d04fbe9f1c54bf8  /private/tmp/grass-il-taylor-base.6zivzMzD/run-base/sly.coeff
+76cc6c1a874cc00f92230ac0dcae45b7f0cf1186a1b4a5b24e926fe82f5a7243  /private/tmp/grass-il-taylor-base.6zivzMzD/run-final/n1.coeff
+22b211e075ef89c72ddf7e22c56e80eb04afdb85f86c953f1f4125672b50a3e4  /private/tmp/grass-il-taylor-base.6zivzMzD/run-final/mpa1.coeff
+333712f40a28f5101a600d58a9a19d1366bce21d8cb69a31ce8c632a7b1d5760  /private/tmp/grass-il-taylor-base.6zivzMzD/run-final/mpa1-survey.coeff
+9c0e2d3192ee1fc4975e7d697893c6e631f83aa61ca4718d4d04fbe9f1c54bf8  /private/tmp/grass-il-taylor-base.6zivzMzD/run-final/sly.coeff
+
+Setup captures stop the clock before serialization. MPA1 timings in the record use the original byte-gate warm start.
+
+--- base-n1-setup ---
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   41    8   8   1  mode setup_dump
+SETUP wall, CPU s     4.311111    4.257130
+PQNM_REFUSAL lambda = 0 status: 6
+PQNM_REFUSAL non-finite omega status: 1
+PQNM_REFUSAL non-finite start status: 1
+PQNM_REFUSAL admission (real s inside the inertial window) status: 6
+PQNM_REFUSAL phase transition status: 1
+PQNM_REFUSAL scalar-tensor theory status: 1
+
+--- base-mpa1-setup ---
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   41    8   8   1  mode setup_dump
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223062477768216E+14   2.000000868359883E+00   1.776774916557096E+00   1.267251573770800E+01   7.047262268375891E+02   4.132406172556264E-01   3.864165567767317E-02   2.601525292892009E-01   1.705365342636812E+03
+SETUP wall, CPU s     4.968847    4.967346
+PQNM_SURVEY_POLE_REFUSAL status, LU     6    0
+
+--- base-mpa1-survey-coefficients ---
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   41    8   8   1  mode setup_dump
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223060864255334E+14   2.000000351140659E+00   1.776774513923112E+00   1.267251557453385E+01   7.047261422425731E+02   4.132406027618680E-01   3.864165356310249E-02   2.601524395914885E-01   1.705365197738508E+03
+SETUP wall, CPU s     4.795165    4.794805
+PQNM_SURVEY_POLE_REFUSAL status, LU     6    0
+
+--- base-sly-setup ---
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: SLy_SRq  401   41    8   8   1  mode setup_dump
+SETUP wall, CPU s     4.123698    4.123492
+
+--- base matching MPA1 model rows ---
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223060864255334E+14   2.000000351140659E+00   1.776774513923112E+00   1.267251557453385E+01   7.047261422425731E+02   4.132406027618680E-01   3.864165356310249E-02   2.601524395914885E-01   1.705365197738508E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223060864255334E+14   2.000000351140659E+00   1.776774513923112E+00   1.267251557453385E+01   7.047261422425731E+02   4.132406027618680E-01   3.864165356310249E-02   2.601524395914885E-01   1.705365197738508E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223060864255334E+14   2.000000351140659E+00   1.776774513923112E+00   1.267251557453385E+01   7.047261422425731E+02   4.132406027618680E-01   3.864165356310249E-02   2.601524395914885E-01   1.705365197738508E+03
+PQNM_PENCIL omega, status, LU, nt    0.300     0     1    18
+PQNM_PENCIL omega, status, LU, nt    5.900     0     1    18
+PQNM_PENCIL omega, status, LU, nt   11.500     0     1    18
+
+--- final-n1-setup ---
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   41    8   8   1  mode setup_dump
+SETUP wall, CPU s     2.803148    2.788779
+PQNM_REFUSAL lambda = 0 status: 6
+PQNM_REFUSAL non-finite omega status: 1
+PQNM_REFUSAL non-finite start status: 1
+PQNM_REFUSAL admission (real s inside the inertial window) status: 6
+PQNM_REFUSAL phase transition status: 1
+PQNM_REFUSAL scalar-tensor theory status: 1
+
+--- final-mpa1-setup ---
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   41    8   8   1  mode setup_dump
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223062477768216E+14   2.000000868359883E+00   1.776774916557096E+00   1.267251573770800E+01   7.047262268375891E+02   4.132406172556264E-01   3.864165567767317E-02   2.601525292892009E-01   1.705365342636812E+03
+SETUP wall, CPU s     3.500737    3.499529
+PQNM_SURVEY_POLE_REFUSAL status, LU     6    0
+
+--- final-mpa1-survey-coefficients ---
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   41    8   8   1  mode setup_dump
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223060864255334E+14   2.000000351140659E+00   1.776774513923112E+00   1.267251557453385E+01   7.047261422425731E+02   4.132406027618680E-01   3.864165356310249E-02   2.601524395914885E-01   1.705365197738508E+03
+SETUP wall, CPU s     3.419721    3.411121
+PQNM_SURVEY_POLE_REFUSAL status, LU     6    0
+
+--- final-sly-setup ---
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: SLy_SRq  401   41    8   8   1  mode setup_dump
+SETUP wall, CPU s     2.725958    2.725856
+
+--- final matching MPA1 model rows ---
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223060864255334E+14   2.000000351140659E+00   1.776774513923112E+00   1.267251557453385E+01   7.047261422425731E+02   4.132406027618680E-01   3.864165356310249E-02   2.601524395914885E-01   1.705365197738508E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223060864255334E+14   2.000000351140659E+00   1.776774513923112E+00   1.267251557453385E+01   7.047261422425731E+02   4.132406027618680E-01   3.864165356310249E-02   2.601524395914885E-01   1.705365197738508E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223060864255334E+14   2.000000351140659E+00   1.776774513923112E+00   1.267251557453385E+01   7.047261422425731E+02   4.132406027618680E-01   3.864165356310249E-02   2.601524395914885E-01   1.705365197738508E+03
+PQNM_PENCIL omega, status, LU, nt    0.300     0     1    18
+PQNM_PENCIL omega, status, LU, nt    5.900     0     1    18
+PQNM_PENCIL omega, status, LU, nt   11.500     0     1    18
+
+Each MPA1 coefficient entry is counted once if any byte differs. Maxima use complex magnitudes where applicable.
+Pencil comparison uses max(abs(S_candidate-S_base))/max(abs(S_base)).
+
+--- mpa1-array-gaps.tsv ---
+array or frequency	entries	entries with differing bytes	max abs gap	max base abs	max candidate abs	relative max abs gap
+header	406	0	0	3.2002000000000000e+4	3.2002000000000000e+4	0.0000000000000000e+0
+vacuum_constant_bounds	2	0	0	1.0000000000000000e+0	1.0000000000000000e+0	0.0000000000000000e+0
+vacuum_constant	1924800	0	0	3.3809913369976574e+8	3.3809913369976574e+8	0.0000000000000000e+0
+vacuum_linear_bounds	2	0	0	1.0000000000000000e+0	1.0000000000000000e+0	0.0000000000000000e+0
+vacuum_linear	1924800	0	0	9.1292773526161909e+2	9.1292773526161909e+2	0.0000000000000000e+0
+vacuum_quadratic_bounds	2	0	0	1.0000000000000000e+0	1.0000000000000000e+0	0.0000000000000000e+0
+vacuum_quadratic	1924800	0	0	1.0150330633641715e+0	1.0150330633641715e+0	0.0000000000000000e+0
+matter_terms	3849600	0	0	2.1553469685067513e+5	2.1553469685067513e+5	0.0000000000000000e+0
+rhs_terms	2309760	0	0	9.8205633354058882e+3	9.8205633354058882e+3	0.0000000000000000e+0
+weak_terms	1587960	3391	1.1102230246251565e-16	4.3022961194827680e+13	4.3022961194827680e+13	2.5805360528243465e-30
+grid_poles	9624	0	0	1.1471649205117926e+0	1.1471649205117926e+0	0.0000000000000000e+0
+quad_poles	9624	0	0	1.1484917836249140e+0	1.1484917836249140e+0	0.0000000000000000e+0
+grid_admission	6416	0	0	1.7160365108554181e+0	1.7160365108554181e+0	0.0000000000000000e+0
+quad_admission	6416	0	0	1.7160488582136755e+0	1.7160488582136755e+0	0.0000000000000000e+0
+pole_hull	2	0	0	1.9400521713860539e+0	1.9400521713860539e+0	0.0000000000000000e+0
+clearance_edges	2	0	0	1.9549593553024476e+0	1.9549593553024476e+0	0.0000000000000000e+0
+stencil_first	3208	0	0	1.9500000000000000e+2	1.9500000000000000e+2	0.0000000000000000e+0
+stencil_weights	35288	0	0	2.5494799006805335e+0	2.5494799006805335e+0	0.0000000000000000e+0
+point_poles	1764	0	0	1.1484519366968589e+0	1.1484519366968589e+0	0.0000000000000000e+0
+point_admission	1176	0	0	1.3832985439089864e+0	1.3832985439089864e+0	0.0000000000000000e+0
+point_matter	705600	0	0	5.6797482023623093e+2	5.6797482023623093e+2	0.0000000000000000e+0
+point_rhs	423360	0	0	1.0587509433714887e+5	1.0587509433714887e+5	0.0000000000000000e+0
+
+--- mpa1-survey-array-gaps.tsv ---
+array or frequency	entries	entries with differing bytes	max abs gap	max base abs	max candidate abs	relative max abs gap
+header	406	0	0	3.2002000000000000e+4	3.2002000000000000e+4	0.0000000000000000e+0
+vacuum_constant_bounds	2	0	0	1.0000000000000000e+0	1.0000000000000000e+0	0.0000000000000000e+0
+vacuum_constant	1924800	0	0	3.3809917973116302e+8	3.3809917973116302e+8	0.0000000000000000e+0
+vacuum_linear_bounds	2	0	0	1.0000000000000000e+0	1.0000000000000000e+0	0.0000000000000000e+0
+vacuum_linear	1924800	0	0	9.1292782047923106e+2	9.1292782047923106e+2	0.0000000000000000e+0
+vacuum_quadratic_bounds	2	0	0	1.0000000000000000e+0	1.0000000000000000e+0	0.0000000000000000e+0
+vacuum_quadratic	1924800	0	0	1.0150325344679914e+0	1.0150325344679914e+0	0.0000000000000000e+0
+matter_terms	3849600	0	0	2.1553459248658203e+5	2.1553459248658203e+5	0.0000000000000000e+0
+rhs_terms	2309760	0	0	9.8205620727181631e+3	9.8205620727181631e+3	0.0000000000000000e+0
+weak_terms	1587960	3373	1.1102230246251565e-16	4.3022941132196539e+13	4.3022941132196539e+13	2.5805372561903093e-30
+grid_poles	9624	0	0	1.1471647721562122e+0	1.1471647721562122e+0	0.0000000000000000e+0
+quad_poles	9624	0	0	1.1484916347689131e+0	1.1484916347689131e+0	0.0000000000000000e+0
+grid_admission	6416	0	0	1.7160362132781282e+0	1.7160362132781282e+0	0.0000000000000000e+0
+quad_admission	6416	0	0	1.7160485606281295e+0	1.7160485606281295e+0	0.0000000000000000e+0
+pole_hull	2	0	0	1.9400520019721721e+0	1.9400520019721721e+0	0.0000000000000000e+0
+clearance_edges	2	0	0	1.9549591871364942e+0	1.9549591871364942e+0	0.0000000000000000e+0
+stencil_first	3208	0	0	1.9500000000000000e+2	1.9500000000000000e+2	0.0000000000000000e+0
+stencil_weights	35288	0	0	2.5494799006803825e+0	2.5494799006803825e+0	0.0000000000000000e+0
+point_poles	1764	0	0	1.1484517878558966e+0	1.1484517878558966e+0	0.0000000000000000e+0
+point_admission	1176	0	0	1.3832984157953885e+0	1.3832984157953885e+0	0.0000000000000000e+0
+point_matter	705600	0	0	5.6797473605379616e+2	5.6797473605379616e+2	0.0000000000000000e+0
+point_rhs	423360	0	0	1.0587509448938860e+5	1.0587509448938860e+5	0.0000000000000000e+0
+
+--- mpa1-pencil-gaps.tsv ---
+array or frequency	entries	entries with differing bytes	max abs gap	max base abs	max candidate abs	relative max abs gap
+0.3	324	317	8.5380921083233474e-19	1.4169262642323722e+3	1.4169262642323722e+3	6.0257843501467641e-22
+5.9	324	22	2.2204460492503131e-16	2.1066934789449914e+2	2.1066934789449914e+2	1.0539957860230752e-18
+11.5	324	15	1.1102230246251565e-16	8.0596484807654235e+1	8.0596484807654235e+1	1.3775079983633714e-18
+
+Warm start for supplementary coefficient capture (only change to the setup timing driver):
+--- /private/tmp/grass-il-taylor-base.6zivzMzD/capture-setup.f90	2026-11-22 23:30:58
++++ /private/tmp/grass-il-taylor-base.6zivzMzD/survey-setup.f90	2026-11-22 23:41:45
+@@ -170,7 +170,9 @@
+   case ('survey')
+     call survey_report()
+   case ('setup_dump')
+-    if (survey_axis /= 1._wp) call equilibrium(survey_axis)
++    do n = 1, nint((1._wp-survey_axis)/0.04_wp)
++      call equilibrium(1._wp-0.04_wp*n)
++    end do
+     call system_clock(setup_started, setup_rate)
+     call cpu_time(t0)
+     call prepare(m_mode, SDIV)
+
+--- pencil-dump.awk ---
+/^  namelist \/potential_qnm\// {
+  print "  complex(wp), allocatable :: sampled_pencil(:,:)"
+  print "  complex(wp) :: sampled_value"
+  print "  real(wp) :: sample_omega(3)"
+  print "  integer :: sample_status, sample_lu"
+}
+/^  case \('form_second'\)/ {
+  print "  case ('pencil_dump')"
+  print "    do n = 1, nint((1._wp-survey_axis)/0.04_wp)"
+  print "      call equilibrium(1._wp-0.04_wp*n)"
+  print "    end do"
+  print "    call prepare(m_mode, SDIV)"
+  print "    sample_omega = [survey_band(1), 0.5_wp*sum(survey_band), survey_band(2)]"
+  print "    call get_command_argument(8, argument)"
+  print "    open(newunit=unit, file=trim(argument), form='unformatted', access='stream', status='replace')"
+  print "    write(unit) setup%nt"
+  print "    do n = 1, size(sample_omega)"
+  print "      call evaluate_potential_qnm(setup, cmplx(sample_omega(n), 0._wp, wp), sampled_value, sample_status, &"
+  print "        pencil=sampled_pencil, pencil_only=.true., factorizations=sample_lu)"
+  print "      write(*,'(A,F8.3,3I6)') 'PQNM_PENCIL omega, status, LU, nt ', sample_omega(n), sample_status, sample_lu, setup%nt"
+  print "      if (sample_status /= NEUTRAL_OK .or. .not. allocated(sampled_pencil)) error stop 'pencil capture failed'"
+  print "      write(unit) sample_omega(n), sampled_pencil"
+  print "    end do"
+  print "    close(unit)"
+  inserted=1
+}
+{ print }
+END { if (!inserted) exit 1 }
+
+--- array-gaps.js ---
+const fs = require("node:fs");
+const [kind, baseFile, candidateFile] = process.argv.slice(2);
+const base = fs.readFileSync(baseFile);
+const candidate = fs.readFileSync(candidateFile);
+if (base.length !== candidate.length) throw Error("different stream sizes");
+
+function compare(name, begin, count, width, floating = true, magnitudeEverywhere = true) {
+  let changed = 0;
+  let maxGap = 0;
+  let maxBase = 0;
+  let maxCandidate = 0;
+  const end = begin + count * width;
+  if (end > base.length) throw Error("bad array size");
+  for (let offset = begin; offset < end; offset += width) {
+    let differ;
+    if (floating) {
+      differ = base.readBigUInt64LE(offset) !== candidate.readBigUInt64LE(offset) ||
+        (width === 16 && base.readBigUInt64LE(offset+8) !== candidate.readBigUInt64LE(offset+8));
+      if (differ || magnitudeEverywhere) {
+        const ar = base.readDoubleLE(offset);
+        const br = candidate.readDoubleLE(offset);
+        const ai = width === 16 ? base.readDoubleLE(offset+8) : 0;
+        const bi = width === 16 ? candidate.readDoubleLE(offset+8) : 0;
+        maxBase = Math.max(maxBase, Math.hypot(ar,ai));
+        maxCandidate = Math.max(maxCandidate, Math.hypot(br,bi));
+        maxGap = Math.max(maxGap, Math.hypot(ar-br,ai-bi));
+      }
+    } else {
+      const a = base.readInt32LE(offset);
+      const b = candidate.readInt32LE(offset);
+      differ = a !== b;
+      maxGap = Math.max(maxGap, Math.abs(a-b));
+      maxBase = Math.max(maxBase, Math.abs(a));
+      maxCandidate = Math.max(maxCandidate, Math.abs(b));
+    }
+    if (differ) changed++;
+  }
+  if (![maxGap,maxBase,maxCandidate].every(Number.isFinite)) throw Error("nonfinite array " + name);
+  const show = x => Number.isFinite(x) ? x.toExponential(16) : "undefined";
+  console.log([name, count, changed, maxGap ? show(maxGap) : "0",
+    show(maxBase), show(maxCandidate), maxBase ? show(maxGap/maxBase) : "0"].join("\t"));
+  return end;
+}
+
+console.log("array or frequency\tentries\tentries with differing bytes\tmax abs gap\tmax base abs\tmax candidate abs\trelative max abs gap");
+if (kind === "pencil") {
+  const nt = base.readInt32LE(0);
+  if (candidate.readInt32LE(0) !== nt || nt <= 0) throw Error("incompatible pencil dimensions");
+  let cursor = 4;
+  for (let sample = 0; sample < 3; sample++) {
+    const omega = base.readDoubleLE(cursor);
+    if (omega !== candidate.readDoubleLE(cursor)) throw Error("sample frequency mismatch");
+    cursor = compare(omega, cursor+8, nt*nt, 16);
+  }
+  if (cursor !== base.length) throw Error("unparsed stream entries");
+} else if (kind === "coefficients") {
+  const [poles, nt, ns, nmu] = [0,4,8,12].map(k => base.readInt32LE(k));
+  const n = ns*nmu;
+  const headerBytes = 4*(4+ns+1);
+  const fields = [
+    ["vacuum_constant_bounds", 2, 4], ["vacuum_constant", 600*n, 16],
+    ["vacuum_linear_bounds", 2, 4], ["vacuum_linear", 600*n, 16],
+    ["vacuum_quadratic_bounds", 2, 4], ["vacuum_quadratic", 600*n, 16],
+    ["matter_terms", 10*10*3*4*n, 16], ["rhs_terms", 10*nt*4*n, 16], ["weak_terms", 3*33*5*n, 16],
+    ["grid_poles", 3*n, 8], ["quad_poles", 3*n, 8], ["grid_admission", 2*n, 8], ["quad_admission", 2*n, 8],
+    ["pole_hull", 2, 8], ["clearance_edges", 2, 8], ["stencil_first", n, 4], ["stencil_weights", 11*n, 8]
+  ];
+  const pointBegin = headerBytes+fields.reduce((sum,[,count,width])=>sum+count*width,0);
+  const points = (base.length-pointBegin)/(8*5+16*(10*10*3*4+10*nt*4));
+  if (!Number.isInteger(points) || points < 0 || poles < 1) throw Error("invalid stream layout");
+  fields.push(["point_poles",3*points,8], ["point_admission",2*points,8],
+    ["point_matter",10*10*3*4*points,16], ["point_rhs",10*nt*4*points,16]);
+  let cursor = compare("header",0,headerBytes/4,4,false);
+  for (const [name,count,width] of fields) cursor = compare(name,cursor,count,width,width !== 4);
+  if (cursor !== base.length) throw Error("unparsed stream entries");
+} else throw Error("unknown comparison mode");
+
+--- report-gates.zsh ---
+#!/bin/zsh
+set -eu
+root=$1
+scratch=$2
+gate=$3
+driver=$root/records/qnm/il_block_lu_impl_evidence
+n1_nml=$root/records/qnm/il_math_study_evidence/n1_sphere.nml
+mpa1_nml=$driver/mpa1_axis088.nml
+logs=$scratch/logs
+if [[ $gate == inputs ]]; then
+  for model in n1 sly; do
+    nml=$n1_nml
+    [[ $model != sly ]] || nml=$driver/sly_sphere.nml
+    for kind in base final; do
+      cd "$scratch/run-$kind"
+      zsh "$driver/locked.zsh" "taylor-$kind-$model-setup" 1.6 "$logs/$kind-$model-setup.log" \
+        "$scratch/$kind-capture" "$nml" setup_dump 401 8 8 0 0 "$model.coeff"
+    done
+    if cmp "$scratch/run-base/$model.coeff" "$scratch/run-final/$model.coeff"; then
+      printf 'BYTE_IDENTICAL %s setup\n' "$model"
+    else
+      printf 'BYTE_DIFFERENT %s setup\n' "$model"
+    fi
+  done
+  for kind in base final; do
+    rg '^PQNM_(REFUSAL|SURVEY_POLE_REFUSAL)' --no-filename "$logs/$kind-n1-setup.log" "$logs/$kind-mpa1-setup.log" \
+      > "$logs/$kind-refusals.rows"
+    tree=$root
+    [[ $kind != base ]] || tree=$scratch/base
+    zsh "$driver/locked.zsh" "taylor-$kind-pencil-link" 1.0 "$logs/$kind-pencil-link.log" \
+      zsh "$scratch/link-capture.zsh" "$tree" "$scratch/pencil-dump.f90" "$scratch/$kind-pencil"
+    cd "$scratch/run-$kind"
+    zsh "$driver/locked.zsh" "taylor-$kind-mpa1-pencil" 1.6 "$logs/$kind-mpa1-pencil.log" \
+      "$scratch/$kind-pencil" "$mpa1_nml" pencil_dump 401 8 8 0 0 mpa1.pencil
+  done
+  if cmp "$logs/base-refusals.rows" "$logs/final-refusals.rows"; then
+    printf '%s\n' 'REFUSALS_IDENTICAL'
+  fi
+  exit 0
+fi
+if [[ $gate == mpa1 || $gate == n1 ]]; then
+  nml=$n1_nml
+  [[ $gate != mpa1 ]] || nml=$mpa1_nml
+  for kind in base final; do
+    tree=$root
+    [[ $kind != base ]] || tree=$scratch/base
+    cd "$scratch/run-$kind"
+    zsh "$driver/locked.zsh" "taylor-$kind-$gate-survey" 1.6 "$logs/$kind-$gate-survey.log" \
+      "$tree/build/tests/test_potential_qnm" "$nml" survey
+    rg '^PQNM_SURVEY_ROOT ' "$logs/$kind-$gate-survey.log" > "$logs/$kind-$gate-survey.rows"
+  done
+  exit 0
+fi
+if [[ $gate == reach ]]; then
+  for kind in base final; do
+    zsh "$scratch/ctest-one.zsh" "$root" "$scratch" "$kind"
+  done
+  for sentinel in gr_uniform.properties m0_rotating.rows; do
+    cmp "$logs/base-$sentinel" "$logs/final-$sentinel"
+    printf 'BYTE_IDENTICAL %s\n' "$sentinel"
+  done
+  exit 0
+fi
+exit 2

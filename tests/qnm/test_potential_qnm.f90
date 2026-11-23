@@ -203,14 +203,31 @@ contains
   ! Coefficient form against the pointwise route at four frequencies
   ! around omega: relative Frobenius gap of the pencil, statuses and admission margins.
   subroutine route_check(omega)
+    use perturbation_grid_mod, only: block_row
+    use stationary_metric_mod, only: stationary_point, prepare_point_geometry
+    use qnm_tensor_grid_mod, only: qnm_node_block, helicity_components, quadratic_block_value
+    use potential_closure_mod, only: potential_point, prepare_potential_point, evaluate_potential_closure
     complex(wp), intent(in) :: omega
     complex(wp), parameter :: factors(4) = [(1._wp, 0._wp), (1.01_wp, 0.002_wp), (0.97_wp, 0._wp), (1.05_wp, -0.01_wp)]
+    complex(wp), parameter :: ii = (0._wp, 1._wp), held_out = (0.5_wp, 0.5_wp), sample_s(2:3) = [-ii, 2._wp*ii]
+    integer, parameter :: grid_source = 1, product_source = 2, quadrature = 3
+    real(wp), parameter :: setup_bar = 1.e-12_wp
     complex(wp), allocatable :: s_form(:,:), s_point(:,:)
     complex(wp), allocatable :: slope(:,:), s_plus(:,:), s_minus(:,:)
+    complex(wp), allocatable :: direct_vacuum(:,:)
     complex(wp) :: value_slope, value_plus, value_minus
-    complex(wp) :: value
-    real(wp) :: margin_form, margin_point, ratio, gap, h, value_gap
+    complex(wp) :: value, saved_coefficient, lambda, inverse_pole, vacuum_block(10,10,6)
+    complex(wp) :: unit_jets(6,10,10,6), unit_gradient(4,4,4,10,6), jets(6,10), gradient(4,4,4), potential_jets(3)
+    complex(wp) :: force(4), velocity(4), density, pressure, stress(4,4), flux(4), source(2)
+    complex(wp) :: matter(10,30), rhs(10,setup%nt), weak(3,33)
+    complex(wp) :: matter_terms(10,30,4), rhs_terms(10,setup%nt,4), weak_terms(3,33,5)
+    type(block_row), allocatable :: fitted_vacuum(:)
+    type(stationary_point) :: geometry
+    type(potential_point) :: at
+    real(wp) :: margin_form, margin_point, ratio, gap, h, value_gap, x, r, mu, e, p, cs2, q(4,6), c, eight_pi
+    real(wp) :: poles(3), admission(2), trials(3,setup%nt), scale(2), setup_gap(0:3), wrong_gap
     integer :: k, status_form, status_point, status_plus, status_minus
+    integer :: i, j, n_s, node, node_count, map_kind, sample, column, t, n_trial, first_sample, counts(0:3), wrong
     call assert_true('coefficient form held', setup%coefficient_form)
     do k = 1, 4
       call evaluate_potential_qnm(setup, omega*factors(k), value, status_form, pencil=s_form, margin=margin_form)
@@ -240,6 +257,138 @@ contains
     write(*,'(A,2ES11.3)') 'PQNM_DERIVATIVE relative pencil, eigenvalue gaps ', gap, value_gap
     call assert_true('coefficient form pencil derivative', gap <= 1.e-7_wp)
     call assert_true('coefficient form eigenvalue derivative', value_gap <= 1.e-6_wp)
+
+    n_s = setup%grid%n_s
+    allocate(direct_vacuum(600,n_s*setup%grid%n_mu))
+    direct_vacuum = 0._wp
+    do j = 1, setup%grid%n_mu
+      do i = 2, n_s-1
+        call prepare_point_geometry(setup%grid%r(i), setup%grid%mu(j), setup%grid%potentials(:,:,i,j), geometry)
+        call qnm_node_block(geometry, setup%grid%s(i), setup%grid%r_e, setup%mass, held_out, setup%m_mode, &
+          vacuum_block, status_point)
+        call assert_true('direct vacuum block accepted', status_point == NEUTRAL_OK)
+        if (status_point /= NEUTRAL_OK) return
+        direct_vacuum(:,i+(j-1)*n_s) = reshape(vacuum_block, [600])
+      end do
+    end do
+    scale(1) = max(maxval(abs(direct_vacuum)), tiny(1._wp))
+    saved_coefficient = setup%vacuum_terms(1,0)%diagonal(1,2)
+    do wrong = 0, 1
+      if (wrong == 1) setup%vacuum_terms(1,0)%diagonal(1,2) = saved_coefficient+0.01_wp*scale(1)
+      call quadratic_block_value(setup%vacuum_terms, held_out, fitted_vacuum)
+      gap = max_or_nan([abs(fitted_vacuum(1)%diagonal-direct_vacuum)])/scale(1)
+      if (wrong == 0) setup_gap(0) = gap
+      if (wrong == 1) wrong_gap = gap
+    end do
+    setup%vacuum_terms(1,0)%diagonal(1,2) = saved_coefficient
+    call assert_true('corrupt stored vacuum coefficient fails the held-out comparison', &
+      ieee_is_finite(wrong_gap) .and. wrong_gap > setup_bar)
+
+    ! Evaluate the same unit jets and point closure used by setup at every held-out point.
+    counts = 0
+    counts(0) = (n_s-2)*setup%grid%n_mu
+    setup_gap(1:) = 0._wp
+    eight_pi = 8._wp*acos(-1._wp)
+    do map_kind = grid_source, quadrature
+      node_count = n_s*setup%grid%n_mu
+      n_trial = setup%nt
+      first_sample = 2
+      if (map_kind == product_source) then
+        if (.not. allocated(setup%point_poles)) cycle
+        node_count = size(setup%point_poles,2)
+      else if (map_kind == quadrature) then
+        n_trial = 3
+        first_sample = 3
+      end if
+      do node = 1, node_count
+        i = mod(node-1,n_s)+1
+        j = (node-1)/n_s+1
+        select case (map_kind)
+        case (grid_source)
+          if (.not. setup%fluid(i,j)) cycle
+          x = setup%grid%s(i); q = setup%grid%potentials(:,:,i,j)
+          e = setup%e(i,j); p = setup%p(i,j); cs2 = setup%cs2(i,j)
+          trials = setup%trial_jets(:,i,j,:)
+          poles = setup%grid_poles(:,i,j); admission = setup%grid_admission(:,i,j)
+          matter_terms = reshape(setup%matter_terms(:,:,:,:,i,j), [10,30,4]); rhs_terms = setup%rhs_terms(:,:,:,i,j)
+        case (product_source)
+          j = setup%point_ray(node)
+          x = setup%point_x(node); q = setup%point_q(:,:,node)
+          p = setup%point_ratio(node); e = 1._wp-p; cs2 = 1._wp
+          trials = setup%point_trials(:,:,node)
+          poles = setup%point_poles(:,node); admission = setup%point_admission(:,node)
+          matter_terms = reshape(setup%point_matter(:,:,:,:,node), [10,30,4]); rhs_terms = setup%point_rhs(:,:,:,node)
+        case (quadrature)
+          if (.not. setup%quad_fluid(i,j)) cycle
+          x = setup%x(i,j); q = setup%q(:,:,i,j)
+          e = setup%qe(i,j); p = setup%qp(i,j); cs2 = setup%qcs2(i,j)
+          poles = setup%quad_poles(:,i,j); admission = setup%quad_admission(:,i,j)
+          weak_terms = setup%weak_terms(:,:,:,i,j)
+        end select
+        r = setup%grid%r_e*x/(1._wp-x)
+        mu = setup%grid%mu(j)
+        c = max(1._wp, sqrt(admission(2)))
+        do sample = first_sample, 3
+          lambda = ii*(c*sample_s(sample))/admission(1)-ii*real(setup%m_mode,wp)*setup%Omega
+          call prepare_potential_point(r, mu, q, setup%Omega, setup%m_mode, lambda, e, p, cs2, at, status_point)
+          call assert_true('held-out fluid sample admitted', status_point == NEUTRAL_OK)
+          if (status_point /= NEUTRAL_OK) return
+          if (map_kind /= quadrature) at%geometry%density_response = 0._wp
+          call qnm_node_block(at%geometry, x, setup%grid%r_e, setup%mass, lambda, setup%m_mode, vacuum_block, &
+            status_point, unit_jets=unit_jets, unit_gradient=unit_gradient, skip_rows=.true., max_jet=3)
+          call assert_true('held-out first jets accepted', status_point == NEUTRAL_OK)
+          if (status_point /= NEUTRAL_OK) return
+          do column = 1, 30+n_trial
+            potential_jets = 0._wp
+            if (column <= 30) then
+              k = mod(column-1,10)+1
+              t = (column-1)/10+1
+              jets = unit_jets(:,:,k,t); gradient = unit_gradient(:,:,:,k,t)
+            else
+              jets = 0._wp; gradient = 0._wp
+              if (map_kind == quadrature) then
+                potential_jets(column-30) = 1._wp
+              else
+                potential_jets = cmplx(trials(:,column-30), 0._wp, wp)
+              end if
+            end if
+            call evaluate_potential_closure(at, jets, gradient, potential_jets, force, velocity, density, pressure, &
+              stress, flux, source, status_point)
+            call assert_true('held-out fluid closure accepted', status_point == NEUTRAL_OK)
+            if (status_point /= NEUTRAL_OK) return
+            if (map_kind == quadrature) then
+              weak(:,column) = [lambda*flux(1)+ii*real(setup%m_mode,wp)*flux(4)+source(1)+source(2), flux(2), flux(3)]
+            else if (column <= 30) then
+              call helicity_components(r, mu, -eight_pi*stress, matter(:,column))
+            else
+              call helicity_components(r, mu, eight_pi*stress, rhs(:,column-30))
+            end if
+          end do
+          if (map_kind == quadrature) then
+            scale(1) = max(maxval(abs(weak)), tiny(1._wp))
+            do k = 1, setup%poles
+              weak = weak-weak_terms(:,:,2+k)/(at%s-poles(k))
+            end do
+            gap = max_or_nan([abs(weak-(weak_terms(:,:,1)+lambda*weak_terms(:,:,2)))])/scale(1)
+          else
+            scale = max([maxval(abs(matter)), maxval(abs(rhs))], tiny(1._wp))
+            do k = 1, setup%poles
+              matter = matter-matter_terms(:,:,1+k)/(at%s-poles(k))
+              rhs = rhs-rhs_terms(:,:,1+k)/(at%s-poles(k))
+            end do
+            gap = max_or_nan([abs(matter-matter_terms(:,:,1))/scale(1), abs(rhs-rhs_terms(:,:,1))/scale(2)])
+          end if
+          setup_gap(map_kind) = max_or_nan([setup_gap(map_kind), gap])
+        end do
+        counts(map_kind) = counts(map_kind)+1
+      end do
+    end do
+    write(*,'(A,4I7,5ES13.4)') 'PQNM_SETUP_FORM nodes and gaps (vacuum, grid, product, weak), corrupt gap ', &
+      counts, setup_gap, wrong_gap
+    call assert_true('held-out comparisons covered all setup points', counts(grid_source) == count(setup%fluid) .and. &
+      counts(quadrature) == count(setup%quad_fluid) .and. all(counts > 0))
+    if (allocated(setup%point_x)) call assert_true('all surface product points checked', counts(product_source) == size(setup%point_x))
+    call assert_true('all setup maps agree with the held-out assemblies', all(setup_gap <= setup_bar))
   end subroutine route_check
 
   subroutine second_form_check(frequency)

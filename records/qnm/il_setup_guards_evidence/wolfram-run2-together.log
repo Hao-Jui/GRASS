@@ -1,0 +1,88 @@
+vm.swapusage: total = 3072.00M  used = 2453.81M  free = 618.19M  (encrypted)
+-rw-rw----@ 1 root  _analyticsusers  441600 22 Nov 21:03 /Library/Logs/DiagnosticReports/JetsamEvent-2026-11-22-210337.ips
+-rw-rw----@ 1 root  _analyticsusers  460101 22 Nov 01:34 /Library/Logs/DiagnosticReports/JetsamEvent-2026-11-22-013444.ips
+Wolfram vacuum: estimated peak <1.5 GiB, cap 2 GiB, wall 120 s
+IL_SETUP_IMPORT=PASS
+IL_VACUUM_DEGREE jet-degrees=PASS
+IL_VACUUM_DEGREE reused-samples=PASS
+IL_VACUUM_DEGREE fixed-scatter-and-boundaries=PASS
+IL_VACUUM_DEGREE lagrange-and-holdout=PASS
+IL_VACUUM_DEGREE wrong-cubic-rejected=PASS
+IL_VACUUM_DEGREE=PASS
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         0.04 user         0.03 sys
+            93814784  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10631  page reclaims
+                  63  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   7  messages sent
+                   3  messages received
+                   8  signals received
+                 398  voluntary context switches
+                 179  involuntary context switches
+            17750888  instructions retired
+             7263872  cycles elapsed
+             1491328  peak memory footprint
+Wolfram source: estimated peak <1.5 GiB, cap 2 GiB, wall 120 s
+IL_SETUP_IMPORT=PASS
+IL_SOURCE_POLE_FORM first-jet-degrees=PASS
+IL_SOURCE_POLE_FORM force-and-stress-degrees=PASS
+IL_SOURCE_POLE_FORM rotating-inverse=PASS
+IL_SOURCE_POLE_FORM zero-rotation-inverse=PASS
+IL_SOURCE_POLE_FORM pole-frequency-and-scale=PASS
+IL_SOURCE_POLE_FORM residue-subtraction-and-fit=PASS
+IL_SOURCE_POLE_FORM wrong-numerator-rejected=PASS
+IL_SOURCE_POLE_FORM=PASS
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         1.24 user         0.10 sys
+           189349888  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               25339  page reclaims
+                 128  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  14  messages sent
+                   9  messages received
+                   9  signals received
+                 432  voluntary context switches
+                 609  involuntary context switches
+            17614200  instructions retired
+             7545852  cycles elapsed
+             1491328  peak memory footprint
+Wolfram weak: estimated peak <1.5 GiB, cap 2 GiB, wall 120 s
+IL_SETUP_IMPORT=PASS
+IL_WEAK_POLE_FORM first-jet-degrees=PASS
+IL_WEAK_POLE_FORM force-and-weak-map-degrees=PASS
+IL_WEAK_POLE_FORM rotating-inverse=PASS
+IL_WEAK_POLE_FORM zero-rotation-inverse=PASS
+IL_WEAK_POLE_FORM pole-frequency-and-scale=PASS
+IL_WEAK_POLE_FORM residue-subtraction-and-fit=PASS
+IL_WEAK_POLE_FORM wrong-numerator-rejected=PASS
+IL_WEAK_POLE_FORM=PASS
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         1.05 user         0.10 sys
+           189497344  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               25328  page reclaims
+                 128  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  14  messages sent
+                   9  messages received
+                   9  signals received
+                 424  voluntary context switches
+                 605  involuntary context switches
+            17511446  instructions retired
+             9134611  cycles elapsed
+             1491328  peak memory footprint

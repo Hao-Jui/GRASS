@@ -1,0 +1,90 @@
+vm.swapusage: total = 3072.00M  used = 2453.81M  free = 618.19M  (encrypted)
+-rw-rw----@ 1 root  _analyticsusers  441600 22 Nov 21:03 /Library/Logs/DiagnosticReports/JetsamEvent-2026-11-22-210337.ips
+-rw-rw----@ 1 root  _analyticsusers  460101 22 Nov 01:34 /Library/Logs/DiagnosticReports/JetsamEvent-2026-11-22-013444.ips
+Wolfram vacuum: estimated peak <1.5 GiB, cap 2 GiB, wall 120 s
+IL_SETUP_IMPORT=PASS
+IL_VACUUM_DEGREE jet-degrees=PASS
+IL_VACUUM_DEGREE reused-samples=PASS
+IL_VACUUM_DEGREE fixed-scatter-and-boundaries=PASS
+IL_VACUUM_DEGREE lagrange-and-holdout=PASS
+IL_VACUUM_DEGREE wrong-cubic-rejected=PASS
+IL_VACUUM_DEGREE=PASS
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         0.04 user         0.04 sys
+            94060544  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10541  page reclaims
+                 202  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   7  messages sent
+                   5  messages received
+                   8  signals received
+                 397  voluntary context switches
+                 256  involuntary context switches
+            17765333  instructions retired
+             6927898  cycles elapsed
+             1491328  peak memory footprint
+Wolfram source: estimated peak <1.5 GiB, cap 2 GiB, wall 120 s
+IL_SETUP_IMPORT=PASS
+IL_SOURCE_POLE_FORM first-jet-degrees=PASS
+IL_SOURCE_POLE_FORM force-and-stress-degrees=PASS
+IL_SOURCE_POLE_FORM rotating-inverse=FAIL
+IL_SOURCE_POLE_FORM zero-rotation-inverse=PASS
+IL_SOURCE_POLE_FORM pole-frequency-and-scale=FAIL
+IL_SOURCE_POLE_FORM residue-subtraction-and-fit=FAIL
+IL_SOURCE_POLE_FORM wrong-numerator-rejected=PASS
+IL_SOURCE_POLE_FORM=FAIL
+wolfram_run: exit=1 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         0.04 user         0.04 sys
+            93913088  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10658  page reclaims
+                  63  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   7  messages sent
+                   4  messages received
+                   8  signals received
+                 402  voluntary context switches
+                 205  involuntary context switches
+            17691155  instructions retired
+             6714261  cycles elapsed
+             1491328  peak memory footprint
+Wolfram source failed (exit 1 or missing exact IL_SOURCE_POLE_FORM=PASS)
+Wolfram weak: estimated peak <1.5 GiB, cap 2 GiB, wall 120 s
+IL_SETUP_IMPORT=PASS
+IL_WEAK_POLE_FORM first-jet-degrees=PASS
+IL_WEAK_POLE_FORM force-and-weak-map-degrees=PASS
+IL_WEAK_POLE_FORM rotating-inverse=FAIL
+IL_WEAK_POLE_FORM zero-rotation-inverse=PASS
+IL_WEAK_POLE_FORM pole-frequency-and-scale=FAIL
+IL_WEAK_POLE_FORM residue-subtraction-and-fit=FAIL
+IL_WEAK_POLE_FORM wrong-numerator-rejected=PASS
+IL_WEAK_POLE_FORM=FAIL
+wolfram_run: exit=1 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         1.08 user         0.11 sys
+           189136896  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               25338  page reclaims
+                 152  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  16  messages sent
+                  10  messages received
+                   9  signals received
+                 430  voluntary context switches
+                 830  involuntary context switches
+            17822119  instructions retired
+             7277540  cycles elapsed
+             1491328  peak memory footprint
+Wolfram weak failed (exit 1 or missing exact IL_WEAK_POLE_FORM=PASS)

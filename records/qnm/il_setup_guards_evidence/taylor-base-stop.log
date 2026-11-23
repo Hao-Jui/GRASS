@@ -1,0 +1,758 @@
+MPA1 axis 0.88, 401x8, MDIV 41, Release CI panel, loaded host, one runtime thread.
+$ git archive c584c10 | tar -xf - -C "$scratch/base"
+The setup-capture.log capture generator, compiler/link command and field decoder were reused on c584c10.
+SHA-256 of candidate production and test diff:
+c0a18489d9cdd52cba49c6aca3e7e442e0046451af9611c3f06b388916247bf7  -
+
+$ cmp "$scratch/run-base/mpa1.coeff" "$scratch/run-final/mpa1.coeff"
+/private/tmp/grass-il-taylor-base.6zivzMzD/run-base/mpa1.coeff /private/tmp/grass-il-taylor-base.6zivzMzD/run-final/mpa1.coeff differ: char 190942282, line 118383
+exit 1
+
+$ shasum -a 256 "$scratch"/run-{base,final}/mpa1.coeff
+f82bd2bf9fc07e6e2009dfcdf669b50706f7f27d24e86388f9363a36921650f2  /private/tmp/grass-il-taylor-base.6zivzMzD/run-base/mpa1.coeff
+22b211e075ef89c72ddf7e22c56e80eb04afdb85f86c953f1f4125672b50a3e4  /private/tmp/grass-il-taylor-base.6zivzMzD/run-final/mpa1.coeff
+
+$ node "$scratch/compare-setup.js" "$scratch/run-base/mpa1.coeff" "$scratch/run-final/mpa1.coeff"
+{
+  headers: 1624,
+  pointStart: 216900976,
+  points: 588,
+  length: 234987856
+}
+poles, nt, ns, nmu, product points 3 18 401 8 588
+header identical
+vacuum constant bounds identical
+vacuum constant identical
+vacuum linear bounds identical
+vacuum linear identical
+vacuum quadratic bounds identical
+vacuum quadratic identical
+matter_terms identical
+rhs_terms identical
+weak_terms changed fp64 components 3391 max abs difference 1.1102230246251565e-16 relative to max entry 2.5805360528243475e-30 term counts [[1,3391]] first {"byte":190942281,"element":29,"part":8,"from":4.850077034833628e-19,"to":4.85007703482574e-19,"fromBits":"3c21e4c4abc08000","toBits":"3c21e4c4abc06000"}
+grid_poles identical
+quad_poles identical
+grid_admission identical
+quad_admission identical
+pole_hull identical
+clearance_edges identical
+stencil_first identical
+stencil_weights identical
+point_poles identical
+point_admission identical
+point_matter identical
+point_rhs identical
+
+First affected component is aimag(weak_terms(3,10,1,1,1)). The weak slope is byte-identical.
+
+GNU Fortran 15.2 optimized IR below. Prefixes stripped for readability. FMA is fused multiply-add.
+
+The same row-3 offsets load the value-sample imaginary part at +1624 B and slope real/imaginary at +32/+40 B.
+
+--- base potential_qnm_mod.f90:1642 ---
+  _2638 = REALPART_EXPR <FRAME.3200.lambdas[0]>;
+  _3679 = IMAGPART_EXPR <FRAME.3200.lambdas[0]>;
+  _3473 = MEM[(real(kind=8) *)_3515 + 1624B];
+  _3451 = MEM[(real(kind=8) *)_3515 + 32B];
+  _3428 = MEM[(real(kind=8) *)_3515 + 40B];
+  _3249 = _3451 * _3679;
+  _3244 = .FMA (_2638, _3428, _3249);
+  _3239 = _3473 - _3244;
+
+--- repaired potential_qnm_mod.f90:1660 ---
+  _1939 = REALPART_EXPR <FRAME.3179.lambdas[0]>;
+  _2162 = IMAGPART_EXPR <FRAME.3179.lambdas[0]>;
+  _605 = MEM[(real(kind=8) *)_181 + 1624B];
+  _608 = MEM[(real(kind=8) *)_181 + 32B];
+  _606 = MEM[(real(kind=8) *)_181 + 40B];
+  _600 = _606 * _1939;
+  _594 = .FMA (_608, _2162, _600);
+  _595 = _605 - _594;
+
+Base rounds slope.real*lambda.imag first, then fuses slope.imag*lambda.real.
+Candidate rounds slope.imag*lambda.real first, then fuses slope.real*lambda.imag.
+Both subtract the rounded product from the first residue-subtracted sample.
+
+--- base-mpa1-setup.log ---
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+
+ # EOS: MPA1_SR
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       15.15000       11.97676        2.00289        0.05581
+    |         2       15.28484       12.05254        2.00416        0.06074
+    |         3        8.84564       12.05254        2.00416        0.06074
+Error:    1.620949E-01     Iterations:     8     Elapsed Time [s]:    0.036
+Error:    1.303745E-02     Iterations:    17     Elapsed Time [s]:    0.030
+Error:    3.117843E-04     Iterations:    12     Elapsed Time [s]:    0.024
+Error:    4.861270E-06     Iterations:    12     Elapsed Time [s]:    0.024
+
+ Off-loading data ...   took     0.062687 [s]
+
+converged rho0, ee:   4.675244808E+38   8.662242905E-01
+  ====================================
+               Converged
+     Central rho =   7.830701240E+14  g/cm^3   5.815012561E-04
+  Central energy =   8.662242905E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.033878131  Hz
+        ADM Mass =       1.763096273 M_o
+   Baryonic Mass =       2.000009280 M_o ( binding =  -2.369130072E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721872858
+             T/W =       0.000000000
+         Coord R =       9.230816858  km
+         Areal R =      12.017528914  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =   5.447159709E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =   3.117791512E-06
+    GH M2 spread =   1.149887847E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.559313467E-08
+     GH asym M/M =   9.999227976E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.500022571E-01
+       GH B2/M^4 =  -2.837643215E-17
+     GH nu20/M^3 =  -4.832428379E-15
+     GH nu40/M^5 =  -2.681227720E-10
+  GH omega30/M^4 =   0.000000000E+00
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.846357467E-01   r_e   2.515446794E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   1.000000  relative Mb error   4.5547E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   41    8   8   1  mode setup_dump
+PQNM_BACKGROUND M, areal R (code):   7.094471370148E-02  3.274840591424E-01  r_e   2.5154E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662242905342641E+14   2.000009109318731E+00   1.763096137093640E+00   1.201752858120732E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846357467466173E-01   1.848033914645860E+03
+Error:    2.031623E-02     Iterations:    27     Elapsed Time [s]:    0.056
+Error:    2.266965E-04     Iterations:    12     Elapsed Time [s]:    0.027
+Error:    5.652906E-06     Iterations:    11     Elapsed Time [s]:    0.025
+
+ Off-loading data ...   took     0.072575 [s]
+
+converged rho0, ee:   4.611820811E+38   8.521586576E-01
+  ====================================
+               Converged
+     Central rho =   7.724470575E+14  g/cm^3   5.736126566E-04
+  Central energy =   8.521586576E+14    g/cm^3
+     Axial ratio =   9.600000000E-01
+   Central Omega =     417.673645349  Hz
+   Equator Omega =     417.673645349  Hz
+    Kepler Omega =    1786.621092684  Hz
+        ADM Mass =       1.767429523 M_o
+   Baryonic Mass =       1.999989225 M_o ( binding =  -2.325597013E-01 )
+   Ang. Momentum =       0.668512380   ( chi = 0.2140 )
+     Slow rot. I =       9.188554716
+             T/W =       0.012534445
+         Coord R =       9.405559122  km
+         Areal R =      12.217411677  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -1.692739313E-01
+       GH S3/M^4 =  -6.768555109E-02
+       GH M4/M^5 =   6.302141966E-02
+    GH M2 spread =   5.695025473E-06
+    GH S3 spread =   4.548334187E-06
+    GH M4 spread =   4.242671583E-06
+     GH asym M/M =   9.999994897E-01
+   GH asym J/M^2 =   2.140185329E-01
+       GH B0/M^2 =  -2.445696811E-01
+       GH B2/M^4 =   2.034390280E-02
+     GH nu20/M^3 =   1.620338499E-01
+     GH nu40/M^5 =  -5.908116222E-02
+  GH omega30/M^4 =  -4.326428586E-02
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.767837388E-01   r_e   2.563064992E-01   Fmax   0.000000000E+00   Omega_e   8.233431106E-02
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.960000  relative Mb error  -5.2809E-06  bar   1.0000E-05  pass  1
+Error:    2.208184E-02     Iterations:    25     Elapsed Time [s]:    0.055
+Error:    3.560905E-04     Iterations:    12     Elapsed Time [s]:    0.026
+Error:    3.844324E-06     Iterations:    12     Elapsed Time [s]:    0.027
+
+ Off-loading data ...   took     0.078887 [s]
+
+converged rho0, ee:   4.545262025E+38   8.375155734E-01
+  ====================================
+               Converged
+     Central rho =   7.612989359E+14  g/cm^3   5.653341558E-04
+  Central energy =   8.375155734E+14    g/cm^3
+     Axial ratio =   9.200000000E-01
+   Central Omega =     583.422346058  Hz
+   Equator Omega =     583.422346058  Hz
+    Kepler Omega =    1745.471596215  Hz
+        ADM Mass =       1.772004799 M_o
+   Baryonic Mass =       1.999992710 M_o ( binding =  -2.279879106E-01 )
+   Ang. Momentum =       0.962995295   ( chi = 0.3067 )
+     Slow rot. I =       9.707954100
+             T/W =       0.025417896
+         Coord R =       9.597756966  km
+         Areal R =      12.434935306  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -3.443700980E-01
+       GH S3/M^4 =  -1.977131521E-01
+       GH M4/M^5 =   2.633998474E-01
+    GH M2 spread =   1.024691287E-05
+    GH S3 spread =   1.239894931E-05
+    GH M4 spread =   1.455595770E-05
+     GH asym M/M =   1.000000980E+00
+   GH asym J/M^2 =   3.067063867E-01
+       GH B0/M^2 =  -2.388830968E-01
+       GH B2/M^4 =   4.030239387E-02
+     GH nu20/M^3 =   3.295468923E-01
+     GH nu40/M^5 =  -2.469556506E-01
+  GH omega30/M^4 =  -1.263531272E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.686180710E-01   r_e   2.615439929E-01   Fmax   0.000000000E+00   Omega_e   1.173578037E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.920000  relative Mb error  -3.5717E-06  bar   1.0000E-05  pass  1
+Error:    2.400308E-02     Iterations:    25     Elapsed Time [s]:    0.053
+Error:    2.974606E-04     Iterations:    13     Elapsed Time [s]:    0.026
+Error:    8.548928E-08     Iterations:    11     Elapsed Time [s]:    0.026
+
+ Off-loading data ...   took     0.074860 [s]
+
+converged rho0, ee:   4.475552104E+38   8.223062478E-01
+  ====================================
+               Converged
+     Central rho =   7.496230219E+14  g/cm^3   5.566637207E-04
+  Central energy =   8.223062478E+14    g/cm^3
+     Axial ratio =   8.800000000E-01
+   Central Omega =     704.726258360  Hz
+   Equator Omega =     704.726258360  Hz
+    Kepler Omega =    1705.365378578  Hz
+        ADM Mass =       1.776774770 M_o
+   Baryonic Mass =       2.000000685 M_o ( binding =  -2.232259144E-01 )
+   Ang. Momentum =       1.201700066   ( chi = 0.3807 )
+     Slow rot. I =      10.289761656
+             T/W =       0.038641659
+         Coord R =       9.809771275  km
+         Areal R =      12.672515372  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -5.261049038E-01
+       GH S3/M^4 =  -3.756587112E-01
+       GH M4/M^5 =   6.154914191E-01
+    GH M2 spread =   1.478821658E-05
+    GH S3 spread =   2.268208923E-05
+    GH M4 spread =   3.118749133E-05
+     GH asym M/M =   1.000003502E+00
+   GH asym J/M^2 =   3.806813781E-01
+       GH B0/M^2 =  -2.329448980E-01
+       GH B2/M^4 =   5.985598659E-02
+     GH nu20/M^3 =   5.033623536E-01
+     GH nu40/M^5 =  -5.768987853E-01
+  GH omega30/M^4 =  -2.400499788E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.601525293E-01   r_e   2.673214958E-01   Fmax   0.000000000E+00   Omega_e   1.448900294E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.880000  relative Mb error   4.3418E-07  bar   1.0000E-05  pass  1
+PQNM_EQUILIBRIUM axis   0.8800  Omega_e   5.42006630E-01  Omega_e/Omega_K   4.1324E-01  T/|W|   3.8642E-02  M, areal R (code)   7.149513014E-02  3.453328083E-01  r_e   2.673215E-01
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223062477768216E+14   2.000000868359883E+00   1.776774916557096E+00   1.267251573770800E+01   7.047262268375891E+02   4.132406172556264E-01   3.864165567767317E-02   2.601525292892009E-01   1.705365342636812E+03
+SETUP wall, CPU s     4.968847    4.967346
+PQNM_SURVEY_POLE_REFUSAL status, LU     6    0
+  potential_qnm: 2 passed, 0 failed
+
+--- final-mpa1-setup.log ---
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+
+ # EOS: MPA1_SR
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       15.15000       11.97676        2.00289        0.05581
+    |         2       15.28484       12.05254        2.00416        0.06074
+    |         3        8.84564       12.05254        2.00416        0.06074
+Error:    1.620949E-01     Iterations:     8     Elapsed Time [s]:    0.037
+Error:    1.303745E-02     Iterations:    17     Elapsed Time [s]:    0.031
+Error:    3.117843E-04     Iterations:    12     Elapsed Time [s]:    0.026
+Error:    4.861270E-06     Iterations:    12     Elapsed Time [s]:    0.025
+
+ Off-loading data ...   took     0.069212 [s]
+
+converged rho0, ee:   4.675244808E+38   8.662242905E-01
+  ====================================
+               Converged
+     Central rho =   7.830701240E+14  g/cm^3   5.815012561E-04
+  Central energy =   8.662242905E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.033878131  Hz
+        ADM Mass =       1.763096273 M_o
+   Baryonic Mass =       2.000009280 M_o ( binding =  -2.369130072E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721872858
+             T/W =       0.000000000
+         Coord R =       9.230816858  km
+         Areal R =      12.017528914  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =   5.447159709E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =   3.117791512E-06
+    GH M2 spread =   1.149887847E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.559313467E-08
+     GH asym M/M =   9.999227976E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.500022571E-01
+       GH B2/M^4 =  -2.837643215E-17
+     GH nu20/M^3 =  -4.832428379E-15
+     GH nu40/M^5 =  -2.681227720E-10
+  GH omega30/M^4 =   0.000000000E+00
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.846357467E-01   r_e   2.515446794E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   1.000000  relative Mb error   4.5547E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   41    8   8   1  mode setup_dump
+PQNM_BACKGROUND M, areal R (code):   7.094471370148E-02  3.274840591424E-01  r_e   2.5154E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662242905342641E+14   2.000009109318731E+00   1.763096137093640E+00   1.201752858120732E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846357467466173E-01   1.848033914645860E+03
+Error:    2.031623E-02     Iterations:    27     Elapsed Time [s]:    0.060
+Error:    2.266965E-04     Iterations:    12     Elapsed Time [s]:    0.030
+Error:    5.652906E-06     Iterations:    11     Elapsed Time [s]:    0.026
+
+ Off-loading data ...   took     0.080075 [s]
+
+converged rho0, ee:   4.611820811E+38   8.521586576E-01
+  ====================================
+               Converged
+     Central rho =   7.724470575E+14  g/cm^3   5.736126566E-04
+  Central energy =   8.521586576E+14    g/cm^3
+     Axial ratio =   9.600000000E-01
+   Central Omega =     417.673645349  Hz
+   Equator Omega =     417.673645349  Hz
+    Kepler Omega =    1786.621092684  Hz
+        ADM Mass =       1.767429523 M_o
+   Baryonic Mass =       1.999989225 M_o ( binding =  -2.325597013E-01 )
+   Ang. Momentum =       0.668512380   ( chi = 0.2140 )
+     Slow rot. I =       9.188554716
+             T/W =       0.012534445
+         Coord R =       9.405559122  km
+         Areal R =      12.217411677  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -1.692739313E-01
+       GH S3/M^4 =  -6.768555109E-02
+       GH M4/M^5 =   6.302141966E-02
+    GH M2 spread =   5.695025473E-06
+    GH S3 spread =   4.548334187E-06
+    GH M4 spread =   4.242671583E-06
+     GH asym M/M =   9.999994897E-01
+   GH asym J/M^2 =   2.140185329E-01
+       GH B0/M^2 =  -2.445696811E-01
+       GH B2/M^4 =   2.034390280E-02
+     GH nu20/M^3 =   1.620338499E-01
+     GH nu40/M^5 =  -5.908116222E-02
+  GH omega30/M^4 =  -4.326428586E-02
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.767837388E-01   r_e   2.563064992E-01   Fmax   0.000000000E+00   Omega_e   8.233431106E-02
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.960000  relative Mb error  -5.2809E-06  bar   1.0000E-05  pass  1
+Error:    2.208184E-02     Iterations:    25     Elapsed Time [s]:    0.056
+Error:    3.560905E-04     Iterations:    12     Elapsed Time [s]:    0.028
+Error:    3.844324E-06     Iterations:    12     Elapsed Time [s]:    0.028
+
+ Off-loading data ...   took     0.080381 [s]
+
+converged rho0, ee:   4.545262025E+38   8.375155734E-01
+  ====================================
+               Converged
+     Central rho =   7.612989359E+14  g/cm^3   5.653341558E-04
+  Central energy =   8.375155734E+14    g/cm^3
+     Axial ratio =   9.200000000E-01
+   Central Omega =     583.422346058  Hz
+   Equator Omega =     583.422346058  Hz
+    Kepler Omega =    1745.471596215  Hz
+        ADM Mass =       1.772004799 M_o
+   Baryonic Mass =       1.999992710 M_o ( binding =  -2.279879106E-01 )
+   Ang. Momentum =       0.962995295   ( chi = 0.3067 )
+     Slow rot. I =       9.707954100
+             T/W =       0.025417896
+         Coord R =       9.597756966  km
+         Areal R =      12.434935306  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -3.443700980E-01
+       GH S3/M^4 =  -1.977131521E-01
+       GH M4/M^5 =   2.633998474E-01
+    GH M2 spread =   1.024691287E-05
+    GH S3 spread =   1.239894931E-05
+    GH M4 spread =   1.455595770E-05
+     GH asym M/M =   1.000000980E+00
+   GH asym J/M^2 =   3.067063867E-01
+       GH B0/M^2 =  -2.388830968E-01
+       GH B2/M^4 =   4.030239387E-02
+     GH nu20/M^3 =   3.295468923E-01
+     GH nu40/M^5 =  -2.469556506E-01
+  GH omega30/M^4 =  -1.263531272E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.686180710E-01   r_e   2.615439929E-01   Fmax   0.000000000E+00   Omega_e   1.173578037E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.920000  relative Mb error  -3.5717E-06  bar   1.0000E-05  pass  1
+Error:    2.400308E-02     Iterations:    25     Elapsed Time [s]:    0.056
+Error:    2.974606E-04     Iterations:    13     Elapsed Time [s]:    0.029
+Error:    8.548928E-08     Iterations:    11     Elapsed Time [s]:    0.027
+
+ Off-loading data ...   took     0.080453 [s]
+
+converged rho0, ee:   4.475552104E+38   8.223062478E-01
+  ====================================
+               Converged
+     Central rho =   7.496230219E+14  g/cm^3   5.566637207E-04
+  Central energy =   8.223062478E+14    g/cm^3
+     Axial ratio =   8.800000000E-01
+   Central Omega =     704.726258360  Hz
+   Equator Omega =     704.726258360  Hz
+    Kepler Omega =    1705.365378578  Hz
+        ADM Mass =       1.776774770 M_o
+   Baryonic Mass =       2.000000685 M_o ( binding =  -2.232259144E-01 )
+   Ang. Momentum =       1.201700066   ( chi = 0.3807 )
+     Slow rot. I =      10.289761656
+             T/W =       0.038641659
+         Coord R =       9.809771275  km
+         Areal R =      12.672515372  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -5.261049038E-01
+       GH S3/M^4 =  -3.756587112E-01
+       GH M4/M^5 =   6.154914191E-01
+    GH M2 spread =   1.478821658E-05
+    GH S3 spread =   2.268208923E-05
+    GH M4 spread =   3.118749133E-05
+     GH asym M/M =   1.000003502E+00
+   GH asym J/M^2 =   3.806813781E-01
+       GH B0/M^2 =  -2.329448980E-01
+       GH B2/M^4 =   5.985598659E-02
+     GH nu20/M^3 =   5.033623536E-01
+     GH nu40/M^5 =  -5.768987853E-01
+  GH omega30/M^4 =  -2.400499788E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.601525293E-01   r_e   2.673214958E-01   Fmax   0.000000000E+00   Omega_e   1.448900294E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.880000  relative Mb error   4.3418E-07  bar   1.0000E-05  pass  1
+PQNM_EQUILIBRIUM axis   0.8800  Omega_e   5.42006630E-01  Omega_e/Omega_K   4.1324E-01  T/|W|   3.8642E-02  M, areal R (code)   7.149513014E-02  3.453328083E-01  r_e   2.673215E-01
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223062477768216E+14   2.000000868359883E+00   1.776774916557096E+00   1.267251573770800E+01   7.047262268375891E+02   4.132406172556264E-01   3.864165567767317E-02   2.601525292892009E-01   1.705365342636812E+03
+SETUP wall, CPU s     3.500737    3.499529
+PQNM_SURVEY_POLE_REFUSAL status, LU     6    0
+  potential_qnm: 2 passed, 0 failed
+
+--- base-build.log.time ---
+label=taylor-base-build estimated_peak_GiB=1.5 loaded_host=yes
+command=zsh /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/build.zsh /private/tmp/grass-il-taylor-base.6zivzMzD/base test_potential_qnm test_gr_uniform test_m0_rotating
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230087409.
+Pageouts:                                     129268.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+       43.85 real        49.90 user        11.47 sys
+           526794752  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1159015  page reclaims
+               21643  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 491  signals received
+                1135  voluntary context switches
+               18590  involuntary context switches
+            26474779  instructions retired
+            13232465  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=660704 exit=0
+
+--- base-link.log.time ---
+label=taylor-base-link estimated_peak_GiB=1.0 loaded_host=yes
+command=zsh /private/tmp/grass-il-taylor-base.6zivzMzD/link-capture.zsh /private/tmp/grass-il-taylor-base.6zivzMzD/base /private/tmp/grass-il-taylor-base.6zivzMzD/capture-setup.f90 /private/tmp/grass-il-taylor-base.6zivzMzD/base-capture
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230129999.
+Pageouts:                                     129268.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        1.36 real         1.28 user         0.10 sys
+           112803840  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               21472  page reclaims
+                 267  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  13  voluntary context switches
+                 727  involuntary context switches
+            22176288  instructions retired
+            12350951  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=107536 exit=0
+
+--- base-mpa1-setup.log.time ---
+label=taylor-base-mpa1-setup estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-taylor-base.6zivzMzD/base-capture /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/mpa1_axis088.nml setup_dump 401 8 8 0 0 mpa1.coeff
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230131696.
+Pageouts:                                     129268.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        6.78 real         6.50 user         0.15 sys
+           273219584  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               31921  page reclaims
+                  32  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 118  voluntary context switches
+                 256  involuntary context switches
+        127623587931  instructions retired
+         25980682554  cycles elapsed
+           259998368  peak memory footprint
+sampled_tree_peak_kib=267888 exit=0
+
+--- final-build.log.time ---
+label=taylor-candidate-build estimated_peak_GiB=1.5 loaded_host=yes
+command=zsh /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/build.zsh /Users/horay/ptmp/GRASS.wt/il_setup_guards test_qnm_tensor_grid test_qnm_block_sweep test_qnm_sampled_roots test_qnm_band_survey test_potential_qnm test_displacement_qnm test_m0_rotating_qnm test_dirac_qnm test_m0_rotating test_quasiradial_block test_nonradial_block test_gr_uniform
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230239921.
+Pageouts:                                     129270.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+       33.97 real        32.84 user         7.84 sys
+           527974400  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              690346  page reclaims
+               10156  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 379  signals received
+                1140  voluntary context switches
+               16609  involuntary context switches
+            26126315  instructions retired
+            12285840  cycles elapsed
+             1769808  peak memory footprint
+sampled_tree_peak_kib=648304 exit=0
+
+--- final-link.log.time ---
+label=taylor-candidate-link estimated_peak_GiB=1.0 loaded_host=yes
+command=zsh /private/tmp/grass-il-taylor-base.6zivzMzD/link-capture.zsh /Users/horay/ptmp/GRASS.wt/il_setup_guards /private/tmp/grass-il-taylor-base.6zivzMzD/capture-setup.f90 /private/tmp/grass-il-taylor-base.6zivzMzD/final-capture
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230266814.
+Pageouts:                                     129270.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        1.24 real         1.19 user         0.09 sys
+           114540544  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               21632  page reclaims
+                 267  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  24  voluntary context switches
+                1114  involuntary context switches
+            22066306  instructions retired
+            11420557  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=111552 exit=0
+
+--- final-mpa1-setup.log.time ---
+label=taylor-candidate-mpa1-setup estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-taylor-base.6zivzMzD/final-capture /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/mpa1_axis088.nml setup_dump 401 8 8 0 0 mpa1.coeff
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230285838.
+Pageouts:                                     129270.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        5.60 real         5.07 user         0.18 sys
+           273137664  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               26268  page reclaims
+                  39  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 414  voluntary context switches
+                 284  involuntary context switches
+         96328787944  instructions retired
+         20651323165  cycles elapsed
+           259932832  peak memory footprint
+sampled_tree_peak_kib=267824 exit=0
+
+--- lowering.log.time ---
+label=taylor-fit-lowering estimated_peak_GiB=1.5 loaded_host=yes
+command=zsh /private/tmp/grass-il-taylor-base.6zivzMzD/lowering.zsh /private/tmp/grass-il-taylor-base.6zivzMzD
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230133590.
+Pageouts:                                     129268.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+       29.44 real        22.12 user         7.13 sys
+           529891328  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               86699  page reclaims
+                 318  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   2  signals received
+                  99  voluntary context switches
+                4418  involuntary context switches
+            24514521  instructions retired
+            13349598  cycles elapsed
+             1769832  peak memory footprint
+sampled_tree_peak_kib=524496 exit=0
+
+--- repaired-lowering.log.time ---
+label=taylor-candidate-lowering estimated_peak_GiB=1.5 loaded_host=yes
+command=gfortran -O3 -march=native -ffree-line-length-none -I/private/tmp/grass-il-taylor-base.6zivzMzD/base/build/ci_mod -J/private/tmp/grass-il-taylor-base.6zivzMzD -S -g -fverbose-asm -fdump-tree-optimized-lineno /Users/horay/ptmp/GRASS.wt/il_setup_guards/src/qnm/potential/potential_qnm_mod.f90 -o /private/tmp/grass-il-taylor-base.6zivzMzD/repaired-potential.s
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230264049.
+Pageouts:                                     129270.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+       11.34 real         9.22 user         2.11 sys
+           543539200  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               40209  page reclaims
+                 116  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  18  voluntary context switches
+                1040  involuntary context switches
+            54552246  instructions retired
+            22068524  cycles elapsed
+             9732528  peak memory footprint
+sampled_tree_peak_kib=535088 exit=0

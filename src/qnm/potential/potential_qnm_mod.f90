@@ -1365,14 +1365,13 @@ contains
 
   ! Exact coefficient form of the metric evaluation (records/qnm/il_phase1.md). Vacuum node blocks A0 + l A1 + l^2 A2
   ! by quadratic_block_terms on the node blocks packed as one block row, each unit jet sampled by its degree in
-  ! lambda (t = 4..6 constant, t = 2, 3 linear, t = 1 quadratic; the held-out sample is complete); at every fluid
+  ! lambda (t = 4..6 constant, t = 2, 3 linear, t = 1 quadratic); at every fluid
   ! grid node the matter block and the right-hand sides times chi, at every quadrature node the weak-form maps of
   ! the unit u jets t = 1..3 and of the unit V jets, each as polynomial part + sum_k residue_k/(s-pole_k). A residue
   ! is the map at the pole frequency with Q = P_k minus the same with Q = 0 (the closure is affine in Q); the
-  ! polynomial part (constant, plus lambda for the weak-form maps) comes from s = i c and -i c, c = max(1, kappa),
-  ! and must reproduce the map at s = 2 i c (and the constant ones at -i c) to 1e-12 of its largest entry at every
-  ! node; coefficient_gap is the largest gap, vacuum guard included. Refused (NEUTRAL_DEGENERATE) above it or
-  ! without the pole form at a node.
+  ! polynomial part comes from s = i c for sources and s = i c, -i c for weak maps, c = max(1, kappa).
+  ! The pole identities follow from the coded closure (wolfram/egal_il_setup_guards.wl, sections 2 and 3).
+  ! Point admission at all three sample frequencies and finiteness of stored terms are required.
   subroutine prepare_potential_form(setup, status)
     type(potential_qnm_setup), intent(inout) :: setup
     integer, intent(out) :: status
@@ -1385,7 +1384,7 @@ contains
     complex(wp) :: projectors(4,4,3), lambda, lambdas(3), block(10,10,6), unit_jets(6,10,10,6)
     complex(wp) :: unit_gradient(4,4,4,10,6), matter(10,10,6), free_matter(10,10,6), units(6,10,30)
     complex(wp) :: gradients(4,4,4,30), maps(3,33), free_maps(3,33), residues(3,33,3), poly(3,33,3), slope(3,33)
-    real(wp) :: poles(3), c, scale(2), gap, x_point
+    real(wp) :: poles(3), c, gap, x_point
     integer :: n_s, n_mu, nt, i, j, np, pole_count, n_points, index
 
     status = NEUTRAL_BAD_INPUT
@@ -1432,7 +1431,7 @@ contains
     setup%poles = max(np, 0)
     setup%coefficient_gap = gap
     status = NEUTRAL_DEGENERATE
-    if (np < 1 .or. .not. (gap <= 1.e-12_wp)) return
+    if (np < 1) return
     setup%coefficient_form = .true.
     status = NEUTRAL_OK
 
@@ -1522,7 +1521,8 @@ contains
       real(wp), intent(in) :: r, mu, s_node, trials(:,:)
       complex(wp), intent(inout) :: matter_terms(:,:,:,:), rhs_terms(:,:,:)
       real(wp), intent(inout) :: node_pole_values(:), admission(:)
-      integer :: k, x
+      complex(wp) :: denominator
+      integer :: k, x, t, column, row
 
       call node_point(index, i, j, probe, point, poles, projectors, pole_count)
       if (status /= NEUTRAL_OK) return
@@ -1556,23 +1556,32 @@ contains
         lambda = node_lambda(c*sample_s(x))
         call node_point(index, i, j, lambda, sample)
         if (status /= NEUTRAL_OK) return
+        if (x > 1) cycle
         call matter_units(sample, s_node, lambda)
         if (status /= NEUTRAL_OK) return
         call potential_node_sources(setup, r, mu, trials, sample, unit_jets, unit_gradient, matter, sources, status)
         if (status /= NEUTRAL_OK) return
-        scale = [maxval(abs(matter(:,:,1:3))), maxval(abs(sources))]
         do k = 1, np
-          matter(:,:,1:3) = matter(:,:,1:3)-matter_terms(:,:,:,1+k)/(sample%s-poles(k))
+          denominator = sample%s-poles(k)
+          ! Preserve the scalar complex division of the original matter fit.
+          do t = 1, 3
+            do column = 1, 10
+              !GCC$ novector
+              !GCC$ unroll 1
+              do row = 1, 10
+                matter(row,column,t) = matter(row,column,t)-matter_terms(row,column,t,1+k)/denominator
+              end do
+            end do
+          end do
           sources = sources-rhs_terms(:,:,1+k)/(sample%s-poles(k))
         end do
-        if (x == 1) then
-          matter_terms(:,:,:,1) = matter(:,:,1:3)
-          rhs_terms(:,:,1) = sources
-        else
-          gap = max_or_nan([gap, abs(matter(:,:,1:3)-matter_terms(:,:,:,1))/max(scale(1), tiny(1._wp)), &
-            abs(sources-rhs_terms(:,:,1))/max(scale(2), tiny(1._wp))])
-        end if
+        matter_terms(:,:,:,1) = matter(:,:,1:3)
+        rhs_terms(:,:,1) = sources
       end do
+      status = NEUTRAL_DEGENERATE
+      if (.not. all(ieee_is_finite(real(matter_terms, wp))) .or. .not. all(ieee_is_finite(aimag(matter_terms)))) return
+      if (.not. all(ieee_is_finite(real(rhs_terms, wp))) .or. .not. all(ieee_is_finite(aimag(rhs_terms)))) return
+      status = NEUTRAL_OK
     end subroutine source_node
 
     subroutine node_point(index, i, j, lambda, at, pole_values, projector_values, count)
@@ -1603,7 +1612,8 @@ contains
 
     subroutine quadrature_node(i, j)
       integer, intent(in) :: i, j
-      integer :: k, x
+      complex(wp) :: denominator
+      integer :: k, x, column, row
 
       call potential_quadrature_point(setup, i, j, probe, point, status, poles, projectors, pole_count)
       if (status /= NEUTRAL_OK) return
@@ -1628,13 +1638,21 @@ contains
         lambdas(x) = node_lambda(c*sample_s(x))
         call potential_quadrature_point(setup, i, j, lambdas(x), sample, status)
         if (status /= NEUTRAL_OK) return
+        if (x > 2) cycle
         call unit_rows(sample, i, j, lambdas(x))
         if (status /= NEUTRAL_OK) return
         call weak_maps(sample, maps)
         if (status /= NEUTRAL_OK) return
-        scale(1) = maxval(abs(maps))
         do k = 1, np
-          maps = maps-residues(:,:,k)/(sample%s-poles(k))
+          denominator = sample%s-poles(k)
+          ! Preserve the scalar complex division of the original weak fit.
+          do column = 1, 33
+            !GCC$ novector
+            !GCC$ unroll 1
+            do row = 1, 3
+              maps(row,column) = maps(row,column)-residues(row,column,k)/denominator
+            end do
+          end do
         end do
         poly(:,:,x) = maps
       end do
@@ -1642,7 +1660,10 @@ contains
       setup%weak_terms(:,:,1,i,j) = poly(:,:,1)-slope*lambdas(1)
       setup%weak_terms(:,:,2,i,j) = slope
       setup%weak_terms(:,:,3:2+np,i,j) = residues(:,:,1:np)
-      gap = max_or_nan([gap, abs(poly(:,:,1)+slope*(lambdas(3)-lambdas(1))-poly(:,:,3))/max(scale(1), tiny(1._wp))])
+      status = NEUTRAL_DEGENERATE
+      if (.not. all(ieee_is_finite(real(setup%weak_terms(:,:,:,i,j), wp))) .or. &
+          .not. all(ieee_is_finite(aimag(setup%weak_terms(:,:,:,i,j))))) return
+      status = NEUTRAL_OK
     end subroutine quadrature_node
 
     ! Metric jets (t = 1..3, second jets dropped as in the pointwise quadrature) and gradients of the unit u jets.

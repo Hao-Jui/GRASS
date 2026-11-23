@@ -1,0 +1,741 @@
+Archived c584c10 and lane candidate 8a3e1e5. Loaded host, Release -j 2, one runtime thread.
+
+--- base-build.log.time ---
+label=taylor-base-build estimated_peak_GiB=1.5 loaded_host=yes
+command=zsh /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/build.zsh /private/tmp/grass-il-taylor-base.6zivzMzD/base test_potential_qnm test_gr_uniform test_m0_rotating
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230087409.
+Pageouts:                                     129268.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+       43.85 real        49.90 user        11.47 sys
+           526794752  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1159015  page reclaims
+               21643  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 491  signals received
+                1135  voluntary context switches
+               18590  involuntary context switches
+            26474779  instructions retired
+            13232465  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=660704 exit=0
+
+--- base-ctest.log.time ---
+label=taylor-base-ctest estimated_peak_GiB=2.8 loaded_host=yes
+command=ctest --test-dir /private/tmp/grass-il-taylor-base.6zivzMzD/run-base/ctest -j 1 -V --stop-on-failure -FA \^NeutralEOS\$ -R \^\(test_gr_uniform\|test_m0_rotating\)\$
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230768955.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+       60.18 real        55.11 user         4.65 sys
+           115097600  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              996212  page reclaims
+                 477  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  81  signals received
+                 329  voluntary context switches
+                1908  involuntary context switches
+           117951520  instructions retired
+            59087572  cycles elapsed
+             3604936  peak memory footprint
+sampled_tree_peak_kib=123616 exit=0
+
+--- base-link.log.time ---
+label=taylor-base-link estimated_peak_GiB=1.0 loaded_host=yes
+command=zsh /private/tmp/grass-il-taylor-base.6zivzMzD/link-capture.zsh /private/tmp/grass-il-taylor-base.6zivzMzD/base /private/tmp/grass-il-taylor-base.6zivzMzD/capture-setup.f90 /private/tmp/grass-il-taylor-base.6zivzMzD/base-capture
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230129999.
+Pageouts:                                     129268.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        1.36 real         1.28 user         0.10 sys
+           112803840  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               21472  page reclaims
+                 267  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  13  voluntary context switches
+                 727  involuntary context switches
+            22176288  instructions retired
+            12350951  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=107536 exit=0
+
+--- base-mpa1-pencil.log.time ---
+label=taylor-base-mpa1-pencil estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-taylor-base.6zivzMzD/base-pencil /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/mpa1_axis088.nml pencil_dump 401 8 8 0 0 mpa1.pencil
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230602385.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        9.25 real         8.77 user         0.30 sys
+           630341632  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               82887  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  45  voluntary context switches
+                  83  involuntary context switches
+        178395435324  instructions retired
+         35610954091  cycles elapsed
+           585974720  peak memory footprint
+sampled_tree_peak_kib=559584 exit=0
+
+--- base-mpa1-setup.log.time ---
+label=taylor-base-mpa1-setup estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-taylor-base.6zivzMzD/base-capture /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/mpa1_axis088.nml setup_dump 401 8 8 0 0 mpa1.coeff
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230131696.
+Pageouts:                                     129268.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        6.78 real         6.50 user         0.15 sys
+           273219584  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               31921  page reclaims
+                  32  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 118  voluntary context switches
+                 256  involuntary context switches
+        127623587931  instructions retired
+         25980682554  cycles elapsed
+           259998368  peak memory footprint
+sampled_tree_peak_kib=267888 exit=0
+
+--- base-mpa1-survey-coefficients.log.time ---
+label=taylor-base-survey-coefficients estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-taylor-base.6zivzMzD/base-survey-coefficient /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/mpa1_axis088.nml setup_dump 401 8 8 0 0 mpa1-survey.coeff
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230764019.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        7.12 real         6.82 user         0.12 sys
+           273170432  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               31947  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 144  voluntary context switches
+                  87  involuntary context switches
+        135526565585  instructions retired
+         27982542341  cycles elapsed
+           259965624  peak memory footprint
+sampled_tree_peak_kib=267824 exit=0
+
+--- base-mpa1-survey.log.time ---
+label=taylor-base-mpa1-survey estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-taylor-base.6zivzMzD/base/build/tests/test_potential_qnm /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/mpa1_axis088.nml survey
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230614269.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+       69.99 real        62.75 user         7.07 sys
+           771735552  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1493761  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  34  voluntary context switches
+                1083  involuntary context switches
+       1327897799882  instructions retired
+        260631511574  cycles elapsed
+           746390560  peak memory footprint
+sampled_tree_peak_kib=754784 exit=0
+
+--- base-n1-setup.log.time ---
+label=taylor-base-n1-setup estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-taylor-base.6zivzMzD/base-capture /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_math_study_evidence/n1_sphere.nml setup_dump 401 8 8 0 0 n1.coeff
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230551875.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        4.68 real         4.45 user         0.07 sys
+           268042240  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               31528  page reclaims
+                 108  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 115  voluntary context switches
+                1007  involuntary context switches
+         91942630921  instructions retired
+         17742552213  cycles elapsed
+           253952696  peak memory footprint
+sampled_tree_peak_kib=262864 exit=0
+
+--- base-n1-survey.log.time ---
+label=taylor-base-n1-survey estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-taylor-base.6zivzMzD/base/build/tests/test_potential_qnm /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_math_study_evidence/n1_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230764804.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+       30.24 real        27.29 user         2.93 sys
+           769130496  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              614977  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+                 301  involuntary context switches
+        581066129245  instructions retired
+        113920505401  cycles elapsed
+           740590624  peak memory footprint
+sampled_tree_peak_kib=751344 exit=0
+
+--- base-pencil-link.log.time ---
+label=taylor-base-pencil-link estimated_peak_GiB=1.0 loaded_host=yes
+command=zsh /private/tmp/grass-il-taylor-base.6zivzMzD/link-capture.zsh /private/tmp/grass-il-taylor-base.6zivzMzD/base /private/tmp/grass-il-taylor-base.6zivzMzD/pencil-dump.f90 /private/tmp/grass-il-taylor-base.6zivzMzD/base-pencil
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230599197.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        1.24 real         1.13 user         0.09 sys
+           111034368  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               19057  page reclaims
+                2251  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  59  voluntary context switches
+                1436  involuntary context switches
+            21792207  instructions retired
+            10549812  cycles elapsed
+             1737040  peak memory footprint
+sampled_tree_peak_kib=109168 exit=0
+
+--- base-sly-setup.log.time ---
+label=taylor-base-sly-setup estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-taylor-base.6zivzMzD/base-capture /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/sly_sphere.nml setup_dump 401 8 8 0 0 sly.coeff
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230598395.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        4.53 real         4.33 user         0.05 sys
+           270565376  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               31788  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 166  voluntary context switches
+                  55  involuntary context switches
+         92078414987  instructions retired
+         17459169195  cycles elapsed
+           256606880  peak memory footprint
+sampled_tree_peak_kib=265360 exit=0
+
+--- base-survey-coefficient-link.log.time ---
+label=taylor-base-survey-coefficient-link estimated_peak_GiB=1.0 loaded_host=yes
+command=zsh /private/tmp/grass-il-taylor-base.6zivzMzD/link-capture.zsh /private/tmp/grass-il-taylor-base.6zivzMzD/base /private/tmp/grass-il-taylor-base.6zivzMzD/survey-setup.f90 /private/tmp/grass-il-taylor-base.6zivzMzD/base-survey-coefficient
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230761281.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        1.24 real         1.14 user         0.08 sys
+           114655232  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               19540  page reclaims
+                2267  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  35  voluntary context switches
+                1420  involuntary context switches
+            21991457  instructions retired
+             9193048  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=111616 exit=0
+
+--- final-build.log.time ---
+label=taylor-candidate-build estimated_peak_GiB=1.5 loaded_host=yes
+command=zsh /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/build.zsh /Users/horay/ptmp/GRASS.wt/il_setup_guards test_qnm_tensor_grid test_qnm_block_sweep test_qnm_sampled_roots test_qnm_band_survey test_potential_qnm test_displacement_qnm test_m0_rotating_qnm test_dirac_qnm test_m0_rotating test_quasiradial_block test_nonradial_block test_gr_uniform
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230239921.
+Pageouts:                                     129270.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+       33.97 real        32.84 user         7.84 sys
+           527974400  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              690346  page reclaims
+               10156  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 379  signals received
+                1140  voluntary context switches
+               16609  involuntary context switches
+            26126315  instructions retired
+            12285840  cycles elapsed
+             1769808  peak memory footprint
+sampled_tree_peak_kib=648304 exit=0
+
+--- final-ctest.log.time ---
+label=taylor-final-ctest estimated_peak_GiB=2.8 loaded_host=yes
+command=ctest --test-dir /private/tmp/grass-il-taylor-base.6zivzMzD/run-final/ctest -j 1 -V --stop-on-failure -FA \^NeutralEOS\$ -R \^\(test_potential_qnm\(_survey\|_survey_rational\|_rotating\)\?\|test_qnm_sampled_roots\|test_qnm_band_survey\|test_displacement_survey_loewner\|test_displacement_qnm\|test_m0_rotating_qnm\|test_dirac_qnm\(_loose\|_unstable\|_spectrum\)\?\|test_quasiradial_block\(_rotating\)\?\|test_nonradial_block\(_rotating\|_off\)\?\|test_gr_uniform\|test_m0_rotating\|test_qnm_tensor_grid\|test_qnm_block_sweep\)\$
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230798577.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+      354.27 real       327.70 user        25.20 sys
+          1389264896  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             3307171  page reclaims
+                 529  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 114  signals received
+                 564  voluntary context switches
+                6550  involuntary context switches
+           216368820  instructions retired
+           137367180  cycles elapsed
+             3883488  peak memory footprint
+sampled_tree_peak_kib=1370064 exit=0
+
+--- final-link.log.time ---
+label=taylor-candidate-link estimated_peak_GiB=1.0 loaded_host=yes
+command=zsh /private/tmp/grass-il-taylor-base.6zivzMzD/link-capture.zsh /Users/horay/ptmp/GRASS.wt/il_setup_guards /private/tmp/grass-il-taylor-base.6zivzMzD/capture-setup.f90 /private/tmp/grass-il-taylor-base.6zivzMzD/final-capture
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230266814.
+Pageouts:                                     129270.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        1.24 real         1.19 user         0.09 sys
+           114540544  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               21632  page reclaims
+                 267  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  24  voluntary context switches
+                1114  involuntary context switches
+            22066306  instructions retired
+            11420557  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=111552 exit=0
+
+--- final-mpa1-pencil.log.time ---
+label=taylor-final-mpa1-pencil estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-taylor-base.6zivzMzD/final-pencil /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/mpa1_axis088.nml pencil_dump 401 8 8 0 0 mpa1.pencil
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230610809.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        7.83 real         7.40 user         0.30 sys
+           630341632  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               77249  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  23  voluntary context switches
+                 122  involuntary context switches
+        147133090690  instructions retired
+         30171712598  cycles elapsed
+           585941952  peak memory footprint
+sampled_tree_peak_kib=589664 exit=0
+
+--- final-mpa1-setup.log.time ---
+label=taylor-candidate-mpa1-setup estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-taylor-base.6zivzMzD/final-capture /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/mpa1_axis088.nml setup_dump 401 8 8 0 0 mpa1.coeff
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230285838.
+Pageouts:                                     129270.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        5.60 real         5.07 user         0.18 sys
+           273137664  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               26268  page reclaims
+                  39  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 414  voluntary context switches
+                 284  involuntary context switches
+         96328787944  instructions retired
+         20651323165  cycles elapsed
+           259932832  peak memory footprint
+sampled_tree_peak_kib=267824 exit=0
+
+--- final-mpa1-survey-coefficients.log.time ---
+label=taylor-final-survey-coefficients estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-taylor-base.6zivzMzD/final-survey-coefficient /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/mpa1_axis088.nml setup_dump 401 8 8 0 0 mpa1-survey.coeff
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230764562.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        5.70 real         5.45 user         0.11 sys
+           273137664  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               26306  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 157  voluntary context switches
+                 101  involuntary context switches
+        104248938219  instructions retired
+         22386783156  cycles elapsed
+           259932832  peak memory footprint
+sampled_tree_peak_kib=267808 exit=0
+
+--- final-mpa1-survey.log.time ---
+label=taylor-final-mpa1-survey estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_setup_guards/build/tests/test_potential_qnm /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/mpa1_axis088.nml survey
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230710579.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+       68.56 real        61.01 user         7.36 sys
+           771604480  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1487793  page reclaims
+                   8  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  13  voluntary context switches
+                 937  involuntary context switches
+       1296907281705  instructions retired
+        255211577546  cycles elapsed
+           746390560  peak memory footprint
+sampled_tree_peak_kib=754624 exit=0
+
+--- final-n1-setup.log.time ---
+label=taylor-final-n1-setup estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-taylor-base.6zivzMzD/final-capture /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_math_study_evidence/n1_sphere.nml setup_dump 401 8 8 0 0 n1.coeff
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230588921.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        3.14 real         3.00 user         0.05 sys
+           268042240  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               25931  page reclaims
+                  65  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 113  voluntary context switches
+                 336  involuntary context switches
+         60856551651  instructions retired
+         12075179424  cycles elapsed
+           253903520  peak memory footprint
+sampled_tree_peak_kib=262848 exit=0
+
+--- final-n1-survey.log.time ---
+label=taylor-final-n1-survey estimated_peak_GiB=1.6 loaded_host=yes
+command=/Users/horay/ptmp/GRASS.wt/il_setup_guards/build/tests/test_potential_qnm /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_math_study_evidence/n1_sphere.nml survey
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230765199.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+       28.78 real        25.79 user         2.98 sys
+           769245184  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              609341  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                 269  involuntary context switches
+        549917254136  instructions retired
+        107888594846  cycles elapsed
+           740459552  peak memory footprint
+sampled_tree_peak_kib=752384 exit=0
+
+--- final-pencil-link.log.time ---
+label=taylor-final-pencil-link estimated_peak_GiB=1.0 loaded_host=yes
+command=zsh /private/tmp/grass-il-taylor-base.6zivzMzD/link-capture.zsh /Users/horay/ptmp/GRASS.wt/il_setup_guards /private/tmp/grass-il-taylor-base.6zivzMzD/pencil-dump.f90 /private/tmp/grass-il-taylor-base.6zivzMzD/final-pencil
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230608091.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        1.14 real         1.12 user         0.07 sys
+           109314048  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               20873  page reclaims
+                 421  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  40  voluntary context switches
+                 807  involuntary context switches
+            21878882  instructions retired
+             9563479  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=11424 exit=0
+
+--- final-sly-setup.log.time ---
+label=taylor-final-sly-setup estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-taylor-base.6zivzMzD/final-capture /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/sly_sphere.nml setup_dump 401 8 8 0 0 sly.coeff
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230598817.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        3.11 real         2.94 user         0.04 sys
+           270581760  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               26150  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 144  voluntary context switches
+                  46  involuntary context switches
+         60908349892  instructions retired
+         11906657390  cycles elapsed
+           256623264  peak memory footprint
+sampled_tree_peak_kib=265376 exit=0
+
+--- final-survey-coefficient-link.log.time ---
+label=taylor-final-survey-coefficient-link estimated_peak_GiB=1.0 loaded_host=yes
+command=zsh /private/tmp/grass-il-taylor-base.6zivzMzD/link-capture.zsh /Users/horay/ptmp/GRASS.wt/il_setup_guards /private/tmp/grass-il-taylor-base.6zivzMzD/survey-setup.f90 /private/tmp/grass-il-taylor-base.6zivzMzD/final-survey-coefficient
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230764118.
+Pageouts:                                     129281.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+        1.15 real         1.13 user         0.06 sys
+           113770496  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               21205  page reclaims
+                 421  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  27  voluntary context switches
+                 665  involuntary context switches
+            21825620  instructions retired
+             9532524  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=118320 exit=0
+
+--- lowering.log.time ---
+label=taylor-fit-lowering estimated_peak_GiB=1.5 loaded_host=yes
+command=zsh /private/tmp/grass-il-taylor-base.6zivzMzD/lowering.zsh /private/tmp/grass-il-taylor-base.6zivzMzD
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230133590.
+Pageouts:                                     129268.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+       29.44 real        22.12 user         7.13 sys
+           529891328  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               86699  page reclaims
+                 318  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   2  signals received
+                  99  voluntary context switches
+                4418  involuntary context switches
+            24514521  instructions retired
+            13349598  cycles elapsed
+             1769832  peak memory footprint
+sampled_tree_peak_kib=524496 exit=0
+
+--- repaired-lowering.log.time ---
+label=taylor-candidate-lowering estimated_peak_GiB=1.5 loaded_host=yes
+command=gfortran -O3 -march=native -ffree-line-length-none -I/private/tmp/grass-il-taylor-base.6zivzMzD/base/build/ci_mod -J/private/tmp/grass-il-taylor-base.6zivzMzD -S -g -fverbose-asm -fdump-tree-optimized-lineno /Users/horay/ptmp/GRASS.wt/il_setup_guards/src/qnm/potential/potential_qnm_mod.f90 -o /private/tmp/grass-il-taylor-base.6zivzMzD/repaired-potential.s
+vm.swapusage: total = 3072.00M  used = 2437.81M  free = 634.19M  (encrypted)
+Pageins:                                   230264049.
+Pageouts:                                     129270.
+Swapins:                                       43112.
+Swapouts:                                     213752.
+       11.34 real         9.22 user         2.11 sys
+           543539200  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               40209  page reclaims
+                 116  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  18  voluntary context switches
+                1040  involuntary context switches
+            54552246  instructions retired
+            22068524  cycles elapsed
+             9732528  peak memory footprint
+sampled_tree_peak_kib=535088 exit=0

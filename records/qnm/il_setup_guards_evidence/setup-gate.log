@@ -1,0 +1,571 @@
+Gate 1 stopped at MPA1 axis 0.88. Loaded host, Release CI panel, 401x8, MDIV 41, one runtime thread.
+Base 5b641b1. Candidate production and test diff SHA-256:
+5b462de4ea52f4dc09a6ed99c65501b39c1d2209c9ba5169a4bb99873a6a194f  -
+
+$ cmp "$scratch/run-base/n1.coeff" "$scratch/run-final/n1.coeff"
+exit 0
+
+$ cmp "$scratch/run-base/mpa1.coeff" "$scratch/run-final/mpa1.coeff"
+/private/tmp/grass-il-setup.kZDdiU8C/run-base/mpa1.coeff /private/tmp/grass-il-setup.kZDdiU8C/run-final/mpa1.coeff differ: char 92411303, line 62570
+exit 1
+
+$ shasum -a 256 "$scratch"/run-{base,final}/{n1,mpa1}.coeff
+76cc6c1a874cc00f92230ac0dcae45b7f0cf1186a1b4a5b24e926fe82f5a7243  /private/tmp/grass-il-setup.kZDdiU8C/run-base/n1.coeff
+f82bd2bf9fc07e6e2009dfcdf669b50706f7f27d24e86388f9363a36921650f2  /private/tmp/grass-il-setup.kZDdiU8C/run-base/mpa1.coeff
+76cc6c1a874cc00f92230ac0dcae45b7f0cf1186a1b4a5b24e926fe82f5a7243  /private/tmp/grass-il-setup.kZDdiU8C/run-final/n1.coeff
+0b7357de9f4e3d434cb37c7540086a120a66a7ff25dbf16cf6c64f261adfa941  /private/tmp/grass-il-setup.kZDdiU8C/run-final/mpa1.coeff
+
+$ wc -c "$scratch"/run-{base,final}/{n1,mpa1}.coeff
+ 231665776 /private/tmp/grass-il-setup.kZDdiU8C/run-base/n1.coeff
+ 234987856 /private/tmp/grass-il-setup.kZDdiU8C/run-base/mpa1.coeff
+ 231665776 /private/tmp/grass-il-setup.kZDdiU8C/run-final/n1.coeff
+ 234987856 /private/tmp/grass-il-setup.kZDdiU8C/run-final/mpa1.coeff
+ 933307264 total
+
+$ node "$scratch/compare-setup.js" "$scratch/run-base/mpa1.coeff" "$scratch/run-final/mpa1.coeff"
+{
+  headers: 1624,
+  pointStart: 216900976,
+  points: 588,
+  length: 234987856
+}
+poles, nt, ns, nmu, product points 3 18 401 8 588
+header identical
+vacuum constant bounds identical
+vacuum constant identical
+vacuum linear bounds identical
+vacuum linear identical
+vacuum quadratic bounds identical
+vacuum quadratic identical
+matter_terms changed fp64 components 25206 max abs difference 1.4551915228366852e-11 relative to max entry 6.751541836750466e-17 term counts [[1,25206]] first {"byte":92411297,"element":1203,"part":0,"from":0,"to":-1.7763568394002505e-15,"fromBits":"0","toBits":"bce0000000000000"}
+rhs_terms identical
+weak_terms changed fp64 components 5579 max abs difference 1.8393590777532568e-13 relative to max entry 4.275296322407462e-27 term counts [[1,4663],[2,916]] first {"byte":190942281,"element":29,"part":8,"from":4.850077034833628e-19,"to":4.85007703482574e-19,"fromBits":"3c21e4c4abc08000","toBits":"3c21e4c4abc06000"}
+grid_poles identical
+quad_poles identical
+grid_admission identical
+quad_admission identical
+pole_hull identical
+clearance_edges identical
+stencil_first identical
+stencil_weights identical
+point_poles identical
+point_admission identical
+point_matter changed fp64 components 6663 max abs difference 5.684341886080802e-14 relative to max entry 1.0008176247082784e-16 term counts [[1,6663]] first {"byte":216924625,"element":8,"part":0,"from":-5.551115123125783e-15,"to":-4.6629367034256575e-15,"fromBits":"bcf9000000000000","toBits":"bcf5000000000000"}
+point_rhs identical
+
+--- base-mpa1-setup.log ---
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+
+ # EOS: MPA1_SR
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       15.15000       11.97676        2.00289        0.05581
+    |         2       15.28484       12.05254        2.00416        0.06074
+    |         3        8.84564       12.05254        2.00416        0.06074
+Error:    1.620949E-01     Iterations:     8     Elapsed Time [s]:    0.035
+Error:    1.303745E-02     Iterations:    17     Elapsed Time [s]:    0.031
+Error:    3.117843E-04     Iterations:    12     Elapsed Time [s]:    0.026
+Error:    4.861270E-06     Iterations:    12     Elapsed Time [s]:    0.025
+
+ Off-loading data ...   took     0.065382 [s]
+
+converged rho0, ee:   4.675244808E+38   8.662242905E-01
+  ====================================
+               Converged
+     Central rho =   7.830701240E+14  g/cm^3   5.815012561E-04
+  Central energy =   8.662242905E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.033878131  Hz
+        ADM Mass =       1.763096273 M_o
+   Baryonic Mass =       2.000009280 M_o ( binding =  -2.369130072E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721872858
+             T/W =       0.000000000
+         Coord R =       9.230816858  km
+         Areal R =      12.017528914  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =   5.447159709E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =   3.117791512E-06
+    GH M2 spread =   1.149887847E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.559313467E-08
+     GH asym M/M =   9.999227976E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.500022571E-01
+       GH B2/M^4 =  -2.837643215E-17
+     GH nu20/M^3 =  -4.832428379E-15
+     GH nu40/M^5 =  -2.681227720E-10
+  GH omega30/M^4 =   0.000000000E+00
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.846357467E-01   r_e   2.515446794E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   1.000000  relative Mb error   4.5547E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   41    8   8   1  mode setup_dump
+PQNM_BACKGROUND M, areal R (code):   7.094471370148E-02  3.274840591424E-01  r_e   2.5154E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662242905342641E+14   2.000009109318731E+00   1.763096137093640E+00   1.201752858120732E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846357467466173E-01   1.848033914645860E+03
+Error:    2.031623E-02     Iterations:    27     Elapsed Time [s]:    0.056
+Error:    2.266965E-04     Iterations:    12     Elapsed Time [s]:    0.028
+Error:    5.652906E-06     Iterations:    11     Elapsed Time [s]:    0.026
+
+ Off-loading data ...   took     0.074924 [s]
+
+converged rho0, ee:   4.611820811E+38   8.521586576E-01
+  ====================================
+               Converged
+     Central rho =   7.724470575E+14  g/cm^3   5.736126566E-04
+  Central energy =   8.521586576E+14    g/cm^3
+     Axial ratio =   9.600000000E-01
+   Central Omega =     417.673645349  Hz
+   Equator Omega =     417.673645349  Hz
+    Kepler Omega =    1786.621092684  Hz
+        ADM Mass =       1.767429523 M_o
+   Baryonic Mass =       1.999989225 M_o ( binding =  -2.325597013E-01 )
+   Ang. Momentum =       0.668512380   ( chi = 0.2140 )
+     Slow rot. I =       9.188554716
+             T/W =       0.012534445
+         Coord R =       9.405559122  km
+         Areal R =      12.217411677  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -1.692739313E-01
+       GH S3/M^4 =  -6.768555109E-02
+       GH M4/M^5 =   6.302141966E-02
+    GH M2 spread =   5.695025473E-06
+    GH S3 spread =   4.548334187E-06
+    GH M4 spread =   4.242671583E-06
+     GH asym M/M =   9.999994897E-01
+   GH asym J/M^2 =   2.140185329E-01
+       GH B0/M^2 =  -2.445696811E-01
+       GH B2/M^4 =   2.034390280E-02
+     GH nu20/M^3 =   1.620338499E-01
+     GH nu40/M^5 =  -5.908116222E-02
+  GH omega30/M^4 =  -4.326428586E-02
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.767837388E-01   r_e   2.563064992E-01   Fmax   0.000000000E+00   Omega_e   8.233431106E-02
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.960000  relative Mb error  -5.2809E-06  bar   1.0000E-05  pass  1
+Error:    2.208184E-02     Iterations:    25     Elapsed Time [s]:    0.055
+Error:    3.560905E-04     Iterations:    12     Elapsed Time [s]:    0.027
+Error:    3.844324E-06     Iterations:    12     Elapsed Time [s]:    0.026
+
+ Off-loading data ...   took     0.073415 [s]
+
+converged rho0, ee:   4.545262025E+38   8.375155734E-01
+  ====================================
+               Converged
+     Central rho =   7.612989359E+14  g/cm^3   5.653341558E-04
+  Central energy =   8.375155734E+14    g/cm^3
+     Axial ratio =   9.200000000E-01
+   Central Omega =     583.422346058  Hz
+   Equator Omega =     583.422346058  Hz
+    Kepler Omega =    1745.471596215  Hz
+        ADM Mass =       1.772004799 M_o
+   Baryonic Mass =       1.999992710 M_o ( binding =  -2.279879106E-01 )
+   Ang. Momentum =       0.962995295   ( chi = 0.3067 )
+     Slow rot. I =       9.707954100
+             T/W =       0.025417896
+         Coord R =       9.597756966  km
+         Areal R =      12.434935306  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -3.443700980E-01
+       GH S3/M^4 =  -1.977131521E-01
+       GH M4/M^5 =   2.633998474E-01
+    GH M2 spread =   1.024691287E-05
+    GH S3 spread =   1.239894931E-05
+    GH M4 spread =   1.455595770E-05
+     GH asym M/M =   1.000000980E+00
+   GH asym J/M^2 =   3.067063867E-01
+       GH B0/M^2 =  -2.388830968E-01
+       GH B2/M^4 =   4.030239387E-02
+     GH nu20/M^3 =   3.295468923E-01
+     GH nu40/M^5 =  -2.469556506E-01
+  GH omega30/M^4 =  -1.263531272E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.686180710E-01   r_e   2.615439929E-01   Fmax   0.000000000E+00   Omega_e   1.173578037E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.920000  relative Mb error  -3.5717E-06  bar   1.0000E-05  pass  1
+Error:    2.400308E-02     Iterations:    25     Elapsed Time [s]:    0.058
+Error:    2.974606E-04     Iterations:    13     Elapsed Time [s]:    0.028
+Error:    8.548928E-08     Iterations:    11     Elapsed Time [s]:    0.026
+
+ Off-loading data ...   took     0.073739 [s]
+
+converged rho0, ee:   4.475552104E+38   8.223062478E-01
+  ====================================
+               Converged
+     Central rho =   7.496230219E+14  g/cm^3   5.566637207E-04
+  Central energy =   8.223062478E+14    g/cm^3
+     Axial ratio =   8.800000000E-01
+   Central Omega =     704.726258360  Hz
+   Equator Omega =     704.726258360  Hz
+    Kepler Omega =    1705.365378578  Hz
+        ADM Mass =       1.776774770 M_o
+   Baryonic Mass =       2.000000685 M_o ( binding =  -2.232259144E-01 )
+   Ang. Momentum =       1.201700066   ( chi = 0.3807 )
+     Slow rot. I =      10.289761656
+             T/W =       0.038641659
+         Coord R =       9.809771275  km
+         Areal R =      12.672515372  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -5.261049038E-01
+       GH S3/M^4 =  -3.756587112E-01
+       GH M4/M^5 =   6.154914191E-01
+    GH M2 spread =   1.478821658E-05
+    GH S3 spread =   2.268208923E-05
+    GH M4 spread =   3.118749133E-05
+     GH asym M/M =   1.000003502E+00
+   GH asym J/M^2 =   3.806813781E-01
+       GH B0/M^2 =  -2.329448980E-01
+       GH B2/M^4 =   5.985598659E-02
+     GH nu20/M^3 =   5.033623536E-01
+     GH nu40/M^5 =  -5.768987853E-01
+  GH omega30/M^4 =  -2.400499788E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.601525293E-01   r_e   2.673214958E-01   Fmax   0.000000000E+00   Omega_e   1.448900294E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.880000  relative Mb error   4.3418E-07  bar   1.0000E-05  pass  1
+PQNM_EQUILIBRIUM axis   0.8800  Omega_e   5.42006630E-01  Omega_e/Omega_K   4.1324E-01  T/|W|   3.8642E-02  M, areal R (code)   7.149513014E-02  3.453328083E-01  r_e   2.673215E-01
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223062477768216E+14   2.000000868359883E+00   1.776774916557096E+00   1.267251573770800E+01   7.047262268375891E+02   4.132406172556264E-01   3.864165567767317E-02   2.601525292892009E-01   1.705365342636812E+03
+SETUP wall, CPU s     4.931213    4.927548
+PQNM_SURVEY_POLE_REFUSAL status, LU     6    0
+  potential_qnm: 2 passed, 0 failed
+
+--- base-n1-setup.log ---
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   41    8   8   1  mode setup_dump
+PQNM_BACKGROUND M, areal R (code):   6.535879271532E-02  3.260269759993E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:  -1.4856E-05 -2.0924E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   2.3958E-05
+SETUP wall, CPU s     4.210137    4.207160
+PQNM_REFUSAL lambda = 0 status: 6
+PQNM_REFUSAL non-finite omega status: 1
+PQNM_REFUSAL non-finite start status: 1
+PQNM_REFUSAL admission (real s inside the inertial window) status: 6
+PQNM_REFUSAL phase transition status: 1
+PQNM_REFUSAL scalar-tensor theory status: 1
+  potential_qnm: 7 passed, 0 failed
+
+--- base-sly-setup.log ---
+loadEos: largest adjacent change of ln(dp/de):   4.3803E-03
+Tail Gamma, a, K, printed energy mismatch:    1.33333345527851166E+00   1.00000000000000022E+00   1.52865963862912845E-03   2.06388982611254289E-15
+
+ # EOS: SLy_SRq
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   2.1992588745829998E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       14.55000       10.38678        1.98841        0.02895
+    |         2       14.63730       10.42778        1.98869        0.03023
+    |         3        7.19146       10.42778        1.98869        0.03023
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: SLy_SRq  401   41    8   8   1  mode setup_dump
+PQNM_BACKGROUND M, areal R (code):   8.002401770353E-02  2.841842770677E-01  r_e   1.9599E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:   2.2436E-01 -1.2836E-01  expected relative shift 1/2 dM/M - 3/2 dR/R:   3.0472E-01
+SETUP wall, CPU s     4.195019    4.193352
+  potential_qnm: 1 passed, 0 failed
+
+--- final-mpa1-setup.log ---
+loadEos: largest adjacent change of ln(dp/de):   1.2713E-03
+Tail Gamma, a, K, printed energy mismatch:    1.79999986365469788E+00   1.01411861028689709E+00   2.02267582662716792E-02   1.69549592623275553E-16
+
+ # EOS: MPA1_SR
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.4019870997745841E-002
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       15.15000       11.97676        2.00289        0.05581
+    |         2       15.28484       12.05254        2.00416        0.06074
+    |         3        8.84564       12.05254        2.00416        0.06074
+Error:    1.620949E-01     Iterations:     8     Elapsed Time [s]:    0.039
+Error:    1.303745E-02     Iterations:    17     Elapsed Time [s]:    0.030
+Error:    3.117843E-04     Iterations:    12     Elapsed Time [s]:    0.027
+Error:    4.861270E-06     Iterations:    12     Elapsed Time [s]:    0.027
+
+ Off-loading data ...   took     0.064742 [s]
+
+converged rho0, ee:   4.675244808E+38   8.662242905E-01
+  ====================================
+               Converged
+     Central rho =   7.830701240E+14  g/cm^3   5.815012561E-04
+  Central energy =   8.662242905E+14    g/cm^3
+     Axial ratio =   1.000000000E+00
+   Central Omega =       0.000000000  Hz
+   Equator Omega =       0.000000000  Hz
+    Kepler Omega =    1848.033878131  Hz
+        ADM Mass =       1.763096273 M_o
+   Baryonic Mass =       2.000009280 M_o ( binding =  -2.369130072E-01 )
+   Ang. Momentum =       0.000000000   ( chi = 0.0000 )
+     Slow rot. I =       8.721872858
+             T/W =       0.000000000
+         Coord R =       9.230816858  km
+         Areal R =      12.017528914  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =   5.447159709E-05
+       GH S3/M^4 =   0.000000000E+00
+       GH M4/M^5 =   3.117791512E-06
+    GH M2 spread =   1.149887847E-06
+    GH S3 spread =   0.000000000E+00
+    GH M4 spread =   6.559313467E-08
+     GH asym M/M =   9.999227976E-01
+   GH asym J/M^2 =   0.000000000E+00
+       GH B0/M^2 =  -2.500022571E-01
+       GH B2/M^4 =  -2.837643215E-17
+     GH nu20/M^3 =  -4.832428379E-15
+     GH nu40/M^5 =  -2.681227720E-10
+  GH omega30/M^4 =   0.000000000E+00
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.846357467E-01   r_e   2.515446794E-01   Fmax   0.000000000E+00   Omega_e   0.000000000E+00
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   1.000000  relative Mb error   4.5547E-06  bar   1.0000E-05  pass  1
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: MPA1_SR  401   41    8   8   1  mode setup_dump
+PQNM_BACKGROUND M, areal R (code):   7.094471370148E-02  3.274840591424E-01  r_e   2.5154E-01
+PQNM_UNITS omega code -> rad/s factor C/sqrt(KAPPA):   8.16950426892599E+03
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   1.000000   8.662242905342641E+14   2.000009109318731E+00   1.763096137093640E+00   1.201752858120732E+01   0.000000000000000E+00   0.000000000000000E+00   0.000000000000000E+00   2.846357467466173E-01   1.848033914645860E+03
+Error:    2.031623E-02     Iterations:    27     Elapsed Time [s]:    0.058
+Error:    2.266965E-04     Iterations:    12     Elapsed Time [s]:    0.026
+Error:    5.652906E-06     Iterations:    11     Elapsed Time [s]:    0.025
+
+ Off-loading data ...   took     0.077277 [s]
+
+converged rho0, ee:   4.611820811E+38   8.521586576E-01
+  ====================================
+               Converged
+     Central rho =   7.724470575E+14  g/cm^3   5.736126566E-04
+  Central energy =   8.521586576E+14    g/cm^3
+     Axial ratio =   9.600000000E-01
+   Central Omega =     417.673645349  Hz
+   Equator Omega =     417.673645349  Hz
+    Kepler Omega =    1786.621092684  Hz
+        ADM Mass =       1.767429523 M_o
+   Baryonic Mass =       1.999989225 M_o ( binding =  -2.325597013E-01 )
+   Ang. Momentum =       0.668512380   ( chi = 0.2140 )
+     Slow rot. I =       9.188554716
+             T/W =       0.012534445
+         Coord R =       9.405559122  km
+         Areal R =      12.217411677  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -1.692739313E-01
+       GH S3/M^4 =  -6.768555109E-02
+       GH M4/M^5 =   6.302141966E-02
+    GH M2 spread =   5.695025473E-06
+    GH S3 spread =   4.548334187E-06
+    GH M4 spread =   4.242671583E-06
+     GH asym M/M =   9.999994897E-01
+   GH asym J/M^2 =   2.140185329E-01
+       GH B0/M^2 =  -2.445696811E-01
+       GH B2/M^4 =   2.034390280E-02
+     GH nu20/M^3 =   1.620338499E-01
+     GH nu40/M^5 =  -5.908116222E-02
+  GH omega30/M^4 =  -4.326428586E-02
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.767837388E-01   r_e   2.563064992E-01   Fmax   0.000000000E+00   Omega_e   8.233431106E-02
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.960000  relative Mb error  -5.2809E-06  bar   1.0000E-05  pass  1
+Error:    2.208184E-02     Iterations:    25     Elapsed Time [s]:    0.054
+Error:    3.560905E-04     Iterations:    12     Elapsed Time [s]:    0.028
+Error:    3.844324E-06     Iterations:    12     Elapsed Time [s]:    0.027
+
+ Off-loading data ...   took     0.074665 [s]
+
+converged rho0, ee:   4.545262025E+38   8.375155734E-01
+  ====================================
+               Converged
+     Central rho =   7.612989359E+14  g/cm^3   5.653341558E-04
+  Central energy =   8.375155734E+14    g/cm^3
+     Axial ratio =   9.200000000E-01
+   Central Omega =     583.422346058  Hz
+   Equator Omega =     583.422346058  Hz
+    Kepler Omega =    1745.471596215  Hz
+        ADM Mass =       1.772004799 M_o
+   Baryonic Mass =       1.999992710 M_o ( binding =  -2.279879106E-01 )
+   Ang. Momentum =       0.962995295   ( chi = 0.3067 )
+     Slow rot. I =       9.707954100
+             T/W =       0.025417896
+         Coord R =       9.597756966  km
+         Areal R =      12.434935306  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -3.443700980E-01
+       GH S3/M^4 =  -1.977131521E-01
+       GH M4/M^5 =   2.633998474E-01
+    GH M2 spread =   1.024691287E-05
+    GH S3 spread =   1.239894931E-05
+    GH M4 spread =   1.455595770E-05
+     GH asym M/M =   1.000000980E+00
+   GH asym J/M^2 =   3.067063867E-01
+       GH B0/M^2 =  -2.388830968E-01
+       GH B2/M^4 =   4.030239387E-02
+     GH nu20/M^3 =   3.295468923E-01
+     GH nu40/M^5 =  -2.469556506E-01
+  GH omega30/M^4 =  -1.263531272E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.686180710E-01   r_e   2.615439929E-01   Fmax   0.000000000E+00   Omega_e   1.173578037E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.920000  relative Mb error  -3.5717E-06  bar   1.0000E-05  pass  1
+Error:    2.400308E-02     Iterations:    25     Elapsed Time [s]:    0.055
+Error:    2.974606E-04     Iterations:    13     Elapsed Time [s]:    0.029
+Error:    8.548928E-08     Iterations:    11     Elapsed Time [s]:    0.027
+
+ Off-loading data ...   took     0.077090 [s]
+
+converged rho0, ee:   4.475552104E+38   8.223062478E-01
+  ====================================
+               Converged
+     Central rho =   7.496230219E+14  g/cm^3   5.566637207E-04
+  Central energy =   8.223062478E+14    g/cm^3
+     Axial ratio =   8.800000000E-01
+   Central Omega =     704.726258360  Hz
+   Equator Omega =     704.726258360  Hz
+    Kepler Omega =    1705.365378578  Hz
+        ADM Mass =       1.776774770 M_o
+   Baryonic Mass =       2.000000685 M_o ( binding =  -2.232259144E-01 )
+   Ang. Momentum =       1.201700066   ( chi = 0.3807 )
+     Slow rot. I =      10.289761656
+             T/W =       0.038641659
+         Coord R =       9.809771275  km
+         Areal R =      12.672515372  km
+
+         Geroch-Hansen moments
+  32 nodes, fit r/r_e=[10, 80], degree=3
+       GH M2/M^3 =  -5.261049038E-01
+       GH S3/M^4 =  -3.756587112E-01
+       GH M4/M^5 =   6.154914191E-01
+    GH M2 spread =   1.478821658E-05
+    GH S3 spread =   2.268208923E-05
+    GH M4 spread =   3.118749133E-05
+     GH asym M/M =   1.000003502E+00
+   GH asym J/M^2 =   3.806813781E-01
+       GH B0/M^2 =  -2.329448980E-01
+       GH B2/M^4 =   5.985598659E-02
+     GH nu20/M^3 =   5.033623536E-01
+     GH nu40/M^5 =  -5.768987853E-01
+  GH omega30/M^4 =  -2.400499788E-01
+
+           Quasi-radial modes
+ unavailable = switched off (quasi_radial_modes)
+
+           Non-radial modes
+ unavailable = switched off (non_radial_modes)
+
+ In code unit:
+   h_c   2.601525293E-01   r_e   2.673214958E-01   Fmax   0.000000000E+00   Omega_e   1.448900294E-01
+  ====================================
+[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]
+PQNM_MB axis   0.880000  relative Mb error   4.3418E-07  bar   1.0000E-05  pass  1
+PQNM_EQUILIBRIUM axis   0.8800  Omega_e   5.42006630E-01  Omega_e/Omega_K   4.1324E-01  T/|W|   3.8642E-02  M, areal R (code)   7.149513014E-02  3.453328083E-01  r_e   2.673215E-01
+PQNM_MODEL axis e_c Mb M R_e OmegaHz Om/OmK TW h_c OmKHz:   0.880000   8.223062477768216E+14   2.000000868359883E+00   1.776774916557096E+00   1.267251573770800E+01   7.047262268375891E+02   4.132406172556264E-01   3.864165567767317E-02   2.601525292892009E-01   1.705365342636812E+03
+SETUP wall, CPU s     3.519970    3.515014
+PQNM_SURVEY_POLE_REFUSAL status, LU     6    0
+  potential_qnm: 2 passed, 0 failed
+
+--- final-n1-setup.log ---
+loadEos: largest adjacent change of ln(dp/de):   2.9934E-03
+Tail Gamma, a, K, printed energy mismatch:    2.00000000000000000E+00   1.00000000000000000E+00   1.61930346700113859E-01   3.43312265952129157E-15
+
+ # EOS: neutral_N1_K100
+ # Low-density EOS: tail
+ EOS data is in with log(h_min) =   1.0238518539282724E-016
+
+ Configurating spherical guess ...
+    |      runs      r_is (km)         r (km)        m (M_o)             k2
+    |         1       16.20000       11.92138        1.62418        0.03657
+    |         2       16.27452       11.96361        1.62430        0.03702
+    |         3        9.41233       11.96361        1.62430        0.03702
+PQNM_INPUT eos SDIV MDIV n_mu j_max k_max: neutral_N1_K100  401   41    8   8   1  mode setup_dump
+PQNM_BACKGROUND M, areal R (code):   6.535879271532E-02  3.260269759993E-01  r_e   2.5651E-01
+PQNM_BACKGROUND dM/M, dR/R vs reference:  -1.4856E-05 -2.0924E-05  expected relative shift 1/2 dM/M - 3/2 dR/R:   2.3958E-05
+SETUP wall, CPU s     2.802597    2.790806
+PQNM_REFUSAL lambda = 0 status: 6
+PQNM_REFUSAL non-finite omega status: 1
+PQNM_REFUSAL non-finite start status: 1
+PQNM_REFUSAL admission (real s inside the inertial window) status: 6
+PQNM_REFUSAL phase transition status: 1
+PQNM_REFUSAL scalar-tensor theory status: 1
+  potential_qnm: 7 passed, 0 failed

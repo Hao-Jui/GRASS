@@ -1,0 +1,86 @@
+vm.swapusage: total = 3072.00M  used = 2421.75M  free = 650.25M  (encrypted)
+Wolfram vacuum: estimated peak <1.5 GiB, cap 2 GiB, wall 120 s
+IL_SETUP_IMPORT=PASS
+IL_VACUUM_DEGREE jet-degrees=PASS
+IL_VACUUM_DEGREE reused-samples=PASS
+IL_VACUUM_DEGREE fixed-scatter-and-boundaries=PASS
+IL_VACUUM_DEGREE lagrange-and-holdout=PASS
+IL_VACUUM_DEGREE wrong-cubic-rejected=PASS
+IL_VACUUM_DEGREE=PASS
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         0.78 user         0.10 sys
+           189415424  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23334  page reclaims
+                 260  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  17  messages sent
+                   8  messages received
+                   9  signals received
+                 550  voluntary context switches
+                 697  involuntary context switches
+            17686308  instructions retired
+             9526393  cycles elapsed
+             1491328  peak memory footprint
+Wolfram source: estimated peak <1.5 GiB, cap 2 GiB, wall 120 s
+IL_SETUP_IMPORT=PASS
+IL_SOURCE_POLE_FORM first-jet-degrees=PASS
+IL_SOURCE_POLE_FORM force-and-stress-degrees=PASS
+IL_SOURCE_POLE_FORM rotating-inverse=PASS
+IL_SOURCE_POLE_FORM zero-rotation-inverse=PASS
+IL_SOURCE_POLE_FORM pole-frequency-and-scale=PASS
+IL_SOURCE_POLE_FORM residue-subtraction-and-fit=PASS
+IL_SOURCE_POLE_FORM wrong-numerator-rejected=PASS
+IL_SOURCE_POLE_FORM=PASS
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         1.20 user         0.10 sys
+           190431232  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               25492  page reclaims
+                 135  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  15  messages sent
+                   8  messages received
+                   9  signals received
+                 396  voluntary context switches
+                 720  involuntary context switches
+            19131337  instructions retired
+            10763009  cycles elapsed
+             1491328  peak memory footprint
+Wolfram weak: estimated peak <1.5 GiB, cap 2 GiB, wall 120 s
+IL_SETUP_IMPORT=PASS
+IL_WEAK_POLE_FORM first-jet-degrees=PASS
+IL_WEAK_POLE_FORM force-and-weak-map-degrees=PASS
+IL_WEAK_POLE_FORM rotating-inverse=PASS
+IL_WEAK_POLE_FORM zero-rotation-inverse=PASS
+IL_WEAK_POLE_FORM pole-frequency-and-scale=PASS
+IL_WEAK_POLE_FORM residue-subtraction-and-fit=PASS
+IL_WEAK_POLE_FORM wrong-numerator-rejected=PASS
+IL_WEAK_POLE_FORM=PASS
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.02 real         1.08 user         0.10 sys
+           191070208  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               25526  page reclaims
+                 128  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  16  messages sent
+                   8  messages received
+                   9  signals received
+                 384  voluntary context switches
+                 657  involuntary context switches
+            17260194  instructions retired
+             6514083  cycles elapsed
+             1491328  peak memory footprint

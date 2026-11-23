@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-23 — LANDED (owner: "land with measured bound on MPA1"): proven IL setup comparisons removed
+- Squash of `GRASS.wt/il_setup_guards` 8fe5cad (candidate 8a3e1e5 on c584c10); dev had no `src/` or `tests/` change since c584c10, so the lane's reach run stands: CTest 23/23, two sentinels bitwise. Full suite NOT run. Numbers in the entry "IL setup guards: all gates pass except coefficient bytes" below.
+- Owner replaced the MPA1 axis 0.88 coefficient byte bar by the measured bound: `weak_terms` 3,391 of 1,587,960 values differ by <= 1.11e-16 absolute (magnitude 4.30e13), pencil <= 1.38e-18 relative, roots <= 4.65e-14 relative, counts, classes, factorizations equal. N1 and SLy_SRq bytewise. Unexplained: root gap ~1e4 x pencil gap (reopening observation: polish one root from the same start on both builds).
+- Setup wall (loaded, single runs): N1 4.31 -> 2.80 s, MPA1 0.88 4.97 -> 3.50 s, SLy_SRq 4.12 -> 2.73 s.
+- Wolfram identities collapsed at landing into `wolfram/egal_il_setup_guards.wl` (three sections) + `run_il_setup_guards.zsh`; rerun under watchdog, every row PASS (`records/qnm/il_setup_guards_evidence/wolfram-collapsed.log`). Two code comments repointed (no object-code change).
+- All eight math-study proposals now landed. Open redundancy: geometry and frame rebuilt at each retained vacuum sample (`potential_qnm_mod.f90:1461`, `qnm_tensor_grid_mod.f90:207`).
+
 ## 2026-11-23 — Centre Green lane accepted with seven rulings; gates revised before any data; surface treatment staged
 
 - Lane's read-only turn confirmed the defect at `spin_integration_mod.f90:326,336-340` and raised seven concerns, all

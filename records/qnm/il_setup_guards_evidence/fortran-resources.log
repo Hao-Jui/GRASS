@@ -1,0 +1,293 @@
+Recorded commands and timings from the shared lock and RSS watchdog. Timings were loaded.
+
+--- base-build.log.time ---
+label=base-release-build estimated_peak_GiB=1.5 loaded_host=yes
+command=zsh records/qnm/il_block_lu_impl_evidence/build.zsh /private/tmp/grass-il-setup.kZDdiU8C/base test_potential_qnm test_gr_uniform test_m0_rotating neutral_polytrope_table
+vm.swapusage: total = 3072.00M  used = 2453.81M  free = 618.19M  (encrypted)
+Pageins:                                   229079452.
+Pageouts:                                     128882.
+Swapins:                                       42151.
+Swapouts:                                     213752.
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+       43.74 real        49.48 user        11.68 sys
+           535314432  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1184128  page reclaims
+               22438  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 507  signals received
+                1463  voluntary context switches
+               24641  involuntary context switches
+            26121261  instructions retired
+            16268021  cycles elapsed
+             1769808  peak memory footprint
+sampled_tree_peak_kib=545984 exit=0
+
+--- base-capture-link.log.time ---
+label=base-capture-link estimated_peak_GiB=0.6 loaded_host=yes
+command=zsh /private/tmp/grass-il-setup.kZDdiU8C/link-capture.zsh /private/tmp/grass-il-setup.kZDdiU8C/base /private/tmp/grass-il-setup.kZDdiU8C/capture-setup.f90 /private/tmp/grass-il-setup.kZDdiU8C/base-capture
+vm.swapusage: total = 3072.00M  used = 2453.81M  free = 618.19M  (encrypted)
+Pageins:                                   229302312.
+Pageouts:                                     128889.
+Swapins:                                       42159.
+Swapouts:                                     213752.
+        1.35 real         1.18 user         0.11 sys
+           112246784  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               19395  page reclaims
+                2296  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  37  voluntary context switches
+                1459  involuntary context switches
+            22123383  instructions retired
+            11186897  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=106880 exit=0
+
+--- base-mpa1-setup.log.time ---
+label=base-mpa1-setup estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-setup.kZDdiU8C/base-capture /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/mpa1_axis088.nml setup_dump 401 8 8 0 0 mpa1.coeff
+vm.swapusage: total = 3072.00M  used = 2453.81M  free = 618.19M  (encrypted)
+Pageins:                                   229312880.
+Pageouts:                                     128889.
+Swapins:                                       42159.
+Swapouts:                                     213752.
+        6.80 real         6.46 user         0.15 sys
+           273039360  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               31939  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 249  voluntary context switches
+                 873  involuntary context switches
+        127592376545  instructions retired
+         26039323148  cycles elapsed
+           259818144  peak memory footprint
+sampled_tree_peak_kib=267728 exit=0
+
+--- base-n1-setup.log.time ---
+label=base-n1-setup estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-setup.kZDdiU8C/base-capture /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_math_study_evidence/n1_sphere.nml setup_dump 401 8 8 0 0 n1.coeff
+vm.swapusage: total = 3072.00M  used = 2453.81M  free = 618.19M  (encrypted)
+Pageins:                                   229308255.
+Pageouts:                                     128889.
+Swapins:                                       42159.
+Swapouts:                                     213752.
+        4.65 real         4.40 user         0.06 sys
+           268058624  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               31626  page reclaims
+                  11  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 152  voluntary context switches
+                 448  involuntary context switches
+         91859072868  instructions retired
+         17641977440  cycles elapsed
+           253936288  peak memory footprint
+sampled_tree_peak_kib=262880 exit=0
+
+--- base-sly-setup.log.time ---
+label=base-sly-setup estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-setup.kZDdiU8C/base-capture /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/sly_sphere.nml setup_dump 401 8 8 0 0 sly.coeff
+vm.swapusage: total = 3072.00M  used = 2453.81M  free = 618.19M  (encrypted)
+Pageins:                                   229317745.
+Pageouts:                                     128889.
+Swapins:                                       42159.
+Swapouts:                                     213752.
+        4.63 real         4.41 user         0.06 sys
+           270532608  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               31787  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 196  voluntary context switches
+                 268  involuntary context switches
+         92067899019  instructions retired
+         17604170883  cycles elapsed
+           256541344  peak memory footprint
+sampled_tree_peak_kib=265312 exit=0
+
+--- final-build.log.time ---
+label=final-release-build estimated_peak_GiB=1.5 loaded_host=yes
+command=zsh records/qnm/il_block_lu_impl_evidence/build.zsh /Users/horay/ptmp/GRASS.wt/il_setup_guards test_qnm_tensor_grid test_qnm_block_sweep test_qnm_sampled_roots test_qnm_band_survey test_potential_qnm test_displacement_qnm test_m0_rotating_qnm test_dirac_qnm test_m0_rotating test_quasiradial_block test_nonradial_block test_gr_uniform
+vm.swapusage: total = 3072.00M  used = 2453.81M  free = 618.19M  (encrypted)
+Pageins:                                   229468240.
+Pageouts:                                     128898.
+Swapins:                                       42159.
+Swapouts:                                     213752.
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(precision_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(lapack_interfaces_mod.f90.o)' has no symbols
+ranlib: warning: 'libgrass_ci.a(export_paths.f90.o)' has no symbols
+       53.49 real        55.62 user        15.22 sys
+           536625152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1481214  page reclaims
+               26020  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 692  signals received
+                1620  voluntary context switches
+               34620  involuntary context switches
+            26454033  instructions retired
+            13985675  cycles elapsed
+             1769808  peak memory footprint
+sampled_tree_peak_kib=548368 exit=0
+
+--- final-capture-link.log.time ---
+label=final-capture-link estimated_peak_GiB=0.6 loaded_host=yes
+command=zsh /private/tmp/grass-il-setup.kZDdiU8C/link-capture.zsh /Users/horay/ptmp/GRASS.wt/il_setup_guards /private/tmp/grass-il-setup.kZDdiU8C/capture-setup.f90 /private/tmp/grass-il-setup.kZDdiU8C/final-capture
+vm.swapusage: total = 3072.00M  used = 2453.81M  free = 618.19M  (encrypted)
+Pageins:                                   229528224.
+Pageouts:                                     128898.
+Swapins:                                       42159.
+Swapouts:                                     213752.
+        1.23 real         1.17 user         0.07 sys
+           112246784  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               21484  page reclaims
+                 267  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   3  signals received
+                  15  voluntary context switches
+                 604  involuntary context switches
+            22337332  instructions retired
+            10066137  cycles elapsed
+             1753424  peak memory footprint
+sampled_tree_peak_kib=112960 exit=0
+
+--- final-mpa1-setup.log.time ---
+label=final-mpa1-setup estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-setup.kZDdiU8C/final-capture /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_block_lu_impl_evidence/mpa1_axis088.nml setup_dump 401 8 8 0 0 mpa1.coeff
+vm.swapusage: total = 3072.00M  used = 2453.81M  free = 618.19M  (encrypted)
+Pageins:                                   229549633.
+Pageouts:                                     128899.
+Swapins:                                       42159.
+Swapouts:                                     213752.
+        5.32 real         5.05 user         0.17 sys
+           273121280  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               26304  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 139  voluntary context switches
+                1758  involuntary context switches
+         96396157852  instructions retired
+         20515558298  cycles elapsed
+           259916448  peak memory footprint
+sampled_tree_peak_kib=267808 exit=0
+
+--- final-n1-setup.log.time ---
+label=final-n1-setup estimated_peak_GiB=1.6 loaded_host=yes
+command=/private/tmp/grass-il-setup.kZDdiU8C/final-capture /Users/horay/ptmp/GRASS.wt/il_setup_guards/records/qnm/il_math_study_evidence/n1_sphere.nml setup_dump 401 8 8 0 0 n1.coeff
+vm.swapusage: total = 3072.00M  used = 2453.81M  free = 618.19M  (encrypted)
+Pageins:                                   229528778.
+Pageouts:                                     128898.
+Swapins:                                       42159.
+Swapouts:                                     213752.
+        3.28 real         3.00 user         0.06 sys
+           268075008  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               25967  page reclaims
+                  32  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 143  voluntary context switches
+                 538  involuntary context switches
+         60894523126  instructions retired
+         12135978539  cycles elapsed
+           253969056  peak memory footprint
+sampled_tree_peak_kib=262896 exit=0
+
+--- n1-fixture.log.time ---
+label=n1-fixture estimated_peak_GiB=0.2 loaded_host=yes
+command=/private/tmp/grass-il-setup.kZDdiU8C/base/build/tests/neutral_polytrope_table /Users/horay/ptmp/GRASS.wt/il_setup_guards/tests/neutral/N1_polytrope.nml
+vm.swapusage: total = 3072.00M  used = 2453.81M  free = 618.19M  (encrypted)
+Pageins:                                   229307987.
+Pageouts:                                     128889.
+Swapins:                                       42159.
+Swapouts:                                     213752.
+        0.14 real         0.01 user         0.00 sys
+             2228224  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                 325  page reclaims
+                  23  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+                  24  involuntary context switches
+           331673839  instructions retired
+            81006922  cycles elapsed
+             1409360  peak memory footprint
+sampled_tree_peak_kib=1200 exit=0

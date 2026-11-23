@@ -1,0 +1,123 @@
+Scratch inputs and capture scripts used for the stopped coefficient gate.
+$ git archive 5b641b1 | tar -xf - -C "$scratch/base"
+$ awk -f "$scratch/capture-setup.awk" "$scratch/base/tests/qnm/test_potential_qnm.f90" > "$scratch/capture-setup.f90"
+Each locked executable was run from its own scratch run-base or run-final, with Cont and Res there.
+Both runs read the same N1 table generated in run-base and the same MPA1 and SLy_SRq EOS paths via symlinks.
+The archived and candidate libraries used the same CI panel, Release flags and scratch instrument.
+The binary stream contains the block partition and array values listed below. Coefficient-gap diagnostics are omitted.
+
+--- capture-setup.awk ---
+/^  namelist \/potential_qnm\// {
+  print "  integer(clock_kind) :: setup_started, setup_finished, setup_rate"
+  print "  integer :: refusal_status, refusal_lu"
+  print "  real(wp) :: refusal_margin"
+  print "  complex(wp) :: refusal_value"
+  print "  complex(wp), allocatable :: refused_matrix(:,:)"
+}
+/^  case \('form_second'\)/ {
+  print "  case ('setup_dump')"
+  print "    if (survey_axis /= 1._wp) call equilibrium(survey_axis)"
+  print "    call system_clock(setup_started, setup_rate)"
+  print "    call cpu_time(t0)"
+  print "    call prepare(m_mode, SDIV)"
+  print "    call cpu_time(t1)"
+  print "    call system_clock(setup_finished)"
+  print "    if (.not. setup%coefficient_form) error stop 'missing coefficient form'"
+  print "    write(*,'(A,2F12.6)') 'SETUP wall, CPU s ', &"
+  print "      real(setup_finished-setup_started,wp)/real(setup_rate,wp), t1-t0"
+  print "    call get_command_argument(8, argument)"
+  print "    open(newunit=unit, file=trim(argument), form='unformatted', access='stream', status='replace')"
+  print "    write(unit) setup%poles, setup%nt, SDIV, n_mu, setup%block_first"
+  print "    do n = 0, 2"
+  print "      write(unit) setup%vacuum_terms(1,n)%low, setup%vacuum_terms(1,n)%high, setup%vacuum_terms(1,n)%diagonal"
+  print "    end do"
+  print "    write(unit) setup%matter_terms, setup%rhs_terms, setup%weak_terms, setup%grid_poles, setup%quad_poles"
+  print "    write(unit) setup%grid_admission, setup%quad_admission, setup%pole_hull, setup%clearance_edges"
+  print "    write(unit) setup%stencil_first, setup%stencil_weights"
+  print "    if (allocated(setup%point_poles)) write(unit) setup%point_poles, setup%point_admission, setup%point_matter, setup%point_rhs"
+  print "    close(unit)"
+  print "    if (equation_of_state == 'neutral_N1_K100') call refusals()"
+  print "    if (survey_axis < 1._wp) then"
+  print "      call evaluate_potential_qnm(setup, cmplx(-real(setup%m_mode, wp)*setup%Omega, 0._wp, wp), refusal_value, &"
+  print "        refusal_status, margin=refusal_margin, pencil=refused_matrix, factorizations=refusal_lu)"
+  print "      write(*,'(A,2I5)') 'PQNM_SURVEY_POLE_REFUSAL status, LU ', refusal_status, refusal_lu"
+  print "      call assert_true('real pole refused before assembly', refusal_status == NEUTRAL_DEGENERATE .and. refusal_lu == 0 &"
+  print "        .and. .not. allocated(refused_matrix) .and. .not. ieee_is_finite(refusal_margin))"
+  print "    end if"
+  inserted=1
+}
+{ print }
+END { if (!inserted) exit 1 }
+
+--- link-capture.zsh ---
+#!/bin/zsh
+set -eu
+tree=$1
+src=$2
+bin=$3
+fftw=/opt/homebrew/opt/fftw/lib
+gfortran -O3 -march=native -ffree-line-length-none -I"$tree/build/ci_mod" -I"$tree/build/mod" \
+  "$src" "$tree/build/tests/CMakeFiles/test_utils.dir/unit/test_utils.f90.o" "$tree/build/libgrass_ci.a" \
+  -framework Accelerate -L"$fftw" -Wl,-rpath,"$fftw" -lfftw3 -o "$bin"
+
+--- compare-setup.js ---
+const fs = require("node:fs");
+const [basePath, candidatePath] = process.argv.slice(2);
+const base = fs.readFileSync(basePath);
+const candidate = fs.readFileSync(candidatePath);
+const [poles, nt, ns, nmu] = [0, 4, 8, 12].map(k => base.readInt32LE(k));
+const n = ns * nmu;
+const headers = 4 * (4 + ns + 1);
+const fields = [
+  ["vacuum constant bounds", 2, 4], ["vacuum constant", 600*n, 16], ["vacuum linear bounds", 2, 4], ["vacuum linear", 600*n, 16], ["vacuum quadratic bounds", 2, 4], ["vacuum quadratic", 600*n, 16],
+  ["matter_terms", 10*10*3*4*n, 16], ["rhs_terms", 10*nt*4*n, 16], ["weak_terms", 3*33*5*n, 16],
+  ["grid_poles", 3*n, 8], ["quad_poles", 3*n, 8], ["grid_admission", 2*n, 8], ["quad_admission", 2*n, 8],
+  ["pole_hull", 2, 8], ["clearance_edges", 2, 8], ["stencil_first", n, 4], ["stencil_weights", 11*n, 8]
+];
+let cursor = headers;
+const pointStart = headers + fields.reduce((sum, [,count,width]) => sum + count*width, 0);
+const points = (base.length - pointStart) / (8*5 + 16*(10*10*3*4 + 10*nt*4));
+console.log({headers, pointStart, points, length: base.length});
+if (!Number.isInteger(points) || candidate.length !== base.length) throw Error("bad stream size");
+fields.push(["point_poles", 3*points, 8], ["point_admission", 2*points, 8],
+  ["point_matter", 10*10*3*4*points, 16], ["point_rhs", 10*nt*4*points, 16]);
+console.log("poles, nt, ns, nmu, product points", poles, nt, ns, nmu, points);
+console.log("header", base.subarray(0, cursor).equals(candidate.subarray(0, cursor)) ? "identical" : "different");
+for (const [name, count, width] of fields) {
+  const begin = cursor;
+  const end = begin + count*width;
+  cursor = end;
+  if (base.subarray(begin, end).equals(candidate.subarray(begin, end))) {
+    console.log(name, "identical");
+    continue;
+  }
+  let changed = 0;
+  let first = null;
+  let maxDiff = 0;
+  let maxAbs = 0;
+  const terms = new Map();
+  for (let pos = begin; pos < end; pos += 8) {
+    const a = base.readBigUInt64LE(pos);
+    const b = candidate.readBigUInt64LE(pos);
+    const x = base.readDoubleLE(pos);
+    const y = candidate.readDoubleLE(pos);
+    maxAbs = Math.max(maxAbs, Math.abs(x), Math.abs(y));
+    if (a === b) continue;
+    changed++;
+    maxDiff = Math.max(maxDiff, Math.abs(y-x));
+    const element = Math.floor((pos-begin)/width);
+    if (first === null) {
+      first = {byte: pos+1, element, part: (pos-begin)%width, from:x, to:y,
+        fromBits:a.toString(16), toBits:b.toString(16)};
+    }
+    if (name === "matter_terms" || name === "point_matter") {
+      const term = Math.floor(element/300)%4+1;
+      terms.set(term, (terms.get(term) || 0)+1);
+    } else if (name === "weak_terms") {
+      const term = Math.floor(element/99)%5+1;
+      terms.set(term, (terms.get(term) || 0)+1);
+    }
+  }
+  console.log(name, "changed fp64 components", changed, "max abs difference", maxDiff, "relative to max entry",
+    maxDiff/maxAbs, "term counts", JSON.stringify([...terms]), "first", JSON.stringify(first));
+}
