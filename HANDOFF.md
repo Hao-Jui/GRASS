@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-22 — Dispatched (owner: "fund 5, 1, 7"): IL batch 1 — corrected root, Omega = 0 reflected branch, nested trial set (Codex sol high)
+
+- Brief `~/.celephais/briefs/brief_il_batch1_sol_20261122.md`; launcher `~/.celephais/lanes/il_batch1_launch.sh`;
+  worktree `GRASS.wt/il_batch1`, detached at df6ec45. One lane, three commits, record `records/qnm/il_batch1.md`.
+- Step 1 changes the shared `certify` (`qnm_mode_mod.f90:1059`), so every caller's roots can move by up to the
+  1e-10 certification tolerance: the lane lists pinned rows that fail or fall within 10 % of their bar and stops for a
+  ruling instead of editing a pin (known candidate: m = 0 survey parity at 9.4e-11 of 1e-10).
+- Bars: Im within 1e-13 absolute of the exact-slope reference on the N1 sphere survey; spherical non-radial block
+  byte-identical with half the factorizations; sub-block pencil equal to a native (6,1) evaluation with gap 0.
+- Not in scope: the truncation estimate as an output (use 2 of proposal 7). No result yet.
+
 ## 2026-11-22 — Dispatched (owner: "Test real edge"): scratch test of the real-edge outer rows on the ten-row probe
 
 - Continuation 2 of `~/.celephais/briefs/brief_d10_probe_opus_20261122.md`, same Opus lane and scratch
