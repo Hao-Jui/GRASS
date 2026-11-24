@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-24: surface-moment unification lane dispatched (owner: "do 1--4 to delete blended path and its tests")
+
+- Opus lane, worktree `GRASS.wt/surface_unify` detached at 64f013d, brief
+  `~/.celephais/briefs/brief_surface_unify_opus_20261124.md`; in its read-only acceptance turn, no result yet.
+- Steps: (1) one shared product-row assembler, IL byte-identical; (2) displacement QNM onto it, falsifier
+  |Im| on the MPA1_SR sphere still above 1e-4 (base -4.5199e-4; MPA1_SRq base +7.1082e-4); (3) neutral m >= 2 and
+  static tide onto it, with 201/401/801 ladders for every moved pin, stop before deletion if accuracy degrades;
+  (4) delete the blended moments, their plumbing and their tests; no flag, no fallback.
+- Not in the lane: one-sided metric stencils for the displacement solver (2e-8), the residual 1.75e-5 of IL on MPA1_SR.
+
 ## 2026-11-24: owner ruling: the EOS is not regulated; SRq is a diagnostic, not a remedy
 
 - Owner: "we shouldn't regulate what eos to use. I disagree with the report's recommendation of using SRq."
