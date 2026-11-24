@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-23: IL m = 0 faster-spin F measurement dispatched (owner: "Fund faster spins"; no data yet)
+
+- Same sol lane, brief Continuation 5. N1, axis ratios .98 down in steps until IL admission refuses (expected near
+  Omega_e 0.35-0.4 for F, since s^2 > kappa^2 needs omega above about 2 Omega), 1601 background at receivers 401
+  and 801.
+- Readings fixed before data on dIm = Im(Omega) - Im(sphere): "resolved" needs >= 3 spins with damping sign,
+  < 30 % receiver change, dIm > 3.9e-8 (10x the sphere floor) and exponent 4 +/- 0.5; else "signal, scaling not
+  established", "wrong" or "floor-limited". A near-degeneracy voids the Omega^4 premise (lesson of H1).
+
 ## 2026-11-23: IL m = 0 floor on the rotating star is background-led (1601 background read at 401 and 801)
 
 - Record `records/qnm/qnm_il_m0_rotating.md` ("Frozen-donor split"), evidence tarball replaced
