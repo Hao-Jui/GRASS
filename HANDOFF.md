@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-24: redo of the m = +-2 MPA1_SR f-mode figure (TwoPotential paper) dispatched; no data yet
+
+- Owner: "redo the m=+-2 MPA1 plot first". Existing figure `~/ptmp/Manuscript/TwoPotential/plots/fmode_mpa1_mb2.pdf`
+  dates from 2026-11-19 (commit 3edb584, 401 x MDIV 21, axis-ratio sweep; record `records/qnm/fullgr_qnm_mpa1.md`):
+  m = -2 ends at axis .88 (704 Hz; .84 refused), m = +2 at .54 (1124.5 Hz; .53 refused); sphere Re 1872.91 Hz
+  against 1-D 1852.990 Hz (+1.07 %).
+- New lane: Codex sol xhigh, worktree `GRASS.wt/fmode_m2` (detached from dev HEAD), brief
+  `~/.celephais/briefs/brief_fmode_m2_mpa1_sol_20261124.md`. Current code unchanged, MDIV 41, 1601 backgrounds read
+  at 801 x 8, constant Mb by the Mb / chi shoot on the same chi members as the m = 0 figure, branch ends bracketed
+  to 0.01 in chi with the refusing rule named, table in the old column layout so the paper script still reads it.
+- Runs beside the il_m0 lane (Continuation 10); both share the suite lock.
+
 ## 2026-11-24: MPA1_SR Mb = 2 Msun spin sequence, first pass (figure data); F never enters the inertial band on this model
 
 - Sol lane, brief Continuation 9; table `GRASS.wt/il_m0/build-test/il_m0/paper/mpa1_f_mode_vs_omega.tsv` (not yet
