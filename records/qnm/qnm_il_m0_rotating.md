@@ -139,3 +139,41 @@ The displacement closure on the same donors has Im -0.9e-6 to -1.3e-6.
 [M] f (l = 2, m = 0): IL and displacement widths agree to 8.5e-5 relative at 801 for every spin.
 
 Evidence: `qnm_il_m0_rotating_evidence.tar.zst` (logs, namelists, scripts, patches; donor dumps excluded).
+
+## Frozen-donor split
+
+[M] The rotating F width is **background-led at both receivers** by the registered magnitude test. At 401 it changes from +2.511e−7 to −6.346e−9 (`r = 0.02527`), and at 801 from +4.933e−8 to −3.044e−9 (`r = 0.06170`).
+
+[M] N1, MDIV 41, eight rays, IL `m = 0`, (8,2), direct roots seeded by the corresponding own-donor poles above. One 1601-node equilibrium per axis ratio, with the sphere regenerated and the .990 donor started from it at fixed central enthalpy. The .990 donor has Ωₑ = 0.171942808286. Each saved restart round-tripped byte for byte at both receivers. Strides 4 and 2 inject metric jets computed on the 1601 nodes. `build-test/il_m0/tree/tests/qnm/test_potential_qnm.f90:144–150,212–225,257–276,340–345`, `src/perturbation/perturbation_grid_mod.f90:512–585`.
+
+| Axis ratio | Receiver | Mode | Frozen Re | Frozen Im | Reduced residual | r = \|Im frozen\| / \|Im own\| | F native nodes, two rays |
+|---:|---:|---|---:|---:|---:|---:|---:|
+| 1 | 401 | F | 0.725198928729 | +3.695203e−8 | 3.31e−16 | 0.13188 | 0/0 |
+| 1 | 401 | H1 | 3.573396270120 | +1.800430e−7 | 1.99e−16 | 0.15654 | — |
+| 1 | 401 | f | 1.661452152441 | +8.195042e−4 | 2.57e−17 | 1.00025 | — |
+| .990 | 401 | F | 0.718893802374 | −6.345594e−9 | 1.78e−16 | 0.02527 | 1/0 |
+| .990 | 401 | H1 | 3.576870273869 | +1.495434e−4 | 1.14e−16 | 0.99813 | — |
+| .990 | 401 | f | 1.665373388619 | +8.263697e−4 | 9.53e−17 | 1.00026 | — |
+| 1 | 801 | F | 0.725199759494 | +3.894600e−9 | 3.10e−16 | 0.07393 | 0/0 |
+| 1 | 801 | H1 | 3.573396674656 | +4.028702e−8 | 1.40e−15 | 0.17703 | — |
+| 1 | 801 | f | 1.661451847309 | +8.193789e−4 | 1.12e−16 | 1.00006 | — |
+| .990 | 801 | F | 0.718894216770 | −3.043675e−9 | 1.33e−16 | 0.06170 | 1/0 |
+| .990 | 801 | H1 | 3.576870999802 | +1.495154e−4 | 6.07e−16 | 0.99965 | — |
+| .990 | 801 | f | 1.665373312058 | +8.263152e−4 | 1.22e−16 | 1.00004 | — |
+
+| Mode | Frozen dIm (.990 − sphere), 401 | Frozen dIm, 801 | Frozen Im (801 − 401), sphere | Frozen Im (801 − 401), .990 |
+|---|---:|---:|---:|---:|
+| F | −4.329762e−8 | −6.938274e−9 | −3.305743e−8 | +3.301919e−9 |
+| H1 | +1.493634e−4 | +1.494751e−4 | −1.397560e−7 | −2.798953e−8 |
+| f | +6.865497e−6 | +6.936259e−6 | −1.252485e−7 | −5.448727e−8 |
+
+[M] All 12 roots converged, with coefficient overlaps above 0.999999999 against their own-donor roots. Freezing removes F's first-shell crossing on both sampled rays at both rotating receivers. A later crossing remains on the polar-most ray, giving 1/0 overall versus 4/3 with the own donors. Frozen rotating H1 also gives 1/0. `IL_NATIVE_FIRST`, `IL_NATIVE_NODES`, `rot/frozen/split.out`.
+
+[P] The frozen rotating F width magnitude still falls by 52.0% with receiver refinement. Its spin difference is negative at both receivers, opposite to the positive spherical f damping sign. F still fails the full zero-node certificate. These measurements establish sensitivity to the donor on this branch, with the physical damping rate unestablished.
+
+[M] The pre-run estimate for the rotating 1601 equilibrium including its sphere start was 0.20 GiB and 15 s. Both donor exports together used 0.052 GiB and 0.93 s wall. Six watched jobs used 111.48 s wall and 109.61 s CPU in total, peak 1.861 GiB, with unchanged swapouts. No new procedures. Export extends the archived snapshot block in `test_m0_rotating_qnm.f90:69–84` at the archived revision. Import, roots and reduction reuse the prior scratch driver and parser. [Logs and reuse search](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/rot/frozen/estimates.txt). [Scratch patch](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/scratch.patch).
+[P] Dispatcher reading (2026-11-23): the twelve `IL_POLE` lines of `rot/frozen/*.log` equal the table. The floor
+of the F pole is background-led on the rotating star too (r = 0.025, 0.062). With the 1601 background the F width
+is |Im| = 3e-9 to 6e-9 (Im / Re < 1e-8) and the spin difference still has the anti-damping sign and still shrinks
+with the receiver (-4.3e-8 -> -6.9e-9): no radiative signal at Omega_e = 0.172. The 1601 background's own error
+is not separated from the perturbation grid's. H1 and f are unchanged by the background (r = 1.000).

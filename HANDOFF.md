@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-23: IL m = 0 floor on the rotating star is background-led (1601 background read at 401 and 801)
+
+- Record `records/qnm/qnm_il_m0_rotating.md` ("Frozen-donor split"), evidence tarball replaced
+  (228,125 B, md5 4f82b854bcc4a4cba2cae1f6a7c2f050). Raw `IL_POLE` lines checked.
+- [M] N1 r_p/r_e .990 (Omega_e 0.1719), F Im: own 401 +2.511e-7 -> 1601 background at 401 -6.35e-9 (r = 0.025);
+  own 801 +4.933e-8 -> 1601 at 801 -3.04e-9 (r = 0.062). Registered class: background-led at both receivers.
+  Sphere: 401 +3.70e-8 (r 0.13), 801 +3.89e-9 (r 0.074).
+- [M] H1 and f widths unchanged by the background (r = 0.998 to 1.0003).
+- [M] Frozen dIm(F) = Im(.990) - Im(sphere): -4.33e-8 (401), -6.94e-9 (801): anti-damping sign, shrinking; no
+  radiative signal at this spin. First-shell crossing of xi^r disappears on the frozen donor (nodes 1/0 vs 4/3).
+- Not separated: the 1601 background's own error from the perturbation grid's. Faster spins not run.
+
 ## 2026-11-23: IL at m = 0 on rotating N1: no spurious spin-dependent Im on F; F damping below the floor; H1 mixes with an l = 2 overtone
 
 - Record `records/qnm/qnm_il_m0_rotating.md`, evidence `records/qnm/qnm_il_m0_rotating_evidence.tar.zst`
