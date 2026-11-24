@@ -1,5 +1,31 @@
 # Development handoff
 
+## 2026-11-24: MPA1_SR m = 0 Im: no receiver convergence over 201-1601; the product surface rows carry 96 % of it
+
+- Lane continuation (Codex sol high, `GRASS.wt/il_m0` at 1bfb722, scratch variants only, nothing tracked changed):
+  `records/qnm/il_m0_mpa1_split.tsv` (R1-R10), `records/qnm/il_m0_mpa1_tail_span.tsv`; scratch 271 MB in the worktree.
+- [M] Im omega (code), IL m = 0 F, MPA1_SR Mb = 2 sphere, trials (8,2); exact value 0:
+  donor 1601, receivers 201 / 401 / 801: -1.13210e-5 / +1.81348e-5 / +1.75282e-5;
+  donor 3201, receivers 801 / 1601: +1.54372e-5 / -3.62685e-6.
+  Two sign changes, no decrease in magnitude established: the earlier "apparent order 0.05" was a plateau between
+  sign changes, not a constant defect. Tail width on the receiver: 4.10 cells at 801 (so ~1, 2, 4, 8 over the levels).
+- [M] One-sided metric stencils off (1 line): Im +1.75496e-5, change +2.1e-8. Not the carrier.
+- [M] Product surface rows off (pre-package blended moments, +5/-10 lines): Im -4.34140e-4, change -4.517e-4.
+  Same variant at m = 2 on the same donor: Im 7.08467e-4 against 7.05238e-4 landed (damping time -0.456 %; record
+  V0 -0.635 % on own 801).
+- [M] Tail span (ray 1): MPA1_SR 4.10 cells at 801 (knots(1) 5.958e-3, enthalpy_min 1.402e-2, 5 `tail_products`
+  cells); MPA1_SRq 7.1e-7, SLy_SRq 2.3e-7, N1 1.3e-10 cells. MPA1_SR is the only table here with a resolved tail.
+- Reading (dispatcher, not established): removing the rows moves Im by 4.5e-4 at m = 0 and by 3.2e-6 at m = 2, a
+  ~140x larger sensitivity to the same surface moments; the landed package's m = 2 residual (<= 5e-8) times that
+  factor is the size of the m = 0 residual. No m = 0-specific defect is needed to explain 1.75e-5.
+- Changed belief on the displacement solver: its MPA1_SR sphere Im, -4.5199e-4 (`qnm_f_spin_mpa1.tsv` series 1,
+  trials (5,3)), is within 4 % of the IL value without the product rows (-4.3414e-4). The earlier statement that a
+  port of the surface package to the displacement closure buys little rests on N1 and SLy_SRq, whose tails are
+  unresolved; it does not cover MPA1_SR. Cheapest test before any port: displacement solve on the MPA1_SRq sphere
+  donor (zero code).
+- Not run / reopening: order of the residual needs receivers on one donor beyond 801 (3201 -> 1601 exists; 3201 ->
+  401 would complete that donor); attribution inside the package (moments vs straddling rows) not done.
+
 ## 2026-11-24: MPA1_SR sphere, m = 0 IL spurious Im: tied to the Gamma = 1.8 tail, not to grid, donor or trials
 
 - Lane (Codex sol high, `GRASS.wt/il_m0` at 1bfb722, scratch, no code change): tables
