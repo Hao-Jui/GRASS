@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-24: node-crossing jump of the surface rows: cause proven, continuous form accepted; IL has a second jump
+
+- Lane diagnosis (scratch sweeps, `GRASS.wt/surface_unify/build-test/surface_unify/phaseA/`, no production edit):
+  [M] the jump is the nodal sample of the crossed node entering its own row and the kernel subtraction
+  (`perturbation_grid_mod.f90:535-547` at 4efd3f6). Assembler gap across a node: Gamma = 2 0.230 of the row scale,
+  flat from 1e-3 to 1e-9 cells; Gamma = 1.8 falls only as eps^(1/4); Gamma = 4/3 linear. Dirac N1 at 401: cut moved
+  alone dF 3.65e-8 / 3.7e-10 / 1.0e-11 (linear); cut plus mask flip 1.39e-6 / 1.35e-6 / 1.35e-6 (the loose-test
+  drift). Ruled out: support window shift, cut-cell assignment.
+- Accepted form: window rows D_i = Sum_{d=-4..4} m(d) <f>_{i+d}, hat moments only, no nodal sample; zeroth and first
+  moments exact. Weights checked exactly by the dispatcher (`wolfram/verify_hat_deconvolution.wls`, exit 0):
+  m(0..4) = 1627/1260, -4343/25200, 43/1400, -109/25200, 1/3150; unique; exact through degree 9; degree-10 residual
+  2400/11; l1 norm 128/75. Lane's assembler check: gap linear in the offset for all three tails. Rows far from a
+  node change by up to 2.9e-2 (Gamma = 2) of the largest density row: every surface-row pin will move; solver-level
+  accuracy not yet measured (stop if any Im or k2 error is more than 2x worse than at 4efd3f6).
+- [M] IL on dev has carried a second, separate jump since 4dfcf27: the one-sided metric stencil end is tied to
+  the node mask (`potential_qnm_mod.f90:801-812`). m = 2 f at 401, surface moved 1e-7 cells across a node: MPA1_SR
+  dRe -1.67e-6 (1.2e-6 relative), dIm +1.27e-7 (1.8e-4 of Im), not shrinking with the offset; N1 total 1.4e-8 only
+  because row part (+3.5e-7) and stencil part (-3.4e-7) cancel. No production change yet: the lane reports
+  damping errors and jumps with and without the one-sided stencils on the final tree; owner's decision after.
+  Earlier measurement: their effect on the m = 0 Im of MPA1_SR is 2e-8.
+- Not removed by the accepted form: the inner-edge event (tail join crossing a node), 8e-13 to 5e-8 of the row scale.
+
 ## 2026-11-24: queued: independent error budget of the remaining m = 0 Im (astra), after the continuity fix merges
 
 - Owner request and astra permission 2026-11-24. Brief written, NOT launched:
