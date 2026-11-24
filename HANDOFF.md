@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-24: queued: independent error budget of the remaining m = 0 Im (astra), after the continuity fix merges
+
+- Owner request and astra permission 2026-11-24. Brief written, NOT launched:
+  `~/.celephais/briefs/brief_m0_im_attribution_astra_20261124.md`. Launch condition: node-crossing continuity of
+  the surface rows resolved, validated and merged; the dispatcher then fills the base commit and the post-fix numbers.
+- Scope: quantitative, closing budget of Im for IL and displacement on MPA1_SR (product-moment truncation, LHS-RHS
+  consistency against the unimposed constraints, background share with an order, closure difference on the shared
+  surface treatment, plus the lane's own candidates); sources separated from propagation by interventions; no
+  numerical modification proposed before the attribution is complete.
+
 ## 2026-11-24: surface-moment unification built, NOT merged: one row fails (node-crossing discontinuity, Gamma = 2 tail)
 
 - Lane (Opus) finished all steps in `GRASS.wt/surface_unify`, detached, five commits 62b9b78, b00d010, 55807be,
