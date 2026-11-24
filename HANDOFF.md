@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-24: astra error-budget study of the m = 0 Im launched
+
+- Codex astra xhigh, `GRASS.wt/im_attribution` detached at a7c277a, brief
+  `~/.celephais/briefs/brief_m0_im_attribution_astra_20261124.md`, logs `~/.celephais/evidence/im_attribution_20261124/`.
+  Turn 1 is read-only (acceptance plus attribution plan). Scratch only; deliverable `records/qnm/qnm_m0_im_budget.md`.
+  IL m = 0 on the merged tree is not yet measured (its first run).
+
 ## 2026-11-24: surface-moment unification merged (8c2bc3c, local): one body, rows continuous across a node
 
 - Landed as one squash of lane commits 62b9b78..de08b4b (`GRASS.wt/surface_unify`; `src` and `tests` of dev equal
