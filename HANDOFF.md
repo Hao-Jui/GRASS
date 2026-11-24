@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-23: owner set the in-band F question aside; asks to adopt the IL fluid closure inside the existing m = 0 solver
+
+- Owner: "Let's set this approach aside for now. Can we instead adopt this fluid closure in the existing m = 0
+  solver, which does not have the frequency-window restriction?"
+- Dispatcher reading of the code (no run): the m = 0 solver is the shared `survey_qnm_band` with closure callbacks
+  (`src/qnm/quasiradial/displacement_qnm_mod.f90:150-153`, `quadratic_exact=.true.`). Swapping the fluid closure =
+  swapping the fluid block behind those callbacks. Divided IL block: cheap, but real in-band samples and s = 0 are
+  refused (`potential_closure_mod.f90:212`), so the window returns. Un-divided block (velocity as local unknown,
+  `records/qnm/qnm_m0_unified_design.md` Q1, Q4): no refusal, rows linear in s. Cost of that swap: design steps
+  3-4, 20-40 h, plus 4-10 h checks. In-band result would be the measured cluster (same poles).
+
 ## 2026-11-23: no grid-stable F pole inside the inertial band (IL, axis .93): hybrid / cluster; unified build stays on hold
 
 - Record `records/qnm/qnm_il_m0_rotating.md` ("Inside the band"), evidence tarball replaced (373783 B, md5 6022ae402853324c38ba89eb70c9189d).
