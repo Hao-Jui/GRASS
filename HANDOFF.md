@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-24: displacement m = 0 root followed without an identity rule to the end of the MPA1 sequence
+
+- Owner: "drop the rule, just solve whatever you got until root can't be found". 11 rows added (chi .692-.837),
+  all converged on the primary seed; table `records/qnm/qnm_f_spin_mpa1.tsv` and evidence tarball replaced
+  (168296 B, md5 6dc64d59b10e6d446966c3c8dd136786). Raw ROOT lines of all 11 checked.
+- [M] The tracked displacement root leaves the IL F above 1099 Hz spin: Re 2981.4 Hz (chi .75) -> 3042.3 (.80) ->
+  3116.0 Hz (.837) while IL goes to 2958.8 Hz (5.3 % apart at the end); Im -0.0167 -> -0.062 code (-81 Hz);
+  adjacent overlap dips to 0.962 at .80; l = 0 not dominant from .692; 1-2 equatorial sign changes from .706.
+  The root runs to the last equilibrium; the driver never failed.
+- Figure re-rendered; Im axis widened to -200 Hz (tick -100).
+
 ## 2026-11-24: slow-rotation accuracy of the two m = 0 closures on MPA1_SR; 1-D Re reference deferred
 
 - [M] Sphere (exact Im 0): displacement Im / Re -1.9e-4 (-0.59 Hz), IL +7e-6 (+0.023 Hz). IL below ~500 Hz scatters
