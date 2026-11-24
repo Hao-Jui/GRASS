@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-23: owner reopened "fluid velocity as a grid unknown" for the unified m = 0 closure; astra design dispatched
+
+- Owner: "Reopen, spawn astra". Scope of the reopening: velocity as a local point unknown with the momentum
+  equation as its own row, for one m = 0 closure across the rotation sequence. Still closed: direct eigen-solve /
+  Arnoldi on the bordered operator, complex-scaled exterior, surface-fitted coordinates.
+- Brief `~/.celephais/briefs/brief_m0_unified_design_astra_20261123.md` (Codex astra xhigh, worktree
+  `GRASS.wt/il_m0`, read-only acceptance turn running). Questions: formulation and Schur identity with landed IL;
+  spectrum and meaning of Im inside the band; conditioning at Im / Re ~ 1e-8; integration into the existing m = 0
+  solver; earliest falsifier that a windowed formulation would fail; cost and verdict. Design only, no production
+  change.
+
 ## 2026-11-23: owner ruling: IL's small Im comes from enforcing the momentum equation directly; question is how to keep that without the elimination's window
 
 - Owner rejected the sphere swap test as not meaningful and takes pointwise momentum enforcement as the working
