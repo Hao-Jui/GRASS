@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-24: owner ruling: the EOS is not regulated; SRq is a diagnostic, not a remedy
+
+- Owner: "we shouldn't regulate what eos to use. I disagree with the report's recommendation of using SRq."
+  The option "adopt an SRq-type continuation for m = 0 work" in the entries below is WITHDRAWN.
+- Consequence: the IL m = 0 residual on MPA1_SR (+1.75e-5 at 1601 -> 801, sign-changing over receivers 201-1601,
+  resolved Gamma = 1.8 tail of 4.1 cells) is a solver defect to be reduced on that table, after the surface-moment
+  unification; MPA1_SR is an acceptance table for that work, MPA1_SRq only localises errors.
+- Assessment recorded the same day (no code): the blended hat moments of `surface_density_moments`
+  (`perturbation_grid_mod.f90:238-290`) are a special case of the product moments (density term only, other factors
+  frozen at the node, no kernel subtraction, blend to nodal in the bulk); no property found that the product form
+  lacks. Consumers of the blended output: `displacement_qnm_mod.f90:247`, `stationary_f_mode_mod.f90:154,498`,
+  `tests/qnm/test_qnm_surface_moments.f90`; IL discards it (`potential_qnm_mod.f90:690`). Unification lane not
+  dispatched: owner's go pending. Unmeasured: neutral and static-tide accuracy under product rows.
+
 ## 2026-11-24: displacement m = 0 Im on MPA1 equals the IL closure without its product surface rows, on both tails
 
 - Two dispatcher solves on the MPA1_SRq sphere donor of the split lane (1601 -> 801, zero code; rows R11, R12 of
