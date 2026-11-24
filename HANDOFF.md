@@ -1,5 +1,24 @@
 # Development handoff
 
+## 2026-11-23: owner requirement: one m = 0 solver for the whole rotation sequence; no IL frequency window, no slow-rotation-only solver
+
+- Owner: keep the IL closure's small spurious Im without inheriting its inaccessible frequency window; no separate
+  solver restricted to slow rotation; unified m = 0 solver preferred. Investigation requested, no build funded.
+- Facts read from code and records (dispatcher, no new run):
+  - The window comes from eliminating the velocity pointwise, delta u = i Q(s) W with det = s (s^2 - 2 r.v)
+    (`src/qnm/potential/potential_closure_mod.f90:127-134,162-163`). Only exactly real s in [0, kappa] is refused
+    (`:212`); complex s passes with conditioning ~ 2 |Im s| / (kappa^2 - Re s^2) (`records/qnm/fullgr_design.md:35`),
+    useless for F (Im ~ 1e-8).
+  - The band is a fluid characteristic, not an IL artefact (`records/qnm/fullgr_design.md:33-35`). The displacement
+    solver does not deliver F inside it either: hybrid with Cowling approximants at axis 0.80
+    (`records/qnm/m0_rotating_qnm.md:115-125,206`), survey certifies no F there
+    (`records/qnm/qnm_survey_robustness.md:65-69`).
+  - Standing verdict to weigh: IL design kept "no hybrid or primitive-field replacement"
+    (`records/qnm/fullgr_design.md:33`), argued for admitted frequencies only.
+- Open question that decides feasibility: which IL property removes the spurious Im (momentum balance exact at
+  every point vs projected; the scalar continuity row; the surface package). Not known. If it is the first, a
+  velocity-as-unknown (un-eliminated) form loses the advantage.
+
 ## 2026-11-23: IL m = 0 F width on N1 follows a + c Omega^4: prediction passed, finer-grid bar missed narrowly
 
 - Record `records/qnm/qnm_il_m0_rotating.md` ("Omega^4 test"), evidence tarball replaced (298165 B, md5 8f17d62229db570cc5fa7eb7a4112387).
