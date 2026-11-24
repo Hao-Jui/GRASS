@@ -1,5 +1,24 @@
 # Development handoff
 
+## 2026-11-24: MPA1_SR Mb = 2 Msun spin sequence, first pass (figure data); F never enters the inertial band on this model
+
+- Sol lane, brief Continuation 9; table `GRASS.wt/il_m0/build-test/il_m0/paper/mpa1_f_mode_vs_omega.tsv` (not yet
+  archived on dev: Continuation 10 is extending it). Production shoot: sphere by the 1-D Mb shoot, rotating
+  members by SHOOT_2D with Mb_goal / chi_goal, warm-started; |dMb| <= 7.2 ppm; 1601 backgrounds read at 801 x 8.
+  Raw root lines of displacement chi .75 and IL chi .837 checked.
+- [M] F = 3171.15 Hz (displacement (5,3)) / 3170.46 Hz (IL (8,2)) on the sphere, 218 ppm apart (N1: 3 ppm);
+  falls to 2978 Hz near Omega / 2 pi = 1075 Hz. 2 Omega stays below F: zero wet nodes in the band everywhere.
+- [M] IL reaches chi .837 (Omega / 2 pi 1128.0 Hz, Omega / Omega_K 0.967, F 2958.8 Hz); the chi .843 shoot failed
+  (`brent_core`). Displacement stopped at chi .75 (1098.6 Hz) under the all-rays nodeless rule; its Im grows from
+  -4.5e-4 (sphere) to -1.7e-2 (chi .75) while IL Im stays +1e-5 .. +5.7e-4; Re gap 0.127 % at chi .75.
+- IL's dominant harmonic changes near chi .71: avoided crossing with a non-radial mode (partner roots requested
+  in Continuation 10, together with the owner's relaxed identity rule: best overlap + equatorial ray nodeless +
+  l = 0 dominated).
+- Preliminary figure rendered: `~/ptmp/Manuscript/GRASS/plots/quasiradial_f_spin_mpa1.pdf`
+  (`matlab/QuasiRadialSpinMPA1.m`, `matlab/Dat/quasiradial_f_spin_mpa1.tsv`); will be re-rendered.
+- Owner question (2026-11-24): extend the m = 0 displacement solver to general m for rapidly rotating stars
+  (IL m = -2 f branch ends near 700 Hz on this model). Answered from code; no design funded yet.
+
 ## 2026-11-24: paper figure data, F frequency against spin (N1 done and plotted; MPA1_SR Mb = 2 Msun running)
 
 - Owner asked for a paper plot of F frequency vs Omega from both m = 0 closures; model then changed to MPA1_SR at
