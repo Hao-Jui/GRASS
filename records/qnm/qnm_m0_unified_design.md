@@ -97,7 +97,7 @@ Run each script separately with `~/ptmp/Formosa/developer/wolfram_run.sh -m 1 wo
 
 [M] The three requested checks ran through `wolfram_run.sh -m 1` and pass: `M0_MOMENTUM_NUMERATOR=PASS`,
 `M0_SURFACE_INCIDENCE=PASS` (two-receiver minor `wLeft wRight (2 y - 1)`, generically nonzero),
-`M0_INBAND_CENSUS=PASS` (four poles, count 1 each on 32- and 64-point contours, imposed width 5e-9 recovered to
-4e-18 .. 4e-18 relative scale 1e-9; pressure-only complement loses rank at the transverse poles). Collapsed into
+`M0_INBAND_CENSUS=PASS` (four poles, count 1 each on 32- and 64-point contours, imposed width 5e-9 recovered with
+absolute error 1e-18 to 4e-18; pressure-only complement loses rank at the transverse poles). Collapsed into
 `wolfram/egal_m0_unified.wl` (three sections, rerun: three PASS, exit 0, peak RSS 0.19 GiB, 2 s).
 Scope: finite examples and source identities only; nothing stellar.
