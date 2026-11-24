@@ -1,5 +1,26 @@
 # Development handoff
 
+## 2026-11-23: IL at m = 0 on rotating N1: no spurious spin-dependent Im on F; F damping below the floor; H1 mixes with an l = 2 overtone
+
+- Record `records/qnm/qnm_il_m0_rotating.md`, evidence `records/qnm/qnm_il_m0_rotating_evidence.tar.zst`
+  (208,676 B, md5 f933d7b246f3f3488cc99985b2d9051b). Scratch only (`GRASS.wt/il_m0`), no production change.
+  801 table rows checked against raw `IL_POLE` lines.
+- Setup: N1 uniform rotation, r_p/r_e 1, .9995, .998, .995, .990 (Omega_e 0 to 0.172), 201 / 401 / 801, MDIV 41,
+  8 rays, IL trials l = 0, 2, 4. Lane's code read: no equation or row change needed at m = 0 with rotation;
+  admission gap >= 0.72; l = 6 changes Im by <= 8e-13.
+- [M] F: IL Im at 801 = +5.27e-8 (sphere), +4.70e-8 to +4.93e-8 (rotating); dIm = -5.7e-9 to -3.3e-9, shrinking
+  8x per doubling. Displacement closure on the same regenerated donors: -0.9e-6 to -1.3e-6. Registered reading:
+  not established (extra xi^r crossings, as on the sphere). No radiative signal resolved at these spins.
+- [M] H1: IL Im +1.35e-4 to +1.50e-4 at every nonzero spin, 0.5 % change 401 -> 801, exponent 0.07: registered
+  class "wrong". My Omega^4 premise was ill-posed for this mode: an l = 2 overtone lies 3.1e-4 away on the sphere
+  and the mixed mode is l = 2 dominated from the first spin. Displacement closure agrees to 6-9 %.
+- [M] f (l = 2, m = 0): IL vs displacement Im agree to 8.5e-5 relative at 801; incoming phase flips Im to 9e-14;
+  Cowling Im = 0.
+- Floor is background dependent: regenerated cut-cell donors (4ab1556) give IL F Im -5.4e-7 at 401, current
+  donors +2.4e-7.
+- Open: F damping needs signal above ~5e-8 (801): faster spin not run (out of scope); centre crossing of xi^r
+  uncertified; all checks necessary-only (no rotating damping reference).
+
 ## 2026-11-23: IL m = 0 rotating test dispatched (owner: "Fund rotating test"; no data yet)
 
 - Same sol lane (session `01a20abd-aebf-7892-b8d6-b196638834d8`, `GRASS.wt/il_m0`), brief Continuation 2;

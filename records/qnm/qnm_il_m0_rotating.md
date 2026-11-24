@@ -1,0 +1,141 @@
+# IL potential closure on slowly rotating N1
+
+[M] **F is not established. H1 is wrong under the registered scaling test.** [P] Keep IL as a scratch route for quasi-radial damping on slowly rotating N1. 2026-11-23 · Detached HEAD `1bfb72201f94c56b5c2777de4ce02c3ada50f004`. `rot/` denotes `build-test/il_m0/rot/`. [Uncommitted scratch record](/Users/horay/ptmp/GRASS.wt/il_m0/records/qnm/qnm_il_m0_rotating.md).
+
+## Configuration and admission
+
+[M] Uniform N1 (`neutral_N1_K100`), \(e_c=2\times10^{15}\) g cm\(^{-3}\), fixed central enthalpy, equilibrium tolerance \(10^{-12}\), MDIV 41 and eight perturbation rays. Each 201, 401 or 801 receiver uses its own donor. The current-equilibrium ladder starts each axis ratio \(1,.9995,.998,.995,.990\) from the sphere. Displacement uses the landed pointwise \((5,3)\) path on the same in-memory donor. `tests/qnm/test_m0_rotating_qnm.f90:51–65,123–148`.
+
+[P] The scratch scalar builder extends the landed Jacobi family to \(r^\ell q_j(r^2)P_\ell\), with \(r\) in units of \(r_e\), \(j=0,\ldots,8\), \(\ell=0,2,4\) and the constant retained. Direct entry uses the landed weak form, fitted surface products, ten Lorenz helicities and outgoing exterior. It bypasses the survey's \(|m|<2\) guard, nested columns and reflected branch. The landed driver uses a \(10^{-10}\) step tolerance, the \(10^{-8}\) reduced residual bar and stagnation disabled. `src/perturbation/trial_functions_mod.f90:22–94`, `src/qnm/potential/potential_qnm_mod.f90:408–431,648–725,740–808,2148–2221`, `tests/qnm/test_potential_qnm.f90:421–468`, `tests/qnm/potential_qnm.nml:5`.
+
+[P] At \(m=0\), \(s=u^t\omega\). The rotating inverse couples the meridional force to azimuthal velocity and stress. The even ten-helicity basis contains the axial dipole's \(t\phi\) and spatial components, including the \(\sin^2\theta\) angular dependence of \(h_{t\phi}\). The scalar trial restriction leaves these metric components in the solve. The wet native, quadrature and fitted-product paths use the same local pole count. The landed equations and boundary rows admit this setup. `src/qnm/potential/potential_closure_mod.f90:65–69,102–132,168–229`, `src/qnm/qnm_tensor_grid_mod.f90:18–21,51–61,90–110`, `src/qnm/potential/potential_qnm_mod.f90:1016–1018,1386–1425,1478–1498,1526–1536`.
+
+## Current-equilibrium ladder
+
+[M] Frequencies and spins are in code units. `dIm` subtracts the IL sphere width on the same grid. \(B_\ell=c_\ell^\dagger G_{\ell\ell}c_\ell\), tabulated in degree order after dividing by \(\max_\ell B_\ell\). Gap is \(\min_{\mathrm{wet}}[(u^t\operatorname{Re}\omega)^2-\kappa^2]\). Outer TT is the metric amplitude ratio at the exterior endpoint. `src/qnm/potential/potential_qnm_mod.f90:288–303`, `src/qnm/qnm_tensor_grid_mod.f90:727–731,782–815`, `rot/reduce.rb record`.
+
+| Nodes | Ωₑ | Mode | IL Re | IL Im | dIm | Reduced residual | Outer TT | B₀ / B₂ / B₄ | Gap | Displ. Re | Displ. Im (f) |
+|---:|---:|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| 201 | 0.00000000 | F | 0.725623617 | +1.284164e-06 | +0.0000e+00 | 1.47e-16 | 6.759e-12 | 1.00e+00 / 6.57e-14 / 6.90e-15 | 0.8789 | 0.725609904 | — |
+| 201 | 0.00000000 | H1 | 3.574016711 | +5.093584e-06 | +0.0000e+00 | 7.04e-16 | 5.076e-12 | 1.00e+00 / 2.72e-11 / 6.99e-15 | 21.32 | 3.573992083 | — |
+| 201 | 0.00000000 | f | 1.661763809 | +8.191277e-04 | +0.0000e+00 | 4.04e-17 | 5.598e-01 | 9.61e-14 / 1.00e+00 / 3.00e-15 | 4.609 | 1.661718389 | +8.222669e-04 |
+| 201 | 0.03868638 | F | 0.725309448 | +9.402368e-07 | -3.4393e-07 | 1.23e-16 | 1.345e-04 | 1.00e+00 / 2.42e-04 / 6.16e-08 | 0.8799 | 0.725291385 | — |
+| 201 | 0.03868638 | H1 | 3.573981851 | +1.326358e-04 | +1.2754e-04 | 1.85e-16 | 2.284e-01 | 8.22e-01 / 1.00e+00 / 1.41e-03 | 21.54 | 3.574008242 | — |
+| 201 | 0.03868638 | f | 1.661956603 | +8.195618e-04 | +4.3401e-07 | 7.18e-17 | 5.598e-01 | 9.26e-04 / 1.00e+00 / 1.70e-04 | 4.651 | 1.661915323 | +8.224768e-04 |
+| 201 | 0.07733285 | F | 0.724353356 | +9.417098e-07 | -3.4245e-07 | 1.67e-16 | 5.379e-04 | 1.00e+00 / 9.66e-04 / 9.98e-07 | 0.8552 | 0.724336476 | — |
+| 201 | 0.07733285 | H1 | 3.574473653 | +1.470148e-04 | +1.4192e-04 | 6.68e-17 | 2.513e-01 | 7.15e-01 / 1.00e+00 / 5.63e-03 | 21.52 | 3.574509300 | — |
+| 201 | 0.07733285 | f | 1.662534572 | +8.206103e-04 | +1.4826e-06 | 5.13e-17 | 5.598e-01 | 3.71e-03 / 1.00e+00 / 6.80e-04 | 4.632 | 1.662505492 | +8.231297e-04 |
+| 201 | 0.12214604 | F | 0.722443739 | +9.522716e-07 | -3.3189e-07 | 1.08e-16 | 1.344e-03 | 1.00e+00 / 2.42e-03 / 6.43e-06 | 0.806 | 0.722428337 | — |
+| 201 | 0.12214604 | H1 | 3.575485065 | +1.496442e-04 | +1.4455e-04 | 1.19e-16 | 2.556e-01 | 6.98e-01 / 1.00e+00 / 1.41e-02 | 21.48 | 3.575505879 | — |
+| 201 | 0.12214604 | f | 1.663691660 | +8.226830e-04 | +3.5552e-06 | 9.32e-17 | 5.596e-01 | 9.28e-03 / 1.00e+00 / 1.70e-03 | 4.592 | 1.663682363 | +8.245406e-04 |
+| 201 | 0.17243217 | F | 0.719269789 | +9.848409e-07 | -2.9932e-07 | 1.32e-16 | 2.688e-03 | 1.00e+00 / 4.83e-03 / 2.77e-05 | 0.7243 | 0.719255920 | — |
+| 201 | 0.17243217 | H1 | 3.577238974 | +1.505040e-04 | +1.4541e-04 | 1.29e-16 | 2.565e-01 | 6.96e-01 / 1.00e+00 / 2.81e-02 | 21.41 | 3.577242467 | — |
+| 201 | 0.17243217 | f | 1.665624694 | +8.260572e-04 | +6.9294e-06 | 9.64e-17 | 5.594e-01 | 1.86e-02 / 1.00e+00 / 3.42e-03 | 4.527 | 1.665635308 | +8.272067e-04 |
+| 401 | 0.00000000 | F | 0.725302152 | +2.801991e-07 | +0.0000e+00 | 1.44e-16 | 1.015e-11 | 1.00e+00 / 3.83e-14 / 1.30e-14 | 0.8781 | 0.725302479 | — |
+| 401 | 0.00000000 | H1 | 3.573545157 | +1.150127e-06 | +0.0000e+00 | 5.73e-16 | 3.088e-12 | 1.00e+00 / 1.33e-11 / 1.04e-14 | 21.32 | 3.573546771 | — |
+| 401 | 0.00000000 | f | 1.661526191 | +8.192954e-04 | +0.0000e+00 | 2.70e-17 | 5.599e-01 | 8.72e-14 / 1.00e+00 / 2.10e-14 | 4.608 | 1.661515714 | +8.200667e-04 |
+| 401 | 0.03858473 | F | 0.724986030 | +2.358988e-07 | -4.4300e-08 | 1.23e-16 | 1.360e-04 | 1.00e+00 / 2.39e-04 / 6.28e-08 | 0.8745 | 0.724985889 | — |
+| 401 | 0.03858473 | H1 | 3.573541006 | +1.345237e-04 | +1.3337e-04 | 9.37e-17 | 2.331e-01 | 8.01e-01 / 1.00e+00 / 1.41e-03 | 21.42 | 3.573552742 | — |
+| 401 | 0.03858473 | f | 1.661721360 | +8.196557e-04 | +3.6028e-07 | 4.88e-17 | 5.599e-01 | 9.29e-04 / 1.00e+00 / 1.70e-04 | 4.626 | 1.661712958 | +8.203474e-04 |
+| 401 | 0.07712914 | F | 0.724036547 | +2.367365e-07 | -4.3463e-08 | 1.52e-16 | 5.438e-04 | 1.00e+00 / 9.55e-04 / 1.02e-06 | 0.8499 | 0.724036539 | — |
+| 401 | 0.07712914 | H1 | 3.574061559 | +1.469007e-04 | +1.4575e-04 | 1.00e-16 | 2.524e-01 | 7.10e-01 / 1.00e+00 / 5.64e-03 | 21.4 | 3.574071140 | — |
+| 401 | 0.07712914 | f | 1.662307163 | +8.207052e-04 | +1.4098e-06 | 7.42e-17 | 5.598e-01 | 3.72e-03 / 1.00e+00 / 6.80e-04 | 4.606 | 1.662304051 | +8.212141e-04 |
+| 401 | 0.12182274 | F | 0.722140497 | +2.413313e-07 | -3.8868e-08 | 1.77e-16 | 1.359e-03 | 1.00e+00 / 2.39e-03 / 6.59e-06 | 0.8009 | 0.722140569 | — |
+| 401 | 0.12182274 | H1 | 3.575128345 | +1.491797e-04 | +1.4803e-04 | 8.08e-17 | 2.560e-01 | 6.96e-01 / 1.00e+00 / 1.41e-02 | 21.36 | 3.575131543 | — |
+| 401 | 0.12182274 | f | 1.663480477 | +8.227784e-04 | +3.4830e-06 | 1.68e-16 | 5.597e-01 | 9.32e-03 / 1.00e+00 / 1.70e-03 | 4.567 | 1.663483743 | +8.230586e-04 |
+| 401 | 0.17197634 | F | 0.718989663 | +2.510876e-07 | -2.9112e-08 | 5.76e-16 | 2.718e-03 | 1.00e+00 / 4.78e-03 / 2.83e-05 | 0.7195 | 0.718989752 | — |
+| 401 | 0.17197634 | H1 | 3.576978779 | +1.498235e-04 | +1.4867e-04 | 2.30e-16 | 2.567e-01 | 6.95e-01 / 1.00e+00 / 2.81e-02 | 21.3 | 3.576987027 | — |
+| 401 | 0.17197634 | f | 1.665441702 | +8.261552e-04 | +6.8598e-06 | 1.37e-16 | 5.594e-01 | 1.87e-02 / 1.00e+00 / 3.42e-03 | 4.502 | 1.665443131 | +8.264743e-04 |
+| 801 | 0.00000000 | F | 0.725220170 | +5.267786e-08 | +0.0000e+00 | 1.99e-16 | 7.758e-11 | 1.00e+00 / 1.44e-13 / 6.25e-14 | 0.8779 | 0.725222345 | — |
+| 801 | 0.00000000 | H1 | 3.573426419 | +2.275743e-07 | +0.0000e+00 | 1.17e-15 | 6.456e-11 | 1.00e+00 / 2.99e-10 / 2.41e-14 | 21.32 | 3.573431374 | — |
+| 801 | 0.00000000 | f | 1.661466643 | +8.193311e-04 | +0.0000e+00 | 2.73e-17 | 5.599e-01 | 2.29e-13 / 1.00e+00 / 1.16e-13 | 4.608 | 1.661464121 | +8.195225e-04 |
+| 801 | 0.03853420 | F | 0.724904633 | +4.702354e-08 | -5.6543e-09 | 2.21e-16 | 1.367e-04 | 1.00e+00 / 2.37e-04 / 6.38e-08 | 0.872 | 0.724906751 | — |
+| 801 | 0.03853420 | H1 | 3.573432917 | +1.349755e-04 | +1.3475e-04 | 2.70e-16 | 2.343e-01 | 7.96e-01 / 1.00e+00 / 1.41e-03 | 21.36 | 3.573437401 | — |
+| 801 | 0.03853420 | f | 1.661663101 | +8.196837e-04 | +3.5264e-07 | 4.24e-17 | 5.599e-01 | 9.31e-04 / 1.00e+00 / 1.70e-04 | 4.613 | 1.661661566 | +8.198396e-04 |
+| 801 | 0.07702790 | F | 0.723958449 | +4.734293e-08 | -5.3349e-09 | 5.59e-16 | 5.466e-04 | 1.00e+00 / 9.50e-04 / 1.04e-06 | 0.8475 | 0.723960557 | — |
+| 801 | 0.07702790 | H1 | 3.573967524 | +1.468286e-04 | +1.4660e-04 | 7.47e-16 | 2.527e-01 | 7.09e-01 / 1.00e+00 / 5.64e-03 | 21.34 | 3.573970190 | — |
+| 801 | 0.07702790 | f | 1.662252873 | +8.207332e-04 | +1.4021e-06 | 5.31e-17 | 5.598e-01 | 3.73e-03 / 1.00e+00 / 6.81e-04 | 4.594 | 1.662253384 | +8.208162e-04 |
+| 801 | 0.12166277 | F | 0.722069080 | +4.875729e-08 | -3.9206e-09 | 3.16e-16 | 1.366e-03 | 1.00e+00 / 2.37e-03 / 6.67e-06 | 0.7986 | 0.722071177 | — |
+| 801 | 0.12166277 | H1 | 3.575062228 | +1.490025e-04 | +1.4877e-04 | 1.57e-16 | 2.561e-01 | 6.96e-01 / 1.00e+00 / 1.41e-02 | 21.3 | 3.575065958 | — |
+| 801 | 0.12166277 | f | 1.663434337 | +8.228064e-04 | +3.4753e-06 | 8.50e-17 | 5.597e-01 | 9.34e-03 / 1.00e+00 / 1.71e-03 | 4.555 | 1.663434811 | +8.228847e-04 |
+| 801 | 0.17194859 | F | 0.718913140 | +4.932859e-08 | -3.3493e-09 | 1.44e-16 | 2.722e-03 | 1.00e+00 / 4.77e-03 / 2.79e-05 | 0.7194 | 0.718915272 | — |
+| 801 | 0.17194859 | H1 | 3.576892673 | +1.495670e-04 | +1.4934e-04 | 1.68e-16 | 2.567e-01 | 6.95e-01 / 1.00e+00 / 2.81e-02 | 21.3 | 3.576896169 | — |
+| 801 | 0.17194859 | f | 1.665386262 | +8.262822e-04 | +6.9511e-06 | 8.57e-17 | 5.594e-01 | 1.87e-02 / 1.00e+00 / 3.42e-03 | 4.502 | 1.665387029 | +8.263522e-04 |
+
+[M] All 45 listed IL solves returned status 0. The largest reduced residual was \(1.17\times10^{-15}\) and largest last step \(9.33\times10^{-11}\). The minimum wet gap was 0.7194 and the largest primary Gram condition 56.93. Setups gave three regular centre unknowns, one local pole on the sphere and three with rotation. Every zero-frequency probe was refused. Same-axis IL coefficient overlap between adjacent grids was at least 0.999965. The initial 201 displacement H1 seed at .998 found the lower neighbour at Re 3.568042225. Reseeding recovered 3.574509300 with overlap 0.99891 to the previous spin versus 0.79642 for the lower root, and 0.99999 to the 401 root. The table uses that continuation through .995 and .990. `rot/201-*-aligned*.log`.
+
+[M] The 201 sphere reproduced K1's \(f\) pole. The first H1 seed instead found the nearby spherical \(\ell=2\) overtone at Re 3.573710357. The radial seed recovered H1 at Re 3.574016711 with a dominant monopole and one native node per sampled ray. The minimum H1 overlap through 201 lower-spin probes at Ωₑ = .0038693, .0122356 and .0244699 was 0.7984. After the first planned spin, adjacent-spin H1 overlaps were at least 0.9984 on each grid. `records/qnm/qnm_il_m0_sphere.md:19–20,29–35`, `rot/201-0-m2-2.log`, `rot/reduce.rb known`.
+
+[M] At the two weakest planned spins on 201, the log slopes of \(|\Delta\operatorname{Re}\omega|\) were 2.017 (F), 3.715 (H1) and 2.001 (f). The H1 shift changed sign. The two very weakest probes gave 2.521, 2.135 and 1.922, respectively, with a sign change for F. H1 is close to quadratic only on the weakest probe pair. Full four-spin 801 fits gave 2.002, 4.203 and 2.002. The primary nonzero spin span was 4.46 on each grid. `rot/known-fit.log`, `rot/fit.log`.
+
+## Registered readings
+
+[M] The signed changes below use each own-grid sphere and compare equal axis ratios. Percent change is \(|d\mathrm{Im}_{401}-d\mathrm{Im}_{801}|/|d\mathrm{Im}_{801}|\). The exponent fits \(\log|d\mathrm{Im}|\) against \(\log\Omega_e\) over the four nonzero 801 spins.
+
+| Mode | dIm at .995, 401 → 801 | dIm at .990, 401 → 801 | Refinement changes | 801 exponent | Reading |
+|---|---:|---:|---:|---:|---|
+| F | −3.887e−8 → −3.921e−9 | −2.911e−8 → −3.349e−9 | 891%, 769% | −0.362 | **Not established** |
+| H1 | +1.4803e−4 → +1.4877e−4 | +1.4867e−4 → +1.4934e−4 | 0.501%, 0.446% | +0.0696 | **Wrong** |
+
+[M] F's full native displacement has an extra crossing on all three spheres and gives 4/3 crossings on the two sampled rays at .990 on 401 and 801. It fails the zero-node certificate despite the close grid overlap. H1 retains 1/1 native crossings and the positive damping sign. Its \(\ell=2\) block dominates from the first planned rotating point. [H] The nearby quadrupole overtone is a candidate contributor to the shallow H1 exponent.
+
+[M] The f comparison gives maximum relative IL–displacement differences of \(2.74\times10^{-5}\) in Re and \(3.84\times10^{-3}\) in Im over the current ladder. Both widths are positive throughout. `rot/reduce.rb tables`.
+
+## Regenerated archived donors
+
+[M] The published cut-cell rates .07674, .12157 and .17180 and displacement F Im/Re \((-2.27,-2.30,-2.28)\times10^{-6}\) refer to 401×8. The archived `background(delta)` at `4ab1556` reproduced all three rates to their printed precision. The archive's original snapshots were kept in memory. The regenerated sphere and all three rotating dumps round-tripped byte for byte through the landed restart reader and each supplied both closures. These donors give negative IL F raw widths and `dIm` from −7.46e−7 to −7.20e−7. The current 401 donors give positive raw F widths at the same axis ratios. On the regenerated donors the landed displacement F Im/Re is \((-1.80,-1.42,-1.30)\times10^{-6}\) at the three nonzero spins. `records/qnm/m0_rotating_qnm.md:35–46,219–225,244–250`, `src/core/regrid_mod.f90:46–85`, `rot/historical-background.patch`, `rot/historical-donors.sha256`.
+
+| Ωₑ | IL F | Displ. F | IL H1 | Displ. H1 | IL f | Displ. f |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0.0000000000 | 0.725300918 +2.064446e-07i | 0.725301244 -8.800555e-07i | 3.573540405 +1.299654e-06i | 3.573542020 -5.306178e-05i | 1.661524332 +8.193010e-04i | 1.661513855 +8.200723e-04i |
+| 0.0767351389 | 0.724055722 -5.396869e-07i | 0.724055691 -1.306239e-06i | 3.574044219 +1.460934e-04i | 3.574053826 +1.328598e-04i | 1.662298144 +8.206960e-04i | 1.662295010 +8.212053e-04i |
+| 0.1215746285 | 0.722159683 -5.301860e-07i | 0.722159744 -1.027215e-06i | 3.575111439 +1.482092e-04i | 3.575114647 +1.421453e-04i | 1.663471435 +8.227726e-04i | 1.663474690 +8.230531e-04i |
+| 0.1718026216 | 0.719009430 -5.130817e-07i | 0.719009511 -9.352654e-07i | 3.576962168 +1.488006e-04i | 3.576970409 +1.396183e-04i | 1.665433046 +8.261546e-04i | 1.665434478 +8.264735e-04i |
+
+## Controls and resources
+
+[M] At 401 and axis .990, `incoming_phase` reverses the sign for all three converged roots. The maximum absolute Re change is \(3.69\times10^{-13}\) and the maximum \(|\operatorname{Im}_{\rm in}+\operatorname{Im}_{\rm out}|\) is \(9.00\times10^{-14}\). Cowling returns the following real poles with the expected native node counts.
+
+| Mode | Incoming Im | Cowling Re | Cowling Im | (8,1) ΔRe / ΔIm from (8,2) |
+|---|---:|---:|---:|---:|
+| F | −2.510875e−7 | 2.509356744 | 0 | −7.49e−10 / −5.45e−12 |
+| H1 | −1.498235e−4 | 4.238656889 | 0 | −4.81e−4 / −2.09e−6 |
+| f | −8.261552e−4 | 1.884800887 | 0 | +6.60e−6 / +6.55e−9 |
+
+[M] Adding \(\ell=6\) with (8,3) changed Re by at most \(3.22\times10^{-10}\) and Im by at most \(8.23\times10^{-13}\). F still has extra native nodes. `rot/reduce.rb controls`, `src/qnm/potential/potential_qnm_mod.f90:2168–2179`.
+
+[M] Jobs ran singly under the suite lock and `/usr/bin/time -l`, with build `-j 2` and CTest `-j 1`. Peak RSS is the watchdog fallback after the sandbox denied the kernel query. A host swap-counter increment rejected the first 401 .998 attempt. Its rerun and the other accepted jobs had unchanged host swapouts. The standard potential test passed 139433 assertions and its output-directory fixture passed. It reused the existing scratch EOS table. `rot/ctest.log`, `rot/401-002-host-swap.log`.
+
+| Job group | Jobs | Max estimate, GiB | Wall s | CPU s | Peak GiB |
+|---|---:|---:|---:|---:|---:|
+| Configure, builds and CTest | 6 | 1.2 | 47.23 | 58.76 | 0.362 |
+| 201 own, branch checks and fits | 22 | 2.6 | 425.21 | 420.48 | 0.519 |
+| 401 own | 5 | 4.8 | 361.89 | 360.28 | 1.006 |
+| 801 own | 5 | 9.0 | 757.71 | 754.47 | 1.981 |
+| Regenerated donors and 401 roots | 5 | 4.8 | 275.64 | 273.93 | 1.003 |
+| Trial and phase/metric controls | 5 | 4.8 | 109.67 | 108.71 | 0.948 |
+| Retried attempts | 2 | 4.8 | 79.29 | 78.41 | 0.939 |
+| Total | 50 | 9.0 | 2056.65 | 2055.03 | 1.981 |
+
+[P] Reuse search was `rg -n 'background|equilibrium|root_at|step_report|fitted_slope|mode_overlap|dominant_trial_degree|regrid_read|write_restart_file|read_pole|run_case' src tests build-test/il_m0/measure.sh`. No new Fortran procedures. The test extends `test_potential_qnm.f90:421–468,821–854,1003–1008`, the shell's `read_pole` extends `measure.sh:13–21` and the Ruby `read_case` adapts the spherical reducer's line-tag parser. These are necessary-only checks. No independent rotating damping reference exists. Axial amplitudes, a flux calibration and faster spins were outside scope. [Scratch patch](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/scratch.patch).
+
+## Dispatcher reading (2026-11-23)
+
+[M] The fifteen 801 `IL_POLE` lines of `rot/801-*.log` equal the table rows.
+
+[P] H1: the registered "wrong" class rests on my premise dIm ~ Omega^4, which assumes an isolated radial mode.
+On N1 the radial H1 (Re 3.574017 at 201) lies 3.1e-4 from an l = 2 overtone (Re 3.573710, `rot/201-0-m2-2.log`),
+and from the first spin the l = 2 block is the larger one (B0 / B2 = 0.80 / 1). A near-degenerate pair mixes at
+any spin, so the mixed mode radiates at a rate that does not scale as Omega^4. The class is recorded as assigned;
+the premise was ill-posed for this mode (my error, found after data). Supporting [M]: the displacement closure on
+the same regenerated donors gives H1 Im +1.33e-4, +1.42e-4, +1.40e-4 against IL +1.46e-4, +1.48e-4, +1.49e-4
+(6-9 % apart), and IL changes by 0.5 % from 401 to 801.
+
+[P] F: rotation changes the IL width by |dIm| <= 5.7e-9 at 801 (anti-damping sign, shrinking 8x per doubling),
+on a sphere floor of +5.3e-8. No radiative signal is resolved at Omega_e <= 0.172; the floor is discretisation
+and background dependent (regenerated cut-cell donors give -5.4e-7 at 401 where current donors give +2.4e-7).
+The displacement closure on the same donors has Im -0.9e-6 to -1.3e-6.
+
+[M] f (l = 2, m = 0): IL and displacement widths agree to 8.5e-5 relative at 801 for every spin.
+
+Evidence: `qnm_il_m0_rotating_evidence.tar.zst` (logs, namelists, scripts, patches; donor dumps excluded).
