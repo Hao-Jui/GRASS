@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-24: m = +-2 MPA1_SR (Mb = 2 Msun) f-mode figure regenerated with current code; TwoPotential figure re-rendered
+
+- Table `records/qnm/fmode_mpa1_mb2_redo.tsv` (old 29-column layout + chi), evidence
+  `records/qnm/fmode_mpa1_mb2_redo_evidence.tar.zst` (103491 B, md5 9e2d275d3ec33eef44cd699c931b079e). Lane: Codex sol, `GRASS.wt/fmode_m2`
+  (HEAD 0545e95). Raw PQNM_ROOT lines of chi 0, .825, .831 (m = +2) and .387, .393 (m = -2) checked; Hz factor checked.
+- Setup: landed IL solver unchanged, 1601 x MDIV 41 backgrounds read at 801 x 8, n_mu 8, j_max 8, k_max 1;
+  production Mb / chi shoot (same members as the m = 0 figure), |dMb| <= 7.2e-6.
+- [M] Sphere: 1852.970 Hz, Im 5.7614 /s; 1-D OscillationTub 1852.990 Hz, 5.7611 /s (-1.1e-5, +5e-5). Old 401 x 21
+  table: 1872.91 Hz (+1.07 %).
+- [M] m = -2 admitted to chi .387 (714.6 Hz), refused at .393 (723.9 Hz, real projection in the band); old end 704 Hz.
+  m = +2 admitted to chi .825 (1125.7 Hz), refused at .831 (1126.9 Hz); old end 1124.5 Hz. Both ends are the IL
+  inertial-band refusal, not the equilibrium. Last equilibrium chi .837 (1128.0 Hz, Omega / Omega_K 0.967); the
+  chi .840 shoot failed in `brent_core`.
+- [M] m = +2 Re crosses zero between 987.3 Hz (+3.34 Hz) and 1032.5 Hz (-138.87 Hz). Angular check n_mu 10 vs 8 at
+  six members: largest shift 0.070 Hz.
+- Manuscript (uncommitted there): `~/ptmp/Manuscript/TwoPotential/matlab/Dat/mpa1_sr_mb2_fmode.tsv` replaced,
+  `FmodeMpa1Mb2.m` row-count asserts 26/17/7 -> 40/25/11 and the 1-D-reference mass match relaxed from 1e-6
+  absolute to 1e-4 relative (new sphere M 1.763059 vs 1.763100 of the reference star), `plots/fmode_mpa1_mb2.pdf`
+  re-rendered. Caption text (`main.tex:580`, zero crossing "946 Hz and 1000 Hz") not edited.
+
 ## 2026-11-24: redo of the m = +-2 MPA1_SR f-mode figure (TwoPotential paper) dispatched; no data yet
 
 - Owner: "redo the m=+-2 MPA1 plot first". Existing figure `~/ptmp/Manuscript/TwoPotential/plots/fmode_mpa1_mb2.pdf`
