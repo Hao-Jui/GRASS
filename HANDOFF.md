@@ -1,5 +1,27 @@
 # Development handoff
 
+## 2026-11-24: m = 0 Im accuracy review; MPA1_SR sphere error split dispatched (IL, scratch)
+
+- Dispatched (Codex sol high, `GRASS.wt/il_m0`, brief `~/.celephais/briefs/brief_il_m0_mpa1_split_sol_20261124.md`,
+  no result yet): five IL m = 0 solves on the MPA1 Mb = 2 sphere (e_c 8.662279704628e14): MPA1_SR 1601 -> 801,
+  3201 -> 801, 1601 -> 401 at trials (8,2); 1601 -> 801 at (12,2); MPA1_SRq 1601 -> 801; plus a zero-run table of
+  Im against per-ray cut fraction along the archived spin sequence. Decides between background refinement, radial
+  trials, surface quadrature and m = 0-specific rows.
+- [M] Like-for-like on that sphere and grid (1601 -> 801): m = 0 IL F Im = +1.7528e-5 (exact 0,
+  `records/qnm/qnm_f_spin_mpa1.tsv` series 2, trials (8,2)); m = 2 f Im = 7.05238e-4 against OscillationTub 5.7611 /s,
+  gap <= 5e-8 (`records/qnm/fmode_mpa1_mb2_redo.tsv:13`). Same surface machinery, ~400x apart: surface treatment
+  alone is not established as the m = 0 cause.
+- Not to be re-proposed: (i) vacuum-only phase ramp as an accuracy fix: already run, SLy F -1.752e-4 -> -1.661e-4,
+  N1 F sign flip (`records/qnm/qnm_lorenz_spurious_im.md:59-68`); (ii) crust knot panels for MPA1_SR: the table is a
+  smooth spectral fit with one Gamma = 1.8 tail join already inside the product support
+  (`perturbation_grid_mod.f90:235-236`; table statistics from the owner's report, not re-measured here); (iii)
+  branch (b) singular subtraction as the MPA1-vs-N1 explanation: N1 (d^2) is rougher than MPA1 (d^2.25) at s*
+  (`records/qnm/il_surface_package_design.md:81`). Reopen (b) only on its registered trigger with a stated m = 0 bar.
+- [P] Specific to q = 1.25: the weak continuity projection samples the d^0.25 density response with the unsplit
+  global Gauss rule (`potential_qnm_mod.f90:1132-1135`); product points feed `surface_rows` only (`:690`).
+- QR (displacement) lacks the IL surface package (`displacement_qnm_mod.f90:247`, no `products`, no one-sided
+  stencil); not funded: its Im is constraint work to 0.1-0.7 %. Port only if the displacement closure is kept.
+
 ## 2026-11-24: displacement m = 0 root followed without an identity rule to the end of the MPA1 sequence
 
 - Owner: "drop the rule, just solve whatever you got until root can't be found". 11 rows added (chi .692-.837),
