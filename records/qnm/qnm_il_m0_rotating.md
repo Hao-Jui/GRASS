@@ -254,3 +254,56 @@ whose rotational change is only 1.1e-9, the four c_i span 1.103e-6 to 1.186e-6).
 nearly uniform +1.3e-9 to +2.0e-9, i.e. it moves the offset a, not the slope (mean c 1.147e-6 -> 1.120e-6).
 Consistent with Im(F) = a + c Omega_e^4, c = 1.1e-6 to 1.2e-6 on N1 up to Omega_e 0.38, with a background- and
 grid-dependent offset a of -2e-9 to -4e-9; not confirmed by the registered bar, and no independent reference.
+
+## Inside the band
+
+[M] **Hybrid / cluster.** The complex continuation reaches .93 on both grids. The relative Re change is 4.5053e−4 against 1e−5 and the Im change is 9.5150e−5 against 2.8970e−5. The minimum adjacent-spin overlap is 0.999027 and the .93 cross-grid overlap is 0.999556. Other radial candidates lie inside the registered frequency window on both grids. The tracked 801 Im is 2,222 times the isolated GW prediction of +4.3456e−8. The screen leaves the 27–56 h unified build on hold. [Cuts](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/rot/band/cuts.txt).
+
+[M] Uniform N1 at fixed central enthalpy, MDIV 41, eight rays, IL \(m=0\) (8,2). Each new 1601-node donor starts from the preceding ratio, beginning at .95. Receivers 401 and 801 share each donor. Seeds extrapolate Re in \(\Omega_e^2\) and carry the preceding Im. The scratch driver bypasses its real-projection refusal for these runs. The pencil uses the landed admission for finite nonreal \(s\). [Landed admission](/Users/horay/ptmp/GRASS.wt/il_m0/src/qnm/potential/potential_closure_mod.f90:207) and [scratch driver](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/tree/tests/qnm/test_potential_qnm.f90:337).
+
+[M] **T.** Harmonic block norms \(B_0/B_2/B_4\) are relative to the largest block. Overlaps use normalized complex trial coefficients. Wet counts give inside/total, native then quadrature, with \((u^t\operatorname{Re}\omega)^2<\kappa^2\) defining inside. The margin is the landed minimum over those two sets. The adjacent overlaps stayed above 0.99, so no intermediate ratios were needed. [Tracking data](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/rot/band/T.tsv).
+
+| Axis | Grid | Ωₑ | Re | Im | Reduced residual / last step | Blocks | Native nodes | Adjacent / cross-grid overlap | Wet inside/total (native, quad) | Landed margin |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| .945 | 401 | 0.400803889 | 0.6903017134 | +1.861651e-08 | 3.23e-16 / 7.34e-13 | 1/0.027256/0.00150953 | 0/0 | 0.99996419 / 1.00000000 | 0/1572, 0/3208 | 7.31824e-01 |
+| .945 | 801 | 0.400803889 | 0.6903020662 | +2.583252e-08 | 2.99e-16 / 6.48e-13 | 1/0.0272558/0.00150936 | 0/0 | 0.99996419 / 1.00000000 | 0/3151, 0/6408 | 7.31824e-01 |
+| .94 | 401 | 0.418298981 | 0.6870898398 | -5.276098e-07 | 3.16e-16 / 2.55e-12 | 1/0.0298749/0.00160193 | 0/0 | 0.99996725 / 0.99999915 | 12/1571, 89/3208 | 2.34620e-05 |
+| .94 | 801 | 0.418298981 | 0.6870897002 | -4.448861e-07 | 5.51e-16 / 4.40e-11 | 1/0.0298545/0.00169712 | 0/0 | 0.99996638 / 0.99999915 | 24/3145, 178/6408 | 1.97805e-05 |
+| .935 | 401 | 0.435028779 | 0.6840479319 | +2.222239e-06 | 2.35e-16 / 3.01e-12 | 1/0.032589/0.00317049 | 3/0 | 0.99978344 / 0.99996561 | 36/1568, 188/3208 | 4.32245e-05 |
+| .935 | 801 | 0.435028779 | 0.6839197553 | +1.272612e-04 | 4.75e-16 / 6.53e-13 | 1/0.0325573/0.00310939 | 1/0 | 0.99979776 / 0.99996561 | 71/3140, 375/6408 | 2.46966e-03 |
+| .93 | 401 | 0.451076545 | 0.6810956486 | +1.417921e-06 | 3.55e-16 / 5.61e-12 | 1/0.0358905/0.000856206 | 0/0 | 0.99927483 / 0.99955588 | 63/1567, 280/3208 | 1.77106e-05 |
+| .93 | 801 | 0.451076545 | 0.6807889300 | +9.656773e-05 | 2.61e-16 / 5.14e-12 | 1/0.035819/0.00238097 | 0/0 | 0.99902688 / 0.99955588 | 126/3137, 561/6408 | 1.20202e-03 |
+
+[M] **N.** All 18 seeds converged on 401, giving five distinct roots at relative complex deduplication tolerance \(10^{-8}\). Every one is \(l=0\)-dominant. All five repeats converged on 801, where N03 and N15 reached the same root. The registered window contains one other radial root on 401 and three on 801. [Neighbour seeds and roots](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/rot/band/N.tsv).
+
+| Case | Re | Im | Reduced residual | Blocks | Overlap with tracked F |
+|---|---:|---:|---:|---:|---:|
+| N01-401 | 0.6801945838 | -3.095487e-04 | 1.76e-16 | 1/0.0353536/0.00243058 | 0.99954235 |
+| N03-401 | 0.6810956486 | +1.417921e-06 | 1.87e-16 | 1/0.0358905/0.000856206 | 1.00000000 |
+| N04-401 | 0.6817879007 | +3.805623e-07 | 1.47e-16 | 1/0.0354056/0.00736627 | 0.99959616 |
+| N10-401 | 0.6801922842 | +3.078381e-04 | 2.71e-16 | 1/0.0353514/0.00242855 | 0.99955566 |
+| N15-401 | 0.6808891810 | +3.832361e-05 | 2.54e-16 | 1/0.0376376/0.00635833 | 0.99659984 |
+| N01-801 | 0.6802264407 | -1.276122e-04 | 2.04e-16 | 1/0.0353395/0.00238862 | 0.99857283 |
+| N03-801 | 0.6809761678 | +9.095933e-05 | 3.21e-16 | 1/0.0357576/0.00240967 | 0.99995837 |
+| N04-801 | 0.6817890409 | +7.243261e-09 | 1.90e-16 | 1/0.115626/0.0466411 | 0.84858128 |
+| N10-801 | 0.6802250283 | +1.259164e-04 | 3.82e-16 | 1/0.0353348/0.00239052 | 0.99998480 |
+
+[M] **S at .93, 401.** The three seeds per trial use the tracked pole and Re offsets of ±1e−4 relative with +1e−6 added to Im. The table gives the centred-seed pole, the three-seed Im spread \(R\), and the absolute Im change relative to the tracked (8,2) width. All nine solves converged. [Sensitivity data](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/rot/band/S.tsv).
+
+| Trials | Re | Im | Reduced residual | \(R\) | Relative Im change |
+|---|---:|---:|---:|---:|---:|
+| (8,2) | 0.6810956486 | +1.417920868e−6 | 2.77e−16 | 1.405e−14 | 2.24e−7% |
+| (8,3) | 0.6810386293 | +9.857330939e−7 | 2.29e−16 | 4.115e−14 | 30.48% |
+| (10,2) | 0.6807513530 | +7.729397821e−5 | 2.19e−16 | 6.189e−13 | 5,351% |
+
+[M] The 46 watched jobs used 682.41 s wall and 674.30 s CPU, including one pre-solve dispatch retry. Peak RSS was 1.793 GiB and swapouts were unchanged within each job. All 40 receiver imports round-tripped byte for byte. HEAD 1bfb72201f94c56b5c2777de4ce02c3ada50f004. The scratch driver adds no Fortran procedures. [Setup and reuse searches](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/rot/band/setup.txt) and [scratch patch](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/scratch.patch).
+
+[P] These are necessary-only checks, without an independent rotating damping reference. Continuum isolation and attribution of the width remain open.
+[P] Dispatcher reading (2026-11-23): raw F `IL_POLE` lines of `rot/band/{945,94,935,93}-801.log`, `93-401.log` equal
+the table. Registered class stands: hybrid / cluster. Just outside the band (.945, no wet point inside) the 801
+width +2.583e-8 equals the earlier fit's prediction -4.03e-9 + 1.147e-6 Omega_e^4 = +2.557e-8 to 1 %. With the
+first wet points inside the band (.94, 24 of 3145 nodes) Im becomes -4.4e-7, then +1.3e-4 (.935) and +9.7e-5 (.93)
+at 801 against +2.2e-6 and +1.4e-6 at 401; neighbours at .93 have Im from -3.1e-4 to +3.1e-4 with overlap
+> 0.996 with the tracked root; (10,2) changes Im 54-fold. Root-solve spread is 1e-14 to 6e-13, so this is the
+discretisation, not the solver. By the Schur identity of `qnm_m0_unified_design.md` the velocity-unknown form
+has these same complex poles at the same mesh. Not shown: that no isolated F exists in the continuum problem.

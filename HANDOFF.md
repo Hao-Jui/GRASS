@@ -1,5 +1,23 @@
 # Development handoff
 
+## 2026-11-23: no grid-stable F pole inside the inertial band (IL, axis .93): hybrid / cluster; unified build stays on hold
+
+- Record `records/qnm/qnm_il_m0_rotating.md` ("Inside the band"), evidence tarball replaced (373783 B, md5 6022ae402853324c38ba89eb70c9189d).
+  Raw `IL_POLE` lines checked.
+- [M] N1, 1601 backgrounds, IL m = 0 (8,2), landed admission, F tracked .95 -> .93 (adjacent overlaps >= 0.9990).
+  F Im at 401 / 801: .945 (Omega_e 0.4008, no wet point in band) +1.86e-8 / +2.58e-8; .94 (first points in band)
+  -5.3e-7 / -4.4e-7; .935 +2.2e-6 / +1.27e-4; .93 (Omega_e 0.4511) +1.42e-6 / +9.66e-5. Re change 401 -> 801 at .93:
+  4.5e-4 relative (bar 1e-5).
+- [M] Neighbours at .93: five roots on 401, all l = 0 dominant, overlap with tracked F >= 0.9966, Im -3.1e-4 to
+  +3.1e-4. Trials: (8,3) changes Im by 30 %, (10,2) by a factor 54. Seed spread <= 6e-13.
+- Registered class: hybrid / cluster. Tracked 801 Im is 2222x the GW-only prediction.
+- [M] Third out-of-sample hit of the Omega^4 fit just outside the band: .945 at 801 measured +2.583e-8, predicted
+  +2.557e-8.
+- Consequence [P]: the velocity-unknown (un-divided) closure has the same complex poles at the same mesh
+  (`records/qnm/qnm_m0_unified_design.md`), so it would return this cluster too. The obstacle inside the band is the
+  fluid problem and its discretisation, not the IL division. Unified build (27-56 h) not started (astra's own
+  stop condition). Not shown: absence of an isolated F in the continuum problem.
+
 ## 2026-11-23: in-band F test dispatched (owner: "Fund 0.93 test"; no data yet)
 
 - Sol lane, brief Continuation 7. N1, IL m = 0 with the LANDED admission (complex s admitted; scratch
