@@ -1,5 +1,23 @@
 # Development handoff
 
+## 2026-11-24: paper figure data, F frequency against spin (N1 done and plotted; MPA1_SR Mb = 2 Msun running)
+
+- Owner asked for a paper plot of F frequency vs Omega from both m = 0 closures; model then changed to MPA1_SR at
+  fixed Mb = 2 Msun via the two-parameter shoot (FIX1 Mb_goal, FIX2 chi_goal; sphere by the one-parameter shoot);
+  N1 plotted first on request. MPA1 run: brief Continuation 9, sol lane, in progress.
+- N1 table `records/qnm/qnm_f_spin_n1.tsv`, logs `records/qnm/qnm_f_spin_n1_evidence.tar.zst` (15870 B, md5 96af8d0e671176246d1eb0c086952e01).
+  e_c 2e15, MDIV 41, 1601 backgrounds read at 801 x 8, same background for both closures. Raw root lines of the
+  sphere and .880 members checked.
+- [M] Displacement (5,3) follows the nodeless F from the sphere (942.893 Hz) to r_p/r_e .880 (Omega / 2 pi
+  760.4 Hz, F 844.439 Hz, 857 wet nodes inside the band, adjacent overlap >= 0.9989); at .860 the candidate has 3
+  ray nodes and is rejected. IL (8,2) ends at .945 (521.1 Hz, F 897.516 Hz). Largest relative Re difference on
+  the eight common spins 3.2e-6.
+- [M] Displacement Im on these accurate backgrounds: -2.6e-7 (sphere), then between -1.6e-7 and +1.3e-7 with no
+  trend in spin; IL Im rises monotonically from -3.0e-9 to +2.6e-8.
+- Figure files (manuscript, uncommitted there): `~/ptmp/Manuscript/GRASS/matlab/QuasiRadialSpinN1.m`,
+  `matlab/Dat/quasiradial_f_spin_n1.tsv`, `plots/quasiradial_f_spin_n1.pdf` (MATLAB, prettyplot from
+  `~/ptmp/prettyplot.m` because `~/Documents/MATLAB` is not readable from this session). `main.tex` untouched.
+
 ## 2026-11-23: owner set the in-band F question aside; asks to adopt the IL fluid closure inside the existing m = 0 solver
 
 - Owner: "Let's set this approach aside for now. Can we instead adopt this fluid closure in the existing m = 0
