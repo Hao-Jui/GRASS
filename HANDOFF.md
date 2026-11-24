@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-23: unified m = 0 closure design (astra): go for a preproduction test only; un-dividing does not change any complex pole
+
+- Record `records/qnm/qnm_m0_unified_design.md`, checks `wolfram/egal_m0_unified.wl` (three PASS, dispatcher run).
+  Astra session `01a20b91-f76c-7bb2-82fe-2a61bd709b0e`. Design only; no production change.
+- [P] Formulation: keep three rest-frame velocity components per fluid response with A v = i W_perp as a local
+  row (A = s I + rotation terms, linear in s). Schur complement B + i C A^-1 G is the landed IL matrix wherever A
+  is invertible, including nonreal s whose real part is inside the band. Consequence: at fixed mesh the mixed form
+  has THE SAME complex poles and the same Im as IL; it adds access at real band frequencies, nullspaces and
+  possibly conditioning, not accuracy.
+- [P] Product (surface) points feed two receiving rows with different jets: each needs its own velocity triple.
+- [P] Band: 3N local factors (0, +-kappa / u^t per response); coupled count needs a contour count of the full
+  determinant; local poles alone do not give the coupled spectrum.
+- [H] Inside the band the pole-read width is not guaranteed to be GW damping (phase mixing into inertial
+  solutions); no finite computation can prove absence of an isolated F.
+- [M, cited] Resolution: at axis .95 the 801 -> 1601 shift of Im (2.0e-9) already exceeds 10 % of 1e-8 Re.
+- Cheapest stellar test (2-5 h, no new closure): pass complex F seeds straight to the existing IL pencil at axis
+  .93 on the archived donor (the scratch driver refused on the real projection, stricter than the landed
+  admission), 401 then 801; shows whether a grid-stable F pole exists in the band.
+- Build if it survives: mixed rows 8-16 h, bordered factorisation + contour counts 12-24 h, candidate checks
+  4-10 h; three new production bodies (`assemble_mixed_potential_rows`, `factor_mixed_border`,
+  `count_qnm_contour_roots`); would replace both m = 0 production dispatches (Dirac on the sphere, displacement
+  when rotating). Total 27-56 h, all checks necessary-only.
+
 ## 2026-11-23: owner reopened "fluid velocity as a grid unknown" for the unified m = 0 closure; astra design dispatched
 
 - Owner: "Reopen, spawn astra". Scope of the reopening: velocity as a local point unknown with the momentum
