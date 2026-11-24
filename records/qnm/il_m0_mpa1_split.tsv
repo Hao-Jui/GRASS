@@ -1,0 +1,23 @@
+# 2026-11-24 America/Chicago. GRASS HEAD 1bfb72201f94c56b5c2777de4ce02c3ada50f004. Scratch IL m=0 direct root; no tracked changes.
+# Archived executable SHA256 d673e9465760c3a6df54b62833db650e9156a3a465adfde41e3906193a4a8a46; scratch patch SHA256 6a26eaee4670915f892cdafafd3f92b0db89ff42b32bcb02eaf75c16931ce141.
+# GR sphere at axis 1; MDIV=41, eight perturbation rays; donor jets injected by stride (SDIV-1)/(receiver_sdiv-1).
+# Direct seed 2.438481006096098 + 1.752816616882786e-05 i; step tolerance 1e-10; reduced residual bar 1e-8.
+# Production equilibrium tolerance 1e-7; Mb shoot fractional tolerance 1e-5. R2 fixed e_c; R5 re-shot at Mb target 2.
+# e_c_gcm3 R1/R3/R4 8.66227970462840250e14; R2 fixed input same, central cell 8.66227970462727125e14; R5 8.56670016308527000e14.
+# R2 equilibrium dif=1.21011706403783179e-09. Mb=2.00002549486888404 Msun (report-only for fixed e_c).
+# R5 M=1.74224923630238981 Msun, R=1.20199632671894872e+01 km, Mb=1.99999968729825572 Msun, dif=2.08192427902028867e-08.
+# EOS MPA1_SR.dat MD5 3f4045ae10275f3d3e6e3c17954d6672 SHA256 5f850d4a4f1f1de0530798629e0f9259fb177919acf1c90bbab1408d91e54e92.
+# EOS MPA1_SRq.dat MD5 a87d83b3b4a1fedbfa50861694f204f5 SHA256 90aa460475a04d8f86186151108b56c26a9bc2d45b700717245e9910d7a0f0a1.
+# Loaded tail Gamma SR=1.79999986365469788, SRq=1.33333345751944443.
+# Donor R1/R3/R4 restart SHA256 8d2334cb1f435a70de240134798489592ff2dd275fff9c3afd35e96408903e7f; donor.txt SHA256 cbff7c2ccb76ed623263bfab9ae58bdf1a202e03916fc95bb4c2a6098cd73d2e.
+# Donor R2 restart SHA256 a8b0dfeb0bbc67343197d9554867f46e431254d0a5bf198eccdbd72537a4d5e0; donor.txt SHA256 178868f650ce3eb9bb7d7d7a74d8d957a1a76c09f71645c98a81b715f5242a36.
+# Donor R5 restart SHA256 3c8e6d283b57b49adc48a8e6b4dcb4031b932994d9005b44a6ecc498282d5866; donor.txt SHA256 88ee4e8d33452f88eafcebd62a24a37b09875ec9cba950278a59f9e50382310f.
+# R1 known-answer signed gaps Re=-0.5607e-12 Im=0.8679661e-13, bar=1e-10 absolute per component.
+# nodes_per_ray counts native xi^r sign changes in the two sampled rays (largest mu, smallest mu).
+# peak_GiB is max(process max RSS, sampled process-tree RSS); all logs record unchanged swapout counters.
+label	eos	donor_sdiv	receiver_sdiv	trials	Re_omega_code	Im_omega_code	reduced_residual	nodes_per_ray	l0_dominated	lorenz_ratio	rcond	wall_s	peak_GiB
+R1	MPA1_SR	1601	801	(8,2)	2.4384810060955373E+00	1.7528166255624470E-05	3.1803178580534498E-15	0,0	1	6.809E-04	7.300E-08	11.886	1.800430
+R2	MPA1_SR	3201	801	(8,2)	2.4384704684927194E+00	1.5437244322680954E-05	1.3044182280997767E-14	0,0	1	7.049E-05	7.300E-08	16.523	1.673553
+R3	MPA1_SR	1601	401	(8,2)	2.4384841335080454E+00	1.8134752085859108E-05	1.3444180918094799E-14	0,0	1	1.407E-04	2.741E-07	6.922	0.914856
+R4	MPA1_SR	1601	801	(12,2)	2.4384809510360430E+00	1.7526878194098816E-05	6.5149249250705081E-15	0,0	1	6.826E-04	7.300E-08	14.524	1.946777
+R5	MPA1_SRq	1601	801	(8,2)	2.4542939309782676E+00	-1.4003175929666605E-06	2.9635285659625682E-15	0,0	1	6.684E-04	7.492E-08	19.768	1.795273

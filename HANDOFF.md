@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-24: MPA1_SR sphere, m = 0 IL spurious Im: tied to the Gamma = 1.8 tail, not to grid, donor or trials
+
+- Lane (Codex sol high, `GRASS.wt/il_m0` at 1bfb722, scratch, no code change): tables
+  `records/qnm/il_m0_mpa1_split.tsv`, `records/qnm/il_m0_mpa1_cut_fraction.tsv`; logs and donors (186 MB, incl. the
+  3201 donor) in the worktree `build-test/il_m0/split_mpa1/`, untracked.
+- [M] Im omega (code), IL m = 0 F, Mb = 2 sphere, MDIV 41, eight rays; exact value 0:
+  R1 SR 1601 -> 801 (8,2) +1.75282e-5 (archived pole reproduced to 9e-14);
+  R2 SR 3201 -> 801 (8,2) +1.54372e-5 (donor doubling: -2.09e-6, 12 %);
+  R3 SR 1601 -> 401 (8,2) +1.81348e-5 (receiver halving: +6.07e-7, 3.5 %);
+  R4 SR 1601 -> 801 (12,2) +1.75269e-5 (trials: -1.3e-9);
+  R5 SRq 1601 -> 801 (8,2) -1.40032e-6 (other tail, Gamma 4/3; re-shot star, e_c 8.5667e14, Re +0.65 %).
+- Reading (dispatcher): not trial-led; receiver 401 -> 801 gives apparent order 0.05, i.e. no convergence over that
+  pair; one donor doubling removes 12 % (two points, no order: a background share above ~16 % needs order < 2).
+  Swapping only the low-density continuation removes 92 % of |Im| and flips its sign. Not established: which term.
+  SRq itself stays at 1.4e-6, ~360x the N1 value 3.9e-9.
+- [M] Spin jitter: below 500 Hz both slope reversals of Im(chi) sit next to a last-fluid index change, but 4 of the
+  6 steps have one, so the count does not discriminate. Im falls 1.75e-5 -> 1.03e-5 over chi 0 -> .05 with no index
+  change on any ray. On the sphere the surface sits on a node at every odd SDIV (cut fraction 0.999997).
+- Resources: solves 7-20 s, peak 1.95 GiB ((12,2) at 801); 3201 x 41 donor 0.09 GiB; zero swapouts.
+- Not run / reopening: (i) which m = 0 term carries the tail-specific part: needs a variant (split of the weak
+  continuity rule at the join with an endpoint rule on the tail, `potential_qnm_mod.f90:1132-1189`) or a tail
+  sweep at fixed star; (ii) a third donor level for an order; neither funded yet.
+
 ## 2026-11-24: m = 0 Im accuracy review; MPA1_SR sphere error split dispatched (IL, scratch)
 
 - Dispatched (Codex sol high, `GRASS.wt/il_m0`, brief `~/.celephais/briefs/brief_il_m0_mpa1_split_sol_20261124.md`,
