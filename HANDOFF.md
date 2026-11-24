@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-24: IL one-sided metric stencils removed and merged
+
+- Lane commit 2291b3f cherry-picked onto dev (`src`, `tests` equal to the lane tree). `prepare_one_sided_stencils`, its
+  four setup fields and both user branches in `potential_qnm_mod.f90` are deleted; no option. [M] identity against
+  the call-skipped build: N1 201 and MPA1_SR 401 m = 2 roots equal (relative gap 0 in Re and Im). Dirac,
+  displacement and static tide value lines byte-equal to 8b24dc8 (24 lines).
+- Pins moved (survey archived roots, both namelists, tolerance 1e-8 kept): f Re 1.6617641791 -> 1.6617669317;
+  l = 4 f Im 1.0849e-7 -> 1.0692e-7 (converged 9.0e-8); root 3 Re +8.6e-6; l = 4 p1 Im 4.536e-7 -> 3.808e-7
+  (converged 3.65e-7).
+- Not rerun after removal: node-crossing jump and damping-error ladder (lane values for the call-skipped variant
+  apply by the identity: MPA1 401 dRe +4.2e-9, damping error -0.0640 %); full suite; optimised build.
+- Worktree `GRASS.wt/il_onesided` deleted.
+
 ## 2026-11-24: owner ruling, IL one-sided metric stencils removed; sol lane dispatched
 
 - Owner: "remove the one-sided stencils, go". Codex sol high, `GRASS.wt/il_onesided` detached at 8b24dc8, brief
