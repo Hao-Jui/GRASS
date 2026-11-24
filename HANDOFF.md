@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-23: owner ruling: IL's small Im comes from enforcing the momentum equation directly; question is how to keep that without the elimination's window
+
+- Owner rejected the sphere swap test as not meaningful and takes pointwise momentum enforcement as the working
+  cause (untested as a cause; adopted as premise).
+- Dispatcher analysis from code (no run): the IL weak continuity row uses the flux H Q W undifferentiated
+  (`src/qnm/potential/potential_qnm_mod.f90:1178-1181`), so the velocity is needed only as point values, never its
+  derivative. The momentum equation A(s) du = i W, A = Q^-1 linear in s, can therefore be kept as a local
+  algebraic row per fluid point with du (or only its two inertial components, from the coded partial fractions,
+  `potential_closure_mod.f90:31-36,110-124`) as a local unknown: same pointwise enforcement, no division.
+- Costs known in advance: (i) this is "fluid velocity as a grid unknown", closed by the owner 2026-11-20
+  (`HANDOFF.md` entry of that date; `records/qnm/il_algorithm_research_2.md:100`) and reopenable only by the owner;
+  (ii) that record's note stands: clearing denominators adds one real root per fluid point at s = +-kappa(x),
+  filling the band; F must be separated from them by eigenvector; (iii) whether a convergent F pole exists inside
+  the band is open for every closure (`records/qnm/m0_rotating_qnm.md:206`).
+
 ## 2026-11-23: owner requirement: one m = 0 solver for the whole rotation sequence; no IL frequency window, no slow-rotation-only solver
 
 - Owner: keep the IL closure's small spurious Im without inheriting its inaccessible frequency window; no separate
