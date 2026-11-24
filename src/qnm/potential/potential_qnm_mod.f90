@@ -67,13 +67,11 @@ module potential_qnm_mod
     complex(wp), allocatable :: matter_terms(:,:,:,:,:,:), rhs_terms(:,:,:,:,:), weak_terms(:,:,:,:,:)
     ! Surface package (records/qnm/il_surface_package_design.md): support nodes per ray, the deconvolution kernel,
     ! product points (ray, cell, position, weights w(endpoint, kind), background jets, p/(e+p), trial jets, unphased
-    ! density factor) and the one-sided projection stencils of the quadrature nodes next to the surface.
-    integer, allocatable :: surface_first(:), surface_last(:), point_ray(:), point_cell(:), one_sided_first(:,:)
+    ! density factor).
+    integer, allocatable :: surface_first(:), surface_last(:), point_ray(:), point_cell(:)
     real(wp) :: surface_kernel(-4:4) = 0._wp
     real(wp), allocatable :: point_x(:), point_w(:,:,:), point_q(:,:,:), point_ratio(:), point_trials(:,:,:)
     complex(wp), allocatable :: point_density(:,:,:)
-    logical, allocatable :: one_sided(:,:)
-    real(wp), allocatable :: one_sided_weights(:,:,:), one_sided_slopes(:,:,:)
     ! With coefficient_form: pole form of the product points as at grid nodes (point_admission = [u^t, kappa^2]).
     real(wp), allocatable :: point_poles(:,:), point_admission(:,:)
     complex(wp), allocatable :: point_matter(:,:,:,:,:), point_rhs(:,:,:,:)
@@ -716,7 +714,6 @@ contains
     end associate
     call prepare_surface_points(setup, products, j_max, k_max, status)
     if (status /= NEUTRAL_OK) return
-    call prepare_one_sided_stencils(setup)
     do k = 1, setup%nt
       do b = 1, setup%nt
         setup%gram(b,k) = sum(setup%volume*setup%quad_trials(1,:,:,b)*setup%quad_trials(1,:,:,k))
@@ -785,36 +782,6 @@ contains
     if (.not. all(ieee_is_finite(setup%point_q)) .or. .not. all(ieee_is_finite(setup%point_trials))) return
     status = NEUTRAL_OK
   end subroutine prepare_surface_points
-
-  ! Quadrature nodes whose nearest grid node n is within 5 of the last fluid node c: value and theta jet from the
-  ! interpolant on s(1:c), radial derivative from its slope on node values (no grid value or FD jet in vacuum).
-  subroutine prepare_one_sided_stencils(setup)
-    type(potential_qnm_setup), intent(inout) :: setup
-    integer :: i, j, last_fluid, nearest
-
-    associate(grid => setup%grid)
-      allocate(setup%one_sided(grid%n_s,grid%n_mu), setup%one_sided_first(grid%n_s,grid%n_mu), &
-        setup%one_sided_weights(2*n_order+3,grid%n_s,grid%n_mu), setup%one_sided_slopes(2*n_order+3,grid%n_s,grid%n_mu))
-      setup%one_sided = .false.; setup%one_sided_first = 1
-      setup%one_sided_weights = 0._wp; setup%one_sided_slopes = 0._wp
-      do j = 1, grid%n_mu
-        last_fluid = 0
-        do i = 1, grid%n_s
-          if (setup%fluid(i,j)) last_fluid = i
-        end do
-        if (last_fluid < 2*n_order+1) cycle
-        do i = 1, grid%n_s
-          if (.not. setup%quad_fluid(i,j)) cycle
-          nearest = minloc(abs(grid%s-setup%x(i,j)), dim=1)
-          if (nearest < last_fluid-5) cycle
-          setup%one_sided(i,j) = .true.
-          call interp_stencil(grid%s(1:last_fluid), setup%x(i,j), setup%one_sided_first(i,j), &
-            setup%one_sided_weights(:,i,j), derivative_weights=setup%one_sided_slopes(:,i,j))
-          setup%one_sided_slopes(:,i,j) = setup%one_sided_slopes(:,i,j)*(1._wp-setup%x(i,j))**2/grid%r_e
-        end do
-      end do
-    end associate
-  end subroutine prepare_one_sided_stencils
 
   ! mu(omega) is the smallest-modulus eigenvalue of (S(omega), G) at lambda = i omega.
   ! Route                              Evaluation
@@ -1072,8 +1039,7 @@ contains
       complex(wp) :: force(4), velocity(4), density, pressure, stress(4,4), flux(4), source(2)
       complex(wp) :: jets(6,10), gradient(4,4,4), rows(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4)
       complex(wp) :: chi, u_point(6,10), v_jets(3), term
-      integer :: n_columns, i, j, k, t, jj, b, first, last
-      logical :: one_sided
+      integer :: n_columns, i, j, k, t, jj, b
 
       n_columns = size(metric_columns,2)
       status = NEUTRAL_OK
@@ -1106,17 +1072,7 @@ contains
           do jj = 1, n_columns
             jets = 0._wp; gradient = 0._wp
             if (.not. drop_metric) then
-              one_sided = .false.
-              if (allocated(setup%one_sided)) one_sided = setup%one_sided(i,j)
               do k = 1, 10
-                if (one_sided) then
-                  first = setup%one_sided_first(i,j)
-                  last = min(n_s, first+size(setup%one_sided_weights,1)-1)
-                  u_point(1,k) = sum(setup%one_sided_weights(1:last-first+1,i,j)*u_jets(1,first:last,j,k,jj))
-                  u_point(2,k) = sum(setup%one_sided_slopes(1:last-first+1,i,j)*u_jets(1,first:last,j,k,jj))
-                  u_point(3,k) = sum(setup%one_sided_weights(1:last-first+1,i,j)*u_jets(3,first:last,j,k,jj))
-                  cycle
-                end if
                 do t = 1, 3
                   call interpolate_complex(u_jets(t,:,j,k,jj), setup%x(i,j), u_point(t,k))
                 end do
@@ -1696,9 +1652,9 @@ contains
     complex(wp) :: f(3), chi, maps(3,33)
     complex(wp) :: df(3), dmaps(3,33), dnode(600), transform(6,6)
     complex(wp) :: d2f(3), d2maps(3,33)
-    real(wp) :: residual, local_rcond, phase, centre_slope, stencil(2*n_order+3,3)
-    integer :: n_s, n_mu, nt, n, np, i, j, k, t, jj, first, last, row, band, factorizations, map_first, jet_of(3)
-    logical :: with_derivative, with_second, with_metric, one_sided
+    real(wp) :: residual, local_rcond, phase, centre_slope
+    integer :: n_s, n_mu, nt, n, np, i, j, k, t, jj, first, last, row, band, factorizations, map_first
+    logical :: with_derivative, with_second, with_metric
     logical :: mixed_nodes(setup%grid%n_s,setup%grid%n_mu)
 
     status = NEUTRAL_BAD_INPUT
@@ -1874,30 +1830,16 @@ contains
         if (with_derivative) doutputs = matmul(dmaps(:,31:33), setup%quad_trials(:,i,j,:))
         if (with_second) d2outputs = matmul(d2maps(:,31:33), setup%quad_trials(:,i,j,:))
         if (with_metric) then
-          ! One-sided nodes: value and theta jet by the fluid-side interpolant, d_r by its slope on the values.
-          one_sided = .false.
-          if (allocated(setup%one_sided)) one_sided = setup%one_sided(i,j)
-          if (one_sided) then
-            first = setup%one_sided_first(i,j)
-            stencil(:,1) = setup%one_sided_weights(:,i,j); stencil(:,2) = setup%one_sided_slopes(:,i,j)
-            stencil(:,3) = setup%one_sided_weights(:,i,j)
-            jet_of = [1, 1, 3]
-          else
-            first = setup%stencil_first(i,j)
-            do t = 1, 3
-              stencil(:,t) = setup%stencil_weights(:,i,j)
-            end do
-            jet_of = [1, 2, 3]
-          end if
-          last = min(n_s, first+size(stencil,1)-1)
+          first = setup%stencil_first(i,j)
+          last = min(n_s, first+size(setup%stencil_weights,1)-1)
           do jj = 1, nt
             do t = 1, 3
               do k = 1, 10
-                y((t-1)*10+k,jj) = sum(stencil(1:last-first+1,t)*u_jets(jet_of(t),first:last,j,k,jj))
+                y((t-1)*10+k,jj) = sum(setup%stencil_weights(1:last-first+1,i,j)*u_jets(t,first:last,j,k,jj))
                 if (with_derivative) &
-                  dy((t-1)*10+k,jj) = sum(stencil(1:last-first+1,t)*du_jets(jet_of(t),first:last,j,k,jj))
+                  dy((t-1)*10+k,jj) = sum(setup%stencil_weights(1:last-first+1,i,j)*du_jets(t,first:last,j,k,jj))
                 if (with_second) &
-                  d2y((t-1)*10+k,jj) = sum(stencil(1:last-first+1,t)*d2u_jets(jet_of(t),first:last,j,k,jj))
+                  d2y((t-1)*10+k,jj) = sum(setup%stencil_weights(1:last-first+1,i,j)*d2u_jets(t,first:last,j,k,jj))
               end do
             end do
           end do

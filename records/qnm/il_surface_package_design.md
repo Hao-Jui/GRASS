@@ -72,6 +72,10 @@ static tide).
 
 ## (c) one-sided jets at Gauss nodes
 
+The stencils were removed on 2026-11-24 because their node-mask dependence caused the remaining IL pole jump after
+surface-row unification (MPA1 401, m = 2, at 1e-7 cells: dRe went from -6.6e-6 to +4.2e-9, while the damping-time
+error moved from -0.0619% to -0.0640%).
+
 Quadrature node (i, j) with nearest grid node n >= c_j - 5 (its value window or the FD stencils behind its jets reach a
 vacuum node): value and d_θ by `interp_stencil` on s(1:c_j); d_r by the derivative of that interpolant on node values
 (optional output of `interp_stencil` through `interp_dual` on unit columns, existing callers bitwise) times (1-x)^2/r_e.
@@ -119,6 +123,8 @@ needed), `interp` (kernel), `interp_stencil` + `interp_dual` (`toolkit_mod.f90:2
 the per-λ combinations `surface_rows` (pointwise) and `surface_rows_form` (pole form, dλ, dλ²), and `source_node` /
 `node_point` (the former `grid_node` body, shared by grid nodes and product points); no existing body forms
 product-weighted corrected rows (nearest: `potential_qnm_mod.f90:539-557`).
+`prepare_one_sided_stencils` was removed on 2026-11-24 because its node-mask-dependent stencil end made the IL pole
+jump when the surface crossed a node, with little change in damping-time error.
 
 ## D1 plan and bars
 
