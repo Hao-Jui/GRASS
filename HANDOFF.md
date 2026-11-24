@@ -1,5 +1,36 @@
 # Development handoff
 
+## 2026-11-24: surface-moment unification built, NOT merged: one row fails (node-crossing discontinuity, Gamma = 2 tail)
+
+- Lane (Opus) finished all steps in `GRASS.wt/surface_unify`, detached, five commits 62b9b78, b00d010, 55807be,
+  a4601e0, 4efd3f6 on base 64f013d (11 files, +1270 / -633; no blob > 1 MB). Evidence `build-test/surface_unify/`
+  (`gate1.txt` .. `gate3.txt`, logs; untracked, 345 MB). Dispatcher read the raw `PAPER_ROOT` lines of gate 2 and
+  the test diff; the rest is the lane's report.
+- One shared body in `perturbation_grid_mod` (`surface_product_points`, `surface_moment_rows`, `add_surface_matter`)
+  serves IL (both routes), displacement QNM, Dirac, neutral m >= 2 and static tide; blended moments, `smoothstep`,
+  `prepare_stationary_density_response`, the `moment` output of `surface_power_moments` deleted;
+  `surface_density_moments` renamed `surface_product_quadrature`. Kept against the ruling, with reason: the dry-node
+  branch of `stationary_response` (now the neutral product points' density stress).
+- [M] Displacement m = 0 F, sphere, 1601 -> 801, trials (5,3), Im omega code (exact 0), base -> new:
+  MPA1_SR -4.51986e-4 -> -1.54144e-5 (29x; IL +1.7528e-5); MPA1_SRq +7.10818e-4 -> -1.46992e-6 (484x; IL -1.4003e-6);
+  N1 -2.7378e-7 -> +2.378e-8. Re moves to within 1.5e-4 (SR) and 5e-5 (SRq) of IL. The falsifier (|Im| > 1e-4 on
+  MPA1_SR) did not fire. Consequence: on spheres the displacement closure now sits at the IL level without IL's
+  frequency window; the "closure-specific" share in the 2026-11-22/23 entries was mostly the blended moments.
+  Rotating sequence not rerun (lane: quasi-radial block H15 Im -2.0e-2 -> 8.6e-4 Hz).
+- [M] k2 against the TOV reference at 201/401/801, MDIV 41: base +6.63e-4 / +1.63e-4 / +4.01e-5, new -1.06e-4 /
+  -2.41e-5 / -5.90e-6. Neutral-point T/|W| against the driver benchmarks moves by <= 1.9e-5 (tolerance 1.5e-2);
+  Newtonian case marginally farther, relativistic marginally closer.
+- [M] IL identity: byte-identical at -O0, not at -O3; largest gap 6.0e-14 relative (bar 1e-13): accepted.
+- Pins moved: static-tide refined k2 0.073901191399 -> 0.073887400379; Dirac F, H1, growth by -2.1e-9, -9.4e-9,
+  -1.3e-7 relative. Coefficient form at 801: 37.9 -> 38.5 s, 3.09 -> 3.18 GB.
+- OPEN, blocks the merge: `test_dirac_qnm_loose` drift 8.96e-8 -> 1.95e-6 (bar 1e-6, not changed). Lane's probe:
+  strict background puts the surface 5e-10 cells past node 201, loose 1.2e-8 before it; for a Gamma = 2 tail the
+  density response is finite at the surface, so the nodal sample used in the kernel subtraction jumps when the
+  surface crosses a node. The blended moments were continuous there. On a sphere with odd SDIV the surface sits on
+  a node, so this is the standing case for N1-type spheres. Not checked: IL (same rows since the package landed),
+  size for non-polytropic tails (response -> 0 at the surface for Gamma < 2), relation to the spin jitter.
+  Owner's ruling pending: widen the bar, or make the rows continuous across a node before merging.
+
 ## 2026-11-24: surface-moment unification lane dispatched (owner: "do 1--4 to delete blended path and its tests")
 
 - Opus lane, worktree `GRASS.wt/surface_unify` detached at 64f013d, brief
