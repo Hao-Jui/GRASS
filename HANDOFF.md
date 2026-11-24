@@ -1,5 +1,40 @@
 # Development handoff
 
+## 2026-11-24: surface-moment unification merged (8c2bc3c, local): one body, rows continuous across a node
+
+- Landed as one squash of lane commits 62b9b78..de08b4b (`GRASS.wt/surface_unify`; `src` and `tests` of dev equal
+  de08b4b, checked by empty diff; the gate rows were run in the lane, not rerun on dev). Blended hat moments and their
+  tests are gone; displacement, Dirac, neutral m >= 2, static tide and both IL routes call `surface_moment_rows`
+  (`perturbation_grid_mod.f90`). Rows: D_i = Sum_{d=-4..4} m(d) <f>_{i+d}; `product_kernel` solves the 9x9 hat-moment
+  system (no literals; 8.2e-15 from the exact rationals, degree-10 residual 2400/11). Rows run from 7 nodes above the
+  tail join to 5 past the cut cell; a tail join within 12 nodes of the centre is refused (tested).
+- [M] Continuity, wet node really crossed (dry minus wet at 1e-3 / 1e-5 / 1e-7 cells): Dirac N1 401 dF +3.9e-8 /
+  +4.0e-10 / +1.2e-11 (was 1.35e-6 flat); displacement N1 1601 -> 801 dRe -3.1e-6 / -3.1e-8 / -3.2e-10, dIm +5.7e-7 /
+  +5.7e-9 / +5.7e-11. `test_dirac_qnm_loose` drift 8.96e-8 (bar 1e-6 unchanged; 1.95e-6 with the nodal-sample rows).
+- [M] m = 0 displacement Im omega, sphere, 1601 -> 801 (exact 0; dev before the lane / nodal-sample rows / merged):
+  MPA1_SR -4.520e-4 / -1.541e-5 / -1.524e-5; MPA1_SRq +7.108e-4 / -1.470e-6 / -1.454e-6; N1 -2.74e-7 / +2.38e-8 /
+  +2.10e-8. Coefficient form agrees to 1e-15. Merged MPA1_SR root 2.43863149704753 - 1.52395957837e-5 i.
+- [M] k2 error vs TOV, 201/401/801: -8.46e-5 / -2.14e-5 / -5.57e-6 (nodal-sample rows -1.062e-4 / -2.406e-5 /
+  -5.90e-6; dev before the lane +4.01e-5 at 801). Neutral-axis shift <= 2.7e-7.
+- [M] IL m = 2 damping-time error (%), frozen 1601 donor, dev before -> merged: MPA1 201 -.2589 -> -.2649, 401 -.0602
+  -> -.0619, 801 -.01238 -> -.01249; SLy -.0689 -> -.0767, +.0092 -> +.0094, +.00397 -> +.00394; N1 -.0728 -> -.0781,
+  -.0199 -> -.0205, -.00464 -> -.00470. Within 3 % of the landed errors at 401 and 801; SLy 201 11 % worse.
+  l = 4 Im at 201 changes sign of its error at equal size (f 6.86e-8 -> 1.086e-7, converged 9.0e-8).
+- Pins moved: `dirac_qnm.nml` F 0.725326746258, H1 3.573543230337, growth 0.152523756973980; survey archived roots
+  (both namelists); refined k2 0.073887597713935.
+- OPEN, owner decision: IL one-sided metric stencils (`prepare_one_sided_stencils`). Their end is tied to the node
+  mask and is now the whole IL crossing jump: at 401, 1e-7 cells, with / without: N1 dRe -3.0e-7 / +2.1e-9; MPA1 dRe
+  -6.6e-6 / +4.2e-9, dIm +1.9e-7 (2.7e-4 of Im) / -4e-10 (before the merge MPA1 -1.67e-6 / +1.27e-7). Damping error
+  with -> without: MPA1 -.2649 -> -.2639, -.0619 -> -.0640, -.01249 -> -.01242; SLy -.0767 -> -.0655, +.0094 ->
+  +.0092, +.00394 -> +.00395; N1 unchanged to 5e-4. Frequency error at 201: MPA1 -.0052 -> -.0007 %, SLy -.0011 ->
+  +.0020 %. m = 0 displacement does not use them (bitwise identical).
+- OPEN, not measured at solver level: inner-edge crossing (tail join passing a node) is 1e-9 to 5e-8 of the row on
+  polytrope and SR tails but 3.5e-3 of the density row on the tabulated MPA1.dat crust; on MPA1_SR IL m = 2 at 401 it
+  is dRe -3.5e-10, dIm 6e-9 of Im.
+- Stale: every rotating MPA1 m = 0 sequence and figure datum computed before 8c2bc3c; rerun before use.
+- Kept until the error-budget study ends: `GRASS.wt/surface_unify` (lane logs and harnesses, 0.5 GB, untracked under
+  `build-test/surface_unify/`) and `GRASS.wt/il_m0` (donors, 2.0 GB). Delete both at that harvest.
+
 ## 2026-11-24: node-crossing jump of the surface rows: cause proven, continuous form accepted; IL has a second jump
 
 - Lane diagnosis (scratch sweeps, `GRASS.wt/surface_unify/build-test/surface_unify/phaseA/`, no production edit):

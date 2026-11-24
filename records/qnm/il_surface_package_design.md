@@ -129,3 +129,15 @@ V1 T1, V2 +T2, V3 +T3, V4 +(c); MPA1_SR, SLy_SRq, N1 at 201/401/801 vs Oscillati
 equal pointwise to 1e-10 relative; N1 rotating 0.99 at 201/401/801 against its own frozen-801 root; survey at 201 11/11
 per sign. Bars and stops as in the brief; floor branch (trials (10,1) at 801 once) report-only. Costs: about 5 min per
 variant set, about 1.5 h compute in all, peak RSS about 1.5 GiB, builds -j 2 in a scratch build tree.
+
+## Revision 2026-11-24 (8c2bc3c): deconvolved hat-moment rows, one body for every closure
+
+The rows above (R_i = f_i + <f>_i - sum_d W(d) f_(i+d)) carried the nodal sample of a node the surface crosses, so
+they jumped when the fluid mask flipped (0.23 of the row for a Gamma = 2 tail, independent of the offset). They are
+replaced by D_i[f] = sum_{d=-4..4} m(d) <f>_(i+d), with m the unique weights that reproduce p(s_i) from the hat
+averages of every polynomial p of degree <= 8: m(0..4) = 1627/1260, -4343/25200, 43/1400, -109/25200, 1/3150
+(symmetric; exact through degree 9, degree-10 residual 2400/11; `wolfram/verify_hat_deconvolution.wls`). No nodal
+sample enters except the closure's own row at i, which is subtracted. `product_kernel` computes m from the 9x9
+hat-moment system. `surface_density_moments`, `surface_power_moments` and the blended moments no longer exist; the
+body is `surface_moment_rows` with `surface_product_quadrature` and serves the displacement, Dirac, neutral, static
+tide and IL closures. Measured effect: `HANDOFF.md`, entry of 2026-11-24.
