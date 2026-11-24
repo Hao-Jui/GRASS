@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-23: in-band F test dispatched (owner: "Fund 0.93 test"; no data yet)
+
+- Sol lane, brief Continuation 7. N1, IL m = 0 with the LANDED admission (complex s admitted; scratch
+  real-projection refusal removed), 1601 backgrounds, receivers 401 / 801; F tracked in spin .95 -> .93 through
+  the band edge, neighbour roots listed at .93, trial sensitivity (8,3), (10,2).
+- Readings fixed before data: "isolated F, resolved" (overlaps >= 0.99 in spin and between receivers, Re change
+  <= 1e-5, Im change <= max(30 %, 1e-8), trial change <= 30 %, no radial neighbour within 1e-3 Re), with
+  "GW-like" if Im within 30 % of -4.03e-9 + 1.147e-6 Omega_e^4 (~ +4.3e-8); "hybrid / cluster"; "not converged"
+  (inconclusive).
+- Decision: whether to start the 27-56 h unified build.
+
 ## 2026-11-23: unified m = 0 closure design (astra): go for a preproduction test only; un-dividing does not change any complex pole
 
 - Record `records/qnm/qnm_m0_unified_design.md`, checks `wolfram/egal_m0_unified.wl` (three PASS, dispatcher run).
