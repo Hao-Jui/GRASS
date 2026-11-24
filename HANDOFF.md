@@ -1,5 +1,20 @@
 # Development handoff
 
+## 2026-11-23: IL m = 0 F pole at faster spins: floor-limited by the registered reading; IL admission ends near Omega_e 0.4
+
+- Record `records/qnm/qnm_il_m0_rotating.md` ("Faster spins"), evidence tarball replaced (254182 B, md5 43114e73ca7b8398c207b8f7c6ac16ee).
+  Raw F `IL_POLE` lines checked.
+- [M] N1, 1601 backgrounds, F Im at receiver 801: -3.04e-9 (r_p/r_e .990, Omega_e 0.172), -9.6e-11 (.98, 0.243),
+  +5.04e-9 (.97, 0.297), +2.04e-8 (.95, 0.382); at 401: -6.35e-9, -2.54e-9, +3.40e-9, +1.37e-8.
+- Registered class: floor-limited (dIm vs the frozen sphere never above 3.9e-8; receiver change 241 % at .95).
+- [M] IL admission: wet margin +0.72, +0.56, +0.40, +0.097, then -0.21 at .93 (Omega_e 0.451): F refused. IL cannot
+  follow F beyond about omega = 2 Omega; N1 mass shedding is far beyond that.
+- [M] Outer TT ratio of F scales as Omega^1.97 (expected 2); no near-degeneracy seen (overlap >= 0.9995); (8,3)
+  changes Im by 5e-10.
+- [H] post hoc, unregistered: differences between rotating 801 poles give
+  dIm / d(Omega^4) = 1.13e-6, 1.17e-6, 1.14e-6 (401: 1.46e-6, 1.41e-6, 0.97e-6): suggestive of Im = c Omega^4,
+  c ~ 1.1e-6, with a per-background offset ~ -4e-9. Not established (4 points, 1 grid, no reference).
+
 ## 2026-11-23: IL m = 0 faster-spin F measurement dispatched (owner: "Fund faster spins"; no data yet)
 
 - Same sol lane, brief Continuation 5. N1, axis ratios .98 down in steps until IL admission refuses (expected near

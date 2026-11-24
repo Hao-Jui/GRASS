@@ -177,3 +177,39 @@ of the F pole is background-led on the rotating star too (r = 0.025, 0.062). Wit
 is |Im| = 3e-9 to 6e-9 (Im / Re < 1e-8) and the spin difference still has the anti-damping sign and still shrinks
 with the receiver (-4.3e-8 -> -6.9e-9): no radiative signal at Omega_e = 0.172. The 1601 background's own error
 is not separated from the perturbation grid's. H1 and f are unchanged by the background (r = 1.000).
+
+## Faster spins
+
+[M] **Floor-limited.** No admitted spin exceeds the registered \(3.9\times10^{-8}\) floor in `|dIm(801)|`. The last admitted point on both receivers is .95 at Ωₑ = 0.382441028. There `dIm` is −2.3301e−8 at 401 and +1.6477e−8 at 801, a 241% change relative to 801. At .93 the predicted F seed falls inside the wet inertial band on both grids and is refused before solving.
+
+[M] Uniform N1 at fixed central enthalpy corresponding to \(e_c=2\times10^{15}\) g cm\(^{-3}\), MDIV 41, eight rays, IL `m = 0`, (8,2). Each new 1601-node equilibrium starts from the previous ratio's saved fields, beginning with .990. Both receivers use that equilibrium's jets, with strides four and two. The direct roots use a secant in Ωₑ² for the seed Re and the preceding pole's Im. The scratch driver retains the positive wet-margin requirement and records the f control on the refusal step. `build-test/il_m0/tree/tests/qnm/test_potential_qnm.f90:144–151,213–226,327–355,401–410`, `src/perturbation/perturbation_grid_mod.f90:512–585`.
+
+[M] `dIm` subtracts the frozen sphere on the same receiver. Each sequence of block norms is normalised by its largest block. Nodes count native \(\xi^r\) crossings on the two sampled rays. The margin uses the real projection on the wet grid. Asterisks mark seed margins where no F pole was measured.
+
+| Axis ratio | Receiver | Ωₑ | F Re | F Im | F residual | Outer TT | B₀ / B₂ / B₄ | Nodes | Wet margin | F dIm | f pole |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| .990 | 401 | 0.171942808 | 0.7188938024 | −6.345594e−9 | 1.78e−16 | 2.719940e−3 | 1/4.773e−3/2.785e−5 | 1/0 | +0.7193622 | −4.329762e−8 | 1.6653733886 +8.263697e−4i |
+| .990 | 801 | 0.171942808 | 0.7188942168 | −3.043675e−9 | 1.33e−16 | 2.721805e−3 | 1/4.772e−3/2.784e−5 | 1/0 | +0.7193632 | −6.938274e−9 | 1.6653733121 +8.263152e−4i |
+| .98 | 401 | 0.242869993 | 0.7125645726 | −2.544851e−9 | 1.67e−16 | 5.395248e−3 | 1/9.636e−3/1.327e−4 | 1/0 | +0.5616573 | −3.949688e−8 | 1.6692262833 +8.331612e−4i |
+| .98 | 801 | 0.242869993 | 0.7125649916 | −9.599787e−11 | 4.48e−16 | 5.396268e−3 | 1/9.636e−3/1.327e−4 | 1/0 | +0.5616583 | −3.990597e−9 | 1.6692263336 +8.331285e−4i |
+| .97 | 401 | 0.297072211 | 0.7062164345 | +3.402332e−9 | 1.76e−16 | 8.022420e−3 | 1/1.457e−2/3.583e−4 | 1/0 | +0.4048611 | −3.354970e−8 | 1.6730029320 +8.398005e−4i |
+| .97 | 801 | 0.297072211 | 0.7062168393 | +5.037645e−9 | 4.43e−16 | 8.023015e−3 | 1/1.457e−2/3.583e−4 | 1/0 | +0.4048620 | +1.143046e−9 | 1.6730030183 +8.397741e−4i |
+| .95 | 401 | 0.382441028 | 0.6934866633 | +1.365070e−8 | 2.06e−16 | 1.313418e−2 | 1/2.467e−2/1.253e−3 | 0/0 | +0.1003319 | −2.330133e−8 | 1.6802963273 +8.525015e−4i |
+| .95 | 801 | 0.382441028 | 0.6934868851 | +2.037194e−8 | 3.89e−16 | 1.313373e−2 | 1/2.467e−2/1.253e−3 | 0/0 | +0.0973206 | +1.647734e−8 | 1.6802964205 +8.524792e−4i |
+| .93 | 401 | 0.451076545 | refused | — | — | — | — | — | −0.2044092* | — | 1.6871873604 +8.642812e−4i |
+| .93 | 801 | 0.451076545 | refused | — | — | — | — | — | −0.2077427* | — | 1.6871874560 +8.642621e−4i |
+
+[M] No spin passes the magnitude and receiver-change cuts for a dIm exponent fit. The log–log fit of outer TT versus Ωₑ gives 1.9694 over the four admitted spins at 801. The smallest adjacent-spin F coefficient overlap is 0.999482. B₂/B₀ rises from 0.00477 to 0.02467 without an abrupt jump, and the F–f separation grows from 0.9465 to 0.9868. These diagnostics give no indication of a near-degeneracy along the admitted sequence. Other mode branches were outside the search. [Readings](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/rot/fast/readings.out).
+
+[M] At .95 and 801, extending the same donor to (8,3) gives ΔRe = +1.1293e−8, ΔIm = +5.0468e−10 and ΔTT = −1.8653e−8. B₆/B₀ is 6.465e−4 and the margin remains +0.0973206. The polar-most native crossing returns, changing 0/0 to 1/0. [Trial comparison](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/rot/fast/trial.out).
+
+[P] The TT scaling is consistent with quadrupole amplitude growth. The measured F pole widths leave the damping rate unresolved before the admission limit. These checks are necessary-only. There is no independent rotating damping reference.
+
+[M] The 1601 equilibrium estimate was 0.20 GiB and 15 s each. The measured maxima were 0.051 GiB and 0.47 s. The 15 watched jobs totalled 183.22 s wall and 180.37 s CPU, peak 1.977 GiB, with unchanged swapouts during each job. All nine receiver imports round-tripped byte for byte. No new procedures. The scratch changes extend the existing restart/export and direct-root blocks, reuse the log parser and use the existing `fitted_slope` for TT. [Setup and reuse searches](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/rot/fast/setup.txt). [Scratch patch](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/scratch.patch).
+[P] Dispatcher reading (2026-11-23): raw F `IL_POLE` lines of `rot/fast/{98,97,95}-{401,801}.log` equal the table.
+Registered class stands: floor-limited. IL admission ends between Omega_e 0.382 and 0.451 for F (margin +0.097
+-> -0.208): the IL closure cannot follow F past roughly omega = 2 Omega.
+[H] Post hoc, not a registered reading: differences between ROTATING 801 poles, which avoid the separate sphere
+background, give (Im(Omega) - Im(.990)) / (Omega^4 - Omega_.990^4) = 1.131e-6, 1.169e-6, 1.141e-6 at Omega_e 0.243,
+0.297, 0.382 (401: 1.46e-6, 1.41e-6, 0.97e-6). Four points, two free numbers, one grid: suggestive of
+Im = c Omega^4 with c ~ 1.1e-6 plus a per-background offset of about -4e-9; not established.
