@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-24: MPA1_SR Mb = 2 quasi-radial F figure data final (owner's identity rule); figure re-rendered
+
+- Tables `records/qnm/qnm_f_spin_mpa1.tsv`, partners `records/qnm/qnm_f_spin_mpa1_partners.tsv`, evidence
+  `records/qnm/qnm_f_spin_mpa1_evidence.tar.zst` (157416 B, md5 47b083207808f3cfda6c206863c561fd). Raw roots at chi .687 and .692 checked.
+- Rule (owner 2026-11-24): best overlap + equatorial ray nodeless + l = 0 Gram block dominant (other rays reported).
+- [M] Displacement (5,3) now ends at chi .687 (1060.8 Hz, F 2978.589 Hz): at .692 the l = 2 block overtakes l = 0
+  (41.497 % vs 41.489 %) with overlap 0.99997 and equatorial ray still nodeless; neighbours do not take the monopole
+  content. The first pass's chi .725 / .750 poles have one sign change at the actual equator (the first pass
+  counted sampled rays only), so they no longer qualify. (5,3) -> (6,3) at .650 / .675 / .687: Re change 7.8e-5 /
+  2.9e-4 / 5.6e-4, and at .675 and .687 the (6,3) root is l = 4 led with one equatorial sign change: the last two
+  displacement points are trial dependent.
+- [M] IL (8,2) keeps all 26 points to chi .837 (1128.0 Hz), none in the band; partners at .800 and .837 are l = 2
+  led. Sphere gap displacement - IL 218 ppm (largest of 16 common members).
+- Manuscript: `~/ptmp/Manuscript/GRASS/matlab/Dat/quasiradial_f_spin_mpa1.tsv` replaced, script common-member
+  assert relaxed (displacement .687 has no IL partner), `plots/quasiradial_f_spin_mpa1.pdf` re-rendered.
+
 ## 2026-11-24: m = +-2 MPA1_SR (Mb = 2 Msun) f-mode figure regenerated with current code; TwoPotential figure re-rendered
 
 - Table `records/qnm/fmode_mpa1_mb2_redo.tsv` (old 29-column layout + chi), evidence

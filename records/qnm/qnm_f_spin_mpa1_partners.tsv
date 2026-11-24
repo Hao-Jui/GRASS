@@ -1,0 +1,22 @@
+# 2026-11-24 GRASS HEAD 1bfb72201f94c56b5c2777de4ce02c3ada50f004
+# EOS MPA1_SR.dat SHA256 5f850d4a4f1f1de0530798629e0f9259fb177919acf1c90bbab1408d91e54e92; authenticated original table, read only.
+# GR, uniform rotation, fixed baryon rest mass 2 Msun.
+# Production shoot_v2: sphere SHOOT_FIX1_HC on Mb at axis=1; rotating SHOOT_2D, FIX1='Mb_goal', FIX2='chi_goal', initialized from preceding donors by MODE_REGRID.
+# Spin list uses achieved chi. Accepted and rejected shoot targets and restart hashes are in mpa1/.
+# Donor SDIV=1601, MDIV=41, receiver=801, stride=2 with donor jets; eight perturbation rays. Both series share the donor.
+# Series 1 = landed m=0 pointwise displacement, trials (5,3). Series 2 = scratch m=0 IL, trials (8,2), direct root, real-projection guard.
+# Adjacent overlap is the landed displacement quadrature or the IL complex-coefficient overlap. First point is 1.
+# Both frequency conversions are angular code frequency/(2*pi*t0), t0=1.2241e-4 s. See tests/CI/para_panel.f90:183-191, src/core/miscellaneous_mod.f90:183 and src/qnm/qnm_survey_route_mod.f90:6.
+# wet_inside counts native fluid grid points with (u^t Re omega)^2 < kappa^2 using the same IL wet mask and code path.
+# C10 series 1 uses physical overlap and the mu=0 displacement trial profile. Max covers the equator and all eight solver rays.
+# IL equatorial xi^r is interpolated in mu^2 on surface-fitted shells; the other eight ray counts use native nodes. IL pole data are unchanged.
+# At chi=.837 the archived IL pole has 2 estimated equatorial sign changes with eight-ray interpolation and 0 with the nearest four. This count is sensitive to interpolation.
+# l0_dominated is 1 when the normalized principal l=0 Gram block is largest and 0 otherwise.
+# Eigenvector norms, certification, search logs and target chi are archived in mpa1/c10/.
+# Complex roots within 5% in Re of the tracked branch; search outcomes including misses are in mpa1/c10/partners*.log.
+# Column 9 is overlap with the same-spin continuation, including the rejected displacement continuations. Indices 2 and up order distinct neighbours by Re at each spin.
+# Join harmonic fractions from mpa1/c10/partner_diagnostics.tsv by series, chi rounded to its 0.001 target, and branch index.
+# series	chi_achieved	axis_ratio	Omega_e_code	spin_Hz	Re_omega_code	F_Hz	Im_omega_code	overlap_with_tracked	T_over_abs_W	wet_inside	equatorial_nodes	max_ray_nodes	l0_dominated	branch_index
+1	0.6999998528908276	0.6511868902078726	0.8227225055821878	1069.68673765505	2.177163173157882	2830.702401157692	0.0004208405228507248	0.09333944368410023	0.1192824925192426	0	6	7	0	2
+2	0.7999974476933809	0.5622738587693819	0.8605767042340173	1118.903981607515	2.333394609018678	3033.831273664759	-6.64610293918064e-06	0.9999032438044452	0.1493450806821065	0	2	2	0	2
+2	0.8370017091538258	0.5134948415909503	0.8675736539795829	1128.001270542833	2.242272733661303	2915.356501285625	-5.782269438788146e-06	0.9997120891898577	0.1605516987679275	0	2	3	0	2
