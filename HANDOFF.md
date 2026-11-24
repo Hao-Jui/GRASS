@@ -1,5 +1,26 @@
 # Development handoff
 
+## 2026-11-24: displacement m = 0 Im on MPA1 equals the IL closure without its product surface rows, on both tails
+
+- Two dispatcher solves on the MPA1_SRq sphere donor of the split lane (1601 -> 801, zero code; rows R11, R12 of
+  `records/qnm/il_m0_mpa1_split.tsv`; logs `GRASS.wt/il_m0/build-test/il_m0/split_mpa1/{QR-SRq,R11-SRq-rowsoff}.log`).
+- [M] Im omega (code) of the m = 0 F pole, exact value 0 (Re in brackets):
+  MPA1_SR:  displacement (5,3) -4.5199e-4 [2.439013]; IL rows off -4.3414e-4 [2.438874]; IL landed rows +1.7528e-5 [2.438481];
+  MPA1_SRq: displacement (5,3) +7.1082e-4 [2.453676]; IL rows off +6.3218e-4 [2.453702]; IL landed rows -1.4003e-6 [2.454294].
+- The prediction "displacement Im falls far below 4.5e-4 on SRq" FAILED: it is larger and of the other sign. What
+  holds on both tables is displacement ~ IL-without-rows in sign, size (4 % and 12 %) and Re (6e-5 and 1e-5 apart
+  against 4e-4 to 6e-4 from the landed-rows IL). The rows matter on SRq too (6.3e-4 -> 1.4e-6) although its tail
+  spans 7e-7 cells: the resolved Gamma = 1.8 tail is not the criterion.
+- Reading (dispatcher, not established by a port): on MPA1 the displacement solver's Im is the pre-package surface
+  moments, shared with IL, not the closure. Supersedes the 2026-11-24 statement above that a port buys little.
+  The constraint-work attribution (`records/qnm/qnm_lorenz_spurious_im.md`) is not contradicted: it measures where
+  the work appears, not what drives it. N1 (-2.6e-7 at 1601 -> 801) stays the closure-side reference.
+- Scope limit: sphere, one resolution, one EOS family; trials differ ((5,3) vs (8,2)); R11's namelist carried a
+  duplicated `il_landed_only` entry (accepted by the reader, converged from a real seed).
+- Open, owner's decision: port the product surface rows (not the one-sided stencils, 2e-8) to
+  `displacement_qnm_mod.f90:247`; reuse `surface_product_set` and the row construction of
+  `potential_qnm_mod.f90:736-820,1039-1102`.
+
 ## 2026-11-24: MPA1_SR m = 0 Im: no receiver convergence over 201-1601; the product surface rows carry 96 % of it
 
 - Lane continuation (Codex sol high, `GRASS.wt/il_m0` at 1bfb722, scratch variants only, nothing tracked changed):
