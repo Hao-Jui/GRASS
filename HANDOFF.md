@@ -19,9 +19,13 @@
   6 steps have one, so the count does not discriminate. Im falls 1.75e-5 -> 1.03e-5 over chi 0 -> .05 with no index
   change on any ray. On the sphere the surface sits on a node at every odd SDIV (cut fraction 0.999997).
 - Resources: solves 7-20 s, peak 1.95 GiB ((12,2) at 801); 3201 x 41 donor 0.09 GiB; zero swapouts.
-- Not run / reopening: (i) which m = 0 term carries the tail-specific part: needs a variant (split of the weak
-  continuity rule at the join with an endpoint rule on the tail, `potential_qnm_mod.f90:1132-1189`) or a tail
-  sweep at fixed star; (ii) a third donor level for an order; neither funded yet.
+- Split of the weak continuity rule at the join: WITHDRAWN before any code (Gauss error on d^0.25 falls ~5.6x per
+  doubling against the 3.5 % seen; m = 2 uses the same rule). Reopen only if a variant shows Im moving with the
+  Gauss count alone. Oversampling is not a small edit: the Gauss count is `size(s)`
+  (`perturbation_grid_mod.f90:51-54`, `potential_qnm_mod.f90:688`).
+- Dispatched (same lane and brief, continuation 2, no result yet): 1601 -> 201 and 3201 -> 1601 (constant defect vs
+  plateau); one-sided stencils off; product surface rows off (scratch, <= 40 lines or skipped); tail span per table.
+  A 1-D TOV donor is the last conditional branch, the owner's decision, not in this batch.
 
 ## 2026-11-24: m = 0 Im accuracy review; MPA1_SR sphere error split dispatched (IL, scratch)
 
