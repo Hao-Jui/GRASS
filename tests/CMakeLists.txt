@@ -103,10 +103,19 @@ set_tests_properties(test_qnm_pointwise PROPERTIES
   PASS_REGULAR_EXPRESSION "qnm_pointwise: [0-9]+ passed, 0 failed")
 add_executable(test_qnm_surface_moments qnm/test_qnm_surface_moments.f90)
 target_link_libraries(test_qnm_surface_moments test_utils grass_ci_lib)
+# Gamma = 1.8 and 4/3 polytrope tails for the node-crossing rows (Gamma = 2 is the NeutralEOS table).
+add_test(NAME surface_tail_table_g18
+  COMMAND neutral_polytrope_table ${CMAKE_SOURCE_DIR}/tests/qnm/surface_moments/G18_polytrope.nml
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/eos/Polytrope)
+add_test(NAME surface_tail_table_g43
+  COMMAND neutral_polytrope_table ${CMAKE_SOURCE_DIR}/tests/qnm/surface_moments/G43_polytrope.nml
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/eos/Polytrope)
+set_tests_properties(surface_tail_table_g18 surface_tail_table_g43 PROPERTIES FIXTURES_SETUP SurfaceTails
+  RUN_SERIAL TRUE)
 add_test(NAME test_qnm_surface_moments
   COMMAND test_qnm_surface_moments ${CMAKE_SOURCE_DIR}/tests/qnm/surface_moments/manufactured.nml
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-set_tests_properties(test_qnm_surface_moments PROPERTIES FIXTURES_REQUIRED NeutralEOS
+set_tests_properties(test_qnm_surface_moments PROPERTIES FIXTURES_REQUIRED "NeutralEOS;SurfaceTails"
   PASS_REGULAR_EXPRESSION "qnm_surface_moments: [0-9]+ passed, 0 failed")
 add_executable(test_qnm_tensor_grid qnm/test_qnm_tensor_grid.f90)
 target_link_libraries(test_qnm_tensor_grid test_utils grass_ci_lib)

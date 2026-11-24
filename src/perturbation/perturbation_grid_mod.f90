@@ -12,23 +12,25 @@ module perturbation_grid_mod
   private
   public :: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, field_jets, &
     solve_band_system, solve_block_system, subtract_block_product, block_row, block_sample_factor, surface_fitted_quadrature, &
-    uniform_background_enthalpy, surface_density_moments, surface_power_moments, perturbation_radial_nodes, &
-    surface_product_set, SURFACE_PRODUCT_NODES
+    uniform_background_enthalpy, surface_product_quadrature, surface_power_moments, perturbation_radial_nodes, &
+    surface_product_set, SURFACE_PRODUCT_NODES, surface_product_points, surface_moment_rows, add_surface_matter
 
   type stationary_grid
     real(wp), allocatable :: r(:), mu(:)
   end type stationary_grid
 
-  ! Product quadrature of the corrected surface moments R_i[f] = f_i + <f>_i - sum_d kernel(d) f_(i+d)
-  ! (records/qnm/il_surface_package_design.md): support nodes first..last per ray, the kernel (hat moments of the
-  ! cardinals of interp), and per cell i and part p (1 above the Gamma-tail join, 2 the tail) nodes x(:,p,i,ray) with
-  ! weights w(n,e,kind,p,i,ray), endpoint e (1 node i, 2 node i+1), kind 1 the moment's response and 2 e+p, so that
-  ! <w_kind G>_i is the sum of w G(x) over cells i-1 and i (exact for G of degree < SURFACE_PRODUCT_NODES).
+  ! Product quadrature of the corrected surface rows D_i[f] = sum_d kernel(d) <f>_(i+d), d = -4..4 (deconvolved hat
+  ! moments; records/qnm/il_surface_package_design.md): rows first..last per ray, the kernel (sum_d kernel(d)
+  ! <p>_(i+d) = p(s_i) for p of degree <= 8), and per cell i and part p (1 above the Gamma-tail join, 2 the tail)
+  ! nodes x(:,p,i,ray) with weights w(n,e,kind,p,i,ray), endpoint e (1 node i, 2 node i+1), kind 1 the moment's
+  ! response and 2 e+p, so that <w_kind G>_i is the sum of w G(x) over cells i-1 and i (exact for G of degree
+  ! < SURFACE_PRODUCT_NODES).
+  ! log_h(n,p,i,ray): the enthalpy model of the weights at x (enthalpy_min plus the monotone fit), inside the fluid.
   integer, parameter :: SURFACE_PRODUCT_NODES = 6
   type surface_product_set
     integer, allocatable :: first(:), last(:)
-    real(wp) :: kernel(-6:4) = 0._wp
-    real(wp), allocatable :: x(:,:,:,:), w(:,:,:,:,:,:)
+    real(wp) :: kernel(-4:4) = 0._wp
+    real(wp), allocatable :: x(:,:,:,:), w(:,:,:,:,:,:), log_h(:,:,:,:)
   end type surface_product_set
 
   ! Packed block row: diagonal stores all columns of blocks low through high in order.
@@ -135,42 +137,38 @@ contains
     h = barotropic_enthalpy(h_center, gama(1,1)+rho(1,1)-potential(1)-potential(2), velocity_sq)
   end function uniform_background_enthalpy
 
-  ! Deposit the EOS density response on native linear endpoint functions. The displacement closure uses h*n/cs2
-  ! and IL uses (e+p)/cs2. They coincide in the analytic tail and use their own nodal values in the bulk.
-  ! products: the product quadrature of the corrected moments on the support (surface_product_set); the moments
-  ! themselves are unchanged.
-  subroutine surface_density_moments(s, mu, potentials, cutoff, nodal_response, moments, status, number_form, products)
+  ! Product quadrature of the corrected surface moments on the support (surface_product_set) for the EOS density
+  ! response and e+p on native linear endpoint functions. number_form: the displacement closure's response h*n/cs2
+  ! in place of (e+p)/cs2 above the tail join; the two coincide in the analytic tail.
+  subroutine surface_product_quadrature(s, mu, potentials, cutoff, status, products, number_form)
     use para_mod, only: r_e, enthalpy_min, log_h, MB, C, KSCALE
     use eos_mod, only: pe_at_h, tail_gamma, pchip_slopes, hermite_eval, hermite_eval_dual, find_cell
     use ad_mod, only: dual, dual_var
-    use toolkit_mod, only: expm1_safe, interp
+    use toolkit_mod, only: expm1_safe
     use brent_mod, only: brent_core
-    real(wp), intent(in) :: s(:), mu(:), potentials(:,:,:), cutoff(:), nodal_response(:,:)
-    real(wp), allocatable, intent(out) :: moments(:,:)
+    real(wp), intent(in) :: s(:), mu(:), potentials(:,:,:), cutoff(:)
     integer, intent(out) :: status
+    type(surface_product_set), intent(out) :: products
     logical, intent(in), optional :: number_form
-    type(surface_product_set), intent(out), optional :: products
     integer, parameter :: quadrature_order = 4, np = SURFACE_PRODUCT_NODES
     real(wp) :: gx(quadrature_order), gw(quadrature_order), spacing_s, surface, join_response, power
     real(wp) :: h(size(s)), slopes(size(s)), fit_floor, slope_at_surface, knot
     real(wp) :: left, right, panel_left, panel_right, left_h, right_h, width, scaled_cut
-    real(wp) :: radial_weight, eos_weight, blend, cell(2), sample(2), taper_at, prefactor(2), panel_prefactor(2)
     real(wp) :: x, value, response, p, e, velocity_squared, join_enthalpy
-    real(wp) :: unit_nodes(np), unit_weights(np), lagrange(np,np), vandermonde(np,np), panel_values(3,quadrature_order)
+    real(wp) :: unit_nodes(np), unit_weights(np), lagrange(np,np), vandermonde(np,np)
     real(wp), allocatable :: knots(:), point_x(:), point_w(:,:,:)
 
     type(dual) :: h_at_surface
-    logical :: number_density, product_cell
+    logical :: number_density
     integer :: ns, nm, ray, i, last, guard, k, node, points, info, pivots(np)
 
     status = NEUTRAL_BAD_INPUT
     ns = size(s); nm = size(mu)
     if (ns < 5 .or. nm < 1 .or. size(cutoff) /= nm) return
-    if (any(shape(nodal_response) /= [ns,nm]) .or. any(shape(potentials) /= [4,ns,nm])) return
+    if (any(shape(potentials) /= [4,ns,nm])) return
     if (.not. all(ieee_is_finite(s)) .or. .not. all(ieee_is_finite(cutoff))) return
     if (.not. all(ieee_is_finite(potentials))) return
     if (.not. all(ieee_is_finite(mu)) .or. any(abs(mu) >= 1._wp)) return
-    if (.not. all(ieee_is_finite(nodal_response)) .or. any(nodal_response < 0._wp)) return
     if (.not. ieee_is_finite(r_e) .or. r_e <= 0._wp) return
     if (s(1) < 0._wp .or. s(ns) > 1._wp .or. any(s(2:) <= s(:ns-1))) return
     spacing_s = (s(ns)-s(1))/real(ns-1,wp)
@@ -188,25 +186,23 @@ contains
     number_density = .false.
     if (present(number_form)) number_density = number_form
     call gauss_legendre(quadrature_order, gx, gw)
-    allocate(moments(ns,nm))
-    moments = 0._wp
-    if (present(products)) then
-      allocate(products%first(nm), products%last(nm), products%x(np,2,ns,nm), products%w(np,2,2,2,ns,nm))
-      products%first = 0; products%last = -1; products%x = 0._wp; products%w = 0._wp
-      call product_kernel()
-      ! Monomial coefficients of the Lagrange basis on the unit Gauss nodes: lagrange(k+1,n) multiplies t**k in L_n.
-      call gauss_legendre(np, unit_nodes, unit_weights)
-      lagrange = 0._wp
-      do node = 1, np
-        lagrange(node,node) = 1._wp
-        do k = 0, np-1
-          vandermonde(node,k+1) = unit_nodes(node)**k
-        end do
+    allocate(products%first(nm), products%last(nm), products%x(np,2,ns,nm), products%w(np,2,2,2,ns,nm), &
+      products%log_h(np,2,ns,nm))
+    products%first = 0; products%last = -1; products%x = 0._wp; products%w = 0._wp; products%log_h = 0._wp
+    call product_kernel()
+    if (info /= 0) return
+    ! Monomial coefficients of the Lagrange basis on the unit Gauss nodes: lagrange(k+1,n) multiplies t**k in L_n.
+    call gauss_legendre(np, unit_nodes, unit_weights)
+    lagrange = 0._wp
+    do node = 1, np
+      lagrange(node,node) = 1._wp
+      do k = 0, np-1
+        vandermonde(node,k+1) = unit_nodes(node)**k
       end do
-      call dgesv(np, np, vandermonde, np, pivots, lagrange, np, info)
-      if (info /= 0) return
-      allocate(point_x(64), point_w(2,2,64))
-    end if
+    end do
+    call dgesv(np, np, vandermonde, np, pivots, lagrange, np, info)
+    if (info /= 0) return
+    allocate(point_x(64), point_w(2,2,64))
 
     do ray = 1, nm
       surface = cutoff(ray)
@@ -225,17 +221,17 @@ contains
       slope_at_surface = -h_at_surface%der
       if (.not. ieee_is_finite(slope_at_surface) .or. slope_at_surface <= 0._wp) return
       h(:guard) = h(:guard)-fit_floor
-      if (present(products)) then
-        ! Support: from 7 nodes above the last node above the tail join to 6 nodes past the cut cell.
-        node = last
-        do k = last, 1, -1
-          node = k
-          if (h(k) >= knots(1)) exit
-        end do
-        products%first(ray) = max(2, node-7)
-        products%last(ray) = min(ns-1, last+6)
-      end if
-      do i = 1, last
+      ! Rows: from 7 nodes above the last node above the tail join to 5 nodes past the cut cell (the last row a wet hat
+      ! reaches); hats from 4 nodes below the first row, so cells from 5 below it.
+      node = last
+      do k = last, 1, -1
+        node = k
+        if (h(k) >= knots(1)) exit
+      end do
+      if (node < 13) return
+      products%first(ray) = node-7
+      products%last(ray) = min(ns-1, last+5)
+      do i = products%first(ray)-5, last
         left = s(i)
         right = min(s(i+1),surface)
         if (right <= left) exit
@@ -243,63 +239,36 @@ contains
         left_h = h(i)
         right_h = 0._wp
         if (right < surface) right_h = h(i+1)
-        radial_weight = smoothstep((2._wp*spacing_s-(surface-s(i+1)))/spacing_s)
-        taper_at = (knots(2)-right_h)/(knots(2)-knots(1))
-        eos_weight = smoothstep(taper_at)
-        blend = radial_weight+eos_weight*(1._wp-radial_weight)
-        cell = 0.5_wp*nodal_response(i:i+1,ray)
-        product_cell = .false.
-        if (present(products)) product_cell = i >= products%first(ray)-1
-        if (blend > 0._wp .or. product_cell) then
-          if (right_h < 0._wp .or. left_h <= right_h) return
-          sample = 0._wp
-          points = 0
-          panel_left = left
-          ! Above the tail, each EOS knot in the cell starts a new Gauss panel.
-          k = find_cell(knots, left_h)
-          if (left_h > knots(size(knots))) k = size(knots)
-          if (knots(k) >= left_h) k = k-1
-          do while (k >= 1)
-            knot = knots(k)
-            if (knot <= right_h) exit
-            call brent_core(sqrt(2._wp), sqrt(2._wp), sqrt(2._wp), 0._wp, scaled_cut, knot_residual, &
-              relative_tol=8._wp*epsilon(1._wp))
-            panel_right = max(panel_left, min(right, left+(scaled_cut-1._wp)*width))
-            call add_crust_panel(panel_left, panel_right)
-            panel_left = panel_right
-            k = k-1
-          end do
-          if (right_h < knots(1)) then
-            prefactor = [tail_prefactor(left),tail_prefactor(s(i+1))]
-            panel_prefactor = prefactor(1)+(prefactor(2)-prefactor(1))*([panel_left,right]-left)/width
-            call surface_power_moments([left,s(i+1)], [panel_left,right], surface, power, panel_prefactor, cell)
-            sample = sample+cell
-            if (product_cell) then
-              call crust_products(left, panel_left)
-              call tail_products(panel_left, right)
-            end if
-          else
-            call add_crust_panel(panel_left, right)
-            if (product_cell) call crust_products(left, right)
-          end if
-          cell = (1._wp-blend)*0.5_wp*nodal_response(i:i+1,ray)+blend*sample
-          ! A product-only cell keeps its nodal moment.
-          if (blend <= 0._wp) cell = 0.5_wp*nodal_response(i:i+1,ray)
+        if (right_h < 0._wp .or. left_h <= right_h) return
+        points = 0
+        panel_left = left
+        ! Above the tail, each EOS knot in the cell starts a new Gauss panel.
+        k = find_cell(knots, left_h)
+        if (left_h > knots(size(knots))) k = size(knots)
+        if (knots(k) >= left_h) k = k-1
+        do while (k >= 1)
+          knot = knots(k)
+          if (knot <= right_h) exit
+          call brent_core(sqrt(2._wp), sqrt(2._wp), sqrt(2._wp), 0._wp, scaled_cut, knot_residual, &
+            relative_tol=8._wp*epsilon(1._wp))
+          panel_right = max(panel_left, min(right, left+(scaled_cut-1._wp)*width))
+          call add_crust_panel(panel_left, panel_right)
+          panel_left = panel_right
+          k = k-1
+        end do
+        if (right_h < knots(1)) then
+          call crust_products(left, panel_left)
+          call tail_products(panel_left, right)
+        else
+          call add_crust_panel(panel_left, right)
+          call crust_products(left, right)
         end if
-        moments(i:i+1,ray) = moments(i:i+1,ray)+cell
       end do
     end do
-    if (.not. all(ieee_is_finite(moments))) return
+    if (.not. all(ieee_is_finite(products%w)) .or. .not. all(ieee_is_finite(products%log_h))) return
     status = NEUTRAL_OK
 
   contains
-
-    pure real(wp) function smoothstep(t) result(weight)
-      real(wp), intent(in) :: t
-      real(wp) :: z
-      z = min(1._wp,max(0._wp,t))
-      weight = z*z*(3._wp-2._wp*z)
-    end function smoothstep
 
     subroutine knot_residual(t, residual)
       real(wp), intent(in) :: t
@@ -323,14 +292,7 @@ contains
           call pe_at_h(value, p, e, density_response=response)
         end if
         t = (x-left)/width
-        sample = sample+(b-a)/width*gw(node)*response*[1._wp-t,t]
-        panel_values(:,node) = [x, response, e+p]
-      end do
-      if (.not. product_cell) return
-      do node = 1, quadrature_order
-        x = panel_values(1,node)
-        t = (x-left)/width
-        call record_point((b-a)/width*gw(node)*[1._wp-t,t], panel_values(2:3,node))
+        call record_point((b-a)/width*gw(node)*[1._wp-t,t], [response, e+p])
       end do
     end subroutine add_crust_panel
 
@@ -357,6 +319,9 @@ contains
 
       if (b <= a) return
       products%x(:,1,i,ray) = a+(b-a)*unit_nodes
+      do n = 1, np
+        products%log_h(n,1,i,ray) = enthalpy_min+hermite_eval(s,h,slopes,i,products%x(n,1,i,ray))
+      end do
       do g = 1, points
         t = (point_x(g)-a)/(b-a)
         do n = 1, np
@@ -373,17 +338,20 @@ contains
     ! interpolated at six nodes and the moments of d**(Q-1) t**k of surface_power_moments.
     subroutine tail_products(a, b)
       real(wp), intent(in) :: a, b
-      real(wp) :: hat0(2), hat1(2), exponent, mu_k(0:np), unused(2), depth_a, regular
+      real(wp) :: hat0(2), hat1(2), exponent, mu_k(0:np), depth_a, regular
       integer :: n, kind, endpoint
 
       if (b <= a) return
       products%x(:,2,i,ray) = a+(b-a)*unit_nodes
+      do n = 1, np
+        products%log_h(n,2,i,ray) = enthalpy_min+hermite_eval(s,h,slopes,i,products%x(n,2,i,ray))
+      end do
       depth_a = surface-a
       hat0 = [s(i+1)-a, a-left]/width
       hat1 = (b-a)/width*[-1._wp, 1._wp]
       do kind = 1, 2
         exponent = power+real(kind-1,wp)
-        call surface_power_moments([left,s(i+1)], [a,b], surface, exponent, [1._wp,1._wp], unused, integrals=mu_k)
+        call surface_power_moments([a,b], surface, exponent, mu_k)
         do n = 1, np
           regular = tail_prefactor(products%x(n,2,i,ray), enthalpy_density=kind == 2)
           do endpoint = 1, 2
@@ -394,24 +362,27 @@ contains
       end do
     end subroutine tail_products
 
-    ! kernel(d): hat moment of the cardinal of node d of interp (window n-5..n+3 about the nearest node n).
+    ! kernel(d): sum_d kernel(d) <p>_d = p(0) for the monomials p of degree <= 8, <.>_d the unit hat average about
+    ! node d (unique and symmetric, so exact through degree 9).
     subroutine product_kernel()
-      real(wp) :: nodes(-8:8), unit(-8:8), kx(8), kw(8), y, cardinal
-      integer :: d, piece, g
+      real(wp) :: hat_moments(9,9), unit(9,1), kx(8), kw(8), y
+      integer :: d, piece, g, k, kernel_pivots(9)
 
-      nodes = [(real(g,wp), g = -8, 8)]
       call gauss_legendre(8, kx, kw)
-      products%kernel = 0._wp
-      do d = -6, 4
-        unit = 0._wp; unit(d) = 1._wp
+      hat_moments = 0._wp
+      do d = -4, 4
         do piece = 0, 3
           do g = 1, 8
             y = -1._wp+0.5_wp*(real(piece,wp)+kx(g))
-            call interp(nodes, unit, 17, y, cardinal)
-            products%kernel(d) = products%kernel(d)+0.5_wp*kw(g)*(1._wp-abs(y))*cardinal
+            do k = 0, 8
+              hat_moments(k+1,d+5) = hat_moments(k+1,d+5)+0.5_wp*kw(g)*(1._wp-abs(y))*(real(d,wp)+y)**k
+            end do
           end do
         end do
       end do
+      unit = 0._wp; unit(1,1) = 1._wp
+      call dgesv(9, 1, hat_moments, 9, kernel_pivots, unit, 9, info)
+      products%kernel = unit(:,1)
     end subroutine product_kernel
 
     ! enthalpy_density: e+p over d**power instead of the response over d**(power-1).
@@ -435,53 +406,22 @@ contains
       ! The regular quotient extends to the dry endpoint. Normalize by the EOS response at the join.
       prefactor = join_response*exp(2._wp*(depth-knots(1)))*(response_scale/expm1_safe(knots(1)))**(power-1._wp)
     end function tail_prefactor
-  end subroutine surface_density_moments
+  end subroutine surface_product_quadrature
 
-  ! On a clipped interval integrate d**(q-1) times the two native hats and a linear prefactor, divided by native h.
-  ! integrals(k) = int_0^1 t**k (1-f t)**(q-1) dt on the wet interval (t inward-to-outward, f its width over the depth
-  ! of its inner end), k = 0..ubound, for product rules.
-  pure subroutine surface_power_moments(cell, wet, surface, q, prefactor, moment, integrals)
-    real(wp), intent(in) :: cell(2), wet(2), surface, q, prefactor(2)
-    real(wp), intent(out) :: moment(2)
-    real(wp), intent(out), optional :: integrals(0:)
-    real(wp) :: width, depth, fraction, ratio, integral(0:2), primitive(0:2), coefficient, terms(0:2)
-    real(wp) :: hat(2), change(2), prefactor_change, binomial, largest, term
+  ! integrals(k) = int_0^1 t**k (1-f t)**(q-1) dt on a wet interval below the surface (t inward-to-outward, f its width
+  ! over the depth of its inner end), k = 0..ubound, for the tail product rules; zero for an empty interval.
+  pure subroutine surface_power_moments(wet, surface, q, integrals)
+    real(wp), intent(in) :: wet(2), surface, q
+    real(wp), intent(out) :: integrals(0:)
+    real(wp) :: depth, fraction, ratio, coefficient, binomial, largest, term
     integer :: j, k, l
 
-    moment = 0._wp
-    if (present(integrals)) integrals = 0._wp
+    integrals = 0._wp
     if (wet(2) <= wet(1)) return
-    width = cell(2)-cell(1)
     depth = surface-wet(1)
     fraction = (wet(2)-wet(1))/depth
     ratio = 1._wp-fraction
-    ! t runs inward-to-outward on the wet interval. A local binomial series avoids subtracting nearly equal
-    ! primitive values for a thin panel far from the surface.
-    if (fraction < 0.25_wp) then
-      integral = [1._wp,0.5_wp,1._wp/3._wp]
-      coefficient = 1._wp
-      do k = 1, 48
-        coefficient = coefficient*fraction*(real(k,wp)-q)/real(k,wp)
-        terms = coefficient/[real(k+1,wp),real(k+2,wp),real(k+3,wp)]
-        integral = integral+terms
-        if (maxval(abs(terms)) <= epsilon(1._wp)*maxval(abs(integral))) exit
-      end do
-    else
-      do j = 0, 2
-        primitive(j) = (1._wp-ratio**(q+real(j,wp)))/(q+real(j,wp))
-      end do
-      integral(0) = primitive(0)/fraction
-      integral(1) = (primitive(0)-primitive(1))/fraction**2
-      integral(2) = (primitive(0)-2._wp*primitive(1)+primitive(2))/fraction**3
-    end if
-    hat = [cell(2)-wet(1),wet(1)-cell(1)]/width
-    change = (wet(2)-wet(1))/width*[-1._wp,1._wp]
-    prefactor_change = prefactor(2)-prefactor(1)
-    moment = (wet(2)-wet(1))/width*depth**(q-1._wp)* &
-      (hat*(prefactor(1)*integral(0)+prefactor_change*integral(1))+ &
-      change*(prefactor(1)*integral(1)+prefactor_change*integral(2)))
-    if (.not. present(integrals)) return
-    ! The same two routes, the series up to f = 1/2: the primitives lose (1/f)**(k+1) to cancellation.
+    ! A local binomial series up to f = 1/2 avoids the cancellation of the primitives, which lose (1/f)**(k+1).
     if (fraction < 0.5_wp) then
       do j = 0, ubound(integrals,1)
         integrals(j) = 1._wp/real(j+1,wp)
@@ -508,6 +448,147 @@ contains
       end do
     end if
   end subroutine surface_power_moments
+
+  ! Points of a product set in ray, cell, part and node order (cells and parts with a nonzero weight): position x,
+  ! ray, cell, weights w(endpoint, kind), background jets q interpolated as in surface_fitted_quadrature, the
+  ! enthalpy model of the weights log_h (inside the fluid on the support) and p/(e+p) at the first-integral enthalpy
+  ! of the interpolated jets (zero where e+p vanishes there).
+  subroutine surface_product_points(products, s, mu, potentials, r_e, x, ray, cell, w, q, log_h, ratio)
+    use para_mod, only: enthalpy_min
+    use toolkit_mod, only: interp
+    use eos_mod, only: pe_at_h
+    type(surface_product_set), intent(in) :: products
+    real(wp), intent(in) :: s(:), mu(:), potentials(:,:,:,:), r_e
+    real(wp), allocatable, intent(out) :: x(:), w(:,:,:), q(:,:,:), log_h(:), ratio(:)
+    integer, allocatable, intent(out) :: ray(:), cell(:)
+    real(wp) :: r, p, e, first_integral
+    integer :: n_points, j, i, part, n, a, b, point
+
+    n_points = count(any(any(any(products%w /= 0._wp, dim=1), dim=1), dim=1))*SURFACE_PRODUCT_NODES
+    allocate(x(n_points), ray(n_points), cell(n_points), w(2,2,n_points), q(4,6,n_points), log_h(n_points), &
+      ratio(n_points))
+    point = 0
+    do j = 1, size(mu)
+      do i = 1, size(s)
+        do part = 1, 2
+          if (all(products%w(:,:,:,part,i,j) == 0._wp)) cycle
+          do n = 1, SURFACE_PRODUCT_NODES
+            point = point+1
+            x(point) = products%x(n,part,i,j)
+            ray(point) = j
+            cell(point) = i
+            w(:,:,point) = products%w(n,:,:,part,i,j)
+            do a = 1, 4
+              do b = 1, 6
+                call interp(s, potentials(a,b,:,j), size(s), x(point), q(a,b,point))
+              end do
+            end do
+            r = r_e*x(point)/(1._wp-x(point))
+            log_h(point) = products%log_h(n,part,i,j)
+            first_integral = uniform_background_enthalpy(r, mu(j), q(:,1,point))
+            call pe_at_h(max(first_integral, enthalpy_min), p, e)
+            ratio(point) = 0._wp
+            if (e+p > 0._wp) ratio(point) = p/(e+p)
+          end do
+        end do
+      end do
+    end do
+  end subroutine surface_product_points
+
+  ! One ray of the corrected surface rows D_i[f] = sum_d kernel(d) <f>_(i+d), d = -4..4 (surface_product_set;
+  ! records/qnm/il_surface_package_d1.md, revision) on the rows lo..hi, through the lambda order of delta = D_i minus
+  ! the closure's nodal row at i. A carrier c (factor at the nodes s, x_factor at the points x: the outgoing chi, or 1
+  ! for a real lambda-free closure; d/dlambda log c = -phase) takes every term to its row, which is over c(s_i).
+  ! Sources: per point the unphased density (kind 1) and sources (kind 2, lambda jets) weighted at both endpoints n of
+  ! its cell, times kernel(n-i) over c(s_i). Matter (kind 2, rows over c(x)) acts on the jets of the unknowns at x:
+  ! zeroth and first moments about s_i carried by c(x)/c(s_i), minus the nodal matter at i (add_surface_matter maps
+  ! them onto node jets). density_matter: matter of kind 1 (a closure whose density response multiplies the
+  ! unknowns). No other nodal sample enters, so the rows are continuous in the surface position; rows and
+  ! nodal_matter span lo..hi.
+  subroutine surface_moment_rows(kernel, lo, hi, s, factor, phase, cell, x, w, x_factor, x_phase, density, sources, &
+      matter, rows, nodal_matter, delta, zeroth, first_moment, density_matter)
+    integer, intent(in) :: lo, hi, cell(:)
+    real(wp), intent(in) :: kernel(-4:4), s(:), phase(:), x(:), w(:,:,:), x_phase(:)
+    complex(wp), intent(in) :: factor(:), x_factor(:), density(:,:,:), sources(:,:,0:,:), matter(:,:,:,0:,:)
+    complex(wp), intent(in) :: rows(:,:,0:,lo:), nodal_matter(:,:,:,0:,lo:)
+    complex(wp), intent(in), optional :: density_matter(:,:,:,0:,:)
+    complex(wp), intent(out) :: delta(:,:,lo:,0:), zeroth(:,:,:,lo:,0:), first_moment(:,:,:,lo:,0:)
+    complex(wp) :: source(size(delta,1),size(delta,2),0:2), ratio(0:2), carried(0:2)
+    integer :: order, point, endpoint, node, i
+
+    order = ubound(delta,4)
+    delta = 0._wp; zeroth = 0._wp; first_moment = 0._wp
+    do point = 1, size(x)
+      do endpoint = 1, 2
+        node = cell(point)+endpoint-1
+        source = 0._wp
+        source(:,:,0) = w(endpoint,1,point)*density(:,:,point)
+        source(:,:,0:order) = source(:,:,0:order)+w(endpoint,2,point)*sources(:,:,:,point)
+        do i = max(lo, node-4), min(hi, node+4)
+          delta(:,:,i,0) = delta(:,:,i,0)+kernel(node-i)*source(:,:,0)/factor(i)
+          if (order >= 1) delta(:,:,i,1) = delta(:,:,i,1)+kernel(node-i)* &
+            (source(:,:,1)+phase(i)*source(:,:,0))/factor(i)
+          if (order >= 2) delta(:,:,i,2) = delta(:,:,i,2)+kernel(node-i)* &
+            (source(:,:,2)+2._wp*phase(i)*source(:,:,1)+phase(i)**2*source(:,:,0))/factor(i)
+          call carrier_ratio(x_factor(point), x_phase(point), i, carried)
+          ratio = kernel(node-i)*w(endpoint,2,point)*carried
+          call add_carried(zeroth(:,:,:,i,:), ratio, matter(:,:,:,:,point))
+          call add_carried(first_moment(:,:,:,i,:), (x(point)-s(i))*ratio, matter(:,:,:,:,point))
+          if (.not. present(density_matter)) cycle
+          ratio = kernel(node-i)*w(endpoint,1,point)*carried
+          call add_carried(zeroth(:,:,:,i,:), ratio, density_matter(:,:,:,:,point))
+          call add_carried(first_moment(:,:,:,i,:), (x(point)-s(i))*ratio, density_matter(:,:,:,:,point))
+        end do
+      end do
+    end do
+    ratio = [(-1._wp,0._wp), (0._wp,0._wp), (0._wp,0._wp)]
+    do i = lo, hi
+      delta(:,:,i,:) = delta(:,:,i,:)-rows(:,:,0:order,i)
+      call add_carried(zeroth(:,:,:,i,:), ratio, nodal_matter(:,:,:,:,i))
+    end do
+
+  contains
+
+    ! c(y)/c(s_target) and its first two lambda derivatives (d/dlambda is -(phase(y)-phase(s_target)) times it).
+    subroutine carrier_ratio(value, value_phase, target, ratio)
+      complex(wp), intent(in) :: value
+      real(wp), intent(in) :: value_phase
+      integer, intent(in) :: target
+      complex(wp), intent(out) :: ratio(0:2)
+      real(wp) :: shift
+
+      shift = value_phase-phase(target)
+      ratio(0) = value/factor(target)
+      ratio(1) = -shift*ratio(0)
+      ratio(2) = shift**2*ratio(0)
+    end subroutine carrier_ratio
+
+    ! target += ratio x block with the product rule through the lambda order.
+    subroutine add_carried(target, ratio, block_terms)
+      complex(wp), intent(inout) :: target(:,:,:,0:)
+      complex(wp), intent(in) :: ratio(0:2), block_terms(:,:,:,0:)
+
+      target(:,:,:,0) = target(:,:,:,0)+ratio(0)*block_terms(:,:,:,0)
+      if (order >= 1) target(:,:,:,1) = target(:,:,:,1)+ratio(0)*block_terms(:,:,:,1)+ratio(1)*block_terms(:,:,:,0)
+      if (order >= 2) target(:,:,:,2) = target(:,:,:,2)+ratio(0)*block_terms(:,:,:,2)+ &
+        2._wp*ratio(1)*block_terms(:,:,:,1)+ratio(2)*block_terms(:,:,:,0)
+    end subroutine add_carried
+  end subroutine surface_moment_rows
+
+  ! Matter moments of surface_moment_rows onto node block jets (value, d_r, d_theta, d_rr, d_rtheta, d_thetatheta):
+  ! zeroth to the first size(zeroth,3) jets, and scale = dr/ds times the first moment of jets 1, 2, 3 to jets 2, 4, 5.
+  subroutine add_surface_matter(block, zeroth, first_moment, scale)
+    complex(wp), intent(inout) :: block(:,:,:)
+    complex(wp), intent(in) :: zeroth(:,:,:), first_moment(:,:,:)
+    real(wp), intent(in) :: scale
+    integer, parameter :: raised(3) = [2, 4, 5]
+    integer :: jet
+
+    block(:,:,1:size(zeroth,3)) = block(:,:,1:size(zeroth,3))+zeroth
+    do jet = 1, size(first_moment,3)
+      block(:,:,raised(jet)) = block(:,:,raised(jet))+scale*first_moment(:,:,jet)
+    end do
+  end subroutine add_surface_matter
 
   ! Radial nodes of the perturbation solvers: every background_refinement-th node of the background s_gp.
   integer function perturbation_radial_nodes() result(n_s)

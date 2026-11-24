@@ -321,9 +321,11 @@ contains
 
   ! The assembly of assemble_qnm_metric_band for any field count, size(powers,2).
   ! A false mixed_nodes(i,j) requires the mixed coefficient to vanish, including in any projected row.
+  ! row_nodes (with given node blocks): only the rows of the marked nodes, without centre or outer rows, an additive
+  ! part of an operator assembled elsewhere.
   subroutine assemble_qnm_field_band(grid, lambda, m_mode, mass, powers, matrix, row_scale, band, status, &
       reduced_outer_rows, matter_block, incoming_phase, block_first, blocks, node_blocks_given, radial_block, unphased, &
-      projected_row, angular_mean, mixed_nodes)
+      projected_row, angular_mean, mixed_nodes, row_nodes)
     type(qnm_grid), intent(inout) :: grid
     complex(wp), intent(in) :: lambda
     integer, intent(in) :: m_mode, powers(:,:)
@@ -341,7 +343,7 @@ contains
     logical, intent(in), optional :: unphased
     integer, intent(in), optional :: projected_row
     complex(wp), intent(in), optional :: angular_mean(:,:,:,:)
-    logical, intent(in), optional :: mixed_nodes(:,:)
+    logical, intent(in), optional :: mixed_nodes(:,:), row_nodes(:,:)
     type(stationary_point) :: point
     real(wp), allocatable :: Dt(:,:,:), Dtt(:,:,:), Dt0(:,:), Dtt0(:,:)
     integer, allocatable :: block_of(:), radial_first(:)
@@ -350,7 +352,7 @@ contains
     real(wp) :: jet_map(6), same, delta
     integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i, nb, b, fields, mix_row, ray
     integer :: offset, low, high
-    logical :: reduced_outer, to_blocks, outside, finite, given, use_phase, use_mixed
+    logical :: reduced_outer, to_blocks, outside, finite, given, use_phase, use_mixed, rows_only
 
     status = NEUTRAL_BAD_INPUT
     to_blocks = present(block_first) .and. present(blocks)
@@ -378,6 +380,11 @@ contains
     given = .false.
     if (present(node_blocks_given)) given = node_blocks_given
     if (given .and. .not. present(matter_block)) return
+    rows_only = present(row_nodes)
+    if (rows_only) then
+      if (.not. given .or. present(radial_block) .or. present(projected_row)) return
+      if (any(shape(row_nodes) /= [n_s, n_mu])) return
+    end if
     mix_row = 0
     if (present(projected_row) .neqv. present(angular_mean)) return
     if (present(projected_row)) then
@@ -445,8 +452,9 @@ contains
       if (finite) status = NEUTRAL_OK
       return
     end if
-    if (use_phase) call outgoing_phase(0._wp, grid%r_e, mass, phase_lambda, transform)
+    if (use_phase .and. .not. rows_only) call outgoing_phase(0._wp, grid%r_e, mass, phase_lambda, transform)
     do k = 1, fields
+      if (rows_only) exit
       row = qnm_field_unknown_index(n_mu, powers, k, 1, 1)
       if (row == 0) cycle
       if (use_phase) call add_entry(row, row, transform(2,1))
@@ -461,6 +469,7 @@ contains
     if (.not. reduced_outer) then
       last_i = n_s-1
       do j = 1, n_mu
+        if (rows_only) exit
         do k = 1, fields
           row = qnm_field_unknown_index(n_mu, powers, k, n_s, j)
           do d = 0, 6
@@ -472,6 +481,9 @@ contains
     end if
     do i = 2, last_i
       do j = 1, n_mu
+        if (rows_only) then
+          if (.not. row_nodes(i,j)) cycle
+        end if
         use_mixed = .true.
         if (present(mixed_nodes)) use_mixed = mixed_nodes(i,j)
         if (given) then

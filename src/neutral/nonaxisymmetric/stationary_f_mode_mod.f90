@@ -2,10 +2,10 @@ module stationary_f_mode_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use precision_mod, only: wp
   use neutral_result_mod, only: projected_mode, NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
-  use stationary_metric_mod, only: stationary_point, prepare_stationary_point, stationary_response, circular_velocity
+  use stationary_metric_mod, only: stationary_point, prepare_stationary_point, stationary_response
   use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, &
-    field_jets, solve_band_system, surface_fitted_quadrature, surface_density_moments, uniform_background_enthalpy, &
-    perturbation_radial_nodes
+    field_jets, solve_band_system, surface_fitted_quadrature, surface_product_quadrature, uniform_background_enthalpy, &
+    perturbation_radial_nodes, surface_product_set, surface_product_points, surface_moment_rows, add_surface_matter
   use trial_functions_mod, only: make_trial_functions, NONAXISYMMETRIC_TRIAL_BASIS
   use energy_projection_mod, only: project_energy_conservation
   use f_mode_continuation_mod, only: find_projected_mode
@@ -14,7 +14,7 @@ module stationary_f_mode_mod
   public :: physical_mode, solve_stationary_f_mode, write_stationary_f_mode, &
     static_tide_result, solve_static_tide, match_static_tide_exterior, static_tide_exterior_pair, &
     field_jets, solve_band_system, prepare_stationary_grid, surface_fitted_quadrature, &
-    stationary_grid, angular_derivative_matrices, prepare_stationary_density_response
+    stationary_grid, angular_derivative_matrices
 
   type, extends(stationary_grid) :: static_tide_result
     integer :: status = NEUTRAL_BAD_INPUT, equation_pair = 1, factorizations = 0
@@ -46,6 +46,17 @@ module stationary_f_mode_mod
     real(wp), allocatable :: delta_ur(:,:), delta_utheta(:,:), delta_uphi(:,:), support(:,:)
   end type physical_mode
 
+  ! Surface rows of the stationary metric: support nodes per ray and product points (surface_product_points) on the
+  ! nodes s; at each point the fluid state per unit e+p (e = 1-p/(e+p), p = p/(e+p), cs2 = 1, density response 0) and
+  ! per unit density response (no fluid state, density response 1), and the trial jets (value, d_r, d_theta).
+  type stationary_surface
+    logical, allocatable :: support(:,:)
+    integer, allocatable :: first(:), last(:), ray(:), cell(:)
+    real(wp) :: kernel(-4:4) = 0._wp
+    real(wp), allocatable :: s(:), x(:), w(:,:,:), trials(:,:,:)
+    type(stationary_point), allocatable :: unit(:), dry(:)
+  end type stationary_surface
+
 contains
 
   subroutine solve_stationary_f_mode(m_mode, j_max, k_max, reference_coefficients, min_overlap, result)
@@ -58,6 +69,8 @@ contains
     real(wp), intent(in) :: reference_coefficients(:), min_overlap
     type(physical_mode), intent(out) :: result
     type(stationary_point), allocatable :: points(:,:)
+    type(surface_product_set) :: products
+    type(stationary_surface) :: surface
     type(dual) :: p_dual
     real(wp), allocatable :: s(:), gx(:), gw(:), wm(:), ws(:), identity(:,:), Dr(:,:), Drr(:,:)
     real(wp), allocatable :: Dz(:,:), Dzz(:,:), Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:)
@@ -65,7 +78,7 @@ contains
     real(wp), allocatable :: trial(:,:,:), trial_jets(:,:,:,:), h_trial(:,:,:), L_trial(:,:,:)
     real(wp), allocatable :: matrix(:,:), factors(:,:), rhs(:,:), row_scale(:), jet_map(:), radial_scale(:)
     real(wp), allocatable :: e(:,:), p(:,:), cs2(:,:), ut(:,:), uphi(:,:), volume(:,:), rootg(:,:)
-    real(wp), allocatable :: nodal_response(:,:), density_moments(:,:), nodes(:,:), node_jets(:,:,:,:), &
+    real(wp), allocatable :: nodes(:,:), node_jets(:,:,:,:), &
       node_e(:,:), node_p(:,:), node_cs2(:,:), node_volume(:,:), node_response(:,:)
     real(wp), allocatable :: vr(:,:), vtheta(:,:), vphi(:,:), huu(:,:), trace_h(:,:), U(:,:)
     real(wp), allocatable :: hc_jets(:,:,:), L_jets(:,:,:)
@@ -114,9 +127,9 @@ contains
     estimated_bytes = 8._wp*n*(5*band+2)+6000._wp*np+256._wp*np*nt+24._wp*real(n_s,wp)**2
     if (estimated_bytes > 8._wp*1024._wp**3) return
     allocate(points(n_s,n_mu), e(n_s,n_mu), p(n_s,n_mu), cs2(n_s,n_mu), &
-      ut(n_s,n_mu), uphi(n_s,n_mu), volume(n_s,n_mu), rootg(n_s,n_mu), nodal_response(n_s,n_mu))
+      ut(n_s,n_mu), uphi(n_s,n_mu), volume(n_s,n_mu), rootg(n_s,n_mu))
     e = 0._wp; p = 0._wp; cs2 = 0._wp; ut = 1._wp; uphi = 0._wp; volume = 0._wp
-    rootg = 0._wp; zero = 0._wp; result%support = 0._wp; nodal_response = 0._wp
+    rootg = 0._wp; zero = 0._wp; result%support = 0._wp
     result%message = 'Invalid fluid or metric background'
     do j = 1, n_mu
       sn = sqrt(1._wp-result%mu(j)**2)
@@ -134,7 +147,6 @@ contains
             result%support(i,j) = log_h
           end if
         end if
-        nodal_response(i,j) = response
         call prepare_stationary_point(result%r(i), result%mu(j), q, Omega_e, m_mode, e(i,j), p(i,j), &
           cs2(i,j), points(i,j), status, density_response=response)
         if (status /= NEUTRAL_OK) then
@@ -151,8 +163,9 @@ contains
     end do
     call surface_fitted_quadrature(s, result%mu, wm, potentials, nodes, node_jets, node_e, node_p, node_cs2, &
       node_volume, density_response=node_response)
-    call surface_density_moments(s, result%mu, potentials(:,1,:,:), nodes(n_s+1,:), nodal_response, density_moments, status)
-    if (status == NEUTRAL_OK) call prepare_stationary_density_response(points, density_moments, Omega_e, status)
+    call surface_product_quadrature(s, result%mu, potentials(:,1,:,:), nodes(n_s+1,:), status, products)
+    if (status == NEUTRAL_OK) call prepare_stationary_surface(products, s, result%mu, potentials, Omega_e, m_mode, .false., &
+      surface, status, [j_max, k_max])
     if (status /= NEUTRAL_OK) then
       result%status = status
       result%message = 'Invalid stationary surface density moments'
@@ -166,7 +179,7 @@ contains
       trial_jets(:,:,:,k) = jets
     end do
     call solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
-      trial_jets, 0, 0._wp*result%mu, rhs, result%metric_residual, status, result%factorizations)
+      trial_jets, 0, 0._wp*result%mu, surface, rhs, result%metric_residual, status, result%factorizations)
     if (status /= NEUTRAL_OK) then
       result%status = status
       result%message = 'Singular fixed-background metric operator'
@@ -263,32 +276,67 @@ contains
     result%status = NEUTRAL_OK
   end subroutine solve_stationary_f_mode
 
-  subroutine prepare_stationary_density_response(points, moments, Omega, status)
-    type(stationary_point), intent(inout) :: points(:,:)
-    real(wp), intent(in) :: moments(:,:), Omega
+  ! Product points of the stationary surface rows (stationary_surface) from a product set on the nodes s; with
+  ! trial_orders the trial jets of make_trial_functions(m_mode, trial_orders(1), trial_orders(2)), else one zero trial.
+  subroutine prepare_stationary_surface(products, s, mu, potentials, Omega, m_mode, static_tide, surface, status, &
+      trial_orders)
+    use para_mod, only: r_e
+    type(surface_product_set), intent(in) :: products
+    real(wp), intent(in) :: s(:), mu(:), potentials(:,:,:,:), Omega
+    integer, intent(in) :: m_mode
+    logical, intent(in) :: static_tide
+    type(stationary_surface), intent(out) :: surface
     integer, intent(out) :: status
-    real(wp) :: norm_u
-    integer :: i, j
+    integer, intent(in), optional :: trial_orders(2)
+    real(wp), allocatable :: q(:,:,:), log_h(:), ratio(:), trial(:,:,:), radial_slope(:,:,:), polar_slope(:,:,:)
+    integer :: n_points, p, j, first, last
 
-    status = NEUTRAL_BAD_INPUT
-    if (any(shape(points) /= shape(moments)) .or. size(points,1) < 3 .or. size(points,2) < 1) return
-    if (.not. ieee_is_finite(Omega) .or. Omega < 0._wp) return
-    if (Omega == 0._wp) then
-      if (.not. all(points(2:size(points,1)-1,:)%static_tide)) return
+    call surface_product_points(products, s, mu, potentials, r_e, surface%x, surface%ray, surface%cell, surface%w, q, &
+      log_h, ratio)
+    n_points = size(surface%x)
+    status = NEUTRAL_OK
+    surface%s = s
+    surface%first = products%first
+    surface%last = products%last
+    surface%kernel = products%kernel
+    allocate(surface%support(size(s),size(mu)), surface%unit(n_points), surface%dry(n_points))
+    surface%support = .false.
+    do j = 1, size(mu)
+      if (products%last(j) >= products%first(j)) surface%support(products%first(j):products%last(j),j) = .true.
+    end do
+    do p = 1, n_points
+      call prepare_stationary_point(r_e*surface%x(p)/(1._wp-surface%x(p)), mu(surface%ray(p)), q(:,:,p), Omega, m_mode, &
+        1._wp-ratio(p), ratio(p), 1._wp, surface%unit(p), status, static_tide=static_tide, density_response=0._wp)
+      if (status /= NEUTRAL_OK) return
+      surface%dry(p) = surface%unit(p)
+      surface%dry(p)%fluid = .false.
+      surface%dry(p)%e = 0._wp; surface%dry(p)%p = 0._wp
+      surface%dry(p)%density_response = 1._wp
+    end do
+    if (.not. present(trial_orders)) then
+      allocate(surface%trials(3,1,n_points))
+      surface%trials = 0._wp
+      return
     end if
-    if (.not. all(ieee_is_finite(moments)) .or. any(moments < 0._wp)) return
-    do j = 1, size(points,2)
-      do i = 2, size(points,1)-1
-        associate (point => points(i,j))
-          point%density_response = moments(i,j)
-          if (point%fluid .or. moments(i,j) == 0._wp) cycle
-          call circular_velocity(point%g, point%dg, Omega, norm_u, point%u, point%uc, point%grad_log_ut)
-          if (.not. ieee_is_finite(norm_u) .or. norm_u <= 0._wp) return
-        end associate
+    do j = 1, size(mu)
+      first = count(surface%ray < j)+1; last = count(surface%ray <= j)
+      if (last < first) cycle
+      call make_trial_functions(m_mode, trial_orders(1), trial_orders(2), surface%x(first:last)/ &
+        (1._wp-surface%x(first:last)), mu(j:j), trial, status, radial_slope=radial_slope, polar_slope=polar_slope)
+      if (status /= NEUTRAL_OK) return
+      if (.not. allocated(surface%trials)) allocate(surface%trials(3,size(trial,3),n_points))
+      do p = first, last
+        surface%trials(1,:,p) = trial(p-first+1,1,:)
+        surface%trials(2,:,p) = radial_slope(p-first+1,1,:)/r_e
+        surface%trials(3,:,p) = polar_slope(p-first+1,1,:)
       end do
     end do
+    if (.not. allocated(surface%trials)) allocate(surface%trials(3,(trial_orders(1)+1)*(trial_orders(2)+1),0))
+    status = NEUTRAL_BAD_INPUT
+    if (.not. all(ieee_is_finite(surface%trials))) return
     status = NEUTRAL_OK
-  end subroutine prepare_stationary_density_response
+  end subroutine prepare_stationary_surface
+
 
   subroutine project_stationary_trials(m_mode, k_max, s, mu, wm, nodes, node_jets, node_e, node_p, node_cs2, &
       node_volume, node_response, trial_jets, h_trial, L_trial, &
@@ -432,11 +480,13 @@ contains
     integer, intent(in), optional :: equation_pair
     logical, intent(in), optional :: full_model
     type(stationary_point), allocatable :: points(:,:)
+    type(surface_product_set) :: products
+    type(stationary_surface) :: surface
     type(dual) :: p_dual
     real(wp), allocatable :: s(:), wm(:), ws(:), identity(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:)
     real(wp), allocatable :: Dt0(:,:), Dtt0(:,:), radial_scale(:), potentials(:,:,:,:), trial_jets(:,:,:,:)
     real(wp), allocatable :: rhs(:,:), h_jets(:,:,:), K_jets(:,:,:), y(:), areal_r(:)
-    real(wp), allocatable :: radial_jets(:,:,:), nodal_response(:,:), density_moments(:,:)
+    real(wp), allocatable :: radial_jets(:,:,:)
     real(wp) :: zero(6), ep, pres, c2, log_h, hh, tt, gscale(4), volume, volume_sum, sn, stellar_mass, radius
     real(wp) :: sum_eq(4,4), amp, factor, estimated_bytes, response
     real(wp) :: full_jets(6,6)
@@ -472,8 +522,8 @@ contains
     call prepare_stationary_grid(2, n_s, n_mu, s, result, wm, ws, identity, &
       Dr, Drr, Dt, Dtt, Dt0, Dtt0, radial_scale, potentials, radial_reach, band, .true.)
     if (any(result%r(i_match) <= r_e) .or. result%r(n_s) <= r_e) return
-    allocate(points(n_s,n_mu), trial_jets(6,n_s,n_mu,1), result%h(n_s,n_mu), result%K(n_s,n_mu), nodal_response(n_s,n_mu))
-    zero = 0._wp; trial_jets = 0._wp; nodal_response = 0._wp
+    allocate(points(n_s,n_mu), trial_jets(6,n_s,n_mu,1), result%h(n_s,n_mu), result%K(n_s,n_mu))
+    zero = 0._wp; trial_jets = 0._wp
     do j = 1, n_mu
       do i = 2, n_s
         ep = 0._wp; pres = 0._wp; c2 = 0._wp; response = 0._wp
@@ -485,7 +535,6 @@ contains
             c2 = p_dual%der
           end if
         end if
-        nodal_response(i,j) = response
         call prepare_stationary_point(result%r(i), result%mu(j), potentials(:,:,i,j), 0._wp, 2, ep, pres, &
           c2, points(i,j), status, static_tide=.true., density_response=response)
         if (status /= NEUTRAL_OK) then
@@ -495,16 +544,16 @@ contains
       end do
     end do
     ! Spherical equilibrium fixes the surface at s = 1/2 on every ray.
-    call surface_density_moments(s, result%mu, potentials(:,1,:,:), [(0.5_wp,j=1,n_mu)], &
-      nodal_response, density_moments, status)
-    if (status == NEUTRAL_OK) call prepare_stationary_density_response(points, density_moments, 0._wp, status)
+    call surface_product_quadrature(s, result%mu, potentials(:,1,:,:), [(0.5_wp,j=1,n_mu)], status, products)
+    if (status == NEUTRAL_OK) call prepare_stationary_surface(products, s, result%mu, potentials, 0._wp, 2, .true., surface, &
+      status)
     if (status /= NEUTRAL_OK) then
       result%status = status
       result%message = 'Invalid static tide surface density moments'
       return
     end if
     call solve_stationary_metric(points, 2, identity, Dr, Drr, Dt, Dtt, radial_reach, trial_jets, kind, &
-      1._wp-result%mu**2, rhs, result%band_residual, result%status, result%factorizations, result%rcond)
+      1._wp-result%mu**2, surface, rhs, result%band_residual, result%status, result%factorizations, result%rcond)
     if (result%status /= NEUTRAL_OK) return
     result%h = 0._wp; result%K = 0._wp
     result%h(n_s,:) = 1._wp-result%mu**2
@@ -642,20 +691,23 @@ contains
     derivatives(2) = 3._wp*x*log((x+1._wp)/(x-1._wp))-6._wp-2._wp*(x*x+1._wp)/(x*x-1._wp)**2
   end subroutine static_tide_exterior_pair
 
+  ! surface: the surface rows of the matter (surface_moment_rows, carrier 1), added to the support rows.
   subroutine solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
-      trial_jets, response_kind, outer_h, rhs, metric_residual, status, factorizations, rcond)
+      trial_jets, response_kind, outer_h, surface, rhs, metric_residual, status, factorizations, rcond)
+    use para_mod, only: r_e
     type(stationary_point), intent(in) :: points(:,:)
     integer, intent(in) :: m_mode, radial_reach, response_kind
     real(wp), intent(in) :: identity(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:), trial_jets(:,:,:,:)
     real(wp), intent(in) :: outer_h(:)
+    type(stationary_surface), intent(in) :: surface
     real(wp), allocatable, intent(out) :: rhs(:,:)
     real(wp), intent(out) :: metric_residual
     integer, intent(out) :: status, factorizations
     real(wp), intent(out), optional :: rcond
-    real(wp), allocatable :: matrix(:,:), row_scale(:)
+    real(wp), allocatable :: matrix(:,:), row_scale(:), surface_delta(:,:,:,:), surface_matter(:,:,:,:,:)
     integer, allocatable :: indices(:,:,:)
     real(wp), allocatable :: coefficient(:,:,:)
-    real(wp) :: hj(6), lj(6), zero(6), jet_map(6), value, hh, tt, uj(3), full_jets(6,6)
+    real(wp) :: zero(6), jet_map(6), value, hh, tt, uj(3)
     complex(wp) :: equations(4,4), velocity(4)
     integer :: n_s, n_mu, nf, n, nt, band, i, j, k, ii, jj, b, c, field, term, row, col, idx, last_i
 
@@ -687,6 +739,8 @@ contains
     band = nf*((radial_reach+1)*n_mu-1)+nf-1
     allocate(matrix(2*band+1,n), rhs(n,nt), row_scale(n))
     matrix = 0._wp; rhs = 0._wp; row_scale = 0._wp; zero = 0._wp
+    call surface_rows(status)
+    if (status /= NEUTRAL_OK) return
     last_i = n_s-1
     if (response_kind == 1 .or. response_kind == 3 .or. response_kind == 4) last_i = n_s
     do j = 1, n_mu
@@ -695,30 +749,12 @@ contains
         coefficient = 0._wp
         do field = 1, nf
           do term = 1, 6
-            hj = zero; lj = zero
-            if (field == 1) hj(term) = 1._wp
-            if (field == 2) lj(term) = 1._wp
-            if (response_kind == 4) then
-              full_jets = 0._wp
-              full_jets(term,field) = 1._wp
-              call stationary_response(points(i,j), m_mode, zero(1:3), zero, zero, equations, velocity, hh, tt, status, &
-                full_fields=full_jets)
-            else if (response_kind == 1 .or. response_kind == 3) then
-              call stationary_response(points(i,j), m_mode, zero(1:3), hj, zero, equations, velocity, hh, tt, status, &
-                K_field=lj)
-            else
-              call stationary_response(points(i,j), m_mode, zero(1:3), hj, lj, equations, velocity, hh, tt, status)
-            end if
+            call unit_response(points(i,j), field, term, equations, status)
             if (status /= NEUTRAL_OK) return
-            if (response_kind == 4) then
-              coefficient(:,field,term) = [real(equations(1,1),wp),real(equations(2,3),wp),aimag(equations(3,4))]
-            else
-              coefficient(:,field,term) = [real(equations(1,1),wp), aimag(equations(1,2))]
-            end if
-            if (response_kind == 1 .or. response_kind == 3) coefficient(2,field,term) = real(equations(2,3),wp)
-            if (response_kind == 3 .and. i < n_s) coefficient(2,field,term) = real(equations(2,2),wp)
+            coefficient(:nf,field,term) = selected(equations, i < n_s)
           end do
         end do
+        if (surface%support(i,j)) coefficient(:nf,:nf,1:2) = coefficient(:nf,:nf,1:2)+surface_matter(:,:,1:2,i,j)
         do jj = 1, n_mu
           do ii = max(1, i-radial_reach), min(n_s, i+radial_reach)
             if (response_kind == 0 .and. (ii == 1 .or. ii == n_s)) cycle
@@ -753,8 +789,138 @@ contains
         end do
       end do
     end do
+    do j = 1, n_mu
+      do i = 2, n_s-1
+        if (.not. surface%support(i,j)) cycle
+        idx = nf*((i-2)*n_mu+j-1)
+        rhs(idx+1:idx+nf,:) = rhs(idx+1:idx+nf,:)+surface_delta(:,:,i,j)
+      end do
+    end do
     call solve_band_system(matrix, row_scale, band, rhs, metric_residual, status, factorizations, rcond, &
       merge(1.e-12_wp, 0._wp, response_kind == 4))
+
+  contains
+
+    ! Equations of the unit jet `term` of metric field `field` (h, then L or K, or the six independent fields).
+    subroutine unit_response(at, field, term, equations, status, matter_stress)
+      type(stationary_point), intent(in) :: at
+      integer, intent(in) :: field, term
+      complex(wp), intent(out) :: equations(4,4)
+      integer, intent(out) :: status
+      complex(wp), intent(out), optional :: matter_stress(4,4)
+      real(wp) :: unit_h(6), unit_l(6), unit_fields(6,6), unit_hh, unit_tt
+      complex(wp) :: unit_velocity(4)
+
+      unit_h = zero; unit_l = zero
+      if (field == 1) unit_h(term) = 1._wp
+      if (field == 2) unit_l(term) = 1._wp
+      if (response_kind == 4) then
+        unit_fields = 0._wp
+        unit_fields(term,field) = 1._wp
+        call stationary_response(at, m_mode, zero(1:3), zero, zero, equations, unit_velocity, unit_hh, unit_tt, status, &
+          full_fields=unit_fields, matter_stress=matter_stress)
+      else if (response_kind == 1 .or. response_kind == 3) then
+        call stationary_response(at, m_mode, zero(1:3), unit_h, zero, equations, unit_velocity, unit_hh, unit_tt, status, &
+          K_field=unit_l, matter_stress=matter_stress)
+      else
+        call stationary_response(at, m_mode, zero(1:3), unit_h, unit_l, equations, unit_velocity, unit_hh, unit_tt, &
+          status, matter_stress=matter_stress)
+      end if
+    end subroutine unit_response
+
+    ! The rows of this response kind taken from the equations (interior: below the outer node).
+    function selected(equations, interior) result(values)
+      complex(wp), intent(in) :: equations(4,4)
+      logical, intent(in) :: interior
+      real(wp) :: values(nf)
+
+      if (response_kind == 4) then
+        values = [real(equations(1,1),wp),real(equations(2,3),wp),aimag(equations(3,4))]
+        return
+      end if
+      values(1) = real(equations(1,1),wp)
+      if (nf == 1) return
+      values(2) = aimag(equations(1,2))
+      if (response_kind == 1 .or. response_kind == 3) values(2) = real(equations(2,3),wp)
+      if (response_kind == 3 .and. interior) values(2) = real(equations(2,2),wp)
+    end function selected
+
+    ! Surface rows per ray: at each product point the trial sources and the value-jet matter, per unit e+p (kind 2)
+    ! and per unit density response (kind 1), the own nodal rows and matter of the rows; moments to the value and
+    ! d_r jets (surface_matter) and the row corrections (surface_delta).
+    subroutine surface_rows(status)
+      integer, intent(out) :: status
+      complex(wp), allocatable :: density(:,:,:), sources(:,:,:,:), matter(:,:,:,:,:), density_matter(:,:,:,:,:), &
+        rows(:,:,:,:), nodal(:,:,:,:,:), delta(:,:,:,:), zeroth(:,:,:,:,:), first_moment(:,:,:,:,:), ones(:)
+      complex(wp) :: unit_equations(4,4), stress(4,4), block(nf,nf,6), node_ones(n_s)
+      real(wp), allocatable :: zero_phase(:)
+      real(wp) :: node_phase(n_s), point_jets(3)
+      integer :: ray, node, p, trial, unit_field, lo, hi, first_point, last_point
+
+      status = NEUTRAL_OK
+      allocate(surface_delta(nf,nt,n_s,n_mu), surface_matter(nf,nf,6,n_s,n_mu))
+      surface_delta = 0._wp; surface_matter = 0._wp
+      node_ones = (1._wp, 0._wp); node_phase = 0._wp
+      do ray = 1, n_mu
+        lo = surface%first(ray); hi = surface%last(ray)
+        if (hi < lo) cycle
+        first_point = count(surface%ray < ray)+1; last_point = count(surface%ray <= ray)
+        allocate(density(nf,nt,first_point:last_point), sources(nf,nt,0:0,first_point:last_point), &
+          matter(nf,nf,1,0:0,first_point:last_point), density_matter(nf,nf,1,0:0,first_point:last_point), &
+          ones(first_point:last_point), zero_phase(first_point:last_point), rows(nf,nt,0:0,lo:hi), &
+          nodal(nf,nf,1,0:0,lo:hi))
+        density = 0._wp; sources = 0._wp; rows = 0._wp; nodal = 0._wp
+        ones = (1._wp, 0._wp); zero_phase = 0._wp
+        do p = first_point, last_point
+          do trial = 1, nt
+            if (response_kind /= 0) exit
+            point_jets = surface%trials(:,trial,p)
+            call stationary_response(surface%unit(p), m_mode, point_jets, zero, zero, unit_equations, velocity, hh, tt, &
+              status)
+            if (status /= NEUTRAL_OK) return
+            sources(:,trial,0,p) = -selected(unit_equations, .true.)
+            call stationary_response(surface%dry(p), m_mode, point_jets, zero, zero, unit_equations, velocity, hh, tt, &
+              status)
+            if (status /= NEUTRAL_OK) return
+            density(:,trial,p) = -selected(unit_equations, .true.)
+          end do
+          do unit_field = 1, nf
+            call unit_response(surface%unit(p), unit_field, 1, unit_equations, status, stress)
+            if (status /= NEUTRAL_OK) return
+            matter(:,unit_field,1,0,p) = selected(-8._wp*acos(-1._wp)*stress, .true.)
+            call unit_response(surface%dry(p), unit_field, 1, unit_equations, status, stress)
+            if (status /= NEUTRAL_OK) return
+            density_matter(:,unit_field,1,0,p) = selected(-8._wp*acos(-1._wp)*stress, .true.)
+          end do
+        end do
+        do node = lo, hi
+          do trial = 1, nt
+            if (response_kind /= 0) exit
+            call stationary_response(points(node,ray), m_mode, trial_jets(1:3,node,ray,trial), zero, zero, &
+              unit_equations, velocity, hh, tt, status)
+            if (status /= NEUTRAL_OK) return
+            rows(:,trial,0,node) = -selected(unit_equations, .true.)
+          end do
+          do unit_field = 1, nf
+            call unit_response(points(node,ray), unit_field, 1, unit_equations, status, stress)
+            if (status /= NEUTRAL_OK) return
+            nodal(:,unit_field,1,0,node) = selected(-8._wp*acos(-1._wp)*stress, .true.)
+          end do
+        end do
+        allocate(delta(nf,nt,lo:hi,0:0), zeroth(nf,nf,1,lo:hi,0:0), first_moment(nf,nf,1,lo:hi,0:0))
+        call surface_moment_rows(surface%kernel, lo, hi, surface%s, node_ones, node_phase, &
+          surface%cell(first_point:last_point), surface%x(first_point:last_point), surface%w(:,:,first_point:last_point), &
+          ones, zero_phase, density, sources, matter, rows, nodal, delta, zeroth, first_moment, density_matter)
+        do node = lo, hi
+          surface_delta(:,:,node,ray) = real(delta(:,:,node,0), wp)
+          block = (0._wp, 0._wp)
+          call add_surface_matter(block, zeroth(:,:,:,node,0), first_moment(:,:,:,node,0), &
+            r_e/(1._wp-surface%s(node))**2)
+          surface_matter(:,:,:,node,ray) = real(block, wp)
+        end do
+        deallocate(density, sources, matter, density_matter, ones, zero_phase, rows, nodal, delta, zeroth, first_moment)
+      end do
+    end subroutine surface_rows
   end subroutine solve_stationary_metric
 
   subroutine write_stationary_f_mode(result, path)

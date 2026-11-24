@@ -1,34 +1,29 @@
 program test_qnm_surface_moments
-  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_positive_inf
+  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_positive_inf, ieee_is_finite
   use precision_mod, only: wp
   use para_mod, only: eos_file, r_e, Omega_e, h_center, gama, rho, enthalpy_min, SMAX
-  use eos_mod, only: loadEos
+  use eos_mod, only: loadEos, pe_at_h, tail_gamma
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
-  use perturbation_grid_mod, only: surface_density_moments, surface_power_moments, surface_product_set
-  use toolkit_mod, only: interp_stencil
-  use stationary_f_mode_mod, only: prepare_stationary_density_response
-  use stationary_metric_mod, only: stationary_point, prepare_stationary_point, stationary_response
+  use perturbation_grid_mod, only: surface_product_quadrature, surface_power_moments, surface_product_set, &
+    surface_product_points, surface_moment_rows, add_surface_matter, uniform_background_enthalpy, SURFACE_PRODUCT_NODES
+  use toolkit_mod, only: interp_stencil, interp
   use spectral_hub_mod, only: gauss_legendre
   use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
 
-  integer, parameter :: ns = 9, aligned = 5
-  real(wp), parameter :: rotation = 0.04_wp
-  real(wp) :: h, angular_nodes(2), angular_weights(2), ray, flat(4,6), field(6), zero(6)
-  real(wp) :: source_error(3), matrix_error, stress_factor, h_uu, trace_h, recovered(ns), expected_metric(ns)
-  complex(wp) :: equations(4,4), vacuum_equations(4,4), velocity(4)
-  type(stationary_point) :: points(ns,1), vacuum_point
-  real(wp) :: nodes(ns), nodal(ns,1), potential(4,ns,1), cut, offsets(7), sly_gamma, moment_bar
-  real(wp) :: q, b, max_error(3), got(ns), expected(ns), cell(2), wet(2), pref(2), m(2), nan, inf
-  real(wp) :: depth(2), dmax, dmin, integral(0:2), gx(3), gw(3), x, t, delta
-  real(wp) :: powers(0:7), beta, exact_power, power_error, gx12(12), gw12(12), kernel_error, slope_error
-  real(wp) :: grid17(17), weights(11), slopes(11), plain(11), values(17), polynomial_slope, hat_moment
-  real(wp), allocatable :: density_moment(:,:), other_moment(:,:)
+  integer, parameter :: ns = 25, aligned = 15
+  real(wp) :: h, x, t, delta, q, beta, exact_power, power_error, kernel_error, slope_error, cut, nan, inf
+  real(wp) :: nodes(ns), potential(4,ns,1), potentials(4,6,ns,1), offsets(7), wet(2), exact_weights(0:4)
+  real(wp) :: powers(0:7), gx12(12), gw12(12), grid17(17), weights(11), slopes(11), plain(11), values(17)
+  real(wp) :: polynomial_slope, totals(2,7), gap(2,2)
+  real(wp), allocatable :: point_x(:), point_w(:,:,:), point_q(:,:,:), point_log_h(:), point_ratio(:)
+  integer, allocatable :: point_ray(:), point_cell(:)
   type(surface_product_set) :: products
-  integer :: first, first_plain
-  integer :: i, j, k, n, unit, status
+  integer :: first, first_plain, i, j, k, unit, status, n, part
+  logical :: ordered
   character(256) :: input
-  namelist /surface_manufactured/ offsets, sly_gamma, moment_bar, eos_file
+  character(64) :: tails(3)
+  namelist /surface_manufactured/ offsets, eos_file, tails
 
   call get_command_argument(1, input)
   open(newunit=unit, file=trim(input), status='old', action='read')
@@ -37,93 +32,6 @@ program test_qnm_surface_moments
   write(*, nml=surface_manufactured)
   h = SMAX/real(ns-1,wp)
   nodes = [(real(i-1,wp)*h,i=1,ns)]
-  call gauss_legendre(2, angular_nodes, angular_weights)
-  ray = 2._wp*angular_nodes(2)-1._wp
-  flat = 0._wp; zero = 0._wp; field = zero; field(1) = 0.25_wp
-  max_error = 0._wp
-  source_error = 0._wp; matrix_error = 0._wp
-  do n = 1, 3
-    b = 0._wp; q = 1._wp
-    if (n >= 2) b = 0.7_wp
-    if (n == 3) q = 1._wp/(sly_gamma-1._wp)
-    do j = 1, size(offsets)
-      cut = nodes(aligned)+h*offsets(j)
-      got = 0._wp; expected = 0._wp
-      do i = 1, ns-1
-        cell = nodes(i:i+1)
-        wet = [cell(1),min(cell(2),cut)]
-        if (wet(2) <= wet(1)) cycle
-        depth = cut-wet
-        pref = 1._wp+b*depth
-        call surface_power_moments(cell, wet, cut, q, pref, m)
-        got(i:i+1) = got(i:i+1)+m
-        ! Analytic primitives in depth and the zeroth and first moments of the cell source.
-        dmax = depth(1); dmin = depth(2)
-        do k = 0, 2
-          integral(k) = (dmax**(q+real(k,wp))-dmin**(q+real(k,wp)))/(q+real(k,wp))
-        end do
-        delta = (integral(0)+b*integral(1))/h
-        t = (integral(1)+b*integral(2))/h
-        m(2) = ((cut-cell(1))*delta-t)/h
-        m(1) = delta-m(2)
-        expected(i:i+1) = expected(i:i+1)+m
-      end do
-      max_error(n) = max_or_nan([max_error(n),abs(got-expected)/maxval(abs(expected))])
-      call assert_true('fully dry rows have zero moment', all(pack(got,nodes > cut+h) == 0._wp))
-      do i = 2, ns-1
-        call prepare_stationary_point(nodes(i)/(1._wp-nodes(i)), ray, flat, rotation, 2, &
-          0._wp, 0._wp, 0._wp, points(i,1), status)
-        if (status /= NEUTRAL_OK) error stop 'manufactured stationary geometry refused'
-      end do
-      call prepare_stationary_density_response(points, reshape(got,[ns,1]), rotation, status)
-      if (status /= NEUTRAL_OK) error stop 'manufactured stationary density moments refused'
-      recovered = 0._wp; expected_metric = 0._wp
-      do i = 2, ns-1
-        associate (point => points(i,1))
-          stress_factor = -8._wp*acos(-1._wp)*(point%uc(1)**2+0.5_wp*point%g(1,1))
-          call stationary_response(point, 2, [1._wp,0._wp,0._wp], zero, zero, equations, velocity, h_uu, trace_h, status)
-          if (status /= NEUTRAL_OK .or. point%fluid .or. any(velocity /= 0._wp)) &
-            error stop 'manufactured density moment enabled fluid motion'
-          if (aimag(equations(1,2)) /= 0._wp) error stop 'dry density entered tr RHS'
-          recovered(i) = real(equations(1,1),wp)/stress_factor
-          vacuum_point = point
-          vacuum_point%density_response = 0._wp
-          call stationary_response(vacuum_point, 2, zero(1:3), field, zero, vacuum_equations, velocity, h_uu, trace_h, status)
-          if (status /= NEUTRAL_OK) error stop 'manufactured vacuum matrix row refused'
-          call stationary_response(point, 2, zero(1:3), field, zero, equations, velocity, h_uu, trace_h, status)
-          if (status /= NEUTRAL_OK .or. aimag(equations(1,2)) /= aimag(vacuum_equations(1,2))) &
-            error stop 'dry density entered tr matrix'
-          expected_metric(i) = 0.5_wp*h_uu*expected(i)
-          recovered(i) = recovered(i)-expected(i)
-          matrix_error = max_or_nan([matrix_error, abs(real(equations(1,1)-vacuum_equations(1,1),wp)/stress_factor &
-            -expected_metric(i))/maxval(abs(expected(2:ns-1)))])
-        end associate
-      end do
-      source_error(n) = max_or_nan([source_error(n),abs(recovered(2:ns-1))/maxval(abs(expected(2:ns-1)))])
-    end do
-  end do
-
-  ! A thin partial interval far inside a tail has a quartic integrand at q=3.
-  call gauss_legendre(3, gx, gw)
-  cell = [0.125_wp,0.25_wp]; wet = [0.2_wp,0.20000001_wp]; cut = 0.5_wp
-  pref = 1._wp+0.7_wp*(cut-wet)
-  call surface_power_moments(cell, wet, cut, 3._wp, pref, m)
-  expected(:2) = 0._wp
-  do i = 1, 3
-    x = wet(1)+gx(i)*(wet(2)-wet(1))
-    t = (x-cell(1))/(cell(2)-cell(1))
-    expected(:2) = expected(:2)+gw(i)*(cut-x)**2*(1._wp+0.7_wp*(cut-x))*[1._wp-t,t]
-  end do
-  expected(:2) = expected(:2)*(wet(2)-wet(1))/(cell(2)-cell(1))
-  write(*,'(A,5ES24.15)') 'SURFACE_MANUFACTURED constant, affine, SLy, thin, q ', max_error, &
-    maxval(abs(m-expected(:2)))/maxval(abs(expected(:2))), q
-  call assert_true('manufactured moments match analytic integrals', max_or_nan([max_error]) <= moment_bar)
-  write(*,'(A,4ES24.15)') 'STATIONARY_MANUFACTURED constant, affine, power, matrix ', source_error, matrix_error
-  call assert_true('stationary tt RHS and matrix recover manufactured density moments', &
-    max_or_nan([source_error,matrix_error]) <= moment_bar)
-  call assert_true('thin tail panel matches quartic quadrature', max_or_nan([abs(m-expected(:2))]) <= moment_bar*maxval(abs(m)))
-  call surface_power_moments(cell, [wet(1),wet(1)], cut, 1._wp, pref, m)
-  call assert_true('zero width gives no deposition', all(m == 0._wp))
 
   ! Product-rule integrals: the cut cell (f = 1) against Beta(k+1,q) = k!/(q(q+1)..(q+k)), a thin panel (series)
   ! and a deep panel (primitives) against 12-point Gauss of the smooth integrand.
@@ -133,7 +41,7 @@ program test_qnm_surface_moments
     q = 1._wp
     if (n == 2) q = 1.25_wp
     if (n == 3) q = 3._wp
-    call surface_power_moments([0._wp,1._wp], [0.2_wp,0.5_wp], 0.5_wp, q, [1._wp,1._wp], m, integrals=powers)
+    call surface_power_moments([0.2_wp,0.5_wp], 0.5_wp, q, powers)
     do k = 0, 7
       beta = 1._wp/q
       do i = 1, k
@@ -143,7 +51,7 @@ program test_qnm_surface_moments
     end do
     do j = 1, 2
       wet = [0.2_wp, merge(0.21_wp, 0.35_wp, j == 1)]
-      call surface_power_moments([0._wp,1._wp], wet, 0.5_wp, q, [1._wp,1._wp], m, integrals=powers)
+      call surface_power_moments(wet, 0.5_wp, q, powers)
       do k = 0, 7
         exact_power = 0._wp
         do i = 1, 12
@@ -155,6 +63,8 @@ program test_qnm_surface_moments
   end do
   write(*,'(A,ES24.15)') 'SURFACE_POWER_INTEGRALS max relative error ', power_error
   call assert_true('product-rule power integrals match Beta and Gauss references', power_error <= 1.e-12_wp)
+  call surface_power_moments([0.2_wp,0.2_wp], 0.5_wp, 1._wp, powers)
+  call assert_true('zero-width panel gives zero integrals', all(powers == 0._wp))
 
   ! interp_stencil: the default weights are unchanged by the slope option, which differentiates degree 8 exactly.
   grid17 = [(0.05_wp*real(i,wp), i = 0, 16)]
@@ -167,41 +77,94 @@ program test_qnm_surface_moments
   call assert_true('slope option leaves the weights bitwise', first == first_plain .and. all(weights == plain))
   call assert_true('one-sided slope weights differentiate degree 8', slope_error <= 1.e-10_wp)
 
+  call shared_body_check()
+
   allocate(gama(1,1), rho(1,1))
   gama = 0._wp; rho = 0._wp; r_e = 1._wp; Omega_e = 0._wp
   call loadEos
   h_center = enthalpy_min+nodes(aligned)
   potential = 0._wp; potential(1,:,1) = 2._wp*nodes
-  nodal = 1._wp
   cut = nodes(aligned)+0.01_wp*h
-  call surface_density_moments(nodes, [0.5_wp], potential, [cut], nodal, density_moment, status)
-  call assert_true('finite shared EOS moment', status == NEUTRAL_OK)
+  call surface_product_quadrature(nodes, [0.5_wp], potential, [cut], status, products)
+  call assert_true('finite product set', status == NEUTRAL_OK)
   if (status == NEUTRAL_OK) then
-    call assert_true('nodal bulk value is exact', density_moment(2,1) == nodal(2,1))
-    call assert_true('dry receiving node carries density only', density_moment(aligned+1,1) > 0._wp)
-    call assert_true('rows beyond the cut cell are zero', all(density_moment(aligned+2:,1) == 0._wp))
-    ! Products leave the moments bitwise; the kernel integrates the hat exactly through degree 8.
-    call surface_density_moments(nodes, [0.5_wp], potential, [cut], nodal, other_moment, status, products=products)
-    call assert_true('products option keeps the moments bitwise', status == NEUTRAL_OK .and. &
-      all(other_moment == density_moment))
-    kernel_error = 0._wp
+    ! Deconvolution kernel: the five exact weights, exactness through degree 9 on the exact hat averages, and the
+    ! degree-10 residual 2400/11 of the unique degree-8 set (a wrong set fails one of the three).
+    exact_weights = [1627._wp/1260._wp, -4343._wp/25200._wp, 43._wp/1400._wp, -109._wp/25200._wp, 1._wp/3150._wp]
+    kernel_error = max(maxval(abs(products%kernel(0:4)-exact_weights)), &
+      maxval(abs(products%kernel(-1:-4:-1)-exact_weights(1:4))))
+    delta = 0._wp
     do k = 0, 9
-      hat_moment = 0._wp
-      if (mod(k,2) == 0) hat_moment = 2._wp/real((k+1)*(k+2),wp)
-      x = sum(products%kernel*real([(i, i = -6, 4)],wp)**k)
+      x = merge(-1._wp, 0._wp, k == 0); t = 0._wp
+      do i = -4, 4
+        x = x+products%kernel(i)*hat_power(i, k)
+        t = t+abs(products%kernel(i)*hat_power(i, k))
+      end do
       ! Relative to the sum of absolute terms (rounding of the large powers of the far nodes).
-      t = sum(abs(products%kernel*real([(i, i = -6, 4)],wp)**k))
-      if (k <= 8) kernel_error = max_or_nan([kernel_error, abs(x-hat_moment)/t])
-      if (k == 9) delta = abs(x-hat_moment)/t
+      delta = max_or_nan([delta, abs(x)/t])
     end do
-    write(*,'(A,2ES24.15)') 'SURFACE_KERNEL degree <= 8 error, degree 9 gap ', kernel_error, delta
-    call assert_true('corrected-moment kernel exact through degree 8 only', kernel_error <= 1.e-13_wp .and. &
-      delta > 1.e-6_wp)
-    call assert_true('support spans the cut cell', products%first(1) >= 2 .and. products%first(1) <= aligned .and. &
-      products%last(1) >= aligned+1 .and. any(products%w(:,:,:,:,aligned,1) /= 0._wp))
+    x = 0._wp
+    do i = -4, 4
+      x = x+products%kernel(i)*hat_power(i, 10)
+    end do
+    write(*,'(A,3ES24.15)') 'SURFACE_KERNEL weight error, degree <= 9 error, degree 10 residual ', kernel_error, &
+      delta, x
+    call assert_true('deconvolution kernel equals the exact weights', kernel_error <= 1.e-14_wp)
+    call assert_true('deconvolution kernel exact through degree 9', delta <= 1.e-13_wp)
+    call assert_true('degree-10 residual of the kernel is 2400/11', abs(x-2400._wp/11._wp) <= 1.e-10_wp*2400._wp/11._wp)
+    call assert_true('rows span the cut cell, hats 4 below them', products%first(1) >= 6 .and. &
+      products%first(1) <= aligned .and. products%last(1) == aligned+5 .and. &
+      any(products%w(:,:,:,:,aligned,1) /= 0._wp) .and. any(products%w(:,:,:,:,products%first(1)-5,1) /= 0._wp) .and. &
+      all(products%w(:,:,:,:,:products%first(1)-6,1) == 0._wp))
     call assert_true('product nodes lie on the wet cell', all(products%x(:,2,aligned,1) > nodes(aligned) .and. &
       products%x(:,2,aligned,1) < cut) .or. all(products%x(:,1,aligned,1) > nodes(aligned)))
+    call assert_true('no weight beyond the cut cell', all(products%w(:,:,:,:,aligned+1:,1) == 0._wp))
+    call assert_true('enthalpy model inside the fluid on the wet product nodes', &
+      all(pack(products%log_h(:,:,:,1), products%x(:,:,:,1) > 0._wp) > enthalpy_min))
+    ! The flattened points follow the set in ray, cell, part and node order.
+    potentials = 0._wp; potentials(:,1,:,:) = potential
+    call surface_product_points(products, nodes, [0.5_wp], potentials, r_e, point_x, point_ray, point_cell, point_w, &
+      point_q, point_log_h, point_ratio)
+    ordered = size(point_x) == count(any(any(any(products%w /= 0._wp, dim=1), dim=1), dim=1))*SURFACE_PRODUCT_NODES
+    k = 0
+    do i = 1, ns
+      do part = 1, 2
+        if (all(products%w(:,:,:,part,i,1) == 0._wp) .or. .not. ordered) cycle
+        do n = 1, SURFACE_PRODUCT_NODES
+          k = k+1
+          ordered = ordered .and. point_x(k) == products%x(n,part,i,1) .and. point_cell(k) == i .and. &
+            point_ray(k) == 1 .and. all(point_w(:,:,k) == products%w(n,:,:,part,i,1)) .and. &
+            point_log_h(k) == products%log_h(n,part,i,1) .and. point_ratio(k) >= 0._wp .and. point_ratio(k) < 1._wp
+        end do
+      end do
+    end do
+    call assert_true('flattened product points follow the set', ordered .and. k == size(point_x))
   end if
+  ! A tail join within 12 nodes of the centre leaves no room for the hats below the rows.
+  h_center = enthalpy_min+nodes(9)
+  call surface_product_quadrature(nodes(:13), [0.5_wp], potential(:,:13,:), [nodes(9)+0.01_wp*h], status, products)
+  call assert_true('rows too close to the centre refused', status == NEUTRAL_BAD_INPUT)
+  h_center = enthalpy_min+nodes(aligned)
+  ! The surface on a node and within 1e-3..1e-7 cells of it: finite sets whose total weights on the cells next to the
+  ! cut move continuously (the inner end of the cells follows the tail join, a separate event).
+  totals = 0._wp
+  do j = 1, size(offsets)
+    cut = nodes(aligned)+h*offsets(j)
+    call surface_product_quadrature(nodes, [0.5_wp], potential, [cut], status, products)
+    call assert_true('surface on or next to a node accepted', status == NEUTRAL_OK)
+    if (status /= NEUTRAL_OK) cycle
+    call assert_true('weights finite with the surface on or next to a node', all(ieee_is_finite(products%w)))
+    do k = 1, 2
+      totals(k,j) = sum(products%w(:,:,k,:,aligned-4:,1))
+    end do
+  end do
+  ! offsets: 0, then +-1e-3, +-1e-5, +-1e-7 cells about the node. A jump across the node would not shrink with the
+  ! offset; the total weights move linearly with it.
+  gap(:,1) = abs(totals(:,5)-totals(:,4))/abs(totals(:,1))
+  gap(:,2) = abs(totals(:,7)-totals(:,6))/abs(totals(:,1))
+  write(*,'(A,4ES24.15)') 'SURFACE_NODE_CROSSING relative change of the total weights over 2e-5, 2e-7 cells ', gap
+  call assert_true('total weights continuous as the surface crosses a node', &
+    all(gap(:,2) <= 0.02_wp*gap(:,1)+1.e-14_wp))
   nan = ieee_value(0._wp, ieee_quiet_nan); inf = ieee_value(0._wp, ieee_positive_inf)
   do j = 1, 5
     select case (j)
@@ -211,27 +174,20 @@ program test_qnm_surface_moments
     case (4); cut = nan
     case (5); cut = inf
     end select
-    call surface_density_moments(nodes, [0.5_wp], potential, [cut], nodal, density_moment, status)
+    call surface_product_quadrature(nodes, [0.5_wp], potential, [cut], status, products)
     call assert_true('invalid cutoff refused', status == NEUTRAL_BAD_INPUT)
   end do
-  call surface_density_moments(nodes, [0.5_wp], potential, nodes(:0), nodal, density_moment, status)
+  call surface_product_quadrature(nodes, [0.5_wp], potential, nodes(:0), status, products)
   call assert_true('missing ray cutoff refused', status == NEUTRAL_BAD_INPUT)
-  nodal(aligned,1) = inf
-  call surface_density_moments(nodes, [0.5_wp], potential, [nodes(aligned)], nodal, density_moment, status)
-  call assert_true('infinite response refused', status == NEUTRAL_BAD_INPUT)
-  nodal(aligned,1) = -1._wp
-  call surface_density_moments(nodes, [0.5_wp], potential, [nodes(aligned)], nodal, density_moment, status)
-  call assert_true('negative response refused', status == NEUTRAL_BAD_INPUT)
-  nodal(aligned,1) = 1._wp
   nodes(2) = nodes(1)
-  call surface_density_moments(nodes, [0.5_wp], potential, [nodes(aligned)], nodal, density_moment, status)
+  call surface_product_quadrature(nodes, [0.5_wp], potential, [nodes(aligned)], status, products)
   call assert_true('zero-width native cell refused', status == NEUTRAL_BAD_INPUT)
   nodes(2) = h
   potential = 0._wp
-  call surface_density_moments(nodes, [0.5_wp], potential, [nodes(aligned)], nodal, density_moment, status)
+  call surface_product_quadrature(nodes, [0.5_wp], potential, [nodes(aligned)], status, products)
   call assert_true('surface without a simple enthalpy zero refused', status == NEUTRAL_BAD_INPUT)
   potential(1,aligned,1) = nan
-  call surface_density_moments(nodes, [0.5_wp], potential, [nodes(aligned)], nodal, density_moment, status)
+  call surface_product_quadrature(nodes, [0.5_wp], potential, [nodes(aligned)], status, products)
   call assert_true('non-finite surface geometry refused', status == NEUTRAL_BAD_INPUT)
   potential(1,:,1) = 2._wp*nodes
   do i = 2, ns-1
@@ -239,7 +195,228 @@ program test_qnm_surface_moments
     potential(4,i,1) = 2._wp/(x*sqrt(0.75_wp))
     potential(1,i,1) = potential(1,i,1)-log(1.e-30_wp)
   end do
-  call surface_density_moments(nodes, [0.5_wp], potential, [nodes(aligned)], nodal, density_moment, status)
+  call surface_product_quadrature(nodes, [0.5_wp], potential, [nodes(aligned)], status, products)
   call assert_true('spacelike surface geometry refused', status == NEUTRAL_BAD_INPUT)
+  do j = 1, size(tails)
+    call crossing_check(trim(tails(j)))
+  end do
   call test_summary('qnm_surface_moments')
+
+contains
+
+  ! surface_moment_rows against hand-assembled rows, its lambda jets against central differences of the carrier, and
+  ! add_surface_matter's jet map.
+  subroutine shared_body_check()
+    integer, parameter :: n = 21, lo = 9, hi = 11
+    real(wp), parameter :: step = 1.e-4_wp
+    real(wp) :: s(n), kernel(-4:4), phase(n), w(2,2,2), xs(2), x_phase(2), scale, gaps(4)
+    complex(wp) :: factor(n), x_factor(2), density(1,1,2), sources(1,1,0:2,2), matter(1,1,1,0:2,2)
+    complex(wp) :: rows(1,1,0:2,lo:hi), nodal(1,1,1,0:2,lo:hi), dmatter(1,1,1,0:2,2)
+    complex(wp) :: delta(1,1,lo:hi,0:2), zeroth(1,1,1,lo:hi,0:2), first_moment(1,1,1,lo:hi,0:2)
+    complex(wp) :: shifted(1,1,lo:hi,0:0,2), shifted_zeroth(1,1,1,lo:hi,0:0,2), expected(3), block(1,1,6), lambda
+    integer :: cell(2), d, i, sign_index, point, endpoint, node
+
+    s = [(0.04_wp*real(i-1,wp), i = 1, n)]
+    kernel = [(0.01_wp*real(d+7,wp), d = -4, 4)]
+    cell = [lo, hi-1]
+    xs = [s(lo)+0.3_wp*(s(lo+1)-s(lo)), s(hi-1)+0.7_wp*(s(hi)-s(hi-1))]
+    w(:,:,1) = reshape([0.2_wp, 0.1_wp, 0.4_wp, 0.3_wp], [2,2]); w(:,:,2) = reshape([0.5_wp, 0.6_wp, 0.7_wp, 0.8_wp], [2,2])
+    density(1,1,:) = [(1.5_wp,0.5_wp), (0.25_wp,-1._wp)]
+    sources = 0._wp; sources(1,1,0,:) = [(2._wp,1._wp), (-1._wp,0.5_wp)]
+    matter = 0._wp; matter(1,1,1,0,:) = [(0.75_wp,0._wp), (1.25_wp,-0.5_wp)]
+    dmatter = 0._wp; dmatter(1,1,1,0,:) = [(0.3_wp,0.2_wp), (-0.4_wp,0._wp)]
+    rows = 0._wp; nodal = 0._wp
+    do i = lo, hi
+      rows(1,1,0,i) = cmplx(real(i,wp), 1._wp, wp)
+      nodal(1,1,1,0,i) = cmplx(0.5_wp*real(i,wp), -0.25_wp, wp)
+    end do
+    ! Carrier 1: row lo by hand (the points deposit at hats lo, lo+1 and hi-1, hi, each times kernel(hat-lo)), minus
+    ! the row's own nodal row and matter.
+    factor = (1._wp, 0._wp); phase = 0._wp; x_factor = (1._wp, 0._wp); x_phase = 0._wp
+    call surface_moment_rows(kernel, lo, hi, s, factor, phase, cell, xs, w, x_factor, x_phase, density, sources(:,:,0:0,:), &
+      matter(:,:,:,0:0,:), rows(:,:,0:0,:), nodal(:,:,:,0:0,:), delta(:,:,:,0:0), zeroth(:,:,:,:,0:0), &
+      first_moment(:,:,:,:,0:0), dmatter(:,:,:,0:0,:))
+    expected = [-rows(1,1,0,lo), -nodal(1,1,1,0,lo), (0._wp,0._wp)]
+    do point = 1, 2
+      do endpoint = 1, 2
+        node = cell(point)+endpoint-1
+        expected(1) = expected(1)+kernel(node-lo)*(w(endpoint,1,point)*density(1,1,point)+ &
+          w(endpoint,2,point)*sources(1,1,0,point))
+        expected(2) = expected(2)+kernel(node-lo)*(w(endpoint,2,point)*matter(1,1,1,0,point)+ &
+          w(endpoint,1,point)*dmatter(1,1,1,0,point))
+        expected(3) = expected(3)+kernel(node-lo)*(xs(point)-s(lo))*(w(endpoint,2,point)*matter(1,1,1,0,point)+ &
+          w(endpoint,1,point)*dmatter(1,1,1,0,point))
+      end do
+    end do
+    gaps(1) = max(abs(delta(1,1,lo,0)-expected(1)), abs(zeroth(1,1,1,lo,0)-expected(2)), &
+      abs(first_moment(1,1,1,lo,0)-expected(3)))/maxval(abs(expected))
+    write(*,'(A,ES24.15)') 'SHARED_BODY hand-assembled row relative gap ', gaps(1)
+    call assert_true('surface_moment_rows equals the hand-assembled corrected row', gaps(1) <= 1.e-14_wp)
+    ! Outgoing-type carrier c = (1-s) exp(-lambda phi(s)): orders 1 and 2 against central differences in lambda.
+    lambda = (0.3_wp, 0.8_wp)
+    phase = 2._wp*s+s**2; x_phase = 2._wp*xs+xs**2
+    call carried(lambda, factor, x_factor)
+    sources(1,1,1,:) = [(0.1_wp,-0.2_wp), (0.3_wp,0._wp)]; matter(1,1,1,1,:) = [(0.2_wp,0.1_wp), (0._wp,0.4_wp)]
+    rows(1,1,1,:) = (0.05_wp,0.02_wp); nodal(1,1,1,1,:) = (-0.03_wp,0.01_wp)
+    call surface_moment_rows(kernel, lo, hi, s, factor, phase, cell, xs, w, x_factor, x_phase, density, &
+      sources(:,:,0:1,:), matter(:,:,:,0:1,:), rows(:,:,0:1,:), nodal(:,:,:,0:1,:), delta(:,:,:,0:1), &
+      zeroth(:,:,:,:,0:1), first_moment(:,:,:,:,0:1))
+    do sign_index = 1, 2
+      call carried(lambda+real(3-2*sign_index,wp)*step, factor, x_factor)
+      call surface_moment_rows(kernel, lo, hi, s, factor, phase, cell, xs, w, x_factor, x_phase, density, &
+        sources(:,:,0:0,:)+real(3-2*sign_index,wp)*step*sources(:,:,1:1,:), &
+        matter(:,:,:,0:0,:)+real(3-2*sign_index,wp)*step*matter(:,:,:,1:1,:), &
+        rows(:,:,0:0,:)+real(3-2*sign_index,wp)*step*rows(:,:,1:1,:), &
+        nodal(:,:,:,0:0,:)+real(3-2*sign_index,wp)*step*nodal(:,:,:,1:1,:), shifted(:,:,:,:,sign_index), &
+        shifted_zeroth(:,:,:,:,:,sign_index), first_moment(:,:,:,:,0:0))
+    end do
+    gaps(2) = maxval(abs((shifted(1,1,:,0,1)-shifted(1,1,:,0,2))/(2._wp*step)-delta(1,1,:,1)))/maxval(abs(delta(1,1,:,1)))
+    gaps(3) = maxval(abs((shifted_zeroth(1,1,1,:,0,1)-shifted_zeroth(1,1,1,:,0,2))/(2._wp*step)-zeroth(1,1,1,:,1)))/ &
+      maxval(abs(zeroth(1,1,1,:,1)))
+    write(*,'(A,2ES24.15)') 'SHARED_BODY lambda jets against central differences (rows, matter) ', gaps(2:3)
+    call assert_true('surface_moment_rows lambda jets match central differences', max(gaps(2), gaps(3)) <= 1.e-7_wp)
+    ! add_surface_matter: zeroth to jets 1..nj, dr/ds times the first moments of jets 1, 2, 3 to jets 2, 4, 5.
+    block = (1._wp, 0._wp)
+    scale = 3._wp
+    call add_surface_matter(block, reshape([(1._wp,0._wp), (2._wp,0._wp), (3._wp,0._wp)], [1,1,3]), &
+      reshape([(4._wp,0._wp), (5._wp,0._wp), (6._wp,0._wp)], [1,1,3]), scale)
+    gaps(4) = maxval(abs(block(1,1,:)-[(2._wp,0._wp), (15._wp,0._wp), (4._wp,0._wp), (16._wp,0._wp), (19._wp,0._wp), &
+      (1._wp,0._wp)]))
+    block = (1._wp, 0._wp)
+    call add_surface_matter(block, reshape([(1._wp,0._wp)], [1,1,1]), reshape([(4._wp,0._wp)], [1,1,1]), scale)
+    gaps(4) = max(gaps(4), maxval(abs(block(1,1,:)-[(2._wp,0._wp), (13._wp,0._wp), (1._wp,0._wp), (1._wp,0._wp), &
+      (1._wp,0._wp), (1._wp,0._wp)])))
+    call assert_true('add_surface_matter maps value and first moments onto the node jets', gaps(4) == 0._wp)
+  end subroutine shared_body_check
+
+  ! c = (1-s) exp(-lambda phi) at the nodes and the points of shared_body_check.
+  subroutine carried(lambda, factor, x_factor)
+    complex(wp), intent(in) :: lambda
+    complex(wp), intent(out) :: factor(:), x_factor(:)
+    real(wp) :: s(21), xs(2)
+    integer :: i
+
+    s = [(0.04_wp*real(i-1,wp), i = 1, 21)]
+    xs = [s(9)+0.3_wp*(s(10)-s(9)), s(10)+0.7_wp*(s(11)-s(10))]
+    factor = (1._wp-s)*exp(-lambda*(2._wp*s+s**2))
+    x_factor = (1._wp-xs)*exp(-lambda*(2._wp*xs+xs**2))
+  end subroutine carried
+
+  ! <(d+y)**k> over the unit hat on y in [-1, 1]: binomial sum of the even hat moments 2/((j+1)(j+2)).
+  real(wp) function hat_power(d, k)
+    integer, intent(in) :: d, k
+    real(wp) :: binomial
+    integer :: power_index
+
+    hat_power = 0._wp; binomial = 1._wp
+    do power_index = 0, k
+      if (mod(power_index,2) == 0) hat_power = hat_power+binomial*real(d,wp)**(k-power_index)*2._wp/ &
+        real((power_index+1)*(power_index+2),wp)
+      binomial = binomial*real(k-power_index,wp)/real(power_index+1,wp)
+    end do
+  end function hat_power
+
+  ! Rows across a node: a linear enthalpy profile (0.1 per unit s) whose surface sits offset cells from node 30 of 61,
+  ! background and cut moved together, so the nodal fluid samples flip at the crossing. Shared-body rows D = f + delta
+  ! of a density term (1+s per unit response) and an e+p term (1+s per unit e+p); the previous rows
+  ! R_i = f_i + <f>_i - sum_d k(d) f_(i+d) (k the hat moments of the interp cardinals) as the wrong variant. Their
+  ! nodal sample moves like offset**(1/(Gamma-1)-1), so the previous density rows jump for Gamma > 3/2.
+  subroutine crossing_check(tail)
+    character(*), intent(in) :: tail
+    integer, parameter :: m = 61, crossed = 30
+    real(wp), parameter :: slope = 0.1_wp
+    type(surface_product_set) :: set
+    real(wp) :: grid(m), spacing, profile(4,m,1), profiles(4,6,m,1), f(m,2), shifted(m,2,2,2), crossing_gaps(2,2,3)
+    real(wp) :: cardinal_kernel(-6:4), cardinal_nodes(-8:8), cardinal_unit(-8:8), unit_kernel(-4:4), kx(8), kw(8)
+    real(wp) :: y, cardinal, surface_cut, log_h, p, e, response, node_phase(m)
+    real(wp), allocatable :: px(:), pw(:,:,:), pq(:,:,:), plog(:), pratio(:), point_phase(:)
+    integer, allocatable :: pray(:), pcell(:)
+    complex(wp) :: node_ones(m)
+    complex(wp), allocatable :: density(:,:,:), sources(:,:,:,:), no_matter(:,:,:,:,:), no_nodal(:,:,:,:,:), &
+      nodal(:,:,:,:), deltas(:,:,:,:), zeroth(:,:,:,:,:), first_moment(:,:,:,:,:), point_ones(:)
+    integer :: pair, side, kind_index, variant, node_index, d, piece, g, lo, hi, set_status
+    logical :: refused
+
+    eos_file = tail
+    call loadEos
+    spacing = 0.8_wp/real(m-1,wp)
+    grid = [(real(node_index-1,wp)*spacing, node_index = 1, m)]
+    profile = 0._wp; profile(1,:,1) = 2._wp*slope*grid
+    profiles = 0._wp; profiles(:,1,:,:) = profile
+    node_ones = (1._wp, 0._wp); node_phase = 0._wp
+    unit_kernel = 0._wp; unit_kernel(0) = 1._wp
+    cardinal_nodes = [(real(g,wp), g = -8, 8)]
+    call gauss_legendre(8, kx, kw)
+    cardinal_kernel = 0._wp
+    do d = -6, 4
+      cardinal_unit = 0._wp; cardinal_unit(d) = 1._wp
+      do piece = 0, 3
+        do g = 1, 8
+          y = -1._wp+0.5_wp*(real(piece,wp)+kx(g))
+          call interp(cardinal_nodes, cardinal_unit, 17, y, cardinal)
+          cardinal_kernel(d) = cardinal_kernel(d)+0.5_wp*kw(g)*(1._wp-abs(y))*cardinal
+        end do
+      end do
+    end do
+    refused = .false.; shifted = 0._wp
+    do pair = 1, 3
+      do side = 1, 2
+        surface_cut = grid(crossed)+offsets(2*pair+side-1)*spacing
+        h_center = enthalpy_min+slope*surface_cut
+        f = 0._wp
+        do node_index = 2, m-1
+          log_h = uniform_background_enthalpy(r_e*grid(node_index)/(1._wp-grid(node_index)), 0.5_wp, &
+            profile(:,node_index,1))
+          if (log_h <= enthalpy_min) cycle
+          call pe_at_h(log_h, p, e, density_response=response)
+          f(node_index,:) = [response, e+p]*(1._wp+grid(node_index))
+        end do
+        call surface_product_quadrature(grid, [0.5_wp], profile, [surface_cut], set_status, set)
+        if (set_status /= NEUTRAL_OK) then
+          refused = .true.
+          cycle
+        end if
+        call surface_product_points(set, grid, [0.5_wp], profiles, r_e, px, pray, pcell, pw, pq, plog, pratio)
+        lo = set%first(1); hi = set%last(1)
+        allocate(density(1,1,size(px)), sources(1,1,0:0,size(px)), no_matter(1,0,1,0:0,size(px)), &
+          no_nodal(1,0,1,0:0,lo:hi), nodal(1,1,0:0,lo:hi), deltas(1,1,lo:hi,0:0), zeroth(1,0,1,lo:hi,0:0), &
+          first_moment(1,0,1,lo:hi,0:0), point_ones(size(px)), point_phase(size(px)))
+        point_ones = (1._wp, 0._wp); point_phase = 0._wp
+        do kind_index = 1, 2
+          density = 0._wp; sources = 0._wp
+          if (kind_index == 1) density(1,1,:) = 1._wp+px
+          if (kind_index == 2) sources(1,1,0,:) = 1._wp+px
+          nodal(1,1,0,:) = f(lo:hi,kind_index)
+          call surface_moment_rows(set%kernel, lo, hi, grid, node_ones, node_phase, pcell, px, pw, point_ones, &
+            point_phase, density, sources, no_matter, nodal, no_nodal, deltas, zeroth, first_moment)
+          shifted(:,kind_index,side,1) = f(:,kind_index)
+          shifted(lo:hi,kind_index,side,1) = f(lo:hi,kind_index)+real(deltas(1,1,:,0), wp)
+          ! The previous rows from the hat moments (unit kernel, no nodal rows) and the cardinal kernel on f.
+          nodal = 0._wp
+          call surface_moment_rows(unit_kernel, lo, hi, grid, node_ones, node_phase, pcell, px, pw, point_ones, &
+            point_phase, density, sources, no_matter, nodal, no_nodal, deltas, zeroth, first_moment)
+          shifted(:,kind_index,side,2) = f(:,kind_index)
+          do node_index = lo, hi
+            shifted(node_index,kind_index,side,2) = f(node_index,kind_index)+real(deltas(1,1,node_index,0), wp)- &
+              sum(cardinal_kernel*f(node_index-6:node_index+4,kind_index))
+          end do
+        end do
+        deallocate(density, sources, no_matter, no_nodal, nodal, deltas, zeroth, first_moment, point_ones, point_phase)
+      end do
+      do kind_index = 1, 2
+        do variant = 1, 2
+          crossing_gaps(kind_index,variant,pair) = maxval(abs(shifted(:,kind_index,2,variant)- &
+            shifted(:,kind_index,1,variant)))/maxval(abs(shifted(:,kind_index,2,variant)))
+        end do
+      end do
+    end do
+    write(*,'(3A,F9.6,A,6ES11.3,A,6ES11.3)') 'SURFACE_CROSSING ', tail, ' Gamma ', tail_gamma, &
+      ' rows (density, e+p) at 1e-3, 1e-5, 1e-7 cells ', crossing_gaps(:,1,:), ' previous rows ', crossing_gaps(:,2,:)
+    call assert_true('product sets across a node accepted ('//tail//')', .not. refused)
+    call assert_true('rows continuous across a node, gap linear in the offset ('//tail//')', &
+      all(crossing_gaps(:,1,2) <= 2.e-2_wp*crossing_gaps(:,1,1)) .and. &
+      all(crossing_gaps(:,1,3) <= 2.e-4_wp*crossing_gaps(:,1,1)))
+    if (tail_gamma > 1.5_wp) call assert_true('previous density rows jump across a node ('//tail//')', &
+      crossing_gaps(1,2,3) > 2.e-4_wp*crossing_gaps(1,2,1))
+  end subroutine crossing_check
 end program test_qnm_surface_moments

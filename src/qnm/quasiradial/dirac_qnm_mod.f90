@@ -7,9 +7,10 @@ module dirac_qnm_mod
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_LINEAR_FAILURE
   use stationary_metric_mod, only: stationary_point, linearized_ricci
-  use perturbation_grid_mod, only: block_row, solve_block_system, angular_derivative_matrices
+  use perturbation_grid_mod, only: block_row, solve_block_system, angular_derivative_matrices, surface_moment_rows, &
+    add_surface_matter
   use f_mode_continuation_mod, only: real_generalized_eigenpairs
-  use axisymmetric_fluid_rows_mod, only: potential_variation_metric
+  use axisymmetric_fluid_rows_mod, only: potential_variation_metric, local_maps
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows, PAIR_FIRST, PAIR_SECOND
   use qnm_tensor_grid_mod, only: qnm_radial_blocks, qnm_field_radial_blocks, assemble_qnm_metric_band, &
     assemble_qnm_field_band, qnm_field_unknown_index, helicity_frame_jets, jet_matmul
@@ -17,7 +18,8 @@ module dirac_qnm_mod
   use toolkit_mod, only: interp
   use displacement_qnm_mod, only: displacement_qnm_setup, prepare_displacement_qnm, displacement_grid_point, &
     displacement_grid_stress, displacement_point, displacement_quadrature_point, displacement_projection_column, &
-    displacement_projection, prepare_displacement_projection, displacement_background_refusal, quasiradial_grid_nodes
+    displacement_projection, prepare_displacement_projection, displacement_background_refusal, quasiradial_grid_nodes, &
+    displacement_surface_point, displacement_surface_stress
   implicit none
   private
   public :: solve_dirac_qnm, dirac_background_modes, dirac_diagnostics, dirac_metric_jets, project_dirac_rows, tensor_value
@@ -257,11 +259,11 @@ contains
     integer, allocatable :: block_first(:)
     type(block_row), allocatable :: blocks(:)
     type(stationary_point) :: point
-    complex(wp) :: jets(6,10), stress(4,4), background(4,4), projected(MERIDIONAL_FIELDS), lambda, radial
+    complex(wp) :: jets(6,10), stress(4,4), background(4,4), column(MERIDIONAL_FIELDS), mean
     real(wp) :: radius
     integer :: n_s, nt, n_mu, fields, n_jets, i, j, jet, field, trial, first, band, factors, radial_row
     integer, parameter :: even_rows(3) = [HAMILTONIAN, LAPSE, AZIMUTHAL]
-    logical :: shift_field
+    logical :: shift_field, written(MERIDIONAL_FIELDS)
 
     n_s = setup%grid%n_s
     nt = setup%nt
@@ -311,55 +313,26 @@ contains
               if (meridional) node_block(POLAR,field,jet,i,j) = jets(1,3)/radius
               cycle
             end if
-            if (.not. meridional .and. jet <= 2) &
-              node_block(TRACE,field,jet,i,j) = trace_variation(point, jets, meridional)
-            if (.not. meridional .and. shift_field) cycle
-            stress = zero
-            lambda = merge(one, zero, shift_field)
-            if (setup%fluid(i,j) .and. jet == 1) then
-              if (meridional) then
-                call displacement_point(point, setup%maps(i,j), lambda, zero_xi, tensor_value(jets), &
-                  status, stress, fixed_rotation=setup%fixed_rotation)
-              else
-                call displacement_point(point, setup%maps(i,j), zero, zero_xi, tensor_value(jets), status, stress)
-              end if
-              if (status /= NEUTRAL_OK) return
-            end if
-            call project_dirac_rows(point, lambda, jets, stress, background, projected, status, meridional, radial)
+            call unit_column(point, setup%maps(i,j), setup%fluid(i,j), background, jets, field, jet, column, written, &
+              mean, status)
             if (status /= NEUTRAL_OK) return
-            if (.not. meridional) then
-              node_block([HAMILTONIAN,LAPSE],field,jet,i,j) = projected([HAMILTONIAN,LAPSE])
-              cycle
-            end if
-            if (.not. shift_field) node_block(even_rows,field,jet,i,j) = projected(even_rows)
-            if (field == DRAG) cycle
-            if (.not. shift_field) then
-              call project_dirac_rows(point, one, jets, stress, background, projected, status, .true., radial)
-              if (status /= NEUTRAL_OK) return
-            end if
-            trace_mean(field,jet,i,j) = projected(TRACE)
-            node_block(TRACE,field,jet,i,j) = radial
-            node_block(POLAR,field,jet,i,j) = projected(POLAR)
+            where (written(:fields)) node_block(:fields,field,jet,i,j) = column(:fields)
+            if (meridional .and. written(TRACE)) trace_mean(field,jet,i,j) = mean
           end do
         end do
-        if (i == n_s .or. (.not. setup%fluid(i,j) .and. setup%density_moment(i,j) == 0._wp)) cycle
+        if (i == n_s .or. .not. (setup%fluid(i,j) .or. setup%support(i,j))) cycle
         first = FIELD_COUNT*(i-1)
         if (meridional) first = qnm_field_unknown_index(n_mu, dirac_powers, 1, i, j)-1
         do trial = 1, nt
           call displacement_grid_stress(setup, i, j, point, one, setup%xi(:,i,j,trial), stress, status)
           if (status /= NEUTRAL_OK) return
-          call project_dirac_rows(point, one, zero_jets, stress, background, projected, status, meridional, radial)
+          call source_rows(point, stress, background, rhs(first+1:first+fields,trial), status)
           if (status /= NEUTRAL_OK) return
-          if (meridional) then
-            rhs(first+1:first+fields,trial) = -projected(:fields)
-            rhs(first+TRACE,trial) = -radial
-          else
-            rhs(first+HAMILTONIAN,trial) = -projected(HAMILTONIAN)
-            rhs(first+LAPSE,trial) = -projected(LAPSE)
-          end if
         end do
       end do
     end do
+    call surface_rows(status)
+    if (status /= NEUTRAL_OK) return
     status = NEUTRAL_LINEAR_FAILURE
     if (any(aimag(node_block) /= 0._wp) .or. any(aimag(rhs) /= 0._wp)) return
     if (meridional) then
@@ -405,6 +378,185 @@ contains
       end do
     end if
     status = NEUTRAL_OK
+
+  contains
+
+    ! node_block entries of the unit jet `jet` of `field` at `at` (rows marked in written) and, with written(TRACE) on
+    ! meridional rays, the TRACE projection of the angular mean; with fluid, the matter of at_maps on the value jet.
+    subroutine unit_column(at, at_maps, fluid, at_background, jets, field, jet, column, written, mean, status)
+      type(stationary_point), intent(in) :: at
+      type(local_maps), intent(in) :: at_maps
+      logical, intent(in) :: fluid
+      complex(wp), intent(in) :: at_background(4,4), jets(6,10)
+      integer, intent(in) :: field, jet
+      complex(wp), intent(out) :: column(MERIDIONAL_FIELDS), mean
+      logical, intent(out) :: written(MERIDIONAL_FIELDS)
+      integer, intent(out) :: status
+      complex(wp) :: column_stress(4,4), column_lambda, column_radial, column_projected(MERIDIONAL_FIELDS)
+      logical :: shift_column
+
+      column = zero; written = .false.; mean = zero
+      status = NEUTRAL_OK
+      shift_column = field == SHIFT .or. field == VERTICAL_SHIFT
+      if (.not. meridional .and. jet <= 2) then
+        column(TRACE) = trace_variation(at, jets, meridional)
+        written(TRACE) = .true.
+      end if
+      if (.not. meridional .and. shift_column) return
+      column_stress = zero
+      column_lambda = merge(one, zero, shift_column)
+      if (fluid .and. jet == 1) then
+        if (meridional) then
+          call displacement_point(at, at_maps, column_lambda, zero_xi, tensor_value(jets), status, column_stress, &
+            fixed_rotation=setup%fixed_rotation)
+        else
+          call displacement_point(at, at_maps, zero, zero_xi, tensor_value(jets), status, column_stress)
+        end if
+        if (status /= NEUTRAL_OK) return
+      end if
+      call project_dirac_rows(at, column_lambda, jets, column_stress, at_background, column_projected, status, &
+        meridional, column_radial)
+      if (status /= NEUTRAL_OK) return
+      if (.not. meridional) then
+        column([HAMILTONIAN,LAPSE]) = column_projected([HAMILTONIAN,LAPSE])
+        written([HAMILTONIAN,LAPSE]) = .true.
+        return
+      end if
+      if (.not. shift_column) then
+        column(even_rows) = column_projected(even_rows)
+        written(even_rows) = .true.
+      end if
+      if (field == DRAG) return
+      if (.not. shift_column) then
+        call project_dirac_rows(at, one, jets, column_stress, at_background, column_projected, status, .true., &
+          column_radial)
+        if (status /= NEUTRAL_OK) return
+      end if
+      mean = column_projected(TRACE)
+      column(TRACE) = column_radial
+      column(POLAR) = column_projected(POLAR)
+      written([TRACE,POLAR]) = .true.
+    end subroutine unit_column
+
+    ! Right-hand side rows of a trial stress: the projected rows with the radial row in TRACE on meridional rays,
+    ! the Hamiltonian and lapse rows on the spherical monopole.
+    subroutine source_rows(at, source_stress, at_background, values, status)
+      type(stationary_point), intent(in) :: at
+      complex(wp), intent(in) :: source_stress(4,4), at_background(4,4)
+      complex(wp), intent(out) :: values(:)
+      integer, intent(out) :: status
+      complex(wp) :: source_projected(MERIDIONAL_FIELDS), source_radial
+
+      call project_dirac_rows(at, one, zero_jets, source_stress, at_background, source_projected, status, meridional, &
+        source_radial)
+      if (status /= NEUTRAL_OK) return
+      if (meridional) then
+        values = -source_projected(:fields)
+        values(TRACE) = -source_radial
+      else
+        values = zero
+        values(HAMILTONIAN) = -source_projected(HAMILTONIAN)
+        values(LAPSE) = -source_projected(LAPSE)
+      end if
+    end subroutine source_rows
+
+    ! Value-jet matter columns at `at` (fluid state of at_maps) less their vacuum part, per unit scale.
+    subroutine matter_columns(at, at_maps, at_background, radius_at, scale, columns, status)
+      type(stationary_point), intent(in) :: at
+      type(local_maps), intent(in) :: at_maps
+      complex(wp), intent(in) :: at_background(4,4)
+      real(wp), intent(in) :: radius_at, scale
+      complex(wp), intent(out) :: columns(:,:)
+      integer, intent(out) :: status
+      type(stationary_point) :: vacuum
+      complex(wp) :: unit_jets(6,10), fluid_column(MERIDIONAL_FIELDS), vacuum_column(MERIDIONAL_FIELDS), unused
+      real(wp) :: unit_fields(MERIDIONAL_FIELDS,6)
+      logical :: marked(MERIDIONAL_FIELDS)
+      integer :: column_field
+
+      vacuum = at
+      vacuum%e = 0._wp; vacuum%p = 0._wp
+      do column_field = 1, fields
+        unit_fields = 0._wp
+        unit_fields(column_field,1) = 1._wp
+        call dirac_metric_jets(at, radius_at, unit_fields(:fields,:n_jets), unit_jets)
+        call unit_column(at, at_maps, .true., at_background, unit_jets, column_field, 1, fluid_column, marked, unused, &
+          status)
+        if (status /= NEUTRAL_OK) return
+        call unit_column(vacuum, at_maps, .false., at_background, unit_jets, column_field, 1, vacuum_column, marked, &
+          unused, status)
+        if (status /= NEUTRAL_OK) return
+        columns(:,column_field) = (fluid_column(:fields)-vacuum_column(:fields))/scale
+      end do
+    end subroutine matter_columns
+
+    ! Surface rows (surface_moment_rows, carrier 1: the profiles are unphased and real): per product point the projected
+    ! trial stresses (density per unit response, the rest per unit e+p) and the value-jet matter columns per unit e+p,
+    ! deconvolved by the kernel, minus the row's own nodal row and matter columns; moments to the value and d_r jets of
+    ! node_block.
+    subroutine surface_rows(status)
+      integer, intent(out) :: status
+      type(stationary_point) :: at
+      complex(wp), allocatable :: density(:,:,:), sources(:,:,:,:), matter(:,:,:,:,:), rows(:,:,:,:), &
+        nodal_matter(:,:,:,:,:), delta(:,:,:,:), zeroth(:,:,:,:,:), first_moment(:,:,:,:,:), ones(:)
+      complex(wp) :: at_background(4,4), density_stress(4,4), regular_stress(4,4), factor(n_s)
+      real(wp) :: phase(n_s), radius_at
+      real(wp), allocatable :: zero_phase(:)
+      integer :: ray, node, p, k, lo, hi, first_point, last_point, row
+
+      status = NEUTRAL_OK
+      factor = one; phase = 0._wp
+      do ray = 1, n_mu
+        lo = setup%surface_first(ray); hi = setup%surface_last(ray)
+        if (hi < lo) cycle
+        first_point = count(setup%point_ray < ray)+1; last_point = count(setup%point_ray <= ray)
+        allocate(density(fields,nt,first_point:last_point), sources(fields,nt,0:0,first_point:last_point), &
+          matter(fields,fields,1,0:0,first_point:last_point), ones(first_point:last_point), &
+          zero_phase(first_point:last_point), rows(fields,nt,0:0,lo:hi), nodal_matter(fields,fields,1,0:0,lo:hi))
+        ones = one; zero_phase = 0._wp; rows = zero; nodal_matter = zero
+        do p = first_point, last_point
+          call displacement_surface_point(setup, p, at)
+          radius_at = setup%grid%r_e*setup%point_x(p)/(1._wp-setup%point_x(p))
+          call linearized_ricci(at, zero_h, zero_dh, zero_ddh, at_background, background_only=.true.)
+          do k = 1, nt
+            call displacement_surface_stress(setup, p, at, setup%point_xi(:,k,p), status, lambda=one, &
+              density=density_stress, regular=regular_stress)
+            if (status /= NEUTRAL_OK) return
+            call source_rows(at, density_stress, at_background, density(:,k,p), status)
+            if (status /= NEUTRAL_OK) return
+            call source_rows(at, regular_stress/(at%e+at%p), at_background, sources(:,k,0,p), status)
+            if (status /= NEUTRAL_OK) return
+          end do
+          call matter_columns(at, setup%point_maps(p), at_background, radius_at, at%e+at%p, matter(:,:,1,0,p), status)
+          if (status /= NEUTRAL_OK) return
+        end do
+        do node = lo, hi
+          row = FIELD_COUNT*(node-1)
+          if (meridional) row = qnm_field_unknown_index(n_mu, dirac_powers, 1, node, ray)-1
+          rows(:,:,0,node) = rhs(row+1:row+fields,:)
+          if (.not. setup%fluid(node,ray)) cycle
+          call displacement_grid_point(setup, node, ray, at)
+          call linearized_ricci(at, zero_h, zero_dh, zero_ddh, at_background, background_only=.true.)
+          call matter_columns(at, setup%maps(node,ray), at_background, setup%grid%r(node), 1._wp, &
+            nodal_matter(:,:,1,0,node), status)
+          if (status /= NEUTRAL_OK) return
+        end do
+        allocate(delta(fields,nt,lo:hi,0:0), zeroth(fields,fields,1,lo:hi,0:0), first_moment(fields,fields,1,lo:hi,0:0))
+        call surface_moment_rows(setup%surface_kernel, lo, hi, setup%grid%s, factor, phase, &
+          setup%point_cell(first_point:last_point), setup%point_x(first_point:last_point), &
+          setup%point_w(:,:,first_point:last_point), ones, zero_phase, density, sources, matter, rows, nodal_matter, &
+          delta, zeroth, first_moment)
+        do node = lo, hi
+          row = FIELD_COUNT*(node-1)
+          if (meridional) row = qnm_field_unknown_index(n_mu, dirac_powers, 1, node, ray)-1
+          rhs(row+1:row+fields,:) = rhs(row+1:row+fields,:)+delta(:,:,node,0)
+          call add_surface_matter(node_block(:,:,:,node,ray), zeroth(:,:,:,node,0), first_moment(:,:,:,node,0), &
+            setup%grid%r_e/(1._wp-setup%grid%s(node))**2)
+        end do
+        deallocate(density, sources, matter, ones, zero_phase, rows, nodal_matter, delta, zeroth, first_moment)
+      end do
+    end subroutine surface_rows
+
   end subroutine dirac_radial_profiles
 
   ! Add the lapse, conformal and drag responses to the Cowling stiffness. The meridional shift columns

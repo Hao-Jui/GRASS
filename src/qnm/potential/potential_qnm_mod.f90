@@ -8,8 +8,8 @@ module potential_qnm_mod
   use toolkit_mod, only: interp_stencil, n_order, max_or_nan
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, &
-    solve_block_system, block_row, block_sample_factor, surface_density_moments, perturbation_radial_nodes, &
-    surface_product_set, SURFACE_PRODUCT_NODES
+    solve_block_system, block_row, block_sample_factor, surface_product_quadrature, perturbation_radial_nodes, &
+    surface_product_set, surface_product_points, surface_moment_rows, add_surface_matter
   use trial_functions_mod, only: make_trial_functions
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_components, outgoing_factor, &
@@ -65,11 +65,11 @@ module potential_qnm_mod
     real(wp), allocatable :: grid_poles(:,:,:), quad_poles(:,:,:), stencil_weights(:,:,:)
     real(wp), allocatable :: grid_admission(:,:,:), quad_admission(:,:,:)
     complex(wp), allocatable :: matter_terms(:,:,:,:,:,:), rhs_terms(:,:,:,:,:), weak_terms(:,:,:,:,:)
-    ! Surface package (records/qnm/il_surface_package_design.md): support nodes per ray, the corrected-moment kernel,
+    ! Surface package (records/qnm/il_surface_package_design.md): support nodes per ray, the deconvolution kernel,
     ! product points (ray, cell, position, weights w(endpoint, kind), background jets, p/(e+p), trial jets, unphased
     ! density factor) and the one-sided projection stencils of the quadrature nodes next to the surface.
     integer, allocatable :: surface_first(:), surface_last(:), point_ray(:), point_cell(:), one_sided_first(:,:)
-    real(wp) :: surface_kernel(-6:4) = 0._wp
+    real(wp) :: surface_kernel(-4:4) = 0._wp
     real(wp), allocatable :: point_x(:), point_w(:,:,:), point_q(:,:,:), point_ratio(:), point_trials(:,:,:)
     complex(wp), allocatable :: point_density(:,:,:)
     logical, allocatable :: one_sided(:,:)
@@ -639,7 +639,6 @@ contains
     complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), zero_velocity(4) = (0._wp, 0._wp)
     complex(wp) :: stress(4,4), density_components(10)
     real(wp), allocatable :: trial(:,:,:), radial_slope(:,:,:), polar_slope(:,:,:)
-    real(wp), allocatable :: density_moment(:,:)
     real(wp) :: nodal_response(n_s,n_mu)
     real(wp) :: q(4,6), sn, norm_u, log_h
     type(surface_product_set) :: products
@@ -687,9 +686,8 @@ contains
       allocate(setup%quad_fluid(n_s,n_mu), setup%quad_trials(3,n_s,n_mu,setup%nt), setup%gram(setup%nt,setup%nt))
       setup%quad_fluid = setup%qe(1:n_s,:)+setup%qp(1:n_s,:) > 0._wp .and. setup%qcs2(1:n_s,:) > 0._wp
       ! Nodal density response here; the corrected surface moments of the density, pressure/velocity and matter
-      ! terms come from the product points per lambda (surface_rows). The body's blended moments are not used.
-      call surface_density_moments(grid%s, grid%mu, grid%potentials(:,1,:,:), setup%x(n_s+1,:), nodal_response, &
-        density_moment, status, products=products)
+      ! terms come from the product points per lambda (surface_rows).
+      call surface_product_quadrature(grid%s, grid%mu, grid%potentials(:,1,:,:), setup%x(n_s+1,:), status, products)
       if (status /= NEUTRAL_OK) return
       allocate(setup%density_rhs(10,setup%nt,n_s,n_mu))
       setup%density_rhs = 0._wp
@@ -733,14 +731,9 @@ contains
     if (status /= NEUTRAL_OK) setup%status = status
   end subroutine prepare_potential_qnm
 
-  ! Product points of the corrected surface moments (records/qnm/il_surface_package_design.md): the nodes and weights
-  ! of surface_density_moments' products on every support cell and part, with background jets interpolated as in
-  ! surface_fitted_quadrature, p/(e+p) (the matter factor per unit e+p), analytic trial jets and the unphased density
-  ! factor 8 pi H[stress(delta e = 1)] V.
+  ! Product points of the corrected surface moments (records/qnm/il_surface_package_design.md): the points of
+  ! surface_product_points, with analytic trial jets and the unphased density factor 8 pi H[stress(delta e = 1)] V.
   subroutine prepare_surface_points(setup, products, j_max, k_max, status)
-    use para_mod, only: enthalpy_min
-    use toolkit_mod, only: interp
-    use eos_mod, only: pe_at_h
     type(potential_qnm_setup), intent(inout) :: setup
     type(surface_product_set), intent(in) :: products
     integer, intent(in) :: j_max, k_max
@@ -748,46 +741,23 @@ contains
     type(stationary_point) :: geometry
     complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), zero_velocity(4) = (0._wp, 0._wp)
     complex(wp) :: stress(4,4), components(10)
-    real(wp), allocatable :: trial(:,:,:), radial_slope(:,:,:), polar_slope(:,:,:)
-    real(wp) :: r, log_h, p, e, norm_u
-    integer :: n_points, j, i, part, n, a, b, point, first, last_point, k
+    real(wp), allocatable :: trial(:,:,:), radial_slope(:,:,:), polar_slope(:,:,:), log_h(:)
+    real(wp) :: r, norm_u
+    integer :: n_points, j, point, first, last_point, k
 
     status = NEUTRAL_BAD_INPUT
     associate(grid => setup%grid, nt => setup%nt)
-      n_points = count(any(any(any(products%w /= 0._wp, dim=1), dim=1), dim=1))*SURFACE_PRODUCT_NODES
-      allocate(setup%point_x(n_points), setup%point_ray(n_points), setup%point_cell(n_points), &
-        setup%point_w(2,2,n_points), setup%point_q(4,6,n_points), setup%point_ratio(n_points), &
-        setup%point_trials(3,nt,n_points), setup%point_density(10,nt,n_points))
+      call surface_product_points(products, grid%s, grid%mu, grid%potentials, grid%r_e, setup%point_x, &
+        setup%point_ray, setup%point_cell, setup%point_w, setup%point_q, log_h, setup%point_ratio)
+      n_points = size(setup%point_x)
+      allocate(setup%point_trials(3,nt,n_points), setup%point_density(10,nt,n_points))
       setup%surface_first = products%first
       setup%surface_last = products%last
       setup%surface_kernel = products%kernel
-      point = 0
       do j = 1, grid%n_mu
-        first = point+1
-        do i = 1, grid%n_s
-          do part = 1, 2
-            if (all(products%w(:,:,:,part,i,j) == 0._wp)) cycle
-            do n = 1, SURFACE_PRODUCT_NODES
-              point = point+1
-              setup%point_x(point) = products%x(n,part,i,j)
-              setup%point_ray(point) = j
-              setup%point_cell(point) = i
-              setup%point_w(:,:,point) = products%w(n,:,:,part,i,j)
-              do a = 1, 4
-                do b = 1, 6
-                  call interp(grid%s, grid%potentials(a,b,:,j), grid%n_s, setup%point_x(point), setup%point_q(a,b,point))
-                end do
-              end do
-              r = grid%r_e*setup%point_x(point)/(1._wp-setup%point_x(point))
-              log_h = uniform_background_enthalpy(r, grid%mu(j), setup%point_q(:,1,point))
-              call pe_at_h(max(log_h, enthalpy_min), p, e)
-              setup%point_ratio(point) = 0._wp
-              if (e+p > 0._wp) setup%point_ratio(point) = p/(e+p)
-            end do
-          end do
-        end do
-        if (point < first) cycle
-        last_point = point
+        first = count(setup%point_ray < j)+1
+        last_point = count(setup%point_ray <= j)
+        if (last_point < first) cycle
         call make_trial_functions(abs(setup%m_mode), j_max, k_max, setup%point_x(first:last_point)/ &
           (1._wp-setup%point_x(first:last_point)), grid%mu(j:j), trial, status, radial_slope=radial_slope, &
           polar_slope=polar_slope)
@@ -810,7 +780,6 @@ contains
             setup%point_density(:,k,point) = components*setup%point_trials(1,k,point)
           end do
         end do
-        point = last_point
       end do
     end associate
     if (.not. all(ieee_is_finite(setup%point_q)) .or. .not. all(ieee_is_finite(setup%point_trials))) return
@@ -1033,24 +1002,31 @@ contains
 
   contains
 
-    ! Corrected surface moments of T1-T3 on the support (records/qnm/il_surface_package_d1.md, revision): the row is
-    ! R_i[S - chi M J_u]/chi(s_i), the moments acting on C-equation terms; product points at lambda minus the kernel
-    ! times the nodal rows of this assembly, each carried by chi(y)/chi(s_i); matter zeroth and first moments to jets 1-5.
+    ! Corrected surface rows of T1-T3 on the support (records/qnm/il_surface_package_d1.md, revision): the row is
+    ! D_i[S - chi M J_u]/chi(s_i), the moments acting on C-equation terms; product points at lambda deconvolved by the
+    ! kernel, minus the own nodal row of this assembly, each carried by chi(y)/chi(s_i); matter zeroth and first
+    ! moments to jets 1-5.
     subroutine surface_rows()
       type(potential_point) :: at
-      complex(wp), allocatable :: delta_rhs(:,:,:), zeroth(:,:,:,:), first_moment(:,:,:,:)
-      complex(wp) :: point_matter(10,10,6), point_sources(10,nt), nodal(10,nt), node_chi, weight
-      real(wp) :: x, r, scale
-      integer :: j, i, index, d, node, endpoint, row, lo, hi
+      complex(wp), allocatable :: delta_rhs(:,:,:,:), zeroth(:,:,:,:,:), first_moment(:,:,:,:,:), rows(:,:,:,:), &
+        nodal_matter(:,:,:,:,:), point_sources(:,:,:,:), point_matter(:,:,:,:,:), point_factor(:)
+      complex(wp) :: node_factor(n_s), point_block(10,10,6)
+      real(wp), allocatable :: point_phase(:)
+      real(wp) :: node_phase(n_s), x, r
+      integer :: j, i, index, node, row, lo, hi, first, last
 
+      do i = 1, n_s
+        node_factor(i) = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, phase_lambda)
+        node_phase(i) = outgoing_phase_argument(setup%grid%s(i), setup%grid%r_e, setup%mass)
+      end do
       do j = 1, n_mu
         lo = setup%surface_first(j); hi = setup%surface_last(j)
         if (hi < lo) cycle
         mixed_nodes(lo:hi,j) = .true.
-        allocate(delta_rhs(10,nt,lo:hi), zeroth(10,10,3,lo:hi), first_moment(10,10,3,lo:hi))
-        delta_rhs = 0._wp; zeroth = 0._wp; first_moment = 0._wp
-        do index = 1, size(setup%point_x)
-          if (setup%point_ray(index) /= j) cycle
+        first = count(setup%point_ray < j)+1; last = count(setup%point_ray <= j)
+        allocate(point_sources(10,nt,0:0,first:last), point_matter(10,10,3,0:0,first:last), point_factor(first:last), &
+          point_phase(first:last), rows(10,nt,0:0,lo:hi), nodal_matter(10,10,3,0:0,lo:hi))
+        do index = first, last
           x = setup%point_x(index)
           r = setup%grid%r_e*x/(1._wp-x)
           call potential_surface_point(setup, index, lambda, at, status)
@@ -1059,44 +1035,31 @@ contains
             unit_jets=unit_jets, unit_gradient=unit_gradient, incoming_phase=incoming_phase, skip_rows=.true.)
           if (status /= NEUTRAL_OK) return
           call potential_node_sources(setup, r, setup%grid%mu(j), setup%point_trials(:,:,index), at, unit_jets, &
-            unit_gradient, point_matter, point_sources, status)
+            unit_gradient, point_block, point_sources(:,:,0,index), status)
           if (status /= NEUTRAL_OK) return
-          chi = outgoing_factor(x, setup%grid%r_e, setup%mass, phase_lambda)
-          do endpoint = 1, 2
-            node = setup%point_cell(index)+endpoint-1
-            if (node < lo .or. node > hi) cycle
-            node_chi = outgoing_factor(setup%grid%s(node), setup%grid%r_e, setup%mass, phase_lambda)
-            nodal = setup%point_w(endpoint,1,index)*setup%point_density(:,:,index)
-            nodal = nodal+setup%point_w(endpoint,2,index)*point_sources
-            delta_rhs(:,:,node) = delta_rhs(:,:,node)+nodal/node_chi
-            weight = setup%point_w(endpoint,2,index)*chi/node_chi
-            zeroth(:,:,:,node) = zeroth(:,:,:,node)+weight*point_matter(:,:,1:3)
-            first_moment(:,:,:,node) = first_moment(:,:,:,node)+weight*(x-setup%grid%s(node))*point_matter(:,:,1:3)
-          end do
+          point_matter(:,:,:,0,index) = point_block(:,:,1:3)
+          point_factor(index) = outgoing_factor(x, setup%grid%r_e, setup%mass, phase_lambda)
+          point_phase(index) = outgoing_phase_argument(x, setup%grid%r_e, setup%mass)
         end do
-        do i = lo, hi
-          do d = -6, 4
-            node = i+d
-            if (node < 2 .or. node > n_s-1) cycle
-            weight = setup%surface_kernel(d)*outgoing_factor(setup%grid%s(node), setup%grid%r_e, setup%mass, &
-              phase_lambda)/outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, phase_lambda)
-            row = qnm_unknown_index(n_mu, setup%powers, 1, node, j)
-            delta_rhs(:,:,i) = delta_rhs(:,:,i)-weight*rhs(row:row+9,:)
-            zeroth(:,:,:,i) = zeroth(:,:,:,i)-weight*matter(:,:,1:3,node,j)
-            first_moment(:,:,:,i) = first_moment(:,:,:,i)- &
-              weight*(setup%grid%s(node)-setup%grid%s(i))*matter(:,:,1:3,node,j)
-          end do
+        rows = 0._wp; nodal_matter = 0._wp
+        do node = lo, hi
+          row = qnm_unknown_index(n_mu, setup%powers, 1, node, j)
+          rows(:,:,0,node) = rhs(row:row+9,:)
+          nodal_matter(:,:,:,0,node) = matter(:,:,1:3,node,j)
         end do
+        allocate(delta_rhs(10,nt,lo:hi,0:0), zeroth(10,10,3,lo:hi,0:0), first_moment(10,10,3,lo:hi,0:0))
+        call surface_moment_rows(setup%surface_kernel, lo, hi, setup%grid%s, node_factor, node_phase, &
+          setup%point_cell(first:last), setup%point_x(first:last), setup%point_w(:,:,first:last), point_factor, &
+          point_phase, setup%point_density(:,:,first:last), point_sources, point_matter, rows, nodal_matter, delta_rhs, &
+          zeroth, first_moment)
         do i = lo, hi
           row = qnm_unknown_index(n_mu, setup%powers, 1, i, j)
-          rhs(row:row+9,:) = rhs(row:row+9,:)+delta_rhs(:,:,i)
-          scale = setup%grid%r_e/(1._wp-setup%grid%s(i))**2
-          matter(:,:,1:3,i,j) = matter(:,:,1:3,i,j)+zeroth(:,:,:,i)
-          matter(:,:,2,i,j) = matter(:,:,2,i,j)+scale*first_moment(:,:,1,i)
-          matter(:,:,4,i,j) = matter(:,:,4,i,j)+scale*first_moment(:,:,2,i)
-          matter(:,:,5,i,j) = matter(:,:,5,i,j)+scale*first_moment(:,:,3,i)
+          rhs(row:row+9,:) = rhs(row:row+9,:)+delta_rhs(:,:,i,0)
+          call add_surface_matter(matter(:,:,:,i,j), zeroth(:,:,:,i,0), first_moment(:,:,:,i,0), &
+            setup%grid%r_e/(1._wp-setup%grid%s(i))**2)
         end do
-        deallocate(delta_rhs, zeroth, first_moment)
+        deallocate(delta_rhs, zeroth, first_moment, point_sources, point_matter, point_factor, point_phase, rows, &
+          nodal_matter)
       end do
       status = NEUTRAL_OK
     end subroutine surface_rows
@@ -2002,16 +1965,16 @@ contains
       end do
     end subroutine subtract_metric_derivative
 
-    ! Corrected surface moments of T1-T3 (records/qnm/il_surface_package_d1.md, revision) in the coefficient form: the
-    ! row R_i[S - chi M J_u]/chi(s_i) with product points from their pole form, minus the kernel times the nodal rows,
+    ! Corrected surface rows of T1-T3 (records/qnm/il_surface_package_d1.md, revision) in the coefficient form: the
+    ! row D_i[S - chi M J_u]/chi(s_i) with product points from their pole form, minus the own nodal row,
     ! each term carried by chi(y)/chi(s_i) and its lambda derivatives; matter moments to jets 1-5 and to dnode.
     subroutine surface_rows_form()
-      complex(wp), allocatable :: delta(:,:,:,:), zeroth(:,:,:,:,:), first_moment(:,:,:,:,:)
-      complex(wp) :: matter_point(10,10,3,0:2), sources_point(10,nt,0:2), source(10,nt,0:2)
-      complex(wp) :: pf(3), dpf(3), d2pf(3), s_point, slope, chi_node, rows(10,nt,0:2), nodal_matter(10,10,3,0:2)
-      complex(wp) :: rho(0:2)
-      real(wp) :: x, phi, scale
-      integer :: j, i, index, d, node, endpoint, row, lo, hi, order, k, o
+      complex(wp), allocatable :: delta(:,:,:,:), zeroth(:,:,:,:,:), first_moment(:,:,:,:,:), rows(:,:,:,:), &
+        nodal_matter(:,:,:,:,:), sources_point(:,:,:,:), matter_point(:,:,:,:,:), point_factor(:)
+      complex(wp) :: pf(3), dpf(3), d2pf(3), s_point, slope, node_factor(n_s)
+      real(wp), allocatable :: point_phase(:)
+      real(wp) :: node_phase(n_s), scale
+      integer :: j, i, index, node, row, lo, hi, order, k, o, first, last
 
       order = 0
       if (with_derivative) order = 1
@@ -2020,15 +1983,20 @@ contains
         allocate(surface_dmatter(10,10,5,maxval(setup%surface_last-setup%surface_first)+1,n_mu,order))
         surface_dmatter = 0._wp
       end if
+      do i = 1, n_s
+        node_factor(i) = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, lambda)
+        node_phase(i) = outgoing_phase_argument(setup%grid%s(i), setup%grid%r_e, setup%mass)
+      end do
       do j = 1, n_mu
         lo = setup%surface_first(j); hi = setup%surface_last(j)
         if (hi < lo) cycle
         mixed_nodes(lo:hi,j) = .true.
-        allocate(delta(10,nt,lo:hi,0:order), zeroth(10,10,3,lo:hi,0:order), first_moment(10,10,3,lo:hi,0:order))
-        delta = 0._wp; zeroth = 0._wp; first_moment = 0._wp
-        do index = 1, size(setup%point_x)
-          if (setup%point_ray(index) /= j) cycle
-          x = setup%point_x(index)
+        first = count(setup%point_ray < j)+1; last = count(setup%point_ray <= j)
+        allocate(sources_point(10,nt,0:order,first:last), matter_point(10,10,3,0:order,first:last), &
+          point_factor(first:last), point_phase(first:last), rows(10,nt,0:order,lo:hi), &
+          nodal_matter(10,10,3,0:order,lo:hi))
+        sources_point = 0._wp; matter_point = 0._wp
+        do index = first, last
           slope = -ii*setup%point_admission(1,index)
           s_point = slope*(lambda+ii*real(setup%m_mode,wp)*setup%Omega)
           pf(1:np) = 1._wp/(s_point-setup%point_poles(1:np,index))
@@ -2036,113 +2004,60 @@ contains
           if (.not. all(ieee_is_finite(real(pf(1:np), wp))) .or. .not. all(ieee_is_finite(aimag(pf(1:np))))) return
           dpf(1:np) = -slope*pf(1:np)**2
           d2pf(1:np) = 2._wp*slope**2*pf(1:np)**3
-          matter_point = 0._wp; sources_point = 0._wp
-          matter_point(:,:,:,0) = setup%point_matter(:,:,:,1,index)
-          sources_point(:,:,0) = setup%point_rhs(:,:,1,index)
+          matter_point(:,:,:,0,index) = setup%point_matter(:,:,:,1,index)
+          sources_point(:,:,0,index) = setup%point_rhs(:,:,1,index)
           do k = 1, np
-            matter_point(:,:,:,0) = matter_point(:,:,:,0)+pf(k)*setup%point_matter(:,:,:,1+k,index)
-            matter_point(:,:,:,1) = matter_point(:,:,:,1)+dpf(k)*setup%point_matter(:,:,:,1+k,index)
-            matter_point(:,:,:,2) = matter_point(:,:,:,2)+d2pf(k)*setup%point_matter(:,:,:,1+k,index)
-            sources_point(:,:,0) = sources_point(:,:,0)+pf(k)*setup%point_rhs(:,:,1+k,index)
-            sources_point(:,:,1) = sources_point(:,:,1)+dpf(k)*setup%point_rhs(:,:,1+k,index)
-            sources_point(:,:,2) = sources_point(:,:,2)+d2pf(k)*setup%point_rhs(:,:,1+k,index)
+            matter_point(:,:,:,0,index) = matter_point(:,:,:,0,index)+pf(k)*setup%point_matter(:,:,:,1+k,index)
+            sources_point(:,:,0,index) = sources_point(:,:,0,index)+pf(k)*setup%point_rhs(:,:,1+k,index)
+            if (order >= 1) then
+              matter_point(:,:,:,1,index) = matter_point(:,:,:,1,index)+dpf(k)*setup%point_matter(:,:,:,1+k,index)
+              sources_point(:,:,1,index) = sources_point(:,:,1,index)+dpf(k)*setup%point_rhs(:,:,1+k,index)
+            end if
+            if (order >= 2) then
+              matter_point(:,:,:,2,index) = matter_point(:,:,:,2,index)+d2pf(k)*setup%point_matter(:,:,:,1+k,index)
+              sources_point(:,:,2,index) = sources_point(:,:,2,index)+d2pf(k)*setup%point_rhs(:,:,1+k,index)
+            end if
           end do
-          do endpoint = 1, 2
-            node = setup%point_cell(index)+endpoint-1
-            if (node < lo .or. node > hi) cycle
-            ! Unphased sources over chi(s_node): d/dlambda of 1/chi(s_node) is phi(s_node)/chi(s_node).
-            phi = outgoing_phase_argument(setup%grid%s(node), setup%grid%r_e, setup%mass)
-            chi_node = outgoing_factor(setup%grid%s(node), setup%grid%r_e, setup%mass, lambda)
-            source = 0._wp
-            source(:,:,0) = setup%point_w(endpoint,1,index)*setup%point_density(:,:,index)
-            source = source+setup%point_w(endpoint,2,index)*sources_point
-            delta(:,:,node,0) = delta(:,:,node,0)+source(:,:,0)/chi_node
-            if (order >= 1) delta(:,:,node,1) = delta(:,:,node,1)+(source(:,:,1)+phi*source(:,:,0))/chi_node
-            if (order >= 2) delta(:,:,node,2) = delta(:,:,node,2)+ &
-              (source(:,:,2)+2._wp*phi*source(:,:,1)+phi**2*source(:,:,0))/chi_node
-            call phase_ratio(x, node, rho)
-            rho = setup%point_w(endpoint,2,index)*rho
-            call add_phased(zeroth(:,:,:,node,:), rho, matter_point, order)
-            call add_phased(first_moment(:,:,:,node,:), (x-setup%grid%s(node))*rho, matter_point, order)
+          point_factor(index) = outgoing_factor(setup%point_x(index), setup%grid%r_e, setup%mass, lambda)
+          point_phase(index) = outgoing_phase_argument(setup%point_x(index), setup%grid%r_e, setup%mass)
+        end do
+        rows = 0._wp; nodal_matter = 0._wp
+        do node = lo, hi
+          row = qnm_unknown_index(n_mu, setup%powers, 1, node, j)
+          rows(:,:,0,node) = solutions(row:row+9,:)
+          if (order >= 1) rows(:,:,1,node) = dsolution(row:row+9,:)
+          if (order >= 2) rows(:,:,2,node) = d2solution(row:row+9,:)
+          if (.not. setup%fluid(node,j)) cycle
+          pf(1:np) = 1._wp/(grid_s(node,j)-setup%grid_poles(1:np,node,j))
+          nodal_matter(:,:,:,0,node) = setup%matter_terms(:,:,:,1,node,j)
+          do k = 1, np
+            nodal_matter(:,:,:,0,node) = nodal_matter(:,:,:,0,node)+pf(k)*setup%matter_terms(:,:,:,1+k,node,j)
+            if (order >= 1) nodal_matter(:,:,:,1,node) = nodal_matter(:,:,:,1,node)+ &
+              df_grid(k,node,j)*setup%matter_terms(:,:,:,1+k,node,j)
+            if (order >= 2) nodal_matter(:,:,:,2,node) = nodal_matter(:,:,:,2,node)+ &
+              d2f_grid(k,node,j)*setup%matter_terms(:,:,:,1+k,node,j)
           end do
         end do
-        do i = lo, hi
-          do d = -6, 4
-            node = i+d
-            if (node < 2 .or. node > n_s-1) cycle
-            call phase_ratio(setup%grid%s(node), i, rho)
-            rho = -setup%surface_kernel(d)*rho
-            row = qnm_unknown_index(n_mu, setup%powers, 1, node, j)
-            rows(:,:,0) = solutions(row:row+9,:)
-            if (order >= 1) rows(:,:,1) = dsolution(row:row+9,:)
-            if (order >= 2) rows(:,:,2) = d2solution(row:row+9,:)
-            delta(:,:,i,0) = delta(:,:,i,0)+rho(0)*rows(:,:,0)
-            if (order >= 1) delta(:,:,i,1) = delta(:,:,i,1)+rho(0)*rows(:,:,1)+rho(1)*rows(:,:,0)
-            if (order >= 2) delta(:,:,i,2) = delta(:,:,i,2)+rho(0)*rows(:,:,2)+2._wp*rho(1)*rows(:,:,1)+ &
-              rho(2)*rows(:,:,0)
-            if (.not. setup%fluid(node,j)) cycle
-            pf(1:np) = 1._wp/(grid_s(node,j)-setup%grid_poles(1:np,node,j))
-            nodal_matter = 0._wp
-            nodal_matter(:,:,:,0) = setup%matter_terms(:,:,:,1,node,j)
-            do k = 1, np
-              nodal_matter(:,:,:,0) = nodal_matter(:,:,:,0)+pf(k)*setup%matter_terms(:,:,:,1+k,node,j)
-              if (order >= 1) nodal_matter(:,:,:,1) = nodal_matter(:,:,:,1)+ &
-                df_grid(k,node,j)*setup%matter_terms(:,:,:,1+k,node,j)
-              if (order >= 2) nodal_matter(:,:,:,2) = nodal_matter(:,:,:,2)+ &
-                d2f_grid(k,node,j)*setup%matter_terms(:,:,:,1+k,node,j)
-            end do
-            call add_phased(zeroth(:,:,:,i,:), rho, nodal_matter, order)
-            call add_phased(first_moment(:,:,:,i,:), (setup%grid%s(node)-setup%grid%s(i))*rho, nodal_matter, order)
-          end do
-        end do
+        allocate(delta(10,nt,lo:hi,0:order), zeroth(10,10,3,lo:hi,0:order), first_moment(10,10,3,lo:hi,0:order))
+        call surface_moment_rows(setup%surface_kernel, lo, hi, setup%grid%s, node_factor, node_phase, &
+          setup%point_cell(first:last), setup%point_x(first:last), setup%point_w(:,:,first:last), point_factor, &
+          point_phase, setup%point_density(:,:,first:last), sources_point, matter_point, rows, nodal_matter, delta, &
+          zeroth, first_moment)
         do i = lo, hi
           row = qnm_unknown_index(n_mu, setup%powers, 1, i, j)
           solutions(row:row+9,:) = solutions(row:row+9,:)+delta(:,:,i,0)
           if (order >= 1) dsolution(row:row+9,:) = dsolution(row:row+9,:)+delta(:,:,i,1)
           if (order >= 2) d2solution(row:row+9,:) = d2solution(row:row+9,:)+delta(:,:,i,2)
           scale = setup%grid%r_e/(1._wp-setup%grid%s(i))**2
-          nodes(:,:,1:3,i,j) = nodes(:,:,1:3,i,j)+zeroth(:,:,:,i,0)
-          nodes(:,:,2,i,j) = nodes(:,:,2,i,j)+scale*first_moment(:,:,1,i,0)
-          nodes(:,:,4,i,j) = nodes(:,:,4,i,j)+scale*first_moment(:,:,2,i,0)
-          nodes(:,:,5,i,j) = nodes(:,:,5,i,j)+scale*first_moment(:,:,3,i,0)
+          call add_surface_matter(nodes(:,:,:,i,j), zeroth(:,:,:,i,0), first_moment(:,:,:,i,0), scale)
           do o = 1, order
-            surface_dmatter(:,:,1:3,i-lo+1,j,o) = zeroth(:,:,:,i,o)
-            surface_dmatter(:,:,2,i-lo+1,j,o) = surface_dmatter(:,:,2,i-lo+1,j,o)+scale*first_moment(:,:,1,i,o)
-            surface_dmatter(:,:,4,i-lo+1,j,o) = scale*first_moment(:,:,2,i,o)
-            surface_dmatter(:,:,5,i-lo+1,j,o) = scale*first_moment(:,:,3,i,o)
+            call add_surface_matter(surface_dmatter(:,:,:,i-lo+1,j,o), zeroth(:,:,:,i,o), first_moment(:,:,:,i,o), scale)
           end do
         end do
-        deallocate(delta, zeroth, first_moment)
+        deallocate(delta, zeroth, first_moment, sources_point, matter_point, point_factor, point_phase, rows, nodal_matter)
       end do
       status = NEUTRAL_OK
     end subroutine surface_rows_form
-
-    ! chi(y)/chi(s_target) and its first two lambda derivatives (d/dlambda is -(phi(y)-phi(s_target)) times it).
-    subroutine phase_ratio(y, target, ratio)
-      real(wp), intent(in) :: y
-      integer, intent(in) :: target
-      complex(wp), intent(out) :: ratio(0:2)
-      real(wp) :: shift
-
-      shift = outgoing_phase_argument(y, setup%grid%r_e, setup%mass)- &
-        outgoing_phase_argument(setup%grid%s(target), setup%grid%r_e, setup%mass)
-      ratio(0) = outgoing_factor(y, setup%grid%r_e, setup%mass, lambda)/ &
-        outgoing_factor(setup%grid%s(target), setup%grid%r_e, setup%mass, lambda)
-      ratio(1) = -shift*ratio(0)
-      ratio(2) = shift**2*ratio(0)
-    end subroutine phase_ratio
-
-    ! target += ratio x block with the product rule through the derivative order of this evaluation.
-    subroutine add_phased(target, ratio, block_terms, order)
-      complex(wp), intent(inout) :: target(:,:,:,0:)
-      integer, intent(in) :: order
-      complex(wp), intent(in) :: ratio(0:2), block_terms(:,:,:,0:)
-
-      target(:,:,:,0) = target(:,:,:,0)+ratio(0)*block_terms(:,:,:,0)
-      if (order >= 1) target(:,:,:,1) = target(:,:,:,1)+ratio(0)*block_terms(:,:,:,1)+ratio(1)*block_terms(:,:,:,0)
-      if (order >= 2) target(:,:,:,2) = target(:,:,:,2)+ratio(0)*block_terms(:,:,:,2)+ &
-        2._wp*ratio(1)*block_terms(:,:,:,1)+ratio(2)*block_terms(:,:,:,0)
-    end subroutine add_phased
   end subroutine evaluate_potential_form
 
   ! Root of mu(omega), then certify it. Newton starts at start(1) and retries via Muller on failure.

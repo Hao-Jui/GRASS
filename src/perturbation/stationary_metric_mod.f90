@@ -206,7 +206,7 @@ contains
   end subroutine prepare_point_geometry
 
   subroutine stationary_response(point, m_mode, delta_U, h_field, L_field, equations, velocity, h_uu, &
-      trace_h, status, delta_U_second, velocity_gradient, euler_residual, K_field, full_fields)
+      trace_h, status, delta_U_second, velocity_gradient, euler_residual, K_field, full_fields, matter_stress)
     type(stationary_point), intent(in) :: point
     integer, intent(in) :: m_mode
     real(wp), intent(in) :: delta_U(3), L_field(6)
@@ -219,6 +219,7 @@ contains
     real(wp), intent(out), optional :: euler_residual
     real(wp), target, intent(in), optional :: K_field(6)
     real(wp), target, intent(in), optional :: full_fields(6,6)
+    complex(wp), intent(out), optional :: matter_stress(4,4)
     real(wp), pointer :: selected_field(:)
     complex(wp) :: h(4,4), dh(4,4,4), ddh(4,4,4,4), ricci(4,4), stress(4,4)
     real(wp) :: basis, dbasis(4), ddbasis(4,4), sigma, f, dp, de, rhs(4,1), original_rhs(4), &
@@ -444,7 +445,7 @@ contains
     end if
     call linearized_ricci(point, h, dh, ddh, ricci)
     if (.not. point%fluid .and. point%density_response > 0._wp) then
-      ! A dry endpoint can receive a density moment without a fluid pressure or velocity response.
+      ! Density stress per unit response without a fluid state (density response 1 at a surface product point).
       if (point%static_tide) then
         de = point%density_response*(0.5_wp*h_uu)
       else
@@ -453,6 +454,7 @@ contains
       call trace_reversed_stress(point, de, 0._wp, velocity, h, stress)
     end if
     equations = ricci-8._wp*acos(-1._wp)*stress
+    if (present(matter_stress)) matter_stress = stress
     status = NEUTRAL_OK
   end subroutine stationary_response
 

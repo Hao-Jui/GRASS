@@ -13,7 +13,8 @@ module displacement_qnm_mod
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
     angular_derivative_matrices, solve_block_system, subtract_block_product, block_row, block_sample_factor, &
-    surface_density_moments, perturbation_radial_nodes
+    surface_product_quadrature, perturbation_radial_nodes, surface_product_set, surface_product_points, surface_moment_rows, &
+    add_surface_matter
   use trial_functions_mod, only: make_trial_functions
   use f_mode_continuation_mod, only: real_generalized_eigenpairs
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, local_maps, prepare_local_maps, &
@@ -35,14 +36,19 @@ module displacement_qnm_mod
     survey_node_counts
   public :: survey_displacement_background, quasiradial_grid_nodes, displacement_background_refusal
   public :: displacement_grid_point, displacement_grid_stress, displacement_quadrature_point, displacement_point, &
-    displacement_projection_column, displacement_projection, prepare_displacement_projection
+    displacement_projection_column, displacement_projection, prepare_displacement_projection, displacement_surface_point, &
+    displacement_surface_stress
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
 
   ! omega-independent data: grid, local maps at the fluid grid and quadrature nodes, trial jets
   ! (xi^r, xi^theta, d_r xi^r, d_theta xi^theta), beta weights and the kinetic Gram matrix; with coefficient_form the
   ! metric operator A0 + lambda A1 + lambda^2 A2 in block storage (operator_terms, partition block_first) and the gap
-  ! of its degree guard.
+  ! of its degree guard; the surface matter rows are added per lambda (their carrier is not polynomial).
+  ! Surface rows (surface_moment_rows): support nodes per ray (support), kernel and product points (ray, cell,
+  ! position, weights w(endpoint, kind), background jets, local maps, trial jets); at the points the unphased
+  ! density stress per unit response h n/cs2 and the matter block per unit e+p; with coefficient_form the nodal
+  ! matter (value jet) the rows replace.
   type displacement_qnm_setup
     integer :: status = NEUTRAL_BAD_INPUT
     type(qnm_grid) :: grid
@@ -52,7 +58,12 @@ module displacement_qnm_mod
     logical, allocatable :: fluid(:,:)
     type(local_maps), allocatable :: maps(:,:), quad_maps(:,:)
     real(wp), allocatable :: xi(:,:,:,:), x(:,:), q(:,:,:,:), weight(:,:), quad_xi(:,:,:,:), gram(:,:)
-    real(wp), allocatable :: density_moment(:,:)
+    logical, allocatable :: support(:,:)
+    integer, allocatable :: surface_first(:), surface_last(:), point_ray(:), point_cell(:)
+    real(wp) :: surface_kernel(-4:4) = 0._wp
+    real(wp), allocatable :: point_x(:), point_w(:,:,:), point_q(:,:,:), point_xi(:,:,:)
+    type(local_maps), allocatable :: point_maps(:)
+    complex(wp), allocatable :: point_density(:,:,:), point_matter(:,:,:), kernel_matter(:,:,:,:)
     logical :: coefficient_form = .false.
     real(wp) :: coefficient_gap = huge(1._wp)
     integer, allocatable :: block_first(:)
@@ -185,11 +196,11 @@ contains
     type(stationary_point) :: point
     real(wp), allocatable :: zr(:,:,:), zt(:,:,:), dzr(:,:,:), dzt(:,:,:), qe(:,:), qp(:,:), qcs2(:,:)
     real(wp), allocatable :: volume(:,:), log_h(:,:)
-    real(wp) :: nodal_response(n_s,n_mu)
     real(wp) :: q(4,6), sn, norm_u, rr
     integer :: i, j, k, b, first, status
     integer, allocatable :: block_first(:)
     type(block_row), allocatable :: operator_terms(:,:)
+    type(surface_product_set) :: products
     complex(wp), allocatable :: matter(:,:,:,:,:)
     logical :: assemble_operator
 
@@ -215,7 +226,6 @@ contains
     call helicity_powers(0, 1, setup%powers)
     allocate(setup%fluid(n_s,n_mu), setup%maps(n_s,n_mu))
     setup%fluid = .false.
-    nodal_response = 0._wp
     associate(grid => setup%grid)
       ! Fluid grid nodes as solve_stationary_f_mode (stationary_f_mode_mod.f90:118-133); EOS state in the maps.
       do j = 1, n_mu
@@ -230,9 +240,6 @@ contains
             setup%maps(i,j), status, adiabatic_index)
           if (status /= NEUTRAL_OK) return
           setup%fluid(i,j) = .true.
-          associate(maps => setup%maps(i,j))
-            nodal_response(i,j) = maps%h*maps%n/maps%cs2
-          end associate
         end do
       end do
       ! Trials are used within the fluid only; r/r_e is capped to keep r^degree finite at SMAX.
@@ -244,8 +251,12 @@ contains
       setup%xi(3,:,:,:) = dzr(:,:,first:); setup%xi(4,:,:,:) = dzt(:,:,first:)
       call surface_fitted_quadrature(grid%s, grid%mu, grid%wm, grid%potentials, setup%x, setup%q, qe, qp, qcs2, &
         volume, log_h)
-      call surface_density_moments(grid%s, grid%mu, grid%potentials(:,1,:,:), setup%x(n_s+1,:), nodal_response, &
-        setup%density_moment, status, number_form=.true.)
+      ! Nodal stress at fluid nodes; the corrected surface moments of the density, pressure/velocity and matter terms
+      ! come from the product points (surface_moment_rows), the density response in number form h n/cs2.
+      call surface_product_quadrature(grid%s, grid%mu, grid%potentials(:,1,:,:), setup%x(n_s+1,:), status, products, &
+        number_form=.true.)
+      if (status /= NEUTRAL_OK) return
+      call prepare_surface_points(setup, products, j_max, k_max, first, adiabatic_index, status)
       if (status /= NEUTRAL_OK) return
       allocate(setup%quad_maps(n_s,n_mu), setup%weight(n_s,n_mu), setup%quad_xi(4,n_s,n_mu,setup%nt), &
         setup%gram(setup%nt,setup%nt))
@@ -285,13 +296,14 @@ contains
     if (.not. coefficient_form) return
     assemble_operator = .true.
     if (present(shared_operator)) assemble_operator = .not. allocated(shared_operator%block_first)
+    call displacement_matter_block(setup, matter, status)
+    if (status /= NEUTRAL_OK) then
+      setup%status = status
+      return
+    end if
+    setup%kernel_matter = matter(:,:,1,:,:)
     if (assemble_operator) then
       call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first)
-      call displacement_matter_block(setup, matter, status)
-      if (status /= NEUTRAL_OK) then
-        setup%status = status
-        return
-      end if
       call quadratic_block_terms(operator_at, operator_terms, setup%coefficient_gap, status)
       if (present(shared_operator)) then
         call move_alloc(block_first, shared_operator%block_first)
@@ -347,13 +359,9 @@ contains
     type(displacement_qnm_setup), intent(in) :: setup
     complex(wp), allocatable, intent(out) :: matter(:,:,:,:,:)
     integer, intent(out) :: status
-    real(wp), parameter :: zero_xi(4) = 0._wp
     type(stationary_point) :: point
-    complex(wp) :: frame(6,4,4,10), h(4,4), stress(4,4)
-    real(wp) :: eight_pi
-    integer :: i, j, k, kk
+    integer :: i, j
 
-    eight_pi = 8._wp*acos(-1._wp)
     allocate(matter(10,10,6,setup%grid%n_s,setup%grid%n_mu))
     matter = 0._wp
     status = NEUTRAL_OK
@@ -361,23 +369,44 @@ contains
       do i = 2, setup%grid%n_s-1
         if (.not. setup%fluid(i,j)) cycle
         call displacement_grid_point(setup, i, j, point)
-        call helicity_frame_jets(setup%grid%r(i), setup%grid%mu(j), frame)
-        do k = 1, 10
-          do kk = 1, 10
-            h(PAIR_FIRST(kk),PAIR_SECOND(kk)) = frame(1,PAIR_FIRST(kk),PAIR_SECOND(kk),k)
-            h(PAIR_SECOND(kk),PAIR_FIRST(kk)) = h(PAIR_FIRST(kk),PAIR_SECOND(kk))
-          end do
-          if (all(h == (0._wp, 0._wp))) cycle
-          call displacement_point(point, setup%maps(i,j), (0._wp, 0._wp), zero_xi, h, status, stress, &
-            fixed_rotation=setup%fixed_rotation)
-          if (status /= NEUTRAL_OK) return
-          call helicity_components(setup%grid%r(i), setup%grid%mu(j), -eight_pi*stress, matter(:,k,1,i,j))
-        end do
+        call displacement_matter_columns(point, setup%maps(i,j), setup%grid%r(i), setup%fixed_rotation, &
+          matter(:,:,1,i,j), status)
+        if (status /= NEUTRAL_OK) return
       end do
     end do
   end subroutine displacement_matter_block
 
-  ! Displacement-only stress on one receiving row, including the vacuum-side density moment.
+  ! Matter columns -8 pi H[stress] of the unit helicity coefficients (value jet, frame alone) at one fluid point;
+  ! columns of a vanishing frame are left unchanged.
+  subroutine displacement_matter_columns(point, maps, r, fixed_rotation, columns, status)
+    type(stationary_point), intent(in) :: point
+    type(local_maps), intent(in) :: maps
+    real(wp), intent(in) :: r
+    logical, intent(in) :: fixed_rotation
+    complex(wp), intent(inout) :: columns(:,:)
+    integer, intent(out) :: status
+    real(wp), parameter :: zero_xi(4) = 0._wp
+    complex(wp) :: frame(6,4,4,10), h(4,4), stress(4,4)
+    real(wp) :: eight_pi
+    integer :: k, kk
+
+    eight_pi = 8._wp*acos(-1._wp)
+    status = NEUTRAL_OK
+    call helicity_frame_jets(r, point%mu, frame)
+    do k = 1, 10
+      do kk = 1, 10
+        h(PAIR_FIRST(kk),PAIR_SECOND(kk)) = frame(1,PAIR_FIRST(kk),PAIR_SECOND(kk),k)
+        h(PAIR_SECOND(kk),PAIR_FIRST(kk)) = h(PAIR_FIRST(kk),PAIR_SECOND(kk))
+      end do
+      if (all(h == (0._wp, 0._wp))) cycle
+      call displacement_point(point, maps, (0._wp, 0._wp), zero_xi, h, status, stress, fixed_rotation=fixed_rotation)
+      if (status /= NEUTRAL_OK) return
+      call helicity_components(r, point%mu, -eight_pi*stress, columns(:,k))
+    end do
+  end subroutine displacement_matter_columns
+
+  ! Displacement-only stress on one receiving row: the nodal stress in the fluid, zero outside it (the surface
+  ! moments enter through the surface rows).
   subroutine displacement_grid_stress(setup, i, j, point, lambda, xi, stress, status)
     type(displacement_qnm_setup), intent(in) :: setup
     integer, intent(in) :: i, j
@@ -386,22 +415,229 @@ contains
     real(wp), intent(in) :: xi(4)
     complex(wp), intent(out) :: stress(4,4)
     integer, intent(out) :: status
-    complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), zero_velocity(4) = (0._wp, 0._wp)
-    real(wp) :: density_moment, de
+    complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp)
 
-    density_moment = setup%density_moment(i,j)
-    if (setup%fluid(i,j)) then
-      call displacement_point(point, setup%maps(i,j), lambda, xi, zero_h, status, &
-        stress, fixed_rotation=setup%fixed_rotation, density_moment=density_moment)
-    else
-      de = -density_moment*dot_product(point%grad_log_ut(2:3), xi(1:2))
-      call trace_reversed_stress(point, de, 0._wp, zero_velocity, zero_h, stress)
-      status = NEUTRAL_OK
-    end if
+    stress = 0._wp
+    status = NEUTRAL_OK
+    if (setup%fluid(i,j)) call displacement_point(point, setup%maps(i,j), lambda, xi, zero_h, status, stress, &
+      fixed_rotation=setup%fixed_rotation)
   end subroutine displacement_grid_stress
+
+  ! Product points of the surface rows: surface_product_points, the local maps at the enthalpy model of the weights,
+  ! trial jets (columns first:), the unphased density stress per unit response (delta e = -grad(log u^t).xi) and the
+  ! matter columns per unit e+p.
+  subroutine prepare_surface_points(setup, products, j_max, k_max, first, adiabatic_index, status)
+    type(displacement_qnm_setup), intent(inout) :: setup
+    type(surface_product_set), intent(in) :: products
+    integer, intent(in) :: j_max, k_max, first
+    real(wp), intent(in), optional :: adiabatic_index
+    integer, intent(out) :: status
+    type(stationary_point) :: point
+    real(wp), allocatable :: zr(:,:,:), zt(:,:,:), dzr(:,:,:), dzt(:,:,:), log_h(:), ratio(:)
+    complex(wp) :: stress(4,4)
+    real(wp) :: r, eight_pi
+    integer :: n_points, j, p, k, lo, last
+
+    eight_pi = 8._wp*acos(-1._wp)
+    associate(grid => setup%grid, nt => setup%nt)
+      call surface_product_points(products, grid%s, grid%mu, grid%potentials, grid%r_e, setup%point_x, &
+        setup%point_ray, setup%point_cell, setup%point_w, setup%point_q, log_h, ratio)
+      n_points = size(setup%point_x)
+      setup%surface_first = products%first
+      setup%surface_last = products%last
+      setup%surface_kernel = products%kernel
+      allocate(setup%support(grid%n_s,grid%n_mu), setup%point_maps(n_points), setup%point_xi(4,nt,n_points), &
+        setup%point_density(10,nt,n_points), setup%point_matter(10,10,n_points))
+      setup%support = .false.
+      setup%point_matter = 0._wp
+      do j = 1, grid%n_mu
+        if (products%last(j) >= products%first(j)) setup%support(products%first(j):products%last(j),j) = .true.
+        lo = count(setup%point_ray < j)+1; last = count(setup%point_ray <= j)
+        if (last < lo) cycle
+        call make_trial_functions(0, j_max, k_max, setup%point_x(lo:last)/(1._wp-setup%point_x(lo:last)), &
+          grid%mu(j:j), zr, status, zt, dzr, dzt)
+        if (status /= NEUTRAL_OK) return
+        do p = lo, last
+          k = p-lo+1
+          setup%point_xi(1,:,p) = grid%r_e*zr(k,1,first:); setup%point_xi(2,:,p) = zt(k,1,first:)
+          setup%point_xi(3,:,p) = dzr(k,1,first:); setup%point_xi(4,:,p) = dzt(k,1,first:)
+          r = grid%r_e*setup%point_x(p)/(1._wp-setup%point_x(p))
+          call prepare_point_geometry(r, grid%mu(j), setup%point_q(:,:,p), point)
+          call prepare_local_maps(point, log_h(p), setup%point_maps(p), status, adiabatic_index)
+          if (status /= NEUTRAL_OK) return
+          call displacement_surface_point(setup, p, point)
+          status = NEUTRAL_BAD_INPUT
+          if (.not. (point%u(1) > 0._wp) .or. .not. (point%e+point%p > 0._wp)) return
+          do k = 1, nt
+            call displacement_surface_stress(setup, p, point, setup%point_xi(:,k,p), status, density=stress)
+            call helicity_components(r, grid%mu(j), eight_pi*stress, setup%point_density(:,k,p))
+          end do
+          call displacement_matter_columns(point, setup%point_maps(p), r, setup%fixed_rotation, &
+            setup%point_matter(:,:,p), status)
+          if (status /= NEUTRAL_OK) return
+          setup%point_matter(:,:,p) = setup%point_matter(:,:,p)/(point%e+point%p)
+        end do
+      end do
+    end associate
+    status = NEUTRAL_BAD_INPUT
+    if (.not. all(ieee_is_finite(setup%point_xi))) return
+    if (.not. all(ieee_is_finite(real(setup%point_density, wp))) .or. .not. all(ieee_is_finite(aimag(setup%point_density)))) &
+      return
+    if (.not. all(ieee_is_finite(real(setup%point_matter, wp))) .or. .not. all(ieee_is_finite(aimag(setup%point_matter)))) &
+      return
+    status = NEUTRAL_OK
+  end subroutine prepare_surface_points
+
+  ! Geometry, circular velocity and EOS state at product point p.
+  subroutine displacement_surface_point(setup, p, point)
+    type(displacement_qnm_setup), intent(in) :: setup
+    integer, intent(in) :: p
+    type(stationary_point), intent(out) :: point
+    real(wp) :: norm_u
+
+    call prepare_point_geometry(setup%grid%r_e*setup%point_x(p)/(1._wp-setup%point_x(p)), &
+      setup%grid%mu(setup%point_ray(p)), setup%point_q(:,:,p), point)
+    call circular_velocity(point%g, point%dg, setup%Omega, norm_u, point%u, point%uc, point%grad_log_ut)
+    point%e = setup%point_maps(p)%e; point%p = setup%point_maps(p)%p
+  end subroutine displacement_surface_point
+
+  ! Trial stresses at product point p (point from displacement_surface_point): density, per unit response h n/cs2
+  ! (delta e = -grad(log u^t).xi; no velocity or metric part, so point%e and point%p do not enter), and regular, at
+  ! lambda the stress without the density response (e+p times a regular factor).
+  subroutine displacement_surface_stress(setup, p, point, xi, status, lambda, density, regular)
+    type(displacement_qnm_setup), intent(in) :: setup
+    integer, intent(in) :: p
+    type(stationary_point), intent(in) :: point
+    real(wp), intent(in) :: xi(4)
+    integer, intent(out) :: status
+    complex(wp), intent(in), optional :: lambda
+    complex(wp), intent(out), optional :: density(4,4), regular(4,4)
+    complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), zero_velocity(4) = (0._wp, 0._wp)
+
+    status = NEUTRAL_OK
+    if (present(density)) call trace_reversed_stress(point, -dot_product(point%grad_log_ut(2:3), xi(1:2)), 0._wp, &
+      zero_velocity, zero_h, density)
+    if (present(regular)) call displacement_point(point, setup%point_maps(p), lambda, xi, zero_h, status, regular, &
+      fixed_rotation=setup%fixed_rotation, exclude_density_response=.true.)
+  end subroutine displacement_surface_stress
+
+  ! Surface rows of the sources (surface_moment_rows): per product point the density stress (kind 1) and the
+  ! stress without the density response over e+p (kind 2) at lambda, carrier chi at phase_lambda or 1 (unphased).
+  subroutine displacement_surface_sources(setup, lambda, rhs, status, phase_lambda)
+    type(displacement_qnm_setup), intent(in) :: setup
+    complex(wp), intent(in) :: lambda
+    complex(wp), intent(inout) :: rhs(:,:)
+    integer, intent(out) :: status
+    complex(wp), intent(in), optional :: phase_lambda
+    type(stationary_point) :: point
+    complex(wp), allocatable :: sources(:,:,:,:), rows(:,:,:,:), no_matter(:,:,:,:,:), no_nodal(:,:,:,:,:), &
+      delta(:,:,:,:), zeroth(:,:,:,:,:), first_moment(:,:,:,:,:), point_factor(:)
+    real(wp), allocatable :: point_phase(:)
+    complex(wp) :: stress(4,4), factor(setup%grid%n_s)
+    real(wp) :: phase(setup%grid%n_s), eight_pi
+    integer :: n_s, n_mu, nt, i, j, p, k, row, lo, hi, first, last
+
+    eight_pi = 8._wp*acos(-1._wp)
+    n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt
+    status = NEUTRAL_OK
+    factor = 1._wp; phase = 0._wp
+    if (present(phase_lambda)) then
+      do i = 1, n_s
+        factor(i) = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, phase_lambda)
+        phase(i) = outgoing_phase_argument(setup%grid%s(i), setup%grid%r_e, setup%mass)
+      end do
+    end if
+    do j = 1, n_mu
+      lo = setup%surface_first(j); hi = setup%surface_last(j)
+      if (hi < lo) cycle
+      first = count(setup%point_ray < j)+1; last = count(setup%point_ray <= j)
+      allocate(sources(10,nt,0:0,first:last), point_factor(first:last), point_phase(first:last), &
+        no_matter(10,0,1,0:0,first:last), no_nodal(10,0,1,0:0,lo:hi), rows(10,nt,0:0,lo:hi))
+      point_factor = 1._wp; point_phase = 0._wp
+      do p = first, last
+        call displacement_surface_point(setup, p, point)
+        if (present(phase_lambda)) then
+          point_factor(p) = outgoing_factor(setup%point_x(p), setup%grid%r_e, setup%mass, phase_lambda)
+          point_phase(p) = outgoing_phase_argument(setup%point_x(p), setup%grid%r_e, setup%mass)
+        end if
+        do k = 1, nt
+          call displacement_surface_stress(setup, p, point, setup%point_xi(:,k,p), status, lambda=lambda, regular=stress)
+          if (status /= NEUTRAL_OK) return
+          call helicity_components(setup%grid%r_e*setup%point_x(p)/(1._wp-setup%point_x(p)), setup%grid%mu(j), &
+            eight_pi*stress/(point%e+point%p), sources(:,k,0,p))
+        end do
+      end do
+      rows = 0._wp
+      do i = lo, hi
+        row = qnm_unknown_index(n_mu, setup%powers, 1, i, j)
+        rows(:,:,0,i) = rhs(row:row+9,:)
+      end do
+      allocate(delta(10,nt,lo:hi,0:0), zeroth(10,0,1,lo:hi,0:0), first_moment(10,0,1,lo:hi,0:0))
+      call surface_moment_rows(setup%surface_kernel, lo, hi, setup%grid%s, factor, phase, setup%point_cell(first:last), &
+        setup%point_x(first:last), setup%point_w(:,:,first:last), point_factor, point_phase, &
+        setup%point_density(:,:,first:last), sources, no_matter, rows, no_nodal, delta, zeroth, first_moment)
+      do i = lo, hi
+        row = qnm_unknown_index(n_mu, setup%powers, 1, i, j)
+        rhs(row:row+9,:) = rhs(row:row+9,:)+delta(:,:,i,0)
+      end do
+      deallocate(sources, point_factor, point_phase, no_matter, no_nodal, rows, delta, zeroth, first_moment)
+    end do
+  end subroutine displacement_surface_sources
+
+  ! Surface rows of the matter (surface_moment_rows, carrier chi at phase_lambda through lambda order `order`):
+  ! product-point columns per unit e+p, the nodal value-jet matter they replace; the moments are added to the value and
+  ! d_r jets of blocks (node blocks in the layout of qnm_node_block).
+  subroutine displacement_surface_matter(setup, phase_lambda, nodal, order, blocks)
+    type(displacement_qnm_setup), intent(in) :: setup
+    complex(wp), intent(in) :: phase_lambda
+    complex(wp), intent(in) :: nodal(:,:,:,:)
+    integer, intent(in) :: order
+    complex(wp), intent(inout) :: blocks(10,10,6,setup%grid%n_s,setup%grid%n_mu,0:order)
+    complex(wp), allocatable :: matter(:,:,:,:,:), nodal_matter(:,:,:,:,:), no_sources(:,:,:,:), no_rows(:,:,:,:), &
+      delta(:,:,:,:), zeroth(:,:,:,:,:), first_moment(:,:,:,:,:), point_factor(:)
+    real(wp), allocatable :: point_phase(:)
+    complex(wp) :: factor(setup%grid%n_s)
+    real(wp) :: phase(setup%grid%n_s)
+    integer :: n_s, i, j, p, o, lo, hi, first, last
+
+    n_s = setup%grid%n_s
+    do i = 1, n_s
+      factor(i) = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, phase_lambda)
+      phase(i) = outgoing_phase_argument(setup%grid%s(i), setup%grid%r_e, setup%mass)
+    end do
+    do j = 1, setup%grid%n_mu
+      lo = setup%surface_first(j); hi = setup%surface_last(j)
+      if (hi < lo) cycle
+      first = count(setup%point_ray < j)+1; last = count(setup%point_ray <= j)
+      allocate(matter(10,10,1,0:order,first:last), point_factor(first:last), point_phase(first:last), &
+        nodal_matter(10,10,1,0:order,lo:hi), no_sources(10,0,0:order,first:last), &
+        no_rows(10,0,0:order,lo:hi))
+      matter = 0._wp; nodal_matter = 0._wp
+      do p = first, last
+        matter(:,:,1,0,p) = setup%point_matter(:,:,p)
+        point_factor(p) = outgoing_factor(setup%point_x(p), setup%grid%r_e, setup%mass, phase_lambda)
+        point_phase(p) = outgoing_phase_argument(setup%point_x(p), setup%grid%r_e, setup%mass)
+      end do
+      do i = lo, hi
+        nodal_matter(:,:,1,0,i) = nodal(:,:,i,j)
+      end do
+      allocate(delta(10,0,lo:hi,0:order), zeroth(10,10,1,lo:hi,0:order), first_moment(10,10,1,lo:hi,0:order))
+      call surface_moment_rows(setup%surface_kernel, lo, hi, setup%grid%s, factor, phase, setup%point_cell(first:last), &
+        setup%point_x(first:last), setup%point_w(:,:,first:last), point_factor, point_phase, no_sources(:,:,0,:), &
+        no_sources, matter, no_rows, nodal_matter, delta, zeroth, first_moment)
+      do i = lo, hi
+        do o = 0, order
+          call add_surface_matter(blocks(:,:,:,i,j,o), zeroth(:,:,:,i,o), first_moment(:,:,:,i,o), &
+            setup%grid%r_e/(1._wp-setup%grid%s(i))**2)
+        end do
+      end do
+      deallocate(matter, point_factor, point_phase, nodal_matter, no_sources, no_rows, delta, zeroth, first_moment)
+    end do
+  end subroutine displacement_surface_matter
 
   ! The unphased grid source is affine in lambda. Omitting phase_lambda gives the unphased source
   ! for trial preparation; the pointwise evaluation divides the stress before taking its components.
+  ! Nodal stress in the fluid, then the surface rows on the support.
   subroutine displacement_grid_rhs(setup, lambda, rhs, status, phase_lambda)
     type(displacement_qnm_setup), intent(in) :: setup
     complex(wp), intent(in) :: lambda
@@ -418,7 +654,7 @@ contains
     status = NEUTRAL_OK
     do j = 1, setup%grid%n_mu
       do i = 2, setup%grid%n_s-1
-        if (.not. setup%fluid(i,j) .and. setup%density_moment(i,j) == 0._wp) cycle
+        if (.not. setup%fluid(i,j)) cycle
         call displacement_grid_point(setup, i, j, point)
         if (.not. (point%u(1) > 0._wp)) then
           status = NEUTRAL_BAD_INPUT
@@ -437,6 +673,7 @@ contains
         end do
       end do
     end do
+    call displacement_surface_sources(setup, lambda, rhs, status, phase_lambda)
   end subroutine displacement_grid_rhs
 
   subroutine displacement_quadrature_point(setup, i, j, point, radius)
@@ -543,11 +780,11 @@ contains
     n_mu = setup%grid%n_mu
     rhs = 0._wp
     do i = 2, setup%grid%n_s-1
-      if (.not. any(setup%fluid(i,:)) .and. all(setup%density_moment(i,:) == 0._wp)) cycle
+      if (.not. any(setup%fluid(i,:) .or. setup%support(i,:))) cycle
       chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, lambda)
       if (order > 0) phase = outgoing_phase_argument(setup%grid%s(i), setup%grid%r_e, setup%mass)
       do j = 1, n_mu
-        if (.not. setup%fluid(i,j) .and. setup%density_moment(i,j) == 0._wp) cycle
+        if (.not. (setup%fluid(i,j) .or. setup%support(i,j))) cycle
         first = qnm_unknown_index(n_mu, setup%powers, 1, i, j)
         last = first+9
         rhs(first:last,:) = (projection%rhs0(first:last,:)+lambda*projection%rhs1(first:last,:))/chi
@@ -672,6 +909,7 @@ contains
     complex(wp), allocatable :: vector(:), rhs(:,:), projection_matrix(:,:)
     complex(wp), allocatable :: solutions_dlambda(:,:), solutions_dlambda2(:,:), projection_dlambda(:,:), &
       projection_dlambda2(:,:), dS(:,:), d2S(:,:)
+    complex(wp), allocatable :: nodal_matter(:,:,:,:), surface(:,:,:,:,:,:)
     real(wp), allocatable :: matrix(:,:), row_scale(:)
     type(displacement_projection), target :: local_projection
     type(displacement_projection), pointer :: projection_cache
@@ -748,9 +986,18 @@ contains
     if (.not. drop_metric) then
       ! Matter block (per omega unless the coefficient form holds it) and right-hand sides (displacement part over
       ! chi, lambda through v^A = lambda xi^A).
+      mixed_nodes = .false.
       if (.not. coefficient_path) then
         call displacement_matter_block(setup, matter, status)
         if (status /= NEUTRAL_OK) return
+        nodal_matter = matter(:,:,1,:,:)
+        call displacement_surface_matter(setup, phase_lambda, nodal_matter, 0, matter)
+        deallocate(nodal_matter)
+      else
+        ! The surface matter rows carry chi(y)/chi(s_i), not polynomial in lambda: added per lambda to the terms.
+        allocate(surface(10,10,6,n_s,n_mu,0:merge(2, merge(1, 0, with_derivative), with_second)))
+        surface = 0._wp
+        call displacement_surface_matter(setup, lambda, setup%kernel_matter, ubound(surface,6), surface)
       end if
       allocate(rhs(n,nt))
       if (affine) then
@@ -772,11 +1019,12 @@ contains
           operator_terms => setup%operator_terms
         end if
         call quadratic_block_value(operator_terms, lambda, rows)
+        call surface_operator(0, rows, status)
+        if (status /= NEUTRAL_OK) return
         call block_row_scale(rows, block_first, row_scale, finite)
         status = NEUTRAL_BAD_INPUT
         if (.not. finite) return
       else
-        mixed_nodes = .false.
         call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, &
           status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=rows, &
           mixed_nodes=mixed_nodes)
@@ -793,6 +1041,8 @@ contains
       if (with_derivative) then
         ! Differentiate A U = B in unscaled coordinates, then apply the same row-scaled LU to each RHS.
         call quadratic_block_value(operator_terms, lambda, operator_dlambda, derivative=.true.)
+        call surface_operator(1, operator_dlambda, status)
+        if (status /= NEUTRAL_OK) return
         allocate(solutions_dlambda(n,nt))
         call apply_displacement_grid_phase(setup, projection_cache, lambda, solutions_dlambda, derivative_order=1)
         call subtract_block_product(operator_dlambda, block_first, solutions, solutions_dlambda, one)
@@ -805,6 +1055,9 @@ contains
           call apply_displacement_grid_phase(setup, projection_cache, lambda, solutions_dlambda2, derivative_order=2)
           call subtract_block_product(operator_dlambda, block_first, solutions_dlambda, solutions_dlambda2, two)
           call subtract_block_product(operator_terms(:,2), block_first, solutions, solutions_dlambda2, two)
+          ! A'' = 2 A2 + the second lambda derivative of the surface rows.
+          call surface_operator(2, operator_dlambda, status, solutions, solutions_dlambda2)
+          if (status /= NEUTRAL_OK) return
           call solve_block_system(rows, block_first, row_scale, solutions_dlambda2, residual, status, &
             n_factorizations, skip_rcond=.true., sample_factor=factor, skip_residual=.true.)
           if (present(factorizations)) factorizations = factorizations+n_factorizations
@@ -949,6 +1202,33 @@ contains
     status = NEUTRAL_OK
 
   contains
+
+    ! Support rows of the surface matter at lambda order `order` (assemble_qnm_field_band row_nodes) added to
+    ! blocks, or with x and rhs: rhs <- rhs - E x.
+    subroutine surface_operator(order, blocks, status, x, rhs)
+      integer, intent(in) :: order
+      type(block_row), intent(inout) :: blocks(:)
+      integer, intent(out) :: status
+      complex(wp), intent(in), optional :: x(:,:)
+      complex(wp), intent(inout), optional :: rhs(:,:)
+      type(block_row), allocatable :: extra(:)
+      real(wp), allocatable :: unused_matrix(:,:), unused_scale(:)
+      integer :: unused_band, b, offset
+
+      call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, unused_matrix, unused_scale, &
+        unused_band, status, matter_block=surface(:,:,:,:,:,order), block_first=block_first, blocks=extra, &
+        node_blocks_given=.true., mixed_nodes=mixed_nodes, row_nodes=setup%support)
+      if (status /= NEUTRAL_OK) return
+      if (present(rhs)) then
+        call subtract_block_product(extra, block_first, x, rhs, one)
+        return
+      end if
+      offset = n_s-size(blocks)
+      do b = 1, size(blocks)
+        if (.not. any(setup%support(b+offset,:))) cycle
+        blocks(b)%diagonal = blocks(b)%diagonal+extra(b)%diagonal
+      end do
+    end subroutine surface_operator
 
     subroutine grid_point(i, j)
       integer, intent(in) :: i, j
@@ -1111,7 +1391,7 @@ contains
   ! (wrong variant) keeps delta Omega = 0 and solves rows 3, 7 only (maps%inverse_fixed). row_defects returns
   ! |row 3| and |row 4| after the solve over the sum of the moduli of their parts before and from the solve.
   subroutine displacement_point(point, maps, lambda, xi, h, status, stress, energy, momentum, &
-      delta_omega, fixed_rotation, row_defects, density_moment)
+      delta_omega, fixed_rotation, row_defects, exclude_density_response)
     type(stationary_point), intent(in) :: point
     type(local_maps), intent(in) :: maps
     complex(wp), intent(in) :: lambda, h(4,4)
@@ -1120,7 +1400,7 @@ contains
     complex(wp), intent(out), optional :: stress(4,4), energy, momentum(2), delta_omega
     logical, intent(in), optional :: fixed_rotation
     real(wp), intent(out), optional :: row_defects(2)
-    real(wp), intent(in), optional :: density_moment
+    logical, intent(in), optional :: exclude_density_response
     complex(wp), parameter :: zero_dh(4,4,4) = (0._wp, 0._wp), zero4(4) = (0._wp, 0._wp)
     complex(wp), parameter :: zero44(4,4) = (0._wp, 0._wp)
     complex(wp) :: fluid(7,3), rows(7), static_rows(7), local(3), velocity(4), de, dp, stress_imaginary(4,4)
@@ -1158,9 +1438,9 @@ contains
     end if
     if (present(stress)) then
       de = maps%h*local(1)
-      if (present(density_moment)) then
-        ! Row 3 contributes -h*n/cs2 times grad(log u^t) dot xi. Deposit only this term as a moment.
-        de = de+(maps%h*maps%n/maps%cs2-density_moment)*dot_product(maps%ell,xi(1:2))
+      if (present(exclude_density_response)) then
+        ! Row 3 contributes -h*n/cs2 times grad(log u^t) dot xi; without it delta e is e+p times a regular factor.
+        if (exclude_density_response) de = de+maps%h*maps%n/maps%cs2*dot_product(maps%ell,xi(1:2))
       end if
       dp = maps%n*local(2)
       call trace_reversed_stress(point, real(de, wp), real(dp, wp), velocity, h, stress)
