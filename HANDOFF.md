@@ -1,5 +1,12 @@
 # Development handoff
 
+## 2026-11-24: owner ruling, IL one-sided metric stencils removed; sol lane dispatched
+
+- Owner: "remove the one-sided stencils, go". Codex sol high, `GRASS.wt/il_onesided` detached at 8b24dc8, brief
+  `~/.celephais/briefs/brief_il_onesided_removal_sol_20261124.md`. Pure deletion (no option), identity against the
+  call-skipped variant, IL pins re-pinned, Dirac / displacement / static tide as bitwise sentinels. Not merged yet.
+- The astra study (BASE a7c277a) still has the stencils; m = 0 is bitwise unaffected, its m = 2 control is not.
+
 ## 2026-11-24: astra error-budget study of the m = 0 Im launched
 
 - Codex astra xhigh, `GRASS.wt/im_attribution` detached at a7c277a, brief
