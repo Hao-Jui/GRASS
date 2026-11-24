@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-23: pre-registered Omega^4 test of the IL m = 0 F width dispatched (owner: "Fund 1601 check"; no data yet)
+
+- Same sol lane, brief Continuation 6. Two parts: (P) out-of-sample spins .985 and .96 at receiver 801, Im
+  predicted from a = -4.0e-9, c = 1.147e-6 written to the log before solving, pass within 15 % of
+  c (Omega^4 - Omega_1^4) + 1e-9; (G) receiver 1601 on the 1601 backgrounds at six spins, "confirmed" if all
+  c_i > 0, max / min <= 1.15 and mean within 15 % of 1.147e-6; "refuted" if any c_i <= 0, max / min > 1.5 or mean
+  off by > 50 %.
+- Necessary-only; one EOS; all backgrounds 1601.
+
 ## 2026-11-23: IL m = 0 F pole at faster spins: floor-limited by the registered reading; IL admission ends near Omega_e 0.4
 
 - Record `records/qnm/qnm_il_m0_rotating.md` ("Faster spins"), evidence tarball replaced (254182 B, md5 43114e73ca7b8398c207b8f7c6ac16ee).
