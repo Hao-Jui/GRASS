@@ -213,3 +213,44 @@ Registered class stands: floor-limited. IL admission ends between Omega_e 0.382 
 background, give (Im(Omega) - Im(.990)) / (Omega^4 - Omega_.990^4) = 1.131e-6, 1.169e-6, 1.141e-6 at Omega_e 0.243,
 0.297, 0.382 (401: 1.46e-6, 1.41e-6, 0.97e-6). Four points, two free numbers, one grid: suggestive of
 Im = c Omega^4 with c ~ 1.1e-6 plus a per-background offset of about -4e-9; not established.
+
+## Omega^4 test
+
+[M] **P predicted. G inconclusive.** Both new 801-node widths met their prediction tolerances. The five stride-one coefficients are positive and average 1.120275e−6, 2.33% below 1.147e−6. Their max/min of 1.20150 exceeds the 1.15 confirmation cut and lies below the 1.5 refutation cut. [Registered readings](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/rot/o4/classifications.txt).
+
+[M] Uniform N1, fixed central enthalpy corresponding to \(e_c=2\times10^{15}\) g cm\(^{-3}\), MDIV 41, eight rays, IL \(m=0\), (8,2), direct F roots. All backgrounds have 1601 nodes. The .985 and .96 donors start from .990 and .97 respectively. Receivers use the same archived fields and stride-two or stride-one donor jets. The 1601 solves start from the same-donor 801 pole. [Grid](/Users/horay/ptmp/GRASS.wt/il_m0/src/perturbation/perturbation_grid_mod.f90:512) and [scratch root driver](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/tree/tests/qnm/test_potential_qnm.f90:330).
+
+[M] The predictions used \(a=-4.046209658\times10^{-9}\) from the unrounded .990 anchor and the registered \(c=1.147\times10^{-6}\). Both predictions were logged before either new pole solve. [Prediction log](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/rot/o4/predictions.log).
+
+| Axis ratio | Predicted Im | Measured − predicted | Tolerance |
+|---:|---:|---:|---:|
+| .985 | −1.795884e−9 | −1.964517e−10 | 1.187169e−9 |
+| .96 | +1.174882e−8 | +7.840214e−10 | 3.218874e−9 |
+
+[M] Paired entries are 801 / 1601. ΔIm is Im₁₆₀₁ − Im₈₀₁. Each node pair counts native \(\xi^r\) crossings on the two sampled rays. The wet margin uses Re ω. The \(c_i\) are relative to .990 at 1601. [Full precision results](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/rot/o4/poles.tsv).
+
+| Axis ratio | Ωₑ | Re | Im₈₀₁ | Im₁₆₀₁ | ΔIm | Reduced residual | Nodes 801 → 1601 | Wet margin | \(c_i\) at 1601 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| .990 | 0.171942808 | 0.7188942168 / 0.7188938226 | −3.043675e−9 | −1.414312e−9 | +1.629363e−9 | 1.33e−16 / 7.11e−16 | 1/0 → 4/3 | 0.7193632 / 0.7193622 | — |
+| .985 | 0.210460457 | 0.7157323145 / 0.7157319027 | −1.992335e−9 | −3.407063e−10 | +1.651629e−9 | 1.30e−15 / 2.12e−16 | 1/0 → 4/3 | 0.6404028 / 0.6404018 | 9.868845e−7 |
+| .98 | 0.242869993 | 0.7125649916 / 0.7125645782 | −9.599787e−11 | +1.459606e−9 | +1.555604e−9 | 4.48e−16 / 7.84e−16 | 1/0 → 4/3 | 0.5616583 / 0.5616573 | 1.103113e−6 |
+| .97 | 0.297072211 | 0.7062168393 / 0.7062164302 | +5.037645e−9 | +6.658456e−9 | +1.620811e−9 | 4.43e−16 / 1.09e−15 | 1/0 → 4/3 | 0.4048620 / 0.4048610 | 1.167539e−6 |
+| .96 | 0.342562048 | 0.6998554026 / 0.6998549498 | +1.253284e−8 | +1.387783e−8 | +1.344991e−9 | 2.83e−16 / 5.09e−16 | 0/0 → 4/3 | 0.2518856 / 0.2504677 | 1.185742e−6 |
+| .95 | 0.382441028 | 0.6934868851 / 0.6934864000 | +2.037194e−8 | +2.234784e−8 | +1.975899e−9 | 3.89e−16 / 7.81e−16 | 0/0 → 3/3 | 0.0973206 / 0.0958273 | 1.158097e−6 |
+
+[M] Unweighted fits of signed Im to \(a+c\Omega_e^p\), with one spin omitted at a time for the \(p\) ranges. Quartic \(a\) uses the .990 anchor and the mean of the five \(c_i\) at each receiver. [Fits and omission results](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/rot/o4/fit.log).
+
+| Receiver | Free \(p\) | Leave-one-out \(p\) | Free-fit \(a\) | Quartic \(a\) |
+|---:|---:|---:|---:|---:|
+| 801 | 3.72833 | 3.53957–4.25166 | −4.558777e−9 | −4.025340e−9 |
+| 1601 | 3.89282 | 3.76445–4.16719 | −2.698919e−9 | −2.393488e−9 |
+
+[M] Every direct root converged at positive wet margin. The smallest 801-to-1601 coefficient overlap is 0.9999999999998, with \(\ell=0\) dominant throughout. Native node counts remain resolution dependent. Both rays show a first-shell crossing on every stride-one solve. These are necessary-only checks on one EOS, without an independent rotating damping reference.
+
+[M] The six stride-one solves used 191.10 s wall and 188.99 s CPU, with peak RSS 3.566 GiB against a 5.0 GiB estimate. Swapouts were unchanged and all eight new receiver imports matched byte for byte. The scratch fit uses cheb_std_base and brent_core through new fit_power, profile and derivative procedures. The R and MATLAB fit attempts exited at startup. [Setup, reuse searches and logs](/Users/horay/ptmp/GRASS.wt/il_m0/build-test/il_m0/rot/o4/).
+[P] Dispatcher reading (2026-11-23): the six receiver-1601 `IL_POLE` lines of `rot/o4/*-1601.log` equal the table.
+Registered readings stand: P predicted, G inconclusive (spread 1.20 against the 1.15 cut; without the .985 point,
+whose rotational change is only 1.1e-9, the four c_i span 1.103e-6 to 1.186e-6). The 801 -> 1601 change is a
+nearly uniform +1.3e-9 to +2.0e-9, i.e. it moves the offset a, not the slope (mean c 1.147e-6 -> 1.120e-6).
+Consistent with Im(F) = a + c Omega_e^4, c = 1.1e-6 to 1.2e-6 on N1 up to Omega_e 0.38, with a background- and
+grid-dependent offset a of -2e-9 to -4e-9; not confirmed by the registered bar, and no independent reference.

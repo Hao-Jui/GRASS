@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-23: IL m = 0 F width on N1 follows a + c Omega^4: prediction passed, finer-grid bar missed narrowly
+
+- Record `records/qnm/qnm_il_m0_rotating.md` ("Omega^4 test"), evidence tarball replaced (298165 B, md5 8f17d62229db570cc5fa7eb7a4112387).
+  Raw 1601 `IL_POLE` lines checked.
+- [M] Out-of-sample prediction (logged before solving, 801 receiver, a = -4.046e-9, c = 1.147e-6): r_p/r_e .985
+  predicted -1.796e-9, measured -1.992e-9; .96 predicted +1.175e-8, measured +1.253e-8. Both inside tolerance:
+  "predicted".
+- [M] Receiver 1601 on 1601 backgrounds, F Im at Omega_e 0.172 / 0.210 / 0.243 / 0.297 / 0.343 / 0.382:
+  -1.41e-9, -3.4e-10, +1.46e-9, +6.66e-9, +1.388e-8, +2.235e-8. Slopes c_i (reference .990): 0.987e-6, 1.103e-6,
+  1.168e-6, 1.186e-6, 1.158e-6; mean 1.120e-6 (2.3 % below the 801 mean); max / min 1.20 > 1.15: "inconclusive".
+- [M] Free exponent of a + c Omega^p: 3.73 (801), 3.89 (1601); leave-one-out 3.54-4.25 and 3.76-4.17.
+  801 -> 1601 shifts every Im by +1.3e-9 to +2.0e-9 (offset, not slope).
+- Reading [P]: consistent with GW damping Im(F) ~ 1.1e-6 Omega_e^4 on N1 (Im / Re 3e-8 at Omega_e 0.38), read off
+  the IL pole, above a floor of 2e-9 to 4e-9 with 1601 backgrounds. Necessary-only: one EOS, no rotating damping
+  reference, F still fails the node-count certificate, IL refuses F past Omega_e ~ 0.4.
+
 ## 2026-11-23: pre-registered Omega^4 test of the IL m = 0 F width dispatched (owner: "Fund 1601 check"; no data yet)
 
 - Same sol lane, brief Continuation 6. Two parts: (P) out-of-sample spins .985 and .96 at receiver 801, Im
