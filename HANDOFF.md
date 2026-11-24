@@ -29,7 +29,8 @@
   surface crosses a node. The blended moments were continuous there. On a sphere with odd SDIV the surface sits on
   a node, so this is the standing case for N1-type spheres. Not checked: IL (same rows since the package landed),
   size for non-polytropic tails (response -> 0 at the surface for Gamma < 2), relation to the spin jitter.
-  Owner's ruling pending: widen the bar, or make the rows continuous across a node before merging.
+  Owner ruling 2026-11-24: "make rows continuous across a node before merging"; bar not widened. Same lane resumed
+  (brief, "CONTINUATION, step 5"): cause by a node-crossing sweep first, design proposal, then one commit.
 
 ## 2026-11-24: surface-moment unification lane dispatched (owner: "do 1--4 to delete blended path and its tests")
 
