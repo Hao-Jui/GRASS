@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-24: slow-rotation accuracy of the two m = 0 closures on MPA1_SR; 1-D Re reference deferred
+
+- [M] Sphere (exact Im 0): displacement Im / Re -1.9e-4 (-0.59 Hz), IL +7e-6 (+0.023 Hz). IL below ~500 Hz scatters
+  within +-0.01 Hz, then rises; displacement flat near -0.5 Hz to ~900 Hz. Im: IL more accurate.
+- Re undecided: closures differ 218 ppm on the MPA1 sphere (N1: displacement +11.8 ppm, IL +8.8 ppm vs OscillationTub).
+- Deferred by owner ("Not now"): OscillationTub radial F for the MPA1_SR Mb = 2 sphere (converted table exists from
+  the TwoPotential l = 2 reference, `records/qnm/fullgr_qnm_mpa1_evidence/`). Payoff: decides which closure's Re is
+  right on a tabulated EOS, minutes of work. Reopen when the figure's Re accuracy is stated in the paper.
+- Displacement series being continued with no identity rule (owner: "drop the rule"), brief Continuation 11.
+
 ## 2026-11-24: MPA1_SR Mb = 2 quasi-radial F figure data final (owner's identity rule); figure re-rendered
 
 - Tables `records/qnm/qnm_f_spin_mpa1.tsv`, partners `records/qnm/qnm_f_spin_mpa1_partners.tsv`, evidence
