@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-24 — DISPATCHED: QNM test cuts (sol high, `GRASS.wt/test_cuts`, base b8abcf6)
+
+- Owner: suite must stay sustainable; a test stays only if its failure is silent, no tighter test pins the same
+  quantity, and it compares two independent computations rather than a stored number.
+- Brief `~/.celephais/briefs/brief_qnm_test_cuts_sol_20261124.md`: drop pinned roots in `test_qnm_sampled_roots`
+  and `test_qnm_band_survey` in favour of in-test comparisons; drop two input-validation asserts; one copy of the
+  IL survey roots; one nonradial end-to-end row if the rotating row is shown to cover the sphere row; attribute the
+  nonradial `.ref` move to a commit (8c2bc3c, d2d55ff or 2ee4235) before re-pinning. Tests only, no `src/` change.
+- IL m = 0 in production: owner sees scientific value if it is a minor change of the existing IL solver. Facts:
+  sphere scratch patch 237 changed lines (`trial_functions_mod`, `potential_qnm_mod`, test); rotating N1 record
+  (`records/qnm/qnm_il_m0_rotating.md:3`, 2026-11-23) says F not established and H1 wrong under the scaling test.
+  Not funded; reopening observation = rotating F zero-node certificate + H1 scaling test on current dev.
+
 ## 2026-11-24 — LANDED: panelled fluid weak rule (2ee4235); m = 0 spurious Im on MPA1_SR down ~10x in both closures
 
 - Squash of Opus lane `weak_rule` (d064405, c5acb4d, 66eef13); worktree deleted (309 MB: binaries, donors, scratch IL
