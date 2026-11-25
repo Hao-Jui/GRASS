@@ -38,6 +38,7 @@ program test_qnm_band_survey
   type(qnm_survey_result) :: result, refusal
   real(wp) :: expected(3), shooting_gap, window_width, forced_band(2)
   real(wp) :: certificate_rcond, singular_rcond, probe_gap, spectrum_gap, arrow_rwork(64)
+  real(wp) :: probe_delta
   complex(wp) :: checked_omega(3), pole_t, bary_weights(3), bary_values(2,2,3), arrow_a(8,8), arrow_b(8,8)
   complex(wp) :: alpha(8), beta(8), arrow_work(64), unused(1,1)
   complex(wp), allocatable :: spectrum(:), spectrum_in(:), arrow_in(:)
@@ -484,9 +485,9 @@ contains
     integer, intent(in), optional :: trial_slot
     integer, intent(out), optional :: factorizations
     real(wp), intent(out), optional :: margin, rcond
-    type(block_row) :: rows(1)
+    type(block_row), allocatable :: rows(:)
     complex(wp) :: rhs(2,1), target
-    real(wp) :: delta, residual, checked_rcond
+    real(wp) :: residual, checked_rcond
     integer :: n_factorizations
     logical :: singular
 
@@ -498,14 +499,13 @@ contains
       return
     end if
     singular = probe == 2 .and. omega == (1.5_wp, 0._wp)
-    delta = 8._wp*epsilon(1._wp)
-    if (singular) delta = 0._wp
-    if (probe >= 3) delta = 1._wp
-    rows(1)%diagonal = reshape([cmplx(1._wp, 0._wp, wp), cmplx(1._wp, 0._wp, wp), &
-      cmplx(1._wp, 0._wp, wp), cmplx(1._wp+delta, 0._wp, wp)], [2,2])
+    probe_delta = 8._wp*epsilon(1._wp)
+    if (singular) probe_delta = 0._wp
+    if (probe >= 3) probe_delta = 1._wp
+    call assemble_probe(rows, status, [1,1])
     rhs = 0._wp
     call solve_block_system(rows, [1,3], [1._wp,1._wp], rhs, residual, status, n_factorizations, checked_rcond, &
-      skip_rcond=skip_rcond)
+      skip_rcond=skip_rcond, assemble_original=assemble_probe)
     if (present(rcond)) rcond = checked_rcond
     if (present(factorizations)) factorizations = n_factorizations
     if (singular) then
@@ -549,4 +549,17 @@ contains
     allocate(pencil(1,1))
     pencil(1,1) = value
   end subroutine evaluate_probe
+
+  subroutine assemble_probe(window_rows, window_status, window)
+    type(block_row), allocatable, intent(out) :: window_rows(:)
+    integer, intent(out) :: window_status
+    integer, intent(in) :: window(2)
+
+    window_status = NEUTRAL_BAD_INPUT
+    if (any(window /= 1)) return
+    allocate(window_rows(1))
+    window_rows(1)%diagonal = reshape([cmplx(1._wp, 0._wp, wp), cmplx(1._wp, 0._wp, wp), &
+      cmplx(1._wp, 0._wp, wp), cmplx(1._wp+probe_delta, 0._wp, wp)], [2,2])
+    window_status = NEUTRAL_OK
+  end subroutine assemble_probe
 end program test_qnm_band_survey

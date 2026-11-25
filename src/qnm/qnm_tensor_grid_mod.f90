@@ -4,7 +4,8 @@ module qnm_tensor_grid_mod
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE
   use toolkit_mod, only: max_or_nan
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry
-  use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, block_row, field_jets
+  use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, block_row, field_jets, &
+    solve_block_system, block_sample_factor
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows, PAIR_FIRST, PAIR_SECOND
   implicit none
   private
@@ -323,9 +324,10 @@ contains
   ! A false mixed_nodes(i,j) requires the mixed coefficient to vanish, including in any projected row.
   ! row_nodes (with given node blocks): only the rows of the marked nodes, without centre or outer rows, an additive
   ! part of an operator assembled elsewhere.
-  subroutine assemble_qnm_field_band(grid, lambda, m_mode, mass, powers, matrix, row_scale, band, status, &
+  recursive subroutine assemble_qnm_field_band(grid, lambda, m_mode, mass, powers, matrix, row_scale, band, status, &
       reduced_outer_rows, matter_block, incoming_phase, block_first, blocks, node_blocks_given, radial_block, unphased, &
-      projected_row, angular_mean, mixed_nodes, row_nodes)
+      projected_row, angular_mean, mixed_nodes, row_nodes, block_window, &
+      rhs, residual, factors, rcond, skip_rcond, factor, skip_residual, solve_matter)
     type(qnm_grid), intent(inout) :: grid
     complex(wp), intent(in) :: lambda
     integer, intent(in) :: m_mode, powers(:,:)
@@ -333,7 +335,7 @@ contains
     real(wp), allocatable, intent(out) :: matrix(:,:), row_scale(:)
     integer, intent(out) :: band, status
     logical, intent(in), optional :: reduced_outer_rows
-    complex(wp), intent(in), optional :: matter_block(:,:,:,:,:)
+    complex(wp), target, intent(in), optional :: matter_block(:,:,:,:,:)
     ! Wrong variant only: the incoming factor exp(+lambda phi) replaces the outgoing one.
     logical, intent(in), optional :: incoming_phase
     integer, intent(in), optional :: block_first(:)
@@ -344,6 +346,14 @@ contains
     integer, intent(in), optional :: projected_row
     complex(wp), intent(in), optional :: angular_mean(:,:,:,:)
     logical, intent(in), optional :: mixed_nodes(:,:), row_nodes(:,:)
+    integer, intent(in), optional :: block_window(2)
+    complex(wp), intent(inout), optional :: rhs(:,:)
+    real(wp), intent(out), optional :: residual, rcond
+    integer, intent(out), optional :: factors
+    logical, intent(in), optional :: skip_rcond, skip_residual
+    type(block_sample_factor), intent(inout), optional :: factor
+    complex(wp), allocatable, target, intent(inout), optional :: solve_matter(:,:,:,:,:)
+    complex(wp), pointer :: matter(:,:,:,:,:)
     type(stationary_point) :: point
     real(wp), allocatable :: Dt(:,:,:), Dtt(:,:,:), Dt0(:,:), Dtt0(:,:)
     integer, allocatable :: block_of(:), radial_first(:)
@@ -351,13 +361,26 @@ contains
     real(wp) :: angular_weights(grid%n_mu)
     real(wp) :: jet_map(6), same, delta
     integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i, nb, b, fields, mix_row, ray
-    integer :: offset, low, high, first_row, first_col
-    logical :: reduced_outer, to_blocks, outside, finite, given, use_phase, use_mixed, rows_only
+    integer :: offset, low, high, first_row, first_col, i_first, i_last
+    logical :: reduced_outer, to_blocks, outside, finite, given, use_phase, use_mixed, rows_only, cache_nodes
 
     status = NEUTRAL_BAD_INPUT
     to_blocks = present(block_first) .and. present(blocks)
+    if (present(factors)) factors = -1
+    if (present(residual)) residual = huge(1._wp)
+    if ((present(block_window) .or. present(rhs)) .and. .not. to_blocks) return
+    if (present(rhs) .and. (.not. present(residual) .or. .not. present(factors))) return
+    nullify(matter)
+    if (present(matter_block)) matter => matter_block
+    if (present(solve_matter)) then
+      if (.not. allocated(solve_matter) .or. present(matter_block)) return
+      matter => solve_matter
+    end if
+    cache_nodes = present(rhs) .and. present(solve_matter)
+    if (present(skip_residual)) cache_nodes = cache_nodes .and. .not. skip_residual
     outside = .false.
     n_s = grid%n_s; n_mu = grid%n_mu; reach = grid%radial_reach
+    i_first = 1; i_last = n_s
     reduced_outer = .false.
     if (present(reduced_outer_rows)) reduced_outer = reduced_outer_rows
     use_phase = .true.
@@ -371,15 +394,15 @@ contains
     if (n_s < 8 .or. n_mu < 1 .or. fields < 1 .or. size(powers,1) /= 2) return
     if (any(powers < 0) .or. any(powers(2,:) > 1)) return
     if (.not. ieee_is_finite(real(lambda, wp)) .or. .not. ieee_is_finite(aimag(lambda))) return
-    if (present(matter_block)) then
-      if (any(shape(matter_block) /= [fields, fields, 6, n_s, n_mu])) return
+    if (associated(matter)) then
+      if (any(shape(matter) /= [fields, fields, 6, n_s, n_mu])) return
     end if
     if (present(mixed_nodes)) then
       if (any(shape(mixed_nodes) /= [n_s, n_mu])) return
     end if
     given = .false.
     if (present(node_blocks_given)) given = node_blocks_given
-    if (given .and. .not. present(matter_block)) return
+    if (given .and. .not. associated(matter)) return
     rows_only = present(row_nodes)
     if (rows_only) then
       if (.not. given .or. present(radial_block) .or. present(projected_row)) return
@@ -419,9 +442,14 @@ contains
       if (any(block_first /= radial_first)) return
       nb = size(block_first)-1
       offset = n_s-nb
+      if (present(block_window)) then
+        i_first = block_window(1)+offset; i_last = block_window(2)+offset
+        if (i_first < 1+offset .or. i_last > n_s .or. i_first > i_last) return
+      end if
       allocate(block_of(n), blocks(nb))
       do b = 1, nb
         block_of(block_first(b):block_first(b+1)-1) = b
+        if (b+offset < i_first .or. b+offset > i_last) cycle
         ! The three rows at each end use seven one-sided nodes. The upper ends of the resulting
         ! spans are nondecreasing, so each lower row already has storage for the pivot row's fill.
         low = max(1,b-3); high = min(nb,b+3)
@@ -436,7 +464,7 @@ contains
       matrix = 0._wp; row_scale = 0._wp
     end if
     if (present(radial_block)) then
-      do i = 1, n_s
+      do i = i_first, i_last
         do ii = max(1, i-reach), min(n_s, i+reach)
           jet_map(1:3) = [merge(1._wp, 0._wp, ii == i), grid%Dr(i,ii), grid%Drr(i,ii)]
           do k = 1, fields
@@ -448,13 +476,15 @@ contains
         end do
       end do
       if (outside) return
-      call block_row_scale(blocks, block_first, row_scale, finite)
-      if (finite) status = NEUTRAL_OK
+      finite = .true.
+      if (.not. present(block_window)) call block_row_scale(blocks, block_first, row_scale, finite)
+      if (.not. finite) return
+      call finish_assembly()
       return
     end if
     if (use_phase .and. .not. rows_only) call outgoing_phase(0._wp, grid%r_e, mass, phase_lambda, transform)
     do k = 1, fields
-      if (rows_only) exit
+      if (rows_only .or. i_first > 1) exit
       row = qnm_field_unknown_index(n_mu, powers, k, 1, 1)
       if (row == 0) cycle
       if (use_phase) call add_entry(row, row, transform(2,1))
@@ -469,7 +499,7 @@ contains
     if (.not. reduced_outer) then
       last_i = n_s-1
       do j = 1, n_mu
-        if (rows_only) exit
+        if (rows_only .or. i_last < n_s) exit
         do k = 1, fields
           row = qnm_field_unknown_index(n_mu, powers, k, n_s, j)
           do d = 0, 6
@@ -479,7 +509,7 @@ contains
         end do
       end do
     end if
-    do i = 2, last_i
+    do i = max(2,i_first), min(last_i,i_last)
       do j = 1, n_mu
         if (rows_only) then
           if (.not. row_nodes(i,j)) cycle
@@ -487,14 +517,15 @@ contains
         use_mixed = .true.
         if (present(mixed_nodes)) use_mixed = mixed_nodes(i,j)
         if (given) then
-          block = matter_block(:,:,:,i,j)
+          block = matter(:,:,:,i,j)
         else
           call prepare_point_geometry(grid%r(i), grid%mu(j), grid%potentials(:,:,i,j), point)
           call qnm_node_block(point, grid%s(i), grid%r_e, mass, lambda, m_mode, block, status, &
             incoming_phase=incoming_phase)
           if (status /= NEUTRAL_OK) return
-          if (present(matter_block)) block = block+matter_block(:,:,:,i,j)
+          if (associated(matter)) block = block+matter(:,:,:,i,j)
         end if
+        if (cache_nodes .and. .not. given) solve_matter(:,:,:,i,j) = block
         status = NEUTRAL_BAD_INPUT
         ! Off the centre the fields of a node are contiguous (qnm_field_unknown_index): one index per node.
         first_row = qnm_field_unknown_index(n_mu, powers, 1, i, j)-1
@@ -541,7 +572,8 @@ contains
     end do
     if (to_blocks) then
       if (outside) return
-      call block_row_scale(blocks, block_first, row_scale, finite)
+      finite = .true.
+      if (.not. present(block_window)) call block_row_scale(blocks, block_first, row_scale, finite)
       if (.not. finite) return
     else
       do col = 1, 2*n
@@ -551,9 +583,30 @@ contains
         end do
       end do
     end if
-    status = NEUTRAL_OK
+    call finish_assembly()
 
   contains
+
+    subroutine finish_assembly()
+      status = NEUTRAL_OK
+      if (.not. present(rhs)) return
+      if (present(solve_matter) .and. .not. cache_nodes) deallocate(solve_matter)
+      call solve_block_system(blocks, block_first, row_scale, rhs, residual, status, factors, rcond, &
+        skip_rcond=skip_rcond, sample_factor=factor, skip_residual=skip_residual, assemble_original=replay_rows)
+      if (cache_nodes) deallocate(solve_matter)
+    end subroutine finish_assembly
+
+    subroutine replay_rows(original, status, window)
+      type(block_row), allocatable, intent(out) :: original(:)
+      integer, intent(out) :: status
+      integer, intent(in) :: window(2)
+      real(wp), allocatable :: unused(:,:), replay_scale(:)
+      integer :: replay_band
+      call assemble_qnm_field_band(grid, lambda, m_mode, mass, powers, unused, replay_scale, replay_band, status, &
+        reduced_outer_rows, matter_block, incoming_phase, block_first, original, given .or. cache_nodes, radial_block, &
+        unphased, projected_row, angular_mean, mixed_nodes, row_nodes, window, solve_matter=solve_matter)
+    end subroutine replay_rows
+
 
     subroutine add_entry(complex_row, complex_col, value)
       integer, intent(in) :: complex_row, complex_col

@@ -65,7 +65,7 @@ program test_qnm_block_sweep
     work_blocks = blocks
     block_rhs = cmplx(rhs(1::2,:), rhs(2::2,:), wp)
     call solve_block_system(work_blocks, first, block_scale, block_rhs, residual(2), status(2), factorizations, &
-      rcond(2))
+      rcond(2), assemble_original=original_operator_window)
     rhs(1::2,:) = real(block_rhs, wp); rhs(2::2,:) = aimag(block_rhs)
     gap = 0._wp
     if (columns > 0) gap = max_or_nan([abs(rhs-band_solution)])/maxval(abs(band_solution))
@@ -142,6 +142,16 @@ program test_qnm_block_sweep
   call test_summary('qnm_block_sweep')
 
 contains
+
+  subroutine original_operator_window(window_rows, window_status, window)
+    type(block_row), allocatable, intent(out) :: window_rows(:)
+    integer, intent(out) :: window_status
+    integer, intent(in) :: window(2)
+
+    allocate(window_rows(size(blocks)))
+    window_rows(window(1):window(2)) = blocks(window(1):window(2))
+    window_status = NEUTRAL_OK
+  end subroutine original_operator_window
 
   ! The vacuum operator in block storage; cubic adds a matter block 1e-2 lambda^3 on the value jets.
   subroutine vacuum_operator(lambda, operator_blocks, operator_status)

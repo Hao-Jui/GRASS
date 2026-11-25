@@ -1020,20 +1020,13 @@ contains
             nodes(:,:,:,lo:hi,j) = nodes(:,:,:,lo:hi,j)+surface(:,:,:,lo:hi,j,0)
           end associate
         end do
-        call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, &
-          status, matter_block=nodes, block_first=block_first, blocks=rows, node_blocks_given=.true., &
-          mixed_nodes=mixed_nodes)
-        if (status /= NEUTRAL_OK) return
-        deallocate(nodes)
-      else
-        call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, &
-          status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=rows, &
-          mixed_nodes=mixed_nodes)
-        if (status /= NEUTRAL_OK) return
-        deallocate(matter)
+        call move_alloc(nodes, matter)
       end if
-      call solve_block_system(rows, block_first, row_scale, rhs, residual, status, n_factorizations, &
-        local_rcond, skip_rcond=skip_rcond, sample_factor=factor, skip_residual=skip_residual)
+      call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, &
+        status, incoming_phase=incoming_phase, block_first=block_first, blocks=rows, node_blocks_given=coefficient_path, &
+        mixed_nodes=mixed_nodes, rhs=rhs, residual=residual, factors=n_factorizations, rcond=local_rcond, &
+        skip_rcond=skip_rcond, factor=factor, skip_residual=skip_residual, solve_matter=matter)
+      if (n_factorizations < 0) return
       if (present(factorizations)) factorizations = n_factorizations
       if (present(rcond)) rcond = local_rcond
       if (present(band_residual)) band_residual = residual

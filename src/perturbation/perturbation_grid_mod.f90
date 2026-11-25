@@ -52,7 +52,6 @@ module perturbation_grid_mod
   type block_sample_factor
     private
     integer :: info = unfactored
-    type(block_row), allocatable :: original(:)
   end type block_sample_factor
 
 contains
@@ -871,7 +870,7 @@ contains
   ! A sample_factor is paired with the same rows, partition and row scales across unchecked RHS batches.
   ! skip_rcond returns -1 for an unestimated condition. LU and solved-RHS checks still apply.
   subroutine solve_block_system(rows, block_first, row_scale, rhs, metric_residual, status, factorizations, &
-      rcond, min_rcond, skip_rcond, sample_factor, skip_residual)
+      rcond, min_rcond, skip_rcond, sample_factor, skip_residual, assemble_original)
     type(block_row), intent(inout) :: rows(:)
     integer, intent(in) :: block_first(:)
     real(wp), intent(in) :: row_scale(:)
@@ -883,14 +882,25 @@ contains
     logical, intent(in), optional :: skip_rcond
     type(block_sample_factor), intent(inout), target, optional :: sample_factor
     logical, intent(in), optional :: skip_residual
+    interface
+      subroutine assemble_original(original, status, window)
+        import :: block_row
+        type(block_row), allocatable, intent(out) :: original(:)
+        integer, intent(out) :: status
+        integer, intent(in) :: window(2)
+      end subroutine assemble_original
+    end interface
+    optional :: assemble_original
     complex(wp), parameter :: one = (1._wp, 0._wp)
+    integer, parameter :: window_size = 16
+    type(block_row), allocatable :: original(:)
     type(block_sample_factor), target :: local_factor
     type(block_sample_factor), pointer :: factor
     complex(wp), allocatable :: solution(:,:), original_rhs(:,:)
     real(wp), allocatable :: work(:), estimate_vector(:), column_sums(:)
     integer, allocatable :: signs(:)
     real(wp) :: rhs_norm, anorm, inverse_norm
-    integer :: n, nb, b, first, last, col_first, col_last, row, kase, isave(3)
+    integer :: n, nb, b, col_first, col_last, row, kase, isave(3), window(2), k, assembly_status
     logical :: estimate_condition, compute_residual
 
     factorizations = 0
@@ -907,13 +917,11 @@ contains
     end if
     n = size(rhs,1); nb = size(rows)
     status = NEUTRAL_LINEAR_FAILURE
+    if (compute_residual .and. .not. present(assemble_original)) return
     factor => local_factor
     if (present(sample_factor)) then
       factor => sample_factor
-      if (factor%info /= unfactored) then
-        if (estimate_condition) return
-        if (compute_residual .and. .not. allocated(factor%original)) return
-      end if
+      if (factor%info /= unfactored .and. estimate_condition) return
     end if
     if (nb < 1 .or. size(block_first) /= nb+1 .or. size(row_scale) /= n) return
     if (block_first(1) /= 1 .or. block_first(nb+1) /= n+1) return
@@ -938,17 +946,13 @@ contains
         column_sums = 0._wp
       end if
       do b = 1, nb
-        first = block_first(b); last = block_first(b+1)-1
-        do row = first, last
-          rows(b)%diagonal(row-first+1,:) = rows(b)%diagonal(row-first+1,:)/row_scale(row)
-        end do
+        call scale_row(b, rows(b)%diagonal)
         if (estimate_condition) then
           col_first = block_first(rows(b)%low); col_last = block_first(rows(b)%high+1)-1
           column_sums(col_first:col_last) = column_sums(col_first:col_last)+sum(abs(real(rows(b)%diagonal, wp))+ &
             abs(aimag(rows(b)%diagonal)), dim=1)
         end if
       end do
-      if (compute_residual) factor%original = rows
       call factor_block_banded(rows, block_first, factor%info)
       if (factor%info < 0) return
       factorizations = 1
@@ -979,12 +983,30 @@ contains
     end if
     call apply_block_inverse(rows, block_first, rhs, .false.)
     if (.not. all(ieee_is_finite(real(rhs, wp))) .or. .not. all(ieee_is_finite(aimag(rhs)))) return
+    if (compute_residual) then
+      do b = 1, nb, window_size
+        window = [b, min(nb,b+window_size-1)]
+        call assemble_original(original, assembly_status, window)
+        if (assembly_status /= NEUTRAL_OK) return
+        do k = window(1), window(2)
+          call scale_row(k, original(k)%diagonal)
+        end do
+        call subtract_block_product(original, block_first, rhs, original_rhs, one)
+      end do
+      metric_residual = norm2([norm2(real(original_rhs, wp)), norm2(aimag(original_rhs))])/max(rhs_norm, tiny(1._wp))
+    end if
     status = NEUTRAL_OK
-    if (.not. compute_residual) return
-    call subtract_block_product(factor%original, block_first, rhs, original_rhs, one)
-    metric_residual = norm2([norm2(real(original_rhs, wp)), norm2(aimag(original_rhs))])/max(rhs_norm, tiny(1._wp))
 
   contains
+
+    subroutine scale_row(b, entries)
+      integer, intent(in) :: b
+      complex(wp), intent(inout) :: entries(:,:)
+      integer :: row
+      do row = block_first(b), block_first(b+1)-1
+        entries(row-block_first(b)+1,:) = entries(row-block_first(b)+1,:)/row_scale(row)
+      end do
+    end subroutine scale_row
 
     logical function finite_block(part)
       complex(wp), intent(in) :: part(:,:)
@@ -1004,6 +1026,7 @@ contains
 
     nt = size(rhs,2)
     do b = 1, size(rows)
+      if (.not. allocated(rows(b)%diagonal)) cycle
       first = block_first(b); last = block_first(b+1)-1
       col_first = block_first(rows(b)%low); col_last = block_first(rows(b)%high+1)-1
       width = col_last-col_first+1

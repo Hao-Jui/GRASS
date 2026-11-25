@@ -955,12 +955,10 @@ contains
       end if
       call qnm_radial_blocks(n_s, n_mu, setup%powers, block_first)
       call assemble_qnm_field_band(setup%grid, lambda, setup%m_mode, setup%mass, setup%powers, matrix, row_scale, &
-        band, status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, blocks=blocks, &
-        mixed_nodes=mixed_nodes)
-      if (status /= NEUTRAL_OK) return
-      deallocate(matter)
-      call solve_block_system(blocks, block_first, row_scale, rhs, residual, status, n_factorizations, local_rcond, &
-        skip_rcond=.not. present(rcond), skip_residual=.not. present(band_residual))
+        band, status, incoming_phase=incoming_phase, block_first=block_first, blocks=blocks, mixed_nodes=mixed_nodes, &
+        rhs=rhs, residual=residual, factors=n_factorizations, rcond=local_rcond, skip_rcond=.not. present(rcond), &
+        skip_residual=.not. present(band_residual), solve_matter=matter)
+      if (n_factorizations < 0) return
       if (present(factorizations)) factorizations = n_factorizations
       if (present(rcond)) rcond = local_rcond
       if (present(band_residual)) band_residual = residual
@@ -1682,17 +1680,10 @@ contains
         if (status /= NEUTRAL_OK) return
       end if
       call assemble_qnm_field_band(setup%grid, lambda, setup%m_mode, setup%mass, setup%powers, matrix, row_scale, &
-        band, status, matter_block=nodes, block_first=setup%block_first, blocks=blocks, node_blocks_given=.true., &
-        mixed_nodes=mixed_nodes)
-      if (status /= NEUTRAL_OK) return
-      deallocate(nodes)
-      if (with_derivative) then
-        call solve_block_system(blocks, setup%block_first, row_scale, solutions, residual, status, factorizations, &
-          local_rcond, skip_rcond=.not. present(rcond), sample_factor=factor, skip_residual=.not. present(band_residual))
-      else
-        call solve_block_system(blocks, setup%block_first, row_scale, solutions, residual, status, factorizations, &
-          local_rcond, skip_rcond=.not. present(rcond), skip_residual=.not. present(band_residual))
-      end if
+        band, status, block_first=setup%block_first, blocks=blocks, node_blocks_given=.true., &
+        mixed_nodes=mixed_nodes, rhs=solutions, residual=residual, factors=factorizations, rcond=local_rcond, &
+        skip_rcond=.not. present(rcond), factor=factor, skip_residual=.not. present(band_residual), solve_matter=nodes)
+      if (factorizations < 0) return
       if (present(rcond)) rcond = local_rcond
       if (present(band_residual)) band_residual = residual
       if (present(metric_factorizations)) metric_factorizations = factorizations
