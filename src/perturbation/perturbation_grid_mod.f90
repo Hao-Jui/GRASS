@@ -703,8 +703,7 @@ contains
     n_s = (SDIV-1)/background_refinement+1
   end function perturbation_radial_nodes
 
-  ! n_s perturbation nodes s = s_gp(1::background_refinement); with refinement the background jets are taken on
-  ! the background nodes and injected, the derivative matrices act on the perturbation nodes.
+  ! On the n_s perturbation nodes s = s_gp(1::background_refinement), form background jets with the grid's own stencil.
   subroutine prepare_stationary_grid(m_mode, n_s, n_mu, s, result, wm, ws, identity, &
       Dr, Drr, Dt, Dtt, Dt0, Dtt0, radial_scale, potentials, radial_reach, band, static_boundary)
     use para_mod, only: SDIV, MDIV, s_gp, background_mu => mu, r_e, gama, rho, alpha, ww, background_refinement
@@ -716,7 +715,6 @@ contains
     real(wp), allocatable, intent(out) :: radial_scale(:), potentials(:,:,:,:)
     integer, intent(out) :: radial_reach, band
     real(wp), allocatable :: gx(:), gw(:), old_fields(:,:,:), background(:,:,:), jets(:,:,:)
-    real(wp), allocatable :: fine_identity(:,:), fine_Dr(:,:), fine_Drr(:,:), fine_scale(:), fine_background(:,:,:)
     logical, intent(in), optional :: static_boundary
     integer :: i, ii, field, last_i, stride, n_fine
 
@@ -754,22 +752,10 @@ contains
     old_fields(4,:,:) = ww
     call regrid_fields(old_fields, s_gp, background_mu, s, result%mu, 2, background)
     allocate(potentials(4,6,n_s,n_mu))
-    if (stride == 1) then
-      do field = 1, 4
-        call field_jets(background(field,:,:), Dr, Drr, Dt0, Dtt0, jets)
-        potentials(field,:,:,:) = jets
-      end do
-    else
-      allocate(fine_identity(n_fine,n_fine), fine_Dr(n_fine,n_fine), fine_Drr(n_fine,n_fine), fine_scale(n_fine))
-      call radial_derivative_matrices(s_gp(:n_fine), 1, fine_identity, fine_Dr, fine_Drr, fine_scale)
-      deallocate(fine_identity)
-      call regrid_fields(old_fields, s_gp, background_mu, s_gp(:n_fine), result%mu, 2, fine_background)
-      do field = 1, 4
-        call field_jets(fine_background(field,:,:), fine_Dr, fine_Drr, Dt0, Dtt0, jets)
-        potentials(field,:,:,:) = jets(:,1:n_fine:stride,:)
-        potentials(field,1,:,:) = background(field,:,:)
-      end do
-    end if
+    do field = 1, 4
+      call field_jets(background(field,:,:), Dr, Drr, Dt0, Dtt0, jets)
+      potentials(field,:,:,:) = jets
+    end do
     deallocate(old_fields)
   end subroutine prepare_stationary_grid
 
