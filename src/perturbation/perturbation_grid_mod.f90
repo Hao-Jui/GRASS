@@ -14,7 +14,7 @@ module perturbation_grid_mod
     solve_band_system, solve_block_system, subtract_block_product, block_row, block_sample_factor, surface_fitted_quadrature, &
     uniform_background_enthalpy, surface_product_quadrature, surface_power_moments, perturbation_radial_nodes, &
     surface_product_set, SURFACE_PRODUCT_NODES, surface_product_points, surface_moment_rows, add_surface_matter, &
-    fitted_panel_rule, FITTED_PANEL_NODES
+    fitted_panel_rule, FITTED_PANEL_NODES, SURFACE_KERNEL_HALF_WIDTH
 
   ! Gauss nodes per panel of the surface-fitted rule (fitted_panel_rule).
   integer, parameter :: FITTED_PANEL_NODES = 4
@@ -23,17 +23,20 @@ module perturbation_grid_mod
     real(wp), allocatable :: r(:), mu(:)
   end type stationary_grid
 
-  ! Product quadrature of the corrected surface rows D_i[f] = sum_d kernel(d) <f>_(i+d), d = -4..4 (deconvolved hat
-  ! moments; records/qnm/il_surface_package_design.md): rows first..last per ray, the kernel (sum_d kernel(d)
-  ! <p>_(i+d) = p(s_i) for p of degree <= 8), and per cell i and part p (1 above the Gamma-tail join, 2 the tail)
+  ! Product quadrature of the corrected surface rows D_i[f] = sum_d kernel(d) <f>_(i+d), d = -2..2.
+  ! The five hats form the Peano kernel of the seven-point second difference. The set stores rows first..last per ray
+  ! and, per cell i and part p (1 above the Gamma-tail join, 2 the tail),
   ! nodes x(:,p,i,ray) with weights w(n,e,kind,p,i,ray), endpoint e (1 node i, 2 node i+1), kind 1 the moment's
   ! response and 2 e+p, so that <w_kind G>_i is the sum of w G(x) over cells i-1 and i (exact for G of degree
   ! < SURFACE_PRODUCT_NODES).
   ! log_h(n,p,i,ray): the enthalpy model of the weights at x (enthalpy_min plus the monotone fit), inside the fluid.
   integer, parameter :: SURFACE_PRODUCT_NODES = 6
+  integer, parameter :: SURFACE_KERNEL_HALF_WIDTH = 2
+  real(wp), parameter :: SURFACE_KERNEL(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH) = &
+    [1._wp/90._wp, -23._wp/180._wp, 37._wp/30._wp, -23._wp/180._wp, 1._wp/90._wp]
   type surface_product_set
     integer, allocatable :: first(:), last(:)
-    real(wp) :: kernel(-4:4) = 0._wp
+    real(wp) :: kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH) = SURFACE_KERNEL
     real(wp), allocatable :: x(:,:,:,:), w(:,:,:,:,:,:), log_h(:,:,:,:)
   end type surface_product_set
 
@@ -272,7 +275,7 @@ contains
 
     type(dual) :: h_at_surface
     logical :: number_density
-    integer :: ns, nm, ray, i, last, guard, k, node, points, info
+    integer :: ns, nm, ray, i, last, guard, k, node, points, info, first_cell
 
     status = NEUTRAL_BAD_INPUT
     ns = size(s); nm = size(mu)
@@ -301,8 +304,6 @@ contains
     allocate(products%first(nm), products%last(nm), products%x(np,2,ns,nm), products%w(np,2,2,2,ns,nm), &
       products%log_h(np,2,ns,nm))
     products%first = 0; products%last = -1; products%x = 0._wp; products%w = 0._wp; products%log_h = 0._wp
-    call product_kernel()
-    if (info /= 0) return
     call gauss_legendre(np, unit_nodes, unit_weights)
     call lagrange_monomials(unit_nodes, lagrange, info)
     if (info /= 0) return
@@ -325,17 +326,18 @@ contains
       slope_at_surface = -h_at_surface%der
       if (.not. ieee_is_finite(slope_at_surface) .or. slope_at_surface <= 0._wp) return
       h(:guard) = h(:guard)-fit_floor
-      ! Rows: from 7 nodes above the last node above the tail join to 5 nodes past the cut cell (the last row a wet hat
-      ! reaches); hats from 4 nodes below the first row, so cells from 5 below it.
+      ! Rows start seven nodes inward of the last node above the tail join. Each end of the hat support extends one
+      ! cell beyond its outermost hat centre.
       node = last
       do k = last, 1, -1
         node = k
         if (h(k) >= knots(1)) exit
       end do
-      if (node < 13) return
       products%first(ray) = node-7
-      products%last(ray) = min(ns-1, last+5)
-      do i = products%first(ray)-5, last
+      first_cell = products%first(ray)-SURFACE_KERNEL_HALF_WIDTH-1
+      if (first_cell < 1) return
+      products%last(ray) = min(ns-1, last+SURFACE_KERNEL_HALF_WIDTH+1)
+      do i = first_cell, last
         left = s(i)
         right = min(s(i+1),surface)
         if (right <= left) exit
@@ -466,29 +468,6 @@ contains
       end do
     end subroutine tail_products
 
-    ! kernel(d): sum_d kernel(d) <p>_d = p(0) for the monomials p of degree <= 8, <.>_d the unit hat average about
-    ! node d (unique and symmetric, so exact through degree 9).
-    subroutine product_kernel()
-      real(wp) :: hat_moments(9,9), unit(9,1), kx(8), kw(8), y
-      integer :: d, piece, g, k, kernel_pivots(9)
-
-      call gauss_legendre(8, kx, kw)
-      hat_moments = 0._wp
-      do d = -4, 4
-        do piece = 0, 3
-          do g = 1, 8
-            y = -1._wp+0.5_wp*(real(piece,wp)+kx(g))
-            do k = 0, 8
-              hat_moments(k+1,d+5) = hat_moments(k+1,d+5)+0.5_wp*kw(g)*(1._wp-abs(y))*(real(d,wp)+y)**k
-            end do
-          end do
-        end do
-      end do
-      unit = 0._wp; unit(1,1) = 1._wp
-      call dgesv(9, 1, hat_moments, 9, kernel_pivots, unit, 9, info)
-      products%kernel = unit(:,1)
-    end subroutine product_kernel
-
     ! enthalpy_density: e+p over d**power instead of the response over d**(power-1).
     real(wp) function tail_prefactor(x_tail, enthalpy_density) result(prefactor)
       real(wp), intent(in) :: x_tail
@@ -599,7 +578,7 @@ contains
     end do
   end subroutine surface_product_points
 
-  ! One ray of the corrected surface rows D_i[f] = sum_d kernel(d) <f>_(i+d), d = -4..4 (surface_product_set;
+  ! One ray of the corrected surface rows D_i[f] = sum_d kernel(d) <f>_(i+d), d = -2..2 (surface_product_set;
   ! records/qnm/il_surface_package_d1.md, revision) on the rows lo..hi, through the lambda order of delta = D_i minus
   ! the closure's nodal row at i. A carrier c (factor at the nodes s, x_factor at the points x: the outgoing chi, or 1
   ! for a real lambda-free closure; d/dlambda log c = -phase) takes every term to its row, which is over c(s_i).
@@ -612,7 +591,8 @@ contains
   subroutine surface_moment_rows(kernel, lo, hi, s, factor, phase, cell, x, w, x_factor, x_phase, density, sources, &
       matter, rows, nodal_matter, delta, zeroth, first_moment, density_matter)
     integer, intent(in) :: lo, hi, cell(:)
-    real(wp), intent(in) :: kernel(-4:4), s(:), phase(:), x(:), w(:,:,:), x_phase(:)
+    real(wp), intent(in) :: kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH), s(:), phase(:), x(:), w(:,:,:), &
+      x_phase(:)
     complex(wp), intent(in) :: factor(:), x_factor(:), density(:,:,:), sources(:,:,0:,:), matter(:,:,:,0:,:)
     complex(wp), intent(in) :: rows(:,:,0:,lo:), nodal_matter(:,:,:,0:,lo:)
     complex(wp), intent(in), optional :: density_matter(:,:,:,0:,:)
@@ -628,7 +608,7 @@ contains
         source = 0._wp
         source(:,:,0) = w(endpoint,1,point)*density(:,:,point)
         source(:,:,0:order) = source(:,:,0:order)+w(endpoint,2,point)*sources(:,:,:,point)
-        do i = max(lo, node-4), min(hi, node+4)
+        do i = max(lo, node-SURFACE_KERNEL_HALF_WIDTH), min(hi, node+SURFACE_KERNEL_HALF_WIDTH)
           delta(:,:,i,0) = delta(:,:,i,0)+kernel(node-i)*source(:,:,0)/factor(i)
           if (order >= 1) delta(:,:,i,1) = delta(:,:,i,1)+kernel(node-i)* &
             (source(:,:,1)+phase(i)*source(:,:,0))/factor(i)

@@ -1,20 +1,21 @@
 program test_qnm_surface_moments
   use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_positive_inf, ieee_is_finite
   use precision_mod, only: wp
-  use para_mod, only: eos_file, r_e, Omega_e, h_center, gama, rho, enthalpy_min, SMAX
+  use para_mod, only: eos_file, r_e, Omega_e, h_center, gama, rho, enthalpy_min, SMAX, DS
   use eos_mod, only: loadEos, pe_at_h, tail_gamma
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
   use perturbation_grid_mod, only: surface_product_quadrature, surface_power_moments, surface_product_set, &
     surface_product_points, surface_moment_rows, add_surface_matter, uniform_background_enthalpy, SURFACE_PRODUCT_NODES, &
-    fitted_panel_rule, FITTED_PANEL_NODES
+    fitted_panel_rule, FITTED_PANEL_NODES, SURFACE_KERNEL_HALF_WIDTH
+  use ope_eq_mod, only: deriv_s_and_ss_1d
   use toolkit_mod, only: interp_stencil, interp
   use spectral_hub_mod, only: gauss_legendre
   use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
 
   integer, parameter :: ns = 25, aligned = 15
-  real(wp) :: h, x, t, delta, q, beta, exact_power, power_error, kernel_error, slope_error, cut, nan, inf
-  real(wp) :: nodes(ns), potential(4,ns,1), potentials(4,6,ns,1), offsets(7), wet(2), exact_weights(0:4)
+  real(wp) :: h, x, q, beta, exact_power, power_error, slope_error, cut, nan, inf
+  real(wp) :: nodes(ns), potential(4,ns,1), potentials(4,6,ns,1), offsets(7), wet(2)
   real(wp) :: powers(0:7), gx12(12), gw12(12), grid17(17), weights(11), slopes(11), plain(11), values(17)
   real(wp) :: polynomial_slope, totals(2,7), gap(2,2)
   real(wp), allocatable :: point_x(:), point_w(:,:,:), point_q(:,:,:), point_log_h(:), point_ratio(:)
@@ -90,34 +91,54 @@ program test_qnm_surface_moments
   call surface_product_quadrature(nodes, [0.5_wp], potential, [cut], status, products)
   call assert_true('finite product set', status == NEUTRAL_OK)
   if (status == NEUTRAL_OK) then
-    ! Deconvolution kernel: the five exact weights, exactness through degree 9 on the exact hat averages, and the
-    ! degree-10 residual 2400/11 of the unique degree-8 set (a wrong set fails one of the three).
-    exact_weights = [1627._wp/1260._wp, -4343._wp/25200._wp, 43._wp/1400._wp, -109._wp/25200._wp, 1._wp/3150._wp]
-    kernel_error = max(maxval(abs(products%kernel(0:4)-exact_weights)), &
-      maxval(abs(products%kernel(-1:-4:-1)-exact_weights(1:4))))
-    delta = 0._wp
-    do k = 0, 9
-      x = merge(-1._wp, 0._wp, k == 0); t = 0._wp
-      do i = -4, 4
-        x = x+products%kernel(i)*hat_power(i, k)
-        t = t+abs(products%kernel(i)*hat_power(i, k))
+    block
+      integer, parameter :: half_width = SURFACE_KERNEL_HALF_WIDTH
+      real(wp), parameter :: exact_weights(-2:2) = [1._wp/90._wp, -23._wp/180._wp, 37._wp/30._wp, &
+        -23._wp/180._wp, 1._wp/90._wp]
+      real(wp), parameter :: old_weights(-4:4) = [1._wp/3150._wp, -109._wp/25200._wp, 43._wp/1400._wp, &
+        -4343._wp/25200._wp, 1627._wp/1260._wp, -4343._wp/25200._wp, 43._wp/1400._wp, -109._wp/25200._wp, 1._wp/3150._wp]
+      real(wp), parameter :: exponents(3) = [0._wp, 0.25_wp, 2._wp], theta_values(3) = [0.1_wp, 0.5_wp, 1._wp]
+      real(wp) :: u(-10:8), first_difference(-10:8), second_difference(-10:8), hat_averages(-12:9), moments(0:1)
+      real(wp) :: saved_ds, a, theta, width, scale, kernel_error, identity_error, wrong_gap, case_gap
+      integer :: a_index, theta_index
+
+      kernel_error = max_or_nan(abs(products%kernel-exact_weights))
+      identity_error = 0._wp; wrong_gap = huge(1._wp)
+      saved_ds = DS; DS = 1._wp
+      do a_index = 1, size(exponents)
+        a = exponents(a_index)
+        do theta_index = 1, size(theta_values)
+          theta = theta_values(theta_index)
+          u = [(max(theta-real(i,wp),0._wp)**(a+2._wp)/((a+1._wp)*(a+2._wp)), i = -10, 8)]
+          call deriv_s_and_ss_1d(u, first_difference, second_difference)
+          hat_averages = 0._wp
+          do i = lbound(hat_averages,1), 0
+            wet = [real(i,wp), min(real(i+1,wp),theta)]
+            call surface_power_moments(wet, theta, a+1._wp, moments)
+            width = wet(2)-wet(1)
+            scale = width*(theta-wet(1))**a
+            hat_averages(i:i+1) = hat_averages(i:i+1)+scale*[moments(0)-width*moments(1), width*moments(1)]
+          end do
+          case_gap = 0._wp
+          do i = -7, 5
+            identity_error = max_or_nan([identity_error, &
+              abs(sum(products%kernel*hat_averages(i-half_width:i+half_width))-second_difference(i))])
+            case_gap = max_or_nan([case_gap, abs(sum(old_weights*hat_averages(i-4:i+4))-second_difference(i))])
+          end do
+          wrong_gap = min(wrong_gap, case_gap)
+        end do
       end do
-      ! Relative to the sum of absolute terms (rounding of the large powers of the far nodes).
-      delta = max_or_nan([delta, abs(x)/t])
-    end do
-    x = 0._wp
-    do i = -4, 4
-      x = x+products%kernel(i)*hat_power(i, 10)
-    end do
-    write(*,'(A,3ES24.15)') 'SURFACE_KERNEL weight error, degree <= 9 error, degree 10 residual ', kernel_error, &
-      delta, x
-    call assert_true('deconvolution kernel equals the exact weights', kernel_error <= 1.e-14_wp)
-    call assert_true('deconvolution kernel exact through degree 9', delta <= 1.e-13_wp)
-    call assert_true('degree-10 residual of the kernel is 2400/11', abs(x-2400._wp/11._wp) <= 1.e-10_wp*2400._wp/11._wp)
-    call assert_true('rows span the cut cell, hats 4 below them', products%first(1) >= 6 .and. &
-      products%first(1) <= aligned .and. products%last(1) == aligned+5 .and. &
-      any(products%w(:,:,:,:,aligned,1) /= 0._wp) .and. any(products%w(:,:,:,:,products%first(1)-5,1) /= 0._wp) .and. &
-      all(products%w(:,:,:,:,:products%first(1)-6,1) == 0._wp))
+      DS = saved_ds
+      write(*,'(A,3ES24.15)') 'SURFACE_KERNEL weight error, seven-point identity error, smallest old-kernel gap ', &
+        kernel_error, identity_error, wrong_gap
+      call assert_true('five-hat kernel equals the exact weights', kernel_error <= 1.e-14_wp)
+      call assert_true('five-hat moments match the seven-point second difference', identity_error <= 1.e-12_wp)
+      call assert_true('old nine-hat kernel fails the seven-point identity', wrong_gap > 1.e-4_wp)
+    end block
+    call assert_true('rows span the cut cell, cells start three below the first row', products%first(1) >= 4 .and. &
+      products%first(1) <= aligned .and. products%last(1) == aligned+3 .and. &
+      any(products%w(:,:,:,:,aligned,1) /= 0._wp) .and. any(products%w(:,:,:,:,products%first(1)-3,1) /= 0._wp) .and. &
+      all(products%w(:,:,:,:,:products%first(1)-4,1) == 0._wp))
     call assert_true('product nodes lie on the wet cell', all(products%x(:,2,aligned,1) > nodes(aligned) .and. &
       products%x(:,2,aligned,1) < cut) .or. all(products%x(:,1,aligned,1) > nodes(aligned)))
     call assert_true('no weight beyond the cut cell', all(products%w(:,:,:,:,aligned+1:,1) == 0._wp))
@@ -142,7 +163,7 @@ program test_qnm_surface_moments
     end do
     call assert_true('flattened product points follow the set', ordered .and. k == size(point_x))
   end if
-  ! A tail join within 12 nodes of the centre leaves no room for the hats below the rows.
+  ! A tail join near the centre leaves no room for the cells below the first row.
   h_center = enthalpy_min+nodes(9)
   call surface_product_quadrature(nodes(:13), [0.5_wp], potential(:,:13,:), [nodes(9)+0.01_wp*h], status, products)
   call assert_true('rows too close to the centre refused', status == NEUTRAL_BAD_INPUT)
@@ -301,7 +322,8 @@ contains
   subroutine shared_body_check()
     integer, parameter :: n = 21, lo = 9, hi = 11
     real(wp), parameter :: step = 1.e-4_wp
-    real(wp) :: s(n), kernel(-4:4), phase(n), w(2,2,2), xs(2), x_phase(2), scale, gaps(4)
+    real(wp) :: s(n), kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH), phase(n), w(2,2,2), xs(2), &
+      x_phase(2), scale, gaps(4)
     complex(wp) :: factor(n), x_factor(2), density(1,1,2), sources(1,1,0:2,2), matter(1,1,1,0:2,2)
     complex(wp) :: rows(1,1,0:2,lo:hi), nodal(1,1,1,0:2,lo:hi), dmatter(1,1,1,0:2,2)
     complex(wp) :: delta(1,1,lo:hi,0:2), zeroth(1,1,1,lo:hi,0:2), first_moment(1,1,1,lo:hi,0:2)
@@ -309,7 +331,7 @@ contains
     integer :: cell(2), d, i, sign_index, point, endpoint, node
 
     s = [(0.04_wp*real(i-1,wp), i = 1, n)]
-    kernel = [(0.01_wp*real(d+7,wp), d = -4, 4)]
+    kernel = [(0.01_wp*real(d+7,wp), d = lbound(kernel,1), ubound(kernel,1))]
     cell = [lo, hi-1]
     xs = [s(lo)+0.3_wp*(s(lo+1)-s(lo)), s(hi-1)+0.7_wp*(s(hi)-s(hi-1))]
     w(:,:,1) = reshape([0.2_wp, 0.1_wp, 0.4_wp, 0.3_wp], [2,2]); w(:,:,2) = reshape([0.5_wp, 0.6_wp, 0.7_wp, 0.8_wp], [2,2])
@@ -394,20 +416,6 @@ contains
     x_factor = (1._wp-xs)*exp(-lambda*(2._wp*xs+xs**2))
   end subroutine carried
 
-  ! <(d+y)**k> over the unit hat on y in [-1, 1]: binomial sum of the even hat moments 2/((j+1)(j+2)).
-  real(wp) function hat_power(d, k)
-    integer, intent(in) :: d, k
-    real(wp) :: binomial
-    integer :: power_index
-
-    hat_power = 0._wp; binomial = 1._wp
-    do power_index = 0, k
-      if (mod(power_index,2) == 0) hat_power = hat_power+binomial*real(d,wp)**(k-power_index)*2._wp/ &
-        real((power_index+1)*(power_index+2),wp)
-      binomial = binomial*real(k-power_index,wp)/real(power_index+1,wp)
-    end do
-  end function hat_power
-
   ! Rows across a node: a linear enthalpy profile (0.1 per unit s) whose surface sits offset cells from node 30 of 61,
   ! background and cut moved together, so the nodal fluid samples flip at the crossing. Shared-body rows D = f + delta
   ! of a density term (1+s per unit response) and an e+p term (1+s per unit e+p); the previous rows
@@ -419,7 +427,8 @@ contains
     real(wp), parameter :: slope = 0.1_wp
     type(surface_product_set) :: set
     real(wp) :: grid(m), spacing, profile(4,m,1), profiles(4,6,m,1), f(m,2), shifted(m,2,2,2), crossing_gaps(2,2,3)
-    real(wp) :: cardinal_kernel(-6:4), cardinal_nodes(-8:8), cardinal_unit(-8:8), unit_kernel(-4:4), kx(8), kw(8)
+    real(wp) :: cardinal_kernel(-6:4), cardinal_nodes(-8:8), cardinal_unit(-8:8), kx(8), kw(8)
+    real(wp) :: unit_kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH)
     real(wp) :: y, cardinal, surface_cut, log_h, p, e, response, node_phase(m)
     real(wp), allocatable :: px(:), pw(:,:,:), pq(:,:,:), plog(:), pratio(:), point_phase(:)
     integer, allocatable :: pray(:), pcell(:)

@@ -10,7 +10,7 @@ module potential_qnm_mod
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, &
     solve_block_system, block_row, block_sample_factor, surface_product_quadrature, perturbation_radial_nodes, &
-    surface_product_set, surface_product_points, surface_moment_rows, add_surface_matter
+    surface_product_set, surface_product_points, surface_moment_rows, add_surface_matter, SURFACE_KERNEL_HALF_WIDTH
   use trial_functions_mod, only: make_trial_functions
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_components, outgoing_factor, &
@@ -71,7 +71,7 @@ module potential_qnm_mod
     ! product points (ray, cell, position, weights w(endpoint, kind), background jets, p/(e+p), trial jets, unphased
     ! density factor).
     integer, allocatable :: surface_first(:), surface_last(:), point_ray(:), point_cell(:)
-    real(wp) :: surface_kernel(-4:4) = 0._wp
+    real(wp) :: surface_kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH) = 0._wp
     real(wp), allocatable :: point_x(:), point_w(:,:,:), point_q(:,:,:), point_ratio(:), point_trials(:,:,:)
     complex(wp), allocatable :: point_density(:,:,:)
     ! With coefficient_form: pole form of the product points as at grid nodes (point_admission = [u^t, kappa^2]).

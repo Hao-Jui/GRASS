@@ -5,7 +5,8 @@ module stationary_f_mode_mod
   use stationary_metric_mod, only: stationary_point, prepare_stationary_point, stationary_response
   use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, &
     field_jets, solve_band_system, surface_fitted_quadrature, surface_product_quadrature, uniform_background_enthalpy, &
-    perturbation_radial_nodes, surface_product_set, surface_product_points, surface_moment_rows, add_surface_matter
+    perturbation_radial_nodes, surface_product_set, surface_product_points, surface_moment_rows, add_surface_matter, &
+    SURFACE_KERNEL_HALF_WIDTH
   use trial_functions_mod, only: make_trial_functions, NONAXISYMMETRIC_TRIAL_BASIS
   use energy_projection_mod, only: project_energy_conservation
   use f_mode_continuation_mod, only: find_projected_mode
@@ -52,7 +53,7 @@ module stationary_f_mode_mod
   type stationary_surface
     logical, allocatable :: support(:,:)
     integer, allocatable :: first(:), last(:), ray(:), cell(:)
-    real(wp) :: kernel(-4:4) = 0._wp
+    real(wp) :: kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH) = 0._wp
     real(wp), allocatable :: s(:), x(:), w(:,:,:), trials(:,:,:)
     type(stationary_point), allocatable :: unit(:), dry(:)
   end type stationary_surface

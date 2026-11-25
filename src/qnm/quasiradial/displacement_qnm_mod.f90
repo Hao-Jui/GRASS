@@ -15,7 +15,7 @@ module displacement_qnm_mod
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
     angular_derivative_matrices, solve_block_system, block_row, block_sample_factor, &
     surface_product_quadrature, perturbation_radial_nodes, surface_product_set, surface_product_points, surface_moment_rows, &
-    add_surface_matter
+    add_surface_matter, SURFACE_KERNEL_HALF_WIDTH
   use trial_functions_mod, only: make_trial_functions
   use f_mode_continuation_mod, only: real_generalized_eigenpairs
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, local_maps, prepare_local_maps, &
@@ -63,7 +63,7 @@ module displacement_qnm_mod
     real(wp), allocatable :: xi(:,:,:,:), x(:,:), q(:,:,:,:), weight(:,:), quad_xi(:,:,:,:), gram(:,:)
     logical, allocatable :: support(:,:)
     integer, allocatable :: surface_first(:), surface_last(:), point_ray(:), point_cell(:)
-    real(wp) :: surface_kernel(-4:4) = 0._wp
+    real(wp) :: surface_kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH) = 0._wp
     real(wp), allocatable :: point_x(:), point_w(:,:,:), point_q(:,:,:), point_xi(:,:,:)
     type(local_maps), allocatable :: point_maps(:)
     complex(wp), allocatable :: point_density(:,:,:), point_matter(:,:,:), kernel_matter(:,:,:,:)
