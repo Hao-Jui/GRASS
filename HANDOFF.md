@@ -6,6 +6,22 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 QNM solve memory: second copy of the matrix removed, peak -31 % / -24 % at 801 x 8 (landed cea95fd)
+- Census (`records/qnm/qnm_memory_census.md`, 18e8bd8): peak RSS 1,616.61 MiB (displacement (5,3)) and 1,790.98 MiB (IL (8,1)) on
+  MPA1_SR axis 0.80, 801 x 8, one thread; block LU and `factor%original` (kept only for the solved-RHS residual) 546.6 MiB each.
+- Landed cea95fd (sol lane commit d43dea4, +131/-72 over five `src/` files): `block_sample_factor%original` deleted; the residual is
+  formed by re-assembling the unscaled rows in windows of 16 blocks through the one assembly body
+  (`solve_block_system(..., assemble_original)`, `perturbation_grid_mod.f90`; `assemble_qnm_field_band` gained `block_window` and the
+  solve arguments, `qnm_tensor_grid_mod.f90`). Callers: displacement, IL (two sites), Dirac.
+- Measured [M], three-repeat medians: peak 1,616.61 -> 1,110.47 MiB (-31.31 %) displacement, 1,790.98 -> 1,362.42 MiB (-23.93 %) IL;
+  wall 31.75 -> 32.38 s (+1.98 %) and 21.23 -> 21.59 s (+1.70 %): the price is one extra assembly per residual-checked solve.
+- Identity: displacement root bitwise incl. band residual; IL Re/Im gaps 5.3e-14 / 3.8e-15 normalised, rcond 2.3e-13 relative (compiler
+  regenerated code, rounding). 12 reachable tests + both fixtures pass, pointwise sentinel byte-identical, no pins changed.
+- Scope limit: one star, one grid; full suite not rerun on dev after the cherry-pick (dev differs from the lane base by docs only).
+  Interface cost: the assembler now also dispatches the solve (8 new optional arguments, recursive). Rollback: `git revert cea95fd`.
+- Next allocation by size: IL `setup%vacuum_terms` 176 MiB; feasibility not checked, not funded.
+- Evidence: `records/qnm/qnm_memory_evidence.tar.zst` (131 entries, md5 ed279be5762136a1997f5704b8848690). Worktree `GRASS.wt/qnm_memory` removed.
+
 ## 2026-11-25 Frozen pass with the single-reconstruction Green rule: defect 1/400 to 1/1700 of native (scratch, sol)
 
 - One frozen pass on the exact mapped TOV state, spherical routes only (rho monopole, gama n = 1), scratch copy; record `records/core/equilibrium_green_frozen_pass.md` (+ TSV, patch). K0: native 1601 x 41 reproduces 1.949e-6 / 1.150e-6 / 2.149e-6.
