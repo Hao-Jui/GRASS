@@ -6,6 +6,25 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 Green rule, second step: cost was implementation (now 8x per iteration, cheaper at matched field accuracy), any-cubic cells, mass/J on the rule (NOT landed)
+- Record `records/core/equilibrium_green_iterated.md` (new section) + TSV + `equilibrium_green_iterated_c2_evidence.tar.zst`; code as
+  `records/core/equilibrium_green_iterated.patch` (src/tests against 9be2546, +1226/-249); worktree `GRASS.wt/green_rule` head 0300eee kept.
+- Cost: 87.9 of 92.8 ms per iteration (MPA1_SR 401) were panels at every crossed EOS table knot (172,241 Brent solves per iteration,
+  independent of SDIV). Panels now break only at the tail join and phase-transition rows: 10.1 ms at 401, 2.7 ms at 101 (native 1.24,
+  0.35 ms). Dropping knot breaks moved errors and Hamiltonian by <= 1.3e-4 of themselves on all 18 rows. Floor: 6 EOS evaluations per
+  wet cell and ray vs 1 per node.
+- Whole-solve wall at matched FIELD accuracy, native/rule (> 1 = rule cheaper), median of 3: sphere rule 101 = native ~2400-2600, ratio
+  2.8-3.0; rule 201/401 not reached by native 3201 (lower bound 1.5-2.2). Rotating 0.80/0.60: rule 101 = native 863-1576, ratio 0.98-1.4;
+  rule 201 not reached, 1.5-1.7; rule 401 not reached (native 3201 10-40x less accurate), 0.95-0.97.
+- Monotone enthalpy was a requirement of the crossing search only. Cells split at the cubic's turning points, rising pieces reflected into
+  the same body; monotone cells bitwise (one row 8e-14). All six axis-0.60 rows converge cold (68-72 iterations, native 67-72).
+- Mass/J on the rule: sphere dM/M at 201 7.8e-8 / 4.8e-8 (native 1601: 1.6e-6 / 1.0e-6). Axis 0.60 M, R_e, J self-convergence pass.
+  Axis 0.80: M fails on MPA1_SR (66x native's self-difference), J fails on both (4.9x, 2.3x); where native reaches the rule's M, J
+  accuracy it is cheaper (ratio 0.52-0.81). Lane's untested suspicion: polar radius interpolated from nodes (`spin_updates_mod.f90:44-46`).
+- Limits: rotating reference (rule 801) differs from native Richardson by 4e-8 to 2.7e-7 in fields, so smaller rule errors are not
+  independently confirmed; timings on a shared machine; MDIV dependence, scalar-tensor, effect on m = 0 Im(F) not measured.
+- Open: axis-0.80 M/J cause (cheapest test: pole on a node, or pole from the cell cubic). Nothing lands without the owner's decision.
+
 ## 2026-11-25 Single-reconstruction Green rule iterated (scratch selector, Opus): sphere passes, axis 0.80 fields pass, axis 0.60 cold start refused, 70-230x per-iteration cost (NOT landed)
 - Record `records/core/equilibrium_green_iterated.md` + TSV + evidence; code as `records/core/equilibrium_green_iterated.patch`
   (against 9be2546; worktree `GRASS.wt/green_rule` head 0d3f846 kept pending the owner's decision). Selector `green_rule`, default native.

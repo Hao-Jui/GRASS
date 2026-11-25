@@ -1,3 +1,55 @@
+diff --git a/src/core/analysis_mod.f90 b/src/core/analysis_mod.f90
+index 6700ee6..9205c5a 100644
+--- a/src/core/analysis_mod.f90
++++ b/src/core/analysis_mod.f90
+@@ -7,9 +7,10 @@ subroutine mass_radius()
+                       r_e, r_ratio, r_circ, &
+                       mass, mass_0, mass_s, mass_p, T_kin, ang_mom, chi, Omega_K, &
+                       B_coup, mphi_r, pi, KAPPA, C, G, MSUN, &
+-                      v_plus, v_minus, V_rr_p, V_rr_m, output
++                      v_plus, v_minus, V_rr_p, V_rr_m, output, green_rule, GREEN_CELL
+   use toolkit_mod, only: interp, deriv_s_1d, integrate_profiles
+   use spin_derivatives_mod, only: deriv_s_sub, deriv_m_sub
++  use spin_integration_mod, only: cell_ray_integrals
+   implicit none
+   integer :: s, j
+   integer, dimension(MDIV) :: s_peak_idx
+@@ -34,8 +35,11 @@ subroutine mass_radius()
+   real(wp), dimension(SDIV) :: d_r_e, d_g_e, d_o_e
+   real(wp), dimension(SDIV) :: dd_r_e, dd_g_e, dd_o_e
+   real(wp) :: l_minus, e_minus
++  ! Cell Green rule: prefactors of e+p, p and rest-mass density in matter columns 1-5 (cell_ray_integrals).
++  real(wp), allocatable :: cell_prefactor(:,:,:,:)
+ 
+   call prepare_common_data(rho_0, gama_mu_0, rho_mu_0, ww_mu_0, gama_mu_1, rho_mu_1, sphi_mu_0, use_scalar)
++  if (green_rule == GREEN_CELL) allocate(cell_prefactor(SDIV,MDIV,5,3), source=0.0_wp)
+   Mass   = 0.0_wp
+   mass_0 = 0.0_wp
+   mass_s = 0.0_wp
+@@ -104,6 +108,15 @@ subroutine mass_radius()
+                                 (energy_t(:,s) + pressure_t(:,s)) * acoup4 * sqrlf * invlf
+       mu_integrand_buffer(:,5) = mu_integrand_buffer(:,4) * omg_t(:,s)
+       mu_integrand_buffer(:,6) = mu_integrand_buffer(:,2) * mask_sphi
++      if (green_rule == GREEN_CELL) then
++        cell_prefactor(s,:,1,1) = e2ag*acoup4*invlf*(1.0_wp+vel_safe+2.0_wp*sqrlf*s1*sqr1mmu2*r_e*ww_t(:,s)*e_mr)
++        cell_prefactor(s,:,1,2) = 2.0_wp*e2ag*acoup4
++        cell_prefactor(s,:,2,3) = ehgr*acoup3/sqrt(1.0_wp-vel_safe)
++        cell_prefactor(s,:,3,1) = ehgr*acoup3/sqrt(1.0_wp-vel_safe)
++        cell_prefactor(s,:,3,2) = -cell_prefactor(s,:,3,1)
++        cell_prefactor(s,:,4,1) = sqr1mmu2*exp(2.0_wp*alpha_t(:,s)+gama_t(:,s)-rho_t(:,s))*acoup4*sqrlf*invlf
++        cell_prefactor(s,:,5,1) = cell_prefactor(s,:,4,1)*omg_t(:,s)
++      end if
+       ! Scalar-field energy rho_phi sqrt(gamma), rho_phi = (|grad phi|^2 + 2 V)/(8 pi)
+       ! (wolfram/verify_st_binding_energy.wls): potential part and r^2-free gradient part.
+       mu_integrand_buffer(:,7) = ehgr * vphi / (4.0_wp*pi)
+@@ -129,6 +142,7 @@ subroutine mass_radius()
+ 
+   ! Matter integrals: radial quadrature along each ray ends at the stellar surface, then mu.
+   call surface_truncated_integrals(ray_integrand, rho_0 > 0.0_wp, ray_integrals)
++  if (green_rule == GREEN_CELL) call cell_ray_integrals(cell_prefactor, [2, 2, 2, 3, 3], ray_integrals(:,1:5))
+   call integrate_profiles(mu, ray_integrals, ray_results)
+ 
+   Mass    = (ray_results(1) + integral_results(1)) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
 diff --git a/src/perturbation/perturbation_grid_mod.f90 b/src/perturbation/perturbation_grid_mod.f90
 index 36bc1a2..848b8a3 100644
 --- a/src/perturbation/perturbation_grid_mod.f90
@@ -331,7 +383,7 @@ index 36bc1a2..848b8a3 100644
    ! ray, cell, weights w(endpoint, kind), background jets q interpolated as in surface_fitted_quadrature, the
    ! enthalpy model of the weights log_h (inside the fluid on the support) and p/(e+p) at the first-integral enthalpy
 diff --git a/src/theory/spin_integration_mod.f90 b/src/theory/spin_integration_mod.f90
-index b33ae94..bb537d5 100644
+index b33ae94..9c49306 100644
 --- a/src/theory/spin_integration_mod.f90
 +++ b/src/theory/spin_integration_mod.f90
 @@ -1,5 +1,6 @@
@@ -341,13 +393,13 @@ index b33ae94..bb537d5 100644
    use iso_fortran_env, only: int32
    use para_mod, only: wp, SDIV, MDIV, LMAX, s_gp, mu, sin_theta, s_pwr, &
                        rho, gama, alpha, ww, omg, sphi, &
-@@ -8,18 +9,32 @@ module spin_integration_mod
+@@ -8,18 +9,43 @@ module spin_integration_mod
                        r_ratio, r_e, enthalpy_min, s_e, SMAX, &
                        Omega_c, Omega_e, sphi_m, &
                        B_coup, mphi_r, mass, mass_0, ang_mom, &
 -                      A_diff, lambda1, lambda2, solver_type, output, timing, eos_file
 +                      A_diff, lambda1, lambda2, solver_type, output, timing, eos_file, &
-+                      h_center, active_theory, THEORY_GR, green_rule, GREEN_CELL
++                      h_center, active_theory, THEORY_GR, green_rule, GREEN_CELL, log_h
    use cheb_mod, only: cheb_fit_stats, cheb_std_base, cheb_get_deriv_point
    use eos_mod, only: n0_at_e
    use exporter_mod, only: initial_data_for_sacra_aei
@@ -355,7 +407,7 @@ index b33ae94..bb537d5 100644
 -  use toolkit_mod, only: bessel_even_tables
 +  use toolkit_mod, only: bessel_even_tables, lagrange_monomials, eos_product_rule, prepare_eos_product_rule, &
 +                         eos_cell_products, EOS_PRODUCT_PRESSURE, EOS_PRODUCT_NODES
-+  use spectral_hub_mod, only: gauss_legendre_refined
++  use spectral_hub_mod, only: gauss_legendre_refined, gauss_legendre
 +  use brent_mod, only: brent_core
    use spin_derivatives_mod, only: deriv_s_sub, deriv_m_sub
    use spin_workspace_mod
@@ -364,6 +416,7 @@ index b33ae94..bb537d5 100644
    private
 -  public :: get_all_targets, update_alpha_potential, virial_grv2, output_helper, write_restart_file
 +  public :: get_all_targets, update_alpha_potential, virial_grv2, output_helper, write_restart_file, check_cell_sources
++  public :: cell_ray_integrals
 +
 +  ! Cell Green rule (green_rule = GREEN_CELL): per grid, the stencil of each radial cell (cell_first, four nodes), the
 +  ! monomial coefficients of its cubic cardinals in the cell coordinate, r(k-1)/r(k), and the kernel moments of the
@@ -372,12 +425,22 @@ index b33ae94..bb537d5 100644
 +  real(wp), allocatable, save :: cell_nodes(:), cell_cardinal(:,:,:), cell_ratio(:)
 +  real(wp), allocatable, save :: cell_inner(:,:,:,:), cell_outer(:,:,:,:)
 +  integer, allocatable, save :: cell_first(:)
++  ! At the condensation nodes of a whole cell (where a smooth part of the matter fills the cell): the nodes, the
++  ! monomials of the cell coordinate, r and (1-s)**2 of the measure, and the kernel powers (r/r_right)**p, (r_left/r)**q.
++  real(wp), allocatable, save :: node_x(:,:), node_monomials(:,:,:), node_radius(:,:), node_den(:,:)
++  real(wp), allocatable, save :: node_in(:,:,:), node_out(:,:,:)
++  ! The matter rule of the loaded EOS table (panels broken at the tail join and phase transitions only), and the
++  ! table it was built for.
++  type(eos_product_rule), save :: cell_matter_rule
++  real(wp), save :: cell_matter_table(3) = -1._wp
++  type(eos_product_rule), save :: cell_mass_rule
++  real(wp), save :: cell_mass_table(3) = -1._wp
 +  ! Calls of cell_green_targets in this process, for the location of a refused iterate.
 +  integer, save :: cell_green_calls = 0
  
  contains
  
-@@ -232,18 +247,20 @@ contains
+@@ -232,18 +258,20 @@ contains
      D2_metric_omega(:,1) = 0.0_wp
      if (is_massive_scalar()) mscale = radial_quad_weights * wfac_cache * root_mphi_re
  
@@ -409,7 +472,7 @@ index b33ae94..bb537d5 100644
  
      if (is_massive_scalar()) then
        do c1 = 1, LMAX+1, ncols
-@@ -269,7 +286,7 @@ contains
+@@ -269,7 +297,7 @@ contains
        end do
      end if
  
@@ -418,7 +481,7 @@ index b33ae94..bb537d5 100644
        f2n(1) = 1.0_wp
        f2n(2:) = rad_ratio_g(2:)
        do c1 = 1, LMAX, ncols
-@@ -314,6 +331,8 @@ contains
+@@ -314,6 +342,8 @@ contains
        end if
      end if
  
@@ -427,7 +490,7 @@ index b33ae94..bb537d5 100644
    contains
  
      subroutine green_rho(n_phys, f2n, src, wgt, lp_coeff, lp_ratio, out, lp, rs)
-@@ -423,6 +442,464 @@ contains
+@@ -423,6 +453,769 @@ contains
  
    end subroutine project_integrate
  
@@ -435,17 +498,23 @@ index b33ae94..bb537d5 100644
 +  subroutine prepare_cell_rule()
 +    integer, parameter :: rules = 5
 +    real(wp) :: gx(2**(rules+2),rules), gw(2**(rules+2),rules), width, stencil(4)
-+    integer :: cell, i, rule, info
++    real(wp) :: unit_nodes(EOS_PRODUCT_NODES), unit_weights(EOS_PRODUCT_NODES), t, ratio_in, ratio_out
++    integer :: cell, i, rule, info, n, k
 +
 +    if (allocated(cell_nodes)) then
 +      if (size(cell_nodes) == SDIV) then
 +        if (all(cell_nodes == s_gp)) return
 +      end if
 +      deallocate(cell_nodes, cell_cardinal, cell_ratio, cell_inner, cell_outer, cell_first)
++      deallocate(node_x, node_monomials, node_radius, node_den, node_in, node_out)
 +    end if
 +    if (SDIV < 5 .or. s_pwr /= 1) error stop 'cell Green rule: needs SDIV >= 5 and s_pwr = 1'
 +    allocate(cell_first(SDIV-1), cell_cardinal(4,4,SDIV-1), cell_ratio(SDIV), &
 +      cell_inner(4,SDIV-1,0:2*LMAX+1,2), cell_outer(4,SDIV-1,0:2*LMAX,2))
++    allocate(node_x(EOS_PRODUCT_NODES,SDIV-1), node_monomials(4,EOS_PRODUCT_NODES,SDIV-1), &
++      node_radius(EOS_PRODUCT_NODES,SDIV-1), node_den(EOS_PRODUCT_NODES,SDIV-1), &
++      node_in(0:2*LMAX+1,EOS_PRODUCT_NODES,SDIV-1), node_out(0:2*LMAX,EOS_PRODUCT_NODES,SDIV-1))
++    call gauss_legendre(EOS_PRODUCT_NODES, unit_nodes, unit_weights)
 +    cell_ratio(1) = 0._wp
 +    cell_ratio(2:) = (s_gp(:SDIV-1)/(1._wp-s_gp(:SDIV-1)))/(s_gp(2:)/(1._wp-s_gp(2:)))
 +    do rule = 1, rules
@@ -462,6 +531,24 @@ index b33ae94..bb537d5 100644
 +      if (info /= 0) error stop 'cell Green rule: singular cardinals'
 +      call cell_kernel_moments(cell, .false., gx, gw, cell_inner(:,cell,:,1), cell_outer(:,cell,:,1))
 +      if (cell > 1) call cell_kernel_moments(cell, .true., gx, gw, cell_inner(:,cell,:,2), cell_outer(:,cell,:,2))
++      ! The expressions of add_matter_products at the nodes of a whole cell.
++      node_x(:,cell) = s_gp(cell)+(s_gp(cell+1)-s_gp(cell))*unit_nodes
++      do n = 1, EOS_PRODUCT_NODES
++        t = (node_x(n,cell)-s_gp(cell))/width
++        node_monomials(:,n,cell) = [1._wp,t,t*t,t*t*t]
++        node_radius(n,cell) = node_x(n,cell)/(1._wp-node_x(n,cell))
++        node_den(n,cell) = (1._wp-node_x(n,cell))**2
++        ratio_in = node_radius(n,cell)/(s_gp(cell+1)/(1._wp-s_gp(cell+1)))
++        ratio_out = (s_gp(cell)/(1._wp-s_gp(cell)))/node_radius(n,cell)
++        node_in(0,n,cell) = 1._wp
++        do k = 1, 2*LMAX+1
++          node_in(k,n,cell) = node_in(k-1,n,cell)*ratio_in
++        end do
++        node_out(0,n,cell) = 1._wp
++        do k = 1, 2*LMAX
++          node_out(k,n,cell) = node_out(k-1,n,cell)*ratio_out
++        end do
++      end do
 +    end do
 +    cell_nodes = s_gp
 +  end subroutine prepare_cell_rule
@@ -593,14 +680,17 @@ index b33ae94..bb537d5 100644
 +  ! (eos_cell_products). Per ray the cell moments, then the angular projection, then the cumulative sums.
 +  subroutine cell_green_targets()
 +    integer, parameter :: np = EOS_PRODUCT_NODES, routes = 4
-+    type(eos_product_rule) :: matter_rule
 +    real(wp), allocatable :: reduced(:,:,:), bounded(:,:,:), prefactor(:,:,:)
 +    real(wp), allocatable :: acc_in(:,:,:), acc_out(:,:,:), m_in(:,:,:), m_out(:,:,:)
-+    real(wp) :: raw_h(SDIV), column(SDIV), coeff(4), smooth(4,2*routes), x(np,2), w(np,2,2,2), log_h_nodes(np,2)
-+    real(wp) :: width, surface, slope, left_h, right_h, scaled, t, wep, wp_, radius, kernel, ratio_in, ratio_out
++    real(wp), allocatable :: raw_all(:,:), projected(:)
++    real(wp) :: raw_h(SDIV), column(SDIV), smooth(4,2*routes), x(np,2)
++    real(wp) :: width, t, wep, wp_, radius, kernel, ratio_in, ratio_out
 +    real(wp) :: pref(2*routes), source, power_in(0:2*LMAX+1), power_out(0:2*LMAX), weight
-+    integer :: n_lo(routes), n_hi(routes), ray, cell, last, i, route, n, p, q, form, part, node, k, status
-+    logical :: found
++    real(wp), allocatable :: out_width(:), out_x(:,:,:), out_w(:,:,:,:)
++    integer, allocatable :: out_cell(:)
++    integer :: n_out
++    integer :: last_ray(MDIV), band_lo, band_hi, m
++    integer :: n_lo(routes), n_hi(routes), ray, cell, last, i, route, n, p, q, form, k, status
 +
 +    if (active_theory /= THEORY_GR .or. B_coup /= 0._wp .or. mphi_r /= 0._wp) &
 +      error stop 'cell Green rule: GR without scalar field only'
@@ -608,8 +698,12 @@ index b33ae94..bb537d5 100644
 +      error stop 'cell Green rule: uniform rotation only'
 +    cell_green_calls = cell_green_calls+1
 +    call prepare_cell_rule()
-+    call prepare_eos_product_rule(EOS_PRODUCT_PRESSURE, matter_rule, status)
-+    if (status /= 0) error stop 'cell Green rule: EOS without a usable tail'
++    if (any(cell_matter_table /= [real(size(log_h),wp), log_h(1), log_h(size(log_h))])) then
++      call prepare_eos_product_rule(EOS_PRODUCT_PRESSURE, cell_matter_rule, status, structural=.true., &
++        gauss_points=EOS_PRODUCT_NODES)
++      if (status /= 0) error stop 'cell Green rule: EOS without a usable tail'
++      cell_matter_table = [real(size(log_h),wp), log_h(1), log_h(size(log_h))]
++    end if
 +    n_lo = [0, 1, 1, 1]
 +    n_hi = [LMAX, LMAX, LMAX, LMAX]
 +    if (is_spherical()) n_hi(3:4) = 0
@@ -618,52 +712,52 @@ index b33ae94..bb537d5 100644
 +      m_in(SDIV-1,0:LMAX,routes), m_out(SDIV-1,0:LMAX,routes))
 +    call cell_sources(reduced, bounded, prefactor)
 +
++    ! The unclamped first integral on every ray; the fluid runs from the centre to its first outward root.
++    allocate(raw_all(SDIV,MDIV), projected(SDIV))
++    allocate(out_cell(3*SDIV), out_width(3*SDIV), out_x(np,2,3*SDIV), out_w(np,2,2,3*SDIV))
++    do ray = 1, MDIV
++      call ray_first_integral(ray, .true., raw_h, last)
++      raw_all(:,ray) = raw_h
++      last_ray(ray) = last
++    end do
++
++    ! Cells inside the fluid on every ray (1..band_lo) and outside it on every ray (band_hi+1..): the non-matter
++    ! moments of the projected sources, once; the band between is done per ray.
++    band_lo = minval(last_ray)
++    band_hi = maxval(last_ray)
 +    acc_in = 0._wp
 +    acc_out = 0._wp
-+    do ray = 1, MDIV
-+      raw_h =(h_center-enthalpy_min)+0.5_wp*((gama(1,ray)+rho(1,ray))-(gama(:,ray)+rho(:,ray))) &
-+        -0.5_wp*log(max(1.e-30_wp,1._wp-velocity_sq(:,ray)))
-+      if (maxval(abs(max(raw_h,0._wp)-(enthalpy(:,ray)-enthalpy_min)), mask=s_gp <= s_e) > 64._wp*epsilon(1._wp)) &
-+        error stop 'cell Green rule: first integral disagrees with the enthalpy'
-+      ! The fluid runs from the centre to the first outward root of the first integral.
-+      last = 0
-+      do k = 1, SDIV
-+        if (.not. (raw_h(k) > 0._wp)) exit
-+        last = k
++    do route = 1, routes
++      do n = n_lo(route), n_hi(route)
++        call cell_route_powers(route, n, p, q)
++        projected = 0._wp
++        do m = 1, MDIV
++          projected = projected+cell_angular_weight(route, n, m)*reduced(:,m,route)
++        end do
++        do cell = 1, band_lo
++          i = cell_first(cell)
++          acc_in(cell,n,route) = dot_product(cell_inner(:,cell,p,1), projected(i:i+3))
++          acc_out(cell,n,route) = dot_product(cell_outer(:,cell,q,1), projected(i:i+3))
++        end do
++        projected = 0._wp
++        do m = 1, MDIV
++          projected = projected+cell_angular_weight(route, n, m)*bounded(:,m,route)
++        end do
++        do cell = band_hi+1, SDIV-1
++          i = cell_first(cell)
++          acc_in(cell,n,route) = dot_product(cell_inner(:,cell,p,2), projected(i:i+3))
++          acc_out(cell,n,route) = dot_product(cell_outer(:,cell,q,2), projected(i:i+3))
++        end do
 +      end do
-+      if (last < 2 .or. last >= SDIV) then
-+        write(*,*) 'cell Green rule: no surface on ray', ray, last
-+        error stop 'cell Green rule: no surface on ray'
-+      end if
-+      surface = s_gp(last+1)
-+      slope = 0._wp
-+      cell = last
-+      i = cell_first(cell)
-+      width = s_gp(cell+1)-s_gp(cell)
-+      coeff = matmul(cell_cardinal(:,:,cell), raw_h(i:i+3))
-+      left_h = raw_h(cell)
-+      right_h = raw_h(cell+1)
-+      if (raw_h(last+1) /= 0._wp) then
-+        call brent_core(sqrt(2._wp), sqrt(2._wp), sqrt(2._wp), 0._wp, scaled, surface_residual, &
-+          relative_tol=8._wp*epsilon(1._wp), found=found)
-+        if (.not. found) then
-+          write(*,*) 'cell Green rule: surface root lost its bracket', ray, cell
-+          error stop 'cell Green rule: surface root lost its bracket'
-+        end if
-+        t = max(0._wp,min(1._wp,scaled-1._wp))
-+        surface = s_gp(cell)+width*t
-+      else
-+        t = 1._wp
-+      end if
-+      slope = -(coeff(2)+t*(2._wp*coeff(3)+3._wp*t*coeff(4)))/width
-+      if (.not. (slope > 0._wp)) then
-+        write(*,*) 'cell Green rule: first integral not decreasing at the surface', ray, cell, slope
-+        error stop 'cell Green rule: first integral not decreasing at the surface'
-+      end if
++    end do
++
++    do ray = 1, MDIV
++      raw_h = raw_all(:,ray)
++      last = last_ray(ray)
 +
 +      m_in = 0._wp
 +      m_out = 0._wp
-+      do cell = 1, SDIV-1
++      do cell = band_lo+1, band_hi
 +        form = merge(1, 2, cell <= last)
 +        i = cell_first(cell)
 +        do route = 1, routes
@@ -680,54 +774,18 @@ index b33ae94..bb537d5 100644
 +        end do
 +      end do
 +
-+      do cell = 1, last
-+        i = cell_first(cell)
-+        width = s_gp(cell+1)-s_gp(cell)
-+        coeff = matmul(cell_cardinal(:,:,cell), raw_h(i:i+3))
-+        smooth = matmul(cell_cardinal(:,:,cell), prefactor(i:i+3,ray,:))
-+        left_h = raw_h(cell)
-+        right_h = 0._wp
-+        if (cell < last .or. raw_h(last+1) == 0._wp) right_h = max(0._wp, raw_h(cell+1))
-+        if (.not. (left_h > right_h)) then
-+          write(*,*) 'cell Green rule: enthalpy not decreasing in a wet cell; call, ray, cell, h(cell), h(cell+1)', &
-+            cell_green_calls, ray, cell, left_h, right_h
-+          error stop 'cell Green rule: enthalpy not decreasing in a wet cell'
++      ! Matter of every wet piece of the ray into the cell moments.
++      call ray_matter_pieces(raw_h, last, cell_matter_rule, ray, n_out, out_cell, out_width, out_x, out_w)
++      cell = 0
++      do k = 1, n_out
++        if (out_cell(k) /= cell) then
++          cell = out_cell(k)
++          i = cell_first(cell)
++          width = s_gp(cell+1)-s_gp(cell)
++          smooth = matmul(cell_cardinal(:,:,cell), prefactor(i:i+3,ray,:))
 +        end if
-+        call eos_cell_products(matter_rule, s_gp(cell), s_gp(cell+1), min(s_gp(cell+1),surface), surface, slope, &
-+          left_h, right_h, cell_model, cell_local_model, x, w, log_h_nodes, found)
-+        if (.not. found) then
-+          write(*,*) 'cell Green rule: EOS knot crossing lost its bracket', ray, cell
-+          error stop 'cell Green rule: EOS knot crossing lost its bracket'
-+        end if
-+        do part = 1, 2
-+          do node = 1, np
-+            wep = w(node,1,1,part)+w(node,2,1,part)
-+            wp_ = w(node,1,2,part)+w(node,2,2,part)
-+            if (wep == 0._wp .and. wp_ == 0._wp) cycle
-+            t = (x(node,part)-s_gp(cell))/width
-+            pref = matmul([1._wp,t,t*t,t*t*t], smooth)
-+            radius = x(node,part)/(1._wp-x(node,part))
-+            kernel = width*radius/(1._wp-x(node,part))**2
-+            ratio_in = radius/(s_gp(cell+1)/(1._wp-s_gp(cell+1)))
-+            ratio_out = (s_gp(cell)/(1._wp-s_gp(cell)))/radius
-+            power_in(0) = 1._wp
-+            do k = 1, ubound(power_in,1)
-+              power_in(k) = power_in(k-1)*ratio_in
-+            end do
-+            power_out(0) = 1._wp
-+            do k = 1, ubound(power_out,1)
-+              power_out(k) = power_out(k-1)*ratio_out
-+            end do
-+            do route = 1, routes
-+              source = pref(2*route-1)*wep+pref(2*route)*wp_
-+              do n = n_lo(route), n_hi(route)
-+                call cell_route_powers(route, n, p, q)
-+                m_in(cell,n,route) = m_in(cell,n,route)+kernel*power_in(p)*source
-+                m_out(cell,n,route) = m_out(cell,n,route)+kernel*power_out(q)*source
-+              end do
-+            end do
-+          end do
-+        end do
++        x = out_x(:,:,k)
++        call add_matter_products(out_width(k), out_w(:,:,:,k))
 +      end do
 +
 +      do route = 1, routes
@@ -759,31 +817,341 @@ index b33ae94..bb537d5 100644
 +
 +  contains
 +
-+    subroutine surface_residual(t_local, residual)
++    ! The condensed matter products of one piece of the current cell into the cell moments; piece_width scales the
++    ! endpoint-summed weights of eos_cell_products (units of the piece).
++    subroutine add_matter_products(piece_width, piece_weights)
++      real(wp), intent(in) :: piece_width, piece_weights(:,:,:)
++      integer :: part_, node_, route_, n_, k_, p_, q_
++      logical :: whole_cell
++
++      do part_ = 1, 2
++        ! A part on the condensation nodes of the whole cell reads the grid tables of the same expressions.
++        whole_cell = part_ == 1 .and. all(x(:,1) == node_x(:,cell))
++        do node_ = 1, np
++          wep = piece_weights(node_,1,part_)
++          wp_ = piece_weights(node_,2,part_)
++          if (wep == 0._wp .and. wp_ == 0._wp) cycle
++          if (whole_cell) then
++            pref = matmul(node_monomials(:,node_,cell), smooth)
++            kernel = piece_width*node_radius(node_,cell)/node_den(node_,cell)
++            power_in = node_in(:,node_,cell)
++            power_out = node_out(:,node_,cell)
++          else
++            t = (x(node_,part_)-s_gp(cell))/width
++            pref = matmul([1._wp,t,t*t,t*t*t], smooth)
++            radius = x(node_,part_)/(1._wp-x(node_,part_))
++            kernel = piece_width*radius/(1._wp-x(node_,part_))**2
++            ratio_in = radius/(s_gp(cell+1)/(1._wp-s_gp(cell+1)))
++            ratio_out = (s_gp(cell)/(1._wp-s_gp(cell)))/radius
++            power_in(0) = 1._wp
++            do k_ = 1, ubound(power_in,1)
++              power_in(k_) = power_in(k_-1)*ratio_in
++            end do
++            power_out(0) = 1._wp
++            do k_ = 1, ubound(power_out,1)
++              power_out(k_) = power_out(k_-1)*ratio_out
++            end do
++          end if
++          do route_ = 1, routes
++            source = pref(2*route_-1)*wep+pref(2*route_)*wp_
++            do n_ = n_lo(route_), n_hi(route_)
++              call cell_route_powers(route_, n_, p_, q_)
++              m_in(cell,n_,route_) = m_in(cell,n_,route_)+kernel*power_in(p_)*source
++              m_out(cell,n_,route_) = m_out(cell,n_,route_)+kernel*power_out(q_)*source
++            end do
++          end do
++        end do
++      end do
++    end subroutine add_matter_products
++
++  end subroutine cell_green_targets
++
++  ! The unclamped first integral on ray (above the floor; uniform rotation, centre-anchored as the radius equation
++  ! makes it) and the last node of the fluid run from the centre. checked: it must equal the stored enthalpy where
++  ! that is not clamped (the state of an update of update_eos_and_velocity).
++  subroutine ray_first_integral(ray, checked, raw_h, last)
++    integer, intent(in) :: ray
++    logical, intent(in) :: checked
++    real(wp), intent(out) :: raw_h(:)
++    integer, intent(out) :: last
++    integer :: k
++
++    raw_h =(h_center-enthalpy_min)+0.5_wp*((gama(1,ray)+rho(1,ray))-(gama(:,ray)+rho(:,ray))) &
++      -0.5_wp*log(max(1.e-30_wp,1._wp-velocity_sq(:,ray)))
++    if (checked) then
++      if (maxval(abs(max(raw_h,0._wp)-(enthalpy(:,ray)-enthalpy_min)), mask=s_gp <= s_e) > 64._wp*epsilon(1._wp)) &
++        error stop 'cell Green rule: first integral disagrees with the enthalpy'
++    end if
++    last = 0
++    do k = 1, SDIV
++      if (.not. (raw_h(k) > 0._wp)) exit
++      last = k
++    end do
++    if (last < 2 .or. last >= SDIV) then
++      write(*,*) 'cell Green rule: no surface on ray', ray, last
++      error stop 'cell Green rule: no surface on ray'
++    end if
++  end subroutine ray_first_integral
++
++  ! Matter ray integrals of mass_radius on the cell rule: results(j,col) = int r**weight_power(col) dr/ds
++  ! (A (e+p) + B p + N rho_0) ds over the fluid of ray j, with the prefactors (A, B, N) = prefactor(s,j,col,1:3)
++  ! cubic per cell and the EOS at the cubic of the first integral of the solved fields (ray_matter_pieces with the
++  ! rest-mass kind). The stored enthalpy lags these fields by the last update, so it is not compared.
++  subroutine cell_ray_integrals(prefactor, weight_power, results)
++    use toolkit_mod, only: EOS_PRODUCT_MASS
++    real(wp), intent(in) :: prefactor(:,:,:,:)
++    integer, intent(in) :: weight_power(:)
++    real(wp), intent(out) :: results(:,:)
++    integer, parameter :: np = EOS_PRODUCT_NODES
++    real(wp) :: raw_h(SDIV), smooth(4,3*size(weight_power)), pref(3*size(weight_power)), width, t, radius, measure
++    real(wp), allocatable :: out_width(:), out_x(:,:,:), out_w(:,:,:,:)
++    integer, allocatable :: out_cell(:)
++    integer :: n_col, ray, last, n_out, k, cell, i, part, node, col, status
++
++    if (active_theory /= THEORY_GR .or. B_coup /= 0._wp .or. mphi_r /= 0._wp) &
++      error stop 'cell Green rule: GR without scalar field only'
++    n_col = size(weight_power)
++    if (any(shape(prefactor) /= [SDIV,MDIV,n_col,3]) .or. any(shape(results) /= [MDIV,n_col])) &
++      error stop 'cell_ray_integrals: shape mismatch'
++    call prepare_cell_rule()
++    if (any(cell_mass_table /= [real(size(log_h),wp), log_h(1), log_h(size(log_h))])) then
++      call prepare_eos_product_rule(EOS_PRODUCT_MASS, cell_mass_rule, status, structural=.true., &
++        gauss_points=EOS_PRODUCT_NODES)
++      if (status /= 0) error stop 'cell Green rule: EOS without a usable tail'
++      cell_mass_table = [real(size(log_h),wp), log_h(1), log_h(size(log_h))]
++    end if
++    allocate(out_cell(3*SDIV), out_width(3*SDIV), out_x(np,2,3*SDIV), out_w(np,3,2,3*SDIV))
++    results = 0._wp
++    do ray = 1, MDIV
++      call ray_first_integral(ray, .false., raw_h, last)
++      call ray_matter_pieces(raw_h, last, cell_mass_rule, ray, n_out, out_cell, out_width, out_x, out_w)
++      cell = 0
++      do k = 1, n_out
++        if (out_cell(k) /= cell) then
++          cell = out_cell(k)
++          i = cell_first(cell)
++          width = s_gp(cell+1)-s_gp(cell)
++          smooth = matmul(cell_cardinal(:,:,cell), reshape(prefactor(i:i+3,ray,:,:), [4,3*n_col]))
++        end if
++        do part = 1, 2
++          do node = 1, np
++            if (all(out_w(node,:,part,k) == 0._wp)) cycle
++            t = (out_x(node,part,k)-s_gp(cell))/width
++            pref = matmul([1._wp,t,t*t,t*t*t], smooth)
++            radius = out_x(node,part,k)/(1._wp-out_x(node,part,k))
++            do col = 1, n_col
++              measure = out_width(k)*radius**weight_power(col)/(1._wp-out_x(node,part,k))**2
++              results(ray,col) = results(ray,col)+measure* &
++                (pref(col)*out_w(node,1,part,k)+pref(n_col+col)*out_w(node,2,part,k)+pref(2*n_col+col)*out_w(node,3,part,k))
++            end do
++          end do
++        end do
++      end do
++    end do
++  end subroutine cell_ray_integrals
++
++  ! The matter of one ray on the cell rule. Every cell 1..last of the unclamped first integral raw_h (its cell cubic)
++  ! splits into monotone pieces at the sign changes of the cubic's derivative; each piece holds at most one root. On
++  ! the wet part of every piece the shared EOS cell products run with the first integral decreasing along the body's
++  ! coordinate (a rising piece is reflected, x -> a+b-x). The tail weight is measured from the piece's own root, else
++  ! from the nearest root in the direction of decreasing enthalpy; inward of the first run that is the mirror of the
++  ! first root through the centre. Per wet piece k: its cell, width, nodes x(:,part,k) and endpoint-summed weights
++  ! w(:,kind,part,k) in units of the piece. ray is for messages only.
++  subroutine ray_matter_pieces(raw_h, last, rule, ray, n_out, out_cell, out_width, out_x, out_w)
++    real(wp), intent(in) :: raw_h(:)
++    integer, intent(in) :: last, ray
++    type(eos_product_rule), intent(in) :: rule
++    integer, intent(out) :: n_out, out_cell(:)
++    real(wp), intent(out) :: out_width(:), out_x(:,:,:), out_w(:,:,:,:)
++    integer, parameter :: np = EOS_PRODUCT_NODES
++    real(wp) :: cell_coeff(4,SDIV-1), piece_z(0:3,SDIV-1), piece_h(0:3,SDIV-1), root_s(3*SDIV), root_slope(3*SDIV)
++    real(wp) :: coeff(4), turning(2), za, zb, piece_a, piece_b, right, width, surface, slope, left_h, right_h, scaled, t
++    real(wp) :: x(np,2), w(np,2,size(out_w,2),2), log_h_nodes(np,2)
++    integer :: n_pieces(SDIV-1), piece_root(3,SDIV-1), n_roots, piece, cell, i, k, node, kind
++    logical :: found, reflect
++
++    n_roots = 0
++    do cell = 1, last
++      i = cell_first(cell)
++      width = s_gp(cell+1)-s_gp(cell)
++      coeff = matmul(cell_cardinal(:,:,cell), raw_h(i:i+3))
++      cell_coeff(:,cell) = coeff
++      call cubic_turning_points(coeff, turning, k)
++      n_pieces(cell) = k+1
++      piece_z(0,cell) = 0._wp
++      piece_z(1:k,cell) = turning(1:k)
++      piece_z(k+1,cell) = 1._wp
++      piece_h(0,cell) = raw_h(cell)
++      do node = 1, k
++        piece_h(node,cell) = dot_product([1._wp,turning(node),turning(node)**2,turning(node)**3], coeff)
++      end do
++      piece_h(k+1,cell) = raw_h(cell+1)
++      piece_root(:,cell) = 0
++      do piece = 1, n_pieces(cell)
++        za = piece_z(piece-1,cell); zb = piece_z(piece,cell)
++        left_h = piece_h(piece-1,cell); right_h = piece_h(piece,cell)
++        if ((left_h > 0._wp) .eqv. (right_h > 0._wp)) cycle
++        if (right_h == 0._wp) then
++          t = zb
++        else if (left_h == 0._wp) then
++          t = za
++        else
++          call brent_core(sqrt(2._wp), sqrt(2._wp), sqrt(2._wp), 0._wp, scaled, root_residual, &
++            relative_tol=8._wp*epsilon(1._wp), found=found)
++          if (.not. found) then
++            write(*,*) 'cell Green rule: root lost its bracket; call, ray, cell, piece', cell_green_calls, ray, cell, piece
++            error stop 'cell Green rule: root lost its bracket'
++          end if
++          t = za+(zb-za)*max(0._wp,min(1._wp,scaled-1._wp))
++        end if
++        n_roots = n_roots+1
++        root_s(n_roots) = s_gp(cell)+width*t
++        root_slope(n_roots) = abs(coeff(2)+t*(2._wp*coeff(3)+3._wp*t*coeff(4)))/width
++        piece_root(piece,cell) = n_roots
++      end do
++    end do
++
++    n_out = 0
++    do cell = 1, last
++      width = s_gp(cell+1)-s_gp(cell)
++      coeff = cell_coeff(:,cell)
++      do piece = 1, n_pieces(cell)
++        za = piece_z(piece-1,cell); zb = piece_z(piece,cell)
++        piece_a = s_gp(cell)+width*za
++        if (piece == 1) piece_a = s_gp(cell)
++        piece_b = s_gp(cell)+width*zb
++        if (piece == n_pieces(cell)) piece_b = s_gp(cell+1)
++        reflect = piece_h(piece-1,cell) < piece_h(piece,cell)
++        if (reflect) then
++          left_h = piece_h(piece,cell); right_h = piece_h(piece-1,cell)
++        else
++          left_h = piece_h(piece-1,cell); right_h = piece_h(piece,cell)
++        end if
++        if (.not. (left_h > 0._wp)) cycle
++        k = piece_root(piece,cell)
++        if (k /= 0) then
++          surface = root_s(k)
++          slope = root_slope(k)
++          if (reflect) surface = piece_a+piece_b-surface
++          right = surface
++          right_h = 0._wp
++        else
++          right = piece_b
++          if (reflect) then
++            k = 0
++            do node = 1, n_roots
++              if (root_s(node) <= piece_a) k = node
++            end do
++            if (k /= 0) then
++              surface = piece_a+piece_b-root_s(k)
++              slope = root_slope(k)
++            else
++              surface = piece_a+piece_b+root_s(1)
++              slope = root_slope(1)
++            end if
++          else
++            do node = 1, n_roots
++              k = node
++              if (root_s(node) >= piece_b) exit
++            end do
++            if (root_s(k) < piece_b) error stop 'cell Green rule: wet run without an outer root'
++            surface = root_s(k)
++            slope = root_slope(k)
++          end if
++        end if
++        call eos_cell_products(rule, piece_a, piece_b, right, surface, slope, &
++          left_h, right_h, piece_model, piece_local_model, x, w, log_h_nodes, found)
++        if (.not. found) then
++          write(*,*) 'cell Green rule: EOS knot crossing lost its bracket; call, ray, cell, piece', &
++            cell_green_calls, ray, cell, piece
++          error stop 'cell Green rule: EOS knot crossing lost its bracket'
++        end if
++        if (reflect) x = piece_a+piece_b-x
++        n_out = n_out+1
++        out_cell(n_out) = cell
++        out_width(n_out) = piece_b-piece_a
++        out_x(:,:,n_out) = x
++        do kind = 1, size(out_w,2)
++          out_w(:,kind,:,n_out) = w(:,1,kind,:)+w(:,2,kind,:)
++        end do
++      end do
++    end do
++
++  contains
++
++    ! The first integral of the current piece over (left_h - right_h) at its shifted coordinate t in [1, 2].
++    subroutine root_residual(t_local, residual)
 +      real(wp), intent(in) :: t_local
 +      real(wp), intent(out) :: residual
 +      real(wp) :: z
 +
-+      z = t_local-1._wp
++      z = za+(t_local-1._wp)*(zb-za)
 +      residual = dot_product([1._wp,z,z*z,z*z*z], coeff)/(left_h-right_h)
-+    end subroutine surface_residual
++    end subroutine root_residual
 +
-+    real(wp) function cell_model(x_cell)
-+      real(wp), intent(in) :: x_cell
++    ! The cell cubic seen by eos_cell_products on the current piece: at x (reflected x -> a+b-x on a rising piece)
++    ! and at the piece's shifted coordinate t in [1, 2], running from the body's left end.
++    real(wp) function piece_model(x_piece)
++      real(wp), intent(in) :: x_piece
 +      real(wp) :: z
 +
-+      z = (x_cell-s_gp(cell))/width
-+      cell_model = dot_product([1._wp,z,z*z,z*z*z], coeff)
-+    end function cell_model
++      if (reflect) then
++        z = ((piece_a+piece_b-x_piece)-s_gp(cell))/width
++      else
++        z = (x_piece-s_gp(cell))/width
++      end if
++      piece_model = dot_product([1._wp,z,z*z,z*z*z], coeff)
++    end function piece_model
 +
-+    real(wp) function cell_local_model(t_local)
++    real(wp) function piece_local_model(t_local)
 +      real(wp), intent(in) :: t_local
 +      real(wp) :: z
 +
-+      z = t_local-1._wp
-+      cell_local_model = dot_product([1._wp,z,z*z,z*z*z], coeff)
-+    end function cell_local_model
-+  end subroutine cell_green_targets
++      if (reflect) then
++        z = zb-(t_local-1._wp)*(zb-za)
++      else
++        z = za+(t_local-1._wp)*(zb-za)
++      end if
++      piece_local_model = dot_product([1._wp,z,z*z,z*z*z], coeff)
++    end function piece_local_model
++  end subroutine ray_matter_pieces
++
++
++  ! Sign changes of the derivative of the cubic sum_k coeff(k+1) z**k strictly inside (0,1), ascending (stable
++  ! quadratic roots); a double root of the derivative is no sign change.
++  pure subroutine cubic_turning_points(coeff, z, n)
++    real(wp), intent(in) :: coeff(4)
++    real(wp), intent(out) :: z(2)
++    integer, intent(out) :: n
++    real(wp) :: a, b, c, disc, q, roots(2)
++    integer :: k, m
++
++    a = 3._wp*coeff(4)
++    b = 2._wp*coeff(3)
++    c = coeff(2)
++    m = 0
++    if (a == 0._wp) then
++      if (b /= 0._wp) then
++        m = 1
++        roots(1) = -c/b
++      end if
++    else
++      disc = b*b-4._wp*a*c
++      if (disc > 0._wp) then
++        q = -0.5_wp*(b+sign(sqrt(disc),b))
++        m = 2
++        roots = [min(q/a,c/q), max(q/a,c/q)]
++      end if
++    end if
++    n = 0
++    z = 0._wp
++    do k = 1, m
++      if (roots(k) > 0._wp .and. roots(k) < 1._wp) then
++        n = n+1
++        z(n) = roots(k)
++      end if
++    end do
++  end subroutine cubic_turning_points
 +
 +  real(wp) function cell_angular_weight(route, n, ray) result(weight)
 +    integer, intent(in) :: route, n, ray
@@ -960,24 +1328,26 @@ index 3b3f4a2..d5f2b00 100644
    subroutine gauss_lobatto(n, x, w)
      integer, intent(in)  :: n
 diff --git a/src/tool/toolkit_mod.f90 b/src/tool/toolkit_mod.f90
-index 9bbea1d..5121894 100644
+index 9bbea1d..8d1e6e1 100644
 --- a/src/tool/toolkit_mod.f90
 +++ b/src/tool/toolkit_mod.f90
-@@ -32,6 +32,29 @@ module toolkit_mod
+@@ -32,6 +32,31 @@ module toolkit_mod
    real(wp), allocatable, save :: bessel_down_workspace(:)
    integer, save :: bessel_down_size = 0
  
-+  ! EOS products on a radial cell (eos_cell_products): condensation nodes per part, and the kind pairs
-+  ! (density response, e+p), (number response, e+p) and (e+p, p).
++  ! EOS products on a radial cell (eos_cell_products): condensation nodes per part, and the kind sets
++  ! (density response, e+p), (number response, e+p), (e+p, p) and (e+p, p, rest-mass density).
 +  integer, parameter :: EOS_PRODUCT_NODES = 6
-+  integer, parameter :: EOS_PRODUCT_RESPONSE = 1, EOS_PRODUCT_NUMBER = 2, EOS_PRODUCT_PRESSURE = 3
-+  ! The enthalpy knots above the floor, the analytic tail (power 1/(Gamma-1), state at the first knot), the Gauss panel
-+  ! rule and the Lagrange basis of the condensation nodes.
++  integer, parameter :: EOS_PRODUCT_RESPONSE = 1, EOS_PRODUCT_NUMBER = 2, EOS_PRODUCT_PRESSURE = 3, EOS_PRODUCT_MASS = 4
++  ! The enthalpy knots above the floor, the levels that break the Gauss panels (every knot, or the knots where the
++  ! table's interpolant is not C1: the tail join and both rows of each phase transition), the analytic tail (power
++  ! 1/(Gamma-1), state at the first knot), the Gauss panel rule and the Lagrange basis of the condensation nodes.
 +  type eos_product_rule
 +    integer :: kinds = EOS_PRODUCT_RESPONSE
-+    real(wp), allocatable :: knots(:)
++    real(wp), allocatable :: knots(:), breaks(:)
 +    real(wp) :: power = 0.0_wp, join_response = 0.0_wp, join_enthalpy = 0.0_wp, join_pressure = 0.0_wp
-+    real(wp) :: gx(4) = 0.0_wp, gw(4) = 0.0_wp
++    real(wp) :: join_rest_mass = 0.0_wp
++    real(wp), allocatable :: gx(:), gw(:)
 +    real(wp) :: unit_nodes(EOS_PRODUCT_NODES) = 0.0_wp, unit_weights(EOS_PRODUCT_NODES) = 0.0_wp
 +    real(wp) :: lagrange(EOS_PRODUCT_NODES,EOS_PRODUCT_NODES) = 0.0_wp
 +  end type eos_product_rule
@@ -993,7 +1363,7 @@ index 9bbea1d..5121894 100644
  contains
  
    ! ---------------------------------------------------------------------------
-@@ -785,6 +808,279 @@ contains
+@@ -785,6 +810,325 @@ contains
      end do
    end subroutine bessel_even_tables
  
@@ -1063,16 +1433,21 @@ index 9bbea1d..5121894 100644
 +  end subroutine surface_power_moments
 +
 +  ! The EOS constants of eos_cell_products for the loaded table; status 0, or 1 without a usable tail or knot table.
-+  subroutine prepare_eos_product_rule(kinds, rule, status)
++  ! structural: panels break only where the interpolant is not C1 (tail join, phase-transition rows) instead of at
++  ! every knot; gauss_points per panel (default 4).
++  subroutine prepare_eos_product_rule(kinds, rule, status, structural, gauss_points)
 +    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
-+    use para_mod, only: enthalpy_min, log_h
-+    use eos_mod, only: pe_at_h, tail_gamma
++    use para_mod, only: enthalpy_min, log_h, p_at_PT, n_PT, MB, KSCALE, C
++    use eos_mod, only: pe_at_h, tail_gamma, n0_at_h
 +    use spectral_hub_mod, only: gauss_legendre
 +    integer, intent(in) :: kinds
 +    type(eos_product_rule), intent(out) :: rule
 +    integer, intent(out) :: status
++    logical, intent(in), optional :: structural
++    integer, intent(in), optional :: gauss_points
 +    real(wp) :: p, e
-+    integer :: info
++    integer :: info, n_gauss, k
++    logical :: rows(size(log_h))
 +
 +    status = 1
 +    if (.not. allocated(log_h)) return
@@ -1083,8 +1458,23 @@ index 9bbea1d..5121894 100644
 +    if (.not. ieee_is_finite(rule%join_response) .or. rule%join_response <= 0._wp) return
 +    rule%join_enthalpy = e+p
 +    rule%join_pressure = p
++    rule%join_rest_mass = n0_at_h(exp(log_h(1)))*MB*KSCALE*C*C
 +    rule%power = 1._wp/(tail_gamma-1._wp)
 +    rule%kinds = kinds
++    rule%breaks = rule%knots
++    if (present(structural)) then
++      if (structural) then
++        rows = .false.
++        rows(1) = .true.
++        do k = 1, n_PT
++          rows(max(1,p_at_PT(k)-1):min(size(rows),p_at_PT(k))) = .true.
++        end do
++        rule%breaks = pack(rule%knots, rows)
++      end if
++    end if
++    n_gauss = 4
++    if (present(gauss_points)) n_gauss = gauss_points
++    allocate(rule%gx(n_gauss), rule%gw(n_gauss))
 +    call gauss_legendre(size(rule%gx), rule%gx, rule%gw)
 +    call gauss_legendre(EOS_PRODUCT_NODES, rule%unit_nodes, rule%unit_weights)
 +    call lagrange_monomials(rule%unit_nodes, rule%lagrange, info)
@@ -1103,7 +1493,7 @@ index 9bbea1d..5121894 100644
 +  subroutine eos_cell_products(rule, left, cell_right, right, surface, slope_at_surface, left_h, right_h, &
 +      model, local_model, x, w, log_h, found)
 +    use para_mod, only: enthalpy_min, MB, C, KSCALE
-+    use eos_mod, only: pe_at_h, find_cell
++    use eos_mod, only: pe_at_h, find_cell, n0_at_h
 +    use brent_mod, only: brent_core
 +    type(eos_product_rule), intent(in) :: rule
 +    real(wp), intent(in) :: left, cell_right, right, surface, slope_at_surface, left_h, right_h
@@ -1113,20 +1503,22 @@ index 9bbea1d..5121894 100644
 +    integer, parameter :: np = EOS_PRODUCT_NODES
 +    real(wp) :: width, panel_left, panel_right, knot, scaled_cut, xg, value, p, e, response
 +    real(wp), allocatable :: point_x(:), point_w(:,:,:)
-+    integer :: k, points, node
++    integer :: k, points, node, panels, kinds_n
 +
 +    x = 0._wp; w = 0._wp; log_h = 0._wp
 +    if (present(found)) found = .true.
 +    width = cell_right-left
-+    allocate(point_x(64), point_w(2,2,64))
++    kinds_n = size(w,3)
++    allocate(point_x(64), point_w(2,kinds_n,64))
 +    points = 0
++    panels = 0
 +    panel_left = left
 +    ! Above the tail, each EOS knot in the cell starts a new Gauss panel.
-+    k = find_cell(rule%knots, left_h)
-+    if (left_h > rule%knots(size(rule%knots))) k = size(rule%knots)
-+    if (rule%knots(k) >= left_h) k = k-1
++    k = find_cell(rule%breaks, left_h)
++    if (left_h > rule%breaks(size(rule%breaks))) k = size(rule%breaks)
++    if (rule%breaks(k) >= left_h) k = k-1
 +    do while (k >= 1)
-+      knot = rule%knots(k)
++      knot = rule%breaks(k)
 +      if (knot <= right_h) exit
 +      call brent_core(sqrt(2._wp), sqrt(2._wp), sqrt(2._wp), 0._wp, scaled_cut, knot_residual, &
 +        relative_tol=8._wp*epsilon(1._wp), found=found)
@@ -1160,6 +1552,7 @@ index 9bbea1d..5121894 100644
 +      real(wp) :: t
 +
 +      if (b <= a) return
++      panels = panels+1
 +      do node = 1, size(rule%gx)
 +        xg = a+(b-a)*rule%gx(node)
 +        value = enthalpy_min+model(xg)
@@ -1172,6 +1565,9 @@ index 9bbea1d..5121894 100644
 +        case (EOS_PRODUCT_PRESSURE)
 +          call pe_at_h(value, p, e)
 +          call record_point((b-a)/width*rule%gw(node)*[1._wp-t,t], [e+p, p])
++        case (EOS_PRODUCT_MASS)
++          call pe_at_h(value, p, e)
++          call record_point((b-a)/width*rule%gw(node)*[1._wp-t,t], [e+p, p, n0_at_h(value)*MB*KSCALE*C*C])
 +        case default
 +          call pe_at_h(value, p, e, density_response=response)
 +          call record_point((b-a)/width*rule%gw(node)*[1._wp-t,t], [response, e+p])
@@ -1180,18 +1576,20 @@ index 9bbea1d..5121894 100644
 +    end subroutine add_crust_panel
 +
 +    subroutine record_point(hat_weights, scalars)
-+      real(wp), intent(in) :: hat_weights(2), scalars(2)
++      real(wp), intent(in) :: hat_weights(2), scalars(:)
++      integer :: kind_
 +      real(wp), allocatable :: grown_x(:), grown_w(:,:,:)
 +
 +      if (points == size(point_x)) then
-+        allocate(grown_x(2*points), grown_w(2,2,2*points))
++        allocate(grown_x(2*points), grown_w(2,kinds_n,2*points))
 +        grown_x(:points) = point_x; grown_w(:,:,:points) = point_w
 +        call move_alloc(grown_x, point_x); call move_alloc(grown_w, point_w)
 +      end if
 +      points = points+1
 +      point_x(points) = xg
-+      point_w(:,1,points) = hat_weights*scalars(1)
-+      point_w(:,2,points) = hat_weights*scalars(2)
++      do kind_ = 1, kinds_n
++        point_w(:,kind_,points) = hat_weights*scalars(kind_)
++      end do
 +    end subroutine record_point
 +
 +    ! Part 1 on [a, b]: the recorded knot-panel points condensed onto the Lagrange basis of the unit nodes.
@@ -1205,6 +1603,13 @@ index 9bbea1d..5121894 100644
 +      do n = 1, np
 +        log_h(n,1) = enthalpy_min+model(x(n,1))
 +      end do
++      ! One panel of the condensation nodes' own Gauss rule condenses to itself.
++      if (panels == 1 .and. size(rule%gx) == np) then
++        do n = 1, np
++          w(n,:,:,1) = point_w(:,:,n)
++        end do
++        return
++      end if
 +      do g = 1, points
 +        t = (point_x(g)-a)/(b-a)
 +        do n = 1, np
@@ -1221,7 +1626,8 @@ index 9bbea1d..5121894 100644
 +    subroutine tail_products(a, b)
 +      real(wp), intent(in) :: a, b
 +      real(wp) :: hat0(2), hat1(2), exponent, mu_k(0:np), depth_a, regular
-+      integer :: n, kind, endpoint, offset
++      integer :: n, kind, endpoint, tail_kinds(3)
++      integer, parameter :: exponent_offset(4) = [0, 1, 2, 1]
 +
 +      if (b <= a) return
 +      x(:,2) = a+(b-a)*rule%unit_nodes
@@ -1231,12 +1637,20 @@ index 9bbea1d..5121894 100644
 +      depth_a = surface-a
 +      hat0 = [cell_right-a, a-left]/width
 +      hat1 = (b-a)/width*[-1._wp, 1._wp]
-+      offset = merge(1, 0, rule%kinds == EOS_PRODUCT_PRESSURE)
-+      do kind = 1, 2
-+        exponent = rule%power+real(kind-1+offset,wp)
++      ! Tail kinds: 1 response (Q = q), 2 e+p (q+1), 3 p (q+2), 4 rest-mass density (q+1).
++      select case (rule%kinds)
++      case (EOS_PRODUCT_PRESSURE)
++        tail_kinds = [2, 3, 0]
++      case (EOS_PRODUCT_MASS)
++        tail_kinds = [2, 3, 4]
++      case default
++        tail_kinds = [1, 2, 0]
++      end select
++      do kind = 1, kinds_n
++        exponent = rule%power+real(exponent_offset(tail_kinds(kind)),wp)
 +        call surface_power_moments([a,b], surface, exponent, mu_k)
 +        do n = 1, np
-+          regular = tail_prefactor(x(n,2), kind+offset)
++          regular = tail_prefactor(x(n,2), tail_kinds(kind))
 +          do endpoint = 1, 2
 +            w(n,endpoint,kind,2) = (b-a)/width*depth_a**(exponent-1._wp)*regular* &
 +              sum(rule%lagrange(:,n)*(hat0(endpoint)*mu_k(0:np-1)+hat1(endpoint)*mu_k(1:np)))
@@ -1245,7 +1659,7 @@ index 9bbea1d..5121894 100644
 +      end do
 +    end subroutine tail_products
 +
-+    ! The regular quotient of the tail kind (1 response, 2 e+p, 3 p) over d**(Q-1), normalised by the EOS at the join;
++    ! The regular quotient of the tail kind (1 response, 2 e+p, 3 p, 4 rest-mass density) over d**(Q-1), normalised by the EOS at the join;
 +    ! it extends to the dry endpoint with the surface slope.
 +    real(wp) function tail_prefactor(x_tail, tail_kind) result(prefactor)
 +      real(wp), intent(in) :: x_tail
@@ -1263,6 +1677,8 @@ index 9bbea1d..5121894 100644
 +        prefactor = rule%join_enthalpy*exp(depth-rule%knots(1))*(response_scale/expm1_safe(rule%knots(1)))**rule%power
 +      case (3)
 +        prefactor = rule%join_pressure*(response_scale/expm1_safe(rule%knots(1)))**(rule%power+1._wp)
++      case (4)
++        prefactor = rule%join_rest_mass*(response_scale/expm1_safe(rule%knots(1)))**rule%power
 +      case default
 +        prefactor = rule%join_response*exp(2._wp*(depth-rule%knots(1)))* &
 +          (response_scale/expm1_safe(rule%knots(1)))**(rule%power-1._wp)

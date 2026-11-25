@@ -199,3 +199,134 @@ and `rg -i 'subroutine \w*green\w*' src`. The only other Green bodies are bh_tor
 Rebuild: extract the evidence tarball below and run `with-lock.sh build_work.sh`, then `tov.sh build`,
 `tov.sh run EOS e_c 3.63e15`, `run_rows.sh TAG EOS RULE SDIV START RATIO` and `make_tsv.sh` from its root.
 Evidence: `equilibrium_green_iterated_evidence.tar.zst` (harness, scripts, run and test logs, md5 in its manifest).
+
+## Continuation 2 (2026-11-25): cost at matched accuracy, any cell cubic, mass and J on the rule
+
+Commits f53e549 (any cubic), cdcab3f (cost), and this one (mass and J). Matched-accuracy table:
+
+- Each entry is the smallest native SDIV that reaches the rule's error at that grid, with the native/rule wall ratio in
+  parentheses. Ratios above 1 mean the rule is cheaper. Native SDIV is interpolated log-log on 101/201/401/1601/3201.
+- **n/r**: native 3201 does not reach the rule's error; the ratio then uses the 3201 wall, so it is a lower bound.
+- Wall: whole solve, median of 3, one job on a shared machine. Rotating rows include the cold sphere guess, which both
+  rules pay (about 0.13 s). Sphere rows start from the TOV map. Native 3201 walls are 0.27 / 0.63 / 0.82 s (sphere /
+  0.80 / 0.60, MPA1_SR), with 23 / 48 / 68 iterations.
+- Error references: sphere against TOV; rotating against the knot-exact rule at 801.
+- Fields are the largest of rho, gama, alpha and omega; each field separately is in the TSV.
+
+| EOS shape SDIV | rule wall s / iterations, after (before) | fields, before | fields, after | R_e | M | J |
+|---|---|---|---|---|---|---|
+| MPA1 sphere 101 | 0.069 / 24 (2.09) | 2389 (0.10) | 2389 (2.8) | 1831 (2.1) | 2537 (3.0) | – |
+| MPA1 sphere 201 | 0.119 / 21 (1.88) | n/r (0.15) | n/r (2.2) | n/r (2.2) | n/r (2.2) | – |
+| MPA1 sphere 401 | 0.173 / 15 (1.40) | n/r (0.19) | n/r (1.5) | n/r (1.5) | n/r (1.5) | – |
+| MPA1 0.80 101 | 0.287 / 49 (4.31) | 863 (0.07) | 863 (0.98) | 1223 (1.2) | 408 (0.70) | 286 (0.64) |
+| MPA1 0.80 201 | 0.416 / 49 (4.56) | 3103 (0.14) | 3103 (1.5) | n/r (1.5) | 945 (0.71) | 833 (0.67) |
+| MPA1 0.80 401 | 0.667 / 48 (4.75) | n/r* (0.14) | n/r* (0.95) | n/r (0.95) | n/r (0.95) | 1717 (0.59) |
+| MPA1 0.60 101 | 0.329 / 68 (6.15) | 1217 (0.07) | 1217 (1.2) | 789 (0.98) | 245 (0.58) | 148 (0.52) |
+| MPA1 0.60 201 | 0.504 / 68 (6.28) | n/r* (0.13) | n/r* (1.6) | n/r* (1.6) | 2084 (1.2) | 2475 (1.3) |
+| MPA1 0.60 401 | 0.849 / 68 (6.60) | n/r* (0.12) | n/r* (0.97) | n/r* (0.97) | 3157 (0.96) | n/r (0.97) |
+| SLy sphere 101 | 0.069 / 23 (1.94) | 2592 (0.11) | 2592 (3.0) | n/r (3.8) | 1724 (2.0) | – |
+| SLy sphere 201 | 0.117 / 20 (1.72) | n/r (0.15) | n/r (2.2) | n/r (2.2) | n/r (2.2) | – |
+| SLy sphere 401 | 0.176 / 15 (1.36) | n/r (0.19) | n/r (1.5) | n/r (1.5) | n/r (1.5) | – |
+| SLy 0.80 101 | 0.277 / 46 (4.05) | 1251 (0.08) | 1251 (1.2) | 1518 (1.3) | 423 (0.73) | 416 (0.73) |
+| SLy 0.80 201 | 0.403 / 46 (4.17) | n/r (0.15) | n/r (1.5) | n/r (1.5) | 1885 (1.0) | 1160 (0.80) |
+| SLy 0.80 401 | 0.643 / 46 (4.40) | n/r* (0.14) | n/r* (0.96) | n/r* (0.96) | n/r (0.96) | 2552 (0.81) |
+| SLy 0.60 101 | 0.337 / 69 (5.99) | 1576 (0.08) | 1576 (1.4) | 930 (1.1) | 262 (0.60) | 299 (0.62) |
+| SLy 0.60 201 | 0.504 / 69 (6.19) | n/r* (0.14) | n/r* (1.7) | n/r (1.7) | n/r (1.7) | n/r (1.7) |
+| SLy 0.60 401 | 0.896 / 72 (6.84) | n/r* (0.13) | n/r* (0.97) | n/r* (0.97) | n/r (0.97) | n/r (0.97) |
+
+`*`: the rule's error is below the gap between the 801 reference and native Richardson (3.8e-8 to 2.7e-7 in the
+fields, 3e-9 to 1.2e-7 in R_e). Native cannot confirm those errors; the rule's own 201→401→801 convergence supports
+them. M and J use the rule's 801 with its own mass integral as reference, which has no independent check.
+
+**Reading.**
+- Fields and R_e: after the restructure the rule costs less wall than the native solve of equal accuracy on every row
+  except 0.80/0.60 at 401. There the rule is 3% to 5% dearer than native 3201, which is still 10 to 40 times less
+  accurate.
+- Before the restructure, native was 5 to 15 times cheaper on every row.
+- M and J at 0.80, and at 0.60 101: native reaches the rule's error at SDIV 150 to 2550 and is cheaper (0.52 to 0.81).
+
+### Q1 cost per iteration: IMPLEMENTATION
+
+Profile per iteration (temporary timers, reverted; MPA1_SR, 1 thread):
+
+| row | before total / EOS cell products | after total | after split |
+|---|---|---|---|
+| sphere 401 | 92.8 / 87.9 ms | 10.1 ms | EOS about 7.0, nodes 2.7, rest 0.4 |
+| sphere 101 | 86.2 / 84.8 ms | 2.7 ms | |
+| 0.80 401 | 95.5 / 88.2 ms | 11.5 ms | |
+
+- Native per iteration is 0.35 ms at 101 and 1.24 ms at 401.
+- Operation count per iteration at 401, before:
+  - 41 rays × 4201 crossed knots = 172,241 Brent knot solves, with 1.0e6 crossing evaluations.
+  - 4 EOS evaluations per knot panel: 7.2e5 EOS evaluations.
+  - 7.2e5 points condensed at 36 mult-adds each.
+  - None of this depends on SDIV.
+- After:
+  - 41 tail-join crossings.
+  - 4.9e4 EOS evaluations: 6 Gauss points per wet cell part and ray.
+  - Identity condensation, because each part is one panel of the condensation nodes' own Gauss rule.
+- Restructure (R1, R2, R3 and R5 as ruled):
+  - R1: panels break only at levels where the interpolant is not C¹ (the tail join and phase-transition rows).
+  - R2: grid-only node tables.
+  - R3: projected non-matter in the cells whose form is the same on every ray.
+  - R5: rule cached per table.
+- The 70 to 230 times came from panelling every table knot on every ray, so the label is **IMPLEMENTATION**.
+  - Floor: 6 EOS evaluations per wet cell per ray against 1 per node natively (8200 at 401). Measured: 8 times native
+    per iteration.
+  - Rule 101 against native 1601 on the sphere: 0.069 s / 24 iterations against 0.13 s / 25 iterations.
+- R1 decision run, every rule row at 101/201/401 on both tables and all three shapes:
+  - Field, R_e and Hamiltonian errors move by at most 1.3e-4 of themselves (ratio 0.9999 to 1.0000 against 1.5).
+  - Fields move by at most 2.6e-11 relative, largest at 101.
+- Tables between the tail join and e_c: no phase-transition rows by the loader's criterion. The largest third
+  difference of ln e against ln H is 21 times (MPA1_SR) and 24 times (SLy_SR) the median, at the first table rows; no
+  row exceeds 100 times. No non-smooth knot was found.
+
+### Q2 any cell cubic
+
+Monotone enthalpy is a requirement of the crossing search only, not of the rule. Treatment:
+- Each wet-capable cell is split at the sign changes of the cubic's derivative (stable quadratic roots; a double root
+  is not a split).
+- Each monotone piece holds at most one root and crosses each break level once.
+- A rising piece is reflected (x → a+b−x) and goes through the same shared body.
+- The tail weight is measured from the piece's own root. Otherwise it uses the nearest root in the direction of
+  decreasing enthalpy; inward of the first run that is the mirror of the first root through the centre.
+- Every h > 0 part of cells 1..L counts; cells beyond L are dry and use the bounded form.
+
+Checks:
+- Monotone cells give one piece with the 0d3f846 calls. Sphere 401 on both tables and SLy_SR 0.80 401 are bitwise;
+  MPA1_SR 0.80 401 differs by 8e-14 because cells split in some iterate.
+- Order: turning points are smooth interior points. Boundedness: the tail quotient is the mean of h′ over the piece.
+- **Axis 0.60, cold: 6 of 6 rows converge**, in 68/68/68 (MPA1_SR) and 69/69/72 (SLy_SR) iterations against native
+  68/68/67 and 72/69/69. B4 passes.
+
+### Step 3 mass and J on the rule, B1–B5 after all steps
+
+- `mass_radius` matter columns 1–5 run under the selector through `cell_ray_integrals`, with the third EOS kind
+  (rest-mass density, tail exponent q+1).
+- **B1-M passes.** Cell 201 dM/M is 7.8e-8 (MPA1_SR) and 4.8e-8 (SLy_SR), against native 1601 at 1.6e-6 and 1.0e-6. The
+  rule's mass integral on the exact TOV state is 1.2e-7 and 4.9e-8 at 201.
+- B2 at 0.60 passes on every global: cell |201−401| / native |1601−3201| is 0.16 / 0.02 (M), 0.08 / 0.04 (R_e) and
+  0.14 / 0.009 (J).
+- B2 at 0.80:
+  - R_e passes (0.16, 0.11).
+  - M passes on SLy_SR (0.77) and fails on MPA1_SR (66). Native's M self-difference there, 3.5e-9, is 300 times below
+    its own field self-difference.
+  - J fails (4.9, 2.3).
+  - [C] At 0.80 the polar surface s_p = 0.444 is off-node, while at 0.60 (0.375) it sits on a node of 201/401/801. The
+    nodal 9-point pole interpolation in the radius equation (`spin_updates_mod.f90:44-46`) may be what limits 0.80. Not
+    tested; the cheapest test is a pole on a node, or the pole value taken from the cell cubic.
+- B3 passes on every row. Marginal: 0.91 (MPA1_SR 0.80 401), 0.96 and 0.996 (MPA1_SR 0.60 201/401), 0.94 and 0.993
+  (SLy_SR 0.60). At 0.60 both rules plateau at 9.7e-3 (MPA1_SR) and 4.5e-3 (SLy_SR).
+- B5: on the final tree the four tests give byte-identical properties and identical printed non-timing lines.
+
+**Functions.**
+- New: `cubic_turning_points` (no existing quadratic-root helper; the reuse search found only Brent).
+- `ray_matter_pieces` and `ray_first_integral` are moved out of `cell_green_targets` and shared with the new
+  `cell_ray_integrals`. Its nearest existing body is `surface_truncated_integrals` (`analysis_mod.f90:236`), which
+  cannot serve: it integrates a nodal fit, and the rule needs the EOS at the interpolated enthalpy.
+- Extended in place: `prepare_eos_product_rule` (break levels, Gauss order, rest-mass join) and `eos_cell_products`
+  (break levels, identity condensation, kind count, rest-mass tail). The QNM callers keep every knot and 4 points.
+- Nothing deleted.
+
+**Not checked:** the 0.80 pole hypothesis; EOS evaluation with a search hint; MDIV dependence; scalar-tensor.
+Evidence: `equilibrium_green_iterated_c2_evidence.tar.zst` (harness, timing/error/matched tables, profiles, test logs; md5 in MANIFEST2.md5).
