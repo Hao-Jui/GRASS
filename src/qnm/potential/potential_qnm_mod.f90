@@ -14,8 +14,9 @@ module potential_qnm_mod
   use trial_functions_mod, only: make_trial_functions
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_components, outgoing_factor, &
-    qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_field_band, quadratic_block_terms, &
-    quadratic_block_value, outgoing_phase, outgoing_phase_argument, helicity_field_jets, metric_jets_from_units, classify_qnm_root
+    qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_field_band, vacuum_node_terms, &
+    quadratic_block_value, outgoing_phase_argument, helicity_field_jets, subtract_metric_derivative, &
+    metric_jets_from_units, classify_qnm_root
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, sampled_qnm_roots, sampled_qnm_report, newton_qnm_root, &
     survey_qnm_band, qnm_survey_settings, qnm_survey_result, survey_result_modes, &
     sign_changes, qnm_gram_condition, survey_trial_request
@@ -1274,7 +1275,7 @@ contains
   end subroutine potential_weak_terms
 
   ! Exact coefficient form of the metric evaluation (records/qnm/il_phase1.md). Vacuum node blocks A0 + l A1 + l^2 A2
-  ! by quadratic_block_terms on the node blocks packed as one block row, each unit jet sampled by its degree in
+  ! by vacuum_node_terms on the node blocks packed as one block row, each unit jet sampled by its degree in
   ! lambda (t = 4..6 constant, t = 2, 3 linear, t = 1 quadratic); at every fluid
   ! grid node the matter block and the right-hand sides times chi, at every quadrature node the weak-form maps of
   ! the unit u jets t = 1..3 and of the unit V jets, each as polynomial part + sum_k residue_k/(s-pole_k). A residue
@@ -1290,7 +1291,7 @@ contains
     complex(wp), parameter :: zero_potential(3) = (0._wp, 0._wp)
     complex(wp), parameter :: sample_s(3) = [(0._wp, 1._wp), (0._wp, -1._wp), (0._wp, 2._wp)]
     type(potential_point) :: point, sample
-    complex(wp), allocatable :: sources(:,:), free_sources(:,:), vacuum_one(:,:), vacuum_minus(:,:)
+    complex(wp), allocatable :: sources(:,:), free_sources(:,:)
     complex(wp) :: projectors(4,4,3), lambda, lambdas(3), block(10,10,6), unit_jets(6,10,10,6)
     complex(wp) :: unit_gradient(4,4,4,10,6), matter(10,10,6), free_matter(10,10,6), units(6,10,30)
     complex(wp) :: gradients(4,4,4,30), maps(3,33), free_maps(3,33), residues(3,33,3), poly(3,33,3), slope(3,33)
@@ -1301,7 +1302,7 @@ contains
     setup%coefficient_form = .false.
     n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt; n_q = size(setup%quad_fluid,1)
     call qnm_radial_blocks(n_s, n_mu, setup%powers, setup%block_first)
-    call quadratic_block_terms(vacuum_nodes, setup%vacuum_terms, gap, status)
+    call vacuum_node_terms(setup%grid, setup%mass, setup%m_mode, setup%vacuum_terms, gap, status)
     if (status /= NEUTRAL_OK) return
     allocate(setup%grid_poles(3,n_s,n_mu), setup%quad_poles(3,n_q,n_mu), setup%matter_terms(10,10,3,4,n_s,n_mu), &
       setup%rhs_terms(10,nt,4,n_s,n_mu), setup%weak_terms(3,33,5,n_q,n_mu), setup%stencil_first(n_q,n_mu), &
@@ -1346,47 +1347,6 @@ contains
     status = NEUTRAL_OK
 
   contains
-
-    ! Node blocks of the vacuum rows at lambda at the nodes of the assembly (i = 2..n_s-1), column i+(j-1) n_s,
-    ! rows 1:100, 101:300, 301:600 the unit jets t = 1, 2..3, 4..6. After lambda = 1 the samples of
-    ! quadratic_block_terms at lambda = -1 and 2 evaluate t <= 3 and t = 1 only: t = 4..6 repeat lambda = 1 and
-    ! t = 2, 3 at lambda = 2 are the line through lambda = 1, -1.
-    subroutine vacuum_nodes(lambda, blocks, status)
-      complex(wp), intent(in) :: lambda
-      type(block_row), allocatable, intent(out) :: blocks(:)
-      integer, intent(out) :: status
-      type(stationary_point) :: geometry
-      complex(wp) :: node_block(10,10,6)
-      integer :: i, j, max_jet
-
-      max_jet = 6
-      if (lambda == (-1._wp, 0._wp) .and. allocated(vacuum_one)) max_jet = 3
-      if (lambda == (2._wp, 0._wp) .and. allocated(vacuum_minus)) max_jet = 1
-      allocate(blocks(1))
-      allocate(blocks(1)%diagonal(600,n_s*n_mu))
-      blocks(1)%diagonal = 0._wp
-      status = NEUTRAL_OK
-      do j = 1, n_mu
-        do i = 2, n_s-1
-          call prepare_point_geometry(setup%grid%r(i), setup%grid%mu(j), setup%grid%potentials(:,:,i,j), geometry)
-          call qnm_node_block(geometry, setup%grid%s(i), setup%grid%r_e, setup%mass, lambda, setup%m_mode, &
-            node_block, status, max_jet=max_jet)
-          if (status /= NEUTRAL_OK) return
-          blocks(1)%diagonal(1:100*max_jet,i+(j-1)*n_s) = reshape(node_block(:,:,1:max_jet), [100*max_jet])
-        end do
-      end do
-      select case (max_jet)
-      case (3)
-        blocks(1)%diagonal(301:600,:) = vacuum_one(301:600,:)
-        vacuum_minus = blocks(1)%diagonal
-      case (1)
-        blocks(1)%diagonal(101:300,:) = 1.5_wp*vacuum_one(101:300,:)-0.5_wp*vacuum_minus(101:300,:)
-        blocks(1)%diagonal(301:600,:) = vacuum_one(301:600,:)
-        deallocate(vacuum_one, vacuum_minus)
-      case default
-        if (lambda == (1._wp, 0._wp)) vacuum_one = blocks(1)%diagonal
-      end select
-    end subroutine vacuum_nodes
 
     ! Poles and projectors at a node (probe lambda = 1 is admitted at every node); the pole count is uniform.
     subroutine node_poles(found)
@@ -1641,12 +1601,12 @@ contains
     complex(wp), allocatable :: sources(:,:)
     complex(wp), allocatable :: dsolution(:,:), du_jets(:,:,:,:,:), dy(:,:), doutputs(:,:), dsources(:,:)
     complex(wp), allocatable :: d2solution(:,:), d2u_jets(:,:,:,:,:), d2y(:,:), d2outputs(:,:), d2sources(:,:)
-    complex(wp), allocatable :: df_grid(:,:,:), d2f_grid(:,:,:), jet_columns(:,:), surface_dmatter(:,:,:,:,:,:)
+    complex(wp), allocatable :: df_grid(:,:,:), d2f_grid(:,:,:), surface_dmatter(:,:,:,:,:,:)
     real(wp), allocatable :: matrix(:,:), row_scale(:)
     complex(wp) :: f(3), chi, maps(3,33)
-    complex(wp) :: df(3), dmaps(3,33), dnode(600), transform(6,6)
+    complex(wp) :: df(3), dmaps(3,33)
     complex(wp) :: d2f(3), d2maps(3,33)
-    real(wp) :: residual, local_rcond, phase, centre_slope
+    real(wp) :: residual, local_rcond, phase
     integer :: n_s, n_mu, nt, n, np, i, j, k, t, jj, first, last, row, band, factorizations, map_first
     logical :: with_derivative, with_second, with_metric
     logical :: mixed_nodes(setup%grid%n_s,setup%grid%n_mu)
@@ -1746,14 +1706,9 @@ contains
         u_jets(:,:,:,:,jj) = field
       end do
       if (with_derivative) then
-        ! Subtract A' U in unscaled rows. The centre differentiates only the phase term and the outer row is constant.
-        call outgoing_phase(0._wp, setup%grid%r_e, setup%mass, lambda, transform, log_slope_dlambda=centre_slope)
-        do k = 1, 10
-          row = qnm_unknown_index(n_mu, setup%powers, k, 1, 1)
-          if (row > 0) dsolution(row,:) = -centre_slope*solutions(row,:)
-        end do
-        allocate(jet_columns(60,nt))
-        call subtract_metric_derivative(dsolution, u_jets, 1, 1._wp)
+        ! Subtract A' U in unscaled rows.
+        call subtract_metric_derivative(setup%grid, setup%powers, setup%vacuum_terms, setup%mass, lambda, u_jets, 1, &
+          1._wp, dsolution, closure_terms)
         call solve_block_system(blocks, setup%block_first, row_scale, dsolution, residual, status, factorizations, &
           skip_rcond=.true., sample_factor=factor, skip_residual=.true.)
         if (present(metric_factorizations)) metric_factorizations = metric_factorizations+factorizations
@@ -1766,13 +1721,11 @@ contains
         end do
       end if
       if (with_second) then
-        ! Unscaled second derivative RHS: b'' - 2 A' U' - A'' U. The centre row is affine in lambda.
-        do k = 1, 10
-          row = qnm_unknown_index(n_mu, setup%powers, k, 1, 1)
-          if (row > 0) d2solution(row,:) = -2._wp*centre_slope*dsolution(row,:)
-        end do
-        call subtract_metric_derivative(d2solution, du_jets, 1, 2._wp)
-        call subtract_metric_derivative(d2solution, u_jets, 2, 1._wp)
+        ! Unscaled second derivative RHS: b'' - 2 A' U' - A'' U.
+        call subtract_metric_derivative(setup%grid, setup%powers, setup%vacuum_terms, setup%mass, lambda, du_jets, 1, &
+          2._wp, d2solution, closure_terms)
+        call subtract_metric_derivative(setup%grid, setup%powers, setup%vacuum_terms, setup%mass, lambda, u_jets, 2, &
+          1._wp, d2solution, closure_terms)
         call solve_block_system(blocks, setup%block_first, row_scale, d2solution, residual, status, factorizations, &
           skip_rcond=.true., sample_factor=factor, skip_residual=.true.)
         if (present(metric_factorizations)) metric_factorizations = metric_factorizations+factorizations
@@ -1862,44 +1815,27 @@ contains
 
   contains
 
-    subroutine subtract_metric_derivative(rhs, jets, order, multiplier)
-      complex(wp), intent(inout) :: rhs(:,:)
-      complex(wp), intent(in) :: jets(:,:,:,:,:)
-      integer, intent(in) :: order
-      real(wp), intent(in) :: multiplier
-      integer :: i, j, k, t, node, row
+    ! The lambda derivatives of the matter poles and of the surface moments at node (i,j), for
+    ! subtract_metric_derivative.
+    subroutine closure_terms(i, j, order, dnode)
+      integer, intent(in) :: i, j, order
+      complex(wp), intent(inout) :: dnode(600)
+      integer :: k
 
-      do j = 1, n_mu
-        do i = 2, n_s-1
-          node = i+(j-1)*n_s
+      if (setup%fluid(i,j)) then
+        do k = 1, np
           if (order == 1) then
-            dnode = setup%vacuum_terms(1,1)%diagonal(:,node)+2._wp*lambda*setup%vacuum_terms(1,2)%diagonal(:,node)
+            dnode(1:300) = dnode(1:300)+df_grid(k,i,j)*reshape(setup%matter_terms(:,:,:,k+1,i,j), [300])
           else
-            dnode = 2._wp*setup%vacuum_terms(1,2)%diagonal(:,node)
+            dnode(1:300) = dnode(1:300)+d2f_grid(k,i,j)*reshape(setup%matter_terms(:,:,:,k+1,i,j), [300])
           end if
-          if (setup%fluid(i,j)) then
-            do k = 1, np
-              if (order == 1) then
-                dnode(1:300) = dnode(1:300)+df_grid(k,i,j)*reshape(setup%matter_terms(:,:,:,k+1,i,j), [300])
-              else
-                dnode(1:300) = dnode(1:300)+d2f_grid(k,i,j)*reshape(setup%matter_terms(:,:,:,k+1,i,j), [300])
-              end if
-            end do
-          end if
-          if (allocated(surface_dmatter)) then
-            if (i >= setup%surface_first(j) .and. i <= setup%surface_last(j)) dnode(1:500) = dnode(1:500)+ &
-              reshape(surface_dmatter(:,:,:,i-setup%surface_first(j)+1,j,order), [500])
-          end if
-          do t = 1, 6
-            do k = 1, 10
-              jet_columns((t-1)*10+k,:) = jets(t,i,j,k,:)
-            end do
-          end do
-          row = qnm_unknown_index(n_mu, setup%powers, 1, i, j)
-          rhs(row:row+9,:) = rhs(row:row+9,:)-multiplier*matmul(reshape(dnode, [10,60]), jet_columns)
         end do
-      end do
-    end subroutine subtract_metric_derivative
+      end if
+      if (allocated(surface_dmatter)) then
+        if (i >= setup%surface_first(j) .and. i <= setup%surface_last(j)) dnode(1:500) = dnode(1:500)+ &
+          reshape(surface_dmatter(:,:,:,i-setup%surface_first(j)+1,j,order), [500])
+      end if
+    end subroutine closure_terms
 
     ! Corrected surface rows of T1-T3 (records/qnm/il_surface_package_d1.md, revision) in the coefficient form: the
     ! row D_i[S - chi M J_u]/chi(s_i) with product points from their pole form, minus the own nodal row,

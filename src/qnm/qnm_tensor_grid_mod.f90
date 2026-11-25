@@ -12,8 +12,8 @@ module qnm_tensor_grid_mod
     outgoing_phase, outgoing_factor, outgoing_phase_argument, qnm_node_block, qnm_unknown_index, &
     qnm_field_unknown_index, qnm_radial_blocks, qnm_field_radial_blocks, &
     assemble_qnm_metric_band, assemble_qnm_field_band, block_row_scale, quadratic_block_terms, quadratic_block_value, &
-    HELICITY_SPIN, HELICITY_Z_INDICES, SIXTH_DIFFERENCE, jet_matmul, &
-    helicity_field_jets, metric_jets_from_units, classify_qnm_root
+    vacuum_node_terms, HELICITY_SPIN, HELICITY_Z_INDICES, SIXTH_DIFFERENCE, jet_matmul, &
+    helicity_field_jets, subtract_metric_derivative, metric_jets_from_units, classify_qnm_root
 
   ! Ten helicity coefficients of h_ab exp(lambda t+i m phi) in the flat cylindrical frame
   ! (records/qnm/fullgr_boundary_3.md:17-35): tt, tz, zz, C0, t+, t-, z+, z-, ++, --.
@@ -351,7 +351,7 @@ contains
     real(wp) :: angular_weights(grid%n_mu)
     real(wp) :: jet_map(6), same, delta
     integer :: n_s, n_mu, reach, n, k, kk, i, j, ii, jj, row, col, d, last_i, nb, b, fields, mix_row, ray
-    integer :: offset, low, high
+    integer :: offset, low, high, first_row, first_col
     logical :: reduced_outer, to_blocks, outside, finite, given, use_phase, use_mixed, rows_only
 
     status = NEUTRAL_BAD_INPUT
@@ -496,13 +496,17 @@ contains
           if (present(matter_block)) block = block+matter_block(:,:,:,i,j)
         end if
         status = NEUTRAL_BAD_INPUT
+        ! Off the centre the fields of a node are contiguous (qnm_field_unknown_index): one index per node.
+        first_row = qnm_field_unknown_index(n_mu, powers, 1, i, j)-1
         do jj = 1, n_mu
           same = merge(1._wp, 0._wp, jj == j)
           do ii = max(1, i-reach), min(n_s, i+reach)
             if (.not. use_mixed .and. ii /= i .and. jj /= j) cycle
             delta = merge(1._wp, 0._wp, ii == i)
+            first_col = qnm_field_unknown_index(n_mu, powers, 1, ii, jj)-1
             do k = 1, fields
-              col = qnm_field_unknown_index(n_mu, powers, k, ii, jj)
+              col = first_col+k
+              if (ii == 1) col = qnm_field_unknown_index(n_mu, powers, k, ii, jj)
               if (col == 0) cycle
               jet_map(1:4) = [delta*same, grid%Dr(i,ii)*same, delta*Dt(j,jj,k), grid%Drr(i,ii)*same]
               jet_map(5) = 0._wp
@@ -510,7 +514,7 @@ contains
               jet_map(6) = delta*Dtt(j,jj,k)
               if (all(jet_map == 0._wp)) cycle
               do kk = 1, fields
-                row = qnm_field_unknown_index(n_mu, powers, kk, i, j)
+                row = first_row+kk
                 if (use_mixed) then
                   call add_entry(row, col, sum(block(kk,k,:)*jet_map))
                 else
@@ -527,7 +531,7 @@ contains
               end if
               if (mean_entry == (0._wp, 0._wp)) cycle
               do ray = 1, n_mu
-                row = qnm_field_unknown_index(n_mu, powers, mix_row, i, ray)
+                row = first_row+fields*(ray-j)+mix_row
                 call add_entry(row, col, mean_entry)
               end do
             end do
@@ -674,6 +678,60 @@ contains
     end do
   end subroutine quadratic_block_value
 
+  ! Vacuum node blocks A0 + lambda A1 + lambda^2 A2 of qnm_node_block at the nodes i = 2..n_s-1 of the assembly
+  ! (quadratic_block_terms on the node blocks packed as one block row): column i+(j-1) n_s, rows 1:100, 101:300,
+  ! 301:600 the unit jets t = 1, 2..3, 4..6. After lambda = 1 the samples at lambda = -1 and 2 evaluate t <= 3 and
+  ! t = 1 only: t = 4..6 repeat lambda = 1 and t = 2, 3 at lambda = 2 are the line through lambda = 1, -1.
+  subroutine vacuum_node_terms(grid, mass, m_mode, terms, gap, status)
+    type(qnm_grid), intent(in) :: grid
+    real(wp), intent(in) :: mass
+    integer, intent(in) :: m_mode
+    type(block_row), allocatable, intent(out) :: terms(:,:)
+    real(wp), intent(out) :: gap
+    integer, intent(out) :: status
+    complex(wp), allocatable :: vacuum_one(:,:), vacuum_minus(:,:)
+
+    call quadratic_block_terms(vacuum_nodes, terms, gap, status)
+
+  contains
+
+    subroutine vacuum_nodes(lambda, blocks, status)
+      complex(wp), intent(in) :: lambda
+      type(block_row), allocatable, intent(out) :: blocks(:)
+      integer, intent(out) :: status
+      type(stationary_point) :: geometry
+      complex(wp) :: node_block(10,10,6)
+      integer :: i, j, max_jet
+
+      max_jet = 6
+      if (lambda == (-1._wp, 0._wp) .and. allocated(vacuum_one)) max_jet = 3
+      if (lambda == (2._wp, 0._wp) .and. allocated(vacuum_minus)) max_jet = 1
+      allocate(blocks(1))
+      allocate(blocks(1)%diagonal(600,grid%n_s*grid%n_mu))
+      blocks(1)%diagonal = 0._wp
+      status = NEUTRAL_OK
+      do j = 1, grid%n_mu
+        do i = 2, grid%n_s-1
+          call prepare_point_geometry(grid%r(i), grid%mu(j), grid%potentials(:,:,i,j), geometry)
+          call qnm_node_block(geometry, grid%s(i), grid%r_e, mass, lambda, m_mode, node_block, status, max_jet=max_jet)
+          if (status /= NEUTRAL_OK) return
+          blocks(1)%diagonal(1:100*max_jet,i+(j-1)*grid%n_s) = reshape(node_block(:,:,1:max_jet), [100*max_jet])
+        end do
+      end do
+      select case (max_jet)
+      case (3)
+        blocks(1)%diagonal(301:600,:) = vacuum_one(301:600,:)
+        vacuum_minus = blocks(1)%diagonal
+      case (1)
+        blocks(1)%diagonal(101:300,:) = 1.5_wp*vacuum_one(101:300,:)-0.5_wp*vacuum_minus(101:300,:)
+        blocks(1)%diagonal(301:600,:) = vacuum_one(301:600,:)
+        deallocate(vacuum_one, vacuum_minus)
+      case default
+        if (lambda == (1._wp, 0._wp)) vacuum_one = blocks(1)%diagonal
+      end select
+    end subroutine vacuum_nodes
+  end subroutine vacuum_node_terms
+
   ! Product rule of jets (value, d_r, d_theta, d_rr, d_rtheta, d_thetatheta) for matrix products.
   pure function jet_matmul(a, b) result(c)
     complex(wp), intent(in) :: a(6,4,4), b(6,4,4)
@@ -721,6 +779,60 @@ contains
       jets(:,:,:,k) = cmplx(re_jets, im_jets, wp)
     end do
   end subroutine helicity_field_jets
+
+  ! rhs <- rhs - multiplier A^(order) x, order 1 or 2, for the operator assemble_qnm_field_band writes from node
+  ! blocks: interior rows from the lambda derivative of the node blocks, the vacuum part of vacuum_terms
+  ! (vacuum_node_terms) plus what closure_terms(i, j, order, dnode) adds, times the jets of x
+  ! (jets(:,:,:,:,column), helicity_field_jets); centre rows from the slope of the outgoing phase, which is constant
+  ! in lambda; the outer rows do not depend on lambda. Rows are unscaled.
+  subroutine subtract_metric_derivative(grid, powers, vacuum_terms, mass, lambda, jets, order, multiplier, rhs, &
+      closure_terms)
+    type(qnm_grid), intent(in) :: grid
+    integer, intent(in) :: powers(2,10), order
+    type(block_row), intent(in) :: vacuum_terms(:,0:)
+    real(wp), intent(in) :: mass, multiplier
+    complex(wp), intent(in) :: lambda, jets(:,:,:,:,:)
+    complex(wp), intent(inout) :: rhs(:,:)
+    interface
+      subroutine closure_terms(i, j, order, dnode)
+        import :: wp
+        integer, intent(in) :: i, j, order
+        complex(wp), intent(inout) :: dnode(600)
+      end subroutine closure_terms
+    end interface
+    complex(wp), allocatable :: jet_columns(:,:)
+    complex(wp) :: dnode(600), transform(6,6)
+    real(wp) :: centre_slope
+    integer :: n_s, n_mu, i, j, k, t, node, row
+
+    n_s = grid%n_s; n_mu = grid%n_mu
+    if (order == 1) then
+      call outgoing_phase(0._wp, grid%r_e, mass, lambda, transform, log_slope_dlambda=centre_slope)
+      do k = 1, 10
+        row = qnm_unknown_index(n_mu, powers, k, 1, 1)
+        if (row > 0) rhs(row,:) = rhs(row,:)-multiplier*centre_slope*jets(1,1,1,k,:)
+      end do
+    end if
+    allocate(jet_columns(60,size(rhs,2)))
+    do j = 1, n_mu
+      do i = 2, n_s-1
+        node = i+(j-1)*n_s
+        if (order == 1) then
+          dnode = vacuum_terms(1,1)%diagonal(:,node)+2._wp*lambda*vacuum_terms(1,2)%diagonal(:,node)
+        else
+          dnode = 2._wp*vacuum_terms(1,2)%diagonal(:,node)
+        end if
+        call closure_terms(i, j, order, dnode)
+        do t = 1, 6
+          do k = 1, 10
+            jet_columns((t-1)*10+k,:) = jets(t,i,j,k,:)
+          end do
+        end do
+        row = qnm_unknown_index(n_mu, powers, 1, i, j)
+        rhs(row:row+9,:) = rhs(row:row+9,:)-multiplier*matmul(reshape(dnode, [10,60]), jet_columns)
+      end do
+    end do
+  end subroutine subtract_metric_derivative
 
   ! Metric jets (jets of C over chi) at a point from the jets of the ten u_k and the unit jets of qnm_node_block.
   pure function metric_jets_from_units(unit_jets, u_jets) result(jets)
