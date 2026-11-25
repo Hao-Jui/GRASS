@@ -1,7 +1,8 @@
 program test_interp
   use precision_mod, only: wp
   use test_utils
-  use toolkit_mod, only: interp, radial_interp_stencil, prepare_radial_stencil, complex_radial_value
+  use toolkit_mod, only: interp, interp_dual, interp_pt_dual, radial_interp_stencil, prepare_radial_stencil, complex_radial_value
+  use ad_mod, only: dual, dual_var
   implicit none
 
   integer, parameter :: N = 400
@@ -13,6 +14,7 @@ program test_interp
   real(wp) :: nodes(n_polynomial)
   complex(wp) :: samples(2,n_polynomial), interpolated
   type(radial_interp_stencil) :: stencil
+  type(dual) :: slope, nearby
 
   ! -----------------------------------------------------------------
   ! Test 1: TOV-like samples. The first two cells are equal, later cells
@@ -57,6 +59,21 @@ program test_interp
     call interp(xp, yp, N, xb, yb)
     call assert_near("uniform grid from zero " // char(48+i), sin(5.0_wp * xb), yb, tol_uniform)
   end do
+
+  ! -----------------------------------------------------------------
+  ! Test 4: derivative of the interpolant exactly on a node (uniform grid of test 3).
+  ! -----------------------------------------------------------------
+  call interp_dual(xp, yp, N, dual_var(xp(200)), slope)
+  call assert_near("dual value on a node", yp(200), slope%val, 0._wp)
+  call assert_near("dual slope on a node", 5.0_wp*cos(5.0_wp*xp(200)), slope%der, tol_uniform)
+  call interp_dual(xp, yp, N, dual_var(xp(200)+1.0e-9_wp), nearby)
+  call assert_near("dual slope beside a node", 5.0_wp*cos(5.0_wp*(xp(200)+1.0e-9_wp)), nearby%der, tol_uniform)
+  call interp(xp, yp, N, 0.373_wp, yb)
+  call interp_dual(xp, yp, N, dual_var(0.373_wp), nearby)
+  call assert_near("dual value equals interp off the nodes", yb, nearby%val, tol_polynomial)
+  call assert_near("dual slope off the nodes", 5.0_wp*cos(5.0_wp*0.373_wp), nearby%der, tol_uniform)
+  call interp_pt_dual(xp, yp, N, dual_var(xp(200)), slope)
+  call assert_near("point dual slope on a node", 5.0_wp*cos(5.0_wp*xp(200)), slope%der, tol_uniform)
 
   nodes = [(real(i-1,wp)/32._wp, i = 1, n_polynomial)]
   samples(1,:) = 0._wp

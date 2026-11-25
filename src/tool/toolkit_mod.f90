@@ -146,21 +146,15 @@ contains
   end subroutine interp_linear_segment
 
   pure subroutine interp_linear_segment_dual(xp, yp, i_left, i_right, xb, yb)
-    use ad_mod, only: dual, dual_const, operator(+), operator(-), operator(*), operator(/)
+    use ad_mod, only: dual
     integer, intent(in) :: i_left, i_right
     real(wp), intent(in) :: xp(:), yp(:)
     type(dual), intent(in) :: xb
     type(dual), intent(out) :: yb
-    if (i_left >= i_right .or. same_abscissa(xp(i_left), xp(i_right))) then
-      yb = dual_const(yp(i_left))
-    elseif (same_abscissa(xb%val, xp(i_left))) then
-      yb = dual_const(yp(i_left))
-    elseif (same_abscissa(xb%val, xp(i_right))) then
-      yb = dual_const(yp(i_right))
-    else
-      yb = dual_const(yp(i_left)) + (xb - dual_const(xp(i_left))) &
-         * dual_const((yp(i_right) - yp(i_left)) / (xp(i_right) - xp(i_left)))
-    end if
+    call interp_linear_segment(xp, yp, i_left, i_right, xb%val, yb%val)
+    yb%der = 0.0_wp
+    if (i_left < i_right .and. .not. same_abscissa(xp(i_left), xp(i_right))) &
+      yb%der = xb%der * (yp(i_right) - yp(i_left)) / (xp(i_right) - xp(i_left))
   end subroutine interp_linear_segment_dual
 
   integer function nearest_transition_point(n_nearest_pt) result(pt)
@@ -382,29 +376,36 @@ contains
     end do
   end subroutine interp_stencil
 
+  ! Value and slope of the interp polynomial, written about the stencil node k nearest to xb:
+  !   p = y_k + d_k q/E,  q = sum_{i/=k} w_i (y_i-y_k)/d_i,  E = w_k + d_k sum_{i/=k} w_i/d_i,  d_i = xb - x_i.
+  ! No quotient vanishes at a node, so the slope is the analytic derivative of this form on and beside nodes.
   pure subroutine interp_dual(xp, yp, np, xb, yb)
-    use ad_mod, only: dual, dual_const, operator(+), operator(-), operator(*), operator(/)
+    use ad_mod, only: dual
     integer, intent(in)     :: np
     real(wp), intent(in)     :: xp(np), yp(np)
     type(dual), intent(in)  :: xb
     type(dual), intent(out) :: yb
-    integer    :: n_nearest_pt, ir, ii
-    type(dual) :: dx, wi, num, den
+    integer  :: n_nearest_pt, ir, ii, k
+    real(wp) :: dk, di, term, q, dq, sum1, sum2, e, de
 
     n_nearest_pt = minloc(abs(xb%val - xp), 1)
     ir = min(np - n_order, max(1 + n_order, n_nearest_pt - 1))
-    num = dual_const(0.0_wp)
-    den = dual_const(0.0_wp)
+    k = minloc(abs(xb%val - xp(ir-n_order:ir+n_order)), 1) - n_order - 1
+    dk = xb%val - xp(ir + k)
+    q = 0.0_wp; dq = 0.0_wp; sum1 = 0.0_wp; sum2 = 0.0_wp
     do ii = -n_order, n_order
-      dx = xb - dual_const(xp(ir + ii))
-      if (abs(dx%val) < epsilon(dx%val)) then
-        yb = dual_const(yp(ir + ii)); return
-      end if
-      wi  = dual_const(bary_w(ii)) / dx
-      num = num + wi * dual_const(yp(ir + ii))
-      den = den + wi
+      if (ii == k) cycle
+      di = xb%val - xp(ir + ii)
+      term = bary_w(ii) / di
+      q = q + term * (yp(ir + ii) - yp(ir + k))
+      dq = dq - term * (yp(ir + ii) - yp(ir + k)) / di
+      sum1 = sum1 + term
+      sum2 = sum2 + term / di
     end do
-    yb = num / den
+    e = bary_w(k) + dk * sum1
+    de = sum1 - dk * sum2
+    yb%val = yp(ir + k) + dk * q / e
+    yb%der = xb%der * (q / e + dk * (dq * e - q * de) / e**2)
   end subroutine interp_dual
 
   subroutine interp_pt(xp, yp, np, xb, yb)
@@ -427,7 +428,7 @@ contains
   end subroutine interp_pt
 
   subroutine interp_pt_dual(xp, yp, np, xb, yb)
-    use ad_mod, only: dual, dual_const, operator(+), operator(-), operator(*), operator(/)
+    use ad_mod, only: dual, dual_const
     integer, intent(in)    :: np
     real(wp), intent(in)   :: xp(np), yp(np)
     type(dual), intent(in) :: xb
@@ -435,10 +436,6 @@ contains
     integer :: n_nearest_pt, action, il, ir
 
     n_nearest_pt = minloc(abs(xb%val - xp), 1)
-    if (same_abscissa(xb%val, xp(n_nearest_pt))) then
-      yb = dual_const(yp(n_nearest_pt)); return
-    end if
-
     call pt_interp_action(xp, np, xb%val, n_nearest_pt, action, il, ir)
     select case (action)
     case (1); call interp_linear_segment_dual(xp, yp, il, ir, xb, yb)
