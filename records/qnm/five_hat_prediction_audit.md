@@ -18,7 +18,7 @@ after P0 (`surface_rows_design.md:65–68,168–169`). [D] Its rounded predictio
 | Injected from 1601 | +1.762503558e−6 | +1.763887215e−6 | +1.383657e−9 |
 | Formed on 801 (P0) | −6.300870881e−7 | −6.287068325e−7 | +1.380256e−9 |
 
-The injected/nine baseline is `coarse_jets_evidence.tar.zst::logs/G0-check.txt:1` on `18fd6fd`.
+The injected/nine baseline is `coarse_jets_evidence.tar.zst::logs/G0-check.txt:1` on `1d95f88`.
 One new root supplied injected/five (`build-test/five_hat/audit/injected-five.log:55–63`, zero radial nodes,
 reduced residual 7.91e−16). The receiver pair is `build-test/five_hat/logs/G2a.tsv:2`.
 [D] Changing jets changes the kernel shift by −3.40e−12 (−0.246%). Jet dependence cannot account for the miss here.
@@ -57,7 +57,7 @@ bash -x build-test/five_hat/audit/measure.sh > build-test/five_hat/audit/injecte
 ```
 
 HEAD `50c10922bbf8b4c012af0ad602485c3e9fd98012`. The scratch build applied the working five-hat diff to the
-`18fd6fd` grid module, checked the injected jet routine and five-hat source against their originals with `cmp`,
+`1d95f88` grid module, checked the injected jet routine and five-hat source against their originals with `cmp`,
 and linked that object ahead of the existing five-hat library. Donor, sidecar and EOS hashes matched. The solve
 exited 0 in 23.0 s, peak RSS 1.68 GiB. **Not checked** — a term-isolated pole shift, post-P0 TOV at 401/801, or a
 continuum order. The existing symbolic certificate has a recorded PASS (`surface_rows_design.md:278`).

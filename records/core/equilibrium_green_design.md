@@ -1,6 +1,6 @@
 # Does GRASS exploit its Green-function representation? Order ledger and one uniform scheme
 
-2026-11-25. Design study, no production change. Worktree `GRASS.wt/green_design`, detached at dev `37d0108`.
+2026-11-25. Design study, no production change. Worktree `GRASS.wt/green_design`, detached at dev `f383bdf`.
 Brief `~/.celephais/briefs/brief_equilibrium_green_design_fable_20261125.md`. Labels: [D] derived, [M] measured,
 [C] conjectured. "Model" = the disposable 1-D replica described under Falsifiers, not GRASS itself.
 
@@ -18,7 +18,7 @@ reconstruction: "one reconstruction per cell, exact kernel, EOS applied to the i
 order in the model for q = 1 to 3, aligned or cut surface, with or without a crust, with the same error (7e-5 at
 33 nodes, 1.4e-5 at 49, 9e-7 at 97, 1e-9 at 513). Not determined: rotating rows and the metric-gradient terms.
 
-## Order ledger (from code at 37d0108)
+## Order ledger (from code at f383bdf)
 
 | Item | Where | Smooth data | At the surface | Belongs to |
 |---|---|---|---|---|

@@ -2,7 +2,7 @@
 
 2026-11-25 · **One star, real error** by the registered gamma criterion. The density fit leaves a maximum relative gamma residual of $4.18136\times10^{-6}$ at $s/s_*=0.820$.
 
-GRASS donor 1601 × 41, Legendre collocation, `LMAX=10`, `s_pwr=1`, `SMAX=0.999999999`. The archived $10^{-12}$ radius-update run took 9 iterations and ended at `dif=1.1254805562155217e-14`. Receiver 401 nodes, redistributed layout 2, eight fixed rays, 45 trials. Source `e6ddfec`, previous records at `f762640`. [Donor log](../../build-test/fluid_inputs/logs/gamma/tol12/donor.log) · [Baseline checksums](../../build-test/fluid_inputs/logs/consistency/baseline.sha256)
+GRASS donor 1601 × 41, Legendre collocation, `LMAX=10`, `s_pwr=1`, `SMAX=0.999999999`. The archived $10^{-12}$ radius-update run took 9 iterations and ended at `dif=1.1254805562155217e-14`. Receiver 401 nodes, redistributed layout 2, eight fixed rays, 45 trials. Source `42a6f2a`, previous records at `488a402`. [Donor log](../../build-test/fluid_inputs/logs/gamma/tol12/donor.log) · [Baseline checksums](../../build-test/fluid_inputs/logs/consistency/baseline.sha256)
 
 ## C1 · EOS, units, centre, surface
 

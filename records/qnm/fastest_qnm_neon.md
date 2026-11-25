@@ -1,6 +1,6 @@
 # Fastest Possible QNM Algorithm from First Principles (Neon)
 
-Worktree: `~/ptmp/GRASS.wt/neon_fastest` at `e6ddfec` (2026-11-25, single thread, Apple M4 Max, `gfortran 15.2.0`, Accelerate).
+Worktree: `~/ptmp/GRASS.wt/neon_fastest` at `42a6f2a` (2026-11-25, single thread, Apple M4 Max, `gfortran 15.2.0`, Accelerate).
 Symbolic proofs (all PASS via `wolfram_run.sh -m 4`): `wolfram/neon_lichnerowicz_structure.wls`, `wolfram/neon_pg_mor_error.wls`, `wolfram/neon_stencil_ratio.wls`.
 Disposable Fortran falsifiers (real GRASS `MPA1`, $e_c = 10^{15}\text{ g/cm}^3$, `VECLIB_MAXIMUM_THREADS=1`): `build-test/neon_fastest/falsifier_{f1_f3,f2,f2_il,f4}.f90`.
 

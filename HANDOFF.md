@@ -6,15 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
-## 2026-11-25 LANDED: equilibrium stop tests field updates in every solve (dev 6df7eec, owner: "land")
+## 2026-11-25 Unpushed dev history rewritten: twelve HANDOFF.md blobs over 1 MB removed (owner request)
+
+- `git filter-repo --strip-blobs-bigger-than 1000000` on the unpushed span, done in a throwaway clone; tip tree identical (12c98734), origin/dev unchanged and still an ancestor; 839 -> 833 commits. Blob scan of origin/dev..dev: 0.
+- 26 commit ids changed (everything from the node-product landing notes on 2026-11-25 onward); citations in `HANDOFF.md`, records and memory were remapped. Six HANDOFF-only commits became empty and are gone: old ids be9f60d, 5bba02f, 029632c, 6af02d6, 50c1092, ab8365b (four citations of them remain as dead ids). In the rewritten commits HANDOFF.md stays at its last sub-1 MB version until the archive split.
+- Rollback: old tip a0908a1 is kept at `refs/backup/dev-before-blob-rewrite` (`git update-ref refs/heads/dev refs/backup/dev-before-blob-rewrite`). Delete that ref once satisfied; it is not a branch and is not pushed by default.
+- Worktrees `green_pass` (d0ad26a) and `neon_fastest` (a0908a1) sit detached on pre-rewrite ids; scratch only, nothing to merge.
+- Note: `1M` in filter-repo is 1,048,576 bytes; use the byte count for the 1,000,000 rule.
+
+## 2026-11-25 LANDED: equilibrium stop tests field updates in every solve (dev 9454451, owner: "land")
 
 - `rotation_solver_mod.f90` stop: `dif` = max relative change of r_e, rho, gama, ww (and sphi when active) for every solve; the `neutral_active .or. omega_was_missing` gate and `omega_was_missing` are gone. Relaxation controller still sees the radius change alone.
 - Cost: suite iterations 7672 -> 8513 (+11 %); cold sphere 15 -> 20, axis 0.8 20 -> 27, axis 0.6 24 -> 35. Regrid warm start 2 -> 6 iterations (gama gap to cold 1.38e-6 -> 7.5e-8), so regridded donors are no longer left at two iterations; resolution controls should still state their iteration count.
 - Values moved: M 1e-5 to 2e-5, J 3e-5, GH M4/M^5 1.2e-4 / 2.3e-4, one rotating l=4 mode Im 3.2e-4. References regenerated whole: `test_gr_uniform.ref`, `test_gr_uryu.ref`, `test_nonradial_block_rotating.ref` (48 lines).
-- Scope limit: full suite was run before the re-pin (75/78 = those three); after it only the three were rerun (pass). Every stored result made with the old stop carries the 1e-5 under-convergence, including today's MPA1 spin sequence (707ef71) and the earlier background ladders.
-- Earlier entry "NOT landed (102a43b)" below is superseded by this one. Worktree `GRASS.wt/eq_stop` removed.
+- Scope limit: full suite was run before the re-pin (75/78 = those three); after it only the three were rerun (pass). Every stored result made with the old stop carries the 1e-5 under-convergence, including today's MPA1 spin sequence (c0bf4c8) and the earlier background ladders.
+- Earlier entry "NOT landed (1a3144d)" below is superseded by this one. Worktree `GRASS.wt/eq_stop` removed.
 
-## 2026-11-25 Equilibrium Green rule: second order is the quadrature, not the formulation (design study, dev 3306af6)
+## 2026-11-25 Equilibrium Green rule: second order is the quadrature, not the formulation (design study, dev e0bbd07)
 
 - Fable design study, 1-D model of the `green_rho` loop with real `d01gaf` weights; NOTHING run inside GRASS. Record `records/core/equilibrium_green_design.md`, script `wolfram/green_kink_coefficient.wls`, model + logs `records/core/equilibrium_green_design_evidence.tar.zst`.
 - Cause of order 2: nodal weights give the evaluation node wholly to the outer sum (`spin_integration_mod.f90:327-355, 368-395`); the kernel slope jump at r' = r is missed, error (dr^2/12) x source there. Wolfram confirms for rho, psi, gama, omega (symbolic); model ratio 0.9994-1.0002. Centre nodes 2-4 carry 1.97/0.07/1.31 x that; surface nodal rule order q+1.
@@ -23,7 +31,7 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 - Falsifiers that failed in the model: subtracting the split term alone is NOT fourth order (2.00 with centre nodes); wrong-variant residual 3.4-14.8x native against a bar of 10.
 - Scope: model only; rotating stars, l > 0 in code, timing, C^1 knots unverified. Proposed first step (NOT funded): one frozen pass on the mapped TOV state, MPA1_SR + crust table at 101/201/401, bars defect <= 1/100 native at 401, order >= 3.5, Hamiltonian <= 2x native.
 
-## 2026-11-25 Equilibrium stop: field test for every solve NOT landed (dev 102a43b)
+## 2026-11-25 Equilibrium stop: field test for every solve NOT landed (dev 1a3144d)
 
 - Candidate: gated field test (`rotation_solver_mod.f90:127-135`) made unconditional. Rule (suite iterations +<= 5 %, cold solve +<= 3) missed: suite 7672 -> 8513 (+10.96 %); cold sphere 15 -> 20, axis 0.8 20 -> 27, axis 0.6 24 -> 35.
 - What it shows about today's stop (radius only, 1e-7): cold solves stop 1e-5 to 2e-5 short in M and 3e-5 in J; GH M4/M^5 pins move 1.2e-4, 2.3e-4; regrid warm start 2 -> 6 iterations, gama gap to cold 1.38e-6 -> 7.5e-8.
@@ -32,10 +40,10 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 
 ## 2026-11-25: MPA1_SR spin sequence rerun on current solver; paper figure regenerated (uncommitted with the entries below)
 
-- dev 707ef71: `records/qnm/qnm_f_spin_mpa1.tsv` (73 rows; F 28, H1 27, H2 10, H3 8) + evidence (491 entries, md5 48e4d8cce5759f5cc320418ffbad81f6). Tree f762640 = receiver jets + five hats; 1601 -> 801 (background refinement 2), 28 donors byte-identical to the archive.
+- dev c0bf4c8: `records/qnm/qnm_f_spin_mpa1.tsv` (73 rows; F 28, H1 27, H2 10, H3 8) + evidence (491 entries, md5 48e4d8cce5759f5cc320418ffbad81f6). Tree 488a402 = receiver jets + five hats; 1601 -> 801 (background refinement 2), 28 donors byte-identical to the archive.
 - Im(F) mHz at chi 0 / 0.025 / 0.05 / 0.10 / 0.15 / 0.20: -0.817 / -0.907 / -0.972 / -0.695 / +0.273 / +2.878 (previous table +2.29 / +1.49 / -0.45 / -0.72 / +0.25 / +2.75). Above chi 0.25 changes <= 1 %. The sphere offset (-0.82 mHz) is the equilibrium truncation error at refinement 2; a finer relaxed background removes it on the sphere (entry below), not yet applied to the sequence.
 - F at chi 0.500: old seed lands on an l = 4 pole 4.3 Hz away (0.14 %); recovered with a seed interpolated in Omega_e^2 from the new 0.450 / 0.550 poles (overlap 0.9985, nodeless, l = 0). A crossing there is not resolved.
-- Manuscript (uncommitted there): `matlab/Dat/quasiradial_f_spin_mpa1.tsv` replaced, `plots/quasiradial_f_spin_mpa1.pdf` rendered by MATLAB (script unchanged; F 28 points, H1 27). Stale still: `quasiradial_roots_spin_mpa1.pdf` and its data (all-roots survey, pre-9225fa6).
+- Manuscript (uncommitted there): `matlab/Dat/quasiradial_f_spin_mpa1.tsv` replaced, `plots/quasiradial_f_spin_mpa1.pdf` rendered by MATLAB (script unchanged; F 28 points, H1 27). Stale still: `quasiradial_roots_spin_mpa1.pdf` and its data (all-roots survey, pre-1a753ab).
 - Worktree `GRASS.wt/spin_mpa1` pruned.
 
 ## 2026-11-25: equilibrium part of the sphere Im is second order in the BACKGROUND grid; finer relaxed background removes it (uncommitted with the entries below)
@@ -83,7 +91,7 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 
 ## 2026-11-25: Im of the m = 0 pole split by equilibrium input (uncommitted with the entries below)
 
-- Record `records/qnm/m0_fluid_inputs.md` + `.tsv` (e6ddfec + scratch; worktree `GRASS.wt/fluid_inputs` kept, logs not yet archived).
+- Record `records/qnm/m0_fluid_inputs.md` + `.tsv` (42a6f2a + scratch; worktree `GRASS.wt/fluid_inputs` kept, logs not yet archived).
 - [M] GRASS -> TOV one class at a time (F + readout + metric load, Im in 1e-6 code): metric potentials inside F/B/C +12.03; EOS response c_s^2 -13.41; thermodynamics +2.49 (its first-integral constant vs local-potential parts +112 / -110); surface -2.00; r_e -0.005; M 0. Net +0.6556. Additive to 0.01 %.
 - Label by the pre-registered rule: cancelling pair (metric, c_s^2). Each is ~20x the net: the pole Im is set by the mutual consistency of the background inputs, not by one field.
 - [M] Input errors GRASS vs TOV: gamma max 4.83e-6 at s/s* = 0.82 and NOT falling with the donor (1601 -> 3201: 4.83e-6 -> 4.87e-6, RMS 3.6e-6 -> 4.5e-6); rho, alpha RMS orders -1.4, -1.0 (growing); M 1.66e-6, r_e 8.5e-8. c_s^2 max 1.6e-5 at s/s* = 0.984 growing to 6.1e-4 at 0.9975 with the 3201 donor.
@@ -93,7 +101,7 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 ## 2026-11-25: fluid-inputs split dispatched (uncommitted with the entries below)
 
 - Owner ruling: "What truly matters is the magnitude of the spurious Im relative to the physical Im, not relative to Re." MPA1 sequence at 801: Im(F) -0.82 (sphere, exact 0), -0.91, -0.97, -0.70, +0.27, +2.88 mHz at chi 0..0.2: error equals signal below chi ~ 0.15. My "1e-7 of frequency, do not fund" recommendation withdrawn.
-- Lane sol xhigh, worktree `GRASS.wt/fluid_inputs` at e6ddfec, brief `brief_m0_fluid_inputs_sol_20261125.md`: split the fluid (+2.477e-6) and readout (-1.475e-6) pieces of the GRASS -> TOV shift by background input class (thermodynamic profiles, EOS coefficients, surface geometry/moments, metric potentials inside F/B/C, scalars), one-at-a-time hybrids, plus the size of each input's GRASS - TOV difference. Conditional 3201 donor control for a dominant class.
+- Lane sol xhigh, worktree `GRASS.wt/fluid_inputs` at 42a6f2a, brief `brief_m0_fluid_inputs_sol_20261125.md`: split the fluid (+2.477e-6) and readout (-1.475e-6) pieces of the GRASS -> TOV shift by background input class (thermodynamic profiles, EOS coefficients, surface geometry/moments, metric potentials inside F/B/C, scalars), one-at-a-time hybrids, plus the size of each input's GRASS - TOV difference. Conditional 3201 donor control for a dominant class.
 
 ## 2026-11-25: equilibrium locator: no dominant region (uncommitted with the entry below)
 
@@ -102,7 +110,7 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 - Im pieces (1e-6): direct fluid +2.477, readout -1.475, wet-bulk metric rows -0.401, product-support rows +0.514, exterior -0.460, centre -5e-6. Largest share 378 %, cancelling: by the pre-registered rule no dominant region; mass/radius control not triggered.
 - Meaning: the equilibrium error enters mostly through the fluid operator and readout (background fluid/first-integral quantities), with metric-row regions each comparable to the total. No local fix indicated; production decision open. Scope: one star, one grid, fixed central density.
 
-## 2026-11-25: LANDED five-hat surface kernel (3feacd0)
+## 2026-11-25: LANDED five-hat surface kernel (8105874)
 
 - Owner: "land five hats" (same precision, less arithmetic). `product_kernel` deleted; kernel is the literal (1/90, -23/180, 37/30, -23/180, 1/90), `SURFACE_KERNEL_HALF_WIDTH = 2` (`perturbation_grid_mod.f90`). src +26/-45.
 - Sphere MPA1_SR Im 801 -6.300871e-7 -> -6.287069e-7, 401 +7.690987e-7 -> +7.521140e-7; literal vs solved weights 6.2e-14 on the pole. Worst k2/damping error ratio 0.9976.
@@ -146,7 +154,7 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 - Prediction (`records/qnm/surface_rows_design.md` P1): sphere Im at 801 -0.63e-6 -> about -0.44e-6. Landing rule pre-registered: |Im| at 801 and 401 <= 1.1x dev, k2 / IL damping errors <= 1.5x dev; else code removed.
 - Status: acceptance turn running; nothing landed.
 
-## 2026-11-25 — LANDED: background jets on the perturbation stencil at every refinement (9225fa6); refined accuracy up 7-60x
+## 2026-11-25 — LANDED: background jets on the perturbation stencil at every refinement (1a753ab); refined accuracy up 7-60x
 
 - Squash of sol lane `coarse_jets` (9761317); worktree deleted after verifying the log archive
   (`records/qnm/coarse_jets_evidence.tar.zst`, 99 entries, 44,915 B). `prepare_stationary_grid`: injection branch
@@ -169,7 +177,7 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 
 ## 2026-11-25 — DISPATCHED: background jets on the perturbation stencil at every refinement (sol high)
 
-- Owner "go". Worktree `GRASS.wt/coarse_jets` (base 18fd6fd), brief
+- Owner "go". Worktree `GRASS.wt/coarse_jets` (base 1d95f88), brief
   `~/.celephais/briefs/brief_coarse_jets_sol_20261125.md`. One site: `prepare_stationary_grid`
   (`perturbation_grid_mod.f90:~757-771`), the injection branch deleted. Decisive gate: MPA1_SR sphere at 801 must
   give Im = -0.630087e-6 (the Astra control) to 2e-9; refinement 1 byte-equal; no-loss at refinement > 1 (k2,
@@ -203,7 +211,7 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 ## 2026-11-25 — DISPATCHED: Fable design study of the metric surface rows (research only)
 
 - Owner "fund a design study". Brief `~/.celephais/briefs/brief_surface_rows_design_fable_20261125.md`; read-only
-  on dev b0be8e6. Question: a surface-row discretisation in which the second-derivative load and the hat-moment
+  on dev a3b00d7. Question: a surface-row discretisation in which the second-derivative load and the hat-moment
   stress load are the same kind of functional, so their cancellation is structural, continuous in the cut
   fraction, one body for all six callers. Candidates named: weak rows on the surface support, analytic subtraction
   of the singular part, jump-corrected differences, first-order form. Required: regularity of each metric
@@ -245,7 +253,7 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 - Not established: absolute error on rotating members (no rotating reference); a remedy (none proposed by the
   study, by brief).
 
-## 2026-11-25 — Every root of the production m = 0 displacement survey along the MPA1_SR sequence (d285cf4)
+## 2026-11-25 — Every root of the production m = 0 displacement survey along the MPA1_SR sequence (87e6b2f)
 
 - sol lane `spin_roots`; worktree deleted after verifying the evidence archive (271 entries, 90,416 B, md5
   fb5a06e1823459c2cdd7b66522d5d421). `records/qnm/qnm_roots_spin_mpa1.tsv` (+ `_windows.tsv`). Paper:

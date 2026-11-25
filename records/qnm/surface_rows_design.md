@@ -1,6 +1,6 @@
 # Surface rows of the metric system: where the two sides differ, and a discretisation in which they cannot
 
-2026-11-25, dev b0be8e6. Design only (Fable); nothing built, run or edited. Brief
+2026-11-25, dev a3b00d7. Design only (Fable); nothing built, run or edited. Brief
 `~/.celephais/briefs/brief_surface_rows_design_fable_20261125.md`. Labels: [D] derived here, [M] measured in a cited
 record, [C] conjectured. Wolfram scripts `wolfram/surface_rows_{1,2,3}.wl` are written and NOT run.
 

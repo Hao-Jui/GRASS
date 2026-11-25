@@ -1,6 +1,6 @@
 # One frozen GRASS equilibrium pass on the MPA1_SR sphere
 
-2026-11-25 · **Discretisation**, by the registered one-pass criterion. GRASS moves the mapped TOV state. Doubling radial resolution reduces the maximum gama defect by 3.43×. The archived K4 state gap of 4.8e−6 is still unexplained by this measurement. Source `e6ddfec271dc39ea43538ba3446f7276a23b3fb1`.
+2026-11-25 · **Discretisation**, by the registered one-pass criterion. GRASS moves the mapped TOV state. Doubling radial resolution reduces the maximum gama defect by 3.43×. The archived K4 state gap of 4.8e−6 is still unexplained by this measurement. Source `42a6f2a271dc39ea43538ba3446f7276a23b3fb1`.
 
 ## D1 · TOV surface cutoff
 

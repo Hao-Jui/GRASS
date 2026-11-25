@@ -1,6 +1,6 @@
 # MPA1_SR spherical F-pole input split
 
-2026-11-25 · GRASS e6ddfec · redistributed 401 receiver, eight rays, 45 trials, five-hat moments.
+2026-11-25 · GRASS 42a6f2a · redistributed 401 receiver, eight rays, 45 trials, five-hat moments.
 
 **Cancelling pair at 1601 × 41.** Metric inputs in the closure carry 103.32% of direct-fluid Im. EOS response carries 572.43% of readout Im. These pieces have opposite sign. The exact spherical Im is zero, and the measured equilibrium shift is on the scale of the low-spin physical Im under the brief's criterion. The 3201 × 41 comparison gives no common convergence order and leaves the choice between equilibrium accuracy and perturbation readout open. [Full-precision TSV](m0_fluid_inputs.tsv)
 

@@ -1,9 +1,9 @@
-# 2026-11-25 GRASS HEAD f762640c5745a05858c60b8c68d0ed73380d59e1
+# 2026-11-25 GRASS HEAD 488a402c5745a05858c60b8c68d0ed73380d59e1
 # EOS MPA1_SR.dat SHA256 5f850d4a4f1f1de0530798629e0f9259fb177919acf1c90bbab1408d91e54e92. Authenticated original table, read only.
 # GR, uniform rotation, fixed baryon rest mass 2 Msun.
 # Production shoot_v2: sphere SHOOT_FIX1_HC on Mb at axis=1, e_c=8.662279704628e+14 g/cm^3. Rotating SHOOT_2D, FIX1='Mb_goal', FIX2='chi_goal', using each archived MODE_REGRID warm start in mpa1/members.tsv.
 # The F sequence uses the 28 archived achieved chi to identify the shared donors. The actual chi, original target and warm start are logged per donor. K1 component gaps and donor hashes are in mpa1/.
-# Donor SDIV=1601, MDIV=41, receiver=801, stride=2 with background jets on the perturbation stencil (9225fa6) and the five-hat surface kernel (3feacd0), eight perturbation rays.
+# Donor SDIV=1601, MDIV=41, receiver=801, stride=2 with background jets on the perturbation stencil (1a753ab) and the five-hat surface kernel (8105874), eight perturbation rays.
 # Direct displacement uses the three Muller starts seed*(1,1.001,.999), default tolerance 1e-10 and 30 iterations, with a finite-root and reduced-residual <=1e-8 reporting guard.
 # Adjacent overlap uses the displacement weak quadrature. First point is 1.
 # Both plotted frequencies use angular code frequency/(2*pi*t0), t0=1.2241e-4 s. See tests/CI/para_panel.f90:183-191 and src/core/miscellaneous_mod.f90:183.
