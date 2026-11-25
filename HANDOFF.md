@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-25 — DISPATCHED: Astra attribution of the remaining m = 0 spurious Im (investigation only)
+
+- Owner request and per-spawn permission. Codex astra xhigh, fast tier, `GRASS.wt/im_residual` (base 9c2f282),
+  brief `~/.celephais/briefs/brief_m0_im_residual_astra_20261125.md`.
+- Target: sphere F on MPA1_SR, 1601x41 -> 801: displacement +1.7625e-6, IL scratch +1.6457e-6 (exact 0). The old
+  budget's remaining rows point at a receiver-grid term common to both closures (+1.35e-6 for 801 -> 1601, ~7x
+  per doubling) whose discrete carrier was never named; plus the sign-changing ~1e-3 Hz scatter of Im(F) over
+  the first rotating members seen in the regenerated spin sequence.
+- Required: signed first-order attribution + polished pole per intervention, named discrete objects with
+  file:line, budget closed to 5 % in both closures; no flux/subtraction/EOS remedies. Deliverable
+  `records/qnm/qnm_m0_im_residual.md`.
+- Paper figure `quasiradial_f_spin_mpa1.pdf`: Im axis now resolves 1e-6 Hz (asinh, linear inside +-1e-6), Omega^4
+  guide added; fitted slopes over the smooth branch: F Omega^5.0 (9 points, 350-1000 Hz), H1 Omega^4.2 (5 points).
+
 ## 2026-11-25 — MPA1 figure reduced to F and H1; all-roots survey lane dispatched
 
 - Owner: drop the truncated H2/H3 from `quasiradial_f_spin_mpa1.pdf` (done: `QuasiRadialSpinMPA1.m` plots series
