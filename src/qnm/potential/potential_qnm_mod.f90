@@ -532,7 +532,7 @@ contains
         if (.not. setup%coefficient_form) return
         if (present(pole_distance)) then
           do j = 1, setup%grid%n_mu
-            do i = 1, setup%grid%n_s
+            do i = 1, size(setup%quad_fluid,1)
               if (.not. setup%quad_fluid(i,j)) cycle
               slope = setup%quad_admission(1,i,j)
               if (slope == 0._wp) cycle
@@ -609,8 +609,8 @@ contains
     do ray = 1, size(nodes)
       j = rays(ray)
       if (.not. any(setup%quad_fluid(:,j))) cycle
-      allocate(v(setup%grid%n_s))
-      do i = 1, setup%grid%n_s
+      allocate(v(size(setup%quad_fluid,1)))
+      do i = 1, size(v)
         v(i) = sum(vector*setup%quad_trials(1,i,j,:))
       end do
       v = pack(v, setup%quad_fluid(:,j))
@@ -640,7 +640,7 @@ contains
     real(wp) :: nodal_response(n_s,n_mu)
     real(wp) :: q(4,6), sn, norm_u, log_h
     type(surface_product_set) :: products
-    integer :: i, j, k, b, status
+    integer :: i, j, k, b, status, n_q
 
     setup%status = NEUTRAL_BAD_INPUT
     if (active_theory /= THEORY_GR .or. n_PT > 0) return
@@ -681,11 +681,12 @@ contains
       setup%trial_jets(3,:,:,:) = polar_slope
       call surface_fitted_quadrature(grid%s, grid%mu, grid%wm, grid%potentials, setup%x, setup%q, setup%qe, &
         setup%qp, setup%qcs2, setup%volume)
-      allocate(setup%quad_fluid(n_s,n_mu), setup%quad_trials(3,n_s,n_mu,setup%nt), setup%gram(setup%nt,setup%nt))
-      setup%quad_fluid = setup%qe(1:n_s,:)+setup%qp(1:n_s,:) > 0._wp .and. setup%qcs2(1:n_s,:) > 0._wp
+      n_q = size(setup%x,1)-1
+      allocate(setup%quad_fluid(n_q,n_mu), setup%quad_trials(3,n_q,n_mu,setup%nt), setup%gram(setup%nt,setup%nt))
+      setup%quad_fluid = setup%qe(1:n_q,:)+setup%qp(1:n_q,:) > 0._wp .and. setup%qcs2(1:n_q,:) > 0._wp
       ! Nodal density response here; the corrected surface moments of the density, pressure/velocity and matter
       ! terms come from the product points per lambda (surface_rows).
-      call surface_product_quadrature(grid%s, grid%mu, grid%potentials(:,1,:,:), setup%x(n_s+1,:), status, products)
+      call surface_product_quadrature(grid%s, grid%mu, grid%potentials(:,1,:,:), setup%x(n_q+1,:), status, products)
       if (status /= NEUTRAL_OK) return
       allocate(setup%density_rhs(10,setup%nt,n_s,n_mu))
       setup%density_rhs = 0._wp
@@ -704,7 +705,7 @@ contains
         end do
       end do
       do j = 1, n_mu
-        call make_trial_functions(abs(m_mode), j_max, k_max, setup%x(1:n_s,j)/(1._wp-setup%x(1:n_s,j)), grid%mu(j:j), &
+        call make_trial_functions(abs(m_mode), j_max, k_max, setup%x(1:n_q,j)/(1._wp-setup%x(1:n_q,j)), grid%mu(j:j), &
           trial, status, radial_slope=radial_slope, polar_slope=polar_slope)
         if (status /= NEUTRAL_OK) return
         setup%quad_trials(1,:,j,:) = trial(:,1,:)
@@ -814,7 +815,7 @@ contains
     complex(wp) :: lambda, phase_lambda, block(10,10,6), unit_jets(6,10,10,6), unit_gradient(4,4,4,10,6)
     complex(wp) :: chi, shifted_lambda
     real(wp) :: nan, min_margin, residual, lagrangian_max, potential_max, local_rcond, local_isolation, node_margin
-    integer :: n_s, n_mu, nt, n, i, j, kk, jj, band, n_factorizations
+    integer :: n_s, n_mu, n_q, nt, n, i, j, kk, jj, band, n_factorizations
     logical :: drop_metric, form_route, with_derivative, only_pencil, form_cowling
     logical :: mixed_nodes(setup%grid%n_s,setup%grid%n_mu)
 
@@ -855,11 +856,11 @@ contains
       status = NEUTRAL_BAD_INPUT
       return
     end if
-    n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt
+    n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt; n_q = size(setup%quad_fluid,1)
     n = qnm_unknown_index(n_mu, setup%powers, 10, n_s, n_mu)
     ! Admission at every fluid grid and quadrature node before any assembly.
-    if (form_route) allocate(grid_s(n_s,n_mu), quad_s(n_s,n_mu))
-    if (with_derivative) allocate(grid_slope(n_s,n_mu), quad_slope(n_s,n_mu))
+    if (form_route) allocate(grid_s(n_s,n_mu), quad_s(n_q,n_mu))
+    if (with_derivative) allocate(grid_slope(n_s,n_mu), quad_slope(n_q,n_mu))
     min_margin = huge(1._wp)
     shifted_lambda = lambda+ii*real(setup%m_mode,wp)*setup%Omega
     do j = 1, n_mu
@@ -877,6 +878,8 @@ contains
           if (status /= NEUTRAL_OK) return
           min_margin = min(min_margin, node_margin)
         end if
+      end do
+      do i = 1, n_q
         if (setup%quad_fluid(i,j)) then
           if (form_route) then
             quad_s(i,j) = -ii*setup%quad_admission(1,i,j)*shifted_lambda
@@ -1056,10 +1059,10 @@ contains
         allocate(S(nt,nt))
         S = 0._wp
       end if
-      allocate(lagrangian(n_s,n_mu,n_columns), potential(n_s,n_mu,n_columns))
+      allocate(lagrangian(n_q,n_mu,n_columns), potential(n_q,n_mu,n_columns))
       lagrangian = 0._wp; potential = 0._wp
       do j = 1, n_mu
-        do i = 1, n_s
+        do i = 1, n_q
           if (.not. setup%quad_fluid(i,j)) cycle
           call quadrature_point(i, j)
           if (status /= NEUTRAL_OK) return
@@ -1135,7 +1138,7 @@ contains
         end if
         lagrangian_max = 0._wp; potential_max = 0._wp
         do j = 1, n_mu
-          do i = 1, n_s
+          do i = 1, n_q
             lagrangian_max = max_or_nan([lagrangian_max, abs(sum(lagrangian(i,j,:)*ratio_weights))])
             potential_max = max(potential_max, abs(sum(potential(i,j,:)*ratio_weights)))
           end do
@@ -1301,18 +1304,18 @@ contains
     complex(wp) :: unit_gradient(4,4,4,10,6), matter(10,10,6), free_matter(10,10,6), units(6,10,30)
     complex(wp) :: gradients(4,4,4,30), maps(3,33), free_maps(3,33), residues(3,33,3), poly(3,33,3), slope(3,33)
     real(wp) :: poles(3), c, gap, x_point
-    integer :: n_s, n_mu, nt, i, j, np, pole_count, n_points, index
+    integer :: n_s, n_mu, n_q, nt, i, j, np, pole_count, n_points, index
 
     status = NEUTRAL_BAD_INPUT
     setup%coefficient_form = .false.
-    n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt
+    n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt; n_q = size(setup%quad_fluid,1)
     call qnm_radial_blocks(n_s, n_mu, setup%powers, setup%block_first)
     call quadratic_block_terms(vacuum_nodes, setup%vacuum_terms, gap, status)
     if (status /= NEUTRAL_OK) return
-    allocate(setup%grid_poles(3,n_s,n_mu), setup%quad_poles(3,n_s,n_mu), setup%matter_terms(10,10,3,4,n_s,n_mu), &
-      setup%rhs_terms(10,nt,4,n_s,n_mu), setup%weak_terms(3,33,5,n_s,n_mu), setup%stencil_first(n_s,n_mu), &
-      setup%stencil_weights(2*n_order+3,n_s,n_mu), sources(10,nt), free_sources(10,nt))
-    allocate(setup%grid_admission(2,n_s,n_mu), setup%quad_admission(2,n_s,n_mu))
+    allocate(setup%grid_poles(3,n_s,n_mu), setup%quad_poles(3,n_q,n_mu), setup%matter_terms(10,10,3,4,n_s,n_mu), &
+      setup%rhs_terms(10,nt,4,n_s,n_mu), setup%weak_terms(3,33,5,n_q,n_mu), setup%stencil_first(n_q,n_mu), &
+      setup%stencil_weights(2*n_order+3,n_q,n_mu), sources(10,nt), free_sources(10,nt))
+    allocate(setup%grid_admission(2,n_s,n_mu), setup%quad_admission(2,n_q,n_mu))
     setup%grid_poles = 0._wp; setup%quad_poles = 0._wp; setup%matter_terms = 0._wp; setup%rhs_terms = 0._wp
     setup%weak_terms = 0._wp; setup%stencil_first = 1; setup%stencil_weights = 0._wp
     np = -1
@@ -1337,7 +1340,7 @@ contains
       end do
     end if
     do j = 1, n_mu
-      do i = 1, n_s
+      do i = 1, n_q
         if (.not. setup%quad_fluid(i,j)) cycle
         call quadrature_node(i, j)
         if (status /= NEUTRAL_OK) return
@@ -1804,7 +1807,7 @@ contains
     end if
     status = NEUTRAL_BAD_INPUT
     do j = 1, n_mu
-      do i = 1, n_s
+      do i = 1, size(setup%quad_fluid,1)
         if (.not. setup%quad_fluid(i,j)) cycle
         f(1:np) = 1._wp/(quad_s(i,j)-setup%quad_poles(1:np,i,j))
         if (.not. all(ieee_is_finite(real(f(1:np), wp))) .or. .not. all(ieee_is_finite(aimag(f(1:np))))) return

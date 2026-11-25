@@ -163,7 +163,7 @@ contains
     end do
     call surface_fitted_quadrature(s, result%mu, wm, potentials, nodes, node_jets, node_e, node_p, node_cs2, &
       node_volume, density_response=node_response)
-    call surface_product_quadrature(s, result%mu, potentials(:,1,:,:), nodes(n_s+1,:), status, products)
+    call surface_product_quadrature(s, result%mu, potentials(:,1,:,:), nodes(size(nodes,1),:), status, products)
     if (status == NEUTRAL_OK) call prepare_stationary_surface(products, s, result%mu, potentials, Omega_e, m_mode, .false., &
       surface, status, [j_max, k_max])
     if (status /= NEUTRAL_OK) then
@@ -363,12 +363,13 @@ contains
     real(wp) :: ep, pres, c2, local_euler
     complex(wp) :: equations(4,4), velocity(4)
     complex(wp) :: velocity_gradient(4,2)
-    integer :: ns, nm, nt, np, i, j, k, b, idx, status
+    integer :: ns, nq, nm, nt, np, i, j, k, b, idx, status
 
     ns = size(s)
+    nq = size(nodes,1)-1
     nm = size(mu)
     nt = size(h_trial,3)
-    np = ns*nm
+    np = nq*nm
     allocate(h_jets(6,ns,nm,nt), L_jets(6,ns,nm,nt), &
       ee(np), pp(np), cs2(np), ut(np), uphi(np), volume(np), U(np,nt), Ur(np,nt), Utheta(np,nt), &
       vr(np,nt), vtheta(np,nt), vphi(np,nt), huu(np,nt), trace_h(np,nt), surface_values(nt,nm), &
@@ -383,19 +384,19 @@ contains
     end do
     do j = 1, nm
       sn = sqrt(1._wp-mu(j)**2)
-      do i = 1, ns+1
+      do i = 1, nq+1
         x = nodes(i,j)
         rr = r_e*x/(1._wp-x)
         q = node_jets(:,:,i,j)
-        idx = min(i, ns)+(j-1)*ns
+        idx = min(i, nq)+(j-1)*nq
         ep = node_e(i,j)
         pres = node_p(i,j)
         c2 = node_cs2(i,j)
         call prepare_stationary_point(rr, mu(j), q, Omega_e, m_mode, ep, pres, c2, point, status, &
-          surface=i == ns+1, density_response=node_response(i,j))
+          surface=i == nq+1, density_response=node_response(i,j))
         mode%status = status
         if (status /= NEUTRAL_OK) return
-        if (i <= ns) then
+        if (i <= nq) then
           ee(idx) = ep
           pp(idx) = pres
           cs2(idx) = c2
@@ -415,7 +416,7 @@ contains
             uj(4:6), velocity_gradient, local_euler)
           mode%status = status
           if (status /= NEUTRAL_OK) return
-          if (i <= ns) then
+          if (i <= nq) then
             U(idx,k) = uj(1)
             Ur(idx,k) = uj(2)
             Utheta(idx,k) = uj(3)

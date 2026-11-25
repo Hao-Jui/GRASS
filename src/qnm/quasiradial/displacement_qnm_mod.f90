@@ -197,7 +197,7 @@ contains
     real(wp), allocatable :: zr(:,:,:), zt(:,:,:), dzr(:,:,:), dzt(:,:,:), qe(:,:), qp(:,:), qcs2(:,:)
     real(wp), allocatable :: volume(:,:), log_h(:,:)
     real(wp) :: q(4,6), sn, norm_u, rr
-    integer :: i, j, k, b, first, status
+    integer :: i, j, k, b, first, status, n_q
     integer, allocatable :: block_first(:)
     type(block_row), allocatable :: operator_terms(:,:)
     type(surface_product_set) :: products
@@ -251,23 +251,24 @@ contains
       setup%xi(3,:,:,:) = dzr(:,:,first:); setup%xi(4,:,:,:) = dzt(:,:,first:)
       call surface_fitted_quadrature(grid%s, grid%mu, grid%wm, grid%potentials, setup%x, setup%q, qe, qp, qcs2, &
         volume, log_h)
+      n_q = size(setup%x,1)-1
       ! Nodal stress at fluid nodes; the corrected surface moments of the density, pressure/velocity and matter terms
       ! come from the product points (surface_moment_rows), the density response in number form h n/cs2.
-      call surface_product_quadrature(grid%s, grid%mu, grid%potentials(:,1,:,:), setup%x(n_s+1,:), status, products, &
+      call surface_product_quadrature(grid%s, grid%mu, grid%potentials(:,1,:,:), setup%x(n_q+1,:), status, products, &
         number_form=.true.)
       if (status /= NEUTRAL_OK) return
       call prepare_surface_points(setup, products, j_max, k_max, first, adiabatic_index, status)
       if (status /= NEUTRAL_OK) return
-      allocate(setup%quad_maps(n_s,n_mu), setup%weight(n_s,n_mu), setup%quad_xi(4,n_s,n_mu,setup%nt), &
+      allocate(setup%quad_maps(n_q,n_mu), setup%weight(n_q,n_mu), setup%quad_xi(4,n_q,n_mu,setup%nt), &
         setup%gram(setup%nt,setup%nt))
       setup%gram = 0._wp
       do j = 1, n_mu
-        call make_trial_functions(0, j_max, k_max, setup%x(1:n_s,j)/(1._wp-setup%x(1:n_s,j)), grid%mu(j:j), zr, &
+        call make_trial_functions(0, j_max, k_max, setup%x(1:n_q,j)/(1._wp-setup%x(1:n_q,j)), grid%mu(j:j), zr, &
           status, zt, dzr, dzt)
         if (status /= NEUTRAL_OK) return
         setup%quad_xi(1,:,j,:) = r_e*zr(:,1,first:); setup%quad_xi(2,:,j,:) = zt(:,1,first:)
         setup%quad_xi(3,:,j,:) = dzr(:,1,first:); setup%quad_xi(4,:,j,:) = dzt(:,1,first:)
-        do i = 1, n_s
+        do i = 1, n_q
           rr = r_e*setup%x(i,j)/(1._wp-setup%x(i,j))
           call prepare_point_geometry(rr, grid%mu(j), setup%q(:,:,i,j), point)
           call prepare_local_maps(point, log_h(i,j), setup%quad_maps(i,j), status, adiabatic_index)
@@ -718,13 +719,13 @@ contains
     real(wp), parameter :: zero_xi(4) = 0._wp
     real(wp) :: radius, b_test(setup%nt), dj_test(setup%nt)
     complex(wp) :: frame(6,4,4,10), column(setup%nt)
-    integer :: i, j, k, n, nt, n_s, n_mu, first, last
+    integer :: i, j, k, n, nt, n_s, n_mu, n_q, first, last
 
-    n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt
+    n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt; n_q = size(setup%x,1)-1
     n = qnm_unknown_index(n_mu, setup%powers, 10, n_s, n_mu)
     allocate(projection%rhs0(n,nt), projection%rhs1(n,nt), projection%d0(nt,nt))
-    allocate(projection%c0(nt,10,n_s,n_mu), projection%c1(nt,10,n_s,n_mu))
-    allocate(projection%weights(2*n_order+3,n_s,n_mu), projection%first(n_s,n_mu))
+    allocate(projection%c0(nt,10,n_q,n_mu), projection%c1(nt,10,n_q,n_mu))
+    allocate(projection%weights(2*n_order+3,n_q,n_mu), projection%first(n_q,n_mu))
     call displacement_grid_rhs(setup, zero, projection%rhs0, status)
     if (status /= NEUTRAL_OK) return
     call displacement_grid_rhs(setup, one, projection%rhs1, status)
@@ -733,7 +734,7 @@ contains
     projection%d0 = zero
     last = 1
     do j = 1, n_mu
-      do i = 1, n_s
+      do i = 1, n_q
         call interp_stencil(setup%grid%s, setup%x(i,j), first, projection%weights(:,i,j))
         projection%first(i,j) = first
         do k = 1, size(projection%weights,1)
@@ -809,7 +810,7 @@ contains
     n_mu = setup%grid%n_mu
     matrix = 0._wp
     do j = 1, n_mu
-      do i = 1, setup%grid%n_s
+      do i = 1, size(projection%first,1)
         chi = outgoing_factor(setup%x(i,j), setup%grid%r_e, setup%mass, lambda)
         column = projection%c0(:,:,i,j)+lambda*projection%c1(:,:,i,j)
         do offset = 1, size(projection%weights,1)
@@ -840,16 +841,16 @@ contains
     type(displacement_projection) :: local_jet
     complex(wp) :: column(setup%nt,10)
     real(wp) :: phase
-    integer :: n_s, n_mu, i, j, order
+    integer :: n_q, n_mu, i, j, order
 
-    n_s = setup%grid%n_s; n_mu = setup%grid%n_mu
+    n_q = size(projection%first,1); n_mu = setup%grid%n_mu
     local_jet%first = projection%first
     local_jet%weights = projection%weights
-    allocate(local_jet%c0(setup%nt,10,n_s,n_mu), local_jet%c1(setup%nt,10,n_s,n_mu))
+    allocate(local_jet%c0(setup%nt,10,n_q,n_mu), local_jet%c1(setup%nt,10,n_q,n_mu))
     local_jet%c1 = 0._wp
     do order = 1, merge(2, 1, with_second)
       do j = 1, n_mu
-        do i = 1, n_s
+        do i = 1, n_q
           column = projection%c0(:,:,i,j)+lambda*projection%c1(:,:,i,j)
           phase = outgoing_phase_argument(setup%x(i,j), setup%grid%r_e, setup%mass)
           select case (order)
@@ -925,7 +926,7 @@ contains
     real(wp) :: nan, residual, local_rcond, local_isolation, rr, re_part, im_part
     real(wp) :: reduced_numerator, pencil_norm, coefficient_norm
     real(wp) :: b_test(setup%nt), dj_test(setup%nt)
-    integer :: n_s, n_mu, nt, n, i, j, k, jj, index, band, n_factorizations, last_column
+    integer :: n_s, n_mu, n_q, nt, n, i, j, k, jj, index, band, n_factorizations, last_column
     logical :: drop_metric, coefficient_path, finite, affine, with_derivative, with_second, only_pencil, cached_cowling
     logical :: mixed_nodes(setup%grid%n_s,setup%grid%n_mu)
 
@@ -977,7 +978,7 @@ contains
     end if
     affine = associated(projection_cache) .and. .not. drop_metric .and. phase_lambda == lambda
     cached_cowling = associated(projection_cache) .and. drop_metric .and. only_pencil
-    n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt
+    n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt; n_q = size(setup%x,1)-1
     n = qnm_unknown_index(n_mu, setup%powers, 10, n_s, n_mu)
     if (.not. cached_cowling) then
       allocate(solutions(n,nt))
@@ -1108,7 +1109,7 @@ contains
     else if (.not. cached_cowling) then
       S = 0._wp
       do j = 1, n_mu
-        do i = 1, n_s
+        do i = 1, n_q
           call quadrature_point(i, j)
           associate(maps => setup%quad_maps(i,j))
             b_test = -matmul(maps%displacement(1,:), setup%quad_xi(:,i,j,:))/maps%n
@@ -1252,7 +1253,7 @@ contains
 
       total = 0._wp; total_sum = 0._wp
       do j = 1, n_mu
-        do i = 1, n_s
+        do i = 1, n_q
           local = sum(-matmul(setup%quad_maps(i,j)%displacement(1,:), setup%quad_xi(:,i,j,:))/ &
             setup%quad_maps(i,j)%n*vector)*setup%weight(i,j)
           total = total+local; total_sum = total_sum+abs(local)
@@ -1264,7 +1265,7 @@ contains
     ! Sign changes of Re xi^r (unit maximum) on the quadrature nodes of the ray nearest the equator and the
     ! largest count over all rays.
     subroutine count_radial_nodes()
-      complex(wp) :: profile(n_s)
+      complex(wp) :: profile(n_q)
       integer :: count
 
       do j = 1, n_mu

@@ -135,7 +135,7 @@ contains
     call prepare_displacement_qnm(SDIV, n_mu, j_max, k_max, setup, coefficient_form=coefficient_form)
     write(*,'(A,I4,A,ES11.3)') 'RQNM_SETUP trials ', setup%nt, '  Gram condition ', setup%gram_condition
     if (setup%status == NEUTRAL_OK) write(*,'(A,*(I5))') 'RQNM_SURFACE cut indices ', &
-      (count(setup%grid%s < setup%x(SDIV+1,ray)), ray = 1, n_mu)
+      (count(setup%grid%s < setup%x(size(setup%x,1),ray)), ray = 1, n_mu)
     if (coefficient_form) write(*,'(A,ES11.3,A,L2)') 'RQNM_SETUP coefficient form degree guard gap ', &
       setup%coefficient_gap, '  held ', setup%coefficient_form
     call assert_true('setup accepted', setup%status == NEUTRAL_OK)
@@ -165,7 +165,7 @@ contains
     integer :: i, j, v
     cross = 0._wp; norms = 0._wp
     do j = 1, setup%grid%n_mu
-      do i = 1, setup%grid%n_s
+      do i = 1, size(setup%weight,1)
         associate(maps => setup%quad_maps(i,j))
           xi(:,1) = matmul(setup%quad_xi(:,i,j,:), a)
           xi(:,2) = matmul(setup%quad_xi(:,i,j,:), b)

@@ -586,7 +586,7 @@ contains
     response = zero
     do j = 1, setup%grid%n_mu
       ray = merge(j, 1, meridional)
-      do i = 1, n_s
+      do i = 1, size(setup%x,1)-1
         call displacement_quadrature_point(setup, i, j, point, radius)
         associate(maps => setup%quad_maps(i,j))
           b_test = -matmul(maps%displacement(1,:), setup%quad_xi(:,i,j,:))/maps%n

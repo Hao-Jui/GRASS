@@ -13,7 +13,11 @@ module perturbation_grid_mod
   public :: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, field_jets, &
     solve_band_system, solve_block_system, subtract_block_product, block_row, block_sample_factor, surface_fitted_quadrature, &
     uniform_background_enthalpy, surface_product_quadrature, surface_power_moments, perturbation_radial_nodes, &
-    surface_product_set, SURFACE_PRODUCT_NODES, surface_product_points, surface_moment_rows, add_surface_matter
+    surface_product_set, SURFACE_PRODUCT_NODES, surface_product_points, surface_moment_rows, add_surface_matter, &
+    fitted_panel_rule, FITTED_PANEL_NODES
+
+  ! Gauss nodes per panel of the surface-fitted rule (fitted_panel_rule).
+  integer, parameter :: FITTED_PANEL_NODES = 4
 
   type stationary_grid
     real(wp), allocatable :: r(:), mu(:)
@@ -50,44 +54,70 @@ module perturbation_grid_mod
 
 contains
 
-  ! Surface-fitted quadrature of the uniformly rotating fluid: on each ray mu(j) the surface s_*
-  ! where the first integral reaches enthalpy_min, Gauss-Legendre nodes x(i,j) = s_* gx(i) for
-  ! i <= size(s) and the surface node x(size(s)+1,j) = s_*; interpolated background jets q, EOS state
-  ! at the first-integral enthalpy (log_enthalpy, bounded below by the surface) and volume weights
-  ! (northern half, azimuth included).
+  ! Surface-fitted quadrature of the uniformly rotating fluid: on each ray mu(j) the surface s_* where the first
+  ! integral reaches enthalpy_min and fitted_panel_rule on panels split where the integrands are not smooth: the
+  ! stencil switches of interp (midpoints of s(k) and s(k+1), k = n_order+2..size(s)-n_order), the tail join (first
+  ! integral at the first table enthalpy, the switch of eos_mod pe_at_h) and s_*, with the tail weight (s_*-s)**a of
+  ! the density response, a = 1/(Gamma-1)-1. A breakpoint whose terminal panel would put a node at the floor
+  ! enthalpy joins that panel. Nodes x(i,j) for i <= n_q = size(x,1)-1 (a ray with fewer points repeats its last
+  ! node with zero volume) and the surface node x(n_q+1,j) = s_*; interpolated background jets q, EOS state at the
+  ! first-integral enthalpy (log_enthalpy, bounded below by the surface) and volume weights (northern half, azimuth
+  ! included).
   subroutine surface_fitted_quadrature(s, mu, wm, potentials, x, q, e, p, cs2, volume, log_enthalpy, density_response)
-    use para_mod, only: r_e, Omega_e, enthalpy_min
-    use toolkit_mod, only: interp
+    use para_mod, only: r_e, Omega_e, enthalpy_min, h_center, eos_log_h => log_h
+    use toolkit_mod, only: interp, n_order
     use brent_mod, only: brent_core
-    use eos_mod, only: pe_at_h, p_at_e_dual
+    use eos_mod, only: pe_at_h, p_at_e_dual, tail_gamma
     use ad_mod, only: dual, dual_var
     real(wp), intent(in) :: s(:), mu(:), wm(:), potentials(:,:,:,:)
     real(wp), allocatable, intent(out) :: x(:,:), q(:,:,:,:), e(:,:), p(:,:), cs2(:,:), volume(:,:)
     real(wp), allocatable, intent(out), optional :: log_enthalpy(:,:)
     real(wp), allocatable, intent(out), optional :: density_response(:,:)
     type(dual) :: p_dual
-    real(wp), allocatable :: gx(:), gw(:)
-    real(wp) :: s_surface, rr, log_h, guess
-    integer :: ns, nm, i, j, a, b, last_fluid
+    real(wp), allocatable :: switches(:), breaks(:), ray_x(:), ray_w(:), nodes(:,:), weights(:,:)
+    real(wp) :: s_surface(size(mu)), gx(FITTED_PANEL_NODES), gw(FITTED_PANEL_NODES)
+    real(wp) :: s_join, join_enthalpy, level, rr, log_h, exponent, fx
+    integer :: ray_points(size(mu)), ns, nm, n_q, i, j, a, b, last, status
 
     ns = size(s)
     nm = size(mu)
-    allocate(gx(ns), gw(ns), x(ns+1,nm), q(4,6,ns+1,nm), e(ns+1,nm), p(ns+1,nm), cs2(ns+1,nm), volume(ns,nm))
-    if (present(log_enthalpy)) allocate(log_enthalpy(ns+1,nm))
-    if (present(density_response)) allocate(density_response(ns+1,nm))
-    call gauss_legendre(ns, gx, gw)
+    exponent = 1._wp/(tail_gamma-1._wp)-1._wp
+    join_enthalpy = exp(eos_log_h(1))
+    switches = 0.5_wp*(s(n_order+2:ns-n_order)+s(n_order+3:ns-n_order+1))
+    call gauss_legendre(FITTED_PANEL_NODES, gx, gw)
+    allocate(nodes(FITTED_PANEL_NODES*(ns+2),nm), weights(FITTED_PANEL_NODES*(ns+2),nm))
     do j = 1, nm
-      last_fluid = 1
-      do i = 2, ns
-        call surface_enthalpy(s(i), log_h)
-        if (log_h <= 0._wp) exit
-        last_fluid = i
+      s_surface(j) = level_image(enthalpy_min)
+      s_join = 0._wp
+      if (h_center > join_enthalpy) s_join = level_image(join_enthalpy)
+      if (s_join > 0._wp .and. s_join < s_surface(j)) then
+        breaks = [0._wp, pack(switches, switches < s_join), s_join, &
+          pack(switches, switches >= s_join .and. switches < s_surface(j))]
+      else
+        breaks = [0._wp, pack(switches, switches < s_surface(j))]
+      end if
+      level = enthalpy_min
+      last = size(breaks)
+      do while (last > 1)
+        call surface_enthalpy(breaks(last)+(s_surface(j)-breaks(last))*gx(FITTED_PANEL_NODES), fx)
+        if (fx > 0._wp) exit
+        last = last-1
       end do
-      guess = 0.5_wp*(s(last_fluid)+s(min(last_fluid+1, ns)))
-      call brent_core(guess, 1.01_wp, 1.01_wp, 1.e-12_wp, s_surface, surface_enthalpy)
-      do i = 1, ns+1
-        x(i,j) = s_surface
-        if (i <= ns) x(i,j) = s_surface*gx(i)
+      breaks = [breaks(:last), s_surface(j)]
+      call fitted_panel_rule(breaks, s_join, exponent, ray_x, ray_w, status)
+      if (status /= NEUTRAL_OK) error stop 'surface_fitted_quadrature: invalid panel breakpoints'
+      ray_points(j) = size(ray_x)
+      nodes(:size(ray_x),j) = ray_x
+      weights(:size(ray_x),j) = ray_w
+    end do
+    n_q = maxval(ray_points)
+    allocate(x(n_q+1,nm), q(4,6,n_q+1,nm), e(n_q+1,nm), p(n_q+1,nm), cs2(n_q+1,nm), volume(n_q,nm))
+    if (present(log_enthalpy)) allocate(log_enthalpy(n_q+1,nm))
+    if (present(density_response)) allocate(density_response(n_q+1,nm))
+    do j = 1, nm
+      do i = 1, n_q+1
+        x(i,j) = s_surface(j)
+        if (i <= n_q) x(i,j) = nodes(min(i, ray_points(j)),j)
         rr = r_e*x(i,j)/(1._wp-x(i,j))
         do a = 1, 4
           do b = 1, 6
@@ -95,7 +125,7 @@ contains
           end do
         end do
         log_h = max(enthalpy_min, uniform_background_enthalpy(rr, mu(j), q(:,1,i,j)))
-        if (i == ns+1) log_h = enthalpy_min
+        if (i == n_q+1) log_h = enthalpy_min
         if (present(log_enthalpy)) log_enthalpy(i,j) = log_h
         if (present(density_response)) then
           call pe_at_h(log_h, p(i,j), e(i,j), density_response=density_response(i,j))
@@ -104,11 +134,30 @@ contains
         end if
         p_dual = p_at_e_dual(dual_var(e(i,j)))
         cs2(i,j) = p_dual%der
-        if (i <= ns) volume(i,j) = 2._wp*acos(-1._wp)*exp(q(1,1,i,j)+2._wp*q(3,1,i,j))*rr**2* &
-          r_e/(1._wp-x(i,j))**2*s_surface*gw(i)*wm(j)
+        if (i > n_q) cycle
+        volume(i,j) = 0._wp
+        if (i <= ray_points(j)) volume(i,j) = 2._wp*acos(-1._wp)*exp(q(1,1,i,j)+2._wp*q(3,1,i,j))*rr**2* &
+          r_e/(1._wp-x(i,j))**2*weights(i,j)*wm(j)
       end do
     end do
   contains
+    ! The point of ray j where the first integral reaches target (below the last node above it).
+    real(wp) function level_image(target) result(image)
+      real(wp), intent(in) :: target
+      real(wp) :: fx, guess
+      integer :: i, last_fluid
+
+      level = target
+      last_fluid = 1
+      do i = 2, ns
+        call surface_enthalpy(s(i), fx)
+        if (fx <= 0._wp) exit
+        last_fluid = i
+      end do
+      guess = 0.5_wp*(s(last_fluid)+s(min(last_fluid+1, ns)))
+      call brent_core(guess, 1.01_wp, 1.01_wp, 0._wp, image, surface_enthalpy, relative_tol=8._wp*epsilon(1._wp))
+    end function level_image
+
     subroutine surface_enthalpy(x, fx)
       real(wp), intent(in) :: x
       real(wp), intent(out) :: fx
@@ -121,9 +170,72 @@ contains
       rr = r_e*x/(1._wp-x)
       norm_u = exp(v(1)+v(2))-rr**2*(1._wp-mu(j)**2)*exp(v(1)-v(2))*(Omega_e-v(4))**2
       fx = -1._wp
-      if (norm_u > 0._wp) fx = uniform_background_enthalpy(rr, mu(j), v)-enthalpy_min
+      if (norm_u > 0._wp) fx = uniform_background_enthalpy(rr, mu(j), v)-level
     end subroutine surface_enthalpy
   end subroutine surface_fitted_quadrature
+
+  ! Composite rule on the panels [breaks(k), breaks(k+1)] (nondecreasing; breaks(size) is the surface s_*): per
+  ! nonempty panel the FITTED_PANEL_NODES Gauss-Legendre nodes x, weights w exact for polynomials of degree 2n-1 on
+  ! the panels left of tail_start and, on the others, for (s_*-s)**exponent times polynomials of degree n-1 (product
+  ! weights from surface_power_moments over (s_*-x)**exponent, so that w acts on the full integrand).
+  subroutine fitted_panel_rule(breaks, tail_start, exponent, x, w, status)
+    real(wp), intent(in) :: breaks(:), tail_start, exponent
+    real(wp), allocatable, intent(out) :: x(:), w(:)
+    integer, intent(out) :: status
+    integer, parameter :: n = FITTED_PANEL_NODES
+    real(wp) :: gx(n), gw(n), lagrange(n,n), moments(0:n-1), a, b, surface, depth
+    integer :: panel, node, points, info
+
+    status = NEUTRAL_BAD_INPUT
+    if (size(breaks) < 2 .or. .not. all(ieee_is_finite(breaks))) return
+    if (.not. ieee_is_finite(tail_start) .or. .not. ieee_is_finite(exponent) .or. exponent < 0._wp) return
+    if (any(breaks(2:) < breaks(:size(breaks)-1))) return
+    surface = breaks(size(breaks))
+    if (surface <= breaks(1)) return
+    call gauss_legendre(n, gx, gw)
+    call lagrange_monomials(gx, lagrange, info)
+    if (info /= 0) return
+    allocate(x(n*count(breaks(2:) > breaks(:size(breaks)-1))), w(n*count(breaks(2:) > breaks(:size(breaks)-1))))
+    points = 0
+    do panel = 1, size(breaks)-1
+      a = breaks(panel)
+      b = breaks(panel+1)
+      if (b <= a) cycle
+      x(points+1:points+n) = a+(b-a)*gx
+      if (a < tail_start) then
+        w(points+1:points+n) = (b-a)*gw
+      else
+        call surface_power_moments([a,b], surface, exponent+1._wp, moments)
+        depth = surface-a
+        do node = 1, n
+          ! The node's depth as two nonnegative parts, positive for a nonempty panel.
+          w(points+node) = (b-a)*(depth/((b-a)*(1._wp-gx(node))+(surface-b)))**exponent*sum(lagrange(:,node)*moments)
+        end do
+      end if
+      points = points+n
+    end do
+    if (.not. all(ieee_is_finite(w))) return
+    status = NEUTRAL_OK
+  end subroutine fitted_panel_rule
+
+  ! Monomial coefficients of the Lagrange basis on the nodes: lagrange(k+1,n) multiplies t**k in L_n.
+  subroutine lagrange_monomials(nodes, lagrange, info)
+    real(wp), intent(in) :: nodes(:)
+    real(wp), intent(out) :: lagrange(:,:)
+    integer, intent(out) :: info
+    real(wp) :: vandermonde(size(nodes),size(nodes))
+    integer :: pivots(size(nodes)), np, node, k
+
+    np = size(nodes)
+    lagrange = 0._wp
+    do node = 1, np
+      lagrange(node,node) = 1._wp
+      do k = 0, np-1
+        vandermonde(node,k+1) = nodes(node)**k
+      end do
+    end do
+    call dgesv(np, np, vandermonde, np, pivots, lagrange, np, info)
+  end subroutine lagrange_monomials
 
   real(wp) function uniform_background_enthalpy(r, mu, potential, velocity_squared) result(h)
     use para_mod, only: h_center, gama, rho, Omega_e
@@ -155,12 +267,12 @@ contains
     real(wp) :: h(size(s)), slopes(size(s)), fit_floor, slope_at_surface, knot
     real(wp) :: left, right, panel_left, panel_right, left_h, right_h, width, scaled_cut
     real(wp) :: x, value, response, p, e, velocity_squared, join_enthalpy
-    real(wp) :: unit_nodes(np), unit_weights(np), lagrange(np,np), vandermonde(np,np)
+    real(wp) :: unit_nodes(np), unit_weights(np), lagrange(np,np)
     real(wp), allocatable :: knots(:), point_x(:), point_w(:,:,:)
 
     type(dual) :: h_at_surface
     logical :: number_density
-    integer :: ns, nm, ray, i, last, guard, k, node, points, info, pivots(np)
+    integer :: ns, nm, ray, i, last, guard, k, node, points, info
 
     status = NEUTRAL_BAD_INPUT
     ns = size(s); nm = size(mu)
@@ -191,16 +303,8 @@ contains
     products%first = 0; products%last = -1; products%x = 0._wp; products%w = 0._wp; products%log_h = 0._wp
     call product_kernel()
     if (info /= 0) return
-    ! Monomial coefficients of the Lagrange basis on the unit Gauss nodes: lagrange(k+1,n) multiplies t**k in L_n.
     call gauss_legendre(np, unit_nodes, unit_weights)
-    lagrange = 0._wp
-    do node = 1, np
-      lagrange(node,node) = 1._wp
-      do k = 0, np-1
-        vandermonde(node,k+1) = unit_nodes(node)**k
-      end do
-    end do
-    call dgesv(np, np, vandermonde, np, pivots, lagrange, np, info)
+    call lagrange_monomials(unit_nodes, lagrange, info)
     if (info /= 0) return
     allocate(point_x(64), point_w(2,2,64))
 

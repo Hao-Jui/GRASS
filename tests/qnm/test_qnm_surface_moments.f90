@@ -5,7 +5,8 @@ program test_qnm_surface_moments
   use eos_mod, only: loadEos, pe_at_h, tail_gamma
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
   use perturbation_grid_mod, only: surface_product_quadrature, surface_power_moments, surface_product_set, &
-    surface_product_points, surface_moment_rows, add_surface_matter, uniform_background_enthalpy, SURFACE_PRODUCT_NODES
+    surface_product_points, surface_moment_rows, add_surface_matter, uniform_background_enthalpy, SURFACE_PRODUCT_NODES, &
+    fitted_panel_rule, FITTED_PANEL_NODES
   use toolkit_mod, only: interp_stencil, interp
   use spectral_hub_mod, only: gauss_legendre
   use test_utils, only: assert_true, max_or_nan, test_summary
@@ -65,6 +66,7 @@ program test_qnm_surface_moments
   call assert_true('product-rule power integrals match Beta and Gauss references', power_error <= 1.e-12_wp)
   call surface_power_moments([0.2_wp,0.2_wp], 0.5_wp, 1._wp, powers)
   call assert_true('zero-width panel gives zero integrals', all(powers == 0._wp))
+  call fitted_rule_check()
 
   ! interp_stencil: the default weights are unchanged by the slope option, which differentiates degree 8 exactly.
   grid17 = [(0.05_wp*real(i,wp), i = 0, 16)]
@@ -203,6 +205,96 @@ program test_qnm_surface_moments
   call test_summary('qnm_surface_moments')
 
 contains
+
+  ! fitted_panel_rule: exact for (s_*-s)**a times polynomials of degree n-1 on tail panels (a = 0.25, 1, 3; panels at
+  ! the midpoints of a uniform grid) and for polynomials of degree 2n-1 left of the tail join; the integral of a fixed
+  ! integrand changes to first order when the join or the surface passes a panel end; invalid breakpoints refused.
+  subroutine fitted_rule_check()
+    integer, parameter :: cells = 24, n = FITTED_PANEL_NODES
+    real(wp), parameter :: surface = 0.4871_wp, join = 0.4_wp, exponents(3) = [0.25_wp, 1._wp, 3._wp]
+    real(wp), parameter :: offsets(3) = [1.e-3_wp, 1.e-5_wp, 1.e-7_wp]
+    real(wp) :: spacing, midpoints(cells), coefficients(0:n-1), exact, rule_error, mixed_error, base, jumps(2,3)
+    real(wp) :: decay
+    real(wp), allocatable :: x(:), w(:)
+    integer :: case_index, k, status, o, side
+
+    spacing = 0.5_wp/real(cells,wp)
+    midpoints = [((real(k,wp)-0.5_wp)*spacing, k = 1, cells)]
+    coefficients = [((-1._wp)**k/real(k+1,wp), k = 0, n-1)]
+    rule_error = 0._wp
+    do case_index = 1, size(exponents)
+      call fitted_panel_rule([0._wp, pack(midpoints, midpoints < surface), surface], 0._wp, exponents(case_index), &
+        x, w, status)
+      call assert_true('tail-only fitted rule accepted', status == NEUTRAL_OK)
+      exact = 0._wp
+      do k = 0, n-1
+        exact = exact+coefficients(k)*surface**(exponents(case_index)+k+1)/(exponents(case_index)+k+1)
+      end do
+      rule_error = max_or_nan([rule_error, abs(sum(w*tail_integrand(x, exponents(case_index)))-exact)/abs(exact)])
+    end do
+    call fitted_panel_rule([0._wp, pack(midpoints, midpoints < join), join, &
+      pack(midpoints, midpoints > join .and. midpoints < surface), surface], join, 1._wp, x, w, status)
+    exact = 0._wp
+    do k = 0, n-1
+      exact = exact+coefficients(k)*surface**(k+2)/real(k+2,wp)
+    end do
+    mixed_error = abs(sum(w*tail_integrand(x, 1._wp))-exact)/abs(exact)
+    write(*,'(A,2ES24.15)') 'FITTED_RULE exactness, tail-only and mixed (relative) ', rule_error, mixed_error
+    call assert_true('fitted rule exact for (s_*-s)**a times degree n-1 on tail panels', rule_error <= 1.e-12_wp)
+    call assert_true('fitted rule exact for degree 2n-1 left of the join', status == NEUTRAL_OK .and. &
+      mixed_error <= 1.e-12_wp)
+
+    ! The join (row 1) and the surface (row 2) passing the panel end at midpoints(20) by +-offset cells.
+    jumps = 0._wp
+    do o = 1, size(offsets)
+      do side = -1, 1, 2
+        call fitted_panel_rule([0._wp, pack(midpoints, midpoints < midpoints(20)+side*offsets(o)*spacing), &
+          midpoints(20)+side*offsets(o)*spacing, pack(midpoints, midpoints > midpoints(20)+side*offsets(o)*spacing &
+          .and. midpoints < surface), surface], midpoints(20)+side*offsets(o)*spacing, 0.25_wp, x, w, status)
+        call assert_true('fitted rule with the join at a panel end accepted', status == NEUTRAL_OK)
+        jumps(1,o) = jumps(1,o)+side*sum(w*smooth_integrand(x, surface))
+        base = midpoints(20)+side*offsets(o)*spacing
+        call fitted_panel_rule([0._wp, pack(midpoints, midpoints < base), base], join, 0.25_wp, x, w, status)
+        call assert_true('fitted rule with the surface at a panel end accepted', status == NEUTRAL_OK)
+        jumps(2,o) = jumps(2,o)+side*sum(w*smooth_integrand(x, base))
+      end do
+    end do
+    write(*,'(A,6ES12.4)') 'FITTED_RULE crossing jumps (join; surface) at 1e-3, 1e-5, 1e-7 cells ', &
+      jumps(1,:), jumps(2,:)
+    ! Per row: linear (or faster) decay of the jump over two decades of the offset, or a jump at rounding level.
+    decay = 0._wp
+    do k = 1, 2
+      if (maxval(abs(jumps(k,:))) <= 1.e-14_wp) cycle
+      decay = max_or_nan([decay, abs(jumps(k,2))/abs(jumps(k,1)), abs(jumps(k,3))/abs(jumps(k,2))])
+    end do
+    call assert_true('fitted rule continuous to first order as a breakpoint passes a panel end', decay <= 2.e-2_wp)
+
+    call fitted_panel_rule([0._wp, 0.3_wp, 0.2_wp, surface], join, 0.25_wp, x, w, status)
+    call assert_true('decreasing breakpoints refused', status == NEUTRAL_BAD_INPUT)
+    call fitted_panel_rule([0._wp, 0.3_wp, surface], join, -0.5_wp, x, w, status)
+    call assert_true('negative tail exponent refused', status == NEUTRAL_BAD_INPUT)
+    call fitted_panel_rule([0._wp, ieee_value(1._wp, ieee_quiet_nan), surface], join, 0.25_wp, x, w, status)
+    call assert_true('non-finite breakpoint refused', status == NEUTRAL_BAD_INPUT)
+    call fitted_panel_rule([0._wp, 0.3_wp, 0.3_wp, surface], join, 0.25_wp, x, w, status)
+    call assert_true('repeated breakpoint gives an empty panel', status == NEUTRAL_OK .and. size(x) == 2*n)
+  end subroutine fitted_rule_check
+
+  ! (s_*-s)**a sum_k (-1)**k/(k+1) (s_*-s)**k, k < FITTED_PANEL_NODES, with s_* = 0.4871 (fitted_rule_check).
+  elemental real(wp) function tail_integrand(s, a) result(f)
+    real(wp), intent(in) :: s, a
+    integer :: k
+
+    f = 0._wp
+    do k = 0, FITTED_PANEL_NODES-1
+      f = f+(-1._wp)**k/real(k+1,wp)*(0.4871_wp-s)**(a+k)
+    end do
+  end function tail_integrand
+
+  elemental real(wp) function smooth_integrand(s, cut) result(f)
+    real(wp), intent(in) :: s, cut
+
+    f = (cut-s)**0.25_wp*exp(s)
+  end function smooth_integrand
 
   ! surface_moment_rows against hand-assembled rows, its lambda jets against central differences of the carrier, and
   ! add_surface_matter's jet map.

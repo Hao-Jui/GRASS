@@ -227,7 +227,8 @@ contains
     real(wp) :: margin_form, margin_point, ratio, gap, h, value_gap, x, r, mu, e, p, cs2, q(4,6), c, eight_pi
     real(wp) :: poles(3), admission(2), trials(3,setup%nt), scale(2), setup_gap(0:3), wrong_gap
     integer :: k, status_form, status_point, status_plus, status_minus
-    integer :: i, j, n_s, node, node_count, map_kind, sample, column, t, n_trial, first_sample, counts(0:3), wrong
+    integer :: i, j, n_s, node, node_count, node_rows, map_kind, sample, column, t, n_trial, first_sample, counts(0:3)
+    integer :: wrong
     call assert_true('coefficient form held', setup%coefficient_form)
     do k = 1, 4
       call evaluate_potential_qnm(setup, omega*factors(k), value, status_form, pencil=s_form, margin=margin_form)
@@ -290,7 +291,9 @@ contains
     setup_gap(1:) = 0._wp
     eight_pi = 8._wp*acos(-1._wp)
     do map_kind = grid_source, quadrature
-      node_count = n_s*setup%grid%n_mu
+      node_rows = n_s
+      if (map_kind == quadrature) node_rows = size(setup%quad_fluid,1)
+      node_count = node_rows*setup%grid%n_mu
       n_trial = setup%nt
       first_sample = 2
       if (map_kind == product_source) then
@@ -301,8 +304,8 @@ contains
         first_sample = 3
       end if
       do node = 1, node_count
-        i = mod(node-1,n_s)+1
-        j = (node-1)/n_s+1
+        i = mod(node-1,node_rows)+1
+        j = (node-1)/node_rows+1
         select case (map_kind)
         case (grid_source)
           if (.not. setup%fluid(i,j)) cycle
@@ -954,13 +957,13 @@ contains
       last = last_fluid(j)
       if (setup%status /= NEUTRAL_OK) then
         write(*,'(A,I3,A,F10.7,A,I5,A,ES23.15,A,*(I5))') 'PQNM_CELL_REFUSED ray ', j, ' mu ', setup%grid%mu(j), &
-          ' last ', last, ' s_surface ', setup%x(setup%grid%n_s+1,j), ' fluid indices ', &
+          ' last ', last, ' s_surface ', setup%x(size(setup%x,1),j), ' fluid indices ', &
           pack([(i, i = 1, setup%grid%n_s)], setup%fluid(:,j))
         cycle
       end if
-      t = (setup%x(setup%grid%n_s+1,j)-setup%grid%s(last))/(setup%grid%s(last+1)-setup%grid%s(last))
+      t = (setup%x(size(setup%x,1),j)-setup%grid%s(last))/(setup%grid%s(last+1)-setup%grid%s(last))
       write(*,'(A,I3,A,F8.5,A,I5,A,2ES22.14,A,ES11.3,A,2ES14.6)') 'PQNM_CELL ray ', j, ' mu ', setup%grid%mu(j), &
-        ' last ', last, ' s, s_surface ', setup%grid%s(last), setup%x(setup%grid%n_s+1,j), '  t ', t, &
+        ' last ', last, ' s, s_surface ', setup%grid%s(last), setup%x(size(setup%x,1),j), '  t ', t, &
         "  max density RHS at last and next rows ", maxval(abs(setup%density_rhs(:,:,last,j))), &
         maxval(abs(setup%density_rhs(:,:,last+1,j)))
 

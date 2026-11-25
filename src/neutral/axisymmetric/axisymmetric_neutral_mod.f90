@@ -109,7 +109,7 @@ contains
     real(wp), allocatable :: amat(:,:), gram(:,:), local_a(:,:), z(:,:), reference(:), hessenberg(:,:)
     real(wp), allocatable :: full_coefficients(:)
     real(wp) :: rr, sn, h_scale, eps_step, implicit, true_residual, rbar(SDIV)
-    integer :: nb, nf, n_s, n_mu, nq, nt, nc, i, j, k, a, info, iterations, radial_reach, band, mode_variant
+    integer :: nb, nf, n_s, n_mu, n_q, nq, nt, nc, i, j, k, a, info, iterations, radial_reach, band, mode_variant
     integer :: status
     logical :: own_workspace
 
@@ -159,7 +159,8 @@ contains
       radial_scale, potentials, radial_reach, band)
     call surface_fitted_quadrature(s, result%mu, wm, potentials, nodes, node_jets, node_e, node_p, node_cs2, &
       node_volume, node_log_h)
-    nq = (n_s+1)*n_mu
+    n_q = size(nodes,1)-1
+    nq = (n_q+1)*n_mu
 
     ! Local maps on the solver grid (off axis and centre) from solver-grid background jets.
     allocate(Dt_solver(MDIV,MDIV), Dtt_solver(MDIV,MDIV), grid_jets(4,6,SDIV,MDIV), node_maps(SDIV,MDIV))
@@ -196,20 +197,20 @@ contains
     grid_xi(1,:,:,:) = r_e*zr; grid_xi(2,:,:,:) = zt; grid_xi(3,:,:,:) = dzr; grid_xi(4,:,:,:) = dzt
 
     ! Local maps at the surface-fitted quadrature nodes (EOS at the first-integral enthalpy).
-    allocate(quad_maps(n_s+1,n_mu), quad_xi(4,n_s+1,n_mu,nt), weight(nq))
+    allocate(quad_maps(n_q+1,n_mu), quad_xi(4,n_q+1,n_mu,nt), weight(nq))
     weight = 0._wp
     do j = 1, n_mu
-      do i = 1, n_s+1
+      do i = 1, n_q+1
         rr = r_e*nodes(i,j)/(1._wp-nodes(i,j))
         call prepare_point_geometry(rr, result%mu(j), node_jets(:,:,i,j), point)
         call prepare_local_maps(point, node_log_h(i,j), quad_maps(i,j), status)
         ! The vacuum surface node only feeds the Delta ln h diagnostic, so its inactive map is omitted.
-        if (status /= NEUTRAL_OK .and. i == n_s+1) cycle
+        if (status /= NEUTRAL_OK .and. i == n_q+1) cycle
         if (status /= NEUTRAL_OK) then
           result%message = 'm=0 neutral: local fluid rows failed at a quadrature node'
           return
         end if
-        if (i <= n_s) weight(i+(j-1)*(n_s+1)) = node_volume(i,j)*quad_maps(i,j)%n*quad_maps(i,j)%ut
+        if (i <= n_q) weight(i+(j-1)*(n_q+1)) = node_volume(i,j)*quad_maps(i,j)%n*quad_maps(i,j)%ut
       end do
       call make_trial_functions(0, j_max, k_max, nodes(:,j)/(1._wp-nodes(:,j)), result%mu(j:j), zr, status, &
         zt, dzr, dzt)
@@ -274,9 +275,9 @@ contains
       call regrid_fields(reshape(response(:,k), [4,SDIV,MDIV], order=[2,3,1]), s_gp, background_mu, s, result%mu, &
         2, regridded)
       do j = 1, n_mu
-        do i = 1, n_s+1
+        do i = 1, n_q+1
           do a = 1, 4
-            call interp(s, regridded(a,:,j), n_s, nodes(i,j), metric_q(a,i+(j-1)*(n_s+1),k))
+            call interp(s, regridded(a,:,j), n_s, nodes(i,j), metric_q(a,i+(j-1)*(n_q+1),k))
           end do
         end do
       end do
@@ -284,8 +285,8 @@ contains
     end do
     allocate(samples(2*nq,nc), amat(nt+merge(1, 0, mode_variant == VARIANT_UNIFORM_ROTATION),nc))
     do j = 1, n_mu
-      do i = 1, n_s+1
-        a = i+(j-1)*(n_s+1)
+      do i = 1, n_q+1
+        a = i+(j-1)*(n_q+1)
         samples(a,:) = sqrt(quad_maps(i,j)%energy*quad_maps(i,j)%cs2)*b(a,:)
         samples(nq+a,:) = sqrt(quad_maps(i,j)%kappa_tilde)*om0(a,:)
       end do
@@ -456,8 +457,8 @@ contains
       real(wp) :: c(3), cx(3), u(3), dp(4)
       integer :: ii, jj, idx
       do jj = 1, n_mu
-        do ii = 1, n_s+1
-          idx = ii+(jj-1)*(n_s+1)
+        do ii = 1, n_q+1
+          idx = ii+(jj-1)*(n_q+1)
           associate(maps => quad_maps(ii,jj))
             if (.not. maps%active) then
               b(idx,k) = 0._wp; dj(idx,k) = 0._wp; f0(idx,k) = 0._wp; om0(idx,k) = 0._wp
@@ -485,8 +486,8 @@ contains
       real(wp) :: values(nq)
       integer :: ii, jj
       do jj = 1, n_mu
-        do ii = 1, n_s+1
-          values(ii+(jj-1)*(n_s+1)) = quad_maps(ii,jj)%energy
+        do ii = 1, n_q+1
+          values(ii+(jj-1)*(n_q+1)) = quad_maps(ii,jj)%energy
         end do
       end do
     end function quad_energy
@@ -498,8 +499,8 @@ contains
       row = 0._wp
       do kk = 1, nc
         do jj = 1, n_mu
-          do ii = 1, n_s
-            idx = ii+(jj-1)*(n_s+1)
+          do ii = 1, n_q
+            idx = ii+(jj-1)*(n_q+1)
             associate(maps => quad_maps(ii,jj))
               cx = 0._wp
               if (kk <= nt) cx = matmul(maps%displacement, quad_xi(:,ii,jj,kk))
@@ -545,8 +546,8 @@ contains
         reference = 0._wp
         n_ref = size(reference_profile)
         do jj = 1, n_mu
-          do ii = 1, n_s+1
-            idx = ii+(jj-1)*(n_s+1)
+          do ii = 1, n_q+1
+            idx = ii+(jj-1)*(n_q+1)
             rq = min(r_e*nodes(ii,jj)/(1._wp-nodes(ii,jj)), reference_radius(n_ref))
             bq = lagrange_profile(rq)
             if (quad_maps(ii,jj)%active) reference(idx) = sqrt(quad_maps(ii,jj)%energy/quad_maps(ii,jj)%cs2)*bq
@@ -612,7 +613,7 @@ contains
       result%gradient_minimum = huge(1._wp)
       result%cylindrical_minimum = huge(1._wp)
       do jj = 1, n_mu
-        do ii = 1, n_s
+        do ii = 1, n_q
           associate(maps => quad_maps(ii,jj))
             rr = r_e*nodes(ii,jj)/(1._wp-nodes(ii,jj))
             call prepare_point_geometry(rr, result%mu(jj), node_jets(:,:,ii,jj), point)
@@ -647,11 +648,11 @@ contains
       ! Fluid fields of the mode on the solver grid: source plus the local metric-induced part.
       call add_metric_part(grid_f)
       call regrid_fields(reshape(grid_f, [6,SDIV,MDIV], order=[2,3,1]), s_gp, background_mu, s, result%mu, 2, gl)
-      allocate(fj(6,6,n_s+1,n_mu))
+      allocate(fj(6,6,n_q+1,n_mu))
       do aa = 1, 6
         call field_jets(gl(aa,:,:), Dr, Drr, Dt0, Dtt0, jets)
         do jj = 1, n_mu
-          do ii = 1, n_s+1
+          do ii = 1, n_q+1
             do kk = 1, 6
               call interp(s, jets(kk,:,jj), n_s, nodes(ii,jj), fj(aa,kk,ii,jj))
             end do
@@ -661,8 +662,8 @@ contains
       xi = 0._wp; pot = 0._wp
       do kk = 1, nt
         do jj = 1, n_mu
-          do ii = 1, n_s+1
-            idx = ii+(jj-1)*(n_s+1)
+          do ii = 1, n_q+1
+            idx = ii+(jj-1)*(n_q+1)
             xi(:,idx) = xi(:,idx)+result%mode%coefficients(kk)*quad_xi(:,ii,jj,kk)
             pot(:,idx) = pot(:,idx)+result%mode%coefficients(kk)*metric_q(:,idx,kk)
           end do
@@ -672,8 +673,8 @@ contains
       sum_d = 0._wp; sum_e = 0._wp; sum_o = 0._wp; sum_f = 0._wp
       surf_num = 0._wp; surf_den = 0._wp
       do jj = 1, n_mu
-        do ii = 1, n_s+1
-          idx = ii+(jj-1)*(n_s+1)
+        do ii = 1, n_q+1
+          idx = ii+(jj-1)*(n_q+1)
           if (.not. quad_maps(ii,jj)%active) cycle
           associate(maps => quad_maps(ii,jj))
             dp(TO_POTENTIAL) = pot(:,idx)
@@ -702,7 +703,7 @@ contains
               abs(real(rows(3),wp))/max(terms(1), tiny(1._wp))])
             result%angular_momentum_residual = max_or_nan([result%angular_momentum_residual, &
               abs(real(rows(4),wp))/max(terms(2), tiny(1._wp))])
-            if (ii > n_s) then
+            if (ii > n_q) then
               surf_num = surf_num+wm(jj)*(fq+dot_product(xi(1:2,idx), maps%ell))**2
               surf_den = surf_den+wm(jj)*(fq**2+dot_product(xi(1:2,idx), maps%ell)**2)
               cycle
@@ -722,7 +723,7 @@ contains
             term_o = abs(real(rows_o(5:6),wp))
             term_e = abs(real(rows(5:6)-rows_e(5:6)-rows_o(5:6),wp))
             ! Band: within four radial grid spacings of the surface node.
-            kk = merge(2, 1, nodes(n_s+1,jj)-nodes(ii,jj) < 4._wp*DS)
+            kk = merge(2, 1, nodes(n_q+1,jj)-nodes(ii,jj) < 4._wp*DS)
             sum_d(kk) = sum_d(kk)+weight(idx)*sum(defect**2)
             sum_e(kk) = sum_e(kk)+weight(idx)*sum(term_e**2)
             sum_o(kk) = sum_o(kk)+weight(idx)*sum(term_o**2)
