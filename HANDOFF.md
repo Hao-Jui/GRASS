@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-24 — DISPATCHED: Astra cost study of the panelled weak rule (investigation only)
+
+- Owner request. Codex astra `xhigh`, fast tier, worktree `GRASS.wt/weak_cost` detached at d064405 (weak_rule lane's
+  consumer-count commit). Brief `~/.celephais/briefs/brief_weak_rule_cost_astra_20261124.md`.
+- Turn 1 read-only (candidate list, profiling plan). Profiling and scratch prototypes start only after the weak_rule
+  lane's rule commit exists; dispatcher resumes Astra with that commit. No production change; proposals come back
+  for owner review. Deliverable `records/qnm/weak_rule_cost.md` + evidence.
+- Bars: exact rearrangements pole equal to 1e-12 relative; changes of the discrete sum |dIm| <= 1e-8, |dRe| <= 1e-9;
+  only measured speedups ranked. Prune `GRASS.wt/weak_cost` at harvest.
+
 ## 2026-11-24: owner funded the fluid weak-rule fix; Opus lane dispatched
 
 - Owner: "fund it". Opus lane (shared interface: point count per ray no longer `size(s)`), worktree
