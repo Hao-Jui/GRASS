@@ -1,5 +1,17 @@
 # Development handoff
 
+## 2026-11-24 — DISPATCHED: Astra on the three "structural floors" of the Fable study (investigation only)
+
+- Owner objections: per-root true factorisation is a floor of the certification contract, not of the problem;
+  full rank of the frequency update does not exclude structured factorisations or parametric model reduction; a
+  minimal separator is not a proof of optimal factorisation complexity. Per-spawn permission given.
+- Codex astra xhigh, fast tier, `GRASS.wt/floors` (base da42628), brief
+  `~/.celephais/briefs/brief_structural_floors_astra_20261124.md`. Per floor: precise claim (theorem / count under
+  assumptions / observation), two independent attacks with counts, measurements on dumped operators (numerical
+  ranks, solution-manifold decay, contraction factors), verdict REAL / CONTRACT-ONLY / OPEN. The certification
+  contract is open to redesign provided the guarantee is at least as strong. Deliverable
+  `records/qnm/structural_floors.md`.
+
 ## 2026-11-24 — DISPATCHED: displacement survey profile + unfilled far block in the block LU (sol xhigh)
 
 - Owner: "run the profile for proposal 1. do 3, harvest even ~6 %". Worktree `GRASS.wt/lu_far` (base 8b3eb47),
