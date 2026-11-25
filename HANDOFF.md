@@ -1,5 +1,24 @@
 # Development handoff
 
+## 2026-11-24 — Fable first-principles study: no order-of-magnitude exact elimination within the fixed discretisation
+
+- Research only (no build, run or edit). `records/qnm/fastest_algorithm_design.md` (252 lines); three identities
+  PASS exit 0 under the watchdog, dispatcher-run (`wolfram/egal_fastest_algorithm.wl <1..3>`). All numbers are
+  operation counts from code or figures from cited records, none measured by the study.
+- Floor argument [derived, unmeasured]: minimal separator = three radial nodes of 10 n_mu unknowns = the present
+  block band; the operator difference between two frequencies is full rank, and 14 single-vector solves on a
+  stored factor already cost one LU; roots at 1e-10 need ~9 + n_roots factorisations (measured survey: 16 for 7).
+- Proposals: (1) one sum-factorised node-product operator for both closures: IL assembly 4.5e6 `add_entry` calls
+  per evaluation -> block fills (~8 % of an IL survey [P]); displacement's three dense zgemm products
+  (`displacement_qnm_mod.f90:1049,1057,1058`, 2.4e9 operations at nt = 45, 93 % of the LU count, 1.7 GB of dense
+  terms at 801) routed through the IL node-product body. (2) graded exterior radial grid, 1.33-1.6x [conjectured];
+  changes the discrete operator, conflicts with the "no radial decoupling yet" ruling: owner's call. (3) unfilled
+  far blocks in the LU, 21 % of LU operations, ~6 % of an evaluation.
+- Rejected with counts: certification without a factorisation at the root, corrections on an old factor,
+  exterior-first elimination, adjoint 2n+1 rule.
+- Deciding observation for (1), not run: 5 ms `sample` of one m = 0 displacement survey; fails if
+  `subtract_block_product` + `quadratic_block_value` < 10 % of wall.
+
 ## 2026-11-24 — Suite audit harvested (c7eeadd): trivial tests are not where the cost is
 
 - sol lane `test_audit` (base 4c18e95, before the nonradial re-pin); worktree deleted. `records/tests/test_suite_audit.md`
