@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 Frozen pass with the single-reconstruction Green rule: defect 1/400 to 1/1700 of native (scratch, sol)
+
+- One frozen pass on the exact mapped TOV state, spherical routes only (rho monopole, gama n = 1), scratch copy; record `records/core/equilibrium_green_frozen_pass.md` (+ TSV, patch). K0: native 1601 x 41 reproduces 1.949e-6 / 1.150e-6 / 2.149e-6.
+- MPA1_SR rho/gama/alpha defect, native -> scheme: 101: 1.0e-3/2.9e-4/1.1e-3 -> 6.8e-7/1.1e-6/8.2e-7; 201: 2.2e-4/7.0e-5/2.4e-4 -> 8.9e-8/4.0e-8/1.0e-7; 401: 4.6e-5/1.7e-5/5.0e-5 -> 4.3e-8/7.0e-8/4.1e-8. SLy_SR (crust, M 1.41) same picture (401: 1.8e-8/2.6e-8/1.8e-8). Scheme at 101 is below native at 1601.
+- Hamiltonian norm of the scheme = that of the exact TOV state to 3 digits (native 2-3x larger); the 2026-11-23 directional variant gives 4 to 130 (fails as registered).
+- Pre-registered label was NOT FUND because the order bar (>= 3.5 on both pairs) is missed: first pair 2.93-4.75, second pair 0.7-1.5 at the reference floor (gama absolute 6.4e-9 at 401, 6.9e-9 at 801). Floor shown for gama only.
+- Design correction found: moving r^2 into the kernel fails in the terminal compactified cell (first run: rho defect 2.04 from cell 400 alone); cells outside the star use the bounded native combination.
+- Scope: sphere, frozen, two routes. Not checked: rotation, iteration, l > 0, alpha non-spherical, timing. Owner decision open: fund the rotating iterated step / production design. Worktree `GRASS.wt/green_pass` removed.
+
 ## 2026-11-25 Unpushed dev history rewritten: twelve HANDOFF.md blobs over 1 MB removed (owner request)
 
 - `git filter-repo --strip-blobs-bigger-than 1000000` on the unpushed span, done in a throwaway clone; tip tree identical (12c98734), origin/dev unchanged and still an ancestor; 839 -> 833 commits. Blob scan of origin/dev..dev: 0.

@@ -1,0 +1,632 @@
+diff --git a/src/theory/spin_integration_mod.f90 b/src/theory/spin_integration_mod.f90
+index b33ae94..40d9754 100644
+--- a/src/theory/spin_integration_mod.f90
++++ b/src/theory/spin_integration_mod.f90
+@@ -1,25 +1,32 @@
+ module spin_integration_mod
+   use precision_mod, only: wp
++  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
++  use brent_mod, only: brent_core
++  use spectral_hub_mod, only: gauss_legendre, gauss_legendre_refined
+   use iso_fortran_env, only: int32
+   use para_mod, only: wp, SDIV, MDIV, LMAX, s_gp, mu, sin_theta, s_pwr, &
+                       rho, gama, alpha, ww, omg, sphi, &
+-                      energy, pressure, enthalpy, velocity_sq, &
++                      energy, pressure, enthalpy, velocity_sq, h_center, log_h, &
+                       P_2n, P1_2n_1, l_uni, KAPPA, C, G, MSUN, MB, pi, KSCALE, &
+                       r_ratio, r_e, enthalpy_min, s_e, SMAX, &
+                       Omega_c, Omega_e, sphi_m, &
+                       B_coup, mphi_r, mass, mass_0, ang_mom, &
+                       A_diff, lambda1, lambda2, solver_type, output, timing, eos_file
+   use cheb_mod, only: cheb_fit_stats, cheb_std_base, cheb_get_deriv_point
+-  use eos_mod, only: n0_at_e
++  use eos_mod, only: n0_at_e, find_cell, pe_at_h, tail_gamma
+   use exporter_mod, only: initial_data_for_sacra_aei
+   use export_paths_mod, only: SACRA_EXPORT_DIR
+-  use toolkit_mod, only: bessel_even_tables
++  use toolkit_mod, only: bessel_even_tables, expm1_safe
+   use spin_derivatives_mod, only: deriv_s_sub, deriv_m_sub
+   use spin_workspace_mod
+-  use lapack_interfaces_mod, only: dgemm, dpbsv
++  use lapack_interfaces_mod, only: dgemm, dpbsv, dgesv
+   implicit none
+   private
+   public :: get_all_targets, update_alpha_potential, virial_grv2, output_helper, write_restart_file
++  public :: frozen_green_rule, frozen_green_regions, frozen_rho_cell_moments, check_smooth_green
++  integer :: frozen_green_rule = 0
++  integer, allocatable :: frozen_green_regions(:)
++  real(wp), allocatable :: frozen_rho_cell_moments(:,:)
+ 
+ contains
+ 
+@@ -239,6 +246,10 @@ contains
+                  weighted_even_basis(:,c1:c2), MDIV, 0.0_wp, proj_work(:,1:c2-c1+1), SDIV)
+       do ic = 1, c2 - c1 + 1
+         n = c1 + ic - 2
++        if (frozen_green_rule /= 0 .and. n == 0) then
++          f2n(2:) = f2n(2:)*rad_ratio_g(2:)
++          cycle
++        end if
+         call green_rho(n, f2n, proj_work(:,ic), radial_quad_weights, rad_left_rho, rad_ratio_s, &
+                        D2_metric_rho(:,c1+ic-1), lp, rs)
+         f2n(2:) = f2n(2:) * rad_ratio_g(2:)
+@@ -278,6 +289,10 @@ contains
+                    weighted_gama_basis(:,c1:c2), MDIV, 0.0_wp, proj_work(:,1:c2-c1+1), SDIV)
+         do ic = 1, c2 - c1 + 1
+           n = c1 + ic - 1
++          if (frozen_green_rule /= 0 .and. n == 1) then
++            f2n(2:) = f2n(2:)*rad_ratio_g(2:)
++            cycle
++          end if
+           call green_multipole(n, f2n, proj_work(:,ic), radial_quad_weights, &
+                                rad_inv_s1, .false., D2_metric_gama(:,n+1), lp, rs)
+           f2n(2:) = f2n(2:) * rad_ratio_g(2:)
+@@ -314,6 +329,8 @@ contains
+       end if
+     end if
+ 
++    if (frozen_green_rule /= 0) call spherical_green_targets()
++
+   contains
+ 
+     subroutine green_rho(n_phys, f2n, src, wgt, lp_coeff, lp_ratio, out, lp, rs)
+@@ -423,6 +440,492 @@ contains
+ 
+   end subroutine project_integrate
+ 
++  subroutine spherical_green_targets()
++    real(wp) :: radius_ratio(SDIV), cardinal(4,4,SDIV-1), inner(4,2,SDIV-1), outer(4,SDIV-1)
++    real(wp) :: moments(2,2,SDIV-1), matter(2,2,SDIV-1), accumulated(2,2,SDIV-1)
++    real(wp) :: nonmatter(SDIV,2), prefactors(SDIV,3), reduced(SDIV,2), nodal(SDIV,2)
++    real(wp) :: dg_scaled(SDIV), dg_reduced(SDIV), raw_h(SDIV), angular(2), centre_basis(4,4), result(SDIV,2)
++    real(wp) :: bounded_source(SDIV,2), panel_source(4,2)
++    integer :: first(SDIV-1), outer_first(SDIV-1), ray, cell, i, j, regions(SDIV-1)
++    logical :: directional, bounded_cells(SDIV-1)
++
++    if (.not. is_spherical() .or. mphi_r /= 0._wp .or. B_coup /= 0._wp .or. any(velocity_sq /= 0._wp)) &
++      error stop 'frozen Green rules require a static GR sphere'
++    directional = frozen_green_rule == 2
++    bounded_cells = .false.
++    select case (frozen_green_rule)
++    case (1)
++      raw_h = (h_center-enthalpy_min)+0.5_wp*((gama(1,1)+rho(1,1))-(gama(:,1)+rho(:,1)))
++      bounded_cells = raw_h(:SDIV-1) <= 0._wp
++    case (3)
++      bounded_cells(SDIV-1) = .true.
++    end select
++    if (bounded_cells(1)) error stop 'frozen Green centre requires the regular source'
++    call compute_radial_product_weights(directional, bounded_cells, radius_ratio, first, outer_first, &
++      cardinal, inner, outer)
++    if (allocated(frozen_green_regions)) deallocate(frozen_green_regions)
++    allocate(frozen_green_regions(SDIV-1))
++    frozen_green_regions = 0
++    accumulated = 0._wp
++    if (directional) then
++      ! The directional patch extrapolates the reduced source at the centre in r**2.
++      call lagrange_monomials(s2_geom(2:5)/s2_geom(5), centre_basis)
++    else
++      ! Evaluate lim(gama_s/s) with the same radial derivative used in precompute.
++      call deriv_s_sub(dg_s_cache, d2g_ss_cache)
++    end if
++
++    do ray = 1, MDIV
++      angular = [weighted_even_basis(ray,1), weighted_gama_basis(ray,1)]
++      if (directional) then
++        reduced(2:,1) = S_metric_rho(2:,ray)/s2_geom(2:)
++        reduced(2:,2) = S_metric_gama(2:,ray)/s2_geom(2:)
++        reduced(1,:) = matmul(centre_basis(1,:), reduced(2:5,:))
++        nodal(1,:) = 0._wp
++        nodal(2:,1) = radial_quad_weights(2:)*rad_inv_s1(2:)*S_metric_rho(2:,ray)
++        nodal(2:,2) = radial_quad_weights(2:)*rad_inv_s1(2:)*S_metric_gama(2:,ray)
++        do cell = 1, SDIV-3
++          i = outer_first(cell)
++          moments(:,2,cell) = matmul(outer(:,cell), reduced(i:i+3,:))
++        end do
++        do cell = SDIV-2, SDIV-1
++          moments(:,2,cell) = nodal(cell,:)
++        end do
++        do cell = 1, SDIV-2
++          i = first(cell)
++          do j = 1, 2
++            moments(j,1,cell) = dot_product(inner(:,j,cell), reduced(i:i+3,j))
++          end do
++        end do
++        do j = 1, 2
++          moments(j,1,SDIV-1) = dot_product(nodal(:SDIV-1,j), &
++            (sqrt(s2_geom(:SDIV-1)/s2_geom(SDIV)))**j)
++        end do
++      else
++        ! Spherical GR terms of build_source_terms.
++        dg_scaled = s1_geom*dg_s_cache(:,ray)
++        dg_reduced(1) = d2g_ss_cache(1,ray)
++        dg_reduced(2:) = (1._wp-s_gp(2:))**3*dg_s_cache(2:,ray)/s_gp(2:)
++        nonmatter(:,1) = e_gsm_cache(:,ray)*dg_reduced*(1._wp-0.5_wp*rho(:,ray)*(1._wp+0.5_wp*dg_scaled))
++        nonmatter(:,2) = -0.25_wp*e_gsm_cache(:,ray)*gama(:,ray)*dg_scaled*dg_reduced
++        prefactors(:,1) = 8._wp*pi*e_gsm_cache(:,ray)*e2alpha_r2_cache(:,ray)*Acoup4_cache(:,ray)
++        prefactors(:,2) = rho(:,ray)*prefactors(:,1)
++        prefactors(:,3) = (2._wp+gama(:,ray))*prefactors(:,1)
++        raw_h = (h_center-enthalpy_min)+0.5_wp*((gama(1,ray)+rho(1,ray))-(gama(:,ray)+rho(:,ray)))
++        if (maxval(abs(max(raw_h,0._wp)-(enthalpy(:,ray)-enthalpy_min)), mask=s_gp <= s_e) > &
++            64._wp*epsilon(1._wp)) error stop 'spherical first integral disagrees with frozen enthalpy'
++        if (frozen_green_rule == 1 .and. any(bounded_cells .neqv. (raw_h(:SDIV-1) <= 0._wp))) &
++          error stop 'spherical surface crosses different cells by ray'
++        if (any(bounded_cells .and. (raw_h(2:) > 0._wp))) error stop 'bounded Green cell contains matter'
++        ! Continue the bounded non-matter combination across any wet stencil node.
++        bounded_source(:,1) = e_gsm_cache(:,ray)*dg_scaled*(1._wp-0.5_wp*rho(:,ray)*(1._wp+0.5_wp*dg_scaled))
++        bounded_source(:,2) = -0.25_wp*e_gsm_cache(:,ray)*gama(:,ray)*dg_scaled**2
++        call surface_product_quadrature(raw_h, prefactors, first, cardinal, matter, regions)
++        where (raw_h(:SDIV-1) <= 0._wp) regions = 3
++        frozen_green_regions = max(frozen_green_regions, regions)
++        do cell = 1, SDIV-1
++          i = first(cell)
++          panel_source = nonmatter(i:i+3,:)
++          if (bounded_cells(cell)) panel_source = bounded_source(i:i+3,:)
++          moments(:,2,cell) = matmul(outer(:,cell), panel_source)
++          do j = 1, 2
++            moments(j,1,cell) = dot_product(inner(:,j,cell), panel_source(:,j))
++          end do
++        end do
++        moments = moments+matter
++      end if
++      do j = 1, 2
++        accumulated(j,:,:) = accumulated(j,:,:)+angular(j)*moments(j,:,:)
++      end do
++    end do
++    if (directional) then
++      ! The patch retains the native terminal sample, and a native prefix at the last node.
++      call green_product(radius_ratio, accumulated, result, nodal(SDIV,:)* &
++        [sum(weighted_even_basis(:,1)),sum(weighted_gama_basis(:,1))])
++    else
++      call green_product(radius_ratio, accumulated, result)
++      frozen_rho_cell_moments = accumulated(1,:,:)
++    end if
++    D2_metric_rho(:,1) = result(:,1)
++    D2_metric_gama(:,2) = result(:,2)
++  end subroutine spherical_green_targets
++
++  ! Shared scaled prefix and suffix for the rho monopole and gama n=1.
++  subroutine green_product(radius_ratio, moments, result, native_terminal)
++    real(wp), intent(in) :: radius_ratio(:), moments(:,:,:)
++    real(wp), intent(out) :: result(:,:)
++    real(wp), intent(in), optional :: native_terminal(2)
++    real(wp) :: suffix(2), prefix(2)
++    integer :: cell, ns
++
++    ns = size(radius_ratio)
++    suffix = 0._wp
++    if (present(native_terminal)) suffix = native_terminal
++    result(ns,:) = suffix
++    do cell = ns-1, 1, -1
++      suffix = suffix+moments(:,2,cell)
++      result(cell,:) = suffix
++    end do
++    prefix = 0._wp
++    do cell = 1, ns-1
++      prefix = [radius_ratio(cell+1),radius_ratio(cell+1)**2]*prefix+moments(:,1,cell)
++      if (cell == ns-1 .and. present(native_terminal)) prefix = moments(:,1,cell)
++      result(cell+1,:) = result(cell+1,:)+prefix
++    end do
++  end subroutine green_product
++
++  subroutine compute_radial_product_weights(directional, bounded_cells, radius_ratio, first, outer_first, &
++      cardinal, inner, outer)
++    logical, intent(in) :: directional, bounded_cells(:)
++    real(wp), intent(out) :: radius_ratio(:), cardinal(:,:,:), inner(:,:,:), outer(:,:)
++    integer, intent(out) :: first(:), outer_first(:)
++    real(wp) :: x(128,5), w(128,5), basis(4,4), radius(SDIV), width, stencil(4)
++    integer :: cell, i, n, route, rule
++
++    if (SDIV < 5 .or. s_pwr /= 1) error stop 'unsupported spherical product grid'
++    radius = s_gp/(1._wp-s_gp)
++    radius_ratio(1) = 0._wp
++    radius_ratio(2:) = radius(:SDIV-1)/radius(2:)
++    do rule = 1, size(x,2)
++      n = 2**(rule+2)
++      call gauss_legendre_refined(n, x(:n,rule), w(:n,rule))
++    end do
++    inner = 0._wp
++    outer = 0._wp
++    do cell = 1, SDIV-1
++      i = min(max(1,cell-1),SDIV-3)
++      if (directional) i = max(1,cell-2)
++      first(cell) = i
++      width = s_gp(cell+1)-s_gp(cell)
++      stencil = (s_gp(i:i+3)-s_gp(cell))/width
++      call lagrange_monomials(stencil, cardinal(:,:,cell))
++      if (.not. directional .or. cell <= SDIV-2) then
++        do route = 1, 2
++          call checked_product_panel(cell, cardinal(:,:,cell), route, bounded_cells(cell), x, w, inner(:,route,cell))
++        end do
++      end if
++      outer_first(cell) = i
++      basis = cardinal(:,:,cell)
++      if (directional) then
++        if (cell > SDIV-3) cycle
++        outer_first(cell) = cell
++        stencil = (s_gp(cell:cell+3)-s_gp(cell))/width
++        call lagrange_monomials(stencil, basis)
++      end if
++      call checked_product_panel(cell, basis, 0, bounded_cells(cell), x, w, outer(:,cell))
++    end do
++  end subroutine compute_radial_product_weights
++
++  ! The radial kernel measure is r dr for reduced sources and dr/r for bounded sources.
++  ! The prefix includes a scaled r**power in either case.
++  ! Split in 1-s near SMAX so the last cell uses the same cardinal through the narrow endpoint layer.
++  subroutine checked_product_panel(cell, basis, power, bounded, gx, gw, weights)
++    integer, intent(in) :: cell, power
++    logical, intent(in) :: bounded
++    real(wp), intent(in) :: basis(4,4), gx(:,:), gw(:,:)
++    real(wp), intent(out) :: weights(4)
++    real(wp) :: width, left_complement, right_complement, a, b, y, t, radius, radius_right, measure
++    real(wp) :: partial(4), previous(4), correction(4), increment(4), updated(4)
++    integer :: point, rule
++
++    left_complement = 1._wp-s_gp(cell)
++    right_complement = 1._wp-s_gp(cell+1)
++    width = s_gp(cell+1)-s_gp(cell)
++    radius_right = s_gp(cell+1)/right_complement
++    weights = 0._wp
++    a = left_complement
++    do
++      b = max(right_complement,0.5_wp*a)
++      do rule = 1, size(gx,2)
++        partial = 0._wp
++        correction = 0._wp
++        do point = 1, 2**(rule+2)
++          y = a-(a-b)*gx(point,rule)
++          t = (left_complement-a+(a-b)*gx(point,rule))/width
++          radius = (s_gp(cell)+width*t)/y
++          if (bounded) then
++            measure = (a-b)*gw(point,rule)/(radius*y**2)
++          else
++            measure = (a-b)*gw(point,rule)*radius/y**2
++          end if
++          if (power /= 0) measure = measure*(radius/radius_right)**power
++          increment = measure*matmul([1._wp,t,t*t,t*t*t], basis)-correction
++          updated = partial+increment
++          correction = (updated-partial)-increment
++          partial = updated
++        end do
++        if (.not. all(ieee_is_finite(partial))) error stop 'nonfinite Green cardinal moment'
++        if (rule > 1) then
++          if (maxval(abs(partial-previous)) <= 1.e-14_wp*maxval(abs(partial))) exit
++        end if
++        previous = partial
++      end do
++      if (rule > size(gx,2)) then
++        write(*,*) 'Green moment missed tolerance', cell, power, a, b
++        error stop 'Green moment missed tolerance'
++      end if
++      weights = weights+partial
++      if (b == right_complement) exit
++      a = b
++    end do
++  end subroutine checked_product_panel
++
++  subroutine check_smooth_green(errors)
++    real(wp), intent(out) :: errors(2)
++    real(wp) :: ratio(SDIV), cardinal(4,4,SDIV-1), inner(4,2,SDIV-1), outer(4,SDIV-1)
++    real(wp) :: moments(2,2,SDIV-1), result(SDIV,2), reference(SDIV,2), radius(SDIV), source(SDIV)
++    real(wp) :: panel_source(4)
++    integer :: first(SDIV-1), outer_first(SDIV-1), cell, i, j
++    logical :: bounded_cells(SDIV-1)
++
++    bounded_cells = .false.
++    bounded_cells((SDIV+1)/2:) = .true.
++    call compute_radial_product_weights(.false., bounded_cells, ratio, first, outer_first, cardinal, inner, outer)
++    radius = s_gp/(1._wp-s_gp)
++    source = exp(-radius**2)
++    do cell = 1, SDIV-1
++      i = first(cell)
++      panel_source = source(i:i+3)
++      if (bounded_cells(cell)) panel_source = panel_source*radius(i:i+3)**2
++      moments(:,2,cell) = dot_product(outer(:,cell),panel_source)
++      do j = 1, 2
++        moments(j,1,cell) = dot_product(inner(:,j,cell),panel_source)
++      end do
++    end do
++    call green_product(ratio, moments, result)
++    reference(1,:) = 0.5_wp
++    reference(2:,1) = sqrt(pi)*erf(radius(2:))/(4._wp*radius(2:))
++    do i = 2, SDIV
++      reference(i,2) = -expm1_safe(-radius(i)**2)/(2._wp*radius(i)**2)
++    end do
++    reference = reference-0.5_wp*source(SDIV)
++    errors = maxval(abs(result-reference),dim=1)/maxval(abs(reference),dim=1)
++  end subroutine check_smooth_green
++
++
++  ! Step-3 adaptation of perturbation_grid_mod's surface_product_quadrature.
++  ! The equilibrium products have unit endpoint weight and start at cell 1.
++  subroutine surface_product_quadrature(h, prefactors, first, cardinal, moments, regions)
++    integer, intent(in) :: first(:)
++    real(wp), intent(in) :: h(:), prefactors(:,:), cardinal(:,:,:)
++    real(wp), intent(out) :: moments(:,:,:)
++    integer, intent(out) :: regions(:)
++    integer, parameter :: np = 6, nq = 4
++    real(wp) :: gx(nq), gw(nq), unit_nodes(np), unit_weights(np), lagrange(np,np)
++    real(wp) :: knots(size(log_h)), coeff(4), smooth(4,3), weights(np,2)
++    real(wp) :: left, width, cell_right, radius_right, surface, surface_cell_root, root_t, wet_right
++    real(wp) :: left_h, right_h, knot, crust_right, panel_left, panel_right
++    real(wp) :: join_p, join_e, join_excess, power
++    integer :: last, cell, i, k, j
++
++    if (size(log_h) < 2 .or. tail_gamma <= 1._wp .or. tail_gamma > 2._wp) error stop 'invalid equilibrium EOS tail'
++    knots = exp(log_h)-enthalpy_min
++    if (knots(1) <= 0._wp .or. any(knots(2:) <= knots(:size(knots)-1))) error stop 'invalid enthalpy knots'
++    call pe_at_h(exp(log_h(1)), join_p, join_e)
++    join_excess = expm1_safe(knots(1))
++    power = 1._wp/(tail_gamma-1._wp)
++    call gauss_legendre(nq, gx, gw)
++    call gauss_legendre(np, unit_nodes, unit_weights)
++    call lagrange_monomials(unit_nodes, lagrange)
++
++    last = count(h > 0._wp)
++    if (last < 1 .or. last >= SDIV .or. any(h(:last) <= 0._wp) .or. any(h(last+1:) > 0._wp)) &
++      error stop 'invalid spherical enthalpy root bracket'
++    i = first(last)
++    coeff = matmul(cardinal(:,:,last), h(i:i+3))
++    left_h = h(last)
++    right_h = h(last+1)
++    surface_cell_root = 1._wp
++    if (right_h /= 0._wp) surface_cell_root = crossing(0._wp)
++    surface = s_gp(last)+(s_gp(last+1)-s_gp(last))*surface_cell_root
++
++    moments = 0._wp
++    regions = 0
++    do cell = 1, last
++      i = first(cell)
++      left = s_gp(cell)
++      cell_right = s_gp(cell+1)
++      width = cell_right-left
++      radius_right = cell_right/(1._wp-cell_right)
++      root_t = (surface-left)/width
++      if (cell == last) root_t = surface_cell_root
++      wet_right = min(1._wp,root_t)
++      if (wet_right <= 0._wp) cycle
++      if (h(cell) <= h(cell+1)) error stop 'enthalpy must decrease across each wet cell'
++      coeff = matmul(cardinal(:,:,cell), h(i:i+3))
++      smooth = matmul(cardinal(:,:,cell),prefactors(i:i+3,:))
++      left_h = h(cell)
++      right_h = max(0._wp,h(cell+1))
++
++      crust_right = wet_right
++      if (right_h < knots(1)) then
++        crust_right = 0._wp
++        if (left_h > knots(1)) crust_right = crossing(knots(1))
++        regions(cell) = 2
++      end if
++
++      weights = 0._wp
++      if (crust_right > 0._wp) then
++        k = find_cell(knots, left_h)
++        if (left_h > knots(size(knots))) k = size(knots)
++        if (knots(k) >= left_h) k = k-1
++        panel_left = 0._wp
++        do while (k >= 1)
++          knot = knots(k)
++          if (knot <= max(right_h,knots(1))) exit
++          panel_right = crossing(knot)
++          if (panel_right <= panel_left .or. panel_right >= crust_right) error stop 'unordered EOS knot panels'
++          call add_crust_panel(panel_left, panel_right)
++          panel_left = panel_right
++          k = k-1
++          if (regions(cell) == 0) regions(cell) = 1
++        end do
++        call add_crust_panel(panel_left, crust_right)
++        do j = 1, np
++          call add_products(crust_right*unit_nodes(j), weights(j,:))
++        end do
++      end if
++      if (wet_right > crust_right) call tail_products(crust_right, wet_right)
++    end do
++
++  contains
++
++    ! As in surface_product_quadrature, Brent works in a shifted local cell coordinate.
++    real(wp) function crossing(level) result(t)
++      real(wp), intent(in) :: level
++      real(wp) :: scaled
++      logical :: found
++
++      knot = level
++      call brent_core(sqrt(2._wp), sqrt(2._wp), sqrt(2._wp), 0._wp, scaled, knot_residual, &
++        relative_tol=8._wp*epsilon(1._wp), found=found)
++      if (.not. found) error stop 'equilibrium enthalpy crossing lost its bracket'
++      t = max(0._wp,min(1._wp,scaled-1._wp))
++    end function crossing
++
++    subroutine knot_residual(t, residual)
++      real(wp), intent(in) :: t
++      real(wp), intent(out) :: residual
++      real(wp) :: x
++
++      x = t-1._wp
++      residual = (dot_product([1._wp,x,x*x,x*x*x], coeff)-knot)/(left_h-right_h)
++    end subroutine knot_residual
++
++    subroutine add_crust_panel(a, b)
++      real(wp), intent(in) :: a, b
++      real(wp) :: x, t, p, e, value, powers(np)
++      integer :: g, n
++
++      if (b <= a) return
++      do g = 1, nq
++        x = a+(b-a)*gx(g)
++        value = enthalpy_min+dot_product([1._wp,x,x*x,x*x*x], coeff)
++        call pe_at_h(value, p, e)
++        t = x/crust_right
++        powers = [(t**(n-1), n=1,np)]
++        weights(:,1) = weights(:,1)+(b-a)*gw(g)*(e+p)*matmul(powers, lagrange)
++        weights(:,2) = weights(:,2)+(b-a)*gw(g)*p*matmul(powers, lagrange)
++      end do
++    end subroutine add_crust_panel
++
++    subroutine tail_products(a, b)
++      real(wp), intent(in) :: a, b
++      real(wp) :: exponent, mu_k(0:np-1), depth_a, x, excess, depth, product(np,2)
++      integer :: kind, n
++
++      depth_a = root_t-a
++      do kind = 1, 2
++        exponent = power+real(kind-1,wp)
++        call surface_power_moments([a,b], root_t, exponent+1._wp, mu_k)
++        product(:,kind) = (b-a)*depth_a**exponent*matmul(mu_k,lagrange)
++      end do
++      do n = 1, np
++        x = a+(b-a)*unit_nodes(n)
++        depth = dot_product([1._wp,x,x*x,x*x*x], coeff)
++        excess = expm1_safe(depth)/(join_excess*(root_t-x))
++        if (excess <= 0._wp) error stop 'nonpositive wet tail enthalpy'
++        product(n,1) = product(n,1)*(join_e+join_p)*exp(depth-knots(1))*excess**power
++        product(n,2) = product(n,2)*join_p*excess**(power+1._wp)
++        call add_products(x, product(n,:))
++      end do
++    end subroutine tail_products
++
++    subroutine add_products(t, weight)
++      real(wp), intent(in) :: t, weight(2)
++      real(wp) :: pref(3), source(2), x, radius, kernel, ratio
++
++      pref = matmul([1._wp,t,t*t,t*t*t], smooth)
++      source = [dot_product(pref(:2), weight), pref(3)*weight(2)]
++      x = left+width*t
++      radius = x/(1._wp-x)
++      ratio = radius/radius_right
++      kernel = width*radius/(1._wp-x)**2
++      moments(:,1,cell) = moments(:,1,cell)+kernel*[ratio,ratio**2]*source
++      moments(:,2,cell) = moments(:,2,cell)+kernel*source
++    end subroutine add_products
++  end subroutine surface_product_quadrature
++
++  subroutine lagrange_monomials(nodes, lagrange)
++    real(wp), intent(in) :: nodes(:)
++    real(wp), intent(out) :: lagrange(:,:)
++    integer :: info
++    real(wp) :: vandermonde(size(nodes),size(nodes))
++    integer :: pivots(size(nodes)), np, node, k
++
++    np = size(nodes)
++    lagrange = 0._wp
++    do node = 1, np
++      lagrange(node,node) = 1._wp
++      do k = 0, np-1
++        vandermonde(node,k+1) = nodes(node)**k
++      end do
++    end do
++    call dgesv(np, np, vandermonde, np, pivots, lagrange, np, info)
++    if (info /= 0) error stop 'singular Green interpolation cardinals'
++  end subroutine lagrange_monomials
++
++  ! integrals(k) = int_0^1 t**k (1-f t)**(q-1) dt on a wet interval below the surface (t inward-to-outward, f its width
++  ! over the depth of its inner end), k = 0..ubound, for the tail product rules; zero for an empty interval.
++  pure subroutine surface_power_moments(wet, surface, q, integrals)
++    real(wp), intent(in) :: wet(2), surface, q
++    real(wp), intent(out) :: integrals(0:)
++    real(wp) :: depth, fraction, ratio, coefficient, binomial, largest, term
++    integer :: j, k, l
++
++    integrals = 0._wp
++    if (wet(2) <= wet(1)) return
++    depth = surface-wet(1)
++    fraction = (wet(2)-wet(1))/depth
++    ratio = 1._wp-fraction
++    ! A local binomial series up to f = 1/2 avoids the cancellation of the primitives, which lose (1/f)**(k+1).
++    if (fraction < 0.5_wp) then
++      do j = 0, ubound(integrals,1)
++        integrals(j) = 1._wp/real(j+1,wp)
++      end do
++      coefficient = 1._wp
++      do k = 1, 96
++        coefficient = coefficient*fraction*(real(k,wp)-q)/real(k,wp)
++        largest = 0._wp
++        do j = 0, ubound(integrals,1)
++          term = coefficient/real(k+j+1,wp)
++          integrals(j) = integrals(j)+term
++          largest = max(largest, abs(term)/integrals(j))
++        end do
++        if (largest <= epsilon(1._wp)) exit
++      end do
++    else
++      do j = 0, ubound(integrals,1)
++        binomial = 1._wp
++        do l = 0, j
++          integrals(j) = integrals(j)+binomial*(1._wp-ratio**(q+real(l,wp)))/(q+real(l,wp))
++          binomial = -binomial*real(j-l,wp)/real(l+1,wp)
++        end do
++        integrals(j) = integrals(j)/fraction**(j+1)
++      end do
++    end if
++  end subroutine surface_power_moments
++
+   subroutine reconstruct()
+     call dgemm('N','T', SDIV, MDIV, LMAX+1, 1.0_wp, D2_metric_rho, SDIV, P_2n, MDIV, &
+                0.0_wp, target_rho, SDIV)
+diff --git a/src/tool/spectral_hub_mod.f90 b/src/tool/spectral_hub_mod.f90
+index 3b3f4a2..d5f2b00 100644
+--- a/src/tool/spectral_hub_mod.f90
++++ b/src/tool/spectral_hub_mod.f90
+@@ -3,7 +3,7 @@ module spectral_hub_mod
+   use precision_mod, only: wp
+   implicit none
+   private
+-  public :: legendre_sequence, gauss_legendre, gauss_lobatto, &
++  public :: legendre_sequence, gauss_legendre, gauss_legendre_refined, gauss_lobatto, &
+             chebyshev_lobatto_points, clenshaw_curtis_weights, barycentric_diff_matrices, &
+             barycentric_weights, integrate_tabulated, integrate_at_gauss_nodes
+ 
+@@ -55,13 +55,27 @@ contains
+   subroutine gauss_legendre(n, x, w)
+     integer, intent(in) :: n
+     real(wp), intent(out) :: x(n), w(n)
++    call gauss_legendre_rule(n, x, w, .false.)
++  end subroutine gauss_legendre
++
++  subroutine gauss_legendre_refined(n, x, w)
++    integer, intent(in) :: n
++    real(wp), intent(out) :: x(n), w(n)
++    call gauss_legendre_rule(n, x, w, .true.)
++  end subroutine gauss_legendre_refined
++
++  subroutine gauss_legendre_rule(n, x, w, refine)
++    integer, intent(in) :: n
++    real(wp), intent(out) :: x(n), w(n)
++    logical, intent(in) :: refine
+     integer :: i, iter, m
+-    real(wp) :: z, z1, pn, pnm1, dp, ddp, pi, scale
++    real(wp) :: z, z1, pn, pnm1, dp, ddp, pi, scale, tolerance
+ 
+     if (n < 1) error stop "gauss_legendre: n must be at least 1"
+ 
+     pi = 4.0_wp * atan(1.0_wp)
+     m = (n + 1) / 2
++    tolerance = merge(epsilon(1._wp),newton_tol,refine)
+ 
+     do i = 1, m
+       z = cos(pi * (i - 0.25_wp) / (n + 0.5_wp))
+@@ -72,14 +86,21 @@ contains
+           error stop "gauss_legendre: Newton step became singular"
+         z1 = z;  z = z1 - pn / dp
+         scale = max(1.0_wp, abs(z), abs(z1))
+-        if (abs(z - z1) <= newton_tol * scale) exit
++        if (abs(z - z1) <= tolerance * scale) exit
+       end do
+       if (iter > max_newton_iter) error stop "gauss_legendre: Newton iteration did not converge"
+       x(i) = -z;  x(n+1-i) = z
+-      w(i) = 2.0_wp / ((1.0_wp - z*z) * dp*dp);  w(n+1-i) = w(i)
++      if (refine) then
++        call legendre_sequence(n, z, pn, pnm1)
++        call legendre_derivatives(n, z, pn, pnm1, dp, ddp)
++        w(i) = 2.0_wp / ((1.0_wp - z)*(1.0_wp + z)*dp*dp)
++      else
++        w(i) = 2.0_wp / ((1.0_wp - z*z)*dp*dp)
++      end if
++      w(n+1-i) = w(i)
+     end do
+     call to_unit_interval(n, x, w)
+-  end subroutine gauss_legendre
++  end subroutine gauss_legendre_rule
+ 
+   subroutine gauss_lobatto(n, x, w)
+     integer, intent(in)  :: n
