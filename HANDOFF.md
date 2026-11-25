@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-24 — Suite audit harvested (c7eeadd): trivial tests are not where the cost is
+
+- sol lane `test_audit` (base 4c18e95, before the nonradial re-pin); worktree deleted. `records/tests/test_suite_audit.md`
+  + `.tsv`. Proposal only, nothing cut.
+- [M] 78 CTest rows (43 `add_test` calls), 648.57 s serial on a shared machine, 2833 stored scalars; 76 pass, the
+  two nonradial rows failed as expected at that base (re-pinned since, e9b3303). First full serial pass today.
+- [M] Proposal: 78 -> 62 rows, 2833 -> 2743 stored scalars, but only 4.05 s of credited wall: deleted and merged
+  rows are sub-second unit rows and fatal-injection rows. Wall sits in ~10 rows (`test_m0_rotating` 78 s kept;
+  `physical_f_mode_reject_continuity` / `_reject_point` 37.7 / 37.5 s; `test_m0_radial` 29.4; `test_m0_rotating_qnm`
+  29.5); their savings are ceilings (0-37 s), unisolated: each needs the shared equilibrium solved once for
+  several rows, i.e. merged processes, which loses process isolation of fatal paths.
+- Not funded. Decision for the owner: row count (cheap, 16 rows) or wall (needs shared-setup merges, real work).
+
 ## 2026-11-24 — DISPATCHED: Fable first-principles study of the fastest QNM pole algorithm (research only)
 
 - Owner request and per-spawn permission. Brief `~/.celephais/briefs/brief_fastest_algorithm_fable_20261124.md`.
