@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-24 — DISPATCHED: one node-product operator for both closures (Opus, Fable proposal 3.1)
+
+- Owner "go, fund proposal 1 with Opus". Worktree `GRASS.wt/node_operator` (base 4a79e21), brief
+  `~/.celephais/briefs/brief_node_operator_opus_20261124.md`. Turn 1 read-only with design answers.
+- Items, separately committed and measured: displacement A'U, A'U', A''U through the IL node-product body moved to
+  a common owner; displacement operator value from node terms (dense term sets, 1.7 GB at 801, removed); IL
+  assembly by direct block fills. Gates: sphere pole known answer, poles and survey outputs to 1e-12 of |omega|,
+  unit identity against the dense products, reach rows (a needed re-pin is a STOP to the dispatcher), paired
+  timings and RSS; an item with < 1 % gain and no memory gain is reverted.
+
 ## 2026-11-24 — Displacement survey profile: dense products 13.5 % (passes the 10 % bar); LU far-block skip NO GAIN, removed
 
 - sol xhigh lane `lu_far`; worktree deleted. Profile record `records/qnm/displacement_survey_profile.md`.
