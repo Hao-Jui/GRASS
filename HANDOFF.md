@@ -1,5 +1,50 @@
 # Development handoff
 
+## 2026-11-24: m = 0 Im error budget (astra): dominant source = radial quadrature of the fluid density response
+
+- Record `records/qnm/qnm_m0_im_budget.md`, raw rows `.tsv` (5,434), identities `wolfram/egal_m0_im_budget.wl` (nine,
+  each exit 0 under the watchdog, run by the dispatcher), logs and scratch instruments
+  `records/qnm/qnm_m0_im_budget_evidence.tar.zst` (480321 B, md5 e246ffeec3c1886401727af0252714bf). Base a7c277a (IL
+  one-sided stencils still present; m = 0 unaffected). Scratch only, no production change. Dispatcher spot check:
+  eight TSV roots equal the raw solver log lines.
+- [M] MPA1_SR sphere, 1601 -> 801, Im omega code (exact 0): IL (8,2) +1.77300e-5 (first IL m = 0 value on the merged
+  rows), displacement (5,3) -1.52396e-5. Ordered budget, share of each starting Im (IL / displacement):
+  fluid weak integral native -> knot-split reference 90.55 % / 111.39 % (Im becomes +1.676e-6 / +1.735e-6);
+  GRASS background -> independent TOV +4.83 / -6.35 %; TOV donor 1601 -> 3201 -3.98 / +4.78 %; receiver 801 -> 1601
+  +7.59 / -9.22 %; receiver 1601 -> 3201 +1.04 / -1.15 %; unassigned end -0.026 % / +0.549 % (-4.5e-9 / -8.4e-8).
+  Order of interventions changes a share by ~0.03e-6.
+- Source: one Gauss rule of `size(s)` points from the centre to the enthalpy cut per ray
+  (`perturbation_grid_mod.f90:78,107`), not aligned to EOS knots, interpolation-stencil changes or the tail join.
+  Only the density-response term carries it: IL baryon source s*delta_e (`potential_closure_mod.f90:190,195`,
+  integral `potential_qnm_mod.f90:1143`); displacement density-gradient factor of the Euler test
+  (`axisymmetric_fluid_rows_mod.f90:180`, `displacement_qnm_mod.f90:708`). That term alone: -1.60537e-5 / +1.69782e-5
+  repolished (predicted -1.60539e-5 / +1.69774e-5); the rest of the weak-rule change < 4e-9. Metric source and solved
+  field byte-identical under the change. Reference rule: 4 Gauss points per panel, panels split at stencil changes
+  and every 16th wet EOS knot incl. the tail join, fourth-power terminal map, 2,656 points per ray; all 4,201 knots
+  change it by < 3e-10, 8 points per panel by 4.6e-8 / 3.1e-8. Equal 8 or 24 panels at the same node count give
+  +1.1e-4 / -7.6e-5 (IL): the error is not monotone in the node count.
+- Second: receiver-grid part ~1.4e-6, same sign in both closures, in the metric rows at the surface (residual after
+  subtracting the fine stress on the coarse hats -2.42e-6 on the native donor); matter product moments 0.44 % / 0.11
+  %. Background: < 1e-6, four GRASS donors (801..3201) give no order. Closures with the weak rule resolved differ by
+  5.9e-8 (were 3.3e-5 apart).
+- Below 5 % by predictor ([P]): outer rows, centre rows, 8 -> 10 rays, gauge monopole, grid transfer, EOS response
+  form, root conditioning, trial enrichment. An alternative C2 interior carrier shifts Im by +2.44e-5 but that is its
+  own O(h^2) error (orders 2.000 over three receivers), not a production share. Constraint work reproduces the pole
+  (gap 0.04e-6 to 0.25e-6) as propagation, not as a source.
+- Other tables (same weak-rule change): MPA1_SRq, SLy_SRq, N1 all < 1.5e-9; so the error needs the resolved tail of
+  MPA1_SR. Rotating MPA1_SR chi = 0.20 (outside the inertial band): IL +1.0664e-5 -> +2.929e-6, displacement
+  -6.857e-6 -> +1.432e-6; true rotating damping unknown, one member only.
+- CORRECTION of the 2026-11-24 entry "Split of the weak continuity rule at the join: WITHDRAWN": that withdrawal was
+  wrong. Changed fact: Im moves by 1.6e-5 with the fluid Gauss rule alone (the stated reopening condition). The rate
+  argument used (5.6x per doubling vs the 3.5 % seen) read a plateau between sign changes as slow convergence and
+  assumed panels fixed relative to the kink; "m = 2 uses the same rule" does not transfer (m = 0 is ~100x more
+  sensitive to the surface layer).
+- Not established: the sign of the last IL gap (EOS sampling of the TOV reference moves it by 8e-9); any error common
+  to both closures; rotating and in-band behaviour. No fix designed or built: the next step is the owner's.
+- Worktrees deleted at this harvest: `im_attribution` (2.3 GB), `il_m0` (2.1 GB, donors and scratch IL m = 0 harness;
+  the harness port onto a7c277a is inside the evidence tarball under `tree/`), `surface_unify` (0.7 GB), `lorenz_im`
+  (0.1 GB, records identical to dev). Donors are rebuilt by the shoot recipe of `records/qnm/il_m0_mpa1_split.tsv`.
+
 ## 2026-11-24: worktrees sphere_limit and fmode_m2 deleted (owner)
 
 - `GRASS.wt/sphere_limit` (f359335; commit on dev as e14146d; 3.9 GB untracked scratch and build logs, not kept) and
@@ -224,7 +269,7 @@
   6 steps have one, so the count does not discriminate. Im falls 1.75e-5 -> 1.03e-5 over chi 0 -> .05 with no index
   change on any ray. On the sphere the surface sits on a node at every odd SDIV (cut fraction 0.999997).
 - Resources: solves 7-20 s, peak 1.95 GiB ((12,2) at 801); 3201 x 41 donor 0.09 GiB; zero swapouts.
-- Split of the weak continuity rule at the join: WITHDRAWN before any code (Gauss error on d^0.25 falls ~5.6x per
+- (WRONG, see the astra budget entry of 2026-11-24) Split of the weak continuity rule at the join: WITHDRAWN before any code (Gauss error on d^0.25 falls ~5.6x per
   doubling against the 3.5 % seen; m = 2 uses the same rule). Reopen only if a variant shows Im moving with the
   Gauss count alone. Oversampling is not a small edit: the Gauss count is `size(s)`
   (`perturbation_grid_mod.f90:51-54`, `potential_qnm_mod.f90:688`).
