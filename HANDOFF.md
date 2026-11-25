@@ -6,6 +6,24 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 Two-solve certification (Neon P1 + adjoint) prototype: passes IL m = 2, FAILS displacement m = 0, slower than production (not adopted)
+- Scratch prototype in `GRASS.wt/neon_fastest` (Opus), 401 x 8 MPA1_SR axis 0.8; record `records/qnm/two_solve_certification.md` + TSV.
+  Route: harmonic block preconditioner + GMRES for M_q u = B c_R and the adjoint, Newton step from the two solves, no factorisation.
+- Basis bug in Neon's falsifier: `H_sym = 0.5*(H_sym + transpose(H_sym))` (`falsifier_f1_f3.f90:649`) is invalid at m != 0 (asymmetry
+  1.00 at m = 2, 0.11 at m = 0): 80 iterations, no convergence. Unsymmetrised J^2 eigenvectors: 11/18/20 iterations incl. restarts.
+- IL m = +2, 11 roots: all certified in 2 Newton evaluations, max |d omega|/|omega| 1.25e-13; GMRES 12-18 per solve (marginal vs 20).
+- Displacement m = 0, 27 roots: 16 miss the 1e-13 accuracy bar (up to 1.8e-10), 11 did not converge in 4 evaluations. Dense LU in place
+  of GMRES gives the same offsets, so not a Krylov error; lane's unproven reading: roots sit at the pencil's evaluation floor
+  (production floors 6.2e-11, 7.3e-11) and the two-solve route has no floor rule.
+- Wall per root against production certification: 1.7-2.1x (IL), 1.9-3.6x (displacement) SLOWER, dense scratch matvec (a bound).
+- Missing against production's certificate: rcond, smallest-eigenvalue/isolation check, N_d-column jets, floor measurement.
+- Verdict: not adopted; scratch code and worktree removed. Reopen only with (i) a sparse matvec showing wall < production and (ii) a floor
+  rule for m = 0. Not checked: 801 grid, real survey candidates as starts, reflected IL branch, cause of the 3e-11 first-pass GMRES stall.
+- Neon assessment (same day): P1 preconditioner reproduced (11-17 iterations at m = 0); P5 streaming elimination not viable as stated
+  (the factor is reused for derivative solves, condition estimate and residual, `perturbation_grid_mod.f90`); the memory part was
+  served instead by the landing above.
+- Evidence: `records/qnm/two_solve_certification_evidence.tar.zst` (sources, scripts, logs; md5 4413f7e69d71ef3f880f6c2e9b2b23e1).
+
 ## 2026-11-25 QNM solve memory: second copy of the matrix removed, peak -31 % / -24 % at 801 x 8 (landed cea95fd)
 - Census (`records/qnm/qnm_memory_census.md`, 18e8bd8): peak RSS 1,616.61 MiB (displacement (5,3)) and 1,790.98 MiB (IL (8,1)) on
   MPA1_SR axis 0.80, 801 x 8, one thread; block LU and `factor%original` (kept only for the solved-RHS residual) 546.6 MiB each.
