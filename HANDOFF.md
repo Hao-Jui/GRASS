@@ -1,5 +1,13 @@
 # Development handoff
 
+## 2026-11-24: owner funded the fluid weak-rule fix; Opus lane dispatched
+
+- Owner: "fund it". Opus lane (shared interface: point count per ray no longer `size(s)`), worktree
+  `GRASS.wt/weak_rule` at 8258b35, brief `~/.celephais/briefs/brief_weak_rule_opus_20261124.md`. Turn 1 read-only
+  (design). One panelled rule aligned to EOS knots, stencil changes and the tail join; no option. Bars: MPA1_SR sphere
+  m = 0 |Im| <= 2.5e-6 in both closures; no error more than 1.5x worse elsewhere; node-crossing continuity kept; a
+  cost factor above 2 on a full root goes to the owner before building.
+
 ## 2026-11-24: m = 0 Im error budget (astra): dominant source = radial quadrature of the fluid density response
 
 - Record `records/qnm/qnm_m0_im_budget.md`, raw rows `.tsv` (5,434), identities `wolfram/egal_m0_im_budget.wl` (nine,
