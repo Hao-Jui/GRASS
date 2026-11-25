@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-24 — LANDED: nonradial rows re-pinned with a resolution-aware damping check; suite audit dispatched
+
+- Owner ruling: regression tests prevent degradation of numerical methods, they do not preserve historically
+  inaccurate numbers; 0.1 % on unresolved damping is not an acceptance criterion. Re-pin approved.
+- `tests/qnm/check_nonradial_block.sh`: Im and dIm compared (1e-5 + 1e-3 |Im|; 1.3e-9 + 1e-3 |dIm|) only where
+  |Im_ref| > 1e-6 f_ref; below that a number must be printed. f (1e-4) and df unchanged. 9 of 44 lines resolved
+  (threshold is the dispatcher's choice from the largest move today, 1.8e-7 f; not derived). Both `.ref` regenerated
+  on dev. [M] old `.ref` fails, new passes: 3/3 nonradial rows (15.7 s, 31.6 s, 0.2 s), temporary worktree deleted.
+- Residual risk: df stays at 0.1 % and moved up to 0.8 % on resolved lines today; may stale again.
+- OPEN: negative damping printed on several high-overtone lines at 201; 401/801 behaviour unknown.
+- DISPATCHED: suite-wide audit for trimmable tests, sol high, `GRASS.wt/test_audit` (base 4c18e95), brief
+  `~/.celephais/briefs/brief_test_suite_audit_sol_20261124.md`; audit and proposal only, record
+  `records/tests/test_suite_audit.md`.
+- Lane practice corrected: the suite lock is for builds and for jobs whose wall time is a deliverable; correctness
+  jobs in separate worktrees need no serialisation (separate `Cont/`).
+
 ## 2026-11-24 — LANDED: duplicate QNM root pins removed; nonradial rows OPEN (checker rule is the owner's call)
 
 - Squash of sol lane `test_cuts` (1d32d15); worktree deleted. Evidence `records/qnm/qnm_test_cuts_evidence.tar.zst`.
