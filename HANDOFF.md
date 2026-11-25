@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-24 — DISPATCHED: MPA1_SR quasi-radial F spin sequence redo, displacement only (sol high)
+
+- Owner: "redo quasiradial_f_spin_mpa1.pdf in the paper and remove IL results". Archived data (1bfb722) is stale:
+  sphere displacement Im -4.52e-4 then, +1.7625e-6 now. Worktree `GRASS.wt/spin_mpa1` (base 19aa725), brief
+  `~/.celephais/briefs/brief_qr_spin_mpa1_redo_sol_20261124.md`: 28 spins (chi 0..0.837), 1601x41 -> 801, (5,3),
+  archived recipe and identification rules; known answer = sphere pole to 1e-11; replaces
+  `records/qnm/qnm_f_spin_mpa1.tsv` (series 1 only). Dispatcher then updates the manuscript data, removes the IL
+  series from `QuasiRadialSpinMPA1.m` and renders with MATLAB.
+
 ## 2026-11-24 — DISPATCHED: Astra on the three "structural floors" of the Fable study (investigation only)
 
 - Owner objections: per-root true factorisation is a floor of the certification contract, not of the problem;
