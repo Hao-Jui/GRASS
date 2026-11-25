@@ -75,3 +75,44 @@ ruby record-inputs.rb logs/split.log logs/control/split.log > m0_fluid_inputs.ts
 Baseline split 30.318 s / 1.778 GiB peak RSS. 3201 export 0.385 s / 0.101 GiB, fixed projection capture 6.147 s / 1.002 GiB, control split 18.804 s / 2.284 GiB. The library build ran 32.893 s with two compiler jobs and 0.822 GiB aggregate peak footprint. All measurements were single-threaded with zero swapout growth. [Baseline log](../../build-test/fluid_inputs/logs/split.log) · [Control log](../../build-test/fluid_inputs/logs/control/split.log) · [Harness repairs](../../build-test/fluid_inputs/logs/harness-diagnosis.txt)
 
 Functions added — none. Reused archived `locator_probe.f90:78–105,107–277` and `replay/residual_probe.f90:201–222,346–375`. Searched `prepare_local_maps|surface_(fitted|product)_quadrature|uniform_background_enthalpy|surface_product_points|displacement_projection_column|solve_block_system|subtract_block_product` with `rg`. Production tree unchanged. Outside the measurement are the 3201 pole location, asymptotic order, spinning stars, other EOSs and any remedy.
+
+## MDIV control
+
+**Not angular.** At SDIV 1601, the receiver $\gamma$ max error fell by 0.186% from MDIV 41 to 81 and the donor max fell by 0.186%. The metric-class total Im fell by 0.342%, from $+12.030643$ to $+11.989515$ in $10^{-6}$ code units. The <20% gamma criterion applies. A4's >2× gamma trigger was inactive.
+
+Both models used spherical GR, MPA1_SR, uniform rotation with $\Omega=0$, Gauss–Lobatto equilibrium angles, LMAX 10, $s_{\rm pwr}=1$, $s_{\max}=0.999999999$, radius-update tolerance $10^{-7}$ and the CI panel's shooting tolerance $10^{-5}$. At MDIV 81 the archived 41 restart supplied the regridded seed and its $H_c=0.28463780163929542$ was held fixed. The original 41 model reached that $H_c$ via the baryonic-mass shoot. Final central energy densities were $8.6622797046284025\times10^{14}$ and $8.6622797046284038\times10^{14}$ g cm⁻³. Final radius-update residuals were $1.86114\times10^{-8}$ and $4.85466\times10^{-9}$. The 81 solve used two iterations.
+
+The redistributed 401 receiver kept its eight positive 16-point Gauss–Legendre rays, layout 2 and 45 trials. The standard quadratic tensor-product regrid samples the native 81 Gauss–Lobatto columns at those receiver angles. TOV retained its archived profile, central $H$ and 41-angle sampling. Its recorded scalar and surface values agree exactly. [Receiver sampling](../../src/perturbation/perturbation_grid_mod.f90#L705-L737) · [Regrid](../../src/core/regrid_mod.f90#L168-L202)
+
+| MDIV | Polished Re $\omega$ | Polished Im $\omega$ | Reduced residual | Isolation |
+|---:|---:|---:|---:|---:|
+| 41 | 2.4385955600132427 | $-6.9349975165033904\times10^{-7}$ | $1.12\times10^{-15}$ | $8.55\times10^{11}$ |
+| 81 | 2.4385955755313415 | $-6.7933411968239430\times10^{-7}$ | $2.43\times10^{-16}$ | $5.73\times10^{12}$ |
+
+The 81 polish passed the branch and isolation checks, with kinetic overlap 1.000000 and zero radial and ray nodes. The split used the new pole, vectors and centred slope. The all-TOV hybrid matched native $Fx,Cu_T,Bx,Sx$ to measured zero. Im moved toward zero by $1.41656\times10^{-8}$ code units. The mapped TOV pole was reused.
+
+| K4 input | 401 receiver (max / RMS / location), 41 → 81 | 1601 donor (max / RMS / location), 41 → 81 |
+|---|---|---|
+| $H-H_{\rm surf}$ | 9.717e−6 / 3.305e−6 / .98250 → 1.008e−5 / 3.396e−6 / .98250 | 1.047e−5 / 2.878e−6 / .99875 → 1.010e−5 / 2.924e−6 / .98375 |
+| $c_s^2$ | 1.597e−5 / 4.389e−6 / .98500 → 1.667e−5 / 4.513e−6 / .98500 | 1.600e−5 / 3.640e−6 / .98375 → 1.667e−5 / 3.715e−6 / .98500 |
+| Response moment | 7.625e−6 / 6.023e−6 / .97750 → 7.850e−6 / 6.204e−6 / .97750 | 7.636e−6 / 5.236e−6 / .97625 → 7.859e−6 / 5.397e−6 / .97750 |
+| $\gamma$ | 4.834e−6 / 3.555e−6 / .82000 → 4.825e−6 / 3.545e−6 / .82000 | 4.834e−6 / 3.552e−6 / .82125 → 4.825e−6 / 3.542e−6 / .82125 |
+| $r_e$, both grids | 8.508e−8 → 9.948e−8 | Scalar relative error |
+| $M$, both grids | 1.663e−6 → 1.616e−6 | Scalar relative error |
+
+[All paired K4 rows](../../build-test/fluid_inputs/logs/mdiv/k4-compare.tsv) give exact max, RMS and location for every measured input, plus surface coordinates and scalar errors. The main TSV appends the MDIV 81 results with prefix `mdiv81_`.
+
+| Class | MDIV 41 Im ($F,C,$ metric load) | MDIV 81 Im ($F,C,$ metric load) |
+|---|---:|---:|
+| Thermodynamics | +0.432896, +2.090438, −0.032946 | +0.562697, +2.687126, −0.022573 |
+| EOS response | −0.445809, −8.445893, −4.516244 | −0.581060, −9.057359, −4.573243 |
+| Surface | −0.020588, −0.088073, −1.894948 | −0.014388, −0.061549, −1.836616 |
+| Metric | +2.559440, +5.140593, +4.330610 | +2.561521, +5.126772, +4.301221 |
+| Radius | −0.048769, +0.093015, −0.049610 | −0.057026, +0.108761, −0.058009 |
+| Mass | 0, −0.265696, +0.265696 | 0, −0.258076, +0.258076 |
+
+Pieces use $10^{-6}$ code units. The inexact-weight result predates the landed Gauss–Lobatto product weights (`230ce69`). This test varies MDIV on the landed code. [Earlier sweep](../neutral/equilibrium_mdiv_sweep.md) · [Landed weights](../../src/theory/spin_workspace_mod.f90#L98-L118)
+
+Single-thread wall / peak RSS for the 81 donor, polish and combined K4/split were 0.457 s / 0.091 GiB, 13.027 s / 1.234 GiB, and 25.628 s / 1.805 GiB. Zero swapout growth. The archived MDIV 41 and radial-control inputs and logs retained their checksums. No new Fortran procedures. [Donor](../../build-test/fluid_inputs/logs/mdiv/81/donor.log) · [Polish](../../build-test/fluid_inputs/logs/mdiv/81/pole.log) · [Split](../../build-test/fluid_inputs/logs/mdiv/81/split.log) · [Harness repairs](../../build-test/fluid_inputs/logs/mdiv/harness-diagnosis.txt)
+
+Outside the test are MDIV 61, a weight ablation, the origin of the remaining metric error and the effect on spinning models.
