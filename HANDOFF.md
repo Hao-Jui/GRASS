@@ -1,5 +1,21 @@
 # Development handoff
 
+## 2026-11-24 — LANDED: shared interpolation stencil + displacement projection reuse (cebd925)
+
+- Squash of sol lane `weak_speed` (e60a434, 386202b); worktree deleted; logs in
+  `records/qnm/weak_speed_evidence.tar.zst`.
+- `toolkit_mod`: `interp` split into `prepare_radial_stencil` + `radial_stencil_value` (one interpolation
+  body); `complex_radial_value` serves the IL and displacement weak loops. `solve_displacement_qnm` prepares
+  `prepare_displacement_projection` once for its sampled and Muller callbacks.
+- [M] MPA1_SR sphere 1601x41 -> 801, 1 thread, median of 3 alternating pairs: displacement m = 0 root
+  36.30 -> 23.16 s (1.57x), RSS 1.914 -> 2.077 GiB; IL m = 2 root 70.26 -> 37.82 s (1.86x), RSS 1.527 -> 1.430 GiB.
+  Both roots are now faster than before the panelled rule (29.0 s, 51.4 s).
+- [M] Identity: 1296 old-vs-new interpolation edge cases bitwise; displacement pole 3.83e-15 / 5.63e-15 of |omega|;
+  IL pole bitwise; 49 reach rows pass with no pin or tolerance edited.
+- Dispatcher error: the first G2 bar ("relative per component") was wrong for Im ~ 1e-6; corrected to |omega|
+  normalisation; cost one resume.
+- Not measured: surveys (the study found them unchanged by the stencil), rotation, other EOS.
+
 ## 2026-11-24 — Fable first-principles study: no order-of-magnitude exact elimination within the fixed discretisation
 
 - Research only (no build, run or edit). `records/qnm/fastest_algorithm_design.md` (252 lines); three identities
