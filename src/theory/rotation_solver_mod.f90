@@ -34,7 +34,7 @@ subroutine rotation_solver
   real(wp) :: rho_pole_h, rho_center_h, rho_equator_h, ww_equator_h
   real(wp) :: sphi_pole_h, sphi_center_h, sphi_equator_h
   real(wp) :: root_mphi_re, sqrt_B_coup
-  logical :: zero_scalar_mode, neutral_active, omega_missing, omega_was_missing
+  logical :: zero_scalar_mode, neutral_active, omega_missing
   real(wp) :: convergence_tol
 
   ! ---------------------------------------------------------------
@@ -73,8 +73,9 @@ subroutine rotation_solver
     drho_prev = -1._wp; dgama_prev = -1._wp; dww_prev = -1._wp
     dsphi_prev = -1._wp; dre_prev = -1._wp
 
-    omega_missing = .false.; omega_was_missing = .false.
-    ! A rotating iterate without a real Omega cannot end the iteration, however small the change of r_e.
+    omega_missing = .false.
+    ! dif is the maximum relative change in r_e, rho, gama, ww and, when active, sphi.
+    ! A rotating iterate also needs a real Omega to end the iteration.
     do while( dif > convergence_tol .or. n_of_it < 2 .or. omega_missing )
       if (zero_scalar_mode) sphi = 0._wp
       sphi_m = maxval( sphi(:,1) * sqrt_B_coup )
@@ -93,7 +94,6 @@ subroutine rotation_solver
       call update_angular_velocity(r_e_new, gama_pole_h, rho_pole_h, gama_equator_h, rho_equator_h, &
         sphi_pole_h, sphi_equator_h, ww_equator_h)
       omega_missing = abs(r_ratio - 1._wp) >= epsilon(r_ratio) .and. Omega_e == 0._wp
-      omega_was_missing = omega_was_missing .or. omega_missing
 
       ! Also rescale back metric potentials here (except for omega / ww)
       call update_eos_and_velocity(r_e_new, gama_pole_h, rho_pole_h, sphi_pole_h, &
@@ -126,13 +126,13 @@ subroutine rotation_solver
         dww_norm   = field_update_norm(ww,   ww_prev_iter)
         dsphi_norm = field_update_norm(sphi, sphi_prev_iter)
         dre_norm   = abs(r_e_new - r_e_old)
-        if (neutral_active .or. omega_was_missing) then
-          ! Perturbation coefficients need settled fields, not only a settled radius.
-          ! So does a solve that passed an iterate without Omega: r_e can settle before the fields recover.
-          dif=max(dif,drho_norm/max(field_update_norm(rho,0._wp*rho),tiny(1._wp)), &
-            dgama_norm/max(field_update_norm(gama,0._wp*gama),tiny(1._wp)), &
-            dww_norm/max(field_update_norm(ww,0._wp*ww),tiny(1._wp)))
-        end if
+        ! Convergence requires the radius and all active fields to settle.
+        ! The relaxation controller above uses the radius change alone.
+        dif=max(dif,drho_norm/max(field_update_norm(rho,0._wp*rho),tiny(1._wp)), &
+          dgama_norm/max(field_update_norm(gama,0._wp*gama),tiny(1._wp)), &
+          dww_norm/max(field_update_norm(ww,0._wp*ww),tiny(1._wp)))
+        if (.not. zero_scalar_mode) &
+          dif=max(dif,dsphi_norm/max(field_update_norm(sphi,0._wp*sphi),tiny(1._wp)))
 
         q_rho  = contraction_ratio(drho_norm,  drho_prev)
         q_gama = contraction_ratio(dgama_norm, dgama_prev)
