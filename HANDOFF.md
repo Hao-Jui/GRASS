@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 LANDED: equilibrium stop tests field updates in every solve (dev 6df7eec, owner: "land")
+
+- `rotation_solver_mod.f90` stop: `dif` = max relative change of r_e, rho, gama, ww (and sphi when active) for every solve; the `neutral_active .or. omega_was_missing` gate and `omega_was_missing` are gone. Relaxation controller still sees the radius change alone.
+- Cost: suite iterations 7672 -> 8513 (+11 %); cold sphere 15 -> 20, axis 0.8 20 -> 27, axis 0.6 24 -> 35. Regrid warm start 2 -> 6 iterations (gama gap to cold 1.38e-6 -> 7.5e-8), so regridded donors are no longer left at two iterations; resolution controls should still state their iteration count.
+- Values moved: M 1e-5 to 2e-5, J 3e-5, GH M4/M^5 1.2e-4 / 2.3e-4, one rotating l=4 mode Im 3.2e-4. References regenerated whole: `test_gr_uniform.ref`, `test_gr_uryu.ref`, `test_nonradial_block_rotating.ref` (48 lines).
+- Scope limit: full suite was run before the re-pin (75/78 = those three); after it only the three were rerun (pass). Every stored result made with the old stop carries the 1e-5 under-convergence, including today's MPA1 spin sequence (707ef71) and the earlier background ladders.
+- Earlier entry "NOT landed (102a43b)" below is superseded by this one. Worktree `GRASS.wt/eq_stop` removed.
+
 ## 2026-11-25 Equilibrium Green rule: second order is the quadrature, not the formulation (design study, dev 3306af6)
 
 - Fable design study, 1-D model of the `green_rho` loop with real `d01gaf` weights; NOTHING run inside GRASS. Record `records/core/equilibrium_green_design.md`, script `wolfram/green_kink_coefficient.wls`, model + logs `records/core/equilibrium_green_design_evidence.tar.zst`.

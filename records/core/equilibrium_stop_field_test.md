@@ -1,4 +1,4 @@
-# Equilibrium stop: field test for every solve (2026-11-25, NOT LANDED)
+# Equilibrium stop: field test for every solve (2026-11-25; first NOT LANDED by the 5 % rule, then LANDED 6df7eec on owner ruling)
 
 Base f050487. Candidate: the gated field-update test of `src/theory/rotation_solver_mod.f90:127-135`
 (`dif = max(dif, d rho, d gama, d ww)`, each normalised) applied to every solve, not only
