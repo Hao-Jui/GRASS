@@ -1,5 +1,16 @@
 # Development handoff
 
+## 2026-11-25 — MPA1 figure reduced to F and H1; all-roots survey lane dispatched
+
+- Owner: drop the truncated H2/H3 from `quasiradial_f_spin_mpa1.pdf` (done: `QuasiRadialSpinMPA1.m` plots series
+  0 and 1 only, rerendered with MATLAB; the TSV keeps all four series) and make a separate plot of every root the
+  solver finds.
+- DISPATCHED: sol high, `GRASS.wt/spin_roots` (base a153012), brief
+  `~/.celephais/briefs/brief_qr_spin_mpa1_allroots_sol_20261125.md`: production m = 0 displacement band survey once
+  per spin (28 donors), every returned root, incomplete window and refusal recorded unfiltered in
+  `records/qnm/qnm_roots_spin_mpa1.tsv`; known answer = the four sphere survey roots to 1e-10. Dispatcher renders
+  the figure in the manuscript afterwards.
+
 ## 2026-11-25 — MPA1_SR quasi-radial spin sequence regenerated on current dev: F + H1-H3, displacement only (a4abd1a, f375d83)
 
 - sol lane `spin_mpa1`; worktree deleted. `records/qnm/qnm_f_spin_mpa1.tsv` replaced (series = mode 0..3, no IL
