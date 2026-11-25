@@ -51,3 +51,41 @@ The gama maximum fell by more than 2×. The Green-function split, asymptotic con
 Reused `evaluate_axisymmetric_equilibrium_residual` at [rotation_solver_mod.f90:249](../../src/theory/rotation_solver_mod.f90#L249), production target evaluation at [spin_integration_mod.f90:463](../../src/theory/spin_integration_mod.f90#L463), the archived TOV converter and mapper, [restart read](../../src/core/regrid_mod.f90#L19), and [K4 comparison](../../build-test/fluid_inputs/logs/gamma/build/locator_probe.f90#L220). No Fortran procedures added. The scratch driver is a program entry point. [Reuse search and plan](../../build-test/fluid_inputs/fixed_point/plan.txt)
 
 Monitored wall sum 17.586 s including builds and harness retries. Peak RSS 0.3565 GiB (compiler), sampled process-tree peak 0.3642 GiB, zero swapout growth. D1 model/receiver walls 3.17/0.68 s and 3.27/0.58 s. D2 known/TOV/scaled walls 0.15/0.12/0.12 s. D3 0.19 s. [Resources and checks](../../build-test/fluid_inputs/fixed_point/logs/verification.txt) · [Archive checksums](../../build-test/fluid_inputs/fixed_point/logs/post-run-checksums.txt)
+
+## Full iteration from TOV
+
+2026-11-25 · **Discretisation after all.** With the same mapped TOV start and the production radius criterion set to 1e−12, the 3201 × 41 donor gave a K4 gamma gap of **1.24770e−6**. This is below the registered 2.4e−6 premise check. The full iteration ran once per resolution. E0 activated the branch that runs only E1.
+
+### E0 · Tight 3201 donor
+
+The 3201 donor took 18 iterations with final radius `dif=8.16525e−15`. The 401-node K4 receiver gave a wet max/RMS of 1.24769587e−6 / 9.25624e−7 at s/s_* = 0.820000, with 1,688 common wet samples. The archived 1601 tight donor against the same divisor-10,000 TOV gave 4.82226237e−6 on that receiver, 3.865× larger. The earlier 3201 donor gave 4.87410e−6 and ended at `dif=1.21012e−9` under the 1e−7 default. It used a spherical guess. Both tolerance and starting state changed relative to that earlier run. The new 1601 and 3201 runs share the same TOV start and tolerance. [E0 solver](../../build-test/fluid_inputs/fixed_point/logs/relax/d-3201/relax.log) · [E0 K4](../../build-test/fluid_inputs/fixed_point/logs/relax/k4-3201/receiver.log) · [Earlier 3201 donor](../../build-test/fluid_inputs/logs/control/donor.log)
+
+### E1 · Tight 1601 donor and history
+
+Same GR configuration and central state as D2/D3. SDIV changed between the two runs. Both retained the original radius `dif` in the accelerator and stopping rule. Central energy matched the fixed input at recorded precision. E1 took 18 iterations and stopped at `dif=3.44265e−14`. At the final step, the incoming unrelaxed target defects were 2.412e−10 for rho and 2.769e−10 for gama in the field-peak norms. [E1 log](../../build-test/fluid_inputs/fixed_point/logs/relax/d-1601/relax.log)
+
+With the same symmetric pointwise denominator as K4, the archived 1e−12 GRASS donor matches to 9.58233e−11 on wet native nodes, below 1e−9. The all-grid field-peak normalisation gives 9.55715e−11. The literal all-grid pointwise threshold misses at node 1601, ray 1, s = SMAX. There the archived gama is −1.98855e−20, the relative difference is 7.21260e−6, and the inferred absolute difference is 1.43427e−25. The archived binary reader check reproduced the centre gamma and bounded the terminal difference from the logged symmetric relative ratio. [Known-answer checks](../../build-test/fluid_inputs/fixed_point/logs/relax/verification.txt)
+
+| Iteration | Wet max relative gamma gap to TOV | s/s_e | Radius dif |
+|---:|---:|---:|---:|
+| 1 | 1.29827e−6 | 0.75125 | 1.36655e−8 |
+| 2 | 2.73805e−6 | 0.79000 | 5.35348e−8 |
+| 4 | 4.39111e−6 | 0.81500 | 1.21726e−8 |
+| 8 | 4.82689e−6 | 0.82000 | 3.01947e−8 |
+| 16 | 4.82236e−6 | 0.82125 | 2.64524e−10 |
+| 18 | 4.82238e−6 | 0.82125 | 3.44265e−14 |
+
+Successive radius-dif ratios for iterations 15–18 were 0.521865, 0.516231, 0.511420 and 0.000254478. Iteration 17 used Aitken, followed by Picard at 18. The tail does not support a single contraction factor across that change.
+
+### Full-update endpoints and conditional variants
+
+Metric columns are native wet max relative magnitudes @ s/s_e with denominator max(|GRASS|, |TOV|). Scalar columns are signed relative differences from TOV, with M from the production mass integral.
+
+| Grid, update | gama | rho | alpha | ΔM/M | Δr_e/r_e |
+|---|---:|---:|---:|---:|---:|
+| 1601 × 41, all (E1) | 4.82238e−6 @ .82125 | 2.34050e−6 @ 1 | 2.56101e−6 @ 1 | +1.59970e−6 | −1.04894e−7 |
+| 3201 × 41, all (E0) | 1.24770e−6 @ .82125 | 4.11747e−7 @ 1 | 4.61878e−7 @ 1 | +3.61886e−7 | −7.04310e−8 |
+
+E2 and E3 were skipped under the E0 branch. The scratch driver exposes radius freeze after the production radius call, while preserving metric rescaling and targets. Matter freeze uses the existing `frozen_enthalpy` option and the production surface mask and EOS. These switches were off for both runs. At fixed r_e, the production pole-anchored first integral would generally drift in central H. The radius equation is what enforces the specified central enthalpy and the surface value together, so a separate matter-only switch would require changing one of those conditions. [Rotation loop](../../src/theory/rotation_solver_mod.f90#L81) · [Radius equation](../../src/theory/spin_updates_mod.f90#L55) · [First integral and mask](../../src/theory/spin_updates_mod.f90#L307) · [Scratch diff](../../build-test/fluid_inputs/fixed_point/logs/relax/rotation-scratch.diff)
+
+No test of the switched maps, continuation of the old 3201 donor to 1e−12, specific Green-integral source attribution, or F-pole rerun. Zero new Fortran procedures. No production edits. Build, E0 solve, E0 receiver and E1 walls were 7.753, 0.509, 0.630 and 0.222 s, sum 9.115 s. Peak RSS 0.369 GiB (build), sampled process-tree peak 0.376 GiB, zero swapout growth. [Commands](../../build-test/fluid_inputs/fixed_point/relax/run.sh) · [Logs](../../build-test/fluid_inputs/fixed_point/logs/relax/) · [Prior-input checksums](../../build-test/fluid_inputs/fixed_point/logs/relax/post-checksums.txt) · [TSV](m0_fixed_point.tsv)

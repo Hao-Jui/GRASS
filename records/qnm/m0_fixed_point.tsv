@@ -541,3 +541,289 @@ resources	build	process	wall	4.018482	s
 resources	build	process	maxrss_B	382795776	B				
 resources	build	process	peak_footprint_B	391036928	B				
 resources	build	process	swapout_pages	0	pages				
+E0	d-3201	solver	iterations	18	1				
+E0	d-3201	solver	final_dif	8.16525081216262249E-15	1				
+E0	d-3201	solver	stop_statistic	8.16525081216262249E-15	1				
+E0	d-3201	M	relative_gap	3.61886475452877221E-07	1				
+E0	d-3201	r_e	relative_gap	-7.04310426646870269E-08	1				
+E0	d-3201	M	mass	1.76305629696221411E+00	Msun				
+E0	d-3201	r_e	radius	9.23075932276493916E+00	km				
+E0	d-3201	energy_c	relative_error	0.00000000000000000E+00	1				
+E0	d-3201	H_c	absolute_error	0.00000000000000000E+00	code				
+E0	d-3201	H_surface_node	depth	5.75507723074575317E-10	code				
+E0	d-3201	gama	wet_pointwise_relative_max	1.24770422407194804E-06	1	1315	1		8.21249999178750079E-01
+E0	d-3201	gama	signed_relative_at_wet_max	-1.24770422407194804E-06	1	1315	1		8.21249999178750079E-01
+E0	d-3201	gama	field_peak_relative_max	7.33622635179368230E-07	1	890	1		5.55624999444375045E-01
+E0	d-3201	gama	absolute_max	6.70234057836838204E-08	code	890	1		5.55624999444375045E-01
+E0	d-3201	rho	wet_pointwise_relative_max	4.11747202677433796E-07	1	1601	1		9.99999999000000139E-01
+E0	d-3201	rho	signed_relative_at_wet_max	4.11747202677433796E-07	1	1601	1		9.99999999000000139E-01
+E0	d-3201	rho	field_peak_relative_max	2.44654599755374365E-07	1	3	1		1.24999999875000014E-03
+E0	d-3201	rho	absolute_max	2.48990725593145612E-07	code	3	1		1.24999999875000014E-03
+E0	d-3201	alpha	wet_pointwise_relative_max	4.61877992389825658E-07	1	1601	1		9.99999999000000139E-01
+E0	d-3201	alpha	signed_relative_at_wet_max	-4.61877992389825658E-07	1	1601	1		9.99999999000000139E-01
+E0	d-3201	alpha	field_peak_relative_max	3.11838841074322426E-07	1	3	1		1.24999999875000014E-03
+E0	d-3201	alpha	absolute_max	1.44438129900947843E-07	code	3	1		1.24999999875000014E-03
+E0	d-3201/iter-1	gama	wet_pointwise_relative_max	3.7878282309463156e-07	1	1204	1		7.51874999248125064E-01
+E0	d-3201/iter-1	solver	dif	1.3665545997129073e-08	1				
+E0	d-3201/iter-1	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-1	rho	target_defect_before_relaxation	3.85893379100769973E-07	1				
+E0	d-3201/iter-1	gama	target_defect_before_relaxation	3.18534767702351106E-07	1				
+E0	d-3201/iter-2	gama	wet_pointwise_relative_max	7.673228141405613e-07	1	1266	1		7.90624999209375123E-01
+E0	d-3201/iter-2	solver	dif	3.765824377817679e-09	1				
+E0	d-3201/iter-2	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-2	rho	target_defect_before_relaxation	6.78744168342836089E-08	1				
+E0	d-3201/iter-2	gama	target_defect_before_relaxation	3.19199639455620306E-07	1				
+E0	d-3201/iter-2	solver	dif_ratio	0.2755707220632694	1				
+E0	d-3201/iter-3	gama	wet_pointwise_relative_max	1.021032999091708e-06	1	1293	1		8.07499999192500040E-01
+E0	d-3201/iter-3	solver	dif	3.2024887776316464e-09	1				
+E0	d-3201/iter-3	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-3	rho	target_defect_before_relaxation	7.39534386274275469E-08	1				
+E0	d-3201/iter-3	gama	target_defect_before_relaxation	2.14479030311167004E-07	1				
+E0	d-3201/iter-3	solver	dif_ratio	0.8504084249110709	1				
+E0	d-3201/iter-4	gama	wet_pointwise_relative_max	1.1540030758980486e-06	1	1305	1		8.14999999185000101E-01
+E0	d-3201/iter-4	solver	dif	1.575393275888202e-08	1				
+E0	d-3201/iter-4	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-4	rho	target_defect_before_relaxation	8.24825561692542713E-08	1				
+E0	d-3201/iter-4	gama	target_defect_before_relaxation	1.41357142762745492E-07	1				
+E0	d-3201/iter-4	solver	dif_ratio	4.919278053031184	1				
+E0	d-3201/iter-5	gama	wet_pointwise_relative_max	1.2145898236967136e-06	1	1310	1		8.18124999181875090E-01
+E0	d-3201/iter-5	solver	dif	1.973646907698035e-08	1				
+E0	d-3201/iter-5	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-5	rho	target_defect_before_relaxation	6.69774958091340202E-08	1				
+E0	d-3201/iter-5	gama	target_defect_before_relaxation	9.14691875782233622E-08	1				
+E0	d-3201/iter-5	solver	dif_ratio	1.252796325784302	1				
+E0	d-3201/iter-6	gama	wet_pointwise_relative_max	1.2389473451626481e-06	1	1313	1		8.19999999180000105E-01
+E0	d-3201/iter-6	solver	dif	1.718722589242731e-08	1				
+E0	d-3201/iter-6	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-6	rho	target_defect_before_relaxation	4.63003018155273559E-08	1				
+E0	d-3201/iter-6	gama	target_defect_before_relaxation	5.69431583303614178E-08	1				
+E0	d-3201/iter-6	solver	dif_ratio	0.8708359041016942	1				
+E0	d-3201/iter-7	gama	wet_pointwise_relative_max	1.2473237989379605e-06	1	1314	1		8.20624999179375036E-01
+E0	d-3201/iter-7	solver	dif	1.2496580245814465e-08	1				
+E0	d-3201/iter-7	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-7	rho	target_defect_before_relaxation	2.92262902217131996E-08	1				
+E0	d-3201/iter-7	gama	target_defect_before_relaxation	3.40008795678858733E-08	1				
+E0	d-3201/iter-7	solver	dif_ratio	0.7270853553696792	1				
+E0	d-3201/iter-8	gama	wet_pointwise_relative_max	1.2494398280963715e-06	1	1314	1		8.20624999179375036E-01
+E0	d-3201/iter-8	solver	dif	8.163565809194263e-09	1				
+E0	d-3201/iter-8	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-8	rho	target_defect_before_relaxation	1.73934812996703571E-08	1				
+E0	d-3201/iter-8	gama	target_defect_before_relaxation	1.95046530718637379E-08	1				
+E0	d-3201/iter-8	solver	dif_ratio	0.6532639849152749	1				
+E0	d-3201/iter-9	gama	wet_pointwise_relative_max	1.2494578697446985e-06	1	1314	1		8.20624999179375036E-01
+E0	d-3201/iter-9	solver	dif	4.974052949611205e-09	1				
+E0	d-3201/iter-9	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-9	rho	target_defect_before_relaxation	9.93416826188822787E-09	1				
+E0	d-3201/iter-9	gama	target_defect_before_relaxation	1.08396745230367950E-08	1				
+E0	d-3201/iter-9	solver	dif_ratio	0.6092990570381817	1				
+E0	d-3201/iter-10	gama	wet_pointwise_relative_max	1.248970359946968e-06	1	1314	1		8.20624999179375036E-01
+E0	d-3201/iter-10	solver	dif	2.8882846704478126e-09	1				
+E0	d-3201/iter-10	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-10	rho	target_defect_before_relaxation	5.50509604793678607E-09	1				
+E0	d-3201/iter-10	gama	target_defect_before_relaxation	5.87862685294594691E-09	1				
+E0	d-3201/iter-10	solver	dif_ratio	0.5806702702418104	1				
+E0	d-3201/iter-11	gama	wet_pointwise_relative_max	1.2484978577457682e-06	1	1315	1		8.21249999178750079E-01
+E0	d-3201/iter-11	solver	dif	1.6196578240254248e-09	1				
+E0	d-3201/iter-11	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-11	rho	target_defect_before_relaxation	2.98154546755524060E-09	1				
+E0	d-3201/iter-11	gama	target_defect_before_relaxation	3.12833138753292874E-09	1				
+E0	d-3201/iter-11	solver	dif_ratio	0.5607680713045179	1				
+E0	d-3201/iter-12	gama	wet_pointwise_relative_max	1.2481578149716171e-06	1	1315	1		8.21249999178750079E-01
+E0	d-3201/iter-12	solver	dif	8.850761125407716e-10	1				
+E0	d-3201/iter-12	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-12	rho	target_defect_before_relaxation	1.58607748297205406E-09	1				
+E0	d-3201/iter-12	gama	target_defect_before_relaxation	1.63977927364323796E-09	1				
+E0	d-3201/iter-12	solver	dif_ratio	0.5464587022097317	1				
+E0	d-3201/iter-13	gama	wet_pointwise_relative_max	1.2479419754607938e-06	1	1315	1		8.21249999178750079E-01
+E0	d-3201/iter-13	solver	dif	4.739577209077608e-10	1				
+E0	d-3201/iter-13	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-13	rho	target_defect_before_relaxation	8.31769880879184730E-10	1				
+E0	d-3201/iter-13	gama	target_defect_before_relaxation	8.49307471062929606E-10	1				
+E0	d-3201/iter-13	solver	dif_ratio	0.5354993928682349	1				
+E0	d-3201/iter-14	gama	wet_pointwise_relative_max	1.2478139026819009e-06	1	1315	1		8.21249999178750079E-01
+E0	d-3201/iter-14	solver	dif	2.498663848223855e-10	1				
+E0	d-3201/iter-14	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-14	rho	target_defect_before_relaxation	4.31076114502001895E-10	1				
+E0	d-3201/iter-14	gama	target_defect_before_relaxation	4.35520114976913862E-10	1				
+E0	d-3201/iter-14	solver	dif_ratio	0.5271912953413269	1				
+E0	d-3201/iter-15	gama	wet_pointwise_relative_max	1.247741113711678e-06	1	1315	1		8.21249999178750079E-01
+E0	d-3201/iter-15	solver	dif	1.3005964584223456e-10	1				
+E0	d-3201/iter-15	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-15	rho	target_defect_before_relaxation	2.21236642947596645E-10	1				
+E0	d-3201/iter-15	gama	target_defect_before_relaxation	2.21423805389564860E-10	1				
+E0	d-3201/iter-15	solver	dif_ratio	0.5205167791365208	1				
+E0	d-3201/iter-16	gama	wet_pointwise_relative_max	1.2477010264127668e-06	1	1315	1		8.21249999178750079E-01
+E0	d-3201/iter-16	solver	dif	6.697800763269731e-11	1				
+E0	d-3201/iter-16	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-16	rho	target_defect_before_relaxation	1.12630138876052490E-10	1				
+E0	d-3201/iter-16	gama	target_defect_before_relaxation	1.11809553606801609E-10	1				
+E0	d-3201/iter-16	solver	dif_ratio	0.5149791635903977	1				
+E0	d-3201/iter-17	gama	wet_pointwise_relative_max	1.2476557812384982e-06	1	1315	1		8.21249999178750079E-01
+E0	d-3201/iter-17	solver	dif	3.421218022050673e-11	1				
+E0	d-3201/iter-17	solver	relaxation_method	Aitken	text				
+E0	d-3201/iter-17	rho	target_defect_before_relaxation	5.68575685130715604E-11	1				
+E0	d-3201/iter-17	gama	target_defect_before_relaxation	5.59824751757657641E-11	1				
+E0	d-3201/iter-17	solver	dif_ratio	0.5107972218003844	1				
+E0	d-3201/iter-18	gama	wet_pointwise_relative_max	1.247704224071948e-06	1	1315	1		8.21249999178750079E-01
+E0	d-3201/iter-18	solver	dif	8.165250812162622e-15	1				
+E0	d-3201/iter-18	solver	relaxation_method	Picard	text				
+E0	d-3201/iter-18	rho	target_defect_before_relaxation	6.07367696243407440E-11	1				
+E0	d-3201/iter-18	gama	target_defect_before_relaxation	6.94254329617620057E-11	1				
+E0	d-3201/iter-18	solver	dif_ratio	0.00023866502396326043	1				
+E1	d-1601	solver	iterations	18	1				
+E1	d-1601	solver	final_dif	3.44264640701552089E-14	1				
+E1	d-1601	solver	stop_statistic	3.44264640701552089E-14	1				
+E1	d-1601	M	relative_gap	1.59970125390707096E-06	1				
+E1	d-1601	r_e	relative_gap	-1.04894135932731558E-07	1				
+E1	d-1601	M	mass	1.76305847929856396E+00	Msun				
+E1	d-1601	r_e	radius	9.23075900464439592E+00	km				
+E1	d-1601	energy_c	relative_error	0.00000000000000000E+00	1				
+E1	d-1601	H_c	absolute_error	0.00000000000000000E+00	code				
+E1	d-1601	H_surface_node	depth	5.75509874131685528E-10	code				
+E1	d-1601	gama	wet_pointwise_relative_max	4.82237552122960037E-06	1	658	1		8.21249999178750079E-01
+E1	d-1601	gama	signed_relative_at_wet_max	-4.82237552122960037E-06	1	658	1		8.21249999178750079E-01
+E1	d-1601	gama	field_peak_relative_max	2.81016509647574222E-06	1	454	1		5.66249999433750095E-01
+E1	d-1601	gama	absolute_max	2.56735311246480968E-07	code	454	1		5.66249999433750095E-01
+E1	d-1601	rho	wet_pointwise_relative_max	2.34049948614729343E-06	1	801	1		9.99999999000000139E-01
+E1	d-1601	rho	signed_relative_at_wet_max	2.34049948614729343E-06	1	801	1		9.99999999000000139E-01
+E1	d-1601	rho	field_peak_relative_max	1.38426899615072549E-06	1	3	1		2.49999999750000028E-03
+E1	d-1601	rho	absolute_max	1.40880303134416351E-06	code	3	1		2.49999999750000028E-03
+E1	d-1601	alpha	wet_pointwise_relative_max	2.56101499827184094E-06	1	801	1		9.99999999000000139E-01
+E1	d-1601	alpha	signed_relative_at_wet_max	-2.56101499827184094E-06	1	801	1		9.99999999000000139E-01
+E1	d-1601	alpha	field_peak_relative_max	1.67695021902283446E-06	1	3	1		2.49999999750000028E-03
+E1	d-1601	alpha	absolute_max	7.76733112328731323E-07	code	3	1		2.49999999750000028E-03
+E1	d-1601/iter-1	gama	wet_pointwise_relative_max	1.2982658829178784e-06	1	602	1		7.51249999248750133E-01
+E1	d-1601/iter-1	solver	dif	1.366554489371691e-08	1				
+E1	d-1601/iter-1	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-1	rho	target_defect_before_relaxation	1.96480105213588253E-06	1				
+E1	d-1601/iter-1	gama	target_defect_before_relaxation	1.13260868944307704E-06	1				
+E1	d-1601/iter-2	gama	wet_pointwise_relative_max	2.7380511842553254e-06	1	633	1		7.89999999210000081E-01
+E1	d-1601/iter-2	solver	dif	5.353475207393512e-08	1				
+E1	d-1601/iter-2	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-2	rho	target_defect_before_relaxation	5.96646176882196816E-07	1				
+E1	d-1601/iter-2	gama	target_defect_before_relaxation	1.07369426763818453E-06	1				
+E1	d-1601/iter-2	solver	dif_ratio	3.9174985330112313	1				
+E1	d-1601/iter-3	gama	wet_pointwise_relative_max	3.8074670937434704e-06	1	647	1		8.07499999192500040E-01
+E1	d-1601/iter-3	solver	dif	6.767603043977361e-08	1				
+E1	d-1601/iter-3	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-3	rho	target_defect_before_relaxation	1.50126147932392541E-07	1				
+E1	d-1601/iter-3	gama	target_defect_before_relaxation	7.40984270631708688E-07	1				
+E1	d-1601/iter-3	solver	dif_ratio	1.2641513749107949	1				
+E1	d-1601/iter-4	gama	wet_pointwise_relative_max	4.391106618359631e-06	1	653	1		8.14999999185000101E-01
+E1	d-1601/iter-4	solver	dif	1.2172592461629096e-08	1				
+E1	d-1601/iter-4	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-4	rho	target_defect_before_relaxation	2.51018583897372938E-07	1				
+E1	d-1601/iter-4	gama	target_defect_before_relaxation	5.06373344216402526E-07	1				
+E1	d-1601/iter-4	solver	dif_ratio	0.17986563902357947	1				
+E1	d-1601/iter-5	gama	wet_pointwise_relative_max	4.663050606280538e-06	1	655	1		8.17499999182500048E-01
+E1	d-1601/iter-5	solver	dif	5.302348615729659e-08	1				
+E1	d-1601/iter-5	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-5	rho	target_defect_before_relaxation	2.27731038683316800E-07	1				
+E1	d-1601/iter-5	gama	target_defect_before_relaxation	3.37665467858331467E-07	1				
+E1	d-1601/iter-5	solver	dif_ratio	4.355973168775609	1				
+E1	d-1601/iter-6	gama	wet_pointwise_relative_max	4.77509840357025e-06	1	657	1		8.19999999180000105E-01
+E1	d-1601/iter-6	solver	dif	5.6562605822011883e-08	1				
+E1	d-1601/iter-6	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-6	rho	target_defect_before_relaxation	1.67146878806340653E-07	1				
+E1	d-1601/iter-6	gama	target_defect_before_relaxation	2.14764094810905430E-07	1				
+E1	d-1601/iter-6	solver	dif_ratio	1.0667462651213904	1				
+E1	d-1601/iter-7	gama	wet_pointwise_relative_max	4.815388529178057e-06	1	657	1		8.19999999180000105E-01
+E1	d-1601/iter-7	solver	dif	4.446273195556835e-08	1				
+E1	d-1601/iter-7	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-7	rho	target_defect_before_relaxation	1.08901070727219097E-07	1				
+E1	d-1601/iter-7	gama	target_defect_before_relaxation	1.30071546191529736E-07	1				
+E1	d-1601/iter-7	solver	dif_ratio	0.7860799782718859	1				
+E1	d-1601/iter-8	gama	wet_pointwise_relative_max	4.826894954101349e-06	1	657	1		8.19999999180000105E-01
+E1	d-1601/iter-8	solver	dif	3.019469471011141e-08	1				
+E1	d-1601/iter-8	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-8	rho	target_defect_before_relaxation	6.60496702448622099E-08	1				
+E1	d-1601/iter-8	gama	target_defect_before_relaxation	7.54260229812836628E-08	1				
+E1	d-1601/iter-8	solver	dif_ratio	0.6791012018848729	1				
+E1	d-1601/iter-9	gama	wet_pointwise_relative_max	4.828323103105462e-06	1	658	1		8.21249999178750079E-01
+E1	d-1601/iter-9	solver	dif	1.8810627009453383e-08	1				
+E1	d-1601/iter-9	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-9	rho	target_defect_before_relaxation	3.81898856347453541E-08	1				
+E1	d-1601/iter-9	gama	target_defect_before_relaxation	4.22239654157088748E-08	1				
+E1	d-1601/iter-9	solver	dif_ratio	0.6229778836993572	1				
+E1	d-1601/iter-10	gama	wet_pointwise_relative_max	4.8269739730942706e-06	1	658	1		8.21249999178750079E-01
+E1	d-1601/iter-10	solver	dif	1.1075701512221481e-08	1				
+E1	d-1601/iter-10	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-10	rho	target_defect_before_relaxation	2.13428371813441413E-08	1				
+E1	d-1601/iter-10	gama	target_defect_before_relaxation	2.30182209857542118E-08	1				
+E1	d-1601/iter-10	solver	dif_ratio	0.5888002301388108	1				
+E1	d-1601/iter-11	gama	wet_pointwise_relative_max	4.825345459720079e-06	1	658	1		8.21249999178750079E-01
+E1	d-1601/iter-11	solver	dif	6.269616726625366e-09	1				
+E1	d-1601/iter-11	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-11	rho	target_defect_before_relaxation	1.16295661404521276E-08	1				
+E1	d-1601/iter-11	gama	target_defect_before_relaxation	1.22956183750758956E-08	1				
+E1	d-1601/iter-11	solver	dif_ratio	0.5660694918247082	1				
+E1	d-1601/iter-12	gama	wet_pointwise_relative_max	4.824100446789943e-06	1	658	1		8.21249999178750079E-01
+E1	d-1601/iter-12	solver	dif	3.4484446050902118e-09	1				
+E1	d-1601/iter-12	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-12	rho	target_defect_before_relaxation	6.21454215510285258E-09	1				
+E1	d-1601/iter-12	gama	target_defect_before_relaxation	6.46397086855387272E-09	1				
+E1	d-1601/iter-12	solver	dif_ratio	0.5500247870728047	1				
+E1	d-1601/iter-13	gama	wet_pointwise_relative_max	4.8232866251079435e-06	1	658	1		8.21249999178750079E-01
+E1	d-1601/iter-13	solver	dif	1.8558337949060402e-09	1				
+E1	d-1601/iter-13	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-13	rho	target_defect_before_relaxation	3.26998726707850006E-09	1				
+E1	d-1601/iter-13	gama	target_defect_before_relaxation	3.35499753963680391E-09	1				
+E1	d-1601/iter-13	solver	dif_ratio	0.5381654651394614	1				
+E1	d-1601/iter-14	gama	wet_pointwise_relative_max	4.8227960460649e-06	1	658	1		8.21249999178750079E-01
+E1	d-1601/iter-14	solver	dif	9.81888656337188e-10	1				
+E1	d-1601/iter-14	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-14	rho	target_defect_before_relaxation	1.69921826274329586E-09	1				
+E1	d-1601/iter-14	gama	target_defect_before_relaxation	1.72325242615425131E-09	1				
+E1	d-1601/iter-14	solver	dif_ratio	0.5290822157847925	1				
+E1	d-1601/iter-15	gama	wet_pointwise_relative_max	4.8225149192967195e-06	1	658	1		8.21249999178750079E-01
+E1	d-1601/iter-15	solver	dif	5.124132010436338e-10	1				
+E1	d-1601/iter-15	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-15	rho	target_defect_before_relaxation	8.74006125581565118E-10	1				
+E1	d-1601/iter-15	gama	target_defect_before_relaxation	8.77712796078648796E-10	1				
+E1	d-1601/iter-15	solver	dif_ratio	0.5218648751428973	1				
+E1	d-1601/iter-16	gama	wet_pointwise_relative_max	4.822358912290706e-06	1	658	1		8.21249999178750079E-01
+E1	d-1601/iter-16	solver	dif	2.6452368121587453e-10	1				
+E1	d-1601/iter-16	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-16	rho	target_defect_before_relaxation	4.45620549411887589E-10	1				
+E1	d-1601/iter-16	gama	target_defect_before_relaxation	4.43729364081958241E-10	1				
+E1	d-1601/iter-16	solver	dif_ratio	0.5162311991125876	1				
+E1	d-1601/iter-17	gama	wet_pointwise_relative_max	4.822181958141072e-06	1	658	1		8.21249999178750079E-01
+E1	d-1601/iter-17	solver	dif	1.3528276284798602e-10	1				
+E1	d-1601/iter-17	solver	relaxation_method	Aitken	text				
+E1	d-1601/iter-17	rho	target_defect_before_relaxation	2.25690988288075393E-10	1				
+E1	d-1601/iter-17	gama	target_defect_before_relaxation	2.23071246023827888E-10	1				
+E1	d-1601/iter-17	solver	dif_ratio	0.5114202336296062	1				
+E1	d-1601/iter-18	gama	wet_pointwise_relative_max	4.8223755212296e-06	1	658	1		8.21249999178750079E-01
+E1	d-1601/iter-18	solver	dif	3.442646407015521e-14	1				
+E1	d-1601/iter-18	solver	relaxation_method	Picard	text				
+E1	d-1601/iter-18	rho	target_defect_before_relaxation	2.41185991819392283E-10	1				
+E1	d-1601/iter-18	gama	target_defect_before_relaxation	2.76924588474510502E-10	1				
+E1	d-1601/iter-18	solver	dif_ratio	0.0002544778310658794	1				
+E0	d-3201	gama	k4_wet_relative_max	1.2476958696853404e-06	1				8.1999998864162726E-01
+E0	d-3201	gama	k4_wet_relative_rms	9.2562444795565257E-07	1				
+E0	d-3201	gama	coarse_over_fine_k4_max	3.864934142405871	1				
+E0	discretisation after all	solver	registered_label	1	1				
+E1	d-1601	gama	archive_wet_relative_max	9.582329063751705e-11	1				
+E1	d-1601	gama	archive_field_peak_relative_max	9.557147350557698e-11	1				
+E1	d-1601	gama	archive_all_nodes_pointwise_relative_max	7.212602631133929e-06	1	1601	1		
+E1	d-1601	gama	archive_terminal_gamma	-1.9885503574031858e-20	code	1601	1		
+E1	d-1601	gama	archive_terminal_absolute_gap_lower	1.4342623539948531e-25	code	1601	1		
+E1	d-1601	gama	archive_terminal_absolute_gap_upper	1.4342726988338946e-25	code	1601	1		
+E2	skipped by E0	solver	executed	0	1				
+E3	skipped by E0	solver	executed	0	1				
+resources	relax/d-1601/relax	process	wall	0.222364	s				
+resources	relax/d-1601/relax	process	maxrss_B	64258048	B				
+resources	relax/d-1601/relax	process	peak_footprint_B	61816832	B				
+resources	relax/d-1601/relax	process	swapout_pages	0	pages				
+resources	relax/k4-3201/receiver	process	wall	0.630460	s				
+resources	relax/k4-3201/receiver	process	maxrss_B	117030912	B				
+resources	relax/k4-3201/receiver	process	peak_footprint_B	116981760	B				
+resources	relax/k4-3201/receiver	process	swapout_pages	0	pages				
+resources	relax/d-3201/relax	process	wall	0.508854	s				
+resources	relax/d-3201/relax	process	maxrss_B	113360896	B				
+resources	relax/d-3201/relax	process	peak_footprint_B	113197056	B				
+resources	relax/d-3201/relax	process	swapout_pages	0	pages				
+resources	relax/build	process	wall	7.752955	s				
+resources	relax/build	process	maxrss_B	396066816	B				
+resources	relax/build	process	peak_footprint_B	403554304	B				
+resources	relax/build	process	swapout_pages	0	pages				
