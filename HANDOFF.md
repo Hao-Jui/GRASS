@@ -1,5 +1,19 @@
 # Development handoff
 
+## 2026-11-24 — LANDED: duplicate QNM root pins removed; nonradial rows OPEN (checker rule is the owner's call)
+
+- Squash of sol lane `test_cuts` (1d32d15); worktree deleted. Evidence `records/qnm/qnm_test_cuts_evidence.tar.zst`.
+- `test_qnm_sampled_roots`: pinned `band_roots` replaced by Muller roots solved in the same run (+6.5 s);
+  `test_qnm_band_survey`: `scratch_omega` pin and empty / non-finite band asserts removed (42 -> 37 asserts);
+  `potential_qnm_survey_rational.nml` reads the roots of `potential_qnm_survey.nml`. Tolerances unchanged; a wrong
+  variant trips `band: every certified root is a Muller root`. Rows now pass; no row deleted (sphere nonradial row
+  takes the spherical-trial / reflected-branch path, `_off` is the only disabled-output check).
+- [M] Nonradial rows (CI 201) vs `.ref`: frequency <= 1.1e-5 relative, passes; l = 2 f and p1 damping (0.44, 0.18 Hz)
+  <= 2.5e-4, passes; the other 18 of 22 lines (|Im| <= 3e-3 Hz at 3-13 kHz, |Im|/f <~ 1e-7) moved 20-780 % with sign
+  flips. Max |dIm| per merge: 8c2bc3c 4.5e-3 Hz, d2d55ff 3.6e-3 Hz, 2ee4235 1.65e-4 Hz. The old `.ref` already held
+  negative (growing) values. Not re-pinned. Proposed rule: compare damping columns only where |Im| > 1e-6 f.
+- OPEN: several high-overtone lines print negative damping at 201; behaviour at 401/801 unknown.
+
 ## 2026-11-24 — DISPATCHED: rotating IL m = 0 recheck on current dev (sol high, `GRASS.wt/il_m0_rot`, base 9d4632c)
 
 - Owner "go". Decision: admit m = 0 into the production IL solver (same solver, no second one) only if the port is
