@@ -1,5 +1,13 @@
 # Development handoff
 
+## 2026-11-24: worktrees sphere_limit and fmode_m2 deleted (owner)
+
+- `GRASS.wt/sphere_limit` (f359335; commit on dev as e14146d; 3.9 GB untracked scratch and build logs, not kept) and
+  `GRASS.wt/fmode_m2` (0545e95; table `records/qnm/fmode_mpa1_mb2_redo.tsv` has the lane sha256 edd28092..., evidence
+  tarball on dev; 228 MB) removed. The fmode_m2 prune was overdue: its harvest earlier today left the worktree.
+- Still present, read by the running astra study, delete at its harvest: `il_m0`, `surface_unify`, `lorenz_im`,
+  `im_attribution`.
+
 ## 2026-11-24: IL one-sided metric stencils removed and merged
 
 - Lane commit 2291b3f cherry-picked onto dev (`src`, `tests` equal to the lane tree). `prepare_one_sided_stencils`, its
