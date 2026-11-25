@@ -6,6 +6,21 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 interp_dual: derivative on a node was silently zero; closed-form slope landed (4767504); AD audit: no chain needs AD
+- Bug (`toolkit_mod.f90`, `interp_dual`): the 0/0 guard of the barycentric quotient returned `dual_const` on a node, i.e. slope 0.
+  `analysis_mod.f90:321` calls it at every node, so the scalar-field gradient terms of `effective_pressure` / `effective_energy`
+  were identically zero (scalar-tensor diagnostics only). Beside a node AD through the quotient cancelled (1e-7 at 1e-9 from a node).
+- Fix 4767504: polynomial written about the nearest stencil node k, p = y_k + d_k q/E (q = sum w_i (y_i-y_k)/d_i, E = w_k + d_k sum w_i/d_i),
+  analytic derivative, no branch; `interp_linear_segment_dual` (path of `interp_pt_dual`, no production caller) carries the secant
+  slope at endpoints. `dual` is now only the interface type there. Value differs from `interp` at rounding (asserted <= 64 eps).
+- Tests: `test_interp` 24/24 (slope on a node and 1e-9 beside it to 1e-8, value vs `interp`); full suite 78/78 with NO reference
+  change, so no test pins the restored scalar gradient; its size in scalar-tensor outputs is NOT measured.
+- AD audit (sol, read-only): `records/core/ad_usage_audit.md`. Only `log`/`exp` around the analytic Hermite slope use AD arithmetic
+  (sound speed through `p_at_e_dual`, ~12 consumers); closed form dF/dx = (F/x) H'. Hazards read, not sized: join convention
+  (constant value, nonzero tangent), `pe_at_h` responses not slopes of its fits, reciprocal tangent at a clamped root, `nint` vs
+  `minloc` stencil choice at a midpoint. Conversion lane dispatched (worktree `GRASS.wt/eos_slopes`, sol).
+- Not checked: `interp_pt_dual` branches at phase transitions (no caller, no test with transitions).
+
 ## 2026-11-25 The audit's three reported defects checked by reading dev (not fixed)
 - CONFIRMED, scalar-tensor diagnostics only: `interp_dual` returns `dual_const` when the target is exactly a node
   (`toolkit_mod.f90:401`), and `analysis_mod.f90:321` calls it at every node `s_gp(s)`, so `sphi_deriv` is identically zero and the
