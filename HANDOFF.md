@@ -1,5 +1,13 @@
 # Development handoff
 
+## 2026-11-24 — DISPATCHED: Fable first-principles study of the fastest QNM pole algorithm (research only)
+
+- Owner request and per-spawn permission. Brief `~/.celephais/briefs/brief_fastest_algorithm_fable_20261124.md`.
+  Read-only on dev 735a73c; no build, run, commit or worktree. Deliverable `records/qnm/fastest_algorithm_design.md`
+  (+ optional `wolfram/fastest_algorithm_<n>.wl`, dispatcher-run): exact discrete problem statement, ranked
+  proposals with operation counts, falsifying experiments, standing verdicts touched. Not bound by the Astra study.
+- Implementation of anything it proposes goes to Opus or sol after owner review, never to Fable.
+
 ## 2026-11-24 — Weak-rule cost study harvested (2c28015); landing lane `weak_speed` dispatched
 
 - Astra (xhigh) stopped by Codex credits before its final turn; record complete except the combined patch and the
