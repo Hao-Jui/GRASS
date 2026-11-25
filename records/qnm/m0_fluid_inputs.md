@@ -116,3 +116,45 @@ Pieces use $10^{-6}$ code units. The inexact-weight result predates the landed G
 Single-thread wall / peak RSS for the 81 donor, polish and combined K4/split were 0.457 s / 0.091 GiB, 13.027 s / 1.234 GiB, and 25.628 s / 1.805 GiB. Zero swapout growth. The archived MDIV 41 and radial-control inputs and logs retained their checksums. No new Fortran procedures. [Donor](../../build-test/fluid_inputs/logs/mdiv/81/donor.log) · [Polish](../../build-test/fluid_inputs/logs/mdiv/81/pole.log) · [Split](../../build-test/fluid_inputs/logs/mdiv/81/split.log) · [Harness repairs](../../build-test/fluid_inputs/logs/mdiv/harness-diagnosis.txt)
 
 Outside the test are MDIV 61, a weight ablation, the origin of the remaining metric error and the effect on spinning models.
+
+## Resolution-independent gamma difference
+
+**Formulation or other.** Reference step error, the radius stopping rule and the tested outer cutoffs leave the wet relative `gamma` gap near 4.8e−6. Tightening the radius stop changed the gap by 0.254%. The two outer cutoffs changed it by +2.13% and −0.186%. No >2× criterion fired.
+
+**B1.** All new GRASS donors continue the archived 1601×41 MPA1_SR sphere at fixed $H_c=0.28463780163929542$, $e_c=8.6622797046284025\times10^{14}$ g cm⁻³, LMAX 10, $s_{\rm pwr}=1$ and Gauss–Lobatto angles. The scratch rotation object exposes the radius tolerance, whose production default is 1e−7. The spherical stop tests `dif=abs(r_e_old-r_e_new)/r_e_new`, requires ≥2 iterations and has a >2000 guard. The neutral-only override and field-update test were inactive. [Stop](../../src/theory/rotation_solver_mod.f90#L46-L78) · [Cap](../../src/theory/rotation_solver_mod.f90#L164-L174) · [Radius update](../../src/theory/spin_updates_mod.f90#L60-L62)
+
+| Donor | Radius tolerance | Iterations | Final `dif` | Polished Im |
+|---|---:|---:|---:|---:|
+| Archived | 1e−7 | — | 1.86114e−8 | −6.934998e−7 |
+| B1 | 1e−10 | 8 | 7.36837e−11 | −6.745927e−7 |
+| B1 | 1e−12 | 9 | 1.12548e−14 | −6.745685e−7 |
+| B3, $s_{\max}=0.9999$ | 1e−7 | 2 | 1.34261e−8 | −7.894854e−7 |
+| B3, $s_{\max}=0.9999999999$ | 1e−7 | 2 | 4.85490e−9 | −6.793410e−7 |
+
+B1 max absolute `gamma` change from the archived restart over all native nodes was 1.503e−9 at 1e−10 and **1.494e−9** at 1e−12. All four new poles passed the same 401-receiver fundamental-branch and isolation checks. The archive gives shooting-step aggregate counts, so the archived donor row omits a final-solve count.
+
+| 401 K4 input | Archive | B1 1e−10 | B1 1e−12 | B2 half step |
+|---|---:|---:|---:|---:|
+| `gamma` | 4.83354e−6 | 4.82116e−6 | 4.82126e−6 | 4.83345e−6 |
+| `rho` | 2.27490e−6 | 2.34132e−6 | 2.34123e−6 | 2.27496e−6 |
+| `alpha` | 2.49458e−6 | 2.56180e−6 | 2.56172e−6 | 2.49464e−6 |
+| $H-H_{\rm surf}$ | 9.71701e−6 | .929499 | .932450 | 9.71561e−6 |
+| $c_s^2$ | 1.59660e−5 | .929499 | .932450 | 1.59633e−5 |
+| $M$ | 1.66324e−6 | 1.59937e−6 | 1.59944e−6 | 1.66323e−6 |
+| $r_e$ | 8.50767e−8 | 1.04297e−7 | 1.04297e−7 | 8.50266e−8 |
+
+Max relative differences use the existing K4 common-wet mask and denominator. The tight B1 donors admit one more radial wet node per ray at $s/s_*\simeq1$, where small denominators give the large $H-H_{\rm surf}$ and $c_s^2$ ratios. For 1e−12 the full 401 max absolute differences are 3.625e−7 and 8.627e−7, respectively. Both grids' max, RMS, location and absolute values are in [paired K4](../../build-test/fluid_inputs/logs/gamma/k4.tsv).
+
+**B2.** Fixed RK4 with nominal $h=10^{-3}$ km (or $10^{-4}$ km at low pressure), capped at $0.25r$ and $0.04p/|p'|$. Halved $h$ after the caps, from 12,948 to 25,901 exported rows. There is no integration tolerance knob. The $p>10p_{\rm table,min}$ cutoff, EOS table and isotropic mapper were fixed. The archived GRASS donor and pole serve both comparisons. [Integrator](../../build-test/fluid_inputs/logs/gamma/half-step/model/mod_tov_tab.f90#L90-L101) · [Mapper](../../build-test/fluid_inputs/archive/qnm_m0_im_residual_evidence/replay/tov_map.f90#L29-L74)
+
+| Baseline → half-step TOV | Relative change |
+|---|---:|
+| `gamma`, wet max / analytic exterior max | 1.213e−10 / 1.213e−10 |
+| $M$ | 9.895e−12 |
+| $r_e$ | 5.013e−11 |
+
+**B3.** `SMAX` sets $DS={\rm SMAX}/(\mathrm{SDIV}-1)$, so the cutoff also shifts the interior nodes. For `gamma` the decaying Green kernel imposes asymptotic flatness and the exterior integral is truncated at the last node. With the same archived TOV profile the 401 max/RMS/$s/s_*$ were 4.93664e−6/3.65480e−6/.819918 at 0.9999 and 4.82457e−6/3.54515e−6/.820000 at 0.9999999999. [Grid spacing](../../tests/CI/para_panel.f90#L229) · [Grid nodes](../../src/core/grid_mod.f90#L15) · [Green kernel](../../src/theory/spin_integration_mod.f90#L359-L396)
+
+The [20-sample radial profile](../../build-test/fluid_inputs/logs/gamma/profile.tsv) uses the archived pair materialized by B1/B2, with ten samples on each side of the surface. At the sampled scale all three profiles vary smoothly and keep one sign, `gamma` negative, `rho` positive and `alpha` negative. The absolute `gamma` difference has a broad interior maximum (2.575e−7 at sampled $s=0.275$). `rho` and `alpha` have broad interior offsets and a shoulder near the surface. All three decrease in magnitude through the sampled exterior.
+
+Single-thread measured wall sum 68.545 s, peak RSS 1.258 GiB, zero swapout. Historical equilibrium and split runs were reused. No production changes or new Fortran procedures. Common-mode EOS or TOV mapping errors and the cause within the GRASS formulation remain unchecked. [Commands and logs](../../build-test/fluid_inputs/logs/gamma/)
