@@ -1,5 +1,25 @@
 # Development handoff
 
+## 2026-11-24 — Astra on the three structural floors: per-root LU is CONTRACT-ONLY; the rest OPEN
+
+- Codex astra xhigh, scratch only; worktree `floors` deleted. `records/qnm/structural_floors.md`, evidence tarball,
+  `wolfram/egal_structural_floors.wl` (6 / 7 / 8 PASS, exit 0, dispatcher-run).
+- Today's guarantee, stated from code: one condition-checked full-order evaluation within 1e-6 |omega|, step test
+  1e-10 |omega|, guard-fit agreement, unresolved windows reported. NOT a 1e-13 enclosure of Im, NOT a proven root
+  count. [theorem] nine jets cannot prove completeness for arbitrary analytic pencils (explicit counterexample).
+- F3 certification [measured, N1 CI 201x6]: Hermite interpolation of the full-order state jets U, U', U'' already
+  produced at the nine samples + the exact residual identity S - S_c = R_d A^-1 R_p reproduces the full-order
+  imaginary projected step to 4.4e-16..6.9e-14 at 4/4 IL proposals, 2.8e-12..3.75e-11 at 0/3 displacement
+  proposals (bar 1e-13). Step comparisons, not enclosures. Value-state variants fail (2.8e-13, 7.5e-11).
+  Completeness: product-of-norms contour bound fails on the first arc (245 IL, 5935 displacement vs 1): OPEN.
+- F2 [measured]: interior frequency update rank 11,940 / 11,940 (full); interpolated block factors fail at all 7
+  held-out proposals. Rules out those routes only; no lower bound proven. OPEN.
+- F1 [measured]: all twelve off-diagonal front blocks rank 90/90 (no low-rank structure); a common angular basis
+  splits the spherical operators but all 80 components stay connected on rotating MPA1. Deferred at eight rays.
+- Proposed next (not funded): one directional adjoint test on the worst displacement proposal (18 one-vector
+  solves on retained factors), needing a verified directional bound below 1e-13; then a bounded argument-principle
+  count on one arc.
+
 ## 2026-11-24 — DISPATCHED: MPA1_SR quasi-radial F spin sequence redo, displacement only (sol high)
 
 - Owner: "redo quasiradial_f_spin_mpa1.pdf in the paper and remove IL results". Archived data (1bfb722) is stale:
