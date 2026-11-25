@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 Harmonic preconditioner (Neon P1) alone, on the unchanged contract (Astra): ACCURACY-FAILS and 3.5-7x slower; direction abandoned
+- Record `records/qnm/p1_harmonic_preconditioner.md`; TSV (738 kB) inside `records/qnm/p1_harmonic_preconditioner_evidence.tar.zst`
+  (124 entries: sources, scripts, logs, TSV; md5 92d746f60b007970cebd1456648b99c5). Scratch only; worktree `GRASS.wt/p1_precond` removed.
+- Setup: MPA1_SR axis 0.8, 401 x 8, production survey + Newton certification unchanged, P1 (sparse matrix-free operator, harmonic block
+  preconditioner, GMRES per column) replacing only the M_q^-1 applications. Sparse operator equals the production pencil to 9e-17.
+- Displacement m = 0 (5,3): production 27 roots -> P1 25 (three lost, one extra); loss occurs BEFORE certification: P1's nine Hermite
+  jets fed to the direct survey reproduce it. Worst relative damping error 1.97 %. Wall 115.09 -> 823.58 s (7.16x), peak RSS 2.575 -> 1.620 GiB.
+- IL m = +2 (8,1): 11 -> 11 roots, worst |d omega|/|omega| 3.28e-13, damping 2.1e-7 relative. Wall 60.89 -> 215.17 s (3.53x), RSS 1.184 -> 0.955 GiB.
+- Arithmetic: a W1 Hermite sample has 135 columns (values, jets, condition estimate); the direct solver does them in 1.23 s mean after one
+  factorisation; P1 spent 14.34 s in solves against a break-even allowance of 0.55 s. Per-column Krylov cannot win at N_d columns per sample.
+- 801 not run (closed by 401). Untested: full block Arnoldi, recycling across frequencies. Reopen only if a variant evaluates all 135
+  columns within 1.23 s per sample and keeps the full low-band candidate set.
+- With the two-solve result (same day): Neon's P1 and P2 are both closed; the only gain from that report is the memory landing cea95fd.
+
 ## 2026-11-25 Green rule, axis-0.80 M/J miss: cause is the polar surface lying between nodes; cell-cubic pole REFUTED (code removed)
 - Record `records/core/equilibrium_green_iterated.md` (third section), TSV, `equilibrium_green_iterated_c3_evidence.tar.zst`; worktree
   `GRASS.wt/green_rule` head 920a978 kept, patch refreshed.
