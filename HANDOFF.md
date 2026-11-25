@@ -1,5 +1,39 @@
 # Development handoff
 
+## 2026-11-24 — LANDED: panelled fluid weak rule (2ee4235); m = 0 spurious Im on MPA1_SR down ~10x in both closures
+
+- Squash of Opus lane `weak_rule` (d064405, c5acb4d, 66eef13); worktree deleted (309 MB: binaries, donors, scratch IL
+  trees). Logs + harness kept: `records/qnm/weak_rule_evidence.tar.zst` (37544 B, md5 b3aacb697bead022adde0ec52f3fed57).
+- Rule (`perturbation_grid_mod.f90`, `surface_fitted_quadrature` + `fitted_panel_rule`, `FITTED_PANEL_NODES = 4`):
+  panels break at `interp` stencil switches of the PERTURBATION grid (midpoints, k = n_order+2..), at the tail join
+  and at the cut; 4 Gauss points per panel; panels in [s_join, s_*] weighted exactly for (s_*-s)^a times degree 3,
+  a = 1/(Gamma-1)-1; cut/join solved to 8 eps; short rays padded with zero-weight copies. Table knots other than the
+  join are NOT breakpoints. Panel count follows the perturbation grid (397 at 801, 197 at 401 on the sphere), not
+  `background_refinement`.
+- [M] MPA1_SR sphere, 1601x41 -> 801: displacement Im -1.524e-5 -> +1.763e-6 (Re 2.4385928714); IL m = 0 (scratch
+  admission, not production) +1.773e-5 -> +1.646e-6. n = 8 reference 4.0e-10 away; n = 2 rejected (7.3e-7 away).
+  Study prediction was +1.735e-6 / +1.676e-6.
+- [M] No loss, worst new/dev ratio 1.04: displacement N1 2.097e-8 -> 2.102e-8, SRq -1.454e-6 -> -1.442e-6; IL m = 2
+  damping error % MPA1 401/801 -0.0640/-0.0124 -> -0.0607/-0.0128, SLy +0.0092/+0.0039 -> +0.0096/+0.0040, N1
+  unchanged to 3 digits; static tide k2 bitwise (it never calls this rule, `stationary_f_mode_mod.f90:547`).
+- [M] Continuity: surface or join crossing a panel end changes the rule linearly in the offset (unit test
+  `fitted_rule_check`); solver residual at 1e-7 cells after removing the linear part: Dirac 6.7e-12, displacement
+  Re 2.4e-13, Im 4.5e-13. The old crossing harness was not reproduced (h_center shift used instead).
+- [M] Cost, 1 thread, shared machine: points per ray 801 -> 1588; displacement job 29.0 -> 37.2 s (1.28x); IL m = 0
+  form job 13.6 -> 17.1 s; IL m = 2 root at 801 51.4 -> 71.1 s (1.27-1.45x); peak RSS 2.49 GB. Astra cost study
+  (`GRASS.wt/weak_cost`, now at 2ee4235) resumed for profiling.
+- Pins moved, tolerances unchanged: `dirac_qnm.nml` (F 0.725326735411, H1 3.573543242775, growth
+  0.152523621115986), `potential_qnm_survey.nml` and `_rational.nml` (four roots each).
+- CORRECTION to the 2026-11-24 one-sided stencil entry ("m = 0 is bitwise unaffected"): WRONG. Removing the
+  stencils moved the IL m = 0 pole on this donor by dRe -2.56e-6, dIm +1.39e-8 (a7c277a scratch reproduces the
+  study's +1.77299727068795873e-5 bitwise; dev differs).
+- OPEN, not caused by this landing (fail identically on 8258b35): `test_qnm_sampled_roots` (6 asserts, band roots
+  stale ~1.9e-6), `test_qnm_band_survey` (3 asserts), `test_nonradial_block` and `_rotating` (22 `.ref` lines each).
+  Cause commit not identified; suspects are this session's earlier merges (8c2bc3c, d2d55ff), whose landing rows did
+  not include these four. Not re-pinned.
+- Not checked: rotating chi = 0.20; floor-merge branch never exercised; MPA1.dat only one displacement run at 401
+  (2.38712456934 + 1.139e-7 i, no refusal); rotating MPA1 m = 0 sequence data still stale; full label set.
+
 ## 2026-11-24 — DISPATCHED: Astra cost study of the panelled weak rule (investigation only)
 
 - Owner request. Codex astra `xhigh`, fast tier, worktree `GRASS.wt/weak_cost` detached at d064405 (weak_rule lane's
@@ -89,7 +123,7 @@
 - Owner: "remove the one-sided stencils, go". Codex sol high, `GRASS.wt/il_onesided` detached at 8b24dc8, brief
   `~/.celephais/briefs/brief_il_onesided_removal_sol_20261124.md`. Pure deletion (no option), identity against the
   call-skipped variant, IL pins re-pinned, Dirac / displacement / static tide as bitwise sentinels. Not merged yet.
-- The astra study (BASE a7c277a) still has the stencils; m = 0 is bitwise unaffected, its m = 2 control is not.
+- The astra study (BASE a7c277a) still has the stencils; its m = 2 control is affected. ("m = 0 bitwise unaffected" was WRONG, see the 2ee4235 entry: dRe -2.56e-6, dIm +1.39e-8.)
 
 ## 2026-11-24: astra error-budget study of the m = 0 Im launched
 
