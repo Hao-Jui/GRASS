@@ -89,3 +89,67 @@ Metric columns are native wet max relative magnitudes @ s/s_e with denominator m
 E2 and E3 were skipped under the E0 branch. The scratch driver exposes radius freeze after the production radius call, while preserving metric rescaling and targets. Matter freeze uses the existing `frozen_enthalpy` option and the production surface mask and EOS. These switches were off for both runs. At fixed r_e, the production pole-anchored first integral would generally drift in central H. The radius equation is what enforces the specified central enthalpy and the surface value together, so a separate matter-only switch would require changing one of those conditions. [Rotation loop](../../src/theory/rotation_solver_mod.f90#L81) · [Radius equation](../../src/theory/spin_updates_mod.f90#L55) · [First integral and mask](../../src/theory/spin_updates_mod.f90#L307) · [Scratch diff](../../build-test/fluid_inputs/fixed_point/logs/relax/rotation-scratch.diff)
 
 No test of the switched maps, continuation of the old 3201 donor to 1e−12, specific Green-integral source attribution, or F-pole rerun. Zero new Fortran procedures. No production edits. Build, E0 solve, E0 receiver and E1 walls were 7.753, 0.509, 0.630 and 0.222 s, sum 9.115 s. Peak RSS 0.369 GiB (build), sampled process-tree peak 0.376 GiB, zero swapout growth. [Commands](../../build-test/fluid_inputs/fixed_point/relax/run.sh) · [Logs](../../build-test/fluid_inputs/fixed_point/logs/relax/) · [Prior-input checksums](../../build-test/fluid_inputs/fixed_point/logs/relax/post-checksums.txt) · [TSV](m0_fixed_point.tsv)
+
+## Pole with relaxed donors
+
+2026-11-25 · **Second order** on the redistributed 401 receiver. The fixed-receiver GRASS minus TOV Im gap fell 4.117× on doubling radial donor resolution from 1601 to 3201, then 5.158× at 6401. The 41→81 test gives **not angular** at the registered 20% threshold. These results supersede the earlier unrelaxed 3201 and MDIV 81 controls. The earlier outer-boundary control was withdrawn.
+
+MPA1_SR static sphere in GR at central energy density 8.6622797046284025e14 g cm⁻³, Hc = 0.28463780163929542 and SMAX = 0.999999999. The archived 1601 × 41 donor continued from a restart for nine iterations. The E0 3201 × 41 donor and the three new donors started from the tight D1 TOV map. Each passed the 1e−12 radius stop and completed at least five iterations. F4 takes costs from those solves. The 6401 run passed the 600 s and 4 GiB limit. [1601 donor](../../build-test/fluid_inputs/logs/gamma/tol12/donor.log) · [3201 donor](../../build-test/fluid_inputs/fixed_point/logs/relax/d-3201/relax.log) · [6401 donor](../../build-test/fluid_inputs/fixed_point/logs/pole/6401x41/donor.log) · [61 donor](../../build-test/fluid_inputs/fixed_point/logs/pole/1601x61/donor.log) · [81 donor](../../build-test/fluid_inputs/fixed_point/logs/pole/1601x81/donor.log)
+
+| Donor SDIV × MDIV | Iterations | Final dif | Wall (s) | Peak RSS (MiB) |
+|:---|---:|---:|---:|---:|
+| 1601×41 | 9 | 1.12548e-14 | 0.140994 | 56.922 |
+| 3201×41 | 18 | 8.16525e-15 | 0.508854 | 108.109 |
+| 6401×41 | 17 | 4.85501e-15 | 0.872254 | 201.984 |
+| 1601×61 | 18 | 3.28817e-14 | 0.260734 | 87.922 |
+| 1601×81 | 18 | 3.31024e-14 | 0.335546 | 102.328 |
+
+### F1 · Redistributed 401 receiver
+
+Known answer first. Im = −6.7456853445735254e−7, equal to the archived full-precision result and 1.466e−12 from the specified rounded value. The matched TOV reference is Im = −3.7892466305397361e−8 and Re = 2.4385840790624029. All polishes used displacement (5,3), eight rays and the same archived 45-coefficient F projection. The 11 GRASS poles passed isolation ≥1e6, reduced residual ≤1e−8, overlap ≥0.9 and zero radial and ray nodes. [Known answer](../../build-test/fluid_inputs/fixed_point/logs/pole/1601x41/R401/root.log) · [Archived TOV](../../build-test/fluid_inputs/audit/locator/cases/TOV-401-2/root.log) · [Verification](../../build-test/fluid_inputs/fixed_point/logs/pole/verification.txt)
+
+The MDIV 41 rows are F1. The MDIV 61 and 81 rows are the F3 poles. Pole coordinates are in GRASS units.
+
+| Donor SDIV × MDIV | Re | Im × 1e6 | (Im − Im_TOV) × 1e6 | Isolation | Reduced residual |
+|:---|---:|---:|---:|---:|---:|
+| 1601×41 | 2.438595580576 | -0.67456853 | -0.63667607 | 9.0532e+11 | 1.0435e-15 |
+| 1601×61 | 2.438595580530 | -0.67463805 | -0.63674559 | 3.3915e+12 | 3.2036e-16 |
+| 1601×81 | 2.438595580530 | -0.67463789 | -0.63674542 | 1.0812e+12 | 8.7990e-16 |
+| 3201×41 | 2.438586928726 | -0.19253158 | -0.15463912 | 9.2472e+11 | 1.0003e-15 |
+| 6401×41 | 2.438584823052 | -0.06787342 | -0.02998096 | 6.5822e+11 | 1.4578e-15 |
+
+With h ∝ 1/(SDIV − 1), the two-point orders from log₂ of the absolute offset ratios are 2.042 and 2.367. The equilibrium refinement reduces the Im offset from −6.367e−7 to −1.546e−7 to −2.998e−8 at fixed receiver nodes. [F1 and F3 logs](../../build-test/fluid_inputs/fixed_point/logs/pole/)
+
+### F2 · Nested uniform receivers
+
+Uniform 401 strides are 4, 8 and 16 for the three donors. Uniform 801 strides are 2, 4 and 8. In each family the compact coordinates agree through roundoff. [TOV 401](../../build-test/fluid_inputs/audit/next/cases/TOV-401-0/root.log) · [TOV 801](../../build-test/fluid_inputs/audit/next/cases/TOV-801-0/root.log) · [Receiver and branch checks](../../build-test/fluid_inputs/fixed_point/logs/pole/verification.txt)
+
+| Donor SDIV × MDIV | Re at 401 | Im × 1e6 at 401 | Re at 801 | Im × 1e6 at 801 |
+|:---|---:|---:|---:|---:|
+| 1601×41 | 2.438592028433 | +0.77104604 | 2.438595467663 | -0.60976801 |
+| 3201×41 | 2.438583453752 | +1.21762657 | 2.438586815158 | -0.12451780 |
+| 6401×41 | 2.438581366455 | +1.33395596 | 2.438584709346 | +0.00007066 |
+| TOV | 2.438580628275 | +1.36134244 | 2.438583965323 | +0.03001613 |
+
+At 6401 the signed Im offsets from matched TOV are -2.739e-08 at 401 and -2.995e-08 at 801. The equilibrium contribution shrinks on both uniform receivers. Their TOV Im values differ by 1.331326e−6, so refining the donor alone leaves a receiver-dependent Im. The measured change uses the existing background stride. [Production refinement](../../src/main.f90#L25) · [Uniform receiver sampling](../../src/perturbation/perturbation_grid_mod.f90#L701)
+
+### F3 · Angular donor test at SDIV 1601
+
+K4 metric entries are common-wet max relative gaps to the same archived TOV profile used for the pole references. The mass gap is signed. All entries are in units of 1e−6. The gamma maximum is near s/s_* = 0.82 and rho and alpha peak near the surface. [K4 41](../../build-test/fluid_inputs/logs/gamma/tol12/k4.log) · [K4 61](../../build-test/fluid_inputs/fixed_point/logs/pole/1601x61/K4/receiver.log) · [K4 81](../../build-test/fluid_inputs/fixed_point/logs/pole/1601x81/K4/receiver.log)
+
+| Donor SDIV × MDIV | Sample nodes | gamma | rho | alpha | ΔM/M |
+|:---|---:|---:|---:|---:|---:|
+| 1601×41 | 401 | 4.82125856 | 2.34123109 | 2.56171968 | +1.59944038 |
+| 1601×41 | 1601 | 4.82127223 | 2.34123109 | 2.56171968 | +1.59944038 |
+| 1601×61 | 401 | 4.82135426 | 2.34114878 | 2.56163788 | +1.59969871 |
+| 1601×61 | 1601 | 4.82136796 | 2.34114878 | 2.56163788 | +1.59969871 |
+| 1601×81 | 401 | 4.82135426 | 2.34114878 | 2.56163788 | +1.59969871 |
+| 1601×81 | 1601 | 4.82136796 | 2.34114878 | 2.56163788 | +1.59969871 |
+
+On the redistributed receiver, 41→81 changes the gamma gap by 0.00198% and the Im offset by 0.0109% in magnitude relative to the MDIV 41 values. Both are below 20%. The angular donor grid changed while the receiver stayed at eight rays.
+
+### Reproduction and scope
+
+Scratch copies of the E0 equilibrium driver and archived direct-polish and K4 drivers accept the new grid sizes, export native restarts and apply the five-iteration minimum to the three new equilibria. They reuse the native rotation solver and restart writer, TOV map, displacement setup and Muller polish. Zero new Fortran procedures and zero production edits. [Full iteration](../../src/theory/rotation_solver_mod.f90#L81) · [Restart writer](../../src/theory/spin_integration_mod.f90#L704) · [TOV map](../../build-test/fluid_inputs/archive/qnm_m0_im_residual_evidence/replay/tov_map.f90#L1) · [Displacement setup](../../src/qnm/quasiradial/displacement_qnm_mod.f90#L190) · [Muller polish](../../src/qnm/qnm_mode_mod.f90#L360) · [Scratch adapters](../../build-test/fluid_inputs/fixed_point/pole/build/adapt.rb) · [Commands](../../build-test/fluid_inputs/fixed_point/pole/run.sh) · [TSV](m0_fixed_point.tsv)
+
+Not checked in F1–F4. A relaxed outer-boundary control, rotating models, the production executable's input-to-pole path and the full band-solve residual at 801. The 801 reduced residual and isolation were checked.
