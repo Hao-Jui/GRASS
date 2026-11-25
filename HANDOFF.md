@@ -1,5 +1,15 @@
 # Development handoff
 
+## 2026-11-24 — DISPATCHED: displacement survey profile + unfilled far block in the block LU (sol xhigh)
+
+- Owner: "run the profile for proposal 1. do 3, harvest even ~6 %". Worktree `GRASS.wt/lu_far` (base 8b3eb47),
+  brief `~/.celephais/briefs/brief_lu_far_blocks_sol_20261124.md`.
+- A: 5 ms `sample` of one m = 0 displacement survey; decision line "dense products = X % of wall; bar 10 %"
+  (decides Fable proposal 3.1). B: per-ray product for block (b+3, b) in the sweep
+  (`perturbation_grid_mod.f90:1084`), path chosen by an exact-zero pattern check on the block itself for every
+  caller; gates = bench identity incl. a non-ray-diagonal operator, poles to 1e-12 of |omega|, reach rows with no
+  pin edited; committed only if paired timings show a gain.
+
 ## 2026-11-24 — LANDED: shared interpolation stencil + displacement projection reuse (cebd925)
 
 - Squash of sol lane `weak_speed` (e60a434, 386202b); worktree deleted; logs in
