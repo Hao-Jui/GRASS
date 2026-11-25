@@ -1,5 +1,28 @@
 # Development handoff
 
+## 2026-11-25 — MPA1_SR quasi-radial spin sequence regenerated on current dev: F + H1-H3, displacement only (a4abd1a, f375d83)
+
+- sol lane `spin_mpa1`; worktree deleted. `records/qnm/qnm_f_spin_mpa1.tsv` replaced (series = mode 0..3, no IL
+  rows), evidence tarball 124,962 B md5 ee72d93a99fbb51df4ba31f9140a89d8. Paper: `matlab/Dat/quasiradial_f_spin_mpa1.tsv`
+  updated, `QuasiRadialSpinMPA1.m` rewritten for four modes, `plots/quasiradial_f_spin_mpa1.pdf` rendered with
+  MATLAB (not committed in the manuscript repo; the figure is not yet included in `main.tex`).
+- [M] F, (5,3), 1601x41 -> 801, 28 spins, none flagged; sphere pole reproduced to 1.2e-13, donors hash-identical
+  to the archive. Im (Hz) new vs old: chi 0: +0.0023 / -0.588; 0.30: +0.018 / -0.427; 0.60: +0.288 / -0.057;
+  0.80: -77.7 / -77.9. The old -0.3..-0.6 Hz offset is gone; Im rises smoothly to +0.29 Hz at chi 0.6, changes
+  sign near 0.67 and reaches -80 Hz at 0.81 (feature unchanged by the fixes).
+- [M] Sphere overtones vs OscillationTub (relative Re gap), 801: trials (5,3): H1 4.3e-4, H2 3.1e-3, H3 1.2e-2;
+  (8,0) [what the production survey selects]: F 5.8e-6, H1 4.6e-5, H2 3.6e-4, H3 1.9e-3; (10,0): 1.7e-5, 8.6e-5,
+  3.5e-4; (12,0): 1.6e-5, 7.0e-5, 1.8e-4. Receiver 401 vs 1601 at (12,0) moves H3 by 1.7e-6: the overtone error is
+  RADIAL TRIAL TRUNCATION, not the grid. Reference stable to 7.7e-6 under step halving. Angular trials change
+  nothing on the sphere but raise the Gram condition 135 -> 9.7e8.
+- [M] Overtone tracks, (10,3): H1 27 spins to chi 0.825 (8 flagged from 0.65 on, no root at 0.837); H2 lost after
+  chi 0.40 (overlap 0.89, 0.83); H3 lost after chi 0.30 (overlap 0.76, 0.80).
+- Consequence for the owner goal (overtones to 15 kHz from `solution_properties`): at the survey's (8,0) H3 is
+  0.19 % off on this star; needs J >= 10. Survey peak RSS 5.3 GiB at 801.
+- Not checked: sign convention of the plotted Im against the paper's sigma; branch identity of F beyond chi 0.692
+  (driver convergence only, as archived); why H2/H3 are lost (avoided crossings vs trial adequacy on rotating
+  donors); the N1 figure is equally stale.
+
 ## 2026-11-24 — DISPATCHED: one node-product operator for both closures (Opus, Fable proposal 3.1)
 
 - Owner "go, fund proposal 1 with Opus". Worktree `GRASS.wt/node_operator` (base 4a79e21), brief
