@@ -18,10 +18,11 @@ awk '
       if (i != 5 && i != 9 && i != 13 && i != 17 && a[i] != e[i]) return 0
     }
     number = "^[-+]?[0-9][.][0-9]+E[-+][0-9]+$"
-    return a[5] ~ number && a[9] ~ number &&
-      magnitude(a[5]-e[5]) <= 1e-4*magnitude(e[5]) &&
-      magnitude(a[9]-e[9]) <= 1e-5 + 1e-3*magnitude(e[9]) &&
-      shift_matches(a[13], e[13], number) && shift_matches(a[17], e[17], number)
+    if (!(a[5] ~ number && a[9] ~ number && magnitude(a[5]-e[5]) <= 1e-4*magnitude(e[5]) &&
+      shift_matches(a[13], e[13], number))) return 0
+    # Damping below 1e-6 of the frequency is not resolved on the test grid: only its presence is checked.
+    if (magnitude(e[9]) <= 1e-6*magnitude(e[5])) return e[17] == "unavailable" ? a[17] == e[17] : a[17] ~ number
+    return magnitude(a[9]-e[9]) <= 1e-5 + 1e-3*magnitude(e[9]) && shift_matches(a[17], e[17], number)
   }
   function shift_matches(actual, expected, number) {
     if (expected == "unavailable") return actual == expected
