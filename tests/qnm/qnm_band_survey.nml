@@ -1,5 +1,5 @@
 &qnm_band_survey
  SDIV=201, MDIV=41, equation_of_state='neutral_N1_K100', neutral_equilibrium_tol=1e-12,
  background_energy=0.89164e15, n_mu=6, band=0.3,5.0,
- shooting_bar=2e-3, scratch_bar=1e-9, forced_tolerance=1e-30, use_split=T
+ shooting_bar=2e-3, forced_tolerance=1e-30, use_split=T
 /

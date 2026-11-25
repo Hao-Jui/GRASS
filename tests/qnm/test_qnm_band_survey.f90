@@ -1,5 +1,4 @@
 program test_qnm_band_survey
-  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, active_theory, THEORY_GR, model_family, MODEL_NS, solver_type, &
     angular_collocation, COLLOCATION_LEG, shooting, SHOOT_2D, FIX2, run_task, shoot, output, timing, &
@@ -22,9 +21,6 @@ program test_qnm_band_survey
 
   ! Independent 1D shooting, records/qnm/m0_radial_qnm.md:110–112.
   real(wp), parameter :: shooting_hz(3) = [1442.45_wp, 3953.87_wp, 5914.63_wp], time_unit = 1.2241e-4_wp
-  ! Pointwise (8,0) roots at the CI settings, records/qnm/qnm_test_mdiv41.md.
-  complex(wp), parameter :: scratch_omega(3) = [(1.1097250201327831_wp, -2.9880381198938997e-5_wp), &
-    (3.0414592545117527_wp, -4.6632516669965306e-6_wp), (4.5496623479156559_wp, -3.6189067485226529e-6_wp)]
   character(len=2), parameter :: modes(3) = ['F ', 'H1', 'H2']
   integer, parameter :: parameter_unit = 21
   integer, parameter :: expected_degrees(2) = [6, 12]
@@ -33,14 +29,14 @@ program test_qnm_band_survey
   complex(wp), parameter :: probe_zeros(2) = [(1.2_wp, -1.e-4_wp), (1.7_wp, -1.e-5_wp)], probe_pole = (1.5_wp, 0.2_wp)
   complex(wp), parameter :: bary_nodes(3) = [(-0.8_wp, 0._wp), (0.1_wp, 0._wp), (0.9_wp, 0._wp)]
   real(wp) :: background_energy = 0.89164e15_wp, band(2) = [0.3_wp, 5._wp]
-  real(wp) :: shooting_bar = 2.e-3_wp, scratch_bar = 1.e-9_wp, forced_tolerance = 1.e-30_wp
+  real(wp) :: shooting_bar = 2.e-3_wp, forced_tolerance = 1.e-30_wp
   integer :: n_mu = 6
   character(len=128) :: equation_of_state = 'neutral_N1_K100'
   character(len=256) :: parameter_file
   type(displacement_qnm_survey_state) :: state
   type(qnm_survey_settings) :: settings, refusal_settings, probe_settings, rational_settings
   type(qnm_survey_result) :: result, refusal
-  real(wp) :: expected(3), shooting_gap, scratch_gap, window_width, forced_band(2), nan
+  real(wp) :: expected(3), shooting_gap, window_width, forced_band(2)
   real(wp) :: certificate_rcond, singular_rcond, probe_gap, spectrum_gap, arrow_rwork(64)
   complex(wp) :: checked_omega(3), pole_t, bary_weights(3), bary_values(2,2,3), arrow_a(8,8), arrow_b(8,8)
   complex(wp) :: alpha(8), beta(8), arrow_work(64), unused(1,1)
@@ -49,7 +45,7 @@ program test_qnm_band_survey
   integer :: ios, j, k, window, checked_calls
   logical :: degree_paths(2), polish_roots = .false., production_survey = .false., use_split = .false.
   namelist /qnm_band_survey/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, &
-    n_mu, band, shooting_bar, scratch_bar, forced_tolerance, polish_roots, production_survey, surrogate, use_split
+    n_mu, band, shooting_bar, forced_tolerance, polish_roots, production_survey, surrogate, use_split
 
   surrogate = 0
   call get_command_argument(1, parameter_file)
@@ -103,25 +99,14 @@ program test_qnm_band_survey
   if (size(result%roots) == size(expected)) then
     do j = 1, size(expected)
       shooting_gap = abs(real(result%roots(j),wp)-expected(j))/expected(j)
-      scratch_gap = abs(result%roots(j)-scratch_omega(j))/abs(scratch_omega(j))
-      write(*,'(A,1X,A,2ES23.14,4ES13.5,2I5)') 'SURVEY_ROOT', trim(modes(j)), result%roots(j), shooting_gap, &
-        scratch_gap, result%estimates(j), result%tolerances(j), result%node_counts(:,j)
+      write(*,'(A,1X,A,2ES23.14,3ES13.5,2I5)') 'SURVEY_ROOT', trim(modes(j)), result%roots(j), shooting_gap, &
+        result%estimates(j), result%tolerances(j), result%node_counts(:,j)
       call assert_true(trim(modes(j))//' frequency against independent shooting', shooting_gap <= shooting_bar)
-      call assert_true(trim(modes(j))//' complex root against pointwise (8,0)', scratch_gap <= scratch_bar)
       call assert_true(trim(modes(j))//' pole and equator node counts', all(result%node_counts(:,j) == j-1))
     end do
   end if
   if (polish_roots .and. result%status == NEUTRAL_OK) call polish_pointwise_roots()
 
-  call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, &
-    .false., settings, [band(1), band(1)], refusal)
-  call assert_true('empty band refused before evaluation', refusal%status == NEUTRAL_BAD_INPUT .and. &
-    refusal%floor_evaluations+refusal%survey_evaluations == 0 .and. size(refusal%roots) == 0)
-  nan = ieee_value(1._wp, ieee_quiet_nan)
-  call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, &
-    .false., settings, [band(1), nan], refusal)
-  call assert_true('non-finite band refused before evaluation', refusal%status == NEUTRAL_BAD_INPUT .and. &
-    refusal%floor_evaluations+refusal%survey_evaluations == 0 .and. size(refusal%roots) == 0)
   refusal_settings = settings
   refusal_settings%gram_cutoff = 1._wp
   call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, &

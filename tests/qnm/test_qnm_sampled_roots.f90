@@ -27,12 +27,15 @@ program test_qnm_sampled_roots
     logical :: refuse = .false.
     real(wp) :: sample_shift = 0._wp, pole_distance = huge(1._wp)
   end type known_survey_state
+  integer, parameter :: clock_kind = selected_int_kind(18)
+  real(wp), parameter :: start_offsets(3) = [1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp]
   integer :: n_mu = 6, j_max = 8
   real(wp) :: background_energy = 2.0e15_wp, band(2) = [1.2_wp, 5.2_wp], root_bar = 1.e-9_wp
   real(wp) :: variant_bar = 1.e-6_wp, pole_radius = 0.5_wp, known_bar = 1.e-12_wp
-  complex(wp) :: il_seed = (1.695053_wp, 0._wp), radial_seed = (0.6477178_wp, 0._wp), band_roots(4) = (0._wp, 0._wp)
-  ! Band roots the true evaluation resolves to the 1e-10 certification (the others to 6e-10 and 1e-8 only).
-  logical :: band_resolved(4) = .true.
+  complex(wp) :: il_seed = (1.695053_wp, 0._wp), radial_seed = (0.6477178_wp, 0._wp)
+  real(wp) :: band_seeds(3) = [2.49_wp, 3.57_wp, 4.86_wp]
+  ! Require the band model to recover the well-resolved roots, starting with the seeded f-mode.
+  logical :: band_resolved(4) = .true., band_muller_ok(4)
   character(len=128) :: equation_of_state = 'neutral_N1_K100'
   character(len=256) :: parameter_file
   type(potential_qnm_setup) :: il
@@ -46,11 +49,12 @@ program test_qnm_sampled_roots
   complex(wp), allocatable :: roots(:)
   real(wp), allocatable :: estimates(:)
   real(wp) :: identity(2,2) = reshape([1._wp, 0._wp, 0._wp, 1._wp], [2, 2]), nan
-  complex(wp) :: muller_root, il_muller
+  complex(wp) :: muller_root, il_muller, band_roots(4)
   integer :: unit, ios, status, k, muller_evaluations
+  integer(clock_kind) :: muller_started, muller_finished, clock_rate
   logical :: use_split = .false.
   namelist /qnm_sampled_roots/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, n_mu, &
-    j_max, il_seed, radial_seed, band, band_roots, band_resolved, root_bar, variant_bar, pole_radius, known_bar, use_split
+    j_max, il_seed, radial_seed, band, band_seeds, band_resolved, root_bar, variant_bar, pole_radius, known_bar, use_split
 
   nan = ieee_value(1._wp, ieee_quiet_nan)
   call get_command_argument(1, parameter_file)
@@ -118,23 +122,35 @@ program test_qnm_sampled_roots
   call assert_true('setups accepted', il%status == NEUTRAL_OK .and. radial%status == NEUTRAL_OK)
 
   ! B1: the seeded model against Muller from the same start (the CI harness seeds).
-  call solve_potential_qnm(il, il_seed*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp], il_result, newton=.false.)
+  call solve_potential_qnm(il, il_seed*start_offsets, il_result, newton=.false.)
   muller_root = il_result%omega; muller_evaluations = il_result%iterations+3; il_muller = muller_root
-  call solve_potential_qnm(il, il_seed*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp], il_result, sampled=.true.)
-  call compare('IL l = 2 f-mode', il_result%status, il_result%omega, il_result%iterations, il_result%last_step)
+  band_muller_ok(1) = il_result%status == NEUTRAL_OK
+  call solve_potential_qnm(il, il_seed*start_offsets, il_result, sampled=.true.)
+  call compare('IL l = 2 f-mode', muller_root, [il_result%omega], il_result%status, il_result%iterations, il_result%last_step)
   call solve_displacement_qnm(radial, radial_seed*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp], radial_result)
   muller_root = radial_result%omega; muller_evaluations = radial_result%iterations+3
   call solve_displacement_qnm(radial, radial_seed*[1._wp, 1._wp+1.e-3_wp, 1._wp-1.e-3_wp], radial_result, sampled=.true.)
-  call compare('displacement radial F', radial_result%status, radial_result%omega, radial_result%iterations, &
-    radial_result%last_step)
+  call compare('displacement radial F', muller_root, [radial_result%omega], radial_result%status, &
+    radial_result%iterations, radial_result%last_step)
 
-  ! B2: the IL band without a seed against its Muller roots (namelist).
+  ! B2: the unseeded IL band model against direct Muller solves from independent seeds.
+  band_roots(1) = il_muller
+  call system_clock(muller_started, clock_rate)
+  do k = 2, size(band_roots)
+    call solve_potential_qnm(il, cmplx(band_seeds(k-1)*start_offsets, 0._wp, wp), il_result, newton=.false.)
+    band_roots(k) = il_result%omega
+    band_muller_ok(k) = il_result%status == NEUTRAL_OK
+    write(*,'(A,F7.3,A,2ES22.13,A,I3)') 'SAMPLED_BAND Muller seed ', band_seeds(k-1), &
+      '  root ', band_roots(k), '  status ', il_result%status
+  end do
+  call system_clock(muller_finished)
+  write(*,'(A,F8.3)') 'SAMPLED_BAND additional Muller wall s ', real(muller_finished-muller_started, wp)/real(clock_rate, wp)
   call sampled_qnm_roots(il_pencil, il%gram, roots, estimates, status, window=band, report=report)
   write(*,'(A,2F6.2,A,I3,A,I3,A,I3,A,ES10.2,A,I2)') 'SAMPLED_BAND window ', band, '  samples ', report%samples, &
     '  evaluations ', report%evaluations, '  degree ', report%degree, '  held-out ', report%held_out, '  status ', status
   do k = 1, size(roots)
     write(*,'(A,2ES22.13,A,ES10.2,A,ES10.2)') 'SAMPLED_BAND root ', roots(k), '  estimate ', estimates(k), &
-      '  nearest Muller root ', minval(abs(band_roots-roots(k)))/abs(roots(k))
+      '  nearest Muller root ', minval(abs(band_roots-roots(k)), mask=band_muller_ok)/abs(roots(k))
   end do
   if (allocated(report%coarse_roots)) then
     do k = 1, size(report%coarse_roots)
@@ -142,14 +158,12 @@ program test_qnm_sampled_roots
         '  nearest returned root ', minval(abs(roots-report%coarse_roots(k)))/abs(report%coarse_roots(k))
     end do
   end if
-  call assert_true('band: accepted', status == NEUTRAL_OK)
+  call assert_true('band: accepted', status == NEUTRAL_OK .and. all(band_muller_ok))
   do k = 1, size(roots)
-    call assert_true('band: every certified root is a Muller root', &
-      minval(abs(band_roots-roots(k))) <= root_bar*abs(roots(k)))
+    call compare('band: every certified root is a Muller root', roots(k), pack(band_roots, band_muller_ok))
   end do
-  do k = 1, 4
-    if (band_resolved(k)) call assert_true('band: resolved Muller root found', &
-      any(abs(roots-band_roots(k)) <= root_bar*abs(band_roots(k))))
+  do k = 1, size(band_roots)
+    if (band_resolved(k)) call compare('band: resolved Muller root found', band_roots(k), roots)
   end do
 
   ! B5: a model of the incoming-phase operator must not reproduce the outgoing root.
@@ -303,17 +317,24 @@ contains
     end do
   end subroutine known
 
-  subroutine compare(label, status, omega, evaluations, estimate)
+  subroutine compare(label, reference_root, candidates, status, evaluations, estimate)
     character(len=*), intent(in) :: label
-    integer, intent(in) :: status, evaluations
-    complex(wp), intent(in) :: omega
-    real(wp), intent(in) :: estimate
-    write(*,'(A,A,A,2ES22.13,A,I3,A,2ES22.13,A,I3,A,ES10.2,A,ES10.2,A,I2)') 'SAMPLED_SEEDED ', label, &
-      ': Muller ', muller_root, ' evaluations ', muller_evaluations, '  model ', omega, ' evaluations ', &
-      evaluations, '  estimate ', estimate, '  shift ', abs(omega-muller_root)/abs(muller_root), '  status ', status
-    call assert_true('seeded model: '//label//' certified', status == NEUTRAL_OK)
-    call assert_true('seeded model: '//label//' equals the Muller root', abs(omega-muller_root) <= &
-      root_bar*abs(muller_root))
+    complex(wp), intent(in) :: reference_root, candidates(:)
+    integer, intent(in), optional :: status, evaluations
+    real(wp), intent(in), optional :: estimate
+    logical :: matches
+
+    matches = any(abs(candidates-reference_root) <= root_bar*abs(reference_root))
+    if (present(status) .and. present(evaluations) .and. present(estimate)) then
+      write(*,'(A,A,A,2ES22.13,A,I3,A,2ES22.13,A,I3,A,ES10.2,A,ES10.2,A,I2)') 'SAMPLED_SEEDED ', label, &
+        ': Muller ', reference_root, ' evaluations ', muller_evaluations, '  model ', candidates(1), ' evaluations ', &
+        evaluations, '  estimate ', estimate, '  shift ', abs(candidates(1)-reference_root)/abs(reference_root), &
+        '  status ', status
+      call assert_true('seeded model: '//label//' certified', status == NEUTRAL_OK)
+      call assert_true('seeded model: '//label//' equals the Muller root', matches)
+    else
+      call assert_true(label, matches)
+    end if
   end subroutine compare
 
   ! Refused with a status and no root; evaluations bars the cost when it is not negative.

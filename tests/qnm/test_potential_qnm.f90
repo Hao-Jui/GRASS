@@ -53,13 +53,14 @@ program test_potential_qnm
   integer :: survey_hermite_samples = 9
   character(len=128) :: equation_of_state = 'neutral_N1_K100'
   character(len=256) :: parameter_file, argument
+  character(len=256) :: survey_reference_file = ''
   character(len=16) :: mode = 'ci'
   character(len=7) :: root_driver = 'default'
   type(potential_qnm_setup), target :: setup
   type(potential_qnm_result) :: result
   real(wp) :: model_mass, model_radius, allowance, nan, t0, t1
   complex(wp) :: seed
-  integer :: unit, ios, n
+  integer :: unit, ios, n, directory_end
   logical :: seeded
   logical :: separate_m_setup = .false., matched_admission = .false., pointwise_search = .false.
   namelist /potential_qnm/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, n_mu, &
@@ -67,15 +68,29 @@ program test_potential_qnm
     axis_ratios, ci_axis_ratio, cut_bar, r3_bar, ci_re_bar, ci_im_bar, nonrotating_root, start_omega, &
     rotating_reference, baryon_mass_goal, root_driver, separate_m_setup, matched_admission, survey_band, &
     survey_spherical_trials, survey_reference_roots, survey_reconverge, m_mode, survey_axis, survey_rotating_trials, &
-    pointwise_search, survey_measure, survey_hermite_samples, surrogate
+    pointwise_search, survey_measure, survey_hermite_samples, surrogate, survey_reference_file
+  namelist /survey_reference/ survey_reference_roots
 
   nan = ieee_value(1._wp, ieee_quiet_nan)
   surrogate = 0
   call get_command_argument(1, parameter_file)
   open(newunit=unit, file=trim(parameter_file), status='old', action='read', iostat=ios)
   if (ios /= 0) error stop 'test_potential_qnm: missing parameter file'
-  read(unit, nml=potential_qnm, iostat=ios); close(unit)
+  read(unit, nml=potential_qnm, iostat=ios)
   if (ios /= 0) error stop 'test_potential_qnm: invalid parameters'
+  if (len_trim(survey_reference_file) > 0) then
+    close(unit)
+    directory_end = index(parameter_file, '/', back=.true.)
+    open(newunit=unit, file=parameter_file(:directory_end)//trim(survey_reference_file), status='old', action='read', iostat=ios)
+    if (ios /= 0) error stop 'test_potential_qnm: missing survey reference file'
+    survey_reference_roots = (0._wp, 0._wp)
+  end if
+  read(unit, nml=survey_reference, iostat=ios); close(unit)
+  if (ios > 0) error stop 'test_potential_qnm: invalid survey reference block'
+  if (len_trim(survey_reference_file) > 0) then
+    if (ios /= 0 .or. .not. all(abs(survey_reference_roots) > 0._wp)) &
+      error stop 'test_potential_qnm: invalid survey reference roots'
+  end if
   if (root_driver /= 'default' .and. root_driver /= 'muller' .and. root_driver /= 'newton') &
     error stop 'test_potential_qnm: invalid root_driver'
   if (command_argument_count() >= 2) call get_command_argument(2, mode)
