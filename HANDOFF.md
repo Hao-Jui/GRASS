@@ -1,5 +1,14 @@
 # Development handoff
 
+## 2026-11-24 — DISPATCHED: rotating IL m = 0 recheck on current dev (sol high, `GRASS.wt/il_m0_rot`, base 9d4632c)
+
+- Owner "go". Decision: admit m = 0 into the production IL solver (same solver, no second one) only if the port is
+  small AND the rotating N1 tests of `records/qnm/qnm_il_m0_rotating.md` (F zero-node certificate, F and H1 scaling
+  test; both failed 2026-11-23) pass after 8c2bc3c, d2d55ff, 2ee4235. Scratch only, no commit.
+- Brief `~/.celephais/briefs/brief_il_m0_rotating_recheck_sol_20261124.md`. Known answer first: MPA1_SR sphere
+  +1.64566e-6 to 1e-9. Deliverables: port size per file, ladder at 401 and 801 (axis 1..0.990), verdict changes.
+- Three lanes active (weak_cost Astra, test_cuts sol, il_m0_rot sol); builds and jobs serialised by the suite lock.
+
 ## 2026-11-24 — DISPATCHED: QNM test cuts (sol high, `GRASS.wt/test_cuts`, base b8abcf6)
 
 - Owner: suite must stay sustainable; a test stays only if its failure is silent, no tighter test pins the same
