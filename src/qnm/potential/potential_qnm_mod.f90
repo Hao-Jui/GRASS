@@ -5,7 +5,8 @@ module potential_qnm_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_BRANCH_LOST
-  use toolkit_mod, only: interp_stencil, n_order, max_or_nan
+  use toolkit_mod, only: radial_interp_stencil, prepare_radial_stencil, complex_radial_value, &
+    interp_stencil, n_order, max_or_nan
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, &
     solve_block_system, block_row, block_sample_factor, surface_product_quadrature, perturbation_radial_nodes, &
@@ -1042,6 +1043,7 @@ contains
       complex(wp) :: force(4), velocity(4), density, pressure, stress(4,4), flux(4), source(2)
       complex(wp) :: jets(6,10), gradient(4,4,4), rows(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4)
       complex(wp) :: chi, u_point(6,10), v_jets(3), term
+      type(radial_interp_stencil) :: stencil
       integer :: n_columns, i, j, k, t, jj, b
 
       n_columns = size(metric_columns,2)
@@ -1072,12 +1074,13 @@ contains
             if (status /= NEUTRAL_OK) return
             chi = outgoing_factor(setup%x(i,j), setup%grid%r_e, setup%mass, phase_lambda)
           end if
+          if (.not. drop_metric) call prepare_radial_stencil(setup%grid%s, n_s, setup%x(i,j), stencil)
           do jj = 1, n_columns
             jets = 0._wp; gradient = 0._wp
             if (.not. drop_metric) then
               do k = 1, 10
                 do t = 1, 3
-                  call interpolate_complex(u_jets(t,:,j,k,jj), setup%x(i,j), u_point(t,k))
+                  u_point(t,k) = complex_radial_value(stencil, u_jets(t,:,j,k,jj))
                 end do
               end do
               jets = chi*metric_jets_from_units(unit_jets, u_point)
@@ -1167,18 +1170,6 @@ contains
 
       call potential_quadrature_point(setup, i, j, lambda, point, status)
     end subroutine quadrature_point
-
-    subroutine interpolate_complex(values, x, result)
-      use toolkit_mod, only: interp
-      complex(wp), intent(in) :: values(:)
-      real(wp), intent(in) :: x
-      complex(wp), intent(out) :: result
-      real(wp) :: re_part, im_part
-
-      call interp(setup%grid%s, real(values, wp), n_s, x, re_part)
-      call interp(setup%grid%s, aimag(values), n_s, x, im_part)
-      result = cmplx(re_part, im_part, wp)
-    end subroutine interpolate_complex
   end subroutine evaluate_potential_qnm
 
   ! Native fluid point for admission and regular stress. The density source is assembled from density_rhs.

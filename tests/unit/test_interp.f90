@@ -1,13 +1,18 @@
 program test_interp
   use precision_mod, only: wp
   use test_utils
-  use toolkit_mod, only: interp
+  use toolkit_mod, only: interp, radial_interp_stencil, prepare_radial_stencil, complex_radial_value
   implicit none
 
   integer, parameter :: N = 400
+  integer, parameter :: n_polynomial = 17
   real(wp) :: xp(N), yp(N), xb, yb, h
   integer :: i
   real(wp), parameter :: tol_jitter = 1.0e-4_wp, tol_uniform = 1.0e-8_wp
+  real(wp), parameter :: tol_polynomial = 64._wp*epsilon(1._wp)
+  real(wp) :: nodes(n_polynomial)
+  complex(wp) :: samples(2,n_polynomial), interpolated
+  type(radial_interp_stencil) :: stencil
 
   ! -----------------------------------------------------------------
   ! Test 1: TOV-like samples. The first two cells are equal, later cells
@@ -52,6 +57,19 @@ program test_interp
     call interp(xp, yp, N, xb, yb)
     call assert_near("uniform grid from zero " // char(48+i), sin(5.0_wp * xb), yb, tol_uniform)
   end do
+
+  nodes = [(real(i-1,wp)/32._wp, i = 1, n_polynomial)]
+  samples(1,:) = 0._wp
+  samples(2,:) = cmplx(nodes**8-nodes**3+2._wp*nodes, nodes**7+3._wp*nodes**2-nodes, wp)
+  xb = 25._wp/64._wp
+  call prepare_radial_stencil(nodes, n_polynomial, xb, stencil)
+  interpolated = complex_radial_value(stencil, samples(2,:))
+  call interp(nodes, real(samples(2,:),wp), n_polynomial, xb, yb)
+  call assert_near("radial polynomial, scalar", xb**8-xb**3+2._wp*xb, yb, tol_polynomial)
+  call assert_near("radial polynomial, strided complex real part", xb**8-xb**3+2._wp*xb, &
+    real(interpolated,wp), tol_polynomial)
+  call assert_near("radial polynomial, strided complex imaginary part", xb**7+3._wp*xb**2-xb, &
+    aimag(interpolated), tol_polynomial)
 
   call test_summary("interp")
 end program test_interp

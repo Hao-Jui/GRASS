@@ -15,12 +15,19 @@ module toolkit_mod
   use precision_mod, only: wp
   use spectral_hub_mod, only: legendre_sequence
   implicit none
-  private :: barycentric_terms
+  private :: barycentric_terms, radial_stencil_value
 
   integer, parameter :: n_order = 4
   integer, parameter :: pt_window = n_order + 1
   real(wp), parameter :: BARY_W(-n_order:n_order) = &
     [1.0_wp, -8.0_wp, 28.0_wp, -56.0_wp, 70.0_wp, -56.0_wp, 28.0_wp, -8.0_wp, 1.0_wp] / 40320.0_wp
+
+  ! Keep the denominator separate so each component is divided after accumulation.
+  type radial_interp_stencil
+    private
+    integer :: first, node
+    real(wp) :: terms(2*n_order+1), den
+  end type radial_interp_stencil
 
   real(wp), allocatable, save :: bessel_down_workspace(:)
   integer, save :: bessel_down_size = 0
@@ -222,12 +229,12 @@ contains
     end do
   end subroutine barycentric_terms
 
-  pure subroutine interp(xp, yp, np, xb, yb)
-    integer, intent(in)  :: np
-    real(wp), intent(in)  :: xp(np), yp(np), xb
-    real(wp), intent(out) :: yb
-    integer :: n_nearest_pt, ir, ii, node
-    real(wp) :: terms(-n_order:n_order), num, den, ds_uniform
+  pure subroutine prepare_radial_stencil(xp, np, xb, stencil)
+    integer, intent(in) :: np
+    real(wp), intent(in) :: xp(np), xb
+    type(radial_interp_stencil), intent(out) :: stencil
+    integer :: n_nearest_pt, ir
+    real(wp) :: ds_uniform
 
     if (np >= 3) then
       ds_uniform = xp(2) - xp(1)
@@ -243,16 +250,45 @@ contains
     end if
 
     ir = min(np - n_order, max(1 + n_order, n_nearest_pt - 1))
-    call barycentric_terms(xp(ir-n_order:ir+n_order), bary_w, xb, terms, den, node)
-    if (node /= 0) then
-      yb = yp(ir-n_order+node-1)
+    stencil%first = ir-n_order
+    call barycentric_terms(xp(ir-n_order:ir+n_order), bary_w, xb, stencil%terms, stencil%den, stencil%node)
+  end subroutine prepare_radial_stencil
+
+  pure real(wp) function radial_stencil_value(stencil, values) result(y)
+    type(radial_interp_stencil), intent(in) :: stencil
+    real(wp), intent(in) :: values(:)
+    integer :: k
+
+    if (stencil%node /= 0) then
+      y = values(stencil%node)
       return
     end if
-    num = 0.0_wp
-    do ii = -n_order, n_order
-      num = num + terms(ii) * yp(ir + ii)
+    y = 0._wp
+    do k = 1, size(stencil%terms)
+      y = y+stencil%terms(k)*values(k)
     end do
-    yb = num / den
+    y = y/stencil%den
+  end function radial_stencil_value
+
+  pure complex(wp) function complex_radial_value(stencil, values) result(y)
+    type(radial_interp_stencil), intent(in) :: stencil
+    complex(wp), intent(in) :: values(:)
+    integer :: lo, hi
+
+    lo = stencil%first
+    hi = lo+size(stencil%terms)-1
+    y = cmplx(radial_stencil_value(stencil, real(values(lo:hi),wp)), &
+      radial_stencil_value(stencil, aimag(values(lo:hi))), wp)
+  end function complex_radial_value
+
+  pure subroutine interp(xp, yp, np, xb, yb)
+    integer, intent(in) :: np
+    real(wp), intent(in) :: xp(np), yp(np), xb
+    real(wp), intent(out) :: yb
+    type(radial_interp_stencil) :: stencil
+
+    call prepare_radial_stencil(xp, np, xb, stencil)
+    yb = radial_stencil_value(stencil, yp(stencil%first:stencil%first+2*n_order))
   end subroutine interp
 
   ! Product weights on sin((2n-1) theta) dmu (gama) or, with cosine, on cos(2(n-1) theta) dtheta (psi, mean first). The fields are

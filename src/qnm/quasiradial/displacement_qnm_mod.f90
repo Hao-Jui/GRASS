@@ -9,7 +9,8 @@ module displacement_qnm_mod
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_LINEAR_FAILURE
   use lapack_interfaces_mod, only: zgemm
-  use toolkit_mod, only: interp, interp_stencil, n_order, max_or_nan
+  use toolkit_mod, only: radial_interp_stencil, prepare_radial_stencil, complex_radial_value, &
+    interp_stencil, n_order, max_or_nan
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
     angular_derivative_matrices, solve_block_system, subtract_block_product, block_row, block_sample_factor, &
@@ -913,6 +914,7 @@ contains
     complex(wp), allocatable :: nodal_matter(:,:,:,:), surface(:,:,:,:,:,:)
     real(wp), allocatable :: matrix(:,:), row_scale(:)
     type(displacement_projection), target :: local_projection
+    type(radial_interp_stencil) :: stencil
     type(displacement_projection), pointer :: projection_cache
     type(block_row), pointer :: operator_terms(:,:)
     type(block_row), allocatable :: rows(:), operator_dlambda(:)
@@ -923,7 +925,7 @@ contains
     complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), one = (1._wp, 0._wp), two = (2._wp, 0._wp)
     complex(wp) :: u_point(10)
     complex(wp) :: projection_column(setup%nt)
-    real(wp) :: nan, residual, local_rcond, local_isolation, rr, re_part, im_part
+    real(wp) :: nan, residual, local_rcond, local_isolation, rr
     real(wp) :: reduced_numerator, pencil_norm, coefficient_norm
     real(wp) :: b_test(setup%nt), dj_test(setup%nt)
     integer :: n_s, n_mu, n_q, nt, n, i, j, k, jj, index, band, n_factorizations, last_column
@@ -966,7 +968,9 @@ contains
     with_derivative = present(pencil_dlambda) .or. with_second
     coefficient_path = setup%coefficient_form .and. phase_lambda == lambda
     nullify(projection_cache)
-    if (present(projection)) projection_cache => projection
+    if (present(projection)) then
+      if (allocated(projection%first)) projection_cache => projection
+    end if
     if (with_derivative .and. .not. drop_metric) then
       status = NEUTRAL_BAD_INPUT
       if (.not. coefficient_path) return
@@ -1067,7 +1071,7 @@ contains
         deallocate(operator_dlambda)
       end if
       deallocate(rows)
-      if (.not. affine) then
+      if (.not. affine .or. present(euler_interior) .or. present(euler_band) .or. present(local_rows)) then
         allocate(u_values(n_s,n_mu,10,nt))
         u_values = 0._wp
         do k = 1, 10
@@ -1111,6 +1115,7 @@ contains
       do j = 1, n_mu
         do i = 1, n_q
           call quadrature_point(i, j)
+          if (.not. drop_metric) call prepare_radial_stencil(setup%grid%s, n_s, setup%x(i,j), stencil)
           associate(maps => setup%quad_maps(i,j))
             b_test = -matmul(maps%displacement(1,:), setup%quad_xi(:,i,j,:))/maps%n
             dj_test = -matmul(maps%displacement(2,:), setup%quad_xi(:,i,j,:))
@@ -1118,9 +1123,7 @@ contains
               h = 0._wp
               if (.not. drop_metric) then
                 do k = 1, 10
-                  call interp(setup%grid%s, real(u_values(:,j,k,jj), wp), n_s, setup%x(i,j), re_part)
-                  call interp(setup%grid%s, aimag(u_values(:,j,k,jj)), n_s, setup%x(i,j), im_part)
-                  h = h+cmplx(re_part, im_part, wp)*frame(1,:,:,k)
+                  h = h+complex_radial_value(stencil, u_values(:,j,k,jj))*frame(1,:,:,k)
                 end do
                 h = chi*h
               end if
@@ -1463,6 +1466,7 @@ contains
     type(displacement_qnm_result), intent(out) :: result
     real(wp), intent(in), optional :: tolerance
     logical, intent(in), optional :: cowling, incoming_phase, stagnation, sampled
+    type(displacement_projection) :: cached
     type(displacement_qnm_result) :: trial
     type(sampled_qnm_report) :: report
     complex(wp), allocatable :: roots(:)
@@ -1470,7 +1474,7 @@ contains
     complex(wp) :: last_value, evaluated
     real(wp) :: stop_tolerance
     integer :: status
-    logical :: drop_metric, model_driver
+    logical :: drop_metric, model_driver, use_projection
 
     stop_tolerance = 1.e-10_wp
     if (present(tolerance)) stop_tolerance = tolerance
@@ -1478,6 +1482,17 @@ contains
     if (present(cowling)) drop_metric = cowling
     model_driver = .false.
     if (present(sampled)) model_driver = sampled
+    associate(seeds => start(:merge(1, size(start), model_driver)))
+      use_projection = setup%status == NEUTRAL_OK .and. .not. drop_metric .and. &
+        ieee_is_finite(stop_tolerance) .and. stop_tolerance > 0._wp .and. &
+        all(ieee_is_finite(real(seeds, wp))) .and. all(ieee_is_finite(aimag(seeds)))
+      if (use_projection) use_projection = all(seeds /= (0._wp, 0._wp))
+    end associate
+    if (present(incoming_phase)) use_projection = use_projection .and. .not. incoming_phase
+    if (use_projection) then
+      call prepare_displacement_projection(setup, cached, status)
+      if (status /= NEUTRAL_OK) cached = displacement_projection(last_column=0)
+    end if
     if (model_driver) then
       call sampled_qnm_roots(pencil_of_omega, setup%gram, roots, estimates, result%status, seed=start(1), &
         tolerance=stop_tolerance, stagnation=stagnation, report=report, correct_model_step=.true., evaluated_root=evaluated)
@@ -1515,7 +1530,7 @@ contains
       call evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, &
         trial%coefficients, trial%metric, trial%isolation, trial%rcond, trial%band_residual, &
         trial%reduced_residual, trial%baryon_ratio, trial%euler_interior, trial%euler_band, trial%radial_nodes, &
-        trial%local_rows, trial%ray_nodes, trial%status)
+        trial%local_rows, trial%ray_nodes, trial%status, projection=cached)
       ! Euler diagnostics affect the returned root status, while Muller advances on the pencil value.
       if (trial%status /= NEUTRAL_OK) status = NEUTRAL_OK
     end subroutine mu_of_omega
@@ -1529,7 +1544,7 @@ contains
       call evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, &
         trial%coefficients, trial%metric, trial%isolation, trial%rcond, trial%band_residual, &
         trial%reduced_residual, trial%baryon_ratio, trial%euler_interior, trial%euler_band, trial%radial_nodes, &
-        trial%local_rows, trial%ray_nodes, trial%status, pencil)
+        trial%local_rows, trial%ray_nodes, trial%status, pencil, projection=cached)
       if (trial%status /= NEUTRAL_OK) status = NEUTRAL_OK
       last_value = value
     end subroutine pencil_of_omega
