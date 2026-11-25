@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-24 — VERDICT: IL m = 0 stays scratch; rotating N1 tests still fail on current dev (9d4632c)
+
+- sol lane `il_m0_rot`, scratch only; worktree deleted. Evidence (results, registered scaling, displacement shifts,
+  port patch): `records/qnm/qnm_il_m0_rotating_recheck_evidence.tar.zst`.
+- [M] Known answer: MPA1_SR sphere 1601 -> 801 reproduced to 1.8e-11 / 4.1e-12 (Re / Im).
+- [M] N1, e_c 2e15, axis 1..0.990, own donors, registered tests of 2026-11-23 unchanged:
+  F zero-node certificate 0/5 at 401 and 0/5 at 801 (at 0.990: 4/3 native, 2/1 quadrature crossings; was 5/4);
+  F scaling not established (refinement change 1097 % / 208 % at 0.995 / 0.990, sign reversal, 801 exponent -0.400;
+  was 891 % / 769 %, -0.362); H1 wrong (refinement change 0.42 % / 0.39 %, exponent +0.0696 outside [3.5, 4.5];
+  unchanged). All 31 poles converged. Neither verdict moved under 8c2bc3c, d2d55ff, 2ee4235.
+- [M] Port size on dev: admission alone 18 changed lines (`trial_functions_mod` 12, `potential_qnm_mod` 6).
+  Size is not the obstacle; the rotating result is.
+- [M] N1 sphere, own 401 donor: IL m = 0 Im +2.58e-7 (the 3.9e-9 figure was the frozen 1601 -> 801 donor).
+- Report-only: IL vs displacement F real-shift gap <= 6.6e-7 (401), 1.5e-7 (801).
+- Reopening condition: a cause for the F extra crossings / H1 spin scaling on rotating stars (the H1 result is
+  grid-converged to 0.4 %, so it is not resolution). Not funded.
+
 ## 2026-11-24 — LANDED: nonradial rows re-pinned with a resolution-aware damping check; suite audit dispatched
 
 - Owner ruling: regression tests prevent degradation of numerical methods, they do not preserve historically
