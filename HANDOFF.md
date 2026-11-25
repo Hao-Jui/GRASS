@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 The audit's three reported defects checked by reading dev (not fixed)
+- CONFIRMED, scalar-tensor diagnostics only: `interp_dual` returns `dual_const` when the target is exactly a node
+  (`toolkit_mod.f90:401`), and `analysis_mod.f90:321` calls it at every node `s_gp(s)`, so `sphi_deriv` is identically zero and the
+  gradient terms of `effective_pressure` / `effective_energy` vanish. Size of the effect on outputs not measured.
+- CONFIRMED, cosmetic: `compute_velocity_curvature` divides by r_h = 0 at the centre node; first row of `Cont/velocity.dat` has NaN in
+  both curvature columns. Diagnostic table only.
+- NOT A RESULT DEFECT: uniform-grid barycentric weights on nonuniform TOV samples is a documented shortcut (`toolkit_mod.f90:11`,
+  "~1e-5 accurate") used only for the sphere starting guess (`sphere_mod.f90:60-62`); the audit's 506.70 vs 506.25 is a synthetic
+  nonuniform sample, not the TOV grid. Converged solutions do not depend on it (not measured; by construction of the iteration).
+
 ## 2026-11-25 Audit of every interpolation against direct Green evaluation (sol, read-only): 489 sites, 45 direct + 96 composed candidates
 - Record `records/core/green_evaluation_audit.md` + census TSV (line numbers refer to worktree `GRASS.wt/green_rule` at 920a978, not dev).
 - Classes: 45 A (Green-represented field or kernel derivative), 96 B (after first integral / EOS / products), 280 C (no representation:
