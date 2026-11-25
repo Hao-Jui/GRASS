@@ -276,3 +276,5 @@ nearest existing bodies: `field_jets` + `radial_derivative_matrices` (P0), `prod
 `surface_moment_rows` matter channel (P2). Functions added by the design: none.
 
 [M] **Dispatcher 2026-11-25.** The three scripts ran under the RSS watchdog, exit 0, PASS each. Model problem (q = 5/4), far-field error amplitude at n = 200 and order 100 -> 200: pointwise coefficient 1.005e-7, order 2.23; jets at h/2 injected 4.25e-8 (0.42 of pointwise), order 2.25; jets on the receiver stencil 2.60e-10 (0.0026), order 3.25; same with the five-hat kernel 2.60e-10; hat-tested coefficient 1.43e-10 (0.0014), order 3.24.
+
+[M] **Dispatcher 2026-11-25, P1 measured (lane five_hat, not landed, tree 50c1092 + patch).** Five-hat kernel on the P0 tree, MPA1_SR sphere displacement F: Im at 801 -6.300871e-7 -> -6.287068e-7 (shift +1.38e-9; the predicted +0.19e-6, window +0.1 to +0.3e-6, is missed by a factor 140), at 401 +7.690987e-7 -> +7.521140e-7 (-2.2 %). The "measured swap" of +0.19e-6 behind the prediction was taken on the injected-jets tree and does not survive P0. Unit identity holds (five-hat gap 4.05e-13, nine-hat control 4.04e-3).
