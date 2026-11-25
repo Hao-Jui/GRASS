@@ -1,5 +1,18 @@
 # Development handoff
 
+## 2026-11-24 — Displacement survey profile: dense products 13.5 % (passes the 10 % bar); LU far-block skip NO GAIN, removed
+
+- sol xhigh lane `lu_far`; worktree deleted. Profile record `records/qnm/displacement_survey_profile.md`.
+- [M] A, N1 CI displacement survey (201x41 background, 201x8, nine trials, 10.38 s, 5 ms sample): dense products
+  13.51 % of wall (the three full-band derivative products 7.76 %), block LU and solves 38.66 %, assembly and
+  metric sources 29.61 %, weak projection 1.70 %, other 16.51 %. Fable proposal 3.1's falsifier does not fire.
+  Caveat: nine trials; the dense products scale with trial count (45 in the MPA1 (5,3) root), not measured there.
+- [M] B, unfilled far block (Fable 3.3), per-ray product with an exact-zero pattern check: correct (bench 5.5e-14,
+  off-pattern control bitwise, poles 0 / 2.3e-14, 49/49 rows) but no gain, median of 3 alternating pairs: bench
+  factor+solve -4.66 %, displacement root 801 +0.55 %, IL root 801 -0.95 %, IL survey 401 -1.98 %. Code removed,
+  nothing landed. Cause as predicted by the study's own caveat: eight small products run slower per operation
+  than one ZGEMM. REFUTED at eight rays; reopen only with more rays per block (larger b) or a batched kernel.
+
 ## 2026-11-24 — Astra on the three structural floors: per-root LU is CONTRACT-ONLY; the rest OPEN
 
 - Codex astra xhigh, scratch only; worktree `floors` deleted. `records/qnm/structural_floors.md`, evidence tarball,
