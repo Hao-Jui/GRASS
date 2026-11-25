@@ -6,6 +6,22 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 Audit of every interpolation against direct Green evaluation (sol, read-only): 489 sites, 45 direct + 96 composed candidates
+- Record `records/core/green_evaluation_audit.md` + census TSV (line numbers refer to worktree `GRASS.wt/green_rule` at 920a978, not dev).
+- Classes: 45 A (Green-represented field or kernel derivative), 96 B (after first integral / EOS / products), 280 C (no representation:
+  EOS tables, perturbation unknowns, scalar/Bessel routes), 68 D (no payoff).
+- Proposed adoption order [C]: (1) polar radius and rotation condition `spin_updates_mod.f90:45-46`; (2) QNM/neutral receiver map and
+  background jets `perturbation_grid_mod.f90:536,539`; (3) off-node quadrature jets and surface roots `perturbation_grid_mod.f90:127,171,369`;
+  (4) SACRA/SPEC export on independent grids `exporter_mod.f90:81,34-37`; (5) Kepler derivatives and Hartle/Love inputs
+  `analysis_mod.f90:181-183,589-595`.
+- Proposed interface [C]: one batch evaluator on (s, mu) with a request mask over an immutable, generation-tagged equilibrium handle;
+  values and jets through second order, optional first-integral/EOS matter, per-point status and side of the surface.
+- Defects reported independent of the Green rule, NOT verified by the dispatcher and not fixed: exact-node dual interpolation returns
+  zero slopes, removing the scalar profile's gradient-stress contribution (`toolkit_mod.f90:419-426`, `analysis_mod.f90:333-339`);
+  orbit-table curvature divides by zero at the centre (`analysis_mod.f90:200-233`); TOV seed mapping applies uniform-grid weights to
+  nonuniform samples (`sphere_mod.f90:134-162`, `toolkit_mod.f90:264-279`; 506.7007 for an exact 506.25).
+- All gains are order arguments, nothing was run. Evaluator prototype (Opus, same worktree) in progress.
+
 ## 2026-11-25 Harmonic preconditioner (Neon P1) alone, on the unchanged contract (Astra): ACCURACY-FAILS and 3.5-7x slower; direction abandoned
 - Record `records/qnm/p1_harmonic_preconditioner.md`; TSV (738 kB) inside `records/qnm/p1_harmonic_preconditioner_evidence.tar.zst`
   (124 entries: sources, scripts, logs, TSV; md5 92d746f60b007970cebd1456648b99c5). Scratch only; worktree `GRASS.wt/p1_precond` removed.
