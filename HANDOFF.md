@@ -6,6 +6,24 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 Single-reconstruction Green rule iterated (scratch selector, Opus): sphere passes, axis 0.80 fields pass, axis 0.60 cold start refused, 70-230x per-iteration cost (NOT landed)
+- Record `records/core/equilibrium_green_iterated.md` + TSV + evidence; code as `records/core/equilibrium_green_iterated.patch`
+  (against 9be2546; worktree `GRASS.wt/green_rule` head 0d3f846 kept pending the owner's decision). Selector `green_rule`, default native.
+- Sphere, iterated to 1e-12: rule at 201 nodes is 19-42x closer to TOV in rho/gama/alpha than native 1601 (MPA1_SR 7.1e-8/7.5e-8/8.1e-8
+  vs 1.4e-6/2.8e-6/1.7e-6); iterations 24/21/15 vs native 32/30/28; Hamiltonian ratio 0.27-0.55 at equal SDIV.
+- Global M does NOT improve with it: dM/M 8.7e-5 (MPA1), -2.3e-5 (SLy) at 201 equals the error of the unchanged production mass integral
+  (`surface_truncated_integrals`, `analysis_mod.f90:236`) on the exact TOV state; native 1601 has 1.6e-6.
+- Axis 0.80: R_e self-difference |201-401| 1.75e-7 vs native |1601-3201| 1.12e-6 (pass); M 9.1e-6 vs 3.5e-9 and J 1.6e-5 vs 2.7e-7 (fail),
+  93-106 % of it reproduced by the mass integral alone on restricted fields; residual field part of J 1.2e-6 still above native.
+  Field order 3.5-3.9. Iterations equal to native (48 vs 48).
+- Axis 0.60: all six rows refused at the first cold iterate (equatorial enthalpy rising outward in cell 1; the rule refuses non-monotone
+  wet cells by ruling). Native converges in 67-72. Untested ways through: warm start, splitting the cell at the cubic's turning point.
+- Cost: 83-89 ms per iteration, flat in SDIV, vs 0.35-1.24 ms native (design estimate was 3-4x); not profiled (suspect EOS knot panels
+  per ray). Equal sphere accuracy: rule 101 2.0 s vs native 1601 0.13 s.
+- Native route bitwise unchanged behind the selector (four tests). Diff +847/-248 in src and tests.
+- Open for the owner: (a) stop; (b) fund the mass integral on the same rule + cost profile + 0.60 treatment. Not checked: MDIV
+  dependence, scalar-tensor, effect on the m = 0 QNM Im (the motivation) at any grid.
+
 ## 2026-11-25 Two-solve certification (Neon P1 + adjoint) prototype: passes IL m = 2, FAILS displacement m = 0, slower than production (not adopted)
 - Scratch prototype in `GRASS.wt/neon_fastest` (Opus), 401 x 8 MPA1_SR axis 0.8; record `records/qnm/two_solve_certification.md` + TSV.
   Route: harmonic block preconditioner + GMRES for M_q u = B c_R and the adjoint, Newton step from the two solves, no factorisation.
