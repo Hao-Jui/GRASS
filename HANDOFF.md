@@ -1,5 +1,22 @@
 # Development handoff
 
+## 2026-11-24 — Weak-rule cost study harvested (2c28015); landing lane `weak_speed` dispatched
+
+- Astra (xhigh) stopped by Codex credits before its final turn; record complete except the combined patch and the
+  classifier-row timing. `records/qnm/weak_rule_cost.md`, evidence tarball 210451 B md5
+  9f215ea0bba89720e786d02cad558ba6, `wolfram/egal_weak_rule_cost.wl` (five identities, each PASS exit 0 under the
+  watchdog, dispatcher-run). Worktree `weak_cost` deleted.
+- [M] MPA1_SR sphere 801, 1 thread, shared machine. Profile: weak projection 39 % (displacement root), 62 % (IL
+  m = 2 root), 13 % (IL survey 401; there the metric solve is 46 %). Shared interpolation stencil (92 lines):
+  displacement 37.13 -> 27.69 s, IL root 73.72 -> 41.22 s, survey unchanged (noise 24-37 s). Displacement projection
+  reuse through the standalone root (20 lines): further 1.12x paired. IL first jets 1.06x, scalar tensor product
+  1.02-1.05x: not funded. Poles equal to <= 6.1e-14 relative.
+- Refuted/dropped by the study: high order on the density-response term only (Re off 7.2e-8, 72x the bar); cheaper
+  IL Gram, common panel matrices, IL frequency separation (each < 3 % of a root).
+- DISPATCHED: sol high, `GRASS.wt/weak_speed` (base 2c28015), brief
+  `~/.celephais/briefs/brief_weak_speed_sol_20261124.md`: land the stencil (one interpolation body) and the
+  projection reuse; gates = bitwise interpolation identity, pole identity 1e-12, reach rows with no pin edited.
+
 ## 2026-11-24 — VERDICT: IL m = 0 stays scratch; rotating N1 tests still fail on current dev (9d4632c)
 
 - sol lane `il_m0_rot`, scratch only; worktree deleted. Evidence (results, registered scaling, displacement shifts,
