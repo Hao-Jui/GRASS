@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 Green rule, axis-0.80 M/J miss: cause is the polar surface lying between nodes; cell-cubic pole REFUTED (code removed)
+- Record `records/core/equilibrium_green_iterated.md` (third section), TSV, `equilibrium_green_iterated_c3_evidence.tar.zst`; worktree
+  `GRASS.wt/green_rule` head 920a978 kept, patch refreshed.
+- Control: same stars at r_ratio = 89/111 (pole on a node at 201/401/801), unchanged code: rule |201-401| vs native |1601-3201| passes on
+  both tables: M 2.0e-8 vs 2.3e-8 (MPA1_SR, marginal 0.86) and 2.0e-8 vs 1.2e-7 (SLy_SR); R_e 0.04 / 0.03; J 0.11 / 0.08 of native.
+- Pole values from the cell cubic at 0.80: about 2x WORSE (M 4.9e-7 / 3.8e-7, J 2.9e-6 / 2.3e-6). Removed.
+- Split at 0.80: dM/M = ray integrals + 3 dR_e/R_e, dJ/J = ray integrals + 4 dR_e/R_e (to 3 digits); the R_e term is +5.3e-7 / +3.6e-7
+  in M, as large as the ray part; no single ray carries more than 5e-8.
+- Lane's unproven reading: the metric is not smooth at the polar surface, any nodal interpolant there errs by an amount that depends on
+  where the pole falls in its cell, and the radius equation (`spin_updates_mod.f90:55-61`) passes it to r_e, M ~ r_e^3, J ~ r_e^4.
+- Not run: pole values from the rule's own Green integrals at the polar radius (no interpolation), replacing the three `interp` calls in
+  `update_equatorial_radius` for every axis ratio. Not checked: the split at the node ratio; whether native has the same off-node
+  sensitivity hidden by its coarser field error.
+
 ## 2026-11-25 Green rule, second step: cost was implementation (now 8x per iteration, cheaper at matched field accuracy), any-cubic cells, mass/J on the rule (NOT landed)
 - Record `records/core/equilibrium_green_iterated.md` (new section) + TSV + `equilibrium_green_iterated_c2_evidence.tar.zst`; code as
   `records/core/equilibrium_green_iterated.patch` (src/tests against 9be2546, +1226/-249); worktree `GRASS.wt/green_rule` head 0300eee kept.

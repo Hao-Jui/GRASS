@@ -330,3 +330,60 @@ Checks:
 
 **Not checked:** the 0.80 pole hypothesis; EOS evaluation with a search hint; MDIV dependence; scalar-tensor.
 Evidence: `equilibrium_green_iterated_c2_evidence.tar.zst` (harness, timing/error/matched tables, profiles, test logs; md5 in MANIFEST2.md5).
+
+## Continuation 3 (2026-11-25): cause of the axis-0.80 M and J self-convergence miss
+
+**Result.** The cause is candidate (a), the polar surface lying between nodes: with the pole on a node, the same star
+passes B2 on both tables. But the funded treatment (2), polar values from the cell cubic, makes 0.80 worse. So none of
+the four pre-registered labels fits. Closest: POLE as the cause, with the cure not found. The code for (2) was removed;
+its patch is in the evidence. The matched-accuracy M and J cells for 0.80 are unchanged.
+
+Candidates, each with its test:
+- (a) polar values interpolated from nodes: (2), plus the pole-on-node control (3).
+- (b) the mass integral's per-ray roots and tail weights: the ray split (1).
+- (c) the r_ratio constraint at a nodal value: the same test as (a), because s_p is fixed and only its interpolated
+  values enter.
+- (d) anything else that (1) shows.
+
+**(1) Split of rule 201 against 401, relative.** ΔM/M = Δ(ray integral) + 3 ΔR_e/R_e, and ΔJ/J = Δ(ray integral) +
+4 ΔR_e/R_e; the sums match the B2 numbers to 3 digits.
+
+| EOS | M: ray integral | M: 3 ΔR_e/R_e | J: ray integral | J: 4 ΔR_e/R_e |
+|---|---|---|---|---|
+| MPA1_SR | −2.9e-7 | +5.3e-7 | +6.4e-7 | +7.0e-7 |
+| SLy_SR | −2.2e-7 | +3.6e-7 | +3.1e-7 | +4.9e-7 |
+
+- M's ray part: bulk cells −3.9e-7 and −3.7e-7, surface cells +0.9e-7 and +1.4e-7, centre 1e-12, on the middle and
+  polar ray thirds.
+- J's ray part: surface cells +4.0e-7 and +4.2e-7, on the equatorial and middle thirds.
+- No single ray carries more than 2e-8 (M) or 5e-8 (J), so (1) finds no localised ray or cell, and the R_e term is as
+  large as the ray terms. That (b) and (d) are not independent causes rests on control (3); the split was not repeated
+  at the node ratio.
+
+**(3) Control, pole on a node:** r_ratio = 89/111, so s_p = 0.445 sits on a node of 201, 401 and 801. Current code,
+rule |201−401| against native |1601−3201|:
+
+| EOS | M | R_e | J |
+|---|---|---|---|
+| MPA1_SR | 2.0e-8 vs 2.3e-8 (0.86) | 2.7e-8 vs 7.7e-7 (0.04) | 7.7e-8 vs 7.1e-7 (0.11) |
+| SLy_SR | 2.0e-8 vs 1.2e-7 (0.17) | 2.4e-8 vs 8.8e-7 (0.03) | 6.9e-8 vs 8.1e-7 (0.08) |
+
+B2 passes. The rule's self-differences are 6 to 17 times below those at 0.80 (M 2.3e-7 / 1.4e-7, R_e 1.8e-7 / 1.2e-7,
+J 1.3e-6 / 7.9e-7).
+
+**(2) Polar values from the cell cubic** (so the cubic root of the polar first integral is s_p; replaces the 9-point
+`interp` at `spin_updates_mod.f90:44-46` under the selector only):
+- 0.80 is worse, M 4.9e-7 / 3.8e-7, R_e 3.6e-7 / 3.2e-7, J 2.9e-6 / 2.3e-6, about 2 times the current values.
+- The 801 reference moves by 1.4e-8 / 1e-8 / 8.6e-8 (M / R_e / J).
+- Controls behave as expected. At the node ratio the results are identical to 3 digits. At axis 0.60, 201 and 401
+  move by 1e-12 or less (pole on a node); 101 moves by 5e-6 to 2e-5 (there s_p = 0.375 is off-node).
+
+[C] Mechanism: the metric is C^(2+q) at the polar surface, so any nodal polynomial interpolant there (9-point or cell
+cubic) has an O(h^(q+2)) error with a constant that depends on where s_p sits in its cell. That error sets r_e through
+the radius equation (`spin_updates_mod.f90:55-61`) and enters M ∝ r_e³ and J ∝ r_e⁴. Native's bar is unusually small
+here: its M self-difference at MPA1_SR 0.80 is 300 times below its own field self-difference.
+
+Next step, not run: take the polar values from the rule's own Green integrals evaluated at r_p, using exact kernel
+moments with a partial cell. That involves no interpolation. It would replace the three pole `interp` calls in
+`update_equatorial_radius` (caller `rotation_solver_mod.f90:86`) for every axis ratio.
+Evidence: `equilibrium_green_iterated_c3_evidence.tar.zst` (split tool, row scripts, logs, refuted patch).

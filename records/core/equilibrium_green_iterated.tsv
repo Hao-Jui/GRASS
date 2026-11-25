@@ -634,3 +634,22 @@ c2_ref_gap	MPA1_SR r=0.8 Re_gap=-3.419e-09 rho:5.059e-08(n3201 4.242e-07) gama:1
 c2_ref_gap	MPA1_SR r=0.6 Re_gap=1.180e-07 rho:1.148e-07(n3201 5.157e-07) gama:2.618e-07(n3201 1.009e-06) alpha:1.160e-07(n3201 4.811e-07) ww:1.769e-07(n3201 1.060e-06) 	   Re ref801 vs native Richardson 1.180e-07, vs native3201 4.727e-07
 c2_ref_gap	SLy_SR r=0.8 Re_gap=-3.047e-08 rho:4.168e-08(n3201 3.556e-07) gama:1.980e-07(n3201 8.012e-07) alpha:4.265e-08(n3201 3.339e-07) ww:1.195e-07(n3201 8.505e-07) 	   Re ref801 vs native Richardson -3.047e-08, vs native3201 3.321e-07
 c2_ref_gap	SLy_SR r=0.6 Re_gap=5.179e-08 rho:9.240e-08(n3201 4.885e-07) gama:2.702e-07(n3201 1.026e-06) alpha:7.871e-08(n3201 4.564e-07) ww:1.560e-07(n3201 1.080e-06) 	   Re ref801 vs native Richardson 5.179e-08, vs native3201 4.725e-07
+# Continuation 3: cause of the axis-0.80 M, J self-convergence miss. kind=c3_split: rule 201 vs 401 matter ray integrals (M column 1, J column 4), relative to the 401 total, by region and ray third
+c3_split	MPA1_SR	0.8	COLUMN 1 relative coarse-fine -2.9446E-07 sum|ray| 3.4874E-07  top rays (index, share) 27 -2.082E-08 29 -1.990E-08 25 -1.908E-08 31 -1.798E-08 28 -1.790E-08  regions centre 2.527E-12 bulk -3.871E-07 surface 9.267E-08 outside 0.000E+00  ray thirds (equator, middle, pole) 2.324E-08 -1.575E-07 -1.602E-07 COLUMN 4 relative coarse-fine 6.4211E-07 sum|ray| 6.9183E-07  top rays (index, share) 15 5.024E-08 10 5.000E-08 9 4.792E-08 11 4.772E-08 14 4.352E-08  regions centre 6.338E-15 bulk 2.425E-07 surface 3.996E-07 outside 0.000E+00  ray thirds (equator, middle, pole) 4.023E-07 2.589E-07 -1.911E-08
+c3_split	SLy_SR	0.8	COLUMN 1 relative coarse-fine -2.2363E-07 sum|ray| 2.3268E-07  top rays (index, share) 27 -1.344E-08 25 -1.282E-08 29 -1.263E-08 23 -1.195E-08 26 -1.146E-08  regions centre 1.371E-12 bulk -3.657E-07 surface 1.421E-07 outside 0.000E+00  ray thirds (equator, middle, pole) -3.427E-09 -1.203E-07 -9.994E-08 COLUMN 4 relative coarse-fine 3.0854E-07 sum|ray| 3.5142E-07  top rays (index, share) 10 2.630E-08 9 2.572E-08 15 2.534E-08 11 2.414E-08 8 2.337E-08  regions centre 3.912E-15 bulk -1.150E-07 surface 4.236E-07 outside 0.000E+00  ray thirds (equator, middle, pole) 2.098E-07 1.127E-07 -1.397E-08
+# kind=c3_b2: tag eos ratio, rule |201-401| vs native |1601-3201| (ratio) for M, R_e, J; final = 0300eee, pole = polar values from the cell cubic (refuted, removed), node = r_ratio 89/111 (polar surface on a node of 201/401/801) with 0300eee
+# kind=c3_control06: rule at axis 0.60 with the cubic pole against 0300eee: max field change, dM, dRe, dJ (relative)
+c3_control06	MPA1_SR-r0.6-g1-101	9.330e-06	5.976e-06	6.990e-06	2.118e-05
+c3_control06	MPA1_SR-r0.6-g1-201	7.572e-13	3.451e-13	5.157e-13	1.095e-12
+c3_control06	MPA1_SR-r0.6-g1-401	2.978e-13	6.457e-14	9.190e-14	2.472e-13
+c3_control06	SLy_SR-r0.6-g1-101	8.285e-06	5.143e-06	7.485e-06	1.868e-05
+c3_control06	SLy_SR-r0.6-g1-201	4.605e-13	2.156e-13	3.147e-13	7.950e-13
+c3_control06	SLy_SR-r0.6-g1-401	1.010e-12	5.234e-13	3.425e-13	1.265e-12
+c3_b2	final MPA1_SR 0.8  M 2.305e-07 vs 3.505e-09 (65.8)  Re 1.750e-07 vs 1.116e-06 (0.157)  J 1.342e-06 vs 2.739e-07 (4.9)
+c3_b2	pole MPA1_SR 0.8  M 4.917e-07 vs 3.505e-09 (140)  Re 3.595e-07 vs 1.116e-06 (0.322)  J 2.916e-06 vs 2.739e-07 (10.6)
+c3_b2	node MPA1_SR 0.801801801801801802  M 1.979e-08 vs 2.314e-08 (0.855)  Re 2.748e-08 vs 7.739e-07 (0.0355)  J 7.704e-08 vs 7.113e-07 (0.108)
+c3_b2	pole MPA1_SR 0.801801801801801802  M 1.979e-08 vs 2.314e-08 (0.855)  Re 2.748e-08 vs 7.739e-07 (0.0355)  J 7.705e-08 vs 7.113e-07 (0.108)
+c3_b2	final SLy_SR 0.8  M 1.406e-07 vs 1.830e-07 (0.768)  Re 1.214e-07 vs 1.088e-06 (0.112)  J 7.941e-07 vs 3.466e-07 (2.29)
+c3_b2	pole SLy_SR 0.8  M 3.840e-07 vs 1.830e-07 (2.1)  Re 3.187e-07 vs 1.088e-06 (0.293)  J 2.265e-06 vs 3.466e-07 (6.53)
+c3_b2	node SLy_SR 0.801801801801801802  M 2.024e-08 vs 1.216e-07 (0.166)  Re 2.448e-08 vs 8.844e-07 (0.0277)  J 6.850e-08 vs 8.111e-07 (0.0845)
+c3_b2	pole SLy_SR 0.801801801801801802  M 2.024e-08 vs 1.216e-07 (0.166)  Re 2.448e-08 vs 8.844e-07 (0.0277)  J 6.850e-08 vs 8.111e-07 (0.0845)
