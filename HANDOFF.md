@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-26: mechanism of the spurious Im at 801 perturbation nodes identified; consistent lapse term removes 70 % at fixed grid (dev pick of 6cab49c; NOT landed)
+
+- `records/qnm/im_mechanism.md/.tsv/.patch`, evidence md5 in `im_mechanism_evidence.md5`; seven identities `wolfram/im_mechanism/*.wl` run dispatcher-side under the watchdog, all gaps 0. Sphere, MPA1_SR, exact mapped TOV, displacement, 801 x 8; Im x 1e9 code.
+- Mechanism: the weak Euler energy term takes the background lapse derivative from interpolated derivative jets (`perturbation_grid_mod.f90:549`), not from the derivative of the interpolant the weak return uses (`displacement_qnm_mod.f90:681`); the radial lapse integration by parts that makes the reduced problem self-adjoint then fails on the grid. Work-form prediction of Im +100.02 against the pole +101.42 (1.4 %); the lapse integration-by-parts term alone +80.6, constraint work +2.4. Of the lapse defect -61.8: -54.1 from interpolating derivatives instead of differentiating values, -8.4 from one-sided interpolation jumps; -53.9 and -8.4 of these sit on panels ending within 8 h of the surface.
+- Wrong variant (correction reversed): predicted shift +62.5, measured +71.1.
+- Consistent term at the same grid (scratch; lapse derivative taken from the existing interpolant on the same fitted quadrature): TOV (8,3) +101.42 -> +30.28 (3.35x; Re moves 3.0e-8 relative; 25.0 s, 1.55 GiB); TOV (5,3) +30.0 -> -39.7 (the old value was a cancellation with the trial offset); CELL (8,3) +114.5 -> +43.4; CELL sphere H1 -20.0 -> -9.7; CELL chi 0.10 F (5,3) +213.0 -> +143.6 (physical width at that spin not known).
+- Label REDUCED (bar for ELIMINATED was 10). The remaining +30 is not attributed. Derived surface order h^3.5 (conditional); the measured 3.75 and the 52/33 energy split are not reproduced.
+- Patch (162 lines, no new procedure, not applied) touches projection preparation, the affine return and the frequency derivatives of `displacement_qnm_mod.f90` (call sites in the record, line 111). Not checked: other m, IL and Dirac closures, survey derivatives, spin sequence, suite. Worktree `GRASS.wt/im_mechanism` pruned.
+
 ## 2026-11-26: sphere Im floor is radial trial-set truncation plus the perturbation grid; (8,3) at QNM 1601 gives -3.1e-9 (dev pick of 7e9785f)
 
 - `records/qnm/im_trials_discriminator.md`, evidence md5 ed1dff7ce92fd0796e854f686d6c75e8. Exact mapped TOV, MPA1_SR, displacement F, QNM 1601 x 8; Im x 1e9 code / Re / QNM s / GiB: (5,3) -70.98 / 2.4385842174 / 48.2 / 2.75 (known answer reproduced); (8,3) -3.116 / 2.4385117007 / 66.8 / 3.56; (10,3) -3.048 / 2.4385076991 / 85.9 / 4.13. Zero radial nodes on all rays for each.
