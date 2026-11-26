@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 Kernel moments of the massive scalar field for the cell Green rule: derived, eight Wolfram identities pass (design only)
+- Record `records/core/scalar_kernel_moments.md`; scripts `wolfram/scalar_moments/` (`run_all.sh` through the RSS watchdog); logs
+  `records/core/scalar_kernel_moments_logs.tar.zst`. No production change. Worktree `GRASS.wt/scalar_moments` removed.
+- Native scalar route as implemented (`spin_integration_mod.f90:59-218`): Yukawa problem (Delta - m^2) U = S for U = e^{gama/2} phi,
+  G_n(r,t) = m i_l(m r<) k_l(m r>), l = 2n, map r = r_e s/(1-s) (the route requires s_pwr = 1).
+- Result: split prefix/suffix form with bounded Bessel ratios (analogue of (r'/r)^p <= 1), valid from the centre to s -> 1; pure
+  cubic moments in closed form (exponential integrals); remaining moments by Gauss quadrature with bound 1e-15 (W4: 2.4e-15);
+  massless limit reproduces the power-law moments (W5: 2e-28); first and second radial derivative identities (W6: 8e-26).
+- First run failed W2, W4, W5: one real derivation error (inverted ratio in the growing transfer; W5 gap exactly 25/169). Corrected.
+- Approximations found in the NATIVE scalar route, each covered by a check: (i) mass switch (`spin_integration_mod.f90:26`): massless
+  kernel below a threshold mass; at the threshold the monopole kernel weight from centre to SMAX is short by 22.0 % (W5 evidence;
+  <= 2.5e-10 inside r_e); (ii) Bessel clipping (`toolkit_mod.f90:115`): at m r = m r' = 250 only 1.33e-8 of the monopole kernel weight
+  is kept (W7 evidence); (iii) finite SMAX: harmless (< 4.1e-20 of the exterior source bound). (i) and (ii) are kernel-weight
+  statements; their effect on actual scalar-tensor solutions depends on where the source lives and is NOT measured.
+- Still needed for scalar-tensor under the cell rule (listed in the record, not derived): scalar in the first integral, in the
+  other routes' sources, in the matter pieces; scaled modified spherical Bessel functions in Fortran. Not funded.
+
 ## 2026-11-25 SACRA export through the Green evaluator on an independent grid (prototype, NOT landed); iteration overhead located; diagnostics amplify rounding 1e7
 - Record `records/core/equilibrium_green_iterated.md` (fifth section), TSV rows `c5_*`, `equilibrium_green_iterated_c5_evidence.tar.zst`;
   patch refreshed; worktree `GRASS.wt/green_rule` head 608c03a kept. New there: `src/theory/green_matter_mod.f90`
