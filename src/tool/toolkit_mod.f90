@@ -836,6 +836,64 @@ contains
     call dgesv(np, np, vandermonde, np, pivots, lagrange, np, info)
   end subroutine lagrange_monomials
 
+  ! Sign changes of the derivative of the cubic sum_k coeff(k+1) z**k strictly inside (0,1), ascending (stable
+  ! quadratic roots); a double root of the derivative is no sign change.
+  pure subroutine cubic_turning_points(coeff, z, n)
+    real(wp), intent(in) :: coeff(4)
+    real(wp), intent(out) :: z(2)
+    integer, intent(out) :: n
+    real(wp) :: a, b, c, disc, q, roots(2)
+    integer :: k, m
+
+    a = 3._wp*coeff(4)
+    b = 2._wp*coeff(3)
+    c = coeff(2)
+    m = 0
+    if (a == 0._wp) then
+      if (b /= 0._wp) then
+        m = 1
+        roots(1) = -c/b
+      end if
+    else
+      disc = b*b-4._wp*a*c
+      if (disc > 0._wp) then
+        q = -0.5_wp*(b+sign(sqrt(disc),b))
+        m = 2
+        roots = [min(q/a,c/q), max(q/a,c/q)]
+      end if
+    end if
+    n = 0
+    z = 0._wp
+    do k = 1, m
+      if (roots(k) > 0._wp .and. roots(k) < 1._wp) then
+        n = n+1
+        z(n) = roots(k)
+      end if
+    end do
+  end subroutine cubic_turning_points
+
+  ! Maximum of f between the nodes x around its nodal maximum f(k): the cubic of each cell beside k on the cell Green
+  ! rule's stencil (the four nodes centred on the cell, one-sided at the ends), at its turning points in the cell.
+  real(wp) function cell_cubic_maximum(x, f, k) result(f_max)
+    real(wp), intent(in) :: x(:), f(:)
+    integer, intent(in) :: k
+    real(wp) :: cardinal(4,4), coeff(4), z(2)
+    integer :: cell, first, info, n, j
+
+    f_max = f(k)
+    if (size(x) < 4) return
+    do cell = max(1,k-1), min(k,size(x)-1)
+      first = min(max(1,cell-1),size(x)-3)
+      call lagrange_monomials((x(first:first+3)-x(cell))/(x(cell+1)-x(cell)), cardinal, info)
+      if (info /= 0) error stop 'cell_cubic_maximum: singular cardinals'
+      coeff = matmul(cardinal, f(first:first+3))
+      call cubic_turning_points(coeff, z, n)
+      do j = 1, n
+        f_max = max(f_max, dot_product([1._wp,z(j),z(j)**2,z(j)**3], coeff))
+      end do
+    end do
+  end function cell_cubic_maximum
+
   ! integrals(k) = int_0^1 t**k (1-f t)**(q-1) dt on a wet interval below the surface (t inward-to-outward, f its width
   ! over the depth of its inner end), k = 0..ubound, for the tail product rules; zero for an empty interval.
   pure subroutine surface_power_moments(wet, surface, q, integrals)

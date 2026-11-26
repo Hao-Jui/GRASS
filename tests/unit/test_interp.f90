@@ -1,7 +1,8 @@
 program test_interp
   use precision_mod, only: wp
   use test_utils
-  use toolkit_mod, only: interp, interp_dual, interp_pt_dual, radial_interp_stencil, prepare_radial_stencil, complex_radial_value
+  use toolkit_mod, only: interp, interp_dual, interp_pt_dual, radial_interp_stencil, prepare_radial_stencil, complex_radial_value, &
+    cell_cubic_maximum
   use ad_mod, only: dual, dual_var
   implicit none
 
@@ -87,6 +88,11 @@ program test_interp
     real(interpolated,wp), tol_polynomial)
   call assert_near("radial polynomial, strided complex imaginary part", xb**7+3._wp*xb**2-xb, &
     aimag(interpolated), tol_polynomial)
+
+  ! A cubic's maximum between the nodes is exact (the nodal maximum is 1.4e-5 below it).
+  yp(:n_polynomial) = -(nodes-0.2537_wp)**2+0.5_wp*(nodes-0.2537_wp)**3
+  call assert_near("cubic maximum between nodes", 0._wp, &
+    cell_cubic_maximum(nodes, yp(:n_polynomial), maxloc(yp(:n_polynomial), 1)), tol_polynomial)
 
   call test_summary("interp")
 end program test_interp

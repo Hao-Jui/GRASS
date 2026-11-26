@@ -144,6 +144,7 @@ contains
     use para_mod, only: wp, Fmax_h, Omega_e, Omega_c, r_e, rho, ww, F_equator_h, &
                         SDIV, s_gp, lambda1, lambda2
     use brent_mod, only: find_omega_e, zbrent_rot
+    use toolkit_mod, only: cell_cubic_maximum
     real(wp), intent(in)  :: current_Fmax_h
     real(wp), intent(out) :: diff_sq
     real(wp) :: guess, Fa, rsm, wwsm, sgp, mum, omg_max_h, diff_Fmax
@@ -177,7 +178,7 @@ contains
       call zbrent_rot( guess, r_e, rsm, wwsm, sgp, mum, 1.e-5_wp, omg_mu_0(s), rotation_law_uryu)
     enddo
     imax = maxloc(omg_mu_0(1:SDIV*2/3), 1)
-    omg_max_h = omg_mu_0(imax)
+    omg_max_h = cell_cubic_maximum(s_gp(1:SDIV*2/3), omg_mu_0(1:SDIV*2/3), imax)
     diff_Fmax = (lambda1 - omg_max_h / Omega_c)
     diff_sq = diff_Fmax**2
   end subroutine shoot_Fmax

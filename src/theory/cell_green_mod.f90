@@ -5,8 +5,8 @@ module cell_green_mod
                       h_center, enthalpy_min, log_h, active_theory, THEORY_GR, B_coup, mphi_r, omg, ww, mu, &
                       solver_type, r_e
   use rotation_law_mod, only: rotation_law_enthalpy, law_specific_momentum
-  use toolkit_mod, only: lagrange_monomials, eos_product_rule, prepare_eos_product_rule, eos_cell_products, &
-                         EOS_PRODUCT_NODES
+  use toolkit_mod, only: lagrange_monomials, cubic_turning_points, eos_product_rule, prepare_eos_product_rule, &
+                         eos_cell_products, EOS_PRODUCT_NODES
   use spectral_hub_mod, only: gauss_legendre_refined, gauss_legendre
   use brent_mod, only: brent_core
   implicit none
@@ -638,42 +638,5 @@ contains
       end do
     end do
   end subroutine matter_piece_moments
-
-
-  ! Sign changes of the derivative of the cubic sum_k coeff(k+1) z**k strictly inside (0,1), ascending (stable
-  ! quadratic roots); a double root of the derivative is no sign change.
-  pure subroutine cubic_turning_points(coeff, z, n)
-    real(wp), intent(in) :: coeff(4)
-    real(wp), intent(out) :: z(2)
-    integer, intent(out) :: n
-    real(wp) :: a, b, c, disc, q, roots(2)
-    integer :: k, m
-
-    a = 3._wp*coeff(4)
-    b = 2._wp*coeff(3)
-    c = coeff(2)
-    m = 0
-    if (a == 0._wp) then
-      if (b /= 0._wp) then
-        m = 1
-        roots(1) = -c/b
-      end if
-    else
-      disc = b*b-4._wp*a*c
-      if (disc > 0._wp) then
-        q = -0.5_wp*(b+sign(sqrt(disc),b))
-        m = 2
-        roots = [min(q/a,c/q), max(q/a,c/q)]
-      end if
-    end if
-    n = 0
-    z = 0._wp
-    do k = 1, m
-      if (roots(k) > 0._wp .and. roots(k) < 1._wp) then
-        n = n+1
-        z(n) = roots(k)
-      end if
-    end do
-  end subroutine cubic_turning_points
 
 end module cell_green_mod

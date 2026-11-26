@@ -124,6 +124,7 @@ contains
                                 diff_rotation_uryu, rotation_law_uryu, &
                                 cache_uryu_ab, ctx_exp2re2rho, law_omega_c, law_specific_momentum
     use brent_mod, only : find_omega_e, zbrent_rot
+    use toolkit_mod, only : cell_cubic_maximum
     real(wp), intent(in) :: r_e_new, gama_pole_h, rho_pole_h, gama_equator_h, rho_equator_h
     real(wp), intent(in) :: sphi_pole_h, sphi_equator_h, ww_equator_h
     real(wp) :: metric_diff, term_in_Omega_h
@@ -248,11 +249,13 @@ contains
               if (o > omg_max_h) then
                 omg_max_h = o
                 s_peak = s
-              else
+              else if (s >= s_peak + 2) then
                 exit
               end if
             end associate
           end do
+          s_lo = 1
+          s_hi = min(s, (SDIV-1)/2)
           s_peak_prev = s_peak
         else
           s_lo = max(2, s_peak_prev - DELTA_PEAK)
@@ -273,6 +276,8 @@ contains
           end do
           s_peak_prev = s_peak
         end if
+        ! The lambda1 condition at the maximum between the nodes solved in this pass.
+        if (s_peak >= s_lo) omg_max_h = cell_cubic_maximum(s_gp(s_lo:s_hi), omg_mu_0_saved(s_lo:s_hi), s_peak-s_lo+1)
         diff_Fmax = ( lambda1 - omg_max_h / Omega_c )
         Fmax_h = Fmax_h - diff_Fmax * FMAX_STEP * rotation_scale
       end do
