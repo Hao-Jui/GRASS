@@ -1,0 +1,734 @@
+diff --git a/src/perturbation/perturbation_grid_mod.f90 b/src/perturbation/perturbation_grid_mod.f90
+index 7e5fef2..8b9fb98 100644
+--- a/src/perturbation/perturbation_grid_mod.f90
++++ b/src/perturbation/perturbation_grid_mod.f90
+@@ -220,14 +220,18 @@ contains
+     status = NEUTRAL_OK
+   end subroutine fitted_panel_rule
+ 
+-  real(wp) function uniform_background_enthalpy(r, mu, potential, velocity_squared) result(h)
++  ! angular_velocity: the fluid's at the point (default Omega_e, uniform rotation).
++  real(wp) function uniform_background_enthalpy(r, mu, potential, velocity_squared, angular_velocity) result(h)
+     use para_mod, only: h_center, gama, rho, Omega_e
+     use spin_updates_mod, only: barotropic_enthalpy
+     real(wp), intent(in) :: r, mu, potential(4)
+     real(wp), intent(out), optional :: velocity_squared
+-    real(wp) :: velocity_sq
++    real(wp), intent(in), optional :: angular_velocity
++    real(wp) :: velocity_sq, omega
+ 
+-    velocity_sq = (Omega_e-potential(4))**2*r*r*(1._wp-mu*mu)*exp(-2._wp*potential(2))
++    omega = Omega_e
++    if (present(angular_velocity)) omega = angular_velocity
++    velocity_sq = (omega-potential(4))**2*r*r*(1._wp-mu*mu)*exp(-2._wp*potential(2))
+     if (present(velocity_squared)) velocity_squared = velocity_sq
+     h = barotropic_enthalpy(h_center, gama(1,1)+rho(1,1)-potential(1)-potential(2), velocity_sq)
+   end function uniform_background_enthalpy
+diff --git a/src/theory/cell_green_mod.f90 b/src/theory/cell_green_mod.f90
+index 3751bd1..ae786da 100644
+--- a/src/theory/cell_green_mod.f90
++++ b/src/theory/cell_green_mod.f90
+@@ -2,9 +2,11 @@ module cell_green_mod
+   use precision_mod, only: wp
+   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+   use para_mod, only: SDIV, MDIV, LMAX, s_gp, s_pwr, s_e, rho, gama, enthalpy, velocity_sq, &
+-                      h_center, enthalpy_min, log_h, active_theory, THEORY_GR, B_coup, mphi_r
+-  use toolkit_mod, only: lagrange_monomials, eos_product_rule, prepare_eos_product_rule, eos_cell_products, &
+-                         EOS_PRODUCT_NODES
++                      h_center, enthalpy_min, log_h, active_theory, THEORY_GR, B_coup, mphi_r, omg, ww, mu, &
++                      solver_type, r_e
++  use rotation_law_mod, only: rotation_law_enthalpy, law_specific_momentum
++  use toolkit_mod, only: lagrange_monomials, cubic_turning_points, eos_product_rule, prepare_eos_product_rule, &
++                         eos_cell_products, EOS_PRODUCT_NODES
+   use spectral_hub_mod, only: gauss_legendre_refined, gauss_legendre
+   use brent_mod, only: brent_core
+   implicit none
+@@ -248,18 +250,26 @@ contains
+     end do
+   end subroutine cell_green_column
+ 
+-  ! The unclamped first integral on ray (above the floor; uniform rotation, centre-anchored as the radius equation
+-  ! makes it) and the last node of the fluid run from the centre. checked: it must equal the stored enthalpy where
+-  ! that is not clamped (the state of an update of update_eos_and_velocity).
+-  subroutine ray_first_integral(ray, checked, raw_h, last)
++  ! The unclamped first integral on ray (above the floor; centre-anchored as the radius equation makes it, with the
++  ! rotation law's term at the nodal angular velocity, F from it on every node, the dry ones included) and the last
++  ! node of the fluid run from the centre. law_scale takes omg and ww to the law's units (1 during the iteration, r_e
++  ! after it). checked: it must equal the stored enthalpy where that is not clamped (the state of an update of
++  ! update_eos_and_velocity).
++  subroutine ray_first_integral(ray, checked, law_scale, raw_h, last)
+     integer, intent(in) :: ray
+     logical, intent(in) :: checked
++    real(wp), intent(in) :: law_scale
+     real(wp), intent(out) :: raw_h(:)
+     integer, intent(out) :: last
++    real(wp) :: F(SDIV)
+     integer :: k
+ 
+     raw_h =(h_center-enthalpy_min)+0.5_wp*((gama(1,ray)+rho(1,ray))-(gama(:,ray)+rho(:,ray))) &
+       -0.5_wp*log(max(1.e-30_wp,1._wp-velocity_sq(:,ray)))
++    F = 0._wp
++    if (trim(solver_type) == "uryu") F = law_specific_momentum(law_scale*omg(:,ray), law_scale*ww(:,ray), &
++      exp(2._wp*rho(:,ray)), s_gp, mu(ray))
++    raw_h = rotation_law_enthalpy(raw_h, law_scale*omg(:,ray), F)
+     if (checked) then
+       if (maxval(abs(max(raw_h,0._wp)-(enthalpy(:,ray)-enthalpy_min)), mask=s_gp <= s_e) > 64._wp*epsilon(1._wp)) &
+         error stop 'cell Green rule: first integral disagrees with the enthalpy'
+@@ -306,7 +316,7 @@ contains
+     allocate(out_cell(3*SDIV), out_width(3*SDIV), out_x(np,2,3*SDIV), out_w(np,3,2,3*SDIV))
+     results = 0._wp
+     do ray = 1, MDIV
+-      call ray_first_integral(ray, .false., raw_h, last)
++      call ray_first_integral(ray, .false., r_e, raw_h, last)
+       call ray_matter_pieces(raw_h, last, cell_mass_rule, ray, n_out, out_cell, out_width, out_x, out_w, roots)
+       cell = 0
+       do k = 1, n_out
+@@ -629,41 +639,4 @@ contains
+     end do
+   end subroutine matter_piece_moments
+ 
+-
+-  ! Sign changes of the derivative of the cubic sum_k coeff(k+1) z**k strictly inside (0,1), ascending (stable
+-  ! quadratic roots); a double root of the derivative is no sign change.
+-  pure subroutine cubic_turning_points(coeff, z, n)
+-    real(wp), intent(in) :: coeff(4)
+-    real(wp), intent(out) :: z(2)
+-    integer, intent(out) :: n
+-    real(wp) :: a, b, c, disc, q, roots(2)
+-    integer :: k, m
+-
+-    a = 3._wp*coeff(4)
+-    b = 2._wp*coeff(3)
+-    c = coeff(2)
+-    m = 0
+-    if (a == 0._wp) then
+-      if (b /= 0._wp) then
+-        m = 1
+-        roots(1) = -c/b
+-      end if
+-    else
+-      disc = b*b-4._wp*a*c
+-      if (disc > 0._wp) then
+-        q = -0.5_wp*(b+sign(sqrt(disc),b))
+-        m = 2
+-        roots = [min(q/a,c/q), max(q/a,c/q)]
+-      end if
+-    end if
+-    n = 0
+-    z = 0._wp
+-    do k = 1, m
+-      if (roots(k) > 0._wp .and. roots(k) < 1._wp) then
+-        n = n+1
+-        z(n) = roots(k)
+-      end if
+-    end do
+-  end subroutine cubic_turning_points
+-
+ end module cell_green_mod
+diff --git a/src/theory/green_matter_mod.f90 b/src/theory/green_matter_mod.f90
+index 72e841f..893ec7a 100644
+--- a/src/theory/green_matter_mod.f90
++++ b/src/theory/green_matter_mod.f90
+@@ -1,7 +1,8 @@
+-! Matter of the kept Green representation (green_evaluation_mod) at points: the uniform-rotation first integral of the
+-! evaluated fields (uniform_background_enthalpy) and the EOS there. This is a consistent evaluation of the fields,
+-! not the matter the cell rule integrated (the EOS at each cell's cubic of the nodal first integral, solver rays only).
+-! It sits above spin_updates_mod, which keeps barotropic_enthalpy beside update_eos_and_velocity.
++! Matter of the kept Green representation (green_evaluation_mod) at points: the rotation law solved at the point from
++! the evaluated fields (uniform: Omega_e), the first integral there (uniform_background_enthalpy with the law's term)
++! and the EOS. This is a consistent evaluation of the fields, not the matter the cell rule integrated (the EOS at each
++! cell's cubic of the nodal first integral, solver rays only). It sits above spin_updates_mod, which keeps
++! barotropic_enthalpy beside update_eos_and_velocity.
+ module green_matter_mod
+   use precision_mod, only: wp
+   implicit none
+@@ -10,30 +11,67 @@ module green_matter_mod
+ 
+ contains
+ 
+-  ! fields as green_evaluate; matter(k,1:5) = enthalpy, pressure, energy, rest-mass density n0 MB, v**2 with the
+-  ! conventions of the nodal state (update_eos_and_velocity): v**2 > 1 is 0; beyond s_e the enthalpy floor and no
+-  ! pressure or energy; the enthalpy clamped to the floor; rest mass only above it. NaN where the fields are.
+-  subroutine green_evaluate_matter(s, mu, fields, matter, status)
+-    use para_mod, only: s_e, enthalpy_min, MB, r_e
++  ! fields as green_evaluate; matter(k,1:6) = enthalpy, pressure, energy, rest-mass density n0 MB, v**2 and the fluid's
++  ! angular velocity, with the conventions of the nodal state (update_eos_and_velocity): v**2 > 1 is 0; beyond s_e the
++  ! enthalpy floor and no pressure or energy; the enthalpy clamped to the floor; rest mass only above it. NaN where the
++  ! fields are. Under a differential law the angular velocity is the law's root at the point, guessed from the nearest
++  ! node; without a bracket it is that node's value (law_failures counts these).
++  subroutine green_evaluate_matter(s, mu, fields, matter, status, law_failures)
++    use para_mod, only: s_e, enthalpy_min, MB, r_e, Omega_e, Omega_c, solver_type, omg, s_gp, SDIV
++    use para_mod, only: mu_nodes => mu
+     use green_evaluation_mod, only: green_evaluate
+     use perturbation_grid_mod, only: uniform_background_enthalpy
++    use rotation_law_mod, only: rotation_law_enthalpy, law_specific_momentum, law_omega_c, ctx_exp2re2rho, &
++      rotation_law_const_j, rotation_law_uryu
++    use brent_mod, only: zbrent_rot
+     use eos_mod, only: pe_at_h, n0_at_e
+     use, intrinsic :: ieee_arithmetic, only: ieee_is_nan
+     real(wp), intent(in) :: s(:), mu(:)
+     real(wp), intent(out) :: fields(:,:), matter(:,:)
+     integer, intent(out) :: status
+-    real(wp) :: h, p, e, v_sq
+-    integer :: k
++    integer, intent(out), optional :: law_failures
++    real(wp) :: h, p, e, v_sq, omega, omega_law, guess, F, mu_abs
++    integer :: k, node, ray, failures
++    logical :: found
+ 
+-    if (size(matter,1) /= size(s) .or. size(matter,2) /= 5) error stop 'green_evaluate_matter: shape mismatch'
++    if (size(matter,1) /= size(s) .or. size(matter,2) /= 6) error stop 'green_evaluate_matter: shape mismatch'
++    failures = 0
++    if (present(law_failures)) law_failures = 0
+     call green_evaluate(s, mu, fields, status)
+     if (status == 1 .or. status == 2) return
++    ! The law's units are those of the iteration: angular velocities times r_e.
++    law_omega_c = Omega_c*r_e
+     do k = 1, size(s)
+       if (ieee_is_nan(fields(k,2))) then
+         matter(k,:) = fields(k,2)
+         cycle
+       end if
+-      h = uniform_background_enthalpy(r_e*s(k)/(1._wp-s(k)), abs(mu(k)), fields(k,[2,1,3,4]), v_sq)
++      mu_abs = abs(mu(k))
++      omega = Omega_e
++      if (trim(solver_type) /= "uniform") then
++        node = min(SDIV, max(1, minloc(abs(s_gp-s(k)), 1)))
++        ray = minloc(abs(mu_nodes-mu_abs), 1)
++        guess = omg(node,ray)*r_e
++        ctx_exp2re2rho = exp(2._wp*fields(k,1))
++        ! A tolerance far below the nodal solves': the point's own root of the law.
++        if (trim(solver_type) == "uryu") then
++          call zbrent_rot(guess, r_e, fields(k,1), fields(k,4)*r_e, s(k), mu_abs, 1.e-13_wp*abs(guess), omega_law, &
++            rotation_law_uryu, found)
++        else
++          call zbrent_rot(guess, r_e, fields(k,1), fields(k,4)*r_e, s(k), mu_abs, 1.e-13_wp*abs(guess), omega_law, &
++            rotation_law_const_j, found)
++        end if
++        omega = omega_law/r_e
++        if (.not. found) then
++          failures = failures+1
++          omega = guess/r_e
++        end if
++      end if
++      h = uniform_background_enthalpy(r_e*s(k)/(1._wp-s(k)), mu_abs, fields(k,[2,1,3,4]), v_sq, omega)
++      F = 0._wp
++      if (trim(solver_type) == "uryu") F = law_specific_momentum(omega*r_e, fields(k,4)*r_e, exp(2._wp*fields(k,1)), &
++        s(k), mu_abs)
++      h = rotation_law_enthalpy(h, omega*r_e, F)
+       if (v_sq > 1._wp) v_sq = 0._wp
+       p = 0._wp; e = 0._wp
+       if (s(k) > s_e) then
+@@ -42,8 +80,9 @@ contains
+         if (.not. (h > enthalpy_min)) h = enthalpy_min
+         call pe_at_h(h, p, e)
+       end if
+-      matter(k,:) = [h, p, e, 0._wp, v_sq]
++      matter(k,:) = [h, p, e, 0._wp, v_sq, omega]
+       if (h > enthalpy_min) matter(k,4) = n0_at_e(e)*MB
+     end do
++    if (present(law_failures)) law_failures = failures
+   end subroutine green_evaluate_matter
+ end module green_matter_mod
+diff --git a/src/theory/rotational_law_mod.f90 b/src/theory/rotational_law_mod.f90
+index e2d14eb..812e629 100644
+--- a/src/theory/rotational_law_mod.f90
++++ b/src/theory/rotational_law_mod.f90
+@@ -6,6 +6,8 @@ module rotation_law_mod
+   real(wp), save :: ctx_rho_pole_h, ctx_gama_pole_h
+   real(wp), save :: cached_aa = 0._wp, cached_bb = 0._wp
+   real(wp), save :: ctx_exp2re2rho = 1._wp
++  ! Omega_c in the units of the law (times r_e during the iteration), set by the caller like ctx_exp2re2rho.
++  real(wp), save :: law_omega_c = 0._wp
+   private :: AA_h, BB_h
+ contains
+ 
+@@ -26,13 +28,13 @@ contains
+   end subroutine diff_rotation_const_j
+ 
+   subroutine rotation_law_const_j(x, fx, re, rho_p, ww_p, sgp, mugp)
+-    use para_mod, only: wp, A_diff, Omega_c
++    use para_mod, only: wp, A_diff
+     real(wp), intent(in) :: x, re, rho_p, ww_p, sgp, mugp
+     real(wp), intent(out):: fx
+     real(wp) :: sin2m, inv_e2
+     sin2m = 1._wp - mugp * mugp
+     inv_e2 = 1._wp / ctx_exp2re2rho
+-    fx = (Omega_c - x) * ( (1._wp-sgp)**2 - ( sgp*(x-ww_p) )**2 * inv_e2 * sin2m ) &
++    fx = (law_omega_c - x) * ( (1._wp-sgp)**2 - ( sgp*(x-ww_p) )**2 * inv_e2 * sin2m ) &
+         - ( (x-ww_p) * sgp * sgp * sin2m * inv_e2 ) / A_diff**2
+   end subroutine rotation_law_const_j
+ 
+@@ -59,32 +61,50 @@ contains
+   end subroutine diff_rotation_uryu
+ 
+   subroutine rotation_law_uryu(x, fx, re, rho_p, ww_p, sgp, mugp)
+-    use para_mod, only: wp, uryu_p, uryu_q, Omega_c
++    use para_mod, only: wp, uryu_p, uryu_q
+     implicit none
+     real(wp), intent(in) :: x, re, rho_p, ww_p, sgp, mugp
+     real(wp), intent(out):: fx
+-    real(wp) :: Fj, sin2m
++    real(wp) :: Fj
+ 
+-    sin2m = 1._wp - mugp**2
+-    Fj = (x-ww_p) * sgp**2 * sin2m / ( ctx_exp2re2rho * (1._wp-sgp)**2 - (x-ww_p)**2 * sgp**2 * sin2m )
+-    fx = x / Omega_c * ( 1._wp + (Fj / cached_aa)**(uryu_p+uryu_q) ) - ( 1._wp + (Fj / cached_bb)**uryu_p )
++    Fj = law_specific_momentum(x, ww_p, ctx_exp2re2rho, sgp, mugp)
++    fx = x / law_omega_c * ( 1._wp + (Fj / cached_aa)**(uryu_p+uryu_q) ) - ( 1._wp + (Fj / cached_bb)**uryu_p )
+   end subroutine rotation_law_uryu
+ 
+   elemental real(wp) function intF(x, F_at_x)
+-    use para_mod, only: wp, Omega_c
++    use para_mod, only: wp
+     implicit none
+     real(wp), intent(in) :: x, F_at_x
+ 
+     if ( abs(x) < epsilon(x) .and. abs(F_at_x) < epsilon(F_at_x) ) then
+       intF = 0._wp
+     else
+-      intF = F_at_x * x - cached_aa * omega_c / 4._wp * &
++      intF = F_at_x * x - cached_aa * law_omega_c / 4._wp * &
+           (2._wp * cached_aa / cached_bb * atan(F_at_x**2/cached_aa**2) &
+           - sqrt(2._wp) * ( atan(1._wp-F_at_x*sqrt(2._wp)/cached_aa) - atan(1._wp+F_at_x*sqrt(2._wp)/cached_aa) ) &
+           + sqrt(2._wp) * ATANH(cached_aa*F_at_x*sqrt(2._wp)/(F_at_x**2 + cached_aa**2)) )
+     endif
+   end function intF
+ 
++  ! The law's F = u^t u_phi of angular velocity omega at (s, mu), with e2rho = exp(2 rho) and the frame drag ww (law
++  ! units).
++  elemental real(wp) function law_specific_momentum(omega, ww, e2rho, s, mu) result(F)
++    real(wp), intent(in) :: omega, ww, e2rho, s, mu
++    F = (omega - ww) * s**2 * (1.0_wp - mu**2) / (e2rho * (1.0_wp - s)**2 - (omega - ww)**2 * s**2 * (1.0_wp - mu**2))
++  end function law_specific_momentum
++
++  ! h plus the first-integral term of the rotation law at angular velocity omega and F: -intF for uryu, A_diff**2
++  ! (omega - Omega_c)**2 / 2 otherwise (zero under uniform rotation, where omega = Omega_c).
++  elemental real(wp) function rotation_law_enthalpy(h, omega, F) result(h_law)
++    use para_mod, only: A_diff, solver_type
++    real(wp), intent(in) :: h, omega, F
++    if (trim(solver_type) == "uryu") then
++      h_law = h - intF(omega, F)
++    else
++      h_law = h + 0.5_wp * A_diff**2 * (omega - law_omega_c)**2
++    end if
++  end function rotation_law_enthalpy
++
+   pure elemental real(wp) function AA_h(F_e, F_m)
+     use para_mod, only: wp, lambda1, lambda2, uryu_p, uryu_q
+     implicit none
+@@ -124,6 +144,7 @@ contains
+     use para_mod, only: wp, Fmax_h, Omega_e, Omega_c, r_e, rho, ww, F_equator_h, &
+                         SDIV, s_gp, lambda1, lambda2
+     use brent_mod, only: find_omega_e, zbrent_rot
++    use toolkit_mod, only: cell_cubic_maximum
+     real(wp), intent(in)  :: current_Fmax_h
+     real(wp), intent(out) :: diff_sq
+     real(wp) :: guess, Fa, rsm, wwsm, sgp, mum, omg_max_h, diff_Fmax
+@@ -144,6 +165,7 @@ contains
+     endif
+ 
+     Omega_c = Omega_e / lambda2
++    law_omega_c = Omega_c
+     call cache_uryu_ab()
+     omg_mu_0(1) = Omega_c
+     mum = 0._wp
+@@ -156,7 +178,7 @@ contains
+       call zbrent_rot( guess, r_e, rsm, wwsm, sgp, mum, 1.e-5_wp, omg_mu_0(s), rotation_law_uryu)
+     enddo
+     imax = maxloc(omg_mu_0(1:SDIV*2/3), 1)
+-    omg_max_h = omg_mu_0(imax)
++    omg_max_h = cell_cubic_maximum(s_gp(1:SDIV*2/3), omg_mu_0(1:SDIV*2/3), imax)
+     diff_Fmax = (lambda1 - omg_max_h / Omega_c)
+     diff_sq = diff_Fmax**2
+   end subroutine shoot_Fmax
+diff --git a/src/theory/spin_integration_mod.f90 b/src/theory/spin_integration_mod.f90
+index c4b5dc7..0909bc7 100644
+--- a/src/theory/spin_integration_mod.f90
++++ b/src/theory/spin_integration_mod.f90
+@@ -454,8 +454,6 @@ contains
+ 
+     if (active_theory /= THEORY_GR .or. B_coup /= 0._wp .or. mphi_r /= 0._wp) &
+       error stop 'cell Green rule: GR without scalar field only'
+-    if (.not. is_spherical() .and. trim(solver_type) /= 'uniform') &
+-      error stop 'cell Green rule: uniform rotation only'
+     cell_green_calls = cell_green_calls+1
+     call prepare_cell_rule()
+     if (any(cell_matter_table /= [real(size(log_h),wp), log_h(1), log_h(size(log_h))])) then
+@@ -483,7 +481,7 @@ contains
+     allocate(roots(MDIV), prefix_all(SDIV,0:LMAX,routes), suffix_all(SDIV,0:LMAX,routes), weight_all(MDIV,0:LMAX,routes))
+     prefix_all = 0._wp; suffix_all = 0._wp; weight_all = 0._wp
+     do ray = 1, MDIV
+-      call ray_first_integral(ray, .true., raw_h, last)
++      call ray_first_integral(ray, .true., 1._wp, raw_h, last)
+       raw_all(:,ray) = raw_h
+       last_ray(ray) = last
+     end do
+diff --git a/src/theory/spin_updates_mod.f90 b/src/theory/spin_updates_mod.f90
+index 3296b98..5e536db 100644
+--- a/src/theory/spin_updates_mod.f90
++++ b/src/theory/spin_updates_mod.f90
+@@ -122,8 +122,9 @@ contains
+                          lambda1, lambda2, Fmax_h, F_equator_h, timing
+     use rotation_law_mod, only: diff_rotation_const_j, rotation_law_const_j, &
+                                 diff_rotation_uryu, rotation_law_uryu, &
+-                                cache_uryu_ab, ctx_exp2re2rho
++                                cache_uryu_ab, ctx_exp2re2rho, law_omega_c, law_specific_momentum
+     use brent_mod, only : find_omega_e, zbrent_rot
++    use toolkit_mod, only : cell_cubic_maximum
+     real(wp), intent(in) :: r_e_new, gama_pole_h, rho_pole_h, gama_equator_h, rho_equator_h
+     real(wp), intent(in) :: sphi_pole_h, sphi_equator_h, ww_equator_h
+     real(wp) :: metric_diff, term_in_Omega_h
+@@ -188,6 +189,7 @@ contains
+       term_omega_diff = abs(Omega_e - ww_equator_h)
+       term_in_Omega_h = term_omega_diff * exp(-2.0_wp * re2_val * rho_equator_h)
+       Omega_c = Omega_e + term_in_Omega_h / (1.0_wp - term_in_Omega_h * term_omega_diff) / A_diff**2
++      law_omega_c = Omega_c
+ 
+       Omg(1,:) = Omega_c
+       Omg(1:2*SDIV/3,MDIV) = Omega_c
+@@ -197,8 +199,7 @@ contains
+                     rsm_loc => rho(s,m), wwsm_loc => ww(s,m), o => omg(s,m))
+             ctx_exp2re2rho = exp(2.0_wp * re2_val * rsm_loc)
+             call zbrent_rot(Omg(s-1,m) * GUESS_FACTOR, r_e_new, rsm_loc, wwsm_loc, sg, mum_loc, TOLERANCE_ROOT, o, rotation_law_const_j)
+-            F_j(s,m) = (o - wwsm_loc) * sg**2 * (1.0_wp - mum_loc**2) &
+-                  / (ctx_exp2re2rho * (1.0_wp - sg)**2 - (o - wwsm_loc)**2 * sg**2 * (1.0_wp - mum_loc**2))
++            F_j(s,m) = law_specific_momentum(o, wwsm_loc, ctx_exp2re2rho, sg, mum_loc)
+           end associate
+         end do
+       end do
+@@ -232,6 +233,7 @@ contains
+         if ( F_equator_h < 0.0_wp ) stop "negative F_equator_h; L120 in uryu"
+ 
+         Omega_c = Omega_e / lambda2
++        law_omega_c = Omega_c
+         call cache_uryu_ab()
+         mum = 0.0_wp
+         if (s_peak_prev == 0) then
+@@ -247,11 +249,13 @@ contains
+               if (o > omg_max_h) then
+                 omg_max_h = o
+                 s_peak = s
+-              else
++              else if (s >= s_peak + 2) then
+                 exit
+               end if
+             end associate
+           end do
++          s_lo = 1
++          s_hi = min(s, (SDIV-1)/2)
+           s_peak_prev = s_peak
+         else
+           s_lo = max(2, s_peak_prev - DELTA_PEAK)
+@@ -272,6 +276,8 @@ contains
+           end do
+           s_peak_prev = s_peak
+         end if
++        ! The lambda1 condition at the maximum between the nodes solved in this pass.
++        if (s_peak >= s_lo) omg_max_h = cell_cubic_maximum(s_gp(s_lo:s_hi), omg_mu_0_saved(s_lo:s_hi), s_peak-s_lo+1)
+         diff_Fmax = ( lambda1 - omg_max_h / Omega_c )
+         Fmax_h = Fmax_h - diff_Fmax * FMAX_STEP * rotation_scale
+       end do
+@@ -286,8 +292,7 @@ contains
+             guess = Omg(s-1,m)
+             ctx_exp2re2rho = exp(2.0_wp * re2_val * rsm_loc)
+             call zbrent_rot(guess, r_e_new, rsm_loc, wwsm_loc, sg, mum_loc, root_tolerance, o, rotation_law_uryu)
+-            F_j(s,m) = (o - wwsm_loc) * sg**2 * (1.0_wp - mum_loc**2) &
+-                  / (ctx_exp2re2rho * (1.0_wp - sg)**2 - (o - wwsm_loc)**2 * sg**2 * (1.0_wp - mum_loc**2))
++            F_j(s,m) = law_specific_momentum(o, wwsm_loc, ctx_exp2re2rho, sg, mum_loc)
+           end associate
+         end do
+       end do
+@@ -301,8 +306,8 @@ contains
+     use para_mod, only : wp, SDIV, MDIV, r_ratio, h_center, &
+                          rho, gama, alpha, sphi, velocity_sq, enthalpy, pressure, energy, &
+                          Omg, ww, Omega_c, omg, F_j, &
+-                         s_gp, has_scalar, B_coup, A_diff, solver_type, enthalpy_min, s_e, timing
+-    use rotation_law_mod, only: intF
++                         s_gp, has_scalar, B_coup, solver_type, enthalpy_min, s_e, timing
++    use rotation_law_mod, only: rotation_law_enthalpy, law_omega_c
+     use eos_mod, only : pe_at_h
+     real(wp), intent(in) :: r_e_new, gama_pole_h, rho_pole_h, sphi_pole_h
+     real(wp), intent(in) :: sgp_term_2d_cache_arg(:,:), sin_theta_2d_cache_arg(:,:), sgp_2d_cache_arg(:,:)
+@@ -332,6 +337,8 @@ contains
+     end if
+ 
+     re2 = r_e_new**2
++    ! The law term of the first integral reads Omega_c in the iteration's units.
++    law_omega_c = Omega_c
+     keep_enthalpy = .false.
+     if (present(frozen_enthalpy)) keep_enthalpy = frozen_enthalpy
+ 
+@@ -353,12 +360,12 @@ contains
+     s_active_max = count(s_gp <= s_e)
+ 
+     if ( .not. keep_enthalpy .and. trim(solver_type) == "const_j" ) then
+-      enthalpy = enthalpy + 0.5_wp * A_diff**2 * (Omg - Omega_c)**2
++      enthalpy = rotation_law_enthalpy(enthalpy, Omg, F_j)
+     elseif ( .not. keep_enthalpy .and. trim(solver_type) == "uryu" ) then
+       if (s_active_max < SDIV) F_j(s_active_max+1:SDIV,:) = 0.0_wp
+       do m = 1, MDIV
+         do s = 1, s_active_max
+-          enthalpy(s,m) = enthalpy(s,m) - intF(omg(s,m), F_j(s,m))
++          enthalpy(s,m) = rotation_law_enthalpy(enthalpy(s,m), omg(s,m), F_j(s,m))
+         end do
+       end do
+     endif
+diff --git a/src/tool/brent_mod.f90 b/src/tool/brent_mod.f90
+index 4af550f..d2cbb93 100644
+--- a/src/tool/brent_mod.f90
++++ b/src/tool/brent_mod.f90
+@@ -208,10 +208,11 @@ contains
+ 
+ end subroutine find_omega_e
+ 
+-subroutine zbrent_rot(x_guess, re, rho_p, ww_p, sgp, mugp, tol, return_value, f)
++subroutine zbrent_rot(x_guess, re, rho_p, ww_p, sgp, mugp, tol, return_value, f, found)
+   implicit none
+   real(wp), intent(in)  :: x_guess, re, rho_p, ww_p, sgp, mugp, tol
+   real(wp), intent(out) :: return_value
++  logical, intent(out), optional :: found
+   interface
+     subroutine f(x, fx, re, rho_p, ww_p, sgp, mugp)
+       import :: wp
+@@ -221,7 +222,7 @@ subroutine zbrent_rot(x_guess, re, rho_p, ww_p, sgp, mugp, tol, return_value, f)
+   end interface
+ 
+   call brent_core(x_guess, 1.1_wp, 1.1_wp, tol, return_value, wrapped, &
+-                  small_guess=1.0e-4_wp, logfile="./Cont/rotation_law.dat")
++                  small_guess=1.0e-4_wp, logfile="./Cont/rotation_law.dat", found=found)
+ 
+ contains
+   subroutine wrapped(x, fx)
+diff --git a/src/tool/exporter_mod.f90 b/src/tool/exporter_mod.f90
+index 47bfe24..5628263 100644
+--- a/src/tool/exporter_mod.f90
++++ b/src/tool/exporter_mod.f90
+@@ -85,10 +85,10 @@ contains
+             energy(1,1)/(C*C*KSCALE), r_ratio, Omega_e* (C/sqrt(KAPPA)), Omega_c* (C/sqrt(KAPPA))
+ 
+     if (green_rule == GREEN_CELL) then
+-      ! The table's last node is SMAX up to rounding; it is evaluated at the solver's. omg: uniform rotation holds
+-      ! Omega_e at every node (0 on a sphere, update_angular_velocity); sphi: the rule is GR only.
++      ! The table's last node is SMAX up to rounding; it is evaluated at the solver's. omg: the law's angular velocity
++      ! at the point (Omega_e under uniform rotation, as the nodes hold); sphi: the rule is GR only.
+       allocate(s_x(n_s), mu_x(n_mu), w_x(n_mu), s_point(n_s*n_mu), mu_point(n_s*n_mu), fields(n_s*n_mu,4), &
+-        matter(n_s*n_mu,5))
++        matter(n_s*n_mu,6))
+       call grid_nodes(n_s, n_mu, s_x, mu_x, w_x)
+       k = 0
+       do s = 1, n_s
+@@ -105,7 +105,7 @@ contains
+           k = k+1
+           write(unit, fmt=data_fmt) s_x(s), mu_x(m), fields(k,3), fields(k,2), fields(k,1), &
+             fields(k,4) * (C/sqrt(KAPPA)), matter(k,2)/KSCALE, matter(k,3)/(C*C*KSCALE), &
+-            matter(k,1), matter(k,4), matter(k,5), omg(1,1) * (C/sqrt(KAPPA)), 0.0_wp
++            matter(k,1), matter(k,4), matter(k,5), matter(k,6) * (C/sqrt(KAPPA)), 0.0_wp
+         end do
+       end do
+       close(unit)
+diff --git a/src/tool/toolkit_mod.f90 b/src/tool/toolkit_mod.f90
+index 8159330..24f1952 100644
+--- a/src/tool/toolkit_mod.f90
++++ b/src/tool/toolkit_mod.f90
+@@ -831,6 +831,64 @@ contains
+     call dgesv(np, np, vandermonde, np, pivots, lagrange, np, info)
+   end subroutine lagrange_monomials
+ 
++  ! Sign changes of the derivative of the cubic sum_k coeff(k+1) z**k strictly inside (0,1), ascending (stable
++  ! quadratic roots); a double root of the derivative is no sign change.
++  pure subroutine cubic_turning_points(coeff, z, n)
++    real(wp), intent(in) :: coeff(4)
++    real(wp), intent(out) :: z(2)
++    integer, intent(out) :: n
++    real(wp) :: a, b, c, disc, q, roots(2)
++    integer :: k, m
++
++    a = 3._wp*coeff(4)
++    b = 2._wp*coeff(3)
++    c = coeff(2)
++    m = 0
++    if (a == 0._wp) then
++      if (b /= 0._wp) then
++        m = 1
++        roots(1) = -c/b
++      end if
++    else
++      disc = b*b-4._wp*a*c
++      if (disc > 0._wp) then
++        q = -0.5_wp*(b+sign(sqrt(disc),b))
++        m = 2
++        roots = [min(q/a,c/q), max(q/a,c/q)]
++      end if
++    end if
++    n = 0
++    z = 0._wp
++    do k = 1, m
++      if (roots(k) > 0._wp .and. roots(k) < 1._wp) then
++        n = n+1
++        z(n) = roots(k)
++      end if
++    end do
++  end subroutine cubic_turning_points
++
++  ! Maximum of f between the nodes x around its nodal maximum f(k): the cubic of each cell beside k on the cell Green
++  ! rule's stencil (the four nodes centred on the cell, one-sided at the ends), at its turning points in the cell.
++  real(wp) function cell_cubic_maximum(x, f, k) result(f_max)
++    real(wp), intent(in) :: x(:), f(:)
++    integer, intent(in) :: k
++    real(wp) :: cardinal(4,4), coeff(4), z(2)
++    integer :: cell, first, info, n, j
++
++    f_max = f(k)
++    if (size(x) < 4) return
++    do cell = max(1,k-1), min(k,size(x)-1)
++      first = min(max(1,cell-1),size(x)-3)
++      call lagrange_monomials((x(first:first+3)-x(cell))/(x(cell+1)-x(cell)), cardinal, info)
++      if (info /= 0) error stop 'cell_cubic_maximum: singular cardinals'
++      coeff = matmul(cardinal, f(first:first+3))
++      call cubic_turning_points(coeff, z, n)
++      do j = 1, n
++        f_max = max(f_max, dot_product([1._wp,z(j),z(j)**2,z(j)**3], coeff))
++      end do
++    end do
++  end function cell_cubic_maximum
++
+   ! integrals(k) = int_0^1 t**k (1-f t)**(q-1) dt on a wet interval below the surface (t inward-to-outward, f its width
+   ! over the depth of its inner end), k = 0..ubound, for the tail product rules; zero for an empty interval.
+   pure subroutine surface_power_moments(wet, surface, q, integrals)
+diff --git a/tests/integration/test_green_rule.f90 b/tests/integration/test_green_rule.f90
+index e0a900b..c8b0276 100644
+--- a/tests/integration/test_green_rule.f90
++++ b/tests/integration/test_green_rule.f90
+@@ -1,10 +1,11 @@
+-! Cell Green rule (green_rule = GREEN_CELL) on MPA1 at e_c = 0.8e15 g/cm^3, MDIV 41: self-convergence of a sphere and
+-! an axis-0.80 star between SDIV 101 and 201, the Green evaluator at the nodes and between them, and the SACRA table on
+-! an export grid other than the solver's. Argument export-refused: the native selector refuses such a grid.
++! Cell Green rule (green_rule = GREEN_CELL) on MPA1 at e_c = 0.8e15 g/cm^3, MDIV 41: self-convergence of a sphere, an
++! axis-0.80 star and axis-0.70 const_j and uryu stars between SDIV 101 and 201, the Green evaluator at the nodes and
++! between them, and the SACRA table on an export grid other than the solver's. Argument export-refused: the native
++! selector refuses such a grid.
+ program test_green_rule
+   use precision_mod, only: wp
+   use para_mod, only: initialize_theory, active_theory, THEORY_GR, solver_type, eos_file, SDIV, MDIV, &
+-    angular_collocation, COLLOCATION_LEG, green_rule, GREEN_CELL, GREEN_NODAL, e_center, p_center, h_center, C, &
++    A_diff, lambda1, lambda2, angular_collocation, COLLOCATION_LEG, green_rule, GREEN_CELL, GREEN_NODAL, e_center, p_center, h_center, C, &
+     KSCALE, r_ratio, Omega_e, Omega_c, shooting, SHOOT_2D, FIX2, neutral_equilibrium_tol, mass, ang_mom, r_e, MSUN, &
+     s_gp, mu, rho, gama, alpha, ww, sacra_sdiv, sacra_mdiv
+   use eos_mod, only: loadEos, p_at_e, h_at_p
+@@ -58,6 +59,8 @@ program test_green_rule
+ 
+   call evaluator_checks()
+   call export_check()
++  call law_rows('const_j')
++  call law_rows('uryu')
+   call test_summary('green_rule')
+ 
+ contains
+@@ -68,10 +71,13 @@ contains
+     state(:,:,1) = rho; state(:,:,2) = gama; state(:,:,3) = alpha; state(:,:,4) = ww
+   end function fields
+ 
+-  subroutine setup(n_s, rule)
++  subroutine setup(n_s, rule, law)
+     integer, intent(in) :: n_s, rule
++    character(*), intent(in), optional :: law
+     active_theory = THEORY_GR
+     solver_type = 'uniform'
++    if (present(law)) solver_type = law
++    A_diff = 0.5_wp; lambda1 = 1.5_wp; lambda2 = 0.3_wp
+     eos_file = 'MPA1'
+     SDIV = n_s
+     MDIV = 41
+@@ -88,6 +94,27 @@ contains
+     sacra_sdiv = 0; sacra_mdiv = 0
+   end subroutine setup
+ 
++  ! A differential law at axis 0.70 (test_gr_constj and test_gr_uryu parameters): the 101 globals against the 201 ones,
++  ! closer under the rule than under the native rule or within the 1e-5 root tolerance of the nodal law solves
++  ! (update_angular_velocity), which bounds both.
++  subroutine law_rows(law)
++    character(*), intent(in) :: law
++    real(wp) :: fine_globals(3), gap(3,2)
++    integer :: rule, k
++    integer, parameter :: rules(2) = [GREEN_NODAL, GREEN_CELL]
++
++    do k = 1, 2
++      rule = rules(k)
++      call setup(201, rule, law); call solve(0.7_wp)
++      fine_globals = [mass, r_e, ang_mom]
++      call setup(101, rule, law); call solve(0.7_wp)
++      gap(:,k) = abs([mass, r_e, ang_mom]/fine_globals-1._wp)
++    end do
++    write(*,'(a,a,6es10.2)') '  ', law//' |101/201-1| M R_e J: rule, native', gap(:,2), gap(:,1)
++    call assert_true(law//' M, R_e and J 101 vs 201, rule below native or the root tolerance', &
++      all(gap(:,2) < max(gap(:,1), 1.e-5_wp)))
++  end subroutine law_rows
++
+   ! From the spherical guess to axis ratio, iterated to 1e-12.
+   subroutine solve(ratio)
+     real(wp), intent(in) :: ratio
+diff --git a/tests/reference/test_gr_uryu.ref b/tests/reference/test_gr_uryu.ref
+index 050ff76..ca65c9b 100644
+--- a/tests/reference/test_gr_uryu.ref
++++ b/tests/reference/test_gr_uryu.ref
+@@ -2,19 +2,21 @@
+ # degree 3, with fitted asymptotic M,J in the nonlinear identities.
+ # M4/M^5 re-pinned 2026-11-22 with alpha from the psi Poisson equation: the move is the
+ # removed second-order angular error (records/core/alpha_psi.md).
++# Re-pinned 2026-11-25: the lambda1 condition at the equatorial Omega maximum between nodes
++# (records/core/equilibrium_green_iterated.md, Continuation 7).
+      Central rho =   7.325401986E+14  g/cm^3   5.439781605E-04
+   Central energy =   8.000000000E+14    g/cm^3
+      Axial ratio =   7.000000000E-01
+-   Central Omega =    1744.485056736  Hz
+-   Equator Omega =     523.345517021  Hz
+-    Kepler Omega =    1656.962762832  Hz
+-        ADM Mass =       1.995805811 M_o
+-   Baryonic Mass =       2.261767255 M_o ( binding =  -2.659614434E-01 )
+-   Ang. Momentum =       1.968641306   ( chi = 0.4942 )
+-     Slow rot. I =       9.849997597
+-       GH M2/M^3 =  -7.306616727E-01
+-       GH S3/M^4 =  -2.228362647E-01
+-       GH M4/M^5 =  -6.751561970E-02
+-             T/W =       0.078456327
+-         Coord R =      10.196683835  km
+-         Areal R =      13.459916362  km
++   Central Omega =    1744.544896706  Hz
++   Equator Omega =     523.363469012  Hz
++    Kepler Omega =    1656.948248699  Hz
++        ADM Mass =       1.995805750 M_o
++   Baryonic Mass =       2.261764787 M_o ( binding =  -2.659590368E-01 )
++   Ang. Momentum =       1.968712101   ( chi = 0.4942 )
++     Slow rot. I =       9.850163141
++       GH M2/M^3 =  -7.307071307E-01
++       GH S3/M^4 =  -2.228922919E-01
++       GH M4/M^5 =  -6.741459713E-02
++             T/W =       0.078460265
++         Coord R =      10.196765787  km
++         Areal R =      13.460002445  km
+diff --git a/tests/unit/test_interp.f90 b/tests/unit/test_interp.f90
+index a0358d6..4f3404c 100644
+--- a/tests/unit/test_interp.f90
++++ b/tests/unit/test_interp.f90
+@@ -1,7 +1,8 @@
+ program test_interp
+   use precision_mod, only: wp
+   use test_utils
+-  use toolkit_mod, only: interp, interp_dual, interp_pt_dual, radial_interp_stencil, prepare_radial_stencil, complex_radial_value
++  use toolkit_mod, only: interp, interp_dual, interp_pt_dual, radial_interp_stencil, prepare_radial_stencil, complex_radial_value, &
++    cell_cubic_maximum
+   use ad_mod, only: dual, dual_var
+   implicit none
+ 
+@@ -88,5 +89,10 @@ program test_interp
+   call assert_near("radial polynomial, strided complex imaginary part", xb**7+3._wp*xb**2-xb, &
+     aimag(interpolated), tol_polynomial)
+ 
++  ! A cubic's maximum between the nodes is exact (the nodal maximum is 1.4e-5 below it).
++  yp(:n_polynomial) = -(nodes-0.2537_wp)**2+0.5_wp*(nodes-0.2537_wp)**3
++  call assert_near("cubic maximum between nodes", 0._wp, &
++    cell_cubic_maximum(nodes, yp(:n_polynomial), maxloc(yp(:n_polynomial), 1)), tol_polynomial)
++
+   call test_summary("interp")
+ end program test_interp

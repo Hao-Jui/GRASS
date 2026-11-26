@@ -1222,3 +1222,183 @@ c5_inline	moved	33	5.08416594089003379E-08	1.88614895349274181E+00
 c5_lto_bitwise	920a978	both rows	LTO fields byte-identical
 c5_lto_bitwise	b89554b	both rows	LTO fields byte-identical
 c5_trampoline	eos_cell_products prologue (knot_residual)	206 of 302 samples at 3201
+# kind=c7_d1: tag eos | M Re J T/W relative |201-401|, |401-801|, native |1601-3201|, rule 401 vs native 3201; field gaps; omg; iterations (d_table.sh)
+c7_d1	const_j-prod MPA1_SR | M Re J T/W  |201-401| 3.99e-10 4.44e-08 3.92e-07 1.15e-06 | |401-801| 1.00e-09 7.52e-09 1.72e-07 3.84e-07 | native |1601-3201| 1.39e-08 1.09e-06 7.47e-07 2.35e-06 | rule401 vs native3201 1.70e-08 3.47e-07 7.40e-08 1.99e-08 
+c7_d1	   fields 201-401: rho=3.3e-08 gama=1.3e-07 alpha=5.4e-08 ww=4.2e-07  | 401-801: rho=4.6e-09 gama=1.2e-08 alpha=6.1e-09 ww=1.7e-07  | native 1601-3201: rho=1.2e-06 gama=2.8e-06 alpha=1.2e-06 ww=3.8e-06  | 401 vs native 3201: rho=3.9e-07 gama=9.0e-07 alpha=3.7e-07 ww=1.4e-06 
+c7_d1	   omg (law dump) 201-401: 3.2e-06 401-801: 5.3e-06 native: 4.6e-06
+c7_d1	   iterations rule 52 52 52  native 52 52  | hamL2 rule401 2.33753994841356429E-03 native1601 2.32589014974073126E-03
+c7_d1_scratch_tight	const_j-tight MPA1_SR | M Re J T/W  |201-401| 1.61e-09 3.27e-08 1.98e-08 4.20e-07 | |401-801| 3.23e-10 2.16e-09 1.28e-09 2.25e-08 | native |1601-3201| 1.39e-08 1.09e-06 7.47e-07 2.35e-06 | rule401 vs native3201 1.87e-07 1.65e-07 1.92e-06 3.44e-06 
+c7_d1_scratch_tight	   fields 201-401: rho=2.7e-08 gama=1.6e-07 alpha=4.8e-08 ww=1.2e-07  | 401-801: rho=1.8e-09 gama=9.9e-09 alpha=3.8e-09 ww=6.7e-09  | native 1601-3201: rho=1.2e-06 gama=2.8e-06 alpha=1.2e-06 ww=3.8e-06  | 401 vs native 3201: rho=1.8e-07 gama=3.9e-07 alpha=2.0e-07 ww=1.3e-06 
+c7_d1_scratch_tight	   omg (law dump) 201-401: 1.6e-07 401-801: 1.0e-08 native: 4.6e-06
+c7_d1_scratch_tight	   iterations rule 52 52 52  native 52 52  | hamL2 rule401 2.33754950224123294E-03 native1601 2.32589014974073126E-03
+c7_d1	const_j-prod SLy_SR | M Re J T/W  |201-401| 3.54e-09 3.27e-08 2.25e-07 7.03e-07 | |401-801| 2.42e-10 4.87e-09 1.09e-07 2.40e-07 | native |1601-3201| 1.40e-07 1.11e-06 3.78e-07 1.27e-06 | rule401 vs native3201 9.20e-09 2.87e-07 4.89e-08 1.04e-07 
+c7_d1	   fields 201-401: rho=2.0e-08 gama=9.8e-08 alpha=3.1e-08 ww=2.4e-07  | 401-801: rho=3.5e-09 gama=3.1e-09 alpha=3.8e-09 ww=9.2e-08  | native 1601-3201: rho=1.2e-06 gama=2.9e-06 alpha=1.1e-06 ww=3.6e-06  | 401 vs native 3201: rho=2.9e-07 gama=8.8e-07 alpha=2.7e-07 ww=1.2e-06 
+c7_d1	   omg (law dump) 201-401: 3.6e-06 401-801: 4.6e-06 native: 5.2e-06
+c7_d1	   iterations rule 47 47 47  native 47 48  | hamL2 rule401 1.20180410154121565E-03 native1601 1.19216761330959457E-03
+c7_d1_scratch_tight	const_j-tight SLy_SR | M Re J T/W  |201-401| 5.61e-09 2.75e-08 3.55e-09 2.66e-07 | |401-801| 1.05e-10 1.89e-09 3.53e-11 1.55e-08 | native |1601-3201| 1.40e-07 1.11e-06 3.78e-07 1.27e-06 | rule401 vs native3201 5.24e-07 7.79e-07 2.43e-06 2.91e-06 
+c7_d1_scratch_tight	   fields 201-401: rho=1.7e-08 gama=1.2e-07 alpha=2.8e-08 ww=7.4e-08  | 401-801: rho=1.2e-09 gama=7.5e-09 alpha=2.2e-09 ww=4.6e-09  | native 1601-3201: rho=1.2e-06 gama=2.9e-06 alpha=1.1e-06 ww=3.6e-06  | 401 vs native 3201: rho=7.2e-07 gama=7.7e-07 alpha=7.2e-07 ww=1.9e-06 
+c7_d1_scratch_tight	   omg (law dump) 201-401: 1.1e-07 401-801: 1.3e-08 native: 5.2e-06
+c7_d1_scratch_tight	   iterations rule 47 47 47  native 47 48  | hamL2 rule401 1.20182135350497643E-03 native1601 1.19216761330959457E-03
+c7_d4	const_j-d4 MPA1_SR | M Re J T/W  |201-401| 4.11e-04 3.22e-05 2.51e-04 5.53e-03 | |401-801| 1.39e-04 6.81e-05 1.82e-04 2.33e-03 | native |1601-3201| 1.39e-08 1.09e-06 7.47e-07 2.35e-06 | rule401 vs native3201 1.91e-04 1.61e-04 3.61e-04 3.71e-03 
+c7_d4	   fields 201-401: rho=4.1e-04 gama=8.3e-04 alpha=5.1e-04 ww=1.7e-03  | 401-801: rho=1.4e-04 gama=4.2e-04 alpha=1.9e-04 ww=7.6e-04  | native 1601-3201: rho=1.2e-06 gama=2.8e-06 alpha=1.2e-06 ww=3.8e-06  | 401 vs native 3201: rho=2.0e-04 gama=7.3e-04 alpha=2.7e-04 ww=1.3e-03 
+c7_d4	   omg (law dump) 201-401: 1.5e-03 401-801: 7.5e-04 native: 4.6e-06
+c7_d4	   iterations rule 53 52 52  native 52 52  | hamL2 rule401 5.02658698125838053E-03 native1601 2.32589014974073126E-03
+c7_d1	uryu-prod MPA1_SR | M Re J T/W  |201-401| 7.05e-06 2.73e-05 1.68e-04 2.30e-04 | |401-801| 1.87e-05 3.07e-05 8.19e-05 8.59e-05 | native |1601-3201| 1.25e-07 5.04e-07 1.70e-06 2.31e-06 | rule401 vs native3201 1.89e-05 2.71e-05 9.75e-05 1.08e-04 
+c7_d1	   fields 201-401: rho=2.0e-05 gama=7.3e-05 alpha=1.8e-05 ww=7.3e-05  | 401-801: rho=2.9e-05 gama=3.8e-05 alpha=2.8e-05 ww=5.8e-05  | native 1601-3201: rho=5.5e-07 gama=2.3e-06 alpha=5.4e-07 ww=1.5e-06  | 401 vs native 3201: rho=2.8e-05 gama=3.3e-05 alpha=2.6e-05 ww=6.4e-05 
+c7_d1	   omg (law dump) 201-401: 6.5e-04 401-801: 5.5e-05 native: 9.2e-06
+c7_d1	   iterations rule 50 52 52  native 52 53  | hamL2 rule401 2.90487205012161191E-03 native1601 2.88500894616686892E-03
+c7_d1_scratch_tight	uryu-tight MPA1_SR | M Re J T/W  |201-401| 8.08e-06 2.53e-05 1.71e-04 2.32e-04 | |401-801| 7.81e-07 2.44e-06 1.65e-05 2.24e-05 | native |1601-3201| 1.25e-07 5.04e-07 1.70e-06 2.31e-06 | rule401 vs native3201 9.88e-06 1.04e-05 6.51e-05 7.66e-05 
+c7_d1_scratch_tight	   fields 201-401: rho=1.8e-05 gama=7.0e-05 alpha=1.6e-05 ww=7.6e-05  | 401-801: rho=1.8e-06 gama=6.8e-06 alpha=1.6e-06 ww=7.3e-06  | native 1601-3201: rho=5.5e-07 gama=2.3e-06 alpha=5.4e-07 ww=1.5e-06  | 401 vs native 3201: rho=1.3e-05 gama=1.2e-05 alpha=1.2e-05 ww=3.9e-05 
+c7_d1_scratch_tight	   omg (law dump) 201-401: 6.4e-04 401-801: 6.2e-05 native: 9.2e-06
+c7_d1_scratch_tight	   iterations rule 53 52 52  native 52 53  | hamL2 rule401 2.90506647866278084E-03 native1601 2.88500894616686892E-03
+c7_d1	uryu-prod SLy_SR | M Re J T/W  |201-401| 1.30e-09 6.27e-08 6.39e-07 1.56e-06 | |401-801| 2.53e-07 1.32e-06 7.17e-06 9.36e-06 | native |1601-3201| 1.48e-07 9.66e-07 1.05e-06 1.92e-06 | rule401 vs native3201 7.01e-07 4.71e-06 2.36e-05 3.09e-05 
+c7_d1	   fields 201-401: rho=5.7e-08 gama=8.5e-08 alpha=5.4e-08 ww=7.6e-07  | 401-801: rho=9.3e-07 gama=3.2e-06 alpha=8.7e-07 ww=2.5e-06  | native 1601-3201: rho=1.0e-06 gama=2.6e-06 alpha=1.0e-06 ww=2.3e-06  | 401 vs native 3201: rho=3.4e-06 gama=1.1e-05 alpha=3.1e-06 ww=8.9e-06 
+c7_d1	   omg (law dump) 201-401: 9.2e-06 401-801: 3.5e-05 native: 9.6e-06
+c7_d1	   iterations rule 47 47 47  native 47 47  | hamL2 rule401 1.53245583074404653E-03 native1601 1.52962253031491374E-03
+c7_d1_scratch_tight	uryu-tight SLy_SR | M Re J T/W  |201-401| 6.39e-09 2.99e-08 4.88e-09 2.41e-07 | |401-801| 3.09e-07 1.24e-06 7.08e-06 9.08e-06 | native |1601-3201| 1.48e-07 9.66e-07 1.05e-06 1.92e-06 | rule401 vs native3201 5.43e-06 1.47e-05 7.97e-07 8.48e-06 
+c7_d1_scratch_tight	   fields 201-401: rho=1.8e-08 gama=1.2e-07 alpha=3.3e-08 ww=2.5e-07  | 401-801: rho=8.7e-07 gama=3.1e-06 alpha=8.0e-07 ww=2.7e-06  | native 1601-3201: rho=1.0e-06 gama=2.6e-06 alpha=1.0e-06 ww=2.3e-06  | 401 vs native 3201: rho=1.2e-05 gama=2.4e-05 alpha=1.1e-05 ww=2.2e-05 
+c7_d1_scratch_tight	   omg (law dump) 201-401: 1.1e-07 401-801: 2.7e-05 native: 9.6e-06
+c7_d1_scratch_tight	   iterations rule 47 47 47  native 47 47  | hamL2 rule401 1.53264982700427157E-03 native1601 1.52962253031491374E-03
+c7_d4	uryu-d4 MPA1_SR | M Re J T/W  |201-401| 2.67e-04 2.14e-05 3.59e-04 4.30e-03 | |401-801| 6.23e-05 8.37e-05 2.18e-04 1.66e-03 | native |1601-3201| 1.25e-07 5.04e-07 1.70e-06 2.31e-06 | rule401 vs native3201 9.42e-05 1.43e-04 3.78e-04 2.70e-03 
+c7_d4	   fields 201-401: rho=3.1e-04 gama=5.1e-04 alpha=3.8e-04 ww=1.3e-03  | 401-801: rho=6.9e-05 gama=2.9e-04 alpha=9.8e-05 ww=5.9e-04  | native 1601-3201: rho=5.5e-07 gama=2.3e-06 alpha=5.4e-07 ww=1.5e-06  | 401 vs native 3201: rho=1.2e-04 gama=4.8e-04 alpha=1.6e-04 ww=9.7e-04 
+c7_d4	   omg (law dump) 201-401: 1.0e-03 401-801: 5.7e-04 native: 9.2e-06
+c7_d4	   iterations rule 50 51 51  native 52 53  | hamL2 rule401 4.46109463030651930E-03 native1601 2.88500894616686892E-03
+# kind=c7_law: row, law diagnostics (point-solve failures, A vs B at midpoints/nodes, uryu peak)
+c7_law	const_j-prod/MPA1_SR-r0.7-g1-201	LAW point solves without a bracket, points         0      8241
+c7_law	const_j-prod/MPA1_SR-r0.7-g1-201	LAW A vs B over max Omega: cell midpoints, nodes  2.692186E-06  2.647708E-06
+c7_law	const_j-prod/MPA1_SR-r0.7-g1-401	LAW point solves without a bracket, points         0     16441
+c7_law	const_j-prod/MPA1_SR-r0.7-g1-401	LAW A vs B over max Omega: cell midpoints, nodes  2.642376E-06  2.659797E-06
+c7_law	const_j-prod/MPA1_SR-r0.7-g1-801	LAW point solves without a bracket, points         0     32841
+c7_law	const_j-prod/MPA1_SR-r0.7-g1-801	LAW A vs B over max Omega: cell midpoints, nodes  2.867155E-06  2.662870E-06
+c7_law	const_j-prod/SLy_SR-r0.7-g1-201	LAW point solves without a bracket, points         0      8241
+c7_law	const_j-prod/SLy_SR-r0.7-g1-201	LAW A vs B over max Omega: cell midpoints, nodes  2.866643E-06  2.932823E-06
+c7_law	const_j-prod/SLy_SR-r0.7-g1-401	LAW point solves without a bracket, points         0     16441
+c7_law	const_j-prod/SLy_SR-r0.7-g1-401	LAW A vs B over max Omega: cell midpoints, nodes  3.025772E-06  2.929031E-06
+c7_law	const_j-prod/SLy_SR-r0.7-g1-801	LAW point solves without a bracket, points         0     32841
+c7_law	const_j-prod/SLy_SR-r0.7-g1-801	LAW A vs B over max Omega: cell midpoints, nodes  3.219949E-06  2.945057E-06
+c7_law	uryu-prod/MPA1_SR-r0.7-g1-201	LAW point solves without a bracket, points        40      8241
+c7_law	uryu-prod/MPA1_SR-r0.7-g1-201	LAW A vs B over max Omega: cell midpoints, nodes  1.112046E-04  4.419356E-06
+c7_law	uryu-prod/MPA1_SR-r0.7-g1-201	LAW uryu peak node, (parabolic - nodal)/nodal maximum    24  8.712100E-04
+c7_law	uryu-prod/MPA1_SR-r0.7-g1-401	LAW point solves without a bracket, points        40     16441
+c7_law	uryu-prod/MPA1_SR-r0.7-g1-401	LAW A vs B over max Omega: cell midpoints, nodes  1.048870E-05  4.419951E-06
+c7_law	uryu-prod/MPA1_SR-r0.7-g1-401	LAW uryu peak node, (parabolic - nodal)/nodal maximum    48  1.067008E-04
+c7_law	uryu-prod/MPA1_SR-r0.7-g1-801	LAW point solves without a bracket, points        40     32841
+c7_law	uryu-prod/MPA1_SR-r0.7-g1-801	LAW A vs B over max Omega: cell midpoints, nodes  4.966454E-06  4.420306E-06
+c7_law	uryu-prod/MPA1_SR-r0.7-g1-801	LAW uryu peak node, (parabolic - nodal)/nodal maximum    94  6.904896E-05
+c7_law	uryu-prod/SLy_SR-r0.7-g1-201	LAW point solves without a bracket, points        40      8241
+c7_law	uryu-prod/SLy_SR-r0.7-g1-201	LAW A vs B over max Omega: cell midpoints, nodes  7.723534E-05  4.553412E-06
+c7_law	uryu-prod/SLy_SR-r0.7-g1-201	LAW uryu peak node, (parabolic - nodal)/nodal maximum    27  4.661245E-05
+c7_law	uryu-prod/SLy_SR-r0.7-g1-401	LAW point solves without a bracket, points        40     16441
+c7_law	uryu-prod/SLy_SR-r0.7-g1-401	LAW A vs B over max Omega: cell midpoints, nodes  8.020818E-06  4.558827E-06
+c7_law	uryu-prod/SLy_SR-r0.7-g1-401	LAW uryu peak node, (parabolic - nodal)/nodal maximum    53  7.851404E-05
+c7_law	uryu-prod/SLy_SR-r0.7-g1-801	LAW point solves without a bracket, points        40     32841
+c7_law	uryu-prod/SLy_SR-r0.7-g1-801	LAW A vs B over max Omega: cell midpoints, nodes  5.186280E-06  4.561610E-06
+c7_law	uryu-prod/SLy_SR-r0.7-g1-801	LAW uryu peak node, (parabolic - nodal)/nodal maximum   104  6.687524E-05
+c7_law	const_j-x801/MPA1_SR-r0.7-g1-201	LAW point solves without a bracket, points         0     32841
+c7_law	const_j-x801/MPA1_SR-r0.7-g1-201	LAW A vs B over max Omega: cell midpoints, nodes  2.692186E-06  2.647708E-06
+# kind=c7_d0: const_j A_diff vs uniform at axis 0.70 201 MPA1_SR, rule and native, M Re J T/W relative
+c7_d0	A=1e3	rule=1	1.91e-06 3.30e-06 3.33e-06 1.83e-06 
+c7_d0	A=1e3	rule=0	1.88e-06 3.29e-06 3.27e-06 1.85e-06 
+c7_d0	A=1e4	rule=1	1.69e-04 3.03e-04 3.21e-04 2.82e-04 
+c7_d0	A=1e4	rule=0	1.62e-04 3.04e-04 3.12e-04 2.81e-04 
+# kind=c7_d5: const_j MPA1_SR 201 exported on the 801 nodes vs the rule's 801 table: column class green interp
+c7_d5	alpha	inside	6.018303E-08	4.986598E-07
+c7_d5	alpha	surface	5.219579E-08	9.670143E-07
+c7_d5	alpha	outside	4.320332E-08	6.237433E-07
+c7_d5	gama	inside	1.157446E-07	1.157434E-07
+c7_d5	gama	surface	9.634643E-08	1.171826E-07
+c7_d5	gama	outside	9.227808E-08	1.230553E-07
+c7_d5	rho	inside	3.618356E-08	4.680951E-07
+c7_d5	rho	surface	3.476247E-08	8.968539E-07
+c7_d5	rho	outside	3.166943E-08	5.494741E-07
+c7_d5	ww	inside	5.682654E-07	1.507104E-06
+c7_d5	ww	surface	3.027600E-07	1.575219E-06
+c7_d5	ww	outside	2.762896E-07	6.047867E-06
+c7_d5	p	inside	7.106378E-08	6.016782E-05
+c7_d5	p	surface	4.343159E-09	1.142445E-04
+c7_d5	p	outside	0.000000E+00	4.671012E-05
+c7_d5	e	inside	2.219549E-07	6.431603E-03
+c7_d5	e	surface	2.098532E-07	1.293358E-02
+c7_d5	e	outside	0.000000E+00	6.461198E-03
+c7_d5	h	inside	5.931285E-08	1.211035E-03
+c7_d5	h	surface	3.614260E-08	3.352994E-03
+c7_d5	h	outside	0.000000E+00	1.292261E-03
+c7_d5	rho_0	inside	2.434714E-07	7.084000E-03
+c7_d5	rho_0	surface	2.303280E-07	1.425157E-02
+c7_d5	rho_0	outside	0.000000E+00	7.118123E-03
+c7_d5	v2	inside	2.010076E-07	4.595506E-07
+c7_d5	v2	surface	2.005220E-07	5.883502E-07
+c7_d5	v2	outside	2.835881E-07	6.018549E-07
+c7_d5	omg	inside	7.598496E-08	8.564384E-08
+c7_d5	omg	surface	7.519773E-08	7.690925E-08
+c7_d5	omg	outside	8.621839E-08	4.796336E-01
+c7_brk	uryu, last s row (s = SMAX > s_e, h = h_min), off-axis	40 points without a bracket of 8241 (MPA1_SR 201), 8241 (SLy_SR 201), 32841 (MPA1_SR 801); 0 inside s_e
+# kind=c7b_selfconv: uryu before (uryu-prod) and after (uryu-peak) the off-node peak: rule 201-401, 401-801, native 801-1601, 1601-3201 (peak_table.sh)
+c7b_selfconv	uryu-prod MPA1_SR | M Re J T/W | rule 201-401 7.05e-06 2.73e-05 1.68e-04 2.30e-04 | rule 401-801 1.87e-05 3.07e-05 8.19e-05 8.59e-05 | native 801-1601 5.90e-07 8.44e-06 1.60e-05 2.71e-05 | native 1601-3201 1.25e-07 5.04e-07 1.70e-06 2.31e-06 
+c7b_selfconv	   fields rule 201-401: rho=2.0e-05 gama=7.3e-05 alpha=1.8e-05 ww=7.3e-05 | rule 401-801: rho=2.9e-05 gama=3.8e-05 alpha=2.8e-05 ww=5.8e-05 | native 801-1601: rho=7.0e-06 gama=1.9e-05 alpha=6.8e-06 ww=1.3e-05 | native 1601-3201: rho=5.5e-07 gama=2.3e-06 alpha=5.4e-07 ww=1.5e-06 
+c7b_selfconv	   iterations rule 50 52 52 native 51 52 53 
+c7b_selfconv	uryu-prod SLy_SR | M Re J T/W | rule 201-401 1.30e-09 6.27e-08 6.39e-07 1.56e-06 | rule 401-801 2.53e-07 1.32e-06 7.17e-06 9.36e-06 | native 801-1601 3.74e-07 8.22e-06 1.87e-05 2.78e-05 | native 1601-3201 1.48e-07 9.66e-07 1.05e-06 1.92e-06 
+c7b_selfconv	   fields rule 201-401: rho=5.7e-08 gama=8.5e-08 alpha=5.4e-08 ww=7.6e-07 | rule 401-801: rho=9.3e-07 gama=3.2e-06 alpha=8.7e-07 ww=2.5e-06 | native 801-1601: rho=6.6e-06 gama=1.9e-05 alpha=6.3e-06 ww=1.2e-05 | native 1601-3201: rho=1.0e-06 gama=2.6e-06 alpha=1.0e-06 ww=2.3e-06 
+c7b_selfconv	   iterations rule 47 47 47 native 47 47 47 
+c7b_selfconv	uryu-peak MPA1_SR | M Re J T/W | rule 201-401 1.89e-08 1.38e-06 5.52e-06 8.24e-06 | rule 401-801 5.28e-08 2.27e-07 4.06e-07 6.26e-07 | native 801-1601 7.84e-07 4.58e-06 4.13e-07 4.93e-06 | native 1601-3201 1.25e-07 5.06e-07 1.70e-06 2.31e-06 
+c7b_selfconv	   fields rule 201-401: rho=1.0e-06 gama=2.9e-06 alpha=9.7e-07 ww=1.9e-06 | rule 401-801: rho=1.7e-07 gama=3.7e-07 alpha=1.6e-07 ww=2.6e-07 | native 801-1601: rho=4.9e-06 gama=1.2e-05 alpha=4.7e-06 ww=1.2e-05 | native 1601-3201: rho=5.6e-07 gama=2.3e-06 alpha=5.4e-07 ww=1.5e-06 
+c7b_selfconv	   iterations rule 52 52 52 native 52 52 51 
+c7b_selfconv	uryu-peak SLy_SR | M Re J T/W | rule 201-401 1.69e-08 7.86e-07 3.73e-06 5.68e-06 | rule 401-801 1.10e-08 1.09e-07 5.80e-07 8.88e-07 | native 801-1601 2.43e-08 4.54e-06 2.41e-06 6.50e-06 | native 1601-3201 1.48e-07 9.66e-07 1.05e-06 1.92e-06 
+c7b_selfconv	   fields rule 201-401: rho=5.8e-07 gama=1.8e-06 alpha=5.7e-07 ww=1.4e-06 | rule 401-801: rho=7.7e-08 gama=2.2e-07 alpha=7.5e-08 ww=2.3e-07 | native 801-1601: rho=4.8e-06 gama=1.1e-05 alpha=4.6e-06 ww=1.1e-05 | native 1601-3201: rho=1.0e-06 gama=2.6e-06 alpha=1.0e-06 ww=2.3e-06 
+c7b_selfconv	   iterations rule 47 47 47 native 47 47 47 
+# kind=c7b_d1d3: uryu-peak D1/D2/D3 (d_table.sh)
+c7b_d1d3	uryu-peak MPA1_SR | M Re J T/W  |201-401| 1.89e-08 1.38e-06 5.52e-06 8.24e-06 | |401-801| 5.28e-08 2.27e-07 4.06e-07 6.26e-07 | native |1601-3201| 1.25e-07 5.06e-07 1.70e-06 2.31e-06 | rule401 vs native3201 5.55e-08 5.58e-09 3.29e-07 4.78e-07 
+c7b_d1d3	   fields 201-401: rho=1.0e-06 gama=2.9e-06 alpha=9.7e-07 ww=1.9e-06  | 401-801: rho=1.7e-07 gama=3.7e-07 alpha=1.6e-07 ww=2.6e-07  | native 1601-3201: rho=5.6e-07 gama=2.3e-06 alpha=5.4e-07 ww=1.5e-06  | 401 vs native 3201: rho=1.2e-07 gama=4.9e-07 alpha=1.1e-07 ww=7.3e-07 
+c7b_d1d3	   omg (law dump) 201-401: 2.8e-05 401-801: 9.3e-06 native: 9.2e-06
+c7b_d1d3	   iterations rule 52 52 52  native 52 51  | hamL2 rule401 2.90538811857388819E-03 native1601 2.88500340657959651E-03
+c7b_d1d3	uryu-peak SLy_SR | M Re J T/W  |201-401| 1.69e-08 7.86e-07 3.73e-06 5.68e-06 | |401-801| 1.10e-08 1.09e-07 5.80e-07 8.88e-07 | native |1601-3201| 1.48e-07 9.66e-07 1.05e-06 1.92e-06 | rule401 vs native3201 3.45e-08 1.87e-07 6.90e-07 1.04e-06 
+c7b_d1d3	   fields 201-401: rho=5.8e-07 gama=1.8e-06 alpha=5.7e-07 ww=1.4e-06  | 401-801: rho=7.7e-08 gama=2.2e-07 alpha=7.5e-08 ww=2.3e-07  | native 1601-3201: rho=1.0e-06 gama=2.6e-06 alpha=1.0e-06 ww=2.3e-06  | 401 vs native 3201: rho=2.4e-07 gama=7.2e-07 alpha=2.2e-07 ww=1.0e-06 
+c7b_d1d3	   omg (law dump) 201-401: 2.0e-05 401-801: 1.0e-05 native: 9.6e-06
+c7b_d1d3	   iterations rule 47 47 47  native 47 47  | hamL2 rule401 1.53238878354841407E-03 native1601 1.52962189478165643E-03
+c7b_d3_401	c7/d/uryu-peak MPA1_SR sdiv=401 exit=0
+c7b_d3_401	MPA1_SR g1-401 ITER 52 hamL2 2.905e-03
+c7b_d3_401	MPA1_SR g0-401 ITER 52 hamL2 2.973e-03
+c7b_d3_401	c7/d/uryu-peak SLy_SR sdiv=401 exit=0
+c7b_d3_401	SLy_SR g1-401 ITER 47 hamL2 1.532e-03
+c7b_d3_401	SLy_SR g0-401 ITER 47 hamL2 1.571e-03
+# kind=c7b_tight: scratch, report-only, law tolerances tightened (rule401 vs native3201 is across tolerances)
+c7b_tight	uryu-peak-tight MPA1_SR | M Re J T/W  |201-401| 2.72e-07 8.12e-07 5.74e-06 8.14e-06 | |401-801| 2.20e-08 6.47e-08 4.55e-07 6.37e-07 | native |1601-3201| 1.25e-07 5.06e-07 1.70e-06 2.31e-06 | rule401 vs native3201 8.14e-06 1.52e-05 3.05e-05 2.97e-05 
+c7b_tight	   fields 201-401: rho=5.9e-07 gama=2.2e-06 alpha=5.6e-07 ww=2.6e-06  | 401-801: rho=4.7e-08 gama=1.8e-07 alpha=4.4e-08 ww=2.1e-07  | native 1601-3201: rho=5.6e-07 gama=2.3e-06 alpha=5.4e-07 ww=1.5e-06  | 401 vs native 3201: rho=1.4e-05 gama=2.0e-05 alpha=1.3e-05 ww=2.6e-05 
+c7b_tight	uryu-peak-tight SLy_SR | M Re J T/W  |201-401| 1.54e-07 6.12e-07 3.66e-06 4.94e-06 | |401-801| 1.31e-08 5.18e-08 3.07e-07 4.09e-07 | native |1601-3201| 1.48e-07 9.66e-07 1.05e-06 1.92e-06 | rule401 vs native3201 6.52e-06 1.04e-05 2.36e-05 2.28e-05 
+c7b_tight	   fields 201-401: rho=4.3e-07 gama=1.5e-06 alpha=4.2e-07 ww=1.4e-06  | 401-801: rho=3.7e-08 gama=1.3e-07 alpha=3.6e-08 ww=1.2e-07  | native 1601-3201: rho=1.0e-06 gama=2.6e-06 alpha=1.0e-06 ww=2.3e-06  | 401 vs native 3201: rho=9.8e-06 gama=1.4e-05 alpha=9.5e-06 ww=2.0e-05 
+# kind=c7b_peak_where: native nodal maximum of the equatorial Omega, parabola vertex offset and gain
+c7b_peak_where	uryu-prod MPA1_SR native 801 PEAK node    94  0.11625000  vertex offset (cells)  0.42478  vertex gain over node  6.9009E-05
+c7b_peak_where	uryu-prod MPA1_SR native 1601 PEAK node   188  0.11687500  vertex offset (cells) -0.14699  vertex gain over node  1.9996E-06
+c7b_peak_where	uryu-prod MPA1_SR native 3201 PEAK node   375  0.11687500  vertex offset (cells) -0.30262  vertex gain over node  2.1191E-06
+c7b_peak_where	uryu-prod SLy_SR native 801 PEAK node   104  0.12875000  vertex offset (cells)  0.46017  vertex gain over node  6.6837E-05
+c7b_peak_where	uryu-prod SLy_SR native 1601 PEAK node   208  0.12937500  vertex offset (cells) -0.07303  vertex gain over node  4.0953E-07
+c7b_peak_where	uryu-prod SLy_SR native 3201 PEAK node   415  0.12937500  vertex offset (cells) -0.15320  vertex gain over node  4.5054E-07
+c7b_peak_where	uryu-peak MPA1_SR native 801 PEAK node    94  0.11625000  vertex offset (cells)  0.42886  vertex gain over node  7.0346E-05
+c7b_peak_where	uryu-peak MPA1_SR native 1601 PEAK node   188  0.11687500  vertex offset (cells) -0.14670  vertex gain over node  1.9917E-06
+c7b_peak_where	uryu-peak MPA1_SR native 3201 PEAK node   375  0.11687500  vertex offset (cells) -0.30204  vertex gain over node  2.1110E-06
+c7b_peak_where	uryu-peak SLy_SR native 801 PEAK node   104  0.12875000  vertex offset (cells)  0.46439  vertex gain over node  6.8068E-05
+c7b_peak_where	uryu-peak SLy_SR native 1601 PEAK node   208  0.12937500  vertex offset (cells) -0.07297  vertex gain over node  4.0880E-07
+c7b_peak_where	uryu-peak SLy_SR native 3201 PEAK node   415  0.12937500  vertex offset (cells) -0.15307  vertex gain over node  4.4978E-07
+# kind=c7b_move: rule rows the peak cannot reach against the first C7 commit
+c7b_move	move-uniform/MPA1_SR-r0.8-g1-401: fields BITWISE
+c7b_move	move-const_j/MPA1_SR-r0.7-g1-401: fields BITWISE
+c7b_move	move-const_j/MPA1_SR-r0.7-g0-401: fields BITWISE
+# kind=c7b_repin: test_gr_uryu reference, old, new, new/ref-1, new/dev-1
+c7b_repin	Central rho      old ref 7.325401986E+14    new 7.325401986E+14    new/ref-1 +0.00e+00  new/dev-1 +0.00e+00
+c7b_repin	Central energy   old ref 8.000000000E+14    new 8.000000000E+14    new/ref-1 +0.00e+00  new/dev-1 +0.00e+00
+c7b_repin	Axial ratio      old ref 7.000000000E-01    new 7.000000000E-01    new/ref-1 +0.00e+00  new/dev-1 +0.00e+00
+c7b_repin	Central Omega    old ref 1744.485056736     new 1744.544896706     new/ref-1 +3.43e-05  new/dev-1 +3.43e-05
+c7b_repin	Equator Omega    old ref 523.345517021      new 523.363469012      new/ref-1 +3.43e-05  new/dev-1 +3.43e-05
+c7b_repin	Kepler Omega     old ref 1656.962762832     new 1656.948248699     new/ref-1 -8.76e-06  new/dev-1 -8.76e-06
+c7b_repin	ADM Mass         old ref 1.995805811        new 1.995805750        new/ref-1 -3.06e-08  new/dev-1 -3.06e-08
+c7b_repin	Baryonic Mass    old ref 2.261767255        new 2.261764787        new/ref-1 -1.09e-06  new/dev-1 -1.09e-06
+c7b_repin	Ang. Momentum    old ref 1.968641306        new 1.968712101        new/ref-1 +3.60e-05  new/dev-1 +3.60e-05
+c7b_repin	Slow rot. I      old ref 9.849997597        new 9.850163141        new/ref-1 +1.68e-05  new/dev-1 +1.58e-05
+c7b_repin	GH M2/M^3        old ref -7.306616727E-01   new -7.307071307E-01   new/ref-1 +6.22e-05  new/dev-1 +6.22e-05
+c7b_repin	GH S3/M^4        old ref -2.228362647E-01   new -2.228922919E-01   new/ref-1 +2.51e-04  new/dev-1 +2.51e-04
+c7b_repin	GH M4/M^5        old ref -6.751561970E-02   new -6.741459713E-02   new/ref-1 -1.50e-03  new/dev-1 -1.50e-03
+c7b_repin	T/W              old ref 0.078456327        new 0.078460265        new/ref-1 +5.02e-05  new/dev-1 +5.02e-05
+c7b_repin	Coord R          old ref 10.196683835       new 10.196765787       new/ref-1 +8.04e-06  new/dev-1 +8.04e-06
+c7b_repin	Areal R          old ref 13.459916362       new 13.460002445       new/ref-1 +6.40e-06  new/dev-1 +6.40e-06
+c7b_reach	test_gr_near_sphere	uryu gap -9.9324E-04 (cold), -9.9332E-04 (warm), bar 1e-2; passed
+c7b_reach	test_neutral_dispatch	passed 3.58 s

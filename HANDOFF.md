@@ -6,6 +6,28 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 Differential rotation under the cell rule (const_j, uryu) and the uryu peak taken between nodes (lane commits 5ab7e6b, 3b68ce5; NOT landed)
+- Record `records/core/equilibrium_green_iterated.md` (sections Continuation 7, 7b; every figure labelled ABSOLUTE / CROSS / SELF, with a
+  headline table), TSV, `equilibrium_green_iterated_c7*_evidence.tar.zst`; code as `records/core/equilibrium_green_differential.patch`
+  (src/tests against the landed 2626e1f = dev 586a144; the old pre-landing patch file is removed, its content is on dev). Worktree
+  `GRASS.wt/green_rule` head 3b68ce5 kept pending the owner's landing decision.
+- 5ab7e6b: one function adds the rotation-law term to the nodal first integral (`rotation_law_enthalpy`), the specific-momentum expression
+  that existed three times is one function (`law_specific_momentum`), context variable `law_omega_c`; the "uniform rotation only" refusal
+  is removed (GR-only stays); law solved at the point in `green_matter_mod`. Native const_j and uryu byte-identical; root tolerances stay
+  hard-coded (owner ruling: no parameters). `test_green_rule` gains one const_j and one uryu row (6.1 s total).
+- const_j (MPA1_SR, axis 0.70; SELF unless noted): rule fields 401 vs 801 4.6e-9; native 1601 vs 3201 1.2e-6; rule 401 vs native 3201
+  3.9e-7 (CROSS, native's own error level). Omega, J, T/W stop at 3-5e-6 = the 1e-5 root tolerance, same in both rules.
+- 3b68ce5 (owner: "take the uryu peak off-node"): `cell_cubic_maximum` (`toolkit_mod`) gives the maximum of equatorial Omega between nodes
+  for the lambda_1 condition, one law for both rules. uryu rule 401-801 M / R_e / J: 1.9e-5 / 3.1e-5 / 8.2e-5 -> 5.3e-8 / 2.3e-7 / 4.1e-7
+  (MPA1_SR, SELF); rule 401 vs native 3201 rho 2.8e-5 -> 1.2e-7 (CROSS); native 801-1601 J 1.6e-5 -> 4.1e-7; native 1601-3201 unchanged
+  (peak at the same s on both grids); iteration counts unchanged.
+- `tests/reference/test_gr_uryu.ref` REGENERATED in 3b68ce5 (native 401, MPA1): J +3.6e-5, T/W +5.0e-5, Omega +3.4e-5, Slow rot. I +1.7e-5,
+  GH M2 +6.2e-5, GH S3 +2.5e-4, GH M4 -1.5e-3 (absolute 1.0e-4, four times its printed fit spread); all 16 old/new values in the record.
+  GH M4's self-convergence under the new peak not checked. Owner decision needed before landing.
+- Report-only: production uryu rows carry ~1e-5 tolerance bias in the fields (3e-5 in J) against a tight-tolerance run; const_j 1.8e-7.
+  40 point solves per uryu export have no root: all on the last s row outside the star (irrelevant by owner ruling).
+- Not checked: differential rotation has no absolute reference (SELF and CROSS only); scalar-tensor still native.
+
 ## 2026-11-25 Test suite: isolated outputs, parallel default, three merges: 595 s serial -> 101 s (LANDED f8e5d57..5eca35b)
 - Five commits (sol lane): f8e5d57 isolation, 7f944d8 strict Dirac shares the monopole solve with the spectrum test, cde259b nonradial
   disabled check inside `test_nonradial_block`, 32bb5ee the two fixed-mass refusal cases on one converged candidate, 5eca35b

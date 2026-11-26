@@ -8,6 +8,27 @@ At axis ratio 0.60 the cold start stops on the first iterate in all six rows, so
 measured. At 0.80 the rows converge in as many iterations as native. R_e and every field pass B2. M and J fail B2, and
 most of that miss is the production mass integral, not the rule (restricted check below).
 
+## Headline errors by kind (all continuations)
+
+ABSOLUTE: against the mapped TOV state, which reproduces the archived M and R (K0); its own field accuracy is not
+recorded here. CROSS: against native at high resolution, whose error is about |1601−3201|/3
+(second order). SELF: successive resolutions of one rule. Relative, MPA1_SR unless marked.
+
+| quantity | figure | kind | section |
+|---|---|---|---|
+| sphere fields, rule 201 (rho) | 7.1e-8 (SLy 3.5e-8); native 1601 1.4e-6 | ABSOLUTE | B1 |
+| sphere M, rule 201 | 8.7e-5, equal to the production mass integral on the exact state | ABSOLUTE | B1 |
+| axis 0.80 fields, rule 201 against 801 (gama) | 1.1e-7 (SLy 9.2e-8) | SELF | C4 E2 |
+| axis 0.80 fields, rule 401 against native 3201 | 3.2e-7 to 8.3e-7, native 3201's own error (before P3) | CROSS | B2 |
+| axis 0.80 M / R_e / J, rule \|401−801\| | 1.6e-9 / 1.9e-9 / 5.7e-9; native \|1601−3201\| 3.5e-9 / 1.1e-6 / 2.7e-7 | SELF | C4 |
+| export metric, 201 at 1601 points | 8.1e-8 (`interp` surface e 1.2e-2, Green 1.5e-7) | ABSOLUTE | C5 X1 |
+| export at 0.80, 201 on the 801 nodes (gama / e) | 1.1e-7 / 1.9e-7 (`interp` e 1.1e-2) | SELF | C5 X2 |
+| const_j M / R_e / J, rule \|401−801\| | 1.0e-9 / 7.5e-9 / 1.7e-7 (J at the root-tolerance floor) | SELF | C7 |
+| const_j fields, rule 401 against native 3201 | 3.9e-7, native 3201's own error (about 4e-7) | CROSS | C7 |
+| uryu M / R_e / J, rule \|401−801\| | 5.3e-8 / 2.3e-7 / 4.1e-7 (peak between nodes; nodal peak 1.9e-5 / 3.1e-5 / 8.2e-5) | SELF | C7b |
+| uryu fields, rule 401 against native 3201 | rho 1.2e-7, gama 4.9e-7 (nodal peak 2.8e-5); native 3201's own error about 2e-7 / 8e-7 | CROSS | C7b |
+| uryu fields, tight-tolerance rule 401 against production native 3201 | 1.4e-5: the production root tolerances bias every uryu row | CROSS | C7b |
+
 ## What ran (from code)
 
 - State: `eos_file` MPA1_SR (e_c 8.6622797046284025e14 g/cm^3) and SLy_SR (1e15), with h_center = h_at_p(p_at_e(e_c))
@@ -609,3 +630,206 @@ from 852) or 6ce5f52 (eos_mod, ad_mod); recheck the `pe_at_h` response keywords 
 **Not checked:** a reader that rebuilds the grid from the header instead of the s, mu columns (no reader here).
 Evidence: `equilibrium_green_iterated_c5_evidence.tar.zst`. Deleted: 485 MB of export tables (runs/c5/x 421 MB, xs 33 MB,
 x0 31 MB); kept: `build-test/hist` (275 MB of historical build trees, for the owner's timing).
+
+## Continuation 7 (2026-11-25): differential rotation (const_j, uryu) under the cell rule
+
+Error figures are labelled ABSOLUTE (against an independent exact reference, with its accuracy), CROSS (rule against
+native at high resolution, accurate only to that native row's error, stated) or SELF (successive resolutions of one
+rule).
+
+**Result: const_j DIFFERENTIAL-HOLDS; uryu PARTIAL with the nodal λ1 peak, superseded by Continuation 7b (uryu
+DIFFERENTIAL-HOLDS with the peak between nodes).** The uryu numbers in this section are those of the nodal peak.
+Nothing new is solved for the laws: the rule's nodal first integral gains the rotation-law term, and the cell cubic,
+pieces, EOS products, kernel moments and evaluator are the same bodies. The root tolerances stay the production
+constants (owner ruling): `TOLERANCE_ROOT = 1e-5` (absolute, Ω) and `TOLERANCE_FMAX = 1e-7` in
+`update_angular_velocity`.
+- const_j: fields, M and R_e converge at the rule's order. Ω, J and T/W stop at the root-tolerance floor, which
+  native shares.
+- uryu: the λ1 condition is evaluated at the nodal maximum of the equatorial Ω (spin_updates_mod.f90:241-273). That
+  is an O(h²) definition of the law whose error depends on where the peak falls between nodes. It dominates the
+  rule's self-differences, and native shares it (cured in 7b).
+
+**Code.**
+- rotation_law_mod gains:
+  - `law_omega_c`, a context variable like `ctx_exp2re2rho`. The law residuals and `intF` read it, and it is set
+    wherever Omega_c is set (const_j, uryu, and the start of `update_eos_and_velocity`).
+  - `law_specific_momentum`, which replaces three copies of F (spin_updates_mod.f90:200, :289; rotation_law_mod.f90:69).
+  - `rotation_law_enthalpy(h, Ω, F)`, which replaces the const_j and uryu enthalpy terms (:356, :361). It returns h
+    plus the term, and is exactly h under uniform rotation because Ω = Ω_c there.
+- `ray_first_integral` (cell_green_mod) adds the law term at every node. F is recomputed from nodal Ω on the dry nodes
+  of the surface cell too. Nodal Ω exists there: production solves the law up to 2·SDIV/3 (const_j) and 3·SDIV/4
+  (uryu), and the surface cell's stencil reaches only last+2. Production instead zeroes F_j beyond s_e (:358).
+  `law_scale` is 1 inside the iteration and r_e after it.
+- `green_matter_mod` solves the law at each point: `zbrent_rot` at the evaluated (ρ, ω, s, μ), tolerance 1e-13
+  relative, guessed from the nearest node; without a bracket it takes that node's value.
+  `uniform_background_enthalpy` gains an optional Ω; the matter output gains an Ω column, which the SACRA export
+  writes as omg.
+- `zbrent_rot` gains an optional `found`. The "uniform rotation only" refusal is removed; "GR without scalar field
+  only" stays.
+- Native const_j and uryu rows (MPA1_SR at 401; SLy_SR const_j) are byte-identical to 2626e1f, both fields and law
+  state, and so are the uniform rule rows.
+
+**D1/D2** (axis 0.70, the test_gr_constj and test_gr_uryu parameters; relative; production tolerances unless marked;
+columns 2-5 SELF, the last CROSS against native 3201, whose own error is about |1601−3201|/3 for its second order):
+
+| row | rule \|201−401\| M / R_e / J | rule \|401−801\| | native \|1601−3201\| | fields 401−801 vs native 1601−3201 | rule 401 vs native 3201 (fields) |
+|---|---|---|---|---|---|
+| const_j MPA1_SR | 4e-10 / 4.4e-8 / 3.9e-7 | 1.0e-9 / 7.5e-9 / 1.7e-7 | 1.4e-8 / 1.1e-6 / 7.5e-7 | rho 4.6e-9 vs 1.2e-6 | 3.9e-7 |
+| const_j SLy_SR | 3.5e-9 / 3.3e-8 / 2.3e-7 | 2.4e-10 / 4.9e-9 / 1.1e-7 | 1.4e-7 / 1.1e-6 / 3.8e-7 | rho 3.5e-9 vs 1.2e-6 | 2.9e-7 |
+| uryu MPA1_SR | 7.1e-6 / 2.7e-5 / 1.7e-4 | 1.9e-5 / 3.1e-5 / 8.2e-5 | 1.3e-7 / 5.0e-7 / 1.7e-6 | rho 2.9e-5 vs 5.5e-7 | 2.8e-5 |
+| uryu SLy_SR | 1.3e-9 / 6.3e-8 / 6.4e-7 | 2.5e-7 / 1.3e-6 / 7.2e-6 | 1.5e-7 / 9.7e-7 / 1.1e-6 | rho 9.3e-7 vs 1.0e-6 | 3.4e-6 |
+
+- const_j: rule 401 against native 3201 (CROSS) sits at native's own error (|1601−3201|/3 ≈ 4e-7). The nodal Ω self-differences
+  are 3–5e-6 in both rules, the root-tolerance floor, and J and T/W stop there.
+- Scratch, report-only (SELF): the same binary with the two constants tightened (1e-13, 1e-12; not committed) gives const_j
+  MPA1_SR fields rho 2.7e-8 → 1.8e-9 and gama 1.6e-7 → 9.9e-9, and J 2.0e-8 → 1.3e-9: ratios 15–16, order 4. uryu
+  barely moves (MPA1 J 1.7e-4 → 1.7e-5).
+- uryu peak (a definition gap, not an error against a reference), (parabolic through 3 nodes − nodal)/nodal maximum: MPA1_SR 8.7e-4 / 1.1e-4 / 6.9e-5 and SLy_SR
+  4.7e-5 / 7.9e-5 / 6.7e-5 at 201/401/801. These exceed the rule's J self-differences, so the uryu label is PARTIAL.
+
+**D0** (CROSS against the uniform law, the A_diff → ∞ limit; how far A_diff 1e3 sits from that limit is not separated
+from the root-tolerance floor; MPA1_SR 201; M / R_e / J): A_diff 1e3 gives 1.9e-6 / 3.3e-6 / 3.3e-6 for the rule and
+1.9e-6 / 3.3e-6 / 3.3e-6 for native. A_diff 1e4 gives 1.7e-4 / 3.0e-4 / 3.2e-4 and 1.6e-4 / 3.0e-4 / 3.1e-4. The limit
+sits at the root-tolerance floor: a 5e-6 error in Ω enters the law term as A²δΩ²/2. The rule reproduces native's
+limit to 2 digits.
+
+**D3:** (residuals, not errors) iterations equal native's (52/52 const_j MPA1, 47/47 SLy, 52/52 uryu MPA1). Hamiltonian norm at 401, rule
+against native: 2.34e-3 vs 2.41e-3 (const_j MPA1), 1.20e-3 vs 1.24e-3 (const_j SLy), 2.90e-3 vs 2.97e-3 (uryu MPA1).
+
+**D4** (SELF; wrong variant: the production convention, law term zero beyond s_e, in the surface-cell cubic): const_j
+MPA1_SR fields 201−401 4e-4 to 1.7e-3 and 401−801 1.4e-4 to 7.6e-4; uryu similar. This is 10⁴ to 10⁵ times worse than
+the rule, so it fails as intended.
+
+**D5** (SELF: const_j MPA1_SR 201 exported on the 801 nodes against the rule's 801 table, with reader `interp`
+as comparator):
+- Green ≤ `interp` in every column and class, apart from a tie in gama inside (1.157e-7 against 1.157e-7).
+- omg 7.6e-8 against 8.6e-8, v² 2.0e-7 against 4.6e-7, e 2.2e-7 against 6.4e-3. Outside the star `interp` gives omg
+  0.48.
+
+**Point solves:**
+- const_j: every point has a root. uryu: 40 points outside the star have no root; irrelevant by owner ruling. They are
+  the 40 off-axis points of the last s row (s = SMAX, beyond s_e, enthalpy at the floor) on MPA1_SR 201 and 801
+  and SLy_SR 201 (harness print, `brk.txt` in the evidence).
+- The law solved at the point (A) against the cell cubic of nodal Ω (B), a consistency figure: const_j 2.7e-6 at both midpoints and nodes
+  (the root tolerance of the nodal values); uryu up to 1.1e-4 at midpoints against 4.4e-6 at nodes.
+
+**Tests.** test_green_rule gains one const_j and one uryu row (SELF: rule against native self-convergence, 101 vs 201, MPA1;
+bar: below native or within the 1e-5 root tolerance). Suite time +3.9 s (5.9 s for the test). Measured
+|101/201 − 1| for M / R_e / J:
+- const_j: rule 5.6e-6 / 3.1e-6 / 1.1e-5 against native 8.6e-4 / 9.9e-5 / 1.7e-3.
+- uryu: rule 1.2e-5 / 8.7e-5 / 5.0e-4 against native 6.5e-4 / 2.7e-4 / 1.6e-3.
+
+test_gr_constj and test_gr_uryu were not extended: they end in `stop` and are checked against frozen references.
+
+**Functions added:**
+- `law_specific_momentum` and `rotation_law_enthalpy`: consolidations of the production statements cited above.
+- `law_omega_c`: modelled on `ctx_exp2re2rho`.
+- Extended in place: `uniform_background_enthalpy`, `zbrent_rot`, `green_evaluate_matter`, `ray_first_integral`.
+
+**Not checked:**
+- Differential laws under the scalar-tensor theory, which stays refused.
+- MDIV dependence.
+
+Evidence: `equilibrium_green_iterated_c7_evidence.tar.zst`.
+
+## Continuation 7b (2026-11-25): the uryu λ1 condition at the maximum between nodes
+
+**Result: uryu DIFFERENTIAL-HOLDS at the root-tolerance floor; native improves where its maximum sat between nodes.**
+Labels as in Continuation 7 (ABSOLUTE, CROSS, SELF).
+
+**Code.**
+- One definition for both rules. `uryu_rotation` takes the equatorial Ω maximum between nodes from
+  `cell_cubic_maximum` (toolkit_mod, new). So does `shoot_Fmax`, which has no caller.
+- `cell_cubic_maximum` builds the cell Green rule's cubic (centred four-node stencil, `lagrange_monomials`) on the two
+  cells beside the nodal maximum, and evaluates it at its turning points (`cubic_turning_points`).
+- `cubic_turning_points` moved verbatim from cell_green_mod to toolkit_mod, the common owner. rotation_law_mod cannot
+  use cell_green_mod, which uses it.
+- The full scan now stops two nodes past the nodal maximum, where it used to stop one past. `reset_uryu_peak_cache`,
+  the narrow scan and the Fmax loop are unchanged. The cubic uses only nodes solved in the same pass.
+- Move check: the rule rows the peak cannot reach are byte-identical to the first C7 commit. These are uniform 0.80
+  and const_j 0.70 (MPA1_SR 401), plus native const_j. The four B5 rows and test_gr_constj are identical to dev.
+
+**Self-convergence**, before → after (SELF; relative; axis 0.70; M / R_e / J; fields as the max of rho):
+
+| row | rule 201−401 | rule 401−801 | native 801−1601 | native 1601−3201 |
+|---|---|---|---|---|
+| MPA1_SR before | 7.1e-6 / 2.7e-5 / 1.7e-4 | 1.9e-5 / 3.1e-5 / 8.2e-5 | 5.9e-7 / 8.4e-6 / 1.6e-5 | 1.3e-7 / 5.0e-7 / 1.7e-6 |
+| MPA1_SR after | 1.9e-8 / 1.4e-6 / 5.5e-6 | 5.3e-8 / 2.3e-7 / 4.1e-7 | 7.8e-7 / 4.6e-6 / 4.1e-7 | 1.3e-7 / 5.1e-7 / 1.7e-6 |
+| MPA1_SR rho | 2.0e-5 → 1.0e-6 | 2.9e-5 → 1.7e-7 | 7.0e-6 → 4.9e-6 | 5.5e-7 → 5.6e-7 |
+| SLy_SR before | 1.3e-9 / 6.3e-8 / 6.4e-7 | 2.5e-7 / 1.3e-6 / 7.2e-6 | 3.7e-7 / 8.2e-6 / 1.9e-5 | 1.5e-7 / 9.7e-7 / 1.1e-6 |
+| SLy_SR after | 1.7e-8 / 7.9e-7 / 3.7e-6 | 1.1e-8 / 1.1e-7 / 5.8e-7 | 2.4e-8 / 4.5e-6 / 2.4e-6 | 1.5e-7 / 9.7e-7 / 1.1e-6 |
+| SLy_SR rho | 5.7e-8 → 5.8e-7 | 9.3e-7 → 7.7e-8 | 6.6e-6 → 4.8e-6 | 1.0e-6 → 1.0e-6 |
+
+- Rule:
+  - Before, the differences did not fall with resolution (MPA1 rho 2.0e-5 then 2.9e-5; SLy J 6.4e-7 then 7.2e-6).
+    The small SLy 201−401 came from similar peak offsets at 201 and 401.
+  - After, they fall by 6 to 14 per doubling: J by 13.6 and 6.4, rho by 6.0 and 7.5.
+- Native 801−1601:
+  - J falls 39× (MPA1) and 8× (SLy); T/W, R_e and the fields fall too.
+  - MPA1 M rises from 5.9e-7 to 7.8e-7.
+- Native 1601−3201 is unchanged, because the nodal maximum sits at the same s at 1601 and 3201 (0.116875 MPA1,
+  0.129375 SLy; `peak_where`).
+  - Both rows get the same correction: parabolic gain 2.0e-6 and 2.1e-6 (MPA1), 4.1e-7 and 4.5e-7 (SLy). Both move
+    by the same J, +1.6e-7 and +4.4e-8.
+  - At 801 the maximum sits 0.42 to 0.46 cells off its node, with a gain of 7e-5.
+  - Native J is no longer monotone, 4.1e-7 then 1.7e-6. The 1601−3201 J difference is as large as native's own
+    field self-difference (gama 2.3e-6); not attributed further.
+- Iterations: rule 52/52/52 and 47/47/47; native 52/52/51 and 47/47/47. Before: rule 50/52/52 (MPA1), native
+  51/52/53.
+- Scratch, report-only (SELF; law tolerances tightened):
+  - Rule 201−401 → 401−801 falls by 11.6 to 12.6, about order 3.6: MPA1 rho 5.9e-7 → 4.7e-8 and
+    J 5.7e-6 → 4.6e-7; SLy rho 4.3e-7 → 3.7e-8 and J 3.7e-6 → 3.1e-7.
+  - The smaller production ratios come from the root-tolerance floor. The nodal Ω self-difference is 9.3e-6 / 1.0e-5
+    for rule 401−801 and 9.2e-6 / 9.6e-6 for native 1601−3201.
+- Finding (report-only; CROSS between tolerances):
+  - The tight rule 401 differs from the production native 3201 by 1.4e-5 in fields and 3.1e-5 in J for MPA1, and by
+    9.8e-6 and 2.4e-5 for SLy. Between production rows the same gaps are 1.2e-7 and 3.3e-7.
+  - The production tolerances therefore shift every uryu row by about 1e-5 in the fields. Self-differences and
+    same-tolerance CROSS figures do not see this. The same comparison for const_j gives 1.8e-7.
+  - The nodal-peak build showed the same shift (uryu-tight, 9.9e-6 in M). The tolerances stay as ruled.
+
+**D2** (CROSS against native 3201, whose own error is about |1601−3201|/3):
+- Rule 401 fields rho / gama / ww: MPA1 1.2e-7 / 4.9e-7 / 7.3e-7, SLy 2.4e-7 / 7.2e-7 / 1.0e-6 (before: rho 2.8e-5
+  and 3.4e-6).
+- M / R_e / J: MPA1 5.6e-8 / 5.6e-9 / 3.3e-7.
+
+**D3** (residuals): iterations at 401 equal native's (52/52 MPA1, 47/47 SLy). The Hamiltonian norm, rule against
+native, is 2.905e-3 vs 2.973e-3 (MPA1) and 1.532e-3 vs 1.571e-3 (SLy).
+
+**Tests.**
+- test_green_rule uryu row (SELF; 101 vs 201; M / R_e / J): rule 4.6e-6 / 2.1e-5 / 1.4e-4 against native
+  6.3e-4 / 2.0e-4 / 1.2e-3. Before: rule 1.2e-5 / 8.7e-5 / 5.0e-4, native 6.5e-4 / 2.7e-4 / 1.6e-3. 20 passed.
+- test_interp gains an exact-cubic check of `cell_cubic_maximum`; the nodal maximum is 1.4e-5 below the true one.
+- The other rows that solve a uryu star pass: test_gr_near_sphere (uryu gaps −9.93e-4 cold and warm, bar 1e-2) and
+  test_neutral_dispatch.
+- test_gr_uryu reference regenerated (native 401, MPA1, e_c 0.8e15). Before regeneration it failed on GH S3 and
+  GH M4 against the 1e-4 bar. Moves are new/old − 1. The old reference equals the dev output, apart from Slow rot. I,
+  which was pinned 1.0e-6 below it:
+
+| quantity | old | new | move |
+|---|---|---|---|
+| Central / Equator Omega (Hz) | 1744.485056736 / 523.345517021 | 1744.544896706 / 523.363469012 | +3.43e-5 |
+| Kepler Omega (Hz) | 1656.962762832 | 1656.948248699 | −8.76e-6 |
+| ADM / Baryonic Mass | 1.995805811 / 2.261767255 | 1.995805750 / 2.261764787 | −3.1e-8 / −1.09e-6 |
+| Ang. Momentum | 1.968641306 | 1.968712101 | +3.60e-5 |
+| Slow rot. I | 9.849997597 | 9.850163141 | +1.68e-5 (+1.58e-5 from dev) |
+| GH M2/M^3 | −7.306616727e-1 | −7.307071307e-1 | +6.22e-5 |
+| GH S3/M^4 | −2.228362647e-1 | −2.228922919e-1 | +2.51e-4 |
+| GH M4/M^5 | −6.751561970e-2 | −6.741459713e-2 | −1.50e-3 |
+| T/W | 0.078456327 | 0.078460265 | +5.02e-5 |
+| Coord / Areal R (km) | 10.196683835 / 13.459916362 | 10.196765787 / 13.460002445 | +8.0e-6 / +6.4e-6 |
+
+  Central rho, central energy and axial ratio are unchanged.
+  - At 401 the λ1 condition moves by about 1e-4: the parabolic gain on the MPA1_SR native 401 row is 1.07e-4, and J
+    there moves +9.7e-5.
+  - GH S3 and GH M4 move 7 and 42 times as much as J. They are the amplified diagnostics of Continuation 5. The M4
+    move is 1.0e-4 absolute, against a printed fit spread of 2.7e-5.
+
+**Functions added.**
+- `cell_cubic_maximum` is new. Search: `rg -n -i 'parabol|vertex|turning|peak|maxloc' src`. No existing body finds a
+  maximum between nodes. The nearest are `cubic_turning_points`, which it calls, and the cell cubic of
+  `ray_root_pass`, whose stencil and evaluation it uses.
+- `cubic_turning_points` moved verbatim.
+
+**Not checked:** M4 and S3 self-convergence (only native 401 runs them). MDIV dependence.
+Evidence: `equilibrium_green_iterated_c7b_evidence.tar.zst`.
