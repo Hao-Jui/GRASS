@@ -6,6 +6,29 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 Cell Green rule removes the spurious Im of the m = 0 F pole: same-grid background (801) error 0.013e-6 vs 0.64e-6 native 1601 (measured, sol)
+- Record `records/qnm/green_rule_im.md` + TSV (28 rows) + `green_rule_im_evidence.tar.zst` (136 files, md5 ab180adcd23f07dbe13f992c5f91520c). Scratch
+  measurement at dev c53d40b, no production change. Worktree `GRASS.wt/green_im` removed.
+- Setup: displacement (5,3), 8 rays, QNM 801 x 8, MDIV 41, strict 1e-12 stop; MPA1_SR e_c 8.6622797e14 and SLy_SR 2e15; reference =
+  pole on the exact mapped TOV state on the same perturbation grid (ABSOLUTE for the sphere). Known answer first: native 1601 reproduces
+  the archived pole to 5e-11 (Re) and 7e-11 (Im). 1e-6 code units = 1.30 mHz; physical Im span of the MPA1 sequence 3.7 mHz.
+- MPA1_SR, |Im - Im_TOV| x 1e6: NODAL 801 / 1601 / 3201 = 2.450 / 0.640 / 0.154 (order 1.9-2.0); CELL 201 / 401 / 801 / 1601 =
+  0.034 / 0.015 / 0.0131 / 0.0130 (order 3.6-3.9, then flat at the perturbation grid's own floor). SLy_SR: NODAL 0.745 / 0.185 / 0.046;
+  CELL 0.0045 / 0.0009 / 0.0006 / 0.0006.
+- Same grid for background and QNM (owner's target, background_refinement = 1): CELL 801 error 0.013e-6 (0.46 % of the physical span)
+  vs NODAL 801 2.45e-6 (86 %); it beats NODAL 3201 by 12x (MPA1) and 75x (SLy). Re moves with it (2.4385840 vs TOV 2.4385840).
+- Coarse backgrounds entered through the evaluator in the scratch driver (`green_evaluate_matter` at the perturbation nodes): CELL 801
+  nested vs evaluator agree to 3e-13 in Im; CELL 201 mapped by quadratic interpolation instead is off by +8.9e-6 (wrong variant).
+- QNM 401: CELL 401 gives +1.376e-6 against the TOV value +1.361e-6 on that grid: the background no longer matters there; the remaining
+  +1.36e-6 is the 401 perturbation grid's own term (unchanged, see m0 records).
+- Rotating MPA1, M_b = 2 Msun, QNM 801 (pairwise, NO independent reference): Im(F) NODAL 1601 vs CELL 401: chi 0.05: -0.968 vs +0.011 mHz;
+  chi 0.10: -0.693 vs +0.279 mHz (shift +0.98 mHz at both). The paper's MPA1 low-spin Im values made on NODAL backgrounds carry an
+  offset of about -1 mHz, the size of the signal; the figure data must be regenerated with CELL before use.
+- Cost: total wall per root equal (24.4 vs 24.5 s; QNM dominates); CELL 801 background 0.9 s. Dirac (production sphere dispatch): real poles
+  with both rules.
+- Not checked: spins above chi 0.10, SDIV 6401, an independent rotating reference, evaluator fill in production (not needed at
+  refinement 1), differential rotation, H overtones.
+
 ## 2026-11-25 LANDED 586a144: cell Green rule (selector, default native), point evaluation of the Green representation, SACRA export on an independent grid
 - dev 586a144 (lane commit 2626e1f, +2057/-286, 18 files). New modules `src/theory/cell_green_mod.f90`, `green_evaluation_mod.f90`
   (`green_evaluate(s(:), mu(:), fields, status, d_ds)`), `green_matter_mod.f90` (`green_evaluate_matter`); `grid_nodes` out of `make_grid`;
