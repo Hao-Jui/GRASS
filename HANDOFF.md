@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-26: sphere Im of the F pole attributed by row class after the cell rule (dev pick of 5d6994d)
+
+- `records/qnm/im_attribution_cell.md/.tsv`, evidence 109 files (23 scratch routines listed in `reuse.tsv`). Archived left/right-vector instrument ported to the current pencil: manufactured load reproduced to 5.5e-13 in Im; A0 pole reproduced. Im x 1e9 code, MPA1_SR sphere, displacement (5,3), QNM x 8.
+- Perturbation-grid term on exact TOV, change by class: 401 -> 801 weak readout -1132.6, surface rows -160.9, wet interior -36.2 (whole -1331.34 first order / -1331.33 polished); 801 -> 1601 weak -84.5, surface -10.2, wet interior -6.0 (whole -101.00 / -101.00). Same sign in every class on both intervals: the sign crossing at 801 is NOT a cancellation between classes. Inside the weak class at 801 -> 1601: energy-coupling metric return -51.6, direct fluid action -32.8.
+- Dispatcher's reading (inference, not run): the class changes fall 13x per doubling, so the grid term is converging (~order 3.7) to about -80, not to 0; the non-zero limit matches the trial-set shift in size and sign ((8,3) at 1601 gives +10).
+- Trial set (5,3) -> (8,3) at 801: first order +31.4 (monopole tests j = 6, 7, 8: +27.0, +4.2, +0.2; energy term +59.3 against radial Euler -27.9), polished +71.4; 56 % is finite-order remainder, so the first-order split does not close this one.
+- CELL minus TOV +13.07: surface rows +99.8 against wet interior -89.8 (first order 13.0700, polished 13.0708). Wet log-enthalpy difference of the two backgrounds 7.59e-9 against the TOV map's own mismatch 7.81e-9: the offset may belong to the reference, not to the cell rule.
+- Lane's proposal (not approved): redesign the weak Euler projection of the energy-coupling term. Not checked: continuum per-class shares, other substitution orders, other modes, rotating stars. Worktree `GRASS.wt/im_attribution` pruned.
+
 ## 2026-11-26: sphere Im floor re-attributed after the cell rule; 1601 perturbation grid does NOT help (dev pick of 03b6098)
 
 - `records/qnm/im_floor_attribution.md/.tsv`, evidence 74 files. MPA1_SR sphere F, CELL equilibrium, strict stop, Im x 1e9 code (physical Im at the lowest plotted spin ~15).
