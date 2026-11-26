@@ -6,6 +6,22 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 Trampolines removed from the two hot root-finder callbacks: native equilibrium solve -25 %, cell rule -19 % (LANDED 269c711)
+- dev 269c711 (sol lane commit ba698d2, +37/-19, `src/core/eos_mod.f90`, `src/tool/toolkit_mod.f90`). `interpolation_residual` (inverse
+  EOS lookup in `interp_eos`) and `knot_residual` (`eos_cell_products`) were internal procedures passed to `brent_core`: gfortran built an
+  executable-stack trampoline at every host call (icache invalidation + JIT write-protect toggles on arm64 macOS). They are now private
+  module procedures with their context in private module variables set by the host for the duration of the call (single-threaded; the
+  hosts do not re-enter inside the Brent call). No interface change.
+- Measured [M], medians of 5 interleaved pairs, 1 thread, shared machine: native MPA1_SR solve 0.246 -> 0.184 s (-25.2 %); cell rule
+  0.772 -> 0.624 s (-19.2 %); `test_displacement_qnm` 38.56 -> 37.96 s (-1.6 %), IL 9.16 -> 9.13 s (-0.3 %), relativistic neutral
+  9.38 -> 8.83 s (-5.9 %); the last three ranges overlap.
+- Identity: all 25 before/after pairs byte-identical (properties, printed roots, neutral export); object code shows no trampoline setup
+  at the two hosts. Suite 75/75 on the lane's tree and on dev after the cherry-pick (131.8 s, 6 workers).
+- Left unchanged: cold sites, the recursive hosts (`eos_tail_state`, `assemble_qnm_field_band`), the once-per-ray callbacks in
+  `cell_green_mod`. Sampler shares not measured (sandbox denied `sample`; not run by the dispatcher: no decision depends on it).
+- Record `records/core/trampoline_removal.md` (census of callback sites, measurements). Worktree `GRASS.wt/trampolines` removed.
+  Rollback: `git revert 269c711`.
+
 ## 2026-11-25 Differential rotation under the cell rule (const_j, uryu) and the uryu peak taken between nodes (lane commits 5ab7e6b, 3b68ce5; NOT landed)
 - Record `records/core/equilibrium_green_iterated.md` (sections Continuation 7, 7b; every figure labelled ABSOLUTE / CROSS / SELF, with a
   headline table), TSV, `equilibrium_green_iterated_c7*_evidence.tar.zst`; code as `records/core/equilibrium_green_differential.patch`
