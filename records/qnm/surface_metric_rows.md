@@ -70,6 +70,9 @@ Builds on T6, F3 and P2 of `surface_rows_design.md` (not re-derived) and on `../
   scratch, Gauss in t with x = s* − (s*−a)t⁴, plain Gauss on the dry part. In production it would be one more kind of
   `eos_cell_products` plus a dry part.
   - Valid for any supply. With the nodal supply it changes O(h^{q+1}) rows only. Formal class h^{q+2} (T2, T3 remain).
+    **[M] 2026-11-26, refuted for the nodal supply:** there the hat points carry interpolated FD jets, not the true C,
+    so P2 smooths twice (+26.2, Part B). P2 needs a pointwise supply. For the nodal supply, identity I already gives
+    the moments.
   - Cost: per λ, one `qnm_node_block(max_jet = 1)` per hat point (about 2 × 18 cells × n_g per ray), or the coefficient
     form at three λ.
 - (b) Elimination by the field equations. On the sphere this is exact: move e K_vac + p K'_vac into the matter
@@ -91,3 +94,130 @@ Builds on T6, F3 and P2 of `surface_rows_design.md` (not re-derived) and on `../
   coefficient. The lapse product is weak-return background first jets at the fitted points and s*, and the interior
   tr is a volume EOS residual. (a) does not change them by construction. The exact supply at the points changes the
   lapse terms; the budget on the S4 state measures that.
+
+## Part B. Decisive tests
+
+**Label: MECHANISM-ONLY.** S2 passes: the per-row defect predicts the change of Im from nodal to exact jets to
+6e-6. With P2 the rows accept exact jets at parity: exact rows with P2 against nodal FD rows differ by +0.32e-9 at a
+fixed point supply. S4 with exact jets everywhere ends at Im −77.05, so |Im| is above the nodal 43.36 and outside the
+10 % of PARITY. That remainder is not a row term. It is the exact supply at the fitted points, product points and s*:
+−120.73 against interpolated nodal points, which shows as interior tr constraint work. No treatment of it was tested,
+because it is outside the rows this brief covers.
+
+Scratch harness in `build-test/surface_rows`, archived as `surface_metric_rows_evidence.tar.zst`. It uses the
+archived green_jets prototype (supply switch `green_background`), the strict-spin adapter, the regenerated
+im_remainder work instrument and the P2 hook. MPA1_SR, central density 8.6622797e14, cell rule, receiver SDIV × 8,
+strict 1e-12 stop, trials (8,3) unless stated. Im is in 1e-9 code units. Supplies: nodal (production), exact
+(evaluator at nodes, fitted points, s* and product points), gb4 (evaluator at the points, nodal FD jets at the nodes).
+
+| case | supply, rows | SDIV | Re | Im | reduced residual | pole wall s | peak RSS GB |
+|---|---|---|---|---|---|---|---|
+| S0 | nodal | 801 | 2.4385115728418 | +43.358 | 1.8e-16 | 26.5 | 2.26 |
+| S0 | exact, pointwise rows | 801 | 2.4385097288635 | +1958.544 | 7.8e-16 | 26.9 | 2.42 |
+| S1 | nodal | 802 | 2.4385114505641 | +52.323 | 4.5e-16 | 27.3 | 2.36 |
+| S1 | exact, pointwise rows | 802 | 2.4385131499117 | −1237.703 | 3.5e-16 | 25.7 | 2.19 |
+| S4 | exact, P2 | 801 | 2.4385119511341 | −77.054 | 5.0e-16 | 27.6 (setup 0.91) | 2.19 |
+| S4 | nodal, P2 | 801 | 2.4385115457620 | +69.536 | 4.5e-16 | 28.9 | 2.18 |
+| control | gb4, nodal FD rows | 801 | 2.4385119512834 | −77.373 | 8.7e-16 | 25.3 | 2.14 |
+| S3 | exact, mirrored P2 (2C^ex − P2) | 801 | 2.4385075066116 | +3994.122 | 2.3e-16 | 29.1 | 2.78 |
+
+- S0 [M]: the production value is reproduced (+43.3579 against +43.358), and so is the evaluator on the landed form
+  (+1958.544, as green_jets' P2a with the strong lapse term).
+- S1 [M]: with the surface at mid-cell (802) the exact-supply excess (exact − nodal) changes sign, +1915.19 → −1290.03.
+  The ratio is −0.674 against the predicted −0.580, 16 % off (asymptotic single-kink prediction, report-only). The
+  nodal pole moved +8.97, so it is not offset-invariant, through the other classes.
+- S2 [M] (first order about the S4 pole ω0 = 2.4385119511 − 77.054e-9 i, −yᴴ(S_t − S_0)x/(yᴴS'x)):
+
+| target operator | predicted dIm | measured (polished) dIm |
+|---|---|---|
+| exact, pointwise rows | +2035.610 | +2035.598 |
+| nodal (production) | +120.411 | +120.412 |
+| **exact − nodal** (the bar) | **+1915.199** | **+1915.186** (6e-6 relative) |
+| nodal, P2 | +146.590 | +146.590 |
+| gb4: exact points, nodal FD node rows | −0.318 | −0.318 |
+| gb5: exact node jets, nodal points | +2156.338 | — |
+| P2 with 12 (16) Gauss nodes per panel | −0.084 (+0.068) | — |
+
+- The per-row identity (`PEANO_ROW`, ray 1, rows 389-404, surface on node 401) is the seven-point second difference
+  of the node values against the five-hat moment of the exact second s-jet, over max |φ_ss|. It is ≤ 2e-10 on every
+  row except offsets −7..−3. Those rows straddle the tail join, which the scratch hat rule does not split, and there
+  the gap is 1.2e-7 with 8 nodes and 3.0e-8 with 16 (quadrature, not the identity). Not to rounding at the join
+  rows: a harness limit.
+- The exact supply's per-row defect, (jet − moment)/scale, is largest at the surface row: ρ −4.6e-3, α +5.5e-3,
+  γ 7e-6. γ has no e-kink because ν''_e + α''_e = 0. In absolute size α/ρ = −0.500 = −4π/8π, as
+  `sphere_curvature_coefficient.wls` gives. Relative to the surface row, rows −1, +1, −2, +2 measure −0.190, −0.095,
+  +0.022, +0.024, against −0.189, −0.095, +0.023, +0.024 from `kink_defect_phase.wls`.
+- The tr+rr change (exact − nodal), reported unbarred, is +1582.63, 0.826 of ΔIm. Gauge +348.75 (0.182) and areal
+  lapse product −16.84 make up the rest. In the exact state the constraint work lies mostly outside the surface band
+  (rest of the star: tr −1324.2, rr +2853.9; band: −45.4, +119.4). This fits the constraint-channel reading of A2,
+  which stays [C].
+- S3 [M]: the mirrored operator moves the pole by +4071.177 from S4, against +4071.219 predicted (2 × 2035.610).
+  Re moves by −4.4445e-6, against −4.4445e-6 predicted.
+- S4 [M]: P2 removes the 2035 excess. Re differs from nodal by +3.78e-7 (1.6e-7 relative; bar 1e-6). P2 over the nodal
+  supply makes the nodal route worse by +26.18 (A3(a), refuted for that supply). The 8 → 12 → 16 node checks show the
+  pole converged to 0.1e-9.
+
+**Work budget on the S4 state (owner addition, report-only; `im_remainder.md` terms).** [M] The instrument
+reproduces the archived CELL budget on the nodal state to the printed digits.
+
+| state | Im | tr with compression (rest / surface 8h) | rr | gauge test | areal lapse product | weak sum |
+|---|---|---|---|---|---|---|
+| nodal | +43.358 | +22.550 (+25.479 / −2.929) | −1.494 | +5.678 | +16.579 | +43.343 |
+| S4: exact, P2 | −77.054 | −78.818 (−68.740 / −10.078) | +15.744 | −13.721 | −0.264 | −77.028 |
+| gb4: exact points, FD rows | −77.373 | −79.345 (−69.258 / −10.087) | +16.012 | −13.779 | −0.264 | −77.346 |
+| exact, pointwise rows | +1958.544 | −1369.597 (−1324.205 / −45.392) | +2973.279 | +354.433 | −0.264 | +1957.881 |
+
+- With exact jets accepted by the rows, the evaluator supply removes the +16.6 areal lapse product (+16.579 →
+  −0.264). The interior tr term goes from +25.48 to −68.74. It is set by the point supply (gb4 equals S4 to 0.5), not
+  by P2. Not investigated (report-only).
+
+**S5, report-only, once each.** [M]
+
+| case | nodal | S4 (exact, P2) |
+|---|---|---|
+| H1 (10,0), sphere | −9.682 (archived, same form) | −7.727, Re 5.6306749162 |
+| χ = 0.10 F (5,3), strict spin | +143.569 (reproduces archived) | +30.693, Re 2.4314017222 |
+| χ = 0.10 F (8,3), strict spin | +210.315, Re 2.4313285665 | +94.845, Re 2.4313289586 |
+
+The physical width at χ = 0.10 is unknown, so these are not error statements.
+
+## Proposed production design and migration
+
+- **Statement.** The metric rows on the matter's support take the five-hat moment of the true value-jet coefficient,
+  the same functional as the matter. The nodal FD jets are that moment (identity I; gb4 against S4: 0.32e-9), so
+  production is already consistent and nothing changes for green_rule = nodal.
+- A pointwise supply (the evaluator) must enter the rows through P2. It must not be combined with P2 over
+  interpolated nodal jets (+26.2).
+- **Not proposed for landing now**: no gain on the nodal route, and with the evaluator supply |Im| is 77.05 against
+  43.36, because of the point supply. No patch file (label MECHANISM-ONLY).
+- **Callers, if the point supply is resolved first**, each beside its matter channel:
+  - displacement: `displacement_qnm_mod.f90:1027` (per λ) and `:1033` (coefficient form, per λ);
+  - IL: `potential_qnm_mod.f90:1021, 1905`;
+  - Dirac: `dirac_qnm_mod.f90:544`, plus its own ∂∂g at `:824-825`;
+  - neutral m ≥ 2 and tide: `stationary_f_mode_mod.f90:913`, products at `:167, 549`.
+- **Migration order, if wanted:**
+  1. A unit kind of the product set with dry cells, as an extension of `eos_cell_products` (`toolkit_mod.f90:996`) and
+     `surface_product_points`. Its test row is the per-row identity with the join split.
+  2. The vacuum channel in `displacement_surface_matter` (a second matter channel, not a new body), then IL, Dirac,
+     neutral.
+  3. Evaluator nodes (green_jets migration step 3).
+- Deleted: nothing now.
+
+## Functions added (scratch only), search and nearest body
+
+| function | search | nearest existing body; why it cannot serve |
+|---|---|---|
+| `prepare_curvature_points` | `rg -n 'subroutine (fitted_panel_rule\|surface_product_quadrature\|eos_cell_products\|surface_product_points)' src` | `eos_cell_products` (`toolkit_mod.f90:996`), `surface_product_points` (`perturbation_grid_mod.f90:345`): EOS kinds on the wet part only, no unit kind, no dry cells |
+| `displacement_curvature_moments` | `rg -n 'call surface_moment_rows' src` | `displacement_surface_matter` (`displacement_qnm_mod.f90:566`): same body; its point matter is λ-free stress per unit e+p, here the λ-dependent `qnm_node_block(max_jet=1)` |
+| driver `measure_rows`: `prepare_state`, `predict_targets`, `sample`, `diagnose_real_work` | `tar -tf` of the green_jets and im_remainder archives | archived `measure_green.f90` (`rotating_budget`, `mix_shift`, `sample_budget_pencil`) and `measure-final.f90` (`diagnose_real_work`), adapted |
+| `peano_identity` | `rg -n 'SURFACE_KERNEL\|five-hat' src tests` | `test_qnm_surface_moments` checks the kernel on model data, not on the solved background |
+
+Wolfram (`wolfram/surface_metric_rows/`, `wolfram_run.sh -m 4`, about 2 s each, ≤ 220 MB, all sections PASS):
+`sphere_curvature_coefficient.wls` (5) and `kink_defect_phase.wls` (3); F3 of `egal_surface_rows.wl` is reused, not
+rerun. Resources: 18 jobs, single thread, at most 2 at once, peak RSS 2.78 GB, longest 47.8 s, zero swapouts. TSV
+`surface_metric_rows.tsv`, regenerated byte for byte by the archived `make-tsv.sh`. Evidence
+`surface_metric_rows_evidence.tar.zst` (md5 `surface_metric_rows_evidence.md5`) holds the scratch source diff, the
+driver, the P2 include, the regenerated work instrument, namelists and raw logs.
+
+Not checked: a crust EOS; the survey (coefficient-form) path; IL, Dirac, neutral and tide with P2; the cause of
+S1's +9 nodal shift; the interior tr change under exact points; the physical rotating width.

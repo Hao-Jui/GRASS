@@ -1,0 +1,85 @@
+# surface_metric_rows 2026-11-26, base e1b2807, MPA1_SR, cell rule, receiver = SDIV x 8, strict 1e-12 stop; Im in 1e-9 code units
+kind	case	gb	P2	scale	SDIV	j	k	spin	Re	Im_e9	reduced_residual	pole_wall_s	peak_rss_bytes	source
+pole	s0-exact	1	false	1	801	8	3	0	2.4385097288635	1958.544391	7.788e-16	26.90605700	2416852992	cases/s0-exact/run.log
+pole	s0-nodal	0	false	1	801	8	3	0	2.4385115728418	43.357895	1.845e-16	26.47642600	2264498176	cases/s0-nodal/run.log
+pole	s1-exact	1	false	1	802	8	3	0	2.4385131499117	-1237.703242	3.533e-16	25.74233300	2186477568	cases/s1-exact/run.log
+pole	s1-nodal	0	false	1	802	8	3	0	2.4385114505641	52.323239	4.526e-16	27.32273100	2359132160	cases/s1-nodal/run.log
+pole	s3-mirror	1	true	-1	801	8	3	0	2.4385075066116	3994.122433	2.346e-16	29.07223800	2775678976	cases/s3-mirror/run.log
+pole	s4-exact	1	true	1	801	8	3	0	2.4385119511341	-77.054370	5.025e-16	27.63124500	2189131776	cases/s4-exact/run.log
+pole	s4-nodal	0	true	1	801	8	3	0	2.4385115457620	69.536075	4.545e-16	28.89519300	2177171456	cases/s4-nodal/run.log
+pole	s5-chi53-nodal	0	false	1	801	5	3	0.100	2.4314013442277	143.568531	2.960e-15	23.63704200	1704624128	cases/s5-chi53-nodal/run.log
+pole	s5-chi53-s4	1	true	1	801	5	3	0.100	2.4314017222356	30.693312	3.750e-15	24.42802800	1843167232	cases/s5-chi53-s4/run.log
+pole	s5-chi83-nodal	0	false	1	801	8	3	0.100	2.4313285664533	210.315010	4.509e-16	24.82601300	1826619392	cases/s5-chi83-nodal/run.log
+pole	s5-chi83-s4	1	true	1	801	8	3	0.100	2.4313289586228	94.845022	4.845e-16	25.62424800	1614790656	cases/s5-chi83-s4/run.log
+pole	s5-h1-s4	1	true	1	801	10	0	0	5.6306749161684	-7.726718	8.013e-16	22.78695900	1315880960	cases/s5-h1-s4/run.log
+pole	w-exact	1	false	1	801	8	3	0	2.4385097288636	1958.544258	4.708e-16	25.32390700	1945731072	cases/w-exact/run.log
+pole	w-gb4	4	false	1	801	8	3	0	2.4385119512834	-77.372571	8.726e-16	25.26749500	2142109696	cases/w-gb4/run.log
+pole	w-nodal	0	false	1	801	8	3	0	2.4385115728418	43.357895	1.845e-16	27.25494900	2571567104	cases/w-nodal/run.log
+pole	w-s4	1	true	1	801	8	3	0	2.4385119511345	-77.054511	5.622e-16	26.66311500	2195668992	cases/w-s4/run.log
+predict	s2-predict/target1	1	F	1.0000E+00 nodes=8	801	8	3	0	-2.222265e-06	2035.609682				cases/s2-predict/run.log
+predict	s2-predict/target2	0	F	1.0000E+00 nodes=8	801	8	3	0	-3.782902e-07	120.411176				cases/s2-predict/run.log
+predict	s2-predict/target3	0	T	1.0000E+00 nodes=8	801	8	3	0	-4.053713e-07	146.590383				cases/s2-predict/run.log
+predict	s2-predict/target4	1	T	1.0000E+00 nodes=12	801	8	3	0	9.738927e-11	-0.083955				cases/s2-predict/run.log
+predict	s2-predict/target5	4	F	1.0000E+00 nodes=8	801	8	3	0	1.486261e-10	-0.317919				cases/s2-predict/run.log
+predict	s2-predict/target6	5	F	1.0000E+00 nodes=8	801	8	3	0	-2.600704e-06	2156.337861				cases/s2-predict/run.log
+predict	s2-peano16/target1	1	T	1.0000E+00 nodes=8	801	8	3	0	-7.908973e-11	0.068172				cases/s2-peano16/run.log
+budget_zone_rest	w-exact	tr=-1324.204905 rr=2853.863473												cases/w-exact/run.log
+budget_zone_surface8h	w-exact	tr=-45.392325 rr=119.415394												cases/w-exact/run.log
+budget	w-exact	tr=-1369.597231 rr=2973.278868 EOS_p=-0.124132 EOS_e=-0.052122 bg=-0.000000 gauge=354.433038 areal_lapse_product=-0.263807 weak=1957.880952 remainder=0.143813 independent_gap=0.206339												cases/w-exact/run.log
+budget_zone_rest	w-gb4	tr=-69.258177 rr=13.214533												cases/w-gb4/run.log
+budget_zone_surface8h	w-gb4	tr=-10.087256 rr=2.797774												cases/w-gb4/run.log
+budget	w-gb4	tr=-79.345433 rr=16.012308 EOS_p=-0.124132 EOS_e=-0.052122 bg=-0.000000 gauge=-13.778864 areal_lapse_product=-0.263788 weak=-77.345694 remainder=0.143813 independent_gap=0.206339												cases/w-gb4/run.log
+budget_zone_rest	w-nodal	tr=25.479357 rr=-2.321001												cases/w-nodal/run.log
+budget_zone_surface8h	w-nodal	tr=-2.929123 rr=0.827072												cases/w-nodal/run.log
+budget	w-nodal	tr=22.550234 rr=-1.493930 EOS_p=-0.124352 EOS_e=-0.054185 bg=0.000009 gauge=5.678150 areal_lapse_product=16.578889 weak=43.343489 remainder=0.121898 independent_gap=0.208673												cases/w-nodal/run.log
+budget_zone_rest	w-s4	tr=-68.740095 rr=12.954253												cases/w-s4/run.log
+budget_zone_surface8h	w-s4	tr=-10.077570 rr=2.790057												cases/w-s4/run.log
+budget	w-s4	tr=-78.817665 rr=15.744311 EOS_p=-0.124132 EOS_e=-0.052122 bg=-0.000000 gauge=-13.721347 areal_lapse_product=-0.263790 weak=-77.028407 remainder=0.143813 independent_gap=0.206339												cases/w-s4/run.log
+peano	s2-predict	row=389 offset=-12 field=1 identity=-1.254e-11 exact_defect=4.508e-09 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=389 offset=-12 field=2 identity=-4.527e-11 exact_defect=3.479e-08 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=389 offset=-12 field=3 identity=7.109e-11 exact_defect=-4.050e-08 scale=3.4432e+00													cases/s2-predict/run.log
+peano	s2-predict	row=390 offset=-11 field=1 identity=1.341e-12 exact_defect=4.889e-09 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=390 offset=-11 field=2 identity=6.544e-12 exact_defect=3.674e-08 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=390 offset=-11 field=3 identity=-1.484e-11 exact_defect=-4.275e-08 scale=3.4432e+00													cases/s2-predict/run.log
+peano	s2-predict	row=391 offset=-10 field=1 identity=-2.665e-12 exact_defect=5.543e-09 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=391 offset=-10 field=2 identity=-4.115e-12 exact_defect=2.183e-08 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=391 offset=-10 field=3 identity=-7.865e-13 exact_defect=-2.488e-08 scale=3.4432e+00													cases/s2-predict/run.log
+peano	s2-predict	row=392 offset=-9 field=1 identity=-3.849e-12 exact_defect=7.093e-09 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=392 offset=-9 field=2 identity=-2.982e-11 exact_defect=-5.233e-08 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=392 offset=-9 field=3 identity=4.704e-11 exact_defect=6.370e-08 scale=3.4432e+00													cases/s2-predict/run.log
+peano	s2-predict	row=393 offset=-8 field=1 identity=-8.683e-12 exact_defect=1.153e-08 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=393 offset=-8 field=2 identity=-3.871e-12 exact_defect=-3.220e-07 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=393 offset=-8 field=3 identity=5.926e-12 exact_defect=3.856e-07 scale=3.4432e+00													cases/s2-predict/run.log
+peano	s2-predict	row=394 offset=-7 field=1 identity=2.844e-12 exact_defect=2.518e-08 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=394 offset=-7 field=2 identity=2.174e-10 exact_defect=-1.213e-06 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=394 offset=-7 field=3 identity=-2.735e-10 exact_defect=1.449e-06 scale=3.4432e+00													cases/s2-predict/run.log
+peano	s2-predict	row=395 offset=-6 field=1 identity=-1.060e-11 exact_defect=1.116e-07 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=395 offset=-6 field=2 identity=-1.631e-09 exact_defect=-1.530e-05 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=395 offset=-6 field=3 identity=1.945e-09 exact_defect=1.823e-05 scale=3.4432e+00													cases/s2-predict/run.log
+peano	s2-predict	row=396 offset=-5 field=1 identity=3.742e-13 exact_defect=5.791e-07 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=396 offset=-5 field=2 identity=1.365e-08 exact_defect=1.626e-05 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=396 offset=-5 field=3 identity=-1.627e-08 exact_defect=-1.923e-05 scale=3.4432e+00													cases/s2-predict/run.log
+peano	s2-predict	row=397 offset=-4 field=1 identity=5.947e-11 exact_defect=-1.526e-06 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=397 offset=-4 field=2 identity=9.755e-08 exact_defect=-1.621e-04 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=397 offset=-4 field=3 identity=-1.161e-07 exact_defect=1.927e-04 scale=3.4432e+00													cases/s2-predict/run.log
+peano	s2-predict	row=398 offset=-3 field=1 identity=-4.376e-12 exact_defect=5.809e-07 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=398 offset=-3 field=2 identity=-1.015e-08 exact_defect=3.269e-05 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=398 offset=-3 field=3 identity=1.206e-08 exact_defect=-3.879e-05 scale=3.4432e+00													cases/s2-predict/run.log
+peano	s2-predict	row=399 offset=-2 field=1 identity=4.696e-12 exact_defect=7.572e-07 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=399 offset=-2 field=2 identity=9.078e-10 exact_defect=-1.030e-04 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=399 offset=-2 field=3 identity=-1.088e-09 exact_defect=1.227e-04 scale=3.4432e+00													cases/s2-predict/run.log
+peano	s2-predict	row=400 offset=-1 field=1 identity=-8.422e-12 exact_defect=-1.555e-06 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=400 offset=-1 field=2 identity=-3.339e-11 exact_defect=8.775e-04 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=400 offset=-1 field=3 identity=4.606e-11 exact_defect=-1.045e-03 scale=3.4432e+00													cases/s2-predict/run.log
+peano	s2-predict	row=401 offset=0 field=1 identity=1.014e-12 exact_defect=6.813e-06 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=401 offset=0 field=2 identity=-3.253e-12 exact_defect=-4.631e-03 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=401 offset=0 field=3 identity=3.014e-12 exact_defect=5.513e-03 scale=3.4432e+00													cases/s2-predict/run.log
+peano	s2-predict	row=402 offset=1 field=1 identity=-8.697e-12 exact_defect=-2.468e-06 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=402 offset=1 field=2 identity=-1.665e-11 exact_defect=4.384e-04 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=402 offset=1 field=3 identity=1.076e-11 exact_defect=-5.223e-04 scale=3.4432e+00													cases/s2-predict/run.log
+peano	s2-predict	row=403 offset=2 field=1 identity=1.053e-11 exact_defect=-4.437e-07 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=403 offset=2 field=2 identity=1.170e-11 exact_defect=-1.100e-04 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=403 offset=2 field=3 identity=-2.325e-11 exact_defect=1.309e-04 scale=3.4432e+00													cases/s2-predict/run.log
+peano	s2-predict	row=404 offset=3 field=1 identity=-7.514e-12 exact_defect=1.150e-12 scale=1.3784e+00													cases/s2-predict/run.log
+peano	s2-predict	row=404 offset=3 field=2 identity=-2.579e-11 exact_defect=-3.237e-11 scale=8.1960e+00													cases/s2-predict/run.log
+peano	s2-predict	row=404 offset=3 field=3 identity=3.918e-11 exact_defect=3.876e-11 scale=3.4432e+00													cases/s2-predict/run.log
