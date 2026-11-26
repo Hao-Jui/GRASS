@@ -174,18 +174,15 @@ set_tests_properties(test_m0_rotating_qnm PROPERTIES FIXTURES_REQUIRED NeutralEO
   ENVIRONMENT "MallocLargeCache=0;OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 add_executable(test_dirac_qnm qnm/test_dirac_qnm.f90)
 target_link_libraries(test_dirac_qnm test_utils grass_ci_lib)
-foreach(case strict loose unstable spectrum)
-  set(name test_dirac_qnm_${case})
-  set(dirac_input dirac_qnm.nml)
-  if(case STREQUAL "strict")
-    set(name test_dirac_qnm)
-  elseif(case STREQUAL "spectrum")
-    # The intercept and residual-slope bars need three spinning models and are missed (recorded in
-    # records/qnm/qnm_rotating_dirac_stage1.md); run them by hand with dirac_qnm_spectrum.nml.
-    set(dirac_input dirac_qnm_five_field.nml)
+foreach(case loose unstable spectrum)
+  set(dirac_case ${case})
+  if(case STREQUAL "spectrum")
+    # Share the strict cold background and monopole solve with the five-field checks.
+    set(dirac_case certify)
   endif()
+  set(name test_dirac_qnm_${case})
   add_test(NAME ${name}
-    COMMAND test_dirac_qnm ${CMAKE_SOURCE_DIR}/tests/qnm/${dirac_input} ${case})
+    COMMAND test_dirac_qnm ${CMAKE_SOURCE_DIR}/tests/qnm/dirac_qnm.nml ${dirac_case})
   set_tests_properties(${name} PROPERTIES FIXTURES_REQUIRED NeutralEOS
     TIMEOUT 120
     PASS_REGULAR_EXPRESSION "dirac_qnm: [0-9]+ passed, 0 failed"

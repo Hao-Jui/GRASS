@@ -1,7 +1,7 @@
 program test_dirac_qnm
   ! Nonrotating m = 0 modes in maximal slicing and Dirac gauge (dirac_qnm_mod, records/qnm/qnm_dirac_monopole.md).
-  ! One background per run, selected by the second argument: strict (default) pins F and H1, the exact real or
-  ! imaginary roots, the wrong lapse sign, the solution_properties entry and the refusals. The spectrum case
+  ! One background per run, selected by the second argument: strict (default) pins F and H1, tests the lapse sign and
+  ! the production entry. The certified spectrum case shares that cold donor and monopole solve. The spectrum case
   ! compares the spherical paths and measures the rotating spectrum on the requested axis ratios.
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use precision_mod, only: wp
@@ -60,7 +60,7 @@ program test_dirac_qnm
   n_s = perturbation_radial_nodes()
 
   select case (trim(case_name))
-  case ('strict', 'spectrum')
+  case ('strict', 'spectrum', 'certify')
     call make_background(background_energy, strict_tolerance)
   case ('loose')
     call make_background(background_energy, loose_tolerance)
@@ -68,7 +68,7 @@ program test_dirac_qnm
     if (.not. (unstable_energy > 0._wp)) error stop 'test_dirac_qnm: unstable_energy required'
     call make_background(unstable_energy, strict_tolerance)
   case default
-    error stop 'test_dirac_qnm: case is strict, loose, unstable or spectrum'
+    error stop 'test_dirac_qnm: case is strict, loose, unstable, spectrum or certify'
   end select
   call prepare_displacement_qnm(n_s, n_mu, j_max, 0, setup)
   call assert_true('setup prepared', setup%status == NEUTRAL_OK)
@@ -83,7 +83,29 @@ program test_dirac_qnm
   call assert_true('pole and equator node counts agree', all(nodes(1,:) == nodes(2,:)))
 
   select case (trim(case_name))
-  case ('strict')
+  case ('strict', 'certify')
+    call check_strict_monopole()
+    if (case_name == 'certify') call measure_dirac_spectrum()
+  case ('spectrum')
+    call measure_dirac_spectrum()
+  case ('loose')
+    root = stable_root(omega, nodes, 0)
+    call assert_true('loose F found', root > 0)
+    if (root > 0) then
+      write(*,'(A,ES25.16)') 'DIRAC_DRIFT relative F drift: ', abs(real(omega(root),wp)/reference_f-1._wp)
+      call assert_true('donor tolerance drift', abs(real(omega(root),wp)/reference_f-1._wp) <= drift_bar)
+    end if
+  case ('unstable')
+    call assert_true('nodeless growing root first', aimag(omega(1)) < 0._wp .and. nodes(1,1) == 0)
+    write(*,'(A,2ES25.16)') 'DIRAC_GROWTH growth, relative error: ', -aimag(omega(1)), &
+      -aimag(omega(1))/reference_growth-1._wp
+    call assert_true('pinned growth', abs(-aimag(omega(1))/reference_growth-1._wp) <= growth_bar)
+  end select
+  call test_summary('dirac_qnm')
+
+contains
+
+  subroutine check_strict_monopole()
     references = [reference_f, reference_h1, reference_h2, reference_h3]
     do mode = 0, 3
       root = stable_root(omega, nodes, mode)
@@ -124,24 +146,7 @@ program test_dirac_qnm
     call dirac_background_modes(huge(1._wp), grid, status, trials, root_counts, unavailable, mode_omega, mode_nodes)
     call assert_true('scalar-tensor background refused', status == NEUTRAL_BAD_INPUT .and. len_trim(unavailable) > 0)
     active_theory = THEORY_GR
-  case ('spectrum')
-    call measure_dirac_spectrum()
-  case ('loose')
-    root = stable_root(omega, nodes, 0)
-    call assert_true('loose F found', root > 0)
-    if (root > 0) then
-      write(*,'(A,ES25.16)') 'DIRAC_DRIFT relative F drift: ', abs(real(omega(root),wp)/reference_f-1._wp)
-      call assert_true('donor tolerance drift', abs(real(omega(root),wp)/reference_f-1._wp) <= drift_bar)
-    end if
-  case ('unstable')
-    call assert_true('nodeless growing root first', aimag(omega(1)) < 0._wp .and. nodes(1,1) == 0)
-    write(*,'(A,2ES25.16)') 'DIRAC_GROWTH growth, relative error: ', -aimag(omega(1)), &
-      -aimag(omega(1))/reference_growth-1._wp
-    call assert_true('pinned growth', abs(-aimag(omega(1))/reference_growth-1._wp) <= growth_bar)
-  end select
-  call test_summary('dirac_qnm')
-
-contains
+  end subroutine check_strict_monopole
 
   subroutine measure_dirac_spectrum()
     integer, parameter :: k_max = 2
