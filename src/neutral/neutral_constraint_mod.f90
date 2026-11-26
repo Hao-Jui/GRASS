@@ -11,7 +11,7 @@ module neutral_constraint_mod
   private
   public :: neutral_request_status, require_neutral_solver, evaluate_neutral_constraint
   public :: reset_neutral_reference, accept_neutral_reference, finish_neutral_constraint, last_neutral_mode
-  public :: last_axisymmetric_mode
+  public :: last_axisymmetric_mode, accept_stationary_candidate
   type(physical_mode), save :: last_neutral_mode
   type(axisymmetric_mode), save :: last_axisymmetric_mode
   real(wp), allocatable, save :: reference_coefficients(:)
@@ -192,8 +192,7 @@ contains
   end subroutine accept_neutral_reference
 
   subroutine finish_neutral_constraint(accepted, axis_sensitivity)
-    use para_mod, only: neutral_mode_file, neutral_linear_tol, neutral_conservation_tol, accuracy, &
-      shooting, SHOOT_2D, FIX1, mass, mass_0, MSUN, M_goal, Mb_goal, neutral_point_tol, neutral_j_max, &
+    use para_mod, only: accuracy, shooting, SHOOT_2D, FIX1, mass, mass_0, MSUN, M_goal, Mb_goal, neutral_point_tol, neutral_j_max, &
       neutral_k_max, r_ratio
     logical, intent(out) :: accepted
     ! d r_ratio / d(neutral residual) at fixed mass target, from the shooting Jacobian (NaN if absent).
@@ -233,21 +232,28 @@ contains
     write(*,'(A,2I3,ES15.6,5ES15.6)') 'neutral: enrichment j_max, k_max, overlap, R, R_enriched, ' // &
       'd r_ratio/dR, axis shift, tolerance: ', last_neutral_mode%point_trials, enriched%mode%overlap, &
       residual, enriched_residual, axis_sensitivity, last_neutral_mode%point_shift, neutral_point_tol
-    if (.not. ieee_is_finite(last_neutral_mode%mode%null_residual) .or. &
-        last_neutral_mode%mode%null_residual > accuracy) &
-      error stop 'neutral: candidate is not a projected null at the shooting tolerance'
-    if (last_neutral_mode%metric_residual > neutral_linear_tol .or. &
-        max(last_neutral_mode%normalization_residual, last_neutral_mode%euler_residual) > neutral_linear_tol) &
-      error stop 'neutral: physical linear equations fail'
-    if (last_neutral_mode%continuity_residual > neutral_conservation_tol) &
-      error stop 'neutral: null candidate fails physical conservation; increase trial space or resolution'
-    if (.not. ieee_is_finite(last_neutral_mode%point_shift)) &
-      error stop 'neutral: shooting Jacobian singular or absent; neutral-point shift undefined'
-    if (last_neutral_mode%point_shift > neutral_point_tol) &
-      error stop 'neutral: trial enrichment shifts the neutral axis ratio beyond neutral_point_tol'
-    call write_stationary_f_mode(last_neutral_mode, trim(neutral_mode_file))
+    call accept_stationary_candidate(last_neutral_mode)
     accepted = .true.
   end subroutine finish_neutral_constraint
+
+  subroutine accept_stationary_candidate(candidate)
+    use para_mod, only: neutral_mode_file, neutral_linear_tol, neutral_conservation_tol, neutral_point_tol, accuracy
+    type(physical_mode), intent(in) :: candidate
+
+    if (.not. ieee_is_finite(candidate%mode%null_residual) .or. &
+        candidate%mode%null_residual > accuracy) &
+      error stop 'neutral: candidate is not a projected null at the shooting tolerance'
+    if (candidate%metric_residual > neutral_linear_tol .or. &
+        max(candidate%normalization_residual, candidate%euler_residual) > neutral_linear_tol) &
+      error stop 'neutral: physical linear equations fail'
+    if (candidate%continuity_residual > neutral_conservation_tol) &
+      error stop 'neutral: null candidate fails physical conservation; increase trial space or resolution'
+    if (.not. ieee_is_finite(candidate%point_shift)) &
+      error stop 'neutral: shooting Jacobian singular or absent; neutral-point shift undefined'
+    if (candidate%point_shift > neutral_point_tol) &
+      error stop 'neutral: trial enrichment shifts the neutral axis ratio beyond neutral_point_tol'
+    call write_stationary_f_mode(candidate, trim(neutral_mode_file))
+  end subroutine accept_stationary_candidate
 
   ! The acceptance estimate also solves (j_max+1, k_max+1), which must stay within the solver's
   ! own limit of 16 (stationary_f_mode_mod, axisymmetric_neutral_mod); memory is refused separately.

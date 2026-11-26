@@ -230,33 +230,22 @@ set_tests_properties(test_gr_near_sphere PROPERTIES
   ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 
 foreach(model newtonian relativistic fixed_mass weighted_normalization)
+  unset(refusal_inputs)
+  if(model STREQUAL "fixed_mass")
+    set(refusal_inputs --shared
+      ${CMAKE_SOURCE_DIR}/tests/neutral/reject_continuity.nml
+      ${CMAKE_SOURCE_DIR}/tests/neutral/reject_point.nml)
+  endif()
   add_test(NAME physical_f_mode_${model}
     COMMAND bash ${CMAKE_SOURCE_DIR}/tests/neutral/test_physical_f_mode.sh
-      $<TARGET_FILE:physical_f_mode_driver> ${CMAKE_SOURCE_DIR}/tests/neutral/${model}.nml)
+      $<TARGET_FILE:physical_f_mode_driver> ${CMAKE_SOURCE_DIR}/tests/neutral/${model}.nml ${refusal_inputs})
   set_tests_properties(physical_f_mode_${model} PROPERTIES
-    FIXTURES_REQUIRED NeutralEOS TIMEOUT 240
-    ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
-endforeach()
-
-# The fixed_mass model with one tightened test-only tolerance must fail exactly that acceptance check.
-foreach(guard continuity point)
-  if(guard STREQUAL "continuity")
-    set(expected "neutral: null candidate fails physical conservation")
-  else()
-    set(expected "neutral: trial enrichment shifts the neutral axis ratio")
-  endif()
-  add_test(NAME physical_f_mode_reject_${guard}
-    COMMAND bash ${CMAKE_SOURCE_DIR}/tests/neutral/test_physical_f_mode.sh
-      $<TARGET_FILE:physical_f_mode_driver> ${CMAKE_SOURCE_DIR}/tests/neutral/reject_${guard}.nml
-      "${expected}")
-  set_tests_properties(physical_f_mode_reject_${guard} PROPERTIES
     FIXTURES_REQUIRED NeutralEOS TIMEOUT 240
     ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
 endforeach()
 
 set_tests_properties(physical_f_mode_relativistic physical_f_mode_fixed_mass PROPERTIES TIMEOUT 540)
 set_tests_properties(physical_f_mode_weighted_normalization PROPERTIES TIMEOUT 600)
-set_tests_properties(physical_f_mode_reject_continuity physical_f_mode_reject_point PROPERTIES TIMEOUT 480)
 # A NaN benchmark tolerance must fail that benchmark, not switch it off.
 add_test(NAME physical_f_mode_reject_nan_benchmark
   COMMAND physical_f_mode_driver ${CMAKE_SOURCE_DIR}/tests/neutral/reject_nan_benchmark.nml)

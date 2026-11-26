@@ -53,15 +53,12 @@ test_neutral_dispatch: neutral/test_neutral_dispatch.f90 $(LIBGRASS)
 .PHONY: neutral-physical
 neutral-physical: $(BINDIR)/physical_f_mode_driver $(BINDIR)/neutral_polytrope_table
 	@cd ../eos/Polytrope && ../../tests/$(BINDIR)/neutral_polytrope_table ../../tests/neutral/N1_polytrope.nml
-	@cd .. && mkdir -p Cont Res && for model in newtonian relativistic fixed_mass weighted_normalization; do \
+	@cd .. && mkdir -p Cont Res && for model in newtonian relativistic weighted_normalization; do \
 	  OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
 	  bash tests/neutral/test_physical_f_mode.sh tests/$(BINDIR)/physical_f_mode_driver tests/neutral/$$model.nml || exit; done
 	@cd .. && OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
-	  bash tests/neutral/test_physical_f_mode.sh tests/$(BINDIR)/physical_f_mode_driver tests/neutral/reject_continuity.nml \
-	  'neutral: null candidate fails physical conservation'
-	@cd .. && OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
-	  bash tests/neutral/test_physical_f_mode.sh tests/$(BINDIR)/physical_f_mode_driver tests/neutral/reject_point.nml \
-	  'neutral: trial enrichment shifts the neutral axis ratio'
+	  bash tests/neutral/test_physical_f_mode.sh tests/$(BINDIR)/physical_f_mode_driver tests/neutral/fixed_mass.nml \
+	  --shared tests/neutral/reject_continuity.nml tests/neutral/reject_point.nml
 	@cd .. && tests/$(BINDIR)/physical_f_mode_driver tests/neutral/reject_nan_benchmark.nml 2>&1 \
 	  | grep -Fq 'physical_f_mode_driver: T/|W| benchmark'
 

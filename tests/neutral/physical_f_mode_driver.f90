@@ -6,7 +6,7 @@ program physical_f_mode_driver
   use stationary_f_mode_mod, only: physical_mode,solve_stationary_f_mode,write_stationary_f_mode
   use neutral_result_mod, only: NEUTRAL_OK
   use shoot_mod, only: shoot_v2
-  use neutral_constraint_mod, only: last_neutral_mode
+  use neutral_constraint_mod, only: last_neutral_mode, accept_stationary_candidate
   use rotation_solver_mod, only: rotation_solver
   use analysis_mod, only: solution_properties
   implicit none
@@ -19,8 +19,9 @@ program physical_f_mode_driver
   ! Density conversion of eos/Polytrope/make_gamma_tab.f90 (solar-mass units).
   real(wp), parameter :: polytrope_density_unit=1.61930347e-18_wp
   character(len=256) :: parameter_file,mode_file='/private/tmp/grass-fmode-candidate.dat'
-  character(len=256) :: reference_file=''
+  character(len=256) :: snapshot, reference_file=''
   character(len=128) :: polytrope_file='neutral_N1_K100'
+  character(len=12) :: snapshot_action
   logical :: do_shoot=.false.
   real(wp) :: target_mass=0._wp
   namelist /f_mode_test/ SDIV,MDIV,j_max,k_max,m_mode,epsilon_bar,axis_ratio,mode_file,reference_coefficients,do_shoot,target_mass, &
@@ -32,6 +33,18 @@ program physical_f_mode_driver
   if (ios/=0) error stop 'physical_f_mode_driver: missing parameter file'
   read(unit,nml=f_mode_test,iostat=ios); close(unit)
   if (ios/=0) error stop 'physical_f_mode_driver: invalid parameters'
+  call get_command_argument(2,snapshot_action)
+  call get_command_argument(3,snapshot)
+  if (len_trim(snapshot_action)>0 .and. len_trim(snapshot)==0) error stop "missing stationary candidate snapshot"
+  if (snapshot_action=="--replay") then
+    call candidate_snapshot(.false.)
+    neutral_mode_file=mode_file
+    write(*,"(A,4ES26.17)") "REPLAY_GUARD_VALUES ",result%continuity_residual,result%point_shift, &
+      neutral_conservation_tol,neutral_point_tol
+    call accept_stationary_candidate(result)
+    stop
+  end if
+  if (snapshot_action/="" .and. snapshot_action/="--capture") error stop "invalid stationary candidate snapshot action"
   if (do_shoot .and. target_mass<=0._wp) error stop 'physical_f_mode_driver: neutral shooting requires a positive target_mass'
   active_theory=THEORY_GR; model_family=MODEL_NS; solver_type='uniform'
   if (N_poly<=0._wp .or. K_geo<=0._wp) error stop 'physical_f_mode_driver: invalid polytrope'
@@ -97,4 +110,42 @@ program physical_f_mode_driver
       error stop 'physical_f_mode_driver: Omega benchmark'
   end if
   call write_stationary_f_mode(result,trim(mode_file))
+  if (snapshot_action=="--capture") call candidate_snapshot(.true.)
+
+contains
+
+  subroutine candidate_snapshot(capture)
+    logical, intent(in) :: capture
+    integer :: file_unit, file_status, nr, nang, ncoef
+
+    ! Store the writer inputs as unformatted data to preserve the converged candidate's bits.
+    if (capture) then
+      open(newunit=file_unit,file=trim(snapshot),status='replace',access='stream',form='unformatted',action='write')
+      write(file_unit) size(result%r),size(result%mu),size(result%mode%coefficients)
+      write(file_unit) result%status,result%eos_name,result%m_mode,result%n_s,result%n_mu,result%j_max,result%k_max, &
+        result%hc,result%rep,result%Omega,result%model_mass,result%model_baryon_mass,result%kinetic_binding, &
+        result%mode%residual,result%mode%null_residual,result%metric_residual,result%normalization_residual, &
+        result%continuity_residual,result%surface_residual,result%mode%overlap,result%euler_residual, &
+        result%point_trials,result%point_residuals,result%point_shift,result%einstein_defect,result%surface_density_fraction
+      write(file_unit) result%r,result%mu,result%mode%coefficients,result%support,result%delta_U,result%h,result%Lhat, &
+        result%delta_ur,result%delta_utheta,result%delta_uphi
+    else
+      open(newunit=file_unit,file=trim(snapshot),status='old',access='stream',form='unformatted',action='read')
+      read(file_unit,iostat=file_status) nr,nang,ncoef
+      if (file_status/=0) error stop 'invalid stationary candidate snapshot header'
+      if (nr/=SDIV .or. nang/=MDIV-1 .or. ncoef/=(j_max+1)*(k_max+1)) error stop 'unexpected stationary candidate shape'
+      allocate(result%r(nr),result%mu(nang),result%mode%coefficients(ncoef),result%support(nr,nang), &
+        result%delta_U(nr,nang),result%h(nr,nang),result%Lhat(nr,nang),result%delta_ur(nr,nang), &
+        result%delta_utheta(nr,nang),result%delta_uphi(nr,nang))
+      read(file_unit) result%status,result%eos_name,result%m_mode,result%n_s,result%n_mu,result%j_max,result%k_max, &
+        result%hc,result%rep,result%Omega,result%model_mass,result%model_baryon_mass,result%kinetic_binding, &
+        result%mode%residual,result%mode%null_residual,result%metric_residual,result%normalization_residual, &
+        result%continuity_residual,result%surface_residual,result%mode%overlap,result%euler_residual, &
+        result%point_trials,result%point_residuals,result%point_shift,result%einstein_defect,result%surface_density_fraction
+      read(file_unit) result%r,result%mu,result%mode%coefficients,result%support,result%delta_U,result%h,result%Lhat, &
+        result%delta_ur,result%delta_utheta,result%delta_uphi
+    end if
+    close(file_unit)
+  end subroutine candidate_snapshot
+
 end program physical_f_mode_driver
