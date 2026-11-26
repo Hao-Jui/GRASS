@@ -122,7 +122,7 @@ contains
                          lambda1, lambda2, Fmax_h, F_equator_h, timing
     use rotation_law_mod, only: diff_rotation_const_j, rotation_law_const_j, &
                                 diff_rotation_uryu, rotation_law_uryu, &
-                                cache_uryu_ab, ctx_exp2re2rho
+                                cache_uryu_ab, ctx_exp2re2rho, law_omega_c, law_specific_momentum
     use brent_mod, only : find_omega_e, zbrent_rot
     real(wp), intent(in) :: r_e_new, gama_pole_h, rho_pole_h, gama_equator_h, rho_equator_h
     real(wp), intent(in) :: sphi_pole_h, sphi_equator_h, ww_equator_h
@@ -188,6 +188,7 @@ contains
       term_omega_diff = abs(Omega_e - ww_equator_h)
       term_in_Omega_h = term_omega_diff * exp(-2.0_wp * re2_val * rho_equator_h)
       Omega_c = Omega_e + term_in_Omega_h / (1.0_wp - term_in_Omega_h * term_omega_diff) / A_diff**2
+      law_omega_c = Omega_c
 
       Omg(1,:) = Omega_c
       Omg(1:2*SDIV/3,MDIV) = Omega_c
@@ -197,8 +198,7 @@ contains
                     rsm_loc => rho(s,m), wwsm_loc => ww(s,m), o => omg(s,m))
             ctx_exp2re2rho = exp(2.0_wp * re2_val * rsm_loc)
             call zbrent_rot(Omg(s-1,m) * GUESS_FACTOR, r_e_new, rsm_loc, wwsm_loc, sg, mum_loc, TOLERANCE_ROOT, o, rotation_law_const_j)
-            F_j(s,m) = (o - wwsm_loc) * sg**2 * (1.0_wp - mum_loc**2) &
-                  / (ctx_exp2re2rho * (1.0_wp - sg)**2 - (o - wwsm_loc)**2 * sg**2 * (1.0_wp - mum_loc**2))
+            F_j(s,m) = law_specific_momentum(o, wwsm_loc, ctx_exp2re2rho, sg, mum_loc)
           end associate
         end do
       end do
@@ -232,6 +232,7 @@ contains
         if ( F_equator_h < 0.0_wp ) stop "negative F_equator_h; L120 in uryu"
 
         Omega_c = Omega_e / lambda2
+        law_omega_c = Omega_c
         call cache_uryu_ab()
         mum = 0.0_wp
         if (s_peak_prev == 0) then
@@ -286,8 +287,7 @@ contains
             guess = Omg(s-1,m)
             ctx_exp2re2rho = exp(2.0_wp * re2_val * rsm_loc)
             call zbrent_rot(guess, r_e_new, rsm_loc, wwsm_loc, sg, mum_loc, root_tolerance, o, rotation_law_uryu)
-            F_j(s,m) = (o - wwsm_loc) * sg**2 * (1.0_wp - mum_loc**2) &
-                  / (ctx_exp2re2rho * (1.0_wp - sg)**2 - (o - wwsm_loc)**2 * sg**2 * (1.0_wp - mum_loc**2))
+            F_j(s,m) = law_specific_momentum(o, wwsm_loc, ctx_exp2re2rho, sg, mum_loc)
           end associate
         end do
       end do
@@ -301,8 +301,8 @@ contains
     use para_mod, only : wp, SDIV, MDIV, r_ratio, h_center, &
                          rho, gama, alpha, sphi, velocity_sq, enthalpy, pressure, energy, &
                          Omg, ww, Omega_c, omg, F_j, &
-                         s_gp, has_scalar, B_coup, A_diff, solver_type, enthalpy_min, s_e, timing
-    use rotation_law_mod, only: intF
+                         s_gp, has_scalar, B_coup, solver_type, enthalpy_min, s_e, timing
+    use rotation_law_mod, only: rotation_law_enthalpy, law_omega_c
     use eos_mod, only : pe_at_h
     real(wp), intent(in) :: r_e_new, gama_pole_h, rho_pole_h, sphi_pole_h
     real(wp), intent(in) :: sgp_term_2d_cache_arg(:,:), sin_theta_2d_cache_arg(:,:), sgp_2d_cache_arg(:,:)
@@ -332,6 +332,8 @@ contains
     end if
 
     re2 = r_e_new**2
+    ! The law term of the first integral reads Omega_c in the iteration's units.
+    law_omega_c = Omega_c
     keep_enthalpy = .false.
     if (present(frozen_enthalpy)) keep_enthalpy = frozen_enthalpy
 
@@ -353,12 +355,12 @@ contains
     s_active_max = count(s_gp <= s_e)
 
     if ( .not. keep_enthalpy .and. trim(solver_type) == "const_j" ) then
-      enthalpy = enthalpy + 0.5_wp * A_diff**2 * (Omg - Omega_c)**2
+      enthalpy = rotation_law_enthalpy(enthalpy, Omg, F_j)
     elseif ( .not. keep_enthalpy .and. trim(solver_type) == "uryu" ) then
       if (s_active_max < SDIV) F_j(s_active_max+1:SDIV,:) = 0.0_wp
       do m = 1, MDIV
         do s = 1, s_active_max
-          enthalpy(s,m) = enthalpy(s,m) - intF(omg(s,m), F_j(s,m))
+          enthalpy(s,m) = rotation_law_enthalpy(enthalpy(s,m), omg(s,m), F_j(s,m))
         end do
       end do
     endif

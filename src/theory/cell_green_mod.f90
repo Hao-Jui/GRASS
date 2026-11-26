@@ -2,7 +2,9 @@ module cell_green_mod
   use precision_mod, only: wp
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use para_mod, only: SDIV, MDIV, LMAX, s_gp, s_pwr, s_e, rho, gama, enthalpy, velocity_sq, &
-                      h_center, enthalpy_min, log_h, active_theory, THEORY_GR, B_coup, mphi_r
+                      h_center, enthalpy_min, log_h, active_theory, THEORY_GR, B_coup, mphi_r, omg, ww, mu, &
+                      solver_type, r_e
+  use rotation_law_mod, only: rotation_law_enthalpy, law_specific_momentum
   use toolkit_mod, only: lagrange_monomials, eos_product_rule, prepare_eos_product_rule, eos_cell_products, &
                          EOS_PRODUCT_NODES
   use spectral_hub_mod, only: gauss_legendre_refined, gauss_legendre
@@ -248,18 +250,26 @@ contains
     end do
   end subroutine cell_green_column
 
-  ! The unclamped first integral on ray (above the floor; uniform rotation, centre-anchored as the radius equation
-  ! makes it) and the last node of the fluid run from the centre. checked: it must equal the stored enthalpy where
-  ! that is not clamped (the state of an update of update_eos_and_velocity).
-  subroutine ray_first_integral(ray, checked, raw_h, last)
+  ! The unclamped first integral on ray (above the floor; centre-anchored as the radius equation makes it, with the
+  ! rotation law's term at the nodal angular velocity, F from it on every node, the dry ones included) and the last
+  ! node of the fluid run from the centre. law_scale takes omg and ww to the law's units (1 during the iteration, r_e
+  ! after it). checked: it must equal the stored enthalpy where that is not clamped (the state of an update of
+  ! update_eos_and_velocity).
+  subroutine ray_first_integral(ray, checked, law_scale, raw_h, last)
     integer, intent(in) :: ray
     logical, intent(in) :: checked
+    real(wp), intent(in) :: law_scale
     real(wp), intent(out) :: raw_h(:)
     integer, intent(out) :: last
+    real(wp) :: F(SDIV)
     integer :: k
 
     raw_h =(h_center-enthalpy_min)+0.5_wp*((gama(1,ray)+rho(1,ray))-(gama(:,ray)+rho(:,ray))) &
       -0.5_wp*log(max(1.e-30_wp,1._wp-velocity_sq(:,ray)))
+    F = 0._wp
+    if (trim(solver_type) == "uryu") F = law_specific_momentum(law_scale*omg(:,ray), law_scale*ww(:,ray), &
+      exp(2._wp*rho(:,ray)), s_gp, mu(ray))
+    raw_h = rotation_law_enthalpy(raw_h, law_scale*omg(:,ray), F)
     if (checked) then
       if (maxval(abs(max(raw_h,0._wp)-(enthalpy(:,ray)-enthalpy_min)), mask=s_gp <= s_e) > 64._wp*epsilon(1._wp)) &
         error stop 'cell Green rule: first integral disagrees with the enthalpy'
@@ -306,7 +316,7 @@ contains
     allocate(out_cell(3*SDIV), out_width(3*SDIV), out_x(np,2,3*SDIV), out_w(np,3,2,3*SDIV))
     results = 0._wp
     do ray = 1, MDIV
-      call ray_first_integral(ray, .false., raw_h, last)
+      call ray_first_integral(ray, .false., r_e, raw_h, last)
       call ray_matter_pieces(raw_h, last, cell_mass_rule, ray, n_out, out_cell, out_width, out_x, out_w, roots)
       cell = 0
       do k = 1, n_out

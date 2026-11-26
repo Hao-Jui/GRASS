@@ -1,10 +1,11 @@
-! Cell Green rule (green_rule = GREEN_CELL) on MPA1 at e_c = 0.8e15 g/cm^3, MDIV 41: self-convergence of a sphere and
-! an axis-0.80 star between SDIV 101 and 201, the Green evaluator at the nodes and between them, and the SACRA table on
-! an export grid other than the solver's. Argument export-refused: the native selector refuses such a grid.
+! Cell Green rule (green_rule = GREEN_CELL) on MPA1 at e_c = 0.8e15 g/cm^3, MDIV 41: self-convergence of a sphere, an
+! axis-0.80 star and axis-0.70 const_j and uryu stars between SDIV 101 and 201, the Green evaluator at the nodes and
+! between them, and the SACRA table on an export grid other than the solver's. Argument export-refused: the native
+! selector refuses such a grid.
 program test_green_rule
   use precision_mod, only: wp
   use para_mod, only: initialize_theory, active_theory, THEORY_GR, solver_type, eos_file, SDIV, MDIV, &
-    angular_collocation, COLLOCATION_LEG, green_rule, GREEN_CELL, GREEN_NODAL, e_center, p_center, h_center, C, &
+    A_diff, lambda1, lambda2, angular_collocation, COLLOCATION_LEG, green_rule, GREEN_CELL, GREEN_NODAL, e_center, p_center, h_center, C, &
     KSCALE, r_ratio, Omega_e, Omega_c, shooting, SHOOT_2D, FIX2, neutral_equilibrium_tol, mass, ang_mom, r_e, MSUN, &
     s_gp, mu, rho, gama, alpha, ww, sacra_sdiv, sacra_mdiv
   use eos_mod, only: loadEos, p_at_e, h_at_p
@@ -58,6 +59,8 @@ program test_green_rule
 
   call evaluator_checks()
   call export_check()
+  call law_rows('const_j')
+  call law_rows('uryu')
   call test_summary('green_rule')
 
 contains
@@ -68,10 +71,13 @@ contains
     state(:,:,1) = rho; state(:,:,2) = gama; state(:,:,3) = alpha; state(:,:,4) = ww
   end function fields
 
-  subroutine setup(n_s, rule)
+  subroutine setup(n_s, rule, law)
     integer, intent(in) :: n_s, rule
+    character(*), intent(in), optional :: law
     active_theory = THEORY_GR
     solver_type = 'uniform'
+    if (present(law)) solver_type = law
+    A_diff = 0.5_wp; lambda1 = 1.5_wp; lambda2 = 0.3_wp
     eos_file = 'MPA1'
     SDIV = n_s
     MDIV = 41
@@ -87,6 +93,27 @@ contains
     green_rule = rule
     sacra_sdiv = 0; sacra_mdiv = 0
   end subroutine setup
+
+  ! A differential law at axis 0.70 (test_gr_constj and test_gr_uryu parameters): the 101 globals against the 201 ones,
+  ! closer under the rule than under the native rule or within the 1e-5 root tolerance of the nodal law solves
+  ! (update_angular_velocity), which bounds both.
+  subroutine law_rows(law)
+    character(*), intent(in) :: law
+    real(wp) :: fine_globals(3), gap(3,2)
+    integer :: rule, k
+    integer, parameter :: rules(2) = [GREEN_NODAL, GREEN_CELL]
+
+    do k = 1, 2
+      rule = rules(k)
+      call setup(201, rule, law); call solve(0.7_wp)
+      fine_globals = [mass, r_e, ang_mom]
+      call setup(101, rule, law); call solve(0.7_wp)
+      gap(:,k) = abs([mass, r_e, ang_mom]/fine_globals-1._wp)
+    end do
+    write(*,'(a,a,6es10.2)') '  ', law//' |101/201-1| M R_e J: rule, native', gap(:,2), gap(:,1)
+    call assert_true(law//' M, R_e and J 101 vs 201, rule below native or the root tolerance', &
+      all(gap(:,2) < max(gap(:,1), 1.e-5_wp)))
+  end subroutine law_rows
 
   ! From the spherical guess to axis ratio, iterated to 1e-12.
   subroutine solve(ratio)

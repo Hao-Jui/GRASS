@@ -220,14 +220,18 @@ contains
     status = NEUTRAL_OK
   end subroutine fitted_panel_rule
 
-  real(wp) function uniform_background_enthalpy(r, mu, potential, velocity_squared) result(h)
+  ! angular_velocity: the fluid's at the point (default Omega_e, uniform rotation).
+  real(wp) function uniform_background_enthalpy(r, mu, potential, velocity_squared, angular_velocity) result(h)
     use para_mod, only: h_center, gama, rho, Omega_e
     use spin_updates_mod, only: barotropic_enthalpy
     real(wp), intent(in) :: r, mu, potential(4)
     real(wp), intent(out), optional :: velocity_squared
-    real(wp) :: velocity_sq
+    real(wp), intent(in), optional :: angular_velocity
+    real(wp) :: velocity_sq, omega
 
-    velocity_sq = (Omega_e-potential(4))**2*r*r*(1._wp-mu*mu)*exp(-2._wp*potential(2))
+    omega = Omega_e
+    if (present(angular_velocity)) omega = angular_velocity
+    velocity_sq = (omega-potential(4))**2*r*r*(1._wp-mu*mu)*exp(-2._wp*potential(2))
     if (present(velocity_squared)) velocity_squared = velocity_sq
     h = barotropic_enthalpy(h_center, gama(1,1)+rho(1,1)-potential(1)-potential(2), velocity_sq)
   end function uniform_background_enthalpy

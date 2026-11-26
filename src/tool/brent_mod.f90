@@ -208,10 +208,11 @@ contains
 
 end subroutine find_omega_e
 
-subroutine zbrent_rot(x_guess, re, rho_p, ww_p, sgp, mugp, tol, return_value, f)
+subroutine zbrent_rot(x_guess, re, rho_p, ww_p, sgp, mugp, tol, return_value, f, found)
   implicit none
   real(wp), intent(in)  :: x_guess, re, rho_p, ww_p, sgp, mugp, tol
   real(wp), intent(out) :: return_value
+  logical, intent(out), optional :: found
   interface
     subroutine f(x, fx, re, rho_p, ww_p, sgp, mugp)
       import :: wp
@@ -221,7 +222,7 @@ subroutine zbrent_rot(x_guess, re, rho_p, ww_p, sgp, mugp, tol, return_value, f)
   end interface
 
   call brent_core(x_guess, 1.1_wp, 1.1_wp, tol, return_value, wrapped, &
-                  small_guess=1.0e-4_wp, logfile="./Cont/rotation_law.dat")
+                  small_guess=1.0e-4_wp, logfile="./Cont/rotation_law.dat", found=found)
 
 contains
   subroutine wrapped(x, fx)

@@ -85,10 +85,10 @@ contains
             energy(1,1)/(C*C*KSCALE), r_ratio, Omega_e* (C/sqrt(KAPPA)), Omega_c* (C/sqrt(KAPPA))
 
     if (green_rule == GREEN_CELL) then
-      ! The table's last node is SMAX up to rounding; it is evaluated at the solver's. omg: uniform rotation holds
-      ! Omega_e at every node (0 on a sphere, update_angular_velocity); sphi: the rule is GR only.
+      ! The table's last node is SMAX up to rounding; it is evaluated at the solver's. omg: the law's angular velocity
+      ! at the point (Omega_e under uniform rotation, as the nodes hold); sphi: the rule is GR only.
       allocate(s_x(n_s), mu_x(n_mu), w_x(n_mu), s_point(n_s*n_mu), mu_point(n_s*n_mu), fields(n_s*n_mu,4), &
-        matter(n_s*n_mu,5))
+        matter(n_s*n_mu,6))
       call grid_nodes(n_s, n_mu, s_x, mu_x, w_x)
       k = 0
       do s = 1, n_s
@@ -105,7 +105,7 @@ contains
           k = k+1
           write(unit, fmt=data_fmt) s_x(s), mu_x(m), fields(k,3), fields(k,2), fields(k,1), &
             fields(k,4) * (C/sqrt(KAPPA)), matter(k,2)/KSCALE, matter(k,3)/(C*C*KSCALE), &
-            matter(k,1), matter(k,4), matter(k,5), omg(1,1) * (C/sqrt(KAPPA)), 0.0_wp
+            matter(k,1), matter(k,4), matter(k,5), matter(k,6) * (C/sqrt(KAPPA)), 0.0_wp
         end do
       end do
       close(unit)

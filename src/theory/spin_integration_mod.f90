@@ -454,8 +454,6 @@ contains
 
     if (active_theory /= THEORY_GR .or. B_coup /= 0._wp .or. mphi_r /= 0._wp) &
       error stop 'cell Green rule: GR without scalar field only'
-    if (.not. is_spherical() .and. trim(solver_type) /= 'uniform') &
-      error stop 'cell Green rule: uniform rotation only'
     cell_green_calls = cell_green_calls+1
     call prepare_cell_rule()
     if (any(cell_matter_table /= [real(size(log_h),wp), log_h(1), log_h(size(log_h))])) then
@@ -483,7 +481,7 @@ contains
     allocate(roots(MDIV), prefix_all(SDIV,0:LMAX,routes), suffix_all(SDIV,0:LMAX,routes), weight_all(MDIV,0:LMAX,routes))
     prefix_all = 0._wp; suffix_all = 0._wp; weight_all = 0._wp
     do ray = 1, MDIV
-      call ray_first_integral(ray, .true., raw_h, last)
+      call ray_first_integral(ray, .true., 1._wp, raw_h, last)
       raw_all(:,ray) = raw_h
       last_ray(ray) = last
     end do

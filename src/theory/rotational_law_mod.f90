@@ -6,6 +6,8 @@ module rotation_law_mod
   real(wp), save :: ctx_rho_pole_h, ctx_gama_pole_h
   real(wp), save :: cached_aa = 0._wp, cached_bb = 0._wp
   real(wp), save :: ctx_exp2re2rho = 1._wp
+  ! Omega_c in the units of the law (times r_e during the iteration), set by the caller like ctx_exp2re2rho.
+  real(wp), save :: law_omega_c = 0._wp
   private :: AA_h, BB_h
 contains
 
@@ -26,13 +28,13 @@ contains
   end subroutine diff_rotation_const_j
 
   subroutine rotation_law_const_j(x, fx, re, rho_p, ww_p, sgp, mugp)
-    use para_mod, only: wp, A_diff, Omega_c
+    use para_mod, only: wp, A_diff
     real(wp), intent(in) :: x, re, rho_p, ww_p, sgp, mugp
     real(wp), intent(out):: fx
     real(wp) :: sin2m, inv_e2
     sin2m = 1._wp - mugp * mugp
     inv_e2 = 1._wp / ctx_exp2re2rho
-    fx = (Omega_c - x) * ( (1._wp-sgp)**2 - ( sgp*(x-ww_p) )**2 * inv_e2 * sin2m ) &
+    fx = (law_omega_c - x) * ( (1._wp-sgp)**2 - ( sgp*(x-ww_p) )**2 * inv_e2 * sin2m ) &
         - ( (x-ww_p) * sgp * sgp * sin2m * inv_e2 ) / A_diff**2
   end subroutine rotation_law_const_j
 
@@ -59,31 +61,49 @@ contains
   end subroutine diff_rotation_uryu
 
   subroutine rotation_law_uryu(x, fx, re, rho_p, ww_p, sgp, mugp)
-    use para_mod, only: wp, uryu_p, uryu_q, Omega_c
+    use para_mod, only: wp, uryu_p, uryu_q
     implicit none
     real(wp), intent(in) :: x, re, rho_p, ww_p, sgp, mugp
     real(wp), intent(out):: fx
-    real(wp) :: Fj, sin2m
+    real(wp) :: Fj
 
-    sin2m = 1._wp - mugp**2
-    Fj = (x-ww_p) * sgp**2 * sin2m / ( ctx_exp2re2rho * (1._wp-sgp)**2 - (x-ww_p)**2 * sgp**2 * sin2m )
-    fx = x / Omega_c * ( 1._wp + (Fj / cached_aa)**(uryu_p+uryu_q) ) - ( 1._wp + (Fj / cached_bb)**uryu_p )
+    Fj = law_specific_momentum(x, ww_p, ctx_exp2re2rho, sgp, mugp)
+    fx = x / law_omega_c * ( 1._wp + (Fj / cached_aa)**(uryu_p+uryu_q) ) - ( 1._wp + (Fj / cached_bb)**uryu_p )
   end subroutine rotation_law_uryu
 
   elemental real(wp) function intF(x, F_at_x)
-    use para_mod, only: wp, Omega_c
+    use para_mod, only: wp
     implicit none
     real(wp), intent(in) :: x, F_at_x
 
     if ( abs(x) < epsilon(x) .and. abs(F_at_x) < epsilon(F_at_x) ) then
       intF = 0._wp
     else
-      intF = F_at_x * x - cached_aa * omega_c / 4._wp * &
+      intF = F_at_x * x - cached_aa * law_omega_c / 4._wp * &
           (2._wp * cached_aa / cached_bb * atan(F_at_x**2/cached_aa**2) &
           - sqrt(2._wp) * ( atan(1._wp-F_at_x*sqrt(2._wp)/cached_aa) - atan(1._wp+F_at_x*sqrt(2._wp)/cached_aa) ) &
           + sqrt(2._wp) * ATANH(cached_aa*F_at_x*sqrt(2._wp)/(F_at_x**2 + cached_aa**2)) )
     endif
   end function intF
+
+  ! The law's F = u^t u_phi of angular velocity omega at (s, mu), with e2rho = exp(2 rho) and the frame drag ww (law
+  ! units).
+  elemental real(wp) function law_specific_momentum(omega, ww, e2rho, s, mu) result(F)
+    real(wp), intent(in) :: omega, ww, e2rho, s, mu
+    F = (omega - ww) * s**2 * (1.0_wp - mu**2) / (e2rho * (1.0_wp - s)**2 - (omega - ww)**2 * s**2 * (1.0_wp - mu**2))
+  end function law_specific_momentum
+
+  ! h plus the first-integral term of the rotation law at angular velocity omega and F: -intF for uryu, A_diff**2
+  ! (omega - Omega_c)**2 / 2 otherwise (zero under uniform rotation, where omega = Omega_c).
+  elemental real(wp) function rotation_law_enthalpy(h, omega, F) result(h_law)
+    use para_mod, only: A_diff, solver_type
+    real(wp), intent(in) :: h, omega, F
+    if (trim(solver_type) == "uryu") then
+      h_law = h - intF(omega, F)
+    else
+      h_law = h + 0.5_wp * A_diff**2 * (omega - law_omega_c)**2
+    end if
+  end function rotation_law_enthalpy
 
   pure elemental real(wp) function AA_h(F_e, F_m)
     use para_mod, only: wp, lambda1, lambda2, uryu_p, uryu_q
@@ -144,6 +164,7 @@ contains
     endif
 
     Omega_c = Omega_e / lambda2
+    law_omega_c = Omega_c
     call cache_uryu_ab()
     omg_mu_0(1) = Omega_c
     mum = 0._wp
