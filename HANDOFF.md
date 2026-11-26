@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-26: the +30e-9 left after the consistent lapse term attributed (dev pick of 51a785b)
+
+- `records/qnm/im_remainder.md/.tsv`, evidence 36 files; three identities `wolfram/im_remainder/*.wl` run dispatcher-side, all gaps 0. Patched scratch state (strong lapse), sphere, exact TOV, (8,3), 801 x 8; work x 1e9 code. Pole +30.2842 reproduced; work-form prediction +30.2740 (0.034 %), closure to the pencil 4.6e-17.
+- Budget: polar-areal lapse product +16.58 (of which +16.23 from independent interpolation of background values and derivative jets, +16.26 within 8 h of the surface: the SAME inconsistency class as the lapse term); tr constraint with induced compression +15.93 (-2.71 within 8 h of the surface, +18.64 in the rest of the interior: NOT a surface effect, cause not localised further); rr -5.58; areal gauge test +3.31; weak-imposition remainder +0.11; weak background jets +0.087; EOS pressure -0.12, energy -0.045; hydrostatic, fluid centre and surface 0.
+- Other background derivatives in the weak terms (gamma_r, rho_r, alpha_r, u^t_r, angular): each <= 0.04. dn/dlog h (imposed n/c_s^2 against the EOS composition derivative, `axisymmetric_fluid_rows_mod.f90:180`): +0.063.
+- Cell-rule background, same state (+43.358): tr +22.55, areal lapse product +16.58, gauge test +5.68.
+- No confirming intervention run (the largest term is defined through a diagnostic gauge transformation; a consistent form needs a test space and boundary action shared by fluid and metric: design work). Not checked: outer closure's own effect. Worktree `GRASS.wt/im_remainder` pruned.
+
 ## 2026-11-26: mechanism of the spurious Im at 801 perturbation nodes identified; consistent lapse term removes 70 % at fixed grid (dev pick of 6cab49c; NOT landed)
 
 - `records/qnm/im_mechanism.md/.tsv/.patch`, evidence md5 in `im_mechanism_evidence.md5`; seven identities `wolfram/im_mechanism/*.wl` run dispatcher-side under the watchdog, all gaps 0. Sphere, MPA1_SR, exact mapped TOV, displacement, 801 x 8; Im x 1e9 code.
