@@ -9,8 +9,7 @@ module displacement_qnm_mod
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_LINEAR_FAILURE
   use lapack_interfaces_mod, only: zgemm
-  use toolkit_mod, only: radial_interp_stencil, prepare_radial_stencil, complex_radial_value, &
-    interp_stencil, n_order, max_or_nan
+  use toolkit_mod, only: interp_stencil, n_order, max_or_nan
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
     angular_derivative_matrices, solve_block_system, block_row, block_sample_factor, &
@@ -22,7 +21,7 @@ module displacement_qnm_mod
     background_of
   use qnm_metric_rows_mod, only: PAIR_FIRST, PAIR_SECOND
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
-    helicity_components, outgoing_factor, outgoing_phase_argument, qnm_unknown_index, qnm_radial_blocks, &
+    helicity_components, outgoing_factor, outgoing_phase, outgoing_phase_argument, qnm_unknown_index, qnm_radial_blocks, &
     assemble_qnm_field_band, quadratic_block_value, classify_qnm_root, vacuum_node_terms, helicity_field_jets, &
     subtract_metric_derivative
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, sampled_qnm_roots, &
@@ -83,8 +82,8 @@ module displacement_qnm_mod
   type displacement_projection
     integer :: last_column
     integer, allocatable :: first(:,:)
-    real(wp), allocatable :: weights(:,:,:)
-    complex(wp), allocatable :: rhs0(:,:), rhs1(:,:), d0(:,:), c0(:,:,:,:), c1(:,:,:,:)
+    real(wp), allocatable :: weights(:,:,:), weights_r(:,:,:), lapse_test(:,:,:,:)
+    complex(wp), allocatable :: rhs0(:,:), rhs1(:,:), d0(:,:), c0(:,:,:,:), c1(:,:,:,:), lapse_q(:,:,:,:)
   end type displacement_projection
 
   type displacement_qnm_trial
@@ -510,31 +509,24 @@ contains
   end subroutine displacement_surface_stress
 
   ! Surface rows of the sources (surface_moment_rows): per product point the density stress (kind 1) and the
-  ! stress without the density response over e+p (kind 2) at lambda, carrier chi at phase_lambda or 1 (unphased).
-  subroutine displacement_surface_sources(setup, lambda, rhs, status, phase_lambda)
+  ! stress without the density response over e+p (kind 2) at lambda, unphased (carrier 1).
+  subroutine displacement_surface_sources(setup, lambda, rhs, status)
     type(displacement_qnm_setup), intent(in) :: setup
     complex(wp), intent(in) :: lambda
     complex(wp), intent(inout) :: rhs(:,:)
     integer, intent(out) :: status
-    complex(wp), intent(in), optional :: phase_lambda
     type(stationary_point) :: point
     complex(wp), allocatable :: sources(:,:,:,:), rows(:,:,:,:), no_matter(:,:,:,:,:), no_nodal(:,:,:,:,:), &
       delta(:,:,:,:), zeroth(:,:,:,:,:), first_moment(:,:,:,:,:), point_factor(:)
     real(wp), allocatable :: point_phase(:)
     complex(wp) :: stress(4,4), factor(setup%grid%n_s)
     real(wp) :: phase(setup%grid%n_s), eight_pi
-    integer :: n_s, n_mu, nt, i, j, p, k, row, lo, hi, first, last
+    integer :: n_mu, nt, i, j, p, k, row, lo, hi, first, last
 
     eight_pi = 8._wp*acos(-1._wp)
-    n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt
+    n_mu = setup%grid%n_mu; nt = setup%nt
     status = NEUTRAL_OK
     factor = 1._wp; phase = 0._wp
-    if (present(phase_lambda)) then
-      do i = 1, n_s
-        factor(i) = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, phase_lambda)
-        phase(i) = outgoing_phase_argument(setup%grid%s(i), setup%grid%r_e, setup%mass)
-      end do
-    end if
     do j = 1, n_mu
       lo = setup%surface_first(j); hi = setup%surface_last(j)
       if (hi < lo) cycle
@@ -544,10 +536,6 @@ contains
       point_factor = 1._wp; point_phase = 0._wp
       do p = first, last
         call displacement_surface_point(setup, p, point)
-        if (present(phase_lambda)) then
-          point_factor(p) = outgoing_factor(setup%point_x(p), setup%grid%r_e, setup%mass, phase_lambda)
-          point_phase(p) = outgoing_phase_argument(setup%point_x(p), setup%grid%r_e, setup%mass)
-        end if
         do k = 1, nt
           call displacement_surface_stress(setup, p, point, setup%point_xi(:,k,p), status, lambda=lambda, regular=stress)
           if (status /= NEUTRAL_OK) return
@@ -623,17 +611,15 @@ contains
     end do
   end subroutine displacement_surface_matter
 
-  ! The unphased grid source is affine in lambda. Omitting phase_lambda gives the unphased source
-  ! for trial preparation; the pointwise evaluation divides the stress before taking its components.
+  ! The unphased grid source, affine in lambda (apply_displacement_grid_phase divides by the carrier).
   ! Nodal stress in the fluid, then the surface rows on the support.
-  subroutine displacement_grid_rhs(setup, lambda, rhs, status, phase_lambda)
+  subroutine displacement_grid_rhs(setup, lambda, rhs, status)
     type(displacement_qnm_setup), intent(in) :: setup
     complex(wp), intent(in) :: lambda
     complex(wp), intent(out) :: rhs(:,:)
     integer, intent(out) :: status
-    complex(wp), intent(in), optional :: phase_lambda
     type(stationary_point) :: point
-    complex(wp) :: chi, stress(4,4), components(10)
+    complex(wp) :: stress(4,4), components(10)
     real(wp) :: eight_pi
     integer :: i, j, k, trial, index
 
@@ -648,12 +634,10 @@ contains
           status = NEUTRAL_BAD_INPUT
           return
         end if
-        chi = 1._wp
-        if (present(phase_lambda)) chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, phase_lambda)
         do trial = 1, setup%nt
           call displacement_grid_stress(setup, i, j, point, lambda, setup%xi(:,i,j,trial), stress, status)
           if (status /= NEUTRAL_OK) return
-          call helicity_components(setup%grid%r(i), setup%grid%mu(j), eight_pi*stress/chi, components)
+          call helicity_components(setup%grid%r(i), setup%grid%mu(j), eight_pi*stress, components)
           do k = 1, 10
             index = qnm_unknown_index(setup%grid%n_mu, setup%powers, k, i, j)
             rhs(index,trial) = components(k)
@@ -661,7 +645,7 @@ contains
         end do
       end do
     end do
-    call displacement_surface_sources(setup, lambda, rhs, status, phase_lambda)
+    call displacement_surface_sources(setup, lambda, rhs, status)
   end subroutine displacement_grid_rhs
 
   subroutine displacement_quadrature_point(setup, i, j, point, radius)
@@ -704,7 +688,8 @@ contains
     type(stationary_point) :: point
     complex(wp), parameter :: zero = (0._wp, 0._wp), one = (1._wp, 0._wp), zero_h(4,4) = zero
     real(wp), parameter :: zero_xi(4) = 0._wp
-    real(wp) :: radius, b_test(setup%nt), dj_test(setup%nt)
+    real(wp) :: radius, b_test(setup%nt), dj_test(setup%nt), log_beta_r, e_weight, log_phase_r
+    complex(wp) :: phase_jet(6,6), lapse(10), lapse_r(10)
     complex(wp) :: frame(6,4,4,10), column(setup%nt)
     integer :: i, j, k, n, nt, n_s, n_mu, n_q, first, last
 
@@ -713,6 +698,8 @@ contains
     allocate(projection%rhs0(n,nt), projection%rhs1(n,nt), projection%d0(nt,nt))
     allocate(projection%c0(nt,10,n_q,n_mu), projection%c1(nt,10,n_q,n_mu))
     allocate(projection%weights(2*n_order+3,n_q,n_mu), projection%first(n_q,n_mu))
+    allocate(projection%weights_r(2*n_order+3,n_q,n_mu), projection%lapse_test(nt,2,n_q,n_mu), &
+      projection%lapse_q(10,3,n_q,n_mu))
     call displacement_grid_rhs(setup, zero, projection%rhs0, status)
     if (status /= NEUTRAL_OK) return
     call displacement_grid_rhs(setup, one, projection%rhs1, status)
@@ -722,17 +709,37 @@ contains
     last = 1
     do j = 1, n_mu
       do i = 1, n_q
-        call interp_stencil(setup%grid%s, setup%x(i,j), first, projection%weights(:,i,j))
+        call interp_stencil(setup%grid%s, setup%x(i,j), first, projection%weights(:,i,j), projection%weights_r(:,i,j))
+        projection%weights_r(:,i,j) = projection%weights_r(:,i,j)*(1._wp-setup%x(i,j))**2/setup%grid%r_e
         projection%first(i,j) = first
         do k = 1, size(projection%weights,1)
-          if (projection%weights(k,i,j) /= 0._wp) last = max(last, first+k-1)
+          if (projection%weights(k,i,j) /= 0._wp .or. projection%weights_r(k,i,j) /= 0._wp) &
+            last = max(last, first+k-1)
         end do
         call displacement_quadrature_point(setup, i, j, point, radius)
         call helicity_frame_jets(radius, setup%grid%mu(j), frame)
         associate(maps => setup%quad_maps(i,j))
           b_test = -matmul(maps%displacement(1,:), setup%quad_xi(:,i,j,:))/maps%n
           dj_test = -matmul(maps%displacement(2,:), setup%quad_xi(:,i,j,:))
+          ! For the helical lapse f = -h_uu/2, use E psi^r d_r f in place of b_r E f.
+          ! The analytic derivative and the weak return use the same radial interpolant.
+          log_beta_r = maps%ell(1)*(1._wp+1._wp/maps%cs2)
+          do k = 1, 4
+            log_beta_r = log_beta_r+point%connection(k,k,2)
+          end do
+          e_weight = setup%weight(i,j)*maps%h/maps%ut
+          projection%lapse_test(:,1,i,j) = e_weight*setup%quad_xi(1,i,j,:)
+          projection%lapse_test(:,2,i,j) = e_weight*(setup%quad_xi(3,i,j,:)+log_beta_r*setup%quad_xi(1,i,j,:))
         end associate
+        call outgoing_phase(setup%x(i,j), setup%grid%r_e, setup%mass, zero, phase_jet, log_phase_r)
+        do k = 1, 10
+          lapse(k) = -0.5_wp*sum(point%u*matmul(frame(1,:,:,k),point%u))
+          lapse_r(k) = -0.5_wp*sum(point%u*matmul(frame(2,:,:,k),point%u)) &
+            +(2._wp*point%grad_log_ut(2)+phase_jet(2,1))*lapse(k)
+        end do
+        projection%lapse_q(:,1,i,j) = lapse
+        projection%lapse_q(:,2,i,j) = lapse_r
+        projection%lapse_q(:,3,i,j) = log_phase_r*lapse
         do k = 1, nt
           call displacement_projection_column(setup, i, j, point, zero, setup%quad_xi(:,i,j,k), zero_h, &
             b_test, dj_test, column, status)
@@ -753,23 +760,27 @@ contains
     projection%last_column = qnm_unknown_index(n_mu, setup%powers, 10, last, n_mu)
   end subroutine prepare_displacement_projection
 
-  subroutine apply_displacement_grid_phase(setup, projection, lambda, rhs, derivative_order)
+  ! The carrier chi is taken at phase_lambda (default lambda; -lambda for the incoming control).
+  subroutine apply_displacement_grid_phase(setup, projection, lambda, rhs, derivative_order, phase_lambda)
     type(displacement_qnm_setup), intent(in) :: setup
     type(displacement_projection), intent(in) :: projection
     complex(wp), intent(in) :: lambda
     complex(wp), intent(out) :: rhs(:,:)
     integer, intent(in), optional :: derivative_order
-    complex(wp) :: chi
+    complex(wp), intent(in), optional :: phase_lambda
+    complex(wp) :: chi, carrier_lambda
     real(wp) :: phase
     integer :: i, j, first, last, n_mu, order
 
     order = 0
     if (present(derivative_order)) order = derivative_order
+    carrier_lambda = lambda
+    if (present(phase_lambda)) carrier_lambda = phase_lambda
     n_mu = setup%grid%n_mu
     rhs = 0._wp
     do i = 2, setup%grid%n_s-1
       if (.not. any(setup%fluid(i,:) .or. setup%support(i,:))) cycle
-      chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, lambda)
+      chi = outgoing_factor(setup%grid%s(i), setup%grid%r_e, setup%mass, carrier_lambda)
       if (order > 0) phase = outgoing_phase_argument(setup%grid%s(i), setup%grid%r_e, setup%mass)
       do j = 1, n_mu
         if (.not. (setup%fluid(i,j) .or. setup%support(i,j))) cycle
@@ -786,32 +797,64 @@ contains
     end do
   end subroutine apply_displacement_grid_phase
 
-  subroutine displacement_projection_matrix(setup, projection, lambda, matrix)
+  ! The carrier chi and its radial slope are taken at phase_lambda (default lambda), as in apply_displacement_grid_phase.
+  subroutine displacement_projection_matrix(setup, projection, lambda, matrix, lapse_data, lapse_order, phase_lambda)
     type(displacement_qnm_setup), intent(in) :: setup
-    type(displacement_projection), intent(in) :: projection
+    type(displacement_projection), target, intent(in) :: projection
     complex(wp), intent(in) :: lambda
     complex(wp), intent(out) :: matrix(:,:)
-    complex(wp) :: chi, column(setup%nt,10), scale
+    type(displacement_projection), intent(in), optional, target :: lapse_data
+    integer, intent(in), optional :: lapse_order
+    complex(wp), intent(in), optional :: phase_lambda
+    complex(wp) :: chi, column(setup%nt,10), scale, local_column(setup%nt,10), carrier_lambda
+    complex(wp) :: derivative_column(setup%nt,10), lapse_value(10), lapse_slope(10), lambda_slope(10)
+    type(displacement_projection), pointer :: lapse
+    real(wp) :: phase
+    integer :: order
     integer :: i, j, k, offset, node, index, n_mu
 
     n_mu = setup%grid%n_mu
+    order = 0
+    if (present(lapse_order)) order = lapse_order
+    carrier_lambda = lambda
+    if (present(phase_lambda)) carrier_lambda = phase_lambda
+    lapse => projection
+    if (present(lapse_data)) lapse => lapse_data
     matrix = 0._wp
     do j = 1, n_mu
       do i = 1, size(projection%first,1)
-        chi = outgoing_factor(setup%x(i,j), setup%grid%r_e, setup%mass, lambda)
+        chi = outgoing_factor(setup%x(i,j), setup%grid%r_e, setup%mass, carrier_lambda)
         column = projection%c0(:,:,i,j)+lambda*projection%c1(:,:,i,j)
+        phase = outgoing_phase_argument(setup%x(i,j), setup%grid%r_e, setup%mass)
+        lapse_value = lapse%lapse_q(:,1,i,j)
+        lambda_slope = lapse%lapse_q(:,3,i,j)
+        lapse_slope = lapse%lapse_q(:,2,i,j)+carrier_lambda*lambda_slope
+        select case (order)
+        case (1)
+          lapse_slope = lambda_slope-phase*lapse_slope
+          lapse_value = -phase*lapse_value
+        case (2)
+          lapse_slope = phase*(phase*lapse_slope-2._wp*lambda_slope)
+          lapse_value = phase**2*lapse_value
+        end select
+        do k = 1, 10
+          column(:,k) = column(:,k)+(lapse_value(k)*lapse%lapse_test(:,2,i,j) &
+            +lapse_slope(k)*lapse%lapse_test(:,1,i,j))
+          derivative_column(:,k) = lapse_value(k)*lapse%lapse_test(:,1,i,j)
+        end do
         do offset = 1, size(projection%weights,1)
-          if (projection%weights(offset,i,j) == 0._wp) cycle
+          if (projection%weights(offset,i,j) == 0._wp .and. lapse%weights_r(offset,i,j) == 0._wp) cycle
           scale = projection%weights(offset,i,j)*chi
+          local_column = scale*column+chi*lapse%weights_r(offset,i,j)*derivative_column
           node = projection%first(i,j)+offset-1
           if (node == 1) then
             do k = 1, 10
               index = qnm_unknown_index(n_mu, setup%powers, k, node, j)
-              if (index > 0) matrix(:,index) = matrix(:,index)+scale*column(:,k)
+              if (index > 0) matrix(:,index) = matrix(:,index)+local_column(:,k)
             end do
           else
             index = qnm_unknown_index(n_mu, setup%powers, 1, node, j)
-            matrix(:,index:index+9) = matrix(:,index:index+9)+scale*column
+            matrix(:,index:index+9) = matrix(:,index:index+9)+local_column
           end if
         end do
       end do
@@ -850,21 +893,21 @@ contains
       end do
       if (order == 1) then
         allocate(first(setup%nt,projection%last_column))
-        call displacement_projection_matrix(setup, local_jet, lambda, first)
+        call displacement_projection_matrix(setup, local_jet, lambda, first, projection, order)
       else
         allocate(second(setup%nt,projection%last_column))
-        call displacement_projection_matrix(setup, local_jet, lambda, second)
+        call displacement_projection_matrix(setup, local_jet, lambda, second, projection, order)
       end if
     end do
   end subroutine displacement_projection_derivatives
 
   ! mu(omega) is the smallest-modulus eigenvalue of (S(omega), T) at lambda = i omega.
   ! Route                                 Evaluation
-  ! Outgoing metric with projection       affine weak projection, optional pencil jets on the coefficient form
+  ! Metric (outgoing or incoming phase)   affine weak projection (the given cache or a local one), optional pencil
+  !                                       jets on the outgoing coefficient form
   ! Cowling pencil_only with projection   cached stiffness and Gram terms, with optional jets
-  ! Direct reference or Cowling QZ        direct weak projection, with phased metric sources when present
-  ! Incoming phase control                direct metric evaluation with the phase reversed
-  ! For the outgoing affine route, evaluate node blocks N and metric sources B/chi.
+  ! Cowling QZ                            direct weak projection
+  ! With the metric, evaluate node blocks N and metric sources B/chi, chi at the outgoing or reversed phase.
   ! Assemble and scale A = J N and factor once. Solve for U and, on the coefficient form, U' and U'' as requested.
   ! Project S = D + chi C U, with chi included in the projection matrix, and apply the product rule for its jets.
   ! Refuses lambda = 0 and non-finite omega before assembly. Diagnostics of the selected eigenvector: baryon
@@ -901,14 +944,13 @@ contains
     complex(wp), allocatable :: u_jets(:,:,:,:,:), du_jets(:,:,:,:,:), field(:,:,:,:)
     real(wp), allocatable :: matrix(:,:), row_scale(:)
     type(displacement_projection), target :: local_projection
-    type(radial_interp_stencil) :: stencil
     type(displacement_projection), pointer :: projection_cache
     type(block_row), pointer :: vacuum_terms(:,:)
     type(block_row), allocatable :: rows(:), vacuum(:)
     type(block_sample_factor) :: factor
     integer, allocatable, target :: local_first(:)
     integer, pointer :: block_first(:)
-    complex(wp) :: lambda, phase_lambda, frame(6,4,4,10), h(4,4), chi
+    complex(wp) :: lambda, phase_lambda, frame(6,4,4,10), h(4,4)
     complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), one = (1._wp, 0._wp), two = (2._wp, 0._wp)
     complex(wp) :: u_point(10)
     complex(wp) :: projection_column(setup%nt)
@@ -916,7 +958,7 @@ contains
     real(wp) :: reduced_numerator, pencil_norm, coefficient_norm
     real(wp) :: b_test(setup%nt), dj_test(setup%nt)
     integer :: n_s, n_mu, n_q, nt, n, i, j, k, jj, index, band, n_factorizations, last_column
-    logical :: drop_metric, coefficient_path, affine, with_derivative, with_second, only_pencil, cached_cowling
+    logical :: drop_metric, coefficient_path, with_derivative, with_second, only_pencil, cached_cowling
     logical :: mixed_nodes(setup%grid%n_s,setup%grid%n_mu)
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
@@ -958,16 +1000,15 @@ contains
     if (present(projection)) then
       if (allocated(projection%first)) projection_cache => projection
     end if
-    if (with_derivative .and. .not. drop_metric) then
+    if (.not. drop_metric) then
       status = NEUTRAL_BAD_INPUT
-      if (.not. coefficient_path) return
+      if (with_derivative .and. .not. coefficient_path) return
       if (.not. associated(projection_cache)) then
         call prepare_displacement_projection(setup, local_projection, status)
         if (status /= NEUTRAL_OK) return
         projection_cache => local_projection
       end if
     end if
-    affine = associated(projection_cache) .and. .not. drop_metric .and. phase_lambda == lambda
     cached_cowling = associated(projection_cache) .and. drop_metric .and. only_pencil
     n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt; n_q = size(setup%x,1)-1
     n = qnm_unknown_index(n_mu, setup%powers, 10, n_s, n_mu)
@@ -992,12 +1033,7 @@ contains
         call displacement_surface_matter(setup, lambda, setup%kernel_matter, ubound(surface,6), surface)
       end if
       allocate(rhs(n,nt))
-      if (affine) then
-        call apply_displacement_grid_phase(setup, projection_cache, lambda, rhs)
-      else
-        call displacement_grid_rhs(setup, lambda, rhs, status, phase_lambda)
-        if (status /= NEUTRAL_OK) return
-      end if
+      call apply_displacement_grid_phase(setup, projection_cache, lambda, rhs, phase_lambda=phase_lambda)
       if (present(shared_operator)) then
         block_first => shared_operator%block_first
       else
@@ -1069,7 +1105,7 @@ contains
         deallocate(u_jets)
       end if
       deallocate(rows)
-      if (.not. affine .or. present(euler_interior) .or. present(euler_band) .or. present(local_rows)) then
+      if (present(euler_interior) .or. present(euler_band) .or. present(local_rows)) then
         allocate(u_values(n_s,n_mu,10,nt))
         u_values = 0._wp
         do k = 1, 10
@@ -1084,13 +1120,15 @@ contains
     end if
     ! Weak form of rows 5:6 against the trials, weight beta: psi^A lambda delta q_A + b (delta E + j delta Omega)
     ! + dj delta Omega, b = -(row-3 displacement part)/n, dj = -(row-4 displacement part) (energy form of
-    ! axisymmetric_neutral_mod.f90:298-299, :474-475); the boundary term carries beta = 0 at the surface.
+    ! axisymmetric_neutral_mod.f90:298-299, :474-475); the boundary term carries beta = 0 at the surface. In the metric
+    ! return the radial part of b E f, f = -h_uu/2 the helical lapse, enters as E psi^r d_r f
+    ! (prepare_displacement_projection).
     allocate(S(nt,nt))
-    if (affine .or. cached_cowling) S = projection_cache%d0+lambda**2*setup%gram
-    if (affine) then
+    if (.not. drop_metric .or. cached_cowling) S = projection_cache%d0+lambda**2*setup%gram
+    if (.not. drop_metric) then
       last_column = projection_cache%last_column
       allocate(projection_matrix(nt,last_column))
-      call displacement_projection_matrix(setup, projection_cache, lambda, projection_matrix)
+      call displacement_projection_matrix(setup, projection_cache, lambda, projection_matrix, phase_lambda=phase_lambda)
       call zgemm('N', 'N', nt, nt, projection_cache%last_column, (1._wp, 0._wp), projection_matrix, nt, &
         solutions, n, (1._wp, 0._wp), S, nt)
       if (with_derivative) then
@@ -1112,20 +1150,12 @@ contains
       S = 0._wp
       do j = 1, n_mu
         do i = 1, n_q
-          call quadrature_point(i, j)
-          if (.not. drop_metric) call prepare_radial_stencil(setup%grid%s, n_s, setup%x(i,j), stencil)
+          call displacement_quadrature_point(setup, i, j, point, rr)
           associate(maps => setup%quad_maps(i,j))
             b_test = -matmul(maps%displacement(1,:), setup%quad_xi(:,i,j,:))/maps%n
             dj_test = -matmul(maps%displacement(2,:), setup%quad_xi(:,i,j,:))
             do jj = 1, nt
-              h = 0._wp
-              if (.not. drop_metric) then
-                do k = 1, 10
-                  h = h+complex_radial_value(stencil, u_values(:,j,k,jj))*frame(1,:,:,k)
-                end do
-                h = chi*h
-              end if
-              call displacement_projection_column(setup, i, j, point, lambda, setup%quad_xi(:,i,j,jj), h, &
+              call displacement_projection_column(setup, i, j, point, lambda, setup%quad_xi(:,i,j,jj), zero_h, &
                 b_test, dj_test, projection_column, status)
               if (status /= NEUTRAL_OK) return
               S(:,jj) = S(:,jj)+projection_column
@@ -1218,15 +1248,6 @@ contains
 
       call displacement_grid_point(setup, i, j, point)
     end subroutine grid_point
-
-    ! Geometry and state at quadrature node (i,j), with chi and the helicity frame there.
-    subroutine quadrature_point(i, j)
-      integer, intent(in) :: i, j
-      call displacement_quadrature_point(setup, i, j, point, rr)
-      if (drop_metric) return
-      chi = outgoing_factor(setup%x(i,j), setup%grid%r_e, setup%mass, phase_lambda)
-      call helicity_frame_jets(rr, setup%grid%mu(j), frame)
-    end subroutine quadrature_point
 
     ! Baryon number of the perturbation, sum beta b c (b from row 3), over the sum of its moduli.
     subroutine baryon_number()
@@ -1467,7 +1488,6 @@ contains
         all(ieee_is_finite(real(seeds, wp))) .and. all(ieee_is_finite(aimag(seeds)))
       if (use_projection) use_projection = all(seeds /= (0._wp, 0._wp))
     end associate
-    if (present(incoming_phase)) use_projection = use_projection .and. .not. incoming_phase
     if (use_projection) then
       call prepare_displacement_projection(setup, cached, status)
       if (status /= NEUTRAL_OK) cached = displacement_projection(last_column=0)
