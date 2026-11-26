@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-26: on-node sphere: the nodal -> exact shift is the pole's linear response to the near-surface lapse gradient; no common metric-fluid pairing identified (dev pick b9aed01; scratch only)
+
+- `records/qnm/metric_fluid_pairing.md/.tsv`, evidence 38 files (scratch diff inside), 1 Wolfram identity run dispatcher-side, gap 0. Sphere, cell rule 801, (8,3), 801 x 8, SDIV 801 only (owner: off-node surface is a side issue, out of scope). x 1e9 code. N +43.358 and G -77.373 reproduced.
+- Gradient d_r log u^t actually used, signed maxima at product / fitted points: G - N last 8 h -5.27e-6 / -6.01e-6, interior +3.7e-9 / +3.2e-9; TOV - G 3.2e-8 everywhere. So the nodal gradient is wrong by 5e-6 in the last 8 h only; the evaluator is right to 3e-8.
+- Exchanging only that gradient reproduces the whole shift: predicted / measured total -123.75 / -120.73, product points -84.314 / -84.315, fitted points -39.44 / -36.41. Product points: through the density-stress deposit (`displacement_qnm_mod.f90:505`), moving interior tr work by -86.98 via the metric solve. Fitted points: through the HERMITIAN direct fluid block (`:743`) contracted with the complex left/right mode (-39.447); the metric return contributes +0.009. So the fitted share is not a non-reciprocity of the mixed blocks.
+- Both blocks given one discrete gradient (derivative of the nodal interpolant) at every point: poles for nodal / evaluator / TOV point values -18.08 / -54.51 / -41.66 (with exact node jets + curvature moments -17.76 / -54.19 / -41.34). Not supply-independent, not <= 10. Wrong variant: -45.7492 measured, -45.7500 predicted. Evaluator state budget: weak sum -54.49, tr -54.55. H1 -10.59.
+- Lane label: NOT-IDENTIFIED for a common pairing (M2 bars met, M3 bars missed).
+- Dispatcher's reading (inference, not a lane result): no hidden identity is broken by the exact supply. Im responds linearly and strongly to the near-surface gradient (121 per 5e-6); with an exact background the scheme's own error at 801 is about -40 to -77, carried by the tr constraint work, and the nodal +43 is that error partly offset by the nodal gradient error (+120). Consistent with exact TOV at 1601, (8,3): -3.1. If so the object to study is the perturbation scheme's discrete tr constraint with exact data, not the background supply.
+- Not checked: alternate metric Green form, rotation. Worktree `GRASS.wt/pairing` pruned.
+
 ## 2026-11-26: Astra design of a supply-independent surface pairing: NOT-IDENTIFIED (dev pick 8057798; scratch only)
 
 - `records/qnm/surface_pairing_design.md/.tsv`, evidence 78 files (scratch diff inside). Sphere, cell rule, (8,3), x 8, landed-lapse form; Im x 1e9. Known answers reproduced: +43.358 nodal, -77.373 exact points, -77.054 exact everywhere with curvature moments.
