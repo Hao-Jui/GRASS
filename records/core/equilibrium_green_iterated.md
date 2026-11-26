@@ -488,3 +488,124 @@ the Continuation 1 search.
 **Not checked.** Matter, velocity and angular-derivative outputs (specified only). The exporter caller. The
 SDIV-dependence of E5. Matched-accuracy cost tables recomputed with the pole correction.
 Evidence: `equilibrium_green_iterated_c4_evidence.tar.zst` (harness, variants, scripts, run logs, refuted P1 patch).
+
+## Continuation 5 (2026-11-25): SACRA exporter as the evaluator's second caller; iteration overhead
+
+**Result: EXPORT-HOLDS along s; PARTIAL along mu (equal to `interp` within 9 % at the solver's MDIV floor).**
+Commits: 57c3c3b (`grid_nodes`; enthalpy moves, reverted in e95923b), c958247 (overhead fix), d6ab0dd (exporter on
+`green_matter_mod`). Native is bitwise, including the native 0.80 SACRA file, and B5 is identical to base, including
+`test_gr_uniform`. The X1–X5 numbers come from the 45e040b tables, which were re-checked as described under Tests.
+
+**Design.**
+- `green_matter_mod` (new, src/theory) provides `green_evaluate_matter(s, mu, fields, matter, status)`. It calls
+  `green_evaluate`, then `uniform_background_enthalpy` (left in perturbation_grid_mod), then the EOS at that enthalpy.
+- It follows the nodal conventions of `update_eos_and_velocity`: v² > 1 is 0; for s > s_e the enthalpy floor and
+  p = e = 0; otherwise h = max(h, h_min); rho_0 only above the floor (exporter_mod.f90:76).
+- The matter is consistent with the evaluated fields. It is not the matter the rule integrated, which is the EOS at
+  each cell's cubic of the nodal first integral, on the solver rays only. The gap at midpoints is h 1e-7 at 401 and
+  3e-6 at 101 (Continuation 4).
+- `initial_data_for_sacra_aei` stays a thin caller: grid → `green_evaluate_matter` → write.
+  - The export grid follows the solver laws: `grid_nodes` (grid_mod), s uniform with SMAX/(n−1), mu by the
+    collocation. The header (SDIV, MDIV, s_pwr; exporter_mod.f90:69) promises these laws at
+    `sacra_sdiv` × `sacra_mdiv` (0 means the solver grid).
+  - The last node is evaluated at min(s_x, s_gp(SDIV)); the clamp measured 0 on every export here.
+  - omg is written as the solver's array value: Omega_e under uniform rotation (`Omg = Omega_e`,
+    spin_updates_mod.f90:157), 0 on a sphere. It matched the header Omega_e on all 8241 rows.
+  - sphi is 0, since the rule is GR only.
+  - Native refuses any export grid other than the solver grid (`error stop`). The run output echoes the export grid.
+- Use-graph check: green_matter_mod reaches 24 modules transitively (module- and procedure-level `use`). Among them:
+  green_evaluation_mod, cell_green_mod, perturbation_grid_mod, spin_updates_mod, regrid_mod, grid_mod, eos_mod,
+  toolkit_mod. It does not reach exporter_mod, analysis_mod, spin_integration_mod or itself, so (G) holds.
+- Lines the owner's local `src/para_panel.f90` needs at landing:
+  - `integer, parameter :: GREEN_NODAL = 0, GREEN_CELL = 1` and `integer :: green_rule = GREEN_NODAL` (rotation
+    block).
+  - `integer :: sacra_sdiv = 0` and `integer :: sacra_mdiv = 0` (after `sacra_export`).
+
+**Tests** (2 jobs or fewer, 1 thread; per-column max error over the column's max of the reference; classes: inside,
+the surface band of one coarse cell, outside).
+- **X0** (d6ab0dd): rule export on the solver grid against the 37ed756 nodal file of the same row (MPA1 sphere, MPA1
+  0.80, SLy 0.80, 201). Metric ≤ 9.9e-13, matter ≤ 1.3e-12, omg identical. The native files are byte-identical.
+- **X1** (sphere, export at 1601 against exact TOV):
+
+| row | Green metric (max) | Green p / e / rho_0 (surface) | (a) e / rho_0 (surface) | (b) native 1601 metric |
+|---|---|---|---|---|
+| MPA1 201 | 8.1e-8 | 2.6e-9 / 1.5e-7 / 1.6e-7 | 1.2e-2 / 1.3e-2 | 2.8e-6 |
+| SLy 201 | 6.5e-8 | 7.5e-10 / 4.1e-8 / 4.4e-8 | 6.7e-3 / 7.3e-3 | 2.8e-6 |
+| MPA1 101 | 1.3e-6 | 3.1e-8 / 5.4e-7 / 5.9e-7 | 3.3e-2 / 3.5e-2 | |
+
+  - Green equals the solver's own error on shared points: gama inside 7.508e-8 against 7.508e-8 for (a), which is
+    the nodal error.
+  - Green ≤ (a) in every column and class, except gama inside, where the two are equal to ≤ 4e-5 relative (the
+    maximum is at a shared node).
+- **X2** (axis 0.80, 201 exported on the 801 nodes against the rule's 801 solve).
+  - Green: gama 1.13e-7 (the 201 solve's own error), ww 7.5e-8, e 1.9e-7, rho_0 2.0e-7.
+  - (a): ww 8.9e-6, e 1.1e-2.
+  - In mu (MPA1, MDIV 41 exported at 81, against a MDIV-81 solve): Green metric 1e-10 to 4e-8; (a) the same within
+    9 % (alpha inside 3.36e-9 against 3.08e-9). Both sit at the solution's own MDIV dependence, which comes from LMAX
+    10 truncation and the 41-point projection. Matter: Green 2e-8, (a) 4e-3.
+- **X3** (reported only):
+  - The representation's surface root lies inside the table's wet/dry bracket on every ray of every export.
+  - A reader's linear extrapolation misses the root by 0.032 export cells at 201, 0.0099 at 801, 0.0051 at 1601 and
+    0.0026 at 3201.
+  - Rest mass by a reader rule (trapezoid in s, collocation weights in mu), table/M0 − 1:
+
+| table | export | solver nodes |
+|---|---|---|
+| sphere, 201 solve exported at 1601 | −4.0e-6 (MPA1), −2.9e-6 (SLy) | −4.3e-4 (MPA1), −3.4e-4 (SLy) |
+| 0.80, exported on the 801 nodes | −1.3e-7 | −1.3e-5 |
+
+- **X4:** matter by `interp` of the nodal matter is comparator (a)'s matter: 1e-2 at the surface against 1.5e-7. It
+  fails, as intended.
+- **X5:** 1601 × 41: 0.36 s, 23 MB; 1601 × 81: 0.85 s, 46 MB, RSS 36 MB; 3201 × 161: 2.8 s, 181 MB, RSS 73 MB.
+- **Rerun vs carried over:** X0 rerun in full at d6ab0dd; X1 MPA1 201 → 1601 table byte-identical to 45e040b; X2 MPA1
+  0.80 Green errors equal to 6 digits (3 of 30 entries differ in the last digit); all other rows carried over.
+
+**Inlining finding (report-only).**
+- With `barotropic_enthalpy` called across modules, `update_eos_and_velocity` moves rotating fields at ≤ 9.6e-14 and
+  globals at ≤ 1.3e-14.
+- `test_gr_uniform` (OneModel, production stop 1e-7):
+  - Slow rot. I moved 12.699701982 → 12.699686053 (1.3e-6) and GH M4 spread moved by 6e-7.
+  - A variant with the function local restores both exactly.
+  - Both binaries take 33 iterations, stop at residual 5.0842e-8 (equal to 3e-8 relative), and give M to 2e-15.
+- So the iteration path does not change; the moment-of-inertia and multipole diagnostics amplify field rounding by
+  about 1e7 (not localised further). Hence the revert and `green_matter_mod`.
+
+**Iteration overhead** (median of 16 interleaved samples, 7 + 9; the 9-sample spreads were 3–15 % with load average
+3–5 from other sessions).
+
+| binary | MPA1 sphere 401 per iteration | SLy 0.80 401 per iteration | cell-target phase (sphere / 0.80) |
+|---|---|---|---|
+| (a) 920a978 | 10.82 ms | 10.37 | 8.64 / 9.50 |
+| (a') 920a978, LTO | 10.69 | 10.52 | 8.63 / 9.32 |
+| (b) f0e5611, move | 11.52 (+6.5 %) | 11.70 (+12.8 %) | 9.51 / 10.78 |
+| (c) a78da35, + evaluator and state | 11.26 (+4.0 %) | 10.81 (+4.2 %) | 9.21 / 9.82 |
+| (d) b89554b, + pole | 11.28 (+4.2 %) | 10.87 (+4.9 %) | 9.21 / 9.70 |
+| (e) b89554b, LTO | 11.29 (+4.4 %) | 11.06 (+6.7 %) | 9.21 / 9.82 |
+| c958247, the fix (its cell targets, as a variant) | 11.11 (+2.7 %) | 10.48 (+1.1 %) | 8.82 / 9.40 |
+
+- LTO changes nothing and is bitwise to non-LTO for (a) and (d) on both rows: lost inlining is not the cause.
+- The overhead was in the cell-target phase. All other phases were equal. The state save measured about 0 (removing
+  it changed the phase by −0.7 % / +0.3 %), because it moves rather than copies; only the grid and `last_ray` are
+  copied.
+- c958247 makes the matter moments (n, route, cell), so `matter_piece_moments` gets a contiguous section with no
+  copy-in/copy-out per piece. It also takes the band loop's route powers from a per-call table. Rows are bitwise.
+- Remaining: +2.7 % / +1.1 % on medians, +1.0 % / +0.5 % on minima. The phase is +2.1 % / −1.1 %. Not attributed:
+  this is within the spread.
+- Trampolines (reported, not changed):
+  - About 11 % icache invalidation plus 5 % JIT toggles in both (a) and HEAD. `eos_cell_products` (toolkit_mod.f90:936)
+    creates `knot_residual` (:986 → `brent_core` :966) in its prologue on every call: 206 of its 302 samples at 3201.
+  - `interp_eos` (eos_mod.f90:366) does the same with `interpolation_residual` (:394 → :384).
+  - Per ray call: `root_residual` (cell_green_mod.f90:416 → :396), `piece_model`, `piece_local_model` (:543, :555 → :521).
+  - Smallest removal: make `knot_residual` and `interpolation_residual` module procedures, with their context (the
+    knot, left_h, right_h and a `local_model` procedure pointer; the interpolation target) in module variables, so no
+    nested-procedure address is taken per call.
+
+**Functions added** (search `rg -i 'uniform_background_enthalpy|barotropic_enthalpy|pe_at_h|regrid_fields|make_grid'`):
+`green_evaluate_matter` (new; nearest the EOS loop of `update_eos_and_velocity`, spin_updates_mod.f90:369-377);
+`grid_nodes` (moved out of `make_grid`, bitwise); the exporter rule branch (new; nearest `regrid_fields`, nodal interp).
+
+**Dev, for the later landing:** no hunks overlap with 4767504 (toolkit_mod 146, 382-440), cea95fd (perturbation_grid_mod
+from 852) or 6ce5f52 (eos_mod, ad_mod); recheck the `pe_at_h` response keywords in `surface_product_quadrature`.
+**Not checked:** a reader that rebuilds the grid from the header instead of the s, mu columns (no reader here).
+Evidence: `equilibrium_green_iterated_c5_evidence.tar.zst`. Deleted: 485 MB of export tables (runs/c5/x 421 MB, xs 33 MB,
+x0 31 MB); kept: `build-test/hist` (275 MB of historical build trees, for the owner's timing).

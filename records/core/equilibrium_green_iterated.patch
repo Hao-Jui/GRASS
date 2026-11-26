@@ -50,6 +50,76 @@ index 6700ee6..d593a6a 100644
    call integrate_profiles(mu, ray_integrals, ray_results)
  
    Mass    = (ray_results(1) + integral_results(1)) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
+diff --git a/src/core/grid_mod.f90 b/src/core/grid_mod.f90
+index abfeaca..1b2ec8b 100644
+--- a/src/core/grid_mod.f90
++++ b/src/core/grid_mod.f90
+@@ -5,31 +5,20 @@ module grid_mod
+ contains
+ 
+   subroutine make_grid
+-    use para_mod, only: SDIV, MDIV, s_gp, mu, DS, DM, pi, wp, &
++    use para_mod, only: SDIV, MDIV, s_gp, mu, pi, wp, &
+                         angular_collocation, COLLOCATION_UNI, COLLOCATION_LEG, COLLOCATION_CHEB, &
+                         D_mu, D_mu_t, D2_mu, w_mu
+     implicit none
+     integer  :: i, n
+     real(wp) :: x, x_prev, p_n, dp_n
+ 
+-    s_gp = [(real(i, wp), i=0, SDIV-1)] * DS
+-
++    call grid_nodes(SDIV, MDIV, s_gp, mu, w_mu)
+     select case (angular_collocation)
+     case (COLLOCATION_UNI)
+-      mu = [(real(i, wp), i=0, MDIV-1)] * DM
+-      mu(MDIV) = 1.0_wp
+-      D_mu_t = transpose(D_mu)
+-    case (COLLOCATION_LEG)
+-      call gauss_lobatto(MDIV, mu, w_mu)
+-      call barycentric_diff_matrices(mu, D_mu, D2_mu)
+       D_mu_t = transpose(D_mu)
+-    case (COLLOCATION_CHEB)
+-      call chebyshev_lobatto_points(MDIV, mu)
+-      call clenshaw_curtis_weights(MDIV, w_mu)
++    case (COLLOCATION_LEG, COLLOCATION_CHEB)
+       call barycentric_diff_matrices(mu, D_mu, D2_mu)
+       D_mu_t = transpose(D_mu)
+-    case default
+-      error stop "make_grid: unknown collocation mode"
+     end select
+ 
+     ! Note: Consider using a dedicated library for this
+@@ -54,6 +43,30 @@ contains
+     end if
+   end subroutine make_grid
+ 
++  ! The radial and angular nodes of the solver grid laws at n_s x n_mu: s uniform on [0, SMAX], mu by the angular
++  ! collocation (with its weights for Legendre and Chebyshev). make_grid uses them at SDIV x MDIV.
++  subroutine grid_nodes(n_s, n_mu, s, mu, w)
++    use para_mod, only: SMAX, wp, angular_collocation, COLLOCATION_UNI, COLLOCATION_LEG, COLLOCATION_CHEB
++    integer, intent(in) :: n_s, n_mu
++    real(wp), intent(out) :: s(n_s), mu(n_mu)
++    real(wp), intent(inout) :: w(:)
++    integer :: i
++
++    s = [(real(i, wp), i=0, n_s-1)] * (SMAX / (real(n_s, wp) - 1.0_wp))
++    select case (angular_collocation)
++    case (COLLOCATION_UNI)
++      mu = [(real(i, wp), i=0, n_mu-1)] * (1.0_wp / (real(n_mu, wp) - 1.0_wp))
++      mu(n_mu) = 1.0_wp
++    case (COLLOCATION_LEG)
++      call gauss_lobatto(n_mu, mu, w)
++    case (COLLOCATION_CHEB)
++      call chebyshev_lobatto_points(n_mu, mu)
++      call clenshaw_curtis_weights(n_mu, w)
++    case default
++      error stop "make_grid: unknown collocation mode"
++    end select
++  end subroutine grid_nodes
++
+   subroutine legendre_and_deriv(n, x, p, dp)
+     use para_mod, only: wp
+     integer,  intent(in)  :: n
 diff --git a/src/perturbation/perturbation_grid_mod.f90 b/src/perturbation/perturbation_grid_mod.f90
 index 36bc1a2..848b8a3 100644
 --- a/src/perturbation/perturbation_grid_mod.f90
@@ -1377,6 +1447,61 @@ index 0000000..8c86618
 +    end subroutine point_fields
 +  end subroutine green_evaluate
 +end module green_evaluation_mod
+diff --git a/src/theory/green_matter_mod.f90 b/src/theory/green_matter_mod.f90
+new file mode 100644
+index 0000000..72e841f
+--- /dev/null
++++ b/src/theory/green_matter_mod.f90
+@@ -0,0 +1,49 @@
++! Matter of the kept Green representation (green_evaluation_mod) at points: the uniform-rotation first integral of the
++! evaluated fields (uniform_background_enthalpy) and the EOS there. This is a consistent evaluation of the fields,
++! not the matter the cell rule integrated (the EOS at each cell's cubic of the nodal first integral, solver rays only).
++! It sits above spin_updates_mod, which keeps barotropic_enthalpy beside update_eos_and_velocity.
++module green_matter_mod
++  use precision_mod, only: wp
++  implicit none
++  private
++  public :: green_evaluate_matter
++
++contains
++
++  ! fields as green_evaluate; matter(k,1:5) = enthalpy, pressure, energy, rest-mass density n0 MB, v**2 with the
++  ! conventions of the nodal state (update_eos_and_velocity): v**2 > 1 is 0; beyond s_e the enthalpy floor and no
++  ! pressure or energy; the enthalpy clamped to the floor; rest mass only above it. NaN where the fields are.
++  subroutine green_evaluate_matter(s, mu, fields, matter, status)
++    use para_mod, only: s_e, enthalpy_min, MB, r_e
++    use green_evaluation_mod, only: green_evaluate
++    use perturbation_grid_mod, only: uniform_background_enthalpy
++    use eos_mod, only: pe_at_h, n0_at_e
++    use, intrinsic :: ieee_arithmetic, only: ieee_is_nan
++    real(wp), intent(in) :: s(:), mu(:)
++    real(wp), intent(out) :: fields(:,:), matter(:,:)
++    integer, intent(out) :: status
++    real(wp) :: h, p, e, v_sq
++    integer :: k
++
++    if (size(matter,1) /= size(s) .or. size(matter,2) /= 5) error stop 'green_evaluate_matter: shape mismatch'
++    call green_evaluate(s, mu, fields, status)
++    if (status == 1 .or. status == 2) return
++    do k = 1, size(s)
++      if (ieee_is_nan(fields(k,2))) then
++        matter(k,:) = fields(k,2)
++        cycle
++      end if
++      h = uniform_background_enthalpy(r_e*s(k)/(1._wp-s(k)), abs(mu(k)), fields(k,[2,1,3,4]), v_sq)
++      if (v_sq > 1._wp) v_sq = 0._wp
++      p = 0._wp; e = 0._wp
++      if (s(k) > s_e) then
++        h = enthalpy_min
++      else
++        if (.not. (h > enthalpy_min)) h = enthalpy_min
++        call pe_at_h(h, p, e)
++      end if
++      matter(k,:) = [h, p, e, 0._wp, v_sq]
++      if (h > enthalpy_min) matter(k,4) = n0_at_e(e)*MB
++    end do
++  end subroutine green_evaluate_matter
++end module green_matter_mod
 diff --git a/src/theory/readme.md b/src/theory/readme.md
 index 476db57..88797d6 100644
 --- a/src/theory/readme.md
@@ -1421,7 +1546,7 @@ index 8a97b7e..603dd4a 100644
    ! ---------------------------------------------------------------
    ! Main iteration loop
 diff --git a/src/theory/spin_integration_mod.f90 b/src/theory/spin_integration_mod.f90
-index b33ae94..cec13b5 100644
+index b33ae94..0391526 100644
 --- a/src/theory/spin_integration_mod.f90
 +++ b/src/theory/spin_integration_mod.f90
 @@ -8,18 +8,21 @@ module spin_integration_mod
@@ -1510,7 +1635,7 @@ index b33ae94..cec13b5 100644
    contains
  
      subroutine green_rho(n_phys, f2n, src, wgt, lp_coeff, lp_ratio, out, lp, rs)
-@@ -423,6 +430,260 @@ contains
+@@ -423,6 +430,266 @@ contains
  
    end subroutine project_integrate
  
@@ -1534,6 +1659,7 @@ index b33ae94..cec13b5 100644
 +    integer :: n_out
 +    integer :: last_ray(MDIV), band_lo, band_hi, m
 +    integer :: n_lo(routes), n_hi(routes), ray, cell, last, i, route, n, p, q, form, k, status
++    integer :: p_tab(0:LMAX,routes), q_tab(0:LMAX,routes)
 +
 +    if (active_theory /= THEORY_GR .or. B_coup /= 0._wp .or. mphi_r /= 0._wp) &
 +      error stop 'cell Green rule: GR without scalar field only'
@@ -1550,9 +1676,14 @@ index b33ae94..cec13b5 100644
 +    n_lo = [0, 1, 1, 1]
 +    n_hi = [LMAX, LMAX, LMAX, LMAX]
 +    if (is_spherical()) n_hi(3:4) = 0
++    do route = 1, routes
++      do n = n_lo(route), n_hi(route)
++        call cell_route_powers(route, n, p_tab(n,route), q_tab(n,route))
++      end do
++    end do
 +    allocate(reduced(SDIV,MDIV,routes), bounded(SDIV,MDIV,routes), prefactor(SDIV,MDIV,2*routes))
 +    allocate(acc_in(SDIV-1,0:LMAX,routes), acc_out(SDIV-1,0:LMAX,routes), &
-+      m_in(SDIV-1,0:LMAX,routes), m_out(SDIV-1,0:LMAX,routes))
++      m_in(0:LMAX,routes,SDIV-1), m_out(0:LMAX,routes,SDIV-1))
 +    call cell_sources(reduced, bounded, prefactor)
 +
 +    ! The unclamped first integral on every ray; the fluid runs from the centre to its first outward root.
@@ -1607,13 +1738,13 @@ index b33ae94..cec13b5 100644
 +        i = cell_first(cell)
 +        do route = 1, routes
 +          do n = n_lo(route), n_hi(route)
-+            call cell_route_powers(route, n, p, q)
++            p = p_tab(n,route); q = q_tab(n,route)
 +            if (form == 1) then
-+              m_in(cell,n,route) = dot_product(cell_inner(:,cell,p,1), reduced(i:i+3,ray,route))
-+              m_out(cell,n,route) = dot_product(cell_outer(:,cell,q,1), reduced(i:i+3,ray,route))
++              m_in(n,route,cell) = dot_product(cell_inner(:,cell,p,1), reduced(i:i+3,ray,route))
++              m_out(n,route,cell) = dot_product(cell_outer(:,cell,q,1), reduced(i:i+3,ray,route))
 +            else
-+              m_in(cell,n,route) = dot_product(cell_inner(:,cell,p,2), bounded(i:i+3,ray,route))
-+              m_out(cell,n,route) = dot_product(cell_outer(:,cell,q,2), bounded(i:i+3,ray,route))
++              m_in(n,route,cell) = dot_product(cell_inner(:,cell,p,2), bounded(i:i+3,ray,route))
++              m_out(n,route,cell) = dot_product(cell_outer(:,cell,q,2), bounded(i:i+3,ray,route))
 +            end if
 +          end do
 +        end do
@@ -1629,15 +1760,15 @@ index b33ae94..cec13b5 100644
 +          smooth = matmul(cell_cardinal(:,:,cell), prefactor(i:i+3,ray,:))
 +        end if
 +        call matter_piece_moments(cell, out_width(k), out_x(:,:,k), out_w(:,:,:,k), smooth, n_lo, n_hi, &
-+          m_in(cell,:,:), m_out(cell,:,:))
++          m_in(:,:,cell), m_out(:,:,cell))
 +      end do
 +
 +      do route = 1, routes
 +        do n = n_lo(route), n_hi(route)
 +          weight = cell_angular_weight(route, n, ray)
 +          weight_all(ray,n,route) = weight
-+          acc_in(:,n,route) = acc_in(:,n,route)+weight*m_in(:,n,route)
-+          acc_out(:,n,route) = acc_out(:,n,route)+weight*m_out(:,n,route)
++          acc_in(:,n,route) = acc_in(:,n,route)+weight*m_in(n,route,:)
++          acc_out(:,n,route) = acc_out(:,n,route)+weight*m_out(n,route,:)
 +        end do
 +      end do
 +    end do
@@ -1771,7 +1902,7 @@ index b33ae94..cec13b5 100644
    subroutine reconstruct()
      call dgemm('N','T', SDIV, MDIV, LMAX+1, 1.0_wp, D2_metric_rho, SDIV, P_2n, MDIV, &
                 0.0_wp, target_rho, SDIV)
-@@ -483,7 +744,7 @@ contains
+@@ -483,7 +750,7 @@ contains
      call build_source_terms(r_e_new)
      if (timing) then; call cpu_time(t1); dt(2) = t1 - t0; call cpu_time(t0); end if
  
@@ -1914,6 +2045,86 @@ index 6f16cfb..0581980 100644
    subroutine compute_effective_d01gaf_weights(x, w)
      real(wp), intent(in) :: x(:)
      real(wp), intent(out) :: w(:)
+diff --git a/src/tool/exporter_mod.f90 b/src/tool/exporter_mod.f90
+index 5e26f78..47bfe24 100644
+--- a/src/tool/exporter_mod.f90
++++ b/src/tool/exporter_mod.f90
+@@ -40,8 +40,13 @@ contains
+     close(unit)
+   end subroutine initial_data_for_spec
+ 
++  ! The SACRA table: header (SDIV, MDIV, s_pwr of the table, r_e, e_c, r_ratio, Omega_e, Omega_c) and one row per
++  ! node, s outer. With green_rule = GREEN_CELL the table lies on the solver grid laws at sacra_sdiv x sacra_mdiv
++  ! (0: the solver's) and every column comes from green_evaluate_matter; otherwise the solver nodes are written.
+   subroutine initial_data_for_sacra_aei(filename)
+-    use para_mod, only: SDIV, MDIV, s_pwr, s_gp, mu
++    use para_mod, only: SDIV, MDIV, s_pwr, s_gp, mu, green_rule, GREEN_CELL, sacra_sdiv, sacra_mdiv
++    use grid_mod, only: grid_nodes
++    use green_matter_mod, only: green_evaluate_matter
+     use para_mod, only: KAPPA, C, KSCALE, MB
+     use para_mod, only: r_e, energy, r_ratio, Omega_e, Omega_c, &
+                           alpha, gama, rho, ww, pressure, enthalpy, &
+@@ -49,11 +54,20 @@ contains
+     use eos_mod, only: n0_at_e
+     implicit none
+     character(len=*), intent(in) :: filename
+-    integer :: unit, ios, s, m
++    integer :: unit, ios, s, m, n_s, n_mu, k, status
+     integer :: sig_digits, exp_digits, field_width
+     real(wp) :: rho_0_val
++    real(wp), allocatable :: s_x(:), mu_x(:), w_x(:), s_point(:), mu_point(:), fields(:,:), matter(:,:)
+     character(len=256) :: header_fmt, data_fmt
+ 
++    n_s = SDIV; n_mu = MDIV
++    if (sacra_sdiv > 0) n_s = sacra_sdiv
++    if (sacra_mdiv > 0) n_mu = sacra_mdiv
++    if (green_rule /= GREEN_CELL .and. (n_s /= SDIV .or. n_mu /= MDIV)) &
++      error stop 'initial_data_for_sacra_aei: an export grid other than the solver grid needs green_rule = GREEN_CELL'
++    write(*,'(a,i0,a,i0,a,l1)') ' SACRA export grid ', n_s, ' x ', n_mu, ', Green representation ', &
++      green_rule == GREEN_CELL
++
+     sig_digits = precision(1.0_wp) - 1
+     exp_digits = 3
+     if (range(1.0_wp) > 999) exp_digits = 4
+@@ -67,9 +81,37 @@ contains
+       return
+     end if
+ 
+-    write(unit, fmt=header_fmt) SDIV, MDIV, s_pwr, r_e*sqrt(KAPPA)/1.e5_wp, &
++    write(unit, fmt=header_fmt) n_s, n_mu, s_pwr, r_e*sqrt(KAPPA)/1.e5_wp, &
+             energy(1,1)/(C*C*KSCALE), r_ratio, Omega_e* (C/sqrt(KAPPA)), Omega_c* (C/sqrt(KAPPA))
+ 
++    if (green_rule == GREEN_CELL) then
++      ! The table's last node is SMAX up to rounding; it is evaluated at the solver's. omg: uniform rotation holds
++      ! Omega_e at every node (0 on a sphere, update_angular_velocity); sphi: the rule is GR only.
++      allocate(s_x(n_s), mu_x(n_mu), w_x(n_mu), s_point(n_s*n_mu), mu_point(n_s*n_mu), fields(n_s*n_mu,4), &
++        matter(n_s*n_mu,5))
++      call grid_nodes(n_s, n_mu, s_x, mu_x, w_x)
++      k = 0
++      do s = 1, n_s
++        do m = 1, n_mu
++          k = k+1
++          s_point(k) = min(s_x(s), s_gp(SDIV)); mu_point(k) = mu_x(m)
++        end do
++      end do
++      call green_evaluate_matter(s_point, mu_point, fields, matter, status)
++      if (status /= 0) error stop 'initial_data_for_sacra_aei: Green evaluation refused'
++      k = 0
++      do s = 1, n_s
++        do m = 1, n_mu
++          k = k+1
++          write(unit, fmt=data_fmt) s_x(s), mu_x(m), fields(k,3), fields(k,2), fields(k,1), &
++            fields(k,4) * (C/sqrt(KAPPA)), matter(k,2)/KSCALE, matter(k,3)/(C*C*KSCALE), &
++            matter(k,1), matter(k,4), matter(k,5), omg(1,1) * (C/sqrt(KAPPA)), 0.0_wp
++        end do
++      end do
++      close(unit)
++      return
++    end if
++
+     do s = 1, SDIV
+       do m = 1, MDIV
+         if (enthalpy(s,m) > enthalpy_min) then
 diff --git a/src/tool/spectral_hub_mod.f90 b/src/tool/spectral_hub_mod.f90
 index 3b3f4a2..d5f2b00 100644
 --- a/src/tool/spectral_hub_mod.f90
@@ -2344,7 +2555,7 @@ index 9bbea1d..8d1e6e1 100644
    ! Debug / diagnostics
    ! ---------------------------------------------------------------------------
 diff --git a/tests/CI/para_panel.f90 b/tests/CI/para_panel.f90
-index 4a67581..fc512d6 100644
+index 4a67581..333a5b9 100644
 --- a/tests/CI/para_panel.f90
 +++ b/tests/CI/para_panel.f90
 @@ -26,6 +26,8 @@ module para_mod
@@ -2356,3 +2567,12 @@ index 4a67581..fc512d6 100644
  
    ! -- Resolutions -----------------------------------------------------------
    integer, parameter :: res  = 200
+@@ -48,6 +50,8 @@ module para_mod
+   ! -- Solver state ----------------------------------------------------------
+   logical :: output = .false.
+   logical :: sacra_export = .false.
++  integer :: sacra_sdiv = 0
++  integer :: sacra_mdiv = 0
+   logical :: spec_export = .false.
+   logical :: timing = .false.
+   logical :: quasi_radial_modes = .false.

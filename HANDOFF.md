@@ -6,6 +6,34 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 SACRA export through the Green evaluator on an independent grid (prototype, NOT landed); iteration overhead located; diagnostics amplify rounding 1e7
+- Record `records/core/equilibrium_green_iterated.md` (fifth section), TSV rows `c5_*`, `equilibrium_green_iterated_c5_evidence.tar.zst`;
+  patch refreshed; worktree `GRASS.wt/green_rule` head 608c03a kept. New there: `src/theory/green_matter_mod.f90`
+  (`green_evaluate_matter`: evaluator + existing `uniform_background_enthalpy` + EOS; reaches 24 modules, no cycle), `grid_nodes` out of
+  `make_grid`, parameters `sacra_sdiv`, `sacra_mdiv` (0 = solver grid; names provisional). Native export byte-identical; native with a
+  different export grid is refused.
+- Sphere, 201 solve exported at 1601 vs exact TOV: metric <= 8.1e-8 (the solve's own error); energy density at the surface 1.5e-7 vs
+  1.2e-2 for reader-style `interp` of the 201 table; native 1601 solve metric ~1.5e-6. Axis 0.80, 201 -> 801 nodes: gama 1.13e-7;
+  `interp` ww 8.9e-6, e 1.1e-2. Rest mass recovered by a reader: -4e-6 (1601 export) vs -4.3e-4 (201 nodes).
+- In mu no gain (41 -> 81): export and `interp` both at the solution's MDIV floor (~3e-9), LMAX 10.
+- Cost: 1601 x 81 in 0.85 s (46 MB); 3201 x 161 in 2.8 s (181 MB).
+- omg column: `Omg = Omega_e` fills the array under uniform rotation (`spin_updates_mod.f90`, "uniform" case); the native file already
+  carries Omega_e at every node. An earlier claim in this session that it was 0 was wrong (case-sensitive search).
+- Iteration overhead of the evaluator step (owner question): all in the Green-target phase; state save ~0 (moved, not copied); pole <= 0.5 %;
+  LTO changes nothing (fields byte-identical with and without, lane's a/a' and d/e; on dev four native tests equal within 0.02 s).
+  Cause found: a strided array section copied in and out per piece; stored contiguously + route powers from a table (c958247, bitwise):
+  overhead +4-5 % -> +2.7 % / +1.1 % on medians (+1.0 % / +0.5 % on minima), remainder inside the 3-15 % spread of a loaded machine.
+- Trampolines: ~16 % of rule runtime (icache invalidation + JIT toggles), before and after: internal procedures passed to `brent_core`
+  (`eos_cell_products` -> `knot_residual`, `toolkit_mod.f90:936/986`; `interp_eos` -> `interpolation_residual`, `eos_mod.f90:366/394`;
+  cell_green_mod `root_residual`, `piece_model`). Removal = module procedures with context in module variables. Not done.
+  `interp_eos` is production code on dev: the same cost may apply to every inverse EOS call (not measured on dev).
+- Diagnostics amplify rounding: moving `barotropic_enthalpy` to another module (lost inlining) changes rotating fields at 1e-13, same 33
+  iterations, same stop residual, M equal to 2e-15, but `test_gr_uniform` Slow rot. I moves 12.699701982 -> 12.699686053 (1.3e-6) and
+  GH M4 spread 6e-7. Not localised.
+- Panel lines the local `src/para_panel.f90` needs at landing: `integer, parameter :: GREEN_NODAL = 0, GREEN_CELL = 1`,
+  `integer :: green_rule = GREEN_NODAL`, `integer :: sacra_sdiv = 0`, `integer :: sacra_mdiv = 0`.
+- Not checked: a SACRA reader that rebuilds the grid from the header (none here); matched-accuracy cost tables with the final code.
+
 ## 2026-11-25 Green representation evaluated at arbitrary points (prototype, Opus): capability holds; polar-surface M/J defect cured (NOT landed)
 - Record `records/core/equilibrium_green_iterated.md` (fourth section), TSV rows `c4_*`, `equilibrium_green_iterated_c4_evidence.tar.zst`;
   patch refreshed (src/tests against 9be2546); worktree `GRASS.wt/green_rule` head 37ed756 kept. New modules there:
