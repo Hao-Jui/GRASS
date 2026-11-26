@@ -2,14 +2,18 @@
 set -eu
 
 executable=$1
+if [ "$#" -lt 4 ] || [ "$((($# - 2) % 2))" -ne 0 ]; then exit 2; fi
 properties=$2
-reference=$3
-parameters=$4
+shift 2
 
-rm -f -- "$properties"
-"$executable" "$parameters"
+while [ "$#" -gt 0 ]; do
+  reference=$1
+  parameters=$2
+  shift 2
+  rm -f -- "$properties"
+  "$executable" "$parameters"
 
-awk '
+  awk '
   function magnitude(x) { return x < 0 ? -x : x }
   function matches(actual, expected,    a, e, i, number) {
     if (expected !~ / f =/) return actual == expected
@@ -46,3 +50,4 @@ awk '
     print "non-radial block: PASS (" lines " lines)"
   }
 ' "$reference" "$properties"
+done

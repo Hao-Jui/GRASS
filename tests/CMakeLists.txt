@@ -284,10 +284,16 @@ set_tests_properties(test_quasiradial_block test_quasiradial_block_rotating PROP
 
 add_executable(test_nonradial_block qnm/test_nonradial_block.f90)
 target_link_libraries(test_nonradial_block grass_ci_lib)
-foreach(case nonradial_block nonradial_block_rotating nonradial_block_off)
+foreach(case nonradial_block nonradial_block_rotating)
+  unset(disabled_case)
+  if(case STREQUAL "nonradial_block")
+    set(disabled_case
+      ${CMAKE_SOURCE_DIR}/tests/reference/test_nonradial_block_off.ref
+      ${CMAKE_SOURCE_DIR}/tests/qnm/nonradial_block_off.nml)
+  endif()
   add_test(NAME test_${case}
     COMMAND bash ${CMAKE_SOURCE_DIR}/tests/qnm/check_nonradial_block.sh
-      $<TARGET_FILE:test_nonradial_block> Cont/properties.dat
+      $<TARGET_FILE:test_nonradial_block> Cont/properties.dat ${disabled_case}
       ${CMAKE_SOURCE_DIR}/tests/reference/test_${case}.ref
       ${CMAKE_SOURCE_DIR}/tests/qnm/${case}.nml)
   set_tests_properties(test_${case} PROPERTIES
