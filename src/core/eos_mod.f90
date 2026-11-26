@@ -21,6 +21,9 @@ module eos_mod
   real(wp), allocatable, save :: m_p_of_h(:)    ! d log_p  / d log_h
   real(wp), allocatable, save :: m_h_of_p(:)    ! d log_h  / d log_p
   real(wp), allocatable, save :: deriv_coeffs_work(:,:)
+  ! The single-threaded inverse lookup holds these references until Brent returns.
+  real(wp), pointer, save :: ctx_t_in(:) => null(), ctx_t_out(:) => null(), ctx_slope(:) => null()
+  real(wp), save :: ctx_log_in
   real(wp), public, parameter :: eos_pressure_surface = 0._wp, eos_energy_surface = 0._wp
   real(wp), public, protected :: tail_gamma = 0._wp, tail_a = 1._wp, tail_k = 0._wp
   ! Largest change of ln(dp/de) between adjacent table intervals; huge until a table is loaded.
@@ -376,7 +379,7 @@ contains
   ! ==================================================================
   real(wp) function interp_eos(val_in, t_in, t_out, slope, inverse) result(out)
     real(wp), intent(in) :: val_in
-    real(wp), intent(in) :: t_in(:), t_out(:), slope(:)
+    real(wp), intent(in), target :: t_in(:), t_out(:), slope(:)
     logical, intent(in), optional :: inverse
     real(wp) :: log_in, log_out, guess
     integer  :: i
@@ -392,8 +395,13 @@ contains
         end if
         i = find_cell(t_out, log_in)
         guess = exp(t_in(i)+(log_in-t_out(i))*(t_in(i+1)-t_in(i))/(t_out(i+1)-t_out(i)))
+        ctx_t_in => t_in
+        ctx_t_out => t_out
+        ctx_slope => slope
+        ctx_log_in = log_in
         call brent_core(guess, 1.01_wp, 1.01_wp, 0._wp, out, interpolation_residual, &
           relative_tol=epsilon(1._wp))
+        nullify(ctx_t_in, ctx_t_out, ctx_slope)
         out = max(exp(t_in(1)),out)
         return
       end if
@@ -401,18 +409,18 @@ contains
     i       = find_cell(t_in, log_in)
     log_out = hermite_eval(t_in, t_out, slope, i, log_in)
     out     = exp(log_out)
-  contains
-    subroutine interpolation_residual(x, residual)
-      real(wp), intent(in) :: x
-      real(wp), intent(out) :: residual
-      real(wp) :: log_x
-      integer :: cell
-      ! The inverse table branch starts at row one; extrapolation below it is the tail's domain.
-      log_x = max(t_in(1),log(x))
-      cell = find_cell(t_in, log_x)
-      residual = hermite_eval(t_in, t_out, slope, cell, log_x)-log_in
-    end subroutine interpolation_residual
   end function interp_eos
+
+  subroutine interpolation_residual(x, residual)
+    real(wp), intent(in) :: x
+    real(wp), intent(out) :: residual
+    real(wp) :: log_x
+    integer :: cell
+    ! The inverse table branch starts at row one; extrapolation below it is the tail's domain.
+    log_x = max(ctx_t_in(1),log(x))
+    cell = find_cell(ctx_t_in, log_x)
+    residual = hermite_eval(ctx_t_in, ctx_t_out, ctx_slope, cell, log_x)-ctx_log_in
+  end subroutine interpolation_residual
 
   subroutine interp_eos_pair(val_in, t_in, t_out1, t_out2, slope1, slope2, &
                              val_out1, val_out2, idx_hint)

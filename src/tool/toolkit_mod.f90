@@ -57,6 +57,11 @@ module toolkit_mod
     end function cell_enthalpy_model
   end interface
 
+  private :: knot_residual
+  ! Both cell enthalpy models evaluate a fixed cubic within the single-threaded Brent call.
+  procedure(cell_enthalpy_model), pointer, private, save :: ctx_local_model => null()
+  real(wp), private, save :: ctx_knot, ctx_left_h, ctx_right_h
+
 contains
 
   ! ---------------------------------------------------------------------------
@@ -960,8 +965,13 @@ contains
     do while (k >= 1)
       knot = rule%breaks(k)
       if (knot <= right_h) exit
+      ctx_local_model => local_model
+      ctx_knot = knot
+      ctx_left_h = left_h
+      ctx_right_h = right_h
       call brent_core(sqrt(2._wp), sqrt(2._wp), sqrt(2._wp), 0._wp, scaled_cut, knot_residual, &
         relative_tol=8._wp*epsilon(1._wp), found=found)
+      nullify(ctx_local_model)
       if (present(found)) then
         if (.not. found) return
       end if
@@ -979,13 +989,6 @@ contains
     end if
 
   contains
-
-    subroutine knot_residual(t, residual)
-      real(wp), intent(in) :: t
-      real(wp), intent(out) :: residual
-      ! Work in the local cell coordinate to keep Brent's abscissas distinct as the bracket shrinks.
-      residual = (local_model(t)-knot)/(left_h-right_h)
-    end subroutine knot_residual
 
     subroutine add_crust_panel(a, b)
       real(wp), intent(in) :: a, b
@@ -1125,6 +1128,13 @@ contains
       end select
     end function tail_prefactor
   end subroutine eos_cell_products
+
+  subroutine knot_residual(t, residual)
+    real(wp), intent(in) :: t
+    real(wp), intent(out) :: residual
+    ! Work in the local cell coordinate to keep Brent's abscissas distinct as the bracket shrinks.
+    residual = (ctx_local_model(t)-ctx_knot)/(ctx_left_h-ctx_right_h)
+  end subroutine knot_residual
 
   ! ---------------------------------------------------------------------------
   ! Debug / diagnostics
