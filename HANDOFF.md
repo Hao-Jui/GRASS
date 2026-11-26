@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-26: sphere Im floor is radial trial-set truncation plus the perturbation grid; (8,3) at QNM 1601 gives -3.1e-9 (dev pick of 7e9785f)
+
+- `records/qnm/im_trials_discriminator.md`, evidence md5 ed1dff7ce92fd0796e854f686d6c75e8. Exact mapped TOV, MPA1_SR, displacement F, QNM 1601 x 8; Im x 1e9 code / Re / QNM s / GiB: (5,3) -70.98 / 2.4385842174 / 48.2 / 2.75 (known answer reproduced); (8,3) -3.116 / 2.4385117007 / 66.8 / 3.56; (10,3) -3.048 / 2.4385076991 / 85.9 / 4.13. Zero radial nodes on all rays for each.
+- Pre-registered reading: trial-truncation hypothesis SUPPORTED (|Im| falls each step, below 15e-9). Flat from (8,3) to (10,3): the remaining -3e-9 is not trial order at 1601; cause not attributed.
+- With (8,3) at QNM 801 the same pole has +101.4, so both are needed: grid 801 -> 1601 removes ~+104, trials (5,3) -> (8,3) remove ~-68. The +30 at 801 with (5,3) was a cancellation of the two.
+- Re: (5,3) is 7.8e-5 (relative 3.2e-5) above (10,3); OscillationTub reference 2.4385061188 differs from (10,3) by 1.6e-6 (6.5e-7 relative), from (5,3) by 7.8e-5.
+- The lane proposal to redesign the weak energy-coupling projection is NOT needed for the sphere floor. Not run: CELL background at (8,3) 1601 beyond the earlier +10.0 row (B3-1601), rotating members, H1. Worktree `GRASS.wt/im_trials` pruned.
+
 ## 2026-11-26: sphere Im of the F pole attributed by row class after the cell rule (dev pick of 5d6994d)
 
 - `records/qnm/im_attribution_cell.md/.tsv`, evidence 109 files (23 scratch routines listed in `reuse.tsv`). Archived left/right-vector instrument ported to the current pencil: manufactured load reproduced to 5.5e-13 in Im; A0 pole reproduced. Im x 1e9 code, MPA1_SR sphere, displacement (5,3), QNM x 8.
