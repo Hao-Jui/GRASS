@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-26: Astra design of a supply-independent surface pairing: NOT-IDENTIFIED (dev pick 8057798; scratch only)
+
+- `records/qnm/surface_pairing_design.md/.tsv`, evidence 78 files (scratch diff inside). Sphere, cell rule, (8,3), x 8, landed-lapse form; Im x 1e9. Known answers reproduced: +43.358 nodal, -77.373 exact points, -77.054 exact everywhere with curvature moments.
+- Continuum [D]: the tr constraint gives delta m = -4 pi R^2 (e+p) X; with hydrostatic balance and continuity it yields the tt mass balance; free-surface traction and matched metric traces give zero boundary work. Code: density-stress slope from supplied metric jets (`displacement_qnm_mod.f90:494`), deposited on hats with nodal subtraction (`perturbation_grid_mod.f90:397`), Euler return at separate fitted points (`displacement_qnm_mod.f90:684`): no shared constraint-propagation identity.
+- Tested mechanism (radial material-slope / transport defect) FAILS its bar: predicts the nodal -> exact change as -46.9 against -120.73 (products -18.2 against -84.3; fitted -28.7 against -36.4); at SDIV 802 it predicts +132.1 for products against -104.8. Wrong-variant check of the instrument passes (+18.1725 against +18.1720).
+- The tested correction, three supplies: 801 nodal -3.5, evaluator -10.9, TOV -26.8; 802 (surface mid-cell) +151.5, +184.2, +168.3. So the small 801 values are NOT robust: every sphere number at odd SDIV has the surface exactly on a node, a special position. Baseline nodal 801 / 802: +43.4 / +52.3.
+- Wolfram, run dispatcher-side: `bianchi_variation`, `radial_mass_work`, `schur_reciprocity` gaps 0; `surface_transport.wls` EXIT 1: the hat transport moment identity is NOT zero for monomial orders >= 1 (order 1: 1/((q+1)(q+2))). The transport identity the tested correction rests on is false as scripted.
+- Design sketched, not built: one enthalpy reconstruction per ray for EOS weights, root and tail join; material variation integrated on those panels with the displacement trials and one metric reconstruction; both mixed blocks from one discrete action (reciprocal for any coefficients); plus the metric Green identity on the constraint subspace with the outgoing reaction.
+- Lane's proposed next step (not approved): an independent weak tr/tt mass-balance residual on the frozen 801 mode, projected through the left mode, required to recover the signed site split before any common-action prototype. Report-only: H1 -16.8; chi 0.10 F +227.7 nodal, +235.0 evaluator. Worktree `GRASS.wt/surface_design` pruned.
+
 ## 2026-11-26: the -121 shift of the exact point supply attributed: lapse-potential radial derivative at the surface product points, carried inward by the metric solve (dev pick f0f9518)
 
 - `records/qnm/tr_term_attribution.md/.tsv`, evidence 51 files (scratch diff inside), `wolfram/tr_term/` 2 identities run dispatcher-side, gaps 0. Sphere, cell rule 801, (8,3), 801 x 8, landed-lapse form; x 1e9 code. Both states reproduced (+43.358, -77.373; tr +22.550, -79.345).
