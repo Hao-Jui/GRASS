@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-26: the -121 shift of the exact point supply attributed: lapse-potential radial derivative at the surface product points, carried inward by the metric solve (dev pick f0f9518)
+
+- `records/qnm/tr_term_attribution.md/.tsv`, evidence 51 files (scratch diff inside), `wolfram/tr_term/` 2 identities run dispatcher-side, gaps 0. Sphere, cell rule 801, (8,3), 801 x 8, landed-lapse form; x 1e9 code. Both states reproduced (+43.358, -77.373; tr +22.550, -79.345).
+- By site (first order, closes to 2e-14; joint -120.7299 against polished -120.7305): surface product points -84.32, fitted quadrature points -36.41, surface cut + EOS join +0.0000035.
+- By quantity: rho_r at the product points -84.33. Switched only within the last 8 h it produces -86.92 of the -94.74 change of INTERIOR tr work at fixed displacement; earlier product points -0.07. So the interior change is a NON-LOCAL response to a surface change (the metric solve carries the surface stress change inward), not an interior background difference.
+- Accuracy against mapped TOV at those points, rho_r: nodal 1.05e-5, evaluator 6.0e-8. The more accurate supply gives the worse pole.
+- Pairing: the nodal supply has -9.13 of work from R_rr against the derivative of the supplied R_r in Lambda_R = (alpha_r - R_rr/R_r)/R_r; evaluator and TOV close that local pairing to rounding. But the discrete cancellation between q_rr, a_r and the displacement terms on the nodal metric rows degrades when the surface -xi.grad(log u^t) changes (`displacement_qnm_mod.f90:490` density stress; `perturbation_grid_mod.f90:397` moments and nodal subtraction). Which identity that cancellation is, and a discretisation that keeps it under a supply change, are NOT established.
+- SDIV 802 (surface mid-cell), report-only: fitted -47.56, products -104.80, cut + join +47.51, joint -104.80.
+- Verdict: keep the nodal supply for the m = 0 solver. The Green supply needs the surface density-stress moments and the receiving metric rows redesigned together first. Not checked: polished 802 pole, other modes, rotation. Worktree `GRASS.wt/tr_term` pruned.
+
 ## 2026-11-26: surface metric rows and the background curvature kink: mechanism confirmed, exact jets admissible through hat moments, pole still not improved (dev picks 243f2fa, e772a8d; scratch only)
 
 - `records/qnm/surface_metric_rows.md/.tsv`, evidence md5 05f469f8ba799e442d79a36dfa2428e1 (scratch source diff inside), `wolfram/surface_metric_rows/` 2 scripts all PASS. Builds on `records/qnm/surface_rows_design.md` (T6, F3; its unbuilt step P2 is what was tested). Current dev form (lapse term landed). Sphere, cell rule, (8,3), 801 x 8, Im x 1e9.
