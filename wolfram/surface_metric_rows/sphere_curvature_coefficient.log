@@ -1,0 +1,30 @@
+PASS (1) nu'' and al'' enter the reduced rows linearly and only through the values of h
+CURVATURE_COEFFICIENT (row; d/dnu'', d/dal''): InputForm[{{-(E^(-4*al[r] + 2*nu[r])*Hrr[r]), 0}, {(-3*Htr[r])/(2*E^(2*al[r])), -1/2*Htr[r]/E^(2*al[r])}, {-(Hrr[r]/E^(2*al[r])) - Htt[r]/E^(2*nu[r]), -((Hrr[r] - 2*K[r])/E^(2*al[r]))}, {0, (r^2*Hrr[r])/E^(2*al[r])}}]
+PASS (2) G_rr carries no second background derivative in isotropic coordinates
+FIELD_EQUATIONS nu'' = InputForm[4*E^(2*al[r])*(e + 2*p)*Pi + Derivative[1][al][r]/r + Derivative[1][al][r]^2/2 - Derivative[1][nu][r]/r - Derivative[1][nu][r]^2]  al'' = InputForm[-4*e*E^(2*al[r])*Pi - (2*Derivative[1][al][r])/r - Derivative[1][al][r]^2/2]
+PASS (3) the field-equation second derivatives are affine in (e, p) with first-derivative coefficients
+KINK_PER_E nu''_e = InputForm[4*E^(2*al[r])*Pi]  al''_e = InputForm[-4*E^(2*al[r])*Pi]
+PASS (4) kink per unit e: nu''_e = 4 pi e^(2 al), al''_e = -4 pi e^(2 al)
+VACUUM_KINK_PER_E (tt, tr, rr, thth) = InputForm[{-4*E^(-2*al[r] + 2*nu[r])*Pi*Hrr[r], -4*Pi*Htr[r], -4*E^(2*al[r] - 2*nu[r])*Pi*Htt[r] - 8*Pi*K[r], -4*Pi*r^2*Hrr[r]}]
+MATTER_KINK_PER_E (tt, tr, rr, thth) = InputForm[{(2*Pi*(E^(2*nu[r])*Hrr[r] + 2*E^(2*al[r])*Htt[r] + 2*E^(2*nu[r])*K[r]))/E^(2*al[r]), 4*Pi*Htr[r], -2*Pi*(Hrr[r] - 2*K[r]), 2*Pi*r^2*Hrr[r]}]
+TOTAL_KINK_PER_E (tt, tr, rr, thth) = InputForm[{-2*E^(-2*al[r] + 2*nu[r])*Pi*Hrr[r] + 4*Pi*(Htt[r] + E^(-2*al[r] + 2*nu[r])*K[r]), 0, -2*Pi*Hrr[r] - 4*E^(2*al[r] - 2*nu[r])*Pi*Htt[r] - 4*Pi*K[r], -2*Pi*r^2*Hrr[r]}]
+PASS (5) the vacuum kink is a value-jet matter term: free of h derivatives, linear in Htt, Hrr, K
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 4 GiB)
+        2.04 real         0.04 user         0.03 sys
+            93798400  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10353  page reclaims
+                 217  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   3  messages received
+                   7  signals received
+                 341  voluntary context switches
+                 279  involuntary context switches
+            25349078  instructions retired
+            11832453  cycles elapsed
+             1884568  peak memory footprint
