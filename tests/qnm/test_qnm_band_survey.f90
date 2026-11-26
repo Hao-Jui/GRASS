@@ -29,7 +29,7 @@ program test_qnm_band_survey
   complex(wp), parameter :: probe_zeros(2) = [(1.2_wp, -1.e-4_wp), (1.7_wp, -1.e-5_wp)], probe_pole = (1.5_wp, 0.2_wp)
   complex(wp), parameter :: bary_nodes(3) = [(-0.8_wp, 0._wp), (0.1_wp, 0._wp), (0.9_wp, 0._wp)]
   real(wp) :: background_energy = 0.89164e15_wp, band(2) = [0.3_wp, 5._wp]
-  real(wp) :: shooting_bar = 2.e-3_wp, forced_tolerance = 1.e-30_wp
+  real(wp) :: shooting_bar = 2.e-3_wp, forced_tolerance = 1.e-30_wp, f_im_bar = 1.857e-6_wp
   integer :: n_mu = 6
   character(len=128) :: equation_of_state = 'neutral_N1_K100'
   character(len=256) :: parameter_file
@@ -46,7 +46,7 @@ program test_qnm_band_survey
   integer :: ios, j, k, window, checked_calls
   logical :: degree_paths(2), polish_roots = .false., production_survey = .false., use_split = .false.
   namelist /qnm_band_survey/ SDIV, MDIV, equation_of_state, neutral_equilibrium_tol, background_energy, &
-    n_mu, band, shooting_bar, forced_tolerance, polish_roots, production_survey, surrogate, use_split
+    n_mu, band, shooting_bar, forced_tolerance, f_im_bar, polish_roots, production_survey, surrogate, use_split
 
   surrogate = 0
   call get_command_argument(1, parameter_file)
@@ -105,6 +105,9 @@ program test_qnm_band_survey
       call assert_true(trim(modes(j))//' frequency against independent shooting', shooting_gap <= shooting_bar)
       call assert_true(trim(modes(j))//' pole and equator node counts', all(result%node_counts(:,j) == j-1))
     end do
+    ! Spurious F width: f_im_bar lies between |Im| with the native weak lapse term (1.9948e-6, fails) and with the
+    ! consistent one (1.7281e-6) (records/qnm/im_mechanism.md).
+    call assert_true('F spurious width below the lapse-term bar', abs(aimag(result%roots(1))) <= f_im_bar)
   end if
   if (polish_roots .and. result%status == NEUTRAL_OK) call polish_pointwise_roots()
 
