@@ -38,7 +38,8 @@ contains
 
   subroutine allocate_workspace
     real(wp), allocatable :: sgp_term_1d(:)
-    integer :: n
+    real(wp) :: even_point(0:LMAX)
+    integer :: n, m
     logical :: rebuild_projection_weights
     allocate(e_gsm_cache(SDIV,MDIV), e_rsm_cache(SDIV,MDIV), e2alpha_r2_cache(SDIV,MDIV))
     allocate(Acoup4_cache(SDIV,MDIV))
@@ -118,20 +119,10 @@ contains
       weighted_gama_basis = gama_product_weights
       weighted_psi_mean = psi_product_weights(:,1)
       weighted_psi_basis = psi_product_weights(:,2:)
-      ! (4/pi) of the cosine projection times -1/(4n) of the Green kernel; -1 removes the axis value.
-      do n = 1, LMAX
-        recon_psi_basis(:,n) = -(cos(real(2*n, wp) * acos(mu)) - 1._wp) / (pi * real(n, wp))
-      end do
       weighted_omega_basis = spread(angular_quad_weights * sin_theta, 2, LMAX) * P1_2n_1(:,2:LMAX+1)
-      recon_gama_basis = 0._wp
-      recon_gama_basis(:,1) = 1._wp
-      do n = 2, LMAX
-        recon_gama_basis(1:MDIV-1,n) = sin_2n_1_theta(1:MDIV-1,n) * sin_theta_inv(1:MDIV-1) / real(2*n-1, wp)
-        recon_gama_basis(MDIV,n) = 1._wp
-      end do
-      do n = 1, LMAX
-        recon_omega_basis(1:MDIV-1,n) = -P1_2n_1(1:MDIV-1,n+1) * sin_theta_inv(1:MDIV-1) / real(2*n*(2*n-1), wp)
-        recon_omega_basis(MDIV,n) = 0.5_wp
+      do m = 1, MDIV
+        call reconstruction_basis_at(mu(m), even_point, recon_gama_basis(m,:), recon_omega_basis(m,:), &
+          recon_psi_basis(m,:))
       end do
     end if
   end subroutine allocate_workspace
@@ -155,6 +146,36 @@ contains
     deallocate(S_metric_rho, S_metric_gama, S_metric_omega, S_metric_sphi)
     deallocate(D2_metric_rho, D2_metric_gama, D2_metric_omega, D2_metric_sphi)
   end subroutine deallocate_workspace
+
+  ! The reconstruction functions of the multipoles at mu: P_2n (n = 0..LMAX), and for n = 1..LMAX the gama basis
+  ! sin((2n-1) theta)/((2n-1) sin theta), the omega basis -P^1_{2n-1}/(2n (2n-1) sin theta) (1 and 1/2 on the axis)
+  ! and the psi basis, (4/pi) of the cosine projection times -1/(4n) of the Green kernel with the axis value removed.
+  subroutine reconstruction_basis_at(mu_point, even, gama_basis, omega_basis, psi_basis)
+    use toolkit_mod, only: legendre, plgndr
+    real(wp), intent(in) :: mu_point
+    real(wp), intent(out) :: even(0:LMAX), gama_basis(:), omega_basis(:), psi_basis(:)
+    real(wp) :: sin_point, theta, sin_inv
+    integer :: n
+
+    sin_point = sqrt(1.0_wp - mu_point**2)
+    theta = asin(sin_point)
+    sin_inv = 0._wp
+    if (sin_point > 1.e-12_wp) sin_inv = 1._wp / sin_point
+    do n = 0, LMAX
+      even(n) = legendre(2*n, mu_point)
+    end do
+    do n = 1, LMAX
+      psi_basis(n) = -(cos(real(2*n, wp) * acos(mu_point)) - 1._wp) / (pi * real(n, wp))
+      if (sin_inv == 0._wp) then
+        gama_basis(n) = 1._wp
+        omega_basis(n) = 0.5_wp
+      else
+        gama_basis(n) = 1._wp
+        if (n > 1) gama_basis(n) = sin(real(2*n - 1, wp) * theta) * sin_inv / real(2*n-1, wp)
+        omega_basis(n) = -plgndr(2*n - 1, 1, mu_point) * sin_inv / real(2*n*(2*n-1), wp)
+      end if
+    end do
+  end subroutine reconstruction_basis_at
 
   subroutine compute_effective_d01gaf_weights(x, w)
     real(wp), intent(in) :: x(:)

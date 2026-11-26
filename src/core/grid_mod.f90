@@ -5,31 +5,20 @@ module grid_mod
 contains
 
   subroutine make_grid
-    use para_mod, only: SDIV, MDIV, s_gp, mu, DS, DM, pi, wp, &
+    use para_mod, only: SDIV, MDIV, s_gp, mu, pi, wp, &
                         angular_collocation, COLLOCATION_UNI, COLLOCATION_LEG, COLLOCATION_CHEB, &
                         D_mu, D_mu_t, D2_mu, w_mu
     implicit none
     integer  :: i, n
     real(wp) :: x, x_prev, p_n, dp_n
 
-    s_gp = [(real(i, wp), i=0, SDIV-1)] * DS
-
+    call grid_nodes(SDIV, MDIV, s_gp, mu, w_mu)
     select case (angular_collocation)
     case (COLLOCATION_UNI)
-      mu = [(real(i, wp), i=0, MDIV-1)] * DM
-      mu(MDIV) = 1.0_wp
       D_mu_t = transpose(D_mu)
-    case (COLLOCATION_LEG)
-      call gauss_lobatto(MDIV, mu, w_mu)
+    case (COLLOCATION_LEG, COLLOCATION_CHEB)
       call barycentric_diff_matrices(mu, D_mu, D2_mu)
       D_mu_t = transpose(D_mu)
-    case (COLLOCATION_CHEB)
-      call chebyshev_lobatto_points(MDIV, mu)
-      call clenshaw_curtis_weights(MDIV, w_mu)
-      call barycentric_diff_matrices(mu, D_mu, D2_mu)
-      D_mu_t = transpose(D_mu)
-    case default
-      error stop "make_grid: unknown collocation mode"
     end select
 
     ! Note: Consider using a dedicated library for this
@@ -53,6 +42,30 @@ contains
       if (mod(n, 2) == 1) mu((n + 1) / 2) = 0.5_wp
     end if
   end subroutine make_grid
+
+  ! The radial and angular nodes of the solver grid laws at n_s x n_mu: s uniform on [0, SMAX], mu by the angular
+  ! collocation (with its weights for Legendre and Chebyshev). make_grid uses them at SDIV x MDIV.
+  subroutine grid_nodes(n_s, n_mu, s, mu, w)
+    use para_mod, only: SMAX, wp, angular_collocation, COLLOCATION_UNI, COLLOCATION_LEG, COLLOCATION_CHEB
+    integer, intent(in) :: n_s, n_mu
+    real(wp), intent(out) :: s(n_s), mu(n_mu)
+    real(wp), intent(inout) :: w(:)
+    integer :: i
+
+    s = [(real(i, wp), i=0, n_s-1)] * (SMAX / (real(n_s, wp) - 1.0_wp))
+    select case (angular_collocation)
+    case (COLLOCATION_UNI)
+      mu = [(real(i, wp), i=0, n_mu-1)] * (1.0_wp / (real(n_mu, wp) - 1.0_wp))
+      mu(n_mu) = 1.0_wp
+    case (COLLOCATION_LEG)
+      call gauss_lobatto(n_mu, mu, w)
+    case (COLLOCATION_CHEB)
+      call chebyshev_lobatto_points(n_mu, mu)
+      call clenshaw_curtis_weights(n_mu, w)
+    case default
+      error stop "make_grid: unknown collocation mode"
+    end select
+  end subroutine grid_nodes
 
   subroutine legendre_and_deriv(n, x, p, dp)
     use para_mod, only: wp

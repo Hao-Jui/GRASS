@@ -358,6 +358,16 @@ foreach(test ${INTEG_TESTS})
     ENVIRONMENT "GRASS_TIMING=0;GRASS_E_CENTER=0.8e15")
 endforeach()
 set_tests_properties(test_gr_uniform PROPERTIES TIMEOUT 480)
+add_executable(test_green_rule integration/test_green_rule.f90)
+target_link_libraries(test_green_rule test_utils grass_ci_lib)
+add_test(NAME test_green_rule COMMAND test_green_rule WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_green_rule PROPERTIES FIXTURES_REQUIRED OutputDirs RUN_SERIAL TRUE TIMEOUT 120
+  PASS_REGULAR_EXPRESSION "green_rule: [0-9]+ passed, 0 failed"
+  ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
+add_test(NAME test_green_rule_export_refused COMMAND test_green_rule export-refused
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(test_green_rule_export_refused PROPERTIES FIXTURES_REQUIRED OutputDirs TIMEOUT 60
+  PASS_REGULAR_EXPRESSION "an export grid other than the solver grid needs green_rule = GREEN_CELL")
 set_tests_properties(test_gr_uryu PROPERTIES
   RUN_SERIAL TRUE
   ENVIRONMENT "GRASS_TIMING=0")

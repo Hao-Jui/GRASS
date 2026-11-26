@@ -105,7 +105,14 @@ $(BINDIR)/test_quasiradial_block: qnm/test_quasiradial_block.f90 $(LIBGRASS)
 	@mkdir -p $(BINDIR)
 	$(FC) $(FFLAGS) -o $@ $< $(LIBGRASS) $(LIBS)
 
-integration: $(INTEG_TESTS) $(RESTART_TEST) test_quasiradial_block
+integration: $(INTEG_TESTS) $(RESTART_TEST) test_quasiradial_block test_green_rule
+
+test_green_rule: integration/test_green_rule.f90 unit/test_utils.f90 $(LIBGRASS)
+	@mkdir -p $(BINDIR)
+	@$(FC) $(FFLAGS) -o $(BINDIR)/$@ unit/test_utils.f90 integration/test_green_rule.f90 $(LIBGRASS) $(LIBS)
+	@cd .. && mkdir -p Cont Res && OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 timeout 120 tests/$(BINDIR)/$@ | grep "green_rule: [0-9]* passed, 0 failed"
+	@cd .. && tests/$(BINDIR)/$@ export-refused 2>&1 | grep -q "an export grid other than the solver grid needs green_rule = GREEN_CELL" \
+	  && echo "  test_green_rule export-refused: refused"
 
 sanitizer: test_gr_uniform
 	@echo "Sanitizer build passed."

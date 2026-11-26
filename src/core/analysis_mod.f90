@@ -7,9 +7,10 @@ subroutine mass_radius()
                       r_e, r_ratio, r_circ, &
                       mass, mass_0, mass_s, mass_p, T_kin, ang_mom, chi, Omega_K, &
                       B_coup, mphi_r, pi, KAPPA, C, G, MSUN, &
-                      v_plus, v_minus, V_rr_p, V_rr_m, output
+                      v_plus, v_minus, V_rr_p, V_rr_m, output, green_rule, GREEN_CELL
   use toolkit_mod, only: interp, deriv_s_1d, integrate_profiles
   use spin_derivatives_mod, only: deriv_s_sub, deriv_m_sub
+  use cell_green_mod, only: cell_ray_integrals
   implicit none
   integer :: s, j
   integer, dimension(MDIV) :: s_peak_idx
@@ -34,8 +35,11 @@ subroutine mass_radius()
   real(wp), dimension(SDIV) :: d_r_e, d_g_e, d_o_e
   real(wp), dimension(SDIV) :: dd_r_e, dd_g_e, dd_o_e
   real(wp) :: l_minus, e_minus
+  ! Cell Green rule: prefactors of e+p, p and rest-mass density in matter columns 1-5 (cell_ray_integrals).
+  real(wp), allocatable :: cell_prefactor(:,:,:,:)
 
   call prepare_common_data(rho_0, gama_mu_0, rho_mu_0, ww_mu_0, gama_mu_1, rho_mu_1, sphi_mu_0, use_scalar)
+  if (green_rule == GREEN_CELL) allocate(cell_prefactor(SDIV,MDIV,5,3), source=0.0_wp)
   Mass   = 0.0_wp
   mass_0 = 0.0_wp
   mass_s = 0.0_wp
@@ -104,6 +108,15 @@ subroutine mass_radius()
                                 (energy_t(:,s) + pressure_t(:,s)) * acoup4 * sqrlf * invlf
       mu_integrand_buffer(:,5) = mu_integrand_buffer(:,4) * omg_t(:,s)
       mu_integrand_buffer(:,6) = mu_integrand_buffer(:,2) * mask_sphi
+      if (green_rule == GREEN_CELL) then
+        cell_prefactor(s,:,1,1) = e2ag*acoup4*invlf*(1.0_wp+vel_safe+2.0_wp*sqrlf*s1*sqr1mmu2*r_e*ww_t(:,s)*e_mr)
+        cell_prefactor(s,:,1,2) = 2.0_wp*e2ag*acoup4
+        cell_prefactor(s,:,2,3) = ehgr*acoup3/sqrt(1.0_wp-vel_safe)
+        cell_prefactor(s,:,3,1) = ehgr*acoup3/sqrt(1.0_wp-vel_safe)
+        cell_prefactor(s,:,3,2) = -cell_prefactor(s,:,3,1)
+        cell_prefactor(s,:,4,1) = sqr1mmu2*exp(2.0_wp*alpha_t(:,s)+gama_t(:,s)-rho_t(:,s))*acoup4*sqrlf*invlf
+        cell_prefactor(s,:,5,1) = cell_prefactor(s,:,4,1)*omg_t(:,s)
+      end if
       ! Scalar-field energy rho_phi sqrt(gamma), rho_phi = (|grad phi|^2 + 2 V)/(8 pi)
       ! (wolfram/verify_st_binding_energy.wls): potential part and r^2-free gradient part.
       mu_integrand_buffer(:,7) = ehgr * vphi / (4.0_wp*pi)
@@ -129,6 +142,7 @@ subroutine mass_radius()
 
   ! Matter integrals: radial quadrature along each ray ends at the stellar surface, then mu.
   call surface_truncated_integrals(ray_integrand, rho_0 > 0.0_wp, ray_integrals)
+  if (green_rule == GREEN_CELL) call cell_ray_integrals(cell_prefactor, [2, 2, 2, 3, 3], ray_integrals(:,1:5))
   call integrate_profiles(mu, ray_integrals, ray_results)
 
   Mass    = (ray_results(1) + integral_results(1)) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G

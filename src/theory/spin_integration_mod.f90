@@ -8,12 +8,15 @@ module spin_integration_mod
                       r_ratio, r_e, enthalpy_min, s_e, SMAX, &
                       Omega_c, Omega_e, sphi_m, &
                       B_coup, mphi_r, mass, mass_0, ang_mom, &
-                      A_diff, lambda1, lambda2, solver_type, output, timing, eos_file
+                      A_diff, lambda1, lambda2, solver_type, output, timing, eos_file, &
+                      h_center, active_theory, THEORY_GR, green_rule, GREEN_CELL, log_h
   use cheb_mod, only: cheb_fit_stats, cheb_std_base, cheb_get_deriv_point
   use eos_mod, only: n0_at_e
   use exporter_mod, only: initial_data_for_sacra_aei
   use export_paths_mod, only: SACRA_EXPORT_DIR
-  use toolkit_mod, only: bessel_even_tables
+  use toolkit_mod, only: bessel_even_tables, prepare_eos_product_rule, EOS_PRODUCT_PRESSURE, EOS_PRODUCT_NODES
+  use cell_green_mod
+  use green_evaluation_mod, only: green_state_save
   use spin_derivatives_mod, only: deriv_s_sub, deriv_m_sub
   use spin_workspace_mod
   use lapack_interfaces_mod, only: dgemm, dpbsv
@@ -220,8 +223,8 @@ contains
     end do
   end subroutine build_source_terms
 
-  subroutine project_integrate(root_mphi_re)
-    real(wp), intent(in) :: root_mphi_re
+  subroutine project_integrate(r_e_new, root_mphi_re)
+    real(wp), intent(in) :: r_e_new, root_mphi_re
     integer, parameter :: TILE = 8
     integer :: ncols, c1, c2, ic, n
     real(wp) :: f2n(SDIV), lp(SDIV), rs(SDIV), mscale(SDIV), unit_ratio(SDIV)
@@ -232,18 +235,20 @@ contains
     D2_metric_omega(:,1) = 0.0_wp
     if (is_massive_scalar()) mscale = radial_quad_weights * wfac_cache * root_mphi_re
 
-    f2n = 1.0_wp
-    do c1 = 1, LMAX+1, ncols
-      c2 = min(LMAX+1, c1 + ncols - 1)
-      call dgemm('N', 'N', SDIV, c2-c1+1, MDIV, 1.0_wp, S_metric_rho, SDIV, &
-                 weighted_even_basis(:,c1:c2), MDIV, 0.0_wp, proj_work(:,1:c2-c1+1), SDIV)
-      do ic = 1, c2 - c1 + 1
-        n = c1 + ic - 2
-        call green_rho(n, f2n, proj_work(:,ic), radial_quad_weights, rad_left_rho, rad_ratio_s, &
-                       D2_metric_rho(:,c1+ic-1), lp, rs)
-        f2n(2:) = f2n(2:) * rad_ratio_g(2:)
+    if (green_rule /= GREEN_CELL) then
+      f2n = 1.0_wp
+      do c1 = 1, LMAX+1, ncols
+        c2 = min(LMAX+1, c1 + ncols - 1)
+        call dgemm('N', 'N', SDIV, c2-c1+1, MDIV, 1.0_wp, S_metric_rho, SDIV, &
+                   weighted_even_basis(:,c1:c2), MDIV, 0.0_wp, proj_work(:,1:c2-c1+1), SDIV)
+        do ic = 1, c2 - c1 + 1
+          n = c1 + ic - 2
+          call green_rho(n, f2n, proj_work(:,ic), radial_quad_weights, rad_left_rho, rad_ratio_s, &
+                         D2_metric_rho(:,c1+ic-1), lp, rs)
+          f2n(2:) = f2n(2:) * rad_ratio_g(2:)
+        end do
       end do
-    end do
+    end if
 
     if (is_massive_scalar()) then
       do c1 = 1, LMAX+1, ncols
@@ -269,7 +274,7 @@ contains
       end do
     end if
 
-    if (LMAX > 0) then
+    if (LMAX > 0 .and. green_rule /= GREEN_CELL) then
       f2n(1) = 1.0_wp
       f2n(2:) = rad_ratio_g(2:)
       do c1 = 1, LMAX, ncols
@@ -313,6 +318,8 @@ contains
         D2_metric_psi(SDIV,:) = 0.0_wp
       end if
     end if
+
+    if (green_rule == GREEN_CELL) call cell_green_targets(r_e_new)
 
   contains
 
@@ -423,6 +430,220 @@ contains
 
   end subroutine project_integrate
 
+  ! Green targets with one cubic per radial cell for every source on each ray, used by both kernels and all evaluation
+  ! nodes. Inside the star (cells left of the first outward root of the unclamped first integral) and in the centre
+  ! cell the source over r**2 is integrated against r dr; in the cells outside it the source itself against dr/r. The
+  ! matter terms are prefactor x (e+p) and prefactor x p with the EOS at the cubic of the first integral
+  ! (eos_cell_products). Per ray the cell moments, then the angular projection, then the cumulative sums. The sources,
+  ! pieces, node sums and weights are kept as the representation of green_evaluation_mod (r_e_new of the sources).
+  subroutine cell_green_targets(r_e_new)
+    real(wp), intent(in) :: r_e_new
+    integer, parameter :: np = EOS_PRODUCT_NODES, routes = 4
+    real(wp), allocatable :: reduced(:,:,:), bounded(:,:,:), prefactor(:,:,:)
+    real(wp), allocatable :: acc_in(:,:,:), acc_out(:,:,:), m_in(:,:,:), m_out(:,:,:)
+    real(wp), allocatable :: raw_all(:,:), projected(:)
+    real(wp), allocatable :: prefix_all(:,:,:), suffix_all(:,:,:), weight_all(:,:,:)
+    type(ray_roots), allocatable :: roots(:)
+    real(wp) :: raw_h(SDIV), column(SDIV), smooth(4,2*routes), weight
+    real(wp), allocatable :: out_width(:), out_x(:,:,:), out_w(:,:,:,:)
+    integer, allocatable :: out_cell(:)
+    integer :: n_out
+    integer :: last_ray(MDIV), band_lo, band_hi, m
+    integer :: n_lo(routes), n_hi(routes), ray, cell, last, i, route, n, p, q, form, k, status
+    integer :: p_tab(0:LMAX,routes), q_tab(0:LMAX,routes)
+
+    if (active_theory /= THEORY_GR .or. B_coup /= 0._wp .or. mphi_r /= 0._wp) &
+      error stop 'cell Green rule: GR without scalar field only'
+    if (.not. is_spherical() .and. trim(solver_type) /= 'uniform') &
+      error stop 'cell Green rule: uniform rotation only'
+    cell_green_calls = cell_green_calls+1
+    call prepare_cell_rule()
+    if (any(cell_matter_table /= [real(size(log_h),wp), log_h(1), log_h(size(log_h))])) then
+      call prepare_eos_product_rule(EOS_PRODUCT_PRESSURE, cell_matter_rule, status, structural=.true., &
+        gauss_points=EOS_PRODUCT_NODES)
+      if (status /= 0) error stop 'cell Green rule: EOS without a usable tail'
+      cell_matter_table = [real(size(log_h),wp), log_h(1), log_h(size(log_h))]
+    end if
+    n_lo = [0, 1, 1, 1]
+    n_hi = [LMAX, LMAX, LMAX, LMAX]
+    if (is_spherical()) n_hi(3:4) = 0
+    do route = 1, routes
+      do n = n_lo(route), n_hi(route)
+        call cell_route_powers(route, n, p_tab(n,route), q_tab(n,route))
+      end do
+    end do
+    allocate(reduced(SDIV,MDIV,routes), bounded(SDIV,MDIV,routes), prefactor(SDIV,MDIV,2*routes))
+    allocate(acc_in(SDIV-1,0:LMAX,routes), acc_out(SDIV-1,0:LMAX,routes), &
+      m_in(0:LMAX,routes,SDIV-1), m_out(0:LMAX,routes,SDIV-1))
+    call cell_sources(reduced, bounded, prefactor)
+
+    ! The unclamped first integral on every ray; the fluid runs from the centre to its first outward root.
+    allocate(raw_all(SDIV,MDIV), projected(SDIV))
+    allocate(out_cell(3*SDIV), out_width(3*SDIV), out_x(np,2,3*SDIV), out_w(np,2,2,3*SDIV))
+    allocate(roots(MDIV), prefix_all(SDIV,0:LMAX,routes), suffix_all(SDIV,0:LMAX,routes), weight_all(MDIV,0:LMAX,routes))
+    prefix_all = 0._wp; suffix_all = 0._wp; weight_all = 0._wp
+    do ray = 1, MDIV
+      call ray_first_integral(ray, .true., raw_h, last)
+      raw_all(:,ray) = raw_h
+      last_ray(ray) = last
+    end do
+
+    ! Cells inside the fluid on every ray (1..band_lo) and outside it on every ray (band_hi+1..): the non-matter
+    ! moments of the projected sources, once; the band between is done per ray.
+    band_lo = minval(last_ray)
+    band_hi = maxval(last_ray)
+    acc_in = 0._wp
+    acc_out = 0._wp
+    do route = 1, routes
+      do n = n_lo(route), n_hi(route)
+        call cell_route_powers(route, n, p, q)
+        projected = 0._wp
+        do m = 1, MDIV
+          projected = projected+cell_angular_weight(route, n, m)*reduced(:,m,route)
+        end do
+        do cell = 1, band_lo
+          i = cell_first(cell)
+          acc_in(cell,n,route) = dot_product(cell_inner(:,cell,p,1), projected(i:i+3))
+          acc_out(cell,n,route) = dot_product(cell_outer(:,cell,q,1), projected(i:i+3))
+        end do
+        projected = 0._wp
+        do m = 1, MDIV
+          projected = projected+cell_angular_weight(route, n, m)*bounded(:,m,route)
+        end do
+        do cell = band_hi+1, SDIV-1
+          i = cell_first(cell)
+          acc_in(cell,n,route) = dot_product(cell_inner(:,cell,p,2), projected(i:i+3))
+          acc_out(cell,n,route) = dot_product(cell_outer(:,cell,q,2), projected(i:i+3))
+        end do
+      end do
+    end do
+
+    do ray = 1, MDIV
+      raw_h = raw_all(:,ray)
+      last = last_ray(ray)
+
+      m_in = 0._wp
+      m_out = 0._wp
+      do cell = band_lo+1, band_hi
+        form = merge(1, 2, cell <= last)
+        i = cell_first(cell)
+        do route = 1, routes
+          do n = n_lo(route), n_hi(route)
+            p = p_tab(n,route); q = q_tab(n,route)
+            if (form == 1) then
+              m_in(n,route,cell) = dot_product(cell_inner(:,cell,p,1), reduced(i:i+3,ray,route))
+              m_out(n,route,cell) = dot_product(cell_outer(:,cell,q,1), reduced(i:i+3,ray,route))
+            else
+              m_in(n,route,cell) = dot_product(cell_inner(:,cell,p,2), bounded(i:i+3,ray,route))
+              m_out(n,route,cell) = dot_product(cell_outer(:,cell,q,2), bounded(i:i+3,ray,route))
+            end if
+          end do
+        end do
+      end do
+
+      ! Matter of every wet piece of the ray into the cell moments.
+      call ray_matter_pieces(raw_h, last, cell_matter_rule, ray, n_out, out_cell, out_width, out_x, out_w, roots(ray))
+      cell = 0
+      do k = 1, n_out
+        if (out_cell(k) /= cell) then
+          cell = out_cell(k)
+          i = cell_first(cell)
+          smooth = matmul(cell_cardinal(:,:,cell), prefactor(i:i+3,ray,:))
+        end if
+        call matter_piece_moments(cell, out_width(k), out_x(:,:,k), out_w(:,:,:,k), smooth, n_lo, n_hi, &
+          m_in(:,:,cell), m_out(:,:,cell))
+      end do
+
+      do route = 1, routes
+        do n = n_lo(route), n_hi(route)
+          weight = cell_angular_weight(route, n, ray)
+          weight_all(ray,n,route) = weight
+          acc_in(:,n,route) = acc_in(:,n,route)+weight*m_in(n,route,:)
+          acc_out(:,n,route) = acc_out(:,n,route)+weight*m_out(n,route,:)
+        end do
+      end do
+    end do
+
+    do route = 1, routes
+      do n = n_lo(route), n_hi(route)
+        call cell_route_powers(route, n, p, q)
+        call cell_green_column(p, q, acc_in(:,n,route), acc_out(:,n,route), column, prefix_all(:,n,route), &
+          suffix_all(:,n,route))
+        select case (route)
+        case (1)
+          D2_metric_rho(:,n+1) = column
+        case (2)
+          D2_metric_gama(:,n+1) = column
+        case (3)
+          D2_metric_omega(:,n+1) = column
+        case default
+          column(SDIV) = 0._wp
+          D2_metric_psi(:,n) = column
+        end select
+      end do
+    end do
+    call green_state_save(r_e_new, is_spherical(), n_lo, n_hi, reduced, bounded, prefactor, last_ray, roots, &
+      prefix_all, suffix_all, weight_all)
+  end subroutine cell_green_targets
+
+  real(wp) function cell_angular_weight(route, n, ray) result(weight)
+    integer, intent(in) :: route, n, ray
+    select case (route)
+    case (1)
+      weight = weighted_even_basis(ray,n+1)
+    case (2)
+      weight = weighted_gama_basis(ray,n)
+    case (3)
+      weight = weighted_omega_basis(ray,n)
+    case default
+      weight = weighted_psi_basis(ray,n)
+    end select
+  end function cell_angular_weight
+
+  ! Sources of the four routes (1 rho, 2 gama, 3 omega, 4 psi) on every ray, from build_source_terms: the matter
+  ! prefactors of e+p and p over r**2 (prefactor(:,:,2 route-1) and (:,:,2 route)), the rest T = S - r**2 (A (e+p) + B p)
+  ! as is (bounded) and T/r**2 (reduced), whose centre value is its limit T''(0)/2, taken with the radial derivative
+  ! of precompute applied twice.
+  subroutine cell_sources(reduced, bounded, prefactor)
+    real(wp), intent(out) :: reduced(:,:,:), bounded(:,:,:), prefactor(:,:,:)
+    real(wp) :: first(SDIV,MDIV), second(SDIV,MDIV), base(SDIV), vel_fac(SDIV), matter_sum(SDIV)
+    integer :: m, route
+
+    prefactor = 0._wp
+    bounded = 0._wp
+    do m = 1, MDIV
+      vel_fac = 1._wp/(1._wp-velocity_sq(:,m))
+      base = 8._wp*pi*e2alpha_r2_cache(:,m)*Acoup4_cache(:,m)
+      prefactor(:,m,1) = e_gsm_cache(:,m)*base*(1._wp+velocity_sq(:,m))*vel_fac
+      prefactor(:,m,2) = e_gsm_cache(:,m)*rho(:,m)*base
+      prefactor(:,m,4) = e_gsm_cache(:,m)*base*(2._wp+gama(:,m))
+      bounded(:,m,1) = S_metric_rho(:,m)
+      bounded(:,m,2) = S_metric_gama(:,m)
+      if (.not. is_spherical()) then
+        prefactor(:,m,5) = -e_gsm_cache(:,m)*e_rsm_cache(:,m)*base*vel_fac* &
+          (2._wp*(omg(:,m)-ww(:,m))+ww(:,m)*(1._wp+velocity_sq(:,m)))
+        prefactor(:,m,6) = e_gsm_cache(:,m)*e_rsm_cache(:,m)*base*ww(:,m)
+        prefactor(:,m,7) = base*velocity_sq(:,m)*vel_fac
+        prefactor(:,m,8) = base
+        bounded(:,m,3) = S_metric_omega(:,m)
+        bounded(:,m,4) = S_metric_psi(:,m)
+      end if
+      matter_sum = energy(:,m)+pressure(:,m)
+      do route = 1, 4
+        bounded(:,m,route) = bounded(:,m,route) &
+          -s2_geom*(prefactor(:,m,2*route-1)*matter_sum+prefactor(:,m,2*route)*pressure(:,m))
+      end do
+    end do
+    do route = 1, 4
+      call deriv_s_sub(bounded(:,:,route), first)
+      call deriv_s_sub(first, second)
+      reduced(1,:,route) = 0.5_wp*second(1,:)
+      do m = 1, MDIV
+        reduced(2:,m,route) = bounded(2:,m,route)/s2_geom(2:)
+      end do
+    end do
+  end subroutine cell_sources
+
   subroutine reconstruct()
     call dgemm('N','T', SDIV, MDIV, LMAX+1, 1.0_wp, D2_metric_rho, SDIV, P_2n, MDIV, &
                0.0_wp, target_rho, SDIV)
@@ -483,7 +704,7 @@ contains
     call build_source_terms(r_e_new)
     if (timing) then; call cpu_time(t1); dt(2) = t1 - t0; call cpu_time(t0); end if
 
-    call project_integrate(root_mphi_re)
+    call project_integrate(r_e_new, root_mphi_re)
     if (timing) then; call cpu_time(t1); dt(3) = t1 - t0; call cpu_time(t0); end if
 
     call reconstruct()

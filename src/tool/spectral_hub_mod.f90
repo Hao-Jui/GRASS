@@ -3,7 +3,7 @@ module spectral_hub_mod
   use precision_mod, only: wp
   implicit none
   private
-  public :: legendre_sequence, gauss_legendre, gauss_lobatto, &
+  public :: legendre_sequence, gauss_legendre, gauss_legendre_refined, gauss_lobatto, &
             chebyshev_lobatto_points, clenshaw_curtis_weights, barycentric_diff_matrices, &
             barycentric_weights, integrate_tabulated, integrate_at_gauss_nodes
 
@@ -55,13 +55,27 @@ contains
   subroutine gauss_legendre(n, x, w)
     integer, intent(in) :: n
     real(wp), intent(out) :: x(n), w(n)
+    call gauss_legendre_rule(n, x, w, .false.)
+  end subroutine gauss_legendre
+
+  subroutine gauss_legendre_refined(n, x, w)
+    integer, intent(in) :: n
+    real(wp), intent(out) :: x(n), w(n)
+    call gauss_legendre_rule(n, x, w, .true.)
+  end subroutine gauss_legendre_refined
+
+  subroutine gauss_legendre_rule(n, x, w, refine)
+    integer, intent(in) :: n
+    real(wp), intent(out) :: x(n), w(n)
+    logical, intent(in) :: refine
     integer :: i, iter, m
-    real(wp) :: z, z1, pn, pnm1, dp, ddp, pi, scale
+    real(wp) :: z, z1, pn, pnm1, dp, ddp, pi, scale, tolerance
 
     if (n < 1) error stop "gauss_legendre: n must be at least 1"
 
     pi = 4.0_wp * atan(1.0_wp)
     m = (n + 1) / 2
+    tolerance = merge(epsilon(1._wp),newton_tol,refine)
 
     do i = 1, m
       z = cos(pi * (i - 0.25_wp) / (n + 0.5_wp))
@@ -72,14 +86,21 @@ contains
           error stop "gauss_legendre: Newton step became singular"
         z1 = z;  z = z1 - pn / dp
         scale = max(1.0_wp, abs(z), abs(z1))
-        if (abs(z - z1) <= newton_tol * scale) exit
+        if (abs(z - z1) <= tolerance * scale) exit
       end do
       if (iter > max_newton_iter) error stop "gauss_legendre: Newton iteration did not converge"
       x(i) = -z;  x(n+1-i) = z
-      w(i) = 2.0_wp / ((1.0_wp - z*z) * dp*dp);  w(n+1-i) = w(i)
+      if (refine) then
+        call legendre_sequence(n, z, pn, pnm1)
+        call legendre_derivatives(n, z, pn, pnm1, dp, ddp)
+        w(i) = 2.0_wp / ((1.0_wp - z)*(1.0_wp + z)*dp*dp)
+      else
+        w(i) = 2.0_wp / ((1.0_wp - z*z)*dp*dp)
+      end if
+      w(n+1-i) = w(i)
     end do
     call to_unit_interval(n, x, w)
-  end subroutine gauss_legendre
+  end subroutine gauss_legendre_rule
 
   subroutine gauss_lobatto(n, x, w)
     integer, intent(in)  :: n

@@ -6,7 +6,7 @@ module perturbation_grid_mod
   use spectral_hub_mod, only: gauss_legendre, barycentric_diff_matrices
   use ope_eq_mod, only: deriv_s_and_ss_1d
   use regrid_mod, only: regrid_fields
-  use toolkit_mod, only: integrate_profiles
+  use toolkit_mod, only: integrate_profiles, lagrange_monomials, surface_power_moments, EOS_PRODUCT_NODES
   use lapack_interfaces_mod, only: dgbtrf, dgbtrs, dgbmv, dgbcon, zgetrf, zgetrs, zgemm, dlacn2, dgesv
   implicit none
   private
@@ -30,7 +30,7 @@ module perturbation_grid_mod
   ! response and 2 e+p, so that <w_kind G>_i is the sum of w G(x) over cells i-1 and i (exact for G of degree
   ! < SURFACE_PRODUCT_NODES).
   ! log_h(n,p,i,ray): the enthalpy model of the weights at x (enthalpy_min plus the monotone fit), inside the fluid.
-  integer, parameter :: SURFACE_PRODUCT_NODES = 6
+  integer, parameter :: SURFACE_PRODUCT_NODES = EOS_PRODUCT_NODES
   integer, parameter :: SURFACE_KERNEL_HALF_WIDTH = 2
   real(wp), parameter :: SURFACE_KERNEL(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH) = &
     [1._wp/90._wp, -23._wp/180._wp, 37._wp/30._wp, -23._wp/180._wp, 1._wp/90._wp]
@@ -220,25 +220,6 @@ contains
     status = NEUTRAL_OK
   end subroutine fitted_panel_rule
 
-  ! Monomial coefficients of the Lagrange basis on the nodes: lagrange(k+1,n) multiplies t**k in L_n.
-  subroutine lagrange_monomials(nodes, lagrange, info)
-    real(wp), intent(in) :: nodes(:)
-    real(wp), intent(out) :: lagrange(:,:)
-    integer, intent(out) :: info
-    real(wp) :: vandermonde(size(nodes),size(nodes))
-    integer :: pivots(size(nodes)), np, node, k
-
-    np = size(nodes)
-    lagrange = 0._wp
-    do node = 1, np
-      lagrange(node,node) = 1._wp
-      do k = 0, np-1
-        vandermonde(node,k+1) = nodes(node)**k
-      end do
-    end do
-    call dgesv(np, np, vandermonde, np, pivots, lagrange, np, info)
-  end subroutine lagrange_monomials
-
   real(wp) function uniform_background_enthalpy(r, mu, potential, velocity_squared) result(h)
     use para_mod, only: h_center, gama, rho, Omega_e
     use spin_updates_mod, only: barotropic_enthalpy
@@ -252,29 +233,25 @@ contains
   end function uniform_background_enthalpy
 
   ! Product quadrature of the corrected surface moments on the support (surface_product_set) for the EOS density
-  ! response and e+p on native linear endpoint functions. number_form: the displacement closure's response h*n/cs2
-  ! in place of (e+p)/cs2 above the tail join; the two coincide in the analytic tail.
+  ! response and e+p on native linear endpoint functions (eos_cell_products on the PCHIP enthalpy of each ray).
+  ! number_form: the displacement closure's response h*n/cs2 in place of (e+p)/cs2 above the tail join; the two
+  ! coincide in the analytic tail.
   subroutine surface_product_quadrature(s, mu, potentials, cutoff, status, products, number_form)
-    use para_mod, only: r_e, enthalpy_min, log_h, MB, C, KSCALE
-    use eos_mod, only: pe_at_h, tail_gamma, pchip_slopes, hermite_eval, hermite_eval_dual, find_cell
+    use para_mod, only: r_e, log_h
+    use eos_mod, only: pchip_slopes, hermite_eval, hermite_eval_dual, find_cell
     use ad_mod, only: dual, dual_var
-    use toolkit_mod, only: expm1_safe
-    use brent_mod, only: brent_core
+    use toolkit_mod, only: eos_product_rule, prepare_eos_product_rule, eos_cell_products, &
+      EOS_PRODUCT_RESPONSE, EOS_PRODUCT_NUMBER
     real(wp), intent(in) :: s(:), mu(:), potentials(:,:,:), cutoff(:)
     integer, intent(out) :: status
     type(surface_product_set), intent(out) :: products
     logical, intent(in), optional :: number_form
-    integer, parameter :: quadrature_order = 4, np = SURFACE_PRODUCT_NODES
-    real(wp) :: gx(quadrature_order), gw(quadrature_order), spacing_s, surface, join_response, power
-    real(wp) :: h(size(s)), slopes(size(s)), fit_floor, slope_at_surface, knot
-    real(wp) :: left, right, panel_left, panel_right, left_h, right_h, width, scaled_cut
-    real(wp) :: x, value, response, p, e, velocity_squared, join_enthalpy
-    real(wp) :: unit_nodes(np), unit_weights(np), lagrange(np,np)
-    real(wp), allocatable :: knots(:), point_x(:), point_w(:,:,:)
-
+    integer, parameter :: np = SURFACE_PRODUCT_NODES
+    type(eos_product_rule) :: rule
+    real(wp) :: spacing_s, surface, h(size(s)), slopes(size(s)), fit_floor, slope_at_surface
+    real(wp) :: left, right, left_h, right_h, width, x, velocity_squared
     type(dual) :: h_at_surface
-    logical :: number_density
-    integer :: ns, nm, ray, i, last, guard, k, node, points, info, first_cell
+    integer :: ns, nm, ray, i, last, guard, k, node, first_cell, kinds, rule_status
 
     status = NEUTRAL_BAD_INPUT
     ns = size(s); nm = size(mu)
@@ -290,23 +267,15 @@ contains
     if (any(cutoff <= s(3)) .or. any(cutoff >= s(ns-1))) return
     if (.not. allocated(log_h)) return
 
-    if (size(log_h) < 2 .or. tail_gamma <= 1._wp .or. tail_gamma > 2._wp) return
-    knots = exp(log_h)-enthalpy_min
-    if (knots(1) <= 0._wp .or. knots(2) <= knots(1)) return
-    call pe_at_h(exp(log_h(1)), p, e, density_response=join_response)
-    if (.not. ieee_is_finite(join_response) .or. join_response <= 0._wp) return
-    join_enthalpy = e+p
-    power = 1._wp/(tail_gamma-1._wp)
-    number_density = .false.
-    if (present(number_form)) number_density = number_form
-    call gauss_legendre(quadrature_order, gx, gw)
+    kinds = EOS_PRODUCT_RESPONSE
+    if (present(number_form)) then
+      if (number_form) kinds = EOS_PRODUCT_NUMBER
+    end if
+    call prepare_eos_product_rule(kinds, rule, rule_status)
+    if (rule_status /= 0) return
     allocate(products%first(nm), products%last(nm), products%x(np,2,ns,nm), products%w(np,2,2,2,ns,nm), &
       products%log_h(np,2,ns,nm))
     products%first = 0; products%last = -1; products%x = 0._wp; products%w = 0._wp; products%log_h = 0._wp
-    call gauss_legendre(np, unit_nodes, unit_weights)
-    call lagrange_monomials(unit_nodes, lagrange, info)
-    if (info /= 0) return
-    allocate(point_x(64), point_w(2,2,64))
 
     do ray = 1, nm
       surface = cutoff(ray)
@@ -330,7 +299,7 @@ contains
       node = last
       do k = last, 1, -1
         node = k
-        if (h(k) >= knots(1)) exit
+        if (h(k) >= rule%knots(1)) exit
       end do
       products%first(ray) = node-7
       first_cell = products%first(ray)-SURFACE_KERNEL_HALF_WIDTH-1
@@ -345,29 +314,8 @@ contains
         right_h = 0._wp
         if (right < surface) right_h = h(i+1)
         if (right_h < 0._wp .or. left_h <= right_h) return
-        points = 0
-        panel_left = left
-        ! Above the tail, each EOS knot in the cell starts a new Gauss panel.
-        k = find_cell(knots, left_h)
-        if (left_h > knots(size(knots))) k = size(knots)
-        if (knots(k) >= left_h) k = k-1
-        do while (k >= 1)
-          knot = knots(k)
-          if (knot <= right_h) exit
-          call brent_core(sqrt(2._wp), sqrt(2._wp), sqrt(2._wp), 0._wp, scaled_cut, knot_residual, &
-            relative_tol=8._wp*epsilon(1._wp))
-          panel_right = max(panel_left, min(right, left+(scaled_cut-1._wp)*width))
-          call add_crust_panel(panel_left, panel_right)
-          panel_left = panel_right
-          k = k-1
-        end do
-        if (right_h < knots(1)) then
-          call crust_products(left, panel_left)
-          call tail_products(panel_left, right)
-        else
-          call add_crust_panel(panel_left, right)
-          call crust_products(left, right)
-        end if
+        call eos_cell_products(rule, left, s(i+1), right, surface, slope_at_surface, left_h, right_h, &
+          ray_enthalpy, cell_enthalpy, products%x(:,:,i,ray), products%w(:,:,:,:,i,ray), products%log_h(:,:,i,ray))
       end do
     end do
     if (.not. all(ieee_is_finite(products%w)) .or. .not. all(ieee_is_finite(products%log_h))) return
@@ -375,161 +323,16 @@ contains
 
   contains
 
-    subroutine knot_residual(t, residual)
+    real(wp) function ray_enthalpy(x_ray)
+      real(wp), intent(in) :: x_ray
+      ray_enthalpy = hermite_eval(s,h,slopes,i,x_ray)
+    end function ray_enthalpy
+
+    real(wp) function cell_enthalpy(t)
       real(wp), intent(in) :: t
-      real(wp), intent(out) :: residual
-      ! Work in the local cell coordinate to keep Brent's abscissas distinct as the bracket shrinks.
-      residual = (hermite_eval([1._wp,2._wp],h(i:i+1),width*slopes(i:i+1),1,t)-knot)/(left_h-right_h)
-    end subroutine knot_residual
-
-    subroutine add_crust_panel(a, b)
-      real(wp), intent(in) :: a, b
-      real(wp) :: t
-
-      if (b <= a) return
-      do node = 1, quadrature_order
-        x = a+(b-a)*gx(node)
-        value = enthalpy_min+hermite_eval(s,h,slopes,i,x)
-        if (number_density) then
-          call pe_at_h(value, p, e, number_response=response)
-          response = response*(MB*C*C*KSCALE)*exp(value)
-        else
-          call pe_at_h(value, p, e, density_response=response)
-        end if
-        t = (x-left)/width
-        call record_point((b-a)/width*gw(node)*[1._wp-t,t], [response, e+p])
-      end do
-    end subroutine add_crust_panel
-
-    subroutine record_point(hat_weights, scalars)
-      real(wp), intent(in) :: hat_weights(2), scalars(2)
-      real(wp), allocatable :: grown_x(:), grown_w(:,:,:)
-
-      if (points == size(point_x)) then
-        allocate(grown_x(2*points), grown_w(2,2,2*points))
-        grown_x(:points) = point_x; grown_w(:,:,:points) = point_w
-        call move_alloc(grown_x, point_x); call move_alloc(grown_w, point_w)
-      end if
-      points = points+1
-      point_x(points) = x
-      point_w(:,1,points) = hat_weights*scalars(1)
-      point_w(:,2,points) = hat_weights*scalars(2)
-    end subroutine record_point
-
-    ! Part 1 of cell i on [a, b]: the recorded knot-panel points condensed onto the Lagrange basis of six nodes.
-    subroutine crust_products(a, b)
-      real(wp), intent(in) :: a, b
-      real(wp) :: t, basis
-      integer :: g, n, power_index
-
-      if (b <= a) return
-      products%x(:,1,i,ray) = a+(b-a)*unit_nodes
-      do n = 1, np
-        products%log_h(n,1,i,ray) = enthalpy_min+hermite_eval(s,h,slopes,i,products%x(n,1,i,ray))
-      end do
-      do g = 1, points
-        t = (point_x(g)-a)/(b-a)
-        do n = 1, np
-          basis = 0._wp
-          do power_index = np, 1, -1
-            basis = basis*t+lagrange(power_index,n)
-          end do
-          products%w(n,:,:,1,i,ray) = products%w(n,:,:,1,i,ray)+point_w(:,:,g)*basis
-        end do
-      end do
-    end subroutine crust_products
-
-    ! Part 2 of cell i, the tail on [a, b]: w_kind = P_kind d**(Q-1), Q = q (response) or q+1 (e+p), with P_kind
-    ! interpolated at six nodes and the moments of d**(Q-1) t**k of surface_power_moments.
-    subroutine tail_products(a, b)
-      real(wp), intent(in) :: a, b
-      real(wp) :: hat0(2), hat1(2), exponent, mu_k(0:np), depth_a, regular
-      integer :: n, kind, endpoint
-
-      if (b <= a) return
-      products%x(:,2,i,ray) = a+(b-a)*unit_nodes
-      do n = 1, np
-        products%log_h(n,2,i,ray) = enthalpy_min+hermite_eval(s,h,slopes,i,products%x(n,2,i,ray))
-      end do
-      depth_a = surface-a
-      hat0 = [s(i+1)-a, a-left]/width
-      hat1 = (b-a)/width*[-1._wp, 1._wp]
-      do kind = 1, 2
-        exponent = power+real(kind-1,wp)
-        call surface_power_moments([a,b], surface, exponent, mu_k)
-        do n = 1, np
-          regular = tail_prefactor(products%x(n,2,i,ray), enthalpy_density=kind == 2)
-          do endpoint = 1, 2
-            products%w(n,endpoint,kind,2,i,ray) = (b-a)/width*depth_a**(exponent-1._wp)*regular* &
-              sum(lagrange(:,n)*(hat0(endpoint)*mu_k(0:np-1)+hat1(endpoint)*mu_k(1:np)))
-          end do
-        end do
-      end do
-    end subroutine tail_products
-
-    ! enthalpy_density: e+p over d**power instead of the response over d**(power-1).
-    real(wp) function tail_prefactor(x_tail, enthalpy_density) result(prefactor)
-      real(wp), intent(in) :: x_tail
-      logical, intent(in), optional :: enthalpy_density
-      real(wp) :: depth, response_scale
-
-      depth = 0._wp
-      response_scale = slope_at_surface
-      if (abs(surface-x_tail) > 8._wp*spacing(surface)) then
-        depth = hermite_eval(s,h,slopes,i,x_tail)
-        response_scale = expm1_safe(depth)/(surface-x_tail)
-      end if
-      if (present(enthalpy_density)) then
-        if (enthalpy_density) then
-          prefactor = join_enthalpy*exp(depth-knots(1))*(response_scale/expm1_safe(knots(1)))**power
-          return
-        end if
-      end if
-      ! The regular quotient extends to the dry endpoint. Normalize by the EOS response at the join.
-      prefactor = join_response*exp(2._wp*(depth-knots(1)))*(response_scale/expm1_safe(knots(1)))**(power-1._wp)
-    end function tail_prefactor
+      cell_enthalpy = hermite_eval([1._wp,2._wp],h(i:i+1),width*slopes(i:i+1),1,t)
+    end function cell_enthalpy
   end subroutine surface_product_quadrature
-
-  ! integrals(k) = int_0^1 t**k (1-f t)**(q-1) dt on a wet interval below the surface (t inward-to-outward, f its width
-  ! over the depth of its inner end), k = 0..ubound, for the tail product rules; zero for an empty interval.
-  pure subroutine surface_power_moments(wet, surface, q, integrals)
-    real(wp), intent(in) :: wet(2), surface, q
-    real(wp), intent(out) :: integrals(0:)
-    real(wp) :: depth, fraction, ratio, coefficient, binomial, largest, term
-    integer :: j, k, l
-
-    integrals = 0._wp
-    if (wet(2) <= wet(1)) return
-    depth = surface-wet(1)
-    fraction = (wet(2)-wet(1))/depth
-    ratio = 1._wp-fraction
-    ! A local binomial series up to f = 1/2 avoids the cancellation of the primitives, which lose (1/f)**(k+1).
-    if (fraction < 0.5_wp) then
-      do j = 0, ubound(integrals,1)
-        integrals(j) = 1._wp/real(j+1,wp)
-      end do
-      coefficient = 1._wp
-      do k = 1, 96
-        coefficient = coefficient*fraction*(real(k,wp)-q)/real(k,wp)
-        largest = 0._wp
-        do j = 0, ubound(integrals,1)
-          term = coefficient/real(k+j+1,wp)
-          integrals(j) = integrals(j)+term
-          largest = max(largest, abs(term)/integrals(j))
-        end do
-        if (largest <= epsilon(1._wp)) exit
-      end do
-    else
-      do j = 0, ubound(integrals,1)
-        binomial = 1._wp
-        do l = 0, j
-          integrals(j) = integrals(j)+binomial*(1._wp-ratio**(q+real(l,wp)))/(q+real(l,wp))
-          binomial = -binomial*real(j-l,wp)/real(l+1,wp)
-        end do
-        integrals(j) = integrals(j)/fraction**(j+1)
-      end do
-    end if
-  end subroutine surface_power_moments
 
   ! Points of a product set in ray, cell, part and node order (cells and parts with a nonzero weight): position x,
   ! ray, cell, weights w(endpoint, kind), background jets q interpolated as in surface_fitted_quadrature, the

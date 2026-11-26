@@ -26,6 +26,8 @@ module para_mod
   character(len=20) :: solver_type = "uryu"
   integer, parameter :: COLLOCATION_UNI = 1, COLLOCATION_LEG = 2, COLLOCATION_CHEB = 3
   integer :: angular_collocation = COLLOCATION_LEG
+  integer, parameter :: GREEN_NODAL = 0, GREEN_CELL = 1
+  integer :: green_rule = GREEN_NODAL
 
   ! -- Resolutions -----------------------------------------------------------
   integer, parameter :: res  = 200
@@ -48,6 +50,8 @@ module para_mod
   ! -- Solver state ----------------------------------------------------------
   logical :: output = .false.
   logical :: sacra_export = .false.
+  integer :: sacra_sdiv = 0
+  integer :: sacra_mdiv = 0
   logical :: spec_export = .false.
   logical :: timing = .false.
   logical :: quasi_radial_modes = .false.

@@ -9,7 +9,8 @@ module rotation_solver_mod
                       r_e, r_ratio, h_center, SDIV, MDIV, &
                       B_coup, mphi_r, F_j, &
                       sphi_c, sphi_m, Omega_c, Omega_e, &
-                      Fmax_h, n_of_relaxation_steps, timing, solver_type,shooting,SHOOT_2D,FIX2,neutral_equilibrium_tol
+                      Fmax_h, n_of_relaxation_steps, timing, solver_type,shooting,SHOOT_2D,FIX2,neutral_equilibrium_tol, &
+                      green_rule, GREEN_CELL
   use spin_workspace_mod, only: dif, &
     target_rho, target_gama, target_ww, target_sphi, &
     metric_method, scalar_method, &
@@ -21,6 +22,7 @@ module rotation_solver_mod
     allocate_workspace, deallocate_workspace
   use spin_integration_mod, only: get_all_targets, update_alpha_potential, output_helper
   use spin_relaxation_mod, only: relaxation
+  use green_evaluation_mod, only: green_state_reset
   use spin_updates_mod, only: reset_uryu_peak_cache, &
     update_equatorial_radius, update_angular_velocity, update_eos_and_velocity
   implicit none
@@ -57,6 +59,8 @@ subroutine rotation_solver
 
   call allocate_workspace
   if (trim(solver_type) == "uryu") call reset_uryu_peak_cache()
+  ! A solve starts without a Green representation: its first radius update reads the nodes.
+  if (green_rule == GREEN_CELL) call green_state_reset()
   !write(*,*) h_center, r_ratio
   ! ---------------------------------------------------------------
   ! Main iteration loop
