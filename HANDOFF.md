@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-26: sphere Im floor re-attributed after the cell rule; 1601 perturbation grid does NOT help (dev pick of 03b6098)
+
+- `records/qnm/im_floor_attribution.md/.tsv`, evidence 74 files. MPA1_SR sphere F, CELL equilibrium, strict stop, Im x 1e9 code (physical Im at the lowest plotted spin ~15).
+- Perturbation grid, exact TOV background: 401 +1361 (earlier), 801 +30.0, 1601 -71.0. Not converging monotonically; the small 801 value is a sign crossing. My predicted x45 gain at 1601 is REFUTED. QNM 1601 x 8 costs 46.6 s / 3.39 GiB against 22.2 s / 1.71 GiB.
+- Trial set (5,3) -> (8,3): Im +71.4 at 801 (CELL and TOV alike), +67.9 at 1601 (CELL; no TOV partner); Re -7.25e-5. Largest single knob with the radial grid. At 1601 with (8,3): +10.0.
+- CELL minus TOV on the same receiver: +13.07 at 801, +13.08 at 1601 (equilibrium 801), +14.6 from equilibrium 401; unchanged by MDIV 61, LMAX 14, twelve rays, trials (8,3). So it is neither angular, harmonic cutoff, rays nor trial basis; cause open (candidates: TOV reference map, EOS treatment difference).
+- H1 sphere (10,0): -20.0 at 801, -2.1 at 1601.
+- Verdict: sequence stays at 801. Floor ~4e-8 to 1e-7 is set by perturbation radial grid and trial basis together, 3-7x the lowest-spin signal. The lane's "metric surface rows next" rests on the older record `qnm_m0_im_residual.md`, not on these rows. Worktree `GRASS.wt/im_floor` pruned.
+
 ## 2026-11-26: MPA1_SR spin sequence regenerated on the cell rule, one grid; paper figure re-rendered (dev pick of 114a3a9)
 
 - `records/qnm/qnm_f_spin_mpa1.tsv` replaced: `GREEN_CELL`, SDIV 801 = QNM 801 (`background_refinement` 1), MDIV 41, eight rays; F 28 rows, H1 26 (H2/H3 not regenerated). All 28 equilibria and Mb/chi shoots converged under the rule up to the top spin. Record `records/qnm/qnm_f_spin_mpa1_cell.md`, evidence md5 cbbc1a298dcae309d9ce279636688431.
