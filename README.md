@@ -41,10 +41,12 @@ cmake --build build -j
 ./build/grass
 
 # Run the full test suite
-ctest --test-dir build --output-on-failure
+ctest --preset release
 ```
 
-Outputs land in `Cont/` (diagnostics) and `Res/res.rst` (restart binary).
+The release test preset runs 6 concurrent CTest jobs. Test outputs are in
+`artefact/Cont/<test>/` and `artefact/Res/<test>/`. Production runs write
+diagnostics to `Cont/` and the restart binary to `Res/res.rst`.
 
 ---
 
