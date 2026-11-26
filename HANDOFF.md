@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-26: surface metric rows and the background curvature kink: mechanism confirmed, exact jets admissible through hat moments, pole still not improved (dev picks 243f2fa, e772a8d; scratch only)
+
+- `records/qnm/surface_metric_rows.md/.tsv`, evidence md5 05f469f8ba799e442d79a36dfa2428e1 (scratch source diff inside), `wolfram/surface_metric_rows/` 2 scripts all PASS. Builds on `records/qnm/surface_rows_design.md` (T6, F3; its unbuilt step P2 is what was tested). Current dev form (lapse term landed). Sphere, cell rule, (8,3), 801 x 8, Im x 1e9.
+- Mechanism: all background second derivatives sit in the value-jet vacuum block (`stationary_metric_mod.f90:521-524`, `qnm_metric_rows_mod.f90:55-69`); on the sphere the field equations make it C_reg + e K + p K', a d^1.25 kink (not a jump) for MPA1_SR. The seven-point nodal second difference equals the five-hat moment of the true second derivative (Peano identity, <= 2e-10 per row; 1.2e-7 at the tail-join rows = quadrature across the unsplit join), i.e. the functional the matter gets; pointwise exact jets leave the T6 defect. Per-row defect measured -0.190, -0.095, +0.022, +0.024 against the model -0.189, -0.095, +0.023, +0.024.
+- Tests: exact - nodal predicted +1915.199, measured +1915.186; mirrored curvature +4071.18 against +4071.22; surface mid-cell (SDIV 802): exact-jet excess +1915.2 -> -1290.0 (ratio -0.674, model -0.580), nodal pole +43.36 -> +52.32 (not explained).
+- P2 (curvature through the matter's hat moments) with exact jets everywhere: Im -77.05, Re moves 1.6e-7 relative; rows alone are at parity with nodal jets (-0.318). P2 on the nodal route is worse (+69.5: double smoothing), so P2 is for a pointwise supply only. Label MECHANISM-ONLY (bar: within 10 % of +43.4 or below).
+- Work budget, nodal -> exact everywhere with P2: areal lapse product +16.58 -> -0.26 (removed by the evaluator supply); tr with compression +22.55 -> -78.82; rr -1.49 -> +15.74; gauge test +5.68 -> -13.72. The interior tr term +25.5 -> -68.7 is set by the exact supply at fitted/product points and s*, not by the rows; not investigated.
+- Report-only, nodal / P2 exact: H1 sphere -9.68 / -7.73; chi 0.10 F (5,3) +143.57 / +30.69; (8,3) +210.32 / +94.85 (physical width unknown).
+- Not landed, no patch. Would-be callers of P2: `displacement_qnm_mod.f90:1027,1033`, `potential_qnm_mod.f90:1021,1905`, `dirac_qnm_mod.f90:544` (+ `:824-825`), `stationary_f_mode_mod.f90:913`. Not checked: crust EOS, survey path, other closures, the 802 nodal move, the interior tr change. Worktree `GRASS.wt/surface_rows` pruned (40 MB scratch deleted).
+
 ## 2026-11-26: background values and all six jets from the Green representation: exact and consistent, but NO-GAIN for the pole (dev pick of f236823; scratch only, nothing landed)
 
 - `records/core/green_jets.md/.tsv`, evidence 80 files (md5 in `green_jets_evidence.md5`), four Wolfram scripts `wolfram/green_jets/` all PASS. Base 5178af0 (before the lapse landing; "native form" = pre-landing weak form). Im x 1e9 code.
