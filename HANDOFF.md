@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 LANDED 586a144: cell Green rule (selector, default native), point evaluation of the Green representation, SACRA export on an independent grid
+- dev 586a144 (lane commit 2626e1f, +2057/-286, 18 files). New modules `src/theory/cell_green_mod.f90`, `green_evaluation_mod.f90`
+  (`green_evaluate(s(:), mu(:), fields, status, d_ds)`), `green_matter_mod.f90` (`green_evaluate_matter`); `grid_nodes` out of `make_grid`;
+  EOS cell products and surface moments shared from `toolkit_mod`.
+- Parameters: `green_rule` (`GREEN_NODAL` default = previous route, bitwise; `GREEN_CELL` = cell rule, GR + uniform rotation only),
+  `sacra_sdiv`, `sacra_mdiv` (0 = solver grid; another grid needs `GREEN_CELL`, native refuses). The untracked local `src/para_panel.f90`
+  received the four declarations (owner informed).
+- Gates: lane full serial suite 79/79, no existing reference changed, four sentinel tests byte-identical; on dev after the cherry-pick
+  `test_green_rule` (+ refusal entry) and seven sentinels pass. Full suite not rerun on dev (docs-only difference).
+- One new test executable `test_green_rule` (1.95 s; rule vs native self-convergence 101/201, evaluator, export); existing tests cannot
+  host it (they stop inside model setup against frozen references).
+- Known limits: scalar-tensor and differential rotation stay native (differential extension funded, scalar kernel moments derived:
+  `records/core/scalar_kernel_moments.md`); M at axis 0.80 MPA1_SR 2.3e-8 vs native's 3.5e-9 self-difference; no gain in mu; per
+  iteration ~8x native at equal SDIV; a second solve at a different SDIV in one process fails on stale `radial_quad_weights`
+  (`spin_workspace_mod.f90:54`); SACRA reader that rebuilds the grid from the header untested; m = 0 Im(F) effect not yet measured.
+- Rollback: `git revert 586a144` and remove the four panel lines.
+
 ## 2026-11-25 Kernel moments of the massive scalar field for the cell Green rule: derived, eight Wolfram identities pass (design only)
 - Record `records/core/scalar_kernel_moments.md`; scripts `wolfram/scalar_moments/` (`run_all.sh` through the RSS watchdog); logs
   `records/core/scalar_kernel_moments_logs.tar.zst`. No production change. Worktree `GRASS.wt/scalar_moments` removed.
