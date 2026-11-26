@@ -3,8 +3,8 @@
 set -u
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-driver=$(mktemp /tmp/grass-physical-driver.XXXXXX) || exit 1
-input=$(mktemp /tmp/grass-physical-output.XXXXXX) || exit 1
+driver=$(mktemp "${TMPDIR:-/tmp}"/grass-physical-driver.XXXXXX) || exit 1
+input=$(mktemp "${TMPDIR:-/tmp}"/grass-physical-output.XXXXXX) || exit 1
 trap 'rm -f "$driver" "$input"' EXIT
 
 # The stand-in prints its argument file; the first line of that file is its exit status.

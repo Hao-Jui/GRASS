@@ -23,9 +23,6 @@ jobs:
       - name: Build
         run: cmake --build build -j$(nproc)
 
-      - name: Create output directories
-        run: mkdir -p Cont Res
-
       - name: Run unit tests
         run: ctest --test-dir build -R "test_(ad|spline|interp|spectral|brent|eos|regression_gate|neutral_|stationary_metric)" --output-on-failure
 

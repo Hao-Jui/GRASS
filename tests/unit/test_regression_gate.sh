@@ -2,8 +2,8 @@
 set -u
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-props=$(mktemp /tmp/grass-regression-props.XXXXXX) || exit 1
-ref=$(mktemp /tmp/grass-regression-ref.XXXXXX) || exit 1
+props=$(mktemp "${TMPDIR:-/tmp}"/grass-regression-props.XXXXXX) || exit 1
+ref=$(mktemp "${TMPDIR:-/tmp}"/grass-regression-ref.XXXXXX) || exit 1
 trap 'rm -f "$props" "$ref"' EXIT
 
 passed=0

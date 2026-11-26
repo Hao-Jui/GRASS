@@ -24,6 +24,7 @@ logs/
 # Runtime output directories
 Cont/
 Res/
+/artefact/
 
 # MATLAB scripts
 *.m

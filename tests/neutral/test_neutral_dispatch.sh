@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
 set -eu
 executable=$1
-root=$(cd "$(dirname "$0")/../.." && pwd)
 export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-work=$(mktemp -d)
+if [ "${2:-}" ]; then
+  cd "$2"
+  work=./Res
+else
+  root=$(cd "$(dirname "$0")/../.." && pwd)
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  ln -s "$root/eos" "$work/eos"
+  mkdir "$work/Cont" "$work/Res"
+  cd "$work"
+fi
 output=$work/output
-trap 'rm -rf "$work"' EXIT
-ln -s "$root/eos" "$work/eos"
-mkdir "$work/Cont" "$work/Res"
-cd "$work"
 for choice in 2d rp m0-trials; do
   "$executable" "$choice" > "$output" 2>&1
 done
