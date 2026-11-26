@@ -1,0 +1,460 @@
+budget	partition	component	row_class	re_code	im_code	scalar_value	s	mu	evidence
+Q1-401-to-801	row-class		centre-and-first-neighbours	-2.6473489973579659e-14	+9.6234770445455330e-15				cases/q1-classes401/run.log:18
+Q1-401-to-801	row-class		wet-interior	+4.6654757988647316e-08	-3.6169965151711447e-08				cases/q1-classes401/run.log:19
+Q1-401-to-801	row-class		surface	+1.7814581685579728e-07	-1.6090028854847025e-07				cases/q1-classes401/run.log:20
+Q1-401-to-801	row-class		exterior	+1.5171083001301350e-09	-1.6704582134081817e-09				cases/q1-classes401/run.log:21
+Q1-401-to-801	row-class		outer	+2.6971141064041963e-15	-3.6544253679513682e-15				cases/q1-classes401/run.log:22
+Q1-401-to-801	row-class		weak-readout	+3.1107604848278182e-06	-1.1326020783404620e-06				cases/q1-classes401/run.log:23
+Q1-401-to-801	closure	first-order-whole		+3.3370783142952483e-06	-1.3313431383736862e-06				cases/q1-classes401/run.log:24
+Q1-401-to-801	closure	parts-sum		+3.3370781441960171e-06	-1.3313427842850002e-06				cases/q1-classes401/run.log:24
+Q1-401-to-801	closure	parts-minus-whole		-1.7009923116171949e-13	+3.5408868605722678e-13				cases/q1-classes401/run.log:24
+Q1-801-to-1601	row-class		centre-and-first-neighbours	-1.3557572818592378e-14	+4.9543042267049399e-15				cases/q1-stable801/run.log:20
+Q1-801-to-1601	row-class		wet-interior	+6.2347242982599130e-09	-6.0167535337842849e-09				cases/q1-stable801/run.log:21
+Q1-801-to-1601	row-class		surface	+1.5557160367630890e-08	-1.0179071110132551e-08				cases/q1-stable801/run.log:22
+Q1-801-to-1601	row-class		exterior	+3.2976700910687294e-10	-3.4626514866726282e-10				cases/q1-stable801/run.log:23
+Q1-801-to-1601	row-class		outer	-3.3367662385687576e-16	+7.2484021520117905e-17				cases/q1-stable801/run.log:24
+Q1-801-to-1601	row-class		weak-readout	+2.2994620683139809e-07	-8.4458731447192705e-08				cases/q1-stable801/run.log:26
+Q1-801-to-1601	closure	first-order-whole		+2.5206784461524230e-07	-1.0100081621281687e-07				cases/q1-stable801/run.log:27
+Q1-801-to-1601	closure	parts-sum		+2.5206784461514632e-07	-1.0100081621298855e-07				cases/q1-stable801/run.log:27
+Q1-801-to-1601	closure	parts-minus-whole		-9.5979420835752907e-20	-1.7168299049660600e-19				cases/q1-stable801/run.log:27
+Q3-CELL-minus-TOV	row-class		centre-and-first-neighbours	+4.6586813909068281e-13	+1.5799858538821117e-12				cases/q3-classes801/run.log:20
+Q3-CELL-minus-TOV	row-class		wet-interior	+1.3803079317479074e-07	-8.9766169236621078e-08				cases/q3-classes801/run.log:21
+Q3-CELL-minus-TOV	row-class		surface	-8.1518952340029096e-08	+9.9751378375278661e-08				cases/q3-classes801/run.log:22
+Q3-CELL-minus-TOV	row-class		exterior	+2.2760895758763147e-09	-1.6245993711355257e-09				cases/q3-classes801/run.log:23
+Q3-CELL-minus-TOV	row-class		outer	+3.2392960928706097e-17	-3.6003098890811298e-17				cases/q3-classes801/run.log:24
+Q3-CELL-minus-TOV	row-class		weak-readout	+1.2998027585042268e-09	+4.7078146091343523e-09				cases/q3-classes801/run.log:26
+Q3-CELL-minus-TOV	closure	first-order-whole		+6.0088199069744689e-08	+1.3070004326525763e-08				cases/q3-classes801/run.log:27
+Q3-CELL-minus-TOV	closure	parts-sum		+6.0088199069674239e-08	+1.3070004326507187e-08				cases/q3-classes801/run.log:27
+Q3-CELL-minus-TOV	closure	parts-minus-whole		-7.0449318409916261e-20	-1.8576822196715896e-20				cases/q3-classes801/run.log:27
+Q1-801-to-1601	surface-field-jet	helicity-field-1/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:17
+Q1-801-to-1601	surface-field-jet	helicity-field-2/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:18
+Q1-801-to-1601	surface-field-jet	helicity-field-3/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:19
+Q1-801-to-1601	surface-field-jet	helicity-field-4/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:20
+Q1-801-to-1601	surface-field-jet	helicity-field-5/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:21
+Q1-801-to-1601	surface-field-jet	helicity-field-6/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:22
+Q1-801-to-1601	surface-field-jet	helicity-field-7/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:23
+Q1-801-to-1601	surface-field-jet	helicity-field-8/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:24
+Q1-801-to-1601	surface-field-jet	helicity-field-9/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:25
+Q1-801-to-1601	surface-field-jet	helicity-field-10/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:26
+Q1-801-to-1601	surface-field-jet	helicity-field-1/D_r	surface	+5.7513530379743243e-10	-3.5384416631890819e-09				cases/q1-surface801/run.log:27
+Q1-801-to-1601	surface-field-jet	helicity-field-2/D_r	surface	+3.1744465022666840e-11	-1.6114922238945141e-11				cases/q1-surface801/run.log:28
+Q1-801-to-1601	surface-field-jet	helicity-field-3/D_r	surface	+8.4803736063558991e-09	+1.7946553430009157e-09				cases/q1-surface801/run.log:29
+Q1-801-to-1601	surface-field-jet	helicity-field-4/D_r	surface	+1.6959899513237666e-08	+3.5900341329640907e-09				cases/q1-surface801/run.log:30
+Q1-801-to-1601	surface-field-jet	helicity-field-5/D_r	surface	+3.1744524702704024e-11	-1.6114751089378515e-11				cases/q1-surface801/run.log:31
+Q1-801-to-1601	surface-field-jet	helicity-field-6/D_r	surface	+3.1744437838533163e-11	-1.6114834697791317e-11				cases/q1-surface801/run.log:32
+Q1-801-to-1601	surface-field-jet	helicity-field-7/D_r	surface	+8.4769445904590040e-13	-7.2345008318328190e-13				cases/q1-surface801/run.log:33
+Q1-801-to-1601	surface-field-jet	helicity-field-8/D_r	surface	+8.4769215673143974e-13	-7.2345238470677352e-13				cases/q1-surface801/run.log:34
+Q1-801-to-1601	surface-field-jet	helicity-field-9/D_r	surface	+8.4770366455166177e-13	-7.2344002815818407e-13				cases/q1-surface801/run.log:35
+Q1-801-to-1601	surface-field-jet	helicity-field-10/D_r	surface	+8.4770393318301160e-13	-7.2343998585136864e-13				cases/q1-surface801/run.log:36
+Q1-801-to-1601	surface-field-jet	helicity-field-1/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:37
+Q1-801-to-1601	surface-field-jet	helicity-field-2/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:38
+Q1-801-to-1601	surface-field-jet	helicity-field-3/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:39
+Q1-801-to-1601	surface-field-jet	helicity-field-4/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:40
+Q1-801-to-1601	surface-field-jet	helicity-field-5/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:41
+Q1-801-to-1601	surface-field-jet	helicity-field-6/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:42
+Q1-801-to-1601	surface-field-jet	helicity-field-7/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:43
+Q1-801-to-1601	surface-field-jet	helicity-field-8/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:44
+Q1-801-to-1601	surface-field-jet	helicity-field-9/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:45
+Q1-801-to-1601	surface-field-jet	helicity-field-10/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:46
+Q1-801-to-1601	surface-field-jet	helicity-field-1/D_rr	surface	+2.4194118831153877e-04	-4.9328213038152973e-04				cases/q1-surface801/run.log:47
+Q1-801-to-1601	surface-field-jet	helicity-field-2/D_rr	surface	+2.1059530209212505e-06	-9.5745787474518932e-07				cases/q1-surface801/run.log:48
+Q1-801-to-1601	surface-field-jet	helicity-field-3/D_rr	surface	+3.1799707244070045e-04	-2.7265813547091547e-04				cases/q1-surface801/run.log:49
+Q1-801-to-1601	surface-field-jet	helicity-field-4/D_rr	surface	+6.3599800609295679e-04	-5.4525924711192313e-04				cases/q1-surface801/run.log:50
+Q1-801-to-1601	surface-field-jet	helicity-field-5/D_rr	surface	+2.1059529634416815e-06	-9.5745767346306405e-07				cases/q1-surface801/run.log:51
+Q1-801-to-1601	surface-field-jet	helicity-field-6/D_rr	surface	+2.1059529444063486e-06	-9.5745774217220663e-07				cases/q1-surface801/run.log:52
+Q1-801-to-1601	surface-field-jet	helicity-field-7/D_rr	surface	-3.8613165688121565e-09	-5.7023883220621352e-08				cases/q1-surface801/run.log:53
+Q1-801-to-1601	surface-field-jet	helicity-field-8/D_rr	surface	-3.8613161401491736e-09	-5.7023877630733395e-08				cases/q1-surface801/run.log:54
+Q1-801-to-1601	surface-field-jet	helicity-field-9/D_rr	surface	-3.8613152350280568e-09	-5.7023889163562528e-08				cases/q1-surface801/run.log:55
+Q1-801-to-1601	surface-field-jet	helicity-field-10/D_rr	surface	-3.8613142282546284e-09	-5.7023901305020554e-08				cases/q1-surface801/run.log:56
+Q1-801-to-1601	surface-field-jet	helicity-field-1/D_rtheta	surface	+1.7766429953613263e-44	-5.0501918782425525e-45				cases/q1-surface801/run.log:57
+Q1-801-to-1601	surface-field-jet	helicity-field-2/D_rtheta	surface	+1.1774769591094749e-24	-5.4398660297140451e-25				cases/q1-surface801/run.log:58
+Q1-801-to-1601	surface-field-jet	helicity-field-3/D_rtheta	surface	+2.0751346976987859e-27	+5.2322768805939530e-26				cases/q1-surface801/run.log:59
+Q1-801-to-1601	surface-field-jet	helicity-field-4/D_rtheta	surface	+2.0918272141928657e-27	+3.8398100179519900e-26				cases/q1-surface801/run.log:60
+Q1-801-to-1601	surface-field-jet	helicity-field-5/D_rtheta	surface	-1.0171287271018084e-26	+3.5381181979615109e-27				cases/q1-surface801/run.log:61
+Q1-801-to-1601	surface-field-jet	helicity-field-6/D_rtheta	surface	-1.0171259024479103e-26	+3.5381403223282277e-27				cases/q1-surface801/run.log:62
+Q1-801-to-1601	surface-field-jet	helicity-field-7/D_rtheta	surface	+5.3321413916400855e-27	+7.3272346434571466e-26				cases/q1-surface801/run.log:63
+Q1-801-to-1601	surface-field-jet	helicity-field-8/D_rtheta	surface	+5.3321414099662247e-27	+7.3272342290108224e-26				cases/q1-surface801/run.log:64
+Q1-801-to-1601	surface-field-jet	helicity-field-9/D_rtheta	surface	+1.0459089199708361e-27	+1.9199054988588553e-26				cases/q1-surface801/run.log:65
+Q1-801-to-1601	surface-field-jet	helicity-field-10/D_rtheta	surface	+1.0459087894177570e-27	+1.9199055450501825e-26				cases/q1-surface801/run.log:66
+Q1-801-to-1601	surface-field-jet	helicity-field-1/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:67
+Q1-801-to-1601	surface-field-jet	helicity-field-2/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:68
+Q1-801-to-1601	surface-field-jet	helicity-field-3/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:69
+Q1-801-to-1601	surface-field-jet	helicity-field-4/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:70
+Q1-801-to-1601	surface-field-jet	helicity-field-5/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:71
+Q1-801-to-1601	surface-field-jet	helicity-field-6/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:72
+Q1-801-to-1601	surface-field-jet	helicity-field-7/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:73
+Q1-801-to-1601	surface-field-jet	helicity-field-8/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:74
+Q1-801-to-1601	surface-field-jet	helicity-field-9/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:75
+Q1-801-to-1601	surface-field-jet	helicity-field-10/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-surface801/run.log:76
+Q1-801-to-1601	surface-load	jets-total	surface	+1.2022647945444385e-03	-1.3142981867965465e-03				cases/q1-surface801/run.log (SURFACE_JET)
+Q1-801-to-1601	surface-load	stress-resolution	surface	+1.6757163302508700e-08	-2.0010772094033498e-08				cases/q1-surface801/run.log:78
+Q1-801-to-1601	surface-load	hats-versus-collocated-stress	surface	-1.2013203681396794e-03	+1.3134403045241721e-03				cases/q1-surface801/run.log:79
+Q1-801-to-1601	surface-load	coefficient-row	surface	-9.4562639430871495e-07	+8.6771396547724654e-07				cases/q1-surface801/run.log:80
+Q1-801-to-1601	surface-load	sum	surface	+1.5557173752921847e-08	-1.0179078991245964e-08				cases/q1-surface801/run.log:81
+Q1-801-to-1601	surface-load	parts-minus-parent	surface	+1.3385290956196386e-14	-7.8811134127627046e-15				cases/q1-surface801/run.log:81
+Q1-801-to-1601	weak-Euler	radial-Euler/direct-fluid	weak-readout	+4.2562553481673149e-10	-5.2320869858846208e-11				cases/q1-weak1601/run.log:18 minus cases/q1-weak801/run.log:18
+Q1-801-to-1601	weak-Euler	radial-Euler/metric-return	weak-readout	-1.2361955903372746e-10	+5.6236737489001598e-11				cases/q1-weak1601/run.log:18 minus cases/q1-weak801/run.log:18
+Q1-801-to-1601	weak-Euler	polar-Euler/direct-fluid	weak-readout	+8.7418963680570253e-33	-3.9630157366141811e-34				cases/q1-weak1601/run.log:19 minus cases/q1-weak801/run.log:19
+Q1-801-to-1601	weak-Euler	polar-Euler/metric-return	weak-readout	-1.4757404197693097e-30	+2.8537891543190804e-31				cases/q1-weak1601/run.log:19 minus cases/q1-weak801/run.log:19
+Q1-801-to-1601	weak-Euler	energy-coupling/direct-fluid	weak-readout	+2.6611830961087435e-07	-3.2832289220685595e-08				cases/q1-weak1601/run.log:20 minus cases/q1-weak801/run.log:20
+Q1-801-to-1601	weak-Euler	energy-coupling/metric-return	weak-readout	-3.6474075759684865e-08	-5.1630329900298477e-08				cases/q1-weak1601/run.log:20 minus cases/q1-weak801/run.log:20
+Q1-801-to-1601	weak-Euler	rotation/direct-fluid	weak-readout	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-weak1601/run.log:21 minus cases/q1-weak801/run.log:21
+Q1-801-to-1601	weak-Euler	rotation/metric-return	weak-readout	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q1-weak1601/run.log:21 minus cases/q1-weak801/run.log:21
+Q1-801-to-1601	weak-Euler	sum	weak-readout	+2.2994623982697249e-07	-8.4458703253353917e-08				WEAK_TERM differences
+Q1-801-to-1601	weak-Euler	parts-minus-parent	weak-readout	+3.2995574399027669e-14	+2.8193838787283973e-14				cases/q1-stable801/run.log:26
+Q2-trial-enrichment	row-class		centre-and-first-neighbours	-1.1026190458060184e-19	-4.0773948292104669e-19				cases/q2-final801/run.log:49
+Q2-trial-enrichment	row-class		wet-interior	-5.8692793934189777e-17	+2.6455711014314389e-17				cases/q2-final801/run.log:50
+Q2-trial-enrichment	row-class		surface	-8.8480187241229502e-17	-3.9839730630606727e-17				cases/q2-final801/run.log:51
+Q2-trial-enrichment	row-class		exterior	+1.4704774380598951e-16	+1.3388531684305414e-17				cases/q2-final801/run.log:52
+Q2-trial-enrichment	row-class		outer	+5.8375164212679750e-21	+5.1114573839901438e-20				cases/q2-final801/run.log:53
+Q2-trial-enrichment	row-class		weak-readout	-2.2051654214727787e-05	+3.1397786692467684e-08				cases/q2-final801/run.log:54
+Q2-trial-enrichment	projected-equation	test-7/family-1/radial-index-6	weak-readout	-2.2855137386107577e-05	+2.7035055857945807e-08				cases/q2-final801/run.log:23
+Q2-trial-enrichment	projected-equation-residual	test-7	weak-readout	-3.8746523086032308e-03	-2.7680501082298566e-04				cases/q2-final801/run.log:23
+Q2-trial-enrichment	projected-equation	test-8/family-1/radial-index-7	weak-readout	+1.3037030599179801e-06	+4.1627826912195456e-09				cases/q2-final801/run.log:24
+Q2-trial-enrichment	projected-equation-residual	test-8	weak-readout	+1.6414044300866357e-03	+1.1405001700865117e-04				cases/q2-final801/run.log:24
+Q2-trial-enrichment	projected-equation	test-9/family-1/radial-index-8	weak-readout	-5.0021988853841674e-07	+1.9994814295156634e-10				cases/q2-final801/run.log:25
+Q2-trial-enrichment	projected-equation-residual	test-9	weak-readout	+8.3177032331265444e-04	+6.1615428448726230e-05				cases/q2-final801/run.log:25
+Q2-trial-enrichment	projected-equation	test-16/family-2/radial-index-6	weak-readout	-1.6861014592592591e-27	-1.8633841926540468e-28				cases/q2-final801/run.log:26
+Q2-trial-enrichment	projected-equation-residual	test-16	weak-readout	+7.9048527680464476e-15	-1.6067144014855590e-15				cases/q2-final801/run.log:26
+Q2-trial-enrichment	projected-equation	test-17/family-2/radial-index-7	weak-readout	+1.1864725686746893e-27	+5.2325077258991177e-28				cases/q2-final801/run.log:27
+Q2-trial-enrichment	projected-equation-residual	test-17	weak-readout	-1.5245659003814032e-14	+2.6522210481196176e-15				cases/q2-final801/run.log:27
+Q2-trial-enrichment	projected-equation	test-18/family-2/radial-index-8	weak-readout	-1.3338454166380982e-27	-1.2414173784142816e-28				cases/q2-final801/run.log:28
+Q2-trial-enrichment	projected-equation-residual	test-18	weak-readout	+8.4834923485218353e-15	-1.0214863825140433e-15				cases/q2-final801/run.log:28
+Q2-trial-enrichment	projected-equation	test-25/family-3/radial-index-6	weak-readout	-1.1292942751837288e-28	-3.2190240519121971e-28				cases/q2-final801/run.log:29
+Q2-trial-enrichment	projected-equation-residual	test-25	weak-readout	+9.4861629534786251e-16	-1.4381634900756082e-16				cases/q2-final801/run.log:29
+Q2-trial-enrichment	projected-equation	test-26/family-3/radial-index-7	weak-readout	-1.0444741731929503e-28	-5.1491202684684536e-28				cases/q2-final801/run.log:30
+Q2-trial-enrichment	projected-equation-residual	test-26	weak-readout	-5.5630173256377247e-16	-4.7006830642510904e-18				cases/q2-final801/run.log:30
+Q2-trial-enrichment	projected-equation	test-27/family-3/radial-index-8	weak-readout	-3.5732625934856141e-28	-7.3166959921044963e-28				cases/q2-final801/run.log:31
+Q2-trial-enrichment	projected-equation-residual	test-27	weak-readout	-2.4296226433620886e-15	+3.6406141196248634e-16				cases/q2-final801/run.log:31
+Q2-trial-enrichment	projected-equation	test-34/family-4/radial-index-6	weak-readout	+6.3414132563519499e-26	-3.8075314119030363e-28				cases/q2-final801/run.log:32
+Q2-trial-enrichment	projected-equation-residual	test-34	weak-readout	+1.8772188061698410e-14	-1.6038579394680472e-17				cases/q2-final801/run.log:32
+Q2-trial-enrichment	projected-equation	test-35/family-4/radial-index-7	weak-readout	+1.6371726613705403e-25	-1.2235962531358911e-27				cases/q2-final801/run.log:33
+Q2-trial-enrichment	projected-equation-residual	test-35	weak-readout	-3.1425868512078843e-14	+2.4536003171479024e-17				cases/q2-final801/run.log:33
+Q2-trial-enrichment	projected-equation	test-36/family-4/radial-index-8	weak-readout	-1.6897267355930165e-26	-5.3634186712339060e-29				cases/q2-final801/run.log:34
+Q2-trial-enrichment	projected-equation-residual	test-36	weak-readout	+1.2485141385072648e-14	+8.1478991130187538e-18				cases/q2-final801/run.log:34
+Q2-trial-enrichment	projected-equation	test-43/family-5/radial-index-6	weak-readout	+5.7050829147693467e-27	+1.2265698449133331e-27				cases/q2-final801/run.log:35
+Q2-trial-enrichment	projected-equation-residual	test-43	weak-readout	-4.9622152447773918e-15	+3.1172151264321631e-16				cases/q2-final801/run.log:35
+Q2-trial-enrichment	projected-equation	test-44/family-5/radial-index-7	weak-readout	-8.6451350335382099e-27	-6.8870149480651131e-28				cases/q2-final801/run.log:36
+Q2-trial-enrichment	projected-equation-residual	test-44	weak-readout	+8.1458887802348192e-15	-8.2469629039363355e-16				cases/q2-final801/run.log:36
+Q2-trial-enrichment	projected-equation	test-45/family-5/radial-index-8	weak-readout	+3.0360360894360467e-27	+1.1405505777682609e-27				cases/q2-final801/run.log:37
+Q2-trial-enrichment	projected-equation-residual	test-45	weak-readout	-6.4938269031095822e-15	+7.8538597365139807e-16				cases/q2-final801/run.log:37
+Q2-trial-enrichment	projected-equation	test-52/family-6/radial-index-6	weak-readout	-6.3225898137616472e-28	-1.8801906852582482e-27				cases/q2-final801/run.log:38
+Q2-trial-enrichment	projected-equation-residual	test-52	weak-readout	-1.4220011457085801e-15	+2.0276217487525330e-16				cases/q2-final801/run.log:38
+Q2-trial-enrichment	projected-equation	test-53/family-6/radial-index-7	weak-readout	+1.3936535033680910e-27	+4.2680879425128099e-27				cases/q2-final801/run.log:39
+Q2-trial-enrichment	projected-equation-residual	test-53	weak-readout	+2.2257919734846568e-15	-2.8643338858259054e-16				cases/q2-final801/run.log:39
+Q2-trial-enrichment	projected-equation	test-54/family-6/radial-index-8	weak-readout	+1.4466981295287784e-29	-8.9137807292090682e-29				cases/q2-final801/run.log:40
+Q2-trial-enrichment	projected-equation-residual	test-54	weak-readout	-1.9230128607981781e-16	-6.5937208372722615e-17				cases/q2-final801/run.log:40
+Q2-trial-enrichment	projected-equation	test-61/family-7/radial-index-6	weak-readout	-2.1817696528494589e-25	+3.4294024976350834e-27				cases/q2-final801/run.log:41
+Q2-trial-enrichment	projected-equation-residual	test-61	weak-readout	+6.0808268481354106e-14	-5.9854367448498810e-16				cases/q2-final801/run.log:41
+Q2-trial-enrichment	projected-equation	test-62/family-7/radial-index-7	weak-readout	+2.8092425364655982e-25	-5.5745809822517145e-27				cases/q2-final801/run.log:42
+Q2-trial-enrichment	projected-equation-residual	test-62	weak-readout	-5.2408943104284144e-14	+8.5653409165832741e-16				cases/q2-final801/run.log:42
+Q2-trial-enrichment	projected-equation	test-63/family-7/radial-index-8	weak-readout	+6.4186789821102639e-27	+5.3279212281329480e-28				cases/q2-final801/run.log:43
+Q2-trial-enrichment	projected-equation-residual	test-63	weak-readout	-7.1340116858347693e-15	-5.8567605798612814e-16				cases/q2-final801/run.log:43
+Q2-trial-enrichment	weak-Euler	radial-Euler	weak-readout	+1.7325096012776772e-06	-2.7855177279544481e-08				cases/q2-final801/run.log:44
+Q2-trial-enrichment	weak-Euler	polar-Euler	weak-readout	+1.8235767374350342e-25	-1.2807935574534661e-27				cases/q2-final801/run.log:45
+Q2-trial-enrichment	weak-Euler	energy-coupling	weak-readout	-2.3784163816007144e-05	+5.9252963972348182e-08				cases/q2-final801/run.log:46
+Q2-trial-enrichment	weak-Euler	rotation	weak-readout	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q2-final801/run.log:47
+Q2-trial-enrichment	weak-Euler	parts-minus-parent	weak-readout	-1.4535085374883794e-18	+6.8718194823965285e-19				cases/q2-final801/run.log:48
+Q2-trial-enrichment	fixed-frequency-grid-check	coarse-residual-norm	weak-readout			+4.3002797313471744e-03			cases/q2-final801/run.log:22
+Q2-trial-enrichment	fixed-frequency-grid-check	fine-residual-norm	weak-readout			+4.3002691868555768e-03			cases/q2-final801/run.log:22
+Q2-trial-enrichment	fixed-frequency-grid-check	fine-residual-coarse-contraction	weak-readout	-2.2051494010425702e-05	+3.1341302710114021e-08				cases/q2-final801/run.log:22
+Q2-trial-enrichment	closure	first-order-whole		-2.2051654214728014e-05	+3.1397786692116516e-08				cases/q2-final801/run.log:55
+Q2-trial-enrichment	closure	parts-sum		-2.2051654214728017e-05	+3.1397786692115570e-08				cases/q2-final801/run.log:55
+Q2-trial-enrichment	closure	parts-minus-whole		-3.3881317890172014e-21	-9.4629462076066366e-22				cases/q2-final801/run.log:55
+Q3-CELL-minus-TOV	input-by-class	gama/value	centre-and-first-neighbours	+1.1201075253925474e-14	-2.3171542486066494e-15				cases/q3-stages801/run.log:51
+Q3-CELL-minus-TOV	input-by-class	gama/value	wet-interior	+7.6672715254008279e-09	-1.6259328340557596e-09				cases/q3-stages801/run.log:51
+Q3-CELL-minus-TOV	input-by-class	gama/value	surface	-1.8835756735019834e-10	+2.6528588761062864e-10				cases/q3-stages801/run.log:51
+Q3-CELL-minus-TOV	input-by-class	gama/value	exterior	+8.9188441212262316e-11	-1.0332768341790242e-10				cases/q3-stages801/run.log:51
+Q3-CELL-minus-TOV	input-by-class	gama/value	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:51
+Q3-CELL-minus-TOV	input-by-class	gama/value	weak-readout	-1.0008249504180858e-08	+1.1680190269823422e-09				cases/q3-stages801/run.log:51
+Q3-CELL-minus-TOV	input-by-class	gama/value	all	-2.4401359038427115e-09	-2.9595792003493961e-10				cases/q3-stages801/run.log:51
+Q3-CELL-minus-TOV	input-by-class	gama/D_r	centre-and-first-neighbours	+9.0821592594536446e-15	-3.3274005555143617e-15				cases/q3-stages801/run.log:52
+Q3-CELL-minus-TOV	input-by-class	gama/D_r	wet-interior	+1.8228249246212431e-09	-1.5078915230747666e-09				cases/q3-stages801/run.log:52
+Q3-CELL-minus-TOV	input-by-class	gama/D_r	surface	+1.6442046471802017e-09	-1.7084298995599697e-09				cases/q3-stages801/run.log:52
+Q3-CELL-minus-TOV	input-by-class	gama/D_r	exterior	+3.0267874199870976e-11	-1.0134348170279765e-10				cases/q3-stages801/run.log:52
+Q3-CELL-minus-TOV	input-by-class	gama/D_r	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:52
+Q3-CELL-minus-TOV	input-by-class	gama/D_r	weak-readout	+9.9453051102191832e-09	-5.1949323759672296e-09				cases/q3-stages801/run.log:52
+Q3-CELL-minus-TOV	input-by-class	gama/D_r	all	+1.3442611638379758e-08	-8.5126006077053197e-09				cases/q3-stages801/run.log:52
+Q3-CELL-minus-TOV	input-by-class	gama/D_theta	centre-and-first-neighbours	-1.5912799587073844e-17	+6.3861585212977740e-18				cases/q3-stages801/run.log:53
+Q3-CELL-minus-TOV	input-by-class	gama/D_theta	wet-interior	-3.8755312759828377e-15	+1.5162108476410950e-15				cases/q3-stages801/run.log:53
+Q3-CELL-minus-TOV	input-by-class	gama/D_theta	surface	-3.1550725724547497e-18	+2.3571213898825737e-18				cases/q3-stages801/run.log:53
+Q3-CELL-minus-TOV	input-by-class	gama/D_theta	exterior	+6.9316901872296612e-17	+2.2406626737809179e-17				cases/q3-stages801/run.log:53
+Q3-CELL-minus-TOV	input-by-class	gama/D_theta	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:53
+Q3-CELL-minus-TOV	input-by-class	gama/D_theta	weak-readout	-2.9751567865522712e-27	+1.9605331318114597e-27				cases/q3-stages801/run.log:53
+Q3-CELL-minus-TOV	input-by-class	gama/D_theta	all	-3.8252822462730449e-15	+1.5473607542920451e-15				cases/q3-stages801/run.log:53
+Q3-CELL-minus-TOV	input-by-class	gama/D_rr	centre-and-first-neighbours	-2.7707034273917251e-14	+1.0205295361552689e-14				cases/q3-stages801/run.log:54
+Q3-CELL-minus-TOV	input-by-class	gama/D_rr	wet-interior	-1.7908951011225151e-09	+9.6159180626527145e-10				cases/q3-stages801/run.log:54
+Q3-CELL-minus-TOV	input-by-class	gama/D_rr	surface	-2.6435480773110241e-10	+2.2571679522890754e-10				cases/q3-stages801/run.log:54
+Q3-CELL-minus-TOV	input-by-class	gama/D_rr	exterior	-3.8877583208524587e-10	+7.4674711205025315e-10				cases/q3-stages801/run.log:54
+Q3-CELL-minus-TOV	input-by-class	gama/D_rr	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:54
+Q3-CELL-minus-TOV	input-by-class	gama/D_rr	weak-readout	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:54
+Q3-CELL-minus-TOV	input-by-class	gama/D_rr	all	-2.4440534479731373e-09	+1.9340659188397937e-09				cases/q3-stages801/run.log:54
+Q3-CELL-minus-TOV	input-by-class	gama/D_rtheta	centre-and-first-neighbours	+7.1097612676514791e-20	-3.7024362755385778e-19				cases/q3-stages801/run.log:55
+Q3-CELL-minus-TOV	input-by-class	gama/D_rtheta	wet-interior	-5.2010668884502608e-16	-8.1020364333397588e-17				cases/q3-stages801/run.log:55
+Q3-CELL-minus-TOV	input-by-class	gama/D_rtheta	surface	-1.4641166140252413e-18	-2.4896272714651140e-18				cases/q3-stages801/run.log:55
+Q3-CELL-minus-TOV	input-by-class	gama/D_rtheta	exterior	-9.7177810180340525e-19	-7.9659188748693179e-18				cases/q3-stages801/run.log:55
+Q3-CELL-minus-TOV	input-by-class	gama/D_rtheta	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:55
+Q3-CELL-minus-TOV	input-by-class	gama/D_rtheta	weak-readout	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:55
+Q3-CELL-minus-TOV	input-by-class	gama/D_rtheta	all	-5.2247148594817828e-16	-9.1846154107285883e-17				cases/q3-stages801/run.log:55
+Q3-CELL-minus-TOV	input-by-class	gama/D_thetatheta	centre-and-first-neighbours	-3.3558833095515235e-18	+2.4157052911575754e-18				cases/q3-stages801/run.log:56
+Q3-CELL-minus-TOV	input-by-class	gama/D_thetatheta	wet-interior	+4.1962451205301155e-17	+9.3296737692639023e-18				cases/q3-stages801/run.log:56
+Q3-CELL-minus-TOV	input-by-class	gama/D_thetatheta	surface	+1.2147496540983037e-20	+9.4828470775650081e-20				cases/q3-stages801/run.log:56
+Q3-CELL-minus-TOV	input-by-class	gama/D_thetatheta	exterior	-1.6022934675960571e-18	-1.2016674266781416e-18				cases/q3-stages801/run.log:56
+Q3-CELL-minus-TOV	input-by-class	gama/D_thetatheta	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:56
+Q3-CELL-minus-TOV	input-by-class	gama/D_thetatheta	weak-readout	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:56
+Q3-CELL-minus-TOV	input-by-class	gama/D_thetatheta	all	+3.7016421924694557e-17	+1.0638540104518987e-17				cases/q3-stages801/run.log:56
+Q3-CELL-minus-TOV	input-by-class	rho/value	centre-and-first-neighbours	+2.4667928623021386e-14	+1.0870179567973458e-16				cases/q3-stages801/run.log:57
+Q3-CELL-minus-TOV	input-by-class	rho/value	wet-interior	+2.3269868770286763e-08	+1.8663852124228821e-09				cases/q3-stages801/run.log:57
+Q3-CELL-minus-TOV	input-by-class	rho/value	surface	+1.0280117954706408e-09	+4.3666763504958334e-10				cases/q3-stages801/run.log:57
+Q3-CELL-minus-TOV	input-by-class	rho/value	exterior	+1.2090587285557827e-09	-2.1610878208017645e-09				cases/q3-stages801/run.log:57
+Q3-CELL-minus-TOV	input-by-class	rho/value	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:57
+Q3-CELL-minus-TOV	input-by-class	rho/value	weak-readout	-5.4009464325137852e-08	+5.6443853211717344e-09				cases/q3-stages801/run.log:57
+Q3-CELL-minus-TOV	input-by-class	rho/value	all	-2.8502500362896043e-08	+5.7863504565442309e-09				cases/q3-stages801/run.log:57
+Q3-CELL-minus-TOV	input-by-class	rho/D_r	centre-and-first-neighbours	+2.1082324838541790e-15	-7.8779131775620071e-16				cases/q3-stages801/run.log:58
+Q3-CELL-minus-TOV	input-by-class	rho/D_r	wet-interior	+1.8133829663012893e-08	-1.2116514059494227e-08				cases/q3-stages801/run.log:58
+Q3-CELL-minus-TOV	input-by-class	rho/D_r	surface	+1.0369008333531956e-08	-1.0487036710392399e-08				cases/q3-stages801/run.log:58
+Q3-CELL-minus-TOV	input-by-class	rho/D_r	exterior	+1.4583739845527249e-09	-1.5885909194086984e-09				cases/q3-stages801/run.log:58
+Q3-CELL-minus-TOV	input-by-class	rho/D_r	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:58
+Q3-CELL-minus-TOV	input-by-class	rho/D_r	weak-readout	+5.9662220614552816e-08	-3.0892947082929459e-08				cases/q3-stages801/run.log:58
+Q3-CELL-minus-TOV	input-by-class	rho/D_r	all	+8.9623434703882864e-08	-5.5085089560016103e-08				cases/q3-stages801/run.log:58
+Q3-CELL-minus-TOV	input-by-class	rho/D_theta	centre-and-first-neighbours	-3.9788682893032657e-17	+1.8193079567607585e-17				cases/q3-stages801/run.log:59
+Q3-CELL-minus-TOV	input-by-class	rho/D_theta	wet-interior	+4.3497381159481342e-15	-1.5895755494330156e-15				cases/q3-stages801/run.log:59
+Q3-CELL-minus-TOV	input-by-class	rho/D_theta	surface	+5.5109299341851818e-17	-1.0119809198026807e-16				cases/q3-stages801/run.log:59
+Q3-CELL-minus-TOV	input-by-class	rho/D_theta	exterior	+5.7895153429972669e-16	-1.6465816189679044e-15				cases/q3-stages801/run.log:59
+Q3-CELL-minus-TOV	input-by-class	rho/D_theta	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:59
+Q3-CELL-minus-TOV	input-by-class	rho/D_theta	weak-readout	+9.9102904522565448e-26	-1.4825320768273716e-27				cases/q3-stages801/run.log:59
+Q3-CELL-minus-TOV	input-by-class	rho/D_theta	all	+4.9440102667957831e-15	-3.3191621808150630e-15				cases/q3-stages801/run.log:59
+Q3-CELL-minus-TOV	input-by-class	rho/D_rr	centre-and-first-neighbours	-4.2036064949384815e-14	+1.5288392086631953e-14				cases/q3-stages801/run.log:60
+Q3-CELL-minus-TOV	input-by-class	rho/D_rr	wet-interior	-3.8535907061834550e-09	+1.6594755614860891e-09				cases/q3-stages801/run.log:60
+Q3-CELL-minus-TOV	input-by-class	rho/D_rr	surface	-3.2173478552584249e-10	+2.5870768112586290e-10				cases/q3-stages801/run.log:60
+Q3-CELL-minus-TOV	input-by-class	rho/D_rr	exterior	-7.6856443809375236e-10	+2.8642170531842935e-09				cases/q3-stages801/run.log:60
+Q3-CELL-minus-TOV	input-by-class	rho/D_rr	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:60
+Q3-CELL-minus-TOV	input-by-class	rho/D_rr	weak-readout	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:60
+Q3-CELL-minus-TOV	input-by-class	rho/D_rr	all	-4.9439319658679994e-09	+4.7824155841883321e-09				cases/q3-stages801/run.log:60
+Q3-CELL-minus-TOV	input-by-class	rho/D_rtheta	centre-and-first-neighbours	-2.0318497653262661e-18	-2.9543996258858791e-18				cases/q3-stages801/run.log:61
+Q3-CELL-minus-TOV	input-by-class	rho/D_rtheta	wet-interior	-2.7771561026159881e-15	-1.5436973076662873e-15				cases/q3-stages801/run.log:61
+Q3-CELL-minus-TOV	input-by-class	rho/D_rtheta	surface	+2.9968063159389263e-16	+4.2395810016064446e-16				cases/q3-stages801/run.log:61
+Q3-CELL-minus-TOV	input-by-class	rho/D_rtheta	exterior	+4.0489736203361307e-16	+2.1887852062212762e-16				cases/q3-stages801/run.log:61
+Q3-CELL-minus-TOV	input-by-class	rho/D_rtheta	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:61
+Q3-CELL-minus-TOV	input-by-class	rho/D_rtheta	weak-readout	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:61
+Q3-CELL-minus-TOV	input-by-class	rho/D_rtheta	all	-2.0746099587538084e-15	-9.0381508650940099e-16				cases/q3-stages801/run.log:61
+Q3-CELL-minus-TOV	input-by-class	rho/D_thetatheta	centre-and-first-neighbours	-5.7285117248177992e-17	+1.7231108115382814e-17				cases/q3-stages801/run.log:62
+Q3-CELL-minus-TOV	input-by-class	rho/D_thetatheta	wet-interior	-6.2786334409381181e-16	+4.3815528477731760e-16				cases/q3-stages801/run.log:62
+Q3-CELL-minus-TOV	input-by-class	rho/D_thetatheta	surface	+2.1913864831663787e-18	+2.4989437111871861e-18				cases/q3-stages801/run.log:62
+Q3-CELL-minus-TOV	input-by-class	rho/D_thetatheta	exterior	+5.9336128072464662e-17	+1.5466785073459011e-16				cases/q3-stages801/run.log:62
+Q3-CELL-minus-TOV	input-by-class	rho/D_thetatheta	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:62
+Q3-CELL-minus-TOV	input-by-class	rho/D_thetatheta	weak-readout	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:62
+Q3-CELL-minus-TOV	input-by-class	rho/D_thetatheta	all	-6.2362094678635885e-16	+6.1255318733847775e-16				cases/q3-stages801/run.log:62
+Q3-CELL-minus-TOV	input-by-class	alpha/value	centre-and-first-neighbours	-7.4931864064551650e-14	+1.6855929741556029e-14				cases/q3-stages801/run.log:63
+Q3-CELL-minus-TOV	input-by-class	alpha/value	wet-interior	-2.9011184585587281e-08	+3.3300219562467260e-09				cases/q3-stages801/run.log:63
+Q3-CELL-minus-TOV	input-by-class	alpha/value	surface	+8.4005075963947271e-09	-7.5794866175854173e-09				cases/q3-stages801/run.log:63
+Q3-CELL-minus-TOV	input-by-class	alpha/value	exterior	+1.1845380812556497e-09	-2.0142331348457275e-09				cases/q3-stages801/run.log:63
+Q3-CELL-minus-TOV	input-by-class	alpha/value	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:63
+Q3-CELL-minus-TOV	input-by-class	alpha/value	weak-readout	-1.7764675954335610e-08	+2.6595637426943634e-09				cases/q3-stages801/run.log:63
+Q3-CELL-minus-TOV	input-by-class	alpha/value	all	-3.7190889794136580e-08	-3.6041171975603140e-09				cases/q3-stages801/run.log:63
+Q3-CELL-minus-TOV	input-by-class	alpha/D_r	centre-and-first-neighbours	-2.2264548254592315e-15	+7.8273171549446244e-16				cases/q3-stages801/run.log:64
+Q3-CELL-minus-TOV	input-by-class	alpha/D_r	wet-interior	+1.4420900462416852e-08	-7.3418019797400508e-09				cases/q3-stages801/run.log:64
+Q3-CELL-minus-TOV	input-by-class	alpha/D_r	surface	+3.9026036567006611e-10	-5.3623895420532076e-10				cases/q3-stages801/run.log:64
+Q3-CELL-minus-TOV	input-by-class	alpha/D_r	exterior	-4.7008109978299075e-10	-8.8808502129677655e-10				cases/q3-stages801/run.log:64
+Q3-CELL-minus-TOV	input-by-class	alpha/D_r	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:64
+Q3-CELL-minus-TOV	input-by-class	alpha/D_r	weak-readout	-3.4763995368207325e-10	-2.7513490332708327e-09				cases/q3-stages801/run.log:64
+Q3-CELL-minus-TOV	input-by-class	alpha/D_r	all	+1.3993437548167030e-08	-1.1517474205781267e-08				cases/q3-stages801/run.log:64
+Q3-CELL-minus-TOV	input-by-class	alpha/D_theta	centre-and-first-neighbours	+2.5805516224800134e-18	-4.2824639568001557e-18				cases/q3-stages801/run.log:65
+Q3-CELL-minus-TOV	input-by-class	alpha/D_theta	wet-interior	+1.2724288522898091e-15	+6.2924095814926168e-16				cases/q3-stages801/run.log:65
+Q3-CELL-minus-TOV	input-by-class	alpha/D_theta	surface	-8.1093296868619952e-17	-9.9541666940446764e-18				cases/q3-stages801/run.log:65
+Q3-CELL-minus-TOV	input-by-class	alpha/D_theta	exterior	+1.5032359197380940e-16	-4.7071509478759642e-16				cases/q3-stages801/run.log:65
+Q3-CELL-minus-TOV	input-by-class	alpha/D_theta	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:65
+Q3-CELL-minus-TOV	input-by-class	alpha/D_theta	weak-readout	+9.4139705061985505e-27	-2.5245598560763335e-27				cases/q3-stages801/run.log:65
+Q3-CELL-minus-TOV	input-by-class	alpha/D_theta	all	+1.3442396990268927e-15	+1.4428923270829583e-16				cases/q3-stages801/run.log:65
+Q3-CELL-minus-TOV	input-by-class	alpha/D_rr	centre-and-first-neighbours	-1.3425116430121284e-15	+4.6696453101609680e-16				cases/q3-stages801/run.log:66
+Q3-CELL-minus-TOV	input-by-class	alpha/D_rr	wet-interior	-9.7847285800573470e-10	+4.6740667793512376e-10				cases/q3-stages801/run.log:66
+Q3-CELL-minus-TOV	input-by-class	alpha/D_rr	surface	-1.1704372238862014e-11	+7.5534178936114849e-12				cases/q3-stages801/run.log:66
+Q3-CELL-minus-TOV	input-by-class	alpha/D_rr	exterior	+4.5796352872943540e-11	+3.3537706126628501e-10				cases/q3-stages801/run.log:66
+Q3-CELL-minus-TOV	input-by-class	alpha/D_rr	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:66
+Q3-CELL-minus-TOV	input-by-class	alpha/D_rr	weak-readout	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:66
+Q3-CELL-minus-TOV	input-by-class	alpha/D_rr	all	-9.4438221988329615e-10	+8.1033762405955125e-10				cases/q3-stages801/run.log:66
+Q3-CELL-minus-TOV	input-by-class	alpha/D_rtheta	centre-and-first-neighbours	+4.3645252417357562e-24	-1.1217436536414051e-22				cases/q3-stages801/run.log:67
+Q3-CELL-minus-TOV	input-by-class	alpha/D_rtheta	wet-interior	+1.0854536903860774e-18	+5.7087519565699313e-19				cases/q3-stages801/run.log:67
+Q3-CELL-minus-TOV	input-by-class	alpha/D_rtheta	surface	-6.0714839997209916e-19	+1.8675216643866545e-19				cases/q3-stages801/run.log:67
+Q3-CELL-minus-TOV	input-by-class	alpha/D_rtheta	exterior	+2.8044147616919648e-18	-1.0491505638829639e-19				cases/q3-stages801/run.log:67
+Q3-CELL-minus-TOV	input-by-class	alpha/D_rtheta	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:67
+Q3-CELL-minus-TOV	input-by-class	alpha/D_rtheta	weak-readout	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:67
+Q3-CELL-minus-TOV	input-by-class	alpha/D_rtheta	all	+3.2827244166311849e-18	+6.5260013134199807e-19				cases/q3-stages801/run.log:67
+Q3-CELL-minus-TOV	input-by-class	alpha/D_thetatheta	centre-and-first-neighbours	-7.1770404557513057e-18	+2.4980268870242315e-18				cases/q3-stages801/run.log:68
+Q3-CELL-minus-TOV	input-by-class	alpha/D_thetatheta	wet-interior	-2.1082457597474957e-16	+8.0528192977606656e-17				cases/q3-stages801/run.log:68
+Q3-CELL-minus-TOV	input-by-class	alpha/D_thetatheta	surface	-5.0480685380344374e-20	+3.7839154050338429e-19				cases/q3-stages801/run.log:68
+Q3-CELL-minus-TOV	input-by-class	alpha/D_thetatheta	exterior	+1.8625792250819507e-18	-4.6380580634581310e-18				cases/q3-stages801/run.log:68
+Q3-CELL-minus-TOV	input-by-class	alpha/D_thetatheta	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:68
+Q3-CELL-minus-TOV	input-by-class	alpha/D_thetatheta	weak-readout	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:68
+Q3-CELL-minus-TOV	input-by-class	alpha/D_thetatheta	all	-2.1618951789079928e-16	+7.8766553341676142e-17				cases/q3-stages801/run.log:68
+Q3-CELL-minus-TOV	input-by-class	ww/value	centre-and-first-neighbours	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:69
+Q3-CELL-minus-TOV	input-by-class	ww/value	wet-interior	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:69
+Q3-CELL-minus-TOV	input-by-class	ww/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:69
+Q3-CELL-minus-TOV	input-by-class	ww/value	exterior	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:69
+Q3-CELL-minus-TOV	input-by-class	ww/value	outer	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:69
+Q3-CELL-minus-TOV	input-by-class	ww/value	weak-readout	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:69
+Q3-CELL-minus-TOV	input-by-class	ww/value	all	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:69
+Q3-CELL-minus-TOV	input-by-class	ww/D_r	centre-and-first-neighbours	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:70
+Q3-CELL-minus-TOV	input-by-class	ww/D_r	wet-interior	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:70
+Q3-CELL-minus-TOV	input-by-class	ww/D_r	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:70
+Q3-CELL-minus-TOV	input-by-class	ww/D_r	exterior	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:70
+Q3-CELL-minus-TOV	input-by-class	ww/D_r	outer	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:70
+Q3-CELL-minus-TOV	input-by-class	ww/D_r	weak-readout	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:70
+Q3-CELL-minus-TOV	input-by-class	ww/D_r	all	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:70
+Q3-CELL-minus-TOV	input-by-class	ww/D_theta	centre-and-first-neighbours	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:71
+Q3-CELL-minus-TOV	input-by-class	ww/D_theta	wet-interior	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:71
+Q3-CELL-minus-TOV	input-by-class	ww/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:71
+Q3-CELL-minus-TOV	input-by-class	ww/D_theta	exterior	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:71
+Q3-CELL-minus-TOV	input-by-class	ww/D_theta	outer	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:71
+Q3-CELL-minus-TOV	input-by-class	ww/D_theta	weak-readout	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:71
+Q3-CELL-minus-TOV	input-by-class	ww/D_theta	all	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:71
+Q3-CELL-minus-TOV	input-by-class	ww/D_rr	centre-and-first-neighbours	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:72
+Q3-CELL-minus-TOV	input-by-class	ww/D_rr	wet-interior	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:72
+Q3-CELL-minus-TOV	input-by-class	ww/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:72
+Q3-CELL-minus-TOV	input-by-class	ww/D_rr	exterior	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:72
+Q3-CELL-minus-TOV	input-by-class	ww/D_rr	outer	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:72
+Q3-CELL-minus-TOV	input-by-class	ww/D_rr	weak-readout	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:72
+Q3-CELL-minus-TOV	input-by-class	ww/D_rr	all	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:72
+Q3-CELL-minus-TOV	input-by-class	ww/D_rtheta	centre-and-first-neighbours	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:73
+Q3-CELL-minus-TOV	input-by-class	ww/D_rtheta	wet-interior	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:73
+Q3-CELL-minus-TOV	input-by-class	ww/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:73
+Q3-CELL-minus-TOV	input-by-class	ww/D_rtheta	exterior	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:73
+Q3-CELL-minus-TOV	input-by-class	ww/D_rtheta	outer	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:73
+Q3-CELL-minus-TOV	input-by-class	ww/D_rtheta	weak-readout	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:73
+Q3-CELL-minus-TOV	input-by-class	ww/D_rtheta	all	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:73
+Q3-CELL-minus-TOV	input-by-class	ww/D_thetatheta	centre-and-first-neighbours	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:74
+Q3-CELL-minus-TOV	input-by-class	ww/D_thetatheta	wet-interior	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:74
+Q3-CELL-minus-TOV	input-by-class	ww/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:74
+Q3-CELL-minus-TOV	input-by-class	ww/D_thetatheta	exterior	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:74
+Q3-CELL-minus-TOV	input-by-class	ww/D_thetatheta	outer	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:74
+Q3-CELL-minus-TOV	input-by-class	ww/D_thetatheta	weak-readout	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:74
+Q3-CELL-minus-TOV	input-by-class	ww/D_thetatheta	all	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:74
+Q3-CELL-minus-TOV	input-by-class	h	centre-and-first-neighbours	-1.5230058843318746e-17	+3.1894069121243555e-18				cases/q3-stages801/run.log:76
+Q3-CELL-minus-TOV	input-by-class	h	wet-interior	+4.0691225678290444e-09	+4.8573855204217680e-11				cases/q3-stages801/run.log:76
+Q3-CELL-minus-TOV	input-by-class	h	surface	+2.7132036150149520e-10	-2.2528142281883620e-10				cases/q3-stages801/run.log:76
+Q3-CELL-minus-TOV	input-by-class	h	exterior	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:76
+Q3-CELL-minus-TOV	input-by-class	h	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:76
+Q3-CELL-minus-TOV	input-by-class	h	weak-readout	-3.4903638220602186e-09	+2.9412004429824907e-09				cases/q3-stages801/run.log:76
+Q3-CELL-minus-TOV	input-by-class	h	all	+8.5007909204026280e-10	+2.7644928785572790e-09				cases/q3-stages801/run.log:76
+Q3-CELL-minus-TOV	input-by-class	pressure	centre-and-first-neighbours	+1.4359587140358043e-17	-5.7938245840723983e-18				cases/q3-stages801/run.log:77
+Q3-CELL-minus-TOV	input-by-class	pressure	wet-interior	-7.6930598220578503e-09	+4.3491974233160036e-09				cases/q3-stages801/run.log:77
+Q3-CELL-minus-TOV	input-by-class	pressure	surface	-1.9881076534325171e-10	+2.2602078369072229e-10				cases/q3-stages801/run.log:77
+Q3-CELL-minus-TOV	input-by-class	pressure	exterior	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:77
+Q3-CELL-minus-TOV	input-by-class	pressure	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:77
+Q3-CELL-minus-TOV	input-by-class	pressure	weak-readout	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:77
+Q3-CELL-minus-TOV	input-by-class	pressure	all	-7.8918705730415144e-09	+4.5752182012129012e-09				cases/q3-stages801/run.log:77
+Q3-CELL-minus-TOV	input-by-class	energy	centre-and-first-neighbours	+1.2539987697762580e-22	-3.0529828322839488e-23				cases/q3-stages801/run.log:78
+Q3-CELL-minus-TOV	input-by-class	energy	wet-interior	-2.4979958711607486e-08	+1.0247602662881735e-08				cases/q3-stages801/run.log:78
+Q3-CELL-minus-TOV	input-by-class	energy	surface	-2.9366579678313476e-08	+2.5247110771726507e-08				cases/q3-stages801/run.log:78
+Q3-CELL-minus-TOV	input-by-class	energy	exterior	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:78
+Q3-CELL-minus-TOV	input-by-class	energy	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:78
+Q3-CELL-minus-TOV	input-by-class	energy	weak-readout	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:78
+Q3-CELL-minus-TOV	input-by-class	energy	all	-5.4346538389920839e-08	+3.5494713434608210e-08				cases/q3-stages801/run.log:78
+Q3-CELL-minus-TOV	input-by-class	baryon	centre-and-first-neighbours	-2.6181461217291762e-17	+4.0244304840500827e-18				cases/q3-stages801/run.log:79
+Q3-CELL-minus-TOV	input-by-class	baryon	wet-interior	-7.8983903355876734e-09	+1.9070939241551009e-08				cases/q3-stages801/run.log:79
+Q3-CELL-minus-TOV	input-by-class	baryon	surface	+2.9336599378807359e-08	-2.5247253648820550e-08				cases/q3-stages801/run.log:79
+Q3-CELL-minus-TOV	input-by-class	baryon	exterior	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:79
+Q3-CELL-minus-TOV	input-by-class	baryon	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:79
+Q3-CELL-minus-TOV	input-by-class	baryon	weak-readout	-3.1122195104254040e-06	+1.4309925015156005e-06				cases/q3-stages801/run.log:79
+Q3-CELL-minus-TOV	input-by-class	baryon	all	-3.0907813014083655e-06	+1.4248161871123554e-06				cases/q3-stages801/run.log:79
+Q3-CELL-minus-TOV	input-by-class	cs2	centre-and-first-neighbours	-3.1587752162826499e-18	-2.9625164795192329e-18				cases/q3-stages801/run.log:80
+Q3-CELL-minus-TOV	input-by-class	cs2	wet-interior	+1.4535936264132153e-07	-1.0531966683038619e-07				cases/q3-stages801/run.log:80
+Q3-CELL-minus-TOV	input-by-class	cs2	surface	-9.6189949037976439e-12	-2.5371059641525449e-10				cases/q3-stages801/run.log:80
+Q3-CELL-minus-TOV	input-by-class	cs2	exterior	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:80
+Q3-CELL-minus-TOV	input-by-class	cs2	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:80
+Q3-CELL-minus-TOV	input-by-class	cs2	weak-readout	+3.2764300011800732e-06	-1.4702773008702162e-06				cases/q3-stages801/run.log:80
+Q3-CELL-minus-TOV	input-by-class	cs2	all	+3.4217797448233323e-06	-1.5758506782999801e-06				cases/q3-stages801/run.log:80
+Q3-CELL-minus-TOV	input-by-class	radius	centre-and-first-neighbours	-8.2635189632517096e-14	-2.6971161976180496e-13				cases/q3-stages801/run.log:81
+Q3-CELL-minus-TOV	input-by-class	radius	wet-interior	+9.6850815297717401e-10	+3.5292253461447403e-09				cases/q3-stages801/run.log:81
+Q3-CELL-minus-TOV	input-by-class	radius	surface	-3.0273203066570027e-09	+2.1050182585485333e-09				cases/q3-stages801/run.log:81
+Q3-CELL-minus-TOV	input-by-class	radius	exterior	-1.9605832701514290e-10	+1.5788207504312795e-10				cases/q3-stages801/run.log:81
+Q3-CELL-minus-TOV	input-by-class	radius	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:81
+Q3-CELL-minus-TOV	input-by-class	radius	weak-readout	+9.5921530377794611e-10	+1.7792269364792857e-09				cases/q3-stages801/run.log:81
+Q3-CELL-minus-TOV	input-by-class	radius	all	-1.2957378121066577e-09	+7.5710829045959251e-09				cases/q3-stages801/run.log:81
+Q3-CELL-minus-TOV	input-by-class	mass	centre-and-first-neighbours	+6.4971442360928633e-13	+1.8124352114599853e-12				cases/q3-stages801/run.log:82
+Q3-CELL-minus-TOV	input-by-class	mass	wet-interior	-1.4776174481520429e-09	-7.3839138353413967e-09				cases/q3-stages801/run.log:82
+Q3-CELL-minus-TOV	input-by-class	mass	surface	+2.1417410339986328e-09	+2.2455967355717524e-09				cases/q3-stages801/run.log:82
+Q3-CELL-minus-TOV	input-by-class	mass	exterior	+8.2374384195522497e-11	+1.1278258955876643e-09				cases/q3-stages801/run.log:82
+Q3-CELL-minus-TOV	input-by-class	mass	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:82
+Q3-CELL-minus-TOV	input-by-class	mass	weak-readout	-7.5065214921999748e-10	+4.0008798028355432e-09				cases/q3-stages801/run.log:82
+Q3-CELL-minus-TOV	input-by-class	mass	all	-3.5044647542758401e-12	-7.7989661349763330e-12				cases/q3-stages801/run.log:82
+Q3-CELL-minus-TOV	input-by-class	fit-and-weights	centre-and-first-neighbours	-2.4074647108663648e-17	+1.0696682912248162e-17				cases/q3-stages801/run.log:83
+Q3-CELL-minus-TOV	input-by-class	fit-and-weights	wet-interior	+4.6748599151334681e-13	-3.1833139894028982e-13				cases/q3-stages801/run.log:83
+Q3-CELL-minus-TOV	input-by-class	fit-and-weights	surface	-1.0171215612059509e-07	+1.1477110036445446e-07				cases/q3-stages801/run.log:83
+Q3-CELL-minus-TOV	input-by-class	fit-and-weights	exterior	-2.8517817846669645e-14	+2.2749783482639016e-14				cases/q3-stages801/run.log:83
+Q3-CELL-minus-TOV	input-by-class	fit-and-weights	outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:83
+Q3-CELL-minus-TOV	input-by-class	fit-and-weights	weak-readout	-1.4710636819213927e-07	+6.4638589261738811e-08				cases/q3-stages801/run.log:83
+Q3-CELL-minus-TOV	input-by-class	fit-and-weights	all	-2.4881808536863532e-07	+1.7940939405527450e-07				cases/q3-stages801/run.log:83
+Q3-CELL-minus-TOV	input-linearized-class		centre-and-first-neighbours	+4.6571751489119451e-13	+1.5800475318159480e-12				cases/q3-stages801/run.log:84
+Q3-CELL-minus-TOV	input-linearized-class-closure		centre-and-first-neighbours	-2.0194839173657902e-28	-1.0097419586828951e-27				cases/q3-stages801/run.log:84
+Q3-CELL-minus-TOV	input-linearized-class		wet-interior	+1.3802898427928730e-07	-8.9765620190295437e-08				cases/q3-stages801/run.log:85
+Q3-CELL-minus-TOV	input-linearized-class-closure		wet-interior	-6.0880493083902837e-22	+5.0292581243224083e-22				cases/q3-stages801/run.log:85
+Q3-CELL-minus-TOV	input-linearized-class		surface	-8.1518983615479836e-08	+9.9751340796934687e-08				cases/q3-stages801/run.log:86
+Q3-CELL-minus-TOV	input-linearized-class-closure		surface	-3.5734202462290796e-22	+3.8381180422460484e-22				cases/q3-stages801/run.log:86
+Q3-CELL-minus-TOV	input-linearized-class		exterior	+2.2760908969681808e-09	-1.6245978498128406e-09				cases/q3-stages801/run.log:87
+Q3-CELL-minus-TOV	input-linearized-class-closure		exterior	+3.7636717871162759e-23	+4.9630836753181660e-24				cases/q3-stages801/run.log:87
+Q3-CELL-minus-TOV	input-linearized-class		outer	+0.0000000000000000e+00	-0.0000000000000000e+00				cases/q3-stages801/run.log:88
+Q3-CELL-minus-TOV	input-linearized-class-closure		outer	+0.0000000000000000e+00	+0.0000000000000000e+00				cases/q3-stages801/run.log:88
+Q3-CELL-minus-TOV	input-linearized-class		weak-readout	+1.2998178824643340e-09	+4.7078366881006139e-09				cases/q3-stages801/run.log:89
+Q3-CELL-minus-TOV	input-linearized-class-closure		weak-readout	-8.2945535923754850e-22	+8.6026783705514878e-22				cases/q3-stages801/run.log:89
+Q3-CELL-minus-TOV	closure	first-order-input-whole		+6.0086375160754859e-08	+1.3070539492458835e-08				cases/q3-stages801/run.log:90
+Q3-CELL-minus-TOV	closure	input-parts-sum		+6.0086375160753099e-08	+1.3070539492460587e-08				cases/q3-stages801/run.log:90
+Q3-CELL-minus-TOV	closure	input-parts-minus-whole		-1.7602403435128429e-21	+1.7519685373873126e-21				cases/q3-stages801/run.log:90
+Q3-CELL-minus-TOV	closure	input-whole-minus-fixed-frequency-Schur-whole		-1.8239089898294019e-12	+5.3516593307125936e-13				cases/q3-stages801/run.log:90
+Q3-CELL-minus-TOV	background-signed-maximum	gama/value	vertex-3/ray-7			-4.9337236934787754e-09	+2.4999999975000003e-03	+9.4457502307323260e-01	cases/q3-stages801/run.log:20
+Q3-CELL-minus-TOV	background-signed-maximum	gama/D_r	vertex-1/ray-1			-3.5680018545685113e-08	+0.0000000000000000e+00	+9.5012509837637538e-02	cases/q3-stages801/run.log:21
+Q3-CELL-minus-TOV	background-signed-maximum	gama/D_theta	vertex-171/ray-8			-3.6512106372562470e-16	+2.1249999978750003e-01	+9.8940093499164994e-01	cases/q3-stages801/run.log:22
+Q3-CELL-minus-TOV	background-signed-maximum	gama/D_rr	vertex-1/ray-1			+2.0325824193712094e-04	+0.0000000000000000e+00	+9.5012509837637538e-02	cases/q3-stages801/run.log:23
+Q3-CELL-minus-TOV	background-signed-maximum	gama/D_rtheta	vertex-1/ray-5			-2.8425863052110579e-12	+0.0000000000000000e+00	+7.5540440835500311e-01	cases/q3-stages801/run.log:24
+Q3-CELL-minus-TOV	background-signed-maximum	gama/D_thetatheta	vertex-31/ray-7			+2.2596334682792894e-15	+3.7499999962500002e-02	+9.4457502307323260e-01	cases/q3-stages801/run.log:25
+Q3-CELL-minus-TOV	background-signed-maximum	rho/value	vertex-3/ray-1			-2.5908700740373547e-08	+2.4999999975000003e-03	+9.5012509837637538e-02	cases/q3-stages801/run.log:26
+Q3-CELL-minus-TOV	background-signed-maximum	rho/D_r	vertex-362/ray-7			+6.6157734401883772e-08	+4.5124999954875006e-01	+9.4457502307323260e-01	cases/q3-stages801/run.log:27
+Q3-CELL-minus-TOV	background-signed-maximum	rho/D_theta	vertex-82/ray-8			-4.0894254759115019e-15	+1.0124999989875001e-01	+9.8940093499164994e-01	cases/q3-stages801/run.log:28
+Q3-CELL-minus-TOV	background-signed-maximum	rho/D_rr	vertex-1/ray-1			+2.0392776871958063e-04	+0.0000000000000000e+00	+9.5012509837637538e-02	cases/q3-stages801/run.log:29
+Q3-CELL-minus-TOV	background-signed-maximum	rho/D_rtheta	vertex-1/ray-7			+2.2711274626765572e-11	+0.0000000000000000e+00	+9.4457502307323260e-01	cases/q3-stages801/run.log:30
+Q3-CELL-minus-TOV	background-signed-maximum	rho/D_thetatheta	vertex-57/ray-7			+2.6579678271463600e-14	+6.9999999930000001e-02	+9.4457502307323260e-01	cases/q3-stages801/run.log:31
+Q3-CELL-minus-TOV	background-signed-maximum	alpha/value	vertex-2/ray-7			+1.0487511359347224e-08	+1.2499999987500001e-03	+9.4457502307323260e-01	cases/q3-stages801/run.log:32
+Q3-CELL-minus-TOV	background-signed-maximum	alpha/D_r	vertex-382/ray-4			-2.6514421325174453e-08	+4.7624999952375008e-01	+6.1787624440264377e-01	cases/q3-stages801/run.log:33
+Q3-CELL-minus-TOV	background-signed-maximum	alpha/D_theta	vertex-309/ray-8			+1.6377925327210665e-15	+3.8499999961500003e-01	+9.8940093499164994e-01	cases/q3-stages801/run.log:34
+Q3-CELL-minus-TOV	background-signed-maximum	alpha/D_rr	vertex-400/ray-7			-8.5353987522296393e-07	+4.9874999950125004e-01	+9.4457502307323260e-01	cases/q3-stages801/run.log:35
+Q3-CELL-minus-TOV	background-signed-maximum	alpha/D_rtheta	vertex-1/ray-3			-1.2419470857798483e-11	+0.0000000000000000e+00	+4.5801677765722726e-01	cases/q3-stages801/run.log:36
+Q3-CELL-minus-TOV	background-signed-maximum	alpha/D_thetatheta	vertex-180/ray-7			-1.1801318766711712e-14	+2.2374999977625001e-01	+9.4457502307323260e-01	cases/q3-stages801/run.log:37
+Q3-CELL-minus-TOV	background-signed-maximum	ww/value	vertex-1/ray-1			+0.0000000000000000e+00	+0.0000000000000000e+00	+9.5012509837637538e-02	cases/q3-stages801/run.log:38
+Q3-CELL-minus-TOV	background-signed-maximum	ww/D_r	vertex-1/ray-1			+0.0000000000000000e+00	+0.0000000000000000e+00	+9.5012509837637538e-02	cases/q3-stages801/run.log:39
+Q3-CELL-minus-TOV	background-signed-maximum	ww/D_theta	vertex-1/ray-1			+0.0000000000000000e+00	+0.0000000000000000e+00	+9.5012509837637538e-02	cases/q3-stages801/run.log:40
+Q3-CELL-minus-TOV	background-signed-maximum	ww/D_rr	vertex-1/ray-1			+0.0000000000000000e+00	+0.0000000000000000e+00	+9.5012509837637538e-02	cases/q3-stages801/run.log:41
+Q3-CELL-minus-TOV	background-signed-maximum	ww/D_rtheta	vertex-1/ray-1			+0.0000000000000000e+00	+0.0000000000000000e+00	+9.5012509837637538e-02	cases/q3-stages801/run.log:42
+Q3-CELL-minus-TOV	background-signed-maximum	ww/D_thetatheta	vertex-1/ray-1			+0.0000000000000000e+00	+0.0000000000000000e+00	+9.5012509837637538e-02	cases/q3-stages801/run.log:43
+Q3-CELL-minus-TOV	background-signed-maximum	h	vertex-401/ray-1			-7.6946393701149418e-09	+4.9999999950000007e-01	+9.5012509837637538e-02	cases/q3-stages801/run.log:45
+Q3-CELL-minus-TOV	background-signed-maximum	pressure	vertex-335/ray-8			-2.7754246678668437e-09	+4.1749999958250006e-01	+9.8940093499164994e-01	cases/q3-stages801/run.log:46
+Q3-CELL-minus-TOV	background-signed-maximum	energy	vertex-397/ray-8			-1.2753275455135160e-07	+4.9499999950500007e-01	+9.8940093499164994e-01	cases/q3-stages801/run.log:47
+Q3-CELL-minus-TOV	background-signed-maximum	baryon	vertex-397/ray-8			-1.2502872449859925e-07	+4.9499999950500007e-01	+9.8940093499164994e-01	cases/q3-stages801/run.log:48
+Q3-CELL-minus-TOV	background-signed-maximum	cs2	vertex-380/ray-1			-1.7331092436179141e-08	+4.7374999952625008e-01	+9.5012509837637538e-02	cases/q3-stages801/run.log:49
+Q3-CELL-minus-TOV	background-maximum	log-h				+7.5875142012986509e-09			cases/q3-stages801/run.log:50
+Q3-CELL-minus-TOV	background-difference	equatorial-radius				-5.2103305003825540e-10			cases/q3-stages801/run.log:18
+Q3-CELL-minus-TOV	background-difference	exterior-mass				+1.7767968069071216e-09			cases/q3-stages801/run.log:18
+Q3-CELL-minus-TOV	reference-error	hydrostatic-log-h				+7.8145050430578100e-09			cases/T0/run.log:14
+Q3-CELL-minus-TOV	reference-error	surface-log-h				+7.5875432048455593e-09			cases/T0/run.log:14
+Q1-401-to-801	closure	native-polished-change		+3.3370483571992793e-06	-1.3313264364170418e-06				T0 minus q1-ref401 polished endpoint
+Q1-401-to-801	closure	first-order-minus-native		+2.9957095968975657e-11	-1.6701956644430381e-11				T0 minus q1-ref401 polished endpoint
+Q1-801-to-1601	closure	native-polished-change		+2.5206470954941551e-07	-1.0099939153180922e-07				archived A1 minus T0
+Q1-801-to-1601	closure	first-order-minus-native		+3.1350658267851066e-12	-1.4246810076510985e-12				archived A1 minus T0
+Q2-trial-enrichment	closure	native-polished-change		-7.2526178121368190e-05	+7.1406899477237741e-08				archived B5-trials minus T0
+Q2-trial-enrichment	closure	first-order-minus-native		+5.0474523906640176e-05	-4.0009112785121225e-08				archived B5-trials minus T0
+Q3-CELL-minus-TOV	closure	native-polished-change		+6.0086675190973438e-08	+1.3070839189598032e-08				A0 evaluator minus T0
+Q3-CELL-minus-TOV	closure	first-order-minus-native		+1.5238787712510420e-12	-8.3486307226834800e-13				A0 evaluator minus T0
+Q1-801-to-1601	isolated-polish	predicted	weak-readout	+2.2994620683139809e-07	-8.4458731447192705e-08				cases/q1-polish801/run.log:18
+Q1-801-to-1601	isolated-polish	measured	weak-readout	+2.2994674564458251e-07	-8.4458771207270913e-08				cases/q1-polish801/run.log:18
+Q1-801-to-1601	isolated-polish	measured-minus-predicted	weak-readout	+5.3881318441824899e-13	-3.9760078208373756e-14				cases/q1-polish801/run.log:18
+Q2-trial-enrichment	isolated-polish	predicted	weak-readout	-2.2051654214727787e-05	+3.1397786692467684e-08				cases/q2-final-polish801/run.log:18
+Q2-trial-enrichment	isolated-polish	measured	weak-readout	-2.2058312256767465e-05	+3.0962954806178996e-08				cases/q2-final-polish801/run.log:18
+Q2-trial-enrichment	isolated-polish	measured-minus-predicted	weak-readout	-6.6580420396779077e-09	-4.3483188628868852e-10				cases/q2-final-polish801/run.log:18
+Q3-CELL-minus-TOV	isolated-polish	predicted	surface	-8.1518952340029096e-08	+9.9751378375278661e-08				cases/q3-polish801/run.log:18
+Q3-CELL-minus-TOV	isolated-polish	measured	surface	-8.1518906291933035e-08	+9.9751433427995968e-08				cases/q3-polish801/run.log:18
+Q3-CELL-minus-TOV	isolated-polish	measured-minus-predicted	surface	+4.6048096060803460e-14	+5.5052717306687776e-14				cases/q3-polish801/run.log:18
+T0	manufactured-i-mu-G	predict		+2.3631529903862061e-07	+1.5132290082653159e-06				cases/T0/run.log:18
+T0	manufactured-i-mu-G	calibration		+2.3631532197754268e-07	+1.5132295589339646e-06				cases/T0/run.log:19
+T0	manufactured-i-mu-G	absolute-Im-gap				+5.5066864874489291e-13			cases/T0/run.log:20
+T0	pole	TOV801		+2.4385839653240420e+00	+3.0016130873468088e-08				cases/T0/run.log
+T0	pole	A0-evaluator		+2.4385840254107172e+00	+4.3086970063066120e-08				cases/A0/run.log
+T0	pole	A0-evaluator-minus-archived-nested		+1.0609291223317996e-12	-3.0349297983308632e-13				cases/A0/run.log and im_floor_attribution.tsv A0
