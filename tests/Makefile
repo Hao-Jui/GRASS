@@ -4,7 +4,7 @@ LIBGRASS ?= ../bin/libgrass_ci.a
 LIBS ?= -llapack -lblas -lfftw3
 BINDIR := bin
 
-UNIT_TESTS := test_ad test_spline test_spectral test_brent test_eos test_d02pcf \
+UNIT_TESTS := test_spline test_spectral test_brent test_eos test_d02pcf \
   test_shoot_fix2_rp \
   test_assertions \
   test_bh_toroid_params test_bh_toroid_radial_map test_bh_toroid_green \

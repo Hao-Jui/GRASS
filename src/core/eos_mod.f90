@@ -3,7 +3,7 @@ module eos_mod
   use precision_mod, only: wp
   use para_mod, only: log_e, log_p, log_h, log_n0, num_tab, n_PT, phase_transition, MB, C, KSCALE, RHO_UNI
   use brent_mod, only: brent_core
-  use ad_mod, only: dual, dual_const, operator(+), operator(-), operator(*), operator(/)
+  use ad_mod, only: dual
   implicit none
   private
 
@@ -324,12 +324,14 @@ contains
   pure real(wp) function hermite_eval(x, y, m, i, xb) result(yb)
     real(wp), intent(in) :: x(:), y(:), m(:), xb
     integer,  intent(in) :: i
-    real(wp) :: h, t, h00, h10, h01, h11
-    h = x(i+1) - x(i)
-    t = (xb - x(i)) / h
-    call hermite_basis(t, h00, h10, h01, h11)
-    yb = h00 * y(i) + h10 * h * m(i) + h01 * y(i+1) + h11 * h * m(i+1)
+    call hermite_eval_real(x, y, m, i, xb, yb)
   end function hermite_eval
+
+  pure real(wp) function hermite_value(y, m, i, h, h00, h10, h01, h11) result(yb)
+    real(wp), intent(in) :: y(:), m(:), h, h00, h10, h01, h11
+    integer,  intent(in) :: i
+    yb = h00 * y(i) + h10 * h * m(i) + h01 * y(i+1) + h11 * h * m(i+1)
+  end function hermite_value
 
   pure subroutine hermite_eval_pair(x, y1, y2, m1, m2, i, xb, yb1, yb2)
     real(wp), intent(in)  :: x(:), y1(:), y2(:), m1(:), m2(:), xb
@@ -339,24 +341,33 @@ contains
     h = x(i+1) - x(i)
     t = (xb - x(i)) / h
     call hermite_basis(t, h00, h10, h01, h11)
-    yb1 = h00 * y1(i) + h10 * h * m1(i) + h01 * y1(i+1) + h11 * h * m1(i+1)
-    yb2 = h00 * y2(i) + h10 * h * m2(i) + h01 * y2(i+1) + h11 * h * m2(i+1)
+    yb1 = hermite_value(y1, m1, i, h, h00, h10, h01, h11)
+    yb2 = hermite_value(y2, m2, i, h, h00, h10, h01, h11)
   end subroutine hermite_eval_pair
+
+  pure subroutine hermite_eval_real(x, y, m, i, xb, yb, dval_dxb)
+    real(wp), intent(in)  :: x(:), y(:), m(:), xb
+    integer,  intent(in)  :: i
+    real(wp), intent(out) :: yb
+    real(wp), intent(out), optional :: dval_dxb
+    real(wp) :: h, t, h00, h10, h01, h11, dh00, dh10, dh01, dh11
+    h = x(i+1) - x(i)
+    t = (xb - x(i)) / h
+    call hermite_basis(t, h00, h10, h01, h11)
+    yb = hermite_value(y, m, i, h, h00, h10, h01, h11)
+    if (present(dval_dxb)) then
+      call hermite_basis_deriv(t, dh00, dh10, dh01, dh11)
+      dval_dxb = (dh00 * y(i) + dh01 * y(i+1)) / h + dh10 * m(i) + dh11 * m(i+1)
+    end if
+  end subroutine hermite_eval_real
 
   pure subroutine hermite_eval_dual(x, y, m, i, xb, yb)
     real(wp),    intent(in)  :: x(:), y(:), m(:)
     integer,     intent(in)  :: i
     type(dual),  intent(in)  :: xb
     type(dual),  intent(out) :: yb
-    real(wp) :: h, t, h00, h10, h01, h11, dh00, dh10, dh01, dh11
-    real(wp) :: val, dval_dxb
-    h = x(i+1) - x(i)
-    t = (xb%val - x(i)) / h
-    call hermite_basis(t, h00, h10, h01, h11)
-    call hermite_basis_deriv(t, dh00, dh10, dh01, dh11)
-    val      = h00 * y(i) + h10 * h * m(i) + h01 * y(i+1) + h11 * h * m(i+1)
-    dval_dxb = (dh00 * y(i) + dh01 * y(i+1)) / h + dh10 * m(i) + dh11 * m(i+1)
-    yb%val = val
+    real(wp) :: dval_dxb
+    call hermite_eval_real(x, y, m, i, xb%val, yb%val, dval_dxb)
     yb%der = dval_dxb * xb%der
   end subroutine hermite_eval_dual
 
@@ -426,15 +437,15 @@ contains
   end subroutine interp_eos_pair
 
   type(dual) function interp_eos_dual(val_in, t_in, t_out, slope) result(out)
-    use ad_mod, only: log, exp
     type(dual), intent(in) :: val_in
     real(wp),   intent(in) :: t_in(:), t_out(:), slope(:)
-    type(dual) :: log_in, log_out
+    real(wp) :: log_in, log_out, dlog_out_dlog_in
     integer    :: i
-    log_in = log(val_in)
-    i      = find_cell(t_in, log_in%val)
-    call hermite_eval_dual(t_in, t_out, slope, i, log_in, log_out)
-    out    = exp(log_out)
+    log_in = log(val_in%val)
+    i = find_cell(t_in, log_in)
+    call hermite_eval_real(t_in, t_out, slope, i, log_in, log_out, dlog_out_dlog_in)
+    out%val = exp(log_out)
+    out%der = (out%val / val_in%val) * dlog_out_dlog_in * val_in%der
   end function interp_eos_dual
 
   ! ==================================================================

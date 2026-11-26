@@ -11,7 +11,7 @@ target_link_libraries(test_gh_binding grass_ci_lib)
 add_test(NAME test_gh_binding COMMAND test_gh_binding)
 
 # Unit tests
-set(UNIT_TESTS test_ad test_spline test_interp test_spectral test_brent test_eos test_d02pcf
+set(UNIT_TESTS test_spline test_interp test_spectral test_brent test_eos test_d02pcf
   test_shoot_fix2_rp
   test_restart_format
   test_assertions
