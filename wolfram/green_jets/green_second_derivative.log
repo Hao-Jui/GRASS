@@ -1,0 +1,28 @@
+PASS (1) D' = (-p I + q O)/r: the source terms cancel
+PASS (2) D'' = (p(p+1) I + q(q-1) O)/r^2 - (p+q) S(r)
+PASS (3) r^2 D'' + (1+p-q) r D' - p q D = -(p+q) r^2 S
+PASS (4) d/ds and d2/ds2 of f(s/(1-s))
+PASS (5) d/dR, d2/dR2 from d/ds (radial_derivative_matrices form)
+PASS (6) centre limits finite for regular sources (S(0) = 0 on q = 2 rows)
+PASS (7) a q = 2 row with S(0) /= 0 has a log-divergent D'' (wrong variant must fail)
+ALL PASS green_second_derivative
+wolfram_run: exit=0 peak tree RSS 283 MiB (cap 4 GiB)
+        4.09 real         0.06 user         0.08 sys
+            93945856  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               12774  page reclaims
+                 240  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   3  messages received
+                  11  signals received
+                 515  voluntary context switches
+                 489  involuntary context switches
+            31314969  instructions retired
+            21834120  cycles elapsed
+             1917336  peak memory footprint
+EXIT 0

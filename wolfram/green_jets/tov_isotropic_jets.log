@@ -1,0 +1,24 @@
+PASS (1) nu_r and alpha_r against the chain rule
+PASS (2) nu_rr and alpha_rr against differentiating the first derivatives
+PASS (3) exterior Schwarzschild in isotropic radius
+ALL PASS tov_isotropic_jets
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 4 GiB)
+        2.04 real         1.15 user         0.14 sys
+           208699392  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               26801  page reclaims
+                 218  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  14  messages sent
+                  10  messages received
+                   8  signals received
+                 413  voluntary context switches
+                4042  involuntary context switches
+            27263242  instructions retired
+            16772480  cycles elapsed
+             1917336  peak memory footprint
+EXIT 0

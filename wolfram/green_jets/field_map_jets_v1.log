@@ -1,0 +1,25 @@
+PASS (0) gama = 2 W(G/2) solves gama e^(gama/2) = G
+PASS (1) gama first and second jets
+PASS (2) rho first and second jets
+PASS (3) omega first and second jets
+FAIL (4) alpha second jets (rotating) and the sphere form residuals: InputForm[Short[{-1/2*((2 + ProductLog[Gaxis[s]/2])*(-Gaxis[s]^2 + 4*E^(2*ProductLog[Gaxis[s]/2])*ProductLog[Gaxis[s]/2]^2)*Derivative[1][Gaxis][s]^2)/(E^(2*ProductLog[Gaxis[s]/2])*Gaxis[s]^2*(1 + ProductLog[Gaxis[s]/2])^3), 0, 0, 0, 0, 0, 0, 0}, 5]]
+wolfram_run: exit=1 peak tree RSS 0 MiB (cap 4 GiB)
+        2.03 real         0.05 user         0.05 sys
+            94011392  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10558  page reclaims
+                  62  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   6  messages sent
+                   4  messages received
+                   7  signals received
+                 412  voluntary context switches
+                 211  involuntary context switches
+            26270022  instructions retired
+            14093426  cycles elapsed
+             1884568  peak memory footprint
+EXIT 1

@@ -1,0 +1,682 @@
+# green_jets 2026-11-26 base 5178af0 (scratch build-test/green_jets; native weak form = pre-6d588e2 form)
+# case	tag	fields (whitespace-separated in the log; labels as printed)
+p01-sphere	BACKGROUND	wall	dif	r_e	r_ratio	Omega_e	M	0.7404	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00
+p01-sphere	P0	nodes:	max	field	gap	/	field	max;	jets	values	identical	1.534E-13	T
+p01-sphere	P0	basis	d/dmu,	d2/dmu2	vs	Richardson	differences	of	the	values	(relative)	7.949E-07	1.799E-07
+p01-sphere	P4	node	receiver	from	the	evaluator	wall_s	0.031113
+p01-sphere	P0	NaN	jets	at	s	=	0	only	T
+p01-sphere	SURFACE	s_*	per	ray	5.000000000000E-01	5.000000000000E-01	5.000000000000E-01	5.000000000000E-01	5.000000000000E-01	5.000000000000E-01	5.000000000000E-01	5.000000000000E-01
+p01-sphere	P0	FTC	radial	(value/s,	s/ss)	defect	/	(scale*h)	interior	1.305E-13	9.659E-12
+p01-sphere	P0	FTC	radial	(value/s,	s/ss)	defect	/	(scale*h)	surface_in	9.020E-14	1.441E-10
+p01-sphere	P0	FTC	radial	(value/s,	s/ss)	defect	/	(scale*h)	surface_out	6.799E-14	9.921E-14
+p01-sphere	P0	FTC	radial	(value/s,	s/ss)	defect	/	(scale*h)	exterior	6.352E-14	8.661E-14
+p01-sphere	P0	FTC	radial	(value/s,	s/ss)	defect	/	(scale*h)	all	1.305E-13	1.441E-10
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	1	1	9.136E-02	5.400E-08	5.400E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	1	2	4.017E-01	5.606E-08	5.607E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	1	4	5.544E+00	5.877E-08	7.129E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	2	1	1.018E+00	2.546E-08	2.546E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	2	2	2.531E+00	2.587E-08	2.588E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	2	4	2.387E+01	7.525E-08	9.721E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	3	1	4.632E-01	2.264E-08	2.264E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	3	2	1.116E+00	2.296E-08	2.411E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	3	4	9.163E+00	8.030E-08	1.267E-07
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	1	1	2.156E-02	4.906E-08	4.906E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	1	2	1.793E-01	4.991E-08	1.690E-07
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	1	4	2.185E+00	5.446E-08	4.332E-06
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	2	1	5.667E-01	2.455E-08	2.455E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	2	2	2.252E+00	2.395E-08	3.823E-06
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	2	4	1.661E+01	4.910E-08	2.255E-03
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	3	1	2.726E-01	2.358E-08	2.358E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	3	2	1.036E+00	2.170E-08	4.139E-06
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	3	4	7.330E+00	4.808E-08	2.556E-03
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	1	1	1.988E-02	4.902E-08	4.902E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	1	2	1.589E-01	4.951E-08	4.801E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	1	4	1.911E+00	5.016E-08	1.715E-06
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	2	1	5.451E-01	2.461E-08	2.461E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	2	2	2.106E+00	2.440E-08	7.659E-07
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	2	4	1.637E+01	2.412E-08	2.145E-04
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	3	1	2.626E-01	2.369E-08	2.369E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	3	2	9.735E-01	2.235E-08	8.318E-07
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	3	4	7.227E+00	2.082E-08	2.431E-04
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	1	1	1.834E-02	4.898E-08	4.898E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	1	2	1.407E-01	4.943E-08	4.943E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	1	4	1.624E+00	5.003E-08	4.986E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	2	1	5.242E-01	2.462E-08	2.462E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	2	2	1.947E+00	2.439E-08	2.439E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	2	4	1.454E+01	2.444E-08	2.609E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	3	1	2.529E-01	2.374E-08	2.374E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	3	2	9.030E-01	2.244E-08	2.244E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	3	4	6.456E+00	2.122E-08	2.336E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	1	1	9.136E-02	5.400E-08	5.400E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	1	2	4.017E-01	5.606E-08	7.542E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	1	4	5.544E+00	5.877E-08	1.707E-06
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	2	1	1.018E+00	2.546E-08	2.546E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	2	2	2.531E+00	2.587E-08	3.401E-06
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	2	4	2.387E+01	7.525E-08	1.569E-03
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	3	1	4.632E-01	2.264E-08	2.264E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	3	2	1.116E+00	2.296E-08	3.845E-06
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	3	4	9.163E+00	8.030E-08	2.044E-03
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	1	1	9.136E-02	5.400E-08	5.400E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	1	2	4.017E-01	5.606E-08	5.607E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	1	4	5.544E+00	5.875E-08	6.936E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	2	1	1.018E+00	2.546E-08	2.546E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	2	2	2.531E+00	2.587E-08	2.587E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	2	4	2.387E+01	7.053E-08	9.208E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	3	1	4.632E-01	2.264E-08	2.264E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	3	2	1.116E+00	2.296E-08	2.292E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	3	4	9.163E+00	7.413E-08	1.112E-07
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	1	1	2.172E-02	4.907E-08	4.907E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	1	2	1.813E-01	5.003E-08	1.793E-07
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	1	4	2.204E+00	6.334E-08	1.106E-05
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	2	1	5.688E-01	2.455E-08	2.867E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	2	2	2.262E+00	2.431E-08	5.455E-06
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	2	4	1.657E+01	2.120E-07	1.517E-03
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	3	1	2.735E-01	2.358E-08	2.800E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	3	2	1.041E+00	2.207E-08	5.942E-06
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	3	4	7.304E+00	2.470E-07	1.719E-03
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	1	1	2.004E-02	4.902E-08	4.897E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	1	2	1.607E-01	4.951E-08	1.065E-07
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	1	4	1.940E+00	5.012E-08	1.212E-05
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	2	1	5.471E-01	2.461E-08	3.235E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	2	2	2.121E+00	2.430E-08	7.860E-06
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	2	4	1.655E+01	2.429E-08	2.368E-03
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	3	1	2.635E-01	2.368E-08	3.173E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	3	2	9.803E-01	2.224E-08	8.495E-06
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	3	4	7.304E+00	2.103E-08	2.681E-03
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	1	1	1.843E-02	4.898E-08	4.898E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	1	2	1.418E-01	4.943E-08	4.943E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	1	4	1.641E+00	5.004E-08	4.996E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	2	1	5.255E-01	2.462E-08	2.462E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	2	2	1.956E+00	2.439E-08	2.439E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	2	4	1.464E+01	2.447E-08	2.452E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	3	1	2.535E-01	2.374E-08	2.374E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	3	2	9.072E-01	2.243E-08	2.243E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	3	4	6.502E+00	2.125E-08	2.146E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	1	1	9.136E-02	5.400E-08	5.400E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	1	2	4.017E-01	5.606E-08	8.091E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	1	4	5.544E+00	5.875E-08	4.398E-06
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	2	1	1.018E+00	2.546E-08	2.546E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	2	2	2.531E+00	2.587E-08	6.586E-06
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	2	4	2.387E+01	1.472E-07	1.642E-03
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	3	1	4.632E-01	2.264E-08	2.264E-08
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	3	2	1.116E+00	2.296E-08	7.466E-06
+p01-sphere	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	3	4	9.163E+00	1.969E-07	2.138E-03
+p01-sphere	P1	rule	vs	consistent	matter:	|dH|,	|d(e+p)|/max(e+p)	interior	1.185E-09	1.266E-08
+p01-sphere	P1	rule	vs	consistent	matter:	|dH|,	|d(e+p)|/max(e+p)	surface_in	8.719E-09	8.440E-08
+p01-sphere	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	node	interior	5.581E-10	3.139E-08	2.708E-10	1.960E-09	0.000E+00	0.000E+00
+p01-sphere	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	node	surface_in	3.624E-09	4.232E-04	1.430E-10	2.271E-06	0.000E+00	0.000E+00
+p01-sphere	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	node	surface_out	3.173E-10	3.983E-05	0.000E+00	0.000E+00	0.000E+00	0.000E+00
+p01-sphere	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	node	exterior	9.830E-11	5.076E-10	0.000E+00	0.000E+00	0.000E+00	0.000E+00
+p01-sphere	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	off	interior	7.473E-09	2.765E-08	2.923E-10	1.920E-07	0.000E+00	0.000E+00
+p01-sphere	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	off	surface_in	4.775E-08	2.828E-04	6.584E-10	1.857E-04	0.000E+00	0.000E+00
+p01-sphere	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	off	surface_out	3.877E-09	4.414E-04	0.000E+00	0.000E+00	0.000E+00	0.000E+00
+p01-sphere	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	off	exterior	1.041E-10	4.654E-10	0.000E+00	0.000E+00	0.000E+00	0.000E+00
+p01-sphere	WATCH	wall_s=6.700	maxrss_bytes=85671936	tree_peak_bytes=85639168	exit=0
+p01-rot080	BACKGROUND	wall	dif	r_e	r_ratio	Omega_e	M	1.0416	8.1558267501759220E-13	2.7290824847570239E-01	8.0000000000000004E-01	7.1642951332531601E-01	1.9798960483305772E+00
+p01-rot080	P0	nodes:	max	field	gap	/	field	max;	jets	values	identical	7.527E-13	T
+p01-rot080	P0	basis	d/dmu,	d2/dmu2	vs	Richardson	differences	of	the	values	(relative)	7.949E-07	1.799E-07
+p01-rot080	P4	node	receiver	from	the	evaluator	wall_s	0.031502
+p01-rot080	P0	NaN	jets	at	s	=	0	only	T
+p01-rot080	SURFACE	s_*	per	ray	4.992931804280E-01	4.940011891623E-01	4.850179965695E-01	4.744842133825E-01	4.642162719942E-01	4.554710613138E-01	4.490273632787E-01	4.453237355594E-01
+p01-rot080	P0	FTC	radial	(value/s,	s/ss)	defect	/	(scale*h)	interior	3.815E-13	1.380E-09
+p01-rot080	P0	FTC	radial	(value/s,	s/ss)	defect	/	(scale*h)	surface_in	2.126E-13	1.004E-08
+p01-rot080	P0	FTC	radial	(value/s,	s/ss)	defect	/	(scale*h)	surface_out	6.540E-13	7.319E-08
+p01-rot080	P0	FTC	radial	(value/s,	s/ss)	defect	/	(scale*h)	exterior	7.121E-13	4.138E-08
+p01-rot080	P0	FTC	radial	(value/s,	s/ss)	defect	/	(scale*h)	all	7.121E-13	7.319E-08
+p01-rot080	P0	FTC	angular	(value/th,	th/thth,	s/sth)	defect	/	(field	max*dth)	interior	1.183E-13	2.568E-15	2.831E-14
+p01-rot080	P0	FTC	angular	(value/th,	th/thth,	s/sth)	defect	/	(field	max*dth)	surface_in	6.486E-14	2.825E-15	2.194E-14
+p01-rot080	P0	FTC	angular	(value/th,	th/thth,	s/sth)	defect	/	(field	max*dth)	surface_out	4.761E-14	1.712E-15	2.124E-14
+p01-rot080	P0	FTC	angular	(value/th,	th/thth,	s/sth)	defect	/	(field	max*dth)	exterior	5.255E-14	1.884E-15	2.268E-14
+p01-rot080	P0	FTC	angular	(value/th,	th/thth,	s/sth)	defect	/	(field	max*dth)	all	1.183E-13	2.825E-15	2.831E-14
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	1	1	9.927E-02	2.379E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	1	2	4.659E-01	1.427E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	1	3	6.128E-03	1.196E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	1	4	7.080E+00	1.192E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	1	5	6.034E-02	3.072E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	1	6	1.375E-02	1.251E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	2	1	1.126E+00	3.548E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	2	2	2.930E+00	9.618E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	2	3	6.202E-02	1.726E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	2	4	3.030E+01	2.193E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	2	5	4.213E-01	7.112E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	2	6	1.455E-01	2.922E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	3	1	5.133E-01	3.192E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	3	2	1.290E+00	1.146E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	3	3	2.300E-02	2.081E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	3	4	1.162E+01	2.854E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	3	5	1.500E-01	9.058E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	3	6	5.325E-02	3.703E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	4	1	4.032E-01	8.403E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	4	2	1.597E+00	1.929E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	4	3	4.075E-02	2.514E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	4	4	1.094E+01	4.253E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	4	5	2.813E-01	1.014E-01	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	interior	4	6	9.777E-02	2.430E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	1	1	2.778E-02	7.225E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	1	2	2.376E-01	4.823E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	1	3	3.546E-03	1.645E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	1	4	2.886E+00	5.227E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	1	5	5.334E-02	2.855E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	1	6	6.879E-03	3.309E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	2	1	6.777E-01	8.507E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	2	2	2.695E+00	3.080E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	2	3	5.982E-02	1.395E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	2	4	1.904E+01	1.940E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	2	5	5.521E-01	5.158E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	2	6	1.357E-01	3.149E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	3	1	3.249E-01	7.997E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	3	2	1.229E+00	3.147E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	3	3	2.251E-02	1.773E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	3	4	8.206E+00	2.198E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	3	5	2.182E-01	6.108E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	3	6	5.047E-02	3.815E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	4	1	1.921E-01	2.724E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	4	2	1.543E+00	4.611E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	4	3	3.998E-02	2.124E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	4	4	1.413E+01	2.274E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	4	5	4.603E-01	5.683E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_in	4	6	9.309E-02	3.980E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	1	1	2.581E-02	5.687E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	1	2	2.136E-01	3.517E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	1	3	3.076E-03	1.918E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	1	4	2.584E+00	7.502E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	1	5	4.729E-02	4.492E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	1	6	6.064E-03	4.499E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	2	1	6.547E-01	6.047E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	2	2	2.551E+00	3.886E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	2	3	5.529E-02	1.684E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	2	4	1.906E+01	1.369E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	2	5	5.945E-01	5.415E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	2	6	1.197E-01	5.364E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	3	1	3.144E-01	5.246E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	3	2	1.168E+00	4.050E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	3	3	2.078E-02	2.095E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	3	4	8.236E+00	1.511E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	3	5	2.394E-01	6.273E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	3	6	4.426E-02	7.255E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	4	1	1.790E-01	1.921E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	4	2	1.444E+00	6.321E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	4	3	3.643E-02	2.595E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	4	4	1.418E+01	1.623E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	4	5	5.009E-01	8.404E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	surface_out	4	6	7.947E-02	8.142E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	1	1	2.398E-02	4.777E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	1	2	1.917E-01	2.091E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	1	3	2.658E-03	6.235E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	1	4	2.244E+00	6.047E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	1	5	3.915E-02	1.178E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	1	6	5.324E-03	2.352E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	2	1	6.323E-01	4.096E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	2	2	2.387E+00	1.847E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	2	3	4.944E-02	2.588E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	2	4	1.737E+01	1.128E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	2	5	5.438E-01	7.567E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	2	6	1.035E-01	9.704E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	3	1	3.041E-01	3.184E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	3	2	1.097E+00	1.951E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	3	3	1.842E-02	3.329E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	3	4	7.565E+00	1.263E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	3	5	2.190E-01	9.104E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	3	6	3.790E-02	1.283E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	4	1	1.665E-01	2.414E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	4	2	1.320E+00	1.046E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	4	3	3.150E-02	1.159E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	4	4	1.298E+01	3.966E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	4	5	4.564E-01	2.508E-01	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	exterior	4	6	6.565E-02	4.287E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	1	1	9.927E-02	2.379E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	1	2	4.659E-01	2.460E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	1	3	6.128E-03	2.704E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	1	4	7.080E+00	2.737E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	1	5	6.034E-02	7.645E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	1	6	1.375E-02	9.110E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	2	1	1.126E+00	5.121E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	2	2	2.930E+00	3.383E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	2	3	6.202E-02	2.063E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	2	4	3.030E+01	1.219E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	2	5	5.945E-01	6.922E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	2	6	1.455E-01	6.906E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	3	1	5.133E-01	5.061E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	3	2	1.290E+00	3.668E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	3	3	2.300E-02	2.666E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	3	4	1.162E+01	1.552E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	3	5	2.394E-01	8.329E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	3	6	5.325E-02	9.131E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	4	1	4.032E-01	1.298E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	4	2	1.597E+00	8.640E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	4	3	4.075E-02	8.962E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	4	4	1.418E+01	3.630E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	4	5	5.009E-01	2.285E-01	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	node	all	4	6	9.777E-02	2.879E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	1	1	9.927E-02	2.379E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	1	2	4.659E-01	1.478E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	1	3	6.128E-03	1.192E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	1	4	7.080E+00	1.237E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	1	5	6.034E-02	3.089E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	1	6	1.375E-02	1.265E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	2	1	1.126E+00	3.618E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	2	2	2.930E+00	9.927E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	2	3	6.202E-02	1.708E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	2	4	3.030E+01	2.127E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	2	5	4.213E-01	7.075E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	2	6	1.455E-01	2.787E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	3	1	5.133E-01	3.272E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	3	2	1.290E+00	1.183E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	3	3	2.300E-02	2.043E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	3	4	1.162E+01	2.863E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	3	5	1.500E-01	9.070E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	3	6	5.325E-02	3.496E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	4	1	4.032E-01	8.619E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	4	2	1.597E+00	2.008E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	4	3	4.075E-02	2.552E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	4	4	1.094E+01	6.342E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	4	5	2.813E-01	1.027E-01	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	interior	4	6	9.777E-02	2.660E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	1	1	2.791E-02	7.331E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	1	2	2.391E-01	4.825E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	1	3	3.577E-03	1.651E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	1	4	2.899E+00	5.297E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	1	5	5.324E-02	2.870E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	1	6	6.930E-03	3.280E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	2	1	6.791E-01	8.531E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	2	2	2.702E+00	3.153E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	2	3	5.972E-02	1.408E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	2	4	1.910E+01	2.452E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	2	5	5.617E-01	5.123E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	2	6	1.364E-01	3.201E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	3	1	3.255E-01	8.031E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	3	2	1.231E+00	3.235E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	3	3	2.247E-02	1.782E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	3	4	8.238E+00	2.789E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	3	5	2.228E-01	6.028E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	3	6	5.072E-02	3.930E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	4	1	1.930E-01	2.727E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	4	2	1.546E+00	4.728E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	4	3	3.991E-02	2.127E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	4	4	1.420E+01	2.893E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	4	5	4.689E-01	5.554E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_in	4	6	9.361E-02	4.126E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	1	1	2.593E-02	5.837E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	1	2	2.150E-01	3.925E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	1	3	3.104E-03	1.904E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	1	4	2.606E+00	7.761E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	1	5	4.757E-02	4.076E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	1	6	6.113E-03	4.463E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	2	1	6.561E-01	6.341E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	2	2	2.561E+00	3.976E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	2	3	5.546E-02	1.692E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	2	4	1.911E+01	1.399E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	2	5	5.944E-01	5.401E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	2	6	1.208E-01	5.448E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	3	1	3.150E-01	5.971E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	3	2	1.173E+00	4.136E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	3	3	2.085E-02	2.087E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	3	4	8.251E+00	1.553E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	3	5	2.395E-01	6.236E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	3	6	4.469E-02	7.314E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	4	1	1.798E-01	2.151E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	4	2	1.452E+00	6.401E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	4	3	3.658E-02	2.436E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	4	4	1.421E+01	2.538E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	4	5	5.008E-01	8.596E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	surface_out	4	6	8.043E-02	6.897E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	1	1	2.409E-02	4.822E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	1	2	1.930E-01	2.066E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	1	3	2.682E-03	6.257E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	1	4	2.264E+00	6.196E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	1	5	3.961E-02	1.177E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	1	6	5.367E-03	2.333E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	2	1	6.337E-01	4.107E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	2	2	2.397E+00	1.827E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	2	3	4.961E-02	2.551E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	2	4	1.748E+01	1.132E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	2	5	5.479E-01	7.660E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	2	6	1.045E-01	9.419E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	3	1	3.047E-01	3.191E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	3	2	1.101E+00	1.916E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	3	3	1.849E-02	3.269E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	3	4	7.614E+00	1.260E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	3	5	2.208E-01	9.242E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	3	6	3.827E-02	1.250E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	4	1	1.673E-01	2.430E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	4	2	1.327E+00	1.007E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	4	3	3.165E-02	1.159E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	4	4	1.330E+01	4.354E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	4	5	4.600E-01	2.437E-01	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	exterior	4	6	6.644E-02	4.298E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	1	1	9.927E-02	2.379E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	1	2	4.659E-01	2.477E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	1	3	6.128E-03	2.739E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	1	4	7.080E+00	2.857E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	1	5	6.034E-02	7.724E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	1	6	1.375E-02	9.110E-04	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	2	1	1.126E+00	5.146E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	2	2	2.930E+00	3.475E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	2	3	6.202E-02	2.040E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	2	4	3.030E+01	1.545E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	2	5	5.944E-01	7.061E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	2	6	1.455E-01	6.763E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	3	1	5.133E-01	5.093E-07	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	3	2	1.290E+00	3.761E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	3	3	2.300E-02	2.628E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	3	4	1.162E+01	1.977E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	3	5	2.395E-01	8.519E-02	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	3	6	5.325E-02	8.981E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	4	1	4.032E-01	1.305E-06	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	4	2	1.597E+00	8.372E-05	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	4	3	4.075E-02	9.003E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	4	4	1.421E+01	4.072E-03	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	4	5	5.008E-01	2.238E-01	0.000E+00
+p01-rot080	P1	jets	kind	class	field	channel	scale	green	nodal	off	all	4	6	9.777E-02	2.921E-02	0.000E+00
+p01-rot080	P1	rule	vs	consistent	matter:	|dH|,	|d(e+p)|/max(e+p)	interior	1.971E-09	2.174E-08
+p01-rot080	P1	rule	vs	consistent	matter:	|dH|,	|d(e+p)|/max(e+p)	surface_in	7.358E-09	7.427E-08
+p01-rot080	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	node	interior	1.071E-07	8.024E-06	4.881E-10	1.372E-09	2.997E-09	0.000E+00
+p01-rot080	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	node	surface_in	4.922E-03	4.963E-03	2.015E-10	1.260E-06	2.664E-09	0.000E+00
+p01-rot080	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	node	surface_out	3.296E-03	3.346E-03	0.000E+00	0.000E+00	0.000E+00	0.000E+00
+p01-rot080	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	node	exterior	2.077E-07	1.732E-06	0.000E+00	0.000E+00	0.000E+00	0.000E+00
+p01-rot080	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	off	interior	1.539E-07	7.376E-06	4.750E-10	8.952E-08	3.438E-09	0.000E+00
+p01-rot080	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	off	surface_in	5.033E-03	5.170E-03	1.551E-10	2.457E-04	2.824E-09	0.000E+00
+p01-rot080	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	off	surface_out	4.086E-03	4.161E-03	0.000E+00	0.000E+00	0.000E+00	0.000E+00
+p01-rot080	P1	residual	kind	class	(band	classes)	Einstein/8pi(e+p)max	[green	nodal],	Euler_r/|dlnut_r|max	[green	nodal],	Euler_th/|dlnut_th|max	[green	nodal]	off	exterior	2.202E-07	1.781E-06	0.000E+00	0.000E+00	0.000E+00	0.000E+00
+p01-rot080	WATCH	wall_s=17.347	maxrss_bytes=94470144	tree_peak_bytes=94453760	exit=0
+r0-b3	BACKGROUND	0.87414500	1	35	35	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00	2.0000028878784373E+00
+r0-b3	POLE	2.4385114992545294E+00	1.1449248201358776E-07	2.7526837750177581E-16	1.5298474597897437E+12	2.7081591868389580E-13	8.6916804968134969E-08	0	0	2	0	26.94587500
+r0-b3	WATCH	wall_s=28.055	maxrss_bytes=1801207808	tree_peak_bytes=1800962048	exit=0
+p2a	BACKGROUND	0.72852000	1	35	35	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00	2.0000028878784373E+00
+p2a	SETUP	green_background	wall_s	1	0.47911300
+p2a	POLE	2.4385097199700687E+00	1.9584944149549575E-06	6.5530652873937772E-16	5.8418791698013794E+11	1.0349851166666730E-12	8.6917015244924207E-08	0	0	2	0	24.44667600
+p2a	WATCH	wall_s=25.451	maxrss_bytes=2425847808	tree_peak_bytes=2425815040	exit=0
+p2a-lapse	BACKGROUND	0.72126300	1	35	35	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00	2.0000028878784373E+00
+p2a-lapse	SETUP	green_background	wall_s	1	0.48834200
+p2a-lapse	POLE	2.4385097288633757E+00	1.9585444567326897E-06	1.1102377184415649E-15	3.4808243628772156E+11	1.0830992799062163E-12	8.6917015043238383E-08	0	0	2	0	24.58346600
+p2a-lapse	WATCH	wall_s=25.360	maxrss_bytes=1569046528	tree_peak_bytes=1568636928	exit=0
+p2b	BACKGROUND	0.73708900	1	35	35	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00	2.0000028878784373E+00
+p2b	SETUP	green_background	wall_s	2	18.14841200
+p2b	POLE	2.4385096635325754E+00	2.0190094074260207E-06	7.6924985774842369E-16	5.0274126234343433E+11	9.5426304221443689E-13	8.6917012857288637E-08	0	0	2	0	42.26323800
+p2b	WATCH	wall_s=43.303	maxrss_bytes=2644033536	tree_peak_bytes=2643918848	exit=0
+p3	BACKGROUND	0.71964100	1	35	35	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00	2.0000028878784373E+00
+p3	SETUP	green_background	wall_s	3	0.60895500
+p3	POLE	2.4385114630430866E+00	1.3058480635106433E-07	1.3845855877567148E-15	2.7823104282147406E+11	2.5768603422170089E-13	8.6916804807132137E-08	0	0	2	0	24.35449700
+p3	WATCH	wall_s=25.154	maxrss_bytes=2170339328	tree_peak_bytes=2170306560	exit=0
+p2-loc4	BACKGROUND	0.72328600	1	35	35	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00	2.0000028878784373E+00
+p2-loc4	SETUP	green_background	wall_s	4	0.48205900
+p2-loc4	POLE	2.4385119423888582E+00	-7.7421905607074670E-08	1.8540813376640750E-16	2.6964314659980747E+12	1.3918013111959046E-13	8.6916806634729163E-08	0	0	2	0	24.51773800
+p2-loc4	WATCH	wall_s=25.544	maxrss_bytes=1815805952	tree_peak_bytes=1815691264	exit=0
+p2-loc5	BACKGROUND	0.72325100	1	35	35	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00	2.0000028878784373E+00
+p2-loc5	SETUP	green_background	wall_s	5	0.33695800
+p2-loc5	POLE	2.4385092768358234E+00	2.1504065439966612E-06	3.3031383517161604E-16	1.3048101923229734E+12	1.1085742993239184E-12	8.6917013576956324E-08	0	0	2	0	24.31694100
+p2-loc5	WATCH	wall_s=25.442	maxrss_bytes=2061107200	tree_peak_bytes=2061107200	exit=0
+p2-loc6	BACKGROUND	0.72372800	1	35	35	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00	2.0000028878784373E+00
+p2-loc6	SETUP	green_background	wall_s	6	0.48469200
+p2-loc6	POLE	2.4385118394295491E+00	1.1373221823941732E-08	1.8998050672745707E-16	2.7357219874460366E+12	1.5776743092972835E-13	8.6916816718157550E-08	0	0	2	0	24.69571400
+p2-loc6	WATCH	wall_s=25.758	maxrss_bytes=1700216832	tree_peak_bytes=1699905536	exit=0
+p2-loc8	BACKGROUND	0.71834200	1	35	35	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00	2.0000028878784373E+00
+p2-loc8	SETUP	green_background	wall_s	8	18.01631200
+p2-loc8	POLE	2.4385117829918124E+00	7.1889397821882131E-08	8.4631813056024621E-16	4.4491128037272772E+11	2.7882959483521063E-13	8.6916814330584277E-08	0	0	2	0	42.04235700
+p2-loc8	WATCH	wall_s=43.118	maxrss_bytes=2186592256	tree_peak_bytes=2186559488	exit=0
+w-nodal	BACKGROUND	0.71774800	1	35	35	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00	2.0000028878784373E+00
+w-nodal	SETUP	green_background	wall_s	0	0.34946300
+w-nodal	RADIAL_REGION	interior	centre	surface	1.5704982720220E-008	-6.8282778228549E-019	-2.6903297987236E-009
+w-nodal	LAPSE_IBP_A	sum	interior	centre	surface	-8.0643065714143E-008	-2.9609581017571E-001	-5.1931547503312E-007	2.9609624884812E-001
+w-nodal	LAPSE_IBP_H	sum	interior	centre	surface	-6.1800271554243E-008	-2.4896937558000E-001	-4.2244409121896E-007	2.4896973622382E-001
+w-nodal	PANEL_DEFECT_SUM	geom	eos	rule	jumps	raw	-5.4105475439669E-008	5.6869841403970E-010	1.4443643702875E-010	-8.4079317395926E-009	-6.1800271937595E-008
+w-nodal	LAPSE_PREDICTION	independent	observed	1.1292235071259E-007	1.1312860855819E-007
+w-nodal	GROUP_WORK	Re	Im	tr_including_compression	rr	p_left	e_left	bg	minusEuler_xi	minusEuler_gauge	2.4385114992546E+000	0.0000000000000E+000	2.8347848649255E-008	-1.5333195728441E-008	-1.2291252359370E-010	-5.3557818395187E-011	1.3185254757677E-014	-1.1312860855819E-007	1.9441089234363E-008
+w-nodal	PENCIL_WORK	slope	Re	Newton	Im	Newton	Rayleigh	direct	referenceIm	-6.2618539838696599E-02	5.1835633326054581E-13	1.1449239786167097E-07	1.1445376658326125E-07	4.9060580159423277E-15	1.1449300000000000E-07
+w-nodal	WATCH	wall_s=12.576	maxrss_bytes=1717469184	tree_peak_bytes=1716912128	exit=0
+w-green	BACKGROUND	0.71738200	1	35	35	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00	2.0000028878784373E+00
+w-green	SETUP	green_background	wall_s	1	0.49960200
+w-green	RADIAL_REGION	interior	centre	surface	1.5209850140766E-006	9.3259814581554E-018	6.4586348278354E-008
+w-green	LAPSE_IBP_A	sum	interior	centre	surface	2.7018185104054E-009	-2.9609845163198E-001	-5.1932092639872E-007	2.9609897365473E-001
+w-green	LAPSE_IBP_H	sum	interior	centre	surface	1.1434591481285E-009	-2.4897211560596E-001	-4.2245308360251E-007	2.4897253920250E-001
+w-green	PANEL_DEFECT_SUM	geom	eos	rule	jumps	raw	-7.9542533064281E-019	5.6823325637355E-010	1.4848960418942E-010	4.2673519193907E-010	1.1434586552474E-009
+w-green	LAPSE_PREDICTION	independent	observed	1.9349644726642E-006	1.9351684216913E-006
+w-green	GROUP_WORK	Re	Im	tr_including_compression	rr	p_left	e_left	bg	minusEuler_xi	minusEuler_gauge	2.4385097199701E+000	0.0000000000000E+000	-1.3536277440004E-006	2.9391991063647E-006	-1.2269546683098E-010	-5.1518256380841E-011	-9.5084781600675E-017	-1.9351684216913E-006	3.5226914262855E-007
+w-green	PENCIL_WORK	slope	Re	Newton	Im	Newton	Rayleigh	direct	referenceIm	-6.2618718621609490E-02	6.6398071778451359E-13	1.9584931964506082E-06	1.9578311036221965E-06	1.3834910152991497E-14	1.9584944149549575E-06
+w-green	WATCH	wall_s=13.497	maxrss_bytes=1905967104	tree_peak_bytes=1905917952	exit=0
+w-loc4	BACKGROUND	0.72963900	1	35	35	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00	2.0000028878784373E+00
+w-loc4	SETUP	green_background	wall_s	4	0.47957600
+w-loc4	RADIAL_REGION	interior	centre	surface	-5.5072941727691E-008	-5.8011680068920E-019	-7.0745176928012E-009
+w-loc4	LAPSE_IBP_A	sum	interior	centre	surface	2.7017316020086E-009	-2.9609562071756E-001	-5.1931562901940E-007	2.9609614273492E-001
+w-loc4	LAPSE_IBP_H	sum	interior	centre	surface	1.1434041780903E-009	-2.4896928316863E-001	-4.2244481108108E-007	2.4896970675685E-001
+w-loc4	PANEL_DEFECT_SUM	geom	eos	rule	jumps	raw	-7.9541434777416E-019	5.6822754589483E-010	1.4848681559917E-010	4.2669017419934E-010	1.1434051638516E-009
+w-loc4	LAPSE_PREDICTION	independent	observed	-7.6703840929571E-008	-7.6499891243833E-008
+w-loc4	GROUP_WORK	Re	Im	tr_including_compression	rr	p_left	e_left	bg	minusEuler_xi	minusEuler_gauge	2.4385119423889E+000	0.0000000000000E+000	-7.8311374615043E-008	1.6163915193971E-008	-1.2269517518248E-010	-5.1518099377719E-011	-1.2215798266922E-016	7.6499891243833E-008	-1.1680436509772E-008
+w-loc4	PENCIL_WORK	slope	Re	Newton	Im	Newton	Rayleigh	direct	referenceIm	-6.2618594776703507E-02	1.1308474432300969E-12	-7.7422332408079857E-08	-7.7395977647655880E-08	1.9380054752630321E-14	-7.7421905607074670E-08
+w-loc4	WATCH	wall_s=13.593	maxrss_bytes=1435697152	tree_peak_bytes=1435697152	exit=0
+w-loc6	BACKGROUND	0.71931100	1	35	35	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00	2.0000028878784373E+00
+w-loc6	SETUP	green_background	wall_s	6	0.49658400
+w-loc6	RADIAL_REGION	interior	centre	surface	1.3529950635577E-008	-3.5644328322198E-019	-3.8132995306926E-009
+w-loc6	LAPSE_IBP_A	sum	interior	centre	surface	2.7017351548804E-009	-2.9609574925671E-001	-5.1931586842094E-007	2.9609627127432E-001
+w-loc6	LAPSE_IBP_H	sum	interior	centre	surface	1.1434052620830E-009	-2.4896941402367E-001	-4.2244520471297E-007	2.4896983761228E-001
+w-loc6	PANEL_DEFECT_SUM	geom	eos	rule	jumps	raw	-7.9541486095073E-019	5.6822780775271E-010	1.4848586174468E-010	4.2669312350501E-010	1.1434078360153E-009
+w-loc6	LAPSE_PREDICTION	independent	observed	1.1033650674124E-008	1.1237600389446E-008
+w-loc6	GROUP_WORK	Re	Im	tr_including_compression	rr	p_left	e_left	bg	minusEuler_xi	minusEuler_gauge	2.4385118394295E+000	0.0000000000000E+000	-1.4052283377996E-007	1.5023948488449E-007	-1.2269518483620E-010	-5.1518107688656E-011	-1.2012238495712E-016	-1.1237600389446E-008	4.1929481371229E-009
+w-loc6	PENCIL_WORK	slope	Re	Newton	Im	Newton	Rayleigh	direct	referenceIm	-6.2618600963127519E-02	6.7478865649802325E-13	1.1372971229262678E-08	1.1369231279361744E-08	-2.5071877155921750E-15	1.1373221823941732E-08
+w-loc6	WATCH	wall_s=13.287	maxrss_bytes=1465106432	tree_peak_bytes=1465057280	exit=0
+p4-h1	BACKGROUND	0.71857900	1	35	35	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00	2.0000028878784373E+00
+p4-h1	SETUP	green_background	wall_s	1	0.44413700
+p4-h1	POLE	5.6306749928671014E+00	-1.7918110725564419E-07	6.3138056540201033E-16	1.8332028595844477E+13	3.3301819156557002E-14	1.2689494201594121E-07	1	1	2	0	21.97464400
+p4-h1	WATCH	wall_s=22.819	maxrss_bytes=1277460480	tree_peak_bytes=1277427712	exit=0
+p4-h1-loc4	BACKGROUND	0.72506600	1	35	35	5.2165701038054286E-13	2.5154312853885080E-01	1.0000000000000000E+00	0.0000000000000000E+00	0.0000000000000000E+00	1.7630557030926215E+00	2.0000028878784373E+00
+p4-h1-loc4	SETUP	green_background	wall_s	4	0.44186700
+p4-h1-loc4	POLE	5.6306748910547633E+00	-9.3990118792332957E-09	1.6748165319278829E-15	6.6787446423399727E+12	4.9441202533850340E-14	1.2689568550086122E-07	1	1	2	0	22.10140500
+p4-h1-loc4	WATCH	wall_s=22.914	maxrss_bytes=1502478336	tree_peak_bytes=1502445568	exit=0
+b-chi100	BACKGROUND	6.44196200	1	302	49	3.0452800669048410E-13	2.5256849269971882E-01	9.9108426344660161E-01	9.9999952452784188E-02	1.5296968826907795E-01	1.7640142248963855E+00	1.9999999849257657E+00
+b-chi100	SETUP	green_background	wall_s	0	0.33549100
+b-chi100	POLE	2.4313284841906908E+00	2.8114971487923250E-07	5.3438134752234554E-16	7.3053814972987048E+11	2.9074596434195905E-11	8.7173285345054962E-08	0	0	2	0	24.82105300
+b-chi100	BUDGET_BASE	omega0	eigenvalue	den	2.4313284841906908E+00	2.8114971487923250E-07	-7.8165817709234466E-13	-1.4902629900473141E-13	5.1328903605068456E-02	1.7322584199082270E-02
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	v	surf	-3.4181361810674975E-11	4.4274958661887830E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	v	axis	9.8906034138439211E-13	-1.5033619344323479E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	v	equ	4.0077268477291103E-12	-1.5833543270660898E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	v	rest	2.5731344246726220E-10	-1.9774418169051185E-10
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	r	surf	-3.2882895301164262E-10	1.3718162735702441E-10
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	r	axis	-1.6246795009868366E-13	-1.5002501024485486E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	r	equ	1.4120058517278971E-12	-3.6425618854626106E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	r	rest	-4.8184214245233994E-12	-1.2092547108555329E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	th	surf	6.6113271013372140E-13	2.1179338431468628E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	th	axis	3.8302120490964103E-12	-4.1315567566277410E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	th	equ	-1.8197354191812641E-11	1.1495091863038689E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	th	rest	-1.6342348662698019E-11	1.0545432789921850E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	rr	surf	2.8299904537677688E-10	-2.5222373634061542E-10
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	rr	axis	-1.0880823057465954E-12	-4.3364713477765984E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	rr	equ	3.1709483965376863E-12	-4.0289979596695527E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	rr	rest	-9.5350989374555845E-12	-1.2047651738164930E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	rth	surf	1.1053592179137485E-12	4.4501966229255221E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	rth	axis	4.6866292047671177E-13	-5.2000972328856156E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	rth	equ	1.3529701411035908E-12	-4.7661277450955501E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	rth	rest	6.1044053746736558E-12	-4.0246740795492870E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	thth	surf	5.4305710405812936E-13	5.0544790418613705E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	thth	axis	-2.6509270536817508E-12	3.4383537370219517E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	thth	equ	-1.6950677218046247E-11	1.6347126223204965E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	gama	thth	rest	2.5793510984842523E-11	-1.9678384419569524E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	v	surf	-1.6141798448967529E-09	1.6399947360974633E-09
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	v	axis	4.8735420336918493E-12	-5.3139348043861411E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	v	equ	3.6566479335553751E-11	-2.8778959923215777E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	v	rest	2.0541931822087364E-09	-1.7063429017439586E-09
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	r	surf	5.4533283226083424E-07	-2.3621790299676589E-07
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	r	axis	2.9800419423114838E-11	-1.7121920814263530E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	r	equ	1.7268511071747949E-10	-8.8838488291644400E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	r	rest	4.4649377984108849E-09	-2.4063783472276694E-09
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	th	surf	1.4360268967456779E-11	-4.3846511861932838E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	th	axis	3.5053464496642795E-11	-4.8270970664825055E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	th	equ	-7.0060497721775033E-12	1.7205355241596254E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	th	rest	-3.3227930327112191E-11	5.6662471433623199E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	rr	surf	-1.4161552175667306E-07	1.3087046523539503E-07
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	rr	axis	1.2840875482134927E-12	-1.3924382510243910E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	rr	equ	3.1171055638959343E-11	-2.6161608144846383E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	rr	rest	6.1536250373801823E-10	-6.2711255850636839E-10
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	rth	surf	6.8671920082415550E-12	-1.2286082399662634E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	rth	axis	-1.6148905286966715E-12	3.0437781694849440E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	rth	equ	4.3296298609936802E-12	-8.1842242102696574E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	rth	rest	7.4833243041145615E-13	1.9542092894001732E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	thth	surf	-1.4069162196348612E-12	-1.0162995351911644E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	thth	axis	-1.7705473494615055E-11	2.7918550224032281E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	thth	equ	-9.1509008393446854E-11	1.3688949028645555E-10
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	rho	thth	rest	1.1124405342123304E-10	-1.6753716511823992E-10
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	v	surf	-3.8089797919319062E-10	2.3686071615962949E-10
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	v	axis	-5.6853099883602044E-13	6.6882899444112373E-14
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	v	equ	2.0112863689367434E-12	2.8397356838867500E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	v	rest	-9.3705431469169022E-11	1.1418687309898180E-10
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	r	surf	9.8359273275869720E-11	2.5465418812448790E-10
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	r	axis	3.4006420552349853E-12	-1.0772278306672761E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	r	equ	1.8119324847502436E-11	-1.2195556296632196E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	r	rest	5.3173238216135929E-10	-3.0350725583660328E-10
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	th	surf	4.0718509018805810E-13	-1.5981600009041556E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	th	axis	2.9395431741057124E-12	1.5592059623132568E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	th	equ	1.2486610454566417E-12	-1.4209250842575264E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	th	rest	-5.8777745702327365E-12	-5.6113186858838890E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rr	surf	-1.1801560399685585E-08	1.2144099064743734E-08
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rr	axis	1.1581754581505606E-12	9.2907731181369191E-15
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rr	equ	-1.5125246739165220E-12	-5.3497939599597688E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rr	rest	5.7739158150715257E-12	-3.2787933121788406E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rth	surf	-7.3377898550789397E-13	-2.3277115294397335E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rth	axis	-9.7913730685620255E-15	-8.2173306458588094E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rth	equ	-1.1014088879626642E-12	-1.5125018614542984E-14
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rth	rest	1.7862947204277553E-13	-1.9774519970245835E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	thth	surf	-8.2245018360885667E-13	1.0001155693478339E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	thth	axis	-2.1461420973349888E-12	-8.2324657436610419E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	thth	equ	-6.2550345765811809E-12	-6.4607632002105551E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	alpha	thth	rest	5.5772869886088322E-12	9.7799752657528072E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	v	surf	-4.2582786192181730E-13	-3.6676326368842627E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	v	axis	-1.3808219286764855E-12	-6.2296108696929692E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	v	equ	-3.6608285881353739E-12	2.3080487636847183E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	v	rest	-1.0876272041946389E-11	9.1796764071177436E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	r	surf	-4.1785325926881391E-09	1.8214969996871672E-09
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	r	axis	5.2339491831238073E-13	7.5100213194297152E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	r	equ	-2.8329148003917652E-12	2.9052103583851449E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	r	rest	-2.7102054854700510E-11	1.4090280557770806E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	th	surf	4.5552193127968789E-13	7.5797853274080477E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	th	axis	2.5618020488172179E-13	1.0550232247436355E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	th	equ	-3.5944122160539317E-13	-3.0114840507997784E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	th	rest	2.8485013049849120E-12	7.7670320918156613E-14
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	rr	surf	8.7288636646688902E-10	2.3985380087832553E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	rr	axis	1.1013844209099108E-12	6.0173670638962079E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	rr	equ	1.8447702137919444E-12	-1.8283180169181592E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	rr	rest	-3.6146897596793360E-12	1.6533398943717121E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	rth	surf	-2.3236616675498214E-13	-5.8216559948217508E-14
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	rth	axis	5.6137622126761085E-13	-5.9083107665791636E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	rth	equ	-5.8114973807968776E-13	-2.4644922938658441E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	rth	rest	1.2625437939980121E-13	1.4116865167261764E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	thth	surf	1.1403575634360243E-12	9.2258522521987584E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	thth	axis	3.0204127778209958E-13	7.8622453811349326E-14
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	thth	equ	-2.7917213184103658E-13	-4.0708030405864219E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	omega	thth	rest	-4.3350210132490188E-13	4.1999550945843130E-13
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	H	v	surf	-6.1306293175189784E-08	2.7632824135594014E-08
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	H	v	axis	1.8225727789494309E-11	-7.2152124943011555E-12
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	H	v	equ	1.0579470619796777E-10	-4.3656567671470935E-11
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	H	v	rest	6.6068270341284558E-09	-2.6896724385063356E-09
+b-chi100	BUDGET_PART	field	channel	region	dRe	dIm	geom	v	surf	-3.6512679079144725E-08	2.7338087246370247E-08
+b-chi100	BUDGET_CLOSURE	parts	sum	whole	sum-whole	101	3.0363045814584424E-07	-4.2399703375833545E-08	3.0369330424585789E-07	-4.2418680919190574E-08	-6.2846100013642734E-11	1.8977543357028632E-11
+b-chi100	BUDGET_LARGEST	part	(dRe	dIm),	|dIm|/|Im	omega0|,	wall_s	5.4533283226083424E-07	-2.3621790299676589E-07	8.4018546167913766E-01	1.5087577427354484E-01	1060.265
+b-chi100	BUDGET_POLISHED	omega,	omega-omega0,	ratio	to	whole	2.4313287878665415E+00	2.3874503495751095E-07	3.0367585068802327E-07	-4.2404679921721548E-08	9.9993731258942453E-01	3.7346494122873096E-05	0	0	0
+b-chi100	WATCH	wall_s=1129.514	maxrss_bytes=2467545088	tree_peak_bytes=2467545088	exit=0
+b-chi500	BACKGROUND	5.52078900	1	261	41	7.1825320287536889E-13	2.8024584450754331E-01	8.0334964860449420E-01	4.9999995209792042E-01	6.7253373634596070E-01	1.7864452495821566E+00	1.9999998146735505E+00
+b-chi500	SETUP	green_background	wall_s	0	0.37075600
+b-chi500	POLE	2.3179008676789397E+00	1.0695380616078333E-04	1.7264112285152421E-16	2.7864356144230817E+11	3.9213399275388482E-11	9.4511060106549675E-08	0	0	2	0	25.12930400
+b-chi500	BUDGET_BASE	omega0	eigenvalue	den	2.3179008676789397E+00	1.0695380616078333E-04	-1.6754436398980908E-12	5.1429436737648964E-13	6.7810686598543651E-04	3.0820456431022698E-04
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	v	surf	-1.8546644877907334E-08	2.1120248926556969E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	v	axis	1.6670390750753586E-10	-1.2967872543633919E-10
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	v	equ	3.7439418640547804E-09	-2.9279349937128957E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	v	rest	1.3248553749232115E-07	-1.0254678937016467E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	r	surf	-2.2089761603075426E-07	8.9336270657616727E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	r	axis	-2.0497949033721080E-10	6.2879518193591218E-11
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	r	equ	-4.0387298841405582E-10	4.5564813048892547E-11
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	r	rest	-4.9993916045798050E-08	1.5764074256378525E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	th	surf	-2.2136381776262580E-08	6.9562075847155473E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	th	axis	1.9769191247787072E-09	-1.2914088371013811E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	th	equ	1.1361499115417229E-10	-2.6930403799235753E-10
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	th	rest	5.5725839580767183E-09	-1.6960665943968298E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	rr	surf	1.3976354886193761E-08	-1.0599880149601313E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	rr	axis	3.0028532364108211E-10	-2.1750725352762816E-10
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	rr	equ	-2.0445103516994093E-10	1.0325779121326289E-11
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	rr	rest	-3.0414277884057197E-08	1.5487598558356099E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	rth	surf	-4.8373278702184796E-09	1.5734877967724042E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	rth	axis	-1.5540141271011105E-10	6.7218096284659694E-11
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	rth	equ	-1.1061694901629905E-09	4.8853291683715442E-10
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	rth	rest	5.5658709732852776E-09	-1.8967818320794636E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	thth	surf	1.3051417462128870E-10	-2.1024119544601435E-10
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	thth	axis	-8.2317032418553094E-10	6.1711277339662713E-10
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	thth	equ	-1.1915538015558846E-08	9.6367976369321954E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	gama	thth	rest	1.0904927464549351E-08	-9.7197974315258486E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	v	surf	-1.1032014645296193E-06	1.1458017022904416E-06
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	v	axis	2.2423641381411634E-09	-2.0402746969425811E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	v	equ	4.9179215994027772E-08	-4.2954958410935172E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	v	rest	1.7389127750864504E-06	-1.4963913677270140E-06
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	r	surf	6.9568849138511479E-07	-4.4881413943333775E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	r	axis	1.0878068684605583E-08	-3.6382487208648173E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	r	equ	4.3332760177677414E-08	-3.1756246499656883E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	r	rest	4.5035653289198464E-06	-2.1958639872835188E-06
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	th	surf	1.6795104093164553E-05	-6.3340643922806759E-06
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	th	axis	9.6860827147417959E-09	-2.3482221811934227E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	th	equ	4.8960739361311471E-07	-4.0574296177436840E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	th	rest	-5.2937291887372077E-06	2.2696393433178380E-06
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	rr	surf	-6.3337847087166168E-07	3.8539046590675473E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	rr	axis	1.6294613838476687E-08	-9.0706764755901715E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	rr	equ	1.8766812476840177E-09	-3.4790791462380248E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	rr	rest	3.0686529468955864E-07	-1.9070587077699687E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	rth	surf	5.3892436195601200E-07	-1.2372933991764436E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	rth	axis	2.6764401567295201E-08	-5.3866764197431551E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	rth	equ	-5.8236837869909261E-08	1.5059454553375689E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	rth	rest	-5.0888713478074069E-07	1.1621278485410148E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	thth	surf	3.6323914825309966E-09	7.8401246665605432E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	thth	axis	1.6066030749693300E-09	2.1319506074936025E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	thth	equ	-7.0791412644535759E-08	6.2252138783536557E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	rho	thth	rest	4.4216835178687994E-08	-1.5587621142991418E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	v	surf	-2.0595391260540427E-07	1.2611535479841027E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	v	axis	-1.3428395511599255E-10	1.4541594967438464E-10
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	v	equ	-3.3157674944222617E-10	1.0193572532216156E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	v	rest	-4.1119531608679331E-08	6.2609236245371387E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	r	surf	5.4548875513713767E-08	-1.1157973967097225E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	r	axis	9.5473632163506527E-10	-3.0940419113120778E-10
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	r	equ	4.7819087605720061E-09	-3.1155442751814188E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	r	rest	3.3800410814205246E-07	-1.9248414288941353E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	th	surf	1.6988398052053353E-07	-6.9132140844042238E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	th	axis	-1.9449740151258034E-09	5.3566670123395015E-10
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	th	equ	1.3990301647509047E-08	-1.1935171385339285E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	th	rest	-1.3984286797713666E-07	6.0167535456275798E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rr	surf	-4.6817992613414458E-08	1.7959654759505812E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rr	axis	1.8170496740536743E-09	-6.0585160792390226E-10
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rr	equ	-6.7755136385194236E-10	9.9653197739544630E-11
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rr	rest	-6.8149121875813235E-09	1.0087756006669485E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rth	surf	7.7114092404457016E-13	-6.8586279168597330E-13
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rth	axis	-7.0797703089611410E-13	1.3095043313550084E-13
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rth	equ	-4.2626824464075443E-13	-7.5013325452809935E-14
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	rth	rest	6.1190349407026334E-13	2.3959832671611280E-14
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	thth	surf	4.9440741921148784E-09	-4.3669948384729415E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	thth	axis	4.1787112869247597E-09	-1.6011046249203376E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	thth	equ	-6.5634081459674523E-09	2.9493818642452349E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	alpha	thth	rest	-5.5451739157156245E-09	4.8477734176109428E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	v	surf	6.0481341438704294E-08	-1.0503279851053813E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	v	axis	-5.0791010592167839E-12	4.2899112249303045E-12
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	v	equ	-7.8453051881976296E-09	6.8724151509098220E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	v	rest	-1.7433991732776488E-07	1.4757386835263294E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	r	surf	-1.9232510369720036E-07	1.0811044255911627E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	r	axis	-3.2308800432022587E-11	1.2139121539535717E-11
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	r	equ	-7.1360324141509648E-09	5.9317065001689886E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	r	rest	-4.5259737247581299E-07	2.5869783479895227E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	th	surf	-2.0320834487753109E-06	7.6423440038434033E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	th	axis	-3.1916381444194467E-11	-3.2375560321186008E-12
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	th	equ	-8.5577185916255162E-08	7.4680429507945276E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	th	rest	7.6987354449181802E-07	-3.4770790789090662E-07
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	rr	surf	2.8134959772742795E-08	-9.9276439426344884E-10
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	rr	axis	1.3656185015116474E-10	-7.1902220454706542E-12
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	rr	equ	-1.2150298531775980E-09	5.7129404107255902E-11
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	rr	rest	-1.9789989747675046E-08	1.3032517074520451E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	rth	surf	-2.2857065753533710E-08	3.1442198494258371E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	rth	axis	-5.3970976238292708E-11	1.3714281542901682E-11
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	rth	equ	4.3370529085974288E-09	-5.9380650468252589E-10
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	rth	rest	1.8452076684072659E-08	-2.5414030204743010E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	thth	surf	1.5643444809326605E-11	-5.0924552623617737E-10
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	thth	axis	1.9626676673564804E-12	4.0938216442978447E-12
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	thth	equ	2.2946475337150560E-09	-3.8744266924509058E-10
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	omega	thth	rest	-9.4064472443637198E-10	4.3220781134667399E-10
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	H	v	surf	-3.4091493142831932E-06	2.0076122755682556E-06
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	H	v	axis	1.0299916225925674E-08	-2.6474873761264454E-09
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	H	v	equ	9.2602154836959675E-08	-4.7170650067433021E-08
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	H	v	rest	4.7105677619000289E-06	-1.7415269080757876E-06
+b-chi500	BUDGET_PART	field	channel	region	dRe	dIm	geom	v	surf	-3.8088624848921899E-06	2.5715335119437696E-06
+b-chi500	BUDGET_CLOSURE	parts	sum	whole	sum-whole	101	1.3043164017566398E-05	-3.6563341415443691E-06	1.3043237859508350E-05	-3.6564138777905647E-06	-7.3841941951972314E-11	7.9736246195611922E-11
+b-chi500	BUDGET_LARGEST	part	(dRe	dIm),	|dIm|/|Im	omega0|,	wall_s	1.6795104093164553E-05	-6.3340643922806759E-06	5.9222430875986741E-02	3.4186851399134771E-02	1073.234
+b-chi500	BUDGET_POLISHED	omega,	omega-omega0,	ratio	to	whole	2.3179139536469147E+00	1.0325390811816279E-04	1.3085967975001722E-05	-3.6998980426205391E-06	1.0039038313780029E+00	-2.2394854649987403E-03	0	0	0
+b-chi500	WATCH	wall_s=1143.044	maxrss_bytes=2439299072	tree_peak_bytes=2439299072	exit=0

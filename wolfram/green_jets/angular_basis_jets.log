@@ -1,0 +1,26 @@
+PASS (1) closed polynomial forms of the gama, omega and psi bases
+PASS (2) axis values used by the code: gama basis 1, omega basis 1/2, psi basis 0
+PASS (3) Legendre, Chebyshev derivative recurrences up to degree 2 LMAX + 1
+PASS (4) theta conversion: f_th = -sin f', f_thth = sin^2 f'' - cos f'
+PASS (5) all bases even in mu (parity of the theta jets)
+ALL PASS angular_basis_jets
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 4 GiB)
+        2.04 real         0.05 user         0.05 sys
+            94044160  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10589  page reclaims
+                  62  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   3  messages received
+                   7  signals received
+                 434  voluntary context switches
+                 292  involuntary context switches
+            26993205  instructions retired
+            17643222  cycles elapsed
+             1917336  peak memory footprint
+EXIT 0
