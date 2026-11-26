@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-26: consistent lapse term of the m = 0 weak Euler return LANDED (dev b409631 pick + 0a956af)
+
+- `src/qnm/quasiradial/displacement_qnm_mod.f90` (+111/-88, no procedure added): the lapse derivative comes from the interpolant on the fitted quadrature; every metric evaluation goes through the projection cache (the direct pointwise metric branch is deleted; Cowling keeps it with h = 0); `apply_displacement_grid_phase` and `displacement_projection_matrix` gained an optional `phase_lambda`. `records/qnm/im_mechanism.patch` removed (superseded). Suite on dev 75/75, 113.5 s. Rollback: `git revert 0a956af` and the fix commit before it.
+- Production build reproduces the scratch rows, Im x 1e9, cell rule, 801 x 8: sphere F (8,3) +43.358; H1 (10,0) -9.681; chi 0.10 F (5,3), strict stop +143.569.
+- Suite rows that moved because of the term: test_displacement_qnm radial F Im 1.24413e-6 -> 1.20498e-6; test_m0_rotating_qnm nonrotating Im/Re 1.709e-6 -> 1.656e-6; test_qnm_band_survey F Im 1.9948e-6 -> 1.7281e-6 (H1 1.36e-7 -> 2.05e-7, H2 1.87e-7 -> 4.37e-7); test_qnm_sampled_roots; test_quasiradial_block_rotating (Re < 1e-6 relative; high-overtone Im grows on the CI grid, e.g. H14 5.7e-4 -> 1.2e-3 Hz, H25 -3.8e-5 -> +1.4e-3 Hz: measured, NOT explained). Dirac, IL, nonradial, neutral byte-identical.
+- New assertion, no new test: `f_im_bar = 1.857e-6` on the survey F of test_qnm_band_survey (old term 1.9948e-6 fails, new 1.7281e-6 passes; ~7 % margin each side; 0 s added).
+- Timing (loaded machine): production survey 7.12 -> 7.06 s; test_displacement_qnm 38.7 -> 39.9 s (+2.9 %).
+- Open: Dirac sphere route has the same inconsistent term (`dirac_qnm_mod.f90:615-619`), Re effect not measured; rotating overtone Im increase; (5,3) sphere Im is now about -40e-9 on exact TOV (its old +30 was a cancellation), so the low-spin points of the regenerated MPA1 table (made before this landing with (5,3)) are stale. Worktree `GRASS.wt/lapse_term` pruned (19 MB scratch harness deleted).
+
 ## 2026-11-26: the +30e-9 left after the consistent lapse term attributed (dev pick of 51a785b)
 
 - `records/qnm/im_remainder.md/.tsv`, evidence 36 files; three identities `wolfram/im_remainder/*.wl` run dispatcher-side, all gaps 0. Patched scratch state (strong lapse), sphere, exact TOV, (8,3), 801 x 8; work x 1e9 code. Pole +30.2842 reproduced; work-form prediction +30.2740 (0.034 %), closure to the pencil 4.6e-17.
