@@ -6,6 +6,26 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 Green representation evaluated at arbitrary points (prototype, Opus): capability holds; polar-surface M/J defect cured (NOT landed)
+- Record `records/core/equilibrium_green_iterated.md` (fourth section), TSV rows `c4_*`, `equilibrium_green_iterated_c4_evidence.tar.zst`;
+  patch refreshed (src/tests against 9be2546); worktree `GRASS.wt/green_rule` head 37ed756 kept. New modules there:
+  `src/theory/cell_green_mod.f90` (rule bodies moved), `src/theory/green_evaluation_mod.f90` (`green_evaluate(s(:), mu(:), fields, status, d_ds)`).
+- Evaluator at nodes: fields to 1.05e-12, radial modes to 2.4e-16. Off nodes on the sphere it carries exactly the nodal solution's own
+  TOV error (MPA1_SR 401 rho 2.77e-8); nodal `interp` adds error near the surface (7.4e-8 vs 3.1e-8) and its d/ds is up to 1000x worse
+  (rho at the surface 2.9e-5 vs 3.1e-8). 201 solution at the 401 nodes (axis 0.80 omega): evaluator 7.1e-8 on and off shared nodes,
+  `interp` 7.1e-8 / 8.9e-6. Wrong variant (no partial-cell integrals) 2e-2.
+- Cost: 42-61 us per distinct s; 1000 x 1000 structured batch 0.36-0.40 s; 1e4 scattered points 0.51-0.58 s. Rule iteration +5-6 %.
+- Pole: taking the previous target directly (P1) DIVERGED at axis 0.60 (MPA1_SR, every SDIV) and on the SLy_SR sphere 201; removed.
+  Kept form P3: interpolated relaxed fields at the pole plus the previous targets' interpolation error there (representation minus
+  its nodal interpolant). Axis 0.80 rule |201-401| M / R_e / J: MPA1_SR 2.3e-7 / 1.8e-7 / 1.3e-6 -> 2.3e-8 / 2.9e-8 / 9.4e-8; SLy_SR
+  1.4e-7 / 1.2e-7 / 7.9e-7 -> 2.2e-8 / 2.5e-8 / 7.7e-8; within 1.2x of the pole-on-node control. Passes native's |1601-3201| bar except
+  MPA1_SR M (2.3e-8 vs native 3.5e-9; control 2.0e-8). Iterations unchanged. Axis 0.60 and 89/111 unchanged to 4e-14.
+- Nodal interpolation remains at the pole in two places: the first radius update of a solve, and the relaxation increment.
+- Matter at a point (first integral of evaluated fields) differs from the matter the rule integrated: h by 1e-7 at 401 cell midpoints,
+  3e-6 at 101; (e+p) 1e-6 at 401. Relevant for the exporter columns.
+- Not done: matter / velocity / angular-derivative outputs (specified only), exporter caller, matched-accuracy cost tables with the pole
+  correction, MDIV dependence, scalar-tensor, m = 0 Im(F) effect. Native bitwise.
+
 ## 2026-11-25 EOS derivatives in closed form; AD arithmetic retired (landed 6ce5f52)
 - `interp_eos_dual` (`eos_mod.f90`) no longer differentiates log -> Hermite -> exp with dual numbers: one real value-and-slope kernel
   `hermite_eval_real`, dF/dx = (F/x) H'(ln x). `hermite_eval`, `hermite_eval_pair`, `hermite_eval_dual` are wrappers of it; every branch

@@ -1,5 +1,5 @@
 diff --git a/src/core/analysis_mod.f90 b/src/core/analysis_mod.f90
-index 6700ee6..9205c5a 100644
+index 6700ee6..d593a6a 100644
 --- a/src/core/analysis_mod.f90
 +++ b/src/core/analysis_mod.f90
 @@ -7,9 +7,10 @@ subroutine mass_radius()
@@ -10,7 +10,7 @@ index 6700ee6..9205c5a 100644
 +                      v_plus, v_minus, V_rr_p, V_rr_m, output, green_rule, GREEN_CELL
    use toolkit_mod, only: interp, deriv_s_1d, integrate_profiles
    use spin_derivatives_mod, only: deriv_s_sub, deriv_m_sub
-+  use spin_integration_mod, only: cell_ray_integrals
++  use cell_green_mod, only: cell_ray_integrals
    implicit none
    integer :: s, j
    integer, dimension(MDIV) :: s_peak_idx
@@ -382,41 +382,29 @@ index 36bc1a2..848b8a3 100644
    ! Points of a product set in ray, cell, part and node order (cells and parts with a nonzero weight): position x,
    ! ray, cell, weights w(endpoint, kind), background jets q interpolated as in surface_fitted_quadrature, the
    ! enthalpy model of the weights log_h (inside the fluid on the support) and p/(e+p) at the first-integral enthalpy
-diff --git a/src/theory/spin_integration_mod.f90 b/src/theory/spin_integration_mod.f90
-index b33ae94..9c49306 100644
---- a/src/theory/spin_integration_mod.f90
-+++ b/src/theory/spin_integration_mod.f90
-@@ -1,5 +1,6 @@
- module spin_integration_mod
-   use precision_mod, only: wp
+diff --git a/src/theory/cell_green_mod.f90 b/src/theory/cell_green_mod.f90
+new file mode 100644
+index 0000000..79de36c
+--- /dev/null
++++ b/src/theory/cell_green_mod.f90
+@@ -0,0 +1,670 @@
++module cell_green_mod
++  use precision_mod, only: wp
 +  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
-   use iso_fortran_env, only: int32
-   use para_mod, only: wp, SDIV, MDIV, LMAX, s_gp, mu, sin_theta, s_pwr, &
-                       rho, gama, alpha, ww, omg, sphi, &
-@@ -8,18 +9,43 @@ module spin_integration_mod
-                       r_ratio, r_e, enthalpy_min, s_e, SMAX, &
-                       Omega_c, Omega_e, sphi_m, &
-                       B_coup, mphi_r, mass, mass_0, ang_mom, &
--                      A_diff, lambda1, lambda2, solver_type, output, timing, eos_file
-+                      A_diff, lambda1, lambda2, solver_type, output, timing, eos_file, &
-+                      h_center, active_theory, THEORY_GR, green_rule, GREEN_CELL, log_h
-   use cheb_mod, only: cheb_fit_stats, cheb_std_base, cheb_get_deriv_point
-   use eos_mod, only: n0_at_e
-   use exporter_mod, only: initial_data_for_sacra_aei
-   use export_paths_mod, only: SACRA_EXPORT_DIR
--  use toolkit_mod, only: bessel_even_tables
-+  use toolkit_mod, only: bessel_even_tables, lagrange_monomials, eos_product_rule, prepare_eos_product_rule, &
-+                         eos_cell_products, EOS_PRODUCT_PRESSURE, EOS_PRODUCT_NODES
++  use para_mod, only: SDIV, MDIV, LMAX, s_gp, s_pwr, s_e, rho, gama, enthalpy, velocity_sq, &
++                      h_center, enthalpy_min, log_h, active_theory, THEORY_GR, B_coup, mphi_r
++  use toolkit_mod, only: lagrange_monomials, eos_product_rule, prepare_eos_product_rule, eos_cell_products, &
++                         EOS_PRODUCT_NODES
 +  use spectral_hub_mod, only: gauss_legendre_refined, gauss_legendre
 +  use brent_mod, only: brent_core
-   use spin_derivatives_mod, only: deriv_s_sub, deriv_m_sub
-   use spin_workspace_mod
-   use lapack_interfaces_mod, only: dgemm, dpbsv
-   implicit none
-   private
--  public :: get_all_targets, update_alpha_potential, virial_grv2, output_helper, write_restart_file
-+  public :: get_all_targets, update_alpha_potential, virial_grv2, output_helper, write_restart_file, check_cell_sources
-+  public :: cell_ray_integrals
++  implicit none
++  private
++  public :: cell_nodes, cell_cardinal, cell_ratio, cell_inner, cell_outer, cell_first
++  public :: node_x, node_monomials, node_radius, node_den, node_in, node_out
++  public :: cell_matter_rule, cell_matter_table, cell_green_calls
++  public :: prepare_cell_rule, cell_kernel_moments, cell_route_powers, cell_green_column
++  public :: ray_first_integral, cell_ray_integrals, ray_matter_pieces, cubic_turning_points
++  public :: ray_roots, ray_root_pass, ray_interval_pieces, matter_piece_moments, moment_gx, moment_gw
 +
 +  ! Cell Green rule (green_rule = GREEN_CELL): per grid, the stencil of each radial cell (cell_first, four nodes), the
 +  ! monomial coefficients of its cubic cardinals in the cell coordinate, r(k-1)/r(k), and the kernel moments of the
@@ -429,6 +417,9 @@ index b33ae94..9c49306 100644
 +  ! monomials of the cell coordinate, r and (1-s)**2 of the measure, and the kernel powers (r/r_right)**p, (r_left/r)**q.
 +  real(wp), allocatable, save :: node_x(:,:), node_monomials(:,:,:), node_radius(:,:), node_den(:,:)
 +  real(wp), allocatable, save :: node_in(:,:,:), node_out(:,:,:)
++  ! The Gauss rules of 8 to 128 points of cell_kernel_moments.
++  integer, parameter :: MOMENT_RULES = 5
++  real(wp), save :: moment_gx(2**(MOMENT_RULES+2),MOMENT_RULES), moment_gw(2**(MOMENT_RULES+2),MOMENT_RULES)
 +  ! The matter rule of the loaded EOS table (panels broken at the tail join and phase transitions only), and the
 +  ! table it was built for.
 +  type(eos_product_rule), save :: cell_matter_rule
@@ -437,67 +428,20 @@ index b33ae94..9c49306 100644
 +  real(wp), save :: cell_mass_table(3) = -1._wp
 +  ! Calls of cell_green_targets in this process, for the location of a refused iterate.
 +  integer, save :: cell_green_calls = 0
- 
- contains
- 
-@@ -232,18 +258,20 @@ contains
-     D2_metric_omega(:,1) = 0.0_wp
-     if (is_massive_scalar()) mscale = radial_quad_weights * wfac_cache * root_mphi_re
- 
--    f2n = 1.0_wp
--    do c1 = 1, LMAX+1, ncols
--      c2 = min(LMAX+1, c1 + ncols - 1)
--      call dgemm('N', 'N', SDIV, c2-c1+1, MDIV, 1.0_wp, S_metric_rho, SDIV, &
--                 weighted_even_basis(:,c1:c2), MDIV, 0.0_wp, proj_work(:,1:c2-c1+1), SDIV)
--      do ic = 1, c2 - c1 + 1
--        n = c1 + ic - 2
--        call green_rho(n, f2n, proj_work(:,ic), radial_quad_weights, rad_left_rho, rad_ratio_s, &
--                       D2_metric_rho(:,c1+ic-1), lp, rs)
--        f2n(2:) = f2n(2:) * rad_ratio_g(2:)
-+    if (green_rule /= GREEN_CELL) then
-+      f2n = 1.0_wp
-+      do c1 = 1, LMAX+1, ncols
-+        c2 = min(LMAX+1, c1 + ncols - 1)
-+        call dgemm('N', 'N', SDIV, c2-c1+1, MDIV, 1.0_wp, S_metric_rho, SDIV, &
-+                   weighted_even_basis(:,c1:c2), MDIV, 0.0_wp, proj_work(:,1:c2-c1+1), SDIV)
-+        do ic = 1, c2 - c1 + 1
-+          n = c1 + ic - 2
-+          call green_rho(n, f2n, proj_work(:,ic), radial_quad_weights, rad_left_rho, rad_ratio_s, &
-+                         D2_metric_rho(:,c1+ic-1), lp, rs)
-+          f2n(2:) = f2n(2:) * rad_ratio_g(2:)
-+        end do
-       end do
--    end do
-+    end if
- 
-     if (is_massive_scalar()) then
-       do c1 = 1, LMAX+1, ncols
-@@ -269,7 +297,7 @@ contains
-       end do
-     end if
- 
--    if (LMAX > 0) then
-+    if (LMAX > 0 .and. green_rule /= GREEN_CELL) then
-       f2n(1) = 1.0_wp
-       f2n(2:) = rad_ratio_g(2:)
-       do c1 = 1, LMAX, ncols
-@@ -314,6 +342,8 @@ contains
-       end if
-     end if
- 
-+    if (green_rule == GREEN_CELL) call cell_green_targets()
++  ! The cell cubics of the unclamped first integral on one ray (cells 1..last), their monotone pieces (ends piece_z in
++  ! the cell coordinate, first-integral values piece_h, own root piece_root, 0 without one) and the roots in s,
++  ! ascending, with |d/ds| of the first integral there.
++  type ray_roots
++    integer :: last = 0, n_roots = 0
++    real(wp), allocatable :: cell_coeff(:,:), piece_z(:,:), piece_h(:,:), root_s(:), root_slope(:)
++    integer, allocatable :: n_pieces(:), piece_root(:,:)
++  end type ray_roots
 +
-   contains
- 
-     subroutine green_rho(n_phys, f2n, src, wgt, lp_coeff, lp_ratio, out, lp, rs)
-@@ -423,6 +453,769 @@ contains
- 
-   end subroutine project_integrate
- 
++contains
++
 +  ! Kernel moments of the cell cardinals for every inner power 0..2 LMAX+1 and outer power 0..2 LMAX, once per grid.
 +  subroutine prepare_cell_rule()
-+    integer, parameter :: rules = 5
-+    real(wp) :: gx(2**(rules+2),rules), gw(2**(rules+2),rules), width, stencil(4)
++    real(wp) :: width, stencil(4)
 +    real(wp) :: unit_nodes(EOS_PRODUCT_NODES), unit_weights(EOS_PRODUCT_NODES), t, ratio_in, ratio_out
 +    integer :: cell, i, rule, info, n, k
 +
@@ -517,8 +461,8 @@ index b33ae94..9c49306 100644
 +    call gauss_legendre(EOS_PRODUCT_NODES, unit_nodes, unit_weights)
 +    cell_ratio(1) = 0._wp
 +    cell_ratio(2:) = (s_gp(:SDIV-1)/(1._wp-s_gp(:SDIV-1)))/(s_gp(2:)/(1._wp-s_gp(2:)))
-+    do rule = 1, rules
-+      call gauss_legendre_refined(2**(rule+2), gx(:2**(rule+2),rule), gw(:2**(rule+2),rule))
++    do rule = 1, MOMENT_RULES
++      call gauss_legendre_refined(2**(rule+2), moment_gx(:2**(rule+2),rule), moment_gw(:2**(rule+2),rule))
 +    end do
 +    cell_inner = 0._wp
 +    cell_outer = 0._wp
@@ -529,8 +473,8 @@ index b33ae94..9c49306 100644
 +      stencil = (s_gp(i:i+3)-s_gp(cell))/width
 +      call lagrange_monomials(stencil, cell_cardinal(:,:,cell), info)
 +      if (info /= 0) error stop 'cell Green rule: singular cardinals'
-+      call cell_kernel_moments(cell, .false., gx, gw, cell_inner(:,cell,:,1), cell_outer(:,cell,:,1))
-+      if (cell > 1) call cell_kernel_moments(cell, .true., gx, gw, cell_inner(:,cell,:,2), cell_outer(:,cell,:,2))
++      call cell_kernel_moments(cell, .false., moment_gx, moment_gw, cell_inner(:,cell,:,1), cell_outer(:,cell,:,1))
++      if (cell > 1) call cell_kernel_moments(cell, .true., moment_gx, moment_gw, cell_inner(:,cell,:,2), cell_outer(:,cell,:,2))
 +      ! The expressions of add_matter_products at the nodes of a whole cell.
 +      node_x(:,cell) = s_gp(cell)+(s_gp(cell+1)-s_gp(cell))*unit_nodes
 +      do n = 1, EOS_PRODUCT_NODES
@@ -555,35 +499,52 @@ index b33ae94..9c49306 100644
 +
 +  ! Measure r dr (bounded = .false.) or dr/r on the cell, integrated in 1-s and split geometrically near SMAX, so the
 +  ! last cells keep one cubic through the endpoint layer; Gauss rules of 8 to 128 points until every power agrees to
-+  ! 1e-14 of its largest moment.
-+  subroutine cell_kernel_moments(cell, bounded, gx, gw, inner, outer)
++  ! 1e-14 of its largest moment. On the part [s_a, s_b] of the cell (either end optional), the inner powers are
++  ! taken against r(s_b) and the outer against r(s_a); from s_a > 0 the pieces also double in s, since (r(s_a)/r)**q
++  ! falls on the scale s_a/q (the centre cell).
++  subroutine cell_kernel_moments(cell, bounded, gx, gw, inner, outer, s_a, s_b)
 +    integer, intent(in) :: cell
 +    logical, intent(in) :: bounded
 +    real(wp), intent(in) :: gx(:,:), gw(:,:)
 +    real(wp), intent(out) :: inner(:,0:), outer(:,0:)
-+    real(wp) :: width, left_complement, right_complement, a, b, y, t, radius, radius_left, radius_right, measure, scale
++    real(wp), intent(in), optional :: s_a, s_b
++    real(wp) :: width, cell_complement, left_complement, right_complement, a, b, y, t, radius, radius_left, radius_right
++    real(wp) :: measure, scale
++    logical :: from_point
 +    real(wp) :: values(4), increment(4), updated(4)
 +    real(wp) :: partial_in(4,0:ubound(inner,2)), previous_in(4,0:ubound(inner,2)), correction_in(4,0:ubound(inner,2))
 +    real(wp) :: partial_out(4,0:ubound(outer,2)), previous_out(4,0:ubound(outer,2)), correction_out(4,0:ubound(outer,2))
 +    integer :: point, rule, k
 +    logical :: converged
 +
-+    left_complement = 1._wp-s_gp(cell)
++    cell_complement = 1._wp-s_gp(cell)
++    left_complement = cell_complement
 +    right_complement = 1._wp-s_gp(cell+1)
 +    width = s_gp(cell+1)-s_gp(cell)
 +    radius_left = s_gp(cell)/left_complement
 +    radius_right = s_gp(cell+1)/right_complement
++    from_point = .false.
++    if (present(s_a)) then
++      left_complement = 1._wp-s_a
++      radius_left = s_a/left_complement
++    end if
++    if (present(s_a)) from_point = s_a > 0._wp
++    if (present(s_b)) then
++      right_complement = 1._wp-s_b
++      radius_right = s_b/right_complement
++    end if
 +    inner = 0._wp
 +    outer = 0._wp
 +    a = left_complement
 +    do
 +      b = max(right_complement,0.5_wp*a)
++      if (from_point) b = max(b,2._wp*a-1._wp)
 +      do rule = 1, size(gx,2)
 +        partial_in = 0._wp; correction_in = 0._wp
 +        partial_out = 0._wp; correction_out = 0._wp
 +        do point = 1, 2**(rule+2)
 +          y = a-(a-b)*gx(point,rule)
-+          t = (left_complement-a+(a-b)*gx(point,rule))/width
++          t = (cell_complement-a+(a-b)*gx(point,rule))/width
 +          radius = (s_gp(cell)+width*t)/y
 +          if (bounded) then
 +            measure = (a-b)*gw(point,rule)/(radius*y**2)
@@ -653,10 +614,12 @@ index b33ae94..9c49306 100644
 +  end subroutine cell_route_powers
 +
 +  ! One D2 column from the cell moments: the prefix scaled to the right end of each cell, the suffix to its left end.
-+  subroutine cell_green_column(p, q, inner, outer, column)
++  ! prefix_nodes(k) and suffix_nodes(k), the two parts of column(k) (prefix 0 at the centre, suffix 0 at SMAX).
++  subroutine cell_green_column(p, q, inner, outer, column, prefix_nodes, suffix_nodes)
 +    integer, intent(in) :: p, q
 +    real(wp), intent(in) :: inner(:), outer(:)
 +    real(wp), intent(out) :: column(:)
++    real(wp), intent(out), optional :: prefix_nodes(:), suffix_nodes(:)
 +    real(wp) :: prefix, suffix
 +    integer :: cell
 +
@@ -666,26 +629,906 @@ index b33ae94..9c49306 100644
 +      suffix = outer(cell)+cell_ratio(cell+1)**q*suffix
 +      column(cell) = suffix
 +    end do
++    if (present(suffix_nodes)) suffix_nodes = column
++    if (present(prefix_nodes)) prefix_nodes(1) = 0._wp
 +    prefix = 0._wp
 +    do cell = 1, SDIV-1
 +      prefix = cell_ratio(cell+1)**p*prefix+inner(cell)
 +      column(cell+1) = column(cell+1)+prefix
++      if (present(prefix_nodes)) prefix_nodes(cell+1) = prefix
 +    end do
 +  end subroutine cell_green_column
 +
++  ! The unclamped first integral on ray (above the floor; uniform rotation, centre-anchored as the radius equation
++  ! makes it) and the last node of the fluid run from the centre. checked: it must equal the stored enthalpy where
++  ! that is not clamped (the state of an update of update_eos_and_velocity).
++  subroutine ray_first_integral(ray, checked, raw_h, last)
++    integer, intent(in) :: ray
++    logical, intent(in) :: checked
++    real(wp), intent(out) :: raw_h(:)
++    integer, intent(out) :: last
++    integer :: k
++
++    raw_h =(h_center-enthalpy_min)+0.5_wp*((gama(1,ray)+rho(1,ray))-(gama(:,ray)+rho(:,ray))) &
++      -0.5_wp*log(max(1.e-30_wp,1._wp-velocity_sq(:,ray)))
++    if (checked) then
++      if (maxval(abs(max(raw_h,0._wp)-(enthalpy(:,ray)-enthalpy_min)), mask=s_gp <= s_e) > 64._wp*epsilon(1._wp)) &
++        error stop 'cell Green rule: first integral disagrees with the enthalpy'
++    end if
++    last = 0
++    do k = 1, SDIV
++      if (.not. (raw_h(k) > 0._wp)) exit
++      last = k
++    end do
++    if (last < 2 .or. last >= SDIV) then
++      write(*,*) 'cell Green rule: no surface on ray', ray, last
++      error stop 'cell Green rule: no surface on ray'
++    end if
++  end subroutine ray_first_integral
++
++  ! Matter ray integrals of mass_radius on the cell rule: results(j,col) = int r**weight_power(col) dr/ds
++  ! (A (e+p) + B p + N rho_0) ds over the fluid of ray j, with the prefactors (A, B, N) = prefactor(s,j,col,1:3)
++  ! cubic per cell and the EOS at the cubic of the first integral of the solved fields (ray_matter_pieces with the
++  ! rest-mass kind). The stored enthalpy lags these fields by the last update, so it is not compared.
++  subroutine cell_ray_integrals(prefactor, weight_power, results)
++    use toolkit_mod, only: EOS_PRODUCT_MASS
++    real(wp), intent(in) :: prefactor(:,:,:,:)
++    integer, intent(in) :: weight_power(:)
++    real(wp), intent(out) :: results(:,:)
++    integer, parameter :: np = EOS_PRODUCT_NODES
++    real(wp) :: raw_h(SDIV), smooth(4,3*size(weight_power)), pref(3*size(weight_power)), width, t, radius, measure
++    real(wp), allocatable :: out_width(:), out_x(:,:,:), out_w(:,:,:,:)
++    integer, allocatable :: out_cell(:)
++    integer :: n_col, ray, last, n_out, k, cell, i, part, node, col, status
++    type(ray_roots) :: roots
++
++    if (active_theory /= THEORY_GR .or. B_coup /= 0._wp .or. mphi_r /= 0._wp) &
++      error stop 'cell Green rule: GR without scalar field only'
++    n_col = size(weight_power)
++    if (any(shape(prefactor) /= [SDIV,MDIV,n_col,3]) .or. any(shape(results) /= [MDIV,n_col])) &
++      error stop 'cell_ray_integrals: shape mismatch'
++    call prepare_cell_rule()
++    if (any(cell_mass_table /= [real(size(log_h),wp), log_h(1), log_h(size(log_h))])) then
++      call prepare_eos_product_rule(EOS_PRODUCT_MASS, cell_mass_rule, status, structural=.true., &
++        gauss_points=EOS_PRODUCT_NODES)
++      if (status /= 0) error stop 'cell Green rule: EOS without a usable tail'
++      cell_mass_table = [real(size(log_h),wp), log_h(1), log_h(size(log_h))]
++    end if
++    allocate(out_cell(3*SDIV), out_width(3*SDIV), out_x(np,2,3*SDIV), out_w(np,3,2,3*SDIV))
++    results = 0._wp
++    do ray = 1, MDIV
++      call ray_first_integral(ray, .false., raw_h, last)
++      call ray_matter_pieces(raw_h, last, cell_mass_rule, ray, n_out, out_cell, out_width, out_x, out_w, roots)
++      cell = 0
++      do k = 1, n_out
++        if (out_cell(k) /= cell) then
++          cell = out_cell(k)
++          i = cell_first(cell)
++          width = s_gp(cell+1)-s_gp(cell)
++          smooth = matmul(cell_cardinal(:,:,cell), reshape(prefactor(i:i+3,ray,:,:), [4,3*n_col]))
++        end if
++        do part = 1, 2
++          do node = 1, np
++            if (all(out_w(node,:,part,k) == 0._wp)) cycle
++            t = (out_x(node,part,k)-s_gp(cell))/width
++            pref = matmul([1._wp,t,t*t,t*t*t], smooth)
++            radius = out_x(node,part,k)/(1._wp-out_x(node,part,k))
++            do col = 1, n_col
++              measure = out_width(k)*radius**weight_power(col)/(1._wp-out_x(node,part,k))**2
++              results(ray,col) = results(ray,col)+measure* &
++                (pref(col)*out_w(node,1,part,k)+pref(n_col+col)*out_w(node,2,part,k)+pref(2*n_col+col)*out_w(node,3,part,k))
++            end do
++          end do
++        end do
++      end do
++    end do
++  end subroutine cell_ray_integrals
++
++  ! The matter of one ray on the cell rule. Every cell 1..last of the unclamped first integral raw_h (its cell cubic)
++  ! splits into monotone pieces at the sign changes of the cubic's derivative; each piece holds at most one root
++  ! (ray_root_pass, kept in roots). On the wet part of every piece the shared EOS cell products run
++  ! (ray_interval_pieces on the cells 1..last). Per wet piece k: its cell, width, nodes x(:,part,k) and endpoint-summed
++  ! weights w(:,kind,part,k) in units of the piece. ray is for messages only.
++  subroutine ray_matter_pieces(raw_h, last, rule, ray, n_out, out_cell, out_width, out_x, out_w, roots)
++    real(wp), intent(in) :: raw_h(:)
++    integer, intent(in) :: last, ray
++    type(eos_product_rule), intent(in) :: rule
++    integer, intent(out) :: n_out, out_cell(:)
++    real(wp), intent(out) :: out_width(:), out_x(:,:,:), out_w(:,:,:,:)
++    type(ray_roots), intent(out) :: roots
++
++    call ray_root_pass(raw_h, last, ray, roots)
++    n_out = 0
++    call ray_interval_pieces(roots, rule, ray, 1, last, s_gp(1), s_gp(last+1), n_out, out_cell, out_width, out_x, out_w)
++  end subroutine ray_matter_pieces
++
++  ! The cell cubics of raw_h on the cells 1..last of a ray, their monotone pieces and the roots. ray is for messages.
++  subroutine ray_root_pass(raw_h, last, ray, roots)
++    real(wp), intent(in) :: raw_h(:)
++    integer, intent(in) :: last, ray
++    type(ray_roots), intent(out) :: roots
++    real(wp) :: coeff(4), turning(2), za, zb, width, left_h, right_h, scaled, t
++    integer :: n_roots, piece, cell, i, k, node
++    logical :: found
++
++    allocate(roots%cell_coeff(4,SDIV-1), roots%piece_z(0:3,SDIV-1), roots%piece_h(0:3,SDIV-1), &
++      roots%root_s(3*SDIV), roots%root_slope(3*SDIV), roots%n_pieces(SDIV-1), roots%piece_root(3,SDIV-1))
++    roots%last = last
++    associate(cell_coeff => roots%cell_coeff, piece_z => roots%piece_z, piece_h => roots%piece_h, &
++              root_s => roots%root_s, root_slope => roots%root_slope, n_pieces => roots%n_pieces, &
++              piece_root => roots%piece_root)
++    n_roots = 0
++    do cell = 1, last
++      i = cell_first(cell)
++      width = s_gp(cell+1)-s_gp(cell)
++      coeff = matmul(cell_cardinal(:,:,cell), raw_h(i:i+3))
++      cell_coeff(:,cell) = coeff
++      call cubic_turning_points(coeff, turning, k)
++      n_pieces(cell) = k+1
++      piece_z(0,cell) = 0._wp
++      piece_z(1:k,cell) = turning(1:k)
++      piece_z(k+1,cell) = 1._wp
++      piece_h(0,cell) = raw_h(cell)
++      do node = 1, k
++        piece_h(node,cell) = dot_product([1._wp,turning(node),turning(node)**2,turning(node)**3], coeff)
++      end do
++      piece_h(k+1,cell) = raw_h(cell+1)
++      piece_root(:,cell) = 0
++      do piece = 1, n_pieces(cell)
++        za = piece_z(piece-1,cell); zb = piece_z(piece,cell)
++        left_h = piece_h(piece-1,cell); right_h = piece_h(piece,cell)
++        if ((left_h > 0._wp) .eqv. (right_h > 0._wp)) cycle
++        if (right_h == 0._wp) then
++          t = zb
++        else if (left_h == 0._wp) then
++          t = za
++        else
++          call brent_core(sqrt(2._wp), sqrt(2._wp), sqrt(2._wp), 0._wp, scaled, root_residual, &
++            relative_tol=8._wp*epsilon(1._wp), found=found)
++          if (.not. found) then
++            write(*,*) 'cell Green rule: root lost its bracket; call, ray, cell, piece', cell_green_calls, ray, cell, piece
++            error stop 'cell Green rule: root lost its bracket'
++          end if
++          t = za+(zb-za)*max(0._wp,min(1._wp,scaled-1._wp))
++        end if
++        n_roots = n_roots+1
++        root_s(n_roots) = s_gp(cell)+width*t
++        root_slope(n_roots) = abs(coeff(2)+t*(2._wp*coeff(3)+3._wp*t*coeff(4)))/width
++        piece_root(piece,cell) = n_roots
++      end do
++    end do
++    end associate
++    roots%n_roots = n_roots
++
++  contains
++
++    ! The first integral of the current piece over (left_h - right_h) at its shifted coordinate t in [1, 2].
++    subroutine root_residual(t_local, residual)
++      real(wp), intent(in) :: t_local
++      real(wp), intent(out) :: residual
++      real(wp) :: z
++
++      z = za+(t_local-1._wp)*(zb-za)
++      residual = dot_product([1._wp,z,z*z,z*z*z], coeff)/(left_h-right_h)
++    end subroutine root_residual
++  end subroutine ray_root_pass
++
++  ! The wet pieces of the part [s_lo, s_hi] of the cells first_cell..last_cell on a ray (roots of ray_root_pass),
++  ! appended after n_out; whole cells give their pieces unchanged. On the wet part of every piece the shared EOS cell products run with the
++  ! first integral decreasing along the body's coordinate (a rising piece is reflected, x -> a+b-x). The tail weight
++  ! is measured from the piece's own root in the part, else from the nearest root in the direction of decreasing
++  ! enthalpy; inward of the first run that is the mirror of the first root through the centre. A piece cut by the
++  ! part is dry beyond its own root and wholly wet when that root lies outside the part. ray is for messages only.
++  subroutine ray_interval_pieces(roots, rule, ray, first_cell, last_cell, s_lo, s_hi, n_out, out_cell, out_width, out_x, &
++      out_w)
++    type(ray_roots), intent(in) :: roots
++    type(eos_product_rule), intent(in) :: rule
++    integer, intent(in) :: ray, first_cell, last_cell
++    real(wp), intent(in) :: s_lo, s_hi
++    integer, intent(inout) :: n_out, out_cell(:)
++    real(wp), intent(inout) :: out_width(:), out_x(:,:,:), out_w(:,:,:,:)
++    integer, parameter :: np = EOS_PRODUCT_NODES
++    real(wp) :: coeff(4), za, zb, piece_a, piece_b, right, width, surface, slope, left_h, right_h, h_a, h_b
++    real(wp) :: x(np,2), w(np,2,size(out_w,2),2), log_h_nodes(np,2)
++    integer :: cell, piece, k, node, kind
++    logical :: found, reflect
++
++    associate(piece_z => roots%piece_z, piece_h => roots%piece_h, root_s => roots%root_s, &
++              root_slope => roots%root_slope, n_pieces => roots%n_pieces, piece_root => roots%piece_root, &
++              n_roots => roots%n_roots)
++    do cell = first_cell, last_cell
++      width = s_gp(cell+1)-s_gp(cell)
++      coeff = roots%cell_coeff(:,cell)
++      do piece = 1, n_pieces(cell)
++        za = piece_z(piece-1,cell); zb = piece_z(piece,cell)
++        piece_a = s_gp(cell)+width*za
++        if (piece == 1) piece_a = s_gp(cell)
++        piece_b = s_gp(cell)+width*zb
++        if (piece == n_pieces(cell)) piece_b = s_gp(cell+1)
++        reflect = piece_h(piece-1,cell) < piece_h(piece,cell)
++        if (reflect) then
++          left_h = piece_h(piece,cell); right_h = piece_h(piece-1,cell)
++        else
++          left_h = piece_h(piece-1,cell); right_h = piece_h(piece,cell)
++        end if
++        if (.not. (left_h > 0._wp)) cycle
++        k = piece_root(piece,cell)
++        if (piece_a < s_lo .or. piece_b > s_hi) then
++          h_a = piece_h(piece-1,cell); h_b = piece_h(piece,cell)
++          if (piece_a < s_lo) then
++            piece_a = s_lo
++            za = (s_lo-s_gp(cell))/width
++            h_a = dot_product([1._wp,za,za*za,za*za*za], coeff)
++          end if
++          if (piece_b > s_hi) then
++            piece_b = s_hi
++            zb = (s_hi-s_gp(cell))/width
++            h_b = dot_product([1._wp,zb,zb*zb,zb*zb*zb], coeff)
++          end if
++          if (piece_b <= piece_a) cycle
++          if (k /= 0) then
++            if (reflect .and. root_s(k) >= piece_b) cycle
++            if (.not. reflect .and. root_s(k) <= piece_a) cycle
++            if (root_s(k) <= piece_a .or. root_s(k) >= piece_b) k = 0
++          end if
++          if (reflect) then
++            left_h = h_b; right_h = max(h_a, 0._wp)
++          else
++            left_h = h_a; right_h = max(h_b, 0._wp)
++          end if
++        end if
++        if (k /= 0) then
++          surface = root_s(k)
++          slope = root_slope(k)
++          if (reflect) surface = piece_a+piece_b-surface
++          right = surface
++          right_h = 0._wp
++        else
++          right = piece_b
++          if (reflect) then
++            k = 0
++            do node = 1, n_roots
++              if (root_s(node) <= piece_a) k = node
++            end do
++            if (k /= 0) then
++              surface = piece_a+piece_b-root_s(k)
++              slope = root_slope(k)
++            else
++              surface = piece_a+piece_b+root_s(1)
++              slope = root_slope(1)
++            end if
++          else
++            do node = 1, n_roots
++              k = node
++              if (root_s(node) >= piece_b) exit
++            end do
++            if (root_s(k) < piece_b) error stop 'cell Green rule: wet run without an outer root'
++            surface = root_s(k)
++            slope = root_slope(k)
++          end if
++        end if
++        call eos_cell_products(rule, piece_a, piece_b, right, surface, slope, &
++          left_h, right_h, piece_model, piece_local_model, x, w, log_h_nodes, found)
++        if (.not. found) then
++          write(*,*) 'cell Green rule: EOS knot crossing lost its bracket; call, ray, cell, piece', &
++            cell_green_calls, ray, cell, piece
++          error stop 'cell Green rule: EOS knot crossing lost its bracket'
++        end if
++        if (reflect) x = piece_a+piece_b-x
++        n_out = n_out+1
++        out_cell(n_out) = cell
++        out_width(n_out) = piece_b-piece_a
++        out_x(:,:,n_out) = x
++        do kind = 1, size(out_w,2)
++          out_w(:,kind,:,n_out) = w(:,1,kind,:)+w(:,2,kind,:)
++        end do
++      end do
++    end do
++    end associate
++
++  contains
++
++    ! The cell cubic seen by eos_cell_products on the current piece: at x (reflected x -> a+b-x on a rising piece)
++    ! and at the piece's shifted coordinate t in [1, 2], running from the body's left end.
++    real(wp) function piece_model(x_piece)
++      real(wp), intent(in) :: x_piece
++      real(wp) :: z
++
++      if (reflect) then
++        z = ((piece_a+piece_b-x_piece)-s_gp(cell))/width
++      else
++        z = (x_piece-s_gp(cell))/width
++      end if
++      piece_model = dot_product([1._wp,z,z*z,z*z*z], coeff)
++    end function piece_model
++
++    real(wp) function piece_local_model(t_local)
++      real(wp), intent(in) :: t_local
++      real(wp) :: z
++
++      if (reflect) then
++        z = zb-(t_local-1._wp)*(zb-za)
++      else
++        z = za+(t_local-1._wp)*(zb-za)
++      end if
++      piece_local_model = dot_product([1._wp,z,z*z,z*z*z], coeff)
++    end function piece_local_model
++  end subroutine ray_interval_pieces
++
++  ! The matter of one wet piece of cell (nodes x(:,part), endpoint-summed weights w(:,kind,part) of e+p and p in units
++  ! of the piece, width piece_width) into the moments of every route and multipole n_lo..n_hi:
++  ! m_in(n,route) += int (r/radius_in)**p (A (e+p) + B p) r dr and m_out(n,route) += int (radius_out/r)**q (...) r dr,
++  ! with A, B the cell cubics smooth(:,2 route-1), smooth(:,2 route) of the prefactors over r**2. Without radius_in
++  ! and radius_out these are the cell's ends, and a part on the condensation nodes of the whole cell reads the grid
++  ! tables of the same expressions.
++  subroutine matter_piece_moments(cell, piece_width, x, w, smooth, n_lo, n_hi, m_in, m_out, radius_in, radius_out)
++    integer, intent(in) :: cell, n_lo(4), n_hi(4)
++    real(wp), intent(in) :: piece_width, x(EOS_PRODUCT_NODES,2), w(EOS_PRODUCT_NODES,2,2), smooth(4,8)
++    real(wp), intent(inout) :: m_in(0:LMAX,4), m_out(0:LMAX,4)
++    real(wp), intent(in), optional :: radius_in, radius_out
++    real(wp) :: pref(8), power_in(0:2*LMAX+1), power_out(0:2*LMAX), wep, wp_, t, radius, kernel
++    real(wp) :: ratio_in, ratio_out, width, source, right_radius, left_radius
++    integer :: part_, node_, route_, n_, k_, p_(0:LMAX,4), q_(0:LMAX,4)
++    logical :: tables, whole_cell
++
++    do route_ = 1, 4
++      do n_ = n_lo(route_), n_hi(route_)
++        call cell_route_powers(route_, n_, p_(n_,route_), q_(n_,route_))
++      end do
++    end do
++    width = s_gp(cell+1)-s_gp(cell)
++    tables = .not. (present(radius_in) .or. present(radius_out))
++    right_radius = s_gp(cell+1)/(1._wp-s_gp(cell+1))
++    left_radius = s_gp(cell)/(1._wp-s_gp(cell))
++    if (present(radius_in)) right_radius = radius_in
++    if (present(radius_out)) left_radius = radius_out
++    do part_ = 1, 2
++      whole_cell = tables .and. part_ == 1 .and. all(x(:,1) == node_x(:,cell))
++      do node_ = 1, EOS_PRODUCT_NODES
++        wep = w(node_,1,part_)
++        wp_ = w(node_,2,part_)
++        if (wep == 0._wp .and. wp_ == 0._wp) cycle
++        if (whole_cell) then
++          pref = matmul(node_monomials(:,node_,cell), smooth)
++          kernel = piece_width*node_radius(node_,cell)/node_den(node_,cell)
++          power_in = node_in(:,node_,cell)
++          power_out = node_out(:,node_,cell)
++        else
++          t = (x(node_,part_)-s_gp(cell))/width
++          pref = matmul([1._wp,t,t*t,t*t*t], smooth)
++          radius = x(node_,part_)/(1._wp-x(node_,part_))
++          kernel = piece_width*radius/(1._wp-x(node_,part_))**2
++          ratio_in = radius/right_radius
++          ratio_out = left_radius/radius
++          power_in(0) = 1._wp
++          do k_ = 1, ubound(power_in,1)
++            power_in(k_) = power_in(k_-1)*ratio_in
++          end do
++          power_out(0) = 1._wp
++          do k_ = 1, ubound(power_out,1)
++            power_out(k_) = power_out(k_-1)*ratio_out
++          end do
++        end if
++        do route_ = 1, 4
++          source = pref(2*route_-1)*wep+pref(2*route_)*wp_
++          do n_ = n_lo(route_), n_hi(route_)
++            m_in(n_,route_) = m_in(n_,route_)+kernel*power_in(p_(n_,route_))*source
++            m_out(n_,route_) = m_out(n_,route_)+kernel*power_out(q_(n_,route_))*source
++          end do
++        end do
++      end do
++    end do
++  end subroutine matter_piece_moments
++
++
++  ! Sign changes of the derivative of the cubic sum_k coeff(k+1) z**k strictly inside (0,1), ascending (stable
++  ! quadratic roots); a double root of the derivative is no sign change.
++  pure subroutine cubic_turning_points(coeff, z, n)
++    real(wp), intent(in) :: coeff(4)
++    real(wp), intent(out) :: z(2)
++    integer, intent(out) :: n
++    real(wp) :: a, b, c, disc, q, roots(2)
++    integer :: k, m
++
++    a = 3._wp*coeff(4)
++    b = 2._wp*coeff(3)
++    c = coeff(2)
++    m = 0
++    if (a == 0._wp) then
++      if (b /= 0._wp) then
++        m = 1
++        roots(1) = -c/b
++      end if
++    else
++      disc = b*b-4._wp*a*c
++      if (disc > 0._wp) then
++        q = -0.5_wp*(b+sign(sqrt(disc),b))
++        m = 2
++        roots = [min(q/a,c/q), max(q/a,c/q)]
++      end if
++    end if
++    n = 0
++    z = 0._wp
++    do k = 1, m
++      if (roots(k) > 0._wp .and. roots(k) < 1._wp) then
++        n = n+1
++        z(n) = roots(k)
++      end if
++    end do
++  end subroutine cubic_turning_points
++
++end module cell_green_mod
+diff --git a/src/theory/green_evaluation_mod.f90 b/src/theory/green_evaluation_mod.f90
+new file mode 100644
+index 0000000..8c86618
+--- /dev/null
++++ b/src/theory/green_evaluation_mod.f90
+@@ -0,0 +1,313 @@
++! The Green representation of the last cell-rule targets (green_rule = GREEN_CELL) and its evaluation at any (s, mu).
++! On the cell [s_c, s_c+1] holding s every route (1 rho, 2 gama, 3 omega, 4 psi) and multipole n has
++!   D(r) = I(r) + O(r),  I(r) = (r_c/r)**p P_c + int_{s_c}^{s} (r'/r)**p S r' dr',
++!                        O(r) = (r/r_c+1)**q Q_c+1 + int_{s}^{s_c+1} (r/r')**q S r' dr',
++! with P and Q the prefix and suffix sums of the targets at the nodes and S the rule's own source: per ray the cell
++! cubic of the non-matter source and the EOS at the cubic of the first integral, projected with the solver's angular
++! weights. dD/dr = (-p I + q O)/r needs no source. The fields follow from the relations the solver iterates to its
++! fixed point; matter at a point (not evaluated here) would be a consistent evaluation of the EOS at the first
++! integral of these fields, not the matter the rule integrated.
++module green_evaluation_mod
++  use precision_mod, only: wp
++  use para_mod, only: SDIV, MDIV, LMAX, s_gp, pi
++  use toolkit_mod, only: EOS_PRODUCT_NODES
++  use cell_green_mod, only: ray_roots, cell_route_powers, cell_kernel_moments, ray_interval_pieces, &
++    matter_piece_moments, cell_first, cell_cardinal, cell_nodes, cell_matter_rule, moment_gx, moment_gw
++  use spin_workspace_mod, only: reconstruction_basis_at
++  implicit none
++  private
++  public :: green_state_save, green_state_reset, green_state_ready, green_radial_modes, green_evaluate
++  public :: state_prefix, state_suffix, state_n_lo, state_n_hi
++
++  integer, parameter :: ROUTES = 4
++  ! The state of the last cell_green_targets: its r_e, sphere flag and multipoles n_lo..n_hi per route, the grid,
++  ! the reduced and bounded non-matter sources and the matter prefactors per ray (cell_sources), the last fluid node
++  ! and the pieces and roots of the first integral per ray, the node prefix and suffix sums (SDIV, 0:LMAX, route)
++  ! and the angular projection weights (MDIV, 0:LMAX, route).
++  logical, save :: ready = .false.
++  logical, save :: state_spherical = .true.
++  real(wp), save :: state_r_e = 0._wp
++  integer, protected, save :: state_n_lo(ROUTES) = 0, state_n_hi(ROUTES) = -1
++  real(wp), allocatable, save :: state_grid(:), state_reduced(:,:,:), state_bounded(:,:,:), state_prefactor(:,:,:)
++  real(wp), allocatable, protected, save :: state_prefix(:,:,:), state_suffix(:,:,:)
++  real(wp), allocatable, save :: state_weight(:,:,:)
++  integer, allocatable, save :: state_last(:)
++  type(ray_roots), allocatable, save :: state_roots(:)
++
++contains
++
++  ! Keeps the representation of a cell_green_targets call; the allocatable arguments are moved, not copied.
++  subroutine green_state_save(r_e_value, spherical, n_lo, n_hi, reduced, bounded, prefactor, last_ray, roots, &
++      prefix, suffix, weight)
++    real(wp), intent(in) :: r_e_value
++    logical, intent(in) :: spherical
++    integer, intent(in) :: n_lo(ROUTES), n_hi(ROUTES), last_ray(:)
++    real(wp), allocatable, intent(inout) :: reduced(:,:,:), bounded(:,:,:), prefactor(:,:,:)
++    real(wp), allocatable, intent(inout) :: prefix(:,:,:), suffix(:,:,:), weight(:,:,:)
++    type(ray_roots), allocatable, intent(inout) :: roots(:)
++
++    state_r_e = r_e_value
++    state_spherical = spherical
++    state_n_lo = n_lo
++    state_n_hi = n_hi
++    state_grid = s_gp
++    state_last = last_ray
++    call move_alloc(reduced, state_reduced)
++    call move_alloc(bounded, state_bounded)
++    call move_alloc(prefactor, state_prefactor)
++    call move_alloc(prefix, state_prefix)
++    call move_alloc(suffix, state_suffix)
++    call move_alloc(weight, state_weight)
++    call move_alloc(roots, state_roots)
++    ready = .true.
++  end subroutine green_state_save
++
++  subroutine green_state_reset()
++    ready = .false.
++  end subroutine green_state_reset
++
++  ! A representation of the current grid, with the cell tables it was made on.
++  logical function green_state_ready() result(usable)
++    usable = ready
++    if (.not. usable) return
++    usable = size(state_grid) == SDIV .and. size(state_last) == MDIV
++    if (.not. usable) return
++    usable = all(state_grid == s_gp)
++    if (.not. usable .or. .not. allocated(cell_nodes)) return
++    usable = size(cell_nodes) == SDIV
++    if (usable) usable = all(cell_nodes == s_gp)
++  end function green_state_ready
++
++  ! D(n,route) and dD/ds at s, 0 <= s <= s_gp(SDIV), for the multipoles of the state (zero elsewhere).
++  subroutine green_radial_modes(s, modes, slopes)
++    real(wp), intent(in) :: s
++    real(wp), intent(out) :: modes(0:LMAX,ROUTES), slopes(0:LMAX,ROUTES)
++    integer, parameter :: np = EOS_PRODUCT_NODES
++    real(wp) :: inner(4,0:2*LMAX+1,2), outer(4,0:2*LMAX,2), unused_in(4,0:2*LMAX+1), unused_out(4,0:2*LMAX)
++    real(wp) :: source(4,0:LMAX,ROUTES,2), m_in(0:LMAX,ROUTES), m_out(0:LMAX,ROUTES)
++    real(wp) :: ray_in(0:LMAX,ROUTES), ray_out(0:LMAX,ROUTES), unused(0:LMAX,ROUTES), smooth(4,2*ROUTES)
++    real(wp) :: out_width(3), out_x(np,2,3), out_w(np,2,2,3)
++    real(wp) :: r, r_left, r_right, part_in, part_out, inner_sum, outer_sum
++    integer :: out_cell(3), n_out, c, lo, hi, mid, i, ray, route, n, p, q, form, k
++    logical :: has_form(2)
++
++    modes = 0._wp
++    slopes = 0._wp
++    if (s == 0._wp) then
++      do route = 1, ROUTES
++        modes(state_n_lo(route):state_n_hi(route),route) = state_suffix(1,state_n_lo(route):state_n_hi(route),route)
++      end do
++      return
++    end if
++    lo = 1; hi = SDIV-1
++    do while (lo < hi)
++      mid = (lo+hi+1)/2
++      if (s_gp(mid) <= s) then
++        lo = mid
++      else
++        hi = mid-1
++      end if
++    end do
++    c = lo
++    r = s/(1._wp-s)
++    ! On a node the cell parts vanish: D = P + Q, the targets' own column.
++    if (s == s_gp(c) .or. s == s_gp(c+1)) then
++      if (s == s_gp(c+1)) c = c+1
++      do route = 1, ROUTES
++        do n = state_n_lo(route), state_n_hi(route)
++          call cell_route_powers(route, n, p, q)
++          modes(n,route) = state_prefix(c,n,route)+state_suffix(c,n,route)
++          slopes(n,route) = (-real(p,wp)*state_prefix(c,n,route)+real(q,wp)*state_suffix(c,n,route))/(r*(1._wp-s)**2)
++        end do
++      end do
++      return
++    end if
++    i = cell_first(c)
++    r_left = s_gp(c)/(1._wp-s_gp(c))
++    r_right = s_gp(c+1)/(1._wp-s_gp(c+1))
++
++    ! Non-matter: the cell's sources on the rays of each form (1 inside the fluid run, 2 outside it), projected.
++    has_form(1) = any(c <= state_last)
++    has_form(2) = any(c > state_last)
++    source = 0._wp
++    do ray = 1, MDIV
++      form = merge(1, 2, c <= state_last(ray))
++      do route = 1, ROUTES
++        do n = state_n_lo(route), state_n_hi(route)
++          if (form == 1) then
++            source(:,n,route,1) = source(:,n,route,1)+state_weight(ray,n,route)*state_reduced(i:i+3,ray,route)
++          else
++            source(:,n,route,2) = source(:,n,route,2)+state_weight(ray,n,route)*state_bounded(i:i+3,ray,route)
++          end if
++        end do
++      end do
++    end do
++    do form = 1, 2
++      if (.not. has_form(form)) cycle
++      call cell_kernel_moments(c, form == 2, moment_gx, moment_gw, inner(:,:,form), unused_out, s_b=s)
++      call cell_kernel_moments(c, form == 2, moment_gx, moment_gw, unused_in, outer(:,:,form), s_a=s)
++    end do
++
++    ! Matter: the wet pieces of [s_c, s] and [s, s_c+1] on every ray whose fluid run holds the cell.
++    m_in = 0._wp
++    m_out = 0._wp
++    do ray = 1, MDIV
++      if (c > state_last(ray)) cycle
++      smooth = matmul(cell_cardinal(:,:,c), state_prefactor(i:i+3,ray,:))
++      ray_in = 0._wp
++      ray_out = 0._wp
++      n_out = 0
++      call ray_interval_pieces(state_roots(ray), cell_matter_rule, ray, c, c, s_gp(c), s, n_out, out_cell, out_width, &
++        out_x, out_w)
++      do k = 1, n_out
++        call matter_piece_moments(c, out_width(k), out_x(:,:,k), out_w(:,:,:,k), smooth, state_n_lo, state_n_hi, &
++          ray_in, unused, radius_in=r, radius_out=r)
++      end do
++      n_out = 0
++      call ray_interval_pieces(state_roots(ray), cell_matter_rule, ray, c, c, s, s_gp(c+1), n_out, out_cell, out_width, &
++        out_x, out_w)
++      do k = 1, n_out
++        call matter_piece_moments(c, out_width(k), out_x(:,:,k), out_w(:,:,:,k), smooth, state_n_lo, state_n_hi, &
++          unused, ray_out, radius_in=r, radius_out=r)
++      end do
++      do route = 1, ROUTES
++        do n = state_n_lo(route), state_n_hi(route)
++          m_in(n,route) = m_in(n,route)+state_weight(ray,n,route)*ray_in(n,route)
++          m_out(n,route) = m_out(n,route)+state_weight(ray,n,route)*ray_out(n,route)
++        end do
++      end do
++    end do
++
++    do route = 1, ROUTES
++      do n = state_n_lo(route), state_n_hi(route)
++        call cell_route_powers(route, n, p, q)
++        part_in = m_in(n,route)
++        part_out = m_out(n,route)
++        do form = 1, 2
++          if (.not. has_form(form)) cycle
++          part_in = part_in+dot_product(inner(:,p,form), source(:,n,route,form))
++          part_out = part_out+dot_product(outer(:,q,form), source(:,n,route,form))
++        end do
++        inner_sum = (r_left/r)**p*state_prefix(c,n,route)+part_in
++        outer_sum = (r/r_right)**q*state_suffix(c+1,n,route)+part_out
++        modes(n,route) = inner_sum+outer_sum
++        slopes(n,route) = (-real(p,wp)*inner_sum+real(q,wp)*outer_sum)/(r*(1._wp-s)**2)
++      end do
++    end do
++  end subroutine green_radial_modes
++
++  ! The fields rho, gama, alpha, omega (columns 1..4, as rotation_solver returns them: omega over r_e) of the kept
++  ! representation at (s(k), mu(k)), 0 <= s <= s_gp(SDIV), |mu| <= 1, and optionally their s-derivatives.
++  ! Consecutive points of equal s share the radial modes. status: 0; 1 without a representation of the current grid
++  ! (outputs unset); 2 with a point outside the domain (outputs unset); 3 where gama e**(gama/2) = G has no root
++  ! (gama < -2; that point NaN).
++  subroutine green_evaluate(s, mu, fields, status, d_ds)
++    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
++    real(wp), intent(in) :: s(:), mu(:)
++    real(wp), intent(out) :: fields(:,:)
++    integer, intent(out) :: status
++    real(wp), intent(out), optional :: d_ds(:,:)
++    real(wp) :: modes(0:LMAX,ROUTES), slopes(0:LMAX,ROUTES), axis(2), point(4), point_ds(4), s_last
++    real(wp) :: bases(0:LMAX,4,2), basis_mu
++    integer :: k
++    logical :: solved
++
++    status = 1
++    if (.not. green_state_ready()) return
++    if (size(mu) /= size(s) .or. size(fields,1) /= size(s) .or. size(fields,2) /= 4) &
++      error stop 'green_evaluate: shape mismatch'
++    if (present(d_ds)) then
++      if (any(shape(d_ds) /= shape(fields))) error stop 'green_evaluate: shape mismatch'
++    end if
++    status = 2
++    if (.not. all(s >= 0._wp .and. s <= s_gp(SDIV) .and. abs(mu) <= 1._wp)) return
++    status = 0
++    ! The bases on the axis (set 2) and at the last |mu| (set 1).
++    bases = 0._wp
++    call reconstruction_basis_at(1._wp, bases(:,1,2), bases(1:,2,2), bases(1:,3,2), bases(1:,4,2))
++    basis_mu = 2._wp
++    s_last = -1._wp
++    do k = 1, size(s)
++      if (s(k) /= s_last) then
++        call green_radial_modes(s(k), modes, slopes)
++        s_last = s(k)
++        ! gama on the axis at this s, for alpha.
++        call point_fields(2, [0._wp, 0._wp], point, point_ds, solved)
++        axis = [point(2), point_ds(2)]
++      end if
++      if (abs(mu(k)) /= basis_mu) then
++        basis_mu = abs(mu(k))
++        call reconstruction_basis_at(basis_mu, bases(:,1,1), bases(1:,2,1), bases(1:,3,1), bases(1:,4,1))
++      end if
++      call point_fields(1, axis, point, point_ds, solved)
++      if (.not. solved) then
++        status = 3
++        point = ieee_value(1._wp, ieee_quiet_nan)
++        point_ds = point
++      end if
++      fields(k,:) = point
++      if (present(d_ds)) d_ds(k,:) = point_ds
++    end do
++
++  contains
++
++    ! The solver's relations at |mu| from the radial modes: gama e**(gama/2) = G_gama (Newton), rho = -G_rho
++    ! e**(-gama/2), omega = G_omega e**(-gama/2) e**rho / r_e and alpha = gama(axis) - (gama + rho)/2 + Psi
++    ! ((gama - rho)/2 on a sphere), with their s-derivatives, on the basis set (1 the point, 2 the axis).
++    subroutine point_fields(set, gama_axis, values, values_ds, found)
++      integer, intent(in) :: set
++      real(wp), intent(in) :: gama_axis(2)
++      real(wp), intent(out) :: values(4), values_ds(4)
++      logical, intent(out) :: found
++      real(wp) :: g_rho, g_gama, g_omega, psi, dg_rho, dg_gama, dg_omega, dpsi, gama, step, half_exp
++      integer :: n, iteration
++
++      associate(gama_basis => bases(1:,2,set), omega_basis => bases(1:,3,set), psi_basis => bases(1:,4,set))
++      g_rho = sum(modes(state_n_lo(1):state_n_hi(1),1)*bases(state_n_lo(1):state_n_hi(1),1,set))
++      dg_rho = sum(slopes(state_n_lo(1):state_n_hi(1),1)*bases(state_n_lo(1):state_n_hi(1),1,set))
++      if (state_spherical) then
++        g_gama = -(2._wp/pi)*modes(1,2)*gama_basis(1)
++        dg_gama = -(2._wp/pi)*slopes(1,2)*gama_basis(1)
++      else
++        g_gama = -(2._wp/pi)*sum(modes(1:state_n_hi(2),2)*gama_basis(1:state_n_hi(2)))
++        dg_gama = -(2._wp/pi)*sum(slopes(1:state_n_hi(2),2)*gama_basis(1:state_n_hi(2)))
++      end if
++      g_omega = 0._wp; dg_omega = 0._wp; psi = 0._wp; dpsi = 0._wp
++      do n = 1, state_n_hi(3)
++        g_omega = g_omega+modes(n,3)*omega_basis(n)
++        dg_omega = dg_omega+slopes(n,3)*omega_basis(n)
++      end do
++      do n = 1, state_n_hi(4)
++        psi = psi+modes(n,4)*psi_basis(n)
++        dpsi = dpsi+slopes(n,4)*psi_basis(n)
++      end do
++
++      ! gama e**(gama/2) increases and is convex for gama > -2; from gama = G (right of the root) Newton descends.
++      found = g_gama > -2._wp*exp(-1._wp)
++      values = 0._wp; values_ds = 0._wp
++      if (.not. found) return
++      gama = g_gama
++      do iteration = 1, 100
++        half_exp = exp(0.5_wp*gama)
++        step = (gama*half_exp-g_gama)/(half_exp*(1._wp+0.5_wp*gama))
++        gama = gama-step
++        if (abs(step) <= 2._wp*epsilon(1._wp)*abs(gama)) exit
++      end do
++      half_exp = exp(0.5_wp*gama)
++      values(2) = gama
++      values_ds(2) = dg_gama/(half_exp*(1._wp+0.5_wp*gama))
++      values(1) = -g_rho/half_exp
++      values_ds(1) = -(dg_rho-0.5_wp*g_rho*values_ds(2))/half_exp
++      if (state_spherical) then
++        values(3) = 0.5_wp*(values(2)-values(1))
++        values_ds(3) = 0.5_wp*(values_ds(2)-values_ds(1))
++      else
++        values(4) = g_omega*exp(values(1))/(half_exp*state_r_e)
++        values_ds(4) = (dg_omega+g_omega*(values_ds(1)-0.5_wp*values_ds(2)))*exp(values(1))/(half_exp*state_r_e)
++        values(3) = gama_axis(1)-0.5_wp*(values(2)+values(1))+psi
++        values_ds(3) = gama_axis(2)-0.5_wp*(values_ds(2)+values_ds(1))+dpsi
++      end if
++      end associate
++    end subroutine point_fields
++  end subroutine green_evaluate
++end module green_evaluation_mod
+diff --git a/src/theory/readme.md b/src/theory/readme.md
+index 476db57..88797d6 100644
+--- a/src/theory/readme.md
++++ b/src/theory/readme.md
+@@ -34,5 +34,7 @@ rotation_solver
+ | `spin_updates.f90` | `spin_updates` | Equatorial radius balance, angular velocity solve, EOS+velocity field update |
+ | `spin_workspace.f90` | `spin_workspace` | Shared workspace arrays (derivative caches, source/coefficient/target arrays, geometry factors, quadrature weights), allocation and deallocation |
+ | `spin_integration.f90` | `spin_integration` | Spectral decomposition pipeline: `precompute` (derivatives, Bessels, exp-tables) → `build_source_terms` (Einstein sources) → `project_integrate` (tiled DGEMM angular projection fused with Green's function radial integration via `green_rho`/`green_multipole`/`green_bessel`) → `reconstruct` (sum coefficients back to 2-D grid). Also: `update_alpha_potential` (conformal factor `alpha` from the 2-D Poisson modes of `psi = alpha + (gama + rho)/2` and elementary flatness on the axis; call after `get_all_targets`), `output_helper` (file I/O). Helper predicates: `is_massive_scalar()`, `is_spherical()`. Workspace accessed directly via `use spin_workspace` (no argument passing). |
++| `cell_green_mod.f90` | `cell_green_mod` | Cell Green rule (`green_rule = GREEN_CELL`) bodies and grid tables: kernel moments of the cell cubics (`cell_kernel_moments`, whole cells or a part), node prefix/suffix sums (`cell_green_column`), the first integral's pieces and roots per ray (`ray_root_pass`, `ray_interval_pieces`), matter moments (`matter_piece_moments`), mass-integral rays (`cell_ray_integrals`). Used by `spin_integration`, `analysis_mod`, `green_evaluation` |
++| `green_evaluation_mod.f90` | `green_evaluation_mod` | Kept Green representation of the last cell-rule targets and its evaluation at any (s, mu): `green_evaluate` (rho, gama, alpha, omega and d/ds), `green_radial_modes`. Saved by `cell_green_targets`, reset per solve by `rotation_solver`; the polar-surface correction of `update_equatorial_radius` calls it |
+ | `spin_relaxation.f90` | `spin_relaxation` | Fixed-point relaxation iteration: tier selection (Picard/Chebyshev SOR/Anderson), Aitken delta-squared acceleration, limit-cycle detection, divergence guard, scalar field floor |
+ | `rotation_solver.f90` | `rotation_uniform` | Outer driver: allocates workspace, iterates (update r_e → solve Omega → update EOS → get targets → relax → update alpha) until convergence, finalises bulk properties and output |
+diff --git a/src/theory/rotation_solver_mod.f90 b/src/theory/rotation_solver_mod.f90
+index 8a97b7e..603dd4a 100644
+--- a/src/theory/rotation_solver_mod.f90
++++ b/src/theory/rotation_solver_mod.f90
+@@ -9,7 +9,8 @@ module rotation_solver_mod
+                       r_e, r_ratio, h_center, SDIV, MDIV, &
+                       B_coup, mphi_r, F_j, &
+                       sphi_c, sphi_m, Omega_c, Omega_e, &
+-                      Fmax_h, n_of_relaxation_steps, timing, solver_type,shooting,SHOOT_2D,FIX2,neutral_equilibrium_tol
++                      Fmax_h, n_of_relaxation_steps, timing, solver_type,shooting,SHOOT_2D,FIX2,neutral_equilibrium_tol, &
++                      green_rule, GREEN_CELL
+   use spin_workspace_mod, only: dif, &
+     target_rho, target_gama, target_ww, target_sphi, &
+     metric_method, scalar_method, &
+@@ -21,6 +22,7 @@ module rotation_solver_mod
+     allocate_workspace, deallocate_workspace
+   use spin_integration_mod, only: get_all_targets, update_alpha_potential, output_helper
+   use spin_relaxation_mod, only: relaxation
++  use green_evaluation_mod, only: green_state_reset
+   use spin_updates_mod, only: reset_uryu_peak_cache, &
+     update_equatorial_radius, update_angular_velocity, update_eos_and_velocity
+   implicit none
+@@ -57,6 +59,8 @@ subroutine rotation_solver
+ 
+   call allocate_workspace
+   if (trim(solver_type) == "uryu") call reset_uryu_peak_cache()
++  ! A solve starts without a Green representation: its first radius update reads the nodes.
++  if (green_rule == GREEN_CELL) call green_state_reset()
+   !write(*,*) h_center, r_ratio
+   ! ---------------------------------------------------------------
+   ! Main iteration loop
+diff --git a/src/theory/spin_integration_mod.f90 b/src/theory/spin_integration_mod.f90
+index b33ae94..cec13b5 100644
+--- a/src/theory/spin_integration_mod.f90
++++ b/src/theory/spin_integration_mod.f90
+@@ -8,18 +8,21 @@ module spin_integration_mod
+                       r_ratio, r_e, enthalpy_min, s_e, SMAX, &
+                       Omega_c, Omega_e, sphi_m, &
+                       B_coup, mphi_r, mass, mass_0, ang_mom, &
+-                      A_diff, lambda1, lambda2, solver_type, output, timing, eos_file
++                      A_diff, lambda1, lambda2, solver_type, output, timing, eos_file, &
++                      h_center, active_theory, THEORY_GR, green_rule, GREEN_CELL, log_h
+   use cheb_mod, only: cheb_fit_stats, cheb_std_base, cheb_get_deriv_point
+   use eos_mod, only: n0_at_e
+   use exporter_mod, only: initial_data_for_sacra_aei
+   use export_paths_mod, only: SACRA_EXPORT_DIR
+-  use toolkit_mod, only: bessel_even_tables
++  use toolkit_mod, only: bessel_even_tables, prepare_eos_product_rule, EOS_PRODUCT_PRESSURE, EOS_PRODUCT_NODES
++  use cell_green_mod
++  use green_evaluation_mod, only: green_state_save
+   use spin_derivatives_mod, only: deriv_s_sub, deriv_m_sub
+   use spin_workspace_mod
+   use lapack_interfaces_mod, only: dgemm, dpbsv
+   implicit none
+   private
+-  public :: get_all_targets, update_alpha_potential, virial_grv2, output_helper, write_restart_file
++  public :: get_all_targets, update_alpha_potential, virial_grv2, output_helper, write_restart_file, check_cell_sources
+ 
+ contains
+ 
+@@ -220,8 +223,8 @@ contains
+     end do
+   end subroutine build_source_terms
+ 
+-  subroutine project_integrate(root_mphi_re)
+-    real(wp), intent(in) :: root_mphi_re
++  subroutine project_integrate(r_e_new, root_mphi_re)
++    real(wp), intent(in) :: r_e_new, root_mphi_re
+     integer, parameter :: TILE = 8
+     integer :: ncols, c1, c2, ic, n
+     real(wp) :: f2n(SDIV), lp(SDIV), rs(SDIV), mscale(SDIV), unit_ratio(SDIV)
+@@ -232,18 +235,20 @@ contains
+     D2_metric_omega(:,1) = 0.0_wp
+     if (is_massive_scalar()) mscale = radial_quad_weights * wfac_cache * root_mphi_re
+ 
+-    f2n = 1.0_wp
+-    do c1 = 1, LMAX+1, ncols
+-      c2 = min(LMAX+1, c1 + ncols - 1)
+-      call dgemm('N', 'N', SDIV, c2-c1+1, MDIV, 1.0_wp, S_metric_rho, SDIV, &
+-                 weighted_even_basis(:,c1:c2), MDIV, 0.0_wp, proj_work(:,1:c2-c1+1), SDIV)
+-      do ic = 1, c2 - c1 + 1
+-        n = c1 + ic - 2
+-        call green_rho(n, f2n, proj_work(:,ic), radial_quad_weights, rad_left_rho, rad_ratio_s, &
+-                       D2_metric_rho(:,c1+ic-1), lp, rs)
+-        f2n(2:) = f2n(2:) * rad_ratio_g(2:)
++    if (green_rule /= GREEN_CELL) then
++      f2n = 1.0_wp
++      do c1 = 1, LMAX+1, ncols
++        c2 = min(LMAX+1, c1 + ncols - 1)
++        call dgemm('N', 'N', SDIV, c2-c1+1, MDIV, 1.0_wp, S_metric_rho, SDIV, &
++                   weighted_even_basis(:,c1:c2), MDIV, 0.0_wp, proj_work(:,1:c2-c1+1), SDIV)
++        do ic = 1, c2 - c1 + 1
++          n = c1 + ic - 2
++          call green_rho(n, f2n, proj_work(:,ic), radial_quad_weights, rad_left_rho, rad_ratio_s, &
++                         D2_metric_rho(:,c1+ic-1), lp, rs)
++          f2n(2:) = f2n(2:) * rad_ratio_g(2:)
++        end do
+       end do
+-    end do
++    end if
+ 
+     if (is_massive_scalar()) then
+       do c1 = 1, LMAX+1, ncols
+@@ -269,7 +274,7 @@ contains
+       end do
+     end if
+ 
+-    if (LMAX > 0) then
++    if (LMAX > 0 .and. green_rule /= GREEN_CELL) then
+       f2n(1) = 1.0_wp
+       f2n(2:) = rad_ratio_g(2:)
+       do c1 = 1, LMAX, ncols
+@@ -314,6 +319,8 @@ contains
+       end if
+     end if
+ 
++    if (green_rule == GREEN_CELL) call cell_green_targets(r_e_new)
++
+   contains
+ 
+     subroutine green_rho(n_phys, f2n, src, wgt, lp_coeff, lp_ratio, out, lp, rs)
+@@ -423,6 +430,260 @@ contains
+ 
+   end subroutine project_integrate
+ 
 +  ! Green targets with one cubic per radial cell for every source on each ray, used by both kernels and all evaluation
 +  ! nodes. Inside the star (cells left of the first outward root of the unclamped first integral) and in the centre
 +  ! cell the source over r**2 is integrated against r dr; in the cells outside it the source itself against dr/r. The
 +  ! matter terms are prefactor x (e+p) and prefactor x p with the EOS at the cubic of the first integral
-+  ! (eos_cell_products). Per ray the cell moments, then the angular projection, then the cumulative sums.
-+  subroutine cell_green_targets()
++  ! (eos_cell_products). Per ray the cell moments, then the angular projection, then the cumulative sums. The sources,
++  ! pieces, node sums and weights are kept as the representation of green_evaluation_mod (r_e_new of the sources).
++  subroutine cell_green_targets(r_e_new)
++    real(wp), intent(in) :: r_e_new
 +    integer, parameter :: np = EOS_PRODUCT_NODES, routes = 4
 +    real(wp), allocatable :: reduced(:,:,:), bounded(:,:,:), prefactor(:,:,:)
 +    real(wp), allocatable :: acc_in(:,:,:), acc_out(:,:,:), m_in(:,:,:), m_out(:,:,:)
 +    real(wp), allocatable :: raw_all(:,:), projected(:)
-+    real(wp) :: raw_h(SDIV), column(SDIV), smooth(4,2*routes), x(np,2)
-+    real(wp) :: width, t, wep, wp_, radius, kernel, ratio_in, ratio_out
-+    real(wp) :: pref(2*routes), source, power_in(0:2*LMAX+1), power_out(0:2*LMAX), weight
++    real(wp), allocatable :: prefix_all(:,:,:), suffix_all(:,:,:), weight_all(:,:,:)
++    type(ray_roots), allocatable :: roots(:)
++    real(wp) :: raw_h(SDIV), column(SDIV), smooth(4,2*routes), weight
 +    real(wp), allocatable :: out_width(:), out_x(:,:,:), out_w(:,:,:,:)
 +    integer, allocatable :: out_cell(:)
 +    integer :: n_out
@@ -715,6 +1558,8 @@ index b33ae94..9c49306 100644
 +    ! The unclamped first integral on every ray; the fluid runs from the centre to its first outward root.
 +    allocate(raw_all(SDIV,MDIV), projected(SDIV))
 +    allocate(out_cell(3*SDIV), out_width(3*SDIV), out_x(np,2,3*SDIV), out_w(np,2,2,3*SDIV))
++    allocate(roots(MDIV), prefix_all(SDIV,0:LMAX,routes), suffix_all(SDIV,0:LMAX,routes), weight_all(MDIV,0:LMAX,routes))
++    prefix_all = 0._wp; suffix_all = 0._wp; weight_all = 0._wp
 +    do ray = 1, MDIV
 +      call ray_first_integral(ray, .true., raw_h, last)
 +      raw_all(:,ray) = raw_h
@@ -775,22 +1620,22 @@ index b33ae94..9c49306 100644
 +      end do
 +
 +      ! Matter of every wet piece of the ray into the cell moments.
-+      call ray_matter_pieces(raw_h, last, cell_matter_rule, ray, n_out, out_cell, out_width, out_x, out_w)
++      call ray_matter_pieces(raw_h, last, cell_matter_rule, ray, n_out, out_cell, out_width, out_x, out_w, roots(ray))
 +      cell = 0
 +      do k = 1, n_out
 +        if (out_cell(k) /= cell) then
 +          cell = out_cell(k)
 +          i = cell_first(cell)
-+          width = s_gp(cell+1)-s_gp(cell)
 +          smooth = matmul(cell_cardinal(:,:,cell), prefactor(i:i+3,ray,:))
 +        end if
-+        x = out_x(:,:,k)
-+        call add_matter_products(out_width(k), out_w(:,:,:,k))
++        call matter_piece_moments(cell, out_width(k), out_x(:,:,k), out_w(:,:,:,k), smooth, n_lo, n_hi, &
++          m_in(cell,:,:), m_out(cell,:,:))
 +      end do
 +
 +      do route = 1, routes
 +        do n = n_lo(route), n_hi(route)
 +          weight = cell_angular_weight(route, n, ray)
++          weight_all(ray,n,route) = weight
 +          acc_in(:,n,route) = acc_in(:,n,route)+weight*m_in(:,n,route)
 +          acc_out(:,n,route) = acc_out(:,n,route)+weight*m_out(:,n,route)
 +        end do
@@ -800,7 +1645,8 @@ index b33ae94..9c49306 100644
 +    do route = 1, routes
 +      do n = n_lo(route), n_hi(route)
 +        call cell_route_powers(route, n, p, q)
-+        call cell_green_column(p, q, acc_in(:,n,route), acc_out(:,n,route), column)
++        call cell_green_column(p, q, acc_in(:,n,route), acc_out(:,n,route), column, prefix_all(:,n,route), &
++          suffix_all(:,n,route))
 +        select case (route)
 +        case (1)
 +          D2_metric_rho(:,n+1) = column
@@ -814,344 +1660,9 @@ index b33ae94..9c49306 100644
 +        end select
 +      end do
 +    end do
-+
-+  contains
-+
-+    ! The condensed matter products of one piece of the current cell into the cell moments; piece_width scales the
-+    ! endpoint-summed weights of eos_cell_products (units of the piece).
-+    subroutine add_matter_products(piece_width, piece_weights)
-+      real(wp), intent(in) :: piece_width, piece_weights(:,:,:)
-+      integer :: part_, node_, route_, n_, k_, p_, q_
-+      logical :: whole_cell
-+
-+      do part_ = 1, 2
-+        ! A part on the condensation nodes of the whole cell reads the grid tables of the same expressions.
-+        whole_cell = part_ == 1 .and. all(x(:,1) == node_x(:,cell))
-+        do node_ = 1, np
-+          wep = piece_weights(node_,1,part_)
-+          wp_ = piece_weights(node_,2,part_)
-+          if (wep == 0._wp .and. wp_ == 0._wp) cycle
-+          if (whole_cell) then
-+            pref = matmul(node_monomials(:,node_,cell), smooth)
-+            kernel = piece_width*node_radius(node_,cell)/node_den(node_,cell)
-+            power_in = node_in(:,node_,cell)
-+            power_out = node_out(:,node_,cell)
-+          else
-+            t = (x(node_,part_)-s_gp(cell))/width
-+            pref = matmul([1._wp,t,t*t,t*t*t], smooth)
-+            radius = x(node_,part_)/(1._wp-x(node_,part_))
-+            kernel = piece_width*radius/(1._wp-x(node_,part_))**2
-+            ratio_in = radius/(s_gp(cell+1)/(1._wp-s_gp(cell+1)))
-+            ratio_out = (s_gp(cell)/(1._wp-s_gp(cell)))/radius
-+            power_in(0) = 1._wp
-+            do k_ = 1, ubound(power_in,1)
-+              power_in(k_) = power_in(k_-1)*ratio_in
-+            end do
-+            power_out(0) = 1._wp
-+            do k_ = 1, ubound(power_out,1)
-+              power_out(k_) = power_out(k_-1)*ratio_out
-+            end do
-+          end if
-+          do route_ = 1, routes
-+            source = pref(2*route_-1)*wep+pref(2*route_)*wp_
-+            do n_ = n_lo(route_), n_hi(route_)
-+              call cell_route_powers(route_, n_, p_, q_)
-+              m_in(cell,n_,route_) = m_in(cell,n_,route_)+kernel*power_in(p_)*source
-+              m_out(cell,n_,route_) = m_out(cell,n_,route_)+kernel*power_out(q_)*source
-+            end do
-+          end do
-+        end do
-+      end do
-+    end subroutine add_matter_products
-+
++    call green_state_save(r_e_new, is_spherical(), n_lo, n_hi, reduced, bounded, prefactor, last_ray, roots, &
++      prefix_all, suffix_all, weight_all)
 +  end subroutine cell_green_targets
-+
-+  ! The unclamped first integral on ray (above the floor; uniform rotation, centre-anchored as the radius equation
-+  ! makes it) and the last node of the fluid run from the centre. checked: it must equal the stored enthalpy where
-+  ! that is not clamped (the state of an update of update_eos_and_velocity).
-+  subroutine ray_first_integral(ray, checked, raw_h, last)
-+    integer, intent(in) :: ray
-+    logical, intent(in) :: checked
-+    real(wp), intent(out) :: raw_h(:)
-+    integer, intent(out) :: last
-+    integer :: k
-+
-+    raw_h =(h_center-enthalpy_min)+0.5_wp*((gama(1,ray)+rho(1,ray))-(gama(:,ray)+rho(:,ray))) &
-+      -0.5_wp*log(max(1.e-30_wp,1._wp-velocity_sq(:,ray)))
-+    if (checked) then
-+      if (maxval(abs(max(raw_h,0._wp)-(enthalpy(:,ray)-enthalpy_min)), mask=s_gp <= s_e) > 64._wp*epsilon(1._wp)) &
-+        error stop 'cell Green rule: first integral disagrees with the enthalpy'
-+    end if
-+    last = 0
-+    do k = 1, SDIV
-+      if (.not. (raw_h(k) > 0._wp)) exit
-+      last = k
-+    end do
-+    if (last < 2 .or. last >= SDIV) then
-+      write(*,*) 'cell Green rule: no surface on ray', ray, last
-+      error stop 'cell Green rule: no surface on ray'
-+    end if
-+  end subroutine ray_first_integral
-+
-+  ! Matter ray integrals of mass_radius on the cell rule: results(j,col) = int r**weight_power(col) dr/ds
-+  ! (A (e+p) + B p + N rho_0) ds over the fluid of ray j, with the prefactors (A, B, N) = prefactor(s,j,col,1:3)
-+  ! cubic per cell and the EOS at the cubic of the first integral of the solved fields (ray_matter_pieces with the
-+  ! rest-mass kind). The stored enthalpy lags these fields by the last update, so it is not compared.
-+  subroutine cell_ray_integrals(prefactor, weight_power, results)
-+    use toolkit_mod, only: EOS_PRODUCT_MASS
-+    real(wp), intent(in) :: prefactor(:,:,:,:)
-+    integer, intent(in) :: weight_power(:)
-+    real(wp), intent(out) :: results(:,:)
-+    integer, parameter :: np = EOS_PRODUCT_NODES
-+    real(wp) :: raw_h(SDIV), smooth(4,3*size(weight_power)), pref(3*size(weight_power)), width, t, radius, measure
-+    real(wp), allocatable :: out_width(:), out_x(:,:,:), out_w(:,:,:,:)
-+    integer, allocatable :: out_cell(:)
-+    integer :: n_col, ray, last, n_out, k, cell, i, part, node, col, status
-+
-+    if (active_theory /= THEORY_GR .or. B_coup /= 0._wp .or. mphi_r /= 0._wp) &
-+      error stop 'cell Green rule: GR without scalar field only'
-+    n_col = size(weight_power)
-+    if (any(shape(prefactor) /= [SDIV,MDIV,n_col,3]) .or. any(shape(results) /= [MDIV,n_col])) &
-+      error stop 'cell_ray_integrals: shape mismatch'
-+    call prepare_cell_rule()
-+    if (any(cell_mass_table /= [real(size(log_h),wp), log_h(1), log_h(size(log_h))])) then
-+      call prepare_eos_product_rule(EOS_PRODUCT_MASS, cell_mass_rule, status, structural=.true., &
-+        gauss_points=EOS_PRODUCT_NODES)
-+      if (status /= 0) error stop 'cell Green rule: EOS without a usable tail'
-+      cell_mass_table = [real(size(log_h),wp), log_h(1), log_h(size(log_h))]
-+    end if
-+    allocate(out_cell(3*SDIV), out_width(3*SDIV), out_x(np,2,3*SDIV), out_w(np,3,2,3*SDIV))
-+    results = 0._wp
-+    do ray = 1, MDIV
-+      call ray_first_integral(ray, .false., raw_h, last)
-+      call ray_matter_pieces(raw_h, last, cell_mass_rule, ray, n_out, out_cell, out_width, out_x, out_w)
-+      cell = 0
-+      do k = 1, n_out
-+        if (out_cell(k) /= cell) then
-+          cell = out_cell(k)
-+          i = cell_first(cell)
-+          width = s_gp(cell+1)-s_gp(cell)
-+          smooth = matmul(cell_cardinal(:,:,cell), reshape(prefactor(i:i+3,ray,:,:), [4,3*n_col]))
-+        end if
-+        do part = 1, 2
-+          do node = 1, np
-+            if (all(out_w(node,:,part,k) == 0._wp)) cycle
-+            t = (out_x(node,part,k)-s_gp(cell))/width
-+            pref = matmul([1._wp,t,t*t,t*t*t], smooth)
-+            radius = out_x(node,part,k)/(1._wp-out_x(node,part,k))
-+            do col = 1, n_col
-+              measure = out_width(k)*radius**weight_power(col)/(1._wp-out_x(node,part,k))**2
-+              results(ray,col) = results(ray,col)+measure* &
-+                (pref(col)*out_w(node,1,part,k)+pref(n_col+col)*out_w(node,2,part,k)+pref(2*n_col+col)*out_w(node,3,part,k))
-+            end do
-+          end do
-+        end do
-+      end do
-+    end do
-+  end subroutine cell_ray_integrals
-+
-+  ! The matter of one ray on the cell rule. Every cell 1..last of the unclamped first integral raw_h (its cell cubic)
-+  ! splits into monotone pieces at the sign changes of the cubic's derivative; each piece holds at most one root. On
-+  ! the wet part of every piece the shared EOS cell products run with the first integral decreasing along the body's
-+  ! coordinate (a rising piece is reflected, x -> a+b-x). The tail weight is measured from the piece's own root, else
-+  ! from the nearest root in the direction of decreasing enthalpy; inward of the first run that is the mirror of the
-+  ! first root through the centre. Per wet piece k: its cell, width, nodes x(:,part,k) and endpoint-summed weights
-+  ! w(:,kind,part,k) in units of the piece. ray is for messages only.
-+  subroutine ray_matter_pieces(raw_h, last, rule, ray, n_out, out_cell, out_width, out_x, out_w)
-+    real(wp), intent(in) :: raw_h(:)
-+    integer, intent(in) :: last, ray
-+    type(eos_product_rule), intent(in) :: rule
-+    integer, intent(out) :: n_out, out_cell(:)
-+    real(wp), intent(out) :: out_width(:), out_x(:,:,:), out_w(:,:,:,:)
-+    integer, parameter :: np = EOS_PRODUCT_NODES
-+    real(wp) :: cell_coeff(4,SDIV-1), piece_z(0:3,SDIV-1), piece_h(0:3,SDIV-1), root_s(3*SDIV), root_slope(3*SDIV)
-+    real(wp) :: coeff(4), turning(2), za, zb, piece_a, piece_b, right, width, surface, slope, left_h, right_h, scaled, t
-+    real(wp) :: x(np,2), w(np,2,size(out_w,2),2), log_h_nodes(np,2)
-+    integer :: n_pieces(SDIV-1), piece_root(3,SDIV-1), n_roots, piece, cell, i, k, node, kind
-+    logical :: found, reflect
-+
-+    n_roots = 0
-+    do cell = 1, last
-+      i = cell_first(cell)
-+      width = s_gp(cell+1)-s_gp(cell)
-+      coeff = matmul(cell_cardinal(:,:,cell), raw_h(i:i+3))
-+      cell_coeff(:,cell) = coeff
-+      call cubic_turning_points(coeff, turning, k)
-+      n_pieces(cell) = k+1
-+      piece_z(0,cell) = 0._wp
-+      piece_z(1:k,cell) = turning(1:k)
-+      piece_z(k+1,cell) = 1._wp
-+      piece_h(0,cell) = raw_h(cell)
-+      do node = 1, k
-+        piece_h(node,cell) = dot_product([1._wp,turning(node),turning(node)**2,turning(node)**3], coeff)
-+      end do
-+      piece_h(k+1,cell) = raw_h(cell+1)
-+      piece_root(:,cell) = 0
-+      do piece = 1, n_pieces(cell)
-+        za = piece_z(piece-1,cell); zb = piece_z(piece,cell)
-+        left_h = piece_h(piece-1,cell); right_h = piece_h(piece,cell)
-+        if ((left_h > 0._wp) .eqv. (right_h > 0._wp)) cycle
-+        if (right_h == 0._wp) then
-+          t = zb
-+        else if (left_h == 0._wp) then
-+          t = za
-+        else
-+          call brent_core(sqrt(2._wp), sqrt(2._wp), sqrt(2._wp), 0._wp, scaled, root_residual, &
-+            relative_tol=8._wp*epsilon(1._wp), found=found)
-+          if (.not. found) then
-+            write(*,*) 'cell Green rule: root lost its bracket; call, ray, cell, piece', cell_green_calls, ray, cell, piece
-+            error stop 'cell Green rule: root lost its bracket'
-+          end if
-+          t = za+(zb-za)*max(0._wp,min(1._wp,scaled-1._wp))
-+        end if
-+        n_roots = n_roots+1
-+        root_s(n_roots) = s_gp(cell)+width*t
-+        root_slope(n_roots) = abs(coeff(2)+t*(2._wp*coeff(3)+3._wp*t*coeff(4)))/width
-+        piece_root(piece,cell) = n_roots
-+      end do
-+    end do
-+
-+    n_out = 0
-+    do cell = 1, last
-+      width = s_gp(cell+1)-s_gp(cell)
-+      coeff = cell_coeff(:,cell)
-+      do piece = 1, n_pieces(cell)
-+        za = piece_z(piece-1,cell); zb = piece_z(piece,cell)
-+        piece_a = s_gp(cell)+width*za
-+        if (piece == 1) piece_a = s_gp(cell)
-+        piece_b = s_gp(cell)+width*zb
-+        if (piece == n_pieces(cell)) piece_b = s_gp(cell+1)
-+        reflect = piece_h(piece-1,cell) < piece_h(piece,cell)
-+        if (reflect) then
-+          left_h = piece_h(piece,cell); right_h = piece_h(piece-1,cell)
-+        else
-+          left_h = piece_h(piece-1,cell); right_h = piece_h(piece,cell)
-+        end if
-+        if (.not. (left_h > 0._wp)) cycle
-+        k = piece_root(piece,cell)
-+        if (k /= 0) then
-+          surface = root_s(k)
-+          slope = root_slope(k)
-+          if (reflect) surface = piece_a+piece_b-surface
-+          right = surface
-+          right_h = 0._wp
-+        else
-+          right = piece_b
-+          if (reflect) then
-+            k = 0
-+            do node = 1, n_roots
-+              if (root_s(node) <= piece_a) k = node
-+            end do
-+            if (k /= 0) then
-+              surface = piece_a+piece_b-root_s(k)
-+              slope = root_slope(k)
-+            else
-+              surface = piece_a+piece_b+root_s(1)
-+              slope = root_slope(1)
-+            end if
-+          else
-+            do node = 1, n_roots
-+              k = node
-+              if (root_s(node) >= piece_b) exit
-+            end do
-+            if (root_s(k) < piece_b) error stop 'cell Green rule: wet run without an outer root'
-+            surface = root_s(k)
-+            slope = root_slope(k)
-+          end if
-+        end if
-+        call eos_cell_products(rule, piece_a, piece_b, right, surface, slope, &
-+          left_h, right_h, piece_model, piece_local_model, x, w, log_h_nodes, found)
-+        if (.not. found) then
-+          write(*,*) 'cell Green rule: EOS knot crossing lost its bracket; call, ray, cell, piece', &
-+            cell_green_calls, ray, cell, piece
-+          error stop 'cell Green rule: EOS knot crossing lost its bracket'
-+        end if
-+        if (reflect) x = piece_a+piece_b-x
-+        n_out = n_out+1
-+        out_cell(n_out) = cell
-+        out_width(n_out) = piece_b-piece_a
-+        out_x(:,:,n_out) = x
-+        do kind = 1, size(out_w,2)
-+          out_w(:,kind,:,n_out) = w(:,1,kind,:)+w(:,2,kind,:)
-+        end do
-+      end do
-+    end do
-+
-+  contains
-+
-+    ! The first integral of the current piece over (left_h - right_h) at its shifted coordinate t in [1, 2].
-+    subroutine root_residual(t_local, residual)
-+      real(wp), intent(in) :: t_local
-+      real(wp), intent(out) :: residual
-+      real(wp) :: z
-+
-+      z = za+(t_local-1._wp)*(zb-za)
-+      residual = dot_product([1._wp,z,z*z,z*z*z], coeff)/(left_h-right_h)
-+    end subroutine root_residual
-+
-+    ! The cell cubic seen by eos_cell_products on the current piece: at x (reflected x -> a+b-x on a rising piece)
-+    ! and at the piece's shifted coordinate t in [1, 2], running from the body's left end.
-+    real(wp) function piece_model(x_piece)
-+      real(wp), intent(in) :: x_piece
-+      real(wp) :: z
-+
-+      if (reflect) then
-+        z = ((piece_a+piece_b-x_piece)-s_gp(cell))/width
-+      else
-+        z = (x_piece-s_gp(cell))/width
-+      end if
-+      piece_model = dot_product([1._wp,z,z*z,z*z*z], coeff)
-+    end function piece_model
-+
-+    real(wp) function piece_local_model(t_local)
-+      real(wp), intent(in) :: t_local
-+      real(wp) :: z
-+
-+      if (reflect) then
-+        z = zb-(t_local-1._wp)*(zb-za)
-+      else
-+        z = za+(t_local-1._wp)*(zb-za)
-+      end if
-+      piece_local_model = dot_product([1._wp,z,z*z,z*z*z], coeff)
-+    end function piece_local_model
-+  end subroutine ray_matter_pieces
-+
-+
-+  ! Sign changes of the derivative of the cubic sum_k coeff(k+1) z**k strictly inside (0,1), ascending (stable
-+  ! quadratic roots); a double root of the derivative is no sign change.
-+  pure subroutine cubic_turning_points(coeff, z, n)
-+    real(wp), intent(in) :: coeff(4)
-+    real(wp), intent(out) :: z(2)
-+    integer, intent(out) :: n
-+    real(wp) :: a, b, c, disc, q, roots(2)
-+    integer :: k, m
-+
-+    a = 3._wp*coeff(4)
-+    b = 2._wp*coeff(3)
-+    c = coeff(2)
-+    m = 0
-+    if (a == 0._wp) then
-+      if (b /= 0._wp) then
-+        m = 1
-+        roots(1) = -c/b
-+      end if
-+    else
-+      disc = b*b-4._wp*a*c
-+      if (disc > 0._wp) then
-+        q = -0.5_wp*(b+sign(sqrt(disc),b))
-+        m = 2
-+        roots = [min(q/a,c/q), max(q/a,c/q)]
-+      end if
-+    end if
-+    n = 0
-+    z = 0._wp
-+    do k = 1, m
-+      if (roots(k) > 0._wp .and. roots(k) < 1._wp) then
-+        n = n+1
-+        z(n) = roots(k)
-+      end if
-+    end do
-+  end subroutine cubic_turning_points
 +
 +  real(wp) function cell_angular_weight(route, n, ray) result(weight)
 +    integer, intent(in) :: route, n, ray
@@ -1260,6 +1771,149 @@ index b33ae94..9c49306 100644
    subroutine reconstruct()
      call dgemm('N','T', SDIV, MDIV, LMAX+1, 1.0_wp, D2_metric_rho, SDIV, P_2n, MDIV, &
                 0.0_wp, target_rho, SDIV)
+@@ -483,7 +744,7 @@ contains
+     call build_source_terms(r_e_new)
+     if (timing) then; call cpu_time(t1); dt(2) = t1 - t0; call cpu_time(t0); end if
+ 
+-    call project_integrate(root_mphi_re)
++    call project_integrate(r_e_new, root_mphi_re)
+     if (timing) then; call cpu_time(t1); dt(3) = t1 - t0; call cpu_time(t0); end if
+ 
+     call reconstruct()
+diff --git a/src/theory/spin_updates_mod.f90 b/src/theory/spin_updates_mod.f90
+index bd78db2..3296b98 100644
+--- a/src/theory/spin_updates_mod.f90
++++ b/src/theory/spin_updates_mod.f90
+@@ -25,14 +25,19 @@ contains
+                                       gama_equator_h, rho_equator_h, ww_equator_h, sphi_equator_h, &
+                                       sphi_center_h, gama_center_h, rho_center_h)
+     use para_mod, only : wp, SDIV, MDIV, s_gp, s_e, s_pwr, r_ratio, &
+-                         sphi, gama, rho, ww, has_scalar, B_coup, h_center, enthalpy_min
+-    use toolkit_mod, only : interp
++                         sphi, gama, rho, ww, has_scalar, B_coup, h_center, enthalpy_min, &
++                         green_rule, GREEN_CELL
++    use toolkit_mod, only : interp, n_order
++    use green_evaluation_mod, only : green_state_ready, green_evaluate
+     real(wp), intent(in)    :: r_e_old
+     real(wp), intent(out)   :: r_e_new, dif
+     real(wp), intent(out)   :: sphi_pole_h, gama_pole_h, rho_pole_h
+     real(wp), intent(out)   :: gama_equator_h, rho_equator_h, ww_equator_h, sphi_equator_h
+     real(wp), intent(out)   :: sphi_center_h, gama_center_h, rho_center_h
+     real(wp) :: r_e_new_sq, grgr
++    real(wp), allocatable :: axis_s(:), axis_mu(:), axis_fields(:,:)
++    real(wp) :: axis_gama(SDIV), axis_rho(SDIV), nodal_gama, nodal_rho
++    integer :: status, near, lo, hi
+     real(wp), save :: s_p_cached = -1.0_wp
+     real(wp), save :: r_ratio_prev = -1.0_wp
+ 
+@@ -44,6 +49,32 @@ contains
+     call interp(s_gp, sphi(:,MDIV), SDIV, s_p_cached, sphi_pole_h   )
+     call interp(s_gp, gama(:,MDIV), SDIV, s_p_cached, gama_pole_h   )
+     call interp(s_gp, rho(:,MDIV),  SDIV, s_p_cached, rho_pole_h    )
++    ! Cell rule: the polar surface lies off the nodes. The interpolation defect of the previous targets there, their
++    ! Green representation at s_p less its nodal interpolant, corrects the interpolated fields; the relaxation
++    ! increment stays interpolated. The first radius update of a solve has no representation and reads the nodes.
++    if (green_rule == GREEN_CELL) then
++      if (green_state_ready()) then
++        ! interp reads 2 n_order+1 nodes within 2 n_order+1 of the nearest one; the fields stand in elsewhere.
++        near = minloc(abs(s_gp - s_p_cached), 1)
++        lo = max(1, near-2*n_order-1)
++        hi = min(SDIV, near+2*n_order+1)
++        allocate(axis_s(hi-lo+2), axis_mu(hi-lo+2), axis_fields(hi-lo+2,4))
++        axis_s(:hi-lo+1) = s_gp(lo:hi)
++        axis_s(hi-lo+2) = s_p_cached
++        axis_mu = 1.0_wp
++        call green_evaluate(axis_s, axis_mu, axis_fields, status)
++        if (status == 0) then
++          axis_gama = gama(:,MDIV) * r_e_old**2
++          axis_rho  = rho(:,MDIV)  * r_e_old**2
++          axis_gama(lo:hi) = axis_fields(:hi-lo+1,2)
++          axis_rho(lo:hi)  = axis_fields(:hi-lo+1,1)
++          call interp(s_gp, axis_gama, SDIV, s_p_cached, nodal_gama)
++          call interp(s_gp, axis_rho,  SDIV, s_p_cached, nodal_rho)
++          gama_pole_h = gama_pole_h + (axis_fields(hi-lo+2,2) - nodal_gama) / r_e_old**2
++          rho_pole_h  = rho_pole_h  + (axis_fields(hi-lo+2,1) - nodal_rho)  / r_e_old**2
++        end if
++      end if
++    end if
+     call interp(s_gp, gama(:,1),    SDIV, s_e,        gama_equator_h)
+     call interp(s_gp, rho(:,1),     SDIV, s_e,        rho_equator_h )
+     call interp(s_gp, ww(:,1),      SDIV, s_e,        ww_equator_h  )
+diff --git a/src/theory/spin_workspace_mod.f90 b/src/theory/spin_workspace_mod.f90
+index 6f16cfb..0581980 100644
+--- a/src/theory/spin_workspace_mod.f90
++++ b/src/theory/spin_workspace_mod.f90
+@@ -38,7 +38,8 @@ contains
+ 
+   subroutine allocate_workspace
+     real(wp), allocatable :: sgp_term_1d(:)
+-    integer :: n
++    real(wp) :: even_point(0:LMAX)
++    integer :: n, m
+     logical :: rebuild_projection_weights
+     allocate(e_gsm_cache(SDIV,MDIV), e_rsm_cache(SDIV,MDIV), e2alpha_r2_cache(SDIV,MDIV))
+     allocate(Acoup4_cache(SDIV,MDIV))
+@@ -118,20 +119,10 @@ contains
+       weighted_gama_basis = gama_product_weights
+       weighted_psi_mean = psi_product_weights(:,1)
+       weighted_psi_basis = psi_product_weights(:,2:)
+-      ! (4/pi) of the cosine projection times -1/(4n) of the Green kernel; -1 removes the axis value.
+-      do n = 1, LMAX
+-        recon_psi_basis(:,n) = -(cos(real(2*n, wp) * acos(mu)) - 1._wp) / (pi * real(n, wp))
+-      end do
+       weighted_omega_basis = spread(angular_quad_weights * sin_theta, 2, LMAX) * P1_2n_1(:,2:LMAX+1)
+-      recon_gama_basis = 0._wp
+-      recon_gama_basis(:,1) = 1._wp
+-      do n = 2, LMAX
+-        recon_gama_basis(1:MDIV-1,n) = sin_2n_1_theta(1:MDIV-1,n) * sin_theta_inv(1:MDIV-1) / real(2*n-1, wp)
+-        recon_gama_basis(MDIV,n) = 1._wp
+-      end do
+-      do n = 1, LMAX
+-        recon_omega_basis(1:MDIV-1,n) = -P1_2n_1(1:MDIV-1,n+1) * sin_theta_inv(1:MDIV-1) / real(2*n*(2*n-1), wp)
+-        recon_omega_basis(MDIV,n) = 0.5_wp
++      do m = 1, MDIV
++        call reconstruction_basis_at(mu(m), even_point, recon_gama_basis(m,:), recon_omega_basis(m,:), &
++          recon_psi_basis(m,:))
+       end do
+     end if
+   end subroutine allocate_workspace
+@@ -156,6 +147,36 @@ contains
+     deallocate(D2_metric_rho, D2_metric_gama, D2_metric_omega, D2_metric_sphi)
+   end subroutine deallocate_workspace
+ 
++  ! The reconstruction functions of the multipoles at mu: P_2n (n = 0..LMAX), and for n = 1..LMAX the gama basis
++  ! sin((2n-1) theta)/((2n-1) sin theta), the omega basis -P^1_{2n-1}/(2n (2n-1) sin theta) (1 and 1/2 on the axis)
++  ! and the psi basis, (4/pi) of the cosine projection times -1/(4n) of the Green kernel with the axis value removed.
++  subroutine reconstruction_basis_at(mu_point, even, gama_basis, omega_basis, psi_basis)
++    use toolkit_mod, only: legendre, plgndr
++    real(wp), intent(in) :: mu_point
++    real(wp), intent(out) :: even(0:LMAX), gama_basis(:), omega_basis(:), psi_basis(:)
++    real(wp) :: sin_point, theta, sin_inv
++    integer :: n
++
++    sin_point = sqrt(1.0_wp - mu_point**2)
++    theta = asin(sin_point)
++    sin_inv = 0._wp
++    if (sin_point > 1.e-12_wp) sin_inv = 1._wp / sin_point
++    do n = 0, LMAX
++      even(n) = legendre(2*n, mu_point)
++    end do
++    do n = 1, LMAX
++      psi_basis(n) = -(cos(real(2*n, wp) * acos(mu_point)) - 1._wp) / (pi * real(n, wp))
++      if (sin_inv == 0._wp) then
++        gama_basis(n) = 1._wp
++        omega_basis(n) = 0.5_wp
++      else
++        gama_basis(n) = 1._wp
++        if (n > 1) gama_basis(n) = sin(real(2*n - 1, wp) * theta) * sin_inv / real(2*n-1, wp)
++        omega_basis(n) = -plgndr(2*n - 1, 1, mu_point) * sin_inv / real(2*n*(2*n-1), wp)
++      end if
++    end do
++  end subroutine reconstruction_basis_at
++
+   subroutine compute_effective_d01gaf_weights(x, w)
+     real(wp), intent(in) :: x(:)
+     real(wp), intent(out) :: w(:)
 diff --git a/src/tool/spectral_hub_mod.f90 b/src/tool/spectral_hub_mod.f90
 index 3b3f4a2..d5f2b00 100644
 --- a/src/tool/spectral_hub_mod.f90

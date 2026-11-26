@@ -387,3 +387,104 @@ Next step, not run: take the polar values from the rule's own Green integrals ev
 moments with a partial cell. That involves no interpolation. It would replace the three pole `interp` calls in
 `update_equatorial_radius` (caller `rotation_solver_mod.f90:86`) for every axis ratio.
 Evidence: `equilibrium_green_iterated_c3_evidence.tar.zst` (split tool, row scripts, logs, refuted patch).
+
+## Continuation 4 (2026-11-25): the Green representation at any point; the polar surface from it
+
+**Result: CAPABILITY-HOLDS; POLE-CURED with the pre-registered P3 form (P1 refuted).** Commits f0e5611 (move),
+a78da35 (evaluator), f92d996 (centre, node and basis fixes), d4775e9 + b89554b (pole), 2716be9 (readme).
+- The rule's representation is evaluated at any (s, mu). At the nodes it returns the solved fields to ≤ 1.05e-12 and the
+  targets' D_n to 2.4e-16 (bars 1e-11, 1e-13). Off the nodes on the sphere its fields carry the nodal solution's own
+  TOV error and nothing more; nodal `interp` adds error at the surface and outside, and its d/ds is worse by up to
+  1000× (rho at the surface; 1–40× for gama).
+- Axis 0.80, rule |201−401|, M / R_e / J: MPA1_SR 2.3e-8 / 2.9e-8 / 9.4e-8, SLy_SR 2.2e-8 / 2.5e-8 / 7.7e-8. Before:
+  2.3e-7 / 1.8e-7 / 1.3e-6 and 1.4e-7 / 1.2e-7 / 7.9e-7. That is within 1.2× of the pole-on-node control. B2 against
+  native |1601−3201| now passes on both tables, except MPA1_SR M (2.3e-8 against native's 3.5e-9, the unusually
+  small native bar of Continuation 3; the on-node control is 2.0e-8 against 2.3e-8 there).
+
+**Code and use-graph (no cycles).** `cell_green_mod` (bodies and tables moved verbatim from spin_integration_mod) ←
+spin_integration_mod, analysis_mod, green_evaluation_mod. `green_evaluation_mod` uses cell_green_mod, spin_workspace_mod
+(`reconstruction_basis_at` only), toolkit_mod and para_mod. It is called by spin_integration_mod (save),
+rotation_solver_mod (reset) and spin_updates_mod (pole). exporter_mod, perturbation and qnm can call it, since it uses
+none of them.
+- Interface: `green_evaluate(s(:), mu(:), fields(:,4), status, d_ds)` returns rho, gama, alpha and omega as
+  rotation_solver returns them, plus their s-derivatives. Points with equal consecutive s share the radial modes.
+  `green_radial_modes(s, modes, slopes)` gives D_n and dD_n/ds; matter and angular outputs will be additions.
+- Evaluated quantity on cell c: D = (r_c/r)^p P_c + I_part + (r/r_c+1)^q Q_c+1 + O_part. The parts use the same kernel
+  moment body (`cell_kernel_moments`, now taking a sub-interval) and the same matter body (`ray_interval_pieces`,
+  `matter_piece_moments`) as the targets, with the reference radius r(s). On a node this is exactly P + Q. From
+  s_a > 0 the pieces also double in s, because (r(s_a)/r)^q falls on a scale of s_a/q in the centre cell. Without that
+  split, a point at s = 1.2e-4 failed the 128-point tolerance.
+- State: saved by move at every `cell_green_targets` (no copy); grid-checked; reset per solve under the selector.
+
+**Pole (E3).** P1 replaced the three polar `interp` calls with the previous iteration's representation value. It
+diverged at axis 0.60 for MPA1_SR at every SDIV, and on the SLy_SR sphere at 201 (dif 3.9e-9 at iteration 100, then
+a mode growing by 1.07, then 1.55, per 50 iterations). Elsewhere it needed up to 1.49× native's iterations (MPA1_SR
+89/111: 70 against 47). So by pre-registration all rows went to P3.
+- P3 pole = interp(F)(s_p) + [T(s_p) − interp(T)(s_p)], with F the relaxed fields and T the previous targets' Green
+  values on the axis.
+- [C] Why P1 fails: it feeds the radius equation an un-relaxed target, while every other input is a relaxed iterate.
+  The evidence is that P1 changes the iteration count even with the pole on a node (89/111: 70 against 47), where the
+  interpolation defect is zero.
+- Iterations under P3 equal the uncorrected rule's on the four rows compared (MPA1 0.80 201: 48, SLy 0.80 401: 45,
+  MPA1 0.60 401: 76, sphere 401: 15); the largest ratio to native (Continuation 2 counts) is 0.60, 77 against 67.
+- Where nodal interpolation remains, and why:
+  - The first radius update of each solve. No representation exists before the first targets.
+  - The relaxation increment F − T at s_p. Using T alone (P1) diverged.
+  - At convergence F − T is the stop tolerance. The last pole values used differ from the final representation by
+    ≤ 9.3e-13 (gama, rho) and 3.3e-13 (r_e) on four 401 rows.
+
+| EOS ratio | rule \|201−401\| M / R_e / J | \|401−801\| | native \|1601−3201\| | before \|201−401\| |
+|---|---|---|---|---|
+| MPA1 0.80 | 2.3e-8 / 2.9e-8 / 9.4e-8 | 1.6e-9 / 1.9e-9 / 5.7e-9 | 3.5e-9 / 1.1e-6 / 2.7e-7 | 2.3e-7 / 1.8e-7 / 1.3e-6 |
+| SLy 0.80 | 2.2e-8 / 2.5e-8 / 7.7e-8 | 1.6e-9 / 1.6e-9 / 5.4e-9 | 1.8e-7 / 1.1e-6 / 3.5e-7 | 1.4e-7 / 1.2e-7 / 7.9e-7 |
+| MPA1 0.60, 89/111 | unchanged (s_p on a node: correction at rounding, fields 4e-14) | | | |
+
+The 801 rule moved from the uncorrected 401 by 3.8e-8 / 2.7e-8 / 2.2e-7 (MPA1 0.80). With P3, the off-node 401 is
+within 1.7e-9 of 801 in M.
+
+**E1 (sphere against TOV, equator; cell midpoints and 0.3 / 0.7 of a cell either side of the surface).** rho, over the
+class maximum of TOV, as green value / green d/ds against interp value / interp_dual d/ds:
+
+| row | interior | surface | exterior |
+|---|---|---|---|
+| MPA1 401 | 2.8e-8 / 2.3e-8 vs 2.8e-8 / 1.8e-6 | 3.1e-8 / 3.1e-8 vs 7.4e-8 / 2.9e-5 | 3.1e-8 / 3.2e-8 vs 1.5e-7 / 5.1e-6 |
+| SLy 401 | 1.3e-8 / 1.4e-8 vs 1.3e-8 / 1.5e-6 | 1.5e-8 / 1.6e-8 vs 6.6e-8 / 2.4e-5 | 1.5e-8 / 1.6e-8 vs 1.0e-7 / 3.9e-6 |
+| MPA1 101 | 5.8e-7 / 3.5e-6 vs 8.7e-7 / 5.3e-5 | 1.0e-6 / 5.0e-6 vs 1.1e-5 / 9.4e-4 | 1.0e-6 / 1.3e-6 vs 2.6e-6 / 1.5e-4 |
+
+The green value equals the nodal TOV gap (MPA1 401 rho 2.77e-8, TOV_GAP 2.77e-8). gama behaves the same way; all rows
+are in the TSV.
+
+**E2 (201 evaluated at the 401 nodes, against the 401 solution; shared nodes / 401-only nodes).** Green is the same on
+and off the nodes: MPA1 0.80 rho 1.7e-8 / 1.6e-8 and omega 7.1e-8 / 7.1e-8. interp is 1.7e-8 / 1.0e-6 and
+7.1e-8 / 8.9e-6. The sphere and SLy rows look the same. At 0.80 this is read against the 201 rule's own field error to
+801: 9.7e-7 before the pole correction, 1.1e-7 (MPA1 gama) and 9.2e-8 (SLy gama) with it.
+
+**E4 (wrong variant, P and Q only, separate binary):** field gap 1.8–2.0e-2 on and off the nodes; fails as intended.
+
+**Matter at a point (report-only).** The evaluated first integral, and the EOS at it, is a consistent evaluation. It
+is not the matter the rule integrated, which is the EOS at each cell's cubic of the nodal first integral.
+- At the nodes they differ by ≤ 1.7e-13 in h and ≤ 2.7e-12 in (e+p)/max.
+- At the cell midpoints of the fluid run: sphere MPA1 401 h 8.3e-8 and (e+p) 9.6e-7; 0.80 MPA1 401 h 1.0e-7 and
+  (e+p) 1.1e-6; 101 up to 3.0e-6 and 4.4e-5.
+
+**Exponential and cost.**
+- The evaluator uses intrinsic `exp`. pade_exp/exp − 1 at the nodes is ≤ 6.2e-14 (gama/2) and ≤ 6.7e-13 (−rho), the
+  level of the E0 field gaps.
+- E5 (1 thread, report-only): 42–61 µs per distinct s; 1000 × 1000 structured 0.36–0.40 s; 1e4 unstructured 0.51–0.58 s.
+- Rule wall per iteration over 0300eee: +6.0 % (SLy 0.80 401) and +5.4 % (MPA1 sphere 401), median of 3 interleaved.
+  +4.5–4.9 % is the move and the state save; the rest is the pole.
+- Native is bitwise (K0, MPA1 0.80 401). The B5 four tests are identical to base apart from a timing line.
+
+**Functions added.** Search: `rg -n 'interp_dual|subroutine interp|reconstruct|recon_.*basis|legendre|plgndr' src` and
+the Continuation 1 search.
+- New: `green_evaluate`, `green_radial_modes`, `green_state_save/reset/ready`. Nearest bodies: `interp` / `interp_dual`
+  (nodal interpolation, which this replaces at the pole) and `reconstruct` / `update_alpha_potential` (node sums only).
+- New: `reconstruction_basis_at`, the basis expressions of `allocate_workspace` moved into a point function and called
+  per node; native stays bitwise.
+- Split in place: `ray_matter_pieces` into `ray_root_pass` and `ray_interval_pieces`.
+- Moved out of `cell_green_targets`: `add_matter_products` became `matter_piece_moments`.
+- Extended: `cell_kernel_moments` (sub-interval) and `cell_green_column` (P and Q out).
+
+**Not checked.** Matter, velocity and angular-derivative outputs (specified only). The exporter caller. The
+SDIV-dependence of E5. Matched-accuracy cost tables recomputed with the pole correction.
+Evidence: `equilibrium_green_iterated_c4_evidence.tar.zst` (harness, variants, scripts, run logs, refuted P1 patch).
