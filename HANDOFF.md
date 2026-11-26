@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 EOS derivatives in closed form; AD arithmetic retired (landed 6ce5f52)
+- `interp_eos_dual` (`eos_mod.f90`) no longer differentiates log -> Hermite -> exp with dual numbers: one real value-and-slope kernel
+  `hermite_eval_real`, dF/dx = (F/x) H'(ln x). `hermite_eval`, `hermite_eval_pair`, `hermite_eval_dual` are wrappers of it; every branch
+  of `p_at_e_dual` (tail, join, vacuum, clamps) and all sound-speed consumers are unchanged.
+- `ad_mod` 174 -> 28 lines: `dual`, `dual_const`, `dual_var` only; 15 overloads removed; `tests/unit/test_ad.f90` deleted (suite 78 -> 77).
+  Diff +39/-244 over five files (sol lane commit 521a7b3).
+- Identity [M]: 25,947 inputs per table (MPA1_SR, SLy_SR; every knot, join edges and midpoint, tail, e = 0, e < 0) of `p_at_e_dual`,
+  `n0_at_e`, `e_at_p`, `pe_at_h`, `pressure_derivative_n`: values bitwise, max relative derivative gap 5.5e-16, 58 non-finite outputs
+  equal in kind. Wrong variant without 1/x: gap 4.7e3.
+- Suite: lane 76/77 with no reference change (its 77th, `test_qnm_block_sweep`, was stopped by a 1 GiB cap the dispatcher wrote into the
+  brief); on dev after the cherry-pick that test passes with `test_eos`, `test_interp`, `test_displacement_qnm`, `test_gr_uniform`.
+  Full suite not rerun on dev (same tree as the lane's).
+- Left as they are (audit, `records/core/ad_usage_audit.md`): join/vacuum derivative conventions, `pe_at_h` response identities, possible
+  cancellation in `dh00*y(i)+dh01*y(i+1)`, `nint` vs `minloc` stencil choice in `toolkit_mod`.
+- Evidence `records/core/eos_closed_form_slopes_evidence.tar.zst` (32 entries, md5 e7f7bd03c2e20343ef7bba8a9b9831f2; the two 26k-row binary captures not kept,
+  rebuild with `capture.sh`). Worktree `GRASS.wt/eos_slopes` removed. Rollback: `git revert 6ce5f52`.
+
 ## 2026-11-25 interp_dual: derivative on a node was silently zero; closed-form slope landed (4767504); AD audit: no chain needs AD
 - Bug (`toolkit_mod.f90`, `interp_dual`): the 0/0 guard of the barycentric quotient returned `dual_const` on a node, i.e. slope 0.
   `analysis_mod.f90:321` calls it at every node, so the scalar-field gradient terms of `effective_pressure` / `effective_energy`
