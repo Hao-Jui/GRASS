@@ -6,6 +6,22 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-25 Test suite: isolated outputs, parallel default, three merges: 595 s serial -> 101 s (LANDED f8e5d57..5eca35b)
+- Five commits (sol lane): f8e5d57 isolation, 7f944d8 strict Dirac shares the monopole solve with the spectrum test, cde259b nonradial
+  disabled check inside `test_nonradial_block`, 32bb5ee the two fixed-mass refusal cases on one converged candidate, 5eca35b
+  `ctest --preset release` runs 6 workers. Record `records/tests/suite_trim.md` (assertion map, per-run timings); census
+  `records/tests/suite_trim_census.md`.
+- Every test writes under `artefact/Cont/<test>/` and `artefact/Res/<test>/` (git-ignored); production runs keep root `Cont/`, `Res/`.
+  `ctest -j` is now safe (the earlier race on shared `Cont/` properties files is gone).
+- Measured (lane, medians, machine load 4-10 from other sessions): serial before 594.8 s; after merges 1 worker 542.2 s; 2 workers
+  275.4 s; 4 workers 145.5 s; 6 workers 100.8 s (CPU 601 s, peak summed RSS 3.3 GiB). Five consecutive 75/75 passes; two simultaneous
+  worktree runs pass. On dev after the cherry-pick: 75/75 in 129.0 s (one run, loaded machine); no file under root `Cont/`, `Res/` modified.
+- Tests 79 -> 75; all references, tolerances, grids and solver mode sets preserved. Production change: the acceptance checks of
+  `finish_neutral_constraint` extracted verbatim into `accept_stationary_candidate` (`neutral_constraint_mod.f90`), exports byte-identical.
+- Remaining wall is bounded by the longest test (`test_m0_rotating` 75 s, 53 equilibrium solves). Deferred: shared equilibrium fixtures
+  (~1 s [C]). Not verified: Linux/CI run, the legacy `tests/Makefile` route. CI workflow still names the removed `test_ad` in a filter.
+- Standing owner rule added to the global CLAUDE.md ("Test Suite"): lean suite, prefer extending existing tests, remove superseded ones.
+
 ## 2026-11-25 Cell Green rule removes the spurious Im of the m = 0 F pole: same-grid background (801) error 0.013e-6 vs 0.64e-6 native 1601 (measured, sol)
 - Record `records/qnm/green_rule_im.md` + TSV (28 rows) + `green_rule_im_evidence.tar.zst` (136 files, md5 ab180adcd23f07dbe13f992c5f91520c). Scratch
   measurement at dev c53d40b, no production change. Worktree `GRASS.wt/green_im` removed.
