@@ -681,7 +681,10 @@ contains
     end associate
   end subroutine displacement_projection_column
 
+  ! The metric and its radial slope at the quadrature points come from one interpolant per point (interp_stencil) that
+  ! carries the surface power (s_*-s)**(q+1) of the lapse and spatial trace, q = 1/(Gamma-1) of the EOS tail.
   subroutine prepare_displacement_projection(setup, projection, status)
+    use eos_mod, only: tail_gamma
     type(displacement_qnm_setup), intent(in) :: setup
     type(displacement_projection), intent(out) :: projection
     integer, intent(out) :: status
@@ -709,7 +712,8 @@ contains
     last = 1
     do j = 1, n_mu
       do i = 1, n_q
-        call interp_stencil(setup%grid%s, setup%x(i,j), first, projection%weights(:,i,j), projection%weights_r(:,i,j))
+        call interp_stencil(setup%grid%s, setup%x(i,j), first, projection%weights(:,i,j), projection%weights_r(:,i,j), &
+          setup%x(n_q+1,j), 1._wp/(tail_gamma-1._wp)+1._wp)
         projection%weights_r(:,i,j) = projection%weights_r(:,i,j)*(1._wp-setup%x(i,j))**2/setup%grid%r_e
         projection%first(i,j) = first
         do k = 1, size(projection%weights,1)

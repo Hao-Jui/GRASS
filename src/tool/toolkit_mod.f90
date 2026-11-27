@@ -379,22 +379,30 @@ contains
   ! Weights of interp at xb on the nodes first, first+1, ... of xp, read by applying interp to unit columns near
   ! the target. A one-node margin on either side covers either choice of nearest point at a midpoint.
   ! derivative_weights: the same for d/dx of the interpolant (interp_dual; xb off the nodes).
-  pure subroutine interp_stencil(xp, xb, first, weights, derivative_weights)
+  ! surface, power (uniform xp, given together): the interpolant I u becomes I u + A (F - I F), F = (surface-x)_+**power,
+  ! A = D3 u / D3 F with D3 the third difference on the four nodes around the surface cell (two below, two at or beyond
+  ! the surface) or, for a stencil inside the fluid, on its last four nodes. It interpolates the nodes and is exact for
+  ! quadratics plus F. Around the surface cell -D3 F / h**power = (1+e)**power - 3 e**power >= 1 for power >= 2, e h the
+  ! depth of the last wet node; inside the fluid D3 F = 0 only where F is a quadratic there, and then A = 0.
+  pure subroutine interp_stencil(xp, xb, first, weights, derivative_weights, surface, power)
     use ad_mod, only: dual, dual_var
     real(wp), intent(in) :: xp(:), xb
     integer, intent(out) :: first
     real(wp), intent(out) :: weights(:)
     real(wp), intent(out), optional :: derivative_weights(:)
-    real(wp) :: basis(size(xp))
+    real(wp), intent(in), optional :: surface, power
+    real(wp), parameter :: third_difference(4) = [-1._wp, 3._wp, -3._wp, 1._wp]
+    real(wp) :: basis(size(xp)), tail(size(weights)), d3, lift
     type(dual) :: slope
-    integer :: nearest, offset, node
+    integer :: nearest, offset, node, slots, d3_first
 
     nearest = minloc(abs(xb-xp), dim=1)
     first = max(1, min(size(xp)-2*n_order, nearest-n_order-2))
     weights = 0._wp
     if (present(derivative_weights)) derivative_weights = 0._wp
     basis = 0._wp
-    do offset = 1, min(size(weights), size(xp)-first+1)
+    slots = min(size(weights), size(xp)-first+1)
+    do offset = 1, slots
       node = first+offset-1
       basis(node) = 1._wp
       call interp(xp, basis, size(xp), xb, weights(offset))
@@ -404,6 +412,18 @@ contains
       end if
       basis(node) = 0._wp
     end do
+    if (.not. present(surface)) return
+    tail(:slots) = max(surface-xp(first:first+slots-1), 0._wp)**power
+    d3_first = count(xp < surface)-1
+    if (d3_first < first .or. d3_first+3 > first+slots-1) d3_first = min(size(xp), max(2*n_order+1, nearest+n_order-1))-3
+    d3_first = max(1, min(slots-3, d3_first-first+1))
+    d3 = sum(third_difference*tail(d3_first:d3_first+3))
+    if (abs(d3) <= 64._wp*epsilon(d3)*sum(abs(third_difference*tail(d3_first:d3_first+3)))) return
+    lift = max(surface-xb, 0._wp)**power-sum(weights(:slots)*tail(:slots))
+    weights(d3_first:d3_first+3) = weights(d3_first:d3_first+3)+lift*third_difference/d3
+    if (.not. present(derivative_weights)) return
+    lift = -power*max(surface-xb, 0._wp)**(power-1._wp)-sum(derivative_weights(:slots)*tail(:slots))
+    derivative_weights(d3_first:d3_first+3) = derivative_weights(d3_first:d3_first+3)+lift*third_difference/d3
   end subroutine interp_stencil
 
   ! Value and slope of the interp polynomial, written about the stencil node k nearest to xb:
