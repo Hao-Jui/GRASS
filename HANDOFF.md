@@ -6,6 +6,17 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: equilibrium stop for the cell-rule m = 0 pole: 1e-9 suffices, 1e-7 does not on the sphere (dev pick 9207b9c; measurement only)
+
+- `records/core/equilibrium_stop_cell.md/.tsv`, evidence md5 4d0f2793a58d5d1d5f783eeba7861a46. Current dev (2f5910e: exact supply + surface-power readout), GREEN_CELL, MPA1_SR, 801 x 41 / QNM 801 x 8, F (8,3); stop changed in a scratch copy only. Im x 1e9.
+- Sphere (cold start): stop 1e-7 / 1e-9 / 1e-12: Im -40.151 / -2.283 / -1.940; iterations 20 / 26 / 35; wall 0.47 / 0.58 / 0.73 s. Re moves 7.3e-10 relative between 1e-7 and 1e-12.
+- chi 0.10 (Mb / chi shoot, iterations over the whole shoot): Im +171.147 / +171.248 / +171.208; iterations 129 / 204 / 307; wall 3.3 / 4.5 / 6.6 s.
+- Loosest stop keeping |dIm| <= 1 against 1e-12 for both: 1e-9 (sphere -0.34, chi 0.10 +0.04).
+- Sphere 1e-7 shift -38.2 = -18.1 from the loose equilibrium itself + -20.1 from evaluator-node mixing (overwriting the nodal fields with the evaluator's values at 1e-7 gives -20.06). So writing the evaluator's values to the nodes alone does NOT make 1e-7 sufficient.
+- Why the sphere and not chi 0.10: the stop is the max relative update over radius, rho, gama, ww. At 1e-7 on the rotating star ww sets it (node gap ww 1.4e-9; rho 6.2e-11), so rho and gama are already far below; on the sphere ww = 0 and rho / gama set it (rho node gap 1.47e-8). The pole is sensitive to rho / gama near the surface. Contraction ratios at the stop 0.22-0.75; the estimate q/(1-q) x dif is similar for both stars (3.3e-8, 4.9e-8 at 1e-7), so an error-estimate stop would not separate them.
+- Supersedes the earlier -80.6 (measured before the exact supply and the readout): on today's code the 1e-7 penalty is -38.2 on the sphere, -0.06 at chi 0.10.
+- Not changed: production stop stays 1e-7 (`rotation_solver_mod.f90:51`). Not checked: native route at 1e-9, other members, MR sweeps cost. Worktree `GRASS.wt/stop_check` pruned.
+
 ## 2026-11-27: surface power in the m = 0 weak metric readout LANDED for both background routes (dev 625d097, 3e1f0cc)
 
 - Owner ruling: option 1, both routes (no supply switch inside the readout). Suite on dev 75/75, 109.9 s. `records/qnm/weak_readout.patch` removed (superseded). f_im_bar of test_qnm_band_survey left at 1.857e-6 (margin 6.1 % to the new 1.74981e-6); the proposed 1.868e-6 was NOT applied, since its old-term end (1.9948e-6) was measured with the old readout. Worktree `GRASS.wt/weak_readout` pruned (231 MB scratch deleted; 864 text files kept in the evidence tarball). Rollback: `git revert 3e1f0cc 625d097`.
