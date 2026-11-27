@@ -1,7 +1,7 @@
 ! Cell Green rule (green_rule = GREEN_CELL) on MPA1 at e_c = 0.8e15 g/cm^3, MDIV 41: self-convergence of a sphere, an
 ! axis-0.80 star and axis-0.70 const_j and uryu stars between SDIV 101 and 201, the Green evaluator at the nodes and
-! between them, and the SACRA table on an export grid other than the solver's. Argument export-refused: the native
-! selector refuses such a grid.
+! between them and its jets, and the SACRA table on an export grid other than the solver's. Argument export-refused:
+! the native selector refuses such a grid.
 program test_green_rule
   use precision_mod, only: wp
   use para_mod, only: initialize_theory, active_theory, THEORY_GR, solver_type, eos_file, SDIV, MDIV, &
@@ -13,6 +13,7 @@ program test_green_rule
   use sphere_mod, only: sphere
   use rotation_solver_mod, only: rotation_solver
   use green_evaluation_mod, only: green_evaluate
+  use spectral_hub_mod, only: gauss_legendre
   use exporter_mod, only: initial_data_for_sacra_aei
   use spin_workspace_mod, only: radial_quad_weights
   use test_utils
@@ -191,7 +192,44 @@ contains
       call assert_true('101 fields closer to 201 under the rule', &
         on_gap(field) < maxval(abs(native_fine(:,:,field)))/maxval(abs(fine(:,:,field))))
     end do
+    call jet_identities()
   end subroutine evaluator_checks
+
+  ! The evaluator's jets on one interior cell at fixed mu and one angular interval at fixed s: the 8-point Gauss
+  ! integral of each derivative channel equals the change of the channel it differentiates (d_s of value, d_ss of
+  ! d_s, d_s of d_theta; d_theta of value, d_thetatheta of d_theta), over the integrand's size times the interval.
+  subroutine jet_identities()
+    integer, parameter :: n = 8, pairs(2,5) = reshape([2,1, 4,2, 5,3, 3,1, 6,3], [2,5])
+    real(wp) :: gx(n), gw(n), sp(n+2), mp(n+2), f(n+2,4), jets(n+2,4,6), a, b, gap(5), length, scale
+    integer :: status, field, k
+
+    call gauss_legendre(n, gx, gw)
+    gap = 0._wp
+    do k = 1, 5
+      if (k == 1) then
+        a = s_gp(SDIV/4); b = s_gp(SDIV/4+1)
+        sp = [a+(b-a)*gx, a, b]; mp = 0.5_wp
+      else if (k == 4) then
+        a = acos(0.8_wp); b = acos(0.6_wp)
+        sp = 0.5_wp*(s_gp(SDIV/4)+s_gp(SDIV/4+1)); mp = cos([a+(b-a)*gx, a, b])
+      end if
+      if (k == 1 .or. k == 4) then
+        call green_evaluate(sp, mp, f, status, jets=jets)
+        call assert_true('evaluator jets status', status == 0)
+        length = b-a
+      end if
+      do field = 1, 4
+        scale = length*maxval(abs(jets(:n,field,pairs(1,k))))
+        if (scale == 0._wp) cycle
+        gap(k) = max(gap(k), abs(length*sum(gw*jets(:n,field,pairs(1,k)))- &
+          (jets(n+2,field,pairs(2,k))-jets(n+1,field,pairs(2,k))))/scale)
+      end do
+    end do
+    write(*,'(a,5es10.2)') '  evaluator jets, panel identities s, ss, s theta, theta, theta theta', gap
+    ! d_ss carries the rule's source, whose EOS-knot kinks inside the cell bound the Gauss rule near 1e-9.
+    call assert_true('evaluator jets integrate to their channels', &
+      all(gap <= [1.e-9_wp, 1.e-8_wp, 1.e-9_wp, 1.e-12_wp, 1.e-12_wp]))
+  end subroutine jet_identities
 
   ! The SACRA table at 201 x 21 from the 101 x 41 solve: header, rows, the grid laws in the s and mu columns, rest
   ! mass inside and not outside, omg the solver's value.
