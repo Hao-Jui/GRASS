@@ -10,13 +10,15 @@ program grass
                       solver_type, A_diff, lambda1, lambda2, &
                       s_gp, SDIV, MDIV, s_pwr, C, KSCALE, &
                       surrogate, SURROGATE_RATIONAL, SURROGATE_LOEWNER, background_refinement, &
-                      qnm_n_mu, qnm_lower_edge_hz, qnm_upper_edge_hz, sacra_export, &
+                      qnm_lower_edge_hz, qnm_upper_edge_hz, sacra_export, &
                       spec_export
   use constrain_mod, only: hamiltonian
   use spin_integration_mod, only: virial_grv2
   use starting_model_mod, only: initialize_starting_model
   use MRcurve_mod, only: MRcurve
   use constantJ_mod, only: constantJ
+  use qnm_mode_mod, only: qnm_survey_settings
+  use potential_qnm_mod, only: potential_rotating_trials
   implicit none
   real(wp) :: hamL2
   character(len=10) :: mu_grid_name
@@ -34,15 +36,23 @@ program grass
     write(*,*) "Theory: General Relativity"
   end if
   write(*,*) "Relaxation scheme: Anderson"
-  select case (surrogate)
-  case (SURROGATE_RATIONAL)
-    write(*,*) "QNM surrogate: rational"
-  case (SURROGATE_LOEWNER)
-    write(*,*) "QNM surrogate: Loewner"
-  end select
-  write(*,*) "QNM angular nodes: ", qnm_n_mu
-  write(*,*) "QNM lower survey edge (Hz): ", qnm_lower_edge_hz
-  write(*,*) "QNM upper survey edge (Hz): ", qnm_upper_edge_hz
+  block
+    type(qnm_survey_settings) :: survey_defaults
+    character(len=8) :: surrogate_name
+    character(len=24) :: lower, upper
+    surrogate_name = 'invalid'
+    if (surrogate == SURROGATE_RATIONAL) surrogate_name = 'rational'
+    if (surrogate == SURROGATE_LOEWNER) surrogate_name = 'Loewner'
+    write(lower,'(F0.3)') qnm_lower_edge_hz
+    write(upper,'(F0.3)') qnm_upper_edge_hz
+    lower = lower(:verify(lower, '0 ', back=.true.)); if (lower(len_trim(lower):) == '.') lower(len_trim(lower):) = ' '
+    upper = upper(:verify(upper, '0 ', back=.true.)); if (upper(len_trim(upper):) == '.') upper(len_trim(upper):) = ' '
+    ! First trial set of each rotating ladder; spherical m = 0 goes to the Dirac solver.
+    write(*,'(1X,3A,I0,A,I0,A,I0,A,I0,6A)') 'QNM: surrogate=', trim(surrogate_name), ' | trials=(', &
+      potential_rotating_trials(1,1), ',', potential_rotating_trials(2,1), ') for non-radial (', &
+      survey_defaults%rotating_trials(1,1), ',', survey_defaults%rotating_trials(2,1), ') for m=0', &
+      ' | survey (Hz)=[', trim(lower), ', ', trim(upper), ']'
+  end block
   write(*,*) "SACRA initial-data export: ", sacra_export
   write(*,*) "SpEC initial-data export: ", spec_export
   block
