@@ -6,6 +6,17 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-26: Neon's opinion on the m = 0 spurious Im (advisory; claims to test, nothing run) (`records/qnm/neon_opinion_im_constraint.md`)
+
+- Brief `~/.celephais/briefs/brief_im_constraint_opinion_neon_20261126.md`; headless `agy` denies shell commands (first run produced nothing; rerun with file tools only worked; rule added to the global CLAUDE.md).
+- Agrees narrowly with the reading that the exact supply breaks no identity the nodal supply satisfied (it improves every local check), but says the "-77" baseline is a HYBRID: neither G nor S4 used the exact enthalpy in `surface_product_quadrature` (`perturbation_grid_mod.f90:295-323`, PCHIP of nodal H). Exact H moved Im by +60.52 in both states where it was tried (`green_jets.md`: +1958.49 -> +2019.01 and +11.37 -> +71.89). Predicted S4 + exact H: about -16.5 [C]. Checkable in one pole.
+- Claims four structural defects present for either supply [D by its account]: unconstrained Lorenz rows never enforce the constraint (Bianchi propagation); C != -B^dagger L with a one-sided d^(q-1) density weight after the landed lapse term; collocated 7-point metric rows are not summation-by-parts with the factored outgoing phase; the outgoing Green form pairs gauge and subsidiary fields linearly.
+- Sensitivity: an O(1) residual Lorenz gauge wave makes the +-0.1666677 pair; two levers: B's gradient change is an unbalanced shell load radiated by the retarded monopole Green function (predicts dIm/dRe = -tan(0.856) = -1.15; measured -1.099), and any Hermitian change of D0 gives dIm/dRe ~ -0.121 (measured -0.12105, -0.12079).
+- Proposal: all blocks from ONE bilinear form (second variation of gauge-fixed Einstein-Hilbert + Lagrangian fluid on the fixed star; weights ~ d^q and d^(q+1) only, no 1/c_s^2 weight, no hat moments), C^0 finite elements of degree 2-3 on the existing nodes with quadrature split at the surface per ray, natural outgoing boundary term. A rewrite of the m = 0 assembly, not a patch.
+- Its falsifier: the spherical l = 0 restriction on the 801 on-node sphere must give |Im| <= 0.5e-9 at (8,3) and a nodal <-> exact gradient swap below 1e-10; refuted if |Im| > 2e-9 at (8,3) and (12,3).
+- Its re-check list: (1) the instrument's L in `metric_work_dual` (it says the frozen work splits "metric Green -0.0666" are 1.5e6 too large and that the paired-transfer test broke spherical symmetry, `im_mechanism.tsv:230,242`); note the first-order left/right-vector predictions were confirmed by polished poles independently of L. (2) S4 + exact H.
+- Not verified by the dispatcher: every [D] of the opinion; the L claim; the +60.52 transfer to S4.
+
 ## 2026-11-26: on-node sphere: the nodal -> exact shift is the pole's linear response to the near-surface lapse gradient; no common metric-fluid pairing identified (dev pick b9aed01; scratch only)
 
 - `records/qnm/metric_fluid_pairing.md/.tsv`, evidence 38 files (scratch diff inside), 1 Wolfram identity run dispatcher-side, gap 0. Sphere, cell rule 801, (8,3), 801 x 8, SDIV 801 only (owner: off-node surface is a side issue, out of scope). x 1e9 code. N +43.358 and G -77.373 reproduced.
