@@ -6,6 +6,10 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: Neon commissioned: make the larger trial spaces affordable (read-only study)
+
+- Owner: deep first-principles study of the coupled operators, trial spaces, Schur complement S = D + C M^-1 B and frequency dependence to cut cost without losing accuracy or modes; derive savings; design decisive experiments; no retreat to smaller sets. Worktree `GRASS.wt/neon_cost` (9552917), brief `brief_trial_cost_neon_20261127.md` (no shell, relative paths), deliverable `records/qnm/neon_trial_cost.md`. Inputs: new tables, suite cost rows (rotating IL 34.5 -> 142.6 s, roots 11 -> 20; rotating m = 0 35.9 -> 67.7 s; N1 m = 2 neutral 296 -> 510 s), standing verdicts (P1/P2 closed, one-sided projection no-go, no fits/deflation, no truncation for speed, no direct QEP solver). Claims to be tested before use; no phase profile of the new sets exists yet (Neon's first experiment).
+
 ## 2026-11-27: owner approvals: nested_columns(), Bessel transfer bodies, local panel (5,2), knot fix; smaller test sets need a hook
 
 - Approved: `nested_columns()` (`potential_qnm_mod.f90:134`); scalar-tensor new bodies `spherical_k_transfer`, `spherical_i_transfer` (+ extraction `spherical_i_power_series`, predicate `transformed_scalar`); ST lane accepted, worktree moved to eda7247, bar for GR identity relaxed to 1e-13 relative if FMA moves bytes (brief rulings appended).
