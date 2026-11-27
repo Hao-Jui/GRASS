@@ -1,0 +1,12 @@
+PASS A(a) reduced Ricci for arbitrary spherical metric and perturbation
+PASS A(a) gauge-fixed metric Hessian is the varied Einstein density
+PASS A(a) TOV jets satisfy the background Einstein equations
+PASS A(a) original curvature counterexample on TOV (tr entry)
+PASS A(a) residual Lorenz generators obey the vector wave operator
+PASS A(a) pure-gauge material areal displacement vanishes
+PASS A(a) affine pullback metric rows give the displaced stress density
+PASS A(a) affine pullback displacement row gives the radial Euler equation
+PASS A(a) production and action Cowling stiffness differ by a total derivative on TOV
+PASS A(a) ALL
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+exit 0

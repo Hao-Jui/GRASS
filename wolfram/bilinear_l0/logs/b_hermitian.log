@@ -1,0 +1,8 @@
+PASS A(b) curvature potential is symmetric on arbitrary spherical off-shell fields
+PASS A(b) fixed-current matter Hessian is symmetric on arbitrary off-shell backgrounds
+PASS A(b) analytic phase factors imply K(omega)=K(conjugate omega)^dagger
+PASS A(b) arbitrary real-axis volume and mixed blocks are Hermitian
+PASS A(b) Schur anti-Hermitian work is boundary-only and an unpaired coupling fails
+PASS A(b) ALL
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+exit 0

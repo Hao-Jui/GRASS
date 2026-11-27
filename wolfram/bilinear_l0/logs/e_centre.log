@@ -1,0 +1,8 @@
+PASS A(e) smooth physical scalar requires a nonzero slope of the original envelope
+PASS A(e) mapped Cartesian tensor is even/odd with isotropic centre and no scalar cusp
+PASS A(e) isotropic centre powers and vanishing area-weighted weak boundary coefficients
+PASS A(e) mapped envelope is asymptotically the original carrier to leading order
+PASS A(e) mapped carrier changes the outgoing log slope at second order only
+PASS A(e) ALL
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+exit 0

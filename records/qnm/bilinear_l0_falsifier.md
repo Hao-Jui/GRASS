@@ -1,10 +1,8 @@
 # Single bilinear form on the 801-node sphere
 
-_2026-11-26 · MPA1_SR at central density 8.6622797046284025e14 g cm⁻³ · base `8e616fc7` · Part A awaiting Wolfram · Part B unmeasured._
+_2026-11-26 · MPA1_SR at central density 8.6622797046284025e14 g cm⁻³ · base `8e616fc7` · REFUTED._
 
----
-
-## 📐 Spherical action
+## Spherical action
 
 Use the GRASS isotropic radius \(r=r_e s/(1-s)\) and \(\lambda=i\omega\).
 The static metric is \(g=-a^2dt^2+b^2dr^2+R^2d\Omega^2\), with \(a=e^{(\gamma+\rho)/2}\),
@@ -85,12 +83,11 @@ The bulk Hessian is real symmetric in time-domain jets on any real background. I
 and \(L_-\) insert the trial and test harmonic derivatives and carriers, \(L_-(\omega)=
 \overline{L_+(\bar\omega)}\), giving interior reciprocity. At real \(\omega\), with
 \(U_m=-A^{-1}B\), the anti-Hermitian part of \(S=D-C A^{-1}B\) equals
-\(U_m^\dagger\operatorname{Im}_H(Q_{\rm out})U_m\). This statement concerns discrete work
-and requires an invertible metric block. [Vacuum monopole](https://arxiv.org/abs/gr-qc/0502028)
+\(U_m^\dagger\operatorname{Im}_H(Q_{\rm out})U_m\). The identity requires an invertible metric block. [Vacuum monopole](https://arxiv.org/abs/gr-qc/0502028)
 
-## 🔍 Corrections and checks queued
+## Verified corrections
 
-| Identity | Discriminating check |
+| Identity | Identity and correction |
 |---|---|
 | A(a), Euler–Lagrange | Compare the corrected Hessian with independent Christoffel/Ricci variation and stress/Euler rows. The original metric potential misses \(4\pi(e+p)h_{tr}\) in its \(tr\) entry on TOV. Keep the full affine pullback Hessian for off-shell donors. |
 | A(b), volume and boundary work | Test both signs of the analytic carrier, off-shell Hessian symmetry and the Schur work identity. A deliberately unpaired coupling must break that identity. The metric-only volume is quadratic in \(\omega\). Mixed entries retain the carrier phase on the star. |
@@ -103,9 +100,8 @@ On the same radial nodes interpolate four amplitudes by \(C^0\) quadratic Lagran
 in \(x\). Multiply the vector and anisotropic tensor amplitudes by \(r/r_c\) and \((r/r_c)^2\).
 The common physical carrier is \(\chi_c=(r_e/r_c)e^{-i\omega\phi(r_c)}=\chi J\), with
 \(J\to1\) at the outer end. This global envelope factor supplies smooth Cartesian fields at
-the centre and leaves the natural load correct to its stated order. The same rule applies in
-every element. In compactified quadrature pair the temporal and radial phase-squared terms
-before evaluating the cancellation at the far end.
+the centre and leaves the natural load correct to its stated order. The same rule applies in every element. Pair the temporal and radial phase-squared terms
+before the far-end cancellation. The mapped carrier adds \( -r_e^2/r^2\) to the null coefficient.
 
 An exact TOV solution and its displaced conserved stress give the subsidiary equation
 \(\Box C_b+R_b{}^a C_a=0\). A Lorenz-compatible physical F solution embeds in the
@@ -114,45 +110,91 @@ outgoing residual vectors can solve the same vector wave equation and generate \
 pure-gauge states. The reduced determinant is meromorphic at metric-block singularities.
 Use \(C_t,C_r\), metric-solve conditioning, and the nonzero gauge-invariant material
 \(\Delta R=h_{\theta\theta}/(2R)+R'\xi\) to distinguish the nodeless F from gauge roots.
-Report the production coordinate node count as well. Small constraint residuals and
-boundary work are hypotheses for Part B. [GRASS gauge diagnostics](../../src/qnm/qnm_tensor_grid_mod.f90#L904)
+Use the coordinate displacement node count as well. The constraint residuals and
+boundary work are measured below. [GRASS gauge diagnostics](../../src/qnm/qnm_tensor_grid_mod.f90#L904)
 
-## 🧪 Prototype sequence and reuse
+All five scripts exited 0 and printed PASS on every check. The dispatcher ran one kernel at
+a time through its watchdog with a 6 GiB cap. Observed peak tree RSS was 264 MiB in A(c).
+[Runner](../../wolfram/bilinear_l0/run_all.sh) · [Logs](../../wolfram/bilinear_l0/logs/)
 
-1. Run the five checks through [the dispatcher runner](../../wolfram/bilinear_l0/run_all.sh).
-   Logs go to `build-test/bilinear_l0/wolfram/`. Run no metric prototype before Part A clears.
-2. B0 uses the archived cell-rule donor with `SDIV=801` and receiver stride 1.
-   Demand exact N nodal parity with native grid jets. Report the production Cowling gap on
-   the same radial order. On smooth TOV the two continuum Cowling stiffnesses differ by a
-   total derivative and the masses agree. Native quadrature and the off-shell nodal supply
-   can differ, so check those inputs before interpreting a root discrepancy.
-3. B1 computes interior, transfer and Schur defects independently from the two assembled
-   legs at real \(\omega=2.4385\). Use Frobenius norms of their parent blocks or pencil.
-   B2 uses N/G/T at order 8 and T at 12, extracting just the \(k=0\) trial family.
-4. B3 changes the lapse gradient in the shared material kernel over the last eight wet
-   cells, with the metric geometry and all other raw background jets fixed, parallel to the
-   native source/return gradient intervention. B4 changes one occurrence in \(B\) only and
-   compares the re-polished Im shift with the baseline left/right derivative prediction.
-   B5 reports real reference gaps, per-pole wall/RSS and one H1 on T at order 8.
-5. Record B0–B5 and the decision, with a source-only replay archive and TSV. Planned resource
-   class is below 1 GiB per job. For 3204 metric coefficients the band, metric RHS
-   and response arrays are tens of MiB. Meter the scratch build and first pole process
-   separately, build with the suite PID lock and two workers, and compare swapout counters.
+## Discrete experiment
 
-Reuse search before adding a kernel used `rg -n 'make_trial_functions|fitted_panel_rule|surface_power_moments|prepare_point_geometry|solve_block_system|muller_qnm_root|linearized_ricci' src`
-and `tar -tf` / `tar -xOf` on the Green and mapped TOV evidence. The closest bodies are
-the native geometry and strong Ricci rows, which provide geometry and independent diagnostics.
-The proposed local Hessian is a first-derivative symmetric contraction and has no equivalent
-body in those strong rows. No Fortran procedures have been added.
-[Grid and fitted rule](../../src/perturbation/perturbation_grid_mod.f90#L183) ·
-[Lagrange weights](../../src/tool/toolkit_mod.f90#L820) ·
-[Trials](../../src/perturbation/trial_functions_mod.f90#L118) ·
-[Block solve](../../src/perturbation/perturbation_grid_mod.f90#L679) ·
-[Müller and eigenvectors](../../src/qnm/qnm_mode_mod.f90#L261) ·
-[Green evidence](../core/green_jets_evidence.tar.zst) · [TOV map evidence](qnm_m0_im_residual_evidence.tar.zst)
+Use 400 quadratic elements with two native cells per element. P2 is the lowest degree
+that uses the intervening native node in each element and gives curvature to the envelope.
+Use eight Gauss points per native cell, splitting at the stellar surface. The wet material rule
+integrates \((s_* - s)^q\) times degree-seven polynomials, with \(q=1/(\Gamma_{\rm tail}-1)\).
+Its constant weighted moment passed to relative \(10^{-12}\) in every case. The geometry
+uses ordinary Gauss. The same compactified mesh is used on every donor, with the exact TOV
+isotropic radius and mass on T. The archived TOV profile is mapped with Hermite values and
+analytic TOV jets. G uses the cell-rule evaluator and the native central enthalpy normalisation.
 
-A rotating production rewrite would replace the geometric rows, stress deposition and
-Euler projection reached from the displacement evaluator. Current spherical output instead
-dispatches to the Dirac monopole solver. Keep the two callers distinct when assessing scope.
-[Displacement evaluator](../../src/qnm/quasiradial/displacement_qnm_mod.f90#L920) ·
-[Production entry points](../../src/core/analysis_mod.f90#L379)
+| B0 on N, order 8 | Value |
+|---|---:|
+| Mesh and radial lapse/spatial metric jets vs production at native nodes | 0 exactly |
+| Cowling F, prototype | 3.603756849501631 |
+| Cowling F, production | 3.603756712465936 |
+| Frequency gap | +1.37036e−7 |
+| Relative Gram gap after angular normalisation | 1.13530e−9 |
+
+The smooth-TOV continuum Cowling stiffnesses differ by a total derivative with zero endpoint
+term. This comparison uses the same trial family with independent quadratures and off-shell
+nodal jets, so agreement is expected within those errors. B0 exited with floating-point
+status flags and finite reported values. The first coupled T8 run found a
+remote spurious root. A QZ dump showed that no eigenvalue was near zero at the F seed.
+The pressure and energy units in the TOV EOS callback had been reversed. Restoring
+the archived conversion recovered the nodeless F. [Evidence and diagnostic replay](bilinear_l0_falsifier_evidence.tar.zst)
+
+| B1 at \(\omega=2.4385\) | Volume AH | Transfer \(C-B(\bar\omega)^\dagger\) | Schur AH minus boundary |
+|---|---:|---:|---:|
+| N8 | 2.43e−18 | 0 | 1.44e−15 |
+| G8 | 5.96e−18 | 0 | 1.35e−15 |
+| T8 | 6.59e−18 | 0 | 1.24e−15 |
+| T12 | 1.73e−17 | 0 | 5.72e−16 |
+
+Defects use relative Frobenius norms. Each mixed leg evaluates its signed jets independently.
+Boundary work uses the solved metric response.
+
+| B2 and B5 | Re \(\omega\) | Im × \(10^9\) | Reduced residual | \(\xi,\Delta R\) nodes | Pole s | Process s | RSS MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| N8 F | 2.438511839824856 | −11.3487 | 3.22e−16 | 0, 0 | 0.0407 | 1.132 | 98.16 |
+| G8 F | 2.438511901270209 | −19.7456 | 1.21e−15 | 0, 0 | 0.0401 | 1.740 | 110.50 |
+| T8 F | 2.438511940925907 | −17.1475 | 5.69e−16 | 0, 0 | 0.0394 | 1.234 | 98.19 |
+| T12 F | 2.438507750933877 | −17.0667 | 3.86e−16 | 0, 0 | 0.0381 | 1.132 | 103.25 |
+| T8 H1 | 5.630836489491561 | −7.7850 | 1.16e−15 | 1, 1 | 0.0261 | 1.132 | 98.30 |
+
+All F poles have \(\max|\Delta R|/\max|\xi|\simeq0.961\), metric rcond \(1.31\times10^{-9}\),
+and weighted orthonormal-frame constraint ratios \(C_t\simeq2.75\times10^{-6}\) and
+\(C_r=2.41\times10^{-5}\) at order 8, \(5.28\times10^{-6}\) on T12.
+The T12 Re gaps are \(+5.18\times10^{-8}\) to GRASS 1601 and \(+1.63\times10^{-6}\) to
+OscillationTub. The T8 gaps are \(+4.24\times10^{-6}\) and \(+5.82\times10^{-6}\).
+RSS and process wall include the donor and assembly. Pole wall includes Müller and the
+final diagnostics. Native library build peak was 850 MiB across two workers. Zero swapout pages
+in the monitored Part B jobs. [TSV](bilinear_l0_falsifier.tsv)
+
+| B3 and B4, exact to nodal lapse gradient, Im × \(10^9\) | Measured | First-order prediction |
+|---|---:|---:|
+| B3 paired, last eight cells | +0.06265 | |
+| B4 one occurrence in \(B\) only | +0.04229 | +0.04178 |
+
+B3 holds the geometric metric block fixed and substitutes the nodal lapse gradient at the
+same physical radii in the shared material Hessian. In the nodal-to-exact direction the
+shift is −0.06265 versus production's −121. B4 substitutes that gradient only in
+\((a l_k)'/a\). The complex left/right prediction uses a centred pencil derivative, step
+\(10^{-4}\), and differs from the observed Im shift by 1.22%.
+
+**REFUTED.** The falsifier was two T widths above 2 with B1 below \(10^{-12}\). Both
+T widths exceed 17 despite closure of the Schur boundary-work identity and the paired
+gradient check. The experiment uses one metric mesh and the specified asymptotic outgoing
+load. It leaves the source of the remaining width, metric convergence, residual gauge
+pole locations and rotating stars untested.
+
+A production version would replace the collocated geometry and outgoing rows at
+qnm_tensor_grid_mod.f90:301,738 and the stress deposition, surface moments, weak Euler
+projection and kinetic assembly used by displacement_qnm_mod.f90:920,1024,1036,1127.
+The displacement evaluator is called by the direct solver at displacement_qnm_mod.f90:1529
+and by the survey at displacement_qnm_mod.f90:1651,1684. The application survey dispatch
+is analysis_mod.f90:384. Spherical output calls the Dirac route at analysis_mod.f90:380.
+
+The archive contains the scratch assembly, replay recipes, raw logs and reuse.tsv with every routine, search and nearest body. Geometry, EOS, radial trials,
+fitted moments, block LU, QZ and Müller reuse native or archived bodies.
+[Archive](bilinear_l0_falsifier_evidence.tar.zst) · [MD5](bilinear_l0_falsifier_evidence.md5)

@@ -1,0 +1,7 @@
+PASS A(c) weak material coefficients have powers q+1, q, q+1
+PASS A(c) the old Eulerian response does have power q-1
+PASS A(c) the entire affine material Hessian divided by depth^q is affine and finite
+PASS A(c) surface material weights vanish independently of nonzero vacuum curvature
+PASS A(c) ALL
+wolfram_run: exit=0 peak tree RSS 264 MiB (cap 6 GiB)
+exit 0

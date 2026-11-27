@@ -1,0 +1,11 @@
+PASS A(d) compactified code phase includes the finite re contribution to the null cancellation
+PASS A(d) carrier and volume have finite pairing at the far endpoint
+PASS A(d) radial envelope and radial/time connection coefficients are O(eps^2)
+PASS A(d) real carrier slope cancels in the skew cross terms
+PASS A(d) angular-gradient products and vacuum curvature have finite weighted limits
+PASS A(d) outgoing vacuum vector has a nonzero second-order finite-cut Robin defect
+PASS A(d) outgoing gauge flux is a pairing with the Lorenz trace
+PASS A(d) a Lorenz-compatible monopole has zero leading flux
+PASS A(d) ALL
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 6 GiB)
+exit 0
