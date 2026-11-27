@@ -6,6 +6,12 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: owner ruling: the cell rule becomes the only equilibrium route, with 1e-9 as the single equilibrium stop, in one landing
+
+- Owner: "make 1e-9 the single equilibrium stop as part of the one-route landing". Not done now: the stop stays 1e-7 (`rotation_solver_mod.f90:51`) until that landing, which also deletes GREEN_NODAL, re-pins the suite and measures the iteration cost (evidence for the value: `records/core/equilibrium_stop_cell.md`).
+- Landing is blocked by (dispatcher's list, from code and today's records): (1) the cell rule refuses scalar-tensor (`cell_green_mod.f90:304`; scalar kernel moments derived 1821bf4, Fortran not written); (2) it refuses the turning-point star of an existing rotating test ("first integral disagrees with the enthalpy"; cause not investigated); (3) never run under the cell rule: restart / regrid, MR and shooting sweeps at scale, EOS with phase transitions in the perturbation solvers; (4) every native pin moves.
+- Proposed (not approved): writing the evaluator's values to the nodes at the end of each solve in the same landing (removes the evaluator-node mixing by construction; worth -20e-9 of the sphere's -38e-9 at 1e-7).
+
 ## 2026-11-27: equilibrium stop for the cell-rule m = 0 pole: 1e-9 suffices, 1e-7 does not on the sphere (dev pick 9207b9c; measurement only)
 
 - `records/core/equilibrium_stop_cell.md/.tsv`, evidence md5 4d0f2793a58d5d1d5f783eeba7861a46. Current dev (2f5910e: exact supply + surface-power readout), GREEN_CELL, MPA1_SR, 801 x 41 / QNM 801 x 8, F (8,3); stop changed in a scratch copy only. Im x 1e9.
