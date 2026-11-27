@@ -22,7 +22,7 @@ module potential_qnm_mod
     survey_qnm_band, qnm_survey_settings, qnm_survey_result, survey_result_modes, &
     sign_changes, qnm_gram_condition, survey_trial_request
   use qnm_survey_route_mod, only: qnm_survey_route, quasiradial_omega_per_hz, &
-    potential_spherical_trials, potential_rotating_trials, potential_truncation_set, potential_nested_set
+    potential_spherical_trials, potential_rotating_trials, potential_nested_set
   use potential_closure_mod, only: potential_point, prepare_potential_point, evaluate_potential_closure, rigid_admission
   implicit none
   private
@@ -31,19 +31,18 @@ module potential_qnm_mod
   public :: survey_potential_band, potential_qnm_survey_work, potential_qnm_node_counts
   public :: survey_potential_background, potential_frequency_hull, potential_qnm_reflection_check
   public :: survey_nonradial_background, nonradial_mode_branch, nonradial_azimuthal_orders
-  public :: potential_spherical_trials, potential_rotating_trials
+  public :: potential_spherical_trials, potential_rotating_trials, nested_columns
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
   integer, parameter :: root_max_iterations = 30
   integer, parameter :: clock_kind = selected_int_kind(18)
   integer, parameter :: nonradial_azimuthal_orders(2) = [2, -2]
-  integer, parameter :: nested_columns(14) = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16]
   real(wp), parameter :: node_clearance = 0.02_wp
 
   ! omega-independent data: grid, fluid state on the grid, trial jets, surface-fitted quadrature and Gram matrix.
   ! Every trial array is on the orthonormal basis of orthonormal_trial_basis (coefficients c on it are transform c on
   ! the trials of make_trial_functions, trial coefficients c are inverse c on it; gram_condition is that of the trial
-  ! Gram); for the truncation set the nested columns are orthonormalised first, so they keep their span.
+  ! Gram); for a truncation estimate the nested columns are orthonormalised first, so they keep their span.
   ! density_rhs is the unphased EOS density moment times the trial potential and density-only stress components.
   ! With coefficient_form (prepare_potential_form): vacuum_terms, the vacuum node blocks A0 + l A1 + l^2 A2 packed as
   ! one block row (600, n_s n_mu); per fluid grid node matter_terms(:,:,:,c,i,j) (unit jets t = 1..3) and
@@ -132,6 +131,20 @@ module potential_qnm_mod
 
 contains
 
+  function nested_columns(orders) result(columns)
+    integer, intent(in) :: orders(2)
+    integer, allocatable :: columns(:)
+    integer :: j, k
+
+    ! Both survey primaries and the original (8,1) estimator fixture use (6,1).
+    if (all(orders == potential_spherical_trials(:,1)) .or. all(orders == potential_rotating_trials(:,1)) .or. &
+        all(orders == [8, 1])) then
+      columns = [((k*(orders(1)+1)+j+1, j = 0, potential_nested_set(1)), k = 0, potential_nested_set(2))]
+    else
+      allocate(columns(0))
+    end if
+  end function nested_columns
+
   subroutine survey_potential_band(m_mode, n_s, n_mu, settings, band, result, work, selected_setup)
     use para_mod, only: Omega_e, surrogate
     integer, intent(in) :: m_mode, n_s, n_mu
@@ -142,15 +155,18 @@ contains
     type(potential_qnm_setup), allocatable, intent(out), optional :: selected_setup
     type(potential_qnm_survey_state) :: state
     integer(clock_kind) :: started, finished, rate
-    logical :: loewner
+    integer :: truncation_set(2)
+    logical :: rotating, loewner
 
     if (.not. qnm_survey_route(surrogate, loewner)) return
+    rotating = Omega_e /= 0._wp
+    truncation_set = merge(settings%rotating_trials(:,1), settings%spherical_trials(:,1), rotating)
     state%m_mode = m_mode; state%n_s = n_s; state%n_mu = n_mu
     call system_clock(started, rate)
     call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
-      count_potential_survey_nodes, Omega_e /= 0._wp, settings, band, result, &
+      count_potential_survey_nodes, rotating, settings, band, result, &
       split=evaluate_potential_survey_split, use_split=loewner, exact_certification=.true., &
-      truncation_set=potential_truncation_set, truncation_columns=nested_columns)
+      truncation_set=truncation_set, truncation_columns=nested_columns(truncation_set))
     call system_clock(finished)
     work = state%work
     work%survey_wall = real(finished-started, wp)/real(rate, wp)
@@ -176,7 +192,7 @@ contains
     type(potential_qnm_survey_state) :: state
     type(qnm_survey_settings) :: preferences
     logical :: rotating, loewner
-    integer :: branch, edge_status
+    integer :: branch, edge_status, truncation_set(2)
     integer(clock_kind) :: started, finished, rate
 
     bands(1,:) = qnm_lower_edge_hz*quasiradial_omega_per_hz
@@ -190,6 +206,7 @@ contains
     preferences%spherical_trials = potential_spherical_trials
     preferences%rotating_trials = potential_rotating_trials
     if (present(settings)) preferences = settings
+    truncation_set = merge(preferences%rotating_trials(:,1), preferences%spherical_trials(:,1), rotating)
 
     do branch = 1, 2
       state%reflected = branch == 2
@@ -216,7 +233,7 @@ contains
       call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
         count_potential_survey_nodes, rotating, preferences, bands(:,branch), results(branch), &
         resolve_lower=resolve_potential_survey_lower, split=evaluate_potential_survey_split, use_split=loewner, &
-        exact_certification=.true., truncation_set=potential_truncation_set, truncation_columns=nested_columns)
+        exact_certification=.true., truncation_set=truncation_set, truncation_columns=nested_columns(truncation_set))
       call system_clock(finished)
       bands(1,branch) = state%lower_edge
       work(branch) = state%work
@@ -395,6 +412,7 @@ contains
     integer, intent(in), optional :: trial_slot, trial_count
     integer(clock_kind) :: started, finished, rate
     integer :: slot
+    integer, allocatable :: cols(:)
     logical :: reset, valid, nested
 
     status = NEUTRAL_BAD_INPUT
@@ -417,16 +435,17 @@ contains
           if (abs(state%m_mode) < 2) return
           call system_clock(started, rate)
           trial%orders = orders
-          nested = slot == 2 .and. all(orders == potential_nested_set) .and. &
-            all(state%trials(1)%orders == potential_truncation_set) .and. &
-            allocated(state%trials(1)%setup)
-          if (nested) nested = state%trials(1)%setup%status == NEUTRAL_OK
+          nested = .false.
+          if (slot == 2 .and. all(orders == potential_nested_set)) then
+            cols = nested_columns(state%trials(1)%orders)
+            if (size(cols) > 0 .and. allocated(state%trials(1)%setup)) &
+              nested = state%trials(1)%setup%status == NEUTRAL_OK
+          end if
           if (nested) then
             ! The reflected search repeats the same Gram test. Retain that matrix when moving the setup.
             state%trials(1)%retained_gram = state%trials(1)%setup%gram
             call move_alloc(state%trials(1)%setup, trial%setup)
-            associate(setup => trial%setup, cols => nested_columns)
-              ! Each angular family keeps radial orders 0 through 6 from its original nine columns.
+            associate(setup => trial%setup)
               setup%nt = size(cols)
               setup%gram = setup%gram(cols,cols)
               setup%trial_jets = setup%trial_jets(:,:,:,cols)
@@ -657,7 +676,6 @@ contains
     real(wp) :: q(4,6), sn, norm_u, log_h
     type(surface_product_set) :: products
     integer :: i, j, k, status, n_q
-    logical :: nested
 
     setup%status = NEUTRAL_BAD_INPUT
     if (active_theory /= THEORY_GR .or. n_PT > 0) return
@@ -734,10 +752,9 @@ contains
     if (status /= NEUTRAL_OK) return
     if (.not. all(ieee_is_finite(setup%trial_jets))) return
     ! Every trial array moves to the orthonormal basis of the volume Gram before any pencil is assembled.
-    nested = j_max == potential_truncation_set(1) .and. k_max == potential_truncation_set(2)
     call orthonormal_trial_basis(reshape(setup%quad_trials(1,:,:,:), [n_q*n_mu, setup%nt]), &
       reshape(setup%volume, [n_q*n_mu]), setup%transform, status, setup%inverse, setup%gram_condition, setup%gram, &
-      nested_columns(:merge(size(nested_columns), 0, nested)))
+      nested_columns([j_max, k_max]))
     if (status /= NEUTRAL_OK) return
     ! The rows of each trial array times transform, through one work buffer.
     allocate(work(3*max(n_s, n_q)*n_mu*setup%nt))

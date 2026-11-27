@@ -29,7 +29,7 @@ program test_potential_qnm
   use potential_qnm_mod, only: potential_qnm_setup, potential_qnm_result, prepare_potential_qnm, &
     evaluate_potential_qnm, solve_potential_qnm, potential_qnm_node_counts, &
     survey_potential_band, potential_qnm_survey_work, survey_potential_background, potential_frequency_hull, &
-    potential_qnm_reflection_check
+    potential_qnm_reflection_check, nested_columns
   use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
   integer, parameter :: clock_kind = selected_int_kind(18)
@@ -498,8 +498,10 @@ contains
     real(wp) :: invalid_bands(2,3), margin, frequency_shift, damping_shift
     complex(wp) :: value, omega, direct_shift, printed_shift
     complex(wp), allocatable :: refused_pencil(:,:)
+    integer, allocatable :: cols(:)
     integer :: status, k, factorizations
     character(len=36) :: printed
+    logical :: legacy_columns
 
     if (.not. ieee_is_finite(survey_axis)) error stop 'test_potential_qnm: invalid survey axis'
     if (survey_axis <= 0._wp .or. survey_axis > 1._wp) error stop 'test_potential_qnm: invalid survey axis'
@@ -517,8 +519,12 @@ contains
       call report_survey_branch(m_mode, survey_band, survey(1), work(1), trial)
       if (any(abs(survey_reference_roots) > 0._wp)) then
         if (surrogate == SURROGATE_LOEWNER .and. size(survey(1)%roots) > 0) then
+          cols = nested_columns([8, 1])
+          legacy_columns = .false.
+          if (size(cols) == 14) legacy_columns = all(cols == [(k, k = 1, 7), (k, k = 10, 16)])
+          call assert_true('generated (8,1) to (6,1) columns match the original columns', legacy_columns)
           call assert_true('one trial truncation estimate per (8,1) root', &
-            size(survey(1)%truncation_shifts) == size(survey(1)%roots))
+            all(survey(1)%selected_set == [8, 1]) .and. size(survey(1)%truncation_shifts) == size(survey(1)%roots))
           if (size(survey(1)%truncation_shifts) > 0) then
             omega = survey(1)%roots(1)
             call prepare_potential_qnm(m_mode, SDIV, n_mu, 6, 1, small_trial)

@@ -92,7 +92,7 @@ program test_qnm_band_survey
   call assert_true('spherical band completed', result%status == NEUTRAL_OK)
   call assert_true('spherical band has no incomplete window', size(result%incomplete_windows,2) == 0)
   call assert_true('spherical band has three roots', size(result%roots) == size(expected))
-  call assert_true('first admissible trial needs no floor in this band', all(result%selected_set == [8, 0]) .and. &
+  call assert_true('first admissible trial needs no floor in this band', all(result%selected_set == [12, 0]) .and. &
     result%floor_evaluations == 0 .and. size(result%floor_attempts) == 0 .and. &
     all(result%floors == 0._wp) .and. all(result%ray_floors == 0._wp))
   if (result%status == NEUTRAL_OK) call check_affine_projection()
@@ -221,7 +221,7 @@ program test_qnm_band_survey
   probe_settings%gram_cutoff = 1._wp
   call survey_qnm_band(probe, prepare_probe, evaluate_probe, survey_node_counts, .false., probe_settings, probe_window, refusal)
   call assert_true('Gram cutoff admits the second trial at equality', refusal%status == NEUTRAL_OK .and. &
-    all(refusal%selected_set == [5, 0]) .and. refusal%gram_condition == 1._wp .and. refusal%floor_evaluations == 0)
+    all(refusal%selected_set == [8, 0]) .and. refusal%gram_condition == 1._wp .and. refusal%floor_evaluations == 0)
 
   probe = 8
   checked_calls = 0
@@ -352,7 +352,7 @@ contains
 
     call survey_displacement_background(band(2), grid, status, trials, counts, unavailable, roots, nodes)
     call assert_true('displacement survey completed on its production grid', &
-      status == NEUTRAL_OK .and. all(grid == [SDIV, 8]) .and. all(trials == [8, 0]))
+      status == NEUTRAL_OK .and. all(grid == [SDIV, 8]) .and. all(trials == [12, 0]))
     call assert_true('displacement survey found three roots and completed every window', all(counts == [3, 0]))
     if (counts(1) /= size(shooting_hz)) return
     expected = 2._wp*acos(-1._wp)*time_unit*shooting_hz
@@ -474,7 +474,7 @@ contains
     gram(1,1) = 1._wp
     gram(size(gram,1),size(gram,1)) = 1._wp
     condition = 1._wp
-    if (probe == 7 .and. orders(1) == 8) condition = 2._wp
+    if (probe == 7 .and. all(orders == settings%spherical_trials(:,1))) condition = 2._wp
     status = NEUTRAL_OK
   end subroutine prepare_probe
 

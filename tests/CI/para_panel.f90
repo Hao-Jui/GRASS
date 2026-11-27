@@ -66,7 +66,7 @@ module para_mod
   real(wp) :: qnm_lower_edge_hz = 390.06509610297365_wp
   real(wp) :: qnm_upper_edge_hz = 15000._wp
   integer :: neutral_m = 2
-  integer :: neutral_j_max = 3, neutral_k_max = 1
+  integer :: neutral_j_max = 5, neutral_k_max = 2
   real(wp) :: neutral_min_overlap = 0.7_wp
   real(wp) :: neutral_linear_tol = 1.e-8_wp, neutral_conservation_tol = 0.05_wp
   real(wp) :: neutral_point_tol = 1.e-3_wp

@@ -36,23 +36,24 @@ for choice in rotation derivative shoot-stall shoot-nonfinite no-omega; do
     exit 1
   fi
 done
+zero_tail='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'
 for choice in valid wrong_m wrong_eos zero_coefficients nonfinite_coefficients untagged m0_basis; do
   m=2
   eos=MPA1
-  coefficients='1 0 0 0 0 0 0 0'
+  coefficients="1 $zero_tail"
   tag='# trial basis: m>=2 shifted Jacobi v1'
   expected='neutral: incompatible or malformed continuation reference'
   case "$choice" in
     wrong_m) m=3 ;;
     wrong_eos) eos=other ;;
-    zero_coefficients) coefficients='0 0 0 0 0 0 0 0' ;;
-    nonfinite_coefficients) coefficients='NaN 0 0 0 0 0 0 0' ;;
+    zero_coefficients) coefficients="0 $zero_tail" ;;
+    nonfinite_coefficients) coefficients="NaN $zero_tail" ;;
     untagged) tag=''; expected='m>=2 continuation now requires shifted Jacobi coefficients' ;;
     m0_basis) tag='# trial basis: m=0 shifted Jacobi v1'; expected='m>=2 continuation now requires shifted Jacobi coefficients' ;;
   esac
   cat > "$work/reference" <<EOF
 # EOS: $eos
-# m, n_s, n_mu, j_max, k_max: $m 201 8 3 1
+# m, n_s, n_mu, j_max, k_max: $m 201 8 5 2
 $tag
 # trial coefficients: $coefficients
 # r mu log_enthalpy delta_U

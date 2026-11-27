@@ -130,10 +130,10 @@ contains
       call assert_true('wrong lapse sign moves F', abs(real(wrong(root),wp)/reference_f-1._wp) > lapse_bar)
     end if
 
-    if (n_mu == 8 .and. j_max == 8) then
+    if (n_mu == 8 .and. j_max == 12) then
       call dirac_background_modes(huge(1._wp), grid, status, trials, root_counts, unavailable, mode_omega, mode_nodes)
       call assert_true('solution_properties entry', status == NEUTRAL_OK .and. len_trim(unavailable) == 0 .and. &
-        all(trials == [8, 0]) .and. all(grid == [n_s, 8]) .and. root_counts(1) == size(omega) .and. &
+        all(trials == [12, 0]) .and. all(grid == [n_s, 8]) .and. root_counts(1) == size(omega) .and. &
         root_counts(2) == 0)
       if (status == NEUTRAL_OK) call assert_true('entry roots equal the direct solve', &
         all(mode_omega == omega) .and. all(mode_nodes == nodes))
