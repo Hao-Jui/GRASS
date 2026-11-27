@@ -6,6 +6,17 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: production limiter at the surface LOCATED: the weak Euler readout of d_r(delta g_tt) through the nine-node interpolant, across the EOS tail join (dev pick ba95a68; scratch only)
+
+- `records/qnm/production_limiter.md/.tsv`, evidence 77 files. Current dev form, GREEN_CELL, strict stop, sphere MPA1_SR, cell rule 801, displacement F (8,3); Im x 1e9. No Wolfram script written (the archived stencil/hat identity is reused).
+- Poles: 801 x 8 Im -16.622 (Re 2.438511894612); 1601 x 8 from the same 801 equilibrium by evaluator fill (scratch adapter: production caps the receiver at SDIV, `displacement_qnm_mod.f90:217`) Im -1.970 (Re 2.438511795552), 8.44x smaller.
+- Budget of the 801 -> 1601 change (first order +14.6532, polished +14.6523; closes to 5e-20): weak Euler readout +82.1 %, surface metric rows +66.0 %, wet interior -45.7 %, exterior -2.4 %, outer -0.03 %, centre 0.
+- Dominant load: the radial derivative of the perturbed tt metric field, taken as the derivative of the native nine-node interpolation at the weak quadrature points: +11.989 (entirely tt; first monopole test function +13.03, second -1.57; with quadrature and weights held fixed +11.993). Confirming intervention (that readout alone replaced by the restricted fine action): predicted +11.98919, measured +11.98897; remaining Im -4.633.
+- Surface metric rows: the four loads nearly cancel; the background coefficient contributes +867.6 before cancellation (still large with the exact supply, cancelled by the others).
+- Regularity model: a fitted d^(q+1) term (join 4.10 coarse cells wet; tt amplitude (-1.33 - 1.45 i)e-4) reproduces the secondary METRIC stencil load within 4.7 % at offsets -1, 0, +1, and the weak load's first trial row within 29 %, but gets the SIGN wrong at cells -5, -4, -3 around the EOS join: the dominant weak load alternates across the join within the interpolant's reach. The surface power alone does not explain it; the join does.
+- H1: surface metric rows +83.5 %, weak Euler -8.1 %: a different limiter from F, consistent with the adapted basis not helping H1 in the prototype.
+- Label WEAK-EULER. Note: 6d588e2 (consistent lapse term) made this readout the derivative of the interpolant; what limits now is the accuracy of that nine-node interpolant where the perturbed metric is not smooth (surface power and join). Not checked: grids beyond 1601, other EOS, rotation. Worktree `GRASS.wt/limiter` pruned.
+
 ## 2026-11-26: exact background supply under the cell rule LANDED with structural surface panels (dev 9d55325, 2a86b08, 9cdcea0, 143ffa3)
 
 - Owner approved: scope = every solver sharing the perturbation grid switches under GREEN_CELL; private adapter name `green_point_potentials`; cost fixed before landing. `records/qnm/exact_supply_landing.patch` removed (superseded). Suite on dev 75/75, 107.3 s; default GREEN_NODAL byte-identical apart from timing. Rollback: `git revert 143ffa3 9cdcea0 2a86b08 9d55325`.
