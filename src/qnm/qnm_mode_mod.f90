@@ -182,8 +182,8 @@ module qnm_mode_mod
   ! Diagnostics of sampled_qnm_roots: true evaluations (samples and certification), samples, degree of the final
   ! model, held-out error (rules 1, 2: the half-degree model at the samples it did not use, largest Frobenius norm
   ! over the largest sample norm; rule 3: largest change of the Taylor coefficients between N/2 and N samples over
-  ! the largest coefficient), Laurent ratio and its bar (rule 3), the model of the scaled pencil diag(G)^-1/2 S
-  ! diag(G)^-1/2 in the variable t = (omega-centre)/half (Chebyshev or monomial basis), the model roots of the
+  ! the largest coefficient), Laurent ratio and its bar (rule 3), the model of the pencil S (its trials are
+  ! orthonormal for G) in the variable t = (omega-centre)/half (Chebyshev or monomial basis), the model roots of the
   ! previous nested degree (polished, not certified), whether the stopping rule of rules 2, 3 was met before the
   ! largest degree, and, per returned root, acceptance at the rounding floor. Rule 4 (rational): degree is the
   ! support size of the final fit, held_out its largest relative residual off the support, model(:,:,1:degree) its
@@ -197,7 +197,6 @@ module qnm_mode_mod
     integer :: hermite_polish_refusals = 0, hermite_certification_refusals = 0, hermite_near_poles = 0
     logical :: chebyshev = .true., converged = .false., rational = .false.
     complex(wp) :: centre = (0._wp, 0._wp), half = (0._wp, 0._wp)
-    real(wp), allocatable :: scale(:)
     real(wp), allocatable :: tolerances(:)
     type(qnm_root_certificate), allocatable :: certificates(:)
     complex(wp), allocatable :: model(:,:,:), coarse_roots(:), support(:), weights(:)
@@ -499,8 +498,9 @@ contains
   !     max(2 |c_N/2|, 1e-13 max |c_k|), a pole of S inside the disk; model roots with |lambda| < 0.9 R;
   !   band = [a, b] with survey (rule 4): set-valued AAA rational model on the band survey's windows, the windows
   !     that fail its checks listed in report%fallback (rational_band).
-  ! degree replaces 4, 12 or N/2; below 2 it is refused. Model roots: polynomial_pencil of the model of the scaled
-  ! pencil (G^-1 S is never formed), zggev, then muller_qnm_root on the smallest eigenvalue of the model pencil.
+  ! degree replaces 4, 12 or N/2; below 2 it is refused. Model roots: polynomial_pencil of the model of the pencil
+  ! (G^-1 S is never formed), zggev, then muller_qnm_root on the smallest eigenvalue of the model pencil. Every
+  ! closure supplies pencils on trials orthonormal for G (orthonormal_trial_basis), so samples are not rescaled.
   ! Certification: a true evaluation gives mu and the estimate |mu/mu'|/|omega| (mu' by central difference on the
   ! model), accepted at tolerance (default 1e-10), otherwise omega takes the Newton step, at most three true
   ! evaluations; with stagnation an estimate below 1e-9 that fails to decrease twice is accepted at the rounding floor
@@ -548,7 +548,7 @@ contains
     type(hermite_model), pointer :: active_hermite
     complex(wp), allocatable :: samples(:,:,:), candidates(:), previous(:), vector_list(:,:), hermite_training_nodes(:)
     complex(wp), allocatable :: root_steps(:)
-    real(wp), allocatable :: scaled_gram(:,:), window_limits(:,:)
+    real(wp), allocatable :: window_limits(:,:)
     logical, allocatable :: floor_list(:)
     complex(wp) :: root, t, vector(size(gram,1)), accepted_step
     real(wp) :: stop_tolerance, estimate, cert_tolerance, locality, ellipse_radius, duplicate_tolerance
@@ -586,11 +586,6 @@ contains
     if (nt == 0 .or. size(gram,2) /= nt .or. .not. all(ieee_is_finite(gram))) return
     if (any([(gram(i,i), i = 1, nt)] <= 0._wp)) return
     if (.not. ieee_is_finite(stop_tolerance) .or. stop_tolerance <= 0._wp) return
-    allocate(info%scale(nt), scaled_gram(nt,nt))
-    info%scale = [(1._wp/sqrt(gram(i,i)), i = 1, nt)]
-    do j = 1, nt
-      scaled_gram(:,j) = info%scale*gram(:,j)*info%scale(j)
-    end do
     if (present(seed)) then
       d = 4
       if (present(degree)) d = degree
@@ -727,7 +722,7 @@ contains
       complex(wp), allocatable :: first(:,:), second(:,:), exact(:,:), exact_first(:,:), exact_second(:,:)
       type(qnm_survey_sample), allocatable :: grown(:)
       type(qnm_root_certificate) :: evaluation
-      complex(wp) :: sample_vector(nt), approximation(nt,nt), scaled(nt,nt), slope, eigenvalue
+      complex(wp) :: sample_vector(nt), approximation(nt,nt), slope, eigenvalue
       real(wp) :: isolation, scale, difference
       integer :: k, factorizations, model_status
       logical :: valid_exact, with_slope, with_second
@@ -846,11 +841,8 @@ contains
         if (all(abs((omega-info%centre)/info%half-hermite_training_nodes) >= 1.e-12_wp)) then
           call evaluate_hermite_pencil(omega, approximation, model_status)
           if (model_status == NEUTRAL_OK) then
-            do k = 1, nt
-              scaled(:,k) = info%scale*pencil(:,k)*info%scale(k)
-            end do
-            scale = sqrt(sum(abs(scaled)**2))
-            difference = sqrt(sum(abs(approximation-scaled)**2))
+            scale = sqrt(sum(abs(pencil)**2))
+            difference = sqrt(sum(abs(approximation-pencil)**2))
             if (scale > tiny(1._wp) .and. ieee_is_finite(difference)) &
               info%loewner_held_out = max(info%loewner_held_out, difference/scale)
           end if
@@ -858,22 +850,19 @@ contains
       end if
     end subroutine sample_survey_pencil
 
-    ! One true sample, diagonally scaled; info counts it.
-    subroutine take_sample(omega, scaled)
+    ! One true sample; info counts it.
+    subroutine take_sample(omega, sampled)
       complex(wp), intent(in) :: omega
-      complex(wp), intent(out) :: scaled(:,:)
+      complex(wp), intent(out) :: sampled(:,:)
       complex(wp), allocatable :: pencil(:,:)
       complex(wp) :: value
-      integer :: q
 
       info%evaluations = info%evaluations+1; info%samples = info%samples+1
       call sample_survey_pencil(omega, value, pencil, status, skip_rcond=.true.)
       if (status /= NEUTRAL_OK) return
       status = NEUTRAL_BAD_INPUT
       if (.not. valid_pencil(pencil)) return
-      do q = 1, nt
-        scaled(:,q) = info%scale*pencil(:,q)*info%scale(q)
-      end do
+      sampled = pencil
       status = NEUTRAL_OK
     end subroutine take_sample
 
@@ -1075,7 +1064,7 @@ contains
       real(wp) :: isolation
 
       call smallest_qnm_eigenvalue(polynomial_matrix_value(info%model, (omega-info%centre)/info%half, &
-        info%chebyshev), scaled_gram, value, model_vector, isolation, status)
+        info%chebyshev), gram, value, model_vector, isolation, status)
     end subroutine model_mu
 
     ! model_mu of the rational model (rule 4). Kept apart so that model_mu compiles as before: with both models in
@@ -1089,10 +1078,10 @@ contains
 
       if (associated(active_hermite)) then
         call evaluate_hermite_pencil(omega, pencil, status)
-        if (status == NEUTRAL_OK) call smallest_qnm_eigenvalue(pencil, scaled_gram, value, model_vector, isolation, status)
+        if (status == NEUTRAL_OK) call smallest_qnm_eigenvalue(pencil, gram, value, model_vector, isolation, status)
       else
         call smallest_qnm_eigenvalue(barycentric_matrix_value(info%model, info%support, info%weights, &
-          (omega-info%centre)/info%half), scaled_gram, value, model_vector, isolation, status)
+          (omega-info%centre)/info%half), gram, value, model_vector, isolation, status)
       end if
     end subroutine rational_mu
 
@@ -1101,7 +1090,7 @@ contains
       complex(wp), intent(out) :: pencil(:,:)
       integer, intent(out) :: status
       complex(wp), allocatable :: exact(:,:)
-      integer :: j, factorizations
+      integer :: factorizations
 
       pencil = hermite_matrix_value(active_hermite%values, active_hermite%nodes, active_hermite%weights, &
         (omega-info%centre)/info%half, active_hermite%derivatives)
@@ -1113,9 +1102,7 @@ contains
         if (status /= NEUTRAL_OK) return
         status = NEUTRAL_BAD_INPUT
         if (factorizations /= 0 .or. .not. valid_pencil(exact)) return
-        do j = 1, nt
-          pencil(:,j) = pencil(:,j)+info%scale*exact(:,j)*info%scale(j)
-        end do
+        pencil = pencil+exact
       end if
       status = NEUTRAL_OK
     end subroutine evaluate_hermite_pencil
@@ -1497,7 +1484,7 @@ contains
       complex(wp), allocatable :: exact_polynomial(:,:,:), nodes(:)
       complex(wp) :: jet(nt,nt,3), exact(nt,nt,3), coordinate, dlambda_dt
       real(wp) :: gap, guard_condition
-      integer :: k, j, count, cached, multiplicity
+      integer :: k, count, cached, multiplicity
 
       if (present(training_refused)) training_refused = .false.
       cached = survey%cached
@@ -1518,25 +1505,19 @@ contains
           jet = entry%jet
           exact = 0._wp
           if (has_exact) exact = entry%exact_jet
-          do j = 1, nt
-            if (allocated(full)) then
-              full(:,j,count) = info%scale*jet(:,j,1)*info%scale(j)
-              full_jets(:,j,count,1) = dlambda_dt*(info%scale*jet(:,j,2)*info%scale(j))
-              full_jets(:,j,count,2) = dlambda_dt**2*(info%scale*jet(:,j,3)*info%scale(j))
-            end if
-            matrices(:,j,count) = info%scale*(jet(:,j,1)-exact(:,j,1))*info%scale(j)
-            derivatives(:,j,count,1) = dlambda_dt*(info%scale*(jet(:,j,2)-exact(:,j,2))*info%scale(j))
-            derivatives(:,j,count,2) = dlambda_dt**2*(info%scale*(jet(:,j,3)-exact(:,j,3))*info%scale(j))
-          end do
+          if (allocated(full)) then
+            full(:,:,count) = jet(:,:,1)
+            full_jets(:,:,count,1) = dlambda_dt*jet(:,:,2)
+            full_jets(:,:,count,2) = dlambda_dt**2*jet(:,:,3)
+          end if
+          matrices(:,:,count) = jet(:,:,1)-exact(:,:,1)
+          derivatives(:,:,count,1) = dlambda_dt*(jet(:,:,2)-exact(:,:,2))
+          derivatives(:,:,count,2) = dlambda_dt**2*(jet(:,:,3)-exact(:,:,3))
           if (count == 1 .and. has_exact .and. survey%quadratic_exact) then
             allocate(exact_polynomial(nt,nt,0:2))
-            do j = 1, nt
-              exact_polynomial(:,j,2) = (0.5_wp*dlambda_dt**2)*(info%scale*exact(:,j,3)*info%scale(j))
-              exact_polynomial(:,j,1) = dlambda_dt*(info%scale*exact(:,j,2)*info%scale(j))- &
-                2._wp*coordinate*exact_polynomial(:,j,2)
-              exact_polynomial(:,j,0) = info%scale*exact(:,j,1)*info%scale(j)- &
-                coordinate*(exact_polynomial(:,j,1)+coordinate*exact_polynomial(:,j,2))
-            end do
+            exact_polynomial(:,:,2) = (0.5_wp*dlambda_dt**2)*exact(:,:,3)
+            exact_polynomial(:,:,1) = dlambda_dt*exact(:,:,2)-2._wp*coordinate*exact_polynomial(:,:,2)
+            exact_polynomial(:,:,0) = exact(:,:,1)-coordinate*(exact_polynomial(:,:,1)+coordinate*exact_polynomial(:,:,2))
           end if
         end associate
       end do

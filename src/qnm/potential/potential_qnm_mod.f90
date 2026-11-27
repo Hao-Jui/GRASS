@@ -4,6 +4,7 @@ module potential_qnm_mod
   ! on trial functions; the metric is eliminated by one band solve and the weak form of R30 is projected on the trials.
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
+  use lapack_interfaces_mod, only: dgemm
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_BRANCH_LOST
   use toolkit_mod, only: radial_interp_stencil, prepare_radial_stencil, complex_radial_value, &
     interp_stencil, n_order, max_or_nan
@@ -11,7 +12,7 @@ module potential_qnm_mod
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, &
     solve_block_system, block_row, block_sample_factor, surface_product_quadrature, perturbation_radial_nodes, &
     surface_product_set, surface_product_points, surface_moment_rows, add_surface_matter, SURFACE_KERNEL_HALF_WIDTH
-  use trial_functions_mod, only: make_trial_functions
+  use trial_functions_mod, only: make_trial_functions, orthonormal_trial_basis
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_components, outgoing_factor, &
     qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_field_band, vacuum_node_terms, &
@@ -40,6 +41,9 @@ module potential_qnm_mod
   real(wp), parameter :: node_clearance = 0.02_wp
 
   ! omega-independent data: grid, fluid state on the grid, trial jets, surface-fitted quadrature and Gram matrix.
+  ! Every trial array is on the orthonormal basis of orthonormal_trial_basis (coefficients c on it are transform c on
+  ! the trials of make_trial_functions, trial coefficients c are inverse c on it; gram_condition is that of the trial
+  ! Gram); for the truncation set the nested columns are orthonormalised first, so they keep their span.
   ! density_rhs is the unphased EOS density moment times the trial potential and density-only stress components.
   ! With coefficient_form (prepare_potential_form): vacuum_terms, the vacuum node blocks A0 + l A1 + l^2 A2 packed as
   ! one block row (600, n_s n_mu); per fluid grid node matter_terms(:,:,:,c,i,j) (unit jets t = 1..3) and
@@ -50,12 +54,12 @@ module potential_qnm_mod
     integer :: status = NEUTRAL_BAD_INPUT
     type(qnm_grid) :: grid
     integer :: m_mode = 0, nt = 0, powers(2,10) = 0
-    real(wp) :: mass = 0._wp, Omega = 0._wp
+    real(wp) :: mass = 0._wp, Omega = 0._wp, gram_condition = huge(1._wp)
     logical, allocatable :: fluid(:,:), quad_fluid(:,:)
     real(wp), allocatable :: e(:,:), p(:,:), cs2(:,:), trial_jets(:,:,:,:)
     complex(wp), allocatable :: density_rhs(:,:,:,:)
     real(wp), allocatable :: x(:,:), q(:,:,:,:), qe(:,:), qp(:,:), qcs2(:,:), volume(:,:), quad_trials(:,:,:,:)
-    real(wp), allocatable :: gram(:,:)
+    real(wp), allocatable :: gram(:,:), transform(:,:), inverse(:,:)
     logical :: coefficient_form = .false.
     integer :: poles = 0
     real(wp) :: coefficient_gap = huge(1._wp)
@@ -283,19 +287,23 @@ contains
   end subroutine survey_nonradial_background
 
   ! l = |m|+2k of the trial family of largest Gram norm in an eigenvector: the degree itself without rotation,
-  ! the dominant one with rotation; -1 if undetermined.
+  ! the dominant one with rotation; -1 if undetermined. The family part of the trial coefficients (transform vector)
+  ! is inverse(:,family) times them on the orthonormal basis.
   integer function dominant_trial_degree(setup, trials, vector) result(degree)
     type(potential_qnm_setup), intent(in) :: setup
     integer, intent(in) :: trials(2)
     complex(wp), intent(in) :: vector(:)
     real(wp) :: norms(0:trials(2))
+    complex(wp) :: trial(size(vector)), part(size(vector))
     integer :: k, first, last
 
     degree = -1
     if (any(trials < 0) .or. size(vector) /= setup%nt .or. setup%nt /= product(trials+1)) return
+    trial = matmul(setup%transform, vector)
     do k = 0, trials(2)
       first = k*(trials(1)+1)+1; last = first+trials(1)
-      norms(k) = real(dot_product(vector(first:last), matmul(setup%gram(first:last,first:last), vector(first:last))), wp)
+      part = matmul(setup%inverse(:,first:last), trial(first:last))
+      norms(k) = real(dot_product(part, matmul(setup%gram, part)), wp)
     end do
     if (.not. all(ieee_is_finite(norms))) return
     if (maxval(norms) > 0._wp) degree = abs(setup%m_mode)+2*(maxloc(norms, dim=1)-1)
@@ -428,6 +436,12 @@ contains
               setup%point_density = setup%point_density(:,cols,:)
               if (allocated(setup%rhs_terms)) setup%rhs_terms = setup%rhs_terms(:,cols,:,:,:)
               if (allocated(setup%point_rhs)) setup%point_rhs = setup%point_rhs(:,cols,:,:)
+              ! The nested columns were orthonormalised first: transform and inverse keep their (cols, cols) blocks,
+              ! and the trial Gram of the nested set is inverse^T gram inverse, of condition cond(inverse)^2.
+              setup%transform = setup%transform(cols,cols)
+              setup%inverse = setup%inverse(cols,cols)
+              call qnm_gram_condition(setup%inverse, setup%gram_condition, setup%status)
+              if (setup%status == NEUTRAL_OK) setup%gram_condition = setup%gram_condition**2
             end associate
           else
             allocate(trial%setup)
@@ -435,7 +449,7 @@ contains
             state%work%setups = state%work%setups+1
           end if
           trial%status = trial%setup%status
-          if (trial%status == NEUTRAL_OK) call qnm_gram_condition(trial%setup%gram, trial%gram_condition, trial%status)
+          trial%gram_condition = trial%setup%gram_condition
           call system_clock(finished)
           state%work%setup_wall(slot) = real(finished-started, wp)/real(rate, wp)
         end if
@@ -638,11 +652,12 @@ contains
     type(stationary_point) :: geometry
     complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), zero_velocity(4) = (0._wp, 0._wp)
     complex(wp) :: stress(4,4), density_components(10)
-    real(wp), allocatable :: trial(:,:,:), radial_slope(:,:,:), polar_slope(:,:,:)
+    real(wp), allocatable :: trial(:,:,:), radial_slope(:,:,:), polar_slope(:,:,:), work(:)
     real(wp) :: nodal_response(n_s,n_mu)
     real(wp) :: q(4,6), sn, norm_u, log_h
     type(surface_product_set) :: products
-    integer :: i, j, k, b, status, n_q
+    integer :: i, j, k, status, n_q
+    logical :: nested
 
     setup%status = NEUTRAL_BAD_INPUT
     if (active_theory /= THEORY_GR .or. n_PT > 0) return
@@ -684,7 +699,7 @@ contains
       call surface_fitted_quadrature(grid%s, grid%mu, grid%wm, grid%potentials, setup%x, setup%q, setup%qe, &
         setup%qp, setup%qcs2, setup%volume)
       n_q = size(setup%x,1)-1
-      allocate(setup%quad_fluid(n_q,n_mu), setup%quad_trials(3,n_q,n_mu,setup%nt), setup%gram(setup%nt,setup%nt))
+      allocate(setup%quad_fluid(n_q,n_mu), setup%quad_trials(3,n_q,n_mu,setup%nt))
       setup%quad_fluid = setup%qe(1:n_q,:)+setup%qp(1:n_q,:) > 0._wp .and. setup%qcs2(1:n_q,:) > 0._wp
       ! Nodal density response here; the corrected surface moments of the density, pressure/velocity and matter
       ! terms come from the product points per lambda (surface_rows).
@@ -717,12 +732,30 @@ contains
     end associate
     call prepare_surface_points(setup, products, j_max, k_max, status)
     if (status /= NEUTRAL_OK) return
-    do k = 1, setup%nt
-      do b = 1, setup%nt
-        setup%gram(b,k) = sum(setup%volume*setup%quad_trials(1,:,:,b)*setup%quad_trials(1,:,:,k))
+    if (.not. all(ieee_is_finite(setup%trial_jets))) return
+    ! Every trial array moves to the orthonormal basis of the volume Gram before any pencil is assembled.
+    nested = j_max == potential_truncation_set(1) .and. k_max == potential_truncation_set(2)
+    call orthonormal_trial_basis(reshape(setup%quad_trials(1,:,:,:), [n_q*n_mu, setup%nt]), &
+      reshape(setup%volume, [n_q*n_mu]), setup%transform, status, setup%inverse, setup%gram_condition, setup%gram, &
+      nested_columns(:merge(size(nested_columns), 0, nested)))
+    if (status /= NEUTRAL_OK) return
+    ! The rows of each trial array times transform, through one work buffer.
+    allocate(work(3*max(n_s, n_q)*n_mu*setup%nt))
+    call dgemm('N', 'N', 3*n_s*n_mu, setup%nt, setup%nt, 1._wp, setup%trial_jets, 3*n_s*n_mu, setup%transform, &
+      setup%nt, 0._wp, work, 3*n_s*n_mu)
+    setup%trial_jets = reshape(work(:size(setup%trial_jets)), shape(setup%trial_jets))
+    call dgemm('N', 'N', 3*n_q*n_mu, setup%nt, setup%nt, 1._wp, setup%quad_trials, 3*n_q*n_mu, setup%transform, &
+      setup%nt, 0._wp, work, 3*n_q*n_mu)
+    setup%quad_trials = reshape(work(:size(setup%quad_trials)), shape(setup%quad_trials))
+    do j = 1, n_mu
+      do i = 1, n_s
+        setup%density_rhs(:,:,i,j) = matmul(setup%density_rhs(:,:,i,j), setup%transform)
       end do
     end do
-    if (.not. all(ieee_is_finite(setup%gram)) .or. .not. all(ieee_is_finite(setup%trial_jets))) return
+    do k = 1, size(setup%point_x)
+      setup%point_trials(:,:,k) = matmul(setup%point_trials(:,:,k), setup%transform)
+      setup%point_density(:,:,k) = matmul(setup%point_density(:,:,k), setup%transform)
+    end do
     setup%status = NEUTRAL_OK
     if (present(coefficient_form)) then
       if (.not. coefficient_form) return

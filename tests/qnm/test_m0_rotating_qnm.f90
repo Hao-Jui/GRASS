@@ -18,7 +18,7 @@ program test_m0_rotating_qnm
   use displacement_qnm_mod, only: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, &
     evaluate_displacement_qnm, solve_displacement_qnm, displacement_point, displacement_grid_point
   use stationary_metric_mod, only: stationary_point
-  use test_utils, only: assert_true, max_or_nan, test_summary
+  use test_utils, only: assert_true, max_or_nan, test_summary, inverse_matrix
   implicit none
   integer, parameter :: N_DELTAS = 3
   integer :: n_mu = 6, j_max = 5, k_max = 3
@@ -75,7 +75,7 @@ program test_m0_rotating_qnm
   call assert_true('axis-1 F root: no sign change of xi^r on any ray', result%ray_nodes == 0)
   sigma2(0) = real(result%omega, wp)**2
   omega_previous = result%omega
-  previous = result%coefficients
+  previous = matmul(setup%transform, result%coefficients)
 
   ! Check 1: axis ratios 1 - delta from the smallest delta, each started at the previous root.
   do k = N_DELTAS, 1, -1
@@ -90,7 +90,7 @@ program test_m0_rotating_qnm
     call assert_true('rotating F root: no sign change of xi^r on any ray', result%ray_nodes == 0)
     sigma2(k) = real(result%omega, wp)**2
     omega_previous = result%omega
-    previous = result%coefficients
+    previous = matmul(setup%transform, result%coefficients)
   end do
   omega_rotating = result%omega
   extrapolant = sigma2(N_DELTAS)-axis_deltas(N_DELTAS)*(sigma2(N_DELTAS-1)-sigma2(N_DELTAS))/ &
@@ -157,18 +157,20 @@ contains
 
   ! Overlap on (sqrt(E c_s^2) b, sqrt(kappa-tilde) Omega-hat_0) with weight beta on the setup's quadrature, the
   ! neutral solver's selector measure (axisymmetric_neutral_mod.f90:285-286, :294); b and Omega-hat_0 from the
-  ! displacement part of rows 3, 4, 7 and the local inverse.
+  ! displacement part of rows 3, 4, 7 and the local inverse. a is on the setup's basis, b on the trials of
+  ! make_trial_functions (transform^-1 b on the setup's basis), as the previous axis left it.
   real(wp) function mode_overlap(a, b)
     complex(wp), intent(in) :: a(:), b(:)
-    complex(wp) :: cross, cx(3,2), samples(2,2), xi(4,2)
+    complex(wp) :: cross, cx(3,2), samples(2,2), xi(4,2), b_setup(size(b))
     real(wp) :: norms(2)
     integer :: i, j, v
     cross = 0._wp; norms = 0._wp
+    b_setup = matmul(inverse_matrix(setup%transform), b)
     do j = 1, setup%grid%n_mu
       do i = 1, size(setup%weight,1)
         associate(maps => setup%quad_maps(i,j))
           xi(:,1) = matmul(setup%quad_xi(:,i,j,:), a)
-          xi(:,2) = matmul(setup%quad_xi(:,i,j,:), b)
+          xi(:,2) = matmul(setup%quad_xi(:,i,j,:), b_setup)
           do v = 1, 2
             cx(:,v) = matmul(maps%displacement, xi(:,v))
             samples(1,v) = sqrt(maps%energy*maps%cs2)*(-cx(1,v)/maps%n)

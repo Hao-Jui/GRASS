@@ -15,7 +15,7 @@ module axisymmetric_neutral_mod
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, potential_variation_metric, local_maps, &
     prepare_local_maps, background_of
-  use trial_functions_mod, only: make_trial_functions, M0_TRIAL_BASIS
+  use trial_functions_mod, only: make_trial_functions, orthonormal_trial_basis, M0_TRIAL_BASIS
   use f_mode_continuation_mod, only: find_projected_mode
   use stationary_f_mode_mod, only: physical_mode, prepare_stationary_grid, surface_fitted_quadrature, field_jets
   implicit none
@@ -298,7 +298,8 @@ contains
       matmul(transpose(spread(weight, 2, nt)*dj(:,1:nt)), om0)
     gram = matmul(transpose(samples), spread([weight, weight], 2, nc)*samples)
     result%local_defect = sqrt(sum((gram(1:nt,1:nt)-local_a(:,1:nt))**2))/sqrt(sum(gram(1:nt,1:nt)**2))
-    call whiten(samples, [weight, weight], z)
+    ! Orthonormal basis z of the weighted sample range: relabelings (negligible content) removed.
+    call orthonormal_trial_basis(samples, [weight, weight], z, status, rank_tolerance=RANK_TOL)
     result%rank = size(z,2)
     result%status = NEUTRAL_DEGENERATE
     result%message = 'm=0 neutral: empty space after removing relabelings'
@@ -514,29 +515,6 @@ contains
       end do
     end function total_angular_momentum
 
-    ! Orthonormal basis z of the weighted sample range: relabelings (negligible content) removed.
-    subroutine whiten(values, w, basis)
-      real(wp), intent(in) :: values(:,:), w(:)
-      real(wp), allocatable, intent(out) :: basis(:,:)
-      real(wp), allocatable :: sw(:,:), sigma(:), vt(:,:), work(:)
-      real(wp) :: unused(1,1)
-      integer :: m, n, r, lapack_info, col
-      m = size(values,1); n = size(values,2)
-      allocate(sw(m,n), sigma(n), vt(n,n), work(1))
-      sw = spread(sqrt(w), 2, n)*values
-      call dgesvd('N', 'A', m, n, sw, m, sigma, unused, 1, vt, n, work, -1, lapack_info)
-      r = int(work(1)); deallocate(work); allocate(work(r))
-      call dgesvd('N', 'A', m, n, sw, m, sigma, unused, 1, vt, n, work, size(work), lapack_info)
-      if (lapack_info /= 0 .or. .not. all(ieee_is_finite(sigma))) then
-        allocate(basis(n,0)); return
-      end if
-      r = count(sigma > RANK_TOL*sigma(1))
-      allocate(basis(n,r))
-      do col = 1, r
-        basis(:,col) = vt(col,:)/sigma(col)
-      end do
-    end subroutine whiten
-
     subroutine build_reference()
       real(wp) :: rq, bq
       integer :: ii, jj, idx, n_ref
@@ -588,7 +566,7 @@ contains
       real(wp) :: unused(1,1)
       integer :: m, n, lapack_info, lwork
       ! Displacement rows and columns whitened by their own samples; the uniform column normalised.
-      call whiten(samples(:,1:nt), [weight, weight], zz)
+      call orthonormal_trial_basis(samples(:,1:nt), [weight, weight], zz, lapack_info, rank_tolerance=RANK_TOL)
       allocate(cols(nt,size(zz,2)+1))
       cols(:,1:size(zz,2)) = matmul(amat(1:nt,1:nt), zz)
       cols(:,size(zz,2)+1) = amat(1:nt,nc)/norm2(amat(1:nt,nc))*sqrt(sum(cols(:,1:size(zz,2))**2)/size(zz,2))

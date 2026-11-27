@@ -24,7 +24,7 @@ program test_dirac_qnm
   use stationary_metric_mod, only: stationary_point, linearized_ricci
   use lapack_interfaces_mod, only: dposv
   use cheb_mod, only: cheb_std_base, cheb_get_deriv_point, cheb_get_val_point
-  use test_utils, only: assert_true, max_or_nan, test_summary
+  use test_utils, only: assert_true, max_or_nan, test_summary, inverse_matrix
   implicit none
   integer :: n_mu = 8, j_max = 8
   integer :: spherical_overtones = 1
@@ -155,6 +155,7 @@ contains
     type(dirac_diagnostics) :: diagnostics
     real(wp), allocatable :: rho0(:,:), gama0(:,:), alpha0(:,:), ww0(:,:), enth0(:,:), omg0(:,:)
     real(wp), allocatable :: mass_action(:,:), fractions(:,:), gram_family(:,:), trial_coefficients(:,:), previous(:)
+    real(wp), allocatable :: right(:,:), trial_gram(:,:), trial_inverse(:,:)
     real(wp) :: r_e0, h_center0, spin(3), sigma2(3), residual(3), delta(3), coeff(0:2), slope, gap, sigma0
     real(wp) :: overlap, best, previous_norm, root_norm
     integer :: step, family, n_r, radial_start, polar_start, gradient, k, f_root, ref_root, n_ladder
@@ -202,8 +203,12 @@ contains
       if (status /= NEUTRAL_OK) return
       call assert_true('metric block residual', diagnostics%block_residual <= 1.e-10_wp)
 
-      ! Each fraction is a kinetic-Gram orthogonal projection onto one trial family.
-      mass_action = matmul(setup%gram, diagnostics%right)
+      ! Each fraction is a kinetic-Gram orthogonal projection onto one trial family, on the trials of
+      ! make_trial_functions (coefficients transform c, Gram transform^-T G transform^-1).
+      right = matmul(setup%transform, diagnostics%right)
+      trial_inverse = inverse_matrix(setup%transform)
+      trial_gram = matmul(transpose(trial_inverse), matmul(setup%gram, trial_inverse))
+      mass_action = matmul(trial_gram, right)
       do family = 0, k_max
         radial_start = 1+family*n_r
         indices(:n_r) = [(k,k=radial_start,radial_start+n_r-1)]
@@ -216,12 +221,12 @@ contains
           indices(2*n_r+1) = gradient
           k = size(indices)
         end if
-        gram_family = setup%gram(indices(:k),indices(:k))
+        gram_family = trial_gram(indices(:k),indices(:k))
         trial_coefficients = mass_action(indices(:k),:)
         call dposv('U', k, setup%nt, gram_family, k, trial_coefficients, k, status)
         if (status /= 0) error stop 'test_dirac_qnm: singular trial family'
         fractions(family,:) = sum(trial_coefficients*mass_action(indices(:k),:), dim=1)/ &
-          sum(diagnostics%right*mass_action, dim=1)
+          sum(right*mass_action, dim=1)
       end do
       if (step == 0) then
         sigma0 = 0._wp
@@ -237,7 +242,7 @@ contains
           call assert_true('five-field spherical monopole root agrees', gap <= 1.e-12_wp)
           if (mode == 0) then
             sigma0 = real(omega(ref_root),wp)**2
-            previous = diagnostics%right(:,root)
+            previous = right(:,root)
             write(*,'(A,ES25.16)') 'DIRAC_SPHERICAL_MOMENTUM ', diagnostics%radial_momentum(root)
             write(*,'(A,2(A,ES25.16),A,I4,8(A,ES25.16))') 'DIRAC_SPECTRUM', tab, r_ratio, tab, Omega_e, tab, root, &
               tab, real(mode_omega(root),wp), tab, aimag(mode_omega(root)), &
@@ -247,11 +252,11 @@ contains
         end do
         cycle
       end if
-      previous_norm = sqrt(dot_product(previous, matmul(setup%gram, previous)))
+      previous_norm = sqrt(dot_product(previous, matmul(trial_gram, previous)))
       best = -1._wp; f_root = 0
       do root = 1, size(mode_omega)
         if (real(mode_omega(root),wp) < lower .or. real(mode_omega(root),wp) >= upper) cycle
-        root_norm = sqrt(dot_product(diagnostics%right(:,root), mass_action(:,root)))
+        root_norm = sqrt(dot_product(right(:,root), mass_action(:,root)))
         overlap = abs(dot_product(previous, mass_action(:,root)))/(previous_norm*root_norm)
         if (overlap > best) then
           best = overlap
@@ -264,7 +269,7 @@ contains
       end do
       call assert_true('continued F found by kinetic Gram overlap', best >= 0.5_wp)
       if (f_root == 0) return
-      previous = diagnostics%right(:,f_root)
+      previous = right(:,f_root)
       write(*,'(A,F8.4,I5,3ES25.16)') 'DIRAC_F ', r_ratio, f_root, real(mode_omega(f_root),wp), &
         diagnostics%radial_momentum(f_root), best
       if (step > 3) cycle
@@ -294,9 +299,12 @@ contains
     complex(wp), parameter :: h0(4,4) = zero, dh0(4,4,4) = zero, ddh0(4,4,4,4) = zero
     complex(wp) :: jets(6,10), background(4,4), metric(4,4), stress(4,4), rows(5,-1:2), lambda
     real(wp) :: fields(5,6), xi(4), largest, row_scale(5)
+    ! The trials of make_trial_functions on the setup's basis.
+    real(wp) :: trial_columns(trial_setup%nt,trial_setup%nt)
     integer :: i, j, f, t, n
     integer, parameter :: even(3) = [1,3,5], odd(2) = [2,4]
 
+    trial_columns = inverse_matrix(trial_setup%transform)
     i = minloc(abs(trial_setup%grid%r/trial_setup%grid%r_e-0.5_wp), dim=1)
     j = n_mu/2
     if (.not. trial_setup%fluid(i,j)) error stop 'test_dirac_qnm: parity point outside fluid'
@@ -312,7 +320,7 @@ contains
         do n = -1, 2
           lambda = n*one
           if (f == 0) then
-            xi = trial_setup%xi(:,i,j,2*(j_max+1)+1)
+            xi = matmul(trial_setup%xi(:,i,j,:), trial_columns(:,2*(j_max+1)+1))
             call displacement_grid_stress(trial_setup, i, j, point, lambda, xi, stress, status)
           else
             metric = tensor_value(jets)

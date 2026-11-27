@@ -1,13 +1,14 @@
 module stationary_f_mode_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use precision_mod, only: wp
+  use lapack_interfaces_mod, only: dgemm
   use neutral_result_mod, only: projected_mode, NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
   use stationary_metric_mod, only: stationary_point, prepare_stationary_point, stationary_response
   use perturbation_grid_mod, only: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, &
     field_jets, solve_band_system, surface_fitted_quadrature, surface_product_quadrature, uniform_background_enthalpy, &
     perturbation_radial_nodes, surface_product_set, surface_product_points, surface_moment_rows, add_surface_matter, &
     SURFACE_KERNEL_HALF_WIDTH
-  use trial_functions_mod, only: make_trial_functions, NONAXISYMMETRIC_TRIAL_BASIS
+  use trial_functions_mod, only: make_trial_functions, orthonormal_trial_basis, NONAXISYMMETRIC_TRIAL_BASIS
   use energy_projection_mod, only: project_energy_conservation
   use f_mode_continuation_mod, only: find_projected_mode
   implicit none
@@ -357,7 +358,7 @@ contains
       ee(:), pp(:), cs2(:), ut(:), uphi(:), volume(:), U(:,:), Ur(:,:), Utheta(:,:), &
       vr(:,:), vtheta(:,:), vphi(:,:), huu(:,:), trace_h(:,:), energy_matrix(:,:), gram(:,:), &
       weight(:), reference(:), surface_values(:,:), surface_U(:,:), surface_H(:,:), surface_X(:,:), &
-      surface_trials(:,:,:), surface_rows(:,:), &
+      surface_trials(:,:,:), surface_rows(:,:), transform(:,:), work(:,:), &
       equation_r(:,:), equation_theta(:,:), equation_phi(:,:), &
       combined_r(:), combined_theta(:), combined_phi(:)
     real(wp) :: q(4,6), hj(6), lj(6), uj(6), x, rr, hh, tt, sn
@@ -443,6 +444,23 @@ contains
         end do
       end do
     end do
+    weight = (ee+pp)*volume
+    reference = U(:,1)
+    if (size(reference_coefficients) == nt) reference = matmul(U, reference_coefficients)
+    ! The projection is assembled on the orthonormal basis of the Gram samples; coefficients return to the trials.
+    call orthonormal_trial_basis(U, weight, transform, status)
+    mode%status = status
+    if (status /= NEUTRAL_OK) return
+    ! Each sample array times transform, through one work buffer.
+    allocate(work(np,nt))
+    call dgemm('N', 'N', np, nt, nt, 1._wp, U, np, transform, nt, 0._wp, work, np); U = work
+    call dgemm('N', 'N', np, nt, nt, 1._wp, Ur, np, transform, nt, 0._wp, work, np); Ur = work
+    call dgemm('N', 'N', np, nt, nt, 1._wp, Utheta, np, transform, nt, 0._wp, work, np); Utheta = work
+    call dgemm('N', 'N', np, nt, nt, 1._wp, vr, np, transform, nt, 0._wp, work, np); vr = work
+    call dgemm('N', 'N', np, nt, nt, 1._wp, vtheta, np, transform, nt, 0._wp, work, np); vtheta = work
+    call dgemm('N', 'N', np, nt, nt, 1._wp, vphi, np, transform, nt, 0._wp, work, np); vphi = work
+    call dgemm('N', 'N', np, nt, nt, 1._wp, huu, np, transform, nt, 0._wp, work, np); huu = work
+    call dgemm('N', 'N', np, nt, nt, 1._wp, trace_h, np, transform, nt, 0._wp, work, np); trace_h = work
     call project_energy_conservation(m_mode, Omega_e, ee, pp, cs2, ut, uphi, volume, U, Ur, Utheta, &
       vr, vtheta, vphi, huu, trace_h, energy_matrix, gram, status)
     mode%status = status
@@ -453,11 +471,10 @@ contains
     mode%status = status
     if (status /= NEUTRAL_OK) return
     surface_rows = matmul(transpose(spread(wm, 2, k_max+1)*surface_trials(1,:,:)), transpose(surface_values))
-    weight = (ee+pp)*volume
-    reference = U(:,1)
-    if (size(reference_coefficients) == nt) reference = matmul(U, reference_coefficients)
-    call find_projected_mode(energy_matrix, gram, U, weight, reference, min_overlap, mode, surface_rows)
+    call find_projected_mode(energy_matrix, gram, U, weight, reference, min_overlap, mode, &
+      matmul(surface_rows, transform))
     if (mode%status /= NEUTRAL_OK) return
+    mode%coefficients = matmul(transform, mode%coefficients)
     ! Reported only: Delta ln h relative to the scale of its three cancelling terms.
     surface_residual = sqrt(sum(wm*matmul(mode%coefficients, surface_values)**2)/ &
       max(sum(wm*(matmul(mode%coefficients, surface_U)**2+matmul(mode%coefficients, surface_H)**2+ &

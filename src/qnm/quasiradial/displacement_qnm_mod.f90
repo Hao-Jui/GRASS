@@ -8,14 +8,14 @@ module displacement_qnm_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_LINEAR_FAILURE
-  use lapack_interfaces_mod, only: zgemm
+  use lapack_interfaces_mod, only: dgemm, zgemm
   use toolkit_mod, only: interp_stencil, n_order, max_or_nan
   use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity, trace_reversed_stress
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, field_jets, &
     angular_derivative_matrices, solve_block_system, block_row, block_sample_factor, &
     surface_product_quadrature, perturbation_radial_nodes, surface_product_set, surface_product_points, surface_moment_rows, &
     add_surface_matter, SURFACE_KERNEL_HALF_WIDTH
-  use trial_functions_mod, only: make_trial_functions
+  use trial_functions_mod, only: make_trial_functions, orthonormal_trial_basis
   use f_mode_continuation_mod, only: real_generalized_eigenpairs
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, local_maps, prepare_local_maps, &
     background_of
@@ -26,7 +26,7 @@ module displacement_qnm_mod
     subtract_metric_derivative
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, sampled_qnm_roots, &
     sampled_qnm_report, survey_qnm_band, qnm_survey_settings, qnm_survey_result, survey_result_modes, &
-    sign_changes, qnm_gram_condition, survey_trial_request
+    sign_changes, survey_trial_request
   use qnm_survey_route_mod, only: qnm_survey_route, quasiradial_omega_per_hz
   implicit none
   private
@@ -43,7 +43,10 @@ module displacement_qnm_mod
   complex(wp), parameter :: ii = (0._wp, 1._wp)
 
   ! omega-independent data: grid, local maps at the fluid grid and quadrature nodes, trial jets
-  ! (xi^r, xi^theta, d_r xi^r, d_theta xi^theta), beta weights and the kinetic Gram matrix; with coefficient_form the
+  ! (xi^r, xi^theta, d_r xi^r, d_theta xi^theta) on the kinetic-orthonormal basis of orthonormal_trial_basis
+  ! (coefficients c on it are transform c on the trials of make_trial_functions; gram_condition is that of the
+  ! trial Gram), beta weights and the kinetic Gram matrix of the samples; with
+  ! coefficient_form the
   ! vacuum node blocks A0 + lambda A1 + lambda^2 A2 (vacuum_terms, vacuum_node_terms), the partition block_first and the
   ! gap of the fit; the matter block and the surface matter rows are added to the node blocks per lambda (the surface
   ! carrier is not polynomial).
@@ -60,6 +63,7 @@ module displacement_qnm_mod
     logical, allocatable :: fluid(:,:)
     type(local_maps), allocatable :: maps(:,:), quad_maps(:,:)
     real(wp), allocatable :: xi(:,:,:,:), x(:,:), q(:,:,:,:), weight(:,:), quad_xi(:,:,:,:), gram(:,:)
+    real(wp), allocatable :: transform(:,:)
     logical, allocatable :: support(:,:)
     integer, allocatable :: surface_first(:), surface_last(:), point_ray(:), point_cell(:)
     real(wp) :: surface_kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH) = 0._wp
@@ -197,9 +201,9 @@ contains
     type(displacement_qnm_operator), intent(inout), optional :: shared_operator
     type(stationary_point) :: point
     real(wp), allocatable :: zr(:,:,:), zt(:,:,:), dzr(:,:,:), dzt(:,:,:), qe(:,:), qp(:,:), qcs2(:,:)
-    real(wp), allocatable :: volume(:,:), log_h(:,:)
+    real(wp), allocatable :: volume(:,:), log_h(:,:), kinetic(:,:,:), work(:)
     real(wp) :: q(4,6), sn, norm_u, rr
-    integer :: i, j, k, b, first, status, n_q
+    integer :: i, j, k, first, status, n_q
     integer, allocatable :: block_first(:)
     type(block_row), allocatable :: vacuum_terms(:,:)
     type(surface_product_set) :: products
@@ -262,8 +266,7 @@ contains
       call prepare_surface_points(setup, products, j_max, k_max, first, adiabatic_index, status)
       if (status /= NEUTRAL_OK) return
       allocate(setup%quad_maps(n_q,n_mu), setup%weight(n_q,n_mu), setup%quad_xi(4,n_q,n_mu,setup%nt), &
-        setup%gram(setup%nt,setup%nt))
-      setup%gram = 0._wp
+        kinetic(2,n_q,n_mu))
       do j = 1, n_mu
         call make_trial_functions(0, j_max, k_max, setup%x(1:n_q,j)/(1._wp-setup%x(1:n_q,j)), grid%mu(j:j), zr, &
           status, zt, dzr, dzt)
@@ -279,21 +282,28 @@ contains
             ! beta d^3x = n u^t sqrt(-g) d^3x, as the neutral solver (axisymmetric_neutral_mod.f90:221).
             setup%weight(i,j) = volume(i,j)*maps%n*maps%ut
             ! Kinetic Gram: the lambda^2 coefficient of the projected Euler rows, h u^t g_AB xi^A xi^B.
-            do k = 1, setup%nt
-              do b = 1, setup%nt
-                setup%gram(b,k) = setup%gram(b,k)+setup%weight(i,j)*maps%h*maps%ut*( &
-                  point%g(2,2)*setup%quad_xi(1,i,j,b)*setup%quad_xi(1,i,j,k)+ &
-                  point%g(3,3)*setup%quad_xi(2,i,j,b)*setup%quad_xi(2,i,j,k))
-              end do
-            end do
+            kinetic(:,i,j) = setup%weight(i,j)*maps%h*maps%ut*[point%g(2,2), point%g(3,3)]
           end associate
         end do
       end do
     end associate
-    if (.not. all(ieee_is_finite(setup%gram)) .or. .not. all(ieee_is_finite(setup%xi))) return
-    if (.not. all(ieee_is_finite(setup%quad_xi))) return
-    call qnm_gram_condition(setup%gram, setup%gram_condition, status)
+    if (.not. all(ieee_is_finite(setup%xi)) .or. .not. all(ieee_is_finite(setup%quad_xi))) return
+    ! Every trial sample moves to the orthonormal basis of the kinetic Gram before any pencil is assembled.
+    call orthonormal_trial_basis(reshape(setup%quad_xi(1:2,:,:,:), [2*n_q*n_mu, setup%nt]), &
+      reshape(kinetic, [2*n_q*n_mu]), setup%transform, status, condition=setup%gram_condition, gram=setup%gram)
     if (status /= NEUTRAL_OK) return
+    ! The rows of each trial array times transform, through one work buffer.
+    allocate(work(4*max(n_s, n_q)*n_mu*setup%nt))
+    call dgemm('N', 'N', 4*n_s*n_mu, setup%nt, setup%nt, 1._wp, setup%xi, 4*n_s*n_mu, setup%transform, setup%nt, &
+      0._wp, work, 4*n_s*n_mu)
+    setup%xi = reshape(work(:size(setup%xi)), shape(setup%xi))
+    call dgemm('N', 'N', 4*n_q*n_mu, setup%nt, setup%nt, 1._wp, setup%quad_xi, 4*n_q*n_mu, setup%transform, &
+      setup%nt, 0._wp, work, 4*n_q*n_mu)
+    setup%quad_xi = reshape(work(:size(setup%quad_xi)), shape(setup%quad_xi))
+    do k = 1, size(setup%point_x)
+      setup%point_xi(:,:,k) = matmul(setup%point_xi(:,:,k), setup%transform)
+      setup%point_density(:,:,k) = matmul(setup%point_density(:,:,k), setup%transform)
+    end do
     setup%status = NEUTRAL_OK
     if (.not. present(coefficient_form)) return
     if (.not. coefficient_form) return
@@ -1276,7 +1286,7 @@ contains
       integer :: count
 
       do j = 1, n_mu
-        profile = matmul(setup%quad_xi(1,:,j,:), vector)
+        profile = matmul(setup%quad_xi(1,:,j,:), vector)/trial_anchor(setup%transform, vector)
         count = sign_changes(real(profile, wp)/max(maxval(abs(profile)), tiny(1._wp)))
         if (j == 1 .and. present(radial_nodes)) radial_nodes = count
         if (present(ray_nodes)) ray_nodes = merge(count, max(ray_nodes, count), j == 1)
@@ -1623,7 +1633,7 @@ contains
         radius = [(real(k-1,wp)/(state%n_s-1), k=1,state%n_s)]*merge(r_ratio, 1._wp, ray == 1)
         call make_trial_functions(0, orders(1), orders(2), radius, [mu], zr, status, zt)
         if (status /= NEUTRAL_OK) return
-        trial%ray_basis(:,:,ray) = trial%setup%grid%r_e*zr(:,1,:)
+        trial%ray_basis(:,:,ray) = trial%setup%grid%r_e*matmul(zr(:,1,:), trial%setup%transform)
       end do
       gram = trial%setup%gram
       gram_condition = trial%setup%gram_condition
@@ -1712,11 +1722,23 @@ contains
     type is(displacement_qnm_survey_state)
       if (.not. allocated(state%selected%ray_basis)) return
       do ray = 1, size(nodes)
-        profile = matmul(state%selected%ray_basis(:,:,ray), vector)
+        profile = matmul(state%selected%ray_basis(:,:,ray), vector)/trial_anchor(state%selected%setup%transform, vector)
         amplitude = maxval(abs(profile))
         if (amplitude > tiny(1._wp)) nodes(ray) = sign_changes(real(profile,wp)/amplitude)
       end do
     end select
   end subroutine survey_node_counts
+
+  ! Largest trial coefficient (transform vector) of an eigenvector: dividing by it fixes the phase of the real
+  ! profile as the unit largest coefficient does on the trials of make_trial_functions.
+  pure complex(wp) function trial_anchor(transform, vector) result(anchor)
+    real(wp), intent(in) :: transform(:,:)
+    complex(wp), intent(in) :: vector(:)
+    complex(wp) :: trial(size(transform,1))
+
+    trial = matmul(transform, vector)
+    anchor = trial(maxloc(abs(trial), dim=1))
+    if (anchor == (0._wp, 0._wp)) anchor = (1._wp, 0._wp)
+  end function trial_anchor
 
 end module displacement_qnm_mod

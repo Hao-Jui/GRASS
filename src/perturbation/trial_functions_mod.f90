@@ -2,10 +2,12 @@ module trial_functions_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use precision_mod, only: wp
   use toolkit_mod, only: plgndr
-  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_M0_DEFERRED
+  use lapack_interfaces_mod, only: dgesvd, dgemm
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_M0_DEFERRED, NEUTRAL_DEGENERATE, &
+    NEUTRAL_LINEAR_FAILURE
   implicit none
   private
-  public :: make_trial_functions
+  public :: make_trial_functions, orthonormal_trial_basis
   character(len=*), parameter, public :: M0_TRIAL_BASIS = '# trial basis: m=0 shifted Jacobi v1'
   character(len=*), parameter, public :: NONAXISYMMETRIC_TRIAL_BASIS = '# trial basis: m>=2 shifted Jacobi v1'
 
@@ -185,6 +187,134 @@ contains
       status = NEUTRAL_OK
     end subroutine make_displacement_trials
   end subroutine make_trial_functions
+
+  ! Change of trial basis from weighted trial samples (rows: samples, columns: trials), whose Gram matrix is
+  ! samples^T diag(weights) samples. With A = sqrt(weights) samples, A transform has orthonormal columns and
+  ! inverse = transform^-1: original coefficients are transform c~, new ones inverse c. A = U S V^T gives
+  ! transform = V S^-1 and inverse = S V^T. The columns in leading are orthonormalised first and the others
+  ! against them, so transform(others, leading) = 0 and the new leading columns span the original ones.
+  ! condition is (s_max/s_min)^2 of A, the condition of the Gram matrix, and gram is (A transform)^T (A transform).
+  ! Without rank_tolerance no direction is dropped and s_min = 0 refuses; with it (no leading) directions with
+  ! s <= rank_tolerance s_max are dropped and transform is n x rank. A refusal leaves transform n x 0.
+  subroutine orthonormal_trial_basis(samples, weights, transform, status, inverse, condition, gram, leading, &
+      rank_tolerance)
+    real(wp), intent(in) :: samples(:,:), weights(:)
+    real(wp), allocatable, intent(out) :: transform(:,:)
+    integer, intent(out) :: status
+    real(wp), allocatable, intent(out), optional :: inverse(:,:), gram(:,:)
+    real(wp), intent(out), optional :: condition
+    integer, intent(in), optional :: leading(:)
+    real(wp), intent(in), optional :: rank_tolerance
+    real(wp), allocatable :: a(:,:), sigma(:), vt(:,:), lead_sigma(:), lead_vt(:,:), y(:,:), b(:,:), &
+      correction(:,:), rest(:,:), right(:,:), r(:,:)
+    integer, allocatable :: order(:)
+    logical, allocatable :: chosen(:)
+    integer :: m, n, n1, rank, k
+
+    m = size(samples,1); n = size(samples,2)
+    allocate(transform(n,0))
+    status = NEUTRAL_BAD_INPUT
+    if (present(condition)) condition = huge(1._wp)
+    if (m == 0 .or. n == 0 .or. size(weights) /= m) return
+    if (.not. all(ieee_is_finite(samples)) .or. .not. all(ieee_is_finite(weights)) .or. any(weights < 0._wp)) return
+    n1 = 0
+    if (present(leading)) then
+      if (any(leading < 1 .or. leading > n)) return
+      allocate(chosen(n))
+      chosen = .false.
+      chosen(leading) = .true.
+      if (count(chosen) /= size(leading)) return
+      if (size(leading) < n) n1 = size(leading)
+    end if
+    if (present(rank_tolerance)) then
+      if (n1 > 0 .or. .not. (rank_tolerance >= 0._wp .and. rank_tolerance < 1._wp)) return
+    end if
+    a = spread(sqrt(weights), 2, n)*samples
+
+    if (n1 == 0) then
+      call right_singular_vectors(a, sigma, vt, status)
+      if (status /= NEUTRAL_OK) return
+      rank = size(sigma)
+      if (present(rank_tolerance)) then
+        rank = count(sigma > rank_tolerance*sigma(1))
+      else
+        status = NEUTRAL_DEGENERATE
+        if (rank < n .or. .not. sigma(n) > 0._wp) return
+      end if
+      deallocate(transform)
+      allocate(transform(n,rank), r(rank,n))
+      do k = 1, rank
+        transform(:,k) = vt(k,:)/sigma(k)
+        r(k,:) = sigma(k)*vt(k,:)
+      end do
+      if (present(condition) .and. rank > 0) condition = (sigma(1)/sigma(rank))**2
+    else
+      ! Leading block first; the others projected twice against its new columns y (b accumulates y^T a).
+      order = [leading, pack([(k, k = 1, n)], .not. chosen)]
+      call right_singular_vectors(a(:,leading), lead_sigma, lead_vt, status)
+      if (status /= NEUTRAL_OK) return
+      status = NEUTRAL_DEGENERATE
+      if (size(lead_sigma) < n1 .or. .not. lead_sigma(n1) > 0._wp) return
+      y = matmul(a(:,leading), transpose(lead_vt)/spread(lead_sigma, 1, n1))
+      rest = a(:,order(n1+1:))
+      b = matmul(transpose(y), rest)
+      rest = rest-matmul(y, b)
+      correction = matmul(transpose(y), rest)
+      rest = rest-matmul(y, correction)
+      b = b+correction
+      call right_singular_vectors(rest, sigma, vt, status)
+      if (status /= NEUTRAL_OK) return
+      status = NEUTRAL_DEGENERATE
+      if (size(sigma) < n-n1 .or. .not. sigma(n-n1) > 0._wp) return
+      deallocate(transform)
+      allocate(transform(n,n), r(n,n))
+      transform = 0._wp; r = 0._wp
+      transform(order(:n1),order(:n1)) = transpose(lead_vt)/spread(lead_sigma, 1, n1)
+      transform(order(n1+1:),order(n1+1:)) = transpose(vt)/spread(sigma, 1, n-n1)
+      transform(order(:n1),order(n1+1:)) = -matmul(transform(order(:n1),order(:n1)), &
+        matmul(b, transform(order(n1+1:),order(n1+1:))))
+      r(order(:n1),order(:n1)) = spread(lead_sigma, 2, n1)*lead_vt
+      r(order(:n1),order(n1+1:)) = b
+      r(order(n1+1:),order(n1+1:)) = spread(sigma, 2, n-n1)*vt
+      if (present(condition)) then
+        call right_singular_vectors(r, sigma, right, status)
+        if (status /= NEUTRAL_OK) return
+        condition = (sigma(1)/sigma(n))**2
+      end if
+    end if
+    if (present(inverse)) call move_alloc(r, inverse)
+    if (present(gram)) then
+      rank = size(transform,2)
+      if (allocated(y)) deallocate(y)
+      allocate(y(m,rank), gram(rank,rank))
+      call dgemm('N', 'N', m, rank, n, 1._wp, a, m, transform, n, 0._wp, y, m)
+      call dgemm('T', 'N', rank, rank, m, 1._wp, y, m, y, m, 0._wp, gram, rank)
+      gram = 0.5_wp*(gram+transpose(gram))
+    end if
+    status = NEUTRAL_OK
+
+  contains
+
+    ! Singular values and right singular vectors (rows of vectors) of block by dgesvd.
+    subroutine right_singular_vectors(block, values, vectors, block_status)
+      real(wp), intent(in) :: block(:,:)
+      real(wp), allocatable, intent(out) :: values(:), vectors(:,:)
+      integer, intent(out) :: block_status
+      real(wp), allocatable :: copy(:,:), work(:)
+      real(wp) :: unused(1,1)
+      integer :: rows, cols, lwork, lapack_info
+
+      rows = size(block,1); cols = size(block,2)
+      copy = block
+      allocate(values(min(rows,cols)), vectors(cols,cols), work(1))
+      call dgesvd('N', 'A', rows, cols, copy, rows, values, unused, 1, vectors, cols, work, -1, lapack_info)
+      lwork = int(work(1)); deallocate(work); allocate(work(lwork))
+      call dgesvd('N', 'A', rows, cols, copy, rows, values, unused, 1, vectors, cols, work, size(work), lapack_info)
+      block_status = NEUTRAL_LINEAR_FAILURE
+      if (lapack_info /= 0 .or. .not. all(ieee_is_finite(values))) return
+      block_status = NEUTRAL_OK
+    end subroutine right_singular_vectors
+  end subroutine orthonormal_trial_basis
 
   ! Radial factors r^p q_j(r^2), j = 0..ubound(factor,2), of unit norm under r^2 dr on [0,1] (q_j: shifted
   ! Jacobi with beta = p+1/2), and slope = their derivatives in r; shared by every trial family.

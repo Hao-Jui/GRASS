@@ -3,8 +3,8 @@ program test_neutral_trial_functions
   use precision_mod, only: wp, real128
   use spectral_hub_mod, only: gauss_legendre
   use toolkit_mod, only: plgndr
-  use trial_functions_mod, only: make_trial_functions
-  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_M0_DEFERRED
+  use trial_functions_mod, only: make_trial_functions, orthonormal_trial_basis
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_M0_DEFERRED, NEUTRAL_DEGENERATE
   use test_utils, only: assert_true, assert_near, max_or_nan, test_summary
   implicit none
   real(wp) :: r(3), mu(5), seed, expected
@@ -64,9 +64,75 @@ program test_neutral_trial_functions
   call check_displacement_trials()
   call check_scalar_trials()
   call report_finite_range()
+  call check_orthonormal_basis()
   call test_summary('test_neutral_trial_functions')
 
 contains
+
+  ! Shared change of trial basis on monomials x^(c-1), c = 1..10, under the weight x^2 on [0,1] (Gram condition
+  ! ~1e13): orthonormal samples, inverse, exact reconstruction, the nested span of the non-prefix leading columns
+  ! (a whole-matrix SVD must lose it), the condition by both routes, and the refusals.
+  subroutine check_orthonormal_basis()
+    integer, parameter :: n_nodes = 40, n = 10, leading(5) = [1, 2, 3, 5, 7], others(5) = [4, 6, 8, 9, 10]
+    real(wp) :: x(n_nodes), w(n_nodes), samples(n_nodes,n), a(n_nodes,n), y(n_nodes,n), identity(n,n)
+    real(wp) :: span_error, plain_span_error, condition, plain_condition
+    real(wp), allocatable :: transform(:,:), inverse(:,:), gram(:,:), plain(:,:)
+    integer :: c
+
+    call gauss_legendre(n_nodes, x, w)
+    w = w*x**2
+    samples = reshape([((x(i)**(c-1), i = 1, n_nodes), c = 1, n)], [n_nodes, n])
+    a = spread(sqrt(w), 2, n)*samples
+    identity = 0._wp
+    do c = 1, n
+      identity(c,c) = 1._wp
+    end do
+    call orthonormal_trial_basis(samples, w, transform, status, inverse, condition, gram, leading)
+    call assert_true('nested basis accepted', status == NEUTRAL_OK)
+    if (status /= NEUTRAL_OK) return
+    y = matmul(a, transform)
+    span_error = maxval(abs(a(:,leading)-matmul(y(:,leading), matmul(transpose(y(:,leading)), a(:,leading)))))/ &
+      maxval(abs(a))
+    call orthonormal_trial_basis(samples, w, plain, status, condition=plain_condition)
+    call assert_true('whole basis accepted', status == NEUTRAL_OK)
+    if (status /= NEUTRAL_OK) return
+    y = matmul(a, plain)
+    plain_span_error = maxval(abs(a(:,leading)-matmul(y(:,leading), matmul(transpose(y(:,leading)), a(:,leading)))))/ &
+      maxval(abs(a))
+    write(*,'(A,ES10.3,A,2ES10.3,A,ES10.3,A,2ES10.3)') 'ORTHONORMAL_BASIS condition ', condition, &
+      '  span error nested, whole ', span_error, plain_span_error, '  gram defect ', maxval(abs(gram-identity)), &
+      '  inverse, reconstruction ', maxval(abs(matmul(inverse, transform)-identity)), &
+      maxval(abs(matmul(matmul(a, transform), inverse)-a))/maxval(abs(a))
+    call assert_true('Gram condition beyond 1e12', condition > 1.e12_wp)
+    call assert_near('condition by the nested and whole routes', condition/plain_condition, 1._wp, 1.e-6_wp)
+    call assert_true('orthonormal samples', maxval(abs(gram-identity)) <= 1.e-8_wp)
+    call assert_true('inverse of the transform', maxval(abs(matmul(inverse, transform)-identity)) <= 1.e-8_wp)
+    call assert_true('samples reconstructed', maxval(abs(matmul(matmul(a, transform), inverse)-a)) <= &
+      1.e-12_wp*maxval(abs(a)))
+    call assert_true('others never enter the leading columns', all(transform(others,leading) == 0._wp))
+    call assert_true('leading columns keep their span', span_error <= 1.e-8_wp)
+    call assert_true('a whole-matrix basis loses the leading span', plain_span_error > 1.e-2_wp)
+    samples(:,4) = samples(:,2)
+    call orthonormal_trial_basis(samples, w, transform, status, condition=condition)
+    call assert_true('dependent columns keep every direction, condition beyond the cutoff', status == NEUTRAL_OK .and. &
+      size(transform,2) == n .and. condition > 1.e28_wp)
+    call orthonormal_trial_basis(samples, w, transform, status, rank_tolerance=1.e-12_wp)
+    call assert_true('rank tolerance drops the dependent direction', status == NEUTRAL_OK .and. size(transform,2) == n-1)
+    samples(:,4) = x**3
+    call orthonormal_trial_basis(samples, 0._wp*w, transform, status)
+    call assert_true('zero samples refused, transform empty', status == NEUTRAL_DEGENERATE .and. size(transform,2) == 0)
+    call orthonormal_trial_basis(samples, [-w(1), w(2:)], transform, status)
+    call assert_true('negative weight refused', status == NEUTRAL_BAD_INPUT .and. size(transform,2) == 0)
+    call orthonormal_trial_basis(samples, w, transform, status, leading=[1, 1])
+    call assert_true('repeated leading column refused', status == NEUTRAL_BAD_INPUT)
+    call orthonormal_trial_basis(samples, w, transform, status, leading=[n+1])
+    call assert_true('leading column out of range refused', status == NEUTRAL_BAD_INPUT)
+    call orthonormal_trial_basis(samples(:0,:), w(:0), transform, status)
+    call assert_true('empty samples refused', status == NEUTRAL_BAD_INPUT)
+    samples(1,1) = ieee_value(1._wp, ieee_quiet_nan)
+    call orthonormal_trial_basis(samples, w, transform, status)
+    call assert_true('non-finite sample refused', status == NEUTRAL_BAD_INPUT)
+  end subroutine check_orthonormal_basis
 
   ! m = 2..5: each k family r^(m+2k) q_j(r^2) P^m_(m+2k) spans the monomials r^(m+2k+2j) P^m_(m+2k) both ways,
   ! with unit flat radial norm, and stays finite at r = 4 (the potential caller's cap) with orders (16,16).

@@ -1033,6 +1033,7 @@ contains
     integer, intent(in) :: m
     logical, intent(out) :: admitted
     complex(wp) :: value, projection
+    complex(wp), allocatable :: trial(:)
     real(wp) :: projection_margin, ratio
     integer :: status
     projection_margin = nan
@@ -1043,8 +1044,8 @@ contains
     admitted = ieee_is_finite(projection_margin)
     ratio = 0._wp
     if (allocated(result%coefficients)) then
-      if (size(result%coefficients) > j_max+1) &
-        ratio = maxval(abs(result%coefficients(j_max+2:)))/maxval(abs(result%coefficients(1:j_max+1)))
+      trial = matmul(setup%transform, result%coefficients)
+      if (size(trial) > j_max+1) ratio = maxval(abs(trial(j_max+2:)))/maxval(abs(trial(1:j_max+1)))
     end if
     write(*,'(A,F8.4,A,I3,A,2ES22.13,A,ES11.3,A,ES11.3,A,L2,A,ES11.3)') 'PQNM_STEP axis ', axis, ' m ', m, &
       ' omega ', result%omega, '  margin ', result%margin, '  real projection margin ', projection_margin, &
