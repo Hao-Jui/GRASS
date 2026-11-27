@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: measured trial orders LANDED (dev 714a1b6); CI cost +23 %; owner-local panel still (3,1)
+
+- Dev suite 75/75 on 714a1b6, default 6 workers 178.2 s (was 99.8-110 s). Tables (`src/qnm/qnm_survey_route_mod.f90`): displacement sphere (12,0),(8,0) (also spherical Dirac), rotating (12,2),(5,2),(6,2); IL sphere (10,1),(6,2), rotating (12,3),(6,1),(8,1); Dirac rotating (8,2),(8,1), tide nodal, alpha = 0 unchanged; CI panel neutral (5,2) (`tests/CI/para_panel.f90:69`). IL truncation estimate: each primary against the nested (6,1) (wider gap than (8,1) -> (6,1), report-only, more conservative); columns from the new `nested_columns()` (`potential_qnm_mod.f90:134`, name pending owner approval; reproduces the old literal [1..7, 10..16] for (8,1)); `potential_truncation_set` removed. Sol high lane `GRASS.wt/trial_orders`, commits 4e36716 + 18e537e squashed; evidence `records/qnm/trial_orders_landing_evidence.tar.zst` (moved-pins.tsv: 263 old -> new values, all "larger primary set"). Rollback: `git revert 714a1b6`.
+- Known answers vs the study's scratch poles: displacement sphere F Re 2.24e-13 rel; rotating IL f chi 0.10 Re 8.14e-13 rel; N1 m = 2 neutral axis 5.17e-15 rel (510.6 s single thread).
+- Cost: `ctest --preset release --parallel 2` 304.5 -> 374.7 s; `test_nonradial_block_rotating` 34.5 -> 142.6 s (rotating IL root counts 11 -> 20 and 11 -> 19), `test_quasiradial_block_rotating` 35.9 -> 67.7 s, `test_dirac_qnm_spectrum` 14.7 -> 18.1 s. Production rotating IL surveys cost about 4x the (8,1) survey on this evidence (suite rows, not a production timing).
+- Owner-local `src/para_panel.f90:71` (git-ignored) still neutral (3,1): production neutral runs use the old order until the owner edits it.
+- Unchecked: forced rejection of the new IL primaries; high-spin convergence with the new sets.
+
 ## 2026-11-27: cause of the GREEN_CELL MPA1 axis-ratio tangent defect: fixed Gauss points in the cell matter integral sample moving EOS knots (dev c3d938b, records only)
 
 - Record `records/core/tangent_cell_defect.md` (sol xhigh), evidence md5 7a87273541b22e391726c66c23c0e3cd (28 files). Worktree `GRASS.wt/tangent_cell` pruned (43 MB).
