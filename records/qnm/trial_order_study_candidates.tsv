@@ -1,0 +1,13 @@
+solver	candidate	star	alpha	preassembly	orders	reference_case	grade
+displacement	c1	mpa-sphere	q	yes	12,0;8,0	ladder-mpa-sphere-displacement-q-12-0	provisional
+displacement	c2	mpa-sphere	0	yes	12,3;8,0	ladder-mpa-sphere-displacement-w-12-3	provisional
+displacement	c1	mpa-010	0	yes	10,3;5,2;6,2	ladder-mpa-010-displacement-w-10-3	provisional
+displacement	c1	mpa-050	q	yes	10,3;5,2;6,2	ladder-mpa-050-displacement-q-10-3	provisional
+displacement	c2	mpa-010	0	yes	12,2;5,2;6,2	ladder-mpa-010-displacement-w-12-2	provisional
+displacement	c2	mpa-050	q	yes	12,2;5,2;6,2	ladder-mpa-050-displacement-q-12-2	provisional
+il	c1	mpa-sphere	0	yes	10,1;6,2	ladder-mpa-sphere-il-w-10-1	meets-bars
+il	c2	mpa-sphere	0	yes	12,1;6,2	ladder-mpa-sphere-il-w-12-1	meets-bars
+il	c1	mpa-010	0	yes	12,3;6,1;8,1	ladder-mpa-010-il-w-12-3	provisional
+il	c1	mpa-050	q	yes	12,3;6,1;8,1	ladder-mpa-050-il-q-12-3	provisional
+il	c2	mpa-010	0	yes	10,3;6,1;8,1	ladder-mpa-010-il-w-10-3	provisional
+il	c2	mpa-050	q	yes	10,3;6,1;8,1	ladder-mpa-050-il-q-10-3	provisional
