@@ -150,12 +150,40 @@ contains
   ! The reconstruction functions of the multipoles at mu: P_2n (n = 0..LMAX), and for n = 1..LMAX the gama basis
   ! sin((2n-1) theta)/((2n-1) sin theta), the omega basis -P^1_{2n-1}/(2n (2n-1) sin theta) (1 and 1/2 on the axis)
   ! and the psi basis, (4/pi) of the cosine projection times -1/(4n) of the Green kernel with the axis value removed.
-  subroutine reconstruction_basis_at(mu_point, even, gama_basis, omega_basis, psi_basis)
+  ! Optional even_d, gama_d, omega_d, psi_d(:,k): the k-th mu-derivative (k = 1, 2) of each basis, from the
+  ! polynomial forms P_2n, U_(2n-2)/(2n-1), P'_(2n-1)/(2n(2n-1)), -(T_2n-1)/(pi n) and their three-term
+  ! recurrences (wolfram/green_jets/angular_basis_jets.wls); regular on the axis.
+  subroutine reconstruction_basis_at(mu_point, even, gama_basis, omega_basis, psi_basis, even_d, gama_d, omega_d, psi_d)
     use toolkit_mod, only: legendre, plgndr
     real(wp), intent(in) :: mu_point
     real(wp), intent(out) :: even(0:LMAX), gama_basis(:), omega_basis(:), psi_basis(:)
+    real(wp), intent(out), optional :: even_d(0:,:), gama_d(:,:), omega_d(:,:), psi_d(:,:)
     real(wp) :: sin_point, theta, sin_inv
-    integer :: n
+    real(wp) :: leg(0:3,0:2*LMAX), cheb(0:2,0:2*LMAX)
+    integer :: n, l
+
+    if (present(even_d)) then
+      ! leg(k,l): k-th derivative of P_l; cheb(k,l): k-th derivative of U_l.
+      leg = 0._wp; cheb = 0._wp
+      leg(0,0) = 1._wp; leg(0,1) = mu_point; leg(1,1) = 1._wp
+      cheb(0,0) = 1._wp; cheb(0,1) = 2._wp*mu_point; cheb(1,1) = 2._wp
+      do l = 1, 2*LMAX-1
+        leg(0,l+1) = (real(2*l+1,wp)*mu_point*leg(0,l)-real(l,wp)*leg(0,l-1))/real(l+1,wp)
+        leg(1:3,l+1) = leg(1:3,l-1)+real(2*l+1,wp)*leg(0:2,l)
+        cheb(0,l+1) = 2._wp*mu_point*cheb(0,l)-cheb(0,l-1)
+        cheb(1,l+1) = 2._wp*cheb(0,l)+2._wp*mu_point*cheb(1,l)-cheb(1,l-1)
+        cheb(2,l+1) = 4._wp*cheb(1,l)+2._wp*mu_point*cheb(2,l)-cheb(2,l-1)
+      end do
+      do n = 0, LMAX
+        even_d(n,:) = leg(1:2,2*n)
+      end do
+      do n = 1, LMAX
+        gama_d(n,:) = cheb(1:2,2*n-2)/real(2*n-1,wp)
+        omega_d(n,:) = leg(2:3,2*n-1)/real(2*n*(2*n-1),wp)
+        ! T_2n' = 2n U_(2n-1), T_2n'' = 2n U_(2n-1)'.
+        psi_d(n,:) = -real(2*n,wp)*cheb(0:1,2*n-1)/(pi*real(n,wp))
+      end do
+    end if
 
     sin_point = sqrt(1.0_wp - mu_point**2)
     theta = asin(sin_point)

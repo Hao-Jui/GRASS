@@ -9,7 +9,8 @@
 ! integral of these fields, not the matter the rule integrated.
 module green_evaluation_mod
   use precision_mod, only: wp
-  use para_mod, only: SDIV, MDIV, LMAX, s_gp, pi
+  use para_mod, only: SDIV, MDIV, LMAX, s_gp, pi, enthalpy_min
+  use eos_mod, only: pe_at_h
   use toolkit_mod, only: EOS_PRODUCT_NODES
   use cell_green_mod, only: ray_roots, cell_route_powers, cell_kernel_moments, ray_interval_pieces, &
     matter_piece_moments, cell_first, cell_cardinal, cell_nodes, cell_matter_rule, moment_gx, moment_gw
@@ -78,9 +79,14 @@ contains
   end function green_state_ready
 
   ! D(n,route) and dD/ds at s, 0 <= s <= s_gp(SDIV), for the multipoles of the state (zero elsewhere).
-  subroutine green_radial_modes(s, modes, slopes)
+  ! curvatures: d2D/ds2, the derivative of slopes: with r = s/(1-s), D_rr = (p(p+1) I + q(q-1) O)/r**2 - (p+q) S(r),
+  ! S the rule's own reduced source at the point (wolfram/green_jets/green_second_derivative.wls); NaN at s = 0.
+  subroutine green_radial_modes(s, modes, slopes, curvatures)
+    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
     real(wp), intent(in) :: s
     real(wp), intent(out) :: modes(0:LMAX,ROUTES), slopes(0:LMAX,ROUTES)
+    real(wp), intent(out), optional :: curvatures(0:LMAX,ROUTES)
+    real(wp) :: point_source(0:LMAX,ROUTES), inner_parts(0:LMAX,ROUTES), outer_parts(0:LMAX,ROUTES)
     integer, parameter :: np = EOS_PRODUCT_NODES
     real(wp) :: inner(4,0:2*LMAX+1,2), outer(4,0:2*LMAX,2), unused_in(4,0:2*LMAX+1), unused_out(4,0:2*LMAX)
     real(wp) :: source(4,0:LMAX,ROUTES,2), m_in(0:LMAX,ROUTES), m_out(0:LMAX,ROUTES)
@@ -92,10 +98,12 @@ contains
 
     modes = 0._wp
     slopes = 0._wp
+    if (present(curvatures)) curvatures = 0._wp
     if (s == 0._wp) then
       do route = 1, ROUTES
         modes(state_n_lo(route):state_n_hi(route),route) = state_suffix(1,state_n_lo(route):state_n_hi(route),route)
       end do
+      if (present(curvatures)) curvatures = ieee_value(1._wp, ieee_quiet_nan)
       return
     end if
     lo = 1; hi = SDIV-1
@@ -117,8 +125,18 @@ contains
           call cell_route_powers(route, n, p, q)
           modes(n,route) = state_prefix(c,n,route)+state_suffix(c,n,route)
           slopes(n,route) = (-real(p,wp)*state_prefix(c,n,route)+real(q,wp)*state_suffix(c,n,route))/(r*(1._wp-s)**2)
+          inner_parts(n,route) = state_prefix(c,n,route)
+          outer_parts(n,route) = state_suffix(c,n,route)
         end do
       end do
+      if (present(curvatures)) then
+        if (c < SDIV) then
+          call rule_source_at(c, 0._wp)
+        else
+          call rule_source_at(SDIV-1, 1._wp)
+        end if
+        call radial_curvatures()
+      end if
       return
     end if
     i = cell_first(c)
@@ -191,8 +209,69 @@ contains
         outer_sum = (r/r_right)**q*state_suffix(c+1,n,route)+part_out
         modes(n,route) = inner_sum+outer_sum
         slopes(n,route) = (-real(p,wp)*inner_sum+real(q,wp)*outer_sum)/(r*(1._wp-s)**2)
+        inner_parts(n,route) = inner_sum
+        outer_parts(n,route) = outer_sum
       end do
     end do
+    if (present(curvatures)) then
+      call rule_source_at(c, (s-s_gp(c))/(s_gp(c+1)-s_gp(c)))
+      call radial_curvatures()
+    end if
+
+  contains
+
+    ! point_source(n,route): the reduced source S of the rule on cell, coordinate t, at radius r: the projected
+    ! non-matter cubics (T/r**2 on rays whose fluid run holds the cell, T/r**2 from the cubic of T beyond it) and
+    ! the matter A (e+p) + B p with the EOS at H_min + the cell cubic of the first integral where it is positive.
+    subroutine rule_source_at(cell, t)
+      integer, intent(in) :: cell
+      real(wp), intent(in) :: t
+      real(wp) :: monomials(4), cardinals(4), pref(2*ROUTES), value, h_raw, p_point, e_point
+      integer :: first
+
+      first = cell_first(cell)
+      monomials = [1._wp, t, t*t, t*t*t]
+      cardinals = matmul(monomials, cell_cardinal(:,:,cell))
+      point_source = 0._wp
+      do ray = 1, MDIV
+        do route = 1, ROUTES
+          if (cell <= state_last(ray)) then
+            value = dot_product(cardinals, state_reduced(first:first+3,ray,route))
+          else
+            value = dot_product(cardinals, state_bounded(first:first+3,ray,route))/r**2
+          end if
+          do n = state_n_lo(route), state_n_hi(route)
+            point_source(n,route) = point_source(n,route)+state_weight(ray,n,route)*value
+          end do
+        end do
+        if (cell > state_last(ray)) cycle
+        h_raw = dot_product(monomials, state_roots(ray)%cell_coeff(:,cell))
+        if (.not. (h_raw > 0._wp)) cycle
+        call pe_at_h(enthalpy_min+h_raw, p_point, e_point)
+        pref = matmul(monomials, matmul(cell_cardinal(:,:,cell), state_prefactor(first:first+3,ray,:)))
+        do route = 1, ROUTES
+          value = pref(2*route-1)*(e_point+p_point)+pref(2*route)*p_point
+          do n = state_n_lo(route), state_n_hi(route)
+            point_source(n,route) = point_source(n,route)+state_weight(ray,n,route)*value
+          end do
+        end do
+      end do
+    end subroutine rule_source_at
+
+    ! d2D/ds2 = D_rr/(1-s)**4 + 2 D_r/(1-s)**3 from the inner and outer parts at r.
+    subroutine radial_curvatures()
+      real(wp) :: d_r, d_rr
+
+      do route = 1, ROUTES
+        do n = state_n_lo(route), state_n_hi(route)
+          call cell_route_powers(route, n, p, q)
+          d_r = (-real(p,wp)*inner_parts(n,route)+real(q,wp)*outer_parts(n,route))/r
+          d_rr = (real(p*(p+1),wp)*inner_parts(n,route)+real(q*(q-1),wp)*outer_parts(n,route))/r**2 &
+            -real(p+q,wp)*point_source(n,route)
+          curvatures(n,route) = d_rr/(1._wp-s)**4+2._wp*d_r/(1._wp-s)**3
+        end do
+      end do
+    end subroutine radial_curvatures
   end subroutine green_radial_modes
 
   ! The fields rho, gama, alpha, omega (columns 1..4, as rotation_solver returns them: omega over r_e) of the kept
@@ -200,14 +279,16 @@ contains
   ! Consecutive points of equal s share the radial modes. status: 0; 1 without a representation of the current grid
   ! (outputs unset); 2 with a point outside the domain (outputs unset); 3 where gama e**(gama/2) = G has no root
   ! (gama < -2; that point NaN).
-  subroutine green_evaluate(s, mu, fields, status, d_ds)
+  ! jets(k,field,1:6): value, d/ds, d/dtheta, d2/ds2, d2/ds dtheta, d2/dtheta2 of the same functions (theta = acos mu;
+  ! wolfram/green_jets/field_map_jets.wls, angular_basis_jets.wls); the s-derivatives are NaN at s = 0.
+  subroutine green_evaluate(s, mu, fields, status, d_ds, jets)
     use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
     real(wp), intent(in) :: s(:), mu(:)
     real(wp), intent(out) :: fields(:,:)
     integer, intent(out) :: status
-    real(wp), intent(out), optional :: d_ds(:,:)
+    real(wp), intent(out), optional :: d_ds(:,:), jets(:,:,:)
     real(wp) :: modes(0:LMAX,ROUTES), slopes(0:LMAX,ROUTES), axis(2), point(4), point_ds(4), s_last
-    real(wp) :: bases(0:LMAX,4,2), basis_mu
+    real(wp) :: bases(0:LMAX,4,2), basis_mu, curvatures(0:LMAX,ROUTES), bases_d(0:LMAX,4,2)
     integer :: k
     logical :: solved
 
@@ -217,6 +298,9 @@ contains
       error stop 'green_evaluate: shape mismatch'
     if (present(d_ds)) then
       if (any(shape(d_ds) /= shape(fields))) error stop 'green_evaluate: shape mismatch'
+    end if
+    if (present(jets)) then
+      if (any(shape(jets) /= [size(s), 4, 6])) error stop 'green_evaluate: shape mismatch'
     end if
     status = 2
     if (.not. all(s >= 0._wp .and. s <= s_gp(SDIV) .and. abs(mu) <= 1._wp)) return
@@ -228,7 +312,11 @@ contains
     s_last = -1._wp
     do k = 1, size(s)
       if (s(k) /= s_last) then
-        call green_radial_modes(s(k), modes, slopes)
+        if (present(jets)) then
+          call green_radial_modes(s(k), modes, slopes, curvatures)
+        else
+          call green_radial_modes(s(k), modes, slopes)
+        end if
         s_last = s(k)
         ! gama on the axis at this s, for alpha.
         call point_fields(2, [0._wp, 0._wp], point, point_ds, solved)
@@ -236,7 +324,12 @@ contains
       end if
       if (abs(mu(k)) /= basis_mu) then
         basis_mu = abs(mu(k))
-        call reconstruction_basis_at(basis_mu, bases(:,1,1), bases(1:,2,1), bases(1:,3,1), bases(1:,4,1))
+        if (present(jets)) then
+          call reconstruction_basis_at(basis_mu, bases(:,1,1), bases(1:,2,1), bases(1:,3,1), bases(1:,4,1), &
+            bases_d(:,1,:), bases_d(1:,2,:), bases_d(1:,3,:), bases_d(1:,4,:))
+        else
+          call reconstruction_basis_at(basis_mu, bases(:,1,1), bases(1:,2,1), bases(1:,3,1), bases(1:,4,1))
+        end if
       end if
       call point_fields(1, axis, point, point_ds, solved)
       if (.not. solved) then
@@ -246,6 +339,13 @@ contains
       end if
       fields(k,:) = point
       if (present(d_ds)) d_ds(k,:) = point_ds
+      if (present(jets)) then
+        if (solved) then
+          call point_jets(point, point_ds, mu(k) < 0._wp, jets(k,:,:))
+        else
+          jets(k,:,:) = ieee_value(1._wp, ieee_quiet_nan)
+        end if
+      end if
     end do
 
   contains
@@ -308,5 +408,91 @@ contains
       end if
       end associate
     end subroutine point_fields
+
+    ! Second-order (s, theta) jets of the four fields at the current point from the radial modes, slopes and
+    ! curvatures and the bases of set 1 (the point) and set 2 (the axis, for alpha's trace); channels 1 and 2 are
+    ! point_fields' own values and s-derivatives. flip: mu < 0 (theta -> pi - theta negates the odd channels).
+    subroutine point_jets(values, values_ds, flip, jet)
+      real(wp), intent(in) :: values(4), values_ds(4)
+      logical, intent(in) :: flip
+      real(wp), intent(out) :: jet(4,6)
+      real(wp) :: g(6,ROUTES), gj(6), ej(6), rj(6), fj(6), oj(6), aj(6), axis_g(3), phi1, phi2, sn, cs, scale
+      real(wp) :: b_theta(0:LMAX), b_theta2(0:LMAX)
+      integer :: route, lo, hi
+
+      cs = basis_mu
+      sn = sqrt(max(0._wp, 1._wp-cs*cs))
+      g = 0._wp
+      do route = 1, ROUTES
+        lo = 1; hi = state_n_hi(route); scale = 1._wp
+        if (route == 1) lo = state_n_lo(1)
+        if (route == 2) then
+          scale = -2._wp/pi
+          if (state_spherical) hi = 1
+        end if
+        if (hi < lo) cycle
+        b_theta(lo:hi) = -sn*bases_d(lo:hi,route,1)
+        b_theta2(lo:hi) = sn*sn*bases_d(lo:hi,route,2)-cs*bases_d(lo:hi,route,1)
+        g(1,route) = scale*sum(modes(lo:hi,route)*bases(lo:hi,route,1))
+        g(2,route) = scale*sum(slopes(lo:hi,route)*bases(lo:hi,route,1))
+        g(3,route) = scale*sum(modes(lo:hi,route)*b_theta(lo:hi))
+        g(4,route) = scale*sum(curvatures(lo:hi,route)*bases(lo:hi,route,1))
+        g(5,route) = scale*sum(slopes(lo:hi,route)*b_theta(lo:hi))
+        g(6,route) = scale*sum(modes(lo:hi,route)*b_theta2(lo:hi))
+        if (route == 2) axis_g = scale*[sum(modes(lo:hi,2)*bases(lo:hi,2,2)), sum(slopes(lo:hi,2)*bases(lo:hi,2,2)), &
+          sum(curvatures(lo:hi,2)*bases(lo:hi,2,2))]
+      end do
+      ! gama: G = gama e**(gama/2); gama_a = G_a/phi1, gama_ab = (G_ab - phi2 gama_a gama_b)/phi1.
+      phi1 = exp(0.5_wp*values(2))*(1._wp+0.5_wp*values(2))
+      phi2 = exp(0.5_wp*values(2))*(1._wp+0.25_wp*values(2))
+      gj(1) = values(2)
+      gj(2:3) = g(2:3,2)/phi1
+      gj(4) = (g(4,2)-phi2*gj(2)*gj(2))/phi1
+      gj(5) = (g(5,2)-phi2*gj(2)*gj(3))/phi1
+      gj(6) = (g(6,2)-phi2*gj(3)*gj(3))/phi1
+      ej = jet_exp(-0.5_wp*gj)
+      rj = -jet_product(g(:,1), ej)
+      jet = 0._wp
+      if (state_spherical) then
+        aj = 0.5_wp*(gj-rj)
+        oj = 0._wp
+      else
+        fj = jet_exp(rj-0.5_wp*gj)
+        oj = jet_product(g(:,3), fj)/state_r_e
+        ! The axis trace of gama depends on s only.
+        phi1 = exp(0.5_wp*axis(1))*(1._wp+0.5_wp*axis(1))
+        phi2 = exp(0.5_wp*axis(1))*(1._wp+0.25_wp*axis(1))
+        aj = -0.5_wp*(gj+rj)+g(:,4)
+        aj(1) = aj(1)+axis(1)
+        aj(2) = aj(2)+axis(2)
+        aj(4) = aj(4)+(axis_g(3)-phi2*axis(2)**2)/phi1
+      end if
+      jet(1,:) = rj; jet(2,:) = gj; jet(3,:) = aj; jet(4,:) = oj
+      jet(:,1) = values
+      jet(:,2) = values_ds
+      if (flip) jet(:,[3,5]) = -jet(:,[3,5])
+      if (s(k) == 0._wp) jet(:,[2,4,5]) = ieee_value(1._wp, ieee_quiet_nan)
+    end subroutine point_jets
+
+    pure function jet_product(u, v) result(w)
+      real(wp), intent(in) :: u(6), v(6)
+      real(wp) :: w(6)
+      w(1) = u(1)*v(1)
+      w(2) = u(2)*v(1)+u(1)*v(2)
+      w(3) = u(3)*v(1)+u(1)*v(3)
+      w(4) = u(4)*v(1)+2._wp*u(2)*v(2)+u(1)*v(4)
+      w(5) = u(5)*v(1)+u(2)*v(3)+u(3)*v(2)+u(1)*v(5)
+      w(6) = u(6)*v(1)+2._wp*u(3)*v(3)+u(1)*v(6)
+    end function jet_product
+
+    pure function jet_exp(u) result(w)
+      real(wp), intent(in) :: u(6)
+      real(wp) :: w(6)
+      w(1) = exp(u(1))
+      w(2:3) = w(1)*u(2:3)
+      w(4) = w(1)*(u(2)*u(2)+u(4))
+      w(5) = w(1)*(u(2)*u(3)+u(5))
+      w(6) = w(1)*(u(3)*u(3)+u(6))
+    end function jet_exp
   end subroutine green_evaluate
 end module green_evaluation_mod

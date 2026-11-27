@@ -62,11 +62,12 @@ contains
   ! integral at the first table enthalpy, the switch of eos_mod pe_at_h) and s_*, with the tail weight (s_*-s)**a of
   ! the density response, a = 1/(Gamma-1)-1. A breakpoint whose terminal panel would put a node at the floor
   ! enthalpy joins that panel. Nodes x(i,j) for i <= n_q = size(x,1)-1 (a ray with fewer points repeats its last
-  ! node with zero volume) and the surface node x(n_q+1,j) = s_*; interpolated background jets q, EOS state at the
+  ! node with zero volume) and the surface node x(n_q+1,j) = s_*; background jets q, interpolated or, with green_rule =
+  ! GREEN_CELL, those of the Green representation (also in the first integral of the root search), EOS state at the
   ! first-integral enthalpy (log_enthalpy, bounded below by the surface) and volume weights (northern half, azimuth
   ! included).
   subroutine surface_fitted_quadrature(s, mu, wm, potentials, x, q, e, p, cs2, volume, log_enthalpy, density_response)
-    use para_mod, only: r_e, Omega_e, enthalpy_min, h_center, eos_log_h => log_h
+    use para_mod, only: r_e, Omega_e, enthalpy_min, h_center, eos_log_h => log_h, green_rule, GREEN_CELL
     use toolkit_mod, only: interp, n_order
     use brent_mod, only: brent_core
     use eos_mod, only: pe_at_h, p_at_e_dual, tail_gamma
@@ -76,7 +77,7 @@ contains
     real(wp), allocatable, intent(out), optional :: log_enthalpy(:,:)
     real(wp), allocatable, intent(out), optional :: density_response(:,:)
     type(dual) :: p_dual
-    real(wp), allocatable :: switches(:), breaks(:), ray_x(:), ray_w(:), nodes(:,:), weights(:,:)
+    real(wp), allocatable :: switches(:), breaks(:), ray_x(:), ray_w(:), nodes(:,:), weights(:,:), green_q(:,:,:)
     real(wp) :: s_surface(size(mu)), gx(FITTED_PANEL_NODES), gw(FITTED_PANEL_NODES)
     real(wp) :: s_join, join_enthalpy, level, rr, log_h, exponent, fx
     integer :: ray_points(size(mu)), ns, nm, n_q, i, j, a, b, last, status
@@ -120,12 +121,26 @@ contains
       do i = 1, n_q+1
         x(i,j) = s_surface(j)
         if (i <= n_q) x(i,j) = nodes(min(i, ray_points(j)),j)
+      end do
+    end do
+    if (green_rule == GREEN_CELL) then
+      ! Point-major across rays, so rays sharing a radius share its radial modes.
+      allocate(green_q(4,6,(n_q+1)*nm))
+      call green_point_potentials(reshape(transpose(x), [(n_q+1)*nm]), reshape(spread(mu, 2, n_q+1), [(n_q+1)*nm]), &
+        green_q)
+    end if
+    do j = 1, nm
+      do i = 1, n_q+1
         rr = r_e*x(i,j)/(1._wp-x(i,j))
-        do a = 1, 4
-          do b = 1, 6
-            call interp(s, potentials(a,b,:,j), ns, x(i,j), q(a,b,i,j))
+        if (green_rule == GREEN_CELL) then
+          q(:,:,i,j) = green_q(:,:,j+(i-1)*nm)
+        else
+          do a = 1, 4
+            do b = 1, 6
+              call interp(s, potentials(a,b,:,j), ns, x(i,j), q(a,b,i,j))
+            end do
           end do
-        end do
+        end if
         log_h = max(enthalpy_min, uniform_background_enthalpy(rr, mu(j), q(:,1,i,j)))
         if (i == n_q+1) log_h = enthalpy_min
         if (present(log_enthalpy)) log_enthalpy(i,j) = log_h
@@ -163,12 +178,17 @@ contains
     subroutine surface_enthalpy(x, fx)
       real(wp), intent(in) :: x
       real(wp), intent(out) :: fx
-      real(wp) :: v(4), rr, norm_u
+      real(wp) :: v(4), rr, norm_u, point_q(4,6,1)
       integer :: a
 
-      do a = 1, 4
-        call interp(s, potentials(a,1,:,j), ns, x, v(a))
-      end do
+      if (green_rule == GREEN_CELL) then
+        call green_point_potentials([x], [mu(j)], point_q, values_only=.true.)
+        v = point_q(:,1,1)
+      else
+        do a = 1, 4
+          call interp(s, potentials(a,1,:,j), ns, x, v(a))
+        end do
+      end if
       rr = r_e*x/(1._wp-x)
       norm_u = exp(v(1)+v(2))-rr**2*(1._wp-mu(j)**2)*exp(v(1)-v(2))*(Omega_e-v(4))**2
       fx = -1._wp
@@ -339,11 +359,11 @@ contains
   end subroutine surface_product_quadrature
 
   ! Points of a product set in ray, cell, part and node order (cells and parts with a nonzero weight): position x,
-  ! ray, cell, weights w(endpoint, kind), background jets q interpolated as in surface_fitted_quadrature, the
+  ! ray, cell, weights w(endpoint, kind), background jets q as in surface_fitted_quadrature, the
   ! enthalpy model of the weights log_h (inside the fluid on the support) and p/(e+p) at the first-integral enthalpy
-  ! of the interpolated jets (zero where e+p vanishes there).
+  ! of those jets (zero where e+p vanishes there).
   subroutine surface_product_points(products, s, mu, potentials, r_e, x, ray, cell, w, q, log_h, ratio)
-    use para_mod, only: enthalpy_min
+    use para_mod, only: enthalpy_min, green_rule, GREEN_CELL
     use toolkit_mod, only: interp
     use eos_mod, only: pe_at_h
     type(surface_product_set), intent(in) :: products
@@ -367,20 +387,24 @@ contains
             ray(point) = j
             cell(point) = i
             w(:,:,point) = products%w(n,:,:,part,i,j)
+            log_h(point) = products%log_h(n,part,i,j)
+            if (green_rule == GREEN_CELL) cycle
             do a = 1, 4
               do b = 1, 6
                 call interp(s, potentials(a,b,:,j), size(s), x(point), q(a,b,point))
               end do
             end do
-            r = r_e*x(point)/(1._wp-x(point))
-            log_h(point) = products%log_h(n,part,i,j)
-            first_integral = uniform_background_enthalpy(r, mu(j), q(:,1,point))
-            call pe_at_h(max(first_integral, enthalpy_min), p, e)
-            ratio(point) = 0._wp
-            if (e+p > 0._wp) ratio(point) = p/(e+p)
           end do
         end do
       end do
+    end do
+    if (green_rule == GREEN_CELL) call green_point_potentials(x, mu(ray), q)
+    do point = 1, n_points
+      r = r_e*x(point)/(1._wp-x(point))
+      first_integral = uniform_background_enthalpy(r, mu(ray(point)), q(:,1,point))
+      call pe_at_h(max(first_integral, enthalpy_min), p, e)
+      ratio(point) = 0._wp
+      if (e+p > 0._wp) ratio(point) = p/(e+p)
     end do
   end subroutine surface_product_points
 
@@ -489,10 +513,12 @@ contains
     n_s = (SDIV-1)/background_refinement+1
   end function perturbation_radial_nodes
 
-  ! On the n_s perturbation nodes s = s_gp(1::background_refinement), form background jets with the grid's own stencil.
+  ! On the n_s perturbation nodes s = s_gp(1::background_refinement), form background jets with the grid's own stencil
+  ! from the fields regridded to the nodes or, with green_rule = GREEN_CELL, the Green representation's values there.
   subroutine prepare_stationary_grid(m_mode, n_s, n_mu, s, result, wm, ws, identity, &
       Dr, Drr, Dt, Dtt, Dt0, Dtt0, radial_scale, potentials, radial_reach, band, static_boundary)
-    use para_mod, only: SDIV, MDIV, s_gp, background_mu => mu, r_e, gama, rho, alpha, ww, background_refinement
+    use para_mod, only: SDIV, MDIV, s_gp, background_mu => mu, r_e, gama, rho, alpha, ww, background_refinement, &
+      green_rule, GREEN_CELL
     integer, intent(in) :: m_mode, n_s, n_mu
     ! Keep the base fused 1-mu**2 evaluation; reusing its rounded square changes mode bytes.
     class(stationary_grid), volatile, intent(inout) :: result
@@ -500,9 +526,9 @@ contains
     real(wp), allocatable, intent(out) :: Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:)
     real(wp), allocatable, intent(out) :: radial_scale(:), potentials(:,:,:,:)
     integer, intent(out) :: radial_reach, band
-    real(wp), allocatable :: gx(:), gw(:), old_fields(:,:,:), background(:,:,:), jets(:,:,:)
+    real(wp), allocatable :: gx(:), gw(:), old_fields(:,:,:), background(:,:,:), jets(:,:,:), node_q(:,:,:)
     logical, intent(in), optional :: static_boundary
-    integer :: i, ii, field, last_i, stride, n_fine
+    integer :: i, ii, j, field, last_i, stride, n_fine
 
     stride = background_refinement
     if (stride < 1) error stop 'background_refinement must be at least 1'
@@ -531,19 +557,73 @@ contains
       end do
     end do
     band = 2*((radial_reach+1)*n_mu-1)+1
-    allocate(old_fields(4,SDIV,MDIV))
-    old_fields(1,:,:) = gama
-    old_fields(2,:,:) = rho
-    old_fields(3,:,:) = alpha
-    old_fields(4,:,:) = ww
-    call regrid_fields(old_fields, s_gp, background_mu, s, result%mu, 2, background)
+    if (green_rule == GREEN_CELL) then
+      ! s-major, so the rays of a node share its radial modes.
+      allocate(background(4,n_s,n_mu), node_q(4,6,n_s*n_mu))
+      call green_point_potentials(reshape(spread(s, 1, n_mu), [n_s*n_mu]), reshape(spread(result%mu, 2, n_s), &
+        [n_s*n_mu]), node_q, values_only=.true.)
+      do j = 1, n_mu
+        background(:,:,j) = node_q(:,1,j:n_s*n_mu:n_mu)
+      end do
+    else
+      allocate(old_fields(4,SDIV,MDIV))
+      old_fields(1,:,:) = gama
+      old_fields(2,:,:) = rho
+      old_fields(3,:,:) = alpha
+      old_fields(4,:,:) = ww
+      call regrid_fields(old_fields, s_gp, background_mu, s, result%mu, 2, background)
+      deallocate(old_fields)
+    end if
     allocate(potentials(4,6,n_s,n_mu))
     do field = 1, 4
       call field_jets(background(field,:,:), Dr, Drr, Dt0, Dtt0, jets)
       potentials(field,:,:,:) = jets
     end do
-    deallocate(old_fields)
   end subroutine prepare_stationary_grid
+
+  ! q(1:4,1:6,k) = (gama, rho, alpha, ww) and their jets (value, d_r, d_theta, d_rr, d_rtheta, d_thetatheta) at
+  ! (s(k), mu(k)) from green_evaluate, in the convention of field_jets (r = r_e s/(1-s), the chain rule of
+  ! radial_derivative_matrices). values_only: channels 2..6 are zero. The cell rule's state of the current grid is
+  ! required.
+  subroutine green_point_potentials(s, mu, q, values_only)
+    use para_mod, only: r_e
+    use green_evaluation_mod, only: green_evaluate
+    real(wp), intent(in) :: s(:), mu(:)
+    real(wp), intent(out) :: q(:,:,:)
+    logical, intent(in), optional :: values_only
+    integer, parameter :: order(4) = [2, 1, 3, 4]
+    real(wp) :: fields(size(s),4), scale, curve
+    real(wp), allocatable :: jets(:,:,:)
+    integer :: k, a, status
+    logical :: values
+
+    values = .false.
+    if (present(values_only)) values = values_only
+    q = 0._wp
+    if (values) then
+      call green_evaluate(s, mu, fields, status)
+    else
+      allocate(jets(size(s),4,6))
+      call green_evaluate(s, mu, fields, status, jets=jets)
+    end if
+    if (status /= 0) error stop 'green_point_potentials: no Green representation of the background at the points'
+    do k = 1, size(s)
+      if (values) then
+        q(:,1,k) = fields(k,order)
+        cycle
+      end if
+      scale = (1._wp-s(k))**2/r_e
+      curve = -2._wp*(1._wp-s(k))**3/r_e**2
+      do a = 1, 4
+        q(a,1,k) = jets(k,order(a),1)
+        q(a,2,k) = scale*jets(k,order(a),2)
+        q(a,3,k) = jets(k,order(a),3)
+        q(a,4,k) = scale**2*jets(k,order(a),4)+curve*jets(k,order(a),2)
+        q(a,5,k) = scale*jets(k,order(a),5)
+        q(a,6,k) = jets(k,order(a),6)
+      end do
+    end do
+  end subroutine green_point_potentials
 
   ! Matrices of d/dr and d2/dr2 on node values at the uniform nodes s, spaced stride*DS, and ds/dr.
   subroutine radial_derivative_matrices(s, stride, identity, Dr, Drr, radial_scale)
