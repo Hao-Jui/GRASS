@@ -6,6 +6,11 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: owner: neutral tangent operator before scalar-tensor; shared SVD approved for landing
+
+- One-route landing blockers ordered by the owner: (1) neutral tangent operator under GREEN_CELL (frozen residual with independent H and Omega, `rotation_solver_mod.f90:286-288` vs guard `cell_green_mod.f90:273-275`, `records/core/cell_rule_turning_point.md`), lane `GRASS.wt/neutral_cell` (Opus, base 2270419, brief `brief_neutral_cell_opus_20261127.md`; known answer `test_m0_radial.f90:147` root at the baryon-mass maximum under GREEN_CELL); (2) scalar-tensor kernels (`cell_green_mod.f90:304`) on the interface it settles.
+- Owner approved the shared-SVD names (`orthonormal_trial_basis`, setup `transform`, IL `inverse`/`gram_condition`, `trial_anchor`, test `inverse_matrix`) and landing after one in-place `dgemm` transform step (running in `GRASS.wt/trial_orthonormal`). New trial orders wait for that landing.
+
 ## 2026-11-27: trial-order convergence study per solver completed (dev 99ed8f1, records only; orders NOT landed)
 
 - `records/qnm/trial_order_study.md` + 15 TSVs, Wolfram `wolfram/trial_basis/` (five identities PASS), evidence md5 0e6bb4a6be1110cd601eddf57783397a (1013 files). Measured with preassembly weighted SVD (scratch), CELL strict 801 x 41 / 801 x 8; spherical monopoles alpha = q, spherical IL alpha = 0; walls on a shared machine.
