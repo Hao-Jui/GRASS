@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: EOS-knot cell rule fixes the tangent test but costs 15-39x (worktree only, cost step running)
+
+- `GRASS.wt/knot_cell` commits 1547a0b (rule), 838bc66 (record `records/core/knot_cell_rule.md`): enthalpy-space integration on fixed EOS knot intervals with cached per-interval moments, degree-7 geometry on four fixed subdivisions, radial all-knot fallback when the cell cubic has a stationary point (none occurred). NOT on dev.
+- K0 (vs the all-knot radial rule, assembled cell targets): max 7.41e-14 (MPA1 401 x 41), 4.02e-14 (MPA1_SR 801 x 41); individual basis integrals up to 5.07e-12 (report-only after my bar clarification).
+- K1 `test_m0_tangent` at GREEN_CELL: 19/19 at axis 0.69 / 0.70 / 0.71; axis-ratio defects 3.43e-7 / 3.12e-7 / 2.04e-7 (bar 1e-6; were 3.44e-6 / 1.66e-5 / 1.33e-5). Zero fallbacks in all family members.
+- K2 COST (median of 3): equilibrium MPA1 401 0.690 -> 10.216 s (14.8x), MPA1_SR 801 0.750 -> 13.494 s (18.0x); cell targets per iteration 19.0x / 23.4x; perturbation setup MPA1_SR 801 x 8 0.717 -> 16.509 s (23.0x), dense N1 401 x 8 0.392 -> 15.141 s (38.7x). Retired all-knot rule was 48x on setup.
+- K3 Im x 1e9 (GREEN_CELL 801 x 8 strict, (8,3)): sphere -1.941 -> -2.175; chi 0.05 -0.722 -> -0.619. Knots move the m = 0 Im by 0.1-0.2e-9; not the dominant low-spin error.
+- K4 75/75 (445 s at -j 2), GREEN_NODAL bytes identical after masking timings.
+- Continuation sent: profile the rule, name the term that breaks the design's O(1)-per-cell estimate, remove it (target <= 1.5x, STOP above 3x with the profile), cut the eight new helpers to those with stated necessity.
+
 ## 2026-11-27: Neon trial-cost opinion received (dev, records/qnm/neon_trial_cost.md; claims UNTESTED)
 
 - Cost model (Neon, [D]/[C]): per sample, block LU is independent of n_t but the solves are 7 c N_s b^2 n_t (exceed the LU at n_t >= 52 with Hermite-2); the confluent surrogate `confluent_spectrum` is a dense zgeev of dimension (q m + 1) n_t, Theta(q^3 m^3 n_t^3), x24 from (12,3) vs (8,1); confluent `aaa_fit` skips entry compression (`rank = entries`, `qnm_mode_mod.f90:2489`, dispatcher-checked). Neutral m = 2 wall fits T = 138 + 20.1 n_t s from the study rows, dominated by per-trial `stationary_response` loops.
