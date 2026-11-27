@@ -17,7 +17,7 @@ program test_qnm_surface_moments
   real(wp) :: h, x, q, beta, exact_power, power_error, slope_error, cut, nan, inf
   real(wp) :: nodes(ns), potential(4,ns,1), potentials(4,6,ns,1), offsets(7), wet(2)
   real(wp) :: powers(0:7), gx12(12), gw12(12), grid17(17), weights(11), slopes(11), plain(11), values(17)
-  real(wp) :: polynomial_slope, totals(2,7), gap(2,2)
+  real(wp) :: polynomial_slope, totals(2,7), gap(2,2), readout_gap(2)
   real(wp), allocatable :: point_x(:), point_w(:,:,:), point_q(:,:,:), point_log_h(:), point_ratio(:)
   integer, allocatable :: point_ray(:), point_cell(:)
   type(surface_product_set) :: products
@@ -79,6 +79,23 @@ program test_qnm_surface_moments
   write(*,'(A,ES24.15)') 'ONE_SIDED_SLOPE relative error ', slope_error
   call assert_true('slope option leaves the weights bitwise', first == first_plain .and. all(weights == plain))
   call assert_true('one-sided slope weights differentiate degree 8', slope_error <= 1.e-10_wp)
+
+  ! With the surface power: slopes of a quadratic plus (s_*-s)_+**2.25 at twelve points of the three wet cells below a
+  ! mid-cell surface; the plain interpolant keeps the O(h**1.25) slope error of the power.
+  cut = grid17(9)+0.37_wp*0.05_wp
+  values = 1._wp+grid17*(0.3_wp-2._wp*grid17)+0.5_wp*max(cut-grid17, 0._wp)**2.25_wp
+  readout_gap = 0._wp
+  do i = 1, 12
+    x = cut-0.05_wp*(real(i,wp)-0.5_wp)/4._wp
+    polynomial_slope = 0.3_wp-4._wp*x-1.125_wp*(cut-x)**1.25_wp
+    call interp_stencil(grid17, x, first, weights, slopes)
+    readout_gap(2) = max_or_nan([readout_gap(2), abs(sum(slopes*values(first:first+10))-polynomial_slope)])
+    call interp_stencil(grid17, x, first, weights, slopes, cut, 2.25_wp)
+    readout_gap(1) = max_or_nan([readout_gap(1), abs(sum(slopes*values(first:first+10))-polynomial_slope)])
+  end do
+  write(*,'(A,2ES24.15)') 'SURFACE_READOUT slope error with and without the power ', readout_gap
+  call assert_true('surface power readout beats the plain slope at the surface', &
+    readout_gap(1) <= 1.e-8_wp .and. readout_gap(2) > 1.e-8_wp)
 
   call shared_body_check()
 
