@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-26: both of Neon's checkable claims CONFIRMED: exact-data pole at 801 is -16.5, not -77; the work-split instrument's metric operator L is wrong (dev pick a158a43)
+
+- `records/qnm/neon_checks.md/.tsv`, evidence 48 files (scratch diff inside). Sphere, cell rule 801, (8,3), 801 x 8; Im x 1e9. Known answers reproduced to 0.0005 (+43.358, -77.054, -77.373).
+- Exact enthalpy (evaluated first integral) in `surface_product_quadrature` instead of the PCHIP of nodal H: S4 (curvature moments, exact jets everywhere) -77.054 -> -16.539; G (exact points, nodal node rows) -77.373 -> -16.856. Predicted -16.5. So the interpolated-enthalpy model of the product rule was worth -60.5; "-77" was a hybrid state. Remaining nodal inputs in that state: support, endpoint and EOS-knot brackets from nodal samples of the Green values (`perturbation_grid_mod.f90:698-724,813-818`); centre normalisation from the equilibrium node.
+- Ladder at 801 on the cell-rule background, (8,3): nodal supply +43.4; everything exact + curvature moments + exact enthalpy -16.5; (exact TOV at 1601: -3.1).
+- L in `metric_work_dual` (archived instrument): uses d_theta(gamma) where the metric volume needs alpha; off-pole reciprocity gap 0.386 on manufactured fields, 8.0e-9 with the coordinate determinant; constructed adjoint closes to 3.6e-15. The quoted +-0.0666 are Green and mixed work whose sum is the small return. WRONG.
+- What depends on L (do not cite): `im_mechanism` metric_LA / reciprocity work, the paired and reflected transfer rows; `im_remainder` Green columns and mixed reciprocity; `metric_fluid_pairing` B_frozen_work, mixed work, Green work. Independent of L (stand): all polished poles, all first-order left/right-vector shifts, the lapse intervention, grouped tr / rr / gauge / lapse work, all of `surface_metric_rows` and `tr_term_attribution`.
+- The 0.341 TT ratio of the historical paired-transfer solve is not explained (leakage or branch).
+- My earlier inference "the scheme's own error with exact data is -40 to -77" is superseded: it is about -16.5 at 801 with the present rows. Worktree `GRASS.wt/neon_checks` pruned.
+
 ## 2026-11-26: Neon's opinion on the m = 0 spurious Im (advisory; claims to test, nothing run) (`records/qnm/neon_opinion_im_constraint.md`)
 
 - Brief `~/.celephais/briefs/brief_im_constraint_opinion_neon_20261126.md`; headless `agy` denies shell commands (first run produced nothing; rerun with file tools only worked; rule added to the global CLAUDE.md).
