@@ -6,7 +6,11 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
-## 2026-11-27: surface power in the m = 0 weak metric readout: implemented and verified in its worktree, NOT on dev (owner ruling on scope pending)
+## 2026-11-27: surface power in the m = 0 weak metric readout LANDED for both background routes (dev 625d097, 3e1f0cc)
+
+- Owner ruling: option 1, both routes (no supply switch inside the readout). Suite on dev 75/75, 109.9 s. `records/qnm/weak_readout.patch` removed (superseded). f_im_bar of test_qnm_band_survey left at 1.857e-6 (margin 6.1 % to the new 1.74981e-6); the proposed 1.868e-6 was NOT applied, since its old-term end (1.9948e-6) was measured with the old readout. Worktree `GRASS.wt/weak_readout` pruned (231 MB scratch deleted; 864 text files kept in the evidence tarball). Rollback: `git revert 3e1f0cc 625d097`.
+
+## 2026-11-27: surface power readout, lane record (the entry above landed it)
 
 - Worktree `GRASS.wt/weak_readout` (kept), commits ee4e999 (readout) and ac76370 (test); +47/-6 in `toolkit_mod.f90` (`interp_stencil` gains optional `surface`, `power`; byte-identical without them), `displacement_qnm_mod.f90:715` (one call site, power q+1 from `tail_gamma`), `tests/qnm/test_qnm_surface_moments.f90`. No new procedure, parameter or module. Patch `records/qnm/weak_readout.patch`; evidence (864 text files) `records/qnm/weak_readout_evidence.tar.zst`, md5 506964d1e0f1a40403e20247c3a3eb0d.
 - Readout: v = I u + A (F - I F), F = (s_* - s)_+^(q+1), A = third difference of u over that of F on the four nodes around the surface cell (a stencil wholly inside the fluid uses its last four nodes). Value and radial slope from the one interpolant (6d588e2 pairing kept). Amplitude bounded: (1+eps)^p - 3 eps^p >= 1, checked on 1e6 points for p = 2, 2.25, 3.
