@@ -25,10 +25,11 @@ program test_potential_qnm
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_LINEAR_FAILURE
   use qnm_tensor_grid_mod, only: helicity_powers, qnm_unknown_index
   use qnm_mode_mod, only: qnm_survey_settings, qnm_survey_result
+  use qnm_survey_route_mod, only: potential_spherical_trials, potential_rotating_trials
   use potential_qnm_mod, only: potential_qnm_setup, potential_qnm_result, prepare_potential_qnm, &
     evaluate_potential_qnm, solve_potential_qnm, potential_qnm_node_counts, &
     survey_potential_band, potential_qnm_survey_work, survey_potential_background, potential_frequency_hull, &
-    potential_qnm_reflection_check, potential_spherical_trials, potential_rotating_trials
+    potential_qnm_reflection_check
   use test_utils, only: assert_true, max_or_nan, test_summary
   implicit none
   integer, parameter :: clock_kind = selected_int_kind(18)

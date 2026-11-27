@@ -8,6 +8,7 @@ module qnm_mode_mod
   use cheb_mod, only: cheb_coeffs_dct1
   use spectral_hub_mod, only: chebyshev_lobatto_points
   use toolkit_mod, only: max_or_nan
+  use qnm_survey_route_mod, only: displacement_spherical_trials, displacement_rotating_trials
   implicit none
   private
   public :: smallest_qnm_eigenvalue, muller_qnm_step, muller_qnm_root, newton_qnm_root, &
@@ -25,8 +26,8 @@ module qnm_mode_mod
     taylor_pencil_refused = 3
 
   type qnm_survey_settings
-    integer :: spherical_trials(2,2) = reshape([8, 0, 5, 0], [2, 2])
-    integer :: rotating_trials(2,3) = reshape([5, 2, 5, 3, 7, 2], [2, 3])
+    integer :: spherical_trials(2,2) = displacement_spherical_trials
+    integer :: rotating_trials(2,3) = displacement_rotating_trials
     real(wp) :: gram_cutoff = 1.e15_wp
     integer :: stencil_radius = 2
     real(wp) :: stencil_shift = 1.e-9_wp, tolerance_min = 1.e-10_wp, floor_factor = 4._wp

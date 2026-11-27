@@ -17,8 +17,7 @@ program grass
   use starting_model_mod, only: initialize_starting_model
   use MRcurve_mod, only: MRcurve
   use constantJ_mod, only: constantJ
-  use qnm_mode_mod, only: qnm_survey_settings
-  use potential_qnm_mod, only: potential_rotating_trials
+  use qnm_survey_route_mod, only: potential_rotating_trials, displacement_rotating_trials
   implicit none
   real(wp) :: hamL2
   character(len=10) :: mu_grid_name
@@ -37,7 +36,6 @@ program grass
   end if
   write(*,*) "Relaxation scheme: Anderson"
   block
-    type(qnm_survey_settings) :: survey_defaults
     character(len=8) :: surrogate_name
     character(len=24) :: lower, upper
     surrogate_name = 'invalid'
@@ -50,7 +48,7 @@ program grass
     ! First trial set of each rotating ladder; spherical m = 0 goes to the Dirac solver.
     write(*,'(1X,3A,I0,A,I0,A,I0,A,I0,6A)') 'QNM: surrogate=', trim(surrogate_name), ' | trials=(', &
       potential_rotating_trials(1,1), ',', potential_rotating_trials(2,1), ') for non-radial (', &
-      survey_defaults%rotating_trials(1,1), ',', survey_defaults%rotating_trials(2,1), ') for m=0', &
+      displacement_rotating_trials(1,1), ',', displacement_rotating_trials(2,1), ') for m=0', &
       ' | survey (Hz)=[', trim(lower), ', ', trim(upper), ']'
   end block
   write(*,*) "SACRA initial-data export: ", sacra_export

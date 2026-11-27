@@ -20,7 +20,8 @@ module potential_qnm_mod
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, sampled_qnm_roots, sampled_qnm_report, newton_qnm_root, &
     survey_qnm_band, qnm_survey_settings, qnm_survey_result, survey_result_modes, &
     sign_changes, qnm_gram_condition, survey_trial_request
-  use qnm_survey_route_mod, only: qnm_survey_route, quasiradial_omega_per_hz
+  use qnm_survey_route_mod, only: qnm_survey_route, quasiradial_omega_per_hz, &
+    potential_spherical_trials, potential_rotating_trials, potential_truncation_set, potential_nested_set
   use potential_closure_mod, only: potential_point, prepare_potential_point, evaluate_potential_closure, rigid_admission
   implicit none
   private
@@ -35,8 +36,6 @@ module potential_qnm_mod
   integer, parameter :: root_max_iterations = 30
   integer, parameter :: clock_kind = selected_int_kind(18)
   integer, parameter :: nonradial_azimuthal_orders(2) = [2, -2]
-  integer, parameter :: potential_spherical_trials(2,2) = reshape([8, 1, 6, 1], [2, 2])
-  integer, parameter :: potential_rotating_trials(2,3) = reshape([8, 1, 6, 1, 8, 2], [2, 3])
   integer, parameter :: nested_columns(14) = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16]
   real(wp), parameter :: node_clearance = 0.02_wp
 
@@ -147,7 +146,7 @@ contains
     call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
       count_potential_survey_nodes, Omega_e /= 0._wp, settings, band, result, &
       split=evaluate_potential_survey_split, use_split=loewner, exact_certification=.true., &
-      truncation_set=[8, 1], truncation_columns=nested_columns)
+      truncation_set=potential_truncation_set, truncation_columns=nested_columns)
     call system_clock(finished)
     work = state%work
     work%survey_wall = real(finished-started, wp)/real(rate, wp)
@@ -213,7 +212,7 @@ contains
       call survey_qnm_band(state, prepare_potential_survey_trial, evaluate_potential_survey_trial, &
         count_potential_survey_nodes, rotating, preferences, bands(:,branch), results(branch), &
         resolve_lower=resolve_potential_survey_lower, split=evaluate_potential_survey_split, use_split=loewner, &
-        exact_certification=.true., truncation_set=[8, 1], truncation_columns=nested_columns)
+        exact_certification=.true., truncation_set=potential_truncation_set, truncation_columns=nested_columns)
       call system_clock(finished)
       bands(1,branch) = state%lower_edge
       work(branch) = state%work
@@ -410,7 +409,8 @@ contains
           if (abs(state%m_mode) < 2) return
           call system_clock(started, rate)
           trial%orders = orders
-          nested = slot == 2 .and. all(orders == [6, 1]) .and. all(state%trials(1)%orders == [8, 1]) .and. &
+          nested = slot == 2 .and. all(orders == potential_nested_set) .and. &
+            all(state%trials(1)%orders == potential_truncation_set) .and. &
             allocated(state%trials(1)%setup)
           if (nested) nested = state%trials(1)%setup%status == NEUTRAL_OK
           if (nested) then

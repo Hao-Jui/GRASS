@@ -15,6 +15,7 @@ module dirac_qnm_mod
   use qnm_tensor_grid_mod, only: qnm_radial_blocks, qnm_field_radial_blocks, &
     assemble_qnm_field_band, qnm_field_unknown_index, helicity_frame_jets, jet_matmul
   use qnm_mode_mod, only: qnm_survey_settings, select_qnm_trial_set, sign_changes
+  use qnm_survey_route_mod, only: dirac_rotating_trials
   use toolkit_mod, only: interp
   use displacement_qnm_mod, only: displacement_qnm_setup, prepare_displacement_qnm, displacement_grid_point, &
     displacement_grid_stress, displacement_point, displacement_quadrature_point, displacement_projection_column, &
@@ -28,7 +29,6 @@ module dirac_qnm_mod
   integer, parameter :: CONFORMAL = 1, SHIFT = 2, LAPSE_FIELD = 3, FIELD_COUNT = 3
   integer, parameter :: POLAR = 4, AZIMUTHAL = 5, VERTICAL_SHIFT = 4, DRAG = 5, MERIDIONAL_FIELDS = 5
   integer, parameter :: dirac_powers(2,MERIDIONAL_FIELDS) = reshape([0,0, 1,0, 0,0, 0,1, 0,0], [2,5])
-  integer, parameter :: rotating_trials(2,2) = reshape([8,2, 8,1], [2,2])
   integer, parameter :: TT_PART = 1, RR_PART = 2, ANGULAR_PART = 3, TR_PART = 4, TZ_PART = 5, DRAG_PART = 6
   integer, parameter :: profile_field(6) = [LAPSE_FIELD, CONFORMAL, CONFORMAL, SHIFT, VERTICAL_SHIFT, DRAG]
   complex(wp), parameter :: zero = (0._wp, 0._wp), one = (1._wp, 0._wp)
@@ -81,7 +81,7 @@ contains
       call select_qnm_trial_set(state, prepare_dirac_trial, settings%spherical_trials, settings%gram_cutoff, selected, &
         gram, condition)
     else
-      call select_qnm_trial_set(state, prepare_dirac_trial, rotating_trials, settings%gram_cutoff, selected, &
+      call select_qnm_trial_set(state, prepare_dirac_trial, dirac_rotating_trials, settings%gram_cutoff, selected, &
         gram, condition)
     end if
     status = NEUTRAL_DEGENERATE
@@ -89,7 +89,7 @@ contains
     if (Omega_e == 0._wp) then
       trials = settings%spherical_trials(:,selected)
     else
-      trials = rotating_trials(:,selected)
+      trials = dirac_rotating_trials(:,selected)
     end if
     call solve_dirac_qnm(state%setup, omega, nodes, status)
     if (status /= NEUTRAL_OK) return
