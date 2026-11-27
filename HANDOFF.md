@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: MPA1_SR spin sequence regenerated on today's code; paper figure re-rendered (dev pick 1b0c72b)
+
+- `records/qnm/qnm_f_spin_mpa1.tsv` replaced (record `qnm_f_spin_mpa1_v2.md`, evidence md5 a08d29812c7be3d4622d42709c431956). GREEN_CELL, exact supply, surface-power readout, 801 x 41 / 801 x 8, stop 1e-12; F (8,3) at every spin (was (5,3)); H1 (10,0) sphere / (10,3) rotating. All 28 shoots converged. Known answers reproduced to 0.0008e-9.
+- Im(F) mHz, previous cell table -> now, chi 0 / 0.025 / 0.05 / 0.10 / 0.15 / 0.20: +0.056 / +0.025 / +0.009 / +0.277 / +1.204 / +3.712 -> -0.0025 / -0.0104 / -0.0009 / +0.2226 / +1.1377 / +3.6289. H1: -0.026 / -0.035 / -0.031 / +0.019 / +0.164 / +0.553 -> -0.017 / -0.019 / -0.025 / +0.026 / +0.171 / +0.559.
+- Low spin: the sphere is now -0.0025 mHz (-1.9e-9 code) but chi 0.025 is -0.0104 mHz (about -8.5e-9 code against an Omega^4 estimate of +0.0009 mHz): the low-spin error grows with spin; the physical damping below about 100 Hz is still not resolved. Not attributed.
+- High spin: F UNRESOLVED at chi 0.600, 0.650, 0.675, 0.687 (candidates fail branch identity: leading l = 2, 1-3 equatorial nodes, overlaps 0.998 -> 0.849); all 11 targets from 0.692 flagged; the figure shows a Re dip and Im up to about +60 Hz there. The previous table ((5,3)) had no F flags. With (8,3) the F branch near chi 0.6 is l = 2 dominated: mode mixing, a different root reached from the seed, or a trial-set effect: not investigated. H1 unresolved at 0.818, 0.837.
+- Manuscript (uncommitted there): `matlab/Dat/quasiradial_f_spin_mpa1.tsv` replaced, `plots/quasiradial_f_spin_mpa1.pdf` rendered by MATLAB from a save-enabled scratch copy (script untouched). Previous data and PDF backed up in the session scratchpad (`quasiradial_f_spin_mpa1.cellv1.*`). Worktree `GRASS.wt/spin_mpa1_v2` pruned.
+
 ## 2026-11-27: QNM trial-set tables centralised (dev dc8afdb, byte-identity refactor)
 
 - Owner approved the home and names. `src/qnm/qnm_survey_route_mod.f90` owns `displacement_spherical_trials` (8,0),(5,0), `displacement_rotating_trials` (5,2),(5,3),(7,2), `dirac_rotating_trials` (8,2),(8,1), `potential_truncation_set` (8,1), `potential_nested_set` (6,1), `potential_spherical_trials` (truncation, nested), `potential_rotating_trials` (truncation, nested, (8,2)). Consumers: `qnm_mode_mod` (settings defaults), `potential_qnm_mod`, `dirac_qnm_mod`, `main.f90` header; the two IL survey namelists stopped restating defaults; per-call overrides kept. No procedure added; neutral / tide trial size stays in the panel.
