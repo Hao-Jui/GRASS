@@ -6,6 +6,12 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: QNM trial-set tables centralised (dev dc8afdb, byte-identity refactor)
+
+- Owner approved the home and names. `src/qnm/qnm_survey_route_mod.f90` owns `displacement_spherical_trials` (8,0),(5,0), `displacement_rotating_trials` (5,2),(5,3),(7,2), `dirac_rotating_trials` (8,2),(8,1), `potential_truncation_set` (8,1), `potential_nested_set` (6,1), `potential_spherical_trials` (truncation, nested), `potential_rotating_trials` (truncation, nested, (8,2)). Consumers: `qnm_mode_mod` (settings defaults), `potential_qnm_mod`, `dirac_qnm_mod`, `main.f90` header; the two IL survey namelists stopped restating defaults; per-call overrides kept. No procedure added; neutral / tide trial size stays in the panel.
+- Suite 75/75 on dev (122.5 s); lane: all 75 outputs byte-identical apart from timing fields; header unchanged. Worktree `GRASS.wt/trial_tables` pruned. Rollback: `git revert dc8afdb`.
+- Trial-order study (`GRASS.wt/trial_study`), Part A committed in its worktree (efa68af), five Wolfram identities PASS (run dispatcher-side): alpha = q removes the surface contribution to the m = 0 Gram conditioning on a sphere; the gradient lead columns still grow like (j+1)^(4k+1); IL's geometric Gram matches alpha = 0; oblate stars admit no single radial weight; exact discrete orthonormalisation keeps the span. Measurements running.
+
 ## 2026-11-27: owner: trial-set orderings from measurement, one table, matter-weighted Jacobi basis (two lanes dispatched)
 
 - Findings that prompted it (code and archive, no new measurement): trial selection is an ordered preference, first set with Gram condition <= 1e15 (`qnm_mode_mod.f90:1856-1877`). m = 0 order (8,0),(5,0) / (5,2),(5,3),(7,2) came from noise floors on ONE star (N1, axis 0.80, 401 x 8) under the old monomial basis, which excluded (8,3) and (8,2) by conditioning; after the Jacobi basis (5a17d29) the order was frozen without re-measurement (2759707). IL (8,1),(6,1) / (8,1),(6,1),(8,2) rests on one Re comparison; Dirac rotating (8,2),(8,1) tested at Omega = 0 only; neutral (3,1) known short for tabulated EOS ((7,5) needed for 2e-4). The radial basis is shifted Jacobi P_j^(0, p+1/2)(2 r^2 - 1) times r^p, orthonormal for uniform density (alpha = 0), not for the matter weight ~ d^q.
