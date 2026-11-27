@@ -6,6 +6,17 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-26: EOS-adapted surface basis on the existing grid: ADAPTED-WINS on the l = 0 prototype (dev pick 1e3f076; scratch only)
+
+- `records/qnm/surface_basis.md/.tsv`, evidence 129 files (prototype and production scratch diffs), `wolfram/surface_basis/` four identities all PASS (run dispatcher-side; logs are git-ignored, results stated in the record). No node added anywhere. Exact TOV unless stated; Im x 1e9.
+- Regularity [D]: at the surface Eulerian density and pressure go as d^(q-1) and d^q (q ~ 1.25 for MPA1_SR); the leading fractional metric powers are q+1 in lapse and spatial trace, q+2 in momentum and anisotropy; exact spherical TOV cancels the d^(q+1) displacement term; EOS knots can kink derivatives of the density response.
+- Winner: quadratic elements in which ONE interior cardinal per active element is replaced by the tail power minus its endpoint interpolant ("fractional-only"). Needs the located surface, the tail join and the EOS exponent. Active on three elements per realistic EOS at 801. Same coefficient count as cubic elements (3204 metric + 9 displacement). 0.052 s per pole; condition number 3.92e7 against 3.88e7 plain.
+- 801 / 401 nodes, F: plain quadratic -17.148 / -235.15; fractional-only -0.738 / -112.6; EOS-response enrichment +4.40 / +9.39; composed integration (EOS map inside the integrals, polynomial fields) -17.22 / -234.9 (no gain); plain cubic -4.948 / -74.5; quartic +0.752 / -7.75. H1 with the winner -11.85 / -93.1 (plain quadratic 801: -7.79): H1 is NOT improved.
+- Second realistic EOS, SLy_SR, 801: -3.916 -> +0.649. Green donor instead of exact TOV: -19.75 -> -3.34. Smooth polytropes unchanged (q = 1 +0.0568, marginal; q = 2 -0.00012).
+- Controls with the same number of extra functions: wrong power -256.9, generic polynomials -961.2. So the gain is the adaptation.
+- Production limiter (scratch copy, all-exact state -16.539): higher stress quadrature -16.536, higher weak Euler quadrature -16.633, more displacement trials -16.462 (all with the 7-point stencil and five hats kept paired); 9-point stencil with seven hats -21.86. No single piece identified; the coupled metric stencil + stress moments carry the sensitivity. UNRESOLVED.
+- Not tested: rotation (surface and join roots vary with angle, shape derivatives must follow), marked phase transitions, why 401 gains only 2x, why H1 worsens. Part C (production design) removed from this lane by the owner: goes to Opus. Worktree `GRASS.wt/surface_basis` pruned.
+
 ## 2026-11-26: what sets the remaining Im with exact structure: generated entirely in the cells at the surface; EOS surface layer, not the scheme (dev pick 7bcd18d)
 
 - `records/qnm/l0_discriminators.md/.tsv`, evidence 68 files. l = 0 single-form prototype, MPA1_SR sphere, exact TOV, trial order 8, surface pinned on a node; Im x 1e9. Known answer -17.1475 reproduced; pinning (5e-10) moves it by 0.0004.

@@ -229,7 +229,7 @@ The evidence includes the commands, input hashes, logs, scratch source diffs and
 The seven scratch procedures are listed with the reuse search in the evidence
 (`reuse.log`). Production scratch adds no procedures. Four 60 s Wolfram checks
 cover the exact tail identities, displacement cancellation, bubble primitive and
-stencil–moment pairing. A first-party watchdog wraps the runner. Symbolic logs pending.
+stencil–moment pairing. A first-party watchdog wraps the runner. Symbolic checks run by the dispatcher 2026-11-26 through the watchdog: all four PASS (tail_response, displacement_coefficient, bubble_primitive, stencil_pair; logs git-ignored).
 [Runner](../../wolfram/surface_basis/run_all.sh)
 
 ### Facts for subsequent work
