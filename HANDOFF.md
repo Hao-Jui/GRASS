@@ -6,6 +6,12 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: owner approved the new trial orders; three lanes dispatched (tangent cause, scalar-tensor, orders)
+
+- `GRASS.wt/tangent_cell` (sol xhigh, diagnosis only; brief `brief_tangent_cell_sol_20261127.md`): cause of the GREEN_CELL MPA1 axis-ratio tangent defect (entry below). Candidates: a discrete cell-rule event along the family (surface root crossing a node, `last` flip `spin_integration_mod.f90:~526`, root/knot panel switch), tabulated EOS / tail-join regularity in the cell EOS products, the equilibrium members, the frozen entry. Discriminators: localisation, event scan over r_ratio 0.7(1 +- 1e-4), base-point shift.
+- `GRASS.wt/st_cell` (Opus; brief `brief_st_cell_opus_20261127.md`): massive scalar in the cell rule from `records/core/scalar_kernel_moments.md`; no mass switch or Bessel clipping; scalar off byte-identical to the GR cell rule; test_st_* at GREEN_CELL.
+- `GRASS.wt/trial_orders` (sol high; brief `brief_trial_orders_sol_20261127.md`): tables in `qnm_survey_route_mod.f90` to displacement spherical (12,0),(8,0), rotating (12,2),(5,2),(6,2), IL spherical (10,1),(6,2), rotating (12,3),(6,1),(8,1); CI panel neutral (5,2); alpha = 0 kept; Dirac rotating and tide unchanged. Open at acceptance: the IL truncation estimate is tied to one set ((8,1) -> (6,1), `nested_columns` `potential_qnm_mod.f90:39`) and (6,2) is not inside (10,1). The owner-local `src/para_panel.f90:71` neutral default is left to the owner.
+
 ## 2026-11-27: neutral tangent operator under the cell rule (LANDED dev b7c4a2e); one MPA1 tangent assertion open
 
 - Dev suite 75/75 on b7c4a2e (99.8 s). Frozen residual (`rotation_solver_mod.f90:289`) passes `frozen_enthalpy` to get_all_targets -> project_integrate -> cell_green_targets -> ray_first_integral (`cell_green_mod.f90:258`): wet nodes integrate the state's H, clamped nodes continue by the state's first integral from the last wet node, Omega_c from the ray's centre omg; guard skipped only there; frozen calls keep the last solve's Green representation. No new function. Record `records/core/neutral_cell_operator.md`, evidence md5 0e0f816bc4d91af322b9568269edd9ee. Rollback: `git revert b7c4a2e`.
