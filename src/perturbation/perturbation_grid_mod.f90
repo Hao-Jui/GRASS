@@ -257,15 +257,17 @@ contains
   end function uniform_background_enthalpy
 
   ! Product quadrature of the corrected surface moments on the support (surface_product_set) for the EOS density
-  ! response and e+p on native linear endpoint functions (eos_cell_products on the PCHIP enthalpy of each ray).
+  ! response and e+p on native linear endpoint functions (eos_cell_products on the PCHIP enthalpy of each ray, or with
+  ! green_rule = GREEN_CELL on the first integral of the Green representation, its floor and slope at the cutoff).
   ! number_form: the displacement closure's response h*n/cs2 in place of (e+p)/cs2 above the tail join; the two
   ! coincide in the analytic tail.
   subroutine surface_product_quadrature(s, mu, potentials, cutoff, status, products, number_form)
-    use para_mod, only: r_e, log_h
+    use para_mod, only: r_e, log_h, Omega_e, green_rule, GREEN_CELL
     use eos_mod, only: pchip_slopes, hermite_eval, hermite_eval_dual, find_cell
     use ad_mod, only: dual, dual_var
     use toolkit_mod, only: eos_product_rule, prepare_eos_product_rule, eos_cell_products, &
       EOS_PRODUCT_RESPONSE, EOS_PRODUCT_NUMBER
+    use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity
     real(wp), intent(in) :: s(:), mu(:), potentials(:,:,:), cutoff(:)
     integer, intent(out) :: status
     type(surface_product_set), intent(out) :: products
@@ -274,6 +276,8 @@ contains
     type(eos_product_rule) :: rule
     real(wp) :: spacing_s, surface, h(size(s)), slopes(size(s)), fit_floor, slope_at_surface
     real(wp) :: left, right, left_h, right_h, width, x, velocity_squared
+    real(wp) :: surface_q(4,6,1), norm_u, u(4), uc(4), grad_log_ut(4)
+    type(stationary_point) :: at
     type(dual) :: h_at_surface
     integer :: ns, nm, ray, i, last, guard, k, node, first_cell, kinds, rule_status
 
@@ -312,10 +316,20 @@ contains
         if (.not. ieee_is_finite(velocity_squared) .or. velocity_squared >= 1._wp) return
       end do
       if (.not. all(ieee_is_finite(h(:guard)))) return
-      call pchip_slopes(s(:guard), h(:guard), guard, slopes(:guard))
-      call hermite_eval_dual(s(:guard), h(:guard), slopes(:guard), last, dual_var(surface), h_at_surface)
-      fit_floor = h_at_surface%val
-      slope_at_surface = -h_at_surface%der
+      if (green_rule == GREEN_CELL) then
+        ! The first integral at fixed Omega_e has dH/dr = d log(u^t)/dr (circular_velocity's gradient).
+        call green_point_potentials([surface], [mu(ray)], surface_q)
+        x = r_e*surface/(1._wp-surface)
+        fit_floor = uniform_background_enthalpy(x, mu(ray), surface_q(:,1,1))
+        call prepare_point_geometry(x, mu(ray), surface_q(:,:,1), at)
+        call circular_velocity(at%g, at%dg, Omega_e, norm_u, u, uc, grad_log_ut)
+        slope_at_surface = -grad_log_ut(2)*r_e/(1._wp-surface)**2
+      else
+        call pchip_slopes(s(:guard), h(:guard), guard, slopes(:guard))
+        call hermite_eval_dual(s(:guard), h(:guard), slopes(:guard), last, dual_var(surface), h_at_surface)
+        fit_floor = h_at_surface%val
+        slope_at_surface = -h_at_surface%der
+      end if
       if (.not. ieee_is_finite(slope_at_surface) .or. slope_at_surface <= 0._wp) return
       h(:guard) = h(:guard)-fit_floor
       ! Rows start seven nodes inward of the last node above the tail join. Each end of the hat support extends one
@@ -349,13 +363,30 @@ contains
 
     real(wp) function ray_enthalpy(x_ray)
       real(wp), intent(in) :: x_ray
+      if (green_rule == GREEN_CELL) then
+        ray_enthalpy = evaluated_enthalpy(x_ray)
+        return
+      end if
       ray_enthalpy = hermite_eval(s,h,slopes,i,x_ray)
     end function ray_enthalpy
 
     real(wp) function cell_enthalpy(t)
       real(wp), intent(in) :: t
+      if (green_rule == GREEN_CELL) then
+        cell_enthalpy = evaluated_enthalpy(s(i)+(t-1._wp)*width)
+        return
+      end if
       cell_enthalpy = hermite_eval([1._wp,2._wp],h(i:i+1),width*slopes(i:i+1),1,t)
     end function cell_enthalpy
+
+    ! The first integral of the Green representation on the ray at x_ray, above the floor.
+    real(wp) function evaluated_enthalpy(x_ray) result(value)
+      real(wp), intent(in) :: x_ray
+      real(wp) :: point_q(4,6,1)
+
+      call green_point_potentials([x_ray], [mu(ray)], point_q, values_only=.true.)
+      value = uniform_background_enthalpy(r_e*x_ray/(1._wp-x_ray), mu(ray), point_q(:,1,1))-fit_floor
+    end function evaluated_enthalpy
   end subroutine surface_product_quadrature
 
   ! Points of a product set in ray, cell, part and node order (cells and parts with a nonzero weight): position x,

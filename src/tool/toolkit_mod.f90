@@ -1007,6 +1007,8 @@ contains
     real(wp) :: width, panel_left, panel_right, knot, scaled_cut, xg, value, p, e, response
     real(wp), allocatable :: point_x(:), point_w(:,:,:)
     integer :: k, points, node, panels, kinds_n
+    procedure(cell_enthalpy_model), pointer :: outer_model
+    real(wp) :: outer_context(3)
 
     x = 0._wp; w = 0._wp; log_h = 0._wp
     if (present(found)) found = .true.
@@ -1023,13 +1025,18 @@ contains
     do while (k >= 1)
       knot = rule%breaks(k)
       if (knot <= right_h) exit
+      ! The enclosing call's context, restored after the root search: a model that evaluates the Green
+      ! representation re-enters this routine through its matter pieces.
+      outer_model => ctx_local_model
+      outer_context = [ctx_knot, ctx_left_h, ctx_right_h]
       ctx_local_model => local_model
       ctx_knot = knot
       ctx_left_h = left_h
       ctx_right_h = right_h
       call brent_core(sqrt(2._wp), sqrt(2._wp), sqrt(2._wp), 0._wp, scaled_cut, knot_residual, &
         relative_tol=8._wp*epsilon(1._wp), found=found)
-      nullify(ctx_local_model)
+      ctx_local_model => outer_model
+      ctx_knot = outer_context(1); ctx_left_h = outer_context(2); ctx_right_h = outer_context(3)
       if (present(found)) then
         if (.not. found) return
       end if
