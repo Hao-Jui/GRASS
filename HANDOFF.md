@@ -6,6 +6,17 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-26: single-bilinear-form scheme, spherical l = 0 prototype: REFUTED by its own criterion, but it removes the supply sensitivity (dev picks 515ee21, 202fb02; scratch only)
+
+- `records/qnm/bilinear_l0_falsifier.md/.tsv`, evidence 27 files (prototype `bilinear_l0.f90` inside), `wolfram/bilinear_l0/` five scripts all PASS (run dispatcher-side; logs committed). Corrections to Neon's text: full curvature Hessian restored (4 pi (e+p) h_tr term), vacuum Weyl curvature kept across the surface, far-field coefficient, finite-radius outgoing condition (the "natural" term has a second-order defect), centre basis.
+- Prototype: 400 quadratic C^0 elements on the existing 801 nodes, four metric fields, production radial trials, quadrature split at the surface, Muller. MPA1_SR sphere; Im x 1e9.
+- Structure holds to rounding for every supply: interior anti-Hermitian part <= 1.7e-17, coupling-block adjointness 0, reduced pencil's anti-Hermitian part against the boundary term <= 1.4e-15.
+- Pole Im: nodal supply, order 8: -11.35; Green: -19.75; exact TOV order 8: -17.15, order 12: -17.07. Bar was <= 0.5 (refuted above 2 at both orders): REFUTED. H1 -7.79.
+- Supply sensitivity IS removed: the paired nodal <-> exact gradient swap in the last 8 cells moves Im by -0.063 (production -121). Unpaired variant +0.0423 against +0.0418 predicted (1.2 %).
+- Re (order 12, TOV) 2.4385077509: 5.2e-8 above production 1601, 1.6e-6 above OscillationTub. Cowling gap to production 1.4e-7. 0.04 s and ~105 MiB per pole.
+- Dispatcher's observation (not a lane result): two unrelated discretisations give nearly the same exact-data Im at 801 (this prototype -17.1; production with all-exact supply -16.5), independent of trial order, while production at 1601 gives -3.1 (~h^2.5). The remaining Im therefore looks like a property common to both: radial resolution of a d^1.25-kinked solution, or the unconstrained gauge sector / outer condition. Not tested.
+- Verdict: do not fund the rewrite for width reduction on this evidence. The prototype is a 0.04 s test bed for locating the -17. Worktree `GRASS.wt/bilinear_l0` pruned.
+
 ## 2026-11-26: both of Neon's checkable claims CONFIRMED: exact-data pole at 801 is -16.5, not -77; the work-split instrument's metric operator L is wrong (dev pick a158a43)
 
 - `records/qnm/neon_checks.md/.tsv`, evidence 48 files (scratch diff inside). Sphere, cell rule 801, (8,3), 801 x 8; Im x 1e9. Known answers reproduced to 0.0005 (+43.358, -77.054, -77.373).
