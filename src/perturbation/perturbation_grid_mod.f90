@@ -299,7 +299,7 @@ contains
     if (present(number_form)) then
       if (number_form) kinds = EOS_PRODUCT_NUMBER
     end if
-    call prepare_eos_product_rule(kinds, rule, rule_status)
+    call prepare_eos_product_rule(kinds, rule, rule_status, structural=green_rule == GREEN_CELL)
     if (rule_status /= 0) return
     allocate(products%first(nm), products%last(nm), products%x(np,2,ns,nm), products%w(np,2,2,2,ns,nm), &
       products%log_h(np,2,ns,nm))
