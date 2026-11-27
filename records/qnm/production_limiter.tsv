@@ -1,0 +1,1345 @@
+# 8779f8d4 | sphere MPA1_SR | native CELL equilibrium 801, receivers 801x8 and 1601x8
+# Im values are in code units. Multiply by 1e9 for the record. Positive shifts are toward positive Im.
+# Cell bins are in coarse spacing, wet negative. L1 rest combines both tails. Weak trials are global.
+mode	step	metric	component	support	re_code	im_code	scalar_value	unit	evidence
+F	L0	pole		801x8	+2.4385118946122462e+00	-1.6622067039773047e-08		code	runs/F801/run.log:17
+F	L0	pole-reduced-residual		801x8			+8.7310226334723949e-16	dimensionless	runs/F801/run.log:17
+F	L0	pole		1601x8	+2.4385117955515105e+00	-1.9697255571369315e-09		code	runs/F1601/run.log:18
+F	L0	pole-reduced-residual		1601x8			+8.4338740820669390e-16	dimensionless	runs/F1601/run.log:18
+F	L1	first-order-whole			-9.9062144761746891e-08	+1.4653203644622267e-08		code	runs/F-verified-classes/run.log:266
+F	L1	class-sum			-9.9062144761713433e-08	+1.4653203644582288e-08		code	runs/F-verified-classes/run.log:266
+F	L1	class-sum-minus-whole			+3.3457801416544863e-20	-3.9979293365912934e-20		code	runs/F-verified-classes/run.log:266
+F	L1	native-polished-change			-9.9060735614386886e-08	+1.4652341482636115e-08		code	F1601 minus F801 POLE
+F	L1	whole-minus-polished-change			-1.4091473600051360e-12	+8.6216198615251023e-13		code	runs/F-verified-classes/run.log:266
+F	L1	independent-first-order-whole			-9.9062144759620534e-08	+1.4653203645255592e-08		code	runs/F-fine-field/run.log:16
+F	L1	row-class		centre	+1.4372292161285217e-16	-4.4300090443059114e-17		code	runs/F-verified-classes/run.log:18
+F	L1	signed-share-of-first-order-Im		centre			-3.0232358409430325e-07	%	runs/F-verified-classes/run.log:18
+F	L1	row-class		wet-interior	+7.0752394665502850e-09	-6.6959450797679504e-09		code	runs/F-verified-classes/run.log:19
+F	L1	signed-share-of-first-order-Im		wet-interior			-4.5696116986849937e+01	%	runs/F-verified-classes/run.log:19
+F	L1	row-class		surface	-9.1486842672274836e-10	+9.6689505759276111e-09		code	runs/F-verified-classes/run.log:20
+F	L1	signed-share-of-first-order-Im		surface			+6.5985233061823450e+01	%	runs/F-verified-classes/run.log:20
+F	L1	row-class		exterior	+3.3747745728092075e-10	-3.4758304028783662e-10		code	runs/F-verified-classes/run.log:21
+F	L1	signed-share-of-first-order-Im		exterior			-2.3720617601284739e+00	%	runs/F-verified-classes/run.log:21
+F	L1	row-class		outer	-2.1982540295246462e-12	-4.8646913835338910e-12		code	runs/F-verified-classes/run.log:22
+F	L1	signed-share-of-first-order-Im		outer			-3.3198824649647421e-02	%	runs/F-verified-classes/run.log:22
+F	L1	row-class		weak-Euler	-1.0555779514851528e-07	+1.2032645924394088e-08		code	runs/F-verified-classes/run.log:265
+F	L1	signed-share-of-first-order-Im		weak-Euler			+8.2116144811855349e+01	%	runs/F-verified-classes/run.log:265
+H1	L0	pole		801x8	+5.6306748693009263e+00	-1.5517261958047907e-08		code	runs/H801/run.log:18
+H1	L0	pole-reduced-residual		801x8			+9.3503442826700800e-16	dimensionless	runs/H801/run.log:18
+H1	L0	pole		1601x8	+5.6306745878731199e+00	-1.6934011042556479e-09		code	runs/H1601/run.log:18
+H1	L0	pole-reduced-residual		1601x8			+2.8130948055751163e-15	dimensionless	runs/H1601/run.log:18
+H1	L5	first-order-whole			-2.8142643732871786e-07	+1.3824105667108800e-08		code	runs/H-classes/run.log:25
+H1	L5	class-sum			-2.8142643732863162e-07	+1.3824105667041400e-08		code	runs/H-classes/run.log:25
+H1	L5	class-sum-minus-whole			+8.6238541942328453e-20	-6.7400330672045801e-20		code	runs/H-classes/run.log:25
+H1	L5	native-polished-change			-2.8142780639228704e-07	+1.3823860853792259e-08		code	H1601 minus H801 POLE
+H1	L5	whole-minus-polished-change			+1.3690635691771371e-12	+2.4481331654107934e-13		code	runs/H-classes/run.log:25
+H1	L5	independent-first-order-whole			-2.8142643714657126e-07	+1.3824105655965231e-08		code	runs/H-fine-field/run.log:16
+H1	L5	row-class		centre	+2.5117644982628729e-17	+2.2424799300938742e-16		code	runs/H-classes/run.log:18
+H1	L5	signed-share-of-first-order-Im		centre			+1.6221519019702856e-06	%	runs/H-classes/run.log:18
+H1	L5	row-class		wet-interior	+1.2288198346908045e-08	+3.3633060393717044e-09		code	runs/H-classes/run.log:19
+H1	L5	signed-share-of-first-order-Im		wet-interior			+2.4329284804107786e+01	%	runs/H-classes/run.log:19
+H1	L5	row-class		surface	-3.4715628369285562e-09	+1.1543089333536192e-08		code	runs/H-classes/run.log:20
+H1	L5	signed-share-of-first-order-Im		surface			+8.3499718618328060e+01	%	runs/H-classes/run.log:20
+H1	L5	row-class		exterior	+3.5018353306798790e-10	+3.6594229157085183e-11		code	runs/H-classes/run.log:21
+H1	L5	signed-share-of-first-order-Im		exterior			+2.6471317594274851e-01	%	runs/H-classes/run.log:21
+H1	L5	row-class		outer	-2.4410629338521918e-12	+7.4822468220576044e-13		code	runs/H-classes/run.log:22
+H1	L5	signed-share-of-first-order-Im		outer			+5.4124635634548472e-03	%	runs/H-classes/run.log:22
+H1	L5	row-class		weak-Euler	-2.9059081533386291e-07	-1.1196323839537825e-09		code	runs/H-classes/run.log:24
+H1	L5	signed-share-of-first-order-Im		weak-Euler			-8.0991306845815263e+00	%	runs/H-classes/run.log:24
+F	L1	metric-field	tt	centre	+1.4062138820357686e-16	-4.1839518993906689e-17		code	runs/F-verified-classes/run.log:24
+F	L1	metric-field	tt	wet-interior	+1.0799280272316653e-09	-2.4910136991785183e-09		code	runs/F-verified-classes/run.log:25
+F	L1	metric-field	tt	surface	+8.4439610423358864e-10	+1.3352073373271018e-09		code	runs/F-verified-classes/run.log:26
+F	L1	metric-field	tt	exterior	+4.1335662955507661e-11	-8.6281197970014385e-11		code	runs/F-verified-classes/run.log:27
+F	L1	metric-field	tt	outer	-1.4363391336019885e-13	-2.6399881833085830e-12		code	runs/F-verified-classes/run.log:28
+F	L1	metric-field	tz	centre	+1.0883788629651090e-21	-1.6514535224320371e-22		code	runs/F-verified-classes/run.log:48
+F	L1	metric-field	tz	wet-interior	-8.8066596558073284e-11	+2.8888676122205901e-11		code	runs/F-verified-classes/run.log:49
+F	L1	metric-field	tz	surface	-5.7120271463720773e-10	+2.6411639418944999e-10		code	runs/F-verified-classes/run.log:50
+F	L1	metric-field	tz	exterior	+4.4586122831777083e-13	+4.5216630161380708e-13		code	runs/F-verified-classes/run.log:51
+F	L1	metric-field	tz	outer	-3.8585752401370599e-13	-7.9650711388717568e-13		code	runs/F-verified-classes/run.log:52
+F	L1	metric-field	zz	centre	+3.3310117902700824e-17	-1.1758339514230339e-17		code	runs/F-verified-classes/run.log:72
+F	L1	metric-field	zz	wet-interior	+2.0867107216775579e-09	-1.4308295274479316e-09		code	runs/F-verified-classes/run.log:73
+F	L1	metric-field	zz	surface	-1.2494372990393394e-10	+2.6341081438345360e-09		code	runs/F-verified-classes/run.log:74
+F	L1	metric-field	zz	exterior	+9.8497419194856041e-11	-8.8009165333675371e-11		code	runs/F-verified-classes/run.log:75
+F	L1	metric-field	zz	outer	-2.9783567082511837e-13	-3.6485315344543572e-14		code	runs/F-verified-classes/run.log:76
+F	L1	metric-field	C0	centre	-3.0210079888911368e-17	+9.2973504429513187e-18		code	runs/F-verified-classes/run.log:96
+F	L1	metric-field	C0	wet-interior	+4.1744357518954370e-09	-2.8620611468150191e-09		code	runs/F-verified-classes/run.log:97
+F	L1	metric-field	C0	surface	-3.5972639884709774e-10	+5.3885128505086943e-09		code	runs/F-verified-classes/run.log:98
+F	L1	metric-field	C0	exterior	+1.9654642273268792e-10	-1.7618989541136706e-10		code	runs/F-verified-classes/run.log:99
+F	L1	metric-field	C0	outer	-5.9458697809902779e-13	-1.6463278525748725e-13		code	runs/F-verified-classes/run.log:100
+F	L1	metric-field	t+	centre	+2.8305866672007227e-22	+2.6837382740473583e-22		code	runs/F-verified-classes/run.log:120
+F	L1	metric-field	t+	wet-interior	-8.8641122194731737e-11	+2.9418668924334049e-11		code	runs/F-verified-classes/run.log:121
+F	L1	metric-field	t+	surface	-5.7139799392711105e-10	+2.6421786688410924e-10		code	runs/F-verified-classes/run.log:122
+F	L1	metric-field	t+	exterior	+2.6442364469251583e-14	+1.3078188321164898e-12		code	runs/F-verified-classes/run.log:123
+F	L1	metric-field	t+	outer	-3.8616603044025328e-13	-7.9676756451317591e-13		code	runs/F-verified-classes/run.log:124
+F	L1	metric-field	t-	centre	+1.3546741288824296e-22	+3.0858766125130909e-22		code	runs/F-verified-classes/run.log:144
+F	L1	metric-field	t-	wet-interior	-8.8441646828686276e-11	+2.9285947601899035e-11		code	runs/F-verified-classes/run.log:145
+F	L1	metric-field	t-	surface	-5.7132172466942500e-10	+2.6415769733340787e-10		code	runs/F-verified-classes/run.log:146
+F	L1	metric-field	t-	exterior	+2.8086133374575278e-13	+1.1516309876322927e-12		code	runs/F-verified-classes/run.log:147
+F	L1	metric-field	t-	outer	-3.8588620497349115e-13	-7.9633387913612361e-13		code	runs/F-verified-classes/run.log:148
+F	L1	metric-field	z+	centre	-1.4466970463491342e-23	+9.3261359196631136e-24		code	runs/F-verified-classes/run.log:168
+F	L1	metric-field	z+	wet-interior	-1.6670844781335284e-13	+7.5984709922740218e-14		code	runs/F-verified-classes/run.log:169
+F	L1	metric-field	z+	surface	+1.0983209996577945e-10	-1.2034398323765961e-10		code	runs/F-verified-classes/run.log:170
+F	L1	metric-field	z+	exterior	+9.4409870960875443e-14	-4.0503740410346941e-15		code	runs/F-verified-classes/run.log:171
+F	L1	metric-field	z+	outer	-1.0680705960175782e-15	+9.1499387279892221e-14		code	runs/F-verified-classes/run.log:172
+F	L1	metric-field	z-	centre	-1.4466726214447549e-23	+9.3260368550403445e-24		code	runs/F-verified-classes/run.log:192
+F	L1	metric-field	z-	wet-interior	-1.6756710598144010e-13	+7.3951744774994325e-14		code	runs/F-verified-classes/run.log:193
+F	L1	metric-field	z-	surface	+1.0983221848794508e-10	-1.2034459442725809e-10		code	runs/F-verified-classes/run.log:194
+F	L1	metric-field	z-	exterior	+8.9052428420605667e-14	-8.2119604735380847e-15		code	runs/F-verified-classes/run.log:195
+F	L1	metric-field	z-	outer	-1.0275137430486347e-15	+9.1477808347092824e-14		code	runs/F-verified-classes/run.log:196
+F	L1	metric-field	++	centre	+8.7121253925697846e-24	-6.4231167216117981e-24		code	runs/F-verified-classes/run.log:216
+F	L1	metric-field	++	wet-interior	-1.7627796465378615e-13	+1.1036330205163745e-13		code	runs/F-verified-classes/run.log:217
+F	L1	metric-field	++	surface	+1.0983196273397556e-10	-1.2034183550935381e-10		code	runs/F-verified-classes/run.log:218
+F	L1	metric-field	++	exterior	+8.5215274121254656e-14	-2.7188118647845374e-15		code	runs/F-verified-classes/run.log:219
+F	L1	metric-field	++	outer	-1.0551434419857946e-15	+9.1670270081155982e-14		code	runs/F-verified-classes/run.log:220
+F	L1	metric-field	--	centre	+8.7121144737086014e-24	-6.4230662183716391e-24		code	runs/F-verified-classes/run.log:240
+F	L1	metric-field	--	wet-interior	-1.7511515446953884e-13	+1.0570126823391721e-13		code	runs/F-verified-classes/run.log:241
+F	L1	metric-field	--	surface	+1.0983174983959761e-10	-1.2033930097677553e-10		code	runs/F-verified-classes/run.log:242
+F	L1	metric-field	--	exterior	+7.6109897831516574e-14	+5.8345222452295218e-16		code	runs/F-verified-classes/run.log:243
+F	L1	metric-field	--	outer	-1.1369800319117235e-15	+9.1375992205372212e-14		code	runs/F-verified-classes/run.log:244
+F	L1	metric-field-by-cell	tt	tail-9	+1.0793114873557175e-09	-2.4388993696311302e-09		code	runs/F-verified-classes/run.log:29
+F	L1	metric-field-by-cell	tz	tail-9	-1.1238972758129641e-10	+3.5174802001891225e-11		code	runs/F-verified-classes/run.log:53
+F	L1	metric-field-by-cell	zz	tail-9	+1.9708481542042546e-09	-1.2425157470765709e-09		code	runs/F-verified-classes/run.log:77
+F	L1	metric-field-by-cell	C0	tail-9	+3.9432230511105339e-09	-2.4864451718756205e-09		code	runs/F-verified-classes/run.log:101
+F	L1	metric-field-by-cell	t+	tail-9	-1.1300488623112756e-10	+3.5698239826801823e-11		code	runs/F-verified-classes/run.log:125
+F	L1	metric-field-by-cell	t-	tail-9	-1.1277993185106246e-10	+3.5553627835131979e-11		code	runs/F-verified-classes/run.log:149
+F	L1	metric-field-by-cell	z+	tail-9	-6.9810089394819592e-13	+1.0400256633721055e-12		code	runs/F-verified-classes/run.log:173
+F	L1	metric-field-by-cell	z-	tail-9	-6.9876186584956137e-13	+1.0354266140738729e-12		code	runs/F-verified-classes/run.log:197
+F	L1	metric-field-by-cell	++	tail-9	-7.0785537194848733e-13	+1.0751009551801633e-12		code	runs/F-verified-classes/run.log:221
+F	L1	metric-field-by-cell	--	tail-9	-7.0653213894889574e-13	+1.0705647626290644e-12		code	runs/F-verified-classes/run.log:245
+F	L1	metric-field-by-cell	tt	-8	-1.2416134098602610e-09	+2.0917586480009168e-09		code	runs/F-verified-classes/run.log:30
+F	L1	metric-field-by-cell	tz	-8	+3.3032297375831528e-12	-1.1157792118500623e-12		code	runs/F-verified-classes/run.log:54
+F	L1	metric-field-by-cell	zz	-8	-2.5214863694381284e-09	+2.0273031363615867e-09		code	runs/F-verified-classes/run.log:78
+F	L1	metric-field-by-cell	C0	-8	-5.0421875595568304e-09	+4.0541466985179917e-09		code	runs/F-verified-classes/run.log:102
+F	L1	metric-field-by-cell	t+	-8	+3.2753866008775262e-12	-1.0842079552657762e-12		code	runs/F-verified-classes/run.log:126
+F	L1	metric-field-by-cell	t-	-8	+3.2825701372775360e-12	-1.0911223340156974e-12		code	runs/F-verified-classes/run.log:150
+F	L1	metric-field-by-cell	z+	-8	-7.8852867261121328e-13	+4.6047708394315276e-13		code	runs/F-verified-classes/run.log:174
+F	L1	metric-field-by-cell	z-	-8	-7.8842620050372283e-13	+4.6198420317081100e-13		code	runs/F-verified-classes/run.log:198
+F	L1	metric-field-by-cell	++	-8	-7.8834049249164769e-13	+4.6229157935329237e-13		code	runs/F-verified-classes/run.log:222
+F	L1	metric-field-by-cell	--	-8	-7.8855148645268762e-13	+4.6103512926894882e-13		code	runs/F-verified-classes/run.log:246
+F	L1	metric-field-by-cell	tt	-7	-4.7198245777946845e-09	+8.1799353183301937e-09		code	runs/F-verified-classes/run.log:31
+F	L1	metric-field-by-cell	tz	-7	+4.4397720520354875e-11	-1.3094354177065865e-11		code	runs/F-verified-classes/run.log:55
+F	L1	metric-field-by-cell	zz	-7	-9.6595686027752389e-09	+7.7087977165638498e-09		code	runs/F-verified-classes/run.log:79
+F	L1	metric-field-by-cell	C0	-7	-1.9317319821789700e-08	+1.5417464118230921e-08		code	runs/F-verified-classes/run.log:103
+F	L1	metric-field-by-cell	t+	-7	+4.4350697244048850e-11	-1.3094754292832522e-11		code	runs/F-verified-classes/run.log:127
+F	L1	metric-field-by-cell	t-	-7	+4.4345792081889570e-11	-1.3085423815379947e-11		code	runs/F-verified-classes/run.log:151
+F	L1	metric-field-by-cell	z+	-7	-1.8183937582562024e-12	+1.2562727669240192e-13		code	runs/F-verified-classes/run.log:175
+F	L1	metric-field-by-cell	z-	-7	-1.8185721002906885e-12	+1.2566318625657039e-13		code	runs/F-verified-classes/run.log:199
+F	L1	metric-field-by-cell	++	-7	-1.8184093117295662e-12	+1.2388796805838159e-13		code	runs/F-verified-classes/run.log:223
+F	L1	metric-field-by-cell	--	-7	-1.8183550329920754e-12	+1.2453402279254000e-13		code	runs/F-verified-classes/run.log:247
+F	L1	metric-field-by-cell	tt	-6	-6.5452927586320677e-08	+1.1719101156463602e-07		code	runs/F-verified-classes/run.log:32
+F	L1	metric-field-by-cell	tz	-6	+4.4973605100413075e-10	-1.3462771818912365e-10		code	runs/F-verified-classes/run.log:56
+F	L1	metric-field-by-cell	zz	-6	-1.3780834477761173e-07	+1.1142681565855975e-07		code	runs/F-verified-classes/run.log:80
+F	L1	metric-field-by-cell	C0	-6	-2.7560609520834098e-07	+2.2285777470504582e-07		code	runs/F-verified-classes/run.log:104
+F	L1	metric-field-by-cell	t+	-6	+4.4973173831822043e-10	-1.3459591060557700e-10		code	runs/F-verified-classes/run.log:128
+F	L1	metric-field-by-cell	t-	-6	+4.4973659098232092e-10	-1.3459836355290303e-10		code	runs/F-verified-classes/run.log:152
+F	L1	metric-field-by-cell	z+	-6	-1.0583831390498935e-11	-4.1330564591319186e-12		code	runs/F-verified-classes/run.log:176
+F	L1	metric-field-by-cell	z-	-6	-1.0583664100597836e-11	-4.1339435255163946e-12		code	runs/F-verified-classes/run.log:200
+F	L1	metric-field-by-cell	++	-6	-1.0583939291260376e-11	-4.1317795346438404e-12		code	runs/F-verified-classes/run.log:224
+F	L1	metric-field-by-cell	--	-6	-1.0583857749991075e-11	-4.1329290031459251e-12		code	runs/F-verified-classes/run.log:248
+F	L1	metric-field-by-cell	tt	-5	+1.6310777615949727e-07	-3.0266885358082946e-07		code	runs/F-verified-classes/run.log:33
+F	L1	metric-field-by-cell	tz	-5	+7.5442392858549292e-10	-2.1176214296913391e-10		code	runs/F-verified-classes/run.log:57
+F	L1	metric-field-by-cell	zz	-5	+3.5066332317413063e-07	-2.9257370929953736e-07		code	runs/F-verified-classes/run.log:81
+F	L1	metric-field-by-cell	C0	-5	+7.0132143431594879e-07	-5.8511580914324236e-07		code	runs/F-verified-classes/run.log:105
+F	L1	metric-field-by-cell	t+	-5	+7.5446097868005220e-10	-2.1177015711736056e-10		code	runs/F-verified-classes/run.log:129
+F	L1	metric-field-by-cell	t-	-5	+7.5446479411316142e-10	-2.1177210313681160e-10		code	runs/F-verified-classes/run.log:153
+F	L1	metric-field-by-cell	z+	-5	+5.2148777861365673e-12	-3.1603159907642824e-11		code	runs/F-verified-classes/run.log:177
+F	L1	metric-field-by-cell	z-	-5	+5.2148624188256642e-12	-3.1602447983003045e-11		code	runs/F-verified-classes/run.log:201
+F	L1	metric-field-by-cell	++	-5	+5.2149254831183582e-12	-3.1602233961574284e-11		code	runs/F-verified-classes/run.log:225
+F	L1	metric-field-by-cell	--	-5	+5.2148142065390389e-12	-3.1600970158704214e-11		code	runs/F-verified-classes/run.log:249
+F	L1	metric-field-by-cell	tt	-4	-1.0638867930516683e-07	+2.0392923862226186e-07		code	runs/F-verified-classes/run.log:34
+F	L1	metric-field-by-cell	tz	-4	-2.1987984943413061e-09	+6.5590244176312285e-10		code	runs/F-verified-classes/run.log:58
+F	L1	metric-field-by-cell	zz	-4	-2.3204231026254244e-07	+2.0074482877436623e-07		code	runs/F-verified-classes/run.log:82
+F	L1	metric-field-by-cell	C0	-4	-4.6410592202481650e-07	+4.0142866336140448e-07		code	runs/F-verified-classes/run.log:106
+F	L1	metric-field-by-cell	t+	-4	-2.1988319430980709e-09	+6.5591186020927688e-10		code	runs/F-verified-classes/run.log:130
+F	L1	metric-field-by-cell	t-	-4	-2.1988269538062503e-09	+6.5590206333766514e-10		code	runs/F-verified-classes/run.log:154
+F	L1	metric-field-by-cell	z+	-4	+2.1301373349824602e-11	+6.0990900808845705e-11		code	runs/F-verified-classes/run.log:178
+F	L1	metric-field-by-cell	z-	-4	+2.1301335451525192e-11	+6.0991072131116721e-11		code	runs/F-verified-classes/run.log:202
+F	L1	metric-field-by-cell	++	-4	+2.1301403578548628e-11	+6.0991295722421709e-11		code	runs/F-verified-classes/run.log:226
+F	L1	metric-field-by-cell	--	-4	+2.1301379534186827e-11	+6.0991592642097247e-11		code	runs/F-verified-classes/run.log:250
+F	L1	metric-field-by-cell	tt	-3	-5.2101089785725870e-08	+1.0084901639751922e-07		code	runs/F-verified-classes/run.log:35
+F	L1	metric-field-by-cell	tz	-3	+1.2964298254816654e-09	-4.0584914060212978e-10		code	runs/F-verified-classes/run.log:59
+F	L1	metric-field-by-cell	zz	-3	-1.1842440261743812e-07	+9.5930773213644431e-08		code	runs/F-verified-classes/run.log:83
+F	L1	metric-field-by-cell	C0	-3	-2.3682552663989261e-07	+1.9188374618169810e-07		code	runs/F-verified-classes/run.log:107
+F	L1	metric-field-by-cell	t+	-3	+1.2964528022314451e-09	-4.0585680687673877e-10		code	runs/F-verified-classes/run.log:131
+F	L1	metric-field-by-cell	t-	-3	+1.2964585960477447e-09	-4.0587228396970499e-10		code	runs/F-verified-classes/run.log:155
+F	L1	metric-field-by-cell	z+	-3	-2.3283405827807461e-11	-2.2202474158826091e-11		code	runs/F-verified-classes/run.log:179
+F	L1	metric-field-by-cell	z-	-3	-2.3283458547163547e-11	-2.2202870591434255e-11		code	runs/F-verified-classes/run.log:203
+F	L1	metric-field-by-cell	++	-3	-2.3283762619148944e-11	-2.2201531353491079e-11		code	runs/F-verified-classes/run.log:227
+F	L1	metric-field-by-cell	--	-3	-2.3283602456654645e-11	-2.2201032513095532e-11		code	runs/F-verified-classes/run.log:251
+F	L1	metric-field-by-cell	tt	-2	-2.0586751815498191e-07	+4.0604148431936613e-07		code	runs/F-verified-classes/run.log:36
+F	L1	metric-field-by-cell	tz	-2	+3.1964085341285225e-09	-1.0066184790231589e-09		code	runs/F-verified-classes/run.log:60
+F	L1	metric-field-by-cell	zz	-2	-4.6993339688133160e-07	+3.8648334069107983e-07		code	runs/F-verified-classes/run.log:84
+F	L1	metric-field-by-cell	C0	-2	-9.3984092929742621e-07	+7.7303688275274887e-07		code	runs/F-verified-classes/run.log:108
+F	L1	metric-field-by-cell	t+	-2	+3.1963889419958137e-09	-1.0066167466933006e-09		code	runs/F-verified-classes/run.log:132
+F	L1	metric-field-by-cell	t-	-2	+3.1963987202903684e-09	-1.0066116778493167e-09		code	runs/F-verified-classes/run.log:156
+F	L1	metric-field-by-cell	z+	-2	-2.5848686246252719e-11	-7.0185756696314292e-11		code	runs/F-verified-classes/run.log:180
+F	L1	metric-field-by-cell	z-	-2	-2.5848709157675014e-11	-7.0185329531289012e-11		code	runs/F-verified-classes/run.log:204
+F	L1	metric-field-by-cell	++	-2	-2.5848615236613287e-11	-7.0188137923784796e-11		code	runs/F-verified-classes/run.log:228
+F	L1	metric-field-by-cell	--	-2	-2.5848692245964373e-11	-7.0187821042555464e-11		code	runs/F-verified-classes/run.log:252
+F	L1	metric-field-by-cell	tt	-1	+1.6570299826702607e-06	-3.3379981326566340e-06		code	runs/F-verified-classes/run.log:37
+F	L1	metric-field-by-cell	tz	-1	-1.0136193800169629e-08	+3.2968994938237479e-09		code	runs/F-verified-classes/run.log:61
+F	L1	metric-field-by-cell	zz	-1	+3.8069385861670124e-06	-3.2189609564454676e-06		code	runs/F-verified-classes/run.log:85
+F	L1	metric-field-by-cell	C0	-1	+7.6137456670253333e-06	-6.4380996618121129e-06		code	runs/F-verified-classes/run.log:109
+F	L1	metric-field-by-cell	t+	-1	-1.0136219060789627e-08	+3.2969130146210411e-09		code	runs/F-verified-classes/run.log:133
+F	L1	metric-field-by-cell	t-	-1	-1.0136218342102683e-08	+3.2969019440269948e-09		code	runs/F-verified-classes/run.log:157
+F	L1	metric-field-by-cell	z+	-1	+1.3150121653746357e-10	+1.7775232830907299e-10		code	runs/F-verified-classes/run.log:181
+F	L1	metric-field-by-cell	z-	-1	+1.3150134882570377e-10	+1.7775331410998883e-10		code	runs/F-verified-classes/run.log:205
+F	L1	metric-field-by-cell	++	-1	+1.3150126233580346e-10	+1.7775312621104290e-10		code	runs/F-verified-classes/run.log:229
+F	L1	metric-field-by-cell	--	-1	+1.3150125273602661e-10	+1.7775378030340283e-10		code	runs/F-verified-classes/run.log:253
+F	L1	metric-field-by-cell	tt	0	-2.6938330784130419e-06	+5.5056427640106421e-06		code	runs/F-verified-classes/run.log:38
+F	L1	metric-field-by-cell	tz	0	+6.4637159389615945e-09	-2.0365101645198529e-09		code	runs/F-verified-classes/run.log:62
+F	L1	metric-field-by-cell	zz	0	-6.2191705069917901e-06	+5.3427672757729750e-06		code	runs/F-verified-classes/run.log:86
+F	L1	metric-field-by-cell	C0	0	-1.2438431148192852e-05	+1.0685894626642241e-05		code	runs/F-verified-classes/run.log:110
+F	L1	metric-field-by-cell	t+	0	+6.4637118218425734e-09	-2.0365128184422863e-09		code	runs/F-verified-classes/run.log:134
+F	L1	metric-field-by-cell	t-	0	+6.4637184125324021e-09	-2.0365047809841071e-09		code	runs/F-verified-classes/run.log:158
+F	L1	metric-field-by-cell	z+	0	+9.0140099795202570e-11	-3.6008533933011959e-10		code	runs/F-verified-classes/run.log:182
+F	L1	metric-field-by-cell	z-	0	+9.0139890191069868e-11	-3.6008633732579438e-10		code	runs/F-verified-classes/run.log:206
+F	L1	metric-field-by-cell	++	0	+9.0140101625900206e-11	-3.6008571065138898e-10		code	runs/F-verified-classes/run.log:230
+F	L1	metric-field-by-cell	--	0	+9.0139900381644984e-11	-3.6008615153418399e-10		code	runs/F-verified-classes/run.log:254
+F	L1	metric-field-by-cell	tt	1	+1.7152253524808087e-06	-3.5522818953114891e-06		code	runs/F-verified-classes/run.log:39
+F	L1	metric-field-by-cell	tz	1	+2.2630012607187823e-09	-7.9538191953471646e-10		code	runs/F-verified-classes/run.log:63
+F	L1	metric-field-by-cell	zz	1	+3.9712033677502868e-06	-3.4688614163842512e-06		code	runs/F-verified-classes/run.log:87
+F	L1	metric-field-by-cell	C0	1	+7.9425147256798046e-06	-6.9378012516910640e-06		code	runs/F-verified-classes/run.log:111
+F	L1	metric-field-by-cell	t+	1	+2.2629577088022782e-09	-7.9535401991499093e-10		code	runs/F-verified-classes/run.log:135
+F	L1	metric-field-by-cell	t-	1	+2.2629679564886019e-09	-7.9536966197038718e-10		code	runs/F-verified-classes/run.log:159
+F	L1	metric-field-by-cell	z+	1	-1.0798543129505089e-10	+7.8419953900151311e-11		code	runs/F-verified-classes/run.log:183
+F	L1	metric-field-by-cell	z-	1	-1.0798524972564248e-10	+7.8420733502115087e-11		code	runs/F-verified-classes/run.log:207
+F	L1	metric-field-by-cell	++	1	-1.0798536410680082e-10	+7.8421168299316327e-11		code	runs/F-verified-classes/run.log:231
+F	L1	metric-field-by-cell	--	1	-1.0798519334365176e-10	+7.8421962011805930e-11		code	runs/F-verified-classes/run.log:255
+F	L1	metric-field-by-cell	tt	2	-4.0351122715302629e-07	+8.4732589461126814e-07		code	runs/F-verified-classes/run.log:40
+F	L1	metric-field-by-cell	tz	2	-2.6829757590297919e-09	+9.0982602052950840e-10		code	runs/F-verified-classes/run.log:64
+F	L1	metric-field-by-cell	zz	2	-9.3595059744142503e-07	+8.3282228581840476e-07		code	runs/F-verified-classes/run.log:88
+F	L1	metric-field-by-cell	C0	2	-1.8719336769223352e-06	+1.6655953654457267e-06		code	runs/F-verified-classes/run.log:112
+F	L1	metric-field-by-cell	t+	2	-2.6829745692168889e-09	+9.0986467096993102e-10		code	runs/F-verified-classes/run.log:136
+F	L1	metric-field-by-cell	t-	2	-2.6829875653920831e-09	+9.0987409470832487e-10		code	runs/F-verified-classes/run.log:160
+F	L1	metric-field-by-cell	z+	2	+3.2465704795892209e-11	+4.9206075283147206e-11		code	runs/F-verified-classes/run.log:184
+F	L1	metric-field-by-cell	z-	2	+3.2465665368301241e-11	+4.9205788112585966e-11		code	runs/F-verified-classes/run.log:208
+F	L1	metric-field-by-cell	++	2	+3.2465718730024555e-11	+4.9204265923931174e-11		code	runs/F-verified-classes/run.log:232
+F	L1	metric-field-by-cell	--	2	+3.2465717187974495e-11	+4.9205753031741190e-11		code	runs/F-verified-classes/run.log:256
+F	L1	metric-field-by-cell	tt	3	-1.4021401399172303e-09	+2.9808710228672817e-09		code	runs/F-verified-classes/run.log:41
+F	L1	metric-field-by-cell	tz	3	-3.2801921029645269e-13	+1.6201042025191331e-13		code	runs/F-verified-classes/run.log:65
+F	L1	metric-field-by-cell	zz	3	-3.3037442761972696e-09	+2.9304556990049999e-09		code	runs/F-verified-classes/run.log:89
+F	L1	metric-field-by-cell	C0	3	-6.6075350823495665e-09	+5.8609496256721864e-09		code	runs/F-verified-classes/run.log:113
+F	L1	metric-field-by-cell	t+	3	-3.3873250115697727e-13	+1.3417208001359373e-13		code	runs/F-verified-classes/run.log:137
+F	L1	metric-field-by-cell	t-	3	-3.2401101966371972e-13	+1.1733264012539775e-13		code	runs/F-verified-classes/run.log:161
+F	L1	metric-field-by-cell	z+	3	+4.8497337857734642e-14	-5.3600300917721129e-14		code	runs/F-verified-classes/run.log:185
+F	L1	metric-field-by-cell	z-	3	+4.8390824246317191e-14	-5.3695584744502853e-14		code	runs/F-verified-classes/run.log:209
+F	L1	metric-field-by-cell	++	3	+4.8559445928356885e-14	-5.3215441729471177e-14		code	runs/F-verified-classes/run.log:233
+F	L1	metric-field-by-cell	--	3	+4.8355093420273866e-14	-5.3917360600622027e-14		code	runs/F-verified-classes/run.log:257
+F	L1	metric-field-by-cell	tt	4	+4.1588907466305006e-11	-8.9692573091920505e-11		code	runs/F-verified-classes/run.log:42
+F	L1	metric-field-by-cell	tz	4	+1.3098188069889260e-13	-6.4356466307998505e-14		code	runs/F-verified-classes/run.log:66
+F	L1	metric-field-by-cell	zz	4	+9.8448165850584577e-11	-8.8628247045118668e-11		code	runs/F-verified-classes/run.log:90
+F	L1	metric-field-by-cell	C0	4	+1.9689711611553289e-10	-1.7726085478886952e-10		code	runs/F-verified-classes/run.log:114
+F	L1	metric-field-by-cell	t+	4	+1.1871743397250389e-13	-3.0442511699705521e-14		code	runs/F-verified-classes/run.log:138
+F	L1	metric-field-by-cell	t-	4	+1.1700928587950597e-13	-1.5761810417554834e-14		code	runs/F-verified-classes/run.log:162
+F	L1	metric-field-by-cell	z+	4	-1.7542702816044249e-15	+1.9254421081137867e-16		code	runs/F-verified-classes/run.log:186
+F	L1	metric-field-by-cell	z-	4	-1.6777309265448117e-15	+5.2976823864660730e-16		code	runs/F-verified-classes/run.log:210
+F	L1	metric-field-by-cell	++	4	-1.6480347821948550e-15	-3.0413775632619542e-15		code	runs/F-verified-classes/run.log:234
+F	L1	metric-field-by-cell	--	4	-1.5234568137287001e-15	-2.0571851846508355e-15		code	runs/F-verified-classes/run.log:258
+F	L1	metric-field-by-cell	tt	5	-1.7294500615881773e-13	+4.7983905220368999e-13		code	runs/F-verified-classes/run.log:43
+F	L1	metric-field-by-cell	tz	5	-1.7835446969154594e-14	+3.1008803862610873e-14		code	runs/F-verified-classes/run.log:67
+F	L1	metric-field-by-cell	zz	5	-4.6236633783270966e-13	+4.1242374894806468e-13		code	runs/F-verified-classes/run.log:91
+F	L1	metric-field-by-cell	C0	5	-9.0924870965226065e-13	+8.3888982631013188e-13		code	runs/F-verified-classes/run.log:115
+F	L1	metric-field-by-cell	t+	5	-2.4425383214304940e-14	+3.4923356325918760e-14		code	runs/F-verified-classes/run.log:139
+F	L1	metric-field-by-cell	t-	5	-1.5107452284261025e-14	+2.6290179745727802e-14		code	runs/F-verified-classes/run.log:163
+F	L1	metric-field-by-cell	z+	5	+3.1266966774549896e-16	+3.5714669150477255e-15		code	runs/F-verified-classes/run.log:187
+F	L1	metric-field-by-cell	z-	5	+2.2840952077473293e-16	+2.4417303760026326e-15		code	runs/F-verified-classes/run.log:211
+F	L1	metric-field-by-cell	++	5	+3.2949506623857953e-17	+5.2861447272962537e-15		code	runs/F-verified-classes/run.log:235
+F	L1	metric-field-by-cell	--	5	+1.5265418642114420e-17	+4.5213838833200168e-15		code	runs/F-verified-classes/run.log:259
+F	L1	metric-field-by-cell	tt	6	-5.5791519180992771e-15	+1.0427720682430403e-14		code	runs/F-verified-classes/run.log:44
+F	L1	metric-field-by-cell	tz	6	-2.3631353983480002e-14	+3.3739611149586945e-14		code	runs/F-verified-classes/run.log:68
+F	L1	metric-field-by-cell	zz	6	-1.0403530957508880e-14	-5.8720059108306292e-15		code	runs/F-verified-classes/run.log:92
+F	L1	metric-field-by-cell	C0	6	-5.8928003240409327e-15	+9.4248661278343531e-15		code	runs/F-verified-classes/run.log:116
+F	L1	metric-field-by-cell	t+	6	-3.0587133682497594e-14	+2.7907616059519276e-14		code	runs/F-verified-classes/run.log:140
+F	L1	metric-field-by-cell	t-	6	-1.3433793282663855e-14	-3.4744934055666151e-15		code	runs/F-verified-classes/run.log:164
+F	L1	metric-field-by-cell	z+	6	+6.6207760563547875e-17	+1.6352573202244865e-15		code	runs/F-verified-classes/run.log:188
+F	L1	metric-field-by-cell	z-	6	+7.3108459299642657e-17	+2.3013777236373808e-15		code	runs/F-verified-classes/run.log:212
+F	L1	metric-field-by-cell	++	6	+3.1768324008748919e-16	+1.4781926321822813e-15		code	runs/F-verified-classes/run.log:236
+F	L1	metric-field-by-cell	--	6	+3.9497193571953333e-16	+2.0853844241883757e-15		code	runs/F-verified-classes/run.log:260
+F	L1	metric-field-by-cell	tt	7	+1.1142618888483068e-14	+7.4523090760988477e-15		code	runs/F-verified-classes/run.log:45
+F	L1	metric-field-by-cell	tz	7	-5.5666850600660370e-15	-1.4829862191633664e-14		code	runs/F-verified-classes/run.log:69
+F	L1	metric-field-by-cell	zz	7	+7.3972163574167059e-15	+7.7248437097880769e-15		code	runs/F-verified-classes/run.log:93
+F	L1	metric-field-by-cell	C0	7	+9.4541326963879234e-15	+2.8999675427545119e-15		code	runs/F-verified-classes/run.log:117
+F	L1	metric-field-by-cell	t+	7	-2.8170469581075084e-14	+4.1137499160213104e-14		code	runs/F-verified-classes/run.log:141
+F	L1	metric-field-by-cell	t-	7	-7.0508345058962913e-15	+1.8191451936379696e-14		code	runs/F-verified-classes/run.log:165
+F	L1	metric-field-by-cell	z+	7	-1.4374601138088329e-16	+1.0508175659003832e-15		code	runs/F-verified-classes/run.log:189
+F	L1	metric-field-by-cell	z-	7	+6.4221753123001498e-17	+7.4090526760376677e-16		code	runs/F-verified-classes/run.log:213
+F	L1	metric-field-by-cell	++	7	+1.5019696911685211e-16	+2.7473779037609899e-15		code	runs/F-verified-classes/run.log:237
+F	L1	metric-field-by-cell	--	7	+5.5465742178431447e-17	+1.8112156617322351e-15		code	runs/F-verified-classes/run.log:261
+F	L1	metric-field-by-cell	tt	8	+3.4746148280679193e-15	+2.8629632854834267e-14		code	runs/F-verified-classes/run.log:46
+F	L1	metric-field-by-cell	tz	8	-1.3210992640997296e-14	+2.0272501645384584e-14		code	runs/F-verified-classes/run.log:70
+F	L1	metric-field-by-cell	zz	8	+4.1117455354267365e-15	+3.9839446391953616e-15		code	runs/F-verified-classes/run.log:94
+F	L1	metric-field-by-cell	C0	8	-6.9393354327209616e-15	-1.7965194081633921e-15		code	runs/F-verified-classes/run.log:118
+F	L1	metric-field-by-cell	t+	8	-2.8107819211204640e-14	+1.5254052622959605e-14		code	runs/F-verified-classes/run.log:142
+F	L1	metric-field-by-cell	t-	8	-1.4419621503672812e-14	+1.3291906629998364e-14		code	runs/F-verified-classes/run.log:166
+F	L1	metric-field-by-cell	z+	8	+1.7637053108562488e-16	+5.1936080468366961e-16		code	runs/F-verified-classes/run.log:190
+F	L1	metric-field-by-cell	z-	8	+1.0920471623788652e-17	+7.5650236464698389e-16		code	runs/F-verified-classes/run.log:214
+F	L1	metric-field-by-cell	++	8	-3.0458262595457833e-16	+9.0175723415814287e-17		code	runs/F-verified-classes/run.log:238
+F	L1	metric-field-by-cell	--	8	-3.4320622136365923e-16	+3.8084292123060128e-16		code	runs/F-verified-classes/run.log:262
+F	L1	metric-field-by-cell	tt	tail9	-2.3297149979707223e-13	+2.4503822378069288e-13		code	runs/F-verified-classes/run.log:47
+F	L1	metric-field-by-cell	tz	tail9	-1.0733697741129572e-14	-3.5017540043131900e-13		code	runs/F-verified-classes/run.log:71
+F	L1	metric-field-by-cell	zz	tail9	+2.1267858034386559e-13	+1.6433586471248839e-13		code	runs/F-verified-classes/run.log:95
+F	L1	metric-field-by-cell	C0	tail9	-3.2653648231522419e-14	+5.6908451672439527e-14		code	runs/F-verified-classes/run.log:119
+F	L1	metric-field-by-cell	t+	tail9	-3.6715029425442283e-13	+4.2227125513440795e-13		code	runs/F-verified-classes/run.log:143
+F	L1	metric-field-by-cell	t-	tail9	-1.7202245553074943e-13	+3.1675987400718322e-13		code	runs/F-verified-classes/run.log:167
+F	L1	metric-field-by-cell	z+	tail9	+9.4684568698448476e-14	+8.0479566422189563e-14		code	runs/F-verified-classes/run.log:191
+F	L1	metric-field-by-cell	z-	tail9	+8.9325985399280679e-14	+7.6495563903017446e-14		code	runs/F-verified-classes/run.log:215
+F	L1	metric-field-by-cell	++	tail9	+8.5611918371590111e-14	+8.2390944792978112e-14		code	runs/F-verified-classes/run.log:239
+F	L1	metric-field-by-cell	--	tail9	+7.6373877738157139e-14	+8.5217802724074908e-14		code	runs/F-verified-classes/run.log:263
+F	L1	metric-cell		-8	-8.7985799992315410e-09	+8.1717631613751000e-09		code	sum of metric-field-by-cell
+F	L1	metric-cell		-7	-3.3570892522716600e-08	+3.1267422333293482e-08		code	sum of metric-field-by-cell
+F	L1	metric-cell		-6	-4.7756049848450110e-07	+4.5105524822737158e-07		code	sum of metric-field-by-cell
+F	L1	metric-cell		-5	+1.2173767428308499e-06	-1.1811200852388437e-06		code	sum of metric-field-by-cell
+F	L1	metric-cell		-4	-8.0904816349185733e-07	+8.0831441198464724e-07		code	sum of metric-field-by-cell
+F	L1	metric-cell		-3	-4.0355481204874656e-07	+3.8735714965279631e-07		code	sum of metric-field-by-cell
+F	L1	metric-cell		-2	-1.6061560428402115e-06	+1.5622611138144350e-06		code	sum of metric-field-by-cell
+F	L1	metric-cell		-1	+1.3047831609739979e-05	-1.2984457023912807e-05		code	sum of metric-field-by-cell
+F	L1	metric-cell		0	-2.1331683027432349e-05	+2.1526754795123075e-05		code	sum of metric-field-by-cell
+F	L1	metric-cell		1	+1.3635300431598438e-05	-1.3961016985170510e-05		code	sum of metric-field-by-cell
+F	L1	metric-cell		2	-3.2193145766043438e-06	+3.3486699325439591e-06		code	sum of metric-field-by-cell
+F	L1	metric-cell		3	-1.1314216458493734e-08	+1.1772475433996869e-08		code	sum of metric-field-by-cell
+F	L1	metric-cell		4	+3.3729429454016930e-10	-3.5569661196463235e-10		code	sum of metric-field-by-cell
+F	L1	metric-cell		5	-1.6013390419977223e-12	+1.8391956932978107e-12		code	sum of metric-field-by-cell
+F	L1	metric-cell		6	-8.8675792752620302e-14	+7.9653526803206249e-14		code	sum of metric-field-by-cell
+F	L1	metric-cell		7	-1.2667882751712312e-14	+6.8926525632597951e-14		code	sum of metric-field-by-cell
+F	L1	metric-cell		8	-5.5551906269709876e-14	+8.1382400798185847e-14		code	sum of metric-field-by-cell
+F	L1	metric-cell		rest	+6.6521400400713211e-09	-6.0560327787775236e-09		code	sum of metric-field-by-cell
+F	L2	weak-load	static-fluid	weak-Euler	+1.5918661291454582e-09	-2.0038811389319044e-10		code	runs/F-weak-coarse/run.log:417
+F	L2	weak-load	Gram	weak-Euler	-5.6102992102441159e-13	+3.5567267590992553e-14		code	runs/F-weak-coarse/run.log:418
+F	L2	weak-load	metric-value	weak-Euler	-5.6230039088667071e-10	+2.4381042978961458e-10		code	runs/F-weak-coarse/run.log:419
+F	L2	weak-load	metric-radial-derivative	weak-Euler	-1.0658679704330876e-07	+1.1989185456883418e-08		code	runs/F-weak-coarse/run.log:420
+F	L2	weak-load-by-field	tt/value	weak-Euler	-1.9386968758878143e-11	-8.2884518497386620e-12		code	runs/F-weak-coarse/run.log:17
+F	L2	weak-load-by-field	tz/value	weak-Euler	+7.0036153111411257e-14	-1.6795471721339612e-14		code	runs/F-weak-coarse/run.log:37
+F	L2	weak-load-by-field	zz/value	weak-Euler	-1.8103368271125240e-10	+8.4048192379411552e-11		code	runs/F-weak-coarse/run.log:57
+F	L2	weak-load-by-field	C0/value	weak-Euler	-3.6209811698243036e-10	+1.6810263493621801e-10		code	runs/F-weak-coarse/run.log:77
+F	L2	weak-load-by-field	t+/value	weak-Euler	+7.5161948681055118e-14	-1.7890152626426693e-14		code	runs/F-weak-coarse/run.log:97
+F	L2	weak-load-by-field	t-/value	weak-Euler	+7.3179589499619364e-14	-1.7260128113618749e-14		code	runs/F-weak-coarse/run.log:117
+F	L2	weak-load-by-field	z+/value	weak-Euler	-1.9208033178907597e-20	+1.9222302940989275e-20		code	runs/F-weak-coarse/run.log:137
+F	L2	weak-load-by-field	z-/value	weak-Euler	-1.9208033178916947e-20	+1.9222302940993446e-20		code	runs/F-weak-coarse/run.log:157
+F	L2	weak-load-by-field	++/value	weak-Euler	-4.3492968995087804e-20	+1.8870250517479886e-20		code	runs/F-weak-coarse/run.log:177
+F	L2	weak-load-by-field	--/value	weak-Euler	-4.3492968995097385e-20	+1.8870250517523475e-20		code	runs/F-weak-coarse/run.log:197
+F	L2	weak-load-by-field	tt/D_r	weak-Euler	-1.0658679704330876e-07	+1.1989185456883418e-08		code	runs/F-weak-coarse/run.log:217
+F	L2	weak-load-by-field	tz/D_r	weak-Euler	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:237
+F	L2	weak-load-by-field	zz/D_r	weak-Euler	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:257
+F	L2	weak-load-by-field	C0/D_r	weak-Euler	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:277
+F	L2	weak-load-by-field	t+/D_r	weak-Euler	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:297
+F	L2	weak-load-by-field	t-/D_r	weak-Euler	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:317
+F	L2	weak-load-by-field	z+/D_r	weak-Euler	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:337
+F	L2	weak-load-by-field	z-/D_r	weak-Euler	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:357
+F	L2	weak-load-by-field	++/D_r	weak-Euler	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:377
+F	L2	weak-load-by-field	--/D_r	weak-Euler	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:397
+F	L2	dominant-load-by-trial	tt/D_r	trial-1	-1.0458165459572370e-07	+1.3027205494995649e-08		code	runs/F-weak-coarse/run.log:422
+F	L2	dominant-load-by-trial	tt/D_r	trial-2	+5.3905613138229350e-09	-1.5664710842821909e-09		code	runs/F-weak-coarse/run.log:423
+F	L2	dominant-load-by-trial	tt/D_r	trial-3	-4.0556907337463269e-09	+3.7792069482248535e-10		code	runs/F-weak-coarse/run.log:424
+F	L2	dominant-load-by-trial	tt/D_r	trial-4	-1.3673711558989196e-09	+4.7641077987050861e-11		code	runs/F-weak-coarse/run.log:425
+F	L2	dominant-load-by-trial	tt/D_r	trial-5	-9.8070790357469966e-10	+5.3739509995327271e-11		code	runs/F-weak-coarse/run.log:426
+F	L2	dominant-load-by-trial	tt/D_r	trial-6	-5.4280401403080532e-10	+2.6899026265682728e-11		code	runs/F-weak-coarse/run.log:427
+F	L2	dominant-load-by-trial	tt/D_r	trial-7	-2.8815114256746051e-10	+1.4470600730458403e-11		code	runs/F-weak-coarse/run.log:428
+F	L2	dominant-load-by-trial	tt/D_r	trial-8	-1.2498710452660286e-10	+6.0898869147724104e-12		code	runs/F-weak-coarse/run.log:429
+F	L2	dominant-load-by-trial	tt/D_r	trial-9	-3.5991707063194576e-11	+1.6902494542156435e-12		code	runs/F-weak-coarse/run.log:430
+F	L2	dominant-load-by-trial	tt/D_r	trial-10	-6.1647716612227759e-27	+8.7168616213757594e-27		code	runs/F-weak-coarse/run.log:431
+F	L2	dominant-load-by-trial	tt/D_r	trial-11	+1.7312552657524185e-26	+1.3013370333232308e-28		code	runs/F-weak-coarse/run.log:432
+F	L2	dominant-load-by-trial	tt/D_r	trial-12	-9.8310260831568033e-28	+4.7291858850078515e-28		code	runs/F-weak-coarse/run.log:433
+F	L2	dominant-load-by-trial	tt/D_r	trial-13	-5.8559334456436986e-29	-4.3201896799685101e-28		code	runs/F-weak-coarse/run.log:434
+F	L2	dominant-load-by-trial	tt/D_r	trial-14	-3.5475699522803734e-28	-5.3408753686842372e-29		code	runs/F-weak-coarse/run.log:435
+F	L2	dominant-load-by-trial	tt/D_r	trial-15	+1.3956892604225761e-28	-4.2204075069857347e-28		code	runs/F-weak-coarse/run.log:436
+F	L2	dominant-load-by-trial	tt/D_r	trial-16	-3.2498592862803686e-29	-1.5808710409782322e-28		code	runs/F-weak-coarse/run.log:437
+F	L2	dominant-load-by-trial	tt/D_r	trial-17	+5.2063606832896667e-29	-1.2430281193617748e-28		code	runs/F-weak-coarse/run.log:438
+F	L2	dominant-load-by-trial	tt/D_r	trial-18	-4.3388000480976320e-30	+8.2681351646680738e-30		code	runs/F-weak-coarse/run.log:439
+F	L2	dominant-load-by-trial	tt/D_r	trial-19	-7.9148168497214876e-26	-2.4235832560328875e-26		code	runs/F-weak-coarse/run.log:440
+F	L2	dominant-load-by-trial	tt/D_r	trial-20	-1.0006355944664186e-26	+1.6716246874063641e-27		code	runs/F-weak-coarse/run.log:441
+F	L2	dominant-load-by-trial	tt/D_r	trial-21	-5.4482640699692149e-27	-2.7727925762197775e-27		code	runs/F-weak-coarse/run.log:442
+F	L2	dominant-load-by-trial	tt/D_r	trial-22	+2.9155281284417002e-28	-1.3767498546819989e-27		code	runs/F-weak-coarse/run.log:443
+F	L2	dominant-load-by-trial	tt/D_r	trial-23	-1.2105989082985009e-27	-1.9510838905281218e-28		code	runs/F-weak-coarse/run.log:444
+F	L2	dominant-load-by-trial	tt/D_r	trial-24	-2.0472663450731976e-28	-5.6235876291662760e-28		code	runs/F-weak-coarse/run.log:445
+F	L2	dominant-load-by-trial	tt/D_r	trial-25	+5.7906654431719066e-29	-1.8993991853279694e-28		code	runs/F-weak-coarse/run.log:446
+F	L2	dominant-load-by-trial	tt/D_r	trial-26	-7.4235767019404180e-29	-1.5258845427124294e-29		code	runs/F-weak-coarse/run.log:447
+F	L2	dominant-load-by-trial	tt/D_r	trial-27	-4.1373338929849966e-29	-1.3743405032897631e-29		code	runs/F-weak-coarse/run.log:448
+F	L2	dominant-load-by-trial	tt/D_r	trial-28	+6.7111545304793586e-23	+7.2727822627640513e-24		code	runs/F-weak-coarse/run.log:449
+F	L2	dominant-load-by-trial	tt/D_r	trial-29	-7.0896281222935242e-24	+5.9457360344841521e-25		code	runs/F-weak-coarse/run.log:450
+F	L2	dominant-load-by-trial	tt/D_r	trial-30	-1.2295103300381978e-24	-1.6319617913264538e-24		code	runs/F-weak-coarse/run.log:451
+F	L2	dominant-load-by-trial	tt/D_r	trial-31	+3.1358091835835870e-24	-1.0993900896050877e-25		code	runs/F-weak-coarse/run.log:452
+F	L2	dominant-load-by-trial	tt/D_r	trial-32	-6.2815836324664877e-25	+6.2193975401460760e-26		code	runs/F-weak-coarse/run.log:453
+F	L2	dominant-load-by-trial	tt/D_r	trial-33	+2.2398002685024261e-25	+5.3554389461597728e-26		code	runs/F-weak-coarse/run.log:454
+F	L2	dominant-load-by-trial	tt/D_r	trial-34	+9.1169334989616065e-27	-1.0012880239041584e-26		code	runs/F-weak-coarse/run.log:455
+F	L2	dominant-load-by-trial	tt/D_r	trial-35	+1.3005665211283933e-26	+2.8415890550519652e-26		code	runs/F-weak-coarse/run.log:456
+F	L2	dominant-load-by-trial	tt/D_r	trial-36	-1.5560806051825750e-26	+1.8348644473571546e-26		code	runs/F-weak-coarse/run.log:457
+F	L2	dominant-load-by-trial	tt/D_r	trial-37	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:458
+F	L2	dominant-load-by-trial	tt/D_r	trial-38	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:459
+F	L2	dominant-load-by-trial	tt/D_r	trial-39	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:460
+F	L2	dominant-load-by-trial	tt/D_r	trial-40	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:461
+F	L2	dominant-load-by-trial	tt/D_r	trial-41	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:462
+F	L2	dominant-load-by-trial	tt/D_r	trial-42	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:463
+F	L2	dominant-load-by-trial	tt/D_r	trial-43	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:464
+F	L2	dominant-load-by-trial	tt/D_r	trial-44	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:465
+F	L2	dominant-load-by-trial	tt/D_r	trial-45	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:466
+F	L2	dominant-load-by-trial	tt/D_r	trial-46	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:467
+F	L2	dominant-load-by-trial	tt/D_r	trial-47	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:468
+F	L2	dominant-load-by-trial	tt/D_r	trial-48	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:469
+F	L2	dominant-load-by-trial	tt/D_r	trial-49	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:470
+F	L2	dominant-load-by-trial	tt/D_r	trial-50	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:471
+F	L2	dominant-load-by-trial	tt/D_r	trial-51	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:472
+F	L2	dominant-load-by-trial	tt/D_r	trial-52	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:473
+F	L2	dominant-load-by-trial	tt/D_r	trial-53	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:474
+F	L2	dominant-load-by-trial	tt/D_r	trial-54	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:475
+F	L2	dominant-load-by-trial	tt/D_r	trial-55	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:476
+F	L2	dominant-load-by-trial	tt/D_r	trial-56	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:477
+F	L2	dominant-load-by-trial	tt/D_r	trial-57	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:478
+F	L2	dominant-load-by-trial	tt/D_r	trial-58	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:479
+F	L2	dominant-load-by-trial	tt/D_r	trial-59	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:480
+F	L2	dominant-load-by-trial	tt/D_r	trial-60	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:481
+F	L2	dominant-load-by-trial	tt/D_r	trial-61	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:482
+F	L2	dominant-load-by-trial	tt/D_r	trial-62	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:483
+F	L2	dominant-load-by-trial	tt/D_r	trial-63	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-coarse/run.log:484
+F	L2	dominant-load-by-trial	tt/D_r	trial-64	-4.7801880217101062e-27	-6.8596374961364890e-27		code	runs/F-weak-coarse/run.log:485
+F	L2	dominant-load-by-trial	tt/D_r	trial-65	+1.8596878442594667e-25	+3.7961613486193467e-27		code	runs/F-weak-coarse/run.log:486
+F	L2	dominant-load-by-trial	tt/D_r	trial-66	-6.3706409602958330e-23	-3.0521031409502185e-23		code	runs/F-weak-coarse/run.log:487
+F	L2	weak-load-sum			-1.0555779233497100e-07	+1.2032643340047433e-08		code	runs/F-weak-coarse/run.log:421
+F	L2	surface-load	perturbed-field-jets	surface	+1.2263906423714353e-03	-1.3373554174325845e-03		code	runs/F-metric-model/run.log:665
+F	L2	surface-load	stress-resolution	surface	+3.4390443189507813e-10	-3.4842626209792948e-10		code	runs/F-metric-model/run.log:666
+F	L2	surface-load	nodal-minus-coarse-hats	surface	-9.0418898425010906e-03	+9.9360431637781493e-03		code	runs/F-metric-model/run.log:667
+F	L2	surface-load	fine-native-minus-nodal	surface	+7.8164435805750526e-03	-8.5995453372285993e-03		code	runs/F-metric-model/run.log:668
+F	L2	surface-load	background-coefficients	surface	-9.4563952506586942e-07	+8.6760824167896382e-07		code	runs/F-metric-model/run.log:669
+F	L2	surface-load	fine-row-remainder	surface	+3.3103701574505490e-13	-4.9696150893292645e-14		code	runs/F-metric-model/run.log:670
+F	L2	surface-load	coarse-collocated	surface	+3.7416206255848622e-01	-3.8034872194147262e-01		code	runs/F-metric-model/run.log:671
+F	L2	surface-load	coarse-nodal-subtraction	surface	-3.7416206255848622e-01	+3.8034872194147262e-01		code	runs/F-metric-model/run.log:672
+F	L2	surface-load-by-row	perturbed-field-jets	-12	+1.0765164017056725e-09	-9.0594667269024293e-10		code	runs/F-metric-model/run.log:450
+F	L2	surface-load-by-row	stress-resolution	-12	+1.4395733303127851e-10	-1.3660371007568631e-10		code	runs/F-metric-model/run.log:451
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	-12	-8.2273246777641790e-10	+7.4181849480998043e-10		code	runs/F-metric-model/run.log:452
+F	L2	surface-load-by-row	fine-native-minus-nodal	-12	+4.6218389769946456e-18	-1.6359158718375017e-18		code	runs/F-metric-model/run.log:453
+F	L2	surface-load-by-row	background-coefficients	-12	+1.7958636060037987e-11	-1.3553534437739116e-11		code	runs/F-metric-model/run.log:454
+F	L2	surface-load-by-row	fine-row-remainder	-12	+2.3402937008795606e-13	-2.7147512869325989e-13		code	runs/F-metric-model/run.log:455
+F	L2	surface-load-by-row	coarse-collocated	-12	+1.9999742046037400e-02	-1.8063309601019976e-02		code	runs/F-metric-model/run.log:456
+F	L2	surface-load-by-row	coarse-nodal-subtraction	-12	-1.9999742046037400e-02	+1.8063309601019976e-02		code	runs/F-metric-model/run.log:457
+F	L2	surface-load-by-row	perturbed-field-jets	-11	-2.0892654852853428e-09	+2.1897807898816423e-09		code	runs/F-metric-model/run.log:458
+F	L2	surface-load-by-row	stress-resolution	-11	+2.0908331289633865e-11	-1.8947133734337601e-11		code	runs/F-metric-model/run.log:459
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	-11	+2.6254068909417856e-09	-2.6166692278465390e-09		code	runs/F-metric-model/run.log:460
+F	L2	surface-load-by-row	fine-native-minus-nodal	-11	-2.6497611403260431e-18	+9.3882866016192630e-18		code	runs/F-metric-model/run.log:461
+F	L2	surface-load-by-row	background-coefficients	-11	+1.7233042607800391e-11	-1.3176551659057981e-11		code	runs/F-metric-model/run.log:462
+F	L2	surface-load-by-row	fine-row-remainder	-11	-4.4401556226982927e-14	+1.0182744257661732e-13		code	runs/F-metric-model/run.log:463
+F	L2	surface-load-by-row	coarse-collocated	-11	+2.1483901121490321e-02	-1.9817993470144762e-02		code	runs/F-metric-model/run.log:464
+F	L2	surface-load-by-row	coarse-nodal-subtraction	-11	-2.1483901121490321e-02	+1.9817993470144762e-02		code	runs/F-metric-model/run.log:465
+F	L2	surface-load-by-row	perturbed-field-jets	-10	-1.3198543447471984e-08	+1.3168529717816120e-08		code	runs/F-metric-model/run.log:466
+F	L2	surface-load-by-row	stress-resolution	-10	+5.1837096732695858e-11	-4.9113448756484735e-11		code	runs/F-metric-model/run.log:467
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	-10	+1.3238132305358587e-08	-1.3130816608602829e-08		code	runs/F-metric-model/run.log:468
+F	L2	surface-load-by-row	fine-native-minus-nodal	-10	-2.7053856221768707e-18	-4.3087612634744274e-18		code	runs/F-metric-model/run.log:469
+F	L2	surface-load-by-row	background-coefficients	-10	+4.6564740927512008e-12	-3.4968197308020454e-12		code	runs/F-metric-model/run.log:470
+F	L2	surface-load-by-row	fine-row-remainder	-10	-9.4856822114484054e-14	+1.3121845075545201e-13		code	runs/F-metric-model/run.log:471
+F	L2	surface-load-by-row	coarse-collocated	-10	+2.3246778561320423e-02	-2.1898108850901345e-02		code	runs/F-metric-model/run.log:472
+F	L2	surface-load-by-row	coarse-nodal-subtraction	-10	-2.3246778561320423e-02	+2.1898108850901345e-02		code	runs/F-metric-model/run.log:473
+F	L2	surface-load-by-row	perturbed-field-jets	-9	-5.0455233431573261e-08	+5.0415961492941978e-08		code	runs/F-metric-model/run.log:474
+F	L2	surface-load-by-row	stress-resolution	-9	-7.3457872785188915e-11	+7.5276033489834673e-11		code	runs/F-metric-model/run.log:475
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	-9	+4.9067418972033318e-08	-4.9102550179861155e-08		code	runs/F-metric-model/run.log:476
+F	L2	surface-load-by-row	fine-native-minus-nodal	-9	+6.5115407128409552e-18	-9.3756106127731668e-18		code	runs/F-metric-model/run.log:477
+F	L2	surface-load-by-row	background-coefficients	-9	-4.7733077422311554e-11	+3.8183030288074168e-11		code	runs/F-metric-model/run.log:478
+F	L2	surface-load-by-row	fine-row-remainder	-9	+5.3648348864658648e-14	+5.7288464423073083e-14		code	runs/F-metric-model/run.log:479
+F	L2	surface-load-by-row	coarse-collocated	-9	+2.5365452933212341e-02	-2.4391537567395614e-02		code	runs/F-metric-model/run.log:480
+F	L2	surface-load-by-row	coarse-nodal-subtraction	-9	-2.5365452933212341e-02	+2.4391537567395614e-02		code	runs/F-metric-model/run.log:481
+F	L2	surface-load-by-row	perturbed-field-jets	-8	-1.7149048985559495e-07	+1.7288590386512737e-07		code	runs/F-metric-model/run.log:482
+F	L2	surface-load-by-row	stress-resolution	-8	+3.0208895959804018e-11	-2.8082850332613407e-11		code	runs/F-metric-model/run.log:483
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	-8	+1.6488256447816637e-07	-1.6688796106939547e-07		code	runs/F-metric-model/run.log:484
+F	L2	surface-load-by-row	fine-native-minus-nodal	-8	-1.9890455485839389e-09	+2.0142405205626500e-09		code	runs/F-metric-model/run.log:485
+F	L2	surface-load-by-row	background-coefficients	-8	-2.3185676447839842e-10	+1.8776082413513737e-10		code	runs/F-metric-model/run.log:486
+F	L2	surface-load-by-row	fine-row-remainder	-8	+2.6637941718963177e-14	-1.1227745866499166e-13		code	runs/F-metric-model/run.log:487
+F	L2	surface-load-by-row	coarse-collocated	-8	+2.7936703965843673e-02	-2.7409309895518489e-02		code	runs/F-metric-model/run.log:488
+F	L2	surface-load-by-row	coarse-nodal-subtraction	-8	-2.7936703965843673e-02	+2.7409309895518489e-02		code	runs/F-metric-model/run.log:489
+F	L2	surface-load-by-row	perturbed-field-jets	-7	-5.6031372362590269e-07	+5.7092628009533943e-07		code	runs/F-metric-model/run.log:490
+F	L2	surface-load-by-row	stress-resolution	-7	+9.8753742220555991e-12	-8.0537344998845869e-12		code	runs/F-metric-model/run.log:491
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	-7	+5.3454926732653164e-07	-5.4749180801717823e-07		code	runs/F-metric-model/run.log:492
+F	L2	surface-load-by-row	fine-native-minus-nodal	-7	-6.9864759059320521e-09	+7.1585606657010919e-09		code	runs/F-metric-model/run.log:493
+F	L2	surface-load-by-row	background-coefficients	-7	-8.2987137723840892e-10	+6.8243132832207004e-10		code	runs/F-metric-model/run.log:494
+F	L2	surface-load-by-row	fine-row-remainder	-7	+3.4590940266039985e-14	+6.1795010133689559e-14		code	runs/F-metric-model/run.log:495
+F	L2	surface-load-by-row	coarse-collocated	-7	+3.1070757260350041e-02	-3.1079759378028555e-02		code	runs/F-metric-model/run.log:496
+F	L2	surface-load-by-row	coarse-nodal-subtraction	-7	-3.1070757260350041e-02	+3.1079759378028555e-02		code	runs/F-metric-model/run.log:497
+F	L2	surface-load-by-row	perturbed-field-jets	-6	-1.5605805941880907e-05	+1.6143090023277340e-05		code	runs/F-metric-model/run.log:498
+F	L2	surface-load-by-row	stress-resolution	-6	+1.1469054468444901e-10	-1.3040289659011716e-10		code	runs/F-metric-model/run.log:499
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	-6	+1.5159182648355138e-05	-1.5722072408860669e-05		code	runs/F-metric-model/run.log:500
+F	L2	surface-load-by-row	fine-native-minus-nodal	-6	-2.0962199051700989e-08	+2.1727861397242090e-08		code	runs/F-metric-model/run.log:501
+F	L2	surface-load-by-row	background-coefficients	-6	-1.0089709605407324e-08	+8.4400180745000373e-09		code	runs/F-metric-model/run.log:502
+F	L2	surface-load-by-row	fine-row-remainder	-6	+3.5916582692022035e-14	+1.2354861838022820e-13		code	runs/F-metric-model/run.log:503
+F	L2	surface-load-by-row	coarse-collocated	-6	+3.4854323834023607e-02	-3.5509750738283878e-02		code	runs/F-metric-model/run.log:504
+F	L2	surface-load-by-row	coarse-nodal-subtraction	-6	-3.4854323834023607e-02	+3.5509750738283878e-02		code	runs/F-metric-model/run.log:505
+F	L2	surface-load-by-row	perturbed-field-jets	-5	+1.1911229158810527e-04	-1.2496275512794916e-04		code	runs/F-metric-model/run.log:506
+F	L2	surface-load-by-row	stress-resolution	-5	+1.0032351060902550e-10	-1.5452073797762802e-10		code	runs/F-metric-model/run.log:507
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	-5	-1.0884976143229726e-04	+1.1428185071647761e-04		code	runs/F-metric-model/run.log:508
+F	L2	surface-load-by-row	fine-native-minus-nodal	-5	-9.0580700243297358e-06	+9.5108653493390286e-06		code	runs/F-metric-model/run.log:509
+F	L2	surface-load-by-row	background-coefficients	-5	+1.2816216664324967e-08	-1.0926477829099569e-08		code	runs/F-metric-model/run.log:510
+F	L2	surface-load-by-row	fine-row-remainder	-5	+6.8848495997554163e-14	-5.5294500992093015e-14		code	runs/F-metric-model/run.log:511
+F	L2	surface-load-by-row	coarse-collocated	-5	+3.9210285648189423e-02	-4.0633889414587968e-02		code	runs/F-metric-model/run.log:512
+F	L2	surface-load-by-row	coarse-nodal-subtraction	-5	-3.9210285648189423e-02	+4.0633889414587968e-02		code	runs/F-metric-model/run.log:513
+F	L2	surface-load-by-row	perturbed-field-jets	-4	-2.8648015910412086e-04	+3.0429182456541550e-04		code	runs/F-metric-model/run.log:514
+F	L2	surface-load-by-row	stress-resolution	-4	+1.7633686313242292e-10	-2.3753917335304254e-10		code	runs/F-metric-model/run.log:515
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	-4	+3.5242653924661224e-04	-3.7440075060954218e-04		code	runs/F-metric-model/run.log:516
+F	L2	surface-load-by-row	fine-native-minus-nodal	-4	-6.6688833476822359e-05	+7.0859761036477564e-05		code	runs/F-metric-model/run.log:517
+F	L2	surface-load-by-row	background-coefficients	-4	-6.6771152010437714e-08	+5.7716906047751883e-08		code	runs/F-metric-model/run.log:518
+F	L2	surface-load-by-row	fine-row-remainder	-4	-3.0539986899707441e-14	+4.2918243117417827e-14		code	runs/F-metric-model/run.log:519
+F	L2	surface-load-by-row	coarse-collocated	-4	+4.2805647143987435e-02	-4.5041514244503943e-02		code	runs/F-metric-model/run.log:520
+F	L2	surface-load-by-row	coarse-nodal-subtraction	-4	-4.2805647143987435e-02	+4.5041514244503943e-02		code	runs/F-metric-model/run.log:521
+F	L2	surface-load-by-row	perturbed-field-jets	-3	+3.2723413925697264e-05	-3.5227319109008024e-05		code	runs/F-metric-model/run.log:522
+F	L2	surface-load-by-row	stress-resolution	-3	-1.4862039758245035e-10	+2.1682294607296587e-10		code	runs/F-metric-model/run.log:523
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	-3	-3.0086385495659584e-05	+3.2347169409279845e-05		code	runs/F-metric-model/run.log:524
+F	L2	surface-load-by-row	fine-native-minus-nodal	-3	-3.0600623980069367e-06	+3.2844975747729162e-06		code	runs/F-metric-model/run.log:525
+F	L2	surface-load-by-row	background-coefficients	-3	+1.9627712905591216e-08	-1.7207576299289356e-08		code	runs/F-metric-model/run.log:526
+F	L2	surface-load-by-row	fine-row-remainder	-3	+9.3437114104719107e-14	+5.5806484673093472e-14		code	runs/F-metric-model/run.log:527
+F	L2	surface-load-by-row	coarse-collocated	-3	+3.9994877307153336e-02	-4.2619299247170638e-02		code	runs/F-metric-model/run.log:528
+F	L2	surface-load-by-row	coarse-nodal-subtraction	-3	-3.9994877307153336e-02	+4.2619299247170638e-02		code	runs/F-metric-model/run.log:529
+F	L2	surface-load-by-row	perturbed-field-jets	-2	-7.2394965074336619e-05	+7.8108453809107268e-05		code	runs/F-metric-model/run.log:530
+F	L2	surface-load-by-row	stress-resolution	-2	+1.5143176579938922e-10	-2.3909031974759636e-10		code	runs/F-metric-model/run.log:531
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	-2	+7.1267847219716454e-05	-7.7051537073611568e-05		code	runs/F-metric-model/run.log:532
+F	L2	surface-load-by-row	fine-native-minus-nodal	-2	-4.1459517926579084e-07	+4.4801281343823038e-07		code	runs/F-metric-model/run.log:533
+F	L2	surface-load-by-row	background-coefficients	-2	-6.4594424719425573e-08	+5.7570546621505489e-08		code	runs/F-metric-model/run.log:534
+F	L2	surface-load-by-row	fine-row-remainder	-2	-4.7014322279943351e-14	+1.1521688545563050e-13		code	runs/F-metric-model/run.log:535
+F	L2	surface-load-by-row	coarse-collocated	-2	+3.6415243943209295e-02	-3.9256755577922645e-02		code	runs/F-metric-model/run.log:536
+F	L2	surface-load-by-row	coarse-nodal-subtraction	-2	-3.6415243943209295e-02	+3.9256755577922645e-02		code	runs/F-metric-model/run.log:537
+F	L2	surface-load-by-row	perturbed-field-jets	-1	+9.1097095280283380e-04	-9.9245365141554858e-04		code	runs/F-metric-model/run.log:538
+F	L2	surface-load-by-row	stress-resolution	-1	-1.6797432815953055e-10	+2.6033896172229801e-10		code	runs/F-metric-model/run.log:539
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	-1	-8.4624661207002860e-04	+9.2300289189342947e-04		code	runs/F-metric-model/run.log:540
+F	L2	surface-load-by-row	fine-native-minus-nodal	-1	-5.2246580315566347e-05	+5.6981524335838239e-05		code	runs/F-metric-model/run.log:541
+F	L2	surface-load-by-row	background-coefficients	-1	+5.7023919584594032e-07	-5.1548213949193099e-07		code	runs/F-metric-model/run.log:542
+F	L2	surface-load-by-row	fine-row-remainder	-1	-3.8257029213832667e-14	-5.1011543580859548e-14		code	runs/F-metric-model/run.log:543
+F	L2	surface-load-by-row	coarse-collocated	-1	+3.0985918024637391e-02	-3.3756059178444202e-02		code	runs/F-metric-model/run.log:544
+F	L2	surface-load-by-row	coarse-nodal-subtraction	-1	-3.0985918024637391e-02	+3.3756059178444202e-02		code	runs/F-metric-model/run.log:545
+F	L2	surface-load-by-row	perturbed-field-jets	0	+1.5977309246328324e-03	-1.7578417685388556e-03		code	runs/F-metric-model/run.log:546
+F	L2	surface-load-by-row	stress-resolution	0	-1.8781808700478707e-10	+3.0158110965783678e-10		code	runs/F-metric-model/run.log:547
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	0	-9.4606226781411337e-03	+1.0402398359592589e-02		code	runs/F-metric-model/run.log:548
+F	L2	surface-load-by-row	fine-native-minus-nodal	0	+7.8431918191105270e-03	-8.6245259173821243e-03		code	runs/F-metric-model/run.log:549
+F	L2	surface-load-by-row	background-coefficients	0	-1.6315608854803556e-06	+1.4957796487849827e-06		code	runs/F-metric-model/run.log:550
+F	L2	surface-load-by-row	fine-row-remainder	0	+7.7015250690918453e-14	-1.0491270887132365e-13		code	runs/F-metric-model/run.log:551
+F	L2	surface-load-by-row	coarse-collocated	0	+7.9243076903156553e-04	-8.7143477755064272e-04		code	runs/F-metric-model/run.log:552
+F	L2	surface-load-by-row	coarse-nodal-subtraction	0	-7.9243076903156553e-04	+8.7143477755064272e-04		code	runs/F-metric-model/run.log:553
+F	L2	surface-load-by-row	perturbed-field-jets	1	-1.1803868542093387e-03	+1.3098457150036952e-03		code	runs/F-metric-model/run.log:554
+F	L2	surface-load-by-row	stress-resolution	1	+1.2393923552181083e-10	-1.9771367203537640e-10		code	runs/F-metric-model/run.log:555
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	1	+1.0889817606458511e-03	-1.2074014872120661e-03		code	runs/F-metric-model/run.log:556
+F	L2	surface-load-by-row	fine-native-minus-nodal	1	+1.0474984057901802e-04	-1.1613498161891850e-04		code	runs/F-metric-model/run.log:557
+F	L2	surface-load-by-row	background-coefficients	1	+2.9042951338938805e-07	-2.7006531457115424e-07		code	runs/F-metric-model/run.log:558
+F	L2	surface-load-by-row	fine-row-remainder	1	-1.4007277205936307e-14	-1.2982934827869802e-13		code	runs/F-metric-model/run.log:559
+F	L2	surface-load-by-row	coarse-collocated	1	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:560
+F	L2	surface-load-by-row	coarse-nodal-subtraction	1	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:561
+F	L2	surface-load-by-row	perturbed-field-jets	2	+1.2152862856350906e-04	-1.3607945953895165e-04		code	runs/F-metric-model/run.log:562
+F	L2	surface-load-by-row	stress-resolution	2	-1.7338335555301294e-12	-2.3776359380977293e-12		code	runs/F-metric-model/run.log:563
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	2	-1.2468327518001170e-04	+1.3936722745706305e-04		code	runs/F-metric-model/run.log:564
+F	L2	surface-load-by-row	fine-native-minus-nodal	2	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:565
+F	L2	surface-load-by-row	background-coefficients	2	-6.4666270300846891e-08	+6.0904378289823793e-08		code	runs/F-metric-model/run.log:566
+F	L2	surface-load-by-row	fine-row-remainder	2	+2.8035037482415748e-14	+4.1799204441803425e-14		code	runs/F-metric-model/run.log:567
+F	L2	surface-load-by-row	coarse-collocated	2	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:568
+F	L2	surface-load-by-row	coarse-nodal-subtraction	2	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:569
+F	L2	surface-load-by-row	perturbed-field-jets	3	-1.1314072421186272e-08	+1.1772386944633205e-08		code	runs/F-metric-model/run.log:570
+F	L2	surface-load-by-row	stress-resolution	3	+7.5415939837244516e-32	-9.1128929774270989e-32		code	runs/F-metric-model/run.log:571
+F	L2	surface-load-by-row	nodal-minus-coarse-hats	3	-5.0634652920898593e-19	+5.7091973799974224e-19		code	runs/F-metric-model/run.log:572
+F	L2	surface-load-by-row	fine-native-minus-nodal	3	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:573
+F	L2	surface-load-by-row	background-coefficients	3	-1.0868826237199310e-13	+1.0377495644380643e-13		code	runs/F-metric-model/run.log:574
+F	L2	surface-load-by-row	fine-row-remainder	3	-5.2045072219305781e-14	-5.6314265769072283e-14		code	runs/F-metric-model/run.log:575
+F	L2	surface-load-by-row	coarse-collocated	3	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:576
+F	L2	surface-load-by-row	coarse-nodal-subtraction	3	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:577
+F	L2	perturbed-field-jets	tt/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:120
+F	L2	perturbed-field-jets	tz/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:122
+F	L2	perturbed-field-jets	zz/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:124
+F	L2	perturbed-field-jets	C0/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:126
+F	L2	perturbed-field-jets	t+/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:128
+F	L2	perturbed-field-jets	t-/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:130
+F	L2	perturbed-field-jets	z+/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:132
+F	L2	perturbed-field-jets	z-/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:134
+F	L2	perturbed-field-jets	++/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:136
+F	L2	perturbed-field-jets	--/value	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:138
+F	L2	perturbed-field-jets	tt/D_r	surface	+6.0160969669654489e-10	-3.6127572703413260e-09		code	runs/F-metric-model/run.log:140
+F	L2	perturbed-field-jets	tz/D_r	surface	+3.2305346711396812e-11	-1.6182438625500303e-11		code	runs/F-metric-model/run.log:142
+F	L2	perturbed-field-jets	zz/D_r	surface	+8.6304260571162376e-09	+1.8551904084630553e-09		code	runs/F-metric-model/run.log:144
+F	L2	perturbed-field-jets	C0/D_r	surface	+1.7260005421722030e-08	+3.7111028918126377e-09		code	runs/F-metric-model/run.log:146
+F	L2	perturbed-field-jets	t+/D_r	surface	+3.2305312756542746e-11	-1.6182606840054165e-11		code	runs/F-metric-model/run.log:148
+F	L2	perturbed-field-jets	t-/D_r	surface	+3.2305280446590423e-11	-1.6182637981913602e-11		code	runs/F-metric-model/run.log:150
+F	L2	perturbed-field-jets	z+/D_r	surface	+8.4679567547709632e-13	-7.2199869892410642e-13		code	runs/F-metric-model/run.log:152
+F	L2	perturbed-field-jets	z-/D_r	surface	+8.4679529055427646e-13	-7.2199450422051702e-13		code	runs/F-metric-model/run.log:154
+F	L2	perturbed-field-jets	++/D_r	surface	+8.4677855519452251e-13	-7.2201715671091869e-13		code	runs/F-metric-model/run.log:156
+F	L2	perturbed-field-jets	--/D_r	surface	+8.4677512727113753e-13	-7.2202070543548336e-13		code	runs/F-metric-model/run.log:158
+F	L2	perturbed-field-jets	tt/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:160
+F	L2	perturbed-field-jets	tz/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:162
+F	L2	perturbed-field-jets	zz/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:164
+F	L2	perturbed-field-jets	C0/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:166
+F	L2	perturbed-field-jets	t+/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:168
+F	L2	perturbed-field-jets	t-/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:170
+F	L2	perturbed-field-jets	z+/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:172
+F	L2	perturbed-field-jets	z-/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:174
+F	L2	perturbed-field-jets	++/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:176
+F	L2	perturbed-field-jets	--/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:178
+F	L2	perturbed-field-jets	tt/D_rr	surface	+2.4710086813718404e-04	-5.0219129757577341e-04		code	runs/F-metric-model/run.log:180
+F	L2	perturbed-field-jets	tz/D_rr	surface	+2.1563510757350466e-06	-9.7667626596265028e-07		code	runs/F-metric-model/run.log:182
+F	L2	perturbed-field-jets	zz/D_rr	surface	+3.2426856367281237e-04	-2.7735497489954006e-04		code	runs/F-metric-model/run.log:184
+F	L2	perturbed-field-jets	C0/D_rr	surface	+6.4854098154091373e-04	-5.5465292722958303e-04		code	runs/F-metric-model/run.log:186
+F	L2	perturbed-field-jets	t+/D_rr	surface	+2.1563510692702044e-06	-9.7667641605066263e-07		code	runs/F-metric-model/run.log:188
+F	L2	perturbed-field-jets	t-/D_rr	surface	+2.1563510284820677e-06	-9.7667648283099833e-07		code	runs/F-metric-model/run.log:190
+F	L2	perturbed-field-jets	z+/D_rr	surface	-3.8541226506236821e-09	-5.7022649400107028e-08		code	runs/F-metric-model/run.log:192
+F	L2	perturbed-field-jets	z-/D_rr	surface	-3.8541227630229888e-09	-5.7022649747197367e-08		code	runs/F-metric-model/run.log:194
+F	L2	perturbed-field-jets	++/D_rr	surface	-3.8541258424753139e-09	-5.7022679673519764e-08		code	runs/F-metric-model/run.log:196
+F	L2	perturbed-field-jets	--/D_rr	surface	-3.8541259663289760e-09	-5.7022684339092725e-08		code	runs/F-metric-model/run.log:198
+F	L2	perturbed-field-jets	tt/D_rtheta	surface	-2.2382896432565155e-45	+2.4747747966730041e-44		code	runs/F-metric-model/run.log:200
+F	L2	perturbed-field-jets	tz/D_rtheta	surface	-1.8332474134017440e-24	+8.4478913349547955e-25		code	runs/F-metric-model/run.log:202
+F	L2	perturbed-field-jets	zz/D_rtheta	surface	+7.4914272224820940e-28	+4.0298164938649014e-26		code	runs/F-metric-model/run.log:204
+F	L2	perturbed-field-jets	C0/D_rtheta	surface	-1.3953770779595399e-27	+3.6082148984997954e-26		code	runs/F-metric-model/run.log:206
+F	L2	perturbed-field-jets	t+/D_rtheta	surface	-3.7647562253211139e-25	+1.7557296731259446e-25		code	runs/F-metric-model/run.log:208
+F	L2	perturbed-field-jets	t-/D_rtheta	surface	-3.7647562732272603e-25	+1.7557294161799607e-25		code	runs/F-metric-model/run.log:210
+F	L2	perturbed-field-jets	z+/D_rtheta	surface	-5.2424886685762990e-28	+1.2523516189074488e-25		code	runs/F-metric-model/run.log:212
+F	L2	perturbed-field-jets	z-/D_rtheta	surface	-5.2425033287266227e-28	+1.2523517403079742e-25		code	runs/F-metric-model/run.log:214
+F	L2	perturbed-field-jets	++/D_rtheta	surface	-6.9767243275635200e-28	+1.8041072174400025e-26		code	runs/F-metric-model/run.log:216
+F	L2	perturbed-field-jets	--/D_rtheta	surface	-6.9767294131897639e-28	+1.8041074725560855e-26		code	runs/F-metric-model/run.log:218
+F	L2	perturbed-field-jets	tt/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:220
+F	L2	perturbed-field-jets	tz/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:222
+F	L2	perturbed-field-jets	zz/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:224
+F	L2	perturbed-field-jets	C0/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:226
+F	L2	perturbed-field-jets	t+/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:228
+F	L2	perturbed-field-jets	t-/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:230
+F	L2	perturbed-field-jets	z+/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:232
+F	L2	perturbed-field-jets	z-/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:234
+F	L2	perturbed-field-jets	++/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:236
+F	L2	perturbed-field-jets	--/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:238
+F	L2	background-coefficients	tt/value	surface	+4.8966394339038989e-08	-1.3909859036450434e-07		code	runs/F-metric-model/run.log:121
+F	L2	background-coefficients	tz/value	surface	-2.7270237415037406e-07	+2.4457340863930008e-07		code	runs/F-metric-model/run.log:123
+F	L2	background-coefficients	zz/value	surface	-6.2248881836273944e-08	+1.3300068456694509e-08		code	runs/F-metric-model/run.log:125
+F	L2	background-coefficients	C0/value	surface	-1.2791616808494594e-07	-5.1093237231150877e-08		code	runs/F-metric-model/run.log:127
+F	L2	background-coefficients	t+/value	surface	-2.7270767671121905e-07	+2.4457550995688306e-07		code	runs/F-metric-model/run.log:129
+F	L2	background-coefficients	t-/value	surface	-2.7270767671184702e-07	+2.4457550995777287e-07		code	runs/F-metric-model/run.log:131
+F	L2	background-coefficients	z+/value	surface	+3.4186135599625157e-09	+7.7693342746945790e-08		code	runs/F-metric-model/run.log:133
+F	L2	background-coefficients	z-/value	surface	+3.4186135599602595e-09	+7.7693342746958204e-08		code	runs/F-metric-model/run.log:135
+F	L2	background-coefficients	++/value	surface	+3.4188227466882869e-09	+7.7693311358727105e-08		code	runs/F-metric-model/run.log:137
+F	L2	background-coefficients	--/value	surface	+3.4188227466891919e-09	+7.7693311358809757e-08		code	runs/F-metric-model/run.log:139
+F	L2	background-coefficients	tt/D_r	surface	+2.5907580707465370e-12	+6.2019893893633774e-12		code	runs/F-metric-model/run.log:141
+F	L2	background-coefficients	tz/D_r	surface	+7.7155903594476959e-15	-1.3110806820585659e-14		code	runs/F-metric-model/run.log:143
+F	L2	background-coefficients	zz/D_r	surface	+2.9954607746260472e-12	-2.2918368856050543e-12		code	runs/F-metric-model/run.log:145
+F	L2	background-coefficients	C0/D_r	surface	+6.0790973172203993e-12	-4.2377650541431671e-12		code	runs/F-metric-model/run.log:147
+F	L2	background-coefficients	t+/D_r	surface	+7.7154150522568296e-15	-1.3110532702425298e-14		code	runs/F-metric-model/run.log:149
+F	L2	background-coefficients	t-/D_r	surface	+7.7154150523269215e-15	-1.3110532702616255e-14		code	runs/F-metric-model/run.log:151
+F	L2	background-coefficients	z+/D_r	surface	-8.8216539878094339e-14	-3.4585682006286966e-13		code	runs/F-metric-model/run.log:153
+F	L2	background-coefficients	z-/D_r	surface	-8.8216539877836325e-14	-3.4585682005782635e-13		code	runs/F-metric-model/run.log:155
+F	L2	background-coefficients	++/D_r	surface	-8.8215695069519283e-14	-3.4585612019739445e-13		code	runs/F-metric-model/run.log:157
+F	L2	background-coefficients	--/D_r	surface	-8.8215695072093797e-14	-3.4585612020918046e-13		code	runs/F-metric-model/run.log:159
+F	L2	background-coefficients	tt/D_theta	surface	-1.6849776643887968e-32	+1.0619474815847203e-31		code	runs/F-metric-model/run.log:161
+F	L2	background-coefficients	tz/D_theta	surface	-7.0701184771896530e-12	+2.8017913287558534e-12		code	runs/F-metric-model/run.log:163
+F	L2	background-coefficients	zz/D_theta	surface	+3.3468160596487155e-13	-5.0203660478288564e-14		code	runs/F-metric-model/run.log:165
+F	L2	background-coefficients	C0/D_theta	surface	+1.6734081078556118e-13	-2.5101920976006429e-14		code	runs/F-metric-model/run.log:167
+F	L2	background-coefficients	t+/D_theta	surface	-1.7675296257433048e-12	+7.0044783651591081e-13		code	runs/F-metric-model/run.log:169
+F	L2	background-coefficients	t-/D_theta	surface	-1.7675296257468195e-12	+7.0044783651808691e-13		code	runs/F-metric-model/run.log:171
+F	L2	background-coefficients	z+/D_theta	surface	+2.9284641278186478e-13	-4.3928285300215174e-14		code	runs/F-metric-model/run.log:173
+F	L2	background-coefficients	z-/D_theta	surface	+2.9284641278194697e-13	-4.3928285300145294e-14		code	runs/F-metric-model/run.log:175
+F	L2	background-coefficients	++/D_theta	surface	+8.3670411725213784e-14	-1.2551008800187581e-14		code	runs/F-metric-model/run.log:177
+F	L2	background-coefficients	--/D_theta	surface	+8.3670411725287078e-14	-1.2551008800168825e-14		code	runs/F-metric-model/run.log:179
+F	L2	background-coefficients	tt/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:181
+F	L2	background-coefficients	tz/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:183
+F	L2	background-coefficients	zz/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:185
+F	L2	background-coefficients	C0/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:187
+F	L2	background-coefficients	t+/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:189
+F	L2	background-coefficients	t-/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:191
+F	L2	background-coefficients	z+/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:193
+F	L2	background-coefficients	z-/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:195
+F	L2	background-coefficients	++/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:197
+F	L2	background-coefficients	--/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:199
+F	L2	background-coefficients	tt/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:201
+F	L2	background-coefficients	tz/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:203
+F	L2	background-coefficients	zz/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:205
+F	L2	background-coefficients	C0/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:207
+F	L2	background-coefficients	t+/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:209
+F	L2	background-coefficients	t-/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:211
+F	L2	background-coefficients	z+/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:213
+F	L2	background-coefficients	z-/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:215
+F	L2	background-coefficients	++/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:217
+F	L2	background-coefficients	--/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:219
+F	L2	background-coefficients	tt/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:221
+F	L2	background-coefficients	tz/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:223
+F	L2	background-coefficients	zz/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:225
+F	L2	background-coefficients	C0/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:227
+F	L2	background-coefficients	t+/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:229
+F	L2	background-coefficients	t-/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:231
+F	L2	background-coefficients	z+/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:233
+F	L2	background-coefficients	z-/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:235
+F	L2	background-coefficients	++/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:237
+F	L2	background-coefficients	--/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:239
+F	L2	stress-resolution	tt/trial-source	surface	+7.8222870717660198e-11	-1.2581034806046269e-10		code	runs/F-metric-model/run.log:240
+F	L2	stress-resolution	tz/trial-source	surface	+1.1859578501651928e-15	-5.9406633646031227e-16		code	runs/F-metric-model/run.log:241
+F	L2	stress-resolution	zz/trial-source	surface	+8.5288791283388062e-11	-6.8613512735158418e-11		code	runs/F-metric-model/run.log:242
+F	L2	stress-resolution	C0/trial-source	surface	+1.7057756765999011e-10	-1.3722702584518152e-10		code	runs/F-metric-model/run.log:243
+F	L2	stress-resolution	t+/trial-source	surface	+1.1847514933583904e-15	-5.9292324888254942e-16		code	runs/F-metric-model/run.log:244
+F	L2	stress-resolution	t-/trial-source	surface	+1.1847514933585016e-15	-5.9292324888257743e-16		code	runs/F-metric-model/run.log:245
+F	L2	stress-resolution	z+/trial-source	surface	+2.8314240558349281e-19	-3.1215236786786147e-19		code	runs/F-metric-model/run.log:246
+F	L2	stress-resolution	z-/trial-source	surface	+2.8314240558349387e-19	-3.1215236786788203e-19		code	runs/F-metric-model/run.log:247
+F	L2	stress-resolution	++/trial-source	surface	-9.7815757065784913e-20	+1.0552997002778488e-19		code	runs/F-metric-model/run.log:248
+F	L2	stress-resolution	--/trial-source	surface	-9.7815757065778799e-20	+1.0552997002779917e-19		code	runs/F-metric-model/run.log:249
+F	L2	stress-resolution	tt/value	surface	+5.6421960474695370e-12	-1.3013038735426816e-11		code	runs/F-metric-model/run.log:250
+F	L2	stress-resolution	tz/value	surface	+6.7500855655424024e-13	-6.8147328817275694e-13		code	runs/F-metric-model/run.log:251
+F	L2	stress-resolution	zz/value	surface	+2.1667291258872274e-12	-1.5220350905863614e-12		code	runs/F-metric-model/run.log:252
+F	L2	stress-resolution	C0/value	surface	+4.3070853924840376e-12	-3.1173413316541394e-12		code	runs/F-metric-model/run.log:253
+F	L2	stress-resolution	t+/value	surface	+6.7500845136742778e-13	-6.8147316281712151e-13		code	runs/F-metric-model/run.log:254
+F	L2	stress-resolution	t-/value	surface	+6.7500842970018733e-13	-6.8147324266452636e-13		code	runs/F-metric-model/run.log:255
+F	L2	stress-resolution	z+/value	surface	+2.6372857437728111e-14	+7.3271080135949128e-14		code	runs/F-metric-model/run.log:256
+F	L2	stress-resolution	z-/value	surface	+2.6372854962495542e-14	+7.3271074717176744e-14		code	runs/F-metric-model/run.log:257
+F	L2	stress-resolution	++/value	surface	+2.6372856588868866e-14	+7.3271074850679550e-14		code	runs/F-metric-model/run.log:258
+F	L2	stress-resolution	--/value	surface	+2.6372855643231123e-14	+7.3271065499579090e-14		code	runs/F-metric-model/run.log:259
+F	L2	stress-resolution	tt/D_r	surface	-5.7819711771790746e-15	+1.6862131452140091e-13		code	runs/F-metric-model/run.log:260
+F	L2	stress-resolution	tz/D_r	surface	-4.8378284731086068e-15	+8.0518542282780787e-13		code	runs/F-metric-model/run.log:261
+F	L2	stress-resolution	zz/D_r	surface	-1.4381955929442996e-12	+1.4264514115120746e-13		code	runs/F-metric-model/run.log:262
+F	L2	stress-resolution	C0/D_r	surface	-2.8430582558322094e-12	+4.1260947595360929e-13		code	runs/F-metric-model/run.log:263
+F	L2	stress-resolution	t+/D_r	surface	-4.8378285695252566e-15	+8.0518542292924937e-13		code	runs/F-metric-model/run.log:264
+F	L2	stress-resolution	t-/D_r	surface	-4.8378285946490754e-15	+8.0518542293834594e-13		code	runs/F-metric-model/run.log:265
+F	L2	stress-resolution	z+/D_r	surface	-3.3332929988907938e-14	-1.2731919380896549e-13		code	runs/F-metric-model/run.log:266
+F	L2	stress-resolution	z-/D_r	surface	-3.3332929989587514e-14	-1.2731919381307191e-13		code	runs/F-metric-model/run.log:267
+F	L2	stress-resolution	++/D_r	surface	-3.3332929986692785e-14	-1.2731919380967002e-13		code	runs/F-metric-model/run.log:268
+F	L2	stress-resolution	--/D_r	surface	-3.3332929988722228e-14	-1.2731919381906011e-13		code	runs/F-metric-model/run.log:269
+F	L2	stress-resolution	tt/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:270
+F	L2	stress-resolution	tz/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:271
+F	L2	stress-resolution	zz/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:272
+F	L2	stress-resolution	C0/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:273
+F	L2	stress-resolution	t+/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:274
+F	L2	stress-resolution	t-/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:275
+F	L2	stress-resolution	z+/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:276
+F	L2	stress-resolution	z-/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:277
+F	L2	stress-resolution	++/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:278
+F	L2	stress-resolution	--/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:279
+F	L2	stress-resolution	tt/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:280
+F	L2	stress-resolution	tz/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:281
+F	L2	stress-resolution	zz/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:282
+F	L2	stress-resolution	C0/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:283
+F	L2	stress-resolution	t+/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:284
+F	L2	stress-resolution	t-/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:285
+F	L2	stress-resolution	z+/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:286
+F	L2	stress-resolution	z-/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:287
+F	L2	stress-resolution	++/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:288
+F	L2	stress-resolution	--/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:289
+F	L2	stress-resolution	tt/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:290
+F	L2	stress-resolution	tz/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:291
+F	L2	stress-resolution	zz/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:292
+F	L2	stress-resolution	C0/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:293
+F	L2	stress-resolution	t+/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:294
+F	L2	stress-resolution	t-/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:295
+F	L2	stress-resolution	z+/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:296
+F	L2	stress-resolution	z-/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:297
+F	L2	stress-resolution	++/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:298
+F	L2	stress-resolution	--/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:299
+F	L2	stress-resolution	tt/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:300
+F	L2	stress-resolution	tz/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:301
+F	L2	stress-resolution	zz/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:302
+F	L2	stress-resolution	C0/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:303
+F	L2	stress-resolution	t+/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:304
+F	L2	stress-resolution	t-/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:305
+F	L2	stress-resolution	z+/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:306
+F	L2	stress-resolution	z-/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:307
+F	L2	stress-resolution	++/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:308
+F	L2	stress-resolution	--/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:309
+F	L2	nodal-minus-coarse-hats	tt/trial-source	surface	-1.8144197309423980e-03	+3.7117619200995699e-03		code	runs/F-metric-model/run.log:310
+F	L2	nodal-minus-coarse-hats	tz/trial-source	surface	-5.0592243129530424e-06	+2.2901426290528051e-06		code	runs/F-metric-model/run.log:311
+F	L2	nodal-minus-coarse-hats	zz/trial-source	surface	-2.4049582179787102e-03	+2.0727023298534510e-03		code	runs/F-metric-model/run.log:312
+F	L2	nodal-minus-coarse-hats	C0/trial-source	surface	-4.8099164359673699e-03	+4.1454046596809402e-03		code	runs/F-metric-model/run.log:313
+F	L2	nodal-minus-coarse-hats	t+/trial-source	surface	-5.0592243129250378e-06	+2.2901426290320274e-06		code	runs/F-metric-model/run.log:314
+F	L2	nodal-minus-coarse-hats	t-/trial-source	surface	-5.0592243129252783e-06	+2.2901426290320677e-06		code	runs/F-metric-model/run.log:315
+F	L2	nodal-minus-coarse-hats	z+/trial-source	surface	-4.8928803071748594e-19	+5.4896947074203350e-19		code	runs/F-metric-model/run.log:316
+F	L2	nodal-minus-coarse-hats	z-/trial-source	surface	-4.8928803071748402e-19	+5.4896947074206759e-19		code	runs/F-metric-model/run.log:317
+F	L2	nodal-minus-coarse-hats	++/trial-source	surface	-3.8021083668877908e-19	+4.0908032488655809e-19		code	runs/F-metric-model/run.log:318
+F	L2	nodal-minus-coarse-hats	--/trial-source	surface	-3.8021083668873348e-19	+4.0908032488658351e-19		code	runs/F-metric-model/run.log:319
+F	L2	nodal-minus-coarse-hats	tt/value	surface	+5.1445713960468969e-07	+1.1687652157412020e-06		code	runs/F-metric-model/run.log:320
+F	L2	nodal-minus-coarse-hats	tz/value	surface	+6.4106828038995450e-07	-5.7429082294535177e-07		code	runs/F-metric-model/run.log:321
+F	L2	nodal-minus-coarse-hats	zz/value	surface	+4.6895129302842590e-08	+1.3397647945667835e-09		code	runs/F-metric-model/run.log:322
+F	L2	nodal-minus-coarse-hats	C0/value	surface	+9.2500939432052626e-08	+5.1374790998910820e-08		code	runs/F-metric-model/run.log:323
+F	L2	nodal-minus-coarse-hats	t+/value	surface	+6.4106828038439437e-07	-5.7429082293853432e-07		code	runs/F-metric-model/run.log:324
+F	L2	nodal-minus-coarse-hats	t-/value	surface	+6.4106828038298681e-07	-5.7429082293639345e-07		code	runs/F-metric-model/run.log:325
+F	L2	nodal-minus-coarse-hats	z+/value	surface	+1.2893191734643113e-09	-4.8695261409485493e-08		code	runs/F-metric-model/run.log:326
+F	L2	nodal-minus-coarse-hats	z-/value	surface	+1.2893191734674750e-09	-4.8695261409490065e-08		code	runs/F-metric-model/run.log:327
+F	L2	nodal-minus-coarse-hats	++/value	surface	+1.2893191734430008e-09	-4.8695261409381414e-08		code	runs/F-metric-model/run.log:328
+F	L2	nodal-minus-coarse-hats	--/value	surface	+1.2893191734438797e-09	-4.8695261409420595e-08		code	runs/F-metric-model/run.log:329
+F	L2	nodal-minus-coarse-hats	tt/D_r	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:330
+F	L2	nodal-minus-coarse-hats	tz/D_r	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:331
+F	L2	nodal-minus-coarse-hats	zz/D_r	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:332
+F	L2	nodal-minus-coarse-hats	C0/D_r	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:333
+F	L2	nodal-minus-coarse-hats	t+/D_r	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:334
+F	L2	nodal-minus-coarse-hats	t-/D_r	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:335
+F	L2	nodal-minus-coarse-hats	z+/D_r	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:336
+F	L2	nodal-minus-coarse-hats	z-/D_r	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:337
+F	L2	nodal-minus-coarse-hats	++/D_r	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:338
+F	L2	nodal-minus-coarse-hats	--/D_r	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:339
+F	L2	nodal-minus-coarse-hats	tt/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:340
+F	L2	nodal-minus-coarse-hats	tz/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:341
+F	L2	nodal-minus-coarse-hats	zz/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:342
+F	L2	nodal-minus-coarse-hats	C0/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:343
+F	L2	nodal-minus-coarse-hats	t+/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:344
+F	L2	nodal-minus-coarse-hats	t-/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:345
+F	L2	nodal-minus-coarse-hats	z+/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:346
+F	L2	nodal-minus-coarse-hats	z-/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:347
+F	L2	nodal-minus-coarse-hats	++/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:348
+F	L2	nodal-minus-coarse-hats	--/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:349
+F	L2	nodal-minus-coarse-hats	tt/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:350
+F	L2	nodal-minus-coarse-hats	tz/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:351
+F	L2	nodal-minus-coarse-hats	zz/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:352
+F	L2	nodal-minus-coarse-hats	C0/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:353
+F	L2	nodal-minus-coarse-hats	t+/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:354
+F	L2	nodal-minus-coarse-hats	t-/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:355
+F	L2	nodal-minus-coarse-hats	z+/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:356
+F	L2	nodal-minus-coarse-hats	z-/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:357
+F	L2	nodal-minus-coarse-hats	++/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:358
+F	L2	nodal-minus-coarse-hats	--/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:359
+F	L2	nodal-minus-coarse-hats	tt/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:360
+F	L2	nodal-minus-coarse-hats	tz/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:361
+F	L2	nodal-minus-coarse-hats	zz/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:362
+F	L2	nodal-minus-coarse-hats	C0/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:363
+F	L2	nodal-minus-coarse-hats	t+/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:364
+F	L2	nodal-minus-coarse-hats	t-/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:365
+F	L2	nodal-minus-coarse-hats	z+/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:366
+F	L2	nodal-minus-coarse-hats	z-/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:367
+F	L2	nodal-minus-coarse-hats	++/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:368
+F	L2	nodal-minus-coarse-hats	--/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:369
+F	L2	nodal-minus-coarse-hats	tt/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:370
+F	L2	nodal-minus-coarse-hats	tz/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:371
+F	L2	nodal-minus-coarse-hats	zz/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:372
+F	L2	nodal-minus-coarse-hats	C0/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:373
+F	L2	nodal-minus-coarse-hats	t+/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:374
+F	L2	nodal-minus-coarse-hats	t-/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:375
+F	L2	nodal-minus-coarse-hats	z+/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:376
+F	L2	nodal-minus-coarse-hats	z-/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:377
+F	L2	nodal-minus-coarse-hats	++/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:378
+F	L2	nodal-minus-coarse-hats	--/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:379
+F	L2	fine-native-minus-nodal	tt/trial-source	surface	+1.5671242105132111e-03	-3.2101895531244070e-03		code	runs/F-metric-model/run.log:380
+F	L2	fine-native-minus-nodal	tz/trial-source	surface	+2.9016460126615983e-06	-1.3127645107398377e-06		code	runs/F-metric-model/run.log:381
+F	L2	fine-native-minus-nodal	zz/trial-source	surface	+2.0806984242518040e-03	-1.7952720911236307e-03		code	runs/F-metric-model/run.log:382
+F	L2	fine-native-minus-nodal	C0/trial-source	surface	+4.1613968485122305e-03	-3.5905441822247789e-03		code	runs/F-metric-model/run.log:383
+F	L2	fine-native-minus-nodal	t+/trial-source	surface	+2.9016460126451417e-06	-1.3127645107273613e-06		code	runs/F-metric-model/run.log:384
+F	L2	fine-native-minus-nodal	t-/trial-source	surface	+2.9016460126452798e-06	-1.3127645107273848e-06		code	runs/F-metric-model/run.log:385
+F	L2	fine-native-minus-nodal	z+/trial-source	surface	+5.2106766083439207e-19	-5.8558196364456760e-19		code	runs/F-metric-model/run.log:386
+F	L2	fine-native-minus-nodal	z-/trial-source	surface	+5.2106766083438812e-19	-5.8558196364460159e-19		code	runs/F-metric-model/run.log:387
+F	L2	fine-native-minus-nodal	++/trial-source	surface	+2.9754452780017046e-19	-3.2759375802409554e-19		code	runs/F-metric-model/run.log:388
+F	L2	fine-native-minus-nodal	--/trial-source	surface	+2.9754452780013637e-19	-3.2759375802412058e-19		code	runs/F-metric-model/run.log:389
+F	L2	fine-native-minus-nodal	tt/value	surface	-2.9450259640606621e-07	-6.7031837167600895e-07		code	runs/F-metric-model/run.log:390
+F	L2	fine-native-minus-nodal	tz/value	surface	-3.6784025541645726e-07	+3.2946439800138713e-07		code	runs/F-metric-model/run.log:391
+F	L2	fine-native-minus-nodal	zz/value	surface	-2.6982690712532901e-08	-8.6463443858721860e-10		code	runs/F-metric-model/run.log:392
+F	L2	fine-native-minus-nodal	C0/value	surface	-5.3222367771695759e-08	-2.9637638955609549e-08		code	runs/F-metric-model/run.log:393
+F	L2	fine-native-minus-nodal	t+/value	surface	-3.6784025541312895e-07	+3.2946439799731184e-07		code	runs/F-metric-model/run.log:394
+F	L2	fine-native-minus-nodal	t-/value	surface	-3.6784025541230484e-07	+3.2946439799611684e-07		code	runs/F-metric-model/run.log:395
+F	L2	fine-native-minus-nodal	z+/value	surface	-7.4301365328316797e-10	+2.7908370078297214e-08		code	runs/F-metric-model/run.log:396
+F	L2	fine-native-minus-nodal	z-/value	surface	-7.4301365328360462e-10	+2.7908370078301952e-08		code	runs/F-metric-model/run.log:397
+F	L2	fine-native-minus-nodal	++/value	surface	-7.4301365327030769e-10	+2.7908370078235232e-08		code	runs/F-metric-model/run.log:398
+F	L2	fine-native-minus-nodal	--/value	surface	-7.4301365327009190e-10	+2.7908370078264517e-08		code	runs/F-metric-model/run.log:399
+F	L2	fine-native-minus-nodal	tt/D_r	surface	+2.7015111659179092e-11	+6.0897583517636817e-11		code	runs/F-metric-model/run.log:400
+F	L2	fine-native-minus-nodal	tz/D_r	surface	+1.0429146358391488e-10	-1.7126037484413020e-10		code	runs/F-metric-model/run.log:401
+F	L2	fine-native-minus-nodal	zz/D_r	surface	+9.0610167459946132e-12	+1.2338327880232886e-11		code	runs/F-metric-model/run.log:402
+F	L2	fine-native-minus-nodal	C0/D_r	surface	+2.0567682504753871e-11	+2.7138078971541842e-11		code	runs/F-metric-model/run.log:403
+F	L2	fine-native-minus-nodal	t+/D_r	surface	+1.0429146358409416e-10	-1.7126037484318015e-10		code	runs/F-metric-model/run.log:404
+F	L2	fine-native-minus-nodal	t-/D_r	surface	+1.0429146358434236e-10	-1.7126037484295573e-10		code	runs/F-metric-model/run.log:405
+F	L2	fine-native-minus-nodal	z+/D_r	surface	-2.4456490134086175e-12	-2.4614232106015135e-12		code	runs/F-metric-model/run.log:406
+F	L2	fine-native-minus-nodal	z-/D_r	surface	-2.4456490134083671e-12	-2.4614232106069039e-12		code	runs/F-metric-model/run.log:407
+F	L2	fine-native-minus-nodal	++/D_r	surface	-2.4456490134083619e-12	-2.4614232106360766e-12		code	runs/F-metric-model/run.log:408
+F	L2	fine-native-minus-nodal	--/D_r	surface	-2.4456490134148274e-12	-2.4614232106324698e-12		code	runs/F-metric-model/run.log:409
+F	L2	fine-native-minus-nodal	tt/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:410
+F	L2	fine-native-minus-nodal	tz/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:411
+F	L2	fine-native-minus-nodal	zz/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:412
+F	L2	fine-native-minus-nodal	C0/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:413
+F	L2	fine-native-minus-nodal	t+/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:414
+F	L2	fine-native-minus-nodal	t-/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:415
+F	L2	fine-native-minus-nodal	z+/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:416
+F	L2	fine-native-minus-nodal	z-/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:417
+F	L2	fine-native-minus-nodal	++/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:418
+F	L2	fine-native-minus-nodal	--/D_theta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:419
+F	L2	fine-native-minus-nodal	tt/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:420
+F	L2	fine-native-minus-nodal	tz/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:421
+F	L2	fine-native-minus-nodal	zz/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:422
+F	L2	fine-native-minus-nodal	C0/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:423
+F	L2	fine-native-minus-nodal	t+/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:424
+F	L2	fine-native-minus-nodal	t-/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:425
+F	L2	fine-native-minus-nodal	z+/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:426
+F	L2	fine-native-minus-nodal	z-/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:427
+F	L2	fine-native-minus-nodal	++/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:428
+F	L2	fine-native-minus-nodal	--/D_rr	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:429
+F	L2	fine-native-minus-nodal	tt/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:430
+F	L2	fine-native-minus-nodal	tz/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:431
+F	L2	fine-native-minus-nodal	zz/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:432
+F	L2	fine-native-minus-nodal	C0/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:433
+F	L2	fine-native-minus-nodal	t+/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:434
+F	L2	fine-native-minus-nodal	t-/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:435
+F	L2	fine-native-minus-nodal	z+/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:436
+F	L2	fine-native-minus-nodal	z-/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:437
+F	L2	fine-native-minus-nodal	++/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:438
+F	L2	fine-native-minus-nodal	--/D_rtheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:439
+F	L2	fine-native-minus-nodal	tt/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:440
+F	L2	fine-native-minus-nodal	tz/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:441
+F	L2	fine-native-minus-nodal	zz/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:442
+F	L2	fine-native-minus-nodal	C0/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:443
+F	L2	fine-native-minus-nodal	t+/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:444
+F	L2	fine-native-minus-nodal	t-/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:445
+F	L2	fine-native-minus-nodal	z+/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:446
+F	L2	fine-native-minus-nodal	z-/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:447
+F	L2	fine-native-minus-nodal	++/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:448
+F	L2	fine-native-minus-nodal	--/D_thetatheta	surface	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:449
+F	L2	background-native-jet-max-gap	gama/value	surface			+0.0000000000000000e+00	code	runs/F-metric-model/run.log:658
+F	L2	background-native-jet-max-gap	rho/value	surface			+0.0000000000000000e+00	code	runs/F-metric-model/run.log:658
+F	L2	background-native-jet-max-gap	alpha/value	surface			+0.0000000000000000e+00	code	runs/F-metric-model/run.log:658
+F	L2	background-native-jet-max-gap	ww/value	surface			+0.0000000000000000e+00	code	runs/F-metric-model/run.log:658
+F	L2	background-native-jet-max-gap	gama/D_r	surface			+1.9963796199506945e-08	code	runs/F-metric-model/run.log:659
+F	L2	background-native-jet-max-gap	rho/D_r	surface			+6.8810886437731256e-06	code	runs/F-metric-model/run.log:659
+F	L2	background-native-jet-max-gap	alpha/D_r	surface			+3.4385300122785623e-06	code	runs/F-metric-model/run.log:659
+F	L2	background-native-jet-max-gap	ww/D_r	surface			+0.0000000000000000e+00	code	runs/F-metric-model/run.log:659
+F	L2	background-native-jet-max-gap	gama/D_theta	surface			+0.0000000000000000e+00	code	runs/F-metric-model/run.log:660
+F	L2	background-native-jet-max-gap	rho/D_theta	surface			+0.0000000000000000e+00	code	runs/F-metric-model/run.log:660
+F	L2	background-native-jet-max-gap	alpha/D_theta	surface			+0.0000000000000000e+00	code	runs/F-metric-model/run.log:660
+F	L2	background-native-jet-max-gap	ww/D_theta	surface			+0.0000000000000000e+00	code	runs/F-metric-model/run.log:660
+F	L2	background-native-jet-max-gap	gama/D_rr	surface			+7.4135530896413115e-06	code	runs/F-metric-model/run.log:661
+F	L2	background-native-jet-max-gap	rho/D_rr	surface			+2.1699836442795828e-02	code	runs/F-metric-model/run.log:661
+F	L2	background-native-jet-max-gap	alpha/D_rr	surface			+1.0853625104624065e-02	code	runs/F-metric-model/run.log:661
+F	L2	background-native-jet-max-gap	ww/D_rr	surface			+0.0000000000000000e+00	code	runs/F-metric-model/run.log:661
+F	L2	background-native-jet-max-gap	gama/D_rtheta	surface			+3.3476938342162923e-14	code	runs/F-metric-model/run.log:662
+F	L2	background-native-jet-max-gap	rho/D_rtheta	surface			+8.1930712924457838e-13	code	runs/F-metric-model/run.log:662
+F	L2	background-native-jet-max-gap	alpha/D_rtheta	surface			+6.6591982329904045e-13	code	runs/F-metric-model/run.log:662
+F	L2	background-native-jet-max-gap	ww/D_rtheta	surface			+0.0000000000000000e+00	code	runs/F-metric-model/run.log:662
+F	L2	background-native-jet-max-gap	gama/D_thetatheta	surface			+0.0000000000000000e+00	code	runs/F-metric-model/run.log:663
+F	L2	background-native-jet-max-gap	rho/D_thetatheta	surface			+0.0000000000000000e+00	code	runs/F-metric-model/run.log:663
+F	L2	background-native-jet-max-gap	alpha/D_thetatheta	surface			+0.0000000000000000e+00	code	runs/F-metric-model/run.log:663
+F	L2	background-native-jet-max-gap	ww/D_thetatheta	surface			+0.0000000000000000e+00	code	runs/F-metric-model/run.log:663
+F	L2	surface-load-sum			-9.1484419948586414e-10	+9.6688826858617573e-09		code	runs/F-metric-model/run.log:674
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	-12	-1.6880801894457803e-17	+3.2015066513298594e-16		code	runs/F-metric-model/run.log:578
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	-12	+6.2247138086010045e-14	-5.6863367102471659e-14		code	runs/F-metric-model/run.log:579
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	-12	-2.5788275679751228e-18	+4.4363046990744983e-17		code	runs/F-metric-model/run.log:580
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	-12	+4.5886294388244898e-14	-4.1176482931240230e-14		code	runs/F-metric-model/run.log:581
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	-12	-1.1940869261643530e-18	+5.2053418228260581e-19		code	runs/F-metric-model/run.log:582
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	-11	+1.0461309406798159e-17	-2.5634419686157174e-16		code	runs/F-metric-model/run.log:583
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	-11	+9.4779653387596008e-14	-8.6515306165033696e-14		code	runs/F-metric-model/run.log:584
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	-11	+1.7384141051703712e-18	-2.3364424884500684e-17		code	runs/F-metric-model/run.log:585
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	-11	-3.7784333874354394e-14	+3.4748515102061479e-14		code	runs/F-metric-model/run.log:586
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	-11	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:587
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	-10	-8.3352422877414322e-18	+2.6289785690736640e-16		code	runs/F-metric-model/run.log:588
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	-10	+4.8605316099724878e-14	-4.6019851630501166e-14		code	runs/F-metric-model/run.log:589
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	-10	-1.3448509571280477e-18	+3.9916658919758683e-17		code	runs/F-metric-model/run.log:590
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	-10	+3.4289685484496991e-14	-3.2286697510928335e-14		code	runs/F-metric-model/run.log:591
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	-10	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-metric-model/run.log:592
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	-9	+4.6283713184273292e-18	-1.9787859581763515e-16		code	runs/F-metric-model/run.log:593
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	-9	+6.7860092897143080e-14	-6.5661579139208701e-14		code	runs/F-metric-model/run.log:594
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	-9	+1.5372246568219335e-19	-2.4617196431942413e-17		code	runs/F-metric-model/run.log:595
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	-9	-2.8172770956106524e-14	+2.7356955184622042e-14		code	runs/F-metric-model/run.log:596
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	-9	-2.0414224059141794e-17	+2.0109962119338054e-17		code	runs/F-metric-model/run.log:597
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	-8	-3.1884233501454938e-18	+1.9723759154675413e-16		code	runs/F-metric-model/run.log:598
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	-8	+3.5060933292360996e-14	-3.4554099150506112e-14		code	runs/F-metric-model/run.log:599
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	-8	-3.2723441002259967e-19	+3.1015983818468133e-17		code	runs/F-metric-model/run.log:600
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	-8	+2.5108928410972153e-14	-2.4766163528425597e-14		code	runs/F-metric-model/run.log:601
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	-8	-1.0619701702938906e-17	+1.0374998377375251e-17		code	runs/F-metric-model/run.log:602
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	-7	+1.7235174854802018e-15	+4.8482297699630413e-13		code	runs/F-metric-model/run.log:603
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	-7	-2.2592973058791633e-11	+2.4086981658914673e-11		code	runs/F-metric-model/run.log:604
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	-7	+1.7229369789619286e-15	+4.8494272064167109e-13		code	runs/F-metric-model/run.log:605
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	-7	-2.2660316899161812e-11	+2.4154742040274557e-11		code	runs/F-metric-model/run.log:606
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	-7	+2.2808285466088234e-11	-2.4313767971368360e-11		code	runs/F-metric-model/run.log:607
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	-6	+9.6471534182958882e-11	+7.4420043517012519e-09		code	runs/F-metric-model/run.log:608
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	-6	-3.4286155354165905e-07	+3.7250546919047714e-07		code	runs/F-metric-model/run.log:609
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	-6	+9.6471533946599221e-11	+7.4420042373871999e-09		code	runs/F-metric-model/run.log:610
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	-6	-3.4286156247214616e-07	+3.7250547874127802e-07		code	runs/F-metric-model/run.log:611
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	-6	+3.4541465007804450e-07	-3.7527930770234403e-07		code	runs/F-metric-model/run.log:612
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	-5	+9.3051930148533110e-10	+4.2347354077413354e-08		code	runs/F-metric-model/run.log:613
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	-5	-3.4514971553149524e-07	+3.6934994659351702e-07		code	runs/F-metric-model/run.log:614
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	-5	+9.5939040799099367e-10	+4.3595055030198612e-08		code	runs/F-metric-model/run.log:615
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	-5	-4.5855310616981595e-07	+4.9523245670957785e-07		code	runs/F-metric-model/run.log:616
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	-5	+4.7338947158390419e-07	-5.1158524911498627e-07		code	runs/F-metric-model/run.log:617
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	-4	-1.6671487039786519e-09	-4.6095458130701436e-08		code	runs/F-metric-model/run.log:618
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	-4	-1.8449825655173227e-06	+2.0937467664528746e-06		code	runs/F-metric-model/run.log:619
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	-4	-1.9438760909789619e-09	-5.4303373863737737e-08		code	runs/F-metric-model/run.log:620
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	-4	-3.0465784803594529e-06	+3.4578388058419078e-06		code	runs/F-metric-model/run.log:621
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	-4	+3.0285059269326828e-06	-3.4370746640690083e-06		code	runs/F-metric-model/run.log:622
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	-3	+6.6688651767882533e-09	+1.6779269497455095e-07		code	runs/F-metric-model/run.log:623
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	-3	-3.7828578023944106e-06	+4.1884279719474922e-06		code	runs/F-metric-model/run.log:624
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	-3	+6.7188308183814830e-09	+1.6904307924586919e-07		code	runs/F-metric-model/run.log:625
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	-3	-3.7910712798577484e-06	+4.1968126036014140e-06		code	runs/F-metric-model/run.log:626
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	-3	+3.8480104438711608e-06	-4.2607410692678288e-06		code	runs/F-metric-model/run.log:627
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	-2	+8.3338167316031088e-08	+1.6769154579929670e-06		code	runs/F-metric-model/run.log:628
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	-2	-5.5721643924624150e-05	+6.3325879931737047e-05		code	runs/F-metric-model/run.log:629
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	-2	+8.3783510373941435e-08	+1.6858992978290730e-06		code	runs/F-metric-model/run.log:630
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	-2	-5.6098772993109528e-05	+6.3753791710720797e-05		code	runs/F-metric-model/run.log:631
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	-2	+5.6663006320222560e-05	-6.4394918414876004e-05		code	runs/F-metric-model/run.log:632
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	-1	-8.0199900694698930e-07	-1.3258874783839670e-05		code	runs/F-metric-model/run.log:633
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	-1	+8.0883080195804930e-04	-9.3354827845636211e-04		code	runs/F-metric-model/run.log:634
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	-1	-7.5907818018756592e-07	-1.2549837253323896e-05		code	runs/F-metric-model/run.log:635
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	-1	+7.6171402229257136e-04	-8.7918621163138712e-04		code	runs/F-metric-model/run.log:636
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	-1	-7.6588134487903055e-04	+8.8399219987531552e-04		code	runs/F-metric-model/run.log:637
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	0	+1.4904993553605157e-06	+2.0766433966033252e-05		code	runs/F-metric-model/run.log:638
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	0	+1.4938035987249478e-03	-1.7419383842504968e-03		code	runs/F-metric-model/run.log:639
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	0	+2.5711303285499672e-06	+3.5844500576520696e-05		code	runs/F-metric-model/run.log:640
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	0	+8.5953890227972174e-03	-1.0049809479905861e-02		code	runs/F-metric-model/run.log:641
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	0	-8.5835837601136583e-03	+1.0035980613289813e-02		code	runs/F-metric-model/run.log:642
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	1	-9.9085854278154637e-07	-1.1918078147549036e-05		code	runs/F-metric-model/run.log:643
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	1	-1.0700599726396181e-03	+1.2719739624684799e-03		code	runs/F-metric-model/run.log:644
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	1	-9.0160026161389059e-07	-1.0841988501121203e-05		code	runs/F-metric-model/run.log:645
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	1	-9.7614951687439327e-04	+1.1603528675061016e-03		code	runs/F-metric-model/run.log:646
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	1	+9.7260827120040428e-04	-1.1561383644889001e-03		code	runs/F-metric-model/run.log:647
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	2	+2.4169525613368160e-07	+2.5616968135964486e-06		code	runs/F-metric-model/run.log:648
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	2	+1.1102095269750523e-04	-1.3400876359464029e-04		code	runs/F-metric-model/run.log:649
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	2	+2.4169525613368160e-07	+2.5616968135964486e-06		code	runs/F-metric-model/run.log:650
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	2	+1.1102095269750523e-04	-1.3400876359464029e-04		code	runs/F-metric-model/run.log:651
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	2	-1.1019037200566969e-04	+1.3300620426800824e-04		code	runs/F-metric-model/run.log:652
+F	L3	metric-model-by-row	D_r-coarse-minus-fine	3	+1.0927180442443296e-21	+1.0275482032660821e-20		code	runs/F-metric-model/run.log:653
+F	L3	metric-model-by-row	D_rr-coarse-minus-fine	3	+4.3985508397620442e-19	-5.4092841857407771e-19		code	runs/F-metric-model/run.log:654
+F	L3	metric-model-by-row	D_r-coarse-minus-exact	3	+1.0927180442443296e-21	+1.0275482032660821e-20		code	runs/F-metric-model/run.log:655
+F	L3	metric-model-by-row	D_rr-coarse-minus-exact	3	+4.3985508397620442e-19	-5.4092841857407771e-19		code	runs/F-metric-model/run.log:656
+F	L3	metric-model-by-row	exact-minus-hat-D_rr	3	-4.3655611098489801e-19	+5.3687138181784739e-19		code	runs/F-metric-model/run.log:657
+F	L3	hat-identity-max-absolute-gap		surface			+1.5585013741591022e-09	code	runs/F-metric-model/run.log:664
+F	L3	fitted-EOS-join-depth		ray-1			+4.1012766344597615e+00	coarse-cell	runs/F-weak-model/run.log:16
+F	L3	fitted-EOS-join-depth		ray-2			+4.1012766344597615e+00	coarse-cell	runs/F-weak-model/run.log:29
+F	L3	fitted-EOS-join-depth		ray-3			+4.1012766344597615e+00	coarse-cell	runs/F-weak-model/run.log:42
+F	L3	fitted-EOS-join-depth		ray-4			+4.1012766344597615e+00	coarse-cell	runs/F-weak-model/run.log:55
+F	L3	fitted-EOS-join-depth		ray-5			+4.1012766344597615e+00	coarse-cell	runs/F-weak-model/run.log:68
+F	L3	fitted-EOS-join-depth		ray-6			+4.1012766344597615e+00	coarse-cell	runs/F-weak-model/run.log:81
+F	L3	fitted-EOS-join-depth		ray-7			+4.1012766344597615e+00	coarse-cell	runs/F-weak-model/run.log:94
+F	L3	fitted-EOS-join-depth		ray-8			+4.1012766344597615e+00	coarse-cell	runs/F-weak-model/run.log:107
+F	L3	fitted-complex-amplitude	tt/q+1	ray-1	-1.3311091553411239e-04	-1.4521161420518776e-04		code	runs/F-weak-model/run.log:17
+F	L3	fit-RMS-relative-to-fractional-term	tt/q+1	ray-1			+3.6911739307870545e-03	dimensionless	runs/F-weak-model/run.log:17
+F	L3	fitted-complex-amplitude	zz/q+1	ray-1	-4.0405796546377640e-04	-4.4573615727546453e-04		code	runs/F-weak-model/run.log:18
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+1	ray-1			+2.7313061861269049e-03	dimensionless	runs/F-weak-model/run.log:18
+F	L3	fitted-complex-amplitude	C0/q+1	ray-1	-2.0202898273188820e-04	-2.2286807863773227e-04		code	runs/F-weak-model/run.log:19
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+1	ray-1			+2.7313061861269049e-03	dimensionless	runs/F-weak-model/run.log:19
+F	L3	fitted-complex-amplitude	tz/q+2	ray-1	-8.0988687548393166e-08	+7.2612516622614434e-08		code	runs/F-weak-model/run.log:20
+F	L3	fit-RMS-relative-to-fractional-term	tz/q+2	ray-1			+1.3577275179012778e-03	dimensionless	runs/F-weak-model/run.log:20
+F	L3	fitted-complex-amplitude	zz/q+2	ray-1	-1.5176963288348734e-07	-4.2872760937268774e-09		code	runs/F-weak-model/run.log:21
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+2	ray-1			+1.4027085534547691e-03	dimensionless	runs/F-weak-model/run.log:21
+F	L3	fitted-complex-amplitude	C0/q+2	ray-1	+3.7942408221320029e-08	+1.0718190257275287e-09		code	runs/F-weak-model/run.log:22
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+2	ray-1			+1.4027085566363923e-03	dimensionless	runs/F-weak-model/run.log:22
+F	L3	fitted-complex-amplitude	t+/q+2	ray-1	-4.2427203134872736e-07	+3.8039213711459827e-07		code	runs/F-weak-model/run.log:23
+F	L3	fit-RMS-relative-to-fractional-term	t+/q+2	ray-1			+1.3577275194575117e-03	dimensionless	runs/F-weak-model/run.log:23
+F	L3	fitted-complex-amplitude	t-/q+2	ray-1	-4.2427203131349958e-07	+3.8039213701061751e-07		code	runs/F-weak-model/run.log:24
+F	L3	fit-RMS-relative-to-fractional-term	t-/q+2	ray-1			+1.3577275158594957e-03	dimensionless	runs/F-weak-model/run.log:24
+F	L3	fitted-complex-amplitude	z+/q+2	ray-1	+2.2131537274114192e-08	+6.2518441170249249e-10		code	runs/F-weak-model/run.log:25
+F	L3	fit-RMS-relative-to-fractional-term	z+/q+2	ray-1			+1.4027084300854305e-03	dimensionless	runs/F-weak-model/run.log:25
+F	L3	fitted-complex-amplitude	z-/q+2	ray-1	+2.2131537288006674e-08	+6.2518441396222781e-10		code	runs/F-weak-model/run.log:26
+F	L3	fit-RMS-relative-to-fractional-term	z-/q+2	ray-1			+1.4027084117645844e-03	dimensionless	runs/F-weak-model/run.log:26
+F	L3	fitted-complex-amplitude	++/q+2	ray-1	+1.1593955363120457e-07	+3.2751272981235689e-09		code	runs/F-weak-model/run.log:27
+F	L3	fit-RMS-relative-to-fractional-term	++/q+2	ray-1			+1.4027084549528411e-03	dimensionless	runs/F-weak-model/run.log:27
+F	L3	fitted-complex-amplitude	--/q+2	ray-1	+1.1593955364364694e-07	+3.2751273041152897e-09		code	runs/F-weak-model/run.log:28
+F	L3	fit-RMS-relative-to-fractional-term	--/q+2	ray-1			+1.4027084364218326e-03	dimensionless	runs/F-weak-model/run.log:28
+F	L3	fitted-complex-amplitude	tt/q+1	ray-2	-1.3311091552849896e-04	-1.4521161420477047e-04		code	runs/F-weak-model/run.log:30
+F	L3	fit-RMS-relative-to-fractional-term	tt/q+1	ray-2			+3.6911739311337836e-03	dimensionless	runs/F-weak-model/run.log:30
+F	L3	fitted-complex-amplitude	zz/q+1	ray-2	-4.0405796546471982e-04	-4.4573615727640139e-04		code	runs/F-weak-model/run.log:31
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+1	ray-2			+2.7313061860904423e-03	dimensionless	runs/F-weak-model/run.log:31
+F	L3	fitted-complex-amplitude	C0/q+1	ray-2	-2.0202898273235991e-04	-2.2286807863820070e-04		code	runs/F-weak-model/run.log:32
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+1	ray-2			+2.7313061860904423e-03	dimensionless	runs/F-weak-model/run.log:32
+F	L3	fitted-complex-amplitude	tz/q+2	ray-2	-2.4003893840129010e-07	+2.1521316052144842e-07		code	runs/F-weak-model/run.log:33
+F	L3	fit-RMS-relative-to-fractional-term	tz/q+2	ray-2			+1.3577275103910751e-03	dimensionless	runs/F-weak-model/run.log:33
+F	L3	fitted-complex-amplitude	zz/q+2	ray-2	-1.1888298694073128e-07	-3.3582751345205041e-09		code	runs/F-weak-model/run.log:34
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+2	ray-2			+1.4027084497964764e-03	dimensionless	runs/F-weak-model/run.log:34
+F	L3	fitted-complex-amplitude	C0/q+2	ray-2	+2.9720746735582745e-08	+8.3956878411253249e-10		code	runs/F-weak-model/run.log:35
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+2	ray-2			+1.4027084426610494e-03	dimensionless	runs/F-weak-model/run.log:35
+F	L3	fitted-complex-amplitude	t+/q+2	ray-2	-4.0895216776847164e-07	+3.6665671453187901e-07		code	runs/F-weak-model/run.log:36
+F	L3	fit-RMS-relative-to-fractional-term	t+/q+2	ray-2			+1.3577275239574145e-03	dimensionless	runs/F-weak-model/run.log:36
+F	L3	fitted-complex-amplitude	t-/q+2	ray-2	-4.0895216781925666e-07	+3.6665671460893164e-07		code	runs/F-weak-model/run.log:37
+F	L3	fit-RMS-relative-to-fractional-term	t-/q+2	ray-2			+1.3577275218688244e-03	dimensionless	runs/F-weak-model/run.log:37
+F	L3	fitted-complex-amplitude	z+/q+2	ray-2	+6.3226192453320593e-08	+1.7860498965186663e-09		code	runs/F-weak-model/run.log:38
+F	L3	fit-RMS-relative-to-fractional-term	z+/q+2	ray-2			+1.4027084869748577e-03	dimensionless	runs/F-weak-model/run.log:38
+F	L3	fitted-complex-amplitude	z-/q+2	ray-2	+6.3226192459602878e-08	+1.7860499016463967e-09		code	runs/F-weak-model/run.log:39
+F	L3	fit-RMS-relative-to-fractional-term	z-/q+2	ray-2			+1.4027084718044665e-03	dimensionless	runs/F-weak-model/run.log:39
+F	L3	fitted-complex-amplitude	++/q+2	ray-2	+1.0771789206174524e-07	+3.0428770527244368e-09		code	runs/F-weak-model/run.log:40
+F	L3	fit-RMS-relative-to-fractional-term	++/q+2	ray-2			+1.4027084912184352e-03	dimensionless	runs/F-weak-model/run.log:40
+F	L3	fitted-complex-amplitude	--/q+2	ray-2	+1.0771789204144747e-07	+3.0428770493004691e-09		code	runs/F-weak-model/run.log:41
+F	L3	fit-RMS-relative-to-fractional-term	--/q+2	ray-2			+1.4027084941691302e-03	dimensionless	runs/F-weak-model/run.log:41
+F	L3	fitted-complex-amplitude	tt/q+1	ray-3	-1.3311091553209320e-04	-1.4521161420553121e-04		code	runs/F-weak-model/run.log:43
+F	L3	fit-RMS-relative-to-fractional-term	tt/q+1	ray-3			+3.6911739311702809e-03	dimensionless	runs/F-weak-model/run.log:43
+F	L3	fitted-complex-amplitude	zz/q+1	ray-3	-4.0405796546455128e-04	-4.4573615727752967e-04		code	runs/F-weak-model/run.log:44
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+1	ray-3			+2.7313061860485600e-03	dimensionless	runs/F-weak-model/run.log:44
+F	L3	fitted-complex-amplitude	C0/q+1	ray-3	-2.0202898273227564e-04	-2.2286807863876483e-04		code	runs/F-weak-model/run.log:45
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+1	ray-3			+2.7313061860485600e-03	dimensionless	runs/F-weak-model/run.log:45
+F	L3	fitted-complex-amplitude	tz/q+2	ray-3	-3.9041361786128301e-07	+3.5003549492280993e-07		code	runs/F-weak-model/run.log:46
+F	L3	fit-RMS-relative-to-fractional-term	tz/q+2	ray-3			+1.3577275424589417e-03	dimensionless	runs/F-weak-model/run.log:46
+F	L3	fitted-complex-amplitude	zz/q+2	ray-3	-5.7821139258472064e-08	-1.6333648391895823e-09		code	runs/F-weak-model/run.log:47
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+2	ray-3			+1.4027083628534781e-03	dimensionless	runs/F-weak-model/run.log:47
+F	L3	fitted-complex-amplitude	C0/q+2	ray-3	+1.4455284815052271e-08	+4.0834120929631582e-10		code	runs/F-weak-model/run.log:48
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+2	ray-3			+1.4027083806795681e-03	dimensionless	runs/F-weak-model/run.log:48
+F	L3	fitted-complex-amplitude	t+/q+2	ray-3	-3.7886785324216169e-07	+3.3968383891736859e-07		code	runs/F-weak-model/run.log:49
+F	L3	fit-RMS-relative-to-fractional-term	t+/q+2	ray-3			+1.3577275299120142e-03	dimensionless	runs/F-weak-model/run.log:49
+F	L3	fitted-complex-amplitude	t-/q+2	ray-3	-3.7886785325828088e-07	+3.3968383898064279e-07		code	runs/F-weak-model/run.log:50
+F	L3	fit-RMS-relative-to-fractional-term	t-/q+2	ray-3			+1.3577275367743554e-03	dimensionless	runs/F-weak-model/run.log:50
+F	L3	fitted-complex-amplitude	z+/q+2	ray-3	+9.5269861104431768e-08	+2.6912379138093647e-09		code	runs/F-weak-model/run.log:51
+F	L3	fit-RMS-relative-to-fractional-term	z+/q+2	ray-3			+1.4027084816479057e-03	dimensionless	runs/F-weak-model/run.log:51
+F	L3	fitted-complex-amplitude	z-/q+2	ray-3	+9.5269861094755687e-08	+2.6912379098040449e-09		code	runs/F-weak-model/run.log:52
+F	L3	fit-RMS-relative-to-fractional-term	z-/q+2	ray-3			+1.4027084932301381e-03	dimensionless	runs/F-weak-model/run.log:52
+F	L3	fitted-complex-amplitude	++/q+2	ray-3	+9.2452430133027144e-08	+2.6116494995569960e-09		code	runs/F-weak-model/run.log:53
+F	L3	fit-RMS-relative-to-fractional-term	++/q+2	ray-3			+1.4027084137330427e-03	dimensionless	runs/F-weak-model/run.log:53
+F	L3	fitted-complex-amplitude	--/q+2	ray-3	+9.2452430138564093e-08	+2.6116494980701293e-09		code	runs/F-weak-model/run.log:54
+F	L3	fit-RMS-relative-to-fractional-term	--/q+2	ray-3			+1.4027083849218163e-03	dimensionless	runs/F-weak-model/run.log:54
+F	L3	fitted-complex-amplitude	tt/q+1	ray-4	-1.3311091553031324e-04	-1.4521161420505684e-04		code	runs/F-weak-model/run.log:56
+F	L3	fit-RMS-relative-to-fractional-term	tt/q+1	ray-4			+3.6911739308304022e-03	dimensionless	runs/F-weak-model/run.log:56
+F	L3	fitted-complex-amplitude	zz/q+1	ray-4	-4.0405796546479224e-04	-4.4573615727691904e-04		code	runs/F-weak-model/run.log:57
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+1	ray-4			+2.7313061860535382e-03	dimensionless	runs/F-weak-model/run.log:57
+F	L3	fitted-complex-amplitude	C0/q+1	ray-4	-2.0202898273239612e-04	-2.2286807863845952e-04		code	runs/F-weak-model/run.log:58
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+1	ray-4			+2.7313061860535382e-03	dimensionless	runs/F-weak-model/run.log:58
+F	L3	fitted-complex-amplitude	tz/q+2	ray-4	-5.2667786805369305e-07	+4.7220675646766230e-07		code	runs/F-weak-model/run.log:59
+F	L3	fit-RMS-relative-to-fractional-term	tz/q+2	ray-4			+1.3577275241918520e-03	dimensionless	runs/F-weak-model/run.log:59
+F	L3	fitted-complex-amplitude	zz/q+2	ray-4	+2.2668023337192026e-08	+6.4033938817761963e-10		code	runs/F-weak-model/run.log:60
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+2	ray-4			+1.4027086289340740e-03	dimensionless	runs/F-weak-model/run.log:60
+F	L3	fitted-complex-amplitude	C0/q+2	ray-4	-5.6670058341918454e-09	-1.6008484815595820e-10		code	runs/F-weak-model/run.log:61
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+2	ray-4			+1.4027086116368296e-03	dimensionless	runs/F-weak-model/run.log:61
+F	L3	fitted-complex-amplitude	t+/q+2	ray-4	-3.3511065988637498e-07	+3.0045218801803086e-07		code	runs/F-weak-model/run.log:62
+F	L3	fit-RMS-relative-to-fractional-term	t+/q+2	ray-4			+1.3577275257137275e-03	dimensionless	runs/F-weak-model/run.log:62
+F	L3	fitted-complex-amplitude	t-/q+2	ray-4	-3.3511065981074288e-07	+3.0045218792689213e-07		code	runs/F-weak-model/run.log:63
+F	L3	fit-RMS-relative-to-fractional-term	t-/q+2	ray-4			+1.3577275232408191e-03	dimensionless	runs/F-weak-model/run.log:63
+F	L3	fitted-complex-amplitude	z+/q+2	ray-4	+1.1367792264692093e-07	+3.2112394433687325e-09		code	runs/F-weak-model/run.log:64
+F	L3	fit-RMS-relative-to-fractional-term	z+/q+2	ray-4			+1.4027084729524432e-03	dimensionless	runs/F-weak-model/run.log:64
+F	L3	fitted-complex-amplitude	z-/q+2	ray-4	+1.1367792267213538e-07	+3.2112394454481521e-09		code	runs/F-weak-model/run.log:65
+F	L3	fit-RMS-relative-to-fractional-term	z-/q+2	ray-4			+1.4027084758043982e-03	dimensionless	runs/F-weak-model/run.log:65
+F	L3	fitted-complex-amplitude	++/q+2	ray-4	+7.2330139486985368e-08	+2.0432234376251106e-09		code	runs/F-weak-model/run.log:66
+F	L3	fit-RMS-relative-to-fractional-term	++/q+2	ray-4			+1.4027084632948206e-03	dimensionless	runs/F-weak-model/run.log:66
+F	L3	fitted-complex-amplitude	--/q+2	ray-4	+7.2330139469949550e-08	+2.0432234346758635e-09		code	runs/F-weak-model/run.log:67
+F	L3	fit-RMS-relative-to-fractional-term	--/q+2	ray-4			+1.4027084657548111e-03	dimensionless	runs/F-weak-model/run.log:67
+F	L3	fitted-complex-amplitude	tt/q+1	ray-5	-1.3311091552754454e-04	-1.4521161420463929e-04		code	runs/F-weak-model/run.log:69
+F	L3	fit-RMS-relative-to-fractional-term	tt/q+1	ray-5			+3.6911739312152094e-03	dimensionless	runs/F-weak-model/run.log:69
+F	L3	fitted-complex-amplitude	zz/q+1	ray-5	-4.0405796546507289e-04	-4.4573615727716359e-04		code	runs/F-weak-model/run.log:70
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+1	ray-5			+2.7313061860832120e-03	dimensionless	runs/F-weak-model/run.log:70
+F	L3	fitted-complex-amplitude	C0/q+1	ray-5	-2.0202898273253644e-04	-2.2286807863858179e-04		code	runs/F-weak-model/run.log:71
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+1	ray-5			+2.7313061860832120e-03	dimensionless	runs/F-weak-model/run.log:71
+F	L3	fitted-complex-amplitude	tz/q+2	ray-5	-6.4390690983311774e-07	+5.7731150629582412e-07		code	runs/F-weak-model/run.log:72
+F	L3	fit-RMS-relative-to-fractional-term	tz/q+2	ray-5			+1.3577275123555985e-03	dimensionless	runs/F-weak-model/run.log:72
+F	L3	fitted-complex-amplitude	zz/q+2	ray-5	+1.1105349933407856e-07	+3.1371031948503896e-09		code	runs/F-weak-model/run.log:73
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+2	ray-5			+1.4027085083193603e-03	dimensionless	runs/F-weak-model/run.log:73
+F	L3	fitted-complex-amplitude	C0/q+2	ray-5	-2.7763374832231793e-08	-7.8427579888072331e-10		code	runs/F-weak-model/run.log:74
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+2	ray-5			+1.4027085102944457e-03	dimensionless	runs/F-weak-model/run.log:74
+F	L3	fitted-complex-amplitude	t+/q+2	ray-5	-2.7927141158362955e-07	+2.5038805585415913e-07		code	runs/F-weak-model/run.log:75
+F	L3	fit-RMS-relative-to-fractional-term	t+/q+2	ray-5			+1.3577275232795382e-03	dimensionless	runs/F-weak-model/run.log:75
+F	L3	fitted-complex-amplitude	t-/q+2	ray-5	-2.7927141159068676e-07	+2.5038805586289506e-07		code	runs/F-weak-model/run.log:76
+F	L3	fit-RMS-relative-to-fractional-term	t-/q+2	ray-5			+1.3577275208139547e-03	dimensionless	runs/F-weak-model/run.log:76
+F	L3	fitted-complex-amplitude	z+/q+2	ray-5	+1.1582235273490990e-07	+3.2718165248367477e-09		code	runs/F-weak-model/run.log:77
+F	L3	fit-RMS-relative-to-fractional-term	z+/q+2	ray-5			+1.4027084482327696e-03	dimensionless	runs/F-weak-model/run.log:77
+F	L3	fitted-complex-amplitude	z-/q+2	ray-5	+1.1582235270866472e-07	+3.2718165238244975e-09		code	runs/F-weak-model/run.log:78
+F	L3	fit-RMS-relative-to-fractional-term	z-/q+2	ray-5			+1.4027084709579353e-03	dimensionless	runs/F-weak-model/run.log:78
+F	L3	fitted-complex-amplitude	++/q+2	ray-5	+5.0233770508850885e-08	+1.4190324795113717e-09		code	runs/F-weak-model/run.log:79
+F	L3	fit-RMS-relative-to-fractional-term	++/q+2	ray-5			+1.4027084401583966e-03	dimensionless	runs/F-weak-model/run.log:79
+F	L3	fitted-complex-amplitude	--/q+2	ray-5	+5.0233770514600068e-08	+1.4190324817682608e-09		code	runs/F-weak-model/run.log:80
+F	L3	fit-RMS-relative-to-fractional-term	--/q+2	ray-5			+1.4027084474698241e-03	dimensionless	runs/F-weak-model/run.log:80
+F	L3	fitted-complex-amplitude	tt/q+1	ray-6	-1.3311091553231262e-04	-1.4521161420522451e-04		code	runs/F-weak-model/run.log:82
+F	L3	fit-RMS-relative-to-fractional-term	tt/q+1	ray-6			+3.6911739310325816e-03	dimensionless	runs/F-weak-model/run.log:82
+F	L3	fitted-complex-amplitude	zz/q+1	ray-6	-4.0405796546541208e-04	-4.4573615727731678e-04		code	runs/F-weak-model/run.log:83
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+1	ray-6			+2.7313061860548180e-03	dimensionless	runs/F-weak-model/run.log:83
+F	L3	fitted-complex-amplitude	C0/q+1	ray-6	-2.0202898273270604e-04	-2.2286807863865839e-04		code	runs/F-weak-model/run.log:84
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+1	ray-6			+2.7313061860548180e-03	dimensionless	runs/F-weak-model/run.log:84
+F	L3	fitted-complex-amplitude	tz/q+2	ray-6	-7.3786425726367638e-07	+6.6155141271699156e-07		code	runs/F-weak-model/run.log:85
+F	L3	fit-RMS-relative-to-fractional-term	tz/q+2	ray-6			+1.3577275290173783e-03	dimensionless	runs/F-weak-model/run.log:85
+F	L3	fitted-complex-amplitude	zz/q+2	ray-6	+1.9467340818491281e-07	+5.4992465536537603e-09		code	runs/F-weak-model/run.log:86
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+2	ray-6			+1.4027084533482558e-03	dimensionless	runs/F-weak-model/run.log:86
+F	L3	fitted-complex-amplitude	C0/q+2	ray-6	-4.8668352046687803e-08	-1.3748116388601933e-09		code	runs/F-weak-model/run.log:87
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+2	ray-6			+1.4027084476287150e-03	dimensionless	runs/F-weak-model/run.log:87
+F	L3	fitted-complex-amplitude	t+/q+2	ray-6	-2.1339079865614713e-07	+1.9132107693187019e-07		code	runs/F-weak-model/run.log:88
+F	L3	fit-RMS-relative-to-fractional-term	t+/q+2	ray-6			+1.3577275269553786e-03	dimensionless	runs/F-weak-model/run.log:88
+F	L3	fitted-complex-amplitude	t-/q+2	ray-6	-2.1339079861741811e-07	+1.9132107688218223e-07		code	runs/F-weak-model/run.log:89
+F	L3	fit-RMS-relative-to-fractional-term	t-/q+2	ray-6			+1.3577275128256162e-03	dimensionless	runs/F-weak-model/run.log:89
+F	L3	fitted-complex-amplitude	z+/q+2	ray-6	+1.0141331493982777e-07	+2.8647817289403107e-09		code	runs/F-weak-model/run.log:90
+F	L3	fit-RMS-relative-to-fractional-term	z+/q+2	ray-6			+1.4027084300305419e-03	dimensionless	runs/F-weak-model/run.log:90
+F	L3	fitted-complex-amplitude	z-/q+2	ray-6	+1.0141331493416219e-07	+2.8647817252265294e-09		code	runs/F-weak-model/run.log:91
+F	L3	fit-RMS-relative-to-fractional-term	z-/q+2	ray-6			+1.4027084289018154e-03	dimensionless	runs/F-weak-model/run.log:91
+F	L3	fitted-complex-amplitude	++/q+2	ray-6	+2.9328793285403431e-08	+8.2849664455556871e-10		code	runs/F-weak-model/run.log:92
+F	L3	fit-RMS-relative-to-fractional-term	++/q+2	ray-6			+1.4027084736162973e-03	dimensionless	runs/F-weak-model/run.log:92
+F	L3	fitted-complex-amplitude	--/q+2	ray-6	+2.9328793287112741e-08	+8.2849664460971057e-10		code	runs/F-weak-model/run.log:93
+F	L3	fit-RMS-relative-to-fractional-term	--/q+2	ray-6			+1.4027084798758148e-03	dimensionless	runs/F-weak-model/run.log:93
+F	L3	fitted-complex-amplitude	tt/q+1	ray-7	-1.3311091553126533e-04	-1.4521161420577778e-04		code	runs/F-weak-model/run.log:95
+F	L3	fit-RMS-relative-to-fractional-term	tt/q+1	ray-7			+3.6911739309565838e-03	dimensionless	runs/F-weak-model/run.log:95
+F	L3	fitted-complex-amplitude	zz/q+1	ray-7	-4.0405796546548554e-04	-4.4573615727827609e-04		code	runs/F-weak-model/run.log:96
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+1	ray-7			+2.7313061860414229e-03	dimensionless	runs/F-weak-model/run.log:96
+F	L3	fitted-complex-amplitude	C0/q+1	ray-7	-2.0202898273274277e-04	-2.2286807863913804e-04		code	runs/F-weak-model/run.log:97
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+1	ray-7			+2.7313061860414229e-03	dimensionless	runs/F-weak-model/run.log:97
+F	L3	fitted-complex-amplitude	tz/q+2	ray-7	-8.0515598981945943e-07	+7.2188356777806427e-07		code	runs/F-weak-model/run.log:98
+F	L3	fit-RMS-relative-to-fractional-term	tz/q+2	ray-7			+1.3577275294891409e-03	dimensionless	runs/F-weak-model/run.log:98
+F	L3	fitted-complex-amplitude	zz/q+2	ray-7	+2.6155031124260281e-07	+7.3884237675636947e-09		code	runs/F-weak-model/run.log:99
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+2	ray-7			+1.4027084961033243e-03	dimensionless	runs/F-weak-model/run.log:99
+F	L3	fitted-complex-amplitude	C0/q+2	ray-7	-6.5387577808510157e-08	-1.8471059419098601e-09		code	runs/F-weak-model/run.log:100
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+2	ray-7			+1.4027084945090950e-03	dimensionless	runs/F-weak-model/run.log:100
+F	L3	fitted-complex-amplitude	t+/q+2	ray-7	-1.3991964258281613e-07	+1.2544859884141098e-07		code	runs/F-weak-model/run.log:101
+F	L3	fit-RMS-relative-to-fractional-term	t+/q+2	ray-7			+1.3577275167017673e-03	dimensionless	runs/F-weak-model/run.log:101
+F	L3	fitted-complex-amplitude	t-/q+2	ray-7	-1.3991964256401240e-07	+1.2544859882170608e-07		code	runs/F-weak-model/run.log:102
+F	L3	fit-RMS-relative-to-fractional-term	t-/q+2	ray-7			+1.3577275169647423e-03	dimensionless	runs/F-weak-model/run.log:102
+F	L3	fitted-complex-amplitude	z+/q+2	ray-7	+7.2560711442180918e-08	+2.0497367719809895e-09		code	runs/F-weak-model/run.log:103
+F	L3	fit-RMS-relative-to-fractional-term	z+/q+2	ray-7			+1.4027084655816079e-03	dimensionless	runs/F-weak-model/run.log:103
+F	L3	fitted-complex-amplitude	z-/q+2	ray-7	+7.2560711434681911e-08	+2.0497367707374554e-09		code	runs/F-weak-model/run.log:104
+F	L3	fit-RMS-relative-to-fractional-term	z-/q+2	ray-7			+1.4027084745018262e-03	dimensionless	runs/F-weak-model/run.log:104
+F	L3	fitted-complex-amplitude	++/q+2	ray-7	+1.2609567508648591e-08	+3.5620232409146802e-10		code	runs/F-weak-model/run.log:105
+F	L3	fit-RMS-relative-to-fractional-term	++/q+2	ray-7			+1.4027084448432158e-03	dimensionless	runs/F-weak-model/run.log:105
+F	L3	fitted-complex-amplitude	--/q+2	ray-7	+1.2609567508308926e-08	+3.5620232420030157e-10		code	runs/F-weak-model/run.log:106
+F	L3	fit-RMS-relative-to-fractional-term	--/q+2	ray-7			+1.4027084525111567e-03	dimensionless	runs/F-weak-model/run.log:106
+F	L3	fitted-complex-amplitude	tt/q+1	ray-8	-1.3311091553067710e-04	-1.4521161420543054e-04		code	runs/F-weak-model/run.log:108
+F	L3	fit-RMS-relative-to-fractional-term	tt/q+1	ray-8			+3.6911739308897783e-03	dimensionless	runs/F-weak-model/run.log:108
+F	L3	fitted-complex-amplitude	zz/q+1	ray-8	-4.0405796546615026e-04	-4.4573615727788328e-04		code	runs/F-weak-model/run.log:109
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+1	ray-8			+2.7313061860420288e-03	dimensionless	runs/F-weak-model/run.log:109
+F	L3	fitted-complex-amplitude	C0/q+1	ray-8	-2.0202898273307513e-04	-2.2286807863894164e-04		code	runs/F-weak-model/run.log:110
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+1	ray-8			+2.7313061860420288e-03	dimensionless	runs/F-weak-model/run.log:110
+F	L3	fitted-complex-amplitude	tz/q+2	ray-8	-8.4336560872805586e-07	+7.5614139631254994e-07		code	runs/F-weak-model/run.log:111
+F	L3	fit-RMS-relative-to-fractional-term	tz/q+2	ray-8			+1.3577275155124105e-03	dimensionless	runs/F-weak-model/run.log:111
+F	L3	fitted-complex-amplitude	zz/q+2	ray-8	+3.0212079281616037e-07	+8.5344821921138556e-09		code	runs/F-weak-model/run.log:112
+F	L3	fit-RMS-relative-to-fractional-term	zz/q+2	ray-8			+1.4027084673043726e-03	dimensionless	runs/F-weak-model/run.log:112
+F	L3	fitted-complex-amplitude	C0/q+2	ray-8	-7.5530198209263677e-08	-2.1336205469226405e-09		code	runs/F-weak-model/run.log:113
+F	L3	fit-RMS-relative-to-fractional-term	C0/q+2	ray-8			+1.4027084666195220e-03	dimensionless	runs/F-weak-model/run.log:113
+F	L3	fitted-complex-amplitude	t+/q+2	ray-8	-6.1888294095173098e-08	+5.5487561549506969e-08		code	runs/F-weak-model/run.log:114
+F	L3	fit-RMS-relative-to-fractional-term	t+/q+2	ray-8			+1.3577275202395051e-03	dimensionless	runs/F-weak-model/run.log:114
+F	L3	fitted-complex-amplitude	t-/q+2	ray-8	-6.1888294099640693e-08	+5.5487561556956995e-08		code	runs/F-weak-model/run.log:115
+F	L3	fit-RMS-relative-to-fractional-term	t-/q+2	ray-8			+1.3577275200054892e-03	dimensionless	runs/F-weak-model/run.log:115
+F	L3	fitted-complex-amplitude	z+/q+2	ray-8	+3.3617639530061186e-08	+9.4965044583815227e-10		code	runs/F-weak-model/run.log:116
+F	L3	fit-RMS-relative-to-fractional-term	z+/q+2	ray-8			+1.4027084442310329e-03	dimensionless	runs/F-weak-model/run.log:116
+F	L3	fitted-complex-amplitude	z-/q+2	ray-8	+3.3617639536551516e-08	+9.4965044597698151e-10		code	runs/F-weak-model/run.log:117
+F	L3	fit-RMS-relative-to-fractional-term	z-/q+2	ray-8			+1.4027084709097748e-03	dimensionless	runs/F-weak-model/run.log:117
+F	L3	fitted-complex-amplitude	++/q+2	ray-8	+2.4669471196748031e-09	+6.9687741807970792e-11		code	runs/F-weak-model/run.log:118
+F	L3	fit-RMS-relative-to-fractional-term	++/q+2	ray-8			+1.4027084466952807e-03	dimensionless	runs/F-weak-model/run.log:118
+F	L3	fitted-complex-amplitude	--/q+2	ray-8	+2.4669471201944024e-09	+6.9687741834056670e-11		code	runs/F-weak-model/run.log:119
+F	L3	fit-RMS-relative-to-fractional-term	--/q+2	ray-8			+1.4027084496369367e-03	dimensionless	runs/F-weak-model/run.log:119
+F	L3	fixed-quadrature-measured	tt/D_r	weak-Euler	-1.0665658664836589e-07	+1.1993164190593801e-08		code	runs/F-weak-model/run.log:120
+F	L3	fixed-quadrature-fitted	tt/D_r	weak-Euler	-1.0242893297506388e-07	+1.5924740593695006e-08		code	runs/F-weak-model/run.log:121
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	-9	+1.9451471816839909e-10	-2.4022544572358403e-11		code	runs/F-weak-model/run.log:123
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	-9	+1.5856847327325452e-13	+1.2242969785002216e-14		code	runs/F-weak-model/run.log:124
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	-8	+4.5135929744881862e-10	-4.5384592634335819e-11		code	runs/F-weak-model/run.log:125
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	-8	+9.5975353873451811e-18	-1.1470644495235084e-18		code	runs/F-weak-model/run.log:126
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	-7	+1.3202961293403576e-09	-1.2827690298483038e-10		code	runs/F-weak-model/run.log:127
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	-7	+5.8993716956151251e-14	-8.0077018722500482e-15		code	runs/F-weak-model/run.log:128
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	-6	+3.3122706483637784e-08	-3.7655354186115609e-09		code	runs/F-weak-model/run.log:129
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	-6	+7.8610196112527102e-10	-1.0929916228035363e-10		code	runs/F-weak-model/run.log:130
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	-5	-1.7214231208186976e-07	+2.1426395032311484e-08		code	runs/F-weak-model/run.log:131
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	-5	+1.3901765257050991e-09	-1.9719473880904786e-10		code	runs/F-weak-model/run.log:132
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	-4	+3.1880074338618420e-07	-4.1916807372963495e-08		code	runs/F-weak-model/run.log:133
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	-4	-4.8927697941250008e-09	+7.0920375387567178e-10		code	runs/F-weak-model/run.log:134
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	-3	-2.1250892562029999e-07	+2.9421343051215320e-08		code	runs/F-weak-model/run.log:135
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	-3	+9.9679534280297483e-09	-1.4796019540412359e-09		code	runs/F-weak-model/run.log:136
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	-2	+8.1975435506211315e-08	-1.0408788912709539e-08		code	runs/F-weak-model/run.log:137
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	-2	+3.3044624999304360e-08	-5.0136010916919043e-09		code	runs/F-weak-model/run.log:138
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	-1	-1.9111967807707669e-07	+2.1342291713406171e-08		code	runs/F-weak-model/run.log:139
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	-1	-1.7315937863144391e-07	+2.6786243729363428e-08		code	runs/F-weak-model/run.log:140
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	0	+3.3249273609889305e-08	-3.9080498618630467e-09		code	runs/F-weak-model/run.log:141
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	0	+3.0434140964552738e-08	-4.7710141768423894e-09		code	runs/F-weak-model/run.log:142
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	1	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:143
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	1	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:144
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	2	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:145
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	2	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:146
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	3	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:147
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	3	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:148
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	4	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:149
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	4	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:150
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	5	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:151
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	5	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:152
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	6	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:153
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	6	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:154
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	7	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:155
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	7	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:156
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	8	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:157
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	8	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:158
+F	L3	fixed-quadrature-measured-by-cell	tt/D_r	9	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:159
+F	L3	fixed-quadrature-fitted-by-cell	tt/D_r	9	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:160
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	1	-1.0465656282920597e-07	+1.3032200820904369e-08		code	runs/F-weak-model/run.log:161
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	1	-1.0077406787256356e-07	+1.6866781387728850e-08		code	runs/F-weak-model/run.log:162
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	2	+5.3934481204536955e-09	-1.5670638453032695e-09		code	runs/F-weak-model/run.log:163
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	2	+5.0899998405031712e-09	-1.7134532614083951e-09		code	runs/F-weak-model/run.log:164
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	3	-4.0566259457268977e-09	+3.7782791325668351e-10		code	runs/F-weak-model/run.log:165
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	3	-3.7866921015806418e-09	+5.1367023201145606e-10		code	runs/F-weak-model/run.log:166
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	4	-1.3671172462520718e-09	+4.7568665079895613e-11		code	runs/F-weak-model/run.log:167
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	4	-1.2488171776007241e-09	+9.6045336477564044e-11		code	runs/F-weak-model/run.log:168
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	5	-9.7998930940486306e-10	+5.3650431996913738e-11		code	runs/F-weak-model/run.log:169
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	5	-8.7036420597295455e-10	+8.4435706731908868e-11		code	runs/F-weak-model/run.log:170
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	6	-5.4201519017507757e-10	+2.6829996488884412e-11		code	runs/F-weak-model/run.log:171
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	6	-4.6779722594718696e-10	+4.2969662287162451e-11		code	runs/F-weak-model/run.log:172
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	7	-2.8745009945152337e-10	+1.4417406351867956e-11		code	runs/F-weak-model/run.log:173
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	7	-2.4104557242045287e-10	+2.2360807425467872e-11		code	runs/F-weak-model/run.log:174
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	8	-1.2450488499119655e-10	+6.0567944159029477e-12		code	runs/F-weak-model/run.log:175
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	8	-1.0162152627290558e-10	+9.3294807104983558e-12		code	runs/F-weak-model/run.log:176
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	9	-3.5769263612000521e-11	+1.6760074025569204e-12		code	runs/F-weak-model/run.log:177
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	9	-2.8527133208664937e-11	+2.6012417304981230e-12		code	runs/F-weak-model/run.log:178
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	10	+5.8359880891699640e-28	+3.4418445320995003e-28		code	runs/F-weak-model/run.log:179
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	10	-2.4769140106506837e-27	-4.9954195067202591e-27		code	runs/F-weak-model/run.log:180
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	11	+2.6978165475794356e-28	-1.5695904074513156e-28		code	runs/F-weak-model/run.log:181
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	11	-2.6158676940964129e-27	-5.8031500650814646e-27		code	runs/F-weak-model/run.log:182
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	12	-2.4965084848959532e-28	-1.0212170257357917e-28		code	runs/F-weak-model/run.log:183
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	12	-2.2774821240627869e-27	-5.3893717674999959e-27		code	runs/F-weak-model/run.log:184
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	13	-1.7424006768632439e-28	-4.8384534875578720e-29		code	runs/F-weak-model/run.log:185
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	13	-1.5556411365598536e-27	-4.4389116610684727e-27		code	runs/F-weak-model/run.log:186
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	14	+7.5155089788807412e-29	-7.7335656218525165e-29		code	runs/F-weak-model/run.log:187
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	14	-1.0205154704210737e-27	-3.8951746720700849e-27		code	runs/F-weak-model/run.log:188
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	15	+1.1019824601759820e-28	-3.1381802240257130e-29		code	runs/F-weak-model/run.log:189
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	15	-6.5441310502577418e-28	-3.7637412817491980e-27		code	runs/F-weak-model/run.log:190
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	16	+6.5483523115721206e-29	-9.9690779619828644e-30		code	runs/F-weak-model/run.log:191
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	16	-4.4512940101650114e-28	-3.1947508918464166e-27		code	runs/F-weak-model/run.log:192
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	17	+1.3306685571590214e-29	-7.5780288042202178e-30		code	runs/F-weak-model/run.log:193
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	17	-3.4441211588415768e-28	-2.4999348408353031e-27		code	runs/F-weak-model/run.log:194
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	18	-1.3041983390659843e-29	+4.0784790177489910e-30		code	runs/F-weak-model/run.log:195
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	18	-1.6924867933861841e-28	-1.1073087991805925e-27		code	runs/F-weak-model/run.log:196
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	19	-9.0851772073684661e-27	+7.6274268746870574e-27		code	runs/F-weak-model/run.log:197
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	19	+3.0582941162195627e-26	-2.0982924705917519e-28		code	runs/F-weak-model/run.log:198
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	20	-2.4249666724255886e-27	-1.0907480882952517e-28		code	runs/F-weak-model/run.log:199
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	20	+2.8192448598834563e-26	-1.2014223292836960e-27		code	runs/F-weak-model/run.log:200
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	21	-1.1879812147364014e-27	-5.9514098680295484e-28		code	runs/F-weak-model/run.log:201
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	21	+2.3769792368353093e-26	-6.2421632144882293e-28		code	runs/F-weak-model/run.log:202
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	22	-1.5319386608831599e-28	-1.5152670484039571e-28		code	runs/F-weak-model/run.log:203
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	22	+1.8679152707906939e-26	+4.0950375707261223e-28		code	runs/F-weak-model/run.log:204
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	23	+4.2313480553758663e-28	-1.0112041145198641e-28		code	runs/F-weak-model/run.log:205
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	23	+1.3497557734922916e-26	+8.6810091800388695e-28		code	runs/F-weak-model/run.log:206
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	24	+3.2636328075563747e-28	-2.9757370006631865e-29		code	runs/F-weak-model/run.log:207
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	24	+8.9673801988439029e-27	+1.0689963001385327e-28		code	runs/F-weak-model/run.log:208
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	25	+2.1496897612857509e-28	+1.4062765217036728e-30		code	runs/F-weak-model/run.log:209
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	25	+5.2622362070111286e-27	-7.9614646532699621e-28		code	runs/F-weak-model/run.log:210
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	26	+1.3157542861472492e-28	-9.2376437154106185e-30		code	runs/F-weak-model/run.log:211
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	26	+3.0179398947161358e-27	-1.4207475263913924e-27		code	runs/F-weak-model/run.log:212
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	27	+1.5788813795000566e-29	+9.7555999638942228e-31		code	runs/F-weak-model/run.log:213
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	27	+1.2013340152199278e-27	-8.8403913314884341e-28		code	runs/F-weak-model/run.log:214
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	28	+8.4945231752828289e-25	+1.7691476805522898e-24		code	runs/F-weak-model/run.log:215
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	28	-1.1864019066735978e-23	-2.1845169138811331e-24		code	runs/F-weak-model/run.log:216
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	29	+2.5340187356420706e-24	+6.5391934746418367e-25		code	runs/F-weak-model/run.log:217
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	29	-7.4461300343562189e-24	-4.1221883997176426e-24		code	runs/F-weak-model/run.log:218
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	30	+7.3310994878532282e-25	+3.0776454146232398e-25		code	runs/F-weak-model/run.log:219
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	30	-4.7401823129419452e-24	-4.1473474410751165e-24		code	runs/F-weak-model/run.log:220
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	31	-1.0677794915326833e-25	+7.7359202530395884e-26		code	runs/F-weak-model/run.log:221
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	31	-3.2944145311011343e-24	-3.3056378265617384e-24		code	runs/F-weak-model/run.log:222
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	32	-1.9470500066906463e-25	+2.7307025899224097e-26		code	runs/F-weak-model/run.log:223
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	32	-2.3415952006219742e-24	-2.2607390618036392e-24		code	runs/F-weak-model/run.log:224
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	33	-9.1990136642609083e-26	+2.3180321080713714e-26		code	runs/F-weak-model/run.log:225
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	33	-1.5603192114968322e-24	-1.3347838654924120e-24		code	runs/F-weak-model/run.log:226
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	34	-4.5817551104478706e-26	+1.8749236852901040e-26		code	runs/F-weak-model/run.log:227
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	34	-8.9986270004160241e-25	-6.0947177196149700e-25		code	runs/F-weak-model/run.log:228
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	35	-2.8895203959038253e-26	+8.7091579679688255e-27		code	runs/F-weak-model/run.log:229
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	35	-4.8595194644525463e-25	-1.6931132288632261e-25		code	runs/F-weak-model/run.log:230
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	36	-1.0626216926738285e-26	+1.9525151552570161e-27		code	runs/F-weak-model/run.log:231
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	36	-1.9822217137879036e-25	+3.0219698571059021e-26		code	runs/F-weak-model/run.log:232
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	37	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:233
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	37	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:234
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	38	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:235
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	38	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:236
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	39	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:237
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	39	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:238
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	40	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:239
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	40	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:240
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	41	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:241
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	41	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:242
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	42	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:243
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	42	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:244
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	43	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:245
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	43	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:246
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	44	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:247
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	44	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:248
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	45	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:249
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	45	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:250
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	46	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:251
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	46	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:252
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	47	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:253
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	47	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:254
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	48	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:255
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	48	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:256
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	49	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:257
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	49	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:258
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	50	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:259
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	50	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:260
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	51	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:261
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	51	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:262
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	52	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:263
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	52	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:264
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	53	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:265
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	53	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:266
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	54	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:267
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	54	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:268
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	55	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:269
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	55	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:270
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	56	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:271
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	56	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:272
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	57	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:273
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	57	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:274
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	58	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:275
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	58	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:276
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	59	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:277
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	59	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:278
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	60	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:279
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	60	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:280
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	61	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:281
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	61	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:282
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	62	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:283
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	62	+0.0000000000000000e+00	+0.0000000000000000e+00		code	runs/F-weak-model/run.log:284
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	63	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:285
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	63	+0.0000000000000000e+00	-0.0000000000000000e+00		code	runs/F-weak-model/run.log:286
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	64	-6.7553059689183270e-28	+7.3218008509711879e-29		code	runs/F-weak-model/run.log:287
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	64	+1.3291257711802783e-26	+4.4541222825259368e-26		code	runs/F-weak-model/run.log:288
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	65	+1.1655637881511927e-26	-6.6537137326722537e-27		code	runs/F-weak-model/run.log:289
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	65	-1.3918031737440435e-25	+7.9076824325728267e-27		code	runs/F-weak-model/run.log:290
+F	L3	fixed-quadrature-measured-by-trial	tt/D_r	66	-3.6194933047291309e-24	-2.8972377563460607e-24		code	runs/F-weak-model/run.log:291
+F	L3	fixed-quadrature-fitted-by-trial	tt/D_r	66	+3.3619915378722066e-23	+1.7809209002092737e-23		code	runs/F-weak-model/run.log:292
+F	L4	predicted-shift	tt/D_r	weak-Euler	-1.0658679704330876e-07	+1.1989185456883418e-08		code	runs/F-confirm/run.log:16
+F	L4	measured-shift	tt/D_r	weak-Euler	-1.0658675098085268e-07	+1.1988969122364040e-08		code	runs/F-confirm/run.log:16
+F	L4	measured-minus-predicted	tt/D_r	weak-Euler	+4.6062456075056058e-14	-2.1633451937801197e-13		code	runs/F-confirm/run.log:16
+F	L4	remaining-pole	tt/D_r	weak-Euler	+2.4385117880254952e+00	-4.6330979174090076e-09		code	runs/F-confirm/run.log:16 plus runs/F801/run.log:17
