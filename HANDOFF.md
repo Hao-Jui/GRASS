@@ -6,6 +6,18 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-26: what sets the remaining Im with exact structure: generated entirely in the cells at the surface; EOS surface layer, not the scheme (dev pick 7bcd18d)
+
+- `records/qnm/l0_discriminators.md/.tsv`, evidence 68 files. l = 0 single-form prototype, MPA1_SR sphere, exact TOV, trial order 8, surface pinned on a node; Im x 1e9. Known answer -17.1475 reproduced; pinning (5e-10) moves it by 0.0004.
+- Radial resolution, quadratic elements, 401 / 801 / 1601 / 3201 nodes: -235.15 / -17.15 / -0.50 / +0.73 (orders 3.78, 5.10, then a sign change: floor near +0.7).
+- Element degree at 801, linear / quadratic / cubic / quartic: -3658.8 / -17.15 / -4.95 / +0.75. Cubic at 401 / 1601: -74.5 / +0.69.
+- Where it is generated, 801 quadratic: elements within 8 cells of the surface split in 2 / in 4: -1.01 / +0.50 (16.9x, 34x smaller); the same number of elements added in the interior or the exterior: <= 0.033 % change. So the 801 error is generated ENTIRELY at the surface.
+- EOS with smooth surfaces at 801, same prototype: polytrope q = 1: 0.057; q = 2: 0.0004. MPA1_SR: 17.1. So the error belongs to the realistic EOS's surface layer (low-density tail / join a few cells thick at 801), not to the scheme.
+- Outer end: moved in to s = 0.95 / 0.99 (19 / 99 stellar radii, 1.9 / 9.7 wavelengths): +582889 / -21869: the finite-radius condition is only usable far out. Lorenz constraint components peak at s = 0.495 and 0.0895. Three extra poles at 3201 with Im 0.44-0.47, 0.46-0.48 from F; gauge character not verified. The common +0.7 floor (3201 quadratic, 1601 cubic, 801 quartic) is not attributed.
+- H1: -7.79 (801), -5.48 (1601).
+- Lane reading "mixed" (surface refinement, element degree and outer end all matter). Dispatcher's reading: at 801 the floor after the consistency work (-16.5 production all-exact, -17.1 prototype) is resolution of the EOS surface layer; 8-24 extra elements at the surface or one more element degree remove it to |Im| <= 1; beyond that a +0.7 floor of unknown origin (outer condition or gauge sector are the candidates).
+- Not checked: production scheme with local surface refinement; rotating stars. Worktree `GRASS.wt/l0_lab` pruned.
+
 ## 2026-11-26: single-bilinear-form scheme, spherical l = 0 prototype: REFUTED by its own criterion, but it removes the supply sensitivity (dev picks 515ee21, 202fb02; scratch only)
 
 - `records/qnm/bilinear_l0_falsifier.md/.tsv`, evidence 27 files (prototype `bilinear_l0.f90` inside), `wolfram/bilinear_l0/` five scripts all PASS (run dispatcher-side; logs committed). Corrections to Neon's text: full curvature Hessian restored (4 pi (e+p) h_tr term), vacuum Weyl curvature kept across the surface, far-field coefficient, finite-radius outgoing condition (the "natural" term has a second-order defect), centre basis.
