@@ -249,7 +249,8 @@ end subroutine impose_rigid_rotation
 ! R = T(x) - x on the metric block, T one unrelaxed iteration of rotation_solver with
 ! r_e, enthalpy and angular velocity frozen. x = [rho, gama, alpha, ww, enthalpy, omg | r_e]
 ! in the variables rotation_solver returns; fx = [rho, gama, alpha, ww]. Refusals give
-! fx = NaN. The para_mod fields and the workspace allocation are left as found.
+! fx = NaN. The para_mod fields and the workspace allocation are left as found. Under the cell rule the
+! matter integrates the given enthalpy and the Green representation of the last solve is kept.
 subroutine evaluate_axisymmetric_equilibrium_residual(x, fx)
   real(wp), intent(in) :: x(:)
   real(wp), intent(out) :: fx(:)
@@ -285,7 +286,8 @@ subroutine evaluate_axisymmetric_equilibrium_residual(x, fx)
   call rescale_metric(r_frozen**2)
   call update_eos_and_velocity(r_frozen, 0._wp, 0._wp, 0._wp, &
                                sgp_term_2d_cache, sin_theta_2d_cache, sgp_2d_cache, frozen_enthalpy=.true.)
-  call get_all_targets(r_frozen, sqrt(mphi_r * r_frozen**2), map_rho, map_gama, map_ww, map_sphi)
+  call get_all_targets(r_frozen, sqrt(mphi_r * r_frozen**2), map_rho, map_gama, map_ww, map_sphi, &
+                       frozen_enthalpy=.true.)
   rho = map_rho; gama = map_gama; ww = map_ww
   if (spherical) then
     call impose_rigid_rotation()

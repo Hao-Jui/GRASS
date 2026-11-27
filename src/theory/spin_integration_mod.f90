@@ -223,8 +223,9 @@ contains
     end do
   end subroutine build_source_terms
 
-  subroutine project_integrate(r_e_new, root_mphi_re)
+  subroutine project_integrate(r_e_new, root_mphi_re, frozen_enthalpy)
     real(wp), intent(in) :: r_e_new, root_mphi_re
+    logical, intent(in) :: frozen_enthalpy
     integer, parameter :: TILE = 8
     integer :: ncols, c1, c2, ic, n
     real(wp) :: f2n(SDIV), lp(SDIV), rs(SDIV), mscale(SDIV), unit_ratio(SDIV)
@@ -319,7 +320,7 @@ contains
       end if
     end if
 
-    if (green_rule == GREEN_CELL) call cell_green_targets(r_e_new)
+    if (green_rule == GREEN_CELL) call cell_green_targets(r_e_new, frozen_enthalpy)
 
   contains
 
@@ -436,8 +437,11 @@ contains
   ! matter terms are prefactor x (e+p) and prefactor x p with the EOS at the cubic of the first integral
   ! (eos_cell_products). Per ray the cell moments, then the angular projection, then the cumulative sums. The sources,
   ! pieces, node sums and weights are kept as the representation of green_evaluation_mod (r_e_new of the sources).
-  subroutine cell_green_targets(r_e_new)
+  ! frozen_enthalpy: the matter integrates the stored enthalpy as an independent unknown (ray_first_integral), and the
+  ! representation of the last solve is kept.
+  subroutine cell_green_targets(r_e_new, frozen_enthalpy)
     real(wp), intent(in) :: r_e_new
+    logical, intent(in) :: frozen_enthalpy
     integer, parameter :: np = EOS_PRODUCT_NODES, routes = 4
     real(wp), allocatable :: reduced(:,:,:), bounded(:,:,:), prefactor(:,:,:)
     real(wp), allocatable :: acc_in(:,:,:), acc_out(:,:,:), m_in(:,:,:), m_out(:,:,:)
@@ -481,7 +485,7 @@ contains
     allocate(roots(MDIV), prefix_all(SDIV,0:LMAX,routes), suffix_all(SDIV,0:LMAX,routes), weight_all(MDIV,0:LMAX,routes))
     prefix_all = 0._wp; suffix_all = 0._wp; weight_all = 0._wp
     do ray = 1, MDIV
-      call ray_first_integral(ray, .true., 1._wp, raw_h, last)
+      call ray_first_integral(ray, .not. frozen_enthalpy, 1._wp, raw_h, last, frozen_enthalpy)
       raw_all(:,ray) = raw_h
       last_ray(ray) = last
     end do
@@ -580,8 +584,8 @@ contains
         end select
       end do
     end do
-    call green_state_save(r_e_new, is_spherical(), n_lo, n_hi, reduced, bounded, prefactor, last_ray, roots, &
-      prefix_all, suffix_all, weight_all)
+    if (.not. frozen_enthalpy) call green_state_save(r_e_new, is_spherical(), n_lo, n_hi, reduced, bounded, &
+      prefactor, last_ray, roots, prefix_all, suffix_all, weight_all)
   end subroutine cell_green_targets
 
   real(wp) function cell_angular_weight(route, n, ray) result(weight)
@@ -679,11 +683,14 @@ contains
     end if
   end subroutine reconstruct
 
+  ! frozen_enthalpy: the stored enthalpy is an independent unknown (cell rule only; cell_green_targets).
   subroutine get_all_targets(r_e_new, root_mphi_re, &
-                            out_target_rho, out_target_gama, out_target_ww, out_target_sphi)
+                            out_target_rho, out_target_gama, out_target_ww, out_target_sphi, frozen_enthalpy)
     real(wp), intent(in) :: r_e_new, root_mphi_re
     real(wp), intent(out) :: out_target_rho(SDIV,MDIV), out_target_gama(SDIV,MDIV)
     real(wp), intent(out) :: out_target_ww(SDIV,MDIV), out_target_sphi(SDIV,MDIV)
+    logical, intent(in), optional :: frozen_enthalpy
+    logical :: frozen
     real(wp) :: t0, t1, dt(4)
     integer, parameter :: NT = 5
     integer, save :: nc = 0
@@ -702,7 +709,9 @@ contains
     call build_source_terms(r_e_new)
     if (timing) then; call cpu_time(t1); dt(2) = t1 - t0; call cpu_time(t0); end if
 
-    call project_integrate(r_e_new, root_mphi_re)
+    frozen = .false.
+    if (present(frozen_enthalpy)) frozen = frozen_enthalpy
+    call project_integrate(r_e_new, root_mphi_re, frozen)
     if (timing) then; call cpu_time(t1); dt(3) = t1 - t0; call cpu_time(t0); end if
 
     call reconstruct()

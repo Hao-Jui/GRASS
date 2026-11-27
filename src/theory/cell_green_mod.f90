@@ -4,7 +4,7 @@ module cell_green_mod
   use para_mod, only: SDIV, MDIV, LMAX, s_gp, s_pwr, s_e, rho, gama, enthalpy, velocity_sq, &
                       h_center, enthalpy_min, log_h, active_theory, THEORY_GR, B_coup, mphi_r, omg, ww, mu, &
                       solver_type, r_e
-  use rotation_law_mod, only: rotation_law_enthalpy, law_specific_momentum
+  use rotation_law_mod, only: rotation_law_enthalpy, law_specific_momentum, law_omega_c
   use toolkit_mod, only: lagrange_monomials, cubic_turning_points, eos_product_rule, prepare_eos_product_rule, &
                          eos_cell_products, EOS_PRODUCT_NODES
   use spectral_hub_mod, only: gauss_legendre_refined, gauss_legendre
@@ -254,22 +254,46 @@ contains
   ! rotation law's term at the nodal angular velocity, F from it on every node, the dry ones included) and the last
   ! node of the fluid run from the centre. law_scale takes omg and ww to the law's units (1 during the iteration, r_e
   ! after it). checked: it must equal the stored enthalpy where that is not clamped (the state of an update of
-  ! update_eos_and_velocity).
-  subroutine ray_first_integral(ray, checked, law_scale, raw_h, last)
+  ! update_eos_and_velocity). frozen_enthalpy: the stored enthalpy is an independent unknown (the frozen-state map);
+  ! it is the profile on the nodes above the floor, and the clamped nodes take the first integral of the fields
+  ! anchored on the last node of the wet run from the centre, with the law's Omega_c the ray's centre value. At an
+  ! update of update_eos_and_velocity both agree with the checked profile to rounding.
+  subroutine ray_first_integral(ray, checked, law_scale, raw_h, last, frozen_enthalpy)
     integer, intent(in) :: ray
     logical, intent(in) :: checked
     real(wp), intent(in) :: law_scale
     real(wp), intent(out) :: raw_h(:)
     integer, intent(out) :: last
-    real(wp) :: F(SDIV)
-    integer :: k
+    logical, intent(in), optional :: frozen_enthalpy
+    real(wp) :: F(SDIV), omega_c
+    integer :: k, anchor
+    logical :: frozen
 
-    raw_h =(h_center-enthalpy_min)+0.5_wp*((gama(1,ray)+rho(1,ray))-(gama(:,ray)+rho(:,ray))) &
-      -0.5_wp*log(max(1.e-30_wp,1._wp-velocity_sq(:,ray)))
+    frozen = .false.
+    if (present(frozen_enthalpy)) frozen = frozen_enthalpy
+    if (frozen) then
+      ! The first integral without its constant; the state, not the solver's h_center and Omega_c, sets both.
+      raw_h = -0.5_wp*(gama(:,ray)+rho(:,ray))-0.5_wp*log(max(1.e-30_wp,1._wp-velocity_sq(:,ray)))
+      omega_c = law_omega_c
+      law_omega_c = law_scale*omg(1,ray)
+    else
+      raw_h =(h_center-enthalpy_min)+0.5_wp*((gama(1,ray)+rho(1,ray))-(gama(:,ray)+rho(:,ray))) &
+        -0.5_wp*log(max(1.e-30_wp,1._wp-velocity_sq(:,ray)))
+    end if
     F = 0._wp
     if (trim(solver_type) == "uryu") F = law_specific_momentum(law_scale*omg(:,ray), law_scale*ww(:,ray), &
       exp(2._wp*rho(:,ray)), s_gp, mu(ray))
     raw_h = rotation_law_enthalpy(raw_h, law_scale*omg(:,ray), F)
+    if (frozen) then
+      law_omega_c = omega_c
+      anchor = 1
+      do k = 1, SDIV
+        if (.not. (enthalpy(k,ray) > enthalpy_min)) exit
+        anchor = k
+      end do
+      raw_h = (enthalpy(anchor,ray)-enthalpy_min)+(raw_h-raw_h(anchor))
+      where (enthalpy(:,ray) > enthalpy_min) raw_h = enthalpy(:,ray)-enthalpy_min
+    end if
     if (checked) then
       if (maxval(abs(max(raw_h,0._wp)-(enthalpy(:,ray)-enthalpy_min)), mask=s_gp <= s_e) > 64._wp*epsilon(1._wp)) &
         error stop 'cell Green rule: first integral disagrees with the enthalpy'
