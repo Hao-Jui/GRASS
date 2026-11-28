@@ -1,4 +1,4 @@
-vm.swapusage: total = 5120.00M  used = 3539.69M  free = 1580.31M  (encrypted)
+vm.swapusage: total = 5120.00M  used = 3531.69M  free = 1588.31M  (encrypted)
 /Library/Logs/DiagnosticReports/JetsamEvent-2026-11-28-015156.ips
 PASS principal stencil by integrating the two hat slopes
 PASS zeroth through fifth moments
@@ -15,22 +15,24 @@ PASS shared conservative coupling is insufficient for reality
 PASS highest two Vandermonde rows
 PASS double-lift singular phase lies inside the two primitive branches
 PASS double-lift sampling degeneracy
-wolfram_run: exit=0 peak tree RSS 228 MiB (cap 2 GiB)
-        6.08 real         3.72 user         0.62 sys
-           256360448  maximum resident set size
+PASS sound-speed derivative jump with matched inertia jet
+PASS analytic log derivative of the tail response
+wolfram_run: exit=0 peak tree RSS 229 MiB (cap 2 GiB)
+        6.08 real         3.67 user         0.59 sys
+           256638976  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-               51788  page reclaims
-                 328  page faults
+               51791  page reclaims
+                 318  page faults
                    0  swaps
                    0  block input operations
                    0  block output operations
                   15  messages sent
-                   9  messages received
+                  11  messages received
                   16  signals received
-                 843  voluntary context switches
-              118362  involuntary context switches
-            33922397  instructions retired
-            18710107  cycles elapsed
+                1038  voluntary context switches
+              120397  involuntary context switches
+            32930343  instructions retired
+            19199740  cycles elapsed
              1884568  peak memory footprint

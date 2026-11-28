@@ -6,6 +6,13 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: Im remedy round 3 (Astra): EOS-moment amplitudes miss the 401 sphere; shared-moment remedy route STOPPED
+
+- `records/qnm/im_remedy_design.md` (dated section), evidence replaced. Im x 1e9, MPA1_SR 401 sphere: native -6.953, moment-derived primitive amplitudes + nodally zero correction +7.430 (|Im| +6.9 %: FAIL against "below native"). The -270 blow-up of the nodal fit is gone.
+- Adjoint attribution [M]: +57.028 metric work, -42.644 residual weak work; predicted shift +14.38312 vs measured +14.38329.
+- Refutes: bounded EOS amplitudes are sufficient for this reconstruction. 801 rows not run (pre-registered stop).
+- Standing after three rounds: dominant source identified (pointwise stress normalisation, `im_dominant_source.md`); the shared-moment remedy helps at 801 (-2.175 -> +0.409) and not at 401, where metric work and weak-return work are both tens of 1e-9 and cancel. Reopen with a scheme that tests the weak return (lapse derivative) and the metric rows by the same moments, or with the join resolved (goal_small_radial_grid: 13 cells). No lane running. Worktree `GRASS.wt/im_remedy` pruned.
+
 ## 2026-11-28: QNM execution-schedule and memory-layout design (Fable; record only, no production change)
 
 - `records/qnm/qnm_schedule_design.md` (130 lines), TSV, evidence tarball + md5. Rows disp-ci / il-ci (rotating CI tests, 201 x 8) / disp-mpa / il-mpa (MPA1_SR chi 0.50, 801 x 8). M4 Max, Accelerate, -O3 -march=native, one thread, single runs alone.
