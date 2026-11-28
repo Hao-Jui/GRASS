@@ -801,23 +801,29 @@ contains
 
   ! Jets (value, d_r, d_theta, d_rr, d_rtheta, d_thetatheta) of the ten helicity coefficients u_k on the grid
   ! from a solution vector in the layout of qnm_unknown_index (dropped centre values are zero). radial_reach is
-  ! passed to field_jets.
-  subroutine helicity_field_jets(grid, powers, solution, jets, first_order_only, radial_reach)
+  ! passed to field_jets. The IL surface stencil retains its two higher jets in surface_jets.
+  subroutine helicity_field_jets(grid, powers, solution, jets, first_order_only, radial_reach, &
+      jet_count, higher_first, higher_last, surface_jets)
     type(qnm_grid), intent(inout) :: grid
     integer, intent(in) :: powers(2,10)
     complex(wp), intent(in) :: solution(:)
     complex(wp), allocatable, intent(out) :: jets(:,:,:,:)
     logical, intent(in), optional :: first_order_only
-    integer, intent(in), optional :: radial_reach
+    integer, intent(in), optional :: radial_reach, jet_count, higher_first(:), higher_last(:)
+    complex(wp), allocatable, intent(out), optional :: surface_jets(:,:,:,:)
     real(wp), allocatable :: Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:), field(:,:), re_jets(:,:,:), im_jets(:,:,:)
+    real(wp), allocatable :: re_higher(:,:,:), im_higher(:,:,:)
     complex(wp), allocatable :: values(:,:)
-    integer :: n_s, n_mu, k, i, j, index
+    integer :: n_s, n_mu, k, i, j, index, count_jets
 
     n_s = grid%n_s; n_mu = grid%n_mu
-    allocate(jets(6,n_s,n_mu,10), Dt(n_mu,n_mu), Dtt(n_mu,n_mu), Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu), &
+    count_jets = 6
+    if (present(jet_count)) count_jets = jet_count
+    if (present(surface_jets)) allocate(surface_jets(2,max(0,maxval(higher_last-higher_first+1)),n_mu,10))
+    allocate(jets(count_jets,n_s,n_mu,10), Dt(n_mu,n_mu), Dtt(n_mu,n_mu), Dt0(n_mu,n_mu), Dtt0(n_mu,n_mu), &
       field(n_s,n_mu), values(n_s,n_mu))
     do k = 1, 10
-      call angular_derivative_matrices(grid, powers(1,k), powers(2,k), Dt0, Dtt0, Dt, Dtt)
+      if (count_jets >= 3) call angular_derivative_matrices(grid, powers(1,k), powers(2,k), Dt0, Dtt0, Dt, Dtt)
       values = 0._wp
       do j = 1, n_mu
         do i = 1, n_s
@@ -826,10 +832,13 @@ contains
         end do
       end do
       field = real(values, wp)
-      call field_jets(field, grid%Dr, grid%Drr, Dt, Dtt, re_jets, first_order_only, radial_reach)
+      call field_jets(field, grid%Dr, grid%Drr, Dt, Dtt, re_jets, first_order_only, radial_reach, &
+        count_jets, higher_first, higher_last, re_higher)
       field = aimag(values)
-      call field_jets(field, grid%Dr, grid%Drr, Dt, Dtt, im_jets, first_order_only, radial_reach)
+      call field_jets(field, grid%Dr, grid%Drr, Dt, Dtt, im_jets, first_order_only, radial_reach, &
+        count_jets, higher_first, higher_last, im_higher)
       jets(:,:,:,k) = cmplx(re_jets, im_jets, wp)
+      if (present(surface_jets)) surface_jets(:,:,:,k) = cmplx(re_higher, im_higher, wp)
     end do
   end subroutine helicity_field_jets
 
@@ -837,15 +846,18 @@ contains
   ! blocks: interior rows from the lambda derivative of the node blocks, the vacuum part of vacuum_terms
   ! (vacuum_node_terms) plus what closure_terms(i, j, order, dnode) adds, times the jets of x
   ! (jets(:,:,:,:,column), helicity_field_jets); centre rows from the slope of the outgoing phase, which is constant
-  ! in lambda; the outer rows do not depend on lambda. Rows are unscaled.
+  ! in lambda; the outer rows do not depend on lambda. Rows are unscaled. closure_width gives the number of jets
+  ! used by the closure at each node (zero in vacuum); jets beyond the global arrays are stored from higher_first.
   subroutine subtract_metric_derivative(grid, powers, vacuum_terms, mass, lambda, jets, order, multiplier, rhs, &
-      closure_terms)
+      closure_terms, closure_width, higher_first, surface_jets)
     type(qnm_grid), intent(in) :: grid
     integer, intent(in) :: powers(2,10), order
     type(block_row), intent(in) :: vacuum_terms(:,0:)
     real(wp), intent(in) :: mass, multiplier
     complex(wp), intent(in) :: lambda, jets(:,:,:,:,:)
     complex(wp), intent(inout) :: rhs(:,:)
+    integer, intent(in), optional :: closure_width(:,:), higher_first(:)
+    complex(wp), intent(in), optional :: surface_jets(:,:,:,:,:)
     interface
       subroutine closure_terms(i, j, order, dnode)
         import :: wp
@@ -856,9 +868,12 @@ contains
     complex(wp), allocatable :: jet_columns(:,:)
     complex(wp) :: dnode(600), transform(6,6)
     real(wp) :: centre_slope
-    integer :: n_s, n_mu, i, j, k, t, node, row
+    integer :: n_s, n_mu, i, j, k, t, node, row, width, closure_jets, index, local_node, global_width
+    logical :: sparse
 
     n_s = grid%n_s; n_mu = grid%n_mu
+    sparse = present(closure_width)
+    global_width = size(jets,1)
     if (order == 1) then
       call outgoing_phase(0._wp, grid%r_e, mass, lambda, transform, log_slope_dlambda=centre_slope)
       do k = 1, 10
@@ -870,19 +885,55 @@ contains
     do j = 1, n_mu
       do i = 2, n_s-1
         node = i+(j-1)*n_s
+        row = qnm_unknown_index(n_mu, powers, 1, i, j)
+        closure_jets = 6
+        if (sparse) closure_jets = closure_width(i,j)
+        width = max(3-order,closure_jets)
+        ! A'' in vacuum multiplies the value of each coefficient by the same scalar.
+        if (width == 1) then
+          do k = 1, 10
+            index = 11*(k-1)+1
+            rhs(row+k-1,:) = rhs(row+k-1,:)-multiplier*(2._wp*vacuum_terms(1,2)%diagonal(index,node))*jets(1,i,j,k,:)
+          end do
+          cycle
+        end if
         if (order == 1) then
-          dnode = vacuum_terms(1,1)%diagonal(:,node)+2._wp*lambda*vacuum_terms(1,2)%diagonal(:,node)
+          dnode(:100) = vacuum_terms(1,1)%diagonal(:100,node)+2._wp*lambda*vacuum_terms(1,2)%diagonal(:100,node)
+          if (sparse) then
+            ! Of the derivative jets only d_r enters the vacuum A', through a diagonal coefficient.
+            dnode(101:) = 0._wp
+            do k = 1, 10
+              index = 100+11*(k-1)+1
+              dnode(index) = vacuum_terms(1,1)%diagonal(index,node)
+            end do
+          else
+            dnode(101:) = vacuum_terms(1,1)%diagonal(101:,node)+2._wp*lambda*vacuum_terms(1,2)%diagonal(101:,node)
+          end if
+        else if (sparse) then
+          dnode = 0._wp
+          do k = 1, 10
+            index = 11*(k-1)+1
+            dnode(index) = 2._wp*vacuum_terms(1,2)%diagonal(index,node)
+          end do
         else
           dnode = 2._wp*vacuum_terms(1,2)%diagonal(:,node)
         end if
-        call closure_terms(i, j, order, dnode)
-        do t = 1, 6
+        if (closure_jets > 0) call closure_terms(i, j, order, dnode)
+        do t = 1, min(width,global_width)
           do k = 1, 10
             jet_columns((t-1)*10+k,:) = jets(t,i,j,k,:)
           end do
         end do
-        row = qnm_unknown_index(n_mu, powers, 1, i, j)
-        rhs(row:row+9,:) = rhs(row:row+9,:)-multiplier*matmul(reshape(dnode, [10,60]), jet_columns)
+        if (width > global_width) then
+          local_node = i-higher_first(j)+1
+          do t = global_width+1, width
+            do k = 1, 10
+              jet_columns((t-1)*10+k,:) = surface_jets(t-global_width,local_node,j,k,:)
+            end do
+          end do
+        end if
+        rhs(row:row+9,:) = rhs(row:row+9,:)-multiplier* &
+          matmul(reshape(dnode(:100*width), [10,10*width]), jet_columns(:10*width,:))
       end do
     end do
   end subroutine subtract_metric_derivative

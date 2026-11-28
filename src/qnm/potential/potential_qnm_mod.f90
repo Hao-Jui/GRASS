@@ -1815,6 +1815,8 @@ contains
     complex(wp), allocatable :: dsolution(:,:), du_jets(:,:,:,:,:), dy(:,:), doutputs(:,:), dsources(:,:)
     complex(wp), allocatable :: d2solution(:,:), d2u_jets(:,:,:,:,:), d2y(:,:), d2outputs(:,:), d2sources(:,:)
     complex(wp), allocatable :: df_grid(:,:,:), d2f_grid(:,:,:), surface_dmatter(:,:,:,:,:,:)
+    complex(wp), allocatable :: surface_u_jets(:,:,:,:,:), surface_du_jets(:,:,:,:,:), surface_field(:,:,:,:)
+    integer, allocatable :: closure_width(:,:), jet_first(:), jet_last(:)
     real(wp), allocatable :: matrix(:,:), row_scale(:)
     complex(wp) :: f(3), chi, maps(3,33)
     complex(wp) :: df(3), dmaps(3,33)
@@ -1905,41 +1907,57 @@ contains
       if (status /= NEUTRAL_OK) return
       if (.not. with_derivative) deallocate(blocks)
       ! Projection: value, d_r, d_theta of the ten u_k interpolated with the stored weights, mapped per node.
-      allocate(u_jets(6,n_s,n_mu,10,nt), y(30,nt))
+      allocate(jet_first(n_mu), jet_last(n_mu))
+      jet_first = 1; jet_last = 0
+      if (with_derivative) then
+        closure_width = merge(3,0,setup%fluid)
+        if (allocated(surface_dmatter)) then
+          jet_first = setup%surface_first; jet_last = setup%surface_last
+          do j = 1, n_mu
+            closure_width(jet_first(j):jet_last(j),j) = 5
+          end do
+        end if
+      end if
+      allocate(u_jets(3,n_s,n_mu,10,nt), y(30,nt))
+      allocate(surface_u_jets(2,max(0,maxval(jet_last-jet_first+1)),n_mu,10,nt))
       do jj = 1, nt
-        call helicity_field_jets(setup%grid, setup%powers, solutions(:,jj), field, first_order_only=.not. with_derivative, &
-          radial_reach=setup%grid%radial_reach)
+        call helicity_field_jets(setup%grid, setup%powers, solutions(:,jj), field, radial_reach=setup%grid%radial_reach, &
+          jet_count=3, higher_first=jet_first, higher_last=jet_last, surface_jets=surface_field)
         u_jets(:,:,:,:,jj) = field
+        surface_u_jets(:,:,:,:,jj) = surface_field
       end do
       if (with_derivative) then
         ! Subtract A' U in unscaled rows.
         call subtract_metric_derivative(setup%grid, setup%powers, setup%vacuum_terms, setup%mass, lambda, u_jets, 1, &
-          1._wp, dsolution, closure_terms)
+          1._wp, dsolution, closure_terms, closure_width, jet_first, surface_u_jets)
         call solve_block_system(blocks, setup%block_first, row_scale, dsolution, residual, status, factorizations, &
           skip_rcond=.true., sample_factor=factor, skip_residual=.true.)
         if (present(metric_factorizations)) metric_factorizations = metric_factorizations+factorizations
         if (status /= NEUTRAL_OK) return
-        allocate(du_jets(6,n_s,n_mu,10,nt), dy(30,nt))
+        if (.not. with_second) jet_last = jet_first-1
+        allocate(du_jets(3,n_s,n_mu,10,nt), dy(30,nt))
+        allocate(surface_du_jets(2,max(0,maxval(jet_last-jet_first+1)),n_mu,10,nt))
         do jj = 1, nt
-          call helicity_field_jets(setup%grid, setup%powers, dsolution(:,jj), field, first_order_only=.not. with_second, &
-            radial_reach=setup%grid%radial_reach)
+          call helicity_field_jets(setup%grid, setup%powers, dsolution(:,jj), field, radial_reach=setup%grid%radial_reach, &
+            jet_count=3, higher_first=jet_first, higher_last=jet_last, surface_jets=surface_field)
           du_jets(:,:,:,:,jj) = field
+          surface_du_jets(:,:,:,:,jj) = surface_field
         end do
       end if
       if (with_second) then
         ! Unscaled second derivative RHS: b'' - 2 A' U' - A'' U.
         call subtract_metric_derivative(setup%grid, setup%powers, setup%vacuum_terms, setup%mass, lambda, du_jets, 1, &
-          2._wp, d2solution, closure_terms)
+          2._wp, d2solution, closure_terms, closure_width, jet_first, surface_du_jets)
         call subtract_metric_derivative(setup%grid, setup%powers, setup%vacuum_terms, setup%mass, lambda, u_jets, 2, &
-          1._wp, d2solution, closure_terms)
+          1._wp, d2solution, closure_terms, closure_width, jet_first, surface_u_jets)
         call solve_block_system(blocks, setup%block_first, row_scale, d2solution, residual, status, factorizations, &
           skip_rcond=.true., sample_factor=factor, skip_residual=.true.)
         if (present(metric_factorizations)) metric_factorizations = metric_factorizations+factorizations
         if (status /= NEUTRAL_OK) return
-        allocate(d2u_jets(6,n_s,n_mu,10,nt), d2y(30,nt))
+        allocate(d2u_jets(3,n_s,n_mu,10,nt), d2y(30,nt))
         do jj = 1, nt
-          call helicity_field_jets(setup%grid, setup%powers, d2solution(:,jj), field, first_order_only=.true., &
-            radial_reach=setup%grid%radial_reach)
+          call helicity_field_jets(setup%grid, setup%powers, d2solution(:,jj), field, &
+            radial_reach=setup%grid%radial_reach, jet_count=3)
           d2u_jets(:,:,:,:,jj) = field
         end do
       end if

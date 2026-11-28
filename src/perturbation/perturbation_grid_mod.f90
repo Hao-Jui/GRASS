@@ -1082,14 +1082,19 @@ contains
 
   ! radial_reach: Dr and Drr vanish beyond |i-ii| > radial_reach (prepare_stationary_grid), so the radial products
   ! run over the band only.
-  subroutine field_jets(f, Dr, Drr, Dt, Dtt, jets, first_order_only, radial_reach)
+  ! With three global jets, higher_jets gathers d_rr and d_rtheta over the supplied interval on each ray.
+  subroutine field_jets(f, Dr, Drr, Dt, Dtt, jets, first_order_only, radial_reach, &
+      jet_count, higher_first, higher_last, higher_jets)
     real(wp), intent(in) :: f(:,:), Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:)
     real(wp), allocatable, intent(out) :: jets(:,:,:)
     logical, intent(in), optional :: first_order_only
-    integer, intent(in), optional :: radial_reach
-    integer :: i, lo, hi
+    integer, intent(in), optional :: radial_reach, jet_count, higher_first(:), higher_last(:)
+    real(wp), allocatable, intent(out), optional :: higher_jets(:,:,:)
+    integer :: i, j, lo, hi, count_jets, local_node
 
-    allocate(jets(6,size(f,1),size(f,2)))
+    count_jets = 6
+    if (present(jet_count)) count_jets = jet_count
+    allocate(jets(count_jets,size(f,1),size(f,2)))
     jets(1,:,:) = f
     if (present(radial_reach)) then
       do i = 1, size(f,1)
@@ -1099,7 +1104,24 @@ contains
     else
       jets(2,:,:) = matmul(Dr, f)
     end if
+    if (count_jets == 2) return
     jets(3,:,:) = matmul(f, transpose(Dt))
+    if (present(higher_jets) .and. present(higher_first) .and. present(higher_last)) then
+      allocate(higher_jets(2,max(0,maxval(higher_last-higher_first+1)),size(f,2)))
+      higher_jets = 0._wp
+      do j = 1, size(f,2)
+        do i = higher_first(j), higher_last(j)
+          lo = 1; hi = size(f,1)
+          if (present(radial_reach)) then
+            lo = max(lo,i-radial_reach); hi = min(hi,i+radial_reach)
+          end if
+          local_node = i-higher_first(j)+1
+          higher_jets(1,local_node,j) = dot_product(Drr(i,lo:hi), f(lo:hi,j))
+          higher_jets(2,local_node,j) = dot_product(Dr(i,lo:hi), jets(3,lo:hi,j))
+        end do
+      end do
+    end if
+    if (count_jets == 3) return
     if (present(first_order_only)) then
       if (first_order_only) then
         jets(4:6,:,:) = 0._wp

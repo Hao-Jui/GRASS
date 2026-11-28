@@ -974,6 +974,7 @@ contains
       projection_dlambda2(:,:), dS(:,:), d2S(:,:)
     complex(wp), allocatable :: nodal_matter(:,:,:,:), surface(:,:,:,:,:,:), nodes(:,:,:,:,:)
     complex(wp), allocatable :: u_jets(:,:,:,:,:), du_jets(:,:,:,:,:), field(:,:,:,:)
+    integer, allocatable :: closure_width(:,:)
     real(wp), allocatable :: matrix(:,:), row_scale(:)
     type(displacement_projection), target :: local_projection
     type(displacement_projection), pointer :: projection_cache
@@ -1102,32 +1103,34 @@ contains
       call move_alloc(rhs, solutions)
       if (with_derivative) then
         ! Differentiate A U = B in unscaled coordinates, then apply the same row-scaled LU to each RHS.
-        allocate(u_jets(6,n_s,n_mu,10,nt))
+        closure_width = merge(2,0,setup%support)
+        allocate(u_jets(2,n_s,n_mu,10,nt))
         do jj = 1, nt
-          call helicity_field_jets(setup%grid, setup%powers, solutions(:,jj), field, radial_reach=setup%grid%radial_reach)
+          call helicity_field_jets(setup%grid, setup%powers, solutions(:,jj), field, &
+            radial_reach=setup%grid%radial_reach, jet_count=2)
           u_jets(:,:,:,:,jj) = field
         end do
         allocate(solutions_dlambda(n,nt))
         call apply_displacement_grid_phase(setup, projection_cache, lambda, solutions_dlambda, derivative_order=1)
         call subtract_metric_derivative(setup%grid, setup%powers, vacuum_terms, setup%mass, lambda, u_jets, 1, 1._wp, &
-          solutions_dlambda, surface_terms)
+          solutions_dlambda, surface_terms, closure_width)
         call solve_block_system(rows, block_first, row_scale, solutions_dlambda, residual, status, &
           n_factorizations, skip_rcond=.true., sample_factor=factor, skip_residual=.true.)
         if (present(factorizations)) factorizations = factorizations+n_factorizations
         if (status /= NEUTRAL_OK) return
         if (with_second) then
-          allocate(du_jets(6,n_s,n_mu,10,nt))
+          allocate(du_jets(2,n_s,n_mu,10,nt))
           do jj = 1, nt
             call helicity_field_jets(setup%grid, setup%powers, solutions_dlambda(:,jj), field, &
-              radial_reach=setup%grid%radial_reach)
+              radial_reach=setup%grid%radial_reach, jet_count=2)
             du_jets(:,:,:,:,jj) = field
           end do
           allocate(solutions_dlambda2(n,nt))
           call apply_displacement_grid_phase(setup, projection_cache, lambda, solutions_dlambda2, derivative_order=2)
           call subtract_metric_derivative(setup%grid, setup%powers, vacuum_terms, setup%mass, lambda, du_jets, 1, 2._wp, &
-            solutions_dlambda2, surface_terms)
+            solutions_dlambda2, surface_terms, closure_width)
           call subtract_metric_derivative(setup%grid, setup%powers, vacuum_terms, setup%mass, lambda, u_jets, 2, 1._wp, &
-            solutions_dlambda2, surface_terms)
+            solutions_dlambda2, surface_terms, closure_width)
           deallocate(du_jets)
           call solve_block_system(rows, block_first, row_scale, solutions_dlambda2, residual, status, &
             n_factorizations, skip_rcond=.true., sample_factor=factor, skip_residual=.true.)
