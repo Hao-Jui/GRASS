@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: Im remedy round 2 (Astra): 401 failure attributed; shared-moment two-lift fit NOT uniform in h
+
+- `records/qnm/im_remedy_design.md` (dated section), evidence replaced, Wolfram rerun by the dispatcher. Im x 1e9, MPA1_SR sphere.
+- Cause [M]: the lapse derivative in the weak return. At 401 the EOS tail join is 2.05 h from the surface (4.10 h at 801), so the two primitive fits (tail power, join cubic) are nearly dependent. Adjoint forecast -262.817 vs measured -262.841; changing only the fit on the frozen metric restores +260.213 (within 1.0 %).
+- Two bounded fits both miss at 401: +14.537 and -77.307 (native -6.953). 801 unchanged: sphere +0.409, chi 0.025 +1.348 (estimate +0.682).
+- [D]: the seven nodal samples can be exactly dependent modulo degree four, so no uniformly bounded exact two-lift fit exists across cut phases. Route (b): shared-moment rows with fitted primitives are NOT landable. Alternative [C], unverified: take the primitive amplitudes from the existing split EOS moments and add a nodally zero correction.
+- Consistent with goal_small_radial_grid (product rows need 13 uniform cells inside the tail join). Worktree `GRASS.wt/im_remedy` pruned. Reopen: owner decision on the moment-derived amplitudes.
+
 ## 2026-11-28: two design lanes dispatched (owner)
 
 - Astra round 2 (`GRASS.wt/im_remedy`, same session): why the shared-moment rows give -269.8e-9 on the 401 sphere; complete the scheme in scratch or show the route is not uniform in h. Brief appended to `brief_im_remedy_astra_20261128.md`.
