@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: Cowling pencil compression LANDED (E4; sol high lane, cherry-pick of 392e26e)
+
+- `potential_qnm_mod.f90` +211/-31: one Cowling dispatch for the standalone split and the full pencil with jets; paired conformal-disk compression at clearance >= `node_clearance`, the existing quadrature below it (shared weak projection `add_potential_weak_projection`), exact three-term split on spheres. No new parameter.
+- Roots: rotating 201 x 8 20/19 (both signs), MPA1_SR chi 0.50 801 x 8 20, spherical 11, all one to one, node counts equal; worst Re/Im gap 3.3 % / 84 % / 1.6 % of allowance max(certificate x |omega|, 1e-12).
+- Evaluator vs quadrature, max relative D / D' / D'': band 3.6e-15 / 5.3e-15 / 1.7e-14 (201 x 8), 1.8e-14 / 1.6e-14 / 6.4e-14 (MPA1); every solver query (4,651 / 5,785) <= 2.2e-14 / 1.9e-14; at the switch <= 1.6e-14 / 1.9e-14 (bars 1e-13 / 1e-11).
+- Wall, run alone, single thread: rotating IL 201 x 8 105.39 -> 85.86 s (-18.5 %); MPA1_SR chi 0.50 801 x 8 IL (12,3) 292.62 -> 169.35 s (-42.1 %); peak 2.57 GiB, zero swapouts.
+- Path share: rotating 99.80 % compressed, MPA1 100 %; CI suite 69.9 % compressed / 0.36 % quadrature / 29.8 % spherical split.
+- Suite 75/75 at the lane commit (`ctest --preset release -j 2`, 320.7 s); dev differs from the lane base only in docs and records, so not rerun. Pins within tolerance (max Im shift 1.4e-11 Hz).
+- Not checked: accuracy and wall beyond the two benchmark rows. Machine gate `/tmp/GRASS-machine-clear` created; E5, Astra and P2/P6 released. Rollback: `git revert HEAD~1`.
+
 ## 2026-11-28: IL formulation for differential rotation DERIVED (sol xhigh; record only, no production change)
 
 - Record `records/qnm/il_differential.md` (167 lines), identities `wolfram/il_differential/` (5 sections PASS, dispatcher run, log tracked). No numerical run was made.
