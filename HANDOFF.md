@@ -6,6 +6,13 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: three lanes dispatched on owner go-ahead ("do as suggested")
+
+- `GRASS.wt/knot_panel` (sol xhigh): cause and fix of the zero-width panel abort, brief `brief_knot_panel_sol_20261128.md`.
+- `GRASS.wt/p5_landing` (sol high): land P5c then P5b, judged on roots; S'' report-only, brief `brief_p5_landing_sol_20261128.md`. P5a not landed.
+- `GRASS.wt/im_remedy` (Astra xhigh): design + scratch validation of the shared-moment remedy, brief `brief_im_remedy_astra_20261128.md`. No production change.
+- Timing jobs run alone by holding the suite lock; no gate file.
+
 ## 2026-11-28: P2 (neutral and Dirac trial work) and P6 (nested neutral shooting) LANDED (dev e966f44, 2bddf43, 0d81255; record 071f4a9)
 
 - Record `records/neutral/p2_p6_landing.md`, evidence tarball + md5. Suite on dev 75/75, 99.6 s (6 workers).
