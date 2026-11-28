@@ -6,6 +6,13 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: E4 follow-up PASSES: rounding-level Cowling compression, IL 20-35 % faster (dev 6bbd269, records only)
+
+- Record `records/qnm/cowling_compression.md` + TSV (sol xhigh); Wolfram `wolfram/cowling_compression/paired_disk.wl` 12/12 PASS (dispatcher run, 8a3c1f5). Method: map the inertial pole interval to the unit disk, expand the Cauchy kernel in a Moebius transform of the squared disk coordinate (one coefficient set for both edges); affine and corotation terms exact; one evaluator for training, polishing and certification. Predicted ranks 59 / 87 for 1e-14 (hull widths 0.594 / 2.089, clearances 0.0154 / 0.0148).
+- Measured at those ranks: band-wide D / D' 3.61e-15 / 2.14e-13 (rotating IL 201 x 8), 1.38e-14 / 2.61e-14 (MPA1_SR chi 0.50 801 x 8 IL); at solver queries 3.05e-15 / 2.13e-13 and 1.73e-14 / 1.62e-14. Bars D 1e-13, D' 1e-11: PASS.
+- End to end: 39 / 20 roots one to one, identical node counts, largest gaps 3.4 % / 40.1 % of their allowances; wall 109.56 -> 87.79 s (-19.9 %), 232.65 -> 150.13 s (-35.5 %), isolated runs.
+- Next: production landing of the compressed pencil (one representation replacing the quadrature in `potential_qnm_mod.f90:~1794-1854`); awaiting owner approval.
+
 ## 2026-11-27: analytic Jacobian of the frozen residual: prototype passes, neutral solves 1.5-2.2x faster, but +1,559 lines (dev 82f4c56, records only)
 
 - Record `records/core/analytic_jacobian.md` (sol xhigh), evidence md5 7882a19f9225a6be9078842c8ca260cb (scratch patch, `body_inventory.tsv`). Worktree pruned. Prepared linearisation per frozen GREEN_CELL state (branch choices and local partials cached via dual arithmetic in shared real/dual bodies), existing linear algorithms reused for tangents, applied per vector; GREEN_NODAL byte-identical, FD tiny-step refusal kept.
