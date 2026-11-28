@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 Stage 4 (Opus) and query-noise design (Fable) dispatched
+
+- Owner: stage 4 funded directly on Opus as an architectural improvement in its own right (fewer memory passes,
+  simpler data flow, less temporary storage, shared operations consolidated); gain measured afterwards, no speed
+  bar. Lane `GRASS.wt/stage4` at 9f85a61, brief `~/.celephais/briefs/brief_stage4_streaming_opus_20261128.md`:
+  streaming row supply as the only route, one fused row pass, per-setup workspace, `plane_product` as the single
+  block product if exact. New names, if any, need owner approval at harvest.
+- Owner: Fable design lane on model-query sensitivity (REOPENS the item closed earlier today, as a principled
+  noise-aware treatment, not the declined heuristics). Lane `GRASS.wt/query_noise` at 9f85a61, brief
+  `~/.celephais/briefs/brief_query_noise_fable_20261128.md`: mechanism of spurious pole-zero pairs, noise floor
+  inferred from existing quantities, fit / filter / polish stops derived from it, no root lost. Records only; no
+  production change before owner review.
+- Both lanes serialise builds and runs through `/tmp/GRASS-suite.lock.d`.
+
 ## 2026-11-28 Stage 3: chunked IL weak projection landed (small gain); storage-order jets rejected
 
 - LANDED fa7f1f5 (+28 lines, `potential_qnm_mod.f90` `evaluate_potential_form`, no new routine; record
