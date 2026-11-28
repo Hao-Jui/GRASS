@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: Astra on the moment-based knot rule: modest exact savings, analytic tangent open (worktree adb3d7f, not on dev)
+
+- Record `records/core/knot_moment_structures.md` in `GRASS.wt/knot_astra` (adb3d7f, on the knot rule 9d11581; land with the rule). Wolfram `wolfram/knot_moments/identities.wl`: 15/15 PASS (dispatcher run via watchdog, 2.0 s, 185 MB; log `run_all.log` beside it).
+- Measured (scratch, single thread, median of 3): (1) reusing exact radial Green evaluations across angles within one perturbation setup: MPA1_SR 801 x 8 804 -> 484 ms, dense N1 401 x 8 615 -> 359 ms (40-42 %), values identical; not specific to the moment form. (2) six condensed cardinal weights + endpoint row reuse: oblate MPA1 targets 15.66 -> 14.31 ms (8.6 %), route-scaled gaps <= 2.9e-16; no gain on the sphere. (3) frozen residual without the cancelling nodal matter path: 8,241 calls per residual omitted, 15.78 -> 15.69 ms (negligible), gaps 2e-16.
+- Derived: endpoint-derivative formula of the moments (only endpoint traces enter, knots fixed in H); the direct normalised form loses accuracy on narrow panels (cancellation, 0.717 absolute error on a one-ULP panel), a stable per-row tangent is derived; the full analytic frozen Jacobian (metric kernels, velocity, hats, tail) remains OPEN. EOS row surrogates jump in value at knots (worst 1.66e-8 relative at MPA1 knot 5185); degree-8 trace anchoring removes the jump but raises interior error 12x: rejected.
+- Rejected: global prefix sums (1.03e14 relative error on thin clips), 7/8-point clip corrections (no timing win), dense receiver batching (no fewer multiplies), EOS transpose (no use case yet).
+- Dispatcher reading: long-term optimisation potential of the moment form is modest in cost (the parts it touches are small shares of QNM wall: setup <= 5 % at 801 x 8, E0); its structural payoff is the analytic tangent, still open.
+
 ## 2026-11-27: E0 phase profile of the larger trial sets: Neon's surrogate-dominance claim refuted (dev 92e0c6e, records only)
 
 - Record `records/qnm/trial_cost_profile.md` + TSV, evidence md5 3b4e1c57877c479038046839f2369f2b (sol high, scratch timers; coverage 98.2-99.9 %; peak 2.39 GiB). Worktree pruned.
