@@ -6,6 +6,35 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 Stage 4 landed: streaming block-row supply, per-setup solver workspace
+
+- LANDED 23f2ea1 (+262 / -249, net +13 lines, 7 files; record `records/qnm/stage4_streaming.md`, evidence md5
+  5ccbf2e3e8e7e3362671b7649a77da61). `solve_block_system` pulls rows 4 block rows at a time from the assembler
+  (`perturbation_grid_mod.f90:811`, internal `pulled` `:941`); one fused pass per row (`moved_to_planes` `:953`:
+  finite check, row scale, planes, column sums). Passes over the row store before the LU 6 -> 1 (from code). The
+  574 MB complex row store and the 61.5 MB `nodes` array (written twice) are never formed. `block_sample_factor`
+  (`:58-63`) owns factor store, row scales, X planes and window rows, one per setup (`displacement_qnm_mod.f90:78`,
+  `potential_qnm_mod.f90:86`). Residual on planes through `plane_product`.
+- Deleted: `block_row_scale`, `finish_assembly`, `solve_matter` and its node cache, `scale_row`, `finite_block`,
+  node-block formation in the displacement and IL solvers. `subtract_block_product` KEPT: only caller
+  `tests/qnm/test_displacement_qnm.f90:344-346, 360` (complex rows); production has one block product.
+- NAMES AWAITING OWNER APPROVAL: internal functions `pulled`, `moved_to_planes`; assembler arguments `vacuum_terms`,
+  `closure_terms`; workspace components `rows`, `window`, `row_scale`, `x`; setup component `factor` (two setups).
+- Roots one to one, node counts equal: disp-ci 35/35 and disp-mpa 41/41 identical in all 17 printed digits; il-ci
+  39/39 (worst 0.056 of allowance), il-mpa 20/20 (0.155). Refusal controls fire (IL rcond 8.5027e-15, near-singular
+  4.44e-16, singular LU). Suite on dev 75/75, 85 s.
+- Walls [M], two runs each, alone, base 9f85a61 -> new (model queries): disp-ci 23.9, 24.2 -> 19.1, 20.1 s (-19 %,
+  757 / 757); disp-mpa 94.0, 94.0 -> 86.3, 93.5 s (3202 / 3202; second run within base, gain NOT
+  reproduced twice); il-ci 51.5, 54.2 -> 51.7, 51.6 s (3435 / 3783; inside spread); il-mpa 104.3, 95.6 -> 94.2, 91.1
+  s (1302 / 938; confounded by query count and a 9 s base spread). Only disp-ci is a clean gain. Peak RSS +0.01 to
+  +0.06 GiB (factor store now lives through the jets and projection phase).
+- BEHAVIOUR CHANGE, untested: a non-finite operator row from the assembler returns NEUTRAL_LINEAR_FAILURE where it
+  returned NEUTRAL_BAD_INPUT; still refused; no test plants one.
+- Not checked: RSS with two setups alive (IL reflection check keeps a second workspace); residual replay at survey
+  scale; BLAS other than Accelerate. Left as is: displacement `surface` array still full-grid per frequency; four
+  centre rows reallocate scratch twice per factorisation.
+- Query-noise Fable lane still running (`GRASS.wt/query_noise`).
+
 ## 2026-11-28 Stage 4 (Opus) and query-noise design (Fable) dispatched
 
 - Owner: stage 4 funded directly on Opus as an architectural improvement in its own right (fewer memory passes,
