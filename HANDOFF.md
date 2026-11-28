@@ -14,7 +14,7 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 - Rejected: global prefix sums (1.03e14 relative error on thin clips), 7/8-point clip corrections (no timing win), dense receiver batching (no fewer multiplies), EOS transpose (no use case yet).
 - Dispatcher reading: long-term optimisation potential of the moment form is modest in cost (the parts it touches are small shares of QNM wall: setup <= 5 % at 801 x 8, E0); its structural payoff is the analytic tangent, still open.
 - Owner approved (2026-11-27): dedicated `src/core/eos_product_quadrature_mod.f90` for the whole EOS product-rule block, the eight helper names, and Astra's savings (1) and (2); concise code, duplicated logic removed. Opus landing lane in `GRASS.wt/knot_cell` (brief `brief_knot_landing_opus_20261127.md`): rebase onto dev (route 5), move (byte-identical), removals (byte-identical), optimisations, K0-K4. Astra's record lands with it.
-- Owner (2026-11-27): once the knot rule has landed, first-principles design of the full analytic Jacobian of the frozen residual for the neutral solvers, building on Astra's endpoint-derivative and per-row tangent derivation (`knot_moment_structures.md`). Model to be confirmed by the owner (Astra needs per-spawn permission).
+- Owner (2026-11-27): once the knot rule has landed, first-principles design of the full analytic Jacobian of the frozen residual for the neutral solvers, building on Astra's endpoint-derivative and per-row tangent derivation (`knot_moment_structures.md`). Owner chose Codex sol (xhigh) to start from Astra's derivation; launch after the knot landing.
 
 ## 2026-11-27: E0 phase profile of the larger trial sets: Neon's surrogate-dominance claim refuted (dev 92e0c6e, records only)
 
