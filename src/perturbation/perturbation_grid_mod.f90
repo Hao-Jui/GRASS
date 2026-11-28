@@ -42,7 +42,7 @@ module perturbation_grid_mod
   end type surface_product_set
 
   ! Packed block row: diagonal stores all columns of blocks low through high in order.
-  ! solve_block_system replaces it by planes, the row-scaled real (rows 1:s) and imaginary (rows s+1:2s) parts of
+  ! solve_block_system moves it to planes, the row-scaled real (rows 1:s) and imaginary (rows s+1:2s) parts of
   ! the same columns and 2s trailing columns; after LU these are the updated lower blocks, the Schur diagonal block,
   ! the normalized upper blocks and, trailing, the LU factors of the real embedding of the Schur block (pivots).
   type block_row
@@ -52,10 +52,14 @@ module perturbation_grid_mod
     integer, allocatable :: pivots(:)
   end type block_row
 
+  ! Workspace of solve_block_system, kept by its owner across frequencies: the factor store (rows: planes and
+  ! pivots), the row scales, the solution planes x(:,:,1:2) (real, imaginary) and the rows of one assembly window.
   integer, parameter :: unfactored = -2
   type block_sample_factor
     private
     integer :: info = unfactored
+    type(block_row), allocatable :: rows(:), window(:)
+    real(wp), allocatable :: row_scale(:), x(:,:,:)
   end type block_sample_factor
 
 contains
@@ -795,18 +799,18 @@ contains
     status = NEUTRAL_OK
   end subroutine solve_band_system
 
-  ! Row-scaled solve of the complex block-banded system rows (partition block_first: first unknown of each
-  ! block, last entry N+1; row_scale per complex row) for all right-hand sides, with the refusals, residual norm
-  ! and meaning of rcond of solve_band_system on the real 2N embedding (1-norm from block column sums, LAPACK's
-  ! estimator dlacn2 on block solves in place of dgbcon; its vector holds the real parts, then the imaginary parts).
-  ! rows is overwritten by its factors (planes).
-  ! A sample_factor is paired with the same rows, partition and row scales across unchecked RHS batches.
+  ! Row-scaled solve of the complex block-banded system with partition block_first (first unknown of each block,
+  ! last entry N+1) for all right-hand sides, with the refusals, residual norm and meaning of rcond of
+  ! solve_band_system on the real 2N embedding (1-norm from block column sums, LAPACK's estimator dlacn2 on block
+  ! solves in place of dgbcon; its vector holds the real parts, then the imaginary parts).
+  ! assemble_original(window_rows, status, window) writes the unscaled rows of blocks window(1):window(2) to
+  ! window_rows(1:), reusing their storage. With it the operator is pulled window by window into the factor store and
+  ! factored, and the residual replays it; without it the factor of sample_factor (the workspace, kept by its owner
+  ! across frequencies) from its last call with assemble_original is applied (no rcond, no residual).
   ! skip_rcond returns -1 for an unestimated condition. LU and solved-RHS checks still apply.
-  subroutine solve_block_system(rows, block_first, row_scale, rhs, metric_residual, status, factorizations, &
+  subroutine solve_block_system(block_first, rhs, metric_residual, status, factorizations, &
       rcond, min_rcond, skip_rcond, sample_factor, skip_residual, assemble_original)
-    type(block_row), intent(inout) :: rows(:)
     integer, intent(in) :: block_first(:)
-    real(wp), intent(in) :: row_scale(:)
     complex(wp), intent(inout) :: rhs(:,:)
     real(wp), intent(out) :: metric_residual
     integer, intent(out) :: status, factorizations
@@ -818,22 +822,20 @@ contains
     interface
       subroutine assemble_original(original, status, window)
         import :: block_row
-        type(block_row), allocatable, intent(out) :: original(:)
+        type(block_row), allocatable, intent(inout) :: original(:)
         integer, intent(out) :: status
         integer, intent(in) :: window(2)
       end subroutine assemble_original
     end interface
     optional :: assemble_original
-    complex(wp), parameter :: one = (1._wp, 0._wp)
-    integer, parameter :: window_size = 16
-    type(block_row), allocatable :: original(:)
+    integer, parameter :: window_size = 4
     type(block_sample_factor), target :: local_factor
     type(block_sample_factor), pointer :: factor
-    complex(wp), allocatable :: original_rhs(:,:)
-    real(wp), allocatable :: work(:), estimate_vector(:), column_sums(:), xr(:,:), xi(:,:)
+    type(block_row) :: replayed
+    real(wp), allocatable :: work(:), estimate_vector(:), column_sums(:), residual(:,:,:)
     integer, allocatable :: signs(:)
     real(wp) :: rhs_norm, anorm, inverse_norm
-    integer :: n, nb, b, col_first, col_last, kase, isave(3), window(2), k, assembly_status, size_b, col
+    integer :: n, nt, nb, b, k, kase, isave(3), window(2), size_b, col_first, width
     logical :: estimate_condition, compute_residual
 
     factorizations = 0
@@ -848,58 +850,50 @@ contains
         if (present(rcond)) rcond = -1._wp
       end if
     end if
-    n = size(rhs,1); nb = size(rows)
+    n = size(rhs,1); nt = size(rhs,2); nb = size(block_first)-1
     status = NEUTRAL_LINEAR_FAILURE
-    if (compute_residual .and. .not. present(assemble_original)) return
+    if ((compute_residual .or. estimate_condition) .and. .not. present(assemble_original)) return
     factor => local_factor
-    if (present(sample_factor)) then
-      factor => sample_factor
-      if (factor%info /= unfactored .and. estimate_condition) return
-    end if
-    if (nb < 1 .or. size(block_first) /= nb+1 .or. size(row_scale) /= n) return
-    if (block_first(1) /= 1 .or. block_first(nb+1) /= n+1) return
+    if (present(sample_factor)) factor => sample_factor
+    if (nb < 1) return
+    if (block_first(1) /= 1 .or. block_first(nb+1) /= n+1 .or. any(block_first(2:) <= block_first(:nb))) return
     if (.not. all(ieee_is_finite(real(rhs, wp))) .or. .not. all(ieee_is_finite(aimag(rhs)))) return
-    if (.not. all(ieee_is_finite(row_scale)) .or. any(row_scale <= tiny(1._wp))) return
-    if (factor%info == unfactored) then
-      do b = 1, nb
-        if (block_first(b+1) <= block_first(b)) return
-        if (rows(b)%low < 1 .or. rows(b)%low > b .or. rows(b)%high < b .or. rows(b)%high > nb) return
-        if (.not. allocated(rows(b)%diagonal)) return
-        col_first = block_first(rows(b)%low); col_last = block_first(rows(b)%high+1)-1
-        if (any(shape(rows(b)%diagonal) /= [block_first(b+1)-block_first(b), col_last-col_first+1])) return
-        if (.not. finite_block(rows(b)%diagonal)) return
-      end do
-    end if
-    allocate(xr(n,size(rhs,2)), xi(n,size(rhs,2)))
-    do k = 1, size(rhs,2)
-      xr(:,k) = real(rhs(:,k), wp)/row_scale
-      xi(:,k) = aimag(rhs(:,k))/row_scale
-    end do
-    if (factor%info == unfactored) then
+    if (present(assemble_original)) then
+      factor%info = unfactored
+      if (allocated(factor%rows)) then
+        if (size(factor%rows) /= nb .or. size(factor%row_scale) /= n) deallocate(factor%rows, factor%row_scale)
+      end if
+      if (.not. allocated(factor%rows)) allocate(factor%rows(nb), factor%row_scale(n))
       if (estimate_condition) then
         allocate(column_sums(n))
         column_sums = 0._wp
       end if
-      do b = 1, nb
-        size_b = block_first(b+1)-block_first(b)
-        if (allocated(rows(b)%planes)) deallocate(rows(b)%planes)
-        allocate(rows(b)%planes(2*size_b,size(rows(b)%diagonal,2)+2*size_b))
-        do col = 1, size(rows(b)%diagonal,2)
-          rows(b)%planes(:size_b,col) = real(rows(b)%diagonal(:,col), wp)/row_scale(block_first(b):block_first(b+1)-1)
-          rows(b)%planes(size_b+1:,col) = aimag(rows(b)%diagonal(:,col))/row_scale(block_first(b):block_first(b+1)-1)
+      do b = 1, nb, window_size
+        window = [b, min(nb,b+window_size-1)]
+        if (.not. pulled(window)) return
+        do k = window(1), window(2)
+          if (.not. moved_to_planes(k, factor%window(k-b+1), factor%rows(k), .true.)) return
+          if (estimate_condition) then
+            col_first = block_first(factor%rows(k)%low); width = block_first(factor%rows(k)%high+1)-col_first
+            column_sums(col_first:col_first+width-1) = column_sums(col_first:col_first+width-1)+ &
+              sum(abs(factor%rows(k)%planes(:,:width)), dim=1)
+          end if
         end do
-        if (estimate_condition) then
-          col_first = block_first(rows(b)%low); col_last = block_first(rows(b)%high+1)-1
-          column_sums(col_first:col_last) = column_sums(col_first:col_last)+ &
-            sum(abs(rows(b)%planes(:,:size(rows(b)%diagonal,2))), dim=1)
-        end if
-        deallocate(rows(b)%diagonal)
       end do
-      call factor_block_banded(rows, block_first, factor%info)
+      call factor_block_banded(factor%rows, block_first, factor%info)
       if (factor%info < 0) return
       factorizations = 1
     end if
     if (factor%info /= 0) return
+    if (size(factor%rows) /= nb .or. size(factor%row_scale) /= n) return
+    if (allocated(factor%x)) then
+      if (any(shape(factor%x) /= [n, nt, 2])) deallocate(factor%x)
+    end if
+    if (.not. allocated(factor%x)) allocate(factor%x(n,nt,2))
+    do k = 1, nt
+      factor%x(:,k,1) = real(rhs(:,k), wp)/factor%row_scale
+      factor%x(:,k,2) = aimag(rhs(:,k))/factor%row_scale
+    end do
     if (estimate_condition) then
       allocate(work(2*n), estimate_vector(2*n), signs(2*n))
       anorm = maxval(column_sums)
@@ -907,7 +901,7 @@ contains
       do
         call dlacn2(2*n, estimate_vector, work, signs, inverse_norm, kase, isave)
         if (kase == 0) exit
-        call apply_block_inverse(rows, block_first, n, 1, work(:n), work(n+1:), kase == 2)
+        call apply_block_inverse(factor%rows, block_first, n, 1, work(:n), work(n+1:), kase == 2)
       end do
       if (inverse_norm /= 0._wp) rcond = (1._wp/inverse_norm)/anorm
       if (.not. ieee_is_finite(rcond)) return
@@ -918,42 +912,79 @@ contains
       end if
     end if
     if (compute_residual) then
-      original_rhs = cmplx(xr, xi, wp)
-      rhs_norm = norm2([norm2(xr), norm2(xi)])
+      residual = factor%x
+      rhs_norm = norm2(residual)
     end if
-    call apply_block_inverse(rows, block_first, n, size(rhs,2), xr, xi, .false.)
-    if (.not. all(ieee_is_finite(xr)) .or. .not. all(ieee_is_finite(xi))) return
-    rhs = cmplx(xr, xi, wp)
+    call apply_block_inverse(factor%rows, block_first, n, nt, factor%x(:,:,1), factor%x(:,:,2), .false.)
+    if (.not. all(ieee_is_finite(factor%x))) return
+    rhs = cmplx(factor%x(:,:,1), factor%x(:,:,2), wp)
     if (compute_residual) then
       do b = 1, nb, window_size
         window = [b, min(nb,b+window_size-1)]
-        call assemble_original(original, assembly_status, window)
-        if (assembly_status /= NEUTRAL_OK) return
+        if (.not. pulled(window)) return
         do k = window(1), window(2)
-          call scale_row(k, original(k)%diagonal)
+          if (.not. moved_to_planes(k, factor%window(k-b+1), replayed, .false.)) return
+          size_b = block_first(k+1)-block_first(k)
+          col_first = block_first(replayed%low); width = block_first(replayed%high+1)-col_first
+          call plane_product('N', size_b, nt, width, -1._wp, replayed%planes(1,1), replayed%planes(size_b+1,1), &
+            2*size_b, factor%x(col_first,1,1), factor%x(col_first,1,2), n, 1._wp, residual(block_first(k),1,1), &
+            residual(block_first(k),1,2), n)
         end do
-        call subtract_block_product(original, block_first, rhs, original_rhs, one)
       end do
-      metric_residual = norm2([norm2(real(original_rhs, wp)), norm2(aimag(original_rhs))])/max(rhs_norm, tiny(1._wp))
+      metric_residual = norm2(residual)/max(rhs_norm, tiny(1._wp))
     end if
     status = NEUTRAL_OK
 
   contains
 
-    subroutine scale_row(b, entries)
+    ! The rows of window(1):window(2) into the workspace window; status is that of the assembly.
+    logical function pulled(window)
+      integer, intent(in) :: window(2)
+
+      call assemble_original(factor%window, status, window)
+      pulled = status == NEUTRAL_OK
+      if (pulled) pulled = size(factor%window) >= window(2)-window(1)+1
+      if (status == NEUTRAL_OK) status = NEUTRAL_LINEAR_FAILURE
+    end function pulled
+
+    ! Rows of block b (original, unscaled) divided by their row scales into the leading columns of row%planes (real
+    ! parts, then imaginary parts), in one pass per row. With new_scale the row scales are taken first (largest |Re|
+    ! or |Im| of each row); false for a pattern other than the partition's, a non-finite entry or a zero row.
+    logical function moved_to_planes(b, original, row, new_scale) result(moved)
       integer, intent(in) :: b
-      complex(wp), intent(inout) :: entries(:,:)
-      integer :: row
-      do row = block_first(b), block_first(b+1)-1
-        entries(row-block_first(b)+1,:) = entries(row-block_first(b)+1,:)/row_scale(row)
+      type(block_row), intent(in) :: original
+      type(block_row), intent(inout) :: row
+      logical, intent(in) :: new_scale
+      real(wp) :: scale(block_first(b+1)-block_first(b))
+      integer :: size_b, first, width, col
+
+      moved = .false.
+      size_b = block_first(b+1)-block_first(b); first = block_first(b)
+      if (original%low < 1 .or. original%low > b .or. original%high < b .or. original%high > nb) return
+      if (.not. allocated(original%diagonal)) return
+      width = block_first(original%high+1)-block_first(original%low)
+      if (any(shape(original%diagonal) /= [size_b, width])) return
+      if (new_scale) then
+        scale = 0._wp
+        do col = 1, width
+          if (.not. all(ieee_is_finite(real(original%diagonal(:,col), wp))) .or. &
+            .not. all(ieee_is_finite(aimag(original%diagonal(:,col))))) return
+          scale = max(scale, abs(real(original%diagonal(:,col), wp)), abs(aimag(original%diagonal(:,col))))
+        end do
+        if (any(scale <= tiny(1._wp))) return
+        factor%row_scale(first:first+size_b-1) = scale
+      end if
+      row%low = original%low; row%high = original%high
+      if (allocated(row%planes)) then
+        if (any(shape(row%planes) /= [2*size_b, width+2*size_b])) deallocate(row%planes)
+      end if
+      if (.not. allocated(row%planes)) allocate(row%planes(2*size_b,width+2*size_b))
+      do col = 1, width
+        row%planes(:size_b,col) = real(original%diagonal(:,col), wp)/factor%row_scale(first:first+size_b-1)
+        row%planes(size_b+1:,col) = aimag(original%diagonal(:,col))/factor%row_scale(first:first+size_b-1)
       end do
-    end subroutine scale_row
-
-    logical function finite_block(part)
-      complex(wp), intent(in) :: part(:,:)
-
-      finite_block = all(ieee_is_finite(real(part, wp))) .and. all(ieee_is_finite(aimag(part)))
-    end function finite_block
+      moved = .true.
+    end function moved_to_planes
   end subroutine solve_block_system
 
   ! rhs <- rhs - multiplier*A*x for the unfactored operator.
@@ -996,8 +1027,10 @@ contains
       rows(b)%planes(size_b+1:,e+size_b:) = rows(b)%planes(:size_b,d:d+size_b-1)
       rows(b)%planes(size_b+1:,e:e+size_b-1) = rows(b)%planes(size_b+1:,d:d+size_b-1)
       rows(b)%planes(:size_b,e+size_b:) = -rows(b)%planes(size_b+1:,d:d+size_b-1)
-      if (allocated(rows(b)%pivots)) deallocate(rows(b)%pivots)
-      allocate(rows(b)%pivots(2*size_b))
+      if (allocated(rows(b)%pivots)) then
+        if (size(rows(b)%pivots) /= 2*size_b) deallocate(rows(b)%pivots)
+      end if
+      if (.not. allocated(rows(b)%pivots)) allocate(rows(b)%pivots(2*size_b))
       call dgetrf(2*size_b, 2*size_b, rows(b)%planes(1,e), 2*size_b, rows(b)%pivots, info)
       if (info /= 0) then
         info = abs(info)

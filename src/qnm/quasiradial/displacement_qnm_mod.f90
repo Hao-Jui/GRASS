@@ -22,7 +22,7 @@ module displacement_qnm_mod
   use qnm_metric_rows_mod, only: PAIR_FIRST, PAIR_SECOND
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
     helicity_components, outgoing_factor, outgoing_phase, outgoing_phase_argument, qnm_unknown_index, qnm_radial_blocks, &
-    assemble_qnm_field_band, quadratic_block_value, classify_qnm_root, vacuum_node_terms, helicity_field_jets, &
+    assemble_qnm_field_band, classify_qnm_root, vacuum_node_terms, helicity_field_jets, &
     subtract_metric_derivative
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, sampled_qnm_roots, &
     sampled_qnm_report, survey_qnm_band, qnm_survey_settings, qnm_survey_result, survey_result_modes, &
@@ -54,7 +54,7 @@ module displacement_qnm_mod
   ! Surface rows (surface_moment_rows): support nodes per ray (support), kernel and product points (ray, cell,
   ! position, weights w(endpoint, kind), background jets, local maps, trial jets); at the points the unphased
   ! density stress per unit response h n/cs2 and the matter block per unit e+p; with coefficient_form the nodal
-  ! matter (value jet) the rows replace.
+  ! matter (value jet) the rows replace. factor: the block solver's workspace, reused by every frequency.
   type displacement_qnm_setup
     integer :: status = NEUTRAL_BAD_INPUT
     type(qnm_grid) :: grid
@@ -75,6 +75,7 @@ module displacement_qnm_mod
     real(wp) :: coefficient_gap = huge(1._wp)
     integer, allocatable :: block_first(:)
     type(block_row), allocatable :: vacuum_terms(:,:)
+    type(block_sample_factor) :: factor
   end type displacement_qnm_setup
 
   type displacement_qnm_operator
@@ -972,15 +973,13 @@ contains
     complex(wp), allocatable :: vector(:), rhs(:,:), projection_matrix(:,:)
     complex(wp), allocatable :: solutions_dlambda(:,:), solutions_dlambda2(:,:), projection_dlambda(:,:), &
       projection_dlambda2(:,:), dS(:,:), d2S(:,:)
-    complex(wp), allocatable :: nodal_matter(:,:,:,:), surface(:,:,:,:,:,:), nodes(:,:,:,:,:)
+    complex(wp), allocatable :: nodal_matter(:,:,:,:), surface(:,:,:,:,:,:)
     complex(wp), allocatable :: u_jets(:,:,:,:,:), du_jets(:,:,:,:,:), field(:,:,:,:)
     integer, allocatable :: closure_width(:,:)
     real(wp), allocatable :: matrix(:,:), row_scale(:)
     type(displacement_projection), target :: local_projection
     type(displacement_projection), pointer :: projection_cache
     type(block_row), pointer :: vacuum_terms(:,:)
-    type(block_row), allocatable :: rows(:), vacuum(:)
-    type(block_sample_factor) :: factor
     integer, allocatable, target :: local_first(:)
     integer, pointer :: block_first(:)
     complex(wp) :: lambda, phase_lambda, frame(6,4,4,10), h(4,4)
@@ -1079,22 +1078,17 @@ contains
         else
           vacuum_terms => setup%vacuum_terms
         end if
-        ! Node blocks: vacuum rows at lambda, the matter block and the surface rows on their support.
-        call quadratic_block_value(vacuum_terms, lambda, vacuum)
-        nodes = reshape(vacuum(1)%diagonal, [10, 10, 6, n_s, n_mu])
-        deallocate(vacuum)
-        nodes(:,:,1,:,:) = nodes(:,:,1,:,:)+setup%kernel_matter
-        do j = 1, n_mu
-          associate(lo => setup%surface_first(j), hi => setup%surface_last(j))
-            nodes(:,:,:,lo:hi,j) = nodes(:,:,:,lo:hi,j)+surface(:,:,:,lo:hi,j,0)
-          end associate
-        end do
-        call move_alloc(nodes, matter)
+        ! Node blocks per assembly window: vacuum rows at lambda, the matter block and the surface rows (surface_terms).
+        call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, &
+          status, block_first=block_first, mixed_nodes=mixed_nodes, rhs=rhs, residual=residual, &
+          factors=n_factorizations, rcond=local_rcond, skip_rcond=skip_rcond, factor=setup%factor, &
+          skip_residual=skip_residual, vacuum_terms=vacuum_terms, closure_terms=surface_terms)
+      else
+        call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, &
+          status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, mixed_nodes=mixed_nodes, &
+          rhs=rhs, residual=residual, factors=n_factorizations, rcond=local_rcond, skip_rcond=skip_rcond, &
+          factor=setup%factor, skip_residual=skip_residual)
       end if
-      call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, &
-        status, incoming_phase=incoming_phase, block_first=block_first, blocks=rows, node_blocks_given=coefficient_path, &
-        mixed_nodes=mixed_nodes, rhs=rhs, residual=residual, factors=n_factorizations, rcond=local_rcond, &
-        skip_rcond=skip_rcond, factor=factor, skip_residual=skip_residual, solve_matter=matter)
       if (n_factorizations < 0) return
       if (present(factorizations)) factorizations = n_factorizations
       if (present(rcond)) rcond = local_rcond
@@ -1114,8 +1108,8 @@ contains
         call apply_displacement_grid_phase(setup, projection_cache, lambda, solutions_dlambda, derivative_order=1)
         call subtract_metric_derivative(setup%grid, setup%powers, vacuum_terms, setup%mass, lambda, u_jets, 1, 1._wp, &
           solutions_dlambda, surface_terms, closure_width)
-        call solve_block_system(rows, block_first, row_scale, solutions_dlambda, residual, status, &
-          n_factorizations, skip_rcond=.true., sample_factor=factor, skip_residual=.true.)
+        call solve_block_system(block_first, solutions_dlambda, residual, status, n_factorizations, &
+          skip_rcond=.true., sample_factor=setup%factor, skip_residual=.true.)
         if (present(factorizations)) factorizations = factorizations+n_factorizations
         if (status /= NEUTRAL_OK) return
         if (with_second) then
@@ -1132,14 +1126,13 @@ contains
           call subtract_metric_derivative(setup%grid, setup%powers, vacuum_terms, setup%mass, lambda, u_jets, 2, 1._wp, &
             solutions_dlambda2, surface_terms, closure_width)
           deallocate(du_jets)
-          call solve_block_system(rows, block_first, row_scale, solutions_dlambda2, residual, status, &
-            n_factorizations, skip_rcond=.true., sample_factor=factor, skip_residual=.true.)
+          call solve_block_system(block_first, solutions_dlambda2, residual, status, n_factorizations, &
+            skip_rcond=.true., sample_factor=setup%factor, skip_residual=.true.)
           if (present(factorizations)) factorizations = factorizations+n_factorizations
           if (status /= NEUTRAL_OK) return
         end if
         deallocate(u_jets)
       end if
-      deallocate(rows)
       if (present(euler_interior) .or. present(euler_band) .or. present(local_rows)) then
         allocate(u_values(n_s,n_mu,10,nt))
         u_values = 0._wp
@@ -1270,11 +1263,13 @@ contains
 
   contains
 
-    ! The lambda derivatives of the surface matter at node (i,j), for subtract_metric_derivative.
+    ! The matter block and the surface matter at node (i,j) (order 0, for assemble_qnm_field_band) and the lambda
+    ! derivatives of the surface matter (orders 1, 2, for subtract_metric_derivative).
     subroutine surface_terms(i, j, order, dnode)
       integer, intent(in) :: i, j, order
       complex(wp), intent(inout) :: dnode(600)
 
+      if (order == 0) dnode(1:100) = dnode(1:100)+reshape(setup%kernel_matter(:,:,i,j), [100])
       if (setup%support(i,j)) dnode = dnode+reshape(surface(:,:,:,i,j,order), [600])
     end subroutine surface_terms
 

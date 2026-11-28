@@ -7,7 +7,7 @@ module dirac_qnm_mod
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_LINEAR_FAILURE
   use stationary_metric_mod, only: stationary_point, linearized_ricci
-  use perturbation_grid_mod, only: block_row, angular_derivative_matrices, surface_moment_rows, &
+  use perturbation_grid_mod, only: angular_derivative_matrices, surface_moment_rows, &
     add_surface_matter
   use f_mode_continuation_mod, only: real_generalized_eigenpairs
   use axisymmetric_fluid_rows_mod, only: potential_variation_metric, local_maps
@@ -257,7 +257,6 @@ contains
     complex(wp), allocatable :: node_block(:,:,:,:,:), rhs(:,:), trace_mean(:,:,:,:), mean_source(:)
     real(wp), allocatable :: unused(:,:), row_scale(:), field_jets(:,:)
     integer, allocatable :: block_first(:)
-    type(block_row), allocatable :: blocks(:)
     type(stationary_point) :: point
     complex(wp) :: jets(6,10), stress(4,4), background(4,4), column(MERIDIONAL_FIELDS), mean
     complex(wp) :: source_columns(MERIDIONAL_FIELDS,4)
@@ -353,12 +352,12 @@ contains
         end do
       end do
       call assemble_qnm_field_band(setup%grid, zero, 0, setup%mass, dirac_powers, unused, row_scale, band, status, &
-        block_first=block_first, blocks=blocks, node_blocks_given=.true., &
+        matter_block=node_block, block_first=block_first, node_blocks_given=.true., &
         reduced_outer_rows=.true., unphased=.true., projected_row=TRACE, angular_mean=trace_mean, &
-        rhs=rhs, residual=defect, factors=factors, solve_matter=node_block)
+        rhs=rhs, residual=defect, factors=factors)
     else
       call assemble_qnm_field_band(setup%grid, zero, 0, setup%mass, setup%powers, unused, row_scale, band, status, &
-        block_first=block_first, blocks=blocks, radial_block=node_block(:,:,:,:,1), rhs=rhs, residual=defect, factors=factors)
+        block_first=block_first, radial_block=node_block(:,:,:,:,1), rhs=rhs, residual=defect, factors=factors)
     end if
     if (status /= NEUTRAL_OK) return
     status = NEUTRAL_LINEAR_FAILURE

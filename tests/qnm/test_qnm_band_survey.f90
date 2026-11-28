@@ -488,7 +488,6 @@ contains
     integer, intent(in), optional :: trial_slot
     integer, intent(out), optional :: factorizations
     real(wp), intent(out), optional :: margin, rcond
-    type(block_row), allocatable :: rows(:)
     complex(wp) :: rhs(2,1), target
     real(wp) :: residual, checked_rcond
     integer :: n_factorizations
@@ -505,10 +504,9 @@ contains
     probe_delta = 8._wp*epsilon(1._wp)
     if (singular) probe_delta = 0._wp
     if (probe >= 3) probe_delta = 1._wp
-    call assemble_probe(rows, status, [1,1])
     rhs = 0._wp
-    call solve_block_system(rows, [1,3], [1._wp,1._wp], rhs, residual, status, n_factorizations, checked_rcond, &
-      skip_rcond=skip_rcond, assemble_original=assemble_probe)
+    call solve_block_system([1,3], rhs, residual, status, n_factorizations, checked_rcond, skip_rcond=skip_rcond, &
+      assemble_original=assemble_probe)
     if (present(rcond)) rcond = checked_rcond
     if (present(factorizations)) factorizations = n_factorizations
     if (singular) then
@@ -554,13 +552,13 @@ contains
   end subroutine evaluate_probe
 
   subroutine assemble_probe(window_rows, window_status, window)
-    type(block_row), allocatable, intent(out) :: window_rows(:)
+    type(block_row), allocatable, intent(inout) :: window_rows(:)
     integer, intent(out) :: window_status
     integer, intent(in) :: window(2)
 
     window_status = NEUTRAL_BAD_INPUT
     if (any(window /= 1)) return
-    allocate(window_rows(1))
+    if (.not. allocated(window_rows)) allocate(window_rows(1))
     window_rows(1)%diagonal = reshape([cmplx(1._wp, 0._wp, wp), cmplx(1._wp, 0._wp, wp), &
       cmplx(1._wp, 0._wp, wp), cmplx(1._wp+probe_delta, 0._wp, wp)], [2,2])
     window_status = NEUTRAL_OK

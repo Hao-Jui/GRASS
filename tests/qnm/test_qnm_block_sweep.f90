@@ -44,10 +44,8 @@ program test_qnm_block_sweep
   call assemble_qnm_metric_band(grid, (0._wp, 1._wp)*omega, 2, 0._wp, powers, unused, block_scale, band, status(2), &
     block_first=first, blocks=blocks)
   call assert_true('band and block assembly', all(status == NEUTRAL_OK))
-  call assert_true('no band array on the block route', .not. allocated(unused))
+  call assert_true('no band array or row scale on the block route', .not. (allocated(unused) .or. allocated(block_scale)))
   n = size(matrix, 2)
-  call assert_true('row scale per complex row equals the band row scale', &
-    all(block_scale == row_scale(1::2)) .and. all(block_scale == row_scale(2::2)))
   allocate(expected(n,3))
   do k = 1, 3
     do i = 1, n
@@ -62,10 +60,9 @@ program test_qnm_block_sweep
     end do
     work = matrix; band_solution = rhs
     call solve_band_system(work, row_scale, band, band_solution, residual(1), status(1), factorizations, rcond(1))
-    work_blocks = blocks
     block_rhs = cmplx(rhs(1::2,:), rhs(2::2,:), wp)
-    call solve_block_system(work_blocks, first, block_scale, block_rhs, residual(2), status(2), factorizations, &
-      rcond(2), assemble_original=original_operator_window)
+    call solve_block_system(first, block_rhs, residual(2), status(2), factorizations, rcond(2), &
+      assemble_original=original_operator_window)
     rhs(1::2,:) = real(block_rhs, wp); rhs(2::2,:) = aimag(block_rhs)
     gap = 0._wp
     if (columns > 0) gap = max_or_nan([abs(rhs-band_solution)])/maxval(abs(band_solution))
@@ -144,12 +141,11 @@ program test_qnm_block_sweep
 contains
 
   subroutine original_operator_window(window_rows, window_status, window)
-    type(block_row), allocatable, intent(out) :: window_rows(:)
+    type(block_row), allocatable, intent(inout) :: window_rows(:)
     integer, intent(out) :: window_status
     integer, intent(in) :: window(2)
 
-    allocate(window_rows(size(blocks)))
-    window_rows(window(1):window(2)) = blocks(window(1):window(2))
+    window_rows = blocks(window(1):window(2))
     window_status = NEUTRAL_OK
   end subroutine original_operator_window
 
