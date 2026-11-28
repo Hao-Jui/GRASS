@@ -6,6 +6,11 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: IL formulation for differential rotation: derivation lane dispatched (sol xhigh)
+
+- Owner request: generalise the IL formulation to differentially rotating stars with full metric perturbations; derivation and architecture only, no production change.
+- Lane `GRASS.wt/il_differential` at 945961f, brief `~/.celephais/briefs/brief_il_differential_sol_20261128.md`, log `~/.celephais/logs/il_differential.log`. Deliverable `records/qnm/il_differential.md` + `wolfram/il_differential/` (dispatcher runs Wolfram). Runs no numerical job, so it is outside the machine gate.
+
 ## 2026-11-28: Astra commissioned on the dominant source of the remaining m = 0 F-mode spurious Im (first principles)
 
 - Owner: identify and explain mathematically; first-principles analysis, targeted experiments only to validate predicted mechanisms. Lane `GRASS.wt/im_astra` (gpt-6.2-astra xhigh, base 639defd, brief `brief_im_source_astra_20261128.md`), deliverable `records/qnm/im_dominant_source.md`.
