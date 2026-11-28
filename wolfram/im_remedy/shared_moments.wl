@@ -64,4 +64,23 @@ check["shared conservative coupling is insufficient for reality",
   Total[direction] == 0 &&
   direction . Inverse[metric] . direction == 1/(1 + I epsilon) &&
   Normal[Series[Sqrt[2 - 1/(1 + I epsilon)], {epsilon, 0, 1}]] == 1 + I epsilon/2];
+
+(* The two exact lifts can have dependent samples modulo the fourth degree. *)
+liftNodes = Range[-3, 3];
+sixth = {1, -6, 15, -20, 15, -6, 1}/720;
+fifth = liftNodes sixth;
+check["highest two Vandermonde rows",
+  Prepend[Table[{fifth, sixth} . (liftNodes^k), {k, 1, 6}], {Total[fifth], Total[sixth]}] ==
+    Join[ConstantArray[{0, 0}, 5], {{1, 0}, {0, 1}}]];
+shapePower = 9/4;
+aliasRatio = 5^(1/shapePower);
+aliasCut = (2 - aliasRatio)/(aliasRatio - 1);
+joinOffset = aliasCut - 2051/1000;
+check["double-lift singular phase lies inside the two primitive branches",
+  -1 < aliasCut < 0 && -3 < joinOffset < -2];
+check["double-lift sampling degeneracy",
+  (fifth + 3 sixth) . Table[
+    If[j < 0, (aliasCut - j)^shapePower, 0], {j, liftNodes}] == 0 &&
+  (fifth + 3 sixth) . Table[
+    If[j == -3, 0, (j - joinOffset)^3], {j, liftNodes}] == 0];
 Exit[0];

@@ -140,3 +140,77 @@ The raw logs give resource, constraint and complex pole diagnostics. The suite l
 The sandbox refused the process inventory at run start. Dispatcher execution of the symbolic checks is pending.
 
 [Evidence and replay](im_remedy_evidence.tar.zst) · [MD5](im_remedy_evidence.md5) · [Symbolic dispatcher](../../wolfram/im_remedy/run_all.sh).
+
+## 2026-11-28 · 401 pole attribution on cb4d425
+
+[D] Let \(u_0=A_0^{-1}B_0x\), \(A_1^\dagger z=C_1^\dagger y\) and \(N=y^\dagger S_{0,\omega}x\) at the native complex pole.
+The exact fixed-frequency secant is
+\[
+y^\dagger(S_1-S_0)x=z^\dagger[(B_1-B_0)x-(A_1-A_0)u_0]+y^\dagger[(D_1-D_0)x+(C_1-C_0)u_0].
+\]
+Dividing its negative by \(N\) linearises only the pole shift. The transpose solve uses the shared factorisation with native row units restored.
+For the load split, evaluate the same shared quadrature first with nodal normalization and then with normalization inside the moments.
+
+[M] Registered 401 shifts in \(10^{-9}\) units before solving. Lower geometry \(\sim-213\) from the old \(h^6\) scale,
+with no smooth exponent for bare \(1/s,1/s^2\) near the centre. An ordinary weak mismatch gave \(-11\) by \(h^{q+2}\);
+an overlapping, poorly resolved lift pair could amplify it to negative \(O(100)\), depending on phase.
+Both operators retain pointwise baryon elimination. Completing it was estimated to give \(+O(10)\) if it cancelled the ordinary mismatch.
+Deposition \(-25\) used the \(h^2\) wet-knot scale, normalization \(+117\) the \(h^{q+2}\) tail scale, and metric-linear matter \(-O(1\text{–}10)\) the wet-knot scale.
+These signs used the earlier signed 801 work, with phase dependence in the terms. The forecasts and source anchors are in evidence.
+
+| [M] 401 work | Im shift × 10⁹ | Within six cells of either cut |
+|---|---:|---:|
+| Stress deposition | −28.488 | −0.000 |
+| Normalization | +148.002 | +158.988 |
+| Geometric lower terms | −90.099 | −77.421 |
+| Metric-linear stress | −0.416 | +0.249 |
+| Weak return | −291.816 | |
+| Secant total | −262.817 | |
+| Polished complex-pole increment | −262.841 | |
+
+[M] The native and replayed complex Im are \(-6.953306\) and \(-269.794124\). The adjoint sum predicts the increment within 0.01%.
+The unchanged trial transform and a relative row closure of \(8.96\times10^{-13}\) check the finite secant.
+The centre contributes \(+0.134\) from geometry. This rejects the proposed centre geometry and load sign reversal as dominant mechanisms.
+
+[M] On the frozen native metric, changing only the return reconstruction gives \(+1.006\) from value and \(-292.822\) from slope.
+Of the slope work, \(-292.816\) lies in the two-cut band. Rejecting the double fit when its scaled determinant is below \(1/4\)
+restores \(+260.213\) of slope work in that band, within 1.0% of the magnitude of the polished increment. The associated value shift is \(-2.338\).
+This isolates interpolation of the lapse derivative while retaining the original baryon elimination and lower geometry. The remaining terms cancel to \(O(30)\).
+[Weak return](../../src/qnm/quasiradial/displacement_qnm_mod.f90#L833) · [Existing one-lift interpolation](../../src/tool/toolkit_mod.f90#L359).
+
+[D] On 401 the cut is \(2.0\times10^{-7}h\) from a node and the join is \(2.0506724h\) inward. The hats have complete translated support.
+In seven-node coordinates \(-3,\ldots,3\), let \(p_6=(1,-6,15,-20,15,-6,1)/720\) and \(p_{5,j}=j(p_6)_j\).
+For join \(\tau-2.0506724\in(-3,-2)\), its cubic quotient modulo degree four lies in direction \((-3,1)\).
+For the tail lift, \((p_5+3p_6)\cdot(\tau-j)_+^{q+1}=[-6(\tau+2)^{q+1}+30(\tau+1)^{q+1}]/720\) for \(-1<\tau<0\).
+This vanishes at \(\tau=(2-a)/(a-1)\simeq-0.04289\), \(a=5^{1/(q+1)}\). Both functions remain independent between nodes.
+Consequently no uniformly bounded linear seven-node reconstruction can reproduce both exact lifts over the allowed phases.
+The 401 geometry gives a scaled determinant of \(0.0743\). At the earlier 801 sphere spacing the cuts are \(4.10h\) apart and the lone overlap gives \(0.591\).
+The first omitted tail term \(d_+^{q+2}\) gives a point-slope defect about 128 times larger at 401, including the spacing factor \(2^{q+1}\).
+This is a conditioning effect in the primal reconstruction. Completeness of the row tests alone cannot control it.
+
+[M] Both final scratch variants share the changed reconstruction across the weak return, geometric lower terms and metric-linear stress.
+The first retains the tail lift under the \(1/4\) determinant cutoff. The second keeps the dominant singular direction of the two column-normalized lifts.
+
+| [M] 401 variant | Im × 10⁹ | \(\Delta\mathrm{Re}/s_0\) | \(\Delta\mathrm{Im}/s_0\) |
+|---|---:|---:|---:|
+| Bounded tail lift | +14.537000 | +6.346e−8 | +8.813e−9 |
+| Dominant direction of both lifts | −77.307026 | +5.038e−7 | −2.885e−8 |
+
+[M] Both miss the native sphere bar \(|\mathrm{Im}|<6.953306\times10^{-9}\). The first gains \(+284.331\) over the replay, \(+26.457\) beyond the frozen weak correction.
+The second changes the weak contribution from \(-291.816\) to \(-156.505\), the geometry from \(-90.099\) to \(+5.509\), and normalization from \(+148.002\) to \(+111.234\).
+Its secant is \(-70.354\) against a polished increment of \(-70.354\). This refutes the forecast that retaining the resolved direction recovers a width of order five.
+The two 401 failures ended the pole runs. The earlier 801 widths \(+0.409\) and \(+1.348\) describe the replayed scheme at b89bfb6.
+
+[D] The rank obstruction concerns uniformity across cut phases and unresolved cut separations on the fixed stencil. As \(h\to0\) at fixed
+nonzero physical separation, the lift supports eventually separate. Matching the differentiated baryon constraint can remove a separate error,
+but it supplies no missing nodal information to this exact fit. The two bounded variants give no evidence that this completion alone would meet the width bar.
+
+[C] Keep the translated tests and a bounded polynomial \(I_h\). Obtain the leading primitive \(T\) from the coefficients of the split normalized
+stress and differentiated constraint in the existing EOS product moments, and add \(T-I_hT\) to the cell reconstruction.
+Use the existing \(C^1\) blend. The correction is zero at every metric node, hence its second-derivative moment vanishes exactly.
+Use the metric- and displacement-linear pieces of the same correction on both sides of the Schur reduction, including the weak return.
+This removes the cut-phase divisor and requires no new receiver, unknown, or EOS. Its pole accuracy and spherical intertwining remain unverified.
+The cheapest discriminating check would hold the native 401 trial and metric fixed and evaluate the cut slope and the combined adjoint work.
+
+[M] Reuse search and replay commands are in the archive. The highest observed RSS was 2.31 GiB with zero swapouts.
+The additional double-lift algebra check is in the existing Wolfram dispatcher and is pending dispatcher execution.
