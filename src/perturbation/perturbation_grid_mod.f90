@@ -8,7 +8,7 @@ module perturbation_grid_mod
   use regrid_mod, only: regrid_fields
   use toolkit_mod, only: integrate_profiles, lagrange_monomials
   use eos_product_quadrature_mod, only: surface_power_moments, EOS_PRODUCT_NODES
-  use lapack_interfaces_mod, only: dgbtrf, dgbtrs, dgbmv, dgbcon, zgetrf, zgetrs, zgemm, dlacn2, dgesv
+  use lapack_interfaces_mod, only: dgbtrf, dgbtrs, dgbmv, dgbcon, zgemm, dlacn2, dgesv, dgemm, dgemv, dgetrf, dgetrs
   implicit none
   private
   public :: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, field_jets, &
@@ -42,10 +42,13 @@ module perturbation_grid_mod
   end type surface_product_set
 
   ! Packed block row: diagonal stores all columns of blocks low through high in order.
-  ! After LU these are the updated lower blocks, the factored Schur diagonal, and the normalized upper blocks.
+  ! solve_block_system replaces it by planes, the row-scaled real (rows 1:s) and imaginary (rows s+1:2s) parts of
+  ! the same columns and 2s trailing columns; after LU these are the updated lower blocks, the Schur diagonal block,
+  ! the normalized upper blocks and, trailing, the LU factors of the real embedding of the Schur block (pivots).
   type block_row
     integer :: low = 1, high = 1
     complex(wp), allocatable :: diagonal(:,:)
+    real(wp), allocatable :: planes(:,:)
     integer, allocatable :: pivots(:)
   end type block_row
 
@@ -795,7 +798,8 @@ contains
   ! Row-scaled solve of the complex block-banded system rows (partition block_first: first unknown of each
   ! block, last entry N+1; row_scale per complex row) for all right-hand sides, with the refusals, residual norm
   ! and meaning of rcond of solve_band_system on the real 2N embedding (1-norm from block column sums, LAPACK's
-  ! estimator dlacn2 on block solves in place of dgbcon). rows is overwritten by its factors.
+  ! estimator dlacn2 on block solves in place of dgbcon; its vector holds the real parts, then the imaginary parts).
+  ! rows is overwritten by its factors (planes).
   ! A sample_factor is paired with the same rows, partition and row scales across unchecked RHS batches.
   ! skip_rcond returns -1 for an unestimated condition. LU and solved-RHS checks still apply.
   subroutine solve_block_system(rows, block_first, row_scale, rhs, metric_residual, status, factorizations, &
@@ -825,11 +829,11 @@ contains
     type(block_row), allocatable :: original(:)
     type(block_sample_factor), target :: local_factor
     type(block_sample_factor), pointer :: factor
-    complex(wp), allocatable :: solution(:,:), original_rhs(:,:)
-    real(wp), allocatable :: work(:), estimate_vector(:), column_sums(:)
+    complex(wp), allocatable :: original_rhs(:,:)
+    real(wp), allocatable :: work(:), estimate_vector(:), column_sums(:), xr(:,:), xi(:,:)
     integer, allocatable :: signs(:)
     real(wp) :: rhs_norm, anorm, inverse_norm
-    integer :: n, nb, b, col_first, col_last, row, kase, isave(3), window(2), k, assembly_status
+    integer :: n, nb, b, col_first, col_last, kase, isave(3), window(2), k, assembly_status, size_b, col
     logical :: estimate_condition, compute_residual
 
     factorizations = 0
@@ -866,8 +870,10 @@ contains
         if (.not. finite_block(rows(b)%diagonal)) return
       end do
     end if
-    do row = 1, n
-      rhs(row,:) = rhs(row,:)/row_scale(row)
+    allocate(xr(n,size(rhs,2)), xi(n,size(rhs,2)))
+    do k = 1, size(rhs,2)
+      xr(:,k) = real(rhs(:,k), wp)/row_scale
+      xi(:,k) = aimag(rhs(:,k))/row_scale
     end do
     if (factor%info == unfactored) then
       if (estimate_condition) then
@@ -875,12 +881,19 @@ contains
         column_sums = 0._wp
       end if
       do b = 1, nb
-        call scale_row(b, rows(b)%diagonal)
+        size_b = block_first(b+1)-block_first(b)
+        if (allocated(rows(b)%planes)) deallocate(rows(b)%planes)
+        allocate(rows(b)%planes(2*size_b,size(rows(b)%diagonal,2)+2*size_b))
+        do col = 1, size(rows(b)%diagonal,2)
+          rows(b)%planes(:size_b,col) = real(rows(b)%diagonal(:,col), wp)/row_scale(block_first(b):block_first(b+1)-1)
+          rows(b)%planes(size_b+1:,col) = aimag(rows(b)%diagonal(:,col))/row_scale(block_first(b):block_first(b+1)-1)
+        end do
         if (estimate_condition) then
           col_first = block_first(rows(b)%low); col_last = block_first(rows(b)%high+1)-1
-          column_sums(col_first:col_last) = column_sums(col_first:col_last)+sum(abs(real(rows(b)%diagonal, wp))+ &
-            abs(aimag(rows(b)%diagonal)), dim=1)
+          column_sums(col_first:col_last) = column_sums(col_first:col_last)+ &
+            sum(abs(rows(b)%planes(:,:size(rows(b)%diagonal,2))), dim=1)
         end if
+        deallocate(rows(b)%diagonal)
       end do
       call factor_block_banded(rows, block_first, factor%info)
       if (factor%info < 0) return
@@ -888,15 +901,13 @@ contains
     end if
     if (factor%info /= 0) return
     if (estimate_condition) then
-      allocate(solution(n,1), work(2*n), estimate_vector(2*n), signs(2*n))
+      allocate(work(2*n), estimate_vector(2*n), signs(2*n))
       anorm = maxval(column_sums)
       inverse_norm = 0._wp; kase = 0
       do
         call dlacn2(2*n, estimate_vector, work, signs, inverse_norm, kase, isave)
         if (kase == 0) exit
-        solution(:,1) = cmplx(work(1::2), work(2::2), wp)
-        call apply_block_inverse(rows, block_first, solution, kase == 2)
-        work(1::2) = real(solution(:,1), wp); work(2::2) = aimag(solution(:,1))
+        call apply_block_inverse(rows, block_first, n, 1, work(:n), work(n+1:), kase == 2)
       end do
       if (inverse_norm /= 0._wp) rcond = (1._wp/inverse_norm)/anorm
       if (.not. ieee_is_finite(rcond)) return
@@ -907,11 +918,12 @@ contains
       end if
     end if
     if (compute_residual) then
-      original_rhs = rhs
-      rhs_norm = norm2([norm2(real(original_rhs, wp)), norm2(aimag(original_rhs))])
+      original_rhs = cmplx(xr, xi, wp)
+      rhs_norm = norm2([norm2(xr), norm2(xi)])
     end if
-    call apply_block_inverse(rows, block_first, rhs, .false.)
-    if (.not. all(ieee_is_finite(real(rhs, wp))) .or. .not. all(ieee_is_finite(aimag(rhs)))) return
+    call apply_block_inverse(rows, block_first, n, size(rhs,2), xr, xi, .false.)
+    if (.not. all(ieee_is_finite(xr)) .or. .not. all(ieee_is_finite(xi))) return
+    rhs = cmplx(xr, xi, wp)
     if (compute_residual) then
       do b = 1, nb, window_size
         window = [b, min(nb,b+window_size-1)]
@@ -964,31 +976,37 @@ contains
     end do
   end subroutine subtract_block_product
 
-  ! Block LU (partial pivoting inside the diagonal blocks) of rows in place. info = -1: blocks inconsistent with
-  ! the partition block_first; info > 0: a singular diagonal block.
+  ! Block LU of the plane rows in place: the Schur diagonal block D enters its real embedding [Dr -Di; Di Dr] in the
+  ! trailing columns, factored there with partial pivoting (pivots), and the upper blocks become D^-1 A12 by its
+  ! solves, so that the sweeps take products with the lower and upper blocks and the same solves for D.
+  ! info = -1: blocks inconsistent with the partition block_first; info > 0: a singular diagonal block.
   subroutine factor_block_banded(rows, block_first, info)
     type(block_row), intent(inout) :: rows(:)
     integer, intent(in) :: block_first(:)
     integer, intent(out) :: info
-    complex(wp), parameter :: one = (1._wp, 0._wp)
-    integer :: nb, b, j, size_b, size_other, d, lower, target, upper_width, lower_reach
+    integer :: nb, b, j, size_b, size_other, d, e, lower, target, upper_width, lower_reach
 
     nb = size(rows)
     lower_reach = maxval([(b-rows(b)%low, b=1,nb)])
     do b = 1, nb
       size_b = block_first(b+1)-block_first(b)
       d = block_first(b)-block_first(rows(b)%low)+1
+      e = size(rows(b)%planes,2)-2*size_b+1
+      rows(b)%planes(:size_b,e:e+size_b-1) = rows(b)%planes(:size_b,d:d+size_b-1)
+      rows(b)%planes(size_b+1:,e+size_b:) = rows(b)%planes(:size_b,d:d+size_b-1)
+      rows(b)%planes(size_b+1:,e:e+size_b-1) = rows(b)%planes(size_b+1:,d:d+size_b-1)
+      rows(b)%planes(:size_b,e+size_b:) = -rows(b)%planes(size_b+1:,d:d+size_b-1)
       if (allocated(rows(b)%pivots)) deallocate(rows(b)%pivots)
-      allocate(rows(b)%pivots(size_b))
-      call zgetrf(size_b, size_b, rows(b)%diagonal(:,d:d+size_b-1), size_b, rows(b)%pivots, info)
+      allocate(rows(b)%pivots(2*size_b))
+      call dgetrf(2*size_b, 2*size_b, rows(b)%planes(1,e), 2*size_b, rows(b)%pivots, info)
       if (info /= 0) then
         info = abs(info)
         return
       end if
       upper_width = block_first(rows(b)%high+1)-block_first(b+1)
       if (upper_width == 0) cycle
-      call zgetrs('N', size_b, upper_width, rows(b)%diagonal(:,d:d+size_b-1), size_b, rows(b)%pivots, &
-        rows(b)%diagonal(:,d+size_b:d+size_b+upper_width-1), size_b, info)
+      call dgetrs('N', 2*size_b, upper_width, rows(b)%planes(1,e), 2*size_b, rows(b)%pivots, &
+        rows(b)%planes(1,d+size_b), 2*size_b, info)
       if (info /= 0) return
       do j = b+1, min(nb,b+lower_reach)
         if (rows(j)%low > b) cycle
@@ -999,83 +1017,104 @@ contains
         size_other = block_first(j+1)-block_first(j)
         lower = block_first(b)-block_first(rows(j)%low)+1
         target = lower+size_b
-        call zgemm('N', 'N', size_other, upper_width, size_b, -one, rows(j)%diagonal(:,lower:target-1), size_other, &
-          rows(b)%diagonal(:,d+size_b:d+size_b+upper_width-1), size_b, one, &
-          rows(j)%diagonal(:,target:target+upper_width-1), size_other)
+        call plane_product('N', size_other, upper_width, size_b, -1._wp, rows(j)%planes(1,lower), &
+          rows(j)%planes(size_other+1,lower), 2*size_other, rows(b)%planes(1,d+size_b), &
+          rows(b)%planes(size_b+1,d+size_b), 2*size_b, 1._wp, rows(j)%planes(1,target), &
+          rows(j)%planes(size_other+1,target), 2*size_other)
       end do
     end do
     info = 0
   end subroutine factor_block_banded
 
-  ! x <- A^-1 x, or A^-H x with adjoint (the transpose of the real embedding).
-  subroutine apply_block_inverse(rows, block_first, x, adjoint)
-    type(block_row), intent(in) :: rows(:)
-    integer, intent(in) :: block_first(:)
-    complex(wp), intent(inout) :: x(:,:)
-    logical, intent(in) :: adjoint
-    complex(wp), parameter :: one = (1._wp, 0._wp)
-    complex(wp), allocatable :: part(:,:), neighbour(:,:)
-    integer :: nb, b, j, size_b, size_other, nt, info, d, c, reach
+  ! (cr + i ci) <- beta (cr + i ci) + alpha op(ar + i ai) (br + i bi) on real planes: four real products, matrix-vector
+  ! for one column. op(a) is m by k; with trans 'C' it is the conjugate transpose of a, stored k by m.
+  subroutine plane_product(trans, m, n, k, alpha, ar, ai, lda, br, bi, ldb, beta, cr, ci, ldc)
+    character(len=1), intent(in) :: trans
+    integer, intent(in) :: m, n, k, lda, ldb, ldc
+    real(wp), intent(in) :: alpha, beta, ar(lda,*), ai(lda,*), br(ldb,*), bi(ldb,*)
+    real(wp), intent(inout) :: cr(ldc,*), ci(ldc,*)
+    real(wp) :: conjugate
+    integer :: rows_a, cols_a
+    character(len=1) :: op
 
-    nb = size(rows); nt = size(x,2)
+    conjugate = 1._wp; op = 'N'; rows_a = m; cols_a = k
+    if (trans == 'C') then
+      conjugate = -1._wp; op = 'T'; rows_a = k; cols_a = m
+    end if
+    if (n == 1) then
+      call dgemv(op, rows_a, cols_a, alpha, ar, lda, br, 1, beta, cr, 1)
+      call dgemv(op, rows_a, cols_a, -conjugate*alpha, ai, lda, bi, 1, 1._wp, cr, 1)
+      call dgemv(op, rows_a, cols_a, alpha, ar, lda, bi, 1, beta, ci, 1)
+      call dgemv(op, rows_a, cols_a, conjugate*alpha, ai, lda, br, 1, 1._wp, ci, 1)
+    else
+      call dgemm(op, 'N', m, n, k, alpha, ar, lda, br, ldb, beta, cr, ldc)
+      call dgemm(op, 'N', m, n, k, -conjugate*alpha, ai, lda, bi, ldb, 1._wp, cr, ldc)
+      call dgemm(op, 'N', m, n, k, alpha, ar, lda, bi, ldb, beta, ci, ldc)
+      call dgemm(op, 'N', m, n, k, conjugate*alpha, ai, lda, br, ldb, 1._wp, ci, ldc)
+    end if
+  end subroutine plane_product
+
+  ! x <- A^-1 x, or A^-H x with adjoint (the transpose of the real embedding), on the plane factors of
+  ! factor_block_banded; xr and xi hold the real and imaginary parts of x. Per block, the forward sweep takes one
+  ! product with all lower blocks of the row (contiguous columns, as are the rows of x they meet) and the embedding
+  ! solve for D, the backward sweep one product with all upper blocks.
+  subroutine apply_block_inverse(rows, block_first, n, nt, xr, xi, adjoint)
+    type(block_row), intent(in) :: rows(:)
+    integer, intent(in) :: block_first(:), n, nt
+    real(wp), intent(inout) :: xr(n,nt), xi(n,nt)
+    logical, intent(in) :: adjoint
+    real(wp), allocatable :: part(:,:)
+    integer :: nb, b, j, size_b, size_other, d, c, reach, first, low, upper_width, widest, info
+
+    nb = size(rows)
     if (nt == 0) return
+    widest = maxval(block_first(2:)-block_first(:nb))
+    allocate(part(2*widest,nt))
     if (.not. adjoint) then
       do b = 1, nb
-        size_b = block_first(b+1)-block_first(b)
-        part = x(block_first(b):block_first(b+1)-1,:)
-        do j = rows(b)%low, b-1
-          size_other = block_first(j+1)-block_first(j)
-          c = block_first(j)-block_first(rows(b)%low)+1
-          neighbour = x(block_first(j):block_first(j+1)-1,:)
-          call zgemm('N', 'N', size_b, nt, size_other, -one, rows(b)%diagonal(:,c:c+size_other-1), size_b, &
-            neighbour, size_other, one, part, size_b)
-        end do
-        d = block_first(b)-block_first(rows(b)%low)+1
-        call zgetrs('N', size_b, nt, rows(b)%diagonal(:,d:d+size_b-1), size_b, rows(b)%pivots, part, size_b, info)
-        x(block_first(b):block_first(b+1)-1,:) = part
+        size_b = block_first(b+1)-block_first(b); first = block_first(b); low = block_first(rows(b)%low)
+        d = first-low+1
+        if (d > 1) call plane_product('N', size_b, nt, d-1, -1._wp, rows(b)%planes(1,1), rows(b)%planes(size_b+1,1), &
+          2*size_b, xr(low,1), xi(low,1), n, 1._wp, xr(first,1), xi(first,1), n)
+        part(:size_b,:) = xr(first:first+size_b-1,:); part(size_b+1:2*size_b,:) = xi(first:first+size_b-1,:)
+        call dgetrs('N', 2*size_b, nt, rows(b)%planes(1,size(rows(b)%planes,2)-2*size_b+1), 2*size_b, rows(b)%pivots, &
+          part, 2*widest, info)
+        xr(first:first+size_b-1,:) = part(:size_b,:); xi(first:first+size_b-1,:) = part(size_b+1:2*size_b,:)
       end do
       do b = nb-1, 1, -1
-        size_b = block_first(b+1)-block_first(b)
-        part = x(block_first(b):block_first(b+1)-1,:)
-        do j = b+1, rows(b)%high
-          size_other = block_first(j+1)-block_first(j)
-          c = block_first(j)-block_first(rows(b)%low)+1
-          neighbour = x(block_first(j):block_first(j+1)-1,:)
-          call zgemm('N', 'N', size_b, nt, size_other, -one, rows(b)%diagonal(:,c:c+size_other-1), size_b, &
-            neighbour, size_other, one, part, size_b)
-        end do
-        x(block_first(b):block_first(b+1)-1,:) = part
+        size_b = block_first(b+1)-block_first(b); first = block_first(b)
+        d = first-block_first(rows(b)%low)+1
+        upper_width = block_first(rows(b)%high+1)-block_first(b+1)
+        if (upper_width > 0) call plane_product('N', size_b, nt, upper_width, -1._wp, rows(b)%planes(1,d+size_b), &
+          rows(b)%planes(size_b+1,d+size_b), 2*size_b, xr(first+size_b,1), xi(first+size_b,1), n, 1._wp, xr(first,1), &
+          xi(first,1), n)
       end do
     else
       reach = maxval([(rows(b)%high-b, b=1,nb)])
       do b = 2, nb
-        size_b = block_first(b+1)-block_first(b)
-        part = x(block_first(b):block_first(b+1)-1,:)
+        size_b = block_first(b+1)-block_first(b); first = block_first(b)
         do j = max(1,b-reach), b-1
           if (rows(j)%high < b) cycle
           size_other = block_first(j+1)-block_first(j)
-          c = block_first(b)-block_first(rows(j)%low)+1
-          neighbour = x(block_first(j):block_first(j+1)-1,:)
-          call zgemm('C', 'N', size_b, nt, size_other, -one, rows(j)%diagonal(:,c:c+size_b-1), size_other, &
-            neighbour, size_other, one, part, size_b)
+          c = first-block_first(rows(j)%low)+1
+          call plane_product('C', size_b, nt, size_other, -1._wp, rows(j)%planes(1,c), rows(j)%planes(size_other+1,c), &
+            2*size_other, xr(block_first(j),1), xi(block_first(j),1), n, 1._wp, xr(first,1), xi(first,1), n)
         end do
-        x(block_first(b):block_first(b+1)-1,:) = part
       end do
       reach = maxval([(b-rows(b)%low, b=1,nb)])
       do b = nb, 1, -1
-        size_b = block_first(b+1)-block_first(b)
-        part = x(block_first(b):block_first(b+1)-1,:)
+        size_b = block_first(b+1)-block_first(b); first = block_first(b)
         do j = b+1, min(nb,b+reach)
           if (rows(j)%low > b) cycle
           size_other = block_first(j+1)-block_first(j)
-          c = block_first(b)-block_first(rows(j)%low)+1
-          neighbour = x(block_first(j):block_first(j+1)-1,:)
-          call zgemm('C', 'N', size_b, nt, size_other, -one, rows(j)%diagonal(:,c:c+size_b-1), size_other, &
-            neighbour, size_other, one, part, size_b)
+          c = first-block_first(rows(j)%low)+1
+          call plane_product('C', size_b, nt, size_other, -1._wp, rows(j)%planes(1,c), rows(j)%planes(size_other+1,c), &
+            2*size_other, xr(block_first(j),1), xi(block_first(j),1), n, 1._wp, xr(first,1), xi(first,1), n)
         end do
-        d = block_first(b)-block_first(rows(b)%low)+1
-        call zgetrs('C', size_b, nt, rows(b)%diagonal(:,d:d+size_b-1), size_b, rows(b)%pivots, part, size_b, info)
-        x(block_first(b):block_first(b+1)-1,:) = part
+        part(:size_b,:) = xr(first:first+size_b-1,:); part(size_b+1:2*size_b,:) = xi(first:first+size_b-1,:)
+        call dgetrs('T', 2*size_b, nt, rows(b)%planes(1,size(rows(b)%planes,2)-2*size_b+1), 2*size_b, rows(b)%pivots, &
+          part, 2*widest, info)
+        xr(first:first+size_b-1,:) = part(:size_b,:); xi(first:first+size_b-1,:) = part(size_b+1:2*size_b,:)
       end do
     end if
   end subroutine apply_block_inverse
