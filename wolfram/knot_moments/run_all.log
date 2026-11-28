@@ -1,0 +1,36 @@
+vm.swapusage: total = 5120.00M  used = 3707.69M  free = 1412.31M  (encrypted)
+/Library/Logs/DiagnosticReports/JetsamEvent-2026-11-27-015216.ips
+PASS hat lift
+PASS hat partition
+PASS seven point correction
+PASS eight point correction
+PASS translation
+PASS composition
+PASS geometry degree
+PASS value anchors
+PASS projector norm at endpoint
+PASS normalised Leibniz
+PASS geometry variation
+PASS local row tangent
+PASS stationary root exponents
+PASS nodal source matter cancellation
+PASS reaction transpose
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.04 real         0.94 user         0.13 sys
+           184975360  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23483  page reclaims
+                 504  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  16  messages sent
+                   8  messages received
+                   9  signals received
+                 572  voluntary context switches
+                4459  involuntary context switches
+            17598234  instructions retired
+             7533502  cycles elapsed
+             1491328  peak memory footprint
