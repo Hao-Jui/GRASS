@@ -6,6 +6,11 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: two design lanes dispatched (owner)
+
+- Astra round 2 (`GRASS.wt/im_remedy`, same session): why the shared-moment rows give -269.8e-9 on the 401 sphere; complete the scheme in scratch or show the route is not uniform in h. Brief appended to `brief_im_remedy_astra_20261128.md`.
+- Fable (`GRASS.wt/qnm_schedule`): co-designed execution schedule and memory layout for the whole QNM workflow (dependency graph, data lifetimes, derived flop and memory-traffic reductions, profiling validation, staged plan). Design only. Brief `brief_qnm_schedule_fable_20261128.md`; deliverable `records/qnm/qnm_schedule_design.md`.
+
 ## 2026-11-28: knot-rule zero-width panel FIXED (c8e9de0); P5c sparse frequency jets LANDED (732fa69); P5b NOT landed; Im remedy prototype recorded (b5b8653)
 
 - Suite on dev after the three picks: 75/75, 100.8 s.
