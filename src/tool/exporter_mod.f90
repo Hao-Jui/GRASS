@@ -57,7 +57,7 @@ contains
     integer :: unit, ios, s, m, n_s, n_mu, k, status
     integer :: sig_digits, exp_digits, field_width
     real(wp) :: rho_0_val
-    real(wp), allocatable :: s_x(:), mu_x(:), w_x(:), s_point(:), mu_point(:), fields(:,:), matter(:,:)
+    real(wp), allocatable :: s_x(:), mu_x(:), w_x(:), s_point(:), mu_point(:), fields(:,:), matter(:,:), scalar(:,:)
     character(len=256) :: header_fmt, data_fmt
 
     n_s = SDIV; n_mu = MDIV
@@ -86,9 +86,9 @@ contains
 
     if (green_rule == GREEN_CELL) then
       ! The table's last node is SMAX up to rounding; it is evaluated at the solver's. omg: the law's angular velocity
-      ! at the point (Omega_e under uniform rotation, as the nodes hold); sphi: the rule is GR only.
+      ! at the point (Omega_e under uniform rotation, as the nodes hold); sphi: the scalar's Green representation.
       allocate(s_x(n_s), mu_x(n_mu), w_x(n_mu), s_point(n_s*n_mu), mu_point(n_s*n_mu), fields(n_s*n_mu,4), &
-        matter(n_s*n_mu,6))
+        matter(n_s*n_mu,6), scalar(n_s*n_mu,2))
       call grid_nodes(n_s, n_mu, s_x, mu_x, w_x)
       k = 0
       do s = 1, n_s
@@ -97,7 +97,7 @@ contains
           s_point(k) = min(s_x(s), s_gp(SDIV)); mu_point(k) = mu_x(m)
         end do
       end do
-      call green_evaluate_matter(s_point, mu_point, fields, matter, status)
+      call green_evaluate_matter(s_point, mu_point, fields, matter, status, scalar=scalar)
       if (status /= 0) error stop 'initial_data_for_sacra_aei: Green evaluation refused'
       k = 0
       do s = 1, n_s
@@ -105,7 +105,7 @@ contains
           k = k+1
           write(unit, fmt=data_fmt) s_x(s), mu_x(m), fields(k,3), fields(k,2), fields(k,1), &
             fields(k,4) * (C/sqrt(KAPPA)), matter(k,2)/KSCALE, matter(k,3)/(C*C*KSCALE), &
-            matter(k,1), matter(k,4), matter(k,5), matter(k,6) * (C/sqrt(KAPPA)), 0.0_wp
+            matter(k,1), matter(k,4), matter(k,5), matter(k,6) * (C/sqrt(KAPPA)), scalar(k,1) * sqrt(B_coup)
         end do
       end do
       close(unit)

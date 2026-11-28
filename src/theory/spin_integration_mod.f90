@@ -9,7 +9,7 @@ module spin_integration_mod
                       Omega_c, Omega_e, sphi_m, &
                       B_coup, mphi_r, mass, mass_0, ang_mom, &
                       A_diff, lambda1, lambda2, solver_type, output, timing, eos_file, &
-                      h_center, active_theory, THEORY_GR, green_rule, GREEN_CELL, log_h
+                      h_center, active_theory, THEORY_GR, green_rule, GREEN_CELL, log_h, has_scalar
   use cheb_mod, only: cheb_fit_stats, cheb_std_base, cheb_get_deriv_point
   use eos_mod, only: n0_at_e
   use exporter_mod, only: initial_data_for_sacra_aei
@@ -28,6 +28,12 @@ contains
 
   pure logical function is_massive_scalar()
     is_massive_scalar = mphi_r > (mphi_tran / l_uni)**2 * KAPPA / 1.e10_wp
+  end function
+
+  ! The scalar solved as U = e^(gama/2) sphi with the Yukawa source: above the native mass switch, and at every mass
+  ! on the cell rule.
+  pure logical function transformed_scalar()
+    transformed_scalar = is_massive_scalar() .or. (green_rule == GREEN_CELL .and. has_scalar)
   end function
 
   pure logical function is_spherical()
@@ -59,7 +65,7 @@ contains
       call cpu_time(t0)
     end if
 
-    if (is_massive_scalar()) then
+    if (is_massive_scalar() .and. green_rule /= GREEN_CELL) then
       mr_cache(:) = root_mphi_re * s_gp(:) / (1.0_wp - s_gp(:))
       do s = 1, SDIV
         call bessel_even_tables(mr_cache(s), LMAX, besseli_cache(:,s), besselk_cache(:,s))
@@ -80,7 +86,7 @@ contains
     if (timing) then; call cpu_time(t1); dt_dm = t1 - t0; call cpu_time(t0); end if
 
     ! Only the massive-scalar source reads second derivatives.
-    if (is_massive_scalar()) then
+    if (transformed_scalar()) then
       call deriv_s_sub(dg_s_cache, d2g_ss_cache)
       do m = 1, MDIV
         d2g_ss_cache(:,m) = s1_geom * d2g_ss_cache(:,m) + (1.0_wp - 2.0_wp * s_gp) * dg_s_cache(:,m)
@@ -88,7 +94,7 @@ contains
     end if
     if (timing) then; call cpu_time(t1); dt_d2s = t1 - t0; call cpu_time(t0); end if
 
-    if (is_massive_scalar()) then
+    if (transformed_scalar()) then
       call deriv_m_sub(dg_m_cache, d2g_mm_cache)
       do m = 1, MDIV
         d2g_mm_cache(:,m) = m1_geom(m) * d2g_mm_cache(:,m) - 2.0_wp * mu(m) * dg_m_cache(:,m)
@@ -206,7 +212,7 @@ contains
           + ww_col * omega_bracket )
       endif
 
-      if (is_massive_scalar()) then
+      if (transformed_scalar()) then
         sphi_src = -2.0_wp * pi * B_coup * matter_trace + mphi_r
         ! psi = sphi e^(gama/2): r^2 (lap gama / 2 + |grad gama|^2 / 4); gss, gmm hold
         ! d_s(s1 g_s), d_mu(m1 g_mu) (wolfram/verify_massive_scalar_source.wls).
@@ -251,7 +257,9 @@ contains
       end do
     end if
 
-    if (is_massive_scalar()) then
+    if (green_rule == GREEN_CELL .and. has_scalar) then
+      ! The scalar is route 5 of cell_green_targets.
+    else if (is_massive_scalar()) then
       do c1 = 1, LMAX+1, ncols
         c2 = min(LMAX+1, c1 + ncols - 1)
         call dgemm('N', 'N', SDIV, c2-c1+1, MDIV, 1.0_wp, S_metric_sphi, SDIV, &
@@ -320,7 +328,7 @@ contains
       end if
     end if
 
-    if (green_rule == GREEN_CELL) call cell_green_targets(r_e_new, frozen_enthalpy)
+    if (green_rule == GREEN_CELL) call cell_green_targets(r_e_new, root_mphi_re, frozen_enthalpy)
 
   contains
 
@@ -438,11 +446,12 @@ contains
   ! (eos_cell_products). Per ray the cell moments, then the angular projection, then the cumulative sums. The sources,
   ! pieces, node sums and weights are kept as the representation of green_evaluation_mod (r_e_new of the sources).
   ! frozen_enthalpy: the matter integrates the stored enthalpy as an independent unknown (ray_first_integral), and the
-  ! representation of the last solve is kept.
-  subroutine cell_green_targets(r_e_new, frozen_enthalpy)
-    real(wp), intent(in) :: r_e_new
+  ! representation of the last solve is kept. With a scalar field, route 5 is U = e^(gama/2) sphi on the even
+  ! multipoles with the Yukawa kernel at root_mphi_re = m r_e (records/core/scalar_cell_rule.md).
+  subroutine cell_green_targets(r_e_new, root_mphi_re, frozen_enthalpy)
+    real(wp), intent(in) :: r_e_new, root_mphi_re
     logical, intent(in) :: frozen_enthalpy
-    integer, parameter :: np = EOS_PRODUCT_NODES, routes = 4
+    integer, parameter :: np = EOS_PRODUCT_NODES, routes = CELL_ROUTES
     real(wp), allocatable :: reduced(:,:,:), bounded(:,:,:), prefactor(:,:,:)
     real(wp), allocatable :: acc_in(:,:,:), acc_out(:,:,:), m_in(:,:,:), m_out(:,:,:)
     real(wp), allocatable :: raw_all(:,:), projected(:)
@@ -456,8 +465,6 @@ contains
     integer :: n_lo(routes), n_hi(routes), ray, cell, last, i, route, n, p, q, form, k, status
     integer :: p_tab(0:LMAX,routes), q_tab(0:LMAX,routes)
 
-    if (active_theory /= THEORY_GR .or. B_coup /= 0._wp .or. mphi_r /= 0._wp) &
-      error stop 'cell Green rule: GR without scalar field only'
     cell_green_calls = cell_green_calls+1
     call prepare_cell_rule()
     if (any(cell_matter_table /= [real(size(log_h),wp), log_h(1), log_h(size(log_h))])) then
@@ -466,8 +473,8 @@ contains
       if (status /= 0) error stop 'cell Green rule: EOS without a usable tail'
       cell_matter_table = [real(size(log_h),wp), log_h(1), log_h(size(log_h))]
     end if
-    n_lo = [0, 1, 1, 1]
-    n_hi = [LMAX, LMAX, LMAX, LMAX]
+    n_lo = [0, 1, 1, 1, 0]
+    n_hi = [LMAX, LMAX, LMAX, LMAX, merge(LMAX, -1, has_scalar)]
     if (is_spherical()) n_hi(3:4) = 0
     do route = 1, routes
       do n = n_lo(route), n_hi(route)
@@ -494,6 +501,7 @@ contains
     ! moments of the projected sources, once; the band between is done per ray.
     band_lo = minval(last_ray)
     band_hi = maxval(last_ray)
+    if (has_scalar) call prepare_cell_rule(root_mphi_re, [band_lo, band_hi])
     acc_in = 0._wp
     acc_out = 0._wp
     do route = 1, routes
@@ -505,8 +513,13 @@ contains
         end do
         do cell = 1, band_lo
           i = cell_first(cell)
-          acc_in(cell,n,route) = dot_product(cell_inner(:,cell,p,1), projected(i:i+3))
-          acc_out(cell,n,route) = dot_product(cell_outer(:,cell,q,1), projected(i:i+3))
+          if (route == CELL_ROUTES) then
+            acc_in(cell,n,route) = dot_product(scalar_inner(:,cell,n,1), projected(i:i+3))
+            acc_out(cell,n,route) = dot_product(scalar_outer(:,cell,n,1), projected(i:i+3))
+          else
+            acc_in(cell,n,route) = dot_product(cell_inner(:,cell,p,1), projected(i:i+3))
+            acc_out(cell,n,route) = dot_product(cell_outer(:,cell,q,1), projected(i:i+3))
+          end if
         end do
         projected = 0._wp
         do m = 1, MDIV
@@ -514,8 +527,13 @@ contains
         end do
         do cell = band_hi+1, SDIV-1
           i = cell_first(cell)
-          acc_in(cell,n,route) = dot_product(cell_inner(:,cell,p,2), projected(i:i+3))
-          acc_out(cell,n,route) = dot_product(cell_outer(:,cell,q,2), projected(i:i+3))
+          if (route == CELL_ROUTES) then
+            acc_in(cell,n,route) = dot_product(scalar_inner(:,cell,n,2), projected(i:i+3))
+            acc_out(cell,n,route) = dot_product(scalar_outer(:,cell,n,2), projected(i:i+3))
+          else
+            acc_in(cell,n,route) = dot_product(cell_inner(:,cell,p,2), projected(i:i+3))
+            acc_out(cell,n,route) = dot_product(cell_outer(:,cell,q,2), projected(i:i+3))
+          end if
         end do
       end do
     end do
@@ -532,7 +550,15 @@ contains
         do route = 1, routes
           do n = n_lo(route), n_hi(route)
             p = p_tab(n,route); q = q_tab(n,route)
-            if (form == 1) then
+            if (route == CELL_ROUTES) then
+              if (form == 1) then
+                m_in(n,route,cell) = dot_product(scalar_inner(:,cell,n,1), reduced(i:i+3,ray,route))
+                m_out(n,route,cell) = dot_product(scalar_outer(:,cell,n,1), reduced(i:i+3,ray,route))
+              else
+                m_in(n,route,cell) = dot_product(scalar_inner(:,cell,n,2), bounded(i:i+3,ray,route))
+                m_out(n,route,cell) = dot_product(scalar_outer(:,cell,n,2), bounded(i:i+3,ray,route))
+              end if
+            else if (form == 1) then
               m_in(n,route,cell) = dot_product(cell_inner(:,cell,p,1), reduced(i:i+3,ray,route))
               m_out(n,route,cell) = dot_product(cell_outer(:,cell,q,1), reduced(i:i+3,ray,route))
             else
@@ -553,7 +579,7 @@ contains
           smooth = matmul(cell_cardinal(:,:,cell), prefactor(i:i+3,ray,:))
         end if
         call matter_piece_moments(cell, out_width(k), out_x(:,:,k), out_w(:,:,:,k), smooth, n_lo, n_hi, &
-          m_in(:,:,cell), m_out(:,:,cell))
+          m_in(:,:,cell), m_out(:,:,cell), scalar_mass=root_mphi_re)
       end do
 
       do route = 1, routes
@@ -569,8 +595,13 @@ contains
     do route = 1, routes
       do n = n_lo(route), n_hi(route)
         call cell_route_powers(route, n, p, q)
-        call cell_green_column(p, q, acc_in(:,n,route), acc_out(:,n,route), column, prefix_all(:,n,route), &
-          suffix_all(:,n,route))
+        if (route == CELL_ROUTES) then
+          call cell_green_column(p, q, acc_in(:,n,route), acc_out(:,n,route), column, prefix_all(:,n,route), &
+            suffix_all(:,n,route), scalar_transfer(:,n,1), scalar_transfer(:,n,2))
+        else
+          call cell_green_column(p, q, acc_in(:,n,route), acc_out(:,n,route), column, prefix_all(:,n,route), &
+            suffix_all(:,n,route))
+        end if
         select case (route)
         case (1)
           D2_metric_rho(:,n+1) = column
@@ -578,20 +609,22 @@ contains
           D2_metric_gama(:,n+1) = column
         case (3)
           D2_metric_omega(:,n+1) = column
-        case default
+        case (4)
           column(SDIV) = 0._wp
           D2_metric_psi(:,n) = column
+        case default
+          D2_metric_sphi(:,n+1) = column
         end select
       end do
     end do
     if (.not. frozen_enthalpy) call green_state_save(r_e_new, is_spherical(), n_lo, n_hi, reduced, bounded, &
-      prefactor, last_ray, roots, prefix_all, suffix_all, weight_all)
+      prefactor, last_ray, roots, prefix_all, suffix_all, weight_all, root_mphi_re)
   end subroutine cell_green_targets
 
   real(wp) function cell_angular_weight(route, n, ray) result(weight)
     integer, intent(in) :: route, n, ray
     select case (route)
-    case (1)
+    case (1, 5)
       weight = weighted_even_basis(ray,n+1)
     case (2)
       weight = weighted_gama_basis(ray,n)
@@ -602,10 +635,11 @@ contains
     end select
   end function cell_angular_weight
 
-  ! Sources of the four routes (1 rho, 2 gama, 3 omega, 4 psi) on every ray, from build_source_terms: the matter
-  ! prefactors of e+p and p over r**2 (prefactor(:,:,2 route-1) and (:,:,2 route)), the rest T = S - r**2 (A (e+p) + B p)
-  ! as is (bounded) and T/r**2 (reduced), whose centre value is its limit T''(0)/2, taken with the radial derivative
-  ! of precompute applied twice.
+  ! Sources of the routes (1 rho, 2 gama, 3 omega, 4 psi, 5 the scalar) on every ray, from build_source_terms: the
+  ! matter prefactors of e+p and p over r**2 (prefactor(:,:,2 route-1) and (:,:,2 route)), the rest
+  ! T = S - r**2 (A (e+p) + B p) as is (bounded) and T/r**2 (reduced), whose centre value is its limit T''(0)/2, taken
+  ! with the radial derivative of precompute applied twice. The scalar's matter is -2 pi B A**4 (e - 3p) U e**(2 alpha),
+  ! e - 3p = (e+p) - 4p.
   subroutine cell_sources(reduced, bounded, prefactor)
     real(wp), intent(out) :: reduced(:,:,:), bounded(:,:,:), prefactor(:,:,:)
     real(wp) :: first(SDIV,MDIV), second(SDIV,MDIV), base(SDIV), vel_fac(SDIV), matter_sum(SDIV)
@@ -630,13 +664,19 @@ contains
         bounded(:,m,3) = S_metric_omega(:,m)
         bounded(:,m,4) = S_metric_psi(:,m)
       end if
+      if (has_scalar) then
+        prefactor(:,m,9) = -0.25_wp*B_coup*base*e_gsm_cache(:,m)*sphi(:,m)
+        prefactor(:,m,10) = B_coup*base*e_gsm_cache(:,m)*sphi(:,m)
+        bounded(:,m,5) = S_metric_sphi(:,m)
+      end if
       matter_sum = energy(:,m)+pressure(:,m)
-      do route = 1, 4
+      do route = 1, merge(5, 4, has_scalar)
         bounded(:,m,route) = bounded(:,m,route) &
           -s2_geom*(prefactor(:,m,2*route-1)*matter_sum+prefactor(:,m,2*route)*pressure(:,m))
       end do
     end do
-    do route = 1, 4
+    reduced(:,:,5) = 0._wp
+    do route = 1, merge(5, 4, has_scalar)
       call deriv_s_sub(bounded(:,:,route), first)
       call deriv_s_sub(first, second)
       reduced(1,:,route) = 0.5_wp*second(1,:)
@@ -650,7 +690,7 @@ contains
     call dgemm('N','T', SDIV, MDIV, LMAX+1, 1.0_wp, D2_metric_rho, SDIV, P_2n, MDIV, &
                0.0_wp, target_rho, SDIV)
 
-    if (is_massive_scalar()) then
+    if (transformed_scalar()) then
       call dgemm('N','T', SDIV, MDIV, LMAX+1, -1.0_wp, D2_metric_sphi, SDIV, &
                  recon_even_massive_basis, MDIV, 0.0_wp, target_sphi, SDIV)
     else
@@ -663,7 +703,7 @@ contains
                  recon_gama_basis(:,1:1), MDIV, 0.0_wp, target_gama, SDIV)
       target_rho = -target_rho / e_gsm_cache
       target_gama = target_gama / e_gsm_cache
-      if (is_massive_scalar()) then
+      if (transformed_scalar()) then
         target_sphi = target_sphi / e_gsm_cache
       end if
       target_ww = 0.0_wp
@@ -678,7 +718,7 @@ contains
     target_rho = -target_rho / e_gsm_cache
     target_gama = target_gama / e_gsm_cache
     target_ww = target_ww / (e_gsm_cache * e_rsm_cache)
-    if (is_massive_scalar()) then
+    if (transformed_scalar()) then
       target_sphi = target_sphi / e_gsm_cache
     end if
   end subroutine reconstruct

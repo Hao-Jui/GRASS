@@ -639,24 +639,34 @@ contains
     end do
   end function odd_double_factorial
 
-  pure real(wp) function spherical_i_series(n, x)
+  ! H_n(x) = (2n+1)!! i_n(x)/x**n = sum_k (x**2/2)**k/(k! (2n+3)(2n+5)...(2n+2k+1)): positive, 1 at x = 0; the
+  ! terms rise up to k ~ x/2, so the cap covers x up to the cutoffs of spherical_i_transfer.
+  pure real(wp) function spherical_i_power_series(n, x) result(sum_series)
     integer, intent(in) :: n
     real(wp), intent(in) :: x
     integer :: k
-    real(wp) :: term_factor, sum_series, x2, base
+    real(wp) :: term_factor, x2
+
+    x2 = x*x
+    sum_series = 1.0_wp
+    term_factor = 1.0_wp
+    do k = 1, 1024
+      term_factor = term_factor * x2 / (2.0_wp*real(k, wp)*(2.0_wp*real(n+k, wp)+1.0_wp))
+      sum_series = sum_series + term_factor
+      if (abs(term_factor) < max(1.e-18_wp, abs(sum_series)*1.e-16_wp)) exit
+    end do
+  end function spherical_i_power_series
+
+  pure real(wp) function spherical_i_series(n, x)
+    integer, intent(in) :: n
+    real(wp), intent(in) :: x
+    real(wp) :: sum_series, base
 
     if (n < 0) then
       spherical_i_series = 0.0_wp; return
     end if
 
-    x2 = x*x
-    sum_series = 1.0_wp
-    term_factor = 1.0_wp
-    do k = 1, 64
-      term_factor = term_factor * x2 / (2.0_wp*real(k, wp)*(2.0_wp*real(n+k, wp)+1.0_wp))
-      sum_series = sum_series + term_factor
-      if (abs(term_factor) < max(1.e-18_wp, abs(sum_series)*1.e-16_wp)) exit
-    end do
+    sum_series = spherical_i_power_series(n, x)
 
     if (n == 0) then
       base = 1.0_wp
@@ -831,6 +841,149 @@ contains
       if (mod(ell + 1, 2) == 0) kvec((ell + 1) / 2) = curr
     end do
   end subroutine bessel_even_tables
+
+  ! The coefficients of k_l(x) = exp(-x) C_l(1/x)/x, C_l(w) = sum_j c_j w**j, c_j = (l+j)!/(2**j j! (l-j)!).
+  pure subroutine spherical_k_coefficients(l, c)
+    integer, intent(in) :: l
+    real(wp), intent(out) :: c(0:l)
+    integer :: j
+
+    c(0) = 1.0_wp
+    do j = 0, l-1
+      c(j+1) = c(j)*real((l+j+1)*(l-j), wp)/real(2*(j+1), wp)
+    end do
+  end subroutine spherical_k_coefficients
+
+  ! The Yukawa kernel's decaying factor for the orders l = 2n, n = 0..n_max, between radii u <= v, with x = lambda u,
+  ! ratio = u/v and delta = lambda (v-u) (the caller forms it from local offsets): transfer(n) = k_l(lambda v)/k_l(x)
+  ! = exp(-delta) sum_j omega_j ratio**(j+1), with weights omega_j of c_j x**(-j) normalised to one (c_j x**(l-j) below
+  ! x = 1), and slope(n) = -x k_l'(x)/k_l(x) = x + sum_j (j+1) omega_j. Both bounded at every x >= 0; at x = 0 they are
+  ! ratio**(l+1) and l+1 (records/core/scalar_kernel_moments.md).
+  pure subroutine spherical_k_transfer(n_max, x, ratio, delta, transfer, slope)
+    integer, intent(in) :: n_max
+    real(wp), intent(in) :: x, ratio, delta
+    real(wp), intent(out), optional :: transfer(0:), slope(0:)
+    real(wp) :: c(0:2*n_max), weights(0:2*n_max), power, total, decay, ratio_power, sum_transfer, sum_slope
+    integer :: n, l, j
+
+    decay = exp(-delta)
+    do n = 0, n_max
+      l = 2*n
+      call spherical_k_coefficients(l, c(0:l))
+      power = 1.0_wp
+      if (x < 1.0_wp) then
+        do j = l, 0, -1
+          weights(j) = c(j)*power
+          power = power*x
+        end do
+      else
+        do j = 0, l
+          weights(j) = c(j)*power
+          power = power/x
+        end do
+      end if
+      total = sum(weights(0:l))
+      weights(0:l) = weights(0:l)/total
+      sum_transfer = 0.0_wp
+      sum_slope = 0.0_wp
+      ratio_power = ratio
+      do j = 0, l
+        sum_transfer = sum_transfer+weights(j)*ratio_power
+        sum_slope = sum_slope+real(j+1, wp)*weights(j)
+        ratio_power = ratio_power*ratio
+      end do
+      if (present(transfer)) transfer(n) = decay*sum_transfer
+      if (present(slope)) slope(n) = x+sum_slope
+    end do
+  end subroutine spherical_k_transfer
+
+  ! The growing factor for l = 2n, n = 0..n_max, between radii u <= v with x_u = lambda u, x_v = lambda v, ratio = u/v
+  ! and delta = lambda (v-u): transfer(n) = i_l(x_u)/i_l(x_v) and slope(n) = x_v i_l'(x_v)/i_l(x_v) = l + x_v
+  ! i_(l+1)(x_v)/i_l(x_v). Up to x_v = 1 ratio**l H_l(x_u)/H_l(x_v) (spherical_i_power_series); from x_u = 1 on
+  ! (1 + delta/x_u) exp(-delta) f_l(x_u)/f_l(x_v) with f_l = x exp(-x) i_l, so that the exponential growth is carried
+  ! by delta alone (H_l(x) ~ exp(x) would turn the rounding of x into relative errors x eps); an interval across x = 1
+  ! is split there. f_l is x**(l+1) exp(-x) H_l/(2l+1)!! below X_l = max(2, l(l+1)), above it the finite sum
+  ! (C_l(-1/x) - (-1)**l exp(-2x) C_l(1/x))/2, whose corrections to its leading one stay below exp(1/2) - 1. Both
+  ! bounded at every x >= 0; at x_v = 0 they are ratio**l and l (records/core/scalar_kernel_moments.md).
+  pure subroutine spherical_i_transfer(n_max, x_u, x_v, ratio, delta, transfer, slope)
+    integer, intent(in) :: n_max
+    real(wp), intent(in) :: x_u, x_v, ratio, delta
+    real(wp), intent(out), optional :: transfer(0:), slope(0:)
+    real(wp) :: power, series_v, scaled_v
+    integer :: n, l, j
+
+    do n = 0, n_max
+      l = 2*n
+      ! H_l(x_v) and f_l(x_v), each formed once for the transfer and the slope.
+      series_v = 0.0_wp
+      if (x_v < real(max(2, (l+1)*(l+2)), wp)) series_v = spherical_i_power_series(l, x_v)
+      scaled_v = 0.0_wp
+      if (x_v > 1.0_wp) scaled_v = growing_scaled(l, x_v, series_v)
+      if (present(transfer)) then
+        if (x_v <= 1.0_wp) then
+          power = 1.0_wp
+          do j = 1, l
+            power = power*ratio
+          end do
+          transfer(n) = power*spherical_i_power_series(l, x_u)/series_v
+        else if (x_u >= 1.0_wp) then
+          transfer(n) = (1.0_wp+delta/x_u)*exp(-delta)*growing_scaled(l, x_u)/scaled_v
+        else
+          power = 1.0_wp
+          do j = 1, l
+            power = power*x_u
+          end do
+          transfer(n) = power*spherical_i_power_series(l, x_u)/spherical_i_power_series(l, 1.0_wp) &
+            *x_v*exp(-(delta-(1.0_wp-x_u)))*growing_scaled(l, 1.0_wp)/scaled_v
+        end if
+      end if
+      if (present(slope)) then
+        if (x_v < real(max(2, (l+1)*(l+2)), wp)) then
+          slope(n) = real(l, wp)+x_v*x_v*spherical_i_power_series(l+1, x_v)/(real(2*l+3, wp)*series_v)
+        else
+          slope(n) = real(l, wp)+x_v*growing_scaled(l+1, x_v)/scaled_v
+        end if
+      end if
+    end do
+
+  contains
+
+    ! f_l(x) = x exp(-x) i_l(x), x >= 1: below max(2, l(l+1)) from H_l (series, when given) with exp(-x) evaluated on
+    ! its own (no combined exponent whose rounding is eps x), above it from the finite sum.
+    pure real(wp) function growing_scaled(order, x, series) result(f)
+      integer, intent(in) :: order
+      real(wp), intent(in) :: x
+      real(wp), intent(in), optional :: series
+      real(wp) :: c(0:order), plus, minus, power, alternate
+      integer :: k
+
+      if (x < real(max(2, order*(order+1)), wp)) then
+        power = x
+        do k = 1, order
+          power = power*x
+        end do
+        if (present(series)) then
+          f = power*exp(-x)*series/odd_double_factorial(2*order+1)
+        else
+          f = power*exp(-x)*spherical_i_power_series(order, x)/odd_double_factorial(2*order+1)
+        end if
+        return
+      end if
+      call spherical_k_coefficients(order, c)
+      plus = 0.0_wp
+      minus = 0.0_wp
+      power = 1.0_wp
+      alternate = 1.0_wp
+      do k = 0, order
+        plus = plus+c(k)*power
+        minus = minus+alternate*c(k)*power
+        power = power/x
+        alternate = -alternate
+      end do
+      alternate = merge(1.0_wp, -1.0_wp, mod(order, 2) == 0)
+      f = 0.5_wp*(minus-alternate*exp(-2.0_wp*x)*plus)
+    end function growing_scaled
+  end subroutine spherical_i_transfer
 
   ! ---------------------------------------------------------------------------
   ! EOS products on radial cells

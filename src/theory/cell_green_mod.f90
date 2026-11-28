@@ -2,11 +2,11 @@ module cell_green_mod
   use precision_mod, only: wp
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use para_mod, only: SDIV, MDIV, LMAX, s_gp, s_pwr, s_e, rho, gama, enthalpy, velocity_sq, &
-                      h_center, enthalpy_min, log_h, active_theory, THEORY_GR, B_coup, mphi_r, omg, ww, mu, &
+                      h_center, enthalpy_min, log_h, B_coup, omg, ww, mu, sphi, &
                       solver_type, r_e
   use rotation_law_mod, only: rotation_law_enthalpy, law_specific_momentum, law_omega_c
   use toolkit_mod, only: lagrange_monomials, cubic_turning_points, eos_product_rule, prepare_eos_product_rule, &
-                         eos_cell_products, EOS_PRODUCT_NODES
+                         eos_cell_products, EOS_PRODUCT_NODES, spherical_k_transfer, spherical_i_transfer
   use spectral_hub_mod, only: gauss_legendre_refined, gauss_legendre
   use brent_mod, only: brent_core
   implicit none
@@ -16,6 +16,10 @@ module cell_green_mod
   public :: prepare_cell_rule, cell_kernel_moments, cell_route_powers, cell_green_column
   public :: ray_first_integral, cell_ray_integrals, ray_matter_pieces
   public :: ray_roots, ray_interval_pieces, matter_piece_moments, moment_gx, moment_gw
+  public :: CELL_ROUTES, scalar_inner, scalar_outer, scalar_transfer
+
+  ! Routes of the rule: 1 rho, 2 gama, 3 omega, 4 psi, 5 the scalar U = e**(gama/2) sphi (Yukawa kernel).
+  integer, parameter :: CELL_ROUTES = 5
 
   ! Cell Green rule (green_rule = GREEN_CELL): per grid, the stencil of each radial cell (cell_first, four nodes), the
   ! monomial coefficients of its cubic cardinals in the cell coordinate, r(k-1)/r(k), and the kernel moments of the
@@ -28,6 +32,13 @@ module cell_green_mod
   ! monomials of the cell coordinate, r and (1-s)**2 of the measure, and the kernel powers (r/r_right)**p, (r_left/r)**q.
   real(wp), allocatable, save :: node_x(:,:), node_monomials(:,:,:), node_radius(:,:), node_den(:,:)
   real(wp), allocatable, save :: node_in(:,:,:), node_out(:,:,:)
+  ! The scalar route at lambda = m r_e (scalar_rule_mass): the cardinal moments with the Yukawa weights d K(r, r_right)
+  ! and d J(r_left, r) of each order l = 2n in place of the powers (scalar_inner(:,cell,n,form), scalar_outer), the
+  ! cell transfers K and J between r(k) and r(k+1) (scalar_transfer(cell,n,1:2)) and the inner and outer weights at
+  ! the condensation nodes of a whole cell (scalar_node_in(n,node,cell), scalar_node_out).
+  real(wp), allocatable, save :: scalar_inner(:,:,:,:), scalar_outer(:,:,:,:), scalar_transfer(:,:,:)
+  real(wp), allocatable, save :: scalar_node_in(:,:,:), scalar_node_out(:,:,:)
+  real(wp), save :: scalar_rule_mass = -1._wp
   ! The Gauss rules of 8 to 128 points of cell_kernel_moments.
   integer, parameter :: MOMENT_RULES = 5
   real(wp), save :: moment_gx(2**(MOMENT_RULES+2),MOMENT_RULES), moment_gw(2**(MOMENT_RULES+2),MOMENT_RULES)
@@ -50,19 +61,29 @@ module cell_green_mod
 
 contains
 
-  ! Kernel moments of the cell cardinals for every inner power 0..2 LMAX+1 and outer power 0..2 LMAX, once per grid.
-  subroutine prepare_cell_rule()
+  ! Kernel moments of the cell cardinals for every inner power 0..2 LMAX+1 and outer power 0..2 LMAX, once per grid;
+  ! with scalar_mass (lambda = m r_e) and scalar_band (the band of cells between the fluid runs of all rays,
+  ! band_lo+1..band_hi of cell_green_targets) also the scalar route's tables, once per grid, lambda and band: the
+  ! moments of form 1 and the node weights on cells 1..band_hi, those of form 2 on band_lo+1..SDIV-1.
+  subroutine prepare_cell_rule(scalar_mass, scalar_band)
+    real(wp), intent(in), optional :: scalar_mass
+    integer, intent(in), optional :: scalar_band(2)
     real(wp) :: width, stencil(4)
     real(wp) :: unit_nodes(EOS_PRODUCT_NODES), unit_weights(EOS_PRODUCT_NODES), t, ratio_in, ratio_out
     integer :: cell, i, rule, info, n, k
+    integer, save :: tabled_band(2) = -1
 
     if (allocated(cell_nodes)) then
       if (size(cell_nodes) == SDIV) then
-        if (all(cell_nodes == s_gp)) return
+        if (all(cell_nodes == s_gp)) then
+          if (present(scalar_mass)) call scalar_tables(scalar_mass)
+          return
+        end if
       end if
       deallocate(cell_nodes, cell_cardinal, cell_ratio, cell_inner, cell_outer, cell_first)
       deallocate(node_x, node_monomials, node_radius, node_den, node_in, node_out)
     end if
+    scalar_rule_mass = -1._wp
     if (SDIV < 5 .or. s_pwr /= 1) error stop 'cell Green rule: needs SDIV >= 5 and s_pwr = 1'
     allocate(cell_first(SDIV-1), cell_cardinal(4,4,SDIV-1), cell_ratio(SDIV), &
       cell_inner(4,SDIV-1,0:2*LMAX+1,2), cell_outer(4,SDIV-1,0:2*LMAX,2))
@@ -106,6 +127,55 @@ contains
       end do
     end do
     cell_nodes = s_gp
+    if (present(scalar_mass)) call scalar_tables(scalar_mass)
+
+  contains
+
+    ! The scalar route's tables at lambda; optical depths between nodes from s offsets, lambda (s_b - s_a)/((1-s_a)(1-s_b)).
+    subroutine scalar_tables(lambda)
+      real(wp), intent(in) :: lambda
+      real(wp) :: left, right, radius, slope_in(0:LMAX), slope_out(0:LMAX)
+      integer :: band(2)
+
+      band = [0, SDIV-1]
+      if (present(scalar_band)) band = scalar_band
+      if (lambda == scalar_rule_mass .and. all(band == tabled_band) .and. allocated(scalar_inner)) then
+        if (size(scalar_inner,2) == SDIV-1) return
+      end if
+      if (allocated(scalar_inner)) deallocate(scalar_inner, scalar_outer, scalar_transfer, scalar_node_in, scalar_node_out)
+      allocate(scalar_inner(4,SDIV-1,0:LMAX,2), scalar_outer(4,SDIV-1,0:LMAX,2), scalar_transfer(SDIV-1,0:LMAX,2), &
+        scalar_node_in(0:LMAX,EOS_PRODUCT_NODES,SDIV-1), scalar_node_out(0:LMAX,EOS_PRODUCT_NODES,SDIV-1))
+      scalar_inner = 0._wp
+      scalar_outer = 0._wp
+      scalar_node_in = 0._wp
+      scalar_node_out = 0._wp
+      do cell = 1, SDIV-1
+        if (cell <= band(2)) call cell_kernel_moments(cell, .false., moment_gx, moment_gw, scalar_inner(:,cell,:,1), &
+          scalar_outer(:,cell,:,1), scalar_mass=lambda)
+        if (cell > max(1, band(1))) call cell_kernel_moments(cell, .true., moment_gx, moment_gw, scalar_inner(:,cell,:,2), &
+          scalar_outer(:,cell,:,2), scalar_mass=lambda)
+        width = s_gp(cell+1)-s_gp(cell)
+        left = s_gp(cell)/(1._wp-s_gp(cell))
+        right = s_gp(cell+1)/(1._wp-s_gp(cell+1))
+        call spherical_k_transfer(LMAX, lambda*left, left/right, &
+          lambda*width/((1._wp-s_gp(cell))*(1._wp-s_gp(cell+1))), transfer=scalar_transfer(cell,:,1))
+        call spherical_i_transfer(LMAX, lambda*left, lambda*right, left/right, &
+          lambda*width/((1._wp-s_gp(cell))*(1._wp-s_gp(cell+1))), transfer=scalar_transfer(cell,:,2))
+        if (cell > band(2)) cycle
+        do n = 1, EOS_PRODUCT_NODES
+          radius = node_radius(n,cell)
+          t = node_monomials(2,n,cell)
+          call spherical_k_transfer(LMAX, lambda*radius, radius/right, &
+            lambda*width*(1._wp-t)/((1._wp-node_x(n,cell))*(1._wp-s_gp(cell+1))), scalar_node_in(:,n,cell), slope_in)
+          call spherical_i_transfer(LMAX, lambda*left, lambda*radius, left/radius, &
+            lambda*width*t/((1._wp-s_gp(cell))*(1._wp-node_x(n,cell))), scalar_node_out(:,n,cell), slope_out)
+          scalar_node_in(:,n,cell) = scalar_node_in(:,n,cell)/(slope_in+slope_out)
+          scalar_node_out(:,n,cell) = scalar_node_out(:,n,cell)/(slope_in+slope_out)
+        end do
+      end do
+      scalar_rule_mass = lambda
+      tabled_band = band
+    end subroutine scalar_tables
   end subroutine prepare_cell_rule
 
   ! Measure r dr (bounded = .false.) or dr/r on the cell, integrated in 1-s and split geometrically near SMAX, so the
@@ -113,20 +183,30 @@ contains
   ! 1e-14 of its largest moment. On the part [s_a, s_b] of the cell (either end optional), the inner powers are
   ! taken against r(s_b) and the outer against r(s_a); from s_a > 0 the pieces also double in s, since (r(s_a)/r)**q
   ! falls on the scale s_a/q (the centre cell).
-  subroutine cell_kernel_moments(cell, bounded, gx, gw, inner, outer, s_a, s_b)
+  ! scalar_mass (lambda = m r_e): column n of inner and outer takes the Yukawa weights d K(r, r(s_b)) and d J(r(s_a), r)
+  ! of the order l = 2n (spherical_k_transfer, spherical_i_transfer; d = 1/(slope_in + slope_out)) in place of the
+  ! powers; pieces then span at most 4/lambda in r, and above an optical width of 40 the inner moment is taken on
+  ! [r(s_b) - D/lambda, r(s_b)] and the outer on [r(s_a), r(s_a) + D/lambda], D from 40 in steps of 8 until the
+  ! omitted parts are below 1e-15 of the largest moment (records/core/scalar_kernel_moments.md, B_in and B_out). The
+  ! transfers to the anchors factor at the piece's ends, K(r, r_b) = K(r, p) K(p, b) and J(r_a, r) = J(a, q) J(q, r):
+  ! the large optical depths sit in the piece's constants, and within a piece the depths stay below 4.
+  subroutine cell_kernel_moments(cell, bounded, gx, gw, inner, outer, s_a, s_b, scalar_mass)
     integer, intent(in) :: cell
     logical, intent(in) :: bounded
     real(wp), intent(in) :: gx(:,:), gw(:,:)
     real(wp), intent(out) :: inner(:,0:), outer(:,0:)
-    real(wp), intent(in), optional :: s_a, s_b
+    real(wp), intent(in), optional :: s_a, s_b, scalar_mass
     real(wp) :: width, cell_complement, left_complement, right_complement, a, b, y, t, radius, radius_left, radius_right
     real(wp) :: measure, scale
     logical :: from_point
     real(wp) :: values(4), increment(4), updated(4)
     real(wp) :: partial_in(4,0:ubound(inner,2)), previous_in(4,0:ubound(inner,2)), correction_in(4,0:ubound(inner,2))
     real(wp) :: partial_out(4,0:ubound(outer,2)), previous_out(4,0:ubound(outer,2)), correction_out(4,0:ubound(outer,2))
-    integer :: point, rule, k
-    logical :: converged
+    real(wp) :: weight_in(0:ubound(inner,2)), weight_out(0:ubound(outer,2)), slope_in(0:ubound(inner,2))
+    real(wp) :: slope_out(0:ubound(outer,2)), piece_in(0:ubound(inner,2)), piece_out(0:ubound(outer,2))
+    real(wp) :: window(2,2), lambda, optical, depth, spread, omitted, piece_left, piece_right
+    integer :: point, rule, k, pass, passes, orders
+    logical :: converged, yukawa
 
     cell_complement = 1._wp-s_gp(cell)
     left_complement = cell_complement
@@ -144,76 +224,129 @@ contains
       right_complement = 1._wp-s_b
       radius_right = s_b/right_complement
     end if
+    yukawa = present(scalar_mass)
+    lambda = 0._wp
+    passes = 1
+    window(:,1) = [left_complement, right_complement]
+    if (yukawa) then
+      if (ubound(inner,2) /= ubound(outer,2)) error stop 'cell_kernel_moments: scalar orders differ'
+      lambda = scalar_mass
+      optical = lambda*(left_complement-right_complement)/(left_complement*right_complement)
+      if (optical > 40._wp) then
+        orders = 2*ubound(inner,2)
+        spread = maxval(sum(abs(cell_cardinal(:,:,cell)), 1))
+        depth = 40._wp
+        do
+          omitted = 4._wp*spread*exp(1._wp-depth)/(1._wp-1._wp/(lambda*radius_right))**(orders+merge(0, 2, bounded))
+          if (bounded) omitted = omitted*radius_right/max(radius_left, tiny(1._wp))
+          omitted = max(omitted, 4._wp*spread*exp(2._wp-depth)*(1._wp+1._wp/(lambda*radius_left+1._wp))**(orders+1) &
+            *merge(1._wp, 1._wp+depth/(lambda*radius_left+1._wp), bounded))
+          if (omitted <= 1.e-15_wp .or. depth >= optical) exit
+          depth = depth+8._wp
+        end do
+        if (depth < optical) then
+          passes = 2
+          window(:,1) = [1._wp/(1._wp/right_complement-depth/lambda), right_complement]
+          window(:,2) = [left_complement, 1._wp/(1._wp/left_complement+depth/lambda)]
+        end if
+      end if
+    end if
     inner = 0._wp
     outer = 0._wp
-    a = left_complement
-    do
-      b = max(right_complement,0.5_wp*a)
-      if (from_point) b = max(b,2._wp*a-1._wp)
-      do rule = 1, size(gx,2)
-        partial_in = 0._wp; correction_in = 0._wp
-        partial_out = 0._wp; correction_out = 0._wp
-        do point = 1, 2**(rule+2)
-          y = a-(a-b)*gx(point,rule)
-          t = (cell_complement-a+(a-b)*gx(point,rule))/width
-          radius = (s_gp(cell)+width*t)/y
-          if (bounded) then
-            measure = (a-b)*gw(point,rule)/(radius*y**2)
-          else
-            measure = (a-b)*gw(point,rule)*radius/y**2
-          end if
-          values = measure*matmul([1._wp,t,t*t,t*t*t], cell_cardinal(:,:,cell))
-          scale = 1._wp
-          do k = 0, ubound(inner,2)
-            increment = values*scale-correction_in(:,k)
-            updated = partial_in(:,k)+increment
-            correction_in(:,k) = (updated-partial_in(:,k))-increment
-            partial_in(:,k) = updated
-            scale = scale*(radius/radius_right)
-          end do
-          scale = 1._wp
-          do k = 0, ubound(outer,2)
-            increment = values*scale-correction_out(:,k)
-            updated = partial_out(:,k)+increment
-            correction_out(:,k) = (updated-partial_out(:,k))-increment
-            partial_out(:,k) = updated
-            scale = scale*(radius_left/radius)
-          end do
-        end do
-        if (.not. all(ieee_is_finite(partial_in)) .or. .not. all(ieee_is_finite(partial_out))) &
-          error stop 'cell Green rule: nonfinite kernel moment'
-        if (rule > 1) then
-          converged = .true.
-          do k = 0, ubound(inner,2)
-            if (maxval(abs(partial_in(:,k)-previous_in(:,k))) > 1.e-14_wp*maxval(abs(partial_in(:,k)))) converged = .false.
-          end do
-          do k = 0, ubound(outer,2)
-            if (maxval(abs(partial_out(:,k)-previous_out(:,k))) > 1.e-14_wp*maxval(abs(partial_out(:,k)))) &
-              converged = .false.
-          end do
-          if (converged) exit
+    do pass = 1, passes
+      a = window(1,pass)
+      do
+        b = max(window(2,pass),0.5_wp*a)
+        if (from_point) b = max(b,2._wp*a-1._wp)
+        if (lambda > 0._wp) b = max(b,1._wp/(1._wp/a+4._wp/lambda))
+        if (yukawa) then
+          ! The piece's ends p (complement b) and q (complement a) and its transfers K(p, r_b), J(r_a, q).
+          piece_right = (s_gp(cell)+(cell_complement-b))/b
+          piece_left = (s_gp(cell)+(cell_complement-a))/a
+          piece_in = 1._wp
+          piece_out = 1._wp
+          if (b /= right_complement) call spherical_k_transfer(ubound(inner,2), lambda*piece_right, &
+            piece_right/radius_right, lambda*(b-right_complement)/(b*right_complement), transfer=piece_in)
+          if (a /= left_complement) call spherical_i_transfer(ubound(outer,2), lambda*radius_left, lambda*piece_left, &
+            radius_left/piece_left, lambda*(left_complement-a)/(left_complement*a), transfer=piece_out)
         end if
-        previous_in = partial_in
-        previous_out = partial_out
+        do rule = 1, size(gx,2)
+          partial_in = 0._wp; correction_in = 0._wp
+          partial_out = 0._wp; correction_out = 0._wp
+          do point = 1, 2**(rule+2)
+            y = a-(a-b)*gx(point,rule)
+            t = (cell_complement-a+(a-b)*gx(point,rule))/width
+            radius = (s_gp(cell)+width*t)/y
+            if (bounded) then
+              measure = (a-b)*gw(point,rule)/(radius*y**2)
+            else
+              measure = (a-b)*gw(point,rule)*radius/y**2
+            end if
+            values = measure*matmul([1._wp,t,t*t,t*t*t], cell_cardinal(:,:,cell))
+            if (yukawa) then
+              ! Optical depths to the piece's ends from complement offsets, exact near s = 1.
+              call spherical_k_transfer(ubound(inner,2), lambda*radius, radius/piece_right, &
+                lambda*(a-b)*(1._wp-gx(point,rule))/(y*b), weight_in, slope_in)
+              call spherical_i_transfer(ubound(outer,2), lambda*piece_left, lambda*radius, piece_left/radius, &
+                lambda*(a-b)*gx(point,rule)/(a*y), weight_out, slope_out)
+              weight_in = piece_in*weight_in/(slope_in+slope_out)
+              weight_out = piece_out*weight_out/(slope_in+slope_out)
+            end if
+            scale = 1._wp
+            do k = 0, ubound(inner,2)
+              if (yukawa) scale = weight_in(k)
+              increment = values*scale-correction_in(:,k)
+              updated = partial_in(:,k)+increment
+              correction_in(:,k) = (updated-partial_in(:,k))-increment
+              partial_in(:,k) = updated
+              scale = scale*(radius/radius_right)
+            end do
+            scale = 1._wp
+            do k = 0, ubound(outer,2)
+              if (yukawa) scale = weight_out(k)
+              increment = values*scale-correction_out(:,k)
+              updated = partial_out(:,k)+increment
+              correction_out(:,k) = (updated-partial_out(:,k))-increment
+              partial_out(:,k) = updated
+              scale = scale*(radius_left/radius)
+            end do
+          end do
+          if (.not. all(ieee_is_finite(partial_in)) .or. .not. all(ieee_is_finite(partial_out))) &
+            error stop 'cell Green rule: nonfinite kernel moment'
+          if (rule > 1) then
+            converged = .true.
+            do k = 0, ubound(inner,2)
+              if (maxval(abs(partial_in(:,k)-previous_in(:,k))) > 1.e-14_wp*maxval(abs(partial_in(:,k)))) converged = .false.
+            end do
+            do k = 0, ubound(outer,2)
+              if (maxval(abs(partial_out(:,k)-previous_out(:,k))) > 1.e-14_wp*maxval(abs(partial_out(:,k)))) &
+                converged = .false.
+            end do
+            if (converged) exit
+          end if
+          previous_in = partial_in
+          previous_out = partial_out
+        end do
+        if (rule > size(gx,2)) then
+          write(*,*) 'cell Green rule: kernel moment missed tolerance', cell, bounded, a, b
+          error stop 'cell Green rule: kernel moment missed tolerance'
+        end if
+        if (passes == 1 .or. pass == 1) inner = inner+partial_in
+        if (passes == 1 .or. pass == 2) outer = outer+partial_out
+        if (b == window(2,pass)) exit
+        a = b
       end do
-      if (rule > size(gx,2)) then
-        write(*,*) 'cell Green rule: kernel moment missed tolerance', cell, bounded, a, b
-        error stop 'cell Green rule: kernel moment missed tolerance'
-      end if
-      inner = inner+partial_in
-      outer = outer+partial_out
-      if (b == right_complement) exit
-      a = b
     end do
   end subroutine cell_kernel_moments
 
   ! Inner and outer kernel powers of route (1 rho, 2 gama, 3 omega, 4 psi) and multipole n: the native Green function
-  ! of each route is r**(-p) int_0^r r'**(p+1) (S/r'**2) dr' + r**q int_r^inf r'**(1-q) (S/r'**2) dr'.
+  ! of each route is r**(-p) int_0^r r'**(p+1) (S/r'**2) dr' + r**q int_r^inf r'**(1-q) (S/r'**2) dr'. The scalar
+  ! (route 5) has the Yukawa kernel; its powers are those of its massless limit, route 1's.
   pure subroutine cell_route_powers(route, n, p, q)
     integer, intent(in) :: route, n
     integer, intent(out) :: p, q
     select case (route)
-    case (1)
+    case (1, 5)
       p = 2*n+1; q = 2*n
     case (2)
       p = 2*n; q = 2*n-2
@@ -226,25 +359,35 @@ contains
 
   ! One D2 column from the cell moments: the prefix scaled to the right end of each cell, the suffix to its left end.
   ! prefix_nodes(k) and suffix_nodes(k), the two parts of column(k) (prefix 0 at the centre, suffix 0 at SMAX).
-  subroutine cell_green_column(p, q, inner, outer, column, prefix_nodes, suffix_nodes)
+  ! transfer_in(cell), transfer_out(cell): the kernel's transfers across the cell in place of (r(k)/r(k+1))**p, **q.
+  subroutine cell_green_column(p, q, inner, outer, column, prefix_nodes, suffix_nodes, transfer_in, transfer_out)
     integer, intent(in) :: p, q
     real(wp), intent(in) :: inner(:), outer(:)
     real(wp), intent(out) :: column(:)
     real(wp), intent(out), optional :: prefix_nodes(:), suffix_nodes(:)
+    real(wp), intent(in), optional :: transfer_in(:), transfer_out(:)
     real(wp) :: prefix, suffix
     integer :: cell
 
     suffix = 0._wp
     column(SDIV) = suffix
     do cell = SDIV-1, 1, -1
-      suffix = outer(cell)+cell_ratio(cell+1)**q*suffix
+      if (present(transfer_out)) then
+        suffix = outer(cell)+transfer_out(cell)*suffix
+      else
+        suffix = outer(cell)+cell_ratio(cell+1)**q*suffix
+      end if
       column(cell) = suffix
     end do
     if (present(suffix_nodes)) suffix_nodes = column
     if (present(prefix_nodes)) prefix_nodes(1) = 0._wp
     prefix = 0._wp
     do cell = 1, SDIV-1
-      prefix = cell_ratio(cell+1)**p*prefix+inner(cell)
+      if (present(transfer_in)) then
+        prefix = transfer_in(cell)*prefix+inner(cell)
+      else
+        prefix = cell_ratio(cell+1)**p*prefix+inner(cell)
+      end if
       column(cell+1) = column(cell+1)+prefix
       if (present(prefix_nodes)) prefix_nodes(cell+1) = prefix
     end do
@@ -280,6 +423,8 @@ contains
       raw_h =(h_center-enthalpy_min)+0.5_wp*((gama(1,ray)+rho(1,ray))-(gama(:,ray)+rho(:,ray))) &
         -0.5_wp*log(max(1.e-30_wp,1._wp-velocity_sq(:,ray)))
     end if
+    ! The scalar's term, B/4 (sphi**2 - sphi_c**2) (update_eos_and_velocity); the frozen anchor removes its constant.
+    if (B_coup /= 0._wp) raw_h = raw_h+0.25_wp*B_coup*(sphi(:,ray)**2-sphi(1,ray)**2)
     F = 0._wp
     if (trim(solver_type) == "uryu") F = law_specific_momentum(law_scale*omg(:,ray), law_scale*ww(:,ray), &
       exp(2._wp*rho(:,ray)), s_gp, mu(ray))
@@ -325,8 +470,6 @@ contains
     integer :: n_col, ray, last, n_out, k, cell, i, part, node, col, status
     type(ray_roots) :: roots
 
-    if (active_theory /= THEORY_GR .or. B_coup /= 0._wp .or. mphi_r /= 0._wp) &
-      error stop 'cell Green rule: GR without scalar field only'
     n_col = size(weight_power)
     if (any(shape(prefactor) /= [SDIV,MDIV,n_col,3]) .or. any(shape(results) /= [MDIV,n_col])) &
       error stop 'cell_ray_integrals: shape mismatch'
@@ -603,17 +746,22 @@ contains
   ! m_in(n,route) += int (r/radius_in)**p (A (e+p) + B p) r dr and m_out(n,route) += int (radius_out/r)**q (...) r dr,
   ! with A, B the cell cubics smooth(:,2 route-1), smooth(:,2 route) of the prefactors over r**2. Without radius_in
   ! and radius_out these are the cell's ends, and a part on the condensation nodes of the whole cell reads the grid
-  ! tables of the same expressions.
-  subroutine matter_piece_moments(cell, piece_width, x, w, smooth, n_lo, n_hi, m_in, m_out, radius_in, radius_out)
-    integer, intent(in) :: cell, n_lo(4), n_hi(4)
-    real(wp), intent(in) :: piece_width, x(EOS_PRODUCT_NODES,2), w(EOS_PRODUCT_NODES,2,2), smooth(4,8)
-    real(wp), intent(inout) :: m_in(0:LMAX,4), m_out(0:LMAX,4)
-    real(wp), intent(in), optional :: radius_in, radius_out
-    real(wp) :: pref(8), power_in(0:2*LMAX+1), power_out(0:2*LMAX), wep, wp_, t, radius, kernel
+  ! tables of the same expressions. The scalar (route 5, at scalar_mass) takes the Yukawa weights of
+  ! cell_kernel_moments in place of the powers.
+  subroutine matter_piece_moments(cell, piece_width, x, w, smooth, n_lo, n_hi, m_in, m_out, radius_in, radius_out, &
+      scalar_mass)
+    integer, intent(in) :: cell, n_lo(CELL_ROUTES), n_hi(CELL_ROUTES)
+    real(wp), intent(in) :: piece_width, x(EOS_PRODUCT_NODES,2), w(EOS_PRODUCT_NODES,2,2), smooth(4,2*CELL_ROUTES)
+    real(wp), intent(inout) :: m_in(0:LMAX,CELL_ROUTES), m_out(0:LMAX,CELL_ROUTES)
+    real(wp), intent(in), optional :: radius_in, radius_out, scalar_mass
+    real(wp) :: pref(2*CELL_ROUTES), power_in(0:2*LMAX+1), power_out(0:2*LMAX), wep, wp_, t, radius, kernel
     real(wp) :: ratio_in, ratio_out, width, source, right_radius, left_radius
+    real(wp) :: scalar_in(0:LMAX), scalar_out(0:LMAX), slope_in(0:LMAX), slope_out(0:LMAX)
     integer :: part_, node_, route_, n_, k_, p_(0:LMAX,4), q_(0:LMAX,4)
-    logical :: tables, whole_cell
+    logical :: tables, whole_cell, scalar_route
 
+    scalar_route = n_hi(CELL_ROUTES) >= n_lo(CELL_ROUTES)
+    if (scalar_route .and. .not. present(scalar_mass)) error stop 'matter_piece_moments: scalar route without its mass'
     do route_ = 1, 4
       do n_ = n_lo(route_), n_hi(route_)
         call cell_route_powers(route_, n_, p_(n_,route_), q_(n_,route_))
@@ -636,6 +784,11 @@ contains
           kernel = piece_width*node_radius(node_,cell)/node_den(node_,cell)
           power_in = node_in(:,node_,cell)
           power_out = node_out(:,node_,cell)
+          if (scalar_route) then
+            if (scalar_mass /= scalar_rule_mass) error stop 'matter_piece_moments: scalar tables of another mass'
+            scalar_in = scalar_node_in(:,node_,cell)
+            scalar_out = scalar_node_out(:,node_,cell)
+          end if
         else
           t = (x(node_,part_)-s_gp(cell))/width
           pref = matmul([1._wp,t,t*t,t*t*t], smooth)
@@ -651,6 +804,15 @@ contains
           do k_ = 1, ubound(power_out,1)
             power_out(k_) = power_out(k_-1)*ratio_out
           end do
+          if (scalar_route) then
+            ! Wet pieces lie inside the star, where radius differences are well conditioned.
+            call spherical_k_transfer(LMAX, scalar_mass*radius, ratio_in, scalar_mass*(right_radius-radius), &
+              scalar_in, slope_in)
+            call spherical_i_transfer(LMAX, scalar_mass*left_radius, scalar_mass*radius, ratio_out, &
+              scalar_mass*(radius-left_radius), scalar_out, slope_out)
+            scalar_in = scalar_in/(slope_in+slope_out)
+            scalar_out = scalar_out/(slope_in+slope_out)
+          end if
         end if
         do route_ = 1, 4
           source = pref(2*route_-1)*wep+pref(2*route_)*wp_
@@ -659,6 +821,13 @@ contains
             m_out(n_,route_) = m_out(n_,route_)+kernel*power_out(q_(n_,route_))*source
           end do
         end do
+        if (scalar_route) then
+          source = pref(2*CELL_ROUTES-1)*wep+pref(2*CELL_ROUTES)*wp_
+          do n_ = n_lo(CELL_ROUTES), n_hi(CELL_ROUTES)
+            m_in(n_,CELL_ROUTES) = m_in(n_,CELL_ROUTES)+kernel*scalar_in(n_)*source
+            m_out(n_,CELL_ROUTES) = m_out(n_,CELL_ROUTES)+kernel*scalar_out(n_)*source
+          end do
+        end if
       end do
     end do
   end subroutine matter_piece_moments

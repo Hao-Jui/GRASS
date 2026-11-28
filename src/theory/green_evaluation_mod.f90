@@ -6,27 +6,30 @@
 ! cubic of the non-matter source and the EOS at the cubic of the first integral, projected with the solver's angular
 ! weights. dD/dr = (-p I + q O)/r needs no source. The fields follow from the relations the solver iterates to its
 ! fixed point; matter at a point (not evaluated here) would be a consistent evaluation of the EOS at the first
-! integral of these fields, not the matter the rule integrated.
+! integral of these fields, not the matter the rule integrated. The scalar (route 5) has the Yukawa transfers K, J in
+! place of the powers and dD/dr = (-nu_- I + nu_+ O)/r (cell_kernel_moments, records/core/scalar_kernel_moments.md).
 module green_evaluation_mod
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, LMAX, s_gp, pi, enthalpy_min
   use eos_mod, only: pe_at_h
   use toolkit_mod, only: EOS_PRODUCT_NODES
   use cell_green_mod, only: ray_roots, cell_route_powers, cell_kernel_moments, ray_interval_pieces, &
-    matter_piece_moments, cell_first, cell_cardinal, cell_nodes, cell_matter_rule, moment_gx, moment_gw
+    matter_piece_moments, cell_first, cell_cardinal, cell_nodes, cell_matter_rule, moment_gx, moment_gw, CELL_ROUTES
+  use toolkit_mod, only: spherical_k_transfer, spherical_i_transfer
   use spin_workspace_mod, only: reconstruction_basis_at
   implicit none
   private
   public :: green_state_save, green_state_reset, green_state_ready, green_radial_modes, green_evaluate
 
-  integer, parameter :: ROUTES = 4
+  ! The routes of the rule; the first four are the metric's, route 5 the scalar's.
+  integer, parameter :: ROUTES = CELL_ROUTES, METRIC_ROUTES = 4, SCALAR_ROUTE = 5
   ! The state of the last cell_green_targets: its r_e, sphere flag and multipoles n_lo..n_hi per route, the grid,
   ! the reduced and bounded non-matter sources and the matter prefactors per ray (cell_sources), the last fluid node
   ! and the pieces and roots of the first integral per ray, the node prefix and suffix sums (SDIV, 0:LMAX, route)
-  ! and the angular projection weights (MDIV, 0:LMAX, route).
+  ! and the angular projection weights (MDIV, 0:LMAX, route); the scalar's lambda = m r_e.
   logical, save :: ready = .false.
   logical, save :: state_spherical = .true.
-  real(wp), save :: state_r_e = 0._wp
+  real(wp), save :: state_r_e = 0._wp, state_lambda = 0._wp
   integer, save :: state_n_lo(ROUTES) = 0, state_n_hi(ROUTES) = -1
   real(wp), allocatable, save :: state_grid(:), state_reduced(:,:,:), state_bounded(:,:,:), state_prefactor(:,:,:)
   real(wp), allocatable, save :: state_prefix(:,:,:), state_suffix(:,:,:)
@@ -38,8 +41,8 @@ contains
 
   ! Keeps the representation of a cell_green_targets call; the allocatable arguments are moved, not copied.
   subroutine green_state_save(r_e_value, spherical, n_lo, n_hi, reduced, bounded, prefactor, last_ray, roots, &
-      prefix, suffix, weight)
-    real(wp), intent(in) :: r_e_value
+      prefix, suffix, weight, scalar_mass)
+    real(wp), intent(in) :: r_e_value, scalar_mass
     logical, intent(in) :: spherical
     integer, intent(in) :: n_lo(ROUTES), n_hi(ROUTES), last_ray(:)
     real(wp), allocatable, intent(inout) :: reduced(:,:,:), bounded(:,:,:), prefactor(:,:,:)
@@ -47,6 +50,7 @@ contains
     type(ray_roots), allocatable, intent(inout) :: roots(:)
 
     state_r_e = r_e_value
+    state_lambda = scalar_mass
     state_spherical = spherical
     state_n_lo = n_lo
     state_n_hi = n_hi
@@ -80,7 +84,8 @@ contains
 
   ! D(n,route) and dD/ds at s, 0 <= s <= s_gp(SDIV), for the multipoles of the state (zero elsewhere).
   ! curvatures: d2D/ds2, the derivative of slopes: with r = s/(1-s), D_rr = (p(p+1) I + q(q-1) O)/r**2 - (p+q) S(r),
-  ! S the rule's own reduced source at the point (wolfram/green_jets/green_second_derivative.wls); NaN at s = 0.
+  ! S the rule's own reduced source at the point (wolfram/green_jets/green_second_derivative.wls); NaN at s = 0. They
+  ! are formed for the metric routes only: the jets feed the perturbation solvers, which refuse a scalar field.
   subroutine green_radial_modes(s, modes, slopes, curvatures)
     use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
     real(wp), intent(in) :: s
@@ -93,8 +98,10 @@ contains
     real(wp) :: ray_in(0:LMAX,ROUTES), ray_out(0:LMAX,ROUTES), unused(0:LMAX,ROUTES), smooth(4,2*ROUTES)
     real(wp) :: out_width(3), out_x(np,2,3), out_w(np,2,2,3)
     real(wp) :: r, r_left, r_right, part_in, part_out, inner_sum, outer_sum
+    real(wp) :: scalar_in(4,0:LMAX,2), scalar_out(4,0:LMAX,2), scalar_unused(4,0:LMAX)
+    real(wp) :: transfer_in(0:LMAX), transfer_out(0:LMAX), nu_minus(0:LMAX), nu_plus(0:LMAX)
     integer :: out_cell(3), n_out, c, lo, hi, mid, i, ray, route, n, p, q, form, k
-    logical :: has_form(2)
+    logical :: has_form(2), has_scalar_route
 
     modes = 0._wp
     slopes = 0._wp
@@ -117,6 +124,11 @@ contains
     end do
     c = lo
     r = s/(1._wp-s)
+    has_scalar_route = state_n_hi(SCALAR_ROUTE) >= state_n_lo(SCALAR_ROUTE)
+    if (has_scalar_route) then
+      call spherical_k_transfer(LMAX, state_lambda*r, 1._wp, 0._wp, slope=nu_minus)
+      call spherical_i_transfer(LMAX, state_lambda*r, state_lambda*r, 1._wp, 0._wp, slope=nu_plus)
+    end if
     ! On a node the cell parts vanish: D = P + Q, the targets' own column.
     if (s == s_gp(c) .or. s == s_gp(c+1)) then
       if (s == s_gp(c+1)) c = c+1
@@ -124,7 +136,11 @@ contains
         do n = state_n_lo(route), state_n_hi(route)
           call cell_route_powers(route, n, p, q)
           modes(n,route) = state_prefix(c,n,route)+state_suffix(c,n,route)
-          slopes(n,route) = (-real(p,wp)*state_prefix(c,n,route)+real(q,wp)*state_suffix(c,n,route))/(r*(1._wp-s)**2)
+          if (route == SCALAR_ROUTE) then
+            slopes(n,route) = (-nu_minus(n)*state_prefix(c,n,route)+nu_plus(n)*state_suffix(c,n,route))/(r*(1._wp-s)**2)
+          else
+            slopes(n,route) = (-real(p,wp)*state_prefix(c,n,route)+real(q,wp)*state_suffix(c,n,route))/(r*(1._wp-s)**2)
+          end if
           inner_parts(n,route) = state_prefix(c,n,route)
           outer_parts(n,route) = state_suffix(c,n,route)
         end do
@@ -163,7 +179,19 @@ contains
       if (.not. has_form(form)) cycle
       call cell_kernel_moments(c, form == 2, moment_gx, moment_gw, inner(:,:,form), unused_out, s_b=s)
       call cell_kernel_moments(c, form == 2, moment_gx, moment_gw, unused_in, outer(:,:,form), s_a=s)
+      if (.not. has_scalar_route) cycle
+      call cell_kernel_moments(c, form == 2, moment_gx, moment_gw, scalar_in(:,:,form), scalar_unused, s_b=s, &
+        scalar_mass=state_lambda)
+      call cell_kernel_moments(c, form == 2, moment_gx, moment_gw, scalar_unused, scalar_out(:,:,form), s_a=s, &
+        scalar_mass=state_lambda)
     end do
+    ! The scalar's transfers from the cell's ends to r; optical depths from s offsets.
+    if (has_scalar_route) then
+      call spherical_k_transfer(LMAX, state_lambda*r_left, r_left/r, &
+        state_lambda*(s-s_gp(c))/((1._wp-s_gp(c))*(1._wp-s)), transfer=transfer_in)
+      call spherical_i_transfer(LMAX, state_lambda*r, state_lambda*r_right, r/r_right, &
+        state_lambda*(s_gp(c+1)-s)/((1._wp-s)*(1._wp-s_gp(c+1))), transfer=transfer_out)
+    end if
 
     ! Matter: the wet pieces of [s_c, s] and [s, s_c+1] on every ray whose fluid run holds the cell.
     m_in = 0._wp
@@ -178,14 +206,14 @@ contains
         out_x, out_w)
       do k = 1, n_out
         call matter_piece_moments(c, out_width(k), out_x(:,:,k), out_w(:,:,:,k), smooth, state_n_lo, state_n_hi, &
-          ray_in, unused, radius_in=r, radius_out=r)
+          ray_in, unused, radius_in=r, radius_out=r, scalar_mass=state_lambda)
       end do
       n_out = 0
       call ray_interval_pieces(state_roots(ray), cell_matter_rule, ray, c, c, s, s_gp(c+1), n_out, out_cell, out_width, &
         out_x, out_w)
       do k = 1, n_out
         call matter_piece_moments(c, out_width(k), out_x(:,:,k), out_w(:,:,:,k), smooth, state_n_lo, state_n_hi, &
-          unused, ray_out, radius_in=r, radius_out=r)
+          unused, ray_out, radius_in=r, radius_out=r, scalar_mass=state_lambda)
       end do
       do route = 1, ROUTES
         do n = state_n_lo(route), state_n_hi(route)
@@ -195,7 +223,7 @@ contains
       end do
     end do
 
-    do route = 1, ROUTES
+    do route = 1, METRIC_ROUTES
       do n = state_n_lo(route), state_n_hi(route)
         call cell_route_powers(route, n, p, q)
         part_in = m_in(n,route)
@@ -212,6 +240,19 @@ contains
         inner_parts(n,route) = inner_sum
         outer_parts(n,route) = outer_sum
       end do
+    end do
+    do n = state_n_lo(SCALAR_ROUTE), state_n_hi(SCALAR_ROUTE)
+      part_in = m_in(n,SCALAR_ROUTE)
+      part_out = m_out(n,SCALAR_ROUTE)
+      do form = 1, 2
+        if (.not. has_form(form)) cycle
+        part_in = part_in+dot_product(scalar_in(:,n,form), source(:,n,SCALAR_ROUTE,form))
+        part_out = part_out+dot_product(scalar_out(:,n,form), source(:,n,SCALAR_ROUTE,form))
+      end do
+      inner_sum = transfer_in(n)*state_prefix(c,n,SCALAR_ROUTE)+part_in
+      outer_sum = transfer_out(n)*state_suffix(c+1,n,SCALAR_ROUTE)+part_out
+      modes(n,SCALAR_ROUTE) = inner_sum+outer_sum
+      slopes(n,SCALAR_ROUTE) = (-nu_minus(n)*inner_sum+nu_plus(n)*outer_sum)/(r*(1._wp-s)**2)
     end do
     if (present(curvatures)) then
       call rule_source_at(c, (s-s_gp(c))/(s_gp(c+1)-s_gp(c)))
@@ -234,7 +275,7 @@ contains
       cardinals = matmul(monomials, cell_cardinal(:,:,cell))
       point_source = 0._wp
       do ray = 1, MDIV
-        do route = 1, ROUTES
+        do route = 1, METRIC_ROUTES
           if (cell <= state_last(ray)) then
             value = dot_product(cardinals, state_reduced(first:first+3,ray,route))
           else
@@ -249,7 +290,7 @@ contains
         if (.not. (h_raw > 0._wp)) cycle
         call pe_at_h(enthalpy_min+h_raw, p_point, e_point)
         pref = matmul(monomials, matmul(cell_cardinal(:,:,cell), state_prefactor(first:first+3,ray,:)))
-        do route = 1, ROUTES
+        do route = 1, METRIC_ROUTES
           value = pref(2*route-1)*(e_point+p_point)+pref(2*route)*p_point
           do n = state_n_lo(route), state_n_hi(route)
             point_source(n,route) = point_source(n,route)+state_weight(ray,n,route)*value
@@ -262,7 +303,7 @@ contains
     subroutine radial_curvatures()
       real(wp) :: d_r, d_rr
 
-      do route = 1, ROUTES
+      do route = 1, METRIC_ROUTES
         do n = state_n_lo(route), state_n_hi(route)
           call cell_route_powers(route, n, p, q)
           d_r = (-real(p,wp)*inner_parts(n,route)+real(q,wp)*outer_parts(n,route))/r
@@ -281,15 +322,17 @@ contains
   ! (gama < -2; that point NaN).
   ! jets(k,field,1:6): value, d/ds, d/dtheta, d2/ds2, d2/ds dtheta, d2/dtheta2 of the same functions (theta = acos mu;
   ! wolfram/green_jets/field_map_jets.wls, angular_basis_jets.wls); the s-derivatives are NaN at s = 0.
-  subroutine green_evaluate(s, mu, fields, status, d_ds, jets)
+  ! scalar(k,1:2): sphi = -e**(-gama/2) sum_n (4n+1) D(n,5) P_2n(mu) and its s-derivative (0 without a scalar route).
+  subroutine green_evaluate(s, mu, fields, status, d_ds, jets, scalar)
     use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
     real(wp), intent(in) :: s(:), mu(:)
     real(wp), intent(out) :: fields(:,:)
     integer, intent(out) :: status
-    real(wp), intent(out), optional :: d_ds(:,:), jets(:,:,:)
+    real(wp), intent(out), optional :: d_ds(:,:), jets(:,:,:), scalar(:,:)
     real(wp) :: modes(0:LMAX,ROUTES), slopes(0:LMAX,ROUTES), axis(2), point(4), point_ds(4), s_last
     real(wp) :: bases(0:LMAX,4,2), basis_mu, curvatures(0:LMAX,ROUTES), bases_d(0:LMAX,4,2)
-    integer :: k
+    real(wp) :: g_scalar, dg_scalar, half_exp
+    integer :: k, n
     logical :: solved
 
     status = 1
@@ -298,6 +341,9 @@ contains
       error stop 'green_evaluate: shape mismatch'
     if (present(d_ds)) then
       if (any(shape(d_ds) /= shape(fields))) error stop 'green_evaluate: shape mismatch'
+    end if
+    if (present(scalar)) then
+      if (any(shape(scalar) /= [size(s), 2])) error stop 'green_evaluate: shape mismatch'
     end if
     if (present(jets)) then
       if (any(shape(jets) /= [size(s), 4, 6])) error stop 'green_evaluate: shape mismatch'
@@ -339,6 +385,18 @@ contains
       end if
       fields(k,:) = point
       if (present(d_ds)) d_ds(k,:) = point_ds
+      if (present(scalar)) then
+        scalar(k,:) = 0._wp
+        if (state_n_hi(SCALAR_ROUTE) >= state_n_lo(SCALAR_ROUTE)) then
+          g_scalar = 0._wp; dg_scalar = 0._wp
+          do n = state_n_lo(SCALAR_ROUTE), state_n_hi(SCALAR_ROUTE)
+            g_scalar = g_scalar+real(4*n+1,wp)*modes(n,SCALAR_ROUTE)*bases(n,1,1)
+            dg_scalar = dg_scalar+real(4*n+1,wp)*slopes(n,SCALAR_ROUTE)*bases(n,1,1)
+          end do
+          half_exp = exp(0.5_wp*point(2))
+          scalar(k,:) = [-g_scalar/half_exp, -(dg_scalar-0.5_wp*g_scalar*point_ds(2))/half_exp]
+        end if
+      end if
       if (present(jets)) then
         if (solved) then
           call point_jets(point, point_ds, mu(k) < 0._wp, jets(k,:,:))
@@ -423,7 +481,7 @@ contains
       cs = basis_mu
       sn = sqrt(max(0._wp, 1._wp-cs*cs))
       g = 0._wp
-      do route = 1, ROUTES
+      do route = 1, METRIC_ROUTES
         lo = 1; hi = state_n_hi(route); scale = 1._wp
         if (route == 1) lo = state_n_lo(1)
         if (route == 2) then

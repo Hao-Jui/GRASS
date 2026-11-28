@@ -1,14 +1,16 @@
 ! Cell Green rule (green_rule = GREEN_CELL) on MPA1 at e_c = 0.8e15 g/cm^3, MDIV 41: self-convergence of a sphere, an
 ! axis-0.80 star and axis-0.70 const_j and uryu stars between SDIV 101 and 201, the Green evaluator at the nodes and
-! between them and its jets, and the SACRA table on an export grid other than the solver's. Argument export-refused:
-! the native selector refuses such a grid.
+! between them and its jets, the scalar route's kernel moments, and the SACRA table on an export grid other than the
+! solver's. Argument export-refused: the native selector refuses such a grid.
 program test_green_rule
   use precision_mod, only: wp
   use para_mod, only: initialize_theory, active_theory, THEORY_GR, solver_type, eos_file, SDIV, MDIV, &
     A_diff, lambda1, lambda2, angular_collocation, COLLOCATION_LEG, green_rule, GREEN_CELL, GREEN_NODAL, e_center, p_center, h_center, C, &
     KSCALE, r_ratio, Omega_e, Omega_c, shooting, SHOOT_2D, FIX2, neutral_equilibrium_tol, mass, ang_mom, r_e, MSUN, &
-    s_gp, mu, rho, gama, alpha, ww, sacra_sdiv, sacra_mdiv
+    s_gp, mu, rho, gama, alpha, ww, sacra_sdiv, sacra_mdiv, LMAX
   use eos_mod, only: loadEos, p_at_e, h_at_p
+  use toolkit_mod, only: spherical_k_transfer, spherical_i_transfer
+  use cell_green_mod, only: cell_kernel_moments, cell_inner, cell_outer, moment_gx, moment_gw
   use grid_mod, only: make_grid, GridTrig, grid_nodes
   use sphere_mod, only: sphere
   use rotation_solver_mod, only: rotation_solver
@@ -59,6 +61,7 @@ program test_green_rule
   call assert_true('0.80 M, R_e and J 101 vs 201, rule below native', all(rule_gap < native_gap))
 
   call evaluator_checks()
+  call scalar_kernel_checks()
   call export_check()
   call law_rows('const_j')
   call law_rows('uryu')
@@ -230,6 +233,53 @@ contains
     call assert_true('evaluator jets integrate to their channels', &
       all(gap <= [1.e-9_wp, 1.e-8_wp, 1.e-9_wp, 1.e-12_wp, 1.e-12_wp]))
   end subroutine jet_identities
+
+  ! The scalar route's kernel moments on every cell of the 101 grid, both forms: at lambda = 0 they are the power-law
+  ! moments over 2l+1, up to the power tables' own anchor error (their Gauss points carry the rounding of the cell's
+  ! complement width, s = 1 - (1 - s_c+1), and the anchor does not: p eps/s_2 at the centre); at lambda = 1.66 (the CI
+  ! uniform row's m r_e) the whole cell equals its two halves joined by the transfers, K(r_m, r_b) M+(a, m) + M+(m, b)
+  ! and M-(a, m) + J(r_a, r_m) M-(m, b), each half its own quadrature.
+  subroutine scalar_kernel_checks()
+    real(wp), parameter :: lambda = 1.66_wp
+    real(wp) :: whole_in(4,0:LMAX), whole_out(4,0:LMAX), half_in(4,0:LMAX), half_out(4,0:LMAX), rest_in(4,0:LMAX)
+    real(wp) :: rest_out(4,0:LMAX), k_mid(0:LMAX), j_mid(0:LMAX), gap_massless, gap_split, s_m, r_a, r_m, r_b
+    integer :: cell, form, n
+
+    gap_massless = 0._wp
+    gap_split = 0._wp
+    do cell = 1, SDIV-1
+      r_a = s_gp(cell)/(1._wp-s_gp(cell))
+      r_b = s_gp(cell+1)/(1._wp-s_gp(cell+1))
+      s_m = 0.5_wp*(s_gp(cell)+s_gp(cell+1))
+      r_m = s_m/(1._wp-s_m)
+      call spherical_k_transfer(LMAX, lambda*r_m, r_m/r_b, lambda*(s_gp(cell+1)-s_m)/((1._wp-s_m)*(1._wp-s_gp(cell+1))), &
+        transfer=k_mid)
+      call spherical_i_transfer(LMAX, lambda*r_a, lambda*r_m, r_a/r_m, &
+        lambda*(s_m-s_gp(cell))/((1._wp-s_gp(cell))*(1._wp-s_m)), transfer=j_mid)
+      do form = 1, 2
+        if (cell == 1 .and. form == 2) cycle
+        call cell_kernel_moments(cell, form == 2, moment_gx, moment_gw, whole_in, whole_out, scalar_mass=0._wp)
+        do n = 0, LMAX
+          gap_massless = max(gap_massless, &
+            maxval(abs(real(4*n+1,wp)*whole_in(:,n)-cell_inner(:,cell,2*n+1,form)))/maxval(abs(cell_inner(:,cell,2*n+1,form))))
+          if (cell > 1 .or. n == 0) gap_massless = max(gap_massless, &
+            maxval(abs(real(4*n+1,wp)*whole_out(:,n)-cell_outer(:,cell,2*n,form)))/maxval(abs(cell_outer(:,cell,2*n,form))))
+        end do
+        call cell_kernel_moments(cell, form == 2, moment_gx, moment_gw, whole_in, whole_out, scalar_mass=lambda)
+        call cell_kernel_moments(cell, form == 2, moment_gx, moment_gw, half_in, half_out, s_b=s_m, scalar_mass=lambda)
+        call cell_kernel_moments(cell, form == 2, moment_gx, moment_gw, rest_in, rest_out, s_a=s_m, scalar_mass=lambda)
+        do n = 0, LMAX
+          if (maxval(abs(whole_in(:,n))) > 0._wp) gap_split = max(gap_split, &
+            maxval(abs(k_mid(n)*half_in(:,n)+rest_in(:,n)-whole_in(:,n)))/maxval(abs(whole_in(:,n))))
+          if (maxval(abs(whole_out(:,n))) > 0._wp) gap_split = max(gap_split, &
+            maxval(abs(half_out(:,n)+j_mid(n)*rest_out(:,n)-whole_out(:,n)))/maxval(abs(whole_out(:,n))))
+        end do
+      end do
+    end do
+    write(*,'(a,2es10.2)') '  scalar kernel moments: massless limit, split form', gap_massless, gap_split
+    call assert_true('scalar moments at lambda = 0 are the power-law moments over 2l+1', gap_massless <= 1.e-12_wp)
+    call assert_true('scalar moments of a cell equal its two halves joined by the transfers', gap_split <= 1.e-13_wp)
+  end subroutine scalar_kernel_checks
 
   ! The SACRA table at 201 x 21 from the 101 x 41 solve: header, rows, the grid laws in the s and mu columns, rest
   ! mass inside and not outside, omg the solver's value.
