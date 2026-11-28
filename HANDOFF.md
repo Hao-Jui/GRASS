@@ -6,6 +6,12 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: Astra commissioned on the dominant source of the remaining m = 0 F-mode spurious Im (first principles)
+
+- Owner: identify and explain mathematically; first-principles analysis, targeted experiments only to validate predicted mechanisms. Lane `GRASS.wt/im_astra` (gpt-6.2-astra xhigh, base 639defd, brief `brief_im_source_astra_20261128.md`), deliverable `records/qnm/im_dominant_source.md`.
+- Quantity: MPA1_SR 801 x 8 (8,3) strict stop sphere Im x 1e9 = -2.175 on today's production route (knot rule moved it from -1.940); low-spin error grows with spin (chi 0.025 -0.0104 mHz against an Omega^4 estimate of +0.0009). Astra must give sign, magnitude and scalings (grid, q, trial set, Omega) before its validating runs, and the identity a remedy would restore.
+- Machine: E4 landing timing alone; E5 and Astra gated until it finishes.
+
 ## 2026-11-28: E5 (P5) funded: block condition estimate, unfilled far block, sparse frequency jets (scratch prototypes)
 
 - Owner chose P5 next (the only proposal reaching the m = 0 displacement surveys; E0: LU 23.1 %, condition 14.4 %, solves 17.6 %, jets + weak 13.2 % of MPA1_SR chi 0.50 801 x 8 displacement; rotating m = 0 test LU + condition 53.4 %). Lane `GRASS.wt/e5_lu` (sol xhigh, base 02f1f04, brief `brief_e5_lu_sol_20261128.md`): three independent prototypes with separate verdicts: P5a Higham-Tisseur block 1-norm estimate replacing `dlacn2` (refusals preserved, estimate never below half of today's); P5b unfilled far block in `factor_block_banded` / `apply_block_inverse` (S, S', S'' <= 1e-12); P5c sparse A', A'' jets (S', S'' <= 1e-12, RSS). Verdict on root parity; savings reported, no speed bar. Displacement rows first; IL rows after the E4 landing; no job until the E4 timing is done.
