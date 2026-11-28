@@ -30,6 +30,7 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 - Footprint: +2,210 / -651 lines, net +1,559; 57 new definitions (21 prepared/moving routines, 4 primal extractions, 2 EOS dual bridges, 30 AD primitives; 13 dual instantiations share source). A pure dual pass would still need 48.
 - Caveat: J1 and J2 were measured before the final narrow-panel safeguards and refusal handling; differential rotation and near-coincident multi-row clips not validated.
 - Dispatcher reading: the 5.7e-8 root change is far below the test bars (1e-4) and the cell-vs-native difference (7.4e-5), so the accuracy gain is not decision-relevant today; the gain is 1.5-2.2x neutral solve speed for +1,559 lines. Landing decision with the owner.
+- Owner ruling 2026-11-27: NOT landed; implementation removed (prototype.patch, fd_timing.patch dropped from the evidence tarball, record kept and annotated; the patches remain only in git history at 82f4c56). Reopen: a Newton-type equilibrium solver needing exact Jacobians, or a neutral-point accuracy goal below 1e-7.
 
 ## 2026-11-27: EOS-knot cell quadrature LANDED in src/core/eos_product_quadrature_mod.f90 (dev a9c7211); Astra record 5db546b
 
