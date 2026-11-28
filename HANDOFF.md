@@ -6,6 +6,11 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: plane-LU landing lane dispatched (Opus); Im remedy paused (owner)
+
+- Owner: yes to (a) isolating the rounding-sensitive survey model-query count first, (b) landing Fable stages 1 + 2 as one change, helper name `plane_product` approved. Lane `GRASS.wt/plane_lu`, brief `brief_plane_lu_opus_20261128.md`; judged on roots and certificates, both refusal controls must still fire.
+- Im remedy: paused after three Astra rounds (dispatcher recommendation, not contradicted). Reopen: a scheme testing the weak return and the metric rows by the same moments.
+
 ## 2026-11-28: Im remedy round 3 (Astra): EOS-moment amplitudes miss the 401 sphere; shared-moment remedy route STOPPED
 
 - `records/qnm/im_remedy_design.md` (dated section), evidence replaced. Im x 1e9, MPA1_SR 401 sphere: native -6.953, moment-derived primitive amplitudes + nodally zero correction +7.430 (|Im| +6.9 %: FAIL against "below native"). The -270 blow-up of the nodal fit is gone.
