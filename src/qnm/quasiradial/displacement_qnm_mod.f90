@@ -37,7 +37,8 @@ module displacement_qnm_mod
     survey_node_counts
   public :: survey_displacement_background, quasiradial_grid_nodes, displacement_background_refusal
   public :: displacement_grid_point, displacement_grid_stress, displacement_quadrature_point, displacement_point, &
-    displacement_projection_column, displacement_projection, prepare_displacement_projection, displacement_surface_point, &
+    displacement_projection_column, accumulate_displacement_cowling, displacement_projection, &
+    prepare_displacement_projection, displacement_surface_point, &
     displacement_surface_stress
 
   complex(wp), parameter :: ii = (0._wp, 1._wp)
@@ -691,6 +692,29 @@ contains
     end associate
   end subroutine displacement_projection_column
 
+  subroutine accumulate_displacement_cowling(setup, i, j, point, b_test, dj_test, d0, status)
+    type(displacement_qnm_setup), intent(in) :: setup
+    integer, intent(in) :: i, j
+    type(stationary_point), intent(in) :: point
+    real(wp), intent(out) :: b_test(:), dj_test(:)
+    complex(wp), intent(inout) :: d0(:,:)
+    integer, intent(out) :: status
+    complex(wp), parameter :: zero = (0._wp, 0._wp), zero_h(4,4) = zero
+    complex(wp) :: column(setup%nt)
+    integer :: k
+
+    associate(maps => setup%quad_maps(i,j))
+      b_test = -matmul(maps%displacement(1,:), setup%quad_xi(:,i,j,:))/maps%n
+      dj_test = -matmul(maps%displacement(2,:), setup%quad_xi(:,i,j,:))
+    end associate
+    do k = 1, setup%nt
+      call displacement_projection_column(setup, i, j, point, zero, setup%quad_xi(:,i,j,k), zero_h, &
+        b_test, dj_test, column, status)
+      if (status /= NEUTRAL_OK) return
+      d0(:,k) = d0(:,k)+column
+    end do
+  end subroutine accumulate_displacement_cowling
+
   ! The metric and its radial slope at the quadrature points come from one interpolant per point (interp_stencil) that
   ! carries the surface power (s_*-s)**(q+1) of the lapse and spatial trace, q = 1/(Gamma-1) of the EOS tail.
   subroutine prepare_displacement_projection(setup, projection, status)
@@ -699,7 +723,7 @@ contains
     type(displacement_projection), intent(out) :: projection
     integer, intent(out) :: status
     type(stationary_point) :: point
-    complex(wp), parameter :: zero = (0._wp, 0._wp), one = (1._wp, 0._wp), zero_h(4,4) = zero
+    complex(wp), parameter :: zero = (0._wp, 0._wp), one = (1._wp, 0._wp)
     real(wp), parameter :: zero_xi(4) = 0._wp
     real(wp) :: radius, b_test(setup%nt), dj_test(setup%nt), log_beta_r, e_weight, log_phase_r
     complex(wp) :: phase_jet(6,6), lapse(10), lapse_r(10)
@@ -732,9 +756,9 @@ contains
         end do
         call displacement_quadrature_point(setup, i, j, point, radius)
         call helicity_frame_jets(radius, setup%grid%mu(j), frame)
+        call accumulate_displacement_cowling(setup, i, j, point, b_test, dj_test, projection%d0, status)
+        if (status /= NEUTRAL_OK) return
         associate(maps => setup%quad_maps(i,j))
-          b_test = -matmul(maps%displacement(1,:), setup%quad_xi(:,i,j,:))/maps%n
-          dj_test = -matmul(maps%displacement(2,:), setup%quad_xi(:,i,j,:))
           ! For the helical lapse f = -h_uu/2, use E psi^r d_r f in place of b_r E f.
           ! The analytic derivative and the weak return use the same radial interpolant.
           log_beta_r = maps%ell(1)*(1._wp+1._wp/maps%cs2)
@@ -754,12 +778,6 @@ contains
         projection%lapse_q(:,1,i,j) = lapse
         projection%lapse_q(:,2,i,j) = lapse_r
         projection%lapse_q(:,3,i,j) = log_phase_r*lapse
-        do k = 1, nt
-          call displacement_projection_column(setup, i, j, point, zero, setup%quad_xi(:,i,j,k), zero_h, &
-            b_test, dj_test, column, status)
-          if (status /= NEUTRAL_OK) return
-          projection%d0(:,k) = projection%d0(:,k)+column
-        end do
         do k = 1, 10
           call displacement_projection_column(setup, i, j, point, zero, zero_xi, frame(1,:,:,k), &
             b_test, dj_test, projection%c0(:,k,i,j), status)

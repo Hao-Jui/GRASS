@@ -16,10 +16,10 @@ module dirac_qnm_mod
     assemble_qnm_field_band, qnm_field_unknown_index, helicity_frame_jets, jet_matmul
   use qnm_mode_mod, only: qnm_survey_settings, select_qnm_trial_set, sign_changes
   use qnm_survey_route_mod, only: dirac_rotating_trials
-  use toolkit_mod, only: interp
+  use toolkit_mod, only: radial_interp_stencil, prepare_radial_stencil, radial_stencil_value
   use displacement_qnm_mod, only: displacement_qnm_setup, prepare_displacement_qnm, displacement_grid_point, &
     displacement_grid_stress, displacement_point, displacement_quadrature_point, displacement_projection_column, &
-    displacement_projection, prepare_displacement_projection, displacement_background_refusal, quasiradial_grid_nodes, &
+    accumulate_displacement_cowling, displacement_background_refusal, quasiradial_grid_nodes, &
     displacement_surface_point, displacement_surface_stress
   implicit none
   private
@@ -260,8 +260,9 @@ contains
     type(block_row), allocatable :: blocks(:)
     type(stationary_point) :: point
     complex(wp) :: jets(6,10), stress(4,4), background(4,4), column(MERIDIONAL_FIELDS), mean
-    real(wp) :: radius
-    integer :: n_s, nt, n_mu, fields, n_jets, i, j, jet, field, trial, first, band, factors, radial_row
+    complex(wp) :: source_columns(MERIDIONAL_FIELDS,4)
+    real(wp) :: radius, unit_xi(4)
+    integer :: n_s, nt, n_mu, fields, n_jets, i, j, jet, field, first, band, factors, radial_row
     integer, parameter :: even_rows(3) = [HAMILTONIAN, LAPSE, AZIMUTHAL]
     logical :: shift_field, written(MERIDIONAL_FIELDS)
 
@@ -323,12 +324,14 @@ contains
         if (i == n_s .or. .not. (setup%fluid(i,j) .or. setup%support(i,j))) cycle
         first = FIELD_COUNT*(i-1)
         if (meridional) first = qnm_field_unknown_index(n_mu, dirac_powers, 1, i, j)-1
-        do trial = 1, nt
-          call displacement_grid_stress(setup, i, j, point, one, setup%xi(:,i,j,trial), stress, status)
+        do jet = 1, size(unit_xi)
+          unit_xi = 0._wp; unit_xi(jet) = 1._wp
+          call displacement_grid_stress(setup, i, j, point, one, unit_xi, stress, status)
           if (status /= NEUTRAL_OK) return
-          call source_rows(point, stress, background, rhs(first+1:first+fields,trial), status)
+          call source_rows(point, stress, background, source_columns(:fields,jet), status)
           if (status /= NEUTRAL_OK) return
         end do
+        rhs(first+1:first+fields,:) = matmul(source_columns(:fields,:), setup%xi(:,i,j,:))
       end do
     end do
     call surface_rows(status)
@@ -499,7 +502,8 @@ contains
       complex(wp), allocatable :: density(:,:,:), sources(:,:,:,:), matter(:,:,:,:,:), rows(:,:,:,:), &
         nodal_matter(:,:,:,:,:), delta(:,:,:,:), zeroth(:,:,:,:,:), first_moment(:,:,:,:,:), ones(:)
       complex(wp) :: at_background(4,4), density_stress(4,4), regular_stress(4,4), factor(n_s)
-      real(wp) :: phase(n_s), radius_at
+      complex(wp) :: density_columns(fields,4), regular_columns(fields,4)
+      real(wp) :: phase(n_s), radius_at, xi(4)
       real(wp), allocatable :: zero_phase(:)
       integer :: ray, node, p, k, lo, hi, first_point, last_point, row
 
@@ -517,15 +521,18 @@ contains
           call displacement_surface_point(setup, p, at)
           radius_at = setup%grid%r_e*setup%point_x(p)/(1._wp-setup%point_x(p))
           call linearized_ricci(at, zero_h, zero_dh, zero_ddh, at_background, background_only=.true.)
-          do k = 1, nt
-            call displacement_surface_stress(setup, p, at, setup%point_xi(:,k,p), status, lambda=one, &
+          do k = 1, size(xi)
+            xi = 0._wp; xi(k) = 1._wp
+            call displacement_surface_stress(setup, p, at, xi, status, lambda=one, &
               density=density_stress, regular=regular_stress)
             if (status /= NEUTRAL_OK) return
-            call source_rows(at, density_stress, at_background, density(:,k,p), status)
+            call source_rows(at, density_stress, at_background, density_columns(:,k), status)
             if (status /= NEUTRAL_OK) return
-            call source_rows(at, regular_stress/(at%e+at%p), at_background, sources(:,k,0,p), status)
+            call source_rows(at, regular_stress/(at%e+at%p), at_background, regular_columns(:,k), status)
             if (status /= NEUTRAL_OK) return
           end do
+          density(:,:,p) = matmul(density_columns, setup%point_xi(:,:,p))
+          sources(:,:,0,p) = matmul(regular_columns, setup%point_xi(:,:,p))
           call matter_columns(at, setup%point_maps(p), at_background, radius_at, at%e+at%p, matter(:,:,1,0,p), status)
           if (status /= NEUTRAL_OK) return
         end do
@@ -566,31 +573,28 @@ contains
     real(wp), allocatable, intent(out) :: stiffness(:,:), inertia(:,:)
     integer, intent(out) :: status
     logical, intent(in), optional :: reversed_lapse
-    type(displacement_projection) :: projection
     type(stationary_point) :: point
+    type(radial_interp_stencil) :: stencil
     complex(wp) :: variation(4,4,6), columns(setup%nt,6), response(setup%nt,setup%nt,6), terms(setup%nt,setup%nt)
-    complex(wp) :: jets(6,10)
-    real(wp) :: b_test(setup%nt), dj_test(setup%nt), value(size(profiles,2)), radius, lapse_sign, drag_block
+    complex(wp) :: jets(6,10), d0(setup%nt,setup%nt)
+    real(wp) :: b_test(setup%nt), dj_test(setup%nt), value(setup%nt,size(profiles,2)), radius, lapse_sign, drag_block
     real(wp) :: field_jets(MERIDIONAL_FIELDS,6)
     integer :: n_s, nt, i, j, part, trial, field, fields, parts, ray
     logical :: meridional
 
-    call prepare_displacement_projection(setup, projection, status)
-    if (status /= NEUTRAL_OK) return
     n_s = setup%grid%n_s
     nt = setup%nt
     fields = size(profiles,2)
     meridional = fields == MERIDIONAL_FIELDS
     parts = merge(6, 4, meridional)
     response = zero
+    d0 = zero
     do j = 1, setup%grid%n_mu
       ray = merge(j, 1, meridional)
       do i = 1, size(setup%x,1)-1
         call displacement_quadrature_point(setup, i, j, point, radius)
-        associate(maps => setup%quad_maps(i,j))
-          b_test = -matmul(maps%displacement(1,:), setup%quad_xi(:,i,j,:))/maps%n
-          dj_test = -matmul(maps%displacement(2,:), setup%quad_xi(:,i,j,:))
-        end associate
+        call accumulate_displacement_cowling(setup, i, j, point, b_test, dj_test, d0, status)
+        if (status /= NEUTRAL_OK) return
         variation = zero
         variation(1,1,TT_PART) = point%g(1,1)
         variation(2,2,RR_PART) = point%g(2,2)
@@ -616,13 +620,12 @@ contains
             variation(:,:,part), b_test, dj_test, columns(:,part), status)
           if (status /= NEUTRAL_OK) return
         end do
-        do trial = 1, nt
-          do field = 1, fields
-            call interp(setup%grid%s, profiles(:,field,trial,ray), n_s, setup%x(i,j), value(field))
-          end do
-          do part = 1, parts
-            response(:,trial,part) = response(:,trial,part)+columns(:,part)*value(profile_field(part))
-          end do
+        call prepare_radial_stencil(setup%grid%s, n_s, setup%x(i,j), stencil)
+        do field = 1, fields
+          value(:,field) = [(radial_stencil_value(stencil, profiles(:,field,trial,ray)), trial=1,nt)]
+        end do
+        do part = 1, parts
+          response(:,:,part) = response(:,:,part)+spread(columns(:,part),2,nt)*spread(value(:,profile_field(part)),1,nt)
         end do
       end do
     end do
@@ -631,7 +634,7 @@ contains
       if (reversed_lapse) lapse_sign = -1._wp
     end if
     terms = response(:,:,RR_PART)+response(:,:,ANGULAR_PART)
-    terms = projection%d0+terms+lapse_sign*response(:,:,TT_PART)
+    terms = d0+terms+lapse_sign*response(:,:,TT_PART)
     if (meridional) terms = terms+response(:,:,DRAG_PART)
     status = NEUTRAL_LINEAR_FAILURE
     if (any(aimag(terms) /= 0._wp) .or. any(aimag(response(:,:,TR_PART)) /= 0._wp)) return
