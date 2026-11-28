@@ -6,6 +6,13 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: E3 / E4 prototypes: roots unchanged, IL 10-33 % faster; both miss my intermediate bars (dev 148d205, records only)
+
+- Record `records/qnm/cert_cowling_prototypes.md` + TSV, evidence md5 aed4d8d9ac4fe3442d21b922aece73e0 (19 patch files). Worktree pruned.
+- E4 compressed Cowling D (cross interpolation of the Cauchy kernel over the pole hull, one evaluator for training, polishing, certification): band-wide gaps at L = 49/50 (598 points incl. both admitted edges, Im omega in [-0.05, 0.05]) D / D' / D'' 4.1e-11 / 4.1e-9 / 1.2e-7 (rotating IL 201 x 8) and 2.0e-9 / 8.1e-7 / 9.2e-5 (MPA1_SR chi 0.50 801 x 8 IL): FAIL against my 1e-13 bar; convergence in L slow near the edges, non-monotone on MPA1. At the points the solver actually evaluated: 1.8e-11 / 2.0e-9 / 6.2e-8 (rotating, 118 of 2332 above 1e-13) and 1.5e-14 / 1.6e-14 / 1.6e-14 (MPA1, none). End to end: all roots one to one, identical node counts, max dRe 2.8e-13, dIm 1.8e-12 absolute (<= 0.28 of each root's allowance); wall 114.3 -> 88.1 s (-22.9 %) and 221.8 -> 148.2 s (-33.2 %); Cowling 10.8-43.6 -> 0.05 s per 1000 calls.
+- E3 lazy certification + adjoint slope + IL stable-pass Hermite gate: slope gaps 2.07e-12 rotating (bar 1e-12, 2x over), 6.1e-13 MPA1, 8.4e-14 displacement; nested (6,1) shift at the sample <= 2.5e-12, at the corrected root 7.5e-10 (prototype omitted the nested-slope change: a prototype shortcut, not a limit). End to end: roots one to one, max dRe 2.9e-13, dIm 1.3e-12; wall rotating IL -15.4 %, MPA1 IL -10.3 %, MPA1 displacement +4.7 % (pass-2 certification 76.9 -> 84.9 s: the value probe rarely suffices there).
+- Dispatcher reading: my 1e-12 / 1e-13 bars sat on intermediate quantities (D band-wide incl. edges and Im +-0.05, D'', slope, a truncation estimate); the primary quantities (roots, Im) are unchanged to <= 1.8e-12. E4 is not yet a rounding-level replacement of the quadrature across the admitted band; E3 does not pay for displacement.
+
 ## 2026-11-27: Astra on the moment-based knot rule: modest exact savings, analytic tangent open (worktree adb3d7f, not on dev)
 
 - Record `records/core/knot_moment_structures.md` in `GRASS.wt/knot_astra` (adb3d7f, on the knot rule 9d11581; land with the rule). Wolfram `wolfram/knot_moments/identities.wl`: 15/15 PASS (dispatcher run via watchdog, 2.0 s, 185 MB; log `run_all.log` beside it).
