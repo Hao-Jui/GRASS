@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: EOS-knot cell quadrature LANDED in src/core/eos_product_quadrature_mod.f90 (dev a9c7211); Astra record 5db546b
+
+- Dev suite 75/75 on a9c7211 (117.4 s, 6 workers). Opus lane `GRASS.wt/knot_cell` (brief `brief_knot_landing_opus_20261127.md`): rule rebased onto dev (route 5 served), whole EOS product-rule block moved out of `toolkit_mod.f90` (1765 -> 1070 lines) into the new module (679 lines, deps in header), duplicated logic removed (table-signature check inside `prepare_eos_product_rule`, one `cardinal_values`, join constants via `eos_product_values`, serial guards, `ctx_*` state, unread `unit_weights`, optional `structural`), re-entered procedures `recursive`, Astra's savings: exact radial Green modes reused by exact s (8192 direct-mapped slots, cleared on Green save/reset; hit rate 31 % oblate MPA1, 47 % MPA1_SR, 55 % N1) and six cardinals + Q condensed once per panel. Row memo replaced by `find_cell`'s existing hint (`eos_mod.f90:271`, dispatcher accepts). Production net -4 lines vs the unrefactored rule. Rollback: `git revert a9c7211`.
+- Checks: assembled targets vs all-knot rule <= 1.24e-14 route-scaled (MPA1, MPA1_SR, ST route 5); `test_m0_tangent` at GREEN_CELL 19/19 at 0.69/0.70/0.71; `test_st_*` at GREEN_CELL pass (uniform donutization -9.97e-5 vs tol 1e-4: MARGINAL, -9.78e-5 before); suite 75/75 in the lane, GREEN_NODAL identical apart from timing.
+- Cost vs dev before (median of 3): equilibrium MPA1 401 0.687 -> 0.993 s (1.44x slower), MPA1_SR 801 0.760 -> 0.488 s; cell targets 1.56x / 0.53x; perturbation setup MPA1_SR 801 x 8 0.655 -> 0.426 s, dense N1 0.372 -> 0.314 s.
+- Not checked: beyond-table branch reached in CI; a stationary fallback switch; a Debug build (-fcheck=all) with the new `recursive`; the Makefile build (already missing `cell_green_mod`, `green_evaluation_mod`, `green_matter_mod`, `constantJ_mod` before this lane: pre-existing rot).
+- Astra record `records/core/knot_moment_structures.md` landed (5db546b) with its Wolfram log (3842fc4, 15/15 PASS).
+
 ## 2026-11-27: E3 / E4 prototypes: roots unchanged, IL 10-33 % faster; both miss my intermediate bars (dev 148d205, records only)
 
 - Record `records/qnm/cert_cowling_prototypes.md` + TSV, evidence md5 aed4d8d9ac4fe3442d21b922aece73e0 (19 patch files). Worktree pruned.
