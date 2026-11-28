@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: E5 prototypes measured (sol xhigh; record only): block condition estimate, unfilled far block, sparse frequency jets
+
+- Record `records/qnm/e5_prototypes.md`, TSV, evidence tarball + md5. Rows: MPA1_SR chi 0.50 801 x 8 displacement (12,2) and IL (12,3) m = +2 (after E4), rotating displacement and IL CI tests. All three prototypes: 135/135 roots one to one, node counts identical, worst Re/Im gap 0 / 0.20 / 0.24 of allowance (P5a/b/c).
+- P5a block condition estimate: correct (both refusals reproduce, inverse-norm ratio to DLACN2 0.980-1.138 over 197 checks) but NO saving: wall +2.4 % / -5.6 % / 0 / -0.2 %, MPA1 displacement repeat +2.42 %. Not landed. Reopen only with a different fusion of the probe solves.
+- P5b unfilled far block: wall, base -> prototype, 186.5 -> 171.4 s (MPA1 displacement), 49.1 -> 43.3 (rotating displacement), IL repeats -1.4 % / -1.7 %; modelled LU flops -20 %. S / S' / S'' scaled gaps 1.3e-14 / 1.2e-12 / 2.6e-11.
+- P5c sparse frequency jets: wall -11.7 % / -8.2 % / -5.9 % / -7.9 % (table order), MPA1 peak RSS -0.42 / -0.45 GiB. S / S' / S'' gaps 6.5e-15 / 2.1e-13 / 7.5e-12.
+- The lane labelled P5b and P5c FAIL on the brief's 1e-12 bar for S''. That bar sat on an intermediate (dispatcher error, same class as feedback_brief_bars_stall_lanes); the primary verdict (roots within certificate) passes for both. Landing decision with the owner.
+- Displacement timings are single runs except the stated repeats. Worktree `GRASS.wt/e5_lu` pruned.
+
 ## 2026-11-28: dominant source of the remaining m = 0 spurious Im identified (Astra xhigh; record only)
 
 - Record `records/qnm/im_dominant_source.md`, evidence tarball + md5, identities `wolfram/im_source/stencil_work.wl` (25/25 PASS, dispatcher run, `run_all.log`). MPA1_SR, GREEN_CELL, 801 x 8, (8,3), stop 1e-12. Im in 1e-9 code units.
