@@ -6,6 +6,19 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: QNM execution-schedule and memory-layout design (Fable; record only, no production change)
+
+- `records/qnm/qnm_schedule_design.md` (130 lines), TSV, evidence tarball + md5. Rows disp-ci / il-ci (rotating CI tests, 201 x 8) / disp-mpa / il-mpa (MPA1_SR chi 0.50, 801 x 8). M4 Max, Accelerate, -O3 -march=native, one thread, single runs alone.
+- Finding 1 [M]: block LU + condition estimate + block solves are 72.1 / 40.9 / 64.3 / 45.1 % of survey wall, set by kernel choice not flops: `zgetrs` 18-20 GF/s, `zgemm` 115-145, `dgemm` on separate real/imaginary planes 380 (block size 80). `zgetrs` does 3 of 12.67 s^3 LU flops but 60-62 % of LU time.
+- Finding 2 [M]: condition estimate 7.9-16.7 % of wall at 3.7 GF/s effective (3 `zgemm` + `zgetrs` + 5 copies per block per single-column step).
+- Finding 3 [M]: jets, A'U and the IL weak projection (8.5-19.6 % of IL rows) traverse against storage order; weak rank-3 update done one point at a time.
+- Scratch prototypes, wall measured (predicted): A complex inverse-form LU + fused sweeps -24.4 (-35.6) / -10.9 (-21.4) / -23.3 (-34.2) / -18.9 (-24.1) %; B the same on real planes -51.3 (-57.7) / -21.3 (-33.1) / -43.6 (-52.1) / -29.9 (-36.6) %, i.e. 44.26 -> 21.55, 76.96 -> 60.54, 167.93 -> 94.76, 152.00 -> 106.49 s. Roots one to one in all eight rows, node counts equal, largest gap 2.6e-11 |omega|; damping moves up to 4.9e-5 of itself on the weakest-damped roots.
+- Shortfall vs prediction: other phases grew because the survey model-query count moves with rounding (disp-mpa 2132 -> 6374 / 4607, +14 to +16 s); call site not isolated (adjacent problem, open).
+- Refuted [M]: allocation churn as a wall cost (sys 4.92 -> 0.24 s, wall unchanged, disp-ci only).
+- Plan: (1) inverse-form LU, in-place fused sweeps (`perturbation_grid_mod.f90:969,1011`, ~+30 lines, sol); (2) real-plane factor store, new helper `plane_product` (needs owner approval), ~+70 lines, Opus; 1+2 can land as one; (3) storage-order jets and chunked weak projection, predicted - / 8 / 1.5 / 9 %, sol; (4) streaming assembly, derived ceiling 8 / 4 / 6 / 4 %, not validated, Opus.
+- Not checked: suite and per-root certificates on the prototypes; repeats at 801 (spread 9 % at disp-ci); other BLAS/CPU; stages 3-4 in the pipeline; IL trial setup (17 % of il-mpa) not designed; inverse-form LU changes the conditioning path (explicit block inverses), judged only by the roots above.
+- Worktree `GRASS.wt/qnm_schedule` pruned; lane scratch /tmp/GRASS-qnm-schedule.work deleted.
+
 ## 2026-11-28: Im remedy round 2 (Astra): 401 failure attributed; shared-moment two-lift fit NOT uniform in h
 
 - `records/qnm/im_remedy_design.md` (dated section), evidence replaced, Wolfram rerun by the dispatcher. Im x 1e9, MPA1_SR sphere.
