@@ -11,6 +11,7 @@ module stationary_f_mode_mod
   use trial_functions_mod, only: make_trial_functions, orthonormal_trial_basis, NONAXISYMMETRIC_TRIAL_BASIS
   use energy_projection_mod, only: project_energy_conservation
   use f_mode_continuation_mod, only: find_projected_mode
+  use toolkit_mod, only: radial_interp_stencil, prepare_radial_stencil, radial_stencil_value
   implicit none
   private
   public :: physical_mode, solve_stationary_f_mode, write_stationary_f_mode, &
@@ -78,20 +79,18 @@ contains
     real(wp), allocatable :: Dz(:,:), Dzz(:,:), Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:)
     real(wp), allocatable :: old_fields(:,:,:), background(:,:,:), potentials(:,:,:,:), jets(:,:,:)
     real(wp), allocatable :: trial(:,:,:), trial_jets(:,:,:,:), h_trial(:,:,:), L_trial(:,:,:)
-    real(wp), allocatable :: matrix(:,:), factors(:,:), rhs(:,:), row_scale(:), jet_map(:), radial_scale(:)
-    real(wp), allocatable :: e(:,:), p(:,:), cs2(:,:), ut(:,:), uphi(:,:), volume(:,:), rootg(:,:)
+    real(wp), allocatable :: rhs(:,:), radial_scale(:), radial_slope(:,:,:), polar_slope(:,:,:)
+    real(wp), allocatable :: e(:,:), p(:,:), cs2(:,:), volume(:,:), rootg(:,:)
     real(wp), allocatable :: nodes(:,:), node_jets(:,:,:,:), &
       node_e(:,:), node_p(:,:), node_cs2(:,:), node_volume(:,:), node_response(:,:)
-    real(wp), allocatable :: vr(:,:), vtheta(:,:), vphi(:,:), huu(:,:), trace_h(:,:), U(:,:)
     real(wp), allocatable :: hc_jets(:,:,:), L_jets(:,:,:)
     real(wp), allocatable :: norm_error(:,:)
-    real(wp) :: q(4,6), hj(6), lj(6), uj(3), coefficient(2,2,6), zero(6), hh, tt
+    real(wp) :: q(4,6), hh, tt
     real(wp) :: sn, norm_u, log_h, theta_factor, estimated_bytes, projected_surface
     real(wp) :: ep_surface, p_surface, ep_center, p_center, value, rhs_norm, response
     real(wp) :: eq_sum(4,4), eq_norm(4,4), gscale(4)
     complex(wp) :: equations(4,4), velocity(4)
-    integer, allocatable :: piv(:)
-    integer :: i, j, k, b, c, ii, jj, row, col, idx, n, nt, np, status, info, field, term, band
+    integer :: i, j, k, b, c, idx, n, nt, np, status, band
     integer :: radial_reach, n_s, n_mu
 
     n_s = perturbation_radial_nodes()
@@ -128,10 +127,9 @@ contains
       Dr, Drr, Dt, Dtt, Dt0, Dtt0, radial_scale, potentials, radial_reach, band)
     estimated_bytes = 8._wp*n*(5*band+2)+6000._wp*np+256._wp*np*nt+24._wp*real(n_s,wp)**2
     if (estimated_bytes > 8._wp*1024._wp**3) return
-    allocate(points(n_s,n_mu), e(n_s,n_mu), p(n_s,n_mu), cs2(n_s,n_mu), &
-      ut(n_s,n_mu), uphi(n_s,n_mu), volume(n_s,n_mu), rootg(n_s,n_mu))
-    e = 0._wp; p = 0._wp; cs2 = 0._wp; ut = 1._wp; uphi = 0._wp; volume = 0._wp
-    rootg = 0._wp; zero = 0._wp; result%support = 0._wp
+    allocate(points(n_s,n_mu), e(n_s,n_mu), p(n_s,n_mu), cs2(n_s,n_mu), volume(n_s,n_mu), rootg(n_s,n_mu))
+    e = 0._wp; p = 0._wp; cs2 = 0._wp; volume = 0._wp
+    rootg = 0._wp; result%support = 0._wp
     result%message = 'Invalid fluid or metric background'
     do j = 1, n_mu
       sn = sqrt(1._wp-result%mu(j)**2)
@@ -155,10 +153,6 @@ contains
           result%status = status
           return
         end if
-        if (e(i,j) > 0._wp) then
-          ut(i,j) = points(i,j)%u(1)
-          uphi(i,j) = points(i,j)%u(4)
-        end if
         rootg(i,j) = exp(q(1,1)+2._wp*q(3,1))*result%r(i)**2*sn
         volume(i,j) = 2._wp*acos(-1._wp)*rootg(i,j)/sn/radial_scale(i)*ws(i)*wm(j)
       end do
@@ -173,13 +167,14 @@ contains
       result%message = 'Invalid stationary surface density moments'
       return
     end if
-    call make_trial_functions(m_mode, j_max, k_max, result%r/r_e, result%mu, trial, status)
+    call make_trial_functions(m_mode, j_max, k_max, result%r/r_e, result%mu, trial, status, &
+      radial_slope=radial_slope, polar_slope=polar_slope, radial_operator=Dr, polar_operator=Dt)
     if (status /= NEUTRAL_OK) return
-    allocate(trial_jets(6,n_s,n_mu,nt))
-    do k = 1, nt
-      call field_jets(trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
-      trial_jets(:,:,:,k) = jets
-    end do
+    allocate(trial_jets(3,n_s,n_mu,nt))
+    trial_jets(1,:,:,:) = trial
+    trial_jets(2,:,:,:) = radial_slope
+    trial_jets(3,:,:,:) = polar_slope
+    deallocate(radial_slope, polar_slope)
     call solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
       trial_jets, 0, 0._wp*result%mu, surface, rhs, result%metric_residual, status, result%factorizations)
     if (status /= NEUTRAL_OK) then
@@ -187,30 +182,14 @@ contains
       result%message = 'Singular fixed-background metric operator'
       return
     end if
-    allocate(h_trial(n_s,n_mu,nt), L_trial(n_s,n_mu,nt), vr(np,nt), vtheta(np,nt), vphi(np,nt), &
-      huu(np,nt), trace_h(np,nt), U(np,nt))
+    allocate(h_trial(n_s,n_mu,nt), L_trial(n_s,n_mu,nt))
     h_trial = 0._wp; L_trial = 0._wp
-    vr = 0._wp; vtheta = 0._wp; vphi = 0._wp; huu = 0._wp; trace_h = 0._wp
     do k = 1, nt
       do j = 1, n_mu
         do i = 2, n_s-1
           idx = 2*((i-2)*n_mu+j-1)
           h_trial(i,j,k) = rhs(idx+1,k)
           L_trial(i,j,k) = rhs(idx+2,k)
-        end do
-      end do
-      call field_jets(h_trial(:,:,k), Dr, Drr, Dt, Dtt, hc_jets)
-      call field_jets(L_trial(:,:,k), Dr, Drr, Dt, Dtt, L_jets)
-      U(:,k) = reshape(trial(:,:,k), [np])
-      do j = 1, n_mu
-        do i = 2, n_s-1
-          idx = i+(j-1)*n_s
-          call stationary_response(points(i,j), m_mode, trial_jets(1:3,i,j,k), hc_jets(:,i,j), L_jets(:,i,j), &
-            equations, velocity, huu(idx,k), trace_h(idx,k), status)
-          if (status /= NEUTRAL_OK) return
-          vr(idx,k) = aimag(velocity(2))
-          vtheta(idx,k) = aimag(velocity(3))
-          vphi(idx,k) = real(velocity(4),wp)
         end do
       end do
     end do
@@ -225,16 +204,14 @@ contains
     if (result%status /= NEUTRAL_OK) return
     allocate(result%delta_U(n_s,n_mu), result%h(n_s,n_mu), result%Lhat(n_s,n_mu), &
       result%delta_ur(n_s,n_mu), result%delta_utheta(n_s,n_mu), result%delta_uphi(n_s,n_mu))
-    result%delta_U = reshape(matmul(U, result%mode%coefficients), [n_s,n_mu])
+    result%delta_U = reshape(matmul(reshape(trial, [np,nt]), result%mode%coefficients), [n_s,n_mu])
     result%h = 0._wp
     result%Lhat = 0._wp
     do k = 1, nt
       result%h = result%h+result%mode%coefficients(k)*h_trial(:,:,k)
       result%Lhat = result%Lhat+result%mode%coefficients(k)*L_trial(:,:,k)
     end do
-    result%delta_ur = reshape(matmul(vr, result%mode%coefficients), [n_s,n_mu])
-    result%delta_utheta = reshape(matmul(vtheta, result%mode%coefficients), [n_s,n_mu])
-    result%delta_uphi = reshape(matmul(vphi, result%mode%coefficients), [n_s,n_mu])
+    result%delta_ur = 0._wp; result%delta_utheta = 0._wp; result%delta_uphi = 0._wp
     call field_jets(result%h, Dr, Drr, Dt, Dtt, hc_jets)
     call field_jets(result%Lhat, Dr, Drr, Dt, Dtt, L_jets)
     call field_jets(result%delta_U, Dr, Drr, Dt, Dtt, jets)
@@ -247,6 +224,9 @@ contains
         call stationary_response(points(i,j), m_mode, jets(1:3,i,j), hc_jets(:,i,j), L_jets(:,i,j), &
           equations, velocity, hh, tt, status)
         if (status /= NEUTRAL_OK) return
+        result%delta_ur(i,j) = aimag(velocity(2))
+        result%delta_utheta(i,j) = aimag(velocity(3))
+        result%delta_uphi(i,j) = real(velocity(4),wp)
         gscale = sqrt(abs([points(i,j)%g(1,1), points(i,j)%g(2,2), points(i,j)%g(3,3), points(i,j)%g(4,4)]))
         do b = 1, 4
           do c = 1, 4
@@ -345,7 +325,6 @@ contains
       Dr, Drr, Dt, Dtt, reference_coefficients, min_overlap, mode, surface_residual, continuity_residual, &
       euler_residual)
     use para_mod, only: r_e, Omega_e
-    use toolkit_mod, only: interp
     integer, intent(in) :: m_mode, k_max
     real(wp), intent(in) :: s(:), mu(:), wm(:), nodes(:,:), node_jets(:,:,:,:), node_e(:,:), node_p(:,:), &
       node_cs2(:,:), node_volume(:,:), node_response(:,:), trial_jets(:,:,:,:)
@@ -354,16 +333,16 @@ contains
     type(projected_mode), intent(out) :: mode
     real(wp), intent(out) :: surface_residual, continuity_residual, euler_residual
     type(stationary_point) :: point
-    real(wp), allocatable :: h_jets(:,:,:,:), L_jets(:,:,:,:), jets(:,:,:), &
+    type(radial_interp_stencil) :: stencil
+    real(wp), allocatable :: h_jets(:,:,:), L_jets(:,:,:), jets(:,:,:), &
       ee(:), pp(:), cs2(:), ut(:), uphi(:), volume(:), U(:,:), Ur(:,:), Utheta(:,:), &
       vr(:,:), vtheta(:,:), vphi(:,:), huu(:,:), trace_h(:,:), energy_matrix(:,:), gram(:,:), &
       weight(:), reference(:), surface_values(:,:), surface_U(:,:), surface_H(:,:), surface_X(:,:), &
-      surface_trials(:,:,:), surface_rows(:,:), transform(:,:), work(:,:), &
-      equation_r(:,:), equation_theta(:,:), equation_phi(:,:), &
+      surface_trials(:,:,:), surface_rows(:,:), transform(:,:), work(:,:), combined(:,:), &
       combined_r(:), combined_theta(:), combined_phi(:)
-    real(wp) :: q(4,6), hj(6), lj(6), uj(6), x, rr, hh, tt, sn
-    real(wp) :: ep, pres, c2, local_euler
-    complex(wp) :: equations(4,4), velocity(4)
+    real(wp) :: q(4,6), hj(6), lj(6), uj(6), rr, hh, tt, sn, c2, local_euler, unit(5), columns(5,5)
+    real(wp) :: local_jets(5,size(h_trial,3)), local_values(5,size(h_trial,3))
+    complex(wp) :: velocity(4)
     complex(wp) :: velocity_gradient(4,2)
     integer :: ns, nq, nm, nt, np, i, j, k, b, idx, status
 
@@ -372,76 +351,52 @@ contains
     nm = size(mu)
     nt = size(h_trial,3)
     np = nq*nm
-    allocate(h_jets(6,ns,nm,nt), L_jets(6,ns,nm,nt), &
-      ee(np), pp(np), cs2(np), ut(np), uphi(np), volume(np), U(np,nt), Ur(np,nt), Utheta(np,nt), &
+    allocate(ee(np), pp(np), cs2(np), ut(np), uphi(np), volume(np), U(np,nt), Ur(np,nt), Utheta(np,nt), &
       vr(np,nt), vtheta(np,nt), vphi(np,nt), huu(np,nt), trace_h(np,nt), surface_values(nt,nm), &
-      surface_U(nt,nm), surface_H(nt,nm), surface_X(nt,nm), equation_r(np,nt), equation_theta(np,nt), &
-      equation_phi(np,nt))
-    euler_residual = 0._wp
-    do k = 1, nt
-      call field_jets(h_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
-      h_jets(:,:,:,k) = jets
-      call field_jets(L_trial(:,:,k), Dr, Drr, Dt, Dtt, jets)
-      L_jets(:,:,:,k) = jets
-    end do
+      surface_U(nt,nm), surface_H(nt,nm), surface_X(nt,nm))
     do j = 1, nm
-      sn = sqrt(1._wp-mu(j)**2)
       do i = 1, nq+1
-        x = nodes(i,j)
-        rr = r_e*x/(1._wp-x)
-        q = node_jets(:,:,i,j)
-        idx = min(i, nq)+(j-1)*nq
-        ep = node_e(i,j)
-        pres = node_p(i,j)
-        c2 = node_cs2(i,j)
-        call prepare_stationary_point(rr, mu(j), q, Omega_e, m_mode, ep, pres, c2, point, status, &
-          surface=i == nq+1, density_response=node_response(i,j))
-        mode%status = status
+        call sample_point()
         if (status /= NEUTRAL_OK) return
+        do b = 1, 5
+          unit = 0._wp; unit(b) = 1._wp
+          hj = 0._wp; hj(1) = unit(4)
+          lj = 0._wp; lj(1) = unit(5)
+          call stationary_response(point, m_mode, unit(1:3), hj, lj, velocity=velocity, h_uu=hh, trace_h=tt, status=status)
+          mode%status = status
+          if (status /= NEUTRAL_OK) return
+          columns(:,b) = [aimag(velocity(2)), aimag(velocity(3)), real(velocity(4),wp), hh, tt]
+        end do
+        do k = 1, nt
+          do b = 1, 3
+            local_jets(b,k) = radial_stencil_value(stencil, trial_jets(b,:,j,k))
+          end do
+          local_jets(4,k) = radial_stencil_value(stencil, h_trial(:,j,k))
+          local_jets(5,k) = radial_stencil_value(stencil, L_trial(:,j,k))
+        end do
+        local_values = matmul(columns, local_jets)
         if (i <= nq) then
-          ee(idx) = ep
-          pp(idx) = pres
+          ee(idx) = node_e(i,j)
+          pp(idx) = node_p(i,j)
           cs2(idx) = c2
           ut(idx) = point%u(1)
           uphi(idx) = point%u(4)
           volume(idx) = node_volume(i,j)
+          U(idx,:) = local_jets(1,:)
+          Ur(idx,:) = local_jets(2,:)
+          Utheta(idx,:) = local_jets(3,:)
+          vr(idx,:) = local_values(1,:)
+          vtheta(idx,:) = local_values(2,:)
+          vphi(idx,:) = local_values(3,:)
+          huu(idx,:) = local_values(4,:)
+          trace_h(idx,:) = local_values(5,:)
+        else
+          surface_U(:,j) = local_jets(1,:)
+          surface_H(:,j) = 0.5_wp*local_values(4,:)
+          surface_X(:,j) = (local_values(1,:)*point%grad_log_ut(2)+ &
+            local_values(2,:)*point%grad_log_ut(3))/point%sigma_ut
+          surface_values(:,j) = surface_U(:,j)+surface_H(:,j)+surface_X(:,j)
         end if
-        do k = 1, nt
-          do b = 1, 6
-            call interp(s, h_jets(b,:,j,k), ns, x, hj(b))
-            call interp(s, L_jets(b,:,j,k), ns, x, lj(b))
-          end do
-          do b = 1, 6
-            call interp(s, trial_jets(b,:,j,k), ns, x, uj(b))
-          end do
-          call stationary_response(point, m_mode, uj(1:3), hj, lj, equations, velocity, hh, tt, status, &
-            uj(4:6), velocity_gradient, local_euler)
-          mode%status = status
-          if (status /= NEUTRAL_OK) return
-          if (i <= nq) then
-            U(idx,k) = uj(1)
-            Ur(idx,k) = uj(2)
-            Utheta(idx,k) = uj(3)
-            vr(idx,k) = aimag(velocity(2))
-            vtheta(idx,k) = aimag(velocity(3))
-            vphi(idx,k) = real(velocity(4),wp)
-            huu(idx,k) = hh
-            trace_h(idx,k) = tt
-            ! cs² times the local baryon equation is regular at a cold surface.
-            equation_r(idx,k) = c2*aimag(velocity_gradient(2,1))+aimag(velocity(2))* &
-              (c2*(q(1,2)+2._wp*q(3,2)+2._wp/rr)+point%grad_log_ut(2))
-            equation_theta(idx,k) = c2*aimag(velocity_gradient(3,2))+aimag(velocity(3))* &
-              (c2*(q(1,3)+2._wp*q(3,3)+mu(j)/sn)+point%grad_log_ut(3))
-            equation_phi(idx,k) = m_mode*(c2*real(velocity(4),wp)+point%u(4)*(uj(1)+0.5_wp*hh+0.5_wp*c2*tt))
-            euler_residual = max(euler_residual, local_euler)
-          else
-            surface_U(k,j) = uj(1)
-            surface_H(k,j) = 0.5_wp*hh
-            surface_X(k,j) = (aimag(velocity(2))*point%grad_log_ut(2)+ &
-              aimag(velocity(3))*point%grad_log_ut(3))/point%sigma_ut
-            surface_values(k,j) = surface_U(k,j)+surface_H(k,j)+surface_X(k,j)
-          end if
-        end do
       end do
     end do
     weight = (ee+pp)*volume
@@ -479,12 +434,54 @@ contains
     surface_residual = sqrt(sum(wm*matmul(mode%coefficients, surface_values)**2)/ &
       max(sum(wm*(matmul(mode%coefficients, surface_U)**2+matmul(mode%coefficients, surface_H)**2+ &
       matmul(mode%coefficients, surface_X)**2)), tiny(1._wp)))
-    combined_r = matmul(equation_r, mode%coefficients)
-    combined_theta = matmul(equation_theta, mode%coefficients)
-    combined_phi = matmul(equation_phi, mode%coefficients)
+    allocate(combined_r(np), combined_theta(np), combined_phi(np), combined(ns,nm))
+    combined = reshape(matmul(reshape(trial_jets(1,:,:,:), [ns*nm,nt]), mode%coefficients), [ns,nm])
+    call field_jets(combined, Dr, Drr, Dt, Dtt, jets)
+    combined = reshape(matmul(reshape(h_trial, [ns*nm,nt]), mode%coefficients), [ns,nm])
+    call field_jets(combined, Dr, Drr, Dt, Dtt, h_jets, first_order_only=.true.)
+    combined = reshape(matmul(reshape(L_trial, [ns*nm,nt]), mode%coefficients), [ns,nm])
+    call field_jets(combined, Dr, Drr, Dt, Dtt, L_jets, first_order_only=.true.)
+    euler_residual = 0._wp
+    do j = 1, nm
+      sn = sqrt(1._wp-mu(j)**2)
+      do i = 1, nq
+        call sample_point()
+        if (status /= NEUTRAL_OK) return
+        hj = 0._wp; lj = 0._wp
+        do b = 1, 6
+          uj(b) = radial_stencil_value(stencil, jets(b,:,j))
+        end do
+        do b = 1, 3
+          hj(b) = radial_stencil_value(stencil, h_jets(b,:,j))
+          lj(b) = radial_stencil_value(stencil, L_jets(b,:,j))
+        end do
+        call stationary_response(point, m_mode, uj(1:3), hj, lj, velocity=velocity, h_uu=hh, trace_h=tt, status=status, &
+          delta_U_second=uj(4:6), velocity_gradient=velocity_gradient, euler_residual=local_euler)
+        mode%status = status
+        if (status /= NEUTRAL_OK) return
+        ! cs² times the local baryon equation is regular at a cold surface.
+        combined_r(idx) = c2*aimag(velocity_gradient(2,1))+aimag(velocity(2))* &
+          (c2*(q(1,2)+2._wp*q(3,2)+2._wp/rr)+point%grad_log_ut(2))
+        combined_theta(idx) = c2*aimag(velocity_gradient(3,2))+aimag(velocity(3))* &
+          (c2*(q(1,3)+2._wp*q(3,3)+mu(j)/sn)+point%grad_log_ut(3))
+        combined_phi(idx) = m_mode*(c2*real(velocity(4),wp)+point%u(4)*(uj(1)+0.5_wp*hh+0.5_wp*c2*tt))
+        euler_residual = max(euler_residual, local_euler)
+      end do
+    end do
     continuity_residual = sqrt(sum(weight*(combined_r+combined_theta+combined_phi)**2))/ &
       max(sqrt(sum(weight*combined_r**2))+sqrt(sum(weight*combined_theta**2))+ &
       sqrt(sum(weight*combined_phi**2)), tiny(1._wp))
+  contains
+    subroutine sample_point()
+      rr = r_e*nodes(i,j)/(1._wp-nodes(i,j))
+      q = node_jets(:,:,i,j)
+      c2 = node_cs2(i,j)
+      idx = min(i, nq)+(j-1)*nq
+      call prepare_stationary_point(rr, mu(j), q, Omega_e, m_mode, node_e(i,j), node_p(i,j), c2, point, status, &
+        surface=i == nq+1, density_response=node_response(i,j))
+      mode%status = status
+      if (status == NEUTRAL_OK) call prepare_radial_stencil(s, ns, nodes(i,j), stencil)
+    end subroutine sample_point
   end subroutine project_stationary_trials
 
   subroutine solve_static_tide(i_out, i_match, tied, result, equation_pair, full_model)
@@ -726,9 +723,9 @@ contains
     real(wp), allocatable :: matrix(:,:), row_scale(:), surface_delta(:,:,:,:), surface_matter(:,:,:,:,:)
     integer, allocatable :: indices(:,:,:)
     real(wp), allocatable :: coefficient(:,:,:)
-    real(wp) :: zero(6), jet_map(6), value, hh, tt, uj(3)
-    complex(wp) :: equations(4,4), velocity(4)
-    integer :: n_s, n_mu, nf, n, nt, band, i, j, k, ii, jj, b, c, field, term, row, col, idx, last_i
+    real(wp) :: zero(6), jet_map(6), value, sources(2,3)
+    complex(wp) :: equations(4,4)
+    integer :: n_s, n_mu, nf, n, nt, band, i, j, ii, jj, b, c, field, term, row, col, idx, last_i
 
     status = NEUTRAL_BAD_INPUT
     factorizations = 0
@@ -799,13 +796,9 @@ contains
           end do
         end do
         if (response_kind /= 0) cycle
-        do k = 1, nt
-          uj = trial_jets(1:3,i,j,k)
-          call stationary_response(points(i,j), m_mode, uj, zero, zero, equations, velocity, hh, tt, status)
-          if (status /= NEUTRAL_OK) return
-          rhs(idx+1,k) = -real(equations(1,1),wp)
-          rhs(idx+2,k) = -aimag(equations(1,2))
-        end do
+        call trial_source(points(i,j), sources, status)
+        if (status /= NEUTRAL_OK) return
+        rhs(idx+1:idx+2,:) = matmul(sources, trial_jets(1:3,i,j,:))
       end do
     end do
     do j = 1, n_mu
@@ -824,7 +817,7 @@ contains
     subroutine unit_response(at, field, term, equations, status, matter_stress)
       type(stationary_point), intent(in) :: at
       integer, intent(in) :: field, term
-      complex(wp), intent(out) :: equations(4,4)
+      complex(wp), intent(out), optional :: equations(4,4)
       integer, intent(out) :: status
       complex(wp), intent(out), optional :: matter_stress(4,4)
       real(wp) :: unit_h(6), unit_l(6), unit_fields(6,6), unit_hh, unit_tt
@@ -846,6 +839,26 @@ contains
           status, matter_stress=matter_stress)
       end if
     end subroutine unit_response
+
+    subroutine trial_source(at, columns, status)
+      type(stationary_point), intent(in) :: at
+      real(wp), intent(out) :: columns(2,3)
+      integer, intent(out) :: status
+      real(wp) :: unit(3), hh, tt
+      complex(wp) :: velocity(4), stress(4,4)
+      integer :: term
+
+      columns = 0._wp
+      status = NEUTRAL_OK
+      if (.not. at%fluid .and. at%density_response == 0._wp) return
+      do term = 1, 3
+        unit = 0._wp; unit(term) = 1._wp
+        call stationary_response(at, m_mode, unit, zero, zero, velocity=velocity, h_uu=hh, trace_h=tt, &
+          status=status, matter_stress=stress)
+        if (status /= NEUTRAL_OK) return
+        columns(:,term) = -selected(-8._wp*acos(-1._wp)*stress, .true.)
+      end do
+    end subroutine trial_source
 
     ! The rows of this response kind taken from the equations (interior: below the outer node).
     function selected(equations, interior) result(values)
@@ -871,10 +884,10 @@ contains
       integer, intent(out) :: status
       complex(wp), allocatable :: density(:,:,:), sources(:,:,:,:), matter(:,:,:,:,:), density_matter(:,:,:,:,:), &
         rows(:,:,:,:), nodal(:,:,:,:,:), delta(:,:,:,:), zeroth(:,:,:,:,:), first_moment(:,:,:,:,:), ones(:)
-      complex(wp) :: unit_equations(4,4), stress(4,4), block(nf,nf,6), node_ones(n_s)
+      complex(wp) :: stress(4,4), block(nf,nf,6), node_ones(n_s)
       real(wp), allocatable :: zero_phase(:)
-      real(wp) :: node_phase(n_s), point_jets(3)
-      integer :: ray, node, p, trial, unit_field, lo, hi, first_point, last_point
+      real(wp) :: node_phase(n_s), columns(2,3)
+      integer :: ray, node, p, unit_field, lo, hi, first_point, last_point
 
       status = NEUTRAL_OK
       allocate(surface_delta(nf,nt,n_s,n_mu), surface_matter(nf,nf,6,n_s,n_mu))
@@ -891,37 +904,31 @@ contains
         density = 0._wp; sources = 0._wp; rows = 0._wp; nodal = 0._wp
         ones = (1._wp, 0._wp); zero_phase = 0._wp
         do p = first_point, last_point
-          do trial = 1, nt
-            if (response_kind /= 0) exit
-            point_jets = surface%trials(:,trial,p)
-            call stationary_response(surface%unit(p), m_mode, point_jets, zero, zero, unit_equations, velocity, hh, tt, &
-              status)
+          if (response_kind == 0) then
+            call trial_source(surface%unit(p), columns, status)
             if (status /= NEUTRAL_OK) return
-            sources(:,trial,0,p) = -selected(unit_equations, .true.)
-            call stationary_response(surface%dry(p), m_mode, point_jets, zero, zero, unit_equations, velocity, hh, tt, &
-              status)
+            sources(:,:,0,p) = matmul(columns, surface%trials(:,:,p))
+            call trial_source(surface%dry(p), columns, status)
             if (status /= NEUTRAL_OK) return
-            density(:,trial,p) = -selected(unit_equations, .true.)
-          end do
+            density(:,:,p) = matmul(columns, surface%trials(:,:,p))
+          end if
           do unit_field = 1, nf
-            call unit_response(surface%unit(p), unit_field, 1, unit_equations, status, stress)
+            call unit_response(surface%unit(p), unit_field, 1, status=status, matter_stress=stress)
             if (status /= NEUTRAL_OK) return
             matter(:,unit_field,1,0,p) = selected(-8._wp*acos(-1._wp)*stress, .true.)
-            call unit_response(surface%dry(p), unit_field, 1, unit_equations, status, stress)
+            call unit_response(surface%dry(p), unit_field, 1, status=status, matter_stress=stress)
             if (status /= NEUTRAL_OK) return
             density_matter(:,unit_field,1,0,p) = selected(-8._wp*acos(-1._wp)*stress, .true.)
           end do
         end do
         do node = lo, hi
-          do trial = 1, nt
-            if (response_kind /= 0) exit
-            call stationary_response(points(node,ray), m_mode, trial_jets(1:3,node,ray,trial), zero, zero, &
-              unit_equations, velocity, hh, tt, status)
+          if (response_kind == 0) then
+            call trial_source(points(node,ray), columns, status)
             if (status /= NEUTRAL_OK) return
-            rows(:,trial,0,node) = -selected(unit_equations, .true.)
-          end do
+            rows(:,:,0,node) = matmul(columns, trial_jets(1:3,node,ray,:))
+          end if
           do unit_field = 1, nf
-            call unit_response(points(node,ray), unit_field, 1, unit_equations, status, stress)
+            call unit_response(points(node,ray), unit_field, 1, status=status, matter_stress=stress)
             if (status /= NEUTRAL_OK) return
             nodal(:,unit_field,1,0,node) = selected(-8._wp*acos(-1._wp)*stress, .true.)
           end do

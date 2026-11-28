@@ -211,7 +211,8 @@ contains
     integer, intent(in) :: m_mode
     real(wp), intent(in) :: delta_U(3), L_field(6)
     real(wp), target, intent(in) :: h_field(6)
-    complex(wp), intent(out) :: equations(4,4), velocity(4)
+    complex(wp), intent(out), optional :: equations(4,4)
+    complex(wp), intent(out) :: velocity(4)
     real(wp), intent(out) :: h_uu, trace_h
     integer, intent(out) :: status
     real(wp), intent(in), optional :: delta_U_second(3)
@@ -228,6 +229,7 @@ contains
     real(wp) :: saved_gradient(4), saved_second(4,4)
     complex(wp) :: field_phase, saved_h, saved_dh(4), saved_ddh(4,4)
     integer :: a, b, c, d, info, metric_field, field_count
+    logical :: first_derivatives
     complex(wp), parameter :: ii = (0._wp,1._wp)
 
     status = NEUTRAL_BAD_INPUT
@@ -250,6 +252,7 @@ contains
       velocity_gradient = 0._wp
     end if
     if (present(euler_residual)) euler_residual = 0._wp
+    first_derivatives = present(equations) .or. present(velocity_gradient)
     ! Gauge73 + Eq88; the printed Eq91 has incompatible t-phi signs.
     field_count = 1
     if (present(full_fields)) then
@@ -342,38 +345,48 @@ contains
         end if
         associate(h_field => selected_field)
           h(a,b) = basis*h_field(1)
-          dh(a,b,:) = dbasis*h_field(1)
-          dh(a,b,2:3) = dh(a,b,2:3)+basis*h_field(2:3)
-          ddh(a,b,:,:) = ddbasis*h_field(1)
-          do c = 2, 3
-            ddh(a,b,c,:) = ddh(a,b,c,:)+dbasis*h_field(c)
-            ddh(a,b,:,c) = ddh(a,b,:,c)+dbasis*h_field(c)
-          end do
-          ddh(a,b,2,2) = ddh(a,b,2,2)+basis*h_field(4)
-          ddh(a,b,2,3) = ddh(a,b,2,3)+basis*h_field(5)
-          ddh(a,b,3,2) = ddh(a,b,2,3)
-          ddh(a,b,3,3) = ddh(a,b,3,3)+basis*h_field(6)
+          if (first_derivatives) then
+            dh(a,b,:) = dbasis*h_field(1)
+            dh(a,b,2:3) = dh(a,b,2:3)+basis*h_field(2:3)
+          end if
+          if (present(equations)) then
+            ddh(a,b,:,:) = ddbasis*h_field(1)
+            do c = 2, 3
+              ddh(a,b,c,:) = ddh(a,b,c,:)+dbasis*h_field(c)
+              ddh(a,b,:,c) = ddh(a,b,:,c)+dbasis*h_field(c)
+            end do
+            ddh(a,b,2,2) = ddh(a,b,2,2)+basis*h_field(4)
+            ddh(a,b,2,3) = ddh(a,b,2,3)+basis*h_field(5)
+            ddh(a,b,3,2) = ddh(a,b,2,3)
+            ddh(a,b,3,3) = ddh(a,b,3,3)+basis*h_field(6)
+          end if
         end associate
         if (present(full_fields)) then
           h(a,b) = saved_h+field_phase*h(a,b)
-          dh(a,b,:) = saved_dh+field_phase*dh(a,b,:)
-          ddh(a,b,:,:) = saved_ddh+field_phase*ddh(a,b,:,:)
+          if (first_derivatives) dh(a,b,:) = saved_dh+field_phase*dh(a,b,:)
+          if (present(equations)) ddh(a,b,:,:) = saved_ddh+field_phase*ddh(a,b,:,:)
         end if
         end do
       end do
     end do
     if (.not. present(full_fields)) then
     h(1,2) = ii*L_field(1); h(2,1) = h(1,2)
-    dh(1,2,:) = 0._wp; dh(1,2,2:3) = ii*L_field(2:3); dh(2,1,:) = dh(1,2,:)
-    ddh(1,2,:,:) = 0._wp
-    ddh(1,2,2,2) = ii*L_field(4); ddh(1,2,2,3) = ii*L_field(5)
-    ddh(1,2,3,2) = ii*L_field(5); ddh(1,2,3,3) = ii*L_field(6)
-    ddh(2,1,:,:) = ddh(1,2,:,:)
+    if (first_derivatives) then
+      dh(1,2,:) = 0._wp; dh(1,2,2:3) = ii*L_field(2:3); dh(2,1,:) = dh(1,2,:)
     end if
-    dh(:,:,4) = ii*real(m_mode,wp)*h
-    ddh(:,:,:,4) = ii*real(m_mode,wp)*dh
-    ddh(:,:,4,:) = ddh(:,:,:,4)
-    ddh(:,:,4,4) = -real(m_mode*m_mode,wp)*h
+    if (present(equations)) then
+      ddh(1,2,:,:) = 0._wp
+      ddh(1,2,2,2) = ii*L_field(4); ddh(1,2,2,3) = ii*L_field(5)
+      ddh(1,2,3,2) = ii*L_field(5); ddh(1,2,3,3) = ii*L_field(6)
+      ddh(2,1,:,:) = ddh(1,2,:,:)
+    end if
+    end if
+    if (present(equations)) then
+      dh(:,:,4) = ii*real(m_mode,wp)*h
+      ddh(:,:,:,4) = ii*real(m_mode,wp)*dh
+      ddh(:,:,4,:) = ddh(:,:,:,4)
+      ddh(:,:,4,4) = -real(m_mode*m_mode,wp)*h
+    end if
     h_uu = real(dot_product(point%u, matmul(h, point%u)),wp)
     trace_h = real(sum(point%gi*h),wp)
     velocity = 0._wp; stress = 0._wp
@@ -439,12 +452,13 @@ contains
         velocity = cmplx(rhs(:,1), 0._wp, wp)
         velocity(2:3) = ii*velocity(2:3)
       end if
-      dp = (point%e+point%p)*f
-      de = point%density_response*f
-      call trace_reversed_stress(point, de, dp, velocity, h, stress)
+      if (present(equations) .or. present(matter_stress)) then
+        dp = (point%e+point%p)*f
+        de = point%density_response*f
+        call trace_reversed_stress(point, de, dp, velocity, h, stress)
+      end if
     end if
-    call linearized_ricci(point, h, dh, ddh, ricci)
-    if (.not. point%fluid .and. point%density_response > 0._wp) then
+    if ((present(equations) .or. present(matter_stress)) .and. .not. point%fluid .and. point%density_response > 0._wp) then
       ! Density stress per unit response without a fluid state (density response 1 at a surface product point).
       if (point%static_tide) then
         de = point%density_response*(0.5_wp*h_uu)
@@ -453,7 +467,10 @@ contains
       end if
       call trace_reversed_stress(point, de, 0._wp, velocity, h, stress)
     end if
-    equations = ricci-8._wp*acos(-1._wp)*stress
+    if (present(equations)) then
+      call linearized_ricci(point, h, dh, ddh, ricci)
+      equations = ricci-8._wp*acos(-1._wp)*stress
+    end if
     if (present(matter_stress)) matter_stress = stress
     status = NEUTRAL_OK
   end subroutine stationary_response

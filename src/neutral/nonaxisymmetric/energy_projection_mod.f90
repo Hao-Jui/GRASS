@@ -19,7 +19,8 @@ contains
     real(wp), intent(in) :: h_uu(:,:), h_trace(:,:)
     real(wp), allocatable, intent(out) :: A(:,:), gram(:,:)
     integer, intent(out) :: status
-    real(wp) :: weight, inv_cs2, sigma_ut, compression, azimuth
+    real(wp) :: weight, inv_cs2, sigma_ut, compression, azimuth, source
+    real(wp) :: weighted_U(size(delta_U,2))
     integer :: i, j, k, nr, n, ios
 
     status = NEUTRAL_BAD_INPUT
@@ -70,14 +71,16 @@ contains
       if (weight == 0._wp) cycle
       inv_cs2 = 1._wp/dp_de(k)
       sigma_ut = real(m_mode,wp)*Omega*ut(k)
+      weighted_U = weight*delta_U(k,:)
       do i = 1, n
         compression = delta_U(k,i)*inv_cs2 + &
           0.5_wp*((1._wp + inv_cs2)*h_uu(k,i) + h_trace(k,i))
         azimuth = real(m_mode,wp)*(delta_uphi(k,i) - 0.5_wp*h_uu(k,i)*uphi(k))/sigma_ut
+        source = compression+azimuth
         do j = 1, n
-          A(j,i) = A(j,i) + weight*(delta_U(k,j)*(compression + azimuth) - &
+          A(j,i) = A(j,i) + weight*(delta_U(k,j)*source - &
             (delta_ur(k,i)*dU_dr(k,j) + delta_utheta(k,i)*dU_dtheta(k,j))/sigma_ut)
-          gram(j,i) = gram(j,i) + weight*delta_U(k,j)*delta_U(k,i)
+          gram(j,i) = gram(j,i) + weighted_U(j)*delta_U(k,i)
         end do
       end do
     end do

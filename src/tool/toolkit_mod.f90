@@ -14,7 +14,7 @@ module toolkit_mod
   use precision_mod, only: wp
   use spectral_hub_mod, only: legendre_sequence
   implicit none
-  private :: barycentric_terms, radial_stencil_value
+  private :: barycentric_terms
 
   integer, parameter :: n_order = 4
   integer, parameter :: pt_window = n_order + 1
@@ -253,12 +253,12 @@ contains
     integer :: k
 
     if (stencil%node /= 0) then
-      y = values(stencil%node)
+      y = values(stencil%first+stencil%node-1)
       return
     end if
     y = 0._wp
     do k = 1, size(stencil%terms)
-      y = y+stencil%terms(k)*values(k)
+      y = y+stencil%terms(k)*values(stencil%first+k-1)
     end do
     y = y/stencil%den
   end function radial_stencil_value
@@ -267,11 +267,14 @@ contains
     type(radial_interp_stencil), intent(in) :: stencil
     complex(wp), intent(in) :: values(:)
     integer :: lo, hi
+    type(radial_interp_stencil) :: local
 
     lo = stencil%first
     hi = lo+size(stencil%terms)-1
-    y = cmplx(radial_stencil_value(stencil, real(values(lo:hi),wp)), &
-      radial_stencil_value(stencil, aimag(values(lo:hi))), wp)
+    local = stencil
+    local%first = 1
+    y = cmplx(radial_stencil_value(local, real(values(lo:hi),wp)), &
+      radial_stencil_value(local, aimag(values(lo:hi))), wp)
   end function complex_radial_value
 
   pure subroutine interp(xp, yp, np, xb, yb)
@@ -281,7 +284,7 @@ contains
     type(radial_interp_stencil) :: stencil
 
     call prepare_radial_stencil(xp, np, xb, stencil)
-    yb = radial_stencil_value(stencil, yp(stencil%first:stencil%first+2*n_order))
+    yb = radial_stencil_value(stencil, yp)
   end subroutine interp
 
   ! Product weights on sin((2n-1) theta) dmu (gama) or, with cosine, on cos(2(n-1) theta) dtheta (psi, mean first). The fields are

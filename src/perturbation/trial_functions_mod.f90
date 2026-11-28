@@ -22,12 +22,13 @@ contains
   ! (2k r^{2k-1} P_2k, r^{2k-2} P^1_2k) for k = 1..k_max, each a smooth Cartesian vector field;
   ! radial_slope and polar_slope return d(zeta^r/r_e)/d(r/r_e) and d(zeta^theta)/d(theta).
   subroutine make_trial_functions(m_mode, j_max, k_max, r_bar, mu, delta_U, status, polar, radial_slope, &
-      polar_slope)
+      polar_slope, radial_operator, polar_operator)
     integer, intent(in) :: m_mode, j_max, k_max
     real(wp), intent(in) :: r_bar(:), mu(:)
     real(wp), allocatable, intent(out) :: delta_U(:,:,:)
     integer, intent(out) :: status
     real(wp), allocatable, intent(out), optional :: polar(:,:,:), radial_slope(:,:,:), polar_slope(:,:,:)
+    real(wp), intent(in), optional :: radial_operator(:,:), polar_operator(:,:)
     real(wp) :: harmonic(size(mu)), harmonic_slope(size(mu)), normalization, sine
     real(wp), allocatable :: factor(:,:), factor_slope(:,:), dr(:,:,:), dt(:,:,:)
     integer :: i, j, k, n, l, ios
@@ -48,6 +49,12 @@ contains
     if (size(r_bar) == 0 .or. size(mu) == 0) return
     if (.not. all(ieee_is_finite(r_bar)) .or. .not. all(ieee_is_finite(mu))) return
     if (any(r_bar < 0._wp) .or. any(abs(mu) > 1._wp)) return
+    if (present(radial_operator)) then
+      if (.not. present(radial_slope) .or. any(shape(radial_operator) /= size(r_bar))) return
+    end if
+    if (present(polar_operator)) then
+      if (.not. present(polar_slope) .or. any(shape(polar_operator) /= size(mu))) return
+    end if
 
     n = (j_max + 1)*(k_max + 1)
     allocate(delta_U(size(r_bar),size(mu),n), factor(size(r_bar),0:j_max), factor_slope(size(r_bar),0:j_max), &
@@ -76,16 +83,21 @@ contains
         harmonic(i) = plgndr(l, m_mode, mu(i))/normalization
       end do
       if (present(polar_slope)) then
-        harmonic_slope = 0._wp
-        do i = 1, size(mu)
-          sine = sqrt((1._wp-mu(i))*(1._wp+mu(i)))
-          if (sine == 0._wp) cycle
-          ! d_theta P_l^m = m cot(theta) P_l^m + P_l^(m+1) in the plgndr convention.
-          harmonic_slope(i) = m_mode*mu(i)*harmonic(i)/sine
-          if (l > m_mode) harmonic_slope(i) = harmonic_slope(i)+plgndr(l, m_mode+1, mu(i))/normalization
-        end do
+        if (present(polar_operator)) then
+          harmonic_slope = matmul(polar_operator, harmonic)
+        else
+          harmonic_slope = 0._wp
+          do i = 1, size(mu)
+            sine = sqrt((1._wp-mu(i))*(1._wp+mu(i)))
+            if (sine == 0._wp) cycle
+            ! d_theta P_l^m = m cot(theta) P_l^m + P_l^(m+1) in the plgndr convention.
+            harmonic_slope(i) = m_mode*mu(i)*harmonic(i)/sine
+            if (l > m_mode) harmonic_slope(i) = harmonic_slope(i)+plgndr(l, m_mode+1, mu(i))/normalization
+          end do
+        end if
       end if
       call radial_family(r_bar, l, factor, factor_slope)
+      if (present(radial_operator)) factor_slope = matmul(radial_operator, factor)
       do j = 0, j_max
         n = n + 1
         do i = 1, size(r_bar)
