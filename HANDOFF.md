@@ -6,6 +6,24 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 Stage 3: chunked IL weak projection landed (small gain); storage-order jets rejected
+
+- LANDED fa7f1f5 (+28 lines, `potential_qnm_mod.f90` `evaluate_potential_form`, no new routine; record
+  `records/qnm/stage3_jets_weak.md`, evidence md5 b80c0c23ce35ce24e98a00ae2adcbec7): IL weak projection accumulated
+  per chunk of up to 256 consecutive wet points with two `dgemm` per derivative order on real planes.
+- Walls [M], two runs each, alone, base 8015a87 -> new: il-ci 52.95, 51.99 -> 51.63, 51.10 s (user 47.15, 46.90 ->
+  45.93, 46.02; about -2 %, model queries 2438 -> 2494); il-mpa 104.73, 103.94 -> 96.91, 97.87 s. CAVEAT (dispatcher
+  reading of the evidence logs): on il-mpa the model-query count fell 3029 -> 1302 by rounding (the declined
+  query-count sensitivity), which at about 3.7 ms per query accounts for about 6 s of the 7 s; the kernel's own gain
+  there is about 1 s. Design prediction 8-9 % NOT met; realised about 1-2 %.
+- Roots 59/59 one to one on the IL rows, worst gap 0.08 of allowance. S / S' / S'' gaps 3.4e-15 / 2.7e-15 / 1.1e-14.
+  Suite on dev: 75/75, 88 s. IL CI pins moved at most 1.0e-8 Hz (derivative field), inside tolerance.
+- REJECTED: storage-order jets (+63 lines candidate, patch in evidence, code removed): roots 135/135 but every
+  timing range overlapped the base's (il-mpa 3.16 s gain on run 1, 0.51 s on run 2). Reopen only with a clock showing
+  the jets phase share above the run-to-run spread (about 3 %).
+- Not checked: jet and weak phase shares after the plane-LU landing (production clocks do not give them).
+- Stage 4 (streaming assembly, Opus, derived ceiling 4-8 %) not funded.
+
 ## 2026-11-28 Stage 3 lane dispatched; model-query fix declined
 
 - Owner: "leave it" on the rounding-sensitive model-query count (`qnm_mode_mod.f90:2428`, options (a)-(c) in
