@@ -511,9 +511,11 @@ contains
       do panel = 1, geometry_panels
         start = left+(panel-1)*step
         finish = left+panel*step
+        ! A rounded empty panel has zero radial measure and leaves the enthalpy bounds unchanged.
+        if (finish == start) cycle
         bounds(2) = bounds(1)
         bounds(1) = h_b
-        if (panel < geometry_panels) bounds(1) = model(finish)
+        if (panel < geometry_panels .and. finish < b) bounds(1) = model(finish)
         span = bounds(2)-bounds(1)
         if (.not. (span > 0._wp)) then
           if (.not. present(found)) error stop 'EOS cell product rule: nonmonotone enthalpy panel'

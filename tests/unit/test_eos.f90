@@ -6,6 +6,8 @@ program test_eos
   use eos_mod, only: loadEos, p_at_e, e_at_p, p_at_e_dual, trace_at_e, &
                      n0_at_e, n0_at_h, e_at_h, p_at_h, h_at_p, &
                      pe_at_h, pressure_derivative_n, eos_tail_state, tail_gamma, tail_a, tail_k
+  use eos_product_quadrature_mod, only: eos_product_rule, prepare_eos_product_rule, eos_cell_products, &
+    EOS_PRODUCT_NODES, EOS_PRODUCT_PRESSURE
   use ad_mod, only: dual
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan, ieee_positive_inf
   implicit none
@@ -132,11 +134,42 @@ program test_eos
   call assert_true("e_at_h low-h finite", &
     ieee_is_finite(e_at_h(exp(log_h(2)))))
 
+  block
+    type(eos_product_rule) :: rule
+    real(wp), parameter :: left = 0.4375_wp, right = nearest(left,1._wp)
+    real(wp) :: x(EOS_PRODUCT_NODES,2), w(EOS_PRODUCT_NODES,2,2,2), log_h_nodes(EOS_PRODUCT_NODES,2)
+    integer :: status
+    logical :: found
+
+    call prepare_eos_product_rule(EOS_PRODUCT_PRESSURE, rule, status, structural=.true.)
+    call assert_true('structural EOS product rule prepared', status == 0)
+    if (status == 0) then
+      call eos_cell_products(rule, left, right, right, left+panel_enthalpy(left), 1._wp, &
+        panel_enthalpy(left), panel_enthalpy(right), panel_enthalpy, panel_local_enthalpy, x, w, log_h_nodes, found, &
+        profile=[panel_enthalpy(left),left-right,0._wp,0._wp])
+      call assert_true('one-ULP EOS piece accepts rounded empty panels', found)
+      call assert_rel_near('one-ULP EOS piece retains its pressure', p_at_h(enthalpy_min+panel_enthalpy(left)), &
+        sum(w(:,:,2,:)), 1.e-12_wp)
+    end if
+  end block
+
   call tail_checks('MPA1')
   call analytic_checks
   call tail_checks('neutral_N1_K100')
   call test_summary("eos_mod")
 contains
+  real(wp) function panel_enthalpy(x)
+    real(wp), intent(in) :: x
+
+    panel_enthalpy = 0.05_wp+(0.4375_wp-x)
+  end function panel_enthalpy
+
+  real(wp) function panel_local_enthalpy(t)
+    real(wp), intent(in) :: t
+
+    panel_local_enthalpy = panel_enthalpy(0.4375_wp)-(t-1._wp)*spacing(0.4375_wp)
+  end function panel_local_enthalpy
+
   subroutine tail_checks(table)
     character(*), intent(in) :: table
     real(wp) :: h1, p1, e1, n1, et, pt, nt, ht, cs, scale, left, right, dl, dr, ng
