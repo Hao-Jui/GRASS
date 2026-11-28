@@ -4,7 +4,7 @@ module potential_qnm_mod
   ! on trial functions; the metric is eliminated by one band solve and the weak form of R30 is projected on the trials.
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
-  use lapack_interfaces_mod, only: dgemm
+  use lapack_interfaces_mod, only: dgemm, zgemm
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_DEGENERATE, NEUTRAL_BRANCH_LOST
   use toolkit_mod, only: radial_interp_stencil, prepare_radial_stencil, complex_radial_value, &
     interp_stencil, n_order, max_or_nan
@@ -69,6 +69,9 @@ module potential_qnm_mod
     real(wp), allocatable :: grid_poles(:,:,:), quad_poles(:,:,:), stencil_weights(:,:,:)
     real(wp), allocatable :: grid_admission(:,:,:), quad_admission(:,:,:)
     complex(wp), allocatable :: matter_terms(:,:,:,:,:,:), rhs_terms(:,:,:,:,:), weak_terms(:,:,:,:,:)
+    real(wp) :: cowling_map = 0._wp
+    integer :: cowling_exterior_terms = 3
+    complex(wp), allocatable :: cowling_terms(:,:)
     ! Surface package (records/qnm/il_surface_package_design.md): support nodes per ray, the deconvolution kernel,
     ! product points (ray, cell, position, weights w(endpoint, kind), background jets, p/(e+p), trial jets, unphased
     ! density factor).
@@ -411,7 +414,7 @@ contains
     integer, intent(out) :: status
     integer, intent(in), optional :: trial_slot, trial_count
     integer(clock_kind) :: started, finished, rate
-    integer :: slot
+    integer :: slot, j
     integer, allocatable :: cols(:)
     logical :: reset, valid, nested
 
@@ -446,6 +449,8 @@ contains
             state%trials(1)%retained_gram = state%trials(1)%setup%gram
             call move_alloc(state%trials(1)%setup, trial%setup)
             associate(setup => trial%setup)
+              if (allocated(setup%cowling_terms)) setup%cowling_terms = &
+                setup%cowling_terms([(cols+(cols(j)-1)*setup%nt, j = 1, size(cols))],:)
               setup%nt = size(cols)
               setup%gram = setup%gram(cols,cols)
               setup%trial_jets = setup%trial_jets(:,:,:,cols)
@@ -1391,6 +1396,7 @@ contains
     setup%coefficient_gap = gap
     status = NEUTRAL_DEGENERATE
     if (np < 1) return
+    call prepare_cowling_compression(setup)
     setup%coefficient_form = .true.
     status = NEUTRAL_OK
 
@@ -1627,6 +1633,165 @@ contains
     end subroutine weak_maps
   end subroutine prepare_potential_form
 
+  ! Project the affine and corotation terms exactly and the inertial residues onto the paired disk basis.
+  subroutine prepare_cowling_compression(setup)
+    type(potential_qnm_setup), intent(inout) :: setup
+    integer, parameter :: batch = 96
+    real(wp), parameter :: tolerance = 1.e-14_wp
+    complex(wp), allocatable :: weighted(:,:), residues(:,:)
+    complex(wp) :: integral(setup%nt,setup%nt), output(3,setup%nt), mapping(3,3)
+    complex(wp) :: unit_pole, square_pole, mapped_pole, coefficient
+    real(wp) :: trial(3,setup%nt), ut, t, a, center, half, extent, radius(2), rate(2)
+    integer :: i, j, k, n, order, n_pending, component, nterms, pairs(2)
+
+    n = setup%nt
+    center = 0.5_wp*sum(setup%pole_hull)+real(setup%m_mode,wp)*setup%Omega
+    half = 0.5_wp*(setup%pole_hull(2)-setup%pole_hull(1))
+    nterms = 3
+    if (half > 0._wp) then
+      extent = 1._wp+node_clearance/half
+      radius(1) = half/(half+node_clearance+sqrt(node_clearance*(2._wp*half+node_clearance)))
+      ! The exterior bounds hold at these extents and improve as clearance increases (paired_disk.wl).
+      a = 0._wp
+      rate(1) = radius(1)**2
+      if (extent >= 1.05204_wp) then
+        a = 0.264_wp; rate(1) = 0.305_wp
+      else if (extent >= 1.01419_wp) then
+        a = 0.402_wp; rate(1) = 0.439_wp
+      end if
+      ! An ellipse of constant disk radius lies within its semiminor axis of the pole segment.
+      radius(2) = half/(node_clearance+abs(cmplx(half,node_clearance,wp)))
+      t = radius(2)**2
+      rate(2) = (t+a)/(1._wp+a*t)
+      pairs = max(1, ceiling(log(tolerance*(1._wp-radius)/2._wp)/log(max(rate,tiny(1._wp)))))
+      setup%cowling_exterior_terms = 4+2*pairs(1)
+      nterms = max(setup%cowling_exterior_terms, 4+2*pairs(2))
+      setup%cowling_map = a
+      allocate(residues(n*n,batch), weighted(batch,nterms-3))
+    end if
+    a = setup%cowling_map
+    allocate(setup%cowling_terms(n*n,nterms))
+    setup%cowling_terms = 0._wp
+    n_pending = 0
+    do j = 1, size(setup%quad_fluid,2)
+      do i = 1, size(setup%quad_fluid,1)
+        if (.not. setup%quad_fluid(i,j)) cycle
+        trial = setup%quad_trials(:,i,j,:)
+        ut = setup%quad_admission(1,i,j)
+        do k = 1, 2+setup%poles
+          mapping = setup%weak_terms(:,31:33,k,i,j)
+          if (k > 2) mapping = mapping/ut
+          output = matmul(mapping,trial)
+          integral = 0._wp
+          call add_potential_weak_projection(trial, setup%volume(i,j), output, integral)
+          component = min(k, 3)
+          if (k > 2) then
+            if (setup%quad_poles(k-2,i,j) /= 0._wp) component = 0
+          end if
+          if (component > 0) then
+            setup%cowling_terms(:,component) = setup%cowling_terms(:,component)+reshape(integral,[n*n])
+          else
+            t = (setup%quad_poles(k-2,i,j)/ut-center)/half
+            t = max(-1._wp,min(1._wp,t))
+            unit_pole = cmplx(t,sqrt((1._wp-t)*(1._wp+t)),wp)
+            square_pole = unit_pole**2
+            mapped_pole = (square_pole-a)/(1._wp-a*square_pole)
+            coefficient = (1._wp-a*a)/(1._wp-a*square_pole)
+            n_pending = n_pending+1
+            residues(:,n_pending) = reshape(integral,[n*n])
+            weighted(n_pending,1) = 1._wp
+            do order = 1, (nterms-4)/2
+              weighted(n_pending,2*order) = 2._wp*real(coefficient,wp)
+              weighted(n_pending,2*order+1) = 2._wp*real(unit_pole*coefficient,wp)
+              coefficient = coefficient*mapped_pole
+            end do
+            if (n_pending == batch) call accumulate_batch()
+          end if
+        end do
+      end do
+    end do
+    if (n_pending > 0) call accumulate_batch()
+
+  contains
+
+    subroutine accumulate_batch()
+      call zgemm('N', 'N', n*n, nterms-3, n_pending, (1._wp,0._wp), residues, n*n, weighted, batch, &
+        (1._wp,0._wp), setup%cowling_terms(:,4:), n*n)
+      n_pending = 0
+    end subroutine accumulate_batch
+  end subroutine prepare_cowling_compression
+
+  ! Apply the same coefficient matrices to the value and the requested lambda derivatives.
+  subroutine evaluate_cowling_compression(setup, lambda, S, dS, d2S)
+    type(potential_qnm_setup), intent(in) :: setup
+    complex(wp), intent(in) :: lambda
+    complex(wp), allocatable, intent(out) :: S(:,:)
+    complex(wp), allocatable, intent(out), optional :: dS(:,:), d2S(:,:)
+    complex(wp) :: y, z, sroot, q, q1, q2, g, g1, g2, v, v1, v2, b, b1, b2, u, u1, u2, a
+    complex(wp) :: even(0:2), odd(0:2), pole
+    complex(wp) :: weights(size(setup%cowling_terms,2),0:2), pencil(setup%nt**2,0:2)
+    real(wp) :: half, side
+    integer :: n, nterms, term, jets
+
+    n = setup%nt
+    nterms = size(setup%cowling_terms,2)
+    jets = 1
+    if (present(dS)) jets = 2
+    if (present(d2S)) jets = 3
+    pole = 1._wp/(-ii*lambda+real(setup%m_mode,wp)*setup%Omega)
+    weights(1,:) = [(1._wp,0._wp),(0._wp,0._wp),(0._wp,0._wp)]
+    weights(2,:) = [lambda,(1._wp,0._wp),(0._wp,0._wp)]
+    weights(3,:) = [pole,ii*pole**2,-2._wp*pole**3]
+    if (nterms > 3) then
+      half = 0.5_wp*(setup%pole_hull(2)-setup%pole_hull(1))
+      y = -ii*lambda-0.5_wp*sum(setup%pole_hull)
+      if (abs(real(y,wp)) >= half+node_clearance) nterms = setup%cowling_exterior_terms
+      side = sign(1._wp,real(y,wp))
+      z = side*y/half
+      sroot = sqrt(z-1._wp)*sqrt(z+1._wp)
+      g = side/(half*sroot)
+      q = side/(z+sroot)
+      g1 = -y*g**3
+      g2 = -g**3+3._wp*y*y*g**5
+      q1 = -q*g
+      q2 = q*(g*g-g1)
+      a = setup%cowling_map
+      v = q*q
+      v1 = 2._wp*q*q1
+      v2 = 2._wp*(q1*q1+q*q2)
+      b = 1._wp/(1._wp-a*v)
+      b1 = a*b*b*v1
+      b2 = a*b*b*v2+2._wp*a*a*b**3*v1*v1
+      u = (v-a)*b
+      u1 = (1._wp-a*a)*b*b*v1
+      u2 = (1._wp-a*a)*(b*b*v2+2._wp*a*b**3*v1*v1)
+      weights(4,:) = [-g,ii*g1,g2]
+      even = [g*b,g1*b+g*b1,g2*b+2._wp*g1*b1+g*b2]
+      do term = 5, nterms, 2
+        odd = [q*even(0),q1*even(0)+q*even(1),q2*even(0)+2._wp*q1*even(1)+q*even(2)]
+        weights(term,:) = [even(0),-ii*even(1),-even(2)]
+        weights(term+1,:) = [odd(0),-ii*odd(1),-odd(2)]
+        even = [u*even(0),u1*even(0)+u*even(1),u2*even(0)+2._wp*u1*even(1)+u*even(2)]
+      end do
+    end if
+    call zgemm('N', 'N', n*n, jets, nterms, (1._wp,0._wp), setup%cowling_terms, n*n, weights, size(weights,1), &
+      (0._wp,0._wp), pencil, n*n)
+    S = reshape(pencil(:,0),[n,n])
+    if (present(dS)) dS = reshape(pencil(:,1),[n,n])
+    if (present(d2S)) d2S = reshape(pencil(:,2),[n,n])
+  end subroutine evaluate_cowling_compression
+
+  subroutine add_potential_weak_projection(trial, volume, outputs, S)
+    real(wp), intent(in) :: trial(:,:), volume
+    complex(wp), intent(in) :: outputs(:,:)
+    complex(wp), intent(inout) :: S(:,:)
+    integer :: jj
+
+    do jj = 1, size(S,2)
+      S(:,jj) = S(:,jj)+volume*(trial(1,:)*outputs(1,jj)-trial(2,:)*outputs(2,jj)-trial(3,:)*outputs(3,jj))
+    end do
+  end subroutine add_potential_weak_projection
+
   ! At the admitted grid_s and quad_s, evaluate node blocks N and the metric sources B/chi.
   ! Assemble and scale A = J N, including the boundary and surface rows, and factor once.
   ! Solve for U, then U' and U'' as requested, subtracting operator-derivative products from each differentiated RHS.
@@ -1654,9 +1819,9 @@ contains
     complex(wp) :: f(3), chi, maps(3,33)
     complex(wp) :: df(3), dmaps(3,33)
     complex(wp) :: d2f(3), d2maps(3,33)
-    real(wp) :: residual, local_rcond, phase
-    integer :: n_s, n_mu, nt, n, np, i, j, k, t, jj, first, last, row, band, factorizations, map_first
-    logical :: with_derivative, with_second, with_metric
+    real(wp) :: residual, local_rcond, phase, omega_real, nearest_pole
+    integer :: n_s, n_mu, nt, n, np, i, j, k, t, jj, first, last, row, band, factorizations, map_first, map_last
+    logical :: with_derivative, with_second, with_metric, projected_cowling
     logical :: mixed_nodes(setup%grid%n_s,setup%grid%n_mu)
 
     status = NEUTRAL_BAD_INPUT
@@ -1780,43 +1945,63 @@ contains
       end if
       if (allocated(blocks)) deallocate(blocks)
     end if
-    allocate(outputs(3,nt), S(nt,nt))
-    S = 0._wp
-    if (with_derivative) then
-      allocate(doutputs(3,nt), dS(nt,nt))
-      dS = 0._wp
+    omega_real = aimag(lambda)
+    nearest_pole = max(setup%pole_hull(1),min(omega_real,setup%pole_hull(2)))
+    projected_cowling = setup%Omega == 0._wp .or. abs(cmplx(omega_real-nearest_pole,real(lambda,wp),wp)) >= node_clearance
+    if (projected_cowling) then
+      call evaluate_cowling_compression(setup, lambda, S, dS, d2S)
+      status = NEUTRAL_OK
+      if (.not. with_metric) return
+    else
+      allocate(S(nt,nt))
+      S = 0._wp
+      if (with_derivative) then
+        allocate(dS(nt,nt))
+        dS = 0._wp
+      end if
+      if (with_second) then
+        allocate(d2S(nt,nt))
+        d2S = 0._wp
+      end if
     end if
-    if (with_second) then
-      allocate(d2outputs(3,nt), d2S(nt,nt))
-      d2S = 0._wp
-    end if
+    map_last = merge(30, 33, projected_cowling)
+    allocate(outputs(3,nt))
+    if (with_derivative) allocate(doutputs(3,nt))
+    if (with_second) allocate(d2outputs(3,nt))
     status = NEUTRAL_BAD_INPUT
     do j = 1, n_mu
       do i = 1, size(setup%quad_fluid,1)
         if (.not. setup%quad_fluid(i,j)) cycle
         f(1:np) = 1._wp/(quad_s(i,j)-setup%quad_poles(1:np,i,j))
         if (.not. all(ieee_is_finite(real(f(1:np), wp))) .or. .not. all(ieee_is_finite(aimag(f(1:np))))) return
-        maps(:,map_first:) = setup%weak_terms(:,map_first:,1,i,j)+lambda*setup%weak_terms(:,map_first:,2,i,j)
+        maps(:,map_first:map_last) = setup%weak_terms(:,map_first:map_last,1,i,j)+ &
+          lambda*setup%weak_terms(:,map_first:map_last,2,i,j)
         do k = 1, np
-          maps(:,map_first:) = maps(:,map_first:)+f(k)*setup%weak_terms(:,map_first:,2+k,i,j)
+          maps(:,map_first:map_last) = maps(:,map_first:map_last)+f(k)*setup%weak_terms(:,map_first:map_last,2+k,i,j)
         end do
         if (with_derivative) then
           df(1:np) = -quad_slope(i,j)*f(1:np)**2
-          dmaps(:,map_first:) = setup%weak_terms(:,map_first:,2,i,j)
+          dmaps(:,map_first:map_last) = setup%weak_terms(:,map_first:map_last,2,i,j)
           do k = 1, np
-            dmaps(:,map_first:) = dmaps(:,map_first:)+df(k)*setup%weak_terms(:,map_first:,2+k,i,j)
+            dmaps(:,map_first:map_last) = dmaps(:,map_first:map_last)+df(k)*setup%weak_terms(:,map_first:map_last,2+k,i,j)
           end do
         end if
         if (with_second) then
           d2f(1:np) = 2._wp*quad_slope(i,j)**2*f(1:np)**3
-          d2maps(:,map_first:) = 0._wp
+          d2maps(:,map_first:map_last) = 0._wp
           do k = 1, np
-            d2maps(:,map_first:) = d2maps(:,map_first:)+d2f(k)*setup%weak_terms(:,map_first:,2+k,i,j)
+            d2maps(:,map_first:map_last) = d2maps(:,map_first:map_last)+d2f(k)*setup%weak_terms(:,map_first:map_last,2+k,i,j)
           end do
         end if
-        outputs = matmul(maps(:,31:33), setup%quad_trials(:,i,j,:))
-        if (with_derivative) doutputs = matmul(dmaps(:,31:33), setup%quad_trials(:,i,j,:))
-        if (with_second) d2outputs = matmul(d2maps(:,31:33), setup%quad_trials(:,i,j,:))
+        if (projected_cowling) then
+          outputs = 0._wp
+          if (with_derivative) doutputs = 0._wp
+          if (with_second) d2outputs = 0._wp
+        else
+          outputs = matmul(maps(:,31:33), setup%quad_trials(:,i,j,:))
+          if (with_derivative) doutputs = matmul(dmaps(:,31:33), setup%quad_trials(:,i,j,:))
+          if (with_second) d2outputs = matmul(d2maps(:,31:33), setup%quad_trials(:,i,j,:))
+        end if
         if (with_metric) then
           first = setup%stencil_first(i,j)
           last = min(n_s, first+size(setup%stencil_weights,1)-1)
@@ -1842,14 +2027,9 @@ contains
               2._wp*matmul(dmaps(:,1:30)-phase*maps(:,1:30), dy)+matmul(maps(:,1:30), d2y))+d2outputs
           end if
         end if
-        do jj = 1, nt
-          S(:,jj) = S(:,jj)+setup%volume(i,j)*(setup%quad_trials(1,i,j,:)*outputs(1,jj)- &
-            setup%quad_trials(2,i,j,:)*outputs(2,jj)-setup%quad_trials(3,i,j,:)*outputs(3,jj))
-          if (with_derivative) dS(:,jj) = dS(:,jj)+setup%volume(i,j)*(setup%quad_trials(1,i,j,:)*doutputs(1,jj)- &
-            setup%quad_trials(2,i,j,:)*doutputs(2,jj)-setup%quad_trials(3,i,j,:)*doutputs(3,jj))
-          if (with_second) d2S(:,jj) = d2S(:,jj)+setup%volume(i,j)*(setup%quad_trials(1,i,j,:)*d2outputs(1,jj)- &
-            setup%quad_trials(2,i,j,:)*d2outputs(2,jj)-setup%quad_trials(3,i,j,:)*d2outputs(3,jj))
-        end do
+        call add_potential_weak_projection(setup%quad_trials(:,i,j,:), setup%volume(i,j), outputs, S)
+        if (with_derivative) call add_potential_weak_projection(setup%quad_trials(:,i,j,:), setup%volume(i,j), doutputs, dS)
+        if (with_second) call add_potential_weak_projection(setup%quad_trials(:,i,j,:), setup%volume(i,j), d2outputs, d2S)
       end do
     end do
     status = NEUTRAL_OK
