@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: P2 (neutral and Dirac trial work) and P6 (nested neutral shooting) LANDED (dev e966f44, 2bddf43, 0d81255; record 071f4a9)
+
+- Record `records/neutral/p2_p6_landing.md`, evidence tarball + md5. Suite on dev 75/75, 99.6 s (6 workers).
+- P2 neutral (+42 lines, `stationary_f_mode_mod.f90`): energy, Gram, surface rows, sigma, continuity vs base <= 1.4e-13 (O(1)-scaled), N1 m = 2, 401 x 40; one evaluation 9.399 -> 3.107 s at (5,2), 14.646 -> 3.445 s at (7,3), single thread, run alone.
+- P2 Dirac (+21 lines): stiffness / inertia <= 5.2e-17 / 5.0e-16, roots <= 3.5e-13 O(1)-scaled; near-zero roots move 2.2e-7 in omega (2.4e-13 in omega^2, square-root amplification of a zero eigenvalue); `test_dirac_qnm_spectrum` 17.31 -> 15.70 s.
+- P6 (+120 lines, `neutral_constraint_mod.f90`): (3,1) shooting then (5,2) finish; enrichment shares one factorisation (2 -> 1); frozen-background R / R_enriched gaps 2.6e-14 / 1.3e-13. Live shoots, 401-node CELL: N1 m = 2 axis / T/W / continuity gaps 9.87e-6 / 3.16e-6 / 5.34e-6 (axis MARGINAL against the 1e-5 shooting tolerance), wall 60.53 -> 39.39 s, fine evaluations 5 -> 5, enrichment shift 1.285e-4 -> 1.200e-4; MPA1 m = 2 gaps 1.97e-9 / 7.1e-10 / 4.9e-12, wall 61.85 -> 25.53 s, fine evaluations 5 -> 3. A supplied continuation reference starts directly at (5,2).
+- Dispatcher errors: K1 Dirac bar stalled the lane twice (near-zero roots; then relative vs O(1) scaling).
+- Not checked: live parity at 801 nodes (blocked by the open knot-rule defect, entry below); m = 3-5 shoots. Worktree `GRASS.wt/p2_p6` pruned. Rollback: `git revert 0d81255 2bddf43 e966f44`.
+
 ## 2026-11-28: DEFECT (open) in the EOS-knot cell rule: 801 x 41 GREEN_CELL equilibria abort on a zero-width panel
 
 - Found by the P2/P6 lane on its BASE (6a14833, no P2/P6 code): N1 K100 (Mb 2.0084, axis 0.708 and 0.73) and MPA1_SR (Mb 2, axis 0.7427), SDIV 801, MDIV 41, stop 1e-12, stop with 'nonmonotone enthalpy panel' / lost knot bracket (`cell_green_mod.f90:735`). Lane diagnosis: a condensation panel with start = finish = 0.4375 (Green ray 1, cell 350, piece 1) and identical enthalpy bounds, guard at `eos_product_quadrature_mod.f90:518`; Brent bracket failure (`:550`) excluded by diagnostic writes. Trace: lane scratch `K2-cell-blocker.txt` (to be in the P2/P6 evidence).
