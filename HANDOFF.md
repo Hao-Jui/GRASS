@@ -6,6 +6,33 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 Real-plane block LU landed; model-query cause found, not fixed
+
+- LANDED (cherry-picks of ceccf19 + cf10f00 from lane `plane_lu`; record `records/qnm/plane_lu_landing.md`, TSV,
+  evidence tarball md5 3e1600d6ddaaeab6e06c43b6ce904c59): `perturbation_grid_mod.f90` block factors stored as real and
+  imaginary planes; each Schur diagonal block factored by `dgetrf` on its real 2s embedding; sweeps fused per block
+  through the one new helper `plane_product` (owner-approved name); new component `block_row%planes`. Net +39 lines.
+  Old complex `zgetrf`/`zgetrs` path removed.
+- DEVIATION from Fable's design: the explicit-inverse form (D^-1 stored) FAILED the root bar (il-mpa root 16 at
+  8.5x / 12.9x its allowance, disp-mpa root 28 at 7.6x / 2.7x; S rounding scatter 3.1e-11 against 1.4e-14 base). It
+  was not landed; its patch is in the evidence. Landed form keeps LU solves for D (scatter 2.1e-14).
+- Walls, two runs each, alone [M]: disp-ci 44.7 -> 22.4 s (-50 %); il-ci 74.5 -> 53.9 s (-28 %); disp-mpa (MPA1 chi
+  0.50 801 x 8 (12,2)) 166.1 -> 98.1 s (-41 %); il-mpa ((12,3) m = +2) 150.4 -> 108.6 s (-28 %). Peak RSS +0.06 to
+  +0.17 GiB (max 2.31 GiB).
+- Roots 135/135 one to one, node counts equal. Worst gap / max(certificate, 1e-12)|omega|: 0.09, 0.10, 0.84 on
+  disp-ci, il-ci, il-mpa. ONE MISS: disp-mpa root 28 at 1.82x in Re (1.8e-12 relative), 1.00x in Im; the base's own
+  x3 row-scale run moves that root 0.88x, so the miss is at that root's rounding level (no quad reference run).
+- Condition estimate unchanged in meaning (dlacn2 on the real 2N embedding; rcond new/old = 1 +- 1e-10). Both refusal
+  controls fire (IL 8.5025e-15, near-singular 4.44e-16). Suite on dev after cherry-pick: 75/75, 82 s.
+- MODEL-QUERY COUNT, cause found, NOT fixed: `qnm_mode_mod.f90:2428` pole filter with bar 128 eps (`:2329`) admits
+  Froissart doublets of the pass-2 confluent Hermite fit, in clusters of n_t = 67 eigenvalues; each cluster costs 67
+  polish starts (about 8 queries each). Discriminator: row scales x3 (rounding only) 2132 -> 3244 queries, same
+  roots, rejected polishes 134 -> 268. Filter quantity 6e-12..1.1e-7 for doublets vs >= 2.8e-3 for real poles.
+  Suspected origin: fit tolerance 1e-13 at `:1571` below the noise of S (UNVERIFIED). Every fix needs a threshold or
+  can drop a genuine root near a pole of S; three options in the record. Payoff about 4 s on disp-mpa. Owner decision.
+- Not checked: BLAS other than Accelerate; quad reference for roots 16 and 28.
+- Im remedy stays paused. Fable stages 3 and 4 not funded.
+
 ## 2026-11-28: plane-LU landing lane dispatched (Opus); Im remedy paused (owner)
 
 - Owner: yes to (a) isolating the rounding-sensitive survey model-query count first, (b) landing Fable stages 1 + 2 as one change, helper name `plane_product` approved. Lane `GRASS.wt/plane_lu`, brief `brief_plane_lu_opus_20261128.md`; judged on roots and certificates, both refusal controls must still fire.
