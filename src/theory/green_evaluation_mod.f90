@@ -9,10 +9,11 @@
 ! integral of these fields, not the matter the rule integrated. The scalar (route 5) has the Yukawa transfers K, J in
 ! place of the powers and dD/dr = (-nu_- I + nu_+ O)/r (cell_kernel_moments, records/core/scalar_kernel_moments.md).
 module green_evaluation_mod
+  use, intrinsic :: iso_fortran_env, only: int64
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, LMAX, s_gp, pi, enthalpy_min
   use eos_mod, only: pe_at_h
-  use toolkit_mod, only: EOS_PRODUCT_NODES
+  use eos_product_quadrature_mod, only: EOS_PRODUCT_NODES
   use cell_green_mod, only: ray_roots, cell_route_powers, cell_kernel_moments, ray_interval_pieces, &
     matter_piece_moments, cell_first, cell_cardinal, cell_nodes, cell_matter_rule, moment_gx, moment_gw, CELL_ROUTES
   use toolkit_mod, only: spherical_k_transfer, spherical_i_transfer
@@ -36,6 +37,11 @@ module green_evaluation_mod
   real(wp), allocatable, save :: state_weight(:,:,:)
   integer, allocatable, save :: state_last(:)
   type(ray_roots), allocatable, save :: state_roots(:)
+  ! The radial modes, slopes and curvatures (curved) of the kept state by exact s, direct-mapped: a slot returns its
+  ! values only for the same s, so it never changes a result. Cleared with every new state.
+  integer, parameter :: MODE_SLOTS = 8192
+  real(wp), allocatable, save :: slot_s(:), slot_modes(:,:,:,:)
+  logical, allocatable, save :: slot_curved(:)
 
 contains
 
@@ -64,10 +70,12 @@ contains
     call move_alloc(weight, state_weight)
     call move_alloc(roots, state_roots)
     ready = .true.
+    if (allocated(slot_s)) slot_s = -1._wp
   end subroutine green_state_save
 
   subroutine green_state_reset()
     ready = .false.
+    if (allocated(slot_s)) slot_s = -1._wp
   end subroutine green_state_reset
 
   ! A representation of the current grid, with the cell tables it was made on.
@@ -317,9 +325,9 @@ contains
 
   ! The fields rho, gama, alpha, omega (columns 1..4, as rotation_solver returns them: omega over r_e) of the kept
   ! representation at (s(k), mu(k)), 0 <= s <= s_gp(SDIV), |mu| <= 1, and optionally their s-derivatives.
-  ! Consecutive points of equal s share the radial modes. status: 0; 1 without a representation of the current grid
-  ! (outputs unset); 2 with a point outside the domain (outputs unset); 3 where gama e**(gama/2) = G has no root
-  ! (gama < -2; that point NaN).
+  ! Points of equal s share the radial modes, also across calls on one state. status: 0; 1 without a representation
+  ! of the current grid (outputs unset); 2 with a point outside the domain (outputs unset); 3 where gama e**(gama/2) =
+  ! G has no root (gama < -2; that point NaN).
   ! jets(k,field,1:6): value, d/ds, d/dtheta, d2/ds2, d2/ds dtheta, d2/dtheta2 of the same functions (theta = acos mu;
   ! wolfram/green_jets/field_map_jets.wls, angular_basis_jets.wls); the s-derivatives are NaN at s = 0.
   ! scalar(k,1:2): sphi = -e**(-gama/2) sum_n (4n+1) D(n,5) P_2n(mu) and its s-derivative (0 without a scalar route).
@@ -332,7 +340,7 @@ contains
     real(wp) :: modes(0:LMAX,ROUTES), slopes(0:LMAX,ROUTES), axis(2), point(4), point_ds(4), s_last
     real(wp) :: bases(0:LMAX,4,2), basis_mu, curvatures(0:LMAX,ROUTES), bases_d(0:LMAX,4,2)
     real(wp) :: g_scalar, dg_scalar, half_exp
-    integer :: k, n
+    integer :: k, n, slot
     logical :: solved
 
     status = 1
@@ -356,13 +364,26 @@ contains
     call reconstruction_basis_at(1._wp, bases(:,1,2), bases(1:,2,2), bases(1:,3,2), bases(1:,4,2))
     basis_mu = 2._wp
     s_last = -1._wp
+    if (.not. allocated(slot_s)) then
+      allocate(slot_s(MODE_SLOTS), slot_curved(MODE_SLOTS), slot_modes(0:LMAX,ROUTES,3,MODE_SLOTS))
+      slot_s = -1._wp
+      slot_curved = .false.
+    end if
     do k = 1, size(s)
       if (s(k) /= s_last) then
-        if (present(jets)) then
-          call green_radial_modes(s(k), modes, slopes, curvatures)
-        else
-          call green_radial_modes(s(k), modes, slopes)
+        slot = 1+int(modulo(transfer(s(k), 0_int64), int(MODE_SLOTS, int64)))
+        if (slot_s(slot) /= s(k) .or. (present(jets) .and. .not. slot_curved(slot))) then
+          if (present(jets)) then
+            call green_radial_modes(s(k), slot_modes(:,:,1,slot), slot_modes(:,:,2,slot), slot_modes(:,:,3,slot))
+          else
+            call green_radial_modes(s(k), slot_modes(:,:,1,slot), slot_modes(:,:,2,slot))
+          end if
+          slot_s(slot) = s(k)
+          slot_curved(slot) = present(jets)
         end if
+        modes = slot_modes(:,:,1,slot)
+        slopes = slot_modes(:,:,2,slot)
+        if (present(jets)) curvatures = slot_modes(:,:,3,slot)
         s_last = s(k)
         ! gama on the axis at this s, for alpha.
         call point_fields(2, [0._wp, 0._wp], point, point_ds, solved)

@@ -9,12 +9,13 @@ module spin_integration_mod
                       Omega_c, Omega_e, sphi_m, &
                       B_coup, mphi_r, mass, mass_0, ang_mom, &
                       A_diff, lambda1, lambda2, solver_type, output, timing, eos_file, &
-                      h_center, active_theory, THEORY_GR, green_rule, GREEN_CELL, log_h, has_scalar
+                      h_center, active_theory, THEORY_GR, green_rule, GREEN_CELL, has_scalar
   use cheb_mod, only: cheb_fit_stats, cheb_std_base, cheb_get_deriv_point
   use eos_mod, only: n0_at_e
   use exporter_mod, only: initial_data_for_sacra_aei
   use export_paths_mod, only: SACRA_EXPORT_DIR
-  use toolkit_mod, only: bessel_even_tables, prepare_eos_product_rule, EOS_PRODUCT_PRESSURE, EOS_PRODUCT_NODES
+  use toolkit_mod, only: bessel_even_tables
+  use eos_product_quadrature_mod, only: prepare_eos_product_rule, EOS_PRODUCT_PRESSURE, EOS_PRODUCT_NODES
   use cell_green_mod
   use green_evaluation_mod, only: green_state_save
   use spin_derivatives_mod, only: deriv_s_sub, deriv_m_sub
@@ -467,12 +468,9 @@ contains
 
     cell_green_calls = cell_green_calls+1
     call prepare_cell_rule()
-    if (any(cell_matter_table /= [real(size(log_h),wp), log_h(1), log_h(size(log_h))])) then
-      call prepare_eos_product_rule(EOS_PRODUCT_PRESSURE, cell_matter_rule, status, structural=.true., &
-        gauss_points=EOS_PRODUCT_NODES)
-      if (status /= 0) error stop 'cell Green rule: EOS without a usable tail'
-      cell_matter_table = [real(size(log_h),wp), log_h(1), log_h(size(log_h))]
-    end if
+    call prepare_eos_product_rule(EOS_PRODUCT_PRESSURE, cell_matter_rule, status, structural=.true., &
+      gauss_points=EOS_PRODUCT_NODES)
+    if (status /= 0) error stop 'cell Green rule: EOS without a usable tail'
     n_lo = [0, 1, 1, 1, 0]
     n_hi = [LMAX, LMAX, LMAX, LMAX, merge(LMAX, -1, has_scalar)]
     if (is_spherical()) n_hi(3:4) = 0

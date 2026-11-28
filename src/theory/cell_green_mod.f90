@@ -1,18 +1,19 @@
 module cell_green_mod
+  use, intrinsic :: iso_fortran_env, only: int64
   use precision_mod, only: wp
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use para_mod, only: SDIV, MDIV, LMAX, s_gp, s_pwr, s_e, rho, gama, enthalpy, velocity_sq, &
-                      h_center, enthalpy_min, log_h, B_coup, omg, ww, mu, sphi, &
+                      h_center, enthalpy_min, B_coup, omg, ww, mu, sphi, &
                       solver_type, r_e
   use rotation_law_mod, only: rotation_law_enthalpy, law_specific_momentum, law_omega_c
-  use toolkit_mod, only: lagrange_monomials, cubic_turning_points, eos_product_rule, prepare_eos_product_rule, &
-                         eos_cell_products, EOS_PRODUCT_NODES, spherical_k_transfer, spherical_i_transfer
+  use toolkit_mod, only: lagrange_monomials, cubic_turning_points, spherical_k_transfer, spherical_i_transfer
+  use eos_product_quadrature_mod, only: eos_product_rule, prepare_eos_product_rule, eos_cell_products, EOS_PRODUCT_NODES
   use spectral_hub_mod, only: gauss_legendre_refined, gauss_legendre
   use brent_mod, only: brent_core
   implicit none
   private
   public :: cell_nodes, cell_cardinal, cell_inner, cell_outer, cell_first
-  public :: cell_matter_rule, cell_matter_table, cell_green_calls
+  public :: cell_matter_rule, cell_green_calls
   public :: prepare_cell_rule, cell_kernel_moments, cell_route_powers, cell_green_column
   public :: ray_first_integral, cell_ray_integrals, ray_matter_pieces
   public :: ray_roots, ray_interval_pieces, matter_piece_moments, moment_gx, moment_gw
@@ -42,12 +43,9 @@ module cell_green_mod
   ! The Gauss rules of 8 to 128 points of cell_kernel_moments.
   integer, parameter :: MOMENT_RULES = 5
   real(wp), save :: moment_gx(2**(MOMENT_RULES+2),MOMENT_RULES), moment_gw(2**(MOMENT_RULES+2),MOMENT_RULES)
-  ! The matter rule of the loaded EOS table (panels broken at the tail join and phase transitions only), and the
-  ! table it was built for.
+  ! The matter and mass rules of the loaded EOS table.
   type(eos_product_rule), save :: cell_matter_rule
-  real(wp), save :: cell_matter_table(3) = -1._wp
   type(eos_product_rule), save :: cell_mass_rule
-  real(wp), save :: cell_mass_table(3) = -1._wp
   ! Calls of cell_green_targets in this process, for the location of a refused iterate.
   integer, save :: cell_green_calls = 0
   ! The cell cubics of the unclamped first integral on one ray (cells 1..last), their monotone pieces (ends piece_z in
@@ -58,6 +56,14 @@ module cell_green_mod
     real(wp), allocatable :: cell_coeff(:,:), piece_z(:,:), piece_h(:,:), root_s(:), root_slope(:)
     integer, allocatable :: n_pieces(:), piece_root(:,:)
   end type ray_roots
+
+  ! For coincident ray profiles, two entries hold the two cuts of a native cell.
+  type radial_product_cache
+    integer(int64) :: serial = 0
+    logical :: reflect
+    real(wp) :: input(13), x(EOS_PRODUCT_NODES,2), w(EOS_PRODUCT_NODES,2,3,2)
+  end type radial_product_cache
+  type(radial_product_cache), allocatable, save :: radial_products(:,:)
 
 contains
 
@@ -459,7 +465,7 @@ contains
   ! cubic per cell and the EOS at the cubic of the first integral of the solved fields (ray_matter_pieces with the
   ! rest-mass kind). The stored enthalpy lags these fields by the last update, so it is not compared.
   subroutine cell_ray_integrals(prefactor, weight_power, results)
-    use toolkit_mod, only: EOS_PRODUCT_MASS
+    use eos_product_quadrature_mod, only: EOS_PRODUCT_MASS
     real(wp), intent(in) :: prefactor(:,:,:,:)
     integer, intent(in) :: weight_power(:)
     real(wp), intent(out) :: results(:,:)
@@ -474,12 +480,9 @@ contains
     if (any(shape(prefactor) /= [SDIV,MDIV,n_col,3]) .or. any(shape(results) /= [MDIV,n_col])) &
       error stop 'cell_ray_integrals: shape mismatch'
     call prepare_cell_rule()
-    if (any(cell_mass_table /= [real(size(log_h),wp), log_h(1), log_h(size(log_h))])) then
-      call prepare_eos_product_rule(EOS_PRODUCT_MASS, cell_mass_rule, status, structural=.true., &
-        gauss_points=EOS_PRODUCT_NODES)
-      if (status /= 0) error stop 'cell Green rule: EOS without a usable tail'
-      cell_mass_table = [real(size(log_h),wp), log_h(1), log_h(size(log_h))]
-    end if
+    call prepare_eos_product_rule(EOS_PRODUCT_MASS, cell_mass_rule, status, structural=.true., &
+      gauss_points=EOS_PRODUCT_NODES)
+    if (status /= 0) error stop 'cell Green rule: EOS without a usable tail'
     allocate(out_cell(3*SDIV), out_width(3*SDIV), out_x(np,2,3*SDIV), out_w(np,3,2,3*SDIV))
     results = 0._wp
     do ray = 1, MDIV
@@ -616,9 +619,14 @@ contains
     integer, parameter :: np = EOS_PRODUCT_NODES
     real(wp) :: coeff(4), za, zb, piece_a, piece_b, right, width, surface, slope, left_h, right_h, h_a, h_b
     real(wp) :: x(np,2), w(np,2,size(out_w,2),2), log_h_nodes(np,2)
-    integer :: cell, piece, k, node, kind
-    logical :: found, reflect
+    integer :: cell, piece, k, node, kind, slot
+    logical :: found, reflect, hit
+    real(wp) :: cache_input(13)
 
+    if (allocated(radial_products)) then
+      if (size(radial_products,2) /= SDIV-1) deallocate(radial_products)
+    end if
+    if (.not. allocated(radial_products)) allocate(radial_products(2,SDIV-1))
     associate(piece_z => roots%piece_z, piece_h => roots%piece_h, root_s => roots%root_s, &
               root_slope => roots%root_slope, n_pieces => roots%n_pieces, piece_root => roots%piece_root, &
               n_roots => roots%n_roots)
@@ -693,8 +701,34 @@ contains
             slope = root_slope(k)
           end if
         end if
-        call eos_cell_products(rule, piece_a, piece_b, right, surface, slope, &
-          left_h, right_h, piece_model, piece_local_model, x, w, log_h_nodes, found)
+        hit = .false.
+        slot = merge(1,2,s_lo == s_gp(cell))
+        cache_input = [s_gp(cell:cell+1),piece_a,piece_b,right,surface,slope,left_h,right_h,coeff]
+        associate(cached => radial_products(slot,cell))
+          if (cached%serial == rule%serial) then
+            hit = (cached%reflect .eqv. reflect) .and. all(transfer(cached%input,[0_int64],13) == &
+              transfer(cache_input,[0_int64],13))
+            if (hit) then
+              x = cached%x
+              w = cached%w(:,:,:size(out_w,2),:)
+            end if
+          end if
+        end associate
+        if (.not. hit) then
+          call eos_cell_products(rule, piece_a, piece_b, right, surface, slope, &
+            left_h, right_h, piece_model, piece_local_model, x, w, log_h_nodes, found, profile=coeff)
+          if (found) then
+            associate(cached => radial_products(slot,cell))
+              cached%serial = rule%serial
+              cached%reflect = reflect
+              cached%input = cache_input
+              cached%x = x
+              cached%w(:,:,:size(out_w,2),:) = w
+            end associate
+          end if
+        else
+          found = .true.
+        end if
         if (.not. found) then
           write(*,*) 'cell Green rule: EOS knot crossing lost its bracket; call, ray, cell, piece', &
             cell_green_calls, ray, cell, piece

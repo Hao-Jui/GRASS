@@ -17,7 +17,7 @@ module brent_mod
 
 contains
 
-subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value, f, small_guess, logfile, relative_tol, found)
+recursive subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value, f, small_guess, logfile, relative_tol, found)
   use, intrinsic :: ieee_arithmetic, only: ieee_is_nan
   implicit none
 

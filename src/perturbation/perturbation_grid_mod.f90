@@ -6,7 +6,8 @@ module perturbation_grid_mod
   use spectral_hub_mod, only: gauss_legendre, barycentric_diff_matrices
   use ope_eq_mod, only: deriv_s_and_ss_1d
   use regrid_mod, only: regrid_fields
-  use toolkit_mod, only: integrate_profiles, lagrange_monomials, surface_power_moments, EOS_PRODUCT_NODES
+  use toolkit_mod, only: integrate_profiles, lagrange_monomials
+  use eos_product_quadrature_mod, only: surface_power_moments, EOS_PRODUCT_NODES
   use lapack_interfaces_mod, only: dgbtrf, dgbtrs, dgbmv, dgbcon, zgetrf, zgetrs, zgemm, dlacn2, dgesv
   implicit none
   private
@@ -265,7 +266,7 @@ contains
     use para_mod, only: r_e, log_h, Omega_e, green_rule, GREEN_CELL
     use eos_mod, only: pchip_slopes, hermite_eval, hermite_eval_dual, find_cell
     use ad_mod, only: dual, dual_var
-    use toolkit_mod, only: eos_product_rule, prepare_eos_product_rule, eos_cell_products, &
+    use eos_product_quadrature_mod, only: eos_product_rule, prepare_eos_product_rule, eos_cell_products, &
       EOS_PRODUCT_RESPONSE, EOS_PRODUCT_NUMBER
     use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity
     real(wp), intent(in) :: s(:), mu(:), potentials(:,:,:), cutoff(:)

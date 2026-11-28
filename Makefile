@@ -68,6 +68,7 @@ SOURCES := \
   $(SRC_CORE)/ope_eq_mod.f90 \
   $(SRC_CORE)/constraint_mod.f90 \
   $(SRC_CORE)/eos_mod.f90 \
+  $(SRC_CORE)/eos_product_quadrature_mod.f90 \
   $(SRC_CORE)/set_disk.f90 \
   $(SRC_TOOL)/exporter_mod.f90 \
   $(SRC_CORE)/grid_mod.f90 \
