@@ -191,7 +191,7 @@ module shoot_solver_2d_helpers_mod
                       Omega_K, C, kappa, Omega_e, FIX1, FIX2
   use shoot_solver_2d_mod, only: newton_state, from_solver_coords
   use rotation_solver_mod,  only: rotation_solver
-  use neutral_constraint_mod, only: evaluate_neutral_constraint
+  use neutral_constraint_mod, only: evaluate_neutral_constraint, coarse_neutral
   implicit none
 contains
   subroutine evaluate_solution(hc, rep, F, rho0, ee, er)
@@ -234,6 +234,7 @@ contains
     F(2) = deviB
     er   = abs(deviA) + abs(deviB)
 
+    if (trim(FIX2) == 'neutral' .and. coarse_neutral .and. ieee_is_finite(deviA) .and. .not. ieee_is_finite(deviB)) return
     if (.not. ieee_is_finite(deviA) .or. .not. ieee_is_finite(deviB) .or. .not. ieee_is_finite(er)) then
       write(*,*) "evaluate_solution: non-finite residual detected"
       write(*,*) "  FIX1 =", trim(FIX1), " FIX2 =", trim(FIX2)
@@ -263,10 +264,11 @@ contains
       xp(i) = xp(i) + delta(i)
       call from_solver_coords(xp, hc_p, rep_p)
       call evaluate_solution(hc_p, rep_p, Fp, rho_tmp, ee_tmp, er_tmp)
+      if (.not. ieee_is_finite(er_tmp)) exit
       state%J(:,i) = (Fp - F) / delta(i)
     enddo
 
-    state%has_jacobian = .true.
+    state%has_jacobian = i > 2
     state%has_prev     = .false.
 
     call from_solver_coords(x, hc, rep)

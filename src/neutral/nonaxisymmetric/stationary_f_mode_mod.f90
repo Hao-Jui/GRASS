@@ -62,7 +62,7 @@ module stationary_f_mode_mod
 
 contains
 
-  subroutine solve_stationary_f_mode(m_mode, j_max, k_max, reference_coefficients, min_overlap, result)
+  subroutine solve_stationary_f_mode(m_mode, j_max, k_max, reference_coefficients, min_overlap, result, enriched)
     use para_mod, only: MDIV, s_pwr, s_gp, background_mu => mu, r_e, Omega_e, &
       gama, rho, alpha, ww, h_center, r_ratio, enthalpy_min, mass, mass_0, T_kin, mass_p, eos_file, &
       neutral_surface_density_tol, n_PT
@@ -71,26 +71,22 @@ contains
     integer, intent(in) :: m_mode, j_max, k_max
     real(wp), intent(in) :: reference_coefficients(:), min_overlap
     type(physical_mode), intent(out) :: result
+    type(physical_mode), intent(out), optional :: enriched
     type(stationary_point), allocatable :: points(:,:)
     type(surface_product_set) :: products
     type(stationary_surface) :: surface
     type(dual) :: p_dual
-    real(wp), allocatable :: s(:), gx(:), gw(:), wm(:), ws(:), identity(:,:), Dr(:,:), Drr(:,:)
-    real(wp), allocatable :: Dz(:,:), Dzz(:,:), Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:)
-    real(wp), allocatable :: old_fields(:,:,:), background(:,:,:), potentials(:,:,:,:), jets(:,:,:)
+    real(wp), allocatable :: s(:), wm(:), ws(:), identity(:,:), Dr(:,:), Drr(:,:)
+    real(wp), allocatable :: Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:), potentials(:,:,:,:)
     real(wp), allocatable :: trial(:,:,:), trial_jets(:,:,:,:), h_trial(:,:,:), L_trial(:,:,:)
     real(wp), allocatable :: rhs(:,:), radial_scale(:), radial_slope(:,:,:), polar_slope(:,:,:)
     real(wp), allocatable :: e(:,:), p(:,:), cs2(:,:), volume(:,:), rootg(:,:)
     real(wp), allocatable :: nodes(:,:), node_jets(:,:,:,:), &
       node_e(:,:), node_p(:,:), node_cs2(:,:), node_volume(:,:), node_response(:,:)
-    real(wp), allocatable :: hc_jets(:,:,:), L_jets(:,:,:)
-    real(wp), allocatable :: norm_error(:,:)
-    real(wp) :: q(4,6), hh, tt
-    real(wp) :: sn, norm_u, log_h, theta_factor, estimated_bytes, projected_surface
-    real(wp) :: ep_surface, p_surface, ep_center, p_center, value, rhs_norm, response
-    real(wp) :: eq_sum(4,4), eq_norm(4,4), gscale(4)
-    complex(wp) :: equations(4,4), velocity(4)
-    integer :: i, j, k, b, c, idx, n, nt, np, status, band
+    real(wp), allocatable :: embedded(:)
+    real(wp) :: q(4,6), sn, norm_u, log_h, estimated_bytes, ep_surface, p_surface, ep_center, p_center, response
+    integer, allocatable :: primary_columns(:)
+    integer :: i, j, k, idx, n, nt, np, status, band, orders(2)
     integer :: radial_reach, n_s, n_mu
 
     n_s = perturbation_radial_nodes()
@@ -107,6 +103,11 @@ contains
     if (n_s < 9 .or. n_mu < 2 .or. s_pwr /= 1) return
     if (r_e <= 0._wp .or. Omega_e <= 0._wp) return
     if (min(j_max, k_max) < 0 .or. max(j_max, k_max) > 16) return
+    orders = [j_max, k_max]
+    if (present(enriched)) then
+      if (maxval(orders) >= 16) return
+      orders = orders+1
+    end if
     result%message = 'Surface density discontinuities and phase transitions require interface terms'
     if (n_PT > 0) return
     call pe_at_h(enthalpy_min, p_surface, ep_surface)
@@ -116,8 +117,8 @@ contains
     if (result%surface_density_fraction > neutral_surface_density_tol) return
     n = 2*(n_s-2)*n_mu
     np = n_s*n_mu
-    nt = (j_max+1)*(k_max+1)
-    if (size(reference_coefficients) /= 0 .and. size(reference_coefficients) /= nt) return
+    nt = product(orders+1)
+    if (size(reference_coefficients) /= 0 .and. size(reference_coefficients) /= (j_max+1)*(k_max+1)) return
     band = 12*n_mu
     estimated_bytes = 8._wp*n*(5*band+2)+6000._wp*np+256._wp*np*nt+24._wp*real(n_s,wp)**2
     result%message = 'Stationary metric workspace exceeds 8 GiB'
@@ -161,13 +162,13 @@ contains
       node_volume, density_response=node_response)
     call surface_product_quadrature(s, result%mu, potentials(:,1,:,:), nodes(size(nodes,1),:), status, products)
     if (status == NEUTRAL_OK) call prepare_stationary_surface(products, s, result%mu, potentials, Omega_e, m_mode, .false., &
-      surface, status, [j_max, k_max])
+      surface, status, orders)
     if (status /= NEUTRAL_OK) then
       result%status = status
       result%message = 'Invalid stationary surface density moments'
       return
     end if
-    call make_trial_functions(m_mode, j_max, k_max, result%r/r_e, result%mu, trial, status, &
+    call make_trial_functions(m_mode, orders(1), orders(2), result%r/r_e, result%mu, trial, status, &
       radial_slope=radial_slope, polar_slope=polar_slope, radial_operator=Dr, polar_operator=Dt)
     if (status /= NEUTRAL_OK) return
     allocate(trial_jets(3,n_s,n_mu,nt))
@@ -175,8 +176,15 @@ contains
     trial_jets(2,:,:,:) = radial_slope
     trial_jets(3,:,:,:) = polar_slope
     deallocate(radial_slope, polar_slope)
-    call solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
-      trial_jets, 0, 0._wp*result%mu, surface, rhs, result%metric_residual, status, result%factorizations)
+    if (present(enriched)) then
+      primary_columns = [((k*(orders(1)+1)+j+1, j=0,j_max), k=0,k_max)]
+      call solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
+        trial_jets, 0, 0._wp*result%mu, surface, rhs, enriched%metric_residual, status, result%factorizations, &
+        primary_columns=primary_columns, primary_residual=result%metric_residual)
+    else
+      call solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
+        trial_jets, 0, 0._wp*result%mu, surface, rhs, result%metric_residual, status, result%factorizations)
+    end if
     if (status /= NEUTRAL_OK) then
       result%status = status
       result%message = 'Singular fixed-background metric operator'
@@ -193,69 +201,101 @@ contains
         end do
       end do
     end do
-    ! Integrate to the actual surface. E/cs² need not vanish there (N=1),
-    ! so zero-padding a global quadrature loses first-order surface terms.
-    call project_stationary_trials(m_mode, k_max, s, result%mu, wm, nodes, node_jets, node_e, node_p, node_cs2, &
-      node_volume, node_response, trial_jets, h_trial, L_trial, &
-      Dr, Drr, Dt, Dtt, reference_coefficients, min_overlap, result%mode, projected_surface, &
-      result%continuity_residual, result%euler_residual)
-    result%status = result%mode%status
-    result%message = 'Physical-field continuation failed'
-    if (result%status /= NEUTRAL_OK) return
-    allocate(result%delta_U(n_s,n_mu), result%h(n_s,n_mu), result%Lhat(n_s,n_mu), &
-      result%delta_ur(n_s,n_mu), result%delta_utheta(n_s,n_mu), result%delta_uphi(n_s,n_mu))
-    result%delta_U = reshape(matmul(reshape(trial, [np,nt]), result%mode%coefficients), [n_s,n_mu])
-    result%h = 0._wp
-    result%Lhat = 0._wp
-    do k = 1, nt
-      result%h = result%h+result%mode%coefficients(k)*h_trial(:,:,k)
-      result%Lhat = result%Lhat+result%mode%coefficients(k)*L_trial(:,:,k)
-    end do
-    result%delta_ur = 0._wp; result%delta_utheta = 0._wp; result%delta_uphi = 0._wp
-    call field_jets(result%h, Dr, Drr, Dt, Dtt, hc_jets)
-    call field_jets(result%Lhat, Dr, Drr, Dt, Dtt, L_jets)
-    call field_jets(result%delta_U, Dr, Drr, Dt, Dtt, jets)
-    allocate(norm_error(n_s,n_mu))
-    norm_error = 0._wp
-    eq_sum = 0._wp
-    eq_norm = 0._wp
-    do j = 1, n_mu
-      do i = 2, n_s-1
-        call stationary_response(points(i,j), m_mode, jets(1:3,i,j), hc_jets(:,i,j), L_jets(:,i,j), &
-          equations, velocity, hh, tt, status)
-        if (status /= NEUTRAL_OK) return
-        result%delta_ur(i,j) = aimag(velocity(2))
-        result%delta_utheta(i,j) = aimag(velocity(3))
-        result%delta_uphi(i,j) = real(velocity(4),wp)
-        gscale = sqrt(abs([points(i,j)%g(1,1), points(i,j)%g(2,2), points(i,j)%g(3,3), points(i,j)%g(4,4)]))
-        do b = 1, 4
-          do c = 1, 4
-            eq_sum(b,c) = eq_sum(b,c)+volume(i,j)*abs(equations(b,c)/(gscale(b)*gscale(c)))**2
-            eq_norm(b,c) = eq_norm(b,c)+volume(i,j)*(abs(result%h(i,j))/r_e**2+ &
-              8._wp*acos(-1._wp)*(e(i,j)+p(i,j))*abs(result%delta_U(i,j)))**2
-          end do
-        end do
-        if (e(i,j) <= 0._wp) cycle
-        norm_error(i,j) = abs(sum(points(i,j)%uc*velocity)+0.5_wp*hh)
+    if (present(enriched)) then
+      call complete_mode(result, trial_jets(:,:,:,primary_columns), h_trial(:,:,primary_columns), &
+        L_trial(:,:,primary_columns), reference_coefficients)
+      if (result%status /= NEUTRAL_OK) return
+      enriched%r = result%r
+      enriched%mu = result%mu
+      enriched%support = result%support
+      enriched%m_mode = m_mode
+      enriched%n_s = n_s
+      enriched%n_mu = n_mu
+      enriched%j_max = orders(1)
+      enriched%k_max = orders(2)
+      enriched%eos_name = eos_file
+      enriched%surface_density_fraction = result%surface_density_fraction
+      allocate(embedded(nt), source=0._wp)
+      embedded(primary_columns) = result%mode%coefficients
+      call complete_mode(enriched, trial_jets, h_trial, L_trial, embedded)
+    else
+      call complete_mode(result, trial_jets, h_trial, L_trial, reference_coefficients)
+    end if
+
+  contains
+    subroutine complete_mode(result, trial_jets, h_trial, L_trial, reference_coefficients)
+      type(physical_mode), intent(inout) :: result
+      real(wp), intent(in) :: trial_jets(:,:,:,:), h_trial(:,:,:), L_trial(:,:,:), reference_coefficients(:)
+      real(wp), allocatable :: hc_jets(:,:,:), L_jets(:,:,:), jets(:,:,:), norm_error(:,:)
+      real(wp) :: projected_surface, hh, tt, eq_sum(4,4), eq_norm(4,4), gscale(4)
+      complex(wp) :: equations(4,4), velocity(4)
+      integer :: nt, i, j, k, b, c, status
+
+      nt = size(trial_jets,4)
+      ! Integrate to the actual surface. E/cs² need not vanish there (N=1),
+      ! so zero-padding a global quadrature loses first-order surface terms.
+      call project_stationary_trials(m_mode, result%k_max, s, result%mu, wm, nodes, node_jets, node_e, node_p, node_cs2, &
+        node_volume, node_response, trial_jets, h_trial, L_trial, &
+        Dr, Drr, Dt, Dtt, reference_coefficients, min_overlap, result%mode, projected_surface, &
+        result%continuity_residual, result%euler_residual)
+      result%status = result%mode%status
+      result%message = 'Physical-field continuation failed'
+      if (result%status /= NEUTRAL_OK) return
+      allocate(result%delta_U(n_s,n_mu), result%h(n_s,n_mu), result%Lhat(n_s,n_mu), &
+        result%delta_ur(n_s,n_mu), result%delta_utheta(n_s,n_mu), result%delta_uphi(n_s,n_mu))
+      result%delta_U = reshape(matmul(reshape(trial_jets(1,:,:,:), [np,nt]), result%mode%coefficients), [n_s,n_mu])
+      result%h = 0._wp
+      result%Lhat = 0._wp
+      do k = 1, nt
+        result%h = result%h+result%mode%coefficients(k)*h_trial(:,:,k)
+        result%Lhat = result%Lhat+result%mode%coefficients(k)*L_trial(:,:,k)
       end do
-    end do
-    result%einstein_defect = sqrt(eq_sum/max(eq_norm, tiny(1._wp)))
-    result%normalization_residual = sqrt(sum((e+p)*volume*norm_error**2)/ &
-      max(sum((sqrt((e+p)*volume)*result%delta_U)**2), tiny(1._wp)))
-    result%surface_residual = projected_surface
-    result%hc = h_center
-    result%rep = r_ratio
-    result%Omega = Omega_e
-    result%model_mass = mass
-    result%model_baryon_mass = mass_0
-    result%kinetic_binding = T_kin/abs(mass_p-mass+T_kin)
-    result%status = NEUTRAL_LINEAR_FAILURE
-    result%message = 'Nonfinite physical field or equation residual'
-    if (.not. all(ieee_is_finite([result%metric_residual, result%normalization_residual, &
-      result%continuity_residual, result%surface_residual, result%euler_residual]))) return
-    if (.not. all(ieee_is_finite(result%einstein_defect))) return
-    result%message = 'SF gauge73+88 two-field candidate; identify branch by benchmark and continuation'
-    result%status = NEUTRAL_OK
+      result%delta_ur = 0._wp; result%delta_utheta = 0._wp; result%delta_uphi = 0._wp
+      call field_jets(result%h, Dr, Drr, Dt, Dtt, hc_jets)
+      call field_jets(result%Lhat, Dr, Drr, Dt, Dtt, L_jets)
+      call field_jets(result%delta_U, Dr, Drr, Dt, Dtt, jets)
+      allocate(norm_error(n_s,n_mu))
+      norm_error = 0._wp
+      eq_sum = 0._wp
+      eq_norm = 0._wp
+      do j = 1, n_mu
+        do i = 2, n_s-1
+          call stationary_response(points(i,j), m_mode, jets(1:3,i,j), hc_jets(:,i,j), L_jets(:,i,j), &
+            equations, velocity, hh, tt, status)
+          if (status /= NEUTRAL_OK) return
+          result%delta_ur(i,j) = aimag(velocity(2))
+          result%delta_utheta(i,j) = aimag(velocity(3))
+          result%delta_uphi(i,j) = real(velocity(4),wp)
+          gscale = sqrt(abs([points(i,j)%g(1,1), points(i,j)%g(2,2), points(i,j)%g(3,3), points(i,j)%g(4,4)]))
+          do b = 1, 4
+            do c = 1, 4
+              eq_sum(b,c) = eq_sum(b,c)+volume(i,j)*abs(equations(b,c)/(gscale(b)*gscale(c)))**2
+              eq_norm(b,c) = eq_norm(b,c)+volume(i,j)*(abs(result%h(i,j))/r_e**2+ &
+                8._wp*acos(-1._wp)*(e(i,j)+p(i,j))*abs(result%delta_U(i,j)))**2
+            end do
+          end do
+          if (e(i,j) <= 0._wp) cycle
+          norm_error(i,j) = abs(sum(points(i,j)%uc*velocity)+0.5_wp*hh)
+        end do
+      end do
+      result%einstein_defect = sqrt(eq_sum/max(eq_norm, tiny(1._wp)))
+      result%normalization_residual = sqrt(sum((e+p)*volume*norm_error**2)/ &
+        max(sum((sqrt((e+p)*volume)*result%delta_U)**2), tiny(1._wp)))
+      result%surface_residual = projected_surface
+      result%hc = h_center
+      result%rep = r_ratio
+      result%Omega = Omega_e
+      result%model_mass = mass
+      result%model_baryon_mass = mass_0
+      result%kinetic_binding = T_kin/abs(mass_p-mass+T_kin)
+      result%status = NEUTRAL_LINEAR_FAILURE
+      result%message = 'Nonfinite physical field or equation residual'
+      if (.not. all(ieee_is_finite([result%metric_residual, result%normalization_residual, &
+        result%continuity_residual, result%surface_residual, result%euler_residual]))) return
+      if (.not. all(ieee_is_finite(result%einstein_defect))) return
+      result%message = 'SF gauge73+88 two-field candidate; identify branch by benchmark and continuation'
+      result%status = NEUTRAL_OK
+    end subroutine complete_mode
   end subroutine solve_stationary_f_mode
 
   ! Product points of the stationary surface rows (stationary_surface) from a product set on the nodes s; with
@@ -709,7 +749,8 @@ contains
 
   ! surface: the surface rows of the matter (surface_moment_rows, carrier 1), added to the support rows.
   subroutine solve_stationary_metric(points, m_mode, identity, Dr, Drr, Dt, Dtt, radial_reach, &
-      trial_jets, response_kind, outer_h, surface, rhs, metric_residual, status, factorizations, rcond)
+      trial_jets, response_kind, outer_h, surface, rhs, metric_residual, status, factorizations, rcond, &
+      primary_columns, primary_residual)
     use para_mod, only: r_e
     type(stationary_point), intent(in) :: points(:,:)
     integer, intent(in) :: m_mode, radial_reach, response_kind
@@ -720,6 +761,8 @@ contains
     real(wp), intent(out) :: metric_residual
     integer, intent(out) :: status, factorizations
     real(wp), intent(out), optional :: rcond
+    integer, intent(in), optional :: primary_columns(:)
+    real(wp), intent(out), optional :: primary_residual
     real(wp), allocatable :: matrix(:,:), row_scale(:), surface_delta(:,:,:,:), surface_matter(:,:,:,:,:)
     integer, allocatable :: indices(:,:,:)
     real(wp), allocatable :: coefficient(:,:,:)
@@ -809,7 +852,7 @@ contains
       end do
     end do
     call solve_band_system(matrix, row_scale, band, rhs, metric_residual, status, factorizations, rcond, &
-      merge(1.e-12_wp, 0._wp, response_kind == 4))
+      merge(1.e-12_wp, 0._wp, response_kind == 4), primary_columns, primary_residual)
 
   contains
 

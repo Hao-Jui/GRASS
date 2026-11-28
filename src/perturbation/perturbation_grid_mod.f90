@@ -727,7 +727,7 @@ contains
   end subroutine angular_derivative_matrices
 
   subroutine solve_band_system(matrix, row_scale, band, rhs, metric_residual, status, factorizations, rcond, &
-      min_rcond)
+      min_rcond, primary_columns, primary_residual)
     real(wp), intent(inout) :: matrix(:,:), rhs(:,:)
     real(wp), intent(in) :: row_scale(:)
     integer, intent(in) :: band
@@ -735,17 +735,24 @@ contains
     integer, intent(out) :: status, factorizations
     real(wp), intent(out), optional :: rcond
     real(wp), intent(in), optional :: min_rcond
+    integer, intent(in), optional :: primary_columns(:)
+    real(wp), intent(out), optional :: primary_residual
     real(wp), allocatable :: factors(:,:), original_rhs(:,:), work(:)
     integer, allocatable :: piv(:), iwork(:)
-    real(wp) :: rhs_norm, anorm
+    real(wp) :: rhs_norm, primary_norm, anorm
     integer :: n, nt, k, row, col, info
 
     factorizations = 0
     metric_residual = huge(1._wp)
+    if (present(primary_residual)) primary_residual = huge(1._wp)
     if (present(rcond)) rcond = 0._wp
     n = size(matrix,2); nt = size(rhs,2)
-    allocate(factors(3*band+1,n), piv(n))
     status = NEUTRAL_LINEAR_FAILURE
+    if (present(primary_columns) .neqv. present(primary_residual)) return
+    if (present(primary_columns)) then
+      if (size(primary_columns) == 0 .or. any(primary_columns < 1) .or. any(primary_columns > nt)) return
+    end if
+    allocate(factors(3*band+1,n), piv(n))
     if (.not. all(ieee_is_finite(matrix)) .or. .not. all(ieee_is_finite(rhs))) return
     do row = 1, n
       if (row_scale(row) <= tiny(1._wp)) return
@@ -773,12 +780,15 @@ contains
     end if
     original_rhs = rhs
     rhs_norm = norm2(original_rhs)
+    if (present(primary_columns)) primary_norm = norm2(original_rhs(:,primary_columns))
     call dgbtrs('N', n, band, band, nt, factors, 3*band+1, piv, rhs, n, info)
     if (info /= 0 .or. .not. all(ieee_is_finite(rhs))) return
     do k = 1, nt
       call dgbmv('N', n, n, band, band, 1._wp, matrix, 2*band+1, rhs(:,k), 1, -1._wp, original_rhs(:,k), 1)
     end do
     metric_residual = norm2(original_rhs)/max(rhs_norm, tiny(1._wp))
+    if (present(primary_residual)) primary_residual = &
+      norm2(original_rhs(:,primary_columns))/max(primary_norm, tiny(1._wp))
     status = NEUTRAL_OK
   end subroutine solve_band_system
 

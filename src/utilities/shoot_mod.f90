@@ -71,21 +71,22 @@ contains
   end subroutine shoot_sequence
 
   subroutine shoot_single()
-    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
+    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_is_finite
     use analysis_mod, only: solution_properties
     use eos_mod, only: n0_at_h, e_at_h
     use para_mod, only: h_center, r_ratio, output, shooting, &
                         SHOOT_FIX1_HC, SHOOT_FIX2_RP, SHOOT_2D, &
                         accuracy, n_of_relaxation_steps, start, finish,FIX2
-    use neutral_constraint_mod, only: finish_neutral_constraint
+    use neutral_constraint_mod, only: finish_neutral_constraint, coarse_neutral, promote_neutral_reference
     use rotation_solver_mod, only: rotation_solver
     use miscellaneous_mod, only: print_converged_block
     integer :: it
-    logical :: neutral_accepted, neutral_active
+    logical :: neutral_accepted, neutral_active, coarse_converged
     real(wp) :: er_best, axis_sensitivity, unit_step(2), rep_plus, rep_minus, hc_unused
     integer  :: n_stall
     integer, parameter :: STALL_LIMIT = 8
     real(wp), parameter :: STALL_TOL = 1.e-6_wp
+    real(wp), parameter :: coarse_axis_tol = 1.7e-4_wp
 
     neutral_active = shooting == SHOOT_2D .and. trim(FIX2) == 'neutral'
     select case (shooting)
@@ -110,7 +111,27 @@ contains
             "Iterations: ", n_of_relaxation_steps, &
             "Elapsed Time [s]: ", finish-start
 
-      if (er <= accuracy .or. output) then
+      if (neutral_active .and. coarse_neutral) then
+        coarse_converged = .false.
+        step_ok = .false.
+        if (ieee_is_finite(er) .and. solver_state%has_jacobian) step_ok = solve_linear(solver_state%J, -F, unit_step)
+        if (step_ok) step_ok = all(ieee_is_finite(unit_step))
+        if (step_ok) then
+          call from_solver_coords(x+unit_step, hc_unused, rep_plus)
+          coarse_converged = abs(F(1)) <= accuracy .and. abs(rep_plus-r_ratio) <= coarse_axis_tol
+        end if
+        if (coarse_converged .or. .not. step_ok .or. output .or. n_stall >= STALL_LIMIT-1) then
+          call promote_neutral_reference(coarse_converged)
+          if (.not. coarse_converged) call reset_newton_state(solver_state)
+          ! The first fine residual starts a new secant history in the same coordinates.
+          solver_state%has_prev = .false.
+          er_best = huge(1._wp)
+          n_stall = 0
+          cycle
+        end if
+      end if
+
+      if ((er <= accuracy .or. output) .and. .not. (neutral_active .and. coarse_neutral)) then
         if (.not. neutral_active) exit
         ! Relaxation changes the background even at unchanged shooting coordinates.
         ! Certify that refreshed background before accepting the neutral model.
@@ -303,7 +324,8 @@ contains
   subroutine evaluate_and_update
     use para_mod, only: h_center, r_ratio, shooting, &
                         SHOOT_FIX1_HC, SHOOT_FIX2_RP, SHOOT_2D,FIX2
-    use neutral_constraint_mod, only: accept_neutral_reference
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    use neutral_constraint_mod, only: accept_neutral_reference, coarse_neutral
     use shoot_solver_2d_helpers_mod, only: evaluate_solution, build_jacobian
     use shoot_solver_1d_hc_helpers_mod, only: evaluate_solution_1d, build_jacobian_1d
     use shoot_solver_1d_r_ratio_helpers_mod, only: evaluate_solution_rp, build_jacobian_rp
@@ -342,6 +364,7 @@ contains
 
     case (SHOOT_2D)
       call evaluate_solution(h_center, r_ratio, F, rho0, ee, er)
+      if (trim(FIX2) == 'neutral' .and. coarse_neutral .and. .not. ieee_is_finite(er)) return
       if (trim(FIX2)=='neutral') call accept_neutral_reference()
       call to_solver_coords(h_center, r_ratio, x)
 
