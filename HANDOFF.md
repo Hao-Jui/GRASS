@@ -6,6 +6,17 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 Stage 3 lane dispatched; model-query fix declined
+
+- Owner: "leave it" on the rounding-sensitive model-query count (`qnm_mode_mod.f90:2428`, options (a)-(c) in
+  `records/qnm/plane_lu_landing.md`). CLOSED; reopen only if query cost becomes a leading share or a root-safe
+  filter is proved near genuine poles of S.
+- Owner: "go" on Fable stage 3. Codex sol high lane in `GRASS.wt/stage3` at 8015a87, brief
+  `~/.celephais/briefs/brief_stage3_jets_weak_sol_20261128.md`, log `~/.celephais/logs/stage3.log`. Part B (IL weak
+  projection as chunked `dgemm`, kernel measured 19-20 -> 163-223 GF/s) first; part A (storage-order jets, assumed
+  2x) kept only on a reproducible gain. Predicted 8 / 1.5 / 9 % (il-ci / disp-mpa / il-mpa) of the pre-plane-LU base.
+  Stage 4 (streaming assembly, Opus) not funded.
+
 ## 2026-11-28 Real-plane block LU landed; model-query cause found, not fixed
 
 - LANDED (cherry-picks of ceccf19 + cf10f00 from lane `plane_lu`; record `records/qnm/plane_lu_landing.md`, TSV,
