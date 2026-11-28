@@ -1,0 +1,203 @@
+IL_DIFF_HOST_BEFORE
+vm.swapusage: total = 5120.00M  used = 3675.69M  free = 1444.31M  (encrypted)
+2582
+IL_DIFF_DISPATCH=reduction
+IL_DIFF_BEGIN=reduction KERNEL_PID=88695
+IL_DIFF_IMPORT=PASS checker
+IL92_GEOMETRY=IN_MEMORY
+IL92_C1_TEN_FIELDS=BEGIN
+IL92_C1_TEN_FIELDS=InputForm[{{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}]
+IL92_C1_TEN_FIELDS=PASS
+IL92_14_15=BEGIN
+IL92_14_15=InputForm[{{0, 0, 0, 0}, 0}]
+IL92_14_15=PASS
+IL92_14=PASS
+IL92_15=PASS
+IL92_14_GAUGE=BEGIN
+IL92_14_GAUGE=InputForm[{0, 0, 0, 0}]
+IL92_14_GAUGE=PASS
+IL92_14=PASS
+IL92_13_16_17_18=BEGIN
+IL92_13_16_17_18=InputForm[0]
+IL92_13_16_17_18=PASS
+IL92_13=PASS
+IL92_16=PASS
+IL92_17=PASS
+IL92_18=PASS
+IL92_C2=PASS
+IL92_19_20=BEGIN
+IL92_19_20=InputForm[{0, 0, 0, 0}]
+IL92_19_20=PASS
+IL92_19=PASS
+IL92_20=PASS
+IL92_C3=PASS
+REDUCTION_FOURIER_CONVENTION=InputForm[0]
+REDUCTION_EULER_TENSOR=InputForm[{{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}]
+REDUCTION_LOG_UT=InputForm[{0, 0, 0, 0}]
+REDUCTION_PRESSURE_AND_ACCELERATION=InputForm[{0, 0, 0, 0}]
+REDUCTION_DU_COV=InputForm[{{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}]
+REDUCTION_SHEAR_VORTICITY=InputForm[{0, 0, 0, 0}]
+REDUCTION_CANONICAL_VORTICITY=InputForm[{0, 0, 0, 0}]
+REDUCTION_GEOMETRIC_MOMENTUM=InputForm[{0, 0, 0, 0}]
+REDUCTION_ENERGY_FLUX=InputForm[0]
+REDUCTION_SURFACE_SHEAR=InputForm[0]
+REDUCTION_METRIC_FORCE=InputForm[{0, 0, 0, 0}]
+REDUCTION_STRESS_TRACE=InputForm[0]
+IL_DIFF_PASS=reduction
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         0.04 user         0.04 sys
+            93880320  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10900  page reclaims
+                 114  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   6  messages sent
+                   3  messages received
+                   8  signals received
+                 420  voluntary context switches
+                 286  involuntary context switches
+            17753032  instructions retired
+             9036343  cycles elapsed
+             1491328  peak memory footprint
+IL_DIFF_STATUS=reduction exit=0
+IL_DIFF_DISPATCH=inverse
+IL_DIFF_BEGIN=inverse KERNEL_PID=88861
+IL_DIFF_IMPORT=PASS checker
+INVERSE_COLD_DETERMINANT=InputForm[0]
+INVERSE_ALIGNED_LEFT_RIGHT=InputForm[{{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}}]
+INVERSE_MERIDIONAL_EIGENVALUES=InputForm[{{0, 0}, {0, 0}}]
+INVERSE_SHEAR_MUTATION=InputForm[0]
+INVERSE_RAYLEIGH_PRODUCT=InputForm[0]
+INVERSE_CONST_J_LAW_SIGN=PASS
+INVERSE_URYU_SLOPE=InputForm[0]
+INVERSE_NEWTONIAN_RAYLEIGH=InputForm[0]
+INVERSE_NEWTONIAN_CONSTANT_J=InputForm[0]
+INVERSE_SIMPLE_POLES=InputForm[{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}]
+INVERSE_COALESCED_wy=InputForm[{{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}}]
+INVERSE_COALESCED_oy=InputForm[{{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}}]
+INVERSE_COALESCED_FREQUENCY_JETS=InputForm[{0, 0}]
+INVERSE_NONREAL_POLE=InputForm[0]
+IL_DIFF_PASS=inverse
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         0.83 user         0.09 sys
+           187170816  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               24103  page reclaims
+                 166  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  14  messages sent
+                   8  messages received
+                   9  signals received
+                 454  voluntary context switches
+                 412  involuntary context switches
+            17411680  instructions retired
+             6374444  cycles elapsed
+             1491328  peak memory footprint
+IL_DIFF_STATUS=inverse exit=0
+IL_DIFF_DISPATCH=uniform
+IL_DIFF_BEGIN=uniform KERNEL_PID=89029
+IL_DIFF_IMPORT=PASS checker
+UNIFORM_DETERMINANT=InputForm[0]
+UNIFORM_PRODUCTION_MERIDIONAL_INVERSE=InputForm[{{0, 0}, {0, 0}}]
+UNIFORM_STATIC_INVERSE=InputForm[{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}]
+ADMISSION_UNIT_COVECTOR=InputForm[0]
+ADMISSION_SIGNED_SEGMENT=PASS
+ADMISSION_COMPLEX_SQUARE=InputForm[0]
+ADMISSION_RIGID_CODE_GATE=PASS
+ADMISSION_NEGATIVE_KAPPA_IMAGINARY_NULL=InputForm[0]
+IL_DIFF_PASS=uniform
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         0.04 user         0.04 sys
+            93978624  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10949  page reclaims
+                  63  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   9  messages sent
+                   3  messages received
+                   8  signals received
+                 392  voluntary context switches
+                 198  involuntary context switches
+            17743358  instructions retired
+             9262059  cycles elapsed
+             1474920  peak memory footprint
+IL_DIFF_STATUS=uniform exit=0
+IL_DIFF_DISPATCH=corotation
+IL_DIFF_BEGIN=corotation KERNEL_PID=89073
+IL_DIFF_IMPORT=PASS checker
+COROTATION_PLAIN_TANGENTIAL_POLE=InputForm[0]
+COROTATION_WEIGHTED_NORMAL=InputForm[0]
+COROTATION_WEIGHTED_TANGENT=InputForm[0]
+COROTATION_INDICIAL_OPERATOR=InputForm[0]
+COROTATION_FROZEN_POLYNOMIAL=InputForm[0]
+COROTATION_FROBENIUS_POWERS=InputForm[{0, 0}]
+COROTATION_REPEATED_LOG=InputForm[0]
+COROTATION_ZERO_TANGENT_LOG=InputForm[0]
+COROTATION_VELOCITY_CAN_DIVERGE=InputForm[0]
+COROTATION_COALESCED_wy=InputForm[0]
+COROTATION_COALESCED_oy=InputForm[0]
+IL_DIFF_PASS=corotation
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         0.87 user         0.10 sys
+           208928768  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               25447  page reclaims
+                 165  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  14  messages sent
+                   9  messages received
+                   9  signals received
+                 470  voluntary context switches
+                 604  involuntary context switches
+            17798339  instructions retired
+             8088308  cycles elapsed
+             1491328  peak memory footprint
+IL_DIFF_STATUS=corotation exit=0
+IL_DIFF_DISPATCH=weak-form
+IL_DIFF_BEGIN=weak-form KERNEL_PID=89123
+IL_DIFF_IMPORT=PASS checker
+WEAK_SHEAR_DRIFT=InputForm[{0, 0}]
+WEAK_DROPPED_SHEAR_COUNTERTERM=InputForm[{0, 0}]
+WEAK_WEIGHTED_GREEN_IDENTITY=InputForm[0]
+WEAK_REAL_COEFFICIENTS_AT_REAL_FREQUENCY=InputForm[{0, 0, 0, 0, 0, 0, 0, 0, 0}]
+IL_DIFF_PASS=weak-form
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         0.81 user         0.09 sys
+           186302464  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23610  page reclaims
+                 128  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  16  messages sent
+                   8  messages received
+                   9  signals received
+                 434  voluntary context switches
+                 327  involuntary context switches
+            17422948  instructions retired
+             7030009  cycles elapsed
+             1491328  peak memory footprint
+IL_DIFF_STATUS=weak-form exit=0
+IL_DIFF_HOST_AFTER
+vm.swapusage: total = 5120.00M  used = 3675.69M  free = 1444.31M  (encrypted)
+2582
+IL_DIFF_BATCH_EXIT=0
