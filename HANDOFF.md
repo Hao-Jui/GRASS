@@ -6,6 +6,12 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: EOS-knot rule cost fixed (worktree 0bcfd5c, not landed); Astra commissioned on its moment structures
+
+- Cost step (`GRASS.wt/knot_cell` 0bcfd5c + record 9d11581): profile found 52 projection samples, 4 range queries and about 77 EOS evaluations per monotone cell (clipped panels re-sampled the EOS; Green point evaluation repeated cuts per ray); fix caches clipped EOS polynomials, precomputes radial weights, reuses identical cuts. Median of 3 vs the structural rule: equilibrium MPA1 401 0.680 -> 1.145 s (1.69x), MPA1_SR 801 0.748 -> 0.487 s (0.65x); cell targets per iteration 1.87x / 0.53x / 0.57x (MPA1 / MPA1_SR / dense N1); perturbation setup 1.20x (MPA1_SR 801 x 8), 1.69x (dense N1 401 x 8). K0 max 1.0e-13 / 4.0e-14 vs all-knot; K1 57/57 (axis defects 3.42e-7 / 3.12e-7 / 2.04e-7); K4 75/75, GREEN_NODAL identical. Eight helpers in `toolkit_mod.f90` (+457 lines), names pending owner approval.
+- Dispatcher verdict revised (cost was the objection): keep the rule; no physical-accuracy gain shown (Im moved -0.23e-9 sphere, +0.10e-9 chi 0.05); value is smoothness of the discrete map; the MPA1 neutral-point comparison dropped (no decision depends on it).
+- Owner question: dedicated module instead of growing `toolkit_mod.f90` (recommendation in chat: yes, move the whole EOS product-rule block). Astra lane `GRASS.wt/knot_astra` (9d11581, gpt-6.2-astra xhigh, brief `brief_knot_moments_astra_20261127.md`): independent first-principles study of the moment formulation's structures (exact JVPs without EOS derivatives, ray sweeps, batched contraction, reuse across iterations, EOS sensitivities as starting points only); deliverable `records/core/knot_moment_structures.md`.
+
 ## 2026-11-27: scalar-tensor in the cell Green rule LANDED (dev 00a4024)
 
 - Opus lane `GRASS.wt/st_cell` (brief `brief_st_cell_opus_20261127.md`), commits 0680e05 + 0485733 + 2bc88d6 squashed; record `records/core/scalar_cell_rule.md`, evidence md5 67fb228329c66d45a7475b45fa34af9b. Dev suite 75/75 on 00a4024 (132.4 s, 6 workers). Rollback: `git revert 00a4024`.
