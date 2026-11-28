@@ -1808,21 +1808,24 @@ contains
     complex(wp), allocatable, intent(out), optional :: dS(:,:), d2S(:,:)
     integer, intent(out), optional :: metric_factorizations
     logical, intent(in), optional :: cowling
+    integer, parameter :: chunk = 256
     type(block_row), allocatable :: vacuum(:), blocks(:)
     type(block_sample_factor) :: factor
-    complex(wp), allocatable :: nodes(:,:,:,:,:), u_jets(:,:,:,:,:), field(:,:,:,:), y(:,:), outputs(:,:)
+    complex(wp), allocatable :: nodes(:,:,:,:,:), u_jets(:,:,:,:,:), field(:,:,:,:), y(:,:), outputs(:,:,:)
     complex(wp), allocatable :: sources(:,:)
-    complex(wp), allocatable :: dsolution(:,:), du_jets(:,:,:,:,:), dy(:,:), doutputs(:,:), dsources(:,:)
-    complex(wp), allocatable :: d2solution(:,:), d2u_jets(:,:,:,:,:), d2y(:,:), d2outputs(:,:), d2sources(:,:)
+    complex(wp), allocatable :: dsolution(:,:), du_jets(:,:,:,:,:), dy(:,:), dsources(:,:)
+    complex(wp), allocatable :: d2solution(:,:), d2u_jets(:,:,:,:,:), d2y(:,:), d2sources(:,:)
     complex(wp), allocatable :: df_grid(:,:,:), d2f_grid(:,:,:), surface_dmatter(:,:,:,:,:,:)
     complex(wp), allocatable :: surface_u_jets(:,:,:,:,:), surface_du_jets(:,:,:,:,:), surface_field(:,:,:,:)
     integer, allocatable :: closure_width(:,:), jet_first(:), jet_last(:)
     real(wp), allocatable :: matrix(:,:), row_scale(:)
+    real(wp), allocatable :: operand(:,:,:,:), projection(:,:,:,:)
     complex(wp) :: f(3), chi, maps(3,33)
     complex(wp) :: df(3), dmaps(3,33)
     complex(wp) :: d2f(3), d2maps(3,33)
-    real(wp) :: residual, local_rcond, phase, omega_real, nearest_pole
+    real(wp) :: residual, local_rcond, phase, omega_real, nearest_pole, weights(3)
     integer :: n_s, n_mu, nt, n, np, i, j, k, t, jj, first, last, row, band, factorizations, map_first, map_last
+    integer :: n_q, i0, chunk_row, chunk_width, order, last_order, plane
     logical :: with_derivative, with_second, with_metric, projected_cowling
     logical :: mixed_nodes(setup%grid%n_s,setup%grid%n_mu)
 
@@ -1983,73 +1986,98 @@ contains
       end if
     end if
     map_last = merge(30, 33, projected_cowling)
-    allocate(outputs(3,nt))
-    if (with_derivative) allocate(doutputs(3,nt))
-    if (with_second) allocate(d2outputs(3,nt))
+    n_q = size(setup%quad_fluid,1)
+    last_order = merge(1,0,with_derivative)+merge(1,0,with_second)
+    allocate(outputs(3,nt,0:last_order), operand(3*chunk,nt,2,0:last_order), projection(nt,nt,2,0:last_order))
+    projection = 0._wp
     status = NEUTRAL_BAD_INPUT
     do j = 1, n_mu
-      do i = 1, size(setup%quad_fluid,1)
-        if (.not. setup%quad_fluid(i,j)) cycle
-        f(1:np) = 1._wp/(quad_s(i,j)-setup%quad_poles(1:np,i,j))
-        if (.not. all(ieee_is_finite(real(f(1:np), wp))) .or. .not. all(ieee_is_finite(aimag(f(1:np))))) return
-        maps(:,map_first:map_last) = setup%weak_terms(:,map_first:map_last,1,i,j)+ &
-          lambda*setup%weak_terms(:,map_first:map_last,2,i,j)
-        do k = 1, np
-          maps(:,map_first:map_last) = maps(:,map_first:map_last)+f(k)*setup%weak_terms(:,map_first:map_last,2+k,i,j)
-        end do
-        if (with_derivative) then
-          df(1:np) = -quad_slope(i,j)*f(1:np)**2
-          dmaps(:,map_first:map_last) = setup%weak_terms(:,map_first:map_last,2,i,j)
+      i0 = 1
+      do while (i0 <= n_q)
+        if (.not. setup%quad_fluid(i0,j)) then
+          i0 = i0+1
+          cycle
+        end if
+        do i = i0, min(n_q,i0+chunk-1)
+          if (.not. setup%quad_fluid(i,j)) exit
+          f(1:np) = 1._wp/(quad_s(i,j)-setup%quad_poles(1:np,i,j))
+          if (.not. all(ieee_is_finite(real(f(1:np), wp))) .or. .not. all(ieee_is_finite(aimag(f(1:np))))) return
+          maps(:,map_first:map_last) = setup%weak_terms(:,map_first:map_last,1,i,j)+ &
+            lambda*setup%weak_terms(:,map_first:map_last,2,i,j)
           do k = 1, np
-            dmaps(:,map_first:map_last) = dmaps(:,map_first:map_last)+df(k)*setup%weak_terms(:,map_first:map_last,2+k,i,j)
+            maps(:,map_first:map_last) = maps(:,map_first:map_last)+f(k)*setup%weak_terms(:,map_first:map_last,2+k,i,j)
           end do
-        end if
-        if (with_second) then
-          d2f(1:np) = 2._wp*quad_slope(i,j)**2*f(1:np)**3
-          d2maps(:,map_first:map_last) = 0._wp
-          do k = 1, np
-            d2maps(:,map_first:map_last) = d2maps(:,map_first:map_last)+d2f(k)*setup%weak_terms(:,map_first:map_last,2+k,i,j)
-          end do
-        end if
-        if (projected_cowling) then
-          outputs = 0._wp
-          if (with_derivative) doutputs = 0._wp
-          if (with_second) d2outputs = 0._wp
-        else
-          outputs = matmul(maps(:,31:33), setup%quad_trials(:,i,j,:))
-          if (with_derivative) doutputs = matmul(dmaps(:,31:33), setup%quad_trials(:,i,j,:))
-          if (with_second) d2outputs = matmul(d2maps(:,31:33), setup%quad_trials(:,i,j,:))
-        end if
-        if (with_metric) then
-          first = setup%stencil_first(i,j)
-          last = min(n_s, first+size(setup%stencil_weights,1)-1)
-          do jj = 1, nt
-            do t = 1, 3
-              do k = 1, 10
-                y((t-1)*10+k,jj) = sum(setup%stencil_weights(1:last-first+1,i,j)*u_jets(t,first:last,j,k,jj))
-                if (with_derivative) &
-                  dy((t-1)*10+k,jj) = sum(setup%stencil_weights(1:last-first+1,i,j)*du_jets(t,first:last,j,k,jj))
-                if (with_second) &
-                  d2y((t-1)*10+k,jj) = sum(setup%stencil_weights(1:last-first+1,i,j)*d2u_jets(t,first:last,j,k,jj))
-              end do
-            end do
-          end do
-          chi = outgoing_factor(setup%x(i,j), setup%grid%r_e, setup%mass, lambda)
-          outputs = chi*matmul(maps(:,1:30), y)+outputs
           if (with_derivative) then
-            phase = outgoing_phase_argument(setup%x(i,j), setup%grid%r_e, setup%mass)
-            doutputs = chi*(matmul(dmaps(:,1:30)-phase*maps(:,1:30), y)+matmul(maps(:,1:30), dy))+doutputs
+            df(1:np) = -quad_slope(i,j)*f(1:np)**2
+            dmaps(:,map_first:map_last) = setup%weak_terms(:,map_first:map_last,2,i,j)
+            do k = 1, np
+              dmaps(:,map_first:map_last) = dmaps(:,map_first:map_last)+df(k)*setup%weak_terms(:,map_first:map_last,2+k,i,j)
+            end do
           end if
           if (with_second) then
-            d2outputs = chi*(matmul(d2maps(:,1:30)-2._wp*phase*dmaps(:,1:30)+phase**2*maps(:,1:30), y)+ &
-              2._wp*matmul(dmaps(:,1:30)-phase*maps(:,1:30), dy)+matmul(maps(:,1:30), d2y))+d2outputs
+            d2f(1:np) = 2._wp*quad_slope(i,j)**2*f(1:np)**3
+            d2maps(:,map_first:map_last) = 0._wp
+            do k = 1, np
+              d2maps(:,map_first:map_last) = d2maps(:,map_first:map_last)+d2f(k)*setup%weak_terms(:,map_first:map_last,2+k,i,j)
+            end do
           end if
-        end if
-        call add_potential_weak_projection(setup%quad_trials(:,i,j,:), setup%volume(i,j), outputs, S)
-        if (with_derivative) call add_potential_weak_projection(setup%quad_trials(:,i,j,:), setup%volume(i,j), doutputs, dS)
-        if (with_second) call add_potential_weak_projection(setup%quad_trials(:,i,j,:), setup%volume(i,j), d2outputs, d2S)
+          if (projected_cowling) then
+            outputs(:,:,0) = 0._wp
+            if (with_derivative) outputs(:,:,1) = 0._wp
+            if (with_second) outputs(:,:,2) = 0._wp
+          else
+            outputs(:,:,0) = matmul(maps(:,31:33), setup%quad_trials(:,i,j,:))
+            if (with_derivative) outputs(:,:,1) = matmul(dmaps(:,31:33), setup%quad_trials(:,i,j,:))
+            if (with_second) outputs(:,:,2) = matmul(d2maps(:,31:33), setup%quad_trials(:,i,j,:))
+          end if
+          if (with_metric) then
+            first = setup%stencil_first(i,j)
+            last = min(n_s, first+size(setup%stencil_weights,1)-1)
+            do jj = 1, nt
+              do t = 1, 3
+                do k = 1, 10
+                  y((t-1)*10+k,jj) = sum(setup%stencil_weights(1:last-first+1,i,j)*u_jets(t,first:last,j,k,jj))
+                  if (with_derivative) &
+                    dy((t-1)*10+k,jj) = sum(setup%stencil_weights(1:last-first+1,i,j)*du_jets(t,first:last,j,k,jj))
+                  if (with_second) &
+                    d2y((t-1)*10+k,jj) = sum(setup%stencil_weights(1:last-first+1,i,j)*d2u_jets(t,first:last,j,k,jj))
+                end do
+              end do
+            end do
+            chi = outgoing_factor(setup%x(i,j), setup%grid%r_e, setup%mass, lambda)
+            outputs(:,:,0) = chi*matmul(maps(:,1:30), y)+outputs(:,:,0)
+            if (with_derivative) then
+              phase = outgoing_phase_argument(setup%x(i,j), setup%grid%r_e, setup%mass)
+              outputs(:,:,1) = chi*(matmul(dmaps(:,1:30)-phase*maps(:,1:30), y)+matmul(maps(:,1:30), dy))+outputs(:,:,1)
+            end if
+            if (with_second) then
+              outputs(:,:,2) = chi*(matmul(d2maps(:,1:30)-2._wp*phase*dmaps(:,1:30)+phase**2*maps(:,1:30), y)+ &
+                2._wp*matmul(dmaps(:,1:30)-phase*maps(:,1:30), dy)+matmul(maps(:,1:30), d2y))+outputs(:,:,2)
+            end if
+          end if
+          chunk_row = 3*(i-i0)
+          weights = setup%volume(i,j)*[1._wp,-1._wp,-1._wp]
+          do order = 0, last_order
+            do jj = 1, nt
+              operand(chunk_row+1:chunk_row+3,jj,1,order) = weights*real(outputs(:,jj,order),wp)
+              operand(chunk_row+1:chunk_row+3,jj,2,order) = weights*aimag(outputs(:,jj,order))
+            end do
+          end do
+        end do
+        ! The first chunk point is a row of the full trial matrix, with no change of leading dimension.
+        chunk_width = 3*(i-i0)
+        do order = 0, last_order
+          do plane = 1, 2
+            call dgemm('T', 'N', nt, nt, chunk_width, 1._wp, setup%quad_trials(1,i0,j,1), 3*n_q*n_mu, &
+              operand(:,:,plane,order), 3*chunk, 1._wp, projection(:,:,plane,order), nt)
+          end do
+        end do
+        i0 = i
       end do
     end do
+    S = S+cmplx(projection(:,:,1,0), projection(:,:,2,0), wp)
+    if (with_derivative) dS = dS+cmplx(projection(:,:,1,1), projection(:,:,2,1), wp)
+    if (with_second) d2S = d2S+cmplx(projection(:,:,1,2), projection(:,:,2,2), wp)
     status = NEUTRAL_OK
 
   contains
