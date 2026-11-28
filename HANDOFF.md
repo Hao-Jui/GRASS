@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: knot-rule zero-width panel FIXED (c8e9de0); P5c sparse frequency jets LANDED (732fa69); P5b NOT landed; Im remedy prototype recorded (b5b8653)
+
+- Suite on dev after the three picks: 75/75, 100.8 s.
+- Knot rule (closes the open defect below). Cause: a fully wet Green interval one ULP wide; its first quarter-step rounds back to the left endpoint, so the enthalpy-span guard fired (`eos_product_quadrature_mod.f90:515`). Fix (+3 lines): skip panels with coincident endpoints, supplied enthalpy bound on the last nonempty panel; both callers (`cell_green_mod.f90:718`, `perturbation_grid_mod.f90:356`) share it. 801 x 41 shoots now converge: N1 axis 0.7082103894, T/W 0.06860625791, 69.65 s; MPA1_SR axis 0.7427192625, T/W 0.08633164512, 43.14 s. 401-node globals of N1 and MPA1 identical to base in every printed digit. `test_eos` gains the one-ULP case (0.09 s; fails on base). Record `records/core/knot_zero_width_panel.md`.
+- P5c (+94 lines, no new routine): 135/135 roots one to one, node counts equal, worst Re/Im gap 51 % of allowance; S / S' / S'' gaps 8.0e-18 / 1.05e-13 / 3.5e-12 (report-only). Wall, alone, base -> P5c: MPA1 displacement 186.52 -> 166.86 s, rotating displacement 45.21 -> 45.40, rotating IL 78.91 -> 75.17, MPA1 IL 160.18 -> 148.38; peak 2.414 -> 1.992 GiB and 2.574 -> 2.129 GiB. 74 printed rotating IL values moved <= 1.06e-10 Hz, pins within tolerance. Evidence `records/qnm/p5_landing_evidence.tar.zst`.
+- P5b (unfilled far block), production form: correct (identical to P5c roots) but SLOWER than P5c on all four rows (171.97 / 49.03 / 82.24 / 157.26 s). The E5 prototype saving is not reproduced; code not landed and removed with the worktree. Reopen only with a measured cause of the prototype/production difference.
+- Im remedy (Astra; design + scratch prototype, `records/qnm/im_remedy_design.md`, `wolfram/im_remedy/` 12 checks PASS). Shared-moment metric rows on the native grid, Im x 1e9: 801 sphere -2.175 -> +0.409 (forecast +0.68); 801 chi 0.025 -7.850 -> +1.348 (physical estimate +0.68; forecast +0.10 missed, MARGINAL on the primary comparison); 401 sphere -6.953 -> -269.8 (forecast +6.4: REFUTED, far worse). Re shifts <= 5.5e-9 relative at 801. [D]: tail work O(h^(q+2)) -> O(h^(q+3)); whole-pencil reality on the sphere NOT proved (Wolfram: shared conservative coupling is insufficient for reality). Prototype kept pointwise fluid elimination and interpolated lower geometry. Not landable: the 401 result must be explained first.
+- Worktrees knot_panel, p5_landing, im_remedy pruned; scratch 231 MB deleted.
+
 ## 2026-11-28: three lanes dispatched on owner go-ahead ("do as suggested")
 
 - `GRASS.wt/knot_panel` (sol xhigh): cause and fix of the zero-width panel abort, brief `brief_knot_panel_sol_20261128.md`.
@@ -22,7 +31,7 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 - Dispatcher errors: K1 Dirac bar stalled the lane twice (near-zero roots; then relative vs O(1) scaling).
 - Not checked: live parity at 801 nodes (blocked by the open knot-rule defect, entry below); m = 3-5 shoots. Worktree `GRASS.wt/p2_p6` pruned. Rollback: `git revert 0d81255 2bddf43 e966f44`.
 
-## 2026-11-28: DEFECT (open) in the EOS-knot cell rule: 801 x 41 GREEN_CELL equilibria abort on a zero-width panel
+## 2026-11-28: DEFECT (FIXED c8e9de0, see above) in the EOS-knot cell rule: 801 x 41 GREEN_CELL equilibria abort on a zero-width panel
 
 - Found by the P2/P6 lane on its BASE (6a14833, no P2/P6 code): N1 K100 (Mb 2.0084, axis 0.708 and 0.73) and MPA1_SR (Mb 2, axis 0.7427), SDIV 801, MDIV 41, stop 1e-12, stop with 'nonmonotone enthalpy panel' / lost knot bracket (`cell_green_mod.f90:735`). Lane diagnosis: a condensation panel with start = finish = 0.4375 (Green ray 1, cell 350, piece 1) and identical enthalpy bounds, guard at `eos_product_quadrature_mod.f90:518`; Brent bracket failure (`:550`) excluded by diagnostic writes. Trace: lane scratch `K2-cell-blocker.txt` (to be in the P2/P6 evidence).
 - The same rows ran at 16162dd, before the knot rule (a9c7211). 401-node CELL and the 801 x 8 QNM rows run. Cause as `file:line` not yet established by the dispatcher (candidates: zero-width wet piece at a root on a node handed to the panel loop; rounding of left + panel*step). Not fixed; owner decision pending.

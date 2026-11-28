@@ -1,0 +1,33 @@
+vm.swapusage: total = 5120.00M  used = 3667.69M  free = 1452.31M  (encrypted)
+/Library/Logs/DiagnosticReports/JetsamEvent-2026-11-28-015156.ips
+PASS principal stencil by integrating the two hat slopes
+PASS zeroth through fifth moments
+PASS constant and affine reproduction by the translates
+PASS second derivative of a nodally zero bubble
+PASS blending preserves the endpoint nodal jets
+PASS compact-coordinate drift enters the principal decomposition once
+PASS fixed-areal-radius Eulerian density
+PASS mass constraint after the same pullback
+PASS product-normalized differentiated constraint
+PASS tail and join primitives
+PASS paired tail derivative with a vanishing density weight
+PASS shared conservative coupling is insufficient for reality
+wolfram_run: exit=0 peak tree RSS 219 MiB (cap 2 GiB)
+        4.06 real         3.57 user         0.54 sys
+           257064960  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               49427  page reclaims
+                 337  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  15  messages sent
+                  10  messages received
+                  12  signals received
+                 739  voluntary context switches
+              118766  involuntary context switches
+            29237508  instructions retired
+            14705196  cycles elapsed
+             1884568  peak memory footprint
