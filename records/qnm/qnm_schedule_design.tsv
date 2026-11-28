@@ -1,0 +1,730 @@
+# qnm_schedule_design: one line per (tag, row, kind, name). kind phase: value = exclusive seconds, share = % of clocked survey wall.
+# kind count: value = events. kind process: value in the unit of the name (/usr/bin/time -l). kind kernel: micro-benchmark, value = us per block, share = GF/s.
+# tags: prof = base cb4d425 + clocks; profrepeat = same binary again; profcache = same without MallocLargeCache=0; protoA = complex inverse-form kernels; protoB = real-plane kernels
+# rows: disp-ci = test_quasiradial_block rotating (201 x 8, nt 67); il-ci = test_nonradial_block rotating (201 x 8, nt 52, both signs); disp-mpa / il-mpa = MPA1_SR chi 0.50 801 x 8 (12,2) / (12,3) m=+2
+# kind parity: name = root parity against prof; value = largest |dIm| (Hz in the CI rows, code units in the 801 rows).
+tag	row	kind	name	value	share
+base	disp-ci	count	roots	0	
+base	il-ci	count	roots	0	
+prof	disp-ci	phase	other	0.0033	0.008
+prof	disp-ci	phase	control	0.0620	0.140
+prof	disp-ci	phase	setup	1.3827	3.124
+prof	disp-ci	phase	nodes	0.3369	0.761
+prof	disp-ci	phase	assembly	1.8325	4.140
+prof	disp-ci	phase	rowscale	1.2339	2.788
+prof	disp-ci	phase	driver	1.5857	3.583
+prof	disp-ci	phase	getrf	1.3542	3.060
+prof	disp-ci	phase	getrs	10.6016	23.953
+prof	disp-ci	phase	schur	5.1869	11.719
+prof	disp-ci	phase	cond	7.1176	16.081
+prof	disp-ci	phase	solve	7.6458	17.275
+prof	disp-ci	phase	resid	0.0000	0.000
+prof	disp-ci	phase	jets	0.0000	0.000
+prof	disp-ci	phase	deriv	0.0000	0.000
+prof	disp-ci	phase	weak	0.0000	0.000
+prof	disp-ci	phase	cowling	0.0000	0.000
+prof	disp-ci	phase	surface	0.0467	0.106
+prof	disp-ci	phase	proj	1.8632	4.210
+prof	disp-ci	phase	spectrum	2.3833	5.385
+prof	disp-ci	phase	aaa	0.0071	0.016
+prof	disp-ci	phase	zggev	1.4144	3.196
+prof	disp-ci	phase	quadval	0.1110	0.251
+prof	disp-ci	phase	rhs	0.0907	0.205
+prof	disp-ci	phase	total	44.2595	100
+prof	disp-ci	count	lu	85	
+prof	disp-ci	count	solve_batch	85	
+prof	disp-ci	count	solve_rhs	5695	
+prof	disp-ci	count	cond_sweep	384	
+prof	disp-ci	count	resid	0	
+prof	disp-ci	count	eval_value	85	
+prof	disp-ci	count	eval_h1	0	
+prof	disp-ci	count	eval_h2	0	
+prof	disp-ci	count	block_bytes	0	
+prof	disp-ci	count	assembly	85	
+prof	disp-ci	count	cowling	0	
+prof	disp-ci	count	spectrum	3	
+prof	disp-ci	count	zggev	757	
+prof	disp-ci	count	jet_calls	0	
+prof	disp-ci	process	wall_s	44.58	
+prof	disp-ci	process	user_s	39.48	
+prof	disp-ci	process	sys_s	4.92	
+prof	disp-ci	process	peak_rss_bytes	453115904	
+prof	disp-ci	process	page_reclaims	842680	
+prof	disp-ci	count	roots	0	
+prof	disp-mpa	phase	other	0.0073	0.004
+prof	disp-mpa	phase	control	0.3251	0.194
+prof	disp-mpa	phase	setup	5.5303	3.293
+prof	disp-mpa	phase	nodes	1.2593	0.750
+prof	disp-mpa	phase	assembly	5.2644	3.135
+prof	disp-mpa	phase	rowscale	3.1977	1.904
+prof	disp-mpa	phase	driver	4.6719	2.782
+prof	disp-mpa	phase	getrf	3.4592	2.060
+prof	disp-mpa	phase	getrs	27.9568	16.648
+prof	disp-mpa	phase	schur	15.3109	9.118
+prof	disp-mpa	phase	cond	27.9934	16.670
+prof	disp-mpa	phase	solve	33.2195	19.782
+prof	disp-mpa	phase	resid	0.0000	0.000
+prof	disp-mpa	phase	jets	2.0099	1.197
+prof	disp-mpa	phase	deriv	3.0043	1.789
+prof	disp-mpa	phase	weak	0.0000	0.000
+prof	disp-mpa	phase	cowling	0.0000	0.000
+prof	disp-mpa	phase	surface	0.0794	0.047
+prof	disp-mpa	phase	proj	9.0810	5.408
+prof	disp-mpa	phase	spectrum	19.4910	11.607
+prof	disp-mpa	phase	aaa	0.6877	0.410
+prof	disp-mpa	phase	zggev	4.1272	2.458
+prof	disp-mpa	phase	quadval	0.3246	0.193
+prof	disp-mpa	phase	rhs	0.9242	0.550
+prof	disp-mpa	phase	total	167.9251	100
+prof	disp-mpa	count	lu	53	
+prof	disp-mpa	count	solve_batch	85	
+prof	disp-mpa	count	solve_rhs	5695	
+prof	disp-mpa	count	cond_sweep	360	
+prof	disp-mpa	count	resid	0	
+prof	disp-mpa	count	eval_value	2112	
+prof	disp-mpa	count	eval_h1	0	
+prof	disp-mpa	count	eval_h2	32	
+prof	disp-mpa	count	block_bytes	0	
+prof	disp-mpa	count	assembly	53	
+prof	disp-mpa	count	cowling	0	
+prof	disp-mpa	count	spectrum	4	
+prof	disp-mpa	count	zggev	2132	
+prof	disp-mpa	count	jet_calls	2144	
+prof	disp-mpa	process	wall_s	176.57	
+prof	disp-mpa	process	user_s	151.25	
+prof	disp-mpa	process	sys_s	24.74	
+prof	disp-mpa	process	peak_rss_bytes	2138750976	
+prof	disp-mpa	process	page_reclaims	5676473	
+prof	disp-mpa	count	roots	41	
+prof	il-ci	phase	other	0.0052	0.007
+prof	il-ci	phase	control	0.3435	0.446
+prof	il-ci	phase	setup	3.4441	4.475
+prof	il-ci	phase	nodes	0.3939	0.512
+prof	il-ci	phase	assembly	1.4283	1.856
+prof	il-ci	phase	rowscale	0.8451	1.098
+prof	il-ci	phase	driver	1.2843	1.669
+prof	il-ci	phase	getrf	0.9231	1.199
+prof	il-ci	phase	getrs	7.2640	9.438
+prof	il-ci	phase	schur	3.6869	4.790
+prof	il-ci	phase	cond	6.0838	7.905
+prof	il-ci	phase	solve	13.5384	17.590
+prof	il-ci	phase	resid	0.0000	0.000
+prof	il-ci	phase	jets	3.4090	4.429
+prof	il-ci	phase	deriv	3.1138	4.046
+prof	il-ci	phase	weak	7.3999	9.615
+prof	il-ci	phase	cowling	1.0367	1.347
+prof	il-ci	phase	surface	0.9870	1.282
+prof	il-ci	phase	proj	0.0000	0.000
+prof	il-ci	phase	spectrum	16.2259	21.082
+prof	il-ci	phase	aaa	1.8860	2.451
+prof	il-ci	phase	zggev	3.0212	3.925
+prof	il-ci	phase	quadval	0.0765	0.099
+prof	il-ci	phase	rhs	0.5677	0.738
+prof	il-ci	phase	total	76.9642	100
+prof	il-ci	count	lu	57	
+prof	il-ci	count	solve_batch	171	
+prof	il-ci	count	solve_rhs	8892	
+prof	il-ci	count	cond_sweep	313	
+prof	il-ci	count	resid	0	
+prof	il-ci	count	eval_value	2421	
+prof	il-ci	count	eval_h1	0	
+prof	il-ci	count	eval_h2	114	
+prof	il-ci	count	block_bytes	0	
+prof	il-ci	count	assembly	57	
+prof	il-ci	count	cowling	2517	
+prof	il-ci	count	spectrum	8	
+prof	il-ci	count	zggev	2572	
+prof	il-ci	count	jet_calls	8892	
+prof	il-ci	process	wall_s	77.55	
+prof	il-ci	process	user_s	68.46	
+prof	il-ci	process	sys_s	8.61	
+prof	il-ci	process	peak_rss_bytes	802963456	
+prof	il-ci	process	page_reclaims	3660810	
+prof	il-ci	count	roots	0	
+prof	il-mpa	phase	other	0.0002	0.000
+prof	il-mpa	phase	control	0.9614	0.632
+prof	il-mpa	phase	setup	25.8681	17.019
+prof	il-mpa	phase	nodes	0.9515	0.626
+prof	il-mpa	phase	assembly	2.9869	1.965
+prof	il-mpa	phase	rowscale	1.7440	1.147
+prof	il-mpa	phase	driver	2.6398	1.737
+prof	il-mpa	phase	getrf	1.8734	1.233
+prof	il-mpa	phase	getrs	15.1286	9.953
+prof	il-mpa	phase	schur	8.1498	5.362
+prof	il-mpa	phase	cond	14.5555	9.576
+prof	il-mpa	phase	solve	28.8068	18.952
+prof	il-mpa	phase	resid	0.0000	0.000
+prof	il-mpa	phase	jets	7.2684	4.782
+prof	il-mpa	phase	deriv	6.5978	4.341
+prof	il-mpa	phase	weak	16.0103	10.533
+prof	il-mpa	phase	cowling	1.8017	1.185
+prof	il-mpa	phase	surface	0.7961	0.524
+prof	il-mpa	phase	proj	0.0000	0.000
+prof	il-mpa	phase	spectrum	9.4675	6.229
+prof	il-mpa	phase	aaa	0.9573	0.630
+prof	il-mpa	phase	zggev	3.9691	2.611
+prof	il-mpa	phase	quadval	0.1663	0.109
+prof	il-mpa	phase	rhs	1.2984	0.854
+prof	il-mpa	phase	total	151.9990	100
+prof	il-mpa	count	lu	29	
+prof	il-mpa	count	solve_batch	87	
+prof	il-mpa	count	solve_rhs	4524	
+prof	il-mpa	count	cond_sweep	188	
+prof	il-mpa	count	resid	0	
+prof	il-mpa	count	eval_value	3315	
+prof	il-mpa	count	eval_h1	0	
+prof	il-mpa	count	eval_h2	58	
+prof	il-mpa	count	block_bytes	0	
+prof	il-mpa	count	assembly	29	
+prof	il-mpa	count	cowling	3373	
+prof	il-mpa	count	spectrum	4	
+prof	il-mpa	count	zggev	3392	
+prof	il-mpa	count	jet_calls	4524	
+prof	il-mpa	process	wall_s	160.68	
+prof	il-mpa	process	user_s	140.14	
+prof	il-mpa	process	sys_s	20.26	
+prof	il-mpa	process	peak_rss_bytes	2271330304	
+prof	il-mpa	process	page_reclaims	7901797	
+prof	il-mpa	count	roots	20	
+profcache	disp-ci	phase	other	0.0019	0.004
+profcache	disp-ci	phase	control	0.0318	0.072
+profcache	disp-ci	phase	setup	1.4237	3.221
+profcache	disp-ci	phase	nodes	0.1354	0.306
+profcache	disp-ci	phase	assembly	1.4586	3.300
+profcache	disp-ci	phase	rowscale	1.2855	2.908
+profcache	disp-ci	phase	driver	1.7398	3.936
+profcache	disp-ci	phase	getrf	1.5063	3.407
+profcache	disp-ci	phase	getrs	11.9541	27.042
+profcache	disp-ci	phase	schur	5.3869	12.186
+profcache	disp-ci	phase	cond	6.4080	14.496
+profcache	disp-ci	phase	solve	7.2724	16.451
+profcache	disp-ci	phase	resid	0.0000	0.000
+profcache	disp-ci	phase	jets	0.0000	0.000
+profcache	disp-ci	phase	deriv	0.0000	0.000
+profcache	disp-ci	phase	weak	0.0000	0.000
+profcache	disp-ci	phase	cowling	0.0000	0.000
+profcache	disp-ci	phase	surface	0.0462	0.105
+profcache	disp-ci	phase	proj	1.8753	4.242
+profcache	disp-ci	phase	spectrum	2.2119	5.004
+profcache	disp-ci	phase	aaa	0.0074	0.017
+profcache	disp-ci	phase	zggev	1.3985	3.164
+profcache	disp-ci	phase	quadval	0.0590	0.133
+profcache	disp-ci	phase	rhs	0.0026	0.006
+profcache	disp-ci	phase	total	44.2054	100
+profcache	disp-ci	count	lu	85	
+profcache	disp-ci	count	solve_batch	85	
+profcache	disp-ci	count	solve_rhs	5695	
+profcache	disp-ci	count	cond_sweep	384	
+profcache	disp-ci	count	resid	0	
+profcache	disp-ci	count	eval_value	85	
+profcache	disp-ci	count	eval_h1	0	
+profcache	disp-ci	count	eval_h2	0	
+profcache	disp-ci	count	block_bytes	0	
+profcache	disp-ci	count	assembly	85	
+profcache	disp-ci	count	cowling	0	
+profcache	disp-ci	count	spectrum	3	
+profcache	disp-ci	count	zggev	757	
+profcache	disp-ci	count	jet_calls	0	
+profcache	disp-ci	process	wall_s	44.34	
+profcache	disp-ci	process	user_s	44.03	
+profcache	disp-ci	process	sys_s	0.24	
+profcache	disp-ci	process	peak_rss_bytes	840548352	
+profcache	disp-ci	process	page_reclaims	59840	
+profcache	disp-ci	count	roots	0	
+profrepeat	disp-ci	phase	other	0.0035	0.007
+profrepeat	disp-ci	phase	control	0.0757	0.157
+profrepeat	disp-ci	phase	setup	1.4130	2.922
+profrepeat	disp-ci	phase	nodes	0.3851	0.797
+profrepeat	disp-ci	phase	assembly	2.0068	4.151
+profrepeat	disp-ci	phase	rowscale	1.2952	2.679
+profrepeat	disp-ci	phase	driver	1.8334	3.792
+profrepeat	disp-ci	phase	getrf	1.4797	3.061
+profrepeat	disp-ci	phase	getrs	11.8054	24.417
+profrepeat	disp-ci	phase	schur	6.0800	12.575
+profrepeat	disp-ci	phase	cond	7.3051	15.109
+profrepeat	disp-ci	phase	solve	8.2207	17.003
+profrepeat	disp-ci	phase	resid	0.0000	0.000
+profrepeat	disp-ci	phase	jets	0.0000	0.000
+profrepeat	disp-ci	phase	deriv	0.0000	0.000
+profrepeat	disp-ci	phase	weak	0.0000	0.000
+profrepeat	disp-ci	phase	cowling	0.0000	0.000
+profrepeat	disp-ci	phase	surface	0.0486	0.101
+profrepeat	disp-ci	phase	proj	2.1100	4.364
+profrepeat	disp-ci	phase	spectrum	2.5883	5.353
+profrepeat	disp-ci	phase	aaa	0.0097	0.020
+profrepeat	disp-ci	phase	zggev	1.4607	3.021
+profrepeat	disp-ci	phase	quadval	0.1175	0.243
+profrepeat	disp-ci	phase	rhs	0.1097	0.227
+profrepeat	disp-ci	phase	total	48.3484	100
+profrepeat	disp-ci	count	lu	85	
+profrepeat	disp-ci	count	solve_batch	85	
+profrepeat	disp-ci	count	solve_rhs	5695	
+profrepeat	disp-ci	count	cond_sweep	384	
+profrepeat	disp-ci	count	resid	0	
+profrepeat	disp-ci	count	eval_value	85	
+profrepeat	disp-ci	count	eval_h1	0	
+profrepeat	disp-ci	count	eval_h2	0	
+profrepeat	disp-ci	count	block_bytes	0	
+profrepeat	disp-ci	count	assembly	85	
+profrepeat	disp-ci	count	cowling	0	
+profrepeat	disp-ci	count	spectrum	3	
+profrepeat	disp-ci	count	zggev	757	
+profrepeat	disp-ci	count	jet_calls	0	
+profrepeat	disp-ci	process	wall_s	48.63	
+profrepeat	disp-ci	process	user_s	42.29	
+profrepeat	disp-ci	process	sys_s	6.12	
+profrepeat	disp-ci	process	peak_rss_bytes	453165056	
+profrepeat	disp-ci	process	page_reclaims	842701	
+profrepeat	disp-ci	count	roots	0	
+protoA	disp-ci	phase	other	0.0036	0.011
+protoA	disp-ci	phase	control	0.0712	0.213
+protoA	disp-ci	phase	setup	1.4219	4.251
+protoA	disp-ci	phase	nodes	0.4141	1.238
+protoA	disp-ci	phase	assembly	1.9979	5.973
+protoA	disp-ci	phase	rowscale	1.4139	4.227
+protoA	disp-ci	phase	driver	2.0236	6.050
+protoA	disp-ci	phase	getrf	5.9629	17.828
+protoA	disp-ci	phase	getrs	2.1862	6.537
+protoA	disp-ci	phase	schur	6.5159	19.482
+protoA	disp-ci	phase	cond	1.0045	3.003
+protoA	disp-ci	phase	solve	4.1752	12.483
+protoA	disp-ci	phase	resid	0.0000	0.000
+protoA	disp-ci	phase	jets	0.0000	0.000
+protoA	disp-ci	phase	deriv	0.0000	0.000
+protoA	disp-ci	phase	weak	0.0000	0.000
+protoA	disp-ci	phase	cowling	0.0000	0.000
+protoA	disp-ci	phase	surface	0.0492	0.147
+protoA	disp-ci	phase	proj	1.9652	5.876
+protoA	disp-ci	phase	spectrum	2.5564	7.643
+protoA	disp-ci	phase	aaa	0.0071	0.021
+protoA	disp-ci	phase	zggev	1.4515	4.340
+protoA	disp-ci	phase	quadval	0.1180	0.353
+protoA	disp-ci	phase	rhs	0.1080	0.323
+protoA	disp-ci	phase	total	33.4464	100
+protoA	disp-ci	count	lu	85	
+protoA	disp-ci	count	solve_batch	85	
+protoA	disp-ci	count	solve_rhs	5695	
+protoA	disp-ci	count	cond_sweep	384	
+protoA	disp-ci	count	resid	0	
+protoA	disp-ci	count	eval_value	85	
+protoA	disp-ci	count	eval_h1	0	
+protoA	disp-ci	count	eval_h2	0	
+protoA	disp-ci	count	block_bytes	0	
+protoA	disp-ci	count	assembly	85	
+protoA	disp-ci	count	cowling	0	
+protoA	disp-ci	count	spectrum	3	
+protoA	disp-ci	count	zggev	765	
+protoA	disp-ci	count	jet_calls	0	
+protoA	disp-ci	process	wall_s	33.80	
+protoA	disp-ci	process	user_s	29.22	
+protoA	disp-ci	process	sys_s	4.31	
+protoA	disp-ci	process	peak_rss_bytes	453558272	
+protoA	disp-ci	process	page_reclaims	842380	
+protoA	disp-ci	count	roots	0	
+protoA	disp-mpa	phase	other	0.0069	0.005
+protoA	disp-mpa	phase	control	0.7501	0.582
+protoA	disp-mpa	phase	setup	5.5552	4.310
+protoA	disp-mpa	phase	nodes	1.2480	0.968
+protoA	disp-mpa	phase	assembly	5.7783	4.483
+protoA	disp-mpa	phase	rowscale	3.4878	2.706
+protoA	disp-mpa	phase	driver	4.7801	3.709
+protoA	disp-mpa	phase	getrf	13.9809	10.848
+protoA	disp-mpa	phase	getrs	4.9431	3.835
+protoA	disp-mpa	phase	schur	14.7510	11.445
+protoA	disp-mpa	phase	cond	3.6007	2.794
+protoA	disp-mpa	phase	solve	15.8275	12.281
+protoA	disp-mpa	phase	resid	0.0000	0.000
+protoA	disp-mpa	phase	jets	2.1162	1.642
+protoA	disp-mpa	phase	deriv	2.9959	2.325
+protoA	disp-mpa	phase	weak	0.0000	0.000
+protoA	disp-mpa	phase	cowling	0.0000	0.000
+protoA	disp-mpa	phase	surface	0.0833	0.065
+protoA	disp-mpa	phase	proj	9.6108	7.457
+protoA	disp-mpa	phase	spectrum	24.9599	19.367
+protoA	disp-mpa	phase	aaa	0.6954	0.540
+protoA	disp-mpa	phase	zggev	12.4156	9.633
+protoA	disp-mpa	phase	quadval	0.3273	0.254
+protoA	disp-mpa	phase	rhs	0.9672	0.750
+protoA	disp-mpa	phase	total	128.8812	100
+protoA	disp-mpa	count	lu	53	
+protoA	disp-mpa	count	solve_batch	85	
+protoA	disp-mpa	count	solve_rhs	5695	
+protoA	disp-mpa	count	cond_sweep	360	
+protoA	disp-mpa	count	resid	0	
+protoA	disp-mpa	count	eval_value	6354	
+protoA	disp-mpa	count	eval_h1	0	
+protoA	disp-mpa	count	eval_h2	32	
+protoA	disp-mpa	count	block_bytes	0	
+protoA	disp-mpa	count	assembly	53	
+protoA	disp-mpa	count	cowling	0	
+protoA	disp-mpa	count	spectrum	4	
+protoA	disp-mpa	count	zggev	6374	
+protoA	disp-mpa	count	jet_calls	2144	
+protoA	disp-mpa	process	wall_s	137.48	
+protoA	disp-mpa	process	user_s	119.54	
+protoA	disp-mpa	process	sys_s	17.09	
+protoA	disp-mpa	process	peak_rss_bytes	2184429568	
+protoA	disp-mpa	process	page_reclaims	6093981	
+protoA	disp-mpa	count	roots	41	
+protoA	il-ci	phase	other	0.0055	0.008
+protoA	il-ci	phase	control	0.5183	0.756
+protoA	il-ci	phase	setup	3.6039	5.256
+protoA	il-ci	phase	nodes	0.4712	0.687
+protoA	il-ci	phase	assembly	1.4888	2.171
+protoA	il-ci	phase	rowscale	0.8557	1.248
+protoA	il-ci	phase	driver	1.3612	1.985
+protoA	il-ci	phase	getrf	3.7366	5.450
+protoA	il-ci	phase	getrs	1.3162	1.920
+protoA	il-ci	phase	schur	3.9268	5.727
+protoA	il-ci	phase	cond	0.8096	1.181
+protoA	il-ci	phase	solve	6.6108	9.641
+protoA	il-ci	phase	resid	0.0000	0.000
+protoA	il-ci	phase	jets	3.4524	5.035
+protoA	il-ci	phase	deriv	2.9886	4.359
+protoA	il-ci	phase	weak	9.1667	13.369
+protoA	il-ci	phase	cowling	1.4406	2.101
+protoA	il-ci	phase	surface	1.0637	1.551
+protoA	il-ci	phase	proj	0.0000	0.000
+protoA	il-ci	phase	spectrum	18.5020	26.984
+protoA	il-ci	phase	aaa	1.9224	2.804
+protoA	il-ci	phase	zggev	4.6507	6.783
+protoA	il-ci	phase	quadval	0.0909	0.133
+protoA	il-ci	phase	rhs	0.5849	0.853
+protoA	il-ci	phase	total	68.5674	100
+protoA	il-ci	count	lu	57	
+protoA	il-ci	count	solve_batch	171	
+protoA	il-ci	count	solve_rhs	8892	
+protoA	il-ci	count	cond_sweep	313	
+protoA	il-ci	count	resid	0	
+protoA	il-ci	count	eval_value	3722	
+protoA	il-ci	count	eval_h1	0	
+protoA	il-ci	count	eval_h2	114	
+protoA	il-ci	count	block_bytes	0	
+protoA	il-ci	count	assembly	57	
+protoA	il-ci	count	cowling	3831	
+protoA	il-ci	count	spectrum	8	
+protoA	il-ci	count	zggev	3873	
+protoA	il-ci	count	jet_calls	8892	
+protoA	il-ci	process	wall_s	68.86	
+protoA	il-ci	process	user_s	60.42	
+protoA	il-ci	process	sys_s	8.19	
+protoA	il-ci	process	peak_rss_bytes	859783168	
+protoA	il-ci	process	page_reclaims	4191291	
+protoA	il-ci	count	roots	0	
+protoA	il-mpa	phase	other	0.0003	0.000
+protoA	il-mpa	phase	control	0.9569	0.776
+protoA	il-mpa	phase	setup	25.4074	20.610
+protoA	il-mpa	phase	nodes	0.9547	0.774
+protoA	il-mpa	phase	assembly	3.4255	2.779
+protoA	il-mpa	phase	rowscale	1.7850	1.448
+protoA	il-mpa	phase	driver	2.6669	2.163
+protoA	il-mpa	phase	getrf	7.9874	6.479
+protoA	il-mpa	phase	getrs	3.3444	2.713
+protoA	il-mpa	phase	schur	9.9564	8.076
+protoA	il-mpa	phase	cond	1.7718	1.437
+protoA	il-mpa	phase	solve	14.9081	12.093
+protoA	il-mpa	phase	resid	0.0000	0.000
+protoA	il-mpa	phase	jets	7.7327	6.273
+protoA	il-mpa	phase	deriv	6.8505	5.557
+protoA	il-mpa	phase	weak	16.6147	13.478
+protoA	il-mpa	phase	cowling	1.7140	1.390
+protoA	il-mpa	phase	surface	0.8265	0.670
+protoA	il-mpa	phase	proj	0.0000	0.000
+protoA	il-mpa	phase	spectrum	10.2103	8.282
+protoA	il-mpa	phase	aaa	0.9813	0.796
+protoA	il-mpa	phase	zggev	3.6515	2.962
+protoA	il-mpa	phase	quadval	0.1798	0.146
+protoA	il-mpa	phase	rhs	1.3511	1.096
+protoA	il-mpa	phase	total	123.2772	100
+protoA	il-mpa	count	lu	29	
+protoA	il-mpa	count	solve_batch	87	
+protoA	il-mpa	count	solve_rhs	4524	
+protoA	il-mpa	count	cond_sweep	188	
+protoA	il-mpa	count	resid	0	
+protoA	il-mpa	count	eval_value	3003	
+protoA	il-mpa	count	eval_h1	0	
+protoA	il-mpa	count	eval_h2	58	
+protoA	il-mpa	count	block_bytes	0	
+protoA	il-mpa	count	assembly	29	
+protoA	il-mpa	count	cowling	3061	
+protoA	il-mpa	count	spectrum	4	
+protoA	il-mpa	count	zggev	3080	
+protoA	il-mpa	count	jet_calls	4524	
+protoA	il-mpa	process	wall_s	131.34	
+protoA	il-mpa	process	user_s	112.17	
+protoA	il-mpa	process	sys_s	18.75	
+protoA	il-mpa	process	peak_rss_bytes	2271068160	
+protoA	il-mpa	process	page_reclaims	7921215	
+protoA	il-mpa	count	roots	20	
+protoB	disp-ci	phase	other	0.0036	0.017
+protoB	disp-ci	phase	control	0.0704	0.327
+protoB	disp-ci	phase	setup	1.4151	6.567
+protoB	disp-ci	phase	nodes	0.3744	1.737
+protoB	disp-ci	phase	assembly	2.0167	9.359
+protoB	disp-ci	phase	rowscale	1.2419	5.763
+protoB	disp-ci	phase	driver	2.8044	13.014
+protoB	disp-ci	phase	getrf	2.1998	10.209
+protoB	disp-ci	phase	getrs	0.7228	3.354
+protoB	disp-ci	phase	schur	1.8411	8.544
+protoB	disp-ci	phase	cond	0.7221	3.351
+protoB	disp-ci	phase	solve	1.8105	8.402
+protoB	disp-ci	phase	resid	0.0000	0.000
+protoB	disp-ci	phase	jets	0.0000	0.000
+protoB	disp-ci	phase	deriv	0.0000	0.000
+protoB	disp-ci	phase	weak	0.0000	0.000
+protoB	disp-ci	phase	cowling	0.0000	0.000
+protoB	disp-ci	phase	surface	0.0496	0.230
+protoB	disp-ci	phase	proj	1.9666	9.127
+protoB	disp-ci	phase	spectrum	2.6408	12.256
+protoB	disp-ci	phase	aaa	0.0071	0.033
+protoB	disp-ci	phase	zggev	1.4431	6.697
+protoB	disp-ci	phase	quadval	0.1162	0.539
+protoB	disp-ci	phase	rhs	0.1020	0.473
+protoB	disp-ci	phase	total	21.5482	100
+protoB	disp-ci	count	lu	85	
+protoB	disp-ci	count	solve_batch	85	
+protoB	disp-ci	count	solve_rhs	5695	
+protoB	disp-ci	count	cond_sweep	384	
+protoB	disp-ci	count	resid	0	
+protoB	disp-ci	count	eval_value	85	
+protoB	disp-ci	count	eval_h1	0	
+protoB	disp-ci	count	eval_h2	0	
+protoB	disp-ci	count	block_bytes	0	
+protoB	disp-ci	count	assembly	85	
+protoB	disp-ci	count	cowling	0	
+protoB	disp-ci	count	spectrum	3	
+protoB	disp-ci	count	zggev	757	
+protoB	disp-ci	count	jet_calls	0	
+protoB	disp-ci	process	wall_s	21.90	
+protoB	disp-ci	process	user_s	19.32	
+protoB	disp-ci	process	sys_s	2.29	
+protoB	disp-ci	process	peak_rss_bytes	458342400	
+protoB	disp-ci	process	page_reclaims	932747	
+protoB	disp-ci	count	roots	0	
+protoB	disp-mpa	phase	other	0.0069	0.007
+protoB	disp-mpa	phase	control	0.6188	0.653
+protoB	disp-mpa	phase	setup	5.5218	5.827
+protoB	disp-mpa	phase	nodes	1.2611	1.331
+protoB	disp-mpa	phase	assembly	5.8948	6.221
+protoB	disp-mpa	phase	rowscale	3.2636	3.444
+protoB	disp-mpa	phase	driver	6.8845	7.265
+protoB	disp-mpa	phase	getrf	5.0754	5.356
+protoB	disp-mpa	phase	getrs	1.6274	1.717
+protoB	disp-mpa	phase	schur	4.1272	4.355
+protoB	disp-mpa	phase	cond	2.6538	2.801
+protoB	disp-mpa	phase	solve	7.2440	7.645
+protoB	disp-mpa	phase	resid	0.0000	0.000
+protoB	disp-mpa	phase	jets	2.0696	2.184
+protoB	disp-mpa	phase	deriv	3.2208	3.399
+protoB	disp-mpa	phase	weak	0.0000	0.000
+protoB	disp-mpa	phase	cowling	0.0000	0.000
+protoB	disp-mpa	phase	surface	0.0839	0.089
+protoB	disp-mpa	phase	proj	9.3740	9.892
+protoB	disp-mpa	phase	spectrum	24.8813	26.257
+protoB	disp-mpa	phase	aaa	0.7082	0.747
+protoB	disp-mpa	phase	zggev	8.9620	9.458
+protoB	disp-mpa	phase	quadval	0.2956	0.312
+protoB	disp-mpa	phase	rhs	0.9853	1.040
+protoB	disp-mpa	phase	total	94.7600	100
+protoB	disp-mpa	count	lu	50	
+protoB	disp-mpa	count	solve_batch	82	
+protoB	disp-mpa	count	solve_rhs	5494	
+protoB	disp-mpa	count	cond_sweep	339	
+protoB	disp-mpa	count	resid	0	
+protoB	disp-mpa	count	eval_value	4584	
+protoB	disp-mpa	count	eval_h1	0	
+protoB	disp-mpa	count	eval_h2	32	
+protoB	disp-mpa	count	block_bytes	0	
+protoB	disp-mpa	count	assembly	50	
+protoB	disp-mpa	count	cowling	0	
+protoB	disp-mpa	count	spectrum	4	
+protoB	disp-mpa	count	zggev	4607	
+protoB	disp-mpa	count	jet_calls	2144	
+protoB	disp-mpa	process	wall_s	103.36	
+protoB	disp-mpa	process	user_s	92.13	
+protoB	disp-mpa	process	sys_s	10.60	
+protoB	disp-mpa	process	peak_rss_bytes	2186100736	
+protoB	disp-mpa	process	page_reclaims	6319288	
+protoB	disp-mpa	count	roots	41	
+protoB	il-ci	phase	other	0.0056	0.009
+protoB	il-ci	phase	control	0.6099	1.007
+protoB	il-ci	phase	setup	3.5504	5.865
+protoB	il-ci	phase	nodes	0.4469	0.738
+protoB	il-ci	phase	assembly	1.5254	2.520
+protoB	il-ci	phase	rowscale	0.8771	1.449
+protoB	il-ci	phase	driver	1.9650	3.246
+protoB	il-ci	phase	getrf	1.5057	2.487
+protoB	il-ci	phase	getrs	0.5100	0.842
+protoB	il-ci	phase	schur	1.3121	2.167
+protoB	il-ci	phase	cond	0.5958	0.984
+protoB	il-ci	phase	solve	2.9592	4.888
+protoB	il-ci	phase	resid	0.0000	0.000
+protoB	il-ci	phase	jets	3.4200	5.649
+protoB	il-ci	phase	deriv	2.6463	4.371
+protoB	il-ci	phase	weak	9.6161	15.884
+protoB	il-ci	phase	cowling	1.5848	2.618
+protoB	il-ci	phase	surface	1.0842	1.791
+protoB	il-ci	phase	proj	0.0000	0.000
+protoB	il-ci	phase	spectrum	18.6437	30.796
+protoB	il-ci	phase	aaa	1.9364	3.198
+protoB	il-ci	phase	zggev	5.0914	8.410
+protoB	il-ci	phase	quadval	0.0897	0.148
+protoB	il-ci	phase	rhs	0.5644	0.932
+protoB	il-ci	phase	total	60.5398	100
+protoB	il-ci	count	lu	57	
+protoB	il-ci	count	solve_batch	171	
+protoB	il-ci	count	solve_rhs	8892	
+protoB	il-ci	count	cond_sweep	313	
+protoB	il-ci	count	resid	0	
+protoB	il-ci	count	eval_value	4089	
+protoB	il-ci	count	eval_h1	0	
+protoB	il-ci	count	eval_h2	114	
+protoB	il-ci	count	block_bytes	0	
+protoB	il-ci	count	assembly	57	
+protoB	il-ci	count	cowling	4192	
+protoB	il-ci	count	spectrum	8	
+protoB	il-ci	count	zggev	4240	
+protoB	il-ci	count	jet_calls	8892	
+protoB	il-ci	process	wall_s	60.83	
+protoB	il-ci	process	user_s	54.45	
+protoB	il-ci	process	sys_s	6.15	
+protoB	il-ci	process	peak_rss_bytes	867205120	
+protoB	il-ci	process	page_reclaims	4422917	
+protoB	il-ci	count	roots	0	
+protoB	il-mpa	phase	other	0.0002	0.000
+protoB	il-mpa	phase	control	1.3955	1.310
+protoB	il-mpa	phase	setup	26.2533	24.652
+protoB	il-mpa	phase	nodes	0.9564	0.898
+protoB	il-mpa	phase	assembly	3.0394	2.854
+protoB	il-mpa	phase	rowscale	1.7411	1.635
+protoB	il-mpa	phase	driver	4.0808	3.832
+protoB	il-mpa	phase	getrf	3.0050	2.822
+protoB	il-mpa	phase	getrs	0.9632	0.904
+protoB	il-mpa	phase	schur	2.4476	2.298
+protoB	il-mpa	phase	cond	1.5070	1.415
+protoB	il-mpa	phase	solve	6.6464	6.241
+protoB	il-mpa	phase	resid	0.0000	0.000
+protoB	il-mpa	phase	jets	7.3710	6.922
+protoB	il-mpa	phase	deriv	6.2686	5.886
+protoB	il-mpa	phase	weak	16.5033	15.497
+protoB	il-mpa	phase	cowling	2.7801	2.611
+protoB	il-mpa	phase	surface	0.8069	0.758
+protoB	il-mpa	phase	proj	0.0000	0.000
+protoB	il-mpa	phase	spectrum	12.0504	11.316
+protoB	il-mpa	phase	aaa	0.9931	0.933
+protoB	il-mpa	phase	zggev	6.1841	5.807
+protoB	il-mpa	phase	quadval	0.1673	0.157
+protoB	il-mpa	phase	rhs	1.3329	1.252
+protoB	il-mpa	phase	total	106.4936	100
+protoB	il-mpa	count	lu	29	
+protoB	il-mpa	count	solve_batch	87	
+protoB	il-mpa	count	solve_rhs	4524	
+protoB	il-mpa	count	cond_sweep	188	
+protoB	il-mpa	count	resid	0	
+protoB	il-mpa	count	eval_value	5186	
+protoB	il-mpa	count	eval_h1	0	
+protoB	il-mpa	count	eval_h2	58	
+protoB	il-mpa	count	block_bytes	0	
+protoB	il-mpa	count	assembly	29	
+protoB	il-mpa	count	cowling	5244	
+protoB	il-mpa	count	spectrum	4	
+protoB	il-mpa	count	zggev	5263	
+protoB	il-mpa	count	jet_calls	4524	
+protoB	il-mpa	process	wall_s	114.96	
+protoB	il-mpa	process	user_s	101.64	
+protoB	il-mpa	process	sys_s	12.67	
+protoB	il-mpa	process	peak_rss_bytes	2269806592	
+protoB	il-mpa	process	page_reclaims	9011130	
+protoB	il-mpa	count	roots	20	
+sample	il-mpa	phase	other	0.0002	0.000
+sample	il-mpa	phase	control	0.9349	0.561
+sample	il-mpa	phase	setup	35.9344	21.571
+sample	il-mpa	phase	nodes	0.9173	0.551
+sample	il-mpa	phase	assembly	3.1613	1.898
+sample	il-mpa	phase	rowscale	1.9996	1.200
+sample	il-mpa	phase	driver	2.7973	1.679
+sample	il-mpa	phase	getrf	1.9747	1.185
+sample	il-mpa	phase	getrs	16.0883	9.658
+sample	il-mpa	phase	schur	8.9538	5.375
+sample	il-mpa	phase	cond	14.8506	8.915
+sample	il-mpa	phase	solve	30.6290	18.387
+sample	il-mpa	phase	resid	0.0000	0.000
+sample	il-mpa	phase	jets	7.0388	4.225
+sample	il-mpa	phase	deriv	6.4329	3.862
+sample	il-mpa	phase	weak	16.7459	10.053
+sample	il-mpa	phase	cowling	1.7801	1.069
+sample	il-mpa	phase	surface	0.8477	0.509
+sample	il-mpa	phase	proj	0.0000	0.000
+sample	il-mpa	phase	spectrum	9.2919	5.578
+sample	il-mpa	phase	aaa	0.9600	0.576
+sample	il-mpa	phase	zggev	3.9499	2.371
+sample	il-mpa	phase	quadval	0.1734	0.104
+sample	il-mpa	phase	rhs	1.1211	0.673
+sample	il-mpa	phase	total	166.5831	100
+sample	il-mpa	count	lu	29	
+sample	il-mpa	count	solve_batch	87	
+sample	il-mpa	count	solve_rhs	4524	
+sample	il-mpa	count	cond_sweep	188	
+sample	il-mpa	count	resid	0	
+sample	il-mpa	count	eval_value	3315	
+sample	il-mpa	count	eval_h1	0	
+sample	il-mpa	count	eval_h2	58	
+sample	il-mpa	count	block_bytes	0	
+sample	il-mpa	count	assembly	29	
+sample	il-mpa	count	cowling	3373	
+sample	il-mpa	count	spectrum	4	
+sample	il-mpa	count	zggev	3392	
+sample	il-mpa	count	jet_calls	4524	
+sample	il-mpa	count	roots	20	
+bench	kernels_80_67	kernel	copy_diag(baseline traffic)	3.959E+00	0.00
+bench	kernels_80_67	kernel	zgetrf+copy	9.433E+01	28.95
+bench	kernels_80_67	kernel	zgetrs_3s_rhs+copy (current U12)	6.068E+02	20.25
+bench	kernels_80_67	kernel	copy_a12	5.205E+00	0.00
+bench	kernels_80_67	kernel	zlaswp+2ztrsm+copy	6.034E+02	20.36
+bench	kernels_80_67	kernel	zgetri+copy	2.252E+02	24.25
+bench	kernels_80_67	kernel	zgemm Dinv*A12 (proposed U12)	8.485E+01	144.81
+bench	kernels_80_67	kernel	3 zgemm Schur s x s x 3s	2.663E+02	138.42
+bench	kernels_80_67	kernel	4 dgemm split planes Dinv*A12	3.230E+01	380.43
+bench	kernels_80_67	kernel	zgetrs nt rhs + copy (current)	1.821E+02	18.83
+bench	kernels_80_67	kernel	zgemm Dinv nt rhs (proposed)	2.930E+01	117.08
+bench	kernels_80_67	kernel	3 zgemm + 5 copies (current sweep)	1.034E+02	99.50
+bench	kernels_80_67	kernel	1 fused zgemm in place (proposed)	7.082E+01	145.32
+bench	kernels_80_67	kernel	1 zgemm [L|Dinv] + copy (full step)	1.097E+02	125.13
+bench	kernels_80_67	kernel	1 rhs: 3 zgemm + zgetrs (current)	4.448E+01	4.60
+bench	kernels_80_67	kernel	1 rhs: 1 zgemv [L|Dinv] (proposed)	4.928E+00	41.56
+bench	kernels_80_52	kernel	copy_diag(baseline traffic)	2.538E+00	0.00
+bench	kernels_80_52	kernel	zgetrf+copy	7.713E+01	35.40
+bench	kernels_80_52	kernel	zgetrs_3s_rhs+copy (current U12)	6.177E+02	19.89
+bench	kernels_80_52	kernel	copy_a12	5.179E+00	0.00
+bench	kernels_80_52	kernel	zlaswp+2ztrsm+copy	6.086E+02	20.19
+bench	kernels_80_52	kernel	zgetri+copy	2.255E+02	24.21
+bench	kernels_80_52	kernel	zgemm Dinv*A12 (proposed U12)	8.465E+01	145.16
+bench	kernels_80_52	kernel	3 zgemm Schur s x s x 3s	2.648E+02	139.22
+bench	kernels_80_52	kernel	4 dgemm split planes Dinv*A12	3.197E+01	384.39
+bench	kernels_80_52	kernel	zgetrs nt rhs + copy (current)	1.488E+02	17.89
+bench	kernels_80_52	kernel	zgemm Dinv nt rhs (proposed)	2.700E+01	98.62
+bench	kernels_80_52	kernel	3 zgemm + 5 copies (current sweep)	1.020E+02	78.32
+bench	kernels_80_52	kernel	1 fused zgemm in place (proposed)	6.956E+01	114.83
+bench	kernels_80_52	kernel	1 zgemm [L|Dinv] + copy (full step)	9.611E+01	110.81
+bench	kernels_80_52	kernel	1 rhs: 3 zgemm + zgetrs (current)	4.476E+01	4.58
+bench	kernels_80_52	kernel	1 rhs: 1 zgemv [L|Dinv] (proposed)	4.891E+00	41.87
+bench	embed_80	kernel	dgetrf(2s)+copy	4.856E+01	56.24
+bench	embed_80	kernel	dgetrs(2s), 3s plane rhs + copy	8.483E+01	144.86
+bench	embed_80	kernel	dgetri(2s) (+dgetrf from rep 2)	9.703E+01	56.29
+bench	embed_80	kernel	dgemm embedding Dinv*A12	3.246E+01	378.58
+bench	embed_80	kernel	3 dgemm (3M) split planes	4.335E+01	283.43
+bench	embed_80	kernel	zgesv identity (complex inverse)	3.069E+02	26.69
+bench	weak_52	kernel_ms_per_pass	per-point rank-3 update (current)	42.225	19.67
+bench	weak_52	kernel_ms_per_pass	chunked 2 dgemm (proposed)	5.105	162.73
+bench	weak_67	kernel_ms_per_pass	per-point rank-3 update (current)	71.868	19.19
+bench	weak_67	kernel_ms_per_pass	chunked 2 dgemm (proposed)	6.191	222.76
+parity	profrepeat-disp-ci	parity	roots_base=34 roots_new=34 labels_equal=yes max_rel_Re=0.000e+00 max_dIm_over_absomega=0.000e+00	0.000e+00	
+parity	profcache-disp-ci	parity	roots_base=34 roots_new=34 labels_equal=yes max_rel_Re=0.000e+00 max_dIm_over_absomega=0.000e+00	0.000e+00	
+parity	protoA-disp-ci	parity	roots_base=34 roots_new=34 labels_equal=yes max_rel_Re=0.000e+00 max_dIm_over_absomega=2.469e-14	1.040e-11	
+parity	protoA-il-ci	parity	roots_base=39 roots_new=39 labels_equal=yes max_rel_Re=0.000e+00 max_dIm_over_absomega=3.279e-15	3.390e-11	
+parity	protoA-disp-mpa	parity	roots_base=41 roots_new=41 labels_equal=yes max_rel_Re=6.799e-13 max_dIm_over_absomega=3.076e-13	1.889e-12	
+parity	protoA-il-mpa	parity	roots_base=20 roots_new=20 labels_equal=yes max_rel_Re=1.150e-12 max_dIm_over_absomega=2.564e-11	2.300e-10	
+parity	protoB-disp-ci	parity	roots_base=34 roots_new=34 labels_equal=yes max_rel_Re=0.000e+00 max_dIm_over_absomega=3.436e-14	1.448e-11	
+parity	protoB-il-ci	parity	roots_base=39 roots_new=39 labels_equal=yes max_rel_Re=0.000e+00 max_dIm_over_absomega=4.573e-15	5.270e-11	
+parity	protoB-disp-mpa	parity	roots_base=41 roots_new=41 labels_equal=yes max_rel_Re=7.680e-12 max_dIm_over_absomega=3.018e-12	6.997e-12	
+parity	protoB-il-mpa	parity	roots_base=20 roots_new=20 labels_equal=yes max_rel_Re=2.397e-11 max_dIm_over_absomega=1.474e-11	1.322e-10	
