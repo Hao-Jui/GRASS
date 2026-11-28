@@ -1,0 +1,47 @@
+vm.swapusage: total = 5120.00M  used = 3675.69M  free = 1444.31M  (encrypted)
+/Library/Logs/DiagnosticReports/JetsamEvent-2026-11-28-015156.ips
+PASS interface sign
+PASS ninth difference trace
+PASS signed midpoint coefficient
+PASS isolated cubic trace moments
+PASS power lift value and derivative
+PASS weighted surface scaling
+PASS signed pole shift
+PASS radial mass constraint
+PASS frequency derivative
+PASS four-point tail denominators
+PASS cubic contamination across anchor switch
+PASS lapse density curvature
+PASS number EOS chain rule
+PASS terminal physical-power moment
+PASS fixed enthalpy cut motion
+PASS triangular identity
+PASS native hat convolution
+PASS centred carrier commutator
+PASS remaining metric drift
+PASS principal two-grid identity
+PASS stress and normalization transfer
+PASS fractional curvature branch
+PASS cell with an unresolved slope jump
+PASS phase dependent Bernoulli term
+PASS translated hat sums
+PASS ALL
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.04 real         0.04 user         0.04 sys
+            93798400  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10745  page reclaims
+                 204  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   8  messages sent
+                   5  messages received
+                   8  signals received
+                 324  voluntary context switches
+                 262  involuntary context switches
+            17893990  instructions retired
+             8201054  cycles elapsed
+             1491328  peak memory footprint

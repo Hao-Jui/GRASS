@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: dominant source of the remaining m = 0 spurious Im identified (Astra xhigh; record only)
+
+- Record `records/qnm/im_dominant_source.md`, evidence tarball + md5, identities `wolfram/im_source/stencil_work.wl` (25/25 PASS, dispatcher run, `run_all.log`). MPA1_SR, GREEN_CELL, 801 x 8, (8,3), stop 1e-12. Im in 1e-9 code units.
+- Finding [M]: the dominant signed error is the pointwise normalisation of the metric stress (source uses Pi_i[F]/(a_i eta_i), not Pi_i[F/(a eta)]) near the EOS tail join and the surface: it does not commute with the radial row test, so source, lower metric terms and the weak constraint are not tested by one shared moment. Normalisation term alone: predicted pole shift +12.33 (sphere) / +19.88 (chi 0.025), frozen-load poles moved within 3.8e-13 of the forecast. Stress deposition -6.16 / -7.02 and other centred metric terms -3.32 / -4.91 partly cancel.
+- Restoring all predicted metric work (nested 1601 receiver, 801 background): Im -2.175 -> +0.675 (sphere), -7.850 -> +0.097 (chi 0.025); physical Omega^4 estimate at 0.025 is +0.682 (calibrated at chi 0.10, inherits its error).
+- Refuted as dominant [M]: stencil-switch jump (11.1 % of the sphere gap, wrong sign under rotation); exact EOS chain derivative in the weak return; frozen rotating amplitude branch.
+- Spin dependence [D]/[M]: the enthalpy cut moves O(Omega^2) (0.110 h at chi 0.025), so the error changes like h^(p-1) Omega^2; at 0.025 the spin-dependent error is 9.3x the calibrated signal, the sphere floor 3.2x. The floor dominates only closer to zero spin.
+- Remedy direction [C], not implemented: test the normalised metric equation and the differentiated radial constraint with the same translated moments through wet and dry regions; an EOS-response primitive in the metric basis for d^(q+1) and the cubic join branch. Differs from the refuted Hermitian one-form (`bilinear_l0_falsifier.md`) by sharing source, lower terms and constraint work.
+- Scope: one EOS, one grid, two spins; the restoration used a fine-grid receiver as diagnostic, not a production scheme. Worktree `GRASS.wt/im_astra` pruned.
+
 ## 2026-11-28: Cowling pencil compression LANDED (E4; sol high lane, cherry-pick of 392e26e)
 
 - `potential_qnm_mod.f90` +211/-31: one Cowling dispatch for the standalone split and the full pencil with jets; paired conformal-disk compression at clearance >= `node_clearance`, the existing quadrature below it (shared weak projection `add_potential_weak_projection`), exact three-term split on spheres. No new parameter.
