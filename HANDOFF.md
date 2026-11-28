@@ -6,6 +6,11 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: E5 (P5) funded: block condition estimate, unfilled far block, sparse frequency jets (scratch prototypes)
+
+- Owner chose P5 next (the only proposal reaching the m = 0 displacement surveys; E0: LU 23.1 %, condition 14.4 %, solves 17.6 %, jets + weak 13.2 % of MPA1_SR chi 0.50 801 x 8 displacement; rotating m = 0 test LU + condition 53.4 %). Lane `GRASS.wt/e5_lu` (sol xhigh, base 02f1f04, brief `brief_e5_lu_sol_20261128.md`): three independent prototypes with separate verdicts: P5a Higham-Tisseur block 1-norm estimate replacing `dlacn2` (refusals preserved, estimate never below half of today's); P5b unfilled far block in `factor_block_banded` / `apply_block_inverse` (S, S', S'' <= 1e-12); P5c sparse A', A'' jets (S', S'' <= 1e-12, RSS). Verdict on root parity; savings reported, no speed bar. Displacement rows first; IL rows after the E4 landing; no job until the E4 timing is done.
+- Dispatcher estimate (not measured): about 20 % off displacement and IL surveys combined.
+
 ## 2026-11-27: E3 landing STOPPED and removed; dispatcher recommends E4 first, E3 only if certification solves stay material
 
 - Lane `GRASS.wt/e3_landing` (sol high) stopped at K1 and removed its code (HEAD stayed 8a6630a; pruned). Evidence `records/qnm/e3_landing_stop_evidence.tar.zst` (candidate patch +285 lines, root pairs, timings, scripts; md5 beside it).
