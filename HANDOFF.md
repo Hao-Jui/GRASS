@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: IL formulation for differential rotation DERIVED (sol xhigh; record only, no production change)
+
+- Record `records/qnm/il_differential.md` (167 lines), identities `wolfram/il_differential/` (5 sections PASS, dispatcher run, log tracked). No numerical run was made.
+- Result [D]: IL92 Eqs. 8-34 already allow Omega(r,theta); the rigid steps in GRASS are w = 2O (kappa^2 = w^2), the fixed-Omega log jet used as the total jet, and one spatially constant corotation frequency in the pencil. General closure: det Q^-1 = s (s^2 - c), c = 2 O.w = |dj|^2/B^2 (1 - j^2 f')(1 - (j^2 + B^2) f') (signed; relativistic Rayleigh). Admission per point: s^2 not in [min(0,c), max(0,c)]; uniform limit recovers `rigid_admission` exactly.
+- Weak form [D]: shear enters only through the flux P and local s; the mixed drift cancels, so no explicit grad-Omega term in the test-function derivative. Displacement gets a rank-one shear term.
+- Singularities [D]: corotation band m[inf Omega, sup Omega] on the real axis for m /= 0; real excluded union [inf(m Omega - sqrt(c+)/gamma), sup(m Omega + sqrt(c+)/gamma)]; c < 0 (possible for uryu) gives vertical excluded segments off the real axis. Critical-layer exponents r = (1 +- sqrt(1 - 4b))/2, b = c0 g^yy k^2/(beta^2 g^xx): potential bounded for c0 > 0, tangential velocity can diverge.
+- Architecture [C]: grid, trials, Lorenz rows, block LU, certification, C-equation phase form unchanged; changed structure: background supply of Omega, grad Omega off-grid (`green_matter_mod.f90:20-91`), admission/survey (`potential_closure_mod.f90:207-230`, hull decisions in `potential_qnm_mod.f90`), coefficient caches (local complex poles, orders up to two). Cowling compression rank rule has no gap at an interior critical layer: real-frequency queries inside the corotation band fall back to quadrature.
+- Open [C]: which critical-layer branches survive in the coupled Euler-Lorenz problem; surface complementing with signed Q; implicit-root jet at a uryu turning point. Each has a falsifier in the record. Reopen at an implementation decision.
+- Worktree `GRASS.wt/il_differential` pruned (all files in the commit). Rollback: `git revert HEAD~1`.
+
 ## 2026-11-28: IL formulation for differential rotation: derivation lane dispatched (sol xhigh)
 
 - Owner request: generalise the IL formulation to differentially rotating stars with full metric perturbations; derivation and architecture only, no production change.
