@@ -6,6 +6,11 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28: DEFECT (open) in the EOS-knot cell rule: 801 x 41 GREEN_CELL equilibria abort on a zero-width panel
+
+- Found by the P2/P6 lane on its BASE (6a14833, no P2/P6 code): N1 K100 (Mb 2.0084, axis 0.708 and 0.73) and MPA1_SR (Mb 2, axis 0.7427), SDIV 801, MDIV 41, stop 1e-12, stop with 'nonmonotone enthalpy panel' / lost knot bracket (`cell_green_mod.f90:735`). Lane diagnosis: a condensation panel with start = finish = 0.4375 (Green ray 1, cell 350, piece 1) and identical enthalpy bounds, guard at `eos_product_quadrature_mod.f90:518`; Brent bracket failure (`:550`) excluded by diagnostic writes. Trace: lane scratch `K2-cell-blocker.txt` (to be in the P2/P6 evidence).
+- The same rows ran at 16162dd, before the knot rule (a9c7211). 401-node CELL and the 801 x 8 QNM rows run. Cause as `file:line` not yet established by the dispatcher (candidates: zero-width wet piece at a root on a node handed to the panel loop; rounding of left + panel*step). Not fixed; owner decision pending.
+
 ## 2026-11-28: E5 prototypes measured (sol xhigh; record only): block condition estimate, unfilled far block, sparse frequency jets
 
 - Record `records/qnm/e5_prototypes.md`, TSV, evidence tarball + md5. Rows: MPA1_SR chi 0.50 801 x 8 displacement (12,2) and IL (12,3) m = +2 (after E4), rotating displacement and IL CI tests. All three prototypes: 135/135 roots one to one, node counts identical, worst Re/Im gap 0 / 0.20 / 0.24 of allowance (P5a/b/c).
