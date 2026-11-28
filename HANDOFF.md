@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: scalar-tensor in the cell Green rule LANDED (dev 00a4024)
+
+- Opus lane `GRASS.wt/st_cell` (brief `brief_st_cell_opus_20261127.md`), commits 0680e05 + 0485733 + 2bc88d6 squashed; record `records/core/scalar_cell_rule.md`, evidence md5 67fb228329c66d45a7475b45fa34af9b. Dev suite 75/75 on 00a4024 (132.4 s, 6 workers). Rollback: `git revert 00a4024`.
+- Design: U = e^(gama/2) phi as route 5 of `cell_green_targets`; Yukawa factors from the owner-approved `spherical_k_transfer` / `spherical_i_transfer` (bounded, no clipping, no mass switch); `cell_kernel_moments(scalar_mass)`; matter term from the two existing EOS weights; first integral + B/4 (phi^2 - phi_c^2); `green_evaluate` returns phi, dphi/ds (polar radius correction, SACRA export). GR and GREEN_NODAL byte-identical; the frozen (neutral) residual still refuses ST (`rotation_solver_mod.f90:267`).
+- Checks: transfers vs native tables 2.9e-15 / 1.3e-15 / 5.6e-16 (x <= 20; native upward recurrence off 5.8e-11 above 20); lambda = 0 moments vs power-law tables 4.6e-13 (401); test_st_spherical, test_st_uniform pass at GREEN_CELL (donutization -9.78e-5 vs 1e-4, marginal); spherical ST B = 500, m = 0.2 at 201/401/801: cell order 3.3-3.6 (phi(0), M_b, R) vs native 0.4-0.6 (one ratio each). Reopening condition for the 1/2 Delta gamma source term (scalar slower than metric) not met.
+- Cost: ST tests at GREEN_CELL 9.0 / 11.1 s vs native 1.1 / 1.2 s (about 9x; anchor series value recomputed per quadrature point, caching untested).
+- Adjacent findings (not fixed): (1) power-law moment tables carry a centre-cell error growing linearly with the multipole (4.6e-13 at the top multipole, 401 nodes); (2) on a GREEN_CELL sphere `D2_metric_omega(:,2:)` is never set (column 1 zeroed at `spin_integration_mod.f90:242`), so `Cont/moment_tail.dat` holds uninitialised memory that changes run to run; (3) relaxation floor sets phi < 1e-4 to zero in the inner half of the star (`spin_relaxation_mod.f90:395`, dispatcher-checked).
+- Not checked: differential laws under ST at GREEN_CELL; ST at mass exactly 0 end to end; restart/regrid and M-R sweeps with ST under the cell rule. Process: the lane used python3 once to re-indent its own edit (rule breach; no code or evidence depends on it).
+
 ## 2026-11-27: EOS-knot cell rule fixes the tangent test but costs 15-39x (worktree only, cost step running)
 
 - `GRASS.wt/knot_cell` commits 1547a0b (rule), 838bc66 (record `records/core/knot_cell_rule.md`): enthalpy-space integration on fixed EOS knot intervals with cached per-interval moments, degree-7 geometry on four fixed subdivisions, radial all-knot fallback when the cell cubic has a stationary point (none occurred). NOT on dev.
