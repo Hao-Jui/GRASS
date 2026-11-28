@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: E3 landing STOPPED and removed; dispatcher recommends E4 first, E3 only if certification solves stay material
+
+- Lane `GRASS.wt/e3_landing` (sol high) stopped at K1 and removed its code (HEAD stayed 8a6630a; pruned). Evidence `records/qnm/e3_landing_stop_evidence.tar.zst` (candidate patch +285 lines, root pairs, timings, scripts; md5 beside it).
+- Candidate: gate on non-quadratic exact splits, stable passes stop training, value-first certification, nested (6,1) adjoint at the returned frequency (re-evaluating the pencil at a corrected frequency). New names: `apply_potential_weak_adjoint`, `form_metric_jets`, `form_projection`, `fill_weak_maps`, `model_probe_difference`, `qnm_certification_probe`.
+- K1: rotating IL 201 x 8 39 roots paired, max dRe / dIm 6.6e-14 / 9.1e-15; MPA1_SR chi 0.50 801 x 8 IL 20 roots paired, nodeless root dRe 3.93e-13 vs its allowance 2.35e-13 (1.7x over; absolute size rounding-level), max dIm 3.8e-13; nested shifts moved <= 1.6e-12.
+- K2 wall went the wrong way: rotating 110.34 -> 127.52 s (+15.6 %), MPA1 IL 268.05 -> 292.98 s (+9.3 %), against the prototype's -15.4 % / -10.3 %; runs overlapped other host load (the E4 lane), and the landed variant re-evaluates the pencil at the corrected frequency for the nested shift (an extra factorisation per root, my reading, unverified).
+- Dispatcher reading: E3's gain was small and overlaps E4's (both cut certification work); with E4 rounding-level and -20/-35 %, land E4 first, re-profile, and revisit E3 only if Hermite certification solves remain a material share.
+
 ## 2026-11-27: E4 follow-up PASSES: rounding-level Cowling compression, IL 20-35 % faster (dev 6bbd269, records only)
 
 - Record `records/qnm/cowling_compression.md` + TSV (sol xhigh); Wolfram `wolfram/cowling_compression/paired_disk.wl` 12/12 PASS (dispatcher run, 8a3c1f5). Method: map the inertial pole interval to the unit disk, expand the Cauchy kernel in a Moebius transform of the squared disk coordinate (one coefficient set for both edges); affine and corotation terms exact; one evaluator for training, polishing and certification. Predicted ranks 59 / 87 for 1e-14 (hull widths 0.594 / 2.089, clearances 0.0154 / 0.0148).
