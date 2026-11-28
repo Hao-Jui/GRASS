@@ -13,6 +13,7 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 - Neon E0 criteria: (a) surrogate >= 45 % of IL FAILED (39.9 % incl. all polishing; dense spectrum alone 15.3 %); (b) FAILED (41.8 % vs 75 %); (c) Dirac linear loops held (91 %); (d) neutral per-trial loops held (75.6 %).
 - Re-ranked by addressable ceiling (pooled 612.6 s, ceilings overlap, not savings): P5 (LU, solves, condition, jets) 48.0 %; P4 (Cowling compression) 15.7 %; P3 (lazy Hermite certification) 15.6 %; P1 (Beyn + AAA compression) 9.1 %; P2 4.9 %; P6 0.2 %.
 - Caveats: paired timer-overhead shifts up to -13.8 % (knot-lane activity overlapped four base runs); one run per case; proposal speedups unmeasured.
+- Owner funded E3 + E4 (2026-11-27): lane `GRASS.wt/cert_cowling` (sol xhigh, base 19f322b, brief `brief_cert_cowling_sol_20261127.md`). E4 compressed Cowling D: one representation for all callers if it matches the quadrature to 1e-13 (else FAIL with gap(L)); E3 lazy U', U'' + adjoint slope + nested (6,1) shift by adjoint (bar 1e-12) + IL train_hermite gate. End-to-end root parity within each root's certification estimate on the rotating IL test and MPA1_SR chi 0.50 801 x 8 (IL; displacement for E3).
 
 ## 2026-11-27: EOS-knot rule cost fixed (worktree 0bcfd5c, not landed); Astra commissioned on its moment structures
 
