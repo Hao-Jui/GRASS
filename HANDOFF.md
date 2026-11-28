@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: analytic Jacobian of the frozen residual: prototype passes, neutral solves 1.5-2.2x faster, but +1,559 lines (dev 82f4c56, records only)
+
+- Record `records/core/analytic_jacobian.md` (sol xhigh), evidence md5 7882a19f9225a6be9078842c8ca260cb (scratch patch, `body_inventory.tsv`). Worktree pruned. Prepared linearisation per frozen GREEN_CELL state (branch choices and local partials cached via dual arithmetic in shared real/dual bodies), existing linear algorithms reused for tangents, applied per vector; GREEN_NODAL byte-identical, FD tiny-step refusal kept.
+- J1 (analytic vs central FD, fixed side): worst ratio to the FD floor 4.91 (N1 sphere), 3.06 (N1 axis 0.9), 0.894 (MPA1 axis 0.7), bar 10x; an unrestricted random direction crossing the enthalpy floor 41.85x (not differentiable there, as designed).
+- J2 at GREEN_CELL: test_m0_radial 22/22, test_m0_rotating 23/23, test_m0_tangent 19/19; neutral roots analytic vs FD within 5.72e-8 relative (e.g. sphere 2.590745604177e15 vs 2.590745593995e15); median solve radial 12.97 -> 8.42 s, rotating 6.89 -> 3.12 s. Warm action / residual: 1.47 (sphere, above the <= 1 target), 0.43-0.47 (rotating); preparation about 44 residuals.
+- J3: knot tie picks the right EOS row, floor tie the dry side; all-dry state refused (status 3).
+- Footprint: +2,210 / -651 lines, net +1,559; 57 new definitions (21 prepared/moving routines, 4 primal extractions, 2 EOS dual bridges, 30 AD primitives; 13 dual instantiations share source). A pure dual pass would still need 48.
+- Caveat: J1 and J2 were measured before the final narrow-panel safeguards and refusal handling; differential rotation and near-coincident multi-row clips not validated.
+- Dispatcher reading: the 5.7e-8 root change is far below the test bars (1e-4) and the cell-vs-native difference (7.4e-5), so the accuracy gain is not decision-relevant today; the gain is 1.5-2.2x neutral solve speed for +1,559 lines. Landing decision with the owner.
+
 ## 2026-11-27: EOS-knot cell quadrature LANDED in src/core/eos_product_quadrature_mod.f90 (dev a9c7211); Astra record 5db546b
 
 - Dev suite 75/75 on a9c7211 (117.4 s, 6 workers). Opus lane `GRASS.wt/knot_cell` (brief `brief_knot_landing_opus_20261127.md`): rule rebased onto dev (route 5 served), whole EOS product-rule block moved out of `toolkit_mod.f90` (1765 -> 1070 lines) into the new module (679 lines, deps in header), duplicated logic removed (table-signature check inside `prepare_eos_product_rule`, one `cardinal_values`, join constants via `eos_product_values`, serial guards, `ctx_*` state, unread `unit_weights`, optional `structural`), re-entered procedures `recursive`, Astra's savings: exact radial Green modes reused by exact s (8192 direct-mapped slots, cleared on Green save/reset; hit rate 31 % oblate MPA1, 47 % MPA1_SR, 55 % N1) and six cardinals + Q condensed once per panel. Row memo replaced by `find_cell`'s existing hint (`eos_mod.f90:271`, dispatcher accepts). Production net -4 lines vs the unrefactored rule. Rollback: `git revert a9c7211`.
