@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-27: E0 phase profile of the larger trial sets: Neon's surrogate-dominance claim refuted (dev 92e0c6e, records only)
+
+- Record `records/qnm/trial_cost_profile.md` + TSV, evidence md5 3b4e1c57877c479038046839f2369f2b (sol high, scratch timers; coverage 98.2-99.9 %; peak 2.39 GiB). Worktree pruned.
+- Measured shares (timed wall, new sets): rotating IL 201 x 8 (12,3) 112.7 s: certification 41.7 % (umbrella), Cowling evaluations 23.5 %, surrogate spectrum + AAA 17.0 %, LU + condition 16.6 %; MPA1_SR chi 0.50 801 x 8 IL 222.6 s: Cowling 31.4 %, LU + condition 18.1 %, spectrum + AAA 3.9 %; displacement 801 x 8 (12,2) 187.5 s: LU + condition 37.5 %, spectrum + AAA 13.2 %; rotating m = 0 201 x 8 (12,2): LU + condition 53.4 %. Wall exponents vs trial count: IL 1.15, displacement 0.49, Dirac 0.57, neutral 0.68 (not cubic). Root counts IL 11 -> 20/19, displacement 26 -> 35; displacement certification LUs 39 -> 52.
+- Neon E0 criteria: (a) surrogate >= 45 % of IL FAILED (39.9 % incl. all polishing; dense spectrum alone 15.3 %); (b) FAILED (41.8 % vs 75 %); (c) Dirac linear loops held (91 %); (d) neutral per-trial loops held (75.6 %).
+- Re-ranked by addressable ceiling (pooled 612.6 s, ceilings overlap, not savings): P5 (LU, solves, condition, jets) 48.0 %; P4 (Cowling compression) 15.7 %; P3 (lazy Hermite certification) 15.6 %; P1 (Beyn + AAA compression) 9.1 %; P2 4.9 %; P6 0.2 %.
+- Caveats: paired timer-overhead shifts up to -13.8 % (knot-lane activity overlapped four base runs); one run per case; proposal speedups unmeasured.
+
 ## 2026-11-27: EOS-knot rule cost fixed (worktree 0bcfd5c, not landed); Astra commissioned on its moment structures
 
 - Cost step (`GRASS.wt/knot_cell` 0bcfd5c + record 9d11581): profile found 52 projection samples, 4 range queries and about 77 EOS evaluations per monotone cell (clipped panels re-sampled the EOS; Green point evaluation repeated cuts per ray); fix caches clipped EOS polynomials, precomputes radial weights, reuses identical cuts. Median of 3 vs the structural rule: equilibrium MPA1 401 0.680 -> 1.145 s (1.69x), MPA1_SR 801 0.748 -> 0.487 s (0.65x); cell targets per iteration 1.87x / 0.53x / 0.57x (MPA1 / MPA1_SR / dense N1); perturbation setup 1.20x (MPA1_SR 801 x 8), 1.69x (dense N1 401 x 8). K0 max 1.0e-13 / 4.0e-14 vs all-knot; K1 57/57 (axis defects 3.42e-7 / 3.12e-7 / 2.04e-7); K4 75/75, GREEN_NODAL identical. Eight helpers in `toolkit_mod.f90` (+457 lines), names pending owner approval.
