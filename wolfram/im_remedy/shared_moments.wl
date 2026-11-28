@@ -83,4 +83,16 @@ check["double-lift sampling degeneracy",
     If[j < 0, (aliasCut - j)^shapePower, 0], {j, liftNodes}] == 0 &&
   (fifth + 3 sixth) . Table[
     If[j == -3, 0, (j - joinOffset)^3], {j, liftNodes}] == 0];
+
+(* The split response gives the sound-speed derivative jump at the join. *)
+inertia = w0 + w1 x;
+responseOut = r0 + rOut x;
+responseIn = r0 + rIn x;
+check["sound-speed derivative jump with matched inertia jet",
+  (D[inertia/responseOut - inertia/responseIn, x] /. x -> 0) ==
+    -w0 (rOut - rIn)/r0^2];
+regularTail = Exp[2 x] (Exp[x] - 1)^(q - 1);
+check["analytic log derivative of the tail response",
+  FullSimplify[D[regularTail, x]/regularTail ==
+    2 + (q - 1) Exp[x]/(Exp[x] - 1), x > 0 && q >= 1]];
 Exit[0];

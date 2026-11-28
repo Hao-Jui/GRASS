@@ -214,3 +214,53 @@ The cheapest discriminating check would hold the native 401 trial and metric fix
 
 [M] Reuse search and replay commands are in the archive. The highest observed RSS was 2.31 GiB with zero swapouts.
 The additional double-lift algebra check is in the existing Wolfram dispatcher and is pending dispatcher execution.
+
+## 2026-11-28 · EOS moment amplitudes on b12811f
+
+[D] Write \(c=c_s^2\), \(R=\mathfrak h n/c\), and \(H\) for enthalpy above the floor. On each ray the tail rule supplies
+\(\rho_*=\lim_{s\uparrow s_*} R/(s_*-s)^{q-1}\). If \(G_*\) is the displacement stress per unit \(R\), the tail amplitude is
+\(\rho_*G_*/[a_*\eta_*q(q+1)]\). The metric-linear stress starts at order \(d^q\) and contributes no leading tail lift.
+At the join use the first full cached enthalpy leaf for \(R_{H,\mathrm{in}}\), and the analytic tail derivative
+\(R_{H,\mathrm{out}}=R_j[2+(q-1)e^{H_j}/\operatorname{expm1}(H_j)]\).
+With matched first derivatives of \(\mathfrak h n\), \([\partial_s c]=-c_j H_s[R_H]/R_j\), where brackets are outward minus inward.
+Multiply the full stress derivative in \(c\) by \([\partial_s c]/(6a_j\eta_j)\) for the cubic. Its metric factor cancels \(\eta_j\).
+Differentiate rows 3, 4 and 7 using the same local inverse with RHS \((n\,\nabla\log u^t\cdot\xi/c^2,\,0,\,\mathfrak h\,\delta n)\).
+
+[D] The EOS leaf width, \(R_j>0\), and the nondegenerate principal and fluid inverse bound the amplitudes for this EOS and regular backgrounds.
+The radial separation and cut fractions never enter a divisor. The join metric value uses the two bracketing native nodes with convex weights.
+For each power \(T\) use the existing \(C^1\) blend of \(T-I_hT\) over active stencils on the native cells, with \(I_h\) the bounded polynomial.
+Then \(\|\delta U\|_\infty+h\|\delta U_s\|_\infty\le C(h^{q+1}|P_*|+h^3|P_j|)\), uniform as phases vary and the supports overlap.
+The corresponding second-derivative moment vanishes by integration by parts because each primitive correction vanishes at the nodes.
+Writing \(\delta U=\Psi(P_uu+P_xx)\), the lower metric action adds \(L\Psi P_u\) to \(A\) and subtracts \(L\Psi P_x\) from \(B\).
+The weak return \(Q\) adds \(Q\Psi P_u\) to \(C\) and \(Q\Psi P_x\) to \(D\). Angular blocks use the bubble of each source ray.
+This matches the radial principal of the discrete split. The pointwise baryon elimination and the outgoing closure remain those of the replay.
+
+[M] Registered Im × \(10^9\) forecasts for 401 sphere, 801 sphere, and 801 at \(\chi=0.025\) are \(+12,+0.5,+1.2\).
+The coarse sign and scale use the earlier \(+14.5\) bounded tail result with an \(O(1\text{–}10)\) join correction.
+The other signed estimates use the better conditioned 801 results. No spherical width bound follows from the amplitude estimate.
+
+[M] First pole, 401 sphere, MPA1_SR, GREEN_CELL, \(8\) rays, \((8,3)\), equilibrium residual \(2.54\times10^{-13}\).
+All rays have a join-to-surface distance of 2.05067 cells and a surface phase \(2.00\times10^{-7}\) from a node.
+The native pole is \(2.4385115385999607-6.953305553\times10^{-9}i\).
+The EOS-amplitude pole is \(2.4385117643733092+7.429986370\times10^{-9}i\), with reduced residual \(1.48\times10^{-16}\).
+Its absolute width exceeds native by \(0.476680817\times10^{-9}\), or 6.86%. The fractional Re and Im changes on the native Re scale are \(+9.259\times10^{-8}\) and \(+5.898\times10^{-9}\).
+
+[M] Evaluate the preceding secant at the native pole, using the same trial transform and \(z=A_1^{-\dagger}C_1^\dagger y\).
+Im work in \(10^{-9}\) units from deposition, in-moment normalization, lower geometry and regular metric-linear stress is
+\(-28.48798,+111.94783,+1.38789,-0.57013\), respectively. The last metric terms, primitive load and join-linear metric action, add \(-27.25025,+0.00020\).
+This leaves metric work \(+57.02756\). The weak return contributes \(-234.20534\), including the metric-dependent join bubble in \(C_1\).
+The displacement-dependent primitive in \(D_1\) contributes \(+191.56090\), leaving weak work \(-42.64444\).
+Normalization contributes \(+122.93404\) within six cells of a cut and \(-10.98621\) farther inside. The summed metric term retains a large cut contribution.
+The net adjoint shift is \(+14.38312348\) against the measured \(+14.38329192\), a closure error of 0.00117% of the shift and 0.0353% of the width excess.
+The unsplit reduced action gives \(+14.38322928\). These are terms at the native pole with a common final inverse and dual.
+The source and lower work are in `displacement_metric_moments` (scratch line 1164) and `apply_metric_primitives` (1283).
+The two weak contributions come from `displacement_projection_matrix` (1374), extending the existing [weak return](../../src/qnm/quasiradial/displacement_qnm_mod.f90#L833).
+
+[C] Bounded amplitudes remove the large negative 401 width of the nodal fit. The coarse result refutes their sufficiency for improving on native with this shared reconstruction and retained fluid elimination.
+Most of the weak-return defect cancels, but the remaining weak work falls short of cancelling the positive metric work at the tolerance required by the coarse bar.
+The secant identifies the work of the implemented operator. It gives no separate estimate for a change to the pointwise baryon equation.
+The 401 bar stopped this route. The 801 forecasts remain untested on the EOS-amplitude scheme, and there was no further fit.
+
+[M] Reuse search, exact replay and logs are in the archive. The locked 401 solve took 23.11 s and 2.23 GiB peak RSS with zero swapouts.
+The schedule lane held the lock during build queuing. No timed suite jobs overlapped. The Wolfram extension is pending dispatcher execution.
+[Evidence and replay](im_remedy_evidence.tar.zst) · [MD5](im_remedy_evidence.md5) · [Symbolic dispatcher](../../wolfram/im_remedy/run_all.sh).
