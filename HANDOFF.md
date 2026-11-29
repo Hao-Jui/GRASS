@@ -6,6 +6,19 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 Pair-rule landing and Im deciding-runs lanes dispatched
+
+- Owner: "land pair rule" (names `pencil_parts` and the optional noise-level argument of `barycentric_spectrum`
+  thereby approved); fit stop funded as a second, separate landing with quiet-machine timings; Neon's three Im runs
+  funded. No Astra audit of the Rouche radius was requested.
+- Lane `GRASS.wt/pair_rule` (Codex sol xhigh, accepted without concerns), brief
+  `~/.celephais/briefs/brief_pair_rule_sol_20261128.md`, log `~/.celephais/logs/pair_rule.log`: commit 1 pair rule
+  (roots at the same rounding probe, bitwise expected), commit 2 fit stop (kept only if roots hold).
+- Lane `GRASS.wt/im_runs` (Codex sol xhigh, accepted), brief `~/.celephais/briefs/brief_im_runs_sol_20261128.md`:
+  F2 first, then F1, F3; scratch only, harnesses on b12811f / 639defd, each reproducing a recorded number first. At
+  acceptance the lane CONFIRMED from code Neon's claim that the archived classifier uses the outer reach 6 and
+  assigns shared rows to the join (`trace_procedures.inc:279-282`).
+
 ## 2026-11-28 Query-noise design (Fable) recorded; no production change, owner review pending
 
 - Record `records/qnm/query_noise_design.md` (+ TSV, evidence md5 a7c39b1013a8e4d77efdc7ee10ba8ea7,
