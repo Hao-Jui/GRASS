@@ -6,6 +6,28 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — OWNER RULING: low-spin pole-Im investigation STOPPED; TT outgoing-work damping printed beside the pole Im
+
+- Owner (verbatim): "Stop investigating the low-spin pole Im discrepancy. For quasi-radial modes, additionally
+  compute the damping rate using the TT outgoing-work integral and print it in parentheses next to the pole Im in
+  the existing output block. Retain the pole Im as the primary result, clearly distinguish the TT estimate, and
+  establish a consistent normalization for the integral before implementation. Do not introduce a new solver
+  route or user option."
+- Basis (dispatcher assessment, same day): the pole width is a 0.25 % remainder of -68785 / +68956 (1e-9) in its
+  own work balance; 10 % at chi 0.025 would need 1e-6 cancellation against 1e-4 at 801; every single-term remedy
+  and the Astra pole-formulation round (9c5dc65) failed for that reason. The TT integral on the same eigenmode is
+  stable to 1e-5 under every grid change. No further Im attribution, remedy or formulation lanes.
+- Stage 1 (dispatched): normalisation lane `GRASS.wt/tt_norm` (Codex sol xhigh), brief
+  `~/.celephais/briefs/brief_tt_norm_sol_20261129.md`. Candidates at chi 0.10 / 0.15: bilinear 179.18 / 912.30,
+  right-field complex slope 169.02 / 861.99, right-field real slope 173.08 / 882.13 (Astra's derived form);
+  converged native poles 169.24 +/- 10.93 / 871.03 +/- 13.58.
+- Stage 2 (after review): implementation in the existing readout (survey path -> `miscellaneous_mod.f90:239-255`
+  print block). Landing note: the owner has UNCOMMITTED format edits on exactly those print lines (ES18.9 ->
+  ES15.6); the landing must not overwrite or commit them: ask the owner how to merge at that point.
+- Same day, separate: owner asked to redo the MPA1 spin plot with two more points below 200 Hz; lane
+  `GRASS.wt/mpa1_low_spin` (Codex sol high) runs chi 0.067 / 0.083 (about 133 / 165 Hz), F and H1, with the v2
+  recipe after a chi 0.10 anchor replay; dispatcher merges rows into the manuscript TSV and renders with MATLAB.
+
 ## 2026-11-29 — Astra pole-formulation design: NEGATIVE for an exact gauge quotient on the frozen donor; nothing to implement yet
 
 - Record `records/qnm/pole_formulation_design.md` (+ TSV, evidence, `wolfram/pole_formulation/` 20/20 PASS run by
