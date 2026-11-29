@@ -14,7 +14,7 @@ module qnm_tensor_grid_mod
     qnm_field_unknown_index, qnm_radial_blocks, qnm_field_radial_blocks, &
     assemble_qnm_metric_band, assemble_qnm_field_band, quadratic_block_terms, quadratic_block_value, &
     vacuum_node_terms, HELICITY_SPIN, HELICITY_Z_INDICES, SIXTH_DIFFERENCE, jet_matmul, &
-    helicity_field_jets, subtract_metric_derivative, metric_jets_from_units, classify_qnm_root
+    helicity_field_jets, subtract_metric_derivative, metric_jets_from_units, classify_qnm_root, helicity_tt_amplitude
 
   ! Ten helicity coefficients of h_ab exp(lambda t+i m phi) in the flat cylindrical frame
   ! (records/qnm/fullgr_boundary_3.md:17-35): tt, tz, zz, C0, t+, t-, z+, z-, ++, --.
@@ -967,10 +967,10 @@ contains
     type(stationary_point) :: point
     complex(wp), allocatable :: u_jets(:,:,:,:)
     complex(wp) :: unit_jets(6,10,10,6), block(10,10,6), jets(6,10), rows(4,4), ricci(4,4), lorenz(4)
-    complex(wp) :: lorenz_gradient(4,4), metric_gradient(4,4,4), chi, amplitude(4,4), spatial(3,3), tt(3,3)
+    complex(wp) :: lorenz_gradient(4,4), metric_gradient(4,4,4), chi, amplitude(4,4), tt(3,3)
     complex(wp) :: phase_lambda
-    real(wp) :: scale(4), c_max, g_max, a_max, tt_max, projector(3,3), normal(3), sn
-    integer :: i, j, k, a, b, c
+    real(wp) :: scale(4), c_max, g_max, a_max, tt_max
+    integer :: i, j, a, b, c
 
     lorenz_ratio = huge(1._wp); tt_ratio = huge(1._wp)
     status = NEUTRAL_BAD_INPUT
@@ -1008,32 +1008,7 @@ contains
     lorenz_ratio = c_max/g_max
     a_max = 0._wp; tt_max = 0._wp
     do j = 1, grid%n_mu
-      jets(1,:) = 0._wp
-      do k = 1, 10
-        jets(1,k) = u_jets(1,grid%n_s,j,k)
-      end do
-      ! Orthonormal (t, rho, phi, z) components of the helicity basis (qnm_tensor_grid_mod frame).
-      amplitude = 0._wp
-      amplitude(1,1) = jets(1,1); amplitude(1,4) = jets(1,2); amplitude(4,4) = jets(1,3)
-      amplitude(2,2) = 2._wp*jets(1,4)+jets(1,9)+jets(1,10)
-      amplitude(3,3) = 2._wp*jets(1,4)-jets(1,9)-jets(1,10)
-      amplitude(1,2) = jets(1,5)+jets(1,6); amplitude(1,3) = ii*(jets(1,5)-jets(1,6))
-      amplitude(4,2) = jets(1,7)+jets(1,8); amplitude(4,3) = ii*(jets(1,7)-jets(1,8))
-      amplitude(2,3) = ii*(jets(1,9)-jets(1,10))
-      amplitude(2,1) = amplitude(1,2); amplitude(3,1) = amplitude(1,3); amplitude(4,1) = amplitude(1,4)
-      amplitude(2,4) = amplitude(4,2); amplitude(3,4) = amplitude(4,3); amplitude(3,2) = amplitude(2,3)
-      sn = sqrt(1._wp-grid%mu(j)**2)
-      normal = [sn, 0._wp, grid%mu(j)]
-      projector = 0._wp
-      do a = 1, 3
-        projector(a,a) = 1._wp
-        projector(a,:) = projector(a,:)-normal(a)*normal
-      end do
-      spatial = matmul(projector, matmul(amplitude(2:4,2:4), projector))
-      tt = spatial
-      do a = 1, 3
-        tt(a,:) = tt(a,:)-0.5_wp*projector(a,:)*(spatial(1,1)+spatial(2,2)+spatial(3,3))
-      end do
+      call helicity_tt_amplitude(u_jets(1,grid%n_s,j,:), grid%mu(j), amplitude, tt)
       a_max = max(a_max, sqrt(sum(abs(amplitude)**2)))
       tt_max = max(tt_max, sqrt(sum(abs(tt)**2)))
     end do
@@ -1041,4 +1016,37 @@ contains
     tt_ratio = tt_max/a_max
     status = NEUTRAL_OK
   end subroutine classify_qnm_root
+
+  ! Orthonormal (t, rho, phi, z) amplitude of the ten helicity values u on the ray mu (qnm_tensor_grid_mod frame) and
+  ! the TT part P A P - P tr(P A P)/2 of its spatial block, P = I - n n^T, n = (sqrt(1-mu^2), 0, mu) radial.
+  pure subroutine helicity_tt_amplitude(u, mu, amplitude, tt)
+    complex(wp), intent(in) :: u(10)
+    real(wp), intent(in) :: mu
+    complex(wp), intent(out) :: amplitude(4,4), tt(3,3)
+    complex(wp) :: spatial(3,3)
+    real(wp) :: projector(3,3), normal(3), sn
+    integer :: a
+
+    amplitude = 0._wp
+    amplitude(1,1) = u(1); amplitude(1,4) = u(2); amplitude(4,4) = u(3)
+    amplitude(2,2) = 2._wp*u(4)+u(9)+u(10)
+    amplitude(3,3) = 2._wp*u(4)-u(9)-u(10)
+    amplitude(1,2) = u(5)+u(6); amplitude(1,3) = ii*(u(5)-u(6))
+    amplitude(4,2) = u(7)+u(8); amplitude(4,3) = ii*(u(7)-u(8))
+    amplitude(2,3) = ii*(u(9)-u(10))
+    amplitude(2,1) = amplitude(1,2); amplitude(3,1) = amplitude(1,3); amplitude(4,1) = amplitude(1,4)
+    amplitude(2,4) = amplitude(4,2); amplitude(3,4) = amplitude(4,3); amplitude(3,2) = amplitude(2,3)
+    sn = sqrt(1._wp-mu**2)
+    normal = [sn, 0._wp, mu]
+    projector = 0._wp
+    do a = 1, 3
+      projector(a,a) = 1._wp
+      projector(a,:) = projector(a,:)-normal(a)*normal
+    end do
+    spatial = matmul(projector, matmul(amplitude(2:4,2:4), projector))
+    tt = spatial
+    do a = 1, 3
+      tt(a,:) = tt(a,:)-0.5_wp*projector(a,:)*(spatial(1,1)+spatial(2,2)+spatial(3,3))
+    end do
+  end subroutine helicity_tt_amplitude
 end module qnm_tensor_grid_mod

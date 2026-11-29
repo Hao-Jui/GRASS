@@ -13,6 +13,7 @@ module miscellaneous_mod
   integer :: quasiradial_status = -1, quasiradial_grid(2) = 0, quasiradial_trials(2) = -1, quasiradial_root_counts(2) = 0
   character(len=80) :: quasiradial_unavailable = 'survey has not run'
   complex(wp), allocatable :: quasiradial_mode_omega(:)
+  real(wp), allocatable :: quasiradial_mode_tt(:)
   integer, allocatable :: quasiradial_mode_nodes(:,:)
   type(nonradial_mode_branch) :: nonradial_modes(2)
 
@@ -121,6 +122,7 @@ contains
   character(len=32) :: mode_label
   character(len=18) :: frequency_shift, damping_shift
   character(len=32), allocatable :: node_pairs(:)
+  character(len=48), allocatable :: tt_estimates(:)
   logical, allocatable :: labelled(:)
   character(len=*), parameter :: gh_spread_note = &
     '[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]'
@@ -152,6 +154,15 @@ contains
       write(node_pairs(n),"(A,I0,A,I0,A)") '(', quasiradial_mode_nodes(2,n), ',', quasiradial_mode_nodes(1,n), ')'
     end do
     node_width = max(5, maxval(len_trim(node_pairs)))
+    ! The TT outgoing-work estimate, where the survey supplies one, is secondary to the pole Im.
+    allocate(tt_estimates(size(node_pairs)))
+    tt_estimates = ''
+    if (allocated(quasiradial_mode_tt)) then
+      do n = 1, min(size(tt_estimates), size(quasiradial_mode_tt))
+        if (ieee_is_finite(quasiradial_mode_tt(n))) write(tt_estimates(n),"(A,ES18.9,A)") &
+          '   (TT estimate =', quasiradial_mode_tt(n)/quasiradial_omega_per_hz, ' Hz)'
+      end do
+    end if
     allocate(labelled(size(node_pairs)))
     labelled = .true.
     ! Without rotation overtone n has n radial nodes: a root repeating an earlier node count is not a radial mode.
@@ -241,18 +252,18 @@ contains
           mode_label = 'F'
           if (j > 0) write(mode_label,"(A,I0)") 'H', j
           j = j + 1
-          write(out_unit,"(6X,A,1X,A,1X,A,ES18.9,A,ES18.9,A)") &
+          write(out_unit,"(6X,A,1X,A,1X,A,ES18.9,A,ES18.9,2A)") &
             repeat(' ',label_width-len_trim(mode_label))//trim(mode_label), node_pairs(n)(:node_width), &
             'f =', real(quasiradial_mode_omega(n),wp)/quasiradial_omega_per_hz, &
-            ' Hz   Im =', aimag(quasiradial_mode_omega(n))/quasiradial_omega_per_hz, ' Hz'
+            ' Hz   Im =', aimag(quasiradial_mode_omega(n))/quasiradial_omega_per_hz, ' Hz', trim(tt_estimates(n))
         end do
         if (.not. all(labelled)) write(out_unit,"(A)") ' Further roots repeating a node count:'
         do n = 1, size(quasiradial_mode_omega)
           if (labelled(n)) cycle
-          write(out_unit,"(6X,A,1X,A,1X,A,ES18.9,A,ES18.9,A)") &
+          write(out_unit,"(6X,A,1X,A,1X,A,ES18.9,A,ES18.9,2A)") &
             repeat(' ',label_width), node_pairs(n)(:node_width), &
             'f =', real(quasiradial_mode_omega(n),wp)/quasiradial_omega_per_hz, &
-            ' Hz   Im =', aimag(quasiradial_mode_omega(n))/quasiradial_omega_per_hz, ' Hz'
+            ' Hz   Im =', aimag(quasiradial_mode_omega(n))/quasiradial_omega_per_hz, ' Hz', trim(tt_estimates(n))
         end do
         if (Omega_e == 0._wp) then
           write(out_unit,"(A)") ' [Note: Omega = 0, Dirac gauge: real spectrum; Im is nonzero only for unstable modes.]'

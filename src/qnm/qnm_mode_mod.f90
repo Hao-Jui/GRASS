@@ -1810,25 +1810,29 @@ contains
     end subroutine rational_band
   end subroutine sampled_qnm_roots
 
-  ! Order admitted roots by the caller's real frequency and optional tie-break key.
-  subroutine survey_result_modes(result, frequency, admitted, mode_omega, mode_nodes, tie_break)
+  ! Order admitted roots by the caller's real frequency and optional tie-break key; mode_root(n) is the index of mode n
+  ! in result%roots.
+  subroutine survey_result_modes(result, frequency, admitted, mode_omega, mode_nodes, tie_break, mode_root)
     type(qnm_survey_result), intent(in) :: result
     real(wp), intent(in) :: frequency(:)
     logical, intent(in) :: admitted(:)
     complex(wp), allocatable, intent(out) :: mode_omega(:)
     integer, allocatable, intent(out) :: mode_nodes(:,:)
     real(wp), intent(in), optional :: tie_break(:)
+    integer, allocatable, intent(out), optional :: mode_root(:)
     logical, allocatable :: remaining(:)
     integer :: n, root, n_modes
 
     remaining = admitted
     n_modes = count(remaining)
     allocate(mode_omega(n_modes), mode_nodes(2,n_modes))
+    if (present(mode_root)) allocate(mode_root(n_modes))
     do n = 1, n_modes
       root = minloc(frequency, dim=1, mask=remaining)
       if (present(tie_break)) root = minloc(tie_break, dim=1, mask=remaining .and. frequency == frequency(root))
       mode_omega(n) = cmplx(frequency(root), aimag(result%roots(root)), wp)
       mode_nodes(:,n) = result%node_counts(:,root)
+      if (present(mode_root)) mode_root(n) = root
       remaining(root) = .false.
     end do
   end subroutine survey_result_modes

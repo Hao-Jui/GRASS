@@ -23,7 +23,7 @@ module displacement_qnm_mod
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, &
     helicity_components, outgoing_factor, outgoing_phase, outgoing_phase_argument, qnm_unknown_index, qnm_radial_blocks, &
     assemble_qnm_field_band, classify_qnm_root, vacuum_node_terms, helicity_field_jets, &
-    subtract_metric_derivative
+    subtract_metric_derivative, helicity_tt_amplitude
   use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, sampled_qnm_roots, &
     sampled_qnm_report, survey_qnm_band, qnm_survey_settings, qnm_survey_result, survey_result_modes, &
     sign_changes, survey_trial_request
@@ -32,7 +32,7 @@ module displacement_qnm_mod
   private
   public :: sign_changes
   public :: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, evaluate_displacement_qnm, &
-    solve_displacement_qnm
+    solve_displacement_qnm, displacement_tt_width
   public :: displacement_qnm_survey_state, prepare_survey_trial, evaluate_survey_trial, evaluate_displacement_survey_split, &
     survey_node_counts
   public :: survey_displacement_background, quasiradial_grid_nodes, displacement_background_refusal
@@ -141,19 +141,23 @@ contains
     grid = [perturbation_radial_nodes(), qnm_n_mu]
   end function quasiradial_grid_nodes
 
+  ! mode_tt: the TT damping estimate of each mode (displacement_tt_width), NaN on the imaginary axis.
   subroutine survey_displacement_background(upper_edge, grid, status, trials, root_counts, unavailable, &
-      mode_omega, mode_nodes)
+      mode_omega, mode_nodes, mode_tt)
     use para_mod, only: Omega_e, surrogate, qnm_lower_edge_hz
     real(wp), intent(in) :: upper_edge
     integer, intent(out) :: grid(2), status, trials(2), root_counts(2)
     character(len=*), intent(out) :: unavailable
     complex(wp), allocatable, intent(out) :: mode_omega(:)
     integer, allocatable, intent(out) :: mode_nodes(:,:)
+    real(wp), allocatable, intent(out), optional :: mode_tt(:)
     type(displacement_qnm_survey_state) :: state
     type(qnm_survey_settings) :: settings
     type(qnm_survey_result) :: result
     real(wp), allocatable :: frequency(:)
+    integer, allocatable :: mode_root(:)
     real(wp) :: lower_edge
+    integer :: n
     logical :: rotating, loewner
 
     grid = quasiradial_grid_nodes()
@@ -182,8 +186,16 @@ contains
     where (abs(frequency) < 0.5_wp*lower_edge) frequency = 0._wp
     ! On the imaginary axis, the growing root (negative imaginary part) comes first.
     call survey_result_modes(result, frequency, (frequency == 0._wp .or. frequency >= lower_edge) .and. &
-      frequency < upper_edge, mode_omega, mode_nodes, tie_break=merge(aimag(result%roots), 0._wp, frequency == 0._wp))
+      frequency < upper_edge, mode_omega, mode_nodes, tie_break=merge(aimag(result%roots), 0._wp, frequency == 0._wp), &
+      mode_root=mode_root)
     root_counts(1) = size(mode_omega)
+    if (.not. present(mode_tt)) return
+    allocate(mode_tt(size(mode_omega)))
+    ! mode_omega carries the zeroed ray frequency, for which the readout returns NaN.
+    do n = 1, size(mode_omega)
+      call displacement_tt_width(state%selected%setup, mode_omega(n), result%vectors(:,mode_root(n)), mode_tt(n), &
+        state%operator, state%selected%projection)
+    end do
   end subroutine survey_displacement_background
 
   ! Uniformly rotating (or nonrotating) GR background held in para_mod, m = 0, even reflection sector: n_s radial
@@ -949,16 +961,18 @@ contains
   ! 2..surface, band: the rest), local_rows = the largest term-scaled residual of rows 3 and 4 after the local
   ! solve on those nodes, the sign changes of Re xi^r along the ray nearest the equator (radial_nodes) and the
   ! largest count over all rays (ray_nodes). pencil returns S(omega) once its eigenvalue is found.
-  ! Lambda derivatives are available in Cowling and on the outgoing coefficient form. pencil_only skips QZ.
+  ! Lambda derivatives are available in Cowling and on the outgoing coefficient form. pencil_only skips QZ; with the
+  ! metric it returns in metric the response U metric_coefficients to the given trial coefficients.
   subroutine evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, coefficients, metric, &
       isolation, rcond, band_residual, reduced_residual, baryon_ratio, euler_interior, euler_band, radial_nodes, &
       local_rows, ray_nodes, diagnostic_status, pencil, skip_rcond, shared_operator, factorizations, skip_residual, &
-      projection, pencil_dlambda, pencil_dlambda2, pencil_only)
+      projection, pencil_dlambda, pencil_dlambda2, pencil_only, metric_coefficients)
     type(displacement_qnm_setup), intent(inout), target :: setup
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
     integer, intent(out) :: status
     logical, intent(in), optional :: cowling, incoming_phase
+    complex(wp), intent(in), optional :: metric_coefficients(:)
     complex(wp), allocatable, intent(out), optional :: coefficients(:), metric(:), pencil(:,:)
     complex(wp), allocatable, intent(out), optional :: pencil_dlambda(:,:), pencil_dlambda2(:,:)
     real(wp), intent(out), optional :: isolation, rcond, band_residual, reduced_residual, baryon_ratio
@@ -1205,6 +1219,10 @@ contains
     end if
     if (only_pencil) then
       if (.not. all(ieee_is_finite(real(S,wp))) .or. .not. all(ieee_is_finite(aimag(S)))) return
+      if (present(metric) .and. present(metric_coefficients) .and. .not. drop_metric) then
+        if (size(metric_coefficients) /= nt) return
+        metric = matmul(solutions, metric_coefficients)
+      end if
       call move_alloc(S, pencil)
       if (present(pencil_dlambda)) call move_alloc(dS, pencil_dlambda)
       if (with_second) call move_alloc(d2S, pencil_dlambda2)
@@ -1578,6 +1596,41 @@ contains
       last_value = value
     end subroutine pencil_of_omega
   end subroutine solve_displacement_qnm
+
+  ! TT outgoing-work damping estimate (records/qnm/tt_normalisation.md) of an accepted root omega with trial
+  ! coefficients x: width = -(omega_r r_e^2/16) sum_j wm_j ||U_TT,j||_F^2 / N_R at omega_r = Re omega, U the metric
+  ! response to x at omega_r (carrier stripped), U_TT its TT part on the last radial row (s = 1 envelope),
+  ! N_R = Re(x^H S_omega x), S_omega = i dS/dlambda. NaN unless omega_r > 0 and N_R is finite and nonzero.
+  subroutine displacement_tt_width(setup, omega, x, width, shared_operator, projection)
+    type(displacement_qnm_setup), intent(inout) :: setup
+    complex(wp), intent(in) :: omega, x(:)
+    real(wp), intent(out) :: width
+    type(displacement_qnm_operator), intent(in), optional :: shared_operator
+    type(displacement_projection), intent(in), optional :: projection
+    complex(wp), allocatable :: pencil(:,:), pencil_dlambda(:,:), response(:), u_jets(:,:,:,:), action(:)
+    complex(wp) :: unused, amplitude(4,4), tt(3,3)
+    real(wp) :: omega_r, slope, power
+    integer :: status, j
+
+    width = ieee_value(1._wp, ieee_quiet_nan)
+    omega_r = real(omega, wp)
+    if (.not. ieee_is_finite(omega_r) .or. omega_r <= 0._wp) return
+    call evaluate_displacement_qnm(setup, cmplx(omega_r, 0._wp, wp), unused, status, metric=response, pencil=pencil, &
+      pencil_dlambda=pencil_dlambda, pencil_only=.true., skip_rcond=.true., skip_residual=.true., &
+      shared_operator=shared_operator, projection=projection, metric_coefficients=x)
+    if (status /= NEUTRAL_OK .or. .not. allocated(response)) return
+    action = matmul(ii*pencil_dlambda, x)
+    slope = real(dot_product(x, action), wp)
+    if (.not. ieee_is_finite(slope) .or. abs(slope) <= 64._wp*epsilon(1._wp)*norm2(abs(x))*norm2(abs(action))) return
+    call helicity_field_jets(setup%grid, setup%powers, response, u_jets, radial_reach=setup%grid%radial_reach, &
+      jet_count=2)
+    power = 0._wp
+    do j = 1, setup%grid%n_mu
+      call helicity_tt_amplitude(u_jets(1,setup%grid%n_s,j,:), setup%grid%mu(j), amplitude, tt)
+      power = power+setup%grid%wm(j)*sum(abs(tt)**2)
+    end do
+    width = -(omega_r*setup%grid%r_e**2/16._wp)*power/slope
+  end subroutine displacement_tt_width
 
   subroutine prepare_survey_trial(state, orders, gram, gram_condition, status, trial_slot, trial_count)
     use para_mod, only: r_ratio

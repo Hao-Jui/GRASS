@@ -303,7 +303,7 @@ subroutine solution_properties()
   use cheb_mod, only: cheb_diff_matrix, cheb_std_base, cheb_get_val_point
   use miscellaneous_mod, only: write_eq_profile, quasiradial_omega_per_hz, quasiradial_status, &
     quasiradial_grid, quasiradial_trials, quasiradial_root_counts, quasiradial_unavailable, &
-    quasiradial_mode_omega, quasiradial_mode_nodes
+    quasiradial_mode_omega, quasiradial_mode_nodes, quasiradial_mode_tt
   use displacement_qnm_mod, only: survey_displacement_background
   use dirac_qnm_mod, only: dirac_background_modes
   use exporter_mod, only: initial_data_for_spec
@@ -380,10 +380,12 @@ subroutine solution_properties()
     call dirac_background_modes(qnm_upper_edge_hz*quasiradial_omega_per_hz, quasiradial_grid, &
       quasiradial_status, quasiradial_trials, quasiradial_root_counts, quasiradial_unavailable, &
       quasiradial_mode_omega, quasiradial_mode_nodes)
+    ! Radial modes of a sphere radiate nothing: no TT estimate.
+    if (allocated(quasiradial_mode_tt)) deallocate(quasiradial_mode_tt)
   else if (output .and. quasi_radial_modes) then
     call survey_displacement_background(qnm_upper_edge_hz*quasiradial_omega_per_hz, quasiradial_grid, &
       quasiradial_status, quasiradial_trials, quasiradial_root_counts, quasiradial_unavailable, &
-      quasiradial_mode_omega, quasiradial_mode_nodes)
+      quasiradial_mode_omega, quasiradial_mode_nodes, quasiradial_mode_tt)
   else if (output) then
     quasiradial_unavailable = "switched off (quasi_radial_modes)"
   end if
