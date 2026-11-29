@@ -14,7 +14,7 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 - [M] Departure d = |pole Im - TT| / TT, 801 x 8 -> 801 x 16 rays (same equilibrium) / 1601 x 8 (new 1601 x 41
   equilibrium): (7,3) 21.6 % -> 0.543 % / 22.4 %; (8,3) 105 % -> 0.567 % / 105.8 %; (10,2) 227 % -> 0.578 % / 228 %.
   16 rays: Re moves -3.5e-5 / -8.3e-5 / -1.8e-4 code (<= 8e-5 relative), TT <= 0.7 %. At 16 rays the three sets
-  agree on d within 0.035 points; the residual 0.55 % matches the 8-ray (5,2) value (0.44 %).
+  agree on d within 0.035 points; the residual 0.55 % is close to the 8-ray (5,2) value (0.44 %).
 - [M] 16 rays (7,3): seeded root l=4-led (l0 fraction .256) yet d 0.54 %; survey adds an l=4-led root
   2.326192 + 2.08e-7 i (4 equatorial nodes, 0.85 % above F). Survey completeness unverified (591-1402 polish
   refusals).
