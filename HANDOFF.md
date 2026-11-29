@@ -6,6 +6,32 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — Assessment: no trial basis (fixed or adaptive) can make the m = 0 pole Im reliable on the present pencil
+
+- Owner asked for a principled adaptive / universal displacement trial basis. Dispatcher assessment [D], no run.
+- Basis today: fixed nested tensor family (shifted Jacobi in r^2 x P_2k / P^1_2k + gradient leads,
+  `src/perturbation/trial_functions_mod.f90:132-200`, `:332`), kinetic-Gram SVD orthonormalisation without rank
+  truncation (`src/qnm/quasiradial/displacement_qnm_mod.f90:306`), real-trial Bubnov-Galerkin of the weak Euler
+  rows with the metric condensed on the grid (`:6-7`, `:957`). (5,2) is contained in (8,3) and in (12,2).
+- [D] Standard energy identity: if the reduced pencil were passive in the projection pairing (conservative part
+  Hermitian at real omega, skew part = outgoing flux >= 0), every real-trial Galerkin restriction inherits
+  Im omega E(x) = F(x) >= 0, so every m = 0 Ritz value of a stable star damps on every trial space.
+- [M] Falsified on the current pencil: (8,3) ⊃ (5,2) gives a certified, same-branch F pole at chi .55 (l0-led, zero
+  nodes, |dRe| 2.2e-5) with Im -7.98e-6 vs +1.59e-4; also F (12,2) chi .50 -6.3e-5, H1 (10,3) chi .067 -4.1e-9
+  (v3). Hence the assembled pencil is not passive on these spaces; enlarging the space adds non-passive directions.
+  Im moved 7x more than Re between the nested spaces.
+- Candidate causes (operator level, NOT discriminated): (a) the coupled fluid + gauge-fixed metric system is not
+  symmetric in the projection pairing, so its Schur complement is not Hermitian + flux; (b) background defect
+  (vacuum Einstein residual of the frozen equilibrium, Astra 2026-11-28).
+- [D] Conditioning is not the cause (arithmetic, not run): samples are transformed before assembly, error about
+  eps sqrt(cond) = 1e-16 x 2.5e5 = 2.5e-11 at cond 6.2e10, against Im/|omega| 7e-5 (F) and 1.3e-6 (H1).
+- Options put to owner: (1) adaptive basis (residual enrichment / nonlinear Arnoldi, greedy (j,k) with the
+  existing `rank_tolerance`, eigenvector continuation in spin): sound for Re and tracking, cannot fix Im; (2)
+  passivity-preserving pencil (Hessian of a discrete second-order action + outgoing traction map as the only skew
+  part): the only route to basis-independent Im, new solver route, overlaps the stopped low-spin line, needs
+  Fable/Astra; (3) keep pole Re, use pole/TT disagreement as the reliability signal. No experiment proposed.
+- Reopen basis work only after (2) lands and Re accuracy limits a result.
+
 ## 2026-11-29 — High-spin negative pole Im of the tracked MPA1 rows depends on the trial set; TT does not
 
 - Record `records/qnm/trial_set_high_spin.md` + TSV (18 rows), lane commit d4ced94 cherry-picked as e04edd7, md5
