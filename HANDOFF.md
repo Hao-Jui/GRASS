@@ -6,6 +6,19 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 TT-width diagnostic lane dispatched
+
+- Owner: "do cheaper diagnostic first" (before any design round on a constrained outgoing formulation). Lane
+  `GRASS.wt/tt_width` (Codex sol xhigh, accepted), brief `~/.celephais/briefs/brief_tt_width_sol_20261128.md`, log
+  `~/.celephais/logs/tt_width.log`. Scratch only, harness of `im_fourterm_design` on 639defd.
+- Measures, for the native F pole at chi 0 / 0.025 / 0.05 / 0.10 / 0.15, 401 and 801: the split of Im into the
+  width carried by the two TT outgoing polarisations, the gauge-constraint outgoing work, and the remainder.
+  Registered formula: Gamma_J = -Re[(omega_r r_e^2 / 16) sum_j w_j D_J(U_y, U_x) / N], N = y^dagger S_omega x.
+- Registered predictions: Gamma_TT within about 10 % of the calibrated width (+0.682 / +10.87 / +171.2 / +875.0e-9)
+  at both resolutions; Omega^4 scaling; zero on the sphere; equal to the native Im at chi 0.10, 0.15. Refuters: TT
+  width far from calibration, or the remainder (not the gauge-constraint term) carrying the low-spin error.
+- It is a diagnostic of where the spurious width enters, NOT a damping readout (owner rule: Im off the pole).
+
 ## 2026-11-28 Astra low-spin damping design: NEGATIVE for common moments; the limiter is spin-dependent gauge-constraint work
 
 - Record `records/qnm/im_fourterm_design.md` (+ TSV, evidence md5 d6c6c9be40c4e2406e03b6f28abef32e,
