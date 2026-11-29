@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — One-route (retire GREEN_NODAL) blocker status re-read from code and HANDOFF; no run
+
+- Owner asked whether GREEN_NODAL can be retired now. Of the 2026-11-27 blocker list (entry "owner ruling: the
+  cell rule becomes the only equilibrium route"): (1) scalar-tensor refusal RESOLVED (00a4024); (2) turning-point
+  (neutral tangent) refusal RESOLVED (b7c4a2e, a9c7211; test_m0_radial / rotating / tangent pass at GREEN_CELL in
+  lane runs only). Still open: (3) never run under the cell rule: restart / regrid, MR and shooting sweeps at scale,
+  phase-transition EOS in perturbation solvers; (4) every native pin moves; plus the 1e-9 stop and cost measurement
+  the ruling bundles. The suite still runs GREEN_NODAL (`tests/CI/para_panel.f90:30`); only `test_green_rule` runs
+  GREEN_CELL. Nodal-only branches to delete: `spin_integration_mod.f90:69,246,287`, `exporter_mod.f90:66` (24
+  green_rule tests in src). Remaining hard requirement of the cell rule: SDIV >= 5, s_pwr = 1
+  (`cell_green_mod.f90:93`; both panels fix s_pwr = 1). bh_toroid does not use the route.
+- Cheapest deciding observation (not run): full suite once with the CI panel at GREEN_CELL and stop 1e-9 in a
+  scratch tree: refusals / crashes = blockers, pin deltas = the re-pin list, wall = cost.
+
 ## 2026-11-29 — Trial-grid lane dispatched (resolution vs formulation of the chi .55 pole-Im departure)
 
 - Owner: "go" on the next observation in the entry below. Lane `GRASS.wt/trial_grid` (Codex sol high, base bedea6e,
