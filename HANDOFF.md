@@ -6,6 +6,26 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 OWNER CORRECTION: the Im objective is low-spin rotating damping, not Im = 0 on the sphere
+
+- Owner (verbatim core): "Do not mistake Im = 0 in nonrotating stars for the research objective. Dirac already
+  achieves that perfectly ... Our actual objective is accurate gravitational-wave damping rates for slowly rotating
+  neutron stars. The formulation must address the general rotating problem, preserve physical radiation, and control
+  numerical errors that can overwhelm the small physical Im at low spins. Treat the nonrotating limit strictly as a
+  necessary but insufficient consistency check, not as the primary design principle or acceptance criterion."
+- Dispatcher error corrected: my Astra brief framed the question as spherical self-adjointness, and Astra's
+  accepted first principle (a factorisation S_h J_h = T_h (K_h - omega^2 M_h) on the sphere) followed it. The
+  in-flight turn was stopped (own process only), the correction appended to
+  `~/.celephais/briefs/brief_im_fourterm_astra_20261128.md`, and the lane resumed in the same session.
+- Brief now: objective = Im(F) on the uniformly rotating sequence at low spin (recorded mHz at chi 0 / 0.025 / 0.05 /
+  0.10: -0.0025 / -0.0104 / -0.0009 / +0.2226 against Omega^4 expectations +0.0009 and +0.014 at 0.025 and 0.05).
+  Sphere-only identities are out of scope as design principles. Acceptance in order: (a) error a stated fraction
+  of the physical Im at chi 0.025, 0.05, 0.10, at 401 and 801; (b) radiation preserved where Im is resolved today;
+  (c) Re unchanged; (d) sphere consistent with zero, necessary not sufficient. Step 0 measurements extended to
+  chi 0.025 and 0.10 (adjoint budget, Omega scaling of each term, whether the low-spin limit is the carried-over
+  spherical floor or a spin-dependent defect).
+- Applies to every future Im brief: state the rotating objective first; the sphere is a check.
+
 ## 2026-11-28 CORRECTION: four-way cancellation is NOT established; Astra design lane starts with measurements
 
 - Owner challenge accepted. The entry below ("four-way cancellation confirmed at 401 and 801") overstated the
