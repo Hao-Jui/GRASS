@@ -6,6 +6,25 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — LANDED: TT outgoing-work damping estimate printed beside the quasi-radial pole Im (637e3f7)
+
+- Code 637e3f7 (source identical to the lane's tested adf0a00), record `records/qnm/tt_readout_landing.md`
+  (+ evidence, md5 verified). Owner approved the names: `displacement_tt_width` (displacement_qnm_mod.f90:~1604),
+  `helicity_tt_amplitude` (TT projection factored out of `classify_qnm_root`, bitwise unchanged), optional
+  `metric_coefficients` / `mode_root` / `mode_tt`, module array `quasiradial_mode_tt`, local `tt_estimates`.
+- Output: `Im = ... Hz   (TT estimate = ... Hz)` on rotating survey lines; no value for imaginary-axis roots or on
+  the spherical Dirac route. Pole Im stays the primary result.
+- [M] Roots and node counts bitwise unchanged (test_quasiradial_block_rotating 34 roots; MPA1 chi 0.10 survey 12
+  roots). Readout reproduces the normalisation record to 2.4e-15; survey path F (12,2) 2.25038e-4 Hz vs seeded
+  (8,3) 2.25039e-4 Hz. Cost 0.83 s per root: MPA1 chi 0.10 survey 57.7 -> 65.3 s (+13 %);
+  test_quasiradial_block_rotating 18.9 -> 26.5 s. ctest 75/75 (119.7 s).
+- No test pins the TT value: `tests/check_regression.sh:40,61,67` reads only the first number after the first '='.
+- Landing with the owner's uncommitted edits (owner chose "port onto your copy"): the commit carries the ES18.9
+  print lines; the same hunks were added to the owner's working `miscellaneous_mod.f90` with ES15.6, so its
+  uncommitted diff is the owner's format edit plus the matching TT format line. Main tree builds (rc 0).
+  Owner's pre-port file backed up at scratchpad `miscellaneous_mod.owner_backup.f90` (session-local).
+- Worktree `GRASS.wt/tt_readout` removed.
+
 ## 2026-11-29 — TT damping normalisation settled: right-field TT work over the real native slope
 
 - Record `records/qnm/tt_normalisation.md` (lane commit 938f115 cherry-picked as c865ea0, md5 verified);
