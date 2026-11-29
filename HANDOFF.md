@@ -6,6 +6,38 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 Astra low-spin damping design: NEGATIVE for common moments; the limiter is spin-dependent gauge-constraint work
+
+- Record `records/qnm/im_fourterm_design.md` (+ TSV, evidence md5 d6c6c9be40c4e2406e03b6f28abef32e,
+  `wolfram/im_fourterm/common_projection.wl` 30/30 PASS, dispatcher log beside it). Scratch only, harness on
+  639defd, MPA1_SR, (8,3), 8 rays, fixed 401 x 41 GREEN_CELL equilibrium ("donor"), receiver refined. Units 1e-9.
+- SPHERE, three exchanges 201 -> 401 / 401 -> 801 / 801 -> 1601 [M]: normalisation +567.07 / +96.91 / +12.33 (orders
+  2.55, 2.97); deposition -21.75 / -24.31 / -6.16 (-0.16, 1.98); other metric -80.11 / -22.80 / -3.32 (1.81, 2.78);
+  weak return -1103.40 / -43.50 / -1.32 (4.67, 5.04); total -638.19 / +6.30 / +1.53; adjoint minus polish
+  +0.17 / -0.0001 / -0.0014. NO clean power law; Neon's h^(q+2), h^4 and h^2 are not established (deposition fits
+  order 2 on the last pair only).
+- The "-0.65 remainder" is a COINCIDENCE [M]: the receiver step +1.530 (801 -> 1601) and the equilibrium-grid step
+  -1.530 (401 x 41 -> 801 x 41 donor) nearly cancel. The equilibrium resolution moves Im as much as the QNM grid.
+  The budgets account for the native Im only conditionally on the fine pole (angular, trial, donor and exterior
+  errors still in it).
+- ROTATING, 401 -> 801 exchange at chi 0.025 / 0.05 / 0.10 [M]: normalisation +135.5 / +213.0 / +85.1; deposition
+  -27.9 / -27.5 / -31.9; other metric -30.3 / -51.9 / -19.5; weak return -69.8 / -59.5 / -36.0; total +7.50 /
+  +74.19 / -2.32; coarse -> fine Im -13.84 -> -6.34, -73.32 -> +0.87, +174.97 -> +172.65. Calibrated physical
+  widths (Omega^4 from resolved spins): +0.682 / +10.87 / +171.2. The spin-dependent error exceeds both the
+  spherical floor and the chi 0.025 signal: the low-spin limiter is NOT the carried-over spherical floor.
+- Radiation content [M]: gauge-constraint part of the leading outgoing work relative to the TT part: -253.7 (401)
+  and -32.0 (801) at chi 0.025; -0.415 and -0.020 at chi 0.10. The TT amplitude itself is converged (0.02 %).
+- DIAGNOSIS [D, Wolfram-checked algebra]: the native outgoing Lorenz component space is unrestricted (inertia
+  6+, 4- per ray); subsidiary-constraint amplitudes do work linearly against gauge waves; no common moments, row
+  or trial weights give the physical rank-two form. A formulation with H = H_c + E# Z_out E, Im_H Z_out =
+  T_inf^dagger W_inf T_inf (width carried only by the two outgoing polarisations) needs (1) a compatible
+  constraint / gauge lift for every trial on the frozen rotating background, (2) a value-to-traction outgoing map
+  including the reactive part, (3) an error estimate for the Omega^2 radiating amplitude. None exists on the
+  present grid; NO candidate pole was built or measured. Registered target for any future scheme: error <= 10 % of
+  the physical Im (0.068 / 1.09 / 17.1 at chi 0.025 / 0.05 / 0.10).
+- Scope limit: the physical references at chi <= 0.05 are an Omega^4 calibration, not an independent result.
+  Im remedy remains without a constructive design. Reopen with a proposal for (1) and (2).
+
 ## 2026-11-28 OWNER CORRECTION: the Im objective is low-spin rotating damping, not Im = 0 on the sphere
 
 - Owner (verbatim core): "Do not mistake Im = 0 in nonrotating stars for the research objective. Dirac already
