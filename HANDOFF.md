@@ -6,6 +6,31 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 TT-width diagnostic: TT outgoing work is converged and Omega^4; the gauge / remainder split attributes nothing
+
+- Record `records/qnm/tt_width_diagnostic.md` (+ TSV, evidence). Diagnostic only, NOT a damping readout. Harness
+  on 639defd, fixed 401 x 41 donor, (8,3), 8 rays; anchors reproduced exactly (chi 0.025 Im -13.835196 / -6.339014,
+  ratios -253.664 / -31.959). Units 1e-9. Formula Gamma_J = -Re[(omega_r r_e^2/16) sum_j w_j D_J(U_y,U_x)/N].
+- Gamma_TT [M], 401 / 801: chi 0.025 0.69692 / 0.69678; 0.05 11.1596 / 11.1584; 0.10 179.167 / 179.179; 0.15
+  912.281 / 912.298; sphere 3e-17 / 9e-17. Receiver change <= 0.02 %. Adjacent orders in Omega 4.007 / 4.028 / 4.081.
+  Within 2.1-4.7 % ABOVE the Omega^4 calibration (0.682 / 10.87 / 171.2 / 875.0). The right-field-only form
+  D(U_x,U_x) is 5.5-5.8 % lower (0.6566 / 10.516 / 169.02 / 861.99): the TT width is defined only to about 5 % by
+  this choice. Extraction shell s = 0.99 instead of the endpoint: +0.18 %.
+- Native pole Im against Gamma_TT [M]: chi 0.025 -13.84 / -6.34 vs +0.697; chi 0.05 -73.32 / +0.87 vs +11.16; chi
+  0.10 +174.97 / +172.65 vs +179.17; chi 0.15 +893.5 / +876.6 vs +912.3. At chi 0.10 and 0.15 the gap (4.2-6.5 and
+  18.8-35.7) exceeds the native 401 -> 801 change (2.3 and 16.9) and GROWS on refinement: prediction P4 FAILED.
+  Either the native pole is still 2-4 % off at those spins, or the TT work form is (the left / right ambiguity is
+  the same size). Undecided.
+- The gauge-constraint work and the remainder are about -70,900 and +70,900 at every spin INCLUDING the sphere, and
+  the gauge part changes 9x with extraction radius: the split cannot attribute the low-spin error to the boundary.
+  Astra's diagnosis (unrestricted gauge / constraint work at the outer boundary is the limiter) is NEITHER
+  supported NOR refuted by this instrument. The -253.7 / -32.0 ratios quoted from its record are the right-field
+  form of the same uninformative quantity.
+- What is new and solid: an outgoing-work estimate of the physical width that is resolution-independent to 0.02 %
+  and follows Omega^4 exists down to chi 0.025, where the pole Im has the wrong sign. It confirms the low-spin
+  calibration to about 5 %. Owner rule stands: it is not the deliverable (Im is read off the pole); it is a
+  reference against which a pole formulation can be judged.
+
 ## 2026-11-28 TT-width diagnostic lane dispatched
 
 - Owner: "do cheaper diagnostic first" (before any design round on a constrained outgoing formulation). Lane
