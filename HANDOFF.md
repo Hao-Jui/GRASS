@@ -6,6 +6,33 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 Neon review of the Im dominant-source claim: PARTLY CONFIRMED (opinion, tested only by spot checks)
+
+- Owner asked Neon to verify Astra's claim (pointwise metric-stress normalisation near tail join / surface is the
+  dominant source of the m = 0 spurious Im). Neon is read-only and ran nothing; its file
+  `records/qnm/neon_im_source_verification.md` rests on code reading plus the recorded logs. Brief
+  `~/.celephais/briefs/brief_im_source_verify_neon_20261128.md`.
+- Neon's verdict [C]: the normalisation defect is real and the largest single signed term, but NOT a standalone
+  dominant source: native Im is the 12-13 % net of a four-way cancellation. 801 (x1e-9): normalisation +12.33,
+  deposition at wet EOS knots -6.16, other metric terms -3.32, weak return -1.33. 401: +111.9 / -28.5 / -26.4 /
+  -42.6. Restoring normalisation alone makes 801 worse (+10.16, Neon's citation NOT spot-checked).
+- Neon's derived scalings [C]: normalisation at the surface O(h^(q+2)) = h^3.25 (x9.5 from 801 to 401; predicts
+  +138 near cuts at 401 against recorded +122.9), at join / knots O(h^4) (predicts -11.1 against -10.99),
+  deposition O(h^2) (-25..-33 against -28.5). The native ratio 3.2 between 401 and 801 follows no single law.
+- Neon's audit of Astra's record [C]: adjoint formula correct; decomposition not closed (801 -> 1601 total shift
+  +1.524 leaves -0.651 of -2.175 unexplained); cut classification in the scratch harness overwrites "surface" by
+  "join" on shared rows (the overwrite at `trace_procedures.inc:282` is CONFIRMED by me; its claimed effect on the
+  -3350 / +3360 class split is not); 401 was never analysed in the first record.
+- Spot checks by dispatcher (records only): +12.331 / -6.157 / -3.322 (`im_dominant_source.md:82-83`), MESH_WORK 4
+  = +1.524e-9 (sphere-mesh.log:46), 401 terms (`im_remedy_design.md:249-253`) all match Neon's citations. Nothing
+  else of Neon's derivation is tested (Bernoulli-kernel formula, the 135 degree dual phase, scalings).
+- Neon proposes three deciding runs (not run, owner decision): F1 401 -> 801 nested split of the native budget
+  (tests the four-way cancellation and the h^3.25 law); F2 the round-3 EOS-moment operator at 801 (|Im| <= 0.8
+  favours an omitted higher tail power, >= 1.5 a slower baryon / constraint floor); F3 differentiated baryon flux
+  in the round-3 operator at 401 (shift -4.5..-10.5 confirms the baryon-elimination hypothesis).
+- Also this turn: owner approved the stage 4 names; removal of the operator-level finite check and of
+  `subtract_block_product` is in progress (uncommitted, waiting on the suite lock held by the Fable lane).
+
 ## 2026-11-28 Stage 4 landed: streaming block-row supply, per-setup solver workspace
 
 - LANDED 23f2ea1 (+262 / -249, net +13 lines, 7 files; record `records/qnm/stage4_streaming.md`, evidence md5
