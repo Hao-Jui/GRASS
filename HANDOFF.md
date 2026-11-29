@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 — Equilibrium-grid offset lane dispatched (owner: "test the equilibrium-grid offset alone then astra to design")
+
+- Lane `GRASS.wt/eq_offset` (Codex sol high, scratch, base a43e150), brief
+  `~/.celephais/briefs/brief_eq_offset_sol_20261128.md`. Runs: pole Im and TT control at chi 0.025 / 0.05 (QNM
+  801 x 8) on equilibria 401 / 801 / 1601 x 41, sphere from the archive, one same-grid 1601 row if below 10 GiB.
+- Decision it serves: whether the -1.53e-9 equilibrium-grid step (measured equal on the sphere and at chi 0.10)
+  is a spin-independent additive term curable by grid consistency, or part of what the pole formulation must cure.
+- Next, already approved by the owner: Astra design round on the pole formulation, with the TT reference
+  (+/- 3 %) as acceptance target and this lane's residual as the stated problem. Not yet dispatched.
+
 ## 2026-11-28 Pole versus TT width: the POLE Im is the unconverged quantity; TT width is stable to 1e-5
 
 - Record `records/qnm/pole_vs_tt_width.md` (+ TSV, evidence). Scratch, harness on 639defd, MPA1_SR, units 1e-9;
