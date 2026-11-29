@@ -6,6 +6,31 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 Im deciding runs: four-way cancellation confirmed at 401 and 801; round-3 remainder undecided
+
+- Record `records/qnm/im_deciding_runs.md` (+ TSV, evidence). Scratch only, harnesses on b12811f / 639defd, each
+  reproducing its recorded number first (native 801 -2.1752, round-3 401 +7.42999, 801 -> 1601 normalisation
+  +12.33116). Non-rotating MPA1_SR, (8,3), stop 1e-12. Units 1e-9.
+- F1 [M] native 401 -> 801 exchange on the fixed 401 equilibrium (coarse / fine Im -6.9534 / -0.6500): normalisation
+  +96.91, deposition -24.31, other metric -22.80, weak return -43.50, total +6.3033 (polished +6.3034). The three
+  negative terms cancel 93.5 % of normalisation. Neon's windows: three of four terms inside, normalisation 3 % below
+  its window, total 5 % above. VERDICT: pointwise normalisation is the largest term but NOT a standalone dominant
+  source; native Im is a small net of four terms at both resolutions (801 row from the earlier record:
+  +12.33 / -6.16 / -3.32 / -1.33). Astra's "dominant source" wording in `im_dominant_source.md` is qualified by this.
+- Row classes [M]: the archived harness used reach 6 and assigned all nine shared rows per ray to the join; with
+  the interior reach 3 the classes are join-only, surface-only and three shared rows, with metric work -2455 /
+  -50657 / +53301: per-class numbers are huge cancelling pieces and carry no attribution; only the all-row total
+  (+49.80) is meaningful. Do not cite the earlier -3350 / +3360 join / surface split.
+- F2 [M] round-3 EOS-moment operator at 801: Im +0.977 (401: +7.430, ratio 7.6, between h^2.9 and h^3). Between
+  Neon's thresholds (0.8 / 1.5): does not separate omitted tail power from a baryon / constraint floor.
+- F3 [M] differentiated baryon flux for the monopole radial density stress in the round-3 operator at 401: Im
+  +7.430 -> +29.26 (shift +21.83; adjoint estimate off by 15.6 %, so the change is not small). Opposite to Neon's
+  predicted correction (-4.5..-10.5): Neon's baryon-flux hypothesis as stated is REFUTED as a remedy; the small-shift
+  alternative is also not met.
+- State: the round-3 residual's source and order remain undecided. Im remedy stays paused; a remedy must treat
+  normalisation, deposition, the other metric terms and the weak return together (any one alone leaves a remainder
+  larger than the native Im). No further run is proposed without a scheme that does so.
+
 ## 2026-11-28 Pair-rule landing and Im deciding-runs lanes dispatched
 
 - Owner: "land pair rule" (names `pencil_parts` and the optional noise-level argument of `barycentric_spectrum`
