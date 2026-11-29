@@ -6,6 +6,29 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — Trial ladder at chi .55: no partner root; pole Im diverges with radial enrichment, Re and TT converge
+
+- Record `records/qnm/trial_ladder_high_spin.md` + TSV + evidence (76 files, md5 verified), lane commit 5b1f1a6
+  cherry-picked as 250ddeb. Base 3177136 (src = 1ed6b6d), MPA1_SR v3 chi .55, QNM 801 x 8; anchors (5,2), (8,3)
+  reproduced to printed digits; 13 roots, all direct-certified; 622.8 s wall, peak 3.21 GiB, zero swapouts.
+- [M] Production band survey per set (ellipse covering Re [2.25, 2.36], Im [-0.05, 0.02]) returned ONE root per set
+  in the window, never a second root near F. F pole Im x 1e4 vs j = 5, 6, 7, 8 (TT 1.580 throughout, 1.576 at (8,3)):
+  k=2: 1.587, 1.586, 1.573, 1.496; k=3: 1.582, 1.520, 1.238, -0.080. At j = 10, 12 the single root keeps F's Re
+  (2.30664 at (10,2), 8e-5 from F) and TT ((10,2) 1.569, (12,2) 1.543) but turns l=2-led (l0 fraction .41 / .21)
+  with Im -2.0e-4, +3.0e-3 (k=2) and -5.1e-3, +7.6e-4 (k=3). Re spread over the 8 F-led sets 2.85e-5 relative, TT
+  0.26 %. |Im - TT| grows about 5-10x per j step from j = 6 (k=3) / 8 (k=2).
+- Correction [D]: the "new l=2-led roots near F" of the entry below are the F root itself in the larger sets, not
+  partners; pre-registered A (spurious partner) and B (genuine partner) have no case; C applies (Im off TT by
+  21.6 % at (7,3), 105 % at (8,3) with no other root in the window). Caveat: survey completeness unverified (611 /
+  702 model-polish refusals on those two surveys).
+- [D] Consequence: goal-oriented enrichment cannot converge pole Im here; every added radial level moves Im further
+  while Re and TT stay put, so an indicator would only stop at small j. Pole Im within 0.5 % of TT holds for k=2,
+  j <= 7 and k=3, j = 5 only. Remaining split (not run): grid resolution of fine trial functions vs formulation.
+  Cheapest observation: (7,3), (8,3), (10,2) at 16 rays and at 1601 radial (one change each); departure shrinks =>
+  resolution limit, cap (j, k) by grid, pole Im usable below the cap; unchanged => formulation, conservative lift.
+- Cleanup: worktree `GRASS.wt/trial_ladder` (49 MB) and `/tmp/GRASS-trial-ladder.ywrXpY` (77 MB) removed after the
+  evidence check.
+
 ## 2026-11-29 — Trial-ladder lane dispatched (spurious near-F roots at chi .55)
 
 - Owner: "go" on the discriminating observation in the entry below. Lane `GRASS.wt/trial_ladder` (Codex sol high,
