@@ -8,11 +8,11 @@ module perturbation_grid_mod
   use regrid_mod, only: regrid_fields
   use toolkit_mod, only: integrate_profiles, lagrange_monomials
   use eos_product_quadrature_mod, only: surface_power_moments, EOS_PRODUCT_NODES
-  use lapack_interfaces_mod, only: dgbtrf, dgbtrs, dgbmv, dgbcon, zgemm, dlacn2, dgesv, dgemm, dgemv, dgetrf, dgetrs
+  use lapack_interfaces_mod, only: dgbtrf, dgbtrs, dgbmv, dgbcon, dlacn2, dgesv, dgemm, dgemv, dgetrf, dgetrs
   implicit none
   private
   public :: stationary_grid, prepare_stationary_grid, angular_derivative_matrices, field_jets, &
-    solve_band_system, solve_block_system, subtract_block_product, block_row, block_sample_factor, surface_fitted_quadrature, &
+    solve_band_system, solve_block_system, block_row, block_sample_factor, surface_fitted_quadrature, &
     uniform_background_enthalpy, surface_product_quadrature, surface_power_moments, perturbation_radial_nodes, &
     surface_product_set, SURFACE_PRODUCT_NODES, surface_product_points, surface_moment_rows, add_surface_matter, &
     fitted_panel_rule, FITTED_PANEL_NODES, SURFACE_KERNEL_HALF_WIDTH
@@ -949,7 +949,8 @@ contains
 
     ! Rows of block b (original, unscaled) divided by their row scales into the leading columns of row%planes (real
     ! parts, then imaginary parts), in one pass per row. With new_scale the row scales are taken first (largest |Re|
-    ! or |Im| of each row); false for a pattern other than the partition's, a non-finite entry or a zero row.
+    ! or |Im| of each row); false for a pattern other than the partition's or a zero row. A non-finite
+    ! entry is left to the solve, whose solution it makes non-finite (refused there).
     logical function moved_to_planes(b, original, row, new_scale) result(moved)
       integer, intent(in) :: b
       type(block_row), intent(in) :: original
@@ -967,8 +968,6 @@ contains
       if (new_scale) then
         scale = 0._wp
         do col = 1, width
-          if (.not. all(ieee_is_finite(real(original%diagonal(:,col), wp))) .or. &
-            .not. all(ieee_is_finite(aimag(original%diagonal(:,col))))) return
           scale = max(scale, abs(real(original%diagonal(:,col), wp)), abs(aimag(original%diagonal(:,col))))
         end do
         if (any(scale <= tiny(1._wp))) return
@@ -986,26 +985,6 @@ contains
       moved = .true.
     end function moved_to_planes
   end subroutine solve_block_system
-
-  ! rhs <- rhs - multiplier*A*x for the unfactored operator.
-  subroutine subtract_block_product(rows, block_first, x, rhs, multiplier)
-    type(block_row), intent(in) :: rows(:)
-    integer, intent(in) :: block_first(:)
-    complex(wp), intent(in) :: x(:,:), multiplier
-    complex(wp), intent(inout) :: rhs(:,:)
-    complex(wp), parameter :: one = (1._wp, 0._wp)
-    integer :: b, first, last, col_first, col_last, width, nt
-
-    nt = size(rhs,2)
-    do b = 1, size(rows)
-      if (.not. allocated(rows(b)%diagonal)) cycle
-      first = block_first(b); last = block_first(b+1)-1
-      col_first = block_first(rows(b)%low); col_last = block_first(rows(b)%high+1)-1
-      width = col_last-col_first+1
-      call zgemm('N', 'N', last-first+1, nt, width, -multiplier, rows(b)%diagonal, last-first+1, &
-        x(col_first:col_last,:), width, one, rhs(first:last,:), last-first+1)
-    end do
-  end subroutine subtract_block_product
 
   ! Block LU of the plane rows in place: the Schur diagonal block D enters its real embedding [Dr -Di; Di Dr] in the
   ! trailing columns, factored there with partial pivoting (pivots), and the upper blocks become D^-1 A12 by its

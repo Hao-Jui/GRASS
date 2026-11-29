@@ -17,7 +17,7 @@ program test_displacement_qnm
   use f_mode_continuation_mod, only: real_generalized_eigenpairs
   use displacement_qnm_mod, only: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, &
     evaluate_displacement_qnm, solve_displacement_qnm
-  use perturbation_grid_mod, only: block_row, subtract_block_product
+  use perturbation_grid_mod, only: block_row
   use qnm_tensor_grid_mod, only: qnm_radial_blocks, assemble_qnm_field_band, quadratic_block_terms, &
     quadratic_block_value, helicity_field_jets, subtract_metric_derivative, outgoing_phase, qnm_unknown_index
   use test_utils, only: assert_true, test_summary
@@ -374,6 +374,21 @@ contains
     call assert_true('node A'''' product misses the assembled A'' product', wrong_gap > 1.e-6_wp)
     deallocate(dense_matter, dense_first)
   end subroutine derivative_product_check
+
+  ! rhs <- rhs - multiplier*A*x for the block rows of an unfactored operator.
+  subroutine subtract_block_product(rows, block_first, x, rhs, multiplier)
+    type(block_row), intent(in) :: rows(:)
+    integer, intent(in) :: block_first(:)
+    complex(wp), intent(in) :: x(:,:), multiplier
+    complex(wp), intent(inout) :: rhs(:,:)
+    integer :: b
+
+    do b = 1, size(rows)
+      if (.not. allocated(rows(b)%diagonal)) cycle
+      rhs(block_first(b):block_first(b+1)-1,:) = rhs(block_first(b):block_first(b+1)-1,:)-multiplier* &
+        matmul(rows(b)%diagonal, x(block_first(rows(b)%low):block_first(rows(b)%high+1)-1,:))
+    end do
+  end subroutine subtract_block_product
 
   ! The displacement operator in block storage (vacuum rows and the matter block, outgoing phase).
   subroutine dense_operator(lambda, blocks, status)

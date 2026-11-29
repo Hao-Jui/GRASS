@@ -6,6 +6,19 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 Operator finite check and `subtract_block_product` removed; stage 4 names approved
+
+- Owner approved the stage 4 names (`pulled`, `moved_to_planes`, `vacuum_terms`, `closure_terms`, workspace
+  components, setup component `factor`) and ruled: no operator-level finite check where downstream checks already
+  reject; no dedicated error class, guard or test for it.
+- Removed the per-row finite test in `moved_to_planes` (`perturbation_grid_mod.f90`). Failure path verified by a
+  one-off probe in `test_qnm_block_sweep` (not kept): NaN and Inf planted in one operator entry, with the
+  condition estimate and without it (residual skipped): all four return NEUTRAL_LINEAR_FAILURE through the existing
+  non-finite tests on rcond and on the solution. So the status change noted at the stage 4 landing is moot.
+- Removed `subtract_block_product` and the `zgemm` import from production; its one user, the derivative-product
+  check of `test_displacement_qnm`, carries a `matmul` form locally. Production has one block product,
+  `plane_product`. Net -23 lines in `perturbation_grid_mod.f90`, +16 in the test. Suite 75/75, 93 s.
+
 ## 2026-11-28 Neon review of the Im dominant-source claim: PARTLY CONFIRMED (opinion, tested only by spot checks)
 
 - Owner asked Neon to verify Astra's claim (pointwise metric-stress normalisation near tail join / surface is the
