@@ -6,6 +6,24 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — TT damping normalisation settled: right-field TT work over the real native slope
+
+- Record `records/qnm/tt_normalisation.md` (lane commit 938f115 cherry-picked as c865ea0, md5 verified);
+  `wolfram/tt_norm/normalisation.wl` (5/5 PASS, dispatcher-run, zero swapouts) restored from the evidence into
+  the repository.
+- [D] Definition to implement: Gamma_TT = -(w_r r_e^2/16) sum_j w_j ||U_TT,j||_F^2 / N_R, N_R =
+  Re[x^dag S_w(w_r) x], x = accepted root's trial coefficients, U_TT the TT part of the phase-stripped metric
+  response at the s = 1 endpoint (strain times r_e), rays weighted by grid%wm. Equals P/(2E) of the mode to
+  first order IF the native real slope equals the conservative slope; the lane showed (Wolfram counterexample)
+  that metric condensation can make them differ, and no bound exists: the slope is a reactive-energy PROXY.
+  Bilinear form = native pole sensitivity, not an energy normalisation; complex-slope form adds a defect factor.
+- [M] Production configuration (9c5dc65, 801/801, refinement 1, (8,3)), units 1e-9, pole Im / TT: chi .025
+  -7.847 / 0.6725; .05 -0.616 / 10.772; .10 171.121 / 173.078; .15 875.088 / 882.125. Shell vs endpoint +0.29 %;
+  eigenvector scale/phase invariance to 6e-15; sphere 3e-25. Cost about 0.9 s per root (one LU, one derivative
+  backsolve).
+- Undefined for Re w = 0 (ray roots): print nothing. Sphere roots come from the Dirac route: exactly zero by
+  symmetry, print nothing. Next: Opus implementation lane `GRASS.wt/tt_readout`.
+
 ## 2026-11-29 — MPA1 spin table: chi 0.10 replay on 9c5dc65 moves poles by about 1e-10 from the v2 table (b63fd77)
 
 - Record `records/qnm/qnm_f_spin_mpa1_lowspin.md` (lane commit 9f6cfaf cherry-picked, evidence md5 verified).
