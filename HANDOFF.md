@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — Trial-ladder lane dispatched (spurious near-F roots at chi .55)
+
+- Owner: "go" on the discriminating observation in the entry below. Lane `GRASS.wt/trial_ladder` (Codex sol high,
+  base 3177136, src identical to 1ed6b6d), brief `~/.celephais/briefs/brief_trial_ladder_sol_20261129.md`, log
+  `~/.celephais/logs/trial_ladder.log`. F chi .55 only; 12 nested sets (j 5,6,7,8,10,12 x k 2,3); per set seeded F
+  root plus every root in Re [2.25, 2.36], Im [-0.05, 0.02]; pre-registered verdicts A (spurious) / B (genuine
+  partner) / C (no partner, Im still off TT). Peak est. 3.5 GiB. Acceptance turn pending.
+
 ## 2026-11-29 — Pair rule not landed (owner); high-spin trial dependence re-read, adaptive-basis verdict qualified
 
 - Owner: "don't land the pair-rule". Record `records/qnm/pair_rule_landing.md` brought to dev from lane commit 20a05fc
