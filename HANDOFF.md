@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 Pole-versus-TT lane dispatched
+
+- Owner: settle the 2-4 % disagreement between pole Im and TT width at chi 0.10 / 0.15 before a design round. Lane
+  `GRASS.wt/pole_vs_tt` (Codex sol xhigh, accepted), brief `~/.celephais/briefs/brief_pole_vs_tt_sol_20261128.md`,
+  log `~/.celephais/logs/pole_vs_tt.log`. Runs: receiver 1601 at chi 0.10 and 0.15 (order, Richardson limit of the
+  pole Im); donor 801 x 41 at chi 0.10; trial set (12,3) and 12 rays at chi 0.10; derivation of which TT form is the
+  first-order width; the pole's own real-axis work balance. Estimated peaks <= 5 GiB, about 11 min of jobs.
+- Verdict wanted: converged pole Im and TT width with error bars, which is off, and the uncertainty of the
+  low-spin reference at chi 0.025 / 0.05.
+
 ## 2026-11-28 TT-width diagnostic: TT outgoing work is converged and Omega^4; the gauge / remainder split attributes nothing
 
 - Record `records/qnm/tt_width_diagnostic.md` (+ TSV, evidence). Diagnostic only, NOT a damping readout. Harness
