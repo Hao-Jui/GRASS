@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — Astra design round dispatched: pole formulation for low-spin rotating damping
+
+- Lane `GRASS.wt/pole_design` (Codex astra xhigh, design only, base 69169ac), brief
+  `~/.celephais/briefs/brief_pole_design_astra_20261129.md`, log `~/.celephais/logs/pole_design.log`.
+- Asked for: constraint / gauge lift per trial and value-to-traction outgoing map (anti-Hermitian part = outgoing
+  TT work by construction), which TT form is the pole width, exterior-first falsifier, registered predictions.
+- Acceptance: pole Im within 10 % of the TT reference at chi 0.025 and 0.05 at QNM 401 and 801; chi 0.10 / 0.15
+  inside the reference interval; Re unchanged; sphere as a necessary check only.
+
 ## 2026-11-29 — Equilibrium-grid offset measured: additive, near spin-independent, fourth order; NOT the low-spin limiter
 
 - Record `records/qnm/equilibrium_grid_offset.md` (+ TSV, evidence md5 1b7c187d0d41bd6061295d275a0f9491), lane
