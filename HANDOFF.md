@@ -6,7 +6,27 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
-## 2026-11-28 Im deciding runs: four-way cancellation confirmed at 401 and 801; round-3 remainder undecided
+## 2026-11-28 CORRECTION: four-way cancellation is NOT established; Astra design lane starts with measurements
+
+- Owner challenge accepted. The entry below ("four-way cancellation confirmed at 401 and 801") overstated the
+  evidence. Established: in ONE exchange (401 -> 801, fixed 401 equilibrium, one harness) normalisation is +96.9
+  against a shift of +6.3 with adjoint closure 1e-4, so a single-term repair cannot work there. NOT established:
+  (1) any convergence law: two resolutions give one ratio per term, and the ratios between the two exchanges are
+  7.9 / 3.9 / 6.9 / 32.7 (normalisation / deposition / other metric / weak return) against Neon's 9.5-16 / 4 / none /
+  none; only deposition fits; the weak-return ratio is unexplained; (2) comparability: the 801 -> 1601 row is from
+  the earlier record (weak return from a different table, different background policy); (3) completeness: both
+  exchanges leave about -0.65e-9 at the fine grid (-0.650 on the 401 background, -0.651 at 801 -> 1601), 30 % of the
+  native 801 Im, source unknown; the budgets decompose the shift between grids, not the native Im.
+- Owner: "fund a design round, astra". Lane `GRASS.wt/im_design` (Codex astra xhigh), brief
+  `~/.celephais/briefs/brief_im_fourterm_astra_20261128.md`, log `~/.celephais/logs/im_design.log`. Accepted with a
+  Step 0 placed first: one harness and one background policy, four-term budgets for three nested exchanges (201 ->
+  401, 401 -> 801, 801 -> 1601) with observed orders; identification of the -0.65 remainder with one run that moves
+  it; statement of whether the native Im is fully accounted for. Design only on what Step 0 supports. Astra's
+  registered prediction for its first principle (mass constraint and its flux derivative projected with the same
+  EOS moments as the weak Euler return, giving S_h J_h = T_h (K_h - omega^2 M_h)): |Im| <= 1e-10 on the sphere at
+  401 and 801, positive damping near +0.68e-9 at chi 0.025.
+
+## 2026-11-28 Im deciding runs (wording CORRECTED above: cancellation shown in one exchange only); round-3 remainder undecided
 
 - Record `records/qnm/im_deciding_runs.md` (+ TSV, evidence). Scratch only, harnesses on b12811f / 639defd, each
   reproducing its recorded number first (native 801 -2.1752, round-3 401 +7.42999, 801 -> 1601 normalisation
