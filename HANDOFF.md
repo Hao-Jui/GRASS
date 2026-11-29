@@ -6,6 +6,27 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — Astra pole-formulation design: NEGATIVE for an exact gauge quotient on the frozen donor; nothing to implement yet
+
+- Record `records/qnm/pole_formulation_design.md` (+ TSV, evidence, `wolfram/pole_formulation/` 20/20 PASS run by
+  the dispatcher), lane commit 425d43b cherry-picked; md5 verified.
+- [M] Exterior first passed: Schwarzschild l = 2 outgoing traction against Zerilli to 1.02e-11 relative, gauge
+  invariance 3.5e-11, signed unit power +/- 3 omega^2/(16 pi) to 3.9e-9 (incoming flips sign).
+- [M] Obstruction: on the chi 0.025 401 x 41 donor, at one vacuum point (node 261, ray 4, s ~ 0.65), compact pure
+  gauge changes move the raw momentum rows by -4.39e-9 and -5.36e-9 (row units); with exact Green jets -4.24e-9
+  and -5.36e-9; Lie prediction agrees to 2.4e-15. Cause [D]: D F[G zeta] = L_zeta F(U_0), and the frozen
+  equilibrium has a nonzero vacuum Einstein residual. Raw rows therefore depend on the gauge representative.
+  Scope: ONE point, ONE donor size, ONE spin; no scaling with donor grid or spin measured; no inferred pole shift.
+- [D] Formulation written but UNTESTED: H = H_c + E# Z E with Z = P Q^-1 from outgoing value / traction columns
+  at a vacuum tube, Im_H Z = T# W T >= 0; width = right-field TT work over the negative REAL pencil slope
+  (neither archived TT form as recorded). Registered forecasts 0.673 / 10.77 / 173.1 / 882.1 (+/- 2 %), donor
+  term < 1e-4 of the width: all untested. Candidate continuation "fixed off-shell gauge completion" (projector
+  P_g = I - G kappa) has modified equations; rank, lift for all 66 trials and rotating exterior unverified.
+- Cost estimate [C] (layout only): band width 80 -> 144 per shell, about 5.8x factor cost, 3.2x storage.
+- Reopening condition (lane's): a compatible action + exterior chart that closes the weak constraints with all
+  66 trials; cheapest pole decision then chi 0.025 at QNM 401 against the registered band.
+- Worktree `GRASS.wt/pole_design` removed; scratch `/tmp/GRASS-pole-design.*` removed.
+
 ## 2026-11-29 — Astra design round dispatched: pole formulation for low-spin rotating damping
 
 - Lane `GRASS.wt/pole_design` (Codex astra xhigh, design only, base 69169ac), brief
