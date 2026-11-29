@@ -6,6 +6,31 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — High-spin negative pole Im of the tracked MPA1 rows depends on the trial set; TT does not
+
+- Record `records/qnm/trial_set_high_spin.md` + TSV (18 rows), lane commit d4ced94 cherry-picked as e04edd7, md5
+  verified. Build 1ed6b6d, MPA1_SR, v3 recipe (801 x 41 equilibria SHA-identical to v3, QNM 801 x 8, refinement 1),
+  seeded direct Muller, all 18 solves certified. Anchor: tracked F chi .55 reproduced v3 to printed digits.
+- [M] Pole Im (code units) for trial sets (5,2) / (12,2) / tracked (F (8,3), H1 (10,3)); TT in brackets:
+  F .55: +1.587e-4 / +2.995e-3 / -7.98e-6 [TT 1.580e-4 / 1.543e-4 / 1.576e-4];
+  F .60: +2.140e-4 / -2.66e-2 / -2.92e-3 [TT 2.138e-4 / 1.08e-4 / 2.04e-4];
+  H1 .55: +7.77e-6 / +1.13e-5 / -1.09e-4 [TT 6.98e-6 / 7.07e-6 / 6.85e-6];
+  H1 .60: +8.71e-6 / +9.37e-5 / -4.12e-4 [TT 7.45e-6 / 8.71e-6 / 8.69e-6].
+  TT spreads <= 15 % across sets where the branch is kept; pole Im changes sign. (5,2) pole within 0.45 % / 0.10 %
+  of its TT for F, 11.3 % / 17.0 % for H1 (no set within 10 % for H1).
+- [M] Branch: F (12,2) at .55/.60 and F (8,3) at .60 are l=2-led (fail v3 F branch rule); F (5,2) and (8,3) at .55
+  both l0-led, zero nodes, |dRe| 2.2e-5. Gram condition at .55: (5,2) 2.4e6, (8,3) 6.1e9, (12,2) 6.2e10.
+- [M] chi .50 references: F pole Im (5,2) +1.114e-4, (8,3) +1.032e-4, (12,2) -6.34e-5 (l0-led, zero nodes; v3 TT
+  1.11e-4); H1 (5,2) +6.92e-6, (10,3) -4.7e-8, (12,2) +1.06e-5 (v3 TT 6.33e-6). So the production survey's first
+  set (12,2) (`src/qnm/qnm_survey_route_mod.f90:9`) gives a wrong-sign F pole Im already at chi .50 in the seeded
+  solve; whether the survey selects that root is NOT checked.
+- Verdict: the negative tracked high-spin pole Im is a trial-set effect (sign flips at fixed build and equilibrium;
+  TT stable). Cause of the set dependence (conditioning vs coupling to the m=0 l=2 branch) NOT attributed.
+- Scope: two spins, three sets, seeded solves only; (5,2) not checked at chi < 0.5; paper table still uses tracked
+  sets above chi .5. Reopen: owner decides whether the table (and/or survey default) changes set above chi ~0.5.
+- Cleanup: worktree GRASS.wt/trial_highspin and /tmp/GRASS-trial-highspin.* (113 MB build/scratch) removed after
+  verifying the evidence tarball (110 files: replay scripts, logs, donor hashes).
+
 ## 2026-11-29 — MPA1 spin table regenerated on one build with TT widths (v3); paper figure re-rendered
 
 - Record `records/qnm/qnm_f_spin_mpa1_v3.md` + TSV (54 rows: F 26, H1 28, incl. new chi 0.067 / 0.083 at 133.6 /
