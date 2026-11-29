@@ -1,0 +1,53 @@
+vm.swapusage: total = 5120.00M  used = 3515.69M  free = 1604.31M  (encrypted)
+/Library/Logs/DiagnosticReports/JetsamEvent-2026-11-28-015156.ips
+PASS translated hats give the native centered second difference
+PASS centered commute with multiplication by radius
+PASS wrongly extending the centered commutator to a one-sided row
+PASS Bernoulli kernel moments through cubic
+PASS higher moments through fifth have zero mean
+PASS signed linear carrier cancellation
+PASS wrong unpaired source alone retains carrier
+PASS quadratic dual coefficient and signed Bernoulli term
+PASS two integrations by parts
+PASS deposition kink phase
+PASS two-sided carrier congruence
+PASS loaded work on an arbitrary graph
+PASS Schur graph pulls back the full pencil
+PASS omitting the direct trace loses work
+PASS unpaired native work ledger
+PASS trace-reversed constraint has four independent entries
+PASS DeWitt work decomposes into TT and three gauge-subsidiary products
+PASS gauge pair can do work against subsidiary data
+PASS outgoing unrestricted form has six positive and four negative directions
+PASS physical quotient only after subsidiary constraint
+PASS degree of analytic spin-divided current and leakage
+PASS simple root derivative for outgoing load homotopy
+PASS independent additive defect enters at first order
+PASS mass derivative of Green jets
+PASS off-shell gauge compensation
+PASS radial mass-lapse reduction with donor remainder
+PASS generator solves the scalar time-component wave equation
+PASS outgoing time-time envelope
+PASS sixth difference rejects this exact outgoing gauge envelope
+PASS positive signed raw outer residual for positive omega
+ALL PASSED
+wolfram_run: exit=0 peak tree RSS 0 MiB (cap 2 GiB)
+        2.03 real         1.07 user         0.10 sys
+           190709760  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               24349  page reclaims
+                 339  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  14  messages sent
+                   9  messages received
+                   9  signals received
+                 639  voluntary context switches
+                1941  involuntary context switches
+            17583641  instructions retired
+             7666273  cycles elapsed
+             1491328  peak memory footprint
+WolframKernel processes at exit: 2582
