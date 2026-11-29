@@ -6,6 +6,30 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — Assessment: eigenfunction-based complex eigenvalue estimators vs the pole readout
+
+- Owner asked whether a Rayleigh-type, variational or adjoint estimator built from the computed eigenfunction can
+  give the full complex omega more accurately than the pole, without the weak-damping approximation. Dispatcher
+  assessment [D], no run, not Wolfram-checked (standard nonlinear-eigenproblem results).
+- Same-operator readouts are the pole: any (two-sided) Rayleigh functional or adjoint correction on the native
+  reduced pencil returns omega_N by definition; an adjoint (dual-weighted residual) step toward a finer grid targets
+  the finer-grid pole, whose Im converges slowly (receiver 401/801/1601 at chi .10: 174.97/172.65/170.77, p 0.31,
+  `records/qnm/pole_vs_tt_width.md:18`).
+- Weak damping is not the limiter: the exact right-vector identity Gamma = -(TT work + x^dag D_S x)/N_R + R_2 with
+  |R_2| <= Gamma^2 |x|^2 sup|S_ww|/(2|N_R|) (`records/qnm/pole_formulation_design.md` section 2) gives R_2/Gamma
+  ~ Gamma/omega_r = 7e-5 (F chi .55), 1.3e-6 (H1); the TT form spread (bilinear vs right field) is 5.7 % at chi .10.
+- The limiters are the native non-flux work D_S (about 400 x the flux on the mode at chi .10: -68785 / +68956) and
+  the energy N_R from the native lift (Herm S_n = S_c + (U_n-U_c)^dag (H_c)_uu (U_n-U_c), tt_normalisation.md).
+- The consistent full estimator is the flux-corrected Rayleigh functional of the conservative lift:
+  x^dag [S_c(rho) + i K_TT(rho)] x = 0 (two-sided with the incoming-phase conservative mode for stationarity in
+  both parts). It needs S_c, i.e. the Astra constraint lift + traction design, blocked by the off-shell gauge
+  completion (exact quotient impossible on the frozen donor). With Herm(S_native) in place of S_c it reduces to the
+  printed TT to O(Gamma/omega). No implementation proposed.
+- [M] Pointer: the pole's receiver limit lies near the right-field TT at low spin (chi .15 limit 870.95 vs 861.99,
+  1.0 %; chi .10 estimate 169.24 +- 10.93 vs 169.02). Reopen: a receiver (and donor) refinement of the negative
+  high-spin pole, e.g. F chi .55 (8,3), would discriminate discretization defect (pole moves toward TT) from
+  formulation defect (it does not); it decides whether S_c is needed for accuracy.
+
 ## 2026-11-29 — MPA1 Mb = 2 mass-shedding spin estimated; marked on the paper figure
 
 - [M] v3 shoot logs (`records/qnm/qnm_f_spin_mpa1_v3_evidence.tar.zst`, observed/mpa1/shoot-*.log), final model
