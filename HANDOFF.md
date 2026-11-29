@@ -6,6 +6,46 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — Pair rule not landed (owner); high-spin trial dependence re-read, adaptive-basis verdict qualified
+
+- Owner: "don't land the pair-rule". Record `records/qnm/pair_rule_landing.md` brought to dev from lane commit 20a05fc
+  with a status line; evidence repacked with `harvest/pair-rule-9be58fa.patch` (543 files, md5 in the `.md5`,
+  patch round-trip verified). Worktree `GRASS.wt/pair_rule` (176 MB) removed. Fit stop (detached 0e604b8 in
+  `/tmp/GRASS-pair-harvest.hH72RB/fit-only-tree`, 184 MB; patch `harvest/fit-only.patch`): no ruling, tree kept until
+  one. Reopen pair rule only for a cap-limited survey whose remaining pairs change candidates or queries (record).
+- Owner asked how to adapt the trial space to resolve Im at high spin. [D] Re-check of the entry "no trial basis
+  (fixed or adaptive) can make the m = 0 pole Im reliable": non-passivity removes the sign guarantee and the
+  second-order Im accuracy of a Ritz value; it does not prevent Ritz values converging to the grid pole. That entry
+  overstated; this one supersedes its verdict line.
+- [M, `records/qnm/trial_set_high_spin.tsv`] Im failure coincides with lost l0 weight and new l=2-led roots near F.
+  F chi .50 l0 Gram fraction (5,2) .906 / (8,3) .832 / (12,2) .666, Im +1.11e-4 / +1.03e-4 / -6.3e-5; chi .55
+  (5,2) .863, Im +1.59e-4 vs (8,3) .615, Im -7.98e-6 (both l0-led; TT 1.58e-4 both). (12,2) at .55 lands on an
+  l=2-led root at Re 2.30490, 0.07 % below F 2.30648, Im +3.0e-3; at .60 (8,3) and (12,2) land on l=2-led roots
+  2.29926 / 2.32285 with Im -2.9e-3 / -2.7e-2. In the 2026-11-25 (5,2) all-roots survey (older code a153012) the
+  nearest root to F at .55 is 2.17266 (5.8 % away). [D] An m = 0 root at 3 kHz with Im < 0 is unphysical.
+- Hypothesis, NOT tested: spurious Ritz values entering the larger spaces and mixing with F (eigenvalue shift about
+  coupling^2 / separation). Candidate mechanism: radial and polar components are truncated independently
+  (`trial_functions_mod.f90:163-182`), with no kernel structure; perturbations are barotropic (density response
+  (e+p)/cs2 with background dp/de, `perturbation_grid_mod.f90:161`, `stationary_metric_mod.f90:59`), so the
+  stiffness sees the displacement only through the density perturbation, {delta rho = 0} is an
+  infinite-dimensional kernel (inertial modes under rotation), and Galerkin spaces without discrete compactness can
+  pollute (Maxwell analogue, Boffi 2010). Gram condition 2.4e6 -> 6.2e10 marks near-null kinetic directions: harmless
+  for roundoff (earlier arithmetic stands), not shown harmless for discretisation error. Alternatives: a physical
+  l = 2 m = 0 mode crossing F; a grid-level defect independent of the space.
+- Adaptive scheme [D, not implemented]: (1) kernel-compatible space (gradient part plus a complement whose delta rho
+  lies in the same scalar space), so the kernel cannot pollute; (2) goal-oriented enrichment: candidate indicator
+  (phi^T S x)^2 / ((phi^T S phi)(x^T S' x)) predicts the complex step of omega; greedy add; stop when the summed
+  predicted Im change is below tol x Im; (3) accept a root only if it converges over >= 3 nested levels in Re and Im
+  and no new root enters its mixing width; a new near-target root with Im < 0 rejects that step. The limit is the
+  grid pole; at chi .55 flux / low-spin flux about (5.5)^4 = 900, so the low-spin cancellation defect (pole = 0.25 %
+  remainder at chi .10) should matter less (arithmetic, not measured).
+- Discriminating observation, NOT run (proposed to owner): one assembly on a dictionary containing every set
+  ((12,3), 94 vectors) at F chi .55; Ritz values of the nested subsets (5,2) ... (12,3) from principal submatrices
+  plus a sampled-omega model; near-F spectrum per subset. Estimated peak <= 4 GiB ((12,2) measured 2.55 GiB).
+  Decision: near-F roots wander and F Im returns to (5,2)/TT when they are excluded => pollution, kernel-compatible
+  basis (production change, owner approval); a near-F root converges => physical crossing, cluster treatment; F Im
+  drifts with no near-F root => grid / formulation defect, adaptivity cannot help, back to the conservative lift.
+
 ## 2026-11-29 — Assessment: eigenfunction-based complex eigenvalue estimators vs the pole readout
 
 - Owner asked whether a Rayleigh-type, variational or adjoint estimator built from the computed eigenfunction can
