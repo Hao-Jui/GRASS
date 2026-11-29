@@ -6,6 +6,17 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — MPA1 Mb = 2 mass-shedding spin estimated; marked on the paper figure
+
+- [M] v3 shoot logs (`records/qnm/qnm_f_spin_mpa1_v3_evidence.tar.zst`, observed/mpa1/shoot-*.log), final model
+  per log, chi / Omega_e / Omega_K [Hz]: .819 1124.28 / 1234.48; .825 1125.68 / 1217.14; .837 1128.03 / 1166.64.
+- [D] Gap Omega_K - Omega_e -> 0: quadratic in chi through the three points gives chi 0.8437, Omega_e 1129.1 Hz;
+  linear through the last two gives chi 0.8458, 1129.75 Hz. The gap still steepens at the end of the data
+  (-3125 then -4403 Hz per unit chi), so the estimate is extrapolated; no model at the limit was computed.
+- Figure: `~/ptmp/Manuscript/GRASS/matlab/QuasiRadialSpinMPA1.m` draws a dash-dot vertical line at 1129.1 Hz in
+  both panels (label "mass shedding" in the top one); re-rendered with MATLAB to `plots/quasiradial_f_spin_mpa1.pdf`.
+  Manuscript changes not committed (owner's repository).
+
 ## 2026-11-29 — Assessment: no trial basis (fixed or adaptive) can make the m = 0 pole Im reliable on the present pencil
 
 - Owner asked for a principled adaptive / universal displacement trial basis. Dispatcher assessment [D], no run.
