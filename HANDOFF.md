@@ -6,6 +6,19 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — MPA1 spin table: chi 0.10 replay on 9c5dc65 moves poles by about 1e-10 from the v2 table (b63fd77)
+
+- Record `records/qnm/qnm_f_spin_mpa1_lowspin.md` (lane commit 9f6cfaf cherry-picked, evidence md5 verified).
+- [M] Same recipe, archived panel and EOS hashes: F Re/Im 2.4313288316912884 / 1.7112051869e-07 vs v2
+  2.431328831606875 / 1.712085410719872e-07 (|dRe| 8.4e-11, |dIm| 8.8e-11 = 0.05 % of Im); H1 |dRe| 6.2e-11,
+  |dIm| 1.4e-11. Achieved chi differs by 4.0e-13. Both miss the Mueller-step bar (6.2e-11 / 5.6e-12) I set;
+  that bar excludes equilibrium and code changes. 16 src commits separate b63fd77 and 9c5dc65, including the
+  EOS-knot cell quadrature a9c7211 and the frozen-state residual fix b7c4a2e; cause among them NOT isolated.
+- Consequence: the shifts are invisible on the figure, but mixing code states is avoidable. The TT column the
+  owner asked for needs one evaluation per row on the implementation build anyway, and a Mueller polish from the
+  v2 root costs two iterations, so the whole table (all v2 rows + chi 0.067 / 0.083) will be regenerated on that
+  one build with the TT readout. Lane `GRASS.wt/mpa1_low_spin` held until the implementation lands.
+
 ## 2026-11-29 — OWNER RULING: low-spin pole-Im investigation STOPPED; TT outgoing-work damping printed beside the pole Im
 
 - Owner (verbatim): "Stop investigating the low-spin pole Im discrepancy. For quasi-radial modes, additionally
