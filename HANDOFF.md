@@ -16,7 +16,8 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
   k=2: 1.587, 1.586, 1.573, 1.496; k=3: 1.582, 1.520, 1.238, -0.080. At j = 10, 12 the single root keeps F's Re
   (2.30664 at (10,2), 8e-5 from F) and TT ((10,2) 1.569, (12,2) 1.543) but turns l=2-led (l0 fraction .41 / .21)
   with Im -2.0e-4, +3.0e-3 (k=2) and -5.1e-3, +7.6e-4 (k=3). Re spread over the 8 F-led sets 2.85e-5 relative, TT
-  0.26 %. |Im - TT| grows about 5-10x per j step from j = 6 (k=3) / 8 (k=2).
+  0.26 %. |Im - TT| grows 5-12x per radial step for k=3 j 6 -> 8 and k=2 j 7 -> 12 (two-step averages for j 8 -> 10
+  -> 12); (12,3) 6.5e-4 is below (10,3) 5.2e-3, so not monotone at the end.
 - Correction [D]: the "new l=2-led roots near F" of the entry below are the F root itself in the larger sets, not
   partners; pre-registered A (spurious partner) and B (genuine partner) have no case; C applies (Im off TT by
   21.6 % at (7,3), 105 % at (8,3) with no other root in the window). Caveat: survey completeness unverified (611 /
