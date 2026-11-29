@@ -6,6 +6,34 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 Pole versus TT width: the POLE Im is the unconverged quantity; TT width is stable to 1e-5
+
+- Record `records/qnm/pole_vs_tt_width.md` (+ TSV, evidence). Scratch, harness on 639defd, MPA1_SR, units 1e-9;
+  anchors reproduced (172.647012, 179.178529). TT width is a reference / diagnostic, not the readout.
+- chi 0.10 [M], receiver 401 / 801 / 1601 (donor 401 x 41, (8,3), 8 rays): pole Im 174.967 / 172.647 / 170.770
+  (steps -2.320, -1.877: observed order 0.31, NOT asymptotic); TT bilinear 179.1665 / 179.1785 / 179.1793; TT
+  right-field 169.0094 / 169.0218 / 169.0225. Donor 801 x 41: pole -1.528 (801) and -1.531 (1601), TT < 0.0002.
+  Trials (12,3): pole +0.181, TT 0.0007. 12 rays: pole -0.152, TT 4e-6. Finest pole value 169.239 (donor 801,
+  receiver 1601), still moving.
+- chi 0.15 [M]: pole 893.505 / 876.590 / 872.422 (steps -16.915, -4.169: order 2.02, Richardson limit 871.03);
+  TT bilinear 912.281 / 912.298 / 912.299; right-field 861.970 / 861.987 / 861.988.
+- The equilibrium-grid (donor) shift of the pole is -1.53 at chi 0.10, the SAME as on the sphere (-1.530): an
+  additive, spin-independent error of the pole Im from the 401 x 41 equilibrium. TT does not feel it.
+- Self-consistency [M]: the pole's own real-axis work balance reproduces the pole Im to 3e-5 / 3e-4, but as the
+  difference of a skew part -68785 and a Hermitian part +68956 (chi 0.10): the width is a 0.25 % remainder of two
+  huge terms, which is why it converges slowly.
+- TT form [D]: the bilinear D(U_y, U_x)/N is the first-order pole sensitivity to an outgoing insertion; the two
+  forms coincide when y is parallel to conj(x); measured kinetic-Gram sine between y and x 0.0111, yet the forms
+  differ by 5.67 %. Which is the physical width is UNDECIDED (discrete pairing and traction unverified).
+- Verdicts [C, lane's error bars]: pole chi 0.10 169.24 +- 10.93, chi 0.15 871.03 +- 13.58; TT form-inclusive
+  intervals [168.5, 179.5] and [859.4, 914.0]. At chi 0.15 the converged pole (871.0) lies BETWEEN the two TT forms:
+  4.7 % below the bilinear, 1.0 % above the right-field. Low-spin references: chi 0.025 [0.654, 0.698], chi 0.05
+  [10.48, 11.18], about +-3.2 %, dominated by the form ambiguity.
+- Consequences: (1) the low-spin physical width is known to about +-3 %, enough to judge a pole formulation
+  against the 10 % target; (2) the native pole Im carries an equilibrium-grid error of -1.5e-9 at every spin
+  (2.2x the chi 0.025 signal) plus a receiver error that is not asymptotic at chi 0.10; (3) the 4.7 % / 1 % split
+  between the two TT forms at chi 0.15 is the remaining uncertainty of the reference.
+
 ## 2026-11-28 Pole-versus-TT lane dispatched
 
 - Owner: settle the 2-4 % disagreement between pole Im and TT width at chi 0.10 / 0.15 before a design round. Lane
