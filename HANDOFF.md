@@ -6,6 +6,24 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — Equilibrium-grid offset measured: additive, near spin-independent, fourth order; NOT the low-spin limiter
+
+- Record `records/qnm/equilibrium_grid_offset.md` (+ TSV, evidence md5 1b7c187d0d41bd6061295d275a0f9491), lane
+  commit 444766a cherry-picked. MPA1_SR, (8,3), 8 rays, QNM 801 x 8, GREEN_CELL equilibria n x 41; units 1e-9.
+- [M] Pole Im on equilibrium 401 / 801 / 1601: chi 0: -0.650 / -2.175 / -2.277; chi 0.025: -6.339 / -7.850 /
+  -7.952; chi 0.05: +0.873 / -0.619 / -0.719; chi 0.10: 172.647 / 171.119 / 171.017. Steps 401 -> 801:
+  -1.525 / -1.511 / -1.492 / -1.528; 801 -> 1601: -0.102 / -0.102 / -0.101 / -0.102; observed order 3.89-3.91.
+  Bilinear TT width moves by <= 0.0002.
+- [M] Same-grid rows miss: chi 0.05 801/801 -0.619 against [10.48, 11.18]; chi 0.025 801/801 -7.850 and
+  1601/1601 -2.365 against [0.654, 0.698].
+- Verdict: the coarse 401 equilibrium MASKS part of the pole deficit (about 19 % at chi 0.025, 13-14 % at 0.05);
+  equilibrium-converged pole at QNM 801 is -7.96 (chi 0.025) and -0.73 (chi 0.05), deficits about -8.6 and -11.6
+  against the TT reference. `background_refinement = 1` alone does not reach 10 % at either spin. The low-spin
+  error belongs to the pole formulation on the QNM grid. Scope: one EOS, one trial set, QNM 801 for the
+  equilibrium comparison; "spin-independent" holds to 2 % (differences exceed the solver-step scale).
+- Harness note: the archived 639defd harness lacks c8e9de0 (zero-width panel); 1601 equilibria need it.
+- Worktree `GRASS.wt/eq_offset` and `/tmp/GRASS-eq-offset.*` removed. Next: Astra design round (owner-approved).
+
 ## 2026-11-28 — Equilibrium-grid offset lane dispatched (owner: "test the equilibrium-grid offset alone then astra to design")
 
 - Lane `GRASS.wt/eq_offset` (Codex sol high, scratch, base a43e150), brief
