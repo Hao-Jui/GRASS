@@ -6,6 +6,38 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-28 Query-noise design (Fable) recorded; no production change, owner review pending
+
+- Record `records/qnm/query_noise_design.md` (+ TSV, evidence md5 a7c39b1013a8e4d77efdc7ee10ba8ea7,
+  `wolfram/query_noise/scalar_pair.wl`, 7 checks PASS per the lane). Base 9f85a61. Lane worktree removed.
+- MECHANISM [D, M]: the confluent Hermite fit shares one scalar weight vector over all n_t x n_t entries, so an
+  undetermined weight is a scalar factor (t - z0)/(t - zp) of the whole matrix: each redundant pair is an n_t-fold
+  zero of the model determinant (candidate counts 41 + 67k, 20 + 52k). Members sit up to 3e-7 from the pole, so the
+  128 eps filter admits them; the polish stencil is wider than the pair, each member walks to a distant root and is
+  refused after 4-6 steps. The pass-2 fits never reach 1e-13: they run to the support cap on a rounding-level tail,
+  so the pair count follows rounding (4 / 9 / 4 clusters on disp-mpa at row scales x1 / x3 / x7). Pairs appear when
+  the fit reaches the scatter of the DERIVATIVE data, 14x above the value scatter the stop tests. Two of the lane's
+  own pre-registered predictions (full-rank noise residue, derivative plateau) were wrong.
+- NOISE LEVEL: eps = machine epsilon / smallest certificate rcond (already computed): 2.3e-9 / 2.8e-9 / 2.5e-10
+  (disp-mpa / il-mpa / il-ci) against measured S'' scatter 1.4e-9 / 2.8e-9 / 7.4e-11. Equal to the scatter on
+  il-mpa: an estimate, not a bound with margin.
+- TREATMENT: (1) pair rule in `confluent_spectrum`: at each zero of the denominator where the numerator vanishes
+  within eps, drop the n_t eigenvalues only when exactly n_t lie inside a Rouche radius built from eps (a genuine
+  root inside gives n_t + 1 and nothing is dropped); (2) fit stop at eps replacing 1e-13 (`qnm_mode_mod.f90:1571`);
+  (3) polish stop unchanged (< 2 % of queries).
+- VALIDATION [M], model queries at row scales x1 / x3 / x7, base -> pair rule -> pair rule + fit stop: disp-mpa
+  3302 / 6126 / 3339 -> 1056 / 1054 / 1064 -> 1068 / 1070 / 1065; il-mpa 1301 / 1718 / 1613 -> 573 / 574 / 573 ->
+  577 / 576 / 578; il-ci 2493 / 2530 / 2112 -> 1817 / 1802 / 1748 -> 1132 / 1133 / 1133. Pair rule alone: roots
+  BITWISE equal to base in all 9 runs. With fit stop: one to one, worst gap 0.25 of allowance, 2-7 more true
+  evaluations on disp-mpa. Walls (single runs, other lane active, x7): 104.1 -> 96.6 -> 90.9; 101.9 -> 99.7 -> 97.6;
+  55.7 -> 55.3 -> 44.4 s. Model problem: 3805 fits, 0 roots lost; a rule without the radius lost 27 roots in 10 fits.
+- PRODUCTION DESIGN (not implemented): new helper `pencil_parts`, one optional argument (noise level) on
+  `barycentric_spectrum`; no parameter or module; about +60 lines in `confluent_spectrum`. Names need approval.
+- OPEN / not checked: Rouche radius is first order (largest accepted 3.2e-3 on il-mpa); two production guards for
+  eps below the eigen-solver error specified but not prototyped; cause of a group of about 51 rejected starts on
+  il-ci unknown (fit stop removes it, pair rule does not); other 51 tests, spheres, Dirac not run; base itself moves
+  one disp-mpa root by 4.4 allowances between row scales, so root parity holds only at the same probe.
+
 ## 2026-11-28 Operator finite check and `subtract_block_product` removed; stage 4 names approved
 
 - Owner approved the stage 4 names (`pulled`, `moved_to_planes`, `vacuum_terms`, `closure_terms`, workspace
