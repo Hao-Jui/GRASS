@@ -6,6 +6,13 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — GREEN_CELL suite census started (owner "yes")
+
+- Scratch worktree `GRASS.wt/cell_census` at 94976b0 with two uncommitted edits: `tests/CI/para_panel.f90:30`
+  green_rule = GREEN_CELL, `rotation_solver_mod.f90:51` stop 1e-9. Script
+  `$scratchpad/cell_census.zsh` (suite lock, release preset, `ctest --preset release` under `/usr/bin/time -l`).
+  Classification to follow: refusal / crash (blocker), pin delta (re-pin list), timeout, wall (cost).
+
 ## 2026-11-29 — One-route (retire GREEN_NODAL) blocker status re-read from code and HANDOFF; no run
 
 - Owner asked whether GREEN_NODAL can be retired now. Of the 2026-11-27 blocker list (entry "owner ruling: the
