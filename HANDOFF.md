@@ -6,6 +6,29 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — chi .55 pole-Im departure is an angular (ray-count) limit: 16 rays cure it, 1601 radial does nothing
+
+- Record `records/qnm/trial_grid_high_spin.md` + TSV + evidence (61 files, md5 verified), lane commit a8dc259
+  cherry-picked as 9c0ac6f. Base bedea6e, MPA1_SR, GREEN_CELL, chi .55; control (8,3) at 801 x 8 reproduced every
+  printed digit. Seeded direct solves + production ellipse surveys; all roots certified.
+- [M] Departure d = |pole Im - TT| / TT, 801 x 8 -> 801 x 16 rays (same equilibrium) / 1601 x 8 (new 1601 x 41
+  equilibrium): (7,3) 21.6 % -> 0.543 % / 22.4 %; (8,3) 105 % -> 0.567 % / 105.8 %; (10,2) 227 % -> 0.578 % / 228 %.
+  16 rays: Re moves -3.5e-5 / -8.3e-5 / -1.8e-4 code (<= 8e-5 relative), TT <= 0.7 %. At 16 rays the three sets
+  agree on d within 0.035 points; the residual 0.55 % matches the 8-ray (5,2) value (0.44 %).
+- [M] 16 rays (7,3): seeded root l=4-led (l0 fraction .256) yet d 0.54 %; survey adds an l=4-led root
+  2.326192 + 2.08e-7 i (4 equatorial nodes, 0.85 % above F). Survey completeness unverified (591-1402 polish
+  refusals).
+- [D] The high-spin trial-set dependence (records `trial_set_high_spin`, `trial_ladder_high_spin`) is under-resolution
+  of the 8-ray perturbation grid, not the trial space and not the radial grid; mechanism NOT attributed. Production
+  and CI default `qnm_n_mu = 8` (`src/para_panel.f90:67`). Supersedes the "grid or formulation" split of the ladder
+  entry: grid (angular).
+- Not run: H1, chi .60, other spins, the (12,2) survey default at 16 rays, rays between 8 and 16, cost per spin point
+  (variant jobs 664 s total for 3 solves + 3 surveys at 16 rays; peak 5.85 GiB vs 3.2 GiB at 8). Reopen / decide:
+  ray count for the m = 0 QNM (production default or spin-dependent) and the paper spin table above chi ~0.5 (owner).
+  The stopped low-spin pole-vs-TT line was measured at 8 rays; ray refinement was never tried there (not reopened).
+- Cleanup: worktree `GRASS.wt/trial_grid` (49 MB) and `/tmp/GRASS-trial-grid.RNEvZg` (88 MB, incl. the 1601 x 41
+  scratch equilibrium; hash and recipe in the evidence) removed.
+
 ## 2026-11-29 — GREEN_CELL suite census started (owner "yes")
 
 - Scratch worktree `GRASS.wt/cell_census` at 94976b0 with two uncommitted edits: `tests/CI/para_panel.f90:30`
