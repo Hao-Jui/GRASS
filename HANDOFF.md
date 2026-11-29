@@ -6,6 +6,24 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — MPA1 spin table regenerated on one build with TT widths (v3); paper figure re-rendered
+
+- Record `records/qnm/qnm_f_spin_mpa1_v3.md` + TSV (54 rows: F 26, H1 28, incl. new chi 0.067 / 0.083 at 133.6 /
+  165.3 Hz), lane commit 4d48315 cherry-picked as a712e79, md5 verified. Build adf0a00 (source = dev 637e3f7).
+- [M] Against the plotted v2 table: relative root drift <= 1.3e-10 for every row at chi <= 0.55; > 1e-8 only at
+  chi >= 0.65 (flagged mixing region), max F 1.1e-4 (chi .837), H1 6.1e-4 (chi .825, ray node 2 -> 1, overlap
+  0.946 vs regenerated .819 reference). Peak 2.79 GiB, zero swapouts.
+- [M] New rows, units 1e-9 code, pole Im / TT: F .067 31.36 / 34.77, .083 78.92 / 82.00; H1 .067 -4.12 / 5.16,
+  .083 3.40 / 12.24.
+- [M] Pole vs TT along the sequence: F agrees within 1-2 % for chi 0.10-0.45 (e.g. .30 14.415e-6 / 14.518e-6),
+  then pole Im turns negative at chi 0.55 (-7.98e-6) while TT stays positive (1.58e-4); H1 likewise from chi 0.50
+  (-4.7e-8 vs TT 6.3e-6). Both forms are reported; no attribution made (investigation stopped by owner).
+- Figure: `~/ptmp/Manuscript/GRASS/matlab/Dat/quasiradial_f_spin_mpa1.tsv` replaced by v3 (provenance line
+  added); `QuasiRadialSpinMPA1.m` bottom panel adds TT (same colour, open markers, dashed) with legend "pole" /
+  "TT outgoing work"; rendered with MATLAB to `plots/quasiradial_f_spin_mpa1.pdf` (26 / 28 points). Manuscript
+  repository not committed.
+- Worktree `GRASS.wt/mpa1_low_spin` removed.
+
 ## 2026-11-29 — LANDED: TT outgoing-work damping estimate printed beside the quasi-radial pole Im (637e3f7)
 
 - Code 637e3f7 (source identical to the lane's tested adf0a00), record `records/qnm/tt_readout_landing.md`
