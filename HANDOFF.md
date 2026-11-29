@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — Trial-grid lane dispatched (resolution vs formulation of the chi .55 pole-Im departure)
+
+- Owner: "go" on the next observation in the entry below. Lane `GRASS.wt/trial_grid` (Codex sol high, base bedea6e,
+  src = 1ed6b6d), brief `~/.celephais/briefs/brief_trial_grid_sol_20261129.md`, log `~/.celephais/logs/trial_grid.log`.
+  Sets (7,3), (8,3), (10,2) at chi .55; variants 801 x 16 rays and 1601 radial x 8 rays, one change each; seeded
+  solve + band survey per set and variant. Pre-registered: departure <= 0.5 x ladder value in all three sets =>
+  resolution (rays or radial); >= 0.75 x in all under both => formulation; else mixed. Acceptance turn pending.
+
 ## 2026-11-29 — Trial ladder at chi .55: no partner root; pole Im diverges with radial enrichment, Re and TT converge
 
 - Record `records/qnm/trial_ladder_high_spin.md` + TSV + evidence (76 files, md5 verified), lane commit 5b1f1a6
