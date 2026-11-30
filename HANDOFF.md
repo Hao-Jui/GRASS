@@ -6,6 +6,27 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Spliced eos/MPA1_crust.dat (MPA1_SR core + SLy crust): chi_Kep (0.700, 0.710]; the crust alone moves chi_Kep by ~0.13
+
+- Owner: "build the spliced table and rerun the shedding chain as MPA1_crust.dat". Evidence
+  `records/core/crust_splice_mpa1_evidence.tar.zst` (+ md5): build/verify awk (disposable), outputs, chain logs.
+- Table (git-ignored like MPA1_SR, 1.09 MB, md5 272fa03c0d97cdb82fc255675daad27e). Rebuild, byte-identical
+  (checked with cmp): `cd eos && awk -f splice_build.awk MPA1_SR.dat SLy.dat > MPA1_crust.dat` (inputs md5
+  MPA1_SR 3f4045ae..., SLy e9400061...). Recipe: SLy rows below the first crossing p_SR = p_SLy, one join row at
+  e = 1.3113705e14 g/cm^3 (p 5.01906e32 dyn/cm^2, n from SLy), MPA1_SR rows above with n / 1.000727543;
+  h = (e c^2 + p)/(n m c^2) on every row, m c^2 = 1.5053508e-3 erg (SR first row); 4 columns, 10467 rows.
+- [M] Checks: 5130 crust rows = SLy (e, p, n exact), 5336 core rows = SR (e, p exact; n x factor to 1.4e-10),
+  e, p, n strictly increasing; Gibbs exact; first law n <= 2.5e-6, h <= 3.7e-4 above 4e11 (SLy crust level), core
+  1.8e-7; join steps in p, n, h scale with the row spacing; dlnp/dlne kink 1.351 -> 2.242. Loader tail at the
+  1e3 g/cm^3 end: Gamma 1.584.
+- [M] Mb = 2 chain (dev 48fdd3f, 801 x 41, LMAX 10, stop 1e-9, same driver as the MPA1.dat chain): gap Kepler -
+  spin (Hz) chi 0 1741, .4 836, .5 610, .6 378, .65 249, .675 171, .70 47.1 (spin 1069.65 Hz, r_ratio .570,
+  R_circ 17.05 km, Ham L2 2.1e-3); shoots at .705 and .7025 failed. Nonrotating R_circ 12.51 km, M 1.7642.
+- [D] chi_Kep in (0.700, 0.7095] (linear .675/.70; the gap's drop accelerates). Same core, crust added:
+  MPA1_SR (0.8385, 0.842] -> MPA1_crust (0.700, 0.710]: the crust accounts for the whole ~0.13 shift. Same crust,
+  core MPA1.dat vs SR fit: gap at .70 59.0 vs 47.1 Hz, chi_Kep within ~0.005. Radius: crust +0.49 km, core fit
+  -0.05 km.
+
 ## 2026-11-30 — Splice check (SR core + SLy crust): continuous in p, e, n, h at a pressure crossing; c_s^2 kink
 
 - Owner: "will the spliced SR core + SLy crust table be continuous?" Measured, no table built
