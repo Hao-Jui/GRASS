@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Owner-shoot wall without MallocLargeCache=0; bit reproducibility (MEASURED)
+- [M] Uninstrumented dev 5e27a43 (skip) owner shoot, one thread, `MallocLargeCache` unset: 331.39 s real, 1.71 s sys,
+  peak 4.10 GiB; with `MallocLargeCache=0` (the 364.61 s run in the skip entry): 26.71 s sys, 3.25 GiB. Output
+  byte-equal between the two: the setting costs ~9 % wall and saves ~0.85 GiB, no arithmetic effect. The skip entry's
+  662 -> 365 s pair used `MallocLargeCache=0` on both sides.
+- [M] The IL-timer instrumented build (305.16 s, same env) is byte-different from uninstrumented in m = 0 too (4.3e-11
+  Hz Im) and in m = +-2 (5.4e-9 Hz); Re equal. Its patch touches shared files (precision, qnm_mode, tensor_grid,
+  perturbation_grid). Why the instrumented run was 26 s faster is unexplained (single runs; no flag change in the patch).
+
 ## 2026-11-30 — IL (m = +-2) survey timing split on the owner shoot MEASURED (record cc2aa48)
 - [M] `records/qnm/il_timer_split.md`, dev 5e27a43 + scratch timers, owner panel 401x16, one thread (MallocLargeCache
   not set): shoot 305.16 s, peak 3.88 GiB; target IL pair 170.37 s (+2 104.57 s incl. shared setup, -2 65.76 s); residual
