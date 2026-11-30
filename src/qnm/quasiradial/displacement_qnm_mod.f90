@@ -86,7 +86,7 @@ module displacement_qnm_mod
   end type displacement_qnm_operator
 
   type displacement_projection
-    integer :: last_column
+    integer :: last_column = 0
     integer, allocatable :: first(:,:)
     real(wp), allocatable :: weights(:,:,:), weights_r(:,:,:), lapse_test(:,:,:,:)
     complex(wp), allocatable :: rhs0(:,:), rhs1(:,:), d0(:,:), c0(:,:,:,:), c1(:,:,:,:), lapse_q(:,:,:,:)
@@ -1518,13 +1518,16 @@ contains
   ! points on failure; otherwise Muller. sampled replaces both by the seeded sampled model from start(1)
   ! (sampled_qnm_roots rule 1): iterations is then the number of true evaluations and last_step the certification
   ! estimate (above tolerance only at the floor).
-  subroutine solve_displacement_qnm(setup, start, result, tolerance, cowling, incoming_phase, stagnation, sampled)
+  subroutine solve_displacement_qnm(setup, start, result, tolerance, cowling, incoming_phase, stagnation, sampled, projection)
     type(displacement_qnm_setup), intent(inout) :: setup
     complex(wp), intent(in) :: start(3)
     type(displacement_qnm_result), intent(out) :: result
     real(wp), intent(in), optional :: tolerance
     logical, intent(in), optional :: cowling, incoming_phase, stagnation, sampled
-    type(displacement_projection) :: cached
+    ! A populated projection belongs to this setup's donor and trial space.
+    type(displacement_projection), intent(inout), optional, target :: projection
+    type(displacement_projection), target :: local_projection
+    type(displacement_projection), pointer :: cached
     type(sampled_qnm_report) :: report
     complex(wp), allocatable :: roots(:)
     real(wp), allocatable :: estimates(:)
@@ -1545,9 +1548,13 @@ contains
         all(ieee_is_finite(real(seeds, wp))) .and. all(ieee_is_finite(aimag(seeds)))
       if (use_projection) use_projection = all(seeds /= (0._wp, 0._wp))
     end associate
+    cached => local_projection
     if (use_projection) then
-      call prepare_displacement_projection(setup, cached, status)
-      if (status /= NEUTRAL_OK) cached = displacement_projection(last_column=0)
+      if (present(projection)) cached => projection
+      if (.not. allocated(cached%first) .or. cached%last_column == 0) then
+        call prepare_displacement_projection(setup, cached, status)
+        if (status /= NEUTRAL_OK) cached = displacement_projection(last_column=0)
+      end if
     end if
     newton_driver = setup%coefficient_form .and. .not. drop_metric
     if (present(incoming_phase)) newton_driver = newton_driver .and. .not. incoming_phase
