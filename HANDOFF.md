@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Retired QNM block fit removed (a4a2b5e)
+
+`quadratic_block_terms` and its export removed from `qnm_tensor_grid_mod.f90` (-57 lines); `quadratic_block_value`
+stays. `test_displacement_qnm` 29 -> 28 assertions (derivative-product checks kept, referenced to assembled vacuum
+coefficient rows, max gap 1.9e-16; 40.8 -> 37.9 s); `test_qnm_block_sweep` 36 -> 22 (fit acceptance, held-out fit
+comparison and planted NaN/Inf/cubic rejections removed; band solves and partition refusals kept; 14.5 -> 5.3 s).
+Suite 74/74 serial 1081 s [M]. Coverage of the production coefficients: `test_qnm_tensor_grid.f90:137`. Lane log
+`~/.celephais/logs/fitrm_sol_20261130_turn2.last.md` (no evidence archive: no measurement beyond the suite).
+
 ## 2026-11-30 — Seeded route as production entry by sequence carry-over: design round says do not build (Opus, read-only)
 
 Owner chose "sequence carry-over" (previous model's modes seed the next model, survey for completeness). Design round
