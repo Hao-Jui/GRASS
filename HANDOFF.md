@@ -6,6 +6,29 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — eos/MPA1_qtail.dat (MPA1_SR core + budget-tuned quadratic-Gamma tail): chi_Kep (0.7025, ~0.708], R 12.494 km
+
+- Owner request "build the tuned quadratic tail and rerun the shedding chain". `eos/MPA1_qtail.dat` (git-ignored,
+  md5 ddc7971231ed85fd874a8d79c7d62443, 15931 rows): rebuild `cd eos && awk -f qtail_build.awk MPA1_SR.dat SLy.dat >
+  MPA1_qtail.dat` (builder in `records/core/qtail_kepler_mpa1_evidence.tar.zst`; rebuild md5-identical; inputs md5
+  MPA1_SR 3f4045ae10275f3d3e6e3c17954d6672, SLy e94000610ab9a3e9cc555a01f583d4ae).
+- Tail: Gamma(f) = 1.78137 - 3.50762 f + 3.52626 f^2 (f = H/H0) on the 10000 rows below the unchanged SR rows;
+  join Gamma 1.800002 and dGamma/dH 174.50 (least squares, first 8 SR secants); H0 = 0.0203146 (SLy budget at the SR
+  first-row pressure); minimum Gamma 0.909 at H 0.0101; vacuum residual 1.6e-16; e, n continuous to 2e-16. loadEos needs
+  h > 1, so all rows carry the constant baryon renormalisation s = 1.000337494 (n/s, h s; surface h = SLy's 1.000001),
+  as the MPA1_crust splice did (r = 1.000727); Mb = 2 is therefore 3.4e-4 more rest mass than in MPA1_SR units.
+- [M] Consistency (`eos_thermo.awk`): Gibbs <= 6.7e-16; first law between rows <= 3.1e-5 in the tail, second order in the
+  row spacing (halved spacing: 7.7e-6); MPA1_crust has 3.7e-4..2.8e-3. Loader tail below row 1: Gamma 1.78136.
+- [M] Chain (same driver/settings as MPA1_crust: Mb = 2, 801 x 41, LMAX 10, stop 1e-9, dev 21c78f9; 61 s, peak 0.11 GB):
+  chi 0 R_circ 12.494 km (MPA1_crust 12.508, MPA1.dat 12.463, MPA1_SR 12.018), M 1.76357. Gap Kepler - spin (Hz),
+  qtail / crust / MPA1.dat / SR: chi .5 613.7 / 610.0 / 612.9 / 750.3; .6 383.2 / 378.5 / 381.2 / 551.9; .7 67.5 / 47.1 /
+  59.0 / 361.5. qtail .7025 46.74 Hz (spin 1071.5, R_circ 17.04 km); shoots .705, .70625, .71 failed. chi_Kep in
+  (0.7025, ~0.708] (linear zero 0.7081 from .70/.7025; the gap's drop accelerates and .705 failed, so lower).
+- Verdict: a smooth (C1 Gamma), first-law-exact tail carrying the SLy crust's enthalpy budget reproduces the crusted
+  star (R within 0.11 %, chi_Kep inside the crusted 0.70-0.715 band) with no crust table; the budget is the controlling
+  quantity. Not run: QNM on MPA1_qtail (it would separate the crust pole-Im causes: same thin envelope, no kinks).
+  Which EOS the paper uses remains the owner's call.
+
 ## 2026-11-30 — Seeded displacement pole: Newton default + diagnostics deferred to the root (LANDED 52c249d), rows -20..-26 %
 
 - Owner request "Investigate Newton refinement and defer computations that do not contribute to root-finding until
