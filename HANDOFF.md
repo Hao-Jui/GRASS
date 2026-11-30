@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — IL (m = +-2) survey timing split on the owner shoot MEASURED (record cc2aa48)
+- [M] `records/qnm/il_timer_split.md`, dev 5e27a43 + scratch timers, owner panel 401x16, one thread (MallocLargeCache
+  not set): shoot 305.16 s, peak 3.88 GiB; target IL pair 170.37 s (+2 104.57 s incl. shared setup, -2 65.76 s); residual
+  0.8 %. Mode tables byte-differ from the uninstrumented reference (root counts equal).
+- [M] Largest: physical LU 32.54 s (58 factors; Schur updates 17.8), solves + RHS packing 22.44 s (174 batches, 9048
+  columns), wet jet interpolation 15.23 s, nodal/surface jet construction 14.66 s, Cowling compression 12.76 s (setup,
+  once), model fit + spectrum 12.44 s, condition estimates 11.98 s, row assembly 11.05 s, differentiated row actions
+  10.53 s, weak projection 9.80 s, material residues 6.00 s. Per physical sample (58: 18 training, 40 certification)
+  the pipeline costs ~2.2 s, three jet orders each.
+- [M] Same-key repeats: no physical factor, solve, source, interpolation or projection repeats. Repeats exist only in
+  cheap or untimed kernels: phi 2.0M and chi 0.9M carrier calls, 149,633 angular map calls, 50,946 closure site checks,
+  9,512 cut pole vectors, 283 Cowling jet orders, 170 admission passes.
+- Next decision (owner): design round on the IL per-sample pipeline (derivative orders U', U'' account for solves,
+  jets, interpolation and differentiated row actions on every sample) and Cowling compression.
+- Evidence `records/qnm/il_timer_split_evidence.tar.zst` (+ .md5); trace (9.6 MB raw) local
+  `~/.celephais/logs/iltimers_sol_20261130_survey_trace.tar.zst` md5 7a4e4c243e7a98e78a4e8fe289bea9e6.
+
 ## 2026-11-30 — Starting-model mode surveys skipped in shoots LANDED 5e27a43 (owner: "skip the starting-model survey in shoots")
 - `single_model` (`src/core/starting_model_mod.f90:62-90`): with `run_task == shoot` both panel switches
   (`quasi_radial_modes`, `non_radial_modes`) are off for the starting model and restored before the shoot loop; the
