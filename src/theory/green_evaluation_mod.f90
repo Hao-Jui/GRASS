@@ -271,7 +271,7 @@ contains
 
     ! point_source(n,route): the reduced source S of the rule on cell, coordinate t, at radius r: the projected
     ! non-matter cubics (T/r**2 on rays whose fluid run holds the cell, T/r**2 from the cubic of T beyond it) and
-    ! the matter A (e+p) + B p with the EOS at H_min + the cell cubic of the first integral where it is positive.
+    ! the matter A (e+p) + B p with the EOS at H_min + the cell cubic of the first integral before the first root.
     subroutine rule_source_at(cell, t)
       integer, intent(in) :: cell
       real(wp), intent(in) :: t
@@ -294,6 +294,7 @@ contains
           end do
         end do
         if (cell > state_last(ray)) cycle
+        if (s >= state_roots(ray)%root_s(1)) cycle
         h_raw = dot_product(monomials, state_roots(ray)%cell_coeff(:,cell))
         if (.not. (h_raw > 0._wp)) cycle
         call pe_at_h(enthalpy_min+h_raw, p_point, e_point)

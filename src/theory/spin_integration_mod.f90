@@ -230,7 +230,7 @@ contains
     integer, parameter :: np = EOS_PRODUCT_NODES, routes = CELL_ROUTES
     real(wp), allocatable :: reduced(:,:,:), bounded(:,:,:), prefactor(:,:,:)
     real(wp), allocatable :: acc_in(:,:,:), acc_out(:,:,:), m_in(:,:,:), m_out(:,:,:)
-    real(wp), allocatable :: raw_all(:,:), projected(:)
+    real(wp), allocatable :: projected(:)
     real(wp), allocatable :: prefix_all(:,:,:), suffix_all(:,:,:), weight_all(:,:,:)
     type(ray_roots), allocatable :: roots(:)
     real(wp) :: raw_h(SDIV), column(SDIV), smooth(4,2*routes), weight
@@ -260,14 +260,13 @@ contains
     call cell_sources(reduced, bounded, prefactor)
 
     ! The unclamped first integral on every ray; the fluid runs from the centre to its first outward root.
-    allocate(raw_all(SDIV,MDIV), projected(SDIV))
+    allocate(projected(SDIV))
     allocate(out_cell(3*SDIV), out_width(3*SDIV), out_x(np,2,3*SDIV), out_w(np,2,2,3*SDIV))
     allocate(roots(MDIV), prefix_all(SDIV,0:LMAX,routes), suffix_all(SDIV,0:LMAX,routes), weight_all(MDIV,0:LMAX,routes))
     prefix_all = 0._wp; suffix_all = 0._wp; weight_all = 0._wp
     do ray = 1, MDIV
-      call ray_first_integral(ray, .not. frozen_enthalpy, 1._wp, raw_h, last, frozen_enthalpy)
-      raw_all(:,ray) = raw_h
-      last_ray(ray) = last
+      call ray_first_integral(ray, .not. frozen_enthalpy, 1._wp, raw_h, last, frozen_enthalpy, roots(ray))
+      last_ray(ray) = roots(ray)%last
     end do
 
     ! Cells inside the fluid on every ray (1..band_lo) and outside it on every ray (band_hi+1..): the non-matter
@@ -312,7 +311,6 @@ contains
     end do
 
     do ray = 1, MDIV
-      raw_h = raw_all(:,ray)
       last = last_ray(ray)
 
       m_in = 0._wp
@@ -342,8 +340,9 @@ contains
         end do
       end do
 
-      ! Matter of every wet piece of the ray into the cell moments.
-      call ray_matter_pieces(raw_h, last, cell_matter_rule, ray, n_out, out_cell, out_width, out_x, out_w, roots(ray))
+      n_out = 0
+      call ray_interval_pieces(roots(ray), cell_matter_rule, ray, 1, last, s_gp(1), s_gp(last+1), &
+        n_out, out_cell, out_width, out_x, out_w)
       cell = 0
       do k = 1, n_out
         if (out_cell(k) /= cell) then

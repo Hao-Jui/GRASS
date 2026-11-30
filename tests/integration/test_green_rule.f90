@@ -9,7 +9,9 @@ program test_green_rule
     s_gp, mu, rho, gama, alpha, ww, sacra_sdiv, sacra_mdiv, LMAX
   use eos_mod, only: loadEos, p_at_e, h_at_p
   use toolkit_mod, only: spherical_k_transfer, spherical_i_transfer
-  use cell_green_mod, only: cell_kernel_moments, cell_inner, cell_outer, moment_gx, moment_gw
+  use cell_green_mod, only: cell_kernel_moments, cell_inner, cell_outer, moment_gx, moment_gw, cell_matter_rule, &
+    ray_roots, ray_matter_pieces, ray_interval_pieces
+  use eos_product_quadrature_mod, only: EOS_PRODUCT_NODES
   use grid_mod, only: make_grid, GridTrig, grid_nodes
   use sphere_mod, only: sphere
   use rotation_solver_mod, only: rotation_solver
@@ -30,6 +32,27 @@ program test_green_rule
   call evaluator_checks()
   call scalar_kernel_checks()
   call export_check()
+  block
+    integer, parameter :: cell = 5, np = EOS_PRODUCT_NODES
+    real(wp) :: z(SDIV), raw_h(SDIV), width, surface, out_width(3*SDIV), out_x(np,2,3*SDIV), out_w(np,2,2,3*SDIV)
+    integer :: last, n_out, out_cell(3*SDIV)
+    type(ray_roots) :: roots
+
+    width = s_gp(cell+1)-s_gp(cell)
+    z = (s_gp-s_gp(cell))/width
+    raw_h = 1.e-5_wp*(0.25_wp-z)*(0.75_wp-z)*(2.5_wp-z)
+    surface = s_gp(cell)+0.25_wp*width
+    last = cell+2
+    call ray_matter_pieces(raw_h, last, cell_matter_rule, 1, n_out, out_cell, out_width, out_x, out_w, roots)
+    call assert_near('first outward root in the cell', surface, roots%root_s(1), 32._wp*spacing(surface))
+    call assert_true('centre-connected integral ends in the first root cell', maxval(out_cell(:n_out)) == cell)
+    call assert_true('no weighted nodes beyond the first root', &
+      all(out_x(:,:,:n_out) <= surface .or. all(out_w(:,:,:,:n_out) == 0._wp, dim=2)))
+    n_out = 0
+    call ray_interval_pieces(roots, cell_matter_rule, 1, cell, cell, s_gp(cell)+0.875_wp*width, s_gp(cell+1), &
+      n_out, out_cell, out_width, out_x, out_w)
+    call assert_true('positive lobe in the same cell has zero matter integral', n_out == 0)
+  end block
   call test_summary('green_rule')
 
 contains

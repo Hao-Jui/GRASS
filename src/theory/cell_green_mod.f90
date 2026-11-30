@@ -48,9 +48,8 @@ module cell_green_mod
   type(eos_product_rule), save :: cell_mass_rule
   ! Calls of cell_green_targets in this process, for the location of a refused iterate.
   integer, save :: cell_green_calls = 0
-  ! The cell cubics of the unclamped first integral on one ray (cells 1..last), their monotone pieces (ends piece_z in
-  ! the cell coordinate, first-integral values piece_h, own root piece_root, 0 without one) and the roots in s,
-  ! ascending, with |d/ds| of the first integral there.
+  ! The cell cubics on one ray through the first outward root, whose cell is last. piece_root marks the monotone
+  ! piece that contains it, and root_slope stores |d/ds| there for the EOS tail.
   type ray_roots
     integer :: last = 0, n_roots = 0
     real(wp), allocatable :: cell_coeff(:,:), piece_z(:,:), piece_h(:,:), root_s(:), root_slope(:)
@@ -407,13 +406,14 @@ contains
   ! it is the profile on the nodes above the floor, and the clamped nodes take the first integral of the fields
   ! anchored on the last node of the wet run from the centre, with the law's Omega_c the ray's centre value. At an
   ! update of update_eos_and_velocity both agree with the checked profile to rounding.
-  subroutine ray_first_integral(ray, checked, law_scale, raw_h, last, frozen_enthalpy)
+  subroutine ray_first_integral(ray, checked, law_scale, raw_h, last, frozen_enthalpy, roots)
     integer, intent(in) :: ray
     logical, intent(in) :: checked
     real(wp), intent(in) :: law_scale
     real(wp), intent(out) :: raw_h(:)
     integer, intent(out) :: last
     logical, intent(in), optional :: frozen_enthalpy
+    type(ray_roots), intent(out), optional :: roots
     real(wp) :: F(SDIV), omega_c
     integer :: k, anchor
     logical :: frozen
@@ -458,6 +458,7 @@ contains
       write(*,*) 'cell Green rule: no surface on ray', ray, last
       error stop 'cell Green rule: no surface on ray'
     end if
+    if (present(roots)) call ray_root_pass(raw_h, last, ray, roots)
   end subroutine ray_first_integral
 
   ! Matter ray integrals of mass_radius on the cell rule: results(j,col) = int r**weight_power(col) dr/ds
@@ -513,11 +514,7 @@ contains
     end do
   end subroutine cell_ray_integrals
 
-  ! The matter of one ray on the cell rule. Every cell 1..last of the unclamped first integral raw_h (its cell cubic)
-  ! splits into monotone pieces at the sign changes of the cubic's derivative; each piece holds at most one root
-  ! (ray_root_pass, kept in roots). On the wet part of every piece the shared EOS cell products run
-  ! (ray_interval_pieces on the cells 1..last). Per wet piece k: its cell, width, nodes x(:,part,k) and endpoint-summed
-  ! weights w(:,kind,part,k) in units of the piece. ray is for messages only.
+  ! On each piece through the first outward root, return its cell, width, nodes and endpoint-summed EOS weights.
   subroutine ray_matter_pieces(raw_h, last, rule, ray, n_out, out_cell, out_width, out_x, out_w, roots)
     real(wp), intent(in) :: raw_h(:)
     integer, intent(in) :: last, ray
@@ -531,7 +528,7 @@ contains
     call ray_interval_pieces(roots, rule, ray, 1, last, s_gp(1), s_gp(last+1), n_out, out_cell, out_width, out_x, out_w)
   end subroutine ray_matter_pieces
 
-  ! The cell cubics of raw_h on the cells 1..last of a ray, their monotone pieces and the roots. ray is for messages.
+  ! The nodal bound last can skip a vacuum gap lying wholly inside a cell.
   subroutine ray_root_pass(raw_h, last, ray, roots)
     real(wp), intent(in) :: raw_h(:)
     integer, intent(in) :: last, ray
@@ -542,12 +539,11 @@ contains
 
     allocate(roots%cell_coeff(4,SDIV-1), roots%piece_z(0:3,SDIV-1), roots%piece_h(0:3,SDIV-1), &
       roots%root_s(3*SDIV), roots%root_slope(3*SDIV), roots%n_pieces(SDIV-1), roots%piece_root(3,SDIV-1))
-    roots%last = last
     associate(cell_coeff => roots%cell_coeff, piece_z => roots%piece_z, piece_h => roots%piece_h, &
               root_s => roots%root_s, root_slope => roots%root_slope, n_pieces => roots%n_pieces, &
               piece_root => roots%piece_root)
     n_roots = 0
-    do cell = 1, last
+    outward: do cell = 1, last
       i = cell_first(cell)
       width = s_gp(cell+1)-s_gp(cell)
       coeff = matmul(cell_cardinal(:,:,cell), raw_h(i:i+3))
@@ -566,11 +562,9 @@ contains
       do piece = 1, n_pieces(cell)
         za = piece_z(piece-1,cell); zb = piece_z(piece,cell)
         left_h = piece_h(piece-1,cell); right_h = piece_h(piece,cell)
-        if ((left_h > 0._wp) .eqv. (right_h > 0._wp)) cycle
+        if (.not. (left_h > 0._wp) .or. right_h > 0._wp) cycle
         if (right_h == 0._wp) then
           t = zb
-        else if (left_h == 0._wp) then
-          t = za
         else
           call brent_core(sqrt(2._wp), sqrt(2._wp), sqrt(2._wp), 0._wp, scaled, root_residual, &
             relative_tol=8._wp*epsilon(1._wp), found=found)
@@ -584,9 +578,15 @@ contains
         root_s(n_roots) = s_gp(cell)+width*t
         root_slope(n_roots) = abs(coeff(2)+t*(2._wp*coeff(3)+3._wp*t*coeff(4)))/width
         piece_root(piece,cell) = n_roots
+        roots%last = cell
+        exit outward
       end do
-    end do
+    end do outward
     end associate
+    if (n_roots == 0) then
+      write(*,*) 'cell Green rule: no outward cubic root on ray', ray, last
+      error stop 'cell Green rule: no outward cubic root on ray'
+    end if
     roots%n_roots = n_roots
 
   contains
@@ -630,7 +630,7 @@ contains
     associate(piece_z => roots%piece_z, piece_h => roots%piece_h, root_s => roots%root_s, &
               root_slope => roots%root_slope, n_pieces => roots%n_pieces, piece_root => roots%piece_root, &
               n_roots => roots%n_roots)
-    do cell = first_cell, last_cell
+    do cell = first_cell, min(last_cell, roots%last)
       width = s_gp(cell+1)-s_gp(cell)
       coeff = roots%cell_coeff(:,cell)
       do piece = 1, n_pieces(cell)
@@ -639,6 +639,7 @@ contains
         if (piece == 1) piece_a = s_gp(cell)
         piece_b = s_gp(cell)+width*zb
         if (piece == n_pieces(cell)) piece_b = s_gp(cell+1)
+        if (piece_a >= root_s(1)) exit
         reflect = piece_h(piece-1,cell) < piece_h(piece,cell)
         if (reflect) then
           left_h = piece_h(piece,cell); right_h = piece_h(piece-1,cell)
