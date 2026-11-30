@@ -6,6 +6,25 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Cell Green matter cutoff at the first outward root LANDED (4dfeb52)
+
+- Fix: `ray_root_pass` stops at the first outward cubic root and sets the effective last cell
+  (`cell_green_mod.f90:546-584`); `ray_interval_pieces` (:633-642), the Green support bands and saved state
+  (`spin_integration_mod.f90:268-269`) and the point EOS source (`green_evaluation_mod.f90:297`) end there. The nodal
+  scan stays a search bound. No new routines or public names. New `error stop` when the nodal scan finds a surface
+  but no cubic root exists on the ray (not tripped by any suite row).
+- Checks [M]: `test_green_rule` extended with a synthetic sub-cell gap, 3 failures on 4c1bce7 -> 21/21; MPA1_SR
+  rotating row stdout bitwise equal; `test_gr_uryu` equal except the CPU timing line; release suite 74/74 (serial
+  1068 s, peak 2.01 GiB).
+- MPA1_qtail probe from chi .7045 [M]: 14 converged rows to r_ratio .5510, chi 0.7049148299, Kepler gap 1.89 Hz
+  (rows .5525/.5520/.5515/.5510: gap 5.63/4.38/3.14/1.89 Hz, linear extrapolation to zero near r_ratio .5502).
+  chi_Kep(MPA1_qtail) > 0.7049148 converged. Class B ("something diverged") no longer occurs on this probe.
+- STILL OPEN: the probe at .5505 and the Kepler shoot (`crust_chain MPA1_qtail -1 0.565 1`) exit at
+  `analysis_mod.f90:259`, the surface bracket for the mass_s integrand that is identically zero in GR (caller :129).
+  Not addressed (owner decision). The shoot's earlier residual jump 5e-4 -> 0.23 is unverified behind it.
+- Evidence: `records/core/green_cutoff_lane_evidence.tar.zst` (+ .md5; 146 files, 0.6 MB). Supersedes the "NOT landed"
+  line of the b47c6e0 entry below.
+
 ## 2026-11-30 — QNM performance stage 3 (Astra, design only, nothing run)
 
 Record `records/qnm/qnm_perf_stage3_astra.md` (156 lines; read-only on 4c1bce7; every gain is [A], no Wolfram or
