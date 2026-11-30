@@ -6,6 +6,17 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Owner rulings: refinement engine approved; seeded route stays a tool
+
+Owner "go with recommendations" (dispatcher's reading: all pending recommendations of this date).
+- Refinement engine: D1 (optional arguments on `newton_qnm_root`), D2 (survey `certify` through the engine, one
+  slope per evaluation, rejected on any candidate or window change in the axis .80 census) and D5 (retire the
+  `sampled=.true.` seeded route) APPROVED. Halley, directional slope, chord and bordered scalar not funded.
+  Implementation brief `~/.celephais/briefs/brief_refine_engine_opus_20261130.md`; starts after the charge-assembly
+  lane lands (both edit `displacement_qnm_mod.f90:1521-1613`).
+- Seeded production entry by sequence carry-over: NOT built. `solve_displacement_qnm` stays a test reference and
+  driver tool. Reopening conditions in the entry "Seeded route as production entry" below.
+
 ## 2026-11-30 — One refinement engine for survey certification and seeded refinement: feasible in part (Opus, read-only)
 
 Feasibility round (brief `~/.celephais/briefs/brief_refine_unify_opus_20261130.md`, at f9b411f, nothing run). No
