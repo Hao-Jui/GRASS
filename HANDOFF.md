@@ -6,6 +6,35 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — MPA1 high chi_Kep EXPLAINED by the EOS: MPA1_SR has no crust; with the SLy crust GRASS gives chi_Kep 0.70-0.715
+
+- Owner (pasted, citing Qi et al. 2016, arXiv:1408.1654, Table 2: removing the crust raises chi_Kep from ~0.7 to
+  0.84-0.91): check the MPA1 low-density extension, crust and thermodynamic consistency before blaming the solver.
+  Evidence `records/core/crust_kepler_mpa1_evidence.tar.zst` (+ md5): tables md5, awk checks (disposable), driver,
+  chain logs. Supersedes the 2026-11-29 "chi_Kep ~0.84 SUSPECT" entries.
+- [M] `eos/MPA1_SR.dat` starts at e = 8.185e13 g/cm^3 (about 0.3 saturation): NO crust. Below it loadEos attaches
+  the tail p = K n^G, e = a n + p/(G-1), G = table slope at row 1 = 1.800 (`eos_mod.f90:150-171`).
+  `eos/MPA1.dat` runs to 1e3 g/cm^3 and equals `eos/SLy.dat` byte for byte below e = 1.4977e14 (row 5156):
+  MPA1 core + SLy crust.
+- [M] p_SR/p_crust at fixed e: 1e6 1e-4, 1e10 2.5e-3, 4e11 0.017, 1e12 0.051, 1e13 0.29, 1e14 0.82; core 2e14
+  1.17, 5e14 1.0003, 1e15 0.998, 3e15 0.91. The tail envelope carries far less pressure than the crust.
+- [M] Thermodynamic consistency (Gibbs h = (e+p)/(n m), first law in n and in h between rows, c_s^2 column):
+  MPA1_SR <= 4e-16 / 7e-8 / 2e-7 / 1e-7; MPA1.dat 2e-11 / 6e-5 / 2.4e-3 (lowest densities, print precision),
+  3.8e-4 above 4e11. The tail is consistent by construction. Not the cause.
+- [M] Mb = 2 chains, dev 8f85222, 801 x 41 Legendre, LMAX 10, stop 1e-9, FIX1 Mb_goal FIX2 chi_goal, warm starts:
+  MPA1.dat gap Kepler - spin (Hz): chi 0 1750, .4 839, .5 613, .6 381, .65 252, .70 59.0 (spin 1072.4 Hz,
+  R_circ 16.91 km); shoots at .725 and .7125 failed. MPA1_SR control reproduces v4 (.750 265.37, .837 38.59)
+  and adds .8385 26.58 Hz. Nonrotating R_circ 12.46 km (crust) vs 12.02 km (SR).
+- [D] chi_Kep: MPA1.dat in (0.700, 0.715] (linear zero 0.7153 from .65/.70; the gap's drop accelerates, so the
+  true zero is lower); MPA1_SR in (0.8385, 0.842] (linear 0.8418). The crust lowers chi_Kep by ~0.13, inside the
+  literature 0.7 band and matching Qi et al. The SR core is STIFFER than MPA1.dat near 2e14 (+17 % p), which alone
+  would enlarge the SR star; SR is 0.45 km smaller, so the missing crust dominates [D, sign argument; a spliced
+  SR-core + SLy-crust table would quantify the split, not run].
+- Verdict: no solver defect is needed to explain chi_Kep ~0.84; it is the no-crust MPA1_SR star. The v4 table and
+  the paper figure (up to chi .837, shedding line 1129 Hz) describe that crustless star. Which EOS the paper's
+  sequence represents is an owner decision. Independent RNS comparison: no longer explains anything; reopen only
+  to validate GRASS globals near shedding.
+
 ## 2026-11-29 — MPA1 high-spin resolution check: angular truncation is NOT the cause of chi_Kep ~0.845; Hamiltonian growth is LMAX truncation
 
 - Owner: "run the resolution check at chi .75 and .837". Scratch driver (OneModel, MODE_REGRID) on dev c8a1b60:
