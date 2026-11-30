@@ -60,12 +60,19 @@ contains
     call single_model()
   contains
     subroutine single_model()
-      use para_mod, only: run_task, OneModel
+      use para_mod, only: run_task, OneModel, shoot, quasi_radial_modes, non_radial_modes
       use constrain_mod, only: hamiltonian
       use spin_integration_mod, only: virial_grv2
       real(wp) :: ee, rho0, hamL2, t0, t1
+      logical :: mode_surveys(2)
       !r_ratio = 0.8_wp
 
+      ! A shoot reads only the starting equilibrium; its mode tables would be printed and never used.
+      mode_surveys = [quasi_radial_modes, non_radial_modes]
+      if (run_task == shoot) then
+        quasi_radial_modes = .false.; non_radial_modes = .false.
+        write(*,"(A)") " Mode surveys skipped for the starting model of a shoot."
+      end if
       output = .true.; call cpu_time(t0)
           call rotation_solver
           call solution_properties
@@ -73,6 +80,7 @@ contains
           ee   = e_at_h(h_center)
           call print_converged_block(rho0, ee)
       output = .false.; call cpu_time(t1)
+      quasi_radial_modes = mode_surveys(1); non_radial_modes = mode_surveys(2)
 
       write(*,*) " "; write(*,"(A, f10.4)") "Elapsed time [s]: ", t1-t0
       call hamiltonian(hamL2)
