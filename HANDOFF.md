@@ -6,6 +6,30 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Crusted MPA1 F/H1 spin sequence (v4 recipe on MPA1_crust.dat): TT robust, pole Im UNUSABLE on the crust
+
+- Owner: "rerun the v4 spin sequence with MPA1_crust.dat". Codex sol lane (brief
+  `~/.celephais/briefs/brief_spin_crust_sol_20261130.md`), record `records/qnm/qnm_f_spin_mpa1_crust.md` + `.tsv`,
+  `_flags.tsv`, evidence (dev bc9aebc, md5 b92e5972...). v4 recipe (801 x 16 rays, F (8,3), H1 (10,0)/(10,3), Muller
+  1e-10), Dirac sphere seeds, then previous crust row Re + i TT. Equilibrium stop 1e-9 (v4 1e-12). 29.9 min jobs,
+  peak 6.85 GiB. Scratch with donors kept: `/tmp/GRASS-mpa1-crust.3NK9kV` (497 MB).
+- [M] 21 equilibria to chi .700; chi .706 shoot diverged (beyond shedding). F 17/18 poles, H1 21/22.
+- [M] F pole Im vs TT (code), v4 no crust -> crust: chi 0 -2.2e-9 -> +7.7e-3 (TT ~1e-24); .100 1.71e-7/1.73e-7 ->
+  1.44e-5/3.11e-7; .300 1.44e-5/1.45e-5 -> 2.96e-3/1.76e-5; .500 1.11e-4/1.11e-4 -> 3.70e-3/1.15e-4; .700
+  3.49e-4/3.42e-4 -> 3.53e-4/3.36e-4. F median |Im-TT|/TT 2.0 % -> 16682 %; H1 17.9 % -> 3070 % (sphere H1 Im -1.0e-3).
+- [M] TT moves little with the crust (chi .5: 1.111e-4 -> 1.154e-4). F chi .550 flagged (one equatorial node, leading
+  l = 2); H1 branch_overlap fails at all 8 rows chi .500-.700.
+- [M] chi = 0 vs OscillationTub on the same table (mass reproduced to 3.6e-8): F 3152.243 vs 3167.980 Hz (-0.497 %),
+  H1 7261.318 vs 7276.040 Hz (-0.202 %). (Scratch OscillationTub copy needed an endpoint-step guard change for H1.)
+- [D] On the crusted table the displacement pole carries a spurious Im of 1e-3..1e-2 code (sphere included), 10^1-10^2
+  above the physical Im below chi .7; the crust rows' pole Im is not a result. Candidate causes, not discriminated:
+  (1) radial under-resolution of the crust at 801 nodes (~16 nodes across ~1 km, c_s^2 over decades); (2) EOS kinks
+  (drip, splice 1.31e14, SLy crust-core) entering the operator coefficients; (3) a neighbouring spurious root (Re is
+  within 0.5 % of OscillationTub, so (3) is least likely). Unknown: OscillationTub F/H1 for MPA1_SR, i.e. whether the
+  -0.5 % sphere Re error is crust-specific or also in v4. Discriminators, not run: sphere F pole Im and Re at radial
+  refinement 2 and 4 on MPA1_crust (resolution vs kink); OscillationTub on MPA1_SR (v4 Re accuracy). Reopen on owner
+  request; owner rule: the solver must handle resolved tails (no EOS-table fix).
+
 ## 2026-11-30 — Spliced eos/MPA1_crust.dat (MPA1_SR core + SLy crust): chi_Kep (0.700, 0.710]; the crust alone moves chi_Kep by ~0.13
 
 - Owner: "build the spliced table and rerun the shedding chain as MPA1_crust.dat". Evidence
