@@ -1033,10 +1033,11 @@ contains
   ! d mu/d omega from both eigenvectors and the full dS/dlambda (smallest_qnm_eigenvalue).
   ! Lambda derivatives are available in Cowling and on the outgoing coefficient form. pencil_only skips QZ; with the
   ! metric it returns in metric the response U metric_coefficients to the given trial coefficients.
+  ! pencil_dlambda_action replaces the full pencil outputs and returns dS/dlambda applied to metric_coefficients.
   subroutine evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, coefficients, metric, &
       isolation, rcond, band_residual, reduced_residual, baryon_ratio, euler_interior, euler_band, radial_nodes, &
       local_rows, ray_nodes, diagnostic_status, pencil, skip_rcond, shared_operator, factorizations, skip_residual, &
-      projection, pencil_dlambda, pencil_dlambda2, pencil_only, metric_coefficients, value_domega)
+      projection, pencil_dlambda, pencil_dlambda2, pencil_only, metric_coefficients, value_domega, pencil_dlambda_action)
     type(displacement_qnm_setup), intent(inout), target :: setup
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
@@ -1045,7 +1046,7 @@ contains
     complex(wp), intent(out), optional :: value_domega
     complex(wp), intent(in), optional :: metric_coefficients(:)
     complex(wp), allocatable, intent(out), optional :: coefficients(:), metric(:), pencil(:,:)
-    complex(wp), allocatable, intent(out), optional :: pencil_dlambda(:,:), pencil_dlambda2(:,:)
+    complex(wp), allocatable, intent(out), optional :: pencil_dlambda(:,:), pencil_dlambda2(:,:), pencil_dlambda_action(:)
     real(wp), intent(out), optional :: isolation, rcond, band_residual, reduced_residual, baryon_ratio
     real(wp), intent(out), optional :: euler_interior, euler_band, local_rows(2)
     integer, intent(out), optional :: radial_nodes, ray_nodes, diagnostic_status
@@ -1073,8 +1074,8 @@ contains
     real(wp) :: nan, residual, local_rcond, local_isolation, rr
     real(wp) :: reduced_numerator, pencil_norm, coefficient_norm
     real(wp) :: b_test(setup%nt), dj_test(setup%nt)
-    integer :: n_s, n_mu, n_q, nt, n, i, j, k, jj, index, band, n_factorizations, last_column
-    logical :: drop_metric, coefficient_path, with_derivative, with_second, only_pencil, cached_cowling
+    integer :: n_s, n_mu, n_q, nt, n, i, j, k, jj, index, band, n_factorizations, last_column, columns
+    logical :: drop_metric, coefficient_path, with_derivative, with_second, only_pencil, cached_cowling, directional
     logical :: mixed_nodes(setup%grid%n_s,setup%grid%n_mu)
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
@@ -1102,7 +1103,15 @@ contains
     if (present(cowling)) drop_metric = cowling
     only_pencil = .false.
     if (present(pencil_only)) only_pencil = pencil_only
-    if (only_pencil .and. .not. present(pencil)) then
+    directional = present(pencil_dlambda_action)
+    if (directional) then
+      status = NEUTRAL_BAD_INPUT
+      if (.not. only_pencil .or. drop_metric .or. .not. present(metric_coefficients)) return
+      if (present(pencil) .or. present(pencil_dlambda) .or. present(pencil_dlambda2) .or. present(value_domega)) return
+      if (size(metric_coefficients) /= setup%nt) return
+      if (.not. all(ieee_is_finite(real(metric_coefficients,wp))) .or. &
+        .not. all(ieee_is_finite(aimag(metric_coefficients)))) return
+    else if (only_pencil .and. .not. present(pencil)) then
       status = NEUTRAL_BAD_INPUT
       return
     end if
@@ -1111,7 +1120,7 @@ contains
       if (incoming_phase) phase_lambda = -lambda
     end if
     with_second = present(pencil_dlambda2)
-    with_derivative = present(pencil_dlambda) .or. present(value_domega) .or. with_second
+    with_derivative = present(pencil_dlambda) .or. present(value_domega) .or. with_second .or. directional
     coefficient_path = setup%coefficient_form .and. phase_lambda == lambda
     nullify(projection_cache)
     if (present(projection)) then
@@ -1129,7 +1138,8 @@ contains
     cached_cowling = associated(projection_cache) .and. drop_metric .and. only_pencil
     n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt; n_q = size(setup%x,1)-1
     n = qnm_unknown_index(n_mu, setup%powers, 10, n_s, n_mu)
-    if (.not. cached_cowling) then
+    columns = merge(1, nt, directional)
+    if (.not. cached_cowling .and. .not. directional) then
       allocate(solutions(n,nt))
       solutions = 0._wp
     end if
@@ -1151,6 +1161,11 @@ contains
       end if
       allocate(rhs(n,nt))
       call apply_displacement_grid_phase(setup, projection_cache, lambda, rhs, phase_lambda=phase_lambda)
+      if (directional) then
+        status = NEUTRAL_LINEAR_FAILURE
+        if (.not. all(ieee_is_finite(real(rhs,wp))) .or. .not. all(ieee_is_finite(aimag(rhs)))) return
+        rhs = reshape(matmul(rhs, metric_coefficients), [n,1])
+      end if
       if (present(shared_operator)) then
         block_first => shared_operator%block_first
       else
@@ -1183,14 +1198,20 @@ contains
       if (with_derivative) then
         ! Differentiate A U = B in unscaled coordinates, then apply the same row-scaled LU to each RHS.
         closure_width = merge(2,0,setup%support)
-        allocate(u_jets(2,n_s,n_mu,10,nt))
-        do jj = 1, nt
+        allocate(u_jets(2,n_s,n_mu,10,columns))
+        do jj = 1, columns
           call helicity_field_jets(setup%grid, setup%powers, solutions(:,jj), field, &
             radial_reach=setup%grid%radial_reach, jet_count=2)
           u_jets(:,:,:,:,jj) = field
         end do
         allocate(solutions_dlambda(n,nt))
         call apply_displacement_grid_phase(setup, projection_cache, lambda, solutions_dlambda, derivative_order=1)
+        if (directional) then
+          status = NEUTRAL_LINEAR_FAILURE
+          if (.not. all(ieee_is_finite(real(solutions_dlambda,wp))) .or. &
+            .not. all(ieee_is_finite(aimag(solutions_dlambda)))) return
+          solutions_dlambda = reshape(matmul(solutions_dlambda, metric_coefficients), [n,1])
+        end if
         call subtract_metric_derivative(setup%grid, setup%powers, vacuum_terms, setup%mass, lambda, u_jets, 1, 1._wp, &
           solutions_dlambda, surface_terms, closure_width)
         call solve_block_system(block_first, solutions_dlambda, residual, status, n_factorizations, &
@@ -1218,7 +1239,7 @@ contains
         end if
         deallocate(u_jets)
       end if
-      if (present(euler_interior) .or. present(euler_band) .or. present(local_rows)) then
+      if (.not. directional .and. (present(euler_interior) .or. present(euler_band) .or. present(local_rows))) then
         allocate(u_values(n_s,n_mu,10,nt))
         u_values = 0._wp
         do k = 1, 10
@@ -1239,18 +1260,28 @@ contains
     allocate(S(nt,nt))
     if (.not. drop_metric .or. cached_cowling) S = projection_cache%d0+lambda**2*setup%gram
     if (.not. drop_metric) then
+      if (directional) S = reshape(matmul(S, metric_coefficients), [nt,1])
       last_column = projection_cache%last_column
       allocate(projection_matrix(nt,last_column))
       call displacement_projection_matrix(setup, projection_cache, lambda, projection_matrix, phase_lambda=phase_lambda)
-      call zgemm('N', 'N', nt, nt, projection_cache%last_column, (1._wp, 0._wp), projection_matrix, nt, &
-        solutions, n, (1._wp, 0._wp), S, nt)
+      if (directional) then
+        status = NEUTRAL_BAD_INPUT
+        if (.not. all(ieee_is_finite(real(projection_matrix,wp))) .or. &
+          .not. all(ieee_is_finite(aimag(projection_matrix)))) return
+      end if
+      call zgemm('N', 'N', nt, columns, last_column, one, projection_matrix, nt, solutions, n, one, S, nt)
       if (with_derivative) then
         call displacement_projection_derivatives(setup, projection_cache, lambda, projection_dlambda, &
           projection_dlambda2, with_second)
-        if (present(pencil_dlambda) .or. present(value_domega)) then
+        if (present(pencil_dlambda) .or. present(value_domega) .or. directional) then
           dS = (2._wp*lambda)*setup%gram
-          call zgemm('N', 'N', nt, nt, last_column, one, projection_dlambda, nt, solutions, n, one, dS, nt)
-          call zgemm('N', 'N', nt, nt, last_column, one, projection_matrix, nt, solutions_dlambda, n, one, dS, nt)
+          if (directional) then
+            if (.not. all(ieee_is_finite(real(projection_dlambda,wp))) .or. &
+              .not. all(ieee_is_finite(aimag(projection_dlambda)))) return
+            dS = reshape(matmul(dS, metric_coefficients), [nt,1])
+          end if
+          call zgemm('N', 'N', nt, columns, last_column, one, projection_dlambda, nt, solutions, n, one, dS, nt)
+          call zgemm('N', 'N', nt, columns, last_column, one, projection_matrix, nt, solutions_dlambda, n, one, dS, nt)
         end if
         if (with_second) then
           d2S = two*setup%gram
@@ -1282,6 +1313,12 @@ contains
     end if
     if (only_pencil) then
       if (.not. all(ieee_is_finite(real(S,wp))) .or. .not. all(ieee_is_finite(aimag(S)))) return
+      if (directional) then
+        if (present(metric)) metric = solutions(:,1)
+        pencil_dlambda_action = dS(:,1)
+        status = NEUTRAL_OK
+        return
+      end if
       if (present(metric) .and. present(metric_coefficients) .and. .not. drop_metric) then
         if (size(metric_coefficients) /= nt) return
         metric = matmul(solutions, metric_coefficients)
@@ -1689,7 +1726,7 @@ contains
     real(wp), intent(out) :: width
     type(displacement_qnm_operator), intent(in), optional :: shared_operator
     type(displacement_projection), intent(in), optional :: projection
-    complex(wp), allocatable :: pencil(:,:), pencil_dlambda(:,:), response(:), u_jets(:,:,:,:), action(:)
+    complex(wp), allocatable :: response(:), u_jets(:,:,:,:), action(:)
     complex(wp) :: unused, amplitude(4,4), tt(3,3)
     real(wp) :: omega_r, slope, power
     integer :: status, j
@@ -1697,11 +1734,11 @@ contains
     width = ieee_value(1._wp, ieee_quiet_nan)
     omega_r = real(omega, wp)
     if (.not. ieee_is_finite(omega_r) .or. omega_r <= 0._wp) return
-    call evaluate_displacement_qnm(setup, cmplx(omega_r, 0._wp, wp), unused, status, metric=response, pencil=pencil, &
-      pencil_dlambda=pencil_dlambda, pencil_only=.true., skip_rcond=.true., skip_residual=.true., &
+    call evaluate_displacement_qnm(setup, cmplx(omega_r, 0._wp, wp), unused, status, metric=response, &
+      pencil_dlambda_action=action, pencil_only=.true., skip_rcond=.true., skip_residual=.true., &
       shared_operator=shared_operator, projection=projection, metric_coefficients=x)
     if (status /= NEUTRAL_OK .or. .not. allocated(response)) return
-    action = matmul(ii*pencil_dlambda, x)
+    action = ii*action
     slope = real(dot_product(x, action), wp)
     if (.not. ieee_is_finite(slope) .or. abs(slope) <= 64._wp*epsilon(1._wp)*norm2(abs(x))*norm2(abs(action))) return
     call helicity_field_jets(setup%grid, setup%powers, response, u_jets, radial_reach=setup%grid%radial_reach, &

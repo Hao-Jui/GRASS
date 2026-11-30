@@ -4,7 +4,7 @@ program test_m0_rotating_qnm
   ! (axis ratios 1 - delta continued from the axis-1 root, linear delta -> 0 extrapolant of Re(omega)^2 against the
   ! axis-1 root), row defects and radiation at the largest delta, refusals. Branch identity by the overlap of
   ! (sqrt(E c_s^2) b, sqrt(kappa-tilde) Omega-hat_0) with weight beta between neighbouring roots.
-  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_is_nan, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use para_mod, only: SDIV, MDIV, active_theory, THEORY_GR, THEORY_ST, model_family, MODEL_NS, solver_type, &
     angular_collocation, COLLOCATION_LEG, shooting, SHOOT_2D, FIX2, run_task, shoot, output, timing, &
@@ -16,11 +16,12 @@ program test_m0_rotating_qnm
   use rotation_solver_mod, only: rotation_solver
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
   use axisymmetric_fluid_rows_mod, only: local_maps, prepare_local_maps
-  use qnm_tensor_grid_mod, only: helicity_frame_jets
+  use qnm_tensor_grid_mod, only: helicity_frame_jets, helicity_field_jets, helicity_tt_amplitude, &
+    qnm_unknown_index, outgoing_factor
   use displacement_qnm_mod, only: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, &
     evaluate_displacement_qnm, solve_displacement_qnm, displacement_point, displacement_grid_point, &
     displacement_projection, prepare_displacement_projection, displacement_quadrature_point, &
-    accumulate_displacement_cowling, displacement_projection_column
+    accumulate_displacement_cowling, displacement_projection_column, displacement_tt_width
   use stationary_metric_mod, only: stationary_point
   use test_utils, only: assert_true, max_or_nan, test_summary, inverse_matrix
   implicit none
@@ -194,6 +195,82 @@ contains
   subroutine radiation()
     real(wp) :: ratio
     ratio = aimag(omega_rotating)/real(omega_rotating, wp)
+    block
+      type(displacement_qnm_setup) :: tt_setup
+      type(displacement_projection) :: projection
+      complex(wp), parameter :: ii = (0._wp, 1._wp)
+      real(wp), parameter :: tt_bar = 1.e-10_wp, row_scale = 1.e-180_wp
+      complex(wp), allocatable :: x(:), response(:), pencil(:,:), pencil_dlambda(:,:), u_jets(:,:,:,:)
+      complex(wp) :: omega_r, unused, amplitude(4,4), tt(3,3)
+      real(wp) :: width, full_width, phase_width, power, slope, gap, refused
+      integer :: status, control, i, j, node, row, order, omitted, factors
+
+      call prepare_displacement_qnm(SDIV, n_mu, j_max, k_max, tt_setup, coefficient_form=.true.)
+      call assert_true('TT coefficient setup accepted', tt_setup%status == NEUTRAL_OK)
+      call prepare_displacement_projection(tt_setup, projection, status)
+      call assert_true('TT projection accepted', status == NEUTRAL_OK)
+      if (tt_setup%status /= NEUTRAL_OK .or. status /= NEUTRAL_OK .or. .not. allocated(result%coefficients)) &
+        error stop 'TT check requires a rotating root and its projection'
+      x = result%coefficients
+      omega_r = cmplx(real(omega_rotating, wp), 0._wp, wp)
+
+      do control = 1, 2
+        if (control == 2) then
+          ! Scale a fluid row and its source together so only the planted, zero-weight trial overflows in the solve.
+          omitted = minloc(abs(x), dim=1)
+          x(omitted) = 0._wp
+          j = 1
+          i = count(tt_setup%fluid(:,j))/2
+          node = i+(j-1)*tt_setup%grid%n_s
+          row = qnm_unknown_index(n_mu, tt_setup%powers, 1, i, j)
+          do order = 0, 2
+            tt_setup%vacuum_terms(1,order)%diagonal(1:600:10,node) = &
+              row_scale*tt_setup%vacuum_terms(1,order)%diagonal(1:600:10,node)
+          end do
+          tt_setup%kernel_matter(1,:,i,j) = row_scale*tt_setup%kernel_matter(1,:,i,j)
+          projection%rhs0(row,:) = row_scale*projection%rhs0(row,:)
+          projection%rhs1(row,:) = row_scale*projection%rhs1(row,:)
+          projection%rhs0(row,omitted) = 1.e180_wp*outgoing_factor(tt_setup%grid%s(i), tt_setup%grid%r_e, &
+            tt_setup%mass, ii*omega_r)
+        end if
+
+        call displacement_tt_width(tt_setup, omega_rotating, x, width, projection=projection)
+        call evaluate_displacement_qnm(tt_setup, omega_r, unused, status, metric=response, pencil=pencil, &
+          pencil_dlambda=pencil_dlambda, pencil_only=.true., skip_rcond=.true., skip_residual=.true., &
+          projection=projection, metric_coefficients=x, factorizations=factors)
+        full_width = nan
+        if (status == NEUTRAL_OK) then
+          slope = real(dot_product(x, matmul(ii*pencil_dlambda, x)), wp)
+          call helicity_field_jets(tt_setup%grid, tt_setup%powers, response, u_jets, &
+            radial_reach=tt_setup%grid%radial_reach, jet_count=2)
+          power = 0._wp
+          do j = 1, n_mu
+            call helicity_tt_amplitude(u_jets(1,tt_setup%grid%n_s,j,:), tt_setup%grid%mu(j), amplitude, tt)
+            power = power+tt_setup%grid%wm(j)*sum(abs(tt)**2)
+          end do
+          full_width = -(real(omega_r,wp)*tt_setup%grid%r_e**2/16._wp)*power/slope
+        end if
+        if (control == 2) then
+          write(*,'(A,2ES25.16,4I6)') 'RQNM_TT_OMITTED width directional, full; status, LU count, trial, row ', &
+            width, full_width, status, factors, omitted, row
+          exit
+        end if
+        gap = huge(1._wp)
+        if (ieee_is_finite(full_width) .and. full_width /= 0._wp) gap = abs(width-full_width)/abs(full_width)
+        write(*,'(A,4ES25.16)') 'RQNM_TT width directional, full, relative gap, bar ', width, full_width, gap, tt_bar
+        call assert_true('directional TT width agrees with the full pencil', gap <= tt_bar)
+        call displacement_tt_width(tt_setup, omega_rotating, ii*x, phase_width, projection=projection)
+        call assert_true('TT width invariant under x to i x', abs(phase_width-width) <= tt_bar*abs(width))
+        call displacement_tt_width(tt_setup, omega_rotating, 0._wp*x, refused, projection=projection)
+        call assert_true('TT refuses zero slope', ieee_is_nan(refused))
+        call displacement_tt_width(tt_setup, cmplx(0._wp, aimag(omega_rotating), wp), x, refused, projection=projection)
+        call assert_true('TT refuses an imaginary-axis root', ieee_is_nan(refused))
+        x(1) = cmplx(nan, 0._wp, wp)
+        call displacement_tt_width(tt_setup, omega_rotating, x, refused, projection=projection)
+        call assert_true('TT refuses a non-finite coefficient', ieee_is_nan(refused))
+        x(1) = result%coefficients(1)
+      end do
+    end block
     call root_at(omega_rotating, incoming=.true.)
     write(*,'(A,ES12.4,A,ES12.4,A,ES12.4,A,I2)') 'RQNM_CHECK5 Im omega/Re omega outgoing ', ratio, &
       '  incoming ', aimag(result%omega)/real(result%omega, wp), '  3x floor ', 3._wp*im_floor, &
