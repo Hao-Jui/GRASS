@@ -6,6 +6,37 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — QNM stage 3 addendum: work floors and formulation-imposed costs (Astra, nothing run)
+
+`records/qnm/qnm_perf_stage3_astra.md` §7 (record now 261 lines). All counts [A] or [D]; no check, Wolfram or run.
+
+- Floors [D]: one pole Omega(N + t) writes (N metric unknowns, t trials), one survey Omega(R (t+1) + W + L); neither
+  needs a fresh metric LU per pole, per sample or per trial. A census needs independent coverage information (adversary
+  argument); no black-box query set gives completeness. Displacement-specific bound: a frequency-independent
+  full-state basis of rank r needs 3r >= (2k+1) q (q = qualifying wet shells); at k = 3, q >= 108 excludes r = 250.
+  q on a real donor NOT counted.
+- Cost classes: explicit band entries, repeated unit fluid probes, fresh LU per omega, all t^2 entries of S for one
+  mode, dense QZ and full surrogate spectrum before the window filter are imposed by formulation or implementation,
+  not intrinsic.
+- New first for displacement setup: weak volume terms from the conserved mass and angular-momentum charges,
+  D0 = weight (E c b^T b + z^T z / kappa); removes 2,477,280 generic fluid-row calls per projection preparation at
+  the archived sphere shape [A] (projection preparation measured 5.01 s of the chi .55 F row, `product_rule_oracle.md`).
+  Falsifier: one rotating fitted point, 5 s, 0.1 GiB, 1e-13.
+- Exact per-ray test factorisation: 3p - 2 channels instead of t (34 vs 66 for F (8,3); 40 vs 80 for H1 (10,3)) [A].
+- New first for survey discovery: count surrogate roots inside each Bernstein ellipse by winding of
+  P(w) = w^d f(zeta(w)) instead of the full spectrum; a one-ulp membership counterexample (x = 5/4 + 2^-52 accepted at
+  `qnm_mode_mod.f90:1054-1055`) means a guard region + native predicate replay is required; ceiling 11.6 % of an old
+  survey [A]. Supersedes the all-root Ehrlich proposal of §3.
+- Reopened with the new fact named: fixed-factor seed refinement via the exact bordered scalar
+  f = mu + w^H Delta (I + J Delta)^-1 v (complementary root can be invisible: no completeness); exterior impossibility
+  claim of `fastest_algorithm_design.md:208-213` (exact rational exterior response exists; practical cost unresolved,
+  deferred); streaming Schur value without back substitution (memory result only, deferred); one-anchor infinite
+  Arnoldi for a band (deferred, no coverage certificate).
+- Ordering: product rule (oracle passed, see entry above/below) independent; then charge assembly, regional count;
+  directional slope stays first on seeded iterations; direct residues first on IL setup. Gains do not add.
+- Owner decisions: fund the charge-assembly point test and/or the regional-count fixture test; reordered contractions
+  under current arithmetic contracts; any public region interface. Unverified: every derivation in §7.
+
 ## 2026-11-30 — Product-rule oracle and chi .55 F clock (measurement, no production change)
 
 Record `records/qnm/product_rule_oracle.md`, evidence `records/qnm/product_rule_oracle_evidence.tar.zst` (+ .md5).
