@@ -6,6 +6,19 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Budget-tuned quadratic-Gamma tail exists for MPA1_SR (non-monotone, C1 at the join); monotonicity is not thermodynamic
+
+- [D] Thermodynamics needs: first law (by construction), Gamma > 0, p > 0 (mu = p/rho > 0), c_s^2 <= 1, Gamma_s > 1 at
+  the vacuum surface. Monotone Gamma is NOT required: SLy crust (`eos/SLy.dat`, dlnp/dlnn) runs 1.58 -> 1.29
+  (1e8-1e11) -> 0.62 at e 6.4e11 (H 0.0104, past neutron drip) -> 1.36 (1e13) -> 1.8 at the SR join. Celephais's
+  monotone branch is a bracketing choice (`cold_spectral.hh:271-286`).
+- [D] Inverting Celephais `quadratic_gamma_v1` (Gamma(1) = 1.8, Gamma'(1) = dG/dH 174.65 x H0, f = H/H0) with H0 fixed at
+  the SLy budget 0.02031 (q = 2.64026e-3): unique Gamma_s = 1.783, Gamma(f) = 1.783 - 3.513 f + 3.530 f^2, minimum 0.909
+  at H 0.0101; Gamma > 0 and p > 0 throughout, vacuum residual 2e-18. With Gamma'(1) = 0 instead no Gamma_s > 1 solves.
+- [D] Profile vs SLy at equal H: rho lower x5-16 for H 0.002-0.0125, within ~20 % for H >= 0.018 (same thickness to
+  first order, less envelope mass). chi_Kep not run. A GRASS tail rule of this kind is a loader change with a crust-
+  derived H0 input: owner decision. Envelope as thin as the crust's (QNM resolution burden unchanged); c_s^2 continuous.
+
 ## 2026-11-30 — Celephais EOS tail designs vs the MPA1 crust: none smooth AND crust-like without crust data
 
 - [C] Celephais low-density options (`~/ptmp/Celephais/include/Hydro/Margherita/Spectral/cold_spectral.hh`):
