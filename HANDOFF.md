@@ -6,6 +6,24 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Celephais EOS tail designs vs the MPA1 crust: none smooth AND crust-like without crust data
+
+- [C] Celephais low-density options (`~/ptmp/Celephais/include/Hydro/Margherita/Spectral/cold_spectral.hh`):
+  (1) Gamma-matched polytrope (`:204-224`) = the GRASS tail (rho0 = E0 - p0/(G-1), refuses G or K mismatch);
+  (2) `quadratic_gamma_v1` (`:236-293`, production for `data/eos/MPA1.lindblom`, Gamma_s = 4/3): Gamma(H) quadratic,
+  value and slope continuous at the join, join H0 SOLVED from the vacuum condition q = p0/(E0+p0) =
+  int (1 - 1/G) e^(H-H0) dH, monotone branch only; (3) CompOSE crust closure (`Table/Compose/crust_reconstruction.hh`,
+  DD2 only): q = de/dlnrho = e^(Gu) poly fitted to the provider crust rows, C2 at the crust-core boundary, first law
+  exact by construction.
+- [D] Enthalpy budget below Lindblom's join p0 = 1.51e33: Celephais quadratic 4/3 crust 0.01528 (its record
+  `docs/records/eos_quadratic_surface_20261119.md`); GRASS MPA1_SR + tail 0.01568; MPA1.dat 0.03000, MPA1_crust 0.03043.
+  Option (2) is as crust-poor as the GRASS tail.
+- [D] Option (2) at the SR table's own join (G 1.8, dG/dH ~ 174 from rows 1-5): no bracket on the monotone branch for
+  every Gamma_s in 1.05..1.5 (REFUSED); with zero join slope H0 0.0065-0.0078 vs crust 0.0203. Budget = q/<1 - 1/G>;
+  a monotone G between Gamma_s and the join index cannot reach the crust's effective G ~ 1.15.
+- Only (3) gives a smooth, consistent, crust-like envelope, and it needs crust rows (SLy): a smooth MPA1_crust. Port =
+  new tooling, owner decision; it removes splice kinks only (pole-Im cause 2), not the thin-envelope resolution burden.
+
 ## 2026-11-30 — MPA1_SR tail vs SLy crust: enthalpy budget explains the radius shift; a one-piece tail cannot be both smooth and crust-like
 
 - [D] Enthalpy budget H = ln(h_join/h_surface) = int dp/(e+p) from the surface to the SR first-row pressure
