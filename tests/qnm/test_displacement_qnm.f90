@@ -18,8 +18,8 @@ program test_displacement_qnm
   use displacement_qnm_mod, only: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, &
     evaluate_displacement_qnm, solve_displacement_qnm
   use perturbation_grid_mod, only: block_row
-  use qnm_tensor_grid_mod, only: qnm_radial_blocks, assemble_qnm_field_band, quadratic_block_terms, &
-    quadratic_block_value, helicity_field_jets, subtract_metric_derivative, outgoing_phase, qnm_unknown_index
+  use qnm_tensor_grid_mod, only: assemble_qnm_field_band, quadratic_block_value, helicity_field_jets, &
+    subtract_metric_derivative, outgoing_phase, qnm_unknown_index
   use test_utils, only: assert_true, test_summary
   implicit none
   integer :: n_mu = 6, j_max = 8, scan_points = 9, cowling_points = 31, radial_points = 12
@@ -36,8 +36,6 @@ program test_displacement_qnm
   character(len=256) :: parameter_file
   type(displacement_qnm_setup) :: setup
   type(displacement_qnm_result) :: result
-  complex(wp), allocatable :: dense_matter(:,:,:,:,:)
-  integer, allocatable :: dense_first(:)
   real(wp) :: model_mass, model_radius, kelvin, allowance, nan, t0, t1, gap_re, gap_im, sigma2_f
   complex(wp) :: seed, omega_cowling, omega_f, omega_radial
   integer :: unit, ios
@@ -298,39 +296,31 @@ contains
     gap = huge(1._wp)
     if (all(status == NEUTRAL_OK)) gap = sqrt(sum(abs(a-b)**2)/sum(abs(b)**2))
     call assert_true('coefficient and pointwise matter pencils agree', gap <= 1.e-12_wp)
-    call derivative_product_check((0._wp, 1._wp)*omega)
+    call derivative_product_check((0._wp, 1._wp)*omega, polynomial)
   end subroutine coefficient_self_check
 
   ! Frequency-derivative products A'X1, 2 A'X2 and A''X1 of the node form (subtract_metric_derivative on the jets of
-  ! two synthetic solution sets) against dense products of the same derivative node blocks: interior rows assembled by
-  ! assemble_qnm_field_band, centre rows from the phase slope. Printed only: the gap of the dense operator held as
-  ! A0 + lambda A1 + lambda^2 A2 (quadratic_block_terms over the assembly), which carries the error of that fit in row
-  ! space. The surface rows enter through the same node blocks and are left out. Wrong variant: A''X1 against A'X1.
-  subroutine derivative_product_check(lambda)
+  ! two synthetic solution sets) against dense products from the vacuum coefficients. assemble_qnm_field_band writes
+  ! the interior rows and the phase slope supplies the centre rows. Surface matter is excluded.
+  ! Wrong variant: A''X1 against A'X1.
+  subroutine derivative_product_check(lambda, setup)
     complex(wp), intent(in) :: lambda
-    complex(wp), parameter :: one = (1._wp, 0._wp), two = (2._wp, 0._wp)
+    type(displacement_qnm_setup), intent(inout) :: setup
     integer, parameter :: columns = 3
-    type(block_row), allocatable :: terms(:,:), slope(:), vacuum(:), rows(:)
-    complex(wp), allocatable :: x(:,:,:), jets(:,:,:,:,:,:), field(:,:,:,:), dense(:,:,:), node(:,:,:), exact(:,:,:)
+    type(block_row), allocatable :: vacuum(:), rows(:)
+    complex(wp), allocatable :: x(:,:,:), jets(:,:,:,:,:,:), field(:,:,:,:), node(:,:,:), exact(:,:,:)
     complex(wp), allocatable :: dnodes(:,:,:,:,:)
     real(wp), allocatable :: unused(:,:), scale(:)
     complex(wp) :: transform(6,6)
-    real(wp) :: fit_gap, gap(3), fit(3), wrong_gap, centre_slope, multiplier
+    real(wp) :: gap(3), wrong_gap, centre_slope, multiplier
     logical, allocatable :: interior(:,:), mixed_nodes(:,:)
     integer :: n, n_s, i, c, p, k, row, status, band, set
 
-    call prepare_displacement_qnm(SDIV, n_mu, j_max, 0, setup, coefficient_form=.true.)
+    if (.not. setup%coefficient_form) error stop 'derivative product check: coefficient setup failed'
     n_s = setup%grid%n_s
-    allocate(dense_matter(10,10,6,n_s,n_mu), interior(n_s,n_mu), mixed_nodes(n_s,n_mu))
-    dense_matter = 0._wp
-    dense_matter(:,:,1,:,:) = setup%kernel_matter
-    call qnm_radial_blocks(n_s, n_mu, setup%powers, dense_first)
-    call quadratic_block_terms(dense_operator, terms, fit_gap, status)
-    call assert_true('dense operator held as A0 + lambda A1 + lambda^2 A2', status == NEUTRAL_OK)
-    if (status /= NEUTRAL_OK) return
-    call quadratic_block_value(terms, lambda, slope, derivative=.true.)
-    n = dense_first(size(dense_first))-1
-    allocate(x(n,columns,2), jets(6,n_s,n_mu,10,columns,2), dense(n,columns,3), node(n,columns,3), exact(n,columns,3))
+    allocate(interior(n_s,n_mu), mixed_nodes(n_s,n_mu))
+    n = setup%block_first(size(setup%block_first))-1
+    allocate(x(n,columns,2), jets(6,n_s,n_mu,10,columns,2), node(n,columns,3), exact(n,columns,3))
     do p = 1, 2
       do c = 1, columns
         do i = 1, n
@@ -340,10 +330,7 @@ contains
         jets(:,:,:,:,c,p) = field
       end do
     end do
-    dense = 0._wp; node = 0._wp; exact = 0._wp
-    call subtract_block_product(slope, dense_first, x(:,:,1), dense(:,:,1), one)
-    call subtract_block_product(slope, dense_first, x(:,:,2), dense(:,:,2), two)
-    call subtract_block_product(terms(:,2), dense_first, x(:,:,1), dense(:,:,3), two)
+    node = 0._wp; exact = 0._wp
     interior = .false.; interior(2:n_s-1,:) = .true.; mixed_nodes = .false.
     call outgoing_phase(0._wp, setup%grid%r_e, setup%mass, lambda, transform, log_slope_dlambda=centre_slope)
     do p = 1, 3
@@ -355,9 +342,10 @@ contains
         dnodes = reshape(2._wp*setup%vacuum_terms(1,2)%diagonal, [10, 10, 6, n_s, n_mu])
       end if
       call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, unused, scale, band, status, &
-        matter_block=dnodes, block_first=dense_first, blocks=rows, node_blocks_given=.true., mixed_nodes=mixed_nodes, &
-        row_nodes=interior)
-      call subtract_block_product(rows, dense_first, x(:,:,set), exact(:,:,p), cmplx(multiplier, 0._wp, wp))
+        matter_block=dnodes, block_first=setup%block_first, blocks=rows, node_blocks_given=.true., &
+        mixed_nodes=mixed_nodes, row_nodes=interior)
+      if (status /= NEUTRAL_OK) error stop 'derivative product check: reference assembly failed'
+      call subtract_block_product(rows, setup%block_first, x(:,:,set), exact(:,:,p), cmplx(multiplier, 0._wp, wp))
       do k = 1, 10
         row = qnm_unknown_index(n_mu, setup%powers, k, 1, 1)
         if (row > 0 .and. p < 3) exact(row,:,p) = exact(row,:,p)-multiplier*centre_slope*x(row,:,set)
@@ -365,14 +353,11 @@ contains
       call subtract_metric_derivative(setup%grid, setup%powers, setup%vacuum_terms, setup%mass, lambda, &
         jets(:,:,:,:,:,set), merge(2, 1, p == 3), multiplier, node(:,:,p), no_terms)
       gap(p) = sqrt(sum(abs(node(:,:,p)-exact(:,:,p))**2)/sum(abs(exact(:,:,p))**2))
-      fit(p) = sqrt(sum(abs(dense(:,:,p)-exact(:,:,p))**2)/sum(abs(exact(:,:,p))**2))
     end do
     wrong_gap = sqrt(sum(abs(node(:,:,3)-exact(:,:,1))**2)/sum(abs(exact(:,:,1))**2))
     write(*,'(A,3ES12.4,A,ES12.4)') 'DQNM_G2 node vs assembled A''X1, 2A''X2, A''''X1 ', gap, '  wrong variant ', wrong_gap
-    write(*,'(A,3ES12.4)') 'DQNM_G2 fitted dense operator vs assembled ', fit
     call assert_true('node derivative products equal the assembled products', all(gap <= 1.e-12_wp))
     call assert_true('node A'''' product misses the assembled A'' product', wrong_gap > 1.e-6_wp)
-    deallocate(dense_matter, dense_first)
   end subroutine derivative_product_check
 
   ! rhs <- rhs - multiplier*A*x for the block rows of an unfactored operator.
@@ -389,20 +374,6 @@ contains
         matmul(rows(b)%diagonal, x(block_first(rows(b)%low):block_first(rows(b)%high+1)-1,:))
     end do
   end subroutine subtract_block_product
-
-  ! The displacement operator in block storage (vacuum rows and the matter block, outgoing phase).
-  subroutine dense_operator(lambda, blocks, status)
-    complex(wp), intent(in) :: lambda
-    type(block_row), allocatable, intent(out) :: blocks(:)
-    integer, intent(out) :: status
-    real(wp), allocatable :: unused(:,:), scale(:)
-    integer :: band
-    logical :: mixed_nodes(setup%grid%n_s,setup%grid%n_mu)
-
-    mixed_nodes = .false.
-    call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, unused, scale, band, status, &
-      matter_block=dense_matter, block_first=dense_first, blocks=blocks, mixed_nodes=mixed_nodes)
-  end subroutine dense_operator
 
   subroutine no_terms(i, j, order, dnode)
     integer, intent(in) :: i, j, order

@@ -12,7 +12,7 @@ module qnm_tensor_grid_mod
   public :: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_frame_jets, helicity_components, &
     outgoing_phase, outgoing_factor, outgoing_phase_argument, qnm_node_block, qnm_unknown_index, &
     qnm_field_unknown_index, qnm_radial_blocks, qnm_field_radial_blocks, &
-    assemble_qnm_metric_band, assemble_qnm_field_band, quadratic_block_terms, quadratic_block_value, &
+    assemble_qnm_metric_band, assemble_qnm_field_band, quadratic_block_value, &
     vacuum_node_terms, HELICITY_SPIN, HELICITY_Z_INDICES, SIXTH_DIFFERENCE, jet_matmul, &
     helicity_field_jets, subtract_metric_derivative, metric_jets_from_units, classify_qnm_root, helicity_tt_amplitude
 
@@ -651,61 +651,6 @@ contains
       matrix(band+1+r-c,c+1) = matrix(band+1+r-c,c+1)+real(value, wp)
     end subroutine add_entry
   end subroutine assemble_qnm_field_band
-
-  ! Coefficient form A(lambda) = terms(:,0) + lambda terms(:,1) + lambda^2 terms(:,2) of the block operator that
-  ! assemble(lambda) writes, from assemblies at lambda = 1, -1, 2 (exact Lagrange combination).
-  ! The fixed-background metric operators are quadratic (wolfram/egal_il_setup_guards.wl, section 1).
-  ! gap is zero for a finite fit and huge if the fit is refused.
-  subroutine quadratic_block_terms(assemble, terms, gap, status)
-    interface
-      subroutine assemble(lambda, blocks, status)
-        import :: wp, block_row
-        complex(wp), intent(in) :: lambda
-        type(block_row), allocatable, intent(out) :: blocks(:)
-        integer, intent(out) :: status
-      end subroutine assemble
-    end interface
-    type(block_row), allocatable, intent(out) :: terms(:,:)
-    real(wp), intent(out) :: gap
-    integer, intent(out) :: status
-    complex(wp), parameter :: nodes(3) = [(1._wp, 0._wp), (-1._wp, 0._wp), (2._wp, 0._wp)]
-    ! weights(k,j): coefficient of lambda^k in the Lagrange polynomial of node j.
-    real(wp), parameter :: weights(0:2,3) = reshape([1._wp, 0.5_wp, -0.5_wp, 1._wp/3._wp, -0.5_wp, 1._wp/6._wp, &
-      -1._wp/3._wp, 0._wp, 1._wp/3._wp], [3, 3])
-    type(block_row), allocatable :: blocks(:)
-    integer :: j, k, b, nb
-
-    gap = huge(1._wp)
-    do j = 1, 3
-      call assemble(nodes(j), blocks, status)
-      if (status /= NEUTRAL_OK) return
-      if (j == 1) then
-        nb = size(blocks)
-        allocate(terms(nb,0:2))
-      end if
-      status = NEUTRAL_BAD_INPUT
-      if (size(blocks) /= nb) return
-      do b = 1, nb
-        do k = 0, 2
-          if (j == 1) then
-            terms(b,k)%low = blocks(b)%low; terms(b,k)%high = blocks(b)%high
-            terms(b,k)%diagonal = weights(k,1)*blocks(b)%diagonal
-          else
-            terms(b,k)%diagonal = terms(b,k)%diagonal+weights(k,j)*blocks(b)%diagonal
-          end if
-        end do
-      end do
-    end do
-    status = NEUTRAL_DEGENERATE
-    do k = 0, 2
-      do b = 1, nb
-        if (.not. all(ieee_is_finite(real(terms(b,k)%diagonal, wp)))) return
-        if (.not. all(ieee_is_finite(aimag(terms(b,k)%diagonal)))) return
-      end do
-    end do
-    gap = 0._wp
-    status = NEUTRAL_OK
-  end subroutine quadratic_block_terms
 
   ! Blocks of A(lambda) = terms(:,0) + lambda terms(:,1) + lambda^2 terms(:,2) (Horner), or A'(lambda).
   subroutine quadratic_block_value(terms, lambda, blocks, derivative)
