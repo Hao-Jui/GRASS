@@ -19,6 +19,10 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
   Not checked. Cheapest observation: the legacy RNS-heritage code (`Legacy_branches/rns_gr`) at MPA1, Mb = 2, at its
   Kepler model (shared formula heritage, so agreement does not clear (1) fully), plus GRASS volume J vs asymptotic
   J at chi .837. Until settled: the figure's mass-shedding line and every row above chi ~0.7 are unverified.
+- The 1129.1 Hz line is a quadratic extrapolation of Omega_K - Omega_e over the v3 logs at chi .819 / .825 / .837,
+  NOT a Kepler shoot. A direct Kepler shoot exists: any FIX2 outside J_goal / chi_goal / omc_goal / neutral (e.g.
+  'kepler') takes `case default` at `shoot_solver_2d_mod.f90:230-231` (target Omega_e = Omega_K) with FIX1 Mb_goal.
+  It pins GRASS's own limit without extrapolation but uses the same `Kepler()`, so it cannot clear cause (1).
 
 ## 2026-11-29 — ONE-ROUTE LANDED (dev 6cc61b5): GREEN_NODAL retired, cell Green rule only, equilibrium stop 1e-9
 
