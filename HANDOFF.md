@@ -6,6 +6,28 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — QNM performance stage 2 designed (Opus, read-only): targeted refinement first; nothing run
+
+- Record `records/qnm/qnm_perf_stage2_design.md` (227 lines; all gains [A] from archived [M], none measured). Owner's five
+  directions: 1-3 merge into one route ("targeted refinement"): a seeded pole pays 2 LUs (seed, root) instead of 3-5
+  + 1 for TT; Newton iterates in between are 1-2 one-column solves on the retained seed factor
+  (`perturbation_grid_mod.f90:749-750`, factor kept across frequencies), defect via one `subtract_metric_derivative`
+  at the midpoint lambda (exact because vacuum is quadratic and matter lambda-free in the displacement closure,
+  `fastest_algorithm_design.md:59-63`; checked the code comment at `qnm_tensor_grid_mod.f90:844-848`); root, rcond,
+  residual and diagnostics still from a fresh checked LU. Gain -5..-26 % per seeded row, survey -2..-10 % (TT only).
+  (4a) 14 rays (exact for LMAX-10 background x (8,3)/(10,3) trials, metric terms only) -16 % if it holds;
+  (4b) fewer rays at low spin needs an owner Im bar. Closed: direction 1 alone (loses Newton rate), direction 2 on
+  all t columns (fastest 5.2/5.6 unchanged), direction 5 (v4 quadratic predictor misses 1e-4..8e-4 at dchi .05 vs
+  8-ray seeds <= 6.4e-7; reopen for dchi <= .02 with no low-resolution seeds).
+- Unknown that sets the bracket: one-column solve time t1 at 801x16 in [0.03, 0.27] s. Falsifiers for sol: F0 one
+  instrumented .55 F row (~45 s, <= 6.5 GiB; branches t1 < 0.13 chord / 0.13-0.32 Taylor-Jacobian / > 0.32 TT reuse
+  only), F1 (~60 s), F2 (3 rows, ~3.5 min, <= 7 GiB); bars |dIm| <= 1e-13, |dRe|/Re <= 1e-12; G1 rays 14/20
+  (~2 min, <= 8.5 GiB). Wolfram identities W1-W7 unrun. Root diagnostics ~5.3 s = 17 % of a row is now the largest
+  remaining block (audit finding 3).
+- Owner decisions pending: fund F0-F2 (+ new names: one defect-correction procedure, targeted optional arguments on
+  `evaluate_displacement_qnm`, closure state, two constants); survey TT into the accept step; angular bar beta
+  (proposed 1 % of |Im| vs 16 rays) and low-spin ray reduction; fund G1.
+
 ## 2026-11-30 — brent_core fix LANDED 6202a76; Kepler shoot divergence traced to the cell Green matter cutoff (`cell_green_mod.f90:452-455`, `:531`, `:633-648`), not cured
 
 - Landed (squash of brent_fix 6554379 + d5651bf): brent_core guess check, 2 eps|b| floor, exact-zero exit;
