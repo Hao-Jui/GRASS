@@ -6,6 +6,25 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Astra end-to-end audit of the m = 0 QNM workflow: incremental gains only, no new fundamental algorithm
+
+- Owner-permitted Astra spawn (brief `~/.celephais/briefs/brief_qnm_audit_astra_20261130.md`), read-only;
+  record `records/qnm/qnm_workflow_audit.md` (151 lines). Two citations spot-checked against source (correct).
+- [C/A] Ranked (overlapping, not additive; all projections from archived measurements, none measured at 16 rays):
+  (1) safeguarded exact-slope Newton for tracked poles, 80/296 complex LUs saved in v4 (27 %), Muller fallback;
+  (2) TT readout in the accepted mode's direction, ~5.8 % of an 8-ray survey; (3) output-only diagnostics after
+  convergence (242/296 bundles discarded), ~6.9 % of v4 if diagnostics are 10 % of row time; (4) structured
+  matrix-polynomial solver for the surrogate spectrum, ~5.8 % of a historical survey; (5) shared vacuum operator for
+  F and H1 on one donor, ~3.4 % of v4; (6) compact surface-moment storage (memory, ~1 s).
+- [A] Largest scheduling lever: run F and H1 chains concurrently, ceiling 40 % of v4 wall (two worst RSS 13.7 GiB);
+  needs an owner ruling (CLAUDE.md: no parallelization planned).
+- Whole-solver alternatives re-examined and kept closed with cited evidence: direct quadratic eigensolve (owner
+  ruling, nonpolynomial outgoing phases), contour/Krylov/model reduction (Neon closure), exterior elimination,
+  interpolated states, mixed precision, higher jets.
+- Missing fact: no current 16-ray phase profile. Astra's first measurement: one instrumented MPA1_SR chi .55 F (8,3)
+  row (~38 s, ~6 GiB), deciding findings 1-3; then a directional-solve test (~1 min) and an offline spectral
+  conversion test (seconds). Not run; awaiting owner.
+
 ## 2026-11-30 — Crusted MPA1 F/H1 spin sequence (v4 recipe on MPA1_crust.dat): TT robust, pole Im UNUSABLE on the crust
 
 - Owner: "rerun the v4 spin sequence with MPA1_crust.dat". Codex sol lane (brief
