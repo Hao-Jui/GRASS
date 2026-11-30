@@ -6,6 +6,22 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Owner 401x16 shoot: where 12 min go (Astra survey scrutiny, turn 2 MEASURED)
+- [M] Owner panel (shoot, MPA1_SR, Mb 2, chi 0.5, SDIV 401, MDIV 41, 16 rays, 300-15000 Hz), base 850da43 (before
+  TT landing 7b5b9e3), 1 thread, scratch timers: wall 726.1 s, peak 2.93 GiB. Two output models: starting model
+  (chi 0.2405) 318.8 s, target 407.2 s. m = 0 338.2 s (46.6 %), m = +-2 383.5 s (52.8 %), equilibria + rest 4.4 s.
+- [M] m = 0 per survey: training 9 Lobatto knots, 2 passes, first trial (12,2) t = 67, no floor/retry. Both surveys:
+  certification 120.7 s (75 fresh LUs), TT 122.0 s (73 LUs), training 38.0 s. LU kernels (DGETRF + DGETRS + trailing
+  Schur) ~99 s of m = 0. One LU 0.616 s at 16 rays vs 0.110 s at 8 (p^2.49). 8 rays loses a root (target 42 -> 41)
+  and +-2 roots (23/17 -> 20/15): ray reduction is not admissible.
+- [A] Nine exact/rounding-level proposals predict 726.1 -> 650.3 s (-10.4 %); 38.0 s of it is the landed TT change.
+  Largest remaining: static m = 0 couplings cache 8.0 s, structural-nonzero packing 7.4 s, shifted model chain
+  elimination 8.6 s, Gram factor once 4.2 s. Refinement engine LU saving here: 0.
+- Largest lever is not computational: the starting-model surveys (318.8 s, 44 %) feed only printed output in a
+  shoot; owner decision (open item since 2026-11-30, `starting_model_mod.f90:64-71`). Second: m = +-2 (53 %).
+- Record `records/qnm/survey_scrutiny_astra.md` (Astra commit 94add74 in worktree survey_astra) lands with turn 3
+  (quantity-level dependency graph, owner 2026-11-30; graph also to `docs/`). Evidence in scratchpad/survey_astra.
+
 ## 2026-11-30 — Directional TT readout LANDED (7b5b9e3)
 - `displacement_tt_width` (`src/qnm/quasiradial/displacement_qnm_mod.f90:~1726`) now solves two columns on the fresh
   row-scaled LU at Re omega: A u = B x and A u' = B'x - A'u, slope from S'x. One optional argument
