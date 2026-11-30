@@ -6,7 +6,32 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
-## 2026-11-30 — brent_core fix (worktree `brent_fix`, uncommitted): bracket fixed, Kepler still diverges, Dirac parity bar tripped
+## 2026-11-30 — brent_core fix LANDED 6202a76; Kepler shoot divergence traced to the cell Green matter cutoff (`cell_green_mod.f90:452-455`, `:531`, `:633-648`), not cured
+
+- Landed (squash of brent_fix 6554379 + d5651bf): brent_core guess check, 2 eps|b| floor, exact-zero exit;
+  `analysis_mod.f90:257` surface search starts at [s_k, s_k + DS]; the Dirac parity test scales the lapse row by its
+  operands before the time-trace cancellation (`dirac_qnm_mod.f90:723` subtracts lambda^2 TRACE/lapse0).
+- [M] Parity cause (sol lane, ablation one test each): only the exact-zero exit moved DIRAC_PARITY (64 -> 80 eps), via
+  `eos_mod.f90:402` (root 0.40958819225455373 -> ...390, same residual 1.1e-16); the 80-eps entry is the lapse-row
+  cancellation. Scaled measure 32 eps (bar 64). Release suite `--parallel 1`: 74/74, 1099.84 s, peak 2.01 GiB.
+- [M] Kepler class B (scratch trace at r .5515, MPA1_qtail 801x41): relaxation iteration 2 flips h - h_min at node 402
+  from -6.83e-8 to +2.57e-9; the nodal matter scan (`cell_green_mod.f90:452-455`) skips the sub-cell vacuum gap and
+  jumps last = 401 -> 583; the cubic pass (`:529`, `:550-588`) sees the gap but `:531`, `:633-648` count the next
+  positive interval (outside the corotating Kepler radius) as matter; rho/omega target errors 2.78/0.581 at (582,1),
+  then the radius update spikes and "something diverged". Scratch trial 1 (integrate to the first outward cubic root
+  only): r .5515 converges (dif 4.5e-10, chi 0.7049074791, gap 3.136 Hz). Kepler shoot with it: first Newton trial
+  (r 0.5503357) converges, then `mass_radius` dies at `analysis_mod.f90:259` bracketing the mass_s integrand, which is
+  identically zero in GR (caller `analysis_mod.f90:129`). Trial 2 (skip zero rays): residual 1.785e-2 -> 5.085e-4,
+  then a field-converged solve returns 0.227 and the shoot stalls at 0.247; component of the jump unverified.
+  `line_search` (`shoot_solver_2d_mod.f90:137`) has no caller; `shoot_mod.f90:314-319` takes the clamped step directly.
+- Status: chi_Kep (MPA1_qtail) > 0.7049075 converged (scratch cutoff), extrapolated ~0.7050 [D]. Proposed production
+  fix (owner decision, shared Green code): reuse `ray_root_pass` first outward root as the cutoff in
+  `ray_interval_pieces` callers (`cell_green_mod.f90:531`, `green_evaluation_mod.f90:213,220`), effective last cell
+  for `spin_integration_mod.f90:275-276,393-394` and `green_evaluation_mod.f90:296-299`. Open: mass_s zero-integrand
+  surface fit; the shoot's residual jump after 5e-4. Evidence `records/core/brent_kepler_lane_evidence.tar.zst`
+  (md5 3a42003e1aabdfa21a37bdde2fc1ec68: patches, traces, findings.txt, suite log).
+
+## 2026-11-30 — brent_core fix (worktree `brent_fix`, uncommitted): bracket fixed, Kepler still diverges, Dirac parity bar tripped (SUPERSEDED: landed 6202a76 with the parity measure fixed, entry above)
 
 - Owner "fix Bugs 1 and 2 as well" / "can Kepler converge now". Worktree `~/ptmp/GRASS.wt/brent_fix` (base c83822b,
   uncommitted): `brent_mod.f90` tests f(x_guess) once a bracket pair fails, relative floor 2 eps|b| (ZEPS 1e-8 removed),
