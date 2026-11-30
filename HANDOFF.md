@@ -6,6 +6,25 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — Kepler() equation checked: correct (circular equatorial geodesic = RNS formula); cause of high chi_Kep lies elsewhere
+
+- Owner: "check the equation of Omega_K". `analysis_mod.f90:169-171` read against the circular-geodesic condition
+  d/dr[g_tt + 2 Omega g_tphi + Omega^2 g_phiphi] = 0 at the equatorial surface, metric
+  -e^(gama+rho) dt^2 + e^(2 alpha)(dr^2 + r^2 dth^2) + e^(gama-rho) r^2 sin^2 th (dphi - omega dt)^2.
+  With v = (Omega - omega) r e^-rho: (2 + r gama' - r rho') v^2 - 2 r e^-rho (r omega') v - (r gama' + r rho') = 0.
+  r d/dr = s(1-s)/s_pwr d/ds = d/ds / 4 at S_E = 0.5, s_pwr = 1; times 4 gives the code's (8 + dge - dre) form, the
+  positive root is `vek`, Omega_K = omega_e + vek e^rho_e / r_e (`:171`). [hand derivation, not Wolfram]
+- Conventions verified from code: S_E = 0.5 (`tests/CI/para_panel.f90:109`), s_pwr = 1 in both panels
+  (`para_panel.f90:32`), uniform s (`grid_mod.f90:55`) so `deriv_s_1d` (`toolkit_mod.f90:506`) is d/ds, equator =
+  mu index 1 (Lobatto mu(1) = 0, `prepare_common_data` `analysis_mod.f90:467-469`), ww in the same code units as
+  Omega (`perturbation_grid_mod.f90:243`).
+- Verdict: candidate (1) "Omega_K formula wrong" ELIMINATED at the equation level. Not checked: numerical accuracy of
+  dge/dre/doe at the surface (5-point stencil across the density edge, then `interp` to S_E). Latent: the literal 8.0
+  is 8*s_pwr; wrong if s_pwr /= 1 ever returns (cell rule requires s_pwr = 1, `cell_green_mod.f90:93`).
+- Remaining candidates for chi_Kep ~0.845 (and spin ~1130 Hz vs Haensel-type estimate ~1.05 kHz [A]): equilibrium
+  under-resolution at high oblateness (Hamiltonian L2 8.7e-3 at chi .837), J integral, or genuine. Reopen with the
+  LMAX/MDIV resolution check if the owner funds it.
+
 ## 2026-11-29 — Kepler shoot (FIX2 -> Omega_e = Omega_K) diverged; GRASS shedding chi about 0.845; Hamiltonian residual grows with spin
 
 - Owner: "use FIX2 to target Omega_e = Omega_K". Scratch driver on dev 5cf912e+ (cell rule, stop 1e-9), MPA1_SR,
