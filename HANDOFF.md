@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — Static-tide census crash attributed (test-planted grid); one-route landing lane dispatched
+
+- [M] Instrumented rerun (scratch, GREEN_CELL, stop 1e-9): every static-tide solve leaves a valid Green state
+  (`green_state_ready` T at 201 and 401). The crash follows the test's planted nonuniform grid
+  (`test_static_tide.f90`, `s_gp(i) = s_gp(i)+0.25*DS`, expected refusal "density moments"): `green_state_ready`
+  compares the saved grid with `s_gp` (`green_evaluation_mod.f90:82-91`), status 1, `error stop` at
+  `perturbation_grid_mod.f90:648` from `prepare_stationary_grid` (`stationary_f_mode_mod.f90:578`) before the
+  density-moment refusal (`:603-608`). Production static tide on spheres runs (k2 printed, order 2.52). So none of
+  the five census crashes is an ordinary production failure.
+- Owner: "fix all blockers in the test suite ...; fix the real blockers: the two static-tide tests. Re-pinning the uryu
+  GH M4". Lane `GRASS.wt/one_route` (Opus, base 25481d9), brief `~/.celephais/briefs/brief_one_route_opus_20261129.md`:
+  static-tide refusal path, three synthetic-field QNM tests, delete GREEN_NODAL and the selector, stop 1e-9, re-pin
+  all moved pins (uryu GH M4 included), suite cost. Acceptance turn pending.
+
 ## 2026-11-29 — MPA1 spin table at 16 rays (v4) and figure re-rendered; regrid verified under GREEN_CELL
 
 - v4: record `records/qnm/qnm_f_spin_mpa1_v4.md` + TSV + flags TSV + evidence (822 files, md5 verified), lane
