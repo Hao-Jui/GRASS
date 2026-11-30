@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — Kepler shoot (FIX2 -> Omega_e = Omega_K) diverged; GRASS shedding chi about 0.845; Hamiltonian residual grows with spin
+
+- Owner: "use FIX2 to target Omega_e = Omega_K". Scratch driver on dev 5cf912e+ (cell rule, stop 1e-9), MPA1_SR,
+  801 x 41 Legendre, LMAX 10, SHOOT_2D, FIX1 Mb_goal = 2, FIX2 'kepler' (`case default`,
+  `shoot_solver_2d_mod.f90:230-231`), warm start from the v4 chi .837 donor. Evidence
+  `records/core/kepler_shoot_mpa1_evidence.tar.zst` (+ md5).
+- [M] Start model: Kepler Omega 1166.64 Hz vs Equator Omega 1128.03 Hz (deviB = 3.42e-2, sub-Keplerian), ADM mass
+  1.8245, Mb 1.99999, chi 0.8370. The 2D Newton then diverged at step 8 (e_center driven to -1.4e12, ERROR STOP
+  "something diverged"); no Kepler model produced.
+- [M] v3 logs, Kepler - Equator Omega (Hz): chi .700 361, .750 265, .800 160, .812 130, .819 110, .825 91.5,
+  .837 38.6. [D] Zero at chi about 0.843-0.846 (linear 0.846 from the last pair), spin about 1129-1130 Hz, so the
+  figure's 1129.1 Hz line is consistent with GRASS's own Omega_K; GRASS chi_Kep is about 0.845, not 0.837.
+- [M] Hamiltonian constraint L2 along the same sequence: chi .100 8.1e-7, .500 1.2e-4, .700 2.1e-3, .800 5.0e-3,
+  .837 8.7e-3 (AGENTS.md expects O(1e-10) at convergence). New candidate (4) for the high chi_Kep: angular truncation
+  (LMAX 10 / MDIV 41) or the surface treatment at high oblateness. Not discriminated. Cheapest observation: chi .75
+  and .837 at LMAX 16-20 and MDIV 61 (up only, owner), watching Ham L2, chi at fixed Mb and Omega_e, and Omega_K.
+
 ## 2026-11-29 — MPA1 mass-shedding chi ~0.84 is SUSPECT (owner: typical chi_Kep 0.72-0.75)
 
 - GRASS sequence (Mb = 2 Msun, v3/v4) converges to chi = cJ/(GM^2) = 0.837 (`analysis_mod.f90:143`) at 1128 Hz;
