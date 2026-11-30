@@ -14,9 +14,13 @@ program test_m0_rotating_qnm
   use grid_mod, only: make_grid, GridTrig
   use sphere_mod, only: sphere
   use rotation_solver_mod, only: rotation_solver
-  use neutral_result_mod, only: NEUTRAL_OK
+  use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
+  use axisymmetric_fluid_rows_mod, only: local_maps, prepare_local_maps
+  use qnm_tensor_grid_mod, only: helicity_frame_jets
   use displacement_qnm_mod, only: displacement_qnm_setup, displacement_qnm_result, prepare_displacement_qnm, &
-    evaluate_displacement_qnm, solve_displacement_qnm, displacement_point, displacement_grid_point
+    evaluate_displacement_qnm, solve_displacement_qnm, displacement_point, displacement_grid_point, &
+    displacement_projection, prepare_displacement_projection, displacement_quadrature_point, &
+    accumulate_displacement_cowling, displacement_projection_column
   use stationary_metric_mod, only: stationary_point
   use test_utils, only: assert_true, max_or_nan, test_summary, inverse_matrix
   implicit none
@@ -107,6 +111,7 @@ program test_m0_rotating_qnm
   write(*,'(A,2ES11.3,A,ES11.3)') 'RQNM_CHECK4 rows 3, 4 after the local solve (term-scaled) ', result%local_rows, &
     '  global baryon ratio ', result%baryon_ratio
   call assert_true('rows 3 and 4 hold pointwise', max_or_nan(result%local_rows) <= local_bar)
+  call check_charge_projection()
   call overflowing_rows()
   call assert_true('reduced-system residual', result%reduced_residual <= residual_bar)
   call radiation()
@@ -199,6 +204,102 @@ contains
       write(*,'(A)') 'RQNM_CHECK5 below three times the nonrotating floor: sign reported, not barred'
     end if
   end subroutine radiation
+
+  subroutine check_charge_projection()
+    type(displacement_projection) :: projection
+    type(stationary_point) :: point, refused
+    type(local_maps) :: original, gamma_maps
+    complex(wp), parameter :: zero = (0._wp,0._wp), one = (1._wp,0._wp), no_h(4,4) = zero
+    real(wp), parameter :: no_xi(4) = 0._wp, bar = 1.e-13_wp
+    complex(wp) :: d0(setup%nt,setup%nt), column(setup%nt), reference(setup%nt), h(4,4), frame(6,4,4,10)
+    complex(wp) :: energy, domega, momentum(2), hu(4), huu, driven_b
+    real(wp) :: b(setup%nt), dj(setup%nt), z(setup%nt), scale(setup%nt), gap(setup%nt), defects(3), radius, weight, w, c, jc
+    integer :: i, j, k, mode, status, native_status
+    logical :: matches
+
+    j = 1
+    i = minloc(abs(setup%x(:size(setup%weight,1),j)/(1._wp-setup%x(:size(setup%weight,1),j)) &
+      -0.7_wp*setup%x(size(setup%x,1),j)/(1._wp-setup%x(size(setup%x,1),j))), dim=1)
+    call displacement_quadrature_point(setup, i, j, point, radius)
+    original = setup%quad_maps(i,j)
+    weight = setup%weight(i,j)
+    call prepare_local_maps(point, log(original%h), gamma_maps, status, adiabatic_index=5._wp/3._wp)
+    call assert_true('charge projection fixture', status == NEUTRAL_OK .and. Omega_e > 0._wp .and. weight > 0._wp)
+    if (status /= NEUTRAL_OK) return
+    call helicity_frame_jets(radius, setup%grid%mu(j), frame)
+    do mode = 1, 3
+      setup%fixed_rotation = mode == 2
+      if (mode == 3) setup%quad_maps(i,j) = gamma_maps
+      w = merge(-weight, weight, mode == 3)
+      setup%weight(i,j) = w
+      associate(maps => setup%quad_maps(i,j))
+        c = -maps%fluid(3,1)/maps%h
+        jc = maps%j*c
+        d0 = zero
+        call accumulate_displacement_cowling(setup, i, j, point, b, dj, d0, status)
+        call assert_true('charge projection Cowling status', status == NEUTRAL_OK)
+        z = dj-jc*b
+        defects = 0._wp
+        matches = .true.
+        do k = 1, setup%nt
+          call displacement_point(point, maps, zero, setup%quad_xi(:,i,j,k), no_h, status, energy=energy, &
+            delta_omega=domega, fixed_rotation=setup%fixed_rotation)
+          call assert_true('charge projection native D0 status', status == NEUTRAL_OK)
+          reference = w*(b*(energy+maps%j*domega)+dj*domega)
+          scale = abs(w)*(abs(maps%energy*c*b*b(k))+abs(z*domega))
+          gap = abs(d0(:,k)-reference)/max(scale,tiny(1._wp))
+          matches = matches .and. all(gap <= bar)
+          defects(1) = max(defects(1), maxval(gap))
+        end do
+        call prepare_displacement_projection(setup, projection, status)
+        call assert_true('charge projection preparation status', status == NEUTRAL_OK)
+        if (status /= NEUTRAL_OK) exit
+        do k = 1, 10
+          h = frame(1,:,:,k)
+          hu = matmul(h,point%u)
+          huu = sum(point%u*hu)
+          driven_b = -0.5_wp*(huu+sum(point%gi*h))
+          call displacement_point(point, maps, zero, no_xi, h, status, energy=energy, delta_omega=domega, &
+            fixed_rotation=setup%fixed_rotation)
+          call assert_true('charge projection native C0 status', status == NEUTRAL_OK)
+          reference = w*(b*(energy+maps%j*domega)+dj*domega)
+          scale = abs(w)*(abs(maps%energy*c*b*driven_b)+abs(z*domega)+0.5_wp*abs(maps%energy*b*huu))
+          gap = abs(projection%c0(:,k,i,j)-reference)/max(scale,tiny(1._wp))
+          matches = matches .and. all(gap <= bar)
+          defects(2) = max(defects(2), maxval(gap))
+          call displacement_point(point, maps, one, no_xi, h, status, momentum=momentum, &
+            fixed_rotation=setup%fixed_rotation)
+          call assert_true('charge projection native C1 status', status == NEUTRAL_OK)
+          reference = w*(setup%quad_xi(1,i,j,:)*momentum(1)+setup%quad_xi(2,i,j,:)*momentum(2))
+          scale = abs(w)*(abs(setup%quad_xi(1,i,j,:)*momentum(1))+abs(setup%quad_xi(2,i,j,:)*momentum(2)))
+          gap = abs(projection%c1(:,k,i,j)-reference)/max(scale,tiny(1._wp))
+          matches = matches .and. all(gap <= bar)
+          defects(3) = max(defects(3), maxval(gap))
+        end do
+      end associate
+      write(*,'(A,I2,3ES12.4)') 'CHARGE_PROJECTION D0 C0 C1 ', mode, defects
+      call assert_true('charge projection term-scaled defects', matches)
+    end do
+
+    setup%quad_maps(i,j) = original
+    setup%fixed_rotation = .false.
+    setup%weight(i,j) = 0._wp
+    refused = point
+    refused%g(1,1) = abs(point%g(1,1))+1._wp
+    call displacement_point(refused, original, one, no_xi, no_h, native_status, momentum=momentum)
+    call displacement_projection_column(setup, i, j, refused, one, no_xi, no_h, b, dj, column, status)
+    call assert_true('charge projection refuses non-timelike point', status == NEUTRAL_BAD_INPUT .and. status == native_status)
+
+    h = sum(frame(1,:,:,:),dim=3)
+    call displacement_point(point, original, one, no_xi, h, native_status, momentum=momentum)
+    call displacement_projection_column(setup, i, j, point, one, no_xi, h, b, dj, column, status)
+    call assert_true('charge projection valid zero weight', status == NEUTRAL_OK .and. status == native_status .and. all(column == zero))
+    h(1,1) = cmplx(nan,0._wp,wp)
+    call displacement_point(point, original, one, no_xi, h, native_status, momentum=momentum)
+    call displacement_projection_column(setup, i, j, point, one, no_xi, h, b, dj, column, status)
+    call assert_true('charge projection refuses NaN at zero weight', status == NEUTRAL_BAD_INPUT .and. status == native_status)
+    setup%weight(i,j) = weight
+  end subroutine check_charge_projection
 
   ! A node whose row 4 overflows after the local solve must leave local_rows non-finite. The inputs stay finite, so
   ! the node is not refused: its trial carries only the eigenvector's unit component and its local inverse sends

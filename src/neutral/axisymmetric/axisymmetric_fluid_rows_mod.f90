@@ -221,7 +221,7 @@ contains
     if (norm_u <= 0._wp) return
     maps%ut = u(1); maps%uphi = uc(4); maps%ell = grad_log_ut(2:3)
     maps%energy = maps%h/u(1); maps%j = maps%h*uc(4)
-    maps%kappa_tilde = maps%h*u(1)*(point%g(4,4)+uc(4)**2*(1._wp-maps%cs2))
+    maps%kappa_tilde = maps%h*u(1)*(point%g(4,4)+uc(4)**2*(1._wp-row_cs2))
     zero_h = 0._wp; zero_dh = 0._wp
     do k = 1, 4
       fluid = 0._wp

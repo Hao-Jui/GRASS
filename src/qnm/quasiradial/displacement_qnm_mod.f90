@@ -694,15 +694,12 @@ contains
     real(wp), intent(in) :: xi(4), b_test(:), dj_test(:)
     complex(wp), intent(out) :: column(:)
     integer, intent(out) :: status
-    complex(wp) :: energy, momentum(2), delta_omega
+    real(wp) :: b(1), dj(1)
+    complex(wp) :: c1(size(column))
 
-    associate(maps => setup%quad_maps(i,j))
-      call displacement_point(point, maps, lambda, xi, h, status, energy=energy, momentum=momentum, &
-        delta_omega=delta_omega, fixed_rotation=setup%fixed_rotation)
-      if (status /= NEUTRAL_OK) return
-      column = setup%weight(i,j)*(setup%quad_xi(1,i,j,:)*momentum(1)+setup%quad_xi(2,i,j,:)*momentum(2)+ &
-        b_test*(energy+maps%j*delta_omega)+dj_test*delta_omega)
-    end associate
+    call displacement_charge_terms(setup, i, j, point, lambda, reshape(xi, [4,1]), b, dj, status, &
+      h, b_test, dj_test, column, c1)
+    if (status == NEUTRAL_OK) column = column+lambda*c1
   end subroutine displacement_projection_column
 
   subroutine accumulate_displacement_cowling(setup, i, j, point, b_test, dj_test, d0, status)
@@ -712,21 +709,97 @@ contains
     real(wp), intent(out) :: b_test(:), dj_test(:)
     complex(wp), intent(inout) :: d0(:,:)
     integer, intent(out) :: status
-    complex(wp), parameter :: zero = (0._wp, 0._wp), zero_h(4,4) = zero
-    complex(wp) :: column(setup%nt)
+
+    call displacement_charge_terms(setup, i, j, point, (0._wp, 0._wp), setup%quad_xi(:,i,j,:), &
+      b_test, dj_test, status, d0=d0)
+  end subroutine accumulate_displacement_cowling
+
+  ! Row 7 can use a prescribed Gamma_1 while the background density gradient still uses the EOS sound speed.
+  subroutine displacement_charge_terms(setup, i, j, point, lambda, xi, b, dj, status, h, b_test, dj_test, c0, c1, d0)
+    type(displacement_qnm_setup), intent(in) :: setup
+    integer, intent(in) :: i, j
+    type(stationary_point), intent(in) :: point
+    complex(wp), intent(in) :: lambda
+    real(wp), intent(in) :: xi(:,:)
+    real(wp), intent(out) :: b(:), dj(:)
+    integer, intent(out) :: status
+    complex(wp), intent(in), optional :: h(4,4)
+    real(wp), intent(in), optional :: b_test(:), dj_test(:)
+    complex(wp), intent(out), optional :: c0(:), c1(:)
+    complex(wp), intent(inout), optional :: d0(:,:)
+    real(wp) :: background(3,3), norm_u, u(4), uc(4), grad_log_ut(4), c, jc, z(size(b))
+    complex(wp) :: hu(4), huu, driven_b(size(b)), driven_dj(size(b)), rotation(size(b)), pressure(size(b))
+    complex(wp) :: motion(2,size(b)), momentum(2,size(b)), local(3,size(b))
     integer :: k
 
-    associate(maps => setup%quad_maps(i,j))
-      b_test = -matmul(maps%displacement(1,:), setup%quad_xi(:,i,j,:))/maps%n
-      dj_test = -matmul(maps%displacement(2,:), setup%quad_xi(:,i,j,:))
+    status = NEUTRAL_BAD_INPUT
+    if (.not. all(ieee_is_finite(point%g)) .or. .not. all(ieee_is_finite(point%dg))) return
+    if (.not. all(ieee_is_finite(point%gi)) .or. .not. all(ieee_is_finite(point%connection))) return
+    if (.not. all(ieee_is_finite([real(lambda,wp), aimag(lambda)])) .or. .not. all(ieee_is_finite(xi))) return
+    if (present(h)) then
+      if (.not. all(ieee_is_finite(real(h,wp))) .or. .not. all(ieee_is_finite(aimag(h)))) return
+    end if
+    associate(maps => setup%quad_maps(i,j), weight => setup%weight(i,j))
+      background = background_of(maps)
+      if (.not. all(ieee_is_finite(background)) .or. .not. ieee_is_finite(maps%cs2)) return
+      if (maps%n <= 0._wp .or. maps%h <= 0._wp .or. maps%cs2 <= 0._wp) return
+      call circular_velocity(point%g, point%dg, background(3,1), norm_u, u, uc, grad_log_ut)
+      if (norm_u <= 0._wp) return
+      motion = lambda*xi(1:2,:)
+      if (.not. all(ieee_is_finite(real(motion,wp))) .or. .not. all(ieee_is_finite(aimag(motion)))) return
+
+      c = -maps%fluid(3,1)/maps%h
+      jc = maps%j*c
+      b = -matmul(maps%displacement(1,:), xi)/maps%n
+      dj = -matmul(maps%displacement(2,:), xi)
+      driven_b = b
+      driven_dj = dj
+      huu = 0._wp
+      if (present(h)) then
+        hu = matmul(h, u)
+        huu = sum(u*hu)
+        driven_b = driven_b-0.5_wp*(huu+sum(point%gi*h))
+        driven_dj = driven_dj-maps%h*(hu(4)+0.5_wp*uc(4)*huu)
+      end if
+      rotation = 0._wp
+      if (setup%fixed_rotation) then
+        if (.not. all(ieee_is_finite(maps%inverse_fixed))) return
+        jc = 0._wp
+      else
+        if (.not. all(ieee_is_finite(maps%inverse)) .or. maps%kappa_tilde == 0._wp) return
+        rotation = (driven_dj-jc*driven_b)/maps%kappa_tilde
+      end if
+      pressure = driven_b-u(1)*uc(4)*rotation
+      local(1,:) = maps%n*pressure
+      local(2,:) = maps%h*c*pressure
+      local(3,:) = rotation
+      if (.not. all(ieee_is_finite(real(local,wp))) .or. .not. all(ieee_is_finite(aimag(local)))) return
+
+      pressure = maps%energy*(c*driven_b-0.5_wp*huu)
+      if (present(h) .or. lambda /= (0._wp, 0._wp)) then
+        momentum = u(1)*matmul(point%g(2:3,2:3), motion)
+        if (present(h)) momentum(:,1) = momentum(:,1)+hu(2:3)
+        momentum = maps%h*momentum
+      end if
+      if (present(d0)) then
+        z = dj-jc*b
+        do k = 1, size(b)
+          d0(:,k) = d0(:,k)+weight*(b*real(pressure(k),wp)+z*real(rotation(k),wp))
+        end do
+        if (lambda /= (0._wp, 0._wp)) then
+          do k = 1, size(b)
+            d0(:,k) = d0(:,k)+weight*lambda*(setup%quad_xi(1,i,j,:)*momentum(1,k)+ &
+              setup%quad_xi(2,i,j,:)*momentum(2,k))
+          end do
+        end if
+      end if
+      if (present(h)) then
+        c0 = weight*(b_test*pressure(1)+(dj_test-jc*b_test)*rotation(1))
+        c1 = weight*(setup%quad_xi(1,i,j,:)*momentum(1,1)+setup%quad_xi(2,i,j,:)*momentum(2,1))
+      end if
     end associate
-    do k = 1, setup%nt
-      call displacement_projection_column(setup, i, j, point, zero, setup%quad_xi(:,i,j,k), zero_h, &
-        b_test, dj_test, column, status)
-      if (status /= NEUTRAL_OK) return
-      d0(:,k) = d0(:,k)+column
-    end do
-  end subroutine accumulate_displacement_cowling
+    status = NEUTRAL_OK
+  end subroutine displacement_charge_terms
 
   ! The metric and its radial slope at the quadrature points come from one interpolant per point (interp_stencil) that
   ! carries the surface power (s_*-s)**(q+1) of the lapse and spatial trace, q = 1/(Gamma-1) of the EOS tail.
@@ -737,10 +810,10 @@ contains
     integer, intent(out) :: status
     type(stationary_point) :: point
     complex(wp), parameter :: zero = (0._wp, 0._wp), one = (1._wp, 0._wp)
-    real(wp), parameter :: zero_xi(4) = 0._wp
-    real(wp) :: radius, b_test(setup%nt), dj_test(setup%nt), log_beta_r, e_weight, log_phase_r
+    real(wp), parameter :: zero_xi(4,1) = 0._wp
+    real(wp) :: b(1), dj(1), radius, b_test(setup%nt), dj_test(setup%nt), log_beta_r, e_weight, log_phase_r
     complex(wp) :: phase_jet(6,6), lapse(10), lapse_r(10)
-    complex(wp) :: frame(6,4,4,10), column(setup%nt)
+    complex(wp) :: frame(6,4,4,10)
     integer :: i, j, k, n, nt, n_s, n_mu, n_q, first, last
 
     n_s = setup%grid%n_s; n_mu = setup%grid%n_mu; nt = setup%nt; n_q = size(setup%x,1)-1
@@ -792,13 +865,9 @@ contains
         projection%lapse_q(:,2,i,j) = lapse_r
         projection%lapse_q(:,3,i,j) = log_phase_r*lapse
         do k = 1, 10
-          call displacement_projection_column(setup, i, j, point, zero, zero_xi, frame(1,:,:,k), &
-            b_test, dj_test, projection%c0(:,k,i,j), status)
+          call displacement_charge_terms(setup, i, j, point, zero, zero_xi, b, dj, status, frame(1,:,:,k), &
+            b_test, dj_test, projection%c0(:,k,i,j), projection%c1(:,k,i,j))
           if (status /= NEUTRAL_OK) return
-          call displacement_projection_column(setup, i, j, point, one, zero_xi, frame(1,:,:,k), &
-            b_test, dj_test, column, status)
-          if (status /= NEUTRAL_OK) return
-          projection%c1(:,k,i,j) = column-projection%c0(:,k,i,j)
         end do
       end do
     end do
@@ -1001,7 +1070,6 @@ contains
     complex(wp) :: lambda, phase_lambda, frame(6,4,4,10), h(4,4)
     complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), one = (1._wp, 0._wp), two = (2._wp, 0._wp)
     complex(wp) :: u_point(10)
-    complex(wp) :: projection_column(setup%nt)
     real(wp) :: nan, residual, local_rcond, local_isolation, rr
     real(wp) :: reduced_numerator, pencil_norm, coefficient_norm
     real(wp) :: b_test(setup%nt), dj_test(setup%nt)
@@ -1196,16 +1264,8 @@ contains
       do j = 1, n_mu
         do i = 1, n_q
           call displacement_quadrature_point(setup, i, j, point, rr)
-          associate(maps => setup%quad_maps(i,j))
-            b_test = -matmul(maps%displacement(1,:), setup%quad_xi(:,i,j,:))/maps%n
-            dj_test = -matmul(maps%displacement(2,:), setup%quad_xi(:,i,j,:))
-            do jj = 1, nt
-              call displacement_projection_column(setup, i, j, point, lambda, setup%quad_xi(:,i,j,jj), zero_h, &
-                b_test, dj_test, projection_column, status)
-              if (status /= NEUTRAL_OK) return
-              S(:,jj) = S(:,jj)+projection_column
-            end do
-          end associate
+          call displacement_charge_terms(setup, i, j, point, lambda, setup%quad_xi(:,i,j,:), b_test, dj_test, status, d0=S)
+          if (status /= NEUTRAL_OK) return
         end do
       end do
     end if
