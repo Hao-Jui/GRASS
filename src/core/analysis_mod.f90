@@ -254,7 +254,10 @@ subroutine surface_truncated_integrals(values, fluid, results)
     n_fit = min(k, MAX_FIT)
     call cheb_std_base(n_fit-1, n_fit, s_gp(k-n_fit+1:k), enthalpy(k-n_fit+1:k,j) - enthalpy_min, &
                        s_gp(k-n_fit+1), s_gp(k), coeffs(0:n_fit-1))
-    call brent_core(s_gp(k) + 0.5_wp*DS, 1.01_wp, 1.01_wp, 1.e-12_wp, s_surface, enthalpy_offset)
+    ! First pair [s_k, s_k + DS] (the fit is positive on fluid node k), then steps of about DS: near mass shedding the
+    ! fit dips below zero just outside the surface and rises again within a few DS, which x1.01 steps cross unseen.
+    call brent_core(s_gp(k) + 0.5_wp*DS, (s_gp(k) + DS)/(s_gp(k) + 0.5_wp*DS), (s_gp(k) + 0.5_wp*DS)/s_gp(k), &
+                    1.e-12_wp, s_surface, enthalpy_offset)
     n_nodes = k + 1
     nodes(1:k) = s_gp(1:k)
     nodes(n_nodes) = s_surface

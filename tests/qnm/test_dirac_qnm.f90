@@ -297,8 +297,8 @@ contains
     type(stationary_point) :: point
     complex(wp), parameter :: zero = (0._wp,0._wp), one = (1._wp,0._wp)
     complex(wp), parameter :: h0(4,4) = zero, dh0(4,4,4) = zero, ddh0(4,4,4,4) = zero
-    complex(wp) :: jets(6,10), background(4,4), metric(4,4), stress(4,4), rows(5,-1:2), lambda
-    real(wp) :: fields(5,6), xi(4), largest, row_scale(5)
+    complex(wp) :: jets(6,10), background(4,4), metric(4,4), stress(4,4), rows(5,-1:2), lambda, lapse_term
+    real(wp) :: fields(5,6), xi(4), largest, row_scale(5), inverse_lapse, lapse_scale
     ! The trials of make_trial_functions on the setup's basis.
     real(wp) :: trial_columns(trial_setup%nt,trial_setup%nt)
     integer :: i, j, f, t, n
@@ -310,6 +310,7 @@ contains
     if (.not. trial_setup%fluid(i,j)) error stop 'test_dirac_qnm: parity point outside fluid'
     call displacement_grid_point(trial_setup, i, j, point)
     call linearized_ricci(point, h0, dh0, ddh0, background, background_only=.true.)
+    inverse_lapse = sqrt(-point%gi(1,1))
     largest = 0._wp
     do f = 0, 5
       do t = 1, 6
@@ -317,6 +318,7 @@ contains
         if (f > 0) fields(f,t) = 1._wp
         if (f == 0 .and. t > 1) cycle
         call dirac_metric_jets(point, trial_setup%grid%r(i), fields, jets)
+        lapse_scale = 1._wp
         do n = -1, 2
           lambda = n*one
           if (f == 0) then
@@ -332,9 +334,13 @@ contains
           if (status /= NEUTRAL_OK) error stop 'test_dirac_qnm: parity stress refused'
           call project_dirac_rows(point, lambda, jets, stress, background, rows(:,n), status, .true.)
           if (status /= NEUTRAL_OK) error stop 'test_dirac_qnm: parity curvature refused'
+          ! The lapse row subtracts the time-trace term. Scale by both operands before cancellation.
+          lapse_term = lambda**2*rows(2,n)*inverse_lapse
+          lapse_scale = max(lapse_scale, abs(lapse_term), abs(rows(3,n)+lapse_term))
           rows(2,n) = lambda*rows(2,n)
         end do
         row_scale = max(1._wp, maxval(abs(rows),dim=2))
+        row_scale(3) = max(row_scale(3), lapse_scale)
         largest = max_or_nan([largest, abs(rows(odd,0))/row_scale(odd), &
           abs(rows(even,1)-rows(even,-1))/row_scale(even), &
           abs(rows(even,2)-rows(even,0))/row_scale(even), &

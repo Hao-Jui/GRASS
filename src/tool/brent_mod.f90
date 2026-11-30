@@ -13,7 +13,6 @@ module brent_mod
 
   integer, parameter, private :: MAX_ITER_BRACKET = 200
   integer, parameter, private :: MAX_ITER_BRENT   = 100
-  real(wp), parameter, private :: ZEPS = 1.0e-8_wp
 
 contains
 
@@ -29,9 +28,9 @@ recursive subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value
   real(wp), intent(in), optional :: relative_tol
   logical, intent(out), optional :: found ! with it present, a missing bracket is returned instead of fatal
 
-  real(wp) :: a, b, c, d, e, fa, fb, fc, p, q, r, s, xm, tol1, x0
+  real(wp) :: a, b, c, d, e, fa, fb, fc, p, q, r, s, xm, tol1, x0, fx0
   integer  :: iter
-  logical  :: bracketed
+  logical  :: bracketed, have_fx0
 
   x0 = x_guess
   if (present(small_guess)) then
@@ -47,7 +46,12 @@ recursive subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value
   ! PHASE 1: Adaptive geometric bracketing — scale outward until
   !          f(a) and f(b) have opposite signs.
   !          scale_up/scale_down are typically 1.1–2.0.
+  !          Equal end signs can hide two roots around the guess (a guess
+  !          inside a narrow dip, as the surface searches' s_k + DS/2 near
+  !          mass shedding): once a pair fails, f(x0) is tested and a sign
+  !          change takes [b, x0], the side below the guess.
   ! ====================================================================
+  have_fx0 = .false.
   bracket_loop: do iter = 1, MAX_ITER_BRACKET
     a = a * scale_up
     b = b / scale_down
@@ -65,6 +69,16 @@ recursive subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value
     end if
 
     if (fa * fb <= 0.0_wp) then
+      bracketed = .true.
+      exit bracket_loop
+    end if
+
+    if (.not. have_fx0) then
+      call f(x0, fx0)
+      have_fx0 = .true.
+    end if
+    if (.not. ieee_is_nan(fx0) .and. fb * fx0 <= 0.0_wp) then
+      a = x0; fa = fx0
       bracketed = .true.
       exit bracket_loop
     end if
@@ -111,12 +125,13 @@ recursive subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value
       fa = fb; fb = fc; fc = fa
     end if
 
-    tol1 = 2.0_wp * ZEPS * abs(b) + 0.5_wp * tol
+    ! Machine precision as the relative floor (NR's EPS), so tol is honoured down to rounding.
+    tol1 = 2.0_wp * epsilon(b) * abs(b) + 0.5_wp * tol
     if (present(relative_tol)) tol1 = 2.0_wp * relative_tol * abs(b) + 0.5_wp * tol
     xm = 0.5_wp * (c - b)
 
-    ! Convergence: bracket width or residual below tolerance
-    if (abs(xm) <= tol1 .or. abs(fb) < epsilon(fb)) then
+    ! Convergence: bracket width, or an exact zero (a residual threshold would depend on the scale of f)
+    if (abs(xm) <= tol1 .or. fb == 0.0_wp) then
       return_value = b
       return
     end if
