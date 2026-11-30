@@ -6,6 +6,26 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Vacuum QNM node terms by the covariant product rule LANDED (8d72f0c)
+
+- Change: `vacuum_node_terms` (`qnm_tensor_grid_mod.f90:734-812`; callers `displacement_qnm_mod.f90:334`,
+  `potential_qnm_mod.f90:1358`, no interface change) builds the lambda^0..2 node coefficients from 10 static
+  curvature evaluations per interior node (was 100, by a three-sample quadratic fit). One route; the fit's ~1e-10
+  end-node error is gone. No production procedure added. New unit check `check_vacuum_terms`
+  (`tests/qnm/test_qnm_tensor_grid.f90:137`): coefficients vs a direct curvature action, 12 cases, 1.72e-15.
+- Speed [M], 801x16, 1 thread, single paired runs: `vacuum_node_terms` 6.084 -> 0.787 s on MPA1_SR chi .55 F; row walls
+  F .55 32.40 -> 26.34 s (-19 %), F .025 28.87 -> 23.30 s (-19 %), H1 .750 37.18 -> 31.50 s (-15 %).
+- Accuracy and completeness [M]: pole movement |dIm| <= 4.5e-14 (bar 1e-13: F .025 at 45 % of the bar, others
+  <= 23 %), |dRe|/|Re| <= 8.9e-14 (bar 1e-12); same Newton steps, node counts, overlap flags (H1 .750 overlap .87763).
+  dIm relative to the TT width: -1.4e-10 (F .55), -6.6e-5 (F .025), -2.4e-9 (H1 .750). Census MPA1_SR axis .80
+  401x8 (5,3): 34/34 candidates and poles with equal labels, damping signs and statuses, no incomplete window.
+  Release suite 74/74 (serial 1103 s), no pin or bar moved. Peak RSS 6.12 GiB.
+- Status change at absurd inputs only (accepted at acceptance): mass 4.47e153 DEGENERATE -> OK, 2e154 BAD_INPUT ->
+  DEGENERATE (overflow of the retired sampled arithmetic).
+- Leftover: `quadratic_block_terms` (:659) now has no production caller, only two tests (`tests/qnm/test_displacement_qnm.f90:328`, `test_qnm_block_sweep.f90:106`);
+  removal is an owner decision. Isolation values moved by factors 0.3-4.5 (3.86e11 -> 1.75e12 on F .55): unexplained.
+- Evidence `records/qnm/vacuum_product_rule_evidence.tar.zst` (+ .md5). Byte comparisons of QNM rows must use 8d72f0c+ as base.
+
 ## 2026-11-30 — Displacement charge-assembly oracle (measurement, no production change)
 
 Record `records/qnm/charge_assembly_oracle.md`, evidence `records/qnm/charge_assembly_oracle_evidence.tar.zst` (+ .md5).
