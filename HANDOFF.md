@@ -6,6 +6,29 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Seeded route as production entry by sequence carry-over: design round says do not build (Opus, read-only)
+
+Owner chose "sequence carry-over" (previous model's modes seed the next model, survey for completeness). Design round
+(brief `~/.celephais/briefs/brief_seedentry_opus_20261130.md`, at f9b411f, nothing run) recommends against building it.
+Awaiting the owner's ruling; nothing implemented.
+
+- Completeness gap is measured, not hypothetical [M]: `spin-summary.tsv` in `qnm_roots_spin_mpa1_evidence.tar.zst`
+  (801x8, trials (5,2)) has roots R = 11, 11, 11, 13, 16, 20, 22, 23, 25, 25 at chi = .025 ... .45: new roots enter
+  the band at the lower edge at almost every spin step. Seeding re-finds carried roots only; no parameter-free
+  trigger sees an entry, so a survey would be needed at nearly every model (dispatcher checked the counts).
+- Cost [M counts, A comparison]: survey = 9-10 training LUs + 1.0-1.8 LUs per root (21-53 true evaluations for
+  R = 11-25); seeded = 3-5 LUs per root (`seeded_newton_deferral.md`). Break-even R <= 8; recorded R >= 11. Wall ratio
+  unmeasured; counts compare 801x8 (5,2) survey with 801x16 (8,3)/(10,3) seeded rows.
+- Production facts [C]: only `constantJ_mod.f90:25-34` runs QNM per model in-process; `MRcurve_mod.f90:27` sets
+  output false; `shoot_v2` runs one `shoot_single` (`shoot_mod.f90:41-45`). The paper F/H1 spin table is a chain of
+  separate processes (scratch driver), unreachable by in-process carry-over.
+- If built anyway: minimal set C1-C4 in the lane's report (optional seeds on `survey_displacement_background`,
+  optional `shared_operator` on `solve_displacement_qnm`, `analysis_mod.f90:373-376`, `starting_model_mod.f90:75`),
+  plus a new constant K (survey every K models).
+- Adjacent, not fixed: the neutral refresh loop runs a full QNM survey on every pass although only the last is
+  printed (`shoot_mod.f90:138-139`); every task runs QNM on the starting model (`starting_model_mod.f90:69-71`).
+- Reopen if: a production survey at 801x16 needs >= 3 LUs per root, or a sequence with a stable band and R <= 5.
+
 ## 2026-11-30 — Vacuum QNM node terms by the covariant product rule LANDED (8d72f0c)
 
 - Change: `vacuum_node_terms` (`qnm_tensor_grid_mod.f90:734-812`; callers `displacement_qnm_mod.f90:334`,
