@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — MPA1_SR tail vs SLy crust: enthalpy budget explains the radius shift; a one-piece tail cannot be both smooth and crust-like
+
+- [D] Enthalpy budget H = ln(h_join/h_surface) = int dp/(e+p) from the surface to the SR first-row pressure
+  p1 = 1.947e32 dyn/cm^2 (awk on `eos/SLy.dat`, `eos/MPA1_SR.dat` rows 1, loader tail `eos_mod.f90:150-160`):
+  SLy crust 0.02031 (outer crust to neutron drip e 4.3e11: 0.00996); loader tail G = 1.8: 0.00596 (3.4x less).
+- [D] Static envelope shift dR ~ dH R^2 (1 - 2M/R)/M with the SR star (M 1.7631 Msun, R 12.018 km): 0.451 km vs
+  measured 0.490 km (MPA1_crust R 12.508). The missing enthalpy budget accounts for ~92 % of the radius gap.
+- [D] Loader family p = K n^G, e = a n + p/(G-1): p and h at the join fix K, a; continuous c_s^2 fixes G = 1.8 (the
+  current tail). Matching the crust budget needs G = 1.151 (c_s^2 jumps x0.640 at the join, a kink like the splice's).
+  "Stiffer" here means more pressure below the join, i.e. LOWER G. Smooth AND crust-like needs >= 2 more parameters
+  (multi-piece or smooth G(n)); thermodynamic consistency is automatic for any monotone p(n) with e from the first law.
+- Not measured: chi_Kep with a crust-budget tail (expected toward 0.70-0.71 since the crust moved it 0.84 -> 0.70 and
+  core-fit differences are <= 0.005; the envelope mass distribution of a G = 1.15 tail differs from the crust).
+  A tail rule is a loader change (new behaviour/parameter): owner decision; no edit made. Such a tail reproduces the
+  thin low-density envelope suspected (cause 1, resolution) in the crusted pole-Im failure; it removes only the kinks
+  (cause 2). Cheapest discriminator remains sphere F refinement 2/4 on MPA1_crust (awaiting owner).
+
 ## 2026-11-30 — Astra end-to-end audit of the m = 0 QNM workflow: incremental gains only, no new fundamental algorithm
 
 - Owner-permitted Astra spawn (brief `~/.celephais/briefs/brief_qnm_audit_astra_20261130.md`), read-only;
