@@ -6,7 +6,7 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
-## 2026-11-30 — eos/MPA1_qtail.dat (MPA1_SR core + budget-tuned quadratic-Gamma tail): chi_Kep (0.7025, ~0.708], R 12.494 km
+## 2026-11-30 — eos/MPA1_qtail.dat (MPA1_SR core + budget-tuned quadratic-Gamma tail): chi_Kep (0.7045, 0.705], R 12.494 km
 
 - Owner request "build the tuned quadratic tail and rerun the shedding chain". `eos/MPA1_qtail.dat` (git-ignored,
   md5 ddc7971231ed85fd874a8d79c7d62443, 15931 rows): rebuild `cd eos && awk -f qtail_build.awk MPA1_SR.dat SLy.dat >
@@ -24,6 +24,16 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
   qtail / crust / MPA1.dat / SR: chi .5 613.7 / 610.0 / 612.9 / 750.3; .6 383.2 / 378.5 / 381.2 / 551.9; .7 67.5 / 47.1 /
   59.0 / 361.5. qtail .7025 46.74 Hz (spin 1071.5, R_circ 17.04 km); shoots .705, .70625, .71 failed. chi_Kep in
   (0.7025, ~0.708] (linear zero 0.7081 from .70/.7025; the gap's drop accelerates and .705 failed, so lower).
+- [M] Owner "run Kepler() to find the limit": FIX2 = kepler 2D shoot (Omega_e = Omega_K at Mb = 2,
+  `shoot_solver_2d_mod.f90:230`; scratch driver sentinel chi_goal < 0, worktree qtail_chain) warm from chi .7025 (gap
+  4.4 %) and from .7045 (gap 1.8 %): both "something diverged" (`spin_relaxation_mod.f90:381`) on the first trial after the
+  Jacobian. Fine chi steps: .7035 gap 35.53 Hz (r_ratio .56450), .7045 19.15 Hz (.55793, R_circ 17.30 km); .7050 failed
+  (brent bracket), .7055 failed (diverged). Gap is linear in r_ratio (2491, 2482 Hz per unit over the three points) -> zero
+  at r_ratio 0.5502; chi(r_ratio) flattens there (dchi/dr -0.22 -> -0.15, quadratic extrapolation chi 0.7050; gap^2 is
+  also linear in chi, zero at 0.7049). chi_Kep in (0.7045, 0.705], extrapolated 0.7049-0.7050 [D]; the Kepler model itself
+  was NOT converged. Causes of the shoot failure not discriminated: Newton overshoot past the limit (no equilibrium there)
+  vs relaxation failing near the equatorial cusp; discriminator = fixed-r_ratio Mb shoots at r 0.553/0.551 (needs a
+  driver that overrides the restart r_ratio) or a damped kepler step (solver change, owner decision).
 - Verdict: a smooth (C1 Gamma), first-law-exact tail carrying the SLy crust's enthalpy budget reproduces the crusted
   star (R within 0.11 %, chi_Kep inside the crusted 0.70-0.715 band) with no crust table; the budget is the controlling
   quantity. Not run: QNM on MPA1_qtail (it would separate the crust pole-Im causes: same thin envelope, no kinks).
