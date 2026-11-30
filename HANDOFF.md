@@ -6,6 +6,21 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Starting-model mode surveys skipped in shoots LANDED 5e27a43 (owner: "skip the starting-model survey in shoots")
+- `single_model` (`src/core/starting_model_mod.f90:62-90`): with `run_task == shoot` both panel switches
+  (`quasi_radial_modes`, `non_radial_modes`) are off for the starting model and restored before the shoot loop; the
+  starting block prints "Mode surveys skipped for the starting model of a shoot." and then "unavailable = switched off
+  (...)" for both sectors (wording not fixed: the m = +-2 reason lives in `miscellaneous_mod.f90:276`, owner-edited file).
+  OneModel, MRbuild and constantJ unchanged. Only printing reads survey results (rg of all result arrays).
+- [M] Owner shoot (MPA1_SR, Mb 2, chi .5, 401x41, 16 rays, 300-15000 Hz), dev 91680d0 +/- skip, one thread
+  (VECLIB/OMP/OPENBLAS = 1): wall 662.07 -> 364.61 s (-45 %), peak 3.26 -> 3.25 GiB; target equilibrium, all 82 mode
+  rows and TT estimates byte-equal. Threaded Accelerate (VECLIB unset), skip: 309.32 s, 3.61 GiB. Suite 74/74, 500.3 s.
+- [M] Reproducibility: threaded vs one-thread runs of the same binary differ in target Im by up to 6.9e-11 Hz (m = 0)
+  and 1.3e-9 Hz (m = +-2), Re identical to printed digits. Astra's instrumented 850da43 build differs from uninstrumented
+  dev by up to 4.3e-11 / 3.8e-9 Hz (<= 3e-12 code units): byte comparisons need one thread and uninstrumented builds.
+- Still open (owner): the neutral-shoot refresh loop surveys on every pass (`shoot_mod.f90:~138`).
+- Evidence `records/core/shoot_start_skip_evidence.tar.zst` (+ .md5).
+
 ## 2026-11-30 — QNM survey dependency graph (Astra turn 3) LANDED a7ee388; graph in `docs/qnm_survey_dag.md`
 - Record `records/qnm/survey_scrutiny_astra.md` (363 lines, base 850da43): measured map, twelve ranked changes,
   quantity-level dependency graph (§ "Dependency graph", §1-4). Evidence `records/qnm/survey_scrutiny_astra_evidence.tar.zst`
