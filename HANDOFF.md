@@ -6,6 +6,31 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Product-rule oracle and chi .55 F clock (measurement, no production change)
+
+Record `records/qnm/product_rule_oracle.md`, evidence `records/qnm/product_rule_oracle_evidence.tar.zst` (+ .md5).
+Tests the first proposal of `qnm_perf_stage3_astra.md` (10 static curvature evaluations per node instead of 100 in
+`vacuum_node_terms`, `qnm_tensor_grid_mod.f90:737-785`).
+
+- Identity HOLDS on six points (N=1 K=100 rotating fixture, axis ratio .99, 201x6; m = 0, +-2; both carrier signs) [M]:
+  held-out action at lambda = .17 - .62i against a direct curvature action: product rule 1.37e-15, native fit 1.76e-15.
+  Wrong variant (tphi term reversed): 0.154, 1.7e13 times the correct defect. Scope limit: one nearly spherical
+  polytrope; no realistic EOS, no fast rotation.
+- Coefficient comparison: lambda^0 <= 1e-15, lambda^1 <= 6e-13, lambda^2 up to 1.51e-10 at the FIRST and LAST interior
+  nodes (12 misses of the 1e-12 reference). The difference is in the native three-point quadratic fit: entries that
+  are analytically zero come out 2.3e-10 natively, 0 by the product rule. So production lambda^2 blocks carry ~1e-10
+  relative fit error at the two end nodes; a replacement changes coefficients at that level, well above the 1e-13
+  pole-Im bar, so a pole comparison (not coefficient identity) decides any landing.
+- Clock, MPA1_SR chi .55 F seed, 801x16, trials (8,3), 1 thread [M]: row 32.86 s, peak 5.61 GiB;
+  `vacuum_node_terms` 6.00 s; rest of setup 1.76 s; standalone classifier 3.68 s; projection preparation 5.01 s
+  (2.49 root + 2.51 TT); TT readout 5.37 s including its preparation; one forward column on the live LU 0.113 s;
+  one derivative-action column 0.0081 s. Ceiling of the product rule 0.9 x 6.00 = 5.40 s = 16.4 % of the row [A],
+  before the cost of the replacement contractions. The one-column time 0.113 s settles the stage-2 unknown t1
+  (its bracket was [0.03, 0.27] s).
+- Unverified: row isolation 1.057e12 (archive) -> 3.863e11 on this replay; pole moved (-2.4e-13, +5.6e-14).
+- Next (owner decision): implement the product rule inside `vacuum_node_terms` (shared by displacement and IL) and
+  compare poles on the seeded rows + one sensitive survey (stage-3 record §5). Not started.
+
 ## 2026-11-30 — Cell Green matter cutoff at the first outward root LANDED (4dfeb52)
 
 - Fix: `ray_root_pass` stops at the first outward cubic root and sets the effective last cell
