@@ -20,11 +20,19 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
   Chebyshev fit of h - h_min is positive at s_k, crosses zero at ~0.50005 (the surface), dips to -2.2e-5 at ~0.5023 (the
   corotating Kepler radius, 1.8 DS outside) and recrosses at ~0.5044. brent_core starts at s_k + DS/2 = 0.500625 (inside
   the dip) but tests only x*1.01^n and x/1.01^n: the first pair 0.5056 (+) / 0.4957 (+) already straddles both roots, so no
-  sign change is ever seen. Cause: the bracket search never evaluates f(x_guess) (`brent_mod.f90:51-71`); it fails
-  whenever the Kepler radius lies within ~2.3 DS of the equatorial surface (here at gap ~12 Hz, 1.1 %).
+  sign change is ever seen. CORRECTED same day: with a brent_core guess check added, the probe failed again on ray 2
+  (k 400, guess 0.499375 on the fluid side, whole dip 0.5001-0.5043 inside the first x1.01 shell). Cause = the call
+  site's x1.01 step (~4 DS at s 0.5) wider than the dip (~3.5 DS); the missing f(x_guess) test is a secondary flaw.
 - Consequences: shoot failures near shedding are NOT evidence of shedding. Supersedes the upper ends "chi_Kep <= .705"
   (qtail), ".7025/.705 failed" (MPA1_crust), ".7125 failed" (MPA1.dat), ".84" (MPA1_SR) as bounds; only converged models
   (lower bounds) and the gap extrapolations stand: qtail chi_Kep > 0.7045, extrapolated 0.7049-0.7050 [D].
+- [M] brent_core review (owner "is there a bug in brent_core?"), scratch standalone compiles of dev brent_mod: (1) tol1 =
+  2 ZEPS |b| + tol/2 with ZEPS = 1e-8 (`brent_mod.f90:16,114`; Numerical Recipes' EPS is machine precision, 3e-8 was
+  single precision): atan(1e9 (x - r)) with tol 1e-12 returns |x - r| 7.4e-9, with relative_tol = eps 1e-15. Every
+  2026-11 caller passes relative_tol except `analysis_mod.f90:257` (tol 1e-12, surfaces located to ~1e-8 in s; effect
+  on the integrals unmeasured) and the find_omega_e/zbrent_rot wrappers (tol 1e-5 there anyway). (2) the exit
+  abs(fb) < epsilon(fb) (`:119`) is absolute: f = 1e-17 (x - r) returns |x - r| 4.9e-3 (NR tests fb == 0); no caller with
+  so small a residual scale identified (surface fit slope ~0.02 -> 1e-14 in s), not checked for all. Neither caused (A).
 - Class (B) not discriminated: the kepler shoot's first trial aims at r ~ 0.5502 (gap is linear in r_ratio, so Newton
   lands on the limit itself, where h is tangent to h_min at the equator); overshoot vs jump size untested until (A) is
   fixed. Fix options (owner decision, shared code; none applied): brent_core phase 1 evaluates f(x_guess) and tests
