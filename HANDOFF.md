@@ -6,6 +6,40 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — One refinement engine for survey certification and seeded refinement: feasible in part (Opus, read-only)
+
+Feasibility round (brief `~/.celephais/briefs/brief_refine_unify_opus_20261130.md`, at f9b411f, nothing run). No
+implementation; owner decisions D1-D5 pending.
+
+- Code facts [C] (S = `qnm_mode_mod.f90`): survey `certify` (S:1184-1311) is a budgeted quasi-Newton (chord)
+  iteration: true value mu, slope from a central difference of the surrogate model (S:1225-1235), update
+  `next = omega - step` (S:1269); the exact slope from `certify_split` only sets the correction applied after
+  acceptance (S:1260-1263, S:727). Budget 3 condition-checked evaluations, floor measurement, one retry. Seeded
+  `newton_qnm_root` (S:420) is exact-slope Newton, 30 iterations, Muller fallback, then a fresh full evaluation at
+  the returned point. Displacement survey passes `correct_model_step=.true.` and no exact certification
+  (`displacement_qnm_mod.f90:177-179`); IL passes `exact_certification=.true.` (`potential_qnm_mod.f90:173,241`).
+  A third seeded route exists: `sampled=.true.` (tests only). Neither `solve_displacement_qnm` nor
+  `solve_potential_qnm` has a `src` caller.
+- Shared (written twice today): scalar update mu/s, relative-step stop, budget, finite/zero refusals. Engine =
+  `newton_qnm_root` extended in place (optional locality centre/radius, last evaluated point, curvature slot,
+  predictor); the probe loop of `certify` (~95 lines) disappears; net about -25 lines [A]. No function added.
+- Must stay survey-specific: window bookkeeping, cache/certificates/training samples, floor measurement and retry,
+  condition-checked evaluations within 1e-6 |omega|. Seeded-specific: start triple, Muller fallback, final full
+  evaluation and classification.
+- Risk: survey iterates are Hermite training points (S:1518-1520), so a slope change can alter candidates and
+  incomplete windows (precedent: three roots lost, `p1_harmonic_preconditioner.md`). Root moves expected: IL at
+  rounding, displacement ~1e-12 toward the exact root [A]; Im gaps of the model slope on IL <= 6.0e-15 [M]
+  (`il_batch1.md:33-43`).
+- Plug-ins: Halley and the directional exact slope fit the engine/closures and serve both routes; the coupled chord
+  and the bordered scalar are incompatible with survey certification (fresh condition-checked LU required) and can
+  enter only as seeded evaluators or predictions.
+- Speed: small in the survey (~1.5 LUs per root in certification; value-first certification with adjoint slope was
+  +4.7 % slower on displacement, HANDOFF E3). The gain is one stop rule and one correction convention, and a clean
+  discovery / refinement split.
+- Proposed migration: (1) engine optionals, bitwise gate; (2) `certify` through the engine with one slope per
+  evaluation, gated by the axis .80 census 34/34 and a rotating IL survey pairing; (3) Halley, seeded rows first;
+  (4) directional slope in closures; (5) chord/bordered predictor, seeded only. Alternative for speed only: skip (2).
+
 ## 2026-11-30 — Retired QNM block fit removed (a4a2b5e)
 
 `quadratic_block_terms` and its export removed from `qnm_tensor_grid_mod.f90` (-57 lines); `quadratic_block_value`
