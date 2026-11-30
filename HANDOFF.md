@@ -6,6 +6,28 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — brent_core fix (worktree `brent_fix`, uncommitted): bracket fixed, Kepler still diverges, Dirac parity bar tripped
+
+- Owner "fix Bugs 1 and 2 as well" / "can Kepler converge now". Worktree `~/ptmp/GRASS.wt/brent_fix` (base c83822b,
+  uncommitted): `brent_mod.f90` tests f(x_guess) once a bracket pair fails, relative floor 2 eps|b| (ZEPS 1e-8 removed),
+  exit on bracket width or fb == 0 (|fb| < eps removed); `analysis_mod.f90:257` starts at [s_k, s_k + DS] with ~DS steps;
+  `test_brent` Tests 3-5. The `perturbation_grid_mod.f90:171` start change was reverted (it broke
+  physical_f_mode_newtonian: "cell Green rule: EOS knot crossing lost its bracket", `eos_product_quadrature_mod.f90:550`).
+- [M] Full suite (`ctest --preset release`, 467 s): 73/74; `test_dirac_qnm_spectrum` fails 'frequency-independent Dirac
+  blocks to rounding' (`tests/qnm/test_dirac_qnm.f90:347`, bar 64 eps = 1.42e-14): DIRAC_PARITY 1.78e-14 (80 eps); main-tree
+  build log 7.1e-15 (32 eps, commit of that build not verified). Passed in the previous run without the bug 1-2 edits.
+  Cause not isolated (candidates: ZEPS removal moves surface roots by up to ~1e-8; exact-zero exit moves relative_tol roots
+  by ulps); inference, not checked: the parity rows are an algebraic identity at one point, so a background shift changes
+  only the rounding draw. Not landed; owner ruling needed (bar vs dropping bugs 1-2).
+- [M] Pinned-axis probe (MPA1_qtail, fixed h_c of the chi .7045 model, r_ratio -0.0005 steps): converges to r .5520
+  (chi .704897, gap 4.38 Hz; old code stopped at .555), then "something diverged" at .5515 (`spin_relaxation_mod.f90:377-382`).
+  Identical with and without bug 1-2 edits to 6-7 digits. FIX2=kepler shoot from chi .7045: still diverges on its first
+  Newton trial ("Error: 1.785124E-02, Iterations 52"). Class (A) bracket failure fixed; class (B) relaxation divergence
+  ~3 Hz short of the extrapolated limit (r_K ~ 0.5502) is the remaining blocker, cause undiscriminated (no equilibrium past
+  a cusp vs relaxation failing near it). chi_Kep stays > 0.704897 converged, extrapolated 0.7049-0.7050 [D].
+- Reopen: owner ruling on the parity bar or bug 1-2 split; class B diagnosis only if asked. Logs: scratchpad
+  `qtail/brent_validate3.out`, `run/probe_fixed3`, `run/kepler_fixed3` (transient; archive before pruning brent_fix).
+
 ## 2026-11-30 — Near-shedding shoot failures: surface-finder bracket defect (`analysis_mod.f90:257` via `brent_mod.f90:51-71`), not mass shedding
 
 - Owner "see why kepler did not converge". Two failure classes across all MPA1 chains (logs in
