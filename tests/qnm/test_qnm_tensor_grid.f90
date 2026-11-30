@@ -96,6 +96,7 @@ program test_qnm_tensor_grid
     call solve_case(201, 4, omega_damped, rcond, solve_error)
   end if
   call classifier_overflow()
+  call check_vacuum_terms()
   call test_summary('qnm_tensor_grid')
 
 contains
@@ -132,6 +133,90 @@ contains
     call assert_true('classifier ratio finite without overflow', status(1) == NEUTRAL_OK .and. ieee_is_finite(lorenz(1)))
     call assert_true('classifier ratio non-finite with overflowing nodes', .not. ieee_is_finite(lorenz(2)))
   end subroutine classifier_overflow
+
+  subroutine check_vacuum_terms()
+    use para_mod, only: active_theory, THEORY_GR, model_family, MODEL_NS, solver_type, angular_collocation, &
+      COLLOCATION_LEG, run_task, shoot, output, disk_present, eos_file, initialize_theory, timing, &
+      shooting, SHOOT_2D, FIX2, e_center, p_center, h_center, enthalpy_min, C, G, KAPPA, KSCALE, r_ratio, mass, &
+      neutral_equilibrium_tol
+    use eos_mod, only: loadEos, p_at_e, h_at_p
+    use grid_mod, only: GridTrig
+    use sphere_mod, only: sphere
+    use rotation_solver_mod, only: rotation_solver
+    use perturbation_grid_mod, only: block_row, uniform_background_enthalpy
+    use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
+    use qnm_tensor_grid_mod, only: vacuum_node_terms, quadratic_block_value, metric_jets_from_units
+    complex(wp), parameter :: lambda = (0.17_wp, -0.62_wp)
+    integer, parameter :: reflected(10) = [1, 2, 3, 4, 6, 5, 8, 7, 10, 9]
+    real(wp), parameter :: reflection(10) = [1._wp, -1._wp, 1._wp, 1._wp, -1._wp, -1._wp, 1._wp, 1._wp, 1._wp, 1._wp]
+    type(qnm_grid) :: grid
+    type(stationary_point) :: geometry
+    type(block_row), allocatable :: terms(:,:), blocks(:)
+    complex(wp) :: unit_rows(10,10,6), units(6,10,10,6), jet(6,10), sample(6,10), jets(6,10)
+    complex(wp) :: direct(10), action(10), rows(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4), gradient(4,4,4)
+    real(wp) :: mass_length, random_values(6,10,2), error, gap
+    integer, allocatable :: seed(:)
+    integer :: m_mode, sign, i, j, node, status, seed_size, nodes(3)
+    logical :: wet
+
+    SDIV = 201; MDIV = 41; neutral_equilibrium_tol = 1.e-12_wp
+    active_theory = THEORY_GR; model_family = MODEL_NS; solver_type = 'uniform'
+    angular_collocation = COLLOCATION_LEG; run_task = shoot; output = .false.; disk_present = .false.
+    eos_file = 'MPA1'
+    call initialize_theory()
+    timing = .false.; shooting = SHOOT_2D; FIX2 = 'neutral'
+    call loadEos
+    e_center = 1.e15_wp*C*C*KSCALE; p_center = p_at_e(e_center); h_center = h_at_p(p_center)
+    call make_grid
+    call GridTrig
+    r_ratio = 1._wp
+    call sphere
+    call rotation_solver
+    r_ratio = 0.99_wp
+    call rotation_solver
+    mass_length = mass*G/(C*C*sqrt(KAPPA))
+    call prepare_qnm_grid(SDIV, 6, grid)
+    nodes = [41, 2, grid%n_s-1]; j = 3
+    i = nodes(1)
+    wet = uniform_background_enthalpy(grid%r(i), grid%mu(j), grid%potentials(:,1,i,j)) > enthalpy_min
+    wet = wet .and. grid%potentials(4,1,i,j) /= 0._wp
+    call random_seed(size=seed_size)
+    seed = [(9187+17*i, i = 1, seed_size)]
+    call random_seed(put=seed)
+    call random_number(random_values)
+    jet = cmplx(2._wp*random_values(:,:,1)-1._wp, 2._wp*random_values(:,:,2)-1._wp, wp)
+
+    error = 0._wp
+    modes: do m_mode = -2, 2, 2
+      call vacuum_node_terms(grid, mass_length, m_mode, terms, gap, status)
+      if (status /= NEUTRAL_OK) exit modes
+      do sign = 1, -1, -2
+        if (sign*m_mode < 0) cycle
+        call quadratic_block_value(terms, sign*lambda, blocks)
+        sample = jet
+        ! Reversing t and phi maps the incoming carrier to the outgoing one at (-lambda,-m).
+        if (sign < 0) sample = jet(:,reflected)*spread(reflection,1,6)
+        do node = 1, size(nodes)
+          i = nodes(node)
+          call prepare_point_geometry(grid%r(i), grid%mu(j), grid%potentials(:,:,i,j), geometry)
+          call qnm_node_block(geometry, grid%s(i), grid%r_e, mass_length, lambda, sign*m_mode, unit_rows, status, &
+            unit_jets=units, incoming_phase=sign < 0, skip_rows=.true.)
+          if (status /= NEUTRAL_OK) exit modes
+          jets = metric_jets_from_units(units, jet)
+          call evaluate_qnm_metric_rows(geometry, lambda, sign*m_mode, jets, rows, ricci, lorenz, lorenz_gradient, &
+            gradient, status)
+          if (status /= NEUTRAL_OK) exit modes
+          call helicity_components(grid%r(i), grid%mu(j), rows, direct)
+          action = matmul(reshape(blocks(1)%diagonal(:,i+(j-1)*grid%n_s), [10,60]), reshape(transpose(sample), [60]))
+          if (sign < 0) action = reflection*action(reflected)
+          error = max_or_nan([error, max_or_nan(abs(action-direct))/max_or_nan(abs(direct))])
+        end do
+      end do
+    end do modes
+    write(*,'(A,ES12.4)') 'VACUUM_TERMS held-out action gap ', error
+    call assert_true('vacuum coefficients reproduce the direct curvature action', wet .and. status == NEUTRAL_OK .and. &
+      error <= identity_bar)
+  end subroutine check_vacuum_terms
 
   ! Flat background, h = 2 grad grad chi with chi = exp(lambda t) R(omega r) Y_2m: E of the outgoing
   ! (r > r_e/4), incoming (WV2, r > r_e/4) and regular (r < r_e/4 and centre rows) vectors.

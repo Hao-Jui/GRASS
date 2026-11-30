@@ -730,10 +730,7 @@ contains
     end do
   end subroutine quadratic_block_value
 
-  ! Vacuum node blocks A0 + lambda A1 + lambda^2 A2 of qnm_node_block at the nodes i = 2..n_s-1 of the assembly
-  ! (quadratic_block_terms on the node blocks packed as one block row): column i+(j-1) n_s, rows 1:100, 101:300,
-  ! 301:600 the unit jets t = 1, 2..3, 4..6. After lambda = 1 the samples at lambda = -1 and 2 evaluate t <= 3 and
-  ! t = 1 only: t = 4..6 repeat lambda = 1 and t = 2, 3 at lambda = 2 are the line through lambda = 1, -1.
+  ! Vacuum node blocks of qnm_node_block, packed by unit jet at column i+(j-1)*n_s for i = 2..n_s-1.
   subroutine vacuum_node_terms(grid, mass, m_mode, terms, gap, status)
     type(qnm_grid), intent(in) :: grid
     real(wp), intent(in) :: mass
@@ -741,47 +738,77 @@ contains
     type(block_row), allocatable, intent(out) :: terms(:,:)
     real(wp), intent(out) :: gap
     integer, intent(out) :: status
-    complex(wp), allocatable :: vacuum_one(:,:), vacuum_minus(:,:)
+    type(stationary_point) :: geometry
+    complex(wp) :: node_block(10,10,6), gradient(4,4,4,10,6), node_terms(10,10,6,0:2), transform(6,6)
+    complex(wp) :: phase_covector(4,0:1), phase_vector(4,0:1), phase_box(0:2), gradient_vector(4,4)
+    complex(wp) :: rows(4,4), correction(10,4)
+    real(wp) :: s, r, mu, slope, slope_derivative, traced(4)
+    integer :: i, j, k, t, a, order
 
-    call quadratic_block_terms(vacuum_nodes, terms, gap, status)
+    gap = huge(1._wp)
+    allocate(terms(1,0:2))
+    do order = 0, 2
+      allocate(terms(1,order)%diagonal(600,grid%n_s*grid%n_mu), source=(0._wp, 0._wp))
+    end do
+    phase_covector = 0._wp
+    phase_covector(4,0) = ii*m_mode
+    do j = 1, grid%n_mu
+      mu = grid%mu(j)
+      do i = 2, grid%n_s-1
+        s = grid%s(i); r = grid%r_e*s/(1._wp-s)
+        call prepare_point_geometry(grid%r(i), mu, grid%potentials(:,:,i,j), geometry)
+        call qnm_node_block(geometry, s, grid%r_e, mass, (0._wp, 0._wp), 0, node_block, status, &
+          unit_gradient=gradient, max_jet=1)
+        if (status /= NEUTRAL_OK) then
+          deallocate(terms)
+          return
+        end if
 
-  contains
+        ! The static frame includes the carrier amplitude. Only its phase enters the scalar product rule.
+        call outgoing_phase(s, grid%r_e, mass, (0._wp, 0._wp), transform, log_slope_dlambda=slope)
+        phase_covector(:,1) = [1._wp, slope, 0._wp, 0._wp]
+        slope_derivative = 2._wp*mass*((1._wp-s)/grid%r_e)**2
+        phase_vector = matmul(geometry%gi, phase_covector)
+        do a = 1, 4
+          traced(a) = sum(geometry%gi*geometry%connection(a,:,:))
+        end do
+        phase_box(0) = sum((phase_vector(:,0)-traced)*phase_covector(:,0))
+        phase_box(1) = sum((2._wp*phase_vector(:,0)-traced)*phase_covector(:,1))+geometry%gi(2,2)*slope_derivative
+        phase_box(2) = sum(phase_vector(:,1)*phase_covector(:,1))
 
-    subroutine vacuum_nodes(lambda, blocks, status)
-      complex(wp), intent(in) :: lambda
-      type(block_row), allocatable, intent(out) :: blocks(:)
-      integer, intent(out) :: status
-      type(stationary_point) :: geometry
-      complex(wp) :: node_block(10,10,6)
-      integer :: i, j, max_jet
-
-      max_jet = 6
-      if (lambda == (-1._wp, 0._wp) .and. allocated(vacuum_one)) max_jet = 3
-      if (lambda == (2._wp, 0._wp) .and. allocated(vacuum_minus)) max_jet = 1
-      allocate(blocks(1))
-      allocate(blocks(1)%diagonal(600,grid%n_s*grid%n_mu))
-      blocks(1)%diagonal = 0._wp
-      status = NEUTRAL_OK
-      do j = 1, grid%n_mu
-        do i = 2, grid%n_s-1
-          call prepare_point_geometry(grid%r(i), grid%mu(j), grid%potentials(:,:,i,j), geometry)
-          call qnm_node_block(geometry, grid%s(i), grid%r_e, mass, lambda, m_mode, node_block, status, max_jet=max_jet)
-          if (status /= NEUTRAL_OK) return
-          blocks(1)%diagonal(1:100*max_jet,i+(j-1)*grid%n_s) = reshape(node_block(:,:,1:max_jet), [100*max_jet])
+        gradient_vector(:,1) = phase_vector(:,0)
+        gradient_vector(:,2:3) = geometry%gi(:,2:3)
+        gradient_vector(:,4) = phase_vector(:,1)
+        node_terms = 0._wp
+        do k = 1, 10
+          do t = 1, 4
+            rows = 0._wp
+            do a = 1, 4
+              rows = rows-gradient_vector(a,t)*gradient(:,:,a,k,1)
+            end do
+            call helicity_components(r, mu, rows, correction(:,t))
+          end do
+          node_terms(:,k,1,0) = node_block(:,k,1)+correction(:,1)
+          node_terms(:,k,2:3,0) = correction(:,2:3)
+          node_terms(:,k,1,1) = correction(:,4)
+          ! The frame and its projection are inverse, so the scalar wave-operator term is diagonal.
+          node_terms(k,k,1,:) = node_terms(k,k,1,:)-0.5_wp*phase_box
+          node_terms(k,k,2:3,0) = node_terms(k,k,2:3,0)-phase_vector(2:3,0)+0.5_wp*traced(2:3)
+          node_terms(k,k,2:3,1) = -phase_vector(2:3,1)
+          node_terms(k,k,4:6,0) = -0.5_wp*[geometry%gi(2,2), 2._wp*geometry%gi(2,3), geometry%gi(3,3)]
+        end do
+        do order = 0, 2
+          terms(1,order)%diagonal(:,i+(j-1)*grid%n_s) = reshape(node_terms(:,:,:,order), [600])
         end do
       end do
-      select case (max_jet)
-      case (3)
-        blocks(1)%diagonal(301:600,:) = vacuum_one(301:600,:)
-        vacuum_minus = blocks(1)%diagonal
-      case (1)
-        blocks(1)%diagonal(101:300,:) = 1.5_wp*vacuum_one(101:300,:)-0.5_wp*vacuum_minus(101:300,:)
-        blocks(1)%diagonal(301:600,:) = vacuum_one(301:600,:)
-        deallocate(vacuum_one, vacuum_minus)
-      case default
-        if (lambda == (1._wp, 0._wp)) vacuum_one = blocks(1)%diagonal
-      end select
-    end subroutine vacuum_nodes
+    end do
+    status = NEUTRAL_DEGENERATE
+    do order = 0, 2
+      if (.not. all(ieee_is_finite(real(terms(1,order)%diagonal, wp)))) return
+      if (.not. all(ieee_is_finite(aimag(terms(1,order)%diagonal)))) return
+    end do
+    gap = 0._wp
+    status = NEUTRAL_OK
   end subroutine vacuum_node_terms
 
   ! Product rule of jets (value, d_r, d_theta, d_rr, d_rtheta, d_thetatheta) for matrix products.
