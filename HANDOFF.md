@@ -6,6 +6,22 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — QNM survey dependency graph (Astra turn 3) LANDED a7ee388; graph in `docs/qnm_survey_dag.md`
+- Record `records/qnm/survey_scrutiny_astra.md` (363 lines, base 850da43): measured map, twelve ranked changes,
+  quantity-level dependency graph (§ "Dependency graph", §1-4). Evidence `records/qnm/survey_scrutiny_astra_evidence.tar.zst`
+  (+ .md5; scripts, timer patch, calls ledgers, logs); full span traces (2.7 MB, untracked)
+  `~/.celephais/logs/surveyscrutiny_astra_20261130_full_traces.tar.zst` md5 50bd44b020d48f20f0250f348481b00c.
+- Floor [M/A]: at native widths and kernel rates, distinct required work is >= 404.65 s of the 726.1 s shoot
+  (m = 0 230.8 s, m = +-2 173.8 s); every quantity reuse the graph finds is worth ~10 s. All 271 factors had
+  distinct native shifts: one factor per (donor, m, z) is the floor of the present formulation; whole-factor reuse
+  across z fails on the affine centre row (T:148-156,508-518). Twelve changes predict 648.2 s [A]; TT alone 688.1 s [A].
+- Output-only: starting-model QNM tables 318.2 s, no target reader (owner decision, not in forecasts).
+- Untested larger candidates (no credit): static same-shell off-ray m = 0 minor eliminated once per donor, ~62 s
+  gross LU (raw-minor conditioning unmeasured; falsifier = rank/conditioning of wet, cut, far-dry blocks); IL
+  terminal jets on 37 pass-2 checks 8.56 s gross; structured all-spectrum QR (kappa(C) 1e11-1e15 on the slowest fit).
+- Refinement engine: saves zero physical LUs on this run; kept for design reasons only.
+- Dependency span: target m = +2 (44.5-45.3 s); one thread, reordering saves 0 s.
+
 ## 2026-11-30 — Owner 401x16 shoot: where 12 min go (Astra survey scrutiny, turn 2 MEASURED)
 - [M] Owner panel (shoot, MPA1_SR, Mb 2, chi 0.5, SDIV 401, MDIV 41, 16 rays, 300-15000 Hz), base 850da43 (before
   TT landing 7b5b9e3), 1 thread, scratch timers: wall 726.1 s, peak 2.93 GiB. Two output models: starting model
