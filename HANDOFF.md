@@ -6,6 +6,28 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — GREEN_CELL suite census: 58/75 pass; 5 crash without a Green representation, 12 pin moves
+
+- Scratch tree at 94976b0, CI panel green_rule = GREEN_CELL, stop 1e-9 (diff in evidence). `ctest --preset release`
+  (6 workers): 440.8 s wall, 1071.8 s CPU (GREEN_NODAL suite about 100-130 s), max child RSS 1.36 GiB. Evidence
+  `records/core/green_cell_census_evidence.tar.zst` (+ md5): full ctest log, timing, script, diff.
+- [M] CRASH (blockers), all `ERROR STOP green_point_potentials: no Green representation of the background at the
+  points` (`perturbation_grid_mod.f90:648`): test_qnm_surface_moments, test_qnm_tensor_grid, test_qnm_block_sweep
+  (synthetic fields via `allocate_fields` + `prepare_stationary_grid`, no solve, so no Green representation by
+  construction); test_static_tide, test_static_tide_low_compactness (sphere + `rotation_solver` at Omega = 0, then
+  the perturbation grid finds no Green state; cause NOT attributed; the refined variant gets through).
+- [M] PIN MOVES (re-pin list; sizes are GREEN_CELL + 1e-9 vs native pins): static_tide_refined k2 1.32e-6;
+  potential_qnm_survey and _rational archived roots; dirac loose (donor tolerance drift), unstable (pinned growth),
+  spectrum (pinned F, H1); nonradial_block and _rotating (l=2 f 1839.791 -> 1840.337 Hz, 3.0e-4); quasiradial_block
+  _rotating Equator Omega 347.659 -> 347.494 (4.7e-4); GH moments vs tol 1e-4: gr_uniform M2 1.4e-4, S3 2.6e-4,
+  M4 1.9e-4; gr_constj S3 1.4e-3, M4 1.4e-4; gr_uryu S3 1.2e-4, M4 9.7e-3. Which side is right is NOT checked
+  (the uryu M4 1 % move needs a known-answer check before re-pinning).
+- [M] Passed under GREEN_CELL: the other 58, including test_restart (MODE_REGRID), the m0 neutral / tangent / radial
+  tests, ST tests and the displacement QNM tests.
+- Next for the one-route landing: (1) Green representation for synthetic-field unit tests (adapter that builds it
+  from fields, or the tests run a solve) and the static-tide Omega = 0 cause; (2) known-answer arbitration of the
+  large pin moves (uryu M4, Equator Omega) before re-pinning; (3) suite cost 3.4-4.4x. Census tree removed.
+
 ## 2026-11-29 — Spin table at 16 solver rays dispatched (owner: remake the plot)
 
 - Owner: "use k=16 to remake the plot", read as 16 solver rays (`qnm_n_mu`), not trial k. Lane
