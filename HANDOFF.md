@@ -6,6 +6,32 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — MPA1 high-spin resolution check: angular truncation is NOT the cause of chi_Kep ~0.845; Hamiltonian growth is LMAX truncation
+
+- Owner: "run the resolution check at chi .75 and .837". Scratch driver (OneModel, MODE_REGRID) on dev c8a1b60:
+  v4 donors (`/tmp/GRASS-spin-rays16.X11umi/replay/mpa1/chi-{750,837}/donor.rst`) re-solved at FIXED e_center and
+  r_ratio, 801 radial, Legendre; LMAX 10/16/20 at MDIV 41, then LMAX 20 at MDIV 61 (LMAX = compile-time panel
+  parameter, three builds). Evidence `records/core/res_check_mpa1_evidence.tar.zst` (+ md5): driver, logs, table.
+  Each solve <= 2 s, peak RSS 113 MiB. The L16 binary's echo line prints LMAX 10 (driver object not rebuilt), but all
+  six LMAX users were recompiled (`build-L16.log`); its rows are LMAX 16.
+- [M] Baseline 801x41 L10 reproduces the v4 donor (chi .837: 0.836996856 vs 0.836996858).
+- [M] chi .837 model, L10 -> L16 -> L20 (M41) -> L20 M61: chi 0.836997 -> 0.836981 -> 0.836979 -> 0.836979;
+  Omega_e 1128.0321 -> 1128.0166 Hz; Kepler 1166.641 -> 1166.751 Hz; gap 38.609 -> 38.734 Hz (+0.3 %);
+  M 1.824547 -> 1.824512; Ham L2 9.45e-3 -> 1.65e-3 -> 6.19e-4 -> 6.35e-4; GRV2 7.5e-7 -> 1.2e-7 (M61).
+- [M] chi .750 model, same ladder: chi 0.749999 -> 0.749994 (L20, M61 identical); gap 265.376 -> 265.416 Hz;
+  Ham L2 5.04e-3 -> 8.12e-4 -> 2.91e-4 -> 3.00e-4; GRV2 <= 7.7e-7.
+- [M] Exterior GH asym J/M^2 agrees with the volume chi to <= 5e-7 in all eight rows (J integral consistent).
+- [D] Globals converge in angle to ~2e-5 relative; with d(gap)/d(chi) ~ -4.4e3 Hz (v3 .825 -> .837) the shedding
+  chi moves by ~+3e-5: GRASS chi_Kep stays ~0.845. MDIV 41 -> 61 changes nothing (<= 1e-9 in chi).
+- [D] The spin growth of Ham L2 is LMAX truncation (15-17x drop L10 -> L20), not a global error. Ham L2 is the
+  weighted sum of squares (`constraint_mod.f90:79-81`), not its root. L16 -> L20 still dropped 2.6-2.8x, so Ham
+  L2 has not plateaued by L20.
+- Eliminated: (1) Omega_K formula (entry below), (2) J integral, (4) angular truncation. Pre-registered radial row
+  (1601) skipped: Ham dropped >= 10x in angle. Untested: radial resolution of the surface derivatives in Kepler().
+  Remaining: an equation/physics error shared by all GRASS globals, or the literature value does not apply here.
+  Reopening discriminator: an independent code (original RNS, same EOS table) at e_center 6.766e14 g/cm^3,
+  r_ratio 0.5135; legacy `Legacy_branches/rns_gr` shares GRASS lineage, so it is not independent.
+
 ## 2026-11-29 — Kepler() equation checked: correct (circular equatorial geodesic = RNS formula); cause of high chi_Kep lies elsewhere
 
 - Owner: "check the equation of Omega_K". `analysis_mod.f90:169-171` read against the circular-geodesic condition
