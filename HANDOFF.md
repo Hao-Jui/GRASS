@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Displacement charge-assembly oracle (measurement, no production change)
+
+Record `records/qnm/charge_assembly_oracle.md`, evidence `records/qnm/charge_assembly_oracle_evidence.tar.zst` (+ .md5).
+Tests `qnm_perf_stage3_astra.md` §7 "Charges replace all local weak displacement probes".
+
+- Identity HOLDS at one fitted point [M] (N=1 K=100, axis ratio .99, 201x41, QNM 201x6, trials (5,3), point (312,1)):
+  D0, D(lambda), C0, C1, C(lambda) and a mixed metric input agree with the native weak rows
+  (`displacement_qnm_mod.f90:689-801`) to <= 1.77e-15 (bar 1e-13) for uniform rotation, fixed rotation and
+  prescribed Gamma_1; refusal statuses match. Omitting H_phiu: 1.68e-2, 2.9e13 times the correct defect. Angular
+  Gram term is 6.5e-4 of the pressure term at this spin, so the rotation term is resolved to ~1e-12 relative only.
+  Scope limit: one point, one slow polytrope, volume rows before lapse integration.
+- Price, MPA1_SR chi .55 F seed, 801x16, (8,3), 1 thread [M]: one projection preparation 2.88 s instrumented, of which
+  the generic weak-volume fluid-row calls 1.29 s (6,555,264 calls) and the rest 1.37 s; two preparations per row.
+  Ceiling 2.59 s = 7.4 % of the 34.8 s row [A], before replacement contractions. One timed replay.
+- Not started: production implementation (owner decision). The remaining 1.37 s per preparation (grid and surface RHS,
+  frames, lapse, local solve, packing) and the duplicate preparation for TT (2.56 s) are not addressed by the identity.
+
 ## 2026-11-30 — QNM stage 3 addendum: work floors and formulation-imposed costs (Astra, nothing run)
 
 `records/qnm/qnm_perf_stage3_astra.md` §7 (record now 261 lines). All counts [A] or [D]; no check, Wolfram or run.
