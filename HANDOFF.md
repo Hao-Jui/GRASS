@@ -6,7 +6,32 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
-## 2026-11-30 — eos/MPA1_qtail.dat (MPA1_SR core + budget-tuned quadratic-Gamma tail): chi_Kep (0.7045, 0.705], R 12.494 km
+## 2026-11-30 — Near-shedding shoot failures: surface-finder bracket defect (`analysis_mod.f90:257` via `brent_mod.f90:51-71`), not mass shedding
+
+- Owner "see why kepler did not converge". Two failure classes across all MPA1 chains (logs in
+  `records/core/qtail_kepler_mpa1_evidence.tar.zst`, `crust_kepler_mpa1_evidence`, `crust_splice_mpa1_evidence`):
+  (A) "brent_core: failed to bracket root": qtail .705, .70625, .7050, pinned-axis r .555; MPA1_crust .7025; MPA1.dat
+  .7125; MPA1_SR .84. (B) "something diverged" (`spin_relaxation_mod.f90:377-382`, rho(2,1) beyond 100 within 2-8
+  relaxation iterations): both kepler shoots, qtail .71 and .7055, MPA1_crust .705.
+- [M] Discriminator: scratch `kepler_probe` (fixed h_c from the chi .7045 model, r_ratio lowered by 0.001, relaxed from the
+  previous model): r .5570 gap 16.83 Hz, .5560 14.34 Hz converge; r .5550 (gap ~12 Hz, equilibrium still exists) fails with
+  (A). Backtrace (lldb): brent_core <- surface_truncated_integrals <- mass_radius <- rotation_solver. Scratch diagnostic
+  (patch in the evidence, reverted): equatorial ray j = 1, last fluid node k = 401 = s 0.5 (h - h_min 1.0e-11); the 9-node
+  Chebyshev fit of h - h_min is positive at s_k, crosses zero at ~0.50005 (the surface), dips to -2.2e-5 at ~0.5023 (the
+  corotating Kepler radius, 1.8 DS outside) and recrosses at ~0.5044. brent_core starts at s_k + DS/2 = 0.500625 (inside
+  the dip) but tests only x*1.01^n and x/1.01^n: the first pair 0.5056 (+) / 0.4957 (+) already straddles both roots, so no
+  sign change is ever seen. Cause: the bracket search never evaluates f(x_guess) (`brent_mod.f90:51-71`); it fails
+  whenever the Kepler radius lies within ~2.3 DS of the equatorial surface (here at gap ~12 Hz, 1.1 %).
+- Consequences: shoot failures near shedding are NOT evidence of shedding. Supersedes the upper ends "chi_Kep <= .705"
+  (qtail), ".7025/.705 failed" (MPA1_crust), ".7125 failed" (MPA1.dat), ".84" (MPA1_SR) as bounds; only converged models
+  (lower bounds) and the gap extrapolations stand: qtail chi_Kep > 0.7045, extrapolated 0.7049-0.7050 [D].
+- Class (B) not discriminated: the kepler shoot's first trial aims at r ~ 0.5502 (gap is linear in r_ratio, so Newton
+  lands on the limit itself, where h is tangent to h_min at the equator); overshoot vs jump size untested until (A) is
+  fixed. Fix options (owner decision, shared code; none applied): brent_core phase 1 evaluates f(x_guess) and tests
+  [b, x0], [x0, a] before the outer pair (all callers; same root when it is unique in the bracket), or the call site
+  brackets [s_k, s_k + DS] first (f(s_k) >= 0 by the fluid flag). Then re-probe r .555 -> .550 to settle (B).
+
+## 2026-11-30 — eos/MPA1_qtail.dat (MPA1_SR core + budget-tuned quadratic-Gamma tail): chi_Kep > 0.7045 (extrap. 0.705), R 12.494 km
 
 - Owner request "build the tuned quadratic tail and rerun the shedding chain". `eos/MPA1_qtail.dat` (git-ignored,
   md5 ddc7971231ed85fd874a8d79c7d62443, 15931 rows): rebuild `cd eos && awk -f qtail_build.awk MPA1_SR.dat SLy.dat >
