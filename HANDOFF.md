@@ -6,6 +6,29 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — MPA1 spin table at 16 rays (v4) and figure re-rendered; regrid verified under GREEN_CELL
+
+- v4: record `records/qnm/qnm_f_spin_mpa1_v4.md` + TSV + flags TSV + evidence (822 files, md5 verified), lane
+  commit d9ed0e9 cherry-picked as 3730a35. v3 recipe, one change 8 -> 16 rays; 31/31 equilibrium hashes match v3;
+  anchors pass (8-ray F chi .55 = v3; 16-ray = trial-grid (8,3) to 9.1e-14); 42.2 min, peak 6.84 GiB, no swap.
+- [M] |pole Im - TT|/TT: F <= 2.0 % for chi .083-.712 and .750 (median 686 % -> 2.0 %); H1 <= 3.5 % for chi .150-.500,
+  5.9-19.9 % for .550-.725 (still rising with spin), median 629 % -> 17.9 %. Unchanged by rays: low spin (F chi <=
+  .067, H1 <= .100; the stopped line) and the top rows.
+- [D] F branch at high spin: v4 F at chi .692, .700, .706, .712, .750 sits at Re 2.2904-2.2907 with Im 3.4-4.2e-4
+  (smooth from chi .55); v3 had Re 2.32-2.35 there (8-ray rows on another branch). v4 rows chi .725 and .800-.837
+  were seeded from v3 and landed on other roots (TT 1e-7 to 4e-5 vs F 4e-4; Re 2.34-2.49): NOT the F branch. The
+  figure plots them as delivered. Reopen: re-seed those 5 rows from v4 chi .750 (2.290358 + 4.06e-4 i) if the
+  figure's top end matters; lane tree `GRASS.wt/spin_rays16` and `/tmp/GRASS-spin-rays16.X11umi` (715 MB,
+  equilibria) kept for that until the owner rules.
+- Figure: `Dat/quasiradial_f_spin_mpa1.tsv` replaced by v4 (Source line added); script now draws TT as hollow
+  size-11 markers (owner); `plots/quasiradial_f_spin_mpa1.pdf` re-rendered. Manuscript repo NOT committed.
+- Regrid [M] (`records/core/regrid_green_cell_evidence.tar.zst`, scratch driver mirroring test_restart; GREEN_CELL,
+  stop 1e-9, MPA1 GR uniform, e_c 0.8e15): MODE_REGRID vs cold solve on the target grid, max relative difference
+  of r_e / Omega_e / fields: same grid 201x41 2.0e-9 / 3.8e-10 / 1.4e-9; 201 -> 401 1.6e-10 / 1.6e-11 / 8.3e-11;
+  MDIV 41 -> 61 1.7e-10 / 5.7e-11 / 1.7e-10; 401 -> 201 1.8e-10 / 2.5e-10 / 5.9e-10. Regrid works under the cell
+  rule. Adjacent: the restart round trip changes e_center by 2.98e-11 relative (0.8 -> 0.79999999997618), so it is
+  not stored identically; cause not looked at. AGENTS.md regrid paragraph corrected (e8826c8).
+
 ## 2026-11-29 — GREEN_CELL suite census: 58/75 pass; 5 crash without a Green representation, 12 pin moves
 
 - Scratch tree at 94976b0, CI panel green_rule = GREEN_CELL, stop 1e-9 (diff in evidence). `ctest --preset release`
