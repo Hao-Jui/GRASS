@@ -6,6 +6,31 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — QNM performance stage 3 (Astra, design only, nothing run)
+
+Record `records/qnm/qnm_perf_stage3_astra.md` (156 lines; read-only on 4c1bce7; every gain is [A], no Wolfram or
+numerical check run). Supersedes the ranking of the stage-2 design (`qnm_perf_stage2_design.md`).
+
+- Verdicts on stage 2: midpoint identity holds only for the unscaled quadratic vacuum block (surface carrier ratios,
+  IL poles and row scaling need their own exact differences; `subtract_metric_derivative` takes a real multiplier,
+  `qnm_tensor_grid_mod.f90:850-855`). 14-ray exactness REFUTED (metric reconstruction exponentiates the potentials;
+  keep the grid). Newton seed thresholds, the t1 bracket [0.03, 0.27] s and the 5.31 s diagnostics floor are
+  unsupported. Spin continuation: closed for discovery, but archived quadratic prediction beats the seed on 6/23 F and
+  6/25 H1 rows, so the blanket timing verdict is too strong.
+- New first choice: covariant product rule L(vH) = vL(H) - grad v . grad H - H box v / 2 in the shared
+  `vacuum_node_terms` (callers `displacement_qnm_mod.f90:334`, `potential_qnm_mod.f90:1358`): full curvature
+  evaluations per interior node 100 -> 10, 1,150,560 fewer per setup at 801x16 [A]; optimistic 3.2 s or 10.6 % of the
+  chi .55 F row [A], displacement wall unmeasured. Risk: rounding change alters candidate discovery (precedent
+  `p1_harmonic_preconditioner.md:58-73`).
+- Then: exact directional slope and TT readout (2 columns instead of 132 at TT, same LU) [A]; direct IL residue
+  construction (546 -> <= 231 closure calls per rotating source node) [A]; scalar curvature mu'' by two forward solves
+  (Halley seed step); full coupled chord on (u, x). Deferred: confluent-basis surrogate spectrum, nested trial setup.
+- First falsifier (unfunded): six-point comparison of product-rule rows against native unit rows, bars 1e-12 scaled,
+  seconds, < 0.2 GiB; then one timed chi .55 F row (~45 s, <= 7 GiB). Wolfram identity list in the record §2, not run.
+- Owner decisions: fund the oracle + shared clock; whether the IL coefficient byte contract admits reordering; at most
+  one seeded update (curvature or chord). Not covered by this round: an intrinsic complexity floor (unavoidable vs
+  formulation-imposed work); all prior structural closures were retained, none reopened.
+
 ## 2026-11-30 — QNM performance stage 2 designed (Opus, read-only): targeted refinement first; nothing run
 
 - Record `records/qnm/qnm_perf_stage2_design.md` (227 lines; all gains [A] from archived [M], none measured). Owner's five
