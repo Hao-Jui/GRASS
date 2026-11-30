@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — Spin table at 16 solver rays dispatched (owner: remake the plot)
+
+- Owner: "use k=16 to remake the plot", read as 16 solver rays (`qnm_n_mu`), not trial k. Lane
+  `GRASS.wt/spin_rays16` (Codex sol high, base 04e9cc6 = v3 source), brief
+  `~/.celephais/briefs/brief_spin_rays16_sol_20261129.md`, log `~/.celephais/logs/spin_rays16.log`. All 54 v3 rows,
+  one change (8 -> 16 rays), seeds v3 Re + i v3 TT, v3 acceptance with a report-only `leading_l_only` flag. Anchors:
+  v3 F chi .55 at 8 rays; trial-grid RAYS (8,3) at 16. TSV in v3 format; MATLAB render dispatcher-side. Waits for
+  the suite lock (GREEN_CELL census running). Acceptance turn pending.
+
 ## 2026-11-29 — chi .55 pole-Im departure is an angular (ray-count) limit: 16 rays cure it, 1601 radial does nothing
 
 - Record `records/qnm/trial_grid_high_spin.md` + TSV + evidence (61 files, md5 verified), lane commit a8dc259
