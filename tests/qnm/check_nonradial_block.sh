@@ -32,7 +32,7 @@ while [ "$#" -gt 0 ]; do
     if (expected == "unavailable") return actual == expected
     return actual ~ number && magnitude(actual-expected) <= 1.3e-9 + 1e-3*magnitude(expected)
   }
-  NR == FNR { reference[++lines] = $0; next }
+  NR == FNR { if ($0 !~ /^#/) reference[++lines] = $0; next }
   /^ +Non-radial modes$/ { active = 1; blocks++ }
   /^ *$/ || /^ *\[Note: GH spread / { active = 0 }
   active {

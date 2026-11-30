@@ -1,8 +1,14 @@
 program test_qnm_surface_moments
   use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_positive_inf, ieee_is_finite
   use precision_mod, only: wp
-  use para_mod, only: eos_file, r_e, Omega_e, h_center, gama, rho, enthalpy_min, SMAX, DS
-  use eos_mod, only: loadEos, pe_at_h, tail_gamma
+  use para_mod, only: eos_file, r_e, Omega_e, h_center, enthalpy_min, SMAX, DS, SDIV, MDIV, s_gp, &
+    initialize_theory, active_theory, THEORY_GR, solver_type, angular_collocation, COLLOCATION_LEG, shooting, &
+    SHOOT_FIX2_RP, r_ratio, e_center, p_center, C, KSCALE
+  use eos_mod, only: loadEos, pe_at_h, tail_gamma, p_at_e, h_at_p
+  use grid_mod, only: make_grid, GridTrig
+  use sphere_mod, only: sphere
+  use rotation_solver_mod, only: rotation_solver
+  use green_evaluation_mod, only: green_evaluate
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT
   use perturbation_grid_mod, only: surface_product_quadrature, surface_power_moments, surface_product_set, &
     surface_product_points, surface_moment_rows, add_surface_matter, uniform_background_enthalpy, SURFACE_PRODUCT_NODES, &
@@ -15,7 +21,7 @@ program test_qnm_surface_moments
 
   integer, parameter :: ns = 25, aligned = 15
   real(wp) :: h, x, q, beta, exact_power, power_error, slope_error, cut, nan, inf
-  real(wp) :: nodes(ns), potential(4,ns,1), potentials(4,6,ns,1), offsets(7), wet(2)
+  real(wp) :: nodes(ns), potential(4,ns,1), background(4,ns,1), offsets(7), wet(2)
   real(wp) :: powers(0:7), gx12(12), gw12(12), grid17(17), weights(11), slopes(11), plain(11), values(17)
   real(wp) :: polynomial_slope, totals(2,7), gap(2,2), readout_gap(2)
   real(wp), allocatable :: point_x(:), point_w(:,:,:), point_q(:,:,:), point_log_h(:), point_ratio(:)
@@ -33,7 +39,6 @@ program test_qnm_surface_moments
   close(unit)
   write(*, nml=surface_manufactured)
   h = SMAX/real(ns-1,wp)
-  nodes = [(real(i-1,wp)*h,i=1,ns)]
 
   ! Product-rule integrals: the cut cell (f = 1) against Beta(k+1,q) = k!/(q(q+1)..(q+k)), a thin panel (series)
   ! and a deep panel (primitives) against 12-point Gauss of the smooth integrand.
@@ -99,11 +104,14 @@ program test_qnm_surface_moments
 
   call shared_body_check()
 
-  allocate(gama(1,1), rho(1,1))
-  gama = 0._wp; rho = 0._wp; r_e = 1._wp; Omega_e = 0._wp
-  call loadEos
-  h_center = enthalpy_min+nodes(aligned)
-  potential = 0._wp; potential(1,:,1) = 2._wp*nodes
+  ! The background: the cell-rule sphere of the namelist EOS at e_c = 2e15 g/cm^3 (241 x 41), its Green representation
+  ! on the nodes; the enthalpy above the floor is moved by h_center so that it vanishes at a chosen node. The nodes are
+  ! every tenth solver node, the same uniform grid on [0, SMAX] as exact nodes of the representation.
+  call solve_sphere()
+  nodes = s_gp(1:SDIV:10)
+  call green_profile(nodes, background(:,:,1))
+  potential = background
+  call place_zero(nodes(aligned))
   cut = nodes(aligned)+0.01_wp*h
   call surface_product_quadrature(nodes, [0.5_wp], potential, [cut], status, products)
   call assert_true('finite product set', status == NEUTRAL_OK)
@@ -162,8 +170,7 @@ program test_qnm_surface_moments
     call assert_true('enthalpy model inside the fluid on the wet product nodes', &
       all(pack(products%log_h(:,:,:,1), products%x(:,:,:,1) > 0._wp) > enthalpy_min))
     ! The flattened points follow the set in ray, cell, part and node order.
-    potentials = 0._wp; potentials(:,1,:,:) = potential
-    call surface_product_points(products, nodes, [0.5_wp], potentials, r_e, point_x, point_ray, point_cell, point_w, &
+    call surface_product_points(products, nodes, [0.5_wp], r_e, point_x, point_ray, point_cell, point_w, &
       point_q, point_log_h, point_ratio)
     ordered = size(point_x) == count(any(any(any(products%w /= 0._wp, dim=1), dim=1), dim=1))*SURFACE_PRODUCT_NODES
     k = 0
@@ -181,10 +188,10 @@ program test_qnm_surface_moments
     call assert_true('flattened product points follow the set', ordered .and. k == size(point_x))
   end if
   ! A tail join near the centre leaves no room for the cells below the first row.
-  h_center = enthalpy_min+nodes(9)
+  call place_zero(nodes(9))
   call surface_product_quadrature(nodes(:13), [0.5_wp], potential(:,:13,:), [nodes(9)+0.01_wp*h], status, products)
   call assert_true('rows too close to the centre refused', status == NEUTRAL_BAD_INPUT)
-  h_center = enthalpy_min+nodes(aligned)
+  call place_zero(nodes(aligned))
   ! The surface on a node and within 1e-3..1e-7 cells of it: finite sets whose total weights on the cells next to the
   ! cut move continuously (the inner end of the cells follows the tail join, a separate event).
   totals = 0._wp
@@ -222,14 +229,14 @@ program test_qnm_surface_moments
   nodes(2) = nodes(1)
   call surface_product_quadrature(nodes, [0.5_wp], potential, [nodes(aligned)], status, products)
   call assert_true('zero-width native cell refused', status == NEUTRAL_BAD_INPUT)
-  nodes(2) = h
+  nodes(2) = s_gp(11)
   potential = 0._wp
   call surface_product_quadrature(nodes, [0.5_wp], potential, [nodes(aligned)], status, products)
   call assert_true('surface without a simple enthalpy zero refused', status == NEUTRAL_BAD_INPUT)
   potential(1,aligned,1) = nan
   call surface_product_quadrature(nodes, [0.5_wp], potential, [nodes(aligned)], status, products)
   call assert_true('non-finite surface geometry refused', status == NEUTRAL_BAD_INPUT)
-  potential(1,:,1) = 2._wp*nodes
+  potential = background
   do i = 2, ns-1
     x = r_e*nodes(i)/(1._wp-nodes(i))
     potential(4,i,1) = 2._wp/(x*sqrt(0.75_wp))
@@ -433,17 +440,19 @@ contains
     x_factor = (1._wp-xs)*exp(-lambda*(2._wp*xs+xs**2))
   end subroutine carried
 
-  ! Rows across a node: a linear enthalpy profile (0.1 per unit s) whose surface sits offset cells from node 30 of 61,
-  ! background and cut moved together, so the nodal fluid samples flip at the crossing. Shared-body rows D = f + delta
-  ! of a density term (1+s per unit response) and an e+p term (1+s per unit e+p); the previous rows
-  ! R_i = f_i + <f>_i - sum_d k(d) f_(i+d) (k the hat moments of the interp cardinals) as the wrong variant. Their
-  ! nodal sample moves like offset**(1/(Gamma-1)-1), so the previous density rows jump for Gamma > 3/2.
+  ! Rows across a node: the background's enthalpy profile whose surface sits offset cells from node 52 of 61 (outside
+  ! the star, s = 0.69), background and cut moved together (place_zero), so the nodal fluid samples flip at the
+  ! crossing. Shared-body rows D = f + delta of a density term (1+s per unit response) and an e+p term (1+s per unit
+  ! e+p); the previous rows R_i = f_i + <f>_i - sum_d k(d) f_(i+d) (k the hat moments of the interp cardinals) as the
+  ! wrong variant. Their nodal sample moves like offset**(1/(Gamma-1)-1), so the previous density rows jump for
+  ! Gamma > 3/2.
   subroutine crossing_check(tail)
     character(*), intent(in) :: tail
-    integer, parameter :: m = 61, crossed = 30
-    real(wp), parameter :: slope = 0.1_wp
+    integer, parameter :: m = 61, crossed = 52
     type(surface_product_set) :: set
-    real(wp) :: grid(m), spacing, profile(4,m,1), profiles(4,6,m,1), f(m,2), shifted(m,2,2,2), crossing_gaps(2,2,3)
+    real(wp), save :: profile(4,m,1)
+    logical, save :: profiled = .false.
+    real(wp) :: grid(m), spacing, f(m,2), shifted(m,2,2,2), crossing_gaps(2,2,3)
     real(wp) :: cardinal_kernel(-6:4), cardinal_nodes(-8:8), cardinal_unit(-8:8), kx(8), kw(8)
     real(wp) :: unit_kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH)
     real(wp) :: y, cardinal, surface_cut, log_h, p, e, response, node_phase(m)
@@ -455,12 +464,14 @@ contains
     integer :: pair, side, kind_index, variant, node_index, d, piece, g, lo, hi, set_status
     logical :: refused
 
-    eos_file = tail
-    call loadEos
     spacing = 0.8_wp/real(m-1,wp)
     grid = [(real(node_index-1,wp)*spacing, node_index = 1, m)]
-    profile = 0._wp; profile(1,:,1) = 2._wp*slope*grid
-    profiles = 0._wp; profiles(:,1,:,:) = profile
+    ! The profile on the grid is taken once, with the EOS of the solve; the cuts and the cells of the product sets lie
+    ! outside the star, where the Green representation does not read the EOS.
+    if (.not. profiled) call green_profile(grid, profile(:,:,1))
+    profiled = .true.
+    eos_file = tail
+    call loadEos
     node_ones = (1._wp, 0._wp); node_phase = 0._wp
     unit_kernel = 0._wp; unit_kernel(0) = 1._wp
     cardinal_nodes = [(real(g,wp), g = -8, 8)]
@@ -480,7 +491,7 @@ contains
     do pair = 1, 3
       do side = 1, 2
         surface_cut = grid(crossed)+offsets(2*pair+side-1)*spacing
-        h_center = enthalpy_min+slope*surface_cut
+        call place_zero(surface_cut)
         f = 0._wp
         do node_index = 2, m-1
           log_h = uniform_background_enthalpy(r_e*grid(node_index)/(1._wp-grid(node_index)), 0.5_wp, &
@@ -494,7 +505,7 @@ contains
           refused = .true.
           cycle
         end if
-        call surface_product_points(set, grid, [0.5_wp], profiles, r_e, px, pray, pcell, pw, pq, plog, pratio)
+        call surface_product_points(set, grid, [0.5_wp], r_e, px, pray, pcell, pw, pq, plog, pratio)
         lo = set%first(1); hi = set%last(1)
         allocate(density(1,1,size(px)), sources(1,1,0:0,size(px)), no_matter(1,0,1,0:0,size(px)), &
           no_nodal(1,0,1,0:0,lo:hi), nodal(1,1,0:0,lo:hi), deltas(1,1,lo:hi,0:0), zeroth(1,0,1,lo:hi,0:0), &
@@ -537,4 +548,40 @@ contains
     if (tail_gamma > 1.5_wp) call assert_true('previous density rows jump across a node ('//tail//')', &
       crossing_gaps(1,2,3) > 2.e-4_wp*crossing_gaps(1,2,1))
   end subroutine crossing_check
+
+  ! The cell-rule GR sphere of eos_file at e_c = 2e15 g/cm^3 on 241 x 41: the Green representation of the background.
+  subroutine solve_sphere()
+    SDIV = 241; MDIV = 41
+    active_theory = THEORY_GR; solver_type = 'uniform'; angular_collocation = COLLOCATION_LEG
+    shooting = SHOOT_FIX2_RP; r_ratio = 1._wp; Omega_e = 0._wp
+    call initialize_theory()
+    call loadEos
+    e_center = 2.e15_wp*C*C*KSCALE
+    p_center = p_at_e(e_center); h_center = h_at_p(p_center)
+    call make_grid
+    call GridTrig
+    call sphere
+    call rotation_solver
+  end subroutine solve_sphere
+
+  ! (gama, rho, alpha, ww) of the Green representation at (s, mu = 0.5), the order of the surface potentials.
+  subroutine green_profile(s, profile_values)
+    real(wp), intent(in) :: s(:)
+    real(wp), intent(out) :: profile_values(:,:)
+    real(wp) :: fields(size(s),4)
+    integer :: evaluation_status
+
+    call green_evaluate(s, spread(0.5_wp, 1, size(s)), fields, evaluation_status)
+    if (evaluation_status /= 0) error stop 'test_qnm_surface_moments: Green evaluation refused'
+    profile_values = transpose(fields(:,[2,1,3,4]))
+  end subroutine green_profile
+
+  ! h_center such that the first integral on mu = 0.5 reaches enthalpy_min at s0.
+  subroutine place_zero(s0)
+    real(wp), intent(in) :: s0
+    real(wp) :: point(4,1)
+
+    call green_profile([s0], point)
+    h_center = h_center+enthalpy_min-uniform_background_enthalpy(r_e*s0/(1._wp-s0), 0.5_wp, point(:,1))
+  end subroutine place_zero
 end program test_qnm_surface_moments

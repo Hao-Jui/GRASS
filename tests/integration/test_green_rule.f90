@@ -1,12 +1,11 @@
-! Cell Green rule (green_rule = GREEN_CELL) on MPA1 at e_c = 0.8e15 g/cm^3, MDIV 41: self-convergence of a sphere, an
-! axis-0.80 star and axis-0.70 const_j and uryu stars between SDIV 101 and 201, the Green evaluator at the nodes and
-! between them and its jets, the scalar route's kernel moments, and the SACRA table on an export grid other than the
-! solver's. Argument export-refused: the native selector refuses such a grid.
+! Cell Green rule on MPA1 at e_c = 0.8e15 g/cm^3, MDIV 41, an axis-0.80 star at SDIV 101 and 201: the Green evaluator
+! at the nodes and between them and its jets, the scalar route's kernel moments, and the SACRA table on an export grid
+! other than the solver's.
 program test_green_rule
   use precision_mod, only: wp
   use para_mod, only: initialize_theory, active_theory, THEORY_GR, solver_type, eos_file, SDIV, MDIV, &
-    A_diff, lambda1, lambda2, angular_collocation, COLLOCATION_LEG, green_rule, GREEN_CELL, GREEN_NODAL, e_center, p_center, h_center, C, &
-    KSCALE, r_ratio, Omega_e, Omega_c, shooting, SHOOT_2D, FIX2, neutral_equilibrium_tol, mass, ang_mom, r_e, MSUN, &
+    A_diff, lambda1, lambda2, angular_collocation, COLLOCATION_LEG, e_center, p_center, h_center, C, &
+    KSCALE, r_ratio, Omega_e, Omega_c, shooting, SHOOT_2D, FIX2, neutral_equilibrium_tol, &
     s_gp, mu, rho, gama, alpha, ww, sacra_sdiv, sacra_mdiv, LMAX
   use eos_mod, only: loadEos, p_at_e, h_at_p
   use toolkit_mod, only: spherical_k_transfer, spherical_i_transfer
@@ -20,51 +19,17 @@ program test_green_rule
   use spin_workspace_mod, only: radial_quad_weights
   use test_utils
   implicit none
-  character(len=32) :: mode
-  real(wp) :: m_fine, re_fine, j_fine, m_native, re_native, j_native, native_gap(3), rule_gap(3)
-  real(wp), allocatable :: s_fine(:), fine(:,:,:), native_fine(:,:,:)
+  real(wp), allocatable :: s_fine(:), fine(:,:,:)
 
-  call get_command_argument(1, mode)
-  if (mode == 'export-refused') then
-    call setup(101, GREEN_NODAL)
-    sacra_sdiv = 201
-    call initial_data_for_sacra_aei('Res/test_green_rule_refused.dat')
-    error stop 'test_green_rule: the native export grid was not refused'
-  end if
-
-  ! Sphere: the 101 globals against the 201 ones, closer under the rule than under the native rule.
-  call setup(201, GREEN_NODAL); call solve(1._wp)
-  m_native = mass; re_native = r_e
-  call setup(101, GREEN_NODAL); call solve(1._wp)
-  native_gap(1:2) = [abs(mass/m_native-1._wp), abs(r_e/re_native-1._wp)]
-  call setup(201, GREEN_CELL); call solve(1._wp)
-  m_fine = mass; re_fine = r_e
-  call setup(101, GREEN_CELL); call solve(1._wp)
-  rule_gap(1:2) = [abs(mass/m_fine-1._wp), abs(r_e/re_fine-1._wp)]
-  write(*,'(a,4es10.2)') '  sphere |101/201-1| M R_e: rule, native', rule_gap(1:2), native_gap(1:2)
-  call assert_true('sphere M and R_e 101 vs 201, rule below native', all(rule_gap(1:2) < native_gap(1:2)))
-
-  ! Axis 0.80: the same, keeping the 201 fields of both rules for the evaluator; the rule 101 solve comes last.
-  call setup(201, GREEN_NODAL); call solve(0.8_wp)
-  m_native = mass; re_native = r_e; j_native = ang_mom
-  native_fine = fields()
-  call setup(101, GREEN_NODAL); call solve(0.8_wp)
-  native_gap = [abs(mass/m_native-1._wp), abs(r_e/re_native-1._wp), abs(ang_mom/j_native-1._wp)]
-  native_fine = native_fine(1::2,:,:)-fields()
-  call setup(201, GREEN_CELL); call solve(0.8_wp)
-  m_fine = mass; re_fine = r_e; j_fine = ang_mom
+  ! Axis 0.80: the 201 fields for the evaluator; the 101 solve comes last.
+  call setup(201); call solve(0.8_wp)
   s_fine = s_gp
   fine = fields()
-  call setup(101, GREEN_CELL); call solve(0.8_wp)
-  rule_gap = [abs(mass/m_fine-1._wp), abs(r_e/re_fine-1._wp), abs(ang_mom/j_fine-1._wp)]
-  write(*,'(a,6es10.2)') '  0.80 |101/201-1| M R_e J: rule, native', rule_gap, native_gap
-  call assert_true('0.80 M, R_e and J 101 vs 201, rule below native', all(rule_gap < native_gap))
+  call setup(101); call solve(0.8_wp)
 
   call evaluator_checks()
   call scalar_kernel_checks()
   call export_check()
-  call law_rows('const_j')
-  call law_rows('uryu')
   call test_summary('green_rule')
 
 contains
@@ -75,12 +40,10 @@ contains
     state(:,:,1) = rho; state(:,:,2) = gama; state(:,:,3) = alpha; state(:,:,4) = ww
   end function fields
 
-  subroutine setup(n_s, rule, law)
-    integer, intent(in) :: n_s, rule
-    character(*), intent(in), optional :: law
+  subroutine setup(n_s)
+    integer, intent(in) :: n_s
     active_theory = THEORY_GR
     solver_type = 'uniform'
-    if (present(law)) solver_type = law
     A_diff = 0.5_wp; lambda1 = 1.5_wp; lambda2 = 0.3_wp
     eos_file = 'MPA1'
     SDIV = n_s
@@ -94,30 +57,8 @@ contains
     call loadEos
     call make_grid
     call GridTrig
-    green_rule = rule
     sacra_sdiv = 0; sacra_mdiv = 0
   end subroutine setup
-
-  ! A differential law at axis 0.70 (test_gr_constj and test_gr_uryu parameters): the 101 globals against the 201 ones,
-  ! closer under the rule than under the native rule or within the 1e-5 root tolerance of the nodal law solves
-  ! (update_angular_velocity), which bounds both.
-  subroutine law_rows(law)
-    character(*), intent(in) :: law
-    real(wp) :: fine_globals(3), gap(3,2)
-    integer :: rule, k
-    integer, parameter :: rules(2) = [GREEN_NODAL, GREEN_CELL]
-
-    do k = 1, 2
-      rule = rules(k)
-      call setup(201, rule, law); call solve(0.7_wp)
-      fine_globals = [mass, r_e, ang_mom]
-      call setup(101, rule, law); call solve(0.7_wp)
-      gap(:,k) = abs([mass, r_e, ang_mom]/fine_globals-1._wp)
-    end do
-    write(*,'(a,a,6es10.2)') '  ', law//' |101/201-1| M R_e J: rule, native', gap(:,2), gap(:,1)
-    call assert_true(law//' M, R_e and J 101 vs 201, rule below native or the root tolerance', &
-      all(gap(:,2) < max(gap(:,1), 1.e-5_wp)))
-  end subroutine law_rows
 
   ! From the spherical guess to axis ratio, iterated to 1e-12.
   subroutine solve(ratio)
@@ -191,10 +132,6 @@ contains
       call assert_true('evaluator between the nodes as on them', off_gap(field) <= 2._wp*on_gap(field)+1.e-12_wp)
     end do
     write(*,'(a,es10.2,8es10.2)') '  evaluator: nodes, 201 on, 201 off', node_gap, on_gap, off_gap
-    do field = 1, 4
-      call assert_true('101 fields closer to 201 under the rule', &
-        on_gap(field) < maxval(abs(native_fine(:,:,field)))/maxval(abs(fine(:,:,field))))
-    end do
     call jet_identities()
   end subroutine evaluator_checks
 

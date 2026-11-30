@@ -1,4 +1,4 @@
-! The Green representation of the last cell-rule targets (green_rule = GREEN_CELL) and its evaluation at any (s, mu).
+! The Green representation of the last cell-rule targets and its evaluation at any (s, mu).
 ! On the cell [s_c, s_c+1] holding s every route (1 rho, 2 gama, 3 omega, 4 psi) and multipole n has
 !   D(r) = I(r) + O(r),  I(r) = (r_c/r)**p P_c + int_{s_c}^{s} (r'/r)**p S r' dr',
 !                        O(r) = (r/r_c+1)**q Q_c+1 + int_{s}^{s_c+1} (r/r')**q S r' dr',

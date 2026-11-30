@@ -141,7 +141,7 @@ program test_eos
     integer :: status
     logical :: found
 
-    call prepare_eos_product_rule(EOS_PRODUCT_PRESSURE, rule, status, structural=.true.)
+    call prepare_eos_product_rule(EOS_PRODUCT_PRESSURE, rule, status)
     call assert_true('structural EOS product rule prepared', status == 0)
     if (status == 0) then
       call eos_cell_products(rule, left, right, right, left+panel_enthalpy(left), 1._wp, &

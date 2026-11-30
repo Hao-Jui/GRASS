@@ -22,7 +22,7 @@ module cell_green_mod
   ! Routes of the rule: 1 rho, 2 gama, 3 omega, 4 psi, 5 the scalar U = e**(gama/2) sphi (Yukawa kernel).
   integer, parameter :: CELL_ROUTES = 5
 
-  ! Cell Green rule (green_rule = GREEN_CELL): per grid, the stencil of each radial cell (cell_first, four nodes), the
+  ! Cell Green rule: per grid, the stencil of each radial cell (cell_first, four nodes), the
   ! monomial coefficients of its cubic cardinals in the cell coordinate, r(k-1)/r(k), and the kernel moments of the
   ! cardinals, cell_inner(:,cell,p,form) = int L (r/r_right)**p and cell_outer(:,cell,q,form) = int L (r_left/r)**q
   ! against r dr (form 1, the source over r**2) or dr/r (form 2, the source itself; not on the centre cell).
@@ -480,7 +480,7 @@ contains
     if (any(shape(prefactor) /= [SDIV,MDIV,n_col,3]) .or. any(shape(results) /= [MDIV,n_col])) &
       error stop 'cell_ray_integrals: shape mismatch'
     call prepare_cell_rule()
-    call prepare_eos_product_rule(EOS_PRODUCT_MASS, cell_mass_rule, status, structural=.true., &
+    call prepare_eos_product_rule(EOS_PRODUCT_MASS, cell_mass_rule, status, &
       gauss_points=EOS_PRODUCT_NODES)
     if (status /= 0) error stop 'cell Green rule: EOS without a usable tail'
     allocate(out_cell(3*SDIV), out_width(3*SDIV), out_x(np,2,3*SDIV), out_w(np,3,2,3*SDIV))

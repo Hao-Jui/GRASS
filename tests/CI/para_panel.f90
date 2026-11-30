@@ -26,8 +26,6 @@ module para_mod
   character(len=20) :: solver_type = "uryu"
   integer, parameter :: COLLOCATION_UNI = 1, COLLOCATION_LEG = 2, COLLOCATION_CHEB = 3
   integer :: angular_collocation = COLLOCATION_LEG
-  integer, parameter :: GREEN_NODAL = 0, GREEN_CELL = 1
-  integer :: green_rule = GREEN_NODAL
 
   ! -- Resolutions -----------------------------------------------------------
   integer, parameter :: res  = 200

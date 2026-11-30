@@ -11,7 +11,7 @@ program test_qnm_tensor_grid
     helicity_components, qnm_node_block, qnm_unknown_index, assemble_qnm_metric_band, assemble_qnm_field_band, &
     HELICITY_Z_INDICES, classify_qnm_root
   use lapack_interfaces_mod, only: dgbmv
-  use test_utils, only: assert_true, max_or_nan, test_summary
+  use test_utils, only: assert_true, max_or_nan, test_summary, save_vacuum_green_state
   implicit none
   complex(wp), parameter :: ii = (0._wp, 1._wp)
   ! Generic damped frequency of the flat gates, the strongly damped G-INC one and the centre
@@ -109,6 +109,7 @@ contains
     call allocate_fields()
     call make_grid
     r_e = 1._wp
+    call save_vacuum_green_state()
     call prepare_qnm_grid(n_s, n_mu, grid)
   end subroutine setup_flat
 

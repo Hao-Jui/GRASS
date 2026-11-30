@@ -158,10 +158,10 @@ contains
         volume(i,j) = 2._wp*acos(-1._wp)*rootg(i,j)/sn/radial_scale(i)*ws(i)*wm(j)
       end do
     end do
-    call surface_fitted_quadrature(s, result%mu, wm, potentials, nodes, node_jets, node_e, node_p, node_cs2, &
+    call surface_fitted_quadrature(s, result%mu, wm, nodes, node_jets, node_e, node_p, node_cs2, &
       node_volume, density_response=node_response)
     call surface_product_quadrature(s, result%mu, potentials(:,1,:,:), nodes(size(nodes,1),:), status, products)
-    if (status == NEUTRAL_OK) call prepare_stationary_surface(products, s, result%mu, potentials, Omega_e, m_mode, .false., &
+    if (status == NEUTRAL_OK) call prepare_stationary_surface(products, s, result%mu, Omega_e, m_mode, .false., &
       surface, status, orders)
     if (status /= NEUTRAL_OK) then
       result%status = status
@@ -300,11 +300,11 @@ contains
 
   ! Product points of the stationary surface rows (stationary_surface) from a product set on the nodes s; with
   ! trial_orders the trial jets of make_trial_functions(m_mode, trial_orders(1), trial_orders(2)), else one zero trial.
-  subroutine prepare_stationary_surface(products, s, mu, potentials, Omega, m_mode, static_tide, surface, status, &
+  subroutine prepare_stationary_surface(products, s, mu, Omega, m_mode, static_tide, surface, status, &
       trial_orders)
     use para_mod, only: r_e
     type(surface_product_set), intent(in) :: products
-    real(wp), intent(in) :: s(:), mu(:), potentials(:,:,:,:), Omega
+    real(wp), intent(in) :: s(:), mu(:), Omega
     integer, intent(in) :: m_mode
     logical, intent(in) :: static_tide
     type(stationary_surface), intent(out) :: surface
@@ -313,7 +313,7 @@ contains
     real(wp), allocatable :: q(:,:,:), log_h(:), ratio(:), trial(:,:,:), radial_slope(:,:,:), polar_slope(:,:,:)
     integer :: n_points, p, j, first, last
 
-    call surface_product_points(products, s, mu, potentials, r_e, surface%x, surface%ray, surface%cell, surface%w, q, &
+    call surface_product_points(products, s, mu, r_e, surface%x, surface%ray, surface%cell, surface%w, q, &
       log_h, ratio)
     n_points = size(surface%x)
     status = NEUTRAL_OK
@@ -530,6 +530,7 @@ contains
     use eos_mod, only: pe_at_h, p_at_e_dual
     use ad_mod, only: dual, dual_var
     use toolkit_mod, only: interp
+    use green_evaluation_mod, only: green_state_ready
     integer, intent(in) :: i_out, i_match(2)
     logical, intent(in) :: tied
     type(static_tide_result), intent(out) :: result
@@ -575,6 +576,11 @@ contains
     band = nf*7*n_mu-1
     estimated_bytes = 8._wp*n*(5*band+2)+7000._wp*n_s*n_mu+24._wp*real(n_s,wp)**2
     if (estimated_bytes > 8._wp*1024._wp**3) return
+    ! The background is the Green representation of the last solve on this grid.
+    if (.not. green_state_ready()) then
+      result%message = 'No Green representation of the equilibrium on the current grid'
+      return
+    end if
     call prepare_stationary_grid(2, n_s, n_mu, s, result, wm, ws, identity, &
       Dr, Drr, Dt, Dtt, Dt0, Dtt0, radial_scale, potentials, radial_reach, band, .true.)
     if (any(result%r(i_match) <= r_e) .or. result%r(n_s) <= r_e) return
@@ -601,7 +607,7 @@ contains
     end do
     ! Spherical equilibrium fixes the surface at s = 1/2 on every ray.
     call surface_product_quadrature(s, result%mu, potentials(:,1,:,:), [(0.5_wp,j=1,n_mu)], status, products)
-    if (status == NEUTRAL_OK) call prepare_stationary_surface(products, s, result%mu, potentials, 0._wp, 2, .true., surface, &
+    if (status == NEUTRAL_OK) call prepare_stationary_surface(products, s, result%mu, 0._wp, 2, .true., surface, &
       status)
     if (status /= NEUTRAL_OK) then
       result%status = status

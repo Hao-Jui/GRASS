@@ -5,7 +5,6 @@ module perturbation_grid_mod
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
   use spectral_hub_mod, only: gauss_legendre, barycentric_diff_matrices
   use ope_eq_mod, only: deriv_s_and_ss_1d
-  use regrid_mod, only: regrid_fields
   use toolkit_mod, only: integrate_profiles, lagrange_monomials
   use eos_product_quadrature_mod, only: surface_power_moments, EOS_PRODUCT_NODES
   use lapack_interfaces_mod, only: dgbtrf, dgbtrs, dgbmv, dgbcon, dlacn2, dgesv, dgemm, dgemv, dgetrf, dgetrs
@@ -70,17 +69,16 @@ contains
   ! integral at the first table enthalpy, the switch of eos_mod pe_at_h) and s_*, with the tail weight (s_*-s)**a of
   ! the density response, a = 1/(Gamma-1)-1. A breakpoint whose terminal panel would put a node at the floor
   ! enthalpy joins that panel. Nodes x(i,j) for i <= n_q = size(x,1)-1 (a ray with fewer points repeats its last
-  ! node with zero volume) and the surface node x(n_q+1,j) = s_*; background jets q, interpolated or, with green_rule =
-  ! GREEN_CELL, those of the Green representation (also in the first integral of the root search), EOS state at the
-  ! first-integral enthalpy (log_enthalpy, bounded below by the surface) and volume weights (northern half, azimuth
-  ! included).
-  subroutine surface_fitted_quadrature(s, mu, wm, potentials, x, q, e, p, cs2, volume, log_enthalpy, density_response)
-    use para_mod, only: r_e, Omega_e, enthalpy_min, h_center, eos_log_h => log_h, green_rule, GREEN_CELL
-    use toolkit_mod, only: interp, n_order
+  ! node with zero volume) and the surface node x(n_q+1,j) = s_*; background jets q of the Green representation (also
+  ! in the first integral of the root search), EOS state at the first-integral enthalpy (log_enthalpy, bounded below by
+  ! the surface) and volume weights (northern half, azimuth included).
+  subroutine surface_fitted_quadrature(s, mu, wm, x, q, e, p, cs2, volume, log_enthalpy, density_response)
+    use para_mod, only: r_e, Omega_e, enthalpy_min, h_center, eos_log_h => log_h
+    use toolkit_mod, only: n_order
     use brent_mod, only: brent_core
     use eos_mod, only: pe_at_h, p_at_e_dual, tail_gamma
     use ad_mod, only: dual, dual_var
-    real(wp), intent(in) :: s(:), mu(:), wm(:), potentials(:,:,:,:)
+    real(wp), intent(in) :: s(:), mu(:), wm(:)
     real(wp), allocatable, intent(out) :: x(:,:), q(:,:,:,:), e(:,:), p(:,:), cs2(:,:), volume(:,:)
     real(wp), allocatable, intent(out), optional :: log_enthalpy(:,:)
     real(wp), allocatable, intent(out), optional :: density_response(:,:)
@@ -88,7 +86,7 @@ contains
     real(wp), allocatable :: switches(:), breaks(:), ray_x(:), ray_w(:), nodes(:,:), weights(:,:), green_q(:,:,:)
     real(wp) :: s_surface(size(mu)), gx(FITTED_PANEL_NODES), gw(FITTED_PANEL_NODES)
     real(wp) :: s_join, join_enthalpy, level, rr, log_h, exponent, fx
-    integer :: ray_points(size(mu)), ns, nm, n_q, i, j, a, b, last, status
+    integer :: ray_points(size(mu)), ns, nm, n_q, i, j, last, status
 
     ns = size(s)
     nm = size(mu)
@@ -131,24 +129,14 @@ contains
         if (i <= n_q) x(i,j) = nodes(min(i, ray_points(j)),j)
       end do
     end do
-    if (green_rule == GREEN_CELL) then
-      ! Point-major across rays, so rays sharing a radius share its radial modes.
-      allocate(green_q(4,6,(n_q+1)*nm))
-      call green_point_potentials(reshape(transpose(x), [(n_q+1)*nm]), reshape(spread(mu, 2, n_q+1), [(n_q+1)*nm]), &
-        green_q)
-    end if
+    ! Point-major across rays, so rays sharing a radius share its radial modes.
+    allocate(green_q(4,6,(n_q+1)*nm))
+    call green_point_potentials(reshape(transpose(x), [(n_q+1)*nm]), reshape(spread(mu, 2, n_q+1), [(n_q+1)*nm]), &
+      green_q)
     do j = 1, nm
       do i = 1, n_q+1
         rr = r_e*x(i,j)/(1._wp-x(i,j))
-        if (green_rule == GREEN_CELL) then
-          q(:,:,i,j) = green_q(:,:,j+(i-1)*nm)
-        else
-          do a = 1, 4
-            do b = 1, 6
-              call interp(s, potentials(a,b,:,j), ns, x(i,j), q(a,b,i,j))
-            end do
-          end do
-        end if
+        q(:,:,i,j) = green_q(:,:,j+(i-1)*nm)
         log_h = max(enthalpy_min, uniform_background_enthalpy(rr, mu(j), q(:,1,i,j)))
         if (i == n_q+1) log_h = enthalpy_min
         if (present(log_enthalpy)) log_enthalpy(i,j) = log_h
@@ -187,16 +175,9 @@ contains
       real(wp), intent(in) :: x
       real(wp), intent(out) :: fx
       real(wp) :: v(4), rr, norm_u, point_q(4,6,1)
-      integer :: a
 
-      if (green_rule == GREEN_CELL) then
-        call green_point_potentials([x], [mu(j)], point_q, values_only=.true.)
-        v = point_q(:,1,1)
-      else
-        do a = 1, 4
-          call interp(s, potentials(a,1,:,j), ns, x, v(a))
-        end do
-      end if
+      call green_point_potentials([x], [mu(j)], point_q, values_only=.true.)
+      v = point_q(:,1,1)
       rr = r_e*x/(1._wp-x)
       norm_u = exp(v(1)+v(2))-rr**2*(1._wp-mu(j)**2)*exp(v(1)-v(2))*(Omega_e-v(4))**2
       fx = -1._wp
@@ -265,14 +246,13 @@ contains
   end function uniform_background_enthalpy
 
   ! Product quadrature of the corrected surface moments on the support (surface_product_set) for the EOS density
-  ! response and e+p on native linear endpoint functions (eos_cell_products on the PCHIP enthalpy of each ray, or with
-  ! green_rule = GREEN_CELL on the first integral of the Green representation, its floor and slope at the cutoff).
+  ! response and e+p on native linear endpoint functions (eos_cell_products on the first integral of the Green
+  ! representation, its floor and slope at the cutoff; potentials: the nodal values, for the rows and the cell ends).
   ! number_form: the displacement closure's response h*n/cs2 in place of (e+p)/cs2 above the tail join; the two
   ! coincide in the analytic tail.
   subroutine surface_product_quadrature(s, mu, potentials, cutoff, status, products, number_form)
-    use para_mod, only: r_e, log_h, Omega_e, green_rule, GREEN_CELL
-    use eos_mod, only: pchip_slopes, hermite_eval, hermite_eval_dual, find_cell
-    use ad_mod, only: dual, dual_var
+    use para_mod, only: r_e, log_h, Omega_e
+    use eos_mod, only: find_cell
     use eos_product_quadrature_mod, only: eos_product_rule, prepare_eos_product_rule, eos_cell_products, &
       EOS_PRODUCT_RESPONSE, EOS_PRODUCT_NUMBER
     use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity
@@ -282,11 +262,10 @@ contains
     logical, intent(in), optional :: number_form
     integer, parameter :: np = SURFACE_PRODUCT_NODES
     type(eos_product_rule) :: rule
-    real(wp) :: spacing_s, surface, h(size(s)), slopes(size(s)), fit_floor, slope_at_surface
+    real(wp) :: spacing_s, surface, h(size(s)), fit_floor, slope_at_surface
     real(wp) :: left, right, left_h, right_h, width, x, velocity_squared
     real(wp) :: surface_q(4,6,1), norm_u, u(4), uc(4), grad_log_ut(4)
     type(stationary_point) :: at
-    type(dual) :: h_at_surface
     integer :: ns, nm, ray, i, last, guard, k, node, first_cell, kinds, rule_status
 
     status = NEUTRAL_BAD_INPUT
@@ -307,7 +286,7 @@ contains
     if (present(number_form)) then
       if (number_form) kinds = EOS_PRODUCT_NUMBER
     end if
-    call prepare_eos_product_rule(kinds, rule, rule_status, structural=green_rule == GREEN_CELL)
+    call prepare_eos_product_rule(kinds, rule, rule_status)
     if (rule_status /= 0) return
     allocate(products%first(nm), products%last(nm), products%x(np,2,ns,nm), products%w(np,2,2,2,ns,nm), &
       products%log_h(np,2,ns,nm))
@@ -324,20 +303,13 @@ contains
         if (.not. ieee_is_finite(velocity_squared) .or. velocity_squared >= 1._wp) return
       end do
       if (.not. all(ieee_is_finite(h(:guard)))) return
-      if (green_rule == GREEN_CELL) then
-        ! The first integral at fixed Omega_e has dH/dr = d log(u^t)/dr (circular_velocity's gradient).
-        call green_point_potentials([surface], [mu(ray)], surface_q)
-        x = r_e*surface/(1._wp-surface)
-        fit_floor = uniform_background_enthalpy(x, mu(ray), surface_q(:,1,1))
-        call prepare_point_geometry(x, mu(ray), surface_q(:,:,1), at)
-        call circular_velocity(at%g, at%dg, Omega_e, norm_u, u, uc, grad_log_ut)
-        slope_at_surface = -grad_log_ut(2)*r_e/(1._wp-surface)**2
-      else
-        call pchip_slopes(s(:guard), h(:guard), guard, slopes(:guard))
-        call hermite_eval_dual(s(:guard), h(:guard), slopes(:guard), last, dual_var(surface), h_at_surface)
-        fit_floor = h_at_surface%val
-        slope_at_surface = -h_at_surface%der
-      end if
+      ! The first integral at fixed Omega_e has dH/dr = d log(u^t)/dr (circular_velocity's gradient).
+      call green_point_potentials([surface], [mu(ray)], surface_q)
+      x = r_e*surface/(1._wp-surface)
+      fit_floor = uniform_background_enthalpy(x, mu(ray), surface_q(:,1,1))
+      call prepare_point_geometry(x, mu(ray), surface_q(:,:,1), at)
+      call circular_velocity(at%g, at%dg, Omega_e, norm_u, u, uc, grad_log_ut)
+      slope_at_surface = -grad_log_ut(2)*r_e/(1._wp-surface)**2
       if (.not. ieee_is_finite(slope_at_surface) .or. slope_at_surface <= 0._wp) return
       h(:guard) = h(:guard)-fit_floor
       ! Rows start seven nodes inward of the last node above the tail join. Each end of the hat support extends one
@@ -361,7 +333,7 @@ contains
         if (right < surface) right_h = h(i+1)
         if (right_h < 0._wp .or. left_h <= right_h) return
         call eos_cell_products(rule, left, s(i+1), right, surface, slope_at_surface, left_h, right_h, &
-          ray_enthalpy, cell_enthalpy, products%x(:,:,i,ray), products%w(:,:,:,:,i,ray), products%log_h(:,:,i,ray))
+          evaluated_enthalpy, cell_enthalpy, products%x(:,:,i,ray), products%w(:,:,:,:,i,ray), products%log_h(:,:,i,ray))
       end do
     end do
     if (.not. all(ieee_is_finite(products%w)) .or. .not. all(ieee_is_finite(products%log_h))) return
@@ -369,22 +341,9 @@ contains
 
   contains
 
-    real(wp) function ray_enthalpy(x_ray)
-      real(wp), intent(in) :: x_ray
-      if (green_rule == GREEN_CELL) then
-        ray_enthalpy = evaluated_enthalpy(x_ray)
-        return
-      end if
-      ray_enthalpy = hermite_eval(s,h,slopes,i,x_ray)
-    end function ray_enthalpy
-
     real(wp) function cell_enthalpy(t)
       real(wp), intent(in) :: t
-      if (green_rule == GREEN_CELL) then
-        cell_enthalpy = evaluated_enthalpy(s(i)+(t-1._wp)*width)
-        return
-      end if
-      cell_enthalpy = hermite_eval([1._wp,2._wp],h(i:i+1),width*slopes(i:i+1),1,t)
+      cell_enthalpy = evaluated_enthalpy(s(i)+(t-1._wp)*width)
     end function cell_enthalpy
 
     ! The first integral of the Green representation on the ray at x_ray, above the floor.
@@ -401,16 +360,15 @@ contains
   ! ray, cell, weights w(endpoint, kind), background jets q as in surface_fitted_quadrature, the
   ! enthalpy model of the weights log_h (inside the fluid on the support) and p/(e+p) at the first-integral enthalpy
   ! of those jets (zero where e+p vanishes there).
-  subroutine surface_product_points(products, s, mu, potentials, r_e, x, ray, cell, w, q, log_h, ratio)
-    use para_mod, only: enthalpy_min, green_rule, GREEN_CELL
-    use toolkit_mod, only: interp
+  subroutine surface_product_points(products, s, mu, r_e, x, ray, cell, w, q, log_h, ratio)
+    use para_mod, only: enthalpy_min
     use eos_mod, only: pe_at_h
     type(surface_product_set), intent(in) :: products
-    real(wp), intent(in) :: s(:), mu(:), potentials(:,:,:,:), r_e
+    real(wp), intent(in) :: s(:), mu(:), r_e
     real(wp), allocatable, intent(out) :: x(:), w(:,:,:), q(:,:,:), log_h(:), ratio(:)
     integer, allocatable, intent(out) :: ray(:), cell(:)
     real(wp) :: r, p, e, first_integral
-    integer :: n_points, j, i, part, n, a, b, point
+    integer :: n_points, j, i, part, n, point
 
     n_points = count(any(any(any(products%w /= 0._wp, dim=1), dim=1), dim=1))*SURFACE_PRODUCT_NODES
     allocate(x(n_points), ray(n_points), cell(n_points), w(2,2,n_points), q(4,6,n_points), log_h(n_points), &
@@ -427,17 +385,11 @@ contains
             cell(point) = i
             w(:,:,point) = products%w(n,:,:,part,i,j)
             log_h(point) = products%log_h(n,part,i,j)
-            if (green_rule == GREEN_CELL) cycle
-            do a = 1, 4
-              do b = 1, 6
-                call interp(s, potentials(a,b,:,j), size(s), x(point), q(a,b,point))
-              end do
-            end do
           end do
         end do
       end do
     end do
-    if (green_rule == GREEN_CELL) call green_point_potentials(x, mu(ray), q)
+    call green_point_potentials(x, mu(ray), q)
     do point = 1, n_points
       r = r_e*x(point)/(1._wp-x(point))
       first_integral = uniform_background_enthalpy(r, mu(ray(point)), q(:,1,point))
@@ -553,11 +505,10 @@ contains
   end function perturbation_radial_nodes
 
   ! On the n_s perturbation nodes s = s_gp(1::background_refinement), form background jets with the grid's own stencil
-  ! from the fields regridded to the nodes or, with green_rule = GREEN_CELL, the Green representation's values there.
+  ! from the Green representation's values there.
   subroutine prepare_stationary_grid(m_mode, n_s, n_mu, s, result, wm, ws, identity, &
       Dr, Drr, Dt, Dtt, Dt0, Dtt0, radial_scale, potentials, radial_reach, band, static_boundary)
-    use para_mod, only: SDIV, MDIV, s_gp, background_mu => mu, r_e, gama, rho, alpha, ww, background_refinement, &
-      green_rule, GREEN_CELL
+    use para_mod, only: SDIV, s_gp, r_e, background_refinement
     integer, intent(in) :: m_mode, n_s, n_mu
     ! Keep the base fused 1-mu**2 evaluation; reusing its rounded square changes mode bytes.
     class(stationary_grid), volatile, intent(inout) :: result
@@ -565,7 +516,7 @@ contains
     real(wp), allocatable, intent(out) :: Dr(:,:), Drr(:,:), Dt(:,:), Dtt(:,:), Dt0(:,:), Dtt0(:,:)
     real(wp), allocatable, intent(out) :: radial_scale(:), potentials(:,:,:,:)
     integer, intent(out) :: radial_reach, band
-    real(wp), allocatable :: gx(:), gw(:), old_fields(:,:,:), background(:,:,:), jets(:,:,:), node_q(:,:,:)
+    real(wp), allocatable :: gx(:), gw(:), background(:,:,:), jets(:,:,:), node_q(:,:,:)
     logical, intent(in), optional :: static_boundary
     integer :: i, ii, j, field, last_i, stride, n_fine
 
@@ -596,23 +547,13 @@ contains
       end do
     end do
     band = 2*((radial_reach+1)*n_mu-1)+1
-    if (green_rule == GREEN_CELL) then
-      ! s-major, so the rays of a node share its radial modes.
-      allocate(background(4,n_s,n_mu), node_q(4,6,n_s*n_mu))
-      call green_point_potentials(reshape(spread(s, 1, n_mu), [n_s*n_mu]), reshape(spread(result%mu, 2, n_s), &
-        [n_s*n_mu]), node_q, values_only=.true.)
-      do j = 1, n_mu
-        background(:,:,j) = node_q(:,1,j:n_s*n_mu:n_mu)
-      end do
-    else
-      allocate(old_fields(4,SDIV,MDIV))
-      old_fields(1,:,:) = gama
-      old_fields(2,:,:) = rho
-      old_fields(3,:,:) = alpha
-      old_fields(4,:,:) = ww
-      call regrid_fields(old_fields, s_gp, background_mu, s, result%mu, 2, background)
-      deallocate(old_fields)
-    end if
+    ! s-major, so the rays of a node share its radial modes.
+    allocate(background(4,n_s,n_mu), node_q(4,6,n_s*n_mu))
+    call green_point_potentials(reshape(spread(s, 1, n_mu), [n_s*n_mu]), reshape(spread(result%mu, 2, n_s), &
+      [n_s*n_mu]), node_q, values_only=.true.)
+    do j = 1, n_mu
+      background(:,:,j) = node_q(:,1,j:n_s*n_mu:n_mu)
+    end do
     allocate(potentials(4,6,n_s,n_mu))
     do field = 1, 4
       call field_jets(background(field,:,:), Dr, Drr, Dt0, Dtt0, jets)

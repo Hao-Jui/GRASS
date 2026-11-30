@@ -9,12 +9,11 @@ module spin_integration_mod
                       Omega_c, Omega_e, sphi_m, &
                       B_coup, mphi_r, mass, mass_0, ang_mom, &
                       A_diff, lambda1, lambda2, solver_type, output, timing, eos_file, &
-                      h_center, active_theory, THEORY_GR, green_rule, GREEN_CELL, has_scalar
+                      h_center, active_theory, THEORY_GR, has_scalar
   use cheb_mod, only: cheb_fit_stats, cheb_std_base, cheb_get_deriv_point
   use eos_mod, only: n0_at_e
   use exporter_mod, only: initial_data_for_sacra_aei
   use export_paths_mod, only: SACRA_EXPORT_DIR
-  use toolkit_mod, only: bessel_even_tables
   use eos_product_quadrature_mod, only: prepare_eos_product_rule, EOS_PRODUCT_PRESSURE, EOS_PRODUCT_NODES
   use cell_green_mod
   use green_evaluation_mod, only: green_state_save
@@ -26,16 +25,6 @@ module spin_integration_mod
   public :: get_all_targets, update_alpha_potential, virial_grv2, output_helper, write_restart_file
 
 contains
-
-  pure logical function is_massive_scalar()
-    is_massive_scalar = mphi_r > (mphi_tran / l_uni)**2 * KAPPA / 1.e10_wp
-  end function
-
-  ! The scalar solved as U = e^(gama/2) sphi with the Yukawa source: above the native mass switch, and at every mass
-  ! on the cell rule.
-  pure logical function transformed_scalar()
-    transformed_scalar = is_massive_scalar() .or. (green_rule == GREEN_CELL .and. has_scalar)
-  end function
 
   pure logical function is_spherical()
     is_spherical = abs(r_ratio - 1.0_wp) < epsilon(r_ratio)
@@ -51,28 +40,20 @@ contains
     y = y*y; y = y*y; y = y*y; y = y*y
   end function
 
-  subroutine precompute(r_e_new, root_mphi_re)
-    real(wp), intent(in) :: r_e_new, root_mphi_re
+  subroutine precompute(r_e_new)
+    real(wp), intent(in) :: r_e_new
     integer :: s, m
     real(wp) :: r2, t0, t1
-    real(wp) :: dt_bessel, dt_ds, dt_dm, dt_d2s, dt_d2m, dt_exp
+    real(wp) :: dt_ds, dt_dm, dt_d2s, dt_d2m, dt_exp
     integer, parameter :: NT = 5
     integer, save :: nc = 0
-    real(wp), save :: st(6) = 0.0_wp
+    real(wp), save :: st(5) = 0.0_wp
 
     if (timing) then
       nc = nc + 1
       if (nc == 1) st = 0.0_wp
       call cpu_time(t0)
     end if
-
-    if (is_massive_scalar() .and. green_rule /= GREEN_CELL) then
-      mr_cache(:) = root_mphi_re * s_gp(:) / (1.0_wp - s_gp(:))
-      do s = 1, SDIV
-        call bessel_even_tables(mr_cache(s), LMAX, besseli_cache(:,s), besselk_cache(:,s))
-      end do
-    end if
-    if (timing) then; call cpu_time(t1); dt_bessel = t1 - t0; call cpu_time(t0); end if
 
     call deriv_s_sub(gama, dg_s_cache)
     call deriv_s_sub(rho,  dr_s_cache)
@@ -86,8 +67,8 @@ contains
     call deriv_m_sub(sphi, ds_m_cache)
     if (timing) then; call cpu_time(t1); dt_dm = t1 - t0; call cpu_time(t0); end if
 
-    ! Only the massive-scalar source reads second derivatives.
-    if (transformed_scalar()) then
+    ! Only the scalar source of U = e^(gama/2) sphi reads second derivatives.
+    if (has_scalar) then
       call deriv_s_sub(dg_s_cache, d2g_ss_cache)
       do m = 1, MDIV
         d2g_ss_cache(:,m) = s1_geom * d2g_ss_cache(:,m) + (1.0_wp - 2.0_wp * s_gp) * dg_s_cache(:,m)
@@ -95,7 +76,7 @@ contains
     end if
     if (timing) then; call cpu_time(t1); dt_d2s = t1 - t0; call cpu_time(t0); end if
 
-    if (transformed_scalar()) then
+    if (has_scalar) then
       call deriv_m_sub(dg_m_cache, d2g_mm_cache)
       do m = 1, MDIV
         d2g_mm_cache(:,m) = m1_geom(m) * d2g_mm_cache(:,m) - 2.0_wp * mu(m) * dg_m_cache(:,m)
@@ -115,15 +96,14 @@ contains
     if (timing) then; call cpu_time(t1); dt_exp = t1 - t0; end if
 
     if (timing) then
-      st = st + [dt_bessel, dt_ds, dt_dm, dt_d2s, dt_d2m, dt_exp]
+      st = st + [dt_ds, dt_dm, dt_d2s, dt_d2m, dt_exp]
       if (nc >= NT) then
         write(*,'(A,I0,A)') 'precompute avg over ', NT, ':'
-        write(*,'(A,1X,ES12.5)') '  bessel',       st(1)/NT
-        write(*,'(A,1X,ES12.5)') '  first_deriv_s', st(2)/NT
-        write(*,'(A,1X,ES12.5)') '  first_deriv_m', st(3)/NT
-        write(*,'(A,1X,ES12.5)') '  second_deriv_s',st(4)/NT
-        write(*,'(A,1X,ES12.5)') '  second_deriv_m',st(5)/NT
-        write(*,'(A,1X,ES12.5)') '  exp_tables',    st(6)/NT
+        write(*,'(A,1X,ES12.5)') '  first_deriv_s', st(1)/NT
+        write(*,'(A,1X,ES12.5)') '  first_deriv_m', st(2)/NT
+        write(*,'(A,1X,ES12.5)') '  second_deriv_s',st(3)/NT
+        write(*,'(A,1X,ES12.5)') '  second_deriv_m',st(4)/NT
+        write(*,'(A,1X,ES12.5)') '  exp_tables',    st(5)/NT
         write(*,'(A,1X,ES12.5)') '  total', sum(st)/NT
       end if
     end if
@@ -213,7 +193,7 @@ contains
           + ww_col * omega_bracket )
       endif
 
-      if (transformed_scalar()) then
+      if (has_scalar) then
         sphi_src = -2.0_wp * pi * B_coup * matter_trace + mphi_r
         ! psi = sphi e^(gama/2): r^2 (lap gama / 2 + |grad gama|^2 / 4); gss, gmm hold
         ! d_s(s1 g_s), d_mu(m1 g_mu) (wolfram/verify_massive_scalar_source.wls).
@@ -221,10 +201,6 @@ contains
           + e2alpha_s2 * scal_p * sphi_src &
           + scal_p * (0.5_wp * (s1_geom(:) * gss + s1_geom(:) * gs + gmm) &
           + 0.25_wp * (s1_sq_geom * gs**2 + m1 * gm**2))
-      else
-        sphi_src = -2.0_wp * pi * B_coup * matter_trace
-        S_metric_sphi(:,m) = -s1_sq_geom * gs * ss - dg_m_sc * sm &
-          + sphi_col * sphi_src * e2alpha_s2
       endif
       end associate
     end do
@@ -233,211 +209,10 @@ contains
   subroutine project_integrate(r_e_new, root_mphi_re, frozen_enthalpy)
     real(wp), intent(in) :: r_e_new, root_mphi_re
     logical, intent(in) :: frozen_enthalpy
-    integer, parameter :: TILE = 8
-    integer :: ncols, c1, c2, ic, n
-    real(wp) :: f2n(SDIV), lp(SDIV), rs(SDIV), mscale(SDIV), unit_ratio(SDIV)
-
-    ncols = min(TILE, max(1, LMAX+1))
 
     D2_metric_gama(:,1) = 0.0_wp
     D2_metric_omega(:,1) = 0.0_wp
-    if (is_massive_scalar()) mscale = radial_quad_weights * wfac_cache * root_mphi_re
-
-    if (green_rule /= GREEN_CELL) then
-      f2n = 1.0_wp
-      do c1 = 1, LMAX+1, ncols
-        c2 = min(LMAX+1, c1 + ncols - 1)
-        call dgemm('N', 'N', SDIV, c2-c1+1, MDIV, 1.0_wp, S_metric_rho, SDIV, &
-                   weighted_even_basis(:,c1:c2), MDIV, 0.0_wp, proj_work(:,1:c2-c1+1), SDIV)
-        do ic = 1, c2 - c1 + 1
-          n = c1 + ic - 2
-          call green_rho(n, f2n, proj_work(:,ic), radial_quad_weights, rad_left_rho, rad_ratio_s, &
-                         D2_metric_rho(:,c1+ic-1), lp, rs)
-          f2n(2:) = f2n(2:) * rad_ratio_g(2:)
-        end do
-      end do
-    end if
-
-    if (green_rule == GREEN_CELL .and. has_scalar) then
-      ! The scalar is route 5 of cell_green_targets.
-    else if (is_massive_scalar()) then
-      do c1 = 1, LMAX+1, ncols
-        c2 = min(LMAX+1, c1 + ncols - 1)
-        call dgemm('N', 'N', SDIV, c2-c1+1, MDIV, 1.0_wp, S_metric_sphi, SDIV, &
-                   weighted_even_basis(:,c1:c2), MDIV, 0.0_wp, proj_work(:,1:c2-c1+1), SDIV)
-        do ic = 1, c2 - c1 + 1
-          call green_bessel(c1+ic-1, proj_work(:,ic), mscale, D2_metric_sphi(:,c1+ic-1), lp, rs)
-        end do
-      end do
-    else
-      f2n = 1.0_wp
-      do c1 = 1, LMAX+1, ncols
-        c2 = min(LMAX+1, c1 + ncols - 1)
-        call dgemm('N', 'N', SDIV, c2-c1+1, MDIV, 1.0_wp, S_metric_sphi, SDIV, &
-                   weighted_even_basis(:,c1:c2), MDIV, 0.0_wp, proj_work(:,1:c2-c1+1), SDIV)
-        do ic = 1, c2 - c1 + 1
-          n = c1 + ic - 2
-          call green_rho(n, f2n, proj_work(:,ic), radial_quad_weights, rad_left_rho, rad_ratio_s, &
-                         D2_metric_sphi(:,c1+ic-1), lp, rs)
-          f2n(2:) = f2n(2:) * rad_ratio_g(2:)
-        end do
-      end do
-    end if
-
-    if (LMAX > 0 .and. green_rule /= GREEN_CELL) then
-      f2n(1) = 1.0_wp
-      f2n(2:) = rad_ratio_g(2:)
-      do c1 = 1, LMAX, ncols
-        c2 = min(LMAX, c1 + ncols - 1)
-        call dgemm('N', 'N', SDIV, c2-c1+1, MDIV, 1.0_wp, S_metric_gama, SDIV, &
-                   weighted_gama_basis(:,c1:c2), MDIV, 0.0_wp, proj_work(:,1:c2-c1+1), SDIV)
-        do ic = 1, c2 - c1 + 1
-          n = c1 + ic - 1
-          call green_multipole(n, f2n, proj_work(:,ic), radial_quad_weights, &
-                               rad_inv_s1, .false., D2_metric_gama(:,n+1), lp, rs)
-          f2n(2:) = f2n(2:) * rad_ratio_g(2:)
-        end do
-      end do
-
-      f2n(1) = 1.0_wp
-      f2n(2:) = rad_ratio_g(2:)
-      do c1 = 1, LMAX, ncols
-        c2 = min(LMAX, c1 + ncols - 1)
-        call dgemm('N', 'N', SDIV, c2-c1+1, MDIV, 1.0_wp, S_metric_omega, SDIV, &
-                   weighted_omega_basis(:,c1:c2), MDIV, 0.0_wp, proj_work(:,1:c2-c1+1), SDIV)
-        do ic = 1, c2 - c1 + 1
-          n = c1 + ic - 1
-          call green_multipole(n, f2n, proj_work(:,ic), radial_quad_weights, &
-                               rad_left_rho, .true., D2_metric_omega(:,n+1), lp, rs)
-          f2n(2:) = f2n(2:) * rad_ratio_g(2:)
-        end do
-      end do
-
-      ! psi has the scalar kernel without the 1/r of three dimensions; n = 0 is fixed on the axis instead.
-      if (.not. is_spherical()) then
-        unit_ratio = 1.0_wp
-        f2n(1) = 1.0_wp
-        f2n(2:) = rad_ratio_g(2:)
-        call dgemm('N', 'N', SDIV, LMAX, MDIV, 1.0_wp, S_metric_psi, SDIV, &
-                   weighted_psi_basis, MDIV, 0.0_wp, proj_work(:,1:LMAX), SDIV)
-        do n = 1, LMAX
-          call green_rho(n, f2n, proj_work(:,n), radial_quad_weights, rad_inv_s1, unit_ratio, &
-                         D2_metric_psi(:,n), lp, rs)
-          f2n(2:) = f2n(2:) * rad_ratio_g(2:)
-        end do
-        D2_metric_psi(SDIV,:) = 0.0_wp
-      end if
-    end if
-
-    if (green_rule == GREEN_CELL) call cell_green_targets(r_e_new, root_mphi_re, frozen_enthalpy)
-
-  contains
-
-    subroutine green_rho(n_phys, f2n, src, wgt, lp_coeff, lp_ratio, out, lp, rs)
-      integer, intent(in) :: n_phys
-      real(wp), intent(in) :: f2n(SDIV), src(SDIV), wgt(SDIV), lp_coeff(SDIV), lp_ratio(SDIV)
-      real(wp), intent(out) :: out(SDIV)
-      real(wp), intent(inout) :: lp(SDIV), rs(SDIV)
-      integer :: k
-      real(wp) :: wv
-
-      lp(1) = 0.0_wp
-      if (n_phys == 0) then
-        do k = 2, SDIV
-          wv = wgt(k) * src(k)
-          lp(k) = lp(k-1) + lp_coeff(k) * wv
-        end do
-        rs(SDIV) = rad_inv_s1(SDIV) * wgt(SDIV) * src(SDIV)
-        do k = SDIV-1, 2, -1
-          rs(k) = rs(k+1) + rad_inv_s1(k) * wgt(k) * src(k)
-        end do
-        rs(1) = rs(2)
-        out(1) = rs(1)
-        do k = 2, SDIV
-          out(k) = lp_ratio(k) * lp(k-1) + rs(k)
-        end do
-      else
-        do k = 2, SDIV
-          wv = wgt(k) * src(k)
-          lp(k) = lp(k-1) + lp_coeff(k) * wv / f2n(k)
-        end do
-        rs(SDIV) = rad_inv_s1(SDIV) * f2n(SDIV) * wgt(SDIV) * src(SDIV)
-        do k = SDIV-1, 2, -1
-          rs(k) = rs(k+1) + rad_inv_s1(k) * f2n(k) * wgt(k) * src(k)
-        end do
-        rs(1) = rs(2)
-        out(1) = 0.0_wp
-        do k = 2, SDIV
-          out(k) = f2n(k) * lp_ratio(k) * lp(k-1) + rs(k) / f2n(k)
-        end do
-      end if
-    end subroutine green_rho
-
-    subroutine green_multipole(n_phys, f2n, src, wgt, lp_coeff, use_ratio_s, out, lp, rs)
-      integer, intent(in) :: n_phys
-      real(wp), intent(in) :: f2n(SDIV), src(SDIV), wgt(SDIV), lp_coeff(SDIV)
-      logical, intent(in) :: use_ratio_s
-      real(wp), intent(out) :: out(SDIV)
-      real(wp), intent(inout) :: lp(SDIV), rs(SDIV)
-      integer :: k
-      real(wp) :: boundary_sum, wv
-
-      lp(1) = 0.0_wp
-      if (n_phys == 1) then
-        boundary_sum = 0.0_wp
-        do k = 2, SDIV
-          wv = wgt(k) * src(k)
-          lp(k) = lp(k-1) + lp_coeff(k) * wv / f2n(k)
-          boundary_sum = boundary_sum + rad_inv_s1(k) * wv
-        end do
-      else
-        do k = 2, SDIV
-          wv = wgt(k) * src(k)
-          lp(k) = lp(k-1) + lp_coeff(k) * wv / f2n(k)
-        end do
-      end if
-      rs(SDIV) = rad_right_gama(SDIV) * f2n(SDIV) * wgt(SDIV) * src(SDIV)
-      do k = SDIV-1, 2, -1
-        rs(k) = rs(k+1) + rad_right_gama(k) * f2n(k) * wgt(k) * src(k)
-      end do
-      rs(1) = rs(2)
-
-      out(1) = merge(boundary_sum, 0.0_wp, n_phys == 1)
-      do k = 2, SDIV
-        if (use_ratio_s) then
-          out(k) = f2n(k) * rad_ratio_s(k) * lp(k-1) + rad_ratio_g(k) * rs(k) / f2n(k)
-        else
-          out(k) = real(s_pwr, wp) * f2n(k) * lp(k-1) + rad_ratio_g(k) * rs(k) / f2n(k)
-        end if
-      end do
-    end subroutine green_multipole
-
-    subroutine green_bessel(n_idx, src, wgt, out, lp, rs)
-      integer, intent(in) :: n_idx
-      real(wp), intent(in) :: src(SDIV), wgt(SDIV)
-      real(wp), intent(out) :: out(SDIV)
-      real(wp), intent(inout) :: lp(SDIV), rs(SDIV)
-      integer :: s
-      real(wp) :: wv
-
-      lp(1) = wgt(1) * src(1) * besseli_cache(n_idx,1)
-      do s = 2, SDIV
-        wv = wgt(s) * src(s)
-        lp(s) = lp(s-1) + wv * besseli_cache(n_idx,s)
-      end do
-
-      rs(SDIV) = wgt(SDIV) * src(SDIV) * besselk_cache(n_idx,SDIV)
-      do s = SDIV-1, 1, -1
-        wv = wgt(s) * src(s)
-        rs(s) = rs(s+1) + wv * besselk_cache(n_idx,s)
-      end do
-
-      out(1) = besseli_cache(n_idx,1) * rs(1)
-      do s = 2, SDIV
-        out(s) = besselk_cache(n_idx,s) * lp(s-1) + besseli_cache(n_idx,s) * rs(s)
-      end do
-    end subroutine green_bessel
-
+    call cell_green_targets(r_e_new, root_mphi_re, frozen_enthalpy)
   end subroutine project_integrate
 
   ! Green targets with one cubic per radial cell for every source on each ray, used by both kernels and all evaluation
@@ -468,7 +243,7 @@ contains
 
     cell_green_calls = cell_green_calls+1
     call prepare_cell_rule()
-    call prepare_eos_product_rule(EOS_PRODUCT_PRESSURE, cell_matter_rule, status, structural=.true., &
+    call prepare_eos_product_rule(EOS_PRODUCT_PRESSURE, cell_matter_rule, status, &
       gauss_points=EOS_PRODUCT_NODES)
     if (status /= 0) error stop 'cell Green rule: EOS without a usable tail'
     n_lo = [0, 1, 1, 1, 0]
@@ -688,12 +463,12 @@ contains
     call dgemm('N','T', SDIV, MDIV, LMAX+1, 1.0_wp, D2_metric_rho, SDIV, P_2n, MDIV, &
                0.0_wp, target_rho, SDIV)
 
-    if (transformed_scalar()) then
+    ! Without a scalar (sphi = 0) its target is zero.
+    if (has_scalar) then
       call dgemm('N','T', SDIV, MDIV, LMAX+1, -1.0_wp, D2_metric_sphi, SDIV, &
                  recon_even_massive_basis, MDIV, 0.0_wp, target_sphi, SDIV)
     else
-      call dgemm('N','T', SDIV, MDIV, LMAX+1, -1.0_wp, D2_metric_sphi, SDIV, P_2n, MDIV, &
-                 0.0_wp, target_sphi, SDIV)
+      target_sphi = 0.0_wp
     endif
 
     if (is_spherical()) then
@@ -701,7 +476,7 @@ contains
                  recon_gama_basis(:,1:1), MDIV, 0.0_wp, target_gama, SDIV)
       target_rho = -target_rho / e_gsm_cache
       target_gama = target_gama / e_gsm_cache
-      if (transformed_scalar()) then
+      if (has_scalar) then
         target_sphi = target_sphi / e_gsm_cache
       end if
       target_ww = 0.0_wp
@@ -716,12 +491,12 @@ contains
     target_rho = -target_rho / e_gsm_cache
     target_gama = target_gama / e_gsm_cache
     target_ww = target_ww / (e_gsm_cache * e_rsm_cache)
-    if (transformed_scalar()) then
+    if (has_scalar) then
       target_sphi = target_sphi / e_gsm_cache
     end if
   end subroutine reconstruct
 
-  ! frozen_enthalpy: the stored enthalpy is an independent unknown (cell rule only; cell_green_targets).
+  ! frozen_enthalpy: the stored enthalpy is an independent unknown (cell_green_targets).
   subroutine get_all_targets(r_e_new, root_mphi_re, &
                             out_target_rho, out_target_gama, out_target_ww, out_target_sphi, frozen_enthalpy)
     real(wp), intent(in) :: r_e_new, root_mphi_re
@@ -741,7 +516,7 @@ contains
       call cpu_time(t0)
     end if
 
-    call precompute(r_e_new, root_mphi_re)
+    call precompute(r_e_new)
     if (timing) then; call cpu_time(t1); dt(1) = t1 - t0; call cpu_time(t0); end if
 
     call build_source_terms(r_e_new)
@@ -829,7 +604,7 @@ contains
     if (own_workspace) call allocate_workspace
     ww_saved = ww
     ww = ww * r_e ! the sources take r_e omega
-    call precompute(r_e, sqrt(mphi_r * r_e**2))
+    call precompute(r_e)
     call build_source_terms(r_e, psi_fluid)
     ww = ww_saved
     radial(1) = 0.0_wp ! the integrand vanishes at the centre

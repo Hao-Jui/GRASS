@@ -12,7 +12,7 @@ program test_qnm_block_sweep
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, qnm_unknown_index, qnm_radial_blocks, &
     assemble_qnm_metric_band, quadratic_block_terms, quadratic_block_value
   use lapack_interfaces_mod, only: dgbmv
-  use test_utils, only: assert_true, max_or_nan, test_summary
+  use test_utils, only: assert_true, max_or_nan, test_summary, save_vacuum_green_state
   implicit none
   integer, parameter :: n_s = 201, n_mu = 6
   complex(wp), parameter :: omega = (0.9_wp, 0.1_wp), held_out = (0.5_wp, 0.5_wp)
@@ -37,6 +37,7 @@ program test_qnm_block_sweep
   call allocate_fields()
   call make_grid
   r_e = 1._wp
+  call save_vacuum_green_state()
   call prepare_qnm_grid(n_s, n_mu, grid)
   call helicity_powers(2, 1, powers)
   call assemble_qnm_metric_band(grid, (0._wp, 1._wp)*omega, 2, 0._wp, powers, matrix, row_scale, band, status(1))

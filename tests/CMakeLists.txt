@@ -315,9 +315,6 @@ add_test(NAME test_green_rule COMMAND test_green_rule)
 set_tests_properties(test_green_rule PROPERTIES TIMEOUT 120
   PASS_REGULAR_EXPRESSION "green_rule: [0-9]+ passed, 0 failed"
   ENVIRONMENT "OMP_NUM_THREADS=1;VECLIB_MAXIMUM_THREADS=1;OPENBLAS_NUM_THREADS=1")
-add_test(NAME test_green_rule_export_refused COMMAND test_green_rule export-refused)
-set_tests_properties(test_green_rule_export_refused PROPERTIES TIMEOUT 60
-  PASS_REGULAR_EXPRESSION "an export grid other than the solver grid needs green_rule = GREEN_CELL")
 set_tests_properties(test_gr_uryu PROPERTIES
   ENVIRONMENT "GRASS_TIMING=0")
 

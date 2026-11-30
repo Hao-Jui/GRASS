@@ -25,8 +25,7 @@ contains
                                       gama_equator_h, rho_equator_h, ww_equator_h, sphi_equator_h, &
                                       sphi_center_h, gama_center_h, rho_center_h)
     use para_mod, only : wp, SDIV, MDIV, s_gp, s_e, s_pwr, r_ratio, &
-                         sphi, gama, rho, ww, has_scalar, B_coup, h_center, enthalpy_min, &
-                         green_rule, GREEN_CELL
+                         sphi, gama, rho, ww, has_scalar, B_coup, h_center, enthalpy_min
     use toolkit_mod, only : interp, n_order
     use green_evaluation_mod, only : green_state_ready, green_evaluate
     real(wp), intent(in)    :: r_e_old
@@ -49,36 +48,34 @@ contains
     call interp(s_gp, sphi(:,MDIV), SDIV, s_p_cached, sphi_pole_h   )
     call interp(s_gp, gama(:,MDIV), SDIV, s_p_cached, gama_pole_h   )
     call interp(s_gp, rho(:,MDIV),  SDIV, s_p_cached, rho_pole_h    )
-    ! Cell rule: the polar surface lies off the nodes. The interpolation defect of the previous targets there, their
-    ! Green representation at s_p less its nodal interpolant, corrects the interpolated fields; the relaxation
-    ! increment stays interpolated. The first radius update of a solve has no representation and reads the nodes.
-    if (green_rule == GREEN_CELL) then
-      if (green_state_ready()) then
-        ! interp reads 2 n_order+1 nodes within 2 n_order+1 of the nearest one; the fields stand in elsewhere.
-        near = minloc(abs(s_gp - s_p_cached), 1)
-        lo = max(1, near-2*n_order-1)
-        hi = min(SDIV, near+2*n_order+1)
-        allocate(axis_s(hi-lo+2), axis_mu(hi-lo+2), axis_fields(hi-lo+2,4), axis_scalar(hi-lo+2,2))
-        axis_s(:hi-lo+1) = s_gp(lo:hi)
-        axis_s(hi-lo+2) = s_p_cached
-        axis_mu = 1.0_wp
-        call green_evaluate(axis_s, axis_mu, axis_fields, status, scalar=axis_scalar)
-        if (status == 0) then
-          axis_gama = gama(:,MDIV) * r_e_old**2
-          axis_rho  = rho(:,MDIV)  * r_e_old**2
-          axis_gama(lo:hi) = axis_fields(:hi-lo+1,2)
-          axis_rho(lo:hi)  = axis_fields(:hi-lo+1,1)
-          call interp(s_gp, axis_gama, SDIV, s_p_cached, nodal_gama)
-          call interp(s_gp, axis_rho,  SDIV, s_p_cached, nodal_rho)
-          gama_pole_h = gama_pole_h + (axis_fields(hi-lo+2,2) - nodal_gama) / r_e_old**2
-          rho_pole_h  = rho_pole_h  + (axis_fields(hi-lo+2,1) - nodal_rho)  / r_e_old**2
-          ! The scalar the same way; it is scaled by r_e (rescale_metric).
-          if (has_scalar) then
-            axis_sphi = sphi(:,MDIV) * r_e_old
-            axis_sphi(lo:hi) = axis_scalar(:hi-lo+1,1)
-            call interp(s_gp, axis_sphi, SDIV, s_p_cached, nodal_sphi)
-            sphi_pole_h = sphi_pole_h + (axis_scalar(hi-lo+2,1) - nodal_sphi) / r_e_old
-          end if
+    ! The polar surface lies off the nodes. The interpolation defect of the previous targets there, their Green
+    ! representation at s_p less its nodal interpolant, corrects the interpolated fields; the relaxation increment
+    ! stays interpolated. The first radius update of a solve has no representation and reads the nodes.
+    if (green_state_ready()) then
+      ! interp reads 2 n_order+1 nodes within 2 n_order+1 of the nearest one; the fields stand in elsewhere.
+      near = minloc(abs(s_gp - s_p_cached), 1)
+      lo = max(1, near-2*n_order-1)
+      hi = min(SDIV, near+2*n_order+1)
+      allocate(axis_s(hi-lo+2), axis_mu(hi-lo+2), axis_fields(hi-lo+2,4), axis_scalar(hi-lo+2,2))
+      axis_s(:hi-lo+1) = s_gp(lo:hi)
+      axis_s(hi-lo+2) = s_p_cached
+      axis_mu = 1.0_wp
+      call green_evaluate(axis_s, axis_mu, axis_fields, status, scalar=axis_scalar)
+      if (status == 0) then
+        axis_gama = gama(:,MDIV) * r_e_old**2
+        axis_rho  = rho(:,MDIV)  * r_e_old**2
+        axis_gama(lo:hi) = axis_fields(:hi-lo+1,2)
+        axis_rho(lo:hi)  = axis_fields(:hi-lo+1,1)
+        call interp(s_gp, axis_gama, SDIV, s_p_cached, nodal_gama)
+        call interp(s_gp, axis_rho,  SDIV, s_p_cached, nodal_rho)
+        gama_pole_h = gama_pole_h + (axis_fields(hi-lo+2,2) - nodal_gama) / r_e_old**2
+        rho_pole_h  = rho_pole_h  + (axis_fields(hi-lo+2,1) - nodal_rho)  / r_e_old**2
+        ! The scalar the same way; it is scaled by r_e (rescale_metric).
+        if (has_scalar) then
+          axis_sphi = sphi(:,MDIV) * r_e_old
+          axis_sphi(lo:hi) = axis_scalar(:hi-lo+1,1)
+          call interp(s_gp, axis_sphi, SDIV, s_p_cached, nodal_sphi)
+          sphi_pole_h = sphi_pole_h + (axis_scalar(hi-lo+2,1) - nodal_sphi) / r_e_old
         end if
       end if
     end if

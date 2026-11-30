@@ -7,16 +7,14 @@ module spin_workspace_mod
   use toolkit_mod, only: gama_projection_weights
   implicit none
 
-  real(wp) :: mphi_tran = 1.e-11_wp ! threshold to swift to massless solver
   real(wp) :: dif
   real(wp), allocatable, target :: e_gsm_cache(:,:), e_rsm_cache(:,:), e2alpha_r2_cache(:,:)
   real(wp), allocatable, target :: Acoup4_cache(:,:)
   real(wp), allocatable, target :: dg_s_cache(:,:), dg_m_cache(:,:), d2g_ss_cache(:,:), d2g_mm_cache(:,:)
   real(wp), allocatable, target :: dr_s_cache(:,:), dr_m_cache(:,:), dww_s_cache(:,:), dww_m_cache(:,:)
   real(wp), allocatable, target :: ds_s_cache(:,:), ds_m_cache(:,:)
-  real(wp), allocatable, target :: mr_cache(:), besseli_cache(:,:), besselk_cache(:,:), wfac_cache(:)
   real(wp), allocatable :: s1_geom(:), s1_sq_geom(:), s1_one_minus_s_geom(:), s2_geom(:), sgp4_geom(:), m1_geom(:)
-  real(wp), allocatable :: rad_inv_s1(:), rad_left_rho(:), rad_right_gama(:), rad_ratio_s(:), rad_ratio_g(:)
+  real(wp), allocatable :: rad_inv_s1(:)
   real(wp), allocatable :: sin_theta_inv(:)
   real(wp), allocatable :: sgp_term_2d_cache(:,:), sin_theta_2d_cache(:,:), sgp_2d_cache(:,:)
   real(wp), allocatable :: radial_quad_weights(:)
@@ -26,7 +24,6 @@ module spin_workspace_mod
   real(wp), allocatable :: weighted_even_basis(:,:), weighted_gama_basis(:,:), weighted_omega_basis(:,:)
   real(wp), allocatable :: weighted_psi_basis(:,:), weighted_psi_mean(:), recon_psi_basis(:,:)
   real(wp), allocatable :: recon_even_massive_basis(:,:), recon_gama_basis(:,:), recon_omega_basis(:,:)
-  real(wp), allocatable :: proj_work(:,:)
   real(wp), allocatable, target :: S_metric_rho(:,:), S_metric_gama(:,:), S_metric_omega(:,:), S_metric_sphi(:,:)
   real(wp), allocatable, target :: S_metric_psi(:,:), D2_metric_psi(:,:)
   real(wp), allocatable, target :: D2_metric_rho(:,:), D2_metric_gama(:,:), D2_metric_omega(:,:), D2_metric_sphi(:,:)
@@ -46,9 +43,8 @@ contains
     allocate(dg_s_cache(SDIV,MDIV), dg_m_cache(SDIV,MDIV), d2g_ss_cache(SDIV,MDIV), d2g_mm_cache(SDIV,MDIV))
     allocate(dr_s_cache(SDIV,MDIV), dr_m_cache(SDIV,MDIV), dww_s_cache(SDIV,MDIV), dww_m_cache(SDIV,MDIV))
     allocate(ds_s_cache(SDIV,MDIV), ds_m_cache(SDIV,MDIV))
-    allocate(mr_cache(SDIV), besseli_cache(LMAX+1,SDIV), besselk_cache(LMAX+1,SDIV), wfac_cache(SDIV))
     allocate(s1_geom(SDIV), s1_sq_geom(SDIV), s1_one_minus_s_geom(SDIV), s2_geom(SDIV), sgp4_geom(SDIV), m1_geom(MDIV))
-    allocate(rad_inv_s1(SDIV), rad_left_rho(SDIV), rad_right_gama(SDIV), rad_ratio_s(SDIV), rad_ratio_g(SDIV))
+    allocate(rad_inv_s1(SDIV))
     allocate(sin_theta_inv(MDIV))
     allocate(sgp_term_2d_cache(SDIV,MDIV), sin_theta_2d_cache(SDIV,MDIV), sgp_2d_cache(SDIV,MDIV))
     if (.not. allocated(radial_quad_weights)) allocate(radial_quad_weights(SDIV))
@@ -61,7 +57,6 @@ contains
     allocate(recon_omega_basis(MDIV,LMAX))
     allocate(weighted_psi_basis(MDIV,LMAX), weighted_psi_mean(MDIV), recon_psi_basis(MDIV,LMAX))
     allocate(S_metric_psi(SDIV,MDIV), D2_metric_psi(SDIV,LMAX))
-    allocate(proj_work(SDIV, max(1, LMAX+1)))
     allocate(target_rho(SDIV,MDIV), target_gama(SDIV,MDIV), target_ww(SDIV,MDIV), target_sphi(SDIV,MDIV))
     allocate(S_metric_rho(SDIV,MDIV), S_metric_gama(SDIV,MDIV), S_metric_omega(SDIV,MDIV), S_metric_sphi(SDIV,MDIV))
     allocate(D2_metric_rho(SDIV,LMAX+1), D2_metric_gama(SDIV,LMAX+1), D2_metric_omega(SDIV,LMAX+1), D2_metric_sphi(SDIV,LMAX+1))
@@ -72,7 +67,6 @@ contains
     else
       call compute_effective_d01gaf_weights(mu, angular_quad_weights)
     end if
-    wfac_cache = 1._wp / (1._wp - s_gp)**2
     s1_geom = s_gp * (1._wp - s_gp)
     s1_sq_geom = s1_geom**2
     s1_one_minus_s_geom = s1_geom * (1._wp - s_gp)
@@ -80,10 +74,6 @@ contains
     sgp4_geom = s_gp**4
     m1_geom = 1._wp - mu**2
     rad_inv_s1(2:) = real(s_pwr, wp) / (s_gp(2:) * (1._wp - s_gp(2:)))
-    rad_left_rho(2:) = real(s_pwr, wp) * s_gp(2:)**(s_pwr - 1) / (1._wp - s_gp(2:))**(s_pwr + 1)
-    rad_right_gama(2:) = real(s_pwr, wp) * s_gp(2:)**(2 * s_pwr - 1) / (1._wp - s_gp(2:))**(2 * s_pwr + 1)
-    rad_ratio_s(2:) = ((1._wp - s_gp(2:)) / s_gp(2:))**s_pwr
-    rad_ratio_g(2:) = ((1._wp - s_gp(2:)) / s_gp(2:))**(2 * s_pwr)
     sin_theta_inv = 0._wp
     where (sin_theta > 1.e-12_wp) sin_theta_inv = 1._wp / sin_theta
     allocate(sgp_term_1d(SDIV))
@@ -133,15 +123,13 @@ contains
     deallocate(dg_s_cache, dg_m_cache, d2g_ss_cache, d2g_mm_cache)
     deallocate(dr_s_cache, dr_m_cache, dww_s_cache, dww_m_cache)
     deallocate(ds_s_cache, ds_m_cache)
-    deallocate(mr_cache, besseli_cache, besselk_cache, wfac_cache)
     deallocate(s1_geom, s1_sq_geom, s1_one_minus_s_geom, s2_geom, sgp4_geom, m1_geom)
-    deallocate(rad_inv_s1, rad_left_rho, rad_right_gama, rad_ratio_s, rad_ratio_g)
+    deallocate(rad_inv_s1)
     deallocate(sin_theta_inv)
     deallocate(sgp_term_2d_cache, sin_theta_2d_cache, sgp_2d_cache)
     deallocate(weighted_even_basis, weighted_gama_basis, weighted_omega_basis)
     deallocate(recon_even_massive_basis, recon_gama_basis, recon_omega_basis)
     deallocate(weighted_psi_basis, weighted_psi_mean, recon_psi_basis, S_metric_psi, D2_metric_psi)
-    deallocate(proj_work)
     deallocate(target_rho, target_gama, target_ww, target_sphi)
     deallocate(S_metric_rho, S_metric_gama, S_metric_omega, S_metric_sphi)
     deallocate(D2_metric_rho, D2_metric_gama, D2_metric_omega, D2_metric_sphi)

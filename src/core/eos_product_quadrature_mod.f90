@@ -108,13 +108,12 @@ contains
 
   ! The EOS constants of eos_cell_products for the loaded table; status 0, or 1 without a usable tail or knot table.
   ! A rule already built for the loaded table and these kinds is kept: each rule variable has one set of options.
-  ! structural selects enthalpy moments with radial panels on cells containing stationary points, otherwise radial
-  ! panels at every knot; gauss_points per panel defaults to four.
-  subroutine prepare_eos_product_rule(kinds, rule, status, structural, gauss_points)
+  ! The rule keeps enthalpy moments, with radial panels at every knot on cells containing stationary points;
+  ! gauss_points per panel defaults to four.
+  subroutine prepare_eos_product_rule(kinds, rule, status, gauss_points)
     integer, intent(in) :: kinds
     type(eos_product_rule), intent(inout) :: rule
     integer, intent(out) :: status
-    logical, intent(in) :: structural
     integer, intent(in), optional :: gauss_points
     type(eos_product_rule) :: fresh
     real(wp) :: table(3), unused(EOS_PRODUCT_NODES)
@@ -143,8 +142,7 @@ contains
     call gauss_legendre(EOS_PRODUCT_NODES, rule%unit_nodes, unused)
     call lagrange_monomials(rule%unit_nodes, rule%lagrange, info)
     if (info /= 0) return
-    status = 0
-    if (structural) call prepare_enthalpy_moments(rule,status)
+    call prepare_enthalpy_moments(rule,status)
     if (status /= 0) return
     eos_product_serial = eos_product_serial+1
     rule%serial = eos_product_serial

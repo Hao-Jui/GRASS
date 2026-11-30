@@ -157,7 +157,7 @@ contains
     n_s = SDIV; n_mu = MDIV-1
     call prepare_stationary_grid(0, n_s, n_mu, s, result, wm, ws, identity, Dr, Drr, Dt, Dtt, Dt0, Dtt0, &
       radial_scale, potentials, radial_reach, band)
-    call surface_fitted_quadrature(s, result%mu, wm, potentials, nodes, node_jets, node_e, node_p, node_cs2, &
+    call surface_fitted_quadrature(s, result%mu, wm, nodes, node_jets, node_e, node_p, node_cs2, &
       node_volume, node_log_h)
     n_q = size(nodes,1)-1
     nq = (n_q+1)*n_mu

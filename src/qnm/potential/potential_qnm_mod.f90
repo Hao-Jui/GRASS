@@ -721,7 +721,7 @@ contains
       setup%trial_jets(1,:,:,:) = trial
       setup%trial_jets(2,:,:,:) = radial_slope/r_e
       setup%trial_jets(3,:,:,:) = polar_slope
-      call surface_fitted_quadrature(grid%s, grid%mu, grid%wm, grid%potentials, setup%x, setup%q, setup%qe, &
+      call surface_fitted_quadrature(grid%s, grid%mu, grid%wm, setup%x, setup%q, setup%qe, &
         setup%qp, setup%qcs2, setup%volume)
       n_q = size(setup%x,1)-1
       allocate(setup%quad_fluid(n_q,n_mu), setup%quad_trials(3,n_q,n_mu,setup%nt))
@@ -804,7 +804,7 @@ contains
 
     status = NEUTRAL_BAD_INPUT
     associate(grid => setup%grid, nt => setup%nt)
-      call surface_product_points(products, grid%s, grid%mu, grid%potentials, grid%r_e, setup%point_x, &
+      call surface_product_points(products, grid%s, grid%mu, grid%r_e, setup%point_x, &
         setup%point_ray, setup%point_cell, setup%point_w, setup%point_q, log_h, setup%point_ratio)
       n_points = size(setup%point_x)
       allocate(setup%point_trials(3,nt,n_points), setup%point_density(10,nt,n_points))

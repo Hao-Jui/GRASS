@@ -269,7 +269,7 @@ contains
       allocate(setup%xi(4,n_s,n_mu,setup%nt))
       setup%xi(1,:,:,:) = r_e*zr(:,:,first:); setup%xi(2,:,:,:) = zt(:,:,first:)
       setup%xi(3,:,:,:) = dzr(:,:,first:); setup%xi(4,:,:,:) = dzt(:,:,first:)
-      call surface_fitted_quadrature(grid%s, grid%mu, grid%wm, grid%potentials, setup%x, setup%q, qe, qp, qcs2, &
+      call surface_fitted_quadrature(grid%s, grid%mu, grid%wm, setup%x, setup%q, qe, qp, qcs2, &
         volume, log_h)
       n_q = size(setup%x,1)-1
       ! Nodal stress at fluid nodes; the corrected surface moments of the density, pressure/velocity and matter terms
@@ -451,7 +451,7 @@ contains
 
     eight_pi = 8._wp*acos(-1._wp)
     associate(grid => setup%grid, nt => setup%nt)
-      call surface_product_points(products, grid%s, grid%mu, grid%potentials, grid%r_e, setup%point_x, &
+      call surface_product_points(products, grid%s, grid%mu, grid%r_e, setup%point_x, &
         setup%point_ray, setup%point_cell, setup%point_w, setup%point_q, log_h, ratio)
       n_points = size(setup%point_x)
       setup%surface_first = products%first

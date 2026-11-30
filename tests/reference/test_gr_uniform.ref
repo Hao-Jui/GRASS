@@ -1,5 +1,6 @@
 # GH vacuum-GR moments; native coefficients fitted on r/r_e from 10 to 80,
 # degree 3, with fitted asymptotic M,J in the nonlinear identities.
+# GH M2, S3, M4 re-pinned 2026-11-29: the cell Green rule is the only equilibrium route, stop 1e-9 (records/core/one_route_landing.md).
      Central rho =   7.325401986E+14  g/cm^3   5.439781605E-04
   Central energy =   8.000000000E+14    g/cm^3
      Axial ratio =   7.000000000E-01
@@ -10,9 +11,9 @@
    Baryonic Mass =       2.111805776 M_o ( binding =  -2.256568221E-01 )
    Ang. Momentum =       2.143388942   ( chi = 0.6025 )
      Slow rot. I =      12.699701982
-       GH M2/M^3 =  -1.177375396E+00
-       GH S3/M^4 =  -1.324182758E+00
-       GH M4/M^5 =   3.075674685E+00
+       GH M2/M^3 =  -1.177215333E+00
+       GH S3/M^4 =  -1.323843580E+00
+       GH M4/M^5 =   3.075081814E+00
              T/W =       0.093158457
          Coord R =      11.748098557  km
          Areal R =      14.827195353  km
