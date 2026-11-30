@@ -6,6 +6,21 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Directional TT readout LANDED (7b5b9e3)
+- `displacement_tt_width` (`src/qnm/quasiradial/displacement_qnm_mod.f90:~1726`) now solves two columns on the fresh
+  row-scaled LU at Re omega: A u = B x and A u' = B'x - A'u, slope from S'x. One optional argument
+  `pencil_dlambda_action(:)` on `evaluate_displacement_qnm` (:~1037); no new procedure. Callers: survey readout (:196),
+  `tests/qnm/test_m0_rotating_qnm.f90`, archived drivers `tt_readout_check`, `overtone_roots`.
+- Survey route (production) [M], census MPA1_SR axis .80, 401x8, (5,3), 1 thread, single paired run on a shared
+  machine: wall 40.27 -> 37.03 s (-8 %); TT readout 10.66 -> 7.34 s (26.5 -> 19.8 % of wall). Roots, labels, statuses,
+  windows bitwise equal (34/34).
+- TT width moved by rounding reorder: max 5.5e-9 relative (mode 1, width 5.5e-14), 14/34 above 1e-10 (reported, not a
+  bar). Unit: contracted vs full width 3.13e-11 relative (bar 1e-10). Report-only: with overflow in an unused trial
+  column the contracted width stays finite where the full one is NaN (status 4).
+- Suite 74/74, 1059.6 s. Evidence `records/qnm/tt_directional_landing_evidence.tar.zst` (+ .md5).
+- Scope: census walls before/after (40.3 s) are higher than the 30.3 s charge-landing census: a second lane ran
+  concurrently; the paired difference stands, absolute walls do not.
+
 ## 2026-11-30 — Shared seeded projection (8030bd5) and conserved-charge weak assembly (98bace4) LANDED
 
 - 8030bd5: one optional `projection` argument on `solve_displacement_qnm` (`displacement_qnm_mod.f90:~1581`), filled
