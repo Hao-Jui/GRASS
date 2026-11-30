@@ -6,6 +6,18 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Splice check (SR core + SLy crust): continuous in p, e, n, h at a pressure crossing; c_s^2 kink
+
+- Owner: "will the spliced SR core + SLy crust table be continuous?" Measured, no table built
+  (`splice_check.awk` + output in `records/core/crust_kepler_mpa1_evidence.tar.zst`).
+- [M] p_SR(e) = p_SLy(e) at e = 1.312e14 (inside the SLy crust; SLy crust-core kink at 1.490e14, dlnp/dlne
+  1.35 -> 2.59), also at 1.982e14 and 3.019e14 (SLy core). At the SR start (8.19e13) p_SR/p_SLy = 0.734.
+- [M] At 1.312e14: n_SR/n_SLy = 1.000728; dlnp/dlne SR 2.24 vs SLy 1.35 (c_s^2 9.55e-3 vs 5.76e-3, ratio 1.66).
+  At 1.982e14: n ratio 1.000608, c_s^2 ratio 0.912; at 3.019e14: 1.000697, 1.085.
+- [D] Joined at a crossing, p and e are continuous; n and h are made continuous by one constant rescale of the SR n
+  (7.3e-4, shifts baryon mass by the same fraction); c_s^2 then jumps (C0 kink), at 1.312e14 by 1.66x, the same kind
+  as SLy's own crust-core kink (1.91x). A cut anywhere else leaves a pressure jump (up to 27 % at the SR start).
+
 ## 2026-11-30 — MPA1 high chi_Kep EXPLAINED by the EOS: MPA1_SR has no crust; with the SLy crust GRASS gives chi_Kep 0.70-0.715
 
 - Owner (pasted, citing Qi et al. 2016, arXiv:1408.1654, Table 2: removing the crust raises chi_Kep from ~0.7 to
