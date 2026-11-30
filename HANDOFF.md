@@ -6,6 +6,33 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — ONE-ROUTE LANDED (dev 6cc61b5): GREEN_NODAL retired, cell Green rule only, equilibrium stop 1e-9
+
+- Squash of Opus lane `GRASS.wt/one_route` c037c55..82cf9b4 (base 25481d9); dev code identical to the tested tree.
+  Record `records/core/one_route_landing.md`, evidence md5 2f71dc0d704d67316387bc2c6d68d678 (before/after ctest
+  logs, census-vs-after neutrality, top-10 times, ulp probe). Worktree removed. Rollback: `git revert 6cc61b5`.
+- [M] Suite (6 workers, lock): before 114.5 s wall / 516 s CPU, after 430.2 s / 1121 s, 74/74 (the `export-refused`
+  row went with the nodal export path); peak 2.05 -> 1.94 GiB, no swap. Critical path test_m0_rotating 87.3 ->
+  424.9 s, test_m0_radial 32.0 -> 153.6 s (cell rule + 1e-9 stop). Deletion result-neutral: the 12 census-failing
+  tests print every census line identically (wall fields excepted).
+- Removed: `green_rho`, `green_multipole`, `green_bessel` (spin_integration), `bessel_even_tables` (toolkit),
+  `is_massive_scalar`, `transformed_scalar` (-> `has_scalar`), nodal Bessel / ratio / projection caches, nodal-only
+  SACRA export path, analysis nodal columns 1-5, PCHIP surface enthalpy, regridded perturbation background, GR zero
+  scalar integral, unused `potentials` / `structural` arguments; selector `green_rule` and constants gone from the CI
+  panel. Net -364 lines over 40 files.
+- Static tide: a grid without its Green state is refused with status and message (other `prepare_stationary_grid`
+  callers keep the error stop). Test helper `save_vacuum_green_state` (`tests/unit/test_utils.f90`) for the flat
+  QNM tests; test_qnm_surface_moments on a cell-rule N1 sphere (241 x 41, e_c 2e15), no tolerance changed.
+- Re-pins (census-failing only, dated .ref headers): Dirac F -1.84e-4 and nonradial l=2 f -1.9e-4, both toward
+  OscillationTub (now +2.1e-7 / +1.46e-6 off, values from records); unstable growth +0.39 % and uryu GH M4 -0.97 %
+  have NO known-answer check. In-tolerance moves (e.g. test_st_*) keep old pins.
+- OWNER ACTION: drop `src/para_panel.f90:29-30` (GREEN_NODAL / GREEN_CELL constants, `green_rule = GREEN_NODAL`);
+  nothing reads them now.
+- OPEN DEFECT (production, found by the lane, not fixed): `green_evaluate` error-stops at `cell_green_mod.f90:735`
+  ("EOS knot crossing lost its bracket") for a point one ulp below a solver node inside the fluid (probe
+  `s_gp(26) - 1.4e-17`, evidence `ulp.f90` / `ulp_crash-ctest.log`). The test uses exact nodes; callers evaluating
+  between nodes near a node are exposed. Not checked: MR / shooting sweeps at scale under the 1e-9 stop.
+
 ## 2026-11-29 — One-route lane accepted with rulings
 
 - Opus lane `GRASS.wt/one_route` turn 1 (read-only) raised six concerns; dispatcher rulings sent with ACCEPTED:
