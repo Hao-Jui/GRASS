@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — MPA1 mass-shedding chi ~0.84 is SUSPECT (owner: typical chi_Kep 0.72-0.75)
+
+- GRASS sequence (Mb = 2 Msun, v3/v4) converges to chi = cJ/(GM^2) = 0.837 (`analysis_mod.f90:143`) at 1128 Hz;
+  shedding estimate 1129.1 Hz comes from GRASS's own Omega_K (`analysis_mod.f90` `Kepler()`, the RNS formula; equator
+  ray mu(1) = 0 under Gauss-Lobatto). Shoot logs at chi .750 / .800 / .837: T/W 0.134 / 0.149 / 0.161, axis ratio
+  0.609 / 0.562 / 0.514, GRV2 4-9e-7, J = 2.79 GMsun^2/c, M about 1.82 Msun at .837.
+- [D] Literature chi at the Kepler limit is about 0.7 and nearly EOS-independent for M > 1 Msun (Lo & Lin 2011,
+  assumption from memory, not re-read); T/W 0.16 and r_p/r_e 0.51 are beyond typical Kepler models. GRV2 does not
+  exclude super-Keplerian solutions. Candidate causes, NOT discriminated: (1) Omega_K too large (shedding test lets
+  the sequence pass the true limit); (2) J or M integral inflating chi; (3) genuine for this EOS (least likely).
+  Not checked. Cheapest observation: the legacy RNS-heritage code (`Legacy_branches/rns_gr`) at MPA1, Mb = 2, at its
+  Kepler model (shared formula heritage, so agreement does not clear (1) fully), plus GRASS volume J vs asymptotic
+  J at chi .837. Until settled: the figure's mass-shedding line and every row above chi ~0.7 are unverified.
+
 ## 2026-11-29 — ONE-ROUTE LANDED (dev 6cc61b5): GREEN_NODAL retired, cell Green rule only, equilibrium stop 1e-9
 
 - Squash of Opus lane `GRASS.wt/one_route` c037c55..82cf9b4 (base 25481d9); dev code identical to the tested tree.
