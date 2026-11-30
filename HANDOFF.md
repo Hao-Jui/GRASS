@@ -6,6 +6,29 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Seeded displacement pole: Newton default + diagnostics deferred to the root (LANDED 52c249d), rows -20..-26 %
+
+- Owner request "Investigate Newton refinement and defer computations that do not contribute to root-finding until
+  after convergence". Opus lane (brief `~/.celephais/briefs/brief_seeded_newton_opus_20261130.md`), record
+  `records/qnm/seeded_newton_deferral.md`, evidence tarball md5 cfd725bf71bfe68878bcffecf0183831 (verified).
+- [M] MPA1_SR 801x16 v4 donors/seeds, 1 thread. Evaluation at the chi .55 F seed: old full argument list 3.635 s, value
+  only 1.941 s, value + full slope 2.757 s (r = 1.42). Rows chi .55 F / .025 F / .750 H1: evaluations 5/5/8 -> 4/3/5,
+  row wall 38.10/35.38/48.61 -> 30.63/27.90/35.99 s. Deferral alone: all result fields byte-identical (result.bin md5,
+  spot-checked), solve wall -22/-16/-25 %. Newton vs Muller: |dRe|/Re <= 5.5e-14, |dIm|/|Im| 3.2e-10 (.55), 7.6e-10
+  (.750), 9.9e-6 (.025, floor-limited Im); nodes, ray counts and v4 overlaps unchanged; no fallback occurred.
+- Code: `newton_qnm_root` (`src/qnm/qnm_mode_mod.f90:418`) is recursive with optional `fallback`, `fallback_start`,
+  `newton_status` (Newton -> Muller sequence, one body for IL and displacement); IL drops its Muller retry after a
+  failed final evaluation (no IL test changed status, roots or traces); `evaluate_displacement_qnm` optional
+  `value_domega`; `solve_displacement_qnm` search closures skip rcond/residual/diagnostics, one full evaluation at the
+  root (`displacement_qnm_mod.f90:1568-1573`). Changed refusal: an intermediate iterate with rcond < 64 eps no longer
+  aborts; the root's evaluation still refuses it. Muller-only routes (Cowling, incoming phase, non-coefficient form,
+  fallback) pay one extra LU per row.
+- Tests: nine affected registrations identical except CPU lines and one reduced residual 1.264e-16 -> 1.261e-16; their
+  wall 51.92 -> 43.01 s (6 workers); remaining 65 pass once (412.91 s, no same-commit before).
+- Not done: directional one-column slope (at r -> 1 saves <= 0.82 s per step at .55; reopen only if slope cost
+  dominates a future row); Newton on rows other than these three; a real Newton-failure fallback is covered only by the
+  code path and IL tests. Cleanup: lane scratch /tmp/GRASS-qnm-newton.vnrpGF (49 MB) deleted, worktree qnm_newton pruned.
+
 ## 2026-11-30 — Budget-tuned quadratic-Gamma tail exists for MPA1_SR (non-monotone, C1 at the join); monotonicity is not thermodynamic
 
 - [D] Thermodynamics needs: first law (by construction), Gamma > 0, p > 0 (mu = p/rho > 0), c_s^2 <= 1, Gamma_s > 1 at
