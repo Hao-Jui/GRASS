@@ -6,6 +6,21 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-29 — One-route lane accepted with rulings
+
+- Opus lane `GRASS.wt/one_route` turn 1 (read-only) raised six concerns; dispatcher rulings sent with ACCEPTED:
+  (1) test_qnm_surface_moments on a cell-rule N1 sphere background (201 x 41, e_c 2e15), node values from
+  `green_evaluate`, cut moved outside the star; (2) tensor_grid / block_sweep get an all-zero Green state via the
+  public `green_state_save` in one `test_utils` helper (no production change); (3) extra deletions approved (GR zero
+  scalar Green integral and massive-scalar nodal Bessel tables; analysis nodal columns 1-5; unused `potentials` and
+  `structural` arguments) provided census-printed pins reproduce to printed digits, else STOP; (4) static-tide-only
+  refusal when `green_state_ready()` is false, other callers keep the error stop; (5) re-pin census-failing pins only,
+  dated header per .ref; OscillationTub cross-checks from records (Dirac F 0.7251935 vs 0.725193; nonradial l=2 f
+  2160.2447 vs 2160.2415 Hz); unstable growth +0.39 % and uryu M4 about 1 % have no known-answer check;
+  (6) test_green_rule keeps cell-rule checks only. Planned removals: `green_rho`, `green_multipole`, `green_bessel`,
+  `bessel_even_tables`, `is_massive_scalar`, nodal workspace caches. Census critical path: test_m0_rotating 418 s,
+  test_m0_radial 151 s.
+
 ## 2026-11-29 — Static-tide census crash attributed (test-planted grid); one-route landing lane dispatched
 
 - [M] Instrumented rerun (scratch, GREEN_CELL, stop 1e-9): every static-tide solve leaves a valid Green state
