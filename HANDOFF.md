@@ -6,6 +6,28 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Shared seeded projection (8030bd5) and conserved-charge weak assembly (98bace4) LANDED
+
+- 8030bd5: one optional `projection` argument on `solve_displacement_qnm` (`displacement_qnm_mod.f90:~1581`), filled
+  when empty and reused by the caller's `displacement_tt_width`. Seeded route only (tests, record drivers); the
+  survey already shared it. MPA1_SR chi .55 F 801x16: pole, diagnostics, TT width bitwise equal; 28.51 -> 24.94 s [M].
+- 98bace4: weak volume terms from the conserved mass and angular-momentum charges (private
+  `displacement_charge_terms`, `displacement_qnm_mod.f90:~718`; used at :700, :713, :868, :1267 and through the same
+  wrappers by `dirac_qnm_mod.f90:595,618`; kappa from `axisymmetric_fluid_rows_mod.f90:224`). Generic fluid-row
+  probes removed from those paths. Unit `check_charge_projection` (`tests/qnm/test_m0_rotating_qnm.f90:208`, 235
+  assertions): D0/C0/C1 1.8e-15 / 5.8e-16 / 0. Suite 74/74 serial 1029 s, no pin or bar moved.
+- Speed [M], 1 thread, single paired runs: projection preparation 2.579 -> 1.310 s (chi .55 F, 801x16); seeded rows
+  F .55 24.94 -> 23.39 s, F .025 20.36 -> 19.15 s, H1 .750 28.85 -> 26.63 s (-6 to -8 %); survey census (axis .80,
+  401x8) 31.99 -> 30.28 s (-5 %) despite certification evaluations 40 -> 45 (LUs 49 -> 54).
+- Accuracy [M]: seeded |dIm| <= 8.2e-14 (bar 1e-13: F .025 at 82 %, MARGINAL), |dRe|/|Re| <= 5.4e-14; same steps,
+  nodes, overlap flags. Survey census: 34/34 poles, labels and certificate statuses equal, no incomplete window;
+  pole Im moved by up to 9.6e-13 and 28 candidate positions reordered. For scale: the product-rule landing (8d72f0c)
+  moved the same census by up to 5.2e-13 in Im, and the survey's own certification estimates on that census reach
+  4.5e-11 relative, so survey poles are converged to ~1e-12 absolute, not 1e-13 (the 1e-13 bar is met on seeded
+  rows only). Three landings today each moved seeded F .025 Im by 4-8e-14: cumulative drift not tracked.
+- Evidence `records/qnm/charge_assembly_landing_evidence.tar.zst` (+ .md5). Byte comparisons of QNM rows must use
+  98bace4+ as base.
+
 ## 2026-11-30 — Owner rulings: refinement engine approved; seeded route stays a tool
 
 Owner "go with recommendations" (dispatcher's reading: all pending recommendations of this date).
