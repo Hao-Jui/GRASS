@@ -414,9 +414,11 @@ contains
     status = NEUTRAL_BRANCH_LOST
   end subroutine muller_qnm_root
 
-  ! One evaluation per Newton step. Return the updated root, leaving its evaluation to the caller.
-  subroutine newton_qnm_root(evaluate, start, tolerance, max_iterations, root, iterations, status, &
-      last_step, spread, stagnation)
+  ! One evaluation per Newton step. Return the updated root, leaving its evaluation to the caller. With fallback, a
+  ! failed Newton iteration (its status in newton_status) is replaced by muller_qnm_root on fallback from
+  ! fallback_start, whose root, iterations, status, last_step and spread are returned.
+  recursive subroutine newton_qnm_root(evaluate, start, tolerance, max_iterations, root, iterations, status, &
+      last_step, spread, stagnation, fallback, fallback_start, newton_status)
     interface
       subroutine evaluate(omega, value, slope, status)
         import :: wp
@@ -424,7 +426,14 @@ contains
         complex(wp), intent(out) :: value, slope
         integer, intent(out) :: status
       end subroutine evaluate
+      subroutine fallback(omega, value, status)
+        import :: wp
+        complex(wp), intent(in) :: omega
+        complex(wp), intent(out) :: value
+        integer, intent(out) :: status
+      end subroutine fallback
     end interface
+    optional :: fallback
     complex(wp), intent(in) :: start
     real(wp), intent(in) :: tolerance
     integer, intent(in) :: max_iterations
@@ -432,11 +441,24 @@ contains
     integer, intent(out) :: iterations, status
     real(wp), intent(out), optional :: last_step, spread
     logical, intent(in), optional :: stagnation
+    complex(wp), intent(in), optional :: fallback_start(3)
+    integer, intent(out), optional :: newton_status
     complex(wp) :: x(3), value, slope, next
     real(wp) :: step, previous, nan
     integer :: rises
     logical :: stop_at_floor
 
+    if (present(fallback)) then
+      call newton_qnm_root(evaluate, start, tolerance, max_iterations, root, iterations, status, last_step, spread, &
+        stagnation)
+      if (present(newton_status)) newton_status = status
+      if (status == NEUTRAL_OK) return
+      status = NEUTRAL_BAD_INPUT
+      if (.not. present(fallback_start)) return
+      call muller_qnm_root(fallback, fallback_start, tolerance, max_iterations, root, value, iterations, status, &
+        last_step, spread, stagnation)
+      return
+    end if
     nan = ieee_value(1._wp, ieee_quiet_nan)
     root = cmplx(nan, nan, wp); iterations = 0
     if (present(last_step)) last_step = nan

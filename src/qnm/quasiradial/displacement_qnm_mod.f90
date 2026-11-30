@@ -24,7 +24,7 @@ module displacement_qnm_mod
     helicity_components, outgoing_factor, outgoing_phase, outgoing_phase_argument, qnm_unknown_index, qnm_radial_blocks, &
     assemble_qnm_field_band, classify_qnm_root, vacuum_node_terms, helicity_field_jets, &
     subtract_metric_derivative, helicity_tt_amplitude
-  use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, sampled_qnm_roots, &
+  use qnm_mode_mod, only: smallest_qnm_eigenvalue, muller_qnm_root, newton_qnm_root, sampled_qnm_roots, &
     sampled_qnm_report, survey_qnm_band, qnm_survey_settings, qnm_survey_result, survey_result_modes, &
     sign_changes, survey_trial_request
   use qnm_survey_route_mod, only: qnm_survey_route, quasiradial_omega_per_hz
@@ -960,18 +960,20 @@ contains
   ! d_A delta E + j d_A delta Omega; RMS of the defect over the RMS of its terms; interior: stencils inside nodes
   ! 2..surface, band: the rest), local_rows = the largest term-scaled residual of rows 3 and 4 after the local
   ! solve on those nodes, the sign changes of Re xi^r along the ray nearest the equator (radial_nodes) and the
-  ! largest count over all rays (ray_nodes). pencil returns S(omega) once its eigenvalue is found.
+  ! largest count over all rays (ray_nodes). pencil returns S(omega) once its eigenvalue is found, value_domega
+  ! d mu/d omega from both eigenvectors and the full dS/dlambda (smallest_qnm_eigenvalue).
   ! Lambda derivatives are available in Cowling and on the outgoing coefficient form. pencil_only skips QZ; with the
   ! metric it returns in metric the response U metric_coefficients to the given trial coefficients.
   subroutine evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, coefficients, metric, &
       isolation, rcond, band_residual, reduced_residual, baryon_ratio, euler_interior, euler_band, radial_nodes, &
       local_rows, ray_nodes, diagnostic_status, pencil, skip_rcond, shared_operator, factorizations, skip_residual, &
-      projection, pencil_dlambda, pencil_dlambda2, pencil_only, metric_coefficients)
+      projection, pencil_dlambda, pencil_dlambda2, pencil_only, metric_coefficients, value_domega)
     type(displacement_qnm_setup), intent(inout), target :: setup
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
     integer, intent(out) :: status
     logical, intent(in), optional :: cowling, incoming_phase
+    complex(wp), intent(out), optional :: value_domega
     complex(wp), intent(in), optional :: metric_coefficients(:)
     complex(wp), allocatable, intent(out), optional :: coefficients(:), metric(:), pencil(:,:)
     complex(wp), allocatable, intent(out), optional :: pencil_dlambda(:,:), pencil_dlambda2(:,:)
@@ -1010,6 +1012,7 @@ contains
     nan = ieee_value(1._wp, ieee_quiet_nan)
     if (present(factorizations)) factorizations = 0
     value = cmplx(nan, nan, wp)
+    if (present(value_domega)) value_domega = value
     if (present(isolation)) isolation = nan
     if (present(rcond)) rcond = nan
     if (present(band_residual)) band_residual = nan
@@ -1040,7 +1043,7 @@ contains
       if (incoming_phase) phase_lambda = -lambda
     end if
     with_second = present(pencil_dlambda2)
-    with_derivative = present(pencil_dlambda) .or. with_second
+    with_derivative = present(pencil_dlambda) .or. present(value_domega) .or. with_second
     coefficient_path = setup%coefficient_form .and. phase_lambda == lambda
     nullify(projection_cache)
     if (present(projection)) then
@@ -1176,7 +1179,7 @@ contains
       if (with_derivative) then
         call displacement_projection_derivatives(setup, projection_cache, lambda, projection_dlambda, &
           projection_dlambda2, with_second)
-        if (present(pencil_dlambda)) then
+        if (present(pencil_dlambda) .or. present(value_domega)) then
           dS = (2._wp*lambda)*setup%gram
           call zgemm('N', 'N', nt, nt, last_column, one, projection_dlambda, nt, solutions, n, one, dS, nt)
           call zgemm('N', 'N', nt, nt, last_column, one, projection_matrix, nt, solutions_dlambda, n, one, dS, nt)
@@ -1207,7 +1210,7 @@ contains
       end do
     end if
     if (drop_metric) then
-      if (present(pencil_dlambda)) dS = (2._wp*lambda)*setup%gram
+      if (present(pencil_dlambda) .or. present(value_domega)) dS = (2._wp*lambda)*setup%gram
       if (with_second) d2S = two*setup%gram
     end if
     status = NEUTRAL_BAD_INPUT
@@ -1230,7 +1233,12 @@ contains
       return
     end if
     allocate(vector(nt))
-    call smallest_qnm_eigenvalue(S, setup%gram, value, vector, local_isolation, status)
+    if (present(value_domega)) then
+      call smallest_qnm_eigenvalue(S, setup%gram, value, vector, local_isolation, status, pencil_dlambda=dS, &
+        value_domega=value_domega)
+    else
+      call smallest_qnm_eigenvalue(S, setup%gram, value, vector, local_isolation, status)
+    end if
     ! The spherical Cowling pencil has a definite kinetic Gram and a real spectrum at real omega.
     ! Retry with real QZ if complex QZ fails to converge on the exactly real pencil.
     if (status == NEUTRAL_LINEAR_FAILURE .and. drop_metric .and. setup%Omega == 0._wp .and. aimag(omega) == 0._wp) then
@@ -1504,10 +1512,12 @@ contains
     status = NEUTRAL_OK
   end subroutine displacement_point
 
-  ! Muller root of mu(omega) from three starting points with the diagnostics of the last evaluation and the Lorenz and
-  ! TT ratios. sampled replaces Muller by the seeded sampled model from start(1) (sampled_qnm_roots rule 1):
-  ! iterations is then the number of true evaluations and last_step the certification estimate (above tolerance only
-  ! at the floor).
+  ! Root of mu(omega), then one evaluation at the root with the diagnostics and the Lorenz and TT ratios; search
+  ! evaluations skip the condition estimate, the original-row residual and the diagnostics. On the outgoing coefficient
+  ! form with the metric, Newton on the exact slope starts at start(1) and falls back to Muller from the three starting
+  ! points on failure; otherwise Muller. sampled replaces both by the seeded sampled model from start(1)
+  ! (sampled_qnm_roots rule 1): iterations is then the number of true evaluations and last_step the certification
+  ! estimate (above tolerance only at the floor).
   subroutine solve_displacement_qnm(setup, start, result, tolerance, cowling, incoming_phase, stagnation, sampled)
     type(displacement_qnm_setup), intent(inout) :: setup
     complex(wp), intent(in) :: start(3)
@@ -1515,14 +1525,13 @@ contains
     real(wp), intent(in), optional :: tolerance
     logical, intent(in), optional :: cowling, incoming_phase, stagnation, sampled
     type(displacement_projection) :: cached
-    type(displacement_qnm_result) :: trial
     type(sampled_qnm_report) :: report
     complex(wp), allocatable :: roots(:)
     real(wp), allocatable :: estimates(:)
-    complex(wp) :: last_value, evaluated
+    complex(wp) :: evaluated
     real(wp) :: stop_tolerance
     integer :: status
-    logical :: drop_metric, model_driver, use_projection
+    logical :: drop_metric, model_driver, use_projection, newton_driver
 
     stop_tolerance = 1.e-10_wp
     if (present(tolerance)) stop_tolerance = tolerance
@@ -1540,23 +1549,28 @@ contains
       call prepare_displacement_projection(setup, cached, status)
       if (status /= NEUTRAL_OK) cached = displacement_projection(last_column=0)
     end if
-    if (model_driver) then
+    newton_driver = setup%coefficient_form .and. .not. drop_metric
+    if (present(incoming_phase)) newton_driver = newton_driver .and. .not. incoming_phase
+    if (newton_driver .and. .not. model_driver) then
+      call newton_qnm_root(mu_with_slope, start(1), stop_tolerance, 30, result%omega, result%iterations, &
+        result%status, result%last_step, result%spread, stagnation, mu_of_omega, start)
+    else if (model_driver) then
       call sampled_qnm_roots(pencil_of_omega, setup%gram, roots, estimates, result%status, seed=start(1), &
         tolerance=stop_tolerance, stagnation=stagnation, report=report, correct_model_step=.true., evaluated_root=evaluated)
       result%iterations = report%evaluations
       if (result%status /= NEUTRAL_OK) return
-      result%omega = evaluated; result%value = last_value; result%last_step = estimates(1)
+      result%omega = evaluated; result%last_step = estimates(1)
     else
       call muller_qnm_root(mu_of_omega, start, stop_tolerance, 30, result%omega, result%value, result%iterations, &
         result%status, result%last_step, result%spread, stagnation)
     end if
     if (result%status /= NEUTRAL_OK) return
-    trial%omega = result%omega
-    trial%value = result%value
-    trial%iterations = result%iterations
-    trial%last_step = result%last_step
-    trial%spread = result%spread
-    result = trial
+    ! Euler diagnostics set the returned root status (result%status); a refused evaluation overrides it.
+    call evaluate_displacement_qnm(setup, result%omega, result%value, status, cowling, incoming_phase, &
+      result%coefficients, result%metric, result%isolation, result%rcond, result%band_residual, &
+      result%reduced_residual, result%baryon_ratio, result%euler_interior, result%euler_band, result%radial_nodes, &
+      result%local_rows, result%ray_nodes, result%status, projection=cached)
+    if (status /= NEUTRAL_OK) result%status = status
     if (result%status /= NEUTRAL_OK) return
     if (drop_metric) then
       if (model_driver) result%omega = roots(1)
@@ -1574,13 +1588,18 @@ contains
       complex(wp), intent(out) :: value
       integer, intent(out) :: status
 
-      call evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, &
-        trial%coefficients, trial%metric, trial%isolation, trial%rcond, trial%band_residual, &
-        trial%reduced_residual, trial%baryon_ratio, trial%euler_interior, trial%euler_band, trial%radial_nodes, &
-        trial%local_rows, trial%ray_nodes, trial%status, projection=cached)
-      ! Euler diagnostics affect the returned root status, while Muller advances on the pencil value.
-      if (trial%status /= NEUTRAL_OK) status = NEUTRAL_OK
+      call evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, skip_rcond=.true., &
+        skip_residual=.true., projection=cached)
     end subroutine mu_of_omega
+
+    subroutine mu_with_slope(omega, value, slope, status)
+      complex(wp), intent(in) :: omega
+      complex(wp), intent(out) :: value, slope
+      integer, intent(out) :: status
+
+      call evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, skip_rcond=.true., &
+        skip_residual=.true., projection=cached, value_domega=slope)
+    end subroutine mu_with_slope
 
     subroutine pencil_of_omega(omega, value, pencil, status)
       complex(wp), intent(in) :: omega
@@ -1588,12 +1607,8 @@ contains
       complex(wp), allocatable, intent(out) :: pencil(:,:)
       integer, intent(out) :: status
 
-      call evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, &
-        trial%coefficients, trial%metric, trial%isolation, trial%rcond, trial%band_residual, &
-        trial%reduced_residual, trial%baryon_ratio, trial%euler_interior, trial%euler_band, trial%radial_nodes, &
-        trial%local_rows, trial%ray_nodes, trial%status, pencil, projection=cached)
-      if (trial%status /= NEUTRAL_OK) status = NEUTRAL_OK
-      last_value = value
+      call evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, pencil=pencil, &
+        skip_rcond=.true., skip_residual=.true., projection=cached)
     end subroutine pencil_of_omega
   end subroutine solve_displacement_qnm
 

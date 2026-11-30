@@ -2204,7 +2204,6 @@ contains
     logical, intent(in), optional :: cowling, incoming_phase, stagnation, sampled, newton
     logical, intent(in), optional :: pointwise_certification
     type(sampled_qnm_report) :: report
-    type(potential_qnm_result) :: empty_result
     complex(wp), allocatable :: roots(:)
     complex(wp) :: trace(3,root_max_iterations), evaluated_root
     real(wp), allocatable :: estimates(:)
@@ -2228,16 +2227,8 @@ contains
     evaluations = 0; form_factors = 0; pointwise_factors = 0
     if (newton_driver .and. .not. model_driver) then
       call newton_qnm_root(mu_with_slope, start(1), stop_tolerance, root_max_iterations, result%omega, result%iterations, &
-        result%status, result%last_step, result%spread, stagnation)
-      if (result%status == NEUTRAL_OK) call final_evaluation()
-      if (result%status == NEUTRAL_OK) then
-        call report_work()
-        return
-      end if
-      newton_failure = result%status
-      result = empty_result
-    end if
-    if (model_driver) then
+        result%status, result%last_step, result%spread, stagnation, mu_of_omega, start, newton_failure)
+    else if (model_driver) then
       call sampled_qnm_roots(gram=setup%gram, roots=roots, estimates=estimates, status=result%status, seed=start(1), &
         tolerance=stop_tolerance, stagnation=stagnation, report=report, sample_jet=pencil_of_omega, evaluated_root=evaluated_root)
       result%iterations = report%evaluations
