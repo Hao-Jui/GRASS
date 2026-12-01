@@ -6,6 +6,19 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — OWNER: refused EOS tables deleted (except BSk21/SLy_analytic_4000); PT flat-p allowed; APR4 out of PWP_Boyle
+
+- Owner: "allow pressure that is flat to within rounding at a transition row, remove APR4 from PWP_Boyle. keep
+  BSk21_analytic_4000 and SLy_analytic_4000 while deleting other refused tables".
+- Deleted from main-tree `eos/` (untracked): ABHT APR BBB BFH DD2_hot_equal DD2_hot_equal_pinned DNS GMSR GPPVA KBH NSXM
+  APR4_boyle hybrid_1_T0 hybrid_3_T0 BFS gam43 DD2_PT_v0 Delta_7_S1 Delta_8_S1 Gam2_K1 Hadronic_1_S1 Hadronic_3_S1
+  Hadronic_5_S1 hybrid_1_S1 hybrid_3_S1 Gam2_Dani isaac muses neutral_N075_K100 test_poly togashi (.dat, 6.6 MB), and
+  the empty eosG.dat. Backup `<scratchpad>/eos_rows/eos_tables_deleted_20261201.tar.zst` (1.8 MB, md5 beside it,
+  round trip verified; it holds the tracked `eos/eosG`, not the empty eosG.dat). 60 .dat remain. Tracked `eos/eosG`
+  (106 rows, no extension) kept: a mistaken `git rm` of it was undone before any push.
+- DD2_PT kept: refused only for a 1.6e-14 p drop at its PT row, now allowed (lane eos_rows, pending). BSk21/SLy
+  _analytic_4000 kept but still refused (ln h_s < -1e-10); how to make them loadable is open.
+
 ## 2026-12-01 — EOS rows step 1 done in lane (81bd275 on 3a1865a, NOT landed): constructor, converter, 3-token header
 
 - Byte-identical loaded state on all 57 tables both loaders accept (cmp); discriminator (MPA1_SR at gamma_surface 1.8)
