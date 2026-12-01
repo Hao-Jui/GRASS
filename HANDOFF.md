@@ -6,6 +6,19 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Corrections to the pole-Im envelope entries above (external review, checked)
+
+- The pole runs (MPA1_SR v4, qtail, MPA1_crust, SR22) are at SDIV = 801 x 16 rays (`records/qnm/qnm_f_spin_mpa1_crust.tsv`
+  header), not "401": the radial doubling check is 801 -> 1601, which at 16 rays likely exceeds 10 GiB; 1601 x 8 ran at
+  5.141 GiB (`records/qnm/trial_grid_high_spin.md`).
+- MPA1_crust "46x at chi .10" is a sign change, not a level: its F pole Im is 7.72e-3 (chi 0), 2.22e-3 (.05), 5.03e-4
+  (.083), 1.44e-5 (.10), -5.66e-4 (.15), 2.96e-3 (.30). The raw-crust floor is ~1e-3 at every spin, including chi 0
+  where exact Im = 0. TT on crust/SR22 at chi .10 (3.11e-7, 3.14e-7) is 1.8x the SR/qtail value (1.74e-7); whether
+  that is physics or contamination is unverified.
+- Third row-1-anchored path besides `perturbation_grid_mod.f90:305` (plain Gauss below `tail_start`) and `:404-411`
+  (product rows from the join): `displacement_qnm_mod.f90:848-849` lifts with power 1/(tail_gamma-1)+1 from row 1's
+  Gamma, which on qtail does not hold across the stencil. Turn-7 test (above) still decides treatment vs physics.
+
 ## 2026-12-01 — OWNER "yes": surface-treatment test dispatched; constructor refusals (17 tables) accepted
 
 - Test (keplerqtail Codex lane, turn 7, `~/.celephais/logs/keplerqtail_turn7_msg.md`): MPA1_SR with its loader tail
