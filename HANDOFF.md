@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — TT transport from the certification factor: falsifier MEASURED (record 5409717 cherry-picked)
+- `records/qnm/tt_transport_test.md`, dev f2d8750 + scratch hook at `certify` acceptance (S:1266), owner shoot 401x16,
+  one thread, target m = 0 (42 roots), comparisons within one instrumented run. Known answer: fresh TT repeat bitwise
+  42/42. Live factor at lambda_c on 39/42 (3 Taylor acceptances).
+- [M] Relative width error vs fresh TT, order 0 / 1 / 2: <= 1e-10 on 1 / 28 / 30; <= 1e-8 on 25 / 38 / 38;
+  <= 1e-6 on 28 / 39 / 39; median 3.1e-9 / 2.0e-11 / 2.0e-11; max 1.2e-4 / 4.6e-7 / 2.9e-8. Wrong variant (opposite
+  dlambda): 416x the order-2 error at the median. Cost: transport 0.411 s vs fresh TT 1.082 s median per root
+  (three backsolves 91 ms; the rest is derivative assembly).
+- [A] With the 1e-10 last-term guard: 26 LUs, 14.06 s saved, but 8 of 26 guard passes miss the 1e-10 width bar (guard
+  not sound at that bar). At a 3e-8 relative width bar (below TT's 7 printed digits; the TT landing itself moved widths
+  5.5e-9) ~38 roots pass, ~25 s saved [A]. Owner decision: accepted TT width error. Implementation touches `certify`
+  (shared engine; refinement-engine lane held) and needs order-2 jets at value-only certifications.
+- Evidence `records/qnm/tt_transport_test_evidence.tar.zst` (+ .md5).
+
 ## 2026-11-30 — Neon: survey sample count (research opinion, nothing run) — `records/qnm/survey_sample_count_neon.md`
 - Question (owner): fewer full-order frequency samples without losing roots? Neon's answer: NO for the survey itself.
   Target counts [from records]: 27 training LUs (9 knots x 3 band surveys) + 83 certification LUs for 82 roots, refits
