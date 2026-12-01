@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Owner ruling: accept the Cowling exterior-prefix change with rounding-level IL Im movement ("accept")
+- Diagnosis (Cowling lane turns 3-4): Cowling coefficients, weights and results byte-equal on all 234 shared query
+  keys; the first differing byte is one producer entry, `weighted(24,5)`, where GCC (-O3 -march=native, default fp
+  contraction) fuses the complex product `coefficient*mapped_pole` (`potential_qnm_mod.f90:1743`) differently after
+  the edit (1 ulp, reproduced from both instruction sequences). Effect: signed IL Im <= 7.7e-14 (+2) / 2.1e-12 (-2)
+  code units; Re, counts, labels, windows, m = 0 unchanged. Setup 13.141 -> 0.633 s [M].
+- Owner accepted; landing turn running on dev 0807013 (suite + combined owner-shoot wall). Note for future byte
+  gates: any edit to an arithmetic routine can move bits through contraction; `-ffp-contract=off` would make byte
+  gates edit-robust (one-time re-baseline, speed cost unmeasured) - not proposed, owner decision if ever wanted.
+
 ## 2026-11-30 — m = 0 TT width transported from the certification factor LANDED 9c0cf1d (Opus lane)
 - At a root certified on a true evaluation, `certify` (`qnm_mode_mod.f90:1274-1277`) calls the optional `certified`
   callback of `survey_qnm_band` (m = 0 only; IL and tests pass none). The displacement closure solves U, U', U'' on the
