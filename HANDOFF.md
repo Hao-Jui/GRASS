@@ -6,6 +6,12 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Owner ruling: TT width may differ from a fresh evaluation by <= 3e-8 relative ("accept 3e-8")
+- Applies to the secondary m = 0 TT width estimate (printed beside pole Im, 7 digits). Enables TT transport from the
+  certification factor (`records/qnm/tt_transport_test.md`: order 2 within 2.9e-8 on all 39 live-factor roots,
+  ~26 s [A] on the owner shoot). Pole Im, roots, labels and statuses keep their bitwise / 1e-12 bars.
+  Implementation lane (Opus) funded on this ruling: brief `~/.celephais/briefs/brief_tttransportimpl_opus_20261130.md`.
+
 ## 2026-11-30 — TT transport from the certification factor: falsifier MEASURED (record 5409717 cherry-picked)
 - `records/qnm/tt_transport_test.md`, dev f2d8750 + scratch hook at `certify` acceptance (S:1266), owner shoot 401x16,
   one thread, target m = 0 (42 roots), comparisons within one instrumented run. Known answer: fresh TT repeat bitwise
