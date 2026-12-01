@@ -6,6 +6,21 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — EOS rows step 1 done in lane (81bd275 on 3a1865a, NOT landed): constructor, converter, 3-token header
+
+- Byte-identical loaded state on all 57 tables both loaders accept (cmp); discriminator (MPA1_SR at gamma_surface 1.8)
+  differs. Added in eos_mod: `write_eos_table`, `read_eos_rows`, pure `stiffness_jump(e,p)`, private
+  `surface_polytrope`; program `eos/convert_eos_table.f90`. PWP_Read, PWP_Boyle, make_gamma_tab write through the
+  constructor (makefiles link GRASS eos_mod like SR); SR_Lindblom unedited. Dead PT chain removed. `eos/MPA1.dat`
+  converted (599 kB). Focused tests pass (~4 s); suite not run. Evidence `records/core/eos_rows_step1_evidence.tar.zst`.
+- Newly refused (17): 13 with ln h_s < -1e-10 (ABHT, APR, BBB, BFH, BSk21_analytic_4000, DD2_hot_equal(_pinned), DNS,
+  GMSR, GPPVA, KBH, NSXM, SLy_analytic_4000); 4 not strictly increasing: APR4_boyle (p, h fall at row 2431, 1.83e8
+  g/cm^3, just above the 1.826e8 crust boundary; `PWP_Boyle name=APR4` reproduces it: builder defect, unfixed), DD2_PT
+  (p falls 1.6e-14 at its PT row 1001), hybrid_1_T0, hybrid_3_T0 (garbage last-row n).
+- Open: with strict monotonicity no PT table can be written (DD2_PT was the last loadable one), so `n_transitions` is
+  always 0. Landing needs the suite once, regenerated main-tree tables, and overwrites the lines carrying the owner's
+  uncommitted print edits (`eos_mod.f90:117,172`). Step 2 held on the surface-treatment fix.
+
 ## 2026-12-01 — MEASURED: pole-Im error on smooth envelopes comes from the solvers' surface treatment anchored at table row 1
 
 - Test (keplerqtail lane turn 7, evidence `<scratch>/kepler_qtail/sr-rows-test`, to be archived at harvest): MPA1_SR with
