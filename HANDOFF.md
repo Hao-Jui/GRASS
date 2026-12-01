@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — MPA1_SR22 added to the M-R and c_s^2 figures; SR22 keeps SLy's crust c_s^2 jumps; main-tree run outputs overwritten by mistake
+
+- Owner "add MPA1_SR.dat into M-R curve plot and c_s^2 vs h plot" (MPA1_SR is already in both; read as MPA1_SR22).
+- M-R [M] (OscillationTub scratch copy, driver extended to a third EOS, SR22 converted like qtail): anchor vs GRASS Mb = 2
+  sphere dM/M -1.9e-7, dR/R -5.1e-8. M_max 2.458532 at e_c 2.1109e15, R(M_max) 11.331 km; R(1.4) 12.4495 km (qtail
+  2.450008 / 11.306 / 12.445; SR 2.450007 / 11.128 / 11.772). Existing qtail/SR rows reproduced bit-identically.
+- c_s^2 [M] (cs2_profile on MPA1_SR22): surface ln h_s 1.90e-12 (SLy rows + loader tail). SLy's crust rows carry steep
+  c_s^2 changes within one 2.5 % sample: ln h 3.9e-4 (x0.83), 9.8e-3 (x0.48), 1.15e-2 (x0.86 then x2.10), 2.4-2.5e-2
+  (x1.35, x1.87); the core join at p0 is continuous by construction. These are the same SLy crust rows as the
+  MPA1_crust splice, whose pole Im was unusable (kinks vs resolution not discriminated).
+- Figures: `Dat/tov_mass_radius_mpa1.tsv` (eos 2), `Dat/sound_speed_enthalpy_mpa1.tsv` (eos 3), scripts extended (SR22
+  in the same colour in both), PDFs re-rendered. Evidence `records/core/sr22_plots_evidence.tar.zst` (+ .md5).
+- INCIDENT: a stray `build/bin/a.out` (GRASS binary of 2026-11-14) ran in the main tree with the owner's panel (MODE_DEFAULT
+  cold start, MPA1 shoot) at 10:32 and overwrote `Cont/{moment_tail,velocity,properties,checkTOV}.dat` and
+  `Res/{res.rst,1dprofile.dat}` (untracked run outputs; no local snapshot). The owner's panel does not read res.rst
+  (run_mode = MODE_DEFAULT). No source or tracked file changed.
+
 ## 2026-12-01 — Lindblom 2022 causal MPA1 with SLy crust LANDED in the generator (4ed47fd); eos/MPA1_SR22.dat built
 
 - 4ed47fd (lane sr22 646dcad): `spectral_eos low_density=sly_causal terms=<n> crust=<SLy table>`: Upsilon(p) =
