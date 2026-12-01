@@ -6,6 +6,17 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Potekhin builder dispatched (SLy, HP04); owner ruling h_s = 1
+
+- Owner: "Create a Potekhin EOS builder, initially supporting only the SLy representation from Haensel & Potekhin
+  (2004). Append a low-density polytropic tail with Γ = 1.10 ... Name the resulting table `SLy_HP.dat`."
+- A Γ = 1.10 tail joined at 1e5 g/cm^3 gives h_s < 1 for any unscaled n (tail removes 11 p/(n m c^2)); the
+  constructor refuses that. Owner ruling (asked, answered): rescale n by one constant so h_s = 1 exactly,
+  n_1 = (eps_1 − p_1/(Γ_s−1))/(MB c^2). M, R, p(e) unaffected; Mb carries the constant.
+- Lane: Opus, worktree `~/ptmp/GRASS.wt/eos_rows` on 2a97aca, brief
+  `~/.celephais/briefs/brief_potekhin_opus_20261201.md`. Table stays in the worktree until the eos_rows landing
+  (dev's loader cannot read the three-token header). Result not in yet.
+
 ## 2026-12-01 — HP04 (astro-ph/0408324) and P13 (arXiv:1310.0049) are one method; analytic-table mismatch likely m0
 
 - P13 states it follows HP04: same zeta(xi) = log P(log rho) form, fractional polynomials joined by Fermi functions
