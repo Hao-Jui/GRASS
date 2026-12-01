@@ -6,6 +6,29 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — MPA1_qtail Kepler shoot: zero-ray guard LANDED; shoot now stalls on the equatorial cusp; limit pinned without a converged Kepler model
+
+- Landed: `surface_truncated_integrals` skips rays whose integrand is exactly zero (`analysis_mod.f90:250`; lane
+  c0689ad, dev commit after 5579809). Release suite 74/74, 492.5 s, peak 2.66 GiB [M].
+- [M] Kepler shoot (crust_chain, 801 x 41, warm from chi .70; lane keplerqtail): Newton trial 5 (h_c 0.2071436,
+  r_ratio 0.5503366) converges (dif 8.0e-10): chi 0.7049131, Mb residual -2.09e-4, Kepler residual 1.78e-4 (gap
+  ~0.19 Hz). Trial 6 (h_c 0.2071902, r_ratio 0.5502543): Mb residual jumps to +0.2273, Kepler residual 2.7e-6; the
+  shoot then stalls (er 0.185). Fixed-coordinate replays reproduce both (dif < 1e-9), so relaxation history is not
+  needed for the jump.
+- [M] Cause: at both trials the equatorial first integral touches zero at s_e (h - h_min at nodes 399-404:
+  3.1e-5, 8.0e-6, 4.2e-10, 7.2e-6, 3.0e-5, 6.7e-5): the shedding cusp. At trial 5 the cell cubic dips below zero
+  (first root s 0.50000126); at trial 6 it does not, so the first outward root is the outer lobe's end at s 0.7286
+  (`cell_green_mod.f90:546-582`, integrated through at :633) and Mb takes the lobe. Nodal fields are unaffected
+  (s_e clamp); the Green rule and mass integrals are not.
+- [D] Pin without a converged Kepler model: trial 5 (Mb 1.99958, gap 0.19 Hz) chi 0.704913; earlier fixed-h_c probe
+  (Mb 2.0007, gap 1.89 Hz) chi 0.704915, spin 1073.22 Hz, Kepler 1075.11 Hz. chi_Kep(Mb = 2) = 0.70491-0.70492,
+  shedding spin ~1073.2 Hz (+-0.2 Hz). Start model chi .70: Ham L2 3.2e-3 (LMAX truncation, earlier entry).
+- Owner decision: (A) shoot-level guard: reject a Kepler trial whose equatorial first root is not at s_e, backtrack
+  with the existing uncalled `line_search` (`shoot_solver_2d_mod.f90:137`); (B) Green-rule cut at the first local
+  minimum of the first integral when it precedes the first root (shared code, every caller). Not started.
+- [M] QNM rows: the chi .30 survey was stopped at 88 s by the lane's swap rule (host swapouts +2,348 pages, job
+  peak 5.58 GiB, 55 % memory free): host noise, not thrashing. Resumed with a revised rule.
+
 ## 2026-11-30 — Outer enthalpy lobe near shedding: status of the first-root cutoff (desk check, nothing run)
 
 - In production since 4dfeb52 (on dev): `ray_root_pass` stops at the first outward cubic root
