@@ -303,6 +303,7 @@ module spectral_table
   private
   public :: adiabatic_index, solve_start, build_table, validate_table, write_table
   public :: build_quadratic_table, setup_surface, spectral_join_slope
+  public :: exponential_polynomial, first_core_index, read_table, interpolate
 
 contains
 
@@ -310,15 +311,21 @@ contains
   pure function adiabatic_index(x) result(gam)
     real(8), intent(in) :: x
     real(8) :: gam
+
+    gam = exponential_polynomial(x, gamma_coeff)
+  end function adiabatic_index
+
+  pure function exponential_polynomial(x, coefficients) result(value)
+    real(8), intent(in) :: x, coefficients(0:)
+    real(8) :: value, s
     integer :: k
-    real(8) :: s
 
     s = 0.d0
-    do k = ubound(gamma_coeff, 1), 0, -1
-      s = s * x + gamma_coeff(k)
+    do k = ubound(coefficients, 1), 0, -1
+      s = s * x + coefficients(k)
     end do
-    gam = exp(s)
-  end function adiabatic_index
+    value = exp(s)
+  end function exponential_polynomial
 
   function inverse_adiabatic_index(x) result(inv)
     real(8), intent(in) :: x
@@ -473,8 +480,7 @@ contains
 
     if (.not. ieee_is_finite(x_end) .or. x_end <= 0.d0) error stop 'quadratic_gamma_v1: x_end must be positive'
     dx = (x_end - x_start) / real(num_points-1, 8)
-    first_core = min(num_points, max(2, floor(-x_start/dx) + 2))
-    if (x_start + dx * real(first_core-1, 8) <= 0.d0) first_core = first_core + 1
+    first_core = first_core_index(x_start, dx)
     allocate(table(2*num_points-first_core+1, 5))
     log_min = log(surface_excess_min)
     log_step = (log(surface%join_excess) - log_min) / real(num_points-1, 8)
@@ -486,6 +492,13 @@ contains
     table(num_points, :) = [e0, p0, h_join, (e0 + p0 / c2) / (MB * h_join), gam * p0 / (e0 * c2 + p0)]
     call build_table(nsub, x_start, table(num_points+1:, :), first_core, surface%join_h)
   end subroutine build_quadratic_table
+
+  pure integer function first_core_index(x_start, dx) result(first)
+    real(8), intent(in) :: x_start, dx
+
+    first = min(num_points, max(2, floor(-x_start/dx) + 2))
+    if (x_start + dx * real(first-1, 8) <= 0.d0) first = first + 1
+  end function first_core_index
 
   subroutine validate_table(table, gam)
     real(8), intent(in) :: table(:, :)
@@ -506,10 +519,11 @@ contains
     if (gam <= 1.1d0 .or. gam > 2.d0) error stop 'validate_table: first-row Gamma outside (1.1, 2], nothing written'
   end subroutine validate_table
 
-  subroutine write_table(table, filename)
+  subroutine write_table(table, filename, prefix)
     real(8), intent(in) :: table(:, :)
     character(len=*), intent(in) :: filename
-    integer :: unit, ios, i
+    character(len=*), intent(in), optional :: prefix(:)
+    integer :: unit, ios, i, first
 
     open(newunit=unit, file=filename, status='replace', action='write', iostat=ios)
     if (ios /= 0) then
@@ -517,11 +531,304 @@ contains
       error stop 'write_table: cannot open output file'
     end if
     write(unit,*) size(table, 1)
-    do i = 1, size(table, 1)
+    first = 1
+    if (present(prefix)) then
+      do i = 1, size(prefix)
+        write(unit,'(A,ES25.17)') trim(prefix(i)), table(i, 5)
+      end do
+      first = size(prefix) + 1
+    end if
+    do i = first, size(table, 1)
       write(unit,'(5ES25.17)') table(i, :)
     end do
     close(unit)
     write(*,'(A,A)') 'EOS table written to: ', trim(filename)
   end subroutine write_table
 
+  ! Piecewise interpolation on ascending coordinates.
+  function interpolate(xs, ys, m, xq) result(yq)
+    real(8), intent(in) :: xs(:), ys(:), xq
+    integer, intent(in) :: m
+    real(8) :: yq
+    integer :: lo, hi, mid
+
+    lo = 1; hi = m
+    do while (hi - lo > 1)
+      mid = (lo + hi) / 2
+      if (xs(mid) <= xq) then; lo = mid; else; hi = mid; end if
+    end do
+    yq = ys(lo) + (ys(hi) - ys(lo)) * (xq - xs(lo)) / (xs(hi) - xs(lo))
+  end function interpolate
+
+  subroutine read_table(path, ncol, m, tab, lines)
+    character(len=*), intent(in) :: path
+    integer, intent(in) :: ncol
+    integer, intent(out) :: m
+    real(8), allocatable, intent(out) :: tab(:, :)
+    character(len=*), allocatable, intent(out), optional :: lines(:)
+    integer :: unit, ios, j
+
+    open(newunit=unit, file=path, status='old', action='read', iostat=ios)
+    if (ios /= 0) error stop 'read_table: cannot open EOS table'
+    read(unit, *, iostat=ios) m
+    if (ios /= 0) error stop 'read_table: cannot read row count'
+    if (m < 1) error stop 'read_table: row count must be positive'
+    allocate(tab(m, ncol))
+    if (present(lines)) allocate(lines(m))
+    do j = 1, m
+      if (present(lines)) then
+        read(unit, '(A)', iostat=ios) lines(j)
+        if (ios == 0) read(lines(j), *, iostat=ios) tab(j, :)
+      else
+        read(unit, *, iostat=ios) tab(j, :)
+      end if
+      if (ios /= 0) error stop 'read_table: malformed row'
+    end do
+    close(unit)
+  end subroutine read_table
+
 end module spectral_table
+
+! Causal pressure representation of Lindblom (2022), Sec. III, arXiv:2202.12285.
+module causal_spectral_table
+  use ieee_arithmetic, only: ieee_is_finite
+  use ad_mod, only: dual, dual_var
+  use eos_mod, only: pchip_slopes, hermite_eval, hermite_eval_dual, find_cell
+  use lapack_interfaces_mod, only: dgels
+  use spectral_hub_mod, only: gauss_legendre
+  use physical_constants, only: c2
+  use spectral_parameters, only: p0, x_end, n_gauss, num_points
+  use spectral_table, only: exponential_polynomial, first_core_index, read_table, interpolate
+  implicit none
+  private
+  public :: read_sly_crust, read_causal_fit_data, fit_causal, causal_sound_speed, build_causal_table
+
+contains
+
+  subroutine read_sly_crust(path, crust, join_row, prefix)
+    character(len=*), intent(in) :: path
+    real(8), allocatable, intent(out) :: crust(:, :)
+    real(8), intent(out) :: join_row(5)
+    character(len=*), allocatable, intent(out), optional :: prefix(:)
+    real(8), allocatable :: source(:, :), log_p(:), log_column(:), slopes(:)
+    character(len=256), allocatable :: lines(:)
+    real(8) :: log_p0
+    type(dual) :: log_e_join
+    integer :: m, below, cell, col
+
+    if (present(prefix)) then
+      call read_table(path, 4, m, source, lines)
+    else
+      call read_table(path, 4, m, source)
+    end if
+    if (m < 3 .or. .not. all(ieee_is_finite(source)) .or. any(source <= 0.d0)) &
+      error stop 'sly_causal: invalid SLy rows'
+    if (any(source(2:, :) <= source(:m-1, :))) error stop 'sly_causal: SLy columns must increase'
+    if (p0 <= source(1, 2) .or. p0 >= source(m, 2)) error stop 'sly_causal: SLy must bracket p0'
+    below = count(source(:, 2) < p0)
+    allocate(crust(below, 5), log_column(m), slopes(m))
+    crust(:, 1:4) = source(:below, :)
+    if (present(prefix)) prefix = lines(:below)
+
+    log_p = log(source(:, 2))
+    log_p0 = log(p0)
+    cell = find_cell(log_p, log_p0)
+    log_column = log(source(:, 1))
+    call pchip_slopes(log_p, log_column, m, slopes)
+    call hermite_eval_dual(log_p, log_column, slopes, cell, dual_var(log_p0), log_e_join)
+    if (any(slopes(:below) <= 0.d0) .or. log_e_join%der <= 0.d0) error stop 'sly_causal: nonpositive SLy tangent'
+    crust(:, 5) = (crust(:, 2) / c2) / (crust(:, 1) * slopes(:below))
+    join_row(1) = exp(log_e_join%val)
+    join_row(2) = p0
+    join_row(5) = (p0 / c2) / (join_row(1) * log_e_join%der)
+    do col = 3, 4
+      log_column = log(source(:, col))
+      call pchip_slopes(log_p, log_column, m, slopes)
+      join_row(col) = exp(hermite_eval(log_p, log_column, slopes, cell, log_p0))
+    end do
+    if (.not. all(ieee_is_finite(join_row)) .or. join_row(5) <= 0.d0 .or. join_row(5) >= 1.d0) &
+      error stop 'sly_causal: invalid SLy join'
+  end subroutine read_sly_crust
+
+  subroutine read_causal_fit_data(path, e_limit, pressure, energy, p_max, e_at_join)
+    character(len=*), intent(in) :: path
+    real(8), intent(in) :: e_limit
+    real(8), allocatable, intent(out) :: pressure(:), energy(:)
+    real(8), intent(out) :: p_max, e_at_join
+    real(8), allocatable :: source(:, :), log_e(:), log_p(:)
+    integer :: m, first, last
+
+    call read_table(path, 4, m, source)
+    if (m < 2 .or. .not. all(ieee_is_finite(source(:, 1:2))) .or. any(source(:, 1:2) <= 0.d0)) &
+      error stop 'sly_causal: invalid fit rows'
+    if (any(source(2:, 1:2) <= source(:m-1, 1:2))) error stop 'sly_causal: fit energy and pressure must increase'
+    if (p0 <= source(1, 2) .or. p0 >= source(m, 2) .or. e_limit < source(1, 1) .or. e_limit > source(m, 1)) &
+      error stop 'sly_causal: fit bounds outside the input EOS'
+    log_e = log(source(:, 1))
+    log_p = log(source(:, 2))
+    p_max = exp(interpolate(log_e, log_p, m, log(e_limit)))
+    first = count(source(:, 2) <= p0) + 1
+    ! Compare to the original energy cutoff so a row exactly at e_limit survives exp(log(p)).
+    last = count(source(:, 1) <= e_limit)
+    if (last < first) error stop 'sly_causal: no fit samples above p0'
+    pressure = source(first:last, 2)
+    energy = source(first:last, 1)
+    e_at_join = exp(interpolate(log_p, log_e, m, log(p0)))
+  end subroutine read_causal_fit_data
+
+  pure real(8) function causal_sound_speed(x, lambda) result(cs2)
+    real(8), intent(in) :: x, lambda(0:)
+
+    cs2 = 1.d0 / (1.d0 + exponential_polynomial(x, lambda))
+  end function causal_sound_speed
+
+  ! In x = ln(p/p0), d(e)/dx = (p/c^2)(1 + Upsilon), with e in g/cm^3.
+  pure subroutine causal_integrals(a, b, lambda, nodes, weights, delta_e, partial)
+    real(8), intent(in) :: a, b, lambda(0:), nodes(:), weights(:)
+    real(8), intent(out) :: delta_e
+    real(8), intent(out), optional :: partial(:)
+    real(8) :: x, dp, upsilon, power
+    integer :: q, k
+
+    delta_e = 0.d0
+    if (present(partial)) partial = 0.d0
+    do q = 1, size(nodes)
+      x = a + (b-a) * nodes(q)
+      dp = (b-a) * weights(q) * (p0 / c2) * exp(x)
+      upsilon = exponential_polynomial(x, lambda)
+      delta_e = delta_e + dp * (1.d0 + upsilon)
+      if (present(partial)) then
+        power = x
+        do k = 1, size(partial)
+          partial(k) = partial(k) + dp * upsilon * power
+          power = power * x
+        end do
+      end if
+    end do
+  end subroutine causal_integrals
+
+  subroutine evaluate_causal_fit(x, energy, e_join, lambda, nodes, weights, residual, jacobian)
+    real(8), intent(in) :: x(:), energy(:), e_join, lambda(0:), nodes(:), weights(:)
+    real(8), intent(out) :: residual(:)
+    real(8), intent(out), optional :: jacobian(:, :)
+    real(8) :: a, e, delta_e, partial(size(lambda)-1), total(size(lambda)-1)
+    integer :: i
+
+    a = 0.d0
+    e = e_join
+    total = 0.d0
+    do i = 1, size(x)
+      if (present(jacobian)) then
+        call causal_integrals(a, x(i), lambda, nodes, weights, delta_e, partial)
+        total = total + partial
+      else
+        call causal_integrals(a, x(i), lambda, nodes, weights, delta_e)
+      end if
+      e = e + delta_e
+      residual(i) = log(e / energy(i))
+      if (present(jacobian)) jacobian(i, :) = total / e
+      a = x(i)
+    end do
+  end subroutine evaluate_causal_fit
+
+  subroutine fit_causal(pressure, energy, e_join, cs2_join, lambda, residual)
+    real(8), intent(in) :: pressure(:), energy(:), e_join, cs2_join
+    real(8), intent(out) :: lambda(0:), residual(:)
+    real(8) :: x(size(pressure)), nodes(n_gauss), weights(n_gauss)
+    real(8) :: jacobian(size(pressure), size(lambda)-1), rhs(size(pressure), 1)
+    real(8) :: work(2*(size(lambda)-1)), trial(0:size(lambda)-1), step(size(lambda)-1)
+    real(8) :: colnorm(size(lambda)-1), gradient(size(lambda)-1), trial_residual(size(pressure))
+    real(8) :: merit, decrease, factor
+    integer :: m, terms, it, backtrack, info
+
+    m = size(pressure)
+    terms = size(lambda)-1
+    if (terms < 1 .or. m <= terms .or. size(energy) /= m .or. size(residual) /= m) &
+      error stop 'sly_causal: insufficient fit rows or invalid term count'
+    if (.not. all(ieee_is_finite(pressure)) .or. any(pressure <= p0) .or. &
+        any(pressure(2:) <= pressure(:m-1))) error stop 'sly_causal: invalid fit pressure grid'
+    if (.not. all(ieee_is_finite(energy)) .or. any(energy <= 0.d0) .or. &
+        .not. ieee_is_finite(e_join) .or. e_join <= 0.d0 .or. &
+        .not. ieee_is_finite(cs2_join) .or. cs2_join <= 0.d0 .or. cs2_join >= 1.d0) &
+      error stop 'sly_causal: invalid fit energy or join'
+    x = log(pressure / p0)
+    call gauss_legendre(n_gauss, nodes, weights)
+    lambda = 0.d0
+    lambda(0) = log((1.d0 - cs2_join) / cs2_join)
+    lambda(1) = -1.d0
+    do it = 1, 200
+      call evaluate_causal_fit(x, energy, e_join, lambda, nodes, weights, residual, jacobian)
+      if (.not. all(ieee_is_finite(residual)) .or. .not. all(ieee_is_finite(jacobian))) &
+        error stop 'sly_causal: nonfinite residual or Jacobian'
+      colnorm = sqrt(sum(jacobian**2, dim=1))
+      if (any(colnorm <= tiny(1.d0))) error stop 'sly_causal: zero Jacobian column'
+      jacobian = jacobian / spread(colnorm, dim=1, ncopies=m)
+      gradient = matmul(residual, jacobian)
+      if (maxval(abs(gradient)) <= 1.d-11) return
+
+      rhs(:, 1) = -residual
+      call dgels('N', m, terms, 1, jacobian, m, rhs, m, work, size(work), info)
+      if (info /= 0) error stop 'sly_causal: DGELS failed'
+      step = rhs(:terms, 1) / colnorm
+      if (.not. all(ieee_is_finite(step))) error stop 'sly_causal: nonfinite Gauss-Newton step'
+      if (maxval(abs(step)) <= 1.d-11) return
+      merit = dot_product(residual, residual)
+      ! Propagate roundoff in log(e/e_ref) to the sum of squares.
+      decrease = -2.d0 * dot_product(gradient, step * colnorm)
+      if (decrease >= 0.d0 .and. decrease <= 8.d0 * epsilon(merit) * sum(abs(residual))) return
+      factor = 1.d0
+      trial(0) = lambda(0)
+      do backtrack = 1, 40
+        trial(1:) = lambda(1:) + factor * step
+        call evaluate_causal_fit(x, energy, e_join, trial, nodes, weights, trial_residual)
+        if (all(ieee_is_finite(trial_residual))) then
+          if (dot_product(trial_residual, trial_residual) < merit) exit
+        end if
+        factor = factor * 0.5d0
+      end do
+      if (backtrack > 40) error stop 'sly_causal: fit line search failed to improve the residual'
+      lambda = trial
+    end do
+    error stop 'sly_causal: fit did not converge'
+  end subroutine fit_causal
+
+  subroutine build_causal_table(crust, join_row, x_start, lambda, table)
+    real(8), intent(in) :: crust(:, :), join_row(5), x_start, lambda(0:)
+    real(8), allocatable, intent(out) :: table(:, :)
+    real(8) :: nodes(n_gauss), weights(n_gauss), dx, a, x, xq, eps, p, p_q, delta_e, log_h, dh, h, n
+    integer :: join, first, i, q, row
+
+    if (.not. ieee_is_finite(x_end) .or. x_end <= 0.d0) error stop 'sly_causal: x_end must be positive'
+    dx = (x_end - x_start) / real(num_points-1, 8)
+    first = first_core_index(x_start, dx)
+    join = size(crust, 1) + 1
+    allocate(table(join+num_points-first+1, 5))
+    table(:join-1, :) = crust
+    table(join, :) = join_row
+    call gauss_legendre(n_gauss, nodes, weights)
+    a = 0.d0
+    eps = join_row(1)
+    log_h = 0.d0
+    do i = first, num_points
+      x = x_start + dx * real(i-1, 8)
+      dh = 0.d0
+      do q = 1, n_gauss
+        xq = a + (x-a) * nodes(q)
+        p_q = p0 * exp(xq)
+        call causal_integrals(a, xq, lambda, nodes, weights, delta_e)
+        dh = dh + weights(q) * p_q / ((eps+delta_e)*c2 + p_q)
+      end do
+      log_h = log_h + (x-a) * dh
+      h = join_row(3) * exp(log_h)
+      call causal_integrals(a, x, lambda, nodes, weights, delta_e)
+      eps = eps + delta_e
+      p = p0 * exp(x)
+      ! d ln n = d ln(e + p/c^2) - d ln h; keep the independent SLy anchors.
+      n = join_row(4) * ((eps + p/c2) / (join_row(1) + p0/c2)) * exp(-log_h)
+      row = join + i - first + 1
+      table(row, :) = [eps, p, h, n, causal_sound_speed(x, lambda)]
+      a = x
+    end do
+  end subroutine build_causal_table
+
+end module causal_spectral_table

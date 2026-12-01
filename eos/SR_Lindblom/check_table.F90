@@ -2,21 +2,23 @@
 ! Checks of a generated spectral EOS table (reads the written file)
 ! usage: ./check_table <table> [<reference table>|ref=none] [name=<EOS>] [gamma3=<v>]
 !       [low_density=quadratic_gamma_v1 e_check=<g/cm^3> [gamma_surface=<decimal>]]
+!       [name=MPA1 low_density=sly_causal lambda=<comma-separated coefficients> [crust=../SLy.dat]]
 ! ============================================================================
 
 program check_table
   use ieee_arithmetic, only: ieee_is_finite
   use physical_constants
   use spectral_parameters
-  use spectral_table, only: adiabatic_index, setup_surface, spectral_join_slope
+  use spectral_table, only: adiabatic_index, setup_surface, spectral_join_slope, interpolate, read_table
+  use causal_spectral_table, only: read_sly_crust, causal_sound_speed
   use quadratic_surface_mod, only: quadratic_surface, quadratic_gamma, surface_row
   implicit none
 
   real(8), parameter :: x_paper_max = 6.73d0        ! Table I xmax, SLy
   real(8), allocatable :: t(:, :), r(:, :)
   real(8), allocatable :: lnp(:), lne(:), lnn(:), dlnp(:), dlnn(:), de(:), dn(:), x(:)
-  character(len=256) :: tab_name, ref_name, arg, eos_arg
-  logical :: success, skip_ref, use_quadratic
+  character(len=256) :: tab_name, ref_name, arg, eos_arg, crust_path, coeff_arg
+  logical :: success, skip_ref, use_quadratic, use_causal
   integer :: n, nr, i, k, imax, ia, ib, ic, cnt, cnt_paper, cnt_below
   real(8) :: v, worst, s_all, s_paper, s_below, m_all, m_paper, m_below, dx, simpson, fa, fb, fc, dev
   real(8) :: lo_e, hi_e, sg, ln_ref, gs, e_check
@@ -27,6 +29,9 @@ program check_table
   eos_arg = 'SLy'
   skip_ref = .false.
   use_quadratic = .false.
+  use_causal = .false.
+  crust_path = '../SLy.dat'
+  coeff_arg = ''
   gs = 4.d0 / 3.d0
   e_check = 0.d0
   do k = 2, command_argument_count()
@@ -43,6 +48,12 @@ program check_table
       cycle
     else if (arg == 'low_density=quadratic_gamma_v1') then
       use_quadratic = .true.
+    else if (arg == 'low_density=sly_causal') then
+      use_causal = .true.
+    else if (arg(1:6) == 'crust=') then
+      crust_path = arg(7:)
+    else if (arg(1:7) == 'lambda=') then
+      coeff_arg = arg(8:)
     else if (arg(1:14) == 'gamma_surface=') then
       read(arg(15:), *) gs
     else if (arg(1:8) == 'e_check=') then
@@ -55,6 +66,11 @@ program check_table
   end do
 
   call read_table(trim(tab_name), 5, n, t)
+  if (use_causal) then
+    if (eos_arg /= 'MPA1' .or. use_quadratic) error stop 'check_table: sly_causal requires MPA1'
+    call check_causal(t, trim(crust_path), trim(coeff_arg))
+    stop
+  end if
   if (use_quadratic) then
     call check_quadratic(t, gs, e_check, trim(ref_name), skip_ref)
     stop
@@ -167,6 +183,61 @@ program check_table
 
 contains
 
+  subroutine check_causal(tab, crust_file, coefficients)
+    real(8), intent(in) :: tab(:, :)
+    character(len=*), intent(in) :: crust_file, coefficients
+    real(8), allocatable :: crust(:, :), lambda(:), lp(:), le(:), ln(:), lh(:)
+    real(8) :: left(5), right(5), jump(4), err_n(2), err_h(2), q, sound_error
+    integer :: m, join, j, piece, terms, ios
+
+    terms = 0
+    do j = 1, len(coefficients)
+      if (coefficients(j:j) == ',') terms = terms + 1
+    end do
+    if (terms < 1) error stop 'check_table: supply lambda0 and fitted coefficients'
+    allocate(lambda(0:terms))
+    lambda = huge(1.d0)
+    read(coefficients, *, iostat=ios) lambda
+    if (ios /= 0 .or. .not. all(ieee_is_finite(lambda)) .or. any(lambda == huge(1.d0))) &
+      error stop 'check_table: invalid causal coefficients'
+    if (.not. all(ieee_is_finite(tab)) .or. any(tab <= 0.d0)) error stop 'check_table: invalid causal rows'
+    m = size(tab, 1)
+    if (any(tab(2:m, 1:4) <= tab(:m-1, 1:4))) error stop 'check_table: non-increasing causal table'
+    if (any(tab(:, 5) >= 1.d0)) error stop 'check_table: causal sound-speed bar'
+
+    call read_sly_crust(crust_file, crust, left)
+    join = size(crust, 1) + 1
+    if (join < 6 .or. m-join < 5) error stop 'check_table: insufficient rows on either side of p0'
+    if (tab(join, 2) /= p0) error stop 'check_table: missing p0 row'
+    if (any(tab(:join-1, 1:4) /= crust(:, 1:4))) error stop 'check_table: SLy rows differ'
+    if (any(abs(tab(:join-1, 5)/crust(:, 5)-1.d0) > 1.d-12)) error stop 'check_table: SLy sound speed differs'
+    right = tab(join, :)
+    right(5) = causal_sound_speed(0.d0, lambda)
+    jump = abs(right([1, 3, 4, 5])/left([1, 3, 4, 5])-1.d0)
+    sound_error = 0.d0
+    do j = join, m
+      sound_error = max(sound_error, abs(tab(j, 5) / causal_sound_speed(log(tab(j, 2)/p0), lambda) - 1.d0))
+    end do
+
+    lp = log(tab(:, 2)); le = log(tab(:, 1)); ln = log(tab(:, 4)); lh = log(tab(:, 3))
+    err_n = 0.d0; err_h = 0.d0
+    ! Use ratios of derivatives in the row index, with each stencil wholly within one piece.
+    do j = 3, m-2
+      if (abs(j-join) <= 2) cycle
+      piece = merge(1, 2, j < join)
+      q = tab(j, 2) / (tab(j, 1)*c2)
+      err_n(piece) = max(err_n(piece), abs(stencil(le, j) / stencil(ln, j) / (1.d0 + q) - 1.d0))
+      err_h(piece) = max(err_h(piece), abs(stencil(lh, j) / stencil(lp, j) * (1.d0 + q) / q - 1.d0))
+    end do
+    write(*,'(A,I0,A,ES16.8)') 'SLy rows preserved: ', join-1, ', max c_s^2: ', maxval(tab(:, 5))
+    write(*,'(A,4ES14.6)') 'join relative jumps e, h, n, c_s^2: ', jump
+    write(*,'(A,ES14.6)') 'core c_s^2 vs 1/(1+Upsilon), max relative error: ', sound_error
+    write(*,'(A,2ES14.6)') 'first law n, crust/core max relative residual: ', err_n
+    write(*,'(A,2ES14.6)') 'first law h, crust/core max relative residual: ', err_h
+    if (maxval(jump) > 1.d-12 .or. sound_error > 1.d-12) error stop 'check_table: join or sound-speed mismatch'
+    if (max(err_n(2), err_h(2)) > 1.d-9) error stop 'check_table: causal core first-law bar'
+  end subroutine check_causal
+
   subroutine check_quadratic(tab, gs, e_limit, reference, skip_reference)
     real(8), intent(in) :: tab(:, :), gs, e_limit
     character(len=*), intent(in) :: reference
@@ -275,39 +346,5 @@ contains
 
     d = (f(i-2) - 8.d0 * f(i-1) + 8.d0 * f(i+1) - f(i+2)) / 12.d0
   end function stencil
-
-  ! piecewise-linear interpolation in ascending xs, no extrapolation beyond the end intervals
-  function interpolate(xs, ys, m, xq) result(yq)
-    real(8), intent(in) :: xs(:), ys(:), xq
-    integer, intent(in) :: m
-    real(8) :: yq
-    integer :: lo, hi, mid
-
-    lo = 1; hi = m
-    do while (hi - lo > 1)
-      mid = (lo + hi) / 2
-      if (xs(mid) <= xq) then; lo = mid; else; hi = mid; end if
-    end do
-    yq = ys(lo) + (ys(hi) - ys(lo)) * (xq - xs(lo)) / (xs(hi) - xs(lo))
-  end function interpolate
-
-  subroutine read_table(path, ncol, m, tab)
-    character(len=*), intent(in) :: path
-    integer, intent(in) :: ncol
-    integer, intent(out) :: m
-    real(8), allocatable, intent(out) :: tab(:, :)
-    integer :: unit, ios, j
-
-    open(newunit=unit, file=path, status='old', action='read', iostat=ios)
-    if (ios /= 0) error stop 'check_table: cannot open table'
-    read(unit, *, iostat=ios) m
-    if (ios /= 0) error stop 'check_table: cannot read row count'
-    allocate(tab(m, ncol))
-    do j = 1, m
-      read(unit, *, iostat=ios) tab(j, :)
-      if (ios /= 0) error stop 'check_table: malformed row'
-    end do
-    close(unit)
-  end subroutine read_table
 
 end program check_table
