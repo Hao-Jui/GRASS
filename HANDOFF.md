@@ -6,6 +6,21 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Surface locator (2) removed: mass_s on the first root LANDED (627753c); locator (3) held for a cusp fallback
+
+- 627753c (lane surfaceone 7e88b00): `surface_truncated_integrals` deleted; mass_s = rest-mass prefactor through
+  `cell_ray_integrals` with optional per-ray `s_hi` = last node of the centre-connected mask run, capped by the
+  first root (`ray_interval_pieces` partial range); empty run = exactly 0. Mask thresholds and `maxloc(sphi)` kept.
+  Definition change: mask nodes not connected to the centre no longer count (none in the ST suite rows).
+- [M] one thread: test_gr_uryu and rotating MPA1_SR stdout equal to dev 67faefd except CPU time; ST uniform and
+  spherical mass_s 0 -> 0; `test_st_uniform` extended (planted disconnected interval, mass_s/mass_0 5.56e-7, 0.024 s);
+  release suite 74/74, 476 s, peak 2.78 GiB.
+- [M] Locator (3), dev, at the MPA1_qtail Kepler model: `level_image` on the equator (mu = 0) returns s 0.72797 (the
+  outer lobe; s_e = 0.5). The 16 QNM rays exclude mu = 0: Kepler-model and chi .70 surveys complete with the dev
+  and bounded locators agreeing on 57/58 poles within 1e-12 code (one 1.23e-12, rounding). Bounded locator (lane
+  b590bb5) refuses at the equatorial cusp: point minimum +1.29e-11 above the level at s 0.5000055, native root
+  0.500000000001. Ruling sent: no-bracket ray that is a native ray takes the native first root. Not landed.
+
 ## 2026-11-30 — Surface determination: three locators in production, one definition (desk check, nothing run)
 
 - (1) `ray_root_pass` (`cell_green_mod.f90:532-603`): first outward root of the cell cubic of the first integral;
