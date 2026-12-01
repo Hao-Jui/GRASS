@@ -6,6 +6,32 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Surface layer stage 1 (lane eos_rows): items 1-3 meet their bars; grid-anchored support (item 4) STOPPED
+
+- Opus lane on dev 297253d, commits d900df8 (`gauss_power_rule`, positive weights), 2fabcfb (4-cell layer), 2435651
+  (kink breaks, `eos_kink_enthalpies`), d12584a (`products%first` = last−11). Reproduction on this code first:
+  unpatched MPA1_SR_rows chi .10 matches the record (Re 4e-14, Im 3.9e-9; background bytes identical).
+- [M] seeded F (8,3), 801x16, all four commits:
+  | run | Re | Im | TT | gap |
+  | MPA1_SR .10 | 2.4313288300893 | 1.71411e-7 | 1.73078e-7 | 0.963 % |
+  | MPA1_SR_rows .10 | 2.4313290489093 | 1.68025e-7 | 1.73078e-7 | 2.92 % (was 50.6x) |
+  | MPA1_SR .30 | 2.3812094027 | 1.441026e-5 | 1.451766e-5 | 0.740 % |
+  | MPA1_SR_rows .30 | 2.3812095990 | 1.441160e-5 | 1.451766e-5 | 0.731 % (was 46 %) |
+  | SLy_HP .10 | 2.0130527712 | −1.47646e-5 | 7.44232e-7 | 20.8x, WORSE (was −9.17e-7; Re +1.22e-5) |
+  | SLy_HP rows, Γ_s 1.10, sphere | 2621.886 Hz | 0 | – | trial (12,0) accepted (was refused) |
+- [M] Item 4 alone causes the SLy_HP regression (reverting it restores −9.1741e-7; reverting the layer does not) and
+  5 suite failures (69/74): `test_qnm_surface_moments` (error stop `cell_green_mod.f90:749` "EOS knot crossing lost
+  its bracket" on a 25-node grid), `test_static_tide_refined` (k2 −1.06e-9), `test_dirac_qnm_unstable` (3.67e-10),
+  `test_nonradial_block`(+`_rotating`) truncation-estimate columns. Without item 4 the rows table is ~70 % at .10.
+- Reading: item 4 routes 4 more crust cells per ray through `eos_cell_products` (untouched, stage 2). On SLy_HP no
+  reference says which treatment is nearer the truth; TT is the only yardstick and both miss it with the wrong sign.
+  Items 1-3 leave SLy_HP unchanged.
+- Kink rule: change of d ln c_s^2/d ln p at a row > 0.02, local maximum, > 4x the change two rows away; below row 1
+  the slope from header Γ_s (no tail object). Kinks found: MPA1_SR row 1, MPA1_SR_rows row 288, SLy_SR/SLy_HP row 1,
+  SLy_SRq/MPA1_qtail/MPA1_SRq tail join, none on polytropes/MPA1.
+- Unit: moments <= 1.5e-14 for q up to 20, f up to 1 − 1e-9; no exponential map needed.
+- In progress: full suite on items 1-3 (2435651) for landing; d12584a stays on the lane (hash only, detached).
+
 ## 2026-12-01 — LANDED d8dc8e4: EOS table constructor + three-token header + Potekhin builder; local tables converted
 
 - Owner "land it". Squash of the eos_rows chain (81bd275, d0a1fed, 2a97aca, 3d2b7ad, 682b55c) onto dev, 22 files.
