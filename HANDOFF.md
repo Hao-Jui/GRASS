@@ -6,6 +6,18 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Potekhin builder written (lane commit 3d2b7ad, not on dev)
+
+- `eos/Potekhin/potekhin.F90` + makefile, `name=SLy` only: HP04 eq. 14 alone, 4764 rows, 1e5 to 1e16 g/cm^3
+  (433 per decade), n from the first-law integral (8-point Gauss-Legendre per interval; halving moves ln n
+  <= 7.1e-14), c_s^2 from the exact d zeta/d xi, n scaled so the Γ_s = 1.10 surface has h_s = 1
+  (loader: ln h_s = −5.8e-17). Table `~/ptmp/GRASS.wt/eos_rows/eos/SLy_HP.dat` (git-ignored).
+- Checks: first-law residual on the table <= 4.8e-11 relative; cold GR sphere at e_center 2.86e15 g/cm^3,
+  401x41: M 2.0481 M_sun, R_circ 9.980 km (−0.09 %, −0.10 % vs published 2.05, 9.99).
+- `SLy_analytic_4000` is NOT the pure fit: it is fit + 3.5e14 rho (agrees to 4.87e-5, residual cause unknown;
+  pure fit differs by 7.2e-2 at 1e5 g/cm^3). c_s^2 >= 1 from 3.02e15 g/cm^3 (max 1.23 at 1e16).
+- Scope: on the eos_rows lane only; reaches dev with that landing. FPS/BSk coefficients not added.
+
 ## 2026-12-01 — Potekhin builder dispatched (SLy, HP04); owner ruling h_s = 1
 
 - Owner: "Create a Potekhin EOS builder, initially supporting only the SLy representation from Haensel & Potekhin
