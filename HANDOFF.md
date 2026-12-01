@@ -6,6 +6,27 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — SLy_HP Γ_s = 1.58425 (owner "go"): mode solve runs; chi .10 pole Im has the wrong sign
+
+- Owner: use Γ_s = 1.58425 (Read et al. 2009 lowest SLy crust piece; K by continuity to the HP fit at 1e5 g/cm^3,
+  not Read's K). Lane commit 682b55c (eos_rows), table md5 579eaef5cccd8a128f9c55a43d577f21, constructor a = 1,
+  energy mismatch 5.0e-15. Γ_s = 1.10 table kept in scratch `potekhin/SLy_HP.gamma110.dat`.
+- Figures [M] (slyhpplots turn 2): SLy_HP rows replaced; anchor dM/M −1.14e-7, dR/R −8.7e-8; M_max 2.04809948 at
+  e_c 2.85721475e15, R(M_max) 9.981636 km, R(1.4) 11.700943 km; H_s −1.68e-17, H_top 1.59325536; c_s^2 rises 13.8 %
+  across the tail join (was ~60 %). Manuscript appendix: Γ_s sentence + Read:2008iy; repo not committed.
+- Modes [M] (keplerqtail turn 10, 801x41 equilibria, 801x16 modes): sphere Mb 2: e_c 1.349770856e15, M 1.750010918,
+  R_circ 11.346451416 km; F (0,0) trials (12,0), Gram condition 5.64e5, Re 2.01650732883 (2621.897 Hz), Im 0
+  (real spectrum by construction), residual 4.5e-13. chi .1000000056 (237.2307 Hz, M 1.751143388, R_circ
+  11.400156715): seeded F (8,3) Re 2.01302815992, Im −9.17429e-7, TT +7.44009e-7 (opposite sign, |Im−TT|/TT 2.23),
+  residual 2.9e-16, 28.8 s, 6.02 GiB.
+- Reading: the Γ_s = 1.10 refusal is gone; the pole Im is unusable at chi .10, like the other tables whose row 1
+  sits at the surface (tail H span 1.5e-5). Consistent with [[surface_treatment_row1_im]]; not a separate test of it.
+- NOT obtained: OscillationTub Re reference (`ERROR STOP radial_modes: d02pcf failed`, `mod_qnm.f90:293`, grid 3513,
+  flag 6). Its TOV M at the same e_c is −2.56e-4 from GRASS (R −1.3e-7) while the figure lane's conversion agreed to
+  1e-7 at 2.86e15: unexplained, not investigated.
+- Evidence: scratchpad `slyhp_fmode_evidence.tar.zst` (8.5 MB, + .md5; not tracked, over the 1 MB rule); figures `records/core/slyhp_plots_evidence.tar.zst`
+  holds the Γ_s = 1.10 round only.
+
 ## 2026-12-01 — SLy_HP sphere F mode: no solve; Γ_s = 1.10 (q = 10) gives a negative surface quadrature weight
 
 - Owner "check Im of F mode for a tov with Mb=2". Lane keplerqtail turns 8-9 (scratch build of eos_rows 3d2b7ad; MPA1_SR
