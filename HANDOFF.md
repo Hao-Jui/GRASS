@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — OWNER: one SR form in the code; losers removed once the winner is known
+
+- Owner (verbatim): "I only want one form of SR in the code. once we know the final winner, the losers gone."
+- Forms now in `eos/SR_Lindblom` (dev): 2010 Gamma(p) `legacy` (MPA1_SR.dat), 2010 Gamma(p) + `quadratic_gamma_v1`
+  surface (`<name>_SRq.dat`), 2022 causal Upsilon(p) `sly_causal` with raw SLy rows (MPA1_SR22.dat, 4ed47fd); plus the
+  unlanded smooth-crust variant (lane 577fa0f) and the disposable enthalpy-form checker/awk parser. MPA1_qtail is not a
+  generator form (awk builder in `records/core/qtail_kepler_mpa1_evidence.tar.zst`).
+- Losers' generator paths (options, routines, checker branches) are deleted in the winner's landing; rebuild recipes
+  and md5s of their tables stay in HANDOFF. Deciding test proposed to the owner (below the next entry when run).
+
 ## 2026-12-01 — SR22 smooth crust (lane sr22 577fa0f, NOT landed): C^1 achieved, but a degree <= 8 polynomial misfits SLy's crust by 11 % RMS / 40 % max in ln eps
 
 - Implemented: `crust_rows=smooth|raw` (default smooth), `crust_degree=auto|3..8`; crust Upsilon_c = exp(Q_c), Q_c polynomial
