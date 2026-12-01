@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — TOV mass-radius figure, MPA1_qtail vs MPA1_SR (OscillationTub); M_max equal, R(1.4) 12.445 vs 11.772 km
+
+- Owner "make another plot showing the M-R relation of TOV for these two EOS". Lane mrtov (gpt-6.1-terra; 6.2-terra
+  not offered on the account), OscillationTub scratch copy (source 40ae071), GRASS tables converted through GRASS
+  `p_at_e_dual` (PCHIP + first-row polytropic continuation). Check [M]: reconverting MPA1_SR.dat reproduces
+  `OscillationTub/eos/MPA1_SR` (8000 rows) to 4.0e-13; a 100x energy factor fails.
+- [M] anchors vs GRASS Mb = 2 spheres: qtail dM/M -4.4e-7, dR/R -4.6e-8; SR -3.7e-7, -2.0e-4 (OscillationTub surface at
+  p <= 10 p_first). 61 models per EOS, e_c 2e14-3e15 g/cm^3 + refined maximum: M_max 2.450008 (qtail) / 2.450007 (SR)
+  at e_c 2.1217e15, R(M_max) 11.306 / 11.128 km; R(1.4 Msun) 12.445 / 11.772 km. qtail low-mass branch inflates
+  (M 0.086 at R 396 km); SR has no crust (R 8.7 km at M 0.13).
+- Figure: `~/ptmp/Manuscript/GRASS/matlab/TovMassRadiusMPA1.m` + `Dat/tov_mass_radius_mpa1.tsv` -> MATLAB ->
+  `plots/tov_mass_radius_mpa1.pdf` (linear axes R 8-16 km, M 0-2.6; the lane's log-R axis replaced). Manuscript repo
+  not committed. Evidence `records/core/mr_tov_evidence.tar.zst` (+ .md5; 89 files, 98 KB).
+
 ## 2026-12-01 — MPA1 paper figure: MPA1_SR v4 overplotted (owner "overplot the results of MPA1_SR")
 
 - `~/ptmp/Manuscript/GRASS/matlab/Dat/quasiradial_f_spin_mpa1_sr.tsv` = v4 table (`records/qnm/qnm_f_spin_mpa1_v4.tsv`,
