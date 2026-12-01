@@ -6,6 +6,18 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Worktrees pruned (owner "delete prunable worktrees")
+
+- Removed (287 MB): `GRASS.wt/qtail_chain` (uncommitted brent/analysis diffs superseded by 6202a76 and 7fe1011;
+  scratch drivers identical in `GRASS.wt/kepler_qtail`), `GRASS.wt/spin_rays16` (d9ed0e9 landed as 3730a35; v4
+  evidence archived), `/tmp/GRASS-pair-harvest.hH72RB/fit-only-tree` (0e604b8 fit stop, no ruling; its format-patch
+  `pair_rule_landing_evidence/harvest/fit-only.patch` in `records/qnm/pair_rule_landing_evidence.tar.zst` verified to
+  apply on 0e604b8^). Supersedes the "tree kept" lines of the 2026-11-29 pair-rule and v4 entries.
+- Kept: `GRASS.wt/kepler_qtail` (chi .60 rerun and a seeded (8,3) check pending), `GRASS.wt/mode_labels` (a8a47cc,
+  names await approval). Not touched (named in HANDOFF, not worktrees): `/tmp/GRASS-spin-rays16.X11umi` (700 MB
+  MPA1_SR v4 equilibria for the top-row re-seed, moot now that the figure uses MPA1_qtail) and the rest of
+  `/tmp/GRASS-pair-harvest.hH72RB/` (harvest scratch, evidence in records).
+
 ## 2026-11-30 — MPA1 paper figure remade on MPA1_qtail (17 of 18 models); low-spin pole Im from the survey route is unusable
 
 - Owner "remake the MPA1 plot with it [MPA1_qtail] but make the data less dense near the mass-shedding limit". Lane
