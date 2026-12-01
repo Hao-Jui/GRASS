@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Stage 2 funded (owner); Γ_s = 1.10 concern dropped
+
+- Owner: "fund stage 2. also, I don't care about Gamma_s=1.1 issue anymore since we have changed it to 1.58". No
+  further runs, checks or code for large surface index; what landed in 96c24be stays.
+- Stage 2 dispatched to the same Opus lane (eos_rows), brief `~/.celephais/briefs/brief_surfacelayer2_opus_20261201.md`:
+  diagnose first which newly covered cell / which `eos_cell_products` branch moves SLy_HP Im under d12584a, then the
+  smallest cell-rule change; bars: equilibrium |dM/M|, |dR/R| <= 1e-6, MPA1_SR <= 1.2 %, rows <= 3 %, SLy_HP not
+  worse than 2.23x TT. Result not in yet.
+
 ## 2026-12-01 — LANDED ac87811: surface layer items 1-3 (weak quadrature); item 4 and stage 2 not landed
 
 - Squash of d900df8, 2fabcfb, 2435651 (4 files: `perturbation_grid_mod.f90`, `spectral_hub_mod.f90`, two tests).
