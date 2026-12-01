@@ -6,6 +6,22 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — PWP_Boyle checked against O'Boyle et al. 2020 (arXiv:2008.03342); DD2_PT deleted
+
+- Formulas match the paper: p = K rho^G + Lambda (4.4), eps (4.5), h = (eps+p)/rho, c_s^2; core K2,K3 / Lambda1-3 /
+  a1-a3 from (4.6)-(4.8) and the crust-core match (B1) (`gpp.F90:196-218`; Lambda1, a1 are the (4.7)/(4.8) forms of
+  (4.10)/(4.11), checked algebraically). Core dividing densities 10^14.87, 10^14.99 as in the paper.
+- Crust: Table II copied verbatim (K, Lambda, a rounded to 4 digits). Those rounded values violate the paper's own
+  continuity relations: p jumps +0.15 % (6.285e5), -1.13 % (1.826e8), +1.37 % (3.35e11), +0.05 % (5.317e11) g/cm^3
+  (awk on the table values). This is why the constructor refuses every PWP_Boyle EOS. Table II's second boundary
+  "1.826e6" is a paper typo: there p_right < 0 and (4.6) misses K3 by 2.2x; the code's 1.826e8 is consistent.
+- Core parameters (Table III, SLy crust): BHF Gamma3 2.618 vs paper 2.616, FPS Gamma3 2.199 vs 2.120, RS Gamma3
+  2.0647 vs 2.647 (transcription errors); the other 9 match. APR4 is the paper's "APR".
+- Fix proposed (owner decision): derive crust K2-K5, Lambda2-Lambda5, a2-a5 from (4.6)-(4.8) given K1, Gamma_i, rho_i, as
+  the code already does for the core; correct the three Gamma3 values.
+- DD2_PT deleted from main-tree eos/ (owner); backup `<scratchpad>/eos_rows/DD2_PT_deleted_20261201.dat.zst`
+  (md5 round trip verified). 59 .dat remain.
+
 ## 2026-12-01 — EOS rows d0a1fed (lane, not landed): PT flat rows allowed, APR4 gone; DD2_PT and PWP_Boyle still refused
 
 - Constructor accepts drops <= 1e-12 relative in p AND h on a flagged transition row (h, the chemical potential, is
