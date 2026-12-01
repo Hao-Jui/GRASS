@@ -6,6 +6,26 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — EOS loader split designed (record `records/core/eos_loader_split_design.md`, Opus, read-only): 9 owner decisions
+
+- 19 duties beyond read + PCHIP (11 in loadEos, 8 in evaluators), each with consumers. The loader cannot simply drop the
+  surface tail: the cell Green rule, perturbation grid and m = 0 setup need the surface exponent 1/(Gamma_s - 1), and
+  rows cannot reach p = 0 in log form (option C rejected). `p_at_PT`/`phase_transition` have no production reader (only
+  `n_PT > 0` refusals, 7 sites); test_eos refusal cases at :337-360 are not registered in CTest.
+- Census of the 92 local tables (awk copy of the loader rules, ~1e-12 from Fortran; `records/core/eos_loader_split_census.tar.zst`):
+  74 load, 14 refused, 3 unreadable, Gam2_Dani on the Gamma = 2 rounding edge; the tail matters for MPA1_SR, SLy_SR
+  (span ~6e-3 in ln h) and DD2_hot_equal (204 rows skipped, 4.3e-2).
+- Recommended: header line `num_tab gamma_surface n_transitions` (format A); loader reads rows, units, PCHIP, evaluates
+  the polytrope through row 1 with the header Gamma (K, a, h_s from row 1), finiteness refusal only; one public
+  constructor body in eos_mod (skip, PT detection, Gamma_s choice, checks, writer) called by the SR generator (replacing
+  its validate/write copies), make_gamma_tab, and one converter program for PWP/qtail/splice/imported tables. Step 1
+  byte-identical (load-state comparison over 74 tables + suite once); steps G (analytic Gamma_s from builders) and R
+  (energy-consistent row 1) later.
+- Owner decisions (record section 6): format A/B/D; constructor name and home; converter name and place; stiffness
+  diagnostic (S2 move to `smooth_eos_table` recommended); remove dead PT code (needs owner panel edit :95-98);
+  regenerate 74 local tables and recommit eos/MPA1.dat (433 kB, under the 1 MB rule); steps G and R; surviving prints
+  (collision with the owner's uncommitted eos_mod.f90:117,172 formats); loader refusal set.
+
 ## 2026-12-01 — SR form deciding test: candidate A (MPA1_SR22, raw SLy crust) FAILS the pole-Im test (1361x / 267x)
 
 - [M] lane keplerqtail turn 6, main-tree `eos/MPA1_SR22.dat` (md5 32e1b4ad...), Mb = 2, 801 x 41 equilibria (chi 0 R 12.4803,
