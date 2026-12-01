@@ -6,6 +6,24 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — MPA1 paper figure remade on MPA1_qtail (17 of 18 models); low-spin pole Im from the survey route is unusable
+
+- Owner "remake the MPA1 plot with it [MPA1_qtail] but make the data less dense near the mass-shedding limit". Lane
+  keplerqtail: equilibria 801 x 41 at chi 0, .025, .05, .067, .083, .10, .15-.70 step .05; production m = 0 survey
+  801 x 16 (trials (12,2)), one thread, 131-280 s and 5.2-6.9 GiB per model; F/H1 tracked by Re continuity from the
+  sphere (printed rotating labels are frequency order). chi .60 missing: two runs stopped by host swap growth
+  (+1.24, +1.14 GiB) from another session's Celephais BNS jobs (swap 7.6 of 8 GB).
+- Figure: `~/ptmp/Manuscript/GRASS/matlab/Dat/quasiradial_f_spin_mpa1.tsv` replaced (Source header; v4 table stays in
+  `records/qnm/qnm_f_spin_mpa1_v4.tsv`), `QuasiRadialSpinMPA1.m` reads 9 columns, TT NaN on the sphere, shedding line
+  1073.05 Hz (converged Kepler model); `plots/quasiradial_f_spin_mpa1.pdf` rendered (MATLAB). Previous PDF/TSV/script
+  backed up in the session scratchpad `figure_backup/`. Manuscript repo not committed.
+- [M] Re: F 3169.8 Hz (sphere) -> 2977.4 Hz (chi .70); H1 7315.8 -> 7013.9 Hz; within 1 Hz of MPA1_SR v4 at matched chi
+  (.30: 3095.3 vs 3096.0). |Im - TT|/TT, F: 1.4e4, 124, 48, 12.6, 12.1, 1.11, 1.11, 0.64 (chi .025-.25), 0.15 (.30),
+  0.055, 0.11, 0.052, 0.023, 0.018, 0.011, 0.018 (.35-.70); H1 similar (0.02-0.20 above chi .30). Pole Im is usable
+  only from chi ~.35 (~650 Hz); below it the poles sit at |Im| ~1e-6 code (F chi .025: -9.5e-6 code = -0.012 Hz).
+  v4 (seeded, F (8,3), H1 (10,3), MPA1_SR) was within 2 % for F from chi .083. Cause (survey trial set (12,2) vs
+  seeded (8,3)/(10,3), or the qtail envelope) NOT discriminated; one seeded (8,3) solve on qtail chi .30 would decide.
+
 ## 2026-11-30 — m = 0 physical labels implemented (lane modelabels a8a47cc, worktree `GRASS.wt/mode_labels`); NOT landed: four new names await the owner
 
 - Shares: shared `trial_family_norms` (`trial_functions_mod.f90:335-357`, body moved from IL `dominant_trial_degree`,
