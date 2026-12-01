@@ -6,6 +6,22 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — OWNER: EOS split goes with the record's recommendations, but NO surface polytrope in the loader (lane eos_rows dispatched)
+
+- Owner: "go with recommendations. but I don't want the loader to do Surface polytrope extension". Decisions 2-9 of
+  `records/core/eos_loader_split_design.md` section 6 as recommended (constructor `write_eos_table` in `eos_mod`,
+  converter `convert_eos_table`, S2, P, regenerate the 74 local tables + recommit `eos/MPA1.dat`, G and R, finiteness
+  refusals only); format A header `num_tab gamma_surface n_transitions`.
+- Revises the record's rejection of option C: the three consumers (`eos_product_quadrature_mod.f90:124,135`,
+  `perturbation_grid_mod.f90:100`, `displacement_qnm_mod.f90:849`) need only the exponent q = 1/(Gamma_s - 1), which
+  the header carries. The stretch between row 1 and p = 0 becomes constructor-written polytrope rows down to a fixed
+  floor on H_last - H_s; the loader puts the surface at row 1 (vacuum below). Precision limit: the h column is stored as
+  h (`eos_mod.f90:129` takes ln ln h), so H resolves to ~1e-16 absolute; floor 1e-10 gives |dR/R| ~ 3e-10 (estimate,
+  dH/dr ~ 0.02-0.04 /km, unverified). Not byte-identical: all tables shift; bars |dM/M|, |dR/R| <= 1e-6 at Mb = 2 on
+  SLy, MPA1, MPA1_SR, MPA1_qtail. DD2_hot_equal (H_s <= 0) will be refused pending an owner ruling on renormalisation.
+- Lane: Opus, worktree `~/ptmp/GRASS.wt/eos_rows` at 6db0574, brief `~/.celephais/briefs/brief_eosrows_opus_20261201.md`;
+  turn 1 read-only, pending acceptance.
+
 ## 2026-12-01 — EOS loader split designed (record `records/core/eos_loader_split_design.md`, Opus, read-only): 9 owner decisions
 
 - 19 duties beyond read + PCHIP (11 in loadEos, 8 in evaluators), each with consumers. The loader cannot simply drop the
