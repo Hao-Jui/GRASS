@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Surface-treatment redesign: Neon design opinion dispatched (owner "fund a surface-treatment redesign to neon")
+
+- Brief `~/.celephais/briefs/brief_surfacetreat_neon_20261201.md`; read-only, run in `~/ptmp/GRASS.wt/eos_rows`;
+  deliverable `records/qnm/surface_treatment_design_neon.md` there (untracked); log
+  `~/.celephais/logs/surfacetreat_neon_20261201.log`. Asks: mechanism (why row 1 at the surface kills Im, Re only
+  3e-5), a grid-anchored analytic layer using header q only, <= 2 alternatives, falsifiers (bar: MPA1_SR rows table
+  within 2 % of TT at chi .10/.30), whether the raw-crust 1e-3 floor is predicted.
+- Its claims are tested before use (owner 2026-11-26); nothing implemented. Result not in yet.
+
 ## 2026-12-01 — SLy_HP Γ_s = 1.58425 (owner "go"): mode solve runs; chi .10 pole Im has the wrong sign
 
 - Owner: use Γ_s = 1.58425 (Read et al. 2009 lowest SLy crust piece; K by continuity to the HP fit at 1e5 g/cm^3,
