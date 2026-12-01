@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Owner ruling: physical labels for the rotating m = 0 table; inertial-band roots counted only
+
+- Owner "adopt this naming; the inertial-band roots only counted". Scheme: dominant angular degree l (largest share of
+  the eigenvector in the P_2k trial blocks) and equatorial node count n; l = 0: F, Hn; l >= 2: `<l>f`, `<l>p<n>`;
+  share printed; `?` when equator/pole counts differ or the share <= 1/2; roots with f < 2 max(Omega_c, Omega_e)/2pi and
+  a nonzero node pair counted on one line, not listed. Sphere and m = +-2 tables unchanged.
+- Implementation lane (Opus, worktree `GRASS.wt/mode_labels`, brief `brief_modelabels_opus_20261130.md`) dispatched.
+  Landing must merge onto the owner's uncommitted print-format edits in `miscellaneous_mod.f90` without committing them.
+
 ## 2026-11-30 — Kepler shoot guard LANDED (0758a7a, owner choice A): MPA1_qtail Mb = 2 Kepler model converged, chi_Kep 0.7049153
 
 - Fix (FIX2 = kepler only): `evaluate_solution` reads the equatorial first outward root from the existing root pass
