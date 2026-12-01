@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — OWNER "yes": surface-treatment test dispatched; constructor refusals (17 tables) accepted
+
+- Test (keplerqtail Codex lane, turn 7, `~/.celephais/logs/keplerqtail_turn7_msg.md`): MPA1_SR with its loader tail
+  replaced by 287 rows of the same polytrope (from the loader's own evaluators), F pole (8,3) at chi .10 and .30.
+  Reading pre-registered: <= 2 % at both -> treatment not the cause; >= 2x at .10 or >= 10 % at .30 -> it is.
+- Refusal of the 14 tables with h_s < 1 and the 3 non-monotone ones by the EOS constructor accepted (dispatcher
+  reading of the owner's "yes"); files stay on disk untouched.
+
 ## 2026-12-01 — EOS rows lane concerns: surface power law sits at the table join; Im hypothesis; step 1 accepted
 
 - Lane eos_rows turn 1 (read-only): the product rule (`eos_product_quadrature_mod.f90:130-135`) and the perturbation
