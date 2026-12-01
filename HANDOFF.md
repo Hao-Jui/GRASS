@@ -6,6 +6,17 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — PWP_Boyle crust fixed in lane (2a97aca on d0a1fed, NOT landed): all 12 EOS written
+
+- Crust pieces 2-5 derived from (4.6)-(4.8) by one routine `next_piece`, also used for the core and the B1 match;
+  Table II K1, Gammas, dividing densities kept (1.826e8). Gamma3 corrected against the PDF text: BHF 2.616, FPS 2.120,
+  RS 2.647; all 12 names now match Table III.
+- Continuity, 7 boundaries x 12 names: max jump p 3.8e-15, eps 2.2e-16, dp/drho 1.0e-14 (old constants: 1.4e-2,
+  4.0e-5, 2.0e-2). Derived vs printed Table II: K -0.10/+1.02/+1.29/-0.69 %, Lambda and a within 0.84 %.
+- log rho0 within 0.0023 of Table III except H4 (13.5064 vs 13.499; printed constants give 13.5090).
+- MPA1 p at fixed rho vs today's output: 6.8e-3 just above rho0 (Lambda1 shift), 2.3e-4 above log rho 14.6, 8.8e-6
+  above 15.0, 1.0e-2 in the crust. Suite not run (step 3).
+
 ## 2026-12-01 — PWP_Boyle checked against O'Boyle et al. 2020 (arXiv:2008.03342); DD2_PT deleted
 
 - Formulas match the paper: p = K rho^G + Lambda (4.4), eps (4.5), h = (eps+p)/rho, c_s^2; core K2,K3 / Lambda1-3 /
