@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Manuscript appendix on the Potekhin builder
+
+- Owner "describe our Builder as an appendix in ~/ptmp/Manuscript/GRASS/main.tex" (read as the Potekhin builder).
+  Added `\appendix` + "Thermodynamically consistent tables from analytic pressure fits" (`app:potekhin`) before the
+  bibliography: HP04 eq. 14, first-law integral for rho, h = (e+P)/rho, c_s^2 from d zeta/d xi, Γ_s = 1.10 surface
+  with rho_1 = e_1 − P_1/(Γ_s−1), measured first-law residual, M_max, R(1.4). `inspire.bib` gains Haensel:2004nu,
+  Douchin:2001sv. Compiles (scratch copy). Manuscript repo not committed.
+- The appendix describes lane code (eos_rows 3d2b7ad), not yet on dev. Shibata et al. 2005 not cited (paper unread).
+
 ## 2026-12-01 — SLy_HP added to the M-R and c_s^2 figures; Potekhin builder already first-law only
 
 - Owner "overplot it on the MR and sound speed plots". Lane slyhpplots (Codex sol, worktree eos_rows 3d2b7ad, no
