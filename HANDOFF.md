@@ -6,6 +6,19 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Ablation: weak-quadrature tail_start explains ~5/6 of the row-1 Im defect (partial)
+
+- [M] keplerqtail turn 11, patch = power weights on every weak panel within 4 cells of the surface (code read
+  confirmed: `perturbation_grid_mod.f90:94` passes row-1 `s_join` as `tail_start`, `:216` picks plain vs
+  `surface_power_moments`). chi .10, seeded F (8,3), 801x16:
+  - MPA1_SR control: Re 2.431328830256355, Im 1.71365e-7, TT 1.73078e-7, gap 0.989 % (Re shift −2.5e-13 vs v4).
+  - MPA1_SR_rows: Re 2.431341036061186, Im −1.45728e-6, TT 1.73089e-7: 9.42x TT (was 50.63x); ΔRe/Re +5.02e-6
+    (was 3.0e-5). No negative weights, no refusals.
+- [M] ΔIm/ΔRe (absolute) is 0.12 before and 0.13 after the patch: the Im error tracks the Re shift, as the Neon
+  opinion's "Hermitian shift leaks into Im" predicts. Pre-registered reading: PARTIAL (neither <= 5 % nor >= 10x).
+- Open: source of the remaining 5e-6 Re shift. Turn 12 dispatched: (c) missing panel break, (a) `products%first`,
+  (b) `eos_cell_products` tail switch, stacked, one run each.
+
 ## 2026-12-01 — Neon surface-treatment design opinion received; ablation dispatched to test its mechanism
 
 - Opinion `records/qnm/surface_treatment_design_neon.md` (115 lines; first launch died on a DNS error, second ran).
