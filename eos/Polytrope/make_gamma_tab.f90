@@ -10,6 +10,7 @@
 !===============================================================================
 
 program gamma_tab
+  use eos_mod, only: write_eos_table
   implicit none
 
   ! Physical constants (CGS units)
@@ -35,7 +36,8 @@ program gamma_tab
   character(len=256) :: output_file = "Gam2_K100.dat", parameter_file
   real(8) :: prs_geo, rho_geo, ee_geo, hh_geo
   real(8) :: step, log_rho, QB
-  integer :: i, ios, unit
+  real(8), allocatable :: rows(:,:)
+  integer :: i, ios, unit, status
   namelist /polytrope/ Gamma,K_geo,log_rho_min,log_rho_max,n_points,output_file
 
   !---------------------------------------------------------------------------
@@ -59,18 +61,7 @@ program gamma_tab
   ! Initialize logarithmic density grid
   step = (log_rho_max - log_rho_min) / real(n_points - 1, 8)
   log_rho = log_rho_min
-
-  ! Open output file
-  open(newunit=unit, file="../"//trim(adjustl(output_file)), status='replace', &
-     action='write', iostat=ios)
-
-  if (ios /= 0) then
-    write(*,'(A)') 'ERROR: Cannot open output file: ' // trim(output_file)
-    stop 1
-  end if
-
-  ! Write number of points (table header)
-  write(unit, '(I8)') n_points
+  allocate(rows(n_points, 4))
 
   ! Generate EOS table
   do i = 1, n_points
@@ -85,16 +76,16 @@ program gamma_tab
     ! Compute baryon number density
     QB = rho_geo / rho_uni / MB
 
-    ! Write to file: energy density, pressure, specific enthalpy, number density
-    write(unit, '(4ES27.19)') ee_geo / rho_uni, prs_geo / prs_uni, &
-                  hh_geo, QB
+    ! Row: energy density, pressure, specific enthalpy, number density
+    rows(i,:) = [ee_geo / rho_uni, prs_geo / prs_uni, hh_geo, QB]
 
     ! Increment log(density)
     log_rho = log_rho + step
   end do
 
-  ! Close output file
-  close(unit)
+  ! Write the table through the GRASS table constructor, with the analytic surface Gamma
+  call write_eos_table(rows, "../"//trim(adjustl(output_file)), status, Gamma)
+  if (status /= 0) error stop 'gamma_tab: table refused by write_eos_table'
 
   ! Print completion message
   call print_footer()

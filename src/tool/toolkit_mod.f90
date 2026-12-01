@@ -17,7 +17,6 @@ module toolkit_mod
   private :: barycentric_terms
 
   integer, parameter :: n_order = 4
-  integer, parameter :: pt_window = n_order + 1
   real(wp), parameter :: BARY_W(-n_order:n_order) = &
     [1.0_wp, -8.0_wp, 28.0_wp, -56.0_wp, 70.0_wp, -56.0_wp, 28.0_wp, -8.0_wp, 1.0_wp] / 40320.0_wp
 
@@ -126,78 +125,8 @@ contains
   end function clip_besselk
 
   ! ---------------------------------------------------------------------------
-  ! Interpolation — barycentric Lagrange with phase-transition awareness
+  ! Interpolation — barycentric Lagrange
   ! ---------------------------------------------------------------------------
-
-  pure subroutine interp_linear_segment(xp, yp, i_left, i_right, xb, yb)
-    integer, intent(in) :: i_left, i_right
-    real(wp), intent(in) :: xp(:), yp(:), xb
-    real(wp), intent(out) :: yb
-    if (i_left >= i_right .or. same_abscissa(xp(i_left), xp(i_right))) then
-      yb = yp(i_left)
-    elseif (same_abscissa(xb, xp(i_left))) then
-      yb = yp(i_left)
-    elseif (same_abscissa(xb, xp(i_right))) then
-      yb = yp(i_right)
-    else
-      yb = yp(i_left) + (xb - xp(i_left)) * (yp(i_right) - yp(i_left)) / (xp(i_right) - xp(i_left))
-    end if
-  end subroutine interp_linear_segment
-
-  pure subroutine interp_linear_segment_dual(xp, yp, i_left, i_right, xb, yb)
-    use ad_mod, only: dual
-    integer, intent(in) :: i_left, i_right
-    real(wp), intent(in) :: xp(:), yp(:)
-    type(dual), intent(in) :: xb
-    type(dual), intent(out) :: yb
-    call interp_linear_segment(xp, yp, i_left, i_right, xb%val, yb%val)
-    yb%der = 0.0_wp
-    if (i_left < i_right .and. .not. same_abscissa(xp(i_left), xp(i_right))) &
-      yb%der = xb%der * (yp(i_right) - yp(i_left)) / (xp(i_right) - xp(i_left))
-  end subroutine interp_linear_segment_dual
-
-  integer function nearest_transition_point(n_nearest_pt) result(pt)
-    use para_mod, only: p_at_PT, n_PT
-    integer, intent(in) :: n_nearest_pt
-    integer :: j_closest
-    pt = 0
-    if (n_PT <= 0) return
-    j_closest = minloc(abs(p_at_PT - n_nearest_pt), 1)
-    if (abs(p_at_PT(j_closest) - n_nearest_pt) <= pt_window) pt = p_at_PT(j_closest)
-  end function nearest_transition_point
-
-  ! action=0: full barycentric  action=1: linear segment  action=2: constant
-  subroutine pt_interp_action(xp, np, xb_val, n_nearest_pt, action, il, ir)
-    integer, intent(in) :: np, n_nearest_pt
-    real(wp), intent(in) :: xp(np), xb_val
-    integer, intent(out) :: action, il, ir
-    integer :: pt
-
-    pt = nearest_transition_point(n_nearest_pt)
-    if (pt <= 0 .or. pt <= 1 .or. pt > np) then
-      action = 0; return
-    end if
-
-    if (n_nearest_pt == pt .or. n_nearest_pt == pt - 1) then
-      if (xb_val < xp(pt - 1)) then
-        action = 1; il = max(1, pt - 2); ir = pt - 1
-      elseif (xb_val > xp(pt)) then
-        action = 1; il = pt; ir = min(np, pt + 1)
-      else
-        action = 2; il = pt - 1; ir = il
-      end if
-    else
-      if (n_nearest_pt <= 1) then
-        action = 2; il = 1; ir = 1
-      elseif (n_nearest_pt >= np) then
-        action = 2; il = np; ir = np
-      elseif (xb_val < xp(n_nearest_pt)) then
-        action = 1; il = n_nearest_pt - 1; ir = n_nearest_pt
-      else
-        action = 1; il = n_nearest_pt; ir = n_nearest_pt + 1
-      end if
-    end if
-  end subroutine pt_interp_action
 
   pure subroutine barycentric_terms(xp, coefficients, xb, terms, den, node)
     real(wp), intent(in) :: xp(:), coefficients(size(xp)), xb
@@ -429,42 +358,6 @@ contains
     yb%val = yp(ir + k) + dk * q / e
     yb%der = xb%der * (q / e + dk * (dq * e - q * de) / e**2)
   end subroutine interp_dual
-
-  subroutine interp_pt(xp, yp, np, xb, yb)
-    integer, intent(in) :: np
-    real(wp), intent(in) :: xp(np), yp(np), xb
-    real(wp), intent(out) :: yb
-    integer :: n_nearest_pt, action, il, ir
-
-    n_nearest_pt = minloc(abs(xb - xp), 1)
-    if (same_abscissa(xb, xp(n_nearest_pt))) then
-      yb = yp(n_nearest_pt); return
-    end if
-
-    call pt_interp_action(xp, np, xb, n_nearest_pt, action, il, ir)
-    select case (action)
-    case (1); call interp_linear_segment(xp, yp, il, ir, xb, yb)
-    case (2); yb = yp(il)
-    case default; call interp(xp, yp, np, xb, yb)
-    end select
-  end subroutine interp_pt
-
-  subroutine interp_pt_dual(xp, yp, np, xb, yb)
-    use ad_mod, only: dual, dual_const
-    integer, intent(in)    :: np
-    real(wp), intent(in)   :: xp(np), yp(np)
-    type(dual), intent(in) :: xb
-    type(dual), intent(out) :: yb
-    integer :: n_nearest_pt, action, il, ir
-
-    n_nearest_pt = minloc(abs(xb%val - xp), 1)
-    call pt_interp_action(xp, np, xb%val, n_nearest_pt, action, il, ir)
-    select case (action)
-    case (1); call interp_linear_segment_dual(xp, yp, il, ir, xb, yb)
-    case (2); yb = dual_const(yp(il))
-    case default; call interp_dual(xp, yp, np, xb, yb)
-    end select
-  end subroutine interp_pt_dual
 
   ! ---------------------------------------------------------------------------
   ! Integration

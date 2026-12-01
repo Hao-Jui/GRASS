@@ -89,10 +89,8 @@ module para_mod
   real(wp) :: cofq = 0.9_wp
 
   ! -- Equation of state -----------------------------------------------------
-  logical :: phase_transition = .false.
   integer :: num_tab = 0
   integer :: n_PT = 0
-  integer, allocatable :: p_at_PT(:)
   real(wp), allocatable :: log_p(:), log_e(:), log_h(:), log_n0(:)
   real(wp) :: p_center = 0.0_wp
   real(wp) :: h_center = 0.0_wp

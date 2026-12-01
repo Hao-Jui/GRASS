@@ -23,7 +23,9 @@ contains
   ! whose dp/de changes by more than 10 % between adjacent intervals (a piecewise polytrope;
   ! records/neutral/m0_rotating_realistic_diagnosis.md). Callers warn, they do not refuse.
   logical function smooth_eos_table()
+    use para_mod, only: log_e, log_p
     use eos_mod, only: stiffness_jump
-    smooth_eos_table = stiffness_jump <= 0.1_wp
+    smooth_eos_table = .false.
+    if (allocated(log_e)) smooth_eos_table = stiffness_jump(exp(log_e), exp(log_p)) <= 0.1_wp
   end function smooth_eos_table
 end module neutral_result_mod

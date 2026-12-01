@@ -1,11 +1,11 @@
 program test_eos
   use precision_mod, only: wp
   use test_utils
-  use para_mod, only: num_tab, eos_file, log_e, log_h, log_p, log_n0, enthalpy_min, &
+  use para_mod, only: num_tab, n_PT, eos_file, log_e, log_h, log_p, log_n0, enthalpy_min, &
     MB, C, G, KSCALE
   use eos_mod, only: loadEos, p_at_e, e_at_p, p_at_e_dual, trace_at_e, &
                      n0_at_e, n0_at_h, e_at_h, p_at_h, h_at_p, &
-                     pe_at_h, pressure_derivative_n, eos_tail_state, tail_gamma, tail_a, tail_k
+                     pe_at_h, pressure_derivative_n, eos_tail_state, tail_gamma, tail_a, tail_k, write_eos_table
   use eos_product_quadrature_mod, only: eos_product_rule, prepare_eos_product_rule, eos_cell_products, &
     EOS_PRODUCT_NODES, EOS_PRODUCT_PRESSURE
   use ad_mod, only: dual
@@ -20,10 +20,6 @@ program test_eos
   real(wp) :: dp_fd, dp_pdn, delta
   type(dual) :: e_dual, p_dual
   integer :: mid_idx
-  character(len=40) :: test_case
-
-  call get_command_argument(1, test_case)
-  if (len_trim(test_case) > 0) call refusal_case(trim(test_case))
 
   ! Setup: load EOS table
   eos_file = "MPA1"
@@ -156,6 +152,7 @@ program test_eos
   call tail_checks('MPA1')
   call analytic_checks
   call tail_checks('neutral_N1_K100')
+  call constructor_checks
   call test_summary("eos_mod")
 contains
   real(wp) function panel_enthalpy(x)
@@ -334,28 +331,63 @@ contains
     end do
   end subroutine analytic_checks
 
-  subroutine refusal_case(name)
-    character(*), intent(in) :: name
-    real(wp) :: gamma, ns, ps
-    integer :: unit, i
-    select case (name)
-    case ('refuse-gamma','refuse-gamma-high','refuse-a','refuse-pt')
-      eos_file = 'test_tail_refusal'
-      open(newunit=unit,file='eos/test_tail_refusal.dat',status='replace')
-      write(unit,*) 3
-      gamma = 2._wp
-      if (name == 'refuse-gamma') gamma = 0.5_wp
-      if (name == 'refuse-gamma-high') gamma = 3._wp
-      do i = 1, 3
-        ns = 2._wp**(i-1); ps = ns**gamma
-        if (name == 'refuse-pt') ps = 1._wp+1.e-5_wp*(i-1)
-        write(unit,'(4ES26.17)') ns/(C*C*KSCALE), ps/KSCALE, 1.1_wp+0.1_wp*(i-1), ns/(MB*C*C*KSCALE)
-      end do
-      close(unit)
-      call loadEos
-    case default
-      error stop 'test_eos: unknown refusal case'
-    end select
-    error stop 'test_eos: missing refusal'
-  end subroutine refusal_case
+  ! write_eos_table: a Gamma = 2 table reaches the loader bit for bit; each refused table writes nothing.
+  subroutine constructor_checks
+    real(wp) :: rows(6,4), bad(6,4), density(6)
+    integer :: status, i, case_index, refusals
+    logical :: written
+
+    density = [(1.e-6_wp*2._wp**(i-1), i = 1, 6)]
+    rows(:,1) = (density+100._wp*density**2)/(C*C*KSCALE)
+    rows(:,2) = 100._wp*density**2/KSCALE
+    rows(:,3) = 1._wp+200._wp*density
+    rows(:,4) = density/(MB*C*C*KSCALE)
+    call write_eos_table(rows, 'eos/constructor_probe.dat', status, 2._wp)
+    call assert_true('constructor writes a Gamma = 2 table', status == 0)
+    eos_file = 'constructor_probe'
+    call loadEos
+    call assert_true('constructor header read back', num_tab == 6 .and. n_PT == 0 .and. tail_gamma == 2._wp)
+    call assert_true('constructor rows read back bit for bit', all(log_e == log(rows(:,1)*C*C*KSCALE)) .and. &
+      all(log_p == log(rows(:,2)*KSCALE)) .and. all(log_h == log(log(rows(:,3)))) .and. all(log_n0 == log(rows(:,4))))
+
+    refusals = 0
+    do case_index = 1, 7
+      bad = rows
+      select case (case_index)
+      case (1); call write_eos_table(bad, 'eos/refused_probe.dat', status, 0.5_wp)
+      case (2); call write_eos_table(bad, 'eos/refused_probe.dat', status, 3._wp)
+      case (3)
+        bad(3,2) = ieee_value(1._wp, ieee_quiet_nan)
+        call write_eos_table(bad, 'eos/refused_probe.dat', status, 2._wp)
+      case (4)
+        bad(4,3) = bad(3,3)
+        call write_eos_table(bad, 'eos/refused_probe.dat', status, 2._wp)
+      case (5)
+        ! A sizable energy step at nearly constant pressure in row 3 is a phase transition.
+        bad(3,2) = bad(2,2)*(1._wp+1.e-5_wp)
+        call write_eos_table(bad, 'eos/refused_probe.dat', status)
+      case (6)
+        ! Pressure too large for the enthalpy: the surface polytrope has a < 0.
+        bad(:,2) = 1.e5_wp*bad(:,2)
+        call write_eos_table(bad, 'eos/refused_probe.dat', status, 2._wp)
+      case (7)
+        ! Doubled pressure: a = 1-2e-4, so ln h_s lies below the surface enthalpy floor.
+        bad(:,2) = 2._wp*bad(:,2)
+        call write_eos_table(bad, 'eos/refused_probe.dat', status, 2._wp)
+      end select
+      if (status == 1) refusals = refusals+1
+    end do
+    call write_eos_table(rows(:2,:), 'eos/refused_probe.dat', status)
+    if (status == 1) refusals = refusals+1
+    ! A 0.1 % energy step is no transition, so a 1e-10 pressure drop on it is not flat within rounding.
+    bad = rows
+    bad(4,1) = bad(3,1)*(1._wp+1.e-3_wp)
+    bad(4,2) = bad(3,2)*(1._wp-1.e-10_wp)
+    call write_eos_table(bad, 'eos/refused_probe.dat', status, 2._wp)
+    call assert_true('constructor refuses a pressure drop off a transition row', status == 1)
+    inquire(file='eos/refused_probe.dat', exist=written)
+    write(*,'(A,I0,A)') 'CONSTRUCTOR_REFUSALS ', refusals, ' of 8'
+    call assert_true('constructor refuses Gamma, NaN, order, transition, a, h_s and short tables', &
+      refusals == 8 .and. .not. written)
+  end subroutine constructor_checks
 end program test_eos

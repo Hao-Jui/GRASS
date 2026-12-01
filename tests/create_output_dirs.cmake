@@ -21,7 +21,6 @@ if(NOT CMAKE_SCRIPT_MODE_FILE)
 endif()
 
 file(GLOB eos_tables "${source_dir}/eos/*.dat")
-list(REMOVE_ITEM eos_tables "${source_dir}/eos/test_tail_refusal.dat")
 foreach(generator IN LISTS eos_generators)
   list(REMOVE_ITEM eos_tables "${source_dir}/eos/${${generator}_output}")
 endforeach()

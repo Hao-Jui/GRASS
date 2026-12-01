@@ -49,7 +49,7 @@ rotation_solver.f90  (outer loop on r_e)
 
 **Log-space EOS**: All EOS quantities stored and interpolated in log-space internally. Conversions to/from physical units happen at lookup time.
 
-**EOS tables come from their builders** (`eos/PWP_Read`, `eos/PWP_Boyle`, `eos/Polytrope`, `eos/SR_Lindblom`): the builder has access to the complete analytical EOS, whereas the converter can only reconstruct it from tabulated data of limited numerical precision.
+**EOS tables come from their builders** (`eos/PWP_Read`, `eos/PWP_Boyle`, `eos/Polytrope`, `eos/SR_Lindblom`, `eos/Potekhin`): the builder has access to the complete analytical EOS, whereas the converter can only reconstruct it from tabulated data of limited numerical precision.
 
 **No explicit module cleanup**: Fortran automatic deallocation on program exit; no manual cleanup routines.
 

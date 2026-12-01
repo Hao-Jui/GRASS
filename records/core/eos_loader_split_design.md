@@ -198,3 +198,53 @@ loader now. Steps G and R are separate landings with numbers.
 Unverified: the census is an awk replica (about 1e-12 from Fortran; Gam2_Dani undecided); the OscillationTub reader;
 the Fortran read of DD2_PT_v0's blank line 1002 (refused by h = 1 anyway); the MPA1_crust splice builder. Other dead
 code: `E_SURFACE`/`P_SURFACE` (`tests/CI/para_panel.f90:195-196`) have no reader.
+
+## 7. Implementation, step 1 (lane eos_rows, Opus, 2026-12-01, base dev 3a1865a)
+
+Owner rulings 2026-12-01: decisions 2-9 as recommended, format A, no surface polytrope in the loader (option C',
+step 2, waits for the owner's ruling on the consumers of the row-1 join), tables from their analytic builders.
+- Landed: `write_eos_table` (constructor), `read_eos_rows` (row reader shared by loader and converter), the pure
+  `stiffness_jump(e, p)` (build-time print and `smooth_eos_table`) and the private `surface_polytrope` (the L8
+  formulas, shared by loader and constructor until step 2) in `eos_mod`; `eos/convert_eos_table.f90` (CMake target
+  `convert_eos_table`, for tables without a builder); header `num_tab gamma_surface n_transitions`, legacy one-number
+  headers refused by the loader; `make_gamma_tab`, `PWP_Read` and `PWP_Boyle` write through the constructor with the
+  analytic Gamma of their lowest piece (their makefiles compile GRASS `eos_mod` against `tests/CI/para_panel.f90`,
+  as SR's does; PWP_Read imports it as `construct_eos_table`); the dead PT chain is removed (P); `eos/MPA1.dat` is
+  converted. The loader still attaches the tail below row 1, with the header Gamma.
+- Constructor checks: finite values; e, p, h, n strictly increasing; row 1 positive with h > 1; no transition in rows
+  1-3; surface Gamma in (1, 2]; a > 0; ln h_s + 1e-10 > 0 (no renormalisation). Column 5 (c_s^2) is kept when present.
+- [M] Loaded state (num_tab, n_PT, tail Gamma, a, K, ln h_s, log e/p/h/n) byte-identical on all 57 tables that both
+  today's loader and the constructor accept (disposable driver + cmp); the stiffness print is equal on all 57. The
+  discriminator (MPA1_SR converted with gamma_surface=1.8) differs at the Gamma bytes.
+- Refused by the constructor and left untouched, although today's loader accepts them (17):
+  - ln h_s < -1e-10 (13): ABHT, APR, BBB, BFH, BSk21_analytic_4000, DD2_hot_equal, DD2_hot_equal_pinned, DNS, GMSR,
+    GPPVA, KBH, NSXM, SLy_analytic_4000 (the 1 % energy-mismatch tables of section 3, plus DD2_hot_equal).
+  - Not strictly increasing (4): APR4_boyle (p and h fall at row 2431, rho 1.83e8 g/cm^3), DD2_PT (p falls by
+    1.6e-14 relative at row 1001), hybrid_1_T0 and hybrid_3_T0 (last row n = 3e-18 and 1e-21).
+  - Owner 2026-12-01: p and h may fall by at most 1e-12 relative on a row the transition detection flags (h, the
+    chemical potential, is flat there too: DD2_PT's h falls 3.2e-14 at row 1001). [M] DD2_PT then passes the order
+    check and is refused by the floor instead (ln h_s = -6.18e-8).
+- Refused as by today's loader (18): BFS, eosG (no row count); gam43, DD2_PT_v0 (malformed rows); Delta_7_S1,
+  Delta_8_S1, Gam2_K1, Hadronic_1/3/5_S1, hybrid_1/3_S1 (not increasing); Gam2_Dani, isaac, muses,
+  neutral_N075_K100, test_poly (Gamma outside (1, 2]); togashi (row 1 h <= 1 after the skip).
+- Builder defect, not fixed: `PWP_Boyle name=APR4` reproduces the rows of APR4_boyle.dat byte for byte and is refused
+  (p and h fall at row 2431, just above the crust boundary 1.826e8 g/cm^3). APR4 was then removed from PWP_Boyle
+  (owner), default name MPA1. [M] The fall is in the shared crust: today's builder gives the same row 2431 (p
+  4.0437e25 -> 4.0267e25, -0.42 %) for MPA1, H4, BHF and FPS, so the constructor refuses every PWP_Boyle table.
+  The main-tree H4_7pc.dat loads because an older builder wrote it (its rows differ from today's output).
+- PWP_Boyle crust fixed (owner 2026-12-01, O'Boyle et al. 2020, arXiv:2008.03342): Table II keeps K1, Lambda1 = a1 =
+  0, the Gammas and the dividing densities (1.826e8, not the printed 1.826e6); K, Lambda, a of pieces 2-5 follow from
+  (4.6)-(4.8) through one routine `next_piece`, which also gives the core pieces and the match at rho0 (B1). Gamma3
+  corrected to Table III: BHF 2.616, FPS 2.120, RS 2.647; all 12 names now equal Table III in K1 and the Gammas.
+  - [M] Worst relative jump over the 7 dividing densities and 12 names: p 3.8e-15, eps 2.2e-16, dp/drho 1.0e-14 (old
+    constants: 1.4e-2, 4.0e-5, 2.0e-2). Derived vs printed Table II: K2-K5 -0.10, +1.02, +1.29, -0.69 %; Lambda2-5
+    +0.29, +0.84, +0.32, +0.36 %; a2-a5 +0.18, +0.84, +0.38, +0.43 %.
+  - [M] log rho0 vs Table III: |difference| <= 0.0023 except H4 (13.5064 vs 13.499); Table II's printed constants
+    gave 13.5090 for H4.
+  - [M] All 12 names are written by the constructor and load. MPA1 against today's output, at fixed rho: max |dp/p|
+    6.8e-3 just above rho0 (Lambda1 shift), 2.3e-4 above log rho 14.6, 8.8e-6 above 15.0; 1.0e-2 in the crust.
+- SR tables (MPA1_SR, SLy_SR, *_SRq, MPA1_SR22) go through `convert_eos_table ... gamma_surface=<analytic>` until the
+  winning SR form calls `write_eos_table`; `eos/SR_Lindblom` is unedited and still builds.
+- Rounding-level h_s: `PWP_Read name=MPA1` through the constructor gives ln h_s = -8.5e-17 (exact h_s = 1), admitted by
+  the floor rule. Its row 1 p is 3.45915933143e17 against 3.45915869337e17 in the main-tree MPA1.dat (provenance).
+- Evidence: `records/core/eos_rows_step1_evidence.tar.zst` (+ md5): driver, scripts, status tables, logs.

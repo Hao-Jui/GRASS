@@ -1,7 +1,7 @@
 program test_interp
   use precision_mod, only: wp
   use test_utils
-  use toolkit_mod, only: interp, interp_dual, interp_pt_dual, radial_interp_stencil, prepare_radial_stencil, complex_radial_value, &
+  use toolkit_mod, only: interp, interp_dual, radial_interp_stencil, prepare_radial_stencil, complex_radial_value, &
     cell_cubic_maximum
   use ad_mod, only: dual, dual_var
   implicit none
@@ -73,8 +73,6 @@ program test_interp
   call interp_dual(xp, yp, N, dual_var(0.373_wp), nearby)
   call assert_near("dual value equals interp off the nodes", yb, nearby%val, tol_polynomial)
   call assert_near("dual slope off the nodes", 5.0_wp*cos(5.0_wp*0.373_wp), nearby%der, tol_uniform)
-  call interp_pt_dual(xp, yp, N, dual_var(xp(200)), slope)
-  call assert_near("point dual slope on a node", 5.0_wp*cos(5.0_wp*xp(200)), slope%der, tol_uniform)
 
   nodes = [(real(i-1,wp)/32._wp, i = 1, n_polynomial)]
   samples(1,:) = 0._wp

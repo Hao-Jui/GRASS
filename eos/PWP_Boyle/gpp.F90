@@ -22,28 +22,19 @@ module crust_parameters
   real(8), parameter :: crust_Gamma5 = 1.382d0
   
   real(8), parameter :: crust_K1 = 5.214d-9
-  real(8), parameter :: crust_K2 = 5.726d-8
-  real(8), parameter :: crust_K3 = 1.662d-6
-  real(8), parameter :: crust_K4 = -7.957d29
-  real(8), parameter :: crust_K5 = 1.746d-8
-  
   real(8), parameter :: crust_Lambda1 = 0.0d0
-  real(8), parameter :: crust_Lambda2 = -1.354d0
-  real(8), parameter :: crust_Lambda3 = -6.025d3
-  real(8), parameter :: crust_Lambda4 = 1.193d9
-  real(8), parameter :: crust_Lambda5 = 7.077d8
-  
   real(8), parameter :: crust_a1 = 0.0d0
-  real(8), parameter :: crust_a2 = -1.861d-5
-  real(8), parameter :: crust_a3 = -5.278d-4
-  real(8), parameter :: crust_a4 = 1.035d-2
-  real(8), parameter :: crust_a5 = 8.208d-3
+  
+  ! The other pieces follow from continuity of p, eps and dp/drho (calculate_matching_parameters)
+  real(8) :: crust_K2, crust_K3, crust_K4, crust_K5
+  real(8) :: crust_Lambda2, crust_Lambda3, crust_Lambda4, crust_Lambda5
+  real(8) :: crust_a2, crust_a3, crust_a4, crust_a5
 end module crust_parameters
 
 module core_parameters
   implicit none
   
-  character(len=128) :: eos_name = "APR4"
+  character(len=128) :: eos_name = "MPA1"
   integer, parameter :: num_points = 5931
   
   ! Core density divisions (log10 scale)
@@ -77,13 +68,13 @@ contains
 
   subroutine setup_table()
     implicit none
-    character(len=20) :: valid_eos(13)
+    character(len=20) :: valid_eos(12)
     integer :: i
     logical :: eos_found
 
     ! Define valid EOS names
     data valid_eos / 'BHF', 'FPS', 'H4', 'QHC19', 'RS', 'KDE0V', &
-                     'MS1', 'MS1b', 'APR4', 'MPA1', 'SKOP', 'SKI4', 'SKI2' /
+                     'MS1', 'MS1b', 'MPA1', 'SKOP', 'SKI4', 'SKI2' /
     
     eos_found = .false.
     
@@ -93,14 +84,14 @@ contains
         K1 = 10.d0**(-35.016d0)
         Gamma1 = 3.284d0
         Gamma2 = 2.774d0
-        Gamma3 = 2.618d0
+        Gamma3 = 2.616d0
         eos_found = .true.
         
       case ('FPS')
         K1 = 10.d0**(-32.985d0)
         Gamma1 = 3.147d0
         Gamma2 = 2.652d0
-        Gamma3 = 2.199d0
+        Gamma3 = 2.120d0
         eos_found = .true.
         
       case ('H4')
@@ -121,7 +112,7 @@ contains
         K1 = 10.d0**(-25.150d0)
         Gamma1 = 2.636d0
         Gamma2 = 2.677d0
-        Gamma3 = 2.0647d0
+        Gamma3 = 2.647d0
         eos_found = .true.
         
       case ('KDE0V')
@@ -143,13 +134,6 @@ contains
         Gamma1 = 3.241d0
         Gamma2 = 2.136d0
         Gamma3 = 1.963d0
-        eos_found = .true.
-        
-      case ('APR4')
-        K1 = 10.d0**(-33.210d0)
-        Gamma1 = 3.169d0
-        Gamma2 = 3.452d0
-        Gamma3 = 3.310d0
         eos_found = .true.
         
       case ('MPA1')
@@ -194,27 +178,39 @@ contains
   
   subroutine calculate_matching_parameters()
     implicit none
+    real(8) :: K_match
     
-    ! Calculate matching density between crust and core
+    ! Crust pieces 2-5 from piece 1 (Table II of O'Boyle et al. 2020 keeps K1, Lambda1 = a1 = 0, the Gammas and the
+    ! dividing densities; its printed 4-digit K, Lambda and a break the continuity relations)
+    call next_piece(1.d1**crust_devision1, crust_K1, crust_Gamma1, crust_Lambda1, crust_a1, crust_Gamma2, &
+                    crust_K2, crust_Lambda2, crust_a2)
+    call next_piece(1.d1**crust_devision2, crust_K2, crust_Gamma2, crust_Lambda2, crust_a2, crust_Gamma3, &
+                    crust_K3, crust_Lambda3, crust_a3)
+    call next_piece(1.d1**crust_devision3, crust_K3, crust_Gamma3, crust_Lambda3, crust_a3, crust_Gamma4, &
+                    crust_K4, crust_Lambda4, crust_a4)
+    call next_piece(1.d1**crust_devision4, crust_K4, crust_Gamma4, crust_Lambda4, crust_a4, crust_Gamma5, &
+                    crust_K5, crust_Lambda5, crust_a5)
+    
+    ! Matching density between crust and core (B1): dp/drho continuous for the given core K1
     rho_match = log10(K1 * Gamma1 / crust_K5 / crust_Gamma5) / (crust_Gamma5 - Gamma1)
     
-    ! Calculate K parameters for continuity
-    K2 = K1 * (1.d1**dens_division1)**(Gamma1 - Gamma2) * Gamma1 / Gamma2
-    K3 = K2 * (1.d1**dens_division2)**(Gamma2 - Gamma3) * Gamma2 / Gamma3
-    
-    ! Calculate Lambda parameters for continuity
-    Lambda1 = crust_Lambda5 + (1.0d0 - crust_Gamma5/Gamma1) * crust_K5 * (1.d1**rho_match)**crust_Gamma5
-    Lambda2 = Lambda1 + (1.0d0 - Gamma1/Gamma2) * K1 * (1.d1**dens_division1)**Gamma1
-    Lambda3 = Lambda2 + (1.0d0 - Gamma2/Gamma3) * K2 * (1.d1**dens_division2)**Gamma2
-    
-    ! Calculate energy shift parameters
-    aaa(1) = crust_a5 + crust_Gamma5 * (Gamma1 - crust_Gamma5) / (crust_Gamma5 - 1.0d0) / &
-             (Gamma1 - 1.0d0) * crust_K5 * (1.d1**rho_match)**(crust_Gamma5 - 1.0d0)
-    aaa(2) = aaa(1) + Gamma1 * (Gamma2 - Gamma1) / (Gamma1 - 1.0d0) / (Gamma2 - 1.0d0) * &
-             K1 * (1.d1**dens_division1)**(Gamma1 - 1.0d0)
-    aaa(3) = aaa(2) + Gamma2 * (Gamma3 - Gamma2) / (Gamma2 - 1.0d0) / (Gamma3 - 1.0d0) * &
-             K2 * (1.d1**dens_division2)**(Gamma2 - 1.0d0)
+    ! Core pieces; at the matching density (4.6) returns K1 again, so K_match is not used
+    call next_piece(1.d1**rho_match, crust_K5, crust_Gamma5, crust_Lambda5, crust_a5, Gamma1, &
+                    K_match, Lambda1, aaa(1))
+    call next_piece(1.d1**dens_division1, K1, Gamma1, Lambda1, aaa(1), Gamma2, K2, Lambda2, aaa(2))
+    call next_piece(1.d1**dens_division2, K2, Gamma2, Lambda2, aaa(2), Gamma3, K3, Lambda3, aaa(3))
   end subroutine calculate_matching_parameters
+  
+  ! The next piece's K, Lambda and a from continuity of dp/drho, p and eps at the dividing density rho (4.6-4.8)
+  subroutine next_piece(rho, K, G, Lambda, a, G_next, K_next, Lambda_next, a_next)
+    implicit none
+    real(8), intent(in) :: rho, K, G, Lambda, a, G_next
+    real(8), intent(out) :: K_next, Lambda_next, a_next
+    
+    K_next = K * rho**(G - G_next) * G / G_next
+    Lambda_next = Lambda + (1.0d0 - G/G_next) * K * rho**G
+    a_next = a + G * (G_next - G) / (G - 1.0d0) / (G_next - 1.0d0) * K * rho**(G - 1.0d0)
+  end subroutine next_piece
   
   subroutine print_eos_summary()
     implicit none
@@ -332,12 +328,14 @@ program piecewise_polytropic_eos
   use core_parameters
   use eos_setup
   use eos_calculations
+  use eos_mod, only: write_eos_table
   implicit none
   
   real(8) :: log_rho, rho, step
   real(8) :: aa, lmd, G_practical, K_practical
   real(8) :: eps, prs, cspead, hh
-  integer :: i, unit, ios, k, eq
+  real(8) :: rows(num_points, 5)
+  integer :: i, status, k, eq
   character(len=256) :: output_filename, arg
   
   ! Command line: name=<EOS>
@@ -356,17 +354,7 @@ program piecewise_polytropic_eos
   call calculate_matching_parameters()
   call print_eos_summary()
   
-  ! Open output file
   output_filename = '../' // trim(adjustl(eos_name)) // '_7pc.dat'
-  open(newunit=unit, file=output_filename, status='replace', action='write', iostat=ios)
-  if (ios /= 0) then
-    write(*,*) 'Error: Cannot open output file ', trim(output_filename)
-    write(*,*) 'IOSTAT = ', ios
-    stop
-  endif
-  
-  write(*,*) 'Writing EOS table to: ', trim(output_filename)
-  write(unit,*) num_points
   
   ! Generate EOS table
   step = (log10(7.d15) - 3.0d0) / dble(num_points)
@@ -382,11 +370,13 @@ program piecewise_polytropic_eos
     call calculate_thermodynamic_quantities(rho, aa, lmd, G_practical, K_practical, &
                                            eps, prs, cspead, hh)
     
-    ! Write to file: energy density, pressure, enthalpy, baryon density, sound speed squared
-    write(unit,"(5es18.11)") eps, prs * clite**2, hh, rho / MB, cspead
+    ! Row: energy density, pressure, enthalpy, baryon density, sound speed squared
+    rows(i+1,:) = [eps, prs * clite**2, hh, rho / MB, cspead]
   enddo
   
-  close(unit)
+  ! The GRASS table constructor writes the table; the lowest crust piece is the analytic surface polytrope
+  call write_eos_table(rows, trim(output_filename), status, crust_Gamma1)
+  if (status /= 0) error stop 'gpp: table refused by write_eos_table'
   write(*,*) 'EOS table generation complete!'
   
 end program piecewise_polytropic_eos

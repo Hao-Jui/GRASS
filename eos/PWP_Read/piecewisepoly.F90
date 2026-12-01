@@ -282,22 +282,15 @@ contains
 
   subroutine write_eos_table()
     use eos_calculator
-    integer :: unit, ios, ll
+    use eos_mod, only: construct_eos_table => write_eos_table
+    integer :: status, ll
     real(8) :: log_rho, rho, step
     real(8) :: G_practical, K_practical, prs, hh, eps, cspeed
+    real(8) :: rows(num_points, 5)
     character(len=256) :: filename
     
     ! Create output filename
     filename = '../' // trim(adjustl(eos_name)) // '.dat'
-    
-    ! Open file
-    open(newunit=unit, file=filename, status='replace', action='write', iostat=ios)
-    if (ios /= 0) then
-      write(*,'(A,I0)') 'ERROR: Cannot open output file. IOSTAT = ', ios
-      stop
-    endif
-    
-    write(unit,*) num_points
     
     ! Set up density grid
     log_rho = 3.d0
@@ -315,12 +308,13 @@ contains
       cspeed = sqrt(G_practical * prs / (eps + prs))
       hh = (1.d0 + aa) + K_practical * rho**(G_practical - 1.d0) * G_practical / (G_practical - 1.d0)
       
-      write(unit,'(5ES18.11)') eps, prs * clite**2, hh, rho / MB, cspeed**2
+      rows(ll,:) = [eps, prs * clite**2, hh, rho / MB, cspeed**2]
       log_rho = log_rho + step
     enddo
     
-    close(unit)
-    write(*,'(A,A)') 'EOS table written to: ', trim(filename)
+    ! The GRASS table constructor writes the table; the lowest crust piece is the analytic surface polytrope
+    call construct_eos_table(rows, trim(filename), status, crust_Gamma1)
+    if (status /= 0) error stop 'piecewisepoly: table refused by write_eos_table'
   end subroutine write_eos_table
 
 end module output_module

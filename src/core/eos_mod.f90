@@ -1,7 +1,7 @@
 module eos_mod
-  use, intrinsic :: ieee_arithmetic, only: ieee_is_nan, ieee_is_finite, ieee_value, ieee_quiet_nan
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
-  use para_mod, only: log_e, log_p, log_h, log_n0, num_tab, n_PT, phase_transition, MB, C, KSCALE, RHO_UNI
+  use para_mod, only: log_e, log_p, log_h, log_n0, num_tab, n_PT, MB, C, KSCALE, RHO_UNI
   use brent_mod, only: brent_core
   use ad_mod, only: dual
   implicit none
@@ -26,38 +26,34 @@ module eos_mod
   real(wp), save :: ctx_log_in
   real(wp), public, parameter :: eos_pressure_surface = 0._wp, eos_energy_surface = 0._wp
   real(wp), public, protected :: tail_gamma = 0._wp, tail_a = 1._wp, tail_k = 0._wp
-  ! Largest change of ln(dp/de) between adjacent table intervals; huge until a table is loaded.
-  real(wp), public, protected :: stiffness_jump = huge(1._wp)
   real(wp), save :: tail_surface_h = 0._wp, tail_join_e = 0._wp
   real(wp), parameter :: number_density_scale = MB*C*C*KSCALE
+  ! The constructor refuses a table whose surface enthalpy ln h_s lies this far below zero or more.
+  real(wp), parameter :: SURFACE_ENTHALPY_FLOOR = 1.e-10_wp
 
   public :: e_at_p, p_at_e, p_at_e_dual, n0_at_e, n0_at_h, e_at_h, p_at_h, h_at_p
   public :: loadEos, pressure_derivative_n, pe_at_h, trace_at_e
+  public :: write_eos_table, read_eos_rows, stiffness_jump
   public :: eos_tail_state
   public :: pchip_slopes, hermite_eval, hermite_eval_dual, find_cell
 
 contains
 
   ! ==================================================================
-  ! Section 1: EOS table loader (also precomputes PCHIP slopes)
+  ! Section 1: EOS table loader (also precomputes PCHIP slopes) and the table constructor
+  ! ------------------------------------------------------------------
+  ! A table is the header line 'num_tab gamma_surface n_transitions' and num_tab rows of cgs e, p, h, n and, when
+  ! present, c_s^2. Only write_eos_table writes it; it owns the checks, so the loader refuses non-finite values only.
   ! ==================================================================
   subroutine loadEos
     use iso_fortran_env, only: output_unit
-    use para_mod, only: p_at_PT, n_PT, eos_file, num_tab, log_e, log_p, log_h, log_n0, &
-                        enthalpy_min, C, KSCALE
+    use para_mod, only: n_PT, eos_file, num_tab, log_e, log_p, log_h, log_n0, enthalpy_min
     implicit none
-    integer :: i, unit, ios
-    real(wp) :: dle, dlp, n1, h1, dh1
-    real(wp), allocatable :: m_p_of_n(:)
-    real(wp), parameter :: GAMMA_PT = 6.e-2_wp  ! polytropic-index ceiling for a phase transition
-    real(wp), parameter :: DLE_MIN  = 1.e-2_wp  ! minimum d(ln e) to count as sizable
-    ! The tail joins at the first row whose Gamma = d ln p/d ln n exceeds this: softer leading rows
-    ! give a surface polytropic index 1/(Gamma-1) too large to resolve.
-    real(wp), parameter :: TAIL_GAMMA_MIN = 1.1_wp
-    integer :: pt_buf(1024), pt_count, skip
+    integer :: unit, ios
+    real(wp) :: n1, h1
+    real(wp), allocatable :: rows(:,:)
+    character(len=256) :: header
 
-    pt_count = 0
-    if (allocated(p_at_PT)) deallocate(p_at_PT)
     if (allocated(log_e))   deallocate(log_e, log_p, log_h, log_n0)
     if (allocated(e_tab))   deallocate(e_tab, p_tab)
     if (allocated(m_p_of_e))  deallocate(m_p_of_e, m_e_of_p, m_n0_of_e, &
@@ -66,68 +62,19 @@ contains
     open(newunit=unit, file="./eos/" // trim(adjustl(eos_file)) // ".dat", &
          status="old", action="read", iostat=ios)
     if (ios /= 0) error stop "loadEos: failed to open EOS table"
-
-    read(unit, *, iostat=ios) num_tab
-    if (ios /= 0) error stop "loadEos: failed to read table size"
-    if (num_tab < 3) error stop 'loadEos: tail requires at least three rows'
+    read(unit, '(A)', iostat=ios) header
+    if (ios == 0) read(header, *, iostat=ios) num_tab, tail_gamma, n_PT
+    if (ios /= 0) error stop "loadEos: header is not 'num_tab gamma_surface n_transitions'; " // &
+      "rebuild the table with write_eos_table"
+    call read_eos_rows(unit, num_tab, rows, ios)
+    close(unit)
+    if (ios /= 0) error stop "loadEos: malformed EOS row"
 
     allocate(log_e(num_tab), log_p(num_tab), log_h(num_tab), log_n0(num_tab))
-    read(unit, *, iostat=ios) log_e(1), log_p(1), log_h(1), log_n0(1)
-    if (ios /= 0) error stop "loadEos: malformed EOS row"
-    if (log_h(1) <= 1._wp) error stop "loadEos: first enthalpy h(1) <= 1, log(log(h)) undefined"
-
-    do i = 2, num_tab
-      read(unit, *, iostat=ios) log_e(i), log_p(i), log_h(i), log_n0(i)
-      if (ios /= 0) error stop "loadEos: malformed EOS row"
-      dle = log(log_e(i) / log_e(i-1))
-      dlp = log(log_p(i) / log_p(i-1))
-      if (dle > DLE_MIN .and. abs(dlp / dle) < GAMMA_PT) then
-        pt_count = pt_count + 1
-        pt_buf(pt_count) = i
-      end if
-    end do
-    close(unit)
-
-    skip = 0
-    do i = 1, num_tab-1
-      if (log(log_p(i+1)/log_p(i)) > TAIL_GAMMA_MIN*log(log_n0(i+1)/log_n0(i))) exit
-      skip = i
-    end do
-    if (skip > 0) then
-      if (num_tab-skip < 3) error stop 'loadEos: fewer than three rows with Gamma above the tail minimum'
-      write(output_unit,'(A,I0,A,ES12.4,A)') 'loadEos: tail joins after skipping ', skip, &
-        ' leading rows (below ', log_e(skip+1), ' g/cm^3) with Gamma <= 1.1'
-      log_e = log_e(skip+1:num_tab); log_p = log_p(skip+1:num_tab)
-      log_h = log_h(skip+1:num_tab); log_n0 = log_n0(skip+1:num_tab)
-      num_tab = num_tab-skip
-      i = count(pt_buf(1:pt_count) > skip+1)
-      pt_buf(1:i) = pack(pt_buf(1:pt_count), pt_buf(1:pt_count) > skip+1)-skip
-      pt_count = i
-    end if
-
-    stiffness_jump = 0._wp
-    do i = 2, num_tab-1
-      dle = (log_p(i+1)-log_p(i))/(log_e(i+1)-log_e(i))*(log_e(i)-log_e(i-1))/(log_p(i)-log_p(i-1))
-      if (.not. dle > 0._wp) then
-        stiffness_jump = huge(1._wp)
-        exit
-      end if
-      stiffness_jump = max(stiffness_jump, abs(log(dle)))
-    end do
-    write(output_unit,'(A,ES12.4)') 'loadEos: largest adjacent change of ln(dp/de): ', stiffness_jump
-
-    n_PT = pt_count
-    if (n_PT > 0) then
-      allocate(p_at_PT(n_PT))
-      p_at_PT(:) = pt_buf(1:n_PT)
-    else
-      allocate(p_at_PT(0))
-    end if
-
-    log_e  = log(log_e * C * C * KSCALE)
-    log_p  = log(log_p * KSCALE)
-    log_h  = log(log(log_h))
-    log_n0 = log(log_n0)
+    log_e  = log(rows(:,1) * C * C * KSCALE)
+    log_p  = log(rows(:,2) * KSCALE)
+    log_h  = log(log(rows(:,3)))
+    log_n0 = log(rows(:,4))
     allocate(e_tab(num_tab), p_tab(num_tab))
     e_tab = exp(log_e)
     p_tab = exp(log_p)
@@ -144,23 +91,10 @@ contains
     call pchip_slopes(log_h, log_p,  num_tab, m_p_of_h)
     call pchip_slopes(log_p, log_h,  num_tab, m_h_of_p)
 
-    if (any(p_at_PT <= 3)) error stop 'loadEos: tail first rows lie in a detected phase transition'
-    allocate(m_p_of_n(num_tab))
-    call pchip_slopes(log_n0, log_p, num_tab, m_p_of_n)
-    tail_gamma = m_p_of_n(1)
-    if (.not. ieee_is_finite(tail_gamma) .or. tail_gamma <= 1._wp) &
-      error stop 'loadEos: tail Gamma must be > 1'
-    if (tail_gamma > 2._wp) error stop 'loadEos: tail Gamma > 2 has divergent surface density responses'
     n1 = exp(log_n0(1))*number_density_scale
     h1 = exp(exp(log_h(1)))
-    dh1 = tail_gamma/(tail_gamma-1._wp)*p_tab(1)/n1
-    tail_a = h1-dh1
-    if (.not. ieee_is_finite(tail_a) .or. tail_a <= 0._wp) error stop 'loadEos: tail a must be > 0'
-    tail_k = p_tab(1)/n1**tail_gamma
-    ! Anchor the small enthalpy interval at the join, avoiding h-a cancellation.
-    tail_surface_h = exp(log_h(1))-2._wp*atanh(dh1/(2._wp*h1-dh1))
+    call surface_polytrope(tail_gamma, p_tab(1), n1, h1, log_h(1), tail_a, tail_k, tail_surface_h, tail_join_e)
     enthalpy_min = tail_surface_h
-    tail_join_e = n1*h1-p_tab(1)
     ! The continued endpoint has a single thermodynamic tangent in every direction.
     m_p_of_e(1) = tail_gamma*p_tab(1)/ (n1*h1)*e_tab(1)/p_tab(1)
     m_e_of_p(1) = 1._wp/m_p_of_e(1)
@@ -169,23 +103,197 @@ contains
     m_n0_of_e(1) = m_p_of_e(1)/tail_gamma
     m_n0_of_h(1) = m_p_of_h(1)/tail_gamma
     m_e_of_h(1) = m_p_of_h(1)/m_p_of_e(1)
-    write(output_unit,'(A,4ES26.17)') 'Tail Gamma, a, K, printed energy mismatch: ', &
-      tail_gamma, tail_a, tail_k, (tail_join_e-e_tab(1))/e_tab(1)
 
     write(output_unit, *) " "
     write(output_unit, *) "# EOS: ", eos_file
-    write(output_unit, *) '# Low-density EOS: tail'
-    if (n_PT > 0) then
-      do i = 1, n_PT
-        write(output_unit, "(A,i0,A,1X,i0)") " p_at_PT(", i, "):", p_at_PT(i)
-      end do
-      phase_transition = .true.
-    end if
     write(output_unit, *) "EOS data is in with log(h_min) =", enthalpy_min
 
-    if (any(ieee_is_nan(log_e)) .or. any(ieee_is_nan(log_p)) .or. any(ieee_is_nan(log_h))) &
-      error stop "loadEos: wrong table"
+    if (.not. (all(ieee_is_finite(log_e)) .and. all(ieee_is_finite(log_p)) .and. all(ieee_is_finite(log_h)) .and. &
+        all(ieee_is_finite(log_n0)) .and. all(ieee_is_finite([tail_gamma, tail_a, tail_k, enthalpy_min])))) &
+      error stop "loadEos: non-finite table value or surface constant"
   end subroutine loadEos
+
+  ! The rows of an EOS table after its header line: cgs e, p, h, n, and a fifth column (c_s^2) when row 1 has one.
+  ! status: 0, or nonzero for a missing or short row.
+  subroutine read_eos_rows(unit, n, rows, status)
+    integer, intent(in) :: unit, n
+    real(wp), allocatable, intent(out) :: rows(:,:)
+    integer, intent(out) :: status
+    character(len=1024) :: line
+    real(wp) :: row(5)
+    integer :: i, columns
+
+    status = 1
+    if (n < 1) return
+    columns = 4
+    do i = 1, n
+      read(unit, '(A)', iostat=status) line
+      if (status /= 0) return
+      if (i == 1) then
+        read(line, *, iostat=status) row
+        if (status == 0) columns = 5
+        allocate(rows(n,columns))
+      end if
+      read(line, *, iostat=status) row(:columns)
+      if (status /= 0) return
+      rows(i,:) = row(:columns)
+    end do
+  end subroutine read_eos_rows
+
+  ! The table constructor. From cgs rows (e, p, h, n and an optional fifth column, c_s^2) it drops the soft leading
+  ! rows, counts phase transitions, takes the surface Gamma (the builder's gamma_surface, else the PCHIP endpoint
+  ! slope of ln p(ln n)), checks the table and writes it to target. status: 0 written, 1 refused (reason printed,
+  ! nothing written).
+  subroutine write_eos_table(source, target, status, gamma_surface)
+    use iso_fortran_env, only: output_unit
+    real(wp), intent(in) :: source(:,:)
+    character(*), intent(in) :: target
+    integer, intent(out) :: status
+    real(wp), intent(in), optional :: gamma_surface
+    real(wp), parameter :: GAMMA_PT = 6.e-2_wp  ! polytropic-index ceiling for a phase transition
+    real(wp), parameter :: DLE_MIN  = 1.e-2_wp  ! minimum d(ln e) to count as sizable
+    ! The surface joins at the first row whose Gamma = d ln p/d ln n exceeds this: softer leading rows
+    ! give a surface polytropic index 1/(Gamma-1) too large to resolve.
+    real(wp), parameter :: TAIL_GAMMA_MIN = 1.1_wp
+    real(wp), parameter :: FLAT_DROP = 1.e-12_wp  ! relative drop of p and h kept on a transition row
+    real(wp), allocatable :: rows(:,:), le(:), lp(:), lh(:), ln(:), m_p_of_n(:)
+    real(wp) :: dle, dlp, gamma, n1, h1, a, k, h_s, join_e
+    logical :: transition(size(source,1))
+    integer :: i, n, skip, columns, unit, ios
+    character(len=32) :: row_format, value_text
+
+    status = 1
+    n = size(source,1)
+    columns = min(size(source,2), 5)
+    if (n < 3 .or. columns < 4) then
+      call refuse('fewer than three rows or four columns')
+      return
+    end if
+    if (.not. all(ieee_is_finite(source(:,:columns)))) then
+      call refuse('non-finite value')
+      return
+    end if
+    transition = .false.
+    do i = 2, n
+      dle = log(source(i,1) / source(i-1,1))
+      dlp = log(source(i,2) / source(i-1,2))
+      transition(i) = dle > DLE_MIN .and. abs(dlp / dle) < GAMMA_PT
+    end do
+    skip = 0
+    do i = 1, n-1
+      if (log(source(i+1,2)/source(i,2)) > TAIL_GAMMA_MIN*log(source(i+1,4)/source(i,4))) exit
+      skip = i
+    end do
+    if (n-skip < 3) then
+      call refuse('fewer than three rows with Gamma above 1.1')
+      return
+    end if
+    if (skip > 0) write(output_unit,'(A,I0,A,ES12.4,A)') ' write_eos_table: surface joins after skipping ', skip, &
+      ' leading rows (below ', source(skip+1,1), ' g/cm^3) with Gamma <= 1.1'
+    rows = source(skip+1:,:columns)
+    n = n-skip
+    ! p and h (the chemical potential) are flat across a phase transition: a printed drop within rounding is kept.
+    do i = 1, 4
+      if (any(rows(2:,i) <= rows(:n-1,i) .and. .not. (transition(skip+2:) .and. (i == 2 .or. i == 3) .and. &
+          rows(:n-1,i)-rows(2:,i) <= FLAT_DROP*rows(:n-1,i)))) then
+        call refuse('columns e, p, h, n must increase strictly')
+        return
+      end if
+    end do
+    if (.not. (all(rows(1,1:4) > 0._wp) .and. rows(1,3) > 1._wp)) then
+      call refuse('row 1 needs e, p, n > 0 and h > 1')
+      return
+    end if
+    if (any(transition(skip+2:skip+3))) then
+      call refuse('a phase transition in the first three rows')
+      return
+    end if
+
+    le = log(rows(:,1) * C * C * KSCALE)
+    lp = log(rows(:,2) * KSCALE)
+    lh = log(log(rows(:,3)))
+    ln = log(rows(:,4))
+    if (present(gamma_surface)) then
+      gamma = gamma_surface
+    else
+      allocate(m_p_of_n(n))
+      call pchip_slopes(ln, lp, n, m_p_of_n)
+      gamma = m_p_of_n(1)
+    end if
+    if (.not. ieee_is_finite(gamma) .or. gamma <= 1._wp .or. gamma > 2._wp) then
+      call refuse('surface Gamma outside (1, 2]')
+      return
+    end if
+    n1 = exp(ln(1))*number_density_scale
+    h1 = exp(exp(lh(1)))
+    call surface_polytrope(gamma, exp(lp(1)), n1, h1, lh(1), a, k, h_s, join_e)
+    if (.not. (ieee_is_finite(k) .and. ieee_is_finite(h_s) .and. a > 0._wp)) then
+      call refuse('surface polytrope needs a > 0')
+      return
+    end if
+    if (h_s+SURFACE_ENTHALPY_FLOOR <= 0._wp) then
+      write(value_text,'(ES10.2)') h_s
+      call refuse('surface enthalpy ln h_s = '//trim(adjustl(value_text))//' <= -1e-10: surface rows would need h < 1')
+      return
+    end if
+
+    write(output_unit,'(A,ES12.4)') ' write_eos_table: largest adjacent change of ln(dp/de): ', &
+      stiffness_jump(rows(:,1), rows(:,2))
+    write(output_unit,'(A,4ES12.4)') ' Tail Gamma, a, K, printed energy mismatch:', &
+      gamma, a, k, (join_e-exp(le(1)))/exp(le(1))
+    open(newunit=unit, file=target, status='replace', action='write', iostat=ios)
+    if (ios /= 0) then
+      call refuse('cannot open '//target)
+      return
+    end if
+    write(unit,'(I0,1X,ES25.17,1X,I0)') n, gamma, count(transition(skip+2:))
+    write(row_format,'(A,I0,A)') '(', columns, 'ES25.17)'
+    do i = 1, n
+      write(unit,row_format) rows(i,:)
+    end do
+    close(unit)
+    write(output_unit,'(A,A)') 'EOS table written to: ', target
+    status = 0
+
+  contains
+
+    subroutine refuse(reason)
+      character(*), intent(in) :: reason
+      write(output_unit,'(A,A)') ' write_eos_table: refused, ', reason
+    end subroutine refuse
+  end subroutine write_eos_table
+
+  ! The polytrope through row 1 (pressure p1, rest-mass density n1 in energy units, enthalpy h1 = exp(exp(log_h1))):
+  ! p = k n**gamma, e = a n + p/(gamma-1), surface enthalpy h_s = ln a, and the energy join_e it gives at row 1.
+  pure subroutine surface_polytrope(gamma, p1, n1, h1, log_h1, a, k, h_s, join_e)
+    real(wp), intent(in) :: gamma, p1, n1, h1, log_h1
+    real(wp), intent(out) :: a, k, h_s, join_e
+    real(wp) :: dh1
+
+    dh1 = gamma/(gamma-1._wp)*p1/n1
+    a = h1-dh1
+    k = p1/n1**gamma
+    ! Anchor the small enthalpy interval at the join, avoiding h-a cancellation.
+    h_s = exp(log_h1)-2._wp*atanh(dh1/(2._wp*h1-dh1))
+    join_e = n1*h1-p1
+  end subroutine surface_polytrope
+
+  ! Largest change of ln(dp/de) between adjacent table intervals; huge where an interval has dp/de <= 0.
+  pure real(wp) function stiffness_jump(e, p) result(jump)
+    real(wp), intent(in) :: e(:), p(:)
+    real(wp) :: ratio
+    integer :: i
+
+    jump = 0._wp
+    do i = 2, size(e)-1
+      ratio = (p(i+1)-p(i))/(e(i+1)-e(i))*(e(i)-e(i-1))/(p(i)-p(i-1))
+      if (.not. ratio > 0._wp) then
+        jump = huge(1._wp)
+        return
+      end if
+      jump = max(jump, abs(log(ratio)))
+    end do
+  end function stiffness_jump
 
   ! ==================================================================
   ! Section 2: PCHIP slope kernel (Fritsch-Carlson, monotone)
