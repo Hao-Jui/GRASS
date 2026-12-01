@@ -6,6 +6,17 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — OWNER: EOS tables come from their analytic builders, not the converter (AGENTS.md 5cda598)
+
+- Rule: "the builder has access to the complete analytical EOS, whereas the converter can only reconstruct it from
+  tabulated data of limited numerical precision." Reverses the design record's "PWP builders are not edited".
+- Builder status: PWP_Read (`piecewisepoly.F90:318`) and PWP_Boyle (`gpp.F90:375`) write `5ES18.11` (12 digits, ln h
+  to 1e-11 absolute) from 1e3 g/cm^3 (gap ln h ~1e-6); Polytrope writes `4ES27.19`, depth from namelist (G43 fixture
+  gap 4.7e-3); SR_Lindblom writes ES25.17, legacy form has no crust (starts 8.2e13). None writes the new header.
+  `pwp_prd106-035805-2022` writes OscillationTub format (h column 0), not a GRASS table.
+- Lane eos_rows brief amended: every builder writes through `write_eos_table` with its own surface rows and analytic
+  Gamma_s; `convert_eos_table` only for tables without a builder.
+
 ## 2026-12-01 — OWNER: EOS split goes with the record's recommendations, but NO surface polytrope in the loader (lane eos_rows dispatched)
 
 - Owner: "go with recommendations. but I don't want the loader to do Surface polytrope extension". Decisions 2-9 of
