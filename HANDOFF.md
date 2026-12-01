@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — m = 0 TT width transported from the certification factor LANDED 9c0cf1d (Opus lane)
+- At a root certified on a true evaluation, `certify` (`qnm_mode_mod.f90:1274-1277`) calls the optional `certified`
+  callback of `survey_qnm_band` (m = 0 only; IL and tests pass none). The displacement closure solves U, U', U'' on the
+  held factor (zero LUs; private `factor_lambda` must equal i*anchor), transports the response to order 2 and the slope
+  action to order 1 to lambda = i Re(omega), and stores the width with root and eigenvector; the readout
+  (`displacement_qnm_mod.f90:~201-210`) uses it only on an exact root and vector match, else the unchanged fresh LU.
+  Guard |dl| <= 1e-5 (`displacement_tt_width` optional `anchor`, :1776/:1785).
+- [M] Owner shoot (401x16, one thread, back to back): wall 318.53 -> 296.19 s (-7.0 %); 38/42 transported (fallback:
+  3 Taylor acceptances, 1 at |dl| 7.18e-4); TT max 1.14e-9 relative (owner bar 3e-8); m = 0 roots, IL tables and
+  fallback widths identical. Census 401x8 (5,3): roots/labels/statuses bitwise, 20/34 transported, TT max 1.98e-9,
+  wall 39.37 -> 39.89 s (+1.3 %, single runs: at 8 rays a transport costs about one fresh LU). Unit 247 passed (+1.04
+  s). Suite 74/74, 498 s.
+- Open: no guard covers the TT width's own rounding floor (5.5e-9 measured); the gain needs LU-dominated sizes
+  (16 rays yes, 8 rays no). Refinement-engine carry-over: move the single call to `newton_qnm_root`'s accepted true
+  evaluation; `factor_lambda` keeps it safe.
+- Evidence `records/qnm/tt_transport_landing_evidence.tar.zst` (+ .md5).
+
 ## 2026-11-30 — Owner ruling: TT width may differ from a fresh evaluation by <= 3e-8 relative ("accept 3e-8")
 - Applies to the secondary m = 0 TT width estimate (printed beside pole Im, 7 digits). Enables TT transport from the
   certification factor (`records/qnm/tt_transport_test.md`: order 2 within 2.9e-8 on all 39 live-factor roots,
