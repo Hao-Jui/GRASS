@@ -6,6 +6,18 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — c_s^2 figure: Celephais data/eos/MPA1.lindblom overplotted; its envelope matches MPA1_SR's, not a crust
+
+- Owner "overplot c_s^2 vs h of data/eos/MPA1.lindblom". Scratch C++ `cs2_lindblom.cpp` compiled against the Celephais
+  build (34a53d42f, flags of tests/unit/test_eos.cpp, libcelephais.a; nothing in the Celephais tree touched), samples
+  `Cold_Spectral::jet_from_enthalpy` (cs2_c = (dp/drho)/h). File sha256 0b935018... (in the TSV header).
+- [M] Celephais ln h is 0 at its surface; H_join (p0 = 1.51e33) = 1.52777e-2 = its budget below p0 (0.01528 recorded in
+  0af7392). Plotted on the GRASS MPA1_SR scale (p0 at ln h = fit_origin 0.0297): shift +1.44223e-2, surface at
+  1.4422e-2 vs MPA1_SR 1.4020e-2; near-surface c_s^2 = H/3 (Gamma_s 4/3); fit top h_max 0.72 (0.737 on the GRASS scale).
+  Cores coincide with MPA1_SR/qtail above ln h ~0.02 at plot resolution (difference not quantified).
+- Figure: `Dat/sound_speed_enthalpy_mpa1.tsv` gains eos 2, `SoundSpeedEnthalpyMPA1.m` loops 0:2 (third colour, legend
+  "MPA1.lindblom (Celephais)"), re-rendered. Evidence `records/core/cs2_profiles_evidence.tar.zst` (+ .md5).
+
 ## 2026-12-01 — c_s^2 vs ln h figure, MPA1_qtail vs MPA1_SR (GRASS loader); qtail c_s^2 falls inward over ln h 0.005-0.012
 
 - Owner "make another plot showing c_s^2 vs h of both". Scratch driver `cs2_profile` (GRASS.wt/kepler_qtail, uncommitted;
