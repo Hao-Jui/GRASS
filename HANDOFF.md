@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Neon: survey sample count (research opinion, nothing run) — `records/qnm/survey_sample_count_neon.md`
+- Question (owner): fewer full-order frequency samples without losing roots? Neon's answer: NO for the survey itself.
+  Target counts [from records]: 27 training LUs (9 knots x 3 band surveys) + 83 certification LUs for 82 roots, refits
+  0 extra LUs (pass-1 certifications already train pass 2), +-2 reflection already shared. Certified winding /
+  contour-integral routes need 128-256+ LUs per band or O(1e4) certified [assumption]; K = 5 knots failed earlier
+  (`il_hermite_refine.md`), K = 7 untested and worth <= 6 LUs. Agrees with Astra's floor (survey_scrutiny_astra §4).
+- Actionable (Neon rank 1, [assumption], unverified): the m = 0 TT readout's 42 fresh real-frequency LUs could come from
+  each root's certification factor at lambda_c by Taylor transport to lambda_r = i Re(omega) (|dlambda| ~ |Im omega|
+  ~ 1e-4; strip half-width ~0.58 from `qnm_algorithm_research.md:191-199`, a 2026-11-19 grid), with a fallback guard.
+  Conflicts to resolve first: Astra stage-3 "Conditional: PERF2 bordered/Taylor refinement and stale one-column LU,
+  including TT" (reopen on measured column price, fresh residual agreement and signed TT comparison); the factor at
+  acceptance is overwritten by the next fresh evaluation (`setup%block_first`, D:~333-341), so TT must be formed at
+  acceptance; m = 0 checked samples are mostly value-only (Astra: 14 checked training jets, 61 value-only); orders
+  > 2 need new jet code (D:904,946,1000; T:862-892); touches `certify` (shared, refinement-engine lane held).
+- Cheapest falsifier (not run): on the 42 target m = 0 roots, transported (orders 0..2, existing code) vs fresh TT,
+  relative discrepancy and count of accepts with a live factor at the accepted frequency.
+
 ## 2026-11-30 — IL per-sample pipeline design (Astra) LANDED dc01537, nothing run
 - Record `records/qnm/il_pipeline_design_astra.md` (148 lines, base bf7ba9d; offline scan of the IL-timer trace).
   Evidence `records/qnm/il_pipeline_design_evidence.tar.zst` (+ .md5).
