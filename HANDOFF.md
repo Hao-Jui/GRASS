@@ -6,6 +6,18 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — MPA1_qtail vs MPA1_SR figure Im: TT agrees, pole Im does not; EOS not yet implicated (desk, nothing run)
+
+- [M, existing tables] F TT width (code), v4 MPA1_SR seeded vs qtail survey: chi .10 1.7308e-7 vs 1.7369e-7, .30
+  1.4518e-5 vs 1.4534e-5, .50 1.1113e-4 vs 1.1128e-4 (0.1-0.4 %). Pole Im: .10 1.714e-7 vs 2.272e-6, .30 1.441e-5 vs
+  1.232e-5, .50 1.113e-4 vs 1.138e-4. The radiated damping is the same star physics; the qtail pole carries a
+  ~1-2e-6 code error at low spin.
+- The two tables differ in route as well as EOS: v4 = seeded `solve_displacement_qnm`, F (8,3), H1 (10,3); qtail =
+  production survey, trials (12,2). Candidates: (A) route/trial space (precedents: trial-set dependence of pole Im,
+  `trial_set_high_spin.tsv`; non-passive enlargement, 2026-11-29 assessment); (B) the qtail low-density envelope
+  (enthalpy budget 0.0203 vs 0.0060, R +0.47 km) under-resolved at 801 radial (precedent MPA1_crust, cause not
+  discriminated). Decisive: seeded (8,3) F on qtail chi .10 and .30 (~1-2 min): agrees with TT -> A; else B.
+
 ## 2026-11-30 — Worktrees pruned (owner "delete prunable worktrees")
 
 - Removed (287 MB): `GRASS.wt/qtail_chain` (uncommitted brent/analysis diffs superseded by 6202a76 and 7fe1011;
