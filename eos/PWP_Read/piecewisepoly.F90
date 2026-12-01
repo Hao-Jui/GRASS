@@ -335,12 +335,25 @@ program piecewise_polytropic_eos
   implicit none
   
   logical :: success
-  
+  character(len=256) :: arg
+  integer :: k, eq
+
+  ! Command line: name=<EOS>
+  do k = 1, command_argument_count()
+    call get_command_argument(k, arg)
+    eq = index(arg, '=')
+    if (eq < 2) error stop 'piecewisepoly: arguments are key=value'
+    select case (arg(1:eq-1))
+      case ('name'); eos_name = arg(eq+1:)
+      case default; error stop 'piecewisepoly: unknown argument key'
+    end select
+  end do
+
   ! Initialize EOS parameters
   call setup_eos(eos_name, Gamma1, Gamma2, Gamma3, log_p1, success)
   if (.not. success) then
     write(*,'(A,A)') 'ERROR: Unknown EOS name: ', trim(eos_name)
-    stop
+    error stop
   endif
   
   ! Calculate matching conditions

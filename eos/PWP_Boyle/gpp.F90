@@ -186,7 +186,7 @@ contains
         do i = 1, size(valid_eos)
           write(*,'(A,A)') '  - ', trim(valid_eos(i))
         end do
-        stop 'Execution terminated: invalid EOS name'
+        error stop 'Execution terminated: invalid EOS name'
         
     end select
 
@@ -337,9 +337,20 @@ program piecewise_polytropic_eos
   real(8) :: log_rho, rho, step
   real(8) :: aa, lmd, G_practical, K_practical
   real(8) :: eps, prs, cspead, hh
-  integer :: i, unit, ios
-  character(len=256) :: output_filename
+  integer :: i, unit, ios, k, eq
+  character(len=256) :: output_filename, arg
   
+  ! Command line: name=<EOS>
+  do k = 1, command_argument_count()
+    call get_command_argument(k, arg)
+    eq = index(arg, '=')
+    if (eq < 2) error stop 'gpp: arguments are key=value'
+    select case (arg(1:eq-1))
+      case ('name'); eos_name = arg(eq+1:)
+      case default; error stop 'gpp: unknown argument key'
+    end select
+  end do
+
   ! Initialize EOS
   call read_eos_table()
   call calculate_matching_parameters()
