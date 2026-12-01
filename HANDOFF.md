@@ -6,6 +6,18 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — c_s^2 vs ln h figure, MPA1_qtail vs MPA1_SR (GRASS loader); qtail c_s^2 falls inward over ln h 0.005-0.012
+
+- Owner "make another plot showing c_s^2 vs h of both". Scratch driver `cs2_profile` (GRASS.wt/kepler_qtail, uncommitted;
+  EOS code = dev 7fe1011): c_s^2 = `p_at_e_dual(pe_at_h(H))%der`, H = ln h, 801 points per EOS from the surface
+  `enthalpy_min` to the table top. Figure `~/ptmp/Manuscript/GRASS/matlab/SoundSpeedEnthalpyMPA1.m` +
+  `Dat/sound_speed_enthalpy_mpa1.tsv` -> `plots/sound_speed_enthalpy_mpa1.pdf` (log-log, ln h 1e-6..1.2). Manuscript
+  repo not committed.
+- [M] Surfaces: ln h_s = 1.0436e-6 (qtail), 1.4020e-2 (SR: its polytropic tail constant a = 1.0141). Cores coincide above
+  ln h ~0.015 (table tops 1.13398 / 1.13364). qtail c_s^2 has a local maximum 1.60e-3 at ln h 5.15e-3 and a local
+  minimum 1.06e-3 at 1.25e-2 (sound speed decreasing inward over that interval: the Gamma dip of the quadratic
+  tail). Whether this feature drives the qtail pole-Im floor (82e5c89) is NOT tested.
+
 ## 2026-12-01 — TOV mass-radius figure, MPA1_qtail vs MPA1_SR (OscillationTub); M_max equal, R(1.4) 12.445 vs 11.772 km
 
 - Owner "make another plot showing the M-R relation of TOV for these two EOS". Lane mrtov (gpt-6.1-terra; 6.2-terra
