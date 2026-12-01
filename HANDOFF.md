@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Neon surface-treatment design opinion received; ablation dispatched to test its mechanism
+
+- Opinion `records/qnm/surface_treatment_design_neon.md` (115 lines; first launch died on a DNS error, second ran).
+  UNTESTED claims, do not cite as findings:
+  - Mechanism: weak fluid quadrature `surface_fitted_quadrature`/`fitted_panel_rule`
+    (`perturbation_grid_mod.f90:100-132,281-319`) applies power weights only beyond `tail_start` = image of row 1;
+    row 1 at the surface leaves plain 4-point Gauss on (s_*−s)^(q−1) in the last cells; Hermitian d0 shift ~3e-5
+    leaks into Im through the non-Hermitian pencil.
+  - Design: grid-anchored layer (4 cells weak quadrature, outer two cells in `eos_cell_products`), positive
+    Gauss-Christoffel rule for (1−ft)^alpha (one new helper in `spectral_hub_mod`), tabulated values inside the layer,
+    crust-variation panel bisection, `products%first` grid-anchored. Alternatives: graded Gauss; singularity subtraction.
+  - Says the raw-crust 1e-3 Im floor is NOT predicted by this mechanism.
+- [M] checked from turn-7 numbers: |Im−TT| is 8.8e-6 at chi .10 and 6.7e-6 at chi .30 on MPA1_SR_rows, i.e. nearly
+  spin-independent, as the opinion infers (TT ratio 84).
+- Ablation (keplerqtail turn 11, one patch, two seeded poles): power weights on every panel within 4 cells of the
+  surface; MPA1_SR known answer, then MPA1_SR_rows chi .10. Reading pre-registered: <= 5 % confirms, >= 10x refutes.
+
 ## 2026-12-01 — Surface-treatment redesign: Neon design opinion dispatched (owner "fund a surface-treatment redesign to neon")
 
 - Brief `~/.celephais/briefs/brief_surfacetreat_neon_20261201.md`; read-only, run in `~/ptmp/GRASS.wt/eos_rows`;
