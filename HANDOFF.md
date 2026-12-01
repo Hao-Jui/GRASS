@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — SLy_HP sphere F mode: no solve; Γ_s = 1.10 (q = 10) gives a negative surface quadrature weight
+
+- Owner "check Im of F mode for a tov with Mb=2". Lane keplerqtail turns 8-9 (scratch build of eos_rows 3d2b7ad; MPA1_SR
+  chi .10 anchor reproduced, dRe/Re −2.7e-13). Sphere 801x41 on SLy_HP: e_c 1.349868656e15, M 1.750076415,
+  Mb 1.999996427 (table units), R_circ 11.347550139 km.
+- [M] Dirac sphere route returns `trials (-1,-1)`: both trial sets (12,0), (8,0) get NEUTRAL_BAD_INPUT from
+  `trial_functions_mod.f90:231` (kinetic weight 3175 = −6.894e-20 at ray 1, fitted node 1588). The weight comes from
+  `perturbation_grid_mod.f90:312`: at q = 1/(Γ_s−1) = 10 the last panel's fourth Gauss node has Lagrange moment
+  −1.2217e-3 (fitted weight −1554.83 before volume and fluid factors). Gram never formed; cutoff never tested.
+- [M] Discriminator (diagnostic only, not a fix): header Γ_s 1.5, rows byte-identical: (12,0) accepted, Gram
+  condition 5.64e5, F (0,0) Re 2.016416636912 (2621.779 Hz), Im 0, block residual 4.8e-13.
+- Reading: Im = 0 on a sphere is exact by construction of the route (real spectrum at Omega = 0), so it measures
+  nothing about damping accuracy. The Γ_s = 1.10 F pole is unmeasured. OscillationTub Re reference not run (stopped).
+- Open: the product surface rule is not positive for q = 10; belongs with the pending surface-treatment redesign
+  (owner OK needed). Γ_s must not be changed as the fix (owner rule: no EOS choice as accuracy fix).
+- Evidence: scratchpad `slyhp_fmode/` (logs + diagnostic patches), not archived yet.
+
 ## 2026-12-01 — Manuscript appendix on the Potekhin builder
 
 - Owner "describe our Builder as an appendix in ~/ptmp/Manuscript/GRASS/main.tex" (read as the Potekhin builder).
