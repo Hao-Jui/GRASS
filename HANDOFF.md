@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — m = 0 physical labels implemented (lane modelabels a8a47cc, worktree `GRASS.wt/mode_labels`); NOT landed: four new names await the owner
+
+- Shares: shared `trial_family_norms` (`trial_functions_mod.f90:335-357`, body moved from IL `dominant_trial_degree`,
+  which now calls it; IL stdout and properties.dat byte-equal, one thread); m = 0 shares beside the TT readout
+  (`displacement_qnm_mod.f90:200-209`); printer `miscellaneous_mod.f90` (owner's format strings untouched).
+  Names pending approval: `trial_family_norms`, `displacement_qnm_setup%inverse`, optional `mode_shares`,
+  `quasiradial_mode_shares`.
+- [M] MPA1_qtail chi .30 (801 x 16, one thread, 209.6 s, peak RSS 7.14 GB vs 6.36 GB reference, unattributed;
+  MallocLargeCache difference is an untested candidate): 23 inertial-band roots counted (305.9-1099.0 Hz); listed
+  `4p4? 0.56` 1306.0, `2f 1.00` 1880.1, `4p1? 0.98 (1,0)` 2963.5, `F 0.99` 3095.4, `2p1 0.91` 6442.2, `H1 0.76` 7125.5 Hz,
+  then ten `?` rows 8.2-14.1 kHz (repeated 2p2/2p3/2p4 names, shares 0.55-0.70). All 16 listed rows byte-equal to
+  the reference. Unit: 4 new checks in test_m0_rotating_qnm (wrong raw-coefficient variant fails). Suite 74/74
+  (506.6 s); rotating CI table reads F, 2f, 2p1, H1, 2p2, H2 with 9 counted.
+
 ## 2026-11-30 — Surface locator (3) bounded by native roots LANDED (72f78fe): one surface definition in production
 
 - 72f78fe (lane surfaceone 0bc4f86): `level_image` (`perturbation_grid_mod.f90:~174-245`) scans perturbation points
