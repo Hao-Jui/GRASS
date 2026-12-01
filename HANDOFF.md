@@ -6,6 +6,25 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Row-1 Im defect attributed: three row-1 dependences in the perturbation grid recover 50.6x -> 3.5 %
+
+- [M] keplerqtail turn 12, MPA1_SR_rows chi .10, seeded F (8,3), 801x16, turn-7 restart (backgrounds byte-identical),
+  scratch patches stacked on turn 11 (power weights within 4 cells of the surface). TT 1.7308e-7 throughout.
+  | state | Im | abs(Im−TT)/TT | ΔRe/Re vs MPA1_SR |
+  | unpatched | −8.589e-6 | 50.63x | +2.98e-5 |
+  | + power weights 4 cells (turn 11) | −1.457e-6 | 9.42x | +5.02e-6 |
+  | + panel break at the old join image | +5.213e-8 | 69.9 % | +1.40e-7 |
+  | + `products%first` = last−11 (`perturbation_grid_mod.f90:315`) | +1.670e-7 | 3.49 % | +9.31e-8 |
+  | + analytic `tail_products` in QNM assembly only | +1.420e-7 | 17.95 % | +1.04e-7 |
+- Reading: the defect is the perturbation grid's use of table row 1 for (1) which weak panels get power weights,
+  (2) a panel break (the thick-tail table has a c_s^2 slope kink at its join, H−H_s = 6.0e-3; without a break there
+  the kink sits inside a panel), (3) the start of the surface-moment support. Supports the Neon opinion's ranking
+  (weak quadrature dominant) and its need for breaks at EOS kinks.
+- Limits: 3.49 % misses the 2 % bar (thick-tail table 0.99 %); chi .30 not run; the last row changed the cell rule in
+  the QNM assembly but not in the equilibrium, so its worsening is not evidence against the analytic branch.
+- Not implemented; patches are scratch (`scratchpad/kepler_qtail/tailstart-ablation/`). Implementation of the Neon
+  design needs the owner's go-ahead (shared interfaces + one new helper -> Opus).
+
 ## 2026-12-01 — Ablation: weak-quadrature tail_start explains ~5/6 of the row-1 Im defect (partial)
 
 - [M] keplerqtail turn 11, patch = power weights on every weak panel within 4 cells of the surface (code read
