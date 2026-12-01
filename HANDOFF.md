@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Kepler shoot guard LANDED (0758a7a, owner choice A): MPA1_qtail Mb = 2 Kepler model converged, chi_Kep 0.7049153
+
+- Fix (FIX2 = kepler only): `evaluate_solution` reads the equatorial first outward root from the existing root pass
+  (`ray_first_integral(1, ..., roots=)`, `cell_green_mod.f90:409`); a trial is invalid unless |root - s_e| <= DS
+  (`shoot_solver_2d_mod.f90:~225`). The 2D step goes through the previously uncalled `line_search` (Armijo, invalid
+  trials rejected) and reuses the accepted evaluation (`shoot_mod.f90:~340`); Jacobian probes try the opposite
+  direction once if invalid; the refreshed output model is re-checked. Other FIX2 paths unchanged by inspection
+  (suite 74/74; no byte comparison run). No new functions or public names; optional arguments added to
+  `evaluation_function`, `evaluate_solution`, `line_search`.
+- [M] MPA1_qtail, GR uniform, 801 x 41, LMAX 10, warm from chi .70 (lane keplerguard): chi_Kep 0.7049152860,
+  Omega_e/2pi 1073.049642 Hz, Omega_K/2pi 1073.052665 Hz (gap 0.0030 Hz), M 1.808602, Mb 1.999993 (residual sum
+  6.2e-6), R_circ 17.4935 km, r_ratio 0.5502543, h_c 0.2071906, equatorial root s 0.49999237, Ham L2 3.37e-3 (LMAX
+  truncation), dif 7.2e-10; 6 trials rejected, all on the surface check. Replays: trial 6 invalid (root 0.7286),
+  trial 5 valid (0.50000126). Inside the predicted [0.70490, 0.70493] and 1073.2 +- 0.3 Hz.
+- Supersedes the "no converged Kepler model" lines of the fd90fc1 entry below. Evidence
+  `records/core/kepler_guard_evidence.tar.zst` (+ .md5; 49 files, 15 KB, restart files excluded).
+
 ## 2026-11-30 — MPA1_qtail chi .30 m = 0 table (production survey, 801 x 16): rotating labels are frequency order; F Im vs TT 15 %
 
 - [M] keplerqtail lane, crust_chain driver on dev a634b8b + zero-ray guard, quasi_radial_modes on, panel QNM settings
