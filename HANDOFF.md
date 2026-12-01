@@ -6,6 +6,17 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — HP04 (astro-ph/0408324) and P13 (arXiv:1310.0049) are one method; analytic-table mismatch likely m0
+
+- P13 states it follows HP04: same zeta(xi) = log P(log rho) form, fractional polynomials joined by Fermi functions
+  (HP04 eq 14, 18 parameters; P13 eq 3, 23 parameters: the second term shares a6 and two Lorentzian terms a18-a23 are
+  added for the sharp slope changes at the crust boundaries); n_b from the exact first-law integral (HP04 eq 3, P13
+  eq 1) with rho_s = 7.86 g/cm^3 and m0 = 1.66e-24 g; convenience fits rho(n) and rho(H) differ in form. Fit validity:
+  rho > 1e5 (HP04), >= 1e6 g/cm^3 (P13); below, both suggest P = P_fit + A rho.
+- The kept tables BSk21/SLy_analytic_4000 carry a printed-energy mismatch of 8.97e-3; MB/m0 - 1 with the builders'
+  MB = 1.6749286e-24 g is 8.99e-3: likely cause (not confirmed against their generator, which is not in the repo).
+  Their rows start at 7.93 g/cm^3, below the fits' validity; the loader skips 561/534 rows there.
+
 ## 2026-12-01 — PWP_Boyle crust fixed in lane (2a97aca on d0a1fed, NOT landed): all 12 EOS written
 
 - Crust pieces 2-5 derived from (4.6)-(4.8) by one routine `next_piece`, also used for the core and the B1 match;
