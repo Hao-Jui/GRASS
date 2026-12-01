@@ -17,6 +17,9 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
   ln h ~0.015 (table tops 1.13398 / 1.13364). qtail c_s^2 has a local maximum 1.60e-3 at ln h 5.15e-3 and a local
   minimum 1.06e-3 at 1.25e-2 (sound speed decreasing inward over that interval: the Gamma dip of the quadratic
   tail). Whether this feature drives the qtail pole-Im floor (82e5c89) is NOT tested.
+- [M] Loader tails (Gamma = first-row slope) on both: MPA1_SR first row 8.185e13 g/cm^3 at ln h 1.99782e-2, tail to the surface
+  1.40199e-2 (span 5.96e-3, the orange segment near 0.014-0.020); MPA1_qtail first row 8.97 g/cm^3 at ln h 1.04742e-6, tail span
+  3.8e-9. The visible qtail envelope (ln h 1e-6..~0.02) is the quadratic-Gamma tail stored in the table file.
 
 ## 2026-12-01 — TOV mass-radius figure, MPA1_qtail vs MPA1_SR (OscillationTub); M_max equal, R(1.4) 12.445 vs 11.772 km
 
