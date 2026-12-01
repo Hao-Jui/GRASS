@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Owner: Lindblom 2022 causal spectral MPA1 with SLy crust in eos/SR_Lindblom (lane sr22 dispatched)
+
+- arXiv:2202.12285 (Lindblom, "Improved Spectral Representations of Neutron-Star Equations of State") gives the improved
+  forms (Gamma with gamma0 fixed at p0, eq. 7; causal Upsilon = (c^2 - v^2)/v^2 with lambda0 fixed at p0, eq. 14;
+  enthalpy versions eqs. 15-21) but no coefficient table, no MPA1, and no named crust: MPA1 must be refitted.
+- Owner choices: causal Upsilon(p); join at Lindblom's MPA1 p0 = 1.51e33 dyn/cm^2 with eps0, v0^2, h, n from SLy; 3 fitted
+  terms after lambda0 by default, number of terms a generator parameter; fit target MPA1 core rows of eos/MPA1.dat.
+- [M] At p0, SLy eps = 2.035e14 g/cm^3 (= Lindblom's eps0 2.04e14) but MPA1.dat eps = 2.127e14 (4 % higher): the fit
+  absorbs that gap near the join. Output `eos/MPA1_SR22.dat` (git-ignored). Brief `brief_sr22_sol_20261201.md`.
+
 ## 2026-12-01 — c_s^2 figure: Celephais data/eos/MPA1.lindblom overplotted; its envelope matches MPA1_SR's, not a crust
 
 - Owner "overplot c_s^2 vs h of data/eos/MPA1.lindblom". Scratch C++ `cs2_lindblom.cpp` compiled against the Celephais
