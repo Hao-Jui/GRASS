@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — LANDED ac87811: surface layer items 1-3 (weak quadrature); item 4 and stage 2 not landed
+
+- Squash of d900df8, 2fabcfb, 2435651 (4 files: `perturbation_grid_mod.f90`, `spectral_hub_mod.f90`, two tests).
+  Full suite at 2435651: 74/74, 462.1 s, peak 1.44 GiB, swap flat. Blob scan empty. Not pushed.
+- State of the pole Im with ONLY these three (no fresh six-run table at this state): SLy_HP chi .10 Im −9.1741e-7
+  [M, lane revert test]; MPA1_SR_rows chi .10 ~70 % of TT [turn-12 scratch equivalent, not re-measured];
+  MPA1_SR unchanged class (0.96-0.99 %).
+- Held on lane eos_rows: d12584a (`products%first` = last−11) — needs stage 2 (`eos_cell_products`, shared with the
+  equilibrium) before it can land; owner decision on stage 2 pending.
+
 ## 2026-12-01 — Surface layer stage 1 (lane eos_rows): items 1-3 meet their bars; grid-anchored support (item 4) STOPPED
 
 - Opus lane on dev 297253d, commits d900df8 (`gauss_power_rule`, positive weights), 2fabcfb (4-cell layer), 2435651
