@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — MPA1_qtail chi .30 m = 0 table (production survey, 801 x 16): rotating labels are frequency order; F Im vs TT 15 %
+
+- [M] keplerqtail lane, crust_chain driver on dev a634b8b + zero-ray guard, quasi_radial_modes on, panel QNM settings
+  (16 rays, 300-15000 Hz, refinement 1), one Accelerate thread: 38 roots, trials (12,2), 225.5 s, peak RSS 5.93 GiB.
+  23 roots at 306-1306 Hz with |Im| <= 1.3e-7 Hz (inside 2 Omega = 1144 Hz except one; inertial-band roots, physics
+  not checked); (0,0) 1880.13 Hz Im 0.9591 Hz vs TT 0.9595 (l = 2 m = 0 f-mode by frequency and damping [D]);
+  quasi-radial F = (0,0) 3095.44 Hz, Im 1.602e-2 Hz vs TT 1.890e-2 Hz (15 %; MPA1_SR v4 seeded (8,3) at .30: 0.7 %);
+  H1 = (1,1) 7125.53 Hz, Im 2.790e-3 vs TT 2.584e-3 Hz (8 %).
+- Production presentation defect (reported, not fixed): on rotating models the printed labels are frequency order
+  (`miscellaneous_mod.f90:168-174` filters by node count only on the sphere, labels at :250-253), so the owner's
+  table calls the lowest inertial-band root "F" and the quasi-radial F "H26".
+- Cause of the 15 % (trial set (12,2) vs (8,3), EOS tail, or survey route) not discriminated. Figure rows continue with
+  F/H1 tracked by Re continuity from the sphere; my brief's "production label" rule was wrong.
+
 ## 2026-11-30 — MPA1_qtail Kepler shoot: zero-ray guard LANDED; shoot now stalls on the equatorial cusp; limit pinned without a converged Kepler model
 
 - Landed: `surface_truncated_integrals` skips rays whose integrand is exactly zero (`analysis_mod.f90:250`; lane
