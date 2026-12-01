@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — MEASURED: pole-Im error on smooth envelopes comes from the solvers' surface treatment anchored at table row 1
+
+- Test (keplerqtail lane turn 7, evidence `<scratch>/kepler_qtail/sr-rows-test`, to be archived at harvest): MPA1_SR with
+  its loader tail replaced by 287 rows of the same polytrope (Gamma 1.8, from the loader's evaluators; surface shift
+  7.5e-17, p/e at 5 tail points within 2.6e-6; Gamma 1.7 control failed all 5). Analytic layer 5.96e-3 -> 1e-10 in H.
+- Equilibria Mb = 2, 801 x 41: M, Mb, R_circ shift <= 6.5e-7 relative at chi 0, .10, .30 (same star).
+- F pole (8,3), 801 x 16, seeded: |Im - TT|/TT = 50.6x at chi .10 (Im -8.59e-6, TT 1.731e-7) and 46.2 % at chi .30
+  (Im 7.81e-6, TT 1.4517e-5), against 1 % and 0.74 % on MPA1_SR. Re shifts +3.0e-5 / +2.5e-5, TT +4.4e-5 / -3.0e-5.
+  Pre-registered reading: the near-surface treatment IS the cause (>= 2x at .10, >= 10 % at .30).
+- Meaning: the analytic (H - H_s)^q treatment (`perturbation_grid_mod.f90:305`, `:404-411`, `displacement_qnm_mod.f90:848-849`)
+  covers only the layer between the surface and the table's first row; tables whose row 1 sits near the surface
+  (every crusted table, qtail) lose it. Smooth-envelope Im error (qtail 12.7x) is of this size; the raw-crust floor
+  (~1e-3) is larger and not explained by this test.
+- Consequences: EOS-split option (i) would take MPA1_SR from 1 % to 50x; option (iii) keeps the defect for crusted
+  tables. eos_rows step 2 held. SR-form decision and the 801/1601 ladder wait for a surface-treatment fix decoupled
+  from row 1 (owner decision).
+
 ## 2026-12-01 — Corrections to the pole-Im envelope entries above (external review, checked)
 
 - The pole runs (MPA1_SR v4, qtail, MPA1_crust, SR22) are at SDIV = 801 x 16 rays (`records/qnm/qnm_f_spin_mpa1_crust.tsv`
