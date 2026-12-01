@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — SR form deciding test: candidate A (MPA1_SR22, raw SLy crust) FAILS the pole-Im test (1361x / 267x)
+
+- [M] lane keplerqtail turn 6, main-tree `eos/MPA1_SR22.dat` (md5 32e1b4ad...), Mb = 2, 801 x 41 equilibria (chi 0 R 12.4803,
+  .10 spin 200.02 Hz R 12.531, .30 spin 575.24 Hz R 12.957 km), seeded F (8,3), 801 x 16, one thread, ~30 s, 5.9-6.4 GiB:
+  chi .10 Re 2.450243 Im +4.280e-4 vs TT 3.144e-7 (|Im - TT|/TT 1361); chi .30 Re 2.394907 Im -2.763e-3 vs TT 1.038e-5
+  (267, growing sign). Node pair (0,0), F branch (+25 / +18 Hz from qtail F). Pre-registered reading: A fails.
+- F pole-Im error ladder at chi .10 / .30 (|Im - TT|/TT): MPA1_SR (crustless) 0.010 / 0.007; MPA1_qtail (smooth, crust
+  budget) 12.7 / 0.15; MPA1_crust splice (SLy crust + splice) 46 / 168 (2026-11-30); MPA1_SR22 raw (SLy crust, C^0 core
+  join) 1361 / 267. [D] Both a crust-like envelope and the crust's c_s^2 jumps degrade the pole; smoothing alone (qtail)
+  still fails the 2 % bar, so candidate B (smooth crust) is not expected to pass at 801 radial.
+- Next discriminator (not run): radial resolution on the smooth qtail star (401 / 801, displacement sphere or chi .10
+  seeded F): a floor that falls with resolution makes B viable at higher resolution; a fixed floor points at the
+  formulation. Evidence `scratchpad/kepler_qtail/sr22-decision` (archive at lane prune).
+
 ## 2026-12-01 — OWNER: EOS loader = read table + PCHIP only; other duties to the table constructors (design round dispatched)
 
 - Owner (verbatim): "for the EOS loader, just simply read the table and find the PCHI[P] fit. others should be delegated
