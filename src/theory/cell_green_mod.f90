@@ -465,11 +465,13 @@ contains
   ! (A (e+p) + B p + N rho_0) ds over the fluid of ray j, with the prefactors (A, B, N) = prefactor(s,j,col,1:3)
   ! cubic per cell and the EOS at the cubic of the first integral of the solved fields (ray_matter_pieces with the
   ! rest-mass kind). The stored enthalpy lags these fields by the last update, so it is not compared.
-  subroutine cell_ray_integrals(prefactor, weight_power, results)
+  subroutine cell_ray_integrals(prefactor, weight_power, results, s_hi)
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
     use eos_product_quadrature_mod, only: EOS_PRODUCT_MASS
     real(wp), intent(in) :: prefactor(:,:,:,:)
     integer, intent(in) :: weight_power(:)
     real(wp), intent(out) :: results(:,:)
+    real(wp), intent(in), optional :: s_hi(:)
     integer, parameter :: np = EOS_PRODUCT_NODES
     real(wp) :: raw_h(SDIV), smooth(4,3*size(weight_power)), pref(3*size(weight_power)), width, t, radius, measure
     real(wp), allocatable :: out_width(:), out_x(:,:,:), out_w(:,:,:,:)
@@ -480,6 +482,9 @@ contains
     n_col = size(weight_power)
     if (any(shape(prefactor) /= [SDIV,MDIV,n_col,3]) .or. any(shape(results) /= [MDIV,n_col])) &
       error stop 'cell_ray_integrals: shape mismatch'
+    if (present(s_hi)) then
+      if (size(s_hi) /= MDIV .or. .not. all(ieee_is_finite(s_hi))) error stop 'cell_ray_integrals: invalid upper limits'
+    end if
     call prepare_cell_rule()
     call prepare_eos_product_rule(EOS_PRODUCT_MASS, cell_mass_rule, status, &
       gauss_points=EOS_PRODUCT_NODES)
@@ -487,8 +492,15 @@ contains
     allocate(out_cell(3*SDIV), out_width(3*SDIV), out_x(np,2,3*SDIV), out_w(np,3,2,3*SDIV))
     results = 0._wp
     do ray = 1, MDIV
+      if (present(s_hi)) then
+        if (s_hi(ray) <= s_gp(1)) cycle
+      end if
       call ray_first_integral(ray, .false., r_e, raw_h, last)
-      call ray_matter_pieces(raw_h, last, cell_mass_rule, ray, n_out, out_cell, out_width, out_x, out_w, roots)
+      if (present(s_hi)) then
+        call ray_matter_pieces(raw_h, last, cell_mass_rule, ray, n_out, out_cell, out_width, out_x, out_w, roots, s_hi(ray))
+      else
+        call ray_matter_pieces(raw_h, last, cell_mass_rule, ray, n_out, out_cell, out_width, out_x, out_w, roots)
+      end if
       cell = 0
       do k = 1, n_out
         if (out_cell(k) /= cell) then
@@ -515,17 +527,21 @@ contains
   end subroutine cell_ray_integrals
 
   ! On each piece through the first outward root, return its cell, width, nodes and endpoint-summed EOS weights.
-  subroutine ray_matter_pieces(raw_h, last, rule, ray, n_out, out_cell, out_width, out_x, out_w, roots)
+  subroutine ray_matter_pieces(raw_h, last, rule, ray, n_out, out_cell, out_width, out_x, out_w, roots, s_hi)
     real(wp), intent(in) :: raw_h(:)
     integer, intent(in) :: last, ray
     type(eos_product_rule), intent(in) :: rule
     integer, intent(out) :: n_out, out_cell(:)
     real(wp), intent(out) :: out_width(:), out_x(:,:,:), out_w(:,:,:,:)
     type(ray_roots), intent(out) :: roots
+    real(wp), intent(in), optional :: s_hi
+    real(wp) :: upper
 
     call ray_root_pass(raw_h, last, ray, roots)
     n_out = 0
-    call ray_interval_pieces(roots, rule, ray, 1, last, s_gp(1), s_gp(last+1), n_out, out_cell, out_width, out_x, out_w)
+    upper = s_gp(last+1)
+    if (present(s_hi)) upper = min(upper, s_hi)
+    call ray_interval_pieces(roots, rule, ray, 1, last, s_gp(1), upper, n_out, out_cell, out_width, out_x, out_w)
   end subroutine ray_matter_pieces
 
   ! The nodal bound last can skip a vacuum gap lying wholly inside a cell.

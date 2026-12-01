@@ -18,8 +18,8 @@ subroutine mass_radius()
   real(wp), dimension(MDIV,9) :: mu_integrand_buffer
   real(wp), dimension(SDIV) :: mass_weight, grad_weight
   real(wp), dimension(SDIV) :: d_mv, d_ev, d_eg
-  real(wp), dimension(SDIV,MDIV) :: rho_0, dphi_s, dphi_m
-  real(wp), dimension(SDIV,MDIV,1) :: ray_integrand
+  real(wp), dimension(SDIV,MDIV) :: dphi_s, dphi_m
+  real(wp), dimension(MDIV) :: mask_edge
   real(wp), dimension(MDIV,6) :: ray_integrals
   real(wp), dimension(SDIV,2) :: integrand_buffer
   real(wp), dimension(9) :: mu_results
@@ -29,7 +29,7 @@ subroutine mass_radius()
   real(wp) :: j_local
   logical :: use_scalar ! local snapshot of the flag
   real(wp), allocatable :: alpha_t(:,:), gama_t(:,:), omg_t(:,:)
-  real(wp), allocatable :: rho_0_t(:,:), rho_t(:,:), sphi_t(:,:), velocity_sq_t(:,:), ww_t(:,:)
+  real(wp), allocatable :: rho_t(:,:), sphi_t(:,:), velocity_sq_t(:,:), ww_t(:,:)
 
   real(wp), dimension(SDIV) :: gama_mu_0, rho_mu_0, ww_mu_0, gama_mu_1, rho_mu_1, sphi_mu_0
   real(wp), dimension(SDIV) :: d_r_e, d_g_e, d_o_e
@@ -38,7 +38,8 @@ subroutine mass_radius()
   ! Prefactors of e+p, p and rest-mass density in matter columns 1-5 (cell_ray_integrals).
   real(wp), allocatable :: cell_prefactor(:,:,:,:)
 
-  call prepare_common_data(rho_0, gama_mu_0, rho_mu_0, ww_mu_0, gama_mu_1, rho_mu_1, sphi_mu_0, use_scalar)
+  call prepare_common_data(gama_mu_0=gama_mu_0, rho_mu_0=rho_mu_0, ww_mu_0=ww_mu_0, &
+    gama_mu_1=gama_mu_1, rho_mu_1=rho_mu_1, sphi_mu_0=sphi_mu_0, use_scalar=use_scalar)
   allocate(cell_prefactor(SDIV,MDIV,5,3), source=0.0_wp)
   Mass   = 0.0_wp
   mass_0 = 0.0_wp
@@ -50,20 +51,24 @@ subroutine mass_radius()
   sqr1mmu2 = sqrt(max(0.0_wp, 1.0_wp - mu**2))
 
   allocate(alpha_t(MDIV,SDIV), gama_t(MDIV,SDIV), omg_t(MDIV,SDIV), &
-           rho_0_t(MDIV,SDIV), rho_t(MDIV,SDIV), sphi_t(MDIV,SDIV), &
+           rho_t(MDIV,SDIV), sphi_t(MDIV,SDIV), &
            velocity_sq_t(MDIV,SDIV), ww_t(MDIV,SDIV))
   alpha_t = transpose(alpha)
   gama_t = transpose(gama)
   omg_t = transpose(omg)
-  rho_0_t = transpose(rho_0)
   rho_t = transpose(rho)
   sphi_t = transpose(sphi)
   velocity_sq_t = transpose(velocity_sq)
   ww_t = transpose(ww)
 
-  ! Find radial index where sphi peaks for each angular direction
+  ! Cut the centre-connected mask at its last enabled node. The centre alone has zero radial extent.
+  mask_edge = s_gp(1)
   do j = 1, MDIV
     s_peak_idx(j) = maxloc(sphi(:,j), dim=1)
+    do s = 1, s_peak_idx(j)
+      if (.not. (abs(sphi(s,j)) < 1.0e-4_wp)) exit
+      mask_edge(j) = s_gp(s)
+    end do
   enddo
   call deriv_s_sub(sphi, dphi_s)
   call deriv_m_sub(sphi, dphi_m)
@@ -73,7 +78,7 @@ subroutine mass_radius()
 
   do s = 1, SDIV
     block
-      real(wp), dimension(MDIV) :: acoup, acoup3, acoup4, vphi, vel_safe, e2ag, e_mr, ehgr, invlf, sqrlf, mask_sphi
+      real(wp), dimension(MDIV) :: acoup, acoup3, acoup4, vphi, vel_safe, e2ag, e_mr, ehgr, invlf, sqrlf
       acoup = exp(-sphi_t(:,s)**2 * B_coup / 4.0_wp)
       acoup3 = acoup**3
       acoup4 = acoup**4
@@ -87,15 +92,9 @@ subroutine mass_radius()
       invlf = 1.0_wp / (1.0_wp - vel_safe)
       sqrlf = sqrt(vel_safe)
 
-      ! Conditional mask: only compute baryon mass where:
-      ! 1) sphi < 1e-3 AND
-      ! 2) s is inside the radius where sphi peaks (for each mu direction)
-      mask_sphi = merge(1.0_wp, 0.0_wp, &
-                       (abs(sphi_t(:,s)) < 1.0e-4_wp) .and. (s <= s_peak_idx(:)))
-
       ! Matter columns 1-6 vanish outside the fluid; the scalar columns 7-9 fill the exterior. Columns 1-5 (mass,
       ! rest mass, proper energy, J, T; Jordan-frame A^3 in the proper energy) are cell_ray_integrals of these
-      ! prefactors; column 6, the rest mass where the scalar is small, is a nodal integrand.
+      ! prefactors; column 6 uses the rest-mass prefactor and the scalar mask's radial cutoff.
       cell_prefactor(s,:,1,1) = e2ag*acoup4*invlf*(1.0_wp+vel_safe+2.0_wp*sqrlf*s1*sqr1mmu2*r_e*ww_t(:,s)*e_mr)
       cell_prefactor(s,:,1,2) = 2.0_wp*e2ag*acoup4
       cell_prefactor(s,:,2,3) = ehgr*acoup3/sqrt(1.0_wp-vel_safe)
@@ -103,7 +102,6 @@ subroutine mass_radius()
       cell_prefactor(s,:,3,2) = -cell_prefactor(s,:,3,1)
       cell_prefactor(s,:,4,1) = sqr1mmu2*exp(2.0_wp*alpha_t(:,s)+gama_t(:,s)-rho_t(:,s))*acoup4*sqrlf*invlf
       cell_prefactor(s,:,5,1) = cell_prefactor(s,:,4,1)*omg_t(:,s)
-      mu_integrand_buffer(:,6) = ehgr * rho_0_t(:,s) * acoup3 / sqrt(1.0_wp-vel_safe) * mask_sphi
       ! Scalar-field energy rho_phi sqrt(gamma), rho_phi = (|grad phi|^2 + 2 V)/(8 pi)
       ! (wolfram/verify_st_binding_energy.wls): potential part and r^2-free gradient part.
       mu_integrand_buffer(:,7) = ehgr * vphi / (4.0_wp*pi)
@@ -113,7 +111,6 @@ subroutine mass_radius()
       ! Scalar potential part of the mass integrand.
       mu_integrand_buffer(:,9) = - e2ag * vphi / (2.0_wp*pi)
       call integrate_profiles(mu, mu_integrand_buffer(:,7:9), mu_results(7:9))
-      ray_integrand(s,:,1) = mass_weight(s) * mu_integrand_buffer(:,6)
       d_ev(s) = mu_results(7)
       d_eg(s) = mu_results(8)
       d_mv(s) = mu_results(9)
@@ -126,8 +123,10 @@ subroutine mass_radius()
   call integrate_profiles(s_gp, integrand_buffer, integral_results)
 
   ! Matter integrals: radial quadrature along each ray ends at the stellar surface, then mu.
-  call surface_truncated_integrals(ray_integrand, rho_0 > 0.0_wp, ray_integrals(:,6:6))
   call cell_ray_integrals(cell_prefactor, [2, 2, 2, 3, 3], ray_integrals(:,1:5))
+  ray_integrals(:,6) = 0.0_wp
+  if (any(mask_edge > s_gp(1))) &
+    call cell_ray_integrals(cell_prefactor(:,:,2:2,:), [2], ray_integrals(:,6:6), s_hi=mask_edge)
   call integrate_profiles(mu, ray_integrals, ray_results)
 
   Mass    = (ray_results(1) + integral_results(1)) * 4.0_wp * pi * sqrt(kappa)*C**2 * r_e**3 / G
@@ -227,60 +226,6 @@ contains
     e_minus = exp( (gama_mu_0(s) + rho_mu_0(s))/2.0_wp ) / sqrt(1.0_wp - v_minus(s)**2) + ww_mu_0(s) * l_minus
   end subroutine compute_velocity_curvature
 end subroutine mass_radius
-
-! Radial quadrature, ray by ray, of integrands that vanish outside the fluid: d01gaf over the
-! fluid nodes 1..k and the surface s_*, where the enthalpy interpolated through the last
-! min(k,9) fluid nodes reaches enthalpy_min, with a zero integrand there. A surface within
-! 1e-4 DS of node k or k+1 is taken on that node. results(j,:) are the integrals along mu(j).
-subroutine surface_truncated_integrals(values, fluid, results)
-  use para_mod, only: wp, s_gp, DS, enthalpy, enthalpy_min
-  use toolkit_mod, only: integrate_profiles
-  use brent_mod, only: brent_core
-  use cheb_mod, only: cheb_std_base, cheb_get_val_point
-  implicit none
-  real(wp), intent(in) :: values(:,:,:)
-  logical, intent(in) :: fluid(:,:)
-  real(wp), intent(out) :: results(:,:)
-  integer, parameter :: MAX_FIT = 9
-  real(wp) :: nodes(size(values,1)+1), ray(size(values,1)+1, size(values,3)), coeffs(0:MAX_FIT-1)
-  real(wp) :: s_surface
-  integer :: j, k, n_fit, n_nodes
-
-  do j = 1, size(values,2)
-    if (all(values(:,j,:) == 0.0_wp)) then
-      results(j,:) = 0.0_wp
-      cycle
-    end if
-    k = count(fluid(:,j))
-    if (k < 4) error stop "surface_truncated_integrals: fewer than 4 fluid nodes on a ray"
-    if (k == size(s_gp) .or. .not. all(fluid(1:k,j))) &
-      error stop "surface_truncated_integrals: fluid on a ray does not run from the centre to a surface"
-    n_fit = min(k, MAX_FIT)
-    call cheb_std_base(n_fit-1, n_fit, s_gp(k-n_fit+1:k), enthalpy(k-n_fit+1:k,j) - enthalpy_min, &
-                       s_gp(k-n_fit+1), s_gp(k), coeffs(0:n_fit-1))
-    ! First pair [s_k, s_k + DS] (the fit is positive on fluid node k), then steps of about DS: near mass shedding the
-    ! fit dips below zero just outside the surface and rises again within a few DS, which x1.01 steps cross unseen.
-    call brent_core(s_gp(k) + 0.5_wp*DS, (s_gp(k) + DS)/(s_gp(k) + 0.5_wp*DS), (s_gp(k) + 0.5_wp*DS)/s_gp(k), &
-                    1.e-12_wp, s_surface, enthalpy_offset)
-    n_nodes = k + 1
-    nodes(1:k) = s_gp(1:k)
-    nodes(n_nodes) = s_surface
-    ray(1:k,:) = values(1:k,j,:)
-    ray(n_nodes,:) = 0.0_wp
-    if (abs(s_surface - s_gp(k)) <= 1.e-4_wp*DS) then
-      n_nodes = k
-    else if (abs(s_surface - s_gp(k+1)) <= 1.e-4_wp*DS) then
-      nodes(n_nodes) = s_gp(k+1)
-    end if
-    call integrate_profiles(nodes(1:n_nodes), ray(1:n_nodes,:), results(j,:))
-  end do
-contains
-  subroutine enthalpy_offset(x, fx)
-    real(wp), intent(in) :: x
-    real(wp), intent(out) :: fx
-    fx = cheb_get_val_point(n_fit-1, coeffs(0:n_fit-1), s_gp(k-n_fit+1), s_gp(k), x)
-  end subroutine enthalpy_offset
-end subroutine surface_truncated_integrals
 
 subroutine solution_properties()
   use sphere_mod, only: k2_from_surface_y
@@ -462,7 +407,7 @@ subroutine prepare_common_data(rho_0, gama_mu_0, rho_mu_0, ww_mu_0, gama_mu_1, r
   use para_mod, only: wp, SDIV, MDIV, has_scalar, &
                       gama, rho, ww, sphi, energy, MB, KSCALE, C
   implicit none
-  real(wp), dimension(SDIV,MDIV), intent(out) :: rho_0
+  real(wp), dimension(SDIV,MDIV), intent(out), optional :: rho_0
   real(wp), dimension(SDIV), intent(out) :: gama_mu_0, rho_mu_0, ww_mu_0, gama_mu_1, rho_mu_1, sphi_mu_0
   logical, intent(out) :: use_scalar
 
@@ -476,14 +421,16 @@ subroutine prepare_common_data(rho_0, gama_mu_0, rho_mu_0, ww_mu_0, gama_mu_1, r
   ww_mu_0 (:)  = ww  (:,1)
   sphi_mu_0(:) = merge( sphi(:,1), 0.0_wp, use_scalar )
 
-  block
-    integer :: s_, m_
-    real(wp) :: n0_val
-    do m_ = 1, MDIV; do s_ = 1, SDIV
+  if (present(rho_0)) then
+    block
+      integer :: s_, m_
+      real(wp) :: n0_val
+      do m_ = 1, MDIV; do s_ = 1, SDIV
         n0_val = n0_at_e(energy(s_,m_))
         rho_0(s_,m_) = n0_val * MB * KSCALE * C**2
-    end do; end do
-  end block
+      end do; end do
+    end block
+  end if
 end subroutine prepare_common_data
   
 function moment_inertia() result(val)
