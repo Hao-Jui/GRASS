@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — EOS rows d0a1fed (lane, not landed): PT flat rows allowed, APR4 gone; DD2_PT and PWP_Boyle still refused
+
+- Constructor accepts drops <= 1e-12 relative in p AND h on a flagged transition row (h, the chemical potential, is
+  flat across a first-order transition; DD2_PT row 1001: p -1.6e-14, h -3.2e-14, 19 printed digits); other rows strict.
+  New test_eos assert: 1e-10 drop on an unflagged row refused (97 assertions pass).
+- DD2_PT is still refused, now by the surface floor: census ln h1 = 1.0e-12, ln h_s = -6.18e-8, i.e. its h column is
+  normalised to h(row 1) = 1 while the polytrope below row 1 needs 1 + 6.2e-8. Same class: BSk21/SLy_analytic_4000
+  (ln h_s -2.6e-6, -2.7e-6). All three also carry the ~1 % e vs n*MB mismatch (cause not checked; m_u vs m_n would
+  give 0.86 %).
+- PWP_Boyle: every EOS refused, not only APR4: today's builder drops p by 0.42 % at 1.83e8 g/cm^3 (crust boundary
+  1.826e8) for MPA1, H4, BHF, FPS; main-tree *_7pc tables came from an older builder. Likely cause (unverified): the
+  crust K/Lambda/a (`gpp.F90:18-36`) are hardcoded 4-digit values instead of being derived from continuity, as the core
+  is (`calculate_matching_parameters`) and as PWP_Read does for its crust. Default name now MPA1 (12 names).
+
 ## 2026-12-01 — OWNER: refused EOS tables deleted (except BSk21/SLy_analytic_4000); PT flat-p allowed; APR4 out of PWP_Boyle
 
 - Owner: "allow pressure that is flat to within rounding at a transition row, remove APR4 from PWP_Boyle. keep
