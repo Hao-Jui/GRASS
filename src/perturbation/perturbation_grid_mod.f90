@@ -73,11 +73,15 @@ contains
   ! in the first integral of the root search), EOS state at the first-integral enthalpy (log_enthalpy, bounded below by
   ! the surface) and volume weights (northern half, azimuth included).
   subroutine surface_fitted_quadrature(s, mu, wm, x, q, e, p, cs2, volume, log_enthalpy, density_response)
-    use para_mod, only: r_e, Omega_e, enthalpy_min, h_center, eos_log_h => log_h
+    use, intrinsic :: iso_fortran_env, only: error_unit
+    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
+    use para_mod, only: r_e, Omega_e, enthalpy_min, h_center, eos_log_h => log_h, s_gp, native_mu => mu, SDIV, MDIV
     use toolkit_mod, only: n_order
     use brent_mod, only: brent_core
-    use eos_mod, only: pe_at_h, p_at_e_dual, tail_gamma
+    use eos_mod, only: pe_at_h, p_at_e_dual, tail_gamma, find_cell
     use ad_mod, only: dual, dual_var
+    use green_evaluation_mod, only: green_state_ready
+    use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity
     real(wp), intent(in) :: s(:), mu(:), wm(:)
     real(wp), allocatable, intent(out) :: x(:,:), q(:,:,:,:), e(:,:), p(:,:), cs2(:,:), volume(:,:)
     real(wp), allocatable, intent(out), optional :: log_enthalpy(:,:)
@@ -85,20 +89,32 @@ contains
     type(dual) :: p_dual
     real(wp), allocatable :: switches(:), breaks(:), ray_x(:), ray_w(:), nodes(:,:), weights(:,:), green_q(:,:,:)
     real(wp) :: s_surface(size(mu)), gx(FITTED_PANEL_NODES), gw(FITTED_PANEL_NODES)
+    real(wp) :: native_roots(MDIV), ray_roots(2), mu_abs
     real(wp) :: s_join, join_enthalpy, level, rr, log_h, exponent, fx
     integer :: ray_points(size(mu)), ns, nm, n_q, i, j, last, status
+    integer :: ray_lo, ray_hi, first_native, last_native
 
     ns = size(s)
     nm = size(mu)
+    if (.not. green_state_ready(native_roots)) error stop 'surface_fitted_quadrature: no Green representation'
     exponent = 1._wp/(tail_gamma-1._wp)-1._wp
     join_enthalpy = exp(eos_log_h(1))
     switches = 0.5_wp*(s(n_order+2:ns-n_order)+s(n_order+3:ns-n_order+1))
     call gauss_legendre(FITTED_PANEL_NODES, gx, gw)
     allocate(nodes(FITTED_PANEL_NODES*(ns+2),nm), weights(FITTED_PANEL_NODES*(ns+2),nm))
     do j = 1, nm
-      s_surface(j) = level_image(enthalpy_min)
+      mu_abs = abs(mu(j))
+      ray_lo = find_cell(native_mu, mu_abs)
+      ray_hi = min(MDIV, ray_lo+1)
+      if (mu_abs == native_mu(ray_lo)) ray_hi = ray_lo
+      if (mu_abs == native_mu(ray_hi)) ray_lo = ray_hi
+      ray_roots = native_roots([ray_lo,ray_hi])
+      ! Allow a cell on either side for the difference between the cell and point first integrals.
+      first_native = max(1, find_cell(s_gp, minval(ray_roots))-1)
+      last_native = min(SDIV, find_cell(s_gp, maxval(ray_roots))+2)
+      s_surface(j) = level_image(enthalpy_min, s_gp(last_native))
       s_join = 0._wp
-      if (h_center > join_enthalpy) s_join = level_image(join_enthalpy)
+      if (h_center > join_enthalpy) s_join = level_image(join_enthalpy, s_surface(j))
       if (s_join > 0._wp .and. s_join < s_surface(j)) then
         breaks = [0._wp, pack(switches, switches < s_join), s_join, &
           pack(switches, switches >= s_join .and. switches < s_surface(j))]
@@ -154,21 +170,77 @@ contains
       end do
     end do
   contains
-    ! The point of ray j where the first integral reaches target (below the last node above it).
-    real(wp) function level_image(target) result(image)
-      real(wp), intent(in) :: target
-      real(wp) :: fx, guess
-      integer :: i, last_fluid
+    ! First outward crossing on the scan, including minima that fall between scan points near the native roots.
+    real(wp) function level_image(target, upper) result(image)
+      real(wp), intent(in) :: target, upper
+      real(wp), parameter :: relative_tol = 8._wp*epsilon(1._wp)
+      real(wp) :: left, right, f_left, f_right, slope_left, slope_right, turn, f_turn, minimum, minimum_s
+      integer :: node, native
+      logical :: found
 
       level = target
-      last_fluid = 1
-      do i = 2, ns
-        call surface_enthalpy(s(i), fx)
-        if (fx <= 0._wp) exit
-        last_fluid = i
+      left = s(1)
+      call surface_enthalpy(left, f_left)
+      if (.not. ieee_is_finite(f_left) .or. f_left <= 0._wp) error stop 'level_image: centre is not above level'
+      minimum = f_left
+      minimum_s = left
+      node = 2
+      native = first_native
+      do while (left < upper)
+        right = upper
+        if (node <= ns) right = min(right, s(node))
+        if (native <= last_native) right = min(right, s_gp(native))
+        if (node <= ns) then
+          if (right == s(node)) node = node+1
+        end if
+        if (native <= last_native) then
+          if (right == s_gp(native)) native = native+1
+        end if
+        if (right <= left) cycle
+
+        call surface_enthalpy(right, f_right)
+        if (.not. ieee_is_finite(f_right)) error stop 'level_image: invalid point enthalpy on scan'
+        if (left >= s_gp(first_native)) then
+          call surface_slope(left, slope_left)
+          call surface_slope(right, slope_right)
+          if (.not. all(ieee_is_finite([slope_left,slope_right]))) error stop 'level_image: invalid point slope on scan'
+          if (slope_left < 0._wp .and. slope_right >= 0._wp) then
+            call brent_core(left, 1._wp, 1._wp, 0._wp, turn, surface_slope, &
+              relative_tol=relative_tol, bracket=[left,right])
+            call surface_enthalpy(turn, f_turn)
+            if (.not. ieee_is_finite(f_turn)) error stop 'level_image: invalid point enthalpy at minimum'
+            if (f_turn < minimum) then
+              minimum = f_turn
+              minimum_s = turn
+            end if
+            if (f_turn <= 0._wp) then
+              right = turn
+              f_right = f_turn
+            end if
+          end if
+        end if
+        if (f_right <= 0._wp) then
+          call brent_core(left, 1._wp, 1._wp, 0._wp, image, surface_enthalpy, &
+            relative_tol=relative_tol, found=found, bracket=[left,right])
+          if (.not. found) error stop 'level_image: lost point enthalpy bracket'
+          return
+        end if
+        if (f_right < minimum) then
+          minimum = f_right
+          minimum_s = right
+        end if
+        left = right
       end do
-      guess = 0.5_wp*(s(last_fluid)+s(min(last_fluid+1, ns)))
-      call brent_core(guess, 1.01_wp, 1.01_wp, 0._wp, image, surface_enthalpy, relative_tol=8._wp*epsilon(1._wp))
+      ! At a native-ray tangency the point first integral can have no bracket. Use the saved cubic surface.
+      if (target == enthalpy_min .and. mu(j) == native_mu(ray_lo)) then
+        image = ray_roots(1)
+        return
+      end if
+      write(error_unit,'(A,I0,A,ES24.15)') 'level_image: ray ', j, ' mu ', mu(j)
+      write(error_unit,'(A,2ES24.15)') 'level_image: native roots ', ray_roots
+      write(error_unit,'(A,2ES24.15)') 'level_image: minimum search bounds ', s_gp(first_native), upper
+      write(error_unit,'(A,3ES24.15)') 'level_image: level, minimum s, h-level ', target, minimum_s, minimum
+      error stop 'level_image: no outward point enthalpy bracket'
     end function level_image
 
     subroutine surface_enthalpy(x, fx)
@@ -180,9 +252,26 @@ contains
       v = point_q(:,1,1)
       rr = r_e*x/(1._wp-x)
       norm_u = exp(v(1)+v(2))-rr**2*(1._wp-mu(j)**2)*exp(v(1)-v(2))*(Omega_e-v(4))**2
-      fx = -1._wp
+      fx = ieee_value(1._wp, ieee_quiet_nan)
       if (norm_u > 0._wp) fx = uniform_background_enthalpy(rr, mu(j), v)-level
     end subroutine surface_enthalpy
+
+    subroutine surface_slope(x, fx)
+      real(wp), intent(in) :: x
+      real(wp), intent(out) :: fx
+      type(stationary_point) :: at
+      real(wp) :: point_q(4,6,1), rr, norm_u, u(4), uc(4), grad_log_ut(4)
+
+      fx = 0._wp
+      if (x == 0._wp) return
+      call green_point_potentials([x], [mu(j)], point_q)
+      rr = r_e*x/(1._wp-x)
+      call prepare_point_geometry(rr, mu(j), point_q(:,:,1), at)
+      call circular_velocity(at%g, at%dg, Omega_e, norm_u, u, uc, grad_log_ut)
+      ! At fixed Omega_e the first integral has dH/dr = d log(u^t)/dr.
+      fx = ieee_value(1._wp, ieee_quiet_nan)
+      if (norm_u > 0._wp) fx = grad_log_ut(2)
+    end subroutine surface_slope
   end subroutine surface_fitted_quadrature
 
   ! Composite rule on the panels [breaks(k), breaks(k+1)] (nondecreasing; breaks(size) is the surface s_*): per

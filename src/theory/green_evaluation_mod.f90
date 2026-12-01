@@ -78,8 +78,11 @@ contains
     if (allocated(slot_s)) slot_s = -1._wp
   end subroutine green_state_reset
 
-  ! A representation of the current grid, with the cell tables it was made on.
-  logical function green_state_ready() result(usable)
+  ! A representation of the current grid, with the cell tables it was made on and its optional first roots.
+  logical function green_state_ready(first_roots) result(usable)
+    real(wp), intent(out), optional :: first_roots(:)
+    integer :: ray
+
     usable = ready
     if (.not. usable) return
     usable = size(state_grid) == SDIV .and. size(state_last) == MDIV
@@ -88,6 +91,11 @@ contains
     if (.not. usable .or. .not. allocated(cell_nodes)) return
     usable = size(cell_nodes) == SDIV
     if (usable) usable = all(cell_nodes == s_gp)
+    if (.not. usable .or. .not. present(first_roots)) return
+    if (size(first_roots) /= MDIV) error stop 'green_state_ready: first-root shape mismatch'
+    do ray = 1, MDIV
+      first_roots(ray) = state_roots(ray)%root_s(1)
+    end do
   end function green_state_ready
 
   ! D(n,route) and dD/ds at s, 0 <= s <= s_gp(SDIV), for the multipoles of the state (zero elsewhere).

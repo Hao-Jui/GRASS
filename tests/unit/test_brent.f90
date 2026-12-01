@@ -5,6 +5,7 @@ program test_brent
   implicit none
 
   real(wp) :: result_val
+  logical :: found
   real(wp), parameter :: tol_root = 1.0e-8_wp
   real(wp), parameter :: tol_assert = 1.0e-6_wp
   real(wp), parameter :: tiny_root = 0.50000012345678901_wp
@@ -36,6 +37,16 @@ program test_brent
   ! -----------------------------------------------------------------
   call brent_core(0.500625_wp, 1.01_wp, 1.01_wp, 1.e-12_wp, result_val, dip_residual)
   call assert_near("root below a guess inside a dip", 0.5_wp, result_val, tol_assert)
+
+  call brent_core(0.502_wp, 1.01_wp, 1.01_wp, 1.e-12_wp, result_val, dip_residual, &
+    bracket=[0.499_wp,0.502_wp])
+  call assert_near("first root in the supplied bracket", 0.5_wp, result_val, 2.e-12_wp)
+  call brent_core(0.502_wp, 1.01_wp, 1.01_wp, 1.e-12_wp, result_val, dip_residual, &
+    found=found, bracket=[0.499_wp,0.505_wp])
+  call assert_true("equal-sign supplied bracket is refused", .not. found)
+  call brent_core(0.502_wp, 1.01_wp, 1.01_wp, 0._wp, result_val, dip_residual, &
+    bracket=[0.499_wp,0.5_wp])
+  call assert_true("exact zero at the supplied upper bound", result_val == 0.5_wp)
 
   ! -----------------------------------------------------------------
   ! Tests 4-5: tol = 1e-12 is honoured without relative_tol, for a steep

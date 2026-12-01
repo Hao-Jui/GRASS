@@ -16,8 +16,9 @@ module brent_mod
 
 contains
 
-recursive subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value, f, small_guess, logfile, relative_tol, found)
-  use, intrinsic :: ieee_arithmetic, only: ieee_is_nan
+recursive subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value, f, small_guess, logfile, &
+    relative_tol, found, bracket)
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_nan, ieee_is_finite
   implicit none
 
   real(wp), intent(in)  :: x_guess, scale_up, scale_down, tol
@@ -27,6 +28,7 @@ recursive subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value
   character(*), intent(in), optional :: logfile
   real(wp), intent(in), optional :: relative_tol
   logical, intent(out), optional :: found ! with it present, a missing bracket is returned instead of fatal
+  real(wp), intent(in), optional :: bracket(2) ! fixed lower and upper endpoints
 
   real(wp) :: a, b, c, d, e, fa, fb, fc, p, q, r, s, xm, tol1, x0, fx0
   integer  :: iter
@@ -51,38 +53,48 @@ recursive subroutine brent_core(x_guess, scale_up, scale_down, tol, return_value
   !          mass shedding): once a pair fails, f(x0) is tested and a sign
   !          change takes [b, x0], the side below the guess.
   ! ====================================================================
-  have_fx0 = .false.
-  bracket_loop: do iter = 1, MAX_ITER_BRACKET
-    a = a * scale_up
-    b = b / scale_down
-
-    call f(a, fa)
-    call f(b, fb)
-
-    if (ieee_is_nan(fa)) then
-      a = a / scale_up
+  if (present(bracket)) then
+    if (all(ieee_is_finite(bracket)) .and. bracket(1) <= bracket(2)) then
+      a = bracket(2); b = bracket(1)
       call f(a, fa)
-    end if
-    if (ieee_is_nan(fb)) then
-      b = b * scale_down
       call f(b, fb)
+      if (ieee_is_finite(fa) .and. ieee_is_finite(fb)) &
+        bracketed = fa == 0._wp .or. fb == 0._wp .or. ((fa > 0._wp) .neqv. (fb > 0._wp))
     end if
+  else
+    have_fx0 = .false.
+    bracket_loop: do iter = 1, MAX_ITER_BRACKET
+      a = a * scale_up
+      b = b / scale_down
 
-    if (fa * fb <= 0.0_wp) then
-      bracketed = .true.
-      exit bracket_loop
-    end if
+      call f(a, fa)
+      call f(b, fb)
 
-    if (.not. have_fx0) then
-      call f(x0, fx0)
-      have_fx0 = .true.
-    end if
-    if (.not. ieee_is_nan(fx0) .and. fb * fx0 <= 0.0_wp) then
-      a = x0; fa = fx0
-      bracketed = .true.
-      exit bracket_loop
-    end if
-  end do bracket_loop
+      if (ieee_is_nan(fa)) then
+        a = a / scale_up
+        call f(a, fa)
+      end if
+      if (ieee_is_nan(fb)) then
+        b = b * scale_down
+        call f(b, fb)
+      end if
+
+      if (fa * fb <= 0.0_wp) then
+        bracketed = .true.
+        exit bracket_loop
+      end if
+
+      if (.not. have_fx0) then
+        call f(x0, fx0)
+        have_fx0 = .true.
+      end if
+      if (.not. ieee_is_nan(fx0) .and. fb * fx0 <= 0.0_wp) then
+        a = x0; fa = fx0
+        bracketed = .true.
+        exit bracket_loop
+      end if
+    end do bracket_loop
+  end if
 
   ! ====================================================================
   ! PHASE 2: Fallback — sweep a fine grid and log f(x) for diagnostics.
