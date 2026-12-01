@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Owner: C^1 sound speed for MPA1_SR22 = C^1 join + smooth crust fit (option 2); loader unchanged
+
+- Facts given to the owner: GRASS reads only columns 1-4 and rebuilds p(e) by log-space PCHIP (`eos_mod.f90:32-37`,
+  `pchip_slopes` :199), so solver c_s^2 is C^0 at rows for any table (loader change not chosen); SR22's SLy crust rows
+  have c_s^2 jumps up to x2.1; the join matches c_s^2 but not its slope. rg found no dc_s^2/dr use in the QNM and
+  perturbation code (c_s^2 values only, via h n / c_s^2); not proven unused.
+- Chosen: crust rows replaced by a smooth causal fit Upsilon_c(x) to the SLy rows (crust term count a parameter,
+  `crust_rows=raw|smooth`), core lambda0 and lambda1 fixed from the crust fit at p0. Lane sr22 (resumed, brief
+  `brief_sr22c1_sol_20261201.md`).
+
 ## 2026-12-01 — MPA1_SR22 added to the M-R and c_s^2 figures; SR22 keeps SLy's crust c_s^2 jumps; main-tree run outputs overwritten by mistake
 
 - Owner "add MPA1_SR.dat into M-R curve plot and c_s^2 vs h plot" (MPA1_SR is already in both; read as MPA1_SR22).
