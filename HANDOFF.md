@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — qtail low-spin pole Im: NOT the route or trial space; the error follows the MPA1_qtail model (seeded discriminator)
+
+- [M] lane keplerqtail turn 5, v4 seeded driver ported to c0689ad (scratch; adaptations listed in
+  `scratchpad/kepler_qtail/seeded-comparison`), 801 x 16, one thread, ~25 s and 6.0-6.5 GiB each:
+  anchor MPA1_SR chi .30 F (8,3) Im 1.44107265e-5 (v4 1.4411e-5, 1.4e-9 relative), TT 1.4518e-5 (0.74 %);
+  qtail chi .10 F (8,3) Im 2.2095e-6 vs TT 1.7369e-7 (12.7x); qtail chi .30 F (8,3) Im 1.23202e-5 vs TT 1.45331e-5
+  (15.2 %); qtail chi .30 F (12,2) seeded Im 1.23239e-5 = survey pole (2.8e-9 relative). Residuals <= 5e-16.
+- Verdict by the pre-registered test: (B) model/EOS side; the route and trial space are excluded (same error with
+  (8,3) and (12,2), seeded or surveyed). Radial-resolution dependence NOT measured, so "envelope under-resolved"
+  vs "tail structure (Gamma dip to 0.909, C1 join)" is open. The error does not scale like Omega^4 (F Im ~1-2e-6 code
+  from chi .05 to .25, -9.5e-6 at .025): a spin-independent floor, not radiation.
+- chi .60 rerun done (266 s, 6.73 GiB, F gap 0.95 %; H1 Re step -16.9 Hz flagged, .60 below .65); figure re-rendered
+  with all 18 models (`plots/quasiradial_f_spin_mpa1.pdf`).
+- Next discriminator (not run): displacement-route F pole Im on the qtail sphere (exact answer 0) at 401 and 801
+  radial, SR sphere at 401 as control (v4 SR sphere at 801: -2.2e-9 code); a floor shrinking with resolution ->
+  envelope resolution, a fixed floor -> tail structure.
+
 ## 2026-12-01 — MPA1_qtail vs MPA1_SR figure Im: TT agrees, pole Im does not; EOS not yet implicated (desk, nothing run)
 
 - [M, existing tables] F TT width (code), v4 MPA1_SR seeded vs qtail survey: chi .10 1.7308e-7 vs 1.7369e-7, .30
