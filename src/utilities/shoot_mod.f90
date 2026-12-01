@@ -2,7 +2,7 @@ module shoot_mod
   use para_mod, only: wp
   use shoot_solver_2d_mod, only: newton_state, init_newton_state, reset_newton_state, &
                                  solve_linear, clamp_step, from_solver_coords, to_solver_coords, &
-                                 broyden_update, commit_state
+                                 broyden_update, commit_state, line_search
   use shoot_solver_1d_types_mod, only: newton_state_1d
   use shoot_solver_1d_hc_mod, only: reset_newton_state_1d, solve_linear_1d, &
     line_search_1d, from_solver_coord_1d, to_solver_coord_1d, &
@@ -79,16 +79,20 @@ contains
                         accuracy, n_of_relaxation_steps, start, finish,FIX2
     use neutral_constraint_mod, only: finish_neutral_constraint, coarse_neutral, promote_neutral_reference
     use rotation_solver_mod, only: rotation_solver
+    use shoot_solver_2d_helpers_mod, only: evaluate_solution
     use miscellaneous_mod, only: print_converged_block
     integer :: it
     logical :: neutral_accepted, neutral_active, coarse_converged
+    logical :: kepler_active, reuse_trial, valid
     real(wp) :: er_best, axis_sensitivity, unit_step(2), rep_plus, rep_minus, hc_unused
+    real(wp) :: surface_root
     integer  :: n_stall
     integer, parameter :: STALL_LIMIT = 8
     real(wp), parameter :: STALL_TOL = 1.e-6_wp
     real(wp), parameter :: coarse_axis_tol = 1.7e-4_wp
 
     neutral_active = shooting == SHOOT_2D .and. trim(FIX2) == 'neutral'
+    kepler_active = shooting == SHOOT_2D .and. trim(FIX2) == 'kepler'
     select case (shooting)
     case (SHOOT_FIX1_HC)
       call reset_newton_state_1d(solver_state_1d); prev_er1d = huge(1._wp)
@@ -102,9 +106,13 @@ contains
     er = 1.e99_wp
     er_best = huge(1._wp)
     n_stall = 0
+    reuse_trial = .false.
     do
-      call cpu_time(start)
-      n_of_relaxation_steps = 0; call evaluate_and_update
+      if (.not. reuse_trial) then
+        call cpu_time(start)
+        n_of_relaxation_steps = 0
+      end if
+      call evaluate_and_update(reuse_trial)
       call cpu_time(finish)
       write(*,"(A,ES15.6,5X,A,I5,5X,A,F8.3)") &
             "Error: ", er, &
@@ -166,7 +174,11 @@ contains
         error stop "Shooting stalled"
       end if
 
-      call apply_newton_step
+      if (kepler_active) then
+        call cpu_time(start)
+        n_of_relaxation_steps = 0
+      end if
+      call apply_newton_step(reuse_trial)
       if (need_cycle) cycle
 
       it = it + 1
@@ -178,7 +190,16 @@ contains
 
     if (.not. neutral_active) then
       output = .true.
-      call rotation_solver; call solution_properties
+      if (kepler_active) then
+        h_new = h_center; r_new = r_ratio
+        call evaluate_solution(h_new, r_new, F, rho0, ee, er, valid, surface_root)
+        write(*,'(A,ES24.15)') 'Kepler equatorial first root: ', surface_root
+        if (.not. valid) error stop 'Kepler: refreshed model has an invalid equatorial surface'
+        if (er > accuracy) error stop 'Kepler: refreshed model misses the shooting targets'
+      else
+        call rotation_solver
+      end if
+      call solution_properties
     end if
     output = .false.
 
@@ -243,14 +264,17 @@ contains
     end if
   end subroutine damp_2d_step_near_spherical
 
-  subroutine apply_newton_step
+  subroutine apply_newton_step(reuse_trial)
     use para_mod, only: h_center, r_ratio, shooting, &
-                        SHOOT_FIX1_HC, SHOOT_FIX2_RP, SHOOT_2D, accuracy
+                        SHOOT_FIX1_HC, SHOOT_FIX2_RP, SHOOT_2D, accuracy, FIX2
     use shoot_solver_2d_helpers_mod, only: evaluate_solution
     use shoot_solver_1d_hc_helpers_mod, only: evaluate_solution_1d
     use shoot_solver_1d_r_ratio_helpers_mod, only: evaluate_solution_rp
+    logical, intent(out) :: reuse_trial
+    real(wp) :: accepted_F(2)
 
     need_cycle = .false.
+    reuse_trial = .false.
     select case (shooting)
     case (SHOOT_FIX1_HC)
       rhs1d = -F1d
@@ -313,6 +337,14 @@ contains
 
       call clamp_step(delta_x)
       call damp_2d_step_near_spherical(x, delta_x, r_ratio)
+      if (trim(FIX2) == 'kepler') then
+        call line_search(x, F, delta_x, evaluate_solution, J_est=solver_state%J, success=step_ok, &
+                         F_accepted=accepted_F, rho0_accepted=rho0, ee_accepted=ee, er_accepted=er)
+        if (.not. step_ok) error stop 'Kepler: line search found no valid residual-reducing step'
+        F = accepted_F
+        reuse_trial = .true.
+        return
+      end if
       x = x + delta_x
       call from_solver_coords(x, h_new, r_new)
       h_center = h_new
@@ -321,14 +353,17 @@ contains
     end select
   end subroutine apply_newton_step
 
-  subroutine evaluate_and_update
+  subroutine evaluate_and_update(reuse_trial)
     use para_mod, only: h_center, r_ratio, shooting, &
-                        SHOOT_FIX1_HC, SHOOT_FIX2_RP, SHOOT_2D,FIX2
+                        SHOOT_FIX1_HC, SHOOT_FIX2_RP, SHOOT_2D, FIX2, accuracy
     use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
     use neutral_constraint_mod, only: accept_neutral_reference, coarse_neutral
     use shoot_solver_2d_helpers_mod, only: evaluate_solution, build_jacobian
     use shoot_solver_1d_hc_helpers_mod, only: evaluate_solution_1d, build_jacobian_1d
     use shoot_solver_1d_r_ratio_helpers_mod, only: evaluate_solution_rp, build_jacobian_rp
+    logical, intent(in) :: reuse_trial
+    logical :: kepler, valid
+    real(wp) :: surface_root
 
     select case (shooting)
     case (SHOOT_FIX1_HC)
@@ -363,15 +398,28 @@ contains
       call commit_state_1d(solver_state_rp, x_rp, F_rp)
 
     case (SHOOT_2D)
-      call evaluate_solution(h_center, r_ratio, F, rho0, ee, er)
+      kepler = trim(FIX2) == 'kepler'
+      if (.not. reuse_trial) then
+        if (kepler) then
+          h_new = h_center; r_new = r_ratio
+          call evaluate_solution(h_new, r_new, F, rho0, ee, er, valid, surface_root)
+          if (.not. valid) then
+            write(*,'(A,ES24.15)') 'Kepler starting equatorial first root: ', surface_root
+            error stop 'Kepler: starting model has an invalid equatorial surface'
+          end if
+        else
+          call evaluate_solution(h_center, r_ratio, F, rho0, ee, er)
+        end if
+      end if
       if (trim(FIX2) == 'neutral' .and. coarse_neutral .and. .not. ieee_is_finite(er)) return
       if (trim(FIX2)=='neutral') call accept_neutral_reference()
       call to_solver_coords(h_center, r_ratio, x)
 
       if (solver_state%has_jacobian) then
         call broyden_update(solver_state, x, F)
-      else
+      else if (.not. kepler .or. er > accuracy) then
         call build_jacobian(solver_state, x, F, h_center, r_ratio, rho0, ee, er, reuse_base=.true.)
+        if (kepler .and. .not. solver_state%has_jacobian) error stop 'Kepler: no valid finite-difference Jacobian'
         write(*,*) "Jacobian built"
         call to_solver_coords(h_center, r_ratio, x)
       endif

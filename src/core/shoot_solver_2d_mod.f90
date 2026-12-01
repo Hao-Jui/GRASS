@@ -20,10 +20,12 @@ module shoot_solver_2d_mod
   end type newton_state
 
   abstract interface
-    subroutine evaluation_function(hc, rep, F, rho0, ee, er)
+    subroutine evaluation_function(hc, rep, F, rho0, ee, er, valid, surface_root)
       import :: wp
       real(wp), intent(in)  :: hc, rep
       real(wp), intent(out) :: F(2), rho0, ee, er
+      logical, intent(out), optional :: valid
+      real(wp), intent(out), optional :: surface_root
     end subroutine evaluation_function
   end interface
 
@@ -134,26 +136,27 @@ contains
     state%has_prev = .true.
   end subroutine commit_state
 
-  subroutine line_search(x_current, F_current, delta_x, evaluate_func, final_delta, J_est, success)
+  subroutine line_search(x_current, F_current, delta_x, evaluate_func, final_delta, J_est, success, &
+                         F_accepted, rho0_accepted, ee_accepted, er_accepted)
     ! Armijo backtracking on phi = 0.5*|F|^2; uses Jacobian estimate when supplied for slope
     procedure(evaluation_function) :: evaluate_func
     real(wp), intent(in)    :: x_current(2), F_current(2), delta_x(2)
-    real(wp), intent(out)   :: final_delta(2)
+    real(wp), intent(out), optional :: final_delta(2)
     real(wp), intent(in), optional :: J_est(2,2)
     logical, intent(out), optional :: success
+    real(wp), intent(out), optional :: F_accepted(2), rho0_accepted, ee_accepted, er_accepted
     
     integer, parameter :: max_iter = 10
     real(wp), parameter :: TAU = 0.5_wp
     real(wp), parameter :: C1 = 1.e-4_wp
     real(wp)             :: alpha
     real(wp)             :: x_trial(2), F_trial(2), hc_trial, rep_trial
-    real(wp)             :: rho0_tmp, ee_tmp, er_tmp
+    real(wp)             :: rho0_tmp, ee_tmp, er_tmp, surface_root
     real(wp)             :: phi_old, phi_new, slope0
     integer             :: i
-    logical             :: ok
+    logical             :: ok, valid
 
     alpha = 1._wp
-    final_delta = delta_x
     phi_old = 0.5_wp * dot_product(F_current, F_current)
     ok = .false.
 
@@ -167,16 +170,27 @@ contains
     do i = 1, max_iter
       x_trial = x_current + alpha * delta_x
       call from_solver_coords(x_trial, hc_trial, rep_trial)
-      call evaluate_func(hc_trial, rep_trial, F_trial, rho0_tmp, ee_tmp, er_tmp)
+      call evaluate_func(hc_trial, rep_trial, F_trial, rho0_tmp, ee_tmp, er_tmp, valid, surface_root)
 
-      phi_new = 0.5_wp * dot_product(F_trial, F_trial)
-      if (phi_new <= phi_old + c1 * alpha * slope0) then
-        ok = .true.
-        exit
+      if (valid) then
+        phi_new = 0.5_wp * dot_product(F_trial, F_trial)
+        if (phi_new <= phi_old + c1 * alpha * slope0) then
+          ok = .true.
+          if (present(F_accepted)) F_accepted = F_trial
+          if (present(rho0_accepted)) rho0_accepted = rho0_tmp
+          if (present(ee_accepted)) ee_accepted = ee_tmp
+          if (present(er_accepted)) er_accepted = er_tmp
+          exit
+        end if
+        write(*,'(A,4ES24.15)') 'Line search rejected (residual), alpha, h_c, r_ratio, error: ', &
+          alpha, hc_trial, rep_trial, er_tmp
+      else
+        write(*,'(A,4ES24.15)') 'Line search rejected (surface), alpha, h_c, r_ratio, root: ', &
+          alpha, hc_trial, rep_trial, surface_root
       end if
       alpha = alpha * tau
     end do
-    final_delta = alpha * delta_x
+    if (present(final_delta)) final_delta = alpha * delta_x
     if (present(success)) success = ok
   end subroutine line_search
 end module shoot_solver_2d_mod
@@ -194,16 +208,38 @@ module shoot_solver_2d_helpers_mod
   use neutral_constraint_mod, only: evaluate_neutral_constraint, coarse_neutral
   implicit none
 contains
-  subroutine evaluate_solution(hc, rep, F, rho0, ee, er)
+  subroutine evaluate_solution(hc, rep, F, rho0, ee, er, valid, surface_root)
+    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
+    use cell_green_mod, only: ray_first_integral, ray_roots
+    use para_mod, only: SDIV, DS, s_e, r_e
     real(wp), intent(in)  :: hc, rep
     real(wp), intent(out) :: F(2), rho0, ee, er
+    logical, intent(out), optional :: valid
+    real(wp), intent(out), optional :: surface_root
     real(wp) :: deviA, deviB
+    logical :: surface_valid
 
     r_ratio  = rep
     h_center = hc
 
     call rotation_solver
-    call mass_radius
+    surface_valid = .true.
+    if (present(surface_root)) surface_root = ieee_value(0._wp, ieee_quiet_nan)
+    if (trim(FIX2) == 'kepler') then
+      block
+        real(wp) :: raw_h(SDIV), root
+        integer :: last
+        type(ray_roots) :: roots
+
+        call ray_first_integral(1, .false., r_e, raw_h, last, roots=roots)
+        root = roots%root_s(1)
+        surface_valid = .false.
+        if (ieee_is_finite(root)) surface_valid = abs(root-s_e) <= DS
+        if (present(surface_root)) surface_root = root
+      end block
+    end if
+    if (present(valid)) valid = surface_valid
+    if (surface_valid) call mass_radius
 
     rho0 = n0_at_h(h_center)
     ee   = e_at_h (h_center)
@@ -234,6 +270,7 @@ contains
     F(2) = deviB
     er   = abs(deviA) + abs(deviB)
 
+    if (.not. surface_valid) return
     if (trim(FIX2) == 'neutral' .and. coarse_neutral .and. ieee_is_finite(deviA) .and. .not. ieee_is_finite(deviB)) return
     if (.not. ieee_is_finite(deviA) .or. .not. ieee_is_finite(deviB) .or. .not. ieee_is_finite(er)) then
       write(*,*) "evaluate_solution: non-finite residual detected"
@@ -255,17 +292,37 @@ contains
     real(wp), intent(inout) :: rho0, ee, er
     logical, intent(in), optional :: reuse_base
     real(wp) :: delta(2), xp(2), Fp(2), rho_tmp, ee_tmp, er_tmp
-    real(wp) :: hc_p, rep_p
+    real(wp) :: hc_p, rep_p, displacement, surface_root
+    logical :: kepler, valid
     integer :: i
 
+    kepler = trim(FIX2) == 'kepler'
     delta = max(abs(x), 1._wp) * epsilon(x(1))**(1._wp/3._wp)
     do i = 1, 2
       xp = x
       xp(i) = xp(i) + delta(i)
       call from_solver_coords(xp, hc_p, rep_p)
-      call evaluate_solution(hc_p, rep_p, Fp, rho_tmp, ee_tmp, er_tmp)
-      if (.not. ieee_is_finite(er_tmp)) exit
-      state%J(:,i) = (Fp - F) / delta(i)
+      if (kepler) then
+        displacement = delta(i)
+        call evaluate_solution(hc_p, rep_p, Fp, rho_tmp, ee_tmp, er_tmp, valid, surface_root)
+        if (.not. valid) then
+          write(*,'(A,I0,A,ES24.15)') 'Kepler Jacobian probe rejected, column ', i, ', root: ', surface_root
+          displacement = -delta(i)
+          xp(i) = x(i) + displacement
+          call from_solver_coords(xp, hc_p, rep_p)
+          call evaluate_solution(hc_p, rep_p, Fp, rho_tmp, ee_tmp, er_tmp, valid, surface_root)
+          if (.not. valid) then
+            write(*,'(A,I0,A,ES24.15)') 'Kepler opposite Jacobian probe rejected, column ', i, ', root: ', surface_root
+            exit
+          end if
+        end if
+        if (.not. ieee_is_finite(er_tmp)) exit
+        state%J(:,i) = (Fp - F) / displacement
+      else
+        call evaluate_solution(hc_p, rep_p, Fp, rho_tmp, ee_tmp, er_tmp)
+        if (.not. ieee_is_finite(er_tmp)) exit
+        state%J(:,i) = (Fp - F) / delta(i)
+      end if
     enddo
 
     state%has_jacobian = i > 2
@@ -273,7 +330,17 @@ contains
 
     call from_solver_coords(x, hc, rep)
     ! Caller can skip recomputing the base residual if it was just evaluated
-    if (.not. (present(reuse_base) .and. reuse_base)) then
+    if (present(reuse_base)) then
+      if (reuse_base) return
+    end if
+    if (kepler) then
+      hc_p = hc; rep_p = rep
+      call evaluate_solution(hc_p, rep_p, F, rho0, ee, er, valid, surface_root)
+      if (.not. valid) then
+        write(*,'(A,ES24.15)') 'Kepler Jacobian base rejected, root: ', surface_root
+        state%has_jacobian = .false.
+      end if
+    else
       call evaluate_solution(hc, rep, F, rho0, ee, er)
     end if
   end subroutine build_jacobian
