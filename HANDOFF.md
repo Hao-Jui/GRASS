@@ -6,6 +6,21 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Cowling exterior prefix LANDED d54a0f5 (owner-accepted rounding-level IL change)
+- `prepare_cowling_compression` (`src/qnm/potential/potential_qnm_mod.f90:~1665`) builds the 90 exterior terms for IL
+  surveys and the same producer completes the series on a general (interior) query, public export or nested
+  restriction; private `cowling_full_terms`, optional `prefix_only` on the two producers, private
+  `run_potential_background_survey` (label path without the tail). Rotating export check in `test_potential_qnm`.
+- [M] Cowling setup 13.141 -> 0.633 s (instrumented pair, 4530 -> 90 terms). Owner shoot one thread, 0807013 pair:
+  327.74 -> 299.97 s. m = 0 rows incl. TT byte-equal; IL +2 / -2 max |dIm| 7.7e-14 / 2.09e-12 code units (GCC
+  contraction at :1743, owner accepted); counts 23/17, Re, labels, windows equal. Suite 74/74, 473.9 s.
+- [M] Timing noise: the same 0807013 code ran 296.19 s (Opus lane, 19:2x) and 327.74 s (this pair, 20:1x), ~10 %
+  apart on this laptop; trust in-pair deltas and stage timers, not cross-run walls. Current owner shoot one thread:
+  ~285-300 s.
+- Evidence `records/qnm/cowling_prefix_landing_evidence.tar.zst` (+ .md5, logs and patches); full traces (12 GB raw,
+  deleted after archiving) `~/.celephais/logs/cowlingprefix_sol_20261130_full_evidence.tar.zst` md5
+  57e1abf99ae376eb92bb01f7ca1c607a.
+
 ## 2026-11-30 — Owner ruling: accept the Cowling exterior-prefix change with rounding-level IL Im movement ("accept")
 - Diagnosis (Cowling lane turns 3-4): Cowling coefficients, weights and results byte-equal on all 234 shared query
   keys; the first differing byte is one producer entry, `weighted(24,5)`, where GCC (-O3 -march=native, default fp
