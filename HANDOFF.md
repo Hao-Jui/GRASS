@@ -17,9 +17,10 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 - [M] Timing noise: the same 0807013 code ran 296.19 s (Opus lane, 19:2x) and 327.74 s (this pair, 20:1x), ~10 %
   apart on this laptop; trust in-pair deltas and stage timers, not cross-run walls. Current owner shoot one thread:
   ~285-300 s.
-- Evidence `records/qnm/cowling_prefix_landing_evidence.tar.zst` (+ .md5, logs and patches); full traces (12 GB raw,
-  deleted after archiving) `~/.celephais/logs/cowlingprefix_sol_20261130_full_evidence.tar.zst` md5
-  57e1abf99ae376eb92bb01f7ca1c607a.
+- Evidence `records/qnm/cowling_prefix_landing_evidence.tar.zst` (+ .md5, logs and patches); all files < 400 KB
+  (per-call trace slices, scripts) `~/.celephais/logs/cowlingprefix_sol_20261130_full_evidence.tar.zst` md5
+  57e1abf99ae376eb92bb01f7ca1c607a. Deleted unarchived: 12 GB raw training-jet/operand traces, binaries, a 64 MB
+  source-tree copy (conclusions in the comparison logs).
 
 ## 2026-11-30 — Owner ruling: accept the Cowling exterior-prefix change with rounding-level IL Im movement ("accept")
 - Diagnosis (Cowling lane turns 3-4): Cowling coefficients, weights and results byte-equal on all 234 shared query
