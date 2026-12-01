@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — OWNER: EOS loader = read table + PCHIP only; other duties to the table constructors (design round dispatched)
+
+- Owner (verbatim): "for the EOS loader, just simply read the table and find the PCHI[P] fit. others should be delegated
+  to table constructor".
+- [C] Duties beyond read + PCHIP today (`eos_mod.f90` loadEos): polytropic tail below row 1 (tail_gamma = PCHIP slope of
+  p(n0) at row 1, a, K, surface h -> enthalpy_min), leading-row skip (Gamma <= 1.1), phase-transition detection
+  (GAMMA_PT, p_at_PT -> `toolkit_mod.f90:159-166`), checks (h(1) > 1, tail Gamma in (1, 2], no PT in the first rows),
+  stiffness diagnostic. Tail consumers include `eos_product_quadrature_mod.f90:124-135`, `perturbation_grid_mod.f90:100`,
+  `displacement_qnm_mod.f90:849` (surface power 1/(Gamma-1)). First-row densities: SLy/MPA1/MPA1_SR22 1e3, APR4 1e4,
+  MPA1_qtail 9, MPA1_SR 8.2e13 g/cm^3 (its loader tail carries the whole envelope).
+- Design lane (Opus, worktree `GRASS.wt/eos_split`, brief `brief_eossplit_opus_20261201.md`): inventory with consumers,
+  92-table census, table format/constructor design, migration and validation plan; record only, no code.
+- Also confirmed (owner question): the MPA1_qtail tail uses Celephais quadratic_gamma_v1's shape
+  (`cold_spectral.hh:236-262`: Gamma = gs + g1 f + g2 f^2, f = H/H_join, value and slope matched at the join); Celephais fixes
+  gs = 4/3 and solves the join H (monotone branch, budget 0.0153 at p0 = 1.51e33); qtail fixes H0 = SLy budget 0.0203 at
+  MPA1_SR's first row (1.95e32) and solves gs = 1.781 (non-monotone, dip 0.909).
+
 ## 2026-12-01 — OWNER: one SR form in the code; losers removed once the winner is known
 
 - Owner (verbatim): "I only want one form of SR in the code. once we know the final winner, the losers gone."
