@@ -133,6 +133,14 @@ module qnm_mode_mod
       real(wp), intent(out), optional :: pole_distance, margin, rcond
     end subroutine survey_split
 
+    ! A root certified on a true evaluation at evaluated (not a Taylor prediction), with the returned root and the
+    ! eigenvector; called before the next closure call.
+    subroutine survey_certified(state, evaluated, root, vector)
+      import :: wp
+      class(*), intent(inout) :: state
+      complex(wp), intent(in) :: evaluated, root, vector(:)
+    end subroutine survey_certified
+
     subroutine survey_nodes(state, vector, nodes)
       import :: wp
       class(*), intent(in) :: state
@@ -164,6 +172,7 @@ module qnm_mode_mod
     procedure(survey_evaluate), nopass, pointer :: evaluate => null()
     procedure(survey_split), nopass, pointer :: split => null()
     procedure(survey_split), nopass, pointer :: certify_split => null()
+    procedure(survey_certified), nopass, pointer :: certified => null()
     logical :: quadratic_exact = .false.
     logical :: keep_training_pencils = .false.
     complex(wp) :: direction = (1._wp, 0._wp)
@@ -1262,6 +1271,10 @@ contains
                   if (abs(exact_step) <= stop_tolerance*abs(omega) .and. &
                       abs(corrected-omega) <= certification_distance*abs(corrected)) accepted_step = exact_step
                 end if
+                if (accepted .and. present(survey)) then
+                  if (associated(survey%certified)) &
+                    call survey%certified(survey%closure, omega, omega-accepted_step, vector)
+                end if
               end if
               return
             end if
@@ -1891,9 +1904,10 @@ contains
   ! returns to fallback, or every window when it is refused, is surveyed by the window rule, its samples cached.
   ! prepare installs a trial set in state. evaluate returns its unscaled eigenvalue and pencil on success.
   ! Counts record actual closure calls, including failed calls and excluding cache hits.
+  ! certified (survey_certified) sees each root certified on a true evaluation while the closure still holds it.
   subroutine survey_qnm_band(state, prepare, evaluate, count_nodes, rotating, settings, band, result, ray_limits, &
       rays_if_no_nodeless, resolve_lower, split, quadratic_exact, use_split, exact_certification, correct_model_step, &
-      truncation_set, truncation_columns)
+      truncation_set, truncation_columns, certified)
     class(*), target, intent(inout) :: state
     procedure(survey_prepare) :: prepare
     procedure(survey_evaluate) :: evaluate
@@ -1908,6 +1922,7 @@ contains
     procedure(survey_split), optional :: split
     logical, intent(in), optional :: quadratic_exact, use_split, exact_certification, correct_model_step
     integer, intent(in), optional :: truncation_set(2), truncation_columns(:)
+    procedure(survey_certified), optional :: certified
     type(qnm_survey_context) :: context
     type(sampled_qnm_report) :: band_report
     integer, allocatable :: trial_sets(:,:)
@@ -1961,6 +1976,7 @@ contains
     end if
     context%closure => state
     context%evaluate => evaluate
+    if (present(certified)) context%certified => certified
     if (fit_hermite) context%split => split
     if (present(exact_certification) .and. present(split)) then
       if (exact_certification) context%certify_split => split

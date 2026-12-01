@@ -199,10 +199,10 @@ contains
       type(displacement_qnm_setup) :: tt_setup
       type(displacement_projection) :: projection
       complex(wp), parameter :: ii = (0._wp, 1._wp)
-      real(wp), parameter :: tt_bar = 1.e-10_wp, row_scale = 1.e-180_wp
+      real(wp), parameter :: tt_bar = 1.e-10_wp, row_scale = 1.e-180_wp, transport_bar = 3.e-8_wp
       complex(wp), allocatable :: x(:), response(:), pencil(:,:), pencil_dlambda(:,:), u_jets(:,:,:,:)
-      complex(wp) :: omega_r, unused, amplitude(4,4), tt(3,3)
-      real(wp) :: width, full_width, phase_width, power, slope, gap, refused
+      complex(wp) :: omega_r, unused, amplitude(4,4), tt(3,3), anchor
+      real(wp) :: width, full_width, phase_width, power, slope, gap, refused, transported, wrong, wrong_r, fresh
       integer :: status, control, i, j, node, row, order, omitted, factors
 
       call prepare_displacement_qnm(SDIV, n_mu, j_max, k_max, tt_setup, coefficient_form=.true.)
@@ -269,6 +269,25 @@ contains
         call displacement_tt_width(tt_setup, omega_rotating, x, refused, projection=projection)
         call assert_true('TT refuses a non-finite coefficient', ieee_is_nan(refused))
         x(1) = result%coefficients(1)
+        ! Transport from the factor held at a damped, offset anchor (records/qnm/tt_transport_test.md): dl has both
+        ! parts, so the wrong shift conj(dl), reached through omega' = 2 Re anchor - omega_r, moves the width.
+        anchor = omega_rotating+cmplx(3.e-6_wp, 3.e-6_wp, wp)
+        call evaluate_displacement_qnm(tt_setup, anchor, unused, status, pencil=pencil, pencil_only=.true., &
+          skip_rcond=.true., skip_residual=.true., projection=projection)
+        call displacement_tt_width(tt_setup, omega_r, x, transported, projection=projection, anchor=anchor)
+        wrong_r = 2._wp*real(anchor, wp)-real(omega_r, wp)
+        call displacement_tt_width(tt_setup, cmplx(wrong_r, 0._wp, wp), x, wrong, projection=projection, anchor=anchor)
+        wrong = wrong*real(omega_r, wp)/wrong_r
+        write(*,'(A,4ES12.4)') 'RQNM_TT_TRANSPORT |dl|, relative gap, conj(dl) gap, bar ', abs(omega_r-anchor), &
+          abs(transported-width)/abs(width), abs(wrong-width)/abs(width), transport_bar
+        call assert_true('transported TT width within the bar', abs(transported-width) <= transport_bar*abs(width))
+        call assert_true('conj(dl) transport misses the bar', abs(wrong-width) > transport_bar*abs(width))
+        call displacement_tt_width(tt_setup, omega_r, x, refused, projection=projection, anchor=anchor+(1.e-4_wp, 0._wp))
+        call assert_true('transport refuses |dl| above the guard', ieee_is_nan(refused))
+        call displacement_tt_width(tt_setup, omega_rotating, x, fresh, projection=projection)
+        call assert_true('fallback fresh TT width bitwise', fresh == width)
+        call displacement_tt_width(tt_setup, omega_r, x, refused, projection=projection, anchor=anchor)
+        call assert_true('transport refuses a factor no longer held', ieee_is_nan(refused))
       end do
     end block
     call root_at(omega_rotating, incoming=.true.)

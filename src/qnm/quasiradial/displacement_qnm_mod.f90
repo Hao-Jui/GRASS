@@ -54,7 +54,8 @@ module displacement_qnm_mod
   ! Surface rows (surface_moment_rows): support nodes per ray (support), kernel and product points (ray, cell,
   ! position, weights w(endpoint, kind), background jets, local maps, trial jets); at the points the unphased
   ! density stress per unit response h n/cs2 and the matter block per unit e+p; with coefficient_form the nodal
-  ! matter (value jet) the rows replace. factor: the block solver's workspace, reused by every frequency.
+  ! matter (value jet) the rows replace. factor: the block solver's workspace, reused by every frequency;
+  ! factor_lambda: the lambda it holds the factor of after a successful outgoing coefficient-form assembly, else zero.
   type displacement_qnm_setup
     integer :: status = NEUTRAL_BAD_INPUT
     type(qnm_grid) :: grid
@@ -76,6 +77,7 @@ module displacement_qnm_mod
     integer, allocatable :: block_first(:)
     type(block_row), allocatable :: vacuum_terms(:,:)
     type(block_sample_factor) :: factor
+    complex(wp), private :: factor_lambda = (0._wp, 0._wp)
   end type displacement_qnm_setup
 
   type displacement_qnm_operator
@@ -98,12 +100,15 @@ module displacement_qnm_mod
     type(displacement_projection), allocatable :: projection
   end type displacement_qnm_trial
 
-  ! Input grid and closure options for survey_qnm_band, with one metric operator per survey.
+  ! Input grid and closure options for survey_qnm_band, with one metric operator per survey. When allocated, tt_widths
+  ! collects the TT widths transported at certification, with the returned root and eigenvector each belongs to.
   type displacement_qnm_survey_state
     integer :: n_s = 0, n_mu = 0
     type(displacement_qnm_trial), private :: selected
     type(displacement_qnm_trial), allocatable, private :: floor_trials(:)
     type(displacement_qnm_operator), allocatable, private :: operator
+    complex(wp), allocatable, private :: tt_roots(:), tt_vectors(:,:)
+    real(wp), allocatable, private :: tt_widths(:)
   end type displacement_qnm_survey_state
 
   type displacement_qnm_result
@@ -157,7 +162,7 @@ contains
     real(wp), allocatable :: frequency(:)
     integer, allocatable :: mode_root(:)
     real(wp) :: lower_edge
-    integer :: n
+    integer :: n, k
     logical :: rotating, loewner
 
     grid = quasiradial_grid_nodes()
@@ -174,9 +179,11 @@ contains
     state%n_mu = grid(2)
     rotating = Omega_e > 0._wp
     lower_edge = qnm_lower_edge_hz*quasiradial_omega_per_hz
+    if (present(mode_tt)) allocate(state%tt_roots(0), state%tt_vectors(0,0), state%tt_widths(0))
     call survey_qnm_band(state, prepare_survey_trial, evaluate_survey_trial, survey_node_counts, rotating, &
       settings, [lower_edge, upper_edge], result, [0.02_wp, 0.6_wp], rays_if_no_nodeless=.true., &
-      split=evaluate_displacement_survey_split, quadratic_exact=.true., use_split=loewner, correct_model_step=.true.)
+      split=evaluate_displacement_survey_split, quadratic_exact=.true., use_split=loewner, correct_model_step=.true., &
+      certified=transport_certified_tt)
     status = result%status
     trials = result%selected_set
     root_counts(2) = size(result%incomplete_windows,2)
@@ -191,10 +198,16 @@ contains
     root_counts(1) = size(mode_omega)
     if (.not. present(mode_tt)) return
     allocate(mode_tt(size(mode_omega)))
-    ! mode_omega carries the zeroed ray frequency, for which the readout returns NaN.
+    ! mode_omega carries the zeroed ray frequency, for which the readout returns NaN. A width transported at the
+    ! certification of this root and eigenvector replaces the fresh LU.
     do n = 1, size(mode_omega)
-      call displacement_tt_width(state%selected%setup, mode_omega(n), result%vectors(:,mode_root(n)), mode_tt(n), &
-        state%operator, state%selected%projection)
+      mode_tt(n) = ieee_value(1._wp, ieee_quiet_nan)
+      do k = 1, size(state%tt_widths)
+        if (state%tt_roots(k) == mode_omega(n) .and. all(state%tt_vectors(:,k) == result%vectors(:,mode_root(n)))) &
+          mode_tt(n) = state%tt_widths(k)
+      end do
+      if (.not. ieee_is_finite(mode_tt(n))) call displacement_tt_width(state%selected%setup, mode_omega(n), &
+        result%vectors(:,mode_root(n)), mode_tt(n), state%operator, state%selected%projection)
     end do
   end subroutine survey_displacement_background
 
@@ -1034,17 +1047,20 @@ contains
   ! Lambda derivatives are available in Cowling and on the outgoing coefficient form. pencil_only skips QZ; with the
   ! metric it returns in metric the response U metric_coefficients to the given trial coefficients.
   ! pencil_dlambda_action replaces the full pencil outputs and returns dS/dlambda applied to metric_coefficients.
+  ! With it, anchor evaluates at lambda = i anchor on the factor setup holds there (refused otherwise, no LU) and
+  ! returns metric and the action at omega by the order-2 series of U and the order-1 series of dS/dlambda.
   subroutine evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, coefficients, metric, &
       isolation, rcond, band_residual, reduced_residual, baryon_ratio, euler_interior, euler_band, radial_nodes, &
       local_rows, ray_nodes, diagnostic_status, pencil, skip_rcond, shared_operator, factorizations, skip_residual, &
-      projection, pencil_dlambda, pencil_dlambda2, pencil_only, metric_coefficients, value_domega, pencil_dlambda_action)
+      projection, pencil_dlambda, pencil_dlambda2, pencil_only, metric_coefficients, value_domega, pencil_dlambda_action, &
+      anchor)
     type(displacement_qnm_setup), intent(inout), target :: setup
     complex(wp), intent(in) :: omega
     complex(wp), intent(out) :: value
     integer, intent(out) :: status
     logical, intent(in), optional :: cowling, incoming_phase
     complex(wp), intent(out), optional :: value_domega
-    complex(wp), intent(in), optional :: metric_coefficients(:)
+    complex(wp), intent(in), optional :: metric_coefficients(:), anchor
     complex(wp), allocatable, intent(out), optional :: coefficients(:), metric(:), pencil(:,:)
     complex(wp), allocatable, intent(out), optional :: pencil_dlambda(:,:), pencil_dlambda2(:,:), pencil_dlambda_action(:)
     real(wp), intent(out), optional :: isolation, rcond, band_residual, reduced_residual, baryon_ratio
@@ -1068,7 +1084,7 @@ contains
     type(block_row), pointer :: vacuum_terms(:,:)
     integer, allocatable, target :: local_first(:)
     integer, pointer :: block_first(:)
-    complex(wp) :: lambda, phase_lambda, frame(6,4,4,10), h(4,4)
+    complex(wp) :: lambda, phase_lambda, frame(6,4,4,10), h(4,4), step
     complex(wp), parameter :: zero_h(4,4) = (0._wp, 0._wp), one = (1._wp, 0._wp), two = (2._wp, 0._wp)
     complex(wp) :: u_point(10)
     real(wp) :: nan, residual, local_rcond, local_isolation, rr
@@ -1097,6 +1113,10 @@ contains
     if (setup%status /= NEUTRAL_OK) return
     if (.not. ieee_is_finite(real(omega, wp)) .or. .not. ieee_is_finite(aimag(omega))) return
     lambda = ii*omega
+    if (present(anchor)) then
+      lambda = ii*anchor
+      step = ii*omega-lambda
+    end if
     status = NEUTRAL_DEGENERATE
     if (lambda == (0._wp, 0._wp)) return
     drop_metric = .false.
@@ -1115,11 +1135,15 @@ contains
       status = NEUTRAL_BAD_INPUT
       return
     end if
+    if (present(anchor)) then
+      status = NEUTRAL_BAD_INPUT
+      if (.not. directional .or. setup%factor_lambda /= lambda) return
+    end if
     phase_lambda = lambda
     if (present(incoming_phase)) then
       if (incoming_phase) phase_lambda = -lambda
     end if
-    with_second = present(pencil_dlambda2)
+    with_second = present(pencil_dlambda2) .or. present(anchor)
     with_derivative = present(pencil_dlambda) .or. present(value_domega) .or. with_second .or. directional
     coefficient_path = setup%coefficient_form .and. phase_lambda == lambda
     nullify(projection_cache)
@@ -1178,12 +1202,20 @@ contains
         else
           vacuum_terms => setup%vacuum_terms
         end if
-        ! Node blocks per assembly window: vacuum rows at lambda, the matter block and the surface rows (surface_terms).
-        call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, &
-          status, block_first=block_first, mixed_nodes=mixed_nodes, rhs=rhs, residual=residual, &
-          factors=n_factorizations, rcond=local_rcond, skip_rcond=skip_rcond, factor=setup%factor, &
-          skip_residual=skip_residual, vacuum_terms=vacuum_terms, closure_terms=surface_terms)
+        if (present(anchor)) then
+          call solve_block_system(block_first, rhs, residual, status, n_factorizations, local_rcond, &
+            skip_rcond=.true., sample_factor=setup%factor, skip_residual=.true.)
+        else
+          ! Node blocks per assembly window: vacuum rows at lambda, the matter block and the surface rows (surface_terms).
+          setup%factor_lambda = (0._wp, 0._wp)
+          call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, &
+            status, block_first=block_first, mixed_nodes=mixed_nodes, rhs=rhs, residual=residual, &
+            factors=n_factorizations, rcond=local_rcond, skip_rcond=skip_rcond, factor=setup%factor, &
+            skip_residual=skip_residual, vacuum_terms=vacuum_terms, closure_terms=surface_terms)
+          if (status == NEUTRAL_OK) setup%factor_lambda = lambda
+        end if
       else
+        setup%factor_lambda = (0._wp, 0._wp)
         call assemble_qnm_field_band(setup%grid, lambda, 0, setup%mass, setup%powers, matrix, row_scale, band, &
           status, matter_block=matter, incoming_phase=incoming_phase, block_first=block_first, mixed_nodes=mixed_nodes, &
           rhs=rhs, residual=residual, factors=n_factorizations, rcond=local_rcond, skip_rcond=skip_rcond, &
@@ -1219,14 +1251,20 @@ contains
         if (present(factorizations)) factorizations = factorizations+n_factorizations
         if (status /= NEUTRAL_OK) return
         if (with_second) then
-          allocate(du_jets(2,n_s,n_mu,10,nt))
-          do jj = 1, nt
+          allocate(du_jets(2,n_s,n_mu,10,columns))
+          do jj = 1, columns
             call helicity_field_jets(setup%grid, setup%powers, solutions_dlambda(:,jj), field, &
               radial_reach=setup%grid%radial_reach, jet_count=2)
             du_jets(:,:,:,:,jj) = field
           end do
           allocate(solutions_dlambda2(n,nt))
           call apply_displacement_grid_phase(setup, projection_cache, lambda, solutions_dlambda2, derivative_order=2)
+          if (directional) then
+            status = NEUTRAL_LINEAR_FAILURE
+            if (.not. all(ieee_is_finite(real(solutions_dlambda2,wp))) .or. &
+              .not. all(ieee_is_finite(aimag(solutions_dlambda2)))) return
+            solutions_dlambda2 = reshape(matmul(solutions_dlambda2, metric_coefficients), [n,1])
+          end if
           call subtract_metric_derivative(setup%grid, setup%powers, vacuum_terms, setup%mass, lambda, du_jets, 1, 2._wp, &
             solutions_dlambda2, surface_terms, closure_width)
           call subtract_metric_derivative(setup%grid, setup%powers, vacuum_terms, setup%mass, lambda, u_jets, 2, 1._wp, &
@@ -1285,9 +1323,10 @@ contains
         end if
         if (with_second) then
           d2S = two*setup%gram
-          call zgemm('N', 'N', nt, nt, last_column, one, projection_dlambda2, nt, solutions, n, one, d2S, nt)
-          call zgemm('N', 'N', nt, nt, last_column, two, projection_dlambda, nt, solutions_dlambda, n, one, d2S, nt)
-          call zgemm('N', 'N', nt, nt, last_column, one, projection_matrix, nt, solutions_dlambda2, n, one, d2S, nt)
+          if (directional) d2S = reshape(matmul(d2S, metric_coefficients), [nt,1])
+          call zgemm('N', 'N', nt, columns, last_column, one, projection_dlambda2, nt, solutions, n, one, d2S, nt)
+          call zgemm('N', 'N', nt, columns, last_column, two, projection_dlambda, nt, solutions_dlambda, n, one, d2S, nt)
+          call zgemm('N', 'N', nt, columns, last_column, one, projection_matrix, nt, solutions_dlambda2, n, one, d2S, nt)
         end if
       end if
     else if (.not. cached_cowling) then
@@ -1314,6 +1353,10 @@ contains
     if (only_pencil) then
       if (.not. all(ieee_is_finite(real(S,wp))) .or. .not. all(ieee_is_finite(aimag(S)))) return
       if (directional) then
+        if (present(anchor)) then
+          solutions(:,1) = solutions(:,1)+step*solutions_dlambda(:,1)+(0.5_wp*step**2)*solutions_dlambda2(:,1)
+          dS(:,1) = dS(:,1)+step*d2S(:,1)
+        end if
         if (present(metric)) metric = solutions(:,1)
         pencil_dlambda_action = dS(:,1)
         status = NEUTRAL_OK
@@ -1720,12 +1763,17 @@ contains
   ! coefficients x: width = -(omega_r r_e^2/16) sum_j wm_j ||U_TT,j||_F^2 / N_R at omega_r = Re omega, U the metric
   ! response to x at omega_r (carrier stripped), U_TT its TT part on the last radial row (s = 1 envelope),
   ! N_R = Re(x^H S_omega x), S_omega = i dS/dlambda. NaN unless omega_r > 0 and N_R is finite and nonzero.
-  subroutine displacement_tt_width(setup, omega, x, width, shared_operator, projection)
+  ! With anchor, U and S_omega x are transported from the factor setup holds at lambda = i anchor (no LU); NaN when
+  ! it holds none there or |omega_r - anchor| exceeds the guard.
+  subroutine displacement_tt_width(setup, omega, x, width, shared_operator, projection, anchor)
     type(displacement_qnm_setup), intent(inout) :: setup
     complex(wp), intent(in) :: omega, x(:)
     real(wp), intent(out) :: width
     type(displacement_qnm_operator), intent(in), optional :: shared_operator
     type(displacement_projection), intent(in), optional :: projection
+    complex(wp), intent(in), optional :: anchor
+    ! The slope series error grows as 0.057 |dl|^2 (records/qnm/tt_transport_test.md): 6e-12 here, bar 3e-8.
+    real(wp), parameter :: transport_limit = 1.e-5_wp
     complex(wp), allocatable :: response(:), u_jets(:,:,:,:), action(:)
     complex(wp) :: unused, amplitude(4,4), tt(3,3)
     real(wp) :: omega_r, slope, power
@@ -1734,9 +1782,12 @@ contains
     width = ieee_value(1._wp, ieee_quiet_nan)
     omega_r = real(omega, wp)
     if (.not. ieee_is_finite(omega_r) .or. omega_r <= 0._wp) return
+    if (present(anchor)) then
+      if (.not. abs(omega_r-anchor) <= transport_limit) return
+    end if
     call evaluate_displacement_qnm(setup, cmplx(omega_r, 0._wp, wp), unused, status, metric=response, &
       pencil_dlambda_action=action, pencil_only=.true., skip_rcond=.true., skip_residual=.true., &
-      shared_operator=shared_operator, projection=projection, metric_coefficients=x)
+      shared_operator=shared_operator, projection=projection, metric_coefficients=x, anchor=anchor)
     if (status /= NEUTRAL_OK .or. .not. allocated(response)) return
     action = ii*action
     slope = real(dot_product(x, action), wp)
@@ -1750,6 +1801,24 @@ contains
     end do
     width = -(omega_r*setup%grid%r_e**2/16._wp)*power/slope
   end subroutine displacement_tt_width
+
+  ! survey_certified for the mode readout: the TT width of a certified root transported from its evaluation.
+  subroutine transport_certified_tt(state, evaluated, root, vector)
+    class(*), intent(inout) :: state
+    complex(wp), intent(in) :: evaluated, root, vector(:)
+    real(wp) :: width
+
+    select type(state)
+    type is(displacement_qnm_survey_state)
+      if (.not. allocated(state%tt_widths)) return
+      call displacement_tt_width(state%selected%setup, root, vector, width, state%operator, state%selected%projection, &
+        anchor=evaluated)
+      if (.not. ieee_is_finite(width)) return
+      state%tt_roots = [state%tt_roots, root]
+      state%tt_widths = [state%tt_widths, width]
+      state%tt_vectors = reshape([state%tt_vectors, vector], [size(vector), size(state%tt_widths)])
+    end select
+  end subroutine transport_certified_tt
 
   subroutine prepare_survey_trial(state, orders, gram, gram_condition, status, trial_slot, trial_count)
     use para_mod, only: r_ratio
