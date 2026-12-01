@@ -6,6 +6,22 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — SLy_HP added to the M-R and c_s^2 figures; Potekhin builder already first-law only
+
+- Owner "overplot it on the MR and sound speed plots". Lane slyhpplots (Codex sol, worktree eos_rows 3d2b7ad, no
+  commits; it did the work in its first turn instead of stopping at acceptance). `Dat/tov_mass_radius_mpa1.tsv`
+  eos 3, `Dat/sound_speed_enthalpy_mpa1.tsv` eos 4, both scripts extended (black, legend SLy_HP; the c_s^2 < 1 assert
+  dropped), PDFs re-rendered with MATLAB; old rows byte-identical. Manuscript repo not committed. Backups + logs
+  `records/core/slyhp_plots_evidence.tar.zst` (+ .md5).
+- M-R [M] (OscillationTub scratch copy): anchor vs GRASS sphere at e_c 2.86e15: dM/M −1.14e-7, dR/R −2.9e-5.
+  M_max 2.04809948 at e_c 2.85721e15, R(M_max) 9.98192 km, R(1.4) 11.70188 km.
+- c_s^2 [M]: H_s −5.84e-17, table top H 1.5933, c_s^2 up to 1.225 (26 of 801 samples >= 1). c_s^2 steps up at
+  ln h ~5.9e-5, the join of the Γ_s = 1.10 tail to the fit (Γ ~1.76 at 1e5 g/cm^3); visible in the figure.
+- Owner note (Shibata et al. 2005 remark): builder must use HP04 eq. 14 only + eq. 3 integral + first law.
+  Checked `eos/Potekhin/potekhin.F90:42,71,131-136`: already so; no change.
+- Owner question "attach the HP SLy crust to the SR core smoothly?": answered yes in principle (blend ln Γ over a
+  window below p0, integrate first law); nothing computed, no owner go-ahead. Open first number: Γ_HP, e_HP at p0.
+
 ## 2026-12-01 — Potekhin builder written (lane commit 3d2b7ad, not on dev)
 
 - `eos/Potekhin/potekhin.F90` + makefile, `name=SLy` only: HP04 eq. 14 alone, 4764 rows, 1e5 to 1e16 g/cm^3
