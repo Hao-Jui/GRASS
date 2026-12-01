@@ -580,8 +580,15 @@ contains
     complex(wp), intent(in) :: omega
     complex(wp), allocatable :: quick(:,:), reference(:,:), first(:,:), second(:,:)
     complex(wp) :: value
-    integer :: quick_status, reference_status, factorizations
+    type(potential_qnm_setup), allocatable :: exported
+    type(qnm_survey_settings) :: settings
+    type(qnm_survey_result) :: survey(2)
+    type(potential_qnm_survey_work) :: work(2)
+    real(wp) :: bands(2,2)
+    integer(clock_kind) :: started, finished, rate
+    integer :: quick_status, reference_status, factorizations, saved_surrogate
 
+    call system_clock(started, rate)
     call evaluate_potential_qnm(trial, omega, value, reference_status, cowling=.true., pencil=reference)
     call evaluate_potential_qnm(trial, omega, value, quick_status, cowling=.true., pencil_only=.true., pencil=quick, &
       pencil_dlambda=first, pencil_dlambda2=second, factorizations=factorizations)
@@ -589,6 +596,30 @@ contains
       reference_status == NEUTRAL_OK .and. allocated(first) .and. allocated(second) .and. factorizations == 0)
     if (allocated(quick) .and. allocated(reference)) call assert_true('exact Cowling coefficient identity', &
       sqrt(sum(abs(quick-reference)**2)/sum(abs(reference)**2)) <= 1.e-9_wp)
+
+    if (trial%Omega == 0._wp) return
+    ! An upper edge below either signed lower edge selects a setup without any pencil queries.
+    settings%rotating_trials(:,1) = [j_max, k_max]
+    saved_surrogate = surrogate
+    surrogate = SURROGATE_LOEWNER
+    call survey_potential_background(trial%m_mode, tiny(1._wp), survey, bands, work, settings, &
+      n_mu=trial%grid%n_mu, n_s=trial%grid%n_s, selected_setup=exported)
+    surrogate = saved_surrogate
+    call system_clock(finished)
+    write(*,'(A,F11.6)') 'PQNM_COWLING rotating public check wall s ', real(finished-started,wp)/real(rate,wp)
+    call assert_true('Cowling survey selects the rotating trial without queries', &
+      all(survey(1)%selected_set == [j_max, k_max]) .and. all(bands(1,:) > bands(2,:)) .and. all(work%sample_calls == 0))
+    call assert_true('Cowling survey exports a setup', allocated(exported))
+    if (.not. allocated(exported)) return
+    call assert_true('Cowling survey exports coefficients', allocated(exported%cowling_terms))
+    if (.not. allocated(exported%cowling_terms)) return
+    call assert_true('Cowling export includes the general-complex tail', &
+      size(exported%cowling_terms,2) > exported%cowling_exterior_terms)
+    call assert_true('Cowling export has the eager coefficient shape', &
+      all(shape(exported%cowling_terms) == shape(trial%cowling_terms)))
+    if (any(shape(exported%cowling_terms) /= shape(trial%cowling_terms))) return
+    call assert_true('Cowling export is byte-equal to eager preparation', &
+      all(transfer(exported%cowling_terms, [0_clock_kind]) == transfer(trial%cowling_terms, [0_clock_kind])))
   end subroutine split_cowling_check
 
   subroutine report_survey_branch(m, band, survey, work, trial)
@@ -1245,6 +1276,7 @@ contains
       ieee_is_finite(band_margin) .and. band_margin > 0._wp .and. .not. ieee_is_finite(refusal_ratio))
     call evaluate_potential_qnm(setup, (0._wp, 0._wp), value, status)
     call refusal('lambda = 0 (rotating)', status, value)
+    call split_cowling_check(setup, cmplx(real(result%omega,wp), 0.013_wp, wp))
   end subroutine rotating_ci
 
   subroutine integer_argument(position, value)

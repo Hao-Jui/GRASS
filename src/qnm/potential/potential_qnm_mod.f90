@@ -71,6 +71,7 @@ module potential_qnm_mod
     complex(wp), allocatable :: matter_terms(:,:,:,:,:,:), rhs_terms(:,:,:,:,:), weak_terms(:,:,:,:,:)
     real(wp) :: cowling_map = 0._wp
     integer :: cowling_exterior_terms = 3
+    integer, private :: cowling_full_terms = 3
     complex(wp), allocatable :: cowling_terms(:,:)
     ! Surface package (records/qnm/il_surface_package_design.md): support nodes per ray, the deconvolution kernel,
     ! product points (ray, cell, position, weights w(endpoint, kind), background jets, p/(e+p), trial jets, unphased
@@ -176,6 +177,7 @@ contains
     work = state%work
     work%survey_wall = real(finished-started, wp)/real(rate, wp)
     if (present(selected_setup) .and. state%selected > 0) then
+      call prepare_cowling_compression(state%trials(state%selected)%setup)
       call move_alloc(state%trials(state%selected)%setup, selected_setup)
     end if
   end subroutine survey_potential_band
@@ -183,6 +185,25 @@ contains
   ! Roots are in positive-frequency coordinates for m_mode, then -m_mode. The optional independent
   ! signed check certifies the pencil map before searching the reflected band and also returns its setup.
   subroutine survey_potential_background(m_mode, upper_edge, results, bands, work, settings, n_mu, n_s, &
+      selected_setup, reflection)
+    integer, intent(in) :: m_mode
+    real(wp), intent(in) :: upper_edge
+    type(qnm_survey_result), intent(out) :: results(2)
+    real(wp), intent(out) :: bands(2,2)
+    type(potential_qnm_survey_work), intent(out) :: work(2)
+    type(qnm_survey_settings), intent(in), optional :: settings
+    integer, intent(in), optional :: n_mu, n_s
+    type(potential_qnm_setup), allocatable, intent(out), optional :: selected_setup
+    type(potential_qnm_reflection_check), intent(out), optional :: reflection
+
+    call run_potential_background_survey(m_mode, upper_edge, results, bands, work, settings, n_mu, n_s, &
+      selected_setup, reflection)
+    if (present(selected_setup)) then
+      if (allocated(selected_setup)) call prepare_cowling_compression(selected_setup)
+    end if
+  end subroutine survey_potential_background
+
+  subroutine run_potential_background_survey(m_mode, upper_edge, results, bands, work, settings, n_mu, n_s, &
       selected_setup, reflection)
     use para_mod, only: Omega_e, solver_type, surrogate, qnm_n_mu, qnm_lower_edge_hz
     integer, intent(in) :: m_mode
@@ -246,7 +267,7 @@ contains
     end do
     if (present(selected_setup) .and. state%selected > 0) &
       call move_alloc(state%trials(state%selected)%setup, selected_setup)
-  end subroutine survey_potential_background
+  end subroutine run_potential_background_survey
 
   subroutine survey_nonradial_background(upper_edge, modes)
     use para_mod, only: Omega_e, solver_type, active_theory, THEORY_GR, n_PT, r_e
@@ -260,7 +281,7 @@ contains
     type(potential_qnm_setup), allocatable :: selected
     integer :: branch, n, root
 
-    call survey_potential_background(nonradial_azimuthal_orders(1), upper_edge, results, bands, work, &
+    call run_potential_background_survey(nonradial_azimuthal_orders(1), upper_edge, results, bands, work, &
       selected_setup=selected)
     unavailable = ''
     if (.not. ieee_is_finite(Omega_e)) then
@@ -447,6 +468,7 @@ contains
               nested = state%trials(1)%setup%status == NEUTRAL_OK
           end if
           if (nested) then
+            call prepare_cowling_compression(state%trials(1)%setup)
             ! The reflected search repeats the same Gram test. Retain that matrix when moving the setup.
             state%trials(1)%retained_gram = state%trials(1)%setup%gram
             call move_alloc(state%trials(1)%setup, trial%setup)
@@ -471,7 +493,12 @@ contains
             end associate
           else
             allocate(trial%setup)
-            call prepare_potential_qnm(state%m_mode, state%n_s, state%n_mu, orders(1), orders(2), trial%setup)
+            call prepare_potential_qnm(state%m_mode, state%n_s, state%n_mu, orders(1), orders(2), trial%setup, &
+              coefficient_form=.false.)
+            if (trial%setup%status == NEUTRAL_OK) then
+              call prepare_potential_form(trial%setup, status, prefix_only=.true.)
+              trial%setup%status = status
+            end if
             state%work%setups = state%work%setups+1
           end if
           trial%status = trial%setup%status
@@ -1336,9 +1363,10 @@ contains
   ! polynomial part comes from s = i c for sources and s = i c, -i c for weak maps, c = max(1, kappa).
   ! The pole identities follow from the coded closure (wolfram/egal_il_setup_guards.wl, sections 2 and 3).
   ! Point admission at all three sample frequencies and finiteness of stored terms are required.
-  subroutine prepare_potential_form(setup, status)
+  subroutine prepare_potential_form(setup, status, prefix_only)
     type(potential_qnm_setup), intent(inout) :: setup
     integer, intent(out) :: status
+    logical, intent(in), optional :: prefix_only
     complex(wp), parameter :: probe = (1._wp, 0._wp), zero_inverse(4,4) = (0._wp, 0._wp)
     complex(wp), parameter :: zero_jets(6,10) = (0._wp, 0._wp), zero_gradient(4,4,4) = (0._wp, 0._wp)
     complex(wp), parameter :: zero_potential(3) = (0._wp, 0._wp)
@@ -1396,7 +1424,7 @@ contains
     setup%coefficient_gap = gap
     status = NEUTRAL_DEGENERATE
     if (np < 1) return
-    call prepare_cowling_compression(setup)
+    call prepare_cowling_compression(setup, prefix_only)
     setup%coefficient_form = .true.
     status = NEUTRAL_OK
 
@@ -1634,8 +1662,9 @@ contains
   end subroutine prepare_potential_form
 
   ! Project the affine and corotation terms exactly and the inertial residues onto the paired disk basis.
-  subroutine prepare_cowling_compression(setup)
+  subroutine prepare_cowling_compression(setup, prefix_only)
     type(potential_qnm_setup), intent(inout) :: setup
+    logical, intent(in), optional :: prefix_only
     integer, parameter :: batch = 96
     real(wp), parameter :: tolerance = 1.e-14_wp
     complex(wp), allocatable :: weighted(:,:), residues(:,:)
@@ -1644,6 +1673,10 @@ contains
     real(wp) :: trial(3,setup%nt), ut, t, a, center, half, extent, radius(2), rate(2)
     integer :: i, j, k, n, order, n_pending, component, nterms, pairs(2)
 
+    if (allocated(setup%cowling_terms)) then
+      if (size(setup%cowling_terms,2) == setup%cowling_full_terms) return
+      deallocate(setup%cowling_terms)
+    end if
     n = setup%nt
     center = 0.5_wp*sum(setup%pole_hull)+real(setup%m_mode,wp)*setup%Omega
     half = 0.5_wp*(setup%pole_hull(2)-setup%pole_hull(1))
@@ -1666,6 +1699,10 @@ contains
       pairs = max(1, ceiling(log(tolerance*(1._wp-radius)/2._wp)/log(max(rate,tiny(1._wp)))))
       setup%cowling_exterior_terms = 4+2*pairs(1)
       nterms = max(setup%cowling_exterior_terms, 4+2*pairs(2))
+      setup%cowling_full_terms = nterms
+      if (present(prefix_only)) then
+        if (prefix_only) nterms = setup%cowling_exterior_terms
+      end if
       setup%cowling_map = a
       allocate(residues(n*n,batch), weighted(batch,nterms-3))
     end if
@@ -1723,13 +1760,14 @@ contains
 
   ! Apply the same coefficient matrices to the value and the requested lambda derivatives.
   subroutine evaluate_cowling_compression(setup, lambda, S, dS, d2S)
-    type(potential_qnm_setup), intent(in) :: setup
+    type(potential_qnm_setup), intent(inout) :: setup
     complex(wp), intent(in) :: lambda
     complex(wp), allocatable, intent(out) :: S(:,:)
     complex(wp), allocatable, intent(out), optional :: dS(:,:), d2S(:,:)
     complex(wp) :: y, z, sroot, q, q1, q2, g, g1, g2, v, v1, v2, b, b1, b2, u, u1, u2, a
     complex(wp) :: even(0:2), odd(0:2), pole
-    complex(wp) :: weights(size(setup%cowling_terms,2),0:2), pencil(setup%nt**2,0:2)
+    ! Keep the weight leading dimension identical whether or not the full series has been built.
+    complex(wp) :: weights(setup%cowling_full_terms,0:2), pencil(setup%nt**2,0:2)
     real(wp) :: half, side
     integer :: n, nterms, term, jets
 
@@ -1745,7 +1783,12 @@ contains
     if (nterms > 3) then
       half = 0.5_wp*(setup%pole_hull(2)-setup%pole_hull(1))
       y = -ii*lambda-0.5_wp*sum(setup%pole_hull)
-      if (abs(real(y,wp)) >= half+node_clearance) nterms = setup%cowling_exterior_terms
+      if (abs(real(y,wp)) >= half+node_clearance) then
+        nterms = setup%cowling_exterior_terms
+      else if (nterms < setup%cowling_full_terms) then
+        call prepare_cowling_compression(setup)
+        nterms = size(setup%cowling_terms,2)
+      end if
       side = sign(1._wp,real(y,wp))
       z = side*y/half
       sroot = sqrt(z-1._wp)*sqrt(z+1._wp)
