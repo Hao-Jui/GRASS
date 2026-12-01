@@ -247,6 +247,10 @@ subroutine surface_truncated_integrals(values, fluid, results)
   integer :: j, k, n_fit, n_nodes
 
   do j = 1, size(values,2)
+    if (all(values(:,j,:) == 0.0_wp)) then
+      results(j,:) = 0.0_wp
+      cycle
+    end if
     k = count(fluid(:,j))
     if (k < 4) error stop "surface_truncated_integrals: fewer than 4 fluid nodes on a ray"
     if (k == size(s_gp) .or. .not. all(fluid(1:k,j))) &
