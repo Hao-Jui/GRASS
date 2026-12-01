@@ -6,6 +6,21 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — IL per-sample pipeline design (Astra) LANDED dc01537, nothing run
+- Record `records/qnm/il_pipeline_design_astra.md` (148 lines, base bf7ba9d; offline scan of the IL-timer trace).
+  Evidence `records/qnm/il_pipeline_design_evidence.tar.zst` (+ .md5).
+- [A] Eleven priced changes save 27.23 s of the 170.37 s target IL pair (instrumented split) -> owner shoot ~331 ->
+  ~304 s. First: Cowling exterior prefix 11.26 s (trace: all 2,283 compressed queries read only the first 90 of
+  ~4,500 paired-disk coefficient matrices, I:1637-1719,1748; build the tail on first need). Then wet-interpolation
+  tiling 5.84, structural packing 2.83, U'' jets cropped to the wet stencil footprint 1.75, shifted-model chain
+  elimination 1.64, dry static entries 1.10, Hermite feature compression 1.08, shared first condition probe 0.94,
+  dry angular crop 0.71 (needs optional `angular_last` on T:776/G:1078: owner decision), right-only QZ reuse 0.06.
+- [M trace] Jet orders: training, refit, Taylor and the first 16 checks need full (S, S', S''); 24 terminal pass-2
+  checks need only (52,15,14) columns: 15.84 s gross, NOT credited (an omitted non-finite column can change a
+  native refusal; seven replays erase it). Dry-subdomain static pivot 9.82 s gross, net unverified, not credited.
+- Refinement engine: zero LUs saved on IL too. Sample count (58 physical, ~2.2 s each) is the remaining lever and
+  needs a completeness argument; nothing priced.
+
 ## 2026-11-30 — Owner-shoot wall without MallocLargeCache=0; bit reproducibility (MEASURED)
 - [M] Uninstrumented dev 5e27a43 (skip) owner shoot, one thread, `MallocLargeCache` unset: 331.39 s real, 1.71 s sys,
   peak 4.10 GiB; with `MallocLargeCache=0` (the 364.61 s run in the skip entry): 26.71 s sys, 3.25 GiB. Output
