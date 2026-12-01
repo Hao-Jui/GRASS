@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — SR22 smooth crust (lane sr22 577fa0f, NOT landed): C^1 achieved, but a degree <= 8 polynomial misfits SLy's crust by 11 % RMS / 40 % max in ln eps
+
+- Implemented: `crust_rows=smooth|raw` (default smooth), `crust_degree=auto|3..8`; crust Upsilon_c = exp(Q_c), Q_c polynomial
+  in a scaled x, fitted to all 5218 SLy rows (RMS ln eps), eps/h/n integrated from SLy's first row; core lambda0 =
+  Q_c(0), lambda1 = Q_c'(0), terms = free lambda2.. (default 3). Known answer 1.6e-12; dropping the (p - p0)/c^2 term
+  0.132 (fails). Legacy MPA1_SR and raw-mode SR22 md5s reproduced.
+- [M] Crust RMS/max |d ln eps|: deg 3 18.2/87.4 %, 4 14.9/48.7 %, 5 13.7/43.4 %, 6 12.3/41.2 %, 7 11.7/44.0 %, 8 11.1/40.2 %
+  (max at p 2.56e30 dyn/cm^2 for 6-8, near neutron drip); none meets 1 %, default fell back to 8. Core vs MPA1.dat
+  1.53 / 7.22 % (was 1.18 / 4.40 %, max just above p0). Crust enthalpy budget 0.03026930 smooth vs 0.03030785 raw
+  (-0.13 %). Join jumps of c_s^2 and dc_s^2/dx 0; first-law residual 1.3e-7 (h), 1.4e-12 (n). GRASS loader c_s^2
+  adjacent-sample ratios above ln h 1e-6: x1.0002-x1.299 (raw x0.48-x2.10; where the 1.299 sits not checked); loader
+  skipped 11 low-Gamma rows attaching its tail. Mb = 2 sphere M 1.764227, R 12.4935 km (raw SR22 1.764093, 12.4803).
+- Held for the owner: the global polynomial cannot follow neutron drip; options: accept, richer smooth basis, or raw.
+
 ## 2026-12-01 — Owner: C^1 sound speed for MPA1_SR22 = C^1 join + smooth crust fit (option 2); loader unchanged
 
 - Facts given to the owner: GRASS reads only columns 1-4 and rebuilds p(e) by log-space PCHIP (`eos_mod.f90:32-37`,
