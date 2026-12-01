@@ -6,6 +6,19 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Surface determination: three locators in production, one definition (desk check, nothing run)
+
+- (1) `ray_root_pass` (`cell_green_mod.f90:532-603`): first outward root of the cell cubic of the first integral;
+  equilibrium, Green targets, mass integrals 1-5, point source; Kepler guard reads it (0758a7a).
+- (2) `surface_truncated_integrals` (`analysis_mod.f90:235-279`): nine-node Chebyshev fit + brent from s_k + DS/2;
+  used only for mass_s (zero in GR since 7fe1011 skips it). Removal = mass_s through `cell_ray_integrals`.
+- (3) `level_image` in `surface_fitted_quadrature` (`perturbation_grid_mod.f90:158-171`): scan of the perturbation ray
+  points on the Green point enthalpy, then brent with x1.01 steps from the midpoint: the bracket pattern that failed
+  in (2) near shedding. It sets the QNM/neutral background surface. Not observed to fail (figure rows end at chi .70,
+  67 Hz below Kepler); untested at the cusp.
+- Side items found while reading mass_s (not surface work): the mask thresholds disagree (code 1e-4, comments 1e-3,
+  panel comment "scalar-active sphi > 1e-3"); `s_peak_idx` uses `maxloc(sphi)`, not `abs` (`analysis_mod.f90:66`).
+
 ## 2026-11-30 — Owner ruling: physical labels for the rotating m = 0 table; inertial-band roots counted only
 
 - Owner "adopt this naming; the inertial-band roots only counted". Scheme: dominant angular degree l (largest share of
