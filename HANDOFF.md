@@ -6,6 +6,26 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — LANDED d8dc8e4: EOS table constructor + three-token header + Potekhin builder; local tables converted
+
+- Owner "land it". Squash of the eos_rows chain (81bd275, d0a1fed, 2a97aca, 3d2b7ad, 682b55c) onto dev, 22 files.
+  Suite on the squashed commit: 74/74, 546.6 s, peak 1.40 GiB, swap flat. Blob scan on the unpushed span: empty.
+- Format: header `num_tab gamma_surface n_transitions`; the loader refuses legacy headers and STILL attaches its
+  analytic tail (step 2, surface rows, stays held: row 1 at the surface breaks pole Im until the solver surface
+  layer lands, see the attribution entry below).
+- Owner's uncommitted `src/core/eos_mod.f90` edit (two print formats, old lines 117/172): both prints moved into
+  `write_eos_table` in the owner's formats (`eos_mod.f90:240-243`), so the edit is absorbed and the file is clean.
+  Pre-landing copy + patch: scratchpad `eos_rows/eos_mod.owner_before_landing.f90`, `owner_eos_mod.patch`. Other
+  owner edits (.gitignore, miscellaneous_mod, main.f90) untouched.
+- Local tables: 58 legacy `eos/*.dat` backed up to `~/.celephais/backups/eos_tables_pre_rows.tar.zst` (+ .md5, round
+  trip verified), 56 converted in place with `convert_eos_table` (loaded state byte-identical, step-1 evidence),
+  `eos/SLy_HP.dat` installed (md5 579eaef5cccd8a128f9c55a43d577f21). Still legacy and unloadable:
+  BSk21_analytic_4000, SLy_analytic_4000 (refused, ln h_s −2.6e-6 / −2.7e-6; kept by owner order).
+- Not done: regenerating builder-made tables from their builders (changes values, e.g. SLy p 1.8e-7; needs the owner's
+  word); main-tree build not rebuilt by me.
+- Next (owner "implement Neon's design for real after the landing"): Opus lane, brief
+  `~/.celephais/briefs/brief_surfacelayer_opus_20261201.md`, stage 1 = perturbation grid only.
+
 ## 2026-12-01 — Row-1 Im defect attributed: three row-1 dependences in the perturbation grid recover 50.6x -> 3.5 %
 
 - [M] keplerqtail turn 12, MPA1_SR_rows chi .10, seeded F (8,3), 801x16, turn-7 restart (backgrounds byte-identical),
