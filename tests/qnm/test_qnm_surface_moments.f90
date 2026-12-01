@@ -251,31 +251,36 @@ program test_qnm_surface_moments
 
 contains
 
-  ! fitted_panel_rule: exact for (s_*-s)**a times polynomials of degree n-1 on tail panels (a = 0.25, 1, 3; panels at
-  ! the midpoints of a uniform grid) and for polynomials of degree 2n-1 left of the tail join; the integral of a fixed
-  ! integrand changes to first order when the join or the surface passes a panel end; invalid breakpoints refused.
+  ! fitted_panel_rule: positive and exact for (s_*-s)**a times polynomials of degree 2n-1 on tail panels (a = 0.25,
+  ! 1, 3, 9, 19; panels at the midpoints of a uniform grid) and for polynomials of degree 2n-1 left of the tail join;
+  ! the integral of a fixed integrand changes to first order when the join or the surface passes a panel end; invalid
+  ! breakpoints refused.
   subroutine fitted_rule_check()
     integer, parameter :: cells = 24, n = FITTED_PANEL_NODES
-    real(wp), parameter :: surface = 0.4871_wp, join = 0.4_wp, exponents(3) = [0.25_wp, 1._wp, 3._wp]
+    real(wp), parameter :: surface = 0.4871_wp, join = 0.4_wp, exponents(5) = [0.25_wp, 1._wp, 3._wp, 9._wp, 19._wp]
     real(wp), parameter :: offsets(3) = [1.e-3_wp, 1.e-5_wp, 1.e-7_wp]
-    real(wp) :: spacing, midpoints(cells), coefficients(0:n-1), exact, rule_error, mixed_error, base, jumps(2,3)
+    real(wp) :: spacing, midpoints(cells), coefficients(0:2*n-1), exact, rule_error, mixed_error, base, jumps(2,3)
     real(wp) :: decay
     real(wp), allocatable :: x(:), w(:)
     integer :: case_index, k, status, o, side
+    logical :: positive
 
     spacing = 0.5_wp/real(cells,wp)
     midpoints = [((real(k,wp)-0.5_wp)*spacing, k = 1, cells)]
-    coefficients = [((-1._wp)**k/real(k+1,wp), k = 0, n-1)]
+    coefficients = [((-1._wp)**k/real(k+1,wp), k = 0, 2*n-1)]
     rule_error = 0._wp
+    positive = .true.
     do case_index = 1, size(exponents)
       call fitted_panel_rule([0._wp, pack(midpoints, midpoints < surface), surface], 0._wp, exponents(case_index), &
         x, w, status)
       call assert_true('tail-only fitted rule accepted', status == NEUTRAL_OK)
+      positive = positive .and. all(w > 0._wp)
       exact = 0._wp
-      do k = 0, n-1
+      do k = 0, 2*n-1
         exact = exact+coefficients(k)*surface**(exponents(case_index)+k+1)/(exponents(case_index)+k+1)
       end do
-      rule_error = max_or_nan([rule_error, abs(sum(w*tail_integrand(x, exponents(case_index)))-exact)/abs(exact)])
+      rule_error = max_or_nan([rule_error, &
+        abs(sum(w*tail_integrand(x, exponents(case_index), 2*n-1))-exact)/abs(exact)])
     end do
     call fitted_panel_rule([0._wp, pack(midpoints, midpoints < join), join, &
       pack(midpoints, midpoints > join .and. midpoints < surface), surface], join, 1._wp, x, w, status)
@@ -283,9 +288,10 @@ contains
     do k = 0, n-1
       exact = exact+coefficients(k)*surface**(k+2)/real(k+2,wp)
     end do
-    mixed_error = abs(sum(w*tail_integrand(x, 1._wp))-exact)/abs(exact)
+    mixed_error = abs(sum(w*tail_integrand(x, 1._wp, n-1))-exact)/abs(exact)
     write(*,'(A,2ES24.15)') 'FITTED_RULE exactness, tail-only and mixed (relative) ', rule_error, mixed_error
-    call assert_true('fitted rule exact for (s_*-s)**a times degree n-1 on tail panels', rule_error <= 1.e-12_wp)
+    call assert_true('fitted rule weights positive on tail panels up to a = 19', positive)
+    call assert_true('fitted rule exact for (s_*-s)**a times degree 2n-1 on tail panels', rule_error <= 1.e-12_wp)
     call assert_true('fitted rule exact for degree 2n-1 left of the join', status == NEUTRAL_OK .and. &
       mixed_error <= 1.e-12_wp)
 
@@ -324,13 +330,14 @@ contains
     call assert_true('repeated breakpoint gives an empty panel', status == NEUTRAL_OK .and. size(x) == 2*n)
   end subroutine fitted_rule_check
 
-  ! (s_*-s)**a sum_k (-1)**k/(k+1) (s_*-s)**k, k < FITTED_PANEL_NODES, with s_* = 0.4871 (fitted_rule_check).
-  elemental real(wp) function tail_integrand(s, a) result(f)
+  ! (s_*-s)**a sum_k (-1)**k/(k+1) (s_*-s)**k, k <= top, with s_* = 0.4871 (fitted_rule_check).
+  elemental real(wp) function tail_integrand(s, a, top) result(f)
     real(wp), intent(in) :: s, a
+    integer, intent(in) :: top
     integer :: k
 
     f = 0._wp
-    do k = 0, FITTED_PANEL_NODES-1
+    do k = 0, top
       f = f+(-1._wp)**k/real(k+1,wp)*(0.4871_wp-s)**(a+k)
     end do
   end function tail_integrand

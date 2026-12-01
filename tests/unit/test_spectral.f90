@@ -50,9 +50,66 @@ program test_spectral
 
   call check_gama_weights()
   call check_psi_weights()
+  call check_power_rule()
   call test_summary("spectral_hub_mod")
 
 contains
+
+  ! gauss_power_rule: positive weights, increasing nodes inside (0,1) and the moments int_0^1 t**k (1-f t)**alpha dt,
+  ! k = 0..2n-1, against Beta(k+1,alpha+1) less the part over u = f t > f (f > 1/2) or 32-point Gauss of the smooth
+  ! integrand (f <= 1/2); the rule for alpha+0.05 misses them.
+  subroutine check_power_rule()
+    use toolkit_mod, only: max_or_nan
+    integer, parameter :: n = 4
+    real(wp), parameter :: q_values(6) = [1.0_wp, 1.25_wp, 1.71_wp, 2.0_wp, 10.0_wp, 20.0_wp]
+    real(wp), parameter :: f_values(5) = [1.0e-6_wp, 0.2_wp, 0.5_wp, 1.0_wp-1.0e-9_wp, 1.0_wp]
+    real(wp) :: t(n), w(n), gx(32), gw(32), exact(0:2*n-1), alpha, f, remainder, beta, binomial
+    real(wp) :: moment_error, wrong_gap, case_gap
+    logical :: positive
+    integer :: iq, jf, k, l, variant
+
+    call gauss_legendre_refined(32, gx, gw)
+    positive = .true.; moment_error = 0.0_wp; wrong_gap = huge(1.0_wp)
+    do iq = 1, size(q_values)
+      alpha = q_values(iq)-1.0_wp
+      do jf = 1, size(f_values)
+        f = f_values(jf)
+        do k = 0, 2*n-1
+          if (f > 0.5_wp) then
+            beta = 1.0_wp/(alpha+1.0_wp)
+            remainder = 0.0_wp
+            binomial = 1.0_wp
+            do l = 0, k
+              if (l > 0) beta = beta*real(l,wp)/(alpha+1.0_wp+real(l,wp))
+              remainder = remainder+binomial*(1.0_wp-f)**(alpha+real(l+1,wp))/(alpha+real(l+1,wp))
+              binomial = -binomial*real(k-l,wp)/real(l+1,wp)
+            end do
+            exact(k) = (beta-remainder)/f**(k+1)
+          else
+            exact(k) = sum(gw*gx**k*(1.0_wp-f*gx)**alpha)
+          end if
+        end do
+        do variant = 1, 2
+          call gauss_power_rule(n, f, alpha+merge(0.0_wp, 0.05_wp, variant == 1), t, w)
+          case_gap = 0.0_wp
+          do k = 0, 2*n-1
+            case_gap = max_or_nan([case_gap, abs(sum(w*t**k)-exact(k))/exact(k)])
+          end do
+          if (variant == 1) then
+            positive = positive .and. all(w > 0.0_wp) .and. all(t > 0.0_wp) .and. all(t < 1.0_wp) .and. &
+              all(t(2:) > t(:n-1))
+            moment_error = max_or_nan([moment_error, case_gap])
+          else
+            wrong_gap = min(wrong_gap, case_gap)
+          end if
+        end do
+      end do
+    end do
+    write(*,'(A,2ES12.4)') 'POWER_RULE moment error, smallest wrong-alpha gap ', moment_error, wrong_gap
+    call assert_true("power rule: positive weights, increasing nodes inside (0,1)", positive)
+    call assert_true("power rule: moments k < 2n within 1e-12", moment_error <= 1.0e-12_wp)
+    call assert_true("power rule: a wrong alpha misses the moments", wrong_gap > 1.0e-9_wp)
+  end subroutine check_power_rule
 
   subroutine check_gama_weights()
     use para_mod, only: LMAX

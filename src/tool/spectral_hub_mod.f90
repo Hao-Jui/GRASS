@@ -5,7 +5,7 @@ module spectral_hub_mod
   private
   public :: legendre_sequence, gauss_legendre, gauss_legendre_refined, gauss_lobatto, &
             chebyshev_lobatto_points, clenshaw_curtis_weights, barycentric_diff_matrices, &
-            barycentric_weights, integrate_tabulated, integrate_at_gauss_nodes
+            barycentric_weights, integrate_tabulated, integrate_at_gauss_nodes, gauss_power_rule
 
   integer, parameter :: max_newton_iter = 50
   real(wp), parameter :: NEWTON_TOL = 64.0_wp * epsilon(1.0_wp)
@@ -101,6 +101,72 @@ contains
     end do
     call to_unit_interval(n, x, w)
   end subroutine gauss_legendre_rule
+
+  ! Gauss rule of n points on [0, 1] for the weight (1-f t)**alpha, 0 < f <= 1, alpha > -1: nodes t (increasing,
+  ! inside (0, 1)) and positive weights w, exact for the weight times polynomials of degree 2n-1. The weight is sampled
+  ! on Gauss-Legendre panels that each end halfway to the branch point 1/f, up to t = 1 or until the mass left beyond
+  ! the panels, below (1-f t)**(alpha+1), is under epsilon**2; the recurrence comes by discrete Stieltjes, the nodes
+  ! as the eigenvalues of the Jacobi matrix (positive definite on [0, 1]: its singular values) and the weights as
+  ! Christoffel numbers.
+  subroutine gauss_power_rule(n, f, alpha, t, w)
+    use lapack_interfaces_mod, only: dgesvd
+    integer, intent(in) :: n
+    real(wp), intent(in) :: f, alpha
+    real(wp), intent(out) :: t(n), w(n)
+    real(wp) :: px(2*n+8), pw(2*n+8), a, b, unused(1), work(5*n), jacobi(n,n), values(n), p(0:n-1)
+    real(wp) :: diagonal(0:n-1), ratio(0:n-1), norm, norm_previous
+    real(wp), allocatable :: x(:), mass(:), current(:), previous(:), next(:)
+    integer :: k, j, info
+
+    if (n < 1) error stop "gauss_power_rule: n must be at least 1"
+    if (.not. (f > 0.0_wp .and. f <= 1.0_wp .and. alpha > -1.0_wp)) &
+      error stop "gauss_power_rule: needs 0 < f <= 1 and alpha > -1"
+    if (alpha == 0.0_wp) then
+      call gauss_legendre(n, t, w)
+      return
+    end if
+    call gauss_legendre(size(px), px, pw)
+    allocate(x(0), mass(0))
+    a = 0.0_wp
+    do
+      b = min(1.0_wp, a+0.5_wp*(1.0_wp/f-a))
+      x = [x, a+(b-a)*px]
+      mass = [mass, (b-a)*pw*(1.0_wp-f*(a+(b-a)*px))**alpha]
+      if (b >= 1.0_wp .or. (1.0_wp-f*b)**(alpha+1.0_wp) <= epsilon(1.0_wp)**2) exit
+      a = b
+    end do
+    ! Monic recurrence p_(k+1) = (x-diagonal(k)) p_k - ratio(k) p_(k-1); ratio(0) is the total mass.
+    current = spread(1.0_wp, 1, size(x))
+    previous = spread(0.0_wp, 1, size(x))
+    norm_previous = 1.0_wp
+    do k = 0, n-1
+      norm = sum(mass*current**2)
+      diagonal(k) = sum(mass*x*current**2)/norm
+      ratio(k) = norm/norm_previous
+      next = (x-diagonal(k))*current-merge(ratio(k), 0.0_wp, k > 0)*previous
+      previous = current
+      current = next
+      norm_previous = norm
+    end do
+    jacobi = 0.0_wp
+    do k = 1, n
+      jacobi(k,k) = diagonal(k-1)
+      if (k < n) jacobi(k,k+1) = sqrt(ratio(k))
+      if (k < n) jacobi(k+1,k) = jacobi(k,k+1)
+    end do
+    call dgesvd('N', 'N', n, n, jacobi, n, values, unused, 1, unused, 1, work, size(work), info)
+    if (info /= 0) error stop "gauss_power_rule: Jacobi matrix eigenvalues failed"
+    t = values(n:1:-1)
+    do k = 1, n
+      p(0) = 1.0_wp/sqrt(ratio(0))
+      do j = 1, n-1
+        p(j) = (t(k)-diagonal(j-1))*p(j-1)
+        if (j > 1) p(j) = p(j)-sqrt(ratio(j-1))*p(j-2)
+        p(j) = p(j)/sqrt(ratio(j))
+      end do
+      w(k) = 1.0_wp/sum(p**2)
+    end do
+  end subroutine gauss_power_rule
 
   subroutine gauss_lobatto(n, x, w)
     integer, intent(in)  :: n

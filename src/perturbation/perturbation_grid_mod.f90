@@ -3,9 +3,9 @@ module perturbation_grid_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use precision_mod, only: wp
   use neutral_result_mod, only: NEUTRAL_OK, NEUTRAL_BAD_INPUT, NEUTRAL_LINEAR_FAILURE
-  use spectral_hub_mod, only: gauss_legendre, barycentric_diff_matrices
+  use spectral_hub_mod, only: gauss_legendre, gauss_power_rule, barycentric_diff_matrices
   use ope_eq_mod, only: deriv_s_and_ss_1d
-  use toolkit_mod, only: integrate_profiles, lagrange_monomials
+  use toolkit_mod, only: integrate_profiles
   use eos_product_quadrature_mod, only: surface_power_moments, EOS_PRODUCT_NODES
   use lapack_interfaces_mod, only: dgbtrf, dgbtrs, dgbmv, dgbcon, dlacn2, dgesv, dgemm, dgemv, dgetrf, dgetrs
   implicit none
@@ -18,6 +18,13 @@ module perturbation_grid_mod
 
   ! Gauss nodes per panel of the surface-fitted rule (fitted_panel_rule).
   integer, parameter :: FITTED_PANEL_NODES = 4
+  ! Radial cells below the last fluid node of a ray whose panels take the surface power weight.
+  integer, parameter :: SURFACE_LAYER_CELLS = 4
+  ! EOS kinks (eos_kink_enthalpies), on the change of d ln c_s^2/d ln p at a table row:
+  ! floor: measured joins 0.0996 (SLy_SRq) to 0.257 (MPA1_SR row 1); smooth SR and polytrope tables at most 3.7e-4.
+  real(wp), parameter :: KINK_FLOOR = 2.e-2_wp
+  ! isolation against rows k+-2: joins 16 (SLy_SRq) to 1030 (MPA1_SR_rows row 288); steep smooth SLy_HP rows 1.0.
+  real(wp), parameter :: KINK_ISOLATION = 4._wp
 
   type stationary_grid
     real(wp), allocatable :: r(:), mu(:)
@@ -65,9 +72,10 @@ contains
 
   ! Surface-fitted quadrature of the uniformly rotating fluid: on each ray mu(j) the surface s_* where the first
   ! integral reaches enthalpy_min and fitted_panel_rule on panels split where the integrands are not smooth: the
-  ! stencil switches of interp (midpoints of s(k) and s(k+1), k = n_order+2..size(s)-n_order), the tail join (first
-  ! integral at the first table enthalpy, the switch of eos_mod pe_at_h) and s_*, with the tail weight (s_*-s)**a of
-  ! the density response, a = 1/(Gamma-1)-1. A breakpoint whose terminal panel would put a node at the floor
+  ! stencil switches of interp (midpoints of s(k) and s(k+1), k = n_order+2..size(s)-n_order), the EOS kinks (first
+  ! integral at the enthalpies of eos_kink_enthalpies) and s_*, with the power weight (s_*-s)**a of
+  ! the density response, a = 1/(Gamma-1)-1, on the panels from the one that reaches SURFACE_LAYER_CELLS cells below
+  ! the ray's last fluid node. A breakpoint whose terminal panel would put a node at the floor
   ! enthalpy joins that panel. Nodes x(i,j) for i <= n_q = size(x,1)-1 (a ray with fewer points repeats its last
   ! node with zero volume) and the surface node x(n_q+1,j) = s_*; background jets q of the Green representation (also
   ! in the first integral of the root search), EOS state at the first-integral enthalpy (log_enthalpy, bounded below by
@@ -75,7 +83,7 @@ contains
   subroutine surface_fitted_quadrature(s, mu, wm, x, q, e, p, cs2, volume, log_enthalpy, density_response)
     use, intrinsic :: iso_fortran_env, only: error_unit
     use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
-    use para_mod, only: r_e, Omega_e, enthalpy_min, h_center, eos_log_h => log_h, s_gp, native_mu => mu, SDIV, MDIV
+    use para_mod, only: r_e, Omega_e, enthalpy_min, h_center, s_gp, native_mu => mu, SDIV, MDIV
     use toolkit_mod, only: n_order
     use brent_mod, only: brent_core
     use eos_mod, only: pe_at_h, p_at_e_dual, tail_gamma, find_cell
@@ -88,19 +96,21 @@ contains
     real(wp), allocatable, intent(out), optional :: density_response(:,:)
     type(dual) :: p_dual
     real(wp), allocatable :: switches(:), breaks(:), ray_x(:), ray_w(:), nodes(:,:), weights(:,:), green_q(:,:,:)
+    real(wp), allocatable :: kinks(:)
     real(wp) :: s_surface(size(mu)), gx(FITTED_PANEL_NODES), gw(FITTED_PANEL_NODES)
     real(wp) :: native_roots(MDIV), ray_roots(2), mu_abs
-    real(wp) :: s_join, join_enthalpy, level, rr, log_h, exponent, fx
-    integer :: ray_points(size(mu)), ns, nm, n_q, i, j, last, status
+    real(wp) :: kink_image, level, rr, log_h, exponent, fx
+    integer :: ray_points(size(mu)), ns, nm, n_q, i, j, last, status, first_layer, kink
     integer :: ray_lo, ray_hi, first_native, last_native
 
     ns = size(s)
     nm = size(mu)
     if (.not. green_state_ready(native_roots)) error stop 'surface_fitted_quadrature: no Green representation'
     exponent = 1._wp/(tail_gamma-1._wp)-1._wp
-    join_enthalpy = exp(eos_log_h(1))
+    kinks = eos_kink_enthalpies()
     switches = 0.5_wp*(s(n_order+2:ns-n_order)+s(n_order+3:ns-n_order+1))
-    call gauss_legendre(FITTED_PANEL_NODES, gx, gw)
+    ! The terminal panel's rule (fitted_panel_rule with f = 1), whose outermost node must lie in the fluid.
+    call gauss_power_rule(FITTED_PANEL_NODES, 1._wp, exponent, gx, gw)
     allocate(nodes(FITTED_PANEL_NODES*(ns+2),nm), weights(FITTED_PANEL_NODES*(ns+2),nm))
     do j = 1, nm
       mu_abs = abs(mu(j))
@@ -113,14 +123,13 @@ contains
       first_native = max(1, find_cell(s_gp, minval(ray_roots))-1)
       last_native = min(SDIV, find_cell(s_gp, maxval(ray_roots))+2)
       s_surface(j) = level_image(enthalpy_min, s_gp(last_native))
-      s_join = 0._wp
-      if (h_center > join_enthalpy) s_join = level_image(join_enthalpy, s_surface(j))
-      if (s_join > 0._wp .and. s_join < s_surface(j)) then
-        breaks = [0._wp, pack(switches, switches < s_join), s_join, &
-          pack(switches, switches >= s_join .and. switches < s_surface(j))]
-      else
-        breaks = [0._wp, pack(switches, switches < s_surface(j))]
-      end if
+      breaks = [0._wp, pack(switches, switches < s_surface(j))]
+      do kink = 1, size(kinks)
+        if (h_center <= kinks(kink)) cycle
+        kink_image = level_image(kinks(kink), s_surface(j))
+        if (kink_image > 0._wp .and. kink_image < s_surface(j)) &
+          breaks = [pack(breaks, breaks < kink_image), kink_image, pack(breaks, breaks >= kink_image)]
+      end do
       level = enthalpy_min
       last = size(breaks)
       do while (last > 1)
@@ -129,7 +138,9 @@ contains
         last = last-1
       end do
       breaks = [breaks(:last), s_surface(j)]
-      call fitted_panel_rule(breaks, s_join, exponent, ray_x, ray_w, status)
+      ! The power weight from the panel that reaches SURFACE_LAYER_CELLS below the last fluid node.
+      first_layer = max(1, count(breaks < s(max(1, count(s < s_surface(j))-SURFACE_LAYER_CELLS))))
+      call fitted_panel_rule(breaks, breaks(first_layer), exponent, ray_x, ray_w, status)
       if (status /= NEUTRAL_OK) error stop 'surface_fitted_quadrature: invalid panel breakpoints'
       ray_points(j) = size(ray_x)
       nodes(:size(ray_x),j) = ray_x
@@ -275,16 +286,17 @@ contains
   end subroutine surface_fitted_quadrature
 
   ! Composite rule on the panels [breaks(k), breaks(k+1)] (nondecreasing; breaks(size) is the surface s_*): per
-  ! nonempty panel the FITTED_PANEL_NODES Gauss-Legendre nodes x, weights w exact for polynomials of degree 2n-1 on
-  ! the panels left of tail_start and, on the others, for (s_*-s)**exponent times polynomials of degree n-1 (product
-  ! weights from surface_power_moments over (s_*-x)**exponent, so that w acts on the full integrand).
+  ! nonempty panel FITTED_PANEL_NODES nodes x, weights w exact for polynomials of degree 2n-1 (Gauss-Legendre) on
+  ! the panels left of tail_start and, on the others, for (s_*-s)**exponent times polynomials of degree 2n-1 (the
+  ! positive Gauss rule of that weight, gauss_power_rule, divided by (s_*-x)**exponent so that w acts on the full
+  ! integrand).
   subroutine fitted_panel_rule(breaks, tail_start, exponent, x, w, status)
     real(wp), intent(in) :: breaks(:), tail_start, exponent
     real(wp), allocatable, intent(out) :: x(:), w(:)
     integer, intent(out) :: status
     integer, parameter :: n = FITTED_PANEL_NODES
-    real(wp) :: gx(n), gw(n), lagrange(n,n), moments(0:n-1), a, b, surface, depth
-    integer :: panel, node, points, info
+    real(wp) :: gx(n), gw(n), tx(n), tw(n), a, b, surface, depth
+    integer :: panel, points
 
     status = NEUTRAL_BAD_INPUT
     if (size(breaks) < 2 .or. .not. all(ieee_is_finite(breaks))) return
@@ -293,30 +305,62 @@ contains
     surface = breaks(size(breaks))
     if (surface <= breaks(1)) return
     call gauss_legendre(n, gx, gw)
-    call lagrange_monomials(gx, lagrange, info)
-    if (info /= 0) return
     allocate(x(n*count(breaks(2:) > breaks(:size(breaks)-1))), w(n*count(breaks(2:) > breaks(:size(breaks)-1))))
     points = 0
     do panel = 1, size(breaks)-1
       a = breaks(panel)
       b = breaks(panel+1)
       if (b <= a) cycle
-      x(points+1:points+n) = a+(b-a)*gx
       if (a < tail_start) then
+        x(points+1:points+n) = a+(b-a)*gx
         w(points+1:points+n) = (b-a)*gw
       else
-        call surface_power_moments([a,b], surface, exponent+1._wp, moments)
         depth = surface-a
-        do node = 1, n
-          ! The node's depth as two nonnegative parts, positive for a nonempty panel.
-          w(points+node) = (b-a)*(depth/((b-a)*(1._wp-gx(node))+(surface-b)))**exponent*sum(lagrange(:,node)*moments)
-        end do
+        call gauss_power_rule(n, (b-a)/depth, exponent, tx, tw)
+        x(points+1:points+n) = a+(b-a)*tx
+        ! The node's depth as two nonnegative parts, positive for a nonempty panel.
+        w(points+1:points+n) = (b-a)*tw*(depth/((b-a)*(1._wp-tx)+(surface-b)))**exponent
       end if
       points = points+n
     end do
     if (.not. all(ieee_is_finite(w))) return
     status = NEUTRAL_OK
   end subroutine fitted_panel_rule
+
+  ! Enthalpies (first-integral levels) of the kinks of the loaded EOS: table rows k where the slope of ln c_s^2 over
+  ! ln p changes by more than KINK_FLOOR, by at least as much as at rows k-1 and k+1, and by more than KINK_ISOLATION
+  ! times as much as at rows k-2 and k+2. c_s^2 is the EOS's at the rows; below row 1 the slope is the surface
+  ! polytrope's, 1-1/Gamma_s-p/(e+p) at row 1.
+  function eos_kink_enthalpies() result(levels)
+    use para_mod, only: log_e, log_p, log_h
+    use eos_mod, only: p_at_e_dual, tail_gamma
+    use ad_mod, only: dual, dual_var
+    real(wp), allocatable :: levels(:)
+    real(wp), allocatable :: slope(:), change(:)
+    real(wp) :: previous, current
+    type(dual) :: p_dual
+    integer :: n, k
+
+    n = size(log_p)
+    allocate(levels(0))
+    if (n < 5) return
+    ! slope(k): the cell of rows k and k+1; slope(-2:0) the surface polytrope's.
+    allocate(slope(-2:n-1))
+    slope(-2:0) = 1._wp-1._wp/tail_gamma-exp(log_p(1))/(exp(log_e(1))+exp(log_p(1)))
+    previous = 0._wp
+    do k = 1, n
+      p_dual = p_at_e_dual(dual_var(exp(log_e(k))))
+      current = log(p_dual%der)
+      if (k > 1) slope(k-1) = (current-previous)/(log_p(k)-log_p(k-1))
+      previous = current
+    end do
+    change = abs(slope(-1:)-slope(-2:n-2))
+    ! change(i) is the change at row i-2.
+    do k = 1, n-3
+      if (change(k+2) > KINK_FLOOR .and. change(k+2) >= max(change(k+1), change(k+3)) .and. &
+        change(k+2) > KINK_ISOLATION*max(change(k), change(k+4))) levels = [levels, exp(log_h(k))]
+    end do
+  end function eos_kink_enthalpies
 
   ! angular_velocity: the fluid's at the point (default Omega_e, uniform rotation).
   real(wp) function uniform_background_enthalpy(r, mu, potential, velocity_squared, angular_velocity) result(h)
