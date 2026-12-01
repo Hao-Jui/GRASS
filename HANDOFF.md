@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Surface locator (3) bounded by native roots LANDED (72f78fe): one surface definition in production
+
+- 72f78fe (lane surfaceone 0bc4f86): `level_image` (`perturbation_grid_mod.f90:~174-245`) scans perturbation points
+  plus native nodes up to one native cell past the native first roots of the bracketing rays (`green_state_ready`
+  now returns them), finds point-enthalpy minima there by the radial slope (`circular_velocity` grad log u^t),
+  and refines the first sign pair with brent on a fixed bracket (new optional `bracket` on `brent_core`). No
+  bracket on a ray that is a native ray (equatorial cusp) -> that ray's native first root; otherwise error stop
+  with diagnostics. Callers: axisymmetric neutral, stationary f-mode, IL and m = 0 QNM setups.
+- [M] Kepler model (MPA1_qtail, chi 0.7049153) equator: dev 0.72797 (outer lobe) -> 0.500000000001 (native root).
+  Kepler-model and chi .70 m = 0 surveys (16 rays, no mu = 0): 57/58 poles within 1e-12 code of dev, one 1.23e-12
+  (relative 5e-13, rounding); F at Kepler 2977.3273 + 0.4579i Hz. GR stdout equal (with 627753c); suite 74/74.
+- Production now has one surface definition (first outward root) with a point refinement. Evidence
+  `records/core/surface_one_evidence.tar.zst` (+ .md5; 128 files, 40 KB). Supersedes the "held" line of e0cc333.
+
 ## 2026-11-30 — Surface locator (2) removed: mass_s on the first root LANDED (627753c); locator (3) held for a cusp fallback
 
 - 627753c (lane surfaceone 7e88b00): `surface_truncated_integrals` deleted; mass_s = rest-mass prefactor through
