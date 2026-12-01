@@ -6,6 +6,21 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-11-30 — Outer enthalpy lobe near shedding: status of the first-root cutoff (desk check, nothing run)
+
+- In production since 4dfeb52 (on dev): `ray_root_pass` stops at the first outward cubic root
+  (`cell_green_mod.f90:582`); consumers cut there: `ray_interval_pieces` (:633, :642), so `cell_ray_integrals`
+  (mass_radius columns 1-5); the Green targets (`spin_integration_mod.f90:269`); the point source
+  (`green_evaluation_mod.f90:297`). Tests: `test_green_rule` synthetic sub-cell gap (3 failures before, 21/21 after).
+- Nodal fields are not set by the root: enthalpy/p/e are written node by node for s <= s_e
+  (`spin_updates_mod.f90:364`, clamp :389). [D] On sub-Keplerian states the outer lobe needs cylindrical radius past
+  the corotating Kepler radius (>= r_e), so s > s_e on every ray and the s_e clamp excludes it; the class-B trace
+  agrees (lobe first at node 402, outside s_e). Not covered for super-Keplerian Newton trials; not tested.
+- Second surface locator remains: `surface_truncated_integrals` (`analysis_mod.f90:235-279`, Chebyshev fit of the
+  last nine nodes + brent) for mass_s only, separate from the cubic root; it is the Kepler-shoot exit at :259. The
+  keplerqtail lane skips it only on all-zero rays (GR); in ST it still runs. Removing it (mass_s as a
+  `cell_ray_integrals` column; mask_sphi is discontinuous) is an owner decision, not proposed in the lane.
+
 ## 2026-11-30 — Cowling exterior prefix LANDED d54a0f5 (owner-accepted rounding-level IL change)
 - `prepare_cowling_compression` (`src/qnm/potential/potential_qnm_mod.f90:~1665`) builds the 90 exterior terms for IL
   surveys and the same producer completes the series on a general (interior) query, public export or nested
