@@ -6,6 +6,25 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Lindblom 2022 causal MPA1 with SLy crust LANDED in the generator (4ed47fd); eos/MPA1_SR22.dat built
+
+- 4ed47fd (lane sr22 646dcad): `spectral_eos low_density=sly_causal terms=<n> crust=<SLy table>`: Upsilon(p) =
+  exp(sum lambda_k x^k), x = ln(p/p0), d eps/dx = p(1 + Upsilon)/c^2, c_s^2 = 1/(1 + Upsilon), lambda0 from SLy's tangent
+  at p0 = 1.51e33; h and n from the first law anchored to SLy; damped Gauss-Newton on raw MPA1.dat rows (dgels via the
+  cheb_mod interface). SLy PCHIP via GRASS eos_mod compiled unmodified against the tracked CI panel (makefile). Legacy
+  outputs unchanged (MPA1_SR.dat byte-identical).
+- Rebuild (git-ignored output, md5 32e1b4ad1cbb800973edf869e7a9355f; inputs SLy.dat e9400061..., MPA1.dat 9dbf9c8c...):
+  `cd eos/SR_Lindblom && make -j 2 && ./spectral_eos name=MPA1 low_density=sly_causal terms=3 crust=../SLy.dat`
+  (lane ran it with the absolute SLy path). Table: 5218 SLy rows (4-column prefixes byte-identical, c_s^2 appended),
+  1 join row, 4645 core rows.
+- [M] Known answer: coefficients recovered to 2.6e-14; free lambda0 and the missing (p - p0)/c^2 term both fail.
+  lambda = (3.679894109, -0.769058567, 0.020560111, -0.009694127). |d ln eps| vs 400 MPA1.dat rows (p0 .. 1.2436e36):
+  RMS/max 2 terms 1.392e-2/4.40e-2, 3 terms 1.177e-2/4.40e-2, 4 terms 1.081e-2/4.40e-2; 2010 MPA1_SR 1.053e-2/4.16e-2.
+  Every maximum is at the first row: MPA1.dat exceeds SLy by 4.50 % in eps at p0. Max c_s^2 0.9919; join jumps of eps,
+  h, n, c_s^2 <= 1.1e-16; first-law residual 4e-11 in the core, 1.6e-3 (h) inside SLy.dat's own crust rows.
+- [M] GRASS Mb = 2 sphere (801 x 41): SR22 M 1.764093, R 12.4803 km; MPA1.dat M 1.763422, R 12.4630 km (cf. qtail 12.494,
+  crust splice 12.508, SR 12.018). Evidence `records/core/sr22_evidence.tar.zst` (+ .md5).
+
 ## 2026-12-01 — Owner: Lindblom 2022 causal spectral MPA1 with SLy crust in eos/SR_Lindblom (lane sr22 dispatched)
 
 - arXiv:2202.12285 (Lindblom, "Improved Spectral Representations of Neutron-Star Equations of State") gives the improved
