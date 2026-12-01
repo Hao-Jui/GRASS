@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — MPA1 paper figure: MPA1_SR v4 overplotted (owner "overplot the results of MPA1_SR")
+
+- `~/ptmp/Manuscript/GRASS/matlab/Dat/quasiradial_f_spin_mpa1_sr.tsv` = v4 table (`records/qnm/qnm_f_spin_mpa1_v4.tsv`,
+  rows identical, Source header kept). `QuasiRadialSpinMPA1.m`: SR Re and pole Im drawn first in 60 %-lighter shades
+  (smaller markers), qtail on top; SR TT not drawn (within 0.1-0.4 % of qtail TT, it would coincide); v4 F rows at chi
+  .725, .800, .812, .818, .825, .837 excluded (other roots, 2026-11-29 v4 entry); v4 H1 rows with branch-overlap flags
+  kept as delivered (spike at the right edge); SR shedding line 1129.1 Hz (extrapolated) light; Re-panel legend adds
+  MPA1_qtail / MPA1_SR. Rendered (MATLAB) to `plots/quasiradial_f_spin_mpa1.pdf`: 18+18 qtail, 20+28 SR points.
+  Manuscript repo not committed.
+
 ## 2026-12-01 — qtail low-spin pole Im: NOT the route or trial space; the error follows the MPA1_qtail model (seeded discriminator)
 
 - [M] lane keplerqtail turn 5, v4 seeded driver ported to c0689ad (scratch; adaptations listed in
