@@ -6,6 +6,22 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Stage 3: tide crash fixed, suite 74/74; crusted MPA1 pole 9.6 % below TT under whole fluid (not landed)
+
+- Lane eos_rows head 9c4a5d5: acdedef guard fix (`eos_product_quadrature_mod.f90:518`: negative span <= 8 eps of the
+  larger bound takes the constant-EOS branch; callers `cell_green_mod.f90:735`, `perturbation_grid_mod.f90:548`; two
+  asserts in `test_eos`, one fails pre-fix), k2 pin of `test_static_tide_refined` −6.68e-10 re-pinned. Suite
+  74/74, 471.5 s, 4.17 GB.
+- [M] Crusted MPA1 (scratch `sr_hp/alt/MPA1_SR_alt.dat`, downward anchoring; chi 0.0999996, M 1.763462, R 12.520 km),
+  seeded F (8,3), 801x16: whole fluid Re 2.4306830076, Im 1.56304e-7, TT 1.72934e-7 (−9.62 %, absolute 1.66e-8);
+  support start last−11 without blend: Im −3.886e-6 (wrong sign). The pre-registered "<= 1 %" reading FAILED: the
+  MPA1 miss is not a property of the retired no-crust tail.
+- Absolute pole-minus-TT at chi .10 under whole fluid: SLy_HP −5.8e-10, MPA1_SR (no crust) −7.5e-9, crusted MPA1
+  −1.66e-8; dev on MPA1_SR −1.7e-9. Seam treatments on crusted tables are off by 4e-6 to 8e-6. Cause of the MPA1
+  1e-8 residual not diagnosed; low-spin pole-Im attribution was stopped by the owner 2026-11-29 (TT printed beside).
+- Not run: dev's blended last−11 on the crusted MPA1 table.
+- Owner decision pending: land whole fluid (cost: sphere route 15x, survey +35 %) or a deep fixed support.
+
 ## 2026-12-01 — Stage 3 (whole-fluid moment rows) built on lane, NOT landed: SLy_HP cured, no-crust MPA1 worse, cost up
 
 - Lane eos_rows: 7d8dbde whole-fluid support (blend `first_weight`/`lo_weight` and six call-site arguments deleted,
