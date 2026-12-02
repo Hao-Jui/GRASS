@@ -6,6 +6,26 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Astra lanes are design only (owner); whole-solver lane stopped at 01:10 and resumed without numerics
+
+- Owner: "it should only design. numerical tests should be handed to lower level model sol". Stricter than the
+  global rule (which lets Astra run steering experiments). Memory `feedback_astra_design_only.md`.
+- State at the stop (worktree `GRASS.wt/moment_cost`, commits 9c1c463..c27a694 + ee99bed scripts): record
+  `records/qnm/solver_complexity.md` (122 lines) with a measured cost map of the three SLy_HP routes, 11 ranked
+  proposals and registered comparisons. Astra had built instrumented binaries and timed the routes itself (about
+  1 h); those measurements stand, no further ones by Astra.
+- [M] Cost map, survey 401x16 (91.3 s): 33 factorisations 19.5 s, spectrum of the fits 16.1 s, TT 12.4 s, 112
+  inverses 10.9 s, condition estimates 6.1 s, weak projection matrices 9.7 s, displacement setup 4.8 s. Seeded pole
+  (41.3 s): six Muller values 13.1 s, setup 9.6 s, TT 6.6 s (4.5 s rebuilding a projection it already had),
+  projection 4.6 s, classification 3.8 s, final evaluation 3.5 s. Sphere (4.0 s): setup 3.75 s.
+- Wolfram identities run dispatcher-side (2 GiB watchdog, logs `build/solver_complexity_wolfram/run.dispatcher/`):
+  PASS 7 (rounding_cell, angular_minor, endpoint_hat_jets, material_channels, trial_response, weak_action,
+  kinetic_gram); FAIL 2 (support_chains {F,F,T,T}; guard_count {F,F,F,T,...}): proposal 10 and the guard-transfer
+  alternative are unverified until Astra rules script error versus false identity.
+- Resumed (turn 5, fast tier, xhigh) with: no builds, binaries or probes; resolve the two failures; make the
+  ranked table self-sufficient; batch the rows for sol (bitwise rows first); list what still needs a deciding
+  measurement. Implementation and all numerics then go to Codex sol.
+
 ## 2026-12-02 — Spin sequence on the new MPA1_SR measured (36 rows); figure quasiradial_f_spin_mpa1 remade
 
 - Lane spin_mpa1sr (Codex sol, run commit fcd027a = whole-fluid rows, before the reuse landing; table md5
