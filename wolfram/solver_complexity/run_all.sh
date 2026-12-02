@@ -7,6 +7,10 @@ if [[ "${1:-}" == --survey-design ]]; then
   scope=survey_complexity
   checks=(arc_factor_remainder pivot_phase_lift capped_delay_gauge delay_cycle_minimax trial_block_hankel model_guard_sector hermite_disk_bound jensen_gram)
   shift
+elif [[ "${1:-}" == --survey-contour ]]; then
+  scope=survey_contour
+  checks=(ellipse_pole_filter shell_phase_product matrix_chord_index annular_log_index jet_trapezoid_alias directional_pole_step)
+  shift
 fi
 if (( $# )); then
   for name in "$@"; do
@@ -26,6 +30,7 @@ wall_for() {
     material_channels|trial_response|weak_action|kinetic_gram) echo 45 ;;
     rounding_cell|angular_minor|support_chains|endpoint_hat_jets|guard_count) echo 30 ;;
     arc_factor_remainder|pivot_phase_lift|capped_delay_gauge|delay_cycle_minimax|trial_block_hankel|model_guard_sector|hermite_disk_bound|jensen_gram) echo 30 ;;
+    ellipse_pole_filter|shell_phase_product|matrix_chord_index|annular_log_index|jet_trapezoid_alias|directional_pole_step) echo 30 ;;
     *) printf 'Unknown identity %s\n' "$1" >&2; return 2 ;;
   esac
 }
