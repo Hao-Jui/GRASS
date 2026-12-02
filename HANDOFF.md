@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Owner ruling: surface-moment rows over the whole fluid (option 1); stage 3 dispatched
+
+- Owner chose "1" of: whole fluid / table-driven depth / fixed last−40. One rule, no seam; the support-start,
+  clamp-as-seam and `first_weight`/`lo_weight` blend (eed718e) are to be deleted where nothing else needs them.
+- Opus lane (eos_rows, same agent), brief `~/.celephais/briefs/brief_surfacelayer3_opus_20261201.md`: (1) whole-fluid
+  support; (2) find and remove the exact-to-remove part of the 3.3x seeded wall, time one production survey before
+  and after. Bars: SLy_HP .10 within 1 % of TT; MPA1_SR <= 1.2 % / 0.8 %; MPA1_SR_rows <= 3 % / 0.8 %; pins re-pinned
+  only up to 1e-5 relative. Result not in yet.
+
 ## 2026-12-01 — SLy_HP pole Im settles on TT once the moment support covers the crust (seam was the cause)
 
 - [M] Sonnet lane, scratch variants of `perturbation_grid_mod.f90:538-539` only (code = dev ae4140f), SLy_HP chi .10,
