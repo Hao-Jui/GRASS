@@ -6,6 +6,29 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — LANDED: item 4 (grid-anchored moment support, continuous) + steep-panel bisection + zero-span panel fix
+
+- Owner "land item 4 once the checks pass". Squash of a32143d, 9f2aaf3, a238847, eed718e, 4144d31 (12 files). Suite
+  at 4144d31: 74/74, 458 s, peak 3.15 GiB. Equilibria bitwise unchanged (measured at the bracket fix; later commits
+  touch no equilibrium routine). Not pushed.
+- A (eed718e): first support row weighted by tau = (s(last+1) − s_*)/h (`first_weight`, new required `lo_weight`
+  argument of `surface_moment_rows`, six callers), clamp `max(SURFACE_KERNEL_HALF_WIDTH+2, last−11)`. Row gaps now
+  linear in the offset (1.29e-3 -> 1.30e-5 -> 1.30e-7). Test assert changed: the centre
+  refusal is unreachable under the clamp; now "rows near the centre start one cell from it" (first 4, weight 1).
+- B (4144d31): halve a fluid panel (<= 3 levels) when halving changes the 4-point estimate of
+  (e+p)/c_s^2 / (H−H_s)^alpha by > 1e-4 (H taken linear across the panel). Indicator: SLy_HP crust 4.5e-4..4.6e-2
+  (splits), MPA1_SR_rows <= 1.2e-5, MPA1_SR/N1 <= 2.4e-8. Limit: on SLy_HP the split pattern is not continuous in
+  the surface position (two panels at 9.2e-5, 9.9e-5 sit just under the threshold).
+- [M] poles, 801x16, |Im−TT|/TT: MPA1_SR .10 0.982 %, .30 0.7505 %; MPA1_SR_rows .10 2.938 % (was 50.6x; 2 % target
+  missed), .30 0.7413 % (was 46 %). The .30 values are 0.011 pp above the dispatcher's "not worse" bars (0.74 /
+  0.73 %): accepted by the dispatcher as over-tight bars (reference came from the discontinuous support).
+- [M] SLy_HP chi .10: Re 2.0130337809, Im −7.658e-6, TT 7.435e-7: 11.3x, STILL WRONG SIGN. Weak-panel stiffness
+  error share now 3.6e-7 / 1.2e-7 of the ray (was 1.3e-5 / 1.9e-5). Moving the support start one row (last−9) still
+  moves Im to +2.81e-6: swing 1.05e-5 (was 1.97e-5). Remaining driver per the lane: nodal rows below the support in
+  the steep crust (off by up to 2e-3 at rows 8-11) — inferred, not isolated.
+- Open: SLy_HP / crusted-table pole Im unusable at 801 nodes; next candidate = extend the moment support over the
+  steep crust (design B1 inward extension) or more radial resolution there; no run proposed until the owner decides.
+
 ## 2026-12-01 — Item 4 NOT landed: surface-moment test fails (support start jumps at node crossings); SLy_HP steep-crust panel error found
 
 - Owner: "land item 4 once the checks pass". Lane eos_rows on a34f1f5: a32143d (item 4), 9f2aaf3 (zero enthalpy span
