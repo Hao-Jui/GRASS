@@ -6,6 +6,24 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — CI on dev failed after the push (runs 46970954267, 46971504936); two of three causes fixed locally
+
+- First CI run since 2026-11-13. Failures (log `gh run view 46971504936 --log-failed`):
+  1. sanitizer `neutral_polytrope_table`: LeakSanitizer, 320,032 bytes, `rows` never freed
+     (`eos/Polytrope/make_gamma_tab.f90:64`). Fixed: `deallocate(rows)` after the table is written. `test_eos`
+     "Not Run" in that job only because this fixture failed.
+  2. build-and-test `test_eos`, 3 of 156 assertions (Linux gfortran, `-O3 -march=native`): "first row defines the
+     EOS cutoffs", "first wet pressure ...", "constructor preserves builder rows bit for bit". All three compare
+     results of separate exp/log calls bitwise; they pass on macOS. Changed to 4-ulp bars, and the wet-pressure probe
+     now steps from `eos_pressure_surface` itself. ASSUMPTION: libm/vectorised exp-log rounding is the cause; not
+     reproduced here (no Linux), CI is the check.
+  3. sanitizer `test_neutral_dispatch`, case `shoot-stall`: SIGSEGV after 0.87 s, unsymbolised 4-frame backtrace.
+     NOT fixed, NOT diagnosed. Case added 371cb34 (2026-11-22), after CI last passed, so it has never run under
+     ASan. Candidates: gfortran internal-procedure callback under ASan (the reason `tests/CMakeLists.txt:231` gives
+     for keeping the near-sphere row out of that job), or a real memory fault on the stall exit. macOS gfortran has
+     no libasan (`ld: library not found for -lasan`), so no local reproduction.
+- Local: CI's unit selection 15/15 pass on the release build. Not pushed.
+
 ## 2026-12-02 — Notes printed below the converged block (56522e3); dev pushed to origin (84e0c69..56522e3)
 
 - `miscellaneous_mod.f90`: the three axisymmetric-mode notes now print after the closing rule, beside the GH spread
