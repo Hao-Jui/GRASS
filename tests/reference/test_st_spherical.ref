@@ -3,15 +3,15 @@
 # central log enthalpy, so the matter star is ~0.013 M_sun). Code output of
 # tail-only pins 2026-11-15; prior comparison 2026-11-14 after the massive-source fix (resolution-stable vs 801x41 to 2.1e-4),
 # not validated independently. Omitted: GH moments, T/W and Slow rot. I.
-     Central rho =   7.325401986E+14  g/cm^3   5.439781605E-04
+     Central rho =   7.325401647E+14  g/cm^3   5.439781353E-04
   Central energy =   8.000000000E+14    g/cm^3
      Axial ratio =   1.000000000E+00
-        ADM Mass =       0.013183375 M_o
-   Baryonic Mass =       0.013407356 M_o ( binding =  -2.239802558E-04 )
+        ADM Mass =       0.013183358 M_o
+   Baryonic Mass =       0.013408126 M_o ( binding =  -2.247681901E-04 )
       Coupling B =   5.000000000E+02
      Scalar mass =   2.000000000E-01
-       varphi(0) =   1.150213621E+00
-      varphi_max =   1.150213843E+00
-    donutization =   4.098032412E-02
-         Coord R =       3.169365752  km
-         Areal R =       2.909894789  km
+       varphi(0) =   1.150262581E+00
+      varphi_max =   1.150262581E+00
+    donutization =   4.097789983E-02
+         Coord R =       3.169289615  km
+         Areal R =       2.909746001  km

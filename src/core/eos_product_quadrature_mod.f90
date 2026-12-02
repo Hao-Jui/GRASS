@@ -1,14 +1,13 @@
 ! EOS products on radial cells (eos_cell_products) for the cell Green rule and the surface product quadrature: the
-! loaded table's knots, its analytic tail and the enthalpy moments of its rows.
+! loaded table's knots and the enthalpy moments of its rows.
 module eos_product_quadrature_mod
   use, intrinsic :: iso_fortran_env, only: int64
-  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use precision_mod, only: wp
-  use para_mod, only: enthalpy_min, log_h, log_e, MB, KSCALE, C
-  use eos_mod, only: pe_at_h, e_at_h, n0_at_h, tail_gamma, find_cell
+  use para_mod, only: enthalpy_min, log_h, MB, KSCALE, C
+  use eos_mod, only: pe_at_h, n0_at_h, tail_gamma, find_cell
   use spectral_hub_mod, only: gauss_legendre, gauss_legendre_refined, legendre_sequence
   use brent_mod, only: brent_core
-  use toolkit_mod, only: lagrange_monomials, cubic_turning_points, expm1_safe
+  use toolkit_mod, only: lagrange_monomials, cubic_turning_points
   implicit none
   private
   public :: EOS_PRODUCT_NODES, EOS_PRODUCT_RESPONSE, EOS_PRODUCT_NUMBER, EOS_PRODUCT_PRESSURE, EOS_PRODUCT_MASS
@@ -20,16 +19,14 @@ module eos_product_quadrature_mod
   integer, parameter :: product_degree = 6, geometry_panels = 4, geometry_order = 13, enthalpy_order = 12
   integer, parameter :: eos_leaf_degree = enthalpy_order-1, clip_order = (eos_leaf_degree+product_degree+2)/2
   integer, parameter :: EOS_PRODUCT_RESPONSE = 1, EOS_PRODUCT_NUMBER = 2, EOS_PRODUCT_PRESSURE = 3, EOS_PRODUCT_MASS = 4
-  ! EOS knots above the floor, radial fallback panel breaks, and the analytic tail at the first knot: the EOS there per
-  ! tail kind (density response, e+p, p, rest-mass density). The cell rule also stores table moments in local enthalpy
-  ! coordinates for closed-cell monotone pieces. table: the loaded table the rule was built for; serial: its key.
+  ! EOS knots starting at the floor and table moments in local enthalpy coordinates.
+  ! table: the loaded table the rule was built for; serial: its key.
   integer(int64), save :: eos_product_serial = 0
   type eos_product_rule
     integer(int64) :: serial = 0
     integer :: kinds = EOS_PRODUCT_RESPONSE
     real(wp) :: table(3) = -1.0_wp
-    real(wp), allocatable :: knots(:), breaks(:)
-    real(wp) :: power = 0.0_wp, join(4) = 0.0_wp
+    real(wp), allocatable :: breaks(:)
     real(wp), allocatable :: gx(:), gw(:)
     real(wp) :: unit_nodes(EOS_PRODUCT_NODES) = 0.0_wp
     real(wp) :: lagrange(EOS_PRODUCT_NODES,EOS_PRODUCT_NODES) = 0.0_wp
@@ -106,7 +103,7 @@ contains
     end if
   end subroutine surface_power_moments
 
-  ! The EOS constants of eos_cell_products for the loaded table; status 0, or 1 without a usable tail or knot table.
+  ! The EOS constants of eos_cell_products for the loaded table; status 0, or 1 without a usable surface Gamma or knot table.
   ! A rule already built for the loaded table and these kinds is kept: each rule variable has one set of options.
   ! The rule keeps enthalpy moments, with radial panels at every knot on cells containing stationary points;
   ! gauss_points per panel defaults to four.
@@ -127,14 +124,9 @@ contains
     if (rule%kinds == kinds .and. all(rule%table == table)) return
     status = 1
     rule = fresh
-    rule%knots = exp(log_h)-enthalpy_min
-    if (rule%knots(1) <= 0._wp .or. rule%knots(2) <= rule%knots(1)) return
-    call eos_product_values(EOS_PRODUCT_MASS, exp(log_h(1)), rule%join(2:4))
-    call eos_product_values(EOS_PRODUCT_RESPONSE, exp(log_h(1)), rule%join(1:2))
-    if (.not. ieee_is_finite(rule%join(1)) .or. rule%join(1) <= 0._wp) return
-    rule%power = 1._wp/(tail_gamma-1._wp)
+    rule%breaks = exp(log_h)-enthalpy_min
+    if (rule%breaks(2) <= 0._wp) return
     rule%kinds = kinds
-    rule%breaks = rule%knots
     n_gauss = 4
     if (present(gauss_points)) n_gauss = gauss_points
     allocate(rule%gx(n_gauss), rule%gw(n_gauss))
@@ -153,33 +145,14 @@ contains
   subroutine prepare_enthalpy_moments(rule, status)
     type(eos_product_rule), intent(inout) :: rule
     integer, intent(out) :: status
-    integer :: leaf, parent, n_leaves, n_kinds, row, n, degree, panel, g, k
-    real(wp) :: join_e, pressure, energy, cut, scaled, bounds(2), z, t, unused, basis
+    integer :: leaf, parent, n_leaves, n_kinds, n, degree, panel, g, k
+    real(wp) :: z, t, unused, basis
     real(wp) :: eos_projection(enthalpy_order,0:eos_leaf_degree), legendre_coeff(0:eos_leaf_degree,0:eos_leaf_degree)
     real(wp) :: values(enthalpy_order,3), delta(enthalpy_order,3), series(0:eos_leaf_degree,3)
     real(wp) :: enthalpy_w(enthalpy_order), geometry_w(geometry_order), clip_w(clip_order)
     real(wp) :: leaf_moments(0:product_degree,3)
     real(wp), parameter :: sample_nodes(4) = [0._wp,1._wp/3._wp,2._wp/3._wp,1._wp]
-    logical :: found
-
     status = 1
-    ! The inverse pressure and number-density interpolants use the same energy rows as e(H).
-    ! Their tail match may extend into the first table interval when the printed energy is lower.
-    if (rule%kinds == EOS_PRODUCT_RESPONSE .or. rule%kinds == EOS_PRODUCT_NUMBER) then
-      call pe_at_h(enthalpy_min+rule%knots(1), pressure, join_e)
-      if (join_e > exp(log_e(1))) then
-        row = find_cell(log_e,log(join_e))
-        bounds = rule%knots(row:row+1)
-        energy = join_e
-        call brent_core(sqrt(2._wp),sqrt(2._wp),sqrt(2._wp),0._wp,scaled,join_residual, &
-          relative_tol=epsilon(1._wp),found=found)
-        if (.not. found) return
-        cut = bounds(1)+(scaled-1._wp)*(bounds(2)-bounds(1))
-        if (cut > bounds(1) .and. cut < bounds(2)) &
-          rule%breaks = [rule%knots(:row),cut,rule%knots(row+1:)]
-      end if
-    end if
-
     call gauss_legendre_refined(enthalpy_order,rule%enthalpy_x,enthalpy_w)
     call gauss_legendre_refined(clip_order,rule%clip_x,clip_w)
     call gauss_legendre_refined(geometry_order,rule%geometry_x,geometry_w)
@@ -257,20 +230,6 @@ contains
       end do
     end do
 
-  contains
-
-    subroutine join_residual(t, residual)
-      real(wp), intent(in) :: t
-      real(wp), intent(out) :: residual
-
-      if (t <= 1._wp) then
-        residual = exp(log_e(row))/energy-1._wp
-      else if (t >= 2._wp) then
-        residual = exp(log_e(row+1))/energy-1._wp
-      else
-        residual = e_at_h(enthalpy_min+bounds(1)+(t-1._wp)*(bounds(2)-bounds(1)))/energy-1._wp
-      end if
-    end subroutine join_residual
   end subroutine prepare_enthalpy_moments
 
   ! Complete table intervals come from the tree; only the two intersected intervals are sampled.
@@ -404,9 +363,8 @@ contains
   ! Products of the EOS kind pair on the fluid part [left, right] of the cell [left, cell_right]. model(x) is the
   ! enthalpy above the floor, decreasing from left_h at left to right_h at right (zero when right is the surface), and
   ! local_model(t) the same function of the shifted cell coordinate t = 1+(x-left)/(cell_right-left). Gauss panels
-  ! break at the EOS knots and are condensed on the Lagrange basis of EOS_PRODUCT_NODES nodes (part 1); below the first
-  ! knot the analytic tail uses the (surface-x)**(Q-1) moments of surface_power_moments, Q = q for the response, q+1
-  ! for e+p and q+2 for p (part 2). sum_n w(n,e,kind,part) f(x(n,part)) integrates hat_e f times the kind over the part
+  ! break at the EOS knots and are condensed on the Lagrange basis of EOS_PRODUCT_NODES nodes (part 1).
+  ! sum_n w(n,e,kind,1) f(x(n,1)) integrates hat_e f times the kind over the wet interval
   ! in units of the cell width, hat_1 = 1 at left and hat_2 = 1 at cell_right; log_h is the enthalpy model at x.
   ! found: present, a knot crossing without a bracket returns found = .false. instead of stopping.
   recursive subroutine eos_cell_products(rule, left, cell_right, right, surface, slope_at_surface, left_h, right_h, &
@@ -429,11 +387,8 @@ contains
     if (present(found)) found = .true.
     width = cell_right-left
     kinds_n = size(w,3)
+    if (left_h <= 0._wp) return
     if (allocated(rule%moments)) then
-      if (left_h <= rule%knots(1)) then
-        call tail_products(left, right)
-        return
-      end if
       ! The optional polynomial covers the entire native cell, even for a clipped or reflected piece.
       if (present(profile)) then
         coeff = profile
@@ -449,13 +404,7 @@ contains
         stationary = stationary .or. (vertex > 0._wp .and. vertex < 1._wp)
       end if
       if (.not. stationary) then
-        panel_right = right
-        if (right_h < rule%knots(1)) then
-          if (.not. locate_knot(rule%knots(1))) return
-          panel_right = max(left,min(right,left+(scaled_cut-1._wp)*width))
-        end if
-        call condense_enthalpy_products(panel_right,left_h,max(right_h,rule%knots(1)))
-        if (right_h < rule%knots(1)) call tail_products(panel_right,right)
+        call condense_enthalpy_products(right,left_h,right_h)
         return
       end if
     end if
@@ -464,7 +413,7 @@ contains
     points = 0
     panels = 0
     panel_left = left
-    ! Above the tail, each EOS knot in the cell starts a new Gauss panel.
+    ! Each EOS knot in the cell starts a new Gauss panel.
     k = find_cell(rule%breaks, left_h)
     if (left_h > rule%breaks(size(rule%breaks))) k = size(rule%breaks)
     if (rule%breaks(k) >= left_h) k = k-1
@@ -476,13 +425,8 @@ contains
       panel_left = panel_right
       k = k-1
     end do
-    if (right_h < rule%knots(1)) then
-      call crust_products(left, panel_left)
-      call tail_products(panel_left, right)
-    else
-      call add_crust_panel(panel_left, right)
-      call crust_products(left, right)
-    end if
+    call add_crust_panel(panel_left, right)
+    call crust_products(left, right)
 
   contains
 
@@ -631,61 +575,6 @@ contains
       end do
     end subroutine crust_products
 
-    ! Part 2, the tail on [a, b]: w_kind = P_kind d**(Q-1) with P_kind interpolated at the unit nodes.
-    recursive subroutine tail_products(a, b)
-      real(wp), intent(in) :: a, b
-      real(wp) :: hat0(2), hat1(2), exponent, mu_k(0:np), depth_a, regular
-      integer :: n, kind, endpoint
-      integer, parameter :: exponent_offset(4) = [0, 1, 2, 1]
-      ! Tail kinds of each kind set: 1 response (Q = q), 2 e+p (q+1), 3 p (q+2), 4 rest-mass density (q+1).
-      integer, parameter :: tail_kinds(3,4) = reshape([1, 2, 0, 1, 2, 0, 2, 3, 0, 2, 3, 4], [3, 4])
-
-      if (b <= a) return
-      x(:,2) = a+(b-a)*rule%unit_nodes
-      do n = 1, np
-        log_h(n,2) = enthalpy_min+model(x(n,2))
-      end do
-      depth_a = surface-a
-      hat0 = [cell_right-a, a-left]/width
-      hat1 = (b-a)/width*[-1._wp, 1._wp]
-      do kind = 1, kinds_n
-        exponent = rule%power+real(exponent_offset(tail_kinds(kind,rule%kinds)),wp)
-        call surface_power_moments([a,b], surface, exponent, mu_k)
-        do n = 1, np
-          regular = tail_prefactor(x(n,2), tail_kinds(kind,rule%kinds))
-          do endpoint = 1, 2
-            w(n,endpoint,kind,2) = (b-a)/width*depth_a**(exponent-1._wp)*regular* &
-              sum(rule%lagrange(:,n)*(hat0(endpoint)*mu_k(0:np-1)+hat1(endpoint)*mu_k(1:np)))
-          end do
-        end do
-      end do
-    end subroutine tail_products
-
-    ! The regular quotient of the tail kind (1 response, 2 e+p, 3 p, 4 rest-mass density) over d**(Q-1), normalised by the EOS at the join;
-    ! it extends to the dry endpoint with the surface slope.
-    recursive real(wp) function tail_prefactor(x_tail, tail_kind) result(prefactor)
-      real(wp), intent(in) :: x_tail
-      integer, intent(in) :: tail_kind
-      real(wp) :: depth, response_scale
-
-      depth = 0._wp
-      response_scale = slope_at_surface
-      if (abs(surface-x_tail) > 8._wp*spacing(surface)) then
-        depth = model(x_tail)
-        response_scale = expm1_safe(depth)/(surface-x_tail)
-      end if
-      select case (tail_kind)
-      case (2)
-        prefactor = rule%join(2)*exp(depth-rule%knots(1))*(response_scale/expm1_safe(rule%knots(1)))**rule%power
-      case (3)
-        prefactor = rule%join(3)*(response_scale/expm1_safe(rule%knots(1)))**(rule%power+1._wp)
-      case (4)
-        prefactor = rule%join(4)*(response_scale/expm1_safe(rule%knots(1)))**rule%power
-      case default
-        prefactor = rule%join(1)*exp(2._wp*(depth-rule%knots(1)))* &
-          (response_scale/expm1_safe(rule%knots(1)))**(rule%power-1._wp)
-      end select
-    end function tail_prefactor
   end subroutine eos_cell_products
 
 end module eos_product_quadrature_mod

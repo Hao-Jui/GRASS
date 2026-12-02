@@ -413,11 +413,10 @@ contains
 
   ! Enthalpies (first-integral levels) of the kinks of the loaded EOS: table rows k where the slope of ln c_s^2 over
   ! ln p changes by more than KINK_FLOOR, by at least as much as at rows k-1 and k+1, and by more than KINK_ISOLATION
-  ! times as much as at rows k-2 and k+2. c_s^2 is the EOS's at the rows; below row 1 the slope is the surface
-  ! polytrope's, 1-1/Gamma_s-p/(e+p) at row 1.
+  ! times as much as at rows k-2 and k+2. The comparisons use the tabulated fluid intervals.
   function eos_kink_enthalpies() result(levels)
     use para_mod, only: log_e, log_p, log_h
-    use eos_mod, only: p_at_e_dual, tail_gamma
+    use eos_mod, only: p_at_e_dual
     use ad_mod, only: dual, dual_var
     real(wp), allocatable :: levels(:)
     real(wp), allocatable :: slope(:), change(:)
@@ -427,22 +426,22 @@ contains
 
     n = size(log_p)
     allocate(levels(0))
-    if (n < 5) return
-    ! slope(k): the cell of rows k and k+1; slope(-2:0) the surface polytrope's.
-    allocate(slope(-2:n-1))
-    slope(-2:0) = 1._wp-1._wp/tail_gamma-exp(log_p(1))/(exp(log_e(1))+exp(log_p(1)))
-    previous = 0._wp
-    do k = 1, n
+    if (n < 7) return
+    ! The slope of each fluid interval starts with the fluid-side derivative at row 1.
+    allocate(slope(n-1))
+    p_dual = p_at_e_dual(dual_var(nearest(exp(log_e(1)),1._wp)))
+    previous = log(p_dual%der)
+    do k = 2, n
       p_dual = p_at_e_dual(dual_var(exp(log_e(k))))
       current = log(p_dual%der)
-      if (k > 1) slope(k-1) = (current-previous)/(log_p(k)-log_p(k-1))
+      slope(k-1) = (current-previous)/(log_p(k)-log_p(k-1))
       previous = current
     end do
-    change = abs(slope(-1:)-slope(-2:n-2))
-    ! change(i) is the change at row i-2.
-    do k = 1, n-3
-      if (change(k+2) > KINK_FLOOR .and. change(k+2) >= max(change(k+1), change(k+3)) .and. &
-        change(k+2) > KINK_ISOLATION*max(change(k), change(k+4))) levels = [levels, exp(log_h(k))]
+    change = abs(slope(2:)-slope(:n-2))
+    ! change(k) is the change at row k+1.
+    do k = 3, n-4
+      if (change(k) > KINK_FLOOR .and. change(k) >= max(change(k-1), change(k+1)) .and. &
+        change(k) > KINK_ISOLATION*max(change(k-2), change(k+2))) levels = [levels, exp(log_h(k+1))]
     end do
   end function eos_kink_enthalpies
 

@@ -2,17 +2,8 @@
 set -eu
 executable=$1
 export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-if [ "${2:-}" ]; then
-  cd "$2"
-  work=./Res
-else
-  root=$(cd "$(dirname "$0")/../.." && pwd)
-  work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
-  ln -s "$root/eos" "$work/eos"
-  mkdir "$work/Cont" "$work/Res"
-  cd "$work"
-fi
+cd "${2:?working directory with the generated MPA1 fixture is required}"
+work=./Res
 output=$work/output
 for choice in 2d rp m0-trials; do
   "$executable" "$choice" > "$output" 2>&1

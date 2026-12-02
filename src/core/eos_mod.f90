@@ -1,7 +1,7 @@
 module eos_mod
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
-  use para_mod, only: log_e, log_p, log_h, log_n0, num_tab, n_PT, MB, C, KSCALE, RHO_UNI
+  use para_mod, only: log_e, log_p, log_h, log_n0, num_tab, n_PT, enthalpy_min, MB, C, KSCALE, RHO_UNI
   use brent_mod, only: brent_core
   use ad_mod, only: dual
   implicit none
@@ -24,9 +24,9 @@ module eos_mod
   ! The single-threaded inverse lookup holds these references until Brent returns.
   real(wp), pointer, save :: ctx_t_in(:) => null(), ctx_t_out(:) => null(), ctx_slope(:) => null()
   real(wp), save :: ctx_log_in
-  real(wp), public, parameter :: eos_pressure_surface = 0._wp, eos_energy_surface = 0._wp
-  real(wp), public, protected :: tail_gamma = 0._wp, tail_a = 1._wp, tail_k = 0._wp
-  real(wp), save :: tail_surface_h = 0._wp, tail_join_e = 0._wp
+  real(wp), public, parameter :: eos_energy_surface = 0._wp
+  real(wp), public, protected :: eos_pressure_surface = 0._wp, tail_gamma = 0._wp
+  character(*), parameter :: SURFACE_ROWS_TAG = 'surface_rows'
   real(wp), parameter :: number_density_scale = MB*C*C*KSCALE
   ! The constructor refuses a table whose surface enthalpy ln h_s lies this far below zero or more.
   real(wp), parameter :: SURFACE_ENTHALPY_FLOOR = 1.e-10_wp
@@ -34,7 +34,6 @@ module eos_mod
   public :: e_at_p, p_at_e, p_at_e_dual, n0_at_e, n0_at_h, e_at_h, p_at_h, h_at_p
   public :: loadEos, pressure_derivative_n, pe_at_h, trace_at_e
   public :: write_eos_table, read_eos_rows, stiffness_jump
-  public :: eos_tail_state
   public :: pchip_slopes, hermite_eval, hermite_eval_dual, find_cell
 
 contains
@@ -42,17 +41,16 @@ contains
   ! ==================================================================
   ! Section 1: EOS table loader (also precomputes PCHIP slopes) and the table constructor
   ! ------------------------------------------------------------------
-  ! A table is the header line 'num_tab gamma_surface n_transitions' and num_tab rows of cgs e, p, h, n and, when
-  ! present, c_s^2. Only write_eos_table writes it; it owns the checks, so the loader refuses non-finite values only.
+  ! A table is the header 'num_tab gamma_surface n_transitions surface_rows' and num_tab rows of cgs e, p, h, n
+  ! and optionally c_s^2. The marker certifies that write_eos_table prepared the rows for the vacuum cutoff.
   ! ==================================================================
   subroutine loadEos
     use iso_fortran_env, only: output_unit
-    use para_mod, only: n_PT, eos_file, num_tab, log_e, log_p, log_h, log_n0, enthalpy_min
+    use para_mod, only: eos_file
     implicit none
     integer :: unit, ios
-    real(wp) :: n1, h1
     real(wp), allocatable :: rows(:,:)
-    character(len=256) :: header
+    character(len=256) :: header, marker
 
     if (allocated(log_e))   deallocate(log_e, log_p, log_h, log_n0)
     if (allocated(e_tab))   deallocate(e_tab, p_tab)
@@ -62,22 +60,30 @@ contains
     open(newunit=unit, file="./eos/" // trim(adjustl(eos_file)) // ".dat", &
          status="old", action="read", iostat=ios)
     if (ios /= 0) error stop "loadEos: failed to open EOS table"
+    marker = ''
     read(unit, '(A)', iostat=ios) header
-    if (ios == 0) read(header, *, iostat=ios) num_tab, tail_gamma, n_PT
-    if (ios /= 0) error stop "loadEos: header is not 'num_tab gamma_surface n_transitions'; " // &
-      "rebuild the table with write_eos_table"
+    if (ios == 0) read(header, *, iostat=ios) num_tab, tail_gamma, n_PT, marker
+    if (ios /= 0 .or. marker /= SURFACE_ROWS_TAG) &
+      error stop "loadEos: expected 'num_tab gamma_surface n_transitions surface_rows'; rebuild the EOS with its builder"
     call read_eos_rows(unit, num_tab, rows, ios)
     close(unit)
     if (ios /= 0) error stop "loadEos: malformed EOS row"
+    if (.not. (ieee_is_finite(tail_gamma) .and. all(ieee_is_finite(rows)))) &
+      error stop "loadEos: non-finite table value"
 
     allocate(log_e(num_tab), log_p(num_tab), log_h(num_tab), log_n0(num_tab))
     log_e  = log(rows(:,1) * C * C * KSCALE)
     log_p  = log(rows(:,2) * KSCALE)
     log_h  = log(log(rows(:,3)))
     log_n0 = log(rows(:,4))
+    if (.not. (all(ieee_is_finite(log_e)) .and. all(ieee_is_finite(log_p)) .and. all(ieee_is_finite(log_h)) .and. &
+        all(ieee_is_finite(log_n0)))) &
+      error stop "loadEos: non-finite table value"
     allocate(e_tab(num_tab), p_tab(num_tab))
     e_tab = exp(log_e)
     p_tab = exp(log_p)
+    enthalpy_min = exp(log_h(1))
+    eos_pressure_surface = p_tab(1)
 
     ! PCHIP slopes for every (in, out) pair used by the public API.
     allocate(m_p_of_e(num_tab),  m_e_of_p(num_tab),  m_n0_of_e(num_tab), &
@@ -91,26 +97,9 @@ contains
     call pchip_slopes(log_h, log_p,  num_tab, m_p_of_h)
     call pchip_slopes(log_p, log_h,  num_tab, m_h_of_p)
 
-    n1 = exp(log_n0(1))*number_density_scale
-    h1 = exp(exp(log_h(1)))
-    call surface_polytrope(tail_gamma, p_tab(1), n1, h1, log_h(1), tail_a, tail_k, tail_surface_h, tail_join_e)
-    enthalpy_min = tail_surface_h
-    ! The continued endpoint has a single thermodynamic tangent in every direction.
-    m_p_of_e(1) = tail_gamma*p_tab(1)/ (n1*h1)*e_tab(1)/p_tab(1)
-    m_e_of_p(1) = 1._wp/m_p_of_e(1)
-    m_h_of_p(1) = p_tab(1)/(n1*h1*exp(log_h(1)))
-    m_p_of_h(1) = 1._wp/m_h_of_p(1)
-    m_n0_of_e(1) = m_p_of_e(1)/tail_gamma
-    m_n0_of_h(1) = m_p_of_h(1)/tail_gamma
-    m_e_of_h(1) = m_p_of_h(1)/m_p_of_e(1)
-
     write(output_unit, *) " "
     write(output_unit, *) "# EOS: ", eos_file
     write(output_unit, *) "EOS data is in with log(h_min) =", enthalpy_min
-
-    if (.not. (all(ieee_is_finite(log_e)) .and. all(ieee_is_finite(log_p)) .and. all(ieee_is_finite(log_h)) .and. &
-        all(ieee_is_finite(log_n0)) .and. all(ieee_is_finite([tail_gamma, tail_a, tail_k, enthalpy_min])))) &
-      error stop "loadEos: non-finite table value or surface constant"
   end subroutine loadEos
 
   ! The rows of an EOS table after its header line: cgs e, p, h, n, and a fifth column (c_s^2) when row 1 has one.
@@ -142,8 +131,8 @@ contains
 
   ! The table constructor. From cgs rows (e, p, h, n and an optional fifth column, c_s^2) it drops the soft leading
   ! rows, counts phase transitions, takes the surface Gamma (the builder's gamma_surface, else the PCHIP endpoint
-  ! slope of ln p(ln n)), checks the table and writes it to target. status: 0 written, 1 refused (reason printed,
-  ! nothing written).
+  ! slope of ln p(ln n)), checks the table, extends it to the surface cutoff and writes it to target.
+  ! status: 0 written, 1 refused (reason printed, nothing written).
   subroutine write_eos_table(source, target, status, gamma_surface)
     use iso_fortran_env, only: output_unit
     real(wp), intent(in) :: source(:,:)
@@ -156,10 +145,11 @@ contains
     ! give a surface polytropic index 1/(Gamma-1) too large to resolve.
     real(wp), parameter :: TAIL_GAMMA_MIN = 1.1_wp
     real(wp), parameter :: FLAT_DROP = 1.e-12_wp  ! relative drop of p and h kept on a transition row
-    real(wp), allocatable :: rows(:,:), le(:), lp(:), lh(:), ln(:), m_p_of_n(:)
-    real(wp) :: dle, dlp, gamma, n1, h1, a, k, h_s, join_e
+    real(wp), parameter :: SURFACE_DEPTH = 1.e-12_wp
+    real(wp), allocatable :: rows(:,:), surface(:,:), le(:), lp(:), lh(:), ln(:), m_p_of_n(:)
+    real(wp) :: dle, dlp, gamma, n1, h1, a, k, dh1, h_s, depth, log_span, step, excess, p, e, density
     logical :: transition(size(source,1))
-    integer :: i, n, skip, columns, unit, ios
+    integer :: i, n, skip, columns, unit, ios, n_surface
     character(len=32) :: row_format, value_text
 
     status = 1
@@ -226,7 +216,11 @@ contains
     end if
     n1 = exp(ln(1))*number_density_scale
     h1 = exp(exp(lh(1)))
-    call surface_polytrope(gamma, exp(lp(1)), n1, h1, lh(1), a, k, h_s, join_e)
+    dh1 = gamma/(gamma-1._wp)*exp(lp(1))/n1
+    a = h1-dh1
+    k = exp(lp(1))/n1**gamma
+    ! Anchor the small enthalpy interval at the join.
+    h_s = exp(lh(1))-2._wp*atanh(dh1/(2._wp*h1-dh1))
     if (.not. (ieee_is_finite(k) .and. ieee_is_finite(h_s) .and. a > 0._wp)) then
       call refuse('surface polytrope needs a > 0')
       return
@@ -237,17 +231,47 @@ contains
       return
     end if
 
+    n_surface = 0
+    depth = SURFACE_DEPTH-min(h_s,0._wp)
+    if (exp(h_s+depth) < rows(1,3)) then
+      log_span = log((exp(lh(1))-h_s)/depth)
+      ! Match the first builder interval in log enthalpy excess, with at most one added row per input row.
+      step = max(log((exp(lh(2))-h_s)/(exp(lh(1))-h_s)),log_span/n)
+      n_surface = min(n,ceiling(log_span/step))
+      allocate(surface(n_surface,columns))
+      do i = 1, n_surface
+        surface(i,3) = exp(h_s+depth*exp(log_span*(i-1)/n_surface))
+        ! Use the value representable in the file for the first-law inversion.
+        excess = log(surface(i,3))-h_s
+        density = (a*2._wp*exp(excess/2._wp)*sinh(excess/2._wp)*(gamma-1._wp)/(gamma*k))**(1._wp/(gamma-1._wp))
+        p = k*density**gamma
+        e = a*density+p/(gamma-1._wp)
+        surface(i,1) = e/(C*C*KSCALE)
+        surface(i,2) = p/KSCALE
+        surface(i,4) = density/number_density_scale
+        if (columns == 5) surface(i,5) = gamma*p/(e+p)
+      end do
+      if (.not. all(ieee_is_finite(surface)) .or. any(surface(1,1:4) <= 0._wp) .or. &
+          any(surface(2:,1:4) <= surface(:n_surface-1,1:4)) .or. any(surface(n_surface,1:4) >= rows(1,1:4))) then
+        call refuse('surface rows must be finite and increase to the first builder row')
+        return
+      end if
+    end if
+
     write(output_unit,'(A,ES12.4)') ' write_eos_table: largest adjacent change of ln(dp/de): ', &
       stiffness_jump(rows(:,1), rows(:,2))
     write(output_unit,'(A,4ES12.4)') ' Tail Gamma, a, K, printed energy mismatch:', &
-      gamma, a, k, (join_e-exp(le(1)))/exp(le(1))
+      gamma, a, k, (n1*h1-exp(lp(1))-exp(le(1)))/exp(le(1))
     open(newunit=unit, file=target, status='replace', action='write', iostat=ios)
     if (ios /= 0) then
       call refuse('cannot open '//target)
       return
     end if
-    write(unit,'(I0,1X,ES25.17,1X,I0)') n, gamma, count(transition(skip+2:))
+    write(unit,'(I0,1X,ES25.17,1X,I0,1X,A)') n+n_surface, gamma, count(transition(skip+2:)), SURFACE_ROWS_TAG
     write(row_format,'(A,I0,A)') '(', columns, 'ES25.17)'
+    do i = 1, n_surface
+      write(unit,row_format) surface(i,:)
+    end do
     do i = 1, n
       write(unit,row_format) rows(i,:)
     end do
@@ -262,21 +286,6 @@ contains
       write(output_unit,'(A,A)') ' write_eos_table: refused, ', reason
     end subroutine refuse
   end subroutine write_eos_table
-
-  ! The polytrope through row 1 (pressure p1, rest-mass density n1 in energy units, enthalpy h1 = exp(exp(log_h1))):
-  ! p = k n**gamma, e = a n + p/(gamma-1), surface enthalpy h_s = ln a, and the energy join_e it gives at row 1.
-  pure subroutine surface_polytrope(gamma, p1, n1, h1, log_h1, a, k, h_s, join_e)
-    real(wp), intent(in) :: gamma, p1, n1, h1, log_h1
-    real(wp), intent(out) :: a, k, h_s, join_e
-    real(wp) :: dh1
-
-    dh1 = gamma/(gamma-1._wp)*p1/n1
-    a = h1-dh1
-    k = p1/n1**gamma
-    ! Anchor the small enthalpy interval at the join, avoiding h-a cancellation.
-    h_s = exp(log_h1)-2._wp*atanh(dh1/(2._wp*h1-dh1))
-    join_e = n1*h1-p1
-  end subroutine surface_polytrope
 
   ! Largest change of ln(dp/de) between adjacent table intervals; huge where an interval has dp/de <= 0.
   pure real(wp) function stiffness_jump(e, p) result(jump)
@@ -524,7 +533,7 @@ contains
     real(wp), intent(out) :: residual
     real(wp) :: log_x
     integer :: cell
-    ! The inverse table branch starts at row one; extrapolation below it is the tail's domain.
+    ! Keep Brent's bracket evaluations inside the tabulated fluid.
     log_x = max(ctx_t_in(1),log(x))
     cell = find_cell(ctx_t_in, log_x)
     residual = hermite_eval(ctx_t_in, ctx_t_out, ctx_slope, cell, log_x)-ctx_log_in
@@ -567,144 +576,49 @@ contains
   ! ==================================================================
   ! Section 6: Public API (thin wrappers over the log-space helpers)
   ! ==================================================================
-  recursive subroutine eos_tail_state(value, variable, pp, ee, nn, hh, cs2, parameters, &
-      density_response, number_response)
-    real(wp), intent(in) :: value
-    character, intent(in) :: variable
-    real(wp), intent(out) :: pp, ee, nn, hh, cs2
-    real(wp), intent(in), optional :: parameters(3)
-    real(wp), intent(out), optional :: density_response, number_response
-    real(wp) :: gamma, a, k, h0, density, dh, delta_h, n_ref, ratio
-    type(dual) :: pd
-
-    gamma = tail_gamma; a = tail_a; k = tail_k; h0 = tail_surface_h
-    if (.not. present(parameters)) then
-      if (k <= 0._wp) error stop 'eos_tail_state: load a tail EOS first'
-      if (variable == 'n' .and. ieee_is_finite(value) .and. value > exp(log_n0(1))) then
-        hh = interp_eos(value, log_h, log_n0, m_n0_of_h, inverse=.true.)
-        call pe_at_h(hh, pp, ee)
-        nn = value
-        pd = p_at_e_dual(dual(ee,1._wp))
-        cs2 = pd%der
-        if (present(density_response)) density_response = (ee+pp)/cs2
-        if (present(number_response)) number_response = nn/cs2
-        return
-      end if
-    end if
-    if (present(parameters)) then
-      gamma = parameters(1); k = parameters(2); a = parameters(3)
-      if (gamma <= 1._wp) error stop 'eos_tail_state: Gamma must be > 1'
-      if (a <= 0._wp .or. k <= 0._wp) error stop 'eos_tail_state: a and K must be > 0'
-      h0 = log(a)
-    end if
-    pp = 0._wp; ee = 0._wp; nn = 0._wp; hh = h0; cs2 = 0._wp
-    if (present(density_response)) density_response = 0._wp
-    if (present(number_response)) number_response = 0._wp
-    if (.not. ieee_is_finite(value)) then
-      pp = ieee_value(value, ieee_quiet_nan)
-      ee = pp; nn = pp; hh = pp; cs2 = pp
-      if (present(density_response)) density_response = pp
-      if (present(number_response)) number_response = pp
-      return
-    end if
-    ! Only the surface itself has the one-sided fluid response; the exterior is vacuum.
-    if ((variable == 'h' .and. value == h0) .or. (variable /= 'h' .and. value == 0._wp)) then
-      if (gamma == 2._wp) then
-        if (present(density_response)) density_response = a*a/(2._wp*k)
-        if (present(number_response)) number_response = a/(2._wp*k*number_density_scale)
-      end if
-    end if
-    select case (variable)
-    case ('h')
-      if (value <= h0) return
-      delta_h = value-h0
-      dh = a*2._wp*exp(delta_h/2._wp)*sinh(delta_h/2._wp)
-      density = (dh*(gamma-1._wp)/(gamma*k))**(1._wp/(gamma-1._wp))
-    case ('p')
-      if (value <= 0._wp) return
-      density = (value/k)**(1._wp/gamma)
-    case ('n')
-      if (value <= 0._wp) return
-      density = value*number_density_scale
-    case ('e')
-      if (value <= 0._wp) return
-      ! Scale the residual, so Brent's absolute residual test is meaningful at tiny e.
-      n_ref = value/a
-      call brent_core(1._wp, 2._wp, 2._wp, 0._wp, ratio, energy_residual, &
-        relative_tol=epsilon(1._wp))
-      density = ratio*n_ref
-    case default
-      error stop 'eos_tail_state: unknown independent variable'
-    end select
-    pp = k*density**gamma
-    ee = a*density+pp/(gamma-1._wp)
-    nn = density/number_density_scale
-    dh = gamma/(gamma-1._wp)*pp/density
-    hh = h0+2._wp*atanh(dh/(2._wp*a+dh))
-    if (variable == 'h') hh = value
-    cs2 = gamma*pp/(ee+pp)
-    ! These powers remain regular as n -> 0 for the admitted 1 < Gamma <= 2.
-    if (present(density_response)) density_response = &
-      density**(2._wp-gamma)*(a+dh)**2/(gamma*k)
-    if (present(number_response)) number_response = &
-      density**(2._wp-gamma)*(a+dh)/(gamma*k*number_density_scale)
-  contains
-    subroutine energy_residual(x, residual)
-      real(wp), intent(in) :: x
-      real(wp), intent(out) :: residual
-      real(wp) :: p, e, n, h, cs
-      call eos_tail_state(x*n_ref/number_density_scale, 'n', p, e, n, h, cs, [gamma,k,a])
-      residual = e/value-1._wp
-    end subroutine energy_residual
-  end subroutine eos_tail_state
-
+  ! At the surface the lookups return the vacuum trace. The row gives the fluid-side limit.
   real(wp) function e_at_p(pp, density_response)
     real(wp), intent(in) :: pp
     real(wp), intent(out), optional :: density_response
-    real(wp) :: p, n, h, cs
-    type(dual) :: pd
-    if (.not. ieee_is_finite(pp) .or. pp <= p_tab(1)) then
-      call eos_tail_state(pp, 'p', p, e_at_p, n, h, cs, density_response=density_response)
-      return
-    end if
-    e_at_p = interp_eos(pp, log_p, log_e, m_e_of_p)
-    if (present(density_response)) then
-      pd = p_at_e_dual(dual(e_at_p,1._wp))
-      density_response = (e_at_p+pp)/pd%der
+    type(dual) :: ed
+
+    if (.not. ieee_is_finite(pp)) then
+      e_at_p = ieee_value(pp, ieee_quiet_nan)
+      if (present(density_response)) density_response = e_at_p
+    else if (pp <= eos_pressure_surface) then
+      e_at_p = 0._wp
+      if (present(density_response)) density_response = 0._wp
+    else
+      e_at_p = interp_eos(pp, log_p, log_e, m_e_of_p)
+      if (present(density_response)) then
+        ed = interp_eos_dual(dual(pp,1._wp), log_p, log_e, m_e_of_p)
+        density_response = (e_at_p+pp)*ed%der
+      end if
     end if
   end function e_at_p
 
   real(wp) function p_at_e(ee)
     real(wp), intent(in) :: ee
-    real(wp) :: e, n, h, cs
-    if (.not. ieee_is_finite(ee) .or. ee < min(tail_join_e,e_tab(1))) then
-      call eos_tail_state(ee, 'e', p_at_e, e, n, h, cs)
-      return
+
+    if (.not. ieee_is_finite(ee)) then
+      p_at_e = ieee_value(ee, ieee_quiet_nan)
+    else if (ee <= e_tab(1)) then
+      p_at_e = 0._wp
+    else
+      p_at_e = interp_eos(ee, log_p, log_e, m_e_of_p, inverse=.true.)
     end if
-    if (ee <= max(tail_join_e,e_tab(1))) then
-      ! Printed-energy gaps or overlaps represent the join state, without editing the table.
-      p_at_e = p_tab(1)
-      return
-    end if
-    p_at_e = interp_eos(ee, log_p, log_e, m_e_of_p, inverse=.true.)
   end function p_at_e
 
   function p_at_e_dual(ee) result(res)
     type(dual), intent(in) :: ee
     type(dual) :: res
     type(dual) :: energy_dual
-    real(wp) :: e, n, h, cs, value
-    if (.not. ieee_is_finite(ee%val) .or. ee%val <= max(tail_join_e,e_tab(1))) then
-      value = ee%val
-      if (ieee_is_finite(value)) then
-        if (value >= min(tail_join_e,e_tab(1))) value = tail_join_e
-      end if
-      call eos_tail_state(value, 'e', res%val, e, n, h, cs)
-      if (ee%val >= min(tail_join_e,e_tab(1))) res%val = p_tab(1)
-      res%der = cs*ee%der
+
+    res%val = p_at_e(ee%val)
+    if (.not. ieee_is_finite(res%val) .or. ee%val <= e_tab(1)) then
+      res%der = res%val
       return
     end if
-    res%val = p_at_e(ee%val)
     energy_dual = interp_eos_dual(dual(res%val,1._wp), log_p, log_e, m_e_of_p)
     res%der = ee%der/energy_dual%der
   end function p_at_e_dual
@@ -712,33 +626,33 @@ contains
   real(wp) function n0_at_e(ee, dn_de)
     real(wp), intent(in) :: ee
     real(wp), intent(out), optional :: dn_de
-    real(wp) :: p, e, h, cs
     type(dual) :: n_dual
-    if (.not. ieee_is_finite(ee) .or. ee < min(tail_join_e,e_tab(1))) then
-      call eos_tail_state(ee, 'e', p, e, n0_at_e, h, cs)
-      if (present(dn_de)) dn_de = 1._wp/(number_density_scale*exp(h))
-      return
-    end if
-    if (ee <= max(tail_join_e,e_tab(1))) then
-      n0_at_e = exp(log_n0(1))
-      if (present(dn_de)) dn_de = 1._wp/(number_density_scale*exp(exp(log_h(1))))
-      return
-    end if
-    n0_at_e = interp_eos(ee, log_e, log_n0, m_n0_of_e)
-    if (present(dn_de)) then
-      n_dual = interp_eos_dual(dual(ee,1._wp), log_e, log_n0, m_n0_of_e)
-      dn_de = n_dual%der
+
+    if (.not. ieee_is_finite(ee)) then
+      n0_at_e = ieee_value(ee, ieee_quiet_nan)
+      if (present(dn_de)) dn_de = n0_at_e
+    else if (ee <= e_tab(1)) then
+      n0_at_e = 0._wp
+      if (present(dn_de)) dn_de = 0._wp
+    else
+      n0_at_e = interp_eos(ee, log_e, log_n0, m_n0_of_e)
+      if (present(dn_de)) then
+        n_dual = interp_eos_dual(dual(ee,1._wp), log_e, log_n0, m_n0_of_e)
+        dn_de = n_dual%der
+      end if
     end if
   end function n0_at_e
 
   real(wp) function n0_at_h(hh)
     real(wp), intent(in) :: hh
-    real(wp) :: p, e, h, cs
-    if (.not. ieee_is_finite(hh) .or. hh <= exp(log_h(1))) then
-      call eos_tail_state(hh, 'h', p, e, n0_at_h, h, cs)
-      return
+
+    if (.not. ieee_is_finite(hh)) then
+      n0_at_h = ieee_value(hh, ieee_quiet_nan)
+    else if (hh <= enthalpy_min) then
+      n0_at_h = 0._wp
+    else
+      n0_at_h = interp_eos(hh, log_h, log_n0, m_n0_of_h)
     end if
-    n0_at_h = interp_eos(hh, log_h, log_n0, m_n0_of_h)
   end function n0_at_h
 
   real(wp) function e_at_h(hh)
@@ -756,17 +670,26 @@ contains
   ! 3p - e in km^-2: p and e share the code unit, so one factor converts both.
   real(wp) function trace_at_e(ee)
     real(wp), intent(in) :: ee
-    trace_at_e = (3.0_wp*p_at_e(ee) - ee) / (C*C*KSCALE) * RHO_UNI
+
+    if (.not. ieee_is_finite(ee)) then
+      trace_at_e = ieee_value(ee, ieee_quiet_nan)
+    else if (ee <= e_tab(1)) then
+      trace_at_e = 0._wp
+    else
+      trace_at_e = (3._wp*p_at_e(ee) - ee) / (C*C*KSCALE) * RHO_UNI
+    end if
   end function trace_at_e
 
   real(wp) function h_at_p(pp)
     real(wp), intent(in) :: pp
-    real(wp) :: p, e, n, cs
-    if (.not. ieee_is_finite(pp) .or. pp <= p_tab(1)) then
-      call eos_tail_state(pp, 'p', p, e, n, h_at_p, cs)
-      return
+
+    if (.not. ieee_is_finite(pp)) then
+      h_at_p = ieee_value(pp, ieee_quiet_nan)
+    else if (pp <= eos_pressure_surface) then
+      h_at_p = enthalpy_min
+    else
+      h_at_p = interp_eos(pp, log_h, log_p, m_p_of_h, inverse=.true.)
     end if
-    h_at_p = interp_eos(pp, log_h, log_p, m_p_of_h, inverse=.true.)
   end function h_at_p
 
   subroutine pe_at_h(hh, pp, ee, idx_hint, density_response, number_response)
@@ -774,20 +697,26 @@ contains
     real(wp), intent(out) :: pp, ee
     integer,  intent(inout), optional :: idx_hint
     real(wp), intent(out), optional :: density_response, number_response
-    real(wp) :: n, h, cs
     type(dual) :: pd
-    if (.not. ieee_is_finite(hh) .or. hh <= exp(log_h(1))) then
-      call eos_tail_state(hh, 'h', pp, ee, n, h, cs, &
-        density_response=density_response, number_response=number_response)
+    real(wp) :: wet_energy
+
+    if (.not. ieee_is_finite(hh) .or. hh <= enthalpy_min) then
+      pp = 0._wp
+      if (.not. ieee_is_finite(hh)) pp = ieee_value(hh, ieee_quiet_nan)
+      ee = pp
+      if (present(density_response)) density_response = pp
+      if (present(number_response)) number_response = pp
       if (present(idx_hint)) idx_hint = 1
       return
     end if
     call interp_eos_pair(hh, log_h, log_p, log_e, m_p_of_h, m_e_of_h, &
                          pp, ee, idx_hint)
     if (present(density_response) .or. present(number_response)) then
-      pd = p_at_e_dual(dual(ee,1._wp))
+      ! Rounding just inside the surface can still produce the row-1 energy.
+      wet_energy = max(ee,nearest(e_tab(1),1._wp))
+      pd = p_at_e_dual(dual(wet_energy,1._wp))
       if (present(density_response)) density_response = (ee+pp)/pd%der
-      if (present(number_response)) number_response = n0_at_e(ee)/pd%der
+      if (present(number_response)) number_response = n0_at_e(wet_energy)/pd%der
     end if
   end subroutine pe_at_h
 
@@ -808,9 +737,7 @@ contains
 
     integer :: info, idx, half_width, left, right, n_points
     real(wp) :: x0, min_e, max_e, ee_clamped
-    real(wp), allocatable :: samples_e(:), samples_p(:)
     type(dual) :: pressure_dual
-    integer :: j
     logical :: fatal_error
     real(wp), parameter :: CLAMP_TOL = 1.e-12_wp
 
@@ -839,8 +766,6 @@ contains
       info = 2; fatal_error = .true.
     else if (n >= num_tab) then
       info = 4; fatal_error = .true.
-    else if (ee <= 0._wp) then
-      info = 3; fatal_error = .true.
     end if
 
     if (fatal_error) then
@@ -851,37 +776,29 @@ contains
 
     min_e = e_tab(1)
     max_e = e_tab(num_tab)
-    if (ee < min_e) then
-      ! Reuse the same Fornberg operator on samples of the common EOS route.
-      n_points = min(num_tab, 2*max(n,4)+1)
-      allocate(samples_e(n_points), samples_p(n_points))
-      do j = 1, n_points
-        samples_e(j) = ee*(1._wp+1.e-3_wp*real(j-(n_points+1)/2,wp))
-        samples_p(j) = p_at_e(samples_e(j))
-      end do
-      x0 = ee
-    else
-      ee_clamped = max(min_e, min(max_e, ee))
-      if (abs(ee_clamped - ee) > CLAMP_TOL * max(1._wp, abs(ee_clamped))) info = 5
+    if (ee <= min_e) then
+      if (present(status)) status = 0
+      if (present(idx_hint)) idx_hint = 1
+      return
+    end if
+    ee_clamped = max(min_e, min(max_e, ee))
+    if (abs(ee_clamped - ee) > CLAMP_TOL * max(1._wp, abs(ee_clamped))) info = 5
 
-      x0  = ee_clamped
-      idx = find_cell(log_e, log(x0), idx_hint)
-      if (present(idx_hint)) idx_hint = idx
+    x0  = ee_clamped
+    idx = find_cell(log_e, log(x0), idx_hint)
+    if (present(idx_hint)) idx_hint = idx
 
-      half_width = max(n, 4)
-      half_width = min(half_width, num_tab - 1)
-      left  = idx - half_width
-      right = idx + half_width
-      if (left < 1) then
-        right = min(num_tab, right + (1 - left))
-        left  = 1
-      end if
-      if (right > num_tab) then
-        left  = max(1, left - (right - num_tab))
-        right = num_tab
-      end if
-
-      n_points = right - left + 1
+    half_width = max(n, 4)
+    half_width = min(half_width, num_tab - 1)
+    left  = idx - half_width
+    right = idx + half_width
+    if (left < 1) then
+      right = min(num_tab, right + (1 - left))
+      left  = 1
+    end if
+    if (right > num_tab) then
+      left  = max(1, left - (right - num_tab))
+      right = num_tab
     end if
     if (n_points <= n) then
       info = 4
@@ -897,15 +814,9 @@ contains
       allocate(deriv_coeffs_work(n_points, n+1))
     end if
 
-    if (allocated(samples_e)) then
-      call fornberg_weights(x0, samples_e, n_points, n, &
+    call fornberg_weights(x0, e_tab(left:right), n_points, n, &
                           deriv_coeffs_work(1:n_points, 1:n+1))
-      derivative = dot_product(deriv_coeffs_work(1:n_points, n+1), samples_p)
-    else
-      call fornberg_weights(x0, e_tab(left:right), n_points, n, &
-                            deriv_coeffs_work(1:n_points, 1:n+1))
-      derivative = dot_product(deriv_coeffs_work(1:n_points, n+1), p_tab(left:right))
-    end if
+    derivative = dot_product(deriv_coeffs_work(1:n_points, n+1), p_tab(left:right))
 
     if (present(status)) status = info
 

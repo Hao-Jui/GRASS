@@ -5,7 +5,7 @@ program test_eos
     MB, C, G, KSCALE
   use eos_mod, only: loadEos, p_at_e, e_at_p, p_at_e_dual, trace_at_e, &
                      n0_at_e, n0_at_h, e_at_h, p_at_h, h_at_p, &
-                     pe_at_h, pressure_derivative_n, eos_tail_state, tail_gamma, tail_a, tail_k, write_eos_table
+                     pe_at_h, pressure_derivative_n, eos_pressure_surface, tail_gamma, write_eos_table
   use eos_product_quadrature_mod, only: eos_product_rule, prepare_eos_product_rule, eos_cell_products, &
     EOS_PRODUCT_NODES, EOS_PRODUCT_PRESSURE
   use ad_mod, only: dual
@@ -20,6 +20,14 @@ program test_eos
   real(wp) :: dp_fd, dp_pdn, delta
   type(dual) :: e_dual, p_dual
   integer :: mid_idx
+  character(len=32) :: test_case
+
+  call get_command_argument(1,test_case)
+  if (test_case == 'old-table') then
+    eos_file = 'old_table_probe'
+    call loadEos
+    stop
+  end if
 
   ! Setup: load EOS table
   eos_file = "MPA1"
@@ -163,9 +171,8 @@ program test_eos
     end if
   end block
 
-  call tail_checks('MPA1')
-  call analytic_checks
-  call tail_checks('neutral_N1_K100')
+  call surface_checks('MPA1')
+  call surface_checks('neutral_N1_K100')
   call constructor_checks
   call test_summary("eos_mod")
 contains
@@ -193,102 +200,50 @@ contains
     flat_local_enthalpy = 0.05_wp+0._wp*t
   end function flat_local_enthalpy
 
-  subroutine tail_checks(table)
+  subroutine surface_checks(table)
     character(*), intent(in) :: table
-    real(wp) :: h1, p1, e1, n1, et, pt, nt, ht, cs, scale, left, right, dl, dr, ng
-    real(wp) :: join_error(5), inverse_error(3), derivative_error(2), firstlaw_error(3), exponent(2)
-    real(wp) :: factors(7), h, p, e, n, h_back, dn, dp, step, hm, hp, nm, np, em, ep
-    real(wp) :: qnan, inf, h_small(3), powers(2,3), wrong_gamma, wrong_error, known_p, known_e, unit_factor
-    real(wp) :: join_inverse_error, join_inverse_bar, round_trip_error
+    real(wp) :: e1, p1, h1, e, p, h, energy(4), pressure(4), enthalpy(4)
+    real(wp) :: dp, dn, response, number_response, qnan, inf
+    integer :: i, order, hint, status
     type(dual) :: pd
-    integer :: i, status
 
     eos_file = table
     call loadEos
-    scale = MB*C*C*KSCALE
-    h1 = exp(log_h(1)); p1 = exp(log_p(1)); e1 = exp(log_e(1)); n1 = exp(log_n0(1))
-    et = n1*scale*exp(h1)-p1
-    left = nearest(h1,-1._wp); right = nearest(h1,1._wp)
-    join_error(1) = abs(p_at_h(left)-p_at_h(right))/p1
-    join_error(2) = abs(n0_at_h(left)-n0_at_h(right))/n1
-    write(*,'(A,A,3ES26.17)') 'JOIN_INVERSE_INPUT log(p_left),log(p_right),log(p1) ',trim(table), &
-      log(nearest(p1,-1._wp)),log(nearest(p1,1._wp)),log_p(1)
-    join_error(3) = abs(h_at_p(nearest(p1,-1._wp))-h_at_p(nearest(p1,1._wp)))/abs(h1)
-    join_error(4) = abs(e_at_h(h1)-et)/et
-    pd = p_at_e_dual(dual(nearest(et,-1._wp),1._wp))
-    ng = n0_at_e(nearest(et,-1._wp),dl)
-    dl = pd%der*ng/(pd%val*dl)
-    pd = p_at_e_dual(dual(nearest(max(e1,et),1._wp),1._wp))
-    ng = n0_at_e(nearest(max(e1,et),1._wp),dr)
-    dr = pd%der*ng/(pd%val*dr)
-    join_error(5) = abs(dl-dr)/abs(dr)
-    write(*,'(A,A,5ES24.15)') 'TAIL_JOIN p,n,H,e_identity,Gamma ', trim(table), join_error
-    call assert_true('tail join finite', all(ieee_is_finite(join_error)))
-    call assert_true('tail join relative jumps', maxval(join_error) <= 1.e-12_wp)
-    write(*,'(A,A,ES24.15)') 'TABLE_ENERGY_INCONSISTENCY ',trim(table),(et-e1)/e1
-    call assert_rel_near('printed-energy join interval pressure',p1,p_at_e(0.5_wp*(et+e1)),1.e-12_wp)
-    call assert_rel_near('printed-energy join interval density',n1,n0_at_e(0.5_wp*(et+e1)),1.e-12_wp)
+    e1 = exp(log_e(1)); p1 = exp(log_p(1)); h1 = exp(log_h(1))
+    call assert_true('first row defines the EOS cutoffs', eos_pressure_surface == p1 .and. enthalpy_min == h1)
 
-    factors = [0.01_wp,0.1_wp,0.5_wp,0.999_wp,1._wp,1.001_wp,1.01_wp]
-    inverse_error = 0._wp; derivative_error = 0._wp; firstlaw_error = 0._wp
-    join_inverse_error = 0._wp
-    join_inverse_bar = max(1.e-12_wp,2._wp*abs((et-e1)/e1))
-    do i = 1, size(factors)
-      h = enthalpy_min+factors(i)*(h1-enthalpy_min)
-      call pe_at_h(h,p,e)
-      n = n0_at_h(h)
-      round_trip_error = abs(p_at_e(e_at_p(p))/p-1._wp)
-      if (h >= h1 .and. h <= exp(log_h(2))) then
-        join_inverse_error = max_or_nan([join_inverse_error,round_trip_error])
-      else
-        inverse_error(1) = max_or_nan([inverse_error(1),round_trip_error])
-      end if
-      inverse_error(2) = max_or_nan([inverse_error(2),abs(p_at_h(h_at_p(p))/p-1._wp)])
-      call eos_tail_state(n,'n',pt,em,nt,h_back,cs)
-      inverse_error(3) = max_or_nan([inverse_error(3),abs(h_back-h)/abs(h)])
-      step = e*1.e-5_wp
-      dp = (p_at_e(e+step)-p_at_e(e-step))/(2._wp*step)
-      ! Printed table energy has its reported jump; differentiate each side, not across that jump.
-      if (factors(i) == 1._wp) dp = (3._wp*p_at_e(e)-4._wp*p_at_e(e-step)+p_at_e(e-2._wp*step))/(2._wp*step)
-      pd = p_at_e_dual(dual(e,1._wp))
-      derivative_error(1) = max_or_nan([derivative_error(1),abs(pd%der/dp-1._wp)])
-      call pressure_derivative_n(e,1,cs,status)
-      call assert_true('tail derivative status', status == 0)
-      derivative_error(2) = max_or_nan([derivative_error(2),abs(cs/dp-1._wp)])
-      if (h < h1) then
-        nt = n0_at_e(e,dn)
-        firstlaw_error(1) = max_or_nan([firstlaw_error(1),abs(exp(h)*scale*dn-1._wp)])
-        firstlaw_error(2) = max_or_nan([firstlaw_error(2),abs(pd%der*exp(h)/(tail_gamma*p/(n*scale))-1._wp)])
-        firstlaw_error(3) = max_or_nan([firstlaw_error(3),abs((e+p)/(n*scale*exp(h))-1._wp)])
-      end if
+    energy = [e1,nearest(e1,-1._wp),0._wp,-e1]
+    pressure = [p1,nearest(p1,-1._wp),0._wp,-p1]
+    enthalpy = [h1,nearest(h1,-1._wp),0._wp,-h1]
+    do i = 1, size(energy)
+      e = energy(i); p = pressure(i); h = enthalpy(i)
+      call assert_true('vacuum energy at given pressure', e_at_p(p,response) == 0._wp)
+      call assert_true('vacuum response at given pressure', response == 0._wp)
+      call assert_true('vacuum pressure and enthalpy', p_at_e(e) == 0._wp .and. h_at_p(p) == enthalpy_min)
+      pd = p_at_e_dual(dual(e,2._wp))
+      call assert_true('vacuum dual pressure', pd%val == 0._wp .and. pd%der == 0._wp)
+      call assert_true('vacuum number density at given energy', n0_at_e(e,dn) == 0._wp)
+      call assert_true('vacuum number derivative', dn == 0._wp)
+      call assert_true('vacuum number density at given enthalpy', n0_at_h(h) == 0._wp)
+      call assert_true('vacuum trace', trace_at_e(e) == 0._wp)
+      call assert_true('enthalpy scalar lookups in vacuum', e_at_h(h) == 0._wp .and. p_at_h(h) == 0._wp)
+      do order = 0, 2
+        call pressure_derivative_n(e,order,dp,status)
+        call assert_true('vacuum pressure derivative', dp == 0._wp .and. status == 0)
+      end do
+      hint = num_tab-1
+      call pe_at_h(h,p,e,hint,response,number_response)
+      call assert_true('vacuum enthalpy state and responses', &
+        all([p,e,response,number_response] == 0._wp) .and. hint == 1)
     end do
-    write(*,'(A,A,3ES24.15)') 'TAIL_INVERSES pep,php,hnh ',trim(table),inverse_error
-    write(*,'(A,A,2ES24.15)') 'TAIL_JOIN_INVERSE error,bar ',trim(table),join_inverse_error,join_inverse_bar
-    write(*,'(A,A,2ES24.15)') 'TAIL_DERIVATIVES dual,operator ',trim(table),derivative_error
-    write(*,'(A,A,3ES24.15)') 'TAIL_FIRST_LAW de,dp,nh ',trim(table),firstlaw_error
-    call assert_true('tail inverses', all(ieee_is_finite(inverse_error)) .and. maxval(inverse_error) <= 1.e-12_wp)
-    call assert_true('tail join-cell inverse', ieee_is_finite(join_inverse_error) .and. &
-      join_inverse_error <= join_inverse_bar)
-    call assert_true('tail derivative comparisons', max_or_nan(derivative_error) <= 1.e-8_wp)
-    call assert_true('tail first law', max_or_nan(firstlaw_error) <= 1.e-10_wp)
 
-    h_small = enthalpy_min+(h1-enthalpy_min)*[1.e-3_wp,1.e-4_wp,1.e-5_wp]
-    do i = 1, 3
-      call pe_at_h(h_small(i),pt,em)
-      powers(:,i) = [pt,em]
-    end do
-    exponent = log(powers(:,3)/powers(:,1))/log((h_small(3)-enthalpy_min)/(h_small(1)-enthalpy_min))
-    write(*,'(A,A,3ES24.15)') 'TAIL_EXPONENTS p,e,N ',trim(table),exponent,1._wp/(tail_gamma-1._wp)
-    call assert_true('tail pressure exponent', abs(exponent(1)-tail_gamma/(tail_gamma-1._wp)) <= 1.e-6_wp)
-    call assert_true('tail energy exponent', abs(exponent(2)-1._wp/(tail_gamma-1._wp)) <= 1.e-6_wp)
-    call pe_at_h(enthalpy_min,pt,em)
-    call assert_true('at surface', pt == 0._wp .and. em == 0._wp .and. n0_at_h(enthalpy_min) == 0._wp)
-    call pe_at_h(nearest(enthalpy_min,-1._wp),pt,em)
-    call assert_true('below surface', pt == 0._wp .and. em == 0._wp)
-    call assert_true('negative energy and pressure', p_at_e(-1._wp) == 0._wp .and. e_at_p(-1._wp) == 0._wp)
-    call assert_true('negative enthalpy below surface', e_at_h(enthalpy_min-1._wp) == 0._wp)
-    pd = p_at_e_dual(dual(0._wp,1._wp))
-    call assert_true('surface sound speed limit', pd%val == 0._wp .and. pd%der == 0._wp)
+    call pe_at_h(nearest(h1,1._wp),p,e,density_response=response,number_response=number_response)
+    call assert_true('first wet enthalpy has finite positive fields and responses', &
+      all(ieee_is_finite([p,e,response,number_response])) .and. min(p,e,response,number_response) > 0._wp)
+    e = e_at_p(nearest(p1,1._wp),response)
+    call assert_true('first wet pressure has finite positive energy and response', &
+      all(ieee_is_finite([e,response])) .and. min(e,response) > 0._wp)
+
     qnan = ieee_value(1._wp,ieee_quiet_nan); inf = ieee_value(1._wp,ieee_positive_inf)
     call assert_true('NaN energy', .not. ieee_is_finite(p_at_e(qnan)))
     call assert_true('NaN pressure', .not. ieee_is_finite(e_at_p(qnan)))
@@ -296,72 +251,17 @@ contains
     call assert_true('infinite energy', .not. ieee_is_finite(p_at_e(inf)))
     call pressure_derivative_n(qnan,1,dp,status)
     call assert_true('NaN derivative refused', status == 3)
-    call pressure_derivative_n(et,-1,dp,status)
+    call pressure_derivative_n(e1,-1,dp,status)
     call assert_true('negative derivative order refused', status == 1)
+  end subroutine surface_checks
 
-    ! A consistent tail with the wrong Gamma still satisfies its first law.
-    ! The measured endpoint Gamma discriminates it instead.
-    pd = p_at_e_dual(dual(nearest(max(e1,et),1._wp),1._wp))
-    wrong_gamma = e1*pd%der/pd%val
-    call eos_tail_state(n1,'n',pt,em,nt,ht,cs,[wrong_gamma, &
-      p1/(n1*scale)**wrong_gamma,exp(h1)-wrong_gamma/(wrong_gamma-1._wp)*p1/(n1*scale)])
-    wrong_error = abs(cs*(em+pt)/pt-tail_gamma)/tail_gamma
-    write(*,'(A,A,2ES24.15)') 'WRONG_GAMMA continuity_error,bar ',trim(table),wrong_error,1.e-12_wp
-    if (table == 'MPA1') call assert_true('wrong Gamma rejected by continuity', wrong_error > 1.e-12_wp)
-
-    if (table == 'neutral_N1_K100') then
-      h = enthalpy_min+0.5_wp*(h1-enthalpy_min)
-      call pe_at_h(h,p,e)
-      nt = (2._wp*exp(h/2._wp)*sinh(h/2._wp))/(2._wp*100._wp/(C*C*KSCALE/1.61930347e-18_wp))
-      known_p = 100._wp/(C*C*KSCALE/1.61930347e-18_wp)*nt**2
-      known_e = nt+known_p
-      unit_factor = 1.61930347e-18_wp/(1.80171810e-39_wp*C*C)
-      write(*,'(A,6ES24.15)') 'N1_PRINTED Gamma-2,a-1,halfH,p_rel,e_rel,unit_factor ', &
-        tail_gamma-2._wp,tail_a-1._wp,h,p/known_p-1._wp,e/known_e-1._wp,unit_factor
-    end if
-  end subroutine tail_checks
-
-  subroutine analytic_checks
-    real(wp) :: density, p, e, n, h, cs, pt, et, nt, ht, ct, errors(5), response, number_response, gamma
-    integer :: i
-    errors = 0._wp
-    do i = 1, 5
-      density = 10._wp**(-12-i)
-      call eos_tail_state(density/(MB*C*C*KSCALE),'n',p,e,n,h,cs,[2._wp,100._wp,1._wp])
-      errors(1) = max_or_nan([errors(1),abs(p/(100._wp*density**2)-1._wp)])
-      errors(2) = max_or_nan([errors(2),abs(e/(density+100._wp*density**2)-1._wp)])
-      call eos_tail_state(h,'h',pt,et,nt,ht,ct,[2._wp,100._wp,1._wp])
-      errors(3) = max_or_nan([errors(3),abs(pt/p-1._wp)])
-      call eos_tail_state(p,'p',pt,et,nt,ht,ct,[2._wp,100._wp,1._wp])
-      errors(4) = max_or_nan([errors(4),abs(et/e-1._wp)])
-      call eos_tail_state(e,'e',pt,et,nt,ht,ct,[2._wp,100._wp,1._wp])
-      errors(5) = max_or_nan([errors(5),abs(pt/p-1._wp)])
-    end do
-    write(*,'(A,5ES24.15)') 'N1_EXACT p,e,h_state,p_state,e_state ',errors
-    call assert_true('exact N1 known answer', all(ieee_is_finite(errors)) .and. maxval(errors) <= 1.e-12_wp)
-    do i = 1, 2
-      gamma = 1._wp+0.5_wp*i
-      call eos_tail_state(0._wp,'h',p,e,n,h,cs,[gamma,100._wp,1._wp],response,number_response)
-      call assert_true('surface state is vacuum', p == 0._wp .and. e == 0._wp .and. n == 0._wp .and. cs == 0._wp)
-      if (gamma < 2._wp) then
-        call assert_true('Gamma below two surface responses', response == 0._wp .and. number_response == 0._wp)
-      else
-        call assert_rel_near('Gamma two energy response',0.005_wp,response,1.e-12_wp)
-        call assert_rel_near('Gamma two number response',0.005_wp/(MB*C*C*KSCALE),number_response,1.e-12_wp)
-      end if
-      call eos_tail_state(-1._wp,'h',p,e,n,h,cs,[gamma,100._wp,1._wp],response,number_response)
-      call assert_true('exterior responses vanish', response == 0._wp .and. number_response == 0._wp)
-      call eos_tail_state(1.e-4_wp,'h',p,e,n,h,cs,[gamma,100._wp,1._wp],response,number_response)
-      call assert_rel_near('interior energy response',(e+p)/cs,response,1.e-12_wp)
-      call assert_rel_near('interior number response',n/cs,number_response,1.e-12_wp)
-    end do
-  end subroutine analytic_checks
-
-  ! write_eos_table: a Gamma = 2 table reaches the loader bit for bit; each refused table writes nothing.
+  ! The constructor extends a Gamma = 2 table and round-trips the builder's rows.
   subroutine constructor_checks
     real(wp) :: rows(6,4), bad(6,4), density(6)
-    integer :: status, i, case_index, refusals
-    logical :: written
+    real(wp) :: h(3), p(3), e(3), n(3), exact_n(3), exponent(3)
+    integer :: status, i, case_index, refusals, added, unit, launch_status, exit_status
+    logical :: written, refused
+    character(len=1024) :: executable, line
 
     density = [(1.e-6_wp*2._wp**(i-1), i = 1, 6)]
     rows(:,1) = (density+100._wp*density**2)/(C*C*KSCALE)
@@ -372,9 +272,25 @@ contains
     call assert_true('constructor writes a Gamma = 2 table', status == 0)
     eos_file = 'constructor_probe'
     call loadEos
-    call assert_true('constructor header read back', num_tab == 6 .and. n_PT == 0 .and. tail_gamma == 2._wp)
-    call assert_true('constructor rows read back bit for bit', all(log_e == log(rows(:,1)*C*C*KSCALE)) .and. &
-      all(log_p == log(rows(:,2)*KSCALE)) .and. all(log_h == log(log(rows(:,3)))) .and. all(log_n0 == log(rows(:,4))))
+    added = num_tab-size(rows,1)
+    call assert_true('constructor header read back', added >= 6 .and. n_PT == 0 .and. tail_gamma == 2._wp)
+    call assert_true('constructor preserves builder rows bit for bit', &
+      all(log_e(added+1:) == log(rows(:,1)*C*C*KSCALE)) .and. all(log_p(added+1:) == log(rows(:,2)*KSCALE)) .and. &
+      all(log_h(added+1:) == log(log(rows(:,3)))) .and. all(log_n0(added+1:) == log(rows(:,4))))
+    if (added >= 6) then
+      ! Sample interior intervals, away from the rounded cutoff and the coarse join to the builder rows.
+      h = exp(0.5_wp*(log_h(added-4:added-2)+log_h(added-3:added-1)))
+      do i = 1, size(h)
+        call pe_at_h(h(i),p(i),e(i))
+        n(i) = n0_at_h(h(i))*MB*C*C*KSCALE
+      end do
+      exact_n = exp(h/2._wp)*sinh(h/2._wp)/100._wp
+      exponent = log([p(3)/p(1),e(3)/e(1),n(3)/n(1)])/log(h(3)/h(1))
+      call assert_true('PCHIP surface polytrope exponents', maxval(abs(exponent-[2._wp,1._wp,1._wp])) <= 2.e-6_wp)
+      call assert_true('PCHIP surface polytrope states', maxval(abs(n/exact_n-1._wp)) <= 2.e-6_wp .and. &
+        maxval(abs(p/(100._wp*exact_n**2)-1._wp)) <= 2.e-6_wp .and. &
+        maxval(abs(e/(exact_n+100._wp*exact_n**2)-1._wp)) <= 2.e-6_wp)
+    end if
 
     refusals = 0
     do case_index = 1, 7
@@ -415,5 +331,32 @@ contains
     write(*,'(A,I0,A)') 'CONSTRUCTOR_REFUSALS ', refusals, ' of 8'
     call assert_true('constructor refuses Gamma, NaN, order, transition, a, h_s and short tables', &
       refusals == 8 .and. .not. written)
+
+    ! Use the same builder rows with the old analytic-tail header and no surface extension.
+    open(newunit=unit,file='eos/old_table_probe.dat',status='replace')
+    write(unit,'(I0,1X,F3.1,1X,I0)') size(rows,1), 2._wp, 0
+    do i = 1, size(rows,1)
+      write(unit,'(4ES25.17)') rows(i,:)
+    end do
+    close(unit)
+    call get_command_argument(0,executable)
+    exit_status = 0
+    call execute_command_line('"'//trim(executable)//'" old-table > eos/old_table_probe.log 2>&1', &
+      cmdstat=launch_status,exitstat=exit_status)
+    refused = .false.
+    open(newunit=unit,file='eos/old_table_probe.log',status='old',iostat=status)
+    if (status == 0) then
+      do
+        read(unit,'(A)',iostat=status) line
+        if (status /= 0) exit
+        if (index(line,"loadEos: expected 'num_tab gamma_surface n_transitions surface_rows'") > 0 .and. &
+            index(line,'rebuild the EOS with its builder') > 0) refused = .true.
+      end do
+      close(unit,status='delete')
+    end if
+    open(newunit=unit,file='eos/old_table_probe.dat',status='old')
+    close(unit,status='delete')
+    call assert_true('loader refuses an old analytic-tail table and explains how to rebuild', &
+      launch_status == 0 .and. exit_status /= 0 .and. refused)
   end subroutine constructor_checks
 end program test_eos

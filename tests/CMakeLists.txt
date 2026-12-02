@@ -44,6 +44,10 @@ target_link_libraries(physical_f_mode_driver grass_ci_lib)
 target_link_libraries(test_neutral_dispatch grass_ci_lib)
 add_executable(neutral_polytrope_table ${CMAKE_SOURCE_DIR}/eos/Polytrope/make_gamma_tab.f90)
 target_link_libraries(neutral_polytrope_table grass_ci_lib)
+add_executable(mpa1_table ${CMAKE_SOURCE_DIR}/eos/PWP_Read/piecewisepoly.F90)
+target_link_libraries(mpa1_table grass_ci_lib)
+add_test(NAME mpa1_table COMMAND mpa1_table name=MPA1)
+set_tests_properties(mpa1_table PROPERTIES FIXTURES_SETUP MPA1EOS)
 add_executable(convert_eos_table ${CMAKE_SOURCE_DIR}/eos/convert_eos_table.f90)
 target_link_libraries(convert_eos_table grass_ci_lib)
 add_test(NAME neutral_polytrope_table
@@ -331,6 +335,9 @@ set_tests_properties(test_restart PROPERTIES
 
 # Run each test with its own relative Cont/ and Res/ paths. EOS generators
 # retain their ../table.dat convention inside their own result directories.
+set_property(TEST test_eos test_qnm_tensor_grid test_m0_tangent test_neutral_dispatch
+  test_gr_near_sphere ${INTEG_TESTS} test_green_rule test_restart
+  APPEND PROPERTY FIXTURES_REQUIRED MPA1EOS)
 get_property(suite_tests DIRECTORY PROPERTY TESTS)
 set(suite_artifacts "${CMAKE_SOURCE_DIR}/artefact")
 include(create_output_dirs.cmake)
@@ -352,5 +359,6 @@ add_test(NAME create_output_dirs
     "-Dsuite_artifacts=${suite_artifacts}"
     "-Dneutral_eos_consumers=${NeutralEOS_consumers}"
     "-Dsurface_tails_consumers=${SurfaceTails_consumers}"
+    "-Dmpa1_eos_consumers=${MPA1EOS_consumers}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/create_output_dirs.cmake")
 set_tests_properties(create_output_dirs PROPERTIES FIXTURES_SETUP OutputDirs)

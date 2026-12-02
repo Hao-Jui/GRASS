@@ -5,19 +5,19 @@
 # (resolution-stable vs 801x41 to 1.2e-4), not validated independently. T/W uses
 # the scalar-tensor binding energy (Jordan-frame matter plus scalar-field energy).
 # Omitted: GH moments (undefined with a scalar field) and Slow rot. I.
-     Central rho =   7.325401986E+14  g/cm^3   5.439781605E-04
+     Central rho =   7.325401647E+14  g/cm^3   5.439781353E-04
   Central energy =   8.000000000E+14    g/cm^3
      Axial ratio =   7.000000000E-01
-   Central Omega =     978.524694486  Hz
-   Equator Omega =     978.524694486  Hz
-        ADM Mass =       1.578868524 M_o
-   Baryonic Mass =       1.730108794 M_o ( binding =  -1.512402698E-01 )
-   Ang. Momentum =       1.611619193   ( chi = 0.6465 )
+   Central Omega =     978.497671670  Hz
+   Equator Omega =     978.497671670  Hz
+        ADM Mass =       1.578856449 M_o
+   Baryonic Mass =       1.730094823 M_o ( binding =  -1.512383745E-01 )
+   Ang. Momentum =       1.611613605   ( chi = 0.6465 )
       Coupling B =   3.000000000E+01
      Scalar mass =   2.000000000E-01
-       varphi(0) =   5.245442961E-01
-      varphi_max =   5.245462338E-01
-    donutization =   6.232349604E-02
-             T/W =       0.082950300
-         Coord R =      12.268252492  km
-         Areal R =      14.775448151  km
+       varphi(0) =   5.245180999E-01
+      varphi_max =   5.245180999E-01
+    donutization =   6.231742609E-02
+             T/W =       0.082951477
+         Coord R =      12.268320195  km
+         Areal R =      14.775529163  km

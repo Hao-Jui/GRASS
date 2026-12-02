@@ -5,19 +5,19 @@
 # Re-pinned 2026-11-25: the lambda1 condition at the equatorial Omega maximum between nodes
 # (records/core/equilibrium_green_iterated.md, Continuation 7).
 # S3, M4 re-pinned 2026-11-29: the cell Green rule is the only equilibrium route, stop 1e-9; M4 moves 1 % with no known-answer check (records/core/one_route_landing.md).
-     Central rho =   7.325401986E+14  g/cm^3   5.439781605E-04
+     Central rho =   7.325401647E+14  g/cm^3   5.439781353E-04
   Central energy =   8.000000000E+14    g/cm^3
      Axial ratio =   7.000000000E-01
-   Central Omega =    1744.544896706  Hz
-   Equator Omega =     523.363469012  Hz
-    Kepler Omega =    1656.948248699  Hz
-        ADM Mass =       1.995805750 M_o
-   Baryonic Mass =       2.261764787 M_o ( binding =  -2.659590368E-01 )
-   Ang. Momentum =       1.968712101   ( chi = 0.4942 )
-     Slow rot. I =       9.850163141
-       GH M2/M^3 =  -7.307071307E-01
-       GH S3/M^4 =  -2.228659578E-01
-       GH M4/M^5 =  -6.676358897E-02
-             T/W =       0.078460265
-         Coord R =      10.196765787  km
-         Areal R =      13.460002445  km
+   Central Omega =    1744.453620161  Hz
+   Equator Omega =     523.336086048  Hz
+    Kepler Omega =    1656.913824598  Hz
+        ADM Mass =       1.995783146 M_o
+   Baryonic Mass =       2.261729124 M_o ( binding =  -2.659459774E-01 )
+   Ang. Momentum =       1.968659419   ( chi = 0.4942 )
+     Slow rot. I =       9.850495588
+       GH M2/M^3 =  -7.307222273E-01
+       GH S3/M^4 =  -2.228657251E-01
+       GH M4/M^5 =  -6.676354363E-02
+             T/W =       0.078459127
+         Coord R =      10.197083751  km
+         Areal R =      13.460283340  km
