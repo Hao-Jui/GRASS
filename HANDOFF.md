@@ -6,6 +6,28 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — LANDED 38385c7: SR generator with HP04 SLy crust (downward anchoring), one form; MPA1_SR.dat regenerated; Astra lane stopped by credits
+
+- Squash of lane sr_hp (c98b0f3 .. a94683e) onto dev: 9 files under `eos/Potekhin`, `eos/SR_Lindblom`,
+  `records/eos/sr_lindblom.md`, +492/−1210; no file under `src`/`tests`, suite not run (`eos_mod`, `src/tool`
+  unchanged since the lane base). Forms `legacy`, `quadratic_gamma_v1`, `sly_causal` deleted; HP04 fit shared via
+  `eos/Potekhin/potekhin_fit.F90` (SLy_HP.dat rebuilds byte-identical). All 34 names run.
+- [M] MPA1: 9919 rows, md5 7d288c3e5885a7d00164a5f1c75bcd46, INSTALLED as main-tree `eos/MPA1_SR.dat` (old table:
+  `~/.celephais/backups/MPA1_SR.legacy_tail_89f51f43.dat`). First law 2.1e-11 crust / 8.0e-11 core; core Gamma vs
+  fit 9.0e-11; crust p, n (after constant 1.0283369), Gamma equal SLy_HP to 1.2e-13; crust e +2.78..2.83 %, hence
+  crust c_s^2 −2.7 %; junction not flagged by the kink rule (8.7e-3). Stars 801x41: R 12.4698 km at M 1.7630557,
+  M_max 2.450 (parabola fit), max c_s^2 0.990.
+- Every earlier MPA1_SR number (poles, k2, Kepler) refers to the old no-crust table. First pole on the new table:
+  chi .10 whole fluid Im 1.563e-7 vs TT 1.729e-7 (−9.6 %).
+- Figure: `~/ptmp/Manuscript/GRASS/plots/sound_speed_enthalpy_mpa1.pdf` remade with three curves (MPA1 spectral
+  core = old table, SLy_HP, new MPA1_SR) from table columns h and c_s^2; TSV + script edited (uncommitted, backups
+  under /tmp/claude-501/figbak_*). `tov_mass_radius_mpa1` not remade (still shows qtail/SR22).
+- Not done: other 33 names regenerated or checked on stars; unregistered `tests/qnm/potential_qnm_mpa1.nml`,
+  `dirac_qnm_sly.nml` still name old tables; worktrees sr_hp, sr22, kepler_qtail not pruned.
+- Astra lane moment_cost: acceptance done, research turn died after ~168k tokens with "workspace is out of
+  credits"; only an 8-line plan exists (untracked `records/qnm/moment_setup_complexity.md` in
+  `~/ptmp/GRASS.wt/moment_cost`), no derivation, no result. Session 01a234de-3d97-7bf0-95c9-62e86140df7c.
+
 ## 2026-12-01 — Owner rulings: downward SR anchoring; Astra research lane on the whole-fluid setup cost
 
 - Owner: "downward SR anchoring". The SR generator integrates the first law down from Lindblom's (p0, e0): core =
