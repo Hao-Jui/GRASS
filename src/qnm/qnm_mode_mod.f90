@@ -366,14 +366,17 @@ contains
   ! (NEUTRAL_BRANCH_LOST after max_iterations). With stagnation, it also stops once the step, below 1e-9,
   ! fails to decrease twice in a row (the rounding floor). last_step is the final relative step and spread the
   ! largest relative distance among the last three iterates.
+  ! evaluate receives terminal=.true. when the step or the rounding floor already certifies the stopping point.
+  ! A callback that combines evaluation with final checks must replay ordinary evaluation if those checks refuse.
   subroutine muller_qnm_root(evaluate, start, tolerance, max_iterations, root, value, iterations, status, &
       last_step, spread, stagnation)
     interface
-      subroutine evaluate(omega, value, status)
+      subroutine evaluate(omega, value, status, terminal)
         import :: wp
         complex(wp), intent(in) :: omega
         complex(wp), intent(out) :: value
         integer, intent(out) :: status
+        logical, intent(in) :: terminal
       end subroutine evaluate
     end interface
     complex(wp), intent(in) :: start(3)
@@ -386,7 +389,7 @@ contains
     complex(wp) :: x(3), f(3), next
     real(wp) :: step, previous, nan
     integer :: k, rises
-    logical :: stop_at_floor
+    logical :: stop_at_floor, terminal
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
     root = cmplx(nan, nan, wp); value = root; iterations = 0
@@ -399,7 +402,7 @@ contains
     if (.not. ieee_is_finite(tolerance) .or. tolerance <= 0._wp .or. max_iterations < 1) return
     x = start
     do k = 1, 3
-      call evaluate(x(k), f(k), status)
+      call evaluate(x(k), f(k), status, .false.)
       if (status /= NEUTRAL_OK) return
     end do
     previous = huge(1._wp); rises = 0
@@ -408,10 +411,11 @@ contains
       if (status /= NEUTRAL_OK) return
       step = abs(next-x(3))/abs(next)
       x = [x(2), x(3), next]; f(1:2) = f(2:3)
-      call evaluate(next, f(3), status)
-      if (status /= NEUTRAL_OK) return
       call update_step_history(step, previous, rises)
-      if (step <= tolerance .or. f(3) == 0._wp .or. (stop_at_floor .and. rises >= 2)) then
+      terminal = step <= tolerance .or. (stop_at_floor .and. rises >= 2)
+      call evaluate(next, f(3), status, terminal)
+      if (status /= NEUTRAL_OK) return
+      if (terminal .or. f(3) == 0._wp) then
         root = x(3); value = f(3)
         if (present(last_step)) last_step = step
         if (present(spread)) spread = max(abs(x(3)-x(2)), abs(x(3)-x(1)), abs(x(2)-x(1)))/abs(x(3))
@@ -435,11 +439,12 @@ contains
         complex(wp), intent(out) :: value, slope
         integer, intent(out) :: status
       end subroutine evaluate
-      subroutine fallback(omega, value, status)
+      subroutine fallback(omega, value, status, terminal)
         import :: wp
         complex(wp), intent(in) :: omega
         complex(wp), intent(out) :: value
         integer, intent(out) :: status
+        logical, intent(in) :: terminal
       end subroutine fallback
     end interface
     optional :: fallback
@@ -1087,10 +1092,11 @@ contains
     end subroutine model_roots
 
     ! Smallest eigenvalue of the model pencil at omega.
-    subroutine model_mu(omega, value, status)
+    subroutine model_mu(omega, value, status, terminal)
       complex(wp), intent(in) :: omega
       complex(wp), intent(out) :: value
       integer, intent(out) :: status
+      logical, intent(in) :: terminal
       complex(wp) :: model_vector(nt)
       real(wp) :: isolation
 
@@ -1100,10 +1106,11 @@ contains
 
     ! model_mu of the rational model (rule 4). Kept apart so that model_mu compiles as before: with both models in
     ! one body, -O3 vectorises the inlined Clenshaw recurrence differently and rules 1-3 move in the last bits.
-    subroutine rational_mu(omega, value, status)
+    subroutine rational_mu(omega, value, status, terminal)
       complex(wp), intent(in) :: omega
       complex(wp), intent(out) :: value
       integer, intent(out) :: status
+      logical, intent(in) :: terminal
       complex(wp) :: model_vector(nt), pencil(nt,nt)
       real(wp) :: isolation
 
@@ -1231,11 +1238,11 @@ contains
               if (st /= NEUTRAL_OK .or. slope == 0._wp) exit
             end if
             if (info%rational) then
-              call rational_mu(candidate+1.e-6_wp*info%half, plus, st)
-              if (st == NEUTRAL_OK) call rational_mu(candidate-1.e-6_wp*info%half, minus, st)
+              call rational_mu(candidate+1.e-6_wp*info%half, plus, st, .false.)
+              if (st == NEUTRAL_OK) call rational_mu(candidate-1.e-6_wp*info%half, minus, st, .false.)
             else
-              call model_mu(candidate+1.e-6_wp*info%half, plus, st)
-              if (st == NEUTRAL_OK) call model_mu(candidate-1.e-6_wp*info%half, minus, st)
+              call model_mu(candidate+1.e-6_wp*info%half, plus, st, .false.)
+              if (st == NEUTRAL_OK) call model_mu(candidate-1.e-6_wp*info%half, minus, st, .false.)
             end if
             if (st /= NEUTRAL_OK .or. plus == minus .or. candidate == (0._wp, 0._wp)) then
               if (probe == 1) return

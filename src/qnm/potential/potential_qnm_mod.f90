@@ -2316,10 +2316,11 @@ contains
       end if
     end subroutine tally_evaluation
 
-    subroutine mu_of_omega(omega, value, status)
+    subroutine mu_of_omega(omega, value, status, terminal)
       complex(wp), intent(in) :: omega
       complex(wp), intent(out) :: value
       integer, intent(out) :: status
+      logical, intent(in) :: terminal
       integer :: count
 
       call evaluate_potential_qnm(setup, omega, value, status, cowling, incoming_phase, factorizations=count)

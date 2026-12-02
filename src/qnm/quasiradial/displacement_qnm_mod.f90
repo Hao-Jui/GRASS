@@ -1681,13 +1681,14 @@ contains
     type(displacement_projection), intent(inout), optional, target :: projection
     type(displacement_projection), target :: local_projection
     type(displacement_projection), pointer :: cached
+    type(displacement_qnm_result) :: checked
     type(sampled_qnm_report) :: report
     complex(wp), allocatable :: roots(:)
     real(wp), allocatable :: estimates(:)
     complex(wp) :: evaluated
     real(wp) :: stop_tolerance
     integer :: status
-    logical :: drop_metric, model_driver, use_projection, newton_driver
+    logical :: drop_metric, model_driver, use_projection, newton_driver, terminal_checked
 
     stop_tolerance = 1.e-10_wp
     if (present(tolerance)) stop_tolerance = tolerance
@@ -1711,6 +1712,7 @@ contains
     end if
     newton_driver = setup%coefficient_form .and. .not. drop_metric
     if (present(incoming_phase)) newton_driver = newton_driver .and. .not. incoming_phase
+    terminal_checked = .false.
     if (newton_driver .and. .not. model_driver) then
       call newton_qnm_root(mu_with_slope, start(1), stop_tolerance, 30, result%omega, result%iterations, &
         result%status, result%last_step, result%spread, stagnation, mu_of_omega, start)
@@ -1725,12 +1727,17 @@ contains
         result%status, result%last_step, result%spread, stagnation)
     end if
     if (result%status /= NEUTRAL_OK) return
-    ! Euler diagnostics set the returned root status (result%status); a refused evaluation overrides it.
-    call evaluate_displacement_qnm(setup, result%omega, result%value, status, cowling, incoming_phase, &
-      result%coefficients, result%metric, result%isolation, result%rcond, result%band_residual, &
-      result%reduced_residual, result%baryon_ratio, result%euler_interior, result%euler_band, result%radial_nodes, &
-      result%local_rows, result%ray_nodes, result%status, projection=cached)
-    if (status /= NEUTRAL_OK) result%status = status
+    if (terminal_checked) then
+      checked%value = result%value
+      checked%status = result%status
+    else
+      call checked_value(result%omega, checked%value, checked%status)
+    end if
+    checked%omega = result%omega
+    checked%iterations = result%iterations
+    checked%last_step = result%last_step
+    checked%spread = result%spread
+    result = checked
     if (result%status /= NEUTRAL_OK) return
     if (drop_metric) then
       if (model_driver) result%omega = roots(1)
@@ -1743,14 +1750,34 @@ contains
 
   contains
 
-    subroutine mu_of_omega(omega, value, status)
+    subroutine mu_of_omega(omega, value, status, terminal)
       complex(wp), intent(in) :: omega
       complex(wp), intent(out) :: value
       integer, intent(out) :: status
+      logical, intent(in) :: terminal
 
+      if (terminal) then
+        call checked_value(omega, value, status)
+        terminal_checked = status == NEUTRAL_OK
+        if (terminal_checked) return
+      end if
+      ! An unanchored retry assembles and overwrites the factor workspace before using it.
       call evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, skip_rcond=.true., &
         skip_residual=.true., projection=cached)
     end subroutine mu_of_omega
+
+    subroutine checked_value(omega, value, status)
+      complex(wp), intent(in) :: omega
+      complex(wp), intent(out) :: value
+      integer, intent(out) :: status
+      integer :: diagnostic_status
+
+      call evaluate_displacement_qnm(setup, omega, value, status, cowling, incoming_phase, &
+        checked%coefficients, checked%metric, checked%isolation, checked%rcond, checked%band_residual, &
+        checked%reduced_residual, checked%baryon_ratio, checked%euler_interior, checked%euler_band, checked%radial_nodes, &
+        checked%local_rows, checked%ray_nodes, diagnostic_status, projection=cached)
+      if (status == NEUTRAL_OK) status = diagnostic_status
+    end subroutine checked_value
 
     subroutine mu_with_slope(omega, value, slope, status)
       complex(wp), intent(in) :: omega
