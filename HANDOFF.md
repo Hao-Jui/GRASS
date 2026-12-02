@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Contour endpoint experiment funded and dispatched (owner; this experiment only)
+
+- Codex sol xhigh, worktree `GRASS.wt/survey_design` on dev 2f38e95, brief
+  `~/.celephais/briefs/brief_contourendpoint_sol_20261202.md`, 3 h box, scratch prototype, no production edit, no
+  commit. Decision it buys: rigorous factor residual bound q_A at endpoint A of the registered rectangle;
+  q_A >= 1 (or unbounded entry, pivot fill, > 10 GiB) closes the contour-count route; q_A < 1 continues to the
+  edge A-B only. Plain floating-point residual, pivot growth, seconds and memory are report-only.
+- Shares the run lock with the loader lane.
+
 ## 2026-12-02 — LANDED: survey complexity design (Astra, design only); no route to 60 s established
 
 - `records/qnm/survey_complexity_design.md` (126 lines), `survey_complexity_handoff.md` (75), `wolfram/
