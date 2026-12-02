@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Measurement lane dispatched: survey TT calls and condition estimates (owner)
+
+- Codex sol high, worktree `GRASS.wt/survey_counts` on a157f97, brief
+  `~/.celephais/briefs/brief_surveycounts_sol_20261202.md`; measure only, no production edit, no commit.
+- One instrumented SLy_HP chi .10 401x16 survey on current dev and the current table. Decisions it buys: (1) TT
+  during certification (7.2 s recorded): which calls feed a decision, how many seconds vanish if TT is evaluated
+  once per accepted root; (2) condition estimates (179 applications, 6.1 s over 33 factors): repeats of an
+  available estimate versus the estimator's own iterations. A zero or "intrinsic" answer closes the item.
+- Dispatcher's untested candidates behind this: defer TT (my reading of the cost map), one estimate per factor.
+
 ## 2026-12-02 — CLOSED: sparse two-contour survey (13/14 nodes); blind pilot did not find the catalogue
 
 - Pilot of `records/qnm/survey_contour_handoff.md` (Codex sol xhigh, scratch at b91b7fb with the frozen SLy_HP
