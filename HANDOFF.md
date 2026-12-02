@@ -6,6 +6,15 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Pure-receiver lane STOPPED by owner: queued, not started (model stays Codex sol)
+
+- Owner: "stop it. I meant make it in queue and sol". The sol acceptance turn launched earlier today was stopped
+  mid-turn (read-only sandbox, no edits made). Supersedes the "dispatched" entry below.
+- State kept for the later launch: worktree `~/ptmp/GRASS.wt/pure_receiver` (clean, at c5b022d; reset to the new
+  dev head before launch), brief `~/.celephais/briefs/brief_purereceiver_sol_20261201.md`, launcher
+  `~/.celephais/lanes/purereceiver_launch.sh`. Launch after the stage-3 and sr_hp landings; drop the brief's
+  "rebase later" split then.
+
 ## 2026-12-01 — Pure-receiver loader lane dispatched to Codex sol (owner: "pure-receiver lane to sol")
 
 - Worktree `~/ptmp/GRASS.wt/pure_receiver` (detached at dev c5b022d), brief
