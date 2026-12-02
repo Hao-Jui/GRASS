@@ -6,6 +6,21 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Owner rulings: one SR form (HP crust), loader as pure receiver (step 2 released, queued)
+
+- Owner: "make the new SR the only implementation, retire the others (e.g., SR22 and old SR)"; land the HP-crust
+  generator once its checks pass; remake `sound_speed_enthalpy_mpa1` with three curves (MPA1 SR core, SLy_HP, new
+  MPA1_SR). Passed to lane sr_hp: deletion of `legacy`, `quadratic_gamma_v1`, `sly_causal` as a separate commit; no
+  table deleted and no pin changed without the lane's list of tests that load old-form tables.
+- Owner: "make the eos load neat as a pure receiver, don't post-process eos table at all". This releases the held
+  step 2 of `records/core/eos_loader_split_design.md` (`loadEos` = rows + PCHIP; today it still attaches the tail,
+  `eos_mod.f90:96-104`, and serves `eos_tail_state`, `eos_mod.f90:580`). The reason for the hold (row 1 at the surface
+  broke pole Im) is removed by 96c24be/ae4140f on smooth tables and by whole-fluid support on SLy_HP (scratch).
+- Queued, not started: tail state is read in 20 files (`rg -c "eos_tail_state|tail_gamma|tail_a|tail_k|
+  tail_surface_h|enthalpy_min" src tests`), among them `perturbation_grid_mod` and `eos_product_quadrature_mod`, which
+  the stage-3 lane is editing now. Starts on the stage-3 commit, same Opus lane (it wrote step 1), after sr_hp lands
+  so the builders it must extend with surface rows are final.
+
 ## 2026-12-01 — SR core + analytic HP04 SLy crust: Opus lane dispatched (owner request)
 
 - Owner: "revise eos/SR_Lindblom to attach analytic HP SLy crust to SR core smoothly then regen MPA1_SR.dat".
