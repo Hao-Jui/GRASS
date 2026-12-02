@@ -6,6 +6,21 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Astra design round 3 dispatched: contour architecture without interval certification (owner)
+
+- Owner: the failed rigorous bound does not invalidate the contour method; the Loewner survey has no completeness
+  proof either, so the replacement need not meet a stronger standard. Investigate numerical contour counting,
+  contour-moment eigensolvers, residual certification, refinement, cross-validation against the survey catalogue;
+  minimise contour evaluations and reuse algebra between contour points. Design only; numerics to sol.
+- Same Astra session, fast tier, xhigh, 6 h; worktree `GRASS.wt/contour_design` on b91b7fb; brief
+  `~/.celephais/briefs/brief_contourdesign_astra_20261202.md`. Deliverables `records/qnm/survey_contour_design.md`,
+  `survey_contour_handoff.md`. Measured constants handed over: factor of H 2.47 s, residual 1.5e-14, native metric
+  factor ~0.59 s, S from H vs native 1.0e-11.
+- Worktrees `survey_design` and `seeded_pole` pruned (both fully landed); Wolfram logs of the survey design kept in
+  `~/.celephais/logs/surveydesign_wolfram_logs_20261202.tar.zst` (9 entries, md5 9b17523d32db477e38dc32a685738e57).
+- Owner rulings on the loader, same day: re-pin the 14 values, build the MPA1 fixture from its builder, require a
+  refusal for tables without surface rows, then land. Lane resumed (turn 4).
+
 ## 2026-12-02 — Pure-receiver loader: pin shifts attributed, loader itself agrees to 1e-12; landing waits on owner
 
 - Lane turn 3 (attribution files `/private/tmp/grass-pure-receiver-c7ec305/uryu-attribution/`): on the SAME rebuilt
