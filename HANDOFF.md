@@ -6,6 +6,17 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — LANDED 636f607: SR generator anchored upward (crust exact); main-tree MPA1_SR.dat = upward table
+
+- Lane sr_hp 13cbdcf onto dev (4 files under `eos/SR_Lindblom`, `records/eos/sr_lindblom.md`); `carry_crust_down`
+  deleted; kept: Table I cubic only inside the window, graded core grid, junction-spanning `check_table` stencils.
+  No file under `src`/`tests`; suite not run.
+- [M] `eos/MPA1_SR.dat` installed: 9919 rows, md5 be6d9bb443251314e85415578052c06c. Crust rows bitwise SLy_HP; first
+  law 2.1e-11 crust / 7.9e-11 core; core Gamma vs fit 8.7e-11; e(p0) −2.698 % against Lindblom; c_s^2 > 1 for
+  e 2.211e15-2.491e15 (max 1.00098); R 12.7295 km at M 1.7630557; M_max 2.501. All 34 names run.
+- Downward table kept at `~/.celephais/backups/MPA1_SR.downward_7d288c3e.dat`. The crusted-MPA1 pole measured today
+  (Im 1.563e-7 vs TT 1.729e-7, −9.6 %) used the DOWNWARD table; no pole exists on the upward table.
+
 ## 2026-12-01 — Owner REVERSAL: SR generator anchored upward (crust exact); lane sr_hp resumed
 
 - Owner: "use Upward-anchored for the eos builder and remove the downward curve from the plot", after seeing the
