@@ -6,6 +6,19 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Owner rulings: downward SR anchoring; Astra research lane on the whole-fluid setup cost
+
+- Owner: "downward SR anchoring". The SR generator integrates the first law down from Lindblom's (p0, e0): core =
+  published fit, crust = HP04 with a uniform density rescale (MPA1: 2.83 %). Lane sr_hp resumed to make it the one
+  form, regenerate `MPA1_SR.dat` (must equal scratch `sr_hp/alt/MPA1_SR_alt.dat`, md5 7d288c3e…) and update the
+  record. Landing, main-tree install and the three-curve figure follow its hand-back.
+- Owner (per-spawn permission given by the request): Codex astra investigates whether the structure of the cell
+  moments lowers the complexity of the whole-fluid product quadrature setup (sphere route 1.5 -> 23.9 s since
+  2090af6), mathematics before experiments, no partial support, cutoffs or EOS-specific shortcuts. Worktree
+  `~/ptmp/GRASS.wt/moment_cost` (dev c825d3c), brief `~/.celephais/briefs/brief_momentcost_astra_20261201.md`,
+  launcher `~/.celephais/lanes/momentcost_launch.sh`, effort xhigh, wall 4 h. Scope ends at committed findings
+  (`records/qnm/moment_setup_complexity.md`) + handoff list; implementation goes to another lane.
+
 ## 2026-12-01 — LANDED 2090af6: surface-moment rows over the whole fluid (owner "Land whole fluid.")
 
 - Squash of lane eos_rows 7d8dbde, f8d1c8e, acdedef, 9c4a5d5 onto dev, 11 files; `src`/`tests` identical to lane
