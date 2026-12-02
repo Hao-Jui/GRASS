@@ -6,6 +6,26 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — CLOSED: deferring TT and trimming condition estimates in the survey (both zero); factor inventory
+
+- Lane surveycounts (Codex sol high, measure only; evidence `records/qnm/survey_counts_evidence/evidence.md`,
+  scratch `/private/tmp/grass-survey-counts.WVJpUx`). SLy_HP chi .10 401x16, dev a157f97, rows-only loader, table
+  md5 ca03260a…: 19 modes, 0 incomplete windows; wall 95.120 s plain, 100.885 s instrumented. Frequencies and
+  node counts byte-identical between the two; TT widths differ by up to 5.68e-17 absolute (not explained).
+- [M] TT: 18 calls from certification storage (`displacement_qnm_mod.f90:1854`), 0 fresh LUs, 7.910 s; 5 from the
+  final readout (`:220`), 5 fresh LUs, 6.167 s. No certification or refinement decision reads TT
+  (`qnm_mode_mod.f90:1283`); no width is computed twice; 3 near-duplicate candidates dropped (`:1337`). Removable
+  exactly: 6e-6 s. The 14 widths taken during certification reuse the certification factor; deferring them would
+  ADD 14 LUs. Dispatcher's "defer TT" candidate refuted.
+- [M] Condition estimates: all 179 applications (6.465 s) belong to the 19 final-check factors, one `DLACN2`
+  estimate each with 5-11 inverse/adjoint applications (`perturbation_grid_mod.f90:1058-1073`). Intrinsic to the
+  estimator; no repeats. "One estimate per factor" is already the case. Refuted as a saving.
+- [M] Factor inventory (33 LUs): 9 training jets, 19 final checks (one per mode), 5 TT. Discovery already costs
+  only 9 factorisations; 24 of 33 are per-mode work. Consequence: survey cost scales with the number of modes, and
+  a cheaper discovery stage cannot remove most of it.
+- Wall 95.1 s against 88-91 s recorded before the loader landing: not attributed (session spread, or the deeper
+  surface rows of the regenerated table). Falsifier: paired run old table/new table on one build; not run.
+
 ## 2026-12-02 — Measurement lane dispatched: survey TT calls and condition estimates (owner)
 
 - Codex sol high, worktree `GRASS.wt/survey_counts` on a157f97, brief
