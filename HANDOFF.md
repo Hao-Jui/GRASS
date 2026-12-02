@@ -6,6 +6,25 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — LANDED b85064b: radial Green modes reused per exact radius in the product quadrature setup
+
+- Lane momentreuse (Codex sol xhigh) 619493b onto dev: `green_evaluation_mod.f90`, `perturbation_grid_mod.f90`,
+  +177/−66. Constructor-scoped store keyed by exact radius; misses run the existing radial body; only the product
+  constructor opens it (`spin_updates_mod.f90:63`, `green_matter_mod.f90:43` keep the direct lookup). Private
+  additions: `evaluate_product_rays`, `product_bucket`, `grow_product_modes`; `construct_rays` holds the moved loop.
+- [M] SLy_HP, one thread, before -> after (same build):
+  | case | product constructor s | route wall s | radial misses | store MiB |
+  | sphere 801x16 | 21.632 -> 1.907 | 23.830 -> 4.106 | 391,430 -> 25,182 | 42 |
+  | survey 401x16 | 24.258 -> 2.602 | 112.939 -> 90.983 | 167,230 -> 13,700 | 21 |
+  | seeded F 801x16 | 54.947 -> 4.158 | 94.21 -> 41.68 | 390,716 -> 26,286 | 42 |
+  Bitwise: both frozen product sets (status, first/last, x, w, log h, dry slots), sphere F
+  (2.0166584894392474, 0), seeded pole (2.0130189505064071, 7.4252212636745739e-7). Suite 74/74, no pin moved.
+  Peak RSS 6.97 GiB, swap growth 0. Astra's predictions (1.5-3.2 s, ~2.4 s) held.
+- Remaining against the pre-whole-fluid cost: sphere route 4.1 s vs 1.5 s; survey 91 s vs 80.6 s; seeded pole
+  41.7 s vs 27 s. Change 2 of the record (sphere consumes one ray) skipped: an omitted ray could still trigger a
+  refusal; residual 1.9 s. Changes 3-5 not started.
+- Evidence: lane file `/private/tmp/grass-moment-reuse.dMdUrT/evidence.txt` (3.6 kB, not tracked).
+
 ## 2026-12-01 — LANDED 5373e30: m = 0 mode labels by dominant l, inertial-band count
 
 - Lane mode_labels 39fa523 (a8a47cc rebased onto fcd027a; one conflict in `src/core/miscellaneous_mod.f90`, owner's
