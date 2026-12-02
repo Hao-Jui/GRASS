@@ -515,6 +515,11 @@ contains
         bounds(1) = h_b
         if (panel < geometry_panels .and. finish < b) bounds(1) = model(finish)
         span = bounds(2)-bounds(1)
+        ! Two roundings of the same cubic (4 terms each) differ by up to 8 eps of its value: such a reversal is flat.
+        if (span < 0._wp .and. -span <= 8._wp*epsilon(1._wp)*maxval(abs(bounds))) then
+          bounds(1) = bounds(2)
+          span = 0._wp
+        end if
         if (.not. (span >= 0._wp)) then
           if (.not. present(found)) error stop 'EOS cell product rule: nonmonotone enthalpy panel'
           found = .false.

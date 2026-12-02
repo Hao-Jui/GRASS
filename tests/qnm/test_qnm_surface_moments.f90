@@ -160,10 +160,9 @@ program test_qnm_surface_moments
       call assert_true('five-hat moments match the seven-point second difference', identity_error <= 1.e-12_wp)
       call assert_true('old nine-hat kernel fails the seven-point identity', wrong_gap > 1.e-4_wp)
     end block
-    call assert_true('rows span the cut cell, cells start three below the first row', products%first(1) >= 4 .and. &
-      products%first(1) <= aligned .and. products%last(1) == aligned+3 .and. &
-      any(products%w(:,:,:,:,aligned,1) /= 0._wp) .and. any(products%w(:,:,:,:,products%first(1)-3,1) /= 0._wp) .and. &
-      all(products%w(:,:,:,:,:products%first(1)-4,1) == 0._wp))
+    call assert_true('rows cover the fluid, from one cell off the centre through the cut cell', &
+      products%first(1) == SURFACE_KERNEL_HALF_WIDTH+2 .and. products%last(1) == aligned+3 .and. &
+      all([(any(products%w(:,:,:,:,i,1) /= 0._wp), i = 1, aligned)]))
     call assert_true('product nodes lie on the wet cell', all(products%x(:,2,aligned,1) > nodes(aligned) .and. &
       products%x(:,2,aligned,1) < cut) .or. all(products%x(:,1,aligned,1) > nodes(aligned)))
     call assert_true('no weight beyond the cut cell', all(products%w(:,:,:,:,aligned+1:,1) == 0._wp))
@@ -187,15 +186,15 @@ program test_qnm_surface_moments
     end do
     call assert_true('flattened product points follow the set', ordered .and. k == size(point_x))
   end if
-  ! A surface near the centre: the first row stops one cell from it (fixed start, full weight).
+  ! A surface near the centre: the rows still start one cell from it.
   call place_zero(nodes(9))
   call surface_product_quadrature(nodes(:13), [0.5_wp], potential(:,:13,:), [nodes(9)+0.01_wp*h], status, products)
-  call assert_true('rows near the centre start one cell from it', status == NEUTRAL_OK)
+  call assert_true('surface near the centre accepted', status == NEUTRAL_OK)
   if (status == NEUTRAL_OK) call assert_true('rows near the centre start one cell from it', &
-    products%first(1) == SURFACE_KERNEL_HALF_WIDTH+2 .and. products%first_weight(1) == 1._wp)
+    products%first(1) == SURFACE_KERNEL_HALF_WIDTH+2)
   call place_zero(nodes(aligned))
   ! The surface on a node and within 1e-3..1e-7 cells of it: finite sets whose total weights on the cells next to the
-  ! cut move continuously (the inner end of the cells follows the last node, a separate event).
+  ! cut move continuously.
   totals = 0._wp
   do j = 1, size(offsets)
     cut = nodes(aligned)+h*offsets(j)
@@ -380,7 +379,7 @@ contains
     ! Carrier 1: row lo by hand (the points deposit at hats lo, lo+1 and hi-1, hi, each times kernel(hat-lo)), minus
     ! the row's own nodal row and matter.
     factor = (1._wp, 0._wp); phase = 0._wp; x_factor = (1._wp, 0._wp); x_phase = 0._wp
-    call surface_moment_rows(kernel, lo, hi, 1._wp, s, factor, phase, cell, xs, w, x_factor, x_phase, density, &
+    call surface_moment_rows(kernel, lo, hi, s, factor, phase, cell, xs, w, x_factor, x_phase, density, &
       sources(:,:,0:0,:), &
       matter(:,:,:,0:0,:), rows(:,:,0:0,:), nodal(:,:,:,0:0,:), delta(:,:,:,0:0), zeroth(:,:,:,:,0:0), &
       first_moment(:,:,:,:,0:0), dmatter(:,:,:,0:0,:))
@@ -406,12 +405,12 @@ contains
     call carried(lambda, factor, x_factor)
     sources(1,1,1,:) = [(0.1_wp,-0.2_wp), (0.3_wp,0._wp)]; matter(1,1,1,1,:) = [(0.2_wp,0.1_wp), (0._wp,0.4_wp)]
     rows(1,1,1,:) = (0.05_wp,0.02_wp); nodal(1,1,1,1,:) = (-0.03_wp,0.01_wp)
-    call surface_moment_rows(kernel, lo, hi, 1._wp, s, factor, phase, cell, xs, w, x_factor, x_phase, density, &
+    call surface_moment_rows(kernel, lo, hi, s, factor, phase, cell, xs, w, x_factor, x_phase, density, &
       sources(:,:,0:1,:), matter(:,:,:,0:1,:), rows(:,:,0:1,:), nodal(:,:,:,0:1,:), delta(:,:,:,0:1), &
       zeroth(:,:,:,:,0:1), first_moment(:,:,:,:,0:1))
     do sign_index = 1, 2
       call carried(lambda+real(3-2*sign_index,wp)*step, factor, x_factor)
-      call surface_moment_rows(kernel, lo, hi, 1._wp, s, factor, phase, cell, xs, w, x_factor, x_phase, density, &
+      call surface_moment_rows(kernel, lo, hi, s, factor, phase, cell, xs, w, x_factor, x_phase, density, &
         sources(:,:,0:0,:)+real(3-2*sign_index,wp)*step*sources(:,:,1:1,:), &
         matter(:,:,:,0:0,:)+real(3-2*sign_index,wp)*step*matter(:,:,:,1:1,:), &
         rows(:,:,0:0,:)+real(3-2*sign_index,wp)*step*rows(:,:,1:1,:), &
@@ -526,18 +525,19 @@ contains
           if (kind_index == 1) density(1,1,:) = 1._wp+px
           if (kind_index == 2) sources(1,1,0,:) = 1._wp+px
           nodal(1,1,0,:) = f(lo:hi,kind_index)
-          call surface_moment_rows(set%kernel, lo, hi, set%first_weight(1), grid, node_ones, node_phase, pcell, px, pw, &
+          call surface_moment_rows(set%kernel, lo, hi, grid, node_ones, node_phase, pcell, px, pw, &
             point_ones, &
             point_phase, density, sources, no_matter, nodal, no_nodal, deltas, zeroth, first_moment)
           shifted(:,kind_index,side,1) = f(:,kind_index)
           shifted(lo:hi,kind_index,side,1) = f(lo:hi,kind_index)+real(deltas(1,1,:,0), wp)
-          ! The previous rows from the hat moments (unit kernel, no nodal rows) and the cardinal kernel on f.
+          ! The previous rows from the hat moments (unit kernel, no nodal rows) and the cardinal kernel on f, on the
+          ! rows its stencil reaches (from node 7).
           nodal = 0._wp
-          call surface_moment_rows(unit_kernel, lo, hi, set%first_weight(1), grid, node_ones, node_phase, pcell, px, pw, &
+          call surface_moment_rows(unit_kernel, lo, hi, grid, node_ones, node_phase, pcell, px, pw, &
             point_ones, &
             point_phase, density, sources, no_matter, nodal, no_nodal, deltas, zeroth, first_moment)
           shifted(:,kind_index,side,2) = f(:,kind_index)
-          do node_index = lo, hi
+          do node_index = max(lo, 7), hi
             shifted(node_index,kind_index,side,2) = f(node_index,kind_index)+real(deltas(1,1,node_index,0), wp)- &
               sum(cardinal_kernel*f(node_index-6:node_index+4,kind_index))
           end do

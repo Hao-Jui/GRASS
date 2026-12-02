@@ -55,7 +55,6 @@ module stationary_f_mode_mod
   type stationary_surface
     logical, allocatable :: support(:,:)
     integer, allocatable :: first(:), last(:), ray(:), cell(:)
-    real(wp), allocatable :: first_weight(:)
     real(wp) :: kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH) = 0._wp
     real(wp), allocatable :: s(:), x(:), w(:,:,:), trials(:,:,:)
     type(stationary_point), allocatable :: unit(:), dry(:)
@@ -320,7 +319,6 @@ contains
     status = NEUTRAL_OK
     surface%s = s
     surface%first = products%first
-    surface%first_weight = products%first_weight
     surface%last = products%last
     surface%kernel = products%kernel
     allocate(surface%support(size(s),size(mu)), surface%unit(n_points), surface%dry(n_points))
@@ -985,7 +983,7 @@ contains
           end do
         end do
         allocate(delta(nf,nt,lo:hi,0:0), zeroth(nf,nf,1,lo:hi,0:0), first_moment(nf,nf,1,lo:hi,0:0))
-        call surface_moment_rows(surface%kernel, lo, hi, surface%first_weight(ray), surface%s, node_ones, node_phase, &
+        call surface_moment_rows(surface%kernel, lo, hi, surface%s, node_ones, node_phase, &
           surface%cell(first_point:last_point), surface%x(first_point:last_point), surface%w(:,:,first_point:last_point), &
           ones, zero_phase, density, sources, matter, rows, nodal, delta, zeroth, first_moment, density_matter)
         do node = lo, hi

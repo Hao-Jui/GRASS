@@ -42,8 +42,6 @@ module perturbation_grid_mod
   ! response and 2 e+p, so that <w_kind G>_i is the sum of w G(x) over cells i-1 and i (exact for G of degree
   ! < SURFACE_PRODUCT_NODES).
   ! log_h(n,p,i,ray): the enthalpy model of the weights at x (enthalpy_min plus the monotone fit), inside the fluid.
-  ! first_weight(ray): the share of row first's correction (surface_moment_rows lo_weight), so the rows stay
-  ! continuous as the start moves with the surface.
   integer, parameter :: SURFACE_PRODUCT_NODES = EOS_PRODUCT_NODES
   integer, parameter :: SURFACE_KERNEL_HALF_WIDTH = 2
   real(wp), parameter :: SURFACE_KERNEL(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH) = &
@@ -51,7 +49,7 @@ module perturbation_grid_mod
   type surface_product_set
     integer, allocatable :: first(:), last(:)
     real(wp) :: kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH) = SURFACE_KERNEL
-    real(wp), allocatable :: first_weight(:), x(:,:,:,:), w(:,:,:,:,:,:), log_h(:,:,:,:)
+    real(wp), allocatable :: x(:,:,:,:), w(:,:,:,:,:,:), log_h(:,:,:,:)
   end type surface_product_set
 
   ! Packed block row: diagonal stores all columns of blocks low through high in order.
@@ -507,9 +505,9 @@ contains
     end if
     call prepare_eos_product_rule(kinds, rule, rule_status)
     if (rule_status /= 0) return
-    allocate(products%first(nm), products%last(nm), products%first_weight(nm), products%x(np,2,ns,nm), &
+    allocate(products%first(nm), products%last(nm), products%x(np,2,ns,nm), &
       products%w(np,2,2,2,ns,nm), products%log_h(np,2,ns,nm))
-    products%first = 0; products%last = -1; products%first_weight = 1._wp
+    products%first = 0; products%last = -1
     products%x = 0._wp; products%w = 0._wp; products%log_h = 0._wp
 
     do ray = 1, nm
@@ -532,12 +530,10 @@ contains
       slope_at_surface = -grad_log_ut(2)*r_e/(1._wp-surface)**2
       if (.not. ieee_is_finite(slope_at_surface) .or. slope_at_surface <= 0._wp) return
       h(:guard) = h(:guard)-fit_floor
-      ! Rows start seven nodes inward of the surface layer (SURFACE_LAYER_CELLS below the last node), at least one cell
-      ! from the centre; the first row fades out as the surface nears the next node, where the start moves out by
-      ! one. Each end of the hat support extends one cell beyond its outermost hat centre.
-      products%first(ray) = max(SURFACE_KERNEL_HALF_WIDTH+2, last-SURFACE_LAYER_CELLS-7)
-      if (products%first(ray) == last-SURFACE_LAYER_CELLS-7) &
-        products%first_weight(ray) = (s(last+1)-surface)/(s(last+1)-s(last))
+      ! Rows cover the whole fluid: the first row whose hats stay off the centre (its cells start at cell 1), so no
+      ! seam with nodal rows lies in the envelope. Each end of the hat support extends one cell beyond its outermost
+      ! hat centre.
+      products%first(ray) = SURFACE_KERNEL_HALF_WIDTH+2
       first_cell = products%first(ray)-SURFACE_KERNEL_HALF_WIDTH-1
       products%last(ray) = min(ns-1, last+SURFACE_KERNEL_HALF_WIDTH+1)
       do i = first_cell, last
@@ -625,12 +621,12 @@ contains
   ! zeroth and first moments about s_i carried by c(x)/c(s_i), minus the nodal matter at i (add_surface_matter maps
   ! them onto node jets). density_matter: matter of kind 1 (a closure whose density response multiplies the
   ! unknowns). No other nodal sample enters, so the rows are continuous in the surface position; rows and
-  ! nodal_matter span lo..hi. lo_weight scales row lo's corrections (surface_product_set first_weight).
-  subroutine surface_moment_rows(kernel, lo, hi, lo_weight, s, factor, phase, cell, x, w, x_factor, x_phase, density, &
+  ! nodal_matter span lo..hi.
+  subroutine surface_moment_rows(kernel, lo, hi, s, factor, phase, cell, x, w, x_factor, x_phase, density, &
       sources, matter, rows, nodal_matter, delta, zeroth, first_moment, density_matter)
     integer, intent(in) :: lo, hi, cell(:)
     real(wp), intent(in) :: kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH), s(:), phase(:), x(:), w(:,:,:), &
-      x_phase(:), lo_weight
+      x_phase(:)
     complex(wp), intent(in) :: factor(:), x_factor(:), density(:,:,:), sources(:,:,0:,:), matter(:,:,:,0:,:)
     complex(wp), intent(in) :: rows(:,:,0:,lo:), nodal_matter(:,:,:,0:,lo:)
     complex(wp), intent(in), optional :: density_matter(:,:,:,0:,:)
@@ -668,11 +664,6 @@ contains
       delta(:,:,i,:) = delta(:,:,i,:)-rows(:,:,0:order,i)
       call add_carried(zeroth(:,:,:,i,:), ratio, nodal_matter(:,:,:,:,i))
     end do
-    if (hi >= lo) then
-      delta(:,:,lo,:) = lo_weight*delta(:,:,lo,:)
-      zeroth(:,:,:,lo,:) = lo_weight*zeroth(:,:,:,lo,:)
-      first_moment(:,:,:,lo,:) = lo_weight*first_moment(:,:,:,lo,:)
-    end if
 
   contains
 

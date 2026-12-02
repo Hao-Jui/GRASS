@@ -151,6 +151,15 @@ program test_eos
         flat_local_enthalpy, x, w, log_h_nodes, found, profile=[0.05_wp,left-right,0._wp,0._wp])
       call assert_true('one-ULP EOS piece with a flat enthalpy keeps its pressure', found .and. &
         abs(sum(w(:,:,2,:))/p_at_h(enthalpy_min+0.05_wp)-1._wp) <= 1.e-12_wp)
+      ! Its right end rounded a few ULPs above the left (the near-centre cell Green piece) is flat; a rise beyond
+      ! the rounding bound (8 eps of the value) is still refused.
+      call eos_cell_products(rule, left, right, right, left+0.05_wp, 1._wp, 0.05_wp, 0.05_wp+5*spacing(0.05_wp), &
+        flat_enthalpy, flat_local_enthalpy, x, w, log_h_nodes, found, profile=[0.05_wp,left-right,0._wp,0._wp])
+      call assert_true('one-ULP EOS piece rising by rounding keeps its pressure', found .and. &
+        abs(sum(w(:,:,2,:))/p_at_h(enthalpy_min+0.05_wp)-1._wp) <= 1.e-12_wp)
+      call eos_cell_products(rule, left, right, right, left+0.05_wp, 1._wp, 0.05_wp, 0.05_wp*(1._wp+32*epsilon(1._wp)), &
+        flat_enthalpy, flat_local_enthalpy, x, w, log_h_nodes, found, profile=[0.05_wp,left-right,0._wp,0._wp])
+      call assert_true('one-ULP EOS piece rising beyond rounding is refused', .not. found)
     end if
   end block
 
