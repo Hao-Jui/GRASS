@@ -1,7 +1,7 @@
 ! ============================================================================
-! Checks of a generated table (reads the written file): crust rows against the HP04 table (reference) at equal p
-! (n up to the row-1 constant, Gamma; e reported), the first law over crust (xi grid), junction and core (x grid),
-! Gamma = d ln p/d ln n from the rows against column 5 in each piece and against the published fit for p >= p0.
+! Checks of a generated table (reads the written file): crust rows against the generator's and the HP04 table
+! (reference), the first law over crust (xi grid), junction and core (x grid), Gamma = d ln p/d ln n from the rows against
+! column 5 in each piece and against the published fit for p >= p0.
 ! usage: ./check_table <table> <HP04 table, ../SLy_HP.dat> [name=<EOS>]
 ! ============================================================================
 
@@ -13,7 +13,7 @@ program check_table
   implicit none
 
   real(8), allocatable :: tab(:, :), crust(:, :), ref(:, :), lp(:), le(:), ln(:), lh(:), gam(:)
-  real(8) :: x_start, err_n(2), err_h(2), against(3), sound(2), fit, exact, v, q
+  real(8) :: x_start, err_n(2), err_h(2), own, against(3), sound(2), fit, exact, v, q
   character(len=256) :: tab_name, ref_name, arg
   integer :: k, m, j, piece
   logical :: success
@@ -36,14 +36,14 @@ program check_table
   k = size(crust, 1)
   m = size(tab, 1)
   if (m /= k + num_points - 1 .or. size(ref, 1) < k) error stop 'check_table: row counts'
-  gam = tab(:, 5) * (tab(:, 1) * c2 / tab(:, 2) + 1.d0)
-  against = [maxval(abs(tab(:k, 2) / ref(:k, 2) - 1.d0)), &
-    maxval(abs(tab(:k, 4) / ref(:k, 4) * (ref(1, 4) / tab(1, 4)) - 1.d0)), &
-    maxval(abs(gam(:k) / (ref(:k, 5) * (ref(:k, 1) * c2 / ref(:k, 2) + 1.d0)) - 1.d0))]
+  own = maxval(abs(tab(:k, :) / crust - 1.d0))
+  against = [maxval(abs(tab(:k, 1) / ref(:k, 1) - 1.d0)), maxval(abs(tab(:k, 2) / ref(:k, 2) - 1.d0)), &
+    maxval(abs(tab(:k, 4) / ref(:k, 4) * (ref(1, 4) / tab(1, 4)) - 1.d0))]
 
   ! Derivatives in ln p, stencils across the junction too (row k ends the crust grid and starts the core grid):
   ! d ln e/d ln n = 1 + q, d ln h/d ln p = q/(1 + q), d ln p/d ln n = Gamma, q = p/(e c^2)
   lp = log(tab(:, 2)); le = log(tab(:, 1)); ln = log(tab(:, 4)); lh = log(tab(:, 3))
+  gam = tab(:, 5) * (tab(:, 1) * c2 / tab(:, 2) + 1.d0)
   err_n = 0.d0; err_h = 0.d0; sound = 0.d0; fit = 0.d0; exact = 0.d0
   do j = k, m
     if (tab(j, 2) >= p0) exact = max(exact, abs(gam(j) / exponential_polynomial(log(tab(j, 2) / p0), gamma_coeff) - 1.d0))
@@ -58,18 +58,16 @@ program check_table
     if (tab(j, 2) >= p0) fit = max(fit, abs(v / exponential_polynomial(log(tab(j, 2) / p0), gamma_coeff) - 1.d0))
   end do
 
-  write(*,'(A,I0,A,3ES12.4)') 'crust rows: ', k, ', against the reference, max relative p, n (after the row-1 factor), Gamma: ', &
-    against
+  write(*,'(A,I0,A,ES12.4)') 'crust rows: ', k, ', against the generator max relative: ', own
+  write(*,'(A,3ES12.4)') 'against the reference, max relative e, p, n (n after the row-1 factor): ', against
   write(*,'(A,ES24.16)') 'n factor, row 1: ', tab(1, 4) / ref(1, 4)
-  write(*,'(A,4ES12.4)') 'e and c_s^2 against the reference, min and max relative: ', minval(tab(:k, 1) / ref(:k, 1)) - 1.d0, &
-    maxval(tab(:k, 1) / ref(:k, 1)) - 1.d0, minval(tab(:k, 5) / ref(:k, 5)) - 1.d0, maxval(tab(:k, 5) / ref(:k, 5)) - 1.d0
   write(*,'(A,2ES12.4)') 'first law n, crust/core max relative residual: ', err_n
   write(*,'(A,2ES12.4)') 'first law h, crust/core max relative residual: ', err_h
   write(*,'(A,2ES12.4)') 'Gamma from the rows vs column 5, crust/core max relative: ', sound
   write(*,'(A,2ES12.4)') 'core Gamma, column 5 and from the rows, vs the published fit (p >= p0), max relative: ', &
     exact, fit
-  if (maxval(against) > 1.d-12) error stop 'check_table: crust bar'
-  ! The h form in the crust is rounding-limited where ln h ~ 2e-5 (rows near 1e5 g/cm^3; the n form holds to 2e-11).
+  if (own > 1.d-12 .or. against(2) > 1.d-12) error stop 'check_table: crust exactness bar'
+  ! The h form in the crust is the HP builder's rows: rounding where ln h ~ 1e-5, stencil error at neutron drip.
   if (max(maxval(err_n), err_h(2)) > 1.d-9) error stop 'check_table: first-law bar'
   if (fit > 1.d-6) error stop 'check_table: core Gamma bar'
 

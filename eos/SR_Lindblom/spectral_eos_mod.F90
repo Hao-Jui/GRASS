@@ -126,10 +126,10 @@ module spectral_table
   use ad_mod, only: dual
   use physical_constants
   use spectral_parameters
-  use potekhin_fit, only: setup_fit, log_pressure, fit_rows, fit_density, xi_min, rows_per_decade, gamma_surface
+  use potekhin_fit, only: setup_fit, log_pressure, fit_rows, fit_density, xi_min, rows_per_decade
   implicit none
   private
-  public :: adiabatic_index, build_table, exponential_polynomial, attach_crust, carry_crust_down
+  public :: adiabatic_index, build_table, exponential_polynomial, attach_crust
 
   ! Core steps in x start at the crust's last d ln p and shrink by at most 1/grade per row to the uniform step:
   ! the loader's PCHIP node slopes kink at a spacing jump (~0.05 (ratio - 1) in d ln c_s^2/d ln p, kink floor 2e-2)
@@ -166,10 +166,11 @@ contains
   end function crust_window_weight
 
   ! HP04 SLy crust rows below the window (rows_per_decade grid in log10 rho from xi_min) and x_start = ln(p/p0) of
-  ! the last, where the core grid starts with the crust's step
+  ! the last; its state carried to p0 through the blended Gamma replaces the tabulated e0 and h0, so the crust is exact
   subroutine attach_crust(crust, x_start)
     real(8), allocatable, intent(out) :: crust(:, :)
     real(8), intent(out) :: x_start
+    real(8) :: l, j, e_join, n_join
     logical :: success
 
     call setup_fit('SLy', success)
@@ -177,35 +178,13 @@ contains
     call fit_rows(crust)
     x_start = log(crust(size(crust, 1), 2) / p0)
     crust_step = log(crust(size(crust, 1), 2) / crust(size(crust, 1) - 1, 2))
+    call advance_span(x_start, 0.d0, (x_end - x_start) / real(num_points - 1, 8), 0.d0, 0.d0, l, j)
+    e_join = exp(l) * (crust(size(crust, 1), 1) + (p0 / c2) * j)
+    n_join = crust(size(crust, 1), 4) * exp(l)
+    write(*,'(A,ES24.16,A,ES12.4)') 'e(p0) from the HP crust: ', e_join, ' g/cm^3, e(p0)/e0 - 1: ', e_join / e0 - 1.d0
+    e0 = e_join
+    h0 = log((e0 + p0 / c2) / (n_join * MB))
   end subroutine attach_crust
-
-  ! Rows 1..k-1 hold crust pressures, rows k.. the core from build_table (published p0, e0). The first law carried
-  ! down from row k (x_start) gives e, n and c_s^2 below it; n is then rescaled so the Gamma_s surface polytrope
-  ! ends at h_s = 1, and h follows.
-  subroutine carry_crust_down(full, k, x_start)
-    real(8), intent(inout) :: full(:, :)
-    integer, intent(in) :: k
-    real(8), intent(in) :: x_start
-    real(8) :: l, j, l_next, j_next, x, x_prev, n_scale
-    integer :: i
-
-    l = 0.d0
-    j = 0.d0
-    x = x_start
-    do i = k - 1, 1, -1
-      x_prev = x
-      x = log(full(i, 2) / p0)
-      call advance_span(x_prev, x, (x_end - x_start) / real(num_points - 1, 8), l, j, l_next, j_next)
-      l = l_next
-      j = j_next
-      full(i, 1) = exp(l) * (full(k, 1) + (p0 / c2) * j)
-      full(i, 4) = full(k, 4) * exp(l)
-      full(i, 5) = adiabatic_index(x) * full(i, 2) / (full(i, 1) * c2 + full(i, 2))
-    end do
-    n_scale = (full(1, 1) - full(1, 2) / ((gamma_surface - 1.d0) * c2)) / MB / full(1, 4)
-    full(:, 4) = full(:, 4) * n_scale
-    full(:, 3) = (full(:, 1) + full(:, 2) / c2) / (full(:, 4) * MB)
-  end subroutine carry_crust_down
 
   pure function exponential_polynomial(x, coefficients) result(value)
     real(8), intent(in) :: x, coefficients(0:)

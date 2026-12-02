@@ -3,9 +3,8 @@
 ! usage: ./spectral_eos [name=SLy] [x_end=7.4] [out=../<name>_SR.dat]
 ! Rows: the HP04 SLy crust (eos/Potekhin/potekhin_fit.F90) from 1e5 g/cm^3, then the spectral core on a grid in
 ! x = ln(p/p0) graded from the crust step to uniform; ln Gamma blends from the crust's into the core's over
-! p0 e^-0.5 < p < p0. The core keeps the published (p0, e0); the first law carried down from it gives the crust
-! rows at the HP04 pressures, so they carry a density rescale, with n set so the Gamma_s = 1.58425 surface ends at
-! h_s = 1. Written through write_eos_table.
+! p0 e^-0.5 < p < p0, and the crust sets the core's e and n at p0. Written through write_eos_table with the
+! Gamma_s = 1.58425 surface.
 ! ============================================================================
 
 program spectral_eos
@@ -36,6 +35,8 @@ program spectral_eos
   allocate(table(num_points, 5), table_half(num_points, 5), full(k + num_points - 1, 5))
   call build_table(1, x_start, table)
   call build_table(2, x_start, table_half)
+  write(*,'(A,I0,A,4ES11.3)') 'crust rows: ', k, ', core grid row 1 vs last crust row, relative e, h, n, c_s^2: ', &
+    abs(table(1, [1, 3, 4, 5]) / crust(k, [1, 3, 4, 5]) - 1.d0)
   write(*,'(A,2ES12.3)') 'step halving: max |ln e1/e2|, max |ln n1/n2| = ', &
     maxval(abs(log(table(:, 1) / table_half(:, 1)))), maxval(abs(log(table(:, 4) / table_half(:, 4))))
   if (10.d0**fit_density(log10(p0) - crust_window / log(10.d0)) < rho_crust_core) &
@@ -44,10 +45,7 @@ program spectral_eos
   if (any(window(2:) > window(:size(window)-1)) .and. any(window(2:) < window(:size(window)-1))) &
     write(*,'(A)') 'WARNING: c_s^2 is not monotone inside the crust window'
   full(:k, :) = crust
-  full(k:, :) = table
-  call carry_crust_down(full, k, x_start)
-  write(*,'(A,I0,A,2ES12.4)') 'crust rows: ', k, ', against SLy_HP at equal p: e at the junction, n (rescale) - 1: ', &
-    table(1, 1) / crust(k, 1) - 1.d0, full(1, 4) / crust(1, 4) - 1.d0
+  full(k+1:, :) = table(2:, :)
   call write_eos_table(full, trim(filename), status, gamma_surface)
   if (status /= 0) error stop 'spectral_eos: table refused by write_eos_table'
 
