@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Worktrees pruned: pure_receiver, spin_mpa1sr
+
+- `pure_receiver`: source identical to 29d0cb4. `spin_mpa1sr`: clean at fcd027a; spin-sequence evidence (TSV,
+  tracking, per-run resources, sequence log, drivers; 295 entries) archived to
+  `~/.celephais/logs/spin_mpa1sr_evidence_20261202.tar.zst` (30 MB, TSV md5 70e8daf34c79bcabd447644f2ef0996e
+  verified from the archive). Only `contour_design` (Astra, running) remains.
+- Owner: landed worktrees are pruned in the landing turn without asking.
+
 ## 2026-12-02 — LANDED 29d0cb4: EOS loader reads rows only; builders write the surface rows; legacy tables refused
 
 - Lane pure_receiver (Codex sol high), five commits squashed: 16 files, +404/−6580. `loadEos` = header + rows +
