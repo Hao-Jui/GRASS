@@ -6,6 +6,19 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — LANDED 2090af6: surface-moment rows over the whole fluid (owner "Land whole fluid.")
+
+- Squash of lane eos_rows 7d8dbde, f8d1c8e, acdedef, 9c4a5d5 onto dev, 11 files; `src`/`tests` identical to lane
+  head 9c4a5d5, on which the suite ran once: 74/74, 471.5 s, 4.17 GB. Blob scan on the unpushed span: empty.
+- Effect, seeded F (8,3) 801x16, pole Im gap to TT: SLy_HP .10 0.078 %, .30 0.26 %; MPA1_SR (no crust) .10 4.31 %
+  (was 0.98 %), .30 0.77 %; crusted MPA1 (scratch table) .10 −9.6 %. Pins moved: Dirac N1 F +4.1e-8, H1 +4.7e-10,
+  growth +6.4e-7; refined static-tide k2 −6.7e-10; l = 4 truncation-estimate columns.
+- Cost accepted by the owner: Dirac sphere route 1.5 -> 23.9 s, production survey 80.6 -> 108.4 s, seeded pole
+  27 -> 91 s; product quadrature (one-time Green point evaluations) is the whole increase. Open optimisation, no
+  exact removal found yet.
+- Open: MPA1 chi .10 residual ~1e-8 absolute, undiagnosed. Main-tree build needs a rebuild by the owner.
+- Worktree `GRASS.wt/eos_rows` kept (scratch poles reference its build); prune after evidence is archived.
+
 ## 2026-12-01 — Stage 3: tide crash fixed, suite 74/74; crusted MPA1 pole 9.6 % below TT under whole fluid (not landed)
 
 - Lane eos_rows head 9c4a5d5: acdedef guard fix (`eos_product_quadrature_mod.f90:518`: negative span <= 8 eps of the
