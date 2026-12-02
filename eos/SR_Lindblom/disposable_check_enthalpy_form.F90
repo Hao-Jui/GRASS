@@ -4,7 +4,8 @@
 ! (Eqs. 6-8; Table I coefficients, built by build_table) over p0 <= p <= the
 ! smaller of the two x_max ranges.
 ! build: gfortran -O3 -o disposable_check_enthalpy_form disposable_check_enthalpy_form.F90 \
-!          precision_mod.o spectral_hub_mod.o spectral_eos_mod.o     (after `make`)
+!          precision_mod.o spectral_hub_mod.o lapack_interfaces_mod.o brent_mod.o ad_mod.o para_panel.o eos_mod.o \
+!          potekhin_fit.o spectral_eos_mod.o -framework Accelerate     (after `make`)
 ! input: TSV, one row per EOS: name dS4(I) xmax(I) dS4(II) g0 g1 g2 g3 xmax(II)
 ! ============================================================================
 

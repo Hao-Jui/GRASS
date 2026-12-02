@@ -1,5 +1,8 @@
 # Spectral EOS generator (Lindblom 2010) and eos/SLy_SR.dat — 2026-11-16
 
+**2026-12-01: the generator's one form attaches the HP04 SLy crust below p0 (downward anchoring); see the last
+section.** The sections up to it describe the earlier x < 0 cubic continuation (`legacy` form).
+
 **Below p0 this table is NOT SLy and NOT from the paper.** The paper fits only
 p >= p0 (x = ln(p/p0) >= 0). The rows with x < 0 (e/c^2 = 7.85e13 .. 2.05e14,
 1334 of 5931 rows) are the same Table I cubic evaluated at x < 0, a modelling
@@ -182,3 +185,107 @@ secant dp/de change.
 - 34 scratch tables were generated outside eos/ and deleted; eos/ holds only SLy_SR.dat from this lane.
 
 The opt-in quadratic Γ surface and its radial F measurements are recorded in [sr_quadratic_gamma.md](sr_quadratic_gamma.md).
+
+## HP04 SLy crust below p0, downward anchoring (2026-12-01, worktree sr_hp from dev 1bb033c)
+Owner request: attach the analytic HP04 SLy crust to the SR core smoothly and regenerate MPA1_SR.dat.
+Commits: c98b0f3 moves the HP04 fit and its row builder to `eos/Potekhin/potekhin_fit.F90` (`fit_rows`;
+eos/SLy_HP.dat rebuilt byte-identical, md5 579eaef5cccd8a128f9c55a43d577f21, again after 4b7e6ac);
+d3db634 adds the crust form (`attach_crust`, `crust_window_weight`, `fit_density`, check_table branch);
+3fcd0c8 retires the other forms; 0296180 grades the core grid at the junction; 4b7e6ac makes the downward
+anchoring the one form (owner ruling 2026-12-01, "downward SR anchoring"; `carry_crust_down` added).
+- Gamma: x = ln(p/p0) >= 0 is the Table I cubic, unchanged. For x < 0,
+  ln Gamma = ln Gamma_HP + (1 - w(-x/delta)) (ln Gamma_SR - ln Gamma_HP), delta = 0.5,
+  w(t) = (1 - tanh((1/t - 1/(1-t))/2))/2 on 0 < t < 1, 1 above (C-infinity), so p < p0 e^-0.5 is pure crust
+  (the cubic is not evaluated there: at x ~ -30 it overflows for PS, GS1, H2, H5, ALF1, ALF2).
+  Gamma_HP = (1 + p/(rho c^2)) d zeta/d xi from HP04 Eq. 14 (xi = log10 rho by Brent inversion).
+- Rows: the core is `build_table` from the published (p0, e0), exactly the Table I fit, on a grid in x that
+  starts at the HP04 row just below the window with the crust's step (1.235e-2 for MPA1) and shrinks by
+  1/0.8 per row to the uniform 1.325e-3 (5931 rows to x = 7.4). Below it the first law is carried down from
+  the core's first row (`advance_span` with reversed limits) at the HP04 pressures (433 rows per decade in
+  log10 rho from 1e5 g/cm^3). n is then rescaled so the Gamma_s = 1.58425 surface polytrope ends at h_s = 1.
+  The crust rows therefore are SLy_HP's p, n (up to that constant) and Gamma, with e and c_s^2 offset.
+- delta = 0.5 (Step 0, MPA1, p0 1.51e33, e0 2.04e14): window bottom p0 e^-0.5 = 9.16e32 dyn/cm^2 at
+  rho_HP 1.63e14 > SLy crust-core edge 1.285e14 (x_cc = -1.015); largest row-to-row change of
+  d ln c_s^2/d ln p in the blend 3.5e-3 (delta 0.25: 1.2e-2; 0.75-1.0: 2.9-4.8e-3; kink floor 2e-2).
+  Gamma(p0): HP 2.6196, Table I 2.7774.
+- Grid: with a uniform core grid the 9.26x spacing jump at the junction made the loader's PCHIP node slope
+  (eos_mod.f90:307) kink: `eos_kink_enthalpies` (perturbation_grid_mod.f90:420-449) flagged the junction row
+  (change 0.401, floor 2e-2), while the exact column-5 d ln c_s^2/d ln p changed by at most 1.07e-3 there.
+  The change scales as ~0.048 (spacing ratio - 1); the 0.8 grading brings it to 8.7e-3.
+
+Choice of anchoring (owner ruling 2026-12-01): the upward form (crust state carried up to p0, replacing e0
+and h0) moved the core off the published fit and pushed c_s^2 above 1; the downward form keeps the fit.
+Both measured once, MPA1, same Gamma, window and graded grid (spheres: GRASS 801x41 cold GR, one thread):
+| | upward (crust exact) | downward (production) |
+|---|---|---|
+| crust e vs SLy_HP at p = 1e30, 1e28, 1e25 | 0, 0, 0 | +2.81, +2.83, +2.83 % |
+| crust n vs SLy_HP after the n constant | 0 (constant 1) | <= 8e-14 (constant 1.02834) |
+| e(p0) / published e0 - 1 | -2.70 % | 0 |
+| p(e) at 5e14, 1e15, 2e15 vs the previous MPA1_SR | +9.62, +6.64, +3.43 % | <= 1e-11 |
+| max c_s^2; e range with c_s^2 >= 1 | 1.00098; 2.211e15 .. 2.491e15 | 0.98971; none |
+| R_circ at M = 1.7630557 (previous MPA1_SR: 12.0177 km) | 12.7295 km | 12.4698 km |
+| M_max (e_c scan 1.8 .. 2.8e15, parabola) | 2.5008-2.5011 at e_c 2.03-2.06e15 | 2.4498-2.4504 at e_c 2.12-2.13e15 |
+MPA1_qtail has R_circ 12.4937 km at Mb = 2. The upward table's Mb = 2 sphere: M 1.767760, R_circ 12.7293 km.
+
+Table eos/MPA1_SR.dat (untracked): 9919 rows, header `9919 1.58425 0`, md5 7d288c3e5885a7d00164a5f1c75bcd46.
+
+Checks (each once; `./check_table ../MPA1_SR.dat ../SLy_HP.dat name=MPA1`, exit 0):
+1. First law, 5-point Lagrange derivatives in ln p, stencils across the junction: n form 2.08e-11 crust,
+   7.99e-11 core; h form core 1.40e-10 (bar 1e-9 on these). The crust h form gives 4.30e-9 at row 83
+   (e 1.6e5 g/cm^3, ln h 1.9e-5), unbarred: rounding of h near 1. Step halving (core): ln e, ln n 1.2e-14.
+   Gamma from the rows vs column 5: 3.7e-8 crust, 2.1e-8 core (unbarred).
+2. Crust rows vs SLy_HP.dat at equal p: p 0, n after the row-1 constant (1.0283369) 1.2e-13, Gamma 5.5e-14
+   (bar 1e-12). e +2.777 .. +2.834 %, c_s^2 -2.756 .. -2.686 %: c_s^2 = Gamma p/(e + p) carries the e offset.
+3. Core Gamma vs Table I (p >= p0): column 5 6.7e-16, from the rows 9.0e-11 (bar 1e-6).
+4. Kink rule (scratch copy of `eos_kink_enthalpies`): junction change 8.7e-3, not flagged; only row 1 is
+   flagged, as in SLy_HP (the table is byte-identical to the one scanned).
+
+All 34 names, once each into scratch (exit 0 for all; `write_eos_table` largest ln(dp/de) change 1.3494e-2,
+in the crust at neutron drip). e(p0) is the published e0 for every name; the crust carries the rescale:
+| EOS | crust e vs SLy_HP at the junction | crust n rescale - 1 | warning |
+|---|---|---|---|
+| PAL6 | -22.38 % | -22.89 % | c_s^2 not monotone in window |
+| SLy | -0.35 % | -0.36 % |  |
+| AP1 | +4.52 % | +4.61 % | c_s^2 not monotone in window |
+| AP2 | +3.10 % | +3.16 % | c_s^2 not monotone in window |
+| AP3 | +0.71 % | +0.72 % |  |
+| AP4 | +0.47 % | +0.48 % |  |
+| FPS | +15.19 % | +15.50 % |  |
+| WFF1 | +11.16 % | +11.39 % | c_s^2 not monotone in window |
+| WFF2 | +6.07 % | +6.20 % |  |
+| WFF3 | +39.48 % | +40.23 % | window bottom below 1.285e14 |
+| BBB2 | +3.77 % | +3.85 % | c_s^2 not monotone in window |
+| BPAL12 | -13.99 % | -14.30 % |  |
+| ENG | +7.69 % | +7.85 % |  |
+| MPA1 | +2.78 % | +2.83 % |  |
+| MS1 | -32.45 % | -33.24 % | c_s^2 not monotone in window |
+| MS2 | -29.52 % | -30.22 % |  |
+| MS1b | -21.47 % | -21.96 % |  |
+| PS | -33.27 % | -34.10 % | c_s^2 not monotone in window |
+| GS1 | -17.44 % | -17.84 % | c_s^2 not monotone in window |
+| GS2 | -25.97 % | -26.58 % |  |
+| BGN1H1 | -9.75 % | -9.96 % |  |
+| GNH3 | -26.20 % | -26.81 % |  |
+| H1 | -22.08 % | -22.58 % |  |
+| H2 | -20.26 % | -20.71 % |  |
+| H3 | -21.22 % | -21.70 % |  |
+| H4 | -22.21 % | -22.72 % |  |
+| H5 | -20.88 % | -21.35 % |  |
+| H6 | -23.55 % | -24.10 % |  |
+| H7 | -23.16 % | -23.69 % |  |
+| PCL2 | -19.67 % | -20.11 % |  |
+| ALF1 | +4.19 % | +4.28 % |  |
+| ALF2 | -6.08 % | -6.21 % | c_s^2 not monotone in window |
+| ALF3 | +1.69 % | +1.73 % |  |
+| ALF4 | +2.29 % | +2.34 % |  |
+The kink rule and stars were run for MPA1 only.
+
+Regenerate: `cd eos/Potekhin && make && ./a.out name=SLy` (SLy_HP.dat), then
+`cd eos/SR_Lindblom && make && ./spectral_eos name=MPA1 && ./check_table ../MPA1_SR.dat ../SLy_HP.dat name=MPA1`.
+Both makefiles needed `lapack_interfaces_mod` before `spectral_hub_mod` (broken since 96c24be; fixed in c98b0f3, d3db634).
+
+Retired in 3fcd0c8 (owner ruling 2026-12-01): the `legacy`, `quadratic_gamma_v1` and `sly_causal` forms and
+their arguments. Tables only they build stay untouched: SLy_SR, SLy_SRq, MPA1_SRq, MPA1_SR22, the previous
+MPA1_SR and MPA1_qtail (built from its rows). Tracked users: tests/qnm/potential_qnm_mpa1.nml (MPA1_SR) and
+tests/qnm/dirac_qnm_sly.nml (SLy_SRq), neither registered in tests/CMakeLists.txt; comments at
+perturbation_grid_mod.f90:24,26,30 cite measurements on SLy_SRq and MPA1_SR (history).
