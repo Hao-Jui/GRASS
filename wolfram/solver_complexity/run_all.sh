@@ -1,12 +1,31 @@
 #!/bin/bash
 # Dispatch serially. The watchdog monitors only descendants of this invocation.
 set -euo pipefail
+scope=solver_complexity
 checks=(rounding_cell angular_minor support_chains endpoint_hat_jets material_channels trial_response weak_action kinetic_gram guard_count)
-if (( $# )); then checks=("$@"); fi
+if [[ "${1:-}" == --survey-design ]]; then
+  scope=survey_complexity
+  checks=(arc_factor_remainder pivot_phase_lift capped_delay_gauge delay_cycle_minimax trial_block_hankel model_guard_sector hermite_disk_bound jensen_gram)
+  shift
+fi
+if (( $# )); then
+  for name in "$@"; do
+    registered=false
+    for check in "${checks[@]}"; do
+      if [[ "$name" == "$check" ]]; then registered=true; break; fi
+    done
+    if [[ "$registered" != true ]]; then
+      printf 'Unknown identity %s for %s\n' "$name" "$scope" >&2
+      exit 2
+    fi
+  done
+  checks=("$@")
+fi
 wall_for() {
   case "$1" in
     material_channels|trial_response|weak_action|kinetic_gram) echo 45 ;;
     rounding_cell|angular_minor|support_chains|endpoint_hat_jets|guard_count) echo 30 ;;
+    arc_factor_remainder|pivot_phase_lift|capped_delay_gauge|delay_cycle_minimax|trial_block_hankel|model_guard_sector|hermite_disk_bound|jensen_gram) echo 30 ;;
     *) printf 'Unknown identity %s\n' "$1" >&2; return 2 ;;
   esac
 }
@@ -21,25 +40,27 @@ watchdog="$HOME/ptmp/Formosa/developer/wolfram_run.sh"
 timeout_cmd=$(command -v gtimeout || command -v timeout)
 test -x "$watchdog"
 test -x /Applications/Wolfram.app/Contents/MacOS/wolframscript
-mkdir -p "$repo/build/solver_complexity_wolfram"
-logs=$(mktemp -d "$repo/build/solver_complexity_wolfram/run.XXXXXX")
+mkdir -p "$repo/build/${scope}_wolfram"
+logs=$(mktemp -d "$repo/build/${scope}_wolfram/run.XXXXXX")
 printf 'Logs %s\n' "$logs"
-lock=/tmp/GRASS-suite.lock.d
-while ! mkdir "$lock" 2>/dev/null; do
-  if (( SECONDS >= 21600 - reserved )); then
-    printf 'Suite lock still held at the dispatch deadline: %s\n' "$lock" >&2
-    exit 124
-  fi
-  sleep 2
-done
-release() {
-  if [[ "$(cat "$lock/pid" 2>/dev/null)" == "$$" ]]; then
-    rm -f "$lock/pid"
-    rmdir "$lock"
-  fi
-}
-printf '%s\n' "$$" > "$lock/pid"
-trap release EXIT
+if [[ "$scope" == solver_complexity ]]; then
+  lock=/tmp/GRASS-suite.lock.d
+  while ! mkdir "$lock" 2>/dev/null; do
+    if (( SECONDS >= 21600 - reserved )); then
+      printf 'Suite lock still held at the dispatch deadline: %s\n' "$lock" >&2
+      exit 124
+    fi
+    sleep 2
+  done
+  release() {
+    if [[ "$(cat "$lock/pid" 2>/dev/null)" == "$$" ]]; then
+      rm -f "$lock/pid"
+      rmdir "$lock"
+    fi
+  }
+  printf '%s\n' "$$" > "$lock/pid"
+  trap release EXIT
+fi
 trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
@@ -60,7 +81,7 @@ for check in "${checks[@]}"; do
   fi
   log="$logs/$check.log"
   rc=0
-  /usr/bin/time -l "$timeout_cmd" -k 4s "$((wall-4))s" "$watchdog" -m 2 "$here/$check.wls" > "$log" 2>&1 || rc=$?
+  /usr/bin/time -l "$timeout_cmd" -k 4s "$((wall-4))s" "$watchdog" -m 2 "$repo/wolfram/$scope/$check.wls" > "$log" 2>&1 || rc=$?
   host_state > "$logs/host.after"
   if grep -Eiq 'LICENSE-BLOCKED|no valid license|license could not be found|activation key|could not be activated' "$log"; then
     printf 'LICENSE-BLOCKED %s %s\n' "$check" "$log" >&2
