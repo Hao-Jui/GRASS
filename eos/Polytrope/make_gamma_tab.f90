@@ -86,6 +86,7 @@ program gamma_tab
   ! Write the table through the GRASS table constructor, with the analytic surface Gamma
   call write_eos_table(rows, "../"//trim(adjustl(output_file)), status, Gamma)
   if (status /= 0) error stop 'gamma_tab: table refused by write_eos_table'
+  deallocate(rows)
 
   ! Print completion message
   call print_footer()

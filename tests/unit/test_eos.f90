@@ -210,7 +210,9 @@ contains
     eos_file = table
     call loadEos
     e1 = exp(log_e(1)); p1 = exp(log_p(1)); h1 = exp(log_h(1))
-    call assert_true('first row defines the EOS cutoffs', eos_pressure_surface == p1 .and. enthalpy_min == h1)
+    ! The cutoffs and p1, h1 come from separate exp calls: equal to rounding, not bitwise on every libm.
+    call assert_true('first row defines the EOS cutoffs', abs(eos_pressure_surface-p1) <= 4._wp*spacing(p1) .and. &
+      abs(enthalpy_min-h1) <= 4._wp*spacing(h1))
 
     energy = [e1,nearest(e1,-1._wp),0._wp,-e1]
     pressure = [p1,nearest(p1,-1._wp),0._wp,-p1]
@@ -240,7 +242,7 @@ contains
     call pe_at_h(nearest(h1,1._wp),p,e,density_response=response,number_response=number_response)
     call assert_true('first wet enthalpy has finite positive fields and responses', &
       all(ieee_is_finite([p,e,response,number_response])) .and. min(p,e,response,number_response) > 0._wp)
-    e = e_at_p(nearest(p1,1._wp),response)
+    e = e_at_p(nearest(eos_pressure_surface,1._wp),response)
     call assert_true('first wet pressure has finite positive energy and response', &
       all(ieee_is_finite([e,response])) .and. min(e,response) > 0._wp)
 
@@ -274,9 +276,11 @@ contains
     call loadEos
     added = num_tab-size(rows,1)
     call assert_true('constructor header read back', added >= 6 .and. n_PT == 0 .and. tail_gamma == 2._wp)
-    call assert_true('constructor preserves builder rows bit for bit', &
-      all(log_e(added+1:) == log(rows(:,1)*C*C*KSCALE)) .and. all(log_p(added+1:) == log(rows(:,2)*KSCALE)) .and. &
-      all(log_h(added+1:) == log(log(rows(:,3)))) .and. all(log_n0(added+1:) == log(rows(:,4))))
+    call assert_true('constructor preserves builder rows to rounding', &
+      all(abs(log_e(added+1:)-log(rows(:,1)*C*C*KSCALE)) <= 4._wp*spacing(log_e(added+1:))) .and. &
+      all(abs(log_p(added+1:)-log(rows(:,2)*KSCALE)) <= 4._wp*spacing(log_p(added+1:))) .and. &
+      all(abs(log_h(added+1:)-log(log(rows(:,3)))) <= 4._wp*spacing(log_h(added+1:))) .and. &
+      all(abs(log_n0(added+1:)-log(rows(:,4))) <= 4._wp*spacing(log_n0(added+1:))))
     if (added >= 6) then
       ! Sample interior intervals, away from the rounded cutoff and the coarse join to the builder rows.
       h = exp(0.5_wp*(log_h(added-4:added-2)+log_h(added-3:added-1)))
