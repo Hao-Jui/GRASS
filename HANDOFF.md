@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Astra design round dispatched: intrinsic complexity and redesign of the production survey
+
+- Owner request (per-spawn permission, fast tier): complete freedom to replace formulation, workflow, matrix
+  representation, root extraction and linear algebra; keep full mode coverage, complex pole accuracy, whole fluid.
+  Design only; all numerics and implementation to sol.
+- Same Astra session (01a234de…), worktree `GRASS.wt/survey_design` on def2d49's parent tree, launcher
+  `~/.celephais/lanes/surveydesign_fast_launch.sh`, xhigh, wall 6 h, brief
+  `~/.celephais/briefs/brief_surveydesign_astra_20261202.md`. Deliverable `records/qnm/survey_complexity_design.md`:
+  lower bound + gap term by term, candidate architectures, one recommendation with predicted seconds at 401x16 and
+  801x16, sol handoff starting with the smallest decisive experiment, list of standing verdicts crossed.
+- Standing verdicts were handed over as weighable, not binding (owner's wording permits redesign): a design that
+  crosses one (e.g. the direct linearised eigen-solve, closed preconditioner routes) is flagged for owner ruling.
+- Also running: sol lane seededpole (rows 2, 5; row 1 scratch-only, confirmed from code at acceptance).
+
 ## 2026-12-02 — Owner rulings: endpoint pooling (row 8) NOT landed; three bitwise seeded-pole rows funded
 
 - Row 8 closed: not landed (owner). Reopen only with all six callers of `surface_moment_rows` on one body and Im
