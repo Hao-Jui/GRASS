@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Pure-receiver loader lane launched (owner "go")
+
+- Codex sol high, worktree `GRASS.wt/pure_receiver` reset to dev c7ec305, brief `brief_purereceiver_sol_20261201.md`
+  with a dated amendment: base updated, both prerequisite lanes landed, MPA1_SR pole bar void (no pole on the
+  crusted table) and replaced by SLy_HP pole within 1 % of TT (now 0.078 %) plus MPA1_SR sphere M, R, Hamiltonian
+  norm and survey F/H1 Re within 1e-8 of the analytic-tail loader on the same build.
+- Contract unchanged: `loadEos` = header + rows + PCHIP + finiteness; surface rows appended by `write_eos_table`;
+  Gamma_s in the header; depth by sphere measurement (ln h 1e-8, 1e-10, 1e-12).
+- Open risk: tail-as-rows gave 2.94 % against 0.98 % on the old MPA1 table before whole-fluid rows; not retested.
+
 ## 2026-12-02 — LANDED (cherry-picks of 1677370, 07a65a0): classifier on contracted jets; terminal Muller value certified once
 
 - Lane seededpole (Codex sol high, base efa6631), rows 2 and 5 of `records/qnm/solver_complexity.md`; 5 files,
