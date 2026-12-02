@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — LANDED 5373e30: m = 0 mode labels by dominant l, inertial-band count
+
+- Lane mode_labels 39fa523 (a8a47cc rebased onto fcd027a; one conflict in `src/core/miscellaneous_mod.f90`, owner's
+  ES15.6 kept beside the label line) cherry-picked onto dev, 8 files. Names approved by the owner today:
+  `trial_family_norms`, `displacement_qnm_setup%inverse`, optional `mode_shares`, `quasiradial_mode_shares`.
+- Suite on 39fa523: 74/74, 472 s, heaviest process 1.47 GiB, no pin moved. Rotating CI table
+  (`test_quasiradial_block_rotating`, trials (12,2)): 9 inertial-band roots counted (400.5-675.2 Hz); unmarked
+  F, 2f, 2p1, H1, 2p2, H2, 2p3, H3; nine `?` rows.
+- Worktree `GRASS.wt/mode_labels` is clean and landed: prunable.
+- Lane spin_mpa1sr (sol) began its builds and runs in its first turn, without ending on BRIEF ACCEPTED; checked
+  after the fact: worktree clean at fcd027a, panel unchanged, table md5 be6d9bb4…, recipe scripts reproduce the 36
+  qtail rows byte for byte, sphere M 1.767763 / R 12.72935 km as measured before. Left running. Its qtail chi .30
+  replay could not run (restart gone) and was skipped as the brief allows.
+
 ## 2026-12-01 — Astra research landed (65c7ecd): whole-fluid setup cost is repeated radial Green evaluations
 
 - `records/qnm/moment_setup_complexity.md` + `wolfram/moment_setup/` (3 identities, all PASS, run by the dispatcher
