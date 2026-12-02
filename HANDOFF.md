@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Fitted-model eigen-solve comparison dispatched (owner: sol, fast tier for this lane)
+
+- Codex sol xhigh, fast tier by owner order (launcher `~/.celephais/lanes/fitspectra_launch.sh`), worktree
+  `GRASS.wt/fit_spectra` on 3342b46, brief `~/.celephais/briefs/brief_fitspectra_sol_20261202.md`, scratch only,
+  4 h box. One survey run captures every spectrum call (inputs, all dense eigenvalues, every admit/reject
+  decision, seconds); the structured route (support-chain shifted solves first, regional enumeration with a
+  completeness check second) is compared offline on that data.
+- Decision: identical candidates and decisions with >= 3 s saved per survey -> implementation lane; any differing
+  candidate or saving < 3 s -> item closes. Ceiling 16 s (four dense solves), Astra forecast ~8 s.
+
 ## 2026-12-02 — CLOSED: deferring TT and trimming condition estimates in the survey (both zero); factor inventory
 
 - Lane surveycounts (Codex sol high, measure only; evidence `records/qnm/survey_counts_evidence/evidence.md`,
