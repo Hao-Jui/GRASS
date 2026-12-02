@@ -109,7 +109,8 @@ eos/SLy_analytic_4000.dat: p = 1.6487e33 at e = 2.065e14).
 spelling: Table I gamma_0..3, p0, eps0/c^2 and Table II h0, emitted by awk from the parsed rows
 (no hand typing). The SLy case is unchanged: eos/SLy_SR.dat md5 still b410e54ed448987d4e0eb38f06e2e024
 (regenerated after the change). Extra tools, labelled disposable: disposable_parse_tables.awk (T1),
-disposable_check_enthalpy_form.F90 (T3, 93 lines).
+disposable_check_enthalpy_form.F90 (T3, 93 lines); both deleted from the tree 2026-12-02 (owner), last present at
+commit 43be2f2 under `eos/SR_Lindblom/`.
 - T1: Tables extracted twice (`pdftotext -layout`, raw), parsed as a token stream (14 numeric
   tokens per Table I row, 10 per Table II row, no token dropped, no U+2212 in the tables). 34 rows
   in each table and mode; the layout and raw parses are identical (empty diff) and the EOS names and
