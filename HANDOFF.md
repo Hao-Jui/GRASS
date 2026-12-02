@@ -6,6 +6,16 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Notes printed below the converged block (56522e3); dev pushed to origin (84e0c69..56522e3)
+
+- `miscellaneous_mod.f90`: the three axisymmetric-mode notes now print after the closing rule, beside the GH spread
+  note (stdout and `Cont/properties.dat`), no leading blank. `tests/qnm/check_nonradial_block.sh:37` ends the
+  non-radial block at any `[Note:` line. Same commit carries the owner's `shoot_mod.f90` edit (converged rho0, ee
+  printed before the properties block). Checked: 13 rows (nonradial block, m0 rotating, gr_uniform, eos) pass.
+  Full suite not rerun.
+- Push by owner order: 1,268 commits, 2,046 files; no blob over 1 MB in the span; origin/dev had nothing new.
+  Untracked `eos/SR_Lindblom/{check_table,spectral_eos}` (old binaries) not committed.
+
 ## 2026-12-02 — CLOSED: structured/regional replacement of the fitted-model eigen-solves (dense is faster)
 
 - Lane fitspectra (Codex sol xhigh, fast tier, scratch only; evidence `records/qnm/fit_spectra_evidence/
