@@ -37,11 +37,26 @@ module green_evaluation_mod
   real(wp), allocatable, save :: state_weight(:,:,:)
   integer, allocatable, save :: state_last(:)
   type(ray_roots), allocatable, save :: state_roots(:)
-  ! The radial modes, slopes and curvatures (curved) of the kept state by exact s, direct-mapped: a slot returns its
-  ! values only for the same s, so it never changes a result. Cleared with every new state.
+  ! Keep the direct slots for point queries. The product constructor retains every exact radius in a separate
+  ! store until the constructor returns. Both stores are invalidated with the saved Green state.
   integer, parameter :: MODE_SLOTS = 8192
-  real(wp), allocatable, save :: slot_s(:), slot_modes(:,:,:,:)
-  logical, allocatable, save :: slot_curved(:)
+  real(wp), allocatable, target, save :: slot_s(:), slot_modes(:,:,:,:)
+  logical, allocatable, target, save :: slot_curved(:)
+  type radial_mode_entry
+    real(wp) :: s = -1._wp
+    logical :: curved = .false.
+    real(wp) :: modes(0:LMAX,ROUTES,3) = 0._wp
+  end type radial_mode_entry
+  type product_mode_store
+    type(radial_mode_entry), allocatable :: entries(:)
+    integer, allocatable :: index(:)
+    integer :: used = 0
+  end type product_mode_store
+  type(product_mode_store), allocatable, target, save :: product_modes
+
+  interface green_evaluate
+    module procedure evaluate_points, evaluate_product_rays
+  end interface green_evaluate
 
 contains
 
@@ -55,6 +70,7 @@ contains
     real(wp), allocatable, intent(inout) :: prefix(:,:,:), suffix(:,:,:), weight(:,:,:)
     type(ray_roots), allocatable, intent(inout) :: roots(:)
 
+    call green_state_reset()
     state_r_e = r_e_value
     state_lambda = scalar_mass
     state_spherical = spherical
@@ -70,12 +86,15 @@ contains
     call move_alloc(weight, state_weight)
     call move_alloc(roots, state_roots)
     ready = .true.
-    if (allocated(slot_s)) slot_s = -1._wp
   end subroutine green_state_save
 
   subroutine green_state_reset()
     ready = .false.
     if (allocated(slot_s)) slot_s = -1._wp
+    if (allocated(product_modes)) then
+      if (allocated(product_modes%entries)) deallocate(product_modes%entries, product_modes%index)
+      product_modes%used = 0
+    end if
   end subroutine green_state_reset
 
   ! A representation of the current grid, with the cell tables it was made on and its optional first roots.
@@ -332,6 +351,55 @@ contains
     end subroutine radial_curvatures
   end subroutine green_radial_modes
 
+  subroutine evaluate_product_rays(construct_rays)
+    interface
+      subroutine construct_rays()
+      end subroutine construct_rays
+    end interface
+
+    allocate(product_modes)
+    call construct_rays()
+    deallocate(product_modes)
+  end subroutine evaluate_product_rays
+
+  integer function product_bucket(s, entries, index) result(bucket)
+    real(wp), intent(in) :: s
+    type(radial_mode_entry), intent(in) :: entries(:)
+    integer, intent(in) :: index(:)
+    integer(int64) :: key, hash
+    integer :: slot
+
+    key = transfer(s, 0_int64)
+    hash = ieor(key, ishft(key, -32))
+    hash = ieor(hash, ishft(hash, -16))
+    bucket = 1+int(modulo(hash, int(size(index), int64)))
+    do
+      slot = index(bucket)
+      if (slot == 0) return
+      if (transfer(entries(slot)%s, 0_int64) == key) return
+      bucket = 1+modulo(bucket, size(index))
+    end do
+  end function product_bucket
+
+  subroutine grow_product_modes()
+    type(radial_mode_entry), allocatable :: entries(:)
+    integer :: capacity, slot, bucket
+
+    capacity = MODE_SLOTS
+    if (allocated(product_modes%entries)) then
+      capacity = 2*size(product_modes%entries)
+      deallocate(product_modes%index)
+    end if
+    allocate(entries(capacity), product_modes%index(2*capacity))
+    product_modes%index = 0
+    do slot = 1, product_modes%used
+      entries(slot) = product_modes%entries(slot)
+      bucket = product_bucket(entries(slot)%s, entries, product_modes%index)
+      product_modes%index(bucket) = slot
+    end do
+    call move_alloc(entries, product_modes%entries)
+  end subroutine grow_product_modes
+
   ! The fields rho, gama, alpha, omega (columns 1..4, as rotation_solver returns them: omega over r_e) of the kept
   ! representation at (s(k), mu(k)), 0 <= s <= s_gp(SDIV), |mu| <= 1, and optionally their s-derivatives.
   ! Points of equal s share the radial modes, also across calls on one state. status: 0; 1 without a representation
@@ -340,7 +408,7 @@ contains
   ! jets(k,field,1:6): value, d/ds, d/dtheta, d2/ds2, d2/ds dtheta, d2/dtheta2 of the same functions (theta = acos mu;
   ! wolfram/green_jets/field_map_jets.wls, angular_basis_jets.wls); the s-derivatives are NaN at s = 0.
   ! scalar(k,1:2): sphi = -e**(-gama/2) sum_n (4n+1) D(n,5) P_2n(mu) and its s-derivative (0 without a scalar route).
-  subroutine green_evaluate(s, mu, fields, status, d_ds, jets, scalar)
+  subroutine evaluate_points(s, mu, fields, status, d_ds, jets, scalar)
     use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
     real(wp), intent(in) :: s(:), mu(:)
     real(wp), intent(out) :: fields(:,:)
@@ -349,8 +417,10 @@ contains
     real(wp) :: modes(0:LMAX,ROUTES), slopes(0:LMAX,ROUTES), axis(2), point(4), point_ds(4), s_last
     real(wp) :: bases(0:LMAX,4,2), basis_mu, curvatures(0:LMAX,ROUTES), bases_d(0:LMAX,4,2)
     real(wp) :: g_scalar, dg_scalar, half_exp
-    integer :: k, n, slot
-    logical :: solved
+    real(wp), pointer :: cached_s, cached_modes(:,:,:)
+    logical, pointer :: cached_curved
+    integer :: k, n, slot, bucket, direct_slot
+    logical :: solved, product_scope
 
     status = 1
     if (.not. green_state_ready()) return
@@ -373,26 +443,59 @@ contains
     call reconstruction_basis_at(1._wp, bases(:,1,2), bases(1:,2,2), bases(1:,3,2), bases(1:,4,2))
     basis_mu = 2._wp
     s_last = -1._wp
-    if (.not. allocated(slot_s)) then
+    product_scope = allocated(product_modes)
+    if (.not. product_scope .and. .not. allocated(slot_s)) then
       allocate(slot_s(MODE_SLOTS), slot_curved(MODE_SLOTS), slot_modes(0:LMAX,ROUTES,3,MODE_SLOTS))
       slot_s = -1._wp
       slot_curved = .false.
     end if
     do k = 1, size(s)
-      if (s(k) /= s_last) then
-        slot = 1+int(modulo(transfer(s(k), 0_int64), int(MODE_SLOTS, int64)))
-        if (slot_s(slot) /= s(k) .or. (present(jets) .and. .not. slot_curved(slot))) then
-          if (present(jets)) then
-            call green_radial_modes(s(k), slot_modes(:,:,1,slot), slot_modes(:,:,2,slot), slot_modes(:,:,3,slot))
-          else
-            call green_radial_modes(s(k), slot_modes(:,:,1,slot), slot_modes(:,:,2,slot))
+      if (s(k) /= s_last .or. (product_scope .and. transfer(s(k), 0_int64) /= transfer(s_last, 0_int64))) then
+        direct_slot = 1+int(modulo(transfer(s(k), 0_int64), int(MODE_SLOTS, int64)))
+        if (product_scope) then
+          if (.not. allocated(product_modes%entries)) call grow_product_modes()
+          bucket = product_bucket(s(k), product_modes%entries, product_modes%index)
+          slot = product_modes%index(bucket)
+          if (slot == 0) then
+            if (product_modes%used == size(product_modes%entries)) then
+              call grow_product_modes()
+              bucket = product_bucket(s(k), product_modes%entries, product_modes%index)
+            end if
+            slot = product_modes%used+1
+            product_modes%used = slot
+            product_modes%index(bucket) = slot
+            ! Keep an exact warm entry from the same saved state, including a fitted surface jet if present.
+            if (allocated(slot_s)) then
+              if (transfer(slot_s(direct_slot), 0_int64) == transfer(s(k), 0_int64)) then
+                associate(entry => product_modes%entries(slot))
+                  entry%s = s(k)
+                  entry%curved = slot_curved(direct_slot)
+                  entry%modes(:,:,1:2) = slot_modes(:,:,1:2,direct_slot)
+                  if (entry%curved) entry%modes(:,:,3) = slot_modes(:,:,3,direct_slot)
+                end associate
+              end if
+            end if
           end if
-          slot_s(slot) = s(k)
-          slot_curved(slot) = present(jets)
+          cached_s => product_modes%entries(slot)%s
+          cached_curved => product_modes%entries(slot)%curved
+          cached_modes => product_modes%entries(slot)%modes
+        else
+          cached_s => slot_s(direct_slot)
+          cached_curved => slot_curved(direct_slot)
+          cached_modes => slot_modes(:,:,:,direct_slot)
         end if
-        modes = slot_modes(:,:,1,slot)
-        slopes = slot_modes(:,:,2,slot)
-        if (present(jets)) curvatures = slot_modes(:,:,3,slot)
+        if (cached_s /= s(k) .or. (present(jets) .and. .not. cached_curved)) then
+          if (present(jets)) then
+            call green_radial_modes(s(k), cached_modes(:,:,1), cached_modes(:,:,2), cached_modes(:,:,3))
+          else
+            call green_radial_modes(s(k), cached_modes(:,:,1), cached_modes(:,:,2))
+          end if
+          cached_s = s(k)
+          cached_curved = present(jets)
+        end if
+        modes = cached_modes(:,:,1)
+        slopes = cached_modes(:,:,2)
+        if (present(jets)) curvatures = cached_modes(:,:,3)
         s_last = s(k)
         ! gama on the axis at this s, for alpha.
         call point_fields(2, [0._wp, 0._wp], point, point_ds, solved)
@@ -582,5 +685,5 @@ contains
       w(5) = w(1)*(u(2)*u(3)+u(5))
       w(6) = w(1)*(u(3)*u(3)+u(6))
     end function jet_exp
-  end subroutine green_evaluate
+  end subroutine evaluate_points
 end module green_evaluation_mod

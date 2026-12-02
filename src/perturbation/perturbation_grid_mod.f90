@@ -470,6 +470,7 @@ contains
   subroutine surface_product_quadrature(s, mu, potentials, cutoff, status, products, number_form)
     use para_mod, only: r_e, log_h, Omega_e
     use eos_mod, only: find_cell
+    use green_evaluation_mod, only: green_evaluate
     use eos_product_quadrature_mod, only: eos_product_rule, prepare_eos_product_rule, eos_cell_products, &
       EOS_PRODUCT_RESPONSE, EOS_PRODUCT_NUMBER
     use stationary_metric_mod, only: stationary_point, prepare_point_geometry, circular_velocity
@@ -479,11 +480,8 @@ contains
     logical, intent(in), optional :: number_form
     integer, parameter :: np = SURFACE_PRODUCT_NODES
     type(eos_product_rule) :: rule
-    real(wp) :: spacing_s, surface, h(size(s)), fit_floor, slope_at_surface
-    real(wp) :: left, right, left_h, right_h, width, x, velocity_squared
-    real(wp) :: surface_q(4,6,1), norm_u, u(4), uc(4), grad_log_ut(4)
-    type(stationary_point) :: at
-    integer :: ns, nm, ray, i, last, guard, first_cell, kinds, rule_status
+    real(wp) :: spacing_s, fit_floor, width
+    integer :: ns, nm, ray, i, kinds, rule_status
 
     status = NEUTRAL_BAD_INPUT
     ns = size(s); nm = size(mu)
@@ -510,49 +508,59 @@ contains
     products%first = 0; products%last = -1
     products%x = 0._wp; products%w = 0._wp; products%log_h = 0._wp
 
-    do ray = 1, nm
-      surface = cutoff(ray)
-      last = find_cell(s, surface)
-      guard = last+2
-      if (s(guard) >= 1._wp) return
-      do i = 1, guard
-        x = r_e*s(i)/(1._wp-s(i))
-        h(i) = uniform_background_enthalpy(x, mu(ray), potentials(:,i,ray), velocity_squared)
-        if (.not. ieee_is_finite(velocity_squared) .or. velocity_squared >= 1._wp) return
-      end do
-      if (.not. all(ieee_is_finite(h(:guard)))) return
-      ! The first integral at fixed Omega_e has dH/dr = d log(u^t)/dr (circular_velocity's gradient).
-      call green_point_potentials([surface], [mu(ray)], surface_q)
-      x = r_e*surface/(1._wp-surface)
-      fit_floor = uniform_background_enthalpy(x, mu(ray), surface_q(:,1,1))
-      call prepare_point_geometry(x, mu(ray), surface_q(:,:,1), at)
-      call circular_velocity(at%g, at%dg, Omega_e, norm_u, u, uc, grad_log_ut)
-      slope_at_surface = -grad_log_ut(2)*r_e/(1._wp-surface)**2
-      if (.not. ieee_is_finite(slope_at_surface) .or. slope_at_surface <= 0._wp) return
-      h(:guard) = h(:guard)-fit_floor
-      ! Rows cover the whole fluid: the first row whose hats stay off the centre (its cells start at cell 1), so no
-      ! seam with nodal rows lies in the envelope. Each end of the hat support extends one cell beyond its outermost
-      ! hat centre.
-      products%first(ray) = SURFACE_KERNEL_HALF_WIDTH+2
-      first_cell = products%first(ray)-SURFACE_KERNEL_HALF_WIDTH-1
-      products%last(ray) = min(ns-1, last+SURFACE_KERNEL_HALF_WIDTH+1)
-      do i = first_cell, last
-        left = s(i)
-        right = min(s(i+1),surface)
-        if (right <= left) exit
-        width = s(i+1)-left
-        left_h = h(i)
-        right_h = 0._wp
-        if (right < surface) right_h = h(i+1)
-        if (right_h < 0._wp .or. left_h <= right_h) return
-        call eos_cell_products(rule, left, s(i+1), right, surface, slope_at_surface, left_h, right_h, &
-          evaluated_enthalpy, cell_enthalpy, products%x(:,:,i,ray), products%w(:,:,:,:,i,ray), products%log_h(:,:,i,ray))
-      end do
-    end do
-    if (.not. all(ieee_is_finite(products%w)) .or. .not. all(ieee_is_finite(products%log_h))) return
-    status = NEUTRAL_OK
+    call green_evaluate(construct_rays)
 
   contains
+
+    subroutine construct_rays()
+      real(wp) :: surface, h(ns), slope_at_surface, left, right, left_h, right_h, x, velocity_squared
+      real(wp) :: surface_q(4,6,1), norm_u, u(4), uc(4), grad_log_ut(4)
+      type(stationary_point) :: at
+      integer :: last, guard, first_cell
+
+      do ray = 1, nm
+        surface = cutoff(ray)
+        last = find_cell(s, surface)
+        guard = last+2
+        if (s(guard) >= 1._wp) return
+        do i = 1, guard
+          x = r_e*s(i)/(1._wp-s(i))
+          h(i) = uniform_background_enthalpy(x, mu(ray), potentials(:,i,ray), velocity_squared)
+          if (.not. ieee_is_finite(velocity_squared) .or. velocity_squared >= 1._wp) return
+        end do
+        if (.not. all(ieee_is_finite(h(:guard)))) return
+        ! The first integral at fixed Omega_e has dH/dr = d log(u^t)/dr (circular_velocity's gradient).
+        call green_point_potentials([surface], [mu(ray)], surface_q)
+        x = r_e*surface/(1._wp-surface)
+        fit_floor = uniform_background_enthalpy(x, mu(ray), surface_q(:,1,1))
+        call prepare_point_geometry(x, mu(ray), surface_q(:,:,1), at)
+        call circular_velocity(at%g, at%dg, Omega_e, norm_u, u, uc, grad_log_ut)
+        slope_at_surface = -grad_log_ut(2)*r_e/(1._wp-surface)**2
+        if (.not. ieee_is_finite(slope_at_surface) .or. slope_at_surface <= 0._wp) return
+        h(:guard) = h(:guard)-fit_floor
+        ! Rows cover the whole fluid: the first row whose hats stay off the centre (its cells start at cell 1), so no
+        ! seam with nodal rows lies in the envelope. Each end of the hat support extends one cell beyond its outermost
+        ! hat centre.
+        products%first(ray) = SURFACE_KERNEL_HALF_WIDTH+2
+        first_cell = products%first(ray)-SURFACE_KERNEL_HALF_WIDTH-1
+        products%last(ray) = min(ns-1, last+SURFACE_KERNEL_HALF_WIDTH+1)
+        do i = first_cell, last
+          left = s(i)
+          right = min(s(i+1),surface)
+          if (right <= left) exit
+          width = s(i+1)-left
+          left_h = h(i)
+          right_h = 0._wp
+          if (right < surface) right_h = h(i+1)
+          if (right_h < 0._wp .or. left_h <= right_h) return
+          call eos_cell_products(rule, left, s(i+1), right, surface, slope_at_surface, left_h, right_h, &
+            evaluated_enthalpy, cell_enthalpy, products%x(:,:,i,ray), products%w(:,:,:,:,i,ray), products%log_h(:,:,i,ray))
+        end do
+      end do
+      if (.not. all(ieee_is_finite(products%w)) .or. .not. all(ieee_is_finite(products%log_h))) return
+      status = NEUTRAL_OK
+
+    end subroutine construct_rays
 
     real(wp) function cell_enthalpy(t)
       real(wp), intent(in) :: t
