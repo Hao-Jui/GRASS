@@ -6,6 +6,18 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Owner rulings: endpoint pooling (row 8) NOT landed; three bitwise seeded-pole rows funded
+
+- Row 8 closed: not landed (owner). Reopen only with all six callers of `surface_moment_rows` on one body and Im
+  shifts <= 1e-6. Worktree `moment_cost` pruned (everything in it was landed: 738318a, a072664).
+- Dispatcher error: with the row 3/4/8 scratch candidates I also deleted their `row*-release` directories, which
+  held the route run logs (survey/sphere `run.log`) behind the walls quoted in the 2026-12-02 rows 4/3/8 entry.
+  Those numbers now rest on the lane's report (`~/.celephais/logs/solverbatch_sol_20261202_turn1.last.md`) only;
+  the `row*-comparison`, `row4-fixed-release`, `row4-trace`, `baseline` and suite logs remain.
+- Rows 1, 2, 5 (seeded pole, bitwise, forecast 4.5 + 2.8-3.4 + 2.0-2.2 s of 41.7 s) dispatched to Codex sol high:
+  worktree `GRASS.wt/seeded_pole` on efa6631, brief `brief_seededpole_sol_20261202.md`. Row 1's saving sits in an
+  untracked scratch driver; committed only if a tracked caller rebuilds a projection it holds.
+
 ## 2026-12-02 — LANDED (cherry-pick of a4ad31d): identical Green donor contractions shared; sphere route 4.05 -> 2.34 s
 
 - Row 4 of `records/qnm/solver_complexity.md`, lane solverbatch turn 2 (Codex sol high): `green_evaluation_mod.f90`
