@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Owner approved the four mode-label names; rebase lane dispatched
+
+- Owner "approve": `trial_family_norms`, `displacement_qnm_setup%inverse`, optional `mode_shares`,
+  `quasiradial_mode_shares` (commit a8a47cc, worktree `GRASS.wt/mode_labels`). Supersedes "await the owner".
+- Sonnet lane, brief `~/.celephais/briefs/brief_modelabels_rebase_sonnet_20261201.md`: rebase onto dev (79 commits,
+  three shared files), suite once, bar = no numeric pin moves. Landing must go around the owner's uncommitted edit
+  of `src/core/miscellaneous_mod.f90`, which the commit also touches.
+
 ## 2026-12-01 — Worktrees sr_hp, eos_rows, kepler_qtail, sr22 pruned (owner); Astra lane resumed
 
 - Before removal: md5 of the seven Kepler/crust/cs2/MR/SLy_HP evidence archives under `records/core/` verified;
