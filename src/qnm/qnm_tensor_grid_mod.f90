@@ -176,8 +176,8 @@ contains
   ! block(k',k,t): helicity row k' of the reduced metric rows (dR-grad_(a C_b), no matter) for the unit
   ! jet t of u_k at a node of the grid; the rows are divided by chi. unit_jets(:,:,k,t) and
   ! unit_gradient(:,:,:,k,t) are the metric jets (jets of C over chi) and grad h of that unit jet.
-  ! skip_rows leaves block undefined and computes the metric gradient only if requested. max_jet limits the unit
-  ! jets to t = 1..max_jet; the entries of the other jets in block, unit_jets and unit_gradient are left undefined.
+  ! skip_rows leaves block undefined, validates each unit jet and computes the gradient only if requested.
+  ! max_jet limits the unit jets to t = 1..max_jet; the other entries in block, unit_jets and unit_gradient are undefined.
   subroutine qnm_node_block(point, s, r_e, mass, lambda, m_mode, block, status, unit_jets, unit_gradient, &
       incoming_phase, skip_rows, max_jet)
     type(stationary_point), intent(in) :: point
@@ -221,9 +221,13 @@ contains
           jets(:,pair) = h(:,PAIR_FIRST(pair),PAIR_SECOND(pair))
         end do
         if (present(unit_jets)) unit_jets(:,:,k,t) = jets
-        if (.not. compute_rows .and. .not. present(unit_gradient)) cycle
-        call evaluate_qnm_metric_rows(point, lambda, m_mode, jets, rows, ricci, lorenz, lorenz_gradient, &
-          metric_gradient, status, gradient_only=.not. compute_rows)
+        if (compute_rows .or. present(unit_gradient)) then
+          call evaluate_qnm_metric_rows(point, lambda, m_mode, jets, rows, ricci, lorenz, lorenz_gradient, &
+            metric_gradient, status, gradient_only=.not. compute_rows)
+        else
+          call evaluate_qnm_metric_rows(point, lambda, m_mode, jets, rows, ricci, lorenz, lorenz_gradient, &
+            status=status, gradient_only=.true.)
+        end if
         if (status /= NEUTRAL_OK) return
         if (present(unit_gradient)) unit_gradient(:,:,:,k,t) = metric_gradient
         if (compute_rows) call helicity_components(r, point%mu, rows, block(:,k,t))
@@ -958,7 +962,7 @@ contains
       do j = 1, grid%n_mu
         call prepare_point_geometry(grid%r(i), grid%mu(j), grid%potentials(:,:,i,j), point)
         call qnm_node_block(point, grid%s(i), grid%r_e, mass, lambda, m_mode, block, status, &
-          unit_jets=unit_jets, incoming_phase=incoming_phase)
+          unit_jets=unit_jets, incoming_phase=incoming_phase, skip_rows=.true.)
         if (status /= NEUTRAL_OK) return
         jets = metric_jets_from_units(unit_jets, u_jets(:,i,j,:))
         call evaluate_qnm_metric_rows(point, lambda, m_mode, jets, rows, ricci, lorenz, lorenz_gradient, &

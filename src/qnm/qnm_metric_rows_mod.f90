@@ -17,13 +17,14 @@ contains
   ! Reduced metric rows dR_ab-grad_(a C_b) of h exp(lambda t+i m phi), C_b=grad^a(h_ab-g_ab h/2).
   ! jets(:,k) of component k: value, d_r, d_theta, d_rr, d_rtheta, d_thetatheta; d_t -> lambda,
   ! d_phi -> i m. metric_gradient(a,b,c)=grad_c h_ab. The matter source is the caller's.
-  ! gradient_only computes metric_gradient and status.
+  ! gradient_only computes metric_gradient and status, or validates the inputs when metric_gradient is absent.
   subroutine evaluate_qnm_metric_rows(point, lambda, m_mode, jets, rows, ricci, lorenz, lorenz_gradient, &
       metric_gradient, status, gradient_only)
     type(stationary_point), intent(in) :: point
     complex(wp), intent(in) :: lambda, jets(6,10)
     integer, intent(in) :: m_mode
-    complex(wp), intent(out) :: rows(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4), metric_gradient(4,4,4)
+    complex(wp), intent(out) :: rows(4,4), ricci(4,4), lorenz(4), lorenz_gradient(4,4)
+    complex(wp), intent(out), optional :: metric_gradient(4,4,4)
     integer, intent(out) :: status
     logical, intent(in), optional :: gradient_only
     complex(wp) :: h(4,4), dh(4,4,4), ddh(4,4,4,4), change(4,4,4), change_gradient(4,4,4,4)
@@ -34,13 +35,17 @@ contains
 
     nan = ieee_value(1._wp, ieee_quiet_nan)
     rows = cmplx(nan, nan, wp); ricci = rows; lorenz = rows(:,1); lorenz_gradient = rows
-    metric_gradient = cmplx(nan, nan, wp)
+    if (present(metric_gradient)) metric_gradient = cmplx(nan, nan, wp)
     status = NEUTRAL_BAD_INPUT
     if (.not. geometry_finite(point)) return
     if (.not. all(ieee_is_finite([real(lambda,wp), aimag(lambda)]))) return
     if (.not. all(ieee_is_finite(real(jets,wp))) .or. .not. all(ieee_is_finite(aimag(jets)))) return
     compute_rows = .true.
     if (present(gradient_only)) compute_rows = .not. gradient_only
+    if (.not. compute_rows .and. .not. present(metric_gradient)) then
+      status = NEUTRAL_OK
+      return
+    end if
     do k = 1, 10
       a = PAIR_FIRST(k); b = PAIR_SECOND(k)
       if (compute_rows) then
@@ -74,12 +79,14 @@ contains
       call linearized_ricci(point, h, dh, ddh, ricci, change, connection_only=.true.)
     end if
     ! grad_c h_ab = dGamma_acb+dGamma_bca with the first index lowered.
-    do c = 1, 4
-      lowered(:,:,c) = matmul(point%g, change(:,:,c))
-    end do
-    do c = 1, 4
-      metric_gradient(:,:,c) = lowered(:,c,:)+transpose(lowered(:,c,:))
-    end do
+    if (present(metric_gradient)) then
+      do c = 1, 4
+        lowered(:,:,c) = matmul(point%g, change(:,:,c))
+      end do
+      do c = 1, 4
+        metric_gradient(:,:,c) = lowered(:,c,:)+transpose(lowered(:,c,:))
+      end do
+    end if
     status = NEUTRAL_OK
   end subroutine evaluate_qnm_metric_rows
 
