@@ -6,6 +6,28 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — LANDED: survey complexity design (Astra, design only); no route to 60 s established
+
+- `records/qnm/survey_complexity_design.md` (126 lines), `survey_complexity_handoff.md` (75), `wolfram/
+  survey_complexity/` (eight identities, all PASS dispatcher-side, logs in the lane's `build/
+  survey_complexity_wolfram/`). Astra ran no numerics.
+- Findings (Astra's analysis of the recorded 401x16 trace; nothing measured anew): no theorem needs 33
+  factorisations or sampling at all; equally, band and grid size give no finite guaranteed sample count (pole
+  separation and conditioning enter). Budget: 60 s leaves 40.5 s beyond setup 7.1 s and TT 12.4 s; the present
+  callbacks cost 51.5 s; removing all four fit eigensolves for free still leaves 75.2 s.
+- Recommendation: search the coupled operator H(z) = [A −B; C D] (det H = det A det S, no artificial poles) with an
+  argument-principle count on a contour enclosing the band, moment seeds from the stored trial-port returns, local
+  proof and polish against the original equations. Planning forecast (assumed costs, not measured) 66 s at
+  401x16 (scenarios 52-115 s), 129-135 s at 801x16 (101-234 s). Runner-up: regional enumeration of the existing
+  fitted models, 81 s / 152-159 s, floor above 60 s.
+- First decisive experiment for sol (not dispatched; owner to fund): one complex factorisation of H at a contour
+  endpoint with a rigorous residual bound q_A; q_A >= 1 closes the contour route before any eigensolver work. Needs
+  outward-rounded enclosures in a scratch prototype, <= 8 GiB, ~1 min run. Then one contour edge, then the weakest
+  pole (its signed damping tolerates 1.14e-16 absolute change).
+- Needs owner ruling if pursued to production: replacing the native guard fit / refinement / certification by a
+  physical count; coefficient interpolation or compact linearisation for discovery. Not used: black-box fits, pole
+  deflation, truncation, second solver, surface-fitted map.
+
 ## 2026-12-02 — Pure-receiver loader lane launched (owner "go")
 
 - Codex sol high, worktree `GRASS.wt/pure_receiver` reset to dev c7ec305, brief `brief_purereceiver_sol_20261201.md`
