@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Astra research landed (65c7ecd): whole-fluid setup cost is repeated radial Green evaluations
+
+- `records/qnm/moment_setup_complexity.md` + `wolfram/moment_setup/` (3 identities, all PASS, run by the dispatcher
+  per script through the 2 GiB watchdog). Research lane closed; worktree `GRASS.wt/moment_cost` reused for the
+  implementation lane.
+- [M] 401x16 rotating survey: product constructor made 205,224 value requests at 13,886 distinct radii; the radial
+  mode body ran 167,230 times at 13,899 distinct radii; repeats took 21.31 s of the 23.71 s loop. SLy_HP sphere
+  801x16: 410,320 requests at 25,617 distinct radii, 391,430 misses; all 16 rays' product arrays byte-identical.
+  The existing cache (8,192 direct-mapped slots, `green_evaluation_mod.f90:42`) cannot hold one ray.
+- [P] Predicted, not timed: same-radius reuse -> survey product 23.3 -> ~2.4 s, sphere product 20.2 -> 1.5-3.2 s
+  (bitwise); radial Dirac receiver using one ray -> sphere 1.3-1.6 s. Refuted for reuse: sharing EOS weights across
+  rotating rays (72,360 weights differ); equilibrium cell weights (different enthalpy model, latitudes, hats);
+  an additive prefix for the moving projection (exact rational counterexample 5461/75470478130544640).
+- Implementation of changes 1-2 dispatched to Codex sol xhigh, brief
+  `~/.celephais/briefs/brief_momentreuse_sol_20261201.md`: bitwise bars on frozen products, the SLy_HP pole and the
+  sphere F; suite with no pin moved.
+
 ## 2026-12-01 — Owner's uncommitted edits committed (fcd027a); spin sequence on the new MPA1_SR dispatched to sol
 
 - fcd027a (owner: "put all my uncommitted changes in an atomic commit"): `.gitignore`, `src/core/miscellaneous_mod.f90`
