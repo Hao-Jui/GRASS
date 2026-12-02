@@ -6,6 +6,18 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Astra research lane 2 dispatched: complexity of the whole solver (owner, fast tier for this lane)
+
+- Owner request (per-spawn permission; "fast tier for this lane" overrides the standing no-fast rule for this lane
+  only): remaining optimisation opportunities incl. single-ray reuse on the sphere, shared cell geometry,
+  tail-moment recurrences and the overhead outside the product quadrature; complete freedom of formulation;
+  mathematics before code.
+- Same Astra session resumed (01a234de…), worktree `GRASS.wt/moment_cost` on dev 680c560, launcher
+  `~/.celephais/lanes/momentcost_fast_launch.sh` (`-c service_tier="fast"`), effort xhigh, wall 6 h; brief
+  `~/.celephais/briefs/brief_solvercost_astra_20261202.md`. Starts from a whole-route cost map of the survey (91 s),
+  seeded pole (41.7 s) and sphere (4.1 s) on b85064b. Deliverable `records/qnm/solver_complexity.md` + handoff
+  list; no implementation.
+
 ## 2026-12-01 — LANDED b85064b: radial Green modes reused per exact radius in the product quadrature setup
 
 - Lane momentreuse (Codex sol xhigh) 619493b onto dev: `green_evaluation_mod.f90`, `perturbation_grid_mod.f90`,
