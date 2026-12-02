@@ -6,6 +6,18 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Owner ruling: pure-receiver loader = deep surface rows + Γ_s in header
+
+- Owner: "go with both: deep rows + Γ_s in header". Loader computes nothing; below row 1 is vacuum; Γ_s is header
+  data read by the solver's surface quadrature.
+- [M] Inventory (`rg -w`, dev 9c15b27): outside `eos_mod`, production reads only `tail_gamma`
+  (`perturbation_grid_mod.f90:117,435`, `displacement_qnm_mod.f90:853`, `eos_product_quadrature_mod.f90:124,135`);
+  `eos_tail_state`, `tail_a`, `tail_k` are used only inside `eos_mod` and in `tests/unit/test_eos.f90`. So the change
+  is `eos_mod` + constructor + `test_eos` + tables; solver sources are untouched.
+- Known cost before any fix: same tail as rows gives pole Im gap 2.94 % vs 0.98 % analytic (MPA1, chi .10, dev).
+- Brief appended to `~/.celephais/briefs/brief_eosrows_opus_20261201.md` (continuation, not dispatched): depth chosen
+  by sphere M, R at ln h = 1e-8, 1e-10, 1e-12; starts after stage 3 and sr_hp land.
+
 ## 2026-12-01 — Owner rulings: one SR form (HP crust), loader as pure receiver (step 2 released, queued)
 
 - Owner: "make the new SR the only implementation, retire the others (e.g., SR22 and old SR)"; land the HP-crust
