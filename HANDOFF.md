@@ -9,8 +9,8 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
 ## 2026-12-02 — CLOSED: sparse two-contour survey (13/14 nodes); blind pilot did not find the catalogue
 
 - Pilot of `records/qnm/survey_contour_handoff.md` (Codex sol xhigh, scratch at b91b7fb with the frozen SLy_HP
-  table md5 579eaef5…; SLy_HP chi .10 401x16, t = 67). Evidence and the frozen blind list (md5
-  9e3e61261e3ab5eaeb968d6c308a6861) in `records/qnm/survey_contour_pilot_evidence/`; scratch tree
+  table md5 579eaef5…; SLy_HP chi .10 401x16, t = 67). Evidence in `records/qnm/survey_contour_pilot_evidence/`; the frozen blind list (21 MB, md5
+  9e3e61261e3ab5eaeb968d6c308a6861) in `~/.celephais/logs/contourpilot_frozen_blind_20261202.txt.zst`; scratch tree
   `/private/tmp/grass-contour-float.LJoFXd`. Native replay on the same build and table: 19 modes, 0 incomplete.
 - [M] Discovery: raw seeds matched 17/19 per contour, 18/19 combined (inner missed modes 7 and 10, outer 6 and 7;
   mode 7 missed by both); both duplicated modes 1 and 2; 5 inner and 4 outer unmatched in-band candidates of
