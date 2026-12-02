@@ -6,6 +6,14 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Pure-receiver loader lane dispatched to Codex sol (owner: "pure-receiver lane to sol")
+
+- Worktree `~/ptmp/GRASS.wt/pure_receiver` (detached at dev c5b022d), brief
+  `~/.celephais/briefs/brief_purereceiver_sol_20261201.md`, launcher `~/.celephais/lanes/purereceiver_launch.sh`,
+  effort high, turn 1 read-only. Supersedes the plan to give step 2 to the Opus eos_rows lane.
+- Scope A-C first (loader, constructor, `test_eos`, row-depth measurement on spheres); pole checks and suite after a
+  rebase onto the stage-3 and sr_hp landings. Result not in yet.
+
 ## 2026-12-01 — Owner ruling: pure-receiver loader = deep surface rows + Γ_s in header
 
 - Owner: "go with both: deep rows + Γ_s in header". Loader computes nothing; below row 1 is vacuum; Γ_s is header
