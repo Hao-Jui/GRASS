@@ -6,6 +6,25 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Pure-receiver loader: pin shifts attributed, loader itself agrees to 1e-12; landing waits on owner
+
+- Lane turn 3 (attribution files `/private/tmp/grass-pure-receiver-c7ec305/uryu-attribution/`): on the SAME rebuilt
+  table the two loaders agree: central lookups bit for bit; e(H), p(H), n0(H), dp/de maxima 1.8e-13, 2.8e-13,
+  1.8e-13, 6.8e-13, all in the first cell above row 1 (ln h = 1.0e-12). Sphere 401x41: M 1.580557451488824 ->
+  ...833, R 12.465045931776 -> ...735 km, rho_c identical.
+- Cause 1 (most pins): the regenerated `eos/MPA1.dat` differs from the tracked fixture; central rho −4.6e-8, ADM M
+  +5.6e-7, S3/M^4 −1.0e-6 appear on the analytic loader already. The tracked fixture is not what the current
+  PWP_Read builder writes.
+- Cause 2 (Slow rot. I, the 2.7e-6): adding rows moves I by −2.07e-6 on the analytic loader, the loader switch by
+  −5.9e-7; on frozen fields the shared adaptive RK of the Love/inertia integration changes step count 301 -> 305;
+  with tight tolerances the difference is 3.9e-10. So "Slow rot. I" carries ~2e-6 integrator-tolerance noise
+  (adjacent defect in the slow-rotation integrator's tolerance, not fixed here).
+- Depth scan on the Uryu fixture (1e-8 -> 1e-12): ADM M −2.6e-10, I −2.0e-6 (cause 2), S3/M^4 +7.3e-8.
+- Not landed. Open for the owner: (a) accept re-pinning the 14 values with this attribution; (b) rebuilt tracked
+  fixture `eos/MPA1.dat` grows 599 kB -> 1.31 MB (over the 1 MB commit rule); (c) all ~60 tables in main `eos/` were
+  written for the analytic tail and must be regenerated; behaviour of the new loader on an old table (no surface
+  rows) is that the star ends at that table's row 1; whether it refuses such a table is unverified.
+
 ## 2026-12-02 — CLOSED: certified contour-count route for the survey (endpoint bound q_A = 5e110)
 
 - Experiment of `records/qnm/survey_complexity_handoff.md` "First decision" (Codex sol xhigh, scratch prototype, no
