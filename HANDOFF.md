@@ -6,6 +6,29 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Stage 3 (whole-fluid moment rows) built on lane, NOT landed: SLy_HP cured, no-crust MPA1 worse, cost up
+
+- Lane eos_rows: 7d8dbde whole-fluid support (blend `first_weight`/`lo_weight` and six call-site arguments deleted,
+  nothing added), f8d1c8e re-pins. Rows 1..3 stay nodal (kernel reach).
+- [M] Seeded F (8,3), 801x16, gap of pole Im to TT:
+  | table, chi | dev (last−11 + blend) | whole fluid |
+  | SLy_HP .10 | 11.3x, wrong sign | 0.078 % (Re bitwise = Sonnet scratch run) |
+  | SLy_HP .30 | not run | 0.26 % |
+  | MPA1_SR .10 | 0.98 % | 4.31 % |
+  | MPA1_SR .30 | 0.75 % | 0.768 % |
+  | MPA1_SR_rows .10 | 2.94 % | 6.27 % |
+  | MPA1_SR_rows .30 | 0.74 % | 0.759 % |
+  MPA1_SR .10 by support start last−20/−40/−100/−200/whole: 4.00/4.27/4.30/4.29/4.31 %: set by the outer 20 rows.
+  Cause not diagnosed; which of pole Im and TT is right on MPA1 is not established.
+- [M] Cost: seeded pole 27 -> 91 s (product quadrature 52.6 s, one-time Green point evaluations); production
+  survey 80.6 -> 108.4 s; Dirac sphere route 1.5 -> 23.9 s. Nothing exact to remove found.
+- [M] Suite 70/74: three Dirac N1 pins (F +4.1e-8, H1 +4.7e-10, growth +6.4e-7; re-pinned) and
+  `test_static_tide_refined` error stop at `cell_green_mod.f90:749-752`; trigger is the nonmonotone-panel guard
+  `eos_product_quadrature_mod.f90:518-520` on an ulp-wide Green piece near the flat centre (span −1.4e-16).
+- Next (running): guard fix (ulp-level negative span -> constant-EOS branch) + suite; one pole on the crusted MPA1
+  table (`sr_hp/alt/MPA1_SR_alt.dat`), since the owner retired the no-crust SR tables: gap <= 1 % -> the MPA1 miss
+  belongs to the retired tail; > 2 % -> compare with last−11 on that table.
+
 ## 2026-12-01 — SR core + HP04 SLy crust built on lane sr_hp; anchoring choice open (owner), not landed
 
 - Lane commits (worktree `~/ptmp/GRASS.wt/sr_hp`, on 1bb033c): c98b0f3 shared `eos/Potekhin/potekhin_fit.F90`
