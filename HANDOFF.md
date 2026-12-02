@@ -6,6 +6,28 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — LANDED: floating-point contour survey design (Astra); blind 401x16 pilot dispatched to sol
+
+- `records/qnm/survey_contour_design.md` (116 lines), `survey_contour_handoff.md` (77), `wolfram/survey_contour/`
+  (six identities, all PASS dispatcher-side). Astra ran no numerics.
+- Design: two independent full-band ellipses, 6 + 7 nodes, native metric factor with all 67 trial columns per node
+  (not the coupled H: 2.47 s per factor against 1.316 s for a whole native callback), block contour moments
+  (Hankel pencils, orders 1-3) for discovery, count by per-channel determinant phase with a collar diagnostic, a
+  mandatory 14th node, then polish of every candidate against the original equations.
+- Reuse between contour nodes (Astra's analysis): nothing large is exact. Shift difference has full rank
+  (11940/11940), so no low-rank update; the reflection symmetry maps the band outside itself; shared assembly
+  coefficients are already cached; continuing a neighbouring factor by block iteration is approximate and to be
+  tried only after the fresh-factor route passes.
+- Planning prices (assumed per-pole correction cost; not measured): 401x16 73 s with 14 nodes; 59.8 s only if each
+  pole's correction and checks cost <= ~1 s; 99.9 s if both contours need doubling. Present 88-91 s. 801x16:
+  144-151 s (present ~162-169 s extrapolated). 48-mode high-spin case 275-289 s. 60 s needs <= 0.91 s per pole.
+- Sol pilot `contourpilot` (xhigh, worktree `GRASS.wt/contour_design`, brief
+  `~/.celephais/briefs/brief_contourpilot_sol_20261202.md`, 4 h box, scratch only): blind discovery of the 19
+  native poles from 13/14 nodes, lists frozen before scoring; bars per component min(1e-12, 2e-13 max(1,|omega|)),
+  Im relative 1e-6 with sign, TT 3e-8. Uses the frozen pre-loader SLy_HP table (md5 579eaef5…).
+- Needs owner ruling before any production adoption: replacing Loewner discovery, the guard fit and the surrogate
+  polish by the two contours.
+
 ## 2026-12-02 — Worktrees pruned: pure_receiver, spin_mpa1sr
 
 - `pure_receiver`: source identical to 29d0cb4. `spin_mpa1sr`: clean at fcd027a; spin-sequence evidence (TSV,
