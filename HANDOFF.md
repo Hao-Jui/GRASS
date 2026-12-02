@@ -6,6 +6,24 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — LANDED a072664: whole-solver complexity study (Astra, design); production rows handed to sol
+
+- `records/qnm/solver_complexity.md` (175 lines) + `wolfram/solver_complexity/` (nine scripts). All nine identities
+  PASS dispatcher-side; the two earlier failures (`support_chains`, `guard_count`) were checker errors (symbolic
+  `MatrixPower` of a singular J inside `Sum`; `Cancel` on separate summands), repaired in dff5eeb with added
+  negative controls, rerun PASS. Astra lane closed; it ran no numerics after 01:10.
+- Proposals, predicted saving sphere / survey / seeded pole in s (Astra's estimates from its cost map, untested):
+  bitwise: 1 keep seeded projection through TT 0/0/4.46; 2 classifier on contracted field 0/0/2.8-3.4; 4 identical
+  Green donor classes .55-.95/0/0; 5 terminal Muller step 0/0/2.0-2.2; 9 emitted-radius jets .24-.39/.14-.22/.62-.99.
+  Rounding-level: 3 weak projection on TT vectors 0/2.9-4.1/.3; 6 angular minors factored once 0/3.9-6.8/2.0-3.4
+  (pivot growth seen: inverse entries up to 713; risky); 7 trial-source maps 0/.7-1.2/1.5-2.4; 8 endpoint pooling +
+  21 material channels 0/1.3-2.2/.2-.3; 10 support chains 0/1.1-1.8/0; 11 fixed Gram 0/.6-1.2/0.
+  Sum on the production survey if all hold: 10.6-17.3 of 91 s. No proposal changes the survey's order of cost.
+- Dispatcher pricing: rows 1, 2, 5, 7 act on the seeded scratch driver (no production caller) => not dispatched.
+  Sol lane `solverbatch` (worktree moment_cost on a072664, brief `brief_solverbatch_sol_20261202.md`, effort high):
+  rows 4, 3, 8 in that order, comparison first, implement only on pass + time win. Rows 6, 10, 11, 9 wait:
+  reopen after this lane; row 6 needs a scratch factor comparison before any production edit.
+
 ## 2026-12-02 — Astra lanes are design only (owner); whole-solver lane stopped at 01:10 and resumed without numerics
 
 - Owner: "it should only design. numerical tests should be handed to lower level model sol". Stricter than the
