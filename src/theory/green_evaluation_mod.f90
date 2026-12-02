@@ -35,7 +35,7 @@ module green_evaluation_mod
   real(wp), allocatable, save :: state_grid(:), state_reduced(:,:,:), state_bounded(:,:,:), state_prefactor(:,:,:)
   real(wp), allocatable, save :: state_prefix(:,:,:), state_suffix(:,:,:)
   real(wp), allocatable, save :: state_weight(:,:,:)
-  integer, allocatable, save :: state_last(:)
+  integer, allocatable, save :: state_last(:), state_donor(:)
   type(ray_roots), allocatable, save :: state_roots(:)
   ! Keep the direct slots for point queries. The product constructor retains every exact radius in a separate
   ! store until the constructor returns. Both stores are invalidated with the saved Green state.
@@ -69,6 +69,8 @@ contains
     real(wp), allocatable, intent(inout) :: reduced(:,:,:), bounded(:,:,:), prefactor(:,:,:)
     real(wp), allocatable, intent(inout) :: prefix(:,:,:), suffix(:,:,:), weight(:,:,:)
     type(ray_roots), allocatable, intent(inout) :: roots(:)
+    integer :: ray, donor, cell, pieces, count_roots, route
+    logical :: same
 
     call green_state_reset()
     state_r_e = r_e_value
@@ -85,6 +87,49 @@ contains
     call move_alloc(suffix, state_suffix)
     call move_alloc(weight, state_weight)
     call move_alloc(roots, state_roots)
+    state_donor = [(ray, ray = 1, size(last_ray))]
+    if (spherical .and. n_hi(SCALAR_ROUTE) < n_lo(SCALAR_ROUTE)) then
+      ! Equal native donors share the split contractions. Compare only the live root and piece entries.
+      do ray = 2, size(last_ray)
+        if (last_ray(ray) < 1) cycle
+        do donor = 1, ray-1
+          if (state_donor(donor) /= donor .or. last_ray(ray) /= last_ray(donor)) cycle
+          associate(a => state_roots(ray), b => state_roots(donor))
+            if (a%last /= b%last .or. a%n_roots /= b%n_roots) cycle
+            count_roots = a%n_roots
+            if (count_roots < 1) cycle
+            if (any(transfer(a%root_s(:count_roots), [0_int64]) /= &
+                transfer(b%root_s(:count_roots), [0_int64]))) cycle
+            if (any(transfer(a%root_slope(:count_roots), [0_int64]) /= &
+                transfer(b%root_slope(:count_roots), [0_int64]))) cycle
+            same = .true.
+            do cell = 1, a%last
+              pieces = a%n_pieces(cell)
+              same = pieces == b%n_pieces(cell)
+              if (.not. same) exit
+              same = all(transfer(a%cell_coeff(:,cell), [0_int64], 4) == &
+                         transfer(b%cell_coeff(:,cell), [0_int64], 4)) .and. &
+                     all(transfer(a%piece_z(:pieces,cell), [0_int64]) == &
+                         transfer(b%piece_z(:pieces,cell), [0_int64])) .and. &
+                     all(transfer(a%piece_h(:pieces,cell), [0_int64]) == &
+                         transfer(b%piece_h(:pieces,cell), [0_int64])) .and. &
+                     all(a%piece_root(:pieces,cell) == b%piece_root(:pieces,cell))
+              if (.not. same) exit
+            end do
+            if (.not. same) cycle
+          end associate
+          do route = 1, ROUTES
+            if (n_lo(route) > n_hi(route)) cycle
+            same = all(transfer(state_prefactor(:,ray,2*route-1:2*route), [0_int64]) == &
+                       transfer(state_prefactor(:,donor,2*route-1:2*route), [0_int64]))
+            if (.not. same) exit
+          end do
+          if (.not. same) cycle
+          state_donor(ray) = donor
+          exit
+        end do
+      end do
+    end if
     ready = .true.
   end subroutine green_state_save
 
@@ -130,12 +175,13 @@ contains
     integer, parameter :: np = EOS_PRODUCT_NODES
     real(wp) :: inner(4,0:2*LMAX+1,2), outer(4,0:2*LMAX,2), unused_in(4,0:2*LMAX+1), unused_out(4,0:2*LMAX)
     real(wp) :: source(4,0:LMAX,ROUTES,2), m_in(0:LMAX,ROUTES), m_out(0:LMAX,ROUTES)
-    real(wp) :: ray_in(0:LMAX,ROUTES), ray_out(0:LMAX,ROUTES), unused(0:LMAX,ROUTES), smooth(4,2*ROUTES)
+    real(wp) :: donor_in(0:LMAX,ROUTES,MDIV), donor_out(0:LMAX,ROUTES,MDIV)
+    real(wp) :: unused(0:LMAX,ROUTES), smooth(4,2*ROUTES)
     real(wp) :: out_width(3), out_x(np,2,3), out_w(np,2,2,3)
     real(wp) :: r, r_left, r_right, part_in, part_out, inner_sum, outer_sum
     real(wp) :: scalar_in(4,0:LMAX,2), scalar_out(4,0:LMAX,2), scalar_unused(4,0:LMAX)
     real(wp) :: transfer_in(0:LMAX), transfer_out(0:LMAX), nu_minus(0:LMAX), nu_plus(0:LMAX)
-    integer :: out_cell(3), n_out, c, lo, hi, mid, i, ray, route, n, p, q, form, k
+    integer :: out_cell(3), n_out, c, lo, hi, mid, i, ray, donor, route, n, p, q, form, k
     logical :: has_form(2), has_scalar_route
 
     modes = 0._wp
@@ -233,29 +279,35 @@ contains
     m_out = 0._wp
     do ray = 1, MDIV
       if (c > state_last(ray)) cycle
-      smooth = matmul(cell_cardinal(:,:,c), state_prefactor(i:i+3,ray,:))
-      ray_in = 0._wp
-      ray_out = 0._wp
-      n_out = 0
-      call ray_interval_pieces(state_roots(ray), cell_matter_rule, ray, c, c, s_gp(c), s, n_out, out_cell, out_width, &
-        out_x, out_w)
-      do k = 1, n_out
-        call matter_piece_moments(c, out_width(k), out_x(:,:,k), out_w(:,:,:,k), smooth, state_n_lo, state_n_hi, &
-          ray_in, unused, radius_in=r, radius_out=r, scalar_mass=state_lambda)
-      end do
-      n_out = 0
-      call ray_interval_pieces(state_roots(ray), cell_matter_rule, ray, c, c, s, s_gp(c+1), n_out, out_cell, out_width, &
-        out_x, out_w)
-      do k = 1, n_out
-        call matter_piece_moments(c, out_width(k), out_x(:,:,k), out_w(:,:,:,k), smooth, state_n_lo, state_n_hi, &
-          unused, ray_out, radius_in=r, radius_out=r, scalar_mass=state_lambda)
-      end do
-      do route = 1, ROUTES
-        do n = state_n_lo(route), state_n_hi(route)
-          m_in(n,route) = m_in(n,route)+state_weight(ray,n,route)*ray_in(n,route)
-          m_out(n,route) = m_out(n,route)+state_weight(ray,n,route)*ray_out(n,route)
+      donor = state_donor(ray)
+      associate(ray_in => donor_in(:,:,donor), ray_out => donor_out(:,:,donor))
+        if (donor == ray) then
+          smooth = matmul(cell_cardinal(:,:,c), state_prefactor(i:i+3,ray,:))
+          ray_in = 0._wp
+          ray_out = 0._wp
+          n_out = 0
+          call ray_interval_pieces(state_roots(ray), cell_matter_rule, ray, c, c, s_gp(c), s, n_out, out_cell, out_width, &
+            out_x, out_w)
+          do k = 1, n_out
+            call matter_piece_moments(c, out_width(k), out_x(:,:,k), out_w(:,:,:,k), smooth, state_n_lo, state_n_hi, &
+              ray_in, unused, radius_in=r, radius_out=r, scalar_mass=state_lambda)
+          end do
+          n_out = 0
+          call ray_interval_pieces(state_roots(ray), cell_matter_rule, ray, c, c, s, s_gp(c+1), n_out, out_cell, out_width, &
+            out_x, out_w)
+          do k = 1, n_out
+            call matter_piece_moments(c, out_width(k), out_x(:,:,k), out_w(:,:,:,k), smooth, state_n_lo, state_n_hi, &
+              unused, ray_out, radius_in=r, radius_out=r, scalar_mass=state_lambda)
+          end do
+        end if
+        ! The associated sections start at 1; index the original arrays by the multipole.
+        do route = 1, ROUTES
+          do n = state_n_lo(route), state_n_hi(route)
+            m_in(n,route) = m_in(n,route)+state_weight(ray,n,route)*donor_in(n,route,donor)
+            m_out(n,route) = m_out(n,route)+state_weight(ray,n,route)*donor_out(n,route,donor)
+          end do
         end do
-      end do
+      end associate
     end do
 
     do route = 1, METRIC_ROUTES
