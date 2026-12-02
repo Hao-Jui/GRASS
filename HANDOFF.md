@@ -17,7 +17,7 @@ design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-eval
   (test_eos 0.21 s, dispatch 162 s). So no bounds/pointer fault that gfortran's own checks see. This points at the
   sanitizer + `brent_core` interaction already named for `test_brent` at `.github/workflows/ci.yml:63`, but that
   cause itself is unexplained (`brent_core` passes no internal procedure that I can see, `brent_mod.f90:184-211`),
-  and macOS is not Linux. OPEN. No fix applied; owner to choose: exclude the two rows from the sanitizer job as
+  and macOS is not Linux. OPEN. Owner chose exclusion (ci.yml, same day); the diagnosis stays open. Options were: exclude the two rows from the sanitizer job as
   `test_brent` is, or diagnose under Linux ASan (needs a symbolised backtrace: `-g` is on, so the missing symbols
   are themselves a clue, e.g. a crash inside the sanitizer runtime or a stack overflow).
 
