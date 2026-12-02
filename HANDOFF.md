@@ -6,6 +6,28 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — SR core + HP04 SLy crust built on lane sr_hp; anchoring choice open (owner), not landed
+
+- Lane commits (worktree `~/ptmp/GRASS.wt/sr_hp`, on 1bb033c): c98b0f3 shared `eos/Potekhin/potekhin_fit.F90`
+  (SLy_HP.dat byte-identical), d3db634 HP-crust form, a47a1bb record + 34-name table, 0296180 graded core grid,
+  3fcd0c8 other forms retired (one-form generator), ca8901c record. No file under `src`/`tests` changed.
+- Form: ln Gamma blended over ln(p/p0) in [−0.5, 0] (C-infinity switch), core coefficients untouched for p >= p0,
+  window bottom 9.16e32 above HP04's crust-core edge 5.47e32; Γ_s = 1.58425, h_s = 1.
+- [M] MPA1, checks: first law 2.1e-11 crust / 7.9e-11 core; crust rows bitwise SLy_HP; core Gamma vs fit 8.7e-11.
+  Kink rule flagged the junction (0.401) from the 9.3x jump in row spacing through the PCHIP node slope
+  (`eos_mod.f90:307`), not from the EOS (true slope change 1.07e-3); graded spacing (ratio 1.25) -> 8.7e-3, not
+  flagged. `check_table` stencil changed to 5-point Lagrange in ln p (row-index stencil misread the graded rows).
+- [M] Anchoring, 801x41 spheres (old no-crust table: R 12.0177 km at M 1.7630557; MPA1_qtail 12.4937):
+  | | upward from crust (lane table, md5 be6d9bb4…) | downward from Lindblom (p0, e0) (scratch) |
+  | crust e vs SLy_HP | 0 | +2.83 % (pure density rescale, n constant 1.0283) |
+  | core p(e) vs old at 5e14/1e15/2e15 | +9.62/+6.64/+3.43 % | <= 1e-11 |
+  | max c_s^2 | 1.00098 (>= 1 for e 2.21-2.49e15) | 0.98971 |
+  | R at M 1.7630557 | 12.7295 km | 12.4698 km |
+  | M_max (parabola through 0.2e15 scan) | 2.501 | 2.450 |
+- Dispatcher recommends downward (core = published fit, causal). Owner decision pending; the lane table is the
+  upward one. Other 24 of 34 names shift e(p0) by > 5 % under upward anchoring (table in the record); not re-measured
+  for downward. Scratch table: scratchpad `sr_hp/alt/MPA1_SR_alt.dat`.
+
 ## 2026-12-01 — Pure-receiver lane STOPPED by owner: queued, not started (model stays Codex sol)
 
 - Owner: "stop it. I meant make it in queue and sol". The sol acceptance turn launched earlier today was stopped
