@@ -1,5 +1,5 @@
 module trial_functions_mod
-  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   use precision_mod, only: wp
   use toolkit_mod, only: plgndr
   use lapack_interfaces_mod, only: dgesvd, dgemm
@@ -7,7 +7,7 @@ module trial_functions_mod
     NEUTRAL_LINEAR_FAILURE
   implicit none
   private
-  public :: make_trial_functions, orthonormal_trial_basis
+  public :: make_trial_functions, orthonormal_trial_basis, trial_family_norms
   character(len=*), parameter, public :: M0_TRIAL_BASIS = '# trial basis: m=0 shifted Jacobi v1'
   character(len=*), parameter, public :: NONAXISYMMETRIC_TRIAL_BASIS = '# trial basis: m>=2 shifted Jacobi v1'
 
@@ -327,6 +327,34 @@ contains
       block_status = NEUTRAL_OK
     end subroutine right_singular_vectors
   end subroutine orthonormal_trial_basis
+
+  ! Gram norm of each angular family k = 0..k_max (l = |m|+2k) of make_trial_functions in a vector on the basis of
+  ! orthonormal_trial_basis: the family part of the trial coefficients (transform vector) is inverse(:,family)
+  ! times them on that basis. With polar, family k holds the zonal, polar and gradient-lead columns of P_2k.
+  ! NaN if the sizes do not fit the layout.
+  function trial_family_norms(j_max, k_max, polar, transform, inverse, gram, vector) result(norms)
+    integer, intent(in) :: j_max, k_max
+    logical, intent(in) :: polar
+    real(wp), intent(in) :: transform(:,:), inverse(:,:), gram(:,:)
+    complex(wp), intent(in) :: vector(:)
+    real(wp) :: norms(0:k_max)
+    complex(wp), allocatable :: trial(:), part(:)
+    integer, allocatable :: family(:), columns(:)
+    integer :: j, k
+
+    norms = ieee_value(1._wp, ieee_quiet_nan)
+    if (min(j_max, k_max) < 0) return
+    family = [((k, j = 0, j_max), k = 0, k_max)]
+    if (polar) family = [family, ((k, j = 0, j_max), k = 1, k_max), (k, k = 1, k_max)]
+    if (size(vector) /= size(family) .or. any(shape(transform) /= size(family)) .or. &
+      any(shape(inverse) /= size(family)) .or. any(shape(gram) /= size(family))) return
+    trial = matmul(transform, vector)
+    do k = 0, k_max
+      columns = pack([(j, j = 1, size(family))], family == k)
+      part = matmul(inverse(:,columns), trial(columns))
+      norms(k) = real(dot_product(part, matmul(gram, part)), wp)
+    end do
+  end function trial_family_norms
 
   ! Radial factors r^p q_j(r^2), j = 0..ubound(factor,2), of unit norm under r^2 dr on [0,1] (q_j: shifted
   ! Jacobi with beta = p+1/2), and slope = their derivatives in r; shared by every trial family.

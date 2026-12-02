@@ -12,7 +12,7 @@ module potential_qnm_mod
   use perturbation_grid_mod, only: surface_fitted_quadrature, uniform_background_enthalpy, &
     solve_block_system, block_row, block_sample_factor, surface_product_quadrature, perturbation_radial_nodes, &
     surface_product_set, surface_product_points, surface_moment_rows, add_surface_matter, SURFACE_KERNEL_HALF_WIDTH
-  use trial_functions_mod, only: make_trial_functions, orthonormal_trial_basis
+  use trial_functions_mod, only: make_trial_functions, orthonormal_trial_basis, trial_family_norms
   use qnm_metric_rows_mod, only: evaluate_qnm_metric_rows
   use qnm_tensor_grid_mod, only: qnm_grid, prepare_qnm_grid, helicity_powers, helicity_components, outgoing_factor, &
     qnm_node_block, qnm_unknown_index, qnm_radial_blocks, assemble_qnm_field_band, vacuum_node_terms, &
@@ -329,25 +329,16 @@ contains
     end do
   end subroutine survey_nonradial_background
 
-  ! l = |m|+2k of the trial family of largest Gram norm in an eigenvector: the degree itself without rotation,
-  ! the dominant one with rotation; -1 if undetermined. The family part of the trial coefficients (transform vector)
-  ! is inverse(:,family) times them on the orthonormal basis.
+  ! l = |m|+2k of the trial family of largest Gram norm (trial_family_norms) in an eigenvector: the degree itself
+  ! without rotation, the dominant one with rotation; -1 if undetermined.
   integer function dominant_trial_degree(setup, trials, vector) result(degree)
     type(potential_qnm_setup), intent(in) :: setup
     integer, intent(in) :: trials(2)
     complex(wp), intent(in) :: vector(:)
     real(wp) :: norms(0:trials(2))
-    complex(wp) :: trial(size(vector)), part(size(vector))
-    integer :: k, first, last
 
     degree = -1
-    if (any(trials < 0) .or. size(vector) /= setup%nt .or. setup%nt /= product(trials+1)) return
-    trial = matmul(setup%transform, vector)
-    do k = 0, trials(2)
-      first = k*(trials(1)+1)+1; last = first+trials(1)
-      part = matmul(setup%inverse(:,first:last), trial(first:last))
-      norms(k) = real(dot_product(part, matmul(setup%gram, part)), wp)
-    end do
+    norms = trial_family_norms(trials(1), trials(2), .false., setup%transform, setup%inverse, setup%gram, vector)
     if (.not. all(ieee_is_finite(norms))) return
     if (maxval(norms) > 0._wp) degree = abs(setup%m_mode)+2*(maxloc(norms, dim=1)-1)
   end function dominant_trial_degree

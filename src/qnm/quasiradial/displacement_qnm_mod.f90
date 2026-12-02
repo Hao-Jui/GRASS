@@ -15,7 +15,7 @@ module displacement_qnm_mod
     angular_derivative_matrices, solve_block_system, block_row, block_sample_factor, &
     surface_product_quadrature, perturbation_radial_nodes, surface_product_set, surface_product_points, surface_moment_rows, &
     add_surface_matter, SURFACE_KERNEL_HALF_WIDTH
-  use trial_functions_mod, only: make_trial_functions, orthonormal_trial_basis
+  use trial_functions_mod, only: make_trial_functions, orthonormal_trial_basis, trial_family_norms
   use f_mode_continuation_mod, only: real_generalized_eigenpairs
   use axisymmetric_fluid_rows_mod, only: evaluate_axisymmetric_fluid_rows, local_maps, prepare_local_maps, &
     background_of
@@ -45,8 +45,8 @@ module displacement_qnm_mod
 
   ! omega-independent data: grid, local maps at the fluid grid and quadrature nodes, trial jets
   ! (xi^r, xi^theta, d_r xi^r, d_theta xi^theta) on the kinetic-orthonormal basis of orthonormal_trial_basis
-  ! (coefficients c on it are transform c on the trials of make_trial_functions; gram_condition is that of the
-  ! trial Gram), beta weights and the kinetic Gram matrix of the samples; with
+  ! (coefficients c on it are transform c on the trials of make_trial_functions, inverse = transform^-1;
+  ! gram_condition is that of the trial Gram), beta weights and the kinetic Gram matrix of the samples; with
   ! coefficient_form the
   ! vacuum node blocks A0 + lambda A1 + lambda^2 A2 (vacuum_terms, vacuum_node_terms), the partition block_first and the
   ! gap of the fit; the matter block and the surface matter rows are added to the node blocks per lambda (the surface
@@ -65,7 +65,7 @@ module displacement_qnm_mod
     logical, allocatable :: fluid(:,:)
     type(local_maps), allocatable :: maps(:,:), quad_maps(:,:)
     real(wp), allocatable :: xi(:,:,:,:), x(:,:), q(:,:,:,:), weight(:,:), quad_xi(:,:,:,:), gram(:,:)
-    real(wp), allocatable :: transform(:,:)
+    real(wp), allocatable :: transform(:,:), inverse(:,:)
     logical, allocatable :: support(:,:)
     integer, allocatable :: surface_first(:), surface_last(:), point_ray(:), point_cell(:)
     real(wp) :: surface_kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH) = 0._wp
@@ -147,15 +147,16 @@ contains
   end function quasiradial_grid_nodes
 
   ! mode_tt: the TT damping estimate of each mode (displacement_tt_width), NaN on the imaginary axis.
+  ! mode_shares(k+1,n): the share of the P_2k trial family in the kinetic norm of mode n (trial_family_norms).
   subroutine survey_displacement_background(upper_edge, grid, status, trials, root_counts, unavailable, &
-      mode_omega, mode_nodes, mode_tt)
+      mode_omega, mode_nodes, mode_tt, mode_shares)
     use para_mod, only: Omega_e, surrogate, qnm_lower_edge_hz
     real(wp), intent(in) :: upper_edge
     integer, intent(out) :: grid(2), status, trials(2), root_counts(2)
     character(len=*), intent(out) :: unavailable
     complex(wp), allocatable, intent(out) :: mode_omega(:)
     integer, allocatable, intent(out) :: mode_nodes(:,:)
-    real(wp), allocatable, intent(out), optional :: mode_tt(:)
+    real(wp), allocatable, intent(out), optional :: mode_tt(:), mode_shares(:,:)
     type(displacement_qnm_survey_state) :: state
     type(qnm_survey_settings) :: settings
     type(qnm_survey_result) :: result
@@ -196,6 +197,16 @@ contains
       frequency < upper_edge, mode_omega, mode_nodes, tie_break=merge(aimag(result%roots), 0._wp, frequency == 0._wp), &
       mode_root=mode_root)
     root_counts(1) = size(mode_omega)
+    if (present(mode_shares)) then
+      allocate(mode_shares(max(trials(2), -1)+1, size(mode_omega)))
+      do n = 1, size(mode_omega)
+        associate(setup => state%selected%setup)
+          mode_shares(:,n) = trial_family_norms(trials(1), trials(2), .true., setup%transform, setup%inverse, &
+            setup%gram, result%vectors(:,mode_root(n)))
+        end associate
+        mode_shares(:,n) = mode_shares(:,n)/sum(mode_shares(:,n))
+      end do
+    end if
     if (.not. present(mode_tt)) return
     allocate(mode_tt(size(mode_omega)))
     ! mode_omega carries the zeroed ray frequency, for which the readout returns NaN. A width transported at the
@@ -317,7 +328,7 @@ contains
     if (.not. all(ieee_is_finite(setup%xi)) .or. .not. all(ieee_is_finite(setup%quad_xi))) return
     ! Every trial sample moves to the orthonormal basis of the kinetic Gram before any pencil is assembled.
     call orthonormal_trial_basis(reshape(setup%quad_xi(1:2,:,:,:), [2*n_q*n_mu, setup%nt]), &
-      reshape(kinetic, [2*n_q*n_mu]), setup%transform, status, condition=setup%gram_condition, gram=setup%gram)
+      reshape(kinetic, [2*n_q*n_mu]), setup%transform, status, setup%inverse, setup%gram_condition, setup%gram)
     if (status /= NEUTRAL_OK) return
     ! The rows of each trial array times transform, through one work buffer.
     allocate(work(4*max(n_s, n_q)*n_mu*setup%nt))

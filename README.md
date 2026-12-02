@@ -160,10 +160,19 @@ the vacuum-GR conversion is not applied to scalarised solutions.
 
 The **Axisymmetric modes** block follows the Geroch–Hansen diagnostics on
 stdout and in the properties file. For uniform GR models without EOS phase
-transitions, it lists every certified axisymmetric root below 15 kHz. F, H1,
-H2, … name the roots in ascending frequency for both rotating and nonrotating
-stars. Each entry gives the radial displacement node counts `(N_e, N_p)` on
-the equatorial and polar rays. Frequencies and imaginary parts are in Hz.
+transitions, it lists every certified axisymmetric root below 15 kHz. Each
+entry gives the radial displacement node counts `(N_e, N_p)` on the
+equatorial and polar rays. Without rotation, F, H1, H2, … name the roots in
+ascending frequency whose node count exceeds every earlier one; the other
+roots follow unnamed. With rotation, a root is named by its dominant angular
+degree l, the P_l family of displacement trials (l = 0, 2, 4, …) with the
+largest share of the kinetic norm, printed after the name, and by its
+equatorial node count n: F and Hn for l = 0, `<l>f` and `<l>p<n>` for
+l ≥ 2 (`2f`, `2p1`, `4f`). A `?` marks unequal equatorial and polar node
+counts, a share of at most 1/2, or a name that several roots carry. Roots with
+0 < f < 2Ω/2π and a node pair other than (0,0) are in the inertial band: one
+line gives their count and frequency range, and they are not listed.
+Frequencies and imaginary parts are in Hz.
 The imaginary parts are dominated by discretisation and have yet to converge.
 An unstable root appears first, with zero real frequency and a negative
 imaginary part whose magnitude gives the growth rate. MRcurve points on dev

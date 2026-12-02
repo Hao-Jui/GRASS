@@ -23,6 +23,7 @@ program test_m0_rotating_qnm
     displacement_projection, prepare_displacement_projection, displacement_quadrature_point, &
     accumulate_displacement_cowling, displacement_projection_column, displacement_tt_width
   use stationary_metric_mod, only: stationary_point
+  use trial_functions_mod, only: trial_family_norms
   use test_utils, only: assert_true, max_or_nan, test_summary, inverse_matrix
   implicit none
   integer, parameter :: N_DELTAS = 3
@@ -116,6 +117,7 @@ program test_m0_rotating_qnm
   call overflowing_rows()
   call assert_true('reduced-system residual', result%reduced_residual <= residual_bar)
   call radiation()
+  call family_shares()
   call cpu_time(t1)
   write(*,'(A,F9.1)') 'RQNM_COST cpu s (backgrounds, setups, roots): ', t1-t0
 
@@ -189,6 +191,59 @@ contains
     end do
     mode_overlap = abs(cross)/sqrt(max(norms(1)*norms(2), tiny(1._wp)))
   end function mode_overlap
+
+  ! Angular family shares (trial_family_norms) on the axis-0.99 setup, vectors given by their trial coefficients:
+  ! the l = 0 or l = 2 trials alone classify as their family; on e_p + s e_q (p in l = 0, q in l = 2, trial Gram
+  ! ratio rho = G_pp/G_qq > 1, s^2 = sqrt(rho)) the l = 0 share is rho/(rho+sqrt(rho)) > 1/2, while shares of the
+  ! raw trial coefficients pick l = 2 (wrong variant).
+  subroutine family_shares()
+    real(wp) :: shares(0:k_max), diagonal(setup%nt), identity(setup%nt,setup%nt), rho
+    complex(wp) :: trial(setup%nt)
+    integer :: i, p, q, n_j
+
+    n_j = j_max+1
+    do i = 1, setup%nt
+      diagonal(i) = dot_product(setup%inverse(:,i), matmul(setup%gram, setup%inverse(:,i)))
+    end do
+    trial = 0._wp
+    trial(1:n_j) = 1._wp
+    shares = shares_of(trial)
+    write(*,'(A,*(ES11.3))') 'RQNM_SHARES l = 0 trials ', shares
+    call assert_true('l = 0 trials alone classify l = 0', maxloc(shares, dim=1) == 1 .and. shares(0) >= 1._wp-1.e-10_wp)
+    trial = 0._wp
+    trial(n_j+1:2*n_j) = 1._wp
+    trial((k_max+1)*n_j+1:(k_max+2)*n_j) = 1._wp
+    trial((2*k_max+1)*n_j+1) = 1._wp
+    shares = shares_of(trial)
+    write(*,'(A,*(ES11.3))') 'RQNM_SHARES l = 2 trials ', shares
+    call assert_true('l = 2 trials alone classify l = 2', maxloc(shares, dim=1) == 2 .and. shares(1) >= 1._wp-1.e-10_wp)
+    p = maxloc(diagonal(1:n_j), dim=1)
+    q = n_j+minloc(diagonal(n_j+1:2*n_j), dim=1)
+    rho = diagonal(p)/diagonal(q)
+    trial = 0._wp
+    trial(p) = 1._wp
+    trial(q) = rho**0.25_wp
+    shares = shares_of(trial)
+    write(*,'(A,2I4,ES11.3,A,*(ES11.3))') 'RQNM_SHARES mixed p, q, rho ', p, q, rho, '  shares ', shares
+    call assert_true('mixed vector: l = 0 share is the trial Gram ratio', rho > 1.1_wp .and. &
+      maxloc(shares, dim=1) == 1 .and. abs(shares(0)-rho/(rho+sqrt(rho))) <= 1.e-6_wp)
+    ! Wrong variant: identity transform, inverse and Gram turn the family norms into raw coefficient norms.
+    identity = 0._wp
+    do i = 1, setup%nt
+      identity(i,i) = 1._wp
+    end do
+    shares = trial_family_norms(j_max, k_max, .true., identity, identity, identity, trial)
+    call assert_true('mixed vector: raw trial coefficients (wrong variant) classify l = 2', &
+      maxloc(shares, dim=1) == 2)
+  end subroutine family_shares
+
+  function shares_of(trial) result(shares)
+    complex(wp), intent(in) :: trial(:)
+    real(wp) :: shares(0:k_max)
+    shares = trial_family_norms(j_max, k_max, .true., setup%transform, setup%inverse, setup%gram, &
+      matmul(setup%inverse, trial))
+    shares = shares/sum(shares)
+  end function shares_of
 
   ! Im omega / Re omega of the rotating root; decay (Im omega > 0) is barred only above three times the
   ! nonrotating floor at this grid (im_floor); the incoming phase must give the other sign.

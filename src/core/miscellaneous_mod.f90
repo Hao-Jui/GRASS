@@ -13,7 +13,7 @@ module miscellaneous_mod
   integer :: quasiradial_status = -1, quasiradial_grid(2) = 0, quasiradial_trials(2) = -1, quasiradial_root_counts(2) = 0
   character(len=80) :: quasiradial_unavailable = 'survey has not run'
   complex(wp), allocatable :: quasiradial_mode_omega(:)
-  real(wp), allocatable :: quasiradial_mode_tt(:)
+  real(wp), allocatable :: quasiradial_mode_tt(:), quasiradial_mode_shares(:,:)
   integer, allocatable :: quasiradial_mode_nodes(:,:)
   type(nonradial_mode_branch) :: nonradial_modes(2)
 
@@ -117,13 +117,14 @@ contains
                       r_e, r_circ, Fmax_h, h_center, donut, non_radial_modes, qnm_upper_edge_hz
   implicit none
   real(wp), intent(in) :: rho0, ee
-  integer :: i, j, n, last, prop_unit, out_unit, ios, label_width, node_width, branch
+  integer :: i, j, n, last, prop_unit, out_unit, ios, label_width, node_width, branch, degree, name_width
   character(len=32) :: gh_fit_bounds(2)
   character(len=32) :: mode_label
   character(len=18) :: frequency_shift, damping_shift
-  character(len=32), allocatable :: node_pairs(:)
+  character(len=32), allocatable :: node_pairs(:), mode_names(:)
   character(len=48), allocatable :: tt_estimates(:)
-  logical, allocatable :: labelled(:)
+  real(wp), allocatable :: shares(:)
+  logical, allocatable :: labelled(:), hidden(:), marked(:)
   character(len=*), parameter :: gh_spread_note = &
     '[Note: GH spread = max change for degree+1 or doubled inner radius; not a total error bound.]'
 
@@ -153,7 +154,11 @@ contains
     do n = 1, size(node_pairs)
       write(node_pairs(n),"(A,I0,A,I0,A)") '(', quasiradial_mode_nodes(2,n), ',', quasiradial_mode_nodes(1,n), ')'
     end do
-    node_width = max(5, maxval(len_trim(node_pairs)))
+    ! With rotation, roots with 0 < f < 2 Omega/2pi and radial nodes on a ray are in the inertial band: counted only.
+    hidden = Omega_e /= 0._wp .and. real(quasiradial_mode_omega,wp) > 0._wp .and. &
+      real(quasiradial_mode_omega,wp) < 2._wp*max(Omega_c, Omega_e) .and. &
+      (quasiradial_mode_nodes(1,:) /= 0 .or. quasiradial_mode_nodes(2,:) /= 0)
+    node_width = max(5, maxval(len_trim(node_pairs), mask=.not. hidden))
     ! The TT outgoing-work estimate, where the survey supplies one, is secondary to the pole Im.
     allocate(tt_estimates(size(node_pairs)))
     tt_estimates = ''
@@ -175,6 +180,36 @@ contains
     end if
     write(mode_label,"(A,I0)") 'H', count(labelled)-1
     label_width = max(3, len_trim(mode_label))
+    ! With rotation, l = 2k of the largest family share and n the equatorial nodes name F, Hn (l = 0), <l>f, <l>p<n>;
+    ! '?' marks unequal ray node counts, a share <= 1/2 or a name repeated among the listed roots. The share follows.
+    if (Omega_e /= 0._wp .and. allocated(quasiradial_mode_shares)) then
+      allocate(mode_names(size(node_pairs)), shares(size(node_pairs)))
+      do n = 1, size(mode_names)
+        shares(n) = maxval(quasiradial_mode_shares(:,n))
+        degree = 2*(maxloc(quasiradial_mode_shares(:,n), dim=1)-1)
+        j = quasiradial_mode_nodes(2,n)
+        if (.not. all(ieee_is_finite(quasiradial_mode_shares(:,n))) .or. .not. shares(n) > 0._wp .or. j < 0) then
+          mode_names(n) = '?'
+        else if (degree == 0) then
+          mode_names(n) = 'F'
+          if (j > 0) write(mode_names(n),"(A,I0)") 'H', j
+        else if (j == 0) then
+          write(mode_names(n),"(I0,A)") degree, 'f'
+        else
+          write(mode_names(n),"(I0,A,I0)") degree, 'p', j
+        end if
+      end do
+      marked = [(mode_names(n) /= '?' .and. (quasiradial_mode_nodes(1,n) /= quasiradial_mode_nodes(2,n) .or. &
+        .not. shares(n) > 0.5_wp .or. count(mode_names == mode_names(n) .and. .not. hidden) > 1), n = 1, size(shares))]
+      name_width = maxval(len_trim(mode_names), mask=.not. hidden)
+      do n = 1, size(mode_names)
+        if (hidden(n)) cycle
+        write(mode_label,"(2A,1X,F4.2)") repeat(' ',name_width-len_trim(mode_names(n)))//trim(mode_names(n)), &
+          merge('?', ' ', marked(n)), shares(n)
+        mode_names(n) = mode_label
+      end do
+      label_width = max(3, maxval(len_trim(mode_names), mask=.not. hidden))
+    end if
   end if
 
   write(*,*) " ===================================="
@@ -246,12 +281,18 @@ contains
         write(out_unit,"(A,I0,A,I0,A,I0,A,I0,A)") &
           '  trials (', quasiradial_trials(1), ',', quasiradial_trials(2), '), ', &
           quasiradial_root_counts(2), ' incomplete windows'
+        if (any(hidden)) write(out_unit,"(2X,I0,A,F0.1,A,F0.1,A,F0.1,A)") count(hidden), &
+          ' inertial-band roots with radial nodes not listed, f = ', &
+          minval(real(quasiradial_mode_omega,wp), mask=hidden)/quasiradial_omega_per_hz, ' - ', &
+          maxval(real(quasiradial_mode_omega,wp), mask=hidden)/quasiradial_omega_per_hz, ' Hz (2 Omega/2pi = ', &
+          2._wp*max(Omega_c, Omega_e)/quasiradial_omega_per_hz, ' Hz)'
         j = 0
         do n = 1, size(quasiradial_mode_omega)
-          if (.not. labelled(n)) cycle
+          if (.not. labelled(n) .or. hidden(n)) cycle
           mode_label = 'F'
           if (j > 0) write(mode_label,"(A,I0)") 'H', j
           j = j + 1
+          if (allocated(mode_names)) mode_label = mode_names(n)
           write(out_unit,"(6X,A,1X,A,1X,A,ES15.6,A,ES15.6,2A)") &
             repeat(' ',label_width-len_trim(mode_label))//trim(mode_label), node_pairs(n)(:node_width), &
             'f =', real(quasiradial_mode_omega(n),wp)/quasiradial_omega_per_hz, &
@@ -269,6 +310,9 @@ contains
           write(out_unit,"(A)") ' [Note: Omega = 0, Dirac gauge: real spectrum; Im is nonzero only for unstable modes.]'
         else
           write(out_unit,"(A)") ' [Note: Imaginary parts are dominated by discretisation and are not converged.]'
+          if (allocated(mode_names)) write(out_unit,"(A)") ' [Note: names from the dominant degree l (its share of' // &
+            ' the kinetic norm follows the name) and the equatorial nodes; ? marks unequal ray node counts,' // &
+            ' a share <= 0.5 or a repeated name.]'
         end if
       end if
       write(out_unit,"(/,A)") '           Non-radial modes'
