@@ -6,6 +6,31 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — CLOSED: sparse two-contour survey (13/14 nodes); blind pilot did not find the catalogue
+
+- Pilot of `records/qnm/survey_contour_handoff.md` (Codex sol xhigh, scratch at b91b7fb with the frozen SLy_HP
+  table md5 579eaef5…; SLy_HP chi .10 401x16, t = 67). Evidence and the frozen blind list (md5
+  9e3e61261e3ab5eaeb968d6c308a6861) in `records/qnm/survey_contour_pilot_evidence/`; scratch tree
+  `/private/tmp/grass-contour-float.LJoFXd`. Native replay on the same build and table: 19 modes, 0 incomplete.
+- [M] Discovery: raw seeds matched 17/19 per contour, 18/19 combined (inner missed modes 7 and 10, outer 6 and 7;
+  mode 7 missed by both); both duplicated modes 1 and 2; 5 inner and 4 outer unmatched in-band candidates of
+  unknown identity.
+- [M] Count: unresolved. Raw argument counts 84 (inner) and 71 (outer) against 19; all 13 edges fail the phase bar
+  (peak shell and trial increments 3.141 and 3.132 rad, bar pi/2); collar slope 1088; the mandatory 14th node did
+  not resolve the outer count. The determinant phase is far under-sampled at this node spacing.
+- [M] Polish of the weakest mode: wrong Im sign after two checked keys; |dRe| 1.5e-9, |dIm| 1.8e-9 (native Im
+  1.14e-10); weak residual 2.6e-9. Control: the native route's own metric residual at that mode is 1.4e-9, above the
+  1e-10 bar the design proposed, so that bar is not met by the incumbent either.
+- [M] Cost: 1.503 s per node; blind stage 31.6 s after the warm shoot; native survey 101.9 s on this build; peak
+  2.8 GiB. Correction timing, TT and route total not measured (stopped by the pre-registered rule).
+- Verdict: the 13/14-node schedule is closed. A denser schedule is priced by the design at ~100 s for 26 nodes
+  (above the present route) and the measured phase increments (~pi per edge) indicate more than one doubling
+  would be needed for a count. No contour variant is funded. Reopen only with a formulation whose determinant
+  phase is slowly varying on the contour (e.g. a different scaling/gauge of the shell determinant) shown first on
+  the saved node data of this pilot.
+- Lines of the survey redesign so far: certified contour closed (e4cb7f1), sparse uncertified contour closed
+  (this entry), regional enumeration of the fits has a floor above 60 s (not started). Survey stays ~88-91 s.
+
 ## 2026-12-02 — LANDED: floating-point contour survey design (Astra); blind 401x16 pilot dispatched to sol
 
 - `records/qnm/survey_contour_design.md` (116 lines), `survey_contour_handoff.md` (77), `wolfram/survey_contour/`
