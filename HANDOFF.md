@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — LANDED (cherry-pick of a4ad31d): identical Green donor contractions shared; sphere route 4.05 -> 2.34 s
+
+- Row 4 of `records/qnm/solver_complexity.md`, lane solverbatch turn 2 (Codex sol high): `green_evaluation_mod.f90`
+  +77/−25, no other file. Cause of the first attempt's 5 % F error: candidate donor slice started at index 1, so the
+  projection read multipole 0 out of bounds (`green_evaluation_mod.f90:303`); first mismatch seen at
+  `perturbation_grid_mod.f90:278` (rho monopole, ray 1, s = 0.49998826586030803). The earlier "bitwise" local
+  comparison used the same faulty projection on both arms, so it could not see it. Design stands.
+- [M] SLy_HP, one thread, same build: sphere 801x16 route 4.047 -> 2.339 s, F bits 4000221DD89ABD17 (unchanged);
+  41 donors -> 1 class; flipped slope bit -> 2 classes. Survey 401x16: 19 printed mode lines byte-identical;
+  wall 88.102 -> 90.080 s, one run each. Suite 74/74, 61 pin and spectrum lines identical.
+- Survey +2.2 % is unattributed. Dispatcher's reading (assumption): run-to-run spread, since the unchanged code
+  timed 88.10, 90.98 and 91.29 s in three sessions today and the touched setup totals 2.6 s. Falsifier: repeated
+  paired survey runs showing a stable > 1 s gap; not run.
+- Sphere route since whole-fluid landing: 23.8 -> 4.1 -> 2.3 s (pre-whole-fluid 1.5 s).
+- Open from this record: row 8 (survey −2.5 %, Im shifts to 1e-4 on four low roots, one of six callers; owner to
+  rule); rows 6, 10, 11, 9 not started; rows 1, 2, 5, 7 seeded driver only.
+
 ## 2026-12-02 — Solver-complexity rows 4, 3, 8 measured by sol: none adopted; row 4 under diagnosis
 
 - Lane solverbatch (Codex sol high, base a072664; all candidates reverted, no commit, suite 74/74 473 s on the
