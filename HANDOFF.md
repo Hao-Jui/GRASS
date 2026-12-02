@@ -6,6 +6,25 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Spin sequence on the new MPA1_SR measured (36 rows); figure quasiradial_f_spin_mpa1 remade
+
+- Lane spin_mpa1sr (Codex sol, run commit fcd027a = whole-fluid rows, before the reuse landing; table md5
+  be6d9bb4…): Mb = 2, 801x41 equilibria, production m = 0 survey 801x16, F and H1 tracked, 18 targets chi 0-.70,
+  all surveyed; 1 h 46 min, peak 7.74 GiB, no swap growth. Data: `~/ptmp/Manuscript/GRASS/matlab/Dat/
+  quasiradial_f_spin_mpa1.tsv` (scratch original `spin_mpa1sr/quasiradial_f_spin_mpa1_sr.tsv`, tracking and
+  per-run resources beside it; not archived yet).
+- [M] Sphere M 1.767763, R 12.72935 km, F 3138.93 Hz, H1 7142.31 Hz. Kepler: chi 0.7062895, spin 1044.093 Hz.
+  F falls to 2926.7 Hz at chi .70.
+- [M] Pole Im against TT, F: chi .15-.70 within 1.2 % (0.03-1.2 %); chi .10 7.3 % low (1.916e-4 vs 2.067e-4 Hz);
+  chi .083 34 % low; chi .067 1.1 %; chi .05 wrong sign (−4.04e-5 vs +1.29e-5 Hz); chi .025 46x (3.76e-5 vs
+  8.0e-7 Hz). Absolute pole − TT at chi <= .10: 1.5e-5 to 5.3e-5 Hz (1e-8 to 4e-8 in code units). H1: within
+  1.7 % for chi .15-.50; wrong sign at chi .025, .05; node pair changes from chi .55 (avoided crossings), wrong
+  sign at chi .70. 15 rows flagged by the lane (4 step, 4 node, 8 band: the band limits were the qtail ones).
+- Figure: one EOS (new MPA1_SR); MPA1_qtail and the old no-crust MPA1_SR curves removed from
+  `matlab/QuasiRadialSpinMPA1.m`; mass-shedding line 1044.09 Hz. Backup of script, data, PDF: /tmp/claude-501/
+  qrspin_bak_*. Manuscript text still describes the old curves (not edited).
+- The lane ran before acceptance (noted earlier); its qtail chi .30 replay on this build shifted F by −0.0029 Hz.
+
 ## 2026-12-02 — Astra research lane 2 dispatched: complexity of the whole solver (owner, fast tier for this lane)
 
 - Owner request (per-spawn permission; "fast tier for this lane" overrides the standing no-fast rule for this lane
