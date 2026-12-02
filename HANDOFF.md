@@ -6,6 +6,24 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Solver-complexity rows 4, 3, 8 measured by sol: none adopted; row 4 under diagnosis
+
+- Lane solverbatch (Codex sol high, base a072664; all candidates reverted, no commit, suite 74/74 473 s on the
+  restored tree). Baseline same build: sphere 4.047 s, survey 88.102 s. Logs
+  `/private/tmp/grass-solver-cost.5knLNT/production-rows-a072664/`.
+- [M] Row 4 (identical Green donor classes): sphere classes 41 -> 1, rotating 41, flipped-bit control splits; sphere
+  4.047 -> 2.528 s BUT F 2.0166584894392474 -> 2.116575189336332 (5 %) and survey 88.1 -> 127.3 s with changed
+  labels. Local donor comparison was bitwise equal, so the defect is downstream of what was compared; cause not
+  identified. FAIL as implemented; resumed for first-differing-quantity diagnosis (turn 2).
+- [M] Row 3 (weak projection on TT vectors): kernel 284.1 -> 243.6 ms at one key, survey 88.102 -> 88.263 s, poles
+  bitwise, TT 2.7e-9. No route gain; Astra's 2.9-4.1 s forecast refuted. Not adopted. Reopen: none.
+- [M] Row 8 (endpoint pooling + material channels): ray kernel 4.215 -> 2.660 ms; survey 88.102 -> 85.900 s
+  (-2.5 %), 19 modes, labels identical, Re shift <= 7.1e-13, TT <= 8.8e-9, Im shift 9.8e-5, 5.3e-5, 6.2e-6, 3.0e-6
+  relative on four roots at Re 0.2313, 0.2442, 0.2672, 0.2815 (dispatcher bar 1e-6: missed); only
+  `displacement_surface_matter` packed, five other callers of `surface_moment_rows` direct. Reverted; owner to rule.
+- The lane did all of this in its first turn (no acceptance reply) under `-s read-only`; the launcher's sandbox
+  flag did not hold it. Worktree clean afterwards, panel hash matches.
+
 ## 2026-12-02 — LANDED a072664: whole-solver complexity study (Astra, design); production rows handed to sol
 
 - `records/qnm/solver_complexity.md` (175 lines) + `wolfram/solver_complexity/` (nine scripts). All nine identities
