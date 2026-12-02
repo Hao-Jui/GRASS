@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Stage 2 diagnosis: EOS cell rule is exact on SLy_HP; pole Im there is set by steep-crust discretisation
+
+- [M] lane eos_rows (a32143d = item 4 on a34f1f5), SLy_HP chi .10, TT 7.442e-7, support start moved one row at a time:
+  last−7 Im −9.174e-7 (2.23 TT) | −8 +1.5955e-6 (1.14) | −9 +4.9704e-6 (5.68) | −10 −4.296e-7 (1.58) |
+  −11 −1.47646e-5 (20.8). Re moves 2e-6..1.3e-5 per row; ΔIm ≈ −0.57 ΔRe; not monotone.
+- [M] instrumented run vs a reference integration broken at every table-row image: new cells all use
+  `condense_enthalpy_products`; hat moments within 1.9e-13; moment rows within 2.9e-11; the NODAL values they
+  replace are off by 1.8e-5..2.1e-3 (rows last−8..−11). Rows last−4..−6 (moment rows already) would be off by up to
+  0.72 nodally: response falls ~25x over two rows there (smooth steep crust feature, no kink by the kink rule).
+- Verdict: cause of the item-4 SLy_HP change is NOT `eos_cell_products`; Neon B1 (cell-rule rewrite) not implemented.
+  The pre-stage SLy_HP gap 2.23 was not a measure of accuracy; bar waived (dispatcher's bar), SLy_HP Im report-only.
+- [M] `cell_green_mod.f90:749` stop on the 25-node test: a geometry point 1 ulp from a native node makes a piece
+  6.94e-18 wide; `condense_enthalpy_products` sees zero enthalpy span (`eos_product_quadrature_mod.f90:518-521`).
+  Fix ruled: rounding-width panels are empty (`:513`).
+- In progress: bracket fix, equilibrium/pole/suite checks for landing item 4, and one diagnostic of the weak-panel
+  integrals in SLy_HP's steep crust (not yet measured). 1601x16 not run (over the 10 GiB cap).
+
 ## 2026-12-01 — Stage 2 funded (owner); Γ_s = 1.10 concern dropped
 
 - Owner: "fund stage 2. also, I don't care about Gamma_s=1.1 issue anymore since we have changed it to 1.58". No
