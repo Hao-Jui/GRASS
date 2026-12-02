@@ -6,6 +6,33 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — LANDED 29d0cb4: EOS loader reads rows only; builders write the surface rows; legacy tables refused
+
+- Lane pure_receiver (Codex sol high), five commits squashed: 16 files, +404/−6580. `loadEos` = header + rows +
+  PCHIP + finiteness; analytic tail below row 1, `tail_a`, `tail_k`, `tail_surface_h`, `tail_join_e`,
+  `eos_tail_state` deleted; below row 1 is vacuum (lookups return zero, `h_at_p` returns the row-1 enthalpy); TOV
+  seed stops at row-1 pressure. `write_eos_table` appends the Gamma_s rows down to ln h = 1e-12 and writes a fourth
+  header token `surface_rows`; a table without it is refused ("rebuild the EOS with its builder",
+  `eos_mod.f90:64`). Depth alone cannot identify legacy tables (they may start arbitrarily low), hence the token.
+- Tracked `eos/MPA1.dat` removed from git; tests build it from `eos/PWP_Read` (pattern of the polytrope fixtures,
+  `tests/CMakeLists.txt:45`, +0.09 s). `.gitignore` line `!/eos/MPA1.dat` dropped.
+- Suite 75/75 in 549 s in the lane. 53 pins re-set (owner ruling); 14 above 1e-6 relative to the OLD pin, largest
+  GR const-j M2 −9.7e-5, ST donutization −9.7e-5, ST spherical Mb +5.7e-5, Uryu I +3.4e-5, Uryu J −2.7e-5. These
+  are relative to stale pins inside the tests' tolerances; loader-vs-loader on one build was <= 2.7e-6 (previous
+  entry: fixture regeneration + slow-rotation integrator step noise).
+- Main tree tables: all 60 backed up to `~/.celephais/backups/eos_pre_receiver_20261202/`, then regenerated from
+  builders: 27 PWP_Read, H4_7pc, Gam2_K100 + three polytrope fixtures, MPA1_SR (md5 4530d800ba0b521d44b3afa6e9088222,
+  14,709 rows), SLy_SR, SLy_HP (md5 ca03260a9b88f700e2cef9a919b69256, 9,528 rows). Old binaries still read the new
+  tables (extra header token ignored).
+- NOT regenerated, now refused by the loader (no builder recipe on hand): BSk21_analytic_4000, GAM, Gam2_carlos,
+  Gam2_ma, H2_G3, H4_G1, H4_G1m, MPA1_crust, MPA1_G1, MPA1_G1m, MPA1_G2, MPA1_G2m, MPA1_G2mm, MPA1_qtail,
+  MPA1_SR22, MPA1_SRq, MS1_G2m, MS1b_G2, PS_G2, PS_G3, SLy_analytic_4000, SLy_G2m, SLy_SRq, SLY4, test. Route:
+  their builder recipe, or `convert_eos_table` for imports.
+- Harness note: `make -B` in `eos/Potekhin` trips the implicit Modula-2 rule on a stale `potekhin_fit.mod`
+  (`m2c: No such file`); remove the stale objects and run plain `make`.
+- Unverified on dev after the squash: suite not rerun (lane ran it on the same tree content, c7ec305 + these
+  changes; dev differs only by records and HANDOFF). Main-tree build is stale until the owner rebuilds.
+
 ## 2026-12-02 — Astra design round 3 dispatched: contour architecture without interval certification (owner)
 
 - Owner: the failed rigorous bound does not invalidate the contour method; the Loewner survey has no completeness
