@@ -6,6 +6,24 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Item 4 NOT landed: surface-moment test fails (support start jumps at node crossings); SLy_HP steep-crust panel error found
+
+- Owner: "land item 4 once the checks pass". Lane eos_rows on a34f1f5: a32143d (item 4), 9f2aaf3 (zero enthalpy span
+  on a panel = constant EOS, `eos_product_quadrature_mod.f90:524-534`; the 25-node stop was a whole 1-ulp cell),
+  a238847 (re-pins: static-tide k2 −1.06e-9, Dirac unstable growth +3.67e-10, nonradial truncation-estimate columns).
+- [M] passes: equilibria old vs new bitwise identical (MPA1_SR, MPA1_SR_rows, SLy_HP sphere + chi .10; MPA1, N1
+  spheres); poles bitwise equal to stage 1 (MPA1_SR .10 0.963 %, rows .10 2.92 % marginal vs 3 %, .30 0.740 % /
+  0.731 %; SLy_HP 20.8x report-only). Suite 69/74 before re-pins (first run void: host load 25-32, 18 timeouts).
+- [M] MISS: `test_qnm_surface_moments`, 7 asserts: (1) 25-node grid, cut at node 14 gives support start 3 / first
+  cell 0 (refused); (2) rows jump when the surface crosses a node (gap 1.6e-7, 1.9e-7 at 1e-7 cell offset) because
+  the start moves with the last node. Old rule was continuous for thick-tail tables, jumped for row-1-at-surface ones.
+- [M] weak-panel diagnostic, SLy_HP chi .10, rays 1 and 16: one plain 4-point Gauss panel 6.5 cells deep (f 0.15,
+  225-263 table rows inside, `perturbation_grid_mod.f90:314-316`) is off by 1.4e-2 of the panel for the stiffness
+  weight (e+p)/c_s^2 = 1.3e-5 / 1.9e-5 of the ray integral; kinetic 1.4e-8 / 4.4e-8. All other panels <= 2.6e-7 of
+  the ray. Same order as the 1e-5 Re shifts that drive SLy_HP Im; causal link not verified.
+- Ruled, in progress: A blend of the first support row by fractional cell position + clamp; B bisection of fluid
+  panels on a half-sum indicator (design B3); then poles, suite, and one one-row repeat on SLy_HP.
+
 ## 2026-12-01 — Stage 2 diagnosis: EOS cell rule is exact on SLy_HP; pole Im there is set by steep-crust discretisation
 
 - [M] lane eos_rows (a32143d = item 4 on a34f1f5), SLy_HP chi .10, TT 7.442e-7, support start moved one row at a time:
