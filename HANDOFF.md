@@ -6,6 +6,19 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Worktrees sr_hp, eos_rows, kepler_qtail, sr22 pruned (owner); Astra lane resumed
+
+- Before removal: md5 of the seven Kepler/crust/cs2/MR/SLy_HP evidence archives under `records/core/` verified;
+  the untracked scratch drivers (`crust_chain`, `cs2_profile`, `kepler_probe`) are inside
+  `crust_kepler_mpa1_evidence`, `cs2_profiles_evidence`, `qtail_kepler_mpa1_evidence`. Removed with the trees:
+  build directories, `artefact/` test outputs (53 + 54 MB), rebuilt generator binaries, `eos/MPA1_SR22.dat` copy.
+- sr22: commit 577fa0f (smoothed SR22 crust) was never landed and is now unreachable; the SR22 form is retired
+  (owner 2026-12-01). Scratch pole binaries built against `eos_rows/bin/libgrass.a` can no longer be relinked;
+  their results are in the entries below.
+- Left: `mode_labels` (a8a47cc, four new names await the owner; 79 commits behind dev, three of its files changed
+  on dev since), `pure_receiver` (clean, queued sol lane), `moment_cost` (Astra).
+- Astra lane moment_cost resumed (turn 3, same session) from its 8-line plan after the credit stop.
+
 ## 2026-12-01 — LANDED 636f607: SR generator anchored upward (crust exact); main-tree MPA1_SR.dat = upward table
 
 - Lane sr_hp 13cbdcf onto dev (4 files under `eos/SR_Lindblom`, `records/eos/sr_lindblom.md`); `carry_crust_down`
