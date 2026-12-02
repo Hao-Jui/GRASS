@@ -6,6 +6,22 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Pure-receiver loader: implemented in lane, NOT landed; rotating pins move up to 2.7e-6, cause open
+
+- Lane pure_receiver (Codex sol high, base c7ec305, commits 59e58f8 + a7baa88, 10 files +260/−556, no production
+  routine added). Depth chosen ln h = 1e-12: sphere 801x41 M/R shifts vs analytic-tail loader 1.5e-13 / 2.9e-12
+  (1e-8: 8.1e-13 / 2.9e-8; 1e-10: 8.4e-13 / 2.9e-10). MPA1_SR sphere M 1.767763355686, R 12.72934754650 km,
+  Hamiltonian 4.90e-9. SLy_HP seeded pole gap 0.0777 % (was 0.078 %), dRe +1.6e-10. MPA1_SR survey F, H1 Re shifts
+  −2.6e-12, −4.7e-11; (Im, TT) = (1.977e-7, 1.589e-7) and (6.370e-8, 2.681e-8). TOV seed stops at row-1 pressure.
+- STOP at pins: 14 rotating-equilibrium values (test_gr_constj/uniform/uryu, table MPA1.dat) move > 1e-6 between
+  loaders on the same build; largest Uryu Slow rot. I 2.74e-6, const-j GH S3/M^4 2.73e-6; ADM M 5.4e-7 to 6.7e-7;
+  printed central rho 4.6e-8 at fixed e_center. Control: fresh builder rows on the analytic loader move Uryu I by
+  only 7.6e-8. A central lookup cannot feel a cutoff at ln h 1e-12, so part of the shift is not the cutoff.
+  Candidates: n0 normalisation, end slopes near row 1, an enthalpy_min offset, header quantities. Lane resumed
+  (turn 3) to tabulate lookup differences and a depth scan, fix only an unintended normalisation/offset.
+- Suite in lane 73/74 before re-pin (Dirac pin, passes after re-pin). Rebuilt `eos/MPA1.dat` 1.31 MB uncommitted.
+  Every builder table must be regenerated for the receiver (list: lane file `table-rebuild.md`).
+
 ## 2026-12-02 — Contour endpoint experiment funded and dispatched (owner; this experiment only)
 
 - Codex sol xhigh, worktree `GRASS.wt/survey_design` on dev 2f38e95, brief
