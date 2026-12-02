@@ -6,6 +6,18 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Owner's uncommitted edits committed (fcd027a); spin sequence on the new MPA1_SR dispatched to sol
+
+- fcd027a (owner: "put all my uncommitted changes in an atomic commit"): `.gitignore`, `src/core/miscellaneous_mod.f90`
+  (mode prints ES15.6, truncation shifts ES12.3), `src/main.f90` (export lines only when on). Main tree is clean
+  apart from two untracked old generator binaries under `eos/SR_Lindblom/`. The "never commit the owner's edits"
+  constraint of earlier entries no longer applies to these files.
+- Owner: "remake quasiradial_f_spin_mpa1 with new MPA1_SR, remove MPA1_qtail curve". Codex sol lane, worktree
+  `~/ptmp/GRASS.wt/spin_mpa1sr` (dev fcd027a), brief `~/.celephais/briefs/brief_spinmpa1sr_sol_20261201.md`: the
+  qtail recipe (18 chi targets, Mb = 2, 801x41 / 801x16 production m = 0 survey, F and H1 tracked) on
+  `eos/MPA1_SR.dat` md5 be6d9bb4…, plus the Kepler model. Data to scratch `spin_mpa1sr/`; figure by the dispatcher.
+- Running besides: Astra moment_cost (research), Sonnet mode_labels rebase + suite. All share the suite lock.
+
 ## 2026-12-01 — Owner approved the four mode-label names; rebase lane dispatched
 
 - Owner "approve": `trial_family_norms`, `displacement_qnm_setup%inverse`, optional `mode_shares`,
