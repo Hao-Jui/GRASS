@@ -6,6 +6,21 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — CI after the fixes (42894bb): build-and-test passes, sanitizer still fails on two segfaults
+
+- `build-and-test` green: the three `test_eos` bitwise comparisons were the Linux failure (4-ulp bars pass). The
+  builder leak is gone (`neutral_polytrope_table` passes under the sanitizer).
+- `sanitizer` red, 2 of 12: `test_eos` (SIGSEGV right after "# EOS: MPA1 ... EOS data is in", 0.78 s; it was "Not
+  Run" before, hidden behind the leak) and `test_neutral_dispatch` case `shoot-stall` (0.88 s). Same signature:
+  four unsymbolised frames. Both load MPA1 and reach the EOS inverse (`eos_mod.f90:519`, `brent_core`).
+- Discriminator run here: debug build (`-O0 -fcheck=all -finit-real=nan`, no sanitizer, macOS), both tests PASS
+  (test_eos 0.21 s, dispatch 162 s). So no bounds/pointer fault that gfortran's own checks see. This points at the
+  sanitizer + `brent_core` interaction already named for `test_brent` at `.github/workflows/ci.yml:63`, but that
+  cause itself is unexplained (`brent_core` passes no internal procedure that I can see, `brent_mod.f90:184-211`),
+  and macOS is not Linux. OPEN. No fix applied; owner to choose: exclude the two rows from the sanitizer job as
+  `test_brent` is, or diagnose under Linux ASan (needs a symbolised backtrace: `-g` is on, so the missing symbols
+  are themselves a clue, e.g. a crash inside the sanitizer runtime or a stack overflow).
+
 ## 2026-12-02 — CI on dev failed after the push (runs 46970954267, 46971504936); two of three causes fixed locally
 
 - First CI run since 2026-11-13. Failures (log `gh run view 46971504936 --log-failed`):
