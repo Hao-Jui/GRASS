@@ -6,6 +6,19 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — Owner REVERSAL: SR generator anchored upward (crust exact); lane sr_hp resumed
+
+- Owner: "use Upward-anchored for the eos builder and remove the downward curve from the plot", after seeing the
+  2.8 % crust offset of the downward table against SLy_HP in the sound-speed figure. Supersedes "downward SR
+  anchoring" (38385c7 on dev is the downward form until the lane's commit lands).
+- Accepted with it (measured earlier today): core p(e) +9.6/+6.6/+3.4 % at 5e14/1e15/2e15 against the published
+  fit, c_s^2 >= 1 for e 2.211e15-2.491e15 (max 1.00098), R 12.7295 km at M 1.7630557, M_max 2.501.
+- Main-tree `eos/MPA1_SR.dat` is still the DOWNWARD table (md5 7d288c3e…) until the lane hands back; expected
+  upward md5 be6d9bb443251314e85415578052c06c (rebuilt from ca8901c in scratch `sr_upward/`).
+- Figure `sound_speed_enthalpy_mpa1.pdf` remade: MPA1 spectral core, SLy (HP), MPA1 = upward table; blend edges at
+  ln h 0.02655178, 0.03016387. Script carries the owner's live restyle; four-curve version kept under
+  /tmp/claude-501/*.four_curve.*.
+
 ## 2026-12-01 — LANDED 38385c7: SR generator with HP04 SLy crust (downward anchoring), one form; MPA1_SR.dat regenerated; Astra lane stopped by credits
 
 - Squash of lane sr_hp (c98b0f3 .. a94683e) onto dev: 9 files under `eos/Potekhin`, `eos/SR_Lindblom`,
