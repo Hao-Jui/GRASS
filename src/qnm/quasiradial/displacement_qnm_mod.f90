@@ -68,6 +68,7 @@ module displacement_qnm_mod
     real(wp), allocatable :: transform(:,:)
     logical, allocatable :: support(:,:)
     integer, allocatable :: surface_first(:), surface_last(:), point_ray(:), point_cell(:)
+    real(wp), allocatable :: surface_first_weight(:)
     real(wp) :: surface_kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH) = 0._wp
     real(wp), allocatable :: point_x(:), point_w(:,:,:), point_q(:,:,:), point_xi(:,:,:)
     type(local_maps), allocatable :: point_maps(:)
@@ -468,6 +469,7 @@ contains
         setup%point_ray, setup%point_cell, setup%point_w, setup%point_q, log_h, ratio)
       n_points = size(setup%point_x)
       setup%surface_first = products%first
+      setup%surface_first_weight = products%first_weight
       setup%surface_last = products%last
       setup%surface_kernel = products%kernel
       allocate(setup%support(grid%n_s,grid%n_mu), setup%point_maps(n_points), setup%point_xi(4,nt,n_points), &
@@ -586,7 +588,8 @@ contains
         rows(:,:,0,i) = rhs(row:row+9,:)
       end do
       allocate(delta(10,nt,lo:hi,0:0), zeroth(10,0,1,lo:hi,0:0), first_moment(10,0,1,lo:hi,0:0))
-      call surface_moment_rows(setup%surface_kernel, lo, hi, setup%grid%s, factor, phase, setup%point_cell(first:last), &
+      call surface_moment_rows(setup%surface_kernel, lo, hi, setup%surface_first_weight(j), setup%grid%s, factor, phase, &
+        setup%point_cell(first:last), &
         setup%point_x(first:last), setup%point_w(:,:,first:last), point_factor, point_phase, &
         setup%point_density(:,:,first:last), sources, no_matter, rows, no_nodal, delta, zeroth, first_moment)
       do i = lo, hi
@@ -635,7 +638,8 @@ contains
         nodal_matter(:,:,1,0,i) = nodal(:,:,i,j)
       end do
       allocate(delta(10,0,lo:hi,0:order), zeroth(10,10,1,lo:hi,0:order), first_moment(10,10,1,lo:hi,0:order))
-      call surface_moment_rows(setup%surface_kernel, lo, hi, setup%grid%s, factor, phase, setup%point_cell(first:last), &
+      call surface_moment_rows(setup%surface_kernel, lo, hi, setup%surface_first_weight(j), setup%grid%s, factor, phase, &
+        setup%point_cell(first:last), &
         setup%point_x(first:last), setup%point_w(:,:,first:last), point_factor, point_phase, no_sources(:,:,0,:), &
         no_sources, matter, no_rows, nodal_matter, delta, zeroth, first_moment)
       do i = lo, hi

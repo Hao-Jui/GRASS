@@ -146,6 +146,11 @@ program test_eos
       call assert_true('one-ULP EOS piece accepts rounded empty panels', found)
       call assert_rel_near('one-ULP EOS piece retains its pressure', p_at_h(enthalpy_min+panel_enthalpy(left)), &
         sum(w(:,:,2,:)), 1.e-12_wp)
+      ! The same piece with an enthalpy flat to rounding (a point one ULP from a node in the cell Green rule).
+      call eos_cell_products(rule, left, right, right, left+0.05_wp, 1._wp, 0.05_wp, 0.05_wp, flat_enthalpy, &
+        flat_local_enthalpy, x, w, log_h_nodes, found, profile=[0.05_wp,left-right,0._wp,0._wp])
+      call assert_true('one-ULP EOS piece with a flat enthalpy keeps its pressure', found .and. &
+        abs(sum(w(:,:,2,:))/p_at_h(enthalpy_min+0.05_wp)-1._wp) <= 1.e-12_wp)
     end if
   end block
 
@@ -166,6 +171,18 @@ contains
 
     panel_local_enthalpy = panel_enthalpy(0.4375_wp)-(t-1._wp)*spacing(0.4375_wp)
   end function panel_local_enthalpy
+
+  real(wp) function flat_enthalpy(x)
+    real(wp), intent(in) :: x
+
+    flat_enthalpy = 0.05_wp+0._wp*x
+  end function flat_enthalpy
+
+  real(wp) function flat_local_enthalpy(t)
+    real(wp), intent(in) :: t
+
+    flat_local_enthalpy = 0.05_wp+0._wp*t
+  end function flat_local_enthalpy
 
   subroutine tail_checks(table)
     character(*), intent(in) :: table

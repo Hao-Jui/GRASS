@@ -547,7 +547,8 @@ contains
           if (status /= NEUTRAL_OK) return
         end do
         allocate(delta(fields,nt,lo:hi,0:0), zeroth(fields,fields,1,lo:hi,0:0), first_moment(fields,fields,1,lo:hi,0:0))
-        call surface_moment_rows(setup%surface_kernel, lo, hi, setup%grid%s, factor, phase, &
+        call surface_moment_rows(setup%surface_kernel, lo, hi, setup%surface_first_weight(ray), setup%grid%s, factor, &
+          phase, &
           setup%point_cell(first_point:last_point), setup%point_x(first_point:last_point), &
           setup%point_w(:,:,first_point:last_point), ones, zero_phase, density, sources, matter, rows, nodal_matter, &
           delta, zeroth, first_moment)

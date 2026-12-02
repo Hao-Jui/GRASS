@@ -515,17 +515,24 @@ contains
         bounds(1) = h_b
         if (panel < geometry_panels .and. finish < b) bounds(1) = model(finish)
         span = bounds(2)-bounds(1)
-        if (.not. (span > 0._wp)) then
+        if (.not. (span >= 0._wp)) then
           if (.not. present(found)) error stop 'EOS cell product rule: nonmonotone enthalpy panel'
           found = .false.
           return
         end if
 
-        call eos_range_moments(rule,bounds,moments)
-        projection = matmul(rule%projection,moments)/span
-        do g = 1, geometry_order
-          z(g) = 2._wp*((model(start+(finish-start)*rule%geometry_x(g))-bounds(1))/span)-1._wp
-        end do
+        if (span > 0._wp) then
+          call eos_range_moments(rule,bounds,moments)
+          projection = matmul(rule%projection,moments)/span
+          do g = 1, geometry_order
+            z(g) = 2._wp*((model(start+(finish-start)*rule%geometry_x(g))-bounds(1))/span)-1._wp
+          end do
+        else
+          ! A panel narrower than the enthalpy's rounding (equal end values): the EOS is constant on it.
+          projection = 0._wp
+          call eos_product_values(rule%kinds,enthalpy_min+bounds(1),projection(0,:))
+          z = 0._wp
+        end if
         polynomials(:,0) = 1._wp
         polynomials(:,1) = z
         do j = 2, product_degree

@@ -136,7 +136,7 @@ program test_static_tide
       stop
     end if
     if (refined) then
-      call assert_rel_near('refined k2 equals the frozen 1601 donor value',0.07389074330735244_wp,tide%k2(1),1.e-10_wp)
+      call assert_rel_near('refined k2 equals the frozen 1601 donor value',0.07389074322886020_wp,tide%k2(1),1.e-10_wp)
       call solve_axisymmetric_neutral(1,1,1.e-6_wp,1.e-8_wp,[real(wp)::],0.7_wp,axisymmetric)
       call assert_true('m=0 neutral refused with refinement',axisymmetric%status == NEUTRAL_BAD_INPUT .and. &
         index(axisymmetric%message,'background_refinement') > 0)

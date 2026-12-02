@@ -25,6 +25,11 @@ module perturbation_grid_mod
   real(wp), parameter :: KINK_FLOOR = 2.e-2_wp
   ! isolation against rows k+-2: joins 16 (SLy_SRq) to 1030 (MPA1_SR_rows row 288); steep smooth SLy_HP rows 1.0.
   real(wp), parameter :: KINK_ISOLATION = 4._wp
+  ! Weak panels are halved (at most PANEL_BISECTIONS times) where halving changes the density-response estimate by
+  ! more than PANEL_RESOLUTION, relative. Measured (chi .10, 801 x 16): SLy_HP crust panels 4.5e-4 to 4.6e-2;
+  ! MPA1_SR_rows at most 1.2e-5 (beside its kink), MPA1_SR and the N1 polytrope at most 2.4e-8.
+  real(wp), parameter :: PANEL_RESOLUTION = 1.e-4_wp
+  integer, parameter :: PANEL_BISECTIONS = 3
 
   type stationary_grid
     real(wp), allocatable :: r(:), mu(:)
@@ -37,6 +42,8 @@ module perturbation_grid_mod
   ! response and 2 e+p, so that <w_kind G>_i is the sum of w G(x) over cells i-1 and i (exact for G of degree
   ! < SURFACE_PRODUCT_NODES).
   ! log_h(n,p,i,ray): the enthalpy model of the weights at x (enthalpy_min plus the monotone fit), inside the fluid.
+  ! first_weight(ray): the share of row first's correction (surface_moment_rows lo_weight), so the rows stay
+  ! continuous as the start moves with the surface.
   integer, parameter :: SURFACE_PRODUCT_NODES = EOS_PRODUCT_NODES
   integer, parameter :: SURFACE_KERNEL_HALF_WIDTH = 2
   real(wp), parameter :: SURFACE_KERNEL(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH) = &
@@ -44,7 +51,7 @@ module perturbation_grid_mod
   type surface_product_set
     integer, allocatable :: first(:), last(:)
     real(wp) :: kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH) = SURFACE_KERNEL
-    real(wp), allocatable :: x(:,:,:,:), w(:,:,:,:,:,:), log_h(:,:,:,:)
+    real(wp), allocatable :: first_weight(:), x(:,:,:,:), w(:,:,:,:,:,:), log_h(:,:,:,:)
   end type surface_product_set
 
   ! Packed block row: diagonal stores all columns of blocks low through high in order.
@@ -96,8 +103,9 @@ contains
     real(wp), allocatable, intent(out), optional :: density_response(:,:)
     type(dual) :: p_dual
     real(wp), allocatable :: switches(:), breaks(:), ray_x(:), ray_w(:), nodes(:,:), weights(:,:), green_q(:,:,:)
-    real(wp), allocatable :: kinks(:)
+    real(wp), allocatable :: kinks(:), grown(:,:)
     real(wp) :: s_surface(size(mu)), gx(FITTED_PANEL_NODES), gw(FITTED_PANEL_NODES)
+    real(wp) :: lx(FITTED_PANEL_NODES), lw(FITTED_PANEL_NODES)
     real(wp) :: native_roots(MDIV), ray_roots(2), mu_abs
     real(wp) :: kink_image, level, rr, log_h, exponent, fx
     integer :: ray_points(size(mu)), ns, nm, n_q, i, j, last, status, first_layer, kink
@@ -111,6 +119,7 @@ contains
     switches = 0.5_wp*(s(n_order+2:ns-n_order)+s(n_order+3:ns-n_order+1))
     ! The terminal panel's rule (fitted_panel_rule with f = 1), whose outermost node must lie in the fluid.
     call gauss_power_rule(FITTED_PANEL_NODES, 1._wp, exponent, gx, gw)
+    call gauss_legendre(FITTED_PANEL_NODES, lx, lw)
     allocate(nodes(FITTED_PANEL_NODES*(ns+2),nm), weights(FITTED_PANEL_NODES*(ns+2),nm))
     do j = 1, nm
       mu_abs = abs(mu(j))
@@ -138,10 +147,19 @@ contains
         last = last-1
       end do
       breaks = [breaks(:last), s_surface(j)]
+      call bisect_unresolved_panels()
       ! The power weight from the panel that reaches SURFACE_LAYER_CELLS below the last fluid node.
       first_layer = max(1, count(breaks < s(max(1, count(s < s_surface(j))-SURFACE_LAYER_CELLS))))
       call fitted_panel_rule(breaks, breaks(first_layer), exponent, ray_x, ray_w, status)
       if (status /= NEUTRAL_OK) error stop 'surface_fitted_quadrature: invalid panel breakpoints'
+      if (size(ray_x) > size(nodes,1)) then
+        allocate(grown(size(ray_x),nm))
+        grown(:size(nodes,1),:) = nodes
+        call move_alloc(grown, nodes)
+        allocate(grown(size(ray_x),nm))
+        grown(:size(weights,1),:) = weights
+        call move_alloc(grown, weights)
+      end if
       ray_points(j) = size(ray_x)
       nodes(:size(ray_x),j) = ray_x
       weights(:size(ray_x),j) = ray_w
@@ -266,6 +284,74 @@ contains
       fx = ieee_value(1._wp, ieee_quiet_nan)
       if (norm_u > 0._wp) fx = uniform_background_enthalpy(rr, mu(j), v)-level
     end subroutine surface_enthalpy
+
+    ! Halves each panel of ray j where the 4-point Gauss estimate of the density response (e+p)/c_s^2 over
+    ! (H-H_s)**exponent, on the panel's first-integral span (linear in s between its ends), differs from the sum over
+    ! the two halves by more than PANEL_RESOLUTION, relative; halves are tested again, at most PANEL_BISECTIONS times.
+    subroutine bisect_unresolved_panels()
+      real(wp) :: point_q(4,6,size(breaks))
+      real(wp), allocatable :: ends(:), cuts(:), cut_h(:)
+      logical, allocatable :: checked(:), split(:), cut_checked(:)
+      integer :: k, depth, n
+
+      call green_point_potentials(breaks, spread(mu(j), 1, size(breaks)), point_q, values_only=.true.)
+      allocate(ends(size(breaks)), checked(size(breaks)-1))
+      do k = 1, size(breaks)
+        ends(k) = uniform_background_enthalpy(r_e*breaks(k)/(1._wp-breaks(k)), mu(j), point_q(:,1,k))
+      end do
+      ends(size(breaks)) = enthalpy_min
+      checked = .false.
+      do depth = 1, PANEL_BISECTIONS
+        split = .not. checked .and. breaks(2:) > breaks(:size(breaks)-1)
+        do k = 1, size(split)
+          if (split(k)) split(k) = panel_change(ends(k), ends(k+1)) > PANEL_RESOLUTION
+        end do
+        if (.not. any(split)) return
+        n = size(breaks)+count(split)
+        allocate(cuts(n), cut_h(n), cut_checked(n-1))
+        cuts(1) = breaks(1); cut_h(1) = ends(1)
+        n = 1
+        do k = 1, size(split)
+          if (split(k)) then
+            n = n+1
+            cuts(n) = 0.5_wp*(breaks(k)+breaks(k+1)); cut_h(n) = 0.5_wp*(ends(k)+ends(k+1))
+            cut_checked(n-1) = .false.
+          end if
+          n = n+1
+          cuts(n) = breaks(k+1); cut_h(n) = ends(k+1)
+          cut_checked(n-1) = .not. split(k)
+        end do
+        call move_alloc(cuts, breaks); call move_alloc(cut_h, ends); call move_alloc(cut_checked, checked)
+      end do
+    end subroutine bisect_unresolved_panels
+
+    ! Relative change of the 4-point Gauss estimate of the density response over (H-H_s)**exponent on [h_outer, h_inner]
+    ! when the interval is halved.
+    real(wp) function panel_change(h_inner, h_outer) result(change)
+      real(wp), intent(in) :: h_inner, h_outer
+      real(wp) :: whole, halves, span
+      integer :: g
+
+      span = h_inner-h_outer
+      whole = 0._wp; halves = 0._wp
+      do g = 1, FITTED_PANEL_NODES
+        whole = whole+lw(g)*panel_response(h_outer+span*lx(g))
+        halves = halves+0.5_wp*lw(g)*(panel_response(h_outer+0.5_wp*span*lx(g))+ &
+          panel_response(h_outer+0.5_wp*span*(1._wp+lx(g))))
+      end do
+      change = 0._wp
+      if (halves /= 0._wp) change = abs(whole-halves)/abs(halves)
+    end function panel_change
+
+    real(wp) function panel_response(h_value) result(response)
+      real(wp), intent(in) :: h_value
+      real(wp) :: pressure, energy
+
+      response = 0._wp
+      if (.not. h_value > enthalpy_min) return
+      call pe_at_h(h_value, pressure, energy, density_response=response)
+      response = response/(h_value-enthalpy_min)**exponent
+    end function panel_response
 
     subroutine surface_slope(x, fx)
       real(wp), intent(in) :: x
@@ -399,7 +485,7 @@ contains
     real(wp) :: left, right, left_h, right_h, width, x, velocity_squared
     real(wp) :: surface_q(4,6,1), norm_u, u(4), uc(4), grad_log_ut(4)
     type(stationary_point) :: at
-    integer :: ns, nm, ray, i, last, guard, k, node, first_cell, kinds, rule_status
+    integer :: ns, nm, ray, i, last, guard, first_cell, kinds, rule_status
 
     status = NEUTRAL_BAD_INPUT
     ns = size(s); nm = size(mu)
@@ -421,9 +507,10 @@ contains
     end if
     call prepare_eos_product_rule(kinds, rule, rule_status)
     if (rule_status /= 0) return
-    allocate(products%first(nm), products%last(nm), products%x(np,2,ns,nm), products%w(np,2,2,2,ns,nm), &
-      products%log_h(np,2,ns,nm))
-    products%first = 0; products%last = -1; products%x = 0._wp; products%w = 0._wp; products%log_h = 0._wp
+    allocate(products%first(nm), products%last(nm), products%first_weight(nm), products%x(np,2,ns,nm), &
+      products%w(np,2,2,2,ns,nm), products%log_h(np,2,ns,nm))
+    products%first = 0; products%last = -1; products%first_weight = 1._wp
+    products%x = 0._wp; products%w = 0._wp; products%log_h = 0._wp
 
     do ray = 1, nm
       surface = cutoff(ray)
@@ -445,16 +532,13 @@ contains
       slope_at_surface = -grad_log_ut(2)*r_e/(1._wp-surface)**2
       if (.not. ieee_is_finite(slope_at_surface) .or. slope_at_surface <= 0._wp) return
       h(:guard) = h(:guard)-fit_floor
-      ! Rows start seven nodes inward of the last node above the tail join. Each end of the hat support extends one
-      ! cell beyond its outermost hat centre.
-      node = last
-      do k = last, 1, -1
-        node = k
-        if (h(k) >= rule%knots(1)) exit
-      end do
-      products%first(ray) = node-7
+      ! Rows start seven nodes inward of the surface layer (SURFACE_LAYER_CELLS below the last node), at least one cell
+      ! from the centre; the first row fades out as the surface nears the next node, where the start moves out by
+      ! one. Each end of the hat support extends one cell beyond its outermost hat centre.
+      products%first(ray) = max(SURFACE_KERNEL_HALF_WIDTH+2, last-SURFACE_LAYER_CELLS-7)
+      if (products%first(ray) == last-SURFACE_LAYER_CELLS-7) &
+        products%first_weight(ray) = (s(last+1)-surface)/(s(last+1)-s(last))
       first_cell = products%first(ray)-SURFACE_KERNEL_HALF_WIDTH-1
-      if (first_cell < 1) return
       products%last(ray) = min(ns-1, last+SURFACE_KERNEL_HALF_WIDTH+1)
       do i = first_cell, last
         left = s(i)
@@ -541,12 +625,12 @@ contains
   ! zeroth and first moments about s_i carried by c(x)/c(s_i), minus the nodal matter at i (add_surface_matter maps
   ! them onto node jets). density_matter: matter of kind 1 (a closure whose density response multiplies the
   ! unknowns). No other nodal sample enters, so the rows are continuous in the surface position; rows and
-  ! nodal_matter span lo..hi.
-  subroutine surface_moment_rows(kernel, lo, hi, s, factor, phase, cell, x, w, x_factor, x_phase, density, sources, &
-      matter, rows, nodal_matter, delta, zeroth, first_moment, density_matter)
+  ! nodal_matter span lo..hi. lo_weight scales row lo's corrections (surface_product_set first_weight).
+  subroutine surface_moment_rows(kernel, lo, hi, lo_weight, s, factor, phase, cell, x, w, x_factor, x_phase, density, &
+      sources, matter, rows, nodal_matter, delta, zeroth, first_moment, density_matter)
     integer, intent(in) :: lo, hi, cell(:)
     real(wp), intent(in) :: kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH), s(:), phase(:), x(:), w(:,:,:), &
-      x_phase(:)
+      x_phase(:), lo_weight
     complex(wp), intent(in) :: factor(:), x_factor(:), density(:,:,:), sources(:,:,0:,:), matter(:,:,:,0:,:)
     complex(wp), intent(in) :: rows(:,:,0:,lo:), nodal_matter(:,:,:,0:,lo:)
     complex(wp), intent(in), optional :: density_matter(:,:,:,0:,:)
@@ -584,6 +668,11 @@ contains
       delta(:,:,i,:) = delta(:,:,i,:)-rows(:,:,0:order,i)
       call add_carried(zeroth(:,:,:,i,:), ratio, nodal_matter(:,:,:,:,i))
     end do
+    if (hi >= lo) then
+      delta(:,:,lo,:) = lo_weight*delta(:,:,lo,:)
+      zeroth(:,:,:,lo,:) = lo_weight*zeroth(:,:,:,lo,:)
+      first_moment(:,:,:,lo,:) = lo_weight*first_moment(:,:,:,lo,:)
+    end if
 
   contains
 

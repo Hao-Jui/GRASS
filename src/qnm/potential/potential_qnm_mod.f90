@@ -77,6 +77,7 @@ module potential_qnm_mod
     ! product points (ray, cell, position, weights w(endpoint, kind), background jets, p/(e+p), trial jets, unphased
     ! density factor).
     integer, allocatable :: surface_first(:), surface_last(:), point_ray(:), point_cell(:)
+    real(wp), allocatable :: surface_first_weight(:)
     real(wp) :: surface_kernel(-SURFACE_KERNEL_HALF_WIDTH:SURFACE_KERNEL_HALF_WIDTH) = 0._wp
     real(wp), allocatable :: point_x(:), point_w(:,:,:), point_q(:,:,:), point_ratio(:), point_trials(:,:,:)
     complex(wp), allocatable :: point_density(:,:,:)
@@ -836,6 +837,7 @@ contains
       n_points = size(setup%point_x)
       allocate(setup%point_trials(3,nt,n_points), setup%point_density(10,nt,n_points))
       setup%surface_first = products%first
+      setup%surface_first_weight = products%first_weight
       setup%surface_last = products%last
       setup%surface_kernel = products%kernel
       do j = 1, grid%n_mu
@@ -1100,7 +1102,8 @@ contains
           nodal_matter(:,:,:,0,node) = matter(:,:,1:3,node,j)
         end do
         allocate(delta_rhs(10,nt,lo:hi,0:0), zeroth(10,10,3,lo:hi,0:0), first_moment(10,10,3,lo:hi,0:0))
-        call surface_moment_rows(setup%surface_kernel, lo, hi, setup%grid%s, node_factor, node_phase, &
+        call surface_moment_rows(setup%surface_kernel, lo, hi, setup%surface_first_weight(j), setup%grid%s, &
+          node_factor, node_phase, &
           setup%point_cell(first:last), setup%point_x(first:last), setup%point_w(:,:,first:last), point_factor, &
           point_phase, setup%point_density(:,:,first:last), point_sources, point_matter, rows, nodal_matter, delta_rhs, &
           zeroth, first_moment)
@@ -2215,7 +2218,8 @@ contains
           end do
         end do
         allocate(delta(10,nt,lo:hi,0:order), zeroth(10,10,3,lo:hi,0:order), first_moment(10,10,3,lo:hi,0:order))
-        call surface_moment_rows(setup%surface_kernel, lo, hi, setup%grid%s, node_factor, node_phase, &
+        call surface_moment_rows(setup%surface_kernel, lo, hi, setup%surface_first_weight(j), setup%grid%s, &
+          node_factor, node_phase, &
           setup%point_cell(first:last), setup%point_x(first:last), setup%point_w(:,:,first:last), point_factor, &
           point_phase, setup%point_density(:,:,first:last), sources_point, matter_point, rows, nodal_matter, delta, &
           zeroth, first_moment)
