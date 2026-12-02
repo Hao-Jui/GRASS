@@ -34,7 +34,7 @@ while [ "$#" -gt 0 ]; do
   }
   NR == FNR { if ($0 !~ /^#/) reference[++lines] = $0; next }
   /^ +Non-radial modes$/ { active = 1; blocks++ }
-  /^ *$/ || /^ *\[Note: GH spread / { active = 0 }
+  /^ *$/ || /^ *\[Note: / { active = 0 }
   active {
     if (!matches($0, reference[++line])) {
       print "FAIL: expected " reference[line] "\n           got " $0

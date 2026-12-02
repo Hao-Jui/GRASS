@@ -306,14 +306,6 @@ contains
             'f =', real(quasiradial_mode_omega(n),wp)/quasiradial_omega_per_hz, &
             ' Hz   Im =', aimag(quasiradial_mode_omega(n))/quasiradial_omega_per_hz, ' Hz', trim(tt_estimates(n))
         end do
-        if (Omega_e == 0._wp) then
-          write(out_unit,"(A)") ' [Note: Omega = 0, Dirac gauge: real spectrum; Im is nonzero only for unstable modes.]'
-        else
-          write(out_unit,"(A)") ' [Note: Imaginary parts are dominated by discretisation and are not converged.]'
-          if (allocated(mode_names)) write(out_unit,"(A)") ' [Note: names from the dominant degree l (its share of' // &
-            ' the kinetic norm follows the name) and the equatorial nodes; ? marks unequal ray node counts,' // &
-            ' a share <= 0.5 or a repeated name.]'
-        end if
       end if
       write(out_unit,"(/,A)") '           Non-radial modes'
       if (.not. non_radial_modes) then
@@ -357,6 +349,19 @@ contains
   if (gh_status == 0) then
     write(*,"(A)") gh_spread_note
     write(prop_unit,"(A)") gh_spread_note
+  end if
+  if (len_trim(quasiradial_unavailable) == 0) then
+    do i = 1, 2
+      out_unit = merge(6, prop_unit, i == 1)
+      if (Omega_e == 0._wp) then
+        write(out_unit,"(A)") '[Note: Omega = 0, Dirac gauge: real spectrum; Im is nonzero only for unstable modes.]'
+      else
+        write(out_unit,"(A)") '[Note: Imaginary parts are dominated by discretisation and are not converged.]'
+        if (allocated(mode_names)) write(out_unit,"(A)") '[Note: names from the dominant degree l (its share of' // &
+          ' the kinetic norm follows the name) and the equatorial nodes; ? marks unequal ray node counts,' // &
+          ' a share <= 0.5 or a repeated name.]'
+      end if
+    end do
   end if
   close(prop_unit)
 end subroutine print_converged_block

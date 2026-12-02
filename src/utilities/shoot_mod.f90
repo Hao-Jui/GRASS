@@ -188,6 +188,11 @@ contains
       end if
     end do
 
+    rho0 = n0_at_h(h_center)
+    ee   = e_at_h(h_center)
+    write(unit=*, fmt=*) " "
+    write(*,'(A,2es18.9)') "converged rho0, ee:", rho0, ee
+    
     if (.not. neutral_active) then
       output = .true.
       if (kepler_active) then
@@ -203,10 +208,6 @@ contains
     end if
     output = .false.
 
-    rho0 = n0_at_h(h_center)
-    ee   = e_at_h(h_center)
-    write(unit=*, fmt=*) " "
-    write(*,'(A,2es18.9)') "converged rho0, ee:", rho0, ee
     call print_converged_block(rho0, ee)
   end subroutine shoot_single
 
