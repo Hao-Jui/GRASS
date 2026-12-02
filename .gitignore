@@ -31,7 +31,8 @@ Res/
 
 # Project-level AI config
 CLAUDE.md
-
+AGENTS.md
+GEMINI.md
 # macOS metadata
 .DS_Store
 **/.DS_Store

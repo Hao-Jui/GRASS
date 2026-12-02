@@ -51,8 +51,8 @@ program grass
       displacement_rotating_trials(1,1), ',', displacement_rotating_trials(2,1), ') for m=0', &
       ' | survey (Hz)=[', trim(lower), ', ', trim(upper), ']'
   end block
-  write(*,*) "SACRA initial-data export: ", sacra_export
-  write(*,*) "SpEC initial-data export: ", spec_export
+  if (sacra_export) write(*,*) "SACRA initial-data export"
+  if (spec_export)  write(*,*) "SpEC initial-data export"
   block
     character(len=10), parameter :: mu_names(3) = ["Uniform   ", "Legendre  ", "Chebyshev "]
   write(*,*) "mu-grid: ", trim(mu_names(angular_collocation))

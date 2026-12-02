@@ -159,7 +159,7 @@ contains
     tt_estimates = ''
     if (allocated(quasiradial_mode_tt)) then
       do n = 1, min(size(tt_estimates), size(quasiradial_mode_tt))
-        if (ieee_is_finite(quasiradial_mode_tt(n))) write(tt_estimates(n),"(A,ES18.9,A)") &
+        if (ieee_is_finite(quasiradial_mode_tt(n))) write(tt_estimates(n),"(A,ES15.6,A)") &
           '   (TT estimate =', quasiradial_mode_tt(n)/quasiradial_omega_per_hz, ' Hz)'
       end do
     end if
@@ -252,7 +252,7 @@ contains
           mode_label = 'F'
           if (j > 0) write(mode_label,"(A,I0)") 'H', j
           j = j + 1
-          write(out_unit,"(6X,A,1X,A,1X,A,ES18.9,A,ES18.9,2A)") &
+          write(out_unit,"(6X,A,1X,A,1X,A,ES15.6,A,ES15.6,2A)") &
             repeat(' ',label_width-len_trim(mode_label))//trim(mode_label), node_pairs(n)(:node_width), &
             'f =', real(quasiradial_mode_omega(n),wp)/quasiradial_omega_per_hz, &
             ' Hz   Im =', aimag(quasiradial_mode_omega(n))/quasiradial_omega_per_hz, ' Hz', trim(tt_estimates(n))
@@ -260,7 +260,7 @@ contains
         if (.not. all(labelled)) write(out_unit,"(A)") ' Further roots repeating a node count:'
         do n = 1, size(quasiradial_mode_omega)
           if (labelled(n)) cycle
-          write(out_unit,"(6X,A,1X,A,1X,A,ES18.9,A,ES18.9,2A)") &
+          write(out_unit,"(6X,A,1X,A,1X,A,ES15.6,A,ES15.6,2A)") &
             repeat(' ',label_width), node_pairs(n)(:node_width), &
             'f =', real(quasiradial_mode_omega(n),wp)/quasiradial_omega_per_hz, &
             ' Hz   Im =', aimag(quasiradial_mode_omega(n))/quasiradial_omega_per_hz, ' Hz', trim(tt_estimates(n))
@@ -290,15 +290,15 @@ contains
               if (allocated(modes%truncation_shifts)) then
                 if (ieee_is_finite(real(modes%truncation_shifts(n),wp)) .and. &
                     ieee_is_finite(aimag(modes%truncation_shifts(n)))) then
-                  write(frequency_shift,"(ES18.9)") real(modes%truncation_shifts(n),wp)/quasiradial_omega_per_hz
-                  write(damping_shift,"(ES18.9)") aimag(modes%truncation_shifts(n))/quasiradial_omega_per_hz
+                  write(frequency_shift,"(ES12.3)") real(modes%truncation_shifts(n),wp)/quasiradial_omega_per_hz
+                  write(damping_shift,"(ES12.3)") aimag(modes%truncation_shifts(n))/quasiradial_omega_per_hz
                 end if
               end if
-              write(out_unit,"(6X,A,I0,1X,A,I0,A,I0,A,1X,A,ES18.9,A,ES18.9,5A)") &
+              write(out_unit,"(6X,A,I0,1X,A,I0,A,I0,A,1X,A,ES15.6,A,ES15.6,5A)") &
                 'l=', modes%degrees(n), '(', modes%nodes(2,n), ',', modes%nodes(1,n), ')', &
                 'f =', real(modes%omega(n),wp)/quasiradial_omega_per_hz, &
                 ' Hz   Im =', aimag(modes%omega(n))/quasiradial_omega_per_hz, &
-                ' Hz   df =', frequency_shift, ' Hz   dIm =', damping_shift, ' Hz'
+                ' Hz   df =', trim(frequency_shift), ' Hz   dIm =', trim(damping_shift), ' Hz'
             end do
           end associate
         end do
