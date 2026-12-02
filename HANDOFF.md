@@ -6,6 +6,25 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — CLOSED: certified contour-count route for the survey (endpoint bound q_A = 5e110)
+
+- Experiment of `records/qnm/survey_complexity_handoff.md` "First decision" (Codex sol xhigh, scratch prototype, no
+  production edit; evidence copied to `records/qnm/survey_contour_endpoint_evidence/EVIDENCE.md`, scratch tree
+  `/private/tmp/grass-contour-endpoint.q4N3MV`). SLy_HP chi .10 401x16, t = 67, coupled matrix H at endpoint A.
+- [M] Rigorous factor residual bound q_A = 4.97e110 (bar < 1): dominated by absolute triangular amplification;
+  largest input allowance is dot-product rounding. Rigorous Schur overlap not obtained (metric comparison bound
+  3.5e92). Pre-registered closing condition met; stopped at A, edge not run.
+- [M] Report-only: plain relative residual of the factorisation 1.51e-14; min pivot modulus 9.0e-3; pivot growth
+  0.914; fill 54.56e6 nonzeros inside 1.195 GiB; Schur return from H vs native S differs 1.0e-11 (floating point);
+  all matrix coefficients inside their enclosures. Factor of H 2.47 s; assembly with enclosures 139 s and
+  verification 161 s are instrument costs; peak 3.0 GiB.
+- Verdict: the VERIFIED (interval-certified) contour count is closed; worst-case triangular bounds are useless at
+  N = 64,003. Scope limit: this says nothing about an uncertified contour method (floating-point argument count or
+  contour-moment eigensolver on H, coverage checked a posteriori against the native catalogue); the plain numbers
+  above (1.5e-14 residual, 2.5 s per factor of H) are compatible with one. Not designed, not funded. Reopen the
+  certified route only with a structured (blockwise or a-posteriori residual) bound replacing the triangular one.
+- Astra's runner-up (regional enumeration of the fitted models, forecast 81 s) has a floor above 60 s; not started.
+
 ## 2026-12-02 — Pure-receiver loader: implemented in lane, NOT landed; rotating pins move up to 2.7e-6, cause open
 
 - Lane pure_receiver (Codex sol high, base c7ec305, commits 59e58f8 + a7baa88, 10 files +260/−556, no production
