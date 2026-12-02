@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — SR core + analytic HP04 SLy crust: Opus lane dispatched (owner request)
+
+- Owner: "revise eos/SR_Lindblom to attach analytic HP SLy crust to SR core smoothly then regen MPA1_SR.dat".
+- Lane: new worktree `~/ptmp/GRASS.wt/sr_hp` (detached at dev 1bb033c), brief
+  `~/.celephais/briefs/brief_srhp_opus_20261201.md`. Design proposed: blend ln Gamma between the spectral core and
+  HP04 over a window below p0 (core coefficients untouched for p >= p0), first law integrated upward from the crust
+  (crust exactly HP04; core energy constant set by the crust, not Lindblom's e0), Γ_s = 1.58425, h_s = 1. Step 0
+  measures Γ_HP, e_HP at p0 first; STOP for the owner if e(p0) differs from e0 by > 5 %.
+- The new table is written in the lane worktree only: the stage-3 lane is measuring against the current
+  `eos/MPA1_SR.dat` (md5 89f51f43a871c5a8ea77b402001e588a, legacy polytropic start; copy kept at
+  `~/.celephais/backups/MPA1_SR.legacy_tail_89f51f43.dat`). Install into the main tree after stage 3 reports.
+- Other generator forms (`legacy`, `quadratic_gamma_v1`, `sly_causal`) are NOT deleted in this lane; inventory comes
+  back for the owner's ruling under the one-SR-form rule.
+
 ## 2026-12-01 — Owner ruling: surface-moment rows over the whole fluid (option 1); stage 3 dispatched
 
 - Owner chose "1" of: whole fluid / table-driven depth / fixed last−40. One rule, no seam; the support-start,
