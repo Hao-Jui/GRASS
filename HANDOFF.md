@@ -6,6 +6,23 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — LANDED (cherry-picks of 1677370, 07a65a0): classifier on contracted jets; terminal Muller value certified once
+
+- Lane seededpole (Codex sol high, base efa6631), rows 2 and 5 of `records/qnm/solver_complexity.md`; 5 files,
+  +83/−37; one internal addition `checked_value` (reuses the checked call at `displacement_qnm_mod.f90:1732`).
+- [M] Seeded F (8,3), SLy_HP chi .10, 801x16, one thread, same build: classifier 3.683 -> 0.756 s; Muller
+  evaluations 16.308 -> 14.093 s (six -> five ordinary calls + one checked; terminal scalar bits equal);
+  process wall 42.83 -> 40.15 -> 39.75 s. Pole bits 40001AA9ADF539E1 3EA8EA376C73EE38, TT 3EA8EF2C0D3B68AB,
+  vector, diagnostics, classification, iterations, stop, spread: identical. Callers of `classify_qnm_root` and
+  `muller_qnm_root` (displacement, potential, Newton fallback, rational and polynomial polish, tests): 81 native
+  traces identical. Production survey 401x16: 19 mode lines byte-identical. Suite 74/74 in 626 s (longer than the
+  usual ~472 s; host shared with another lane, not attributed), 66 pin lines identical.
+- Row 1 (keep the projection through TT): scratch driver only, no commit. TT readout 8.719 -> 2.115 s, seeded
+  process 39.75 -> 32.48 s. No tracked caller had the waste (confirmed from code at acceptance).
+- Unverified: two historical IL replays (lane's note). Evidence
+  `/private/tmp/grass-solver-cost.5knLNT/seeded-pole-efa6631/evidence.md` (scratch, not tracked).
+- Seeded process now ~39.8 s on dev (pre-whole-fluid ~27 s); no gain on the production survey from these rows.
+
 ## 2026-12-02 — Astra design round dispatched: intrinsic complexity and redesign of the production survey
 
 - Owner request (per-spawn permission, fast tier): complete freedom to replace formulation, workflow, matrix
