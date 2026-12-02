@@ -6,6 +6,26 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — CLOSED: structured/regional replacement of the fitted-model eigen-solves (dense is faster)
+
+- Lane fitspectra (Codex sol xhigh, fast tier, scratch only; evidence `records/qnm/fit_spectra_evidence/
+  evidence.md`, raw capture `/private/tmp/grass-fit-spectra.Nt1csK`). SLy_HP chi .10 401x16, dev 3342b46.
+- [M] Four spectrum calls, (d, t, p, m), dense total / shifted solve / `zgeev` / regional boundary count, seconds:
+  primary 1 (1675, 67, 3, 8) 2.347 / 0.353 / 1.984 / 7.827; guard 1 (1139, 67, 2, 8) 0.819 / 0.120 / 0.694 / 3.863;
+  primary 2 (2680, 67, 3, 13) 8.128 / 1.137 / 6.960 / 18.612; guard 2 (2077, 67, 2, 15) 4.036 / 0.563 / 3.456 /
+  10.620. Sum: dense 15.330 s (zgeev 13.09 s, shifted solves 2.17 s); regional counts alone 40.922 s.
+- Verdict: closed by the pre-registered rule. Support-chain elimination (record row 10) could save at most 2.17 s
+  (< 3 s bar), not replayed. Regional enumeration costs 2.7x the dense solve before any root is extracted.
+  Astra's runner-up forecast (81 s) refuted on its main term.
+- Report-only: winding counts stable under doubling and equal to the dense counts in all 32 ellipses; primary 2
+  has 69 and 70 roots in ellipses 6 and 8 (each with one denominator zero); native polish rejects 134 of that
+  call's 153 seeds. Candidate equivalence, controls and offline polish not run (stopped at the timing floor).
+- Dispatcher check: the dense calls already request eigenvalues only (`qnm_mode_mod.f90:2360,2444,2453`, jobs
+  'N','N'), so there is no eigenvector waste to remove. Remaining lever on these 13 s is threaded LAPACK (owner
+  rule: single thread) or fewer/smaller fits (p, m), which is a change of the fit, not an exact saving.
+- Observation worth a look if anyone returns here: 134 of 153 seeds of one call die in polish (spurious model
+  roots in two ellipses); the polish cost of those was not separated.
+
 ## 2026-12-02 — Fitted-model eigen-solve comparison dispatched (owner: sol, fast tier for this lane)
 
 - Codex sol xhigh, fast tier by owner order (launcher `~/.celephais/lanes/fitspectra_launch.sh`), worktree
