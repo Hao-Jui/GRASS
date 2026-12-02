@@ -6,6 +6,25 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-01 — SLy_HP pole Im settles on TT once the moment support covers the crust (seam was the cause)
+
+- [M] Sonnet lane, scratch variants of `perturbation_grid_mod.f90:538-539` only (code = dev ae4140f), SLy_HP chi .10,
+  seeded F (8,3), 801x16, TT 7.4310e-7:
+  | support start | Re | Im | abs(Im−TT)/TT | wall | peak |
+  | last−11 (dev) | 2.0130337809 | −7.6583e-6 | 11.3x | 26.8 s | 6.86 GB |
+  | last−20 | 2.0130189270 | +7.5617e-7 | 1.76 % | 26.9 s | 6.87 GB |
+  | last−40 | 2.0130189539 | +7.4404e-7 | 0.13 % | 28.3 s | 6.92 GB |
+  | whole fluid (clamp) | 2.0130189505 | +7.4252e-7 | 0.08 % | 87.8 s | 7.45 GB |
+  Im spread over the last three 1.4e-8; Re moves 2.7e-8 then 3.4e-9. No refusal at `:562`, residuals <= 5.6e-16.
+- Verdict (pre-registered rule met): the wrong-signed Im on SLy_HP came from the seam between moment rows and nodal
+  rows sitting inside the steep crust, not from radial under-resolution. Supersedes "crusted-table Im unusable at
+  801 nodes" for this table. Dev Re on SLy_HP is off by 7.4e-6 relative for the same reason.
+- Scope: one table, one spin, seeded route. Not run: chi .30, raw-crust tables (MPA1_crust, SLy), MPA1_SR (whose
+  support change would also move its 0.98 %), survey route cost. Whole fluid costs 3.3x seeded wall; ~0.07 s per
+  extra cell between last−20 and last−40.
+- Not implemented. Owner decision: how deep the production support goes (whole fluid vs table-driven depth).
+  Logs: scratchpad `supportsweep/runs/`.
+
 ## 2026-12-01 — LANDED: item 4 (grid-anchored moment support, continuous) + steep-panel bisection + zero-span panel fix
 
 - Owner "land item 4 once the checks pass". Squash of a32143d, 9f2aaf3, a238847, eed718e, 4144d31 (12 files). Suite
