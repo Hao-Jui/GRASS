@@ -1,6 +1,6 @@
 ! 1D shooting for FIX2 via r_ratio: Newton in x = logit(r_ratio),
 ! with finite-difference Jacobian, Broyden updates, and Armijo
-! backtracking.  Targets chi_goal or J_goal while h_center is fixed.
+! backtracking.  Targets chi_goal, J_goal or Mb_goal while h_center is fixed.
 
 module shoot_solver_1d_r_ratio_mod
   use precision_mod, only: wp
@@ -9,9 +9,10 @@ module shoot_solver_1d_r_ratio_mod
   real(wp), parameter :: RR_CAP = 0.5_wp
 
 contains
-  pure function fix2_residual(fix2, ang_mom, chi, j_goal, chi_goal) result(residual)
+  pure function fix2_residual(fix2, ang_mom, chi, j_goal, chi_goal, mb, mb_goal) result(residual)
     character(*), intent(in) :: fix2
     real(wp), intent(in) :: ang_mom, chi, j_goal, chi_goal
+    real(wp), intent(in), optional :: mb, mb_goal ! baryon mass in M_sun and its target, for Mb_goal
     real(wp) :: residual
 
     select case (trim(fix2))
@@ -19,6 +20,9 @@ contains
       residual = j_goal / ang_mom - 1._wp
     case ('chi_goal')
       residual = chi / chi_goal - 1._wp
+    case ('Mb_goal')
+      if (.not. (present(mb) .and. present(mb_goal))) error stop "fix2_residual: Mb_goal needs the baryon mass"
+      residual = mb / mb_goal - 1._wp
     case default
       error stop "fix2_residual: unknown FIX2"
     end select
@@ -105,7 +109,7 @@ module shoot_solver_1d_r_ratio_helpers_mod
   use precision_mod, only: wp
   use analysis_mod, only: mass_radius
   use eos_mod, only: n0_at_h, e_at_h
-  use para_mod, only: wp, h_center, r_ratio, ang_mom, chi, J_goal, chi_goal, FIX2
+  use para_mod, only: wp, h_center, r_ratio, ang_mom, chi, J_goal, chi_goal, FIX2, mass_0, MSUN, Mb_goal
   use shoot_solver_1d_types_mod, only: newton_state_1d, evaluation_function_1d
   use shoot_solver_1d_r_ratio_mod, only: fix2_residual, from_solver_coord_rp, to_solver_coord_rp
   use rotation_solver_mod, only: rotation_solver
@@ -124,7 +128,7 @@ contains
     rho0 = n0_at_h(h_center)
     ee   = e_at_h (h_center)
 
-    F = fix2_residual(FIX2, ang_mom, chi, J_goal, chi_goal)
+    F = fix2_residual(FIX2, ang_mom, chi, J_goal, chi_goal, mass_0/MSUN, Mb_goal)
   end subroutine evaluate_solution_rp
 
   subroutine build_jacobian_rp(state, x, F, rr, hc, rho0, ee, reuse_base)

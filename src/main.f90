@@ -17,6 +17,7 @@ program grass
   use starting_model_mod, only: initialize_starting_model
   use MRcurve_mod, only: MRcurve
   use constantJ_mod, only: constantJ
+  use constantMb_mod, only: constantMb
   use qnm_survey_route_mod, only: potential_rotating_trials, displacement_rotating_trials
   implicit none
   real(wp) :: hamL2
@@ -91,6 +92,8 @@ program grass
     call initialize_starting_model()
   case(4)
     call constantJ
+  case(5)
+    call constantMb
   case default
     write(error_unit,*) "Unknown task."; stop 3221
   end select

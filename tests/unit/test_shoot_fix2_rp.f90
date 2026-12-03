@@ -34,5 +34,8 @@ program test_shoot_fix2_rp
   call assert_near('J target residual is zero', 0._wp, &
       fix2_residual('J_goal', 1.5_wp, 0.6_wp, 1.5_wp, 0.5_wp), 1.e-14_wp)
 
+  call assert_near('Mb residual', 0.05_wp, &
+      fix2_residual('Mb_goal', 1._wp, 0.6_wp, 1.5_wp, 0.5_wp, 2.1_wp, 2._wp), 1.e-14_wp)
+
   call test_summary('test_shoot_fix2_rp')
 end program test_shoot_fix2_rp
