@@ -6,6 +6,34 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — m = 0 neutral points at fixed Mb sit on the J minimum within sampling; (Mb, J) plane figure in the manuscript
+
+- Runs on dev 582139b, MPA1_SR 401 x 41, shoot tolerance 1e-5: `constantMb` sweeps at Mb = 2.5, 2.7-3.0 (static
+  start) and 3.1-3.4 (start axis ratio 0.70, e_c seed 1.2e15), then `SHOOT_2D`, `FIX1 = "Mb_goal"`,
+  `FIX2 = "neutral"`, `neutral_m = 0`, trials (3,1), seeded from each sweep's minimum-J row; first use of the m = 0
+  route at fixed Mb, all four certified (axis shift 2.7e-5 to 6.6e-5, limit 1e-3), ~100 s and 0.35 GiB each.
+  Logs `~/.celephais/logs/mb_supra_evidence_20261202.tar.zst` (md5 a8f4a8d0...), `mb_plane_evidence_20261202.tar.zst`
+  (md5 23e19763...).
+- Mb: J minimum by 3-row parabola in ln e_c (e_c, J) | neutral point (e_c, J, M, axis ratio) | e_c offset
+  3.1: 1.99995e15, 1.7732096 | 2.007585e15, 1.772958, 2.551577, 0.94633 | +0.38 %
+  3.2: 1.93076e15, 3.0999228 | 1.936966e15, 3.099994, 2.646698, 0.85982 | +0.32 %
+  3.3: 1.87411e15, 4.0885722 | 1.879268e15, 4.088590, 2.739548, 0.78755 | +0.28 %
+  3.4: 1.82778e15, 4.9538026 | 1.832155e15, 4.953829, 2.830705, 0.72330 | +0.24 %
+- Reading: J agrees to <= 2.3e-5 relative at 3.2-3.4. At 3.1 the neutral J is 1.4e-4 BELOW the fitted minimum:
+  shoot-tolerance noise (Mb matched to 1e-5, neutral model Mb 3.099975; dJ/dMb along the turning line ~ 13). The J
+  change over one 0.65 % density step near the minimum (~5e-5) is below that noise, so the +0.2 to +0.4 % density
+  offsets (same sign as the +0.2 to +0.7 % at fixed J) are NOT resolved. Reopening: to bound the offset below
+  0.1 %, rerun ~7 models around each minimum at shoot tolerance ~1e-8 (ACCURACY is a parameter in the panel).
+- Mb = 3.4 start at axis ratio 0.65, e_c 1.2e15: "ERROR STOP r_e cannot be found" at once; 0.70 works.
+- Sweep walls: 581-838 s (Mb 2.5-3.0, 80-127 rows), 946 / 818 / 758 / 528 s (3.1-3.4, 154 / 136 / 116 / 94 rows);
+  no stalls in these nine.
+- Manuscript (uncommitted): new `matlab/MbJPlaneMPA1.m` -> `plots/mb_j_plane_mpa1.pdf` (100 stable-branch models, fold
+  line through the nine measured turning points, eight m = 0 neutral crosses, two arrows), included in `main.tex`
+  after the nonrotating turning-point sentence with a three-sentence paragraph and `fig:mbj`; compiles.
+  `ConstMbMassRadiusMPA1.m` now plots 1e3 (J/J_min - 1) against e_c for Mb 3.1-3.4 with turning and m = 0 neutral
+  marks; data `matlab/Dat/mbj_plane_mpa1.tsv` (1,089 rows), `neutral_m0_constmb_mpa1.tsv`; the Mb 2.0-2.6 M-R version
+  and its TSV are in `/tmp/claude-501/*bak_lowmass*` only (m = 2 TSV still in `Dat/`, unused). Axis symbol e_c.
+
 ## 2026-12-02 — Constant-Mb curves Mb = 2.0, 2.2, 2.4, 2.6 with m = 2 neutral points (MPA1_SR); one sweep lost its file to a stall
 
 - Runs on dev 6dde014, 401 x 41, mode solvers off: `constantMb` (run_task 5) and the panel route `SHOOT_2D`,
