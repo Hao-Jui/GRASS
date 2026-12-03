@@ -6,6 +6,30 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — constantJ rewritten (ca294c0); MPA1_SR constant-J mass-radius data and figure remade
+
+- `src/utilities/constantJ_mod.f90` (run_task 4): `SHOOT_2D` to the panel's `M_goal` and `J_goal`, then central
+  enthalpy stepped downward (stop above Omega_e/Omega_K = KEPLER_FRACTION, or areal R > 30 km) and, from the
+  re-solved start model, upward (stop 0.3 % below the maximum baryon mass). J_goal = 0: static branch
+  (`SHOOT_FIX1_HC` start, plain solves at r_ratio 1). Rows printed live; combined sequence in increasing e_c in
+  `Cont/constant_J.dat`; row now ends with the areal radius. Forces FIX1 = "M_goal".
+- Measured with H_STEP 1.005, KEPLER_FRACTION 0.95, M_goal 1.8, MPA1_SR (md5 4530d800...), 401 x 41:
+  J = 0 / 0.5 / 1 / 1.5 / 2: rows 664 / 436 / 382 / 344 / 313; M_max 2.500903 / 2.505051 / 2.517372 / 2.537498 /
+  2.564855 M_sun at R 11.524 / 11.544 / 11.595 / 11.699 / 11.831 km; low end M 0.119 (R 30.5 km) / 0.855 / 1.196 /
+  1.462 / 1.687 at 95-98 % of Kepler. Wall 2 min (J = 0), 27-33 min rotating (~5 s per sample: Jacobian rebuilt
+  per sample). No kink at the join (second differences of M, R). Evidence
+  `~/.celephais/logs/constj_mr_evidence_20261202.tar.zst` (md5 1bbf0804ed60e4f17293ed186bc8d401).
+- Owner then ordered a 5x coarser step: committed values are H_STEP 1.025 and KEPLER_FRACTION 0.80 (the Kepler
+  ratio rises 0.84 -> 0.97 over the last five fine steps at J = 0.5, so 0.95 would step past shedding). NOT RUN at
+  these values. Known hazards: a shoot failure on either leg is an `error stop` and loses the combined file; the
+  second start must use the panel's axis-ratio seed (J = 0.5 crashed with `r_e cannot be found` before that fix).
+- Earlier defects in this lane, for the record: the first sol sweep walked up from 2.5e14 g/cm^3 (my brief) and
+  spent 80 % of its time in stalls; a J = 2 binary carried J = 1.5 (cause not pinned; build dirs of one worktree
+  share `bin/libgrass.a`), caught by its first row and rebuilt.
+- Manuscript (uncommitted there): `matlab/Dat/tov_mass_radius_mpa1.tsv` (2139 rows, five J), `TovMassRadiusMPA1.m`
+  (five curves, turning-point dots, xlim 10-20 km), `plots/tov_mass_radius_mpa1.pdf` rendered and read. J = 0 here
+  is GRASS static, not OscillationTub. Text not edited.
+
 ## 2026-12-02 — Stalled fixed-J shoot: 80 % of its 142 s is line-search trial solves (diagnosis, no fix)
 
 - Record `records/core/shoot_stall_diagnosis.md` (Codex sol; logs `~/.celephais/logs/shootstall_evidence_20261202.tar.zst`,
