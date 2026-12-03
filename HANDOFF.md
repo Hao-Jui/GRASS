@@ -6,6 +6,30 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Constant-Mb curves Mb = 2.0, 2.2, 2.4, 2.6 with m = 2 neutral points (MPA1_SR); one sweep lost its file to a stall
+
+- Runs on dev 6dde014, 401 x 41, mode solvers off: `constantMb` (run_task 5) and the panel route `SHOOT_2D`,
+  `FIX1 = "Mb_goal"`, `FIX2 = "neutral"`, `neutral_m = 2`, trials (5,2), each once per mass, eight jobs at once.
+  Logs `~/.celephais/logs/mbcurves_evidence_20261202.tar.zst` (md5 90f68ebc56ee42b3959e7b852afecb74).
+- Curves: 64 / 70 / 76 / 85 rows, 428 / 474 / 658 / 557 s; static ends M 1.76777 / 1.91903 / 2.06545 / 2.20676,
+  R 12.729 / 12.709 / 12.652 / 12.543 km; fast ends at 97.2 / 98.5 / 94.9 / 96.2 % of Kepler. J decreases with central
+  density on every row of all four: no turning point (all below the static maximum Mb 3.048), hence no m = 0 point.
+- m = 2 neutral points, all certified at (6,3) (Mb: e_c, M, R km, axis ratio, Omega_e Hz, J, Omega/Omega_K):
+  2.0: 7.2692e14, 1.799052, 14.9885, 0.71468, 949.01, 1.9061, 0.7026 | 2.2: 7.8546e14, 1.954741, 14.6989, 0.73659,
+  967.23, 2.1521, 0.6705 | 2.4: 8.5357e14, 2.105596, 14.4208, 0.75726, 984.75, 2.3936, 0.6427 |
+  2.6: 9.3702e14, 2.251295, 14.1285, 0.77759, 1002.24, 2.6262, 0.6171. 133-150 s, 1.3-1.5 GiB each.
+- DEFECT seen, not fixed: Mb = 2.4 stalled on the step after its row 76 (94.9 % of Kepler, just under the 0.95
+  stop; "Shooting stalled (er= 6.824E-04)", rc 1) and `Cont/constant_Mb.dat` was never written; its rows were
+  recovered from the `constMb:` lines of the log. Same known limit as constantJ: a failed shoot loses the combined
+  file. Cause candidates not separated: no model at the next density below shedding, or line search failing near it.
+- Last row of each curve is the axis-ratio shoot at the static density (axis ratio 0.99998), not the exact static
+  solve the 1.5-step rule was meant to add: with the downward leg run first from a static start (panel r_ratio = 1)
+  the upward leg is skipped (`constantMb_mod.f90`, `r_ratio_seed < 1`). Mass differs from the exact static star by
+  1.2e-5 at Mb = 2.0 (1.767772 vs 1.767760).
+- Manuscript (uncommitted): `matlab/ConstMbMassRadiusMPA1.m`, `matlab/Dat/constmb_mass_radius_mpa1.tsv` (295 rows),
+  `matlab/Dat/neutral_m2_constmb_mpa1.tsv`, `plots/constmb_mass_radius_mpa1.pdf` (rendered, read). Also
+  `TovMassRadiusMPA1.m`: zoom inset at the turning points, neutral marker x.
+
 ## 2026-12-02 — Neutral point at fixed J landed (7d4046d): FIX1 = "neutral", FIX2 = "J_goal"; MPA1_SR m = 0 points on the M-R figure
 
 - Route: `SHOOT_2D` with `FIX1 = "neutral"`, `FIX2 = "J_goal"`; the old spelling (`FIX1` mass, `FIX2 = "neutral"`)
