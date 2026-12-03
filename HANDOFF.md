@@ -6,6 +6,25 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — constantMb landed (5e31f08, run_task 5); constantJ helpers shared; coarse constantJ step now run
+
+- `src/utilities/constantMb_mod.f90`: fixed baryon mass, central enthalpy stepped 0.5 %, axis ratio shot to Mb_goal
+  (`SHOOT_FIX2_RP`; `fix2_residual` gained case `Mb_goal` through two optional arguments,
+  `shoot_solver_1d_r_ratio_mod.f90:12`). Start = model at the panel's r_ratio (`SHOOT_FIX1_HC`). Down leg ends above
+  0.95 Omega_K. Up leg ends at the static star (when r + 1.5 dr > 1: one exact static solve), or 0.3 % past the
+  minimum of J, or 0.95 Omega_K. Density is the parameter because r_ratio and J both fold at the instability point.
+  Row builder and writer (`sequence_row`, `write_sequence`) are module procedures of `constantJ_mod`, used by both.
+- Tests, MPA1_SR 401 x 41 (logs `~/.celephais/logs/seqcheck_evidence_20261202.tar.zst`, md5 1adf71e4...):
+  - M_b = 2.0, start r_ratio 0.7: 64 rows, 7 min; ends at the static star M 1.767760, R 12.7293 km; last axis
+    ratios 0.9769, 0.9845, 0.9923, 1; fastest row Omega_e/Omega_K 0.970.
+  - M_b = 3.2 (static maximum 3.048): 136 rows, 13 min; J minimum 3.099973 at e_c 1.936e15, M 2.646698 (M minimum on
+    the same row), R 12.218 km; sequence ends 0.39 % above it; r_ratio peaks 2-3 rows later (0.85997): the fold.
+  - constantJ, committed coarse step (2.5 %, Kepler stop 0.80): J = 0 136 rows 38 s, M_max 2.500901; J = 1 76 rows
+    8.4 min, M_max 2.517309 (fine step 2.517372, -2.5e-5), low end at 0.815 Omega_K, M 1.2317 (fine 1.1961).
+  - `test_shoot_fix2_rp` 13 passed. Full suite not rerun. e_c monotone in all four files.
+- Not covered: a supramassive Mb_goal whose model at the panel's r_ratio does not exist (start shoot stalls);
+  shoot failure on a leg still loses the combined file.
+
 ## 2026-12-02 — constantJ rewritten (ca294c0); MPA1_SR constant-J mass-radius data and figure remade
 
 - `src/utilities/constantJ_mod.f90` (run_task 4): `SHOOT_2D` to the panel's `M_goal` and `J_goal`, then central
