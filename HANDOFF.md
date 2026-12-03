@@ -6,6 +6,21 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Mb = 3.1: dense sampling at the J minimum; neutral cross below the curve is the neutral shoot's own Mb miss
+
+- 41 solves at fixed e_c = 1.950e15 .. 2.050e15 (step 0.0025e15), same route as the Mb = 3.4 subset (axis seed
+  0.9463, shoot tolerance 1e-7), dev ebf4cae; all rc 0, |Mb - 3.1| <= 2.9e-7. Logs
+  `~/.celephais/logs/mb_dense31_evidence_20261202.tar.zst` (md5 38799d161fcb58af3455059a84914709).
+- Minimum by 3-point parabola: e_c 1.99994e15, J 1.7732091 (coarse fit: 1.99995e15, 1.7732096). The old 1e-5 rows
+  agree with the dense curve (1.995952e15: 1.773258 vs ~1.773262); the kink in the plotted curve was the coarse
+  spacing, not tolerance noise, correcting my earlier guess.
+- Neutral point (2.007585e15, J 1.772958, Mb 3.0999755): dense curve at that density gives J 1.77338, so the
+  neutral model is 4.2e-4 below it. Its Mb is 2.45e-5 below 3.1 (the 2D shoot's 1e-5 relative tolerance); ratio
+  17 per M_sun, consistent with dJ/dMb ~ 13 along the turning line. Offset in e_c unchanged: +0.38 %.
+  Reopening: rerun the Mb = 3.1 neutral shoot at tolerance 1e-7 to put the cross on the curve.
+- Data: `mbj_plane_mpa1.tsv` 1,125 -> 1,166 rows (previous file `/tmp/claude-501/mbj_plane_mpa1.bak_predense31.tsv`);
+  both figures re-rendered. `ConstMbMassRadiusMPA1.m` has an inset at the Mb = 3.4 minimum showing the solved points.
+
 ## 2026-12-02 — Mb = 3.4: dense sampling confirms the J minimum; neutral point 0.24 % higher in e_c, on the curve
 
 - 36 separate solves at fixed e_c = 1.795e15 .. 1.865e15 (step 0.002e15), `SHOOT_FIX2_RP`, `FIX2 = "Mb_goal"`,
