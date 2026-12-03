@@ -6,6 +6,25 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Mb = 3.4: dense sampling confirms the J minimum; neutral point 0.24 % higher in e_c, on the curve
+
+- 36 separate solves at fixed e_c = 1.795e15 .. 1.865e15 (step 0.002e15), `SHOOT_FIX2_RP`, `FIX2 = "Mb_goal"`,
+  axis seed 0.7233, shoot tolerance 1e-7 (panel `ACCURACY`), via `GRASS_E_CENTER`; MPA1_SR 401 x 41, dev 5cda90d;
+  all rc 0, |Mb - 3.4| <= 3.1e-7. Logs `~/.celephais/logs/mb_dense_evidence_20261202.tar.zst`
+  (md5 750ac5a74e657cbe1e6e1d06a0b7eec6).
+- J(e_c) is smooth at this tolerance (1.825: 4.953813844, 1.827: 4.953802605, 1.829: 4.953804006,
+  1.831: 4.953817981, 1.833: 4.953844466). Minimum by 3-point parabola: e_c 1.82778e15, J 4.9538017; identical to
+  the coarse-row fit (1.82778e15, 4.9538026). Coarse row at 1.83103e15 lies 9.6e-7 above the dense curve.
+- Neutral point (1.832155e15, J 4.953829): J on the dense curve at that density is 4.953832, so the point is on
+  the sequence and sits +0.24 % in e_c above the minimum, where J is 5.5e-6 (relative) above J_min.
+- The turning-point side is now located to well under 0.05 %. The remaining uncertainty is the neutral point's:
+  its certification shift (axis ratio 6.6e-5 between trial orders (3,1) and (4,2)) maps to ~0.1 % in e_c with
+  d ln(axis)/d ln(e_c) ~ 0.06 on this curve [my arithmetic, one finite difference]. So +0.24 % is about twice the
+  solver's own truncation estimate: not established as a physical offset; needs higher trial orders or grid.
+- Data: rows appended to `~/ptmp/Manuscript/GRASS/matlab/Dat/mbj_plane_mpa1.tsv` (1,089 -> 1,125 rows, header line
+  added, earlier rows untouched; previous file `/tmp/claude-501/mbj_plane_mpa1.bak_predense.tsv`). Both figures
+  re-rendered. Plane figure colormap now read from `/Users/horay/Data4Projects/gist_ncar_256.txt` (owner).
+
 ## 2026-12-02 — m = 0 neutral points at fixed Mb sit on the J minimum within sampling; (Mb, J) plane figure in the manuscript
 
 - Runs on dev 582139b, MPA1_SR 401 x 41, shoot tolerance 1e-5: `constantMb` sweeps at Mb = 2.5, 2.7-3.0 (static
