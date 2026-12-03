@@ -6,6 +6,37 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Dense turning points at fixed J and fixed Mb: m = 0 neutral point +0.24 to +0.40 % in e_c at every J, including J = 0.5
+
+- Runs on dev 7590881, MPA1_SR 401 x 41, shoot tolerance 1e-7, one solve per fixed e_c (`GRASS_E_CENTER`):
+  constant J = 0, 0.5, 1, 1.5, 2 (53 each, 1.950e15..2.080e15 step 0.0025e15; `SHOOT_FIX2_RP`, `FIX2 = "J_goal"`;
+  J = 0 by run_task OneModel at r_ratio 1), constant Mb = 3.2, 3.3 (41 each, step 0.002e15), and the Mb = 3.1 neutral
+  shoot again at 1e-7 (owner: only that one). 348 solves, all rc 0; |J - J_goal| <= 1.6e-7. Logs
+  `~/.celephais/logs/tp_dense_evidence_20261202.tar.zst` (md5 fc129cb4d7f45e1457c4e5adcb3d6ad2; run logs + rows, no
+  field dumps).
+- Mb = 3.1 neutral at 1e-7: e_c 2.007552e15, M 2.551601, J 1.773384, Mb 3.100000000, axis shift 1.5e-5. Now on the
+  dense curve (1.773382 at 2.0075e15), 9.9e-5 above J_min. The old cross (J 1.772958) was the 1e-5 shoot's Mb miss
+  (-2.45e-5): confirmed.
+- Turning point (3-point parabola in ln e_c on dense rows) vs neutral point, e_c in 1e15 g/cm^3:
+  J = 0: max M 2.5009061 at 2.04196 (no neutral point; coarse-row maximum was 2.0368)
+  J = 0.5: 2.5050540 at 2.03837 | neutral 2.04643 | +0.40 %, M/M_max - 1 = -2.6e-6
+  J = 1:   2.5173734 at 2.02788 | 2.03589 | +0.39 %, -2.6e-6
+  J = 1.5: 2.5375001 at 2.01123 | 2.01906 | +0.39 %, -2.4e-6
+  J = 2:   2.5648577 at 1.98954 | 1.99698 | +0.37 %, -2.2e-6
+  Mb = 3.1: J_min 1.7732091 at 1.99994 | 2.00755 | +0.38 % ; 3.2: 3.0999212 at 1.93076 | 1.93697 | +0.32 % ;
+  3.3: 4.0885703 at 1.87407 | 1.87927 | +0.28 % ; 3.4: 4.9538017 at 1.82778 | 1.83216 | +0.24 %.
+  This supersedes the coarse-row offsets of the fixed-J entry above (+0.19 to +0.69 %), which were sampling noise.
+- Reading [interpretation, not established]: the offset does not go to zero as J -> 0 (0.40 % at J = 0.5, axis
+  ratio 0.995), where the theorem is exact for the static star. A rotation effect should vanish there, so the
+  common ~0.4 % is more likely a bias of the neutral solver at this resolution and trial order (3,1) than physics.
+  Decisive check not run: the J = 0.5 neutral point at higher trial orders and at 801 radial nodes; if the offset
+  shrinks with either, it is numerical.
+- Figures (Manuscript, uncommitted): `ConstMbMassRadiusMPA1.m` inset shows all four curves with solved points;
+  `TovMassRadiusMPA1.m` now plots 1e3 (M/M_max - 1) against e_c with the same inset style (owner's inset position
+  and x-range kept). Data: `tov_mass_radius_mpa1.tsv` 2,139 -> 2,404 rows, `mbj_plane_mpa1.tsv` 1,166 -> 1,248,
+  `neutral_m0_constmb_mpa1.tsv` 3.1 row replaced (old row kept as a comment). Pre-merge copies in
+  `/tmp/claude-501/*bak_pretp*`.
+
 ## 2026-12-02 — Mb = 3.1: dense sampling at the J minimum; neutral cross below the curve is the neutral shoot's own Mb miss
 
 - 41 solves at fixed e_c = 1.950e15 .. 2.050e15 (step 0.0025e15), same route as the Mb = 3.4 subset (axis seed
