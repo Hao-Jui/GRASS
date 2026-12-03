@@ -6,6 +6,22 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Stalled fixed-J shoot: 80 % of its 142 s is line-search trial solves (diagnosis, no fix)
+
+- Record `records/core/shoot_stall_diagnosis.md` (Codex sol; logs `~/.celephais/logs/shootstall_evidence_20261202.tar.zst`,
+  md5 9f226a5cf47e136a6c560888b0dfcdad). Case: MPA1_SR 401 x 41, J_goal = 1, e_c 4.332e14 g/cm^3, where the largest J any
+  trial reached was 0.259: the target does not exist. Reference run reproduced (18 residuals and iteration counts).
+- Time split (141.9 s): 124 Armijo trial equilibria 100.8 s (`shoot_solver_1d_r_ratio_mod.f90:84-98`), 17 returns to
+  the base point 12.9 s (line 98), printed residuals 11.4 s, Jacobians 11.3 s, start 1.0 s. Every trial converged; no
+  cap, NaN or no-Omega exit. Four searches used all 15 halvings; after each, `shoot_mod.f90:314` refreshes the
+  Jacobian and retries. The stall counter (`shoot_mod.f90:90-91,165-174`, 8 steps, reset on a 1e-6 relative drop) was
+  reset once by a 1e-5 drop. A converging model (e_c 6.5e14): 3 trials, 7.4 s.
+- Lane's proposal, NOT implemented, untested: stop the axis-ratio shoot at the second exhausted search since the last
+  counter reset (saves 48 s here; could stop a reachable model that needs more refreshes). `line_search_rp` has one
+  call site (`shoot_mod.f90:312`, fixed-J and fixed-chi routes); the stall rule serves all three shoot modes.
+  Also unexamined: the unconditional return-to-base solve after every search (12.9 s) re-solves a known state.
+- Lane ran the whole job in its first turn without the acceptance reply. Worktree pruned after archive check.
+
 ## 2026-12-02 — CI after the fixes (42894bb): build-and-test passes, sanitizer still fails on two segfaults
 
 - `build-and-test` green: the three `test_eos` bitwise comparisons were the Linux failure (4-ulp bars pass). The
