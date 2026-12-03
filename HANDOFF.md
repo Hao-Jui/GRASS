@@ -6,6 +6,29 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-02 — Neutral point at fixed J landed (7d4046d): FIX1 = "neutral", FIX2 = "J_goal"; MPA1_SR m = 0 points on the M-R figure
+
+- Route: `SHOOT_2D` with `FIX1 = "neutral"`, `FIX2 = "J_goal"`; the old spelling (`FIX1` mass, `FIX2 = "neutral"`)
+  unchanged. One predicate `neutral_route_active` (`rotation_solver_mod.f90:30`) and one companion residual
+  `shoot_target_residual` (`neutral_constraint_mod.f90:81`, replaces three written-out mass residuals); residual
+  order stays [companion, neutral]. `FIX1 = "neutral"` with another FIX2, or outside `SHOOT_2D`, refuses. Fixed-J
+  certificate bounds |(d axis ratio/d lambda)_J (lambda_enriched - lambda)|/axis ratio by `neutral_point_tol`.
+  Codex sol lane, squash of ff3e275 + 6638723; evidence `~/.celephais/logs/neutralfixj_evidence_20261202.tar.zst`
+  (md5 9e41143e1b9f49c21e4614e697a79867).
+- Checks: lane, 7 rows byte-identical to before on printed lines; N = 1 K = 100 polytrope 401 x 41 m = 0 (3,1):
+  new route at J = 1 gives M 1.716274902; old route at that M differs by 1.8e-6 (e_c), 1.0e-5 (axis ratio),
+  4.2e-5 (J), bar 1e-4; M off by 1e-3 fails (6.6e-4, 3.0e-3, 1.2e-2). On dev after the squash (with the constant-Mb
+  commit): 14 rows pass (dispatch 43.5 s, was 34.3 s: one 9 s 101 x 17 case added; m0_rotating 510 s).
+  Full suite not rerun. m > 0 with the new spelling not measured.
+- MPA1_SR 401 x 41, m = 0, trials (3,1), all certified (J: e_c [g/cm^3], M, R [km]):
+  0.5: 2.046429842e15, 2.505047451, 11.532740 | 1: 2.035893859e15, 2.517366875, 11.591517 |
+  1.5: 2.019056029e15, 2.537493900, 11.687741 | 2: 1.996982421e15, 2.564852140, 11.819031.
+  Against the constant-J turning points (0.5 % enthalpy sampling): dM -2.9e-6 to -4.8e-6, dR -0.003 to -0.012 km,
+  d e_c +0.19 to +0.69 %, all on the high-density side. Within the sampling step; a finer turning-point search is
+  needed to say more. No J = 0 point (dispatch needs |r_ratio - 1| >= 1e-3, `neutral_constraint_mod.f90:149-153`).
+- Manuscript (uncommitted): `matlab/Dat/neutral_m0_mass_radius_mpa1.tsv`, squares in `TovMassRadiusMPA1.m`, PDF
+  re-rendered and read. Owner's live edits to the script (grid, limits) kept.
+
 ## 2026-12-02 — constantMb landed (5e31f08, run_task 5); constantJ helpers shared; coarse constantJ step now run
 
 - `src/utilities/constantMb_mod.f90`: fixed baryon mass, central enthalpy stepped 0.5 %, axis ratio shot to Mb_goal
