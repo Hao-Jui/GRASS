@@ -105,10 +105,10 @@ SOURCES := \
   $(SRC_NEUTRAL)/axisymmetric/radial_neutral_mod.f90 \
   $(SRC_NEUTRAL)/nonaxisymmetric/stationary_f_mode_mod.f90 \
   $(SRC_NEUTRAL)/axisymmetric/axisymmetric_neutral_mod.f90 \
-  $(SRC_NEUTRAL)/neutral_constraint_mod.f90 \
-  $(SRC_CORE)/shoot_solver_2d_mod.f90 \
   $(SRC_CORE)/shoot_solver_1d_hc_mod.f90 \
   $(SRC_CORE)/shoot_solver_1d_r_ratio_mod.f90 \
+  $(SRC_NEUTRAL)/neutral_constraint_mod.f90 \
+  $(SRC_CORE)/shoot_solver_2d_mod.f90 \
   $(SRC_CORE)/starting_model_mod.f90 \
   $(SRC_UTIL)/shoot_mod.f90 \
   $(SRC_UTIL)/MRcurve_mod.f90 \

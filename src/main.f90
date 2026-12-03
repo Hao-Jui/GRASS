@@ -2,6 +2,7 @@ program grass
   use iso_fortran_env, only: error_unit
   use eos_mod, only: loadEos, eos_energy_surface
   use grid_mod, only: make_grid, GridTrig
+  use neutral_constraint_mod, only: require_neutral_solver
   use perturbation_grid_mod, only: perturbation_radial_nodes
   use shoot_mod, only: shoot_v2
   use toolkit_mod, only: debug_mod_bessel
@@ -11,7 +12,7 @@ program grass
                       s_gp, SDIV, MDIV, s_pwr, C, KSCALE, &
                       surrogate, SURROGATE_RATIONAL, SURROGATE_LOEWNER, background_refinement, &
                       qnm_lower_edge_hz, qnm_upper_edge_hz, sacra_export, &
-                      spec_export
+                      spec_export, FIX1
   use constrain_mod, only: hamiltonian
   use spin_integration_mod, only: virial_grv2
   use starting_model_mod, only: initialize_starting_model
@@ -25,6 +26,7 @@ program grass
 
   if (background_refinement < 1) error stop "background_refinement must be at least 1"
   SDIV = background_refinement*(SDIV-1)+1
+  if (FIX1 == 'neutral') call require_neutral_solver()
   call initialize_theory()
   
   print *, " "

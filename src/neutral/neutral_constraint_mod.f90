@@ -13,6 +13,7 @@ module neutral_constraint_mod
   public :: reset_neutral_reference, accept_neutral_reference, finish_neutral_constraint, last_neutral_mode
   public :: last_axisymmetric_mode, accept_stationary_candidate
   public :: coarse_neutral, promote_neutral_reference
+  public :: shoot_target_residual
   type(physical_mode), save :: last_neutral_mode
   type(axisymmetric_mode), save :: last_axisymmetric_mode
   real(wp), allocatable, save :: reference_coefficients(:)
@@ -26,7 +27,7 @@ contains
     use para_mod, only: neutral_m, active_theory, THEORY_GR, model_family, MODEL_NS, &
       solver_type, shooting, SHOOT_2D, MDIV, neutral_j_max, neutral_k_max, s_pwr, &
       neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol, neutral_surface_density_tol, &
-      neutral_equilibrium_tol, neutral_point_tol, FIX1, angular_collocation, COLLOCATION_UNI, background_refinement
+      neutral_equilibrium_tol, neutral_point_tol, FIX1, FIX2, angular_collocation, COLLOCATION_UNI, background_refinement
 
     status = NEUTRAL_BAD_INPUT
     if (neutral_m == 0) then
@@ -37,7 +38,11 @@ contains
     if (active_theory /= THEORY_GR .or. model_family /= MODEL_NS) return
     if (trim(solver_type) /= 'uniform') return
     if (shooting /= SHOOT_2D) return
-    if (trim(FIX1) /= 'M_goal' .and. trim(FIX1) /= 'Mb_goal') return
+    if (FIX1 == 'neutral') then
+      if (FIX2 /= 'J_goal') return
+    else if (FIX1 /= 'M_goal' .and. FIX1 /= 'Mb_goal') then
+      return
+    end if
     if (s_pwr /= 1 .or. perturbation_radial_nodes() < 9 .or. MDIV < 3) return
     if (.not. trial_sizes_admitted()) return
     if (.not. all(ieee_is_finite([neutral_min_overlap, neutral_linear_tol, neutral_conservation_tol, &
@@ -52,9 +57,13 @@ contains
 
   subroutine require_neutral_solver()
     use, intrinsic :: iso_fortran_env, only: error_unit
-    use para_mod, only: neutral_m, background_refinement
+    use para_mod, only: neutral_m, background_refinement, FIX1, FIX2, shooting, SHOOT_2D
     integer :: status
 
+    if (FIX1 == 'neutral') then
+      if (FIX2 /= 'J_goal') error stop 'neutral: FIX1 = "neutral" requires FIX2 = "J_goal"'
+      if (shooting /= SHOOT_2D) error stop 'neutral: FIX1 = "neutral" requires SHOOT_2D'
+    end if
     status = neutral_request_status()
     select case (status)
     case (NEUTRAL_OK)
@@ -68,6 +77,29 @@ contains
     end select
     error stop 'Neutral constraint unavailable'
   end subroutine require_neutral_solver
+
+  real(wp) function shoot_target_residual(target) result(residual)
+    use para_mod, only: FIX1, FIX2, mass, mass_0, MSUN, M_goal, Mb_goal, J_goal, ang_mom, chi, chi_goal
+    use shoot_solver_1d_r_ratio_mod, only: fix2_residual
+    character(len=*), intent(in), optional :: target
+    character(len=len(FIX1)) :: selected_target
+
+    if (present(target)) then
+      selected_target = target
+    else
+      selected_target = merge(FIX2, FIX1, FIX1 == 'neutral')
+    end if
+    select case (selected_target)
+    case ('M_goal')
+      residual = mass/MSUN/M_goal - 1._wp
+    case ('Mb_goal')
+      residual = mass_0/MSUN/Mb_goal - 1._wp
+    case ('J_goal')
+      residual = fix2_residual(selected_target, ang_mom, chi, J_goal, chi_goal)
+    case default
+      error stop 'neutral: unknown companion target'
+    end select
+  end function shoot_target_residual
 
   subroutine evaluate_neutral_constraint(residual, enriched, enriched_residual)
     use para_mod, only: neutral_m, neutral_j_max, neutral_k_max, neutral_min_overlap, h_center
@@ -221,13 +253,13 @@ contains
   end subroutine accept_neutral_reference
 
   subroutine finish_neutral_constraint(accepted, axis_sensitivity)
-    use para_mod, only: accuracy, shooting, SHOOT_2D, FIX1, mass, mass_0, MSUN, M_goal, Mb_goal, neutral_point_tol, neutral_j_max, &
+    use para_mod, only: accuracy, FIX1, neutral_point_tol, neutral_j_max, &
       neutral_k_max, r_ratio
     logical, intent(out) :: accepted
-    ! d r_ratio / d(neutral residual) at fixed mass target, from the shooting Jacobian (NaN if absent).
+    ! d r_ratio / d(neutral residual) at fixed companion target, from the shooting Jacobian (NaN if absent).
     real(wp), intent(in) :: axis_sensitivity
     type(physical_mode) :: enriched
-    real(wp) :: residual, mass_residual, enriched_residual
+    real(wp) :: residual, companion_residual, enriched_residual
     logical :: shared_enrichment
 
     accepted = .false.
@@ -241,18 +273,11 @@ contains
     else
       call evaluate_neutral_constraint(residual)
     end if
-    mass_residual = 0._wp
-    if (shooting == SHOOT_2D) then
-      select case (trim(FIX1))
-      case ('M_goal')
-        mass_residual = mass/MSUN/M_goal-1._wp
-      case ('Mb_goal')
-        mass_residual = mass_0/MSUN/Mb_goal-1._wp
-      end select
-    end if
-    if (.not. all(ieee_is_finite([residual, mass_residual]))) error stop 'neutral: nonfinite refreshed targets'
-    write(*,'(A,2ES24.15)') 'neutral: refreshed neutral and mass targets: ', residual, mass_residual
-    if (abs(residual)+abs(mass_residual) > accuracy) return
+    companion_residual = shoot_target_residual()
+    if (.not. all(ieee_is_finite([residual, companion_residual]))) error stop 'neutral: nonfinite refreshed targets'
+    write(*,'(3A,2ES24.15)') 'neutral: refreshed neutral and ', trim(merge('J   ', 'mass', FIX1 == 'neutral')), &
+      ' targets: ', residual, companion_residual
+    if (abs(residual)+abs(companion_residual) > accuracy) return
     ! One-step trial enrichment estimates the truncation shift of the neutral axis ratio.
     if (shared_enrichment) then
       if (enriched%status /= NEUTRAL_OK) then
@@ -339,22 +364,19 @@ contains
   end subroutine evaluate_axisymmetric_constraint
 
   subroutine finish_axisymmetric_constraint(accepted, axis_sensitivity)
-    use para_mod, only: neutral_mode_file, neutral_linear_tol, neutral_conservation_tol, accuracy, FIX1, mass, &
-      mass_0, MSUN, M_goal, Mb_goal, neutral_point_tol, r_ratio
+    use para_mod, only: neutral_mode_file, neutral_linear_tol, neutral_conservation_tol, accuracy, FIX1, &
+      neutral_point_tol, r_ratio
     logical, intent(out) :: accepted
     real(wp), intent(in) :: axis_sensitivity
-    real(wp) :: residual, mass_residual, enriched_residual, shift
+    real(wp) :: residual, companion_residual, enriched_residual, shift
 
     accepted = .false.
     call evaluate_axisymmetric_constraint(residual, .false.)
-    if (trim(FIX1) == 'Mb_goal') then
-      mass_residual = mass_0/MSUN/Mb_goal-1._wp
-    else
-      mass_residual = mass/MSUN/M_goal-1._wp
-    end if
-    if (.not. all(ieee_is_finite([residual, mass_residual]))) error stop 'neutral: nonfinite refreshed targets'
-    write(*,'(A,2ES24.15)') 'neutral: refreshed neutral and mass targets: ', residual, mass_residual
-    if (abs(residual)+abs(mass_residual) > accuracy) return
+    companion_residual = shoot_target_residual()
+    if (.not. all(ieee_is_finite([residual, companion_residual]))) error stop 'neutral: nonfinite refreshed targets'
+    write(*,'(3A,2ES24.15)') 'neutral: refreshed neutral and ', trim(merge('J   ', 'mass', FIX1 == 'neutral')), &
+      ' targets: ', residual, companion_residual
+    if (abs(residual)+abs(companion_residual) > accuracy) return
     call evaluate_axisymmetric_constraint(enriched_residual, .true.)
     shift = abs(axis_sensitivity*(enriched_residual-residual))/r_ratio
     associate(m0 => last_axisymmetric_mode)

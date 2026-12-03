@@ -9,7 +9,7 @@ module rotation_solver_mod
                       r_e, r_ratio, h_center, SDIV, MDIV, &
                       B_coup, mphi_r, F_j, &
                       sphi_c, sphi_m, Omega_c, Omega_e, &
-                      Fmax_h, n_of_relaxation_steps, timing, solver_type,shooting,SHOOT_2D,FIX2,neutral_equilibrium_tol
+                      Fmax_h, n_of_relaxation_steps, timing, solver_type, shooting, SHOOT_2D, FIX2, neutral_equilibrium_tol
   use spin_workspace_mod, only: dif, &
     target_rho, target_gama, target_ww, target_sphi, &
     metric_method, scalar_method, &
@@ -26,6 +26,18 @@ module rotation_solver_mod
     update_equatorial_radius, update_angular_velocity, update_eos_and_velocity
   implicit none
 contains
+
+  pure logical function neutral_route_active()
+    use para_mod, only: FIX1
+
+    neutral_route_active = .false.
+    if (shooting /= SHOOT_2D) return
+    if (FIX1 == 'neutral') then
+      neutral_route_active = FIX2 == 'J_goal'
+    else
+      neutral_route_active = FIX2 == 'neutral'
+    end if
+  end function neutral_route_active
 
 subroutine rotation_solver
   implicit none
@@ -46,7 +58,7 @@ subroutine rotation_solver
   sqrt_B_coup = sqrt(B_coup)
   dif = 1._wp
   n_of_it = 0
-  neutral_active = shooting == SHOOT_2D .and. trim(FIX2) == 'neutral'
+  neutral_active = neutral_route_active()
   convergence_tol=1.e-9_wp
   if (neutral_active) convergence_tol=neutral_equilibrium_tol
   r_e_new = r_e

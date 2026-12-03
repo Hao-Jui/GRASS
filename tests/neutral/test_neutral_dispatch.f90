@@ -4,7 +4,9 @@ program test_neutral_dispatch
     solver_type, active_theory, THEORY_GR, model_family, MODEL_NS, SDIV, MDIV,neutral_reference_file, &
     initialize_theory, eos_file, run_task, shoot, run_mode, MODE_DEFAULT, &
     FIX1, M_goal, r_ratio, neutral_equilibrium_tol, neutral_j_max, neutral_k_max, MRbuild, chi_goal, &
-    C, KSCALE, e_center, p_center, h_center, Omega_e, A_diff, lambda1, lambda2, uryu_p, uryu_q
+    C, KSCALE, e_center, p_center, h_center, Omega_e, A_diff, lambda1, lambda2, uryu_p, uryu_q, &
+    e_center_default, J_goal, ang_mom, accuracy, angular_collocation, COLLOCATION_LEG, neutral_mode_file, &
+    quasi_radial_modes, non_radial_modes
   use eos_mod, only: loadEos, p_at_e, h_at_p
   use sphere_mod, only: sphere
   use rotation_solver_mod, only: rotation_solver
@@ -31,6 +33,27 @@ program test_neutral_dispatch
   case ('rp')
     shooting = SHOOT_FIX2_RP
     if (neutral_request_status()/=NEUTRAL_BAD_INPUT) error stop 'neutral fixed-H request accepted'
+    stop
+  case ('neutral-j-fix2', 'neutral-j-1d')
+    FIX1 = 'neutral'; FIX2 = 'J_goal'
+    if (choice == 'neutral-j-fix2') FIX2 = 'chi_goal'
+    if (choice == 'neutral-j-1d') shooting = SHOOT_FIX2_RP
+  case ('neutral-j')
+    FIX1 = 'neutral'; FIX2 = 'J_goal'; J_goal = 1._wp
+    neutral_m = 0; neutral_j_max = 3; neutral_k_max = 1
+    neutral_equilibrium_tol = 1.e-12_wp
+    neutral_mode_file = 'Res/neutral_j_mode.dat'
+    eos_file = 'neutral_N1_K100'; SDIV = 101; MDIV = 17
+    e_center_default = 2.50e15_wp; r_ratio = 0.86_wp
+    angular_collocation = COLLOCATION_LEG
+    run_task = shoot; run_mode = MODE_DEFAULT
+    quasi_radial_modes = .false.; non_radial_modes = .false.
+    call initialize_theory()
+    call loadEos
+    call make_grid
+    call GridTrig
+    call shoot_v2
+    if (.not. (abs(J_goal/ang_mom-1._wp) <= accuracy)) error stop 'neutral fixed-J shoot missed its J target'
     stop
   case ('m0-trials')
     neutral_m = 0; eos_file = 'neutral_N1_K100'; neutral_j_max = 7; neutral_k_max = 5

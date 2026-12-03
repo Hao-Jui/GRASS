@@ -5,6 +5,7 @@ LIBS ?= -llapack -lblas -lfftw3
 BINDIR := bin
 MPA1_WORK := $(CURDIR)/$(BINDIR)/mpa1
 MPA1_TABLE := $(MPA1_WORK)/eos/MPA1.dat
+NEUTRAL_TABLE := $(MPA1_WORK)/eos/neutral_N1_K100.dat
 
 UNIT_TESTS := test_spline test_spectral test_brent test_eos test_d02pcf \
   test_shoot_fix2_rp \
@@ -31,6 +32,10 @@ $(MPA1_TABLE): ../eos/PWP_Read/piecewisepoly.F90 $(LIBGRASS)
 	$(FC) $(FFLAGS) -o "$(MPA1_WORK)/eos/generator/mpa1_table" $< $(LIBGRASS) $(LIBS)
 	@cd "$(MPA1_WORK)/eos/generator" && "$(MPA1_WORK)/eos/generator/mpa1_table" name=MPA1
 
+$(NEUTRAL_TABLE): neutral/N1_polytrope.nml $(BINDIR)/neutral_polytrope_table
+	@mkdir -p "$(MPA1_WORK)/eos/generator"
+	@cd "$(MPA1_WORK)/eos/generator" && "$(CURDIR)/$(BINDIR)/neutral_polytrope_table" "$(CURDIR)/$<"
+
 $(NEUTRAL_TESTS): %: neutral/%.f90 unit/test_utils.f90 $(LIBGRASS)
 	@mkdir -p $(BINDIR)
 	$(FC) $(FFLAGS) -o $(BINDIR)/$@ unit/test_utils.f90 $< $(LIBGRASS) $(LIBS)
@@ -51,7 +56,7 @@ test_m0_rotating: neutral/test_m0_rotating.f90 unit/test_utils.f90 $(LIBGRASS)
 	$(FC) $(FFLAGS) -o $(BINDIR)/$@ unit/test_utils.f90 $< $(LIBGRASS) $(LIBS)
 	@cd .. && mkdir -p Cont Res && tests/$(BINDIR)/$@ tests/neutral/m0_rotating.nml
 
-test_neutral_dispatch: neutral/test_neutral_dispatch.f90 $(LIBGRASS) $(MPA1_TABLE)
+test_neutral_dispatch: neutral/test_neutral_dispatch.f90 $(LIBGRASS) $(MPA1_TABLE) $(NEUTRAL_TABLE)
 	@mkdir -p $(BINDIR)
 	$(FC) $(FFLAGS) -o $(BINDIR)/$@ $< $(LIBGRASS) $(LIBS)
 	@bash neutral/test_neutral_dispatch.sh "$(CURDIR)/$(BINDIR)/$@" "$(MPA1_WORK)"

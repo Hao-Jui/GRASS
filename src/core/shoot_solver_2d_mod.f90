@@ -211,13 +211,15 @@ contains
   subroutine evaluate_solution(hc, rep, F, rho0, ee, er, valid, surface_root)
     use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
     use cell_green_mod, only: ray_first_integral, ray_roots
+    use neutral_constraint_mod, only: shoot_target_residual
     use para_mod, only: SDIV, DS, s_e, r_e
+    use rotation_solver_mod, only: neutral_route_active
     real(wp), intent(in)  :: hc, rep
     real(wp), intent(out) :: F(2), rho0, ee, er
     logical, intent(out), optional :: valid
     real(wp), intent(out), optional :: surface_root
     real(wp) :: deviA, deviB
-    logical :: surface_valid
+    logical :: surface_valid, neutral_active
 
     r_ratio  = rep
     h_center = hc
@@ -244,34 +246,37 @@ contains
     rho0 = n0_at_h(h_center)
     ee   = e_at_h (h_center)
 
-    select case (trim(FIX1))
-    case ('M_goal')
-      deviA = Mass/MSUN/M_goal - 1._wp
-    case ('Mb_goal')
-      deviA = Mass_0/MSUN/Mb_goal - 1._wp
-    case default
-      error stop "evaluate_solution: unknown FIX1"
-    end select
-
-    select case (trim(FIX2))
-    case ('J_goal')
-      deviB = J_goal / ang_mom - 1._wp
-    case ('chi_goal')
-      deviB = chi / chi_goal - 1._wp
-    case ('omc_goal')
-      deviB = Omega_c / omc_goal - 1._wp
-    case ('neutral')
+    neutral_active = neutral_route_active()
+    if (neutral_active) then
+      ! Keep the companion in row 1 and the neutral residual in row 2 for either spelling.
+      deviA = shoot_target_residual()
       call evaluate_neutral_constraint(deviB)
-    case default
-      deviB = (Omega_K / (C/sqrt(kappa))) / Omega_e - 1._wp
-    end select
+    else
+      select case (trim(FIX1))
+      case ('M_goal', 'Mb_goal')
+        deviA = shoot_target_residual(FIX1)
+      case default
+        error stop "evaluate_solution: unknown FIX1"
+      end select
+
+      select case (trim(FIX2))
+      case ('J_goal')
+        deviB = shoot_target_residual(FIX2)
+      case ('chi_goal')
+        deviB = chi / chi_goal - 1._wp
+      case ('omc_goal')
+        deviB = Omega_c / omc_goal - 1._wp
+      case default
+        deviB = (Omega_K / (C/sqrt(kappa))) / Omega_e - 1._wp
+      end select
+    end if
 
     F(1) = deviA
     F(2) = deviB
     er   = abs(deviA) + abs(deviB)
 
     if (.not. surface_valid) return
-    if (trim(FIX2) == 'neutral' .and. coarse_neutral .and. ieee_is_finite(deviA) .and. .not. ieee_is_finite(deviB)) return
+    if (neutral_active .and. coarse_neutral .and. ieee_is_finite(deviA) .and. .not. ieee_is_finite(deviB)) return
     if (.not. ieee_is_finite(deviA) .or. .not. ieee_is_finite(deviB) .or. .not. ieee_is_finite(er)) then
       write(*,*) "evaluate_solution: non-finite residual detected"
       write(*,*) "  FIX1 =", trim(FIX1), " FIX2 =", trim(FIX2)

@@ -228,6 +228,7 @@ endforeach()
 add_test(NAME test_neutral_dispatch
   COMMAND bash ${CMAKE_SOURCE_DIR}/tests/neutral/test_neutral_dispatch.sh
     $<TARGET_FILE:test_neutral_dispatch> .)
+set_tests_properties(test_neutral_dispatch PROPERTIES FIXTURES_REQUIRED NeutralEOS)
 # The dispatch driver also owns the near-sphere check. It is a row of its own in the GR group: its laws pass
 # internal procedures to brent, which the sanitizer CI job (that runs test_neutral_*) excludes.
 add_test(NAME test_gr_near_sphere COMMAND test_neutral_dispatch near-sphere)

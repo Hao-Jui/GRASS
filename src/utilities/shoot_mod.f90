@@ -9,6 +9,7 @@ module shoot_mod
     clamp_step_1d, broyden_update_1d, commit_state_1d
   use shoot_solver_1d_r_ratio_mod, only: from_solver_coord_rp, to_solver_coord_rp, &
                                          clamp_step_rp, line_search_rp
+  use rotation_solver_mod, only: neutral_route_active
   implicit none
   private
   public :: shoot_v2, shoot_single
@@ -26,12 +27,12 @@ module shoot_mod
 contains
 
   subroutine shoot_v2
-    use para_mod, only: shooting, SHOOT_2D, FIX2
+    use para_mod, only: FIX1
     use starting_model_mod, only: initialize_starting_model
     use neutral_constraint_mod, only: require_neutral_solver,reset_neutral_reference
     integer :: iteration_cap
 
-    if (shooting == SHOOT_2D .and. trim(FIX2) == 'neutral') then
+    if (FIX1 == 'neutral' .or. neutral_route_active()) then
       call require_neutral_solver()
       call reset_neutral_reference()
     end if
@@ -76,8 +77,8 @@ contains
     use eos_mod, only: n0_at_h, e_at_h
     use para_mod, only: h_center, r_ratio, output, shooting, &
                         SHOOT_FIX1_HC, SHOOT_FIX2_RP, SHOOT_2D, &
-                        accuracy, n_of_relaxation_steps, start, finish,FIX2
-    use neutral_constraint_mod, only: finish_neutral_constraint, coarse_neutral, promote_neutral_reference
+                        accuracy, n_of_relaxation_steps, start, finish, FIX1, FIX2
+    use neutral_constraint_mod, only: finish_neutral_constraint, coarse_neutral, promote_neutral_reference, require_neutral_solver
     use rotation_solver_mod, only: rotation_solver
     use shoot_solver_2d_helpers_mod, only: evaluate_solution
     use miscellaneous_mod, only: print_converged_block
@@ -91,7 +92,8 @@ contains
     real(wp), parameter :: STALL_TOL = 1.e-6_wp
     real(wp), parameter :: coarse_axis_tol = 1.7e-4_wp
 
-    neutral_active = shooting == SHOOT_2D .and. trim(FIX2) == 'neutral'
+    if (FIX1 == 'neutral') call require_neutral_solver()
+    neutral_active = neutral_route_active()
     kepler_active = shooting == SHOOT_2D .and. trim(FIX2) == 'kepler'
     select case (shooting)
     case (SHOOT_FIX1_HC)
@@ -145,7 +147,7 @@ contains
         ! Certify that refreshed background before accepting the neutral model.
         output=.true.
         call rotation_solver; call solution_properties
-        ! d r_ratio/dR at fixed mass target: Newton Jacobian column for R, mapped from x(2) to r_ratio.
+        ! d r_ratio/dR at fixed companion target: solve for a unit change in R (row 2) and map x(2) to r_ratio.
         axis_sensitivity = ieee_value(0._wp, ieee_quiet_nan)
         if (solver_state%has_jacobian) then
           if (solve_linear(solver_state%J, [0._wp, 1._wp], unit_step)) then
@@ -412,8 +414,10 @@ contains
           call evaluate_solution(h_center, r_ratio, F, rho0, ee, er)
         end if
       end if
-      if (trim(FIX2) == 'neutral' .and. coarse_neutral .and. .not. ieee_is_finite(er)) return
-      if (trim(FIX2)=='neutral') call accept_neutral_reference()
+      if (neutral_route_active()) then
+        if (coarse_neutral .and. .not. ieee_is_finite(er)) return
+        call accept_neutral_reference()
+      end if
       call to_solver_coords(h_center, r_ratio, x)
 
       if (solver_state%has_jacobian) then
