@@ -6,6 +6,20 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-03 — Astra design lane dispatched: FFT-type acceleration of trial-space projection and QNM surveys (owner)
+
+- Owner: independent first-principles study of fast basis transforms, polynomial product identities, shared
+  moments, convolution, Toeplitz/Hankel algebra, frequency-dependent projection, structured Hermite-Loewner
+  algorithms and the direct DFT in `circle_model` (`qnm_mode_mod.f90:989`); complexity-class reductions before
+  kernel tuning; discrete equations, completeness and certification unchanged; no production change.
+- Codex astra xhigh, default tier; worktree `GRASS.wt/fft_qnm` detached at 0cadb5f; brief
+  `~/.celephais/briefs/brief_fftqnm_astra_20261203.md`; launcher `~/.celephais/lanes/fftqnm_launch.sh`. Turn 1 is
+  read-only (acceptance + inventory).
+- Design only (owner rule 2026-12-02): the benchmarks the owner asked for are registered by Astra and run by a
+  Codex sol lane after the design lands. Deliverables `records/qnm/fft_acceleration_design.md`,
+  `fft_acceleration_handoff.md`, `wolfram/fft_acceleration.wl` (run dispatcher-side).
+- Nothing measured or derived yet.
+
 ## 2026-12-02 — Dense turning points at fixed J and fixed Mb: m = 0 neutral point +0.24 to +0.40 % in e_c at every J, including J = 0.5
 
 - Runs on dev 7590881, MPA1_SR 401 x 41, shoot tolerance 1e-7, one solve per fixed e_c (`GRASS_E_CENTER`):
