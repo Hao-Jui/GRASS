@@ -6,6 +6,37 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
+## 2026-12-03 — CLOSED: per-ray weak test projection (FFT-type study's only candidate); catalogue bars missed
+
+- Lane fftqnmtest (Codex sol xhigh, scratch only, worktree `GRASS.wt/fft_qnm` on fe31939, brief
+  `~/.celephais/briefs/brief_fftqnmtest_sol_20261203.md`). Record `records/qnm/fft_acceleration_test.md`, launcher
+  `records/qnm/fft_acceleration_d401.zsh`. Input: SLy_HP chi .10, (12,2), 401x16, one thread, machine loaded
+  (load 4-6, other lanes running).
+- [M] Identity at the first order-two training key (omega = 11.5365): all 16 ray returns, their sum, S, S', S''
+  and the one-column action pass; worst entry 2.7e-4 of the 1e-12 absolute-sum allowance, worst relative
+  Frobenius gap 7.1e-13 (bar 1e-11); adverse control (one lapse-slope term off) fails by 9e8. Fitted test rows:
+  raw relative gap up to 1.7e-4 at radial slots 1-9, 1.3e-9..1.5e-9 beyond; on the pre-cancellation scale
+  <= 4.3e-15 everywhere (cancellation in the packed Chebyshev difference near the origin, not a packing error).
+  The first stop (535d23b, row entry 1.9x its bar) used a scale without the cancelling terms and was superseded.
+- [M] One A/B pair: native 89.191 s, factored 85.777 s survey wall, ratio 0.9617 (-3.83 %; single pair, not
+  repeated); peak RSS 3.99 GiB, no swapouts. Astra's estimate was -3.19 %.
+- [M] Catalogue: 19/19 modes, 0 incomplete, labels, certification statuses, Im signs and TT availability equal;
+  TT worst 2.58e-8 (bar 3e-8, marginal pass). FAILED: mode 2 (5,7) Re gap 2.63e-13 against 2e-13; pole Im
+  relative bar 1e-6 missed by modes 1, 2, 3, 13: 7.59e-5, 5.0e-6, 2.6e-6, 1.4e-6. Mode 1 (7,6) Im
+  1.14084570e-10 -> 1.14075907e-10 (absolute change 8.7e-15).
+- Verdict by the pre-registered rule: displacement closure closed; IL not run (prerequisite) and closed at 401
+  (paper estimate 2.98 %). Same class as endpoint pooling (2026-12-02, not landed): a rounding-level
+  rearrangement of the weak return moves the weakest Im values above the 1e-6 relative bar.
+- Prototype size: 678 net Fortran lines (742+/64-, `trial_functions_mod.f90`, `displacement_qnm_mod.f90`), three
+  routines. Code removed with the worktree; patch + run directories archived
+  `~/.celephais/logs/fftqnm_evidence_20261203.tar.zst` (9.3 MB, 71 entries, md5 sidecar; patch and record md5
+  verified from the archive).
+- Owner rule (2026-12-03): a validated Codex prototype goes to an Opus simplification study before any production
+  landing is proposed. Not triggered here (validation failed).
+- Reopen only with: an owner ruling that the weak-Im relative bar may be read as an absolute bar near Im ~ 1e-10
+  (all four misses are <= 9e-15 absolute), AND a repeat pair confirming the sign of the saving; then the Opus
+  study comes first. FFT-type study otherwise complete: no mechanism remains open.
+
 ## 2026-12-03 — LANDED: FFT-type acceleration design for trial projection and QNM surveys (Astra, design only)
 
 - Owner request: first-principles study of fast transforms, product identities, shared moments, convolution,
