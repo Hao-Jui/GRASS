@@ -6,19 +6,32 @@ six-field rotating work paused (11-15); Dirac stage II paused, centre retention 
 gap cause open (11-14); Taylor-2 certification ruling (11-22); one-node LU blocks decision (11-22); outer-treatment
 design decision (11-22); SLy_SRq two extra roots ruling (11-20); certifying-evaluation decision (11-21).
 
-## 2026-12-03 — Astra design lane dispatched: FFT-type acceleration of trial-space projection and QNM surveys (owner)
+## 2026-12-03 — LANDED: FFT-type acceleration design for trial projection and QNM surveys (Astra, design only)
 
-- Owner: independent first-principles study of fast basis transforms, polynomial product identities, shared
-  moments, convolution, Toeplitz/Hankel algebra, frequency-dependent projection, structured Hermite-Loewner
-  algorithms and the direct DFT in `circle_model` (`qnm_mode_mod.f90:989`); complexity-class reductions before
-  kernel tuning; discrete equations, completeness and certification unchanged; no production change.
-- Codex astra xhigh, default tier; worktree `GRASS.wt/fft_qnm` detached at 0cadb5f; brief
-  `~/.celephais/briefs/brief_fftqnm_astra_20261203.md`; launcher `~/.celephais/lanes/fftqnm_launch.sh`. Turn 1 is
-  read-only (acceptance + inventory).
-- Design only (owner rule 2026-12-02): the benchmarks the owner asked for are registered by Astra and run by a
-  Codex sol lane after the design lands. Deliverables `records/qnm/fft_acceleration_design.md`,
-  `fft_acceleration_handoff.md`, `wolfram/fft_acceleration.wl` (run dispatcher-side).
-- Nothing measured or derived yet.
+- Owner request: first-principles study of fast transforms, product identities, shared moments, convolution,
+  Toeplitz/Hankel algebra, frequency-dependent projection, structured Hermite-Loewner algorithms and the direct
+  DFT in `circle_model`; no production change. Codex astra xhigh, two turns, brief
+  `~/.celephais/briefs/brief_fftqnm_astra_20261203.md`; Astra ran no numerics.
+- `records/qnm/fft_acceleration_design.md` (130 lines), `fft_acceleration_handoff.md` (62), `wolfram/
+  fft_acceleration.wl`: nine exact identities, 9/9 PASS dispatcher-side (2 s, 190 MB). First run 8/9: the Lobatto
+  harmonic section used `Cancel`, which leaves the Laurent fraction uncombined (`Numerator` = 1); replaced by
+  `Together`, the identity itself was true (lane commit d578ea3).
+- Result (Astra's analysis of recorded clocks; nothing measured anew): no complexity-class reduction found. The
+  one mechanism worth a test is the per-ray factorisation of the weak test transform: 67 displacement trials need
+  <= 43 ray coordinates, 52 IL trials <= 32. Touched clocks at 401x16: displacement 10.391 of 91.293 s (4.819 s
+  of it inside TT), IL 9.796 of 170.371 s (its 15.231 s interpolation is not touched). Estimated saving 2.91 s
+  (3.19 %) and 5.07 s (2.98 %): at the 3 % bar, not above it. 801x16 estimate 5.83 s / 10.24 s on the same
+  schedule.
+- Closed on paper: factor/solve/condition block (36.5 s displacement, 67.0 s IL) — the quadratic operator has
+  five harmonics on the Lobatto extension but its inverse has unbounded harmonic support and shell pivots grow in
+  rational degree; `circle_model` FFT (0 % production: sole call `qnm_mode_mod.f90:728`, production passes
+  band/window); standalone D0 moments by Toeplitz + Hankel (ceiling 2.50 %); Loewner structured SVD (fits 0.73 %
+  / 0.97 % of wall); fast angular differentiation (reopen at ~512 rays); fitted-model spectra (12-02 verdict
+  stands).
+- Remaining work, registered for Codex sol in the handoff: (1) native vs factored weak return through second
+  order at one physical training key per closure, bar 1e-12 of the absolute-sum scale; (2) only if it passes,
+  paired A/B survey (A-B then B-A), keep a closure only at >= 3.0 % with every mode, signed Im, TT and
+  certification decision unchanged.
 
 ## 2026-12-02 — Dense turning points at fixed J and fixed Mb: m = 0 neutral point +0.24 to +0.40 % in e_c at every J, including J = 0.5
 
