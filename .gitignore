@@ -4,6 +4,8 @@
 a.out
 build/
 /bin/
+/eos/SR_Lindblom/spectral_eos
+/eos/SR_Lindblom/check_table
 
 # Local production configuration
 /src/para_panel.f90
